@@ -160,8 +160,9 @@ function bench(b: ModelBuilderApi, row: CabinPlan['rows'][number], half: number,
 /** Side section of the dashboard (z, y) relative to the lower edge of the windscreen; the driver sits behind it. */
 function dashboard(b: ModelBuilderApi, p: Panels, plan: CabinPlan, look: CabinLook, style: string, color: string): void {
   const { car } = p, c = car.shape.cabin, first = plan.rows[0]!;
-  const half = car.shape.width / 2 - 0.13, wheelZ = first.z - 0.43, zBack = wheelZ - 0.12;
-  const yTop = car.deck.height(0, c.cowl) + 0.0;
+  const wheelZ = first.z - 0.43, zBack = wheelZ - 0.12, yTop = car.deck.height(0, c.cowl);
+  // Doors with a drawn-in waist are narrower than the car.
+  const half = Math.min(car.shape.width / 2 - 0.13, ...[0.02, 0.15, 0.35].map((d) => car.sideAt(zBack, yTop - d) - 0.075));
   const n = 6, cols: Vec3[][] = [];
   for (let i = 0; i <= n; i++) {
     const x = (half * i) / n;

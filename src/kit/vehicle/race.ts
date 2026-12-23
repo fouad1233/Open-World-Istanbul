@@ -54,7 +54,10 @@ export function splitter(b: ModelBuilderApi, p: Panels, reach = 0.07, material =
   b.at({}, (c) => {
     ink(c, material).ao(0.9);
     c.extrude([...line, ...line.slice(1).reverse().map(([x, z]): Vec2 => [-x, z])], 0.014, { y, caps: 'both' });
-    if (b.lod === 0) c.mirrorX((d) => d.mat('steel').tube([[0.32, y + 0.012, line[4]![1] + 0.03], [0.3, y + 0.16, line[4]![1] + 0.1]], 0.006, { segments: 5 }));
+    if (b.lod > 0) return;
+    // Two stays between blade and bumper.
+    const [x, top, z] = wall.at(...wall.nose(0.285, y + 0.13));
+    c.mirrorX((d) => d.mat('steel').tube([[x, y + 0.012, z - 0.03], [x, top, z + 0.006]], 0.005, { segments: 5 }));
   });
 }
 

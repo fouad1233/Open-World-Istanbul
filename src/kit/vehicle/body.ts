@@ -330,7 +330,7 @@ export class Panels {
 export function bodyPanels(b: ModelBuilderApi, p: Panels, openings: readonly Opening[] = []): void {
   const { car, plan } = p, { wall, deck, glass, roof } = car;
   const S = wall.plan.length, G = glass.plan.length, [u0, u1] = p.sideU;
-  const near = b.detail, arcs = b.lod === 0 ? 22 : b.lod === 1 ? 10 : 5;
+  const near = b.detail, arcs = b.lod === 0 ? 30 : b.lod === 1 ? 10 : 5;
   const loose = near && plan.doors.length > 1;
   const hatch = plan.rear === 'hatch', opens = near && (hatch || plan.rear === 'boot' || plan.rear === 'engine');
 
