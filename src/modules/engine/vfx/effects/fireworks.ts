@@ -72,7 +72,7 @@ export class Fireworks {
         const share = (now - show.start) / (show.end - show.start), finale = share > 0.82;
         const salvo = finale ? 2 : this.#rng.chance(0.25) ? 2 : 1;
         for (let k = 0; k < salvo; k++) this.launch(show, now + k * 0.12);
-        show.next = now + (finale ? this.#rng.range(0.35, 0.65) : this.#rng.range(0.7, 1.8) * (1.3 - share * 0.6));
+        show.next = now + (finale ? this.#rng.range(0.45, 0.8) : this.#rng.range(0.7, 1.8) * (1.3 - share * 0.6));
       }
     }
   }
@@ -103,21 +103,21 @@ export class Fireworks {
     b.scale = r.range(0.8, 1.35);
     this.#spawner.spawn(BURST_FLASH, b, 1);
     const kind = r.weighted({ peony: 4, ring: 1.5, willow: 1.6, double: 2.2, crackle: 1.6 });
-    if (kind === 'peony') this.#ball('shell', b, 240, 68, 2.9);
+    if (kind === 'peony') this.#ball('shell', b, 210, 68, 2.9);
     if (kind === 'crackle') {
       this.#ball('shell', b, 90, 55, 1.6);
       this.#spawner.spawn(CRACKLE, b, 90);
     }
-    if (kind === 'willow') this.#ball('willow', b, 170, 50, 4.4);
+    if (kind === 'willow') this.#ball('willow', b, 130, 50, 4.4);
     if (kind === 'ring') {
       this.#ball('shell', b, 60, 30, 2);
       b.color = r.pick(show.colors);
       this.#ring(b, 70, 66, 2.4);
     }
     if (kind === 'double') {
-      this.#ball('shell', b, 170, 72, 2.8);
+      this.#ball('shell', b, 145, 72, 2.8);
       b.color = r.pick(show.colors);
-      this.#ball('shell', b, 90, 36, 2.4);
+      this.#ball('shell', b, 70, 36, 2.4);
     }
     this.#spawner.spawn(SMOKE, b, 6);
   }

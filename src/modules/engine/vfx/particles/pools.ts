@@ -102,7 +102,9 @@ export class RingPool implements ParticlePool {
 }
 
 /** Distances measured per frame; more particles spread over several frames. */
-const KEYS_PER_FRAME = 1500;
+const KEYS_PER_FRAME = 1200;
+/** Order changes slowly: a pass over all particles is spread over this many frames. */
+const PASS_FRAMES = 4;
 const BUCKETS = 4096;
 
 /**
@@ -155,7 +157,7 @@ export class SortedPool implements ParticlePool {
       return;
     }
     const { data } = this, slots = this.#slots, keys = this.#keys, table = this.#table, at = this.#at, float = this.#float, bits = this.#bits;
-    const end = Math.min(this.#cursor + KEYS_PER_FRAME, this.live);
+    const slice = Math.min(Math.max(Math.ceil(this.live / PASS_FRAMES), 60), KEYS_PER_FRAME), end = Math.min(this.#cursor + slice, this.live);
     let i = this.#cursor, last = end;
     while (i < last) {
       const slot = slots[i]!, o = slot * STRIDE, age = now - data[o + F.birth]!;
