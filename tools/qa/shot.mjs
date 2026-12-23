@@ -6,6 +6,7 @@
  *   npm run -s shot -- game --at 41.0256,28.9741 [--heading 90] [--pitch -5] [--height 2] [--time 18.5] [-o out.png]
  *   npm run -s shot -- page dev/other.html [-o out.png]
  *
+ * `--draft` draws small and in low quality, about three times faster: use it while you work, the full picture at the end.
  * Waits for `window.__shot.done` or `window.__shot.error`. Prints the page's report as one line of JSON.
  */
 import { createRequire } from 'node:module';
@@ -17,19 +18,19 @@ import { browserSlot, devServer, ROOT } from '../lib/dev-server.mjs';
 const { values: o, positionals } = parseArgs({
   allowPositionals: true,
   options: {
-    out: { type: 'string', short: 'o' }, size: { type: 'string', default: '1280x720' }, dpr: { type: 'string', default: '1' },
+    out: { type: 'string', short: 'o' }, size: { type: 'string' }, dpr: { type: 'string', default: '1' },
     views: { type: 'string' }, lod: { type: 'string' }, night: { type: 'boolean' }, export: { type: 'string' }, seed: { type: 'string' },
     paint: { type: 'string' }, livery: { type: 'string' }, nodes: { type: 'string' }, zoom: { type: 'string' }, focus: { type: 'string' }, nohuman: { type: 'boolean' },
     at: { type: 'string' }, heading: { type: 'string' }, pitch: { type: 'string' }, height: { type: 'string' }, time: { type: 'string' }, weather: { type: 'string' },
     only: { type: 'string' }, disable: { type: 'string' }, query: { type: 'string' }, webgl: { type: 'boolean' }, timeout: { type: 'string', default: '90' }, eval: { type: 'string' }, quiet: { type: 'boolean' },
-    help: { type: 'boolean', short: 'h' },
+    draft: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
   },
 });
 const [mode, target] = positionals;
 if (o.help || !['model', 'game', 'page'].includes(mode)) {
   console.log('npm run -s shot -- model <file.ts> [--views front,back,right,left,top,bottom,front-right,front-left,back-right,back-left,eye-front,eye-side] [--lod 0|1|2] [--night] [--export name] [--zoom 2] [--focus x,y,z] [--nodes door:0:1:0] [-o out.png]\n'
     + 'npm run -s shot -- game --at <lat,lon> [--heading deg] [--pitch deg] [--height m] [--time h] [--weather id] [--only a,b] [--disable a,b] [--eval js] [-o out.png]\n'
-    + 'npm run -s shot -- page <path> [-o out.png]\nCommon: --size 1280x720 --timeout 90 --webgl');
+    + 'npm run -s shot -- page <path> [-o out.png]\nCommon: --draft (small and fast, for work in progress) --size 1280x720 --timeout 90 --webgl');
   process.exit(o.help ? 0 : 1);
 }
 
@@ -49,7 +50,8 @@ if (mode === 'model') {
   copy('webgl');
   page = target;
 }
-const [width, height] = o.size.split('x').map(Number);
+if (o.draft) params.set('quality', params.get('quality') ?? 'low');
+const [width, height] = (o.size ?? (o.draft ? '960x540' : '1280x720')).split('x').map(Number);
 const stamp = `${mode}-${(target ?? o.at ?? 'x').replace(/[^\w.-]+/g, '_').slice(-60)}`;
 const out = o.out ? (isAbsolute(o.out) ? o.out : resolve(process.cwd(), o.out)) : join(ROOT, 'shots', `${stamp}.png`);
 mkdirSync(dirname(out), { recursive: true });
@@ -109,6 +111,8 @@ async function picture(playwright) {
       console.error(state.error);
     } else if (state.done) console.log(JSON.stringify(state.done));
     const drawn = performance.now();
+    // Without this the game keeps drawing slow software frames and the picture waits in line behind them.
+    await tab.evaluate('window.owi?.halt?.()');
     await tab.screenshot({ path: out, timeout: 60000 });
     console.log(`${out}  (waited ${((began - asked) / 1000).toFixed(1)} s for a browser, page ${((drawn - began) / 1000).toFixed(1)} s, saving ${clock(drawn)} s)`);
     return !failed;

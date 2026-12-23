@@ -10,6 +10,7 @@ flowchart LR
 ```bash
 npm run -s shot -- model src/content/vehicles/x/index.ts --views front-right,back-left,right,top
 npm run -s shot -- game --at 41.0054,28.9768 --heading 20 --height 1.7 --time 18 -o shots/square.png
+npm run -s shot -- game --at 41.0054,28.9768 --draft            # small, low quality, three times faster: for work in progress
 npm run -s shot -- game --eval "owi.services.get('player').health"
 npm run -s typecheck -- src/modules/engine/sky
 npm run -s check -- src/modules/engine/sky
