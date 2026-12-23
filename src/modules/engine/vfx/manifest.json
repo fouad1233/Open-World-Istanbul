@@ -1,0 +1,11 @@
+{
+  "id": "vfx",
+  "layer": "engine",
+  "title": { "tr": "Efektler", "en": "Effects" },
+  "summary": "Smoke, fire, water, sparks, leaves, fireworks, skid marks and decals for everybody",
+  "provides": ["vfx"],
+  "requires": ["render"],
+  "optional": ["environment", "world", "water", "lights", "physics", "audio", "jobs"],
+  "listens": ["render:quality", "env:hour"],
+  "order": 120
+}
