@@ -1,4 +1,6 @@
 /* ---- prompt ---- */
+/* The hud has a simple prompt for games without this module; two would say the same. */
+.ui-dock > :is(.hud-prompt, :has(> .hud-prompt)) { display: none; }
 .ix-prompt {
   --ix-hold: 0;
   display: flex;

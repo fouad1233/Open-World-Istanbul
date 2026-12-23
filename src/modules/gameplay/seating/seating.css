@@ -1,0 +1,13 @@
+.st-night { position: absolute; inset: 0; display: grid; place-content: center; background: #05070b; opacity: 0; transition: opacity .9s ease-in-out; }
+.st-night[data-on] { opacity: 1; }
+.st-night-clock { font-size: 3.4em; color: var(--ui-text); letter-spacing: .02em; }
+
+.st-flash { position: absolute; inset: 0; background: #fff; animation: st-flash .55s ease-out forwards; }
+@keyframes st-flash { from { opacity: .9; } to { opacity: 0; } }
+
+/* An instant photo that drops into the corner and leaves by itself. */
+.st-photo { width: 14em; padding: .55em .55em .5em; background: #f7f1e6; color: #0c1219; box-shadow: 0 .4em 1.4em rgb(6 10 14 / .45); rotate: 2.2deg; animation: st-photo 6.5s both; }
+.st-photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.st-photo figcaption { padding-top: .5em; font-size: .92em; font-weight: 620; text-align: center; }
+@keyframes st-photo { 0% { opacity: 0; transform: translateY(-1.5em) rotate(5deg); } 7% { opacity: 1; transform: none; } 92% { opacity: 1; } 100% { opacity: 0; } }
+@media (max-width: 500px), (max-height: 480px) { .st-photo { width: 10em; } }

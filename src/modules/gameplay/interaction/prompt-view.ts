@@ -39,8 +39,8 @@ export class PromptView {
     this.#detail.className = 'ix-prompt-detail';
     words.append(this.#text, this.#detail);
     this.#root.append(this.#key, words);
-    // Closest to the edge: subtitles and objectives stack above it.
-    this.#off.push(ui.dock('bottom', this.#root, 10));
+    // Closest to the edge: subtitles stack above it.
+    this.#off.push(ui.dock('bottom', this.#root, 5));
 
     const press = (down: boolean) => (e: Event) => {
       if (down && !this.#item) return;

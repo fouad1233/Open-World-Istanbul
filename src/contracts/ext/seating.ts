@@ -6,6 +6,7 @@
  * accepts, `seating` brings the glass itself and takes the money.
  */
 import type { Vec3 } from '../common.ts';
+import type { TileSource } from '../tile.ts';
 
 export interface SeatOrder {
   id: number;
@@ -29,5 +30,12 @@ declare module '../events.ts' {
     'seat:left': { spot: string };
     'player:slept': { hours: number; until: number };
     'photo:taken': { picture: Blob | null; position: Vec3 };
+  }
+}
+
+declare module '../jobs.ts' {
+  interface JobMap {
+    /** Rims of quays, stairs, low walls and railings of a tile: x, y, z (tile-local), yaw, index in `EDGE_KINDS`. */
+    'seating/edges': { in: TileSource; out: Float32Array };
   }
 }

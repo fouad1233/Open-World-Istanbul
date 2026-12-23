@@ -14,7 +14,7 @@ export type SpotKind =
 
 export interface WorldSpot {
   kind: SpotKind;
-  /** Seats, beds and walls to lean on: middle of the surface that carries the body. Everything else: the ground where somebody stands. */
+  /** Seats and beds: middle of the surface that carries the body. Everything else, `lean` too: the ground under the feet. */
   position: Vec3;
   /** Direction the body looks to. */
   yaw: number;

@@ -1,0 +1,10 @@
+{
+  "id": "seating",
+  "layer": "gameplay",
+  "title": { "tr": "Oturma ve dinlenme", "en": "Sitting and resting" },
+  "summary": "Sit on every free seat, wall, step and quay edge, lean on railings, eat and order tea there, watch the view, sleep in beds, take souvenir photos.",
+  "requires": ["interaction", "spots", "player"],
+  "optional": ["dialog", "input", "camera", "ui", "world", "jobs", "physics", "inventory", "economy", "audio", "environment", "save", "render", "wanted"],
+  "emits": ["seat:order", "seat:taken", "seat:left", "player:slept", "photo:taken", "ui:toast", "ui:subtitle", "ui:help"],
+  "listens": ["seat:served", "player:mode", "player:damaged"]
+}
