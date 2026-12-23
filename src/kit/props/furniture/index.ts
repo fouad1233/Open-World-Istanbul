@@ -1,3 +1,10 @@
 import type { PropSet } from '../types.ts';
-
-export const furniture: PropSet = {};
+import { BATH } from './bath.ts';
+import { BEDROOM } from './bedroom.ts';
+import { DECOR } from './decor.ts';
+import { FOODSHOP } from './foodshop.ts';
+import { KITCHEN } from './kitchen.ts';
+import { KITCHENWARE } from './kitchenware.ts';
+import { SHOP } from './shop.ts';
+import { LIVING } from './living.ts';
+export const furniture: PropSet = { ...KITCHEN, ...KITCHENWARE, ...LIVING, ...DECOR, ...BEDROOM, ...BATH, ...SHOP, ...FOODSHOP };
