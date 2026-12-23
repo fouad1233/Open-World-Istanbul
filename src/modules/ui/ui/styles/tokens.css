@@ -36,5 +36,5 @@
   --ui-gap: .6em;
   --ui-ease: cubic-bezier(.2, .8, .2, 1);
   /* Text on the bare picture: a tight dark edge plus a soft shade reads on snow and at night. */
-  --ui-halo: 0 0 .1em rgb(6 10 14 / .95), 0 .06em .16em rgb(6 10 14 / .85), 0 0 .7em rgb(6 10 14 / .5);
+  --ui-halo: 0 0 .08em rgb(6 10 14), 0 0 .16em rgb(6 10 14 / .9), 0 .05em .3em rgb(6 10 14 / .85), 0 0 1em rgb(6 10 14 / .55);
 }

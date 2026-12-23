@@ -1,0 +1,38 @@
+.note { display: flex; align-items: center; gap: .65em; max-width: min(24em, 100%); padding: .6em .95em .62em .8em; font-weight: 560; animation: note-in .32s var(--ui-ease); }
+.note .ui-icon { color: var(--ui-accent); }
+.note-text { text-wrap: pretty; }
+.note-emoji { font-size: 1.2em; line-height: 1; }
+.note-times { font-stretch: 88%; color: var(--ui-soft); }
+.note-times:empty { display: none; }
+.note.leaving, .note-help.leaving { animation: note-out .32s ease-in forwards; }
+@keyframes note-in { from { opacity: 0; transform: translateX(-1.4em); } }
+@keyframes note-out { to { opacity: 0; transform: translateX(-1.4em); } }
+
+.note-help { max-width: min(23em, 100%); padding: .85em 1.05em .95em; line-height: 1.55; border-top: .16em solid var(--ui-accent); animation: note-in .32s var(--ui-ease); }
+.note-help p { text-wrap: pretty; }
+
+/* A dark band across the picture, as wide as the screen, thin and calm. */
+.banner {
+  position: absolute; left: 0; right: 0; top: 27%;
+  display: grid; justify-items: center; gap: .5em;
+  padding: 1.5em 1.5em 1.6em; text-align: center;
+  background: linear-gradient(90deg, transparent, rgb(9 13 18 / .8) 22% 78%, transparent);
+  animation: banner-in .5s var(--ui-ease);
+}
+.banner::before, .banner::after { content: ''; position: absolute; left: 20%; right: 20%; height: 1px; background: linear-gradient(90deg, transparent, var(--tone) 20% 80%, transparent); animation: banner-line .9s var(--ui-ease); }
+.banner::before { top: 0; }
+.banner::after { bottom: 0; }
+.banner { --tone: var(--ui-accent); }
+.banner-success { --tone: var(--ui-stamina); }
+.banner-failure { --tone: var(--ui-danger); }
+.banner-text { font-size: clamp(1.7em, 5.2vmin, 3.6em); font-stretch: 120%; color: var(--ui-text); }
+.banner-success .banner-text, .banner-failure .banner-text { color: var(--tone); font-size: clamp(2em, 7.4vmin, 5em); }
+.banner-small { font-size: 1.12em; font-weight: 560; }
+.banner.leaving { animation: ui-fade .32s reverse forwards; }
+@keyframes banner-in { from { opacity: 0; transform: scaleY(.55); } }
+@keyframes banner-line { from { transform: scaleX(0); } }
+
+@media (max-aspect-ratio: 4 / 5) {
+  .banner { top: 34%; background: linear-gradient(90deg, rgb(9 13 18 / .55), rgb(9 13 18 / .84) 18% 82%, rgb(9 13 18 / .55)); }
+  .banner::before, .banner::after { left: 6%; right: 6%; }
+}

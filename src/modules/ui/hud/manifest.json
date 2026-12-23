@@ -1,0 +1,11 @@
+{
+  "id": "hud",
+  "layer": "ui",
+  "title": { "tr": "Gösterge", "en": "Head-up display" },
+  "summary": "Health, money, wanted stars, weapon, speed, name cards, radio card, interaction prompt, objective, subtitles, damage direction and the radar slot.",
+  "provides": ["hud"],
+  "requires": ["ui"],
+  "optional": ["player", "camera", "input", "economy", "wanted", "combat", "interaction", "radio", "roads"],
+  "listens": ["settings:changed", "world:district", "vehicle:entered", "ui:title", "ui:objective", "ui:subtitle", "economy:changed", "wanted:changed", "radio:changed", "player:damaged", "player:died", "player:respawned", "entity:damaged"],
+  "order": 20
+}

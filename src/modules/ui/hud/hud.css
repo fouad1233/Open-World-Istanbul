@@ -1,0 +1,114 @@
+/* ---- folding parts: gone from the layout when they have nothing to say ---- */
+.hud-fold { display: grid; grid-template-rows: 1fr; min-width: 0; max-width: 100%; transition: grid-template-rows .35s var(--ui-ease), opacity .25s, margin .35s var(--ui-ease), visibility .35s; }
+.hud-fold-in { min-height: 0; min-width: 0; }
+.hud-fold.hud-off { grid-template-rows: 0fr; opacity: 0; visibility: hidden; margin-bottom: calc(var(--ui-gap) * -1); transition-duration: .6s, .5s, .6s, .6s; }
+.hud-fold.hud-off > .hud-fold-in { overflow: hidden; }
+#ui[data-hud-minimal] :is(.hud-fold:has(.hud-vitals, .hud-stars, .hud-money, .hud-weapon, .hud-drive, .hud-card, .hud-plate, .hud-radio), .hud-radar) { display: none; }
+
+/* ---- radar and vitals ---- */
+/* Space between radar and vitals only while both are there. */
+.hud-home { display: grid; gap: .5em; }
+.hud-home > .hud-off { margin-top: -.5em; margin-bottom: 0; }
+.hud-radar { position: relative; width: 13em; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--ui-radius); background: var(--ui-glass); box-shadow: 0 0 0 1px rgb(6 10 14 / .55), inset 0 0 0 1px var(--ui-line); }
+.hud-radar:empty { display: none; }
+.hud-vitals { display: grid; grid-template-columns: 1.55fr 1fr auto; align-items: center; gap: .35em .5em; width: 13em; }
+/* A filter runs before the mask of an icon, so the shade has to sit one level higher. */
+.hud-vital { display: flex; align-items: center; gap: .32em; min-width: 0; filter: drop-shadow(0 0 .1em rgb(6 10 14 / .95)) drop-shadow(0 0 .1em rgb(6 10 14 / .6)); }
+.hud-vital .ui-icon { width: .86em; height: .86em; }
+.hud-main:has(+ [hidden]) { grid-column: span 2; }
+.hud-bar { flex: 1; height: .42em; overflow: hidden; border-radius: .1em; background: rgb(6 10 14 / .62); box-shadow: 0 0 0 1px rgb(6 10 14 / .5); }
+.hud-bar i { display: block; height: 100%; transform-origin: left; background: currentColor; transition: transform .25s ease-out; }
+.hud-health { color: var(--ui-health); }
+.hud-armor { color: var(--ui-armor); }
+.hud-stamina { color: var(--ui-stamina); grid-column: 1 / 3; height: .22em; flex: none; transition: opacity .4s; }
+.hud-stamina i { transition: none; }
+.hud-idle { opacity: 0; }
+.hud-low .hud-health { color: var(--ui-danger); }
+.hud-low .hud-main { animation: hud-pulse 1s infinite; }
+@keyframes hud-pulse { 50% { opacity: .45; } }
+.hud-simit { grid-row: 1 / 3; grid-column: 3; width: 1.6em; height: 1.6em; filter: drop-shadow(0 0 .12em rgb(6 10 14 / .9)); }
+.hud-simit svg { display: block; }
+.hud-simit circle { fill: none; }
+.hud-simit .crumb { stroke: rgb(6 10 14 / .5); stroke-width: 5; }
+.hud-simit .dough { stroke: var(--ui-simit); stroke-width: 6; }
+.hud-simit .seed { stroke: #fff3d6; stroke-width: 1.15; stroke-linecap: round; stroke-dasharray: .8 4.3; }
+
+/* ---- upper right ---- */
+.hud-stars { display: flex; gap: .16em; font-size: 1.25em; }
+.hud-stars .ui-icon { width: 1.08em; height: 1.08em; background: rgb(6 10 14 / .55); }
+.hud-stars .ui-icon.on { background: var(--ui-text); }
+.hud-stars { filter: drop-shadow(0 0 .08em rgb(6 10 14 / .9)) drop-shadow(0 .05em .2em rgb(6 10 14 / .5)); }
+.hud-money { text-align: end; font-size: 1.85em; line-height: 1.1; white-space: nowrap; }
+.hud-delta { font-size: .6em; color: var(--ui-success); }
+.hud-delta.loss { color: var(--ui-danger); }
+.hud-delta:empty { display: none; }
+.hud-weapon { display: flex; align-items: baseline; justify-content: flex-end; gap: .6em; white-space: nowrap; }
+.hud-weapon-name { font-weight: 600; }
+.hud-rounds b { font-size: 1.5em; font-weight: 720; margin-right: .22em; }
+.hud-rounds b.empty { color: var(--ui-danger); }
+.hud-rounds span { opacity: .8; }
+
+/* ---- lower right ---- */
+.hud-drive { display: grid; justify-items: end; gap: .3em; }
+.hud-drive-row { display: flex; align-items: center; gap: .45em; }
+.hud-drive-side { display: grid; justify-items: start; gap: .28em; min-width: 2.7em; }
+.hud-speed { font-size: 3.7em; font-weight: 740; line-height: .8; letter-spacing: -.02em; }
+.hud-unit { font-weight: 640; line-height: 1; }
+.hud-gear { display: grid; place-content: center; width: 1.5em; height: 1.5em; font-size: 1.1em; font-weight: 740; line-height: 1; border-radius: .2em; color: var(--ui-text); background: rgb(6 10 14 / .5); box-shadow: inset 0 0 0 1px rgb(247 241 230 / .5); text-shadow: none; }
+.hud-revs { width: 100%; min-width: 9em; height: .3em; border-radius: .1em; overflow: hidden; color: var(--ui-text); background: rgb(6 10 14 / .55); box-shadow: 0 0 0 1px rgb(6 10 14 / .4); }
+.hud-revs i { display: block; height: 100%; background: currentColor; transform-origin: left; }
+.hud-revs.red { color: var(--ui-danger); }
+.hud-height { display: flex; align-items: baseline; gap: .5em; }
+.hud-height b { font-size: 1.35em; }
+
+.hud-card { display: grid; justify-items: end; gap: .16em; text-align: end; }
+.hud-card-name { font-size: 2.1em; text-wrap: balance; }
+.hud-card-small { font-size: .78em; }
+.hud-card-district .hud-card-name::after { content: ''; display: block; height: .09em; margin-top: .16em; margin-left: auto; width: 1.7em; background: var(--ui-accent); box-shadow: 0 0 .1em rgb(6 10 14 / .8); }
+.hud-card-vehicle .hud-card-name { font-size: 1.45em; }
+
+/* The street sign: blue enamel, white letters, a thin white frame. */
+.hud-plate { padding: .16em; border-radius: .3em; background: var(--ui-plate); box-shadow: 0 .1em .5em rgb(6 10 14 / .45); }
+.hud-plate-text { display: block; padding: .3em .75em .26em; font-weight: 660; font-stretch: 94%; line-height: 1.15; color: #fff; border: .09em solid rgb(255 255 255 / .85); border-radius: .2em; }
+
+/* ---- upper middle ---- */
+.hud-radio { display: flex; align-items: center; gap: .8em; padding: .55em 1.1em .6em .8em; border-left: .28em solid var(--station); }
+.hud-radio .ui-icon { color: var(--station); width: 1.7em; height: 1.7em; }
+.hud-radio-station { font-size: 1.05em; }
+.hud-radio-song { font-size: .86em; color: var(--ui-soft); font-feature-settings: 'tnum'; }
+
+/* ---- lines ---- */
+.hud-objective { position: relative; max-width: 25em; padding-left: 1.15em; font-weight: 600; text-wrap: pretty; }
+.hud-objective::before { content: ''; position: absolute; left: .08em; top: .42em; width: .56em; height: .56em; rotate: 45deg; background: var(--ui-accent); box-shadow: 0 0 0 .1em rgb(6 10 14 / .8); }
+.hud-subtitle { max-width: 40em; text-align: center; font-size: 1.18em; font-weight: 560; text-wrap: balance; }
+.hud-subtitle b { color: var(--ui-stamina); font-weight: 680; }
+.hud-prompt { position: relative; overflow: hidden; display: block; padding: .6em 1em; font: inherit; font-weight: 600; color: inherit; text-align: center; appearance: none; }
+.hud-prompt .ui-key:first-child { margin-right: .5em; margin-left: -.15em; }
+.hud-prompt-hold { position: absolute; left: 0; right: 0; bottom: 0; height: .2em; background: var(--ui-accent); transform: scaleX(0); transform-origin: left; }
+#ui[data-device='touch'] .hud-prompt { pointer-events: auto; min-height: 3.3em; padding-inline: 1.4em; touch-action: none; }
+#ui[data-device='touch'] .hud-prompt:active { background: var(--ui-accent); color: var(--ui-on-accent); }
+
+/* ---- middle ---- */
+.hud-centre, .hud-centre > * { position: absolute; }
+.hud-centre, .hud-edge, .hud-death { inset: 0; }
+.hud-edge { opacity: 0; background: radial-gradient(farthest-side at 50% 50%, transparent 62%, rgb(214 32 24 / .75) 135%); }
+.hud-death { opacity: 0; visibility: hidden; backdrop-filter: grayscale(1) contrast(1.15) brightness(.75); transition: opacity 1.2s, visibility 1.2s; }
+.hud-death.on { opacity: 1; visibility: visible; }
+.hud-arc { left: 50%; top: 50%; width: 17em; height: 17em; margin: -8.5em; opacity: 0; border-radius: 50%; background: var(--ui-danger); mask: radial-gradient(closest-side, transparent 91%, #000 92%), conic-gradient(from -26deg, #000 52deg, transparent 0); mask-composite: intersect; }
+.hud-cross { left: 50%; top: 50%; opacity: 0; transition: opacity .12s; }
+.aiming .hud-cross { opacity: 1; }
+.hud-cross::before, .hud-cross i { content: ''; position: absolute; background: var(--ui-text); box-shadow: 0 0 0 1px rgb(6 10 14 / .65); }
+.hud-cross::before { inset: -.09em; }
+.hud-cross i { width: .5em; height: .12em; margin: -.06em -.25em; }
+.hud-cross i:nth-child(1) { left: -.75em; }
+.hud-cross i:nth-child(2) { left: .75em; }
+.hud-cross i:nth-child(3) { top: -.75em; rotate: 90deg; }
+.hud-cross i:nth-child(4) { top: .75em; rotate: 90deg; }
+.hud-mark { left: 50%; top: 50%; width: 1.7em; height: 1.7em; margin: -.85em; opacity: 0; background: linear-gradient(45deg, transparent 47%, var(--ui-text) 47% 53%, transparent 53%), linear-gradient(-45deg, transparent 47%, var(--ui-text) 47% 53%, transparent 53%); mask: radial-gradient(circle, transparent 32%, #000 34%); }
+
+@media (max-width: 480px) {
+  .hud-radar, .hud-vitals { width: 10.5em; }
+  .hud-money { font-size: 1.5em; }
+  .hud-card-name { font-size: 1.6em; }
+  .hud-speed { font-size: 3em; }
+}
