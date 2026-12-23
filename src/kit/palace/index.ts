@@ -7,3 +7,6 @@ export * from './stone.ts';
 export * from './portico.ts';
 export * from './seafront.ts';
 export * from './stairs.ts';
+export * from './crests.ts';
+export * from './ironwork.ts';
+export * from './gates.ts';

@@ -31,6 +31,14 @@ export function elements(b: ModelBuilderApi): void {
 }
 export const block: Draw = (b) => p.palaceBlock(b, { w: 22, d: 16, crown: 'balustrade', urns: 2, front: { bays: 5 }, storeys: [
   { h: 3.6, window: { kind: 'grille', w: 1.2, h: 1.3 }, rustic: true, course: 0.5, sill: 1 }, { h: 6.6, window: { kind: 'garland', w: 1.5, h: 3.1 }, between: 'pair', course: 1 }, { h: 6.6, window: { kind: 'arched', w: 1.5, h: 3.4 }, between: 'pair', course: 1.4, grand: true }] });
-export default elements;
 const sea = (id: keyof typeof p.SEAFRONTS): Draw => (b) => p.seafrontPalace(b, p.SEAFRONTS[id]);
 export const dolmabahce = sea('dolmabahce'), ciragan = sea('ciragan'), beylerbeyi = sea('beylerbeyi');
+/** Gates, side by side. */
+export function gates(b: ModelBuilderApi): void {
+  row(b, 0, [[34, (c) => p.palaceGate(c)], [34, (c) => p.palaceGate(c, { style: 'treasury', open: 1.2 })], [18, (c) => p.sublimePorte(c)], [50, (c) => p.universityGate(c)]]);
+}
+/** Fences, garden gates and lamps. */
+export function ironwork(b: ModelBuilderApi): void {
+  row(b, 0, [[13, (c) => p.palaceFence(c, { length: 12 })], [7, (c) => p.ironGate(c, { open: 0.4 })], [3, (c) => p.crystalLamp(c)], [3, (c) => p.crystalLamp(c, { arms: 2, tint: '#24463a' })]]);
+}
+export default elements;

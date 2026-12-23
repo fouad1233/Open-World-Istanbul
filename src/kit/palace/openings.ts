@@ -30,11 +30,11 @@ const REVEAL = 0.3;
 /** Width of one light of a `triple` window. */
 const light = (w: number): number => w * 0.27;
 
-/** Holes for `b.wall`; `x` = middle of the window from the middle of the wall, `y` = sill. */
+/** Holes for `b.wall`, from left to right; `x` = middle of the window from the middle of the wall, `y` = sill. */
 export function palaceHoles(o: PalaceWindow, x: number, y: number, wall: number): OpeningSpec[] {
   const shape = SHAPES[o.kind ?? 'plain'];
   const at = (dx: number, w: number, h: number): OpeningSpec => ({ x: wall / 2 - (x + dx), y, w, h, shape });
-  return o.kind === 'triple' ? [-1, 0, 1].map((i) => at((i * o.w) / 3, light(o.w), o.h)) : [at(0, o.w, o.h)];
+  return o.kind === 'triple' ? [1, 0, -1].map((i) => at((i * o.w) / 3, light(o.w), o.h)) : [at(0, o.w, o.h)];
 }
 
 /** Key of a window for `Parts`. */
