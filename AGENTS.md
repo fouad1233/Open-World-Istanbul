@@ -55,7 +55,7 @@ src/modules/<engine|gameplay|ui>/<id>/
 ## 5. Model
 
 `ModelBuilder` ile kodla yazılır: [`src/kit/model/README.md`](src/kit/model/README.md). Hazır parçalar: `src/kit/*/README.md`.
-Gerçeğine benzemesi için önce kaynak topla (ölçü, plan, fotoğraf), sonra yaz, sonra **resmine bakıp** düzelt. Fotoğrafla yan yana düşün: oran, silüet, renk, ritim.
+Gerçeğine benzemesi için önce kaynak topla (ölçü, plan, fotoğraf: `tools/ref/ref.py "Ortaköy Mosque"`), sonra yaz, sonra **resmine bakıp** düzelt. Fotoğrafla yan yana düşün: oran, silüet, renk, ritim.
 
 ## 6. Çalışma döngüsü
 
