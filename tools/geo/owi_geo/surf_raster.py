@@ -41,7 +41,7 @@ def unmapped(ground, size: int) -> np.ndarray:
     shore = fill(shapely.buffer(shapely.union_all(ground.sea), 30.0, quad_segs=2), ground.x0, ground.z0, size) if len(ground.sea) else np.zeros((size, size), bool)
     apron = ndimage.maximum_filter(houses, 5)[m:-m, m:-m]
     out = np.full((size, size), G["yard"], np.uint8)
-    out[(spots < np.minimum(1.05 - 1.9 * dense, 25 * dense)) & ~apron & ~shore] = G["garden"]
+    out[(spots < np.minimum(1.05 - 2.3 * dense, 25 * dense)) & ~apron & ~shore] = G["garden"]
     empty = (dense < 0.004 + 0.012 * spots) & ~town
     out[empty] = G["grass"]
     out[empty & (dense < 0.001) & (patches(ground.x0, ground.z0, size, 32, 2) > 0.45)] = G["scrub"]

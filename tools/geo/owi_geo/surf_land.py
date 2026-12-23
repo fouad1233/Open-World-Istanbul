@@ -112,19 +112,17 @@ def sort_areas(records: list[dict], side: dict, road_ids: set[str]) -> tuple[Are
     return Areas(*land), Areas(*crisp), Areas(*ponds)
 
 
-def ground_houses(records: list[dict], keep) -> tuple[np.ndarray, np.ndarray]:
-    """(footprints that stand on the ground, footprints of open roofs)."""
-    solid, roofs = [], []
+def ground_houses(records: list[dict], keep) -> np.ndarray:
+    """Footprints that stand on the ground; one can walk under open roofs and raised parts."""
+    solid = []
     for b in records:
         if b["part"] or not keep(b["poly"].bounds):
             continue
         if b["location"] == "underground" or b["layer"] < 0 and b["kind"] != "shed":
             continue
-        if b["kind"] == "roof":
-            roofs.append(b["poly"])
-        elif not (b["min_height"] or 0) > 2.4 and not (b["min_level"] or 0) >= 1:
+        if b["kind"] != "roof" and not (b["min_height"] or 0) > 2.4 and not (b["min_level"] or 0) >= 1:
             solid.append(b["poly"])
-    return shapely.normalize(np.array(solid, dtype=object)), np.array(roofs, dtype=object)
+    return shapely.normalize(np.array(solid, dtype=object))
 
 
 def sea_polygons(coast: list[np.ndarray]) -> np.ndarray:

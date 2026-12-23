@@ -13,7 +13,7 @@ import shapely
 from .config import TILE
 from .surf_land import GREEN, HOUSE, POND, SEA, G
 from .surf_net import MAJOR, RANK, RESIDENTIAL, SERVICE
-from .surf_scene import FOOTWAY, MARGIN, PEDESTRIAN, STEPS, Scene, clip
+from .surf_scene import MARGIN, PEDESTRIAN, STEPS, Scene, clip
 
 GRID = 1 / 64
 SIMPLIFY = 0.22  # square root of the triangle area that may vanish; keeps outlines within about 0.08 m
@@ -34,6 +34,13 @@ def opened(g, r: float):
 def closed(g, r: float):
     """With the gaps narrower than 2r filled."""
     return shapely.buffer(shapely.buffer(g, r, quad_segs=2), -r, quad_segs=2)
+
+
+def without_holes(g, area: float):
+    """Splinters of ground in the middle of the carriageway become carriageway."""
+    small = shapely.polygons(shapely.get_rings(shapely.get_parts(g)))
+    small = small[shapely.area(small) < area]
+    return union([g, *small]) if len(small) else g
 
 
 class Ground:
@@ -96,7 +103,7 @@ class Ground:
                     cobble = union([cobble, shapely.difference(g, asphalt)])
                 else:
                     asphalt = union([asphalt, shapely.difference(g, cobble)])
-        self.asphalt = closed(asphalt, 0.35)
+        self.asphalt = without_holes(closed(asphalt, 0.35), 10.0)
         self.cobble = shapely.difference(closed(cobble, 0.35), self.asphalt) if not cobble.is_empty else cobble
         self.streets = union([self.asphalt, self.cobble])
 
@@ -200,7 +207,7 @@ class Ground:
         add.append((POND, clip(ponds, *self.view)))
         add.append((G["steps"], union([*walkways["steps"], *get("steps")])))
         for name in ("playground", "pitch-hard", "pitch-grass", "sand", "dirt"):
-            add.append((G[name], self._stacked(crisp.get(G[name], []), crisp) if name == "pitch-hard" else union(crisp.get(G[name], []))))
+            add.append((G[name], self._stacked(crisp.get(G[name], [])) if name == "pitch-hard" else union(crisp.get(G[name], []))))
         add.append((G["parking"], union(get("street_side", "lane"))))
         plaza = union([*walkways["plaza"], *get("plaza")])
         if not plaza.is_empty:
@@ -224,7 +231,7 @@ class Ground:
         add.append((G["quay"], self._quay()))
         return add
 
-    def _stacked(self, polys: list, crisp: dict):
+    def _stacked(self, polys: list):
         """A running track is drawn as a closed line: the lawn inside it is not track."""
         rings = []
         for p in polys:

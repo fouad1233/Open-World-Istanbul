@@ -224,7 +224,7 @@ class Paint:
 
     def _behind_crossing(self, w: int, s: float, g: int):
         """The place of a stop line: before the crossing next to the light, and outside the junction."""
-        net, L = self.net, self.net.lines
+        net = self.net
         got = net.next_junction(w, s, g, 45.0)
         reach = min(27.0, got[1] + 1.0) if got else 27.0
         for w1, s1, g1, run in net.ahead(w, s, g, reach):

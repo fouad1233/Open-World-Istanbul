@@ -47,19 +47,19 @@ class Net:
             f, b = R.lanes(r)
             sl, sr = R.sidewalks(r)
             rows.append((RANK[c], R.carriageway(r) / 2, sl, sr, f, b, R.one_way(r), r["bridge"], bool(kind) and kind not in PASSAGES, kind in PASSAGES,
-                         R.cobbled(r), R.is_link(r), r["id"], r["layer"], r["junction"] in ("roundabout", "circular"), r["service"] == "parking_aisle",
+                         R.cobbled(r), R.is_link(r), r["id"], r["junction"] in ("roundabout", "circular"),
                          r["surface"] in ("ground", "unpaved", "dirt", "earth", "gravel", "fine_gravel", "compacted", "grass", "sand"), hash_name(r["name"] or r["ref"]),
                          side["walk"].get(r["id"], "") == "sidewalk", bool(r["lanes"])))
             parts.append(p)
             ids.append(n)
-        a = np.array(rows, float) if rows else np.zeros((0, 20))
+        a = np.array(rows, float) if rows else np.zeros((0, 18))
         self.lines = Lines(parts)
         self.cls, self.half = a[:, 0].astype(int), a[:, 1]
         self.walk_l, self.walk_r = a[:, 2], a[:, 3]
         self.fwd, self.back, self.way = (a[:, i].astype(int) for i in (4, 5, 6))
         self.bridge, self.tunnel, self.passage, self.cobble, self.link = (a[:, i] > 0 for i in (7, 8, 9, 10, 11))
-        self.osm, self.layer = a[:, 12].astype(np.int64), a[:, 13].astype(int)
-        self.ring, self.aisle, self.dirt, self.name, self.sidewalk, self.counted = a[:, 14] > 0, a[:, 15] > 0, a[:, 16] > 0, a[:, 17].astype(np.int64), a[:, 18] > 0, a[:, 19] > 0
+        self.osm, self.name = a[:, 12].astype(np.int64), a[:, 15].astype(np.int64)
+        self.ring, self.dirt, self.sidewalk, self.counted = (a[:, i] > 0 for i in (13, 14, 16, 17))
         self.ground = ~self.bridge & ~self.tunnel
         self.street = STREET[self.cls] if len(a) else np.zeros(0, bool)
         self.full = self.half.copy()
@@ -118,7 +118,7 @@ class Net:
             m = self.arm_sign == sign
             self.arm_at[sign][self.arm_pt[m]] = np.flatnonzero(m)
         self.arm_dir = self._towards(np.arange(len(self.arm_pt)), np.full(len(self.arm_pt), 9.0))
-        near, t = L.at(self.arm_way, L.s[self.arm_pt] + self.arm_sign * 0.01)
+        _, t = L.at(self.arm_way, L.s[self.arm_pt] + self.arm_sign * 0.01)
         self.arm_start_dir = t * self.arm_sign[:, None]
         order = np.lexsort((np.arctan2(self.arm_dir[:, 1], self.arm_dir[:, 0]), self.arm_node))
         self.arms_of = np.searchsorted(self.arm_node[order], np.arange(len(self.node_id) + 1))
@@ -148,7 +148,6 @@ class Net:
 
     def junctions(self, signals: set[int]) -> None:
         """Kerb fillets, node discs, tapers, through streets and paint cuts. Needs the final widths."""
-        L = self.lines
         arm_w = self.half[self.arm_way]
         self.cut = np.zeros(len(self.arm_pt))
         # Neighbouring arms around every junction, by rising angle.

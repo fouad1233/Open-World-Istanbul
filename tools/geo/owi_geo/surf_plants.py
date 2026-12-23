@@ -50,7 +50,7 @@ class Plants:
         w = w[noise(street, 1) < np.array([SHARE[c] for c in net.cls[w]])] if len(w) else w
         parts = []
         if len(w):
-            line, s, piece = L.samples(w, 11.0)
+            line, s, _ = L.samples(w, 11.0)
             for g in (1, -1):
                 q = s + (noise(net.osm[line], np.round(s), g) - 0.5) * 2.4
                 keep = (net.walk_r if g > 0 else net.walk_l)[line] > 0

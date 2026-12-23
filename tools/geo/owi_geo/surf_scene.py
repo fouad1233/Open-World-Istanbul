@@ -49,7 +49,7 @@ class Scene:
         self.net = Net(records, side, box)
         road_ids = {f"w{r['id']}" for r in records}
         del records
-        self.houses, self.roofs = land.ground_houses(load("buildings"), near)
+        self.houses = land.ground_houses(load("buildings"), near)
         self.house_tree = shapely.STRtree(self.houses)
         self.built = land.BuiltUp(shapely.get_coordinates(shapely.centroid(self.houses)))
         self.land, self.crisp, self.ponds = land.sort_areas([a for a in load("areas") if near(a["poly"].bounds)], side, road_ids)

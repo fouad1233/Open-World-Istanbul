@@ -73,11 +73,6 @@ def offset(pts: np.ndarray, u, before: np.ndarray | None = None, after: np.ndarr
     return pts + right(m) * (stretch * u)[:, None]
 
 
-def ribbon(pts: np.ndarray, left, right_) -> np.ndarray:
-    """Ring around a line with its own width on both sides (numbers or one per point)."""
-    return np.concatenate([offset(pts, right_ + np.zeros(len(pts))), offset(pts, -(left + np.zeros(len(pts))))[::-1]])
-
-
 def noise(*keys) -> np.ndarray:
     """Repeatable 0..1 from integer keys."""
     h = np.uint64(0x9E3779B97F4A7C15)

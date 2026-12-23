@@ -62,7 +62,7 @@ def draw(x: float, z: float, r: float, scale: float, cells: bool) -> Image.Image
             paint(d, at, kind, width, np.asarray(pts), scale)
         for kind, _, pts in t["barriers"]:
             d.line(at(pts), fill=BARRIERS[kind], width=2)
-        for a, b, kind, height in t["trees"]:
+        for a, b, kind, _ in t["trees"]:
             (u, v), q = at([(a, b)])[0], (1.2 if kind == 2 else 2.6) * scale
             d.ellipse((u - q, v - q, u + q, v + q), outline=TREES[kind], width=2)
     return im
