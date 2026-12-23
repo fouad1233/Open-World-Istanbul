@@ -123,8 +123,8 @@ def settle_walks(net: Net, solver: Solver, h: np.ndarray, grid: Grid, drive: np.
                 solver.tight[own] = True
     fixed = np.zeros(net.count, bool)
     fixed[net.var[np.repeat(drive, np.diff(net.start))]] = True
-    moved = solver.solve(~drive, fixed, rounds=5)
-    say(f"footways solved, last change {moved[-1]:.2f} m")
+    moved = solver.solve(~drive, fixed, rounds=14)
+    say("footways solved, changes " + " ".join(f"{m:.1f}" for m in moved))
     # Stairs and short ramps that climb to a footbridge stand free: they become part of the bridge. Long paths run on a bank.
     length = np.bincount(net.seg_edge, np.hypot(*(net.pts[net.seg + 1] - net.pts[net.seg]).T), len(net.edges))
     ramp = (length < 45) | (net.of("cls") == R.CLASS_INDEX["steps"])

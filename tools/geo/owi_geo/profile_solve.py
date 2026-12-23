@@ -190,6 +190,8 @@ class Solver:
         pin = np.zeros(net.count)
         pin_goal = np.zeros(net.count)
         pin[fix_i], pin_goal[fix_i] = 40.0, fix_y
+        foot_i, foot_y = self._stair_feet(active)
+        pin[foot_i], pin_goal[foot_i] = 40.0, foot_y
 
         base_a = (base_a + sp.diags(pin[free])).tocsc()
         base_b = base_b + (pin * pin_goal)[free]
@@ -235,6 +237,15 @@ class Solver:
     def _factor(a: sp.csc_matrix, b: np.ndarray) -> np.ndarray:
         a = a + sp.identity(a.shape[0], format="csc") * 1e-7
         return sl.splu(a, permc_spec="MMD_AT_PLUS_A", diag_pivot_thresh=0.0, options=dict(SymmetricMode=True)).solve(b)
+
+    def _stair_feet(self, active: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Stairs of a footbridge that nobody joined to the pavement in the map still end on the ground."""
+        net = self.net
+        ends = np.stack([net.start[:-1], net.start[1:] - 1], 1)
+        degree = np.bincount(net.var[ends].ravel(), minlength=net.count)
+        p = ends[active & ((self.flags & BRIDGE) > 0) & (net.of("cls") == R.CLASS_INDEX["steps"])].ravel()
+        p = p[degree[net.var[p]] == 1]
+        return net.var[p], self.ground[p]
 
     def _levels(self, active: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         net = self.net

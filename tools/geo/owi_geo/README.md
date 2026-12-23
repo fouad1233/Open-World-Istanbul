@@ -10,3 +10,36 @@ flowchart LR
 
 `to_local(lon, lat)` → (x east, z south) in metres. `save/load(name)` are only for cache files written by this pipeline.
 `roads.py` is the only source for road facts, so that terrain, surfaces and graph can never disagree about a width or a lane.
+
+## Terrain step (`terrain.py`)
+
+```mermaid
+flowchart LR
+  T[(dem_*.tif<br/>surface model, 30 m)] --> dem[dem.py<br/>roofs, trees, bridges off<br/>4 m grid]
+  C[(coast, areas)] --> dem_water[dem_water.py<br/>sea and sea bed] & dem_land[dem_land.py<br/>lakes, level places]
+  dem --> dem_land --> H0[ground without roads]
+  dem_water --> H0
+  R[(roads, rails)] --> net[profile_net.py<br/>edges, points] --> cross[profile_cross.py<br/>what passes over what]
+  H0 & cross --> solve[profile_solve.py<br/>all heights at once]
+  solve --> carve[dem_carve.py<br/>roads into the ground]
+  solve --> decks[decks.py<br/>ribbons, lids, terraces] --> share[decks_share.py] --> mesh[decks_mesh.py] --> place[decks_place.py<br/>heights, parapets, piers]
+  carve --> place
+  place --> O[(heights, graph, decks,<br/>rail_profiles, water)]
+  O --> rep[dem_report.py<br/>numbers and pictures]
+```
+
+| File | Job |
+| --- | --- |
+| `dem.py` | `bare_earth`: low envelope and thin plate below the roofs; `to_benchmarks`: published heights where every sample is a roof |
+| `dem_water.py`, `dem_land.py` | sea left/right of the coastline, depth by distance and basin; inland water, pitches and squares |
+| `profile_net.py`, `profile_cross.py` | road and rail network with shared unknowns at nodes; clearances and levels tied side by side |
+| `profile_solve.py` | sparse least squares: near the ground, little curvature; slope limit, clearance and tunnel depth are switched on where violated. `_LEVELS` holds the real heights of the big bridges |
+| `dem_carve.py` | `carve` blends roads into the grid, `press` keeps higher ground out of a road |
+| `decks*.py` | bridges, lids over underpasses, sea piers, and terraces (streets that lost their ground to a lower road beside them) |
+| `profile_export.py` | `graph.pkl` and `rail_profiles.pkl` |
+
+Order: streets and rails first, then footways on top of the finished streets. The whole world takes about 5 minutes of CPU time.
+
+Looking for a fault: `terrain.py --window lat,lon,radius --out <folder>` runs one quarter in seconds, `--view` with the same
+arguments draws it, and the report at the end names the worst places in world metres. At the rim of a window bridges end in the air.
+Bridges that end on a lift or have a loose end in the map also show up as "off the ground"; that is what the map says.

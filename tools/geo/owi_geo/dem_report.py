@@ -94,8 +94,8 @@ def report(net: Net, solver, crossings: Crossings, h: np.ndarray, grid: Grid, de
                     if ground > 0:  # some footbridges end on another deck above the water
                         kind = gaps if d.kind == "bridge" else stairs
                         kind.append(abs(ground - p[2]))
-                        if kind is gaps and gaps[-1] > 0.6:
-                            print(f"    end of deck {net.ways[net.edges[r.edge].way]['id']} {p[2] - ground:+.2f} m off the ground at x {p[0]:.0f} z {p[1]:.0f}")
+                        if kind[-1] > (0.6 if kind is gaps else 1.0):
+                            print(f"    end of {d.kind} {net.ways[net.edges[r.edge].way]['id']} {p[2] - ground:+.2f} m off the ground at x {p[0]:.0f} z {p[1]:.0f}")
     for what, g in (("road and rail bridge", np.array(gaps)), ("footbridge (landings of stairs included)", np.array(stairs))):
         if not len(g):
             continue

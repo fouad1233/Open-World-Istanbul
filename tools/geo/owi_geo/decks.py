@@ -7,7 +7,7 @@ of the road before and after the bridge belong to it too, so that deck and terra
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 import shapely
@@ -54,6 +54,7 @@ class Deck:
     mesh: Mesh | None = None
     y: np.ndarray | None = None  # height of every mesh vertex
     piers: np.ndarray | None = None
+    _tree: cKDTree | None = field(default=None, repr=False)
     role: str = "span"  # span, lid, pier, floor (road under a lid) or terrace (road held up beside a lower one)
 
     def level(self, xz: np.ndarray) -> np.ndarray:
@@ -61,7 +62,9 @@ class Deck:
 
     def top(self, xz: np.ndarray) -> np.ndarray:
         """Finished height: that of the nearest mesh vertex."""
-        return self.y[cKDTree(self.mesh.xz).query(xz)[1]]
+        if self._tree is None:
+            self._tree = cKDTree(self.mesh.xz)
+        return self.y[self._tree.query(xz)[1]]
 
 
 def project(line: np.ndarray, xz: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
