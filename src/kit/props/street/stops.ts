@@ -26,7 +26,7 @@ export function stopPole(b: ModelBuilderApi, o: { name?: string; lines?: string;
   if (far(b, 'metal-painted', color, 0.5, 0.7, 0.06, h - 0.7)) return void b.box(0.08, h, 0.08, { skip: 'b' });
   b.mat('metal-painted', GALVANISED).cylinder(0.038, h, { segments: b.detail ? 10 : 5 }).collideCylinder(0.06, h);
   if (b.detail) b.cylinder(0.09, 0.03, { segments: 10 });
-  b.mat('metal-painted', color).box(0.52, 0.72, 0.03, { y: h - 0.76, x: 0.02 });
+  b.mat('metal-painted', color).box(0.52, 0.72, 0.084, { y: h - 0.76, x: 0.02 });
   for (const ry of [0, Math.PI]) b.at({ ry, y: h - 0.76 }, (c) => c.at(ry ? -0.02 : 0.02, 0, 0, (d) => {
     d.mat('white');
     if (d.detail) pictogram(d, ({ bus: 'bus', tram: 'tram', ferry: 'anchor' } as const)[kind], 0.3, 0, 0.53, -0.045);
