@@ -31,7 +31,7 @@ export const SHAPES: Readonly<Record<string, Draw>> = {
   /** Workbench of a garage. */
   garage: nothing,
   /** Light only: fire in a stove, a strip under a shelf. */
-  'lamp-bare': nothing, daylight: nothing, table: nothing, bed: nothing, seat: nothing, lean: nothing, tub: nothing, mirror: nothing,
+  'lamp-bare': nothing, 'lamp-tube': nothing, daylight: nothing, table: nothing, bed: nothing, seat: nothing, lean: nothing, tub: nothing, mirror: nothing,
 };
 
 export function drawFixture(b: ModelBuilderApi, f: FixtureName, cabinet?: string): void {

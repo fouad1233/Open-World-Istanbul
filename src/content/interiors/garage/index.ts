@@ -69,8 +69,8 @@ export default {
     f('radio', W + 0.12, 0.9, 1.25, WEST);
     f('seat.sofa', -2.2, 0.5, 4.4);
     f('cat', -2.65, 0.5, 4.4, 0.6);
-    for (const [i, x] of BAYS.entries()) if (i % 2 === 0) f(`lamp-bare.hall.${i}`, x + 1.6, 2.95, -1.6);
-    f('lamp-bare.bench', -4.4, 2.95, 2.6);
+    for (const [i, x] of BAYS.entries()) f(`lamp-tube.hall.${i}`, x, 2.9, -1.6);
+    f('lamp-tube.bench', -4.4, 2.9, 2.6);
     f('lamp-table.bench', W + 0.3, 0.9, 3.4, WEST);
     f('switch.hall', 0.28, 1.15, S - 0.02);
     f('switch.bench', -3.3, 1.15, S - 0.02);

@@ -30,7 +30,7 @@ Rooms float 600 m over their own door, so the tiles around it stay loaded; the c
 | --- | --- | --- | --- |
 | `door` | leave | `television`, `radio` | switch on, next channel |
 | `cooker` | hob, oven, tea | `cat` | stroke |
-| `fridge` | take out, put in | `lamp-ceiling` (at the ceiling), `lamp-floor`, `lamp-table`, `lamp-wall`, `lamp-bare` | light of the switch with the same group |
+| `fridge` | take out, put in | `lamp-ceiling` (at the ceiling), `lamp-floor`, `lamp-table`, `lamp-wall`, `lamp-bare` (light only, warm), `lamp-tube` (light only, cold and wide) | light of the switch with the same group |
 | `sink` | drink, wash up | `switch` | lamps of its group |
 | `bin` | tie the bag, carry it down | `daylight` | soft light of a window |
 | `table` (middle of the top) | serve, eat | `seat` (y = seat), `lean` | sit |

@@ -24,7 +24,7 @@ const DEVICES: Readonly<Record<string, (site: Site) => Device | void>> = {
   shower: attachShower, tub: attachTub, basin: attachBasin, toilet: attachToilet, bed: attachBed, wardrobe: attachWardrobe, mirror: attachWardrobe,
   garage: attachGarage, television: attachTelevision, radio: attachRadio, cat: attachCat, switch: attachSwitch,
   'lamp-ceiling': lamp('#ffcf99', 5.5, 8, -0.85, 0), 'lamp-floor': lamp('#ffb877', 3.2, 6, 1.45, -0.2), 'lamp-table': lamp('#ffb06a', 1.7, 4.5, 0.32, 0),
-  'lamp-wall': lamp('#ffba7c', 1.4, 4, 0.1, -0.16), 'lamp-bare': lamp('#ffb070', 1.6, 4, 0, 0),
+  'lamp-wall': lamp('#ffba7c', 1.4, 4, 0.1, -0.16), 'lamp-bare': lamp('#ffb070', 1.6, 4, 0, 0), 'lamp-tube': lamp('#e8f0ff', 6, 10, 0, 0),
 };
 
 export function attachDevice(site: Site): Device | null {
