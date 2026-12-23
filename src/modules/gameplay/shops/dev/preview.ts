@@ -23,7 +23,7 @@ const kernel = new Kernel([...sources.map(([path, m]): ModuleSource => ({ manife
 Object.assign(window, { owi: kernel });
 await kernel.boot();
 kernel.run();
-const { services, settings } = kernel.context, shops = services.get('shops'), economy = services.get('economy'), type = shops.types.get(kind);
+const { services, settings } = kernel.context, shops = services.get('shops'), economy = services.tryGet('economy')!, type = shops.types.get(kind);
 settings.set('language', params.get('lang') === 'en' ? 'en' : 'tr');
 if (params.has('money')) economy.earn(Number(params.get('money')) - economy.money, 'cheat:money');
 if (type) {
