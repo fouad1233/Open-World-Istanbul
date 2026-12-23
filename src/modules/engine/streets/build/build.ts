@@ -15,10 +15,11 @@ import { simplify } from './line.ts';
 import { MARK } from './mark-kinds.ts';
 import { type DeckTop, MarkWriter } from './marks.ts';
 import { buildPaint, OIL_REACH } from './paint.ts';
-import { layAngle, LIFT, middleOf, Plan, RAISED } from './plan.ts';
+import { isAsphalt, layAngle, LIFT, middleOf, Plan, RAISED } from './plan.ts';
 import { polygonOf, type Region, regionArea } from './region.ts';
 import { Relief } from './relief.ts';
 import { buildStairs } from './stairs.ts';
+import { buildVerges } from './verges.ts';
 
 /** Corners flatter than this many metres are left out. */
 const CORNER = 0.03;
@@ -51,6 +52,7 @@ export function buildStreets(tile: TileData, ways: readonly BridgeWay[] = []): S
   buildDecks(plan, decks, ways, { ground, solid, screens, boxes, marks });
   const deckTriangles: Array<[number, number]> = [[before, ground.triangles]];
 
+  for (const p of polygons) if (isAsphalt(p.ground)) buildVerges(plan, p.region, markMesh);
   buildGutters(plan, kerbs, markMesh);
   buildFixtures(plan, kerbs, marks);
   buildPaint(plan, tile.marks, marks, () => undefined);

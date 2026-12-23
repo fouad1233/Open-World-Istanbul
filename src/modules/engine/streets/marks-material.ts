@@ -57,6 +57,12 @@ export function marksMaterial(): MeshStandardNodeMaterial {
       color: mix(vec3(0.05, 0.045, 0.038), vec3(0.12, 0.1, 0.07), small.g) as V3,
       alpha: v.div(half).oneMinus().clamp().pow(1.6).mul(wide.r.mul(0.6).add(small.r.mul(0.7))).mul(0.85) as F, roughness: float(0.95) as F, metalness: float(0) as F,
     },
+    [MARK.verge]: {
+      // Edge of the asphalt at v = 0, the ground beside it at v > 0.
+      color: mix(vec3(0.17, 0.135, 0.09), vec3(0.24, 0.215, 0.17), small.r.mul(0.6).add(wide.g.mul(0.4))).mul(asphalt.color) as V3,
+      alpha: select(v.greaterThan(0), smoothstep(1, 0.35, v.div(half).add(small.g.sub(0.5).mul(0.9)).add(wide.b.sub(0.5).mul(0.5))), v.mul(4).add(1).clamp().pow(2).mul(small.r.add(wide.b.mul(0.5)).mul(0.75)).min(1)).mul(0.96) as F,
+      roughness: float(0.98) as F, metalness: float(0) as F,
+    },
     [MARK.stain]: { color: grey(0.018), alpha: smoothstep(1, 0.1, r.div(half).add(small.r.sub(0.5).mul(1.1))).mul(0.5) as F, roughness: float(0.45) as F, metalness: float(0) as F },
     [MARK.seal]: {
       color: grey(0.02), alpha: band(v.sub(drift.g.sub(0.5).mul(0.5)) as F, 0.028, fv).mul(band(u, long, fu)).mul(0.85) as F, roughness: float(0.5) as F, metalness: float(0) as F,
