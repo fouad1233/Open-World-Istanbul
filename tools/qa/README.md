@@ -3,7 +3,7 @@
 ```mermaid
 flowchart LR
   shot[shot.mjs] --> model[model: one model] & game[game: a place in the game] & page[page: any page] --> png[(PNG + JSON)]
-  type[typecheck.mjs] --> own[errors of the given path only]
+  type[typecheck.mjs<br/>one compiler run serves everybody] --> own[errors of the given path only]
   check[check.mjs] --> rules[README + diagram, borders, manifest ↔ code, file length]
 ```
 
