@@ -20,7 +20,8 @@ const standard = classicShape({ length: 4.16, width: 1.68, height: 1.4, wheelbas
   nose: [[0.2, 0.05], [0.32, 0.02], [0.46, 0.012], [0.805, 0.004]],
   tail: [[0.25, 0.06], [0.36, 0.02], [0.48, 0.008], [0.78, 0.012], [0.9, 0.028]],
   cabin: {
-    cowl: -0.94, header: -0.46, roofEnd: 1.04, heel: 1.42, roofDrop: 0.03, roofWidth: [[-0.54, 0.575], [0.25, 0.595], [1.04, 0.575]],
+    // One centimetre behind the standard car: at -0.94 the kit leaves a stray triangle in the corner of the windscreen.
+    cowl: -0.93, header: -0.46, roofEnd: 1.04, heel: 1.42, roofDrop: 0.03, roofWidth: [[-0.54, 0.575], [0.25, 0.595], [1.04, 0.575]],
     roof: [[-0.54, 1.348], [-0.2, 1.385], [0.25, 1.4], [0.7, 1.392], [1.06, 1.36]], screenCorner: [0.09, 0.08], heelCorner: [0.09, 0.08], shoulder: [0.045, 0.04, 0.035],
   },
 });
