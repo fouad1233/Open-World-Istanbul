@@ -52,19 +52,19 @@ export function neighbourhoodMosque(b: ModelBuilderApi, o: NeighbourhoodMosqueOp
   if (style === 'modern') return modernMosque(b, { width, depth, seed: o.seed, kind: rnd() < 0.5 ? 'cube' : 'shell' });
   const parts = new Parts(), look = lookOf(style, rnd);
   const mh = Math.min(width, depth), porch = Math.min(4.6, Math.max(2.2, depth * 0.2)), size = mh < 9 ? 0.75 : 1;
-  const hallW = width - 0.6, hallD = depth - porch - 0.6, z0 = porch / 2, short = Math.min(hallW, hallD);
+  const hallW = width - 0.8, hallD = depth - porch - 0.8, z0 = porch / 2, short = Math.min(hallW, hallD);
   const wall = style === 'tiled' ? 4.4 + short * 0.09 + rnd(0, 0.8) : 4.2 + short * 0.2 + rnd(0, 1.2);
   const twins = style === 'revival' && width > 22 && rnd() < 0.6, handed = rnd() < 0.5 ? 1 : -1;
-  const height = style === 'tiled' ? wall * 2.4 + 4 : Math.min(62, wall * 2.3 + short * 0.75 + rnd(2, 8)), R = Math.max(0.62, height / 38), base = R * (look.minaret === 'empire' ? 2.5 : 2.9);
+  const height = style === 'tiled' ? wall * 2.4 + 4 : Math.min(62, wall * 2.3 + short * 0.75 + rnd(2, 8)), R = Math.max(0.62, height / 42), base = R * (look.minaret === 'empire' ? 2.5 : 2.9);
 
   b.at(0, 0, 0, () => {
     // Prayer hall.
     parts.at(b, { x: 0, y: 0, z: z0 }, () => {
       const lower = style === 'tiled' || style === 'old' ? 'grille' : 'tall';
       for (let k = 0; k < 4; k++) {
-        const length = k % 2 ? hallD : hallW, off = (k % 2 ? hallW : hallD) / 2, n = Math.max(1, Math.min(style === 'revival' ? 5 : 4, Math.round(length / 4)));
-        const rows: WindowRow[] = [{ kind: lower, w: 1.1 * size, h: wall * (lower === 'tall' ? 0.36 : 0.25), y: wall * 0.13, count: n, trim: look.trim, skip: k === 0 ? (i) => Math.abs(i - (n - 1) / 2) < 0.8 : undefined }];
-        if (wall > 5.6) rows.push({ kind: 'lattice', w: 0.9 * size, h: wall * 0.2, y: wall * 0.64, count: n, trim: look.trim });
+        const length = k % 2 ? hallD : hallW, off = (k % 2 ? hallW : hallD) / 2, n = Math.max(1, Math.min(b.lod === 1 ? 4 : 5, Math.round(length / 4)));
+        const rows: WindowRow[] = [{ kind: lower, w: 1.1 * size, h: wall * (lower === 'tall' ? 0.36 : 0.25), y: wall * 0.13, count: n, trim: look.trim, simple: true, skip: k === 0 ? (i) => Math.abs(i - (n - 1) / 2) < 0.8 : undefined }];
+        if (wall > 5.6) rows.push({ kind: 'lattice', w: 0.9 * size, h: wall * 0.2, y: wall * 0.64, count: b.lod === 1 ? Math.min(n, 3) : n, trim: look.trim, simple: true, reveal: -0.03 });
         parts.at(b, { x: -off * Math.sin((k * Math.PI) / 2), z: -off * Math.cos((k * Math.PI) / 2), ry: (k * Math.PI) / 2 }, () => wallOf(b, parts, length, wall, rows, look));
       }
       b.collideBox(hallW, wall, hallD);
@@ -88,7 +88,7 @@ export function neighbourhoodMosque(b: ModelBuilderApi, o: NeighbourhoodMosqueOp
       } else if (style === 'tiled') {
         b.mat('roof-tile').at(0, 2.9, 0, () => b.quad([w / 2 + 0.3, 0, -0.5], [-w / 2 - 0.3, 0, -0.5], [-w / 2 - 0.3, 0.9, d], [w / 2 + 0.3, 0.9, d]));
         if (b.lod < 2) for (let i = 0; i <= bays; i++) b.mat('wood-dark').box(0.2, 2.9, 0.2, { x: w * (i / bays - 0.5) * 0.96, skip: 'bt' });
-      } else if (b.lod < 2 && w > 2) portico(b, { bays, bay: w / bays, depth: d, columnH, top: columnH + Math.min(1.9, (w / bays) * 0.62), stone: look.trim, capital: 'lozenge', lamps: false, middle: false, roof: b.lod === 0 && short > 11 ? 'domes' : 'shed', sides: false }, parts);
+      } else if (b.lod < 2 && w > 2) portico(b, { bays, bay: w / bays, depth: d, columnH, top: columnH + Math.min(1.9, (w / bays) * 0.62), stone: look.trim, capital: 'lozenge', lamps: false, middle: false, roof: b.lod === 0 && short > 11 && bays < 5 ? 'domes' : 'shed', sides: false }, parts);
       else b.mat(look.trim).box(w, columnH + 1.6, d, { z: d / 2, skip: 'b' });
       if (b.detail) {
         b.at(0, 0, d - 0.1, () => woodenDoor(b, 1.7, 2.5));
@@ -97,7 +97,7 @@ export function neighbourhoodMosque(b: ModelBuilderApi, o: NeighbourhoodMosqueOp
       b.light([0, 2.8, d * 0.5], { intensity: 90, range: 11 }).anchor('door.main', [0, 0, d - 1]);
     });
     const count = height > 42 ? 2 : height > 34 && rnd() < 0.4 ? 2 : 1;
-    for (const s of twins ? [1, -1] : [handed]) b.at(s * (width / 2 - base / 2 - 0.05), 0, front + base / 2, () => minaret(b, {
+    for (const s of twins ? [1, -1] : [handed]) b.at(s * (width / 2 - Math.max(base / 2, R * 1.9)), 0, front + base / 2, () => minaret(b, {
       height, radius: R, base: Math.min(wall, height * 0.3), balconies: count, floors: count === 1 ? [0.64] : [0.54, 0.7], style: look.minaret, stone: look.minaretStone, simple: true, cap: look.dome,
     }));
     for (const s of [1, -1]) b.light([s * (hallW / 2 + 3), 0.4, z0], { color: '#ffd9a6', intensity: 500, range: wall * 3, direction: [-s * 0.5, 0.85, 0], angle: 0.8 });
@@ -115,7 +115,7 @@ function lookOf(style: NeighbourhoodStyle, rnd: (a?: number, b?: number) => numb
     const walls = pick('stucco-white', 'plaster', 'rubble-wall'), tint = walls === 'plaster' ? pick('#e8d9ae', '#e2b9a0', '#c9d6cf') : undefined;
     return { walls, tint, trim: 'limestone-pale', dome: 'lead', minaret: pick('brick', 'classical'), minaretStone: pick('stucco-white', 'brick-pink') };
   }
-  const walls = pick('limestone-pale', 'stucco-white', 'limestone', 'marble', 'plaster'), dome = pick('lead', 'lead', 'lead-dark', 'copper-green', 'steel');
+  const walls = pick('limestone-pale', 'stucco-white', 'limestone', 'marble', 'plaster'), dome = pick('lead', 'lead', 'lead', 'lead-dark', 'lead-dark', 'steel', 'copper-green');
   return { walls, tint: walls === 'plaster' ? pick('#ead9b8', '#dfc3b0') : undefined, trim: pick('marble', 'limestone-pale'), dome, minaret: pick('classical', 'fluted', 'empire'), minaretStone: walls === 'plaster' ? 'stucco-white' : pick('limestone-pale', 'stucco-white') };
 }
 
@@ -132,12 +132,12 @@ function roofscape(b: ModelBuilderApi, w: number, d: number, look: Look, rnd: (a
   moulding(b, rectOutline(w, d), -0.4, 0.7);
   cover().box(w - 0.1, 0.12, d - 0.1, { y: 0.05, skip: b.lod === 2 ? 'blrfk' : 'b' });
   const cascade = style === 'revival' && short > 13 && rnd() < 0.7;
-  const r = cascade ? short * rnd(0.25, 0.29) : short * rnd(0.36, 0.42), octagon = short * (cascade ? 0.1 : 0.07) + rnd(0, 0.5), drumH = r * rnd(0.22, 0.34), rise = r * rnd(0.74, 0.95), top = octagon + drumH;
+  const r = cascade ? short * rnd(0.25, 0.29) : short * rnd(0.36, 0.42), octagon = short * (cascade ? 0.13 : 0.08) + rnd(0, 0.6), drumH = r * rnd(0.22, 0.34), rise = r * rnd(0.74, 0.95), top = octagon + drumH;
   const dome = (R: number, up: number, y: number, finial: number, half = false): void => {
     b.at(0, y, 0, () => {
       // Economical domes: the shared ones carry more detail than a side street needs.
-      if (b.lod === 0) return leadDome(b, { r: R, rise: up, segments: R > 3 ? 28 : 12, ribs: 0, alem: 0, half, material: look.dome });
-      const n = b.lod === 1 ? (R > 3 ? 3 : 2) : 2, sides = half ? 4 : b.lod === 1 ? (R > 3 ? 8 : 5) : R > 3 ? 8 : 4;
+      if (b.lod === 0) return leadDome(b, { r: R, rise: up, segments: half ? 18 : R > 5 ? 26 : R > 3 ? 16 : 8, ribs: 0, alem: 0, half, material: look.dome });
+      const n = b.lod === 1 ? (R > 3 && !half ? 3 : 2) : R > 5 && !half ? 2 : 1, sides = half ? (b.lod === 1 ? 4 : 3) : b.lod === 1 ? (R > 3 ? 8 : 5) : R > 5 ? 8 : 3;
       cover().lathe(Array.from({ length: n + 1 }, (_, i): Vec2 => [i === n ? 0 : R * Math.cos((i / n) * 1.5), up * Math.sin(((i / n) * Math.PI) / 2)]), { segments: Math.min(8, sides), caps: false, ...(half ? { start: 0, sweep: Math.PI } : {}) });
     });
     if (finial && b.lod < 2) b.at(0, y + up, 0, () => alem(b, finial, { fine: false }));
@@ -147,11 +147,12 @@ function roofscape(b: ModelBuilderApi, w: number, d: number, look: Look, rnd: (a
   b.mat(look.walls, look.tint);
   if (cascade) b.box(side, octagon, side, { skip: 'bt' });
   else b.cylinder((r * 1.1) / Math.cos(Math.PI / 8), octagon, { segments: 8, flat: true, caps: false });
+  if (b.lod < 2) cover().polygon((cascade ? rectOutline(side, side) : polygonOutline(8, r * 1.1)).map(([x, z]): Vec3 => [x, octagon, z]));
   const n = b.lod === 0 ? 16 : 8;
   b.mat(look.trim).cylinder(r * 1.02, drumH, { y: octagon, segments: b.lod === 0 ? 16 : b.lod === 1 ? 8 : 6, flat: true, caps: false });
   if (b.lod < 2) {
     b.mat('glass-lit', '#6d5a3a').ring(n, r * (b.lod ? 0.96 : 1.01), () => {
-      const q = r * 0.1, h = drumH * 0.66;
+      const h = drumH * 0.66, q = Math.min(r * 0.08, h * 0.42);
       b.polygon([[q, 0, -0.05], [-q, 0, -0.05], [-q, h * 0.7, -0.05], [0, h, -0.05], [q, h * 0.7, -0.05]].map(([x, y, z]): Vec3 => [x!, y! + octagon + drumH * 0.16, z!]));
     });
     if (b.lod === 0) {
@@ -168,14 +169,14 @@ function roofscape(b: ModelBuilderApi, w: number, d: number, look: Look, rnd: (a
     });
   }
   const corner = cascade ? Math.min(short * 0.11, (w - side) * 0.22, (d - side) * 0.22) : Math.min(short * 0.1, 1.6);
-  if (corner > 0.8 && (cascade || rnd() < 0.5)) for (const x of [1, -1]) for (const z of [1, -1]) b.at(x * (w / 2 - corner * 1.35), 0, z * (d / 2 - corner * 1.35), () => {
-    if (b.lod < 2) b.mat(look.trim).cylinder(corner * 1.05, corner * 0.6, { segments: b.lod ? 5 : 8, flat: true, caps: false });
-    dome(corner, corner * 0.85, b.lod < 2 ? corner * 0.6 : 0, b.lod === 0 ? 0.7 : 0);
+  if (b.lod < 2 && corner > 0.8 && (cascade || rnd() < 0.5)) for (const x of [1, -1]) for (const z of [1, -1]) b.at(x * (w / 2 - corner * 1.35), 0, z * (d / 2 - corner * 1.35), () => {
+    b.mat(look.trim).cylinder(corner * 1.05, corner * 0.6, { segments: b.lod ? 5 : 8, flat: true, caps: false });
+    dome(corner, corner * 0.85, corner * 0.6, 0);
   });
   // A long hall gets a second row of small domes beside the main one.
   const spare = (long - side) / 2;
   if (!cascade && spare > 4) for (const s of [1, -1]) for (const k of [-1, 0, 1]) {
     const R = Math.min(spare * 0.42, short * 0.14), along = s * (side / 2 + spare / 2), across = k * short * 0.32;
-    b.at(alongX ? along : across, 0.1, alongX ? across : along, () => dome(R, R * 0.8, 0, b.lod === 0 ? 0.6 : 0));
+    b.at(alongX ? along : across, 0.1, alongX ? across : along, () => dome(R, R * 0.8, 0, 0));
   }
 }

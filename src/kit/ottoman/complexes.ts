@@ -88,7 +88,7 @@ export function madrasa(b: ModelBuilderApi, o: CloisterOptions = {}, shared?: Pa
       moulding(b, rectOutline(width, depth), h - 0.4, 0.7);
       for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) {
         if (i > 0 && i < nx - 1 && k > 0 && k < nz - 1) continue;
-        if (o.hall !== false && k === nz - 1 && Math.abs(i - (nx - 1) / 2) <= 1) continue;
+        if ((o.hall !== false && k === nz - 1 && Math.abs(i - (nx - 1) / 2) <= 1) || (k === 0 && Math.abs(i - (nx - 1) / 2) < 0.6)) continue;
         const x = (i - (nx - 1) / 2) * px, z = (k - (nz - 1) / 2) * pz;
         parts.add(`cell${r.toFixed(2)}`, { x, y: h + 0.1, z }, (p) => littleDome(p, r, { alem: false }));
         if (o.chimneys !== false && b.lod < 2) parts.add('chimney', { x: x + Math.sign(x || 1) * px * 0.34, y: h, z: z + Math.sign(z || 1) * pz * 0.34 }, (p) => chimney(p, { h: 2.4, r: 0.32 }));

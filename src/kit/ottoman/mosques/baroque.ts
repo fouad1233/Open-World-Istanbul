@@ -85,6 +85,11 @@ function side(b: ModelBuilderApi, parts: Parts, spec: BaroqueMosqueSpec, crown: 
     ] }, parts);
   }
 
+  // Pilasters under the feet of the great arch.
+  if (spec.facade !== 'bays' && b.lod < 2) for (const s of [1, -1]) {
+    b.mat(stone).box(1.3, spring + 0.1, 0.75, { x: s * (w / 2 + 0.65), z: -0.375, skip: 'bk' });
+    if (b.detail) b.box(1.6, 0.9, 0.95, { x: s * (w / 2 + 0.65), z: -0.42, skip: 'bk' }).box(1.6, 0.5, 0.95, { x: s * (w / 2 + 0.65), y: spring - 0.6, z: -0.42, skip: 'k' });
+  }
   // Great arch that breaks through the cornice, with its own round pediment.
   const rise = Math.min(w * 0.4, crown - spring - 0.8), arc = archCurve(w, rise, b.lod === 0 ? 24 : 10), rim = archCurve(w + 2.6, rise + 1.3, b.lod === 0 ? 24 : 10);
   b.mat(stone).polygon([...rim, ...[[-w / 2 - 1.3, 0]] as Vec2[], [w / 2 + 1.3, 0] as Vec2].map(([x, y]): Vec3 => [x, y + spring, -0.5]).reverse());
@@ -93,12 +98,14 @@ function side(b: ModelBuilderApi, parts: Parts, spec: BaroqueMosqueSpec, crown: 
     b.mat('lead').quad([x, y + spring, -0.75], [x1, y1 + spring, -0.75], [x1, y1 + spring, H * 0.5], [x, y + spring, H * 0.5]);
     if (b.lod < 2) b.mat(stone).quad([x, y + spring, -0.75], [x * 0.95, y * 0.93 + spring, -0.75], [x1 * 0.95, y1 * 0.93 + spring, -0.75], [x1, y1 + spring, -0.75]).quad([x * 0.95, y * 0.93 + spring, -0.75], [x * 0.95, y * 0.93 + spring, -0.5], [x1 * 0.95, y1 * 0.93 + spring, -0.5], [x1 * 0.95, y1 * 0.93 + spring, -0.75]);
   });
-  if (hidden && spec.facade === 'bays') return;
   if (spec.facade === 'fan') {
     // Radiating panes, the peacock-tail window of the Dolmabahçe mosque.
     const base = spring * 0.52, R = w * 0.46;
     b.at(0, base, -0.56, () => {
-      b.mat(stone).polygon(archCurve(R * 2.2, R * 1.1, 20).map(([x, y]): Vec3 => [x, y, 0]).reverse());
+      const plate = archCurve(R * 2.2, R * 1.1, 20);
+      b.mat(stone).polygon(plate.map(([x, y]): Vec3 => [x, y, 0]).reverse());
+      if (b.lod < 2) plate.slice(0, -1).forEach(([x, y], i) => b.quad([x, y, 0], [plate[i + 1]![0], plate[i + 1]![1], 0], [plate[i + 1]![0], plate[i + 1]![1], 0.56], [x, y, 0.56]));
+      if (b.lod < 2) b.box(R * 2.3, 0.35, 0.8, { y: -0.35, z: 0.2, skip: 'k' });
       const n = b.lod === 0 ? 9 : 5;
       for (let i = 0; i < n; i++) {
         const a0 = (Math.PI * (i + 0.12)) / n, a1 = (Math.PI * (i + 0.88)) / n, am = (a0 + a1) / 2, p = (k: number, a: number, z = -0.04): Vec3 => [R * k * Math.cos(a), R * k * Math.sin(a) + 0.2, z];

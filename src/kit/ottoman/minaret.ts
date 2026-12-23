@@ -34,7 +34,7 @@ const LOOKS: Record<MinaretStyle, Look> = {
   classical: { sides: 16, upper: 0.82, cone: 5.6, flutes: false, corbel: 1.62, cap: 'lead' },
   fluted: { sides: 16, upper: 0.82, cone: 5.6, flutes: true, corbel: 1.62, cap: 'lead' },
   baroque: { sides: 16, upper: 0.8, cone: 4.6, flutes: true, corbel: 1.7, cap: 'limestone-pale' },
-  empire: { sides: 20, upper: 0.76, cone: 6.2, flutes: true, corbel: 1.9, cap: 'lead' },
+  empire: { sides: 20, upper: 0.76, cone: 5.4, flutes: true, corbel: 1.9, cap: 'lead' },
   brick: { sides: 12, upper: 0.84, cone: 5, flutes: false, corbel: 1.55, cap: 'lead' },
 };
 
@@ -75,7 +75,7 @@ export function minaret(b: ModelBuilderApi, o: MinaretOptions): void {
     // Transition from the square to the round shaft.
     b.mat(stone);
     if (style === 'empire' || style === 'baroque') {
-      b.lathe([[bw * 0.52, base], [bw * 0.53, base + r * 0.35], [bw * 0.42, base + r * 0.8], [r * 1.22, base + r * 1.7], [r * 1.18, foot - r * 0.45], [r * 1.3, foot - r * 0.25], [r * 1.05, foot]], { segments: b.lod ? 8 : 24, caps: false });
+      b.lathe([[bw * 0.52, base], [bw * 0.53, base + r * 0.35], [bw * 0.42, base + r * 0.8], [r * 1.22, base + r * 1.7], [r * 1.18, foot - r * 0.45], [r * 1.3, foot - r * 0.25], [r * 1.05, foot]], { segments: b.lod ? (o.simple ? 5 : 8) : o.simple ? 10 : 24, caps: false });
     } else ringLoft(b, b.lod || o.simple ? 8 : 16, [{ y: base, r: squareRadius(bw / 2) }, { y: base + r * 0.4, r: squareRadius(bw / 2) }, { y: foot, r: r * 1.12 }]);
 
     // Shaft, cut by the balconies.
@@ -102,7 +102,7 @@ export function minaret(b: ModelBuilderApi, o: MinaretOptions): void {
       b.mat(cap).lathe([[up * 1.2, eave - r * 0.06], [up * 1.27, eave - r * 0.02], [up * 1.24, eave + r * 0.12], [up * 0.66, eave + cone * 0.48], [0.05, eave + cone]], { segments: capSides, caps: false });
     }
     b.at(0, eave + cone - 0.05, 0, () => alem(b, finial, { fine: !o.simple }));
-    if (o.lit !== false) b.light([0, base + 0.5, -bw], { color: '#ffd9a0', intensity: 900, range: height, direction: [0, 1, 0.16], angle: 0.35 });
+    if (o.lit !== false) b.light([bw * 1.4, base * 0.9, -bw * 1.4], { color: '#ffd9a0', intensity: o.simple ? 900 : 2600, range: height * 1.3, direction: [-0.16, 1, 0.16], angle: 0.5 });
   });
 }
 
@@ -116,8 +116,8 @@ function balcony(b: ModelBuilderApi, y: number, shaft: number, R: number, unit: 
   } else {
     // Moulded bell of the baroque, acanthus-like capital of the empire style.
     const bell: Vec2[] = [[0, 0], [0.1, 0.06], [0.06, 0.16], [0.18, 0.4], [0.5, 0.66], [0.56, 0.76], [0.84, 0.88], [1, 0.92], [1, 1]];
-    b.lathe(bell.map(([x, t]): Vec2 => [shaft + (R - shaft) * x, y - h + h * t]), { segments: b.lod ? 8 : 24, caps: false });
-    if (style === 'empire' && b.detail) b.ring(12, shaft, () => {
+    b.lathe(bell.map(([x, t]): Vec2 => [shaft + (R - shaft) * x, y - h + h * t]).filter((_, i) => !simple || !b.lod || i % 3 === 0 || i === 8), { segments: b.lod ? (simple ? 5 : 8) : simple ? 12 : 24, caps: false });
+    if (style === 'empire' && b.detail && !simple) b.ring(12, shaft, () => {
       const w = shaft * 0.24, d = (R - shaft) * 0.62;
       b.mat(stone, '#f2ecdd').quad([w, y - h * 0.86, -0.03], [-w, y - h * 0.86, -0.03], [-w * 0.8, y - h * 0.4, -d * 0.5], [w * 0.8, y - h * 0.4, -d * 0.5]);
       b.tri([w * 0.8, y - h * 0.4, -d * 0.5], [-w * 0.8, y - h * 0.4, -d * 0.5], [0, y - h * 0.26, -d * 1.3]);

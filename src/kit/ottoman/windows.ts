@@ -11,10 +11,12 @@ export interface WindowSpec {
   kind: 'grille' | 'lattice' | 'glass' | 'tall' | 'round';
   w: number;
   h: number;
-  /** Depth of the pane behind the wall. */
+  /** Depth of the pane behind the wall; a negative value sets the window on the wall without cutting it. */
   reveal?: number;
   /** Trim stone. */
   trim?: string;
+  /** Few triangles, for ordinary buildings. */
+  simple?: boolean;
 }
 
 const SHAPES: Record<WindowSpec['kind'], OpeningSpec['shape']> = { grille: 'rect', lattice: 'pointed', glass: 'pointed', tall: 'round', round: 'circle' };
@@ -33,9 +35,9 @@ export function ottomanWindow(b: ModelBuilderApi, s: WindowSpec): void {
   const pane = s.kind === 'grille' || s.kind === 'tall' ? 'window' : s.kind === 'glass' && b.detail ? 'stained-glass' : 'glass-lit';
   b.at(0, 0, 0, () => {
     if (b.lod === 2) return void b.mat(pane, pane === 'glass-lit' ? '#6d5a3a' : undefined).quad([w / 2, 0, -0.05], [-w / 2, 0, -0.05], [-w / 2, h, -0.05], [w / 2, h, -0.05]);
-    const ring = openingOutline(w, h, shape, b.lod ? 4 : 10);
+    const ring = openingOutline(w, h, shape, b.lod ? 4 : s.simple ? 6 : 10);
     const face = (pts: readonly Vec2[], z: number): void => void b.polygon(pts.map(([x, y]): Vec3 => [-x, y, z]));
-    if (s.kind === 'lattice' && b.detail) {
+    if (s.kind === 'lattice' && b.detail && !s.simple) {
       b.mat('stucco-white', '#d9d2c0').ao(0.85);
       face(ring, reveal);
       b.ao(1);
@@ -50,7 +52,8 @@ export function ottomanWindow(b: ModelBuilderApi, s: WindowSpec): void {
       b.mat(trim);
       b.box(w + band * 2, band, 0.3, { y: -band, z: 0.05, skip: 'k' }).box(w + band * 2, band * 1.2, 0.24, { y: h, z: 0.05, skip: 'k' });
       for (const k of [1, -1]) b.box(band, h, 0.2, { x: k * (w / 2 + band / 2), z: 0.03, skip: 'ktb' });
-      ironGrille(b, w, h, 0.06);
+      ironGrille(b, w, h, 0.06, s.simple ? 0.4 : 0.24);
+      if (s.simple) return;
       // Relieving arch with a shallow tiled lunette.
       const rise = w * 0.5, foot = h + band * 1.2;
       const lun = openingOutline(w * 0.98, rise, 'pointed', 8);
@@ -64,9 +67,12 @@ export function ottomanWindow(b: ModelBuilderApi, s: WindowSpec): void {
       hoodBand(b, ring, 0, band, front, undefined, true);
       return;
     }
-    hoodBand(b, ring, 0, band, front, undefined, false, s.kind === 'tall');
+    hoodBand(b, ring, 0, band, front, undefined, false, s.kind === 'tall' && !s.simple);
     b.box(w + band * 2.6, band * 0.8, 0.3, { y: -band * 0.8, z: -0.02, skip: 'k' });
-    if (s.kind === 'tall') {
+    if (s.simple) {
+      b.mat('stucco-white', '#cfc7b4').box(0.07, h * 0.94, 0.05, { z: reveal - 0.04, skip: 'kbt' });
+      b.box(w, 0.07, 0.05, { y: h * 0.5, z: reveal - 0.04, skip: 'klr' });
+    } else if (s.kind === 'tall') {
       const r = w / 2;
       b.box(w + band * 4, band * 0.7, 0.34, { y: h + band * 1.5, z: -0.02, skip: 'k' }).box(band * 1.6, band * 2.4, 0.4, { y: h - band * 0.4, z: -0.05, skip: 'k' });
       b.mat('wood-painted', '#e9e3d6');
@@ -140,7 +146,7 @@ export function addWindow(b: ModelBuilderApi, parts: Parts, s: WindowSpec, x: nu
   const q = (v: number): number => Math.round(v * 10) / 10;
   const spec = { ...s, w: Math.max(0.3, q(s.w)), h: Math.max(0.4, q(s.h)) };
   if (b.lod === 2) spec.w *= scale;
-  parts.add(`win:${spec.kind}:${spec.w}:${spec.h}:${spec.reveal ?? ''}:${spec.trim ?? ''}`, { x, y, z: 0 }, (p) => ottomanWindow(p, spec));
+  parts.add(`win:${spec.kind}:${spec.w}:${spec.h}:${spec.reveal ?? ''}:${spec.trim ?? ''}:${spec.simple ?? ''}`, { x, y, z: 0 }, (p) => ottomanWindow(p, spec));
 }
 
 export interface WindowRow extends WindowSpec {
@@ -177,7 +183,7 @@ export function facade(b: ModelBuilderApi, o: FacadeOptions, shared?: Parts): vo
       if (r.skip?.(i)) continue;
       const x = (free * (i + 0.5)) / r.count - free / 2;
       const spec = { ...r, w: Math.round(r.w * 10) / 10, h: Math.round(r.h * 10) / 10 };
-      holes.push(windowHole(spec, o.length / 2 - x, r.y));
+      if ((r.reveal ?? 0) >= 0) holes.push(windowHole(spec, o.length / 2 - x, r.y));
       if (b.lod < 2 || r.w * r.h > 5) addWindow(b, parts, spec, x, r.y);
     }
     b.at(0, 0, 0, () => {

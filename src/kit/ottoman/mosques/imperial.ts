@@ -128,7 +128,7 @@ export function imperialMosque(b: ModelBuilderApi, spec: ImperialMosqueSpec): vo
       const [x, z] = m.at === 'court' ? [court - r * 0.4, -Z - courtDepth + r * 0.4] : [W + r * 0.9, m.at === 'front' ? -Z + r * 0.2 : Z - r * 0.6];
       b.at(s * x, 0, z, () => minaret(b, { style: baroque ? 'baroque' : 'fluted', ...m, radius: r, base: m.base ?? (m.at === 'court' ? L.wall * 0.62 : L.wall * 1.02) }));
     }
-    floodlights(b, W, Z, L.wall, L.mass, S);
+    floodlights(b, W, Z, courtDepth + porch, L.wall, L.mass);
   });
   parts.flush(b);
 }
@@ -139,7 +139,7 @@ function terrace(b: ModelBuilderApi, w: number, d: number, front: number, h: num
   b.mat('plaza-stone').box(w, h, L, { z, skip: 'b' }).collideBox(w, h, L, { z });
   const steps = Math.max(2, Math.round(h / 0.16));
   b.at({ z: z - L / 2 - steps * 0.32 }, () => void b.mat('marble-grey').solid(() => b.stairs(12, h / steps, 0.32, steps)));
-  for (const s of [1, -1]) b.at({ x: s * (w / 2 + steps * 0.32), z: front ? -d / 2 - front / 2 + 2 : 0, ry: s > 0 ? -Math.PI / 2 : Math.PI / 2 }, () => void b.mat('marble-grey').solid(() => b.stairs(8, h / steps, 0.32, steps)));
+  for (const s of [1, -1]) b.at({ x: s * (w / 2 + steps * 0.32), z: -front / 2 + (front > 15 ? -d / 2 + 2 : d * 0.32), ry: s > 0 ? -Math.PI / 2 : Math.PI / 2 }, () => void b.mat('marble-grey').solid(() => b.stairs(8, h / steps, 0.32, steps)));
 }
 
 function hallWalls(b: ModelBuilderApi, parts: Parts, spec: ImperialMosqueSpec, wall: number, stone: string): void {
@@ -214,9 +214,12 @@ function lesserDomes(b: ModelBuilderApi, parts: Parts, spec: ImperialMosqueSpec,
   }
 }
 
-/** Warm light on walls, towers and dome after sunset. */
-function floodlights(b: ModelBuilderApi, W: number, Z: number, wall: number, mass: number, S: number): void {
-  for (const x of [1, -1]) for (const z of [0.55, -0.55]) b.light([x * (W + 9), 0.6, z * Z], { color: '#ffce93', intensity: 1400, range: wall * 3, direction: [-x * 0.6, 0.8, 0], angle: 0.9 });
-  b.light([0, 0.6, Z + 10], { color: '#ffce93', intensity: 1400, range: wall * 3, direction: [0, 0.8, -0.6], angle: 1 });
-  for (const x of [1, -1]) for (const z of [1, -1]) b.light([x * (S + 5), wall + 1, z * (S + 5)], { color: '#ffd9a6', intensity: 1600, range: (mass - wall) * 3, direction: [-x * 0.5, 0.75, -z * 0.5], angle: 0.8 });
+/** Warm light on walls, great arches, drum and dome after sunset; the minarets bring their own. */
+function floodlights(b: ModelBuilderApi, W: number, Z: number, front: number, wall: number, mass: number): void {
+  const lamp = { color: '#ffce93', intensity: 1500, range: wall * 3.2, angle: 0.95 };
+  for (const x of [1, -1]) for (const z of [0.5, -0.5]) b.light([x * (W + 10), 0.6, z * Z], { ...lamp, direction: [-x * 0.6, 0.8, 0] });
+  b.light([0, 0.6, Z + 10], { ...lamp, direction: [0, 0.8, -0.6] });
+  for (const x of [1, -1]) b.light([x * W * 0.55, 0.6, -Z - front - 9], { ...lamp, intensity: 800, direction: [0, 0.6, 0.8] });
+  // From the corners of the roof up to the dome.
+  for (const x of [1, -1]) for (const z of [1, -1]) b.light([x * W * 0.93, wall + 1.2, z * Z * 0.93], { color: '#ffdcae', intensity: 3800, range: (mass - wall) * 4 + W, direction: [-x * 0.55, 0.62, -z * 0.55], angle: 0.75 });
 }

@@ -47,6 +47,6 @@ export function mahya(b: ModelBuilderApi, o: MahyaOptions): void {
   b.instances(spots, (p) => {
     p.mat('lamp', '#ffe2a6');
     if (p.lod === 2) p.quad([0.3, -0.3, 0], [-0.3, -0.3, 0], [-0.3, 0.3, 0], [0.3, 0.3, 0]);
-    else p.cone(0.24, 0.24, { segments: 4, caps: false }).at({ rx: Math.PI }, () => void p.cone(0.24, 0.3, { segments: 4, caps: false }));
+    else p.cone(0.36, 0.36, { segments: 4, caps: false }).at({ rx: Math.PI }, () => void p.cone(0.36, 0.4, { segments: 4, caps: false }));
   });
 }

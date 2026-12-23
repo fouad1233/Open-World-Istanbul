@@ -80,7 +80,7 @@ export function courtyard(b: ModelBuilderApi, o: CourtyardOptions, shared?: Part
         if (i > 0 && i < nx - 1 && k > 0 && k < nz - 1) continue;
         const x = (i - (nx - 1) / 2) * bx, z = (k - (nz - 1) / 2) * bz, back = k === nz - 1, axis = i === (nx - 1) / 2;
         parts.add(`dome${r.toFixed(2)}${axis}`, { x, y: (back ? wallH * raise : wallH) + 0.15, z }, (p) => littleDome(p, axis ? r * 1.05 : r, { drum: axis ? r * 0.55 : r * 0.24 }));
-        if ((i + k) % 3 === 0) lantern(b, x, columnH, z, back ? wallH * raise : wallH);
+        if ((i + k) % 4 === 0) lantern(b, x, columnH, z, back ? wallH * raise : wallH);
       }
       // Paving.
       b.mat('marble-grey', '#c3beb2').quad([W, 0.03, -D], [-W, 0.03, -D], [-W, 0.03, D], [W, 0.03, D]);

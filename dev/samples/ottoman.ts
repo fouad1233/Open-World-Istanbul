@@ -64,7 +64,7 @@ export const ortakoy = baroque('ortakoy'), dolmabahce = baroque('dolmabahce'), n
 /** Yeni Cami with a Ramadan greeting between its minarets. */
 export function mahya(b: ModelBuilderApi): void {
   yeniCami(b);
-  o.mahya(b, { from: [21, 34, -22], to: [-21, 34, -22], text: 'Hoş geldin Ramazan' });
+  o.mahya(b, { from: [23, 41, -22], to: [-23, 41, -22], text: 'Hoş geldin' });
 }
 
 /** The whole kit in one picture. */
