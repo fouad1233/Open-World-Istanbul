@@ -87,8 +87,9 @@ export function rippleTexture(size: number): Uint8Array<ArrayBuffer> {
   return out;
 }
 
-/** Distance to the nearest and second nearest of scattered points: the walls between them look like foam. */
-function cells(size: number, count: number, seed: string): Float32Array {
+/** Distance to the nearest and second nearest of scattered points: the walls between them look like foam. `drag` pulls the cells out of shape. */
+function cells(size: number, count: number, seed: string, drag: number): Float32Array {
+  const dx = fractal(size, 4, 4, 4, `${seed} x`), dy = fractal(size, 4, 4, 4, `${seed} y`);
   const rng = new SeededRng(seed), px = new Float32Array(count * count), py = new Float32Array(count * count);
   for (let j = 0; j < count; j++) for (let i = 0; i < count; i++) {
     px[j * count + i] = i + rng.next();
@@ -96,25 +97,25 @@ function cells(size: number, count: number, seed: string): Float32Array {
   }
   const out = new Float32Array(size * size);
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const gx = (x / size) * count, gy = (y / size) * count, ci = Math.floor(gx), cj = Math.floor(gy);
+    const k0 = y * size + x, gx = (x / size) * count + (dx[k0]! - 0.5) * drag, gy = (y / size) * count + (dy[k0]! - 0.5) * drag, ci = Math.floor(gx), cj = Math.floor(gy);
     let a = 9, b = 9;
     for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) {
-      const wi = (i + count) % count, wj = (j + count) % count, k = wj * count + wi;
+      const wi = (i + count * 4) % count, wj = (j + count * 4) % count, k = wj * count + wi;
       const d = Math.hypot(px[k]! + i - wi - gx, py[k]! + j - wj - gy);
       if (d < a) { b = a; a = d; } else if (d < b) b = d;
     }
-    out[y * size + x] = Math.max(0, 1 - (b - a) * 2.6);
+    out[k0] = Math.max(0, 1 - (b - a) * 2.6);
   }
   return out;
 }
 
 /** r = foam net, g = fine bubbles, b = slow cloud noise, a = streaks along y. */
 export function foamTexture(size: number): Uint8Array<ArrayBuffer> {
-  const net = cells(size, 7, 'net'), small = cells(size, 17, 'small'), tiny = cells(size, 38, 'tiny');
+  const net = cells(size, 6, 'net', 3.4), small = cells(size, 17, 'small', 5), tiny = cells(size, 38, 'tiny', 4);
   const break_ = fractal(size, 5, 5, 4, 'break'), slow = fractal(size, 4, 4, 5, 'slow'), streak = fractal(size, 24, 2, 3, 'streak');
   const out = new Uint8Array(size * size * 4);
   for (let k = 0; k < net.length; k++) {
-    out[k * 4] = Math.round(255 * Math.min(1, (net[k]! * 0.62 + small[k]! * 0.38) * (0.45 + 0.75 * break_[k]!)));
+    out[k * 4] = Math.round(255 * Math.min(1, (net[k]! * 0.55 + small[k]! * 0.45) * (0.35 + 0.95 * break_[k]!)));
     out[k * 4 + 1] = Math.round(255 * Math.min(1, small[k]! * 0.4 + tiny[k]! * 0.6));
     out[k * 4 + 2] = Math.round(255 * slow[k]!);
     out[k * 4 + 3] = Math.round(255 * streak[k]!);

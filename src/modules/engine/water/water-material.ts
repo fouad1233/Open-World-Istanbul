@@ -1,9 +1,9 @@
 import {
-  AddEquation, CustomBlending, DoubleSide, EnvironmentNode, LightingModel, NodeMaterial, OneFactor, OneMinusSrcAlphaFactor,
+  AddEquation, CustomBlending, DoubleSide, EnvironmentNode, LightingModel, LightingNode, NodeMaterial, OneFactor, OneMinusSrcAlphaFactor,
   type Node, type NodeBuilder, type NodeMaterialParameters,
 } from 'three/webgpu';
 import {
-  cameraViewMatrix, cameraWorldMatrix, dot, exp, float, fwidth, If, max, min, mix, normalize, positionView, property, reflect, roughness, select,
+  cameraViewMatrix, cameraWorldMatrix, context, dot, exp, float, fwidth, If, max, min, mix, normalize, positionView, property, reflect, roughness, select,
   smoothstep, sqrt, vec2, vec3, vec4,
 } from 'three/tsl';
 import { EXTINCTION, fresnel, plainSky, POND, roughFresnel, waterColour } from './optics.ts';
@@ -66,6 +66,12 @@ const FOAM_BUBBLES = ORIGIN_STEP / 488;
 /** Spread of a point light in slope units: the size of the sun disc, and enough to keep single pixels from flashing. */
 const GLINT = 0.00035;
 
+/** Foam where `cover` (0..1) asks for it: first single threads of the net, at 1 a closed blanket with a few holes. */
+function lather(cover: F, pattern: F): F {
+  const from = cover.mul(-0.95).add(0.86);
+  return smoothstep(from, from.add(0.34), pattern).mul(smoothstep(0, 0.25, cover)) as unknown as F;
+}
+
 /**
  * Sun, moon and lamps glitter on a Gaussian field of facets (Cox and Munk). Sky, shoreline and city lights come from
  * their mirror directions. Everything below the surface is one diffuse colour.
@@ -102,15 +108,21 @@ class WaterLighting extends LightingModel {
 
   override indirect(builder: NodeBuilder): void {
     const px = this.#px, shared = this.#shared;
-    const context = (builder as unknown as { context: { irradiance: V3; radiance: V3; reflectedLight: { indirectDiffuse: V3; indirectSpecular: V3 } } }).context;
-    const { irradiance, radiance, reflectedLight } = context;
+    const { irradiance, radiance, reflectedLight } = (builder as unknown as { context: { irradiance: V3; radiance: V3; reflectedLight: { indirectDiffuse: V3; indirectSpecular: V3 } } }).context;
     px.light.addAssign(irradiance);
     reflectedLight.indirectDiffuse.addAssign(irradiance.mul(px.diffuse).mul(1 / Math.PI));
     const hasSky = (builder as unknown as { environmentNode: unknown }).environmentNode !== null && (builder as unknown as { environmentNode: unknown }).environmentNode !== undefined;
-    // Rough water smears its mirror image up and down.
-    const smear = px.sigma.mul(0.8), high = normalize(px.ray.add(vec3(0, smear, 0))) as unknown as V3;
-    const clear = shared.sky && ((d: V3): V3 => shared.sky!(d));
-    const sky = (clear ? mix(clear(px.ray), clear(high), 0.5) : hasSky ? radiance : plainSky(px.ray)).toVar() as unknown as V3;
+    const sky = (shared.sky ? shared.sky(px.ray) : hasSky ? radiance : plainSky(px.ray)).toVar() as unknown as V3;
+    if (shared.sky) {
+      // Far or ruffled water smears the clouds, upwards more than sideways: facets that lean towards the eye show higher sky.
+      const mirror = shared.sky;
+      If(px.sigma.greaterThan(0.05), () => {
+        const side = normalize(vec3(px.ray.z.negate(), 0, px.ray.x)).mul(px.sigma);
+        const tap = (up: number, aside: number): V3 => mirror(normalize(px.ray.add(vec3(0, px.sigma.mul(up), 0)).add(side.mul(aside))) as unknown as V3);
+        const blurred = sky.mul(0.34).add(tap(1.1, 0.7).mul(0.36)).add(tap(2.4, -0.7).mul(0.3));
+        sky.assign(mix(sky, blurred, smoothstep(0.05, 0.09, px.sigma)));
+      });
+    }
     const bare = px.foam.oneMinus().toConst();
     if (this.#open) {
       const shore = shared.horizon.skyline(px.from, px.ray, px.sigma.mul(0.9).add(0.01) as unknown as F).toConst();
@@ -118,6 +130,22 @@ class WaterLighting extends LightingModel {
       reflectedLight.indirectSpecular.addAssign(shared.horizon.streaks(px.from, px.view, px.slope, px.sigma.max(0.035) as unknown as F, px.mirror).mul(bare));
     }
     reflectedLight.indirectSpecular.addAssign(sky.mul(px.mirror).mul(bare));
+  }
+}
+
+/** Light of the sky on a level surface. The mirror image comes from `shared.sky`, so the blurred one is not even read. */
+class SkyIrradiance extends LightingNode {
+  readonly #sky: Node;
+
+  constructor(sky: Node) {
+    super();
+    this.#sky = sky;
+  }
+
+  override setup(builder: NodeBuilder): undefined {
+    const level = { getUV: () => vec3(0, 1, 0), getTextureLevel: () => float(1) };
+    (builder as unknown as { context: { irradiance: V3 } }).context.irradiance.addAssign((context(this.#sky, level) as unknown as V3).mul(Math.PI));
+    return undefined;
   }
 }
 
@@ -151,7 +179,8 @@ export class WaterMaterial extends NodeMaterial {
 
   override setupEnvironment(builder: NodeBuilder): Node<'vec4'> | null {
     const node = (builder as unknown as { environmentNode: Node | null | undefined }).environmentNode;
-    return node ? new EnvironmentNode(node) as unknown as Node<'vec4'> : null;
+    if (!node) return null;
+    return (this.#options.shared.sky ? new SkyIrradiance(node) : new EnvironmentNode(node)) as unknown as Node<'vec4'>;
   }
 
   override setupVariants(): void {
@@ -233,29 +262,29 @@ export class WaterMaterial extends NodeMaterial {
 
     /* ---- foam ---- */
     const net = ripples.foam.sample(p.div(FOAM_NET).add(u.foamDrift)).toConst(), bubbles = ripples.foam.sample(p.div(FOAM_BUBBLES).sub(u.foamDrift)).g;
+    const froth = net.r.mul(0.7).add(bubbles.mul(0.3)).toConst() as unknown as F;
     let foam = float(0) as unknown as F;
     if (!pond) {
       // The wash climbs and falls along the shore; patches of the coast breathe at different times.
       const breath = u.time.mul(0.9).add(gust.mul(25)).sin().mul(0.5).add(0.5).toConst();
       const force = smoothstep(0.02, 0.5, exposure.mul(u.storm)).toConst();
-      const reach = mix(0.5, 3.2, force).add(beach.mul(3)).mul(breath.mul(0.5).add(0.65)).toConst();
-      const wash = smoothstep(reach, reach.mul(0.15), edge).mul(mix(0.45, 1, force));
+      const reach = mix(0.7, 4, force).add(beach.mul(2.2)).mul(breath.mul(0.6).add(0.6)).toConst();
+      const wash = smoothstep(reach, reach.mul(0.1), edge).mul(mix(0.6, 1, force));
       // Lines of foam that drift off the wall.
-      const line = edge.mul(1.15).sub(u.time.mul(0.35)).add(net.b.mul(7)).sin().sub(0.72).mul(3).clamp(0, 1).mul(smoothstep(9, 1.5, edge)).mul(mix(0.22, 0.7, force));
-      const cover = max(wash, line).toConst();
-      foam = smoothstep(cover.oneMinus(), cover.oneMinus().add(0.45), net.r.mul(0.75).add(bubbles.mul(0.25))).mul(cover) as unknown as F;
+      const line = edge.mul(1.15).sub(u.time.mul(0.35)).add(net.b.mul(7)).sin().sub(0.6).mul(2.5).clamp(0, 1).mul(smoothstep(11, 1.5, edge)).mul(mix(0.38, 0.8, force));
+      foam = lather(max(wash, line) as unknown as F, froth);
       // White horses: the tops of the waves break when the wind passes about 7 m/s.
       if (gains) {
         const top = height.div(max(u.height.mul(0.5).mul(gains.y.add(gains.z).mul(0.5)), 0.05));
         const limit = mix(1.75, 0.62, u.whitecaps);
         const broken = smoothstep(limit, limit.add(0.45), top.add(gust.sub(0.5).mul(0.9)).add(net.b.sub(0.5).mul(0.7))).mul(u.whitecaps.mul(3).clamp(0, 1));
-        foam = max(foam, broken.mul(smoothstep(0.25, 0.7, net.r.mul(0.6).add(bubbles.mul(0.5)))).mul(0.9)) as unknown as F;
+        foam = max(foam, lather(broken as unknown as F, froth).mul(0.9)) as unknown as F;
       }
       // Scum gathers where threads of the current meet.
-      const scum = smoothstep(0.80, 0.97, streak).mul(flowing).mul(smoothstep(0.35, 0.75, net.r)).mul(0.28);
+      const scum = lather(smoothstep(0.80, 0.97, streak).mul(flowing).mul(0.5) as unknown as F, froth).mul(0.4);
       foam = max(foam, scum) as unknown as F;
     }
-    if (wake) foam = max(foam, wake.foam.mul(smoothstep(wake.foam.oneMinus().mul(0.8), wake.foam.oneMinus().mul(0.8).add(0.35), net.r.mul(0.6).add(bubbles.mul(0.4))))) as unknown as F;
+    if (wake) foam = max(foam, lather(wake.foam, froth)) as unknown as F;
     px.foam.assign(foam.clamp(0, 0.96));
 
     /* ---- below the surface ---- */

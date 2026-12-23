@@ -17,6 +17,13 @@ export function inland(x: number, z: number): number {
   return Math.min(strait, x < 0 ? creek : Infinity);
 }
 
+/** Where the wall of the western quay stands. */
+export function quayX(z: number): number {
+  let x = -900;
+  while (inland(x, z) > 0.4) x += 0.5;
+  return x;
+}
+
 /** The east side has a beach between z = -350 and 350. */
 export const isBeach = (x: number, z: number): boolean => x > 0 && Math.abs(z) < 350;
 

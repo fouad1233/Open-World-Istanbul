@@ -6,16 +6,16 @@
  * view = quay | wall | beach | bridge | high | wake | boat | under | half | lake | horn; several with commas give a contact sheet,
  *   each may change the rest of the query: `quay@time=19.3@wind=12,bridge@pitch=-30`. at=x,y,z replaces a view.
  * time, weather: need the environment module; plain = leave it out. wind = m/s from the north-east (negative: lodos).
- * run = seconds the boats have been under way. check = compares the waves on the graphics card with `heightAt`.
+ * hide = names of objects to leave out, with spaces. run = seconds the boats have been under way. check = compares the waves on the graphics card with `heightAt`.
  */
-import { BoxGeometry, BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, InstancedMesh, Matrix4, Mesh, MeshStandardNodeMaterial, PlaneGeometry, Quaternion, Vector3, type Node, type Scene } from 'three/webgpu';
+import { BoxGeometry, BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardNodeMaterial, PlaneGeometry, Quaternion, Vector3, type Node, type Scene } from 'three/webgpu';
 import { attribute, color, floor, fract, mix, positionLocal, positionWorld, smoothstep, step, vec2 } from 'three/tsl';
 import type { GameModule, ModuleManifest, TileLayer, TileView, WeatherId, WorldService } from '@contracts';
 import { hash2, Kernel, type ModuleSource } from '@core';
 import { globals } from '@kit/render/globals.ts';
 import type { WaterSystem } from '../water-system.ts';
 import { compareWaves } from './compare-waves.ts';
-import { BRIDGE_PIERS, BRIDGE_Z, buildings, farHeights, groundHeight, inland, tileData, tileKey } from './strait.ts';
+import { BRIDGE_PIERS, BRIDGE_Z, buildings, farHeights, groundHeight, inland, quayX, tileData, tileKey } from './strait.ts';
 
 const params = new URLSearchParams(location.search);
 const num = (name: string, fallback: number): number => Number(params.get(name) ?? fallback);
@@ -40,7 +40,7 @@ const world: GameModule = {
       addLayer(layer: TileLayer) {
         for (let tz = -4; tz < 3; tz++) for (let tx = -3; tx < 3; tx++) {
           const data = tileData(tx, tz);
-          const group = new Mesh();
+          const group = new Group();
           group.position.set(data.x, 0, data.z);
           scene.add(group);
           void layer.build({ key: tileKey(tx, tz), level: 'near', data, group, onDispose: () => {} } as unknown as TileView);
@@ -66,14 +66,16 @@ function terrain(size: number, cells: number, hole: number, drop: number): Mesh 
   const m = new MeshStandardNodeMaterial({ roughness: 0.95 });
   const h = positionWorld.y, sand = mix(color('#8d7c55'), color('#d3bf94'), smoothstep(-0.2, 0.7, h)), stone = color('#a6a298');
   const beach = step(0, positionWorld.x).mul(step(positionWorld.z.abs(), 350));
-  m.colorNode = mix(mix(stone, sand, beach), color('#56693a'), smoothstep(2.2, 3.4, h)) as unknown as Node<'color'>;
+  const land = mix(mix(stone, sand, beach), color('#56693a'), smoothstep(2.2, 3.4, h));
+  // Weed and mud below the waterline.
+  m.colorNode = mix(mix(color('#2f3a2e'), sand, beach), land, smoothstep(-0.7, 0, h)) as unknown as Node<'color'>;
   const mesh = new Mesh(g, m);
   mesh.receiveShadow = true;
   return mesh;
 }
 
 function build(scene: Scene): void {
-  scene.add(terrain(2048, 340, 0, 0), terrain(14000, 200, 1000, 1.5));
+  scene.add(terrain(2048, 220, 0, 0), terrain(14000, 140, 1000, 1.5));
   const solid = (c: string, roughness = 0.8): MeshStandardNodeMaterial => new MeshStandardNodeMaterial({ color: c, roughness });
   const add = (mesh: Mesh, x: number, y: number, z: number): Mesh => {
     mesh.position.set(x, y, z);
@@ -84,16 +86,16 @@ function build(scene: Scene): void {
   // A quay wall with a crisp edge follows the western shore.
   const wall = new BufferGeometry(), points: number[] = [], faces: number[] = [];
   for (let k = 0; k <= 300; k++) {
-    const z = -900 + k * 5;
-    let x = -700;
-    while (inland(x, z) > 0.4 && x < 0) x += 0.5;
+    const z = -900 + k * 5, x = quayX(z);
     points.push(x - 5, 1.45, z, x, 1.45, z, x, -4, z);
     if (k) for (const [a, b] of [[0, 1], [1, 2]]) faces.push(k * 3 - 3 + a!, k * 3 + a!, k * 3 - 3 + b!, k * 3 - 3 + b!, k * 3 + a!, k * 3 + b!);
   }
   wall.setAttribute('position', new BufferAttribute(Float32Array.from(points), 3));
   wall.setIndex(faces);
   wall.computeVertexNormals();
-  add(new Mesh(wall, solid('#9a968c')), 0, 0, 0);
+  const masonry = solid('#9a968c');
+  masonry.colorNode = mix(color('#363c2c'), color('#9a968c'), smoothstep(-0.15, 0.35, positionWorld.y)) as unknown as Node<'color'>;
+  add(new Mesh(wall, masonry), 0, 0, 0);
 
   const b = buildings(), houses = new InstancedMesh(new BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new MeshStandardNodeMaterial({ roughness: 0.9 }), b.count);
   const m = houses.material as MeshStandardNodeMaterial, matrix = new Matrix4(), turn = new Quaternion();
@@ -105,12 +107,11 @@ function build(scene: Scene): void {
     houses.setMatrixAt(i, matrix.compose(new Vector3(b.xz[i * 2], b.y[i], b.xz[i * 2 + 1]), turn, new Vector3(b.width[i], b.height[i], b.depth[i])));
     houses.setColorAt(i, walls[Math.floor(hash2(i, 1) * walls.length)]!);
   }
-  houses.castShadow = houses.receiveShadow = true;
   scene.add(houses);
 
   add(new Mesh(new BoxGeometry(1500, 3, 30), solid('#8f9499')), -40, 62.5, BRIDGE_Z);
   for (const [x, z] of BRIDGE_PIERS) add(new Mesh(new BoxGeometry(9, 170, 7), solid('#a9adb0')), x, 75, z);
-  for (let i = 0; i < 9; i++) add(new Mesh(new CylinderGeometry(0.12, 0.16, 7), solid('#3a3d40')), -478 + Math.sin(i) * 0.1 - 14, 4.5, 120 - i * 32);
+  for (let i = 0; i < 9; i++) add(new Mesh(new CylinderGeometry(0.12, 0.16, 7), solid('#3a3d40')), quayX(120 - i * 32) - 3, 4.5, 120 - i * 32);
 }
 
 interface Boat { mesh: Mesh; radius: number; speed: number; width: number; x: number; z: number; heading: number; id: number }
@@ -129,7 +130,7 @@ function fleet(scene: Scene): Boat[] {
   return [
     boat(1, 58, 12, 5, '#e9e4d6', -120, -160, 170, 6.5), boat(2, 11, 3, 1.8, '#c8452f', -330, 40, 20, 12, 130), boat(3, 30, 7, 3.4, '#2e5f8a', 210, 260, -12, 5),
     boat(4, 7, 2.2, 1.2, '#f3f3f0', -40, 120, -70, 15, 90), boat(5, 58, 12, 5, '#efeadd', 60, -1300, 8, 7), boat(6, 150, 23, 12, '#7c2f28', 90, -520, 184, 5),
-    boat(7, 5, 1.8, 1, '#3f7a55', -440, -20, 90, 0),
+    boat(7, 5, 1.8, 1, '#3f7a55', quayX(20) + 5, 20, 10, 0),
   ];
 }
 
@@ -148,8 +149,8 @@ function sail(boats: readonly Boat[], water: WaterSystem, dt: number): void {
 
 /** x, y, z, heading, pitch */
 const VIEWS: Record<string, readonly number[]> = {
-  quay: [-464, 3.1, 40, 62, -3], wall: [-466, 2.6, 60, 25, -28], beach: [560, 2.6, 60, -80, -7], bridge: [-60, 66, BRIDGE_Z + 16, 176, -12], high: [-350, 1000, 1500, 12, -32],
-  wake: [-150, 24, -60, 40, -16], boat: [-60, 3, 60, 150, -4], under: [-440, -2.2, 30, 60, 8], half: [-430, 0.02, 30, 60, 2], lake: [-690, 60, -190, 268, -22], horn: [-700, 9, 990, 262, -8],
+  quay: [quayX(40) - 1.5, 3.1, 40, 62, -3], wall: [quayX(60) - 0.8, 3, 60, 14, -20], beach: [606, 2.9, 60, -52, -7], bridge: [-60, 66, BRIDGE_Z + 16, 176, -12], high: [-350, 1000, 1500, 12, -32],
+  wake: [-150, 14, -130, 168, -14], boat: [-60, 3, 60, 150, -4], under: [quayX(30) + 14, -2.2, 30, -20, 8], half: [quayX(30) + 14, 0.02, 30, 20, 2], lake: [-690, 60, -190, 268, -22], horn: [-700, 9, 990, 262, -8],
 };
 
 async function main(): Promise<void> {
@@ -182,6 +183,7 @@ async function main(): Promise<void> {
       globals.sunDirection.value.set(Math.cos(a), Math.sin(a), 0.5).normalize();
       globals.night.value = Math.sin(a) < 0 ? 1 : 0;
     }
+    for (const o of scene.children) if (['sea', 'sky'].includes(o.name)) o.visible = !q.get('hide')?.split(' ').includes(o.name);
     const at = q.get('at')?.split(',').map(Number) ?? VIEWS[name]!;
     camera.position.set(at[0]!, at[1]!, at[2]!);
     camera.rotation.set((value('pitch', at[4] ?? 0) * Math.PI) / 180, (-value('heading', at[3] ?? 0) * Math.PI) / 180, 0, 'YXZ');
@@ -216,7 +218,8 @@ async function main(): Promise<void> {
       water.follow();
       await new Promise((done) => setTimeout(done, 50));
     }
-    const frames = num('frames', 4), start = performance.now();
+    // The first view also waits until sky and exposure have settled.
+    const frames = num('frames', 2) + (k ? 0 : 3), start = performance.now();
     for (let i = 0; i < frames; i++) {
       kernel.step(1 / 30);
       if (i === frames - 1) pen.drawImage(renderer.domElement, (k % columns) * width, Math.floor(k / columns) * height, width, height);

@@ -12,7 +12,7 @@ function tiling(data: Uint8Array<ArrayBuffer>, size: number): DataTexture {
   t.minFilter = LinearMipmapLinearFilter;
   t.generateMipmaps = true;
   // Water is almost always seen at a flat angle.
-  t.anisotropy = 8;
+  t.anisotropy = 4;
   t.needsUpdate = true;
   return t;
 }

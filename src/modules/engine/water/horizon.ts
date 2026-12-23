@@ -1,5 +1,5 @@
 import { DataTexture, FloatType, NearestFilter, RGBAFormat, type Node } from 'three/webgpu';
-import { atan, exp, float, fract, int, ivec2, length, max, mix, smoothstep, sqrt, textureLoad, uniform, vec4 } from 'three/tsl';
+import { If, atan, exp, float, fract, int, ivec2, length, max, mix, smoothstep, sqrt, textureLoad, uniform, vec3, vec4 } from 'three/tsl';
 import { hash2 } from '@core/math/index.ts';
 import { COAST_STRIDE } from './coast.ts';
 
@@ -190,6 +190,14 @@ export class Horizon {
    * `view` = direction to the camera, `reflectance` = Fresnel term.
    */
   streaks(from: V2, view: V3, slope: V2, sigma: F, reflectance: F): V3 {
+    const light = vec3(0).toVar();
+    If(this.#glow.greaterThan(0.001), () => {
+      light.assign(this.#streaks(from, view, slope, sigma, reflectance));
+    });
+    return light as unknown as V3;
+  }
+
+  #streaks(from: V2, view: V3, slope: V2, sigma: F, reflectance: F): V3 {
     const away = max(length(from), 1).toConst(), outward = from.div(away).toConst();
     const down = view.y.max(0.012).toConst(), tanView = down.div(sqrt(max(down.mul(down).oneMinus(), 1e-3))).toConst();
     const along = slope.dot(outward), across = slope.y.mul(outward.x).sub(slope.x.mul(outward.y));
@@ -206,7 +214,8 @@ export class Horizon {
     // Facets have to lean this much towards the lamp to send its light here; a slope that rises away from the camera leans towards it.
     const lean = tanLight.sub(tanView).mul(0.5).sub(along).div(sigma);
     const facing = exp(lean.mul(lean).mul(-0.5)).div(sigma.mul(2.5066));
-    const falloff = float(1).div(reach.mul(reach));
+    // Truly the square of the distance; one power less makes up for the narrow range of a screen.
+    const falloff = float(1).div(reach.mul(120));
     const cut = smoothstep(0, 10, far.sub(away));
     return light.mul(facing).mul(falloff).mul(reflectance).div(down.mul(spread).mul(4)).mul(cut).mul(this.#glow).mul(LAMP_POWER) as unknown as V3;
   }
@@ -225,8 +234,8 @@ export class Horizon {
   }
 }
 
-/** Brightness of one lamp per radian of the horizon, tuned by eye against night photographs. */
-const LAMP_POWER = 260;
+/** Brightness of one lamp per radian of the horizon, tuned by eye. */
+const LAMP_POWER = 420;
 
 const smooth = (t: number): number => {
   const v = Math.min(1, Math.max(0, t));

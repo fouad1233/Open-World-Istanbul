@@ -23,11 +23,11 @@ export function roughFresnel(cosine: F, sigma: F): F {
 }
 
 /** Diffuse reflectance of deep water: what comes back up out of the sea. Grey-green blue, not tropical. */
-const DEEP = vec3(0.010, 0.032, 0.041);
+const DEEP = vec3(0.013, 0.031, 0.037);
 /** The Golden Horn and harbours: algae and mud. */
 const GREEN = vec3(0.027, 0.047, 0.034);
 /** A few metres over a pale bed. */
-const SHALLOW = vec3(0.035, 0.092, 0.084);
+const SHALLOW = vec3(0.042, 0.088, 0.077);
 /** Lakes in the parks. */
 export const POND = vec3(0.028, 0.040, 0.022);
 
@@ -37,7 +37,7 @@ export function waterColour(depth: F, green: F): V3 {
 }
 
 /** How fast the bed disappears, per metre of water. */
-export const EXTINCTION = 0.45;
+export const EXTINCTION = 0.6;
 
 /** Below the surface: metres of view and the colour of the haze, as reflectance. */
 export const UNDERWATER_VIEW = 14;
