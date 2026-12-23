@@ -87,6 +87,16 @@ describe('ModelBuilder primitives', () => {
   });
 });
 
+describe('wall reveals', () => {
+  it('look into the opening, not into the masonry', () => {
+    const m = buildModel((b) => b.wall(4, 3, 0.3, [{ x: 2, y: 1, w: 1, h: 1 }], { glass: 'none', frame: 'none' }));
+    const { positions: p, normals: n } = m.nodes[0]!.meshes.solid!;
+    let sill = 0;
+    for (let i = 0; i < p.length; i += 3) if (Math.abs(p[i + 1]! - 1) < 1e-6 && Math.abs(n[i + 1]!) > 0.9) sill += Math.sign(n[i + 1]!);
+    expect(sill).toBeGreaterThan(0);
+  });
+});
+
 describe('ModelBuilder structure', () => {
   it('ring starts at the front and looks outwards', () => {
     const m = buildModel((b) => b.ring(4, 10, (r, i) => r.anchor(`a${i}`, [0, 0, 0])));

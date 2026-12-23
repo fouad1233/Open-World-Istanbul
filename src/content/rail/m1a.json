@@ -1,0 +1,16 @@
+{
+  "id": "m1a",
+  "name": {
+    "tr": "M1A Yenikapı–Atatürk Havalimanı Metrosu",
+    "en": "M1A Yenikapı–Atatürk Airport Metro"
+  },
+  "kind": "metro",
+  "color": "#ee3124",
+  "osm": [
+    "r305496",
+    "r7719077"
+  ],
+  "vehicle": "metro-m2",
+  "headwaySeconds": 360,
+  "topSpeedKmh": 80
+}

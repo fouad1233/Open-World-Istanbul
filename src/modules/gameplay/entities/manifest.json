@@ -1,0 +1,8 @@
+{
+  "id": "entities",
+  "layer": "gameplay",
+  "title": { "tr": "Varlıklar", "en": "Entities" },
+  "summary": "Registry of everything that lives in the world (player, people, animals, vehicles, props) with ids and fast neighbour queries.",
+  "provides": ["entities"],
+  "order": 1
+}

@@ -1,0 +1,11 @@
+{
+  "id": "inventory",
+  "layer": "gameplay",
+  "title": { "tr": "Çanta", "en": "Backpack" },
+  "summary": "Items from content packs, the backpack panel, eating and drinking with the prop in the hand, tools, gifts, dropping and throwing away.",
+  "provides": ["inventory"],
+  "optional": ["ui", "input", "player", "economy", "audio", "worldItems", "spots", "entities", "lights", "save"],
+  "emits": ["inventory:changed", "inventory:equipped", "item:used", "litter:thrown", "ui:toast"],
+  "listens": ["player:mode", "player:died", "inventory:changed", "inventory:equipped", "economy:changed", "settings:changed"],
+  "order": 30
+}

@@ -1,0 +1,38 @@
+/* Same look as the flight instruments of the `aircraft` module. */
+.helm { width: 15.5em; padding: .7em .8em .75em; display: grid; gap: .55em; background: linear-gradient(rgb(12 18 25 / .5), rgb(12 18 25 / .78)); border-radius: 1.1em; backdrop-filter: blur(.35em); box-shadow: inset 0 0 0 1px var(--ui-line), 0 .3em 1.6em rgb(6 10 14 / .35); }
+.helm[hidden] { display: none; }
+#ui[data-hud-minimal] .helm { display: none; }
+/* The large number of the display would say the same thing twice. */
+#ui:has(.helm:not([hidden])) .hud-drive { display: none; }
+
+.helm-tape { position: relative; height: 1.5em; overflow: hidden; mask: linear-gradient(90deg, transparent, #000 25% 75%, transparent); }
+.helm-tape svg { position: absolute; left: 50%; top: 0; height: 100%; overflow: visible; }
+.helm-tape line { stroke: var(--ui-soft); stroke-width: .8; }
+.helm-tape text { fill: var(--ui-text); font: 640 8.5px var(--ui-font); text-anchor: middle; }
+.helm-tape::after { content: ''; position: absolute; left: 50%; bottom: 0; translate: -50% 0; border: .28em solid transparent; border-bottom-color: var(--ui-accent); border-top: 0; }
+
+.helm-row { display: grid; grid-template-columns: 1fr 6.4em 1fr; align-items: center; gap: .3em; }
+.helm-cell { display: grid; justify-items: center; gap: .12em; text-align: center; }
+.helm-cell b { font-size: 2em; line-height: .95; }
+.helm-cell span { font-size: .72em; color: var(--ui-soft); }
+.helm-cell.warn b { color: var(--ui-danger); }
+
+.helm-rose { display: block; width: 100%; aspect-ratio: 1; }
+.helm-rose .ring { fill: rgb(116 184 234 / .12); stroke: var(--ui-line); }
+.helm-rose .hull { fill: rgb(247 241 230 / .16); stroke: var(--ui-text); stroke-width: 1.4; stroke-linejoin: round; }
+.helm-rose .rudder { stroke: var(--ui-text); stroke-width: 2.2; stroke-linecap: round; }
+.helm-rose .flow { fill: none; stroke: var(--ui-armor); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.helm-rose .wind { fill: none; stroke: var(--ui-stamina); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+.helm-lever { position: relative; height: .34em; border-radius: .17em; background: rgb(6 10 14 / .6); }
+.helm-lever::after { content: ''; position: absolute; left: 33.3%; top: -.12em; bottom: -.12em; width: 1px; background: var(--ui-soft); }
+.helm-lever i { position: absolute; left: 33.3%; width: 66.7%; height: 100%; border-radius: inherit; background: var(--ui-text); transform-origin: left; }
+.helm-lever i.astern { background: var(--ui-stamina); }
+
+.helm-foot { display: flex; justify-content: space-between; gap: .6em; font-size: .78em; color: var(--ui-soft); }
+.helm-foot span { display: inline-flex; align-items: center; gap: .35em; }
+.helm-foot i { width: .8em; height: .2em; border-radius: .1em; background: var(--ui-stamina); }
+.helm-foot .flow i { background: var(--ui-armor); }
+.helm-state { padding: .28em .6em; border-radius: .45em; text-align: center; font-size: .84em; font-weight: 640; color: var(--ui-ink); background: var(--ui-stamina); }
+.helm-state.bad { color: #fff; background: #c43a2e; animation: helm-blink 1s steps(2, jump-none) infinite; }
+@keyframes helm-blink { 50% { background: #7e211a; } }

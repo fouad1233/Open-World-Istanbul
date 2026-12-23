@@ -1,0 +1,15 @@
+{
+  "id": "player",
+  "layer": "gameplay",
+  "title": { "tr": "Oyuncu", "en": "Player" },
+  "summary": "The person you play: walking, climbing, swimming, falling and gliding on Rapier, getting in and out of vehicles, health, stamina, hunger, death and hospital.",
+  "provides": ["player"],
+  "requires": ["physics", "input"],
+  "optional": ["world", "entities", "vehicles", "characters", "models", "render", "camera", "water", "environment", "vfx", "save", "loading"],
+  "emits": [
+    "player:spawned", "player:mode", "player:damaged", "player:died", "player:respawned", "player:footstep", "player:jumped", "player:landed", "player:water",
+    "player:parachute", "player:boarding", "ui:toast", "ui:help"
+  ],
+  "listens": ["vehicle:thrown", "vehicle:exploded"],
+  "order": 60
+}

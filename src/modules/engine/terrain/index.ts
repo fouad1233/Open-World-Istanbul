@@ -1,0 +1,68 @@
+import type { DataTexture } from 'three/webgpu';
+import type { GameModule, PhysicsService, QualityPreset, RenderService, TileView, Unsubscribe, WorldService } from '@contracts';
+import { HEIGHT_ROW, innerHeights, TILE_SIZE } from '@kit/world/index.ts';
+import { FarGround } from './far-ground.ts';
+import { lookTable } from './ground-shading.ts';
+import { NOISE_SIZE } from './noise-image.ts';
+import { flatTexture, NOISE } from './textures.ts';
+import { TileGround, type PoolSize } from './tile-ground.ts';
+
+let render: RenderService, world: WorldService;
+let tiles: TileGround, far: FarGround;
+let shared: DataTexture[] = [];
+let off: Unsubscribe[] = [];
+
+/** Room for every tile the rings can hold at once: a disc of the mid ring, a stretched near ring, and tiles that are being swapped. */
+function poolSize(q: QualityPreset): PoolSize {
+  const mid = q.midRadius + 620, near = q.nearRadius + 460;
+  return {
+    tiles: Math.min(256, Math.ceil((Math.PI * mid * mid) / TILE_SIZE ** 2) + 28),
+    near: Math.ceil((Math.PI * near * near + 2 * near * 600) / TILE_SIZE ** 2) + 12,
+  };
+}
+
+function collider(physics: PhysicsService, view: TileView): void {
+  view.onDispose(physics.addStatic(
+    [{ shape: 'heightfield', cells: HEIGHT_ROW - 3, size: TILE_SIZE, heights: innerHeights(view.data.heights) }],
+    { position: [view.data.x, 0, view.data.z], yaw: 0 }, 'terrain',
+  ));
+}
+
+export default {
+  runsWhilePaused: true,
+  async init(ctx) {
+    const { services, events, debug } = ctx;
+    render = services.get('render');
+    world = services.get('world');
+    const jobs = services.get('jobs');
+    const picture = await jobs.run('terrain/far', { heights: world.far.heights, ground: world.far.ground }, { priority: 200 });
+    const noise = flatTexture(picture.noise, NOISE_SIZE, NOISE_SIZE, NOISE, 'noise'), table = lookTable();
+    shared = [noise, table];
+    tiles = new TileGround(poolSize(render.quality), noise, table);
+    far = new FarGround(picture, world.far, noise, table);
+    render.scene.add(tiles.root, far.mesh);
+    off = [
+      world.addLayer({ id: 'terrain', levels: ['near', 'mid'], order: 0, required: true, build: (view) => tiles.add(view, jobs) }),
+      events.on('world:tile', ({ key, level }) => far.cut(key, tiles.setLevel(key, level))),
+      events.on('render:quality', ({ quality }) => tiles.reserve(poolSize(quality))),
+      debug.value('World', 'terrain pool', () => tiles.usage),
+      debug.value('World', 'far patches', () => far.patches),
+    ];
+    const physics = services.tryGet('physics');
+    if (physics) off.push(world.addLayer({ id: 'terrain-collider', levels: ['near'], order: 1, required: true, build: (view) => collider(physics, view) }));
+  },
+
+  lateUpdate() {
+    const { camera, quality } = render, { x, y, z } = camera.position;
+    camera.updateMatrixWorld();
+    tiles.update(camera);
+    far.update(x, z, Math.max(0, y - Math.max(0, world.groundHeight(x, z))), quality.farRadius);
+  },
+
+  dispose() {
+    for (const fn of off) fn();
+    tiles.dispose();
+    far.dispose();
+    for (const t of shared) t.dispose();
+  },
+} satisfies GameModule;

@@ -26,7 +26,7 @@ export default {
       },
     };
     ctx.services.provide('jobs', service);
-    ctx.debug.value('Motor', 'işler (işçi / ana)', () => `${pool.pending} / ${queue.size}`);
+    ctx.debug.value('Engine', 'jobs (worker / main)', () => `${pool.pending} / ${queue.size}`);
   },
   update() {
     queue.drain(budget());

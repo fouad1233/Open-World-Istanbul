@@ -10,22 +10,23 @@ import type { RailKind } from './world.ts';
 
 export type FacadeStyle =
   /** 1950-90 plastered concrete flats with balconies: most of the city. */
-  | 'apartman'
+  | 'apartment'
   /** New flats with French balconies and cladding. */
-  | 'site'
+  | 'estate'
   /** 1880-1930 stone and stucco: Beyoğlu, Galata, Şişli. */
-  | 'levanten'
+  | 'levantine'
   /** Painted timber with bay windows: Kuzguncuk, Zeyrek, islands. */
-  | 'ahsap'
+  | 'timber'
   /** Narrow coloured masonry row houses with bay windows: Balat, Fener. */
-  | 'balat'
+  | 'rowhouse'
   /** Waterside mansions. */
   | 'yali'
   /** Ottoman stone and brick: hans, baths, medreses. */
-  | 'osmanli'
-  | 'ofis' | 'plaza' | 'gecekondu' | 'sanayi' | 'avm' | 'kamu' | 'villa' | 'okul' | 'cami' | 'kilise';
+  | 'ottoman'
+  | 'office' | 'glass-tower' | 'informal' | 'industrial' | 'mall' | 'civic' | 'villa' | 'school' | 'mosque' | 'church';
 
-export type RoofStyle = 'teras' | 'kiremit' | 'kirma' | 'besik' | 'metal' | 'kubbe' | 'bahce';
+/** Hipped and gabled roofs are tiled. */
+export type RoofStyle = 'flat' | 'hipped' | 'gabled' | 'metal' | 'dome' | 'garden';
 
 export interface DistrictStyle {
   facades: Weighted<FacadeStyle>;
@@ -53,7 +54,7 @@ export interface DistrictLife {
   people: Weighted;
   /** Vehicle id or class weights on top of the city-wide mix. */
   vehicles: Weighted;
-  animals: { kedi?: number; kopek?: number; marti?: number; guvercin?: number };
+  animals: { cats?: number; dogs?: number; gulls?: number; pigeons?: number };
 }
 
 /** Where somebody does something: a fisherman on the bridge, a tea seller, a street musician. */
@@ -144,11 +145,11 @@ export interface LandmarkEntry {
 export interface DistrictManifest {
   id: string;
   name: LocalText;
-  /** Municipality. */
-  ilce: string;
-  side: 'avrupa' | 'anadolu' | 'deniz' | 'ada';
-  /** OSM neighbourhood names that form this piece, `İlçe/Mahalle`. Each belongs to one district only. */
-  mahalleler: readonly string[];
+  /** One of the 39 municipalities (ilçe), as written on the map: `Beyoğlu`. */
+  municipality: string;
+  side: 'europe' | 'asia' | 'water' | 'islands';
+  /** Map neighbourhoods (mahalle) that form this piece, `Beyoğlu/Cihangir Mahallesi`. Each belongs to one district only. */
+  neighbourhoods: readonly string[];
   center: LatLon;
   about: LocalText;
   style: DistrictStyle;
@@ -158,8 +159,8 @@ export interface DistrictManifest {
   props?: readonly PropSpot[];
   people?: readonly NpcSpot[];
   vehicles?: readonly VehicleSpot[];
-  /** Hidden blue beads to collect, metres above the ground. */
-  nazar?: ReadonlyArray<{ at: LatLon; y: number; hint: LocalText }>;
+  /** Hidden blue beads (nazar) to collect, metres above the ground. */
+  beads?: ReadonlyArray<{ at: LatLon; y: number; hint: LocalText }>;
   clear?: readonly ClearZone[];
   terrain?: readonly TerrainPatch[];
   /** Per-building corrections by OSM id. */

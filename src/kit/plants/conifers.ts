@@ -1,0 +1,82 @@
+/** Cypress, pines and palms. */
+import type { ModelBuilderApi, Vec3 } from '@contracts';
+import { SeededRng } from '@core';
+import type { PlantOptions } from './broadleaf.ts';
+import { crown } from './crown.ts';
+import { add, arc, limb, shade, spray, unit } from './growth.ts';
+
+const at = <T>(list: readonly T[], o: PlantOptions): T => list[(((o.variant ?? 0) % list.length) + list.length) % list.length]!;
+
+/** Servi: the dark flames over every old cemetery of the city. */
+export function cypress(b: ModelBuilderApi, o: PlantOptions = {}): void {
+  const s = at([{ h: 15, r: 1.35, seed: 3 }, { h: 11, r: 0.95, seed: 5 }, { h: 18, r: 1.75, seed: 9 }], o), rng = new SeededRng(s.seed + b.lod), lod = b.lod;
+  b.mat('bark', '#75685a');
+  limb(b, lod === 2 ? [[0, -0.5, 0], [0, s.h * 0.5, 0]] : [[0, -0.5, 0], [0, 0.2, 0], [0, s.h * 0.55, 0]], s.h * 0.017, 0.05, lod === 0 ? 7 : 3, { flare: 0.4 });
+  // Bundles of upright shoots: the outline is slightly lumpy, wide below the middle, and ends in one tip.
+  const width = (t: number, a: number): number => s.r * Math.min(1, (t + 0.03) * 7) * Math.max(0, 1 - t ** 2.1) ** 0.75 * (0.9 + 0.13 * Math.sin(a * 3 + t * 9 + s.seed) + 0.07 * Math.sin(a * 5 - t * 23));
+  const count = lod === 0 ? 1100 : lod === 1 ? 170 : 7, l0 = lod === 0 ? s.h * 0.075 : lod === 1 ? s.h * 0.17 : s.h * 0.52, base = 0.5;
+  b.mat('leaves-cypress');
+  for (let i = 0; i < count; i++) {
+    const t = lod === 2 ? 0.05 + (i % 3) * 0.24 : ((i + rng.next()) / count) ** 1.08, l = l0 * rng.range(0.7, 1.2) * (1 - t * 0.35), y = base + t * (s.h - base - l * 0.88);
+    const a = i * 2.39996 + rng.range(-0.4, 0.4), k = rng.range(0.7, 1), r = width((y + l * 0.45 - base) / (s.h - base), a) * k, d: Vec3 = [Math.cos(a), 0, Math.sin(a)];
+    const to = unit([d[0] * 0.2 * (1 - t * t) + rng.range(-0.1, 0.1), 1, d[2] * 0.2 * (1 - t * t) + rng.range(-0.1, 0.1)]);
+    spray(b, rng, {
+      at: [d[0] * r * (lod === 2 ? 0.2 : 0.92), y - l * 0.12, d[2] * r * (lod === 2 ? 0.2 : 0.92)], to, face: unit([d[0] + rng.range(-0.5, 0.5), 0.1, d[2] + rng.range(-0.5, 0.5)]), length: l, width: lod === 2 ? s.r * 1.7 : l * rng.range(0.42, 0.6),
+      normal: [d[0], 0.28, d[2]], ao: 0.42 + 0.58 * ((k - 0.7) / 0.3) ** 1.2 * (0.75 + 0.25 * t), tint: shade(rng.pick(['#3d5a35', '#35502f', '#476540', '#2f482b']), rng.range(0.88, 1.12)),
+    });
+  }
+  b.ao(1);
+}
+
+/** Fıstık çamı: a parasol on a long bare trunk, the skyline of the islands and of Yıldız. */
+export function stonePine(b: ModelBuilderApi, o: PlantOptions = {}): void {
+  const s = at([{ h: 14, r: 5.6, thick: 3.7, seed: 121 }, { h: 11, r: 4.6, thick: 3.3, seed: 127 }, { h: 17, r: 6.6, thick: 4.2, seed: 131 }], o);
+  crown(b, {
+    seed: s.seed, bottom: s.h - s.thick, top: s.h, radius: s.r, clouds: 19, cloud: 0.31, squash: 0.62, profile: (t) => 1 - 0.55 * t * t, leaves: { mat: 'leaves-pine', tints: ['#55763f', '#486838', '#64844a', '#3d5a31'] },
+    sprays: 1010, spray: s.r * 0.2, droop: -0.42, lean: [s.r * 0.1, -s.r * 0.06], wood: { mat: 'bark', tint: '#8d6a50', r: s.h * 0.019, fork: s.h - s.thick - 1.6, boughs: 9 },
+  });
+}
+
+/** Kızılçam and karaçam: loose storeys of dark needles, some boughs bare. */
+export function pine(b: ModelBuilderApi, o: PlantOptions = {}): void {
+  const s = at([{ h: 15, r: 3.9, low: 4.2, seed: 137, cone: 0.8 }, { h: 12, r: 3.4, low: 2.6, seed: 139, cone: 0.9 }, { h: 19, r: 4.6, low: 7, seed: 149, cone: 0.66 }], o);
+  crown(b, {
+    seed: s.seed, bottom: s.low, top: s.h, radius: s.r, clouds: 20, cloud: 0.36, taper: 0.55, squash: 0.55, profile: (t) => (1 - s.cone * t) * (0.82 + 0.18 * Math.cos(t * 26)), leaves: { mat: 'leaves-pine', tints: ['#48683a', '#3b5832', '#557545', '#5f7a48'] },
+    sprays: 1030, spray: s.r * 0.27, droop: -0.18, lean: [rngLean(s.seed), 0.3], wood: { mat: 'bark', tint: '#7d5a45', r: s.h * 0.0165, fork: s.low, boughs: 8 },
+  });
+}
+
+const rngLean = (seed: number): number => (seed % 5) * 0.2 - 0.4;
+
+/** Palmiye: the thick date palm of parks and the thin fan of the shore road. */
+export function palm(b: ModelBuilderApi, o: PlantOptions = {}): void {
+  const s = at([{ h: 9, trunk: 6.6, r: 0.36, frond: 3.5, n: 44, seed: 151 }, { h: 12, trunk: 10, r: 0.2, frond: 2.3, n: 40, seed: 157 }, { h: 6, trunk: 3.6, r: 0.42, frond: 3.3, n: 46, seed: 163 }], o), rng = new SeededRng(s.seed), lod = b.lod;
+  const foot: Vec3 = [0, -0.5, 0], head: Vec3 = [0.25, s.trunk, 0.1];
+  b.mat('bark', '#8a7a66');
+  limb(b, lod === 0 ? [foot, ...arc([0, 0.2, 0], head, 9, 0, 0.03, rng)] : lod === 1 ? [foot, [0.05, 0.3, 0], head] : [foot, head], s.r, s.r * 0.8, lod === 0 ? 10 : lod === 1 ? 5 : 3, { flare: 0.3, lumps: lod ? 0 : 0.05 });
+  // Old fronds hang in a brown skirt below the green ones; new ones stand up in the middle.
+  const n = lod === 0 ? s.n : lod === 1 ? 26 : 3, cuts = lod === 0 ? 5 : lod === 1 ? 2 : 1;
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n, a = i * 2.39996 + rng.range(-0.15, 0.15), dry = t < 0.1 && lod < 2, rise = dry ? -1.1 : -0.35 + 1.65 * t, l = s.frond * (1 - 0.3 * Math.max(0, t - 0.6)) * rng.range(0.9, 1.08), w = l * 0.19 * (lod === 2 ? 2.6 : 1);
+    const positions: number[] = [], normals: number[] = [], uvs: number[] = [], indices: number[] = [], out: Vec3 = [Math.cos(a), 0, Math.sin(a)], side: Vec3 = [-out[2], 0, out[0]];
+    let p: Vec3 = add(head, [out[0] * s.r * 0.5, 0.05, out[2] * s.r * 0.5]);
+    for (let c = 0; c <= cuts; c++) {
+      const k = c / cuts, angle = rise - 1.35 * k * k - (dry ? 0.2 * k : 0), dir: Vec3 = [out[0] * Math.cos(angle), Math.sin(angle), out[2] * Math.cos(angle)], up: Vec3 = [-out[0] * Math.sin(angle), Math.cos(angle), -out[2] * Math.sin(angle)];
+      if (c) p = add(p, dir, l / cuts);
+      // A frond is a gutter: the leaflets rise to both sides of the rib and droop at the tip.
+      const fold = 0.38 - 0.75 * k, half = w * (c === 0 ? 0.35 : c === cuts ? 0.35 : 1);
+      for (const x of [-1, 0, 1]) {
+        positions.push(...add(add(p, side, x * half), up, Math.abs(x) * half * fold));
+        normals.push(...unit(add(add(up, side, x * 0.35), [0, 0.35, 0])));
+        uvs.push(0.8 + x * 0.78 * (0.55 + 0.45 * (half / w)), 0.02 + k * 1.56);
+      }
+      if (c) for (let q = 0; q < 2; q++) {
+        const e = (c - 1) * 3 + q, f = c * 3 + q;
+        indices.push(e, e + 1, f + 1, e, f + 1, f);
+      }
+    }
+    b.mat('leaves-palm', dry ? '#9a835a' : shade(rng.pick(['#64803f', '#718c48', '#587338']), rng.range(0.9, 1.1))).ao(dry ? 0.6 : 0.62 + 0.38 * t);
+    b.mesh(positions, indices, { normals, uvs });
+  }
+  b.ao(1);
+}

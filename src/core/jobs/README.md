@@ -1,11 +1,11 @@
 # core/jobs
 
-Ağır işi işçiye taşımanın tipli yolu. Havuzun kendisi: [`modules/engine/jobs`](../../modules/engine/jobs/README.md)
+The typed way to move heavy work into a worker. The pool itself: [`modules/engine/jobs`](../../modules/engine/jobs/README.md)
 
 ```mermaid
 flowchart LR
-  F["modules/&lt;katman&gt;/&lt;modül&gt;/jobs/&lt;ad&gt;.ts<br/>export default defineJob(...)"] -->|import.meta.glob| W[işçi]
-  M[modül] -->|"jobs.run('modül/ad', girdi)"| W -->|çıktı + transfer| M
+  F["modules/&lt;layer&gt;/&lt;module&gt;/jobs/&lt;name&gt;.ts<br/>export default defineJob(...)"] -->|import.meta.glob| W[worker]
+  M[module] -->|"jobs.run('module/name', input)"| W -->|output + transfer| M
 ```
 
-Girdi/çıktı tipleri `src/contracts/ext/<modül>.ts` içinde `JobMap`'e eklenir.
+Input and output types are added to `JobMap` in `src/contracts/ext/<module>.ts`.

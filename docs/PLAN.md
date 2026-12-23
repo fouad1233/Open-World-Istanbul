@@ -1,54 +1,55 @@
-# Yol haritası
+# Roadmap
 
-İstek: GTA tadında, gerçeğe yakın, uçsuz bucaksız bir İstanbul. Hikâye sona bırakıldı; motoru (görev sistemi, paralel evren alanı) baştan hazır.
+The wish: an endless, believable Istanbul with the taste of GTA. The story comes last; its engine (missions, a field for parallel universes) is there from the start.
 
 ```mermaid
 flowchart TB
-  T[0 Temel<br/>sözleşme, çekirdek, modelleme dili ✔] --> H[1 Harita<br/>arazi, yol, bina karoları]
-  T --> K[1 Yapı takımları<br/>cami, köprü, yalı, gökdelen...]
-  T --> A[2 Araçlar]
-  H --> M[1 Motor<br/>dünya akışı, bina, su, gökyüzü]
-  M --> O[2 Oynanış<br/>oyuncu, araç, trafik, insanlar, polis]
-  M --> Y[2 Yaşam<br/>dükkân, yemek, ev, radyo, hile]
-  K --> S[3 Semtler<br/>~105 parça, parça başına bir ajan]
+  T[0 Foundation<br/>contracts, kernel, modelling language ✔] --> H[1 Map<br/>terrain, road and building tiles]
+  T --> K[1 Building kits<br/>mosque, bridge, waterside mansion, tower...]
+  T --> A[2 Vehicles]
+  H --> M[1 Engine<br/>world streaming, buildings, water, sky]
+  M --> O[2 Gameplay<br/>player, driving, traffic, people, police]
+  M --> Y[2 Life<br/>shops, food, home, radio, cheats]
+  K --> S[3 Districts<br/>100 pieces, one agent or more per piece]
   H --> S
-  O & Y & A & S --> Q[4 Birleştirme<br/>oynanış testi, hız, hata, yayın]
-  Q --> N[5 Sonrası<br/>hikâye, yeni şehirler, satış sürümü]
+  O & Y & A & S --> Q[4 Integration<br/>play tests, speed, bugs, release]
+  Q --> N[5 Later<br/>story, new cities, commercial edition]
 ```
 
-## Modüller
+## Modules
 
-| Katman | Modüller |
+| Layer | Modules |
 | --- | --- |
 | engine | `jobs` `render` `environment` `lights` `water` `models` `world` `terrain` `streets` `roads` `buildings` `shopfronts` `landmarks` `vegetation` `street-props` `rails` `tunnels` `physics` `input` `camera` `audio` `vfx` `characters` |
 | gameplay | `entities` `player` `vehicles` `cars` `boats` `aircraft` `trains` `ferries` `traffic` `parking` `npcs` `animals` `wanted` `combat` `economy` `inventory` `interaction` `seating` `shops` `interiors` `litter` `cheats` `missions` `activities` `collectibles` `radio` `ambience` `save` |
 | ui | `ui` `hud` `map` `menus` `notifications` `phone` `touch` `loading` `debug` `photo-mode` |
 
-## İçerik
+## Content
 
-| Tür | Klasör | Hedef |
+| Kind | Folder | Goal |
 | --- | --- | --- |
-| Semtler | `content/districts/<id>` | ~105 parça, liste: `worlds/istanbul/pieces.json` |
-| Araçlar | `content/vehicles/<id>` | ~70: şehir arabaları, klasik, süper, yarış, dolmuş, otobüs, tekne, vapur, uçak, tren |
-| İnsanlar | `content/characters/<id>` | ~40 tip |
-| Dükkân, eşya, iç mekân | `content/{shops,items,interiors}/<id>` | ~30 dükkân tipi, ev, oteller, istasyonlar |
-| Radyo | `content/radio/<id>` | ~10 istasyon, üretken özgün müzik |
-| Hileler | `content/cheats/<paket>` | para, can, yemek, araç, tekne, uçak, hava, polis... |
-| Görevler | `content/missions/<id>` | geçilebilir eğitim, taksi, kurye, yarış; hikâye sonra |
-| Raylı hatlar | `content/rail/<id>.json` | tramvay, metro, Marmaray, füniküler |
+| Districts | `content/districts/<id>` | 100 pieces, listed in `worlds/istanbul/pieces.json` |
+| Vehicles | `content/vehicles/<id>` | ~70: city cars, classics, super and race cars, dolmuş, buses, boats, ferries, planes, trains |
+| People | `content/characters/<id>` | ~40 types |
+| Shops, items, interiors | `content/{shops,items,interiors}/<id>` | ~30 kinds of shop, homes, hotels, stations |
+| Radio | `content/radio/<id>` | ~10 stations with original generative music |
+| Cheats | `content/cheats/<pack>` | money, health, food, vehicles, boats, planes, weather, police... |
+| Missions | `content/missions/<id>` | skippable tutorial, taxi, courier, races; the story later |
+| Rail lines | `content/rail/<id>.json` | trams, metros, Marmaray, funiculars |
 
-## Yapı takımları (`src/kit/<ad>`)
+## Building kits (`src/kit/<name>`)
 
-`ottoman` cami, türbe, medrese, çeşme, hamam · `palace` saray, köşk, neoklasik cephe · `fortress` sur, kule, burç · `bridges` asma, kablo askılı, ayaklar ·
-`towers` cam gökdelen, plaza · `waterfront` iskele, rıhtım, vapur iskelesi · `houses` ahşap ev, yalı, renkli sıra ev, cumba · `church` kilise, sinagog ·
-`stadium` · `station` gar, metro girişi, durak · `props` sokak eşyası · `vehicle` araba gövdesi, tekerlek, iç mekân · `boat` · `aircraft` · `rail` · `person` insan iskeleti ve giysi
+`ottoman` mosque, tomb, madrasa, fountain, bath · `palace` palace, pavilion, neoclassical front · `fortress` walls, towers, gates · `bridges` suspension, cable-stayed, piers ·
+`towers` glass skyscrapers · `waterfront` jetties, quays, ferry piers · `houses` timber houses, waterside mansions, coloured rows, bay windows · `church` churches, synagogues ·
+`stadium` · `station` terminals, metro entrances, stops · `props` street furniture · `vehicle` car bodies, wheels, cabins · `boat` · `aircraft` · `rail` · `person` body rig and clothes
 
-## Kararlar
+## Decisions
 
-| Konu | Karar | Neden |
+| Topic | Decision | Reason |
 | --- | --- | --- |
-| Ölçek | 1:1, tek metrik eksen | gerçek harita doğrudan oturur; semtler kendiliğinden birleşir |
-| Bölme | 512 m karolar (teknik) + semt klasörleri (insan) | karo akış içindir, semt ekleme/çıkarma içindir; biri diğerini bozmaz |
-| Uzak görünüm | bütün şehrin kaba hâli hep bellekte | uçakta ve tepede ufuk hiç boş kalmaz |
-| Sunucu | yok, durağan dosya | GitHub Pages'te çalışır; satış sürümünde lisans kontrolü sunucu ister |
-| Veri tabanı | Atlas: manifest + karolardan üretilen SQLite | kaynak dosyalar gerçek, veritabanı türetilmiş; asla çelişmez |
+| Scale | 1:1, one metric frame | the real map fits as it is; districts join by themselves |
+| Division | 512 m tiles (technical) + district folders (human) | tiles are for streaming, districts for adding and removing; neither disturbs the other |
+| Far view | a coarse version of the whole city stays in memory | the horizon is never empty, from a plane or from a hill |
+| Server | none, static files | runs on GitHub Pages; a commercial edition needs a server for licence checks |
+| Database | Atlas: SQLite generated from manifests and tiles | the source files are the truth, the database is derived; they can never disagree |
+| Language | code and docs English, game Turkish + English | open to every developer, at home in Istanbul |

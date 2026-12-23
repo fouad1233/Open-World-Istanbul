@@ -1,0 +1,16 @@
+{
+  "id": "city-bus",
+  "make": "Kanat",
+  "model": "Metropol 12",
+  "kind": "car",
+  "class": "bus",
+  "description": {
+    "tr": "Belediyenin kırmızı on iki metresi. Arka kapıdan inilir, orta kapıda durulmaz, şoförle konuşulmaz.",
+    "en": "Twelve red metres of city hall. Leave by the rear door, do not stand at the middle one, do not talk to the driver."
+  },
+  "price": 9800000,
+  "traffic": 0.18,
+  "colors": ["#b3161d", "#b3161d", "#0d8f9c", "#e6b30f"],
+  "dimensions": { "length": 12, "width": 2.55, "height": 3.1 },
+  "tags": ["bus", "city", "public-transport"]
+}

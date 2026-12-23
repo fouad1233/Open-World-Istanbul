@@ -1,6 +1,6 @@
 /** Finds the running Vite server or starts one that outlives this process, so parallel tools share it. */
 import { spawn } from 'node:child_process';
-import { closeSync, mkdirSync, openSync, rmSync, statSync, utimesSync } from 'node:fs';
+import { closeSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -51,32 +51,64 @@ export async function devServer() {
   throw new Error(`The dev server did not start; see ${join(STATE, 'vite.log')}`);
 }
 
-/** Machine-wide limit on simultaneous browsers. Returns a release function. */
-export async function browserSlot(limit = Number(process.env.OWI_BROWSERS ?? 3)) {
-  mkdirSync(STATE, { recursive: true });
-  const started = Date.now();
-  for (;;) {
-    for (let i = 0; i < limit; i++) {
-      const dir = join(STATE, `slot-${i}`);
-      try {
-        mkdirSync(dir);
-        const beat = setInterval(() => {
-          try {
-            utimesSync(dir, new Date(), new Date());
-          } catch { /* slot was removed */ }
-        }, 5000);
-        beat.unref();
-        return () => {
-          clearInterval(beat);
-          rmSync(dir, { recursive: true, force: true });
-        };
-      } catch {
-        try {
-          if (Date.now() - statSync(dir).mtimeMs > 150000) rmSync(dir, { recursive: true, force: true });
-        } catch { /* freed in the meantime */ }
-      }
+/** A page with the whole city takes 2 to 3 GB, because the graphics memory of a software renderer is ordinary memory. */
+const ROOM_FOR_A_PAGE = 3.5 * 1024 * 1024;
+
+function freeKilobytes() {
+  try {
+    return Number(/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))?.[1] ?? Infinity);
+  } catch {
+    return Infinity;
+  }
+}
+
+/**
+ * Machine-wide limit on simultaneous browsers, first come first served, only while memory is left. Returns a release function.
+ * `light` pages (one model) take seconds, `heavy` ones (the game) minutes, so each kind has its own queue and its own slots.
+ */
+export async function browserSlot(kind = 'heavy', limit = Number(process.env.OWI_BROWSERS ?? 3)) {
+  const queue = join(STATE, `queue-${kind}`);
+  mkdirSync(queue, { recursive: true });
+  const ticket = `${Date.now()}-${process.pid}`, mine = join(queue, ticket);
+  writeFileSync(mine, '');
+  const age = (path) => {
+    try {
+      return Date.now() - statSync(path).mtimeMs;
+    } catch {
+      return Infinity;
     }
-    if (Date.now() - started > 240000) throw new Error('No free browser slot after 4 minutes');
-    await sleep(300 + Math.random() * 300);
+  };
+  const touch = (path) => {
+    try {
+      utimesSync(path, new Date(), new Date());
+    } catch { /* cleaned up by somebody else */ }
+  };
+  const started = Date.now();
+  try {
+    for (;;) {
+      touch(mine);
+      // Tickets of processes that died stop being touched and no longer count.
+      const ahead = readdirSync(queue).filter((name) => name !== ticket && name < ticket && age(join(queue, name)) < 15000).length;
+      const others = readdirSync(STATE).filter((name) => name.startsWith('slot-')).length;
+      const room = kind === 'light' ? ROOM_FOR_A_PAGE / 2 : ROOM_FOR_A_PAGE;
+      for (let i = 0; i < limit && ahead < limit && (others === 0 || freeKilobytes() > room); i++) {
+        const dir = join(STATE, `slot-${kind}-${i}`);
+        try {
+          mkdirSync(dir);
+          const beat = setInterval(() => touch(dir), 5000);
+          beat.unref();
+          return () => {
+            clearInterval(beat);
+            rmSync(dir, { recursive: true, force: true });
+          };
+        } catch {
+          if (age(dir) > 60000 && age(dir) < Infinity) rmSync(dir, { recursive: true, force: true });
+        }
+      }
+      if (Date.now() - started > 600000) throw new Error('No free browser slot after 10 minutes');
+      await sleep(300 + Math.random() * 300);
+    }
+  } finally {
+    rmSync(mine, { force: true });
   }
 }

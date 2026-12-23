@@ -1,0 +1,15 @@
+{
+  "id": "teleferik-macka",
+  "name": {
+    "tr": "Maçka–Taşkışla Teleferiği",
+    "en": "Maçka–Taşkışla Cable Car"
+  },
+  "kind": "cable-car",
+  "color": "#68bcb0",
+  "osm": [
+    "r9696513"
+  ],
+  "vehicle": "cable-cabin",
+  "headwaySeconds": 300,
+  "topSpeedKmh": 15
+}

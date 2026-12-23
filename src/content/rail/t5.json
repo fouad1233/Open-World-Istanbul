@@ -1,0 +1,16 @@
+{
+  "id": "t5",
+  "name": {
+    "tr": "T5 Eminönü–Alibeyköy Tramvayı",
+    "en": "T5 Eminönü–Alibeyköy Tram"
+  },
+  "kind": "tram",
+  "color": "#7c72b3",
+  "osm": [
+    "r12174616",
+    "r12174615"
+  ],
+  "vehicle": "tram-city",
+  "headwaySeconds": 300,
+  "topSpeedKmh": 50
+}

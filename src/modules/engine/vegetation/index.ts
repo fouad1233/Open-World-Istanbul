@@ -1,0 +1,117 @@
+import type { GameModule, PhysicsService, QualityPreset, RenderService, Unsubscribe, WorldService } from '@contracts';
+import { surfaceArrays } from '@kit/render/index.ts';
+import { Grass } from './grass.ts';
+import { GroundWindow } from './ground-window.ts';
+import { takePictures, type PictureAtlas } from './picture-atlas.ts';
+import { PlantField } from './plant-field.ts';
+import { PlantScene } from './plant-nodes.ts';
+import { PlantPool } from './plant-pool.ts';
+import { Planting } from './planting.ts';
+import { fullWood } from './reach.ts';
+import { Trunks } from './trunks.ts';
+import { ViewCone } from './view-cone.ts';
+
+let render: RenderService, world: WorldService;
+let pool: PlantPool, planting: Planting, ground: GroundWindow;
+let scene: PlantScene | null = null, field: PlantField | null = null, grass: Grass | null = null, atlas: PictureAtlas | null = null, trunks: Trunks | null = null;
+let off: Unsubscribe[] = [];
+const cone = new ViewCone();
+let version = -1, farList = false, wait = 0, ms = 0;
+
+function configure(q: QualityPreset): void {
+  if (!scene || !grass) return;
+  scene.full.value = fullWood(q.nearRadius);
+  scene.shadowReach.value = q.shadowDistance * 1.05;
+  scene.fullFar.value = q.midRadius * 1.2;
+  scene.farEnd.value = Math.min(12000, q.farRadius * 0.24);
+  grass.configure(20 + 22 * q.density, q.density);
+  version = -1;
+}
+
+export default {
+  runsWhilePaused: true,
+
+  init({ services, events, debug }) {
+    render = services.get('render');
+    world = services.get('world');
+    const { quality } = render, high = quality.level === 'high' || quality.level === 'ultra';
+    pool = new PlantPool(high ? 64 : 32);
+    planting = new Planting(pool, services.get('jobs'));
+    ground = new GroundWindow((key) => world.tile(key));
+    off = [
+      world.addLayer({ id: 'vegetation', levels: ['near', 'mid'], order: 40, build: (view) => planting.build(view, 0.4 + 0.6 * render.quality.density) }),
+      events.on('world:tile', ({ key, level }) => {
+        planting.setLevel(key, level);
+        field?.cover(key, level !== 'far');
+        ground.forget();
+        version = -1;
+      }),
+      events.on('render:quality', ({ quality: q }) => configure(q)),
+      debug.value('Vegetation', 'plants', () => `${pool.plants} in ${pool.used} of ${pool.capacity} blocks${pool.lost ? `, no room for ${pool.lost}` : ''}`),
+      debug.value('Vegetation', 'drawn (leaves / few / pictures)', () => field?.counts ?? '-'),
+      debug.value('Vegetation', 'draw calls, triangles', () => (field ? `${field.drawCalls + (grass?.mesh.visible ? 1 : 0)}, ${Math.round((field.triangles + (grass?.patches ?? 0) * 368) / 1000)} K` : '-')),
+      debug.value('Vegetation', 'list ms', () => ms.toFixed(2)),
+      debug.value('Vegetation', 'trunk blocks', () => trunks?.blocks ?? 0),
+    ];
+    const physics: PhysicsService | undefined = services.tryGet('physics');
+    if (physics) {
+      trunks = new Trunks(physics, pool);
+      planting.onRemove = (blocks) => trunks?.forget(blocks);
+    }
+  },
+
+  async start({ services }) {
+    const jobs = services.get('jobs'), { quality } = render, high = quality.level === 'high' || quality.level === 'ultra';
+    const [shapes, far] = await Promise.all([
+      jobs.run('vegetation/shapes', null, { priority: 150 }),
+      jobs.run('vegetation/far', { ground: world.far.ground, heights: world.far.heights, spacing: high ? 28 : 40 }, { priority: 50 }),
+      surfaceArrays().ready,
+    ]);
+    scene = new PlantScene(shapes.vertices, shapes.sizes);
+    atlas = takePictures(render.renderer, scene, high ? [64, 96] : [40, 60]);
+    field = new PlantField(scene, pool, atlas, far);
+    grass = new Grass(scene, ground.texture);
+    field.root.add(grass.mesh);
+    for (const key of Object.keys(world.index.tiles) as Array<keyof typeof world.index.tiles>) if (world.tileLevel(key) !== 'far') field.cover(key, true);
+    configure(quality);
+    render.scene.add(field.root);
+  },
+
+  lateUpdate(dt) {
+    if (!field || !grass) return;
+    const { camera } = render, { x, z } = camera.position;
+    camera.updateMatrixWorld();
+    field.look(camera);
+    ground.follow(x, z);
+    if (version !== pool.version || cone.moved(camera)) {
+      const t = performance.now();
+      version = pool.version;
+      cone.set(camera);
+      field.list(cone, render.quality.shadowDistance);
+      grass.list(cone, field.root.position.x, field.root.position.z, world.groundHeight(x, z));
+      ms += (performance.now() - t - ms) * 0.2;
+      farList = true;
+    } else if (farList) {
+      // The horizon may be one frame late.
+      field.listFar(cone);
+      farList = false;
+    }
+    if (trunks && (wait -= dt) < 0) {
+      wait = 0.2;
+      trunks.update(x, z);
+    }
+  },
+
+  dispose() {
+    for (const fn of off) fn();
+    off = [];
+    trunks?.dispose();
+    grass?.dispose();
+    field?.dispose();
+    atlas?.dispose();
+    scene?.vertices.dispose();
+    ground.dispose();
+    pool.dispose();
+    scene = field = grass = atlas = trunks = null;
+  },
+} satisfies GameModule;

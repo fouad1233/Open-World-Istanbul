@@ -93,4 +93,6 @@ export interface ModelData {
   signs: ModelSign[];
   bounds: { min: Vec3; max: Vec3 };
   triangles: number;
+  /** Likely mistakes found while building, each with the call that made it. */
+  warnings?: string[];
 }

@@ -122,9 +122,9 @@ def main() -> None:
         try:
             found = search(args)
         except Busy:
-            sys.exit("Wikimedia Commons şu an istekleri sınırlıyor. Zorlama: birkaç dakika sonra dene ya da yazılı kaynakla (ölçü, plan, tarif) devam et.")
+            sys.exit("Wikimedia Commons is limiting requests right now. Do not push: try again in a few minutes or go on with written sources (dimensions, plans, descriptions).")
         if not found:
-            sys.exit("Sonuç yok; daha genel veya İngilizce sözcük dene.")
+            sys.exit("Nothing found; try more general or English words.")
         folder.mkdir(parents=True, exist_ok=True)
         cw, ch = args.cell, int(args.cell * 0.8)
         rows = -(-len(found) // args.cols)
@@ -137,7 +137,7 @@ def main() -> None:
             except Busy:
                 break
             except Exception as e:  # a single broken picture must not spoil the sheet
-                lines.append(f"{i + 1}. ALINAMADI {f['title']}: {e}")
+                lines.append(f"{i + 1}. NOT AVAILABLE {f['title']}: {e}")
                 continue
             image = ImageOps.contain(image, (cw - 6, ch - 6))
             x, y = (i % args.cols) * cw + (cw - image.width) // 2, (i // args.cols) * ch + (ch - image.height) // 2
@@ -146,7 +146,7 @@ def main() -> None:
             draw.text((x + 6, y + 5), str(i + 1), fill="white")
             lines.append(f"{i + 1}. {f['title']} — {f['about']}")
         if not lines:
-            sys.exit("Fotoğraflar şu an indirilemiyor (sınır). Sonra dene ya da yazılı kaynak kullan.")
+            sys.exit("The pictures cannot be downloaded right now (rate limit). Try later or use written sources.")
         canvas.save(sheet, quality=82)
         notes.write_text("\n".join(lines), "utf-8")
     print(sheet)

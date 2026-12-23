@@ -1,0 +1,64 @@
+# render
+
+Owns the renderer, the scene, the camera and the picture of every frame. Everyone else adds objects to `render.scene` and moves `render.camera`.
+
+```mermaid
+flowchart TB
+  G[gpu.ts<br/>WebGPU device, WebGL2 fallback] --> S
+  Q[quality.ts<br/>presets, first guess] --> S
+  V[governor.ts<br/>holds 60 frames in auto] <--> S
+  S[render-system.ts<br/>RenderService] --> M[matrices.ts<br/>one matrix pass per frame] --> P
+  subgraph P[post-chain.ts, one RenderPipeline]
+    direction LR
+    A[scene pass<br/>HDR + depth] --> AO[ambient-occlusion.ts<br/>GTAO, half size] --> T[TRAA<br/>ultra only] --> B[bloom] --> L[look.ts<br/>film curve, grade] --> F[FXAA or SMAA] --> E[vignette, dither]
+  end
+  P --> C[(canvas in #game)]
+  A -. 32×18 picture, 5 times a second .-> X[exposure-meter.ts] -. exposure .-> L
+  S --> D[device-loss.ts<br/>message + reload]
+```
+
+| File | Job |
+| --- | --- |
+| `gpu.ts` | asks for the limits a city needs, reversed depth buffer, falls back to WebGL2 |
+| `quality.ts` | the four presets, first guess from card, memory and screen, pixel budget per level |
+| `governor.ts` | render scale first, then preset; every failed attempt doubles the wait, so it does not swing |
+| `post-chain.ts` | builds the effects of a preset; a new quality builds a new chain |
+| `ambient-occlusion.ts` | GTAO from depth only, blur along surfaces, upscale without halos, fades out by 1.8 km |
+| `look.ts` | AgX, shadow lift, print contrast, vignette |
+| `exposure-meter.ts` | 1 by day, 2.6 at night, corrected by half of what the meter reads |
+| `default-light.ts` | midday light when there is no `environment` |
+| `bench.ts` | test street, only with `?bench` |
+
+## Presets
+
+| | low | medium | high | ultra |
+| --- | --- | --- | --- | --- |
+| Most pixels | 0.95 M | 2.1 M | 3.7 M | 8.3 M |
+| Shadows (map, cascades, metres) | 1024, 1, 90 | 1536, 2, 160 | 2048, 3, 260 | 3072, 4, 400 |
+| Occlusion / bloom | no / no | no / yes | yes / yes | yes / yes |
+| Antialiasing | FXAA | FXAA | SMAA | TRAA |
+
+Shadows switched off in the settings: `shadowCascades`, `shadowMapSize` and `shadowDistance` are 0; the module that owns the sun turns `castShadow` off.
+`auto` starts with a guess, measures while you play and remembers the level per graphics card. A fixed level never changes by itself.
+
+## Rules for everyone who puts things into the scene
+
+- **Freeze what does not move.** `object.matrixAutoUpdate = false` after `updateMatrix()`. For a whole tile: add it, call `tile.updateMatrixWorld(true)` once, then `tile.matrixWorldAutoUpdate = false`. A group with that flag in the first two levels under the scene is skipped with everything below it.
+- **No huge triangles.** Ground, road and water polygons near the camera stay under about 100 m. In the software renderer of our screenshots a 1 km road flickered against the ground 2 cm below it; pieces of 20 m did not.
+- Hide whole groups (`visible = false`) instead of many children: three.js still walks through every visible object once per pass (picture + each shadow cascade).
+- Brightness: a sunlit white wall is about 1. Glow starts at 1.6 **after** exposure, so by day a lamp needs `emissive` 2 or more, at night about 0.7.
+- Draw into your own texture in `update` or `lateUpdate`, with `renderer.setRenderTarget(...)` and back to `null`.
+- `await render.precompile(object)` before the first `scene.add` avoids the hitch of building shaders.
+- Never touch `renderer.toneMappingExposure`; the meter writes it every frame.
+
+## Looking and measuring
+
+- `?quality=low|medium|high|ultra` for one run. `?shot` uses `high`, no governor, and exposure without delay.
+- Pictures take half the time with `?shot&quality=low`.
+- `?webgl` forces WebGL2. `?only=render&bench=1000&time=22` is a night street with about 1000 meshes.
+- F3, group *Render*: draw calls, times, memory, exposure; switches for every effect.
+- Device loss by hand: `owi.services.get('render').renderer.onDeviceLost({ api: 'test', message: 'x', reason: null })`.
+- WebGPU GPU times need the `timestamp-query` feature; `gpuMs` is 0 without it.
+- A triangle with a corner exactly in the plane of the camera gets wrong shadows in the software renderer. Move the camera a little before you look for a bug.
+- Processor time measured on the build server (thread time, tiny canvas, 1270 to 1290 draw calls): `low` 11.1 ms, `high` 14.5 ms, with WebGL2 10.4 and 11.7 ms. That is about 9 to 11 µs per draw call, and the profile shows it inside three.js and the browser, not in this module. Fewer draw calls are the only real saving.
+- TRAA: a moving object leaves at most a few faint pixels at its outline, gone after 5 frames (`depthThreshold` in `post-chain.ts`).

@@ -1,0 +1,11 @@
+{
+  "id": "lights",
+  "layer": "engine",
+  "title": { "tr": "Lambalar", "en": "Lamps" },
+  "summary": "Thousands of registered lamps: the most important ones become real lights every frame, all of them glow in the dark.",
+  "provides": ["lights"],
+  "requires": ["render"],
+  "optional": ["environment"],
+  "listens": ["render:quality"],
+  "order": 4
+}

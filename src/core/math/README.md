@@ -2,12 +2,12 @@
 
 ```mermaid
 flowchart LR
-  rng[rng.ts<br/>SeededRng, hash32, hash2] --> her[aynı tohum → aynı şehir]
-  geo[geo.ts<br/>GeoFrame, headingToYaw, tileKey] --> harita[enlem/boylam ↔ metre]
-  hash[spatial-hash.ts] --> yakin[yakındakini bul]
-  line[polyline.ts] --> yol[çizgi boyunca ilerle]
-  scalar[scalar.ts<br/>clamp, lerp, damp, açı farkı] --> her2[her yer]
+  rng[rng.ts<br/>SeededRng, hash32, hash2] --> same[same seed → same city]
+  geo[geo.ts<br/>GeoFrame, headingToYaw, tileKey] --> map[latitude, longitude ↔ metres]
+  hash[spatial-hash.ts] --> near[find what is near]
+  line[polyline.ts] --> along[move along a line]
+  scalar[scalar.ts<br/>clamp, lerp, damp, angle difference] --> all[everywhere]
 ```
 
-`Math.random()` dünya içeriğinde yasaktır: aynı karo her açılışta aynı görünmelidir. `ctx.rng('ad')` veya `hash2(x, z)` kullan.
-`headingDeg` (veri dosyaları): 0 = kuzey, saat yönünde. `yaw` (kod): 0 = −Z, saat yönünün tersine. Dönüşüm: `headingToYaw`.
+`Math.random()` is forbidden in world content: a tile must look the same at every visit. Use `ctx.rng('name')` or `hash2(x, z)`.
+`headingDeg` (data files): 0 = north, clockwise. `yaw` (code): 0 = −Z, counter-clockwise. Conversion: `headingToYaw`.

@@ -1,0 +1,12 @@
+{
+  "id": "camera",
+  "layer": "engine",
+  "title": { "tr": "Kamera", "en": "Camera" },
+  "summary": "Follows the player on foot, in vehicles of every size and in cutscenes; never looks into walls; first person, aim, bonnet, roadside, orbit and free cameras.",
+  "provides": ["camera"],
+  "requires": ["render"],
+  "optional": ["input", "physics", "world", "player", "combat"],
+  "emits": ["camera:mode"],
+  "listens": ["settings:changed", "vehicle:crash", "player:damaged", "player:landed", "player:respawned"],
+  "order": 50
+}

@@ -9,7 +9,7 @@ export interface Interactable {
   id: string;
   position: Point3;
   radius: number;
-  /** `Otur`, `Simit al (15 ₺)`, `Fırını aç`. */
+  /** `Sit down`, `Buy a simit (15 ₺)`, `Switch the oven on`. */
   prompt: LocalText | (() => LocalText);
   /** Highest wins when several are in reach. Default 0. */
   priority?: number;
@@ -144,7 +144,7 @@ export interface CheatDef {
   code: string;
   aliases?: readonly string[];
   name: LocalText;
-  category: 'oyuncu' | 'arac' | 'silah' | 'dunya' | 'polis' | 'npc' | 'eglence';
+  category: 'player' | 'vehicle' | 'weapon' | 'world' | 'police' | 'people' | 'fun';
   /** Repeated use switches it off again. */
   toggle?: boolean;
   run(ctx: GameContext, active: boolean): void | Promise<void>;

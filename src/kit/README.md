@@ -1,15 +1,15 @@
-# kit — ortak üretim araçları
+# kit — shared production tools
 
-İçerik (semt, araç, eşya) yapan herkesin kullandığı araç kutusu. Oyunun durumunu bilmez.
+The toolbox of everybody who makes content (districts, vehicles, props). It knows nothing about the state of the game.
 
 ```mermaid
 flowchart LR
   subgraph kit
-    model[model<br/>ModelBuilder: modelleme dili]
-    materials[materials<br/>malzeme tablosu, dokular]
+    model[model<br/>ModelBuilder: modelling language]
+    materials[materials<br/>material table, textures]
     render[render<br/>ModelData → three.js]
-    world[world<br/>karo çözücü, zemin tablosu]
-    kits[ottoman, bridge, props...<br/>hazır yapı parçaları]
+    world[world<br/>tile decoder, ground table]
+    kits[ottoman, bridges, props...<br/>ready-made parts]
   end
   kits --> model --> materials
   render --> model & materials
@@ -17,11 +17,12 @@ flowchart LR
   modules[modules/*] --> render & world
 ```
 
-| Klasör | İçerik |
+| Folder | Content |
 | --- | --- |
-| [`model`](model/README.md) | **Her modelin yazıldığı dil ve özeti** |
-| [`materials`](materials/README.md) | malzeme adları, renkleri, dokuları |
-| [`render`](render/README.md) | paylaşılan malzemeler, gece/ıslaklık/kar değişkenleri |
-| [`world`](world/README.md) | karo açma, arazi yüksekliği, temizleme bölgeleri |
+| [`model`](model/README.md) | **the language every model is written in, with a summary** |
+| [`materials`](materials/README.md) | names, colours and textures of materials |
+| [`render`](render/README.md) | shared materials, variables for night, wetness and snow |
+| [`rooms`](rooms/README.md) | parts shared by shops, tea houses and other public rooms |
+| [`world`](world/README.md) | opening tiles, terrain height, clear zones |
 
-Yeni bir yapı ailesi (ör. `kit/ottoman`) kendi klasöründe, yalnız `ModelBuilderApi` alan saf fonksiyonlar olarak yazılır.
+A new family of buildings (such as `kit/ottoman`) gets its own folder, written as pure functions that take only a `ModelBuilderApi`.

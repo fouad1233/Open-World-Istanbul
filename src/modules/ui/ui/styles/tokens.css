@@ -1,0 +1,40 @@
+/* One variable font for everything: wide for names, normal for reading, narrow for numbers. */
+@font-face {
+  font-family: 'Archivo';
+  src: url('/fonts/archivo.woff2') format('woff2');
+  font-weight: 400 800;
+  font-stretch: 75% 125%;
+  font-display: swap;
+}
+
+#ui {
+  --ui-font: 'Archivo', system-ui, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  /* Reading size: 13.5 px on phones, 14 at 720p, 18 at 1080p, 30 at 4K. Everything else is in em. */
+  --ui-size: calc(clamp(13.5px, 6px + 1.1vmin, 40px) * var(--ui-scale, 1));
+
+  /* Night over the Marmara, paper, and erguvan: the Judas tree that turns the Bosphorus slopes pink each April. */
+  --ui-ink: #0c1219;
+  --ui-ink-2: #151d27;
+  --ui-glass: rgb(12 18 25 / .84);
+  --ui-text: #f7f1e6;
+  --ui-soft: #b9bcbd;
+  --ui-line: rgb(247 241 230 / .16);
+  --ui-raise: rgb(247 241 230 / .07);
+  --ui-accent: #ec6aa8;
+  --ui-on-accent: #1b0712;
+
+  --ui-health: #7bd389;
+  --ui-armor: #74b8ea;
+  --ui-stamina: #f3d06b;
+  --ui-simit: #e2a052;
+  --ui-danger: #ff6a5c;
+  --ui-success: #7bd389;
+  /* Enamel of the street plates. */
+  --ui-plate: #17468c;
+
+  --ui-radius: .28em;
+  --ui-gap: .6em;
+  --ui-ease: cubic-bezier(.2, .8, .2, 1);
+  /* Text on the bare picture: a tight dark edge plus a soft shade reads on snow and at night. */
+  --ui-halo: 0 0 .08em rgb(6 10 14), 0 0 .16em rgb(6 10 14 / .9), 0 .05em .3em rgb(6 10 14 / .85), 0 0 1em rgb(6 10 14 / .55);
+}

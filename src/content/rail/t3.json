@@ -1,0 +1,15 @@
+{
+  "id": "t3",
+  "name": {
+    "tr": "T3 Kadıköy–Moda Tramvayı",
+    "en": "T3 Kadıköy–Moda Tram"
+  },
+  "kind": "nostalgic-tram",
+  "color": "#a86528",
+  "osm": [
+    "r2409338"
+  ],
+  "vehicle": "tram-nostalgic",
+  "headwaySeconds": 600,
+  "topSpeedKmh": 20
+}

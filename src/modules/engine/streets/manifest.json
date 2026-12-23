@@ -1,0 +1,9 @@
+{
+  "id": "streets",
+  "layer": "engine",
+  "title": { "tr": "Sokaklar", "en": "Streets" },
+  "summary": "Crisp paving, kerbs, road paint, bridges, stairs, walls and fences around the player, with their collision shapes.",
+  "requires": ["jobs", "world", "render"],
+  "optional": ["physics", "roads"],
+  "order": 12
+}

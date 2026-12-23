@@ -1,0 +1,16 @@
+{
+  "id": "tunel",
+  "name": {
+    "tr": "Tünel",
+    "en": "Tünel Funicular"
+  },
+  "kind": "funicular",
+  "color": "#8a2f2b",
+  "osm": [
+    "r301616",
+    "r13313679"
+  ],
+  "vehicle": "funicular-tunel",
+  "headwaySeconds": 210,
+  "topSpeedKmh": 25
+}

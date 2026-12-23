@@ -2,16 +2,17 @@
 
 ```mermaid
 flowchart TB
-  geo[geo<br/>OSM + yükseklik → dünya dosyaları] --> pub[(public/worlds)]
-  atlas[atlas<br/>proje veritabanı: ne nerede?] --> agent[geliştirici / ajan]
-  qa[qa<br/>ekran görüntüsü, tip ve mimari denetimi] --> agent
-  lib[lib<br/>ortak geliştirme sunucusu] --> qa
+  geo[geo<br/>OSM + elevation → world files] --> pub[(public/worlds)]
+  atlas[atlas<br/>project database: what is where?] --> agent[developer or agent]
+  qa[qa<br/>pictures, type and architecture checks] --> agent
+  ref[ref<br/>reference photographs to look at] --> agent
+  lib[lib<br/>shared development server] --> qa
 ```
 
-| Komut | İş |
+| Command | Purpose |
 | --- | --- |
-| `npm run -s atlas -- help` | projeyi ve haritayı sorgula |
-| `npm run -s shot -- model/game ...` | gör |
-| `npm run -s typecheck -- <yol>` | yalnız kendi klasörünün tip hataları |
-| `npm run -s check -- <yol>` | mimari kurallar |
-| `python tools/geo/...` | haritayı yeniden derle |
+| `npm run -s atlas -- help` | ask about the project and the map |
+| `npm run -s shot -- model/game ...` | see it |
+| `npm run -s typecheck -- <path>` | type errors of your own folder only |
+| `npm run -s check -- <path>` | architecture rules |
+| `python tools/geo/...` | compile the map again |

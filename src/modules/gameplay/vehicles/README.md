@@ -1,0 +1,68 @@
+# vehicles — everything with a driver's seat
+
+Service `vehicles` for all kinds: catalogue, models, bodies, seats, doors, lamps, damage. How a kind *moves* is decided by a controller that another module registers (`cars`, `boats`, `aircraft`, rails).
+
+```mermaid
+flowchart LR
+  subgraph content
+    J[vehicle.json, at start] --> C[catalogue.ts]
+    I[index.ts, on demand] --> C
+  end
+  C --> S[system.ts<br/>spawn, modes, steps]
+  I --> W[jobs/model.ts<br/>worker] --> M[models.ts<br/>once per vehicle and level] --> S
+  S --> A[actor.ts<br/>one vehicle]
+  A --- MO[motion.ts<br/>where it is drawn]
+  A --- D[doors.ts] & F[water.ts]
+  S --> CR[crew.ts + seats.ts<br/>in, out, theft, alarm]
+  S --> X[crashes.ts + damage.ts<br/>hits, people, explosion]
+  K[controllers of other modules] -->|forces| A
+  S --> V[view/<br/>levels, lamps, dents, smoke]
+```
+
+## The three modes
+
+```mermaid
+stateDiagram-v2
+  parked --> dynamic: touched, pushed, driver gets in
+  dynamic --> parked: nobody at the wheel and asleep
+  kinematic --> dynamic: something is about to hit it (takeover.ts)
+  dynamic --> kinematic: traffic sets it again
+```
+
+- `parked`: a sleeping body. Costs one question per step ("still asleep?").
+- `kinematic`: `place(point on the road, yaw, velocity)` once per frame or per step. Slope, body roll, leaning, front wheels and engine speed follow from the path. In a step the picture is interpolated, in a frame it is drawn as placed.
+- `dynamic`: the controller of its kind pushes the body.
+- The rules other modules rely on stand in [`src/contracts/ext/vehicles.ts`](../../../contracts/ext/vehicles.ts).
+
+## Files
+
+| File | What |
+| --- | --- |
+| `system.ts` | The service: owns all vehicles, runs the modes, fire and wrecks |
+| `actor.ts` | `Vehicle` itself: state, lamps switch, seats and doors by name |
+| `catalogue.ts` | Folder scan, checks a definition before it can do harm, list of broken ones |
+| `models.ts`, `model-parts.ts`, `jobs/` | Builds levels in a worker; takes the lamps out, splits the glass off, melts far levels into one piece |
+| `body.ts` | Collider, mass, putting wheels on sloping ground |
+| `motion.ts`, `quat.ts` | Interpolation, and plausible movement for vehicles that are led |
+| `takeover.ts` | Is this led car about to be hit? |
+| `crew.ts`, `seats.ts` | Who sits where, free place to get out, theft, broken window, alarm |
+| `crashes.ts`, `damage.ts` | Contacts to damage, running people over, thrown riders, explosion |
+| `doors.ts`, `lamps.ts`, `water.ts` | Hinges, which lamp shines, floating and sinking |
+| `view/` | Everything drawn, see its README |
+| `yard.ts` | Test world with the real physics and cars |
+
+## Numbers
+
+Health 1000: smokes below 400, burns below 150, eight seconds later it explodes. A wall costs about 230 at 50 km/h and 730 at 100 km/h. 45 km/h is deadly for a person.
+
+Main thread for 25 led, 6 driven and 29 parked vehicles: 0.35–0.8 ms in the median (Node, a 4-core machine that was busy all the time), with the scene graph of 33 near and 27 middle ones no more than without; the work of the renderer is not in it. A third of it are the 48 suspension rays. One driven car costs about 0.05 ms, one parked nothing measurable.
+
+## Traps
+
+- The sea has a level but no shore: `water.ts` only works where `world.isWater` says so and never for a body that is `underground`, or cars in the Bosphorus tunnel would drown.
+- A lamp in the `lights` service is far weaker than a real one (see `BEAM` in `view/beams.ts`): the exposure opens at night and turns anything stronger into a white patch.
+- `place(position, yaw, velocity)` takes arrays `[x, y, z]`, as everywhere in the contract, not `{ x, y, z }`.
+
+## Debugging
+
+F3 → *Vehicles*: how many in which mode, milliseconds, levels of detail, broken definitions; buttons to repair, burn and blow up the nearest one. A vehicle that does not appear is listed under "out of order" with a warning in the console. One that stands still although it should drive has no controller: is the module of its kind loaded (`?only=`)?

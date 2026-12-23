@@ -1,0 +1,16 @@
+{
+  "id": "helicopter-news",
+  "make": "Karabatak",
+  "model": "KB-6",
+  "kind": "helicopter",
+  "class": "helicopter",
+  "description": {
+    "tr": "Köprüde trafik mi durdu, boğazda yangın mı çıktı? Lodos Haber çoktan havada, kamerası da burnunun altında.",
+    "en": "Traffic stuck on the bridge, a fire on the strait? Lodos Haber is already up there, camera under the nose."
+  },
+  "price": 98000000,
+  "traffic": 0,
+  "colors": ["#c5281c", "#14508f", "#e08a16", "#1f7f86", "#5b2a6e"],
+  "dimensions": { "length": 11.0, "width": 2.6, "height": 3.3 },
+  "tags": ["news", "camera"]
+}

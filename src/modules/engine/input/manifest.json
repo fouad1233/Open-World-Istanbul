@@ -1,0 +1,10 @@
+{
+  "id": "input",
+  "layer": "engine",
+  "title": { "tr": "Tuşlar ve kumanda", "en": "Input" },
+  "summary": "Keyboard, mouse, gamepad and injected touch controls merged into actions and axes, with contexts, rebinding, key labels and letters for cheat codes.",
+  "provides": ["input"],
+  "emits": [],
+  "listens": ["settings:changed"],
+  "order": 0
+}

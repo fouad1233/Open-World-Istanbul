@@ -1,0 +1,15 @@
+{
+  "id": "teleferik-eyup",
+  "name": {
+    "tr": "Eyüp–Pierre Loti Teleferiği",
+    "en": "Eyüp–Pierre Loti Cable Car"
+  },
+  "kind": "cable-car",
+  "color": "#4fa89c",
+  "osm": [
+    "r20170893"
+  ],
+  "vehicle": "cable-cabin",
+  "headwaySeconds": 300,
+  "topSpeedKmh": 15
+}

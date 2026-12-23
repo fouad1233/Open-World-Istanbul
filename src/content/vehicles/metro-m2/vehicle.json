@@ -1,0 +1,16 @@
+{
+  "id": "metro-m2",
+  "make": "Boğaziçi Raylı",
+  "model": "Derin 2",
+  "kind": "rail",
+  "class": "metro",
+  "description": {
+    "tr": "Yenikapı'dan Hacıosman'a yerin altından giden dört vagonluk metro. Haliç'i köprüyle geçerken bir an gün ışığı görür.",
+    "en": "Four cars under the city from Yenikapı to Hacıosman. It sees daylight for a moment on the bridge over the Golden Horn."
+  },
+  "price": 0,
+  "traffic": 0,
+  "colors": ["#e6e9ea"],
+  "dimensions": { "length": 87.3, "width": 3.02, "height": 3.8 },
+  "tags": ["walkable", "passengers", "public-transport", "rail", "underground"]
+}

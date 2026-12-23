@@ -1,7 +1,8 @@
 import { BufferAttribute, BufferGeometry, Color, Group, InstancedMesh, Matrix4, Mesh, type Object3D } from 'three/webgpu';
 import type { MeshData, ModelData, ModelInstance, ModelNode, RenderClass } from '@contracts';
+import { glowSeeds } from '../materials/glow-seeds.ts';
 import { classMaterial, type PaintPair } from './materials.ts';
-import { signMaterial } from './signs.ts';
+import { signGeometry } from './sign-material.ts';
 
 export function meshGeometry(data: MeshData): BufferGeometry {
   const g = new BufferGeometry();
@@ -9,7 +10,7 @@ export function meshGeometry(data: MeshData): BufferGeometry {
   g.setAttribute('normal', new BufferAttribute(data.normals, 3));
   g.setAttribute('uv', new BufferAttribute(data.uvs, 2));
   g.setAttribute('color', new BufferAttribute(data.colors, 4, true));
-  g.setAttribute('material', new BufferAttribute(data.materials, 1));
+  g.setAttribute('material', new BufferAttribute(glowSeeds(data.materials, data.positions, data.indices), 1));
   g.setIndex(new BufferAttribute(data.positions.length / 3 < 65536 ? new Uint16Array(data.indices) : data.indices, 1));
   return g;
 }
@@ -18,6 +19,7 @@ export function meshGeometry(data: MeshData): BufferGeometry {
 export class ModelAsset {
   readonly data: ModelData;
   readonly #geometries = new Map<MeshData, BufferGeometry>();
+  #signs: BufferGeometry | null = null;
   users = 0;
 
   constructor(data: ModelData) {
@@ -30,7 +32,14 @@ export class ModelAsset {
     return g;
   }
 
+  /** All texts of the model in one mesh; null without signs or without a page. */
+  signs(): BufferGeometry | null {
+    return (this.#signs ??= signGeometry(this.data.signs));
+  }
+
   dispose(): void {
+    this.#signs?.dispose();
+    this.#signs = null;
     for (const g of this.#geometries.values()) g.dispose();
     this.#geometries.clear();
   }
@@ -78,19 +87,11 @@ export function createModel(source: ModelData | ModelAsset): ModelInstance {
   }
   for (const inst of data.instances) fill(nodes.get(inst.node.parent ?? 'root')!, inst.node, inst.matrices);
 
-  if (typeof document !== 'undefined') {
-    for (const sign of data.signs) {
-      const [a, b, , d] = sign.corners;
-      const w = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), h = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]);
-      const g = new BufferGeometry();
-      g.setAttribute('position', new BufferAttribute(new Float32Array(sign.corners.flat()), 3));
-      g.setAttribute('uv', new BufferAttribute(new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]), 2));
-      g.setIndex([0, 1, 2, 0, 2, 3]);
-      g.computeVertexNormals();
-      const mesh = new Mesh(g, signMaterial(sign, w / Math.max(h, 0.01)));
-      mesh.receiveShadow = true;
-      root.add(mesh);
-    }
+  const signs = asset.signs();
+  if (signs) {
+    const mesh = new Mesh(signs, classMaterial('sign'));
+    mesh.receiveShadow = true;
+    root.add(mesh);
   }
 
   const anchors = new Map(data.anchors.map((a) => [a.name, a]));

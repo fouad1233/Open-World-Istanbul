@@ -1,0 +1,18 @@
+{
+  "id": "m7",
+  "name": {
+    "tr": "M7 Yıldız–Mahmutbey Metrosu",
+    "en": "M7 Yıldız–Mahmutbey Metro"
+  },
+  "kind": "metro",
+  "color": "#f89aba",
+  "osm": [
+    "r15085833",
+    "r11799409",
+    "r11799410",
+    "r15085834"
+  ],
+  "vehicle": "metro-m2",
+  "headwaySeconds": 300,
+  "topSpeedKmh": 80
+}

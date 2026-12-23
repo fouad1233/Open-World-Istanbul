@@ -1,14 +1,14 @@
-# contracts/ext — modüllerin kendi eklentileri
+# contracts/ext — additions of single modules
 
-Bir modül ortak sözleşmede olmayan bir servis, olay, iş veya ayar gerektiriyorsa burada `<modül>.ts` açar.
-TypeScript bildirimleri birleştirir; ortak dosyalara dokunmak gerekmez, modül silinince dosyası da silinir.
+A module that needs a service, event, job or setting that the shared contracts do not have opens `<module>.ts` here.
+TypeScript merges the declarations; nobody touches the shared files, and when the module goes its file goes too.
 
 ```mermaid
 flowchart LR
   A[ext/taxi.ts] -- "declare module '../services.ts'" --> S[ServiceMap]
   A -- "declare module '../events.ts'" --> E[GameEventMap]
   A -- "declare module '../jobs.ts'" --> J[JobMap]
-  S & E & J --> M[bütün modüller tipi görür]
+  S & E & J --> M[every module sees the type]
 ```
 
 ```ts
@@ -27,4 +27,16 @@ declare module '../jobs.ts' {
 }
 ```
 
-`tsconfig.json` bütün `src` klasörünü derlediği için ayrıca bir yere yazmak gerekmez.
+`tsconfig.json` compiles all of `src`, so nothing has to be registered anywhere else.
+
+## Services that several modules share
+
+| File | Service | Provided by | Used for |
+| --- | --- | --- | --- |
+| `spots.ts` | `spots` | `interaction` | seats, bins, cash machines, fishing places: announce, find, reserve |
+| `dialog.ts` | `dialog` | `interaction` | questions with answers on the screen |
+| `world-items.ts` | `worldItems` | `litter` | things that lie around and can be picked up |
+| `drivers.ts` | `drivers` | `traffic` | a computer driver for any car or boat: taxi, police, race |
+| `transit.ts` | `transit` | `trains` | stops and arrivals of trams, metros, trains, ferries |
+| `flight.ts` | `flight` | `aircraft` | instruments for the display |
+| `animals.ts` | `animals` | `animals` | cats, dogs, gulls, pigeons |

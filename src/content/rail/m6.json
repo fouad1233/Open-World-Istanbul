@@ -1,0 +1,16 @@
+{
+  "id": "m6",
+  "name": {
+    "tr": "M6 Levent–Boğaziçi Üniversitesi Metrosu",
+    "en": "M6 Levent–Boğaziçi University Metro"
+  },
+  "kind": "metro",
+  "color": "#caa977",
+  "osm": [
+    "r7719781",
+    "r7719780"
+  ],
+  "vehicle": "metro-m2",
+  "headwaySeconds": 360,
+  "topSpeedKmh": 80
+}

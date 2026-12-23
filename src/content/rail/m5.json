@@ -1,0 +1,16 @@
+{
+  "id": "m5",
+  "name": {
+    "tr": "M5 Üsküdar–Sultanbeyli Metrosu",
+    "en": "M5 Üsküdar–Sultanbeyli Metro"
+  },
+  "kind": "metro",
+  "color": "#683064",
+  "osm": [
+    "r11344904",
+    "r11344905"
+  ],
+  "vehicle": "metro-m2",
+  "headwaySeconds": 300,
+  "topSpeedKmh": 80
+}

@@ -92,6 +92,7 @@ export class Kernel {
   readonly #log: Logger;
   #running: Running[] = [];
   #accumulator = 0;
+  readonly #held = new Set<Phase>();
   #raf = 0;
   #last = 0;
 
@@ -222,6 +223,12 @@ export class Kernel {
     cancelAnimationFrame(this.#raf);
   }
 
+  /** Leaves one phase out until the result is called: screenshots load the world without drawing slow software frames. */
+  hold(phase: Phase): () => void {
+    this.#held.add(phase);
+    return () => void this.#held.delete(phase);
+  }
+
   /** Switches a running module off, for debugging. */
   stopModule(id: string): void {
     const r = this.#running.find((x) => x.manifest.id === id);
@@ -236,6 +243,7 @@ export class Kernel {
   }
 
   #each(phase: Phase, dt: number, pausedOnly = false): void {
+    if (this.#held.has(phase)) return;
     for (const r of this.#running) {
       const hook = r.module[phase];
       if (!hook || (pausedOnly && !r.module.runsWhilePaused)) continue;

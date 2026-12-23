@@ -1,0 +1,12 @@
+{
+  "id": "vehicles",
+  "layer": "gameplay",
+  "title": { "tr": "Araçlar", "en": "Vehicles" },
+  "summary": "Catalogue and life of every vehicle: models with three levels of detail, parked / traffic / full physics, seats and theft, doors, lamps and sirens, dents, fire, explosion, water.",
+  "provides": ["vehicles"],
+  "requires": ["physics", "entities"],
+  "optional": ["jobs", "models", "render", "lights", "environment", "water", "world", "vfx", "npcs", "player", "combat"],
+  "emits": ["vehicle:spawned", "vehicle:despawned", "vehicle:entered", "vehicle:left", "vehicle:stolen", "vehicle:crash", "vehicle:exploded", "vehicle:thrown", "vehicle:alarm", "vehicle:sinking", "vehicle:mode"],
+  "listens": ["entity:died"],
+  "order": 40
+}

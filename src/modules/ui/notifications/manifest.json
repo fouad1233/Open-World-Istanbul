@@ -1,0 +1,10 @@
+{
+  "id": "notifications",
+  "layer": "ui",
+  "title": { "tr": "Bildirimler", "en": "Notifications" },
+  "summary": "Short lines in the corner, instruction boxes and large banners, also for missions, cheats, collectibles and death.",
+  "requires": ["ui"],
+  "optional": ["missions", "cheats", "audio"],
+  "listens": ["ui:toast", "ui:help", "ui:title", "mission:ended", "cheat:used", "collectible:found", "player:died", "player:respawned"],
+  "order": 21
+}

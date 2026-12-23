@@ -1,0 +1,16 @@
+{
+  "id": "commuter-train",
+  "make": "Anadolu Raylı",
+  "model": "İki Yaka",
+  "kind": "rail",
+  "class": "train",
+  "description": {
+    "tr": "Halkalı ile Gebze arasında çalışan banliyö treni. Boğaz'ı altmış metre derinden geçer; Avrupa'dan Asya'ya dört dakika.",
+    "en": "The commuter train between Halkalı and Gebze. It crosses the Bosphorus sixty metres down; Europe to Asia in four minutes."
+  },
+  "price": 0,
+  "traffic": 0,
+  "colors": ["#eef0f0"],
+  "dimensions": { "length": 112.6, "width": 3.02, "height": 5.55 },
+  "tags": ["walkable", "passengers", "public-transport", "rail"]
+}

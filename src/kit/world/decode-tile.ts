@@ -1,9 +1,12 @@
-import type { LineSet, PolygonSet, TileData, TileDeck, TileKey, TilePoi } from '@contracts';
+import type { LineSet, PolygonSet, TileData, TileDeck, TileKey, TileMarks, TilePoi } from '@contracts';
 import { readColumns, type Columns } from '../../core/columns/columns.ts';
 import { TILE_SIZE } from './constants.ts';
-import { DECK_KINDS } from './tables.ts';
+import { paintPolygons } from './paint.ts';
+import { BUILDING_KINDS, DECK_KINDS, groundIndex } from './tables.ts';
 
 const HALF = TILE_SIZE / 2;
+/** A canopy: the ground below it stays what it is. */
+const ROOF = BUILDING_KINDS.indexOf('roof');
 
 interface TileMeta {
   v: number;
@@ -36,6 +39,22 @@ function polygons(c: Columns<TileMeta>, prefix: string): PolygonSet {
 function lines(c: Columns<TileMeta>, prefix: string): LineSet {
   const start = starts(c.get(`${prefix}.size`));
   return { count: start.length - 1, start, xz: plan(c, `${prefix}.xz`) };
+}
+
+function marks(c: Columns<TileMeta>, prefix: string): TileMarks {
+  return { ...lines(c, prefix), kind: c.get(`${prefix}.kind`) as Uint8Array, width: c.floats(`${prefix}.width`) };
+}
+
+/** The file stores the land between the polygons as runs; the polygons themselves are painted over it here. */
+function groundCells(c: Columns<TileMeta>, ponds: PolygonSet, buildings: PolygonSet, surfaces: PolygonSet): Uint8Array {
+  if (c.has('ground')) return c.get('ground') as Uint8Array;
+  const cells = new Uint8Array(TILE_SIZE * TILE_SIZE), run = c.get('ground.run'), value = c.get('ground.class');
+  for (let i = 0, at = 0; i < run.length; i++) cells.fill(value[i], at, (at += run[i]));
+  const kind = c.get('b.kind'), ground = c.get('s.ground');
+  paintPolygons(cells, ponds, () => 0, groundIndex('water'));
+  paintPolygons(cells, buildings, (p) => (kind[p] === ROOF ? -1 : 0), groundIndex('building'));
+  paintPolygons(cells, surfaces, (p) => ground[p]);
+  return cells;
 }
 
 function osmIds(c: Columns<TileMeta>, name: string): Float64Array {
@@ -75,23 +94,25 @@ export function decodeTile(buffer: ArrayBuffer, poiTypes: readonly string[]): Ti
     name: qName[i] >= 0 ? names[qName[i]] : undefined, building: qBuilding[i],
   }));
 
+  const footprints = polygons(c, 'b'), surfaces = polygons(c, 's'), ponds = polygons(c, 'p');
   return {
     key: `${tx}_${tz}` as TileKey, tx, tz, x, z, names, pois, decks: tileDecks,
     heights: c.floats('height'),
-    ground: c.get('ground') as Uint8Array,
+    ground: groundCells(c, ponds, footprints, surfaces),
     buildings: {
-      ...polygons(c, 'b'),
+      ...footprints,
       osm: osmIds(c, 'b.osm'),
       yBase: c.floats('b.yBase'), yDoor: c.floats('b.yDoor'), height: c.floats('b.height'), estimate: c.floats('b.estimate'), minHeight: c.floats('b.minHeight'), roofHeight: c.floats('b.roofHeight'),
       levels: c.get('b.levels') as Uint8Array, kind: c.get('b.kind') as Uint8Array, roof: c.get('b.roof') as Uint8Array,
       wallColor: c.get('b.wallColor') as Uint32Array, roofColor: c.get('b.roofColor') as Uint32Array,
-      mahalle: c.get('b.mahalle') as Uint16Array, edges: c.get('b.edges') as Uint8Array, name: c.get('b.name') as Int32Array,
+      neighbourhood: c.get('b.neighbourhood') as Uint16Array, edges: c.get('b.edges') as Uint8Array, name: c.get('b.name') as Int32Array,
     },
-    surfaces: { ...polygons(c, 's'), ground: c.get('s.ground') as Uint8Array },
-    marks: { ...lines(c, 'm'), kind: c.get('m.kind') as Uint8Array, width: c.floats('m.width') },
+    surfaces: { ...surfaces, ground: c.get('s.ground') as Uint8Array },
+    marks: marks(c, 'm'),
+    deckMarks: c.has('dm.size') ? marks(c, 'dm') : undefined,
     rails: { ...lines(c, 'r'), y: c.floats('r.y'), kind: c.get('r.kind') as Uint8Array, flags: c.get('r.flags') as Uint8Array },
     trees: { count: c.get('t.kind').length, xz: plan(c, 't.xz'), kind: c.get('t.kind') as Uint8Array, height: c.floats('t.height') },
     barriers: { ...lines(c, 'f'), kind: c.get('f.kind') as Uint8Array, height: c.floats('f.height') },
-    ponds: { ...polygons(c, 'p'), level: c.floats('p.level') },
+    ponds: { ...ponds, level: c.floats('p.level') },
   };
 }

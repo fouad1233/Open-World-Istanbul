@@ -80,8 +80,8 @@ export interface TileBuildings extends PolygonSet {
   /** 0xRRGGBB + 0x1000000 when the map has a colour, else 0. */
   wallColor: Uint32Array;
   roofColor: Uint32Array;
-  /** Neighbourhood, index into `WorldIndex.mahalleler`. */
-  mahalle: Uint16Array;
+  /** Index into `WorldIndex.neighbourhoods`. */
+  neighbourhood: Uint16Array;
   /** `EDGE` flags (`@kit/world`) of the edge that starts at each vertex and runs to the next one of its ring. */
   edges: Uint8Array;
   /** Index into `TileData.names`, -1 = no name. */
@@ -128,7 +128,7 @@ export interface TileRails extends LineSet {
   flags: Uint8Array;
 }
 
-export type TreeKind = 'cinar' | 'servi' | 'cam' | 'erguvan' | 'ihlamur' | 'palmiye' | 'zeytin' | 'genel';
+export type TreeKind = 'generic' | 'plane' | 'cypress' | 'pine' | 'judas' | 'linden' | 'palm' | 'olive';
 
 export interface TileTrees {
   count: number;
@@ -248,7 +248,7 @@ export interface WorldIndex {
   built: string;
   tiles: Readonly<Record<TileKey, { bytes: number; buildings: number; land: number; top: number }>>;
   /** Neighbourhoods; the raster and the buildings store the position in this list. Entry 0 = open water. */
-  mahalleler: ReadonlyArray<{ ilce: string; name: string }>;
+  neighbourhoods: ReadonlyArray<{ municipality: string; name: string }>;
   poiTypes: readonly string[];
   attribution: string;
 }
@@ -258,7 +258,7 @@ export interface FarData {
   /** Terrain nodes every `cell` metres from the north-west corner of the world. */
   heights: { cell: number; width: number; height: number; x: number; z: number; data: Float32Array };
   ground: { cell: number; width: number; height: number; x: number; z: number; data: Uint8Array };
-  mahalle: { cell: number; width: number; height: number; x: number; z: number; data: Uint16Array };
+  neighbourhood: { cell: number; width: number; height: number; x: number; z: number; data: Uint16Array };
   /** Oriented boxes sorted by tile; tile t of `tiles` owns boxes `start[t]` to `start[t + 1]`. World metres. */
   buildings: {
     count: number;
@@ -273,7 +273,7 @@ export interface FarData {
     /** Known height or estimate, from `y`. */
     height: Float32Array;
     kind: Uint8Array;
-    mahalle: Uint16Array;
+    neighbourhood: Uint16Array;
     osm: Float64Array;
   };
 }

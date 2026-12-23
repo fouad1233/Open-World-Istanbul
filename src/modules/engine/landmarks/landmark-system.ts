@@ -1,0 +1,248 @@
+import type { JobMap, Lod, QualityLevel, TileKey, TileLevel, TileView, WorldService } from '@contracts';
+import type { Silhouette } from '@contracts/ext/landmarks.ts';
+import type { Site } from './catalogue.ts';
+import { apparentSize, chooseSkyline, DETAIL, HORIZON, levelFor, SKYLINE_BUDGET, VISIBLE } from './levels.ts';
+import { Skyline, type SkylineShape } from './scene/skyline.ts';
+import { Stand, type Rest, type StandDeps } from './scene/stand.ts';
+
+/** Metres from the edge at which collision starts even when the tile of the middle is not near yet, and where it ends. */
+const SOLID = 130;
+const SOLID_HOLD = 60;
+const PLAN_SECONDS = 0.2;
+/** While nobody changes places with a model the skyline is only checked this often. */
+const SKYLINE_SECONDS = 1;
+const BATCH = 6;
+/** Jobs at the same time; the queue belongs to everybody. */
+const MODEL_JOBS = 2;
+const FAR_JOBS = 2;
+/** A step in the ground smaller than this is not worth moving a building for. */
+const SETTLED = 0.05;
+
+interface Landmark {
+  readonly site: Site;
+  far: { source: Silhouette; full: SkylineShape; coarse: SkylineShape; triangles: { full: number; coarse: number } } | null;
+  stand: Stand | null;
+  loading: { lod: 0 | 1; stop: AbortController; done: Promise<void> } | null;
+  /** Levels that threw; they are not tried again. */
+  readonly broken: Set<Lod>;
+  /** Metres from the viewer to the edge. */
+  distance: number;
+}
+
+/** Decides what every landmark looks like right now, orders the models and swaps them. */
+export class LandmarkSystem {
+  readonly #deps: StandDeps;
+  readonly #world: WorldService;
+  readonly #all: Landmark[];
+  readonly #byTile = new Map<TileKey, Landmark[]>();
+  readonly #byHome = new Map<TileKey, Landmark[]>();
+  readonly #skyline = new Skyline();
+  /** Silhouettes on their way. */
+  readonly #waiting = new Map<Landmark, Promise<void>>();
+  #drawn: ReadonlySet<SkylineShape> = new Set();
+  #farJobs = 0;
+  #clock = Infinity;
+  #skylineAge = Infinity;
+  level: QualityLevel;
+
+  constructor(deps: StandDeps, world: WorldService, sites: readonly Site[]) {
+    this.#deps = deps;
+    this.#world = world;
+    this.level = deps.render.quality.level;
+    this.#all = sites.map((site) => ({ site, far: null, stand: null, loading: null, broken: new Set<Lod>(), distance: Infinity }));
+    const put = (map: Map<TileKey, Landmark[]>, key: TileKey, l: Landmark): void => void (map.get(key)?.push(l) ?? map.set(key, [l]));
+    for (const l of this.#all) {
+      put(this.#byHome, l.site.tile, l);
+      for (const key of l.site.tiles) put(this.#byTile, key, l);
+    }
+    deps.render.scene.add(this.#skyline.root);
+  }
+
+  get stats(): { models: [number, number]; silhouettes: number; triangles: number; drawCalls: number; broken: string[] } {
+    const models: [number, number] = [0, 0];
+    for (const l of this.#all) if (l.stand) models[l.stand.lod]++;
+    return {
+      models, silhouettes: this.#all.filter((l) => l.far).length, triangles: this.#skyline.triangles, drawCalls: this.#skyline.drawCalls,
+      broken: this.#all.filter((l) => l.broken.size).map((l) => `${l.site.name} (LOD ${[...l.broken].join(', ')})`),
+    };
+  }
+
+  /** Loading screens and teleports wait until the landmarks of a near tile stand and can be walked on. */
+  async buildTile(view: TileView): Promise<void> {
+    await Promise.all((this.#byHome.get(view.key) ?? []).map(async (l) => {
+      if (!l.stand) await this.#raise(l, 1);
+      await l.stand?.solid(true);
+    }));
+  }
+
+  /** The exact ground replaced the coarse one: put everything on it. */
+  tileChanged(key: TileKey, level: TileLevel): void {
+    if (level !== 'far') for (const l of this.#byTile.get(key) ?? []) this.#settle(l);
+  }
+
+  update(dt: number): void {
+    for (const l of this.#all) l.stand?.update(dt);
+    this.#clock += dt;
+    if (this.#clock >= PLAN_SECONDS) {
+      this.#clock = 0;
+      this.#plan();
+    }
+    this.#skylineAge += dt;
+    if (this.#skylineAge >= SKYLINE_SECONDS) this.#drawSkyline();
+  }
+
+  dispose(): void {
+    for (const l of this.#all) {
+      l.loading?.stop.abort();
+      l.stand?.dispose();
+      l.stand = null;
+    }
+    this.#skyline.dispose();
+  }
+
+  #plan(): void {
+    const eye = this.#deps.render.camera.position, scale = DETAIL[this.level];
+    const wanted: Array<{ l: Landmark; lod: 0 | 1 }> = [];
+    let running = 0;
+    for (const l of this.#all) {
+      const { site } = l, { radius, height } = site.entry, above = eye.y - (l.stand?.y ?? l.far?.full.y ?? 0) - height;
+      l.distance = Math.hypot(Math.max(0, Math.hypot(site.x - eye.x, site.z - eye.z) - radius), Math.max(0, above));
+      const lod = this.#available(l, levelFor(l.distance, site, l.stand?.lod ?? 2, scale));
+      // A LOD 1 on its way is welcome even when LOD 0 is wanted: something stands there sooner.
+      if (l.loading && (lod === 2 || l.loading.lod < lod)) l.loading.stop.abort();
+      if (l.loading) running++;
+      if (lod === 2) {
+        // The silhouette takes over in the same frame; while it is still on its way the model stays.
+        if (l.stand && (l.far || l.broken.has(2))) this.#swap(l, null);
+      } else if (l.stand?.lod !== lod && !l.loading) wanted.push({ l, lod });
+      if (l.stand) {
+        const home = this.#world.tileLevel(site.tile) === 'near';
+        if (home || l.distance < SOLID) void l.stand.solid(true);
+        else if (l.distance > SOLID + SOLID_HOLD) void l.stand.solid(false);
+      }
+    }
+    wanted.sort((a, b) => a.l.distance - b.l.distance);
+    for (const { l, lod } of wanted.slice(0, Math.max(0, MODEL_JOBS - running))) void this.#raise(l, lod);
+    this.#orderSilhouettes();
+  }
+
+  /** Falls back to the next level when one is broken. */
+  #available(l: Landmark, lod: Lod): Lod {
+    if (lod === 0 && l.broken.has(0)) lod = 1;
+    return lod === 1 && l.broken.has(1) ? (l.broken.has(0) ? 2 : 0) : lod;
+  }
+
+  /** Builds a model and puts it in the place of what stands there now. */
+  #raise(l: Landmark, lod: 0 | 1): Promise<void> {
+    if (l.loading && !l.loading.stop.signal.aborted) return l.loading.done;
+    if (l.broken.has(lod)) return Promise.resolve();
+    const { jobs } = this.#deps, stop = new AbortController(), { signal } = stop, { file, id } = l.site;
+    const priority = 95 - Math.min(l.distance, 2000) / 50;
+    const work = async (): Promise<void> => {
+      // First the silhouette: it knows where the building touches the ground, and stands in when this model leaves again.
+      if (!l.far && !l.broken.has(2)) await this.#silhouettes([l], priority);
+      const { model, live } = await jobs.run('landmarks/build', { file, id, lod }, { priority, signal });
+      const rest: Rest = { colliders: model.colliders, anchors: model.anchors, live: live && lod === 0, moving: model.nodes.length > 1 };
+      const stand = await jobs.main(() => new Stand(this.#deps, l.site, lod, this.#ground(l), rest, model), { priority, signal });
+      if (l.stand && this.#isSolid(l)) await stand.solid(true);
+      if (signal.aborted) stand.dispose();
+      else this.#swap(l, stand);
+    };
+    const loading = { lod, stop, done: work().catch((error: unknown) => void (signal.aborted || this.#fail(l, lod, error))).finally(() => {
+      if (l.loading === loading) l.loading = null;
+    }) };
+    l.loading = loading;
+    return loading.done;
+  }
+
+  #isSolid(l: Landmark): boolean {
+    return l.distance < SOLID || this.#world.tileLevel(l.site.tile) === 'near';
+  }
+
+  #swap(l: Landmark, next: Stand | null): void {
+    const last = l.stand;
+    l.stand = next;
+    next?.show();
+    last?.dispose();
+    this.#drawSkyline();
+  }
+
+  #fail(l: Landmark, lod: Lod, error: unknown): void {
+    l.broken.add(lod);
+    this.#deps.ctx.log('landmarks').error(`${l.site.name}: LOD ${lod} failed and is left out: ${error instanceof Error ? error.message : String(error)}`);
+  }
+
+  /** What looks largest comes first. */
+  #orderSilhouettes(): void {
+    const list = this.#all.filter((l) => !l.far && !l.broken.has(2) && !this.#waiting.has(l) && l.distance < HORIZON && this.#size(l) >= VISIBLE).sort((a, b) => this.#size(b) - this.#size(a));
+    while (list.length && this.#farJobs < FAR_JOBS) {
+      this.#farJobs++;
+      void this.#silhouettes(list.splice(0, BATCH), 40).finally(() => this.#farJobs--);
+    }
+  }
+
+  async #silhouettes(list: readonly Landmark[], priority: number): Promise<void> {
+    const known = list.length === 1 ? this.#waiting.get(list[0]!) : undefined;
+    if (known) return known;
+    const done = this.#deps.jobs.run('landmarks/silhouettes', list.map(({ site: { file, id } }) => ({ file, id })), { priority })
+      .then((out: JobMap['landmarks/silhouettes']['out']) => out.forEach((s, i) => ('error' in s ? this.#fail(list[i]!, 2, s.error) : this.#place(list[i]!, s))))
+      .catch((error: unknown) => list.forEach((l) => this.#fail(l, 2, error)))
+      .finally(() => list.forEach((l) => this.#waiting.delete(l)));
+    for (const l of list) this.#waiting.set(l, done);
+    return done;
+  }
+
+  #place(l: Landmark, source: Silhouette): void {
+    const { site: { x, z, yaw, entry, floodlight } } = l;
+    const count = (m: Silhouette['full']): number => Object.values(m).reduce((n, { indices }) => n + indices.length / 3, 0);
+    const shape = (meshes: Silhouette['full'], y: number): SkylineShape => ({ meshes, x, y, z, yaw, height: entry.height, floodlight });
+    l.far = { source, full: shape(source.full, 0), coarse: shape(source.coarse, 0), triangles: { full: count(source.full), coarse: count(source.coarse) } };
+    const y = this.#ground(l);
+    l.far.full.y = l.far.coarse.y = y;
+    this.#skylineAge = Infinity;
+  }
+
+  /** Base height: as written in the entry, or the lowest ground (never below the sea) under the model. */
+  #ground({ site: { entry, x, z, yaw }, far }: Landmark): number {
+    if (entry.y !== undefined) return entry.y;
+    const feet = far?.source.feet ?? new Float32Array(2), c = Math.cos(yaw), s = Math.sin(yaw);
+    let low = Infinity;
+    for (let i = 0; i < feet.length; i += 2) {
+      const [fx, fz] = [feet[i]!, feet[i + 1]!];
+      low = Math.min(low, this.#world.groundHeight(x + fx * c + fz * s, z + fz * c - fx * s));
+    }
+    return Math.max(0, low);
+  }
+
+  #settle(l: Landmark): void {
+    const y = this.#ground(l), { far, stand } = l;
+    if (far && Math.abs(far.full.y - y) > SETTLED) {
+      far.full = { ...far.full, y };
+      far.coarse = { ...far.coarse, y };
+      this.#skylineAge = Infinity;
+    }
+    if (!stand || Math.abs(stand.y - y) <= SETTLED) return;
+    // The geometry is still in use by the old one, so nothing is built again.
+    const next = new Stand(this.#deps, l.site, stand.lod, y, stand.rest, () => {
+      throw new Error('the model is gone');
+    });
+    if (this.#isSolid(l)) void next.solid(true);
+    this.#swap(l, next);
+  }
+
+  #size(l: Landmark): number {
+    return apparentSize(l.distance, l.site.entry.radius, l.site.entry.height);
+  }
+
+  #drawSkyline(): void {
+    this.#skylineAge = 0;
+    const reach = Math.min(HORIZON, this.#deps.render.quality.farRadius);
+    const list = this.#all.filter((l) => l.far && !l.stand && l.distance < reach);
+    const choice = chooseSkyline(list.map((l) => ({ size: this.#size(l), isFull: this.#drawn.has(l.far!.full), ...l.far!.triangles })), SKYLINE_BUDGET[this.level]);
+    const shapes = list.flatMap((l, i) => (choice[i] ? [l.far![choice[i]]] : []));
+    // Most plans change nothing.
+    if (shapes.length === this.#drawn.size && shapes.every((s) => this.#drawn.has(s))) return;
+    this.#drawn = new Set(shapes);
+    this.#skyline.show(shapes);
+  }
+}

@@ -1,0 +1,69 @@
+.ui-panel {
+  background: var(--ui-glass);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+}
+.ui-name { font-weight: 750; font-stretch: 112%; line-height: 1.08; letter-spacing: -.012em; }
+.ui-caps { font-size: .74em; font-weight: 640; font-stretch: 104%; letter-spacing: .085em; text-transform: uppercase; }
+.ui-number { font-weight: 680; font-stretch: 88%; font-feature-settings: 'tnum'; }
+/* Text directly on the picture. The outline is drawn first, so the letters keep their weight. */
+.ui-bare { word-spacing: .12em; letter-spacing: .012em; text-shadow: var(--ui-halo); -webkit-text-stroke: .17em rgb(6 10 14 / .62); paint-order: stroke fill; }
+.ui-bare .ui-key { -webkit-text-stroke: 0; }
+
+.ui-key {
+  display: inline-grid;
+  place-content: center;
+  min-width: 1.75em;
+  height: 1.75em;
+  padding: 0 .42em;
+  margin: -.2em .12em;
+  vertical-align: baseline;
+  font: 700 .84em/1 var(--ui-font);
+  color: var(--ui-ink);
+  background: var(--ui-text);
+  border-radius: .32em;
+  box-shadow: inset 0 -.13em rgb(12 18 25 / .26);
+  text-shadow: none;
+  white-space: nowrap;
+}
+#ui[data-device='gamepad'] .ui-key { border-radius: 1em; box-shadow: inset 0 0 0 .13em rgb(12 18 25 / .22); }
+
+.ui-button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .6em;
+  min-height: 2.7em;
+  padding: .45em 1.1em;
+  font: inherit;
+  font-weight: 620;
+  color: var(--ui-text);
+  text-align: start;
+  background: var(--ui-raise);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  cursor: pointer;
+}
+.ui-button:disabled { opacity: .45; cursor: default; }
+.ui-button:is(:hover, :focus-visible):not(:disabled), #ui[data-device='gamepad'] .ui-button:focus { color: var(--ui-ink); background: var(--ui-text); border-color: transparent; }
+.ui-button:active:not(:disabled) { background: var(--ui-accent); color: var(--ui-on-accent); }
+
+.ui-layer :focus { outline: none; }
+.ui-layer :focus-visible, #ui[data-device='gamepad'] :focus { outline: .16em solid var(--ui-accent); outline-offset: .14em; }
+
+@keyframes ui-rise { from { opacity: 0; transform: translateY(.8em); } }
+@keyframes ui-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-layer *, .ui-layer *::before, .ui-layer *::after { animation-duration: .01s !important; transition-duration: .01s !important; }
+}
+
+/* The name of the game. The dot of the İ is the accent. "stanbul" is 4.7 times as wide as its letters are high. */
+.ui-wordmark { font-size: 1em; font-weight: 800; font-stretch: 122%; line-height: .92; letter-spacing: -.02em; }
+.ui-wordmark small { display: block; margin-bottom: .5em; font-size: 2em; font-weight: 640; font-stretch: 112%; letter-spacing: .01em; }
+.ui-wordmark b { display: block; margin-left: -.05em; padding-top: .16em; font: inherit; font-size: min(7.8em, 17.8vw); font-weight: 800; transition: font-size .3s var(--ui-ease); }
+.ui-wordmark i { position: relative; font-style: normal; }
+.ui-wordmark i::before { content: ''; position: absolute; left: 50%; top: -.045em; width: .2em; height: .155em; translate: -50% 0; border-radius: .025em; background: var(--ui-accent); }
+@media (max-height: 460px) {
+  .ui-wordmark small { font-size: 1.3em; }
+  .ui-wordmark b { font-size: 4.4em; }
+}

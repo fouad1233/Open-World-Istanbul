@@ -1,4 +1,4 @@
-import type { LocalClear, PolygonSet, TileBuildings, TileData, TileSource } from '@contracts';
+import type { LocalClear, PolygonSet, TileBuildings, TileData, TileMarks, TileSource } from '@contracts';
 import { gunzip } from '../../core/columns/columns.ts';
 import { HEIGHT_ROW, TILE_SIZE } from './constants.ts';
 import { decodeTile } from './decode-tile.ts';
@@ -80,7 +80,7 @@ function clear(tile: TileData, clears: readonly LocalClear[]): TileData {
       out.buildings = {
         ...set,
         osm: take(b.osm), yBase: take(b.yBase), yDoor: take(b.yDoor), height: take(b.height), levels: take(b.levels), estimate: take(b.estimate), minHeight: take(b.minHeight), kind: take(b.kind),
-        roof: take(b.roof), roofHeight: take(b.roofHeight), wallColor: take(b.wallColor), roofColor: take(b.roofColor), mahalle: take(b.mahalle), name: take(b.name),
+        roof: take(b.roof), roofHeight: take(b.roofHeight), wallColor: take(b.wallColor), roofColor: take(b.roofColor), neighbourhood: take(b.neighbourhood), name: take(b.name),
         edges: Uint8Array.from(vertices, (v) => b.edges[v]),
       };
       const place = new Map(keep.map((old, now) => [old, now]));
@@ -108,14 +108,8 @@ function clear(tile: TileData, clears: readonly LocalClear[]): TileData {
   const forRoads = zones('roads');
   if (forRoads.length) {
     const hit = (x: number, z: number): boolean => forRoads.some((a) => inZone(a, tile.x + x, tile.z + z));
-    const m = tile.marks;
-    const keep = pick(m.count, (i) => !hit(m.xz[m.start[i] * 2], m.xz[m.start[i] * 2 + 1]));
-    const start = new Uint32Array(keep.length + 1), xz: number[] = [];
-    keep.forEach((i, now) => {
-      for (let v = m.start[i]; v < m.start[i + 1]; v++) xz.push(m.xz[v * 2], m.xz[v * 2 + 1]);
-      start[now + 1] = xz.length / 2;
-    });
-    out.marks = { count: keep.length, start, xz: Float32Array.from(xz), kind: Uint8Array.from(keep, (i) => m.kind[i]), width: Float32Array.from(keep, (i) => m.width[i]) };
+    out.marks = clearMarks(tile.marks, hit);
+    out.deckMarks = tile.deckMarks && clearMarks(tile.deckMarks, hit);
     out.decks = tile.decks.filter((d) => {
       let x = 0, z = 0;
       for (let i = 0; i < d.positions.length; i += 3) {
@@ -127,6 +121,17 @@ function clear(tile: TileData, clears: readonly LocalClear[]): TileData {
     });
   }
   return out;
+}
+
+/** Without the lines that start where `hit` says so. */
+function clearMarks(m: TileMarks, hit: (x: number, z: number) => boolean): TileMarks {
+  const keep = pick(m.count, (i) => !hit(m.xz[m.start[i] * 2], m.xz[m.start[i] * 2 + 1]));
+  const start = new Uint32Array(keep.length + 1), xz: number[] = [];
+  keep.forEach((i, now) => {
+    for (let v = m.start[i]; v < m.start[i + 1]; v++) xz.push(m.xz[v * 2], m.xz[v * 2 + 1]);
+    start[now + 1] = xz.length / 2;
+  });
+  return { count: keep.length, start, xz: Float32Array.from(xz), kind: Uint8Array.from(keep, (i) => m.kind[i]), width: Float32Array.from(keep, (i) => m.width[i]) };
 }
 
 const pick = (n: number, keep: (i: number) => boolean): number[] => Array.from({ length: n }, (_, i) => i).filter(keep);

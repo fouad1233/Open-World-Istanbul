@@ -1,27 +1,27 @@
-# src — oyun
+# src — the game
 
 ```mermaid
 flowchart TB
-  main[main.ts + app] --> core[core<br/>çekirdek]
+  main[main.ts + app] --> core[core<br/>kernel]
   core --> E & G & U
-  subgraph modules[modules — tak-çıkar]
-    E[engine<br/>görüntü, dünya, fizik, ses]
-    G[gameplay<br/>oyuncu, araç, insan, dükkân, polis]
-    U[ui<br/>ekran, harita, menü]
+  subgraph modules[modules — pluggable]
+    E[engine<br/>picture, world, physics, sound]
+    G[gameplay<br/>player, vehicles, people, shops, police]
+    U[ui<br/>screen, map, menus]
   end
-  subgraph content[content — veri ve modeller]
+  subgraph content[content — data and models]
     D[districts] & V[vehicles] & P[characters] & S[shops, items, interiors] & R[radio] & C[cheats, missions]
   end
-  kit[kit<br/>modelleme dili, malzeme, karo] --> content & modules
+  kit[kit<br/>modelling language, materials, tiles] --> content & modules
   content --> modules
-  contracts[contracts<br/>tipler] -.-> core & kit & modules & content
+  contracts[contracts<br/>types] -.-> core & kit & modules & content
 ```
 
-| Klasör | Soru |
+| Folder | Question it answers |
 | --- | --- |
-| [`contracts`](contracts/README.md) | Hangi servis, olay ve tipler var? |
-| [`core`](core/README.md) | Modüller nasıl başlar, çalışır, kapanır? |
-| [`kit`](kit/README.md) | Nasıl model yazarım, hangi malzeme var? |
-| `modules/<katman>/<ad>` | Bir özelliğin kodu. Klasörü sil: özellik gider, oyun çalışır |
-| `content/<tür>/<ad>` | Bir içerik parçası: semt, araç, dükkân, radyo... |
-| [`app`](app/README.md) | Açılış ve ekran görüntüsü kipi |
+| [`contracts`](contracts/README.md) | Which services, events and types exist? |
+| [`core`](core/README.md) | How do modules start, run and stop? |
+| [`kit`](kit/README.md) | How do I write a model, which materials are there? |
+| `modules/<layer>/<name>` | The code of one feature. Delete the folder: the feature is gone, the game runs |
+| `content/<kind>/<name>` | One piece of content: a district, a vehicle, a shop, a radio station... |
+| [`app`](app/README.md) | Start-up and screenshot mode |

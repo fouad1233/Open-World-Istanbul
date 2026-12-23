@@ -1,0 +1,150 @@
+import type { AnimationId, CharacterHandle, EntityRef, GameContext, PhysicsService, Vec3, Vehicle } from '@contracts';
+import '@contracts/ext/vehicles.ts';
+import type { VehicleActor } from './actor.ts';
+import { twoWheeled } from './body.ts';
+import { exitSpot, seatOf, seatPoint } from './seats.ts';
+import { pitchOf, rollOf } from './quat.ts';
+
+/** Seconds a car alarm howls. */
+const ALARM = 14;
+/** Seconds after which nobody is the victim of a theft any more. */
+const VICTIM = 6;
+
+const handleOf = (who: EntityRef): CharacterHandle | undefined => (who as { handle?: CharacterHandle }).handle ?? (who as { character?: CharacterHandle }).character;
+
+/** Who sits where: getting in and out, theft, broken windows, and the figures on the seats. */
+export class Crew {
+  /** Told when a window is broken from outside: door node or null. */
+  onBreak: (v: VehicleActor, node: string | null) => void = () => {};
+  readonly #ctx: GameContext;
+  readonly #physics: PhysicsService;
+  readonly #inside = new Map<EntityRef, { vehicle: VehicleActor; seat: string }>();
+  /** Drivers who were pulled out a moment ago. */
+  readonly #victims = new Map<VehicleActor, { who: EntityRef; at: number }>();
+
+  constructor(ctx: GameContext, physics: PhysicsService) {
+    this.#ctx = ctx;
+    this.#physics = physics;
+  }
+
+  vehicleOf(who: EntityRef): VehicleActor | null {
+    return this.#inside.get(who)?.vehicle ?? null;
+  }
+
+  enter(who: EntityRef, v: VehicleActor, id: string): boolean {
+    const seat = seatOf(v, id), sitting = v.occupants.get(id);
+    if (!seat || !v.alive || (sitting && sitting !== who)) return false;
+    if (sitting === who) return true;
+    if (this.#inside.has(who)) this.#take(who);
+    const player = who.kind === 'player';
+    if (v.locked) {
+      v.locked = false;
+      if (player) this.#breakIn(v, seat.door ?? null);
+    }
+    v.occupants.set(id, who);
+    this.#inside.set(who, { vehicle: v, seat: id });
+    if (seat.role === 'driver') {
+      v.forgetSwitch();
+      if (!v.flood?.drowned) v.engineOn = true;
+      if (player) this.#steal(v);
+    }
+    const handle = handleOf(who);
+    if (handle && 'mount' in handle) handle.mount = v.def.kind === 'bike' ? 'motorcycle' : v.def.kind === 'bicycle' ? 'bicycle' : 'car';
+    handle?.play(this.#pose(v, id));
+    this.#seat(v, id, who);
+    this.#ctx.events.emit('vehicle:entered', { vehicle: v, who, seat: id });
+    return true;
+  }
+
+  /** Null when there is no room to get out; `force` finds a way in any case. */
+  leave(who: EntityRef, force = false): Vec3 | null {
+    const place = this.#inside.get(who);
+    if (!place) return null;
+    const { vehicle: v, seat: id } = place, seat = seatOf(v, id)!;
+    const spot = exitSpot(this.#physics, v, seat) ?? (force ? v.doorAt(id)!.position : null);
+    if (!spot) return null;
+    if (seat.role === 'driver' && who.kind !== 'player') this.#victims.set(v, { who, at: this.#ctx.time.elapsed });
+    this.#take(who);
+    const handle = handleOf(who);
+    if (handle && who.kind !== 'player') {
+      [handle.position.x, handle.position.y, handle.position.z] = spot;
+      handle.play('idle');
+    }
+    return spot;
+  }
+
+  /** Off the seat without a way out: thrown, dead or despawned. */
+  drop(who: EntityRef): void {
+    if (this.#inside.has(who)) this.#take(who);
+  }
+
+  clear(v: VehicleActor): void {
+    for (const who of [...v.occupants.values()]) this.#take(who);
+    this.#victims.delete(v);
+  }
+
+  freeSeat(v: Vehicle, from: Vec3, role?: 'driver' | 'passenger'): string | null {
+    let best: string | null = null, least = Infinity;
+    const [s, c] = [Math.sin(v.yaw), Math.cos(v.yaw)];
+    for (const seat of v.def.seats) {
+      if (v.occupants.has(seat.id) || (role && seat.role !== role)) continue;
+      if (!role && seat.role === 'driver') return seat.id;
+      const [x, , z] = seat.entry, d = Math.hypot(v.position.x + x * c + z * s - from[0], v.position.z - x * s + z * c - from[2]);
+      if (d < least) [best, least] = [seat.id, d];
+    }
+    return best;
+  }
+
+  /** Every frame, after everything has moved. */
+  update(): void {
+    for (const [who, { vehicle, seat }] of this.#inside) this.#seat(vehicle, seat, who);
+  }
+
+  #pose(v: VehicleActor, id: string): AnimationId {
+    const { pose } = seatOf(v, id)!;
+    return pose === 'stand' ? 'idle' : twoWheeled(v.def) ? 'sit-ride' : pose;
+  }
+
+  #seat(v: VehicleActor, id: string, who: EntityRef): void {
+    const handle = handleOf(who);
+    if (!handle) return;
+    seatPoint(v, seatOf(v, id)!, handle.position);
+    handle.yaw = v.yaw;
+    if (handle.tilt) {
+      handle.tilt.pitch = pitchOf(v.turn);
+      handle.tilt.roll = rollOf(v.turn);
+    }
+  }
+
+  #take(who: EntityRef): void {
+    const { vehicle: v, seat } = this.#inside.get(who)!;
+    this.#inside.delete(who);
+    v.occupants.delete(seat);
+    const handle = handleOf(who);
+    if (handle?.mount) handle.mount = null;
+    if (handle?.tilt) handle.tilt.pitch = handle.tilt.roll = 0;
+    if (seatOf(v, seat)!.role === 'driver') {
+      v.engineOn = false;
+      v.siren = false;
+      v.forgetSwitch();
+      Object.assign(v.controls, { throttle: 0, brake: 0, steer: 0, handbrake: 0, pitch: 0, roll: 0, yaw: 0, collective: 0, boost: 0, horn: false });
+    }
+    this.#ctx.events.emit('vehicle:left', { vehicle: v, who });
+  }
+
+  #breakIn(v: VehicleActor, node: string | null): void {
+    this.onBreak(v, node);
+    // Old cars have no alarm, and not everybody switches theirs on.
+    if (v.salt < 0.35 || v.def.class === 'classic' || v.def.kind === 'bicycle') return;
+    v.alarmFor = ALARM;
+    this.#ctx.events.emit('vehicle:alarm', { vehicle: v, active: true });
+  }
+
+  #steal(v: VehicleActor): void {
+    if (v.stolen || v.tags.has('owned')) return;
+    v.stolen = true;
+    const victim = this.#victims.get(v), fresh = victim && this.#ctx.time.elapsed - victim.at < VICTIM;
+    this.#victims.delete(v);
+    this.#ctx.events.emit('vehicle:stolen', { vehicle: v, from: fresh ? victim.who : null });
+  }
+}

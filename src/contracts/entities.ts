@@ -26,7 +26,7 @@ export interface EntityRef {
   /** Horizontal bounding radius. */
   readonly radius: number;
   readonly alive: boolean;
-  /** Free-form labels: `polis`, `taksi`, `kedi`, `mission-target`. */
+  /** Free-form labels: `police`, `taxi`, `cat`, `mission-target`. */
   readonly tags: ReadonlySet<string>;
   damage?(info: DamageInfo): void;
 }

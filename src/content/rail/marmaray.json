@@ -1,0 +1,16 @@
+{
+  "id": "marmaray",
+  "name": {
+    "tr": "Marmaray",
+    "en": "Marmaray"
+  },
+  "kind": "rail",
+  "color": "#1d5ba4",
+  "osm": [
+    "r9987139",
+    "r9468040"
+  ],
+  "vehicle": "commuter-train",
+  "headwaySeconds": 480,
+  "topSpeedKmh": 100
+}

@@ -1,0 +1,92 @@
+.bag {
+  --bag-tile: 7.3em;
+  position: absolute;
+  top: max(1.5em, env(safe-area-inset-top));
+  right: max(1.7em, env(safe-area-inset-right));
+  bottom: max(1.5em, env(safe-area-inset-bottom));
+  width: min(40em, 100% - 3em);
+  display: flex;
+  flex-direction: column;
+  padding: 1.3em 1.4em 1.4em;
+  background: rgb(12 18 25 / .93);
+  /* The seam of the bag. */
+  outline: 1px dashed rgb(247 241 230 / .2);
+  outline-offset: -.5em;
+  animation: bag-in .26s var(--ui-ease);
+}
+@keyframes bag-in { from { opacity: 0; transform: translateX(1.6em); } }
+
+.bag-head { display: flex; align-items: baseline; gap: 1em; }
+.bag-head h1 { font-size: 1.9em; margin-right: auto; }
+.bag-money { font-size: 1.25em; }
+.bag-close { appearance: none; align-self: center; display: grid; place-content: center; width: 2.6em; height: 2.6em; margin: -.5em -.6em -.5em -.3em; color: inherit; background: none; border: 0; border-radius: var(--ui-radius); cursor: pointer; }
+.bag-close:is(:hover, :focus) { background: rgb(247 241 230 / .14); }
+
+.bag-meters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2em; margin-top: .9em; }
+.bag-meter { display: grid; grid-template-columns: 1fr auto; align-items: baseline; row-gap: .3em; }
+.bag-meter .ui-caps { color: var(--ui-soft); }
+.bag-meter-bar {
+  --fill: var(--ui-health);
+  grid-column: 1 / -1; height: .38em; border-radius: .2em;
+  background:
+    linear-gradient(var(--fill), var(--fill)) 0 0 / calc(var(--now) * 100%) 100% no-repeat,
+    repeating-linear-gradient(115deg, var(--fill) 0 .16em, transparent .16em .36em) 0 0 / calc(var(--then) * 100%) 100% no-repeat,
+    rgb(247 241 230 / .14);
+}
+.bag-meter-bar[data-meter='food'] { --fill: var(--ui-simit); }
+.bag-meter-bar[data-meter='stamina'] { --fill: var(--ui-stamina); }
+
+.bag-tabs { display: flex; gap: .1em; margin: 1.1em 0 .7em; border-bottom: 1px solid var(--ui-line); }
+.bag-tab { appearance: none; display: flex; align-items: baseline; gap: .4em; min-height: 2.6em; padding: .5em .8em; font: inherit; font-weight: 640; color: var(--ui-soft); background: none; border: 0; border-radius: var(--ui-radius) var(--ui-radius) 0 0; cursor: pointer; }
+.bag-tab small { font-size: .84em; opacity: .75; }
+.bag-tab[aria-current='true'] { color: var(--ui-text); box-shadow: inset 0 -.17em var(--ui-accent); }
+.bag-tab:focus { color: var(--ui-text); background: rgb(247 241 230 / .14); }
+
+.bag-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--bag-tile), 1fr)); grid-auto-rows: max-content; align-content: start; gap: .35em; overflow-y: auto; overscroll-behavior: contain; margin: 0 -.5em; padding: .2em .5em 1.4em; scroll-padding-bottom: 1.4em; mask: linear-gradient(#000 calc(100% - 1.6em), transparent); scrollbar-width: thin; scrollbar-color: rgb(247 241 230 / .3) transparent; }
+.bag-item { appearance: none; position: relative; display: grid; justify-items: center; align-content: start; gap: .2em; padding: .55em .35em .4em; font: inherit; color: var(--ui-text); background: none; border: 0; border-radius: .5em; cursor: pointer; }
+.bag-icon { width: 4.5em; height: 4.5em; transition: transform .16s var(--ui-ease); }
+.bag-icon svg, .bag-portrait svg, .bag-dish-icon svg { display: block; width: 100%; height: 100%; }
+.bag-name { font-size: .86em; line-height: 1.2; min-height: 2.4em; font-weight: 560; text-align: center; text-wrap: balance; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.bag-count { position: absolute; top: .45em; right: .6em; font-size: .92em; }
+.bag-item[data-equipped]::after { content: ''; position: absolute; top: .6em; left: .7em; width: .62em; height: .62em; border-radius: 50%; background: var(--ui-accent); }
+.bag-item[aria-current] { background: rgb(247 241 230 / .12); }
+.ui-layer .bag-item:focus { background: var(--ui-text); color: var(--ui-ink); outline: none; }
+.bag-item:focus .bag-icon { transform: scale(1.1) rotate(-3deg); }
+.bag-empty { grid-column: 1 / -1; padding: 3.5em 2em; text-align: center; color: var(--ui-soft); font-size: 1.05em; }
+
+.bag-detail { flex: none; display: grid; grid-template-columns: 6.4em minmax(0, 1fr); gap: .9em 1.2em; padding-top: 1.1em; border-top: 1px solid var(--ui-line); }
+.bag-portrait { width: 6.4em; height: 6.4em; }
+.bag-words { align-self: center; display: grid; gap: .3em; }
+.bag-words h2 { font-size: 1.35em; text-wrap: balance; }
+.bag-about { color: var(--ui-soft); text-wrap: pretty; }
+.bag-dish { display: flex; align-items: center; gap: .5em; font-weight: 600; }
+.bag-dish-icon { flex: none; width: 2em; height: 2em; }
+.bag-actions { grid-column: 1 / -1; display: flex; gap: .5em; }
+.bag-actions .ui-button { justify-content: center; }
+.bag-actions .bag-main { flex: 1; font-weight: 700; position: relative; overflow: hidden; }
+.bag-main[data-eating] { opacity: 1; }
+.bag-main[data-eating]::before { content: ''; position: absolute; inset: 0; background: var(--ui-simit); opacity: .55; transform-origin: 0 50%; transform: scaleX(var(--progress)); }
+.bag-main > * { position: relative; }
+#ui:not([data-device='keyboard']) .bag-actions .ui-key { display: none; }
+
+@media (max-width: 760px) and (max-aspect-ratio: 1 / 1), (max-width: 560px) {
+  .bag { --bag-tile: 6em; top: auto; left: 0; right: 0; bottom: 0; width: auto; height: min(82vh, 56em); padding: 1.2em 1.1em max(1.2em, env(safe-area-inset-bottom)); border-width: 1px 0 0; border-radius: .9em .9em 0 0; animation-name: bag-up; }
+  .bag-meters { gap: .8em; }
+  .bag-tabs { overflow-x: auto; scrollbar-width: none; margin-inline: -.4em; }
+  .bag-tab { flex: none; padding-inline: .6em; min-height: 3em; }
+  .bag-icon { width: 3.6em; height: 3.6em; }
+  .bag-detail { grid-template-columns: 4.6em minmax(0, 1fr); }
+  .bag-portrait { width: 4.6em; height: 4.6em; }
+  .bag-actions { flex-wrap: wrap; }
+  .bag-actions .ui-button { flex: 1 1 8em; min-height: 3.2em; }
+  .bag-actions .bag-main { flex-basis: 100%; }
+}
+@keyframes bag-up { from { opacity: 0; transform: translateY(3em); } }
+/* Phones on their side: things on the left, detail on the right. */
+@media (max-height: 460px) {
+  .bag { display: grid; grid-template: 'head head' auto 'meters meters' auto 'tabs tabs' auto 'grid detail' minmax(0, 1fr) / minmax(0, 1fr) 15em; column-gap: 1em; padding: .9em 1.1em; width: min(46em, 100% - 2em); top: .6em; bottom: .6em; }
+  .bag-head { grid-area: head; } .bag-meters { grid-area: meters; margin-top: .3em; } .bag-tabs { grid-area: tabs; margin: .3em 0; } .bag-grid { grid-area: grid; }
+  .bag-detail { grid-area: detail; grid-template-columns: 3.4em minmax(0, 1fr); align-content: start; gap: .5em; padding: 0; border: 0; overflow-y: auto; }
+  .bag-portrait { width: 3.4em; height: 3.4em; } .bag-about { display: none; }
+  .bag-actions { flex-wrap: wrap; } .bag-actions .ui-button { flex: 1 1 100%; min-height: 2.4em; }
+}

@@ -1,0 +1,48 @@
+# world — the map around the player
+
+Streams 512 m tiles in and out, builds the registered tile layers on them and answers every question about the ground.
+The service is `WorldService` in [`src/contracts/world.ts`](../../../contracts/world.ts), the file format is in [`docs/world-format.md`](../../../../docs/world-format.md).
+
+```mermaid
+flowchart TB
+  F[focus.ts<br/>position, speed, altitude] --> P["rings.ts: ringOf()<br/>near / mid / far"]
+  P --> S[tile-streamer.ts<br/>plan, load, build, swap, unload]
+  subgraph one tile
+    direction LR
+    W[world-files.ts<br/>download, keep 48 MB] --> J["jobs/open.ts (worker)<br/>decode, correct, index"]
+    D[district.json files] --> Z[zones.ts<br/>patches, clear zones, corrections] --> J
+    J --> T[LoadedTile] --> G[tile-stage.ts<br/>all layers in a hidden group] --> V[shown when the<br/>essential layers are done]
+  end
+  S --> W
+  L[other modules] -->|addLayer| G
+  T --> Q[ground-queries.ts + tile-index.ts<br/>height, ground, buildings, decks, places]
+  X[(far.owc)] --> FG[far-grid.ts] --> Q
+  V -->|world:tile| E[event bus]
+  F --> N[neighbourhood-watch.ts] -->|world:district, world:landmark| E
+```
+
+## For layer authors
+
+- Call `world.addLayer(...)` in `init`. `build` runs inside the main-thread budget, once per tile and level; pass `view.priority` and `view.signal` on to `jobs.run`.
+- Add objects to `view.group`. It is hidden until the **essential** layers of the tile are done: those with `required`, and those that serve both levels (the other level shows them already). Everything else may appear later.
+- Going from `mid` to `near` builds a new view first and drops the old one afterwards, so the same tile can exist twice for a moment.
+- `world:tile` fires in the frame in which the picture changes. `level: 'far'` means: only the coarse city is left here.
+- `onDispose` runs when the frame has time, a little after the tile became invisible.
+- A layer that throws is logged and skipped; the tile is shown without it.
+
+## Good to know
+
+| Question | Answer |
+| --- | --- |
+| When is a tile near? | closer than `quality.nearRadius` to the way the player covers in the next 5 s; altitude above 150 m counts as distance |
+| Fast travel | the near ring stretches ahead up to 600 m, the mid ring moves ahead by up to 35 % of its radius |
+| No file for a tile | open sea: `sea` ground, the bed of the far city, never waits |
+| Download fails | tried again after 0.8, 1.6, 3.2 s; after the 4th failure it counts as sea for 45 s |
+| `surfaceHeight` | terrain **plus the kerb** of sidewalks and islands, or a bridge deck, a lid or a pier not above `yMax` |
+| `isInsideBuilding` | walls only: open canopies and parts more than 2 m above the door do not count |
+| `poisNear(…, ['shop'])` | a type or a whole family: `shop.bakery` or `shop` |
+| `y: 'average'` in a terrain patch | mean of the uncorrected 4 m terrain in the shape, the same in every tile it touches |
+| `world:landmark` | `near` within 120 m of the edge of the landmark, `far` again 60 m further out |
+| No compiled map | in development an invented city takes its place, see [`synthetic/`](synthetic/README.md) |
+
+`?synthetic` forces the invented city. F3 → World shows the rings, the queue and the ground under the player. A warning at start lists names in district manifests that the map does not know.

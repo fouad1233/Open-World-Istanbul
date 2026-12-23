@@ -1,9 +1,11 @@
 /** Small vector, colour and collider helpers of the model builder. */
 import type { ColliderShape, Vec3 } from '@contracts';
+import { ModelError } from './errors.ts';
 import { compose, decompose, multiply, point, type Mat } from './matrix.ts';
+
 export function parseColor(hex: string): [number, number, number] {
   const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex);
-  if (!m) throw new Error(`Colours are written "#rrggbb", got "${hex}"`);
+  if (!m) throw new ModelError(`colours are written "#rrggbb", got "${hex}"`);
   const s = m[1]!.length === 3 ? [...m[1]!].map((c) => c + c).join('') : m[1]!;
   return [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)];
 }
@@ -51,7 +53,7 @@ export function yawOf(m: Mat): number {
 export function moveCollider(c: ColliderShape, m: Mat): ColliderShape {
   if (c.shape === 'hull') return { shape: 'hull', points: movePoints(c.points, m) };
   if (c.shape === 'mesh') return { shape: 'mesh', positions: movePoints(c.positions, m), indices: c.indices };
-  if (c.shape === 'heightfield') throw new Error('Terrain colliders cannot be part of a model');
+  if (c.shape === 'heightfield') throw new ModelError('Terrain colliders cannot be part of a model');
   const { rotation, scale } = decompose(m);
   const s = scale.map(Math.abs) as [number, number, number];
   const center = point(m, ...c.center);
@@ -61,7 +63,7 @@ export function moveCollider(c: ColliderShape, m: Mat): ColliderShape {
   return { shape: 'box', center, halfExtents: [c.halfExtents[0] * s[0], c.halfExtents[1] * s[1], c.halfExtents[2] * s[2]], rotation: own };
 }
 
-export function movePoints(p: Float32Array, m: Mat): Float32Array {
+function movePoints(p: Float32Array, m: Mat): Float32Array {
   const out = new Float32Array(p.length);
   for (let i = 0; i < p.length; i += 3) out.set(point(m, p[i]!, p[i + 1]!, p[i + 2]!), i);
   return out;

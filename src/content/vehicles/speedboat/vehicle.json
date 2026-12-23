@@ -1,0 +1,16 @@
+{
+  "id": "speedboat",
+  "make": "Lodos",
+  "model": "Poyraz 24",
+  "kind": "boat",
+  "class": "speedboat",
+  "description": {
+    "tr": "Yalıların önünden dalga bırakarak geçenlerin teknesi. Altı kişilik, çift motorlu, freni yok.",
+    "en": "What rich kids leave their wake with in front of the waterside mansions. Six seats, two outboards, no brakes."
+  },
+  "price": 3850000,
+  "traffic": 0.35,
+  "colors": ["#a3161d", "#12355f", "#f2f0ea", "#1d1f23", "#0f7f86", "#e07b16"],
+  "dimensions": { "length": 7.9, "width": 2.5, "height": 1.7 },
+  "tags": ["fast", "open"]
+}

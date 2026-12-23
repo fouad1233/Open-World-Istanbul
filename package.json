@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Tarayıcıda çalışan, gerçek harita verisiyle kurulmuş açık dünya İstanbul oyunu (three.js + WebGPU).",
+  "description": "Open-world Istanbul in the browser, built from real map data (three.js + WebGPU).",
   "engines": {
     "node": ">=22.13"
   },

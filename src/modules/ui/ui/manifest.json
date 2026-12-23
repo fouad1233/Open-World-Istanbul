@@ -1,0 +1,10 @@
+{
+  "id": "ui",
+  "layer": "ui",
+  "title": { "tr": "Arayüz", "en": "Interface" },
+  "summary": "Screen layers and corners, design system, language, money format, menu stack with pause, focus navigation for keyboard and gamepad.",
+  "provides": ["ui"],
+  "optional": ["input"],
+  "listens": ["settings:changed"],
+  "order": 1
+}

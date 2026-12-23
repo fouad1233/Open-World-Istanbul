@@ -12,6 +12,7 @@ export async function takeShot(kernel: Kernel): Promise<void> {
   if (!render) throw new Error(`No render module: ${JSON.stringify([...kernel.reports.values()].filter((r) => r.state !== 'running'))}`);
   const camera = render.camera;
   const started = performance.now();
+  const draw = kernel.hold('render');
 
   if (environment) {
     environment.timeScale = 0;
@@ -55,15 +56,19 @@ export async function takeShot(kernel: Kernel): Promise<void> {
     await frames(1);
     const busy = (jobs?.pending.worker ?? 0) + (jobs?.pending.main ?? 0) > 0 || performance.now() - last < 400;
     quiet = busy ? 0 : quiet + 1;
-    if (quiet >= num('settle', 4)) break;
+    if (quiet >= 4) break;
   }
   off();
+  const loaded = performance.now();
+  // Drawing starts here: shaders compile, exposure and antialiasing come to rest.
+  draw();
+  await frames(num('settle', params.get('quality') === 'low' ? 3 : 5));
 
   const failed = [...kernel.reports.values()].filter((r) => r.state === 'failed').map((r) => `${r.id}: ${r.reason}`);
   Object.assign(window, {
     __shot: {
       done: {
-        backend: render.backend, ...render.stats, seconds: Number(((performance.now() - started) / 1000).toFixed(1)), settled: quiet > 0,
+        backend: render.backend, ...render.stats, loading: Number(((loaded - started) / 1000).toFixed(1)), drawing: Number(((performance.now() - loaded) / 1000).toFixed(1)), settled: quiet > 0,
         camera: camera.position.toArray().map((v) => Number(v.toFixed(1))), ...(failed.length ? { failed } : {}),
       },
     },

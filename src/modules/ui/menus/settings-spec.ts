@@ -1,0 +1,79 @@
+import type { GameSettings, LocalText } from '@contracts';
+import '@contracts/ext/ui.ts';
+import '@contracts/ext/hud.ts';
+import '@contracts/ext/input.ts';
+
+type KeysOf<T> = { [K in keyof GameSettings]-?: NonNullable<GameSettings[K]> extends T ? K : never }[keyof GameSettings];
+
+/** What the settings pages show, as data. `fallback` stands in for optional settings that were never changed. */
+export type SettingRow = { name: LocalText; hint?: LocalText } & (
+  | { kind: 'toggle'; key: KeysOf<boolean>; fallback?: boolean }
+  | { kind: 'choice'; key: KeysOf<string>; fallback?: string; options: ReadonlyArray<{ value: string; name: LocalText }> }
+  | { kind: 'slider'; key: KeysOf<number>; fallback?: number; min: number; max: number; step: number; unit: 'percent' | 'degrees' | 'times' }
+  | { kind: 'fullscreen' }
+);
+
+export interface SettingGroup {
+  id: string;
+  title: LocalText;
+  rows: readonly SettingRow[];
+}
+
+const same = (text: string): LocalText => ({ tr: text, en: text });
+
+export const SETTING_GROUPS: readonly SettingGroup[] = [
+  {
+    id: 'picture', title: { tr: 'Görüntü', en: 'Picture' }, rows: [
+      { kind: 'fullscreen', name: { tr: 'Tam ekran', en: 'Full screen' } },
+      {
+        kind: 'choice', key: 'quality', name: { tr: 'Kalite', en: 'Quality' }, hint: { tr: 'Otomatik, bilgisayarının hızına göre seçer.', en: 'Automatic follows the speed of your computer.' },
+        options: [
+          { value: 'auto', name: { tr: 'Otomatik', en: 'Automatic' } }, { value: 'low', name: { tr: 'Düşük', en: 'Low' } }, { value: 'medium', name: { tr: 'Orta', en: 'Medium' } },
+          { value: 'high', name: { tr: 'Yüksek', en: 'High' } }, { value: 'ultra', name: { tr: 'Çok yüksek', en: 'Very high' } },
+        ],
+      },
+      { kind: 'slider', key: 'renderScale', name: { tr: 'Çözünürlük', en: 'Resolution' }, min: 0.5, max: 1, step: 0.05, unit: 'percent' },
+      { kind: 'slider', key: 'viewDistance', name: { tr: 'Görüş uzaklığı', en: 'View distance' }, min: 0.5, max: 2, step: 0.1, unit: 'times' },
+      { kind: 'toggle', key: 'shadows', name: { tr: 'Gölgeler', en: 'Shadows' } },
+      { kind: 'slider', key: 'fov', name: { tr: 'Görüş açısı', en: 'Field of view' }, min: 50, max: 95, step: 1, unit: 'degrees' },
+      { kind: 'slider', key: 'uiScale', fallback: 1, name: { tr: 'Yazı ve gösterge boyu', en: 'Size of text and display' }, min: 0.8, max: 1.4, step: 0.05, unit: 'percent' },
+      { kind: 'toggle', key: 'showFps', name: { tr: 'Kare sayısını göster', en: 'Show frame rate' } },
+    ],
+  },
+  {
+    id: 'sound', title: { tr: 'Ses', en: 'Sound' }, rows: [
+      { kind: 'slider', key: 'masterVolume', name: { tr: 'Genel ses', en: 'Overall volume' }, min: 0, max: 1, step: 0.05, unit: 'percent' },
+      { kind: 'slider', key: 'musicVolume', name: { tr: 'Radyo ve müzik', en: 'Radio and music' }, min: 0, max: 1, step: 0.05, unit: 'percent' },
+      { kind: 'slider', key: 'sfxVolume', name: { tr: 'Şehir ve efektler', en: 'City and effects' }, min: 0, max: 1, step: 0.05, unit: 'percent' },
+      { kind: 'toggle', key: 'subtitles', name: { tr: 'Altyazı', en: 'Subtitles' } },
+    ],
+  },
+  {
+    id: 'mouse', title: { tr: 'Kontrol', en: 'Controls' }, rows: [
+      { kind: 'slider', key: 'mouseSensitivity', name: { tr: 'Bakış hızı', en: 'Look speed' }, min: 0.2, max: 3, step: 0.1, unit: 'times' },
+      { kind: 'toggle', key: 'invertY', name: { tr: 'Dikey bakışı ters çevir', en: 'Invert vertical look' } },
+      { kind: 'toggle', key: 'invertFlight', fallback: false, name: { tr: 'Uçuş kolunu ters çevir', en: 'Invert flight stick' }, hint: { tr: 'Kapalıyken kolu çekmek burnu kaldırır.', en: 'When off, pulling back lifts the nose.' } },
+    ],
+  },
+  {
+    id: 'game', title: { tr: 'Oynanış', en: 'Gameplay' }, rows: [
+      { kind: 'choice', key: 'language', name: { tr: 'Dil', en: 'Language' }, options: [{ value: 'tr', name: same('Türkçe') }, { value: 'en', name: same('English') }] },
+      {
+        kind: 'choice', key: 'hud', fallback: 'auto', name: { tr: 'Göstergeler', en: 'Display' }, options: [
+          { value: 'auto', name: { tr: 'Gerekince', en: 'When needed' } }, { value: 'always', name: { tr: 'Hep açık', en: 'Always' } }, { value: 'off', name: { tr: 'Kapalı', en: 'Off' } },
+        ],
+      },
+      { kind: 'choice', key: 'units', name: { tr: 'Birimler', en: 'Units' }, options: [{ value: 'kmh', name: { tr: 'Kilometre', en: 'Kilometres' } }, { value: 'mph', name: { tr: 'Mil', en: 'Miles' } }] },
+      { kind: 'slider', key: 'trafficDensity', name: { tr: 'Trafik', en: 'Traffic' }, hint: { tr: '%100, İstanbul’da sakin bir gün.', en: '100% is a calm day in Istanbul.' }, min: 0, max: 2, step: 0.1, unit: 'percent' },
+      { kind: 'slider', key: 'pedestrianDensity', name: { tr: 'Kalabalık', en: 'Crowds' }, min: 0, max: 2, step: 0.1, unit: 'percent' },
+    ],
+  },
+];
+
+export function formatSetting(value: number, unit: 'percent' | 'degrees' | 'times', language: GameSettings['language']): string {
+  if (unit === 'degrees') return `${Math.round(value)}°`;
+  if (unit === 'times') return `${value.toFixed(1).replace('.', language === 'tr' ? ',' : '.')}×`;
+  // Turkish writes the sign in front: %80.
+  const percent = Math.round(value * 100);
+  return language === 'tr' ? `%${percent}` : `${percent}%`;
+}

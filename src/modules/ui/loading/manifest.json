@@ -1,0 +1,11 @@
+{
+  "id": "loading",
+  "layer": "ui",
+  "title": { "tr": "Yükleme ekranı", "en": "Loading screen" },
+  "summary": "Covers the start, fast travel and loading of saves with a map of the Bosphorus, progress and tips.",
+  "provides": ["loading"],
+  "requires": ["ui"],
+  "optional": ["world", "jobs", "player"],
+  "listens": ["kernel:progress", "kernel:ready"],
+  "order": 2
+}

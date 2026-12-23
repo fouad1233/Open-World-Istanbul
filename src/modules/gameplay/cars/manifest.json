@@ -1,0 +1,9 @@
+{
+  "id": "cars",
+  "layer": "gameplay",
+  "title": { "tr": "Arabalar", "en": "Cars" },
+  "summary": "Drives cars, motorcycles, bicycles and tracked vehicles: ray suspension, tyre model, engine and automatic gearbox, brakes, balance, tyre marks and smoke.",
+  "requires": ["vehicles", "physics"],
+  "optional": ["world", "environment", "vfx", "render"],
+  "order": 42
+}

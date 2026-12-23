@@ -1,0 +1,12 @@
+{
+  "id": "world",
+  "layer": "engine",
+  "title": { "tr": "Harita", "en": "Map" },
+  "summary": "Streams the 512 m map tiles around the player, builds the registered tile layers and answers every question about the ground.",
+  "provides": ["world"],
+  "requires": ["jobs"],
+  "optional": ["render", "player"],
+  "emits": ["world:tile", "world:district", "world:landmark", "kernel:progress"],
+  "listens": ["render:quality", "kernel:progress"],
+  "order": 5
+}
