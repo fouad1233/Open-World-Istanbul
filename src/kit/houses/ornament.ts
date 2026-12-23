@@ -200,7 +200,7 @@ export function medallion(b: ModelBuilderApi, o: { r?: number; color?: string; m
   if (!b.detail) return;
   const r = o.r ?? 0.35;
   b.mat(o.mat ?? 'limestone-pale', o.color);
-  b.at({ rx: -Math.PI / 2 }, () => b.lathe([[r, 0], [r, 0.07], [r * 0.8, 0.1], [r * 0.72, 0.05], [r * 0.5, 0.09], [0, 0.13]], { segments: 14, caps: false }));
+  b.at({ rx: -Math.PI / 2 }, () => b.lathe([[r, 0], [r, 0.05], [r * 0.8, 0.07], [r * 0.7, 0.03], [r * 0.45, 0.05], [0, 0.07]], { segments: 14, caps: false }));
 }
 
 /** Half figure growing out of a tapered pillar, a hint of a caryatid; `h` high, carries what is above. */
@@ -222,4 +222,22 @@ export function caryatid(b: ModelBuilderApi, o: { h: number; color?: string; mat
     }
   });
   b.box(0.6 * k, 0.2 * k, 0.5 * k, { y: 2.8 * k, z: -0.24 * k, skip: 'k' });
+}
+
+/** Brick courses in a stone wall (almaşık). Bands stop at the window zones given in `keep`, where they only fill the piers. */
+export function plateBands(b: ModelBuilderApi, o: { plan: readonly Vec2[]; from: number; to: number; step?: number; w: number; n: number; keep?: ReadonlyArray<{ y0: number; y1: number }>; color?: string }): void {
+  if (!b.detail) return;
+  const step = o.step ?? 0.8, k = 0.2;
+  b.mat('brick-old', o.color ?? '#9c6249');
+  for (const [i, e] of edges(o.plan).entries()) b.at({ x: e.x, z: e.z, ry: e.ry }, () => {
+    for (let y = o.from; y < o.to; y += step) {
+      const zone = i % 2 === 0 && o.keep?.find((q) => y + k > q.y0 && y < q.y1);
+      if (!zone) bar(b, 0, y, -0.004, e.length, k, 0.02, 'klr');
+      else if (zone.y0 > 0.1) for (let j = 0; j <= o.n; j++) {
+        const pitch = e.length / o.n, half = pitch / 2 - 0.68;
+        const [l, r] = [Math.max(-e.length / 2, e.length / 2 - j * pitch - half), Math.min(e.length / 2, e.length / 2 - j * pitch + half)];
+        if (r - l > 0.1) bar(b, (l + r) / 2, y, -0.004, r - l, k, 0.02, 'klr');
+      }
+    }
+  });
 }

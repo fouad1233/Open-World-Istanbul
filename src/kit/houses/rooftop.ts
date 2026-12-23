@@ -49,7 +49,10 @@ export function laundryLine(b: ModelBuilderApi, o: { from: Vec3; to: Vec3; seed?
         if (kind >= 0.25 && kind < 0.7 && b.detail) {
           // A shirt upside down: body and two sleeves.
           face(b, 0, -h, -0.004, w * 0.62, h);
-          for (const k of [1, -1]) b.quad([k * w * 0.31, -h, -0.004], [k * w * 0.31, -h * 0.72, -0.004], [k * w * 0.55, -h * 0.5, -0.004], [k * w * 0.62, -h * 0.66, -0.004]).quad([k * w * 0.62, -h * 0.66, -0.004], [k * w * 0.55, -h * 0.5, -0.004], [k * w * 0.31, -h * 0.72, -0.004], [k * w * 0.31, -h, -0.004]);
+          for (const k of [1, -1]) {
+            const p: Vec3[] = [[k * w * 0.31, -h * 0.7, -0.004], [k * w * 0.31, -h, -0.004], [k * w * 0.42, -h * 1.28, -0.004], [k * w * 0.58, -h * 1.2, -0.004]];
+            b.polygon(k > 0 ? p : p.reverse());
+          }
         } else if (kind >= 0.7 && b.detail) {
           for (const k of [1, -1]) face(b, k * w * 0.26, -h, -0.004, w * 0.44, h);
           face(b, 0, -h * 0.3, -0.005, w, h * 0.3);

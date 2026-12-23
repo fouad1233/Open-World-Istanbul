@@ -84,7 +84,7 @@ export function bayOn(s: Site, o: BayOptions, rng: Rng): void {
       const k = (3 - i) / 3;
       b.mat('limestone-pale', trim).extrude(plan.map(([x, z]): Vec2 => [x * (0.72 + 0.28 * k), z * k]), 0.22, { y: -0.22 * (i + 1), caps: 'bottom' });
     }
-    if (b.detail) for (const x of [-r * 0.62, r * 0.62]) plate(b, [[0, -1.5], [0.12, -1.45], [0.2, -1.1], [depth * 0.7, -0.66], [0, -0.66]], 0.24, x);
+    if (b.detail) for (const x of [-r * 0.62, r * 0.62]) plate(b, [[0, -1.02], [0.08, -1], [0.16, -0.82], [depth * 0.62, -0.66], [0, -0.66]], 0.22, x);
   } else if (brackets !== 'none') bracketRow(b, { w: w - 0.1, n: Math.max(2, Math.round(w / 1.3) + 1), out: depth, kind: brackets, color: trim });
   const top = o.roof ?? 'none';
   if (top === 'none') return;

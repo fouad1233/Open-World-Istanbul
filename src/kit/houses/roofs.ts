@@ -9,6 +9,8 @@ export interface TiledRoofOptions {
   /** Ridge above the eaves; default from a 27 degree pitch. */
   h?: number;
   eave?: number;
+  /** Overhang at the gable ends; default as wide as the eaves. */
+  verge?: number;
   kind?: 'hip' | 'gable';
   /** Direction of the ridge; default along the longer side. `z` turns the gable to the street. */
   ridge?: 'x' | 'z';
@@ -20,6 +22,8 @@ export interface TiledRoofOptions {
   gableColor?: string;
   /** Sawn verge boards and a finial at the gable, as on Büyükada. */
   carved?: boolean;
+  /** The back end runs into a larger roof: no gable, no boards there. Only with `ridge: 'z'`. */
+  dies?: boolean;
 }
 
 /** Roof of round tiles with boarded eaves. y = 0 is the top of the walls. */
@@ -31,7 +35,7 @@ export function tiledRoof(b: ModelBuilderApi, o: TiledRoofOptions): void {
 }
 
 function roofX(b: ModelBuilderApi, o: TiledRoofOptions, w: number, d: number, eave: number): void {
-  const [x, z] = [w / 2 + eave, d / 2 + eave];
+  const [x, z] = [w / 2 + (o.kind === 'gable' ? (o.verge ?? eave) : eave), d / 2 + eave];
   const h = o.h ?? z * 0.52;
   const board = b.lod === 2 ? 0 : 0.16;
   const tile = o.old ? 'roof-tile-old' : 'roof-tile';
@@ -67,7 +71,7 @@ function roofX(b: ModelBuilderApi, o: TiledRoofOptions, w: number, d: number, ea
     if (!gable) for (const [sx, a] of [[1, ra!], [-1, rb!]] as const) for (const sz of [1, -1]) rod(b, [[sx * x, y, sz * z], a], cap, 6);
   }
   if (!gable) return;
-  for (const s of [1, -1]) b.at({ ry: (-s * Math.PI) / 2 }, () => {
+  for (const s of o.dies ? [1] : [1, -1]) b.at({ ry: (-s * Math.PI) / 2 }, () => {
     // Frame of the gable wall: -Z looks outwards, x runs along the depth.
     b.mat(o.gableMat ?? 'wood-painted', o.gableColor);
     const k = d / 2;
@@ -76,7 +80,7 @@ function roofX(b: ModelBuilderApi, o: TiledRoofOptions, w: number, d: number, ea
     const f = -x;
     b.mat('white', soffit);
     slab(b, [[-z, y - 0.12], [0, top - 0.12], [z, y - 0.12], [z, y + 0.06], [0, top + 0.08], [-z, y + 0.06]], f, 0.06);
-    b.polygon([[0, top - 0.02, f], [-z, y - 0.02, f], [-z, y - 0.02, -w / 2], [0, top - 0.02, -w / 2]]).polygon([[z, y - 0.02, f], [0, top - 0.02, f], [0, top - 0.02, -w / 2], [z, y - 0.02, -w / 2]]);
+    b.polygon([[0, top - 0.02, -w / 2], [-z, y - 0.02, -w / 2], [-z, y - 0.02, f], [0, top - 0.02, f]]).polygon([[z, y - 0.02, -w / 2], [0, top - 0.02, -w / 2], [0, top - 0.02, f], [z, y - 0.02, f]]);
     if (!b.detail || !o.carved) return;
     const n = Math.round(Math.hypot(z, h) / 0.22);
     for (const q of [1, -1]) for (let i = 1; i < n; i++) {
