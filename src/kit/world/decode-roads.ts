@@ -1,0 +1,56 @@
+import type { RoadClass } from '@contracts';
+import { openColumns } from '../../core/columns/columns.ts';
+import { ROAD_CLASSES } from './tables.ts';
+
+/** Bits of `RoadData.edges.flags`. */
+export const ROAD_FLAGS = { bridge: 1, tunnel: 2, roundabout: 4, link: 8, cars: 16, pedestrians: 32, inside: 64 } as const;
+/** Bits of `RoadData.nodes.flags`. */
+export const NODE_FLAGS = { signals: 1, worldEdge: 2 } as const;
+
+/** `roads.owc`: junctions and dead ends are nodes, the pieces of road between them edges. World metres. */
+export interface RoadData {
+  nodes: { count: number; /** x, z pairs. */ xz: Float32Array; /** `NODE_FLAGS`. */ flags: Uint8Array };
+  /** Column store: value i belongs to edge i. */
+  edges: {
+    count: number;
+    from: Uint32Array;
+    to: Uint32Array;
+    /** Index into `ROAD_CLASSES`. */
+    class: Uint8Array;
+    lanesForward: Uint8Array;
+    lanesBackward: Uint8Array;
+    /** km/h. */
+    speed: Uint8Array;
+    /** Kerb to kerb. */
+    width: Float32Array;
+    /** `ROAD_FLAGS`. */
+    flags: Uint8Array;
+    /** Index into `names`; 0 = no name. */
+    name: Uint32Array;
+    /** OSM way. */
+    osm: Uint32Array;
+    /** count + 1 entries: edge e owns points `start[e]` to `start[e + 1]`, both ends included. */
+    start: Uint32Array;
+  };
+  points: { count: number; /** x, z pairs. */ xz: Float32Array; /** Driven surface. */ y: Float32Array };
+  names: readonly string[];
+}
+
+export const roadClass = (roads: RoadData, edge: number): RoadClass => ROAD_CLASSES[roads.edges.class[edge]];
+
+/** `roads.owc` -> typed arrays that can be handed to a worker as they are. */
+export async function openRoads(bytes: ArrayBuffer): Promise<RoadData> {
+  const c = await openColumns<{ v: number; names: string[] }>(bytes);
+  const u8 = (name: string): Uint8Array => c.get(name) as Uint8Array, u32 = (name: string): Uint32Array => c.get(name) as Uint32Array;
+  const size = c.get('e.size'), count = size.length, start = new Uint32Array(count + 1);
+  for (let e = 0; e < count; e++) start[e + 1] = start[e] + size[e];
+  return {
+    nodes: { count: c.get('n.flags').length, xz: c.floats('n.xz'), flags: u8('n.flags') },
+    edges: {
+      count, start, from: u32('e.from'), to: u32('e.to'), class: u8('e.class'), lanesForward: u8('e.lanesF'), lanesBackward: u8('e.lanesB'),
+      speed: u8('e.speed'), width: c.floats('e.width'), flags: u8('e.flags'), name: u32('e.name'), osm: u32('e.osm'),
+    },
+    points: { count: start[count], xz: c.floats('pt.xz'), y: c.floats('pt.y') },
+    names: c.meta.names,
+  };
+}

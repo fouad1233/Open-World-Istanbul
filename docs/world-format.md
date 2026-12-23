@@ -36,7 +36,7 @@ header = { meta: {...}, columns: [ { name, type, count, at, codec?, stride?, pla
 - `type`: u8 i8 u16 i16 u32 i32 f32, little endian.
 - `codec: "delta"`: the value is the difference to the value `stride` places before. `codec: "grid"`: the difference to the prediction `left + up − upleft`, row length = `stride`.
 - `planes: 1`: bytes are written plane by plane (all low bytes first).
-- Real value = stored × `scale` + `offset`.
+- Real value = stored × `scale` + `offset`. The header says how a column is stored, readers never assume it: scales below are what the writer uses today.
 - **Adding a column breaks no reader.** Removing one, changing its meaning or changing the order of a table raises the version (`meta.v`).
 
 ## Tile: `tiles/<tx>_<tz>.owt`
@@ -49,7 +49,8 @@ Rings are not closed (last point = first point is not written). Outer rings run 
 | Column | Type | Count | Content |
 | --- | --- | --- | --- |
 | `height` | i16 ×0.02, grid 131 | 131² | 4 m grid with 1 extra row on each side. Corrections for roads, squares and quays are **included**; under a bridge it is the ground below |
-| `ground` | u8 | 512² | 1 m cells, row number in `worlds/ground.json`, row by row from the north-west |
+| `ground.run` `ground.class` | u16 u8 | run | 1 m cells, 512², row number in `worlds/ground.json`, row by row from the north-west, as run lengths and values. Holds only the land **between** the polygons: the decoder paints ponds (`water`), footprints (`building`, not kind `roof`) and surfaces over it, in this order; a cell belongs to a polygon when its centre lies inside |
+| `ground` | u8 | 512² | the same without tricks, all cells; a file has either this column or the two above |
 | `b.rings` / `b.ringSize` | u8 / u16 | building / ring | number of rings / number of vertices |
 | `b.xz` | plan | 2·vertex | |
 | `b.osm` | u32, delta 1 | building | bit 31 = relation. **Buildings are sorted by this value**, parts follow each other |
@@ -62,17 +63,18 @@ Rings are not closed (last point = first point is not written). Outer rings run 
 | `b.neighbourhood` | u16 | building | `index.json` → `neighbourhoods` |
 | `b.edges` | u8 | vertex | `EDGE` flags: street 1, party 2, door 4, shops 8 |
 | `b.name` | i32 | building | index into `names` or −1 |
-| `s.rings` `s.ringSize` `s.xz` `s.ground` | u8 u16 plan u8 | surface | crisp ground areas; they **never overlap** and are clipped to the tile |
+| `s.rings` `s.ringSize` `s.xz` `s.ground` | u16 u16 plan (1/32 m) u8 | surface | crisp ground areas; they **never overlap** and are clipped to the tile |
 | `m.size` `m.xz` `m.kind` `m.width` | u16 plan u8 u16 ×0.05 | line | road paint, `MARK_KINDS` |
+| `dm.size` `dm.xz` `dm.kind` `dm.width` | as `m.*` | line | road paint **on bridges**: lies on the decks, not on the ground |
 | `deck.verts` `deck.tris` `deck.parapets` `deck.piers` | u32 | deck | counts |
 | `deck.xz` `deck.y` | plan, i16 ×0.02 | vertex | top surface of bridges, overpasses and underpass lids |
 | `deck.index` `deck.parapet` | u32 | 3·triangle, 2·edge | vertex number inside the deck; on a parapet edge the outside is on the right |
-| `deck.pierXz` `deck.pierY` `deck.pierYaw` `deck.pierWidth` | plan i16 ×0.02 f32 u16 ×0.05 | pier | top level, direction, width across |
+| `deck.pierXz` `deck.pierY` `deck.pierYaw` `deck.pierWidth` | plan i16 ×0.02 i16 ×π/32768 u16 ×0.05 | pier | top level, direction, width across |
 | `r.size` `r.xz` `r.y` `r.kind` `r.flags` | u16 plan i16 ×0.02 u8 u8 | track | `RAIL_KINDS`; 1 bridge, 2 tunnel |
 | `t.xz` `t.kind` `t.height` | plan u8 u8 ×0.1 | tree | only mapped trees and street trees; forests and parks are scattered in the game from the class raster |
 | `f.size` `f.xz` `f.kind` `f.height` | u16 plan u8 u16 ×0.05 | fence or wall | `BARRIER_KINDS` |
 | `p.rings` `p.ringSize` `p.xz` `p.level` | u8 u16 plan i16 ×0.02 | pond | waters above sea level |
-| `poi.xz` `poi.type` `poi.yaw` `poi.name` `poi.building` | plan u16 f32 i32 i32 | place | index into `poiTypes`; places in a building sit on its front, `yaw` looks outwards |
+| `poi.xz` `poi.type` `poi.yaw` `poi.name` `poi.building` | plan u16 i16 ×π/32768 i32 i32 | place | index into `poiTypes`; places in a building sit on its front, `yaw` looks outwards |
 
 The diagonal of a terrain cell must be **the same** in the picture, in `sampleHeight` and in the collision surface; see `src/kit/world/README.md`.
 
@@ -97,21 +99,22 @@ The diagonal of a terrain cell must be **the same** in the picture, in `sampleHe
 
 | Column | Type | Content |
 | --- | --- | --- |
-| `n.xz` | i32 ×0.01, delta 2 | node |
+| `n.xz` | i32 ×1/32, delta 2 | node |
 | `n.flags` | u8 | 1 traffic lights, 2 edge of the world |
 | `e.from` `e.to` | u32 delta 1 | node numbers |
 | `e.class` | u8 | `ROAD_CLASSES` |
 | `e.lanesF` `e.lanesB` `e.speed` | u8 | lanes, km/h |
 | `e.width` | u16 ×0.05 | carriageway width |
 | `e.flags` | u8 | 1 bridge, 2 tunnel, 4 roundabout, 8 slip road, 16 open to cars, 32 open to pedestrians, 64 inside a building |
-| `e.name` `e.osm` | u32 | |
+| `e.name` `e.osm` | u32 | `e.name` = index into `names`, 0 = no name |
 | `e.size` | u16 | number of points (ends included) |
-| `pt.xz` / `pt.y` | i32 ×0.01 delta 2 / i16 ×0.02 | centre line of the driven surface |
+| `pt.xz` / `pt.y` | i32 ×1/32 delta 2 / i16 ×0.02 | centre line of the driven surface |
 
 ## Rail lines: `rails.owc`
 
-`meta = { v, lines: [{ id, name, kind, color, loop, stations: [{ name, s }] }] }`; `l.size` u32, `pt.xz` i32 ×0.01 delta 2, `pt.y` i16 ×0.02, `pt.flags` u8 (1 bridge, 2 tunnel). The lines are chosen by the files `src/content/rail/*.json`.
+`meta = { v, lines: [{ id, name, kind, color, loop, stations: [{ name, s }], leaves: [start, end], back?: { track, stations, leaves } }] }`; `l.size` u32 per track, `pt.xz` i32 ×0.01 delta 2, `pt.y` i16 ×0.02, `pt.flags` u8 (1 bridge, 2 tunnel).
+Track i is line i on the way out; the tracks of the way back follow, `back.track` is their number. No `back`: both directions share the track, or it is a `loop`. `s` = metres along the plan. `leaves`: the real track goes on beyond the map. The lines are chosen by the files `src/content/rail/*.json`.
 
 ## `index.json`, `ferries.json`
 
-`index.json` = `WorldIndex` (`src/contracts/tile.ts`). `ferries.json` = `[{ name, points: [[x, z], ...] }]`.
+`index.json` = `WorldIndex` (`src/contracts/tile.ts`). `tiles[key]`: `bytes` of the file, number of `buildings`, `land` = share of the tile that is not sea, `top` = highest building or ground in metres above the sea. Tiles that are nothing but open sea are not listed and have no file. `ferries.json` = `[{ name, points: [[x, z], ...] }]`.

@@ -1,0 +1,16 @@
+{
+  "id": "m4",
+  "name": {
+    "tr": "M4 Kadıköy–Sabiha Gökçen Metrosu",
+    "en": "M4 Kadıköy–Sabiha Gökçen Metro"
+  },
+  "kind": "metro",
+  "color": "#e91e76",
+  "osm": [
+    "r2396287",
+    "r11341395"
+  ],
+  "vehicle": "metro-m2",
+  "headwaySeconds": 300,
+  "topSpeedKmh": 80
+}

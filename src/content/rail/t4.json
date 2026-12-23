@@ -1,0 +1,16 @@
+{
+  "id": "t4",
+  "name": {
+    "tr": "T4 Topkapı–Mescid-i Selam Tramvayı",
+    "en": "T4 Topkapı–Mescid-i Selam Tram"
+  },
+  "kind": "tram",
+  "color": "#f47e46",
+  "osm": [
+    "r7420265",
+    "r7420264"
+  ],
+  "vehicle": "tram-city",
+  "headwaySeconds": 240,
+  "topSpeedKmh": 65
+}

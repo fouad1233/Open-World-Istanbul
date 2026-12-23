@@ -1,0 +1,16 @@
+{
+  "id": "f1",
+  "name": {
+    "tr": "F1 Kabataş–Taksim Füniküleri",
+    "en": "F1 Kabataş–Taksim Funicular"
+  },
+  "kind": "funicular",
+  "color": "#7c7358",
+  "osm": [
+    "r13313678",
+    "r300961"
+  ],
+  "vehicle": "funicular-kabatas",
+  "headwaySeconds": 180,
+  "topSpeedKmh": 35
+}

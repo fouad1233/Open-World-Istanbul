@@ -1,0 +1,16 @@
+{
+  "id": "t2",
+  "name": {
+    "tr": "T2 İstiklal Nostaljik Tramvayı",
+    "en": "T2 İstiklal Heritage Tram"
+  },
+  "kind": "nostalgic-tram",
+  "color": "#92aaa0",
+  "osm": [
+    "r301617",
+    "r4488483"
+  ],
+  "vehicle": "tram-nostalgic",
+  "headwaySeconds": 900,
+  "topSpeedKmh": 20
+}

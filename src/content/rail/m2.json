@@ -1,0 +1,16 @@
+{
+  "id": "m2",
+  "name": {
+    "tr": "M2 Yenikapı–Hacıosman Metrosu",
+    "en": "M2 Yenikapı–Hacıosman Metro"
+  },
+  "kind": "metro",
+  "color": "#009944",
+  "osm": [
+    "r11341406",
+    "r7719074"
+  ],
+  "vehicle": "metro-m2",
+  "headwaySeconds": 240,
+  "topSpeedKmh": 80
+}

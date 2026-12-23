@@ -1,0 +1,16 @@
+{
+  "id": "t1",
+  "name": {
+    "tr": "T1 Kabataş–Bağcılar Tramvayı",
+    "en": "T1 Kabataş–Bağcılar Tram"
+  },
+  "kind": "tram",
+  "color": "#004f7d",
+  "osm": [
+    "r2962729",
+    "r151819"
+  ],
+  "vehicle": "tram-city",
+  "headwaySeconds": 150,
+  "topSpeedKmh": 50
+}
