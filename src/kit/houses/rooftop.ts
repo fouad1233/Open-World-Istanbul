@@ -89,8 +89,7 @@ export function waterTank(b: ModelBuilderApi, o: { color?: string } = {}): void 
 /** Solar water heater: two dark panels and a tank, as on half of the roofs of the city. */
 export function solarHeater(b: ModelBuilderApi): void {
   if (b.lod === 2) return;
-  b.mat('glass-dark');
-  for (const x of [0.55, -0.55]) b.at({ x, rx: 0.78, y: 0.15, z: -0.6 }, () => b.mat('window', '#1d2a3a').box(1, 0.06, 1.7, { z: 0.6 }).mat('steel').box(1.04, 0.05, 1.74, { y: -0.01, z: 0.6 }));
+  for (const x of [0.55, -0.55]) b.at({ x, rx: -0.75, y: 0.12, z: -0.75 }, () => b.mat('window', '#1d2a3a').box(1, 0.06, 1.7, { z: 0.85 }).mat('steel').box(1.05, 0.05, 1.75, { y: -0.01, z: 0.85 }));
   b.mat('steel').at({ x: 1, y: 1.35, z: 0.55, rz: Math.PI / 2 }, () => b.cylinder(0.27, 2, { segments: 12 }));
   if (b.detail) for (const x of [0.9, -0.9]) rod(b, [[x, 0, 0.6], [x, 1.3, 0.55]], 0.025);
 }

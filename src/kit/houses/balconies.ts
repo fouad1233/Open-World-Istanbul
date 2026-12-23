@@ -1,4 +1,5 @@
 import type { ModelBuilderApi, Rng, Vec2, Vec3 } from '@contracts';
+import { foliage } from './foliage.ts';
 import { arc } from './windows.ts';
 import { bar, edges, plate, rod } from './shapes.ts';
 import { dice, shade } from './palette.ts';
@@ -159,10 +160,11 @@ export function flowerPot(b: ModelBuilderApi, o: { x?: number; y?: number; z?: n
   if (!b.detail) return;
   b.at({ x: o.x, y: o.y, z: o.z, s: o.s ?? 1 }, () => {
     b.mat('roof-tile', '#b0613f').cylinder(0.1, 0.22, { top: 0.15, segments: 8, caps: false });
-    b.mat('leaves', '#5f8240').sphere(0.2, { y: 0.17, segments: 7, squash: 1.1 });
+    b.mat('leaves', '#4c6e35').sphere(0.14, { y: 0.2, segments: 6, squash: 1.1 });
+    b.at(0, 0.36, 0, () => foliage(b, { size: [0.5, 0.42, 0.5], count: 26, leaf: 0.13, seed: 5 }));
     if (o.flower) {
       b.mat('white', o.flower);
-      for (let i = 0; i < 5; i++) b.sphere(0.045, { x: Math.cos(i * 2.4) * 0.15, y: 0.36 + (i % 3) * 0.06, z: Math.sin(i * 2.4) * 0.15, segments: 4 });
+      for (let i = 0; i < 5; i++) b.sphere(0.045, { x: Math.cos(i * 2.4) * 0.17, y: 0.4 + (i % 3) * 0.06, z: Math.sin(i * 2.4) * 0.17, segments: 4 });
     }
   });
 }

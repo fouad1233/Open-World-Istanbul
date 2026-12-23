@@ -49,13 +49,16 @@ export function timberSkin(rng: Rng, wear: number, color?: string): { mat: strin
   return { mat: 'wood-painted', color: blend(paint, '#9a8f7e', wear * 0.6), trim: blend('#f6f2e9', '#b3a793', wear) };
 }
 
-/** Boards that lost their paint or were replaced, on a wall face. */
-export function wornBoards(b: ModelBuilderApi, w: number, y0: number, y1: number, n: number, rng: Rng): void {
+/** Boards that lost their paint or were replaced, on a wall face. They stay below and above the windows of each storey. */
+export function wornBoards(b: ModelBuilderApi, o: { w: number; storey: number; floors: number; count: number }, rng: Rng): void {
   if (!b.detail) return;
-  for (let i = 0; i < n; i++) {
-    const l = rng.range(0.4, 1.8), y = y0 + 0.15 * Math.floor(rng.range(0, (y1 - y0) / 0.15 - 1));
+  const board = 0.15;
+  for (let i = 0; i < o.count; i++) {
+    const l = rng.range(0.4, 1.8);
+    const low = rng.chance(0.6);
+    const y = o.storey * rng.int(0, o.floors - 1) + board * (low ? rng.int(1, 3) : Math.floor((o.storey - 0.42) / board) + rng.int(0, 1));
     b.mat('wood-weathered', rng.pick(['#a08d78', '#5f5449', '#7d6c5a', '#4a413a']));
-    face(b, rng.range(-w / 2 + l / 2 + 0.2, w / 2 - l / 2 - 0.2), y, -0.006, l, 0.15);
+    face(b, rng.range(-o.w / 2 + l / 2 + 0.2, o.w / 2 - l / 2 - 0.2), y, -0.006, l, board);
   }
 }
 
@@ -99,7 +102,7 @@ function timberOn(s: Site, o: TimberHouseOptions): void {
   const cellar: WindowOptions = { w: 0.7, h: 0.4, trim: 'none', bars: 'none', grille: 'bars', frame: '#4a4640' };
   wallsOn(s, plan, { h: foot, mat: base === 'brick' ? 'brick-old' : base === 'timber' && !old ? 'brick' : 'rubble-wall' }, rng, (_, i) => (i === 0 ? gaps.map((x) => ({ x, y: 0.2, window: cellar })) : []));
   const tint = base === 'timber' ? skin.color : base === 'plaster' ? blend(skin.color, '#e8dcc4', 0.5) : undefined;
-  s.within({ y: foot }, () => {
+  b.at({ y: foot }, () => {
     wallsOn(s, plan, { h: ground, mat: masonry, color: tint }, rng, (e, i) => {
       if (i !== 0) return row(2, e.length, 0.8, { ...low, grille: 'bars' });
       const main: Opening = { x: dx, y: 0, door: { w: 1.25, h: 2.6, style: 'panel', color: joinery, trim: 'board', trimColor: trim, steps, rail: true, lamp: o.lamp ?? rng.chance(0.5), anchor: o.anchor } };
@@ -116,7 +119,7 @@ function timberOn(s: Site, o: TimberHouseOptions): void {
   const bayW = overhang === 'bay' ? Math.min(w * 0.5, 3.6) : Math.min(w * 0.45, 3);
   const bayX = overhang === 'side' ? -doorSide * (w / 2 - bayW / 2 - 0.12) : 0;
   const hasBay = overhang === 'bay' || overhang === 'side';
-  s.within({ y: y1 }, () => {
+  b.at({ y: y1 }, () => {
     wallsOn(s, upperPlan, { h: upper * (floors - 1), mat: skin.mat, color: skin.color, thickness: 0.18 }, rng, (e, i) => {
       const list: Opening[] = [];
       for (let f = 0; f < floors - 1; f++) {
@@ -134,24 +137,24 @@ function timberOn(s: Site, o: TimberHouseOptions): void {
     cornerBoards(b, { plan: upperPlan, h: upper * (floors - 1), color: trim });
     for (let f = 0; f < floors - 1; f++) b.at(0, f * upper - 0.06, 0, () => stringCourse(b, { plan: upperPlan, h: 0.2, out: 0.06, mat: 'white', color: trim }));
     if (wear > 0.25) for (const [ry, z, l] of [[0, -d / 2 - deep, w], [-Math.PI / 2, w / 2, d], [Math.PI / 2, w / 2, d]] as const) {
-      b.at({ x: ry === 0 ? 0 : -Math.sign(ry) * z, z: ry === 0 ? z : 0, ry }, () => wornBoards(b, l, 0.2, upper * (floors - 1) - 0.3, Math.round(wear * 26), rng));
+      b.at({ x: ry === 0 ? 0 : -Math.sign(ry) * z, z: ry === 0 ? z : 0, ry }, () => wornBoards(b, { w: l, storey: upper, floors: floors - 1, count: Math.round(wear * 26) }, rng));
     }
-    if (hasBay) s.within({ x: bayX, z: -d / 2 }, () => bayOn(s, {
+    if (hasBay) b.at({ x: bayX, z: -d / 2 }, () => bayOn(s, {
       w: bayW, h: upper, floors: floors - 1, depth: out, mat: skin.mat, color: skin.color, trimColor: trim, window: { ...win, shutters: 'none' },
       side: 1, brackets: 'curved', roof: o.attic ? 'flat' : 'none',
     }, rng));
     else if (deep) {
       b.mat('white', shade(trim, 0.85)).quad([w / 2, 0, -d / 2 - deep], [w / 2, 0, -d / 2], [-w / 2, 0, -d / 2], [-w / 2, 0, -d / 2 - deep]);
-      s.within({ z: -d / 2 }, () => bracketRow(b, { w: w - 0.1, n: Math.max(3, Math.round(w / 1.5) + 1), out: deep, color: trim }));
+      b.at({ z: -d / 2 }, () => bracketRow(b, { w: w - 0.1, n: Math.max(3, Math.round(w / 1.5) + 1), out: deep, color: trim }));
     }
   });
 
   // Roof. Over a bay the eaves simply run on, wide enough to cover it.
   const eave = hasBay ? out + 0.45 : 0.75;
-  s.within({ y: H, z: -deep / 2 }, () => {
+  b.at({ y: H, z: -deep / 2 }, () => {
     tiledRoof(b, { w, d: d + deep, eave, old: old || rng.chance(0.4), soffit: trim });
     b.at(w * 0.22, 1.7, d * 0.12, () => chimney(b, { h: 1.3 }));
-    if (o.attic) s.within({ y: 0.15, z: -(d + deep) / 2 + 0.6 }, () => attic(s, skin, trim, win, Math.min(3.4, w * 0.5), rng));
+    if (o.attic) b.at({ y: 0.15, z: -(d + deep) / 2 + 0.6 }, () => attic(s, skin, trim, win, Math.min(3.4, w * 0.5), rng));
   });
   if (rng.chance(0.5)) b.at(w / 2 - 0.28, 0, -d / 2 - deep, () => (deep ? undefined : downpipe(b, { h: H })));
   if (!old && rng.chance(0.35)) b.at({ x: -w * 0.3, y: H + 0.9, z: d * 0.2, ry: Math.PI * 0.9 }, () => satelliteDish(b));
@@ -161,7 +164,7 @@ function timberOn(s: Site, o: TimberHouseOptions): void {
 function attic(s: Site, skin: { mat: string; color: string }, trim: string, win: WindowOptions, w: number, rng: Rng): void {
   const { b } = s;
   const [h, d] = [2.5, 4];
-  s.within({ z: d / 2 }, () => {
+  b.at({ z: d / 2 }, () => {
     wallsOn(s, rectPlan(w, d), { h, mat: skin.mat, color: skin.color, thickness: 0.15 }, rng, (_, i) => (i === 0 ? row(2, w, 0.5, { ...win, h: 1.5, trim: 'board', shutters: 'none' }) : []));
     cornerBoards(b, { plan: rectPlan(w, d), h, color: trim });
     b.at(0, h, 0, () => tiledRoof(b, { w, d, kind: 'gable', ridge: 'z', eave: 0.45, h: w * 0.34, soffit: trim, gableMat: skin.mat, gableColor: skin.color }));

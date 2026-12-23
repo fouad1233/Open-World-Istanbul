@@ -166,7 +166,7 @@ function grille(b: ModelBuilderApi, o: WindowOptions, edge: number): void {
   b.mat('iron-black');
   const belly = o.grille === 'belly';
   const n = Math.max(3, Math.round(w / 0.14));
-  const W = w + edge;
+  const W = w + Math.min(edge, 0.05) * 2;
   const z = -0.07;
   for (let i = 0; i <= n; i++) {
     const x = -W / 2 + (W * i) / n;

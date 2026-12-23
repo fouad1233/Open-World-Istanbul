@@ -3,6 +3,7 @@ export * from './bays.ts';
 export * from './beyoglu.ts';
 export * from './doors.ts';
 export * from './facade.ts';
+export * from './foliage.ts';
 export * from './galata.ts';
 export * from './garden.ts';
 export * from './mansion.ts';

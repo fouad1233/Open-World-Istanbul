@@ -82,7 +82,7 @@ function leaves(b: ModelBuilderApi, o: DoorOptions, h: number): void {
     case 'metal':
       b.mat('window', '#6f6a5c');
       face(b, 0, 0, z, w, h);
-      b.mat('steel', color === '#5c2b26' ? '#a9a698' : color);
+      b.mat('steel', color);
       face(b, 0, 0, z - 0.02, w, 0.35);
       for (const x of [-w / 2 + 0.04, w * 0.1, w / 2 - 0.04]) bar(b, x, 0, z - 0.03, 0.08, h, 0.06, 'ktb');
       for (const y of [0.35, h - 0.08]) bar(b, 0, y, z - 0.03, w, 0.08, 0.06, 'klr');
@@ -129,6 +129,7 @@ export function wallLantern(b: ModelBuilderApi, o: { intensity?: number } = {}):
 /** Door in its case: leaves, fanlight, surround, steps, lantern. Origin in the middle of the threshold, on the wall face. */
 export function door(b: ModelBuilderApi, o: DoorOptions): void {
   const { w, h } = o;
+  if (o.style === 'metal') o = { color: '#a9a698', ...o };
   if (o.anchor) b.anchor(o.anchor, [0, 0, -0.6]);
   const steps = o.steps ?? 0;
   if (steps > 0) {

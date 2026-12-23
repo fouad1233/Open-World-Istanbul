@@ -59,7 +59,7 @@ function blockOn(s: Site, o: BlockOptions): void {
   /* Projecting storeys: closed bay left and right, balconies in the middle, over the whole front. */
   const box = w * 0.3, midW = w - box * 2;
   const win: WindowOptions = { w: 1.9, h: 1.45, bars: 'modern', frame: white, trim: 'sill', trimColor: trim, shutters: 'roller', shutterColor: '#d5d2c8' };
-  s.within({ y: ground }, () => {
+  b.at({ y: ground }, () => {
     const hUp = h * (floors - 1);
     wallsOn(s, [[midW / 2, front], [-midW / 2, front]], { h: hUp, mat: 'plaster', color: shade(color, 0.9) }, rng, () => Array.from({ length: floors - 1 }, (_, f): Opening[] => [
       { x: midW * 0.26, y: f * h + 0.05, window: { w: 0.85, h: 2.2, bars: 'none', trim: 'none', frame: white } },
@@ -71,8 +71,8 @@ function blockOn(s: Site, o: BlockOptions): void {
     }, false);
     for (const q of [1, -1]) {
       const x = q * (w / 2 - box / 2);
-      s.within({ x, z: front }, () => {
-        for (const [i, e] of edges([[box / 2, 0], [box / 2, -out], [-box / 2, -out], [-box / 2, 0]], false).entries()) s.within({ x: e.x, z: e.z, ry: e.ry }, () => wallOn(s, { w: e.length, h: hUp, mat: 'plaster', color, thickness: 0.2, openings: i === 1 ? Array.from({ length: floors - 1 }, (_, f) => ({ x: 0, y: f * h + 0.85, window: { ...win, w: Math.min(2.3, box - 1) } })) : [] }, rng));
+      b.at({ x, z: front }, () => {
+        for (const [i, e] of edges([[box / 2, 0], [box / 2, -out], [-box / 2, -out], [-box / 2, 0]], false).entries()) b.at({ x: e.x, z: e.z, ry: e.ry }, () => wallOn(s, { w: e.length, h: hUp, mat: 'plaster', color, thickness: 0.2, openings: i === 1 ? Array.from({ length: floors - 1 }, (_, f) => ({ x: 0, y: f * h + 0.85, window: { ...win, w: Math.min(2.3, box - 1) } })) : [] }, rng));
         b.mat('plaster', shade(color, 0.8)).quad([box / 2, 0, -out], [box / 2, 0, 0], [-box / 2, 0, 0], [-box / 2, 0, -out]);
         b.mat('roof-felt').quad([box / 2, hUp, -out], [-box / 2, hUp, -out], [-box / 2, hUp, 0], [box / 2, hUp, 0]);
         if (b.lod === 2) return;
@@ -127,7 +127,7 @@ function blockOn(s: Site, o: BlockOptions): void {
 /** One storey of the recessed middle: balcony with parapet, or glazed in by its owner. */
 function balconyBay(s: Site, o: { x: number; y: number; z: number; w: number; d: number; h: number; color: string; accent: string; glazed: boolean }, rng: Rng): void {
   const { b } = s;
-  s.within({ x: o.x, y: o.y, z: o.z }, () => {
+  b.at({ x: o.x, y: o.y, z: o.z }, () => {
     if (b.lod === 2) return void b.mat('plaster', shade(o.color, 1.05)).box(o.w, 0.9, 0.1, { y: 0, z: -o.d });
     balconyOn(s, { x: 0, y: 0.04 }, { w: o.w, depth: o.d, railing: o.glazed ? 'parapet' : rng.pick(['parapet', 'modern', 'bars'] as const), slab: 'concrete', consoles: 'none', railColor: undefined });
     if (o.glazed) {

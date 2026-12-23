@@ -56,7 +56,7 @@ export function wallOn(s: Site, o: FacadeOptions, rng: Rng): void {
 
 /** Walls along a plan; `fill` returns the openings of each side. The corners run from left to right as seen from outside. */
 export function wallsOn(s: Site, plan: readonly Vec2[], o: Omit<FacadeOptions, 'w' | 'openings'>, rng: Rng, fill: (edge: Edge, i: number) => readonly Opening[], closed = true): void {
-  edges(plan, closed).forEach((e, i) => s.within({ x: e.x, z: e.z, ry: e.ry }, () => wallOn(s, { ...o, w: e.length, openings: fill(e, i) }, rng)));
+  edges(plan, closed).forEach((e, i) => s.b.at({ x: e.x, z: e.z, ry: e.ry }, () => wallOn(s, { ...o, w: e.length, openings: fill(e, i) }, rng)));
 }
 
 /** Equal windows in a row, evenly spread over a wall. */

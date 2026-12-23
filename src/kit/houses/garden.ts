@@ -1,28 +1,10 @@
 import type { ModelBuilderApi, Rng, Vec3 } from '@contracts';
 import { railing } from './balconies.ts';
 import { door } from './doors.ts';
+import { leavesOn } from './foliage.ts';
 import { bar, rod } from './shapes.ts';
 import { dice } from './palette.ts';
 import { arc } from './windows.ts';
-
-/** Loose cloud of leaves: single folded leaves around a dark core. `size` is its extent in x, y, z; the middle is at the origin. */
-export function foliage(b: ModelBuilderApi, o: { size: Vec3; count?: number; leaf?: number; colors?: readonly string[]; seed?: number }): void {
-  leavesOn(b, o.size, o.count ?? 60, o.leaf ?? 0.12, o.colors ?? ['#4f7334', '#6a8d43', '#5d7d3a'], dice(b, o.seed));
-}
-
-function leavesOn(b: ModelBuilderApi, [sx, sy, sz]: Vec3, count: number, leaf: number, colors: readonly string[], rng: Rng): void {
-  if (b.lod === 2) return;
-  const n = b.lod === 0 ? count : Math.ceil(count / 6), l = b.lod === 0 ? leaf : leaf * 2.6;
-  for (let i = 0; i < n; i++) {
-    const [u, v, k] = [rng.range(-1, 1), rng.range(-1, 1), rng.range(-1, 1)];
-    const f = 0.5 / Math.max(1, Math.hypot(u, v, k) * 0.8);
-    b.mat('leaves', rng.pick(colors)).ao(0.65 + 0.35 * Math.abs(v));
-    b.at({ x: u * f * sx, y: v * f * sy, z: k * f * sz, ry: rng.range(-1.2, 1.2), rx: rng.range(-0.6, 0.9), rz: rng.range(-0.8, 0.8) }, () => {
-      b.quad([0, -l * 0.6, 0], [-l * 0.42, 0, l * 0.12], [0, l * 0.6, 0], [l * 0.42, 0, l * 0.12]);
-    });
-  }
-  b.ao(1);
-}
 
 /** Climbing plant on a wall face: ivy, bougainvillea or roses, growing up from y = 0. */
 export function climber(b: ModelBuilderApi, o: { w: number; h: number; bloom?: string; seed?: number }): void {
@@ -162,8 +144,8 @@ export function pergola(b: ModelBuilderApi, o: PergolaOptions): void {
     for (const s of [1, -1]) rod(b, [[s * w * 0.5 + 0.1, 0, d / 2 + 0.08], [s * w * 0.5 - 0.02, h * 0.35, d / 2 + 0.12], [s * w * 0.5 + 0.1, h * 0.7, d / 2 - 0.02], [s * w * 0.36, h + 0.25, d * 0.3], [s * w * 0.1, h + 0.32, 0]], 0.055, 5);
   }
   const area = w * d;
-  for (let i = 0, k = Math.round(area * 1.3); i < k; i++) b.at(rng.range(-w / 2 - 0.2, w / 2 + 0.2), h + 0.34, rng.range(-d / 2 - 0.3, d / 2 + 0.3), () => leavesOn(b, [1.5, 0.42, 1.5], 46, 0.17, ['#5e8240', '#77994c', '#4e7136'], rng));
-  const clusters = Math.round(area * (plant === 'wisteria' ? 6 : 1.5));
+  for (let i = 0, k = Math.round(area * 1.3); i < k; i++) b.at(rng.range(-w / 2 - 0.2, w / 2 + 0.2), h + 0.34, rng.range(-d / 2 - 0.3, d / 2 + 0.3), () => leavesOn(b, [1.5, 0.42, 1.5], 46, 0.17, plant === 'wisteria' ? ['#6b8d48', '#83a358', '#5b7d3e', '#a593d6'] : ['#5e8240', '#77994c', '#4e7136'], rng));
+  const clusters = Math.round(area * (plant === 'wisteria' ? 11 : 1.5));
   if (b.detail) b.instances(Array.from({ length: clusters }, () => {
     // Most of the blossoms hang at the edges, where the light is.
     const edge = rng.chance(0.55), front = rng.chance(0.5) ? 1 : -1;

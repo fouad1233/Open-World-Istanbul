@@ -52,7 +52,7 @@ function galataOn(s: Site, o: GalataOptions): void {
     return list;
   });
   if (o.shop) b.at(restX, 0, front, () => shopfront(b, { w: restW, h: 3.3, sign: typeof o.shop === 'string' ? o.shop : undefined, seed: rng.int(0, 1e6), color: '#33302c' }));
-  s.within({ y: ground }, () => {
+  b.at({ y: ground }, () => {
     wallsOn(s, plan, { h: h * (floors - 1), mat, color, thickness: 0.5 }, rng, (e, i) => {
       if (i % 2) return [];
       return Array.from({ length: floors - 1 }, (_, f) => Array.from({ length: n }, (_, k): Opening => ({ x: e.length / 2 - ((k + 0.5) * e.length) / n, y: f * h + 0.85, window: pick() }))).flat();
@@ -62,8 +62,8 @@ function galataOn(s: Site, o: GalataOptions): void {
   if (masonry === 'banded') plateBands(b, { plan, from: 0.9, to: H - 0.6, step: 0.82, keep: [...Array.from({ length: floors - 1 }, (_, f) => ({ y0: ground + f * h + 0.68, y1: ground + f * h + 3 })), { y0: 0, y1: 3.9 }], w, n });
   // Iron tie anchors at floor level.
   if (b.detail) for (let f = 0; f < floors - 1; f++) for (const x of [w / 2 - 0.5, 0, -w / 2 + 0.5]) b.mat('rust', '#3b342f').box(0.05, 0.6, 0.05, { x, y: ground + f * h - 0.3, z: front - 0.03 }).box(0.26, 0.05, 0.05, { x, y: ground + f * h - 0.03, z: front - 0.03 });
-  s.within({ y: H - 0.45 }, () => cornice(b, { plan, style: 'saw', out: 0.32, h: 0.45, mat: 'brick-old', color: '#a06a50' }));
-  s.within({ y: H }, () => {
+  b.at({ y: H - 0.45 }, () => cornice(b, { plan, style: 'saw', out: 0.32, h: 0.45, mat: 'brick-old', color: '#a06a50' }));
+  b.at({ y: H }, () => {
     if (terrace) {
       flatRoof(b, { w, d, parapet: 0.35, mat, color });
       b.at(0, 0.05, -0.5, () => roofTerrace(b, { w: w - 0.6, d: d - 1.8, parasol: rng.pick(['#e8dcc0', '#a8322a', '#2f5a48']), seed: rng.int(0, 1e6) }));

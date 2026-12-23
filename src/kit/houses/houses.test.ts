@@ -41,13 +41,29 @@ describe('houses', () => {
   it('street shares equal parts between houses', () => {
     const one = (b: ModelBuilderApi): void => kit.timberHouse(b, { seed: 2 });
     const alone = buildModel((b) => one(b), {});
-    const shared = buildModel((b) => kit.street(b, (place) => { for (let i = 0; i < 5; i++) place({ x: i * 10 }, () => one(b)); }), {});
+    const shared = buildModel((b) => kit.street(b, () => b.repeat(5, [10, 0, 0], () => one(b))), {});
     expect(shared.instances.length).toBeLessThanOrEqual(alone.instances.length + 8);
     expect(shared.bounds.max[0]).toBeCloseTo(alone.bounds.max[0] + 40, 1);
   });
 
+  it('the builder is untouched afterwards', () => {
+    buildModel((b) => {
+      const { at, ring } = b;
+      kit.timberHouse(b, { seed: 1 });
+      expect(b.at).toBe(at);
+      expect(b.ring).toBe(ring);
+      expect(Object.keys(b)).not.toContain('at');
+    }, {});
+  });
+
+  it('mirrored and leaning frames draw their parts on the spot', () => {
+    const plan = (b: ModelBuilderApi): void => kit.facade(b, { w: 20, h: 4, mat: 'plaster', openings: kit.row(10, 20, 1, { w: 1, h: 2 }) });
+    const m = buildModel((b) => kit.street(b, () => b.at({ s: [-1, 1, 1] }, () => plan(b)).at({ rx: 0.2 }, () => plan(b))), {});
+    expect(m.instances.length).toBe(0);
+  });
+
   it('parts follow a turned house', () => {
-    const m = buildModel((b) => kit.street(b, (place) => place({ x: 100, ry: Math.PI / 2 }, () => kit.facade(b, { w: 30, h: 4, mat: 'plaster', openings: kit.row(10, 30, 1, { w: 1, h: 2 }) }))), {});
+    const m = buildModel((b) => kit.street(b, () => b.at({ x: 100, ry: Math.PI / 2 }, () => kit.facade(b, { w: 30, h: 4, mat: 'plaster', openings: kit.row(10, 30, 1, { w: 1, h: 2 }) }))), {});
     expect(m.instances.length).toBe(1);
     expect(m.bounds.max[0] - m.bounds.min[0]).toBeLessThan(1);
     expect(m.bounds.max[2] - m.bounds.min[2]).toBeCloseTo(30, 0);

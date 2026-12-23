@@ -67,7 +67,7 @@ export function bayOn(s: Site, o: BayOptions, rng: Rng): void {
     const width = Math.min(win.w, e.length / Math.max(1, n) - 0.3);
     const fits = n > 0 && width > 0.28;
     const openings: Opening[] = fits ? Array.from({ length: floors * n }, (_, i) => ({ x: e.length / 2 - (((i % n) + 0.5) * e.length) / n, y: Math.floor(i / n) * h + sill, window: { ...win, w: width, shutters: width < win.w || !isFront ? 'none' as const : win.shutters } })) : [];
-    s.within({ x: e.x, z: e.z, ry: e.ry }, () => wallOn(s, { w: e.length, h: H, mat, color: o.color, openings, thickness: 0.16 }, rng));
+    b.at({ x: e.x, z: e.z, ry: e.ry }, () => wallOn(s, { w: e.length, h: H, mat, color: o.color, openings, thickness: 0.16 }, rng));
   }
   const [r] = [w / 2];
   // Underside and, under a flat top, the lid.
@@ -145,7 +145,7 @@ export function turretOn(s: Site, o: TowerOptions, rng: Rng): void {
     if (o.hidden?.includes(i)) return;
     const win: WindowOptions = o.window ?? { w: Math.min(0.8, e.length - 0.45), h: 1.7, trim: 'board', trimColor: trim };
     const openings: Opening[] = Array.from({ length: floors }, (_, f) => ({ x: 0, y: f * h + 0.85, window: win }));
-    s.within({ x: e.x, z: e.z, ry: e.ry }, () => {
+    b.at({ x: e.x, z: e.z, ry: e.ry }, () => {
       wallOn(s, { w: e.length, h: o.h, mat: o.mat ?? 'wood-painted', color: o.color, openings, thickness: 0.16 }, rng);
       if (b.detail) {
         b.mat('white', trim);

@@ -110,7 +110,7 @@ function yaliOn(s: Site, o: YaliOptions): void {
   const out = 0.7, midW = Math.min(8, w * 0.36), midOut = 1;
   const up: Vec2[] = [[w / 2, front - out], [midW / 2, front - out], [midW / 2, front - out - midOut], [-midW / 2, front - out - midOut], [-midW / 2, front - out], [-w / 2, front - out], [-w / 2, d / 2], [w / 2, d / 2]];
   const hUp = upper * (floors - 1);
-  s.within({ y: ground }, () => {
+  b.at({ y: ground }, () => {
     wallsOn(s, up, { h: hUp, mat: skin.mat, color: skin.color, thickness: 0.18 }, rng, (e, i) => {
       if (e.length < 1.3 && e.length > 0.8) return Array.from({ length: floors - 1 }, (_, f) => ({ x: 0, y: f * upper + 0.75, window: { ...win, w: 0.55 } }));
       const n = i < 6 ? Math.max(1, Math.round(e.length / 1.55)) : Math.round(e.length / 2.1);
@@ -121,17 +121,17 @@ function yaliOn(s: Site, o: YaliOptions): void {
     for (let f = 0; f < floors; f++) b.at(0, f === floors - 1 ? hUp - 0.3 : f * upper - 0.08, 0, () => stringCourse(b, { plan: up, h: 0.28, out: 0.1, mat: 'white', color: trim }));
     // Panel lines above the windows.
     for (let f = 0; f < floors - 1; f++) b.at(0, f * upper + 3.32, 0, () => stringCourse(b, { plan: up, h: 0.07, out: 0.035, mat: 'white', color: trim }));
-    s.within({ z: front }, () => {
+    b.at({ z: front }, () => {
       const wing = (w - midW) / 2;
-      for (const q of [1, -1]) s.within({ x: q * (midW / 2 + wing / 2) }, () => bracketRow(b, { w: wing - 0.2, n: Math.max(3, Math.round(wing / 1.9)), out, drop: 0.95, color: trim }));
+      for (const q of [1, -1]) b.at({ x: q * (midW / 2 + wing / 2) }, () => bracketRow(b, { w: wing - 0.2, n: Math.max(3, Math.round(wing / 1.9)), out, drop: 0.95, color: trim }));
       bracketRow(b, { w: midW - 0.2, n: 5, out: out + midOut, drop: 1.25, color: trim, width: 0.18 });
     });
   });
 
   // Low roof with very wide eaves, and a pediment over the salon.
-  s.within({ y: ground + hUp, z: -out / 2 }, () => {
+  b.at({ y: ground + hUp, z: -out / 2 }, () => {
     tiledRoof(b, { w, d: d + out, eave: 1.25, h: 2.6, soffit: trim, old: rng.chance(0.5) });
-    s.within({ z: -(d + out) / 2 - midOut / 2 + 2 }, () => tiledRoof(b, { w: midW, d: midOut + 4, kind: 'gable', ridge: 'z', eave: 1, h: midW * 0.27, soffit: trim, gableMat: skin.mat, gableColor: skin.color, dies: true }));
+    b.at({ z: -(d + out) / 2 - midOut / 2 + 2 }, () => tiledRoof(b, { w: midW, d: midOut + 4, kind: 'gable', ridge: 'z', eave: 1, h: midW * 0.27, soffit: trim, gableMat: skin.mat, gableColor: skin.color, dies: true }));
     for (const x of [-w * 0.3, w * 0.12, w * 0.34]) b.at(x, 1.6, d * 0.12, () => chimney(b, { h: 1.6, w: 0.6, mat: 'plaster', color: '#e4dac6', pots: 3 }));
   });
   if (floors > 2) b.at(0, ground + upper, front - out - midOut, () => balcony(b, { w: midW * 0.5, railing: 'scroll', depth: 1 }));

@@ -65,7 +65,7 @@ function rowHouseOn(s: Site, o: RowHouseOptions): void {
 
   wallsOn(s, plan, { h: foot, mat: 'ashlar-rough', color: '#b5a88f' }, rng, (_, i) => (i === 0 && !o.shop && foot > 0.5 ? xs.map((x) => ({ x, y: 0.16, window: cellar })) : []));
   const shopW = rest + 0.1, shopX = -side * (w / 2 - shopW / 2 - 0.12);
-  s.within({ y: foot }, () => wallsOn(s, plan, { h: ground, mat, color }, rng, (e, i) => {
+  b.at({ y: foot }, () => wallsOn(s, plan, { h: ground, mat, color }, rng, (e, i) => {
     if (i !== 0) return back(e, i, 0.8);
     const main: Opening = { x: dx, y: 0, door: { w: 1.1, h: 2.75, shape: rng.chance(0.6) ? 'round' : 'rect', style: rng.chance(0.75) ? 'panel' : 'iron-glass', color: joinery, trim: 'stone', trimColor: trim, steps, rail: steps > 3, lamp, anchor: o.anchor } };
     return o.shop ? [main, { x: shopX, y: -foot + foot, hole: { w: shopW - 0.1, h: 2.9 } }] : [main, ...xs.map((x): Opening => ({ x, y: 0.75, window: low }))];
@@ -77,7 +77,7 @@ function rowHouseOn(s: Site, o: RowHouseOptions): void {
   const bayW = bayKind === 'wide' ? w - 0.5 : Math.min(w * 0.56, 2.9);
   const bayX = bayKind === 'narrow' ? -side * (w / 2 - bayW / 2 - 0.3) : 0;
   const bayFloors = Math.max(1, floors - 1 - (floors > 3 ? 1 : 0));
-  s.within({ y: y1 }, () => {
+  b.at({ y: y1 }, () => {
     wallsOn(s, plan, { h: upper * (floors - 1), mat, color }, rng, (e, i) => {
       const list: Opening[] = [];
       for (let f = 0; f < floors - 1; f++) {
@@ -91,7 +91,7 @@ function rowHouseOn(s: Site, o: RowHouseOptions): void {
       }
       return list;
     });
-    if (bayKind !== 'none') s.within({ x: bayX, z: -d / 2 }, () => bayOn(s, {
+    if (bayKind !== 'none') b.at({ x: bayX, z: -d / 2 }, () => bayOn(s, {
       w: bayW, h: upper, floors: bayFloors, depth: 0.75, shape: ends ? 'chamfer' : 'box', mat, color, trimColor: trim, boards: false,
       window: { ...win, trim: 'board', flowers: false }, front: Math.max(2, Math.round(bayW / 1.3)), brackets: 'corbel', roof: bayFloors < floors - 1 || topRoof === 'parapet' ? 'lead' : 'flat',
     }, rng));
@@ -112,7 +112,7 @@ function rowHouseOn(s: Site, o: RowHouseOptions): void {
       }
     });
   });
-  s.within({ y: H }, () => {
+  b.at({ y: H }, () => {
     if (topRoof === 'parapet') {
       cornice(b, { plan, out: 0.42, h: 0.5, style: rng.pick(['dentil', 'modillion', 'plain'] as const), color: trim });
       b.at(0, 0.5, 0, () => flatRoof(b, { w, d, parapet: 0.65, mat, color: shade(color, 0.96) }));
@@ -139,7 +139,7 @@ export function rowHouses(b: ModelBuilderApi, o: { n: number; d?: number; seed?:
       const color = rng.pick(colors.filter((c) => c !== last));
       last = color;
       const house = { w, d: o.d, color, floors: rng.int(2, 4), wear: (o.wear ?? 0.3) * rng.range(0.4, 1.6), seed: rng.int(0, 1e6), shop: rng.chance(o.shops ?? 0) };
-      s.within({ x: x - w / 2 }, () => rowHouseOn(s, house));
+      b.at({ x: x - w / 2 }, () => rowHouseOn(s, house));
       x -= w;
     }
   });

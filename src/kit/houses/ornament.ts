@@ -64,7 +64,7 @@ export function cornice(b: ModelBuilderApi, o: CorniceOptions): void {
   const walls = o.plan ? edges(o.plan, closed) : [{ x: 0, z: 0, ry: 0, length: o.w ?? 4 }];
   const color = o.color, mat = o.mat ?? 'limestone-pale';
   onSite(b, (s) => {
-    for (const e of walls) s.within({ x: e.x, z: e.z, ry: e.ry }, () => {
+    for (const e of walls) b.at({ x: e.x, z: e.z, ry: e.ry }, () => {
       const pitch = style === 'dentil' ? 0.22 : 0.62;
       const n = Math.max(1, Math.floor(e.length / pitch));
       for (let i = 0; i < n; i++) {
@@ -196,7 +196,7 @@ export function garland(b: ModelBuilderApi, o: { w: number; color?: string; mat?
 }
 
 /** Round stone medallion with a wreath. */
-export function medallion(b: ModelBuilderApi, o: { r?: number; color?: string; mat?: string }): void {
+export function medallion(b: ModelBuilderApi, o: { r?: number; color?: string; mat?: string } = {}): void {
   if (!b.detail) return;
   const r = o.r ?? 0.35;
   b.mat(o.mat ?? 'limestone-pale', o.color);
@@ -217,7 +217,6 @@ export function caryatid(b: ModelBuilderApi, o: { h: number; color?: string; mat
     b.sphere(0.135 * k, { y: 2.42 * k, z: -0.02, segments: 10, squash: 1.2 });
     b.cylinder(0.15 * k, 0.1 * k, { y: 2.7 * k, top: 0.2 * k, segments: 10 });
     for (const s of [1, -1]) {
-      b.sphere(0.075 * k, { x: s * 0.09 * k, y: 2.05 * k, z: -0.15 * k, segments: 6 });
       rod(b, [[s * 0.25 * k, 2.18 * k, 0], [s * 0.36 * k, 2.4 * k, -0.05], [s * 0.2 * k, 2.74 * k, 0]], 0.06 * k, 5);
     }
   });

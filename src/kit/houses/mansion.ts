@@ -44,7 +44,7 @@ function mansionOn(s: Site, o: MansionOptions): void {
   const midW = w * 0.34, midD = 1.1, lift = 0.35, mainRise = 2.9, mainEave = turretSide ? 0.8 : 0.95;
   const front = -d / 2;
   wallsOn(s, plan, { h: foot, mat: 'rubble-wall' }, rng, (e, i) => (i === 0 ? [] : row(3, e.length, 0.3, { w: 0.8, h: 0.45, trim: 'none', bars: 'none', grille: 'bars' })));
-  s.within({ y: foot }, () => {
+  b.at({ y: foot }, () => {
     wallsOn(s, plan, { h: h * floors, mat: skin.mat, color: skin.color, thickness: 0.18 }, rng, (e, i) => {
       const list: Opening[] = [];
       for (let f = 0; f < floors; f++) {
@@ -61,10 +61,10 @@ function mansionOn(s: Site, o: MansionOptions): void {
     });
     cornerBoards(b, { plan, h: h * floors, color: trim, width: 0.22 });
     for (let f = 0; f < floors; f++) b.at(0, f * h - 0.08, 0, () => stringCourse(b, { plan, h: 0.26, out: 0.08, mat: 'white', color: trim }));
-    if (wear > 0.4) b.at(0, 0, front, () => wornBoards(b, w, 0.3, h * floors - 0.5, 34, rng));
+    if (wear > 0.4) b.at(0, 0, front, () => wornBoards(b, { w, storey: h, floors, count: 34 }, rng));
 
     // Projecting middle with the door, tall windows above and a gable room on top.
-    s.within({ z: front }, () => {
+    b.at({ z: front }, () => {
       const box: Vec2[] = [[midW / 2, 0], [midW / 2, -midD], [-midW / 2, -midD], [-midW / 2, 0]];
       wallsOn(s, box, { h: h * floors + lift, mat: skin.mat, color: skin.color, thickness: 0.16 }, rng, (e, i) => {
         if (i !== 1) return [];
@@ -81,7 +81,7 @@ function mansionOn(s: Site, o: MansionOptions): void {
     // Turret at the corner, one storey higher than the house.
     if (turretSide) {
       const r = 2;
-      s.within({ x: turretSide * (w / 2 - 0.5), z: front + 0.4 }, () => turretOn(s, {
+      b.at({ x: turretSide * (w / 2 - 0.5), z: front + 0.4 }, () => turretOn(s, {
         r, h: h * floors + 1.4, floors, mat: skin.mat, color: skin.color, trimColor: trim, roof: o.turretRoof ?? 'spire', roofMat: 'lead',
         window: { ...win, w: 0.78, shutters: 'none', trim: 'board' }, hidden: turretSide > 0 ? [2, 3, 4] : [4, 5, 6],
       }, rng));
@@ -91,7 +91,7 @@ function mansionOn(s: Site, o: MansionOptions): void {
     // Square bay on the free wing, first floor and up.
     const wing = (w - midW) / 2;
     const bx = -(turretSide || 1) * (midW / 2 + wing / 2);
-    if (floors > 1) s.within({ x: bx, y: h, z: front }, () => bayOn(s, { w: Math.min(wing - 0.7, 3), h, floors: 1, depth: 0.9, mat: skin.mat, color: skin.color, trimColor: trim, window: { ...win, shutters: 'none', trim: 'board' }, roof: 'lead', brackets: 'curved' }, rng));
+    if (floors > 1) b.at({ x: bx, y: h, z: front }, () => bayOn(s, { w: Math.min(wing - 0.7, 3), h, floors: 1, depth: 0.9, mat: skin.mat, color: skin.color, trimColor: trim, window: { ...win, shutters: 'none', trim: 'board' }, roof: 'lead', brackets: 'curved' }, rng));
   });
 
   b.collideBox(w, H, d);
@@ -103,7 +103,7 @@ function mansionOn(s: Site, o: MansionOptions): void {
     const pw = from - to, bays = Math.max(3, Math.round(pw / 2.1));
     const entrance = Math.min(bays - 1, Math.max(0, Math.floor((from / pw) * bays)));
     const ex = from - ((entrance + 0.5) * pw) / bays;
-    s.within({ x: (from + to) / 2, z: front - midD }, () => verandah(b, { w: pw, depth: porchD, h: 2.85, floor: foot, bays, entrance, color: trim, roof: floors < 3 || rng.chance(0.4) }));
+    b.at({ x: (from + to) / 2, z: front - midD }, () => verandah(b, { w: pw, depth: porchD, h: 2.85, floor: foot, bays, entrance, color: trim, roof: floors < 3 || rng.chance(0.4) }));
     b.mat('wood-deck').box(pw, 0.08, midD, { x: (from + to) / 2, y: foot - 0.08, z: front - midD / 2 }).mat('rubble-wall').box(pw, foot - 0.08, midD, { x: (from + to) / 2, z: front - midD / 2, skip: 'tk' });
     b.collideBox(pw, foot, midD, { x: (from + to) / 2, z: front - midD / 2 });
     b.at(ex, 0, front - midD - porchD - 0.29 * steps, () => {
@@ -113,13 +113,13 @@ function mansionOn(s: Site, o: MansionOptions): void {
     b.at(0, foot + 3.1, front - midD, () => {
       b.mat('wood-deck').box(pw + 0.2, 0.08, porchD + 0.1, { x: (from + to) / 2, z: -porchD / 2 });
     });
-    s.within({ x: (from + to) / 2, y: foot + 3.18, z: front - midD }, () => verandah(b, { w: pw, depth: porchD, h: 2.5, floor: 0, bays, color: trim, roof: true, railing: 'fretwork' }));
+    b.at({ x: (from + to) / 2, y: foot + 3.18, z: front - midD }, () => verandah(b, { w: pw, depth: porchD, h: 2.5, floor: 0, bays, color: trim, roof: true, railing: 'fretwork' }));
   }
 
   // Main roof with brackets under the eaves.
-  s.within({ y: H }, () => {
+  b.at({ y: H }, () => {
     if (b.detail) for (const [x, z, ry, l] of [[0, front, 0, w], [0, d / 2, Math.PI, w], [-w / 2, 0, Math.PI / 2, d], [w / 2, 0, -Math.PI / 2, d]] as const) {
-      s.within({ x, z, ry }, () => bracketRow(b, { w: l - 0.4, n: Math.round(l / 1.6), out: 0.7, drop: 0.7, width: 0.1, kind: 'scroll', color: trim }));
+      b.at({ x, z, ry }, () => bracketRow(b, { w: l - 0.4, n: Math.round(l / 1.6), out: 0.7, drop: 0.7, width: 0.1, kind: 'scroll', color: trim }));
     }
     tiledRoof(b, { w, d, eave: mainEave, h: mainRise, soffit: trim, old: wear > 0.4 });
     b.at(-w * 0.28, 1.6, 1.2, () => chimney(b, { h: 2, w: 0.6, pots: 3 }));

@@ -74,7 +74,7 @@ function beyogluOn(s: Site, o: BeyogluOptions): void {
   const bays = cs ? [0] : w > 13 ? [w * 0.27, -w * 0.27] : [0];
   const bayW = Math.min(3.3, w * 0.32);
   const free = freeAxes(w - (cs ? 1.6 : 0), cs * 0.8 * -1, bays, bayW);
-  s.within({ y: ground }, () => {
+  b.at({ y: ground }, () => {
     wallsOn(s, plan, { h: h * (floors - 1), mat, color }, rng, (e, i) => {
       const list: Opening[] = [];
       for (let f = 0; f < floors - 1; f++) {
@@ -87,7 +87,7 @@ function beyogluOn(s: Site, o: BeyogluOptions): void {
       }
       return list;
     });
-    for (const x of bays) s.within({ x, z: front }, () => {
+    for (const x of bays) b.at({ x, z: front }, () => {
       bayOn(s, { w: bayW, h, floors: bayFloors, depth: nouveau ? 1.15 : 0.95, shape: nouveau ? 'round' : 'chamfer', mat, color, trimColor: stone, boards: false, sill: 0.7, window: { ...plain, trim: 'board', w: nouveau ? 0.85 : 0.9 }, front: 2, brackets: 'corbel', roof: 'flat' }, rng);
       // The flat top of the bay is the balcony of the top floor.
       balconyOn(s, { x: 0, y: bayFloors * h + 0.14 }, { w: bayW - 0.1, depth: nouveau ? 0.85 : 0.9, railing: 'scroll', railColor: iron, consoles: 'none' });
@@ -101,7 +101,7 @@ function beyogluOn(s: Site, o: BeyogluOptions): void {
     }
     if (cs) {
       const side = cs > 0 ? -Math.PI / 2 : Math.PI / 2;
-      s.within({ x: (cs * w) / 2, ry: side }, () => {
+      b.at({ x: (cs * w) / 2, ry: side }, () => {
         const k = Math.round(d / 2.7);
         for (let f = 0; f < floors - 1; f += 2) for (let i = 1; i < k - 1; i++) balconyOn(s, { x: d / 2 - ((i + 0.5) * d) / k, y: f * h + 0.25 }, { w: 1.9, depth: 0.7, railing: 'scroll', railColor: iron, slabColor: stone });
       });
@@ -118,14 +118,14 @@ function beyogluOn(s: Site, o: BeyogluOptions): void {
     for (let f = 1; f < floors - 1; f++) b.at(0, f * h - 0.1, 0, () => stringCourse(b, { plan, h: f === floors - 2 ? 0.34 : 0.16, out: f === floors - 2 ? 0.22 : 0.08, color: stone }));
   });
 
-  if (cs) s.within({ x: cs * (w / 2 - 0.55), y: ground, z: front + 0.55 }, () => {
+  if (cs) b.at({ x: cs * (w / 2 - 0.55), y: ground, z: front + 0.55 }, () => {
     const r = 1.75;
     turretOn(s, { r, sides: 10, floors: floors - 1, h: h * (floors - 1) + 0.9, mat, color, trimColor: stone, roof: 'dome', roofMat: 'lead', window: { ...plain, w: 0.72, trim: 'board', shape: 'rect' }, hidden: cs > 0 ? [3, 4, 5, 6] : [4, 5, 6, 7] }, rng);
     if (b.lod < 2) b.mat('limestone-pale', stone).lathe([[0.35, -1.5], [0.7, -1.25], [0.8, -0.8], [1.3, -0.45], [1.45, -0.2], [r, 0]], { segments: 20, caps: false });
   });
 
   /* Cornice, attic parapet, roof. */
-  s.within({ y: H }, () => {
+  b.at({ y: H }, () => {
     cornice(b, { plan, out: 0.75, h: 0.8, style: 'modillion', color: stone });
     b.at(0, 0.8, 0, () => {
       flatRoof(b, { w, d, parapet: 0.8, mat, color });
@@ -199,7 +199,7 @@ function passageOn(s: Site, o: PassageOptions): void {
         b.quad(oq, op, [op[0], op[1], 0], [oq[0], oq[1], 0]);
       }
       for (const q of [1, -1]) b.at(q * (pw / 2 + 0.28), 0, 0, () => pilaster(b, { h: archH - pw / 2, w: 0.5, out: 0.18, color: stone }));
-      b.at(0, archH + 0.1, 0, () => caryatidKey(b, stone));
+      b.at(0, archH + 0.1, 0, () => cartouche(b, stone));
     }
     b.sign(o.name ?? 'AYNALI PASAJ', pw * 0.82, 0.62, { y: archH - 1.5, z: 0.3, background: '#1f2b27', color: '#e9c877', font: 'serif', glow: 0.9 });
     if (b.detail) b.mat('iron-black', iron).box(pw, 0.08, 0.08, { y: archH - 1.58, z: 0.35 }).box(pw, 0.08, 0.08, { y: archH - 0.86, z: 0.35 });
@@ -217,7 +217,7 @@ function passageOn(s: Site, o: PassageOptions): void {
   }
   for (const q of [1, -1]) b.collideBox(wing, H, d, { x: q * (pw / 2 + wing / 2) });
   b.at(0, ground - 0.35, 0, () => stringCourse(b, { plan, h: 0.4, out: 0.25, color: stone }));
-  s.within({ y: ground }, () => {
+  b.at({ y: ground }, () => {
     const win: WindowOptions = { w: 1.1, h: 2.3, bars: 'cross', trim: 'pediment', trimColor: stone, frame: '#5a3c2a' };
     const n = Math.max(3, Math.round(w / 2.7));
     wallsOn(s, plan, { h: h * (floors - 1), mat: 'plaster', color }, rng, (e, i) => (i % 2 ? [] : Array.from({ length: floors - 1 }, (_, f) => row(n, e.length, f * h + 0.6, i === 0 ? { ...win, trim: f === 0 ? 'pediment' : 'hood' } : { ...win, trim: 'sill' })).flat()));
@@ -226,7 +226,7 @@ function passageOn(s: Site, o: PassageOptions): void {
       for (let i = 0; i <= n; i++) b.at(w / 2 - 0.25 - ((w - 0.5) * i) / n, 0.1, 0, () => pilaster(b, { h: h * (floors - 1) - 0.3, w: 0.36, color: stone }));
     });
   });
-  s.within({ y: H }, () => {
+  b.at({ y: H }, () => {
     cornice(b, { plan, out: 0.65, h: 0.7, style: 'modillion', color: stone });
     b.at(0, 0.7, 0, () => {
       flatRoof(b, { w, d, parapet: 0.7, mat: 'plaster', color });
@@ -236,7 +236,7 @@ function passageOn(s: Site, o: PassageOptions): void {
 
   // The arcade: two storeys, shops below, windows above, glass on iron arches.
   const side = 5, aH = 8.2, k = Math.max(3, Math.round(len / 4.2)), p = len / k;
-  for (const q of [1, -1]) s.within({ x: (q * pw) / 2, z: d / 2 + len / 2, ry: (q * Math.PI) / 2 }, () => {
+  for (const q of [1, -1]) b.at({ x: (q * pw) / 2, z: d / 2 + len / 2, ry: (q * Math.PI) / 2 }, () => {
     wallsOn(s, [[len / 2, 0], [-len / 2, 0]], { h: aH, mat: 'plaster', color: shade(color, 1.05) }, rng, () => Array.from({ length: k }, (_, i): Opening[] => {
       const x = len / 2 - (i + 0.5) * p;
       return [{ x, y: 0.02, hole: { w: p - 0.8, h: 3.4 } }, { x: x + p * 0.2, y: 4.7, window: { w: 1.05, h: 2.1, shape: 'round', trim: 'keystone', trimColor: stone } }, { x: x - p * 0.2, y: 4.7, window: { w: 1.05, h: 2.1, shape: 'round', trim: 'keystone', trimColor: stone } }];
@@ -255,21 +255,25 @@ function passageOn(s: Site, o: PassageOptions): void {
   });
   b.mat('marble-grey').box(pw, 0.04, total, { z: len / 2, skip: 'b' });
   if (b.detail) {
-    // Checkerboard inlay down the middle.
+    // Dark borders and a row of small lozenges down the middle.
+    b.mat('marble', '#4a4642');
+    for (const q of [1, -1]) b.box(0.16, 0.02, total, { x: q * (pw / 2 - 0.5), y: 0.03, z: len / 2, skip: 'b' });
     b.mat('marble-red');
-    for (let i = 0; i < Math.floor(total / 1.2); i++) b.box(0.85, 0.02, 0.85, { z: front + 0.8 + i * 1.2, y: 0.03, skip: 'b', ry: Math.PI / 4 });
+    for (let i = 0; i < Math.floor(total / 1.5); i++) b.box(0.42, 0.02, 0.42, { z: front + 0.9 + i * 1.5, y: 0.03, skip: 'b', ry: Math.PI / 4 });
   }
   glassRoof(s, { w: pw, length: len, y: aH, z: d / 2 + len / 2, color: iron });
   for (let i = 0; i < 3; i++) b.light([0, 4.5, d / 2 + ((i + 0.5) * len) / 3], { color: '#ffd9a0', intensity: 80, range: 14 });
   // Far end: a wall with a door to the back street.
-  s.within({ z: d / 2 + len, ry: 0 }, () => wallsOn(s, [[pw / 2, 0], [-pw / 2, 0]], { h: aH + 1.6, mat: 'plaster', color }, rng, () => [{ x: 0, y: 0, door: { w: 2, h: 3.2, style: 'iron-glass', color: iron, trim: 'stone' } }, { x: 0, y: 4.8, window: { w: 2.2, h: 2.6, shape: 'round', bars: 'grid', trim: 'keystone', trimColor: stone } }], false));
+  b.at({ z: d / 2 + len, ry: 0 }, () => wallsOn(s, [[pw / 2, 0], [-pw / 2, 0]], { h: aH + 1.6, mat: 'plaster', color }, rng, () => [{ x: 0, y: 0, door: { w: 2, h: 3.2, style: 'iron-glass', color: iron, trim: 'stone' } }, { x: 0, y: 4.8, window: { w: 2.2, h: 2.6, shape: 'round', bars: 'grid', trim: 'keystone', trimColor: stone } }], false));
   b.collideBox(pw, aH, 0.3, { z: d / 2 + len });
 }
 
-function caryatidKey(b: ModelBuilderApi, stone: string): void {
+/** Carved keystone with a shield between two garlands. */
+function cartouche(b: ModelBuilderApi, stone: string): void {
   if (!b.detail) return;
   b.mat('limestone-pale', stone);
-  b.box(0.7, 1, 0.3, { y: -0.25, z: -0.15, taper: [1.3, 1.3] }).sphere(0.24, { y: 0.1, z: -0.36, segments: 10, squash: 1.2 });
+  b.box(0.75, 1.05, 0.26, { y: -0.3, z: -0.13, taper: [1.35, 1.2], bevel: 0.03 });
+  b.at(0, 0.28, -0.3, () => medallion(b, { r: 0.34, color: stone }));
   for (const q of [1, -1]) b.at(q * 1.35, 0.5, -0.05, () => garland(b, { w: 1.7, color: stone }));
 }
 
@@ -281,7 +285,7 @@ export function glassArcadeRoof(b: ModelBuilderApi, o: { w: number; length: numb
 function glassRoof(s: Site, o: { w: number; length: number; y: number; z: number; color: string }): void {
   const { b } = s;
   const r = o.w / 2 + 0.25, rise = o.w * 0.34;
-  s.within({ y: o.y, z: o.z }, () => {
+  b.at({ y: o.y, z: o.z }, () => {
     b.mat('glass');
     const l = o.length / 2;
     if (b.lod === 2) b.mat('window', '#5f7a80');
