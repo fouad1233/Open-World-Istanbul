@@ -1,0 +1,30 @@
+{
+  "id": "jet-ski",
+  "make": "Lodos",
+  "model": "Fırfır 180",
+  "kind": "boat",
+  "class": "jetski",
+  "description": {
+    "tr": "Boğaz'da sinek gibi vızıldayan su motosikleti. İki kişilik; kuru kalma garantisi yok.",
+    "en": "The water scooter that buzzes around the Bosphorus. Two seats, no promise you stay dry."
+  },
+  "price": 620000,
+  "traffic": 0.12,
+  "colors": [
+    "#d7261e",
+    "#1763a6",
+    "#f2b417",
+    "#15a06a",
+    "#e8e8e4",
+    "#1d1f23"
+  ],
+  "dimensions": {
+    "length": 3.3,
+    "width": 1.2,
+    "height": 1.1
+  },
+  "tags": [
+    "fast",
+    "open"
+  ]
+}
