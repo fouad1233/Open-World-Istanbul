@@ -104,13 +104,14 @@ export class Presence {
     this.#ctx.events.emit('player:footstep', { surface: this.surface(world), position: [x, y, z], running: m.speed > 2.4 });
   }
 
-  /** Asks for a clip once; repeats only when it has to change. */
-  play(handle: CharacterHandle, id: AnimationId, rate = 1, once = false): void {
-    if (id === this.#clip && Math.abs(rate - this.#rate) < 0.03) return;
+  /** Asks for a clip once; repeats only when it has to change. True when it did. */
+  play(handle: CharacterHandle, id: AnimationId, rate = 1, once = false, cut = false): boolean {
+    if (id === this.#clip && Math.abs(rate - this.#rate) < 0.03) return false;
     const same = id === this.#clip;
     this.#clip = id;
     this.#rate = rate;
-    handle.play(id, { speed: rate, fade: same ? undefined : id === 'fall' ? 0.25 : 0.14, once });
+    handle.play(id, { speed: rate, fade: cut ? 0 : same ? undefined : id === 'fall' ? 0.25 : 0.14, once });
+    return true;
   }
 
   /** Somebody else has given the body a clip: ask again next time. */

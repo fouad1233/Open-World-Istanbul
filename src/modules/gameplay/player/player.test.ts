@@ -181,15 +181,32 @@ describe('vehicles', () => {
     s.run(8, () => s.player.mode === 'vehicle');
     expect(s.player.vehicle).toBe(car);
     expect(car.occupants.get('driver')).toBe(s.player);
+    expect(s.doors).toEqual(['door.fl 1', 'door.fl 0']);
     s.press('throttle+', 'move-y+');
     s.run(0.2);
     s.release();
     s.tap('enter-exit');
-    s.run(1.2);
+    s.run(1.4);
     expect(s.player.mode).toBe('foot');
-    expect(s.player.position.x).toBeCloseTo(1.4, 1);
+    // Where the clip has put the feet: 0.78 m beside the seat, pushed out of the bodywork.
+    expect(s.player.position.x).toBeGreaterThan(1.6);
+    expect(s.player.position.x).toBeLessThan(1.9);
+    expect(s.doors.slice(2)).toEqual(['door.fl 1', 'door.fl 0']);
     expect(s.player.position.y).toBeCloseTo(0, 1);
     expect(s.player.body.isEnabled()).toBe(true);
+  });
+
+  it('carries the picture smoothly to the seat: only the clip may move the origin at once', () => {
+    s.vehicle([3, 0, 0]);
+    s.tap('enter-exit');
+    let last = { ...s.player.position }, jumps = 0;
+    s.run(8, () => {
+      if (s.player.mode === 'vehicle') return true;
+      const p = s.player.position;
+      if (Math.hypot(p.x - last.x, p.z - last.z) > 0.2) jumps++;
+      last = { ...p };
+    });
+    expect(jumps).toBe(1);
   });
 
   it('changes its mind when the player walks away', () => {

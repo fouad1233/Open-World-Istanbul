@@ -23,6 +23,8 @@ export class Stage {
   bed = 8;
   camera = { yaw: 0, pitch: 0, mode: 'follow', lookTo: () => {} };
   prepared = 0;
+  /** What happened to the doors of the vehicle. */
+  readonly doors: string[] = [];
   readonly #time = { elapsed: 0, frame: 0, dt: DT, alpha: 1, fixedDt: DT, scale: 1, paused: false };
 
   static async create(): Promise<Stage> {
@@ -119,10 +121,10 @@ export class Stage {
       occupants, controls: { throttle: 0, brake: 0, steer: 0, handbrake: 0 },
       def: {
         kind: extra.kind ?? 'car', dimensions: { width: 1.8, height: 1.5, length: 4.4 },
-        seats: [{ id: 'driver', role: 'driver', position: [-0.4, 0.5, 0], exit: 'left', door: 'door.fl' }, { id: 'front', role: 'passenger', position: [0.4, 0.5, 0], exit: 'right', door: 'door.fr' }],
+        seats: [{ id: 'driver', role: 'driver', position: [-0.4, 0.2, 0], entry: [-1.35, 0, 0], pose: 'sit-drive', door: 'door.fl' }, { id: 'front', role: 'passenger', position: [0.4, 0.2, 0], entry: [1.35, 0, 0], pose: 'sit-ride', door: 'door.fr' }],
       },
       model: { root: { position: { x: at[0], y: at[1], z: at[2] }, quaternion: { x: 0, y: 0, z: 0, w: 1 } } },
-      setDoor() {},
+      setDoor: (node: string, open: number) => this.doors.push(`${node} ${open}`),
     } as unknown as Vehicle;
     this.#owners.set(collider, v);
     const all = [v];

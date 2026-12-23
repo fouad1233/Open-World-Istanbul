@@ -1,6 +1,6 @@
 import type { CharacterHandle, EntityRef, GameContext, InputService, PlayerMode, Vec3, Vehicle } from '@contracts';
 import { angleDelta } from '@core';
-import { Boarding, distanceTo, exitPath, type Boarder, type Place } from './boarding.ts';
+import { Boarding, distanceTo, wayOut, type Boarder } from './boarding.ts';
 import { Driving } from './driving.ts';
 import type { Intent } from './intent.ts';
 import type { Presence } from './look/presence.ts';
@@ -9,13 +9,13 @@ import type { Walker } from './body/walker.ts';
 const BOARD_WITHIN = 3.4;
 /** Faster than this nobody opens the door, one jumps. */
 const BAIL_SPEED = 6;
-const EXIT_SECONDS = 0.62;
 
 /** What the rider needs from the person it moves. */
 export interface Person extends Boarder, EntityRef {
   readonly alive: boolean;
   readonly mode: PlayerMode;
   readonly character: CharacterHandle;
+  yaw: number;
   setMode(mode: PlayerMode): void;
   endActivity(): void;
   knock(velocity: Vec3): void;
@@ -32,7 +32,7 @@ export class Rider {
   readonly #presence: Presence;
   readonly #intent: Intent;
   #driving: Driving | null = null;
-  #exit: { path: (t: number) => Place; time: number; to: Vec3; close: () => void } | null = null;
+  #exit: { way: ReturnType<typeof wayOut>; time: number; close: () => void } | null = null;
 
   constructor(ctx: GameContext, input: InputService, me: Person, walker: Walker, presence: Presence, intent: Intent) {
     this.#ctx = ctx;
@@ -56,6 +56,7 @@ export class Rider {
   /** Forgets a door that was not reached. */
   cancel(): void {
     if (this.atDoor) this.#walker.probe.body.setEnabled(true);
+    this.boarding?.close();
     this.boarding = null;
     this.#exit?.close();
     this.#exit = null;
@@ -121,6 +122,7 @@ export class Rider {
     this.boarding = null;
     if (state === 'inside') this.#sit(b.vehicle, b.seat);
     else {
+      b.close();
       this.#ctx.events.emit('player:boarding', { phase: 'cancelled' });
       const { x, y, z } = this.#walker.position;
       this.#walker.probe.body.setEnabled(true);
@@ -160,7 +162,7 @@ export class Rider {
     if (speed > BAIL_SPEED || !v.alive || Math.hypot(to[0] - v.position.x, to[2] - v.position.z) > 6) return;
     const door = v.def.seats.find((s) => s.id === seat)?.door;
     if (door) v.setDoor?.(door, 1);
-    this.#exit = { path: exitPath(v, seat, to), time: 0, to, close: () => door && v.setDoor?.(door, 0) };
+    this.#exit = { way: wayOut(v, seat, to), time: 0, close: () => door && v.setDoor?.(door, 0) };
     this.#walker.probe.body.setEnabled(false);
   }
 
@@ -179,13 +181,15 @@ export class Rider {
   }
 
   #climbOut(dt: number): boolean {
-    const e = this.#exit!;
-    e.time += dt;
-    const t = Math.min(1, e.time / EXIT_SECONDS);
-    this.#me.hold(e.path(t), 'exit-car');
-    if (t < 1) return true;
+    const { way } = this.#exit!, t = (this.#exit!.time += dt);
+    way.hold(this.#me, Math.min(t, way.seconds));
+    if (t < way.seconds) return true;
     this.cancel();
-    this.#walker.place(...e.to);
+    const { x, y, z, yaw } = way.end;
+    this.#me.hold(way.end, 'idle', 1, true);
+    this.#walker.place(x, y, z);
+    this.#presence.snap();
+    this.#me.yaw = yaw;
     return true;
   }
 

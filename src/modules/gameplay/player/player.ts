@@ -229,13 +229,13 @@ export class Player implements PlayerService, Person {
   #animate(dt: number): void {
     const { character: c } = this, w = this.#walker, m = this.#motion, p = this.#presence;
     if (this.#activity || this.#rider.atDoor || this.waiting) return;
-    if (this.#climb) return p.play(c, 'climb', 1 / this.#climb.seconds, true);
-    if (this.#mode === 'dead') return p.play(c, 'die', 1, true);
-    if (w.loose || this.#down > GETTING_UP) return p.play(c, 'knockdown', 1, true);
-    if (this.#down > 0) return p.play(c, 'get-up', 1, true);
+    if (this.#climb) return void p.play(c, 'climb', 2);
+    if (this.#mode === 'dead') return void p.play(c, 'die', 1, true);
+    if (w.loose || this.#down > GETTING_UP) return void p.play(c, 'knockdown', 1, true);
+    if (this.#down > 0) return void p.play(c, 'get-up', 1, true);
     if (this.#landing > 0) {
       this.#landing -= dt;
-      if (w.speed < 1.5) return p.play(c, 'land', 1, true);
+      if (w.speed < 1.5) return void p.play(c, 'land', 1, true);
     }
     m.grounded = w.grounded;
     m.sliding = w.sliding;
@@ -481,12 +481,16 @@ export class Player implements PlayerService, Person {
 
   /* ---------------------------------------------------------------- vehicles */
 
-  hold(at: Place, animation: 'enter-car' | 'exit-car'): void {
+  hold(at: Place, animation: AnimationId, rate = 1, cut = false): void {
     const w = this.#walker;
-    Object.assign(w.position, { x: at.x, y: at.y, z: at.z });
+    w.position.x = at.x;
+    w.position.y = at.y;
+    w.position.z = at.z;
     w.velocity.x = w.velocity.y = w.velocity.z = 0;
     this.yaw = at.yaw;
-    this.#presence.play(this.character, animation, 1, true);
+    if (!this.#presence.play(this.character, animation, rate, animation === 'enter-car' || animation === 'exit-car', cut)) return;
+    // The clip carries on where the body was, although the origin is somewhere else now.
+    if (cut) this.#presence.snap();
   }
 
   enterVehicle(vehicle: Vehicle, seat?: string): boolean {

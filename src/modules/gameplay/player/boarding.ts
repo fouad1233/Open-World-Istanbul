@@ -1,11 +1,18 @@
 /** Getting into a vehicle: around it to the door, pull out whoever sits there, climb in. */
-import type { EntityRef, SeatDef, Vec3, Vehicle, VehicleService } from '@contracts';
+import type { AnimationId, EntityRef, SeatDef, Vec3, Vehicle, VehicleService } from '@contracts';
 import { angleDelta, clamp, smoothstep } from '@core';
+import { CAR_DOOR } from '@kit/person/motion/index.ts';
 
 /** Metres between the door handle and somebody who has arrived. */
 const ARRIVED = 0.32;
 const GIVE_UP = 5, SLOW = 4;
-const STEAL_SECONDS = 1, ENTER_SECONDS = 0.72;
+const STEAL_SECONDS = 1, CLIMB_SECONDS = 0.72;
+/** The door is open when the hand would reach it. */
+const REACH = 1.1;
+/** Clips for the left door of a car: how much faster than drawn, seconds they then take. */
+const IN = { rate: 1.6, seconds: 1.12 }, OUT = { rate: 1.6, seconds: 1.1 };
+/** Seconds for the last half step to the place where the clip begins. */
+const LINE_UP = 0.16;
 
 export interface Place { x: number; y: number; z: number; yaw: number }
 
@@ -82,8 +89,75 @@ export function distanceTo(v: Vehicle, x: number, z: number): number {
 /** What the boarding needs from the player. */
 export interface Boarder extends EntityRef {
   readonly place: Place;
-  /** Puts the body somewhere without physics. */
-  hold(at: Place, animation: 'enter-car' | 'exit-car'): void;
+  /** Puts the body somewhere without physics. `cut` = the clip begins where the last one stood, no soft change. */
+  hold(at: Place, animation: AnimationId, rate?: number, cut?: boolean): void;
+}
+
+/** A way of the body with its pose, `t` in seconds. */
+export interface Passage {
+  seconds: number;
+  hold(who: Boarder, t: number): void;
+}
+
+/**
+ * The clips `enter-car` and `exit-car` move the body themselves, from the road on the left to the seat; the origin stays in the seat.
+ * They fit the left door of a car. Everywhere else the body glides and changes its pose on the way.
+ */
+const hasClip = (v: Vehicle, s: SeatDef | undefined): boolean => v.def.kind === 'car' && s !== undefined && s.pose !== 'stand' && s.entry !== undefined && s.entry[0] < s.position[0];
+
+/** Where the clips begin and end: on the road beside the seat, looking ahead. */
+function besideSeat(v: Vehicle, seat: Place): Place {
+  const c = Math.cos(v.yaw), s = Math.sin(v.yaw);
+  return { x: seat.x - c * CAR_DOOR.side, y: seat.y + CAR_DOOR.ground, z: seat.z + s * CAR_DOOR.side, yaw: v.yaw };
+}
+
+const mix = (a: Place, b: Place, k: number, out: Place): Place => {
+  out.x = a.x + (b.x - a.x) * k;
+  out.y = a.y + (b.y - a.y) * k;
+  out.z = a.z + (b.z - a.z) * k;
+  out.yaw = a.yaw + angleDelta(a.yaw, b.yaw) * k;
+  return out;
+};
+
+const posture = (s: SeatDef | undefined): AnimationId => (s?.pose === 'stand' ? 'idle' : 'sit-ride');
+
+/** From where somebody stands into the seat. The vehicle may still roll: everything is kept in its frame. */
+export function wayIn(v: Vehicle, seat: string, from: Place): Passage {
+  const s = seatOf(v, seat), at = local(v, from.x, from.z), high = from.y - v.position.y, turned = from.yaw - v.yaw, p: Place = { ...from };
+  const start = (): Place => ({ ...world(v, at.x, at.z), y: v.position.y + high, yaw: v.yaw + turned });
+  if (hasClip(v, s)) return {
+    seconds: LINE_UP + IN.seconds,
+    hold(who, t) {
+      const inside = seatPlace(v, seat);
+      if (t < LINE_UP) who.hold(mix(start(), { ...besideSeat(v, inside), y: v.position.y + high }, t / LINE_UP, p), 'idle');
+      else who.hold(inside, 'enter-car', IN.rate, true);
+    },
+  };
+  return {
+    seconds: CLIMB_SECONDS,
+    hold(who, t) {
+      const inside = seatPlace(v, seat), k = smoothstep(0.15, 1, t / CLIMB_SECONDS);
+      // Into a wheelhouse far inside a ship nobody can be shown climbing.
+      if (Math.hypot(inside.x - from.x, inside.z - from.z) < 3) who.hold(mix(start(), inside, k, p), k < 0.25 ? 'idle' : posture(s));
+    },
+  };
+}
+
+/** Out of the seat to a place beside the vehicle. */
+export function wayOut(v: Vehicle, seat: string, to: Vec3): Passage & { end: Place } {
+  const s = seatOf(v, seat), first = seatPlace(v, seat), left = local(v, to[0], to[2]).x < 0, p: Place = { ...first }, beside = besideSeat(v, first);
+  if (left && hasClip(v, s) && Math.hypot(beside.x - to[0], beside.z - to[2]) < 0.7) return {
+    seconds: OUT.seconds, end: { ...beside, y: to[1] },
+    hold: (who) => who.hold(seatPlace(v, seat), 'exit-car', OUT.rate),
+  };
+  const end: Place = { x: to[0], y: to[1], z: to[2], yaw: v.yaw + (left ? 1 : -1) * 1.4 };
+  return {
+    seconds: CLIMB_SECONDS, end,
+    hold(who, t) {
+      const k = smoothstep(0.1, 0.85, t / CLIMB_SECONDS);
+      who.hold(mix(first, end, k, p), k < 0.4 ? posture(s) : 'idle');
+    },
+  };
 }
 
 export type BoardingPhase = 'walk' | 'steal' | 'enter';
@@ -99,7 +173,8 @@ export class Boarding {
   readonly #who: Boarder;
   readonly #onPhase: (phase: BoardingPhase) => void;
   #time = 0;
-  #from: Place | null = null;
+  #way: Passage | null = null;
+  #open = false;
 
   constructor(vehicles: VehicleService, who: Boarder, vehicle: Vehicle, seat: string, onPhase: (phase: BoardingPhase) => void) {
     this.#vehicles = vehicles;
@@ -136,6 +211,7 @@ export class Boarding {
       return world(v, to.x, to.z);
     })();
     const dx = aim.x - me.x, dz = aim.z - me.z, d = Math.hypot(dx, dz) || 1;
+    if (away < REACH) this.#door(true);
     if (away > ARRIVED && this.#time < GIVE_UP) {
       this.wish.x = dx / d;
       this.wish.z = dz / d;
@@ -149,23 +225,20 @@ export class Boarding {
     return 'going';
   }
 
-  /** Into the seat, in the frame of the vehicle: it may still roll. */
   #climb(): BoardingState {
-    const v = this.vehicle, node = seatOf(v, this.seat)?.door ?? null;
-    if (!this.#from) {
-      const me = this.#who.place, at = local(v, me.x, me.z);
-      this.#from = { x: at.x, y: me.y - v.position.y, z: at.z, yaw: me.yaw - v.yaw };
-      if (node) v.setDoor?.(node, 1);
-    }
-    const t = Math.min(1, this.#time / ENTER_SECONDS), seat = seatPlace(v, this.seat), a = this.#from;
-    // Into a wheelhouse far inside a ship nobody can be shown climbing.
-    if (Math.hypot(seat.x - this.#who.place.x, seat.z - this.#who.place.z) < 3) {
-      const k = smoothstep(0.25, 1, t), turn = smoothstep(0, 0.8, t), start = world(v, a.x, a.z), y = v.position.y + a.y, yaw = v.yaw + a.yaw;
-      this.#who.hold({ x: start.x + (seat.x - start.x) * k, y: y + (seat.y - y) * k, z: start.z + (seat.z - start.z) * k, yaw: yaw + angleDelta(yaw, seat.yaw) * turn }, 'enter-car');
-    }
-    if (t < 1) return 'going';
-    if (node) v.setDoor?.(node, 0);
+    const v = this.vehicle, way = (this.#way ??= wayIn(v, this.seat, { ...this.#who.place }));
+    this.#door(true);
+    way.hold(this.#who, Math.min(this.#time, way.seconds));
+    if (this.#time < way.seconds) return 'going';
+    this.#door(false);
     return this.#vehicles.enter(this.#who, v, this.seat) ? 'inside' : 'cancelled';
+  }
+
+  #door(open: boolean): void {
+    if (open === this.#open) return;
+    this.#open = open;
+    const node = seatOf(this.vehicle, this.seat)?.door;
+    if (node) this.vehicle.setDoor?.(node, open ? 1 : 0);
   }
 
   #next(phase: BoardingPhase): void {
@@ -175,17 +248,12 @@ export class Boarding {
   }
 
   #stop(): BoardingState {
-    const node = seatOf(this.vehicle, this.seat)?.door;
-    if (node && this.phase !== 'walk') this.vehicle.setDoor?.(node, 0);
+    this.close();
     return 'cancelled';
   }
-}
 
-/** Where the climb out starts and ends, for the picture. */
-export function exitPath(v: Vehicle, seat: string, to: Vec3): (t: number) => Place {
-  const s = seatPlace(v, seat), yaw = s.yaw + (local(v, to[0], to[2]).x < 0 ? 1 : -1) * (Math.PI / 2) * 0.9;
-  return (t) => {
-    const k = smoothstep(0.1, 0.85, t);
-    return { x: s.x + (to[0] - s.x) * k, y: s.y + (to[1] - s.y) * smoothstep(0.2, 0.9, t), z: s.z + (to[2] - s.z) * k, yaw: s.yaw + angleDelta(s.yaw, yaw) * k };
-  };
+  /** The player has changed his mind. */
+  close(): void {
+    this.#door(false);
+  }
 }
