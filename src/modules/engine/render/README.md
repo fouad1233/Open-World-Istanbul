@@ -44,7 +44,7 @@ Shadows switched off in the settings: `shadowCascades`, `shadowMapSize` and `sha
 ## Rules for everyone who puts things into the scene
 
 - **Freeze what does not move.** `object.matrixAutoUpdate = false` after `updateMatrix()`. For a whole tile: add it, call `tile.updateMatrixWorld(true)` once, then `tile.matrixWorldAutoUpdate = false`. A group with that flag in the first two levels under the scene is skipped with everything below it.
-- **No huge triangles.** Ground, road and water polygons near the camera stay under about 100 m; a 1 km triangle loses depth precision and flickers against what lies on it.
+- **No huge triangles.** Ground, road and water polygons near the camera stay under about 100 m. In the software renderer of our screenshots a 1 km road flickered against the ground 2 cm below it; pieces of 20 m did not.
 - Hide whole groups (`visible = false`) instead of many children: three.js still walks through every visible object once per pass (picture + each shadow cascade).
 - Brightness: a sunlit white wall is about 1. Glow starts at 1.6 **after** exposure, so by day a lamp needs `emissive` 2 or more, at night about 0.7.
 - Draw into your own texture in `update` or `lateUpdate`, with `renderer.setRenderTarget(...)` and back to `null`.
@@ -54,7 +54,11 @@ Shadows switched off in the settings: `shadowCascades`, `shadowMapSize` and `sha
 ## Looking and measuring
 
 - `?quality=low|medium|high|ultra` for one run. `?shot` uses `high`, no governor, and exposure without delay.
+- Pictures take half the time with `?shot&quality=low`.
 - `?webgl` forces WebGL2. `?only=render&bench=1000&time=22` is a night street with about 1000 meshes.
 - F3, group *Render*: draw calls, times, memory, exposure; switches for every effect.
 - Device loss by hand: `owi.services.get('render').renderer.onDeviceLost({ api: 'test', message: 'x', reason: null })`.
 - WebGPU GPU times need the `timestamp-query` feature; `gpuMs` is 0 without it.
+- A triangle with a corner exactly in the plane of the camera gets wrong shadows in the software renderer. Move the camera a little before you look for a bug.
+- Processor time measured on the build server (thread time, tiny canvas, 1270 to 1290 draw calls): `low` 11.1 ms, `high` 14.5 ms, with WebGL2 10.4 and 11.7 ms. That is about 9 to 11 µs per draw call, and the profile shows it inside three.js and the browser, not in this module. Fewer draw calls are the only real saving.
+- TRAA: a moving object leaves at most a few faint pixels at its outline, gone after 5 frames (`depthThreshold` in `post-chain.ts`).
