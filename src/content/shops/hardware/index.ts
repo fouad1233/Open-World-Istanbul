@@ -7,7 +7,7 @@ export default {
   poiTypes: [
     'shop.houseware', 'shop.hardware', 'shop.doityourself', 'shop.kitchen', 'shop.household_items_shop', 'shop.household_linen', 'shop.home_goods',
     'shop.home_good_store', 'shop.variety_store', 'shop.electrical', 'shop.electrics', 'shop.umbrella', 'shop.lighting', 'shop.paint', 'shop.trade',
-    'shop.pet', 'shop.animal_food', 'shop.locksmith', 'shop.key_cutter', 'shop.keys_shop', 'craft.key_cutter', 'craft.locksmith',
+    'shop.pet', 'shop.animal_food', 'shop.water_filter', 'shop.cleaning_supplies', 'shop.building_materials', 'shop.yapi_malzemeleri', 'shop.locksmith', 'shop.key_cutter', 'shop.keys_shop', 'craft.key_cutter', 'craft.locksmith',
   ],
   names: [
     'Nalbur Seyfi', 'Vida Somun', 'Her Şey Var', 'Züccaciye Nurten', 'Çekiç Çivi', 'Nalbur Cavit', 'Bin Çeşit', 'Tencere Kapak', 'Nalbur Tekin Usta',
