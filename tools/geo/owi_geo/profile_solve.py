@@ -13,7 +13,7 @@ import scipy.sparse.linalg as sl
 
 from . import roads as R
 from .profile_cross import Crossings, Ties
-from .profile_net import BRIDGE, INSIDE, TUNNEL, Net
+from .profile_net import BRIDGE, TUNNEL, Net
 
 # class -> (greatest slope, wavelength in metres below which bumps are ironed out)
 _RULES = {
@@ -23,6 +23,7 @@ _RULES = {
 }
 _RAIL_RULES = {"rail": (0.025, 500), "subway": (0.045, 400), "light_rail": (0.05, 300), "tram": (0.08, 160), "funicular": (0.5, 600), "narrow_gauge": (0.06, 200)}
 _SLOPE_WEIGHT, _GAP_WEIGHT, _COVER_WEIGHT = 1.2e5, 3e4, 30.0
+_SETTLE = 4  # rounds after which no clearance is given up again
 LOWEST_ROAD = 1.35  # just above the lowest quay
 LOWEST_CUT = 0.5  # floor of an underpass
 TUNNEL_DEPTH = 6.3  # road surface below the ground at a tunnel mouth
@@ -192,7 +193,8 @@ class Solver:
         seen[i0[shown]] = seen[i1[shown]] = True
         seen = seen[free]
         y = self._factor(base_a, base_b)
-        for _ in range(rounds):
+        held = np.zeros(len(gap), bool)
+        for turn in range(rounds):
             net.y[free] = y
             slope = slope_m @ y + slope_s
             w = np.where(np.abs(slope) > limit * 0.995, _SLOPE_WEIGHT * length, 0)
@@ -201,7 +203,9 @@ class Solver:
             a = base_a + ms.T @ sp.diags(w[use]) @ ms
             b = base_b + ms.T @ (w[use] * (np.sign(slope[use]) * limit[use] - slope_s[use]))
             room = gap_m @ y + gap_s
-            use = room < gap * 1.001
+            use = (room < gap * 1.001) | held
+            if turn >= _SETTLE:  # a crossing that switches on and off for ever stays on
+                held = use
             mg, wg = gap_m[use], _GAP_WEIGHT * firm[use]
             a = a + mg.T @ sp.diags(wg) @ mg
             b = b + mg.T @ (wg * (gap[use] - gap_s[use]))
