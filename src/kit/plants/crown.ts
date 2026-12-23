@@ -72,9 +72,9 @@ function foliage(b: ModelBuilderApi, s: CrownSpec, set: readonly Cloud[], count:
       const out = unit([(p[0] - middle[0]) / s.radius, ((p[1] - middle[1]) / h) * 1.7, (p[2] - middle[2]) / s.radius]);
       const depth = Math.min(1, Math.hypot((p[0] - middle[0]) / s.radius, ((p[1] - middle[1]) / h) * 1.8, (p[2] - middle[2]) / s.radius));
       const wild = anyDirection(rng), to = unit([d[0] * 0.75 + wild[0] * 0.75, d[1] * 0.55 + wild[1] * 0.5 - (s.droop ?? 0.25), d[2] * 0.75 + wild[2] * 0.75]);
-      const l = length * rng.range(0.75, 1.25), foot = add(p, to, -l * 0.5);
+      const l = length * rng.range(0.75, 1.25), low = add(p, to, -l * 0.5);
       // Large sprays of the coarse levels must not make the plant taller.
-      foot[1] -= Math.max(0, Math.max(foot[1], foot[1] + to[1] * l) - s.top);
+      const foot: Vec3 = [low[0], low[1] - Math.max(0, Math.max(low[1], low[1] + to[1] * l) - s.top), low[2]];
       b.mat(leaves.mat);
       spray(b, rng, {
         at: foot, to, face: unit(add(d, anyDirection(rng), 0.55)), length: l, width: l * rng.range(0.72, 0.95),
