@@ -1,6 +1,136 @@
-{ "id": "galata", "name": { "tr": "Galata", "en": "Galata" }, "municipality": "Beyoğlu", "side": "europe",
-  "neighbourhoods": [], "center": [41.0256, 28.9742], "about": {"tr":"x","en":"x"},
-  "style": { "facades": { "levantine": 1 }, "palette": ["#d9c7a3"], "roofs": { "flat": 1 }, "floors": { "min": 3, "max": 7, "typical": 5 }, "shopfronts": 0.8, "streets": "cobble", "wear": 0.4, "greenery": 0.15 },
-  "life": { "pedestrians": 1.6, "traffic": 0.4 },
-  "landmarks": [ { "id": "galata-kulesi", "name": { "tr": "Galata Kulesi", "en": "Galata Tower" }, "kind": "tower", "file": "landmarks/galata-kulesi", "at": [41.025634, 28.974214], "headingDeg": 120, "height": 66.9, "radius": 13.5,
-   "clear": { "osm": ["w23236783"] }, "about": {"tr":"x","en":"x"} } ] }
+{
+ "id": "galata",
+ "name": {
+  "tr": "Galata",
+  "en": "Galata"
+ },
+ "municipality": "Beyoğlu",
+ "side": "europe",
+ "neighbourhoods": [],
+ "center": [
+  41.0256,
+  28.9742
+ ],
+ "about": {
+  "tr": "x",
+  "en": "x"
+ },
+ "style": {
+  "facades": {
+   "levantine": 1
+  },
+  "palette": [
+   "#d9c7a3"
+  ],
+  "roofs": {
+   "flat": 1
+  },
+  "floors": {
+   "min": 3,
+   "max": 7,
+   "typical": 5
+  },
+  "shopfronts": 0.8,
+  "streets": "cobble",
+  "wear": 0.4,
+  "greenery": 0.15
+ },
+ "life": {
+  "pedestrians": 1.6,
+  "traffic": 0.4
+ },
+ "landmarks": [
+  {
+   "id": "galata-kulesi",
+   "name": {
+    "tr": "Galata Kulesi",
+    "en": "Galata Tower"
+   },
+   "kind": "tower",
+   "file": "landmarks/galata-kulesi",
+   "at": [
+    41.025634,
+    28.974214
+   ],
+   "headingDeg": 120,
+   "height": 66.9,
+   "radius": 13.5,
+   "clear": {
+    "osm": [
+     "w23236783"
+    ]
+   },
+   "about": {
+    "tr": "x",
+    "en": "x"
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.025634,
+       28.974214
+      ],
+      "radius": 14
+     },
+     "y": "average",
+     "blend": 5
+    }
+   ]
+  },
+  {
+   "id": "dogan-apartmani",
+   "name": {
+    "tr": "Doğan Apartmanı",
+    "en": "Doğan Apartments"
+   },
+   "kind": "building",
+   "file": "landmarks/dogan-apartmani",
+   "at": [
+    41.027223,
+    28.976188
+   ],
+   "headingDeg": 299.3,
+   "height": 36.8,
+   "radius": 37,
+   "y": 37.9,
+   "clear": {
+    "osm": [
+     "w502131727",
+     "w478077181",
+     "w502131726"
+    ]
+   },
+   "about": {
+    "tr": "x",
+    "en": "x"
+   }
+  },
+  {
+   "id": "kirim-kilisesi",
+   "name": {
+    "tr": "Kırım Kilisesi",
+    "en": "Crimea Memorial Church"
+   },
+   "kind": "church",
+   "file": "landmarks/kirim-kilisesi",
+   "at": [
+    41.027611,
+    28.977083
+   ],
+   "headingDeg": 314.3,
+   "height": 31.4,
+   "radius": 21,
+   "y": 33.9,
+   "clear": {
+    "osm": [
+     "w165717590"
+    ]
+   },
+   "about": {
+    "tr": "x",
+    "en": "x"
+   }
+  }
+ ]
+}
