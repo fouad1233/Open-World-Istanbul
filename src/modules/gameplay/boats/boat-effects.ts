@@ -1,9 +1,11 @@
 import type { Point3, Vehicle, VfxHandle, VfxService, WaterService } from '@contracts';
-import { clamp } from '@core/math/index.ts';
+import { clamp, lerp } from '@core/math/index.ts';
 
 /** m/s at which the bow starts to throw water to the sides. */
 const SPRAY_SPEED = 5;
 const HARD_SLAM = 3.5;
+/** The water draws the tip of a wake this many boat widths ahead of the point it is given. */
+const WAKE_LEAD = 2;
 
 /** Wake, bow spray and splashes of one boat, whoever moves it. */
 export class BoatEffects {
@@ -27,7 +29,11 @@ export class BoatEffects {
       at.y = water.heightAt(at.x, at.z) + y;
       return at;
     };
-    if (v > 0.4) water.addWake(id, place(0, 0, 0), yaw, speed, beam);
+    if (v > 0.4) {
+      // A ship cuts the water with its stem, a planing hull touches it only from the middle aft.
+      const tip = length * lerp(0.46, 0.05, physics.planing * clamp((v - 6) / 6, 0, 1));
+      water.addWake(id, place(0, 0, (WAKE_LEAD * beam - tip) * (speed < 0 ? -1 : 1)), yaw, speed, beam);
+    }
 
     if (!vfx) return;
     const rate = near ? clamp((v - SPRAY_SPEED) / 12, 0, 1) : 0;

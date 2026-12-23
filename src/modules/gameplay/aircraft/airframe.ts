@@ -105,6 +105,12 @@ export class Airframe {
     return this.drag0 + this.induced * lift * lift + stalled * (0.06 + 1.5 * Math.sin(angle) ** 2);
   }
 
+  /** Metres per second in level flight at sea level, with the flaps in this position. */
+  stallSpeedAt(flaps: number): number {
+    const most = (f: number) => this.lift0 + this.slope * (this.stallAngle + FLAPS[f]!.stall) + FLAPS[f]!.lift;
+    return this.stallSpeed * Math.sqrt(most(0) / most(flaps));
+  }
+
   /** Angle of attack that gives a lift coefficient. */
   angleFor(lift: number, flaps: number): number {
     return (lift - this.lift0 - FLAPS[flaps]!.lift) / this.slope;

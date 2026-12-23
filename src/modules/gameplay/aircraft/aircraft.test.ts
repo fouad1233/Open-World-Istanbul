@@ -98,9 +98,13 @@ describe('trainer plane', () => {
     b.craft.engine.lever = b.craft.engine.power = 0;
     c.brake = 1;
     let shook = NaN, stalled = NaN;
-    // Slow down in level flight, and pull when it hardly flies any more.
+    // Below 1.25 times the stall speed the assistant lets the nose sink; a pilot who holds the height himself does stall.
+    b.craft.assisted = false;
+    let trim = 0;
     b.run(60, (p) => {
-      c.pitch = air(p) < 97 ? 0.8 : 0;
+      const sink = -p.frame.velocity.y;
+      trim += (0.1 * sink) / 60;
+      c.pitch = Math.max(-1, Math.min(1, trim + 0.15 * sink));
       const d = p.dynamics;
       if (Number.isNaN(shook) && d.buffet > 0.15) shook = air(p);
       if (Number.isNaN(stalled) && d.stall > 0.3) stalled = air(p);
@@ -112,6 +116,7 @@ describe('trainer plane', () => {
     expect(read(b.craft, emptyReadout()).stalled).toBe(true);
 
     const from = b.craft.frame.origin.y;
+    b.craft.assisted = true;
     Object.assign(c, { pitch: 0, brake: 0, throttle: 1 });
     b.run(12);
     expect(b.craft.dynamics.stall).toBeLessThan(0.05);
@@ -138,6 +143,25 @@ describe('trainer plane', () => {
     expect(roll).toBeGreaterThan(120);
     expect(roll).toBeLessThan(260);
     expect(b.vehicle.health).toBe(1000);
+  });
+
+  it('glides down safely and lands by itself when the power is off and nobody holds the stick', () => {
+    for (const flaps of [0, 3]) {
+      const b = plane(TRAINER_DEF, { y: 200, speed: 45 }), stall = TRAINER.stallSpeedKmh;
+      b.vehicle.controls.brake = 1;
+      b.craft.dynamics.flaps = flaps;
+      let slowest = Infinity, sink = 0;
+      b.run(120, (p) => {
+        if (p.height < 0.25) return true;
+        if (p.height > 10) slowest = Math.min(slowest, air(p));
+        sink = -b.vehicle.body.linvel().y;
+      });
+      expect(slowest).toBeGreaterThan(stall * (flaps ? 0.85 : 1.1));
+      expect(sink).toBeLessThan(2.2);
+      b.run(20);
+      expect(b.vehicle.health).toBe(1000);
+      expect(Math.abs(b.vehicle.body.linvel().z)).toBeLessThan(0.5);
+    }
   });
 
   it('is caught before the ground when the stick stays pushed without power', () => {
