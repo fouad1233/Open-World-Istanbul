@@ -19,6 +19,9 @@ interface Slot {
   fade: number;
 }
 
+/** Metres in one frame that no vehicle moves. */
+const JUMP = 40;
+
 /**
  * Real lights live in a fixed pool. With three's clustered lighting a pixel only pays for the lamps that reach it, so
  * thirty lamps cost about as much as the two or three around the pixel; WebGL2 falls back to one shared light loop.
@@ -35,6 +38,7 @@ export class LightSystem implements LightService {
   #cursor = 0;
   #part = 0;
   #always = 0;
+  #night = -1;
 
   constructor(render: RenderService, environment: EnvironmentService | undefined) {
     this.#render = render;
@@ -94,11 +98,19 @@ export class LightSystem implements LightService {
   update(dt: number, night: number): void {
     const { camera } = this.#render, eye = this.#eye;
     camera.getWorldDirection(this.#forward);
+    // After a teleport or a jump of the clock there is nothing to fade from: every lamp shines at once.
+    const jump = Math.abs(night - this.#night) > 0.2 || camera.position.distanceToSquared(eye) > JUMP * JUMP;
+    this.#night = night;
     ({ x: eye.x, y: eye.y, z: eye.z } = camera.position);
     ({ x: eye.dx, y: eye.dy, z: eye.dz } = this.#forward);
-    this.#sweep(night);
+    if (jump) {
+      for (const slot of this.#slots) this.#release(slot);
+      this.#best.clear();
+      this.#part = this.#cursor = 0;
+      for (let i = 0; i < SWEEP; i++) this.#sweep(night);
+    } else this.#sweep(night);
 
-    const step = dt / FADE_SECONDS;
+    const step = jump ? 1 : dt / FADE_SECONDS;
     for (const slot of this.#slots) {
       const { lamp, light } = slot;
       if (!lamp) continue;

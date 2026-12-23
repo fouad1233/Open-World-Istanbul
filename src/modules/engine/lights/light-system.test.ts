@@ -41,6 +41,19 @@ describe('LightSystem', () => {
     expect(worst).toBeLessThan(160 * 0.06);
   });
 
+  it('shines at once after a teleport or a jump of the clock', () => {
+    const { system, camera, lit } = setup(8);
+    street(system, 400);
+    system.update(1 / 60, 0);
+    system.update(1 / 60, 1);
+    expect(system.active).toBe(8);
+    expect(Math.max(...lit().map((l) => l.intensity))).toBeGreaterThan(150);
+    camera.position.z = -1500;
+    system.update(1 / 60, 1);
+    expect(lit()).toHaveLength(8);
+    expect(lit().every((l) => Math.abs(l.position.z + 1500) < 120 && l.intensity > 0)).toBe(true);
+  });
+
   it('forgets removed lamps and follows moved ones', () => {
     const { system, lit } = setup(8), lamp = system.add({ position: [0, 3, -5], color: '#fff', intensity: 100, range: 20, when: 'always' });
     for (let i = 0; i < 40; i++) system.update(1 / 60, 0);

@@ -13,9 +13,9 @@ const REFERENCE = 0.032;
 const MAX_EXPOSURE = 14000;
 
 const MOON_COLOR = [0.62, 0.78, 1.08] as const;
-const NIGHT_SKY = [0.0024, 0.0045, 0.0112] as const;
+const NIGHT_SKY = [0.0022, 0.0045, 0.0124] as const;
 /** Street lamps of a city of sixteen million on the haze above it. */
-const CITY_GLOW = [0.056, 0.0355, 0.0205] as const;
+const CITY_GLOW = [0.06, 0.0345, 0.0165] as const;
 const GROUND = [0.15, 0.142, 0.13] as const;
 
 const DIRECTIONS = Array.from({ length: 64 }, (_, i) => {
@@ -90,7 +90,7 @@ export class SkyLight {
       cityGlow[i] = CITY_GLOW[i]! * lamps;
       // Everything the sun sends down, spread evenly by the clouds; at night the lamps light them from below.
       const down = this.#power * (direct[i]! * Math.max(0, sun.y) + Math.PI * bright * [0.86, 1, 1.12][i]!);
-      const sheet = (0.33 * down * look.greyness * [0.91, 1, 1.1][i]!) / Math.PI + CITY_GLOW[i]! * night * 0.75 + nightColor[i]! * 0.3;
+      const sheet = (0.33 * down * look.greyness * [0.91, 1, 1.1][i]!) / Math.PI + CITY_GLOW[i]! * night * 0.4 + nightColor[i]! * 0.3;
       c.grey.setComponent(i, sheet);
     }
     this.atmosphere.begin({
@@ -132,11 +132,13 @@ export class SkyLight {
     const down = [0, 1, 2].map((i) => c.key.getComponent(i) * this.keyDirection.y + Math.PI * (top[i]! * 0.7 + low[i]! * 0.3));
     set(c.ground, (i) => (GROUND[i]! * down[i]!) / Math.PI * (1 + look.snow));
     set(c.cloudTop, (i) => top[i]! * 0.85 + low[i]! * 0.25);
-    set(c.cloudBottom, (i) => top[i]! * 0.35 + low[i]! * 0.22 + c.ground.getComponent(i) * 0.8 + CITY_GLOW[i]! * this.night * 0.42);
+    set(c.cloudBottom, (i) => top[i]! * 0.35 + low[i]! * 0.22 + c.ground.getComponent(i) * 0.8 + CITY_GLOW[i]! * this.night * 0.34);
 
     // Thick fog is white by day and glows like a lampshade at night; thin rain curtains take the colour of the horizon.
     const thick = smoothstep(0.0012, 0.008, look.mist);
-    set(c.mist, (i) => low[i]! * (1 - thick) + thick * ((down[i]! * 0.24) / Math.PI + low[i]! * 0.3 + CITY_GLOW[i]! * this.night * 1.3));
+    // Inside thick fog light has been scattered so often that half of the sun's colour is lost.
+    const even = (down[0]! + down[1]! + down[2]!) / 3;
+    set(c.mist, (i) => low[i]! * (1 - thick) + thick * (((down[i]! + even * [0.97, 1, 1.05][i]!) * 0.19) / Math.PI + low[i]! * 0.3 + CITY_GLOW[i]! * this.night * 0.9));
     set(c.mistGlow, (i) => c.key.getComponent(i) * 0.3 * (sun.y > -0.055 ? 1 : 0));
     air.transmittance(20, moon.y, look.haze, t);
     set(c.moonDisc, (i) => t[i]! * 1.9 * (0.25 + 0.75 * this.night) * (1 - look.overcast));

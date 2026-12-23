@@ -128,7 +128,7 @@ export class Atmosphere {
     const open = p.power * (1 - p.overcast);
     // A grey sky is three times brighter at the top than at the horizon (CIE overcast sky); haze evens that out.
     const grey = p.overcast * (0.72 + 0.28 * y);
-    const city = Math.exp(-y * 5.5) * 0.75 + Math.exp(-y * 1.6) * 0.25;
+    const city = Math.exp(-y * 8) * 0.8 + Math.exp(-y * 2) * 0.2;
     for (let i = 0; i < SKY_W; i++) {
       const o = (j * SKY_W + i) * 4;
       if (open > 1e-9) this.#scatter(y, 1 - (2 * i) / (SKY_W - 1), p.sunY, p.haze, p.altitude, out);

@@ -1,5 +1,5 @@
 import { Data3DTexture, HalfFloatType, LinearFilter, Mesh, NoBlending, NodeMaterial, OrthographicCamera, PlaneGeometry, RenderTarget, RepeatWrapping, RGBAFormat, UnsignedByteType, Vector2, Vector3, Vector4, type Node, type WebGPURenderer } from 'three/webgpu';
-import { Break, clamp, dot, exp, float, Fn, fract, If, Loop, mix, positionGeometry, smoothstep, texture, texture3D, uniform, uv, vec2, vec3, vec4 } from 'three/tsl';
+import { Break, clamp, dot, exp, float, Fn, fract, If, Loop, mix, positionGeometry, smoothstep, texture, texture3D, uniform, uv, vec2, vec3, vec4, varying } from 'three/tsl';
 import { fadeOut, sharedUniform } from './air.ts';
 import { NOISE_SIZE } from './cloud-noise.ts';
 
@@ -245,7 +245,8 @@ export class Clouds {
 
   #paint(steps: number): Node<'vec4'> {
     return Fn(() => {
-      const at = uv().mul(2).sub(1).toVar();
+      // Each piece paints its own part of the disc, so its place comes from the piece and not from `uv`.
+      const at = varying(positionGeometry.xy.mul(this.#tile.xy).add(this.#tile.zw)).toVar();
       const r = at.length().toVar();
       const result = vec4(0, 0, 0, 1).toVar();
       If(r.lessThan(1.01), () => {
@@ -257,7 +258,7 @@ export class Clouds {
         const far = layerDistance(direction.y, CIRRUS_HEIGHT);
         const c = direction.xz.mul(far).sub(this.#drift.xz.mul(1.6));
         const warp = texture3D(this.noise, vec3(c.x.div(31000), float(0.37), c.y.div(31000))).level(float(0)).a.sub(0.5);
-        const along = c.x.mul(0.42).add(c.y.mul(0.91)).add(warp.mul(9000)), across = c.x.mul(0.91).sub(c.y.mul(0.42)).add(warp.mul(14000));
+        const along = c.x.mul(0.42).add(c.y.mul(0.91)).add(warp.mul(5200)), across = c.x.mul(0.91).sub(c.y.mul(0.42)).add(warp.mul(4600));
         const broad = texture3D(this.noise, vec3(across.div(26000), float(0.71), along.div(74000))).level(float(0)).a;
         const streaks = texture3D(this.noise, vec3(across.div(5200), float(0.13), along.div(30000))).level(float(0));
         const fibres = streaks.g.mul(0.5).add(streaks.a.mul(0.5));
