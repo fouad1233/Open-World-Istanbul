@@ -55,7 +55,7 @@ export function farMaterial(boxes: DataTexture): MeshStandardNodeMaterial {
   const warm = mix(mix(vec3(1, 0.62, 0.3), vec3(1, 0.8, 0.55), dice), vec3(0.8, 0.9, 1), step(0.8, dice.mul(7.3).fract()).max(work.mul(0.6))) as V3;
   // Single windows as long as they are larger than a pixel, then their average with a little sparkle left.
   const spark = mix(drawn.mul(step(lucky, lit)), lit.mul(0.27).mul(hash2(floor(cell.div(3)).add(seed.mul(533).floor()) as V2).mul(1.6).add(0.2)), smoothstep(0.35, 0.9, blur)) as F;
-  m.emissiveNode = warm.mul(spark).mul(roof.oneMinus()).mul(globals.night).mul(0.75) as V3;
+  m.emissiveNode = warm.mul(spark).mul(roof.oneMinus()).mul(globals.night).mul(0.3) as V3;
   m.normalNode = transformNormalToView(world.normalize()) as V3;
   m.name = 'buildings / far';
   return m;

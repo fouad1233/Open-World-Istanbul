@@ -105,13 +105,13 @@ export function facadeMaterial(tex: FacadeTextures): MeshPhysicalNodeMaterial {
 
   const pane = hash2(vec2(col.add(seed.mul(83).floor()), row.add(seed.mul(311).floor()))) as F;
   const room = roomBehind({ at: vec2(cx, cy).add(ray.mul(depth)) as V2, ray, width: bayW, height: rowH, life: b.y as F, pane, seed, cell: vec2(col, row) as V2, away });
-  const inside = mix(room.color, plain.mul(0.8), tower.mul(0.75)).mul(glass) as V3;
+  const inside = mix(room.color, plain.mul(1.6), tower.mul(0.75)).mul(glass) as V3;
 
   const wet = globals.wetness.mul(0.5) as F;
   m.colorNode = mass.mul(light).mul(mix(float(1), float(0.72), wet.mul(wall.add(trim)))).add(inside) as V3;
   m.emissiveNode = room.light.mul(glass) as V3;
   m.roughnessNode = mix(mix(facts.y.mul(skin.roughness), float(0.5), joinery), mix(float(0.07), float(0.16), tower), glass).mul(mix(float(1), float(0.7), wet)).clamp(0.04, 1) as F;
-  m.metalnessNode = glass.mul(tower).mul(0.5).add(facts.z.mul(wall).mul(0.6)) as F;
+  m.metalnessNode = glass.mul(tower).mul(0.25).add(facts.z.mul(wall).mul(0.6)) as F;
   m.iorNode = mix(float(1.5), float(1.85), glass) as F;
   m.aoNode = shape.z.mul(mix(float(1), skin.ao, wall)).mul(shelter).mul(porch) as F;
   // Panes never lie quite in one plane: each mirrors another piece of sky.
