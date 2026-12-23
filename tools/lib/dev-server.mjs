@@ -1,6 +1,6 @@
 /** Finds the running Vite server or starts one that outlives this process, so parallel tools share it. */
 import { spawn } from 'node:child_process';
-import { closeSync, mkdirSync, openSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { closeSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -51,7 +51,18 @@ export async function devServer() {
   throw new Error(`The dev server did not start; see ${join(STATE, 'vite.log')}`);
 }
 
-/** Machine-wide limit on simultaneous browsers, first come first served. Returns a release function. */
+/** A page with the whole city takes 2 to 3 GB, because the graphics memory of a software renderer is ordinary memory. */
+const ROOM_FOR_A_PAGE = 3.5 * 1024 * 1024;
+
+function freeKilobytes() {
+  try {
+    return Number(/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))?.[1] ?? Infinity);
+  } catch {
+    return Infinity;
+  }
+}
+
+/** Machine-wide limit on simultaneous browsers, first come first served, only while memory is left. Returns a release function. */
 export async function browserSlot(limit = Number(process.env.OWI_BROWSERS ?? 5)) {
   const queue = join(STATE, 'queue');
   mkdirSync(queue, { recursive: true });
@@ -75,7 +86,8 @@ export async function browserSlot(limit = Number(process.env.OWI_BROWSERS ?? 5))
       touch(mine);
       // Tickets of processes that died stop being touched and no longer count.
       const ahead = readdirSync(queue).filter((name) => name !== ticket && name < ticket && age(join(queue, name)) < 15000).length;
-      for (let i = 0; i < limit && ahead < limit; i++) {
+      const others = readdirSync(STATE).filter((name) => name.startsWith('slot-')).length;
+      for (let i = 0; i < limit && ahead < limit && (others === 0 || freeKilobytes() > ROOM_FOR_A_PAGE); i++) {
         const dir = join(STATE, `slot-${i}`);
         try {
           mkdirSync(dir);
