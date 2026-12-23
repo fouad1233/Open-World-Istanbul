@@ -10,6 +10,17 @@ export default function street(b: ModelBuilderApi): void {
   b.at(-9.7, 0.16, -0.4, tree);
   b.at({ x: 3.6, z: -3.4, ry: -Math.PI / 2 }, car);
   b.at(10.6, 0.16, 0, lamp);
+  copies(b);
+}
+
+/** One geometry, many copies: every hut must light its own windows and every bush must sway and cast its own shadow. */
+function copies(b: ModelBuilderApi): void {
+  b.instances(Array.from({ length: 14 }, (_, i) => ({ x: -5.5 + i * 1.5, y: 0.16, z: -0.8 })), (p) => p.mat('iron-black').cylinder(0.055, 0.8, { segments: 12 }).sphere(0.075, { y: 0.84 }));
+  b.instances([-20, -17, -14, 13, 16, 19].map((x) => ({ x, y: 0.14, z: -17, ry: Math.PI })), (h) => {
+    h.mat('metal-painted', '#2f5d50').box(2, 2.4, 1.6, { skip: 'f', z: 0.02 }).wall(2, 2.4, 0.08, [{ x: 0.55, y: 0.9, w: 0.7, h: 1 }, { x: 1.45, y: 0.9, w: 0.7, h: 1 }]);
+    h.mat('corrugated').box(2.3, 0.08, 1.9, { y: 2.4 });
+    h.mat('leaves-ivy').at(1.5, 0, -0.2, (g) => g.ring(6, 0.18, (q) => q.quad([0.5, 0, 0], [-0.5, 0, 0], [-0.5, 1.1, 0], [0.5, 1.1, 0])));
+  });
 }
 
 function ground(b: ModelBuilderApi): void {
