@@ -63,6 +63,10 @@ export function paramotor(b: ModelBuilderApi, livery?: string): void {
     if (b.detail) b.node(w.node, w.position, spin);
     else b.at(...w.position, spin);
   }
+  // Position lamps on the rim of the cage and a head lamp between the pilot's feet.
+  b.mat('led-green').sphere(0.03, { x: CAGE, y: PROP[1], z: PROP[2] + 0.05, segments: 6 });
+  b.mat('led-red').sphere(0.03, { x: -CAGE, y: PROP[1], z: PROP[2] + 0.05, segments: 6 });
+  b.mat('headlight').box(0.1, 0.07, 0.04, { y: 0.45, z: -0.98, round: 0.015 });
   b.mat('taillight').box(0.08, 0.05, 0.03, { y: 1.5, z: 0.49 });
   b.anchor('exhaust', [0.3, 0.6, 0.45]);
 }

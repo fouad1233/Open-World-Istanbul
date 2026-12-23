@@ -159,6 +159,8 @@ export function flyingCarpet(b: ModelBuilderApi, livery?: string): void {
   furniture(b, p);
   things(b);
   sparks(b);
+  // The brass lamp lights the riders at night.
+  b.light([0.55, ripple(0.55, -1.05) + 0.45, -1.2], { color: '#ffb45a', intensity: 14, range: 7 });
   b.anchor('seat.driver', SEATS[0]!.position);
   b.collideBox(W, 0.14, L, { y: 0 });
 }
