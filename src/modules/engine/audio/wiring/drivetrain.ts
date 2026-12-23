@@ -13,13 +13,13 @@ export interface Drive { rpm: number; load: number }
  * Crank speed and load of a vehicle. Physics gives the true numbers for vehicles it simulates; traffic that is moved on
  * rails has none, so they are worked out from its speed as if an average driver changed gears.
  */
-export function drive(v: Pick<Vehicle, 'def' | 'rpm' | 'speed' | 'controls'>, acceleration: number, out: Drive): Drive {
+export function drive(v: Pick<Vehicle, 'def' | 'rpm' | 'speed' | 'controls' | 'load'>, acceleration: number, out: Drive): Drive {
   const engine = v.def.sound.engine, spec = ENGINES[engine as CombustionId] as { idle: number; redline: number } | undefined;
   const [idle, top] = spec ? [spec.idle, spec.redline] : (OTHERS[engine] ?? [0, 0]);
   const c = v.controls, pedal = Math.max(Math.abs(c.throttle), c.boost, 0), speed = Math.abs(v.speed);
   const effort = clamp(0.12 + acceleration / 3.5 + (speed > 1 ? 0.12 : 0), 0, 1);
   const limit = v.def.physics.topSpeedKmh / 3.6, share = clamp(speed / Math.max(limit, 1), 0, 1);
-  out.load = pedal > 0.02 ? pedal : speed > 0.5 ? effort : 0;
+  out.load = v.load ?? (pedal > 0.02 ? pedal : speed > 0.5 ? effort : 0);
   if (engine === 'rotor') {
     out.rpm = top;
     out.load = clamp(0.35 + 0.65 * Math.max(c.collective, 0) + 0.2 * share, 0, 1);

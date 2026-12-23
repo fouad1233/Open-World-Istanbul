@@ -9,7 +9,7 @@ const CRASH = { light: 400, medium: 4000, heavy: 14000 };
 const CRASH_GAP = 0.18;
 
 /** Turns what happens in the game into sounds. */
-export function listen(ctx: GameContext, audio: AudioService): Unsubscribe {
+export function listen(ctx: GameContext, audio: AudioService, ear: Readonly<Point3>): Unsubscribe {
   const crashed = new Map<number, number>();
   const ui = (id: string, volume = 1): void => void audio.play(id, { volume });
   const { events } = ctx;
@@ -19,6 +19,28 @@ export function listen(ctx: GameContext, audio: AudioService): Unsubscribe {
       const id = snow ? 'step.snow' : `step.${surface}`, opts: PlayOptions = { position: point(position), volume: running ? 1.5 : 0.85, rate: running ? 1.06 : 1, inside: true };
       audio.play(audio.has(id) ? id : 'step.asphalt', opts);
       if (running) audio.play('body.cloth', { ...opts, volume: 0.8 });
+    }),
+    events.on('player:jumped', ({ position }) => audio.play('body.jump', { position: point(position) })),
+    events.on('player:landed', ({ position, speed, surface }) => {
+      if (speed < 2) return;
+      const at = point(position), volume = clamp(speed / 6, 0.4, 1.6), id = `step.${surface}`;
+      audio.play('body.land', { position: at, volume });
+      if (audio.has(id)) audio.play(id, { position: at, volume: volume * 1.4 });
+    }),
+    events.on('player:water', ({ inside, position, speed }) => {
+      if (inside) audio.play('body.splash', { position: point(position), volume: clamp(Math.abs(speed) / 7, 0.25, 1.4) });
+      else audio.play('body.swim', { position: point(position) });
+    }),
+    events.on('player:parachute', ({ open }) => {
+      if (open) audio.play('body.parachute');
+    }),
+    events.on('player:boarding', ({ phase }) => {
+      if (phase === 'enter' || phase === 'steal') audio.play('vehicle.door-open');
+    }),
+    // The environment has already waited for the sound to arrive. Only the direction is left to us.
+    events.on('env:thunder', ({ position: [x, y, z], strength }) => {
+      const dx = x - ear.x, dy = y - ear.y, dz = z - ear.z, near = 25 / Math.max(1, Math.hypot(dx, dy, dz));
+      audio.play('weather.thunder', { position: { x: ear.x + dx * near, y: ear.y + dy * near, z: ear.z + dz * near }, volume: strength ** 0.7, rate: 0.75 + 0.3 * strength });
     }),
     events.on('player:damaged', ({ info }) => {
       if (info.type === 'fall') audio.play('body.fall', { volume: clamp(info.amount / 40, 0.4, 1.3) });
@@ -37,10 +59,10 @@ export function listen(ctx: GameContext, audio: AudioService): Unsubscribe {
       if (kind === 'heavy') audio.play('crash.glass', { position, volume: 0.7 });
     }),
     events.on('vehicle:exploded', ({ vehicle }) => {
-      const p = vehicle.position, ear = ctx.services.tryGet('player')?.position;
+      const p = vehicle.position;
       audio.play('weapon.explosion', { position: { x: p.x, y: p.y, z: p.z } });
       // Ears need a moment after a blast.
-      if (ear && Math.hypot(ear.x - p.x, ear.z - p.z) < 40) for (const bus of ['ambience', 'music', 'engine'] as const) audio.duck(bus, 0.75, 1.2);
+      if (Math.hypot(ear.x - p.x, ear.z - p.z) < 40) for (const bus of ['ambience', 'music', 'engine'] as const) audio.duck(bus, 0.75, 1.2);
     }),
     events.on('vehicle:entered', ({ vehicle }) => audio.play(door(vehicle.def.class), { position: vehicle.position })),
     events.on('vehicle:left', ({ vehicle }) => audio.play(door(vehicle.def.class), { position: vehicle.position })),

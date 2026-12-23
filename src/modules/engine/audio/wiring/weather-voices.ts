@@ -16,7 +16,7 @@ export class WeatherVoices {
 
   /** `roof`: a car roof over the head. `height`: metres above the ground. */
   update(dt: number, env: EnvironmentService | undefined, at: { roof: boolean; indoors: boolean; underWater: boolean; height: number }): void {
-    this.#rain += ((RAIN[env?.weather ?? 'clear'] ?? 0) - this.#rain) * Math.min(1, dt * 0.4);
+    this.#rain += ((env?.rain ?? RAIN[env?.weather ?? 'clear'] ?? 0) - this.#rain) * Math.min(1, dt * 0.4);
     const rain = this.#rain > 0.02 && !at.underWater ? this.#rain : 0;
     this.#set('weather.rain', rain * (at.roof ? 0.6 : 1), { inside: false });
     this.#set('weather.rain-roof', at.roof ? rain : 0, { inside: true });

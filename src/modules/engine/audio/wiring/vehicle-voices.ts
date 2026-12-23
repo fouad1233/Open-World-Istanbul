@@ -32,6 +32,8 @@ class VehicleVoice {
   #surface = 0;
   #surfaceIn = 0;
   #pressure = 0;
+  #clock = 0;
+  #wet = false;
   #engine = false;
 
   constructor(v: Vehicle, audio: AudioService, own: boolean) {
@@ -65,7 +67,9 @@ class VehicleVoice {
     // The bow wave: the same rush as a tyre in deep water.
     if (type === 'boat') this.#loop('tyres', 'tyre.roll', speed > 1.2, { speed, surface: WATER });
     this.#loop('wind', 'wind.speed', own && speed > 9 && type !== 'rail', { speed: speed * (v.def.kind === 'bike' ? 1.25 : 1) });
-    this.#loop('horn', `horn.${s.horn}`, v.controls.horn && s.horn !== 'none');
+    // The alarm is the horn, half a second on, half a second off.
+    this.#clock += dt;
+    this.#loop('horn', `horn.${s.horn}`, s.horn !== 'none' && (v.controls.horn || (!!v.alarm && this.#clock % 1 < 0.5)));
     this.#loop('siren', `siren.${s.siren}`, v.siren && !!s.siren);
   }
 
@@ -73,16 +77,21 @@ class VehicleVoice {
     const v = this.#v, p = v.position, vel = v.velocity;
     if ((this.#surfaceIn -= dt) <= 0) {
       this.#surfaceIn = 0.15;
-      this.#surface = Math.max(0, SURFACE_SOUND_ORDER.indexOf(w.world?.surfaceType(p.x, p.z) ?? 'asphalt'));
+      this.#surface = Math.max(0, SURFACE_SOUND_ORDER.indexOf(v.wheels?.find((x) => x.grounded)?.surface ?? w.world?.surfaceType(p.x, p.z) ?? 'asphalt'));
     }
-    // Aloft there is no tyre noise.
-    const grounded = Math.abs(vel.y) < 6;
+    // Aloft there is no tyre noise. Vehicles without simulated wheels tell it by falling.
+    const grounded = v.wheels ? v.wheels.some((x) => x.grounded) : Math.abs(vel.y) < 6;
     this.#loop('tyres', 'tyre.roll', speed > 1.2 && grounded, { speed, surface: this.#surface, wet: w.environment?.wetness ?? 0 });
-    // Sideways speed of the body: `right` is (cos yaw, -sin yaw) for a model that looks along -Z.
+    // Without a tyre model: sideways speed of the body; `right` is (cos yaw, -sin yaw) for a model that looks along -Z.
     const side = Math.abs(vel.x * Math.cos(v.yaw) - vel.z * Math.sin(v.yaw)), locked = v.controls.handbrake > 0.5 || (v.controls.brake > 0.9 && this.#acceleration < -7);
-    const slip = grounded && v.def.kind !== 'bicycle' ? clamp((side - 1.6) / 6, 0, 1) + (locked && speed > 5 ? 0.55 : 0) : 0;
+    const slip = v.skid ?? (grounded && v.def.kind !== 'bicycle' ? clamp((side - 1.6) / 6, 0, 1) + (locked && speed > 5 ? 0.55 : 0) : 0);
     this.#slip += (Math.min(1, slip) - this.#slip) * Math.min(1, dt * (slip > this.#slip ? 18 : 8));
     this.#loop('skid', 'tyre.skid', this.#slip > 0.12, { slip: this.#slip, surface: this.#surface });
+
+    this.#loop('indicator', 'vehicle.indicator', this.#own && !!v.indicators && v.indicators !== 'off');
+    const under = (v.submerged ?? 0) > 0.1;
+    if (under && !this.#wet) this.#once('body.splash', 2);
+    this.#wet = under;
 
     const heavy = HEAVY.has(v.def.class);
     this.#loop('beep', 'vehicle.reverse-beep', heavy && v.engineOn && v.speed < -0.4);
@@ -109,8 +118,8 @@ class VehicleVoice {
     return this.#own ? { inside: true } : { position: this.#v.position };
   }
 
-  #once(id: string): void {
-    this.#audio.play(id, this.#options());
+  #once(id: string, volume = 1): void {
+    this.#audio.play(id, { ...this.#options(), volume });
   }
 
   #loop(slot: string, id: string, on: boolean, params?: Record<string, number>): void {

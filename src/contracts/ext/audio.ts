@@ -2,10 +2,10 @@
  * Every sound the `audio` module knows by itself: `ctx.services.tryGet('audio')?.play('animal.gull', { position })`.
  *
  * Played automatically, do NOT play these yourself: everything of a running `Vehicle` (engine, tyres, wind, skid, horn, siren,
- * reversing beeper, doors, gear changes, crash, explosion), `player:footstep`, rain, wind and underwater, money, mission
- * results, wanted stars, collectibles. The module listens to the events and to the services.
+ * alarm, indicators, reversing beeper, doors, gear changes, crash, explosion), `player:footstep`, jumping, landing, diving in,
+ * rain, wind, thunder, underwater, money, mission results, wanted stars, collectibles. The module listens to events and services.
  *
- * Play these yourself: animals, people, cooking, water at a quay, weapons, thunder, interface clicks, activities.
+ * Play these yourself: animals, people, cooking, water at a quay, weapons, interface clicks, activities.
  *
  * "loop" sounds are endless: keep the handle and call `stop(fade)`. The others end by themselves.
  * Every loop understands `setParam('intensity', 0..1)`.

@@ -48,7 +48,7 @@ export default {
       ctx.events.on('settings:changed', volumes),
       ctx.events.on('game:paused', ({ paused }) => stage.pause(paused)),
       ctx.events.on('vehicle:despawned', ({ vehicle }) => vehicles.drop(vehicle)),
-      listen(ctx, stage),
+      listen(ctx, stage, stage.ear),
       ctx.debug.value('Audio', 'voices / sounds', () => `${stage.stats.voices} / ${stage.stats.sounds}`),
       ctx.debug.value('Audio', 'space', () => `${stage.stats.space}${surroundings.underWater ? ', under water' : ''}`),
       ctx.debug.value('Audio', 'drawn sounds (MB)', () => stage.stats.megabytes.toFixed(1)),

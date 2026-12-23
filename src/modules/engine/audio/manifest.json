@@ -6,7 +6,7 @@
   "provides": ["audio"],
   "optional": ["jobs", "render", "camera", "world", "roads", "water", "environment", "interiors", "player", "vehicles"],
   "listens": [
-    "settings:changed", "game:paused", "player:footstep", "player:damaged", "player:died", "vehicle:crash", "vehicle:exploded", "vehicle:entered", "vehicle:left",
+    "settings:changed", "game:paused", "player:footstep", "player:damaged", "player:died", "player:jumped", "player:landed", "player:water", "player:parachute", "player:boarding", "env:thunder", "vehicle:crash", "vehicle:exploded", "vehicle:entered", "vehicle:left",
     "vehicle:despawned", "economy:changed", "collectible:found", "mission:ended", "wanted:changed", "cheat:used", "ui:title"
   ],
   "order": 60

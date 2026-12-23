@@ -13,6 +13,7 @@ flowchart LR
 
 - Every service is optional; what is missing makes no sound.
 - A vehicle gets voices within 220 m (aircraft, ships and trains 2.5 km). The player's own vehicle is played without position.
-- Skid comes from the sideways speed of the body, so it works for every controller.
+- Skid is `vehicle.skid` of the tyre model; vehicles without one squeal when their body moves sideways.
 - The street test sends 16 rays (one per frame) to the building footprints: walls on opposite sides make a canyon.
-- Thunder, animals and people are not placed here: `weather.thunder` belongs to whoever draws the lightning, the rest to the ambience module.
+- Thunder comes with `env:thunder`; the environment has already waited for the sound to travel.
+- Animals, people and waves are not placed here: their own modules do that.

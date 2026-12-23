@@ -11,7 +11,7 @@ export interface PlayOptions extends SoundOptions {
 }
 
 /** What walls or a car body do to sounds from outside. */
-export interface Muffle { gain: number; cutoff: number; /** Metres around the listener that are inside. */ near: number }
+export interface Muffle { gain: number; /** Gain of the ambience bus. */ ambience: number; cutoff: number; /** Metres around the listener that are inside. */ near: number }
 
 type Voice = ReturnType<SynthFactory>;
 interface Chain { level: GainNode; tone: BiquadFilterNode | null; pan: StereoPannerNode | null; send: GainNode | null; voice: Voice; freeAt: number }
@@ -130,7 +130,7 @@ export class Sound implements SoundHandle, Candidate {
       heard.cutoff = 20000;
     }
     if (muffle && this.world && !this.inside && (!this.#at || heard.distance > muffle.near)) {
-      heard.gain *= muffle.gain;
+      heard.gain *= this.bus === 'ambience' ? muffle.ambience : muffle.gain;
       heard.cutoff = Math.min(heard.cutoff, muffle.cutoff);
     }
     const gain = heard.gain * this.#volume;

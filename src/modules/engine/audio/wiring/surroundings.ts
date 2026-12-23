@@ -16,8 +16,9 @@ export interface SurroundingServices {
 const RAYS = 16, STEPS = [6, 11, 17, 24] as const;
 /** One ray per frame: a full look around takes a quarter of a second. */
 const BIG_ROOMS = /mosque|church|station|metro|hall|terminal|museum|stadium|bazaar|cistern/;
-const IN_CAR: Muffle = { gain: 0.55, cutoff: 1900, near: 0 };
-const INDOORS: Muffle = { gain: 0.3, cutoff: 700, near: 16 };
+const IN_CAR: Muffle = { gain: 0.55, ambience: 0.55, cutoff: 1900, near: 0 };
+// The interiors module turns the ambience bus down itself: it knows whether the door is open.
+const INDOORS: Muffle = { gain: 0.3, ambience: 1, cutoff: 700, near: 16 };
 
 /** Looks around the listener and says what the place does to sound. */
 export class Surroundings {
