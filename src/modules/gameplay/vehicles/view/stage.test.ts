@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { InstancedMesh, SkinnedMesh, Vector3, type Mesh, type Object3D } from 'three/webgpu';
+import { classMaterial } from '@kit/render/index.ts';
 import type { VehicleActor } from '../actor.ts';
 import { openYard, type TestYard } from '../yard.ts';
+
+const bodyOf = (a: VehicleActor): SkinnedMesh => drawn(a.model.root).find((m) => m.name !== 'lamps' && m.material !== classMaterial('glass')) as SkinnedMesh;
+const points = (m: Mesh): Float32Array => (m.geometry.getAttribute('position').array as Float32Array).slice();
+const difference = (a: Float32Array, b: Float32Array): number => a.reduce((most, x, i) => Math.max(most, Math.abs(x - b[i]!)), 0);
 
 let yard: TestYard, v: VehicleActor;
 beforeEach(async () => {
@@ -42,5 +47,54 @@ describe('stage', () => {
     yard.run(0.2);
     expect(yard.stage!.counts).toEqual([0, 0, 0, 1]);
     expect(drawn(yard.scene).filter((m) => (m as InstancedMesh).count !== 0)).toHaveLength(0);
+  });
+
+  it('a blow bends this copy only, and repair takes it back', async () => {
+    const twin = await yard.vehicles.spawn('sedan', { position: [6, 0, 0], yaw: 0, mode: 'parked' });
+    yard.run(0.1);
+    const before = points(bodyOf(v)), other = points(bodyOf(twin));
+    yard.stage!.dent(v, { at: { x: 0.4, y: 0.6, z: -2.2 }, way: { x: 0, y: 0, z: 1 }, force: 12 });
+    const deep = difference(before, points(bodyOf(v)));
+    expect(deep).toBeGreaterThan(0.05);
+    expect(deep).toBeLessThan(0.35);
+    expect(difference(other, points(bodyOf(twin)))).toBe(0);
+    v.repair();
+    yard.run(0.1);
+    expect(difference(before, points(bodyOf(v)))).toBe(0);
+  });
+
+  it('a hard blow at the side tears the door off, which then lies in the street', () => {
+    const count = (): number => yard.scene.children.length;
+    yard.run(0.1);
+    const n = count();
+    yard.stage!.dent(v, { at: { x: -0.9, y: 0.6, z: -0.2 }, way: { x: 1, y: 0, z: 0 }, force: 16 });
+    expect(v.doors.isGone('door.fl')).toBe(true);
+    expect(v.model.node('door.fl')!.visible).toBe(false);
+    yard.run(1.5);
+    expect(count()).toBe(n + 1);
+    // Gone after half a minute.
+    yard.run(32, undefined, 20);
+    expect(count()).toBe(n);
+  });
+
+  it('an explosion leaves a black wreck without glass and lamps', () => {
+    v.lights = 'high';
+    yard.run(0.1);
+    v.explode();
+    yard.run(1);
+    const glass = v.model.node('glass');
+    expect(glass?.visible).toBe(false);
+    const lamps = drawn(v.model.root).find((m) => m.name === 'lamps')!, [a, b] = lamps.userData.lamps;
+    expect(a.length() + b.length()).toBe(0);
+    v.repair();
+    yard.run(0.1);
+    expect(glass?.visible).toBe(true);
+    expect(a.x).toBeGreaterThan(0);
+  });
+
+  it('gives everything back', () => {
+    yard.vehicles.despawn(v);
+    yard.run(0.1);
+    expect(drawn(yard.scene)).toHaveLength(0);
   });
 });
