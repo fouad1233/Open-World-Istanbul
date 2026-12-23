@@ -59,7 +59,7 @@ export function carPark(b: ModelBuilderApi, o: CarParkSpec = {}): ParkingBay[] {
   // Stair tower with the big P.
   b.at(w / 2 - 3, 0, -d / 2 - 1.8, () => {
     b.mat('metal-painted', accent).box(6, top + 4.5, 3.6, { skip: 'b' }).collideBox(6, top + 4.5, 3.6);
-    if (b.lod < 2) b.mat('window').box(1.4, top + 1, 0.1, { x: -1.8, y: 0.4, z: -1.82 }).mat('lamp', '#ffffff').at(1, top + 0.6, -1.82, () => b.text('P', 3, { depth: 0.15, weight: 0.55 }));
+    if (b.lod < 2) b.mat('window').box(1.4, top + 1, 0.1, { x: -1.8, y: 0.4, z: -1.82 }).mat('lamp', '#ffffff').at(1, top + 0.6, -1.82, () => b.text('P', 3, { depth: 0.15 }));
   });
   if (b.lod === 2) return bays;
   b.sign('KATLI OTOPARK', 12, 1.1, { y: storey - 0.28, z: -d / 2 - 0.16, background: accent, color: '#ffffff', glow: 1 });

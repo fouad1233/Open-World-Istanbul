@@ -1,5 +1,6 @@
 import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
 import { brighter, skin, type FacadeSpec } from './facades.ts';
+import { triangulate } from '../model/geometry2d.ts';
 import { extent, grow } from './plans.ts';
 import { aviationLight, roofPlant } from './roof.ts';
 import { belt, patch, rear, Sheet, Shell, upright, type Face } from './shell.ts';
@@ -69,7 +70,9 @@ export function crown(b: ModelBuilderApi, shell: Shell, y: number, spec: CrownSp
     case 'slope': {
       const { d, z } = extent(shell.ring(y)), top = (p: Vec3): number => y + 1 + ((p[2] - z) / d + 0.5) * (h - 1);
       wall(b, shell, shell.faces, y, top, facade, true);
-      b.mat('chrome', facade.glass).polygon(shell.ring(y).map(([px, pz]): Vec3 => [px, top([px, 0, pz]), pz]));
+      const ring = shell.ring(y), n = facing([0, top([0, 0, z]), z], [-1, top([0, 0, z]), z], [0, top([0, 0, z + 1]), z + 1]);
+      // Glass from the dark part of the texture: the roof does not light up like a storey.
+      b.mat('curtain-wall', brighter(facade.glass, 1.75)).mesh(ring.flatMap(([px, pz]) => [px, top([px, 0, pz]), pz]), triangulate(ring).reverse(), { normals: ring.flatMap(() => n), uvs: ring.flatMap(([px]) => [px, 0.4]) });
       if (b.detail) glazingBars(b, shell.ring(y), (px, pz) => top([px, 0, pz]), facade.pane * 2);
       if (glow && b.lod < 2) {
         const p = shell.ring(y, 0.1).map(([px, pz]): Vec3 => [px, top([px, 0, pz]) + 0.05, pz]);

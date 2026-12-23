@@ -60,13 +60,13 @@ const ALU = '#c3c9cd', DARK = '#3a4248';
 /** Ready-made facades; change single values with `facade: { ...FACADES.fins, glass: '#456' }`. */
 export const FACADES = {
   /** Smooth unitised glass with thin mullions: most towers of Levent and Maslak. */
-  unitised: { pane: 1.5, glass: '#6f93ab', sill: 0.9, uprights: { every: 1, w: 0.06, d: 0.09, mat: 'metal-painted', tint: DARK }, rooms: [2, 9], night: 0.3 },
+  unitised: { pane: 1.5, glass: '#788f9c', sill: 0.9, uprights: { every: 1, w: 0.06, d: 0.09, mat: 'metal-painted', tint: DARK }, rooms: [2, 9], night: 0.3 },
   /** Ribbons of glass between metal parapets that run around the house. */
-  bands: { pane: 1.5, glass: '#5b7e96', sill: 0, belts: { h: 1.25, d: 0.22, mat: 'metal-painted', tint: '#b9c1c6' }, uprights: { every: 1, w: 0.06, d: 0.05, mat: 'metal-painted', tint: DARK }, rooms: [2, 8], night: 0.3 },
+  bands: { pane: 1.5, glass: '#647b88', sill: 0, belts: { h: 1.25, d: 0.22, mat: 'metal-painted', tint: '#b9c1c6' }, uprights: { every: 1, w: 0.06, d: 0.05, mat: 'metal-painted', tint: DARK }, rooms: [2, 8], night: 0.3 },
   /** Deep bright fins from the ground to the top. */
-  fins: { pane: 1.5, glass: '#557a94', sill: 0.7, uprights: { every: 1, w: 0.12, d: 0.45, mat: 'metal-painted', tint: ALU }, belts: { h: 0.18, d: 0.12, mat: 'metal-painted', tint: DARK }, rooms: [2, 8], night: 0.3 },
+  fins: { pane: 1.5, glass: '#5b7584', sill: 0.7, uprights: { every: 1, w: 0.12, d: 0.45, mat: 'metal-painted', tint: ALU }, belts: { h: 0.18, d: 0.12, mat: 'metal-painted', tint: DARK }, rooms: [2, 8], night: 0.3 },
   /** Clear glass skin with a winter garden behind it and a gangway at every slab. */
-  double: { pane: 1.5, glass: '#7c98a5', sill: 0.5, veil: 1.1, belts: { h: 0.35, d: 1.05, mat: 'metal-painted', tint: '#d5d9da' }, rooms: [2, 5], night: 0.34 },
+  double: { pane: 1.5, glass: '#86999f', sill: 0.5, veil: 1.1, belts: { h: 0.35, d: 1.05, mat: 'metal-painted', tint: '#d5d9da' }, rooms: [2, 5], night: 0.34 },
   /** Stone piers and lintels around deep windows. */
   grid: { pane: 1.5, glass: '#4d6673', sill: 0, uprights: { every: 2, w: 0.7, d: 0.4, mat: 'travertine', tint: '#d8cdb8' }, belts: { h: 0.8, d: 0.4, mat: 'travertine', tint: '#d8cdb8' }, rooms: [2, 2], night: 0.34 },
   /** Residence tower: floor-high glass and long balconies with glass railings. */
@@ -122,22 +122,29 @@ export function skin(b: ModelBuilderApi, shell: Shell, floors: readonly Floor[],
     const quiet = b.random() < 1 - spec.night / LIT;
     for (const f of faces) {
       const panes = panesOf(f, spec), step = f.length / panes;
+      if (far) {
+        // One piece per side: a pane of the texture stands for three real ones and two storeys, so nothing is smaller than a pixel.
+        const rows = Math.max(1, Math.round(group / 2)) * STOREY;
+        patch(quiet ? dark : glass, shell, f, 0, f.length, y0, y1, 0, quiet ? [0, 0.04, f.length, SILL - 0.04] : [0, 0, Math.max(1, Math.round(panes / 3)) * PANE, rows]);
+        if (spec.belts) belt(trim, shell, f, y0 + (spec.belts.y ?? 0), cover, spec.belts.d, { thin: true });
+        continue;
+      }
       if (foot > 0) patch(dark, shell, f, 0, f.length, y0, y0 + foot, 0, [0, 0.03, panes * PANE, SILL - 0.04]);
       for (let at = 0; at < panes;) {
-        const count = far ? Math.max(4, Math.ceil(panes / 4)) : Math.round(b.random(spec.rooms[0], spec.rooms[1]));
+        const count = Math.round(b.random(spec.rooms[0], spec.rooms[1]));
         // No scraps at the end of a face.
         const end = at + count + spec.rooms[0] > panes ? panes : at + count;
         const column = Math.floor(b.random(0, 4)), row = Math.floor(b.random(0, 2)) * STOREY;
         const [s0, s1, low] = [at * step, end * step, y0 + (foot || cover * (spec.belts?.y ? 0 : 0.98))];
         if (quiet) patch(dark, shell, f, s0, s1, low, y1, 0, [at * PANE + 0.05, 0.04, end * PANE - 0.05, SILL - 0.04]);
         else {
-          const single = far || end - at === 1 || b.random() < 0.6;
+          const single = end - at === 1 || b.random() < 0.6;
           const left = single ? column * PANE + 0.05 : at * PANE, right = single ? left + PANE - 0.1 : end * PANE;
           patch(glass, shell, f, s0, s1, low, y1, 0, [left, row + SILL + 0.06, right, row + STOREY - 0.05]);
         }
         at = end;
       }
-      if (spec.belts) belt(trim, shell, f, y0 + (spec.belts.y ?? 0), cover, spec.belts.d, { thin: far });
+      if (spec.belts) belt(trim, shell, f, y0 + (spec.belts.y ?? 0), cover, spec.belts.d);
     }
     if (spec.balconies && !far) balconies(b, shell, faces, storeys[n]!, n, spec, spec.balconies);
   }

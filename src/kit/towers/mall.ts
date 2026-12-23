@@ -4,7 +4,7 @@ import { glassDome, glassRoof } from './glass-roofs.ts';
 import { revolvingDoor } from './lobby.ts';
 import { rectPlan } from './plans.ts';
 import { roofPlant } from './roof.ts';
-import { belt, patch, rear, Sheet, Shell } from './shell.ts';
+import { belt, patch, rear, Sheet, Shell, windows } from './shell.ts';
 
 export interface MallSpec {
   w?: number;
@@ -31,12 +31,12 @@ export function shoppingMall(b: ModelBuilderApi, o: MallSpec = {}): void {
   // Shop windows on the front and both sides, always lit; the back is closed.
   const glass = new Sheet(), bars = new Sheet();
   for (const f of shell.faces.filter((q) => Math.cos(q.heading) > -0.5)) {
-    belt(glass, shell, f, 0.35, low - 1.3, 0.02, { thin: true });
+    windows(glass, shell, f, b.detail ? 9 : 6, 0.35, low - 0.95, 0.02);
     if (b.lod < 2) for (let s = 0; s <= f.length + 0.01; s += f.length / Math.round(f.length / 3)) belt(bars, shell, f, 0, low, 0.12, { from: Math.max(0, Math.min(s, f.length) - 0.06), to: Math.min(f.length, s + 0.06) });
     belt(bars, shell, f, low - 0.95, 0.95, 0.6);
     belt(bars, shell, f, 0, 0.35, 0.12);
   }
-  b.mat(b.lod === 0 ? 'glass' : 'glass-lit', b.lod === 0 ? '#a9c6cc' : '#fff0d6');
+  b.mat(b.lod === 0 ? 'glass' : 'window', b.lod === 0 ? '#a9c6cc' : '#5d737c');
   glass.draw(b);
   if (b.detail) displays(b, shell, low - 1);
   b.mat('metal-painted', colors[2]);
@@ -147,8 +147,8 @@ export function atriumEntrance(b: ModelBuilderApi, o: AtriumSpec = {}): void {
     return [-t * w, -d * (1 - (2 * t) ** 2 * 0.75)];
   });
   const at = (i: number, y: number, out = 0): Vec3 => [bow[i]![0], y, bow[i]![1] - out], open = (i: number): boolean => Math.abs(i + 0.5 - n / 2) < 1.2;
-  b.mat(b.lod === 0 ? 'glass' : 'glass-lit', b.lod === 0 ? '#a9c6cc' : '#ffe0ac');
-  const rows = b.detail ? 6 : 1;
+  b.mat(b.lod === 0 ? 'glass' : 'window', b.lod === 0 ? '#a9c6cc' : '#7d969e');
+  const rows = [6, 4, 1][b.lod]!;
   for (let i = 0; i < n; i++) for (let r = 0; r < rows; r++) {
     const y0 = b.detail && r === 0 && open(i) ? 3.4 : (h * r) / rows, y1 = (h * (r + 1)) / rows;
     b.quad(at(i, y0), at(i + 1, y0), at(i + 1, y1), at(i, y1));
@@ -171,6 +171,9 @@ export function atriumEntrance(b: ModelBuilderApi, o: AtriumSpec = {}): void {
   if (b.detail) {
     b.mat('granite', '#c2bdb3').polygon([...bow.map(([x, z]): Vec3 => [x, 0.03, z]), [-w / 2, 0.03, 0], [w / 2, 0.03, 0]]);
     b.mat('stucco-white').box(w, h, 0.1, { z: -0.05 });
+    // Galleries with lit shops seen through the front.
+    const shops = Math.floor(w / 5), tints = ['#ffe2b0', '#ffd08c', '#f4ead8', '#ffb98a', '#d9e8f2'];
+    for (let y = 0.1; y < h - 3; y += 5) for (let i = 0; i < shops; i++) b.mat('glass-lit', tints[Math.floor(b.random(0, 5))]).box(w / shops - 0.7, 3.1, 0.06, { x: ((i + 0.5) / shops - 0.5) * w, y: y + 0.4, z: -0.12, skip: 'k' });
     for (let y = 5; y < h - 3; y += 5) b.mat('stucco-white').box(w - 1, 0.5, 2.2, { y, z: -1.1 }).mat('lamp', '#ffe9c4').box(w - 1, 0.1, 0.05, { y: y + 0.1, z: -2.23 }).mat('glass', '#a9c6cc').box(w - 1, 1.1, 0.04, { y: y + 0.5, z: -2.1 });
     for (const x of [-1.6, 1.6]) b.at(x, 0, -d + 0.05, () => revolvingDoor(b, { r: 1.3, h: 2.8 }));
     b.light([0, 6, -d / 2], { color: '#ffe2b6', intensity: 420, range: 26, when: 'night' }).light([0, 3.8, -d - 2], { color: '#ffecd0', intensity: 220, range: 18, when: 'night' });

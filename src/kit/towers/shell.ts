@@ -126,6 +126,12 @@ export function patch(sheet: Sheet, shell: Shell, f: Face, s0: number, s1: numbe
   }
 }
 
+/** Whole face as separate windows of about `w` metres, so each of them can be lit or dark at night. */
+export function windows(sheet: Sheet, shell: Shell, f: Face, w: number, y0: number, y1: number, out = 0): void {
+  const n = Math.max(1, Math.round(f.length / w));
+  for (let i = 0; i < n; i++) patch(sheet, shell, f, (i / n) * f.length, ((i + 1) / n) * f.length, y0, y1, out, [0, 0, f.length / n, y1 - y0]);
+}
+
 /** Belt around a shell: front, top and underside of a slab edge. `from`..`to` in metres limits it to a part of the face, `thin` draws the front only. */
 export function belt(sheet: Sheet, shell: Shell, f: Face, y: number, h: number, d: number, opts: { from?: number; to?: number; inner?: number; thin?: boolean } = {}): void {
   const { from = 0, to = f.length, inner = 0, thin = false } = opts;

@@ -8,7 +8,7 @@ export interface GlassRoofSpec {
   /** Height of the middle above the edges. */
   rise?: number;
   kind?: 'barrel' | 'ridge' | 'shed';
-  /** Colour of the light inside at night; `none` for a roof over an open space. */
+  /** Colour of the lamps under the roof. */
   glow?: string;
 }
 
@@ -21,7 +21,7 @@ export function glassRoof(b: ModelBuilderApi, o: GlassRoofSpec = {}): void {
     if (kind === 'barrel') return [x, rise * (1 - (x / half) ** 2)];
     return [x, kind === 'ridge' ? rise * (1 - Math.abs(x) / half) : (rise * i) / steps];
   });
-  b.mat(b.lod === 0 ? 'glass' : 'glass-lit', b.lod === 0 ? '#a9c6cc' : glow);
+  b.mat(b.lod === 0 ? 'glass' : 'window', b.lod === 0 ? '#a9c6cc' : '#7d969e');
   for (let i = 0; i < steps; i++) {
     const [p, q] = [curve[i]!, curve[i + 1]!];
     b.quad([p[0], p[1], l / 2], [q[0], q[1], l / 2], [q[0], q[1], -l / 2], [p[0], p[1], -l / 2]);
@@ -43,10 +43,10 @@ export function glassRoof(b: ModelBuilderApi, o: GlassRoofSpec = {}): void {
 }
 
 /** Flat star-shaped glass dome over a round or square court. */
-export function glassDome(b: ModelBuilderApi, o: { r?: number; rise?: number; glow?: string } = {}): void {
-  const { r = 9, rise = r * 0.45, glow = '#ffe0ac' } = o;
+export function glassDome(b: ModelBuilderApi, o: { r?: number; rise?: number } = {}): void {
+  const { r = 9, rise = r * 0.45 } = o;
   b.mat('metal-painted', '#e4e7e7').cylinder(r + 0.3, 0.6, { segments: 32, caps: false });
-  b.mat(b.lod === 0 ? 'glass' : 'glass-lit', b.lod === 0 ? '#a9c6cc' : glow).at(0, 0.5, 0, () => b.dome(r, { rise, segments: 32 }));
+  b.mat(b.lod === 0 ? 'glass' : 'window', b.lod === 0 ? '#a9c6cc' : '#7d969e').at(0, 0.5, 0, () => b.dome(r, { rise, segments: 32 }));
   if (b.lod === 2) return;
   const n = b.detail ? 16 : 8, rings = b.detail ? 5 : 3;
   const at = (i: number, k: number): Vec3 => {

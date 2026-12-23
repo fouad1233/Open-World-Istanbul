@@ -1,6 +1,6 @@
 import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
 import { extent, grow } from './plans.ts';
-import { belt, patch, Sheet, Shell, upright, type Face } from './shell.ts';
+import { belt, patch, Sheet, Shell, upright, windows, type Face } from './shell.ts';
 
 export interface LobbySpec {
   /** Clear height of the hall. */
@@ -36,8 +36,8 @@ export function groundHall(b: ModelBuilderApi, plan: readonly Vec2[], o: LobbySp
   const cw = size.w * core, cd = size.d * core;
   if (b.lod > 0) {
     const pane = new Sheet();
-    for (const f of shell.faces) patch(pane, shell, f, 0, f.length, 0, head, 0, [0, 0, f.length, head]);
-    b.mat('glass-lit', '#ffdca6');
+    for (const f of shell.faces) windows(pane, shell, f, b.lod === 1 ? 4.5 : 12, 0, head);
+    b.mat('window', '#5d737c');
     pane.draw(b);
   } else {
     const glass = new Sheet(), bars = new Sheet(), dark = new Sheet();

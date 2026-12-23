@@ -1,5 +1,5 @@
 import type { ModelBuilderApi, Vec3 } from '@contracts';
-import { belt, patch, Sheet, Shell, type Face } from './shell.ts';
+import { belt, patch, Sheet, Shell, windows, type Face } from './shell.ts';
 import { grow } from './plans.ts';
 
 /** Garden storeys cut into the chosen faces of a tower: recessed glass, planters with trees, glass railing, warm light under the ceiling. */
@@ -7,7 +7,7 @@ export function skyGarden(b: ModelBuilderApi, shell: Shell, faces: readonly Face
   const all = faces.length === shell.faces.length, back = new Sheet(), slab = new Sheet(), rail = new Sheet(), soil = new Sheet(), light = new Sheet();
   const trees: Array<{ x: number; y: number; z: number; ry: number; s: number }> = [], posts: Array<{ x: number; y: number; z: number }> = [];
   for (const f of faces) {
-    patch(back, shell, f, 0, f.length, y0, y1, -depth, [0, 0, f.length, y1 - y0]);
+    windows(back, shell, f, b.lod === 2 ? 12 : 4.5, y0, y1, -depth);
     belt(slab, shell, f, y0, 0.35, 0.05, { inner: -depth });
     belt(slab, shell, f, y1 - 0.45, 0.45, 0.05, { inner: -depth });
     if (!all) for (const [s, side] of [[0, 1], [f.length, -1]] as const) {
@@ -28,7 +28,7 @@ export function skyGarden(b: ModelBuilderApi, shell: Shell, faces: readonly Face
       posts.push({ x: p[0], y: p[1], z: p[2] });
     }
   }
-  b.mat('glass-lit', '#ffd394');
+  b.mat('window', '#5d737c');
   back.draw(b);
   b.mat('metal-painted', '#cfd3d4');
   slab.draw(b);

@@ -36,18 +36,19 @@ export function exhibitionHall(b: ModelBuilderApi, o: HallSpec = {}): void {
     for (const [pz, back] of [[z, false], [d / 2, true]] as const) {
       const edge = low.map((p) => move(p, pz));
       if (back) b.mat('corrugated', color).polygon([...edge].reverse());
-      else b.mat('glass-lit', '#ffe3b4').polygon(edge);
+      else b.mat('window', '#6d858e').polygon(edge);
     }
     if (b.detail) for (let pz = z - porch + 1.5; pz < z; pz += 3) b.mat('wood-dark').tube(low.map((p) => move([p[0], p[1] - 0.15, 0], pz)), 0.14, { segments: 4 });
   }
 
   // Front of glass, walls of metal panels.
-  b.mat(b.lod === 0 ? 'glass' : 'glass-lit', b.lod === 0 ? '#9fb9c1' : '#ffe3b4').quad([w / 2, 0, z], [-w / 2, 0, z], [-w / 2, h, z], [w / 2, h, z]);
+  const panes = b.lod === 1 ? bays * 5 : bays;
+  b.mat(b.lod === 0 ? 'glass' : 'window', b.lod === 0 ? '#9fb9c1' : '#6d858e').repeat(panes, [w / panes, 0, 0], () => b.quad([w / panes - w / 2, 0, z], [-w / 2, 0, z], [-w / 2, h, z], [w / panes - w / 2, h, z]));
   b.mat('corrugated', color).box(0.4, h, d, { x: w / 2 - 0.2, skip: 'tb' }).box(0.4, h, d, { x: 0.2 - w / 2, skip: 'tb' }).box(w, h, 0.4, { z: d / 2 - 0.2, skip: 'tb' });
   if (b.lod === 0) {
     // Foyer behind the glass.
     b.mat('stucco-white').box(w - 1, h + 0.2, 0.3, { z: z + 14 }).mat('terrazzo').box(w - 1, 0.04, 14, { z: z + 7 });
-    b.mat('metal-painted', accent).box(w - 1, 2, 0.1, { y: 5, z: z + 13.8 });
+    b.mat('metal-painted', accent).box(w - 1, 2, 0.1, { y: 5, z: z + 13.8 }).mat('glass-lit', '#ffd9a0').box(w - 1, h - 8, 0.06, { y: 7.4, z: z + 13.8 });
     for (let k = 0; k < bays; k++) b.mat('black').box(4, 3.2, 0.1, { x: -w / 2 + (k + 0.5) * bay, z: z + 13.8 });
     b.mat('lamp', '#fff0d4').repeat(Math.floor(w / 6), [6, 0, 0], () => b.box(0.3, 0.1, 14, { x: 3 - w / 2, y: h - 0.6, z: z + 7 }));
   }
