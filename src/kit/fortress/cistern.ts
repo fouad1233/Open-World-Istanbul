@@ -61,16 +61,17 @@ export function cistern(b: ModelBuilderApi, o: CisternOptions = {}): void {
     if (water > 0) {
       // Still water in the dark is a mirror: real mirror images, darker, cost less than a reflection pass and are right from every angle.
       if (mirror) {
-        for (const p of spots) b.at({ x: p.x, y: water, z: p.z, s: [1, -1, 1] }, () => void b.mat('marble', '#6f6856').ao(0.6).cylinder(0.36, h - 0.9, { top: 0.33, segments: 8, caps: false }).cylinder(0.45, 0.9, { y: h - 0.9, top: 0.75, segments: 4, caps: false }));
-        for (const p of bays) b.at({ ...p, y: 2 * water - columnH, s: [1, -1, 1] }, () => groinVault(b, bay, r, 4, '#5f4a3d'));
+        for (const p of spots) b.at({ x: p.x, y: water, z: p.z, s: [1, -1, 1] }, () => void b.mat('marble', '#4c4a3e').ao(0.5).cylinder(0.36, h - 0.9, { top: 0.33, segments: 8, caps: false }).cylinder(0.45, 0.9, { y: h - 0.9, top: 0.75, segments: 4, caps: false }));
+        for (const p of bays) b.at({ ...p, y: 2 * water - columnH, s: [1, -1, 1] }, () => groinVault(b, bay, r, 4, '#46352c'));
       } else b.mat('glass-dark', '#24332f').ao(1).quad([-w / 2, water, d / 2], [w / 2, water, d / 2], [w / 2, water, -d / 2], [-w / 2, water, -d / 2]);
     }
     if (walls) {
       b.mat('brick-old', '#8c6552').ao(0.85);
       for (const [x, z, ry, l] of [[0, d / 2, 0, w], [0, -d / 2, Math.PI, w], [w / 2, 0, Math.PI / 2, d], [-w / 2, 0, -Math.PI / 2, d]] as const) b.at({ x, z, ry }, () => {
-        const low = mirror ? 2 * water - crown : -0.2;
+        const low = mirror ? water : -0.2;
+        if (mirror) b.mat('brick-old', '#3d2e27').ao(0.5).box(l, crown - water, 0.3, { z: 0.15, y: 2 * water - crown, skip: 'kbt' }).mat('stucco-white', '#3f3a30').box(l, 1.4, 0.03, { z: -0.02, y: water - 1.4, skip: 'kbt' }).mat('brick-old', '#8c6552').ao(0.85);
         b.box(l + 2.4, crown + 0.2 - low, 1.2, { z: 0.6, y: low, skip: 'b' }).collideBox(l + 2.4, crown + 0.4, 1.2, { z: 0.6 });
-        if (b.lod < 2) b.mat('stucco-white', '#8e8168').ao(0.7).box(l, water + 1.4, 0.03, { z: -0.02, skip: 'kb' }).mat('brick-old', '#8c6552').ao(0.85);
+        if (b.lod < 2) b.mat('stucco-white', '#8e8168').ao(0.7).box(l, water + 1.4 - Math.max(0, low), 0.03, { z: -0.02, y: Math.max(0, low), skip: 'kb' }).mat('brick-old', '#8c6552').ao(0.85);
       });
     }
     for (const p of spots) b.collideCylinder(0.45, columnH, p);
