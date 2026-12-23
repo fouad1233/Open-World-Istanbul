@@ -1,0 +1,12 @@
+{
+  "id": "shops",
+  "layer": "gameplay",
+  "title": { "tr": "Dükkânlar", "en": "Shops" },
+  "summary": "Every shop of the map with name, owner and opening hours; street stalls, tables outside with a waiter, buying, haggling, dealers, petrol, repair, clothes, barber, bank.",
+  "provides": ["shops"],
+  "requires": ["interaction"],
+  "optional": ["world", "ui", "input", "player", "economy", "inventory", "environment", "jobs", "models", "physics", "characters", "npcs", "spots", "audio", "vehicles", "roads", "camera", "interiors", "combat", "wanted", "map", "save", "render"],
+  "emits": ["shop:opened", "shop:bought", "shop:robbed", "seat:served", "ui:subtitle", "ui:toast", "ui:help"],
+  "listens": ["seat:order", "seat:taken", "seat:left", "inventory:changed", "economy:changed", "save:loaded", "player:damaged"],
+  "order": 60
+}
