@@ -11,6 +11,7 @@ from .surf_lines import offset, right
 from .surf_net import MAJOR, RANK, Net
 from .surf_osm import side_tags
 from .surf_paint import Paint
+from .surf_plants import Plants
 
 MARGIN = 40  # metres around a tile that can still change what lies in it
 BLOCK = 8  # tiles per block when large polygons are cut in two rounds
@@ -56,7 +57,8 @@ class Scene:
         self._walks()
         self._tracks([r for r in load("rails") if near((*r["pts"].min(0), *r["pts"].max(0)))])
         self._between()
-        self._sea(land.sea_polygons(load("coast")))
+        sea = land.sea_polygons(load("coast"))
+        self._sea(sea)
         net = self.net
         self.road_tree = shapely.STRtree(net.lines.geoms)
         self.fillet_tree = shapely.STRtree(net.fillets)
@@ -66,6 +68,7 @@ class Scene:
         lots = [(p, t) for p, c, t in zip(self.crisp.poly, self.crisp.cls, self.crisp.tag) if c == land.G["parking"] and t in ("", "surface", "street_side", "lane", "parking_space")]
         rails = [(shapely.get_coordinates(line), gauge) for line, tram, gauge in zip(self.track_line, self.track_tram, self.track_gauge) if tram]
         self.paint = Paint(net, side, signals, load("crossings"), lots, rails)
+        self.plants = Plants(net, self.paint, self.strip, load("trees"), load("tree_rows"), load("barriers"), land.Shore(sea, 350.0).near)
 
     def _lines_as_areas(self, lines: list, near) -> None:
         """Runways, taxiways and jetties that the map draws as lines."""
@@ -132,6 +135,8 @@ class Scene:
         ok[w] = True
         k = np.flatnonzero(ok[L.line] & (np.arange(len(L.xy)) < L.start[L.line + 1] - 1)) if len(w) else np.zeros(0, int)
         self.strips = np.zeros(0, object)
+        none = np.zeros(0, int)
+        self.strip = dict(mid0=np.zeros((0, 2)), mid1=np.zeros((0, 2)), way=none, other=none, gap=np.zeros(0), against=np.zeros(0, bool), s0=np.zeros(0))
         if len(k):
             a, b, way = L.xy[k], L.xy[k + 1], L.line[k]
             segs = shapely.linestrings(np.stack([a, b], 1))
@@ -158,9 +163,15 @@ class Scene:
             widest = np.where(big, np.where(against, 14.0, 7.0), np.where(against, 5.0, 0.0))
             m = (gap > 0.2) & (gap < widest)
             self.strips = shapely.polygons(np.stack([p0, p1, q1, q0, p0], 1)[m])
+            self.strip = self._middle(m & (i < j), p0, p1, q0, q1, way[i], way[j], gap, against, L.s[k[i]] + lo)
             bad = ~shapely.is_valid(self.strips)
             self.strips[bad] = shapely.convex_hull(self.strips[bad])
         self.strip_tree = shapely.STRtree(self.strips)
+
+    def _middle(self, m, p0, p1, q0, q1, way, other, gap, against, s0) -> dict:
+        """The line halfway between the kerbs, once per pair, with what lies on both sides."""
+        t = (self.net.half[way] + gap / 2) / np.maximum(self.net.half[way] + self.net.half[other] + gap, 1e-6)
+        return dict(mid0=(p0 + (q0 - p0) * t[:, None])[m], mid1=(p1 + (q1 - p1) * t[:, None])[m], way=way[m], other=other[m], gap=gap[m], against=against[m], s0=s0[m])
 
     def _sea(self, sea: np.ndarray) -> None:
         self.sea_blocks = {}

@@ -11,14 +11,13 @@ import numpy as np
 import shapely
 
 from .config import TILE
-from .surf_land import G, GREEN
+from .surf_land import GREEN, HOUSE, POND, SEA, G
 from .surf_net import MAJOR, RANK, RESIDENTIAL, SERVICE
 from .surf_scene import FOOTWAY, MARGIN, PEDESTRIAN, STEPS, Scene, clip
 
 GRID = 1 / 64
 SIMPLIFY = 0.22  # square root of the triangle area that may vanish; keeps outlines within about 0.08 m
 MIN_AREA = 0.35
-HOUSE, SEA, POND = -2, -3, -4  # faces that are not written as surfaces
 MITRE = dict(join_style="mitre", mitre_limit=2.5)
 
 
@@ -49,6 +48,7 @@ class Ground:
         net = scene.net
         w = np.sort(scene.road_tree.query(self.frame, predicate="intersects"))
         self.ways = w[net.ground[w]]
+        self.fast = w[net.street[w] & ~net.tunnel[w] & (net.cls[w] <= RANK["primary"]) & ((net.cls[w] <= RANK["trunk"]) | net.link[w])]
         self.houses = scene.houses[np.sort(scene.house_tree.query(self.frame))]
         self.built = union(self.houses)
         self.asphalt = self.cobble = self.streets = shapely.Polygon()
@@ -120,8 +120,9 @@ class Ground:
             # Up to the walls where only a narrow strip would be left between sidewalk and house.
             s = union([s, shapely.intersection(shapely.buffer(s, 1.5, quad_segs=1), shapely.buffer(self.built, 1.6, quad_segs=1, **MITRE))])
         if len(tagged):
-            # A sidewalk drawn on the map lies next to its road: no strip of earth between them.
-            s = union([s, shapely.intersection(shapely.buffer(union(tagged), 1.6, quad_segs=2), shapely.buffer(self.streets, 1.6, quad_segs=2))])
+            # A sidewalk drawn on the map belongs to its road: no strip of earth between them.
+            joined = closed(union([s, self.streets]), 3.5)
+            s = union([s, shapely.intersection(joined, shapely.buffer(union(tagged), 7.0, quad_segs=2))])
         s = shapely.difference(shapely.difference(closed(s, 0.5), self.streets), self.built)
         return opened(s, 0.3)
 

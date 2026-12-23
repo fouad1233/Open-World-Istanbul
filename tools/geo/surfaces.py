@@ -18,7 +18,8 @@ import time
 import numpy as np
 
 from owi_geo.config import CACHE, TILE, TX0, TX1, TZ0, TZ1, to_local
-from owi_geo.surf_ground import POND, Ground
+from owi_geo.surf_ground import Ground
+from owi_geo.surf_land import POND
 from owi_geo.surf_raster import ground_cells
 from owi_geo.surf_scene import Scene
 
@@ -32,7 +33,7 @@ def tile(at: tuple[int, int]) -> tuple[tuple[int, int], float]:
     surfaces = g.surfaces()
     cells = ground_cells(g, surfaces, TILE)
     marks, deck_marks = SCENE.paint.tile(g, surfaces)
-    out = dict(surfaces=surfaces, marks=marks, deck_marks=deck_marks, ground=cells, ponds=list(g.mask.get(POND, [])), trees=[], barriers=[])
+    out = dict(surfaces=surfaces, marks=marks, deck_marks=deck_marks, ground=cells, ponds=list(g.mask.get(POND, [])), trees=SCENE.plants.tile_trees(g, surfaces, cells), barriers=SCENE.plants.tile_barriers(g))
     path = OUT / f"{at[0]}_{at[1]}.pkl"
     part = path.with_suffix(f".{os.getpid()}")
     with open(part, "wb") as f:

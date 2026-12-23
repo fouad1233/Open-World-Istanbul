@@ -8,9 +8,11 @@ import shapely
 from scipy import ndimage
 
 from .config import REPO, X0, X1, Z0, Z1
+from .surf_fill import fill
 
 GROUND = [g["id"] for g in json.loads((REPO / "worlds" / "ground.json").read_text("utf-8"))]
 G = {name: i for i, name in enumerate(GROUND)}
+HOUSE, SEA, POND = -2, -3, -4  # masks: they cut other surfaces but are not written as surfaces
 
 # Land use: painted into the class raster, large areas first.
 LAND = {
@@ -27,6 +29,9 @@ LAND = {
     ("amenity", "grave_yard"): "cemetery", ("tourism", "picnic_site"): "grass", ("tourism", "camp_site"): "grass", ("tourism", "zoo"): "park", ("aeroway", "aerodrome"): "grass",
     ("historic", "archaeological_site"): "grass", ("landuse", "greenery"): "garden", ("leisure", "beach_resort"): "sand",
 }
+# Ground without a class of its own that is certainly paved: no gardens here.
+PAVED = {("landuse", "commercial"), ("landuse", "retail"), ("landuse", "military"), ("landuse", "garages"), ("amenity", "school"), ("amenity", "college"), ("amenity", "university"), ("amenity", "hospital"),
+         ("amenity", "place_of_worship"), ("landuse", "religious"), ("leisure", "marina"), ("leisure", "stadium"), ("railway", "station"), ("amenity", "ferry_terminal"), ("amenity", "police")}
 GREEN = {G[c] for c in ("grass", "garden", "park", "forest", "scrub")}
 
 # Areas with an edge you can see from above: they become polygons.
@@ -88,6 +93,10 @@ def sort_areas(records: list[dict], side: dict, road_ids: set[str]) -> tuple[Are
             if poly.area > 4:
                 land[0].append(poly)
                 land[1].append(G[LAND[key]])
+            continue
+        elif key in PAVED:
+            land[0].append(poly)
+            land[1].append(G["yard"])
             continue
         elif key[0] in ("highway", "area:highway") and key[1] not in ("elevator", "construction", "proposed", "corridor", "services", "yes", "platform"):
             cls = "road"
@@ -156,3 +165,18 @@ class BuiltUp:
         n = size // self.CELL
         j, i = int((z0 - Z0) // self.CELL), int((x0 - X0) // self.CELL)
         return self.grid[j:j + n, i:i + n]
+
+
+class Shore:
+    """Land and water within a distance of the sea, on 32 m cells."""
+
+    CELL = 32
+
+    def __init__(self, sea: np.ndarray, distance: float):
+        n = max(X1 - X0, Z1 - Z0) // self.CELL
+        small = shapely.transform(sea, lambda p: (p - (X0, Z0)) / self.CELL)
+        self.grid = ndimage.distance_transform_edt(~fill(small, 0, 0, n)) * self.CELL < distance
+
+    def near(self, p: np.ndarray) -> np.ndarray:
+        i = np.clip(((p - (X0, Z0)) // self.CELL).astype(int), 0, len(self.grid) - 1)
+        return self.grid[i[:, 1], i[:, 0]]
