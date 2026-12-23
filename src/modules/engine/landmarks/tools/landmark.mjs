@@ -5,27 +5,35 @@ import { parseArgs } from 'node:util';
 import { createServer } from 'vite';
 import { ROOT } from '../../../../../tools/lib/dev-server.mjs';
 import { Canvas } from './canvas.mjs';
+import { lint } from './lint.mjs';
 import { CityMap, smallestBox, toLatLon, toLocal } from './map.mjs';
 
 const ANGLES = { front: 0, right: 90, back: 180, left: 270, 'front-right': 35, 'back-right': 145, 'back-left': 215, 'front-left': 325 };
+const PAINT = {
+  'road tram rail runway apron parking': [168, 168, 172], 'road-cobble track': [192, 184, 172], 'sidewalk island plaza path steps pier quay': [222, 216, 204], 'grass park garden forest scrub cemetery farmland pitch-grass': [190, 210, 165],
+  'water sea': [150, 190, 215], building: [214, 204, 198],
+};
 const HELP = `node --no-warnings src/modules/engine/landmarks/tools/landmark.mjs <command>
-  near <lat,lon> [--radius 80]                buildings around a point: map id, name, size; numbers as in the picture
+  near <lat,lon> [--radius 80] [--district d]  buildings around a point: map id, name, size; numbers as in the picture;
+                                              with --district also its props, people, vehicles, places and beads
+  names <piece> [text]                        named and large buildings of a piece of pieces.json, the largest first
   fit <id> [<id> ...]                         centre, headings, size and ground of one or more footprints, ready for district.json
   plan <district>/<landmark> [--lod 1]        the model from above on the map: is the place, the heading and the clear zone right?
   views <file.ts | district/landmark> [--lod 0] [--angles front-right,back-left,front,eye-front]
+  lint <district>                             district.json: fields, words, neighbourhoods, map ids, ids of props, shops, people
 Common: -o out.png (default shots/landmark-<name>.png)`;
 const { values: o, positionals: [command, ...args] } = parseArgs({
   allowPositionals: true,
-  options: { radius: { type: 'string', default: '80' }, lod: { type: 'string' }, angles: { type: 'string', default: 'front-right,back-left,front,eye-front' }, out: { type: 'string', short: 'o' } },
+  options: { radius: { type: 'string', default: '80' }, district: { type: 'string' }, lod: { type: 'string' }, angles: { type: 'string', default: 'front-right,back-left,front,eye-front' }, out: { type: 'string', short: 'o' } },
 });
-if (!['near', 'fit', 'plan', 'views'].includes(command) || !args.length) {
+if (!['near', 'names', 'fit', 'plan', 'views', 'lint'].includes(command) || !args.length) {
   console.log(HELP);
   process.exit(command ? 1 : 0);
 }
 
 const vite = await createServer({ root: ROOT, configFile: join(ROOT, 'vite.config.ts'), logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true } });
 try {
-  await { near, fit, plan, views }[command]();
+  await { near, names, fit, plan, views, lint: check }[command]();
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;
@@ -43,13 +51,63 @@ async function near() {
   const { x, z } = toLocal(args[0].split(',').map(Number)), r = Number(o.radius), map = await openMap();
   const list = (await map.buildings(x, z, r)).sort((a, b) => Math.hypot(a.centre[0] - x, a.centre[1] - z) - Math.hypot(b.centre[0] - x, b.centre[1] - z));
   const p = mapPicture(x, z, r * 1.25);
+  await paintGround(map, p, x, z, r * 1.25);
   list.forEach((b, i) => {
     const s = smallestBox(b.points);
     console.log(`${String(i + 1).padStart(3)}  ${b.id.padEnd(12)} ${b.kind.padEnd(14)} ${s.long.toFixed(0)} x ${s.short.toFixed(0)} m, height ${b.known ? '' : '~'}${b.height.toFixed(0)}${b.above ? ` from ${b.above.toFixed(0)}` : ''}  ${b.name}`);
     p.outline(b.points, [90, 90, 100]);
     p.canvas.number(i + 1, ...p.at(...b.centre), [180, 20, 20]);
   });
+  if (o.district) spots(p);
+  const e = r * 1.25;
+  console.log(`corners of the picture: ${toLatLon(x - e, z - e).join(',')} (top left), ${toLatLon(x + e, z + e).join(',')} (bottom right); asphalt dark, pavement light, lawn green, water blue, trees green dots`);
   save(p.canvas, 'near');
+}
+
+/** The ground of the map, one metre per cell: this is where kerbs, lawns and quays are. */
+async function paintGround(map, { canvas, at, k }, x, z, r) {
+  const { GROUND } = await vite.ssrLoadModule('/src/kit/world/index.ts'), paint = Object.entries(PAINT), colors = GROUND.map((g) => paint.find(([ids]) => ids.split(' ').includes(g.id))?.[1] ?? [236, 234, 228]), one = Math.ceil(k);
+  for (const t of await map.around(x, z, r)) {
+    for (let row = Math.max(0, Math.floor(z - r - t.z)); row < Math.min(512, z + r - t.z); row++) for (let col = Math.max(0, Math.floor(x - r - t.x)); col < Math.min(512, x + r - t.x); col++) {
+      const [px, py] = at(t.x + col, t.z + row).map(Math.floor), c = colors[t.ground[row * 512 + col]];
+      for (let v = 0; v < one; v++) for (let u = 0; u < one; u++) canvas.blend(px + u, py + v, c);
+    }
+    for (let i = 0; i < t.trees.count; i++) disc(canvas, ...at(t.x + t.trees.xz[i * 2], t.z + t.trees.xz[i * 2 + 1]), 3, [70, 130, 60]);
+  }
+}
+
+function disc(canvas, x, y, r, color) {
+  for (let v = -r; v <= r; v++) for (let u = -r; u <= r; u++) if (u * u + v * v <= r * r) canvas.blend(Math.round(x + u), Math.round(y + v), color);
+}
+
+/** Small things of a district, with the direction they look to. */
+function spots({ canvas, at, k }) {
+  const m = JSON.parse(readFileSync(join(ROOT, 'src/content/districts', o.district, 'district.json'), 'utf8')), kinds = { props: [150, 70, 200], people: [220, 60, 40], vehicles: [20, 90, 210], places: [230, 140, 0], beads: [0, 170, 200] };
+  for (const [kind, color] of Object.entries(kinds)) for (const s of m[kind] ?? []) {
+    const { x, z } = toLocal(s.at), a = ((s.headingDeg ?? 0) * Math.PI) / 180, { count, spacing } = s.row ?? { count: 1, spacing: 0 };
+    for (let i = 0; i < count; i++) disc(canvas, ...at(x + Math.cos(a) * spacing * i, z + Math.sin(a) * spacing * i), 4, color);
+    if (s.headingDeg !== undefined) canvas.line(...at(x, z), ...at(x + Math.sin(a) * (14 / k), z - Math.cos(a) * (14 / k)), color, 2);
+  }
+  console.log('props violet, people red, vehicles blue, places orange, beads turquoise; the stroke is the direction they look to');
+}
+
+async function names() {
+  const piece = JSON.parse(readFileSync(join(ROOT, 'worlds/istanbul/pieces.json'), 'utf8')).find((p) => p.id === args[0]), text = args[1]?.toLocaleLowerCase('tr');
+  if (!piece) throw new Error(`"${args[0]}" is not an id of worlds/istanbul/pieces.json`);
+  const [south, west, north, east] = piece.bounds ?? [piece.focus[0] - 0.006, piece.focus[1] - 0.008, piece.focus[0] + 0.006, piece.focus[1] + 0.008], a = toLocal([north, west]), b = toLocal([south, east]), mid = [(a.x + b.x) / 2, (a.z + b.z) / 2];
+  const inside = ([x, z]) => x >= a.x && x <= b.x && z >= a.z && z <= b.z, all = await (await openMap()).buildings(...mid, Math.hypot(b.x - a.x, b.z - a.z) / 2);
+  const list = all.filter((q) => inside(q.centre) && (text ? q.name.toLocaleLowerCase('tr').includes(text) : true)).map((q) => ({ ...q, box: smallestBox(q.points) }));
+  const shown = list.filter((q) => q.name || q.box.long * q.box.short > 2500).sort((p, q) => q.box.long * q.box.short - p.box.long * p.box.short).slice(0, text ? 40 : 70);
+  for (const q of shown) console.log(`${q.id.padEnd(12)} ${toLatLon(...q.centre).join(',').padEnd(19)} ${q.kind.padEnd(12)} ${q.box.long.toFixed(0)} x ${q.box.short.toFixed(0)} m, height ${q.known ? '' : '~'}${q.height.toFixed(0)}  ${q.name}`);
+  console.log(`${shown.length} of ${list.length} buildings in the bounds of "${piece.id}" (neighbours included)`);
+}
+
+async function check() {
+  const { errors, notes } = await lint(args[0], await openMap(), vite);
+  for (const e of errors) console.log(`error  ${e}`);
+  for (const n of notes) console.log(`note   ${n}`);
+  console.log(`${errors.length} errors, ${notes.length} notes in ${args[0]}/district.json`);
+  if (errors.length) process.exitCode = 1;
 }
 
 async function fit() {
