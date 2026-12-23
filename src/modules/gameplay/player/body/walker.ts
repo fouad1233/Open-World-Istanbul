@@ -53,6 +53,8 @@ export class Walker {
   carrier: RAPIER.RigidBody | null = null;
   readonly carried: Point3 = { x: 0, y: 0, z: 0 };
   carriedYaw = 0;
+  /** Feet in the frame of the carrier. */
+  readonly local: Point3 = { x: 0, y: 0, z: 0 };
   readonly probe: Probe;
 
   readonly #tall: RAPIER.Shape;
@@ -62,7 +64,6 @@ export class Walker {
   readonly radius = BODY.radius;
   readonly #upTall: number;
   readonly #upShort: number;
-  readonly #local: Point3 = { x: 0, y: 0, z: 0 };
   readonly #at: Point3 = { x: 0, y: 0, z: 0 };
   readonly #ground = { y: 0, nx: 0, ny: 1, nz: 0, collider: null as RAPIER.Collider | null };
   #carrierTurn = { x: 0, y: 0, z: 0, w: 1 };
@@ -168,7 +169,7 @@ export class Walker {
     if (wasGrounded) {
       if (!this.#touchGround(STEP_DOWN)) this.#takeOff();
     } else this.#fall(v.y * dt);
-    this.#remember();
+    this.remember();
   }
 
   /** After the physics step: go where the ferry, the train or the lift went. */
@@ -179,7 +180,7 @@ export class Walker {
     if (!b) return;
     if (!b.isValid()) return this.leaveCarrier(false);
     const [x, y, z] = [p.x, p.y, p.z], old = this.#carrierTurn, q = b.rotation(), t = b.translation();
-    rotate(this.#local, q, p);
+    rotate(this.local, q, p);
     p.x += t.x;
     p.y += t.y;
     p.z += t.z;
@@ -431,12 +432,12 @@ export class Walker {
     this.landed = Math.max(0.01, speed);
   }
 
-  /** Keeps the place on the deck, to find it again after the deck has moved. */
-  #remember(): void {
+  /** Keeps the place on the deck, to find it again after the deck has moved. Part of `step`; call it when the body rests. */
+  remember(): void {
     const b = this.carrier;
     if (!b) return;
     const q = b.rotation(), t = b.translation(), p = this.position;
-    rotate({ x: p.x - t.x, y: p.y - t.y, z: p.z - t.z }, { x: -q.x, y: -q.y, z: -q.z, w: q.w }, this.#local);
+    rotate({ x: p.x - t.x, y: p.y - t.y, z: p.z - t.z }, { x: -q.x, y: -q.y, z: -q.z, w: q.w }, this.local);
     this.#carrierTurn = { x: q.x, y: q.y, z: q.z, w: q.w };
   }
 }
