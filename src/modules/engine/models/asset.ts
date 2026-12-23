@@ -1,0 +1,97 @@
+import { BufferAttribute, Sphere, Vector3, type BufferGeometry } from 'three/webgpu';
+import type { ModelAnchor, ModelData, ModelLight, ModelNode, RenderClass } from '@contracts';
+import { meshGeometry } from '@kit/render/index.ts';
+import { mergeModel, restMatrices } from './merge.ts';
+import { createSignAtlas, type SignAtlas } from './sign-atlas.ts';
+
+export interface Part {
+  cls: RenderClass;
+  geometry: BufferGeometry;
+}
+
+export interface Repeat {
+  /** Node the copies hang on. */
+  parent: string;
+  /** Column-major 4x4: relative to the parent node, or to the model when nothing moves. */
+  matrices: Float32Array;
+  parts: Part[];
+}
+
+export type NodeFrame = Pick<ModelNode, 'name' | 'parent' | 'position' | 'rotation'>;
+
+/** GPU data of one model, shared by all its copies. The big arrays of the source are not kept. */
+export class ModelAsset {
+  readonly nodes: readonly NodeFrame[];
+  readonly anchors: ReadonlyMap<string, ModelAnchor>;
+  readonly lights: readonly ModelLight[];
+  readonly parts: Part[] = [];
+  readonly repeats: Repeat[] = [];
+  readonly signs: SignAtlas | null;
+  /** Whole model with some room for open doors. */
+  readonly bounds: Sphere;
+  readonly bytes: number;
+  /** True when nodes can turn: the parts are skinned meshes then. */
+  readonly moving: boolean;
+  users = 0;
+
+  constructor(data: ModelData, moving: boolean) {
+    this.moving = moving && data.nodes.length > 1;
+    this.nodes = data.nodes.map(({ name, parent, position, rotation }) => ({ name, parent, position, rotation }));
+    this.anchors = new Map(data.anchors.map((a) => [a.name, a]));
+    this.lights = data.lights;
+
+    const { meshes, repeats } = mergeModel(data, this.moving);
+    for (const [cls, { data: mesh, bones }] of meshes) {
+      const geometry = meshGeometry(mesh);
+      if (bones) {
+        // Rapid way out of three's four weighted bones: all weight on the first one.
+        const n = bones.length, index = new Uint8Array(n * 4), weight = new Uint8Array(n * 4);
+        for (let i = 0; i < n; i++) {
+          index[i * 4] = bones[i]!;
+          weight[i * 4] = 255;
+        }
+        geometry.setAttribute('skinIndex', new BufferAttribute(index, 4));
+        geometry.setAttribute('skinWeight', new BufferAttribute(weight, 4, true));
+      }
+      this.parts.push({ cls, geometry });
+    }
+    const rest = this.moving ? null : restMatrices(data.nodes);
+    for (const { node, matrices } of repeats) {
+      const parent = node.parent ?? 'root', base = rest?.get(parent);
+      const own = matrices.slice();
+      if (base) for (let i = 0; i < own.length; i += 16) multiplyInto(base, own, i);
+      this.repeats.push({ parent, matrices: own, parts: Object.entries(node.meshes).map(([cls, mesh]) => ({ cls: cls as RenderClass, geometry: meshGeometry(mesh) })) });
+    }
+    this.signs = createSignAtlas(data.signs);
+
+    const { min, max } = data.bounds, lo = new Vector3(...min), hi = new Vector3(...max);
+    this.bounds = new Sphere(lo.clone().add(hi).multiplyScalar(0.5), (hi.distanceTo(lo) / 2) * (this.moving ? 1.25 : 1) + 0.05);
+    let bytes = 0;
+    for (const { geometry } of this.allParts()) {
+      geometry.boundingSphere = this.bounds.clone();
+      for (const a of Object.values(geometry.attributes)) bytes += a.array.byteLength;
+      bytes += geometry.index?.array.byteLength ?? 0;
+    }
+    for (const r of this.repeats) for (const p of r.parts) p.geometry.computeBoundingSphere();
+    this.bytes = bytes;
+  }
+
+  *allParts(): Generator<Part> {
+    yield* this.parts;
+    for (const r of this.repeats) yield* r.parts;
+  }
+
+  dispose(): void {
+    for (const { geometry } of this.allParts()) geometry.dispose();
+    this.signs?.geometry.dispose();
+    this.signs?.texture.dispose();
+  }
+}
+
+/** m[at] = base * m[at] for a 3x4 base and a 4x4 matrix in a list. */
+function multiplyInto(base: Float64Array, m: Float32Array, at: number): void {
+  for (let c = 0; c < 4; c++) {
+    const x = m[at + c * 4]!, y = m[at + c * 4 + 1]!, z = m[at + c * 4 + 2]!, w = c === 3 ? 1 : 0;
+    for (let r = 0; r < 3; r++) m[at + c * 4 + r] = base[r]! * x + base[3 + r]! * y + base[6 + r]! * z + base[9 + r]! * w;
+  }
+}
