@@ -1,5 +1,6 @@
 import type { Vec2, Vec3 } from '@contracts';
 import { CABLE_CABIN, cableCabin } from '../rail/cablecar.ts';
+import { Names } from '../rail/names.ts';
 import { turnstiles } from '../waterfront/pier-parts.ts';
 import { type B, arc, bar, beam, copies, fit, glassPane, platformBench, plate, spread } from './parts.ts';
 import { railTrack } from './railway.ts';
@@ -64,7 +65,7 @@ export interface CableStationOptions {
   length?: number;
   w?: number;
   color?: string;
-  /** Cabins standing in the station. */
+  /** Cabins standing in the station; their nodes and seats are called `cabin.1.…`. */
   cabins?: number;
 }
 
@@ -98,9 +99,9 @@ export function cableCarStation(b: B, o: CableStationOptions = {}): void {
     b.mat('steel').balustrade([[s * (x0 + 1.35), 0, -hl + 0.4], [s * (w / 2 - 0.3), 0, -hl + 0.4]], { h: 1.1, style: 'glass' });
   }
   b.at(0, 0, -hl + 0.5, (c) => { c.mat('steel').balustrade([[x0 - 1.35, 0, 0], [-x0 + 1.35, 0, 0]], { h: 1.1, style: 'glass' }).collideBox(gauge - 2.7, 1.2, 0.15); c.at({ y: h + 0.55, z: -2.95, ry: 0 }, (d) => { d.sign(name, Math.min(w - 2, name.length * 0.85), 0.62, { y: 0.98, z: -0.24, background: color, color: '#ffffff', glow: 1 }); }); });
-  for (let i = 0; i < cabins; i++) b.at({ x: i % 2 ? x0 : -x0, y: -CABLE_CABIN.floor * 0.6, z: -hl + 5 + Math.floor(i / 2) * 3.4, ry: i % 2 ? Math.PI : 0 }, (c) => cableCabin(c, { accent: color, number: String(7 + i * 4) }));
+  for (let i = 0; i < cabins; i++) b.at({ x: i % 2 ? x0 : -x0, y: -CABLE_CABIN.floor * 0.6, z: -hl + 5 + Math.floor(i / 2) * 3.4, ry: i % 2 ? Math.PI : 0 }, (c) => cableCabin(c, { accent: color, number: String(7 + i * 4), names: new Names(`cabin.${i + 1}.`) }));
   b.at({ z: hl - 1.7, ry: 0 }, (c) => turnstiles(c, { count: 3, color, anchors: true }));
-  if (b.detail) for (const z of [-hl * 0.5, hl * 0.35]) { b.mat('lamp').box(3, 0.06, 0.3, { y: h - 0.1, z }); b.light([0, h - 0.6, z], { color: '#fff0d8', intensity: 150, range: 14, when: 'night' }); }
+  if (b.detail) for (const z of [-hl * 0.5, hl * 0.35]) { b.mat('lamp').box(3, 0.06, 0.3, { y: h - 0.1, z }).mat('steel'); for (const x of [-1.2, 1.2]) b.box(0.03, 1.55 * (0.5 - z / length) + 0.35, 0.03, { x, y: h - 0.06, z }); b.light([0, h - 0.6, z], { color: '#fff0d8', intensity: 150, range: 14, when: 'night' }); }
   b.anchor('rope.up', [-x0, rope, -hl - 2.6]).anchor('rope.down', [x0, rope, -hl - 2.6], Math.PI).anchor('door.main', [0, 0, hl - 0.6], Math.PI);
 }
 
@@ -116,7 +117,7 @@ export function cableMast(b: B, o: { h?: number; gauge?: number; rollers?: numbe
     for (const z of spread(rollers, 0.5)) c.at({ y: -0.1, z, rz: Math.PI / 2 }, (d) => d.mat('rubber').cylinder(0.17, 0.09, { y: -0.045, segments: 10 }));
     if (c.detail) c.mat('metal-plate', '#8d979b').box(0.6, 0.04, l + 1.2, { x: s * 0.75, y: 0.35 }).mat('steel').balustrade([[s * 1.05, 0.39, s * (l / 2 + 0.6)], [s * 1.05, 0.39, -s * (l / 2 + 0.6)]], { h: 0.9, post: 1.2, step: 0.6 });
   });
-  if (b.detail) { b.mat('steel').box(0.04, h, 0.04, { x: -0.2, z: 0.78 }).box(0.04, h, 0.04, { x: 0.2, z: 0.78 }); copies(b, Array.from({ length: Math.floor(h / 0.32) }, (_, i) => ({ x: 0, y: 0.4 + i * 0.32, z: 0.78 })), (c) => c.mat('steel').box(0.4, 0.03, 0.03, { skip: 'lr' })); }
+  if (b.detail) { b.mat('steel').box(0.04, h, 0.04, { x: -0.2, z: 0.78 }).box(0.04, h, 0.04, { x: 0.2, z: 0.78 }); copies(b, Array.from({ length: Math.floor((h - 0.4) / 0.32) }, (_, i) => ({ x: 0, y: 0.4 + i * 0.32, z: 0.78 })), (c) => c.mat('steel').box(0.4, 0.03, 0.03, { skip: 'lr' })); }
   b.anchor('rope.up', [-x0, h, 0]).anchor('rope.down', [x0, h, 0]);
 }
 

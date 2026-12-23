@@ -127,7 +127,7 @@ export function metroPlatformHall(b: B, o: MetroHallOptions = {}): void {
     for (const x of [-1.7, 1.7]) c.at(x, 0, 0, (d) => { escalator(d, { rise, w: 0.95 }); });
     c.at(0, 0, 0.6, (d) => { stairFlight(d, { rise, w: 1.7, color: '#6c767b' }); });
     c.mat('concrete', '#cbc7be').box(5.2, 0.4, 3, { y: rise - 0.4, z: stairs - start - 1.2 });
-    c.at(0, 2.95, -0.3, (d) => { d.mat('metal-painted', '#2b3034').box(3.4, 0.5, 0.12).sign('ÇIKIŞ ↑', 1.5, 0.36, { y: 0.07, z: -0.07, background: '#2b3034', color: '#8fe3a4', glow: 1 }).mat('steel').box(0.05, 1.6, 0.05, { x: -1.3, y: 0.5 }).box(0.05, 1.6, 0.05, { x: 1.3, y: 0.5 }); });
+    c.at(0, 2.95, -0.3, (d) => { d.mat('metal-painted', '#2b3034').box(3.4, 0.5, 0.12).sign('ÇIKIŞ ↑', 1.5, 0.36, { y: 0.07, z: -0.07, background: '#2b3034', color: '#8fe3a4', glow: 1 }).mat('steel').box(0.05, roof === 'vault' ? 3.2 : 1.6, 0.05, { x: -1.3, y: 0.5 }).box(0.05, roof === 'vault' ? 3.2 : 1.6, 0.05, { x: 1.3, y: 0.5 }); });
   });
   b.anchor('platform.1', [-width / 2 + 1, lift, 0], Math.PI / 2).anchor('platform.2', [width / 2 - 1, lift, 0], -Math.PI / 2).anchor('exit', [0, lift, start - 1.5], Math.PI);
 }

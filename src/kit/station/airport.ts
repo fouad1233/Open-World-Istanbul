@@ -173,7 +173,7 @@ export function controlTower(b: B, o: { h?: number; style?: 'tulip' | 'basket'; 
   b.mat('steel').balustrade(circle(R * 1.2, 24).map(([x, z]) => [x, cab + 0.4, -z] as const) as never, { closed: true, h: 1, post: 2, step: 0.5 });
   for (const [x, z] of [[2, 1], [-1.8, 1.4], [0.6, -2.2]] as const) b.cylinder(0.05, 3.6, { x, y: cab + 5.8, z, segments: 5 });
   b.at({ x: -1.2, y: cab + 6, z: -1 }, (c) => c.greeble('dish'));
-  b.mat('led-red').ring(4, R * 1.18, (c) => c.sphere(0.16, { y: cab + 4.8, segments: 6 })).mat('lamp', '#ffdfae').cylinder(R * 0.7, 0.06, { y: cab + 3.8, segments: 20 });
+  b.mat('led-red').ring(4, R * 1.02, (c) => c.sphere(0.16, { y: cab + 4.8, segments: 6 })).mat('lamp', '#ffdfae').cylinder(R * 0.7, 0.06, { y: cab + 3.8, segments: 20 });
   b.light([0, cab + 3, 0], { color: '#ffd9a0', intensity: 90, range: 14, when: 'night' }).light([0, cab + 12.8, 0], { color: '#ff3b2a', intensity: 60, range: 18, when: 'night' });
   b.at({ z: -base * (style === 'tulip' ? 1.42 : 0.62) }, (c) => c.door(1.6, 2.4, { style: 'glass', surround: 0.15 })).anchor('door.main', [0, 0, -base * 1.5 - 1.2]);
 }

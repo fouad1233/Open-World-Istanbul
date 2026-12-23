@@ -101,19 +101,19 @@ export function tollPlaza(b: B, o: TollPlazaOptions = {}): void {
     if (c.detail && i % 2 === 0) c.light([0, h - 0.6, 0], { color: '#f2f4ff', intensity: 260, range: 15, when: 'night' });
     c.anchor(`lane.${i + 1}`, [0, 0, -4]);
   }));
-  if (name && b.detail) b.mat('metal-painted', color).text(name, 1.1, { y: h + 0.95, z: -5.2, depth: 0.15 });
+  if (name && b.detail) b.mat('metal-painted', color).text(name, 1.1, { y: h + 0.7, z: -5.2, depth: 0.15 });
 }
 
 /** Free-flow gantry over a motorway along z: truss on two legs with cameras, flashes and lane panels. */
 export function tollGantry(b: B, o: { span?: number; h?: number; text?: string } = {}): void {
   const { span = 22, h = 6.2, text = 'HIZLI GEÇİŞ' } = o, half = span / 2;
   b.mat('metal-painted', '#8d989d');
-  for (const s of [-1, 1]) b.box(0.45, h + 1.4, 0.6, { x: s * half }).collideBox(0.5, h, 0.7, { x: s * half });
+  for (const s of [-1, 1]) b.box(0.45, h + 1.4, 1.34, { x: s * half }).collideBox(0.5, h, 0.7, { x: s * half });
   if (b.lod === 2) return void b.box(span, 1.2, 0.6, { y: h });
   for (const y of [h, h + 1.2]) for (const z of [-0.6, 0.6]) b.box(span, 0.14, 0.14, { y, z });
   const xs = fit(span, 1.8);
   for (let i = 1; i < xs.length; i++) for (const z of [-0.6, 0.6]) b.tube([[xs[i - 1]!, h + (i % 2 ? 0.07 : 1.27), z], [xs[i]!, h + (i % 2 ? 1.27 : 0.07), z]], 0.045, { segments: 4 });
-  for (const x of fit(span, 3.6, 2.4)) b.at(x, h - 0.45, 0, (c) => { c.mat('metal-painted', '#eceeec').box(0.4, 0.4, 0.7, { z: 0.5 }).box(0.7, 0.16, 0.5, { z: -0.4 }).mat('black').box(0.26, 0.22, 0.03, { y: 0.09, z: 0.13 }).mat('led-green').box(0.08, 0.08, 0.02, { x: 0.3, y: 0.04, z: -0.66 }); });
+  for (const x of fit(span, 3.6, 2.4)) b.at(x, h - 0.45, 0, (c) => { c.mat('metal-painted', '#eceeec').box(0.4, 0.4, 0.7, { z: 0.5 }).box(0.7, 0.16, 0.5, { y: 0.3, z: -0.4 }).mat('black').box(0.26, 0.22, 0.03, { y: 0.09, z: 0.13 }).mat('led-green').box(0.08, 0.08, 0.02, { x: 0.3, y: 0.34, z: -0.66 }); });
   b.mat('metal-painted', '#1d6b45').box(6.4, 1.1, 0.12, { y: h + 0.1, z: -0.76 }).sign(text, 6.1, 0.85, { y: h + 0.22, z: -0.83, background: '#1d6b45', color: '#ffffff', glow: 1 });
 }
 
@@ -179,7 +179,7 @@ export function ventTower(b: B, o: { h?: number; r?: number; style?: 'oval' | 'b
     for (const [y, k] of [[0.33, 0.87], [0.62, 0.86], [0.985, 1.19]] as const) c.torus(r * k, 0.16, { y: h * y, segments: n });
     c.mat('concrete', '#b5b1a7').cylinder(r * 1.3, 0.7, { segments: n });
   });
-  if (b.detail) { b.mat('led-red').sphere(0.18, { x: r * 1.18, y: h + 0.2, segments: 8 }); for (const x of [-r * 1.5, r * 1.5]) b.light([x, 0.6, -r], { color: '#bfe3ff', intensity: 120, range: 14, when: 'night' }); }
+  if (b.detail) { b.mat('led-red').sphere(0.18, { x: r * 1.18, y: h + 0.02, segments: 8 }); for (const x of [-r * 1.5, r * 1.5]) b.light([x, 0.6, -r], { color: '#bfe3ff', intensity: 120, range: 14, when: 'night' }); }
 }
 
 /** Air shaft of the metro on a pavement: low stone box with louvres and a grating on top. */

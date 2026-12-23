@@ -37,3 +37,13 @@ export const funicularHall = (b: ModelBuilderApi): void => s.funicularStation(b)
 export const lines = (b: ModelBuilderApi): void => {
   b.at(-14, 0, 0, (c) => s.catenaryMast(c)).at(-6, 0, 0, (c) => s.catenaryPortal(c)).at(4, 0, 0, (c) => s.powerPole(c, { transformer: true, lamp: true })).at(9, 0, 0, (c) => s.powerPole(c, { kind: 'wood' })).at(20, 0, 0, (c) => s.pylon(c));
 };
+
+/** The whole kit: monuments in front, then stops, underground sets, roadside, airport at the back. */
+export default function catalogue(b: ModelBuilderApi): void {
+  const put = (x: number, z: number, draw: (b: ModelBuilderApi) => void): void => void b.at(x, 0, z, draw);
+  put(-75, -120, haydarpasa); put(55, -125, sirkeci);
+  put(-120, -40, (c) => s.metroPavilion(c)); put(-90, -40, tram); put(-52, -40, metrobus); put(0, -25, (c) => s.suburbanStation(c, { length: 60 })); put(55, -60, streetStops); put(55, -35, lines);
+  put(110, -30, metroHallFlat); put(135, -30, metroHall);
+  put(-100, 45, roadside); put(0, 45, parking); put(60, 40, ropeways); put(110, 50, concourse);
+  put(-120, 150, coaches); put(10, 150, airport); put(110, 150, pier); put(15, 230, airfield);
+}

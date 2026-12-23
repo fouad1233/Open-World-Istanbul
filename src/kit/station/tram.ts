@@ -23,7 +23,7 @@ export function tramShelter(b: B, o: { w?: number; name?: string; line?: string;
   b.mat('metal-painted', steel).box(w + 0.4, 0.07, 0.07, { y: h + 0.23, z: -1.4 }).box(w + 0.4, 0.07, 0.07, { y: h - 0.1, z: 0.8 });
   for (let i = 1; i < xs.length; i++) glassPane(b, xs[i]! - xs[i - 1]! - 0.16, 1.85, { x: (xs[i]! + xs[i - 1]!) / 2, y: 0.25, z: 0.75 });
   b.at(0, 0, 0.45, (c) => platformBench(c, { w: Math.min(3.4, w - 3), mat: 'steel', back: false }));
-  b.at({ y: h - 0.42, z: 0.62 }, (c) => { nameBoard(c, name, { color, w: Math.min(w - 1, 3.4), h: 0.36 }); lineBadge(c, line, { size: 0.34, color, x: Math.min(w - 1, 3.4) / 2 + 0.42, y: 0.18, z: -0.02 }); });
+  b.at({ y: h - 0.42, z: 0.62 }, (c) => { nameBoard(c, name, { color, w: Math.min(w - 1, 3.4), h: 0.36 }); lineBadge(c, line, { size: 0.34, color, x: Math.min(w - 1, 3.4) / 2 + 0.25, y: 0.18, z: -0.02 }); });
   if (b.detail) for (const x of spread(Math.max(1, Math.round(w / 5)), 5)) { b.mat('lamp').box(1.3, 0.04, 0.12, { x, y: h + 0.06, z: 0 }); b.light([x, h - 0.15, -0.3], { color: '#f4f6ff', intensity: 45, range: 8, when: 'night' }); }
 }
 

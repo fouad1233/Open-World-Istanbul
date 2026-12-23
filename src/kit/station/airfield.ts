@@ -24,7 +24,7 @@ export function hangar(b: B, o: { w?: number; d?: number; h?: number; open?: num
   if (!b.detail) return;
   copies(b, fit(d, 6.5, 0.8).map((z) => ({ x: 0, z })), (c) => c.mat('metal-painted', '#7f8a8f').tube(curve.filter((_, i) => i % 2 === 0).map(([x, y]): Vec3 => [x * 0.98, y - 0.25, 0]), 0.13, { segments: 4 }).box(0.3, h, 0.3, { x: -w / 2 + 0.55 }).box(0.3, h, 0.3, { x: w / 2 - 0.55 }));
   b.sign(name, name.length * 1.15, 1.7, { y: h + rise * 0.22, z: -d / 2 - 0.04, background: color, color: blue, glow: 0.3 });
-  for (const x of [-w * 0.22, w * 0.22]) for (const z of [-d * 0.2, d * 0.22]) { b.mat('lamp').cylinder(0.4, 0.25, { x, y: h + rise * 0.45, z, segments: 10 }); b.light([x, h, z], { color: '#fff4e0', intensity: 420, range: 26, when: 'night' }); }
+  for (const x of [-w * 0.22, w * 0.22]) for (const z of [-d * 0.2, d * 0.22]) { const under = h + rise - r + Math.sqrt(r * r - x * x); b.mat('lamp').cylinder(0.4, 0.25, { x, y: under - 1.6, z, segments: 10 }).mat('steel').box(0.03, 1.45, 0.03, { x, y: under - 1.4, z }); b.light([x, h, z], { color: '#fff4e0', intensity: 420, range: 26, when: 'night' }); }
   b.anchor('door.main', [0, 0, -d / 2 - 4]).anchor('stand', [0, 0, 0]);
 }
 
@@ -123,7 +123,7 @@ export function baggageTrain(b: B, o: { carts?: number; color?: string } = {}): 
     for (const z of [-1.2, 1.2]) c.box(1.5, 1.3, 0.05, { y: 0.54, z });
     c.mat('fabric', '#2f5f86').box(1.6, 0.06, 2.6, { y: 1.84 });
     wheels(c, [[-0.6, -0.8], [0.6, -0.8], [-0.6, 0.8], [0.6, 0.8]], 0.22, 0.14);
-    if (c.detail) for (let k = 0; k < 9; k++) c.mat('plastic', ['#8c2f2b', '#26384a', '#4c5a3a', '#1f1f22', '#b08a3e', '#5d3f63'][Math.floor(c.random(0, 5.99))]!).box(c.random(0.4, 0.62), c.random(0.25, 0.4), c.random(0.55, 0.75), { x: k % 2 ? 0.34 : -0.34, y: k < 6 ? 0.54 : 0.92, z: -0.8 + (k % 3) * 0.8, round: 0.05 });
+    if (c.detail) for (let k = 0; k < 9; k++) c.mat('plastic', ['#8c2f2b', '#26384a', '#4c5a3a', '#1f1f22', '#b08a3e', '#5d3f63'][Math.floor(c.random(0, 5.99))]!).box(c.random(0.4, 0.62), c.random(0.25, 0.4), c.random(0.55, 0.75), { x: k % 2 ? 0.34 : -0.34, y: k < 6 ? 0.54 : 0.77, z: -0.8 + (k % 3) * 0.8, round: 0.05 });
   });
 }
 
