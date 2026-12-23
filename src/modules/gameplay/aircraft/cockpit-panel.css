@@ -1,0 +1,46 @@
+/* Same look as the helm of the `boats` module. */
+.cockpit { width: 15.5em; padding: .7em .8em .75em; display: grid; gap: .55em; background: linear-gradient(rgb(12 18 25 / .5), rgb(12 18 25 / .78)); border-radius: 1.1em; backdrop-filter: blur(.35em); box-shadow: inset 0 0 0 1px var(--ui-line), 0 .3em 1.6em rgb(6 10 14 / .35); }
+.cockpit[hidden], .cockpit [hidden] { display: none; }
+#ui[data-hud-minimal] .cockpit { display: none; }
+/* The large number of the display would say the same thing twice. */
+#ui:has(.cockpit:not([hidden])) .hud-drive { display: none; }
+
+.cockpit-tape { position: relative; height: 1.5em; overflow: hidden; mask: linear-gradient(90deg, transparent, #000 25% 75%, transparent); }
+.cockpit-tape svg { position: absolute; left: 50%; top: 0; height: 100%; overflow: visible; }
+.cockpit-tape line { stroke: var(--ui-soft); stroke-width: .8; }
+.cockpit-tape text { fill: var(--ui-text); font: 640 8.5px var(--ui-font); text-anchor: middle; }
+.cockpit-tape::after { content: ''; position: absolute; left: 50%; bottom: 0; translate: -50% 0; border: .28em solid transparent; border-bottom-color: var(--ui-accent); border-top: 0; }
+
+.cockpit-row { display: grid; grid-template-columns: 1fr 6.6em 1fr; align-items: center; gap: .3em; }
+.cockpit-cell { display: grid; justify-items: center; gap: .12em; text-align: center; }
+.cockpit-cell b { font-size: 1.75em; line-height: .95; }
+.cockpit-cell span { font-size: .72em; color: var(--ui-soft); white-space: nowrap; }
+
+.cockpit-horizon { display: block; width: 100%; aspect-ratio: 1; }
+.cockpit-horizon .sky { fill: #4f8fc0; }
+.cockpit-horizon .ground { fill: #8a6242; }
+.cockpit-horizon .line { stroke: #fff; stroke-width: 1.4; }
+.cockpit-horizon .ladder { stroke: rgb(255 255 255 / .75); stroke-width: .9; }
+.cockpit-horizon .marks { stroke: rgb(255 255 255 / .85); stroke-width: 1; fill: #fff; }
+.cockpit-horizon .pointer { fill: var(--ui-accent); }
+.cockpit-horizon .wings { fill: none; stroke: var(--ui-stamina); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.cockpit-horizon .nose { fill: var(--ui-stamina); }
+.cockpit-horizon .ring { fill: none; stroke: rgb(12 18 25 / .65); stroke-width: 2; }
+
+.cockpit-lever { height: .34em; border-radius: .17em; overflow: hidden; background: rgb(6 10 14 / .6); }
+.cockpit-lever i { display: block; height: 100%; border-radius: inherit; background: var(--ui-text); transform-origin: left; }
+
+.cockpit-foot { display: flex; justify-content: space-between; align-items: center; gap: .5em; font-size: .78em; color: var(--ui-soft); white-space: nowrap; }
+.cockpit-foot span { display: inline-flex; align-items: center; gap: .3em; }
+.cockpit-foot .climb { min-width: 5.6em; }
+.cockpit-foot .climb b { font-variant-numeric: tabular-nums; }
+.cockpit-foot .climb i { border: .28em solid transparent; border-bottom: .45em solid var(--ui-text); border-top: 0; }
+.cockpit-foot .flaps { gap: .18em; }
+.cockpit-foot .flaps i { width: .7em; height: .26em; border-radius: .13em; background: rgb(247 241 230 / .22); }
+.cockpit-foot .flaps i.on { background: var(--ui-stamina); }
+.cockpit-foot .gear { font-size: .86em; font-weight: 700; letter-spacing: .04em; opacity: .45; }
+.cockpit-foot .gear.on { opacity: 1; color: #86d67c; }
+
+.cockpit-alarm { padding: .28em .6em; border-radius: .45em; text-align: center; font-size: .84em; font-weight: 640; color: var(--ui-ink); background: var(--ui-stamina); }
+.cockpit-alarm.bad { color: #fff; background: #c43a2e; animation: cockpit-blink .7s steps(2, jump-none) infinite; }
+@keyframes cockpit-blink { 50% { background: #7e211a; } }

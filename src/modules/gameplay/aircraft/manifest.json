@@ -1,0 +1,11 @@
+{
+  "id": "aircraft",
+  "layer": "gameplay",
+  "title": { "tr": "Uçaklar ve helikopterler", "en": "Aircraft" },
+  "summary": "Planes with lift, drag, stall, flaps, wheels and floats, helicopters with hover help and autorotation, damage in flight, and the instruments of the pilot.",
+  "provides": ["flight"],
+  "requires": ["vehicles"],
+  "optional": ["physics", "world", "environment", "water", "vfx", "player", "camera", "input", "ui"],
+  "emits": ["ui:help"],
+  "listens": ["vehicle:entered", "vehicle:despawned", "vehicle:crash"]
+}

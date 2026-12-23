@@ -74,6 +74,9 @@ export class Bench<C extends VehicleController & { frame: { read(body: RAPIER.Ri
     this.vehicle = {
       id: 1, def, body, mode: 'dynamic', health: 1000, engineOn: true, driver: { id: 1, kind: 'player' } as unknown as EntityRef,
       controls: { throttle: 0, brake: 0, steer: 0, handbrake: 0, pitch: 0, roll: 0, yaw: 0, collective: 0, boost: 0, horn: false },
+      get position() {
+        return body.translation();
+      },
     } as unknown as Vehicle;
     this.craft = create(this.vehicle, this.sky);
     body.setLinvel({ x: -Math.sin(yaw) * speed, y: 0, z: -Math.cos(yaw) * speed }, true);

@@ -12,10 +12,16 @@ const DEG = Math.PI / 180;
 /** Tilt that holds the top speed; the drag is made to fit. */
 const TILT = 24 * DEG;
 const BANK = 38 * DEG;
+/** Lean that slows down when the stick is let go. */
+const BRAKE = 19 * DEG;
 /** Above this speed a turn is flown with bank, below it on the spot. */
 const TURNS_BANK = 14;
 /** Seconds the rotor needs from rest to full speed. */
 const SPOOL = 6;
+/** Sink rate with a dead engine that keeps the rotor turning, m/s. */
+const AUTOROTATION = 9;
+/** Deceleration out of it that uses up the turning rotor, m/s². */
+const FLARE = 1.5;
 
 /**
  * Drives one helicopter. Assisted, the collective asks for a climb rate, the stick for a tilt, and with both hands off it
@@ -43,12 +49,18 @@ export class HelicopterController implements VehicleController {
   readonly #inertia: Point3;
   readonly #radius: number;
   readonly #climb: number;
+  /** Deceleration for a landing, m/s². */
+  readonly #brake: number;
   readonly #skids: number;
   readonly #hold: Point3 = { x: 0, y: 0, z: 0 };
   readonly #v: Point3 = { x: 0, y: 0, z: 0 };
   readonly #down: Point3 = { x: 0, y: -1, z: 0 };
   #speed = 0;
+  /** Health of the last step. */
+  #seen = 1000;
   #lever = 0;
+  /** Height that is held, NaN while it changes. */
+  #level = NaN;
   #landed = true;
 
   constructor(vehicle: Vehicle, sky: Sky) {
@@ -59,6 +71,7 @@ export class HelicopterController implements VehicleController {
     this.#sky = sky;
     this.#radius = 0.46 * L;
     this.#climb = clamp((p.lift - 1) * 22, 5, 14);
+    this.#brake = clamp((p.lift - 1) * GRAVITY * 0.5, 0.8, 3);
     this.#skids = Math.min(0, ...(def.colliders ?? []).map((c) => (c.shape === 'box' ? c.center[1] - c.halfExtents[1] : 0)));
     const centre = { x: 0, y: H * 0.42, z: 0 };
     this.#inertia = { x: p.mass * (0.17 * L) ** 2, y: p.mass * (0.17 * L) ** 2, z: p.mass * (0.28 * H) ** 2 };
@@ -90,10 +103,10 @@ export class HelicopterController implements VehicleController {
   }
 
   reset(): void {
-    this.#sky.surface(0, 0, 0);
     this.frame.read(this.vehicle.body);
     this.#hold.x = this.#hold.y = this.#hold.z = 0;
     this.#lever = 0;
+    this.#level = NaN;
     this.height = this.#measure();
     this.#landed = this.height < 0.3;
     // Put into the air: the rotor turns already.
@@ -104,13 +117,18 @@ export class HelicopterController implements VehicleController {
     const { vehicle, frame: f, health } = this, { body, controls: c } = vehicle, sky = this.#sky, p = this.#p;
     f.read(body);
     this.#speed = -(f.velocity.x * f.back.x + f.velocity.y * f.back.y + f.velocity.z * f.back.z);
+    if (vehicle.health > this.#seen) this.#mend();
+    this.#seen = vehicle.health;
     if (vehicle.mode !== 'dynamic') return;
 
     const manned = vehicle.driver !== null, running = vehicle.engineOn && !this.engine.failed;
     this.engine.step(1, 0, vehicle.engineOn, vehicle.health, dt);
-    // Without an engine the air keeps the rotor turning for a while: enough for one landing.
-    const falling = Math.max(0, -f.velocity.y);
-    this.rotor = running ? approach(this.rotor, manned ? 1 : this.#landed ? 0 : 0.9, dt / SPOOL) : approach(this.rotor, clamp(falling / 11, 0, 0.8), dt / 14);
+    if (running) this.rotor = approach(this.rotor, manned ? 1 : this.#landed ? 0 : 0.9, dt / SPOOL);
+    else {
+      // The air that streams up through a rotor without an engine keeps it turning: enough for one landing.
+      const windmill = clamp(-f.velocity.y / AUTOROTATION, 0, 1) * 1.05;
+      this.rotor = approach(this.rotor, windmill, dt / (windmill > this.rotor ? 8 : 40));
+    }
     this.height = this.#measure();
 
     const up = manned ? clamp(c.collective, -1, 1) : -0.5, pitch = manned ? clamp(c.pitch, -1, 1) : 0, roll = manned ? clamp(c.roll, -1, 1) : 0;
@@ -137,7 +155,13 @@ export class HelicopterController implements VehicleController {
       wantZ = -(tone * tone * (bank - f.roll) + 2 * tone * sz);
       wantY = 4 * (yawRate - sy);
       let climb = up > 0 ? up * this.#climb : up * this.#climb * 0.8;
-      climb = Math.max(climb, -(0.9 + 0.55 * Math.max(0, this.height)));
+      // Hands off: stop, and stay at that height.
+      if (up !== 0 || !running) this.#level = NaN;
+      else if (Number.isNaN(this.#level)) this.#level = Math.abs(f.velocity.y) < 0.4 ? f.origin.y : NaN;
+      else climb = clamp((this.#level - f.origin.y) * 0.8, -1.5, 1.5);
+      if (!running) climb = -AUTOROTATION;
+      // Only as fast as it can still be stopped before the ground.
+      climb = Math.max(climb, -0.7 - Math.sqrt(2 * (running ? this.#brake : FLARE) * Math.max(0, this.height)));
       const push = GRAVITY + 2.2 * (climb - f.velocity.y) + this.#hold.y;
       if (fly > 0 && up === 0) this.#hold.y = clamp(this.#hold.y + (climb - f.velocity.y) * 0.8 * dt, -2, 2);
       thrust = (p.mass * push) / Math.max(0.6, f.up.y);
@@ -175,7 +199,8 @@ export class HelicopterController implements VehicleController {
     else if (at.y > 0.8 * H) health.main = Math.max(0.3, health.main - harm);
   }
 
-  repair(): void {
+  /** New parts when somebody mended the vehicle. */
+  #mend(): void {
     this.health.main = this.health.tail = 1;
     if (this.undercarriage) this.undercarriage.broken = false;
   }
@@ -192,9 +217,9 @@ export class HelicopterController implements VehicleController {
       this.#hold[hold] = damp(this.#hold[hold], 0, 0.5, dt);
       return stick * most;
     }
-    if (Math.abs(speed) < 4 && !this.#landed) this.#hold[hold] = clamp(this.#hold[hold] - speed * 0.05 * dt, -0.35, 0.35);
+    if (Math.abs(speed) < 4 && !this.#landed) this.#hold[hold] = clamp(this.#hold[hold] - speed * 0.03 * dt, -0.35, 0.35);
     // Gentle from high speed, firm at the end.
-    return sense * clamp(this.#hold[hold] - speed * 0.075, -13 * DEG, 13 * DEG);
+    return sense * clamp(this.#hold[hold] - speed * 0.075, -BRAKE, BRAKE);
   }
 
   /** Rests on its skids and nobody pulls the collective. */

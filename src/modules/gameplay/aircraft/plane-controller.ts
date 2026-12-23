@@ -28,6 +28,8 @@ export class PlaneController implements VehicleController {
   readonly #stick: Stick = { pitch: 0, roll: 0, yaw: 0 };
   readonly #centre: Point3;
   #speed = 0;
+  /** Health of the last step. */
+  #seen = 1000;
   /** Heading that is held on the ground. */
   #course = NaN;
 
@@ -88,6 +90,8 @@ export class PlaneController implements VehicleController {
     const { vehicle, frame: f, dynamics: d, engine, undercarriage } = this, { body, controls: c } = vehicle, sky = this.#sky;
     f.read(body);
     this.#speed = this.#forward();
+    if (vehicle.health > this.#seen) this.#mend();
+    this.#seen = vehicle.health;
     if (vehicle.mode !== 'dynamic') return;
 
     const manned = vehicle.driver !== null, stick = this.#stick;
@@ -128,7 +132,8 @@ export class PlaneController implements VehicleController {
     } else if (at.z > 0.25 * k.length) health.tail = Math.max(0.15, health.tail - harm);
   }
 
-  repair(): void {
+  /** New parts when somebody mended the vehicle. */
+  #mend(): void {
     Object.assign(this.dynamics.health, { left: 1, right: 1, tail: 1 });
     if (this.undercarriage) this.undercarriage.broken = false;
   }
