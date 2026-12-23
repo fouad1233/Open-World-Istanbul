@@ -2,13 +2,13 @@ import type RAPIER from '@dimforge/rapier3d-compat';
 import type {
   AnimationId, CharacterHandle, DamageInfo, EntityRef, GameContext, InputService, PhysicsService, PlayerMode, PlayerService, Point3, Unsubscribe, Vec3, Vehicle, WorldService,
 } from '@contracts';
-import { angleDelta, dampAngle } from '@core';
+import { dampAngle } from '@core';
 import { diveDamage, fallDamage, HUNGRY, STARVING, Vitals } from './vitals.ts';
-import { Boarding, distanceTo, exitPath, type Boarder, type Place } from './boarding.ts';
-import { Driving } from './driving.ts';
+import type { Place } from './boarding.ts';
 import { nearestHospital, openPlace } from './hospitals.ts';
 import { Intent } from './intent.ts';
 import { Presence } from './look/presence.ts';
+import { Rider, type Person } from './rider.ts';
 import { Glider, OPEN_ABOVE } from './body/glider.ts';
 import { Climb, findLedge } from './body/ledge.ts';
 import { FLOAT, Swimmer, SWIM_FROM, SWIM_TO } from './body/swimmer.ts';
@@ -18,16 +18,12 @@ import type { Motion } from './gait.ts';
 const STROLL = 1.6, RUN = 4.1, SPRINT = 7, TIRED = 5.4, CROUCH = 1.4, AIMING = 2.4;
 /** Walls up to this height are climbed from the ground; in a jump the hands reach a little less. */
 const CLIMB_FROM_GROUND = 1.55, CLIMB_IN_AIR = 1.35, CLIMB_FROM_WATER = FLOAT + 2.2;
-const BOARD_WITHIN = 3.4;
-/** Faster than this nobody opens the door, one jumps. */
-const BAIL_SPEED = 6;
-const EXIT_SECONDS = 0.62, LYING = 1.1, GETTING_UP = 0.85, DEAD_FOR = 5.5;
+const LYING = 1.1, GETTING_UP = 0.85, DEAD_FOR = 5.5;
 const PERSON_MASS = 80;
 
 interface Activity { id: string; animation: AnimationId; end(): void }
-interface Exit { path: (t: number) => Place; time: number; to: Vec3 }
 
-export class Player implements PlayerService, Boarder {
+export class Player implements PlayerService, Person {
   readonly kind = 'player';
   id = 0;
   readonly radius = BODY.radius;
@@ -38,7 +34,6 @@ export class Player implements PlayerService, Boarder {
   readonly character: CharacterHandle;
   invincible = false;
   yaw = 0;
-  vehicle: Vehicle | null = null;
   /** The world around the player is not there yet. */
   waiting = true;
   /** Where the canopy hangs, for the picture. */
@@ -51,6 +46,7 @@ export class Player implements PlayerService, Boarder {
   readonly #presence: Presence;
   readonly #swimmer: Swimmer;
   readonly #intent: Intent;
+  readonly #rider: Rider;
   readonly #locks = new Set<object>();
   readonly #wish = { x: 0, z: 0, speed: 0 };
   readonly #swim = { x: 0, y: 0, z: 0, fast: false };
@@ -58,11 +54,9 @@ export class Player implements PlayerService, Boarder {
   readonly #place: Place = { x: 0, y: 0, z: 0, yaw: 0 };
   #mode: PlayerMode = 'foot';
   #climb: Climb | null = null;
-  #boarding: Boarding | null = null;
-  #exit: Exit | null = null;
-  #driving: Driving | null = null;
   #activity: Activity | null = null;
   #faceCamera = false;
+  #wasGrounded = false;
   /** Seconds on the ground after a knock, and until standing. */
   #down = 0;
   #landing = 0;
@@ -89,6 +83,7 @@ export class Player implements PlayerService, Boarder {
     this.#presence = new Presence(ctx, physics, this.#walker);
     this.#swimmer = new Swimmer(this.#walker);
     this.#intent = new Intent(ctx, input);
+    this.#rider = new Rider(ctx, input, this, this.#walker, this.#presence, this.#intent);
   }
 
   /* ---------------------------------------------------------------- state for others */
@@ -100,6 +95,10 @@ export class Player implements PlayerService, Boarder {
   get place(): Place {
     const { x, y, z } = this.#walker.position;
     return Object.assign(this.#place, { x, y, z, yaw: this.yaw });
+  }
+
+  get vehicle(): Vehicle | null {
+    return this.#rider.vehicle;
   }
 
   get mode(): PlayerMode {
@@ -151,7 +150,7 @@ export class Player implements PlayerService, Boarder {
     this.#faceCamera = on;
   }
 
-  #setMode(mode: PlayerMode): void {
+  setMode(mode: PlayerMode): void {
     if (mode === this.#mode) return;
     const previous = this.#mode;
     this.#mode = mode;
@@ -169,16 +168,23 @@ export class Player implements PlayerService, Boarder {
       case 'foot': this.#onFoot(dt); break;
       case 'swim': this.#swimming(dt); break;
       case 'parachute': this.#gliding(dt); break;
-      case 'vehicle': this.#seated(dt); break;
+      case 'vehicle': this.#rider.drive(!this.#locked); break;
       case 'activity': this.#walker.remember(); break;
       case 'dead': this.#dying(dt); break;
     }
     this.#wasGrounded = wasGrounded;
+    this.#shrink();
     if (this.#mode !== 'vehicle') this.body.setNextKinematicTranslation(this.#walker.position);
     this.#live(dt);
   }
 
-  #wasGrounded = false;
+  /** Bullets and cars pass over somebody who crouches. */
+  #shrink(): void {
+    const collider = this.body.collider(0), half = (this.#walker.crouched ? BODY.crouched : BODY.height) / 2 - 0.03;
+    if (Math.abs(collider.halfHeight() - half) < 0.01) return;
+    collider.setHalfHeight(half);
+    collider.setTranslationWrtParent({ x: 0, y: half + 0.06, z: 0 });
+  }
 
   postFixedUpdate(dt: number): void {
     if (this.waiting || this.#mode === 'vehicle') return;
@@ -194,7 +200,7 @@ export class Player implements PlayerService, Boarder {
   update(dt: number): void {
     this.#intent.read(dt, this.#locked, this.yaw);
     const { character: c } = this;
-    if (this.vehicle && !this.#exit) {
+    if (this.vehicle) {
       Object.assign(this.#presence.position, this.vehicle.position);
       Object.assign(this.velocity, this.vehicle.velocity);
       this.yaw = this.vehicle.yaw;
@@ -211,9 +217,10 @@ export class Player implements PlayerService, Boarder {
   #turn(dt: number): void {
     const { x, z, right, forward } = this.#intent, walks = Math.hypot(right, forward) > 0.05, camera = this.#ctx.services.tryGet('camera');
     if (this.glider) this.yaw = this.glider.yaw;
-    if (this.#climb || this.#exit || this.#down > 0 || this.#mode === 'activity' || this.#mode === 'dead' || this.glider || this.waiting) return;
-    if (this.#boarding) {
-      const { x: bx, z: bz, speed } = this.#boarding.wish;
+    if (this.#climb || this.#rider.atDoor || this.#down > 0 || this.#mode === 'activity' || this.#mode === 'dead' || this.glider || this.waiting) return;
+    const { boarding } = this.#rider;
+    if (boarding) {
+      const { x: bx, z: bz, speed } = boarding.wish;
       if (speed) this.yaw = dampAngle(this.yaw, Math.atan2(-bx, -bz), 11, dt);
     } else if (this.#faceCamera && camera) this.yaw = dampAngle(this.yaw, camera.yaw, 22, dt);
     else if (walks) this.yaw = dampAngle(this.yaw, Math.atan2(-x, -z), this.#walker.grounded ? 14 : 5, dt);
@@ -221,12 +228,11 @@ export class Player implements PlayerService, Boarder {
 
   #animate(dt: number): void {
     const { character: c } = this, w = this.#walker, m = this.#motion, p = this.#presence;
-    if (this.#activity || this.#exit || this.waiting) return;
+    if (this.#activity || this.#rider.atDoor || this.waiting) return;
     if (this.#climb) return p.play(c, 'climb', 1 / this.#climb.seconds, true);
     if (this.#mode === 'dead') return p.play(c, 'die', 1, true);
     if (w.loose || this.#down > GETTING_UP) return p.play(c, 'knockdown', 1, true);
     if (this.#down > 0) return p.play(c, 'get-up', 1, true);
-    if (this.#boarding && this.#boarding.phase !== 'walk') return;
     if (this.#landing > 0) {
       this.#landing -= dt;
       if (w.speed < 1.5) return p.play(c, 'land', 1, true);
@@ -267,12 +273,11 @@ export class Player implements PlayerService, Boarder {
 
   #onFoot(dt: number): void {
     const w = this.#walker, i = this.#intent, wish = this.#wish;
-    if (this.#exit) return this.#climbOut(dt);
     if (this.#climb) {
       if (this.#climb.step(dt)) this.#climb = null;
       return;
     }
-    if (this.#boarding && this.#board(dt)) return;
+    if (this.#rider.step(dt, w.loose || this.#down > 0)) return;
     if (!this.#groundLoaded()) return;
     if (this.#down > 0) {
       this.#down -= dt;
@@ -281,12 +286,12 @@ export class Player implements PlayerService, Boarder {
       wish.x = wish.z = 0;
       if (w.grounded && w.speed < 0.6) this.#down = LYING + GETTING_UP;
       if (this.#down > 0) w.loose = false;
-    } else if (this.#boarding) Object.assign(wish, this.#boarding.wish);
+    } else if (this.#rider.boarding) Object.assign(wish, this.#rider.boarding.wish);
     else {
       this.#walkWish();
       this.#jumps();
       if (this.#climb) return;
-      if (i.takeBoard()) this.#boardNearest();
+      if (i.takeBoard()) this.#rider.boardNearest();
     }
     this.#giveWay();
     w.step(dt, wish);
@@ -355,6 +360,7 @@ export class Player implements PlayerService, Boarder {
   #touchDown(speed: number): void {
     const { x, y, z } = this.#walker.position, info = fallDamage(speed);
     this.#hintedParachute = false;
+    if (speed < 1) return;
     this.#ctx.events.emit('player:landed', { position: [x, y, z], speed, surface: this.#presence.surface(this.#world) });
     if (speed > 6) this.#landing = 0.35;
     if (!info) return;
@@ -397,9 +403,9 @@ export class Player implements PlayerService, Boarder {
     const { x, y, z } = this.#walker.position;
     this.#swimmer.enter();
     this.#intent.crouch = false;
-    this.#boarding = null;
+    this.#rider.cancel();
     this.#hintedParachute = false;
-    this.#setMode('swim');
+    this.setMode('swim');
     this.#ctx.events.emit('player:water', { inside: true, position: [x, y + FLOAT, z], speed: Math.max(0, speed) });
     this.#ctx.services.tryGet('vfx')?.burst('splash', { x, y: this.#surface(), z }, { scale: Math.min(2.5, 0.4 + speed / 8) });
     const amount = diveDamage(speed);
@@ -408,7 +414,7 @@ export class Player implements PlayerService, Boarder {
 
   #leaveWater(): void {
     const { x, y, z } = this.#walker.position;
-    this.#setMode('foot');
+    this.setMode('foot');
     this.#walker.airTime = 0;
     this.#ctx.events.emit('player:water', { inside: false, position: [x, y, z], speed: 0 });
   }
@@ -424,7 +430,7 @@ export class Player implements PlayerService, Boarder {
     const { x, z } = w.position;
     this.#swimmer.step(dt, s, surface, world ? -world.waterDepth(x, z) : -Infinity);
     i.crouch = false;
-    if (i.takeBoard()) this.#boardNearest();
+    if (i.takeBoard()) this.#rider.boardNearest();
     if (this.#mode !== 'swim') return;
     if (push > 0.3 && !under) {
       const ledge = findLedge(w, i.x / push, i.z / push, CLIMB_FROM_WATER);
@@ -457,7 +463,7 @@ export class Player implements PlayerService, Boarder {
     if (!i.wantsJump) return;
     i.takeJump();
     this.glider = new Glider(this.#walker, this.yaw);
-    this.#setMode('parachute');
+    this.setMode('parachute');
     this.#ctx.events.emit('player:parachute', { open: true });
   }
 
@@ -466,7 +472,7 @@ export class Player implements PlayerService, Boarder {
     const wet = this.#depth() > 0.6, cut = i.takeBoard();
     if (!landed && !wet && !cut) return;
     this.glider = null;
-    this.#setMode('foot');
+    this.setMode('foot');
     this.#walker.airTime = 0;
     this.#ctx.events.emit('player:parachute', { open: false });
     if (wet) this.#enterWater(3);
@@ -483,134 +489,19 @@ export class Player implements PlayerService, Boarder {
     this.#presence.play(this.character, animation, 1, true);
   }
 
-  #boardNearest(): void {
-    const vehicles = this.#ctx.services.tryGet('vehicles');
-    if (!vehicles) return;
-    const { x, y, z } = this.#walker.position, deck = this.#presence.carrier;
-    let best: Vehicle | null = null, least = BOARD_WITHIN;
-    for (const v of vehicles.all) {
-      if (!v.alive || Math.abs(v.position.y - y) > 5 || Math.abs(v.speed) > 5 || Math.abs(v.position.x - x) + Math.abs(v.position.z - z) > 160) continue;
-      if (v === deck) {
-        best = v;
-        break;
-      }
-      const away = Math.abs(angleDelta(this.yaw, Math.atan2(x - v.position.x, z - v.position.z)));
-      // Of two cars side by side the one in front of the eyes.
-      const d = distanceTo(v, x, z), score = d + away * 0.5;
-      if (d < BOARD_WITHIN && score < least + 1.6) [best, least] = [v, score];
-    }
-    if (best) this.enterVehicle(best);
-  }
-
   enterVehicle(vehicle: Vehicle, seat?: string): boolean {
-    const vehicles = this.#ctx.services.tryGet('vehicles');
-    if (!vehicles || !vehicle.alive || (this.#mode !== 'foot' && this.#mode !== 'swim' && this.#mode !== 'activity') || this.#exit) return false;
-    const { x, y, z } = this.#walker.position, id = seat ?? this.#chooseSeat(vehicle, [x, y, z]);
-    if (!id) return false;
-    this.#activity?.end();
-    const { length } = vehicle.def.dimensions, far = distanceTo(vehicle, x, z) > BOARD_WITHIN || length > 14 || this.#mode === 'swim';
-    if (far) {
-      if (!vehicles.enter(this, vehicle, id)) return false;
-      this.#sitDown(vehicle, id);
-      return true;
-    }
-    this.#intent.crouch = false;
-    this.#walker.crouch(false);
-    this.#boarding = new Boarding(vehicles, this, vehicle, id, (phase) => this.#ctx.events.emit('player:boarding', { phase }));
-    return true;
-  }
-
-  /** The wheel, also when somebody holds it; but nobody drags the captain off a ferry or the driver out of a tram. */
-  #chooseSeat(v: Vehicle, from: Vec3): string | null {
-    const driver = v.def.seats.find((s) => s.role === 'driver')?.id ?? null, sitting = driver ? v.occupants.get(driver) : undefined;
-    const crew = v.def.kind === 'rail' || v.def.dimensions.length > 14 || sitting?.tags.has('friend');
-    if (driver && (!sitting || !crew)) return driver;
-    return this.#ctx.services.tryGet('vehicles')?.freeSeat?.(v, from, 'passenger') ?? v.def.seats.find((s) => !v.occupants.has(s.id))?.id ?? null;
-  }
-
-  /** True while the body is in the hands of the boarding and must not walk. */
-  #board(dt: number): boolean {
-    const b = this.#boarding!;
-    this.#intent.takeBoard();
-    const broken = b.phase === 'walk' && (this.#intent.moved || this.#walker.loose || this.#down > 0);
-    const state = broken ? 'cancelled' : b.step(dt);
-    if (state === 'going') return b.phase !== 'walk';
-    this.#boarding = null;
-    if (state === 'inside') this.#sitDown(b.vehicle, b.seat);
-    else {
-      this.#ctx.events.emit('player:boarding', { phase: 'cancelled' });
-      this.#walker.place(this.#walker.position.x, this.#walker.position.y, this.#walker.position.z);
-    }
-    return true;
-  }
-
-  #sitDown(vehicle: Vehicle, seat: string): void {
-    this.vehicle = vehicle;
-    this.#walker.leaveCarrier(false);
-    this.body.setEnabled(false);
-    this.#driving = new Driving(this.#input, vehicle, seat);
-    this.#presence.play(this.character, vehicle.def.seats.find((s) => s.id === seat)?.pose === 'stand' ? 'idle' : this.#driving.isDriver ? 'sit-drive' : 'sit-ride');
-    this.#setMode('vehicle');
-  }
-
-  #seated(_dt: number): void {
-    const v = this.vehicle!, d = this.#driving!;
-    if (v.occupants.get(d.seat) !== this) return this.#standUp(null, null);
-    d.write(!this.#locked);
-    Object.assign(this.#walker.position, v.position);
-    if (this.#intent.takeBoard()) this.exitVehicle();
+    return this.#rider.enter(vehicle, seat);
   }
 
   exitVehicle(): void {
-    const v = this.vehicle, d = this.#driving, vehicles = this.#ctx.services.tryGet('vehicles');
-    if (!v || !d || !vehicles) return;
-    const speed = Math.hypot(v.velocity.x, v.velocity.z), seat = d.seat, velocity: Vec3 = [v.velocity.x, v.velocity.y, v.velocity.z];
-    const to = vehicles.leave(this);
-    if (!to) {
-      this.#ctx.events.emit('ui:toast', { text: { tr: 'Burada inecek yer yok.', en: 'There is no room to get out here.' } });
-      return;
-    }
-    this.#standUp(to, speed > BAIL_SPEED ? velocity : null);
-    // Slowly enough for a door.
-    if (speed <= BAIL_SPEED && v.alive && Math.hypot(to[0] - v.position.x, to[2] - v.position.z) < 6) {
-      const door = v.def.seats.find((s) => s.id === seat)?.door;
-      this.#exit = { path: exitPath(v, seat, to), time: 0, to };
-      if (door) {
-        v.setDoor?.(door, 1);
-        setTimeout(() => v.setDoor?.(door, 0), EXIT_SECONDS * 1000);
-      }
-    }
-  }
-
-  /** Out of the seat, wanted or not. `to` = place beside the vehicle, `velocity` = thrown out. */
-  #standUp(to: Vec3 | null, velocity: Vec3 | null): void {
-    const v = this.vehicle, w = this.#walker;
-    this.#driving?.end();
-    this.#driving = null;
-    this.vehicle = null;
-    this.body.setEnabled(true);
-    const { x, y, z } = v?.position ?? w.position;
-    w.place(to?.[0] ?? x, to?.[1] ?? y + (v?.def.dimensions.height ?? 0) + 0.1, to?.[2] ?? z);
-    this.#presence.snap();
-    if (this.alive) this.#setMode('foot');
-    if (velocity) this.knock(velocity);
-  }
-
-  #climbOut(dt: number): void {
-    const e = this.#exit!;
-    e.time += dt;
-    const t = Math.min(1, e.time / EXIT_SECONDS);
-    this.hold(e.path(t), 'exit-car');
-    if (t < 1) return;
-    this.#exit = null;
-    this.#walker.place(...e.to);
+    this.#rider.exit();
   }
 
   /* ---------------------------------------------------------------- activities */
 
   beginActivity(id: string, pose: { position: Vec3; yaw: number; animation: AnimationId | string; hold?: string }): { end(): void } {
-    this.#activity?.end();
-    this.#boarding = this.#climb = this.#exit = null;
+    this.endActivity();
+    this.#halt();
     this.glider = null;
     if (this.vehicle) this.exitVehicle();
     const w = this.#walker, back: Vec3 = [w.position.x, w.position.y, w.position.z], carrier = w.carrier, release = this.#input.push('activity');
@@ -622,7 +513,7 @@ export class Player implements PlayerService, Boarder {
     this.#presence.snap();
     this.#presence.play(this.character, pose.animation as AnimationId);
     if (pose.hold) this.character.hold(pose.hold);
-    this.#setMode('activity');
+    this.setMode('activity');
     const activity: Activity = {
       id, animation: pose.animation as AnimationId,
       end: () => {
@@ -632,11 +523,21 @@ export class Player implements PlayerService, Boarder {
         if (pose.hold) this.character.hold(null);
         if (this.#mode !== 'activity') return;
         this.#stepOut(carrier ? null : back);
-        this.#setMode('foot');
+        this.setMode('foot');
       },
     };
     this.#activity = activity;
     return { end: activity.end };
+  }
+
+  endActivity(): void {
+    this.#activity?.end();
+  }
+
+  /** Whatever the body was in the middle of. */
+  #halt(): void {
+    this.#climb = null;
+    this.#rider.cancel();
   }
 
   /** From the seat to a place where one can stand: in front of it, else where the player came from. */
@@ -668,11 +569,11 @@ export class Player implements PlayerService, Boarder {
 
   knock(velocity: Vec3): void {
     if (this.vehicle || this.#mode === 'swim') return;
-    this.#activity?.end();
-    this.#boarding = this.#climb = this.#exit = null;
+    this.endActivity();
+    this.#halt();
     if (this.glider) {
       this.glider = null;
-      if (this.alive) this.#setMode('foot');
+      if (this.alive) this.setMode('foot');
     }
     this.#down = 0;
     this.#intent.crouch = false;
@@ -692,11 +593,11 @@ export class Player implements PlayerService, Boarder {
   }
 
   #die(info: DamageInfo): void {
-    this.#activity?.end();
-    this.#boarding = this.#climb = this.#exit = null;
+    this.endActivity();
+    this.#halt();
     if (this.glider) this.glider = null;
     this.#deadFor = 0;
-    this.#setMode('dead');
+    this.setMode('dead');
     this.#ctx.events.emit('player:died', { info });
   }
 
@@ -721,7 +622,7 @@ export class Player implements PlayerService, Boarder {
     const to = at ?? refuge?.at ?? ([0, 0, 0] as const);
     if (this.vehicle) {
       this.#ctx.services.tryGet('vehicles')?.leave(this);
-      this.#standUp(to, null);
+      this.#rider.standUp(to, null);
     }
     const move = this.teleport(at ? at : { x: to[0], z: to[2] });
     const loading = this.#ctx.services.tryGet('loading');
@@ -729,15 +630,15 @@ export class Player implements PlayerService, Boarder {
     this.vitals.reset();
     this.#down = this.#landing = 0;
     this.#walker.loose = false;
-    this.#setMode('foot');
+    this.setMode('foot');
     const { x, y, z } = this.#walker.position;
     this.#ctx.events.emit('player:respawned', { position: [x, y, z] });
   }
 
   async teleport(to: Vec3 | { x: number; z: number }, yaw?: number): Promise<void> {
     const world = this.#world, [x, height, z] = 'x' in to ? [to.x, null, to.z] : to, mine = ++this.#teleports;
-    this.#activity?.end();
-    this.#boarding = this.#climb = this.#exit = null;
+    this.endActivity();
+    this.#halt();
     this.waiting = true;
     try {
       await world?.prepare(x, z, 140);
@@ -753,7 +654,7 @@ export class Player implements PlayerService, Boarder {
     } else {
       const free = height === null && world && !world.isWater(x, z) ? openPlace(world, x, z) : ([x, height ?? 0, z] as const);
       if (this.glider) this.glider = null;
-      if (this.#mode === 'parachute' || this.#mode === 'swim') this.#setMode('foot');
+      if (this.#mode === 'parachute' || this.#mode === 'swim') this.setMode('foot');
       this.#physics.setUnderground(this.body, false);
       this.#walker.place(...free);
       this.body.setTranslation(this.#walker.position, true);
@@ -764,8 +665,8 @@ export class Player implements PlayerService, Boarder {
   }
 
   dispose(): void {
-    this.#activity?.end();
-    this.#driving?.end();
+    this.endActivity();
+    this.#rider.dispose();
     this.#physics.removeBody(this.body);
     this.character.dispose();
   }

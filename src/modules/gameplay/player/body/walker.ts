@@ -120,9 +120,9 @@ export class Walker {
     this.#jumped = true;
   }
 
-  /** Letting the button go early makes a small hop. */
+  /** Letting the button go early makes a small hop, still high enough for a kerb. */
   cutJump(): void {
-    if (this.#jumped && this.velocity.y > 2) this.velocity.y = 2;
+    if (this.#jumped && this.velocity.y > 3.2) this.velocity.y = 3.2;
   }
 
   /** Adds a push and takes the ground away: explosions, cars. */
