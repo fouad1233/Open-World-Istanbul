@@ -27,19 +27,26 @@ export class TyreEffects {
 
   update(dt: number, speed: number, wetness: number, visible: boolean): void {
     const v = Math.abs(speed);
-    this.#wheels.forEach((w, i) => {
-      const feel = SURFACES[w.surface], show = visible && w.grounded;
+    for (let i = 0; i < this.#wheels.length; i++) {
+      const w = this.#wheels[i]!, feel = SURFACES[w.surface], show = visible && w.grounded;
       // Speed of the rubber over the ground: a locked wheel at walking pace neither smokes nor marks.
       const rub = show ? Math.abs(w.omega * w.spec.def.radius - speed) + (w.slip > 1 ? v * 0.12 : 0) : 0;
       if (show && !feel.loose && w.slip > 1.1 && rub > 0.8) {
         this.#vfx.skid(this.#vehicle.id * 16 + i, w.point, w.spec.def.width, clamp((w.slip - 0.9) * 0.5, 0.15, 1) * (1 - 0.7 * wetness) * clamp(w.load / (w.spec.mass * 9.81), 0.3, 1));
       }
       let id: VfxId | null = null, rate = 0;
-      if (show && feel.loose) [id, rate] = ['dust', clamp((v - 3) / 14 + rub / 8, 0, 1) * (1 - 0.8 * wetness)];
-      else if (show && wetness > 0.35) [id, rate] = ['spray', clamp((v - 6) / 20, 0, 1) * wetness];
-      else if (show && w.slip > 1.8 && rub > 2) [id, rate] = ['tire-smoke', clamp((w.slip - 1.6) / 5, 0.1, 1) * clamp(rub / 9, 0.2, 1)];
+      if (show && feel.loose) {
+        id = 'dust';
+        rate = clamp((v - 3) / 14 + rub / 8, 0, 1) * (1 - 0.8 * wetness);
+      } else if (show && wetness > 0.35) {
+        id = 'spray';
+        rate = clamp((v - 6) / 20, 0, 1) * wetness;
+      } else if (show && w.slip > 1.8 && rub > 2) {
+        id = 'tire-smoke';
+        rate = clamp((w.slip - 1.6) / 5, 0.1, 1) * clamp(rub / 9, 0.2, 1);
+      }
       this.#trail(i, dt, id, rate > 0.03 ? rate : 0, feel.dust);
-    });
+    }
   }
 
   #trail(i: number, dt: number, id: VfxId | null, rate: number, color: string | undefined): void {

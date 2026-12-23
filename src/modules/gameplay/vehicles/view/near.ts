@@ -12,6 +12,8 @@ import { lampGeometry, lampMaterial, lampState, type LampState } from './lamp-ma
 
 /** Turns of the steering wheel for one turn of the front wheels. */
 const STEERING_RATIO = 13;
+/** Turns of the pedals for one turn of the rear wheel. */
+const PEDAL_RATIO = 0.4;
 /** A burnt-out vehicle lies this much lower: its springs and tyres are gone. */
 const SUNK = 0.2;
 
@@ -27,6 +29,8 @@ export class NearView {
   readonly #model: VehicleModel;
   readonly #wheels: Wheel[] = [];
   readonly #steering: Object3D | undefined;
+  /** Pedals of a bicycle; they stand still while it rolls. */
+  readonly #crank: Object3D | undefined;
   readonly #rest = new Map<string, { x: number; y: number; z: number }>();
   readonly #lampMesh: Mesh | null = null;
   readonly #bent: Bent[] = [];
@@ -46,6 +50,7 @@ export class NearView {
         this.#wheels.push({ node, y: node.position.y, steers: w.steer && node.parent?.name !== 'steering', spin: 0 });
       }
       this.#steering = v.model.node('steering');
+      this.#crank = v.model.node('crank');
     }
     for (const part of v.doors.parts) {
       const node = v.model.node(part);
@@ -78,6 +83,7 @@ export class NearView {
       if (def.steer) steer = turn;
       w.node.rotation.set(-w.spin % (Math.PI * 2), w.steers ? turn : 0, 0);
     }
+    if (this.#crank && (v.mode === 'kinematic' || v.controls.throttle > 0.05)) this.#crank.rotation.x -= ((v.speed * dt) / v.def.wheels.at(-1)!.radius) * PEDAL_RATIO;
     if (this.#steering) {
       if (twoWheeled(v.def)) this.#steering.rotation.y = steer;
       else this.#steering.rotation.z = steer * STEERING_RATIO;
