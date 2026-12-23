@@ -16,7 +16,7 @@ flowchart LR
 | File | Task |
 | --- | --- |
 | `choice.ts` | Pure rules: which vehicles have a radio, first station of a car, who plays loud, shop hours |
-| `broadcast.ts` | Starts and stops stations; a station runs on for 6 s after the last listener |
+| `broadcast.ts` | Starts and stops stations; a station runs on for 25 s after the last listener, at most two of them |
 | `receiver.ts` | 0.32 s of static at least, then the station fades in and opens up |
 | `static-noise.ts` | Hiss, crackle and the whistle of the dial |
 

@@ -2,8 +2,10 @@
 import type { RadioStation } from '@contracts';
 import type { OnAir, StationVoice } from '@contracts/ext/radio.ts';
 
-/** Seconds a station keeps running after the last radio left it: quick return without static. */
-const LINGER = 6;
+/** Seconds a station keeps running after the last radio left it: quick return, no cold start. */
+const LINGER = 25;
+/** ... but only so many wait like that while somebody turns the dial through all of them. */
+const MOST_IDLE = 2;
 /** Each one costs a worker about 2 to 4 % of a core. */
 export const MOST_STATIONS = 3;
 
@@ -36,6 +38,7 @@ export class Broadcast {
   open(ctx: AudioContext, id: string): AudioNode {
     let l = this.live.get(id);
     if (!l) {
+      this.trim(MOST_IDLE - 1);
       const output = ctx.createGain();
       l = { output, voice: this.stations.get(id)!.start(ctx, output, this.seed) as StationVoice, users: 0, idleSince: 0 };
       this.live.set(id, l);
@@ -62,6 +65,12 @@ export class Broadcast {
 
   dispose(): void {
     for (const [id, l] of this.live) this.stop(id, l);
+  }
+
+  /** Stops the longest idle stations until `keep` are left. */
+  private trim(keep: number): void {
+    const idle = [...this.live].filter(([, l]) => l.users <= 0).sort((a, b) => b[1].idleSince - a[1].idleSince);
+    for (const [id, l] of idle.slice(keep)) this.stop(id, l);
   }
 
   private stop(id: string, l: Live): void {

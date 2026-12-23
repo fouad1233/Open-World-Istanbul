@@ -65,11 +65,25 @@ describe('Broadcast', () => {
     b.close('a', 10);
     b.update(60);
     b.close('a', 60);
-    b.update(63);
+    b.update(80);
     expect(log).toEqual(['+a']);
-    b.update(70);
+    b.update(90);
     expect(log).toEqual(['+a', '-a']);
     expect(b.running).toEqual([]);
+  });
+});
+
+describe('Broadcast, turning the dial', () => {
+  it('keeps the last station warm and lets the older ones go', () => {
+    const log: string[] = [];
+    const b = new Broadcast(stations(log), 1);
+    for (const [i, id] of IDS.entries()) {
+      b.open(context, id);
+      b.close(id, i);
+    }
+    expect(b.running).toEqual(['b', 'c']);
+    b.open(context, 'b');
+    expect(log).toEqual(['+a', '+b', '-a', '+c']);
   });
 });
 
