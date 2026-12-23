@@ -164,8 +164,8 @@ const RIMS: Record<RimStyle, (b: ModelBuilderApi, r: number, h: number, color: s
   },
   dish: (b, r, h, color) => {
     // Rear wheel of a lorry: the disc lies deep inside.
-    b.lathe([[r, h * 0.7], [r * 0.93, -h * 0.2], [r * 0.8, -h * 0.55], [r * 0.5, -h * 0.4], [r * 0.46, h * 0.1], [r * 0.4, h * 0.5], [r * 0.28, h * 0.62], [0, h * 0.64]], { segments: 28, caps: false });
-    b.mat('black').ring(10, r * 0.66, (c) => spot(c, 0.024, -h * 0.44));
+    b.lathe([[r, h * 0.7], [r * 0.93, -h * 0.2], [r * 0.8, -h * 0.46], [r * 0.5, -h * 0.34], [r * 0.46, h * 0.1], [r * 0.4, h * 0.5], [r * 0.28, h * 0.62], [0, h * 0.64]], { segments: 28, caps: false });
+    b.mat('black').ring(10, r * 0.66, (c) => spot(c, 0.024, -h * 0.37));
     b.mat('steel').ring(10, r * 0.43, (c) => c.cylinder(0.014, 0.022, { y: h * 0.3, segments: 6 }));
     b.mat('metal-painted', color);
   },

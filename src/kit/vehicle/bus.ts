@@ -129,9 +129,11 @@ export function bellows(b: ModelBuilderApi, width: number, height: number, lengt
   for (let i = 0; i <= n * 2; i++) for (const [x, yy] of ring(i % 2 ? 0.07 : 0)) pos.push(x, yy, lerp(-length / 2, length / 2, i / (n * 2)));
   for (let i = 0; i < n * 2; i++) for (let k = 0; k < m; k++) {
     const [p, q] = [i * m + k, i * m + ((k + 1) % m)];
-    idx.push(p, q + m, q, p, p + m, q + m);
+    idx.push(p, q, q + m, p, q + m, p + m);
   }
   b.mesh(pos, idx);
+  // Passengers look at the folds from the inside.
+  if (b.detail) b.mesh(pos, idx.map((_, i) => idx[i - (i % 3) + [0, 2, 1][i % 3]!]!));
 }
 
 /** Large mirrors on curved arms at the front corners, hanging in front of the windscreen. */

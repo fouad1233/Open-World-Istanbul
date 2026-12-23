@@ -51,8 +51,9 @@ export function doors(b: ModelBuilderApi, p: Panels, opts: DoorOptions = {}): vo
         opts.extra?.(c, { row, side: sign });
         doorHandle(c, p, row, opts.handle ?? 'bar');
         if (plan.open) return;
-        const pane = panes[row]!;
-        if (!(plan.frameless && row === 0)) {
+        // A frameless pane closes the whole opening.
+        const frameless = plan.frameless && row === 0, pane = frameless ? frame : panes[row]!;
+        if (!frameless) {
           c.mat(plan.frame).ao(1);
           skin(c, glass, cutRegion(frame, [pane]));
           c.mat('black').ao(0.6);
@@ -134,11 +135,16 @@ export function bonnet(b: ModelBuilderApi, p: Panels, opts: { engine?: 'block' |
     n.mirrorX((c) => lid(c, p, loop, 0.022));
     opts.extra?.(n);
   });
-  const y = deck.height(0, (front + back) / 2);
-  b.at({ y: y - 0.36, z: (front + back) / 2 + 0.02 }, (c) => {
-    // Floor of the bay in the outline of the lid, small enough to stay behind the nose.
-    const half = loop.filter((_, i) => i % 2 === 0).map(([x, z]): Vec2 => [x * 0.9, back + (z - back) * 0.84 - (front + back) / 2]);
-    c.mat('black').ao(0.35).extrude([...half, ...half.filter((q) => q[0] > 1e-3).reverse().map(([x, z]): Vec2 => [-x, z])], 0.02);
+  const y = deck.height(0, (front + back) / 2) - 0.36, mid = (front + back) / 2 + 0.02;
+  // Tub under the opening; its floor is smaller than the lid so that it stays behind the nose.
+  const rim = loop.filter((_, i) => i % 2 === 0), floor = rim.map(([x, z]): Vec2 => [x * 0.9, back + (z - back) * 0.84 + 0.02]);
+  b.mirrorX((c) => {
+    const pos = rim.flatMap(([x, z], i) => [x, deck.height(x, z) - 0.02, z, floor[i]![0], y + 0.02, floor[i]![1]]), idx: number[] = [];
+    for (let i = 2; i < pos.length / 3; i += 2) idx.push(i - 2, i - 1, i, i, i - 1, i + 1);
+    c.mat('black').ao(0.45).mesh(pos, idx);
+  });
+  b.at({ y, z: mid }, (c) => {
+    c.mat('black').ao(0.35).extrude([...floor, ...floor.filter((q) => q[0] > 1e-3).reverse().map(([x, z]): Vec2 => [-x, z])].map(([x, z]): Vec2 => [x, z - mid]), 0.02);
     if (opts.engine === 'luggage') {
       c.mat('carpet', '#2a2a2c').ao(0.5).box(0.9, 0.12, (back - front) * 0.6);
       return;
