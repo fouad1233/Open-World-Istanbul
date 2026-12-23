@@ -98,13 +98,14 @@ export function gulet(b: ModelBuilderApi, o: { length?: number; side?: Paint; st
   b.at({ y, z: za - 0.2 }, (m) => {
     awning(m, { w: 4.6 * k, d: 5 * k, h: 2.15, paint: o.awning ?? 'canvas-awning#f0ead9', pole: PALETTE.varnish, poles: 3 });
     // Sofa around the round stern and a table for the whole party.
-    cushion(m, 4 * k, 0.42, 0.9 * k, { z: 2.1 * k, paint: 'fabric#e9e2cf' });
-    m.mirrorX((s) => cushion(s, 0.8 * k, 0.42, 2.8 * k, { x: 1.75 * k, z: 0.3 * k, paint: 'fabric#e9e2cf' }));
+    const room = (z: number): number => form.half(za - 0.2 + z, y) - 0.12;
+    cushion(m, 2 * room(2.35 * k), 0.42, 0.8 * k, { z: 1.95 * k, paint: 'fabric#e9e2cf' });
+    m.mirrorX((s) => cushion(s, 0.75 * k, 0.42, 2.8 * k, { x: room(1.5 * k) - 0.38 * k, z: 0.1 * k, paint: 'fabric#e9e2cf' }));
     dip(m, PALETTE.varnish).box(1.3 * k, 0.05, 2.6 * k, { y: 0.72, z: 0.1 * k, bevel: 0.02 }).box(0.2, 0.72, 1.6 * k, { z: 0.1 * k }).collideBox(1.3 * k, 0.77, 2.6 * k, { z: 0.1 * k });
-    if (m.detail) for (let i = 0; i < 5; i++) cushion(m, 0.42, 0.36, 0.14, { x: (i - 2) * 0.75 * k, y: 0.42, z: 2.42 * k, paint: i % 2 ? 'fabric#2a5f86' : 'fabric#d0a64b' });
+    if (m.detail) for (let i = 0; i < 5; i++) cushion(m, 0.42, 0.36, 0.14, { x: (i - 2) * 0.55 * k, y: 0.42, z: 2.24 * k, paint: i % 2 ? 'fabric#2a5f86' : 'fabric#d0a64b' });
     m.light([0, 1.9, 0], { color: '#ffd9a0', intensity: 28, range: 8 });
   });
-  for (const [i, x] of [-1, 0, 1].entries()) b.anchor(`sit.${i + 1}`, [x * k, y + 0.42, za + 1.8 * k]);
+  for (const [i, x] of [-1, 0, 1].entries()) b.anchor(`sit.${i + 1}`, [x * 0.8 * k, y + 0.42, za + 1.7 * k]);
   if (b.lod < 2) for (const x of [-1.1, 0, 1.1]) cushion(b, 0.95 * k, 0.16, 1.9 * k, { x: x * k, y: floor(-L * 0.17) + 0.02, z: -L * 0.18, paint: 'fabric#e9e2cf' });
   // Two masts, gaff booms with stowed sails, bowsprit and shrouds.
   for (const [z, h] of [[-L * 0.12, 15 * k], [L * 0.215, 12.5 * k]] as const) {
@@ -125,7 +126,7 @@ export function gulet(b: ModelBuilderApi, o: { length?: number; side?: Paint; st
   dip(b, PALETTE.varnish).tube([[0, form.sheer(form.bow) - 0.05, form.bow + 1.6 * k], tip], 0.12 * k, { segments: 7 });
   if (b.lod < 2) {
     b.mat('iron-black', '#3a3d42').tube([tip, [0, floor(0) + 14 * k, -L * 0.12]], 0.012, { segments: 3 }).tube([tip, [0, 0.4, form.bow + 0.7 * k]], 0.012, { segments: 3 });
-    dip(b, 'canvas-awning#efe8d6').tube([[tip[0], tip[1] + 0.5, tip[2] + 0.35], [0, floor(0) + 9 * k, -L * 0.12 - 1.9 * k]], 0.085, { segments: 6 });
+    dip(b, 'canvas-awning#efe8d6').tube([0.06, 0.8].map((t): Vec3 => [0, lerp(tip[1], floor(0) + 14 * k, t), lerp(tip[2], -L * 0.12, t)]), 0.085, { segments: 6 });
     rail(b, form, 0.5, 0.08, -L * 0.48, L * 0.47);
     for (const s of [1, -1]) b.at({ x: s * (form.half(-L * 0.02, 0.9) + 0.02), y: 0.62 * k, z: L * 0.06, ry: (-s * Math.PI) / 2 }, (m) => portholes(m, 6, 1.5 * k));
     b.at({ x: 1.75 * k, y: floor(0) + 1.1, z: L * 0.02, ry: -Math.PI / 2 }, (m) => lifeRing(m, { r: 0.32 }));

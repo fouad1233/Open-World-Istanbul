@@ -62,7 +62,7 @@ A colour is a `Paint` in one word: `'#f1efe8'` painted steel, `'wood-dark'` a ma
 
 ## Moving nodes
 
-`wheel`, `propeller[.N]` and `motor[.N].prop` turn about z; `rudder`, `motor[.N]` and `radar` about y; `ramp.*` about x.
+`wheel` and `propeller[.N]` turn about z; `rudder`, `motor[.N]` and `radar` about y; `ramp.*` about x.
 A model may hold a node name only once: for several boats in one model see `withPrefix` in [`dev/samples/boat.ts`](../../../dev/samples/boat.ts).
 
 ## Looking at it

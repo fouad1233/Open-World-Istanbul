@@ -1,4 +1,4 @@
-import type { Vec3 } from '@contracts';
+import type { ModelBuilderApi, Vec3 } from '@contracts';
 import { clamp, directionToYaw, lerp } from '../../core/math/index.ts';
 
 export const clamp01 = (x: number): number => clamp(x, 0, 1);
@@ -34,4 +34,11 @@ export function thinned(path: readonly Vec3[], step: number): Vec3[] {
     if (Math.hypot(ax, az) >= step || turn > 0.25) out.push(p);
   }
   return out;
+}
+
+export interface Place { x: number; y?: number; z: number; ry?: number }
+
+/** `fn` at every place, merged into the model: for a dozen light parts that are not worth a draw call of their own. */
+export function each(b: ModelBuilderApi, places: readonly Place[], fn: (b: ModelBuilderApi) => void): void {
+  for (const p of places) b.at(p, fn);
 }

@@ -3,7 +3,7 @@ import { deckLamp, helmDesk, helmSeat, house, housePlan, portholes, shipsWheel }
 import { propeller, rudder } from './drives.ts';
 import { anchor, bollards, companionway, deckBench, ensign, gangway, lifeRaft, lifeRing, railing, tyreFender, ventilator, wallColliders } from './fittings.ts';
 import { hullForm, type HullForm } from './hull.ts';
-import { mirrored } from './layout.ts';
+import { each, mirrored, type Place } from './layout.ts';
 import { funnel, mast, navigationLights, searchlight } from './masts.ts';
 import { dip, PALETTE, type Paint } from './paint.ts';
 import { bulwark, deck, hull, hullColliders, strake } from './skin.ts';
@@ -30,8 +30,6 @@ const { main: MAIN, upper: UPPER, top: TOP } = CLASSIC_FERRY;
 const STAIRS = [{ x: 3.1, z: -22, ry: 0 }, { x: -3.1, z: -22, ry: 0 }, { x: 3.1, z: 22.6, ry: Math.PI }, { x: -3.1, z: 22.6, ry: Math.PI }] as const;
 const RISE = UPPER - MAIN, RUN = Math.round(RISE / 0.2) * 0.26;
 const BRIDGE_STAIR = { x: 0, z: 17.6 };
-
-const seat = (x: number, z: number, yaw = 0): { x: number; z: number; ry: number } => ({ x, z, ry: yaw });
 
 /** The Bosphorus ferry everybody means by "vapur": 67 m, two walkable decks with wooden benches, open ends for tea in the wind, a bridge and a raked funnel. */
 export function classicFerry(b: ModelBuilderApi, o: ClassicFerryOptions = {}): void {
@@ -149,20 +147,21 @@ function wellRail(b: ModelBuilderApi, h: { x: number; z: number; w: number; d: n
 }
 
 function benches(b: ModelBuilderApi): void {
-  const double: Array<{ x: number; y: number; z: number; ry: number }> = [], single: typeof double = [];
+  const places: Array<Place & { paired?: boolean }> = [];
   let n = 0;
   const sit = (x: number, y: number, z: number, yaw: number, w: number): void => {
     // The sitter faces along his yaw; three places on a bench of 1.8 m.
     for (const k of w > 1.2 ? [-0.6, 0, 0.6] : [0]) b.anchor(`sit.${++n}`, [x + k * Math.cos(yaw), y + 0.42, z - k * Math.sin(yaw)], yaw);
   };
   const put = (x: number, y: number, z: number): void => {
-    double.push({ y, ...seat(x, z) });
+    places.push({ x, y, z: z - 0.33, paired: true }, { x, y, z: z + 0.33, ry: Math.PI, paired: true });
+    b.collideBox(1.8, 0.45, 1.05, { x, y, z }).collideBox(1.8, 0.9, 0.08, { x, y, z });
     sit(x, y, z - 0.3, 0, 1.8);
     sit(x, y, z + 0.3, Math.PI, 1.8);
   };
   // Side walks: the famous outside benches with the feet at the rail.
   for (const s of [1, -1]) for (let z = -11.6; z < 12; z += 2.1) {
-    single.push({ y: MAIN, ...seat(s * 4.68, z, (-s * Math.PI) / 2) });
+    places.push({ x: s * 4.68, y: MAIN, z, ry: (-s * Math.PI) / 2 });
     sit(s * 4.62, MAIN, z, (-s * Math.PI) / 2, 1.8);
   }
   for (const s of [1, -1]) for (let z = -11.4; z < 12.5; z += 1.9) if (Math.abs(z) > 3.4 && !(z > 3 && z < 5.6)) put(s * 3.25, MAIN, z);
@@ -175,12 +174,13 @@ function benches(b: ModelBuilderApi): void {
   for (const s of [1, -1]) {
     for (const z of [20.6, 22.5, 24.4]) put(s * 1.35, UPPER, z);
     for (const z of [-15.2, 15]) put(s * 4.3, UPPER, z);
-    single.push({ y: MAIN, ...seat(s * 1.4, -25.6, Math.PI) }, { y: MAIN, ...seat(s * 1.6, 26.6) });
+    places.push({ x: s * 1.4, y: MAIN, z: -25.6, ry: Math.PI }, { x: s * 1.6, y: MAIN, z: 26.6 });
     sit(s * 1.4, MAIN, -25.6, Math.PI, 1.8);
     sit(s * 1.6, MAIN, 26.6, 0, 1.8);
   }
-  b.instances(double, (m) => deckBench(m, { double: true, collide: true }));
-  b.instances(single, (m) => deckBench(m, { collide: true }));
+  b.instances(places, (m) => deckBench(m));
+  // Back-to-back pairs share one seat block and one back.
+  for (const p of places) if (!p.paired) b.at(p, (m) => m.collideBox(1.8, 0.45, 0.5).collideBox(1.8, 0.9, 0.08, { z: 0.27 }));
 }
 
 function saloonLamps(b: ModelBuilderApi): void {
@@ -189,7 +189,7 @@ function saloonLamps(b: ModelBuilderApi): void {
   for (let z = -12; z <= 12; z += 4) for (const x of [-2.4, 2.4]) at.push({ x, y: UPPER - 0.16, z }, { x: x * 1.3, y: TOP - 0.16, z: z * 0.9 });
   for (const s of [-1, 1]) for (let z = -18; z <= 21; z += 6.5) at.push({ x: s * 5.2, y: UPPER - 0.16, z });
   for (const z of [-17, 16.4, 21, 25]) at.push({ x: -2.6, y: TOP - 0.16, z }, { x: 2.6, y: TOP - 0.16, z });
-  b.instances(at, (m) => deckLamp(m));
+  each(b, at, (m) => deckLamp(m));
   for (const z of [-9, 0, 9]) b.light([0, UPPER - 0.6, z * 1.1], { color: '#ffdca6', intensity: 60, range: 14 }).light([0, TOP - 0.6, z], { color: '#ffdca6', intensity: 60, range: 14 });
   b.light([0, TOP - 0.7, 21], { color: '#ffdca6', intensity: 50, range: 13 }).light([0, TOP - 0.7, -18], { color: '#ffdca6', intensity: 40, range: 12 }).light([0, 3.9, -24], { color: '#ffdca6', intensity: 30, range: 10 });
 }
@@ -218,18 +218,18 @@ function topDeck(b: ModelBuilderApi, form: HullForm, o: ClassicFerryOptions, whi
   b.at({ y: TOP, z: -7.4 }, (m) => mast(m, { h: 8.6, rake: 0.1, radar: true, lamps: 2, stays: [[2.6, 0, 3], [-2.6, 0, 3], [0, 3, -8]] }));
   b.at({ y: TOP, z: 19 }, (m) => mast(m, { h: 4.6, rake: 0.1, radar: false, lamps: 1, r: 0.07 }));
   const rafts = [6.8, 8.4, 10, 11.6].flatMap((z) => [1, -1].map((s) => ({ x: s * 4.7, y: TOP, z })));
-  b.instances(rafts, (m) => {
+  each(b, rafts, (m) => {
     m.collideBox(1.2, 0.8, 0.7);
     if (m.lod < 2) lifeRaft(m);
   });
   if (b.lod < 2) {
-    b.at(0, UPPER + 0.98, 0, (m) => m.instances(ringPlaces(form), (r) => lifeRing(r)));
+    b.at(0, UPPER + 0.98, 0, (m) => each(m, ringPlaces(form), (r) => lifeRing(r)));
   }
   if (b.detail) {
     const row = Array.from({ length: 13 }, (_, i) => -18 + i * 3 + 1.5).flatMap((z) => [1, -1].map((s) => ({ x: s * (form.half(z, 1) + 0.01), y: 1, z, ry: (-s * Math.PI) / 2 })));
-    b.instances(row, (m) => portholes(m, 1, 0, { rim: PALETTE.steel, r: 0.15 }));
+    each(b, row, (m) => portholes(m, 1, 0, { rim: PALETTE.steel, r: 0.15 }));
     const y = MAIN - 0.35;
-    b.instances([-19, -9.5, 0, 9.5, 19].flatMap((z) => [1, -1].map((s) => ({ x: s * (form.half(z, y) + 0.17), y, z, ry: (-s * Math.PI) / 2 }))), (m) => tyreFender(m, { r: 0.45, rope: 0.35 }));
+    each(b, [-19, -9.5, 0, 9.5, 19].flatMap((z) => [1, -1].map((s) => ({ x: s * (form.half(z, y) + 0.17), y, z, ry: (-s * Math.PI) / 2 }))), (m) => tyreFender(m, { r: 0.45, rope: 0.35 }));
   }
   b.at(0, form.sheer(form.stern), form.stern - 0.35, (m) => ensign(m, { w: 2.4, staff: 3.4, rake: 0.32 }));
   if (b.detail) b.at(0, form.sheer(form.bow), form.bow + 0.5, (m) => dip(m, PALETTE.white).tube([[0, 0, 0], [0, 2.4, -0.35]], 0.03, { segments: 5 }));
