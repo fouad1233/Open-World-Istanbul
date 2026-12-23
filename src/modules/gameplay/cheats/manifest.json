@@ -1,0 +1,12 @@
+{
+  "id": "cheats",
+  "layer": "gameplay",
+  "title": { "tr": "Hileler", "en": "Cheats" },
+  "summary": "Codes typed while playing: recognises them, runs the packs of src/content/cheats, lends powers such as a jet pack or flying cars, lists all codes in the pause menu.",
+  "provides": ["cheats"],
+  "requires": ["input", "physics"],
+  "optional": ["player", "vehicles", "world", "roads", "rails", "map", "interiors", "ui", "menus", "vfx", "audio", "render", "lights", "camera", "water", "save"],
+  "emits": ["cheat:used", "ui:toast", "ui:help"],
+  "listens": ["cheat:used", "player:damaged", "vehicle:spawned", "vehicle:crash"],
+  "order": 120
+}
