@@ -1,0 +1,16 @@
+{
+  "id": "trainer-plane",
+  "make": "Yelkovan",
+  "model": "Çırak 180",
+  "kind": "plane",
+  "class": "propeller",
+  "description": {
+    "tr": "Hezarfen'deki her öğrencinin ilk uçağı. Kanadı üstte, huyu yumuşak; sert indirsen de küsmez.",
+    "en": "The first aeroplane of every student at Hezarfen. High wing, gentle manners, forgives a hard landing."
+  },
+  "price": 14500000,
+  "traffic": 0,
+  "colors": ["#b3261e", "#1d4f91", "#1f7a4d", "#e07b16", "#5b2a6e", "#2a2d30"],
+  "dimensions": { "length": 8.4, "width": 11.1, "height": 2.8 },
+  "tags": ["school", "stol"]
+}

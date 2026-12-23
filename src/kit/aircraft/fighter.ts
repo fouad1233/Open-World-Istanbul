@@ -48,7 +48,7 @@ export function fighterJet(b: ModelBuilderApi, o: FighterOptions = {}): void {
   const { base = 'metal-painted#f2f1ec', stripe = 'paint', accent = 'metal-painted#20293a', number = '7', smoke = true } = o;
   fuselage(b, BODY, {
     paint: base, step: 0.2, seams: [-7.0, -2.4, 0.9, 4.9], holes: [{ outline: cockpitHole(-5.35, -2.75, 0.34) }],
-    zones: [{ ...ringZone(BODY, -8.3, -6.7, stripe, 0.6), broad: true }, { outline: [[-6.7, 0, 'top'], [-6.6, 0.26, 'top'], [-5.4, 0.36, 'top'], [-5.4, 0, 'top']], paint: accent }, belt([[-6.4, 1.7], [-2.4, 1.72]], [[-6.1, 1.9], [-2.4, 2.02]], stripe), ringZone(BODY, 4.95, 6.05, 'steel#7d7770')],
+    zones: [{ ...ringZone(BODY, -8.3, -6.7, stripe), broad: true }, { outline: [[-6.7, 0, 'top'], [-6.6, 0.26, 'top'], [-5.4, 0.36, 'top'], [-5.4, 0, 'top']], paint: accent }, belt([[-6.4, 1.7], [-2.4, 1.72]], [[-6.1, 1.9], [-2.4, 2.02]], stripe), ringZone(BODY, 4.95, 6.05, 'steel#7d7770')],
   });
   cockpitTub(b, { z: [-5.4, -2.7], half: [0.32, 0.36], y: [1.68, 2.5], paint: 'metal-painted#4b5257' });
   const shell = (c: ModelBuilderApi): void => canopy(c, GLASS, { sill: [2.42, 2.66], bows: [-5.1], frame: accent, glass: 'glass#4a4a3a' });

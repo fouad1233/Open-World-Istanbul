@@ -122,7 +122,7 @@ export function airliner(b: ModelBuilderApi, options: AirlinerOptions = {}): voi
   bothSides((side) => emblem(b, finPlace(fin, side, 1.5 * r, 0.42), air.sign, 1.15 * r, air.tail === air.letters || air.base === air.tail ? 'metal-painted#f3f1ee' : air.accent));
 
   /* letters, lamps, aerials */
-  bothSides((side) => skinText(b, flankPlace(body, side, from + 5.9 * r, axis + 0.42 * r), air.name, 0.42 * r, { paint: air.letters, weight: 0.2, spacing: 0.22 }));
+  bothSides((side) => skinText(b, flankPlace(body, side, from + 5.9 * r, axis + 0.42 * r), air.name, 0.42 * r, { paint: air.letters, weight: 0.15, width: 0.66, spacing: 0.24 }));
   if (o.registration) registration(b, body, o.registration, to - 6.6 * r, axis + 0.45 * r, 0.17 * r, { paint: air.letters });
   const tip = main.middle(u(0.95), 0.3), apu = body.at(to - 0.03, 0);
   navigationLights(b, [tip[0], tip[1] + 0.02, main.middle(u(0.95), 0)[2]], [0, apu[1], to + 0.03], 0.05);
@@ -156,12 +156,15 @@ export function wideBodyAirliner(b: ModelBuilderApi, o: AirlinerOptions = {}): v
 /** All measures of the wide-body, for {@link airlinerLayout}. */
 export const WIDE_BODY: AirlinerOptions = WIDE;
 
+/** Distance of the cabin windows, one frame of the body. */
+const PITCH = 0.533;
+
 function windowsAndDoors(b: ModelBuilderApi, body: Body, o: Required<AirlinerOptions>, from: number): void {
   const { radius: r, axis, length: l } = o, y = axis + 0.2 * r, tilt = Math.asin(0.2), to = from + l;
   const doors = [from + 2.95 * r, to - 6.1 * r, ...(l > 50 ? [from + 0.36 * l] : [])];
   if (!o.cargo && b.lod < 2) {
     const z: number[] = [];
-    for (let at = from + 3.65 * r; at < to - 6.7 * r; at += 0.533) if (doors.every((d) => Math.abs(d - at) > 0.85)) z.push(at);
+    for (let at = from + 3.65 * r; at < to - 6.7 * r; at += PITCH) if (doors.every((d) => Math.abs(d - at) > 0.85)) z.push(at);
     // Leans with the round side of the body.
     const lean = (x: number, up: number, z: number): Vec3 => [x * Math.cos(tilt) - up * Math.sin(tilt), up * Math.cos(tilt) + x * Math.sin(tilt), z];
     const pane = (k: number, x: number): Vec3[] => ([[-0.5, -1], [0.5, -1], [1, -0.5], [1, 0.5], [0.5, 1], [-0.5, 1], [-1, 0.5], [-1, -0.5]] as const).map(([p, q]) => lean(x, q * 0.17 * k, -p * 0.115 * k));
@@ -182,7 +185,7 @@ function windowsAndDoors(b: ModelBuilderApi, body: Body, o: Required<AirlinerOpt
       const p = body.side(z, sill + 1.0)[0];
       dip(c, 'metal-painted#8d949a').box(0.02, 0.05, 0.2, { x: p, y: sill + 0.95, z: z + 0.2 });
     }
-    if (l < 50 && !o.cargo) for (const k of [0.33, 0.355]) seam(c, body, frame(from + (k + 0.05) * l, 0.52, axis - 0.1 * r, axis - 0.1 * r + 1.02), { width: 0.016, closed: true });
+    if (l < 50 && !o.cargo) for (const k of [16, 18]) seam(c, body, frame(from + 3.65 * r + k * PITCH, 0.52, axis - 0.1 * r, axis - 0.1 * r + 1.02), { width: 0.016, closed: true });
     // Freight doors on the right side, the large one for containers on the left.
     if (side > 0) for (const z of [from + 0.24 * l, from + 0.68 * l]) seam(c, body, frame(z, 1.8, axis - 0.86 * r, axis - 0.36 * r), { width: 0.018, closed: true });
     else if (o.cargo) seam(c, body, frame(from + 0.24 * l, 3.5, sill, axis + 0.62 * r), { width: 0.03, closed: true });

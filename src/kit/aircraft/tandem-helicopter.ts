@@ -54,7 +54,7 @@ export interface TandemHelicopterOptions {
 export function tandemHelicopter(b: ModelBuilderApi, o: TandemHelicopterOptions = {}): void {
   const { base = 'metal-painted#e8e4d8', stripe = 'metal-painted#c5341f', accent = 'metal-painted#23303f', text = 'ORMAN YANGIN' } = o, dark: Paint = 'metal-painted#24272a';
   fuselage(b, BODY, {
-    paint: base, panes: PANES, step: 0.36, seams: [-5.6, -1.4, 3.6], lining: { from: -7.75, to: 3.6, paint: 'fabric#7c8478', depth: 0.04 },
+    paint: base, panes: PANES, step: 0.5, seams: [-5.6, -1.4, 3.6], lining: { from: -7.75, to: 3.6, paint: 'fabric#7c8478', depth: 0.04 },
     zones: [
       { broad: true, ...belt([[-7.95, 1.52], [-5, 1.42], [3.7, 1.42], [7.25, 2.2]], [[-7.85, 1.72], [-5, 1.84], [3.7, 1.84], [7.25, 2.6]], stripe) },
       belt([[-7.95, 1.44], [-5, 1.3], [3.7, 1.3], [7.25, 2.1]], [[-7.95, 1.48], [-5, 1.36], [3.7, 1.36], [7.25, 2.15]], accent),
@@ -63,10 +63,10 @@ export function tandemHelicopter(b: ModelBuilderApi, o: TandemHelicopterOptions 
     ],
   });
   fuselage(b, FRONT, { paint: base, step: 0.3 });
-  fuselage(b, REAR, { paint: stripe, step: 0.34, zones: [belt([[4.1, 3.75], [7.95, 4.25]], [[4.1, 3.9], [7.95, 4.4]], base)] });
+  fuselage(b, REAR, { paint: stripe, step: 0.42, zones: [belt([[4.1, 3.75], [7.95, 4.25]], [[4.1, 3.9], [7.95, 4.4]], base)] });
   cabin(b);
   bothSides((side) => {
-    b.at(side * 1.4, 0.98, 0, (c) => onSide(c, side, (d) => fuselage(d, SPONSON, { paint: base, step: 0.36, seams: [-2.6, -0.2, 2.4] })));
+    b.at(side * 1.4, 0.98, 0, (c) => onSide(c, side, (d) => fuselage(d, SPONSON, { paint: base, step: 0.5, seams: [-2.6, -0.2, 2.4] })));
     // Engines beside the rear pylon: intake screen in front, hot pipe behind.
     b.at(side * 1.12, 3.72, 3.9, (c) => {
       dip(c, dark);

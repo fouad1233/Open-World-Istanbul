@@ -252,7 +252,10 @@ export function fuselage(b: ModelBuilderApi, body: Body, look: BodyLook): void {
       for (const p of fixed) pane(c, body, p, step);
       if (!near) return;
       dip(c, look.paint);
-      for (const h of [...doors.map((d) => d.line), ...holes]) holeEdge(c, body, h, 0.03, { seal: 0.012 });
+      for (const h of [...doors.map((d) => d.line), ...holes]) {
+        const { line, open } = rim(body, h);
+        holeEdge(c, body, line, 0.03, { seal: 0.012, closed: !open, partOfLoop: true });
+      }
       for (const z of look.seams ?? []) seam(c, body, [[z, -body.crown], [z, body.crown]], { width: 0.004 });
       if (look.lining) {
         const { from, to, paint, depth = 0.03 } = look.lining;
@@ -308,12 +311,17 @@ function pane(b: ModelBuilderApi, body: Body, p: Pane & { line: Vec2[] }, step: 
   const w = p.width ?? 0.022;
   if (!w) return;
   dip(b, p.frame ?? 'plastic#22262a');
-  // The edge along the middle of the back is no edge: the frame starts and ends there.
-  const mid = (q: Vec2 | undefined): boolean => q !== undefined && Math.abs(q[1]) > body.crown - 2e-3, n = p.line.length;
-  const start = p.line.findIndex((q, i) => mid(q) && !mid(p.line[(i + 1) % n])), open = start >= 0;
-  const line = open ? [...p.line.slice(start), ...p.line.slice(0, start)] : p.line;
-  while (open && line.length > 2 && mid(line[line.length - 2])) line.pop();
+  const { line, open } = rim(body, p.line);
   bead(b, body, line, [[-w * 0.5, 0], [-w * 0.35, 0.005], [w * 0.5, 0.004], [w * 0.4, -0.03], [-w * 0.6, -0.034]], { closed: !open, partOfLoop: true });
+}
+
+/** Way round an opening. The edge along the middle of the back is no edge: there the way starts and ends. */
+function rim(body: Body, loop: Vec2[]): { line: Vec2[]; open: boolean } {
+  const mid = (q: Vec2 | undefined): boolean => q !== undefined && Math.abs(q[1]) > body.crown - 2e-3, n = loop.length;
+  const start = loop.findIndex((q, i) => mid(q) && !mid(loop[(i + 1) % n])), open = start >= 0;
+  const line = open ? [...loop.slice(start), ...loop.slice(0, start)] : loop;
+  while (open && line.length > 2 && mid(line[line.length - 2])) line.pop();
+  return { line, open };
 }
 
 /** Belt of paint between two lines along the body, from `z0` to `z1`. */

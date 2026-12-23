@@ -76,8 +76,8 @@ export function utilityHelicopter(b: ModelBuilderApi, o: UtilityHelicopterOption
     if (text) skinText(c, flankPlace(BODY, side, -0.56, 0.95), text, 0.2, { paint: o.textPaint ?? accent, width: Math.min(0.56, 6.2 / text.length - 0.2), spacing: 0.2, slant: 0.12 });
   };
   if (!b.detail) bothSides((side) => write(b, side));
-  fuselage(b, BODY, { paint: base, panes: PANES, doors: [DOORS[0]!, { ...DOORS[1]!, sign: write }], zones: bands(scheme, stripe, accent), lining: { from: -3.2, to: 0.35, paint: 'plastic#a9aaa6' }, seams: [2.45, 4.6], step: 0.16 });
-  fuselage(b, DECK, { paint: plain, step: 0.18, zones: scheme === 'none' ? [] : [ringZone(DECK, -1.1, -0.62, base, -0.2)], seams: [-0.4, 0.85] });
+  fuselage(b, BODY, { paint: base, panes: PANES, doors: [DOORS[0]!, { ...DOORS[1]!, sign: write }], zones: bands(scheme, stripe, accent), lining: { from: -3.2, to: 0.35, paint: 'plastic#a9aaa6' }, seams: [2.45, 4.6], step: 0.2 });
+  fuselage(b, DECK, { paint: plain, step: 0.22, zones: scheme === 'none' ? [] : [ringZone(DECK, -1.1, -0.62, base, -0.2)], seams: [-0.4, 0.85] });
   cabin(b, o.seats ?? 'fabric#3b4048');
   bothSides((side) => {
     wing(b, PLANE, { paint: base, zones: [{ span: [1.02, 1.4], paint: plain }] }, side);
