@@ -25,7 +25,7 @@ church.byzantineChurch(b, church.BYZANTINE_CHURCHES.chora);
 
 | Function | Example |
 | --- | --- |
-| **basilica.ts** `greatBasilica` dome 31 m, half domes, buttresses, four minarets; origin under the dome, about 120 x 100 m | `greatBasilica(b, { minarets: 4 })` |
+| **basilica.ts** `greatBasilica` dome 31 m, half domes, buttresses, four minarets; origin under the dome, about 83 x 101 m, 62 m high | `greatBasilica(b, { minarets: 4 })` |
 | **byzantine.ts** | |
 | `byzantineChurch` presets `BYZANTINE_CHURCHES`: chora, pammakaristos, zeyrek, littleHagiaSophia | `byzantineChurch(b, { width: 14, depth: 14, chapel: -1 })` |
 | `byzantineDrum` drum with scalloped eaves and dome | `byzantineDrum(b, { r: 3.5, h: 3.2, roof: 'tile' })` |
