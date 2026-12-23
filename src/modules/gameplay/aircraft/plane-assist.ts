@@ -8,6 +8,8 @@ const DEG = Math.PI / 180;
 const CLIMB = 22 * DEG;
 const DIVE = 30 * DEG;
 const BANK = 60 * DEG;
+/** Height at which the assistant begins to soften the descent, metres. */
+const FLARE = 60;
 
 /** Stick and pedals -1..1: nose up, roll right, nose left. */
 export interface Stick { pitch: number; roll: number; yaw: number }
@@ -38,7 +40,8 @@ export class PlaneAssist {
       let wish = stick.pitch * (stick.pitch > 0 ? CLIMB : DIVE);
       // With power it climbs as steeply as it can without losing its speed; without power the pilot may stall it.
       if (power > 0.4) wish = Math.min(wish, lerp(1.5 * DEG, CLIMB, smoothstep(1.1 * k.stallSpeed, 1.5 * k.stallSpeed, v)));
-      if (height < 12 && power < 0.4) wish = Math.max(wish, -(0.6 + 0.3 * Math.max(0, height)) / v);
+      // Without power the ground ahead is meant for landing: never sink faster than the flare can catch.
+      if (height < FLARE && power < 0.4) wish = Math.max(wish, -(0.6 + 0.27 * Math.max(0, height)) / v);
       this.#path = approach(this.#path, wish, 26 * DEG * dt);
       const error = this.#path - path, steady = Math.abs(stick.pitch) < 0.05 && Math.abs(error) < 6 * DEG;
       this.#sum = steady ? clamp(this.#sum + error * 0.9 * dt, -0.2, 0.2) : damp(this.#sum, 0, 1, dt);

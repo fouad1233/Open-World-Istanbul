@@ -136,6 +136,20 @@ describe('trainer plane', () => {
     expect(b.vehicle.health).toBe(1000);
   });
 
+  it('is caught before the ground when the stick stays pushed without power', () => {
+    const b = plane(TRAINER_DEF, { y: 120, speed: 34 }), c = b.vehicle.controls;
+    c.brake = 1;
+    c.pitch = -1;
+    let sink = 0;
+    b.run(60, (p) => {
+      if (!p.grounded) sink = -p.frame.velocity.y;
+      return p.grounded;
+    });
+    expect(b.craft.grounded).toBe(true);
+    expect(sink).toBeLessThan(2.2);
+    expect(b.vehicle.health).toBe(1000);
+  });
+
   it('keeps to the runway in an 8 m/s cross wind', () => {
     const b = plane(TRAINER_DEF);
     b.sky.wind.x = 8;
