@@ -1,9 +1,8 @@
 import type { Object3D } from 'three/webgpu';
 
 /**
- * Updates world matrices once per frame for all passes (three.js would repeat it for the picture and for every shadow cascade).
- * A group in the first two levels under the scene with `matrixWorldAutoUpdate = false` is skipped with everything below it:
- * that is how streamed, static tiles cost nothing here.
+ * World matrices, once per frame. three.js visits every object of the scene for this, moving or not. Here a group in the first two
+ * levels under the scene with `matrixWorldAutoUpdate = false` is skipped with everything below it: streamed, static tiles cost nothing.
  */
 export function updateMatrices(root: Object3D, depth = 0, force = false): void {
   if (depth === 2) {

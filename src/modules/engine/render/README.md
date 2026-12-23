@@ -44,6 +44,7 @@ Shadows switched off in the settings: `shadowCascades`, `shadowMapSize` and `sha
 ## Rules for everyone who puts things into the scene
 
 - **Freeze what does not move.** `object.matrixAutoUpdate = false` after `updateMatrix()`. For a whole tile: add it, call `tile.updateMatrixWorld(true)` once, then `tile.matrixWorldAutoUpdate = false`. A group with that flag in the first two levels under the scene is skipped with everything below it.
+- **No huge triangles.** Ground, road and water polygons near the camera stay under about 100 m; a 1 km triangle loses depth precision and flickers against what lies on it.
 - Hide whole groups (`visible = false`) instead of many children: three.js still walks through every visible object once per pass (picture + each shadow cascade).
 - Brightness: a sunlit white wall is about 1. Glow starts at 1.6 **after** exposure, so by day a lamp needs `emissive` 2 or more, at night about 0.7.
 - Draw into your own texture in `update` or `lateUpdate`, with `renderer.setRenderTarget(...)` and back to `null`.
