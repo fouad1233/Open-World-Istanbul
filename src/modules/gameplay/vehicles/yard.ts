@@ -1,13 +1,13 @@
 /** A small world for tests in Node: the real kernel, physics, entities and cars, two test vehicles, a flat ground. */
 import { PerspectiveCamera, Scene } from 'three/webgpu';
-import type { ColliderShape, EntityRef, GameContext, GameModule, ModuleManifest, RenderService, VehicleDef, VehicleManifest } from '@contracts';
+import type { ColliderShape, EntityRef, GameContext, GameModule, InputService, ModuleManifest, RenderService, VehicleDef, VehicleManifest } from '@contracts';
 import { Kernel, type ModuleSource } from '@core';
 import { Catalogue } from './catalogue.ts';
 import { VehicleSystem } from './system.ts';
 import { Stage } from './view/stage.ts';
 
-const manifests = import.meta.glob<ModuleManifest>('/src/modules/{engine/physics,engine/models,gameplay/entities,gameplay/cars}/manifest.json', { eager: true, import: 'default' });
-const code = import.meta.glob<{ default: GameModule }>('/src/modules/{engine/physics,engine/models,gameplay/entities,gameplay/cars}/index.ts');
+const manifests = import.meta.glob<ModuleManifest>('/src/modules/{engine/physics,engine/models,gameplay/entities,gameplay/cars,gameplay/player}/manifest.json', { eager: true, import: 'default' });
+const code = import.meta.glob<{ default: GameModule }>('/src/modules/{engine/physics,engine/models,gameplay/entities,gameplay/cars,gameplay/player}/index.ts');
 
 const wheels = (front: number, rear: number, half: number, radius: number): VehicleDef['wheels'] => [front, rear].flatMap((z, axle) => (half ? [-half, half] : [0]).map((x) => ({
   node: `wheel.${'fr'[axle]}${x < 0 ? 'l' : 'r'}`, position: [x, radius, z] as [number, number, number], radius, width: 0.2, steer: axle === 0, drive: axle === 1, handbrake: axle === 1,
@@ -67,11 +67,40 @@ export interface TestYard {
   scene: Scene;
   camera: PerspectiveCamera;
   stage: Stage | null;
+  keys: Keys;
   run(seconds: number, each?: (t: number) => void, fps?: number): void;
   person(kind: 'player' | 'npc', at?: [number, number, number]): EntityRef & { harm: number };
 }
 
-export async function openYard(ground: readonly ColliderShape[] = [{ shape: 'box', center: [0, -1, 0], halfExtents: [3000, 1, 3000] }], pictures = false): Promise<TestYard> {
+/** Held axes and actions; `tap` lasts one frame. */
+export class Keys {
+  axes: Record<string, number> = {};
+  readonly held = new Set<string>();
+  readonly tapped = new Set<string>();
+
+  tap(action: string): void {
+    this.tapped.add(action);
+  }
+
+  get service(): InputService {
+    return {
+      axis: (id: string) => this.axes[id] ?? 0, down: (id: string) => this.held.has(id) || this.tapped.has(id), pressed: (id: string) => this.tapped.has(id), released: () => false,
+      context: 'foot', push: () => () => {}, device: 'keyboard', label: (id: string) => id, look: { x: 0, y: 0 },
+    } as unknown as InputService;
+  }
+}
+
+interface YardOptions {
+  ground?: readonly ColliderShape[];
+  /** With models and a scene graph. */
+  pictures?: boolean;
+  /** With the real player and test keys. */
+  player?: boolean;
+}
+
+const FLAT: readonly ColliderShape[] = [{ shape: 'box', center: [0, -1, 0], halfExtents: [3000, 1, 3000] }];
+
+export async function openYard({ ground = FLAT, pictures = false, player = false }: YardOptions = {}): Promise<TestYard> {
   let vehicles!: VehicleSystem, stage: Stage | null = null;
   const scene = new Scene(), camera = new PerspectiveCamera(55);
   const mine: ModuleSource = {
@@ -93,16 +122,22 @@ export async function openYard(ground: readonly ColliderShape[] = [{ shape: 'box
       } satisfies GameModule,
     }),
   };
-  const wanted = Object.entries(manifests).filter(([path]) => pictures || !path.includes('/models/'));
-  const kernel = new Kernel([mine, ...wanted.map(([path, manifest]) => ({ manifest, load: code[path.replace('manifest.json', 'index.ts')]! }))], { logLevel: 'error' });
+  const wanted = Object.entries(manifests).filter(([path]) => (pictures || !path.includes('/models/')) && (player || !path.includes('/player/')));
+  const keys = new Keys();
+  const input: ModuleSource = {
+    manifest: { id: 'input', layer: 'engine', title: { tr: '', en: '' }, summary: '', provides: ['input'], order: 1 },
+    load: async () => ({ default: { init: (ctx) => ctx.services.provide('input', keys.service) } satisfies GameModule }),
+  };
+  const kernel = new Kernel([mine, input, ...wanted.map(([path, manifest]) => ({ manifest, load: code[path.replace('manifest.json', 'index.ts')]! }))], { logLevel: 'error' });
   await kernel.boot();
   const ctx = kernel.context;
   return {
-    kernel, ctx, vehicles, scene, camera, stage,
+    kernel, ctx, vehicles, scene, camera, stage, keys,
     run(seconds, each, fps = 60) {
       for (let i = 0; i < Math.round(seconds * fps); i++) {
         each?.(i / fps);
         kernel.step(1 / fps);
+        keys.tapped.clear();
       }
     },
     person(kind, at = [0, 0, 0]) {

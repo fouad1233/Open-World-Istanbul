@@ -91,7 +91,7 @@ describe('pure parts', () => {
 describe('in the yard', () => {
   let yard: TestYard;
   beforeEach(async () => {
-    yard = await openYard(wall(-60));
+    yard = await openYard({ ground: wall(-60) });
   });
   afterEach(() => yard.kernel.dispose());
   const spawn = async (id: string, at: Vec3, extra: object = {}): Promise<VehicleActor> => yard.vehicles.spawn(id, { position: at, yaw: 0, ...extra });
@@ -261,7 +261,7 @@ describe('in the yard', () => {
 
 describe('at sea', () => {
   it('floats, then sinks; the engine drowns', async () => {
-    const yard = await openYard([{ shape: 'box', center: [0, -41, 0], halfExtents: [500, 1, 500] }]);
+    const yard = await openYard({ ground: [{ shape: 'box', center: [0, -41, 0], halfExtents: [500, 1, 500] }] });
     const v = await yard.vehicles.spawn('sedan', { position: [0, 1, 0], yaw: 0 }), me = yard.person('player');
     yard.vehicles.enter(me, v, 'driver');
     let sinking = 0, time = 0;

@@ -5,7 +5,7 @@ import { openYard, type TestYard } from '../yard.ts';
 
 let yard: TestYard, v: VehicleActor;
 beforeEach(async () => {
-  yard = await openYard(undefined, true);
+  yard = await openYard({ pictures: true });
   yard.camera.position.set(-3, 1.5, -5);
   v = await yard.vehicles.spawn('sedan', { position: [0, 0, 0], yaw: 0 });
   yard.run(0.5);
@@ -23,7 +23,6 @@ describe('stage', () => {
     yard.scene.updateMatrixWorld();
     expect(yard.stage!.counts).toEqual([1, 0, 0, 0]);
     const meshes = drawn(yard.scene);
-    console.log(meshes.map((m) => `${m.name} ${m.type} frustum ${m.frustumCulled} count ${m.geometry.getAttribute('position')?.count} world ${new Vector3().setFromMatrixPosition(m.matrixWorld).toArray()} auto ${m.matrixAutoUpdate}`));
     expect(meshes.length).toBeGreaterThan(1);
     expect(meshes.length).toBeLessThanOrEqual(6);
     expect(meshes.some((m) => m instanceof SkinnedMesh)).toBe(true);
