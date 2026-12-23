@@ -1,0 +1,26 @@
+{
+  "id": "tour-boat",
+  "make": "Haliç Tersanesi",
+  "model": "Panorama 30",
+  "kind": "boat",
+  "class": "ferry",
+  "description": {
+    "tr": "Boğaz turu teknesi: altta camlı salon, üstte açık güverte. Saraylar, yalılar, iki köprü ve bitmeyen çay servisi.",
+    "en": "The Bosphorus sightseeing boat: a glazed saloon below, an open deck on top. Palaces, waterside mansions, two bridges and endless tea."
+  },
+  "price": 18500000,
+  "traffic": 0.3,
+  "colors": [
+    "#f3f1ea"
+  ],
+  "dimensions": {
+    "length": 29.5,
+    "width": 7.8,
+    "height": 8.6
+  },
+  "tags": [
+    "passengers",
+    "bosphorus",
+    "sightseeing"
+  ]
+}
