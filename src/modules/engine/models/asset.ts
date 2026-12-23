@@ -44,7 +44,7 @@ export class ModelAsset {
     for (const [cls, { data: mesh, bones }] of meshes) {
       const geometry = meshGeometry(mesh);
       if (bones) {
-        // Rapid way out of three's four weighted bones: all weight on the first one.
+        // three.js blends four bones per vertex; ours has one, with all the weight.
         const n = bones.length, index = new Uint8Array(n * 4), weight = new Uint8Array(n * 4);
         for (let i = 0; i < n; i++) {
           index[i * 4] = bones[i]!;
