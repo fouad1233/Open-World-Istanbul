@@ -6,6 +6,11 @@ import { globals } from '@kit/render/globals.ts';
 type F = Node<'float'>;
 type V3 = Node<'vec3'>;
 
+/** 1 below `from`, 0 above `to`. The result of `smoothstep` with swapped edges is undefined in WGSL and GLSL. */
+export function fade(from: F | number, to: F | number, value: F): F {
+  return smoothstep(from, to, value).oneMinus() as unknown as F;
+}
+
 /** Reflected share of light at normal incidence. */
 const F0 = 0.02;
 
@@ -41,7 +46,7 @@ export const EXTINCTION = 0.6;
 
 /** Below the surface: metres of view and the colour of the haze, as reflectance. */
 export const UNDERWATER_VIEW = 14;
-export const MURK_COLOUR = vec3(0.022, 0.075, 0.070);
+export const MURK_COLOUR = vec3(0.016, 0.062, 0.054);
 
 /** Sky without the environment module: a plain gradient that knows day, dusk and night. */
 export function plainSky(direction: V3): V3 {
@@ -49,6 +54,6 @@ export function plainSky(direction: V3): V3 {
   const day = smoothstep(-0.1, 0.25, globals.sunDirection.y);
   const zenith = mix(vec3(0.004, 0.007, 0.016), vec3(0.16, 0.30, 0.55), day);
   const horizon = mix(vec3(0.012, 0.016, 0.028), vec3(0.62, 0.72, 0.80), day);
-  const dusk = max(direction.xz.dot(globals.sunDirection.xz), 0).mul(smoothstep(0.3, 0, globals.sunDirection.y.abs())).mul(0.7);
+  const dusk = max(direction.xz.dot(globals.sunDirection.xz), 0).mul(fade(0, 0.3, globals.sunDirection.y.abs() as unknown as F)).mul(0.7);
   return mix(mix(horizon, vec3(0.95, 0.42, 0.16), dusk), zenith, pow(up, float(0.45))) as unknown as V3;
 }

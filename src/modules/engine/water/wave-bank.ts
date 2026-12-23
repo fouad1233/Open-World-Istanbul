@@ -67,6 +67,8 @@ export class WaveBank {
   readonly origin = { x: 0, z: 0 };
   /** Significant wave height in open water, metres. */
   openHeight = 0;
+  /** The same for each band. */
+  readonly bandHeights = [0, 0, 0, 0];
   readonly #gains = new Float64Array(BANDS.length);
 
   /** `windX`, `windZ` in m/s; `time` in seconds. */
@@ -89,6 +91,7 @@ export class WaveBank {
       });
       // Hs = 4 sqrt(variance); every wave carries its share of the band's energy.
       const energy = (target / 4) ** 2 / PROFILE_VARIANCE / Math.max(sum, 1e-6);
+      this.bandHeights[b] = target;
       variance += (target / 4) ** 2;
       let slot = b * ACTIVE_HEADINGS;
       const end = slot + ACTIVE_HEADINGS;
@@ -111,6 +114,11 @@ export class WaveBank {
     for (let b = 0; b < gains.length; b++) gains[b] = exposure ** SHELTER_POWER[b]!;
     for (const s of this.slots) s.gain = gains[s.band]!;
     return waveSurface(numbers, x - this.origin.x, z - this.origin.z, this.slots, this.warp);
+  }
+
+  /** Significant wave height where the water is this exposed, metres. */
+  heightIn(exposure: number): number {
+    return Math.hypot(...this.bandHeights.map((h, b) => h * exposure ** SHELTER_POWER[b]!));
   }
 
   height(x: number, z: number, exposure: number): number {

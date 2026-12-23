@@ -1,7 +1,8 @@
 import { BufferAttribute, DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, Vector2, type Node } from 'three/webgpu';
 import { abs, attribute, cos, exp, float, Fn, max, min, mix, normalize, positionPrevious, sign, sin, smoothstep, uniform, varyingProperty, vec2, vec3, vec4 } from 'three/tsl';
 import type { Point3 } from '@contracts';
-import { WakeTrails } from './wake-trails.ts';
+import { fade } from './optics.ts';
+import { BOW, WakeTrails } from './wake-trails.ts';
 import { WaterMaterial, type Disturbance } from './water-material.ts';
 import type { WaterShared } from './water-shared.ts';
 import { WaveNodes } from './wave-nodes.ts';
@@ -110,17 +111,18 @@ export class Wakes {
     const inside = smoothstep(0, crest, off.negate()).mul(exp(age.mul(-0.12))).mul(power);
     const stern = ahead.mul(cos(behind.mul(9.81).div(speed.mul(speed).max(4)))).mul(inside).mul(0.05);
 
-    // The screw leaves a white road that turns smooth and dark.
-    const road = abs(y).div(width.mul(0.5).mul(age.mul(0.05).add(1))).toConst();
-    const churn = exp(age.div(width.mul(0.42).add(speed.mul(0.12)).add(2)).negate()).toConst();
-    const white = smoothstep(1.2, 0.55, road).mul(churn).mul(smoothstep(0.7, 3.5, speed)).mul(1.05);
+    // Behind the stern the screw leaves a white road that turns smooth and dark.
+    const astern = age.sub(width.mul(BOW * 1.8).div(speed.max(1))).toConst(), late = max(astern, 0).toConst();
+    const road = abs(y).div(width.mul(0.42).mul(late.mul(0.07).add(1))).toConst();
+    const churn = exp(late.div(width.mul(0.6).add(speed.mul(0.2)).add(2)).negate()).mul(smoothstep(-0.6, 0, astern)).toConst();
+    const white = fade(0.55, 1.2, road as unknown as F).mul(churn).mul(smoothstep(0.7, 3.5, speed)).mul(1.05);
     const rim = exp(road.sub(0.95).mul(5).pow(2).negate()).mul(churn).mul(0.5);
     const spray = envelope.mul(smoothstep(0.1, 0.9, sin(phase))).mul(exp(age.mul(-0.45))).mul(smoothstep(3, 9, speed));
-    const alpha = smoothstep(1, 0.8, abs(y).div(frame.z)).mul(smoothstep(life, life.mul(0.6), age));
+    const alpha = fade(0.8, 1, abs(y).div(frame.z) as unknown as F).mul(fade(life.mul(0.6) as unknown as F, life as unknown as F, age));
     return {
       slope: across.add(stern) as unknown as V2,
       foam: max(max(white, rim), spray).clamp(0, 1).toConst() as unknown as F,
-      calm: smoothstep(1.5, 0.8, road).mul(exp(age.mul(-0.05))) as unknown as F,
+      calm: fade(0.8, 1.5, road as unknown as F).mul(exp(late.mul(-0.05))).mul(smoothstep(-0.6, 0, astern)) as unknown as F,
       alpha: alpha.toConst() as unknown as F,
     };
   }

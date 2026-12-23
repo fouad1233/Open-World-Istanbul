@@ -113,7 +113,7 @@ export class ShoreWindow {
   node(p: Node<'vec2'>): Node<'vec4'> {
     const uv = p.add(this.#frame.xy).mul(this.#frame.zw).toConst();
     const t = this.#texture.sample(uv).level(float(0)).toConst();
-    const edge = smoothstep(0.5, 0.44, max(abs(uv.x.sub(0.5)), abs(uv.y.sub(0.5))));
+    const edge = smoothstep(0.44, 0.5, max(abs(uv.x.sub(0.5)), abs(uv.y.sub(0.5)))).oneMinus();
     return vec4(t.x.mul(SHORE_FAR - SHORE_NEAR).add(SHORE_NEAR), t.y.mul(t.y).mul(DEPTH_MAX), t.z, t.w.mul(edge)) as unknown as Node<'vec4'>;
   }
 

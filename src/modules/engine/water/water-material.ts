@@ -6,7 +6,7 @@ import {
   cameraViewMatrix, cameraWorldMatrix, context, dot, exp, float, fwidth, If, max, min, mix, normalize, positionView, property, reflect, roughness, select,
   smoothstep, sqrt, vec2, vec3, vec4,
 } from 'three/tsl';
-import { EXTINCTION, fresnel, plainSky, POND, roughFresnel, waterColour } from './optics.ts';
+import { EXTINCTION, fade, fresnel, plainSky, POND, roughFresnel, waterColour } from './optics.ts';
 import { rainRings } from './rain-rings.ts';
 import { SeaMap } from './sea-map.ts';
 import { ORIGIN_STEP, type WaterShared } from './water-shared.ts';
@@ -229,7 +229,7 @@ export class WaterMaterial extends NodeMaterial {
       const channel = [gains.x, gains.y, gains.z, gains.w] as F[];
       const faded: F[] = [];
       const big = waves.surface(p, gains, (index, band, phase) => {
-        const keep = smoothstep(2.4, 0.8, fwidth(phase)).toConst() as unknown as F;
+        const keep = fade(0.8, 2.4, fwidth(phase) as unknown as F).toConst() as unknown as F;
         faded.push(waves.slopeVariance(index).mul(channel[band]!.mul(channel[band]!)).mul(keep.mul(keep).oneMinus()) as unknown as F);
         return keep;
       }).toConst();
@@ -240,7 +240,7 @@ export class WaterMaterial extends NodeMaterial {
     if (wake) slope = slope.add(wake.slope) as unknown as V2;
     const rain = vec2(0).toVar();
     If(u.rain.greaterThan(0.01).and(away.lessThan(45)), () => {
-      rain.assign(rainRings(p, u.time, u.rain).mul(smoothstep(45, 12, away)));
+      rain.assign(rainRings(p, u.time, u.rain).mul(fade(12, 45, away as unknown as F)));
     });
     slope = slope.add(rain) as unknown as V2;
     px.slope.assign(slope);
@@ -269,14 +269,14 @@ export class WaterMaterial extends NodeMaterial {
       const breath = u.time.mul(0.9).add(gust.mul(25)).sin().mul(0.5).add(0.5).toConst();
       const force = smoothstep(0.02, 0.5, exposure.mul(u.storm)).toConst();
       const reach = mix(0.7, 4, force).add(beach.mul(2.2)).mul(breath.mul(0.6).add(0.6)).toConst();
-      const wash = smoothstep(reach, reach.mul(0.1), edge).mul(mix(0.6, 1, force));
+      const wash = fade(reach.mul(0.1) as unknown as F, reach as unknown as F, edge).mul(mix(0.6, 1, force));
       // Lines of foam that drift off the wall.
-      const line = edge.mul(1.15).sub(u.time.mul(0.35)).add(net.b.mul(7)).sin().sub(0.6).mul(2.5).clamp(0, 1).mul(smoothstep(11, 1.5, edge)).mul(mix(0.38, 0.8, force));
+      const line = edge.mul(1.15).sub(u.time.mul(0.35)).add(net.b.mul(7)).sin().sub(0.6).mul(2.5).clamp(0, 1).mul(fade(1.5, 11, edge)).mul(mix(0.38, 0.8, force));
       foam = lather(max(wash, line) as unknown as F, froth);
       // White horses: the tops of the waves break when the wind passes about 7 m/s.
       if (gains) {
-        const top = height.div(max(u.height.mul(0.5).mul(gains.y.add(gains.z).mul(0.5)), 0.05));
-        const limit = mix(1.75, 0.62, u.whitecaps);
+        const usual = u.heights.mul(gains).length().toConst(), top = height.div(usual.mul(0.5).max(0.03));
+        const limit = mix(2.1, 0.85, u.whitecaps.mul(smoothstep(0.08, 0.45, usual)));
         const broken = smoothstep(limit, limit.add(0.45), top.add(gust.sub(0.5).mul(0.9)).add(net.b.sub(0.5).mul(0.7))).mul(u.whitecaps.mul(3).clamp(0, 1));
         foam = max(foam, lather(broken as unknown as F, froth).mul(0.9)) as unknown as F;
       }
@@ -289,7 +289,7 @@ export class WaterMaterial extends NodeMaterial {
 
     /* ---- below the surface ---- */
     const steep = px.view.y.mul(px.view.y).oneMinus().div(1.777).oneMinus().sqrt();
-    const seeThrough = exp(max(depth, 0).div(steep).mul(-EXTINCTION)).mul(smoothstep(420, 140, away)).toConst();
+    const seeThrough = exp(max(depth, 0).div(steep).mul(-EXTINCTION)).mul(fade(140, 420, away as unknown as F)).toConst();
     const colour = pond ? POND : waterColour(depth, green);
     // Thin crests let the light through.
     const glow = gains ? max(height, 0).mul(0.05).mul(px.view.y.oneMinus()) : float(0);

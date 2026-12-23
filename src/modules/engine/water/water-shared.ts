@@ -1,4 +1,4 @@
-import { Vector2, type Node } from 'three/webgpu';
+import { Vector2, Vector4, type Node } from 'three/webgpu';
 import { uniform } from 'three/tsl';
 import { clamp } from '@core/math/index.ts';
 import type { Horizon } from './horizon.ts';
@@ -23,8 +23,8 @@ export class WaterUniforms {
   readonly storm = uniform(0.2);
   /** 0..1 share of breaking crests. */
   readonly whitecaps = uniform(0);
-  /** Significant height in open water. */
-  readonly height = uniform(0.3);
+  /** Significant height of each wave band in open water. */
+  readonly heights = uniform(new Vector4());
   readonly foamDrift = uniform(new Vector2());
   /** Metres the threads of the current have changed along their length. */
   readonly wander = uniform(0);
@@ -39,7 +39,7 @@ export class WaterUniforms {
     this.rain.value = rain;
     this.storm.value = clamp(wind / 16, 0.05, 1);
     this.whitecaps.value = clamp((wind - 6) / 13, 0, 1);
-    this.height.value = bank.openHeight;
+    this.heights.value.fromArray(bank.bandHeights);
     this.wander.value = (time * 1.5 + bank.origin.x + bank.origin.z) % 5200;
     this.foamDrift.value.set((time * 0.013) % 1, (time * 0.009) % 1);
   }

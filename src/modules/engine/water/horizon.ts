@@ -1,7 +1,8 @@
 import { DataTexture, FloatType, NearestFilter, RGBAFormat, type Node } from 'three/webgpu';
-import { If, atan, exp, float, fract, int, ivec2, length, max, mix, smoothstep, sqrt, textureLoad, uniform, vec3, vec4 } from 'three/tsl';
+import { atan, exp, float, fract, If, int, ivec2, length, max, mix, smoothstep, sqrt, textureLoad, uniform, vec3, vec4 } from 'three/tsl';
 import { hash2 } from '@core/math/index.ts';
 import { COAST_STRIDE } from './coast.ts';
+import { fade } from './optics.ts';
 
 type F = Node<'float'>;
 type V2 = Node<'vec2'>;
@@ -181,7 +182,7 @@ export class Horizon {
     const s = this.#skylineTexel(bin, 0).toConst(), colour = this.#skylineTexel(bin, 1).toConst();
     const gap = s.x.sub(away).toConst();
     const top = max(s.y.div(max(gap, 4)), s.z.div(max(gap.add(s.w), 30))).toConst();
-    const cover = smoothstep(top.add(blur).add(0.004), top.sub(blur), rise).mul(colour.a).mul(smoothstep(0, 12, gap));
+    const cover = fade(top.sub(blur) as unknown as F, top.add(blur).add(0.004) as unknown as F, rise).mul(colour.a).mul(smoothstep(0, 12, gap));
     return vec4(colour.rgb.mul(cover), cover) as unknown as V4;
   }
 
@@ -203,7 +204,7 @@ export class Horizon {
     const along = slope.dot(outward), across = slope.y.mul(outward.x).sub(slope.x.mul(outward.y));
     const base = this.#turn(from).toConst();
     const far = this.#lightTexel(base.mul(LIGHT_BINS) as unknown as F, 2).w;
-    const reach = max(far.sub(away), 25).toConst();
+    const reach = max(far.sub(away), 70).toConst();
     const tanLight = float(LAMP_HEIGHT).div(reach).toConst();
     const spread = tanLight.add(tanView).toConst();
     // A tilted facet shows a lamp that stands a little to the side.

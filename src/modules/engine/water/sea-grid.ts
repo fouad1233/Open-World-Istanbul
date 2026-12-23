@@ -100,13 +100,13 @@ export function buildSeaMap(heights: FarData['heights'], buildings: Pick<FarData
   const out = new Uint8Array(w * h * 4);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const k = j * w + i;
-    const open = clamp(read(fetch, quarter.w, quarter.h, (i - 1.5) / 4, (j - 1.5) / 4) / FETCH_FULL, 0, 1) ** 0.62;
+    const open = clamp(read(fetch, quarter.w, quarter.h, (i - 1.5) / 4, (j - 1.5) / 4) / FETCH_FULL, 0, 1) ** 0.5;
     // Quay walls and beaches calm the last metres.
     const metres = Math.max(0, shore[k]! - 0.5) * cell;
-    const exposure = open * (0.35 + 0.65 * smoothstep(0, 110, metres));
+    const exposure = open * (0.55 + 0.45 * smoothstep(0, 90, metres));
     const moving = smoothstep(0.08, 0.5, read(speed, half.w, half.h, (i - 0.5) / 2, (j - 0.5) / 2));
     // Still, sheltered water is green and full of life: the Golden Horn, harbours, creeks.
-    const green = sea[k] ? (1 - smoothstep(0.12, 0.4, open)) * (1 - moving * 0.8) : 0.5;
+    const green = sea[k] ? (1 - smoothstep(0.18, 0.48, open)) * (1 - moving * 0.8) : 0.5;
     out[k * 4] = Math.round(exposure * 255);
     out[k * 4 + 1] = encodeRoot(-data[k]!, DEPTH_SCALE);
     out[k * 4 + 2] = encodeRoot(metres, SHORE_SCALE);

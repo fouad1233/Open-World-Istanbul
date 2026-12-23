@@ -52,7 +52,7 @@ export class WaterSystem implements WaterService {
     };
     this.#sea = new SeaMesh(this.shared);
     this.#wakes = new Wakes(this.shared);
-    this.#underwater = new Underwater(this.shared);
+    this.#underwater = new Underwater(this.shared, render.renderer);
     this.#ponds = new Ponds(this.shared);
     render.scene.add(this.#sea.mesh, this.#wakes.mesh, this.#underwater.mesh);
   }
@@ -138,7 +138,7 @@ export class WaterSystem implements WaterService {
 
   /** Metres of significant wave height at a place. */
   waveHeightAt(x: number, z: number): number {
-    return this.bank.openHeight * this.shared.map.exposureAt(x, z);
+    return this.bank.heightIn(this.shared.map.exposureAt(x, z));
   }
 
   get stats(): { wakes: number } {

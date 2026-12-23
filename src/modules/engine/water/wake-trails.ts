@@ -6,8 +6,8 @@ const SLOWEST = 0.9;
 const PAUSE = 0.6;
 /** A longer step than this between two calls is a teleport. */
 const JUMP = 40;
-/** The bow is about this many widths ahead of the middle of a boat. */
-const BOW = 1.5;
+/** The bow is about this many widths ahead of the middle of a boat, the stern as many behind. */
+export const BOW = 2;
 
 /** Seconds until the last trace of a wake is gone. Ferries leave a street across the strait, dinghies a scratch. */
 export function wakeLife(speed: number, width: number): number {
