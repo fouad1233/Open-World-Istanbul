@@ -84,7 +84,7 @@ export class Overhead {
     const lo = group[0].u, hi = group[group.length - 1].u, place = (u: number, h: number, f = 0): P3 => [at.x - at.dz * u + at.dx * f, at.y + h, at.z + at.dx * u + at.dz * f];
     const top = HEAD[c.kind] + WIRE[c.kind];
     let held: boolean;
-    if (tram) held = this.#street(place, at, lo, hi, group.map((g) => g.u), top, bridge);
+    if (tram) held = this.#street(place, at, lo, hi, group.map((g) => g.u), top, bridge, c.kind === 'nostalgic-tram');
     else {
       const free = (u: number): Side | null => {
         const [x, , z] = place(u, 0), g = this.#ground.at(x, z);
@@ -154,10 +154,14 @@ export class Overhead {
     return true;
   }
 
-  /** In a street a wire spans from side to side, tied to masts on the sidewalks or to the houses. */
-  #street(place: (u: number, h: number, f?: number) => P3, at: Spot, lo: number, hi: number, tracks: readonly number[], top: number, bridge: boolean): boolean {
+  /** In a street a wire spans from side to side, tied to masts on the sidewalks or to the houses. The `old` trams use houses wherever there are some. */
+  #street(place: (u: number, h: number, f?: number) => P3, at: Spot, lo: number, hi: number, tracks: readonly number[], top: number, bridge: boolean, old: boolean): boolean {
     const find = (from: number, k: 1 | -1): Side | null => {
       if (bridge) { const [x, , z] = place(from + k * 2.1, 0); return this.#onTrack(x, at.y, z, 1.8) ? null : { u: from + k * 2.1, y: at.y, wall: false }; }
+      if (old) for (let d = 2.3; d < 13; d += 0.4) {
+        const [x, , z] = place(from + k * d, 0);
+        if (this.#ground.at(x, z)?.id === 'building') return { u: from + k * d, y: at.y, wall: true };
+      }
       for (let d = 1.9; d < 12; d += 0.4) {
         const u = from + k * d, [x, , z] = place(u, 0), g = this.#ground.at(x, z);
         if (!g) return null;

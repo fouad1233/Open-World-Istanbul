@@ -12,7 +12,7 @@ type V3 = Node<'vec3'>;
  */
 export function wireMaterial(): MeshBasicNodeMaterial {
   const m = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: DoubleSide });
-  const a = attribute<'vec3'>('from', 'vec3') as unknown as V3, b = attribute<'vec3'>('to', 'vec3') as unknown as V3, radius = attribute<'float'>('radius', 'float') as unknown as F;
+  const a = attribute<'vec3'>('wireFrom', 'vec3') as unknown as V3, b = attribute<'vec3'>('wireTo', 'vec3') as unknown as V3, radius = attribute<'float'>('wireRadius', 'float') as unknown as F;
   const p = mix(a, b, positionGeometry.y) as V3, view = cameraPosition.sub(modelPosition).sub(p) as V3, distance = view.length() as F;
   // Half a pixel in metres at this distance.
   const pixel = distance.div((cameraProjectionMatrix as unknown as { element(column: number): Node<'vec4'> }).element(1).y.mul(screenSize.y)) as F, half = max(radius, pixel.mul(1.1)) as F;
@@ -24,13 +24,13 @@ export function wireMaterial(): MeshBasicNodeMaterial {
 
 const SQUARE = new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]);
 
-/** One small square, drawn once per piece of wire. */
+/** One small square, drawn once per piece of wire. The attributes are not called `from` and `to`: WGSL reserves such words. */
 export function wireGeometry(wires: Float32Array): InstancedBufferGeometry {
   const g = new InstancedBufferGeometry(), data = new InstancedInterleavedBuffer(wires, 7);
   g.setAttribute('position', new BufferAttribute(SQUARE, 3));
-  g.setAttribute('from', new InterleavedBufferAttribute(data, 3, 0));
-  g.setAttribute('to', new InterleavedBufferAttribute(data, 3, 3));
-  g.setAttribute('radius', new InterleavedBufferAttribute(data, 1, 6));
+  g.setAttribute('wireFrom', new InterleavedBufferAttribute(data, 3, 0));
+  g.setAttribute('wireTo', new InterleavedBufferAttribute(data, 3, 3));
+  g.setAttribute('wireRadius', new InterleavedBufferAttribute(data, 1, 6));
   g.setIndex([0, 1, 2, 0, 2, 3]);
   g.instanceCount = wires.length / 7;
   let low = Infinity, high = -Infinity;

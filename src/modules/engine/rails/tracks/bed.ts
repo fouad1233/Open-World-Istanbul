@@ -7,7 +7,7 @@ import { Pen, skin, type P3 } from './pen.ts';
 import { HALF_GAUGE, HEAD } from './sizes.ts';
 
 const BALLAST = skin('gravel', '#8b8278'), SLEEPER = skin('concrete', '#a7a196'), SLEEPER_OLD = skin('wood-weathered', '#5d5044'), SLAB = skin('concrete', '#a9a59c'), PLINTH = skin('concrete-dark', '#8d8981');
-const TREAD = skin('steel', '#c3c7ca'), WEB = skin('rust', '#7a5138'), GROOVE = skin('steel', '#9aa0a4'), CLIP = skin('metal-painted', '#3a3532'), RED = skin('metal-painted', '#b3261e'), BUFFER = skin('metal-painted', '#2a2b2d'), LIVE = skin('steel', '#8b8f92'), COVER = skin('plastic', '#d8b83a');
+const TREAD = skin('steel', '#c3c7ca'), WEB = skin('rust', '#5c4738'), GROOVE = skin('steel', '#9aa0a4'), CLIP = skin('metal-painted', '#3a3532'), RED = skin('metal-painted', '#b3261e'), BUFFER = skin('metal-painted', '#2a2b2d'), LIVE = skin('steel', '#8b8f92'), COVER = skin('plastic', '#d8b83a');
 
 /** Heights above the bed. */
 const BALLAST_TOP = 0.15, SLEEPER_TOP = 0.2, SLAB_TOP = 0.12;
