@@ -93,7 +93,7 @@ export function lampStand(b: ModelBuilderApi, o: { w?: number; rows?: number } =
   for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) b.at({ x: (i - (n - 1) / 2) * 0.265, y: h, z: r * 0.36 - 0.18 }, () => mosaicLamp(b, { r: pick([0.1, 0.125, 0.085], i + r), drop: 0.12 + ((i * 7 + r * 3) % 5) * 0.16, i: i * 3 + r * 2 }));
   if (b.detail) for (let i = 0; i < 3; i++) b.at({ x: (i - 1) * 0.45, y: 0.75 }, () => tableLamp(b, i + 2)); else b.mat('stained-glass').box(w * 0.8, 0.3, 0.3, { y: 0.8 });
   b.mat('wood-dark').box(w, 0.03, 0.55, { y: 0.72 });
-  b.light([0, 1.6, -0.35], { color: '#ffb070', intensity: 34, range: 6, when: 'night' });
+  b.light([0, 1.6, -0.35], { color: '#ffb070', intensity: 20, range: 6, when: 'night' });
 }
 /** Mosaic table lamp with a brass foot. */
 export function tableLamp(b: ModelBuilderApi, i = 0): void {

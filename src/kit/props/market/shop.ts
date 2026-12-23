@@ -140,7 +140,7 @@ export function chalkBoard(b: ModelBuilderApi, o: { lines?: readonly string[]; h
     b.mat('black', '#262c2a').box(w - 0.09, h - 0.26, 0.012, { y: 0.21 });
     if (!b.detail) return;
     const step = (h - 0.3) / lines.length;
-    lines.forEach((t, i) => b.sign(t, Math.min(w - 0.13, t.length * step * 0.42), step * 0.78, { y: h - 0.08 - (i + 1) * step, z: -0.0085, background: '#262c2a', color: i ? '#f3f0e6' : '#f7d25a', font: i ? 'serif' : 'display' }));
+    lines.forEach((t, i) => b.sign(t, Math.min(w - 0.13, t.length * step * 0.42), step * 0.78, { y: h - 0.08 - (i + 1) * step, z: -0.0085, background: '#262c2a', color: i ? '#f3f0e6' : '#f7d25a', font: i ? 'serif' : 'display', glow: 0 }));
   }));
 }
 

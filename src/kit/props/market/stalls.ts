@@ -32,7 +32,8 @@ export function stall(b: ModelBuilderApi, o: StallOptions, goods?: (w: number, d
   // Closed sides under the slope.
   b.mat('wood-weathered'); for (const x of [-1, 1]) b.at({ x: (x * w) / 2 }, () => { const y = h - 0.02, t = y + d * Math.tan(slope); for (const s of [0, 1]) { const p = [[0, y, -d / 2], [0, y, d / 2], [0, t, d / 2]] as const, q = s ? [p[0], p[2], p[1]] as const : p; b.tri(...(q as unknown as [[number, number, number], [number, number, number], [number, number, number]])); } });
   if (text) b.sign(text, Math.min(w * 0.8, 1.6), 0.24, { y: 2.02, z: -d / 2 - 0.35, background: '#fffbe8', color: '#b3161c', font: 'display' });
-  bulb(b, 0, 1.98, -0.1, { drop: 0.35, intensity: 34, range: 7 });
+  // Before the goods, so that their fronts are lit too.
+  bulb(b, 0, 1.94, -d / 2 - 0.12, { drop: 0.26, intensity: 22, range: 7 });
 }
 
 /** Cloth of the market on four poles, 2.3 m high in front: sags between them, ropes to the ground. */
@@ -141,7 +142,7 @@ export function fishStall(b: ModelBuilderApi, o: { w?: number; text?: string } =
   });
   b.mat(SATIN, '#1f5f9a').box(w, 0.55, 0.06, { y: 0.6, z: d / 2 - 0.03, skip: 'b' });
   b.sign(text, 1.5, 0.28, { y: 2.0, z: -d / 2 - 0.3, background: '#c7302a', color: '#ffffff', font: 'display', glow: 0.3 });
-  for (let i = 0; i < 3; i++) bulb(b, (i - 1) * w * 0.32, 1.86, -0.35, { drop: 0.4, light: i === 1, intensity: 60, range: 8 });
+  for (let i = 0; i < 3; i++) bulb(b, (i - 1) * w * 0.32, 1.86, -0.35, { drop: 0.4, light: i === 1, intensity: 34, range: 8 });
 }
 
 /** Zinc bucket full of flowers of one kind; about 0.75 m high. */

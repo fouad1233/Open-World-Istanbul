@@ -44,7 +44,7 @@ export function sheet(b: ModelBuilderApi, nu: number, nv: number, fn: (u: number
 
 /** Electric bulb on a wire from height `y + drop` down to y; real light at night. */
 export function bulb(b: ModelBuilderApi, x: number, y: number, z: number, o: { drop?: number; intensity?: number; range?: number; light?: boolean } = {}): void {
-  const { drop = 0.25, intensity = 28, range = 6, light = true } = o;
+  const { drop = 0.25, intensity = 17, range = 6, light = true } = o;
   if (light) b.light([x, y - 0.05, z], { color: '#ffd59a', intensity, range, when: 'night' });
   if (!b.detail) return;
   b.mat('black').cylinder(0.004, drop, { x, y: y + 0.05, z, segments: 3 }).cylinder(0.017, 0.045, { x, y: y + 0.025, z, segments: 7 });
@@ -152,7 +152,7 @@ export function priceTag(b: ModelBuilderApi, text: string, x: number, y: number,
   b.at({ x, y, z, rx: 0.12 }, () => {
     b.mat('wood-light').box(0.008, 0.11, 0.004, { z: 0.006 });
     b.mat('paper', background).box(w, h, 0.004, { y: 0.09 });
-    b.sign(text, w * 0.94, h * 0.9, { y: 0.09 + h * 0.05, z: -0.004, color, background, font: 'display' });
+    b.sign(text, w * 0.94, h * 0.9, { y: 0.09 + h * 0.05, z: -0.004, color, background, font: 'display', glow: 0 });
   });
 }
 

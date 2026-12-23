@@ -183,7 +183,7 @@ export function iceCreamStand(b: ModelBuilderApi, o: { text?: string } = {}): vo
   b.sign(o.text ?? 'MARAŞ DONDURMASI', w, 0.18, { y: 2.13, z: -(d + 0.3) / 2 - 0.012, background: '#8a1420', color: '#ffe9b0', font: 'display', glow: 0.35 });
   b.mat('gold').tube([[-w / 2, 1.96, -d / 2 + 0.02], [w / 2, 1.96, -d / 2 + 0.02]], 0.008, { segments: 5 });
   for (let i = 0; i < (b.detail ? 7 : 3); i++) b.at({ x: (i - (b.detail ? 3 : 1)) * (b.detail ? 0.2 : 0.4), y: 1.83, z: -d / 2 + 0.02 }, () => b.mat('gold').lathe([[0.045, 0], [0.036, 0.02], [0.03, 0.065], [0.012, 0.085], [0.006, 0.125], [0, 0.125]], { segments: 10, caps: false }));
-  bulb(b, 0, 1.9, 0.1, { drop: 0.3, intensity: 40 });
+  bulb(b, 0, 1.9, 0.1, { drop: 0.3, intensity: 24 });
 }
 
 /** Lever press for oranges and pomegranates, 0.6 m. */
@@ -235,7 +235,7 @@ export function fishSandwichStall(b: ModelBuilderApi, o: { text?: string } = {})
     for (const [x, c, l] of [[0.46, '#5f9a2c', '#a9d060'], [0.63, FOOD.onion, '#e3c4dc'], [0.8, FOOD.tomato, '#ef6a3a']] as const) b.at({ x, z: -0.27 }, () => { b.mat('steel').box(0.15, 0.06, 0.2, { skip: 'b' }); b.mat(GLAZE, c); b.at(0, 0.05, 0, () => { lump(b, 0.14, 0.045, 0.19, { rough: 0.12, seg: 8, rings: 3 }); if (b.detail) { b.mat(GLAZE, l); flakes(b, 26, 0.03, onDisc(b, 0.055, () => b.random(0.028, 0.05)), { slim: 0.4, tilt: 0.5 }); } }); });
     if (b.detail) for (let i = 0; i < 2; i++) b.at({ x: 0.02 + i * 0.06, z: -0.33 }, () => { b.mat(SATIN, i ? '#e6e1d2' : '#f3d31c').cylinder(0.024, 0.13, { segments: 10 }).cone(0.02, 0.05, { y: 0.13, segments: 10 }); });
   });
-  bulb(b, 0, 1.92, 0, { drop: 0.36, intensity: 36 });
+  bulb(b, 0, 1.92, 0, { drop: 0.36, intensity: 22 });
 }
 
 /** Glass cart with a hill of chickpea rice and roast chicken. */
@@ -248,7 +248,7 @@ export function riceCart(b: ModelBuilderApi): void {
     b.mat('steel').box(w - 0.12, 0.05, d - 0.12, { skip: 'b' });
     b.at({ x: -0.15, y: 0.05 }, () => { b.at({ s: [1.7, 1, 1] }, () => rice(b, 0.2, 0.24)); if (b.detail) { b.mat(SATIN, '#e2b25e'); for (let i = 0; i < 34; i++) { const f = b.random(0, TAU), a = b.random(0.2, 1.3); ball(b, 0.0085, { x: 0.34 * Math.sin(a) * Math.cos(f), y: 0.24 * ((Math.cos(a) + 0.37) / 1.37), z: 0.2 * Math.sin(a) * Math.sin(f), seg: 5, rings: 2 }); } } });
     for (let i = 0; i < 3; i++) b.at({ x: 0.4, y: 0.05 + i * 0.075, z: (i % 2) * 0.05 - 0.03, ry: 0.4 * i }, () => roastChicken(b));
-    if (b.detail) bulb(b, 0.1, 0.45, 0, { drop: 0.06, intensity: 32 });
+    if (b.detail) bulb(b, 0.1, 0.45, 0, { drop: 0.06, intensity: 18 });
   });
 }
 
