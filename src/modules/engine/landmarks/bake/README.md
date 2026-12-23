@@ -12,4 +12,4 @@ flowchart LR
 ```
 
 `coarsen` gives every connected body of the model its own grid of at most 3 × 5 × 3 cells and moves the vertices of a cell to its outermost one. So a minaret stays a thin tower, a dome a
-dome, and corners stay where they are; bodies smaller than 1/36 of the model (at least 1.6 m) disappear. Trap: a silhouette drawn as one welded body keeps less of its shape than one made of several.
+dome, and corners stay where they are; bodies smaller than 1/20 of the model (at least 1.6 m) disappear. Trap: a silhouette drawn as one welded body keeps less of its shape than one made of several.

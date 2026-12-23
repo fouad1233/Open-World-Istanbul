@@ -1,7 +1,7 @@
 import type { MeshData } from '@contracts';
 
-/** Part of the whole model: a body of this size is one or two pixels wide where the coarse shape takes over. */
-const SMALLEST = 1 / 36;
+/** Part of the whole model: a body of this size is about two pixels wide where the coarse shape takes over. */
+const SMALLEST = 1 / 20;
 
 /**
  * Coarse copy of a silhouette. Every connected body gets its own grid, so a minaret stays a thin tower while the prayer

@@ -55,12 +55,16 @@ export class Skyline {
   }
 }
 
-/** Vertices of many shapes in one buffer. New ones are appended; when it is full, only what is shown moves to a new one. */
+/** Where a shape lies in the vertex buffer, and its triangles with the numbers of that place. */
+interface Slot { start: number; count: number; indices: Uint32Array }
+
+const FIRST_SIZE = 40_000;
+
+/** Vertices of many shapes in one buffer. New ones are appended; when it is full, only what is shown moves to a larger one. */
 class Pool {
   readonly mesh: Mesh;
   readonly #cls: RenderClass;
-  /** First vertex of every shape in the buffer. */
-  readonly #start = new Map<SkylineShape, number>();
+  readonly #slots = new Map<SkylineShape, Slot>();
   #used = 0;
   #vertices = 0;
   #corners = 0;
@@ -81,15 +85,15 @@ class Pool {
   show(shapes: readonly SkylineShape[]): void {
     this.mesh.visible = shapes.length > 0;
     if (!shapes.length) return;
-    const size = (list: readonly SkylineShape[], of: (m: MeshData) => number): number => list.reduce((n, s) => n + of(s.meshes[this.#cls]!), 0);
-    const corners = size(shapes, (m) => m.indices.length);
-    let fresh = shapes.filter((s) => !this.#start.has(s));
-    if (this.#used + size(fresh, (m) => m.materials.length) > this.#vertices || corners > this.#corners) {
-      fresh = [...shapes];
-      this.#grow(Math.ceil(size(shapes, (m) => m.materials.length) * 1.5) + 4096, Math.ceil(corners * 1.4) + 12_000);
+    let fresh = 0, corners = 0;
+    for (const s of shapes) {
+      const m = s.meshes[this.#cls]!;
+      corners += m.indices.length;
+      if (!this.#slots.has(s)) fresh += m.materials.length;
     }
+    if (this.#used + fresh > this.#vertices || corners > this.#corners) this.#move(shapes, fresh, corners);
     const from = this.#used, g = this.mesh.geometry;
-    for (const s of fresh) this.#write(s, s.meshes[this.#cls]!);
+    for (const s of shapes) if (!this.#slots.has(s)) this.#write(s, s.meshes[this.#cls]!);
     if (this.#used > from) for (const [name, , size] of LAYOUT) {
       const a = g.getAttribute(name) as BufferAttribute;
       a.addUpdateRange(from * size, (this.#used - from) * size);
@@ -98,8 +102,9 @@ class Pool {
     const index = g.index!, list = index.array as Uint32Array;
     let n = 0;
     for (const s of shapes) {
-      const start = this.#start.get(s)!, { indices } = s.meshes[this.#cls]!;
-      for (let i = 0; i < indices.length; i++) list[n++] = indices[i]! + start;
+      const { indices } = this.#slots.get(s)!;
+      list.set(indices, n);
+      n += indices.length;
     }
     index.clearUpdateRanges();
     index.addUpdateRange(0, n);
@@ -112,35 +117,56 @@ class Pool {
     this.mesh.dispose();
   }
 
-  #grow(vertices: number, corners: number): void {
-    this.mesh.geometry.dispose();
-    const g = (this.mesh.geometry = new BufferGeometry());
-    for (const [name, Type, size, normalized] of LAYOUT) g.setAttribute(name, new BufferAttribute(new Type(vertices * size), size, normalized));
-    g.setIndex(new BufferAttribute(new Uint32Array(corners), 1));
-    this.#vertices = vertices;
-    this.#corners = corners;
+  /** To new buffers with room for `fresh` more vertices; shapes that are not shown stay behind. */
+  #move(shapes: readonly SkylineShape[], fresh: number, corners: number): void {
+    const last = this.mesh.geometry, g = new BufferGeometry(), kept = shapes.filter((s) => this.#slots.has(s)), slots = new Map(this.#slots);
+    const need = kept.reduce((n, s) => n + slots.get(s)!.count, fresh);
+    this.#vertices = Math.max(FIRST_SIZE, Math.ceil(need * 1.6));
+    this.#corners = Math.max(FIRST_SIZE * 2, Math.ceil(corners * 1.4));
+    for (const [name, Type, size, normalized] of LAYOUT) {
+      const to = new Type(this.#vertices * size), from = (last.getAttribute(name) as BufferAttribute | undefined)?.array;
+      let at = 0;
+      for (const s of kept) {
+        const { start, count } = slots.get(s)!;
+        to.set(from!.subarray(start * size, (start + count) * size), at);
+        at += count * size;
+      }
+      g.setAttribute(name, new BufferAttribute(to, size, normalized));
+    }
+    g.setIndex(new BufferAttribute(new Uint32Array(this.#corners), 1));
+    this.#slots.clear();
     this.#used = 0;
-    this.#start.clear();
+    for (const s of kept) this.#claim(s, s.meshes[this.#cls]!);
+    this.mesh.geometry = g;
+    last.dispose();
+  }
+
+  #claim(s: SkylineShape, m: MeshData): number {
+    const start = this.#used, count = m.materials.length;
+    this.#slots.set(s, { start, count, indices: m.indices.map((i) => i + start) });
+    this.#used += count;
+    return start;
   }
 
   #write(s: SkylineShape, m: MeshData): void {
-    const g = this.mesh.geometry, at = this.#used, n = m.materials.length, c = Math.cos(s.yaw), k = Math.sin(s.yaw);
+    const g = this.mesh.geometry, at = this.#claim(s, m), n = m.materials.length, c = Math.cos(s.yaw), k = Math.sin(s.yaw), { positions, normals } = m;
     const data = (name: string): Float32Array | Uint8Array => (g.getAttribute(name) as BufferAttribute).array as Float32Array | Uint8Array;
     const position = data('position'), normal = data('normal'), flood = data('flood'), lamp = new Color(s.floodlight ?? 0);
-    for (let v = 0; v < n; v++) {
-      const i = v * 3, o = (at + v) * 3, [x, y, z] = [m.positions[i]!, m.positions[i + 1]!, m.positions[i + 2]!], [nx, nz] = [m.normals[i]!, m.normals[i + 2]!];
+    for (let v = 0, i = 0, o = at * 3, f = at * 4; v < n; v++, i += 3, o += 3, f += 4) {
+      const x = positions[i]!, y = positions[i + 1]!, z = positions[i + 2]!, nx = normals[i]!, nz = normals[i + 2]!;
       position[o] = s.x + x * c + z * k;
       position[o + 1] = s.y + y;
       position[o + 2] = s.z + z * c - x * k;
       normal[o] = nx * c + nz * k;
-      normal[o + 1] = m.normals[i + 1]!;
+      normal[o + 1] = normals[i + 1]!;
       normal[o + 2] = nz * c - nx * k;
-      flood.set([lamp.r * 255, lamp.g * 255, lamp.b * 255, Math.min(1, Math.max(0, y / s.height)) * 255], (at + v) * 4);
+      flood[f] = lamp.r * 255;
+      flood[f + 1] = lamp.g * 255;
+      flood[f + 2] = lamp.b * 255;
+      flood[f + 3] = Math.min(1, Math.max(0, y / s.height)) * 255;
     }
     data('uv').set(m.uvs, at * 2);
     data('color').set(m.colors, at * 4);
     data('material').set(m.materials, at);
-    this.#start.set(s, at);
-    this.#used += n;
   }
 }

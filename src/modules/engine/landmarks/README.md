@@ -28,7 +28,7 @@ Distances count from the edge of the landmark (`radius`), altitude included, and
 | LOD 0 | 4 × size, 60–150 m | everything: collision, lights, spots, `live` |
 | LOD 1 | 16 × size, 200–900 m | one model of the `models` service |
 | LOD 2 full | while it is larger than about 45 pixels | part of the skyline mesh |
-| LOD 2 coarse | while it is larger than about 4 pixels, at most 25 km | 100–400 triangles made from LOD 2 in the worker |
+| LOD 2 coarse | while it is larger than about 4 pixels, at most 25 km | made from LOD 2 in the worker, about half its triangles, no part smaller than 1/20 of the whole |
 
 *Size* = √(radius² + (height / 2)²). A new model is built hidden, gets its collision, and appears in the frame in which the old one goes; silhouette and
 model never show together. The skyline costs one draw call per render class (nearly always one) and at most 150 000 triangles: if more
@@ -45,7 +45,7 @@ landmarks are in sight, the ones that look smallest are left out.
 | `world:landmark` | sent by the `world` module (`neighbourhood-watch.ts`), not here |
 | Night | the material of the walls gets the light of floodlights (`scene/floodlight.ts`), on models and silhouettes alike. `floodlight` in the entry: colour or `false` |
 | Something throws | the level is named in an error message and in F3 → *Landmarks* → *broken*; the next level or nothing stands there, everything else goes on |
-| Memory | a model that leaves is given to the 64 MB cache of `models`; silhouettes stay, about 60 KB each |
+| Memory | a model that leaves is given to the 64 MB cache of `models`; silhouettes stay, 20 to 200 KB each |
 
 ## Files
 

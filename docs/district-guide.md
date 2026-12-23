@@ -93,7 +93,7 @@ The types with all comments are in [`src/contracts/content.ts`](../src/contracts
     { "id": "galata-meydani", "name": { "tr": "Galata Meydanı", "en": "Galata Square" }, "type": "square", "at": [41.02545, 28.97418] },
     { "id": "galata-kahvesi", "name": { "tr": "Yokuş Kahvesi", "en": "Slope Coffee House" }, "type": "cafe", "shop": "tea-house", "at": [41.0253, 28.9739], "headingDeg": 90 }
   ],
-  "props": [{ "prop": "bench-park", "at": [41.02540, 28.97400], "headingDeg": 40, "row": { "count": 3, "spacing": 3 } }],
+  "props": [{ "prop": "bench-iron", "at": [41.02540, 28.97400], "headingDeg": 40, "row": { "count": 3, "spacing": 3 } }],
   "people": [{ "archetype": "musician", "activity": "play-saz", "at": [41.0254, 28.9743], "headingDeg": 200, "hours": [16, 23], "chance": 0.8 }],
   "vehicles": [{ "vehicle": "taxi", "at": [41.0250, 28.9738], "headingDeg": 25, "chance": 0.6 }],
   "beads": [{ "at": [41.02563, 28.97402], "y": 1.2, "hint": { "tr": "Kulenin gölgesinde, saksının arkasında.", "en": "In the shade of the tower, behind a flower pot." } }],

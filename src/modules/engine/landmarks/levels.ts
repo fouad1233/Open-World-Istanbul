@@ -40,6 +40,8 @@ export interface SkylineCandidate {
   size: number;
   full: number;
   coarse: number;
+  /** Drawn in full right now; stays so a little longer. */
+  isFull?: boolean;
 }
 
 /** Fills the triangle budget: everybody gets the coarse shape first, then the largest ones the full one. Result: `full`, `coarse` or nothing per candidate. */
@@ -53,8 +55,9 @@ export function chooseSkyline(candidates: readonly SkylineCandidate[], budget: n
     out[i] = 'coarse';
   }
   for (const i of order) {
-    const { size, full, coarse } = candidates[i]!;
-    if (size < FULL || !out[i]) break;
+    const { size, full, coarse, isFull } = candidates[i]!;
+    if (size < FULL * 0.8 || !out[i]) break;
+    if (size < FULL && !isFull) continue;
     if (full - coarse > left) continue;
     left -= full - coarse;
     out[i] = 'full';

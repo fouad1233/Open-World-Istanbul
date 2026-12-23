@@ -9,6 +9,8 @@ import { Stand, type Rest, type StandDeps } from './scene/stand.ts';
 const SOLID = 130;
 const SOLID_HOLD = 60;
 const PLAN_SECONDS = 0.2;
+/** While nobody changes places with a model the skyline is only checked this often. */
+const SKYLINE_SECONDS = 1;
 const BATCH = 6;
 /** Jobs at the same time; the queue belongs to everybody. */
 const MODEL_JOBS = 2;
@@ -35,10 +37,12 @@ export class LandmarkSystem {
   readonly #byTile = new Map<TileKey, Landmark[]>();
   readonly #byHome = new Map<TileKey, Landmark[]>();
   readonly #skyline = new Skyline();
+  /** Silhouettes on their way. */
   readonly #waiting = new Map<Landmark, Promise<void>>();
+  #drawn: ReadonlySet<SkylineShape> = new Set();
   #farJobs = 0;
   #clock = Infinity;
-  #skylineStale = true;
+  #skylineAge = Infinity;
   level: QualityLevel;
 
   constructor(deps: StandDeps, world: WorldService, sites: readonly Site[]) {
@@ -83,7 +87,8 @@ export class LandmarkSystem {
       this.#clock = 0;
       this.#plan();
     }
-    if (this.#skylineStale) this.#drawSkyline();
+    this.#skylineAge += dt;
+    if (this.#skylineAge >= SKYLINE_SECONDS) this.#drawSkyline();
   }
 
   dispose(): void {
@@ -119,7 +124,6 @@ export class LandmarkSystem {
     wanted.sort((a, b) => a.l.distance - b.l.distance);
     for (const { l, lod } of wanted.slice(0, Math.max(0, MODEL_JOBS - running))) void this.#raise(l, lod);
     this.#orderSilhouettes();
-    this.#skylineStale = true;
   }
 
   /** Falls back to the next level when one is broken. */
@@ -195,7 +199,7 @@ export class LandmarkSystem {
     l.far = { source, full: shape(source.full, 0), coarse: shape(source.coarse, 0), triangles: { full: count(source.full), coarse: count(source.coarse) } };
     const y = this.#ground(l);
     l.far.full.y = l.far.coarse.y = y;
-    this.#skylineStale = true;
+    this.#skylineAge = Infinity;
   }
 
   /** Base height: as written in the entry, or the lowest ground (never below the sea) under the model. */
@@ -215,7 +219,7 @@ export class LandmarkSystem {
     if (far && Math.abs(far.full.y - y) > SETTLED) {
       far.full = { ...far.full, y };
       far.coarse = { ...far.coarse, y };
-      this.#skylineStale = true;
+      this.#skylineAge = Infinity;
     }
     if (!stand || Math.abs(stand.y - y) <= SETTLED) return;
     // The geometry is still in use by the old one, so nothing is built again.
@@ -231,16 +235,14 @@ export class LandmarkSystem {
   }
 
   #drawSkyline(): void {
-    this.#skylineStale = false;
+    this.#skylineAge = 0;
     const reach = Math.min(HORIZON, this.#deps.render.quality.farRadius);
     const list = this.#all.filter((l) => l.far && !l.stand && l.distance < reach);
-    const choice = chooseSkyline(list.map((l) => ({ size: this.#size(l), ...l.far!.triangles })), SKYLINE_BUDGET[this.level]);
+    const choice = chooseSkyline(list.map((l) => ({ size: this.#size(l), isFull: this.#drawn.has(l.far!.full), ...l.far!.triangles })), SKYLINE_BUDGET[this.level]);
     const shapes = list.flatMap((l, i) => (choice[i] ? [l.far![choice[i]]] : []));
     // Most plans change nothing.
-    if (shapes.length === this.#drawn.length && shapes.every((s, i) => s === this.#drawn[i])) return;
-    this.#drawn = shapes;
+    if (shapes.length === this.#drawn.size && shapes.every((s) => this.#drawn.has(s))) return;
+    this.#drawn = new Set(shapes);
     this.#skyline.show(shapes);
   }
-
-  #drawn: SkylineShape[] = [];
 }
