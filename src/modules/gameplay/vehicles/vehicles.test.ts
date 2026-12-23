@@ -4,7 +4,7 @@ import type { VehicleActor } from './actor.ts';
 import { crashLoss, runOverHarm } from './damage.ts';
 import { shine } from './lamps.ts';
 import { buildVehicle } from './model-parts.ts';
-import { layOn, setTurn, turn, unturn, yawOf } from './quat.ts';
+import { layOn, pitchOf, rollOf, setTurn, turn, unturn, yawOf } from './quat.ts';
 import { aboutToHit } from './takeover.ts';
 import { bend } from './view/dents.ts';
 import { VehicleSystem } from './system.ts';
@@ -18,6 +18,8 @@ describe('pure parts', () => {
     turn(setTurn(q, Math.PI / 2), 0, 0, -1, p);
     expect(p.x).toBeCloseTo(-1);
     expect(yawOf(setTurn(q, 1.2, 0.2, 0.1))).toBeCloseTo(1.2, 5);
+    setTurn(q, -2, 0.4, -0.7);
+    expect([yawOf(q), pitchOf(q), rollOf(q)].map((x) => +x.toFixed(5))).toEqual([-2, 0.4, -0.7]);
     turn(setTurn(q, 0, 0.3), 0, 0, -1, p);
     expect(p.y).toBeCloseTo(Math.sin(0.3));
     turn(setTurn(q, 0, 0, 0.3), 1, 0, 0, p);

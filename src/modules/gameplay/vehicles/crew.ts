@@ -3,6 +3,7 @@ import '@contracts/ext/vehicles.ts';
 import type { VehicleActor } from './actor.ts';
 import { twoWheeled } from './body.ts';
 import { exitSpot, seatOf, seatPoint } from './seats.ts';
+import { pitchOf, rollOf } from './quat.ts';
 
 /** Seconds a car alarm howls. */
 const ALARM = 14;
@@ -65,6 +66,7 @@ export class Crew {
     const handle = handleOf(who);
     if (handle && who.kind !== 'player') {
       [handle.position.x, handle.position.y, handle.position.z] = spot;
+      if (handle.tilt) handle.tilt.pitch = handle.tilt.roll = 0;
       handle.play('idle');
     }
     return spot;
@@ -107,6 +109,10 @@ export class Crew {
     if (!handle) return;
     seatPoint(v, seatOf(v, id)!, handle.position);
     handle.yaw = v.yaw;
+    if (handle.tilt) {
+      handle.tilt.pitch = pitchOf(v.turn);
+      handle.tilt.roll = rollOf(v.turn);
+    }
   }
 
   #take(who: EntityRef): void {

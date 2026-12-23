@@ -15,6 +15,10 @@ export function setTurn(q: Quat, yaw: number, pitch = 0, roll = 0): Quat {
 
 export const yawOf = (q: Quat): number => Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y));
 
+/** The angles `setTurn` takes. */
+export const pitchOf = (q: Quat): number => Math.asin(Math.max(-1, Math.min(1, 2 * (q.w * q.x - q.y * q.z))));
+export const rollOf = (q: Quat): number => -Math.atan2(2 * (q.x * q.y + q.w * q.z), 1 - 2 * (q.x * q.x + q.z * q.z));
+
 /** y of the up axis: 1 = on its wheels, -1 = on its roof. */
 export const upright = (q: Quat): number => 1 - 2 * (q.x * q.x + q.z * q.z);
 

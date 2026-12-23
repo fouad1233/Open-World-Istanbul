@@ -111,6 +111,13 @@ declare module '../events.ts' {
   }
 }
 
+declare module '../characters.ts' {
+  interface CharacterHandle {
+    /** Radians, turned after `yaw` about the point `position`: nose up, right side down. The seat of a leaning motorcycle or of a car on a slope writes it. */
+    readonly tilt?: { pitch: number; roll: number };
+  }
+}
+
 /** Lamps found in the model by their material. */
 export type LampKind = 'head' | 'tail' | 'left' | 'right' | 'reverse' | 'siren-a' | 'siren-b';
 
