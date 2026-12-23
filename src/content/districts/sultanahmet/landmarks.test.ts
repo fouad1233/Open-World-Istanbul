@@ -5,8 +5,8 @@ import manifest from './district.json' with { type: 'json' };
 
 const files = import.meta.glob<LandmarkBuilder>('./landmarks/*.ts', { eager: true, import: 'default' });
 
-/** The largest preset of the Ottoman kit is over the common budget; everything else has to keep it. */
-const LARGE: Record<string, readonly number[]> = { 'sultanahmet-camii': [155_000, 17_000, 2_400] };
+/** The mosque with six minarets, 57 domes and 250 windows is over the common budget, like the preset of the Ottoman kit. */
+const LARGE: Record<string, readonly number[]> = { 'sultanahmet-camii': [155_000, 19_500, 2_400] };
 
 describe.each((manifest as unknown as DistrictManifest).landmarks)('$id', ({ file, height, radius, id }) => {
   const builder = files[`./${file}.ts`]!;
