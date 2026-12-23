@@ -1,5 +1,6 @@
-import type { GameContext, ModelBuilderApi, Vec3 } from '@contracts';
-import type { SpotKind, WorldSpot } from '@contracts/ext/spots.ts';
+import type { Object3D } from 'three/webgpu';
+import type { ModelBuilderApi, ModelService, PhysicsService, Vec3 } from '@contracts';
+import type { SpotKind, SpotService, WorldSpot } from '@contracts/ext/spots.ts';
 import { buildModel } from '@kit/model/index.ts';
 
 interface Piece {
@@ -76,15 +77,14 @@ export const PIECES: readonly Piece[] = [
 ];
 
 /** Puts everything into the world the way a district would. */
-export function furnish(ctx: GameContext): void {
-  const { services } = ctx, scene = services.tryGet('render')?.scene, models = services.tryGet('models'), physics = services.get('physics');
+export function furnish(physics: PhysicsService, places: SpotService, picture?: { scene: Object3D; models: ModelService }): void {
   for (const { id, at, draw, solid, spots } of PIECES) {
     // Tests run without a picture.
-    const root = scene && models?.instantiate(`playground/${id}`, () => buildModel(draw)).root;
+    const root = picture?.models.instantiate(`playground/${id}`, () => buildModel(draw)).root;
     root?.position.set(...at);
-    if (root) scene.add(root);
+    if (root) picture!.scene.add(root);
     if (solid.length) physics.addStatic(solid.map(([center, size]) => ({ shape: 'box' as const, center, halfExtents: [size[0] / 2, size[1] / 2, size[2] / 2] })), { position: at, yaw: 0 });
     const list: WorldSpot[] = spots.map((s) => ({ ...s, position: [at[0] + s.position[0], at[1] + s.position[1], at[2] + s.position[2]] }));
-    services.get('spots').add(list);
+    places.add(list);
   }
 }

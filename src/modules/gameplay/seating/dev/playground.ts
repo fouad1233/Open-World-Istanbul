@@ -3,10 +3,10 @@
  * In the console: `await playground.sit('chair')`, `await playground.stand()`, `playground.look('chair', 'side')`.
  */
 import { BoxGeometry, Mesh, MeshStandardNodeMaterial } from 'three/webgpu';
-import type { GameModule, ModuleManifest } from '@contracts';
+import type { GameModule, ModuleManifest, ServiceMap } from '@contracts';
 import '@contracts/ext/spots.ts';
 import { Kernel, type ModuleSource } from '@core';
-import { dollManifest, dollModule } from './doll.ts';
+import { dollhouse } from './doll.ts';
 import { furnish, PIECES } from './furniture.ts';
 
 const params = new URLSearchParams(location.search);
@@ -16,21 +16,33 @@ const USED = ['jobs', 'render', 'environment', 'lights', 'models', 'input', 'phy
 const manifests = import.meta.glob<ModuleManifest>('/src/modules/*/*/manifest.json', { eager: true, import: 'default' });
 const code = import.meta.glob<{ default: GameModule }>('/src/modules/*/*/index.ts');
 const sources = Object.entries(manifests).filter(([, m]) => USED.includes(m.id)).map(([path, manifest]): ModuleSource => ({ manifest, load: code[path.replace('manifest.json', 'index.ts')] as ModuleSource['load'] }));
-sources.push({ manifest: dollManifest, load: () => Promise.resolve({ default: dollModule }) });
+const PEOPLE = 'characters';
+let dolls: ReturnType<typeof dollhouse> | null = null;
+sources.push({
+  manifest: { id: PEOPLE, layer: 'engine', title: { tr: 'Kuklalar', en: 'Dolls' }, summary: 'Stand-in for the characters module.', provides: [PEOPLE], requires: ['render'] },
+  load: () => Promise.resolve({ default: {
+    init({ services }) {
+      dolls = dollhouse(use('render').scene);
+      services.provide(PEOPLE, dolls.service);
+    },
+    lateUpdate: (dt) => dolls?.update(dt),
+  } satisfies GameModule }),
+});
 
 const kernel = new Kernel(sources, { params, logLevel: 'warn' });
 const DT = 1 / 30;
+const use = <K extends keyof ServiceMap>(id: K): ServiceMap[K] => kernel.context.services.get(id);
 let eye: (() => void) | null = null;
 
 /** Quay rim at z = 11.2, the water 1.1 m below. */
 function ground(): void {
-  const { services } = kernel.context, { scene } = services.get('render');
+  const { scene } = use('render');
   const slab = (color: string, y: number, z: number, d: number): void => {
     const mesh = new Mesh(new BoxGeometry(90, 2, d), new MeshStandardNodeMaterial({ color, roughness: 0.9 }));
     mesh.position.set(14, y - 1, z);
     mesh.receiveShadow = true;
     scene.add(mesh);
-    services.get('physics').addStatic([{ shape: 'box', center: [14, y - 1, z], halfExtents: [45, 1, d / 2] }], { position: [0, 0, 0], yaw: 0 });
+    use('physics').addStatic([{ shape: 'box', center: [14, y - 1, z], halfExtents: [45, 1, d / 2] }], { position: [0, 0, 0], yaw: 0 });
   };
   slab('#8d8a82', 0, 11.2 - 20, 40);
   slab('#2f5f73', -1.1, 11.2 + 20, 40);
@@ -38,7 +50,7 @@ function ground(): void {
 
 /** Simulates; the last frame is drawn from the wished eye. */
 async function run(seconds: number): Promise<void> {
-  const render = kernel.context.services.get('render'), { device } = render.renderer.backend as unknown as { device?: GPUDevice };
+  const render = use('render'), { device } = render.renderer.backend as unknown as { device?: GPUDevice };
   for (let t = 0, i = 0; t < seconds; t += DT, i++) {
     eye?.();
     kernel.step(DT);
@@ -48,9 +60,9 @@ async function run(seconds: number): Promise<void> {
 }
 
 function look(from: 'side' | 'front' | 'game', distance = 2.6): void {
-  const { services } = kernel.context, player = services.get('player'), { camera } = services.get('render'), rig = services.tryGet('camera');
+  const player = use('player'), { camera } = use('render'), rig = use('camera');
   const free = from !== 'game';
-  if (rig) rig.mode = free ? 'scripted' : 'follow';
+  rig.mode = free ? 'scripted' : 'follow';
   eye = free
     ? () => {
         const { x, y, z } = player.position, a = player.yaw + (from === 'side' ? Math.PI / 2 : 0.5) + Math.PI;
@@ -65,13 +77,13 @@ function look(from: 'side' | 'front' | 'game', distance = 2.6): void {
 
 /** Presses the key like a player and waits until the body rests. Reports where it is relative to the seat. */
 async function sit(id: string, n = 0, from?: [number, number]): Promise<unknown> {
-  const { services } = kernel.context, player = services.get('player'), input = services.get('input'), piece = PIECES.find((p) => p.id === id)!;
+  const player = use('player'), input = use('input'), piece = PIECES.find((p) => p.id === id)!;
   if (player.mode === 'activity') await stand();
   const s = piece.spots[n]!, x = piece.at[0] + s.position[0], z = piece.at[2] + s.position[2], [dx, dz] = from ?? [0.9, id === 'quay' ? -0.9 : 1.1];
   await player.respawn([x + dx, 0, z + dz]);
-  services.tryGet('camera')?.lookTo?.(Math.atan2(dx, dz), -0.1);
+  use('camera').lookTo?.(Math.atan2(dx, dz), -0.1);
   await run(0.5);
-  const offered = services.get('interaction').current;
+  const offered = use('interaction').current;
   const prompt = offered && (typeof offered.prompt === 'function' ? offered.prompt() : offered.prompt).tr;
   await press('interact');
   await run(3.2);
@@ -83,7 +95,7 @@ async function sit(id: string, n = 0, from?: [number, number]): Promise<unknown>
 }
 
 async function press(action: 'interact' | 'reload', seconds = 0.1): Promise<void> {
-  const input = kernel.context.services.get('input');
+  const input = use('input');
   input.inject('playground', { actions: { [action]: true } });
   await run(seconds);
   input.inject('playground', null);
@@ -92,7 +104,7 @@ async function press(action: 'interact' | 'reload', seconds = 0.1): Promise<void
 
 /** Pushes the stick forward, as somebody does who has had enough. Reports how far the player gets. */
 async function stand(): Promise<unknown> {
-  const { services } = kernel.context, player = services.get('player'), input = services.get('input'), { x, z } = player.position;
+  const player = use('player'), input = use('input'), { x, z } = player.position;
   input.inject('playground', { axes: { 'move-y': 1 } });
   await run(1.8);
   input.inject('playground', null);
@@ -106,11 +118,11 @@ async function main(): Promise<void> {
   const failed = [...kernel.reports.values()].filter((r) => r.state === 'failed').map((r) => `${r.id}: ${r.reason}`);
   if (failed.length) throw new Error(failed.join('\n'));
   ground();
-  furnish(kernel.context);
-  const { services } = kernel.context, environment = services.tryGet('environment');
-  environment?.setTime(Number(params.get('time') ?? 15));
-  environment?.setWeather('few-clouds', 0);
-  await services.get('player').respawn([2, 0, 3]);
+  furnish(use('physics'), use('spots'), { scene: use('render').scene, models: use('models') });
+  const environment = use('environment');
+  environment.setTime(Number(params.get('time') ?? 15));
+  environment.setWeather('few-clouds', 0);
+  await use('player').respawn([2, 0, 3]);
   await run(0.3);
   Object.assign(window, { owi: kernel, playground: { kernel, run, look, sit, stand, press } });
   if (params.has('shot')) state.done = [...kernel.reports.values()].map((r) => `${r.id} ${r.state}`);

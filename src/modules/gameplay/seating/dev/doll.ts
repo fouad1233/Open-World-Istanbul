@@ -1,5 +1,5 @@
 import { CylinderGeometry, Group, Mesh, MeshStandardNodeMaterial, Quaternion, SphereGeometry, Vector3, type Object3D } from 'three/webgpu';
-import type { AnimationId, CharacterHandle, CharacterLook, GameModule, ModuleManifest } from '@contracts';
+import type { AnimationId, CharacterHandle, CharacterLook, CharacterService } from '@contracts';
 import { B, bakeClip, CLIPS, createPose, REFERENCE_RIG, sampleClip, solveSkeleton, type Clip, type ClipId } from '@kit/person/motion/index.ts';
 import { BONES, type BoneName } from '@kit/person/skeleton.ts';
 
@@ -82,13 +82,11 @@ class Doll implements CharacterHandle {
   }
 }
 
-const dolls: Doll[] = [];
-
-export const dollManifest: ModuleManifest = { id: 'characters', layer: 'engine', title: { tr: 'Kuklalar', en: 'Dolls' }, summary: 'Stand-in for the characters module.', provides: ['characters'], requires: ['render'] };
-export const dollModule = {
-  init(ctx) {
-    const { scene } = ctx.services.get('render');
-    ctx.services.provide('characters', {
+/** A people service for the scene, and the step that moves its dolls. */
+export function dollhouse(scene: Object3D): { service: CharacterService; update(dt: number): void } {
+  const dolls: Doll[] = [];
+  return {
+    service: {
       create: () => {
         const doll = new Doll(scene);
         dolls.push(doll);
@@ -96,9 +94,9 @@ export const dollModule = {
       },
       randomLook: () => ({}) as CharacterLook,
       archetypes: new Map(),
-    });
-  },
-  lateUpdate(dt) {
-    for (const doll of dolls) doll.update(dt);
-  },
-} satisfies GameModule;
+    },
+    update(dt) {
+      for (const doll of dolls) doll.update(dt);
+    },
+  };
+}

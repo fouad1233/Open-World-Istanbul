@@ -47,7 +47,7 @@ beforeAll(async () => {
   const physics = kernel.context.services.get('physics');
   // Land up to the quay at z = 11.2, a pontoon 1.1 m lower behind it.
   physics.addStatic([{ shape: 'box', center: [14, -1, -8.8], halfExtents: [45, 1, 20] }, { shape: 'box', center: [14, -2.1, 31.2], halfExtents: [45, 1, 20] }], { position: [0, 0, 0], yaw: 0 });
-  furnish(kernel.context);
+  furnish(physics, kernel.context.services.get('spots'));
 }, 30000);
 
 afterAll(() => {
