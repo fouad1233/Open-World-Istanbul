@@ -1,8 +1,8 @@
-/** The outer wall of a stadium: white fins, stone arcade, lit panel skin or open concrete frame, with gates that stay passable. */
+/** The outer wall of a stadium: stone colonnade, white fins, stone arcade, lit panel skin or open concrete frame, with gates that stay passable. */
 import type { ModelBuilderApi } from '@contracts';
 import { at, type Ring, type Segment } from './plan.ts';
 
-export type FacadeKind = 'fins' | 'arches' | 'skin' | 'frame' | 'none';
+export type FacadeKind = 'colonnade' | 'fins' | 'arches' | 'skin' | 'frame' | 'none';
 
 export interface FacadeOptions {
   kind?: FacadeKind;
@@ -27,7 +27,19 @@ export function onWall(b: ModelBuilderApi, ring: Ring, s: Segment, d: number, fn
 function bay(b: ModelBuilderApi, kind: FacadeKind, len: number, h: number, y0: number, n: number, accent: string): void {
   const W = len + 0.04;
   const sheetAt = (z: number, a: number, c: number): void => { b.quad([W / 2, a, z], [-W / 2, a, z], [-W / 2, c, z], [W / 2, c, z]); };
-  if (kind === 'fins') {
+  if (kind === 'colonnade') {
+    // Tall square stone columns before dark glass, a cornice, and a glazed floor with slim struts up to the roof.
+    const top = h * 0.72;
+    b.mat('window'); sheetAt(0.7, y0, top); sheetAt(1, top + 1.4, h);
+    b.mat('limestone-pale').box(W, 1.4, 1.2, { y: top, z: 0.2, skip: 'k' });
+    const count = Math.max(1, Math.round(len / 3.6));
+    if (b.lod === 0) {
+      for (let i = 0; i < count; i++) b.box(0.95, top - y0, 0.95, { x: -len / 2 + ((i + 0.5) * len) / count, y: y0, z: 0.1, skip: 'tbk' });
+      b.mat('steel', '#e4e6e8');
+      for (let i = 0; i < count; i++) b.box(0.18, h - top - 1.4, 0.18, { x: -len / 2 + ((i + 0.5) * len) / count, y: top + 1.4, z: 0.4, skip: 'tbk' });
+    }
+    b.mat('neon', accent); sheetAt(-0.42, top + 0.55, top + 0.8);
+  } else if (kind === 'fins') {
     b.mat('window'); sheetAt(0.5, y0, h - 1.6);
     b.mat('stucco-white', '#e4e2da'); sheetAt(-0.1, h - 1.6, h);
     if (b.lod > 0) return;
@@ -76,7 +88,8 @@ export function stadiumFacade(b: ModelBuilderApi, ring: Ring, d: number, h: numb
     const gate = gates?.has(i) ?? false, y0 = gate ? GATE_H : 0;
     onWall(b, ring, s, d, (len) => {
       if (b.lod === 2) {
-        b.mat(kind === 'arches' ? 'limestone' : 'stucco-white', kind === 'arches' ? '#d8ccb0' : '#cfd2d4');
+        const stone = kind === 'arches' || kind === 'colonnade';
+        b.mat(stone ? 'limestone' : 'stucco-white', stone ? '#d8ccb0' : '#cfd2d4');
         b.quad([len / 2, 0, 0], [-len / 2, 0, 0], [-len / 2, h, 0], [len / 2, h, 0]);
       } else bay(b, kind, len, h, y0, i, accent);
       // The back of the wall, seen from the stands.

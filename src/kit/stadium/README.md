@@ -25,7 +25,7 @@ footballPitch(b); goal(b, 7.32, 2.44); net(b, 6, 3); adBoards(b, -20, 0, 20, 0);
 ticketBooth(b); turnstiles(b, { count: 5 }); flagPole(b); floodMast(b, { h: 20 }); fence(b, -10, 0, 10, 0)
 ```
 
-Roofs: `ring` `truss` `girder` `membrane` `none` (corner masts). Facades: `fins` `arches` `skin` `frame` `none`.
+Roofs: `ring` `truss` `girder` `membrane` `none` (corner masts). Facades: `colonnade` `fins` `arches` `skin` `frame` `none`.
 Long axis along x, goals at ±x. Players walk in through the gate at each corner (anchors `gate.1`–`gate.4`, `gate.main`, `tunnel`, `pitch.centre`).
 
 ## Sport

@@ -131,8 +131,8 @@ export function stadium(b: ModelBuilderApi, spec: StadiumSpec): void {
 
 /** The three big grounds of the city, from numbers: capacity, shape, roof, facade, colours. */
 export const STADIUMS = {
-  /** Beşiktaş, by the Dolmabahçe palace: black and white, stone arcade, white cable roof. */
-  dolmabahce: { capacity: 42600, tiers: 2, roof: 'ring', facade: 'arches', accent: '#f4f4f0', colours: ['#17181b', '#e9e9e6'], pattern: 'blocks', sides: { east: 0.6 }, name: 'DOLMABAHÇE STADI', corner: 18 },
+  /** Beşiktaş, by the Dolmabahçe palace: black and white, tall stone colonnade, white cable roof. */
+  dolmabahce: { capacity: 42600, tiers: 2, roof: 'ring', facade: 'colonnade', accent: '#ffe2b0', colours: ['#17181b', '#e9e9e6'], pattern: 'blocks', sides: { east: 0.6 }, name: 'DOLMABAHÇE STADI', corner: 18 },
   /** Kadıköy: yellow and navy, four steep stands under trussed roofs. */
   kadikoy: { capacity: 47800, tiers: 2, roof: 'truss', facade: 'frame', accent: '#f4c71d', colours: ['#14285c', '#f4c71d'], pattern: 'stripes', name: 'KADIKÖY STADI', corner: 7 },
   /** Seyrantepe: red and yellow, three tiers, giant girders over a lit skin. */
