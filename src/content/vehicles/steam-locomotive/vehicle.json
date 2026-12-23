@@ -1,0 +1,25 @@
+{
+  "id": "steam-locomotive",
+  "make": "Haydarpaşa Atölyesi",
+  "model": "46'lık Kara Tren",
+  "kind": "rail",
+  "class": "train",
+  "description": {
+    "tr": "Kömürlü tenderiyle kara lokomotif: kırmızı tekerler, çalışan biyel kolları, uzun bir düdük. Nostalji seferlerinin yıldızı.",
+    "en": "A black engine with its coal tender: red wheels, working rods and a long whistle. The star of the heritage runs."
+  },
+  "price": 0,
+  "traffic": 0,
+  "colors": [
+    "#1d1e20"
+  ],
+  "dimensions": {
+    "length": 18.9,
+    "width": 3.1,
+    "height": 4.14
+  },
+  "tags": [
+    "historic",
+    "rail"
+  ]
+}
