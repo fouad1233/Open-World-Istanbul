@@ -1,0 +1,10 @@
+{
+  "id": "istanbul",
+  "name": { "tr": "İstanbul", "en": "Istanbul" },
+  "origin": [41.02, 28.975],
+  "metresPerDegree": { "lat": 111054.3, "lon": 84109.8 },
+  "tileSize": 512,
+  "terrainCells": 128,
+  "bounds": { "west": 28.76, "south": 40.84, "east": 29.18, "north": 41.13 },
+  "spawn": { "at": [41.0369, 28.9851], "headingDeg": 200 }
+}
