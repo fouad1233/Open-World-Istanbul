@@ -1,0 +1,16 @@
+{
+  "id": "tram-city",
+  "make": "Boğaziçi Raylı",
+  "model": "Lale 5",
+  "kind": "rail",
+  "class": "tram",
+  "description": {
+    "tr": "Kabataş ile Bağcılar arasını yer seviyesinden dolaşan tramvay. Beş bölmeli, alçak tabanlı; Sultanahmet yokuşunda turist, Beyazıt'ta öğrenci taşır.",
+    "en": "The street tram between Kabataş and Bağcılar. Five sections on a low floor; tourists up the Sultanahmet slope, students at Beyazıt."
+  },
+  "price": 0,
+  "traffic": 0,
+  "colors": ["#e9ebea"],
+  "dimensions": { "length": 29.7, "width": 2.65, "height": 4.8 },
+  "tags": ["walkable", "passengers", "public-transport", "rail"]
+}

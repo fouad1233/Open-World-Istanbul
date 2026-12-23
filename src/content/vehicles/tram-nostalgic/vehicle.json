@@ -1,0 +1,16 @@
+{
+  "id": "tram-nostalgic",
+  "make": "Şişli Tramvay Atölyesi",
+  "model": "Beyoğlu 223",
+  "kind": "rail",
+  "class": "tram",
+  "description": {
+    "tr": "İstiklal'in kırmızı tramvayı. Zilini duyunca kenara çekilinir, basamağına asılmak çocukların işidir. Kolu elle çevrilir, freni de öyle.",
+    "en": "The red tram of İstiklal. People step aside at its bell and children hang on to the footboard. Driven with a crank, stopped with a hand wheel."
+  },
+  "price": 0,
+  "traffic": 0,
+  "colors": ["#a8201f", "#1f5a3c"],
+  "dimensions": { "length": 9.15, "width": 2.24, "height": 4.75 },
+  "tags": ["walkable", "passengers", "classic", "rail", "istiklal"]
+}
