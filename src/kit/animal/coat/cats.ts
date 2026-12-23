@@ -111,7 +111,7 @@ export const CATS: Record<string, Coat> = {
   tuxedo: cat({ base: hex('#1d1b1c'), dark: hex('#141213'), belly: hex('#2a2728'), stripes: 0, white: 0.42, iris: hex('#b9c24d'), nose: hex('#3a2c2c') }),
   tortoiseshell: cat({ base: hex('#28211e'), dark: hex('#1b1512'), belly: hex('#7a5334'), stripes: 0.3, white: 0, iris: hex('#c49a34'), nose: hex('#54382f'), patches: hex('#ad6a35') }),
   white: cat({ base: hex('#f2eee6'), dark: hex('#e4ddd0'), belly: hex('#f7f3ec'), stripes: 0, white: 0, iris: hex('#d59a2b'), irisLeft: hex('#5aa6d8'), nose: hex('#e3a196') }),
-  grey: cat({ base: hex('#747a84'), dark: hex('#565c66'), belly: hex('#9298a1'), stripes: 0.35, white: 0, iris: hex('#c2a63a'), nose: hex('#4f5058'), smoke: 1 }),
+  grey: cat({ base: hex('#77797d'), dark: hex('#58595e'), belly: hex('#95979b'), stripes: 0.35, white: 0, iris: hex('#c2a63a'), nose: hex('#4f5058'), smoke: 1 }),
   'tabby-white': cat({ ...tabby, base: hex('#8f7f6b'), stripes: 0.95, white: 0.62, nose: hex('#d58c7c') }),
   black: cat({ base: hex('#1b191b'), dark: hex('#100f10'), belly: hex('#262224'), stripes: 0, white: 0, iris: hex('#d2b13a'), nose: hex('#221c1d') }),
 };

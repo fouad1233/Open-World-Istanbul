@@ -27,7 +27,7 @@ function rest(c: Creature, seconds: number): void {
   halt(c);
   c.enter('rest', seconds);
   const deep = seconds > 18;
-  const clip: ClipId = deep ? c.rng.weighted({ sleep: 5, side: c.perch === null ? 2 : 0.6, lie: 2 }) : c.rng.weighted({ lie: 4, sit: 3 });
+  const clip: ClipId = deep ? c.rng.weighted({ sleep: 5, side: c.perch === null ? 2 : 0, lie: 2 }) : c.rng.weighted({ lie: 4, sit: 3 });
   c.play(clip, 0.9);
   c.shut = clip === 'sleep' || clip === 'side' || (clip === 'lie' && c.rng.chance(0.4));
 }

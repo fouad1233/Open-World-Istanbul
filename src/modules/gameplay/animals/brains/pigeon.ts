@@ -11,6 +11,8 @@ import type { Morsel, Surroundings } from '../life/surroundings.ts';
 
 /** Metres per second at which the fright spreads. */
 const WAVE = 14;
+/** Metres between two birds on the ground. */
+const ELBOW = 0.3;
 
 export class Flock {
   readonly birds: Creature[] = [];
@@ -112,13 +114,22 @@ export class Flock {
   place(b: Creature, w: Surroundings): void {
     const at = this.food && this.food.left > 0 ? this.food : this.centre, wide = at === this.centre ? this.spread : 2.2;
     for (let i = 0; i < 6; i++) {
-      const a = b.rng.next() * TAU, r = wide * b.rng.next() ** 0.7, x = at.x + Math.cos(a) * r, z = at.z + Math.sin(a) * r;
-      if (i < 5 && w.walkable(x, z) < 0.25) continue;
+      const a = b.rng.next() * TAU, r = wide * b.rng.next() ** 0.85, x = at.x + Math.cos(a) * r, z = at.z + Math.sin(a) * r;
+      if (i < 5 && (w.walkable(x, z) < 0.25 || !this.free(b, x, z))) continue;
       b.goal.x = x;
       b.goal.z = z;
       b.goal.y = w.ground(x, z, this.centre.y + 1);
       return;
     }
+  }
+
+  /** Nobody else stands there or is on the way there. */
+  free(b: Creature, x: number, z: number): boolean {
+    for (let i = 0; i < this.birds.length; i++) {
+      const o = this.birds[i]!, dx = o.goal.x - x, dz = o.goal.z - z;
+      if (o !== b && dx * dx + dz * dz < ELBOW * ELBOW) return false;
+    }
+    return true;
   }
 
   #forage(w: Surroundings): void {
@@ -145,6 +156,7 @@ export function settlePigeon(c: Creature, w: Surroundings, flock: Flock): void {
 
 function peck(c: Creature): void {
   halt(c);
+  Object.assign(c.goal, c.position);
   c.enter('idle', c.rng.range(0.8, 5));
   c.play(c.rng.weighted({ peck: 5, stand: 2.4, preen: 0.7, rest: 0.5 }), 0.25);
 }
@@ -240,7 +252,7 @@ export function pigeonBrain(c: Creature, dt: number, w: Surroundings, flock: Flo
       c.goal.x = c.position.x - Math.sin(a) * r;
       c.goal.z = c.position.z - Math.cos(a) * r;
     }
-    if (w.walkable(c.goal.x, c.goal.z) > 0.2) {
+    if (w.walkable(c.goal.x, c.goal.z) > 0.2 && flock.free(c, c.goal.x, c.goal.z)) {
       c.pace = c.rng.range(0.3, 0.5);
       c.enter('stroll', 5);
       return;

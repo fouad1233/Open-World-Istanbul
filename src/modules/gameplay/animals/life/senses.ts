@@ -31,6 +31,7 @@ export class Senses implements Surroundings {
   readonly #from: Point3 = { x: 0, y: 0, z: 0 };
   readonly #way: Point3 = { x: 0, y: 0, z: 0 };
   #wait = 0;
+  #animals: Iterable<Creature> = [];
 
   constructor(ctx: GameContext) {
     this.#ctx = ctx;
@@ -38,6 +39,7 @@ export class Senses implements Surroundings {
 
   update(dt: number, animals: Iterable<Creature>): void {
     this.now += dt;
+    this.#animals = animals;
     const { services } = this.#ctx, player = services.tryGet('player');
     if (player) {
       const s = this.#self;
@@ -146,6 +148,12 @@ export class Senses implements Surroundings {
     this.#ctx.services.tryGet('audio')?.play(sound, { position: c.position, volume, rate: 1.08 - (c.scale - 1) * 0.8 + (c.trust - 0.5) * 0.12 });
   }
 
+  /** One cat per bonnet. */
+  #taken(c: Creature, x: number, z: number, elbow = 0.6): boolean {
+    for (const o of this.#animals) if (o !== c && o.perch !== null && Math.abs(o.position.x - x) < elbow && Math.abs(o.position.z - z) < elbow) return true;
+    return false;
+  }
+
   perch(c: Creature, radius: number): ReturnType<Surroundings['perch']> {
     const { services } = this.#ctx, { x, y, z } = c.position, spots = services.tryGet('spots');
     // Warm bonnets first, then chairs, then whatever stands about: walls, sills, steps.
@@ -154,7 +162,7 @@ export class Senses implements Surroundings {
         if (v.def.kind !== 'car' || Math.hypot(v.position.x - x, v.position.z - z) > radius + 2 || Math.hypot(v.velocity.x, v.velocity.z) > 0.1 || v.driver || c.rng.chance(0.45)) continue;
         const ahead = v.def.dimensions.length * c.rng.range(0.3, 0.37), side = v.def.dimensions.width * c.rng.range(-0.2, 0.2), sn = Math.sin(v.yaw), cs = Math.cos(v.yaw);
         const px = v.position.x - sn * ahead + cs * side, pz = v.position.z - cs * ahead - sn * side, top = this.top(px, pz, v.position.y + 2.6);
-        if (top !== null && top - v.position.y < 1.35) return { x: px, y: top, z: pz, yaw: v.yaw + c.rng.range(-0.5, 0.5) + (c.rng.chance(0.5) ? Math.PI / 2 : 0), release: null };
+        if (top !== null && top - v.position.y < 1.35 && !this.#taken(c, px, pz)) return { x: px, y: top, z: pz, yaw: v.yaw + c.rng.range(-0.5, 0.5) + (c.rng.chance(0.5) ? Math.PI / 2 : 0), release: null };
       }
     }
     if (spots) {
@@ -171,7 +179,7 @@ export class Senses implements Surroundings {
       if (top === null || top - floor < 0.25 || top - floor > 1.9) continue;
       // Wide enough for four paws: the same height a little further along one direction.
       const along = [0, Math.PI / 2].find((b) => [-0.16, 0.16].every((d) => Math.abs((this.top(px - Math.sin(b) * d, pz - Math.cos(b) * d, top + 0.4) ?? -99) - top) < 0.06));
-      if (along !== undefined) return { x: px, y: top, z: pz, yaw: along + (c.rng.chance(0.5) ? Math.PI : 0), release: null };
+      if (along !== undefined && !this.#taken(c, px, pz)) return { x: px, y: top, z: pz, yaw: along + (c.rng.chance(0.5) ? Math.PI : 0), release: null };
     }
     return null;
   }
@@ -190,7 +198,7 @@ export class Senses implements Surroundings {
         }
       }
       const floor = world.surfaceHeight(px, pz), top = this.top(px, pz, floor + 70);
-      if (top !== null && top > floor + 2.4) return { x: px, y: top, z: pz };
+      if (top !== null && top > floor + 2.4 && !this.#taken(c, px, pz)) return { x: px, y: top, z: pz };
     }
     return null;
   }

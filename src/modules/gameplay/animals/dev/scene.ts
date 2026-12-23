@@ -55,11 +55,12 @@ class PaintedSet implements Surroundings {
     const y = this.ground(x, z, from);
     return y > 0.15 ? y : null;
   }
+  animals: readonly Creature[] = [];
   voice(): void {}
   perch(c: Creature, radius: number): ReturnType<Surroundings['perch']> {
     for (let i = 0; i < 40; i++) {
       const b = c.rng.pick(boxes), x = b.x + c.rng.range(-0.5, 0.5) * Math.max(0, b.w - 0.4), z = b.z + c.rng.range(-0.5, 0.5) * Math.max(0, b.d - 0.4), y = this.ground(x, z, 2);
-      if (y < 0.25 || Math.hypot(x - c.position.x, z - c.position.z) > radius || this.ground(x + 0.18, z, 2) !== y || this.ground(x - 0.18, z, 2) !== y) continue;
+      if (y < 0.25 || Math.hypot(x - c.position.x, z - c.position.z) > radius || this.ground(x + 0.18, z, 2) !== y || this.ground(x - 0.18, z, 2) !== y || this.animals.some((o) => o.perch !== null && Math.hypot(o.position.x - x, o.position.z - z) < 0.6)) continue;
       return { x, y, z, yaw: Math.PI / 2 + (c.rng.chance(0.5) ? Math.PI : 0) + c.rng.range(-0.2, 0.2), release: null };
     }
     return null;
@@ -69,6 +70,7 @@ class PaintedSet implements Surroundings {
 
 async function main(): Promise<void> {
   const s = await stage(320, name === 'square' ? 22 : name === 'street' ? 9 : 40), { scene, renderer } = s, w = new PaintedSet(), roster = new Roster(w, undefined, () => {}), picture = new Picture(scene, s.herds), person = figure();
+  w.animals = roster.list;
   scene.add(floor(name === 'sky' || name === 'sea' ? 900 : 60, w.wet ? '#2f6079' : name === 'street' ? '#8d877d' : '#b5afa4', 0), person);
   for (const b of boxes) {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), new THREE.MeshStandardNodeMaterial({ color: b.color, roughness: 0.85 }));
@@ -146,7 +148,9 @@ async function main(): Promise<void> {
     draw();
     await s.settled();
     times.sort((a, b) => a - b);
-    shot.done = { animals: roster.list.length, drawn: picture.counts, updateMs: times[times.length >> 1], drawMs, draws: renderer.info.render.drawCalls, modes: Object.fromEntries(Object.entries(Object.groupBy(roster.list, (c) => c.mode)).map(([k, v]) => [k, v!.length])) };
+    const modes: Record<string, number> = {};
+    for (const c of roster.list) modes[c.mode] = (modes[c.mode] ?? 0) + 1;
+    shot.done = { animals: roster.list.length, drawn: picture.counts, updateMs: times[times.length >> 1], drawMs, draws: renderer.info.render.drawCalls, modes };
   } else {
     let last = 0;
     renderer.setAnimationLoop((ms: number) => {

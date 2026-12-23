@@ -23,9 +23,9 @@ export interface CellPlan { street: Resident[]; birds: Resident[]; /** Pigeons, 
 
 /** Squares everybody knows for their pigeons: latitude, longitude, birds, radius. */
 export const SQUARES: ReadonlyArray<{ name: string; at: readonly [number, number]; birds: number; spread: number }> = [
-  { name: 'Eminönü', at: [41.01715, 28.97105], birds: 150, spread: 15 },
-  { name: 'Beyazıt', at: [41.01065, 28.96425], birds: 130, spread: 14 },
-  { name: 'Taksim', at: [41.03695, 28.98515], birds: 120, spread: 14 },
+  { name: 'Eminönü', at: [41.01715, 28.97105], birds: 150, spread: 12 },
+  { name: 'Beyazıt', at: [41.01065, 28.96425], birds: 130, spread: 12 },
+  { name: 'Taksim', at: [41.03695, 28.98515], birds: 120, spread: 12 },
   { name: 'Sultanahmet', at: [41.00655, 28.97665], birds: 60, spread: 11 },
   { name: 'Ortaköy', at: [41.04735, 29.02665], birds: 70, spread: 8 },
   { name: 'Eyüpsultan', at: [41.0478, 28.9342], birds: 90, spread: 9 },
