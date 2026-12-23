@@ -1,0 +1,16 @@
+{
+  "id": "scooter-courier",
+  "make": "Arı",
+  "model": "Vızır 125",
+  "kind": "bike",
+  "class": "scooter",
+  "description": {
+    "tr": "Kuryelerin iş arkadaşı. Sipariş soğumadan varır, trafiğin arasından sızar, yokuşta biraz söylenir.",
+    "en": "The courier's workmate. Slips through the jam before the food gets cold and only grumbles on the steep hills."
+  },
+  "price": 95000,
+  "traffic": 0.55,
+  "colors": ["#c8261c", "#f1f1ee", "#1f2124", "#2a5fa8", "#e8a317"],
+  "dimensions": { "length": 1.93, "width": 0.7, "height": 1.33 },
+  "tags": ["delivery", "city"]
+}

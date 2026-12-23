@@ -19,6 +19,8 @@ export interface PodOptions {
   segments?: number;
   /** Leaves the ends open. */
   open?: boolean;
+  /** Open bowl seen from the inside. */
+  bowl?: boolean;
 }
 
 /** Smooth skin over soft rings; a ring of zero size closes the end like the tip of an egg. */
@@ -34,7 +36,7 @@ export function pod(b: ModelBuilderApi, rings: readonly PodRing[], opts: PodOpti
     return axis === 'z' ? [p, q, r.at] : axis === 'x' ? [r.at, q, p] : [p, r.at, q];
   }));
   const pos: number[] = [], nor: number[] = [], idx: number[] = [];
-  const flip = (axis === 'z' ? 1 : -1) * Math.sign(list[list.length - 1]!.at - list[0]!.at || 1);
+  const flip = (opts.bowl ? -1 : 1) * (axis === 'z' ? 1 : -1) * Math.sign(list[list.length - 1]!.at - list[0]!.at || 1);
   grid.forEach((ring, i) => ring.forEach((p, k) => {
     const a = grid[Math.max(0, i - 1)]![k]!, c = grid[Math.min(grid.length - 1, i + 1)]![k]!;
     const d = ring[(k + 1) % m]!, e = ring[(k + m - 1) % m]!;
@@ -53,7 +55,7 @@ export function pod(b: ModelBuilderApi, rings: readonly PodRing[], opts: PodOpti
     }
   }
   b.mesh(pos, idx, { normals: nor });
-  if (opts.open || b.lod === 2) return;
+  if (opts.open || opts.bowl || b.lod === 2) return;
   for (const i of [0, grid.length - 1]) {
     if (list[i]!.w < 1e-3 || list[i]!.h < 1e-3) continue;
     b.polygon((i === 0) === flip > 0 ? [...grid[i]!].reverse() : grid[i]!);

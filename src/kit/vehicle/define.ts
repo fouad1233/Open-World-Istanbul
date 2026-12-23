@@ -1,5 +1,6 @@
 /** The data side of a vehicle: wheels, seats, hull and sensible physics worked out from its drawing. */
-import type { CarPhysics, ColliderShape, SeatDef, Vec3, VehicleClass, VehicleDef, VehicleManifest, VehicleSound, WheelDef } from '@contracts';
+import type { CarPhysics, ColliderShape, ModelBuilderApi, SeatDef, Vec2, Vec3, VehicleClass, VehicleDef, VehicleManifest, VehicleSound, WheelDef } from '@contracts';
+import { bikeSeats, bikeWheels, type BikeFrame } from './bikes.ts';
 import type { BoxBody } from './box.ts';
 import { carSeats } from './cabin.ts';
 import { car, carBody, specCabin, type CarSpec } from './car.ts';
@@ -132,5 +133,43 @@ export function carDef(manifest: object, spec: CarSpec, opts: CarDefOptions): Ve
     build(b, o) {
       car(b, opts.livery?.(o.livery, o.seed) ?? spec, opts.plateOf ? { plate: opts.plateOf(o.seed) } : {});
     },
+  };
+}
+
+/** Physics of a two-wheeler. `mass` in kilograms with its rider, `power` in kilowatts (0.25 = legs). */
+export function bikePhysics(kind: VehicleClass, mass: number, power: number, topSpeedKmh: number, change: Partial<CarPhysics> = {}): CarPhysics {
+  const pedal = kind === 'bicycle', motor = kind === 'motorcycle';
+  return {
+    type: pedal ? 'bicycle' : 'bike', mass, power, topSpeedKmh, gears: motor ? [2.6, 1.9, 1.5, 1.25, 1.1, 1] : [1], redlineRpm: pedal ? 120 : motor ? 10500 : 8500,
+    brakeForce: Math.round(mass * 9.81 * (pedal ? 0.65 : 1.05)), maxSteerDeg: pedal ? 42 : 36, grip: motor ? 1.12 : pedal ? 0.8 : 0.95, drift: 0.2,
+    suspension: { hz: pedal ? 3 : 2, damping: 0.52, travel: pedal ? 0.06 : 0.14 }, downforce: 0, centreOfMass: [0, pedal ? 0.85 : 0.6, 0.06], ...change,
+  };
+}
+
+export interface BikeDefOptions {
+  /** Kilograms with rider, kilowatts, km/h. */
+  mass: number;
+  power: number;
+  speed: number;
+  physics?: Partial<CarPhysics>;
+  sound: VehicleSound;
+  /** `[y, z]` of the seat surface; `pose` for riders who stand. */
+  seat: Vec2;
+  pillion?: Vec2;
+  pose?: SeatDef['pose'];
+  drive?: 'front' | 'rear';
+  build: (b: ModelBuilderApi, livery: string | undefined, seed: number) => void;
+}
+
+/** Complete definition of a two-wheeler from its manifest, its geometry and its drawing. */
+export function bikeDef(manifest: object, frame: BikeFrame, opts: BikeDefOptions): VehicleDef {
+  const m = manifest as VehicleManifest, seats = bikeSeats(opts.seat, opts.pillion);
+  return {
+    ...m,
+    physics: bikePhysics(m.class, opts.mass, opts.power, opts.speed, opts.physics),
+    wheels: bikeWheels(frame, opts.drive),
+    seats: opts.pose ? seats.map((s) => ({ ...s, pose: opts.pose! })) : seats,
+    sound: opts.sound,
+    build: (b, o) => opts.build(b, o.livery, o.seed),
   };
 }

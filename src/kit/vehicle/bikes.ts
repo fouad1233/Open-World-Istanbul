@@ -1,5 +1,5 @@
 /** Shared parts of everything on two wheels: geometry, turning fork, wheels, bars, lamps, seats and loads. */
-import type { CarPhysics, ModelBuilderApi, SeatDef, Vec2, Vec3, VehicleClass, WheelDef } from '@contracts';
+import type { ModelBuilderApi, SeatDef, Vec2, Vec3, WheelDef } from '@contracts';
 import { lerp } from './curve.ts';
 import { part } from './doors.ts';
 import { pod, slab } from './forms.ts';
@@ -72,12 +72,13 @@ export function bikeWheel(b: ModelBuilderApi, f: BikeFrame, end: 'front' | 'rear
       c.cylinder(0.042, h * 1.3, { y: -h * 0.65, segments: 12 });
     }
     const k = opts.disc ?? 0;
-    if (k > 0) for (const y of end === 'front' && k > 0.13 ? [-h - 0.012, h + 0.008] : [h + 0.008]) c.mat('steel').lathe([[k, y], [k, y + 0.004], [k * 0.62, y + 0.004]], { segments: 22, caps: false }).lathe([[k * 0.62, y], [k, y]], { segments: 22, caps: false }).mat('iron-black').cylinder(k * 0.62, 0.003, { y: y + 0.0005, segments: 10 });
+    if (k > 0) for (const y of end === 'front' && k > 0.13 ? [-h - 0.012, h + 0.008] : [h + 0.008]) c.mat('steel').lathe([[k, y], [k, y + 0.004], [k * 0.62, y + 0.004]], { segments: 22, caps: false }).lathe([[k * 0.62, y], [k, y]], { segments: 22, caps: false }).mat('iron-black').cylinder(k * 0.42, 0.003, { y: y + 0.0005, segments: 10 });
+    if (k > 0.13) for (const y of [-h - 0.012, h + 0.008]) c.mat('iron-black').ring(5, k * 0.52, (d) => d.box(0.014, 0.003, k * 0.26, { y: y + 0.0005 }));
   })));
 }
 
 /** Telescopic fork from the head to the front axle, half width x. Draw inside `turning`. */
-export function forkLegs(b: ModelBuilderApi, f: BikeFrame, opts: { x?: number; top?: number; r?: number; material?: string; upside?: boolean } = {}): void {
+export function forkLegs(b: ModelBuilderApi, f: BikeFrame, opts: { x?: number; top?: number; r?: number; material?: string; upside?: boolean; lower?: number } = {}): void {
   const [, ay, az] = frontAxle(f), x = opts.x ?? f.front.width / 2 + 0.035, r = opts.r ?? 0.02, top = onFork(f, opts.top ?? f.head[0] + 0.06);
   // Legs run parallel to the axis, a little ahead of it.
   const dy = top[1] - ay, foot: Vec3 = [x, ay, az], head: Vec3 = [x, top[1], az + dy * Math.tan(f.rake)], mid: Vec3 = [x, lerp(ay, top[1], 0.45), lerp(az, head[2], 0.45)];
@@ -85,7 +86,10 @@ export function forkLegs(b: ModelBuilderApi, f: BikeFrame, opts: { x?: number; t
     c.mat(opts.upside ? 'chrome' : (opts.material ?? 'iron-black')).tube([foot, mid], opts.upside ? r * 0.8 : r * 1.2, { segments: b.lod === 0 ? 9 : 4 });
     if (b.lod < 2) c.mat(opts.upside ? (opts.material ?? 'gold') : 'chrome').tube([mid, head], opts.upside ? r * 1.25 : r * 0.85, { segments: b.lod === 0 ? 9 : 4 });
   });
-  if (b.detail) b.mat('iron-black').box(x * 2 + 0.05, 0.035, 0.055, { y: head[1] - 0.05, z: head[2] - 0.045 * Math.tan(f.rake) });
+  if (b.lod === 2) return;
+  // Clamps join the legs to the steering head.
+  const reach = onFork(f, top[1] - 0.05)[2] - (head[2] - 0.05 * Math.tan(f.rake));
+  for (const y of [top[1] - 0.05, top[1] - (opts.lower ?? 0.05)]) b.mat('iron-black').box(x * 2 + 0.05, 0.03, 0.05 + Math.abs(reach), { y, z: az + (y - ay) * Math.tan(f.rake) + reach / 2 });
 }
 
 /** Mudguard around a wheel between two angles (radians, 0 = forwards, π/2 = up). */
@@ -133,12 +137,12 @@ export function bikeLamp(b: ModelBuilderApi, at: Vec3, w: number, h: number, opt
   b.at(at[0], at[1], at[2], (c) => {
     const n = opts.n ?? 2;
     c.mat(opts.shell ?? 'black', opts.tint).ao(1);
-    pod(c, [{ at: 0.1, w: w * 0.4, h: h * 0.4, n }, { at: 0.075, w: w * 0.82, h: h * 0.82, n }, { at: 0.03, w: w * 1.06, h: h * 1.06, n }, { at: -0.004, w: w * 1.08, h: h * 1.08, n }], { segments: 18, open: b.lod === 0 });
+    pod(c, [{ at: 0.105, w: 0, h: 0 }, { at: 0.1, w: w * 0.4, h: h * 0.4, n }, { at: 0.075, w: w * 0.82, h: h * 0.82, n }, { at: 0.03, w: w * 1.06, h: h * 1.06, n }, { at: -0.004, w: w * 1.08, h: h * 1.08, n }], { segments: 18, open: b.lod === 0 });
     c.mat('headlight', '#e9f0f6');
     pod(c, [{ at: -0.003, w: w * 0.55, h: h * 0.55, n }, { at: 0.03, w: w * 0.3, h: h * 0.3, n }], { segments: 12 });
     if (b.lod > 0) return;
     c.mat('chrome');
-    pod(c, [{ at: 0.0, w: w * 1.02, h: h * 1.02, n }, { at: 0.034, w: w * 0.5, h: h * 0.5, n }].reverse(), { segments: 18, open: true });
+    pod(c, [{ at: -0.003, w: w * 1.06, h: h * 1.06, n }, { at: 0.02, w: w * 0.85, h: h * 0.85, n }, { at: 0.036, w: w * 0.3, h: h * 0.3, n }], { segments: 18, bowl: true });
     c.mat(...CLEAR_GLASS);
     pod(c, [{ at: -0.016, w: w * 0.4, h: h * 0.4, n }, { at: -0.004, w: w * 1.02, h: h * 1.02, n }], { segments: 18 });
   });
@@ -190,7 +194,8 @@ export function deliveryBox(b: ModelBuilderApi, size = 0.46, color = '#d6271c', 
   pod(b, [{ at: h * 0.78, w: w * 1.03, h: d * 1.03, n: 7 }, { at: h * 0.95, w: w * 1.03, h: d * 1.03, n: 7 }, { at: h, w: w * 0.92, h: d * 0.92, n: 7 }], { axis: 'y', segments: 16 });
   if (b.lod === 0) {
     // Reflective strips and latch.
-    b.mat('white', '#e8eaeb').box(w * 1.004, 0.03, d * 1.004, { y: h * 0.12, skip: 'tb' }).mat('steel').box(0.07, 0.06, 0.012, { y: h * 0.7, z: d / 2 + 0.004 });
+    pod(b.mat('white', '#e8eaeb'), [{ at: h * 0.12, w: w * 1.006, h: d * 1.006, n: 7 }, { at: h * 0.12 + 0.03, w: w * 1.006, h: d * 1.006, n: 7 }], { axis: 'y', segments: 16, open: true });
+    b.mat('steel').box(0.07, 0.06, 0.012, { y: h * 0.7, z: d / 2 + 0.004 });
   }
 }
 
@@ -214,16 +219,6 @@ export function bikeSeats(seat: Vec2, pillion?: Vec2): SeatDef[] {
   const out: SeatDef[] = [{ id: 'driver', role: 'driver', position: [0, seat[0], seat[1]], entry: [-0.75, 0, seat[1]], pose: 'sit-drive' }];
   if (pillion) out.push({ id: 'pillion', role: 'passenger', position: [0, pillion[0], pillion[1]], entry: [-0.75, 0, pillion[1] + 0.1], pose: 'sit-ride' });
   return out;
-}
-
-/** Physics of a two-wheeler; `power` in kilowatts. */
-export function bikePhysics(kind: Extract<VehicleClass, 'motorcycle' | 'scooter' | 'bicycle'>, mass: number, power: number, topSpeedKmh: number, change: Partial<CarPhysics> = {}): CarPhysics {
-  const pedal = kind === 'bicycle', motor = kind === 'motorcycle';
-  return {
-    type: pedal ? 'bicycle' : 'bike', mass, power, topSpeedKmh, gears: motor ? [2.9, 2.05, 1.6, 1.32, 1.12, 0.98] : [1], redlineRpm: pedal ? 120 : motor ? 10500 : 8500,
-    brakeForce: Math.round(mass * 9.81 * (pedal ? 0.8 : 1)), maxSteerDeg: pedal ? 48 : 40, grip: motor ? 1.15 : pedal ? 0.8 : 0.95, drift: 0.15,
-    suspension: { hz: 1.9, damping: 0.4, travel: pedal ? 0.06 : 0.14 }, downforce: 0, centreOfMass: [0, pedal ? 0.6 : 0.5, 0.05], ...change,
-  };
 }
 
 /** Step-through floor, leg shield side plates and such: a slab with soft edges between two side profiles. */

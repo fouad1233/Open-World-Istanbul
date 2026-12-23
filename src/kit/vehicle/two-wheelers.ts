@@ -30,22 +30,23 @@ export function scooter(b: ModelBuilderApi, look: ScooterLook): void {
     forkLegs(c, f, { x: 0.068, top: 0.62, r: 0.017 });
     if (retro) mudguard(c, f, 'front', -0.35, 2.75, { width: 0.18, gap: 0.03 });
     else mudguard(c, f, 'front', 0.35, 2.5, { width: 0.135, gap: 0.02 });
+    c.mat('paint').ao(0.8).tube([onFork(f, 0.58), onFork(f, 0.97)], 0.042, { segments: near ? 10 : 4 });
     // Cowl around the bar with lamp and instruments.
     const top = onFork(f, 1.0), [, y, z] = top;
     c.mat('paint').ao(1);
-    pod(c, [{ at: z - 0.15, y: y - 0.015, w: 0.1, h: 0.1, n: 2.2 }, { at: z - 0.12, y: y - 0.01, w: 0.24, h: 0.17, n: 2.4 }, { at: z - 0.03, y: y + 0.01, w: 0.34, h: 0.15, n: 2.6 }, { at: z + 0.05, y: y + 0.015, w: 0.27, h: 0.11, n: 3 }], { segments: 18 });
+    pod(c, [{ at: z - 0.122, y: y - 0.015, w: 0.08, h: 0.04, n: 2.2 }, { at: z - 0.108, y: y - 0.01, w: 0.24, h: 0.17, n: 2.4 }, { at: z - 0.03, y: y + 0.01, w: 0.34, h: 0.15, n: 2.6 }, { at: z + 0.05, y: y + 0.015, w: 0.27, h: 0.11, n: 3 }], { segments: 18 });
     c.mat('black');
     if (near) {
       c.at({ y: y + 0.045, z: z + 0.045, rx: 0.75 }, (d) => d.box(0.2, 0.012, 0.09, { bevel: 0.004 }).mat('window', '#1c3c55').box(0.15, 0.002, 0.06, { y: 0.0115, skip: 'kflrb' }).mat('led-white').box(0.05, 0.001, 0.02, { y: 0.0135, x: 0.03 }));
     }
-    bikeLamp(c, [0, y - (retro ? 0.0 : 0.02), z - 0.165], retro ? 0.13 : 0.19, retro ? 0.13 : 0.085, { shell: 'paint', n: retro ? 2 : 2.8 });
+    bikeLamp(c, [0, y - (retro ? 0.0 : 0.02), z - 0.148], retro ? 0.13 : 0.19, retro ? 0.13 : 0.085, { shell: 'paint', n: retro ? 2 : 2.8 });
     handlebar(c, [0, y + 0.01, z + 0.0], 0.335, { rise: 0.025, back: 0.07, mirrors: retro ? 'round' : true });
     if (look.screen) windscreen(c, [0, y + 0.03, z - 0.08], 0.34, look.screen);
   });
   // Leg shield: a bent sheet between nose and floor.
   const shield = (k: number, thick: number): Array<{ at: number; y: number; w: number; h: number; n: number }> => {
     const w = retro ? 0.4 : 0.36, foot = -half + 0.36;
-    return [[0.3, foot + 0.05, w * 0.72], [0.42, foot - 0.02, w * 0.94], [0.6, foot - 0.03, w], [0.78, foot + 0.0, w * 0.96], [0.9, foot + 0.06, w * 0.7]].map(([y, z, ww]) => ({ at: y!, y: z! + k, w: ww!, h: thick, n: 3 }));
+    return [[0.3, foot + 0.05, w * 0.72], [0.42, foot - 0.02, w * 0.94], [0.6, foot - 0.03, w], [0.8, foot + 0.01, w * 0.98], [0.93, foot + 0.07, w * 0.62]].map(([y, z, ww]) => ({ at: y!, y: z! + k, w: ww!, h: thick, n: 3 }));
   };
   b.mat('paint').ao(1);
   pod(b, shield(0, 0.09), { axis: 'y', segments: 18 });
@@ -54,9 +55,9 @@ export function scooter(b: ModelBuilderApi, look: ScooterLook): void {
   if (!retro) {
     // Pointed nose under the lamp with position lights.
     b.mat('paint');
-    pod(b, [{ at: -half + 0.2, y: 0.7, w: 0.05, h: 0.12, n: 2.6 }, { at: -half + 0.25, y: 0.68, w: 0.19, h: 0.26, n: 2.8 }, { at: -half + 0.33, y: 0.66, w: 0.3, h: 0.38, n: 3 }], { segments: 14 });
-    if (b.lod < 2) b.mirrorX((c) => c.mat('headlight', '#f0f4fa').at({ x: 0.072, y: 0.705, z: -half + 0.226, ry: -0.5, rz: 0.5 }, (d) => d.box(0.075, 0.01, 0.008)));
-  } else if (near) b.mat('chrome').box(0.02, 0.4, 0.012, { y: 0.42, z: -half + 0.27 });
+    pod(b, [{ at: -half + 0.09, y: 0.71, w: 0.05, h: 0.1, n: 2.4 }, { at: -half + 0.13, y: 0.71, w: 0.17, h: 0.21, n: 2.6 }, { at: -half + 0.22, y: 0.7, w: 0.28, h: 0.34, n: 2.8 }, { at: -half + 0.36, y: 0.69, w: 0.35, h: 0.46, n: 3 }], { segments: 18 });
+    if (b.lod < 2) b.mirrorX((c) => c.mat('headlight', '#f0f4fa').at({ x: 0.092, y: 0.735, z: -half + 0.14, ry: -0.72, rz: 0.4 }, (d) => d.box(0.085, 0.014, 0.012)));
+  } else pod(b.mat('paint'), [{ at: 0.5, y: -half + 0.31, w: 0.05, h: 0.05 }, { at: 0.62, y: -half + 0.29, w: 0.1, h: 0.14, n: 2.6 }, { at: 0.84, y: -half + 0.34, w: 0.12, h: 0.14, n: 2.6 }, { at: 0.93, y: -half + 0.4, w: 0.08, h: 0.08 }], { axis: 'y', segments: 12 });
   // Floor.
   plate(b, [[-half + 0.34, 0.27], [half - 0.32, 0.27], [half - 0.3, 0.33], [-half + 0.36, 0.33]], 0.3, 'plastic', trim);
   if (near) b.mat('rubber').ring(1, 0, (c) => {
@@ -69,7 +70,7 @@ export function scooter(b: ModelBuilderApi, look: ScooterLook): void {
     { at: half - 0.4, y: 0.52, w: 0.17, h: 0.36, n: 3 }, { at: half - 0.32, y: 0.53, w: retro ? 0.3 : 0.25, h: 0.4, n: 3 }, { at: half - 0.12, y: retro ? 0.53 : 0.57, w: retro ? 0.42 : 0.32, h: retro ? 0.4 : 0.31, n: 2.8 },
     { at: half + 0.1, y: retro ? 0.55 : 0.62, w: retro ? 0.4 : 0.29, h: retro ? 0.34 : 0.23, n: 2.8 }, { at: tail - 0.06, y: 0.67, w: retro ? 0.24 : 0.2, h: retro ? 0.16 : 0.13, n: 2.6 }, { at: tail, y: 0.69, w: 0.1, h: 0.07, n: 2.4 },
   ], { segments: 20 });
-  bikeSeat(b, [[half - 0.44, 0.75, 0.17], [half - 0.38, 0.775, 0.24], [half - 0.18, 0.785, 0.3], [half - 0.02, 0.8, 0.28], [half + 0.02, 0.83, 0.26], [half + 0.16, 0.84, 0.23], [tail - 0.04, 0.82, 0.14]], 0.09, look.seat);
+  bikeSeat(b, [[half - 0.44, 0.75, 0.17], [half - 0.38, 0.775, 0.24], [half - 0.18, 0.785, 0.3], [half - 0.02, 0.8, 0.28], [half + 0.02, 0.83, 0.26], [half + 0.16, 0.84, 0.23], [tail - 0.04, 0.82, 0.14]], 0.125, look.seat);
   mudguard(b, f, 'rear', 1.1, 2.6, { material: 'plastic', tint: trim, gap: 0.025 });
   // Engine and gearbox left of the wheel, exhaust on the right.
   engineArm(b, f, near);
@@ -77,7 +78,7 @@ export function scooter(b: ModelBuilderApi, look: ScooterLook): void {
   sideStand(b, 0.26, 0.02);
   bikeTail(b, [0, 0.69, tail + 0.005], look.plate ?? null, { w: 0.17 });
   bikeIndicators(b, 0.17, 0.66, tail - 0.05);
-  if (!retro) bikeIndicators(b, 0.2, 0.74, -half + 0.31);
+  if (!retro) bikeIndicators(b, 0.19, 0.74, -half + 0.24);
 }
 
 function engineArm(b: ModelBuilderApi, f: BikeFrame, near: boolean): void {
@@ -147,11 +148,15 @@ export function motorcycle(b: ModelBuilderApi, look: MotorcycleLook): void {
     mudguard(c, f, 'front', style === 'enduro' ? 1.2 : 0.7, 2.6, { gap: style === 'enduro' ? 0.12 : 0.02, width: 0.14 });
     const [, y, z] = onFork(f, hy + 0.1);
     const wide = style === 'enduro' ? 0.42 : style === 'sport' ? 0.33 : 0.39;
-    handlebar(c, [0, y + (style === 'sport' ? -0.08 : 0.02), z], wide, { rise: style === 'cruiser' ? 0.16 : style === 'sport' ? 0 : 0.07, back: style === 'cruiser' ? 0.28 : 0.1, mirrors: style === 'sport' ? false : style === 'classic' || style === 'cruiser' ? 'round' : true, material: style === 'cruiser' || style === 'classic' ? 'chrome' : undefined });
+    // Risers carry the bar.
+    const bar: Vec3 = [0, y + (style === 'sport' ? -0.08 : 0.02), z];
+    if (near) c.mirrorX((d) => d.mat('iron-black').tube([onFork(f, hy + 0.01, 0, 0.04), [0.04, bar[1], bar[2]]], 0.014, { segments: 6 }));
+    handlebar(c, bar, wide, { rise: style === 'cruiser' ? 0.16 : style === 'sport' ? 0 : 0.07, back: style === 'cruiser' ? 0.28 : 0.1, mirrors: style === 'sport' ? false : style === 'classic' || style === 'cruiser' ? 'round' : true, material: style === 'cruiser' || style === 'classic' ? 'chrome' : undefined });
     if (style !== 'sport') {
       const [, ly, lz] = onFork(f, hy - 0.04, 0.16);
+      if (near) c.mirrorX((d) => d.mat('iron-black').tube([onFork(f, hy - 0.02, 0.04, 0.08), [0.075, ly, lz + 0.05]], 0.009, { segments: 5 }));
       bikeLamp(c, [0, ly, lz], style === 'naked' ? 0.17 : 0.17, style === 'naked' ? 0.12 : 0.17, { shell: style === 'classic' || style === 'cruiser' ? 'chrome' : 'black', n: style === 'naked' ? 3 : 2 });
-      if (near) for (const x of style === 'naked' ? [0] : [-0.05, 0.05]) c.at({ x, y: y + 0.03, z: z - 0.05, rx: 0.8 }, (d) => d.mat('black').cylinder(0.042, 0.03, { segments: 14 }).mat('glass-lit', '#dfe7ee').lathe([[0.038, 0.031], [0.034, 0.033]], { segments: 14, caps: false }));
+      if (near) for (const x of style === 'naked' ? [0] : [-0.05, 0.05]) c.at({ x, y: y - 0.01, z: z - 0.07, rx: 0.8 }, (d) => d.mat('black').cylinder(0.042, 0.03, { segments: 14 }).mat('glass-lit', '#dfe7ee').lathe([[0.038, 0.031], [0.034, 0.033]], { segments: 14, caps: false }));
       bikeIndicators(c, 0.17, ly, lz + 0.09);
     }
   });
@@ -168,7 +173,9 @@ export function motorcycle(b: ModelBuilderApi, look: MotorcycleLook): void {
   // Tank and seat.
   b.mat('paint').ao(1);
   const t = seatY + 0.13, tz = hz + 0.12;
-  pod(b, [{ at: tz, y: t, w: 0.12, h: 0.12, n: 2.4 }, { at: tz + 0.06, y: t + 0.01, w: 0.24, h: 0.21, n: 2.6 }, { at: tz + 0.2, y: t + 0.02, w: 0.3, h: 0.24, n: 2.7 }, { at: tz + 0.36, y: t - 0.03, w: 0.25, h: 0.18, n: 2.8 }, { at: tz + 0.46, y: t - 0.08, w: 0.15, h: 0.08, n: 2.6 }], { segments: 18 });
+  pod(b, [{ at: tz - 0.02, y: t - 0.01, w: 0.12, h: 0.14, n: 2.4 }, { at: tz + 0.05, y: t - 0.01, w: 0.24, h: 0.26, n: 2.6 }, { at: tz + 0.2, y: t - 0.02, w: 0.31, h: 0.31, n: 2.7 }, { at: tz + 0.36, y: t - 0.07, w: 0.24, h: 0.25, n: 2.8 }, { at: tz + 0.5, y: t - 0.13, w: 0.17, h: 0.14, n: 2.6 }], { segments: 18 });
+  // Airbox and side covers close the triangle under the seat.
+  if (b.lod < 2) pod(b.mat('black').ao(0.6), [{ at: -0.02, y: seatY - 0.2, w: 0.14, h: 0.14, n: 4 }, { at: 0.08, y: seatY - 0.17, w: 0.2, h: 0.24, n: 4 }, { at: 0.3, y: seatY - 0.13, w: 0.21, h: 0.2, n: 4 }, { at: 0.42, y: seatY - 0.1, w: 0.14, h: 0.12, n: 4 }], { segments: 12 });
   if (near) b.mat('chrome').cylinder(0.034, 0.012, { y: t + 0.135, z: tz + 0.2, segments: 14 });
   const tail = style === 'cruiser' ? rz + 0.05 : rz + 0.18, up = style === 'sport' ? 0.12 : style === 'naked' ? 0.08 : 0.02;
   bikeSeat(b, [[tz + 0.4, seatY + 0.02, 0.15], [tz + 0.46, seatY + 0.03, 0.22], [tz + 0.62, seatY + 0.02, 0.28], [tz + 0.72, seatY + 0.045, 0.24], [tz + 0.78, seatY + 0.05 + up, 0.22], [tail - 0.12, seatY + 0.06 + up, 0.17], [tail - 0.06, seatY + 0.05 + up, 0.1]], 0.085, look.seat);
@@ -211,7 +218,10 @@ function fairing(b: ModelBuilderApi, f: BikeFrame, near: boolean): void {
   b.mat('paint').ao(1);
   // Nose and side panels; the lower part closes the engine.
   pod(b, [{ at: hz - 0.36, y: hy - 0.06, w: 0.08, h: 0.06, n: 2.4 }, { at: hz - 0.28, y: hy - 0.05, w: 0.25, h: 0.2, n: 2.7 }, { at: hz - 0.12, y: hy - 0.03, w: 0.38, h: 0.3, n: 3 }, { at: hz + 0.02, y: hy - 0.02, w: 0.42, h: 0.26, n: 3.2 }], { segments: 20, open: near });
-  b.mirrorX((c) => c.at({ x: 0.17, rz: 0.12 }, (d) => slab(d, [[hz - 0.14, hy - 0.12], [hz + 0.16, hy - 0.16], [0.16, 0.5], [0.24, 0.24], [-0.1, 0.17], [-0.36, 0.3], [-0.34, 0.55]], 0.016, 0.005)));
+  b.mirrorX((c) => c.at({ x: 0.21, y: 0.5, rz: 0.1 }, (d) => slab(d, [[hz - 0.16, hy - 0.6], [hz + 0.18, hy - 0.64], [0.02, 0.1], [0.24, 0.0], [0.2, -0.24], [-0.1, -0.33], [-0.34, -0.2], [-0.36, 0.05]], 0.02, 0.006)));
+  if (near) b.mirrorX((c) => c.mat('black').at({ x: 0.223, y: 0.5, rz: 0.1 }, (d) => {
+    for (let i = 0; i < 3; i++) slab(d, [[-0.18 + i * 0.09, 0.12 - i * 0.03], [-0.14 + i * 0.09, 0.12 - i * 0.03], [-0.08 + i * 0.09, -0.08 - i * 0.02], [-0.12 + i * 0.09, -0.08 - i * 0.02]], 0.006);
+  }));
   b.mirrorX((c) => c.mat('headlight', '#e8eef5').at({ x: 0.075, y: hy - 0.045, z: hz - 0.292, ry: -0.42, rz: 0.2 }, (d) => d.box(0.105, 0.032, 0.02, { bevel: near ? 0.006 : 0 })));
   windscreen(b, [0, hy + 0.06, hz - 0.2], 0.3, 0.2);
   if (near) b.mirrorX((c) => c.mat('paint').tube([[0.19, hy + 0.02, hz - 0.1], [0.27, hy + 0.09, hz - 0.12]], 0.008, { segments: 5 }).at({ x: 0.31, y: hy + 0.1, z: hz - 0.12 }, (d) => pod(d, [{ at: -0.03, w: 0.05, h: 0.03 }, { at: 0, w: 0.12, h: 0.06, n: 3 }, { at: 0.012, w: 0.12, h: 0.06, n: 3 }], { segments: 10 })));
