@@ -5,6 +5,7 @@ import '@contracts/ext/save.ts';
 import { interiorIds, loadInterior } from './catalogue.ts';
 import { Doors } from './doors/doors.ts';
 import type { Doorstep } from './doors/doorstep.ts';
+import { fitsBay, freeBay, readCars } from './garage/stored-cars.ts';
 import { fade, removeFade } from './panels/fade.ts';
 import { Atmosphere } from './room/atmosphere.ts';
 import { Frame } from './room/frame.ts';
@@ -73,7 +74,7 @@ export class Interiors implements InteriorService {
   }
 
   async enter(id: string, opts: { seed?: number; exitTo?: Vec3; exitYaw?: number } = {}): Promise<void> {
-    if (this.#busy) return;
+    if (this.#busy || !this.#roomForCar(id)) return;
     this.#busy = true;
     const { services, events } = this.#ctx, player = services.tryGet('player'), log = this.#ctx.log('interiors'), unlock = player?.lock('interior');
     // From room to room: the way out stays that of the first one.
@@ -205,6 +206,16 @@ export class Interiors implements InteriorService {
       services.tryGet('save')?.requestAutosave?.(`bought ${def.id}`);
     } else this.#saved.paid[def.id] = (services.tryGet('environment')?.day ?? 0) + 1;
     return go();
+  }
+
+  /** A driver stays outside a garage that is full or too small; everywhere else he gets out first. */
+  #roomForCar(id: string): boolean {
+    const { services, events } = this.#ctx, car = services.tryGet('player')?.vehicle, bays = this.#defs.get(id)?.bays;
+    if (!car || !bays) return true;
+    const full = freeBay(readCars(this.#saved.rooms[id]?.cars, bays.length).map((c) => c.bay), bays.length) < 0;
+    if (!full && fitsBay(car.def)) return true;
+    events.emit('ui:toast', { text: full ? { tr: 'Garaj dolu, önce bir araç çıkar', en: 'The garage is full, take a car out first' } : { tr: 'Bu buraya sığmaz', en: 'This will not fit in here' } });
+    return false;
   }
 
   #exitFor(id: string, opts: { exitTo?: Vec3; exitYaw?: number }): Exit | null {

@@ -25,6 +25,12 @@ export function attachGarage(site: Site): Device {
     return { position: [x, y + 0.05, z], yaw: b.yaw + room.frame.yaw };
   };
 
+  /** The coat a car wears now; the vehicles module keeps it on its actor, outside the contract. */
+  const coat = (v: Vehicle): Pick<StoredCar, 'color' | 'livery'> => {
+    const { colors, livery } = v as Vehicle & { colors?: readonly string[]; livery?: string };
+    return { ...(colors?.[0] ? { color: colors[0] } : {}), ...(livery ? { livery } : {}) };
+  };
+
   const player = services.tryGet('player'), driven = player?.vehicle ?? null, stored = readCars(room.state.cars, bays.length);
   if (driven) {
     const bay = freeBay(stored.map((c) => c.bay), bays.length);
@@ -32,12 +38,12 @@ export function attachGarage(site: Site): Device {
       const { position, yaw } = bayPose(bay);
       driven.place(position, yaw, [0, 0, 0]);
       driven.engineOn = false;
-      cars.set(driven, { id: driven.def.id, bay, health: driven.health });
+      cars.set(driven, { id: driven.def.id, bay, health: driven.health, ...coat(driven) });
     }
   }
   const ready = Promise.all(stored.map(async (c) => {
     try {
-      const v = await vehicles?.spawn(c.id, { ...bayPose(c.bay), mode: 'parked', color: c.color, tags: ['owned', 'mission'] });
+      const v = await vehicles?.spawn(c.id, { ...bayPose(c.bay), mode: 'parked', color: c.color, livery: c.livery, tags: ['owned', 'mission'] });
       if (!v) return;
       v.health = c.health;
       if (closed) vehicles!.despawn(v);
