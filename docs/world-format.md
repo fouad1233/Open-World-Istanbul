@@ -1,116 +1,116 @@
-# Dünya dosyaları
+# World files
 
-Harita bir kez derlenir (`tools/geo`), oyun hazır dosyaları okur. Tüm ikili dosyalar aynı kabı kullanır: **OWC**.
-Yazan: `tools/geo/owi_geo/columns.py` · Okuyan: `src/core/columns/columns.ts` · Karo çözücü: `src/kit/world/decode-tile.ts`
+The map is compiled once (`tools/geo`), the game reads finished files. All binary files share one container: **OWC**.
+Writer: `tools/geo/owi_geo/columns.py` · Reader: `src/core/columns/columns.ts` · Tile decoder: `src/kit/world/decode-tile.ts`
 
 ```mermaid
 flowchart LR
   OSM[(OSM + DEM)] --> GEO[tools/geo]
   GEO --> IDX[index.json]
-  GEO --> TILE[tiles/tx_tz.owt<br/>512 m karo]
-  GEO --> FAR[far.owc<br/>bütün şehir, kaba]
-  GEO --> ROADS[roads.owc<br/>yol ağı]
-  GEO --> RAILS[rails.owc<br/>raylı hatlar]
+  GEO --> TILE[tiles/tx_tz.owt<br/>512 m tile]
+  GEO --> FAR[far.owc<br/>whole city, coarse]
+  GEO --> ROADS[roads.owc<br/>road graph]
+  GEO --> RAILS[rails.owc<br/>rail lines]
   GEO --> FERRY[ferries.json]
   TILE --> KIT["@kit/world<br/>openTile()"]
-  KIT --> LAYERS[katmanlar: arazi, yol, bina, ağaç...]
-  FAR --> WORLD[world modülü]
-  ROADS --> GRAPH[roads modülü]
-  RAILS --> RAIL[rails modülü]
+  KIT --> LAYERS[layers: terrain, roads, buildings, trees...]
+  FAR --> WORLD[world module]
+  ROADS --> GRAPH[roads module]
+  RAILS --> RAIL[rails module]
 ```
 
-Yer: `public/worlds/<dünya>/`. Dünya tanımı: `worlds/<dünya>/world.json`. Zemin sınıfları: `worlds/ground.json`.
+Place: `public/worlds/<world>/`. World definition: `worlds/<world>/world.json`. Ground classes: `worlds/ground.json`.
 
-## Eksenler
+## Axes
 
-x = doğu, y = yukarı, z = **güney**, metre. Deniz seviyesi y = 0. Karo (tx, tz): `x ∈ [tx·512, tx·512+512)`, `z ∈ [tz·512, tz·512+512)`.
-`yaw` = three.js `rotation.y`: 0 kuzeye bakar, artı yön sola döner.
+x = east, y = up, z = **south**, metres. Sea level y = 0. Tile (tx, tz): `x ∈ [tx·512, tx·512+512)`, `z ∈ [tz·512, tz·512+512)`.
+`yaw` = `rotation.y` of three.js: 0 looks north, positive turns left.
 
-## OWC kabı
+## The OWC container
 
 ```
-gzip( "OWC1" | u32 başlık uzunluğu | başlık JSON | 4'e tamamlama | sütun verileri, her biri 4'e tamamlanır )
-başlık = { meta: {...}, columns: [ { name, type, count, at, codec?, stride?, planes?, scale?, offset? } ] }
+gzip( "OWC1" | u32 header length | header JSON | pad to 4 | column data, each padded to 4 )
+header = { meta: {...}, columns: [ { name, type, count, at, codec?, stride?, planes?, scale?, offset? } ] }
 ```
 
-- `type`: u8 i8 u16 i16 u32 i32 f32, küçük uçlu.
-- `codec: "delta"`: değer, `stride` önceki değerden farktır. `codec: "grid"`: `sol + üst − solüst` tahmininden farktır, satır = `stride`.
-- `planes: 1`: baytlar düzlem düzlem yazılır (önce tüm düşük baytlar).
-- Gerçek değer = saklanan × `scale` + `offset`.
-- **Yeni sütun eklemek hiçbir okuyucuyu bozmaz.** Sütun silme, anlam değiştirme veya tablo sırası değiştirme sürüm artırır (`meta.v`).
+- `type`: u8 i8 u16 i16 u32 i32 f32, little endian.
+- `codec: "delta"`: the value is the difference to the value `stride` places before. `codec: "grid"`: the difference to the prediction `left + up − upleft`, row length = `stride`.
+- `planes: 1`: bytes are written plane by plane (all low bytes first).
+- Real value = stored × `scale` + `offset`.
+- **Adding a column breaks no reader.** Removing one, changing its meaning or changing the order of a table raises the version (`meta.v`).
 
-## Karo: `tiles/<tx>_<tz>.owt`
+## Tile: `tiles/<tx>_<tz>.owt`
 
 `meta = { v: 1, tx, tz, names: string[], decks: [{ kind, osm, ground, thickness }] }`
 
-Plan konumları (`*.xz`) **karo merkezine göre** i16, 1/64 m adım, `delta` 2. Böylece karodan ±256 m taşabilirler. Çözücü köşe başlangıçlı metreye çevirir.
-Halkalar kapatılmaz (son nokta = ilk nokta yazılmaz). Dış halka, kuzey yukarı haritada saat yönünün tersine; delikler saat yönünde.
+Plan positions (`*.xz`) are i16 **relative to the tile centre**, steps of 1/64 m, `delta` 2, so they may reach ±256 m beyond the tile. The decoder turns them into metres from the tile corner.
+Rings are not closed (last point = first point is not written). Outer rings run counter-clockwise on a north-up map, holes clockwise.
 
-| Sütun | Tip | Adet | İçerik |
+| Column | Type | Count | Content |
 | --- | --- | --- | --- |
-| `height` | i16 ×0.02, grid 131 | 131² | 4 m ızgara, her yanda 1 fazla sıra. Yol, meydan ve rıhtım düzeltmesi **dahil**; köprü altında zemin |
-| `ground` | u8 | 512² | 1 m hücre, `worlds/ground.json` satır numarası, kuzeybatıdan satır satır |
-| `b.rings` / `b.ringSize` | u8 / u16 | bina / halka | halka sayısı / köşe sayısı |
-| `b.xz` | plan | 2·köşe | |
-| `b.osm` | u32, delta 1 | bina | bit 31 = relation. **Binalar bu değere göre sıralıdır**, parçalar art arda |
-| `b.yBase` `b.yDoor` | i16 ×0.02 | bina | ayak izindeki en alçak zemin / kapıdaki zemin |
-| `b.height` | u16 ×0.1 | bina | haritadaki duvar üstü yüksekliği (`yDoor`'dan), 0 = bilinmiyor |
-| `b.estimate` | u16 ×0.1 | bina | yüzey modeli + komşulardan tahmin, hep dolu |
-| `b.minHeight` `b.roofHeight` | u16 ×0.1 | bina | |
-| `b.levels` `b.kind` `b.roof` | u8 | bina | kat, `BUILDING_KINDS`, `ROOF_SHAPES` |
-| `b.wallColor` `b.roofColor` | u32 | bina | `0x1RRGGBB` ya da 0 |
-| `b.mahalle` | u16 | bina | `index.json` → `mahalleler` |
-| `b.edges` | u8 | köşe | `EDGE` bayrakları: cadde 1, bitişik 2, kapı 4, çarşı 8 |
-| `b.name` | i32 | bina | `names` sırası ya da −1 |
-| `s.rings` `s.ringSize` `s.xz` `s.ground` | u8 u16 plan u8 | yüzey | keskin kenarlı zemin alanları; **çakışmazlar**, karoya kırpılmıştır |
-| `m.size` `m.xz` `m.kind` `m.width` | u16 plan u8 u16 ×0.05 | çizgi | yol boyaları, `MARK_KINDS` |
-| `deck.verts` `deck.tris` `deck.parapets` `deck.piers` | u32 | tabliye | adetler |
-| `deck.xz` `deck.y` | plan, i16 ×0.02 | köşe | köprü/üst geçit/alt geçit kapağı üst yüzeyi |
-| `deck.index` `deck.parapet` | u32 | 3·üçgen, 2·kenar | tabliye içi köşe numarası; korkuluk kenarında dışarısı sağda |
-| `deck.pierXz` `deck.pierY` `deck.pierYaw` `deck.pierWidth` | plan i16 ×0.02 f32 u16 ×0.05 | ayak | üst kot, yön, enine genişlik |
-| `r.size` `r.xz` `r.y` `r.kind` `r.flags` | u16 plan i16 ×0.02 u8 u8 | ray | `RAIL_KINDS`; 1 köprü, 2 tünel |
-| `t.xz` `t.kind` `t.height` | plan u8 u8 ×0.1 | ağaç | yalnız haritada olanlar ve cadde ağaçları; orman ve park ağaçları oyunda sınıf haritasından saçılır |
-| `f.size` `f.xz` `f.kind` `f.height` | u16 plan u8 u16 ×0.05 | çit/duvar | `BARRIER_KINDS` |
-| `p.rings` `p.ringSize` `p.xz` `p.level` | u8 u16 plan i16 ×0.02 | gölet | deniz seviyesinden yüksek sular |
-| `poi.xz` `poi.type` `poi.yaw` `poi.name` `poi.building` | plan u16 f32 i32 i32 | mekân | `poiTypes` sırası; binadaki mekân cepheye oturtulmuş, `yaw` dışarı bakar |
+| `height` | i16 ×0.02, grid 131 | 131² | 4 m grid with 1 extra row on each side. Corrections for roads, squares and quays are **included**; under a bridge it is the ground below |
+| `ground` | u8 | 512² | 1 m cells, row number in `worlds/ground.json`, row by row from the north-west |
+| `b.rings` / `b.ringSize` | u8 / u16 | building / ring | number of rings / number of vertices |
+| `b.xz` | plan | 2·vertex | |
+| `b.osm` | u32, delta 1 | building | bit 31 = relation. **Buildings are sorted by this value**, parts follow each other |
+| `b.yBase` `b.yDoor` | i16 ×0.02 | building | lowest ground under the footprint / ground at the door |
+| `b.height` | u16 ×0.1 | building | wall-top height on the map (from `yDoor`), 0 = unknown |
+| `b.estimate` | u16 ×0.1 | building | estimate from the surface model and the neighbours, always filled |
+| `b.minHeight` `b.roofHeight` | u16 ×0.1 | building | |
+| `b.levels` `b.kind` `b.roof` | u8 | building | storeys, `BUILDING_KINDS`, `ROOF_SHAPES` |
+| `b.wallColor` `b.roofColor` | u32 | building | `0x1RRGGBB` or 0 |
+| `b.neighbourhood` | u16 | building | `index.json` → `neighbourhoods` |
+| `b.edges` | u8 | vertex | `EDGE` flags: street 1, party 2, door 4, shops 8 |
+| `b.name` | i32 | building | index into `names` or −1 |
+| `s.rings` `s.ringSize` `s.xz` `s.ground` | u8 u16 plan u8 | surface | crisp ground areas; they **never overlap** and are clipped to the tile |
+| `m.size` `m.xz` `m.kind` `m.width` | u16 plan u8 u16 ×0.05 | line | road paint, `MARK_KINDS` |
+| `deck.verts` `deck.tris` `deck.parapets` `deck.piers` | u32 | deck | counts |
+| `deck.xz` `deck.y` | plan, i16 ×0.02 | vertex | top surface of bridges, overpasses and underpass lids |
+| `deck.index` `deck.parapet` | u32 | 3·triangle, 2·edge | vertex number inside the deck; on a parapet edge the outside is on the right |
+| `deck.pierXz` `deck.pierY` `deck.pierYaw` `deck.pierWidth` | plan i16 ×0.02 f32 u16 ×0.05 | pier | top level, direction, width across |
+| `r.size` `r.xz` `r.y` `r.kind` `r.flags` | u16 plan i16 ×0.02 u8 u8 | track | `RAIL_KINDS`; 1 bridge, 2 tunnel |
+| `t.xz` `t.kind` `t.height` | plan u8 u8 ×0.1 | tree | only mapped trees and street trees; forests and parks are scattered in the game from the class raster |
+| `f.size` `f.xz` `f.kind` `f.height` | u16 plan u8 u16 ×0.05 | fence or wall | `BARRIER_KINDS` |
+| `p.rings` `p.ringSize` `p.xz` `p.level` | u8 u16 plan i16 ×0.02 | pond | waters above sea level |
+| `poi.xz` `poi.type` `poi.yaw` `poi.name` `poi.building` | plan u16 f32 i32 i32 | place | index into `poiTypes`; places in a building sit on its front, `yaw` looks outwards |
 
-Arazi hücresinin köşegeni çizimde, `sampleHeight` içinde ve çarpışma yüzeyinde **aynı** olmalıdır; bkz. `src/kit/world/README.md`.
+The diagonal of a terrain cell must be **the same** in the picture, in `sampleHeight` and in the collision surface; see `src/kit/world/README.md`.
 
-## Uzak şehir: `far.owc`
+## Far city: `far.owc`
 
-`meta = { v, x, z, heights: {cell: 32, width, height}, ground: {cell: 8, ...}, mahalle: {cell: 64, ...}, tiles: ["tx_tz", ...] }` (x, z = dünyanın kuzeybatı köşesi)
+`meta = { v, x, z, heights: {cell: 32, width, height}, ground: {cell: 8, ...}, neighbourhood: {cell: 64, ...}, tiles: ["tx_tz", ...] }` (x, z = north-west corner of the world)
 
-| Sütun | Tip | İçerik |
+| Column | Type | Content |
 | --- | --- | --- |
-| `h` | i16 ×0.05, grid width | yükseklik düğümleri, deniz altı eksi |
-| `g` / `m` | u8 / u16 | zemin sınıfı / mahalle numarası |
-| `b.count` | u32 / karo | karodaki kutu sayısı; kutular karo dosyasındaki binalarla **aynı sırada** |
-| `b.xz` | i16 1/64, delta 2 | kutu merkezi, karo merkezine göre |
+| `h` | i16 ×0.05, grid width | height nodes, sea bed negative |
+| `g` / `n` | u8 / u16 | ground class / neighbourhood number |
+| `b.count` | u32 / tile | number of boxes in the tile; boxes have **the same order** as the buildings in the tile file |
+| `b.xz` | i16 1/64, delta 2 | box centre relative to the tile centre |
 | `b.yaw` | u8 ×π/256 | |
 | `b.width` `b.depth` | u16 ×0.1 | |
-| `b.y` `b.height` | i16 ×0.1, u16 ×0.1 | `yBase`; yüksekliği `height` ya da `estimate`, tabandan |
-| `b.kind` `b.mahalle` `b.osm` | u8 u16 u32 delta 1 | |
+| `b.y` `b.height` | i16 ×0.1, u16 ×0.1 | `yBase`; height is `height` or `estimate`, from the base |
+| `b.kind` `b.neighbourhood` `b.osm` | u8 u16 u32 delta 1 | |
 
-## Yol ağı: `roads.owc`
+## Road graph: `roads.owc`
 
-`meta = { v, names: string[] }`. Kavşak ve çıkmaz uçları düğüm, aradaki parçalar kenardır. Dünya metresi.
+`meta = { v, names: string[] }`. Junctions and dead ends are nodes, the pieces between them edges. World metres.
 
-| Sütun | Tip | İçerik |
+| Column | Type | Content |
 | --- | --- | --- |
-| `n.xz` | i32 ×0.01, delta 2 | düğüm |
-| `n.flags` | u8 | 1 trafik ışığı, 2 dünyanın kenarı |
-| `e.from` `e.to` | u32 delta 1 | düğüm numaraları |
+| `n.xz` | i32 ×0.01, delta 2 | node |
+| `n.flags` | u8 | 1 traffic lights, 2 edge of the world |
+| `e.from` `e.to` | u32 delta 1 | node numbers |
 | `e.class` | u8 | `ROAD_CLASSES` |
-| `e.lanesF` `e.lanesB` `e.speed` | u8 | şerit, km/sa |
-| `e.width` | u16 ×0.05 | taşıt yolu genişliği |
-| `e.flags` | u8 | 1 köprü, 2 tünel, 4 göbek, 8 bağlantı kolu, 16 araba girer, 32 yaya girer, 64 bina içi |
+| `e.lanesF` `e.lanesB` `e.speed` | u8 | lanes, km/h |
+| `e.width` | u16 ×0.05 | carriageway width |
+| `e.flags` | u8 | 1 bridge, 2 tunnel, 4 roundabout, 8 slip road, 16 open to cars, 32 open to pedestrians, 64 inside a building |
 | `e.name` `e.osm` | u32 | |
-| `e.size` | u16 | nokta sayısı (uçlar dahil) |
-| `pt.xz` / `pt.y` | i32 ×0.01 delta 2 / i16 ×0.02 | sürülen yüzeyin orta çizgisi |
+| `e.size` | u16 | number of points (ends included) |
+| `pt.xz` / `pt.y` | i32 ×0.01 delta 2 / i16 ×0.02 | centre line of the driven surface |
 
-## Raylı hatlar: `rails.owc`
+## Rail lines: `rails.owc`
 
-`meta = { v, lines: [{ id, name, kind, color, loop, stations: [{ name, s }] }] }`; `l.size` u32, `pt.xz` i32 ×0.01 delta 2, `pt.y` i16 ×0.02, `pt.flags` u8 (1 köprü, 2 tünel). Hatlar `src/content/rail/*.json` dosyalarından seçilir.
+`meta = { v, lines: [{ id, name, kind, color, loop, stations: [{ name, s }] }] }`; `l.size` u32, `pt.xz` i32 ×0.01 delta 2, `pt.y` i16 ×0.02, `pt.flags` u8 (1 bridge, 2 tunnel). The lines are chosen by the files `src/content/rail/*.json`.
 
 ## `index.json`, `ferries.json`
 

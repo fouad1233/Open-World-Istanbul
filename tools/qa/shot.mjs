@@ -2,7 +2,7 @@
 /**
  * The eyes of the project: pictures of models, of the running game and of any page.
  *
- *   npm run -s shot -- model src/content/vehicles/x/index.ts [--views on-sag,yan,arka] [--lod 1] [--night] [-o out.png]
+ *   npm run -s shot -- model src/content/vehicles/x/index.ts [--views front-right,right,back] [--lod 1] [--night] [-o out.png]
  *   npm run -s shot -- game --at 41.0256,28.9741 [--heading 90] [--pitch -5] [--height 2] [--time 18.5] [-o out.png]
  *   npm run -s shot -- page dev/other.html [-o out.png]
  *
@@ -27,7 +27,7 @@ const { values: o, positionals } = parseArgs({
 });
 const [mode, target] = positionals;
 if (o.help || !['model', 'game', 'page'].includes(mode)) {
-  console.log('npm run -s shot -- model <file.ts> [--views on,arka,sag,sol,ust,on-sag,on-sol,arka-sag,arka-sol,goz-on,goz-yan,alt] [--lod 0|1|2] [--night] [--export name] [--zoom 2] [--focus x,y,z] [--nodes door:0:1:0] [-o out.png]\n'
+  console.log('npm run -s shot -- model <file.ts> [--views front,back,right,left,top,bottom,front-right,front-left,back-right,back-left,eye-front,eye-side] [--lod 0|1|2] [--night] [--export name] [--zoom 2] [--focus x,y,z] [--nodes door:0:1:0] [-o out.png]\n'
     + 'npm run -s shot -- game --at <lat,lon> [--heading deg] [--pitch deg] [--height m] [--time h] [--weather id] [--only a,b] [--disable a,b] [--eval js] [-o out.png]\n'
     + 'npm run -s shot -- page <path> [-o out.png]\nCommon: --size 1280x720 --timeout 90 --webgl');
   process.exit(o.help ? 0 : 1);

@@ -1,12 +1,12 @@
-# core/columns — OWC okuyucu
+# core/columns — OWC reader
 
-Projedeki tek ikili biçim: adlı, tipli, sıkıştırılmış sütunlar + JSON üst bilgi. Ayrıntı: [`docs/world-format.md`](../../../docs/world-format.md)
+The only binary format of the project: named, typed, compressed columns + a JSON header. Details: [`docs/world-format.md`](../../../docs/world-format.md)
 
 ```mermaid
 flowchart LR
-  P[Python: tools/geo/owi_geo/columns.py] -->|yazar| F[(.owt / .owc)]
+  P[Python: tools/geo/owi_geo/columns.py] -->|writes| F[(.owt / .owc)]
   F --> G[gunzip] --> R[readColumns] --> C["get('b.osm') · floats('height')"]
 ```
 
-Sütunlar ilk istendiğinde çözülür. `fixture.owc` Python tarafında yazılmıştır; test iki dilin anlaştığını kanıtlar.
-Dosyanın hiçbir bağımlılığı yoktur; oyun, işçiler ve Node araçları aynı kodu yükler.
+Columns are decoded when first asked for. `fixture.owc` was written by the Python side; the test proves that both languages agree.
+The file has no dependencies: the game, the workers and Node tools load the same code.

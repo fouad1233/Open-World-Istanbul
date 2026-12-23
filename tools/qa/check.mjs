@@ -27,8 +27,8 @@ const code = files.filter((f) => /\.(ts|mjs|py)$/.test(f));
 // 1. README with a diagram in every folder that holds code.
 for (const dir of new Set(code.map((f) => dirname(f)))) {
   const readme = join(ROOT, dir, 'README.md');
-  if (!existsSync(readme)) say(errors, dir, 'README.md yok');
-  else if (!readFileSync(readme, 'utf8').includes('```mermaid')) say(errors, `${dir}/README.md`, 'blok diyagram (mermaid) yok');
+  if (!existsSync(readme)) say(errors, dir, 'README.md is missing');
+  else if (!readFileSync(readme, 'utf8').includes('```mermaid')) say(errors, `${dir}/README.md`, 'block diagram (mermaid) is missing');
 }
 
 // 2. Borders.
@@ -63,7 +63,7 @@ for (const f of code.filter((x) => x.startsWith('src/') && x.endsWith('.ts'))) {
     if (!allowed.includes(target)) say(errors, f, `may not import ${target} (${spec}); use a service or an event`);
   }
   const lines = text.split('\n').length;
-  if (lines > 700) say(warnings, f, `${lines} satır; bölünmeli`);
+  if (lines > 700) say(warnings, f, `${lines} lines; split it`);
   if (/Math\.random\(/.test(text) && /^src\/(content|kit|modules\/engine)/.test(f) && !/audio|radio|vfx/.test(f)) say(warnings, f, 'Math.random: use ctx.rng(...) or b.random()');
 }
 
@@ -75,29 +75,29 @@ const provided = new Map();
 for (const dir of files.filter((f) => /^src\/modules\/[^/]+\/[^/]+\/index\.ts$/.test(f)).map((f) => dirname(f))) {
   const file = `${dir}/manifest.json`;
   if (!existsSync(join(ROOT, file))) {
-    say(errors, dir, 'manifest.json yok');
+    say(errors, dir, 'manifest.json is missing');
     continue;
   }
   let m;
   try {
     m = JSON.parse(readFileSync(join(ROOT, file), 'utf8'));
   } catch (e) {
-    say(errors, file, `JSON bozuk: ${e.message}`);
+    say(errors, file, `broken JSON: ${e.message}`);
     continue;
   }
-  if (m.id !== basename(dir)) say(errors, file, `id "${m.id}" klasör adıyla aynı olmalı`);
-  if (m.layer !== dir.split('/')[2]) say(errors, file, `layer "${m.layer}" klasörle uyuşmuyor`);
-  if (!m.title?.tr || !m.title?.en || !m.summary) say(errors, file, 'title.tr, title.en ve summary gerekli');
-  for (const s of [...(m.provides ?? []), ...(m.requires ?? []), ...(m.optional ?? [])]) if (!services.has(s)) say(errors, file, `bilinmeyen servis "${s}"`);
-  for (const e of [...(m.emits ?? []), ...(m.listens ?? [])]) if (!events.has(e)) say(errors, file, `bilinmeyen olay "${e}"`);
+  if (m.id !== basename(dir)) say(errors, file, `id "${m.id}" must equal the folder name`);
+  if (m.layer !== dir.split('/')[2]) say(errors, file, `layer "${m.layer}" does not match the folder`);
+  if (!m.title?.tr || !m.title?.en || !m.summary) say(errors, file, 'title.tr, title.en and summary are required');
+  for (const s of [...(m.provides ?? []), ...(m.requires ?? []), ...(m.optional ?? [])]) if (!services.has(s)) say(errors, file, `unknown service "${s}"`);
+  for (const e of [...(m.emits ?? []), ...(m.listens ?? [])]) if (!events.has(e)) say(errors, file, `unknown event "${e}"`);
   for (const s of m.provides ?? []) {
-    if (provided.has(s)) say(errors, file, `"${s}" servisini ${provided.get(s)} de sağlıyor`);
+    if (provided.has(s)) say(errors, file, `service "${s}" is also provided by ${provided.get(s)}`);
     provided.set(s, m.id);
   }
   const text = code.filter((f) => f.startsWith(`${dir}/`) && !f.endsWith('.test.ts')).map((f) => readFileSync(join(ROOT, f), 'utf8')).join('\n');
   const used = (re) => new Set([...text.matchAll(re)].map((x) => x[1]));
-  const declared = (name, list, re, hint) => {
-    for (const s of used(re)) if (!list.includes(s)) say(errors, file, `kod "${s}" kullanıyor ama ${name} içinde yok${hint ?? ''}`);
+  const declared = (name, list, re) => {
+    for (const s of used(re)) if (!list.includes(s)) say(errors, file, `the code uses "${s}" but "${name}" does not list it`);
   };
   declared('requires', [...(m.requires ?? []), ...(m.provides ?? [])], /services\.get\(\s*'([^']+)'/g);
   declared('optional', [...(m.optional ?? []), ...(m.requires ?? []), ...(m.provides ?? [])], /services\.tryGet\(\s*'([^']+)'/g);
@@ -110,15 +110,15 @@ for (const dir of files.filter((f) => /^src\/modules\/[^/]+\/[^/]+\/index\.ts$/.
 for (const f of files.filter((x) => /^src\/content\/(districts|vehicles)\/[^/]+\/(district|vehicle)\.json$/.test(x))) {
   try {
     const m = JSON.parse(readFileSync(join(ROOT, f), 'utf8'));
-    if (m.id !== basename(dirname(f))) say(errors, f, `id "${m.id}" klasör adıyla aynı olmalı`);
-    for (const l of m.landmarks ?? []) if (!existsSync(join(ROOT, dirname(f), `${l.file}.ts`))) say(errors, f, `simge yapı dosyası yok: ${l.file}.ts`);
+    if (m.id !== basename(dirname(f))) say(errors, f, `id "${m.id}" must equal the folder name`);
+    for (const l of m.landmarks ?? []) if (!existsSync(join(ROOT, dirname(f), `${l.file}.ts`))) say(errors, f, `landmark file is missing: ${l.file}.ts`);
   } catch (e) {
-    say(errors, f, `JSON bozuk: ${e.message}`);
+    say(errors, f, `broken JSON: ${e.message}`);
   }
 }
-for (const f of files.filter((x) => /\.(png|jpe?g|webp|glb|gltf|mp3|ogg|wav)$/i.test(x) && statSync(join(ROOT, x)).size > 2e6)) say(warnings, f, 'dosya 2 MB üstünde');
+for (const f of files.filter((x) => /\.(png|jpe?g|webp|glb|gltf|mp3|ogg|wav)$/i.test(x) && statSync(join(ROOT, x)).size > 2e6)) say(warnings, f, 'file is larger than 2 MB');
 
-if (warnings.length) console.log(`UYARI\n${warnings.map((w) => `  ${w}`).join('\n')}`);
-if (errors.length) console.log(`HATA\n${errors.map((e) => `  ${e}`).join('\n')}`);
-console.log(`${code.length} kod dosyası, ${errors.length} hata, ${warnings.length} uyarı`);
+if (warnings.length) console.log(`WARNINGS\n${warnings.map((w) => `  ${w}`).join('\n')}`);
+if (errors.length) console.log(`ERRORS\n${errors.map((e) => `  ${e}`).join('\n')}`);
+console.log(`${code.length} code files, ${errors.length} errors, ${warnings.length} warnings`);
 process.exit(errors.length ? 1 : 0);

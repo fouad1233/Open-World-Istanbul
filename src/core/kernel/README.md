@@ -1,33 +1,33 @@
 # core/kernel
 
-Modülleri `manifest.json` içindeki `requires` / `provides` bilgisine göre sıralar, başlatır ve her karede çağırır.
+Orders the modules by `requires` / `provides` in their `manifest.json`, starts them and calls them every frame.
 
 ```mermaid
 sequenceDiagram
   participant M as main.ts
   participant K as Kernel
-  participant X as Modül
+  participant X as Module
   M->>K: boot()
-  K->>K: planModules: sırala, eksik servisi olanı atla
-  K->>X: init(ctx) — servisini kaydet
-  K->>X: start(ctx) — herkes hazır
-  loop her kare
+  K->>K: planModules: order, skip those with missing services
+  K->>X: init(ctx) — register your service
+  K->>X: start(ctx) — everybody is ready
+  loop every frame
     loop 60 Hz
       K->>X: fixedUpdate → physicsStep → postFixedUpdate
     end
     K->>X: update → lateUpdate → render
   end
-  X--xK: hata atarsa
-  K->>K: kaydet; 240 karede 10 hatada modülü kapat, oyun sürsün
+  X--xK: throws
+  K->>K: record it; after 10 errors in 240 frames stop the module, the game goes on
 ```
 
-| Dosya | Görev |
+| File | Purpose |
 | --- | --- |
 | `kernel.ts` | `boot`, `step`, `run`, `stopModule`, `reports` |
-| `module-graph.ts` | bağımlılık sırası, `only` / `disable` süzgeci |
-| `event-bus.ts` / `service-registry.ts` | olaylar ve servisler, anlaşılır hata mesajları |
-| `settings.ts` | kalıcı oyuncu ayarları |
-| `debug-registry.ts` | F3 panelinde görünen değer, düğme, sürgüler |
-| `logger.ts` | kapsamlı günlük |
+| `module-graph.ts` | dependency order, `only` / `disable` filters |
+| `event-bus.ts` / `service-registry.ts` | events and services with clear error messages |
+| `settings.ts` | persistent player settings |
+| `debug-registry.ts` | values, buttons and sliders of the F3 panel |
+| `logger.ts` | scoped log |
 
-Hata ayıklama: adres çubuğunda `?only=a,b` (bağımlılıkları da gelir), `?disable=x`, `?log=debug`; konsolda `owi.reports`.
+Debugging: `?only=a,b` in the address bar (their dependencies come along), `?disable=x`, `?log=debug`; `owi.reports` in the console.

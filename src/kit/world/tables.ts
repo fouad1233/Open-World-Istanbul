@@ -24,7 +24,7 @@ export const BUILDING_KINDS: readonly BuildingKind[] = ['yes', 'apartments', 'ho
 export const ROOF_SHAPES = ['unknown', 'flat', 'gabled', 'hipped', 'pyramidal', 'skillion', 'dome', 'round', 'mansard', 'onion', 'cone'] as const;
 export const MARK_KINDS: readonly MarkKind[] = ['lane', 'centre', 'centre-dashed', 'edge', 'stop', 'zebra', 'parking', 'arrow-ahead', 'arrow-left', 'arrow-right', 'tram-rail'];
 export const RAIL_KINDS: readonly RailKind[] = ['rail', 'tram', 'nostalgic-tram', 'metro', 'funicular', 'cable-car'];
-export const TREE_KINDS: readonly TreeKind[] = ['genel', 'cinar', 'servi', 'cam', 'erguvan', 'ihlamur', 'palmiye', 'zeytin'];
+export const TREE_KINDS: readonly TreeKind[] = ['generic', 'plane', 'cypress', 'pine', 'judas', 'linden', 'palm', 'olive'];
 export const BARRIER_KINDS: readonly BarrierKind[] = ['wall', 'fence', 'city-wall', 'retaining', 'hedge', 'guard-rail', 'railing'];
 export const DECK_KINDS = ['bridge', 'footbridge', 'lid', 'pier'] as const;
 

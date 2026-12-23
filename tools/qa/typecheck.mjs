@@ -13,5 +13,5 @@ for (const line of `${r.stdout}${r.stderr}`.split('\n')) {
 }
 const mine = prefixes.length ? blocks.filter((b) => prefixes.some((p) => b[0].startsWith(p))) : blocks;
 console.log(mine.slice(0, 40).map((b) => b.join('\n').slice(0, 900)).join('\n'));
-console.log(`${mine.length} tip hatası${prefixes.length ? ` (${prefixes.join(', ')}); projede toplam ${blocks.length}` : ''}`);
+console.log(`${mine.length} type errors${prefixes.length ? ` in ${prefixes.join(', ')}; ${blocks.length} in the whole project` : ''}`);
 process.exit(mine.length ? 1 : 0);

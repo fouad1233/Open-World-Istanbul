@@ -18,7 +18,7 @@ function sample(): TileData {
       count: 2, polyStart: Uint32Array.of(0, 1, 2), ringStart: Uint32Array.of(0, 4, 8),
       xz: f(10, 10, 10, 20, 20, 20, 20, 10, 100, 100, 100, 110, 110, 110, 110, 100),
       osm: Float64Array.of(11, -22), yBase: f(5, 5), yDoor: f(6, 6), height: f(9, 0), levels: u8(3, 0), estimate: f(9, 12), minHeight: f(0, 0), kind: u8(1, 1), roof: u8(0, 0), roofHeight: f(0, 0),
-      wallColor: new Uint32Array(2), roofColor: new Uint32Array(2), mahalle: new Uint16Array(2), edges: u8(EDGE.door, 0, 0, 0, 0, EDGE.door, 0, 0), name: Int32Array.of(-1, 0),
+      wallColor: new Uint32Array(2), roofColor: new Uint32Array(2), neighbourhood: new Uint16Array(2), edges: u8(EDGE.door, 0, 0, 0, 0, EDGE.door, 0, 0), name: Int32Array.of(-1, 0),
     },
     surfaces: { ...none, ground: u8() }, marks: { ...noLines, kind: u8(), width: f() }, rails: { ...noLines, y: f(), kind: u8(), flags: u8() },
     trees: { count: 1, xz: f(50, 50), kind: u8(1), height: f(8) }, barriers: { ...noLines, kind: u8(), height: f() }, ponds: { ...none, level: f() },

@@ -38,7 +38,8 @@ export interface RenderService {
   readonly stats: { drawCalls: number; triangles: number; gpuMs: number; frameMs: number };
 }
 
-export type WeatherId = 'acik' | 'az-bulutlu' | 'bulutlu' | 'yagmur' | 'firtina' | 'sis' | 'kar' | 'lodos';
+/** `lodos` = the warm southerly gale of Istanbul: clear light, high waves. */
+export type WeatherId = 'clear' | 'few-clouds' | 'overcast' | 'rain' | 'storm' | 'fog' | 'snow' | 'lodos';
 
 export interface EnvironmentService {
   /** Hours, 0..24. */

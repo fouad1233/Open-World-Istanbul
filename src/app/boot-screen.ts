@@ -17,7 +17,8 @@ export function bootScreen(kernel: Kernel): { close(): void; fail(error: unknown
     },
     fail: (error) => {
       stop();
-      line.textContent = `Oyun başlatılamadı: ${error instanceof Error ? error.message : String(error)}`;
+      const reason = error instanceof Error ? error.message : String(error);
+      line.textContent = language === 'tr' ? `Oyun başlatılamadı: ${reason}` : `The game could not start: ${reason}`;
     },
   };
 }

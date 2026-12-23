@@ -1,7 +1,7 @@
 import type { ModelBuilderApi } from '@contracts';
 
 /** Small demo of the modelling language; also the smoke test of the viewer. */
-export default function kule(b: ModelBuilderApi): void {
+export default function tower(b: ModelBuilderApi): void {
   b.mat('limestone').cylinder(8, 36, { top: 7.6, segments: 48 }).collideCylinder(8, 45);
   b.mat('limestone-pale').at(0, 36, 0, (t) => {
     t.sweep([[0, 0], [0.5, 0.3], [0.5, 0.7], [0, 0.9]], Array.from({ length: 48 }, (_, i) => [7.6 * Math.cos((i / 48) * Math.PI * 2), 0, -7.6 * Math.sin((i / 48) * Math.PI * 2)] as const), { closed: true });

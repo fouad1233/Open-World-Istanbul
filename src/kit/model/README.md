@@ -1,59 +1,59 @@
-# kit/model — modelleme dili
+# kit/model — the modelling language
 
-Bütün binalar, araçlar ve eşyalar `ModelBuilder` ile kodla çizilir. Çıktı saf veridir (`ModelData`); aynı kod oyunda,
-işçide, testte ve görüntüleyicide çalışır.
+Every building, vehicle and prop is drawn in code with `ModelBuilder`. The result is plain data (`ModelData`); the same code runs in the game,
+in workers, in tests and in the viewer.
 
 ```mermaid
 flowchart LR
-  A["build(b, { lod })"] --> B[ModelBuilder<br/>malzeme + dönüşüm durumu] --> C[MeshBuffer<br/>sınıf başına tek çizim] --> D[ModelData]
-  D --> E[kit/render: sahne]
-  D --> F[physics: çarpışma]
+  A["build(b, { lod })"] --> B[ModelBuilder<br/>material + transform state] --> C[MeshBuffer<br/>one draw per class] --> D[ModelData]
+  D --> E[kit/render: scene]
+  D --> F[physics: collision]
   D --> G[lights, anchors, signs]
 ```
 
-## Çerçeve
+## Frame
 
-- Metre, radyan. +X sağ, +Y yukarı, **−Z ön**. Model zeminde (y = 0) ve ortalanmış durur.
-- Her ilkel, o anki çerçevede **y = 0 üstünde, x ve z'de ortalı** çizilir. Kaydırmak için `{ x, y, z, ry }` ya da `b.at(...)`.
-- `ring` öğeleri önden başlar ve dışarı bakar. `wall` dış yüzü z = 0'da −Z'ye bakar, kalınlık içeri gider; `openings.x` duvarın **dışarıdan bakınca sol** ucundan ölçülür.
-- `lathe` ve `sweep` profili alttan üste yazılınca yüzler dışa bakar. `sweep` profilinde x = gidiş yönünün sağı; üstten bakınca saat yönünün tersine dolanan yol dışarı verir.
+- Metres, radians. +X right, +Y up, **−Z front**. A model stands on the ground (y = 0), centred.
+- Every primitive is drawn in the current frame **on top of y = 0, centred in x and z**. Move it with `{ x, y, z, ry }` or `b.at(...)`.
+- `ring` items start at the front and look outwards. The outer face of `wall` lies at z = 0 and looks to −Z, the thickness goes inwards; `openings.x` is measured from the **left end seen from outside**.
+- Write `lathe` and `sweep` profiles from bottom to top and the faces look outwards. In a `sweep` profile x = right of the direction of travel; a path that runs counter-clockwise seen from above puts it outside.
 
-## Özet
+## Summary
 
 ```ts
-b.mat('limestone')                         // malzeme; b.mat('plaster', '#c98f5a') boyalı
-b.box(w, h, d, { bevel: .02, skip: 'b' })  // skip: t b l r f k (k = arka)
+b.mat('limestone')                         // material; b.mat('plaster', '#c98f5a') tinted
+b.box(w, h, d, { bevel: .02, skip: 'b' })  // skip: t b l r f k (k = back)
 b.cylinder(r, h, { top: r2, segments: 24 }).cone(r, h).sphere(r).dome(r, { rise: r * .8, ribs: 16 }).torus(R, r)
-b.lathe([[1, 0], [.8, 2], [0, 3]])         // dönel gövde: minare, kubbe, vazo
-b.extrude([[x, z], ...], h, { holes })     // plan üzerinden prizma
-b.sweep([[0, 0], [.2, .1], [0, .3]], path, { closed: true })   // silme, korkuluk, bordür
-b.tube(path, r).cable(a, b, sarkma, r)
-b.loft([{ z: -2, outline }, { z: 0, outline }, ...])           // gövde: araba, tekne, uçak
+b.lathe([[1, 0], [.8, 2], [0, 3]])         // turned body: minaret, dome, vase
+b.extrude([[x, z], ...], h, { holes })     // prism over a plan
+b.sweep([[0, 0], [.2, .1], [0, .3]], path, { closed: true })   // moulding, railing, kerb
+b.tube(path, r).cable(a, b, sag, r)
+b.loft([{ z: -2, outline }, { z: 0, outline }, ...])           // hull: car, boat, plane
 b.wall(8, 3.2, .25, [{ x: 2, y: .9, w: 1.2, h: 1.6, shape: 'round' }], { glass: 'window', frame: 'white' })
 b.arch(3, 5, 1, { shape: 'pointed', pier: .8, top: 1 }).stairs(3, .16, .3, 10).roof('hip', 10, 8, 3, { overhang: .5 })
-b.at(0, 12, 0, b => b.dome(6))             // alt çerçeve; b.at({ ry: Math.PI / 2, s: 1.2 }, fn)
-b.repeat(5, [3, 0, 0], (b, i) => ...).ring(8, 6, (b, i) => b.cylinder(.3, 4)).mirrorX((b, yan) => ...)
-b.instances([{ x, z, ry }, ...], b => sütun(b))   // aynı parçadan çok varsa: tek geometri
-b.node('kapi.sol', [-.7, .9, 0], b => ...) // hareketli parça
-if (b.detail) { ... }                      // yalnız yakından görünen ayrıntı
+b.at(0, 12, 0, b => b.dome(6))             // sub-frame; b.at({ ry: Math.PI / 2, s: 1.2 }, fn)
+b.repeat(5, [3, 0, 0], (b, i) => ...).ring(8, 6, (b, i) => b.cylinder(.3, 4)).mirrorX((b, side) => ...)
+b.instances([{ x, z, ry }, ...], b => column(b))   // many copies of one part: a single geometry
+b.node('door.left', [-.7, .9, 0], b => ...) // moving part
+if (b.detail) { ... }                      // detail that is only visible from near
 b.sign('LEZZET DURAĞI', 3, .6, { y: 3, z: -.1, background: '#8c1f1f', color: '#fff', glow: 1 })
 b.light([0, 5, 0], { color: '#ffd9a0', intensity: 150, range: 18, when: 'night' }).anchor('door.main', [0, 0, -4])
-b.solid(b => ...)                          // içindeki üçgenler çarpışma yüzeyi; ucuz olan: b.collideBox(w, h, d)
+b.solid(b => ...)                          // the triangles inside become the collision surface; cheaper: b.collideBox(w, h, d)
 ```
 
-## Ayrıntı düzeyleri
+## Levels of detail
 
-| lod | Uzaklık | Beklenti |
+| lod | Distance | Expectation |
 | --- | --- | --- |
-| 0 | 0–150 m | `b.detail` açık; pencere derinliği, silme, korkuluk |
-| 1 | 150–900 m | küçük parça yok, `segments` kendiliğinden azalır |
-| 2 | ufuk | yalnız siluet, < 1500 üçgen |
+| 0 | 0–150 m | `b.detail` is on; window depth, mouldings, railings |
+| 1 | 150–900 m | no small parts, `segments` drop by themselves |
+| 2 | horizon | silhouette only, < 1500 triangles |
 
-Görmek için: `npm run -s shot -- model <dosya.ts> --views on-sag,on,ust,goz-on [--lod 1] [--night]`, sonra PNG'ye **bak**.
+To see it: `npm run -s shot -- model <file.ts> --views front-right,front,top,eye-front [--lod 1] [--night]`, then **look** at the PNG.
 
-| Dosya | Görev |
+| File | Purpose |
 | --- | --- |
-| `model-builder.ts` | dil |
-| `mesh-buffer.ts` | köşe birleştirme, kırıklı normal |
-| `geometry2d.ts` | üçgenleme, kemer biçimleri, içe öteleme |
-| `matrix.ts` / `helpers.ts` | dönüşüm ve vektör yardımcıları |
+| `model-builder.ts` | the language |
+| `mesh-buffer.ts` | welding vertices, creased normals |
+| `geometry2d.ts` | triangulation, arch shapes, insets |
+| `matrix.ts` / `helpers.ts` | transform and vector helpers |

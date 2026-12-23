@@ -1,15 +1,15 @@
-# app — açılış
+# app — start-up
 
-`src/main.ts` modül klasörlerini bulur ve çekirdeği çalıştırır. Bu klasör açılış ekranını ve ekran görüntüsü kipini içerir.
+`src/main.ts` finds the module folders and runs the kernel. This folder holds the boot screen and the screenshot mode.
 
 ```mermaid
 flowchart TB
   html[index.html] --> main[main.ts]
   main -->|import.meta.glob manifest.json + index.ts| kernel[Kernel.boot]
-  main --> boot[boot-screen.ts<br/>ilerleme çubuğu, hata mesajı]
+  main --> boot[boot-screen.ts<br/>progress bar, error message]
   kernel --> run[Kernel.run]
-  run -->|"?shot"| shot[shot.ts<br/>kamerayı koy, dünya kurulana dek bekle, window.__shot]
+  run -->|"?shot"| shot[shot.ts<br/>place the camera, wait for the world, window.__shot]
   shot --> tool[tools/qa/shot.mjs]
 ```
 
-Konsolda `owi` çekirdeğin kendisidir: `owi.services.get('player')`, `owi.reports`.
+`owi` in the console is the kernel itself: `owi.services.get('player')`, `owi.reports`.

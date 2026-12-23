@@ -1,95 +1,95 @@
-# Ortak kurallar
+# Common rules
 
-Tarayıcıda çalışan, gerçek haritayla 1:1 ölçekte kurulan açık dünya İstanbul oyunu. TypeScript, three.js WebGPU (TSL), Rapier.
-Aynı ağaçta aynı anda çok kişi/ajan çalışır. Bu dosya herkes için geçerlidir; önce bunu, sonra yalnız işinle ilgili README'yi oku.
+An open-world Istanbul at 1:1 scale, built from the real map, playable in the browser. TypeScript, three.js WebGPU (TSL), Rapier.
+Many people and agents work in the same tree at the same time. This file binds everybody: read it first, then only the README of the folder you work in.
 
-## 1. Nerede ne var
+## 1. Where things are
 
 ```mermaid
 flowchart LR
-  Q[Soru] --> A["npm run -s atlas -- help<br/>semt, bina, yol, mekân, modül, servis, olay"]
-  Q --> C[src/contracts<br/>tek ortak dil]
-  Q --> R[klasörün README'si<br/>blok diyagram]
-  Q --> D[docs/world-format.md<br/>harita dosyaları]
-  Q --> P[docs/PLAN.md<br/>kim neyi yapıyor]
+  Q[Question] --> A["npm run -s atlas -- help<br/>district, building, road, place, module, service, event"]
+  Q --> C[src/contracts<br/>the one shared language]
+  Q --> R[README of the folder<br/>block diagram]
+  Q --> D[docs/world-format.md<br/>map files]
+  Q --> P[docs/PLAN.md<br/>who builds what]
 ```
 
-Depoyu baştan sona okuma. Atlas ya da `grep` ile bul, ilgili 1–3 dosyayı oku, işe başla.
+Do not read the repository from end to end. Find with the Atlas or `grep`, read the 1–3 files that matter, start.
 
-## 2. Sınırlar
+## 2. Borders
 
-- **Yalnız sana verilen klasörlere yaz.** Başka yerde hata görürsen raporunda söyle; işini durduran tek satırlık bariz hatayı düzeltebilirsin.
-- `contracts` dosyalarında var olan alanı değiştirme. Yeni servis/olay/iş: `src/contracts/ext/<modül>.ts` (bkz. oradaki README).
-- Modül ve içerik klasörleri birbirini import etmez; yalnız `@contracts`, `@core`, `@kit`. Haberleşme: `ctx.services` ve `ctx.events`.
-- İçerik paketleri klasör taramasıyla bulunur (`import.meta.glob`); hiçbir yerde elle liste tutma.
-- Servisi olmayan modül oyunu düşürmemeli: şart olan `requires`, olsa iyi olan `optional` + `tryGet`.
-- Yeni npm paketi ekleme.
+- **Write only in the folders you were given.** Report defects you see elsewhere; you may fix an obvious one-line bug that blocks you.
+- Never change an existing field in `contracts`. New service, event or job: `src/contracts/ext/<module>.ts` (see the README there).
+- Module and content folders never import each other; only `@contracts`, `@core`, `@kit`. They talk through `ctx.services` and `ctx.events`.
+- Content packs are found by folder scan (`import.meta.glob`). Never keep a hand-written list anywhere.
+- A module whose service is missing must not break the game: what you cannot live without is `requires`, what is nice to have is `optional` + `tryGet`.
+- No new npm packages.
 
-## 3. Biçim
+## 3. Style
 
-- Metre, saniye, radyan, kg. x doğu, y yukarı, z güney; deniz y = 0. Model önü −Z. `yaw` = `rotation.y` (0 kuzey, + sola); veri dosyalarında `headingDeg` (0 kuzey, saat yönü).
-- Kod ve kod yorumları İngilizce; README Türkçe; oyuncunun gördüğü her metin `{ tr, en }`.
-- `erasableSyntaxOnly`: `enum`, `namespace`, parametre özelliği yok. Göreli importta uzantı yazılır (`./x.ts`). three: `three/webgpu`, `three/tsl`.
-- Durumu olan şey sınıf, durumu olmayan şey fonksiyon. Dosya ~300 satır, en çok 700. Ölü kod, kullanılmayan seçenek, "ileride lazım olur" yok.
-- Yorum yalnız koddan anlaşılmayanı anlatır (birim, neden, tuzak).
-- Dünya içeriğinde `Math.random()` yok: `ctx.rng('ad')`, `b.random()`, `hash2(x, z)`.
+- **Language.** Everything a developer reads is English: identifiers, file names, comments, log and error messages, READMEs, docs, commit messages, issues. Everything the **player** reads or hears is `LocalText` `{ tr, en }`; Turkish is the default language of the game and must be natural Turkish, not a translation. Real place names keep their Turkish spelling (`Beyoğlu`), ids are plain ASCII (`beyoglu`).
+- Metres, seconds, radians, kilograms. x east, y up, z south; sea level y = 0. The front of a model is −Z. `yaw` = `rotation.y` (0 north, + turns left); data files use `headingDeg` (0 north, clockwise).
+- `erasableSyntaxOnly`: no `enum`, `namespace` or parameter properties. Relative imports carry the extension (`./x.ts`). three: `three/webgpu`, `three/tsl`.
+- What has state is a class, what has none is a function. About 300 lines per file, 700 at most. No dead code, no unused options, no "might need it later".
+- Comments say only what the code cannot: units, reasons, traps.
+- No `Math.random()` in world content: `ctx.rng('name')`, `b.random()`, `hash2(x, z)`.
 
-## 4. Modül
+## 4. A module
 
 ```
 src/modules/<engine|gameplay|ui>/<id>/
   manifest.json   id, layer, title{tr,en}, summary, provides, requires, optional, emits, listens, order
-  index.ts        export default { init, start, update, dispose, ... } satisfies GameModule   (kısa: kurar ve bağlar)
-  *.ts            tek işi olan sınıflar
-  jobs/*.ts       işçide çalışan ağır hesap (defineJob)
-  *.test.ts       saf mantığın testi
-  README.md       ne yapar + mermaid blok diyagram + dosya tablosu + hata ayıklama notu
+  index.ts        export default { init, start, update, dispose, ... } satisfies GameModule   (short: builds and wires)
+  *.ts            classes with one job each
+  jobs/*.ts       heavy work that runs in a worker (defineJob)
+  *.test.ts       tests of the pure logic
+  README.md       what it does + mermaid block diagram + file table + debugging note
 ```
 
-- Servisi `init` içinde kaydet; dünyayı `start` içinde kullan. `dispose` aldığın her şeyi bırakır.
-- Karoya bağlı her şey `world.addLayer(...)` ile gelir ve `onDispose` ile gider.
-- 2 ms'yi geçen hesap işçiye (`jobs.run`), sahneye ekleme `jobs.main` ile kare bütçesine.
-- Canlı değer ve düğmeleri `ctx.debug` ile F3 paneline koy.
-- Her klasörde, içi kod olan alt klasörler dahil, README + mermaid bulunur.
+- Register your service in `init`; use the world in `start`. `dispose` gives back everything you took.
+- Anything tied to a map tile arrives through `world.addLayer(...)` and leaves through `onDispose`.
+- Work over 2 ms goes to a worker (`jobs.run`); adding to the scene goes through `jobs.main`, inside the frame budget.
+- Put live values and switches on the F3 panel with `ctx.debug`.
+- Every folder that holds code, subfolders included, has a README with a mermaid diagram.
 
-## 5. Model
+## 5. Models
 
-`ModelBuilder` ile kodla yazılır: [`src/kit/model/README.md`](src/kit/model/README.md). Hazır parçalar: `src/kit/*/README.md`.
-Gerçeğine benzemesi için önce kaynak topla (ölçü, plan, fotoğraf: `tools/ref/ref.py "Ortaköy Mosque"`), sonra yaz, sonra **resmine bakıp** düzelt. Fotoğrafla yan yana düşün: oran, silüet, renk, ritim.
+Written in code with `ModelBuilder`: [`src/kit/model/README.md`](src/kit/model/README.md). Ready-made parts: `src/kit/*/README.md`.
+To make it look like the real thing, first collect facts (dimensions, plans, photographs: `tools/ref/ref.py "Ortaköy Mosque"`), then write, then **look at the picture** and correct. Compare with the photograph: proportion, silhouette, colour, rhythm.
 
-## 6. Çalışma döngüsü
+## 6. Work loop
 
 ```bash
-npm run -s typecheck -- <klasörün>        # yalnız kendi hataların
-npx vitest run <klasörün>
-npm run -s shot -- model <dosya.ts> --views on-sag,arka-sol,goz-on     # PNG'yi aç ve bak
-npm run -s shot -- game --at <enlem,boylam> --heading <derece> --height 2
-npm run -s check -- <klasörün>            # mimari kurallar
+npm run -s typecheck -- <your folder>        # only your own errors
+npx vitest run <your folder>
+npm run -s shot -- model <file.ts> --views front-right,back-left,eye-front     # open the PNG and look
+npm run -s shot -- game --at <lat,lon> --heading <degrees> --height 2
+npm run -s check -- <your folder>            # architecture rules
 ```
 
-Yaz → bak → düzelt; ilk denemede güzel olmaz. Her anlamlı adımda **küçük commit**, yalnız kendi yolların. `git add -A`, `stash`, `reset`, `checkout` ile başkasının işine dokunma.
+Write → look → fix; nothing is beautiful at the first attempt. A **small commit** at every meaningful step, only your own paths. Never touch other people's work with `git add -A`, `stash`, `reset` or `checkout`.
 
-Makine paylaşımlı (4 çekirdek): 60 saniyeyi geçen komutu böl, arka planda süreç bırakma, işi biten tarayıcıyı kapat.
+The machine is shared (4 cores): split commands that take over 60 seconds, leave no process behind, close the browser when you are done.
 
-## 7. Bütçe (yüksek ayar, sokak seviyesi, 60 kare)
+## 7. Budgets (preset "high", street level, 60 frames per second)
 
-| | Toplam | Tek parça |
+| | Total | Single part |
 | --- | --- | --- |
-| Çizim çağrısı | ≤ 1200 | araç ≤ 6, simge yapı ≤ 12, karo katmanı ≤ 12 |
-| Üçgen | ≤ 4 M | araç 12–25 B, simge yapı LOD0 30–120 B / LOD1 ≤ 15 B / LOD2 ≤ 1,5 B |
-| Ana iş parçacığı | ≤ 8 ms | modül ≤ 0,5 ms |
-| Işık | ≤ 32 gerçek ışık | `lights` servisi seçer |
+| Draw calls | ≤ 1200 | vehicle ≤ 6, landmark ≤ 12, tile layer ≤ 12 |
+| Triangles | ≤ 4 M | vehicle 12–25 K, landmark LOD0 30–120 K / LOD1 ≤ 15 K / LOD2 ≤ 1.5 K |
+| Main thread | ≤ 8 ms | module ≤ 0.5 ms |
+| Lights | ≤ 32 real ones | chosen by the `lights` service |
 
-Aynı şeyden çok varsa örneklenir (instancing). Her kare yeni dizi/nesne yaratma.
+Many copies of one thing are instanced. Do not create arrays or objects every frame.
 
-## 8. Lisans ve gizlilik
+## 8. Licences and privacy
 
-- Oyun ileride satılabilir: yalnız CC0, kendi üretimimiz ve OSM/Copernicus verisi girer. Kaynak: [`docs/LICENSES.md`](docs/LICENSES.md).
-- İnternetteki fotoğraf **yalnız bakmak** içindir; dosyası, kırpıntısı, dokusu depoya girmez. Google Maps/Street View görüntüsünden ölçü veya model çıkarma; Wikimedia Commons, belediye, mimarlık ve ansiklopedi kaynaklarını kullan.
-- Marka, logo, slogan yok: GTA gibi uydurma adlar. Gerçek yer ve anıt adları serbest. Gerçek özel kişiler oyuna girmez.
-- Ortam değişkenlerini yazdırma, kullanma, dosyaya koyma. Dış hizmete proje veya kullanıcı bilgisi gönderme.
+- The game may be sold one day: only CC0 assets, our own work and OSM/Copernicus data go in. Sources: [`docs/LICENSES.md`](docs/LICENSES.md).
+- Photographs from the internet are **only for looking**: no file, crop or texture of them enters the repository. Take no measurements or models from Google Maps or Street View imagery; use Wikimedia Commons, municipal, architectural and encyclopaedic sources.
+- No brands, logos or slogans: invented names, as in GTA. Names of real places and monuments are fine. Real private persons do not appear in the game.
+- Never print, use or store environment variables. Send no project or user information to outside services.
 
-## 9. Bitti demek
+## 9. Done means
 
-Çalışıyor, resmine bakıldı, tip hatası ve `check` hatası sıfır, saf mantık testli, README + diyagram var, commit atıldı.
-Rapor kısa: ne yapıldı, neyi kanıtladın, bilinen eksik, başkasını ilgilendiren bulgu. Denemediğin şeyi denenmiş gibi yazma.
+It works, you looked at its picture, zero type errors and zero `check` errors, pure logic is tested, README and diagram exist, everything is committed.
+Keep the report short: what was made, what you proved, known gaps, findings that concern others. Never describe something you did not try as if you had.

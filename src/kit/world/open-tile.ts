@@ -80,7 +80,7 @@ function clear(tile: TileData, clears: readonly LocalClear[]): TileData {
       out.buildings = {
         ...set,
         osm: take(b.osm), yBase: take(b.yBase), yDoor: take(b.yDoor), height: take(b.height), levels: take(b.levels), estimate: take(b.estimate), minHeight: take(b.minHeight), kind: take(b.kind),
-        roof: take(b.roof), roofHeight: take(b.roofHeight), wallColor: take(b.wallColor), roofColor: take(b.roofColor), mahalle: take(b.mahalle), name: take(b.name),
+        roof: take(b.roof), roofHeight: take(b.roofHeight), wallColor: take(b.wallColor), roofColor: take(b.roofColor), neighbourhood: take(b.neighbourhood), name: take(b.name),
         edges: Uint8Array.from(vertices, (v) => b.edges[v]),
       };
       const place = new Map(keep.map((old, now) => [old, now]));

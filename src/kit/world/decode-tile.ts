@@ -85,7 +85,7 @@ export function decodeTile(buffer: ArrayBuffer, poiTypes: readonly string[]): Ti
       yBase: c.floats('b.yBase'), yDoor: c.floats('b.yDoor'), height: c.floats('b.height'), estimate: c.floats('b.estimate'), minHeight: c.floats('b.minHeight'), roofHeight: c.floats('b.roofHeight'),
       levels: c.get('b.levels') as Uint8Array, kind: c.get('b.kind') as Uint8Array, roof: c.get('b.roof') as Uint8Array,
       wallColor: c.get('b.wallColor') as Uint32Array, roofColor: c.get('b.roofColor') as Uint32Array,
-      mahalle: c.get('b.mahalle') as Uint16Array, edges: c.get('b.edges') as Uint8Array, name: c.get('b.name') as Int32Array,
+      neighbourhood: c.get('b.neighbourhood') as Uint16Array, edges: c.get('b.edges') as Uint8Array, name: c.get('b.name') as Int32Array,
     },
     surfaces: { ...polygons(c, 's'), ground: c.get('s.ground') as Uint8Array },
     marks: { ...lines(c, 'm'), kind: c.get('m.kind') as Uint8Array, width: c.floats('m.width') },

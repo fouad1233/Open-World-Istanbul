@@ -3,12 +3,12 @@ import { openColumns } from '../../core/columns/columns.ts';
 import { TILE_SIZE } from './constants.ts';
 
 interface GridMeta { cell: number; width: number; height: number }
-interface FarMeta { v: number; x: number; z: number; heights: GridMeta; ground: GridMeta; mahalle: GridMeta; tiles: TileKey[] }
+interface FarMeta { v: number; x: number; z: number; heights: GridMeta; ground: GridMeta; neighbourhood: GridMeta; tiles: TileKey[] }
 
 /** `far.owc` -> the whole city in coarse form. */
 export async function openFar(bytes: ArrayBuffer): Promise<FarData> {
   const c = await openColumns<FarMeta>(bytes);
-  const { x, z, heights, ground, mahalle, tiles } = c.meta;
+  const { x, z, heights, ground, neighbourhood, tiles } = c.meta;
   const counts = c.get('b.count');
   const start = new Uint32Array(tiles.length + 1);
   for (let t = 0; t < tiles.length; t++) start[t + 1] = start[t] + counts[t];
@@ -25,11 +25,11 @@ export async function openFar(bytes: ArrayBuffer): Promise<FarData> {
   return {
     heights: { ...heights, x, z, data: c.floats('h') },
     ground: { ...ground, x, z, data: c.get('g') as Uint8Array },
-    mahalle: { ...mahalle, x, z, data: c.get('m') as Uint16Array },
+    neighbourhood: { ...neighbourhood, x, z, data: c.get('n') as Uint16Array },
     buildings: {
       count: start[tiles.length], tiles, start, xz,
       yaw: c.floats('b.yaw'), width: c.floats('b.width'), depth: c.floats('b.depth'), y: c.floats('b.y'), height: c.floats('b.height'),
-      kind: c.get('b.kind') as Uint8Array, mahalle: c.get('b.mahalle') as Uint16Array,
+      kind: c.get('b.kind') as Uint8Array, neighbourhood: c.get('b.neighbourhood') as Uint16Array,
       osm: Float64Array.from(c.get('b.osm'), (v) => (v >= 0x80000000 ? -(v - 0x80000000) : v)),
     },
   };

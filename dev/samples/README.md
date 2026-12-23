@@ -1,8 +1,8 @@
 # dev/samples
 
-Modelleme dilinin en küçük örneği; görüntü aracının çalıştığını denemek için.
+The smallest example of the modelling language; proves that the picture tool works.
 
 ```mermaid
 flowchart LR
-  kule.ts --> viewer[dev/viewer.html] --> png[shots/*.png]
+  tower.ts --> viewer[dev/viewer.html] --> png[shots/*.png]
 ```

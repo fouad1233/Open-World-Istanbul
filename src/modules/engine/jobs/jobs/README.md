@@ -1,8 +1,8 @@
 # jobs/jobs
 
-Havuzun kendi işi. Başka modüllerin işleri kendi `jobs/` klasörlerindedir.
+The pool's own job. The jobs of other modules live in their own `jobs/` folders.
 
 ```mermaid
 flowchart LR
-  T[test veya F3] -->|"run('jobs/echo', x)"| E[echo.ts] -->|x| T
+  T[test or F3] -->|"run('jobs/echo', x)"| E[echo.ts] -->|x| T
 ```

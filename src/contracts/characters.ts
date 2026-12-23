@@ -1,6 +1,6 @@
 /** People and animals: looks, animation and the instanced crowd renderer behind one handle. */
 import type { EntityRef } from './entities.ts';
-import type { Point3, Vec3, Weighted } from './common.ts';
+import type { LocalText, Point3, Vec3, Weighted } from './common.ts';
 
 export type AnimationId =
   | 'idle' | 'walk' | 'run' | 'sprint' | 'crouch' | 'jump' | 'fall' | 'land' | 'swim' | 'tread' | 'climb'
@@ -35,8 +35,8 @@ export interface CharacterLook {
 /** `src/content/characters/<id>/index.ts`: a kind of person, not one person. */
 export interface CharacterArchetype {
   id: string;
-  /** Turkish label shown in debug tools: `simitçi`, `turist`, `balıkçı`. */
-  label: string;
+  /** `{ tr: 'Simitçi', en: 'Simit seller' }` */
+  name: LocalText;
   /** Returns a new look for every seed. */
   look(rng: { next(): number; pick<T>(l: readonly T[]): T; range(a: number, b: number): number; chance(p: number): boolean }): CharacterLook;
   /** What they do when nothing else happens; see `NpcActivity`. */

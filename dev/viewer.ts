@@ -12,7 +12,7 @@ import { createModel, globals } from '@kit/render/index.ts';
 const q = new URLSearchParams(location.search);
 const lod = Number(q.get('lod') ?? 0) as Lod;
 const night = q.has('night');
-const views = (q.get('views') ?? 'on-sag').split(',');
+const views = (q.get('views') ?? 'front-right').split(',');
 
 const state: { done?: unknown; error?: string } = ((window as unknown as Record<string, unknown>).__shot = {});
 
@@ -27,9 +27,9 @@ function toData(exported: unknown): ModelData {
 
 /** Camera direction (towards the camera) and up vector per view. The front of a model is -Z. */
 const DIRECTIONS: Record<string, [number, number, number]> = {
-  on: [0, 0.08, -1], arka: [0, 0.08, 1], sag: [1, 0.08, 0], sol: [-1, 0.08, 0], ust: [0, 1, 0.001],
-  'on-sag': [0.75, 0.42, -1], 'on-sol': [-0.75, 0.42, -1], 'arka-sag': [0.75, 0.42, 1], 'arka-sol': [-0.75, 0.42, 1],
-  'goz-on': [0.35, 0.02, -1], 'goz-yan': [1, 0.02, -0.35], alt: [0.3, -0.6, -1],
+  front: [0, 0.08, -1], back: [0, 0.08, 1], right: [1, 0.08, 0], left: [-1, 0.08, 0], top: [0, 1, 0.001],
+  'front-right': [0.75, 0.42, -1], 'front-left': [-0.75, 0.42, -1], 'back-right': [0.75, 0.42, 1], 'back-left': [-0.75, 0.42, 1],
+  'eye-front': [0.35, 0.02, -1], 'eye-side': [1, 0.02, -0.35], bottom: [0.3, -0.6, -1],
 };
 
 async function main(): Promise<void> {
@@ -117,7 +117,7 @@ async function main(): Promise<void> {
     }
     const target = focus ? new THREE.Vector3(focus[0], focus[1], focus[2]) : center;
     cam.position.copy(target).addScaledVector(d, (half * 1.12) / Math.tan((16 * Math.PI) / 180) / zoom);
-    if (cam.position.y < 0.3 && !name.includes('alt')) cam.position.y = 0.3;
+    if (cam.position.y < 0.3 && !name.includes('bottom')) cam.position.y = 0.3;
     cam.lookAt(target);
     return cam;
   });
@@ -137,7 +137,7 @@ async function main(): Promise<void> {
     lights: data.lights.length, signs: data.signs.length, anchors: data.anchors.map((a) => a.name),
     size: size.toArray().map((v) => +v.toFixed(2)), min: data.bounds.min.map((v) => +v.toFixed(2)), buildMs: Math.round(buildMs), lod,
   };
-  document.getElementById('info')!.textContent = `${src.replace('/src/', '')}  LOD${lod}  ${data.triangles} üçgen  ${info.size.join(' × ')} m  [${views.join(' | ')}]`;
+  document.getElementById('info')!.textContent = `${src.replace('/src/', '')}  LOD${lod}  ${data.triangles} triangles  ${info.size.join(' × ')} m  [${views.join(' | ')}]`;
 
   renderer.autoClear = views.length === 1;
   if (q.has('shot')) {
