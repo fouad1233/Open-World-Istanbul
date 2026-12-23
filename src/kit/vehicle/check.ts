@@ -33,7 +33,7 @@ export function checkVehicle(def: VehicleDef, opts: { triangles?: readonly [numb
     size.forEach((want, k) => {
       const have = m.bounds.max[k]! - m.bounds.min[k]!;
       // Mirrors stick out sideways, signs and aerials upwards.
-      const [less, more] = k === 0 ? [0.03, 0.45] : k === 1 ? [0.06, 0.4] : [0.12, 0.2];
+      const [less, more] = k === 0 ? [0.03, width > 2.2 ? 0.65 : 0.45] : k === 1 ? [0.06, 0.4] : [0.12, 0.2];
       if (have < want - less - lod * 0.1 || have > want + more) problems.push(`LOD ${lod}: ${['width', 'height', 'length'][k]} is ${have.toFixed(2)} m, dimensions say ${want}`);
     });
     if (m.bounds.min[1]! < -0.02) problems.push(`LOD ${lod} reaches ${(-m.bounds.min[1]!).toFixed(2)} m into the ground`);

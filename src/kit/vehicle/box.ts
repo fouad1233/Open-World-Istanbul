@@ -258,6 +258,3 @@ export function decal(b: ModelBuilderApi, host: Host, loop: readonly Vec2[], mat
   skin(b, host.car.wall, densify(loop, 0.3), { offset: lift, step: 0.3 });
 }
 
-/** Height fraction helper for bands: v of a height on the side of a wall. */
-export const sideV = (host: Host, y: number): number => clamp(host.car.wall.side(0, y)[1], 0, host.car.wall.vRim);
-

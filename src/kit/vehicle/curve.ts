@@ -42,9 +42,6 @@ export function curve(points: readonly CurvePoint[], opts: { blur?: number } = {
   return Object.assign(evaluate, { from: first[0], to: last[0], corners });
 }
 
-/** A constant or a drawn line. */
-export const asCurve = (v: number | readonly CurvePoint[] | Curve): Curve => (typeof v === 'number' ? curve([[0, v]]) : typeof v === 'function' ? v : curve(v));
-
 interface Table {
   x0: number;
   x1: number;
