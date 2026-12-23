@@ -47,6 +47,13 @@ export function rollerCoaster(b: ModelBuilderApi, opts: CoasterOptions = {}): Co
     b.tube(frames.map((f) => side(f, 0, 0.5)), 0.18, { closed: true, segments: 6 });
     if (b.detail) for (const f of frames) { beam(b, side(f, -0.6), side(f, 0, 0.5), 0.05); beam(b, side(f, 0.6), side(f, 0, 0.5), 0.05); }
   }
+  if (b.detail) {
+    // A chain of bulbs along the spine draws the ride against the night sky.
+    for (let s = 0, i = 0; s < track.length; s += 1.6, i++) {
+      const p = side(track.at(s), 0, 0.78);
+      b.mat(BULBS[i % BULBS.length]!).box(0.2, 0.2, 0.2, { x: p[0], y: p[1] - 0.1, z: p[2] });
+    }
+  }
   b.mat('metal-painted', supports);
   const gap = b.lod === 0 ? 5 : 12;
   for (let s = 0; s < track.length; s += gap) {

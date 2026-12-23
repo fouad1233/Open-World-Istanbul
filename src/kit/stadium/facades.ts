@@ -96,7 +96,7 @@ export function stadiumFacade(b: ModelBuilderApi, ring: Ring, d: number, h: numb
       b.at({ z: side * (ring.hz + d + 1.6), ry: side < 0 ? 0 : Math.PI }, () => {
         const size = Math.min(3, h * 0.12), y = h - size - 1.9;
         b.mat('metal-painted', '#17191e').box(opts.name!.length * size * 0.82 + 3, size + 1.6, 0.4, { y: y - 0.8, z: 0.4 });
-        b.mat('led-white').text(opts.name!, size, { y, z: 0.1, depth: 0.15, align: 'center', weight: 1.2 });
+        b.mat('led-white').text(opts.name!, size, { y, z: 0.1, depth: 0.15, align: 'center' });
       });
     }
   }
