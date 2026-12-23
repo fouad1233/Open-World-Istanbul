@@ -12,3 +12,4 @@ export * from './sail.ts';
 export * from './ferry-classic.ts';
 export * from './ferries-modern.ts';
 export * from './ships.ts';
+export * from './colliders.ts';

@@ -1,0 +1,16 @@
+{
+  "id": "fishing-boat",
+  "make": "Karadeniz Kızağı",
+  "model": "Reis 84",
+  "kind": "boat",
+  "class": "fishing",
+  "description": {
+    "tr": "Ahşap balıkçı teknesi. Pat pat motoru ağır, ama lüfer akınında herkesten önce o denizde.",
+    "en": "A wooden fishing boat. The thumping engine is slow, but when the bluefish run it is out before everybody else."
+  },
+  "price": 620000,
+  "traffic": 1,
+  "colors": ["#f2eee2"],
+  "dimensions": { "length": 8.4, "width": 3, "height": 4.6 },
+  "tags": ["wooden", "work"]
+}

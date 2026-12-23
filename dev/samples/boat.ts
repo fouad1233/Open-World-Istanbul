@@ -37,25 +37,34 @@ export const fittings: Draw = (b) => {
   items.forEach((draw, i) => b.at({ x: ((i % 8) - 3.5) * 2.8, z: (Math.floor(i / 8) - 1) * 2.3 }, draw));
 };
 
-const ROWS: Array<Array<[Draw, width: number]>> = [
-  [[jetSki, 3], [sandal, 4], [motorSandal, 4], [speedboat, 5], [rib, 5], [fishingBoat, 5.5], [waterTaxi, 5.5], [furledYacht, 7], [sailingYacht, 8], [royalCaique, 14]],
-  [[passengerBoat, 10], [motorYacht, 10], [gulet, 11], [trawler, 13], [tug, 14], [catamaranFerry, 15]],
-  [[classicFerry, 20], [carFerry, 26]],
-  [[tanker, 40], [containerShip, 45]],
-];
+type Row = ReadonlyArray<readonly [Draw, width: number]>;
+const OPEN_BOATS: Row = [[jetSki, 3], [sandal, 3], [motorSandal, 3], [speedboat, 4], [rib, 4.4], [fishingBoat, 4.6], [waterTaxi, 4.4]];
+const YACHTS: Row = [[furledYacht, 6], [sailingYacht, 6.5], [motorYacht, 8.5], [gulet, 9], [royalCaique, 12]];
+const WORKERS: Row = [[passengerBoat, 10], [trawler, 12], [tug, 13], [catamaranFerry, 14]];
+const FERRIES: Row = [[classicFerry, 20], [carFerry, 26]];
+const SHIPS: Row = [[tanker, 40], [containerShip, 45]];
+
+function line(b: ModelBuilderApi, row: Row): void {
+  let x = -row.reduce((s, [, w]) => s + w, 0) / 2;
+  row.forEach(([draw, w], i) => {
+    // Node names repeat between boats, so every boat gets a prefix of its own.
+    b.at({ x: x + w / 2 }, (m) => withPrefix(m, `${i}.`, () => draw(m)));
+    x += w;
+  });
+}
+
+export const openBoats: Draw = (b) => line(b, OPEN_BOATS);
+export const yachts: Draw = (b) => line(b, YACHTS);
+export const workers: Draw = (b) => line(b, WORKERS);
+export const ferries: Draw = (b) => line(b, FERRIES);
+export const ships: Draw = (b) => line(b, SHIPS);
 
 export default function catalogue(b: ModelBuilderApi): void {
   let z = 0;
-  ROWS.forEach((row, r) => {
-    const depth = [34, 42, 90, 230][r]!, total = row.reduce((s, [, w]) => s + w, 0);
-    let x = -total / 2;
-    // Node names repeat between boats, so every boat gets a prefix of its own.
-    row.forEach(([draw, w], i) => {
-      b.at({ x: x + w / 2, z: z + depth / 2 }, (m) => withPrefix(m, `${r}.${i}.`, () => draw(m)));
-      x += w;
-    });
+  for (const [draw, depth] of [[fittings, 10], [openBoats, 14], [yachts, 34], [workers, 40], [ferries, 90], [ships, 230]] as const) {
+    b.at({ z: z + depth / 2 }, (m) => withPrefix(m, `${z}.`, () => draw(m)));
     z += depth;
-  });
+  }
 }
 
 /** Runs `fn` while every node it creates gets a prefix. */

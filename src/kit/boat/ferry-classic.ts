@@ -81,7 +81,7 @@ function mainDeck(b: ModelBuilderApi, form: HullForm, white: Paint, band: Paint)
       windows: { w: 1.25, h: 1, sill: 0.92, gap: 0.3 }, skirt: { h: 0.22, paint: band }, collide: true, roof: false,
       doors: [{ x: 0, z: -16, w: 1.6, h: 2 }, { x: 0, z: 16, w: 1.6, h: 2 }, { x: 4.3, z: -14.3, w: 1.2 }, { x: -4.3, z: -14.3, w: 1.2 }, { x: 4.3, z: 14.3, w: 1.2 }, { x: -4.3, z: 14.3, w: 1.2 }],
     });
-    if (b.lod < 2) engineCasing(m, RISE - 0.16);
+    engineCasing(m, RISE - 0.16);
   });
   // Posts carry the upper deck over the side walks.
   if (b.lod < 2) {
@@ -99,15 +99,16 @@ function mainDeck(b: ModelBuilderApi, form: HullForm, white: Paint, band: Paint)
 
 /** Block over the engine room in the middle of the saloon, with the tea counter on its after side. */
 function engineCasing(b: ModelBuilderApi, h: number): void {
-  dip(b, 'wood-dark#7a4a2c').box(2.6, 1.05, 5).collideBox(2.6, h, 5);
+  b.collideBox(2.6, h, 5).collideBox(2.6, 1.05, 0.6, { z: 3.6 }).anchor('npc.teaman', [0, 0, 3.05], Math.PI).anchor('counter.tea', [0, 0, 4.4], 0);
+  if (b.lod === 2) return;
+  dip(b, 'wood-dark#7a4a2c').box(2.6, 1.05, 5);
   dip(b, '#ece6d4').box(2.6, h - 1.05, 5, { y: 1.05, skip: 'tb' });
   if (!b.detail) return;
   b.at(0, 0, 3.6, (m) => {
-    m.mat('wood-dark').box(2.6, 1, 0.55).mat('marble').box(2.7, 0.05, 0.65, { y: 1 }).collideBox(2.6, 1.05, 0.6);
+    m.mat('wood-dark').box(2.6, 1, 0.55).mat('marble').box(2.7, 0.05, 0.65, { y: 1 });
     m.mat('brass').cylinder(0.17, 0.42, { x: -0.8, y: 1.05, segments: 12 }).mat('steel').lathe([[0.17, 0], [0.12, 0.08], [0.13, 0.22], [0, 0.24]], { x: -0.8, y: 1.47, segments: 12 });
     m.mat('glass-lit', '#c8501e');
     for (let i = 0; i < 8; i++) m.cylinder(0.022, 0.08, { x: -0.2 + (i % 4) * 0.12, y: 1.07, z: -0.1 + (i > 3 ? 0.12 : 0), segments: 6 });
-    m.anchor('npc.teaman', [0, 0, -0.55], Math.PI).anchor('counter.tea', [0, 0, 0.8], 0);
     m.sign('ÇAY · SİMİT · TOST', 2.3, 0.34, { y: h - 0.62, z: -1.08, ry: Math.PI, background: '#6b2a1a', color: '#f6e7c0', font: 'display', glow: 0.8 });
   });
 }
@@ -216,9 +217,12 @@ function topDeck(b: ModelBuilderApi, form: HullForm, o: ClassicFerryOptions, whi
   });
   b.at({ y: TOP, z: -7.4 }, (m) => mast(m, { h: 8.6, rake: 0.1, radar: true, lamps: 2, stays: [[2.6, 0, 3], [-2.6, 0, 3], [0, 3, -8]] }));
   b.at({ y: TOP, z: 19 }, (m) => mast(m, { h: 4.6, rake: 0.1, radar: false, lamps: 1, r: 0.07 }));
+  const rafts = [6.8, 8.4, 10, 11.6].flatMap((z) => [1, -1].map((s) => ({ x: s * 4.7, y: TOP, z })));
+  b.instances(rafts, (m) => {
+    m.collideBox(1.2, 0.8, 0.7);
+    if (m.lod < 2) lifeRaft(m);
+  });
   if (b.lod < 2) {
-    const rafts = [6.8, 8.4, 10, 11.6].flatMap((z) => [1, -1].map((s) => ({ x: s * 4.7, y: TOP, z })));
-    b.instances(rafts, (m) => { lifeRaft(m); m.collideBox(1.2, 0.8, 0.7); });
     b.at(0, UPPER + 0.98, 0, (m) => m.instances(ringPlaces(form), (r) => lifeRing(r)));
   }
   if (b.detail) {
@@ -250,9 +254,9 @@ function bridge(b: ModelBuilderApi, white: Paint): void {
     roof: { overhang: 0.45, thickness: 0.12, paint: white },
   });
   dip(b, 'wood-deck#7c5f45').box(5.2, 0.02, 3.4);
+  b.collideBox(2.8, 0.95, 0.6, { z: -0.85 });
   if (b.lod === 2) return;
   b.at({ z: -0.75 }, (m) => helmDesk(m, { w: 2.8, screens: 3 }));
-  b.collideBox(2.8, 0.95, 0.6, { z: -0.85 });
   shipsWheel(b, [0, 1.05, -0.38], { r: 0.5 });
   b.at({ x: 1.5, z: 0.35 }, (m) => helmSeat(m, { h: 0.62 }));
   b.anchor('seat.driver', [0, 0, 0.25]).anchor('door.bridge', [3.4, 0, 0.9], Math.PI / 2);

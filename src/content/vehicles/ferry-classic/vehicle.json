@@ -1,0 +1,16 @@
+{
+  "id": "ferry-classic",
+  "make": "Haliç Tersanesi",
+  "model": "Erguvan",
+  "kind": "boat",
+  "class": "ferry",
+  "description": {
+    "tr": "Bildiğimiz vapur: ahşap sıralar, ince belli çay, simit kapmaya gelen martılar. İki katı da gezilir, dümen yukarıda.",
+    "en": "The ferry of every Istanbul memory: wooden benches, tea in tulip glasses, gulls after your simit. Walk both decks; the wheel is upstairs."
+  },
+  "price": 48000000,
+  "traffic": 0,
+  "colors": ["#f1efe8"],
+  "dimensions": { "length": 67, "width": 12.6, "height": 15.6 },
+  "tags": ["walkable", "passengers", "bosphorus"]
+}
