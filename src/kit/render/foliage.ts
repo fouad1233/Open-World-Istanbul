@@ -1,6 +1,6 @@
 import { DoubleSide, MeshStandardNodeMaterial, PhysicalLightingModel, type Node, type NodeMaterial } from 'three/webgpu';
 import {
-  diffuseColor, fwidth, mix, modelWorldMatrix, modelWorldMatrixInverse, normalView, normalViewGeometry, positionGeometry, positionLocal, sin, smoothstep, vec3, vec4,
+  cross, dFdx, dFdy, diffuseColor, fwidth, mix, modelWorldMatrix, modelWorldMatrixInverse, normalView, normalViewGeometry, positionGeometry, positionLocal, positionView, positionViewDirection, sin, smoothstep, vec3, vec4,
 } from 'three/tsl';
 import { globals } from './globals.ts';
 import { vertexSurface } from './material-table.ts';
@@ -44,7 +44,10 @@ export function foliageMaterial(): NodeMaterial {
   const t = sampleSurface(s.layer, s.repeat);
   // Small leaves melt together in the distance; a lower threshold keeps the crown as dense as it is up close.
   const texels = fwidth(s.repeat).length().mul(512).max(1).log2();
-  m.maskNode = t.height.greaterThan(mix(0.5, 0.22, texels.sub(1).div(4.5).clamp()));
+  // A card seen from its edge is only a bundle of lines; it thins out before that.
+  const face = cross(dFdx(positionView), dFdy(positionView)).normalize();
+  const edgeOn = smoothstep(0.24, 0.06, face.dot(positionViewDirection).abs());
+  m.maskNode = t.height.greaterThan(mix(mix(0.5, 0.22, texels.sub(1).div(4.5).clamp()), 1, edgeOn));
   m.positionNode = sway();
   const w = weather({
     color: s.tint.mul(t.color) as Node<'vec3'>,

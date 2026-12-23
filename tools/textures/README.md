@@ -9,6 +9,7 @@ flowchart LR
   L[layers.py<br/>one recipe per layer] --> B
   F[fetch.py<br/>download, cache, open] --> L
   P[process.py<br/>make tintable, flatten, resize] --> L
+  G[synth.py: masonry, lead, glazing<br/>ornament.py: tiles, mosaic, kilim, carpet<br/>leaves.py: leaf cards] --> L
   B --> K[pack.py<br/>sheet layout] --> O[(public/textures/512 and 256)]
   B --> R[public/textures/README.md<br/>sources and licences]
 ```

@@ -35,6 +35,7 @@ export function glow(s: VertexSurface, mask: Node<'float'>): Node<'vec3'> {
   const window = step(kind.add(seed.mul(1.7)).fract(), s.lit).mul(room);
   const isRoom = step(s.lit, 0.999);
   const source = mix(s.tint, window, isRoom);
-  const behind = mix(float(1), interior(seed), step(s.shade, 0.99).max(isRoom.mul(step(s.panes.x, 0.5))));
+  // Glazing with a lamp behind it, and windows; not signal lamps, which glow by day too.
+  const behind = mix(float(1), interior(seed), step(s.shade, 0.99).mul(s.nightOnly).max(isRoom.mul(step(s.panes.x, 0.5))));
   return source.mul(behind).mul(s.emissive).mul(mix(float(1), dusk, s.nightOnly)).mul(mix(float(1), mask, isRoom)).mul(1.8) as Node<'vec3'>;
 }
