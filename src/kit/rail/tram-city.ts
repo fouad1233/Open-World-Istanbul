@@ -1,5 +1,5 @@
 import type { ModelBuilderApi, Vec2 } from '@contracts';
-import { carDoors, railCar, type CabSpec, type RailCarSpec } from './car.ts';
+import { carDoors, railCar, SPECKLE, type CabSpec, type RailCarSpec } from './car.ts';
 import type { DoorStyle } from './doors.ts';
 import { bellows, passage } from './gangway.ts';
 import { railMirror } from './lamps.ts';
@@ -118,7 +118,7 @@ function halfJoint(b: B, l: number): void {
 /** Boxes over the wheels, left and right of the aisle: seats stand on them. */
 function wheelBoxes(b: B, z: number, l: number): void {
   for (const s of [1, -1]) b.collideBox(0.72, 0.14, l, { x: s * 0.88, y: FLOOR, z });
-  if (b.detail) b.mat('terrazzo', '#59636c').mirrorX((m) => m.box(0.74, 0.12, l, { x: 0.87, y: FLOOR, z, skip: 'b' })).mat('line-yellow').mirrorX((m) => m.box(0.012, 0.03, l, { x: 0.496, y: FLOOR + 0.092, z }));
+  if (b.detail) b.mat('terrazzo', '#59636c').uvScale(SPECKLE).mirrorX((m) => m.box(0.74, 0.12, l, { x: 0.87, y: FLOOR, z, skip: 'b' })).uvScale(1).mat('line-yellow').mirrorX((m) => m.box(0.012, 0.03, l, { x: 0.496, y: FLOOR + 0.092, z }));
 }
 
 function poles(b: B, at: readonly Vec2[], split = false): void {

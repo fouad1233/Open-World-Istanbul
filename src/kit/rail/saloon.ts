@@ -133,7 +133,10 @@ export function litCeiling(b: B, o: CeilingOptions): void {
     // Curved coves between wall and ceiling.
     dip(c, paint).mirrorX((s) => s.quad([w / 2, 0, l / 2], [w / 2 - 0.3, 0, l / 2], [w / 2 - 0.3, 0, -l / 2], [w / 2, 0, -l / 2]));
     const strip = (x: number, k: number): void => {
-      c.mat('led-white', color).box(k, 0.02, l - 0.2, { x, y: -0.02, skip: 't' });
+      // The core glows by day too (tunnels); the tubes beside it reach full brightness after dark.
+      c.mat('led-white', color).box(k * 0.3, 0.02, l - 0.2, { x, y: -0.02, skip: 'tlrfk' });
+      c.mat('lamp', color);
+      for (const s of [-1, 1]) c.box(k * 0.35, 0.02, l - 0.2, { x: x + s * k * 0.325, y: -0.02, skip: 'tlrfk' });
       c.mat('metal-painted', '#c3c8cb');
       for (const s of [-1, 1]) c.box(0.012, 0.026, l - 0.2, { x: x + (s * k) / 2, y: -0.024, skip: 't' });
     };

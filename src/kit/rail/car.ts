@@ -61,6 +61,8 @@ export interface RailCarSpec {
   dress?: (b: B, names: Names, shell: RailShell) => void;
 }
 
+/** Vinyl floor: the chips of the terrazzo texture, this many times smaller. */
+export const SPECKLE = 3.5;
 const WALL = 0.075;
 
 /** Doorways of a car as the game needs them; same numbers as `railCar` draws. */
@@ -104,7 +106,7 @@ export function railCar(b: B, names: Names, s: RailCarSpec): void {
   for (const [end, cab] of [['front', s.front], ['rear', s.rear]] as const) if (cab) driversCab(b, names, shell, s, cab, end);
   const from = s.front ? -shell.length / 2 + s.front.wall : -shell.length / 2 + 0.05, to = s.rear ? shell.length / 2 - s.rear.wall : shell.length / 2 - 0.05;
   litCeiling(b, { y: s.ceiling, w: (shell.station(s.ceiling).x - WALL) * 2 + 0.05, from, to, ...s.ceilingLook });
-  saloonLights(b, s.ceiling - 0.25, from, to, s.ceilingLook?.color ? { color: s.ceilingLook.color } : {});
+  saloonLights(b, s.ceiling - 0.8, from, to, s.ceilingLook?.color ? { color: s.ceilingLook.color } : {});
   s.furnish?.(b, names, shell);
   s.dress?.(b, names, shell);
 }
@@ -113,7 +115,7 @@ function floorAndEnds(b: B, shell: RailShell, s: RailCarSpec, inner: Paint): voi
   const half = shell.half, [z0, z1] = [-shell.length / 2, shell.length / 2], h = s.ceiling - s.floor;
   if (b.lod < 2) {
     const plan = shell.plan(Math.max(s.floor, shell.sill + 0.02), 0.03, ...shell.range);
-    if (!s.ownFloor) dip(b, s.floorPaint ?? 'terrazzo#7d8388').extrude(plan, 0.06, { y: s.floor - 0.06 });
+    if (!s.ownFloor) dip(b, s.floorPaint ?? 'terrazzo#7d8388').uvScale(SPECKLE).extrude(plan, 0.06, { y: s.floor - 0.06 }).uvScale(1);
     b.mat('metal-painted', '#2a2c2f').extrude(shell.plan(shell.sill, 0.02, ...shell.range), 0.05, { y: shell.sill });
   }
   if (!s.ownFloor) b.collideBox(half * 2, 0.2, shell.length, { y: s.floor - 0.2 });

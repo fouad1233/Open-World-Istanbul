@@ -125,7 +125,7 @@ function saloon(b: B, names: Names, z: number, step: number): void {
     handStraps(b, [x, EAVE - 0.25], -z + 0.3, z - 0.3, { step: 0.55, paint: 'wood-light#d9b27c' });
   }
   for (const at of [-1.6, 0, 1.6]) b.at(0.1, EAVE - 0.09, at, (l) => l.mat('brass').cylinder(0.09, 0.02, { y: -0.02, segments: 14 }).cylinder(0.012, 0.09, { y: -0.1 }).mat('glass-lit', '#ffe3ad').at({ y: -0.2 }, (g) => g.lathe([[0.03, 0], [0.085, 0.03], [0.1, 0.08], [0.05, 0.11]], { segments: 14 })));
-  saloonLights(b, EAVE - 0.35, -z, z, { step: 2.6, color: '#ffd59a', intensity: 9 });
+  saloonLights(b, EAVE - 0.65, -z, z, { step: 2.6, color: '#ffd59a', intensity: 9 });
 }
 
 function platform(b: B, names: Names, end: 'front' | 'rear', o: { number: string; route: string; gold: Paint; red: Paint }, motor: boolean): void {

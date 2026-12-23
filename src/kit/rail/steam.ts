@@ -235,7 +235,7 @@ function carriage(b: B, names: Names, o: OldCarriageOptions): void {
   b.mat('wood-deck', '#6d5a45').box(2.7, 0.06, L, { y: floor - 0.06 });
   if (!b.detail) return;
   litCeiling(b, { y: 3.05, w: 2.72, from: -h, to: h, paint: 'wood-painted#e6dcc4', light: 'spots' });
-  saloonLights(b, 2.75, -h, h, { step: 5.5, color: '#ffd79c', intensity: 9 });
+  saloonLights(b, 2.45, -h, h, { step: 5.5, color: '#ffd79c', intensity: 9 });
   for (const s of [1, -1]) {
     b.at({ x: s * 1.45, y: 1.36, z: 0, ry: (-s * Math.PI) / 2 }, (t) => dip(t, line).text(number, 0.2, { x: 0, depth: 0.008, weight: 0.2 }).text('I'.repeat(grade), 0.2, { x: h - 0.5, depth: 0.008, weight: 0.2 }));
     handrail(b, [[s * 1.05, 2.72, -h + 0.2], [s * 1.05, 2.72, h - 0.2]], 'brass', 0.014);

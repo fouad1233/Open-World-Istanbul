@@ -7,13 +7,13 @@ type Draw = (b: ModelBuilderApi) => void;
 const train = (set: kit.RailSet): Draw => (b) => kit.drawSet(b, set);
 const single = (car: kit.CarKind): Draw => train(kit.couple(car.kind, [car]));
 
-export const cityTram: Draw = train(kit.cityTram());
+export const cityTram: Draw = train(kit.cityTram({ body: '#cfd3d5' }));
 export const nostalgicTram: Draw = train(kit.nostalgicTram());
 export const nostalgicPair: Draw = train(kit.nostalgicTram({ trailer: true, number: '410' }));
-export const metroTrain: Draw = train(kit.metroTrain());
-export const metroPair: Draw = train(kit.metroTrain({ cars: 2 }));
-export const commuterTrain: Draw = train(kit.commuterTrain());
-export const commuterPair: Draw = train(kit.commuterTrain({ cars: 3 }));
+export const metroTrain: Draw = train(kit.metroTrain({ body: '#e6e9ea' }));
+export const metroPair: Draw = train(kit.metroTrain({ cars: 2, body: '#e6e9ea' }));
+export const commuterTrain: Draw = train(kit.commuterTrain({ body: '#eef0f0' }));
+export const commuterPair: Draw = train(kit.commuterTrain({ cars: 3, body: '#eef0f0' }));
 export const highSpeedTrain: Draw = train(kit.highSpeedTrain());
 export const highSpeedPair: Draw = train(kit.highSpeedTrain({ cars: 2 }));
 export const tunelCar: Draw = train(kit.tunelCar());
