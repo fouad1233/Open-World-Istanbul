@@ -59,7 +59,7 @@ export class CockpitPanel {
   readonly #root = document.createElement('div');
   readonly #ui: UiService;
   readonly #undock: Unsubscribe;
-  readonly #get = <T extends Element = HTMLElement>(selector: string): T => this.#root.querySelector<T>(selector)!;
+  readonly #found = new Map<string, Element>();
   /** Last value written, by what it belongs to: the page is touched only when a number really changes. */
   readonly #shown = new Map<string, string | number>();
 
@@ -89,12 +89,12 @@ export class CockpitPanel {
     this.#turn('roll', '.roll', Math.round(r.roll * 114.6) / 2, (v) => `rotate(${-v})`);
     this.#turn('pitch', '.pitch', Math.round(r.pitch * 57.3 * PITCH * 4) / 4, (v) => `translate(0 ${v})`);
     this.#text('.speed b', String(Math.round(r.airspeed * (metric ? 3.6 : 2.2369))));
-    this.#text('.height b', this.#number(Math.max(0, Math.round(r.altitude * feet))));
-    this.#text('.climb b', `${r.climb < -0.05 ? '−' : '+'}${Math.abs(r.climb * feet).toFixed(1).replace('.', language === 'tr' ? ',' : '.')} ${metric ? 'm/s' : 'ft/s'}`);
+    this.#once('height', Math.max(0, Math.round(r.altitude * feet)), (v) => (this.#get('.height b').textContent = this.#number(v)));
+    this.#once('climb', Math.round(r.climb * feet * 10) / 10, (v) => (this.#get('.climb b').textContent = `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(1).replace('.', language === 'tr' ? ',' : '.')} ${metric ? 'm/s' : 'ft/s'}`));
     this.#once('climbing', Math.abs(r.climb) < 0.3 ? 0 : Math.sign(r.climb), (v) => (this.#get('.climb i').style.rotate = v === 0 ? '90deg' : v > 0 ? '0deg' : '180deg'));
     // Exact near the ground, where it matters for a landing.
     const above = Math.max(0, r.aboveGround * feet), step = above < 30 ? 1 : above < 300 ? 10 : 50;
-    this.#text('.above', this.#ui.t({ tr: `yerden ${this.#number(Math.round(above / step) * step)}`, en: `${this.#number(Math.round(above / step) * step)} above` }));
+    this.#once(`above-${language}`, Math.round(above / step) * step, (v) => (this.#get('.above').textContent = this.#ui.t({ tr: `yerden ${this.#number(v)}`, en: `${this.#number(v)} above` })));
     this.#once('lever', Math.round(r.throttle * 50), (v) => (this.#get('.cockpit-lever i').style.transform = `scaleX(${v / 50})`));
     this.#once('flaps', r.flaps, (v) => this.#get('.flaps').querySelectorAll('i').forEach((pip, i) => pip.classList.toggle('on', i < v)));
     this.#once('gear', Number(r.gearDown), (v) => this.#get('.gear').classList.toggle('on', v === 1));
@@ -124,6 +124,13 @@ export class CockpitPanel {
       out += name ? `<text x="${at}" y="13">${name}</text>` : `<line x1="${at}" x2="${at}" y1="6" y2="13"/>`;
     }
     this.#get('.cockpit-tape g').innerHTML = out;
+  }
+
+  /** Part of the panel; looked up once. */
+  #get<T extends Element = HTMLElement>(selector: string): T {
+    let element = this.#found.get(selector);
+    if (!element) this.#found.set(selector, (element = this.#root.querySelector(selector)!));
+    return element as T;
   }
 
   #once<T extends string | number>(key: string, value: T, write: (value: T) => void): void {

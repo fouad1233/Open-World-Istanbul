@@ -55,7 +55,7 @@ export class HelmPanel {
   readonly #root = document.createElement('div');
   readonly #ui: UiService;
   readonly #undock: Unsubscribe;
-  readonly #get = <T extends Element = HTMLElement>(selector: string): T => this.#root.querySelector<T>(selector)!;
+  readonly #found = new Map<string, Element>();
   /** Last value written, by what it belongs to: the page is touched only when a number really changes. */
   readonly #shown = new Map<string, string | number>();
   readonly #tape: SVGGElement;
@@ -83,7 +83,7 @@ export class HelmPanel {
 
     this.#arrow('.helm-rose .wind', '.helm-foot .wind b', r.wind, r.yaw, 'wind');
     this.#arrow('.helm-rose .flow', '.helm-foot .flow b', r.current, r.yaw, 'flow');
-    this.#turn('rudder', this.#get('.rudder'), Math.round(r.steer * 32), (v) => `rotate(${v} 0 20)`);
+    this.#turn('rudder', this.#get('.rudder'), Math.round(-r.steer * 32), (v) => `rotate(${v} 0 20)`);
     const lever = this.#get('.helm-lever i');
     this.#once('lever', Math.round(r.lever * 50), (v) => {
       lever.style.transform = `scaleX(${v < 0 ? v / 100 : v / 50})`;
@@ -121,6 +121,13 @@ export class HelmPanel {
       out += name ? `<text x="${at}" y="13">${name}</text>` : `<line x1="${at}" x2="${at}" y1="6" y2="13"/>`;
     }
     this.#tape.innerHTML = out;
+  }
+
+  /** Part of the panel; looked up once. */
+  #get<T extends Element = HTMLElement>(selector: string): T {
+    let element = this.#found.get(selector);
+    if (!element) this.#found.set(selector, (element = this.#root.querySelector(selector)!));
+    return element as T;
   }
 
   #once<T extends string | number>(key: string, value: T, write: (value: T) => void): void {
