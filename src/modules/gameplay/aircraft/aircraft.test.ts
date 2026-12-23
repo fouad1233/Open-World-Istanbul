@@ -164,6 +164,15 @@ describe('trainer plane', () => {
     }
   });
 
+  it('lands by itself without power also when it is as slow as a paramotor', () => {
+    const slow = { ...TRAINER_DEF, physics: { ...TRAINER, mass: 230, thrust: 850, wingArea: 30, wingSpan: 10, stallSpeedKmh: 26, topSpeedKmh: 68, pitchRate: 0.55, rollRate: 0.8 } } as VehicleDef;
+    const b = plane(slow, { y: 60, speed: 10 });
+    b.vehicle.controls.brake = 1;
+    b.run(90);
+    expect(b.craft.height).toBeLessThan(0.1);
+    expect(b.vehicle.health).toBeGreaterThan(900);
+  });
+
   it('is caught before the ground when the stick stays pushed without power', () => {
     const b = plane(TRAINER_DEF, { y: 120, speed: 34 }), c = b.vehicle.controls;
     c.brake = 1;

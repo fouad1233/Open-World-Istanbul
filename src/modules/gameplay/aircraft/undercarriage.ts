@@ -74,8 +74,10 @@ export class Undercarriage {
       leg.lift = def.radius - d;
       const p = f.point(x, y - def.radius, z, this.#at), v = f.velocityAt(p, this.#v), n = sky.normal;
       const sink = -(v.x * n.x + v.y * n.y + v.z * n.z);
-      if (!was && sink > FIRM) this.impact = Math.max(this.impact, sink);
-      if (sink > BREAKS && !was) this.broken = true;
+      // The small wheel carries little and drops by itself once the main wheels stand: it may hit twice as fast.
+      const hit = leg.def.steer ? 0.5 * sink : sink;
+      if (!was && hit > FIRM) this.impact = Math.max(this.impact, hit);
+      if (hit > BREAKS && !was) this.broken = true;
       // Straight spring with a hard stop at the end of its way.
       const stop = Math.max(0, leg.lift / sag - 1.6), damping = 1.1 * Math.sqrt((stiffness * load) / GRAVITY);
       const force = clamp(load + stiffness * (leg.lift + 9 * sag * stop * stop) + damping * sink, 0, 9 * stiffness * sag);
