@@ -91,7 +91,7 @@ export interface CityStreets {
   tiles: string[];
   edgeStart: Uint32Array;
   edges: Uint32Array;
-  /** Tile t owns lamps `lampStart[t]` to `lampStart[t + 1]`, in random order. x, y, z, tone (0 warm, 1 neutral, + 2 = strong). */
+  /** Tile t owns lamps `lampStart[t]` to `lampStart[t + 1]`, in random order. x, y, z, tone (0 warm, 1 neutral, + 2 = strong, + 4 for every 10 cm above the ground). */
   lampStart: Uint32Array;
   lamps: Float32Array<ArrayBuffer>;
 }

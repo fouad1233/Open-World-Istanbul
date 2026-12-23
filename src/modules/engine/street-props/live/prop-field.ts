@@ -11,6 +11,8 @@ const HORIZON = 435;
 const SQUARE = 64;
 /** The list is made again after this many metres, or after this much turning (cosine). */
 const STEP = 5, TURN = Math.cos(0.17);
+/** Geometries that are built in one frame at most; 60 at once would be a visible stop. */
+const NEW_LEVELS = 4;
 /** Half the angle of the view with a reserve for turning. */
 const CONE = 0.36;
 
@@ -107,6 +109,7 @@ export class PropField {
       pools.push(p);
     }
     let drawn = 0;
+    ShapePool.allowance = NEW_LEVELS;
     const horizon = HORIZON * this.stretch;
     for (const tile of this.tiles.values()) {
       if (Math.max(tile.x - eye.x, eye.x - tile.x - TILE_SIZE, tile.z - eye.z, eye.z - tile.z - TILE_SIZE) > horizon) continue;
@@ -129,6 +132,7 @@ export class PropField {
     }
     for (const p of pools) p.send(eye.x - ox, eye.y, eye.z - oz, this.stretch);
     this.drawn = drawn;
+    this.#dirty = ShapePool.allowance < 0;
   }
 
   get stats(): string {

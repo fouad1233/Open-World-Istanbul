@@ -5,7 +5,7 @@ flowchart LR
   T[tile arrives] --> F[prop-field.ts<br/>LiveTile, list by distance and view] --> S[shape-pool.ts<br/>instanced meshes of one kind]
   T --> N[name-signs.ts] & U[furnish.ts<br/>lights, spots, signals]
   F --> K[knock-over.ts] -->|hidden, touch| F
-  C[city-lights.ts<br/>lamps of the far city]
+  C[city-lights.ts<br/>points and pools of light]
 ```
 
 - The list is made again after 5 m, 10° or a change (`touch`), never every frame. Matrices are relative to a corner near the camera, so they stay exact 15 km from the middle of the map.

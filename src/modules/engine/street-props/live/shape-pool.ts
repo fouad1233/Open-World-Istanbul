@@ -97,6 +97,8 @@ class Copies {
 
 /** One kind of prop on the GPU: three levels of detail and its fixed texts. */
 export class ShapePool {
+  /** Levels that may still be built in this frame. Below zero: something is missing and the list must be made again. */
+  static allowance = 0;
   readonly shape: PropShape;
   /** Metres to which level 0, level 1, level 2 and the texts are drawn. */
   readonly reach: readonly [number, number, number, number];
@@ -128,6 +130,7 @@ export class ShapePool {
     if (d > end) return;
     const level = d < near ? 0 : d < middle ? 1 : 2;
     let copies = this.#levels[level];
+    if (!copies && ShapePool.allowance-- <= 0) return;
     if (!copies) this.#levels[level] = copies = new Copies(this.#root, this.parts(level), level < 2 && this.shape.max[1] > 0.6);
     copies.add(x, y, z, yaw, scale);
     if (d > text || this.#signs === null) return;

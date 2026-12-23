@@ -38,7 +38,7 @@ export function sortCity({ nodes, edges, points, names }: RoadData): CityStreets
     const row = lampPlaces(streets, e);
     if (row) for (const p of row.places) {
       const out = (edges.width[e]! / 2 + 0.6) * p.side, x = p.x - p.dz * out, z = p.z + p.dx * out;
-      tile(i(x), i(z)).lamps.push(x, p.y + row.row.height, z, row.row.strong ? 3 : hash2(Math.round(x / 90), Math.round(z / 90), 3) < 0.7 ? 0 : 1);
+      tile(i(x), i(z)).lamps.push(x, p.y + row.row.height, z, (row.row.strong ? 3 : hash2(Math.round(x / 90), Math.round(z / 90), 3) < 0.7 ? 0 : 1) + 4 * Math.round(row.row.height * 10));
     }
   }
   const all = [...byTile.values()], edgeStart = new Uint32Array(all.length + 1), lampStart = new Uint32Array(all.length + 1);

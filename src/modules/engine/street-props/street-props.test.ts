@@ -1,6 +1,9 @@
+import { Vector3, type InstancedBufferGeometry, type Mesh } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
 import type { TileKey } from '@contracts';
-import { share } from './live/city-lights.ts';
+import type { CityStreets } from '@contracts/ext/street-props.ts';
+import { globals } from '@kit/render/index.ts';
+import { CityLights, share } from './live/city-lights.ts';
 import { city, hasMap, index, misplaced, planReal } from './plan/real-tiles.ts';
 import { quarterOf, RULES, STALLS, PLACES, CAFES } from './plan/rules.ts';
 import { buildShape, footOf } from './shapes/build.ts';
@@ -31,9 +34,27 @@ it('quarters without a district file follow the municipality', () => {
   expect(quarterOf(undefined, undefined)).toBe('dense');
 });
 
-it('distant lamps thin out', () => {
-  expect(share(200)).toBe(1);
-  expect(share(5000)).toBeLessThan(0.25);
+describe('city lights', () => {
+  it('distant lamps thin out', () => {
+    expect(share(200)).toBe(1);
+    expect(share(5000)).toBeLessThan(0.25);
+  });
+
+  it('only lamps close by get a pool of light, and nothing is on by day', () => {
+    // 100 lamps in the tile of the eye, 100 more 5 km to the east.
+    const lamps = new Float32Array(200 * 4), lights = new CityLights({ tiles: ['10_0', '0_0'], lampStart: Uint32Array.of(0, 100, 200), lamps } as unknown as CityStreets, undefined);
+    lamps.fill(1, 400);
+    lights.update(new Vector3(250, 2, 250));
+    expect(lights.root.visible).toBe(false);
+    globals.night.value = 1;
+    lights.update(new Vector3(250, 2, 250));
+    const [pools, points] = lights.root.children.map((m) => (m as Mesh<InstancedBufferGeometry>).geometry);
+    expect(pools!.instanceCount).toBe(100);
+    expect(points!.instanceCount).toBe(100 + Math.ceil(100 * share(5120)));
+    expect(points!.getAttribute('lamp').getX(0)).toBe(1);
+    globals.night.value = 0;
+    lights.dispose();
+  });
 });
 
 describe.skipIf(!hasMap)('50 tiles of the real map', () => {

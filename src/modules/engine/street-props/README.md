@@ -17,7 +17,7 @@ flowchart LR
   P --> U["live/furnish.ts"] --> L[(lights)] & SP[(spots)]
   G[(roads, signals)] --> U -->|state of the lights| F
   F --> K[live/knock-over.ts<br/>colliders near the player,<br/>flying and bending] --> PH[(physics)]
-  C --> CL[live/city-lights.ts<br/>one draw call to the horizon]
+  C --> CL[live/city-lights.ts<br/>points to the horizon, pools of light<br/>on the streets, two draw calls]
 ```
 
 | Folder | Content |
@@ -34,6 +34,7 @@ flowchart LR
 - **Knocking over:** a prop with `breaksAt` is set free a moment *before* a fast car touches it, otherwise the fixed collider would have stopped the car. Slim posts higher than 2.2 m bend at the foot, everything else flies. It all comes back when the player is 120 m away.
 - **District files** (`props` in `district.json`) are drawn first and exactly where they say; the rules make room for them.
 - Air conditioners, dishes and roof clutter belong to `buildings`, awnings and goods in front of shops to `shopfronts`.
+- **Light at night:** near the player the `lights` service lights the street. Its few dozen real lamps end after some 60 m; from there on `city-lights.ts` fades in a disc of light under every lamp of the road network (to 1.2 km) and a point of light (to 14 km).
 - Lamps are drawn up to 420 m; that is inside the near ring of the presets `high` and `ultra`. The mid ring gets only their light.
 
 **Debugging:** F3 → *Street props*. `plan/real-tiles.ts` plans real tiles in Node. `npm run -s shot -- game --at 41.0310,28.9480 --only render,environment,world,terrain,streets,buildings,street-props`.

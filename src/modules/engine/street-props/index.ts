@@ -54,13 +54,11 @@ async function build(view: TileView): Promise<void> {
     lamps.remove(tile);
     forget?.();
     field.remove(tile);
-    lights?.touch();
   });
   await jobs.main(() => {
     tile = field.add(view.key, props);
     readSignals(tile, roads, signals, game.time.elapsed);
     signs.add(tile);
-    lights?.touch();
   }, { priority, signal });
   const spots = game.services.tryGet('spots'), service = game.services.tryGet('lights');
   if (spots) await jobs.main(() => (forget = announce(tile!, field, spots)), { priority, signal });
@@ -104,7 +102,7 @@ export default {
     void city.then((c) => {
       if (!c || !alive) return;
       lights = new CityLights(c, services.tryGet('environment'));
-      render.scene.add(lights.mesh);
+      render.scene.add(lights.root);
     });
     const stretch = (): void => void (field.stretch = 0.65 + 0.35 * render.quality.density);
     stretch();
@@ -147,7 +145,7 @@ export default {
 
   lateUpdate() {
     field.update(render.camera);
-    lights?.update(render.camera.position, (key) => field.tiles.has(key));
+    lights?.update(render.camera.position);
   },
 
   dispose() {
