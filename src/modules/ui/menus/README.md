@@ -17,7 +17,7 @@ flowchart LR
 | --- | --- |
 | `index.ts` | the `menus` service, when which menu opens |
 | `screen.ts` | list, stage, going in and back; narrow screens show one of the two |
-| `rows.ts` | switch, choice, slider, action, "press again to confirm" |
+| `rows.ts` | switch, choice, slider, "press again to confirm" |
 | `settings-spec.ts` | all settings as data: add a line, get a control |
 | `keys.ts` | which keys are shown, changing one, swapping rivals (tested) |
 | `licences.ts` | reads the table of `docs/LICENSES.md` for the credits (tested) |

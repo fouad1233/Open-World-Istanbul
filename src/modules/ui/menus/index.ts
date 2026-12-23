@@ -12,7 +12,7 @@ import { MenuScreen, type MenuEntry } from './screen.ts';
 import { startEntries, startHead } from './start-menu.ts';
 
 /** Icons of pages other modules may add; anything else gets the arrow. */
-const PAGE_ICONS: Record<string, string> = { map: 'map', status: 'info', settings: 'settings', controls: 'controls', cheats: 'cheat', credits: 'credits', statistics: 'trophy' };
+const PAGE_ICONS: Record<string, string> = { map: 'map', status: 'info', settings: 'settings', controls: 'controls', cheats: 'cheat', credits: 'credits', statistics: 'trophy', saves: 'save' };
 const MAP_CREDIT: LocalText = { tr: 'Harita: © OpenStreetMap katkıda bulunanlar', en: 'Map: © OpenStreetMap contributors' };
 
 class Menus implements MenuService {

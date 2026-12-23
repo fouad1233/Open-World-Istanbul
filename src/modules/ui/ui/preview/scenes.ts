@@ -41,7 +41,7 @@ export const SCENES: Record<string, Scene> = {
     f.economy.earn(850, 'job');
     district(f, ctx, 'galata');
     send(ctx, 'ui:objective', { text: title('Yolcuyu Kuzguncuk iskelesine götür.', 'Take the passenger to the pier in Kuzguncuk.') });
-    send(ctx, 'ui:help', { text: title('Sahildeki bankta oturmak için {interact} tuşuna bas. Martılar simidini kapabilir!', 'Press {interact} to sit on the bench by the shore. Gulls may steal your simit!') });
+    send(ctx, 'ui:help', { text: title('{interact} ile sahildeki banka otur. Martılar simidini kapabilir!', '{interact} to sit on the bench by the shore. Gulls may steal your simit!') });
     send(ctx, 'ui:subtitle', { speaker: 'Nermin', text: title('Şoför bey, köprüden değil sahilden gidelim, bu saatte trafik kilit.', 'Driver, take the coast road, not the bridge. It is jammed at this hour.') });
     send(ctx, 'ui:toast', { text: title('Yeni numara: Kaptan Rıza', 'New contact: Captain Rıza'), icon: 'info' });
   },
@@ -88,6 +88,14 @@ export const SCENES: Record<string, Scene> = {
     await closeMenus(f, ctx);
     send(ctx, 'cheat:used', { code: 'LODOS', active: true });
     send(ctx, 'collectible:found', { kind: 'bead', id: 'x', total: 50, found: 12 });
+  },
+  async developer(f, ctx) {
+    await closeMenus(f, ctx);
+    let waves = 0.4, wire = false;
+    ctx.debug.slider('Water', 'wave height', { min: 0, max: 2, step: 0.05 }, () => waves, (v) => (waves = v));
+    ctx.debug.toggle('Water', 'wireframe', () => wire, (v) => (wire = v));
+    ctx.debug.action('Water', 'Calm down', () => (waves = 0));
+    dispatchEvent(new KeyboardEvent('keydown', { code: 'F3', key: 'F3' }));
   },
   start() {},
   pause: (_, ctx) => get(ctx, 'menus')?.open(),

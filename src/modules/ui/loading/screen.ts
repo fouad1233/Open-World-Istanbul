@@ -1,12 +1,16 @@
-import type { LocalText, UiService, Unsubscribe } from '@contracts';
+import type { LatLon, LocalText, UiService, Unsubscribe } from '@contracts';
 import '@contracts/ext/ui.ts';
 import { COAST } from './coast.ts';
-import { frameFor, smoothPath, type MapPoint } from './route.ts';
+import { frameFor, onMap, smoothPath, type MapFrame, type MapPoint } from './route.ts';
 import { TIPS } from './tips.ts';
 
 const TIP_SECONDS = 8;
 /** Lines that follow the shore outwards, as on old sea charts: widths of nested strokes. */
 const WATER_LINES = [150, 112, 80, 52, 28];
+
+const SEAS: ReadonlyArray<{ name: LocalText; at: LatLon }> = [
+  { name: { tr: 'Haliç', en: 'Golden Horn' }, at: [41.0347, 28.9493] }, { name: { tr: 'Boğaziçi', en: 'Bosphorus' }, at: [41.0508, 29.0395] }, { name: { tr: 'Marmara Denizi', en: 'Sea of Marmara' }, at: [40.9905, 28.982] },
+];
 
 let nextTip = Math.floor(Math.random() * TIPS.length);
 
@@ -42,7 +46,7 @@ export class LoadingScreen {
     const px = f.height / 1000, d = smoothPath(o.way), first = o.way[0]!, last = o.way.at(-1)!;
     this.root.innerHTML = `
       <svg class="loading-map" ${box} aria-hidden="true">
-        ${WATER_LINES.map((w, i) => `<path d="${COAST}" stroke="rgb(116 150 178 / ${(0.13 + i * 0.075).toFixed(3)})" stroke-width="${(w * px).toFixed(1)}"/><path d="${COAST}" stroke="#0b1219" stroke-width="${(w * px - 2.4 * px).toFixed(1)}"/>`).join('')}
+        ${WATER_LINES.map((w, i) => `<path d="${COAST}" stroke="rgb(120 160 190 / ${(0.2 + i * 0.09).toFixed(2)})" stroke-width="${(w * px).toFixed(1)}"/><path d="${COAST}" stroke="#0b1219" stroke-width="${(w * px - 2.4 * px).toFixed(1)}"/>`).join('')}
         <path class="land" d="${COAST}" stroke-width="${(1.7 * px).toFixed(2)}"/>
       </svg>
       <svg class="loading-way" ${box} aria-hidden="true">
@@ -75,18 +79,23 @@ export class LoadingScreen {
     words.append(this.#tip, status);
     this.root.append(words);
     this.#unmount = ui.mount('loading', this.root);
-    o.ends?.forEach((name, i) => name && this.#label(name, i ? last : first, f, i === 0));
+    // Beside the point where there is room for it, above it on a narrow screen.
+    const upright = f.width < f.height;
+    o.ends?.forEach((name, i) => name && this.#label(name, i ? last : first, f, upright ? 'above' : i ? '' : 'left'));
+    for (const sea of SEAS) this.#label(sea.name, onMap(sea.at), f, 'sea');
     this.#nextTip();
     this.progress(0);
   }
 
   /** Names are HTML over the map, so they use the fonts and sizes of everything else. */
-  #label(name: LocalText, [x, y]: MapPoint, f: { x: number; y: number; width: number; height: number }, left: boolean): void {
+  #label(name: LocalText, [x, y]: MapPoint, f: MapFrame, where: string): void {
+    const left = (x - f.x) / f.width, top = (y - f.y) / f.height;
+    if (left < 0.04 || left > 0.96 || top < 0.04 || top > 0.96) return;
     const label = document.createElement('span');
-    label.className = `loading-place ui-caps${left ? ' left' : ''}`;
+    label.className = `loading-place ui-caps ${where}`;
     this.#ui.write(label, name);
-    label.style.left = `${((x - f.x) / f.width) * 100}%`;
-    label.style.top = `${((y - f.y) / f.height) * 100}%`;
+    label.style.left = `${left * 100}%`;
+    label.style.top = `${top * 100}%`;
     this.root.append(label);
   }
 

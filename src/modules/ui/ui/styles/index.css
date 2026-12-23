@@ -1,4 +1,5 @@
-@import './tokens.css';
-@import './layout.css';
-@import './controls.css';
-@import './icons.css';
+/* A cascade layer: styles of the modules always win over these, in whatever order the browser gets the files. */
+@import './tokens.css' layer(ui);
+@import './layout.css' layer(ui);
+@import './controls.css' layer(ui);
+@import './icons.css' layer(ui);

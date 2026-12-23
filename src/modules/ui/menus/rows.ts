@@ -70,12 +70,6 @@ export function sliderRow(ui: UiService, o: { name: LocalText; hint?: LocalText;
   return { root: el('label', 'menu-row', words(ui, o.name, o.hint), el('span', 'menu-slider', input, value)), refresh };
 }
 
-export function actionRow(ui: UiService, o: { name: LocalText; hint?: LocalText; icon?: string; run(button: HTMLButtonElement): void }): Row {
-  const root = el('button', 'menu-row', words(ui, o.name, o.hint), icon(o.icon ?? 'next'));
-  root.addEventListener('click', () => o.run(root));
-  return { root, refresh() {} };
-}
-
 /** Asks once more before something is lost: the first press changes the words, the second one does it. */
 export function confirmPress(ui: UiService, target: HTMLElement, normal: LocalText, question: LocalText, run: () => void): void {
   if (target.dataset.sure !== undefined) {

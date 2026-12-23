@@ -94,7 +94,6 @@
 .menu-fact { display: grid; gap: .2em; align-content: start; }
 .menu-fact .ui-caps { color: var(--ui-soft); }
 .menu-fact .ui-name { font-size: 1.75em; text-wrap: balance; }
-.menu-statistics > div { display: flex; justify-content: space-between; gap: 1em; padding: .55em 0; border-top: 1px solid rgb(247 241 230 / .08); }
 .menu-licences > div { padding: .7em .9em; border-bottom: 1px solid rgb(247 241 230 / .08); }
 .menu .menu-licences > div:focus { outline: none; box-shadow: inset .2em 0 var(--ui-accent); }
 .menu-licences dt { font-weight: 660; }
@@ -116,7 +115,8 @@
   .menu-row { padding-inline: .5em; gap: .7em; }
   .menu-row:has(.menu-slider) { grid-template-columns: minmax(0, 1fr); gap: .1em; padding-block: .6em .3em; }
   .menu-slider input { flex: 1; min-width: 0; }
-  .menu-key-cells { grid-template-columns: 7.5em 4em; }
+  .menu-key-cells { grid-template-columns: 7em 5.4em; }
+  .menu-key-cells .ui-key { font-size: .82em; }
   .menu-choice-value { min-width: 5.6em; }
 }
 /* Phones on their side: little height. */

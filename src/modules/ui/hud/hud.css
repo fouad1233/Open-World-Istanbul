@@ -107,3 +107,6 @@
   .hud-card-name { font-size: 1.6em; }
   .hud-speed { font-size: 3em; }
 }
+
+/* Boats and aircraft bring their own instruments (docked by those modules, only while the player steers); passengers see the plain speed. */
+.ui-dock:has(> :is(.helm, .cockpit):not([hidden])) .hud-drive { display: none; }

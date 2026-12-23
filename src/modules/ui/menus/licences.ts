@@ -1,3 +1,6 @@
+/** Wording that a licence wants to see in the game stands between quotation marks in the last column. */
+export const demanded = (obligation: string): string => /"([^"]+)"/.exec(obligation)?.[1] ?? '';
+
 /** Reads the table of docs/LICENSES.md, so the credits in the game and the document can never differ. */
 export interface LicenceRow {
   what: string;

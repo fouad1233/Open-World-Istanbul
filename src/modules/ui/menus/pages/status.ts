@@ -1,6 +1,5 @@
 import type { GameContext, LocalText, WeatherId } from '@contracts';
 import type { MenuPage } from '@contracts/ext/menus.ts';
-import '@contracts/ext/save.ts';
 import { el, say } from '../dom.ts';
 
 const WEATHER: Record<WeatherId, LocalText> = {
@@ -13,7 +12,7 @@ export const clock = (hours: number): string => {
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 };
 
-/** Where, when, how rich, what next, how far: the page behind the pause menu while there is no map. */
+/** Where, when, how rich, what next: the page behind the pause menu while there is no map. */
 export function statusPage(ctx: GameContext): MenuPage {
   const { services } = ctx;
   const ui = services.get('ui');
@@ -21,7 +20,7 @@ export function statusPage(ctx: GameContext): MenuPage {
     id: 'status', title: { tr: 'Durum', en: 'Status' }, where: 'pause',
     open(host) {
       const world = services.tryGet('world'), player = services.tryGet('player'), environment = services.tryGet('environment'), economy = services.tryGet('economy');
-      const mission = services.tryGet('missions')?.active, statistics = services.tryGet('save')?.statistics;
+      const mission = services.tryGet('missions')?.active;
       const big = (small: LocalText, text: LocalText): HTMLElement => el('div', 'menu-fact', say(ui, 'span', 'ui-caps', small), say(ui, 'span', 'ui-name', text));
       const same = (text: string): LocalText => ({ tr: text, en: text });
       const facts = el('div', 'menu-facts');
@@ -31,18 +30,6 @@ export function statusPage(ctx: GameContext): MenuPage {
       if (economy) facts.append(big({ tr: 'Cebinde', en: 'In your pocket' }, same(ui.money(economy.money))));
       if (mission) facts.append(big({ tr: 'Şu anki iş', en: 'Current job' }, mission.name));
       host.append(facts);
-      if (!statistics) return;
-      const km = (metres: number): LocalText => {
-        const n = metres / 1000;
-        return { tr: `${n.toLocaleString('tr', { maximumFractionDigits: 1 })} km`, en: `${n.toLocaleString('en', { maximumFractionDigits: 1 })} km` };
-      };
-      const hours = Math.floor(statistics.playTime / 3600), minutes = Math.floor((statistics.playTime % 3600) / 60);
-      const lines: ReadonlyArray<readonly [LocalText, LocalText]> = [
-        [{ tr: 'Oynama süresi', en: 'Time played' }, { tr: `${hours} sa ${minutes} dk`, en: `${hours} h ${minutes} min` }],
-        [{ tr: 'Yürünen yol', en: 'Walked' }, km(statistics.walked)], [{ tr: 'Arabayla', en: 'Driven' }, km(statistics.driven)], [{ tr: 'Denizde', en: 'At sea' }, km(statistics.sailed)],
-        [{ tr: 'Havada', en: 'Flown' }, km(statistics.flown)], [{ tr: 'Toplu taşımada', en: 'On public transport' }, km(statistics.ridden)],
-      ];
-      host.append(el('dl', 'menu-statistics', ...lines.map(([name, value]) => el('div', '', say(ui, 'dt', '', name), say(ui, 'dd', 'ui-number', value)))));
     },
   };
 }
