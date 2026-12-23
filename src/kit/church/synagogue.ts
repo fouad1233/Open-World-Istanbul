@@ -1,7 +1,7 @@
 import type { ModelBuilderApi } from '@contracts';
 import { starOfDavid, tablets } from './details.ts';
 import { archFrame, bays, face, faces, openingPoints, pediment, type Surface, SURF, use } from './shapes.ts';
-import { archDoor, archWindow, roseWindow, windowSet } from './windows.ts';
+import { archDoor, archWindow, stainedGlass, roseWindow, windowSet } from './windows.ts';
 
 /** `modern` plain stone with a steel door (Neve Shalom), `old` modest timber-eaved house (Ahrida), `ornate` arched facade (Ashkenazi). */
 export type SynagogueStyle = 'modern' | 'old' | 'ornate';
@@ -26,8 +26,7 @@ function modernFront(b: ModelBuilderApi, w: number, h: number): void {
   b.mat('brass').box(0.08, 4, 0.05, { z: -0.12 });
   use(b, SURF.stone);
   archFrame(b, 3.6, 5.9, 'round', 0.6, 0.35);
-  b.mat('stained-glass');
-  face(b, openingPoints(3.2, 1.7, 'round', 10), 0, 4.15, -0.06);
+  stainedGlass(b, 3.2, 1.7, 'round', 0, 4.15, -0.06);
   use(b, ['metal-painted', '#4d4a46']);
   for (const x of [-1.1, 1.1]) for (const y of [0.4, 1.5, 2.6]) b.box(0.9, 0.85, 0.08, { x, y, z: -0.1, bevel: 0.03, skip: 'k' });
   roseWindow(b, 1.3, { spokes: 6 }, 0, h * 0.7, 0);

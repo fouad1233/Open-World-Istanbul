@@ -162,7 +162,7 @@ export function monumentalGate(b: ModelBuilderApi, o: { width?: number; h?: numb
 /** The great timber orphanage on Büyükada: hundreds of windows, gables, weathered boards. `decay` 0..1 breaks it. */
 export function timberInstitution(b: ModelBuilderApi, o: { width?: number; depth?: number; floors?: number; decay?: number; wall?: Surface } = {}): void {
   const W = o.width ?? 78, D = o.depth ?? 15, floors = o.floors ?? 5, fh = 3.3, decay = o.decay ?? 0.4;
-  const wall: Surface = o.wall ?? ['wood-weathered', '#8a7a68'], trim: Surface = ['wood-painted', '#b7ab97'];
+  const wall: Surface = o.wall ?? ['wood-weathered', '#70584a'], trim: Surface = ['wood-painted', '#9d8d78'];
   const block = (x: number, z: number, w: number, d: number, levels: number, gable: boolean) => {
     const h = levels * fh;
     b.at(x, 0, z, (c) => {

@@ -51,6 +51,7 @@ church.byzantineChurch(b, church.BYZANTINE_CHURCHES.chora);
 | **towers.ts** `bellTower` caps `lantern spire cone onion flat` | `bellTower(b, { h: 18, cap: 'cone' })` |
 | `towerCap`, `gableFront` | `gableFront(b, { w: 10, h: 8 })` |
 | **windows.ts** `archWindow`, `windowSet` (instanced) | `archWindow(b, { w: 1.2, h: 2.8 }, 0, 1)` |
+| `stainedGlass` leaded panes in jewel colours, glows at night | `stainedGlass(b, 1.2, 3)` |
 | `archDoor`, `roseWindow` | `roseWindow(b, 1.6, {}, 0, 8)` |
 | **details.ts** `cross` `latin orthodox armenian trefoil` | `cross(b, 2, { style: 'armenian' })` |
 | `precinctWall`, `ironGate`, `bell` | `precinctWall(b, { length: 24, open: true })` |
