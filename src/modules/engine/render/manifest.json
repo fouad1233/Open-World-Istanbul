@@ -1,0 +1,11 @@
+{
+  "id": "render",
+  "layer": "engine",
+  "title": { "tr": "Görüntü", "en": "Renderer" },
+  "summary": "Owns the WebGPU renderer, the scene, the camera, the quality presets and the post-processing chain.",
+  "provides": ["render"],
+  "optional": ["environment"],
+  "emits": ["render:quality", "render:resize"],
+  "listens": ["settings:changed"],
+  "order": 1
+}
