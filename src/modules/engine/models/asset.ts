@@ -1,8 +1,7 @@
 import { BufferAttribute, Sphere, Vector3, type BufferGeometry } from 'three/webgpu';
 import type { ModelAnchor, ModelData, ModelLight, ModelNode, RenderClass } from '@contracts';
-import { meshGeometry } from '@kit/render/index.ts';
+import { meshGeometry, signGeometry } from '@kit/render/index.ts';
 import { mergeModel, restMatrices } from './merge.ts';
-import { createSignAtlas, type SignAtlas } from './sign-atlas.ts';
 
 export interface Part {
   cls: RenderClass;
@@ -26,7 +25,8 @@ export class ModelAsset {
   readonly lights: readonly ModelLight[];
   readonly parts: Part[] = [];
   readonly repeats: Repeat[] = [];
-  readonly signs: SignAtlas | null;
+  /** All texts of the model; null without signs or without a page. */
+  readonly signs: BufferGeometry | null;
   /** Whole model with some room for open doors. */
   readonly bounds: Sphere;
   readonly bytes: number;
@@ -62,7 +62,7 @@ export class ModelAsset {
       if (base) for (let i = 0; i < own.length; i += 16) multiplyInto(base, own, i);
       this.repeats.push({ parent, matrices: own, parts: Object.entries(node.meshes).map(([cls, mesh]) => ({ cls: cls as RenderClass, geometry: meshGeometry(mesh) })) });
     }
-    this.signs = createSignAtlas(data.signs);
+    this.signs = signGeometry(data.signs);
 
     const { min, max } = data.bounds, lo = new Vector3(...min), hi = new Vector3(...max);
     this.bounds = new Sphere(lo.clone().add(hi).multiplyScalar(0.5), (hi.distanceTo(lo) / 2) * (this.moving ? 1.25 : 1) + 0.05);
@@ -83,8 +83,7 @@ export class ModelAsset {
 
   dispose(): void {
     for (const { geometry } of this.allParts()) geometry.dispose();
-    this.signs?.geometry.dispose();
-    this.signs?.texture.dispose();
+    this.signs?.dispose();
   }
 }
 

@@ -7,7 +7,7 @@ as few draw calls as possible.
 flowchart TB
   D[ModelData] --> A[asset.ts<br/>one per key, counted users]
   A --> ME[merge.ts<br/>all nodes → one mesh per render class]
-  A --> SA[sign-atlas.ts<br/>all signs → one texture]
+  A --> SA[signGeometry of @kit/render<br/>all signs → one mesh]
   A -->|"instantiate(key, data)"| I[Group + nodes + skinned meshes]
   A -->|"instanced(key, data, matrices)"| S[Group + instanced meshes, frozen]
   P[rigid-pose.ts<br/>node matrices → bone texture] --> I
@@ -43,5 +43,4 @@ Parts repeated with `b.instances` are copied into the same meshes up to 30,000 t
 | `asset.ts` | GPU data of one model |
 | `merge.ts` | joining nodes and repeated parts |
 | `rigid-pose.ts` | node matrices for the vertex shader |
-| `sign-atlas.ts` | one texture and one material for all signs |
 | `model-lights.ts` | static and following lights |

@@ -1,10 +1,9 @@
-import { Color, DetachedBindMode, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, Object3D, SkinnedMesh, type BufferGeometry, type Material } from 'three/webgpu';
+import { Color, DetachedBindMode, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, Object3D, SkinnedMesh, type BufferGeometry } from 'three/webgpu';
 import type { LightHandle, LightService, ModelData, ModelInstance, ModelService, RenderClass, Unsubscribe } from '@contracts';
 import { classMaterial, type PaintPair } from '@kit/render/index.ts';
 import { ModelAsset } from './asset.ts';
 import { addStaticLights, FollowingLights } from './model-lights.ts';
 import { RigidPose } from './rigid-pose.ts';
-import { signAtlasMaterial } from './sign-atlas.ts';
 
 /** Geometry nobody uses stays this long in memory (bytes): the same few cars leave and come back all the time. */
 const IDLE_BYTES = 64 * 2 ** 20;
@@ -57,7 +56,7 @@ export class ModelSystem implements ModelService {
     const pose = asset.moving ? new RigidPose([...nodes.values()]) : null;
     const paint: PaintPair = [new Color(NO_COLOR[0]), new Color(NO_COLOR[1])];
     const meshes: Mesh[] = [];
-    const put = (mesh: Mesh, cls: RenderClass | null, parent: Object3D): void => {
+    const put = (mesh: Mesh, cls: RenderClass, parent: Object3D): void => {
       dress(mesh, cls);
       mesh.userData.paint = paint;
       parent.add(mesh);
@@ -68,7 +67,7 @@ export class ModelSystem implements ModelService {
       else put(new Mesh(geometry, classMaterial(cls)), cls, root);
     }
     for (const r of asset.repeats) for (const m of instancedMeshes(r.parts, r.matrices)) put(m.mesh, m.cls, nodes.get(r.parent)!);
-    if (asset.signs) put(signMesh(asset), null, root);
+    if (asset.signs) put(new Mesh(asset.signs, classMaterial('sign')), 'sign', root);
 
     const service = asset.lights.length ? this.#lights() : undefined;
     const lights = service ? new FollowingLights(service, asset.lights, root) : null;
@@ -105,19 +104,14 @@ export class ModelSystem implements ModelService {
     const asset = this.#acquire(key, data, false);
     const root = new Group();
     root.name = `${key} x${matrices.length / 16}`;
-    const meshes = instancedMeshes(asset.parts, matrices);
+    const signs = asset.signs ? [{ cls: 'sign' as const, geometry: asset.signs }] : [];
+    const meshes = instancedMeshes([...asset.parts, ...signs], matrices);
     for (const r of asset.repeats) meshes.push(...instancedMeshes(r.parts, combine(matrices, r.matrices)));
     for (const { mesh, cls } of meshes) {
       dress(mesh, cls);
       if (cls !== 'paint') continue;
       mesh.userData.paint = [new Color(opts.colors ? '#ffffff' : NO_COLOR[0]), new Color(NO_COLOR[1])] satisfies PaintPair;
       if (opts.colors) mesh.instanceColor = copyColors(opts.colors, mesh.count);
-    }
-    if (asset.signs) {
-      const mesh = instancedMesh(asset.signs.geometry, signAtlasMaterial(asset.signs.texture), new InstancedBufferAttribute(matrices.slice(), 16));
-      mesh.userData.signs = asset.signs.texture;
-      dress(mesh, null);
-      meshes.push({ mesh, cls: 'sign' });
     }
     if (meshes.length) root.add(...meshes.map((m) => m.mesh));
 
@@ -185,8 +179,8 @@ export class ModelSystem implements ModelService {
 }
 
 /** Shadow flags; the meshes themselves never move inside their model. */
-function dress(mesh: Mesh, cls: RenderClass | null): void {
-  mesh.castShadow = cls !== null && cls !== 'glass';
+function dress(mesh: Mesh, cls: RenderClass): void {
+  mesh.castShadow = cls !== 'glass' && cls !== 'sign';
   mesh.receiveShadow = cls !== 'glass';
   mesh.matrixAutoUpdate = false;
 }
@@ -200,25 +194,16 @@ function skinned(geometry: BufferGeometry, cls: RenderClass, pose: RigidPose, as
   return mesh;
 }
 
-function signMesh(asset: ModelAsset): Mesh {
-  const { geometry, texture } = asset.signs!;
-  const mesh = new Mesh(geometry, signAtlasMaterial(texture));
-  mesh.userData.signs = texture;
-  return mesh;
-}
-
 /** One instanced mesh per part; they share one matrix buffer. */
 function instancedMeshes(parts: ModelAsset['parts'], matrices: Float32Array): Array<{ mesh: InstancedMesh; cls: RenderClass }> {
   const shared = new InstancedBufferAttribute(matrices.slice(), 16);
-  return parts.map(({ cls, geometry }) => ({ cls, mesh: instancedMesh(geometry, classMaterial(cls), shared) }));
-}
-
-function instancedMesh(geometry: BufferGeometry, material: Material, matrices: InstancedBufferAttribute): InstancedMesh {
-  const mesh = new InstancedMesh(geometry, material, 0);
-  mesh.instanceMatrix = matrices;
-  mesh.count = matrices.count;
-  mesh.computeBoundingSphere();
-  return mesh;
+  return parts.map(({ cls, geometry }) => {
+    const mesh = new InstancedMesh(geometry, classMaterial(cls), 0);
+    mesh.instanceMatrix = shared;
+    mesh.count = shared.count;
+    mesh.computeBoundingSphere();
+    return { cls, mesh };
+  });
 }
 
 /** One paint colour per copy; big repeated parts have several matrices per copy in a row. */

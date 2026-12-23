@@ -4,7 +4,6 @@ import type { LightHandle, LightService, ModelBuilderApi, ModelData, RenderClass
 import { buildModel } from '@kit/model/index.ts';
 import { mergeModel } from './merge.ts';
 import { ModelSystem } from './model-system.ts';
-import { packRows } from './sign-atlas.ts';
 
 /** Four wheels, two doors with glass, a turned and nested mirror, nuts as instances: 9 nodes, 3 classes. */
 function car(b: ModelBuilderApi): void {
@@ -220,18 +219,5 @@ describe('ModelSystem', () => {
     expect([...live].every((l) => !l.visible)).toBe(true);
     c.dispose();
     expect(live.size).toBe(0);
-  });
-});
-
-describe('packRows', () => {
-  it('places pictures without overlap inside the width', () => {
-    const sizes = Array.from({ length: 40 }, (_, i) => ({ w: 64 + ((i * 97) % 900), h: i % 3 ? 128 : 64 }));
-    const { places, height } = packRows(sizes);
-    places.forEach((a, i) => {
-      expect([a.w, a.h]).toEqual([sizes[i]!.w, sizes[i]!.h]);
-      expect(a.x + a.w).toBeLessThanOrEqual(1024);
-      expect(a.y + a.h).toBeLessThanOrEqual(height);
-      places.slice(i + 1).forEach((b) => expect(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y).toBe(true));
-    });
   });
 });
