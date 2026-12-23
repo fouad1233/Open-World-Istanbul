@@ -91,7 +91,7 @@ export function battlements(b: ModelBuilderApi, o: BattlementOptions & { line: P
   kinds.forEach((places, k) => {
     if (!places.length) return;
     const draw = (c: ModelBuilderApi): void => {
-      const tint = stone.tints[k % stone.tints.length]!, top = parapet + h * (1 - k * 0.04), skip = c.lod === 2 ? 'bk' : 'b';
+      const tint = stone.tints[k % stone.tints.length]!, top = parapet + h * (1 - k * 0.04), skip = c.lod === 2 ? 'btlr' : 'b';
       c.mat(stone.mat, tint).uvScale(stone.uv ?? 1).box(pitch + 0.03, parapet + 0.5, t, { y: -0.5, z: t / 2, skip });
       c.box(w, top - parapet, t * 0.98, { y: parapet, z: t / 2, skip, taper: c.detail ? [0.96, 0.94] : undefined });
       if (c.lod === 2) return;

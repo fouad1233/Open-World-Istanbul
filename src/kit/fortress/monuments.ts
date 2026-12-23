@@ -70,7 +70,7 @@ export function walledObelisk(b: ModelBuilderApi, o: { h?: number; fence?: boole
   b.at(0, 0, 0, () => {
     const foot = plinth(b, [[5.6, 0.4], [4.9, 0.4], [4.2, 1.7]], '#bdb5a3'), r = 1.75, shaft = h - foot - 1.6, batter = (r - 0.85) / shaft;
     b.at(0, foot, 0, () => {
-      drawWall(b, { line: new PlanLine(square(r), true), top: () => shaft, style: { ...masonry('hewn'), courses: [{ h: 1.4, mat: 'limestone', tints: ['#b3a78e', '#a59981', '#bcb099', '#978b73'], uv: 0.9 }], bump: 0.05, density: 0.5 }, thickness: 0.8, batter, footing: 0, worn: 0.35, cell: 0.9, seed: 32, hollow: true });
+      drawWall(b, { line: new PlanLine(square(r), true), top: () => shaft, style: { ...masonry('hewn'), courses: [{ h: 1.4, mat: 'limestone', tints: ['#b3a78e', '#a59981', '#bcb099', '#978b73'], uv: 0.9 }], bump: 0.05, density: 0.5 }, thickness: 1.3, batter, footing: 0, worn: 0.25, cell: 0.9, seed: 32, hollow: true });
       b.mat('limestone', '#a59981').at(0, shaft - 0.05, 0, () => void b.roof('pyramid', 1.75, 1.75, 1.65));
       if (b.detail) for (let i = 0; i < 90; i++) {
         // Sockets of the dowels that held the bronze.

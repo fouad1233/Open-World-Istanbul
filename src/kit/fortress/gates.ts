@@ -110,8 +110,8 @@ export function goldenGate(b: ModelBuilderApi, o: GoldenGateOptions = {}): void 
     drawWall(b, spec);
     collideWall(b, spec);
     if (blocked) arches.forEach((a, i) => {
-      // Filled in the Ottoman centuries, set back behind the marble arch; a small gate is left in the middle.
-      const fill = new PlanLine([[a.x + a.w / 2, 0, 1.4], [a.x - a.w / 2, 0, 1.4]]), r = a.w / 2, fillSpec: WallSpec = { line: fill, top: (s) => a.h - r + Math.sqrt(Math.max(0, r * r - (s - r) ** 2)) + 0.05, style: masonry('ottoman'), thickness: 1.2, worn: 0.25, seed: 30 + i, openings: i === 0 ? [{ s: r, y: -0.05, w: 2.6, h: 3.6, kind: 'through', ring: 0.5 }] : [] };
+      // Filled in the Ottoman centuries, set back behind the marble arch, its corners hidden in the old wall; a small gate is left in the middle.
+      const fill = new PlanLine([[a.x + a.w / 2, 0, 1.4], [a.x - a.w / 2, 0, 1.4]]), r = a.w / 2, fillSpec: WallSpec = { line: fill, top: () => a.h + 0.1, style: masonry('ottoman'), thickness: 1.2, worn: 0.25, seed: 30 + i, openings: i === 0 ? [{ s: r, y: -0.05, w: 2.6, h: 3.6, kind: 'through', ring: 0.5 }] : [] };
       drawWall(b, fillSpec);
       collideWall(b, fillSpec);
       if (i === 0) b.at(0, 0, 1.7, () => gateLeaves(b, 2.6, 3.5, { arched: true, open: 0.9 }));

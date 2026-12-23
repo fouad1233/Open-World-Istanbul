@@ -48,7 +48,8 @@ export interface WallSpec {
 }
 
 interface Batch { mat: string; tint: string; ao: number; p: number[]; n: number[]; uv: number[]; i: number[] }
-interface Column { s: number; before: LinePoint; after: LinePoint; /** May be shifted from course to course, so that patches interlock. */ loose: boolean }
+interface Column { s: number; before: LinePoint; after: LinePoint; /** How far the joint may move from course to course, so that stones interlock. 0 = fixed. */ slack: number }
+/** A corner of a patch. */
 interface Node { p: Vec3; n: Vec3; s: number }
 interface Row { y0: number; y1: number; course: Course; id: number }
 
@@ -98,7 +99,11 @@ export function drawWall(b: ModelBuilderApi, w: WallSpec): void {
     d += calm * style.bump * 2 * (noise(s / 2.3, y / 1.9, seed) + 0.5 * noise(s / 0.9, y / 0.8, seed + 1) - 0.75);
     return d - 0.34 * calm * fallen(s, y);
   };
-  const fallen = (s: number, y: number): number => (worn <= 0 ? 0 : smoothstep(0.86 - worn * 0.42, 0.95 - worn * 0.42, noise(s / 5.5, (y - datum) / 3.4, seed + 2) * 0.78 + noise(s / 1.5, y / 1.3, seed + 3) * 0.22));
+  const edge = 0.86 - worn * 0.42;
+  const fallen = (s: number, y: number): number => {
+    const large = worn <= 0 ? 0 : noise(s / 5.5, (y - datum) / 3.4, seed + 2) * 0.78;
+    return large + 0.22 < edge ? 0 : smoothstep(edge, edge + 0.09, large + noise(s / 1.5, y / 1.3, seed + 3) * 0.22);
+  };
   const ground = columns.map((c) => c.before.y - footing), crest = columns.map((c) => Math.max(top(c.s), c.before.y - footing));
   const rows = rowsOf(style, datum, Math.min(...ground), Math.max(...crest), lod);
   const coarse = lod === 0 ? rowsOf(style, datum, Math.min(...ground), Math.max(...crest), 1) : rows;
@@ -112,23 +117,24 @@ export function drawWall(b: ModelBuilderApi, w: WallSpec): void {
     return [p.nx - p.tx * ds, -dy, p.nz - p.tz * ds];
   };
 
-  // A corner of a patch; neighbours share it.
-  const nodes = new Map<number, Node>();
-  const node = (i: number, side: 0 | 1, y: number, row: number, free: boolean): Node => {
-    const key = (i * 2 + side) * 1e7 + Math.round((y - datum + 500) * 1000), known = nodes.get(key);
-    if (known) return known;
-    const c = columns[i]!, moved = free && c.loose, s = moved ? c.s + cell * 0.7 * (hash2(i, row, seed + 9) - 0.5) : c.s, p = moved ? line.at(s) : side ? c.after : c.before;
-    const made = { p: place(p, out(s, y), y), n: normal(p, s, y), s };
-    nodes.set(key, made);
-    return made;
+  // Upright joints move from course to course; not where the facing has fallen, there the courses must meet exactly.
+  const joint = (i: number, r: Row): number => {
+    const c = columns[i]!;
+    if (lod > 0 || !c.slack || worn > 0 && noise(c.s / 5.5, ((r.y0 + r.y1) / 2 - datum) / 3.4, seed + 2) * 0.78 + 0.22 > edge) return c.s;
+    return c.s + c.slack * (2 * hash2(i, r.id, seed + 9) - 1);
+  };
+  const corner = (i: number, side: 0 | 1, s: number, y: number, back: number): Node => {
+    const c = columns[i]!, p = s !== c.s ? line.at(s) : side ? c.after : c.before;
+    return { p: place(p, out(s, y) - back, y), n: normal(p, s, y), s };
   };
 
   const face = (inner: boolean): void => {
     for (let i = 0; i + 1 < columns.length; i++) {
       const [A, B] = [columns[i]!, columns[i + 1]!], mid = (A.s + B.s) / 2;
       for (const [la, lb, ha, hb] of spans(reach, A.s, B.s, mid, [ground[i]!, ground[i + 1]!, crest[i]!, crest[i + 1]!], inner)) for (const r of inner ? coarse : rows) {
-        const y00 = clamp(inner ? r.y0 : wave(A.s, r.id, r.y0), la, ha), y01 = clamp(inner ? r.y1 : wave(A.s, r.id + 1, r.y1), la, ha);
-        const y10 = clamp(inner ? r.y0 : wave(B.s, r.id, r.y0), lb, hb), y11 = clamp(inner ? r.y1 : wave(B.s, r.id + 1, r.y1), lb, hb);
+        const sa = inner ? A.s : joint(i, r), sb = inner ? B.s : joint(i + 1, r);
+        const y00 = clamp(inner ? r.y0 : wave(sa, r.id, r.y0), la, ha), y01 = clamp(inner ? r.y1 : wave(sa, r.id + 1, r.y1), la, ha);
+        const y10 = clamp(inner ? r.y0 : wave(sb, r.id, r.y0), lb, hb), y11 = clamp(inner ? r.y1 : wave(sb, r.id + 1, r.y1), lb, hb);
         if (y01 - y00 < 1e-3 && y11 - y10 < 1e-3) continue;
         const y = (y00 + y01 + y10 + y11) / 4, foot = y - (A.before.y + B.before.y) / 2;
         const gone = !inner && lod === 0 && fallen(mid, y) > 0.5, course = gone ? style.core : r.course;
@@ -141,7 +147,10 @@ export function drawWall(b: ModelBuilderApi, w: WallSpec): void {
           const n: Vec3 = [-A.after.nx, 0, -A.after.nz], m: Vec3 = [-B.before.nx, 0, -B.before.nz];
           batches.quad(course, tint, ao, [place(B.before, -thickness, y10), place(A.after, -thickness, y00), place(A.after, -thickness, y01), place(B.before, -thickness, y11)], [m, n, n, m], [uv[1], uv[0], uv[3], uv[2]]);
         } else {
-          const q = [node(i, 1, y00, r.id, y00 > la && y00 < ha), node(i + 1, 0, y10, r.id, y10 > lb && y10 < hb), node(i + 1, 0, y11, r.id + 1, y11 > lb && y11 < hb), node(i, 1, y01, r.id + 1, y01 > la && y01 < ha)];
+          // Along openings and the crest a patch keeps to its column. The foot of every course tucks in behind the head of the one below.
+          const tuck = lod === 0 && !gone ? 0.03 : 0, free = (s: number, own: number, y: number, l: number, h: number): number => (y > l + 1e-3 && y < h - 1e-3 ? s : own);
+          const low = (y: number, l: number, h: number): number => (tuck && y > l + 0.1 && y < h ? tuck : 0), da = low(y00, la, ha), db = low(y10, lb, hb);
+          const q = [corner(i, 1, free(sa, A.s, y00, la, ha), y00 - da, da), corner(i + 1, 0, free(sb, B.s, y10, lb, hb), y10 - db, db), corner(i + 1, 0, free(sb, B.s, y11, lb, hb), y11, 0), corner(i, 1, free(sa, A.s, y01, la, ha), y01, 0)];
           batches.quad(course, tint, ao, q.map((c) => c.p), q.map((c) => c.n), q.map((c, k) => [c.s, uv[k]![1]] as const));
         }
       }
@@ -190,10 +199,12 @@ function columnsOf(line: PlanLine, cell: number, holes: ReadonlyArray<WallOpenin
     }
   }
   const all = [...marks].sort((p, q) => p - q).filter((s, i, q) => i === 0 || s - q[i - 1]! > 1e-4);
-  return all.map((s) => {
+  return all.map((s, i) => {
     const seam = line.closed && (s < 1e-6 || s > line.length - 1e-6);
     const before = line.at(seam ? line.length : s, -1), after = line.at(seam ? 0 : s, 1), sharp = before.nx * after.nx + before.nz * after.nz < 0.999;
-    return { s, before, after, loose: !sharp && !seam && s > 0.01 && s < line.length - 0.01 && !fixed.has(s) };
+    // Never past the middle to a neighbour, or patches would fold over.
+    const slack = sharp || seam || i === 0 || i === all.length - 1 || fixed.has(s) ? 0 : 0.42 * Math.min(s - all[i - 1]!, all[i + 1]! - s);
+    return { s, before, after, slack };
   });
 }
 

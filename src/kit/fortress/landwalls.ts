@@ -118,11 +118,11 @@ export function vegetableBeds(b: ModelBuilderApi, o: { w?: number; d?: number; c
   }
   if (!b.detail) return;
   const places: Array<{ x: number; y: number; z: number; ry: number; s: number }> = [];
-  for (let i = 0; i < beds; i++) for (const side of [-1, 1]) for (let z = -d / 2 + 0.4; z < d / 2 - 0.2; z += 0.55) places.push({ x: (i - (beds - 1) / 2) * pitch + side * pitch * 0.18, y: 0.18, z: z + side * 0.12, ry: b.random(0, 6), s: b.random(0.8, 1.2) });
+  for (let i = 0; i < beds; i++) for (const side of [-1, 1]) for (let z = -d / 2 + 0.4; z < d / 2 - 0.2; z += 0.7) places.push({ x: (i - (beds - 1) / 2) * pitch + side * pitch * 0.18, y: 0.18, z: z + side * 0.12, ry: b.random(0, 6), s: b.random(0.8, 1.2) });
   b.instances(places, (c) => {
     c.mat('hedge', color).uvScale(2);
-    const outline: Vec2[] = [[r * 0.4, 0], [r * 1.15, h * 0.6], [r * 0.5, h], [0, h * 0.85]];
-    c.lathe(outline, { segments: 6, flat: true });
+    const outline: Vec2[] = [[r * 0.4, 0], [r * 1.2, h * 0.65], [0, h]];
+    c.lathe(outline, { segments: 5, flat: true });
   });
 }
 

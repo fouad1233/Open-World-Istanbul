@@ -33,12 +33,12 @@ const brick: Course = { h: 0.5, mat: 'brick-old', tints: BRICK, uv: 1.05 };
 export const MASONRY = {
   /** Theodosian land walls: small squared limestone, bands of five rows of brick through the whole core. */
   theodosian: {
-    courses: [{ h: 2.1, mat: 'limestone', tints: BYZANTINE_STONE, uv: 1.25 }, brick],
+    courses: [{ h: 2.55, mat: 'limestone', tints: BYZANTINE_STONE, uv: 1.4 }, brick],
     core: rubble('#8d8069'), far: { h: 1, mat: 'brick-byzantine', tints: ['#ab9479'] }, arch: { ...brick, tints: BRICK.slice(0, 2) }, bump: 0.05, blocks: BYZANTINE_STONE, density: 0.16,
   },
   /** Walls restored in the 1980s: the same pattern, clean and even. */
   restored: {
-    courses: [{ h: 1.7, mat: 'limestone', tints: ['#bfb59f', '#b9ae98', '#c4baa5'], uv: 1.2 }, { h: 0.5, mat: 'brick', tints: ['#a8674e', '#a2624a'] }],
+    courses: [{ h: 2.4, mat: 'limestone', tints: ['#bfb59f', '#b9ae98', '#c4baa5'], uv: 1.4 }, { h: 0.45, mat: 'brick', tints: ['#a87059', '#a06a54'] }],
     core: rubble('#a09279'), far: { h: 1, mat: 'brick-byzantine', tints: ['#c0a68a'] }, arch: { h: 1, mat: 'brick', tints: ['#a96148'] }, bump: 0.012, blocks: ['#d3cab6', '#c4b9a1'], density: 0.05,
   },
   /** Sea walls: patched with whatever was at hand, dark and wet at the foot. */

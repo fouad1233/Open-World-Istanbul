@@ -123,7 +123,7 @@ export interface GreatTowerOptions {
 
 /** Great round or many-sided tower of Rumeli Hisarı and Anadolu Hisarı: massive drum, wall walk with battlements, narrower drums stepping back above. */
 export function greatTower(b: ModelBuilderApi, o: GreatTowerOptions = {}): void {
-  const { r = 11.9, h = 21, decay = 0, batter = 0.02, windows = 5, seed = Math.round(r * 10) } = o, style = o.style ?? 'ottoman', look = masonry(style), stages: KeepStage[] = [{ r, h }, ...(o.stages ?? [{ r: r * 0.62, h: 7 }])], sides = o.sides ?? (b.lod === 2 ? 14 : 36);
+  const { r = 11.9, h = 21, decay = 0, batter = 0.02, windows = 5, seed = Math.round(r * 10) } = o, style = o.style ?? 'ottoman', look = masonry(style), stages: KeepStage[] = [{ r, h }, ...(o.stages ?? [{ r: r * 0.62, h: 7 }])], sides = o.sides ?? [36, 24, 14][b.lod]!;
   let y = 0;
   stages.forEach((stage, i) => {
     const path = polygonOutline(sides, stage.r).map(([x, z]): Vec3 => [x, 0, z]), line = new PlanLine(path, true), last = i === stages.length - 1, lean = i ? 0.004 : batter;

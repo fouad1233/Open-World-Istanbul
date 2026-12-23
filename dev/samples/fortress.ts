@@ -81,8 +81,8 @@ export function castle(b: ModelBuilderApi): void {
   terrain(b, ground, 90, -50, 75);
 }
 
-/** Underground hall. Look at it with `--views eye-front`. */
-export const cistern: Draw = (b) => f.cistern(b);
+/** Underground hall, its walls left out so that one can look in: `--views eye-front`. */
+export const cistern: Draw = (b) => f.cistern(b, { walls: false });
 export const galata: Draw = (b) => f.genoeseTower(b);
 export const maiden: Draw = (b) => f.isletTower(b);
 export const aqueduct: Draw = (b) => f.valensAqueduct(b, { length: 154, ivy: 0.15 });
