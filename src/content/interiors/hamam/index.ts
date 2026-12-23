@@ -97,7 +97,7 @@ export default {
     b.mat('marble-grey', '#8f897c').ring(8, 2.4, (c) => c.box(1.98, 0.006, 0.12, { skip: 'b' }));
     for (const x of [-1, 1]) for (const z of [-1, 1]) b.at(x * 3.75, H - 0.02, z * 3.75, (c) => lantern(c, 0.5));
     // Daylight falls through the stars.
-    b.light([0, H + 1.7, 0], { color: '#d6ebff', intensity: 13, range: 9.5, when: 'always' }).light([0, 2.3, 0], { color: '#ffe2bd', intensity: 3, range: 6, when: 'always' });
+    b.light([0, H + 1.7, 0], { color: '#d6ebff', intensity: 18, range: 9.5, when: 'always' }).light([0, 2.3, 0], { color: '#ffe2bd', intensity: 3, range: 6, when: 'always' });
 
     const f = (name: string, x: number, y: number, z: number, yaw = 0): void => void b.anchor(`fixture.${name}`, [x, y, z], yaw);
     f('door', 0, 0, N + 0.02, NORTH);

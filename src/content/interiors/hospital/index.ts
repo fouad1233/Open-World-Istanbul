@@ -113,7 +113,7 @@ export default {
     // Light panels in the ceiling.
     for (const x of [-3, 0.6]) for (const z of [-3.7, -0.4, 2.9]) {
       b.at(x, H, z, (c) => c.mat('metal-painted', '#e6eaeb').box(1.24, 0.03, 0.64, { y: -0.03 }).mat('led-white', '#f4fbff').box(1.16, 0.006, 0.56, { y: -0.036 }));
-      b.light([x, H - 0.35, z], { color: '#eef7fb', intensity: 4.4, range: 6, when: 'always' });
+      b.light([x, H - 0.35, z], { color: '#eef7fb', intensity: 6.5, range: 6.5, when: 'always' });
     }
     // Hospital grid in the ceiling.
     b.mat('metal-painted', '#dfe5e4');
