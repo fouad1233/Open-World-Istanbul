@@ -18,6 +18,8 @@ export interface DroppedItem {
 export interface WorldItemService {
   /** Falls, comes to rest and can be picked up. */
   drop(item: DroppedItem): Unsubscribe;
+  /** Takes an item of the backpack into the hand; the player then aims and throws it. False when there is none. */
+  prepareThrow?(item: string): boolean;
 }
 
 declare module '../services.ts' {
@@ -28,5 +30,7 @@ declare module '../events.ts' {
   interface GameEventMap {
     /** The player put something into a bin (`tidy`) or on the street. */
     'litter:thrown': { item: string; tidy: boolean; position: Vec3 };
+    /** The player picked something up from the ground. */
+    'litter:picked': { item: string; count: number };
   }
 }

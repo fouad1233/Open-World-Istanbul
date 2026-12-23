@@ -14,7 +14,9 @@ export type SpotKind =
 
 export interface WorldSpot {
   kind: SpotKind;
+  /** Seats, beds and walls to lean on: middle of the surface that carries the body. Everything else: the ground where somebody stands. */
   position: Vec3;
+  /** Direction the body looks to. */
   yaw: number;
   /** How a body uses it: `sit`, `sit-tea`, `lean`... */
   pose?: AnimationId;
@@ -34,6 +36,15 @@ export interface SpotService {
   /** One body per spot. Null when it is taken; call the result to stand up. */
   claim(spot: WorldSpot, who: EntityRef): Unsubscribe | null;
   isFree(spot: WorldSpot): boolean;
+  /** Where the spot is right now in the world, also when it rides on a ferry. Writes into `out` and returns it. */
+  place?(spot: WorldSpot, out: SpotPlace): SpotPlace;
+}
+
+export interface SpotPlace {
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
 }
 
 declare module '../services.ts' {
