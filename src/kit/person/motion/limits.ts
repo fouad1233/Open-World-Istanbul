@@ -1,7 +1,7 @@
 /** What human joints can do. Tests hold every clip against this table; live IK uses the same numbers for head and chest. */
 import { BONES, type BoneName } from '../skeleton.ts';
 import type { Pose } from './pose.ts';
-import { DEG, limbAngles, qBetween, qLocal, qRotate, trunkAngles } from './quat.ts';
+import { DEG, limbAngles, qBetween, qLocal, qRotate, trunkAngles, type Floats } from './quat.ts';
 
 type Range = readonly [min: number, max: number];
 
@@ -20,6 +20,25 @@ export const LIMITS = {
   head: { turn: [-48, 48], nod: [-38, 44], tilt: [-27, 27] },
   jaw: { open: [-1, 30] },
 } as const satisfies Record<string, Record<string, Range>>;
+
+// A degree inside the range, as frames are interpolated.
+const TURN = (LIMITS.forearm.twist[1] + LIMITS.hand.twist[1] - 2) * DEG;
+const COCK = [(LIMITS.hand.cock[0] + 1) * DEG, (LIMITS.hand.cock[1] - 1) * DEG] as const;
+const BEND = [(LIMITS.hand.bend[0] + 1) * DEG, (LIMITS.hand.bend[1] - 1) * DEG] as const;
+const clamp = (x: number, min: number, max: number): number => (x < min ? min : x > max ? max : x);
+
+/**
+ * Splits the rotation of a hand seen from a forearm that only bends: out = turn about the forearm (shared half and half
+ * by both bones), cock, bend in radians, held inside the range. False = the hand could not have the wanted rotation.
+ */
+export function wristAngles(out: Floats, q: Floats, qi: number, side: 1 | -1): boolean {
+  trunkAngles(out, q, qi);
+  const turn = out[0]!, cock = out[1]!, bend = out[2]!;
+  out[0] = clamp(turn, -TURN, TURN);
+  out[1] = clamp(cock, COCK[0], COCK[1]);
+  out[2] = -side * clamp(-side * bend, BEND[0], BEND[1]);
+  return out[0] === turn && out[1] === cock && Math.abs(out[2] - bend) < 1e-9;
+}
 
 const a = new Float64Array(3), v = new Float64Array(3), q = new Float64Array(8);
 

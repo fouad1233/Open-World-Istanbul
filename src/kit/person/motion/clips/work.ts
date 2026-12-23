@@ -45,17 +45,17 @@ const FOLDED_LOW: Patch = {
 const AT_SIDES: Patch = { arms: { ik: 0, hold: 0, raise: 2, elbow: 10 } };
 const UPRIGHT: Patch = { hips: { y: 0, z: 0, pitch: 1 }, spine: { bend: 0 }, head: { nod: 14, level: 1 }, legs: plant(0.09, 0, { yaw: 3 }) };
 const BOWED: Patch = {
-  hips: { y: 0, z: 0.13, pitch: 68 }, spine: { bend: 20 }, head: { nod: 72, level: 1 }, legs: plant(0.09, 0, { yaw: 3 }),
-  arms: hand(0.1, 0.545, -0.085, { on: 'thigh', point: [0.15, -0.95, -0.15], palm: [0, 0.05, 1], elbow: [0.6, 0, -0.8], curl: 0.3 }),
+  hips: { y: 0, z: 0.13, pitch: 70 }, spine: { bend: 14 }, head: { nod: 74, level: 1 }, legs: plant(0.09, 0, { yaw: 3 }),
+  arms: hand(0.1, 0.52, -0.085, { on: 'thigh', point: [0.1, -0.95, -0.15], palm: [0, 0.05, 1], elbow: [0.9, 0, 0.3], curl: 0.3 }),
 };
-const KNEEL_FEET = plant(0.09, -0.02, { yaw: 2, pitch: -84, kneeUp: 0 });
+const KNEEL_FEET = plant(0.09, 0, { yaw: 2, pitch: -80, kneeUp: -2 });
 const PROSTRATE: Patch = {
-  hips: { tall: 0, y: -0.46, z: -0.35, pitch: 84 }, spine: { bend: 38 }, head: { nod: 6, level: 0 }, legs: KNEEL_FEET,
-  arms: hand(0.2, 0.03, -0.86, { point: [-0.08, -0.05, -1], palm: [0, -1, 0], elbow: [0.85, 0.35, 0.2], curl: 0.02, thumb: 0 }),
+  hips: { tall: 0, y: -0.46, z: -0.53, pitch: 88 }, spine: { bend: 44 }, head: { nod: 4, level: 0 }, legs: KNEEL_FEET,
+  arms: hand(0.2, 0.03, -1.0, { point: [-0.08, -0.05, -1], palm: [0, -1, 0], elbow: [0.85, 0.35, 0.2], curl: 0.02, thumb: 0 }),
 };
 const SITTING: Patch = {
-  hips: { tall: 0, y: -0.665, z: -0.085, pitch: -4 }, spine: { bend: 9 }, head: { nod: 16, level: 1 }, legs: KNEEL_FEET,
-  arms: hand(0.09, 0.62, -0.1, { on: 'thigh', point: [-0.1, -0.98, 0], palm: [0, 0, 1], elbow: [0.6, -0.5, 0.6], curl: 0.1 }),
+  hips: { tall: 0, y: -0.585, z: -0.265, pitch: -4 }, spine: { bend: 9 }, head: { nod: 16, level: 1 }, legs: { ...KNEEL_FEET, kneeUp: -0.8 },
+  arms: hand(0.09, 0.7, -0.1, { on: 'thigh', point: [-0.1, -0.98, 0], palm: [0, 0, 1], elbow: [0.6, -0.5, 0.6], curl: 0.1 }),
 };
 const rakat = keyed(26, [
   [0, { ...UPRIGHT, ...FOLDED_LOW, hips: { ...UPRIGHT.hips, tall: 1 } }],
@@ -64,15 +64,15 @@ const rakat = keyed(26, [
   [10.4, {}],
   [12, { ...UPRIGHT, ...AT_SIDES }],
   [12.8, {}],
-  [13.9, { hips: { tall: 0.4, y: -0.42, z: -0.02, pitch: 26 }, spine: { bend: 20 }, legs: { pitch: -56 }, arms: { raise: 24, elbow: 20 } }],
-  [14.9, { hips: { tall: 0, y: -0.47, z: -0.33, pitch: 45 }, spine: { bend: 28 }, head: { level: 0.4 }, legs: KNEEL_FEET, arms: hand(0.2, 0.12, -0.8, { point: [-0.08, -0.1, -1], palm: [0, -1, 0], elbow: [0.8, 0.1, 0.5], curl: 0.05, thumb: 0 }) }],
+  [13.9, { hips: { tall: 0, y: -0.3, z: -0.12, pitch: 26 }, spine: { bend: 20 }, legs: { pitch: -52 }, arms: { raise: 24, elbow: 20 } }],
+  [14.9, { hips: { tall: 0, y: -0.45, z: -0.5, pitch: 45 }, spine: { bend: 28 }, head: { level: 0.4 }, legs: KNEEL_FEET, arms: hand(0.2, 0.14, -0.96, { point: [-0.08, -0.1, -1], palm: [0, -1, 0], elbow: [0.8, 0.1, 0.5], curl: 0.05, thumb: 0 }) }],
   [15.9, PROSTRATE],
   [18.0, {}],
   [19.4, SITTING],
   [20.6, {}],
   [21.8, PROSTRATE],
   [23.3, {}],
-  [24.4, { hips: { tall: 0, y: -0.52, z: -0.1, pitch: 30 }, spine: { bend: 26 }, head: { level: 0.7, nod: 12 }, legs: { pitch: -62 }, arms: hand(0.12, 0.5, -0.09, { on: 'thigh', point: [0, -0.98, 0], palm: [0, 0, 1], elbow: [0.6, -0.3, 0.7], curl: 0.2 }) }],
+  [24.4, { hips: { tall: 0, y: -0.44, z: -0.16, pitch: 38 }, spine: { bend: 26 }, head: { level: 0.7, nod: 12 }, legs: { pitch: -52, kneeUp: 0 }, arms: hand(0.12, 0.5, -0.09, { on: 'thigh', point: [0, -0.98, 0], palm: [0, 0, 1], elbow: [0.6, -0.3, 0.7], curl: 0.2 }) }],
   [25.2, { hips: { tall: 0.8, y: -0.1, z: 0.01, pitch: 14 }, spine: { bend: 10 }, head: { level: 1 }, legs: plant(0.09, 0, { yaw: 3 }), arms: { ik: 0, hold: 0 } }],
 ], { loop: true });
 
@@ -126,7 +126,7 @@ export const WORK = {
         legL: plant(0.15, -0.12, { yaw: 8 }), legR: plant(0.15, 0.14, { yaw: 18, pitch: -7 - 7 * s }),
       });
       const low: V3 = [0.34 * s - 0.05, 0.03 + lift, -0.72 - 0.05 * walk], high: V3 = [0.12 + 0.05 * s, 1.42, -0.22];
-      onStick(c, low, high, 0.9, 0.6, { elbow: [0.75, -0.6, 0.2] });
+      onStick(c, low, high, 0.9, 0.63, { elbow: [0.75, -0.6, 0.2] });
     },
   },
   cook: {
@@ -153,7 +153,7 @@ export const WORK = {
       apply(c, {
         ...FEET, hips: { pitch: 2, yaw: 8 }, spine: { bend: 2 + 9 * down, turn: 6, side: -4 * down }, head: { nod: 8 + 14 * down },
         armR: gripOn(0.05, 1.5 - 0.46 * down, -0.42 + out, [-0.25, 0.55, 0.8], [-0.75, -0.5, -0.1], { on: 'chest', elbow: [0.85, -0.45, 0.2] }),
-        armL: hand(0.0, 0.98, -0.42, { point: [-0.5, 0.05, -0.85], palm: [-0.1, 1, 0], elbow: [0.6, -0.75, 0.3], curl: 0.3, thumb: 0.1 }),
+        armL: hand(0.1, 0.99, -0.35, { point: [-0.5, 0.05, -0.85], palm: [-0.1, 1, 0], elbow: [0.6, -0.75, 0.3], curl: 0.3, thumb: 0.1 }),
       });
       weight(c, -0.8, 0.8);
       breathe(c, u, 1);
@@ -183,7 +183,7 @@ export const WORK = {
   'push-cart.wait': {
     seconds: 9, loop: true, fps: 12,
     author: (c, u) => {
-      apply(c, { ...FEET, ...HANDLE, hips: { pitch: 5, z: 0.02 }, spine: { bend: 9 }, head: { nod: 4 } });
+      apply(c, { ...FEET, ...HANDLE, hips: { pitch: 6, z: 0 }, spine: { bend: 11 }, head: { nod: 4 } });
       weight(c, shifting(u), 0.8);
       breathe(c, u, 3);
       sway(c, u, 0.5);
@@ -226,9 +226,9 @@ export const WORK = {
     author: (c, u) => {
       const k = (u * 3) % 1, along = k < 0.65 ? ramp(k, 0, 0.65) : 1 - ramp(k, 0.65, 1), up = k < 0.65 ? 0 : 0.09 * Math.sin((Math.PI * (k - 0.65)) / 0.35);
       apply(c, {
-        hips: { tall: 0, y: -0.555, z: 0.12, pitch: 14 }, spine: { bend: 34, turn: 8, side: -5 }, head: { nod: 27, turn: -6, tilt: 5 * wave(u, 1) },
+        hips: { tall: 0, y: -0.555, z: 0.12, pitch: 14 }, spine: { bend: 38, turn: 14, side: -5 }, head: { nod: 27, turn: -6, tilt: 5 * wave(u, 1) },
         legL: plant(0.14, -0.14, { yaw: 14, kneeOut: 0.2 }), legR: plant(0.13, 0.13, { yaw: 18, pitch: -46, kneeOut: 0.25 }),
-        armR: hand(-0.12 + 0.3 * along, 0.24 + up + 0.03 * bump(k, 0.05, 0.5), -0.52 + 0.03 * along, { point: [-0.75, -0.2, -0.62], palm: [0, -1, 0.1], elbow: [0.7, -0.4, 0.3], curl: 0.22 + 0.2 * along, thumb: 0.2 }),
+        armR: hand(-0.05 + 0.27 * along, 0.24 + up + 0.03 * bump(k, 0.05, 0.5), -0.52 + 0.03 * along, { point: [-0.75, -0.2, -0.62], palm: [0, -1, 0.1], elbow: [0.7, -0.4, 0.3], curl: 0.22 + 0.2 * along, thumb: 0.2 }),
         armL: hand(0.05, 0.56, -0.1, { on: 'thigh', point: [-0.5, -0.8, 0], palm: [0, 0, 1], elbow: [0.8, -0.3, 0.3], curl: 0.4 }),
       });
       breathe(c, u, 1);

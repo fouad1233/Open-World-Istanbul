@@ -1,5 +1,6 @@
 /** Definition, baking and sampling of clips. */
 import { stand, type Controls } from './controls.ts';
+import { keepAbove } from './ik.ts';
 import { createPose, lerpPose, POSE_SIZE, ROOT, type Pose } from './pose.ts';
 import { soleHeights, type Rig } from './rig.ts';
 import { Solver } from './solve.ts';
@@ -22,6 +23,8 @@ export interface ClipDef {
   steps?: readonly Step[];
   /** Height of the seat above the model origin, metres on the reference body. Put the origin that far below the real seat. */
   seat?: number;
+  /** Bodies that fall and lie: feet and hands that would sink into the ground are lifted onto it. */
+  floor?: boolean;
   /** Frames per second of the table; slow clips need few. */
   fps?: number;
   /** Clip to continue with after a clip that does not loop. */
@@ -62,6 +65,7 @@ export function bakeClip(id: string, def: ClipDef, rig: Rig): Clip {
       const c = f ? stand() : start;
       def.author(c, f / frames, rig);
       solver.solve(c, pose);
+      if (def.floor) keepAbove(pose, rig);
       data.set(pose, row);
     }
     // Neighbouring rows stay in one hemisphere.

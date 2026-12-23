@@ -80,17 +80,24 @@ export function targetMiss(def: ClipDef, rig: Rig): { cm: number; at: number; wh
   return worst;
 }
 
-export function lowestSole(clip: Clip, rig: Rig): number {
-  const pose = createPose(), points = new Float64Array(9);
-  let low = Infinity;
+/** Thickness of the reference body around joints that may touch the ground. */
+const FLESH = { hips: 0.09, chest: 0.1, head: 0.05, 'forearm.l': 0.035, 'forearm.r': 0.035, 'hand.l': 0.02, 'hand.r': 0.02, 'shin.l': 0.045, 'shin.r': 0.045 } as const;
+
+/** Deepest point of soles and body: height over the ground in centimetres, negative = sunk in. */
+export function lowest(clip: Clip, rig: Rig): { cm: number; at: number; what: string } {
+  const pose = createPose(), points = new Float64Array(9), worst = { cm: Infinity, at: 0, what: '' };
+  const see = (height: number, at: number, what: string): void => {
+    if (height * 100 < worst.cm) Object.assign(worst, { cm: height * 100, at, what });
+  };
   for (let i = 0; i <= 200; i++) {
     sampleClip(pose, clip, i / 200);
     for (const side of ['l', 'r'] as const) {
       solePoints(points, pose, rig, side);
-      low = Math.min(low, points[1]!, points[4]!, points[7]!);
+      see(Math.min(points[1]!, points[4]!, points[7]!), i / 200, `sole.${side}`);
     }
+    for (const [bone, radius] of Object.entries(FLESH)) see(P[B[bone as keyof typeof FLESH] * 3 + 1]! - radius * rig.scale, i / 200, bone);
   }
-  return low;
+  return worst;
 }
 
 /** Joints outside their range, one line; empty = none. */

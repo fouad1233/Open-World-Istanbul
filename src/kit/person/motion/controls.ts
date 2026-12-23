@@ -14,6 +14,8 @@ export interface HipsControl {
   tall: number;
   /** Forward tilt, turn to the left, lean to the left. */
   pitch: number; yaw: number; roll: number;
+  /** Turn to the left about the own long axis, for bodies that lie or swim. */
+  spin: number;
 }
 
 export interface SpineControl {
@@ -104,7 +106,7 @@ const plantedLeg = (): LegControl => ({
 /** Standing at ease: the start of every clip. */
 export function stand(): Controls {
   return {
-    hips: { x: 0, y: 0, z: 0, tall: 1, pitch: 2, yaw: 0, roll: 0 },
+    hips: { x: 0, y: 0, z: 0, tall: 1, pitch: 2, yaw: 0, roll: 0, spin: 0 },
     spine: { bend: 0, side: 0, turn: 0 },
     head: { nod: 2, tilt: 0, turn: 0, level: 1, jaw: 0 },
     armL: relaxedArm(), armR: relaxedArm(), legL: plantedLeg(), legR: plantedLeg(),
@@ -131,29 +133,6 @@ export const readField = (c: Controls, [group, field]: readonly [Group, string])
 export const writeField = (c: Controls, [group, field]: readonly [Group, string], v: number): void => {
   (c[group] as unknown as Numbers)[field] = v;
 };
-
-/** Left becomes right. */
-export function mirrorPatch(p: Patch): Patch {
-  const { hips, spine, head, armL, armR, legL, legR, ...both } = p;
-  const flip = <T extends object>(set: T | undefined, ...names: Array<keyof T>): T | undefined => {
-    if (!set) return undefined;
-    const copy = { ...set };
-    for (const n of names) if (typeof copy[n] === 'number') (copy[n] as number) *= -1;
-    return copy;
-  };
-  const out: Patch = { ...both };
-  const put = <K extends keyof Patch>(k: K, v: Patch[K] | undefined): void => {
-    if (v) out[k] = v;
-  };
-  put('hips', flip(hips, 'x', 'yaw', 'roll'));
-  put('spine', flip(spine, 'side', 'turn'));
-  put('head', flip(head, 'tilt', 'turn'));
-  put('armL', armR);
-  put('armR', armL);
-  put('legL', legR);
-  put('legR', legL);
-  return out;
-}
 
 export interface HandOptions {
   /** Direction of the fingers and of the palm: outwards, up, back. */

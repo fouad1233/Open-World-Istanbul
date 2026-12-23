@@ -49,7 +49,10 @@ function onWheel(clock: number): Patch['armL'] {
   });
 }
 
+/** Driver at rest: also the end of getting in. */
 const CAR_SEAT: Patch = { hips: { tall: 0, y: onSeat(CAR), pitch: -21 }, spine: { bend: 11 }, head: { nod: 1 } };
+
+export const DRIVING = { body: CAR_SEAT, legL: plant(0.15, -0.71, { pitch: 22, yaw: 9 }), legR: plant(0.1, -0.74, { pitch: 24, yaw: 5 }), armL: onWheel(24), armR: onWheel(24) } as const;
 
 export const BICYCLE = { seat: 0.95, crank: [0.29, -0.2] as const, arm: 0.17, pedal: 0.115, bars: [0.25, 1.05, -0.62] as const };
 
@@ -129,7 +132,7 @@ export const SIT = {
     author: (c, u) => {
       const turn = 7 * drift(u, 1) + 3 * wave(u, 5);
       apply(c, {
-        ...CAR_SEAT, legL: plant(0.15, -0.71, { pitch: 22, yaw: 9 }), legR: plant(0.1, -0.74, { pitch: 24 + 4 * drift(u, 2), yaw: 5 }),
+        ...CAR_SEAT, legL: DRIVING.legL, legR: { ...DRIVING.legR, pitch: 24 + 4 * drift(u, 2) },
         armL: onWheel(24 - turn), armR: onWheel(24 + turn),
       });
       breathe(c, u, 2);

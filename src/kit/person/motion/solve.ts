@@ -2,17 +2,12 @@
 import { GRIP, B, carried, type Rig } from './rig.ts';
 import { ROOT, type Pose } from './pose.ts';
 import { limb, solveLimb } from './limb.ts';
-import { LIMITS } from './limits.ts';
-import { DEG, limbAngles, qAxis, qFromMatrix, qLimb, qLocal, qMul, qRotate, qSet, qSlerp, qTrunk, trunkAngles } from './quat.ts';
+import { wristAngles } from './limits.ts';
+import { DEG, limbAngles, qAxis, qFromMatrix, qLimb, qLocal, qMul, qRotate, qSet, qSlerp, qTrunk } from './quat.ts';
 import type { ArmControl, Controls, LegControl } from './controls.ts';
 
 /** Bend of the toe joint after which the toe tip becomes the pivot of the push-off. */
 export const TOE_LIMIT = 48;
-/** Turn of the palm that forearm and wrist reach together, bend of the wrist; a degree inside the range, as frames are interpolated. */
-const TURN = (LIMITS.forearm.twist[1] + LIMITS.hand.twist[1] - 2) * DEG;
-const COCK = [(LIMITS.hand.cock[0] + 1) * DEG, (LIMITS.hand.cock[1] - 1) * DEG] as const;
-const BEND = [(LIMITS.hand.bend[0] + 1) * DEG, (LIMITS.hand.bend[1] - 1) * DEG] as const;
-
 const clamp = (v: number, a: number, b: number): number => (v < a ? a : v > b ? b : v);
 const smooth = (a: number, b: number, v: number): number => {
   const t = clamp((v - a) / (b - a), 0, 1);
@@ -59,7 +54,7 @@ export class Solver {
   readonly rig: Rig;
   readonly positions = new Float64Array(26 * 3);
   readonly rotations = new Float64Array(26 * 4);
-  /** How far the last pose missed its hand and foot targets, metres: left arm, right arm, left leg, right leg. */
+  /** How far the last pose missed targets that are fully switched on, metres: left arm, right arm, left leg, right leg. */
   readonly miss = new Float64Array(4);
   readonly #q = new Float64Array(4 * 8);
   readonly #v = new Float64Array(3 * 8);
@@ -76,7 +71,9 @@ export class Solver {
     pose[ROOT] = c.hips.x * k;
     pose[ROOT + 1] = c.hips.y * k;
     pose[ROOT + 2] = c.hips.z * k;
-    qTrunk(q, 0, c.hips.yaw * DEG, -c.hips.pitch * DEG, c.hips.roll * DEG);
+    qTrunk(q, 4, c.hips.yaw * DEG, -c.hips.pitch * DEG, c.hips.roll * DEG);
+    qAxis(q, 8, 0, 1, 0, c.hips.spin * DEG);
+    qMul(q, 0, q, 4, q, 8);
     this.#put(B.hips);
     if (c.hips.tall > 0) pose[ROOT + 1] = pose[ROOT + 1]! + this.#tallest(c) * c.hips.tall;
     for (let i = 0; i < 3; i++) this.positions[i] = rig.rest[i]! + pose[ROOT + i]!;
@@ -173,7 +170,7 @@ export class Solver {
       rz * ty * far - s * l.kneeOut, (rx * tz - rz * tx) * far - l.kneeUp, -rx * ty * far, -1,
     );
     const hinge = limb.hinge;
-    this.miss[s < 0 ? 2 : 3] = limb.miss;
+    this.miss[s < 0 ? 2 : 3] = blend < 1 ? 0 : limb.miss;
     qLocal(q, 8, W, B.hips * 4, q, 4);
     fk();
     qSlerp(q, 0, q, 0, q, 8, blend);
@@ -259,7 +256,7 @@ export class Solver {
         q, 4, R[f]!, R[f + 1]!, R[f + 2]!, R[f + 3]!, R[f + 4]!, R[f + 5]!,
         gx - v[15]! - P[u]!, gy - v[16]! - P[u + 1]!, gz - v[17]! - P[u + 2]!, v[12]!, v[13]!, v[14]!, 1,
       );
-      this.miss[s < 0 ? 0 : 1] = limb.miss;
+      this.miss[s < 0 ? 0 : 1] = blend < 1 ? 0 : limb.miss;
       const elbow = limb.hinge;
       qLocal(q, 0, W, shoulder * 4, q, 4);
       this.#put(upper);
@@ -279,10 +276,8 @@ export class Solver {
         qSlerp(q, 20, q, 16, q, 20, share);
       }
       // The turn of the hand about the forearm is shared by both bones; no wrist goes beyond its range.
-      trunkAngles(v, q, 20);
-      const turn = clamp(v[0]!, -TURN, TURN), cock = clamp(v[1]!, COCK[0], COCK[1]);
-      const bend = -s * clamp(-s * v[2]!, BEND[0], BEND[1]);
-      settled = share >= 1 && turn === v[0] && cock === v[1] && Math.abs(bend - v[2]!) < 1e-9;
+      settled = wristAngles(v, q, 20, s) && share >= 1;
+      const turn = v[0]!, cock = v[1]!, bend = v[2]!;
       this.#forearm(fore, elbow, turn);
       qTrunk(q, 0, turn / 2, cock, bend);
       this.#put(hand);

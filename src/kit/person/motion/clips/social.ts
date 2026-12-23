@@ -142,14 +142,14 @@ export const SOCIAL = {
     author: (c, u) => {
       apply(c, {
         ...FEET, spine: { bend: 2 }, head: { nod: 5, tilt: -7 },
-        armR: hand(0.105, 1.6, -0.035, { on: 'head', point: [-0.12, 0.78, 0.6], palm: [-0.95, -0.05, -0.1], elbow: [0.6, -0.8, -0.2], curl: 0.55, thumb: 0.3 }),
+        armR: hand(0.112, 1.612, -0.05, { on: 'head', point: [-0.12, 0.78, 0.6], palm: [-0.95, -0.05, -0.1], elbow: [0.6, -0.8, -0.2], curl: 0.55, thumb: 0.3 }),
       });
       weight(c, shifting(u), 1);
       breathe(c, u, 3);
       sway(c, u);
       speak(c, u, 26, 2);
       apply(c, { armL: { raise: 12 + 14 * plateau(u, 0.55, 0.62, 0.72, 0.8), elbow: 22 + 58 * plateau(u, 0.55, 0.62, 0.72, 0.8), roll: 10 - 60 * plateau(u, 0.55, 0.62, 0.72, 0.8) } });
-      const side = 26 * plateau(u, 0.1, 0.2, 0.35, 0.45) - 24 * plateau(u, 0.5, 0.6, 0.8, 0.9);
+      const side = 26 * plateau(u, 0.1, 0.2, 0.35, 0.45) - 12 * plateau(u, 0.5, 0.6, 0.8, 0.9);
       c.head.turn += side;
       c.spine.turn += 0.6 * side;
     },
