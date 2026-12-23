@@ -6,7 +6,7 @@ import { classMaterial } from '@kit/render/index.ts';
 import type { VehicleActor } from '../actor.ts';
 import { twoWheeled } from '../body.ts';
 import type { Dent } from '../crashes.ts';
-import { glassOf, restMatrices } from '../model-parts.ts';
+import { restMatrices } from '../model-parts.ts';
 import { bend, blacken, blowOf, type Blow } from './dents.ts';
 import { lampGeometry, lampMaterial, lampState, type LampState } from './lamp-material.ts';
 import { RidingLamps } from './riding-lamps.ts';
@@ -145,9 +145,9 @@ export class NearView {
     own.needsUpdate = true;
   }
 
-  /** Glass that belongs to a node of the model; false = there is none or it is broken already. */
-  breakGlass(node: string): boolean {
-    const pane = this.#v.model.node(glassOf(node));
+  /** `name` = node of the pane; false = there is none or it is broken already. */
+  breakGlass(name: string): boolean {
+    const pane = this.#v.model.node(name);
     if (!pane || this.#hidden.has(pane)) return false;
     pane.visible = false;
     this.#hidden.add(pane);
@@ -172,7 +172,7 @@ export class NearView {
       b.own.setAttribute('color', new BufferAttribute(soot, 4, true));
     }
     if (this.#lampMesh) this.#breakLamps({ x: 0, y: 0, z: 0 }, 1e3);
-    for (const n of this.#model.data.nodes) if (n.meshes.glass) this.breakGlass(n.parent ?? 'root');
+    for (const n of this.#model.data.nodes) if (n.meshes.glass) this.breakGlass(n.name);
   }
 
   mend(): void {

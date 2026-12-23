@@ -3,6 +3,7 @@ import type { GameContext, Lod, PhysicsService, Point3, RenderService } from '@c
 import type { VehicleActor } from '../actor.ts';
 import type { Dent } from '../crashes.ts';
 import { LAMP_COUNT, shine } from '../lamps.ts';
+import { glassOf, type Pane } from '../model-parts.ts';
 import { VehicleModels } from '../models.ts';
 import { turn, unturn } from '../quat.ts';
 import { Beams } from './beams.ts';
@@ -189,8 +190,9 @@ export class Stage {
     const part = this.#partAt(v, d);
     if (d.force > 6 && part && v.doors.strike(part, d.force > 13)) this.#tear(v, p, part, d);
     if (d.force < 5) return;
-    // The pane next to the blow; a hard one takes the windscreen as well.
-    const broken = (part !== null && p.view.breakGlass(part)) || (d.force > 9 && p.view.breakGlass('root'));
+    // The pane of the door that was hit; a hard blow takes the fixed panes of that side as well.
+    const pane: Pane = Math.abs(d.way.z) > 0.5 ? (d.way.z > 0 ? 'glass.front' : 'glass.rear') : d.way.x > 0 ? 'glass.left' : 'glass.right';
+    const door = part !== null && p.view.breakGlass(glassOf(part)), broken = (d.force > 9 && p.view.breakGlass(pane)) || door;
     if (broken) vfx?.burst('glass', this.#world(v, d.at.x, v.def.dimensions.height * 0.75, d.at.z), { scale: 1 });
     if (d.force > 8) vfx?.burst('debris', this.#world(v, d.at.x, d.at.y, d.at.z), { scale: Math.min(1.5, d.force / 14), color: v.colors[0] });
   }
@@ -220,7 +222,7 @@ export class Stage {
 
   breakGlass(v: VehicleActor, node: string | null): void {
     const p = this.#props.get(v), at = node ? v.model.node(node)?.position : undefined;
-    if (!p?.view?.breakGlass(node ?? 'root')) return;
+    if (!p?.view?.breakGlass(node ? glassOf(node) : 'glass.left') && !p?.view?.breakGlass('glass.left')) return;
     this.#ctx.services.tryGet('vfx')?.burst('glass', this.#world(v, at?.x ?? 0, v.def.dimensions.height * 0.72, (at?.z ?? 0) + 0.4), { scale: 0.7 });
   }
 

@@ -7,8 +7,15 @@ import { compose, determinant, identity, multiply, normalMatrix, point, type Mat
 /** Number of a kind = its place in this list; also the channel in the shader. */
 export const LAMP_KINDS: readonly LampKind[] = ['head', 'tail', 'left', 'right', 'reverse', 'siren-a', 'siren-b'];
 
-/** Node that holds the glass of another node: hide it and the window is broken. */
-export const glassOf = (node: string): string => (node === 'root' ? 'glass' : `${node}/glass`);
+/** Node that holds the pane of a door or lid: hide it and the window is broken. */
+export const glassOf = (node: string): string => `${node}/glass`;
+
+/** The fixed panes of the body are four nodes, or one blow would take every window of a bus. */
+export const PANES = ['glass.front', 'glass.rear', 'glass.left', 'glass.right'] as const;
+export type Pane = (typeof PANES)[number];
+
+/** The side a pane looks to, from its normal. */
+const paneAt = (x: number, z: number): Pane => (Math.abs(z) > Math.abs(x) * 0.8 ? (z < 0 ? 'glass.front' : 'glass.rear') : x < 0 ? 'glass.left' : 'glass.right');
 
 export function buildVehicle(def: VehicleDef, lod: Lod, livery?: string): VehicleModel {
   const data = buildModel((b) => def.build(b, { lod, seed: 1, ...(livery ? { livery } : {}) }), { lod, seed: def.id });
@@ -142,7 +149,20 @@ function splitGlass(data: ModelData): void {
     const { glass } = node.meshes;
     if (!glass) continue;
     delete node.meshes.glass;
-    data.nodes.push({ name: glassOf(node.name), parent: node.name, position: [0, 0, 0], rotation: [0, 0, 0], meshes: { glass } });
+    const hang = (name: string, mesh: MeshData): void => void data.nodes.push({ name, parent: node.name, position: [0, 0, 0], rotation: [0, 0, 0], meshes: { glass: mesh } });
+    if (node.name !== 'root') {
+      hang(glassOf(node.name), glass);
+      continue;
+    }
+    const sides = new Map<Pane, number[]>(), { indices: ix, positions: p } = glass;
+    for (let i = 0; i < ix.length; i += 3) {
+      const [a, b, c] = [ix[i]! * 3, ix[i + 1]! * 3, ix[i + 2]! * 3], ux = p[b]! - p[a]!, uy = p[b + 1]! - p[a + 1]!, uz = p[b + 2]! - p[a + 2]!, vx = p[c]! - p[a]!, vy = p[c + 1]! - p[a + 1]!, vz = p[c + 2]! - p[a + 2]!;
+      // Panes have an inner face as well: what counts is on which side of the middle it lies.
+      const nx = Math.abs(uy * vz - uz * vy) * Math.sign(p[a]!), nz = Math.abs(ux * vy - uy * vx) * Math.sign(p[a + 2]!), pane = paneAt(nx, nz), list = sides.get(pane);
+      if (list) list.push(ix[i]!, ix[i + 1]!, ix[i + 2]!);
+      else sides.set(pane, [ix[i]!, ix[i + 1]!, ix[i + 2]!]);
+    }
+    for (const [pane, list] of sides) hang(pane, compact({ ...glass, indices: Uint32Array.from(list) }));
   }
 }
 

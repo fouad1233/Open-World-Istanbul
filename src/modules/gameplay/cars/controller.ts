@@ -187,7 +187,8 @@ export abstract class WheeledController implements VehicleController {
     this.braking = brake > 0.05;
     p.throttle = engineOn ? throttle : 0;
     p.handbrake = clamp(c.handbrake, 0, 1);
-    if (!driver && !engineOn) p.handbrake = 1;
+    // Whoever jumps out does not pull the lever: it rolls on and stops by itself, except on the steepest streets.
+    if (!driver && !engineOn) p.handbrake = Math.abs(v) > 3 ? 0.18 : 1;
     // Standing still it stays where it is, also on the steepest street.
     if (p.throttle < 0.02 && Math.abs(v) < HOLD_SPEED) brake = Math.max(brake, 0.6);
     p.brake = brake;

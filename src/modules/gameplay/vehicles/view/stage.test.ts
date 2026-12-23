@@ -90,7 +90,7 @@ describe('stage', () => {
     yard.run(0.1);
     v.explode();
     yard.run(1);
-    const glass = v.model.node('glass');
+    const glass = v.model.node('glass.front');
     expect(glass?.visible).toBe(false);
     const lamps = drawn(v.model.root).find((m) => m.name === 'lamps')!, [a, b] = lamps.userData.lamps;
     expect(a.length() + b.length()).toBe(0);

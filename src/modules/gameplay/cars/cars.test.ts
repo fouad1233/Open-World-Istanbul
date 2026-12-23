@@ -187,6 +187,15 @@ describe('Istanbul', () => {
     expect(most).toBeLessThan(45);
   });
 
+  it('rolls on without a driver and then stays', () => {
+    const r = drive(SAMPLES.taxi, track(), { speed: 50 / KMH });
+    Object.assign(r.vehicle, { driver: null, engineOn: false });
+    r.step(14);
+    expect(-r.z).toBeGreaterThan(30);
+    expect(-r.z).toBeLessThan(90);
+    expect(r.v).toBeLessThan(0.05);
+  });
+
   it('knows its surfaces', () => {
     const g = (s: SurfaceType, wet = 0, snow = 0, off = 0) => surfaceGrip(SURFACES[s], wet, snow, off);
     expect(g('cobble')).toBeLessThan(g('asphalt'));

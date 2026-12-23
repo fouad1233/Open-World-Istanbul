@@ -158,8 +158,8 @@ export class Crashes {
     v.siren = false;
     this.#blow(v);
     if (v.mode !== 'dynamic') v.mode = 'dynamic';
-    // Up and over, away from where it is heavy.
-    const lift = mass * (4.2 + v.salt * 1.6), arm = turn(v.turn, (v.salt - 0.5) * 1.1, 0, v.def.dimensions.length * 0.12, this.#p);
+    // Up and over, away from where it is heavy. A bus only jumps.
+    const lift = mass * (4.2 + v.salt * 1.6) * Math.min(1, (1700 / mass) ** 0.3), arm = turn(v.turn, (v.salt - 0.5) * 1.1, 0, v.def.dimensions.length * 0.12, this.#p);
     v.body.applyImpulseAtPoint({ x: 0, y: lift, z: 0 }, { x: x + arm.x, y: at.y + arm.y, z: z + arm.z }, true);
     events.emit('vehicle:exploded', { vehicle: v });
     for (const who of [...v.occupants.values()]) {
