@@ -28,6 +28,7 @@ One step per vehicle: read body → pedals and gearbox → rays → springs → 
 | `car-controller.ts` | Stability, catching slides, turning in the air |
 | `bike-controller.ts` | Leaning, wheelies and stoppies with a limit, kickstand |
 | `tracked-controller.ts` | Turns on the spot |
+| `fleet.test.ts` | Every wheeled vehicle in `src/content/vehicles` on the track; prints a table with `npx vitest run src/modules/gameplay/cars/fleet.test.ts --silent=false` |
 | `rig.ts` | Test track in Node with a taxi, super car, bus, scooter, motorcycle, bicycle and bulldozer |
 
 ## How to make a vehicle feel different

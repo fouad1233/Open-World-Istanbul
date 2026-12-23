@@ -125,7 +125,8 @@ export function drive(
   desc.setRotation({ x: Math.sin(angle / 2), y: 0, z: 0, w: Math.cos(angle / 2) });
   desc.setAdditionalMassProperties(p.mass, { x: p.centreOfMass[0], y: p.centreOfMass[1], z: p.centreOfMass[2] }, inertiaOf(p.mass, def.dimensions), { x: 0, y: 0, z: 0, w: 1 });
   const body = world.createRigidBody(desc);
-  world.createCollider(RAPIER.ColliderDesc.convexHull(tub(def))!.setDensity(0).setFriction(0.3), body);
+  const hulls = def.colliders?.flatMap((c) => (c.shape === 'hull' ? [Float32Array.from(c.points)] : [])) ?? [];
+  for (const points of hulls.length ? hulls : [tub(def)]) world.createCollider(RAPIER.ColliderDesc.convexHull(points)!.setDensity(0).setFriction(0.3), body);
   world.timestep = dt;
   const controls: VehicleControls = { throttle: 0, brake: 0, steer: 0, handbrake: 0, pitch: 0, roll: 0, yaw: 0, collective: 0, boost: 0, horn: false };
   const vehicle = { def, body, controls, engineOn: true, driver: { kind: 'player' }, mode: 'dynamic', id: 1 } as unknown as Run['vehicle'];

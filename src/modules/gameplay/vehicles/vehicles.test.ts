@@ -4,9 +4,10 @@ import type { VehicleActor } from './actor.ts';
 import { crashLoss, runOverHarm } from './damage.ts';
 import { shine } from './lamps.ts';
 import { buildVehicle } from './model-parts.ts';
-import { layOn, setTurn, turn, unturn, upright, yawOf } from './quat.ts';
+import { layOn, setTurn, turn, unturn, yawOf } from './quat.ts';
 import { aboutToHit } from './takeover.ts';
 import { bend } from './view/dents.ts';
+import { VehicleSystem } from './system.ts';
 import { openYard, SEDAN, type TestYard } from './yard.ts';
 
 const wall = (z: number) => [{ shape: 'box' as const, center: [0, -1, 0] as Vec3, halfExtents: [3000, 1, 3000] as Vec3 }, { shape: 'box' as const, center: [0, 2, z] as Vec3, halfExtents: [40, 3, 1] as Vec3 }];
@@ -280,26 +281,44 @@ describe('at sea', () => {
 });
 
 describe('sixty vehicles', () => {
-  it('cost little', async () => {
-    const yard = await openYard();
-    const led: VehicleActor[] = [];
+  it('25 led, 6 driven with full physics, 29 parked cost little', async () => {
+    const yard = await openYard(), led: VehicleActor[] = [], driven: VehicleActor[] = [];
     for (let i = 0; i < 60; i++) {
-      const v = await yard.vehicles.spawn('sedan', { position: [(i % 10) * 6, 0, Math.floor(i / 10) * 9], yaw: 0, mode: i < 25 ? 'kinematic' : i < 30 ? 'dynamic' : 'parked' });
+      const v = await yard.vehicles.spawn('sedan', { position: [(i % 10) * 8, 0, Math.floor(i / 10) * 12], yaw: 0, mode: i < 25 ? 'kinematic' : i < 31 ? 'dynamic' : 'parked' });
       if (v.mode === 'kinematic') led.push(v);
+      if (v.mode !== 'dynamic') continue;
+      driven.push(v);
+      yard.vehicles.enter(yard.person('npc'), v, 'driver');
+      // In circles, so that every tyre works.
+      Object.assign(v.controls, { throttle: 0.5, steer: 0.5 });
     }
-    yard.run(1);
-    let t = 0, ms = 0;
-    yard.run(4, () => {
-      t += 1 / 60;
+    let spent = 0;
+    const V = yard.vehicles, samples: number[] = [];
+    const time = (work: () => void): void => {
       const a = performance.now();
-      for (const v of led) v.place([v.position.x, 0, v.position.z - 0.2], 0, [0, 0, -12]);
-      ms += performance.now() - a;
+      work();
+      spent += performance.now() - a;
+    };
+    const { fixedUpdate, postFixedUpdate, update, lateUpdate } = VehicleSystem.prototype;
+    V.fixedUpdate = (dt) => time(() => fixedUpdate.call(V, dt));
+    V.postFixedUpdate = (dt) => time(() => postFixedUpdate.call(V, dt));
+    V.update = (dt) => time(() => update.call(V, dt));
+    V.lateUpdate = (dt) => time(() => lateUpdate.call(V, dt));
+    yard.run(5, () => {
+      samples.push(spent);
+      spent = 0;
+      time(() => led.forEach((v) => v.place([v.position.x, 0, v.position.z - 0.2], 0, [0, 0, -12])));
     });
-    const { step, frame } = yard.vehicles.cost;
-    console.log(`60 vehicles: steps ${step.toFixed(3)} ms, frame ${frame.toFixed(3)} ms, place ${(ms / 240).toFixed(3)} ms`);
-    // Generous: the test machine is shared. The real numbers are in the README.
-    expect(step + frame).toBeLessThan(8);
-    expect(upright(led[0]!.turn)).toBeCloseTo(1, 2);
+    samples.sort((a, b) => a - b);
+    const median = samples[samples.length >> 1]!;
+    console.log(`60 vehicles without pictures: median ${median.toFixed(2)} ms, 90 % below ${samples[Math.floor(samples.length * 0.9)]!.toFixed(2)} ms`);
+    // Or it would be the price of standing still.
+    for (const v of driven) {
+      expect(v.mode).toBe('dynamic');
+      expect(v.speed).toBeGreaterThan(3);
+    }
+    // The median, because on a shared machine the mean measures the neighbours.
+    expect(median).toBeLessThan(2);
     yard.kernel.dispose();
   });
 });
