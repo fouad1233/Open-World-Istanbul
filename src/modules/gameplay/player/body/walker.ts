@@ -405,18 +405,33 @@ export class Walker {
     Object.assign(this.normal, { x: 0, y: 1, z: 0 });
   }
 
+  /** Straight up or down. A wall beside the body is no floor and no ceiling: keeps clear of it and goes on. Returns the floor or ceiling. */
+  #upDown(dy: number): CastHit | null {
+    const p = this.position;
+    for (let i = 0; i < 4 && Math.abs(dy) > 1e-6; i++) {
+      const hit = this.probe.cast(this.shape, p.x, p.y + this.up, p.z, 0, dy, 0, 0);
+      p.y += dy * (hit ? hit.t : 1);
+      if (!hit || Math.abs(hit.ny) > 0.2) return hit;
+      const l = Math.hypot(hit.nx, hit.nz);
+      p.x += (hit.nx / l) * 0.004;
+      p.z += (hit.nz / l) * 0.004;
+      dy *= 1 - hit.t;
+    }
+    return null;
+  }
+
   #fall(dy: number): void {
     const p = this.position, v = this.velocity;
     if (dy > 0) {
-      const roof = this.probe.cast(this.shape, p.x, p.y + this.up, p.z, 0, dy, 0, SKIN);
-      p.y += dy * (roof ? roof.t : 1);
+      const roof = this.#upDown(dy);
       if (roof && roof.ny < -0.3) v.y = 0;
       return;
     }
     if (!this.#findGround(Math.max(-dy, 0.001) + 0.01) || this.#ground.y > p.y + EDGE_HELP) {
       // The ground is out of reach, but the hips may land on something wide.
-      const block = this.probe.cast(this.shape, p.x, p.y + this.up, p.z, 0, dy, 0, SKIN);
-      p.y += dy * (block ? block.t : 1);
+      const y = p.y, block = this.#upDown(dy);
+      // Whoever hangs somewhere does not gather speed meanwhile.
+      v.y *= Math.min(1, (p.y - y) / Math.min(dy, -1e-6));
       if (block && block.ny > 0.2) {
         v.x += block.nx * 0.6;
         v.z += block.nz * 0.6;

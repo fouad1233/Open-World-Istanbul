@@ -85,6 +85,25 @@ describe('boom', () => {
     expect(settle()).toBeCloseTo(3, 1);
   });
 
+  it('keeps its length while the shoulder rubs along a wall', () => {
+    // A thin shell like a house of the map, in every direction: touching it must not count as being stuck in it.
+    for (let k = 0; k < 24; k++) {
+      const a = k * 0.27, side = { x: Math.cos(a), z: -Math.sin(a) }, back = { x: Math.sin(a), y: 0, z: Math.cos(a) };
+      const corner = (u: number, y: number): number[] => [side.x * 0.5 + back.x * u, y, side.z * 0.5 + back.z * u];
+      const wall = world.createCollider(RAPIER.ColliderDesc.trimesh(new Float32Array([corner(-20, -1), corner(20, -1), corner(20, 12), corner(-20, 12)].flat()), new Uint32Array([0, 1, 2, 0, 2, 3])));
+      world.step();
+      boom.reset();
+      let least = Infinity;
+      for (let f = 0; f < 60; f++) {
+        const root = { x: back.x * f * -0.05, y: 1.5, z: back.z * f * -0.05 }, pivot = new Vector3(root.x + side.x * 0.6, 1.6, root.z + side.z * 0.6);
+        boom.pull(root, pivot);
+        least = Math.min(least, boom.solve(pivot, back, 3, DT));
+      }
+      expect(least, `wall ${k}`).toBeGreaterThan(2);
+      world.removeCollider(wall, false);
+    }
+  });
+
   it('pulls a shoulder out of the wall beside it', () => {
     box(1, 2, 0, 1, 6, 10);
     const shoulder = new Vector3(0.45, 1.6, 0);

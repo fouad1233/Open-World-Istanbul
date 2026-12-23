@@ -212,6 +212,28 @@ describe('gaps, ledges and ceilings', () => {
     expect(p.position.y).toBeCloseTo(0, 2);
   });
 
+  it('jumps and falls beside walls of every direction without hanging on them', () => {
+    // Thin shells like the houses of the map: here a step along the wall is easily taken for a hit.
+    for (let k = 0; k < 36; k++) {
+      const s = new TestWorld(), a = (k * 10.3 * Math.PI) / 180, [nx, nz] = [Math.sin(a), Math.cos(a)];
+      s.floor();
+      const corner = (u: number, y: number): number[] => [-nx * 1.5 + nz * u, y, -nz * 1.5 - nx * u];
+      s.world.createCollider(RAPIER.ColliderDesc.trimesh(new Float32Array([corner(-9, -1), corner(9, -1), corner(9, 12), corner(-9, 12)].flat()), new Uint32Array([0, 1, 2, 0, 2, 3])));
+      const w = s.walker(), wish = { x: -nx, z: -nz, speed: 5.2 };
+      s.run(w, 0.6, wish);
+      w.jump(4.6);
+      let top = 0, fastest = 0;
+      s.run(w, 1.3, wish, () => {
+        top = Math.max(top, w.position.y);
+        fastest = Math.min(fastest, w.velocity.y);
+      });
+      expect(top, `wall ${k}`).toBeGreaterThan(0.7); // 4.6 m/s reach 0.72 m in the open.
+      expect(w.grounded, `wall ${k}`).toBe(true);
+      expect(fastest, `wall ${k}`).toBeGreaterThan(-5.5);
+      s.world.free();
+    }
+  });
+
   it('bumps the head and falls back', () => {
     w.floor();
     w.box([0, 2.1 + 0.5, 0], [6, 1, 6]);

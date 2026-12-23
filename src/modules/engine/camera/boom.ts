@@ -12,6 +12,8 @@ const SLIM = 0.34;
 /** Seconds the view waits before it moves out again. */
 const PATIENCE = 0.22;
 const OUT = 4.5, IN = 11;
+/** Metres kept between the pivot and a wall: a ball that touches one would count as stuck in it. */
+const GAP = 0.02;
 
 /**
  * The stick between the player and the camera. A ball as big as the front of the view is moved along it, so the picture
@@ -31,6 +33,7 @@ export class Boom {
   #carrier: EntityRef | null = null;
   #groups = 0;
   #calm = 0;
+  #fresh = true;
 
   constructor(physics: PhysicsService, world: () => WorldService | undefined) {
     this.#physics = physics;
@@ -101,8 +104,12 @@ export class Boom {
 
   /** Moves `to` back towards `from` until nothing is between them. `from` lies inside the body, where it is always free. */
   pull(from: Readonly<Point3>, to: Vector3): boolean {
-    const t = this.#sweep(this.#ball, from, to.x - from.x, to.y - from.y, to.z - from.z);
-    if (t >= 1) return false;
+    const dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z, length = Math.hypot(dx, dy, dz);
+    if (length < 1e-4) return false;
+    // Looks a little further than it goes.
+    const far = 1 + GAP / length, free = this.#sweep(this.#ball, from, dx * far, dy * far, dz * far);
+    if (free >= 1) return false;
+    const t = Math.max(0, free * far - GAP / length);
     to.set(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t, from.z + (to.z - from.z) * t);
     return true;
   }
@@ -113,8 +120,10 @@ export class Boom {
     // A wider ball sees the wall coming, so the view starts to move in before it has to.
     const target = hard < wish ? hard : Math.max(wish * 0.72, this.#free(this.#wide, pivot, back, wish));
     this.#calm = target > this.reach + 0.02 ? this.#calm + dt : 0;
-    if (target < this.reach) this.reach = damp(this.reach, target, IN, dt);
-    else if (this.#calm > PATIENCE || this.reach === 0) this.reach = this.reach === 0 ? target : damp(this.reach, target, OUT, dt);
+    if (this.#fresh) this.reach = target;
+    else if (target < this.reach) this.reach = damp(this.reach, target, IN, dt);
+    else if (this.#calm > PATIENCE) this.reach = damp(this.reach, target, OUT, dt);
+    this.#fresh = false;
     return (this.reach = Math.min(this.reach, hard));
   }
 
@@ -122,6 +131,7 @@ export class Boom {
   reset(): void {
     this.reach = 0;
     this.#calm = 0;
+    this.#fresh = true;
   }
 
   #free(ball: RAPIER.Ball, pivot: Readonly<Point3>, back: Readonly<Point3>, wish: number): number {
