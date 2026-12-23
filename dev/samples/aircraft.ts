@@ -12,3 +12,13 @@ export const cropDuster: Draw = (b) => kit.cropDuster(b);
 export const newsHelicopter: Draw = (b) => kit.newsHelicopter(b);
 export const policeHelicopter: Draw = (b) => kit.policeHelicopter(b);
 export const rescueHelicopter: Draw = (b) => kit.rescueHelicopter(b);
+
+export const narrowBody: Draw = (b) => kit.airliner(b);
+export const wideBody: Draw = (b) => kit.wideBodyAirliner(b);
+export const businessJet: Draw = (b) => kit.businessJet(b);
+export const fighterJet: Draw = (b) => kit.fighterJet(b);
+export const tandemHelicopter: Draw = (b) => kit.tandemHelicopter(b);
+export const gyrocopter: Draw = (b) => kit.gyrocopter(b);
+export const hotAirBalloon: Draw = (b) => kit.hotAirBalloon(b);
+export const paraglider: Draw = (b) => kit.paraglider(b);
+export const cameraDrone: Draw = (b) => kit.cameraDrone(b);

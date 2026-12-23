@@ -6,10 +6,10 @@ import { Wing } from './lifting.ts';
 
 type Draw = (b: ModelBuilderApi) => void;
 
-/** Body turned about the flight axis; profile `[radius, z]` from front to back, outside faces out. */
-export function turned(b: ModelBuilderApi, profile: readonly Vec2[], opts: { segments?: number; flat?: boolean } = {}): void {
+/** Body turned about the flight axis; profile `[radius, z]` from front to back, outside faces out. `open` leaves the ends without a lid. */
+export function turned(b: ModelBuilderApi, profile: readonly Vec2[], opts: { segments?: number; flat?: boolean; open?: boolean } = {}): void {
   // A lathe stands upright: laid on its nose its bottom end looks forwards.
-  b.at({ rx: Math.PI / 2 }, (c) => c.lathe(profile, { segments: opts.segments ?? 24, ...(opts.flat ? { flat: true } : {}) }));
+  b.at({ rx: Math.PI / 2 }, (c) => c.lathe(profile, { segments: opts.segments ?? 24, caps: !opts.open, ...(opts.flat ? { flat: true } : {}) }));
 }
 
 /** Thin ring or disc that looks forwards at `z`. */
@@ -131,10 +131,10 @@ export function radialEngine(b: ModelBuilderApi, r: number, o: { cylinders?: num
 export function ringCowl(b: ModelBuilderApi, r: number, l: number, paint: Paint, o: { back?: number; bumps?: number } = {}): void {
   const back = o.back ?? r * 0.94;
   dip(b, paint);
-  turned(b, [[r * 0.8, l * 0.12], [r * 0.79, l * 0.05], [r * 0.83, 0], [r * 0.9, l * 0.03], [r * 0.97, l * 0.15], [r, l * 0.36], [r * 0.99, l * 0.72], [back, l]], { segments: 32 });
+  turned(b, [[r * 0.8, l * 0.12], [r * 0.79, l * 0.05], [r * 0.83, 0], [r * 0.9, l * 0.03], [r * 0.97, l * 0.15], [r, l * 0.36], [r * 0.99, l * 0.72], [back, l]], { segments: 32, open: true });
   if (!b.detail) return;
   dip(b, 'black').ao(0.5);
-  turned(b, [[back - 0.01, l], [r * 0.95, l * 0.7], [r * 0.95, l * 0.3], [r * 0.8, l * 0.12]], { segments: 32 });
+  turned(b, [[back - 0.01, l], [r * 0.95, l * 0.7], [r * 0.95, l * 0.3], [r * 0.8, l * 0.12]], { segments: 32, open: true });
   b.ao(1);
   if (o.bumps) for (let i = 0; i < o.bumps; i++) dip(b, paint).at({ rz: ((i + 0.5) / o.bumps) * Math.PI * 2 }, (c) => c.at({ y: r * 0.95, z: l * 0.42, s: [0.09, 0.08, l * 0.5] }, (d) => d.sphere(1, { y: -1, segments: 10 })));
 }
@@ -193,12 +193,12 @@ export function turbofan(b: ModelBuilderApi, o: TurbofanOptions): void {
   const { r, length: l, core = true } = o, paint = o.paint ?? 'metal-painted#e9eaea', end = core ? r * 0.8 : r * 0.68;
   dip(b, paint);
   const shell: Vec2[] = [[r * 0.9, l * 0.035], [r * 0.965, l * 0.1], [r, l * 0.26], [r * 0.995, l * 0.45], [r * 0.93, l * 0.75], [end, l]];
-  turned(b, shell, { segments: 36 });
+  turned(b, shell, { segments: 36, open: true });
   dip(b, o.lip ?? 'chrome');
-  turned(b, [[r * 0.8, l * 0.05], [r * 0.785, l * 0.022], [r * 0.81, l * 0.004], [r * 0.835, 0], [r * 0.865, l * 0.008], [r * 0.9, l * 0.035]], { segments: 36 });
+  turned(b, [[r * 0.8, l * 0.05], [r * 0.785, l * 0.022], [r * 0.81, l * 0.004], [r * 0.835, 0], [r * 0.865, l * 0.008], [r * 0.9, l * 0.035]], { segments: 36, open: true });
   if (b.lod === 2) return;
   dip(b, 'metal-painted#8e9499').ao(0.6);
-  turned(b, [[r * 0.82, l * 0.3], [r * 0.81, l * 0.14], [r * 0.8, l * 0.05]], { segments: 36 });
+  turned(b, [[r * 0.82, l * 0.3], [r * 0.81, l * 0.14], [r * 0.8, l * 0.05]], { segments: 36, open: true });
   b.ao(1);
   fan(b, o.fan ?? 'prop', [0, 0, l * 0.26], r * 0.815, b.detail && r > 1 ? 24 : 18);
   dip(b, 'black').ao(0.4);
@@ -209,19 +209,19 @@ export function turbofan(b: ModelBuilderApi, o: TurbofanOptions): void {
     dip(b, 'black').ao(0.4);
     washer(b, r * 0.5, end * 0.985, l * 0.96, 1);
     dip(b, 'metal-painted#a7a19a').ao(1);
-    turned(b, [[r * 0.6, l * 0.93], [r * 0.56, l * 1.08], [r * 0.42, l * 1.26]], { segments: 28 });
+    turned(b, [[r * 0.6, l * 0.93], [r * 0.56, l * 1.08], [r * 0.42, l * 1.26]], { segments: 28, open: true });
     dip(b, 'black');
     washer(b, 0, r * 0.41, l * 1.24, 1);
     dip(b, hot);
-    turned(b, [[r * 0.27, l * 1.2], [r * 0.2, l * 1.3], [0, l * 1.46]], { segments: 18 });
+    turned(b, [[r * 0.27, l * 1.2], [r * 0.2, l * 1.3], [0, l * 1.46]], { segments: 18, open: true });
     if (o.glow) glowRing(b, r * 0.27, r * 0.41, l * 1.235, o.glow);
   } else {
     dip(b, hot).ao(0.6);
-    turned(b, [[end * 0.99, l], [end * 0.92, l * 0.86]], { segments: 28 });
+    turned(b, [[end * 0.99, l], [end * 0.92, l * 0.86]], { segments: 28, open: true });
     b.mat('black').ao(1);
     washer(b, 0, end * 0.93, l * 0.88, 1);
     dip(b, hot);
-    turned(b, [[end * 0.4, l * 0.87], [end * 0.3, l * 0.95], [0, l * 1.06]], { segments: 16 });
+    turned(b, [[end * 0.4, l * 0.87], [end * 0.3, l * 0.95], [0, l * 1.06]], { segments: 16, open: true });
     if (o.glow) glowRing(b, end * 0.4, end * 0.8, l * 0.878, o.glow);
   }
 }
@@ -237,10 +237,10 @@ export function jetNozzle(b: ModelBuilderApi, name: string, at: Vec3, o: { r: nu
   const { r } = o, l = o.length ?? r * 1.5, n = o.petals ?? 16;
   b.at(at[0], at[1], at[2], (c) => {
     dip(c, 'steel#7d7770');
-    turned(c, [[r, 0], [r * 0.98, l * 0.3], [r * 0.9, l * 0.65], [r * 0.76, l]], { segments: c.detail ? n : 12, flat: true });
+    turned(c, [[r, 0], [r * 0.98, l * 0.3], [r * 0.9, l * 0.65], [r * 0.76, l]], { segments: c.detail ? n : 12, flat: true, open: true });
     if (c.lod === 2) return;
     dip(c, 'metal-painted#3b3632').ao(0.7);
-    turned(c, [[r * 0.75, l], [r * 0.84, l * 0.6], [r * 0.7, 0]], { segments: c.detail ? n : 12, flat: true });
+    turned(c, [[r * 0.75, l], [r * 0.84, l * 0.6], [r * 0.7, 0]], { segments: c.detail ? n : 12, flat: true, open: true });
     c.mat('black').ao(1);
     washer(c, 0, r * 0.75, l * 0.1, 1);
     glowRing(c, r * 0.18, r * 0.6, l * 0.105, o.glow ?? 0.9);
@@ -250,9 +250,9 @@ export function jetNozzle(b: ModelBuilderApi, name: string, at: Vec3, o: { r: nu
     }
     hidden(c, `${name}.flame`, [0, 0, l * 0.2], (d) => {
       d.mat('led-amber', '#ffb060');
-      turned(d, [[r * 0.6, 0], [r * 0.66, l * 0.9], [r * 0.45, l * 2.4], [r * 0.2, l * 3.8], [0, l * 4.8]], { segments: 14 });
+      turned(d, [[r * 0.6, 0], [r * 0.66, l * 0.9], [r * 0.45, l * 2.4], [r * 0.2, l * 3.8], [0, l * 4.8]], { segments: 14, open: true });
       d.mat('led-blue', '#7fa0ff');
-      turned(d, [[r * 0.64, 0], [r * 0.7, l * 0.9], [r * 0.6, l * 1.5]], { segments: 14 });
+      turned(d, [[r * 0.64, 0], [r * 0.7, l * 0.9], [r * 0.6, l * 1.5]], { segments: 14, open: true });
     });
   });
 }
@@ -261,11 +261,11 @@ export function jetNozzle(b: ModelBuilderApi, name: string, at: Vec3, o: { r: nu
 export function turboprop(b: ModelBuilderApi, name: string, o: { r: number; length: number; prop: number; blades?: number; paint?: Paint; spinnerPaint?: Paint; tipPaint?: Paint | null }): void {
   const { r, length: l } = o, paint = o.paint ?? 'metal-painted#e9eaea';
   dip(b, paint);
-  b.at({ s: [1, 1.12, 1] }, (c) => turned(c, [[r * 0.52, 0], [r * 0.74, l * 0.06], [r * 0.93, l * 0.18], [r, l * 0.38], [r * 0.93, l * 0.7], [r * 0.5, l * 0.93], [0, l]], { segments: 24 }));
+  b.at({ s: [1, 1.12, 1] }, (c) => turned(c, [[r * 0.52, 0], [r * 0.74, l * 0.06], [r * 0.93, l * 0.18], [r, l * 0.38], [r * 0.93, l * 0.7], [r * 0.5, l * 0.93], [0, l]], { segments: 24, open: true }));
   if (b.lod < 2) {
     b.at({ y: -r * 0.72, z: l * 0.05, s: [1, 0.55, 1] }, (c) => {
       dip(c, paint);
-      turned(c, [[r * 0.34, l * 0.02], [r * 0.36, 0], [r * 0.4, 0], [r * 0.5, l * 0.1], [r * 0.45, l * 0.5], [0, l * 0.6]], { segments: 16 });
+      turned(c, [[r * 0.34, l * 0.02], [r * 0.36, 0], [r * 0.4, 0], [r * 0.5, l * 0.1], [r * 0.45, l * 0.5], [0, l * 0.6]], { segments: 16, open: true });
       c.mat('black');
       washer(c, 0, r * 0.35, l * 0.02);
     });

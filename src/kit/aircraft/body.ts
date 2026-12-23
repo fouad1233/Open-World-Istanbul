@@ -2,8 +2,8 @@
 import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
 import { clamp, curve, rounded, type Curve, type CurvePoint } from '../vehicle/curve.ts';
 import { signedArea } from '../model/geometry2d.ts';
-import { clipHalf, cutRegion } from '../vehicle/region.ts';
-import { bead, holeEdge, normalAt, seam, skin, type Surface } from '../vehicle/surface.ts';
+import { clipHalf, cutRegion, slice } from '../vehicle/region.ts';
+import { bead, gridStep, holeEdge, normalAt, seam, skin, type SkinOptions, type Surface } from '../vehicle/surface.ts';
 import { dip, type Paint } from '../boat/paint.ts';
 import { across, hinged, onSide, type Side } from './frame.ts';
 
@@ -247,7 +247,7 @@ export function fuselage(b: ModelBuilderApi, body: Body, look: BodyLook): void {
       });
     };
     onSide(b, side, (c) => {
-      skin(dip(c, look.paint), body, cutRegion(whole, cuts), { step });
+      panel(dip(c, look.paint), body, whole, cuts, { step });
       drawZones(c, (line) => minus(line, cuts));
       for (const p of fixed) pane(c, body, p, step);
       if (!near) return;
@@ -258,7 +258,7 @@ export function fuselage(b: ModelBuilderApi, body: Body, look: BodyLook): void {
         const { from, to, paint, depth = 0.03 } = look.lining;
         dip(c, paint).ao(0.8);
         const room = cuts.map((l) => clipHalf(clipHalf(l, 0, from, true), 0, to, false)).filter((l) => l.length > 2);
-        skin(c, body, cutRegion(body.whole(from, to), room), { step: step * 1.6, inside: true, offset: -depth });
+        panel(c, body, body.whole(from, to), room, { step: step * 1.6, inside: true, offset: -depth });
       }
     });
     for (const d of doors) {
@@ -268,13 +268,13 @@ export function fuselage(b: ModelBuilderApi, body: Body, look: BodyLook): void {
         d.sign?.(n, side);
         onSide(n, side, (c) => {
           const own = panes.filter((p) => p.door === d.name), glass = own.map((p) => p.line);
-          skin(dip(c, look.paint), body, cutRegion(d.line, glass), { step });
+          panel(dip(c, look.paint), body, d.line, glass, { step });
           drawZones(c, (line) => both(line, d.line).flatMap((l) => minus(l, glass)));
           for (const p of own) pane(c, body, p, step);
           dip(c, look.paint);
           bead(c, body, d.line, [[0, -0.03], [0, 0]]);
           dip(c, look.lining?.paint ?? 'plastic#3a3d41').ao(0.8);
-          skin(c, body, cutRegion(d.line, glass), { step: step * 1.6, inside: true, offset: -0.03 });
+          panel(c, body, d.line, glass, { step: step * 1.6, inside: true, offset: -0.03 });
           if (d.handle) {
             const at = body.v(d.handle), p = body.at(d.handle[0], at);
             c.mat('chrome').box(0.02, 0.025, 0.11, { x: p[0] + 0.008, y: p[1], z: d.handle[0] });
@@ -283,6 +283,17 @@ export function fuselage(b: ModelBuilderApi, body: Body, look: BodyLook): void {
       });
     }
   }
+}
+
+/** Skin of an outline without its openings. Hairline bridges between many openings can cost a triangle; then the piece is laid in strips instead. */
+function panel(b: ModelBuilderApi, body: Body, outline: readonly Vec2[], cuts: readonly Vec2[][], opts: SkinOptions): void {
+  const region = cutRegion(outline, cuts), grid = body.lines(gridStep(b, opts.step));
+  let area = 0;
+  slice(region, grid.u, grid.v, (p, tri) => {
+    for (let i = 0; i < tri.length; i += 3) area += Math.abs(signedArea([p[tri[i]!]!, p[tri[i + 1]!]!, p[tri[i + 2]!]!]));
+  });
+  const whole = Math.abs(area - Math.abs(signedArea(region))) < 2e-4;
+  for (const part of whole ? [region] : minus([...outline], [...cuts])) skin(b, body, part, opts);
 }
 
 /** Solid look of a pane from afar, where nobody can see into the cabin. */
