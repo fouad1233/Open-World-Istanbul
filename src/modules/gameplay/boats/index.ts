@@ -5,6 +5,7 @@ import { GeoFrame } from '@core/math/index.ts';
 import { BoatController } from './boat-controller.ts';
 import { BoatEffects } from './boat-effects.ts';
 import { BoatParts } from './boat-parts.ts';
+import { Berths } from './berths.ts';
 import { BosphorusCurrent } from './bosphorus.ts';
 import { HelmPanel, type HelmReadout, type HelmState } from './helm-panel.ts';
 import { SeaView } from './sea-view.ts';
@@ -17,6 +18,7 @@ let ctx: GameContext;
 let sea: SeaView;
 let player: PlayerService | undefined;
 let panel: HelmPanel | null = null;
+let berths: Berths;
 let explained = false;
 let off: Unsubscribe[] = [];
 const controllers = new Map<Vehicle, BoatController>();
@@ -28,6 +30,7 @@ export default {
     ctx = context;
     explained = false;
     sea = new SeaView();
+    berths = new Berths();
     const geo = new GeoFrame({ ...istanbul, origin: [istanbul.origin[0]!, istanbul.origin[1]!] });
     sea.currents = new BosphorusCurrent((at) => geo.toLocal(at), () => sea.wind);
     ctx.services.provide('currents', sea.currents);
@@ -71,6 +74,7 @@ export default {
 
   update(dt) {
     const vfx = ctx.services.tryGet('vfx'), eye = player?.position;
+    if (eye && sea.water) berths.update(dt, effects.keys(), eye);
     for (const [vehicle, e] of effects) {
       const boat = controllers.get(vehicle), p = vehicle.position;
       const near = !eye || (p.x - eye.x) ** 2 + (p.z - eye.z) ** 2 < SPRAY_RANGE ** 2;

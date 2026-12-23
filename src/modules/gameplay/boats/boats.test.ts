@@ -1,7 +1,8 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { BoatPhysics } from '@contracts';
-import { Bench, FERRY, FISHING_BOAT, JET_SKI, SPEEDBOAT, type Wave } from './test-bench.ts';
+import type { BoatPhysics, Vehicle } from '@contracts';
+import { Berths } from './berths.ts';
+import { Bench, DRIVER, FERRY, FISHING_BOAT, JET_SKI, SPEEDBOAT, type Wave } from './test-bench.ts';
 
 const DEG = 180 / Math.PI;
 const ALL: ReadonlyArray<[string, BoatPhysics]> = [['speedboat', SPEEDBOAT], ['fishing boat', FISHING_BOAT], ['ferry', FERRY], ['jet ski', JET_SKI]];
@@ -209,5 +210,19 @@ describe('mooring', () => {
     b.run(5);
     expect(boat.mooring.kind).toBeNull();
     expect(boat.speed).toBeGreaterThan(5);
+  });
+});
+
+describe('berths', () => {
+  const boat = (x: number, mode: Vehicle['mode'], driver = false) => ({ position: { x, y: 0, z: 0 }, velocity: { x: 0, y: 0, z: 0 }, mode, driver: driver ? DRIVER : null }) as unknown as Vehicle;
+
+  it('wakes the nearest moored boats, sends the far ones to sleep and leaves the others alone', () => {
+    const near = Array.from({ length: 14 }, (_, i) => boat(130 - i * 5, 'parked')), far = boat(400, 'dynamic'), traffic = boat(20, 'kinematic'), sailing = boat(600, 'dynamic', true);
+    new Berths().update(1, [...near, far, traffic, sailing], { x: 0, y: 0, z: 0 });
+    expect(near.filter((b) => b.mode === 'dynamic')).toHaveLength(10);
+    expect(near[0]!.mode).toBe('parked');
+    expect(far.mode).toBe('parked');
+    expect(traffic.mode).toBe('kinematic');
+    expect(sailing.mode).toBe('dynamic');
   });
 });

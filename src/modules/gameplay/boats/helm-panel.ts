@@ -76,7 +76,7 @@ export class HelmPanel {
     if (!r) return;
     const deg = yawToHeading(r.yaw), language = document.documentElement.lang;
     this.#once('tape', language, () => this.#drawTape());
-    this.#turn('heading', this.#tape, Math.round(deg * 2) / 2, (v) => `translate(${-v * DEGREE + 12} 0)`);
+    this.#turn('heading', this.#tape, Math.round(deg * 2) / 2, (v) => `translate(${-v * DEGREE} 0)`);
     this.#text('.speed b', Math.abs(r.speed * KNOTS) < 0.5 ? '0' : String(Math.round(Math.abs(r.speed) * KNOTS)));
     this.#text('.depth b', r.depth <= 0 ? '–' : r.depth < 10 ? r.depth.toFixed(1).replace('.', language === 'tr' ? ',' : '.') : String(Math.round(r.depth)));
     this.#once('shallow', Number(r.depth > 0 && r.depth < r.draft + 1.5), (v) => this.#get('.depth').classList.toggle('warn', v === 1));

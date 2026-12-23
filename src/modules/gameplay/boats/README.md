@@ -45,6 +45,7 @@ A boat has no brakes: go astern. Left without a driver it ties itself up when a 
 | `mooring.ts` | lines and anchor |
 | `boat-controller.ts` | one boat |
 | `bosphorus.ts` | current as a vector field |
+| `berths.ts` | moored boats near the player ride the waves, the others sleep as `parked` |
 | `sea-view.ts` | sea and shore from services that may be missing |
 | `rigid-frame.ts` | position, axes and collected forces of a body (same file as in `aircraft`: modules do not import each other) |
 | `boat-effects.ts`, `boat-parts.ts` | wake, spray; propeller, rudder, outboard, radar of the model |
