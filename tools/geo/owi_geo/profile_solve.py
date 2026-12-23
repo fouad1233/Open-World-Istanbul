@@ -35,6 +35,7 @@ _LEVELS = [
     (("Haliç Köprüsü", "Metrobüs"), (-3043, -2210, -2519, -3052), [(0.25, 21.6), (0.5, 22.6), (0.75, 21.6)]),
     (("Galata Köprüsü",), (-263, 197, -42, -206), [(0.25, 5.0), (0.5, 6.0), (0.75, 5.0)]),
     (("Atatürk Köprüsü",), (-1046, -333, -612, -599), [(0.25, 5.2), (0.5, 6.2), (0.75, 5.2)]),
+    (("Yenikapı - Hacıosman",), (-970, 75, -429, -667), [(0.25, 14.3), (0.5, 14.7), (0.75, 14.3)]),
 ]
 
 
@@ -90,7 +91,7 @@ class Solver:
         self.rail = net.of("rail")
         self.tight = np.zeros(len(net.pts), bool)  # bridge points that must follow `ground` after all
 
-    def solve(self, active: np.ndarray, fixed: np.ndarray, rounds: int = 8) -> list[float]:
+    def solve(self, active: np.ndarray, fixed: np.ndarray, rounds: int = 12) -> list[float]:
         """Heights of all points of the active edges; `fixed` unknowns keep net.y. Returns the largest visible change of each round."""
         net = self.net
         seg = active[net.seg_edge]
@@ -152,6 +153,8 @@ class Solver:
         on = (active[eu] | active[el]) & solved[net.var[x.upper]] & solved[net.var[x.lower]] & solved[net.var[x.upper + 1]] & solved[net.var[x.lower + 1]]
         gap_m, gap_s = matrix([net.var[x.upper[on]], net.var[x.upper[on] + 1], net.var[x.lower[on]], net.var[x.lower[on] + 1]], [1 - x.u[on], x.u[on], x.v[on] - 1, -x.v[on]])
         gap, firm = x.gap[on], x.firm[on]
+        if fixed.any():  # a footbridge gets steep stairs rather than hang in the traffic
+            firm = firm * 40
 
         # Bridges side by side keep one level.
         tie = self.ties
@@ -171,6 +174,9 @@ class Solver:
         least = np.where(net.of("underpass"), LOWEST_CUT, -np.inf)[edge]
         roof = np.full(net.count, np.inf)
         np.minimum.at(roof, np.concatenate([i0, i1])[np.tile(tunnel[edge], 2)], np.concatenate([np.maximum(self.ground[p0] - depth[edge], least), np.maximum(self.ground[p1] - depth[edge], least)])[np.tile(tunnel[edge], 2)])
+        # Where a bridge runs straight into a hillside the portal keeps the level of the bridge.
+        ends = np.stack([net.var[net.start[:-1]], net.var[net.start[1:] - 1]])
+        roof[np.intersect1d(ends[:, bridge], ends[:, tunnel])] = np.inf
         floor = np.full(net.count, LOWEST_ROAD)
         floor[np.concatenate([i0, i1])[np.tile(tunnel[edge], 2)]] = -np.inf
         np.maximum.at(floor, np.concatenate([i0, i1]), np.tile(least, 2))
@@ -230,7 +236,7 @@ class Solver:
     def _levels(self, active: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         net = self.net
         idx, level = [], []
-        for e in np.flatnonzero(active & ((self.flags & BRIDGE) > 0) & ~self.rail):
+        for e in np.flatnonzero(active & ((self.flags & BRIDGE) > 0)):
             text = net.ways[net.edges[e].way]["name"]
             p = slice(net.start[e], net.start[e + 1])
             for names, (ax, az, bx, bz), stations in _LEVELS:

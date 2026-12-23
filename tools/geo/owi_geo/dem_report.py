@@ -62,7 +62,7 @@ def report(net: Net, solver, crossings: Crossings, h: np.ndarray, grid: Grid, de
     miss = (x.gap - room)[real]
     print(f"clearance at {real.sum()} crossings: wanted distance missed by more than 0.1 m at {(miss > 0.1).sum()}, 0.5 m at {(miss > 0.5).sum()}, worst {miss.max(initial=0):.2f} m")
     for q in np.argsort(-np.where(real, x.gap - room, 0))[:8]:
-        if x.gap[q] - room[q] > 0.5:
+        if real[q] and x.gap[q] - room[q] > 0.5:
             at = net.pts[x.lower[q]]
             print(f"    {x.gap[q] - room[q]:.2f} m short: way {net.ways[net.edges[eu[q]].way]['id']} over {net.ways[net.edges[el[q]].way]['id']} at x {at[0]:.0f} z {at[1]:.0f}")
     under_road = real & drive[el] & drive[eu] & ~rail[el]
