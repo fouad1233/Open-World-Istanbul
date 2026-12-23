@@ -59,6 +59,9 @@ A colour is a `Paint` in one word: `'#f1efe8'` painted steel, `'wood-dark'` a ma
 | `mast(b, { h: 7 })` · `radar(b, at)` · `funnel(b, { h: 6, body: '#e2a52c' })` · `searchlight(b)` · `satDome(b)` · `navigationLights(b, { side, mast, stern })` | above |
 | `outboard(b, 'motor', at)` · `propeller(b, 'propeller', at, { r: .4 })` · `rudder(b, 'rudder', at)` · `oar(b)` · `winch(b)` · `netPile(b)` · `fishCrate(b)` | below and at work |
 | `sail(b, [tack, clew, head])` · `accommodation(b, { w: 20, d: 12, floors: 6 })` | rigs and ship's houses |
+| `dip(b, 'wood-painted#2f6fae').box(1, 1, 1)` · `PALETTE.teak` · `navLight(b, at, 'red', { real: 3 })` | brush for a `Paint`, the shared colours, one lamp |
+| `wallColliders(b, path, 1.1)` · `grown(plan, .5)` · `podSections(rows)` | walls along a path, a plan with an overhang, rounded loft sections for cowls and pods |
+| `CLASSIC_FERRY.upper` | deck heights of the ferry, for piers and passengers |
 | `boatColliders(id, draw)` | collision bodies for `VehicleDef.colliders` |
 
 ## Moving nodes
