@@ -4,6 +4,7 @@ import '@contracts/ext/vehicles.ts';
 import { GeoFrame } from '@core/math/index.ts';
 import { BoatController } from './boat-controller.ts';
 import { BoatEffects } from './boat-effects.ts';
+import { BoatParts } from './boat-parts.ts';
 import { BosphorusCurrent } from './bosphorus.ts';
 import { HelmPanel, type HelmReadout, type HelmState } from './helm-panel.ts';
 import { SeaView } from './sea-view.ts';
@@ -20,6 +21,7 @@ let explained = false;
 let off: Unsubscribe[] = [];
 const controllers = new Map<Vehicle, BoatController>();
 const effects = new Map<Vehicle, BoatEffects>();
+const parts = new Map<Vehicle, { model: Vehicle['model']; parts: BoatParts }>();
 
 export default {
   init(context) {
@@ -42,6 +44,7 @@ export default {
         effects.get(vehicle)?.dispose();
         effects.delete(vehicle);
         controllers.delete(vehicle);
+        parts.delete(vehicle);
       }),
       ctx.events.on('vehicle:entered', ({ vehicle, who, seat }) => {
         if (who.kind === 'player' && vehicle.def.kind === 'boat' && isHelm(vehicle, seat)) explain();
@@ -66,14 +69,17 @@ export default {
     });
   },
 
-  update() {
+  update(dt) {
     const vfx = ctx.services.tryGet('vfx'), eye = player?.position;
     for (const [vehicle, e] of effects) {
       const boat = controllers.get(vehicle), p = vehicle.position;
       const near = !eye || (p.x - eye.x) ** 2 + (p.z - eye.z) ** 2 < SPRAY_RANGE ** 2;
       const slam = boat?.dynamics.slam ?? 0;
       e.update(sea.water, vfx, slam, near);
-      if (boat) boat.dynamics.slam = 0;
+      if (boat) {
+        boat.dynamics.slam = 0;
+        if (near && vehicle.mode === 'dynamic') partsOf(vehicle).update(boat, dt);
+      }
       if (slam > 4 && vehicle === player?.vehicle) ctx.services.tryGet('camera')?.shake(Math.min(0.5, slam / 25), 0.25);
     }
     const mine = player?.vehicle ? controllers.get(player.vehicle) : undefined;
@@ -85,11 +91,19 @@ export default {
     for (const e of effects.values()) e.dispose();
     effects.clear();
     controllers.clear();
+    parts.clear();
     panel?.dispose();
     panel = null;
     off = [];
   },
 } satisfies GameModule;
+
+/** The far and near model of a vehicle are different objects. */
+function partsOf(vehicle: Vehicle): BoatParts {
+  let entry = parts.get(vehicle);
+  if (entry?.model !== vehicle.model) parts.set(vehicle, (entry = { model: vehicle.model, parts: new BoatParts(vehicle) }));
+  return entry.parts;
+}
 
 const shown: HelmReadout = { speed: 0, yaw: 0, depth: 0, draft: 0, lever: 0, steer: 0, wind: { x: 0, y: 0, z: 0 }, current: { x: 0, y: 0, z: 0 }, state: null };
 
