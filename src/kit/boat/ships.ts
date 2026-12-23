@@ -64,11 +64,16 @@ export function containerShip(b: ModelBuilderApi, o: { length?: number; side?: P
     if (Math.abs(z - zh - L * 0.015) < L * 0.05 + bl / 2) continue;
     const n = Math.min(across, Math.floor((2 * Math.min(form.half(z - bl / 2, F), form.half(z + bl / 2, F)) - 1) / (bw + 0.08)));
     const high = Array.from({ length: n }, () => Math.max(2, load - Math.floor(b.random(0, 2.4)) - (z < -L * 0.3 ? 2 : 0)));
-    for (let i = 0; i < n; i++) for (let j = 0; j < high[i]!; j++) {
-      // Faces between neighbours are never seen.
-      const skip = `b${j < high[i]! - 1 ? 't' : ''}${i < n - 1 && high[i + 1]! > j ? 'r' : ''}${i > 0 && high[i - 1]! > j ? 'l' : ''}`;
-      if (b.lod === 2 && j < high[i]! - 1 && skip.includes('r') && skip.includes('l')) continue;
-      b.mat('corrugated', BOXES[Math.floor(b.random(0, BOXES.length))]).box(bw, bh - 0.04, bl, { x: (i - (n - 1) / 2) * (bw + 0.08), y: floor + 1.4 + j * bh, z, skip });
+    for (let i = 0; i < n; i++) {
+      // From afar an inner stack is one block, an outer one two; the colours are drawn alike for every LOD.
+      const colours = Array.from({ length: high[i]! }, () => BOXES[Math.floor(b.random(0, BOXES.length))]!);
+      const step = b.lod < 2 ? 1 : i === 0 || i === n - 1 ? 2 : high[i]!;
+      for (let j = 0; j < high[i]!; j += step) {
+        const top = Math.min(high[i]!, j + step);
+        // Faces between neighbours are never seen.
+        const skip = `b${top < high[i]! ? 't' : ''}${(high[i + 1] ?? 0) >= top ? 'r' : ''}${(high[i - 1] ?? 0) >= top ? 'l' : ''}`;
+        b.mat('corrugated', colours[top - 1]).box(bw, (top - j) * bh - 0.04, bl, { x: (i - (n - 1) / 2) * (bw + 0.08), y: floor + 1.4 + j * bh, z, skip });
+      }
     }
     if (b.lod < 2) dip(b, '#6e4035').box(B * 0.94, 1.4, 0.5, { y: floor, z: z + bl / 2 + 0.8 }).box(n * (bw + 0.08), 1.3, bl, { y: floor, z, skip: 'b' });
   }
@@ -168,7 +173,7 @@ export function trawler(b: ModelBuilderApi, o: { side?: Paint; accent?: Paint; n
   });
   // Knuckle-boom crane with the power block, the net and the skiff on the stern.
   const yd = D(4);
-  b.at({ x: 2.4, y: yd, z: 3.6 }, (m) => { dip(m, accent).cylinder(0.4, 2.2, { segments: 10 }).tube([[0, 2.2, 0], [-0.4, 6, 1.4], [-2, 6.6, 5]], 0.22, { segments: 7 }); dip(m, '#16181b').at({ x: -2, y: 5.4, z: 5, rz: Math.PI / 2 }, (t) => t.lathe([[0.6, -0.4], [0.25, -0.1], [0.25, 0.1], [0.6, 0.4]], { segments: 12 })); });
+  b.at({ x: 2.4, y: yd, z: 3.6 }, (m) => { dip(m, accent).cylinder(0.4, 2.2, { segments: 10 }).tube([[0, 2.2, 0], [-0.4, 6, 1.4], [-2, 6.6, 5]], 0.22, { segments: 7 }); dip(m, '#16181b').at({ x: -2, y: 5.4, z: 5, rz: Math.PI / 2 }, (t) => t.lathe([[0.6, -0.4], [0.25, -0.1], [0.25, 0.1], [0.6, 0.4]], { segments: 12 })).box(0.1, 1.1, 0.1, { x: -2, y: 5.5, z: 5 }).box(0.06, 1.3, 0.3, { x: -2.44, y: 4.8, z: 5 }).box(0.06, 1.3, 0.3, { x: -1.56, y: 4.8, z: 5 }).box(1, 0.08, 0.3, { x: -2, y: 6.05, z: 5 }); });
   b.at({ x: 0.2, y: D(8.5), z: 7.6 }, (m) => { netPile(m, { w: 5.6, d: 5.2, h: 1.7, paint: o.net ?? 'fabric#27424a' }); m.collideBox(4.8, 1.2, 4.4); });
   b.at({ y: D(11.5) + 0.25, z: 11.9, ry: Math.PI / 2, x: 0 }, (m) => {
     const skiff = hullForm({ length: 5, beam: 2, draft: 0.2, freeboard: 0.7, bowRise: 0.2, transom: 0.9, rake: 0.9, fullness: 3 });
