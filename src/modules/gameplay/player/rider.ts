@@ -152,6 +152,11 @@ export class Rider {
     if (this.#intent.takeBoard()) this.exit();
   }
 
+  /** In the seat, every frame. */
+  frame(free: boolean): void {
+    if (free) this.#driving?.switches();
+  }
+
   exit(): void {
     const v = this.vehicle, d = this.#driving, vehicles = this.#ctx.services.tryGet('vehicles');
     if (!v || !d || !vehicles) return;

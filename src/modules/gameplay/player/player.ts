@@ -204,6 +204,7 @@ export class Player implements PlayerService, Person {
       Object.assign(this.#presence.position, this.vehicle.position);
       Object.assign(this.velocity, this.vehicle.velocity);
       this.yaw = this.vehicle.yaw;
+      this.#rider.frame(!this.#locked);
       return;
     }
     if (!this.waiting) this.#presence.move(this.#ctx.time.alpha, dt);

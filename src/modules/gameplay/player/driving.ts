@@ -37,6 +37,14 @@ export class Driving {
     c.horn = free && input.down('horn');
   }
 
+  /** Once per frame: switches on the dashboard. */
+  switches(): void {
+    const { vehicle: v } = this, input = this.#input;
+    if (!this.isDriver) return;
+    if (input.pressed('lights')) v.lights = v.lights === 'off' ? 'low' : v.lights === 'low' ? 'high' : 'off';
+    if (input.pressed('siren') && v.def.sound.siren) v.siren = !v.siren;
+  }
+
   end(): void {
     if (this.isDriver) Object.assign(this.vehicle.controls, { throttle: 0, brake: 0, steer: 0, handbrake: 0, pitch: 0, roll: 0, yaw: 0, collective: 0, boost: 0, horn: false });
     this.#release();
