@@ -51,7 +51,7 @@ python3 tools/ref/ref.py "Galata Kulesi" -n 6   # contact sheet of photographs, 
 
 ## 3. district.json
 
-The types with all comments are in [`src/contracts/content.ts`](../src/contracts/content.ts). A complete example (invented numbers, real structure):
+The types with all comments are in [`src/contracts/content.ts`](../src/contracts/content.ts). A complete example:
 
 ```json
 {
@@ -59,7 +59,7 @@ The types with all comments are in [`src/contracts/content.ts`](../src/contracts
   "name": { "tr": "Galata", "en": "Galata" },
   "municipality": "Beyoğlu",
   "side": "europe",
-  "neighbourhoods": ["Beyoğlu/Bereketzade Mahallesi", "Beyoğlu/Şahkulu Mahallesi"],
+  "neighbourhoods": ["Beyoğlu/Bereketzade Mahallesi", "Beyoğlu/Emekyemez Mahallesi", "Beyoğlu/Hacımimi Mahallesi", "Beyoğlu/Müeyyedzade Mahallesi", "Beyoğlu/Şahkulu Mahallesi"],
   "center": [41.0256, 28.9744],
   "about": { "tr": "Kulenin dibinde dar yokuşlar, müzik aletçileri, üst katlarda kahve içenler.", "en": "Steep lanes at the foot of the tower, instrument shops, coffee on the roofs." },
   "style": {
@@ -80,12 +80,12 @@ The types with all comments are in [`src/contracts/content.ts`](../src/contracts
       "name": { "tr": "Galata Kulesi", "en": "Galata Tower" },
       "kind": "tower",
       "file": "landmarks/galata-kulesi",
-      "at": [41.025634, 28.974148],
+      "at": [41.025634, 28.974214],
       "headingDeg": 180,
       "height": 62.6,
       "radius": 9.5,
-      "clear": { "osm": ["w123456789"] },
-      "terrain": [{ "shape": { "circle": [41.025634, 28.974148], "radius": 14 }, "y": "average", "blend": 6 }],
+      "clear": { "osm": ["w23236783"] },
+      "terrain": [{ "shape": { "circle": [41.025634, 28.974214], "radius": 14 }, "y": "average", "blend": 6 }],
       "about": { "tr": "1348'den beri burada. Yangın gözcüleri yüzyıllarca bu tepeden şehri izledi.", "en": "Here since 1348. For centuries fire watchers kept an eye on the city from the top." }
     }
   ],
@@ -97,7 +97,7 @@ The types with all comments are in [`src/contracts/content.ts`](../src/contracts
   "people": [{ "archetype": "musician", "activity": "play-saz", "at": [41.0254, 28.9743], "headingDeg": 200, "hours": [16, 23], "chance": 0.8 }],
   "vehicles": [{ "vehicle": "taxi", "at": [41.0250, 28.9738], "headingDeg": 25, "chance": 0.6 }],
   "beads": [{ "at": [41.02563, 28.97402], "y": 1.2, "hint": { "tr": "Kulenin gölgesinde, saksının arkasında.", "en": "In the shade of the tower, behind a flower pot." } }],
-  "buildings": { "w987654321": { "floors": 6, "facade": "levantine", "roof": "flat", "color": "#c8a27a" } }
+  "buildings": { "w569936660": { "floors": 6, "facade": "levantine", "roof": "flat", "color": "#c8a27a" } }
 }
 ```
 
