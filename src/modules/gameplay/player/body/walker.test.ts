@@ -155,6 +155,20 @@ describe('walls', () => {
     expect(p.position.z).toBeGreaterThan(-2.63);
   });
 
+  it('does not stick when it walks exactly along a wall it has touched', () => {
+    for (let k = 0; k < 14; k++) for (const lean of [0, 0.001, 0.02]) {
+      const s = new TestWorld(), degrees = k * 26, a = (degrees * Math.PI) / 180, [nx, nz] = [Math.sin(a), Math.cos(a)], c = Math.cos(lean), d = Math.sin(lean);
+      s.floor();
+      s.box([-nx * 1.5, 5, -nz * 1.5], [60, 12, 1], { axis: 'y', degrees });
+      const w = s.walker();
+      s.run(w, 0.4, { x: -nx, z: -nz, speed: 4.1 });
+      const { x, z } = w.position;
+      s.run(w, 1, { x: nz * c - nx * d, z: -nx * c - nz * d, speed: 4.1 });
+      expect(Math.hypot(w.position.x - x, w.position.z - z), `wall ${degrees}, ${lean}`).toBeGreaterThan(3.7);
+      s.world.free();
+    }
+  });
+
   it('comes to rest in a corner without trembling or slipping through', () => {
     w.floor();
     w.box([0, 2, -3], [20, 4, 0.2]);

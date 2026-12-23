@@ -12,6 +12,8 @@ const STEP_DOWN = 0.36;
 const EDGE_HELP = 0.24;
 const FOOT_RADIUS = 0.21;
 const SKIN = 0.015;
+/** Pushed off by this much after every touch: closer than `SKIN` a cast reports a hit at once, even for a way along the wall. */
+const OFF = 0.001;
 /** Stronger than real gravity: jumps feel light but do not float. */
 export const GRAVITY = 14;
 const JUMP_SPEED = 5.3;
@@ -222,6 +224,9 @@ export class Walker {
       p.z += dz * t;
       if (!hit) break;
       touched = hit;
+      p.x += hit.nx * OFF;
+      p.y += hit.ny * OFF;
+      p.z += hit.nz * OFF;
       const into = (dx * hit.nx + dy * hit.ny + dz * hit.nz) * (1 - t), k = 1 - t;
       [dx, dy, dz] = [dx * k - into * hit.nx, dy * k - into * hit.ny, dz * k - into * hit.nz];
       const v = this.velocity, push = v.x * hit.nx + v.y * hit.ny + v.z * hit.nz;
@@ -293,6 +298,8 @@ export class Walker {
       }
       nx /= l;
       nz /= l;
+      p.x += nx * OFF;
+      p.z += nz * OFF;
       const k = 1 - hit.t, into = Math.min(0, dx * nx + dz * nz) * k;
       dx = dx * k - into * nx;
       dz = dz * k - into * nz;
@@ -414,8 +421,8 @@ export class Walker {
       p.y += dy * (hit ? hit.t : 1);
       if (!hit || Math.abs(hit.ny) > 0.2) return hit;
       const l = Math.hypot(hit.nx, hit.nz);
-      p.x += (hit.nx / l) * 0.004;
-      p.z += (hit.nz / l) * 0.004;
+      p.x += (hit.nx / l) * OFF;
+      p.z += (hit.nz / l) * OFF;
       dy *= 1 - hit.t;
     }
     return null;
