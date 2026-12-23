@@ -1,7 +1,7 @@
 /** `map`: a readable picture of a place from above, north up. */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join as path, relative } from 'node:path';
-import { GROUND, RAIL_FLAGS, ROAD_FLAGS, sampleHeight } from '../../../src/kit/world/index.ts';
+import { BUILDING_KINDS, GROUND, RAIL_FLAGS, ROAD_FLAGS, sampleHeight } from '../../../src/kit/world/index.ts';
 import { TILE, orientedBox, osmRef } from '../geo.mjs';
 import { ROOT } from '../paths.mjs';
 import { heightOf, ll, position, tileAt } from '../ask/where.mjs';
@@ -71,7 +71,7 @@ export function map(db, out, [where, radius = '200'], { file, ids, size = 1200 }
     const b = t.buildings, g = ringsOf(b, i, t);
     if (!touches(g[0])) continue;
     const h = b.height[i] || b.estimate[i];
-    shown.push({ g, h, osm: b.osm[i], name: b.name[i] >= 0 ? t.names[b.name[i]] : null });
+    shown.push({ g, h, kind: BUILDING_KINDS[b.kind[i]], osm: b.osm[i], name: b.name[i] >= 0 ? t.names[b.name[i]] : null });
   }
   for (const b of shown.sort((a, c) => a.h - c.h)) {
     if (r <= 600) cv.polygon([b.g[0].map(([x, y]) => [x + 0.5 + Math.min(4, b.h * k * 0.08), y + 0.5 + Math.min(4, b.h * k * 0.08)])], INK, 0.18);
@@ -153,9 +153,12 @@ function drawGround(cv, tiles, p, r, k) {
   }
 }
 
+/** Who gets the label when two want the same room: monuments before hotels, then size. */
+const weight = (b) => b.box.size * Math.sqrt(b.h) * (['historic', 'mosque', 'church', 'synagogue', 'tower', 'ruins'].includes(b.kind) ? 4 : 1);
+
 function labelBuildings(cv, labels, shown, fits, ids) {
   let left = 0;
-  const list = shown.map((b) => ({ ...b, box: orientedBox(b.g[0]) })).filter((b) => (b.name || ids) && fits(b.box.x, b.box.z)).sort((a, b) => !!b.name - !!a.name || b.box.size - a.box.size);
+  const list = shown.map((b) => ({ ...b, box: orientedBox(b.g[0]) })).filter((b) => (b.name || ids) && fits(b.box.x, b.box.z)).sort((a, b) => !!b.name - !!a.name || weight(b) - weight(a));
   const used = new Set();
   for (const { box, name, osm } of list) {
     const ref = osmRef(osm), dark = [30, 24, 40];
