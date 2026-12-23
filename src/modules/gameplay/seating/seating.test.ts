@@ -20,6 +20,8 @@ describe('offers', () => {
     expect(tableOf(seat({ tags: ['chair', 'cafe', 'cinaralti'] }))).toBe('cinaralti');
     expect(tableOf(seat({ tags: ['stool', 'tea-house'] }))).toBe('tea-house');
     expect(tableOf(seat({ pose: 'sit-tea' }))).toBe('cafe');
+    expect(tableOf(seat({ tags: ['interior', 'tea-house'] }))).toBe('tea-house');
+    expect(tableOf(seat({ tags: ['interior', 'home-balat'] }))).toBeNull();
   });
 
   it('does not let anybody climb over a backrest', () => {

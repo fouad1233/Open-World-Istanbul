@@ -123,6 +123,8 @@
 #ui:not([data-device='keyboard']) .ix-option { padding-left: .9em; }
 #ui[data-device='touch'] .ix-dialog { bottom: max(.8em, env(safe-area-inset-bottom)); }
 #ui[data-device='touch'] .ix-option { min-height: 3.1em; }
+/* A long list would hide the person one talks to. */
+@media (min-width: 640px) { .ix-dialog-options:is([data-count='5'], [data-count='6']) { grid-template-columns: 1fr 1fr; } }
 /* A phone held sideways is low: answers side by side. */
 @media (max-height: 480px) {
   .ix-dialog { width: min(46em, 100% - 1.6em); padding: .85em 1em; }

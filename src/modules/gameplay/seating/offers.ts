@@ -32,12 +32,16 @@ export function offerOf(spot: WorldSpot): Offer | null {
 }
 
 /** Tags that say what a seat looks like; every other tag of a seat with a table is the id of its shop. */
-const PLAIN = new Set(['bench', 'chair', 'stool', 'quay', 'wall', 'steps', 'edge', 'ferry', 'tram', 'bus', 'tram-stop', 'bus-stop', 'park', 'home', 'table', 'rail', 'sofa', 'deck', 'outdoor', 'indoor', 'waiting']);
+const PLAIN = new Set(['bench', 'chair', 'stool', 'quay', 'wall', 'steps', 'edge', 'ferry', 'tram', 'bus', 'tram-stop', 'bus-stop', 'park', 'home', 'table', 'rail', 'sofa', 'deck', 'outdoor', 'indoor', 'interior', 'waiting']);
+
+/** Rooms whose guests are served. Seats inside carry `interior` and the id of the room, at home and in the police station too. */
+const SERVES = /tea|cafe|eatery|restaurant|meyhane|nargile|patisserie/;
 
 /** Who serves here: a shop id, `cafe`, or null on a park bench. */
 export function tableOf(spot: WorldSpot): string | null {
   if (spot.kind !== 'seat') return null;
   if (has(spot, 'cafe')) return spot.tags!.find((t) => t !== 'cafe' && !PLAIN.has(t)) ?? 'cafe';
+  if (has(spot, 'interior')) return spot.tags!.find((t) => SERVES.test(t)) ?? null;
   return spot.tags?.find((t) => !PLAIN.has(t)) ?? (spot.pose === 'sit-tea' ? 'cafe' : null);
 }
 

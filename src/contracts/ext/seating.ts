@@ -12,7 +12,7 @@ export interface SeatOrder {
   id: number;
   /** Tag of the spot: the shop id, or `cafe`. */
   shop: string;
-  /** `cay` */
+  /** Item id of the inventory: `tea`, `turkish-coffee`. */
   item: string;
   /** Where the guest sits. */
   position: Vec3;
