@@ -27,7 +27,7 @@ const dot = (a: Vec3, b: Vec3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2
 
 /** Unit normal of a flat outline (Newell). */
 function normalOf(points: readonly Vec3[]): Vec3 {
-  const n: Vec3 = [0, 0, 0];
+  const n: [number, number, number] = [0, 0, 0];
   points.forEach((p, i) => {
     const q = points[(i + 1) % points.length]!;
     n[0] += (p[1] - q[1]) * (p[2] + q[2]);

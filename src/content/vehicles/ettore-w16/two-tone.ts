@@ -9,6 +9,9 @@ const DEEP = '#3a5a9c';
 const line = curve([[0.2, -0.75], [0.225, 0.3], [0.3, 0.58], [0.42, 0.71], [0.56, 0.735], [0.7, 0.66], [0.84, 0.54], [1, 0.42], [1.14, 0.3], [1.22, 0.26]]);
 const HEIGHTS = [0.212, 0.222, 0.24, 0.27, 0.32, 0.39, 0.47, 0.55, 0.63, 0.7, 0.76, 0.8];
 
+/** Rough distance behind the line: the slope tames it where the C runs flat along the sill. */
+const beyond = (y: number, z: number): number => (z - line(y)) / Math.hypot(1, (line(y + 0.004) - line(y - 0.004)) / 0.008);
+
 type Mesh = ModelBuilderApi['mesh'];
 type Mat = ModelBuilderApi['mat'];
 
@@ -21,9 +24,10 @@ export function twoTone(b: ModelBuilderApi, draw: () => void): void {
     return mat.apply(this, args);
   } as Mat;
   b.mesh = function (this: ModelBuilderApi, positions, indices, opts = {}) {
-    if (!painted) return mesh.call(this, positions, indices, opts);
+    // Mirrors are drawn around their own middle and belong to the front.
+    if (!painted || !Array.from(positions).some((v) => Math.abs(v) > 0.35)) return mesh.call(this, positions, indices, opts);
     const { normals, uvs, ...rest } = opts, pos = Array.from(positions), nor = normals && Array.from(normals), uv = uvs && Array.from(uvs);
-    const behind = Array.from({ length: pos.length / 3 }, (_, i) => pos[i * 3 + 2]! - line(pos[i * 3 + 1]!));
+    const behind = Array.from({ length: pos.length / 3 }, (_, i) => beyond(pos[i * 3 + 1]!, pos[i * 3 + 2]!));
     const parts: [number[], number[]] = [[], []];
     /** New corner where the edge from i to j meets the line. */
     const cut = (i: number, j: number): number => {
@@ -71,6 +75,6 @@ export function cLine(b: ModelBuilderApi, p: Panels): void {
   b.mirrorX((c) => {
     c.mat('steel', '#d5d8db').ao(1);
     bead(c, wall, [[wall.side(line(0.84), 9)[0], wall.vRim - 0.01], ...down, wall.side(-0.72, 0.205)], strip, { closed: false });
-    bead(c, glass, [...over, ...[0.96, 0.84, 0.7].map((y): Vec2 => glass.side(line(y), y))], strip, { closed: false });
+    bead(c, glass, [...over, ...[1.12, 1.06, 1, 0.94, 0.88, 0.82].map((y): Vec2 => glass.side(line(y), y))], strip, { closed: false });
   });
 }

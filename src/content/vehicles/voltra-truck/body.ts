@@ -17,6 +17,9 @@ const WINDOW = { low: 0.035, high: 0.075 };
 /** Side window between two z, following fold and roof line. */
 const pane = (z0: number, z1: number): Vec2[] => [[z0, fold(z0) + WINDOW.low], [z1, fold(z1) + WINDOW.low], [z1, ridge(z1) - WINDOW.high], ...(z0 < -0.42 && z1 > -0.42 ? [[-0.42, ridge(-0.42) - WINDOW.high] as Vec2] : []), [z0, ridge(z0) - WINDOW.high]];
 
+/** You look into the cabin only from close by. */
+const glazing = (b: ModelBuilderApi): ModelBuilderApi => (b.detail ? b.mat(...CLEAR_GLASS) : b.mat(...CLOSED_GLASS));
+
 export function body(b: ModelBuilderApi): void {
   if (b.lod === 2) return silhouette(b);
   b.mirrorX((c, sign) => {
@@ -39,7 +42,7 @@ function flank(b: ModelBuilderApi): void {
   const tip = -2.02;
   sidePlate(b, [[nose, fold(nose) + G], [tip, fold(tip) + G], [d0 - G, fold(d0) + G], [d0 - G, fold(d0) + WINDOW.low], [tip, fold(tip) + WINDOW.low], [tip, ridge(tip) - WINDOW.high], [d0 - G, ridge(d0) - WINDOW.high], [d0 - G, ridge(d0)], [nose, ridge(nose)]]);
   sidePlate(b, [[d2 + G, fold(d2) + G], [BACK - 0.02, fold(BACK) + G], [BACK - 0.02, ridge(BACK)], [d2 + G, ridge(d2)]]);
-  b.mat(...(near ? CLEAR_GLASS : CLOSED_GLASS));
+  glazing(b);
   sidePlate(b, [[tip, fold(tip) + WINDOW.low], [d0 - G, fold(d0) + WINDOW.low], [d0 - G, ridge(d0) - WINDOW.high], [tip, ridge(tip) - WINDOW.high]], { thick: 0 }, -0.006);
   if (!near) sidePlate(b, pane(d0, d2), { thick: 0 });
 
@@ -48,12 +51,12 @@ function flank(b: ModelBuilderApi): void {
     b.mat(...PLASTIC).ao(0.95);
     for (let i = 0; i < 5; i++) {
       const [p, q, r, s] = [outer[i]!, outer[i + 1]!, inner[i + 1]!, inner[i]!];
-      plate(b, [side(...p, wide), side(...q, wide), side(...r, wide), side(...s, wide)], [1, 0, 0], { thick: 0 });
-      if (near) plate(b, [side(...p), side(...q), side(...q, wide), side(...p, wide)], [0, 1, 0.3 * (i - 2)], { thick: 0 });
+      plate(b, [side(p[0], p[1], wide), side(q[0], q[1], wide), side(r[0], r[1], wide), side(s[0], s[1], wide)], [1, 0, 0], { thick: 0 });
+      if (near) plate(b, [side(p[0], p[1]), side(q[0], q[1]), side(q[0], q[1], wide), side(p[0], p[1], wide)], [0, 1, 0.3 * (i - 2)], { thick: 0 });
       // Lining of the well.
       const deep = (w: Vec2): Vec3 => [0.6, w[1], w[0]];
       b.ao(0.45).mat('black');
-      plate(b, [side(...s, wide), side(...r, wide), deep(r), deep(s)], [0, i === 2 ? -1 : -0.3, 2 - i], { thick: 0 });
+      plate(b, [side(s[0], s[1], wide), side(r[0], r[1], wide), deep(r), deep(s)], [0, i === 2 ? -1 : -0.3, 2 - i], { thick: 0 });
       b.mat(...PLASTIC).ao(0.95);
     }
     b.mat('black').ao(0.4).polygon(inner.map(([z, y]): Vec3 => [0.6, y, z]).reverse());
@@ -102,8 +105,8 @@ function doors(b: ModelBuilderApi, sign: 1 | -1): void {
 /** Flat wedge on a short arm. */
 function mirror(b: ModelBuilderApi, z0: number): void {
   const [x, y, z] = side(z0 + 0.14, fold(z0) + 0.1);
-  b.mat(...PLASTIC).ao(1).box(0.14, 0.03, 0.05, { x: x + 0.05, y: y - 0.015, z, bevel: 0.006 });
-  b.at({ x: x + 0.2, y: y - 0.045, z: z + 0.01 }, (c) => {
+  b.mat(...PLASTIC).ao(1).box(0.14, 0.03, 0.05, { x: x + 0.02, y: y - 0.015, z, bevel: 0.006 });
+  b.at({ x: x + 0.135, y: y - 0.045, z: z + 0.01 }, (c) => {
     c.extrude([[-0.12, 0.05], [-0.1, -0.05], [0.07, -0.02], [0.12, 0.05]], 0.15, { bevel: 0.006 });
     c.mat('chrome').box(0.21, 0.125, 0.004, { y: 0.012, z: 0.052 });
   });
@@ -142,7 +145,7 @@ function face(b: ModelBuilderApi): void {
       d.mat('black').ao(0.6).box(0.3, 0.085, 0.03, { bevel: 0.008 });
       for (const x of [-0.09, 0, 0.09]) d.mat('headlight', '#e8f0fa').ao(1).box(0.07, 0.045, 0.006, { x, y: 0.02, z: -0.016 });
     });
-    c.mat('red').ao(1).box(0.05, 0.05, 0.02, { x: 0.42, y: 0.46, z: z0 - 0.06, bevel: 0.006 });
+    c.mat('metal-painted', '#c21a14').ao(1).box(0.05, 0.05, 0.02, { x: 0.42, y: 0.46, z: z0 - 0.06, bevel: 0.006 });
     c.anchor('lamp.head.r', [0.6, 0.6, z0 - 0.12]);
   });
   if (!near) return;
@@ -157,11 +160,14 @@ function roof(b: ModelBuilderApi): void {
   const flat = (z0: number, z1: number, f = 1, lift = 0): Vec3[] => [top(z0, -f, lift), top(z1, -f, lift), top(z1, f, lift), top(z0, f, lift)];
   const lid = (c: ModelBuilderApi): void => {
     c.mat(...STEEL).ao(1);
-    plate(c, flat(FRONT + 0.01, cowl - G, 0.985), up, { thick: 0.025, back: LINING });
+    // The front corners are cut off like those of the mask below.
+    const nose = FRONT - 0.03, corner = FRONT + 0.12, x = roofX(corner) * 0.99, flatX = 0.74;
+    const edge = ([[-x, corner], [-flatX, nose], [flatX, nose], [x, corner]] as const).map(([at, z]): Vec3 => [at, ridge(z), z]);
+    plate(c, [...edge, top(cowl - G, 0.985), top(cowl - G, -0.985)], up, { thick: 0.025, back: LINING });
   };
   part(b, 'bonnet', [0, ridge(cowl), cowl], lid);
   if (near) b.mat('carpet', '#1d1e20').ao(0.4).box(1.5, 0.02, 0.8, { y: 0.72, z: -2.35 });
-  b.mat(...(near ? CLEAR_GLASS : CLOSED_GLASS)).ao(1);
+  glazing(b).ao(1);
   plate(b, flat(cowl + G, header, 0.965), up, { thick: 0 });
   plate(b, flat(-0.4, end - 0.02, 0.93), up, { thick: 0 });
   b.mat('black');

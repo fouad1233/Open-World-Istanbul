@@ -50,7 +50,7 @@ const spec: CarSpec = {
   scoops: [{ outline: [[0.69, 0.5], [0.7, 0.745], [0.78, 0.83], [1.02, 0.855], [0.99, 0.775], [0.9, 0.66], [0.86, 0.5]], depth: 0.13, edge: 'paint' }],
   badge: { shape: 'shield', front: 0.43, size: 0.036, color: '#e8c21a' },
   mirror: 'sport', handle: 'none', aerial: null, wipers: 1,
-  plates: { front: 0.25, rear: 0.49 },
+  plates: { front: 0.285, rear: 0.49 },
   exhaust: { x: 0, y: 0.68, style: 'single', r: 0.075 },
   cabin: { rows: 1, kind: 'sport', look: { dash: '#1a1b1e', seat: '#8f2a1c', seatMaterial: 'leather', wheelStyle: 'race', strip: 'carbon', lining: '#242528', handbrake: false } },
   extra: (b, p) => {

@@ -1,5 +1,5 @@
 import type { ModelBuilderApi, Vec2 } from '@contracts';
-import { bead, carDef, chinLip, diffuser, tailSpoiler, supercarShape, type CarSpec, type Panels } from '@kit/vehicle/index.ts';
+import { bead, carDef, chinLip, diffuser, skin, tailSpoiler, supercarShape, type CarSpec, type Panels } from '@kit/vehicle/index.ts';
 import { slantedDoors } from './hinge.ts';
 import manifest from './vehicle.json' with { type: 'json' };
 
@@ -53,6 +53,19 @@ function engine(b: ModelBuilderApi): void {
   b.mirrorX((c) => c.mat('carbon').tube([[0.52, 0.86, 0.72], [0.03, 0.84, 1.18]], 0.018, { segments: 6 }));
 }
 
+/** Dark hexagon in the lid with body-coloured slats like arrowheads. */
+function slats(b: ModelBuilderApi, p: Panels): void {
+  const { deck } = p.car;
+  b.mirrorX((c) => {
+    skin(c.mat('black').ao(0.75), deck, [[0, 1.42], [0.36, 1.37], [0.47, 1.74], [0.33, 2.16], [0, 2.16]], { offset: 0.003, step: 0.2 });
+    c.mat('paint').ao(1);
+    for (let i = 0; i < 4; i++) {
+      const z = 1.5 + i * 0.165, x = 0.33 + 0.07 * (1 - Math.abs(i - 1.3) / 1.7);
+      skin(c, deck, [[0, z], [x, z - 0.09], [x, z - 0.02], [0, z + 0.085]], { offset: 0.016, step: 0.2 });
+    }
+  });
+}
+
 const spec: CarSpec = {
   shape,
   doors: 1,
@@ -80,7 +93,10 @@ const spec: CarSpec = {
     for (const a of [0.42, 0.68]) wye(b, p, 'tail', 'taillight', [a, 0.8], [[a - 0.09, 0.85], [a + 0.09, 0.85], [a, 0.74]]);
     if (b.detail) engine(b);
   },
-  bootExtra: (b, p) => tailSpoiler(b, p, 'boot', 1.7, 0.2, 0.09, 'carbon'),
+  bootExtra: (b, p) => {
+    tailSpoiler(b, p, 'boot', 1.7, 0.2, 0.09, 'carbon');
+    if (b.detail) slats(b, p);
+  },
 };
 
 const def = carDef(manifest, spec, {

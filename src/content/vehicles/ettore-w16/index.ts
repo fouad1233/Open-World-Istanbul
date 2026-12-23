@@ -30,7 +30,7 @@ function keel(b: ModelBuilderApi, p: Panels): void {
     return [0, y(z), z];
   });
   b.mat('steel', '#c9cdd1').ao(1).tube(ridge(c.header + 0.06, c.roofEnd - 0.03, (z) => roof.height(0, z)), 0.008, { segments: 6 });
-  b.mat('black').tube(Array.from({ length: 7 }, (_, i) => g.at(...g.backlight(0, 0.94 - i * 0.15))), 0.012, { segments: 6 });
+  b.mat('black').tube(Array.from({ length: 7 }, (_, i) => g.at(...g.backlight(0, 0.94 - i * 0.15))), 0.008, { segments: 6 });
   b.mat('steel', '#c9cdd1').tube(ridge(c.heel + 0.06, 2.1, (z) => deck.height(0, z)), 0.008, { segments: 6 });
 }
 
