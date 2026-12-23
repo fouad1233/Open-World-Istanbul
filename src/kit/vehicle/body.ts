@@ -467,7 +467,7 @@ const onRim = (p: Panels, a: Vec2, b: Vec2): boolean => [a, b].every(([x, z]) =>
   return Math.abs(y[2] - z) < 0.012;
 });
 
-/** Part of an opening that lies on the fixed body, or on the boot lid. */
+/** The parts of a lamp or vent outline that lie on the fixed body. */
 export function outsideBoot(p: Host, loop: Opening, opens: boolean): Vec2[][] {
   const boot = p.bootWallLoop?.() ?? [];
   if (!opens || !boot.length || Math.max(...loop.map((q) => q[0])) < p.car.wall.plan.length * 0.6) return [[...loop]];
