@@ -154,12 +154,12 @@ export function wheel(b: ModelBuilderApi, r: number, o: { x?: number; z?: number
   const { x = 0, z = 0, spokes = 10, color = '#b3261e' } = o;
   if (b.lod === 2) return;
   b.at({ x, y: r, z, rz: Math.PI / 2 }, () => {
-    b.mat('rubber').torus(r - 0.018, 0.018, { y: -0.018, segments: 20 });
+    b.mat('rubber').torus(r - 0.018, 0.018, { y: -0.018, segments: 14 });
     b.mat('metal-painted', color);
     if (!b.detail) { b.cylinder(r - 0.03, 0.01, { y: -0.005, segments: 12 }); return; }
-    b.lathe([[r - 0.05, -0.012], [r - 0.03, -0.012], [r - 0.03, 0.012], [r - 0.05, 0.012], [r - 0.05, -0.012]], { segments: 20 });
+    b.lathe([[r - 0.05, -0.012], [r - 0.03, -0.012], [r - 0.03, 0.012], [r - 0.05, 0.012], [r - 0.05, -0.012]], { segments: 14, caps: false });
     b.cylinder(0.03, 0.07, { y: -0.035, segments: 8 });
-    b.ring(spokes, 0, () => b.box(0.012, 0.01, r - 0.04, { y: -0.005, z: -(r - 0.04) / 2 }));
+    b.ring(spokes, 0, () => b.box(0.012, 0.01, r - 0.04, { y: -0.005, z: -(r - 0.04) / 2, skip: 'fk' }));
   });
 }
 

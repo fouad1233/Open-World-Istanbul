@@ -13,7 +13,7 @@ const dot = (b: ModelBuilderApi, x: number, y: number, z: number, r: number, squ
 
 /** Sesame ring, 15 cm: two twisted strands. `fine` false for heaps of them. */
 export function simitRing(b: ModelBuilderApi, o: { fine?: boolean; r?: number; seed?: number } = {}): void {
-  const { fine = b.detail, r = 0.058 } = o, tube = 0.0165, nu = fine ? 44 : 11, nv = fine ? 9 : 4;
+  const { fine = b.detail, r = 0.058 } = o, tube = 0.0165, nu = fine ? 44 : 10, nv = fine ? 9 : 3;
   const at = (u: number, v: number, k = 1): Vec3 => {
     const f = -u * TAU, a = v * TAU, t = tube * (1 + (fine ? 0.2 : 0.05) * Math.cos(2 * a + f * 9)) * k, q = r + t * Math.cos(a);
     return [q * Math.cos(f), tube * 1.05 + t * Math.sin(a), q * Math.sin(f)];
@@ -21,7 +21,7 @@ export function simitRing(b: ModelBuilderApi, o: { fine?: boolean; r?: number; s
   b.mat(SATIN, FOOD.crust);
   skin(b, nu, nv, (u, v) => at(u, v), true);
   b.mat(DRY, FOOD.sesame);
-  flakes(b, fine ? 190 : 14, fine ? 0.0052 : 0.009, () => { const u = b.random(), v = b.random(-0.08, 0.58), p = at(u, v, 1.03), c = at(u, v, 0); return [...p, p[0] - c[0], p[1] - c[1], p[2] - c[2]].map((n, i) => (i > 2 ? n * 60 : n)) as unknown as [number, number, number, number, number, number]; }, { slim: 0.55, tilt: 0.2 });
+  flakes(b, fine ? 190 : 7, fine ? 0.0052 : 0.011, () => { const u = b.random(), v = b.random(-0.08, 0.58), p = at(u, v, 1.03), c = at(u, v, 0); return [...p, p[0] - c[0], p[1] - c[1], p[2] - c[2]].map((n, i) => (i > 2 ? n * 60 : n)) as unknown as [number, number, number, number, number, number]; }, { slim: 0.55, tilt: 0.2 });
 }
 
 /** Whole loaf or half a loaf cut open (`open`), 0.3 m along x; the filling is drawn by `sandwich`. */
@@ -85,7 +85,7 @@ export function grilledSides(b: ModelBuilderApi): void {
 /** Long green pepper, `len` metres along z. */
 export function pepper(b: ModelBuilderApi, x = 0, z = 0, len = 0.12, color: string = FOOD.pepper): void {
   b.mat(GLAZE, color);
-  b.at({ x, z, y: 0.009 }, () => skin(b, 7, 6, (u, v) => { const r = 0.0105 * Math.sin(Math.min(1, v * 5) * 1.57) * (1 - v) ** 0.45, f = -u * TAU; return [r * Math.cos(f) + 0.008 * Math.sin(v * 3), r * 0.85 * Math.sin(f), (v - 0.5) * len]; }, true));
+  b.at({ x, z, y: 0.009 }, () => skin(b, 7, 6, (u, v) => { const r = 0.0105 * Math.sin(Math.min(1, v * 5) * 1.57) * (1 - v) ** 0.45, f = u * TAU; return [r * Math.cos(f) + 0.008 * Math.sin(v * 3), r * 0.85 * Math.sin(f), (v - 0.5) * len]; }, true));
   if (b.detail) b.mat('hedge', '#5a7a2a').tube([[x, 0.01, z - len / 2 + 0.002], [x + 0.003, 0.014, z - len / 2 - 0.014]], 0.002, { segments: 4 });
 }
 
@@ -253,7 +253,9 @@ export function fish(b: ModelBuilderApi, w = 0.22, o: { fried?: boolean; back?: 
   b.mat(GLAZE, back); skin(b, nu, n, (u, v) => at(v, Math.PI * (0.35 + u * 0.75)));
   b.mat(GLAZE, belly); skin(b, nu, n, (u, v) => at(v, Math.PI * (-0.4 + u * 0.75)));
   const x = (0.5 - end) * w;
-  b.mat(SATIN, back).extrude([[x + 0.006, -h * 0.13], [x + 0.006, h * 0.13], [-w * 0.5, h * 0.72], [-w * 0.45, 0], [-w * 0.5, -h * 0.72]], 0.002, { y: h * 0.42 });
+  b.mat(SATIN, back);
+  if (!fine) for (const s of [1, -1]) b.quad([x + 0.006, h * 0.5, s * h * 0.13], [x + 0.006, h * 0.5, -s * h * 0.13], [-w * 0.5, h * 0.45, -s * h * 0.72], [-w * 0.5, h * 0.45, s * h * 0.72]);
+  else b.extrude([[x + 0.006, -h * 0.13], [x + 0.006, h * 0.13], [-w * 0.5, h * 0.72], [-w * 0.45, 0], [-w * 0.5, -h * 0.72]], 0.002, { y: h * 0.42 });
   if (!fine) return;
   b.extrude([[w * 0.14, h * 0.8], [-w * 0.1, h * 0.55], [-w * 0.06, h * 1.12], [w * 0.05, h * 1.3]], 0.0018, { y: h * 0.42 });
   b.mat(GLAZE, '#f3f1df').cylinder(h * 0.15, 0.001, { x: w * 0.425, y: h * 0.77, z: h * 0.1, segments: 8 }).mat(GLAZE, '#0c0d10').cylinder(h * 0.09, 0.0012, { x: w * 0.425, y: h * 0.785, z: h * 0.1, segments: 7 });
@@ -263,7 +265,7 @@ export function fish(b: ModelBuilderApi, w = 0.22, o: { fried?: boolean; back?: 
 /** Mussel stuffed with rice: two black shells, one ajar. */
 export function mussel(b: ModelBuilderApi, o: { x?: number; y?: number; z?: number; ry?: number; open?: boolean } = {}): void {
   const { open = true, ...t } = o;
-  const shell = (): void => b.at({ s: [1, 1, 0.52] }, () => skin(b, 8, b.detail ? 3 : 2, (u, v) => { const f = u * TAU, a = v * 1.57, k = 1 - 0.32 * Math.cos(f); return [0.034 * Math.sin(a) * Math.cos(f), 0.014 * Math.cos(a), 0.034 * Math.sin(a) * Math.sin(f) * k]; }, true)) as unknown as void;
+  const shell = (): void => { b.at({ s: [1, 1, 0.52] }, () => skin(b, 8, b.detail ? 3 : 2, (u, v) => { const f = u * TAU, a = v * 1.57, k = 1 - 0.32 * Math.cos(f); return [0.034 * Math.sin(a) * Math.cos(f), 0.014 * Math.cos(a), 0.034 * Math.sin(a) * Math.sin(f) * k]; }, true)); };
   b.at(t, () => {
     b.at({ y: 0.013, rx: Math.PI }, () => { b.mat(GLAZE, '#1b1d2a'); shell(); });
     if (open) { b.mat(GLAZE, '#d99a45'); b.at({ y: 0.01, s: [1, 1, 0.52] }, () => lump(b, 0.058, 0.012, 0.05, { rough: 0.12, seg: 8, rings: 2 })); }
@@ -285,7 +287,7 @@ export function corn(b: ModelBuilderApi, w = 0.19, o: { roast?: boolean; husk?: 
 /** Roasted chestnut, split. */
 export function chestnut(b: ModelBuilderApi, o: { x?: number; y?: number; z?: number; ry?: number } = {}): void {
   b.at(o, () => {
-    b.mat(GLAZE, '#4a200d'); lump(b, 0.032, 0.019, 0.028, { rough: 0.03, seg: 7, rings: 3 });
+    b.mat(GLAZE, '#4a200d'); lump(b, 0.032, 0.019, 0.028, { rough: 0.03, seg: 6, rings: 2 });
     if (b.detail) b.mat(DRY, '#f0cf83').at({ y: 0.0165, rx: 0.12, s: [1, 1, 0.5] }, () => b.cylinder(0.0105, 0.0035, { segments: 6 }));
   });
 }

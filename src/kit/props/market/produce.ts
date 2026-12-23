@@ -37,7 +37,7 @@ const fruit = (r: number, colors: readonly string[], o: { squash?: number; mat?:
 const long = (len: number, r: number, colors: readonly string[], o: { cap?: string; thin?: number } = {}): Spot => (b, x, y, z, i, fine) => {
   b.mat(GLAZE, pick(colors, i * 5));
   b.at({ x, y, z, ry: b.random(-0.12, 0.12) }, () => {
-    skin(b, fine ? 7 : 5, fine ? 6 : 3, (u, v) => { const f = -u * TAU, k = r * Math.sin(Math.min(0.97, v * 0.9 + 0.08) * Math.PI) ** 0.5 * (1 - (o.thin ?? 0.35) * v); return [k * Math.cos(f), k * Math.sin(f), (0.5 - v) * -len]; }, true);
+    skin(b, fine ? 7 : 5, fine ? 6 : 3, (u, v) => { const f = u * TAU, k = r * Math.sin(Math.min(0.97, v * 0.9 + 0.08) * Math.PI) ** 0.5 * (1 - (o.thin ?? 0.35) * v); return [k * Math.cos(f), k * Math.sin(f), (v - 0.5) * len]; }, true);
     if (o.cap && fine) b.mat(SATIN, o.cap).at({ z: -len / 2, rx: -Math.PI / 2 }, () => b.cone(r * 0.6, r * 1.1, { segments: 6 }));
   });
 };
@@ -63,9 +63,9 @@ export const GOODS = {
   'red-peppers': { step: 0.056, ground: '#5a0f0c', color: '#c4200f', tag: '70', rows: 2, draw: long(0.16, 0.029, ['#c71f0f', '#b5180c', '#d63216'], { cap: '#4f7a2a', thin: 0.6 }) },
   carrots: { step: 0.042, ground: '#8a3a08', color: '#ea7414', tag: '30', rows: 2, draw: long(0.17, 0.021, ['#ec7716', '#e0690e', '#f28a2a'], { cap: '#4f8a2a', thin: 0.65 }) },
   watermelons: { step: 0.25, ground: '#16300f', color: '#2c5a20', tag: '15', draw: (b, x, y, z, i, fine) => watermelon(b, 0.125, { x, y: y + 0.02, z, ry: i * 1.7, fine }) },
-  strawberries: { step: 0.036, ground: '#7a0f12', color: '#d41f26', tag: '120', draw: (b, x, y, z, i, fine) => { b.mat(GLAZE, pick(['#d81f26', '#c8141f', '#e2333a'], i)); ball(b, 0.0215, { x, y: y - 0.004, z, squash: 1.05, seg: 6, rings: fine ? 3 : 2, open: 0.42 }); if (i % 2) { b.mat(DRY, '#4f9a2c'); flakes(b, 2, 0.024, () => [x + 0.006, y + 0.018, z], { slim: 0.5 }); } } },
-  cherries: { step: 0.034, ground: '#3a060c', color: '#7a0c1a', tag: '150', draw: fruit(0.0185, ['#7d0b1a', '#940f1f', '#650916']) },
-  grapes: { step: 0.13, ground: '#5a7a24', color: '#a9c24a', tag: '80', draw: (b, x, y, z, i, fine) => { const c = i % 2 ? ['#a8c44c', '#b8d060'] : ['#4a1a3a', '#5a2348']; for (let k = 0; k < (fine ? 22 : 9); k++) { const v = b.random(), r = 0.045 * (1 - v * 0.7), f = b.random(0, TAU), q = b.random(0, 1) ** 0.5; b.mat(GLAZE, c[k % 2]!); ball(b, fine ? 0.0125 : 0.018, { x: x + r * q * Math.cos(f), y: y + 0.022 * (1 - q * q) + 0.004, z: z + (0.5 - v) * 0.12 + r * 0.3 * Math.sin(f), seg: 6, rings: 3, open: 0.4 }); } } },
+  strawberries: { step: 0.044, ground: '#7a0f12', color: '#d41f26', tag: '120', draw: (b, x, y, z, i, fine) => { b.mat(GLAZE, pick(['#d81f26', '#c8141f', '#e2333a'], i)); ball(b, 0.025, { x, y: y - 0.004, z, squash: 1.05, seg: 6, rings: fine ? 3 : 2, open: 0.42 }); if (i % 2) { b.mat(DRY, '#4f9a2c'); flakes(b, 2, 0.024, () => [x + 0.006, y + 0.018, z], { slim: 0.5 }); } } },
+  cherries: { step: 0.04, ground: '#3a060c', color: '#7a0c1a', tag: '150', draw: (b, x, y, z, i) => fruit(0.022, ['#7d0b1a', '#940f1f', '#650916'])(b, x, y, z, i, false) },
+  grapes: { step: 0.13, ground: '#5a7a24', color: '#a9c24a', tag: '80', draw: (b, x, y, z, i, fine) => { const c = i % 2 ? ['#a8c44c', '#b8d060'] : ['#4a1a3a', '#5a2348']; for (let k = 0; k < (fine ? 13 : 7); k++) { const v = b.random(), r = 0.045 * (1 - v * 0.7), f = b.random(0, TAU), q = b.random(0, 1) ** 0.5; b.mat(GLAZE, c[k % 2]!); ball(b, fine ? 0.0155 : 0.02, { x: x + r * q * Math.cos(f), y: y + 0.022 * (1 - q * q) + 0.004, z: z + (0.5 - v) * 0.12 + r * 0.3 * Math.sin(f), seg: 6, rings: fine ? 3 : 2, open: 0.4 }); } } },
   bananas: { step: 0.17, ground: '#a8861c', color: '#f3cf36', tag: '75', draw: (b, x, y, z, i) => b.at({ x, y: y + 0.03, z, ry: i * 0.4 - 0.6 }, () => bananaHand(b)) },
   lettuce: { step: 0.15, ground: '#2f5a14', color: '#7fb83a', tag: '30', draw: bunch('#5f9a2c', '#9acb52', 0.085) },
   parsley: { step: 0.1, ground: '#1c4a10', color: '#2f7a1c', tag: '15', draw: bunch('#2a701a', '#43962a', 0.058) },
@@ -97,8 +97,10 @@ export function heap(b: ModelBuilderApi, kind: Goods, w: number, d: number, h: n
   mound(b, w, d, h);
   if (!b.detail) return;
   if (g.spice) { for (const k of [0.72, 1.3]) { b.mat(DRY, shade(g.color, k)); flakes(b, fine ? 40 : 14, 0.012, () => { const x = b.random(-0.46, 0.46) * w, z = b.random(-0.46, 0.46) * d; return [x, heapY(w, d, h, x, z) + 0.001, z]; }, { slim: 0.8, tilt: 0.3 }); } return; }
+  // Small things of a whole stall: spots of light and shade on the heap instead of balls.
+  if (!fine && g.step < 0.045 && !g.rows) { for (const [k, n] of [[0.7, 50], [1.05, 60], [1.4, 40]] as const) { b.mat(GLAZE, shade(g.color, k)); flakes(b, n, g.step * 1.15, () => { const x = b.random(-0.47, 0.47) * w, z = b.random(-0.47, 0.47) * d; return [x, heapY(w, d, h, x, z) + 0.003, z]; }, { slim: 0.8, tilt: 0.45 }); } return; }
   if (g.rows) { const n = Math.max(1, Math.floor(w / g.step)); for (let r = 0; r < g.rows; r++) for (let i = 0; i < n; i++) { const x = ((i + 0.5) / n - 0.5) * w, z = ((r + 0.5) / g.rows - 0.5) * d; g.draw(b, x, heapY(w, d, h, x, z) + (i % 2) * g.step * 0.12, z, i + r * n, fine); } return; }
-  packed(b, w, d, h, g.step * (fine || g.step > 0.1 ? 1 : 1.18), (x, y, z, i) => g.draw(b, x, y, z, i, fine));
+  packed(b, w, d, h, g.step * (fine || g.step > 0.12 ? 1 : 1.2), (x, y, z, i) => g.draw(b, x, y, z, i, fine));
 }
 
 /** Colour times a factor. */
@@ -132,11 +134,11 @@ export function sack(b: ModelBuilderApi, goods: Goods, o: { r?: number; h?: numb
 
 /** Striped watermelon; `y` is its middle. */
 export function watermelon(b: ModelBuilderApi, r = 0.13, o: { x?: number; y?: number; z?: number; ry?: number; fine?: boolean } = {}): void {
-  const { x = 0, y = r, z = 0, ry = 0, fine = b.detail } = o, n = fine ? 9 : 4;
+  const { x = 0, y = r, z = 0, ry = 0, fine = b.detail } = o, n = fine ? 9 : 7;
   b.at({ x, y, z, ry, rz: 0.5 }, () => {
     b.mat(GLAZE, '#24521a'); ball(b, r, { seg: fine ? 14 : 8, rings: fine ? 7 : 4, squash: 1.1 });
     b.mat(GLAZE, '#86ab52');
-    if (b.detail) b.ring(n, 0, (_, i) => skin(b, 1, fine ? 7 : 4, (u, v) => { const a = 0.2 + v * 2.74, w = (fine ? 0.16 : 0.24) * (1 + (fine ? 0.35 * Math.sin(v * 19 + i) : 0)) * Math.sin(a), f = (u - 0.5) * w - 1.5708, q = r * 1.006 * Math.sin(a); return [q * Math.cos(f), r * 1.107 * Math.cos(a), q * Math.sin(f)]; }));
+    if (b.detail) b.ring(n, 0, (_, i) => skin(b, 1, fine ? 7 : 4, (u, v) => { const a = 0.2 + v * 2.74, w = (fine ? 0.2 : 0.22) * (1 + (fine ? 0.35 * Math.sin(v * 19 + i) : 0)) * Math.sin(a), f = (u - 0.5) * w - 1.5708, q = r * 1.006 * Math.sin(a); return [q * Math.cos(f), r * 1.107 * Math.cos(a), q * Math.sin(f)]; }));
   });
 }
 
@@ -150,20 +152,20 @@ export function bananaHand(b: ModelBuilderApi, n = 5): void {
 export function banana(b: ModelBuilderApi): void {
   b.mat(SATIN, '#f5cf32');
   const nv = b.detail ? 6 : 3;
-  skin(b, 6, nv, (u, v) => { const f = -u * TAU, k = 0.0165 * Math.sin(Math.min(0.94, v * 0.84 + 0.1) * Math.PI) ** 0.5; return [k * Math.cos(f), k * Math.sin(f) + 0.03 * Math.sin(v * Math.PI) - 0.012, (v - 0.5) * 0.17]; }, true);
+  skin(b, 6, nv, (u, v) => { const f = u * TAU, k = 0.0165 * Math.sin(Math.min(0.94, v * 0.84 + 0.1) * Math.PI) ** 0.5; return [k * Math.cos(f), k * Math.sin(f) + 0.03 * Math.sin(v * Math.PI) - 0.012, (v - 0.5) * 0.17]; }, true);
   if (b.detail) b.mat(SATIN, '#4a3a14').box(0.007, 0.007, 0.014, { y: -0.01, z: 0.088 }).box(0.008, 0.008, 0.02, { y: -0.012, z: -0.09 });
 }
 
 /** Fan of fish on a round red tray with ice and leaves, as the fishmongers of the Bosphorus lay them. Fish are instanced. */
 export function fishTray(b: ModelBuilderApi, o: { r?: number; species?: 'bonito' | 'bream' | 'mullet' | 'anchovy' } = {}): void {
-  const { r = 0.42, species = 'bonito' } = o, [len, n, back, belly] = ({ bonito: [0.36, 13, '#2f5672', '#d8e2e6'], bream: [0.27, 18, '#7a858c', '#e2e4e0'], mullet: [0.17, 26, '#cf5a48', '#f0b9a0'], anchovy: [0.12, 34, '#3a5a78', '#dfe8ea'] } as const)[species];
+  const { r = 0.42, species = 'bonito' } = o, [len, n, back, belly] = ({ bonito: [0.36, 13, '#2f5672', '#d8e2e6'], bream: [0.27, 18, '#7a858c', '#e2e4e0'], mullet: [0.17, 18, '#cf5a48', '#f0b9a0'], anchovy: [0.13, 22, '#3a5a78', '#dfe8ea'] } as const)[species];
   b.mat(SATIN, '#c3161c').lathe([[0, 0], [r * 0.96, 0], [r, 0.045], [r * 0.985, 0.047], [r * 0.93, 0.014], [0, 0.014]], { segments: 28, caps: false });
   if (b.lod === 2) return;
+  if (!b.detail) { b.mat(GLAZE, back).cone(r * 0.9, 0.05, { y: 0.012, segments: 12 }); return; }
   b.mat(GLAZE, '#eef6fa').cylinder(r * 0.5, 0.022, { y: 0.012, top: r * 0.4, segments: 14 });
   const rings = species === 'bonito' || species === 'bream' ? 1 : 2, spots = [];
   for (let k = 0; k < rings; k++) for (let i = 0; i < n; i++) { const f = ((i + k / 2) / n) * TAU, q = r * 0.9 - len * (0.5 + k * 0.72); spots.push({ x: -q * Math.sin(f), y: 0.017 + (i % 2) * 0.008 + k * 0.02, z: -q * Math.cos(f), ry: f + Math.PI / 2 + 0.25 }); }
   b.instances(spots, () => fish(b, len, { back, belly, fine: false }));
-  if (!b.detail) return;
   b.mat(DRY, '#3a8a24'); flakes(b, 60, 0.05, () => { const f = b.random(0, TAU), q = r * 0.24 * Math.sqrt(b.random()); return [q * Math.cos(f), b.random(0.04, 0.075), q * Math.sin(f)]; }, { slim: 0.6, tilt: 0.7 });
   b.mat(GLAZE, FOOD.lemon); b.ring(4, r * 0.15, () => ball(b, 0.027, { y: 0.078, seg: 8, rings: 4 }));
 }

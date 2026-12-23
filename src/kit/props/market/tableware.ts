@@ -94,8 +94,8 @@ export function hangingTeaTray(b: ModelBuilderApi, o: { glasses?: number; r?: nu
   b.ring(3, 0, () => b.tube([[0, 0.012, -r], [0, 0.25, -r * 0.45], [0, 0.34, 0]], 0.0022, { segments: 4 }));
   b.torus(0.018, 0.003, { y: 0.336, segments: 10 });
 }
-/** Glass and saucer without small things, for trays with many of them. */
-function teaSetLight(b: ModelBuilderApi): void {
+/** Glass of tea on a saucer in few triangles, for trays and tables with many of them. */
+export function teaSetLight(b: ModelBuilderApi): void {
   b.mat(GLAZE, CHINA).lathe([[0, 0.002], [0.034, 0.003], [0.05, 0.014], [0.033, 0.009], [0, 0.009]], { segments: 12, caps: false });
   b.mat(GLAZE, TEA).lathe([[0.02, 0.012], [0.0185, 0.04], [0.026, 0.076], [0, 0.076]], { segments: 9, caps: false });
   b.mat('glass', '#eef6f7').lathe([[0.0245, 0.01], [0.0205, 0.042], [0.0305, 0.098]], { segments: 9, caps: false });
