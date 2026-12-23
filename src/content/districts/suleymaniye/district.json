@@ -1,0 +1,389 @@
+{
+  "id": "suleymaniye",
+  "name": {"tr": "Süleymaniye", "en": "Süleymaniye"},
+  "municipality": "Fatih",
+  "side": "europe",
+  "neighbourhoods": [
+    "Fatih/Demirtaş Mahallesi",
+    "Fatih/Hacı Kadın Mahallesi",
+    "Fatih/Hoca Gıyasettin Mahallesi",
+    "Fatih/Sarıdemir Mahallesi",
+    "Fatih/Süleymaniye Mahallesi",
+    "Fatih/Yavuz Sinan Mahallesi"
+  ],
+  "center": [41.0161, 28.964],
+  "about": {
+    "tr": "Haliç'in üstünde şehrin en ağırbaşlı silueti. Yokuşlarında dökümcüler, ahşap evler ve öğlene kadar kaynayan fasulye kazanları.",
+    "en": "The most dignified silhouette above the Golden Horn. On its steep lanes: metal workshops, timber houses and pots of beans that simmer until noon."
+  },
+  "style": {
+    "facades": {"apartment": 5, "timber": 2, "industrial": 2, "informal": 1, "ottoman": 1},
+    "palette": ["#cfc3ad", "#b9a88c", "#a98f78", "#c7b9a4", "#9d9a8c", "#b98a6a", "#d9cfbb", "#8c8578"],
+    "roofs": {"hipped": 5, "gabled": 2, "flat": 3},
+    "floors": {"min": 2, "max": 5, "typical": 3},
+    "shopfronts": 0.55,
+    "streets": "cobble",
+    "wear": 0.65,
+    "greenery": 0.2
+  },
+  "life": {
+    "pedestrians": 1.2,
+    "traffic": 0.45,
+    "parkedCars": 0.6,
+    "people": {"tourist": 3, "student": 3, "worker": 2, "elder-man": 2},
+    "vehicles": {"voltra-truck": 2, "taxi": 1, "scooter-courier": 2},
+    "animals": {"cats": 22, "dogs": 3, "gulls": 14, "pigeons": 30}
+  },
+  "landmarks": [
+    {
+      "id": "suleymaniye-camii",
+      "name": {"tr": "Süleymaniye Camii", "en": "Süleymaniye Mosque"},
+      "kind": "mosque",
+      "file": "landmarks/suleymaniye-camii",
+      "at": [41.016069, 28.96403],
+      "headingDeg": 317.8,
+      "height": 78,
+      "radius": 91,
+      "y": 56.3,
+      "clear": {"osm": ["r1564032", "w121471149", "w642004950", "w642004951", "w642004197", "w642004198", "w642004948", "w642004949", "w642004947", "w642004946"]},
+      "terrain": [{"shape": {"polygon": [[41.016467, 28.962591], [41.017229, 28.963701], [41.016201, 28.964931], [41.015439, 28.963821]]}, "y": 56.3, "blend": 5}, {"shape": {"polygon": [[41.015439, 28.963821], [41.016201, 28.964931], [41.016168, 28.964971], [41.015406, 28.963861]]}, "y": 56.3, "blend": 4}, {"shape": {"polygon": [[41.016047, 28.964795], [41.016168, 28.964971], [41.015895, 28.965298], [41.015774, 28.965122]]}, "y": 56.3, "blend": 4}],
+      "about": {"tr": "Sinan buna \"kalfalık eserim\" demiş; şehir hâlâ ustalık eseri sanıyor. Dört minare, Kanuni'nin İstanbul'daki dördüncü padişah olduğunu söyler.", "en": "Sinan called it the work of his journeyman years; the city still takes it for the masterpiece. The four minarets say that Süleyman was the fourth sultan to rule from Istanbul."}
+    },
+    {
+      "id": "suleymaniye-avlusu",
+      "name": {"tr": "Süleymaniye Dış Avlusu", "en": "Süleymaniye Precinct"},
+      "kind": "wall",
+      "file": "landmarks/suleymaniye-avlusu",
+      "at": [41.016069, 28.96403],
+      "headingDeg": 317.8,
+      "height": 7.1,
+      "radius": 141,
+      "y": 56.3,
+      "clear": {"osm": ["w1335334425"]},
+      "about": {"tr": "Haliç tarafındaki duvarın üstü şehrin en cömert balkonu. Bilet yok, saat yok, yalnızca biraz rüzgâr var.", "en": "The wall on the Golden Horn side carries the most generous balcony in town. No ticket, no closing time, only a little wind."}
+    },
+    {
+      "id": "suleymaniye-turbeleri",
+      "name": {"tr": "Kanuni ve Hürrem Sultan Türbeleri", "en": "Tombs of Süleyman and Hürrem"},
+      "kind": "monument",
+      "file": "landmarks/suleymaniye-turbeleri",
+      "at": [41.015688, 28.964519],
+      "headingDeg": 317.8,
+      "height": 17.5,
+      "radius": 50,
+      "y": 55.9,
+      "clear": {"osm": ["w110324638", "w110324623", "w110324617", "w110324650"]},
+      "terrain": [{"shape": {"polygon": [[41.015537, 28.964122], [41.015984, 28.964774], [41.015631, 28.965197], [41.015183, 28.964545]]}, "y": 55.9, "blend": 4}],
+      "about": {"tr": "Kanuni ile Hürrem yan yana değil, iki komşu kubbenin altında yatıyor. Aralarında bir avuç mezar taşı ve birkaç uykucu kedi var.", "en": "Süleyman and Hürrem do not lie side by side but under two neighbouring domes, with a handful of headstones and a few sleepy cats in between."}
+    },
+    {
+      "id": "mimar-sinan-turbesi",
+      "name": {"tr": "Mimar Sinan Türbesi", "en": "Tomb of the Architect Sinan"},
+      "kind": "monument",
+      "file": "landmarks/mimar-sinan-turbesi",
+      "at": [41.017261, 28.963954],
+      "headingDeg": 298,
+      "height": 5.64,
+      "radius": 13.5,
+      "y": 51.5,
+      "terrain": [{"shape": {"circle": [41.017261, 28.963954], "radius": 6}, "y": 51.5, "blend": 2}],
+      "about": {"tr": "Koca imparatorluğu kubbeyle dolduran adam, kendine bu küçücük köşeyi ayırmış. Yazıtta en çok övülen eseri camisi değil, bir köprü.", "en": "The man who covered an empire with domes kept this tiny corner for himself. The inscription praises not a mosque but one of his bridges."}
+    },
+    {
+      "id": "suleymaniye-medreseleri",
+      "name": {"tr": "Tiryaki Çarşısı ve Medreseler", "en": "Tiryaki Market and Madrasas"},
+      "kind": "school",
+      "file": "landmarks/suleymaniye-medreseleri",
+      "at": [41.015644, 28.962757],
+      "headingDeg": 47.8,
+      "height": 14,
+      "radius": 84,
+      "y": 56.8,
+      "clear": {"osm": ["r7567586", "r7567587", "w110321115", "w524005342", "w524005341", "w524043988"]},
+      "terrain": [{"shape": {"polygon": [[41.015983, 28.961886], [41.016237, 28.962256], [41.015196, 28.963502], [41.014942, 28.963132]]}, "y": 56.8, "blend": 4}],
+      "about": {"tr": "Eskiden kahve ve afyon tiryakilerinin çarşısıymış, bugün tek tiryakilik kuru fasulye. Yanına pilav, turşu, bir de sabır: öğlen sıra olur.", "en": "Once the market of coffee and opium addicts; today the only addiction is beans. Order rice and pickles with them, and bring patience at noon."}
+    },
+    {
+      "id": "suleymaniye-darussifasi",
+      "name": {"tr": "Süleymaniye Darüşşifası", "en": "Süleymaniye Hospital"},
+      "kind": "other",
+      "file": "landmarks/suleymaniye-darussifasi",
+      "at": [41.016321, 28.961778],
+      "headingDeg": 137.8,
+      "height": 7.8,
+      "radius": 41,
+      "y": 54.8,
+      "clear": {"osm": ["r1558807"]},
+      "about": {"tr": "Külliyenin hastanesi. Burada dertlere su sesi, musiki ve güzel kokuyla da derman aranırmış.", "en": "The hospital of the complex, where the sound of water, music and pleasant scents were part of the treatment."}
+    },
+    {
+      "id": "suleymaniye-imareti",
+      "name": {"tr": "Süleymaniye İmareti", "en": "Süleymaniye Soup Kitchen"},
+      "kind": "other",
+      "file": "landmarks/suleymaniye-imareti",
+      "at": [41.016774, 28.962295],
+      "headingDeg": 137.8,
+      "height": 15.3,
+      "radius": 43,
+      "y": 54.5,
+      "clear": {"osm": ["r1558808"]},
+      "about": {"tr": "Zengin, fakir, yolcu ayırmadan her gün yüzlerce kişiye çorba çıkarmış. Bacaları hâlâ iştah açıyor.", "en": "Every day it fed hundreds, rich, poor or passing through, without asking. The chimneys still make one hungry."}
+    },
+    {
+      "id": "suleymaniye-tabhanesi",
+      "name": {"tr": "Süleymaniye Tabhanesi", "en": "Süleymaniye Guest House"},
+      "kind": "other",
+      "file": "landmarks/suleymaniye-tabhanesi",
+      "at": [41.017219, 28.962917],
+      "headingDeg": 137.8,
+      "height": 14,
+      "radius": 36,
+      "y": 54.2,
+      "clear": {"osm": ["r1558805"]},
+      "about": {"tr": "Yolcular üç gün boyunca para ödemeden kalırmış. Dördüncü gün ev sahibi öksürmeye başlarmış.", "en": "Travellers stayed three days without paying. On the fourth the host would begin to cough."}
+    },
+    {
+      "id": "salis-rabi-medreseleri",
+      "name": {"tr": "Salis ve Rabi Medreseleri", "en": "Third and Fourth Madrasas"},
+      "kind": "school",
+      "file": "landmarks/salis-rabi-medreseleri",
+      "at": [41.016485, 28.965185],
+      "headingDeg": 227.8,
+      "height": 6.91,
+      "radius": 48,
+      "y": 50.8,
+      "clear": {"osm": ["r7567583"]},
+      "about": {"tr": "Yokuş dik diye Sinan binayı düzlememiş, kubbeleri merdiven gibi aşağı indirmiş. Alttaki öğrenci derse hep nefes nefese gelirmiş.", "en": "The hill was steep, so instead of levelling it Sinan let the domes walk down it like stairs. The student at the bottom always came to class out of breath."}
+    },
+    {
+      "id": "suleymaniye-darulhadisi",
+      "name": {"tr": "Süleymaniye Darülhadisi", "en": "Süleymaniye Darülhadis"},
+      "kind": "school",
+      "file": "landmarks/suleymaniye-darulhadisi",
+      "at": [41.015398, 28.965443],
+      "headingDeg": 272.8,
+      "height": 10.8,
+      "radius": 57,
+      "y": 52.6,
+      "clear": {"osm": ["w526149362"]},
+      "about": {"tr": "Yan yana yirmi oda, tek sıra. Medreselerin en büyüğü sayılırmış; hocasının maaşı da ona göreymiş.", "en": "Twenty rooms in one single row. It ranked above all the other schools, and so did the salary of its professor."}
+    },
+    {
+      "id": "suleymaniye-hamami",
+      "name": {"tr": "Süleymaniye Hamamı", "en": "Süleymaniye Bath"},
+      "kind": "other",
+      "file": "landmarks/suleymaniye-hamami",
+      "at": [41.015955, 28.965756],
+      "headingDeg": 184,
+      "height": 17.9,
+      "radius": 20,
+      "y": 47.2,
+      "clear": {"osm": ["w110430944"]},
+      "about": {"tr": "1557'den beri sıcak. Dökmeci ustaları kurumunu burada bırakırmış, göbek taşı hepsini hatırlar.", "en": "Hot since 1557. The metal casters of the lane left their soot here, and the marble slab remembers every one of them."}
+    },
+    {
+      "id": "suleymaniye-ahsap-evler",
+      "name": {"tr": "Süleymaniye Ahşap Evleri", "en": "Timber Houses of Süleymaniye"},
+      "kind": "house",
+      "file": "landmarks/suleymaniye-ahsap-evler",
+      "at": [41.0148, 28.9604],
+      "headingDeg": 205,
+      "height": 17,
+      "radius": 33,
+      "y": 48,
+      "clear": {"osm": ["w110576765", "w110576768", "w110576789", "w110576807", "w110576772", "w110576809", "w110576863", "w110576844"]},
+      "about": {"tr": "Şehrin son ahşap sokaklarından biri. Yarısı tamir edilmiş, yarısı komşusuna yaslanıp sırasını bekliyor.", "en": "One of the last timber streets in the city. Half of it has been restored, the other half leans on its neighbour and waits."}
+    },
+    {
+      "id": "halic-metro-tuneli",
+      "name": {"tr": "Haliç Metro Tüneli", "en": "Golden Horn Metro Tunnel"},
+      "kind": "other",
+      "file": "landmarks/halic-metro-tuneli",
+      "at": [41.019343, 28.963444],
+      "headingDeg": 36,
+      "height": 9.2,
+      "radius": 19,
+      "y": 15,
+      "clear": {"osm": ["w524865907"]},
+      "about": {"tr": "Metro Haliç'i geçer geçmez tepeye dalar ve caminin altından usulca geçer. Yukarıda kimsenin çayı titremez.", "en": "As soon as it has crossed the Golden Horn the metro dives into the hill and slips past beneath the mosque. Up there not one glass of tea trembles."}
+    }
+  ],
+  "places": [
+    {
+      "id": "suleymaniye-terasi",
+      "name": {"tr": "Süleymaniye Terası", "en": "Süleymaniye Terrace"},
+      "type": "viewpoint",
+      "at": [41.016656, 28.964354],
+      "headingDeg": 47.8
+    },
+    {"id": "tiryaki-carsisi", "name": {"tr": "Tiryaki Çarşısı", "en": "Tiryaki Market Street"}, "type": "square", "at": [41.015706, 28.963148]},
+    {
+      "id": "botanik-terasi",
+      "name": {"tr": "Botanik Bahçesi Terası", "en": "Botanical Garden Terrace"},
+      "type": "viewpoint",
+      "at": [41.01838, 28.96432],
+      "headingDeg": 30
+    },
+    {"id": "mimar-sinan-kosesi", "name": {"tr": "Mimar Sinan'ın Köşesi", "en": "Sinan's Corner"}, "type": "monument", "at": [41.01734, 28.96376]},
+    {
+      "id": "fasulyeci-saban-usta",
+      "name": {"tr": "Fasulyeci Şaban Usta", "en": "Şaban Usta's Beans"},
+      "type": "food",
+      "shop": "eatery",
+      "at": [41.015454, 28.963265],
+      "headingDeg": 47.8
+    },
+    {
+      "id": "bakir-tencere",
+      "name": {"tr": "Bakır Tencere", "en": "The Copper Pot"},
+      "type": "food",
+      "shop": "eatery",
+      "at": [41.015424, 28.9633],
+      "headingDeg": 47.8
+    },
+    {
+      "id": "tiryaki-cayevi",
+      "name": {"tr": "Tiryaki Çayevi", "en": "Tiryaki Tea House"},
+      "type": "cafe",
+      "shop": "tea-house",
+      "at": [41.015365, 28.96337],
+      "headingDeg": 47.8
+    },
+    {
+      "id": "pilavci-nevzat",
+      "name": {"tr": "Pilavcı Nevzat", "en": "Nevzat's Rice"},
+      "type": "food",
+      "shop": "eatery",
+      "at": [41.015607, 28.963081],
+      "headingDeg": 47.8
+    },
+    {
+      "id": "armut-dibi-kahvesi",
+      "name": {"tr": "Armut Dibi Kahvesi", "en": "Under the Pear Tree Coffee House"},
+      "type": "cafe",
+      "shop": "coffee-house",
+      "at": [41.015519, 28.963186],
+      "headingDeg": 47.8
+    },
+    {
+      "id": "sahaf-asik",
+      "name": {"tr": "Sahaf Âşık", "en": "Âşık the Bookseller"},
+      "type": "shop",
+      "shop": "bookshop",
+      "at": [41.015682, 28.962991],
+      "headingDeg": 47.8
+    }
+  ],
+  "props": [
+    {"prop": "bench-stone", "at": [41.01709, 28.963835], "headingDeg": 47.8, "row": {"count": 6, "spacing": 14}},
+    {"prop": "bench-stone", "at": [41.016423, 28.964634], "headingDeg": 47.8, "row": {"count": 5, "spacing": 14}},
+    {"prop": "binoculars", "at": [41.016676, 28.964347], "headingDeg": 47.8},
+    {"prop": "binoculars", "at": [41.016302, 28.964794], "headingDeg": 47.8},
+    {"prop": "lamp-sultanahmet", "at": [41.017084, 28.963649], "headingDeg": 47.8, "row": {"count": 8, "spacing": 22}},
+    {"prop": "lamp-sultanahmet", "at": [41.016455, 28.962733], "headingDeg": 227.8, "row": {"count": 7, "spacing": -22}},
+    {"prop": "bench-iron", "at": [41.016367, 28.962871], "headingDeg": 47.8, "row": {"count": 5, "spacing": 12}},
+    {"prop": "bench-iron", "at": [41.016642, 28.963023], "headingDeg": 137.8, "row": {"count": 4, "spacing": 12}},
+    {"prop": "bin-litter", "at": [41.016838, 28.964088], "headingDeg": 47.8},
+    {"prop": "bin-litter", "at": [41.016305, 28.964727], "headingDeg": 47.8},
+    {"prop": "bin-litter", "at": [41.016133, 28.96299], "headingDeg": 47.8},
+    {"prop": "lamp-sultanahmet", "at": [41.016333, 28.962502], "headingDeg": 227.8, "row": {"count": 7, "spacing": -22}},
+    {"prop": "cat-house", "at": [41.015925, 28.963112], "headingDeg": 47.8},
+    {"prop": "cat-house-small", "at": [41.015923, 28.963145], "headingDeg": 47.8},
+    {"prop": "simit-cart", "at": [41.015953, 28.962941], "headingDeg": 227.8},
+    {"prop": "chestnut-corn-cart", "at": [41.016853, 28.962995], "headingDeg": 317.8},
+    {"prop": "souvenir-stand", "at": [41.015443, 28.963543], "headingDeg": 227.8},
+    {"prop": "rice-cart", "at": [41.016177, 28.962665], "headingDeg": 227.8},
+    {"prop": "tea-house-set", "at": [41.015917, 28.9628], "headingDeg": 47.8, "row": {"count": 2, "spacing": 4}},
+    {"prop": "bench-tree", "at": [41.016215, 28.962507], "headingDeg": 47.8},
+    {"prop": "drinking-fountain", "at": [41.015395, 28.96365], "headingDeg": 227.8},
+    {"prop": "crate-stack", "at": [41.01578, 28.96538], "headingDeg": 90},
+    {"prop": "cardboard-box", "at": [41.01576, 28.96537], "headingDeg": 20},
+    {"prop": "bench-iron", "at": [41.01836, 28.96428], "headingDeg": 30, "row": {"count": 4, "spacing": 5}},
+    {"prop": "lamp-park", "at": [41.01832, 28.96424], "headingDeg": 30, "row": {"count": 3, "spacing": 9}}
+  ],
+  "people": [
+    {"archetype": "tourist", "activity": "selfie", "at": [41.016623, 28.964377], "headingDeg": 227.8, "hours": [8, 20]},
+    {"archetype": "tourist", "activity": "phone", "at": [41.016674, 28.964309], "headingDeg": 47.8, "hours": [8, 20]},
+    {"archetype": "local-woman", "activity": "lean", "at": [41.016379, 28.964694], "headingDeg": 47.8, "hours": [9, 22]},
+    {"archetype": "local-man", "activity": "talk", "at": [41.016204, 28.964864], "headingDeg": 47.8, "hours": [9, 22]},
+    {"archetype": "local-woman", "activity": "listen", "at": [41.016201, 28.964884], "headingDeg": 227.8, "hours": [9, 22]},
+    {"archetype": "waiter", "activity": "idle", "at": [41.015505, 28.963261], "headingDeg": 47.8, "hours": [10, 22]},
+    {"archetype": "waiter", "activity": "talk", "at": [41.015654, 28.96309], "headingDeg": 47.8, "hours": [10, 22]},
+    {"archetype": "cook", "activity": "lean", "at": [41.015715, 28.962965], "headingDeg": 47.8, "hours": [10, 20], "chance": 0.7},
+    {"archetype": "simit-seller", "activity": "sell", "at": [41.015947, 28.962931], "headingDeg": 227.8, "hours": [7, 19]},
+    {"archetype": "elder-man", "activity": "pray", "at": [41.016317, 28.963781], "headingDeg": 137.8, "hours": [5, 21]},
+    {"archetype": "tea-seller", "activity": "sell", "at": [41.015896, 28.962857], "headingDeg": 47.8, "hours": [9, 20]},
+    {"archetype": "student", "activity": "sit", "at": [41.016289, 28.96297], "headingDeg": 47.8, "hours": [10, 18]},
+    {"archetype": "student", "activity": "talk", "at": [41.016019, 28.962789], "headingDeg": 317.8, "hours": [9, 19]},
+    {"archetype": "student", "activity": "listen", "at": [41.016029, 28.962768], "headingDeg": 137.8, "hours": [9, 19]},
+    {"archetype": "elder-man", "activity": "pet", "at": [41.015943, 28.963121], "headingDeg": 227.8, "hours": [8, 18], "chance": 0.8},
+    {"archetype": "street-sweeper", "activity": "sweep", "at": [41.015785, 28.963086], "headingDeg": 317.8, "hours": [6, 11]},
+    {"archetype": "child", "activity": "idle", "at": [41.016857, 28.963407], "headingDeg": 137.8, "hours": [14, 20]},
+    {"archetype": "musician", "activity": "play-saz", "at": [41.015347, 28.963562], "headingDeg": 317.8, "hours": [15, 22], "chance": 0.7},
+    {"archetype": "tourist", "activity": "selfie", "at": [41.01733, 28.96372], "headingDeg": 118, "hours": [9, 18], "chance": 0.8},
+    {"archetype": "worker", "activity": "talk", "at": [41.01577, 28.96541], "headingDeg": 100, "hours": [8, 18]},
+    {"archetype": "shopkeeper", "activity": "idle", "at": [41.015689, 28.962999], "headingDeg": 47.8, "hours": [9, 20]},
+    {"archetype": "police", "activity": "idle", "at": [41.016858, 28.963037], "headingDeg": 317.8, "hours": [8, 20]},
+    {"archetype": "elder-woman", "activity": "sit", "at": [41.016833, 28.963308], "headingDeg": 137.8, "hours": [9, 18]},
+    {"archetype": "tourist", "activity": "idle", "at": [41.015811, 28.964531], "headingDeg": 137.8, "hours": [9, 17]},
+    {"archetype": "local-woman", "activity": "idle", "at": [41.01479, 28.96046], "headingDeg": 115, "hours": [9, 19], "chance": 0.6},
+    {"archetype": "child", "activity": "idle", "at": [41.0148, 28.96036], "headingDeg": 295, "hours": [14, 20]}
+  ],
+  "vehicles": [
+    {"vehicle": "taxi", "at": [41.01503, 28.96437], "headingDeg": 96, "chance": 0.8},
+    {"vehicle": "taxi", "at": [41.01501, 28.9646], "headingDeg": 96, "chance": 0.6},
+    {"vehicle": "scooter-courier", "at": [41.015813, 28.962949], "headingDeg": 47.8, "chance": 0.8},
+    {"vehicle": "scooter-courier", "at": [41.015803, 28.96296], "headingDeg": 47.8, "chance": 0.6},
+    {"vehicle": "voltra-truck", "at": [41.0174, 28.96343], "headingDeg": 108, "chance": 0.5},
+    {"vehicle": "haci-124", "at": [41.016993, 28.964136], "headingDeg": 118, "chance": 0.8, "color": "#b9b29a"},
+    {"vehicle": "toroslu-12", "at": [41.016323, 28.96493], "headingDeg": 137.8, "chance": 0.7, "color": "#8b1f1c"},
+    {"vehicle": "anatol-s16", "at": [41.016723, 28.964451], "headingDeg": 137.8, "chance": 0.6}
+  ],
+  "beads": [
+    {
+      "at": [41.017087, 28.963742],
+      "y": 1.2,
+      "hint": {"tr": "Haliç'e en yakın köşede, minarenin gölgesi biterken.", "en": "In the corner nearest the Golden Horn, where the shadow of the minaret ends."}
+    },
+    {
+      "at": [41.01728, 28.96404],
+      "y": 1.2,
+      "hint": {"tr": "Ustanın kendine ayırdığı köşede. Kavuğu büyük, evi küçük.", "en": "In the corner the master kept for himself. Great turban, small house."}
+    },
+    {
+      "at": [41.015662, 28.963048],
+      "y": 1.2,
+      "hint": {"tr": "Fasulyenin kokusunu takip et, pilavı görünce dur.", "en": "Follow the smell of beans and stop when you see the rice."}
+    },
+    {
+      "at": [41.016351, 28.964989],
+      "y": 1.2,
+      "hint": {"tr": "Kubbelerin merdiven gibi indiği yerde, iki okulun arasında.", "en": "Where the domes go down like stairs, between two schools."}
+    },
+    {
+      "at": [41.01482, 28.96047],
+      "y": 1.2,
+      "hint": {"tr": "Birbirine yaslanan ahşap evlerin arasında. Yüksek sesle öksürme.", "en": "Between the timber houses that lean on each other. Do not cough too loudly."}
+    }
+  ],
+  "buildings": {
+    "w110311537": {"facade": "timber", "floors": 3, "roof": "hipped", "color": "#b7a27c"},
+    "w483657943": {"facade": "school", "floors": 3, "height": 13.5, "roof": "flat", "color": "#d9cfb6"},
+    "w525823002": {"facade": "civic", "floors": 4, "height": 14, "roof": "flat", "color": "#c9c3b5"},
+    "w111148033": {"facade": "ottoman", "floors": 3, "height": 13, "roof": "hipped", "color": "#e3d6b8"},
+    "r7574360": {"facade": "ottoman", "floors": 2, "height": 9.5, "roof": "hipped"},
+    "w240079796": {"facade": "ottoman", "floors": 1, "height": 6.5},
+    "w110017009": {"facade": "civic", "floors": 4, "roof": "hipped"},
+    "r7567584": {"facade": "timber", "floors": 3, "color": "#8c5a3c", "roof": "hipped"},
+    "w110576790": {"facade": "timber", "floors": 2, "roof": "hipped", "color": "#8a7c6a"},
+    "w110576857": {"facade": "timber", "floors": 3, "roof": "hipped", "color": "#a9482f"},
+    "w110576862": {"facade": "timber", "floors": 2, "roof": "hipped", "color": "#c9a45c"},
+    "w110576831": {"facade": "timber", "floors": 3, "roof": "hipped", "color": "#7d7265"},
+    "w110576781": {"facade": "timber", "floors": 2, "roof": "hipped", "color": "#5f7a78"},
+    "w110576800": {"facade": "timber", "floors": 3, "roof": "hipped", "color": "#9b8f7d"},
+    "w110576835": {"facade": "timber", "floors": 2, "roof": "hipped", "color": "#7c8f86"},
+    "w110576770": {"facade": "timber", "floors": 3, "roof": "hipped", "color": "#8f7f6b"},
+    "w110542231": {"facade": "timber", "floors": 2, "roof": "hipped", "color": "#b7a27c"},
+    "w110542237": {"facade": "timber", "floors": 3, "roof": "hipped", "color": "#6b3f2c"}
+  }
+}
