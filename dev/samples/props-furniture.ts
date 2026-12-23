@@ -23,6 +23,8 @@ function room(b: B, w: number, d: number, wall: string, floor: readonly [string,
   for (const [id, x, z, quarter = 0, y = 0, seed = 0] of list) drawProp(b, id, { x, y, z, ry: (quarter * Math.PI) / 2 }, seed);
   b.mat('led-white', '#fff0d0').sphere(0.09, { y: h - 0.36, z: -d / 2 }).mat('black').cylinder(0.008, 0.2, { y: h - 0.2, z: -d / 2 });
   b.light([0, h - 0.45, -d / 2], { color: '#ffdcae', intensity: lamp, range: 9, when: 'always' });
+  // Light from the street or the next room, so the fronts are not black.
+  b.light([0.6, h - 0.7, -d - 1.2], { color: '#ffe6c8', intensity: lamp * 0.8, range: 10, when: 'always' });
 }
 
 export const kitchen = (b: B): void => room(b, 4.2, 3.6, '#e6dcc2', ['terrazzo', '#cfc4b0'], [

@@ -167,7 +167,7 @@ export function barStool(b: B, o: { color?: string } = {}): void {
   const { color = '#7a1f22' } = o;
   b.collideCylinder(0.19, 0.76);
   if (plain(b, ['leather', color, 0.36, 0.76, 0.36])) return;
-  b.mat('chrome').cylinder(0.21, 0.012, { segments: 20 }).cone(0.09, 0.05, { y: 0.012, segments: 14 }).cylinder(0.025, 0.68, { segments: 10 }).torus(0.15, 0.011, { y: 0.26, segments: 18 }).box(0.3, 0.014, 0.014, { y: 0.265 });
+  b.mat('metal-painted', '#c2c7ca').cylinder(0.21, 0.012, { segments: 20 }).cone(0.09, 0.05, { y: 0.012, segments: 14 }).cylinder(0.025, 0.68, { segments: 10 }).torus(0.15, 0.011, { y: 0.26, segments: 18 }).box(0.3, 0.014, 0.014, { y: 0.265 });
   b.mat('leather', color).cylinder(0.185, 0.07, { y: 0.69, segments: 20 }).dome(0.185, { y: 0.76, rise: 0.025, segments: 20 }).mat('chrome').cylinder(0.19, 0.018, { y: 0.695, segments: 20, caps: false });
 }
 
@@ -196,11 +196,11 @@ export function espressoMachine(b: B, o: { color?: string } = {}): void {
 export function teaStove(b: B, o: { w?: number } = {}): void {
   const { w = 1.1 } = o, d = 0.6, h = 0.86;
   b.collideBox(w, h, d);
-  if (plain(b, ['metal-painted', '#b2b7ba', w, h, d], ['brass', '#b5673a', w * 0.6, 0.45, 0.35, 0, h])) return;
+  if (plain(b, ['metal-painted', '#b2b7ba', w, h, d], ['metal-painted', '#b0643a', w * 0.6, 0.45, 0.35, 0, h])) return;
   b.mat('metal-painted', '#b2b7ba').box(w, h - 0.06, d, { y: 0.06, bevel: 0.006 });
   legs(b, w - 0.04, d - 0.04, 0.06, 0.05);
   fronts(b, w - 0.04, 0.6, 2, { mat: 'metal-painted', tint: '#b2b7ba', y: 0.12, z: -d / 2 - 0.02 });
-  b.mat('brass', '#b5673a').box(w * 0.62, 0.34, 0.36, { y: h + 0.07, z: 0.06, bevel: 0.02 }).mat('brass').box(w * 0.62 + 0.01, 0.02, 0.37, { y: h + 0.12, z: 0.06 }).box(w * 0.62 + 0.01, 0.02, 0.37, { y: h + 0.36, z: 0.06 });
+  b.mat('metal-painted', '#b0643a').box(w * 0.62, 0.34, 0.36, { y: h + 0.07, z: 0.06, bevel: 0.02 }).mat('brass').box(w * 0.62 + 0.01, 0.02, 0.37, { y: h + 0.12, z: 0.06 }).box(w * 0.62 + 0.01, 0.02, 0.37, { y: h + 0.36, z: 0.06 });
   for (const s of [-1, 1]) b.cylinder(0.018, 0.07, { x: s * (w * 0.31 - 0.03), y: h, z: -0.08, segments: 8 }).cylinder(0.018, 0.07, { x: s * (w * 0.31 - 0.03), y: h, z: 0.2, segments: 8 });
   for (const x of [-0.16, 0.16]) b.mat('brass').at({ x, y: h + 0.17, z: -0.12, rx: -Math.PI / 2 }, (c) => c.cylinder(0.013, 0.08, { segments: 8 })).cylinder(0.01, 0.05, { x, y: h + 0.13, z: -0.19, segments: 7 }).mat('black').box(0.014, 0.05, 0.014, { x, y: h + 0.18, z: -0.17 });
   for (const x of [-0.17, 0.17]) { b.mat('white', '#f4f1ea'); turned(b, [[0.06, 0], [0.09, 0.05], [0.05, 0.12], [0.03, 0.13]], x, h + 0.41, 0.06, 14); b.mat('iznik').cylinder(0.092, 0.02, { x, y: h + 0.45, z: 0.06, segments: 14, caps: false }).mat('brass').sphere(0.014, { x, y: h + 0.535, z: 0.06, segments: 7 }).mat('white', '#f4f1ea').at({ x: x + 0.08, y: h + 0.44, z: 0.06, rz: -0.8 }, (c) => c.cylinder(0.016, 0.09, { top: 0.009, segments: 7 })); }
@@ -213,7 +213,7 @@ export function charcoalGrill(b: B, o: { w?: number; h?: number } = {}): void {
   const { w = 1.6, h = 2.6 } = o, d = 0.8, y = 0.85;
   b.collideBox(w, y, d);
   b.light([0, 1.1, -0.35], { color: '#ff8a3c', intensity: 2.6, range: 3.6, when: 'always' });
-  if (plain(b, ['brick-old', undefined, w, y, d], ['brass', '#a85f38', w, 0.7, d, 0, 1.6])) return;
+  if (plain(b, ['brick-old', undefined, w, y, d], ['metal-painted', '#a85f38', w, 0.7, d, 0, 1.6])) return;
   b.mat('brick-old').box(w, y - 0.1, d - 0.02, { y: 0 }).mat('metal-painted', '#b2b7ba').box(w + 0.04, 0.03, 0.14, { y: y - 0.02, z: -d / 2 + 0.03 }).box(w + 0.04, 0.03, 0.1, { y: y - 0.02, z: d / 2 - 0.03 });
   for (const s of [-1, 1]) b.box(0.08, 0.13, d, { x: s * (w / 2 - 0.02), y: y - 0.12 });
   b.mat('black').box(w - 0.12, 0.03, d - 0.22, { y: y - 0.1 });
@@ -228,13 +228,13 @@ export function charcoalGrill(b: B, o: { w?: number; h?: number } = {}): void {
     else for (let k = 0; k < 7; k++) b.mat('food', pick(['#8a4a2a', '#a85a34', '#6a3420'], k + i)).box(0.042, 0.036, 0.044, { x, y: y - 0.006, z: -0.2 + k * 0.062, ry: (k % 3) * 0.2, bevel: 0.008 });
   }
   // Hood with rivets and chimney.
-  b.mat('brass', '#a85f38').at(0, 1.62, 0, (c) => c.box(w + 0.1, 0.14, d + 0.1, { skip: 'tb' }).box(w + 0.1, 0.5, d + 0.1, { y: 0.14, taper: [0.3, 0.45], skip: 'tb' })).box(w * 0.32, h - 2.25, d * 0.48, { y: 2.25 }).mat('black').at({ y: 1.7, rx: Math.PI }, (c) => c.box(w + 0.08, 0.004, d + 0.08));
+  b.mat('metal-painted', '#a85f38').at(0, 1.62, 0, (c) => c.box(w + 0.1, 0.14, d + 0.1, { skip: 'tb' }).box(w + 0.1, 0.5, d + 0.1, { y: 0.14, taper: [0.3, 0.45], skip: 'tb' })).box(w * 0.32, h - 2.25, d * 0.48, { y: 2.25 }).mat('black').at({ y: 1.7, rx: Math.PI }, (c) => c.box(w + 0.08, 0.004, d + 0.08));
   b.mat('brass').box(w + 0.12, 0.025, d + 0.12, { y: 1.61 }).box(w + 0.12, 0.02, d + 0.12, { y: 1.75 });
 }
 
 /** Döner on its vertical spit before glowing burners; the meat is the node `spit`, the burners `flame`. */
 export function donerGrill(b: B, o: { meat?: string } = {}): void {
-  const { meat = '#8f5028' } = o, w = 0.62, d = 0.55, h = 1.05;
+  const { meat = '#a8683a' } = o, w = 0.62, d = 0.55, h = 1.05;
   b.light([0, 0.5, -0.3], { color: '#ff8a4a', intensity: 1.8, range: 2.6, when: 'always' });
   if (plain(b, ['food', meat, 0.36, 0.8, 0.36, 0, 0.14], ['metal-painted', '#b2b7ba', w, h, 0.08, 0, 0, d / 2 - 0.04])) return;
   b.mat('metal-painted', '#b2b7ba').box(w, 0.05, d, { bevel: 0.008 }).box(w, h, 0.05, { z: d / 2 - 0.025 }).box(w, 0.04, d * 0.6, { y: h, z: d * 0.2 }).cylinder(0.24, 0.012, { y: 0.05, z: -0.06, segments: 20 });
@@ -244,7 +244,7 @@ export function donerGrill(b: B, o: { meat?: string } = {}): void {
     c.mat('chrome').cylinder(0.008, 0.98, { segments: 6 }).cylinder(0.12, 0.01, { y: 0.04, segments: 14 });
     // Stacked slices: ragged rings that widen upwards.
     const p: Array<[number, number]> = [[0.02, 0.05]];
-    for (let i = 0; i < 13; i++) { const k = i / 12, r = 0.105 + 0.09 * Math.sin(Math.min(1, k * 1.15) * 1.75); p.push([r - 0.012, 0.055 + i * 0.056], [r, 0.075 + i * 0.056], [r * 0.985, 0.095 + i * 0.056]); }
+    for (let i = 0; i < 13; i++) { const k = i / 12, r = 0.105 + 0.09 * Math.sin(Math.min(1, k * 1.15) * 1.75); p.push([r - 0.006, 0.055 + i * 0.056], [r, 0.075 + i * 0.056], [r * 0.985, 0.095 + i * 0.056]); }
     p.push([0.02, 0.8]);
     c.mat('food', meat).lathe(p, { segments: 18, flat: true }).tint('#c8854a');
     for (let i = 0; i < 26; i++) { const a = i * 2.4, k = (i % 11) / 11, r = 0.107 + 0.09 * Math.sin(Math.min(1, k * 1.15) * 1.75); c.at({ ry: a }, () => c.box(0.05, 0.03, 0.006, { y: 0.08 + k * 0.66, z: -r + 0.004 })); }
@@ -352,7 +352,7 @@ export const CAFE: PropSet = {
   'espresso-machine': { about: 'two-group espresso machine 0.75 m for a counter', build: (b, { seed }) => espressoMachine(b, { color: pick(['#b8322a', '#26282c', '#e8e2d2'], seed) }), tags: ['cafe', 'small'] },
   'tea-stove': { about: 'tea stove 1.1 m: copper boiler, teapots, glasses, node flame', build: (b) => teaStove(b), spots: [stand('stove', -0.65, 'cook')], tags: ['cafe', 'tea', 'fire'] },
   'charcoal-grill': { about: 'charcoal grill 1.6 m with copper hood and skewers, glowing node flame', build: (b) => charcoalGrill(b), spots: [stand('stove', -0.7, 'cook')], tags: ['restaurant', 'fire', 'light', 'food'] },
-  'doner-grill': { about: 'döner spit 1.1 m for a counter: node spit turns about y, node flame', build: (b, { seed }) => donerGrill(b, { meat: pick(['#8f5028', '#c89050'], seed) }), tags: ['restaurant', 'fire', 'light', 'food'] },
+  'doner-grill': { about: 'döner spit 1.1 m for a counter: node spit turns about y, node flame', build: (b, { seed }) => donerGrill(b, { meat: pick(['#a8683a', '#c89050'], seed) }), tags: ['restaurant', 'fire', 'light', 'food'] },
   'pide-oven': { about: 'wood-fired oven 2.2 x 2.4 m with fire inside, node flame', build: (b, { seed }) => pideOven(b, { tile: pick(['#b8683a', '#3f6a7a', '#e8e0d0'], seed) }), spots: [stand('oven', -1.45, 'cook')], tags: ['restaurant', 'bakery', 'fire', 'light', 'food'] },
   'steam-table': { about: 'steam table 1.8 m with pans of home cooking; the cook stands at +Z', build: (b) => steamTable(b), spots: [stand('counter', -0.7), behind(0.7)], tags: ['restaurant', 'counter', 'light', 'food'] },
   'menu-board': { about: 'chalk board on an easel with the dishes of the day', build: (b) => menuBoard(b), breaksAt: 1, mass: 6, tags: ['restaurant', 'cafe', 'street'] },

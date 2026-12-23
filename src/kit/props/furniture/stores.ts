@@ -42,7 +42,7 @@ export function mannequin(b: B, o: { kind?: 'man' | 'woman' | 'child'; top?: str
   const { kind = 'woman', top = '#b8322a', bottom = '#2f3f57', skin = '#e8e2d8', dress = kind === 'woman' } = o, k = kind === 'child' ? 0.66 : kind === 'man' ? 1.03 : 0.98;
   b.collideCylinder(0.22, 1.8 * k);
   if (plain(b, ['fabric', top, 0.4 * k, 1.5 * k, 0.24 * k, 0, 0.1])) return;
-  b.mat('chrome').cylinder(0.17 * k, 0.012, { segments: 20 }).cylinder(0.009, 0.5 * k, { z: 0.05, segments: 6 });
+  b.mat('metal-painted', '#c2c7ca').cylinder(0.17 * k, 0.012, { segments: 20 }).cylinder(0.009, 0.5 * k, { z: 0.05, segments: 6 });
   const wide = kind === 'man' ? 1.16 : 1;
   b.at({ y: 0.012, s: k }, (c) => {
     const ring = (y: number, rx: number, rz: number, z = 0): { z: number; outline: Array<[number, number]> } => ({ z: -y, outline: Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return [Math.cos(a) * rx, Math.sin(a) * rz + z] as [number, number]; }) });
@@ -99,7 +99,7 @@ export function barberChair(b: B, o: { color?: string } = {}): void {
   const { color = '#7a1f22' } = o;
   b.collideCylinder(0.36, 0.55).collideBox(0.6, 0.65, 0.16, { y: 0.55, z: 0.3 });
   if (plain(b, ['leather', color, 0.6, 0.55, 0.66], ['leather', color, 0.5, 0.65, 0.14, 0, 0.55, 0.3])) return;
-  b.mat('chrome').cylinder(0.32, 0.03, { segments: 24 }).cylinder(0.3, 0.02, { y: 0.03, top: 0.12, segments: 24 }).cylinder(0.07, 0.32, { y: 0.04, segments: 14 });
+  b.mat('metal-painted', '#c2c7ca').cylinder(0.32, 0.03, { segments: 24 }).cylinder(0.3, 0.02, { y: 0.03, top: 0.12, segments: 24 }).cylinder(0.07, 0.32, { y: 0.04, segments: 14 });
   moving(b, 'chair', [0, 0.34, 0], (c) => {
     c.mat('chrome').box(0.5, 0.05, 0.5);
     c.mat('leather', color).box(0.52, 0.15, 0.54, { y: 0.05, round: 0.05 }).at({ y: 0.16, z: 0.27, rx: 0.2 }, () => { c.box(0.5, 0.56, 0.12, { round: 0.05 }).box(0.28, 0.15, 0.1, { y: 0.62, z: -0.01, round: 0.045 }); c.mat('chrome').box(0.05, 0.2, 0.02, { y: 0.48, z: 0.045 }); });

@@ -89,7 +89,7 @@ export function heap(b: B, w: number, d: number, r: number, tints: readonly stri
   if (plain(b, ['food', tints[0], w * 0.9, rise, d * 0.9, x, y, z])) return;
   // Small things are a rough mound with single pieces on it, large ones lie side by side.
   const fine = r < 0.022;
-  b.mat(fine ? 'gravel' : 'food', tints[0]).ao(fine ? 0.9 : 0.6).box(w - r, Math.max(0.01, rise * (fine ? 0.8 : 0.55)), d - r, { x, y, z, taper: fine ? 0.45 : 0.55, skip: 'b' }).ao(1);
+  b.mat(fine ? 'gravel' : 'food', tints[0]).uvScale(fine ? 4 : 1).ao(fine ? 0.9 : 0.6).box(w - r, Math.max(0.01, rise * (fine ? 0.8 : 0.55)), d - r, { x, y, z, taper: fine ? 0.45 : 0.55, skip: 'b' }).ao(1).uvScale(1);
   const across = fine ? 8 : Math.max(1, Math.floor(w / (r * 2.05))), deep = fine ? 5 : Math.max(1, Math.floor(d / (r * 1.95)));
   for (let j = 0; j < deep; j++) for (let i = 0; i < across; i++) {
     const u = across > 1 ? (i / (across - 1)) * 2 - 1 : 0, v = deep > 1 ? (j / (deep - 1)) * 2 - 1 : 0, k = Math.max(0, 1 - Math.max(u * u, v * v));

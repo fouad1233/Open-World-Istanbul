@@ -213,7 +213,7 @@ export function ferryBuffet(b: B, o: { w?: number } = {}): void {
   b.collideBox(w, h, d);
   if (plain(b, ['wood-light', '#a8743f', w, h, d])) return;
   b.mat('wood-light', '#a8743f').box(w, h - 0.12, d - 0.04, { y: 0.08, bevel: 0.006 }).mat('black').box(w - 0.04, 0.08, d - 0.1).mat('metal-painted', '#f1f0ea').box(w + 0.004, 0.08, d - 0.03, { y: 0.5 }).mat('metal-painted', '#b2b7ba').box(w + 0.05, 0.04, d + 0.03, { y: h - 0.04, bevel: 0.007 });
-  b.mat('brass', '#b5673a').box(0.5, 0.4, 0.34, { x: -w / 2 + 0.36, y: h + 0.04, z: 0.08, bevel: 0.02 }).mat('brass').box(0.51, 0.02, 0.35, { x: -w / 2 + 0.36, y: h + 0.1, z: 0.08 }).cylinder(0.1, 0.16, { x: -w / 2 + 0.36, y: h + 0.44, z: 0.08, top: 0.07, segments: 14 });
+  b.mat('metal-painted', '#b0643a').box(0.5, 0.4, 0.34, { x: -w / 2 + 0.36, y: h + 0.04, z: 0.08, bevel: 0.02 }).mat('brass').box(0.51, 0.02, 0.35, { x: -w / 2 + 0.36, y: h + 0.1, z: 0.08 }).cylinder(0.1, 0.16, { x: -w / 2 + 0.36, y: h + 0.44, z: 0.08, top: 0.07, segments: 14 });
   for (const x of [-0.1, 0.1]) b.mat('brass').box(0.02, 0.03, 0.07, { x: -w / 2 + 0.36 + x, y: h + 0.2, z: -0.12 });
   b.mat('black').box(0.4, 0.04, 0.3, { x: -w / 2 + 0.36, y: h, z: 0.08 });
   for (let i = 0; i < 14; i++) b.mat('glass', '#e8eeee').cylinder(0.024, 0.075, { x: -0.36 + (i % 7) * 0.06, y: h, z: 0.02 + Math.floor(i / 7) * 0.08, top: 0.028, segments: 8, caps: false });

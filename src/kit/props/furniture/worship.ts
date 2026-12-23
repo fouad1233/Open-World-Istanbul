@@ -125,7 +125,7 @@ export function hamamBasin(b: B): void {
   b.at({ y: 0.9, z: 0.27 }, (c) => c.loft([-0.03, 0.03].map((z) => ({ z, outline: [[-0.42, 0], [0.42, 0], [0.36, 0.09], [0.2, 0.13], [0.09, 0.24], [0, 0.34], [-0.09, 0.24], [-0.2, 0.13], [-0.36, 0.09]] as Array<[number, number]> })), { smooth: false }));
   b.mat('marble-grey').at({ y: 0.98, z: 0.236, rx: -Math.PI / 2 }, (c) => c.cylinder(0.07, 0.012, { segments: 16 }).ring(8, 0.045, () => c.sphere(0.018, { y: 0.006, segments: 6 })));
   for (const s of [-1, 1]) { b.mat('brass').at({ x: s * 0.13, y: 0.72, z: 0.24, rx: -Math.PI / 2 }, (c) => c.cylinder(0.022, 0.1, { segments: 9 })).box(0.09, 0.014, 0.014, { x: s * 0.13, y: 0.77, z: 0.17, bevel: 0.004 }).cylinder(0.014, 0.05, { x: s * 0.13, y: 0.67, z: 0.145, segments: 8 }).box(0.014, 0.05, 0.014, { x: s * 0.13, y: 0.735, z: 0.17 }); }
-  b.mat('brass', '#b5673a'); turned(b, [[0.03, 0], [0.095, 0.035], [0.105, 0.055], [0.1, 0.055], [0.03, 0.008], [0, 0.008]], 0.2, 0.54, -0.24, 16);
+  b.mat('metal-painted', '#b0643a'); turned(b, [[0.03, 0], [0.095, 0.035], [0.105, 0.055], [0.1, 0.055], [0.03, 0.008], [0, 0.008]], 0.2, 0.54, -0.24, 16);
 }
 
 /** Changing room of a hamam: curtained bench with folded towels and clogs. */

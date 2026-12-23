@@ -67,7 +67,7 @@ export function toaster(b: B, o: { color?: string } = {}): void {
 /** Frying pan or pot; `lid` closes the pot with a node. */
 export function pan(b: B, o: { kind?: 'pan' | 'pot' | 'copper'; r?: number } = {}): void {
   const { kind = 'pan', r = kind === 'pan' ? 0.13 : 0.12 } = o, h = kind === 'pan' ? 0.045 : 0.15;
-  const mat = kind === 'copper' ? 'brass' : kind === 'pan' ? 'iron-black' : 'metal-painted', tint = kind === 'copper' ? '#b5673a' : kind === 'pot' ? '#b2b7ba' : undefined;
+  const mat = kind === 'copper' ? 'metal-painted' : kind === 'pan' ? 'iron-black' : 'metal-painted', tint = kind === 'copper' ? '#b0643a' : kind === 'pot' ? '#b2b7ba' : undefined;
   if (plain(b, [mat, tint, r * 2, h, r * 2])) return;
   b.mat(mat, tint);
   turned(b, [[0, 0], [r * 0.88, 0], [r, h], [r * 0.97, h], [r * 0.86, 0.006], [0, 0.006]], 0, 0, 0, 20);
@@ -85,7 +85,7 @@ export function panRail(b: B, o: { w?: number } = {}): void {
   for (let i = 0; i < 6; i++) {
     const x = -w / 2 + 0.1 + i * (w - 0.2) / 5, big = i > 3;
     b.mat('metal-painted', '#b2b7ba').box(0.004, big ? 0.05 : 0.02, 0.004, { x, y: big ? 0.455 : 0.485, z: -0.038 });
-    if (big) b.at({ x, y: 0.32, z: -0.038, rx: -Math.PI / 2 }, (c) => c.mat(i === 4 ? 'iron-black' : 'brass', i === 4 ? undefined : '#b5673a').cylinder(0.1, 0.035, { top: 0.115, segments: 16 }).box(0.018, 0.008, 0.06, { z: -0.12, y: 0.025 }));
+    if (big) b.at({ x, y: 0.32, z: -0.038, rx: -Math.PI / 2 }, (c) => c.mat(i === 4 ? 'iron-black' : 'metal-painted', i === 4 ? undefined : '#b0643a').cylinder(0.1, 0.035, { top: 0.115, segments: 16 }).box(0.018, 0.008, 0.06, { z: -0.12, y: 0.025 }));
     else {
       b.box(0.014, 0.26, 0.004, { x, y: 0.225, z: -0.038 });
       if (i === 1) b.box(0.07, 0.09, 0.004, { x, y: 0.15, z: -0.038 }); else if (i === 3) b.sphere(0.035, { x, y: 0.15, z: -0.038, segments: 8, squash: 1.6 }); else b.sphere(0.04, { x, y: 0.165, z: -0.05, segments: 8, squash: 0.7 });
