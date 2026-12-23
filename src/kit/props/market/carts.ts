@@ -70,8 +70,8 @@ export function simitCart(b: ModelBuilderApi, o: { color?: string; text?: string
     // Towers on sticks to the right, slanted rows on two shelves to the left.
     const sticks: Array<[number, number]> = [];
     for (let i = 0; i < 6; i++) sticks.push([w * 0.12 + (i % 3) * 0.155, i < 3 ? -0.14 : 0.06]);
-    for (const [i, [x, z]] of sticks.entries()) for (let k = 0; k < (b.detail ? 13 - (i * 5) % 6 : 1); k++) rings.push({ x: x + b.random(-0.004, 0.004), y: 0.016 + k * 0.031, z, ry: k * 2.1 });
-    for (const y of [0.016, 0.32]) for (let i = 0; i < (b.detail ? 24 : 0); i++) rings.push({ x: -w * 0.41 + (i % 4) * 0.142, y: y + Math.floor(i / 12) * 0.031, z: -0.15 + (Math.floor(i / 4) % 3) * 0.148, ry: i * 1.7 });
+    for (const [i, [x, z]] of sticks.entries()) for (let k = 0; k < (b.detail ? 11 - (i * 5) % 5 : 1); k++) rings.push({ x: x + b.random(-0.004, 0.004), y: 0.016 + k * 0.031, z, ry: k * 2.1 });
+    for (const y of [0.016, 0.32]) for (let i = 0; i < (b.detail ? 20 : 0); i++) rings.push({ x: -w * 0.41 + (i % 4) * 0.142, y: y + Math.floor(i / 12) * 0.031, z: -0.15 + (Math.floor(i / 4) % 3) * 0.148, ry: i * 1.7 });
     if (b.detail) b.instances(rings, () => simitRing(b, { fine: false }));
     else { b.mat(SATIN, FOOD.crust).box(0.45, 0.3, 0.3, { x: w * 0.25, y: 0.015, z: -0.04 }).box(0.5, 0.08, 0.4, { x: -w * 0.2, y: 0.015 }).box(0.5, 0.08, 0.4, { x: -w * 0.2, y: 0.32 }); return; }
     b.mat('wood-light'); for (const [x, z] of sticks) b.cylinder(0.008, 0.5, { x, z, segments: 5 });

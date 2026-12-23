@@ -298,7 +298,7 @@ const at = (z: number): PropDef['spots'] => [{ position: [0, 0, z], yaw: Math.PI
 
 /** Things for sale that are not food, by id. */
 export const WARES: PropSet = {
-  'book-table': { about: "second-hand bookseller's table with rows and piles, 1.8 m", build: (b) => bookTable(b), spots: at(-0.85), ...P, mass: 120 },
+  'bookseller-table': { about: "second-hand bookseller's table with rows and piles, 1.8 m", build: (b) => bookTable(b), spots: at(-0.85), ...P, mass: 120 },
   'book-pile': { about: 'pile of six books', build: (b) => { if (!far(b, 0.14, 0.15, 0.2, '#7a4a3a')) bookPile(b); }, mass: 3, tags: ['table'] },
   'newspaper-stand': { about: 'rack with newspapers and magazines, 1.2 m', build: (b) => newspaperStand(b), spots: at(-0.8), ...P },
   'souvenir-stand': { about: 'souvenir table: painted plates, lamps, evil eyes, magnets, scarves; 1.8 m', build: (b) => souvenirStand(b), spots: at(-0.9), ...P, tags: ['market', 'shop', 'light'], mass: 90 },
@@ -309,7 +309,7 @@ export const WARES: PropSet = {
   'scarf-rack': { about: 'rail with nine scarves, 1.5 m', build: (b) => scarfRack(b), ...P, mass: 14 },
   'clothes-rail': { about: 'rail with clothes on hangers, 1.5 m', build: (b) => clothesRail(b), ...P, mass: 25 },
   'carpet-stack': { about: 'pile of folded carpets', build: (b) => carpetStack(b), ...P, mass: 90 },
-  'carpet-rolls': { about: 'six rolled carpets in a wooden rack', build: (b) => carpetRolls(b), ...P, mass: 110 },
+  'bazaar-carpet-rolls': { about: 'six rolled carpets in a wooden rack', build: (b) => carpetRolls(b), ...P, mass: 110 },
   'carpet-hung': { about: 'two carpets on a frame, 2.4 m wide', build: (b) => carpetHung(b), ...P },
   rug: { about: 'carpet on the ground, 1.2 x 1.8 m, four patterns', build: (b, { seed }) => rug(b, 1.2, 1.8, seed), tags: ['shop', 'room'], mass: 9 },
   'copper-table': { about: 'copper jugs, trays and coffee pots on a kilim, 1.5 m', build: (b) => copperTable(b), spots: at(-0.8), ...P },

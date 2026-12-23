@@ -145,16 +145,16 @@ export function fishStall(b: ModelBuilderApi, o: { w?: number; text?: string } =
 }
 
 /** Zinc bucket full of flowers of one kind; about 0.75 m high. */
-export function flowerBucket(b: ModelBuilderApi, o: { color?: string; kind?: 'rose' | 'tulip' | 'daisy' | 'carnation'; h?: number } = {}): void {
-  const { color = '#d81f3c', kind = 'rose', h = 0.36 } = o, n = b.detail ? 12 : 0;
+export function flowerBucket(b: ModelBuilderApi, o: { color?: string; kind?: 'rose' | 'tulip' | 'daisy' | 'carnation'; h?: number; fine?: boolean } = {}): void {
+  const { color = '#d81f3c', kind = 'rose', h = 0.36, fine = true } = o, n = b.detail ? (fine ? 14 : 8) : 0;
   b.mat('steel', '#aab0b4').lathe([[0, 0], [0.12, 0], [0.165, 0.29], [0.172, 0.3], [0.155, 0.29]], { segments: 14, caps: false });
   if (b.detail) b.lathe([[0.146, 0.16], [0.151, 0.17], [0.15, 0.18]], { segments: 14, caps: false });
-  b.mat('hedge', '#3a6a2c').at({ y: 0.28 }, () => lump(b, 0.32, h * 0.62, 0.32, { rough: 0.1, seg: 9, rings: 4 }));
+  b.mat('hedge', '#3a6a2c').at({ y: 0.28 }, () => lump(b, 0.37, h * 0.86, 0.37, { rough: 0.1, seg: 9, rings: 4 }));
   if (!n) { b.mat(SATIN, color).at({ y: 0.42 }, () => lump(b, 0.42, h * 0.6, 0.42, { seg: 9, rings: 3 })); return; }
-  b.mat(DRY, '#4a8a34'); flakes(b, 34, 0.09, () => { const f = b.random(0, TAU), q = b.random(0.1, 0.19); return [q * Math.cos(f), 0.3 + b.random(0.02, h * 0.62), q * Math.sin(f), Math.cos(f), 0.5, Math.sin(f)]; }, { slim: 0.4, tilt: 0.5 });
+  b.mat(DRY, '#4a8a34'); flakes(b, 34, 0.09, () => { const f = b.random(0, TAU), q = b.random(0.13, 0.2); return [q * Math.cos(f), 0.3 + b.random(0.02, h * 0.5), q * Math.sin(f), Math.cos(f), 0.5, Math.sin(f)]; }, { slim: 0.4, tilt: 0.5 });
   for (let i = 0; i < n; i++) {
-    const f = i * 2.4, q = 0.2 * Math.sqrt((i + 0.5) / n), x = q * Math.cos(f), z = q * Math.sin(f), y = 0.33 + h * (1 - (q / 0.2) ** 2 * 0.38) + b.random(-0.02, 0.02);
-    b.at({ x, y, z, rz: -x * 2.4, rx: z * 2.4, s: 1.6 }, () => blossom(b, kind, color, i));
+    const f = i * 2.4, q = 0.2 * Math.sqrt((i + 0.5) / n), x = q * Math.cos(f), z = q * Math.sin(f), y = 0.27 + h * (0.93 - (q / 0.2) ** 2 * 0.42) + b.random(-0.02, 0.02);
+    b.at({ x, y, z, rz: -x * 2.4, rx: z * 2.4, s: fine ? 1.6 : 2 }, () => blossom(b, kind, color, i));
   }
 }
 
@@ -179,7 +179,7 @@ export function flowerStall(b: ModelBuilderApi, o: { w?: number; cloth?: boolean
   for (let r = 0; r < 3; r++) {
     const y = r * 0.26, z = -0.42 + r * 0.4;
     if (r) b.mat('wood-painted', '#3a7a4c').box(w, y, 0.4, { z, skip: 'b' });
-    for (let i = 0; i < n - (r % 2); i++) { const [color, kind] = pick(BLOOMS, i * 3 + r * 2); b.at({ x: (i - (n - 1 - (r % 2)) / 2) * 0.42, y, z }, () => flowerBucket(b, { color, kind })); }
+    for (let i = 0; i < n - (r % 2); i++) { const [color, kind] = pick(BLOOMS, i * 3 + r * 2); b.at({ x: (i - (n - 1 - (r % 2)) / 2) * 0.42, y, z }, () => flowerBucket(b, { color, kind, fine: false })); }
   }
   if (cloth) bulb(b, 0, 1.98, -0.1, { drop: 0.35 });
 }
