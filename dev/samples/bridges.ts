@@ -50,8 +50,8 @@ export function metro(b: ModelBuilderApi): void {
 }
 export function galata(b: ModelBuilderApi): void {
   const deck = k.straightDeck(466, 42, { y: 6.2, camber: 1.6 });
-  k.galataBridge(b, deck);
-  k.roadway(b, deck, { lanes: [2, 2], laneWidth: 3.3, median: 8, walk: 5 });
+  k.galataBridge(b, deck, { leafSurface: true });
+  for (const part of [{ from: 0, to: 193 }, { from: 273, to: 466 }]) k.roadway(b, deck, { ...part, lanes: [2, 2], laneWidth: 3.3, median: 8, walk: 5 });
 }
 export function ataturk(b: ModelBuilderApi): void {
   const deck = k.straightDeck(477, 25, { y: 5.4, camber: 0.8 });

@@ -55,7 +55,7 @@ girder(b, deck, { kind: 'aero', depth: 3 });                                    
 pier(b, 11, { kind: 'hammerhead', width: 9, fender: true });                            // wall, hammerhead, twin, portal, round, slender, steel, stone
 piers(b, deck, [40, 80], { kind: 'twin', drop: 2, ground });  abutment(b, { width: 12, h: 7 });
 bascule(b, deck, { from: 190, to: 270 });  bridgeTower(b, { road: 6 });  restaurantBay(b, { style: 1 });
-railing(b, deck, { x: [-6, 6], style: 'bars', gaps: [{ from: 9, to: 11 }] });           // rails, bars, fence, glass, iron; one call = shared draw calls
+railing(b, deck, { x: [-6, 6], style: 'bars', gaps: [{ from: 9, to: 11 }] });           // rails, bars, fence, glass, iron; one call = shared draw calls; merged: true for moving parts
 guardRail(b, deck, { x: 5, side: -1, double: true });  concreteBarrier(b, deck, { x: 0 });
 soundWall(b, deck, { x: 6, style: 'panel' });  lampMasts(b, deck, { step: 38, arms: 'both' });
 gantry(b, deck, { s: 40, signs: [{ text: 'Kadıköy', x: -3 }, { text: '70', x: 3, kind: 'lane' }] });
@@ -70,7 +70,7 @@ wallCollider(b, deck, { x: 6, h: 1.1 });
 | Name | What |
 | --- | --- |
 | node `glow` | all light strips in one draw call. Without a program they shine in the still colours of `glow: [...]`. `glowName` gives another name when one model holds two bridges |
-| nodes `leaf.1` … `leaf.4` | lifting span; `rotation.x` 0 closed, 1.2 open. With `leafSurface: true` the leaves bring their own road: hide the deck of the map while they move |
+| nodes `leaf.1` … `leaf.4` | lifting span; `rotation.x` 0 closed, 1.2 open. With `leafSurface: true` the leaves bring their own road: hide the deck of the map between them while they move. They carry their railings along; the collision boxes stay where they are |
 | nodes `lift.N` | cabins; move them in y between the anchors `lift.N.bottom` and `lift.N.top` |
 | anchors | `tower.N.top`, `tower.N.foot`, `anchorage.N`, `pylon.N.foot`, `platform.left/right`, `fish.N`, `restaurant.N`, `sit.*` |
 
@@ -95,5 +95,5 @@ It also keeps every strip about one pixel wide at any distance. Without it the s
 | `glow-lines.ts`, `light-colors.ts`, `light-show.ts` | light strips, still colours, running colours |
 
 **Debugging:** `npm run -s shot -- model dev/samples/bridges.ts [--export martyrs|fatih|metro|galata|ataturk|halic|viaducts|stone|footbridges|tunnels|towers|furniture] --query "eye=-430,70,4&focus=-537,95,0"`.
-**Budget:** the Galata Bridge needs about 25 draw calls at LOD 0 (three liveries of restaurants, four nodes that move), more than the 12 of a landmark; keep its LOD 0 radius short.
+**Budget:** the Galata Bridge needs about 29 draw calls (roadway of the sample included) at LOD 0 (three liveries of restaurants, four nodes that move), more than the 12 of a landmark; keep its LOD 0 radius short.
 A part that floats above the ground or sinks into it: print `deck.at(s)` and `ground` at that place, both are in the frame of the model.

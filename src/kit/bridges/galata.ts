@@ -1,5 +1,5 @@
 import type { ModelBuilderApi, Vec2 } from '@contracts';
-import { type Deck, type Place, type Stretch } from './deck.ts';
+import { deckLine, type Deck, type Place, type Stretch } from './deck.ts';
 import { lampMasts, railing, wallCollider } from './furniture.ts';
 import { girder } from './girders.ts';
 import { stairRun, stairway } from './footbridge.ts';
@@ -21,6 +21,8 @@ export interface GalataBridgeOptions {
   glowName?: string;
 }
 
+/** Railing of the road. */
+const EDGE = { style: 'bars', h: 1.15, color: '#5d7683' } as const;
 /** Width of one dining room. */
 const BAY = 6.4;
 const NAMES = ['MARTI BALIK', 'POYRAZ', 'LÜFER SOFRASI', 'İSKELE MEYHANESİ', 'DALYAN', 'KEFAL USTA', 'YAKAMOZ', 'ÇAPARİ', 'LODOS KAFE', 'OLTA BALIK EKMEK', 'MAVİ DUBA', 'HAMSİ KÖŞESİ'] as const;
@@ -38,28 +40,31 @@ export function galataBridge(b: ModelBuilderApi, deck: Deck, o: GalataBridgeOpti
     const p = deck.at(s, k * (w + 1));
     b.at({ x: p[0], y: water, z: p[2], ry: deck.yaw(s) + (k > 0 ? -Math.PI / 2 : Math.PI / 2) }, () => bridgeTower(b, { road: p[1] - water }));
   }
-  // Gates where the stairs lead down.
+  // Gates where the stairs lead down; over the opening the leaves carry the edge themselves.
   const gates = [gate[0] - 10.4, gate[1] + 10.4].map((s) => ({ from: s - 1.1, to: s + 1.1 }));
-  railing(b, deck, { x: [0.1 - w, w - 0.1], style: 'bars', h: 1.15, color: '#5d7683', gaps: gates });
-  // The edge: fascia, wide board on the railing, lamps between walkway and road.
+  railing(b, deck, { ...EDGE, x: [0.1 - w, w - 0.1], gaps: [...gates, { from: gate[0], to: gate[1] }] });
   for (const k of [-1, 1]) {
-    b.mat('concrete', '#c4c1b8');
-    deck.sweep(b, k > 0 ? slab(w - 0.35, -0.95, w + 0.1, 0.16) : slab(-w - 0.1, -0.95, -w + 0.35, 0.16));
-    if (b.lod < 2) {
-      b.mat('metal-painted', '#6d8794');
-      for (const [from, to] of [[0, gates[0]!.from], [gates[0]!.to, gates[1]!.from], [gates[1]!.to, deck.length]]) deck.sweep(b, slab(k * (w - 0.1) - 0.11, 1.13, k * (w - 0.1) + 0.11, 1.18), { from, to });
+    wallCollider(b, deck, { x: k * (w - 0.1), h: EDGE.h, from: gate[0], to: gate[1] });
+    for (const [i, part] of [{ from: 0, to: gate[0] }, { from: gate[1], to: deck.length }].entries()) {
+      // Fascia, wide board on the railing, lamps between walkway and road.
+      b.mat('concrete', '#c4c1b8');
+      deck.sweep(b, k > 0 ? slab(w - 0.35, -0.95, w + 0.1, 0.16) : slab(-w - 0.1, -0.95, -w + 0.35, 0.16), part);
+      if (b.lod < 2) for (const board of i ? [{ from: gate[1], to: gates[1]!.from }, { from: gates[1]!.to, to: deck.length }] : [{ from: 0, to: gates[0]!.from }, { from: gates[0]!.to, to: gate[0] }]) topBoard(b, deck, k * (w - 0.1), board);
+      lampMasts(b, deck, { ...part, x: k * (w - 5.2), h: 9, step: 30, arms: k > 0 ? 'left' : 'right', color: EDGE.color, light: 2 });
     }
-    lampMasts(b, deck, { x: k * (w - 5.2), h: 9, step: 30, arms: k > 0 ? 'left' : 'right', color: '#5d7683', light: 2 });
   }
   if (b.lod === 0) for (const [j, k] of [-1, 1].entries()) deck.places(fishermen, { x: k * (w - 0.6), turn: (-k * Math.PI) / 2, ends: false }).forEach((p, i, all) => b.anchor(`fish.${j * all.length + i + 1}`, [p.x, p.y, p.z], p.ry));
 
   const lines = new GlowLines(), radius = [0.04, 0.1, 0.3][b.lod]!;
-  for (const k of [-1, 1]) {
-    const path = deck.path({ x: k * (w + 0.14), y: -0.6, step: 30, tolerance: 0.3 });
-    lines.add(path, '#3d7bff', radius, path.map((_, i) => (deck.length * i) / (path.length - 1)), path.map(() => -0.6));
+  for (const k of [-1, 1]) for (const [from, to] of [[0, gate[0]], [gate[1], deck.length]] as const) {
+    const path = deck.path({ from, to, x: k * (w + 0.14), y: -0.6, step: 30, tolerance: 0.3 });
+    lines.add(path, '#3d7bff', radius, path.map((_, i) => from + ((to - from) * i) / (path.length - 1)), path.map(() => -0.6));
   }
   lines.flush(b, o.glowName);
 }
+
+/** Broad board on the railing, for the elbows and rods of the fishermen. */
+const topBoard = (b: ModelBuilderApi, deck: Deck, x: number, at: Stretch): void => void deck.sweep(b.mat('metal-painted', '#6d8794'), slab(x - 0.11, 1.13, x + 0.11, 1.18), at);
 
 /** Restaurant floor below the road: promenade at the water, a row of dining rooms on each side, piles, stairs from the road. */
 function lowerLevel(b: ModelBuilderApi, deck: Deck, at: Required<Stretch>, o: { water: number; floor: number; names: readonly string[]; first: number }): Place[] {
@@ -165,7 +170,7 @@ export function bascule(b: ModelBuilderApi, deck: Deck, o: BasculeOptions): void
     for (let r = 0; r < rows; r++) {
       const x = rows === 1 ? 0 : (r ? 1 : -1) * (deck.width / 4), n = i * rows + r + 1;
       deck.inside(b, s, () => b.at({ x, ry: i ? Math.PI : 0 }, () => {
-        b.node(`hinge.${n}`, [0, y0 - 1.5, 0], () => b.node(`leaf.${n}`, [0, 0, 0], () => leaf(b, { l, w, sink: deck.at(s + (i ? -l : l))[1] - p[1], surface, tip: i === 0 })));
+        b.node(`hinge.${n}`, [0, y0 - 1.5, 0], () => b.node(`leaf.${n}`, [0, 0, 0], () => leaf(b, { l, w, sink: deck.at(s + (i ? -l : l))[1] - p[1], surface, tip: i === 0, edges: rows === 1 ? [-1, 1] : [(r ? 1 : -1) * (i ? -1 : 1)] })));
       }));
     }
     // Pier with the machine room of the counterweights.
@@ -180,7 +185,7 @@ export function bascule(b: ModelBuilderApi, deck: Deck, o: BasculeOptions): void
 }
 
 /** One leaf in the frame of its hinge, 1.5 m below the deck: grows along -Z; `sink` = height of the tip against the hinge. */
-function leaf(b: ModelBuilderApi, o: { l: number; w: number; sink: number; surface: boolean; tip: boolean }): void {
+function leaf(b: ModelBuilderApi, o: { l: number; w: number; sink: number; surface: boolean; tip: boolean; edges: readonly number[] }): void {
   const { l, w, sink, surface, tip } = o, pieces = b.lod === 2 ? 1 : 4, top = (t: number): number => 1.5 + sink * t, depth = (t: number): number => 1 + 2.6 * (1 - t) ** 2;
   b.mat('metal-painted', '#7f9099');
   const girders = b.lod === 2 ? [-w / 2 + 0.4, w / 2 - 0.4] : Array.from({ length: 5 }, (_, i) => (i / 4 - 0.5) * (w - 0.8));
@@ -201,6 +206,13 @@ function leaf(b: ModelBuilderApi, o: { l: number; w: number; sink: number; surfa
     // Teeth where the two leaves meet.
     b.mat('steel');
     for (let i = 0; i < 12; i++) b.box(w / 26, 0.1, 0.5, { x: ((i + (tip ? 0.25 : 0.75)) / 12 - 0.5) * w, y: top(1) - 0.1, z: -l });
+  }
+  const road = deckLine([[0, top(0) + 0.14, 0], [0, top(1) + 0.14, -l]], w), at = { from: 0.05, to: l - 0.1 };
+  for (const k of o.edges) {
+    b.mat('metal-painted', '#a9b1b3');
+    road.sweep(b, k > 0 ? slab(w / 2 - 0.3, -0.95, w / 2 + 0.15, 0.16) : slab(-w / 2 - 0.15, -0.95, -w / 2 + 0.3, 0.16), at);
+    if (b.lod < 2) topBoard(b, road, k * (w / 2 - 0.05), at);
+    railing(b, road, { ...EDGE, ...at, x: k * (w / 2 - 0.05), collide: false, merged: true });
   }
   if (surface) b.mat('asphalt').sweep([[-w / 2, 0], [w / 2, 0], [w / 2, 0.14], [-w / 2, 0.14], [-w / 2, 0]], [[0, top(0), 0], [0, top(1), -l]], { capEnds: true });
 }

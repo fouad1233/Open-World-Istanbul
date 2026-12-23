@@ -25,6 +25,8 @@ export interface RailingOptions extends Stretch {
   collide?: boolean;
   /** Stretches that stay open as gates for stairs, lifts and piers. */
   gaps?: ReadonlyArray<Required<Stretch>>;
+  /** Writes posts and bars into the mesh of the node instead of instancing them: fewer draw calls on short moving parts. */
+  merged?: boolean;
 }
 
 /** Parts of `from`..`to` that lie outside of the gaps. */
@@ -46,6 +48,7 @@ export function railing(b: ModelBuilderApi, deck: Deck, opts: RailingOptions): v
   if (opts.collide !== false) for (const p of parts) wallCollider(b, deck, { h, ...p });
   if (b.lod === 2 || !parts.length) return;
   b.mat('metal-painted', color);
+  const repeat = (places: readonly Place[], draw: () => unknown): void => { if (opts.merged) for (const p of places) b.at(p, () => void draw()); else b.instances(places, () => void draw()); };
   const rail = (r: number, y0: number, y1: number): void => { for (const p of parts) deck.sweep(b, slab(p.x - r, y0, p.x + r, y1), p); };
   if (b.lod === 1) {
     // From far away a railing is a rail over a gap.
@@ -56,7 +59,7 @@ export function railing(b: ModelBuilderApi, deck: Deck, opts: RailingOptions): v
   rail(0.06, h - 0.07, h);
   const levels = style === 'rails' ? [0.18, 0.4, 0.62, 0.84] : style === 'fence' ? [0.05, 0.5] : [0.1];
   for (const k of levels) rail(0.025, h * k - 0.025, h * k + 0.025);
-  b.instances(parts.flatMap((p) => deck.places(post, p)), () => b.box(0.08, h - 0.07, 0.1, { skip: 'tb' }));
+  repeat(parts.flatMap((p) => deck.places(post, p)), () => b.box(0.08, h - 0.07, 0.1, { skip: 'tb' }));
   if (style === 'rails') return;
   // All stretches share one field, hence one draw call; the fields overlap a little to fill each stretch.
   const field = Math.min(post, ...parts.map((p) => p.to - p.from));
@@ -65,10 +68,11 @@ export function railing(b: ModelBuilderApi, deck: Deck, opts: RailingOptions): v
     return deck.places(n ? free / n : 1, { from: p.from + field / 2, to: p.to - field / 2, x: p.x }).slice(0, n + 1);
   });
   if (style === 'glass') {
-    b.mat('glass').instances(fields, () => b.box(0.02, h - 0.25, field - 0.14, { y: 0.14, skip: 'tb' }));
+    b.mat('glass');
+    repeat(fields, () => b.box(0.02, h - 0.25, field - 0.14, { y: 0.14, skip: 'tb' }));
     return;
   }
-  b.instances(fields, () => {
+  repeat(fields, () => {
     if (style === 'iron') {
       for (const k of [-1, 1]) bar(b, [0, 0.12, (-k * field) / 2], [0, h - 0.1, (k * field) / 2], 0.02, 0.05);
       b.at({ x: 0.02, y: h * 0.55 - 0.16, ry: Math.PI / 2 }, () => b.box(0.32, 0.32, 0.04, { skip: 'tb' }));
