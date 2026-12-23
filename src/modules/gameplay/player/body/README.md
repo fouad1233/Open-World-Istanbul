@@ -22,6 +22,12 @@ An own controller instead of Rapier's: that one loses speed on stairs, trembles 
 
 `velocity` is relative to the carrier, `carried` is what the deck adds. `loose` = thrown: no control until the body rests.
 
-Trap: `position` is always the soles. `shape` (what bumps) begins only at step height, so kerbs never touch it; `foot` is the ball that looks for the ground below.
+## Traps
 
-Debugging: every rule has a test on synthetic geometry in `walker.test.ts`; build the place that fails with `TestWorld` first.
+- `position` is always the soles. `shape` (what bumps) begins only at step height, so kerbs never touch it; `foot` is the ball that looks for the ground below.
+- A shape closer to a wall than `SKIN` gets a hit at once, even when it moves along the wall. So every touch pushes the body off by `OFF`, and a wall never counts as floor or ceiling.
+- Shape casts onto a box or triangle of hundreds of metres are up to 15 cm wrong. The height of the ground therefore comes from a ray. Keep walls and decks in pieces under about 300 m.
+
+## Debugging
+
+Every rule has a test on synthetic geometry in `walker.test.ts`; build the place that fails with `TestWorld` first.
