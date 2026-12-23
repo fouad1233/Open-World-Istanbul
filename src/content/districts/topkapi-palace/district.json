@@ -1,0 +1,837 @@
+{
+ "id": "topkapi-palace",
+ "name": {
+  "tr": "Topkapı Sarayı ve Gülhane",
+  "en": "Topkapı Palace and Gülhane"
+ },
+ "municipality": "Fatih",
+ "side": "europe",
+ "neighbourhoods": [
+  "Fatih/Cankurtaran Mahallesi"
+ ],
+ "center": [
+  41.0115,
+  28.9834
+ ],
+ "about": {
+  "tr": "Dört yüz yıl imparatorluğun evi olan saray, eteğinde de İstanbul'un en gölgeli parkı. Çınarların altında okul gezileri, surların dibinde çay içenler.",
+  "en": "For four hundred years the home of an empire, and at its feet the shadiest park in Istanbul. School trips under the plane trees, tea at the foot of the walls."
+ },
+ "style": {
+  "facades": {
+   "timber": 5,
+   "ottoman": 3,
+   "civic": 2,
+   "apartment": 2,
+   "levantine": 1
+  },
+  "palette": [
+   "#e8d9b8",
+   "#d8b48a",
+   "#f0e6d0",
+   "#b9cdd0",
+   "#d79f86",
+   "#c9cba6",
+   "#a9826a",
+   "#efe9dc"
+  ],
+  "roofs": {
+   "hipped": 7,
+   "gabled": 2,
+   "flat": 1
+  },
+  "floors": {
+   "min": 2,
+   "max": 4,
+   "typical": 3
+  },
+  "shopfronts": 0.35,
+  "streets": "cobble",
+  "wear": 0.35,
+  "greenery": 0.75
+ },
+ "life": {
+  "pedestrians": 1.3,
+  "traffic": 0.3,
+  "parkedCars": 0.25,
+  "people": {
+   "tourist": 7,
+   "student": 3,
+   "police": 1,
+   "elder-man": 1,
+   "elder-woman": 1,
+   "simit-seller": 1
+  },
+  "vehicles": {
+   "taxi": 2
+  },
+  "animals": {
+   "cats": 22,
+   "dogs": 4,
+   "gulls": 24,
+   "pigeons": 26
+  }
+ },
+ "landmarks": [
+  {
+   "id": "bab-i-humayun",
+   "name": {
+    "tr": "Bâb-ı Hümâyun",
+    "en": "Imperial Gate"
+   },
+   "kind": "palace",
+   "file": "landmarks/bab-i-humayun",
+   "at": [
+    41.008597,
+    28.981487
+   ],
+   "headingDeg": 223.3,
+   "height": 14.8,
+   "radius": 22,
+   "y": 43.2,
+   "clear": {
+    "osm": [
+     "w335364925"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.008674,
+        28.981223
+       ],
+       [
+        41.008402,
+        28.981604
+       ],
+       [
+        41.00852,
+        28.981751
+       ],
+       [
+        41.008792,
+        28.98137
+       ]
+      ]
+     },
+     "y": 43.2,
+     "blend": 6
+    }
+   ],
+   "about": {
+    "tr": "Sarayın dış kapısı. Eskiden her sabah namazında açılır, akşam kapanırdı; geç kalan da dışarıda kalırdı.",
+    "en": "The outer gate of the palace. It opened at morning prayer and closed at dusk; whoever was late slept outside."
+   }
+  },
+  {
+   "id": "aya-irini",
+   "name": {
+    "tr": "Aya İrini",
+    "en": "Hagia Irene"
+   },
+   "kind": "church",
+   "file": "landmarks/aya-irini",
+   "at": [
+    41.00984,
+    28.98096
+   ],
+   "headingDeg": 311,
+   "height": 34.9,
+   "radius": 57,
+   "y": 46.4,
+   "clear": {
+    "osm": [
+     "r4742554",
+     "w776243840",
+     "w776243839"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.01034,
+        28.980762
+       ],
+       [
+        41.009987,
+        28.980357
+       ],
+       [
+        41.009402,
+        28.981245
+       ],
+       [
+        41.009755,
+        28.98165
+       ]
+      ]
+     },
+     "y": 46.4,
+     "blend": 8
+    }
+   ],
+   "about": {
+    "tr": "Ayasofya'dan bile önce buradaydı ve hiç camiye çevrilmedi. Yeniçeriler yüzyıllarca silahlarını burada sakladı; bugün konser dinleniyor.",
+    "en": "It stood here even before Hagia Sophia and never became a mosque. Janissaries kept their weapons in it for centuries; today people come for concerts."
+   }
+  },
+  {
+   "id": "babus-selam",
+   "name": {
+    "tr": "Bâbüsselâm",
+    "en": "Gate of Salutation"
+   },
+   "kind": "palace",
+   "file": "landmarks/babus-selam",
+   "at": [
+    41.0114,
+    28.98323
+   ],
+   "headingDeg": 207.5,
+   "height": 22.9,
+   "radius": 27,
+   "y": 52.6,
+   "clear": {
+    "osm": [
+     "w335402649"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.011372,
+        28.982889
+       ],
+       [
+        41.011172,
+        28.983395
+       ],
+       [
+        41.011428,
+        28.983571
+       ],
+       [
+        41.011628,
+        28.983065
+       ]
+      ]
+     },
+     "y": 52.6,
+     "blend": 6
+    }
+   ],
+   "about": {
+    "tr": "Atla yalnız padişah geçerdi, vezirler bile burada inerdi. İki kule, çocukken çizdiğimiz masal şatolarının aynısı.",
+    "en": "Only the sultan rode through, even viziers dismounted here. The two towers are the castle every child draws."
+   }
+  },
+  {
+   "id": "saray-mutfaklari",
+   "name": {
+    "tr": "Saray Mutfakları",
+    "en": "Palace Kitchens"
+   },
+   "kind": "palace",
+   "file": "landmarks/saray-mutfaklari",
+   "at": [
+    41.011738,
+    28.984517
+   ],
+   "headingDeg": 297.3,
+   "height": 22.4,
+   "radius": 96,
+   "y": 50.6,
+   "clear": {
+    "osm": [
+     "w32396096"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.012441,
+        28.984688
+       ],
+       [
+        41.011129,
+        28.983794
+       ],
+       [
+        41.011026,
+        28.984058
+       ],
+       [
+        41.012338,
+        28.984953
+       ]
+      ]
+     },
+     "y": 50.6,
+     "blend": 8
+    }
+   ],
+   "about": {
+    "tr": "Bayram günü on bin kişiye yemek çıkardı. Yirmi baca birden tüttüğünde Üsküdar'dan bile görülürdü.",
+    "en": "On feast days it fed ten thousand people. When every chimney smoked you could see it from Üsküdar."
+   }
+  },
+  {
+   "id": "adalet-kulesi",
+   "name": {
+    "tr": "Adalet Kulesi ve Kubbealtı",
+    "en": "Tower of Justice and Council Hall"
+   },
+   "kind": "tower",
+   "file": "landmarks/adalet-kulesi",
+   "at": [
+    41.01249,
+    28.983495
+   ],
+   "headingDeg": 116.8,
+   "height": 42,
+   "radius": 47,
+   "y": 53.0,
+   "clear": {
+    "osm": [
+     "w103907772",
+     "w335402652",
+     "w335402671",
+     "w335402653"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.012216,
+        28.983499
+       ],
+       [
+        41.012803,
+        28.98389
+       ],
+       [
+        41.012884,
+        28.983678
+       ],
+       [
+        41.012297,
+        28.983287
+       ]
+      ]
+     },
+     "y": 53.0,
+     "blend": 5
+    }
+   ],
+   "about": {
+    "tr": "Vezirler aşağıda tartışırken padişah kafesin arkasından dinlerdi. Dinleyip dinlemediğini kimse bilemezdi; işin sırrı da buydu.",
+    "en": "While the viziers argued below, the sultan listened behind a lattice. Nobody ever knew whether he was there, and that was the point."
+   }
+  },
+  {
+   "id": "babus-saade",
+   "name": {
+    "tr": "Bâbüssaâde",
+    "en": "Gate of Felicity"
+   },
+   "kind": "palace",
+   "file": "landmarks/babus-saade",
+   "at": [
+    41.01261,
+    28.98437
+   ],
+   "headingDeg": 207.5,
+   "height": 12.8,
+   "radius": 51,
+   "y": 52.6,
+   "clear": {
+    "osm": [
+     "w32396111"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.01269,
+        28.983781
+       ],
+       [
+        41.012336,
+        28.984678
+       ],
+       [
+        41.012536,
+        28.984815
+       ],
+       [
+        41.012889,
+        28.983919
+       ]
+      ]
+     },
+     "y": 52.6,
+     "blend": 6
+    }
+   ],
+   "about": {
+    "tr": "Bu kapıdan içerisi padişahın eviydi, izinsiz geçen olmazdı. Bayramlarda taht tam bu saçağın altına kurulurdu.",
+    "en": "Behind this gate lay the sultan's home and nobody passed without leave. On feast days the throne stood right under these eaves."
+   }
+  },
+  {
+   "id": "arz-odasi",
+   "name": {
+    "tr": "Arz Odası",
+    "en": "Audience Chamber"
+   },
+   "kind": "palace",
+   "file": "landmarks/arz-odasi",
+   "at": [
+    41.01277,
+    28.98453
+   ],
+   "headingDeg": 207.8,
+   "height": 11,
+   "radius": 19,
+   "y": 52.6,
+   "clear": {
+    "osm": [
+     "w103907818"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.01305,
+        28.984113
+       ],
+       [
+        41.01267,
+        28.985017
+       ],
+       [
+        41.013158,
+        28.985375
+       ],
+       [
+        41.013538,
+        28.98447
+       ]
+      ]
+     },
+     "y": 52.6,
+     "blend": 8
+    }
+   ],
+   "about": {
+    "tr": "Elçiler padişahın karşısına burada çıkardı. Kapının yanındaki çeşme boşuna akmazdı: su sesi, içerde konuşulanı dışarıya duyurmazdı.",
+    "en": "Envoys met the sultan here. The fountain by the door ran for a reason: the sound of water kept the talk inside."
+   }
+  },
+  {
+   "id": "ucuncu-ahmet-kutuphanesi",
+   "name": {
+    "tr": "III. Ahmed Kütüphanesi",
+    "en": "Library of Ahmed III"
+   },
+   "kind": "palace",
+   "file": "landmarks/ucuncu-ahmet-kutuphanesi",
+   "at": [
+    41.01303,
+    28.98456
+   ],
+   "headingDeg": 209,
+   "height": 15.2,
+   "radius": 14,
+   "y": 52.6,
+   "clear": {
+    "osm": [
+     "w32396231"
+    ]
+   },
+   "about": {
+    "tr": "Lale Devri'nin en zarif kütüphanesi. Rutubet kitaplara değmesin diye yüksek bir bodrumun üstünde durur.",
+    "en": "The most graceful library of the Tulip Era, raised on a high basement to keep the damp away from the books."
+   }
+  },
+  {
+   "id": "bagdat-kosku",
+   "name": {
+    "tr": "Bağdat Köşkü ve Mermer Sofa",
+    "en": "Baghdad Pavilion and Marble Terrace"
+   },
+   "kind": "palace",
+   "file": "landmarks/bagdat-kosku",
+   "at": [
+    41.014168,
+    28.984529
+   ],
+   "headingDeg": 209.3,
+   "height": 16.6,
+   "radius": 52,
+   "y": 49.2,
+   "clear": {
+    "osm": [
+     "w32396296",
+     "w969327995",
+     "w335415776",
+     "w1272157518"
+    ]
+   },
+   "about": {
+    "tr": "IV. Murad Bağdat'ı alınca yaptırdı. Yaldızlı kameriyede iftar edilir, Haliç'e karşı oruç açılırdı; manzara hâlâ aynı yerde.",
+    "en": "Murad IV built it when he took Baghdad. Under the gilded bower the sultan broke his fast above the Golden Horn; the view is still there."
+   }
+  },
+  {
+   "id": "kutsal-emanetler",
+   "name": {
+    "tr": "Has Oda ve Kutsal Emanetler",
+    "en": "Privy Chamber and Holy Relics"
+   },
+   "kind": "palace",
+   "file": "landmarks/kutsal-emanetler",
+   "at": [
+    41.01365,
+    28.98444
+   ],
+   "headingDeg": 119,
+   "height": 17.6,
+   "radius": 100,
+   "y": 52.2,
+   "clear": {
+    "osm": [
+     "w32396205",
+     "w103907804",
+     "w103907794",
+     "w32396266"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.013019,
+        28.984522
+       ],
+       [
+        41.013601,
+        28.984948
+       ],
+       [
+        41.013855,
+        28.984345
+       ],
+       [
+        41.013272,
+        28.983919
+       ]
+      ]
+     },
+     "y": 52.2,
+     "blend": 6
+    }
+   ],
+   "about": {
+    "tr": "Hırka-i Saadet burada saklanır ve içeride günün her saati Kur'an okunur. Kapıdan girince herkesin sesi kendiliğinden alçalır.",
+    "en": "The Holy Mantle is kept here and the Quran is recited day and night. Everybody lowers their voice at the door without being asked."
+   }
+  },
+  {
+   "id": "fatih-kosku",
+   "name": {
+    "tr": "Fatih Köşkü ve Hazine",
+    "en": "Conqueror's Pavilion and Treasury"
+   },
+   "kind": "palace",
+   "file": "landmarks/fatih-kosku",
+   "at": [
+    41.01302,
+    28.98545
+   ],
+   "headingDeg": 297,
+   "height": 15.6,
+   "radius": 84,
+   "y": 52.2,
+   "clear": {
+    "osm": [
+     "w335402654",
+     "w969865285",
+     "w969865284"
+    ]
+   },
+   "about": {
+    "tr": "Kaşıkçı Elması bu kubbelerin altında. Dedikoduya göre çöpte bulunmuş, üç kaşığa takas edilmiş.",
+    "en": "The Spoonmaker's Diamond lies under these domes. Rumour has it that it was found in the rubbish and traded for three spoons."
+   }
+  },
+  {
+   "id": "harem",
+   "name": {
+    "tr": "Harem-i Hümâyûn",
+    "en": "Imperial Harem"
+   },
+   "kind": "palace",
+   "file": "landmarks/harem",
+   "at": [
+    41.013048,
+    28.983267
+   ],
+   "headingDeg": 122.5,
+   "height": 23,
+   "radius": 98,
+   "y": 51.2,
+   "clear": {
+    "osm": [
+     "r4743322"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.012398,
+        28.983242
+       ],
+       [
+        41.013522,
+        28.984187
+       ],
+       [
+        41.013779,
+        28.983656
+       ],
+       [
+        41.012655,
+        28.982711
+       ]
+      ]
+     },
+     "y": 51.2,
+     "blend": 7
+    }
+   ],
+   "about": {
+    "tr": "Üç yüzden çok oda, onlarca avlu, tek bir kapı. İçinde yolunu bulmak için burada doğmuş olmak gerekirdi.",
+    "en": "More than three hundred rooms, dozens of courts, one gate. To find your way inside you had to be born here."
+   }
+  },
+  {
+   "id": "mecidiye-kosku",
+   "name": {
+    "tr": "Mecidiye Köşkü",
+    "en": "Mecidiye Pavilion"
+   },
+   "kind": "palace",
+   "file": "landmarks/mecidiye-kosku",
+   "at": [
+    41.01375,
+    28.98572
+   ],
+   "headingDeg": 297,
+   "height": 8.1,
+   "radius": 27,
+   "y": 44.5,
+   "clear": {
+    "osm": [
+     "w32396254"
+    ]
+   },
+   "about": {
+    "tr": "Sarayın en genç binası. Padişahlar Dolmabahçe'ye taşındıktan sonra bile buraya manzara için gelirdi.",
+    "en": "The youngest building of the palace. Even after moving to Dolmabahçe the sultans came back for the view."
+   }
+  },
+  {
+   "id": "arkeoloji-muzesi",
+   "name": {
+    "tr": "İstanbul Arkeoloji Müzeleri",
+    "en": "Istanbul Archaeology Museums"
+   },
+   "kind": "museum",
+   "file": "landmarks/arkeoloji-muzesi",
+   "at": [
+    41.011506,
+    28.981473
+   ],
+   "headingDeg": 299.5,
+   "height": 16.6,
+   "radius": 115,
+   "y": 36.4,
+   "clear": {
+    "osm": [
+     "w319020883"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.012551,
+        28.98157
+       ],
+       [
+        41.011101,
+        28.980487
+       ],
+       [
+        41.010733,
+        28.981346
+       ],
+       [
+        41.012183,
+        28.982429
+       ]
+      ]
+     },
+     "y": 36.4,
+     "blend": 8
+    }
+   ],
+   "about": {
+    "tr": "Osman Hamdi Bey kurdu, İskender Lahdi için yetmeyince büyüttü. Merdivenlerinde en az bir kedi mutlaka uyur.",
+    "en": "Osman Hamdi Bey founded it and enlarged it when the Alexander Sarcophagus needed room. At least one cat is always asleep on the steps."
+   }
+  },
+  {
+   "id": "cinili-kosk",
+   "name": {
+    "tr": "Çinili Köşk",
+    "en": "Tiled Pavilion"
+   },
+   "kind": "museum",
+   "file": "landmarks/cinili-kosk",
+   "at": [
+    41.01203,
+    28.98123
+   ],
+   "headingDeg": 124,
+   "height": 21,
+   "radius": 31,
+   "y": 36.0,
+   "clear": {
+    "osm": [
+     "w103339339"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.01173,
+        28.981307
+       ],
+       [
+        41.012088,
+        28.981626
+       ],
+       [
+        41.01231,
+        28.981192
+       ],
+       [
+        41.011952,
+        28.980873
+       ]
+      ]
+     },
+     "y": 36.0,
+     "blend": 6
+    }
+   ],
+   "about": {
+    "tr": "Fatih'in yazlık köşkü, 1472. İstanbul'da bu kadar eski ve bu kadar mavi başka ev yok.",
+    "en": "The Conqueror's summer house of 1472. No other house in Istanbul is this old and this blue."
+   }
+  },
+  {
+   "id": "gotlar-sutunu",
+   "name": {
+    "tr": "Gotlar Sütunu",
+    "en": "Column of the Goths"
+   },
+   "kind": "monument",
+   "file": "landmarks/gotlar-sutunu",
+   "at": [
+    41.01464,
+    28.98568
+   ],
+   "headingDeg": 209,
+   "height": 18.5,
+   "radius": 5,
+   "about": {
+    "tr": "Bin yedi yüz yıldır parkın arkasında tek başına duruyor. Yanından geçenlerin yarısı fark etmiyor bile.",
+    "en": "It has stood alone at the back of the park for seventeen hundred years. Half of those who pass do not even notice."
+   }
+  },
+  {
+   "id": "ahirkapi-feneri",
+   "name": {
+    "tr": "Ahırkapı Feneri",
+    "en": "Ahırkapı Lighthouse"
+   },
+   "kind": "tower",
+   "file": "landmarks/ahirkapi-feneri",
+   "at": [
+    41.00631,
+    28.98546
+   ],
+   "headingDeg": 90,
+   "height": 29,
+   "radius": 4,
+   "clear": {
+    "osm": [
+     "w109169902"
+    ]
+   },
+   "about": {
+    "tr": "Bir gemi karaya oturunca padişah 'buraya fener lazım' demiş. O gün bugün Marmara'dan gelenlere göz kırpıyor.",
+    "en": "A ship ran aground and the sultan said: put a light here. It has winked at everyone coming from the Marmara ever since."
+   }
+  },
+  {
+   "id": "alay-kosku",
+   "name": {
+    "tr": "Alay Köşkü",
+    "en": "Procession Pavilion"
+   },
+   "kind": "palace",
+   "file": "landmarks/alay-kosku",
+   "at": [
+    41.01104,
+    28.9784
+   ],
+   "headingDeg": 315.8,
+   "height": 21.2,
+   "radius": 14,
+   "y": 23.4,
+   "clear": {
+    "osm": [
+     "w303491953"
+    ]
+   },
+   "about": {
+    "tr": "Padişah geçit törenlerini bu pencereden izlerdi. Karşısındaki Bâb-ı Âli'de kim geç çıkıyor, onu da.",
+    "en": "From this window the sultan watched the parades, and who left the Sublime Porte across the street too early."
+   }
+  }
+ ]
+}
