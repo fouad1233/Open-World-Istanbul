@@ -11,6 +11,7 @@ from collections import defaultdict
 import numpy as np
 import shapely
 
+from . import surf_safe as safe
 from .config import TILE
 from .surf_land import G
 from .surf_lines import offset, right
@@ -312,9 +313,9 @@ class Paint:
                 continue
             if poly.area < 60:
                 continue
-            inner = shapely.buffer(poly, -0.2)
+            inner = safe.buffer(poly, -0.2)
             k = aisle[tree.query(poly, predicate="intersects")] if tag not in ("street_side", "lane") else []
-            k = [w for w in k if shapely.length(shapely.intersection(L.geoms[w], inner)) > 8]
+            k = [w for w in k if shapely.length(safe.intersection(L.geoms[w], inner)) > 8]
             if k:
                 line, s, _ = L.samples(np.array(k), BAY)
                 p, d = L.at(line, s)
@@ -351,7 +352,7 @@ class Paint:
         lots = np.array([p for c, p in surfaces if c == G["parking"]], dtype=object)
         if len(lots):
             b = self.bays[np.unique(self.bay_tree.query(lots, predicate="intersects")[1])]
-            b = shapely.get_parts(shapely.intersection(b, shapely.union_all(shapely.buffer(lots, 0.05))))
+            b = shapely.get_parts(safe.intersection(b, safe.union_all(safe.buffer(lots, 0.05))))
             more(PARKING, 0.1, b[shapely.length(b) > 1.8])
         kind, width, deck, geom = map(np.concatenate, (kind, width, deck, geom))
         geom = shapely.simplify(shapely.clip_by_rect(geom, x0, z0, x0 + TILE, z0 + TILE), 0.03)
@@ -388,26 +389,26 @@ class Paint:
         big = w[net.cls[w] <= TRUNK]
         if not len(big):
             return []
-        parts = [*shapely.buffer(ground._line(big), net.half[big], cap_style="flat", quad_segs=4)]
+        parts = [*safe.buffer(ground._line(big), net.half[big], cap_style="flat", quad_segs=4)]
         for tree, geoms, owner in ((sc.fillet_tree, net.fillets, net.fillet_way), (sc.taper_tree, net.taper, net.taper_way)):
             k = tree.query(ground.frame)
             parts += list(geoms[k[net.cls[owner[k]] <= TRUNK]])
         k = sc.disc_tree.query(ground.frame)
         k = k[net.cls[net.disc_way[k]] <= TRUNK]
-        parts += list(shapely.buffer(shapely.points(net.disc_xy[k]), net.disc_r[k], quad_segs=4))
-        joined = shapely.buffer(shapely.buffer(shapely.union_all(parts), 0.35, quad_segs=2), -0.65, quad_segs=2)
+        parts += list(safe.buffer(shapely.points(net.disc_xy[k]), net.disc_r[k], quad_segs=4))
+        joined = safe.buffer(safe.buffer(safe.union_all(parts), 0.35, quad_segs=2), -0.65, quad_segs=2)
         # Open where other streets join and where the carriageway goes on as a bridge or in a tunnel.
         other = w[net.cls[w] > TRUNK]
-        away = [*shapely.buffer(ground._line(other), net.half[other] + 0.5, cap_style="flat", quad_segs=2)]
+        away = [*safe.buffer(ground._line(other), net.half[other] + 0.5, cap_style="flat", quad_segs=2)]
         L = net.lines
         for end, sign in ((L.start[big], 1), (L.start[big + 1] - 1, -1)):
             p = net.partner[net.arm_at[sign][end]]
             loose = (p < 0) & (net.degree[net.node_of[end]] < 3) | (p >= 0) & (~net.ground[net.arm_way[p]] | (net.cls[net.arm_way[p]] > TRUNK))
             d = net.arm_start_dir[net.arm_at[sign][end]][loose]
             c, h = L.xy[end][loose], net.half[big][loose][:, None] + 0.5
-            away += list(shapely.buffer(shapely.linestrings(np.stack([c + right(d) * h, c - right(d) * h], 1)), 1.0, cap_style="flat")) if loose.any() else []
+            away += list(safe.buffer(shapely.linestrings(np.stack([c + right(d) * h, c - right(d) * h], 1)), 1.0, cap_style="flat")) if loose.any() else []
         lines = shapely.boundary(joined)
-        lines = shapely.difference(lines, shapely.union_all(away)) if away else lines
+        lines = safe.difference(lines, safe.union_all(away)) if away else lines
         lines = shapely.get_parts(shapely.line_merge(lines))
         return lines[shapely.length(lines) > 4]
 

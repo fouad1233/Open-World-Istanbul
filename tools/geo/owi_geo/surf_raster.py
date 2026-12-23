@@ -5,6 +5,7 @@ import numpy as np
 import shapely
 from scipy import ndimage
 
+from . import surf_safe as safe
 from .surf_fill import fill
 from .surf_land import HOUSE, POND, SEA, G
 from .surf_lines import noise
@@ -35,10 +36,10 @@ def unmapped(ground, size: int) -> np.ndarray:
     # Streets of houses that nobody has drawn yet are still a town.
     net, w = ground.scene.net, ground.ways
     w = w[net.street[w] & (net.cls[w] >= RANK["tertiary"]) & (net.cls[w] <= RANK["living"])]
-    town = fill(shapely.buffer(ground._line(w), 45.0, quad_segs=2), ground.x0, ground.z0, size)
+    town = fill(safe.buffer(ground._line(w), 45.0, quad_segs=2), ground.x0, ground.z0, size)
     spots = patches(ground.x0, ground.z0, size, 12, 1)
     # Promenades are paved, and so is the ground right at the walls.
-    shore = fill(shapely.buffer(shapely.union_all(ground.sea), 30.0, quad_segs=2), ground.x0, ground.z0, size) if len(ground.sea) else np.zeros((size, size), bool)
+    shore = fill(safe.buffer(safe.union_all(ground.sea), 30.0, quad_segs=2), ground.x0, ground.z0, size) if len(ground.sea) else np.zeros((size, size), bool)
     apron = ndimage.maximum_filter(houses, 5)[m:-m, m:-m]
     out = np.full((size, size), G["yard"], np.uint8)
     out[(spots < np.minimum(1.05 - 2.3 * dense, 25 * dense)) & ~apron & ~shore] = G["garden"]
@@ -58,16 +59,16 @@ def ground_cells(ground, surfaces: list, size: int) -> np.ndarray:
         out[fill(sc.land.poly[i], x0, z0, size)] = sc.land.cls[i]
     sea = fill(ground.mask.get(SEA, []), x0, z0, size)
     if sea.any():
-        near = fill(shapely.buffer(shapely.union_all(ground.sea), 5.0, quad_segs=2), x0, z0, size)
+        near = fill(safe.buffer(safe.union_all(ground.sea), 5.0, quad_segs=2), x0, z0, size)
         cell = sc.built.CELL
         wild = ~np.kron(sc.built.tile(x0, z0, size), np.ones((cell, cell), bool))
         out[near & wild & (out == blank)] = G["rock"]
         out[sea] = G["sea"]
     if len(ground.fast):
         # Beside and between fast roads grows grass, except next to houses.
-        verge = fill(shapely.buffer(ground._line(ground.fast), sc.net.half[ground.fast] + 14.0, quad_segs=2), x0, z0, size) & (out == blank)
+        verge = fill(safe.buffer(ground._line(ground.fast), sc.net.half[ground.fast] + 14.0, quad_segs=2), x0, z0, size) & (out == blank)
         if len(ground.houses):
-            verge &= ~fill(shapely.buffer(ground.houses, 6.0, quad_segs=1), x0, z0, size)
+            verge &= ~fill(safe.buffer(ground.houses, 6.0, quad_segs=1), x0, z0, size)
         out[verge] = G["grass"]
     rest = out == blank
     if rest.any():

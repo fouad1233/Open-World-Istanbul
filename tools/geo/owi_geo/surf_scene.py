@@ -6,6 +6,7 @@ import shapely
 
 from . import roads as R
 from . import surf_land as land
+from . import surf_safe as safe
 from .config import TILE, TX0, TX1, TZ0, TZ1, X0, X1, Z0, Z1, load
 from .surf_lines import offset, right
 from .surf_net import MAJOR, RANK, Net
@@ -28,7 +29,7 @@ def clip(polys: np.ndarray, x0: float, z0: float, x1: float, z1: float) -> np.nd
     except shapely.errors.GEOSException:  # the fast way gives up on rings that only touch the edge
         out, bad = np.array(polys, dtype=object), np.ones(len(polys), bool)
     if bad.any():
-        out[bad] = shapely.intersection(shapely.make_valid(polys[bad]), shapely.box(x0, z0, x1, z1))
+        out[bad] = safe.intersection(shapely.make_valid(polys[bad]), shapely.box(x0, z0, x1, z1))
     return out[~shapely.is_empty(out)]
 
 
@@ -76,7 +77,7 @@ class Scene:
     def _lines_as_areas(self, lines: list, near) -> None:
         """Runways, taxiways and jetties that the map draws as lines."""
         for kind, width, pts in lines:
-            poly = shapely.buffer(shapely.linestrings(pts), width / 2, cap_style="flat", join_style="mitre")
+            poly = safe.buffer(shapely.linestrings(pts), width / 2, cap_style="flat", join_style="mitre")
             if near(poly.bounds):
                 c = self.crisp
                 self.crisp = land.Areas([*c.poly, poly], [*c.cls, land.G["pier" if kind == "pier" else "runway"]], [*c.id, kind], [*c.tag, kind])
@@ -104,7 +105,7 @@ class Scene:
             q = p + right(d) * (sign * far)[:, None]
             rays = shapely.linestrings(np.stack([p, q], 1))
             r, h = self.house_tree.query(rays, predicate="intersects")
-            dist = shapely.distance(shapely.points(p[r]), shapely.intersection(rays[r], self.houses[h]))
+            dist = shapely.distance(shapely.points(p[r]), safe.intersection(rays[r], self.houses[h]))
             np.minimum.at(hit[:, k], r, dist)
         first = np.searchsorted(line, which)
         last = np.searchsorted(line, which, "right")
@@ -121,7 +122,7 @@ class Scene:
             pts = p[a:b]
             left, right_ = offset(pts, -wide[0]), offset(pts, wide[1])
             quads = shapely.polygons(np.stack([left[:-1], left[1:], right_[1:], right_[:-1], left[:-1]], 1))
-            self.walk[w] = shapely.union_all(shapely.buffer(quads, 0.01, join_style="mitre"))
+            self.walk[w] = safe.union_all(safe.buffer(quads, 0.01, join_style="mitre"))
 
     def _tracks(self, rails: list[dict]) -> None:
         keep = [r for r in rails if not r["bridge"] and not r["tunnel"] and r["kind"] != "aerialway" and not (r["kind"] == "subway" and r["layer"] < 0)]

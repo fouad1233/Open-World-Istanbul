@@ -4,6 +4,7 @@ from __future__ import annotations
 import numpy as np
 import shapely
 
+from . import surf_safe as safe
 from .config import TILE
 from .surf_land import G
 from .surf_lines import Lines, noise, right
@@ -133,7 +134,7 @@ class Plants:
             alone[taken.query(shapely.points(xy), predicate="dwithin", distance=5.0)[0]] = False
             return alone
 
-        by_class = lambda c: shapely.coverage_union_all([p for q, p in surfaces if q == G[c]])
+        by_class = lambda c: safe.coverage_union_all([p for q, p in surfaces if q == G[c]])
         k = here(self.tree_xy)
         if len(k):
             walk = by_class("sidewalk")
@@ -146,7 +147,7 @@ class Plants:
             put(self.tree_xy[k], self.tree_kind[k], self.tree_seed[k])
         k = here(self.mid_xy)
         if len(k):
-            green = shapely.buffer(by_class("grass"), -0.7)
+            green = safe.buffer(by_class("grass"), -0.7)
             shapely.prepare(green)
             k = k[shapely.contains_xy(green, *self.mid_xy[k].T)]
             k = k[lonely(self.mid_xy[k])]
@@ -168,7 +169,7 @@ class Plants:
         ok = strips["against"] & fast & (self.net.cls[strips["other"]] <= RANK["trunk"]) & (strips["gap"] < 3.4)
         if ok.any():
             mid = shapely.linestrings(np.stack([strips["mid0"][ok], strips["mid1"][ok]], 1))
-            joined = shapely.get_parts(shapely.line_merge(shapely.union_all(mid, grid_size=0.05)))
+            joined = shapely.get_parts(shapely.line_merge(safe.union_all(mid, grid_size=0.05)))
             joined = shapely.simplify(joined[shapely.length(joined) > 6], 0.15)
             kind += [GUARD_RAIL] * len(joined)
             height += [0.75] * len(joined)
@@ -182,9 +183,9 @@ class Plants:
         if not len(k):
             return []
         lines = shapely.clip_by_rect(self.bar_line[k], ground.x0, ground.z0, ground.x0 + TILE, ground.z0 + TILE)
-        lines = shapely.difference(lines, shapely.buffer(ground.streets, 0.15, quad_segs=1))
+        lines = safe.difference(lines, safe.buffer(ground.streets, 0.15, quad_segs=1))
         if len(ground.above):
-            lines = shapely.difference(lines, shapely.union_all(shapely.buffer(ground._line(ground.above), self.net.half[ground.above] + 1.5, quad_segs=2)))
+            lines = safe.difference(lines, safe.union_all(safe.buffer(ground._line(ground.above), self.net.half[ground.above] + 1.5, quad_segs=2)))
         out = []
         for i, g in zip(k, lines):
             for p in shapely.get_parts(shapely.line_merge(g) if g.geom_type == "MultiLineString" else g):
