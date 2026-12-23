@@ -1,9 +1,9 @@
 /** Sheet metal: the fixed skins with their openings, wheel arches and underside. */
 import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
 import { densify, lerp, rounded } from './curve.ts';
-import { clipHalf, clipLine, cutRegion, type Region } from './region.ts';
+import { clipHalf, clipLine, cutRegion } from './region.ts';
 import type { CarBody } from './shape.ts';
-import { bead, gridStep, holeEdge, insetLoop, skin, type Surface } from './surface.ts';
+import { bead, gridStep, holeEdge, skin, type Surface } from './surface.ts';
 
 export type RearKind = 'boot' | 'hatch' | 'engine' | 'bed' | 'fixed';
 
@@ -438,4 +438,3 @@ function underside(b: ModelBuilderApi, car: CarBody): void {
   });
 }
 
-export { insetLoop, type Region };

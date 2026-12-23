@@ -146,7 +146,7 @@ function lensRow(b: ModelBuilderApi, p: Panels, loop: readonly Vec2[], lamp: Lam
 /** Tail lamp on both sides, split at the boot lid where they overlap. Uses `taillight`, `indicator` and a pale reversing light. */
 export function taillamps(b: ModelBuilderApi, p: Panels, lamp: LampShape, on: 'body' | 'boot'): void {
   const loop = wrapLoop(p, 'tail', lamp.shape, lamp.round);
-  const { wall } = p.car, S = wall.plan.length;
+  const { wall } = p.car;
   const opens = b.detail && p.plan.rear !== 'fixed' && p.plan.rear !== 'bed';
   const pieces = !opens ? (on === 'body' ? [loop] : []) : on === 'body' ? outsideBoot(p, loop, true) : [insideBoot(p, loop)].filter((q) => q.length > 2);
   if (!pieces.length) return;
@@ -181,7 +181,6 @@ export function taillamps(b: ModelBuilderApi, p: Panels, lamp: LampShape, on: 'b
       rim(c, p, piece, lamp.frame ?? 'none');
     }
   });
-  void S;
 }
 
 const fill = (b: ModelBuilderApi, p: Panels, zone: readonly Vec2[], material: string, tint: string, deep: number): void => {

@@ -1,24 +1,27 @@
 import type { ModelBuilderApi } from '@contracts';
-import { bodyPanels, Panels, type PanelPlan } from '../../src/kit/vehicle/body.ts';
-import { bonnet, boot, doors } from '../../src/kit/vehicle/doors.ts';
+import { car, type CarSpec } from '../../src/kit/vehicle/car.ts';
 import { lettering, numberPlate } from '../../src/kit/vehicle/lettering.ts';
-import { CarBody } from '../../src/kit/vehicle/shape.ts';
 import { saloonShape } from '../../src/kit/vehicle/styles.ts';
-import { RIM_STYLES, wheel, wheels } from '../../src/kit/vehicle/wheels.ts';
+import { RIM_STYLES, wheel } from '../../src/kit/vehicle/wheels.ts';
 
-export function shell(b: ModelBuilderApi): void {
-  const car = new CarBody(saloonShape({ length: 4.53, width: 1.79, height: 1.5, wheelbase: 2.64, frontOverhang: 0.87, wheel: { radius: 0.32, width: 0.205 } }));
-  const s = car.shape;
-  const plan: PanelPlan = {
-    doors: [s.frontAxle + 0.5, 0.2, 1.05], rear: 'boot', bonnetWidth: 0.72, bootWidth: 0.6, bootSill: 0.62, doorLean: -0.3, glassEnd: [1.3, 0.7], glassBand: [0.06, 0.88], frame: 'paint', pillar: 'black', glassTrim: null,
-    cladding: ['plastic', 0], archTrim: ['plastic', 0], roof: 'paint', trim: '#55524e', pillars: [0.085, 0.16], frameless: false,
-  };
-  const p = new Panels(b, car, plan);
-  bodyPanels(b, p);
-  doors(b, p);
-  bonnet(b, p);
-  boot(b, p);
-  wheels(b, s, { rim: 'cover' });
+const spec: CarSpec = {
+  shape: saloonShape({ length: 4.53, width: 1.79, height: 1.5, wheelbase: 2.64, frontOverhang: 0.87, wheel: { radius: 0.32, width: 0.205 } }),
+  wheels: { rim: 'cover' },
+  head: [{ shape: [[0.5, 0.62], [0.52, 0.685], [0.8, 0.725], [1.08, 0.765], [1.14, 0.75], [0.98, 0.66], [0.78, 0.615]], look: 'projector', strip: 'bottom', indicator: 0.16 }],
+  tail: [{ shape: [[0.36, 0.83], [0.36, 0.95], [0.72, 0.965], [1.0, 0.97], [1.06, 0.93], [0.88, 0.8], [0.66, 0.79]], look: 'slats', indicator: 0.2, reverse: 0.18 }],
+  grilles: [
+    { shape: [[0, 0.63], [0.46, 0.63], [0.47, 0.695], [0.44, 0.715], [0, 0.715]], look: 'bars', count: 4, bar: 'chrome', frame: 'chrome' },
+    { shape: [[0, 0.26], [0.42, 0.26], [0.52, 0.33], [0.46, 0.38], [0, 0.38]], look: 'mesh', count: 14 },
+    { shape: [[0.68, 0.3], [0.86, 0.32], [0.9, 0.4], [0.7, 0.4]], look: 'closed' },
+  ],
+  seams: { front: [[1.1, 0.68]], rear: [[1.0, 0.8]] },
+  badge: { shape: 'oval', front: 0.672, rear: 0.9 },
+  plates: { front: 0.44, rear: 0.74, rearOnBoot: true },
+  exhaust: { x: -0.52, y: 0.28 },
+};
+
+export function saloon(b: ModelBuilderApi): void {
+  car(b, spec);
 }
 
 export function rims(b: ModelBuilderApi): void {

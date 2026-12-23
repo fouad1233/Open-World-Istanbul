@@ -5,7 +5,7 @@ import { lerp } from './curve.ts';
 import { wrapLoop, type WrapPoint } from './lamps.ts';
 import { numberPlate } from './lettering.ts';
 import { clipRect } from './region.ts';
-import { bead, holeEdge, insetLoop, onSurface, seam, skin } from './surface.ts';
+import { bead, holeEdge, onSurface, seam, skin } from './surface.ts';
 
 export interface GrilleShape {
   /** Outline on the right half as `[distance from the middle, height]`; begins and ends at 0 when it crosses the middle. */
@@ -159,8 +159,7 @@ export function chinLip(b: ModelBuilderApi, p: Panels, material: string, reach =
   const { wall } = p.car, arch = archCut(p.car, 0)[0]![0], n = b.lod === 0 ? 18 : 6;
   b.mirrorX((c) => {
     c.mat(material);
-    bead(c, wall, Array.from({ length: n + 1 }, (_, i): Vec2 => [(arch * i) / n, 0.01]), [[drop, -0.02], [drop, reach], [drop - 0.012, reach + 0.004], [-0.02, 0.002]].map(([x, y]) => [-x!, y!] as Vec2), { closed: false });
+    bead(c, wall, Array.from({ length: n + 1 }, (_, i): Vec2 => [(arch * i) / n, 0.01]), [[-0.02, 0.002], [drop - 0.012, reach + 0.004], [drop, reach], [drop, -0.02]], { closed: false });
   });
 }
 
-export { insetLoop };
