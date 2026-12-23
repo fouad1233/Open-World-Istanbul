@@ -23,7 +23,7 @@ cooker(b, { color: '#2b2d31' });                             // or the function 
   has its back at z = 0 when `about` says so. What hangs from a ceiling (tag `ceiling`) has y = 0 at the ceiling. `about` tells the height at which wall cupboards and shelves hang.
 - **Counters.** The customer is at -Z, the seller at +Z (spot kind `serve`). Worktops are 0.88 m high (`WORKTOP`).
 - **Moving parts** are nodes: `door`, `lid`, `drawer`, `rack`, `chair`, `spit`, `lift`, `belt`; what glows is `flame`, `light` or `picture` and can be hidden. A name that is taken gets a number
-  (`door2`), in drawing order. Doors turn about y at their hinge, ovens and dishwashers tilt about x. A prop with nodes may not stand inside `b.instances`.
+  (`door2`), in drawing order. To open: `rotation.y` negative when the hinge is at +x (fridge, safe, washing machine), positive at -x; ovens and dishwashers `rotation.x` = -1.5; lids hinged behind `rotation.x` = +1.3; drawers and sliding doors move. A prop with nodes may not stand inside `b.instances`.
 - **Far away.** Nodes and small parts exist at LOD 0 only; LOD 1 is a few boxes, LOD 2 one box.
 - **Budget.** Below 6000 triangles; lit counters, the greengrocer's stand and large lamp rings up to 12 500, meant once or twice per room (list in `furniture.test.ts`).
 - **Metal** is `metal-painted` in a light grey where the surface is large: real `steel` mirrors the sky and looks black in a room.
@@ -59,7 +59,7 @@ All options have defaults.
 
 ```ts
 // kitchen.ts
-kitchenCounter(b, { w, color, top })                       // Fitted kitchen
+kitchenCounter(b, { w, color, top })                       // Base unit with doors and a worktop
 kitchenDrawers(b, { w, color, top })                       // Base unit with four drawers
 kitchenCorner(b, { w, color, top })                        // Corner unit, w x w, open to the front and to the left end of the row
 kitchenSink(b, { w, color, top })                          // Sink unit
@@ -67,11 +67,11 @@ cooker(b, { color })                                       // Free-standing cook
 extractorHood(b, { w })                                    // Extractor hood with chimney and lamp
 fridge(b, { color, seed })                                 // Fridge with freezer below
 dishwasher(b, { w, color, top })                           // Dishwasher with node `door` (hinge below) and a basket of plates
-wallCabinet(b, { w, color, top, h, glass })                // Wall cupboard with doors, lower edge at y = 0: hang it at 1.45 m
+wallCabinet(b, { w, color, top, h, glass })                // Wall cupboard with doors, lower edge at y = 0
 kitchenShelf(b, { w, seed })                               // Open shelf board on brackets with jars and a row of cups
 kitchenIsland(b, { w, color })                             // Small free-standing island on wheels with a wooden top, a cut loaf and a knife
 // kitchenware.ts
-microwave(b)                                               // Things on a worktop, kitchen table and chairs, bins
+microwave(b)                                               // Microwave oven 0.48 m, node `door` with hinge at the side, node `light`
 kettle(b, { color })                                       // Electric kettle on its base, node `lid`
 doubleTeapot(b, { color })                                 // The double teapot of every Turkish kitchen
 toaster(b, { color })                                      // Toaster with two slices looking out
@@ -83,12 +83,12 @@ spiceRack(b)                                               // Two-storey spice r
 breadBox(b)                                                // Bread box with a roll-up front
 pedalBin(b, { color, h })                                  // Pedal bin with node `lid`
 kitchenTable(b, { w, d, cloth, laid })                     // Kitchen table under a chequered oilcloth, breakfast laid when `laid`
-plate(b, x, y, z, food)                                    // Dinner plate
+plate(b, x, y, z, r, food)                                 // Dinner plate
 kitchenChair(b, { color, seat })                           // Light kitchen chair, padded seat on four round legs
 teaTraySet(b, { glasses })                                 // Tray with a teapot, filled tea glasses, sugar bowl and a plate of biscuits
 oilAndSalt(b)                                              // Oil bottle, vinegar, salt and a tin of sunflower oil together
 // living.ts
-carvedSofa(b, { w, color, accent })                        // Living room
+carvedSofa(b, { w, color, accent })                        // Sofa with carved walnut frame, buttoned back and turned feet, the pride of the guest room
 cornerSofa(b, { w, color, accent })                        // Low modern corner sofa
 wingChair(b, { color })                                    // High-backed wing chair for reading
 sedir(b, { w, color })                                     // Floor sofa of an old house
@@ -97,12 +97,12 @@ doily(b, r, x, y, z)                                       // Crocheted lace
 nestingTables(b, { color })                                // Three small tables that slide under each other
 carpet(b, { w, d, color, border, field })                  // Woven carpet with border, medallion and fringe
 television(b, { w, foot })                                 // Flat television on its foot, or on the wall without it
-televisionStand(b, { w, color })                           // Television picture
+televisionStand(b, { w, color })                           // Low cabinet for the television with a row of drawers and a satellite receiver
 wallUnit(b, { w, color, seed })                            // The wall unit every family has
 bookcase(b, { w, h, color, seed })                         // Tall open bookcase filled with books
 pouffe(b, { color })                                       // Round pouffe of stitched leather
 // decor.ts
-floorLamp(b, { h, color })                                 // Lamps, curtains, heating, pictures, plants and small ornaments
+floorLamp(b, { h, color })                                 // Standing lamp with fabric shade
 tableLamp(b, { color, foot })                              // Lamp for a side table or a desk
 deskLamp(b, { color })                                     // Bent desk lamp, turned to the work
 pendantLamp(b, { drop, color })                            // Pendant lamp
@@ -124,11 +124,11 @@ floorVase(b)                                               // Vase on the floor 
 ornamentShelf(b)                                           // Shelf board for a corner or a wall with ornaments
 globeLamp(b, { r, drop, color })                           // Paper globe lamp for children's rooms and cafes
 // bedroom.ts
-bed(b, { w, color, frame })                                // Bedroom, children's room and hall
+bed(b, { w, color, frame })                                // Bed with headboard at +Z, turned-back sheet, pillows and a folded blanket at the foot
 bunkBed(b, { frame })                                      // Two beds above each other with ladder and rail
 babyCot(b, { color })                                      // Baby cot with bars, mattress and a mobile of felt animals
 wardrobe(b, { w, color, mirror, seed })                    // Wardrobe with `doors` hinged leaves as nodes `door`, clothes on a rail inside
-garment(b, x, y, z, seed)                                  // Shirt, coat or dress on a hanger that hangs on a rail along x
+garment(b, x, y, z, seed, len)                             // Shirt, coat or dress on a hanger that hangs on a rail along x
 bedsideTable(b, { color })                                 // Bedside table with drawer, lamp space and an alarm clock
 dressingTable(b, { color })                                // Dressing table with three-part mirror, bottles and a stool in front
 dowryChest(b)                                              // Dowry chest of a grandmother
@@ -141,7 +141,7 @@ coatStand(b, { seed })                                     // Coat stand with a 
 umbrellaStand(b)                                           // Stand with three umbrellas
 doorMat(b)                                                 // Door mat with stripes
 // bath.ts
-showerCabin(b, { w })                                      // Bathroom, laundry and balcony
+showerCabin(b, { w })                                      // Shower with tray, glass walls and a sliding front as node `door`
 bathTub(b, { feet, foam })                                 // Built-in bath tub with tap and foam
 toilet(b)                                                  // Western toilet with cistern
 squatToilet(b)                                             // Squat toilet with foot places, water tap and jug
@@ -149,7 +149,7 @@ washBasin(b, { cabinet })                                  // Wash basin on a pe
 bathMirror(b, { w })                                       // Mirror cupboard over the basin with a lamp
 urinal(b)                                                  // Urinal with flush valve
 washer(b)                                                  // Front-loading washing machine
-towelRadiator(b, { h })                                    // Ladder radiator for towels, back at z = 0; hang it at 0.6 m
+towelRadiator(b, { h })                                    // Ladder radiator for towels, back at z = 0
 laundryBasket(b)                                           // Wicker laundry basket with node `lid`
 mopAndBucket(b)                                            // Bucket with mop and cleaner
 clothesHorse(b)                                            // Folding clothes horse with washing
@@ -158,7 +158,7 @@ balconySet(b, { color })                                   // Balcony table and 
 foldingChair(b, { color, slats })                          // Folding chair with slats
 flowerPots(b)                                              // Row of three pots with geraniums and basil for a balcony floor or a sill
 // shop.ts
-shopShelf(b, { w, h, goods, color, seed, double, wood })   // What every shop needs
+shopShelf(b, { w, h, goods, color, seed, double, wood })   // Shop shelf full of goods with price rails
 drinksFridge(b, { doors, color, seed, goods })             // Drinks fridge with glass doors as nodes `door`, light and coloured sign on top
 chilledWall(b, { w, seed })                                // Open chilled wall with milk, yoghurt and cheese, lit from above
 iceChest(b, { color })                                     // Chest freezer with ice cream
@@ -174,7 +174,7 @@ magazineRack(b, { w, seed })                               // Magazine and newsp
 counterSweets(b)                                           // Lottery and chewing-gum stand for the counter
 sellerStool(b)                                             // Stool or chair for the seller behind the counter
 // foodshop.ts
-bakeryTray(b, { w, d, goods, tint, seed })                 // Bakery, butcher, greengrocer, spice bazaar, sweets, cheese and nuts
+bakeryTray(b, { w, d, goods, tint, seed })                 // Metal tray, w x d, with one sort of baked goods
 bakeryRack(b, { seed })                                    // Tall rack on wheels with trays fresh from the oven
 breadShelf(b, { w, seed })                                 // Slanted wooden bread shelves for the wall, loaves standing in rows
 pastryCounter(b, { w, color, goods, seed })                // Curved glass counter with two rows of trays, lamp inside
@@ -191,7 +191,7 @@ deliCounter(b, { w })                                      // Cheese and olives
 nutStand(b, { w })                                         // Nut roaster's bins
 driedGarlands(b, { w })                                    // Garlands of dried peppers and aubergines on a pole
 // stores.ts
-clothesRack(b, { w, seed, sort })                          // Clothes, barber, jeweller, carpets, books, electronics, hardware, toys, weapons, ceramics
+clothesRack(b, { w, seed, sort })                          // Clothes rail on wheels, full of shirts and coats
 clothesTable(b, { w, seed })                               // Low table with folded pullovers and trousers in stacks
 mannequin(b, { kind, top, bottom, skin, dress })           // Shop-window figure in clothes
 fittingRoom(b, { color })                                  // Fitting room
@@ -207,13 +207,13 @@ televisionWall(b, { columns, rows })                       // Wall of television
 phoneCabinet(b, { w })                                     // Glass cabinet with telephones on stands, lit
 applianceRow(b)                                            // Washing machine, small fridge and ovens side by side with price cards, for the electronics shop
 hardwareWall(b, { w, h, seed })                            // Hardware wall
-tool(b, index)                                             // One hand tool that hangs from y = 0: hammer, wrench, saw, pliers, screwdriver, spirit level, coil, spade
+tool(b, index)                                             // One hand tool that hangs from y = 0
 weaponWall(b, { w })                                       // Wall of weapons in the hunting shop
 weaponCounter(b, { w })                                    // Glass counter of the hunting shop with cartridges and knives
 lampCluster(b, { count, w })                               // Shop ceiling full of mosaic lamps in all colours, as in the Grand Bazaar
 ceramicsShelf(b, { seed })                                 // Shelf of İznik plates and vases with a row of plates on the back wall
 // cafe.ts
-laidTable(b, { w, d, cloth, over, seats })                 // Restaurants, tea houses and street cafes
+laidTable(b, { w, d, cloth, over, seats })                 // Restaurant table under a white cloth, laid for `seats` people
 mezeTable(b, { w })                                        // Meyhane table
 teaTable(b, { game, color })                               // Small square table of a tea house with tulip glasses
 bistroTable(b, { r, laid })                                // Bistro table of a street cafe
@@ -233,7 +233,7 @@ menuBoard(b, { lines })                                    // Black board on an 
 waterDispenser(b)                                          // Water dispenser with blue bottle
 trayStation(b)                                             // Tray stand and cutlery box of a self-service restaurant
 // office.ts
-computer(b, { screens, old })                              // Offices, police station, hotel desk
+computer(b, { screens, old })                              // Screen with keyboard and mouse
 officeDesk(b, { w, d, color, wood, seed })                 // Office desk with drawers, computer, papers, telephone and pen pot
 officeChair(b, { color, tall })                            // Office chair on five castors
 filingCabinet(b, { color })                                // Steel cabinet for files with four drawers
@@ -250,7 +250,7 @@ cellBed(b)                                                 // Narrow bed of a ce
 lockers(b, { count, color })                               // Lockers in a row, one door open as node `door`
 safe(b)                                                    // Safe with wheel and dial
 // public.ts
-hospitalBed(b, { raise })                                  // Hospital, school, museum, ferry saloon
+hospitalBed(b, { raise })                                  // Hospital bed with rails, raised head part, blanket and chart
 dripStand(b)                                               // Drip stand with a full bag and pump
 waitingChairs(b, { count, color })                         // Row of waiting-room chairs on one beam
 medicalTrolley(b)                                          // Trolley with bandages, bottles and steel bowls for a ward
@@ -259,7 +259,7 @@ wardScreen(b, { color })                                   // Folding screen of 
 heartMonitor(b)                                            // Heart monitor on a wheeled post, curves on the node `picture`
 schoolDesk(b, { seed })                                    // Two-seat school desk with bench, books and satchel
 globe(b)                                                   // Globe on a brass foot
-exhibit(b, kind)                                           // Object inside a showcase of a museum
+exhibit(b, kind)                                           // What the museum shows, standing on y = 0, about 0.4 m high
 showcase(b, { kind })                                      // Free-standing showcase of a museum with a lit exhibit and label
 tableCase(b, { w })                                        // Flat table case with coins, books and jewels under glass
 plinth(b, { kind, h })                                     // Marble bust or vase on a plinth
@@ -267,9 +267,9 @@ ropeBarrier(b, { w })                                      // Two posts with a r
 ferryBench(b, { w, padded })                               // Wooden slatted double bench of a ferry saloon, backs together
 ferryBuffet(b, { w })                                      // Tea buffet of a ferry
 lifeJacketChest(b)                                         // Chest for life jackets with orange jackets on top
-lifeRing(b)                                                // Life ring on its wall holder, back at z = 0; centre at y = 0.38
+lifeRing(b)                                                // Life ring on its wall holder, back at z = 0
 // workshop.ts
-carLift(b, { color, raised })                              // Garage and gym
+carLift(b, { color, raised })                              // Two-post car lift 3.4 m wide
 toolTrolley(b, { color })                                  // Red tool trolley with drawers, one open as node `drawer`, tools on top
 tyre(b, { r, w, rim, tread })                              // Car tyre lying on the ground, r = outer radius
 tyreStack(b, { count })                                    // Stack of tyres
@@ -286,7 +286,7 @@ punchingBag(b, { drop, color })                            // Punching bag on a 
 exerciseBike(b)                                            // Exercise bicycle with display
 gymMats(b)                                                 // Rolled and spread exercise mats with a ball
 // worship.ts
-mosqueCarpet(b, { w, d, color, accent })                   // Inside of mosques and hamams
+mosqueCarpet(b, { w, d, color, accent })                   // Mosque carpet w x d with prayer places in rows
 minbar(b, { h, wood })                                     // Marble or wooden minbar
 preacherSeat(b)                                            // Preacher's high seat with steps
 bookRest(b)                                                // Folding book rest with an open book
@@ -298,14 +298,14 @@ hamamBench(b, { w })                                       // Changing room of a
 churchPew(b, { w })                                        // Church pew 2.2 m with carved ends
 candleStand(b)                                             // Iron stand with burning candles in sand
 // goods.ts
-bottle(b, r, h, x, y, z, tint, cap, label)                 // What can fill a shelf
+bottle(b, r, h, x, y, z, tint, cap, label)                 // Bottle, `r` wide and `h` high
 packet(b, w, h, d, x, y, z, tint, label)                   // Box with a printed front
-tin(b, r, h, x, y, z, tint, lid)                           // Tin or jar with a printed band
-teddy(b, h, x, y, z, tint)                                 // One of the goods with its foot at (x, y), its front at `z`
-goodsRow(b, kind, w, h, depth, seed)                       // Row of goods on a shelf
-heap(b, { rise, squash, y, x, z })                         // Heap of round fruit or vegetables on a w x d field, `rise` high in the middle
-spiceCone(b, r, h, tint)                                   // Cone of ground spice or a pyramid of tea leaves
-loaf(b, len, x, y, z)                                      // Loaf of the kind every bakery sells, `len` long
-simit(b, x, y, z)                                          // Ring of bread with sesame
+tin(b, r, h, x, y, z, tint, lid, mat)                      // Tin or jar with a printed band
+teddy(b, h, x, y, z, tint)                                 // Sitting teddy bear, `h` high
+goodsRow(b, kind, w, h, depth, seed, y, z)                 // Row of goods on a shelf
+heap(b, w, d, r, tints, seed, { rise, squash, y, x, z })   // Heap of round fruit or vegetables on a w x d field, `rise` high in the middle
+spiceCone(b, r, h, tint, x, y, z)                          // Cone of ground spice or a pyramid of tea leaves
+loaf(b, len, x, y, z, ry, tint)                            // Loaf of the kind every bakery sells, `len` long
+simit(b, x, y, z, tint)                                    // Ring of bread with sesame
 teaGlass(b, x, y, z)                                       // Small curved tea glass on its saucer, filled
 ```
