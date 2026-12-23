@@ -330,8 +330,8 @@
     {"archetype": "child", "activity": "idle", "at": [41.0148, 28.96036], "headingDeg": 295, "hours": [14, 20]}
   ],
   "vehicles": [
-    {"vehicle": "taxi", "at": [41.01503, 28.96437], "headingDeg": 96, "chance": 0.8},
-    {"vehicle": "taxi", "at": [41.01501, 28.9646], "headingDeg": 96, "chance": 0.6},
+    {"vehicle": "taxi", "at": [41.01506, 28.96437], "headingDeg": 96, "chance": 0.8},
+    {"vehicle": "taxi", "at": [41.01504, 28.9646], "headingDeg": 96, "chance": 0.6},
     {"vehicle": "scooter-courier", "at": [41.015813, 28.962949], "headingDeg": 47.8, "chance": 0.8},
     {"vehicle": "scooter-courier", "at": [41.015803, 28.96296], "headingDeg": 47.8, "chance": 0.6},
     {"vehicle": "voltra-truck", "at": [41.0174, 28.96343], "headingDeg": 108, "chance": 0.5},
