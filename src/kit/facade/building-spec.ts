@@ -27,7 +27,9 @@ export function recordOf(b: TileBuildings, i: number): BuildingRecord {
 export function buildingSpec(r: BuildingRecord, district: DistrictStyle, override: BuildingOverride = {}): BuildingSpec {
   const seed = seedOf(r.osm), area = r.width * r.depth, storeys = r.levels || Math.max(1, Math.round(((r.height || r.estimate) - TOP) / STOREY));
   const wanted = override.facade ?? styleOf(r, district, seed, area, storeys);
-  const special = specialOf(r, wanted), style: WallStyle = wanted === 'mosque' || wanted === 'church' ? 'ottoman' : wanted, t = STYLE_TABLE[style];
+  // Stone inns and baths have at most three storeys; what is taller in the old town dates from after 1880.
+  const tooTall = wanted === 'ottoman' && !override.facade && (r.levels || r.height / 4) > 3.5 && r.kind !== 'tower' && r.kind !== 'historic';
+  const special = specialOf(r, wanted), style: WallStyle = tooTall ? 'levantine' : wanted === 'mosque' || wanted === 'church' ? 'ottoman' : wanted, t = STYLE_TABLE[style];
   const groundH = between(seed, 1, ...t.groundH);
   let floorH = between(seed, 2, ...t.floorH);
   const known = override.height ?? r.height, count = override.floors ?? r.levels;

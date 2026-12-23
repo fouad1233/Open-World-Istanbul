@@ -82,7 +82,7 @@ export function facadeMaterial(tex: FacadeTextures): MeshPhysicalNodeMaterial {
   const wall = trim.add(joinery).add(glass).oneMinus().clamp(0, 1) as F;
 
   // Plaster, brick, boards.
-  const worn = select(surface.equal(textureLayer('plaster-worn')), float(0.45), float(1)) as F;
+  const worn = select(surface.equal(textureLayer('plaster-worn')), float(0.45), select(surface.equal(textureLayer('ashlar-rough')), float(0.6), float(1))) as F;
   const facts = textureLoad(tex.table, ivec2(surface.bitAnd(TABLE_WIDTH - 1), surface.shiftRight(5).add(STYLES.length))) as unknown as V4;
   const skin = sampleSurface(surface, vec2(u.add(seed.mul(61)), v).div(facts.x) as V2), noise = sampleSurface(int(textureLayer('plaster-worn')), vec2(u.mul(0.37).add(seed.mul(17)), v.mul(0.035)) as V2), blot = sampleSurface(int(textureLayer('concrete')), vec2(u.add(seed.mul(29)), v).div(9.3) as V2);
   const above = v.sub(earth(u)) as F, wear = paint.w as F, top = ground.w.sub(v) as F;
@@ -105,7 +105,7 @@ export function facadeMaterial(tex: FacadeTextures): MeshPhysicalNodeMaterial {
 
   const pane = hash2(vec2(col.add(seed.mul(83).floor()), row.add(seed.mul(311).floor()))) as F;
   const room = roomBehind({ at: vec2(cx, cy).add(ray.mul(depth)) as V2, ray, width: bayW, height: rowH, life: b.y as F, pane, seed, cell: vec2(col, row) as V2, away });
-  const inside = mix(room.color, plain.mul(0.35), tower.mul(0.75)).mul(glass) as V3;
+  const inside = mix(room.color, plain.mul(0.8), tower.mul(0.75)).mul(glass) as V3;
 
   const wet = globals.wetness.mul(0.5) as F;
   m.colorNode = mass.mul(light).mul(mix(float(1), float(0.72), wet.mul(wall.add(trim)))).add(inside) as V3;

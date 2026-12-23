@@ -50,7 +50,12 @@ function bay(o: ReliefOut, plan: BuildingPlan, run: WallRun, f: Frame, i: number
     }
   } else if (kind === 8 + GROUND_BAY.door) return entrance(o, plan, run, f, u, base, s);
   if (old && street && kind > 0 && kind < 8 && kind !== BAY.stair) mouldings(o.fine, spec.style === 'levantine' || spec.style === 'civic', spec.trim, f, u, base, spec.style === 'levantine');
-  if (homes && !street && kind > 0 && kind < 8 && roll(s, 9) < 0.05) dish(o.fine, f.x + f.tx * (u + 1.05) + f.nx * 0.45, base + 1.6, f.z + f.tz * (u + 1.05) + f.nz * 0.45, 0.4, s);
+  if (homes && !street && kind > 0 && kind < 8 && run.bayW > 2.4 && roll(s, 9) < 0.05) {
+    // On the pier between two windows, on an arm from the wall.
+    const p = u + run.bayW / 2 - 0.3;
+    dish(o.fine, f.x + f.tx * p + f.nx * 0.42, base + 1.6, f.z + f.tz * p + f.nz * 0.42, 0.4, s);
+    o.fine.paint('steel', 0x8f9499).frame(f).box(p - 0.025, p + 0.025, base + 1.12, base + 1.17, 0, 0.42, front | left | right | top | bottom).box(p - 0.09, p + 0.09, base + 1.05, base + 1.24, 0, 0.02, front);
+  }
   if (homes && kind === BAY.window && roll(s, 11) < 0.05) laundry(o.fine, f, u - 0.8, u + 0.8, base + 0.75, 0.45, s);
 }
 
@@ -136,8 +141,8 @@ function courses(o: ReliefOut, plan: BuildingPlan, run: WallRun, f: Frame, stree
   }
   const rich = spec.style === 'levantine' || spec.style === 'civic' || spec.style === 'ottoman';
   if (!rich || (!street && run.role !== 'front' && run.role !== 'cheek')) return;
-  const y = Math.min(plan.eaves, run.y1), e = run.role === 'cheek' ? 0 : 0.0;
-  o.main.paint('limestone-smooth', spec.trim).frame(f).box(e, L - e, y - 0.5, y - 0.36, 0, 0.1, front | bottom | top | left | right).box(e, L - e, y - 0.2, y - 0.06, 0, 0.26, front | bottom | left | right).box(e, L - e, y - 0.06, y + 0.06, 0, 0.38, front | bottom | top | left | right);
+  const y = Math.min(plan.eaves, run.y1);
+  o.main.paint('limestone-smooth', spec.trim).frame(f).box(0, L, y - 0.5, y - 0.36, 0, 0.1, front | bottom | top | left | right).box(0, L, y - 0.2, y - 0.06, 0, 0.26, front | bottom | left | right).box(0, L, y - 0.06, y + 0.06, 0, 0.38, front | bottom | top | left | right);
   if (run.role !== 'cheek' && roll(spec.seed, 65) < 0.5) for (let u = 0.45; u < L - 0.3; u += 0.9) o.fine.box(u - 0.09, u + 0.09, y - 0.36, y - 0.2, 0, 0.24, front | left | right | bottom);
 }
 
