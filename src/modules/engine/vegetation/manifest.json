@@ -1,0 +1,10 @@
+{
+  "id": "vegetation",
+  "layer": "engine",
+  "title": { "tr": "Bitki örtüsü", "en": "Vegetation" },
+  "summary": "Trees, bushes, flower beds, grass and distant woods: mapped trees plus deterministic planting of parks, forests, gardens and cemeteries.",
+  "requires": ["jobs", "world", "render"],
+  "optional": ["physics"],
+  "listens": ["world:tile"],
+  "order": 40
+}
