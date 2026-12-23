@@ -58,18 +58,18 @@ export class Presence {
 
   /** Between the last two fixed steps. */
   move(alpha: number, dt: number): void {
-    const w = this.#walker, out = this.position, root = this.#deck();
+    const w = this.#walker, out = this.position, deck = this.#deck();
     this.#offset = damp(this.#offset, 0, STEP_BLEND, dt);
-    if (root && w.carrier === this.#carrier) {
+    if (deck && w.carrier === this.#carrier) {
       // In the frame of the deck and then through the picture of the vehicle: no trembling at any speed.
       const a = this.#lastLocal, b = w.local, m = this.#mix;
       m.x = a.x + (b.x - a.x) * alpha;
       m.y = a.y + (b.y - a.y) * alpha;
       m.z = a.z + (b.z - a.z) * alpha;
-      rotate(m, root.quaternion, out);
-      out.x += root.position.x;
-      out.y += root.position.y;
-      out.z += root.position.z;
+      rotate(m, deck.turn ?? deck.model.root.quaternion, out);
+      out.x += deck.position.x;
+      out.y += deck.position.y;
+      out.z += deck.position.z;
     } else {
       const a = this.#last, b = w.position;
       out.x = a.x + (b.x - a.x) * alpha;
@@ -84,9 +84,9 @@ export class Presence {
     return carrier && c?.isValid() ? this.#physics.ownerOf(c) : null;
   }
 
-  #deck(): Vehicle['model']['root'] | null {
+  #deck(): Vehicle | null {
     const owner = this.carrier;
-    return owner?.kind === 'vehicle' ? (owner as Vehicle).model.root : null;
+    return owner?.kind === 'vehicle' ? (owner as Vehicle) : null;
   }
 
   /** Clip and footsteps for legs that move by themselves. */

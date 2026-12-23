@@ -20,6 +20,11 @@ export function chaseFor(v: Pick<Vehicle, 'def'>, close: boolean): Chase {
   return { distance: Math.max(3.1, far * k), height: length < 9 ? Math.max(0.95, height * 0.72) + 0.25 : height * 0.8 + 0.4, pitch: air ? -0.14 : length < 9 ? -0.13 : -0.2 };
 }
 
+function turnOf(v: Vehicle, out: Quaternion): Quaternion {
+  const { x, y, z, w } = v.turn ?? v.model.root.quaternion;
+  return out.set(x, y, z, w);
+}
+
 /** Behind the vehicle. Swings into its direction of travel, farther away and wider at speed; the mouse always wins. */
 export class ChaseView implements View {
   close = false;
@@ -29,6 +34,7 @@ export class ChaseView implements View {
   readonly #back = new Vector3();
   readonly #front = new Vector3();
   readonly #side = new Vector3();
+  readonly #turn = new Quaternion();
   #vehicle: Vehicle | null = null;
   #yaw = 0;
   #speed = 0;
@@ -44,7 +50,7 @@ export class ChaseView implements View {
     const { vehicle, angles, boom, dt } = v;
     if (!vehicle) return false;
     const chase = chaseFor(vehicle, this.close), { kind, dimensions } = vehicle.def, air = kind === 'plane' || kind === 'helicopter', p = vehicle.position, u = vehicle.velocity;
-    const q = vehicle.model.root.quaternion, front = this.#front.set(0, 0, -1).applyQuaternion(q), side = this.#side.set(1, 0, 0).applyQuaternion(q);
+    const q = turnOf(vehicle, this.#turn), front = this.#front.set(0, 0, -1).applyQuaternion(q), side = this.#side.set(1, 0, 0).applyQuaternion(q);
     const speed = Math.hypot(u.x, u.z), forwards = u.x * front.x + u.z * front.z;
     if (this.#vehicle !== vehicle) {
       this.#vehicle = vehicle;
@@ -91,6 +97,7 @@ export class ChaseView implements View {
 export class HoodView implements View {
   readonly hidesPlayer = true;
   readonly #q = new Quaternion();
+  readonly #now = new Quaternion();
   readonly #turn = new Quaternion();
   readonly #at = new Vector3();
   readonly #front = new Vector3();
@@ -105,14 +112,14 @@ export class HoodView implements View {
   update(v: ViewContext, out: Pose): boolean {
     const { vehicle, angles, look, dt } = v;
     if (!vehicle) return false;
-    const { root } = vehicle.model, { kind, dimensions, seats } = vehicle.def;
+    const { kind, dimensions, seats } = vehicle.def, now = turnOf(vehicle, this.#now);
     if (this.#vehicle !== vehicle) {
       this.#vehicle = vehicle;
-      this.#q.copy(root.quaternion);
+      this.#q.copy(now);
       this.#yaw = this.#pitch = 0;
     }
     // Takes the edge off the springs without floating.
-    this.#q.slerp(root.quaternion, 1 - Math.exp(-28 * dt));
+    this.#q.slerp(now, 1 - Math.exp(-28 * dt));
     this.#yaw = clamp(this.#yaw - look.x, -2.4, 2.4);
     this.#pitch = clamp(this.#pitch + look.y, -0.7, 0.9);
     angles.idle = look.x || look.y ? 0 : angles.idle + dt;
@@ -123,7 +130,7 @@ export class HoodView implements View {
     const seat = seats.find((s) => s.role === 'driver');
     if ((kind === 'car' || kind === 'tracked') || !seat) this.#at.set(0, dimensions.height * 0.78, -dimensions.length * 0.2);
     else this.#at.set(seat.position[0], seat.position[1] + (seat.pose === 'stand' ? 1.62 : 0.72), seat.position[2] - (kind === 'bike' || kind === 'bicycle' ? 0.25 : 0.12));
-    out.position.copy(this.#at).applyQuaternion(root.quaternion).add(root.position);
+    out.position.copy(this.#at).applyQuaternion(now).add(vehicle.position as Vector3);
     out.quaternion.copy(this.#q).multiply(orient(this.#yaw + (v.back ? Math.PI : 0), this.#pitch, 0, this.#turn));
     viewAngles(out.quaternion, this.#front, angles);
     out.fov = v.fov + 6 + 8 * clamp(Math.abs(vehicle.speed) / 45, 0, 1);

@@ -24,6 +24,16 @@ declare module '../player.ts' {
   }
 }
 
+declare module '../vehicles.ts' {
+  interface Vehicle {
+    /**
+     * Rotation of the picture, changes together with `position`. `model.root` follows only after all updates,
+     * so whoever stands on a vehicle or films it reads this.
+     */
+    readonly turn?: { readonly x: number; readonly y: number; readonly z: number; readonly w: number };
+  }
+}
+
 declare module '../events.ts' {
   interface GameEventMap {
     'player:jumped': { position: Vec3 };
