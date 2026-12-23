@@ -31,8 +31,9 @@ export class HttpFiles implements WorldFiles {
 
   async far(progress: (ratio: number) => void): Promise<ArrayBuffer> {
     const response = await this.#get('far.owc');
-    const total = Number(response.headers.get('content-length')), reader = response.body?.getReader();
-    if (!total || !reader) return response.arrayBuffer();
+    // Taking the reader locks the body, so only when there is a length to compare with.
+    const total = Number(response.headers.get('content-length')), reader = total ? response.body?.getReader() : undefined;
+    if (!reader) return response.arrayBuffer();
     const parts: Uint8Array<ArrayBuffer>[] = [];
     let size = 0;
     for (let r = await reader.read(); !r.done; r = await reader.read()) {
