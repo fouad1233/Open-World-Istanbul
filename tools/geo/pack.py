@@ -105,6 +105,9 @@ def main() -> None:
             x, z = map(float, to_local(lon, lat))
             wanted |= {(tx, tz) for tx, tz in tiles if tx * TILE < x + r and (tx + 1) * TILE > x - r and tz * TILE < z + r and (tz + 1) * TILE > z - r}
         tiles = [t for t in tiles if t in wanted]
+    missing = [f"{tx}_{tz}" for tx, tz in tiles if not (CACHE / "surfaces" / f"{tx}_{tz}.pkl").exists()]
+    if missing:
+        raise SystemExit(f"surfaces.py has not written these tiles: {' '.join(missing[:20])}")
     decks = defaultdict(list)
     for d in load("decks"):
         decks[tuple(d["tile"])].append(d)

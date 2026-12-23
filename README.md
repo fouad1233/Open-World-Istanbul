@@ -20,11 +20,13 @@ npm run dev        # http://localhost:5173
 | `npm run typecheck` | type check |
 | `npm run shot -- model <file>` | picture of one model |
 
+The finished map is in the repository (`public/worlds/istanbul`); you need the map compiler only to change it: [`tools/geo`](tools/geo/README.md).
+
 ## The big picture
 
 ```mermaid
 flowchart TB
-  OSM[(OpenStreetMap + elevation data)] -->|tools/geo| TILES[(public/worlds/istanbul<br/>512 m tiles)]
+  OSM[(OpenStreetMap + elevation data)] -->|"tools/geo: fetch, extract, terrain,<br/>surfaces, buildings, pack, validate"| TILES[(public/worlds/istanbul<br/>512 m tiles)]
   TILES --> ENGINE
   subgraph GAME[src]
     CONTRACTS[contracts<br/>types: the one shared language]
