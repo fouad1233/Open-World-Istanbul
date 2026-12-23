@@ -53,7 +53,7 @@ const lights = (): { service: LightService; live: Set<LightHandle & { night: boo
     live,
     service: {
       add: (l) => {
-        const h = { position: new Vector3(...l.position), color: null as never, intensity: l.intensity, range: l.range, visible: true, night: l.when === 'night', direction: l.direction, remove: () => void live.delete(h) };
+        const h = { position: new Vector3(...l.position), color: null as never, intensity: l.intensity, range: l.range, visible: true, night: l.when === 'night', direction: l.direction ? new Vector3(...l.direction) : null, remove: () => void live.delete(h) };
         live.add(h);
         return h;
       },
@@ -211,9 +211,9 @@ describe('ModelSystem', () => {
     c.root.rotation.y = Math.PI / 2;
     models.update();
     expect(live.size).toBe(2);
-    const spot = [...live].find((l) => l.night) as unknown as { direction: number[]; position: Vector3; visible: boolean };
+    const spot = [...live].find((l) => l.night)!;
     // Front is -Z; a quarter turn to the left looks to -X.
-    expect(spot.direction[0]).toBeCloseTo(-1);
+    expect(spot.direction!.x).toBeCloseTo(-1);
     expect(spot.position.x).toBeCloseTo(97.8);
     c.setLights!(false);
     models.update();

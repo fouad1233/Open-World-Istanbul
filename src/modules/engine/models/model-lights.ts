@@ -1,9 +1,6 @@
 import { Matrix4, Vector3, type Object3D } from 'three/webgpu';
 import type { LightHandle, LightService, ModelLight, Vec3 } from '@contracts';
 
-/** Radians a spot light may be off before it is registered again: the handle can move but not turn. */
-const TURN_LIMIT = 0.06;
-
 function place(light: ModelLight, matrix: Matrix4): { position: Vector3; direction: Vector3 | null } {
   return {
     position: new Vector3(...light.position).applyMatrix4(matrix),
@@ -36,7 +33,6 @@ export class FollowingLights {
   readonly #lights: readonly ModelLight[];
   readonly #root: Object3D;
   readonly #handles: LightHandle[] = [];
-  readonly #directions: Array<Vector3 | null> = [];
   readonly #last = new Matrix4().makeScale(0, 0, 0);
 
   constructor(service: LightService, lights: readonly ModelLight[], root: Object3D) {
@@ -53,14 +49,12 @@ export class FollowingLights {
     if (this.#last.equals(root.matrixWorld)) return;
     this.#last.copy(root.matrixWorld);
     this.#lights.forEach((light, i) => {
-      const { position, direction } = place(light, root.matrixWorld), handle = this.#handles[i], old = this.#directions[i];
-      if (handle && (!direction || !old || direction.angleTo(old) < TURN_LIMIT)) {
+      const { position, direction } = place(light, root.matrixWorld), handle = this.#handles[i];
+      if (!handle) this.#handles[i] = register(this.#service, light, position, direction);
+      else {
         handle.position.copy(position);
-        return;
+        if (direction) handle.direction?.copy(direction);
       }
-      handle?.remove();
-      this.#handles[i] = register(this.#service, light, position, direction);
-      this.#directions[i] = direction;
     });
   }
 
