@@ -3,11 +3,14 @@
  * A landmark uses it in `live`: `const show = lightShow(site.node('glow')!, 'flag'); return { dispose: show.dispose };`
  */
 import { Color, type Material, Mesh, MeshStandardNodeMaterial, type Node, type Object3D } from 'three/webgpu';
-import { color, float, fract, mix, sin, smoothstep, step, uv, vec3 } from 'three/tsl';
+import { cameraPosition, color, float, fract, mix, modelWorldMatrix, normalLocal, positionGeometry, positionLocal, sin, smoothstep, uv, vec3, vec4 } from 'three/tsl';
 import { globals } from '../render/globals.ts';
 
 /** `calm` two slow colours, `rainbow` all colours running along, `flag` red with a white wave, `pulse` breathing from the middle, `plain` warm white. */
 export type LightProgram = 'calm' | 'rainbow' | 'flag' | 'pulse' | 'plain';
+
+/** Radius of a strip per metre of distance: about half a pixel at 1080 lines. */
+const PIXEL = 0.0006;
 
 /** Colour at the place `s` (metres along the bridge) and `y` (metres above the road) at the time `t`. */
 function program(name: LightProgram, s: Node<'float'>, y: Node<'float'>, t: Node<'float'>): Node<'vec3'> {
@@ -29,9 +32,12 @@ function program(name: LightProgram, s: Node<'float'>, y: Node<'float'>, t: Node
 export function lightShow(glow: Object3D, name: LightProgram = 'calm', opts: { brightness?: number } = {}): { dispose(): void } {
   const material = new MeshStandardNodeMaterial({ color: new Color('#5b6166'), roughness: 0.6 });
   const s = uv().x, y = uv().y;
-  // Single lamps 1.5 m apart melt into a line from some distance; by day the strips are grey plastic.
-  const on = step(0.02, globals.night).mul(smoothstep(0.1, 0.5, globals.night));
+  // By day the strips are grey plastic.
+  const on = smoothstep(0.1, 0.5, globals.night);
   material.emissiveNode = program(name, s, y, float(globals.time)).mul(on).mul(2.4 * (opts.brightness ?? 1));
+  // At night a strip never gets thinner than about one pixel, otherwise it would break up into dots a few hundred metres away.
+  const distance = modelWorldMatrix.mul(vec4(positionGeometry, 1)).xyz.distance(cameraPosition);
+  material.positionNode = positionLocal.add(normalLocal.mul(distance.mul(PIXEL).min(6).mul(on)));
   const before = new Map<Mesh, Material | Material[]>();
   glow.traverse((o) => {
     if (!(o instanceof Mesh)) return;

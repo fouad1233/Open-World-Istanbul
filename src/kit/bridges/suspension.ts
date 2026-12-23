@@ -250,7 +250,7 @@ function lightStrips(b: ModelBuilderApi, deck: Deck, o: SuspensionBridgeOptions,
   const color = (s: number): string => blend(colors, (s - c.s0) / o.span);
   /** Direction of the deck: the strips are broad when seen from the water. */
   const way = (s: number): Vec3 => [-Math.sin(deck.yaw(s)), 0, -Math.cos(deck.yaw(s))];
-  const thin = [0.045, 0.14, 0.5][b.lod]!;
+  const thin = [0.03, 0.12, 0.5][b.lod]!;
   for (const k of [-1, 1] as const) {
     for (const [below, above] of c.stations) {
       const p = deck.at(below, k * (o.cables / 2 + 0.12), 0.6), q = c.cable(k, above);

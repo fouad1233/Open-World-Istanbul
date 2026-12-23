@@ -1,6 +1,6 @@
 import type { ModelBuilderApi, Vec3 } from '@contracts';
 import { type Deck, type Ground, groundAt } from './deck.ts';
-import { railing } from './furniture.ts';
+import { railingWithGaps } from './furniture.ts';
 import { girder } from './girders.ts';
 import { piers } from './piers.ts';
 import { bar, slab } from './shapes.ts';
@@ -44,17 +44,10 @@ export function footbridge(b: ModelBuilderApi, deck: Deck, opts: FootbridgeOptio
   piers(b, deck, feet, { kind: 'twin', width: deck.width * 0.9, thickness: 0.6, footing: 0.4, ground, drop: kind === 'box' ? 1.24 : 0.69 });
 
   // Openings in the railings for stairs and lifts.
-  const gaps = [...stairs.map((q) => ({ side: q.side, s: q.s, w: q.width ?? 2.4 })), ...lifts.map((q) => ({ side: q.side, s: q.s, w: 1.4 }))].sort((p, q) => p.s - q.s);
-  for (const k of [-1, 1] as const) {
-    let from = 0;
-    const part = (to: number): void => {
-      if (to - from > 0.3) railing(b, deck, { x: k * (w - 0.06), from, to, style: sides, h: sides === 'fence' ? 2.2 : 1.2, color: '#8e979c' });
-    };
-    for (const g of gaps.filter((q) => q.side === k)) {
-      part(g.s - g.w / 2);
-      from = g.s + g.w / 2;
-    }
-    part(l);
+  const gaps = [...stairs.map((q) => ({ side: q.side, s: q.s, w: q.width ?? 2.4 })), ...lifts.map((q) => ({ side: q.side, s: q.s, w: 1.4 }))];
+  for (const k of [-1, 1]) {
+    const open = gaps.filter((q) => q.side === k).map((q) => ({ from: q.s - q.w / 2, to: q.s + q.w / 2 }));
+    railingWithGaps(b, deck, { x: k * (w - 0.06), style: sides, h: sides === 'fence' ? 2.2 : 1.2, color: '#8e979c' }, open);
   }
   for (const s of [0, l]) if (!stairs.some((q) => Math.abs(q.s - s) < 0.5 && q.run === 0)) endRail(b, deck, s, w);
 
@@ -113,6 +106,12 @@ function canopy(b: ModelBuilderApi, deck: Deck, roof: 'vault' | 'flat', color: s
   });
 }
 
+/** Length seen from above of a stairway that comes down `h` metres, with its landing halfway. */
+export function stairRun(h: number): number {
+  const steps = Math.ceil(h / 0.165);
+  return steps * 0.3 + (steps > 12 ? 1.4 : 0);
+}
+
 /** Flight of stairs with landings from the edge of a deck down to the ground, with railings and a smooth ramp for collision. */
 export function stairway(b: ModelBuilderApi, deck: Deck, q: StairOptions, ground: Ground, color: string, roofed: boolean): void {
   const { s, side, run = 1, width = 2.4 } = q;
@@ -132,7 +131,7 @@ export function stairway(b: ModelBuilderApi, deck: Deck, q: StairOptions, ground
   // The ground under the lower end decides the length; two steps of search are enough on a slope.
   let h = start[1] - groundAt(ground, start[0], start[2]);
   for (let i = 0; i < 2; i++) {
-    const p = ahead(h * 2 + 1.4);
+    const p = ahead(stairRun(h));
     h = start[1] - groundAt(ground, p[0], p[2]);
   }
   if (h < 0.3) return;

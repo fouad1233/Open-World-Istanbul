@@ -60,6 +60,17 @@ export function railing(b: ModelBuilderApi, deck: Deck, opts: RailingOptions): v
   });
 }
 
+/** The same railing with gates: `gaps` are stretches of the deck that stay open for stairs, lifts and piers. */
+export function railingWithGaps(b: ModelBuilderApi, deck: Deck, opts: RailingOptions, gaps: ReadonlyArray<Required<Stretch>>): void {
+  const { from = 0, to = deck.length } = opts;
+  let start = from;
+  for (const g of [...gaps].sort((p, q) => p.from - q.from)) {
+    if (g.from - start > 0.3) railing(b, deck, { ...opts, from: start, to: Math.min(g.from, to) });
+    start = Math.max(start, g.to);
+  }
+  if (to - start > 0.3) railing(b, deck, { ...opts, from: start, to });
+}
+
 const W_BEAM: readonly Vec2[] = [[0, 0.45], [0.05, 0.5], [0.01, 0.56], [0.01, 0.62], [0.05, 0.68], [0, 0.75]];
 
 /** Steel guard rail with a folded beam on one side or on both; `side` = where the traffic is. */
