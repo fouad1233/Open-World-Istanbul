@@ -1,0 +1,27 @@
+{
+  "id": "orient-express",
+  "make": "Şark Yataklı Vagonlar",
+  "model": "Şark Ekspresi",
+  "kind": "rail",
+  "class": "train",
+  "description": {
+    "tr": "Sirkeci'den Avrupa'ya giden masal treni: lacivert ve krem vagonlar, pirinç harfler, yemekli vagonda pembe abajurlar.",
+    "en": "The fairy-tale train from Sirkeci to Europe: navy and cream carriages, brass letters and pink lampshades in the dining car."
+  },
+  "price": 0,
+  "traffic": 0,
+  "colors": [
+    "#14265a"
+  ],
+  "dimensions": {
+    "length": 58.75,
+    "width": 2.92,
+    "height": 4.2
+  },
+  "tags": [
+    "walkable",
+    "historic",
+    "passengers",
+    "rail"
+  ]
+}
