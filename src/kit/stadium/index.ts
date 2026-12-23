@@ -8,3 +8,5 @@ export * from './roofs.ts';
 export * from './stadium.ts';
 export * from './funfair.ts';
 export * from './track.ts';
+export * from './racing.ts';
+export * from './sports.ts';

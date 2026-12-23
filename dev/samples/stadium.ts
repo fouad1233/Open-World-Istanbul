@@ -20,3 +20,21 @@ export function funfair(b: ModelBuilderApi): void {
   s.fairLights(b, [-34, 4, -25], [-8, 4, -25], { sag: 0.8 });
   s.fairLights(b, [-8, 4, -25], [18, 4, -25], { sag: 0.8 });
 }
+export function sports(b: ModelBuilderApi): void {
+  b.at(48, 0, -20, (c) => s.haliSaha(c));
+  b.at(12, 0, -20, (c) => s.basketballCourt(c));
+  b.at(-28, 0, -20, (c) => s.tennisCourts(c));
+  b.at(-64, 0, -20, (c) => s.skatePark(c));
+  b.at(40, 0, 22, (c) => s.sportsHall(c));
+  b.at(-20, 0, 22, (c) => s.swimmingPool(c));
+  b.at(-10, 0, 112, (c) => s.athleticsStadium(c));
+}
+export function racing(b: ModelBuilderApi): void {
+  s.kerb(b, [[30, 0, -12], [0, 0, -12], [-30, 0, -12]]);
+  b.at(16, 0, 6, (c) => s.pitBuilding(c, { bays: 5 }));
+  b.at(-20, 0, 6, (c) => s.grandstand(c, { length: 24 }));
+  b.at(0, 0, -18, (c) => c.at({ ry: Math.PI / 2 }, (d) => s.startGantry(d, { width: 12 })));
+  (['concrete', 'water', 'tyres', 'fence'] as const).forEach((kind, i) => s.raceBarrier(b, [[34 - i * 18, 0, -26], [18 - i * 18, 0, -26]], { kind, sponsors: kind === 'concrete' }));
+  b.at(20, 0, -18, (c) => s.marshalPost(c));
+}
+export const horses = (b: ModelBuilderApi): void => s.horseTrack(b);
