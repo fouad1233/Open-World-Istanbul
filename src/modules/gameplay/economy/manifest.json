@@ -4,7 +4,7 @@
   "title": { "tr": "Para", "en": "Money" },
   "summary": "The wallet in lira with the last 50 movements, and the price table for fares, services and wages.",
   "provides": ["economy"],
-  "optional": ["inventory"],
+  "optional": ["inventory", "save"],
   "emits": ["economy:changed"],
   "order": 20
 }
