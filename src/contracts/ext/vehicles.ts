@@ -20,7 +20,7 @@
  * of an `Npc`, `character` of the player) are placed on their seats every frame.
  */
 import type { EntityRef } from '../entities.ts';
-import type { Lod, ModelData } from '../model.ts';
+import type { Lod, MeshData, ModelData } from '../model.ts';
 import type { SurfaceType } from '../world.ts';
 import type { Vehicle } from '../vehicles.ts';
 import type { Vec3 } from '../common.ts';
@@ -72,7 +72,7 @@ declare module '../vehicles.ts' {
     readonly burning?: boolean;
     /** 0..1 share of the body under water. */
     readonly submerged?: number;
-    /** 0 = shut, 1 = wide open. Door nodes of the seats, `hood`, `trunk`; `null` = all doors, for buses at a stop. */
+    /** 0 = shut, 1 = wide open. Door nodes of the seats, `bonnet`, `boot`; `null` = all doors, for buses at a stop. */
     setDoor?(node: string | null, open: number): void;
     /** Seat in the world: feet of the character and where it looks. */
     seatAt?(seat: string): { position: Vec3; yaw: number } | null;
@@ -116,7 +116,10 @@ export interface LampSpot {
 }
 
 export interface VehicleModel {
+  /** Without the lamps. */
   data: ModelData;
+  /** Everything that glows, in the frame of the model; `materials` holds the number of the lamp kind. */
+  lampMesh: MeshData | null;
   lamps: LampSpot[];
 }
 
