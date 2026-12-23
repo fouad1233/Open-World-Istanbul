@@ -4,7 +4,7 @@ import { clamp, densify, lerp, rounded, thin } from './curve.ts';
 import { clipHalf, clipLine, clipRect, cutRegion, type Region } from './region.ts';
 import type { CarBody, WheelSize } from './shape.ts';
 import type { BodyWall } from './shell.ts';
-import { bead, gridStep, holeEdge, skin, type Surface } from './surface.ts';
+import { bead, gridStep, holeEdge, seam, skin, type Surface } from './surface.ts';
 
 export type RearKind = 'boot' | 'hatch' | 'engine' | 'bed' | 'fixed';
 
@@ -27,6 +27,8 @@ export interface PanelPlan {
   glassBand: Vec2;
   /** z of black strips that divide the glass behind the last door. */
   glassSplits: readonly number[];
+  /** Sheet metal in place of the panes behind the last door (`sides`) and in the tailgate too (`all`): panel vans. */
+  blind: 'none' | 'sides' | 'all';
   /** Material of window frames and of the centre pillar. */
   frame: string;
   pillar: string;
@@ -264,6 +266,12 @@ export class Panels {
     return rounded(loop, loop.map((_, i) => (i === front.length ? 0.06 : 0)), { steps: 4 });
   }
 
+  /** Opening of a pickup bed in the deck, as (x, z). */
+  bedLoop(): Vec2[] {
+    const { car } = this, w = car.shape.width / 2 - 0.115, z0 = car.glass.plan.z(car.glass.plan.length) + 0.09, z1 = car.tailAt(car.deck.height(0, 9)) - 0.075;
+    return [[0, z0], [w, z0], [w, z1], [0, z1]];
+  }
+
   /** Black strip with wipers and air inlet between bonnet and windscreen, as (x, z). */
   cowlLoop(): Vec2[] {
     const g = this.car.glass, w = this.plan.bonnetWidth;
@@ -310,8 +318,8 @@ export function bodyPanels(b: ModelBuilderApi, p: Panels, openings: readonly Ope
   const flank = cutRegion([[0, 0], [S, 0], [S, wall.vRim], [u1, wall.vRim], [u1, wall.vBelt], [u0, wall.vBelt], [u0, wall.vRim], [0, wall.vRim]], cuts);
 
   // Panes behind the last door sit in the body; with closed doors all of them do.
-  const panes = p.panes(), screens = plan.open ? [p.screenLoop()] : hatch && opens ? [p.screenLoop()] : [p.screenLoop(), p.backlightLoop()];
-  const fixedPanes = plan.open ? [] : [...(loose ? [] : panes.doors), ...(panes.quarter ? [panes.quarter] : [])];
+  const panes = p.panes(), screens = plan.open || plan.blind === 'all' || (hatch && opens) ? [p.screenLoop()] : [p.screenLoop(), p.backlightLoop()];
+  const fixedPanes = plan.open ? [] : [...(loose ? [] : panes.doors), ...(panes.quarter && plan.blind === 'none' ? [panes.quarter] : [])];
   const glassCuts = [...screens, ...fixedPanes];
   if (loose && !plan.open) glassCuts.push(p.doorGlassLoop());
   if (hatch && opens) glassCuts.push(p.hatchGlassLoop());
@@ -333,7 +341,9 @@ export function bodyPanels(b: ModelBuilderApi, p: Panels, openings: readonly Ope
     }
     const outline = (front: boolean): Vec2[] => (far ? thin(p.deckOutline(front), 0.012) : p.deckOutline(front));
     skin(c, deck, cutRegion(outline(true), near ? [p.bonnetLoop(), p.cowlLoop()] : []));
-    if (plan.rear !== 'bed') skin(c, deck, cutRegion(outline(false), opens && !hatch ? [p.bootDeckLoop()] : []));
+    const bed = plan.rear === 'bed';
+    skin(c, deck, cutRegion(outline(false), bed && !far ? [p.bedLoop()] : opens && !hatch ? [p.bootDeckLoop()] : []));
+    if (bed) loadBed(c, p, far);
     skin(c, glass, cage);
     if (plan.open) openCockpit(c, p, cage);
     else {
@@ -346,7 +356,7 @@ export function bodyPanels(b: ModelBuilderApi, p: Panels, openings: readonly Ope
     // At the horizon the panes are plain shapes laid on the closed shell.
     const inlay = near ? -0.0045 : far ? 0.012 : 0;
     for (const pane of [...screens, ...fixedPanes]) skin(c, glass, far ? thin(pane, 0.03) : pane, { offset: inlay, step: 0.16 });
-    if (!far && panes.quarter && !plan.open) for (const z of plan.glassSplits) {
+    if (!far && panes.quarter && plan.blind === 'none' && !plan.open) for (const z of plan.glassSplits) {
       const u = glass.uFoot(z);
       c.mat('black').ao(1);
       skin(c, glass, clipRect(panes.quarter, u - 0.045, u + 0.045, 0, 9), { offset: 0.002, step: 0.2 });
@@ -376,6 +386,29 @@ export function bodyPanels(b: ModelBuilderApi, p: Panels, openings: readonly Ope
   });
   wheelHouses(b, wall, carWells(car), plan.archTrim);
   underside(b, wall, carWells(car));
+}
+
+/** Right half of an open load bed: floor with ribs, walls, wheel boxes, seam of the tailgate. */
+function loadBed(b: ModelBuilderApi, p: Panels, far: boolean): void {
+  const { car } = p, [, [w, z0], [, z1]] = p.bedLoop() as [Vec2, Vec2, Vec2, Vec2], { z, R, r, inner } = carWells(car)[1], y0 = r + R * 0.55;
+  if (far) {
+    b.mat('black').ao(0.5);
+    skin(b, car.deck, p.bedLoop(), { offset: 0.012 });
+    b.mat('paint').ao(1);
+    return;
+  }
+  const h = (at: number): number => car.deck.height(w, at) - y0, mid = (z0 + z1) / 2;
+  b.mat('plastic', '#202224').ao(0.6);
+  b.quad([0, y0, z0], [0, y0, z1], [w, y0, z1], [w, y0, z0]).quad([w, y0, z0], [w, y0, z1], [w, y0 + h(z1), z1], [w, y0 + h(z0), z0]);
+  b.quad([0, y0, z0], [w, y0, z0], [w, y0 + h(z0), z0], [0, y0 + h(z0), z0]).quad([w, y0, z1], [0, y0, z1], [0, y0 + h(z1), z1], [w, y0 + h(z1), z1]);
+  b.box(w - inner + 0.03, r + R + 0.02 - y0, R * 1.9, { x: (w + inner - 0.03) / 2, y: y0, z, skip: 'rb' });
+  if (b.detail) {
+    for (let x = 0.09; x < inner; x += 0.17) b.box(0.07, 0.014, z1 - z0 - 0.04, { x, y: y0, z: mid, skip: 'b' });
+    b.mat('black').ao(1).at({ x: w + 0.03, y: y0 + (h(z0) + h(z1)) / 2, z: mid, rx: Math.atan2(h(z0) - h(z1), z1 - z0) }, (c) => c.box(0.075, 0.02, z1 - z0 + 0.06, { bevel: 0.005 }));
+    const { wall } = car, half = p.plan.bootWidth * 1.12, v = wall.vRim, edge = wall.rear(half, 9)[0];
+    seam(b, wall, [[edge, v], [edge, wall.tail(half, p.plan.bootSill)[1]], [wall.plan.length, wall.tail(0, p.plan.bootSill)[1]]]);
+  }
+  b.mat('paint').ao(1);
 }
 
 /** Rubber strip along the foot of the side glass between two z. */

@@ -3,7 +3,7 @@ import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
 import type { Panels } from './body.ts';
 import { lerp } from './curve.ts';
 import type { BodyWall } from './shell.ts';
-import { pod, slab } from './forms.ts';
+import { ink, pod, slab } from './forms.ts';
 import { bead, normalAt } from './surface.ts';
 
 export type MirrorStyle = 'modern' | 'round' | 'sport' | 'van' | 'none';
@@ -105,7 +105,7 @@ export function roofRails(b: ModelBuilderApi, p: Panels, z0: number, z1: number,
   const { roof, shape } = p.car, x = shape.width * 0.31;
   b.mirrorX((c) => {
     const y = (z: number): number => roof.height(x, z);
-    c.mat(material).tube([[x, y(z0) - 0.01, z0], [x, y(z0 + 0.09) + 0.042, z0 + 0.09], ...[0.25, 0.5, 0.75].map((t): Vec3 => [x, y(lerp(z0, z1, t)) + 0.046, lerp(z0, z1, t)]), [x, y(z1 - 0.09) + 0.042, z1 - 0.09], [x, y(z1) - 0.01, z1]], 0.014, { segments: 6 });
+    ink(c, material).tube([[x, y(z0) - 0.01, z0], [x, y(z0 + 0.09) + 0.042, z0 + 0.09], ...[0.25, 0.5, 0.75].map((t): Vec3 => [x, y(lerp(z0, z1, t)) + 0.046, lerp(z0, z1, t)]), [x, y(z1 - 0.09) + 0.042, z1 - 0.09], [x, y(z1) - 0.01, z1]], 0.014, { segments: 6 });
   });
 }
 
@@ -121,12 +121,12 @@ export function aerial(b: ModelBuilderApi, p: Panels, z: number, style: 'fin' | 
   });
 }
 
-/** Lip or small wing along the rear edge of the boot (`boot`) or above the rear window (`roof`). */
+/** Lip or small wing along the rear edge of the boot (`boot`) or above the rear window (`roof`), `width` metres wide. */
 export function tailSpoiler(b: ModelBuilderApi, p: Panels, where: 'boot' | 'roof', width: number, chord = 0.12, rise = 0.03, material = 'paint'): void {
   if (b.lod === 2) return;
   const { wall, glass, deck, roof } = p.car, n = b.lod === 0 ? 8 : 3;
   const edge = Array.from({ length: n + 1 }, (_, i): Vec3 => {
-    const x = (width * i) / n;
+    const x = (width * i) / n / 2;
     if (where === 'boot') {
       const q = wall.rim(wall.rear(x, 9)[0]);
       return [x, deck.height(x, q[2]), q[2] + 0.015];
@@ -135,7 +135,7 @@ export function tailSpoiler(b: ModelBuilderApi, p: Panels, where: 'boot' | 'roof
     return [x, roof.height(x, q[2]) - 0.006, q[2]];
   });
   b.mirrorX((c) => {
-    c.mat(material);
+    ink(c, material);
     // Section in (z, y): grows out of the surface and ends in a sharp edge.
     const section = (x: number, y: number, z: number, t: number): Vec3[] => {
       const k = 1 - 0.55 * t ** 3;

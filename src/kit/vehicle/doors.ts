@@ -136,7 +136,9 @@ export function bonnet(b: ModelBuilderApi, p: Panels, opts: { engine?: 'block' |
   });
   const y = deck.height(0, (front + back) / 2);
   b.at({ y: y - 0.36, z: (front + back) / 2 + 0.02 }, (c) => {
-    c.mat('black').ao(0.35).box(p.plan.bonnetWidth * 1.7, 0.02, (back - front) * 0.94);
+    // Floor of the bay in the outline of the lid, small enough to stay behind the nose.
+    const half = loop.filter((_, i) => i % 2 === 0).map(([x, z]): Vec2 => [x * 0.9, back + (z - back) * 0.84 - (front + back) / 2]);
+    c.mat('black').ao(0.35).extrude([...half, ...half.filter((q) => q[0] > 1e-3).reverse().map(([x, z]): Vec2 => [-x, z])], 0.02);
     if (opts.engine === 'luggage') {
       c.mat('carpet', '#2a2a2c').ao(0.5).box(0.9, 0.12, (back - front) * 0.6);
       return;
@@ -186,19 +188,21 @@ export function boot(b: ModelBuilderApi, p: Panels, openings: readonly Opening[]
       c.mat('plastic', '#2f3032').ao(0.6);
       skin(c, wall, loop, { offset: -0.05, inside: true, step: 0.3 });
       if (hatch) {
-        const frame = shrink(p.hatchGlassLoop(), glass.plan.length), pane = p.backlightLoop();
+        const frame = shrink(p.hatchGlassLoop(), glass.plan.length), pane = p.backlightLoop(), sheet = plan.blind === 'all' ? frame : cutRegion(frame, [pane]);
         c.mat('paint').ao(1);
-        skin(c, glass, cutRegion(frame, [pane]));
+        skin(c, glass, sheet);
         // The narrow ledge between glass and tail belongs to the tailgate.
         skin(c, deck, cutRegion([...p.rim(S, p.bootU), ...p.foot(glass.plan.corner[1] + 0.01, glass.plan.length)], []));
         c.ao(0.6);
         panelEdge(c, glass, frame, 0.03, { skip: (q, r) => onCentre(glass, q, r) || Math.max(q[1], r[1]) < 0.01 });
         c.mat('plastic', plan.trim).ao(0.8);
-        skin(c, glass, cutRegion(frame, [pane]), { offset: -0.03, inside: true, step: 0.3 });
-        c.mat(...CLEAR_GLASS).ao(1);
-        skin(c, glass, pane, { offset: -0.004, step: 0.16 });
-        c.mat('black');
-        screenBorder(c, glass, pane, 0.028);
+        skin(c, glass, sheet, { offset: -0.03, inside: true, step: 0.3 });
+        if (plan.blind !== 'all') {
+          c.mat(...CLEAR_GLASS).ao(1);
+          skin(c, glass, pane, { offset: -0.004, step: 0.16 });
+          c.mat('black');
+          screenBorder(c, glass, pane, 0.028);
+        }
       } else {
         const panel = deckLoop.map((q, i): Vec2 => (q[0] < 1e-4 || onEdge(p, q) ? q : insetLoop(deckLoop, GAP)[i]!));
         c.mat('paint').ao(1);

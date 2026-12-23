@@ -188,3 +188,14 @@ export function insetLoop(loop: readonly Vec2[], d: number): Vec2[] {
     return [q[0] + (x[0] + y[0]) * k, q[1] + (x[1] + y[1]) * k] as Vec2;
   });
 }
+
+/** How far a flat rectangle of `w` × `h` metres has to stand off a bulging surface so that nothing of it sinks in. */
+export function clearance(s: Surface, u: number, v: number, w: number, h: number): number {
+  const p = s.at(u, v), n = normalAt(s, u, v);
+  let lift = 0;
+  for (const a of [-0.5, -0.25, 0, 0.25, 0.5]) for (const c of [-0.5, -0.2, 0.2, 0.5]) {
+    const q = s.at(u + a * w, v + c * h);
+    lift = Math.max(lift, (q[0] - p[0]) * n[0] + (q[1] - p[1]) * n[1] + (q[2] - p[2]) * n[2]);
+  }
+  return lift + 0.004;
+}

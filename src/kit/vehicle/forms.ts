@@ -75,3 +75,9 @@ export function slab(b: ModelBuilderApi, outline: readonly Vec2[], width: number
   const w = b.detail ? clamp(bevel, 0, width / 2) : 0;
   b.at({ x: -width / 2, rz: -Math.PI / 2 }, (c) => c.extrude(outline.map(([z, y]): Vec2 => [-y, z]), width, { bevel: w }));
 }
+
+/** Sets a material written with its tint: `metal-painted#1d3f8f`. */
+export function ink(b: ModelBuilderApi, material: string): ModelBuilderApi {
+  const [id, tint] = material.split('#') as [string, string?];
+  return b.mat(id, tint && `#${tint}`);
+}

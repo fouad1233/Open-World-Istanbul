@@ -41,7 +41,8 @@ export function cabinPlan(car: CarBody, rows: 1 | 2 | 3 = 2, kind: 'bucket' | 's
   const first = { z: z0, y: height(z0, kind === 'sport' ? 0.86 : 0.97), seats: 2, kind };
   const list: Array<CabinPlan['rows'][number]> = [first];
   for (let i = 1; i < rows; i++) {
-    const z = Math.min(z0 + 0.82 * i, s.rearAxle - 0.12 + (i - 1) * 0.5);
+    // Backrests stay in front of the rear window.
+    const z = Math.min(z0 + 0.82 * i, s.rearAxle - 0.12 + (i - 1) * 0.5, car.glass.plan.z(car.glass.plan.length) - 0.5);
     list.push({ z, y: Math.max(first.y + 0.02, height(z, 0.95)), seats: 3, kind: 'bucket' });
   }
   return { rows: list, seatX: Math.min(0.38, s.width * 0.205), wheel: { radius: kind === 'sport' ? 0.172 : 0.185, tilt: 0.42 } };
@@ -112,6 +113,8 @@ function lining(b: ModelBuilderApi, p: Panels, color: string): void {
       const { z, r, R, inner } = carWells(car)[1], wide = car.shape.width / 2 - 0.05 - inner;
       c.box(wide, R + r - 0.36, R * 2 + 0.06, { x: inner - 0.01 + wide / 2, y: 0.38, z, skip: 'rb' });
     }
+    const quarter = p.panes().quarter;
+    if (p.plan.blind !== 'none' && quarter) skin(c, g, quarter, { offset: -0.035, inside: true, step: 0.4 });
     const end = g.side(p.plan.glassEnd[0], 0)[0], top = g.side(p.plan.glassEnd[1], 9)[0];
     if (end < p.backlightU) skin(c, g, [[end - 0.02, 0], [p.backlightU, 0], [p.backlightU, g.vEdge], [Math.min(top, p.backlightU - 0.05), g.vEdge]], { offset: -0.035, inside: true, step: 0.25 });
   });

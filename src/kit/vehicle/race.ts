@@ -2,9 +2,10 @@
 import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
 import type { Panels } from './body.ts';
 import { clamp, densify, lerp, rounded } from './curve.ts';
-import { slab } from './forms.ts';
-import { lettering, letteringWidth } from './lettering.ts';
+import { ink, slab } from './forms.ts';
+import { letteringWidth } from './lettering.ts';
 import { clipRect } from './region.ts';
+import { wallText } from './service.ts';
 import { bead, holeEdge, normalAt, skin } from './surface.ts';
 
 /** Wing section (z, y) with its trailing edge raised; chord along +z. */
@@ -26,7 +27,7 @@ export interface WingOptions {
 export function rearWing(b: ModelBuilderApi, p: Panels, z: number, width: number, opts: WingOptions = {}): void {
   const { deck } = p.car, h = opts.height ?? 0.24, chord = opts.chord ?? 0.26, material = opts.material ?? 'carbon';
   const y = deck.height(0, Math.min(z, p.car.shape.length / 2 - 0.05)) + h;
-  b.mat(material).ao(1);
+  ink(b, material).ao(1);
   b.at({ y, z, rx: -0.08 }, (c) => {
     slab(c, b.lod === 2 ? [[0, -0.02], [chord, 0.03], [chord, 0.05], [0, 0.02]] : aerofoil(chord, 0.1), width);
     if (opts.double && b.lod === 0) c.at({ y: chord * 0.2, z: chord * 0.92, rx: -0.45 }, (d) => slab(d, aerofoil(chord * 0.4, 0.1), width));
@@ -51,7 +52,7 @@ export function splitter(b: ModelBuilderApi, p: Panels, reach = 0.07, material =
     return [q[0] + o[0] * k, q[2] + o[1] * k];
   });
   b.at({}, (c) => {
-    c.mat(material).ao(0.9);
+    ink(c, material).ao(0.9);
     c.extrude([...line, ...line.slice(1).reverse().map(([x, z]): Vec2 => [-x, z])], 0.014, { y, caps: 'both' });
     if (b.lod === 0) c.mirrorX((d) => d.mat('steel').tube([[0.32, y + 0.012, line[4]![1] + 0.03], [0.3, y + 0.16, line[4]![1] + 0.1]], 0.006, { segments: 5 }));
   });
@@ -61,7 +62,7 @@ export function splitter(b: ModelBuilderApi, p: Panels, reach = 0.07, material =
 export function diffuser(b: ModelBuilderApi, p: Panels, width: number, fins = 5, material = 'carbon'): void {
   if (b.lod === 2) return;
   const y0 = p.car.wall.span(p.car.wall.plan.length)[0], z1 = p.car.tailAt(y0 + 0.02), z0 = z1 - 0.55, low = y0 - 0.075;
-  b.mat(material).ao(0.7);
+  ink(b, material).ao(0.7);
   b.at({}, (c) => c.quad([-width / 2, y0 - 0.02, z0], [width / 2, y0 - 0.02, z0], [width / 2, y0 + 0.07, z1 + 0.01], [-width / 2, y0 + 0.07, z1 + 0.01]).quad([-width / 2, y0 + 0.07, z1 + 0.012], [width / 2, y0 + 0.07, z1 + 0.012], [width / 2, y0 - 0.02, z0], [-width / 2, y0 - 0.02, z0]));
   for (let i = 0; i < fins; i++) b.at({ x: lerp(-width / 2, width / 2, fins === 1 ? 0.5 : i / (fins - 1)) }, (c) => slab(c, [[z0, y0 - 0.03], [z1 - 0.02, low + 0.02], [z1 + 0.05, low + 0.05], [z1 + 0.02, y0 + 0.07]], 0.01));
 }
@@ -83,13 +84,12 @@ export function stripes(b: ModelBuilderApi, p: Panels, tracks: ReadonlyArray<Vec
 }
 
 /** White roundel with a start number on both doors. */
-export function doorNumber(b: ModelBuilderApi, p: Panels, text: string, z: number, y: number, r = 0.2, field = 'white', ink = 'black', side: 1 | -1 = 1): void {
-  const { wall } = p.car, [u, v] = wall.side(z, y);
+export function doorNumber(b: ModelBuilderApi, p: Panels, text: string, z: number, y: number, r = 0.2, field = 'white', digits = 'black', side: 1 | -1 = 1): void {
+  const { wall } = p.car, [u, v] = wall.side(z, y), n = b.lod === 0 ? 26 : 10;
   b.mat(field).ao(1);
-  skin(b, wall, Array.from({ length: b.lod === 0 ? 26 : 10 }, (_, i): Vec2 => [u + Math.cos((i / (b.lod === 0 ? 26 : 10)) * Math.PI * 2) * r, v + Math.sin((i / (b.lod === 0 ? 26 : 10)) * Math.PI * 2) * r]), { offset: 0.003, step: 0.2 });
-  if (!b.detail) return;
-  const q = wall.at(u, v), n = normalAt(wall, u, v), h = r * 1.15, k = Math.min(1, (r * 1.5) / letteringWidth(text, h, { weight: 0.16 }));
-  b.at({ x: q[0] + n[0] * 0.007, y: q[1], z: q[2], ry: Math.atan2(-n[0], -n[2]) }, (c) => c.at({ y: -h / 2, s: [side * k, 1, 1] }, (d) => lettering(d.mat(ink), text, h, { weight: 0.16, align: 'centre' })));
+  skin(b, wall, Array.from({ length: n }, (_, i): Vec2 => [u + Math.cos((i / n) * Math.PI * 2) * r, v + Math.sin((i / n) * Math.PI * 2) * r]), { offset: 0.0015, step: 0.2 });
+  const h = r * 1.15, k = Math.min(1, (r * 1.5) / letteringWidth(text, h));
+  wallText(b, p, [u, v], text, h * k, digits, { weight: 0.16, side });
 }
 
 /** Tubes of a safety cage inside the glasshouse. */

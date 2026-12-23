@@ -3,7 +3,7 @@ import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
 import type { Host } from './body.ts';
 import { pod, slab } from './forms.ts';
 import { lettering, letteringWidth } from './lettering.ts';
-import { normalAt } from './surface.ts';
+import { clearance, normalAt } from './surface.ts';
 
 /** Lit roof sign with a word on both sides, 0.62 m wide. */
 export function taxiSign(b: ModelBuilderApi, text = 'TAKSİ', color = '#f5b400', width = 0.62): void {
@@ -69,12 +69,7 @@ export function wallText(b: ModelBuilderApi, host: Host, at: Vec2, text: string,
   if (!b.detail) return;
   const { wall } = host.car, w = letteringWidth(text, height, { width: opts.width });
   const [px, py, pz] = wall.at(at[0], at[1]), n = normalAt(wall, at[0], at[1]);
-  // Text is flat; on a gently bent flank a lift of a few millimetres keeps its ends out of the metal.
-  const bend = [-1, 1].map((k) => {
-    const q = wall.at(at[0] + (k * w) / 2, at[1]);
-    return (q[0] - px) * n[0] + (q[2] - pz) * n[2];
-  });
-  const lift = 0.004 + Math.max(0, ...bend);
+  const lift = clearance(wall, at[0], at[1], w, height);
   const ry = Math.atan2(-n[0], -n[2]), rx = Math.asin(n[1]);
   // The left side of a car is a mirror image; letters are turned back so that they stay readable.
   b.at({ x: px + n[0] * lift, y: py + n[1] * lift, z: pz + n[2] * lift, ry }, (c) => c.at({ y: -height / 2, rx, s: [opts.side === -1 ? -1 : 1, 1, 1] }, (d) => lettering(d.mat(material, opts.tint), text, height, { align: 'centre', weight: opts.weight, width: opts.width })));

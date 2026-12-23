@@ -5,6 +5,7 @@ import { lerp } from './curve.ts';
 import { wrapLoop, type WrapPoint } from './lamps.ts';
 import { numberPlate } from './lettering.ts';
 import { clipRect } from './region.ts';
+import { ink } from './forms.ts';
 import { bead, holeEdge, onSurface, seam, skin } from './surface.ts';
 
 export interface GrilleShape {
@@ -148,7 +149,7 @@ export function sideStrip(b: ModelBuilderApi, p: Host, z0: number, z1: number, h
   if (b.lod === 2) return;
   const { wall } = p.car, v = height * wall.vEdge / 0.93, u0 = wall.side(z0, 0.5)[0], u1 = wall.side(z1, 0.5)[0], n = b.lod === 0 ? 20 : 6;
   b.mirrorX((c) => {
-    c.mat(material);
+    ink(c, material);
     bead(c, wall, Array.from({ length: n + 1 }, (_, i): Vec2 => [lerp(u0, u1, i / n), v]), [[-width / 2, 0], [-width * 0.36, raise], [width * 0.36, raise], [width / 2, 0]], { closed: false });
   });
 }
@@ -158,7 +159,7 @@ export function chinLip(b: ModelBuilderApi, p: Panels, material: string, reach =
   if (b.lod === 2) return;
   const { wall } = p.car, arch = archCut(p.car, 0)[0]![0], n = b.lod === 0 ? 18 : 6;
   b.mirrorX((c) => {
-    c.mat(material);
+    ink(c, material);
     bead(c, wall, Array.from({ length: n + 1 }, (_, i): Vec2 => [(arch * i) / n, 0.01]), [[-0.02, 0.002], [drop - 0.012, reach + 0.004], [drop, reach], [drop, -0.02]], { closed: false });
   });
 }
