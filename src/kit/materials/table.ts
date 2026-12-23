@@ -33,7 +33,7 @@ export const TEXTURE_IDS = [
   'granite-slab', 'grass', 'dirt', 'gravel', 'sand', 'rock', 'iznik', 'mosaic',
   'fabric', 'leather', 'carpet', 'tile-white', 'parquet', 'curtain-wall', 'hedge', 'bark',
   'rubble', 'roof-tile-marseille', 'bark-plane', 'terrazzo', 'travertine', 'facade-mosaic', 'metal-plate', 'leaf-broad',
-  'leaf-plane', 'leaf-cypress', 'leaf-pine', 'leaf-blossom', 'leaf-ivy', 'leaf-palm', 'grass-blades',
+  'leaf-plane', 'leaf-cypress', 'leaf-pine', 'leaf-blossom', 'leaf-ivy', 'leaf-palm', 'grass-blades', 'stained-glass', 'kilim',
 ] as const;
 export type TextureId = (typeof TEXTURE_IDS)[number];
 
@@ -41,10 +41,10 @@ export type TextureId = (typeof TEXTURE_IDS)[number];
 export const MASK_TEXTURES: ReadonlySet<TextureId> = new Set<TextureId>(['leaf-broad', 'leaf-plane', 'leaf-cypress', 'leaf-pine', 'leaf-blossom', 'leaf-ivy', 'leaf-palm', 'grass-blades']);
 
 /** Layers without joints or courses: a second, turned copy may be blended in to hide the repetition. */
-export const LOOSE_TEXTURES: ReadonlySet<TextureId> = new Set<TextureId>(['plaster', 'plaster-worn', 'concrete', 'marble', 'copper-patina', 'metal-rust', 'asphalt', 'asphalt-worn', 'grass', 'dirt', 'gravel', 'sand', 'rock', 'hedge', 'terrazzo']);
+export const LOOSE_TEXTURES: ReadonlySet<TextureId> = new Set<TextureId>(['plaster', 'plaster-worn', 'concrete', 'marble', 'asphalt', 'asphalt-worn', 'grass', 'dirt', 'gravel', 'sand', 'rock', 'hedge', 'terrazzo']);
 
 /** Panes per texture repeat (u, v) of layers that show whole rows of windows; each pane lights up by itself. */
-export const TEXTURE_PANES: Partial<Record<TextureId, readonly [number, number]>> = { 'curtain-wall': [2, 1] };
+export const TEXTURE_PANES: Partial<Record<TextureId, readonly [number, number]>> = { 'curtain-wall': [4, 2] };
 
 type Row = [id: string, texture: TextureId, metres: number, tint: string, roughness: number, metalness: number, bump: number, extra?: { cls?: RenderClass; emissive?: number; glow?: 'always' | 'night'; lit?: number }];
 
@@ -112,11 +112,12 @@ const ROWS: Row[] = [
   ['line-yellow', 'flat', 1, '#e2b32c', 0.75, 0, 0],
   // decoration
   ['iznik', 'iznik', 1, '#ffffff', 0.25, 0, 0.3],
-  ['mosaic', 'mosaic', 1.5, '#ffffff', 0.4, 0, 0.5],
+  ['mosaic', 'mosaic', 1, '#ffffff', 0.4, 0, 0.5],
   ['fabric', 'fabric', 1, '#c94f3d', 0.95, 0, 0.6],
   ['canvas-awning', 'fabric', 1.5, '#b23a2e', 0.9, 0, 0.4],
   ['leather', 'leather', 1, '#5b3a29', 0.55, 0, 0.6],
   ['carpet', 'carpet', 2, '#a03028', 0.98, 0, 0.7],
+  ['kilim', 'kilim', 1.6, '#ffffff', 0.98, 0, 0.6],
   ['tile-white', 'tile-white', 1.2, '#eef0ee', 0.2, 0, 0.5],
   ['terrazzo', 'terrazzo', 1, '#d8d4ca', 0.4, 0, 0.1],
   ['travertine', 'travertine', 2.4, '#d9cbb0', 0.6, 0, 0.4],
@@ -146,8 +147,8 @@ const ROWS: Row[] = [
   ['glass-dark', 'flat', 1, '#2b3740', 0.08, 0, 0, { cls: 'glass' }],
   ['glass-lit', 'flat', 1, '#ffd9a0', 0.1, 0, 0, { emissive: 0.9, glow: 'night' }],
   ['window', 'flat', 1, '#38464f', 0.08, 0.3, 0, { emissive: 0.25, glow: 'night', lit: 0.5 }],
-  ['curtain-wall', 'curtain-wall', 3, '#6d8ea3', 0.12, 0.55, 0.3, { emissive: 0.2, glow: 'night', lit: 0.4 }],
-  ['stained-glass', 'mosaic', 0.8, '#7fb0d8', 0.15, 0, 0, { emissive: 0.7, glow: 'night' }],
+  ['curtain-wall', 'curtain-wall', 6, '#6d8ea3', 0.12, 0.55, 0.3, { emissive: 0.2, glow: 'night', lit: 0.4 }],
+  ['stained-glass', 'stained-glass', 0.8, '#ffffff', 0.15, 0, 0, { emissive: 0.7, glow: 'night' }],
   ['lamp', 'flat', 1, '#fff1d0', 0.4, 0, 0, { emissive: 1, glow: 'night' }],
   ['led-white', 'flat', 1, '#ffffff', 0.4, 0, 0, { emissive: 1, glow: 'always' }],
   ['led-red', 'flat', 1, '#ff2a1c', 0.4, 0, 0, { emissive: 1, glow: 'always' }],

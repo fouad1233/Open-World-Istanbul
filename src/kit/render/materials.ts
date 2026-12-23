@@ -6,6 +6,7 @@ import { foliageMaterial } from './foliage.ts';
 import { glow } from './glow.ts';
 import { vertexSurface, type VertexSurface } from './material-table.ts';
 import { blotches, hash2 } from './noise.ts';
+import { signClass } from './sign-material.ts';
 import { sampleSurface, type SurfaceSample } from './surface-textures.ts';
 import { weather } from './weather.ts';
 
@@ -17,7 +18,7 @@ const cache = new Map<RenderClass, NodeMaterial>();
 /** One shared material per render class. */
 export function classMaterial(cls: RenderClass): NodeMaterial {
   let m = cache.get(cls);
-  if (!m) cache.set(cls, (m = cls === 'paint' ? paint() : cls === 'glass' ? glass() : cls === 'foliage' ? foliageMaterial() : solid()));
+  if (!m) cache.set(cls, (m = CREATE[cls]()));
   return m;
 }
 
@@ -66,7 +67,8 @@ function solid(): NodeMaterial {
   m.metalnessNode = w.metalness;
   m.normalNode = normalMap(w.normal.mul(0.5).add(0.5));
   m.aoNode = s.ao.mul(t.ao);
-  m.emissiveNode = glow(s, t.height).mul(w.snow.oneMinus());
+  // Stained glass shines in the colours of its panes; plain layers are 1.
+  m.emissiveNode = glow(s, t.height).mul(t.color).mul(w.snow.oneMinus());
   return m;
 }
 
@@ -112,3 +114,5 @@ function paint(): NodeMaterial {
   m.aoNode = s.ao;
   return m;
 }
+
+const CREATE: Record<RenderClass, () => NodeMaterial> = { solid, glass, paint, foliage: foliageMaterial, sign: signClass };
