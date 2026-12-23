@@ -22,8 +22,11 @@ REACH = {PEDESTRIAN: 11.0, STEPS: 4.5, FOOTWAY: 3.0}
 
 def clip(polys: np.ndarray, x0: float, z0: float, x1: float, z1: float) -> np.ndarray:
     """Polygons cut to a rectangle, always valid."""
-    out = shapely.clip_by_rect(polys, x0, z0, x1, z1)
-    bad = ~shapely.is_valid(out)
+    try:
+        out = shapely.clip_by_rect(polys, x0, z0, x1, z1)
+        bad = ~shapely.is_valid(out)
+    except shapely.errors.GEOSException:  # the fast way gives up on rings that only touch the edge
+        out, bad = np.array(polys, dtype=object), np.ones(len(polys), bool)
     if bad.any():
         out[bad] = shapely.intersection(shapely.make_valid(polys[bad]), shapely.box(x0, z0, x1, z1))
     return out[~shapely.is_empty(out)]

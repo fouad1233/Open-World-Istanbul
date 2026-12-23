@@ -191,7 +191,8 @@ class Ground:
         core = self.ways[net.street[self.ways]]
         if get("island"):
             middle = union(shapely.buffer(self._line(core), np.minimum(net.half[core] * 0.6, 1.3)))
-            add.append((G["island"], opened(shapely.difference(union(get("island")), middle), 0.2)))
+            mapped = opened(shapely.difference(union(get("island")), middle), 0.2)
+            add += [(G["grass"], opened(shapely.buffer(mapped, -0.45, **MITRE), 1.3)), (G["island"], mapped)]
         add += [(G["road-cobble"], self.cobble), (G["road"], self.asphalt)]
         beds = self._beds(walkways["plaza"])
         add += beds

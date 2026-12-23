@@ -14,6 +14,7 @@ import os
 import pickle
 import sys
 import time
+import traceback
 
 import numpy as np
 
@@ -27,8 +28,17 @@ OUT = CACHE / "surfaces"
 SCENE: Scene | None = None
 
 
-def tile(at: tuple[int, int]) -> tuple[tuple[int, int], float]:
+def attempt(at: tuple[int, int]) -> tuple[tuple[int, int], float, str]:
+    """One tile; an error is reported at the end instead of stopping the other tiles."""
     started = time.perf_counter()
+    try:
+        tile(at)
+        return at, time.perf_counter() - started, ""
+    except Exception:
+        return at, time.perf_counter() - started, traceback.format_exc()
+
+
+def tile(at: tuple[int, int]) -> None:
     g = Ground(SCENE, *at)
     surfaces = g.surfaces()
     cells = ground_cells(g, surfaces, TILE)
@@ -39,7 +49,6 @@ def tile(at: tuple[int, int]) -> tuple[tuple[int, int], float]:
     with open(part, "wb") as f:
         pickle.dump(out, f, protocol=5)
     os.replace(part, path)
-    return at, time.perf_counter() - started
 
 
 def main() -> None:
@@ -61,16 +70,21 @@ def main() -> None:
     print(f"{len(tiles)} tiles, prepared in {time.time() - started:.0f} s", flush=True)
     gc.collect()
     gc.freeze()
-    times = []
+    done = []
     if args.jobs > 1 and len(tiles) > 4:
         with mp.get_context("fork").Pool(args.jobs) as pool:
-            for k, (_, t) in enumerate(pool.imap_unordered(tile, tiles, chunksize=4)):
-                times.append(t)
+            for k, one in enumerate(pool.imap_unordered(attempt, tiles, chunksize=4)):
+                done.append(one)
                 if k % 250 == 249:
                     print(f"  {k + 1} tiles, {time.time() - started:.0f} s", flush=True)
     else:
-        times = [tile(t)[1] for t in tiles]
+        done = [attempt(t) for t in tiles]
+    times = [t for _, t, _ in done]
     print(f"{len(tiles)} tiles in {time.time() - started:.0f} s; per tile {np.mean(times):.2f} s, slowest {max(times):.2f} s", file=sys.stderr)
+    failed = [(at, text) for at, _, text in done if text]
+    for at, text in failed:
+        print(f"FAILED {at}\n{text}", file=sys.stderr)
+    sys.exit(bool(failed))
 
 
 if __name__ == "__main__":

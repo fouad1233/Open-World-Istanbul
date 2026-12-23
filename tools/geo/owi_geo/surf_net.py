@@ -117,10 +117,7 @@ class Net:
         for sign in (1, -1):
             m = self.arm_sign == sign
             self.arm_at[sign][self.arm_pt[m]] = np.flatnonzero(m)
-        reach = np.clip(self.arm_len, 1.0, 9.0)
-        far, _ = L.at(self.arm_way, L.s[self.arm_pt] + self.arm_sign * reach)
-        d = far - L.xy[self.arm_pt]
-        self.arm_dir = d / np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-9)[:, None]
+        self.arm_dir = self._towards(np.arange(len(self.arm_pt)), np.full(len(self.arm_pt), 9.0))
         near, t = L.at(self.arm_way, L.s[self.arm_pt] + self.arm_sign * 0.01)
         self.arm_start_dir = t * self.arm_sign[:, None]
         order = np.lexsort((np.arctan2(self.arm_dir[:, 1], self.arm_dir[:, 0]), self.arm_node))
@@ -142,6 +139,13 @@ class Net:
     def arms(self, node: int) -> np.ndarray:
         return self.arm_order[self.arms_of[node]:self.arms_of[node + 1]]
 
+    def _towards(self, arm: np.ndarray, reach: np.ndarray) -> np.ndarray:
+        """Direction from the node to the place `reach` metres down the arm."""
+        L, k = self.lines, self.arm_pt[arm]
+        far, _ = L.at(self.arm_way[arm], L.s[k] + self.arm_sign[arm] * np.minimum(np.maximum(reach, 3.0), np.maximum(self.arm_len[arm], 0.5)))
+        d = far - L.xy[k]
+        return d / np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-9)[:, None]
+
     def junctions(self, signals: set[int]) -> None:
         """Kerb fillets, node discs, tapers, through streets and paint cuts. Needs the final widths."""
         L = self.lines
@@ -155,33 +159,36 @@ class Net:
         node = np.repeat(many, count[many])
         j = np.where(i + 1 < first[node] + count[node], i + 1, first[node])
         i, j = self.arm_order[i], self.arm_order[j]
-        ang = np.arctan2(self.arm_dir[:, 1], self.arm_dir[:, 0])
-        phi = np.mod(ang[j] - ang[i], 2 * np.pi)
-        ok = (phi > np.radians(8)) & (phi < np.radians(160))
-        i, j, phi = i[ok], j[ok], phi[ok]
-        sin, cos = np.sin(phi), np.cos(phi)
-        a_i, a_j = (arm_w[j] + arm_w[i] * cos) / sin, (arm_w[i] + arm_w[j] * cos) / sin
         # A line that ends in a plain joint goes on in the next one.
         room = self.arm_len + np.where(self.degree[self.node_of[self.arm_end]] == 2, 8.0, 0.0) if len(self.arm_len) else self.arm_len
-        t = np.minimum(np.minimum(room[i] - a_i, room[j] - a_j), 13.0)
-        r = np.minimum(np.minimum(RADIUS[self.cls[self.arm_way[i]]], RADIUS[self.cls[self.arm_way[j]]]), t * np.tan(phi / 2))
-        r = np.where(phi < np.radians(20), 0, r)
-        t = np.where(r > 0.2, r / np.tan(phi / 2), 0.0)
+        most = np.minimum(RADIUS[self.cls[self.arm_way[i]]], RADIUS[self.cls[self.arm_way[j]]])
+        d_i, d_j = self.arm_dir[i], self.arm_dir[j]
+        # Streets bend: the second round aims at the places where the first one ended.
+        for again in (True, False):
+            phi = np.mod(np.arctan2(d_j[:, 1], d_j[:, 0]) - np.arctan2(d_i[:, 1], d_i[:, 0]), 2 * np.pi)
+            ok = (phi > np.radians(8)) & (phi < np.radians(160))
+            i, j, phi, most, d_i, d_j = i[ok], j[ok], phi[ok], most[ok], d_i[ok], d_j[ok]
+            sin, cos = np.sin(phi), np.cos(phi)
+            a_i, a_j = (arm_w[j] + arm_w[i] * cos) / sin, (arm_w[i] + arm_w[j] * cos) / sin
+            t = np.minimum(np.minimum(room[i] - a_i, room[j] - a_j), 13.0)
+            r = np.where(phi < np.radians(20), 0, np.minimum(most, t * np.tan(phi / 2)))
+            t = np.where(r > 0.2, r / np.tan(phi / 2), 0.0)
+            if again:
+                d_i, d_j = self._towards(i, a_i + t), self._towards(j, a_j + t)
         for arm, reach in ((i, a_i + t), (j, a_j + t)):
             np.maximum.at(self.cut, arm, np.clip(np.where(phi < np.radians(25), np.minimum(reach, 45), reach), 0, 45))
         good = (r > 0.2) & self.ground[self.arm_way[i]] & self.ground[self.arm_way[j]]
-        self.fillets, self.fillet_way = self._fillets(i[good], j[good], phi[good], a_i[good], a_j[good], t[good], r[good])
+        self.fillets, self.fillet_way = self._fillets(i[good], j[good], d_i[good], d_j[good], phi[good], a_i[good], a_j[good], t[good], r[good])
         self._discs(arm_w)
         self._through(many, signals)
         self._tapers()
 
-    def _fillets(self, i, j, phi, a_i, a_j, t, r):
+    def _fillets(self, i, j, d_i, d_j, phi, a_i, a_j, t, r):
         """The ground between two kerbs and the arc that joins them, down to the middle of the junction."""
         if not len(i):
             return np.zeros(0, object), np.zeros(0, int)
         arm_w = self.half[self.arm_way]
         o = self.lines.xy[self.arm_pt[i]]
-        d_i, d_j = self.arm_dir[i], self.arm_dir[j]
         n_i, n_j = right(d_i), -right(d_j)
         p = o + d_i * a_i[:, None] + n_i * arm_w[i][:, None]
         centre = p + d_i * t[:, None] + n_i * r[:, None]
