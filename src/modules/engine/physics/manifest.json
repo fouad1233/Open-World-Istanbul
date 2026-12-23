@@ -1,0 +1,9 @@
+{
+  "id": "physics",
+  "layer": "engine",
+  "title": { "tr": "Fizik", "en": "Physics" },
+  "summary": "Rapier world at 60 Hz: collision layers, static colliders of tiles and landmarks, bodies, ray casts, overlaps, contact events, rescue of bodies that fall through the ground, wireframe overlay.",
+  "provides": ["physics"],
+  "optional": ["world", "render"],
+  "order": 5
+}
