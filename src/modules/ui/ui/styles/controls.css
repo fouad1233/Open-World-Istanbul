@@ -1,0 +1,72 @@
+.ui-panel {
+  background: var(--ui-glass);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+}
+.ui-name { font-weight: 750; font-stretch: 112%; line-height: 1.08; letter-spacing: -.012em; }
+.ui-caps { font-size: .74em; font-weight: 640; font-stretch: 104%; letter-spacing: .085em; text-transform: uppercase; }
+.ui-number { font-weight: 680; font-stretch: 88%; font-feature-settings: 'tnum'; }
+/* Text directly on the picture. */
+.ui-bare { text-shadow: var(--ui-halo); }
+
+.ui-key {
+  display: inline-grid;
+  place-content: center;
+  min-width: 1.75em;
+  height: 1.75em;
+  padding: 0 .42em;
+  margin: -.2em .12em;
+  vertical-align: baseline;
+  font: 700 .84em/1 var(--ui-font);
+  color: var(--ui-ink);
+  background: var(--ui-text);
+  border-radius: .32em;
+  box-shadow: inset 0 -.13em rgb(12 18 25 / .26);
+  text-shadow: none;
+  white-space: nowrap;
+}
+#ui[data-device='gamepad'] .ui-key { border-radius: 1em; box-shadow: inset 0 0 0 .13em rgb(12 18 25 / .22); }
+
+.ui-button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .6em;
+  min-height: 2.7em;
+  padding: .45em 1.1em;
+  font: inherit;
+  font-weight: 620;
+  color: var(--ui-text);
+  text-align: start;
+  background: var(--ui-raise);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  cursor: pointer;
+}
+.ui-button:disabled { opacity: .45; cursor: default; }
+.ui-button:is(:hover, :focus-visible):not(:disabled), #ui[data-device='gamepad'] .ui-button:focus { color: var(--ui-ink); background: var(--ui-text); border-color: transparent; }
+.ui-button:active:not(:disabled) { background: var(--ui-accent); color: var(--ui-on-accent); }
+
+.ui-layer :focus { outline: none; }
+.ui-layer :focus-visible, #ui[data-device='gamepad'] :focus { outline: .16em solid var(--ui-accent); outline-offset: .14em; }
+
+.ui-question {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  translate: -50% 0;
+  width: min(34em, 100% - 2em);
+  padding: 1.1em 1.2em 1.2em;
+  display: grid;
+  gap: .9em;
+  animation: ui-rise .28s var(--ui-ease);
+}
+.ui-question p { font-size: 1.12em; font-weight: 560; }
+.ui-question-options { display: flex; flex-wrap: wrap; gap: .5em; }
+.ui-question-options .ui-button { flex: 1 1 9em; }
+
+@keyframes ui-rise { from { opacity: 0; transform: translateY(.8em); } }
+@keyframes ui-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-layer *, .ui-layer *::before, .ui-layer *::after { animation-duration: .01s !important; transition-duration: .01s !important; }
+}

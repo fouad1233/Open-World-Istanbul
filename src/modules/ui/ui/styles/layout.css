@@ -1,0 +1,84 @@
+.ui-layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--ui-text);
+  font: 480 var(--ui-size)/1.35 var(--ui-font);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* The boot screen of index.html sits at 1000: loading and the developer panel cover it, the rest does not. */
+.ui-layer[data-layer='world'] { z-index: 10; }
+.ui-layer[data-layer='hud'] { z-index: 20; }
+.ui-layer[data-layer='prompt'] { z-index: 30; }
+.ui-layer[data-layer='menu'] { z-index: 40; }
+.ui-layer[data-layer='modal'] { z-index: 50; }
+.ui-layer[data-layer='loading'] { z-index: 1100; }
+.ui-layer[data-layer='debug'] { z-index: 1200; }
+
+.ui-layer *, .ui-layer *::before, .ui-layer *::after { box-sizing: border-box; }
+.ui-layer :where(h1, h2, h3, p, ul, ol, dl, dd, figure) { margin: 0; padding: 0; }
+.ui-layer :where(ul, ol) { list-style: none; }
+.ui-layer [hidden] { display: none !important; }
+.ui-layer .ui-hit { pointer-events: auto; }
+
+#ui > [data-layer='world'], #ui > [data-layer='hud'], #ui > [data-layer='prompt'] { transition: opacity .2s, visibility .2s; }
+#ui[data-hud-hidden] > :is([data-layer='world'], [data-layer='hud'], [data-layer='prompt']),
+#ui[data-menu-pause] > :is([data-layer='world'], [data-layer='hud'], [data-layer='prompt']) { opacity: 0; visibility: hidden; }
+
+/* ---- corners ---- */
+.ui-docks {
+  position: absolute;
+  inset: 0;
+  padding: max(1.5em, env(safe-area-inset-top)) max(1.7em, env(safe-area-inset-right)) max(1.5em, env(safe-area-inset-bottom)) max(1.7em, env(safe-area-inset-left));
+  display: grid;
+  grid-template:
+    'top-left top top-right' auto
+    '. . .' 1fr
+    'bottom-left bottom bottom-right' auto / minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--ui-gap);
+}
+.ui-dock { display: flex; flex-direction: column; gap: var(--ui-gap); min-width: 0; }
+.ui-dock[data-dock='top-left'] { grid-area: top-left; align-items: flex-start; }
+.ui-dock[data-dock='top'] { grid-area: top; align-items: center; }
+.ui-dock[data-dock='top-right'] { grid-area: top-right; align-items: flex-end; }
+.ui-dock[data-dock^='bottom'] { flex-direction: column-reverse; align-self: end; }
+.ui-dock[data-dock='bottom-left'] { grid-area: bottom-left; align-items: flex-start; }
+.ui-dock[data-dock='bottom'] { grid-area: bottom; align-items: center; }
+.ui-dock[data-dock='bottom-right'] { grid-area: bottom-right; align-items: flex-end; }
+
+/* Thumbs need the lower corners. */
+#ui[data-device='touch'] .ui-docks {
+  padding: max(.9em, env(safe-area-inset-top)) max(.9em, env(safe-area-inset-right)) max(.9em, env(safe-area-inset-bottom)) max(.9em, env(safe-area-inset-left));
+  grid-template:
+    'bottom-left top top-right' auto
+    'top-left top bottom-right' auto
+    '. . .' 1fr
+    'bottom bottom bottom' auto / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+#ui[data-device='touch'] .ui-dock:is([data-dock='bottom-left'], [data-dock='bottom-right']) { flex-direction: column; align-self: start; }
+#ui[data-device='touch'] .ui-dock[data-dock='bottom'] { justify-self: center; max-width: 24em; }
+
+@media (max-aspect-ratio: 4 / 5) {
+  .ui-docks {
+    grid-template:
+      'top-left top-right' auto
+      'top top' auto
+      '. .' 1fr
+      'bottom bottom' auto
+      'bottom-left bottom-right' auto / minmax(0, 1fr) minmax(0, 1fr);
+  }
+  #ui[data-device='touch'] .ui-docks {
+    grid-template:
+      'bottom-left top-right' auto
+      'top-left bottom-right' auto
+      'top top' auto
+      '. .' 1fr
+      'bottom bottom' auto / minmax(0, 1fr) minmax(0, 1fr);
+    /* Above stick and buttons. */
+    padding-bottom: 27vh;
+  }
+}
