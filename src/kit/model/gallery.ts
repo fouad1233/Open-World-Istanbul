@@ -105,7 +105,7 @@ export function car(b: B): void {
     skin: (band, section) => (band === 0 ? 'black' : (band === 4 && section >= 3 && section <= 5) || (band === 5 && (section === 3 || section === 5)) ? 'glass-dark' : undefined),
   });
   for (const z of [-1.32, 1.32]) b.mirrorX((c) => c.at({ x: 0.72, y: 0.32, z, rz: -Math.PI / 2 }, (d) => {
-    d.mat('rubber').lathe([[0.2, 0], [0.3, 0], [0.32, 0.03], [0.32, 0.17], [0.3, 0.2], [0.2, 0.2]], { segments: 36 }).mat('steel').cylinder(0.2, 0.17, { segments: 24 });
+    d.mat('rubber').lathe([[0.2, 0], [0.3, 0], [0.32, 0.03], [0.32, 0.17], [0.3, 0.2], [0.2, 0.2], [0.2, 0]], { segments: 36, caps: false }).mat('steel').cylinder(0.2, 0.17, { segments: 24 });
   }));
 }
 

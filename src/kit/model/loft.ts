@@ -225,8 +225,15 @@ function wheelArch(p: Pen, sub: ReturnType<typeof record>, { z, y, r, depth = 0.
   }
   const onCircle = (q: Vec3): boolean => Math.hypot(q[1] - y, q[2] - z) > reach - 1e-3;
   // The end wall reaches down to where the floor was cut; without a floor it is a whole disc.
-  const atInner = edges.filter(([a, b]) => Math.abs(a[0]) < inner + 1e-4 && Math.abs(b[0]) < inner + 1e-4);
-  const floor = atInner.length ? Math.max(...atInner.map(([a, b]) => Math.min(a[1], b[1]))) : y - r;
+  const cutLine = edges.flat().filter((q) => Math.abs(q[0]) < inner + 1e-4);
+  const floorAt = (side: number, at: number): number => {
+    const line = cutLine.filter((q) => q[0] * side > 0).sort((a, b) => a[2] - b[2]);
+    const i = line.findIndex((q) => q[2] > at);
+    if (!line.length) return -Infinity;
+    if (i <= 0) return (i < 0 ? line[line.length - 1]! : line[0]!)[1];
+    const [a, b] = [line[i - 1]!, line[i]!];
+    return a[1] + ((b[1] - a[1]) * (at - a[2])) / (b[2] - a[2]);
+  };
   const wall = record(p, () => {
     p.setMaterial(lining);
     for (const [a, b] of edges) {
@@ -239,10 +246,15 @@ function wheelArch(p: Pen, sub: ReturnType<typeof record>, { z, y, r, depth = 0.
     }
     for (const side of [1, -1]) {
       const disc = Array.from({ length: sides }, (_, i): Vec3 => {
-        const a = (TAU * (side > 0 ? -i : i)) / sides;
-        return [side * inner, Math.max(floor, y + r * Math.sin(a)), z + r * Math.cos(a)];
-      }).filter((q, i, all) => q[1] > floor || all[(i + 1) % sides]![1] > floor || all[(i + sides - 1) % sides]![1] > floor);
-      for (let i = 1; i < disc.length - 1; i++) tri(p, disc[0]!, disc[i]!, disc[i + 1]!);
+        const a = (TAU * (side > 0 ? -i : i)) / sides, at = z + r * Math.cos(a);
+        return [side * inner, Math.max(floorAt(side, at), y + r * Math.sin(a)), at];
+      });
+      // Fan from the crown: from there every corner can be seen, the lowered ones as well.
+      const crown = Math.round((side > 0 ? 3 : 1) * (sides / 4));
+      for (let i = 1; i < sides - 1; i++) {
+        const [a, b, c] = [disc[crown]!, disc[(crown + i) % sides]!, disc[(crown + i + 1) % sides]!];
+        if (Math.abs((b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1])) > 1e-7) tri(p, a, b, c);
+      }
     }
   });
   sub.meshes.push(...wall.meshes);
