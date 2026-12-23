@@ -1,5 +1,4 @@
-import type { ModelBuilderApi } from '@contracts';
-import { carDef, onRoof, saloonShape, taxiSign, wallText, type CarSpec, type Panels } from '@kit/vehicle/index.ts';
+import { carDef, onRoof, saloonShape, taxiSign, wallText, type CarSpec } from '@kit/vehicle/index.ts';
 import manifest from './vehicle.json' with { type: 'json' };
 
 /** Taxi plates have a T behind the city code; the number is also painted on the doors. */
@@ -23,16 +22,10 @@ const spec = (seed: number): CarSpec => ({
   aerial: 'whip',
   cabin: { look: { dash: '#2e2f31', seat: '#4a4d52', strip: 'steel' } },
   extra: (b, p) => onRoof(b, p, 0, -0.18, (c) => taxiSign(c), -0.012),
-  doorExtra: (b, p, door) => {
-    if (door.row === 0) number(b, p, plate(seed), door.side);
-  },
+  decor: (b, p, side) => wallText(b, p, p.car.wall.side(-0.32, 0.6), plate(seed), 0.085, 'black', { side }),
 });
 
 const shape = saloonShape({ length: 4.53, width: 1.79, height: 1.5, wheelbase: 2.64, frontOverhang: 0.87, wheel: { radius: 0.325, width: 0.205 } });
-
-function number(b: ModelBuilderApi, p: Panels, text: string, side: 1 | -1): void {
-  wallText(b, p, p.car.wall.side(-0.32, 0.6), text, 0.085, 'black', { side });
-}
 
 export default carDef(manifest, spec(1), {
   drive: 'front', sound: { engine: 'diesel', horn: 'car' }, physics: { gears: [3.9, 2.2, 1.45, 1.05, 0.85] },

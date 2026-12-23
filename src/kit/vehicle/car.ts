@@ -1,6 +1,6 @@
 /** A whole car from one description: body, face, lamps, wheels, cabin and small parts. */
 import type { ModelBuilderApi } from '@contracts';
-import { bodyPanels, Panels, type PanelPlan } from './body.ts';
+import { bodyPanels, Panels, type PanelPlan, type Zone } from './body.ts';
 import { cabin, cabinPlan, type CabinLook, type CabinPlan } from './cabin.ts';
 import { aerial, doorMirror, exhausts, wipers, type MirrorStyle } from './details.ts';
 import { bonnet, boot, doors, type HandleStyle } from './doors.ts';
@@ -37,10 +37,15 @@ export interface CarSpec {
   aerial?: 'fin' | 'whip' | null;
   wipers?: number;
   /** null = black glass and no interior, for closed bodies. */
-  cabin?: { rows?: 1 | 2 | 3; kind?: 'bucket' | 'sport'; look?: CabinLook } | null;
+  cabin?: { rows?: 1 | 2 | 3 | 4; kind?: 'bucket' | 'sport'; look?: CabinLook } | null;
   /** Mid or rear engine: luggage lies under the front lid. */
   engine?: 'front' | 'rear';
-  /** Additions in model coordinates, on the body or on the moving parts. */
+  /**
+   * Strips, stripes, numbers and lettering on the metal of the right side; the kit mirrors it (`side` = -1 on the left).
+   * Runs once for the body and once for every door and lid; `sideStrip`, `stripes`, `wallText` and `doorNumber` then draw only what that part carries.
+   */
+  decor?: (b: ModelBuilderApi, p: Panels, side: 1 | -1) => void;
+  /** Parts in model coordinates, on the body or on what swings with a door or lid. */
   extra?: (b: ModelBuilderApi, p: Panels) => void;
   bonnetExtra?: (b: ModelBuilderApi, p: Panels) => void;
   bootExtra?: (b: ModelBuilderApi, p: Panels) => void;
@@ -95,19 +100,31 @@ export function car(b: ModelBuilderApi, spec: CarSpec, opts: { plate?: string } 
     onSurface(c, wall, uu, v, (d) => d.at({ y: 0 }, (e) => badge(e, spec.badge!.shape, spec.badge!.size, spec.badge!.color)), 0.002);
   };
   if (spec.badge?.front) mark(b, 0, spec.badge.front);
+  const decor = (c: ModelBuilderApi, zone: Zone, on?: 1 | -1): void => {
+    p.zone = zone;
+    // Doors are drawn side by side already.
+    if (on) spec.decor?.(c, p, on);
+    else c.mirrorX((d, side) => spec.decor?.(d, p, side));
+    p.zone = 'all';
+  };
   doors(b, p, {
     handle: spec.handle,
     extra: (c, door) => {
       if (door.row === 0) doorMirror(c, p, spec.mirror ?? 'modern', spec.mirrorPaint);
+      decor(c, door.row, door.side);
       spec.doorExtra?.(c, p, door);
     },
   });
   if (!b.detail || p.plan.doors.length < 2) b.mirrorX((c) => doorMirror(c, p, spec.mirror ?? 'modern', spec.mirrorPaint));
-  bonnet(b, p, { engine: spec.engine === 'rear' ? 'luggage' : 'block', extra: (c) => spec.bonnetExtra?.(c, p) });
+  bonnet(b, p, { engine: spec.engine === 'rear' ? 'luggage' : 'block', extra: (c) => {
+    decor(c, 'bonnet');
+    spec.bonnetExtra?.(c, p);
+  } });
   boot(b, p, openings, (c) => {
     for (const l of spec.tail) taillamps(c, p, l, 'boot');
     if (plates.rearOnBoot) rearPlate(c);
     if (spec.badge?.rear) mark(c, S, spec.badge.rear);
+    if (b.detail) decor(c, 'boot');
     spec.bootExtra?.(c, p);
   });
   bumperSeams(b, p, spec.seams?.front ?? null, spec.seams?.rear ?? null);
@@ -116,6 +133,7 @@ export function car(b: ModelBuilderApi, spec: CarSpec, opts: { plate?: string } 
   if (spec.exhaust) exhausts(b, p, spec.exhaust, spec.exhaust.style, spec.exhaust.r);
   if (spec.aerial !== null && !p.plan.open) aerial(b, p, spec.shape.cabin.roofEnd - 0.12, spec.aerial ?? 'fin');
   if (spec.cabin !== null) cabin(b, p, specCabin(spec), spec.cabin?.look);
+  decor(b, b.detail ? 'body' : 'all');
   spec.extra?.(b, p);
   return p;
 }

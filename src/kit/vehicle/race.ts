@@ -67,29 +67,26 @@ export function diffuser(b: ModelBuilderApi, p: Panels, width: number, fins = 5,
   for (let i = 0; i < fins; i++) b.at({ x: lerp(-width / 2, width / 2, fins === 1 ? 0.5 : i / (fins - 1)) }, (c) => slab(c, [[z0, y0 - 0.03], [z1 - 0.02, low + 0.02], [z1 + 0.05, low + 0.05], [z1 + 0.02, y0 + 0.07]], 0.01));
 }
 
-/** Coloured stripes over bonnet, roof and boot. Offsets are half widths from the middle: `[[0.05, 0.2]]` = two stripes. */
-export function stripes(b: ModelBuilderApi, p: Panels, tracks: ReadonlyArray<Vec2>, material: string, tint?: string): void {
+/** Coloured stripes over bonnet, roof and boot, drawn on the right half for `decor`. Offsets are half widths from the middle: `[[0.05, 0.2]]` = two stripes. */
+export function stripes(b: ModelBuilderApi, p: Panels, tracks: ReadonlyArray<Vec2>, material: string): void {
   if (b.lod === 2) return;
-  const { deck, roof } = p.car;
-  b.mirrorX((c) => {
-    c.mat(material, tint).ao(1);
-    for (const [x0, x1] of tracks) {
-      const on = (loop: readonly Vec2[]): Vec2[] => clipRect(loop, x0, x1, -99, 99);
-      const opts = { offset: 0.0022, step: 0.16 };
-      const parts = b.detail ? [p.bonnetLoop(), ...(p.plan.rear === 'boot' ? [p.bootDeckLoop()] : [])] : [p.deckOutline(true), ...(p.plan.rear === 'boot' ? [p.deckOutline(false)] : [])];
-      for (const loop of parts) skin(c, deck, on(loop), opts);
-      if (!p.plan.open) skin(c, roof, on(p.roofRim()), opts);
-    }
-  });
+  const { deck, roof } = p.car, { zone } = p, lid = p.plan.rear === 'boot', opts = { offset: 0.0022, step: 0.16 };
+  const metal: Vec2[][] = zone === 'bonnet' ? [p.bonnetLoop()] : zone === 'boot' && lid ? [p.bootDeckLoop()] : zone === 'all' ? [p.deckOutline(true), ...(lid ? [p.deckOutline(false)] : [])] : [];
+  ink(b, material).ao(1);
+  for (const [x0, x1] of tracks) {
+    for (const loop of metal) skin(b, deck, clipRect(loop, x0, x1, -99, 99), opts);
+    if (!p.plan.open && (zone === 'all' || zone === 'body')) skin(b, roof, clipRect(p.roofRim(), x0, x1, -99, 99), opts);
+  }
 }
 
-/** White roundel with a start number on both doors. */
-export function doorNumber(b: ModelBuilderApi, p: Panels, text: string, z: number, y: number, r = 0.2, field = 'white', digits = 'black', side: 1 | -1 = 1): void {
-  const { wall } = p.car, [u, v] = wall.side(z, y), n = b.lod === 0 ? 26 : 10;
-  b.mat(field).ao(1);
+/** Roundel with a start number, for `decor`; `side` keeps the digits readable on the left. */
+export function doorNumber(b: ModelBuilderApi, p: Panels, text: string, z: number, y: number, side: 1 | -1, look: { r?: number; field?: string; digits?: string } = {}): void {
+  const { wall } = p.car, [u, v] = wall.side(z, y), n = b.lod === 0 ? 26 : 10, r = look.r ?? 0.2;
+  if (b.lod === 2 || !p.carries(u, v)) return;
+  ink(b, look.field ?? 'white').ao(1);
   skin(b, wall, Array.from({ length: n }, (_, i): Vec2 => [u + Math.cos((i / n) * Math.PI * 2) * r, v + Math.sin((i / n) * Math.PI * 2) * r]), { offset: 0.0015, step: 0.2 });
   const h = r * 1.15, k = Math.min(1, (r * 1.5) / letteringWidth(text, h));
-  wallText(b, p, [u, v], text, h * k, digits, { weight: 0.16, side });
+  wallText(b, p, [u, v], text, h * k, look.digits ?? 'black', { weight: 0.16, side });
 }
 
 /** Tubes of a safety cage inside the glasshouse. */

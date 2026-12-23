@@ -52,20 +52,24 @@ const police: CarSpec = {
   shape: SALOON, wheels: { rim: 'steel', color: '#2b2d30' }, head: [head(0.62, 'projector')], tail: [tail(0.82, 'slats')], grilles: [mouth(0.6, 0.42, 0.1, 'mesh'), mouth(0.26, 0.5, 0.13, 'cells')], plates: { series: 'A' }, exhaust: { x: -0.5, y: 0.27 }, badge: { shape: 'shield', front: 0.66, rear: 0.9 },
   extra: (b, p) => {
     kit.onRoof(b, p, 0, -0.1, (c) => kit.sirenBar(c));
+  },
+  decor: (b, p, side) => {
     kit.sideStrip(b, p, -0.9, 0.95, 0.42, 'metal-painted#1d3f8f', 0.09, 0.003);
-    b.mirrorX((c, side) => kit.wallText(c, p, p.car.wall.side(-0.25, 0.66), 'POLİS', 0.14, 'black', { side }));
+    kit.wallText(b, p, p.car.wall.side(-0.32, 0.66), 'POLİS', 0.14, 'black', { side });
   },
 };
 const rally: CarSpec = {
   shape: HATCH, panels: { rear: 'hatch', archTrim: ['paint', 0.05] }, wheels: { rim: 'multi', color: '#f0efe9', rimSize: 0.7 }, head: [head(0.6, 'matrix', { indicator: 0 })], tail: [tail(0.8, 'rings')], grilles: [mouth(0.52, 0.46, 0.1, 'cells'), mouth(0.22, 0.56, 0.2, 'open')],
   exhaust: { x: 0, y: 0.26, style: 'twin' }, cabin: { rows: 1, kind: 'sport', look: { dash: '#1c1d1f' } },
   extra: (b, p) => {
-    kit.stripes(b, p, [[0.06, 0.2]], 'metal-painted', '#1f3f8c');
-    kit.tailSpoiler(b, p, 'roof', 1.1, 0.24, 0.08, 'carbon');
     kit.splitter(b, p, 0.06);
     kit.mudFlaps(b, p);
     kit.rollCage(b, p);
-    b.mirrorX((c, side) => kit.doorNumber(c, p, '34', 0.0, 0.66, 0.17, 'white', 'black', side));
+  },
+  bootExtra: (b, p) => kit.tailSpoiler(b, p, 'roof', 1.1, 0.24, 0.08, 'carbon'),
+  decor: (b, p, side) => {
+    kit.stripes(b, p, [[0.06, 0.2]], 'metal-painted#1f3f8c');
+    kit.doorNumber(b, p, '34', -0.2, 0.66, side, { r: 0.17 });
   },
 };
 const cabrio: CarSpec = {
@@ -99,27 +103,29 @@ const old: CarSpec = {
   extra: (b, p) => {
     kit.bumperStrip(b, p, 'nose', 0.42, 0.07, 'chrome', undefined, 0.09);
     kit.bumperStrip(b, p, 'tail', 0.46, 0.07, 'chrome', undefined, 0.09);
-    kit.sideStrip(b, p, -1.9, 1.95, 0.6, 'chrome', 0.02);
   },
+  decor: (b, p) => kit.sideStrip(b, p, -1.9, 1.95, 0.6, 'chrome', 0.02),
 };
 const ambulance: CarSpec = {
   shape: VAN, doors: 1, panels: { rear: 'hatch', blind: 'sides', archTrim: ['black', 0.03] }, mirror: 'van', wheels: { rim: 'steel', color: '#c9cccf' }, head: [head(0.8, 'reflector')], tail: [{ shape: [[0.78, 0.9], [0.78, 1.3], [0.94, 1.3], [0.94, 0.9]], round: 0.02, look: 'slats', indicator: 0, reverse: 0 }],
   grilles: [mouth(0.74, 0.44, 0.17, 'slats'), mouth(0.36, 0.5, 0.14, 'mesh')], plates: { front: 0.6, rear: 0.8 }, cabin: { rows: 1 },
   extra: (b, p) => {
     kit.onRoof(b, p, 0, -1.0, (c) => kit.sirenBar(c, 1.3, ['led-blue', 'led-blue']));
-    b.mirrorX((c, side) => kit.wallText(c, p, p.car.wall.side(1.1, 0.95), 'AMBULANS', 0.24, 'metal-painted', { tint: '#c1121f', side }));
   },
+  decor: (b, p, side) => kit.wallText(b, p, p.car.wall.side(1.1, 0.95), 'AMBULANS', 0.24, 'metal-painted#c1121f', { side }),
 };
 const racer: CarSpec = {
   shape: SUPERCAR, doors: 1, panels: { rear: 'engine', frameless: true }, engine: 'rear', wheels: { rim: 'race', color: '#c9a227' }, head: [{ shape: [[0.6, 0.5], [0.62, 0.54], [0.95, 0.6], [1.12, 0.6], [0.95, 0.54]], round: 0.01, look: 'led', indicator: 0 }], tail: [{ shape: [[0.3, 0.7], [0.3, 0.75], [0.98, 0.75], [0.94, 0.69]], round: 0.01, look: 'bar', indicator: 0.1 }],
   grilles: [mouth(0.2, 0.5, 0.12, 'mesh')], plates: { front: null, rear: null }, exhaust: { x: 0.12, y: 0.5, style: 'twin' }, cabin: { rows: 1, kind: 'sport' }, aerial: null, scoops: [{ outline: [[0.64, 0.4], [0.7, 0.68], [0.96, 0.74], [0.92, 0.42]], depth: 0.1 }],
   extra: (b, p) => {
-    kit.rearWing(b, p, 1.95, 1.8, { height: 0.3, chord: 0.3, strut: 'swan', double: true });
     kit.diffuser(b, p, 1.3, 7);
     kit.splitter(b, p, 0.1);
     kit.louvres(b, p);
-    kit.stripes(b, p, [[0.1, 0.32]], 'metal-painted', '#e9e6da');
-    b.mirrorX((c, side) => kit.doorNumber(c, p, '7', 0.1, 0.5, 0.16, 'white', 'black', side));
+  },
+  bootExtra: (b, p) => kit.rearWing(b, p, 1.95, 1.8, { height: 0.3, chord: 0.3, strut: 'swan', double: true }),
+  decor: (b, p, side) => {
+    kit.stripes(b, p, [[0.1, 0.32]], 'metal-painted#e9e6da');
+    kit.doorNumber(b, p, '7', 0.1, 0.5, side, { r: 0.16 });
   },
 };
 

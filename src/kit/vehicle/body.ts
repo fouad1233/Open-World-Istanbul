@@ -63,7 +63,14 @@ export interface Host {
   readonly car: { readonly wall: BodyWall };
   readonly plan: { readonly rear: RearKind };
   bootWallLoop?(): Vec2[];
+  /** Pieces of a line along the flank that belong to the part being drawn; without it the whole line. */
+  flank?(z0: number, z1: number): Vec2[];
+  /** Whether a point of the wall belongs to the part being drawn. */
+  carries?(u: number, v: number): boolean;
 }
+
+/** The part that `decor` is drawing: everything (far away), the fixed body, a lid, or the door of a row. */
+export type Zone = 'all' | 'body' | 'bonnet' | 'boot' | number;
 
 /** Room for a wheel: axle position, wheel radius, arch radius and x of the inner wall. */
 export interface Well {
@@ -103,6 +110,7 @@ export const archCut = (car: CarBody, axle: 0 | 1, grow = 0, n = 22): Vec2[] => 
 export class Panels {
   readonly car: CarBody;
   readonly plan: PanelPlan;
+  zone: Zone = 'all';
   readonly #step: number;
   /** u of the straight glasshouse side on the wall. */
   readonly sideU: Vec2;
@@ -239,6 +247,19 @@ export class Panels {
     }
     const wide = rest.length > 2 && Math.max(...rest.map((q) => q[0])) - Math.min(...rest.map((q) => q[0])) > 0.06;
     return { doors, quarter: wide ? rest : null };
+  }
+
+  flank(z0: number, z1: number): Vec2[] {
+    const { zone, plan: { doors } } = this, first = doors[0] ?? 99, last = doors[doors.length - 1] ?? 99, gap = 0.006;
+    const inside: Vec2[] = zone === 'all' ? [[-99, 99]] : zone === 'body' ? [[-99, first], [last, 99]] : typeof zone === 'number' ? [[doors[zone]! + gap, doors[zone + 1]! - gap]] : [];
+    return inside.map(([a, b]): Vec2 => [Math.max(a, z0), Math.min(b, z1)]).filter(([a, b]) => b - a > 0.01);
+  }
+
+  carries(u: number, v: number): boolean {
+    const { zone, plan, car } = this, [x, y, z] = car.wall.at(u, v);
+    if (zone === 'all') return true;
+    const lid = plan.rear !== 'fixed' && plan.rear !== 'bed' && z > car.shape.rearAxle && x < plan.bootWidth && y > plan.bootSill;
+    return zone === 'boot' ? lid : !lid && this.flank(z - 0.02, z + 0.02).length > 0;
   }
 
   screenLoop(): Vec2[] {

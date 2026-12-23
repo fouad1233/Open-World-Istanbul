@@ -21,14 +21,17 @@ const spec = (seed: number): CarSpec => ({
   mirror: 'van', mirrorPaint: 'black', aerial: null,
   plates: { front: 0.56, rear: 0.7, rearOnBoot: true, series: 'M' },
   exhaust: { x: -0.62, y: 0.3, r: 0.028 },
-  cabin: { rows: 3, look: { dash: '#3a3b3d', seat: '#4b3a34', style: 'modern' } },
+  cabin: { rows: 4, look: { dash: '#3a3b3d', seat: '#4b3a34', style: 'modern' } },
   extra: (b, p) => {
-    const { wall } = p.car, text = line(seed);
+    const { wall } = p.car;
     onRoof(b, p, 0, -1.02, (c) => taxiSign(c, 'DOLMUŞ', '#f5b400', 0.8), -0.03);
-    sideStrip(b, p, -1.35, 1.1, 0.42, 'black', 0.05, 0.012);
     // Sliding door on the kerb side.
     seam(b, wall, [[0.05, 1.05], [0.05, 0.42], [1.1, 0.42], [1.1, 1.05]].map(([z, y]) => wall.side(z!, y!)));
-    b.mirrorX((c, side) => wallText(c, p, wall.side(0.66, 0.84), text, 0.1, 'black', { side }));
+  },
+  decor: (b, p, side) => {
+    sideStrip(b, p, -1.35, 1.1, 0.42, 'black', 0.05, 0.012);
+    // Between the front door and the tail; the longest route fills it.
+    wallText(b, p, p.car.wall.side(0.86, 0.84), line(seed), 0.1, 'black', { side });
   },
 });
 

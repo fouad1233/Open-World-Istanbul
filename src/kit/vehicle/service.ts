@@ -1,7 +1,7 @@
 /** Working gear on the roof and flanks: taxi signs, light bars, boxes, ladders, lettering. Put roof parts on with `onRoof`. */
 import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
 import type { Host } from './body.ts';
-import { pod, slab } from './forms.ts';
+import { ink, pod, slab } from './forms.ts';
 import { lettering, letteringWidth } from './lettering.ts';
 import { clearance, normalAt } from './surface.ts';
 
@@ -64,13 +64,13 @@ export function roofRack(b: ModelBuilderApi, width: number, length: number): voi
   if (b.detail) for (const [px, pz] of [[-x, -z], [x, -z], [x, 0], [x, z], [-x, z], [-x, 0]] as const) b.cylinder(0.01, up + 0.02, { x: px, z: pz, segments: 5 });
 }
 
-/** Lettering on the flank, front or back that follows the bend of the metal: company names, door numbers. `at` = middle in wall coordinates. */
-export function wallText(b: ModelBuilderApi, host: Host, at: Vec2, text: string, height: number, material = 'black', opts: { tint?: string; weight?: number; width?: number; side?: 1 | -1 } = {}): void {
-  if (!b.detail) return;
+/** Lettering on flank, front or back: company names, door numbers. `at` = middle in wall coordinates; `width` = stretch of the letters. For `decor`, or inside `mirrorX`. */
+export function wallText(b: ModelBuilderApi, host: Host, at: Vec2, text: string, height: number, material = 'black', opts: { weight?: number; width?: number; side?: 1 | -1 } = {}): void {
+  if (!b.detail || host.carries?.(at[0], at[1]) === false) return;
   const { wall } = host.car, w = letteringWidth(text, height, { width: opts.width });
   const [px, py, pz] = wall.at(at[0], at[1]), n = normalAt(wall, at[0], at[1]);
   const lift = clearance(wall, at[0], at[1], w, height);
   const ry = Math.atan2(-n[0], -n[2]), rx = Math.asin(n[1]);
   // The left side of a car is a mirror image; letters are turned back so that they stay readable.
-  b.at({ x: px + n[0] * lift, y: py + n[1] * lift, z: pz + n[2] * lift, ry }, (c) => c.at({ y: -height / 2, rx, s: [opts.side === -1 ? -1 : 1, 1, 1] }, (d) => lettering(d.mat(material, opts.tint), text, height, { align: 'centre', weight: opts.weight, width: opts.width })));
+  b.at({ x: px + n[0] * lift, y: py + n[1] * lift, z: pz + n[2] * lift, ry }, (c) => c.at({ y: -height / 2, rx, s: [opts.side === -1 ? -1 : 1, 1, 1] }, (d) => lettering(ink(d, material), text, height, { align: 'centre', weight: opts.weight, width: opts.width })));
 }

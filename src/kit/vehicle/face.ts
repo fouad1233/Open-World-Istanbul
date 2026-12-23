@@ -144,14 +144,15 @@ export function badge(b: ModelBuilderApi, shape: BadgeShape, r = 0.045, color = 
   });
 }
 
-/** Strip along the flank between two z at a height fraction of the wall: chrome trim, rubber rub-strip, painted line. */
+/** Strip along the right flank between two z at a height fraction of the wall: chrome trim, rubber rub-strip, painted line. For `decor`, or inside `mirrorX`. */
 export function sideStrip(b: ModelBuilderApi, p: Host, z0: number, z1: number, height: number, material: string, width = 0.03, raise = 0.008): void {
   if (b.lod === 2) return;
-  const { wall } = p.car, v = height * wall.vEdge / 0.93, u0 = wall.side(z0, 0.5)[0], u1 = wall.side(z1, 0.5)[0], n = b.lod === 0 ? 20 : 6;
-  b.mirrorX((c) => {
-    ink(c, material);
-    bead(c, wall, Array.from({ length: n + 1 }, (_, i): Vec2 => [lerp(u0, u1, i / n), v]), [[-width / 2, 0], [-width * 0.36, raise], [width * 0.36, raise], [width / 2, 0]], { closed: false });
-  });
+  const { wall } = p.car, v = height * wall.vEdge / 0.93, parts = p.flank?.(z0, z1) ?? [[z0, z1]];
+  ink(b, material);
+  for (const [from, to] of parts) {
+    const u0 = wall.side(from, 0.5)[0], u1 = wall.side(to, 0.5)[0], n = Math.ceil((to - from) / (b.lod === 0 ? 0.18 : 0.6));
+    bead(b, wall, Array.from({ length: n + 1 }, (_, i): Vec2 => [lerp(u0, u1, i / n), v]), [[-width / 2, 0], [-width * 0.36, raise], [width * 0.36, raise], [width / 2, 0]], { closed: false });
+  }
 }
 
 /** Spoiler lip under the nose, or a skirt under the sills. */

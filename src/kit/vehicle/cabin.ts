@@ -33,7 +33,7 @@ export interface CabinLook {
 }
 
 /** Usual seating for a car body: rows follow the roof height and the wheelbase. */
-export function cabinPlan(car: CarBody, rows: 1 | 2 | 3 = 2, kind: 'bucket' | 'sport' = 'bucket'): CabinPlan {
+export function cabinPlan(car: CarBody, rows: 1 | 2 | 3 | 4 = 2, kind: 'bucket' | 'sport' = 'bucket'): CabinPlan {
   const s = car.shape, c = s.cabin;
   const z0 = lerp(c.header, c.roofEnd, 0.02) + (kind === 'sport' ? 0.3 : 0.4);
   // Under a high roof people sit at the height the windows ask for.
@@ -51,13 +51,16 @@ export function cabinPlan(car: CarBody, rows: 1 | 2 | 3 = 2, kind: 'bucket' | 's
 /** Seat list for the vehicle definition: driver on the left, entry points beside the doors. */
 export function carSeats(car: CarBody, plan: CabinPlan, doorsPerSide: 1 | 2 = 2): SeatDef[] {
   const out: SeatDef[] = [], w = car.shape.width / 2 + 0.55;
+  // Three people side by side need the width of a van.
+  const three = car.shape.width >= 1.9;
   plan.rows.forEach((row, r) => {
-    const xs = r === 0 ? [-plan.seatX, plan.seatX] : row.seats === 2 ? [-plan.seatX, plan.seatX] : [-plan.seatX - 0.02, plan.seatX + 0.02];
-    xs.slice(0, r === 0 ? Math.min(2, row.seats) : 2).forEach((x, i) => {
+    const xs = r === 0 || row.seats < 3 ? [-plan.seatX, plan.seatX] : three ? [-0.5, 0.5, 0] : [-plan.seatX - 0.02, plan.seatX + 0.02];
+    xs.slice(0, r === 0 ? Math.min(2, row.seats) : 3).forEach((x, i) => {
+      const middle = i === 2;
       const side = i === 0 ? 'l' : 'r', back = r > 0 && doorsPerSide === 2;
       out.push({
-        id: r === 0 && i === 0 ? 'driver' : r === 0 ? 'front' : `rear.${r > 1 ? `${r}.` : ''}${side}`,
-        role: r === 0 && i === 0 ? 'driver' : 'passenger', position: [x, row.y, row.z], entry: [Math.sign(x) * w, 0, row.z - 0.1],
+        id: r === 0 && i === 0 ? 'driver' : r === 0 ? 'front' : `rear.${r > 1 ? `${r}.` : ''}${middle ? 'm' : side}`,
+        role: r === 0 && i === 0 ? 'driver' : 'passenger', position: [x, row.y, row.z], entry: [(i === 0 ? -1 : 1) * w, 0, row.z - 0.1],
         door: `door.${back ? 'r' : 'f'}${side}`, pose: r === 0 && i === 0 ? 'sit-drive' : 'sit-ride',
       });
     });

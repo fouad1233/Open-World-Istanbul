@@ -7,7 +7,7 @@ const spec: CarSpec = {
   shape,
   doors: 1,
   engine: 'rear',
-  panels: { rear: 'engine', bonnetWidth: 0.62, bootWidth: 0.66, bootSill: 0.62, frameless: true, pillar: 'black', cladding: ['carbon', 0.13], trim: '#1c1d20', glassEnd: [0.42, 0.1], pillars: [0.075, 0.14] },
+  panels: { rear: 'engine', bonnetWidth: 0.62, bootWidth: 0.66, bootSill: 0.673, frameless: true, pillar: 'black', cladding: ['carbon', 0.13], trim: '#1c1d20', glassEnd: [0.42, 0.1], pillars: [0.075, 0.14] },
   wheels: { rim: 'split', rimSize: 0.77, color: '#3a3d42', calliper: '#e0b012' },
   head: [{ shape: [[0.5, 0.505], [0.58, 0.545], [0.98, 0.625], [1.14, 0.655], [1.12, 0.615], [0.86, 0.535]], round: 0.012, look: 'led', strip: 'both', depth: 0.04 }],
   tail: [{ shape: [[0.26, 0.695], [0.26, 0.755], [0.86, 0.775], [1.04, 0.755], [0.98, 0.69], [0.8, 0.68]], round: 0.012, look: 'bar', strip: 'frame', indicator: 0.16, depth: 0.03 }],
@@ -27,8 +27,8 @@ const spec: CarSpec = {
     chinLip(b, p, 'carbon', 0.012, 0.02);
     diffuser(b, p, 1.15, 6);
     louvres(b, p, 5, 0.4);
-    rearWing(b, p, 1.92, 1.5, { height: 0.16, chord: 0.22, strut: 'below' });
   },
+  bootExtra: (b, p) => rearWing(b, p, 1.92, 1.5, { height: 0.16, chord: 0.22, strut: 'below' }),
 };
 
 export default carDef(manifest, spec, { drive: 'all', sound: { engine: 'v10', horn: 'car' }, physics: { power: 455 } });
