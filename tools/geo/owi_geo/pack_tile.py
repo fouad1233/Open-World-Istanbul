@@ -176,8 +176,8 @@ def pack_tile(world: World, tx: int, tz: int) -> Packed | None:
     houses = np.array([len(b["rings"]) for b in solid], int), np.array([len(r) for b in solid for r in b["rings"]], int), np.concatenate([r for b in solid for r in b["rings"]] or [np.zeros((0, 2))]) - corner
     ponds = _flat(surf["ponds"])
     rings, sizes, xz = _flat([p for _, p in surf["surfaces"]])
-    sizes, xz = thin_rings(sizes, xz, corner)
-    kinds = np.array([g for g, _ in surf["surfaces"]], int)
+    rings, sizes, xz, whole = thin_rings(rings, sizes, xz, corner)
+    kinds = np.array([g for g, _ in surf["surfaces"]], int)[whole]
     cells, covered = paint_all(cells, (*ponds[:2], ponds[2] - corner), houses, (rings, sizes, xz - corner), kinds, WATER, BUILDING)
     length, value = runs(between(cells, covered))
     w.add("ground.run", length, "u16")

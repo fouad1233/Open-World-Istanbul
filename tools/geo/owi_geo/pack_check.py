@@ -9,7 +9,7 @@ import shapely
 
 from .columns import read
 from .config import REPO, TILE
-from .pack_ground import ROW, STEP
+from .pack_ground import ROW, STEP, DeckTops
 from .pack_raster import paint_all
 from .pack_tile import BUILDING, ROOF, WATER
 
@@ -37,6 +37,12 @@ class Tile:
 
     def plan(self, prefix: str) -> np.ndarray:
         return self.c[f"{prefix}.xz"].reshape(-1, 2) + HALF
+
+    def deck_tops(self) -> DeckTops:
+        ends, last = np.cumsum(self.c["deck.verts"].astype(int)), np.cumsum(self.c["deck.tris"].astype(int))
+        xz, y, tri = self.plan("deck"), self.c["deck.y"], self.c["deck.index"].reshape(-1, 3).astype(int)
+        p = np.column_stack([xz[:, 0], y, xz[:, 1]])
+        return DeckTops([dict(positions=p[a - n:a], indices=tri[b - m:b]) for a, n, b, m in zip(ends, self.c["deck.verts"].astype(int), last, self.c["deck.tris"].astype(int))])
 
     def sample(self, x: np.ndarray, z: np.ndarray) -> np.ndarray:
         """`sampleHeight` of the game."""

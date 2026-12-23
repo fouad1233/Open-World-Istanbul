@@ -29,13 +29,14 @@ def thin(p: np.ndarray, start: np.ndarray, plan: float | np.ndarray, level: floa
         keep[far[np.unique(seg[far], return_index=True)[1]]] = True
 
 
-def thin_rings(sizes: np.ndarray, xz: np.ndarray, corner: tuple[float, float]) -> tuple[np.ndarray, np.ndarray]:
+def thin_rings(rings: np.ndarray, sizes: np.ndarray, xz: np.ndarray, corner: tuple[float, float]) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """
     Rings of polygons that share borders, without the points that say nothing. A point goes from all rings or from
     none, so no gap opens between a kerb and its road. Points where borders part and points on the tile border stay.
+    Returns rings per polygon, vertices per ring, points and which polygons are left: slivers vanish in the rounding.
     """
     if not len(xz):
-        return sizes, xz
+        return rings, sizes, xz, np.zeros(0, bool)
     xz = np.rint(xz / STEP) * STEP
     n = len(xz)
     first = np.concatenate([[0], np.cumsum(sizes)])
@@ -69,10 +70,20 @@ def thin_rings(sizes: np.ndarray, xz: np.ndarray, corner: tuple[float, float]) -
     stay = wanted[spot]
     few = np.bincount(ring[stay], minlength=len(sizes)) < 3
     stay |= few[ring]
-    # Rounding can put two neighbours on the same spot.
-    twin = stay & (spot == spot[after]) & ~few[ring]
-    stay &= ~twin
-    return np.bincount(ring[stay], minlength=len(sizes)), xz[stay]
+    # Rounding can put two neighbours on the same spot, and all points of a splinter.
+    kept = i[stay]
+    owner = ring[stay]
+    begins = np.r_[True, owner[1:] != owner[:-1]]
+    follower = np.r_[kept[1:], kept[:1]]
+    follower[np.r_[begins[1:], True]] = kept[begins]
+    kept = kept[spot[kept] != spot[follower]]
+    left = np.bincount(ring[kept], minlength=len(sizes))
+    polygon = np.repeat(np.arange(len(rings)), rings)
+    outline = np.cumsum(rings) - rings
+    alive = (left >= 3) & (left >= 3)[outline][polygon]
+    kept = kept[alive[ring[kept]]]
+    whole = alive[outline]
+    return np.bincount(polygon[alive], minlength=len(rings))[whole], left[alive], xz[kept], whole
 
 
 def calm(h: np.ndarray) -> np.ndarray:
