@@ -1,5 +1,6 @@
 /** Everything that can hold a note: winds, bows, reeds, organs, synthesisers and singing voices. */
 import { Biquad, SweepFilter } from '../dsp/filters.ts';
+import { inverseFft } from '../dsp/fft.ts';
 import { Noise } from '../dsp/noise.ts';
 import { BLOCK, midiToHz, type Instrument, type Note, type Vowel } from './types.ts';
 
@@ -70,7 +71,8 @@ class Tables {
 
   private build(octave: number): Float32Array {
     const { size, players, cycles } = this;
-    const t = new Float32Array(size + 1);
+    const re = new Float64Array(size);
+    const im = new Float64Array(size);
     const top = Math.max(1, Math.min(cycles > 1 ? 120 : 300, Math.floor((this.sr * 0.42) / (55 * 2 ** (octave + 0.5)))));
     let power = 0;
     for (let n = 1; n <= top; n++) {
@@ -78,21 +80,15 @@ class Tables {
       if (Math.abs(a) < 0.0015) continue;
       power += (a * a * players.length) / 2;
       for (const [k, c] of players.entries()) {
-        const w = (2 * Math.PI * n * c) / size;
         const start = n * n * 0.7 + k * n * 2.4;
-        const turn = 2 * Math.cos(w);
-        let y1 = a * Math.sin(start - w);
-        let y2 = a * Math.sin(start - 2 * w);
-        for (let i = 0; i < size; i++) {
-          const y = turn * y1 - y2;
-          y2 = y1;
-          y1 = y;
-          t[i] += y;
-        }
+        re[n * c] += a * Math.sin(start);
+        im[n * c] -= a * Math.cos(start);
       }
     }
+    inverseFft(re, im);
+    const t = new Float32Array(size + 1);
     const g = 0.3 / Math.sqrt(power || 1);
-    for (let i = 0; i < size; i++) t[i] *= g;
+    for (let i = 0; i < size; i++) t[i] = re[i]! * g;
     t[size] = t[0];
     return t;
   }

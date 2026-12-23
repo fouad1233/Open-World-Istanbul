@@ -7,6 +7,7 @@ flowchart LR
   F[filters.ts<br/>Biquad, SweepFilter] --> E[effects.ts<br/>Reverb, Echo, Ensemble, Phaser, Amp, Wah]
   F --> D[dynamics.ts<br/>Compressor, Limiter]
   N[noise.ts] --> I[instruments]
+  X[fft.ts<br/>spectrum to wave table] --> I
   E --> S[engine/score-player] --> B[engine/renderer] 
   D --> B
 ```

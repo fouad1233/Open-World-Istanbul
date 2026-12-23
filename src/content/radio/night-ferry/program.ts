@@ -13,6 +13,6 @@ export const program: StationProgram = {
   links,
   slogans,
   jingle,
-  gain: 6,
+  gain: 7,
   master: { wow: 0.35, warmth: 0.25, air: 7, body: -2.5, lowpass: 12000 },
 };

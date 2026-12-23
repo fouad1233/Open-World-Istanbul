@@ -95,16 +95,18 @@ export class StationRenderer {
 
 const mid = new Float32Array(BLOCK);
 const side = new Float32Array(BLOCK);
+/** Second output of the effect. */
+const unused = new Float32Array(BLOCK);
 
-/** Tape speed error on the middle of the picture; the difference signal stays in place, which widens it a little. */
+/** Tape speed error on the middle of the picture. Both channels get the same delay, otherwise mono speakers would cancel. */
 function stereoWow(wow: Ensemble, l: Float32Array, r: Float32Array): void {
   for (let i = 0; i < BLOCK; i++) {
     mid[i] = (l[i] + r[i]) * 0.5;
     side[i] = (l[i] - r[i]) * 0.5;
   }
-  wow.process(mid, l, BLOCK);
+  wow.process(mid, unused, BLOCK);
   for (let i = 0; i < BLOCK; i++) {
-    r[i] = l[i] - side[i];
     l[i] = mid[i] + side[i];
+    r[i] = mid[i] - side[i];
   }
 }
