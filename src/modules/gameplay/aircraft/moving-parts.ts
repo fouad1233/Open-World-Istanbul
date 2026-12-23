@@ -1,6 +1,7 @@
 import type { Vehicle } from '@contracts';
 import { Quaternion, Vector3, type Object3D } from 'three/webgpu';
 import { damp } from '@core/math/index.ts';
+import { HIDDEN_SCALE } from '@kit/aircraft/frame.ts';
 import type { HelicopterController } from './helicopter-controller.ts';
 import { PlaneController } from './plane-controller.ts';
 
@@ -9,7 +10,8 @@ const X = new Vector3(1, 0, 0), Y = new Vector3(0, 1, 0), Z = new Vector3(0, 0, 
 const VISIBLE = 38;
 const turned = new Quaternion();
 
-interface Part { object: Object3D; rest: Quaternion; axis: Vector3; angle: number }
+/** `blur` is the veil of a fast propeller or rotor, drawn tiny inside the hub until it is needed. */
+interface Part { object: Object3D; blur?: Object3D; rest: Quaternion; axis: Vector3; angle: number }
 
 /** Propellers, rotors, rudders, flaps and wheels of one model, moved by what the controller does. */
 export class MovingParts {
@@ -26,7 +28,7 @@ export class MovingParts {
       for (const name of names.split(' ')) {
         for (const suffix of ['', '.1', '.2', '.3', '.4', '.left', '.right', '.nose']) {
           const object = model.node(name + suffix);
-          if (object) out.push({ object, rest: object.quaternion.clone(), axis, angle: 0 });
+          if (object) out.push({ object, blur: model.node(`${name + suffix}.blur`), rest: object.quaternion.clone(), axis, angle: 0 });
         }
       }
       return out;
@@ -45,8 +47,8 @@ export class MovingParts {
   update(craft: PlaneController | HelicopterController, dt: number): void {
     if (craft instanceof PlaneController) this.#plane(craft, dt);
     else {
-      spin(this.#main, craft.rotor * 34, dt);
-      spin(this.#tail, craft.rotor * 36, dt);
+      spin(this.#main, craft.rotor * 34, craft.rotor > 0.6, dt);
+      spin(this.#tail, craft.rotor * 36, craft.rotor > 0.6, dt);
     }
     const legs = craft.undercarriage?.legs;
     if (!legs) return;
@@ -70,7 +72,7 @@ export class MovingParts {
     hinge(this.#gear, (1 - d.gearOut) * 1.55);
     const wind = Math.min(1, d.flow.speed / d.frame.cruise);
     const rate = vehicle.engineOn && !engine.failed ? 90 + 190 * engine.power : 25 * wind;
-    spin(this.#props, -VISIBLE * Math.tanh(rate / VISIBLE), dt);
+    spin(this.#props, -VISIBLE * Math.tanh(rate / VISIBLE), rate > 60, dt);
   }
 }
 
@@ -78,10 +80,11 @@ function pose({ object, rest, axis, angle }: Part): void {
   object.quaternion.copy(rest).multiply(turned.setFromAxisAngle(axis, angle));
 }
 
-function spin(parts: readonly Part[], rate: number, dt: number): void {
+function spin(parts: readonly Part[], rate: number, fast: boolean, dt: number): void {
   for (const p of parts) {
     p.angle = (p.angle + rate * dt) % (2 * Math.PI);
     pose(p);
+    p.blur?.scale.setScalar(fast ? HIDDEN_SCALE : 1);
   }
 }
 

@@ -1,8 +1,12 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { InputService, VehicleDef } from '@contracts';
+import { Group, Object3D } from 'three/webgpu';
+import type { InputService, ModelBuilderApi, ModelInstance, Vehicle, VehicleDef } from '@contracts';
+import { HIDDEN_SCALE, highWingTrainer, newsHelicopter } from '@kit/aircraft/index.ts';
+import { buildModel } from '@kit/model/index.ts';
 import { HelicopterController } from './helicopter-controller.ts';
 import { lesson } from './lesson.ts';
+import { MovingParts } from './moving-parts.ts';
 import { PlaneController } from './plane-controller.ts';
 import { emptyReadout, read } from './readout.ts';
 import { Bench, HELICOPTER_DEF, JET_DEF, SEAPLANE_DEF, TRAINER, TRAINER_DEF, type Placement } from './test-bench.ts';
@@ -380,5 +384,60 @@ describe('first lesson', () => {
     expect(lesson('plane', true, true, input('gamepad')).en).toMatch(/throttle with RT.*on the water.*LX to bank.*\{gear\}/);
     expect(lesson('helicopter', false, false, input('gamepad')).tr).toContain('LB / RB dön');
     expect(lesson('helicopter', false, false, input('touch')).tr).not.toContain('?');
+  });
+});
+
+describe('moving parts of the models from the kit', () => {
+  const fit = (vehicle: Vehicle, draw: (b: ModelBuilderApi) => void): ((name: string) => Object3D) => {
+    const root = new Group(), nodes = new Map<string, Object3D>([['root', root]]);
+    for (const n of buildModel(draw).nodes) {
+      if (n.name === 'root') continue;
+      const o = new Object3D();
+      o.position.fromArray(n.position);
+      o.rotation.set(...n.rotation);
+      nodes.get(n.parent ?? 'root')!.add(o);
+      nodes.set(n.name, o);
+    }
+    Object.assign(vehicle, { model: { root, node: (name: string) => nodes.get(name) } as unknown as ModelInstance });
+    return (name) => {
+      const o = nodes.get(name);
+      if (!o) throw new Error(`no node ${name}`);
+      o.updateWorldMatrix(true, false);
+      return o;
+    };
+  };
+  /** Metres the trailing edge of a surface goes down. */
+  const drop = (o: Object3D, before: Object3D) => before.localToWorld(before.position.clone().set(0, 0, 0.3)).y - o.localToWorld(o.position.clone().set(0, 0, 0.3)).y;
+
+  it('moves the surfaces of the trainer the right way and blurs its propeller', () => {
+    const b = plane(TRAINER_DEF, { y: 400, speed: 55 }), node = fit(b.vehicle, (m) => highWingTrainer(m)), parts = new MovingParts(b.vehicle);
+    const names = ['aileron.l', 'aileron.r', 'elevator.left', 'elevator.right', 'flap.l', 'flap.r'], rest = new Map(names.map((n) => [n, node(n).clone()]));
+    for (const [n, o] of rest) o.applyMatrix4(node(n).parent!.matrixWorld);
+    const down = (n: string) => {
+      const o = rest.get(n)!;
+      o.updateMatrixWorld();
+      return drop(node(n), o);
+    };
+    Object.assign(b.vehicle.controls, { throttle: 1, pitch: 0.8, roll: 0.8 });
+    b.run(0.4);
+    parts.update(b.craft, 1 / 60);
+    // Stick back and to the right: elevators up, left aileron down, right one up.
+    expect(down('elevator.left')).toBeLessThan(-0.01);
+    expect(down('elevator.right')).toBeLessThan(-0.01);
+    expect(down('aileron.l')).toBeGreaterThan(0.01);
+    expect(down('aileron.r')).toBeLessThan(-0.01);
+    expect(node('prop.blur').scale.x).toBe(HIDDEN_SCALE);
+  });
+
+  it('turns both rotors of the helicopter and shows their veils only at speed', () => {
+    const b = helicopter({ y: 60 }), node = fit(b.vehicle, (m) => newsHelicopter(m)), parts = new MovingParts(b.vehicle), before = node('rotor.main').quaternion.clone();
+    b.craft.rotor = 0.3;
+    parts.update(b.craft, 1 / 60);
+    expect(node('rotor.main').quaternion.angleTo(before)).toBeGreaterThan(0.05);
+    expect(node('rotor.main.blur').scale.x).toBe(1);
+    b.craft.rotor = 1;
+    parts.update(b.craft, 1 / 60);
+    expect(node('rotor.main.blur').scale.x).toBe(HIDDEN_SCALE);
+    expect(node('rotor.tail.blur').scale.x).toBe(HIDDEN_SCALE);
   });
 });

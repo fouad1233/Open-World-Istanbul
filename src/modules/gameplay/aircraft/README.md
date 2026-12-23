@@ -56,7 +56,7 @@ The keys come from `input` and can be changed there. The first time somebody sit
 | `sky.ts` | the world as an aircraft feels it, every service optional |
 | `rest.ts` | notices that nobody needs the aircraft any more, then it is `parked` |
 | `rigid-frame.ts` | position, axes and collected forces of a body |
-| `moving-parts.ts`, `aircraft-effects.ts` | nodes of the model; dust, spray, rubber smoke |
+| `moving-parts.ts`, `aircraft-effects.ts` | nodes of the model (names: `src/contracts/ext/flight.ts`; `<name>.blur` = veil of a fast propeller or rotor, see `@kit/aircraft`); dust, spray, rubber smoke |
 | `readout.ts`, `cockpit-panel.ts`, `lesson.ts` | service `flight`; display; first lesson |
 | `test-bench.ts`, `aircraft.test.ts` | Rapier in Node, with a trainer, seaplane, jet and helicopter |
 
