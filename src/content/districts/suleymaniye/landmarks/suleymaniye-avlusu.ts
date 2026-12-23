@@ -1,26 +1,33 @@
 import type { LandmarkBuilder, ModelBuilderApi, Vec2 } from '@contracts';
 import { archRing, courtyardWall, gate, Parts } from '@kit/ottoman/index.ts';
 
-/** Level of the street below the terrace on the Golden Horn side, and the edge of the terrace. */
-const STREET = -7.5, EAST = 71, NORTH = -119;
+/** Level of the street below the terrace on the Golden Horn side, and the edges of the terrace. */
+const STREET = -7.5, EAST = 75.3, NORTH = -119, WALK = 9.6;
 
-/** One straight piece of the precinct wall: ends in plan, height of its foot relative to the terrace. */
+/** One straight piece of the precinct wall: ends in plan, height of the window zone above the terrace. */
 interface Run { from: Vec2; to: Vec2; foot: number; h?: number }
 
-/** Feet follow the ground outside the wall, measured on the map every 15 to 30 m. */
+/**
+ * South and west follow the walls of the map to the decimetre and swallow them: those are plain garden walls, 2 m high, and cannot be cleared.
+ * Their windows therefore start 2.1 m above the ground outside.
+ */
+const LINE: ReadonlyArray<readonly [x: number, z: number, foot: number]> = [
+  [-74.2, -117, 1.15], [-73.9, -107, 1.95], [-73, -70.3, 1.95], [-72.2, -38, 1.35], [-70.8, 12, 1.95], [-70.2, 38.5, 2.45], [-69.6, 60, 2.95],
+  [-69.1, 82.5, 2.95], [-61.4, 91.1, 2.85], [-49, 90.6, 2.05], [-36.6, 90.2, 1.45], [-32.1, 90.2, 1.5], [-32.1, 100, 1.45], [-0.3, 100.4, 0],
+];
+const EASTERN: typeof LINE = [[6, 100.4, -0.15], [35.3, 100.4, -1.3], [35.4, 92, -1.3], [44.9, 92.3, 0]];
+const runsOf = (line: typeof LINE): Run[] => line.slice(1).map(([x, z], i) => ({ from: [line[i]![0], line[i]![1]], to: [x, z], foot: line[i]![2], h: 2.7 }));
+
 const RUNS: readonly Run[] = [
-  { from: [-72, -117], to: [-3, -117], foot: -0.7 }, { from: [3, -117], to: [20, -117], foot: -0.7 },
-  { from: [20, NORTH], to: [EAST, NORTH], foot: 0, h: 2.6 },
-  { from: [-72, -117], to: [-72, -63], foot: 0.3 }, { from: [-72, -57], to: [-72, -10], foot: -0.1 }, { from: [-72, -10], to: [-72, 27], foot: 0.4 },
-  { from: [-72, 33], to: [-70, 70], foot: 1.2 }, { from: [-70, 70], to: [-55, 93], foot: 1.3 }, { from: [-55, 93], to: [-38, 107], foot: 1 },
-  { from: [-38, 107], to: [7, 106.5], foot: -0.4 }, { from: [13, 106.5], to: [45, 104], foot: -1.6 },
-  { from: [EAST, NORTH], to: [EAST, 88], foot: 0, h: 2.6 },
+  ...runsOf(LINE), ...runsOf(EASTERN),
+  { from: [-74.2, -117], to: [-43.1, -117], foot: 0.1 }, { from: [-36.9, -117], to: [-3.1, -117], foot: 0.1 }, { from: [3.1, -117], to: [20, -117], foot: 0.1 },
+  { from: [20, NORTH], to: [EAST, NORTH], foot: 0, h: 2.6 }, { from: [EAST - 0.4, NORTH], to: [EAST - 0.4, 88], foot: 0, h: 2.6 },
 ];
 /** Gates: place, height of the threshold, direction they look to. */
-const GATES = [[0, -117, -0.6, 0], [-72, -60, 0.2, Math.PI / 2], [-72, 30, 0.7, Math.PI / 2], [10, 106.5, -0.9, Math.PI]] as const;
+const GATES = [[-40, -117, -0.6, 0], [0, -117, -0.6, 0], [2.85, 100.4, -1.1, Math.PI]] as const;
 
 /**
- * Outer court of the Süleymaniye: grilled walls, four gates and the great terrace wall over Mimar Sinan Caddesi.
+ * Outer court of the Süleymaniye: grilled walls, three gates and the great terrace wall over Mimar Sinan Caddesi.
  * Same origin and heading as the mosque: middle of the prayer hall, y = 0 on the terrace, +X = Golden Horn.
  */
 export default {
@@ -37,21 +44,22 @@ function wall(b: ModelBuilderApi, parts: Parts, { from: [x0, z0], to: [x1, z1], 
   const length = Math.hypot(x1 - x0, z1 - z0), mid: Vec2 = [(x0 + x1) / 2, (z0 + z1) / 2];
   let n: Vec2 = [(z1 - z0) / length, -(x1 - x0) / length];
   if (n[0] * mid[0] + n[1] * mid[1] < 0) n = [-n[0], -n[1]];
-  parts.at(b, { x: mid[0], y: foot, z: mid[1], ry: Math.atan2(-n[0], -n[1]) }, () => {
+  // The wall stands astride the line.
+  parts.at(b, { x: mid[0] + n[0] * 0.4, y: foot, z: mid[1] + n[1] * 0.4, ry: Math.atan2(-n[0], -n[1]) }, () => {
     courtyardWall(b, { length, h, thickness: 0.8, windows: Math.round(length / 4.2) }, parts);
-    b.mat('ashlar-rough', '#b9ad94').box(length + 0.8, 2.2, 1.1, { y: -2.2, z: 0.4, skip: 'b' });
+    b.mat('ashlar-rough', '#b9ad94').box(length + 0.8, 3.4, 1.1, { y: -3.4, z: 0.4, skip: 'b' });
   });
 }
 
 /** Retaining wall with blind arches; behind every second one is a workshop. On top a paved walk with the view. */
 function terrace(b: ModelBuilderApi, parts: Parts): void {
-  const length = 88 - NORTH, z = (88 + NORTH) / 2, x = EAST - 2.7;
-  b.mat('ashlar-rough', '#c3b79d').box(5.4, -STREET, length, { x, y: STREET, z, skip: 'b' }).collideBox(5.4, -STREET, length, { x, y: STREET, z });
+  const length = 88 - NORTH, z = (88 + NORTH) / 2, x = EAST - WALK / 2;
+  b.mat('ashlar-rough', '#c3b79d').box(WALK, -STREET, length, { x, y: STREET, z, skip: 'b' }).collideBox(WALK, -STREET, length, { x, y: STREET, z });
   b.box(46, -STREET, 5.4, { x: 43, y: STREET, z: NORTH + 2.7, skip: 'b' }).collideBox(46, -STREET, 5.4, { x: 43, y: STREET, z: NORTH + 2.7 });
-  b.mat('plaza-stone').box(5.2, 0.08, length - 2, { x: x - 0.1, y: 0, z }).box(44, 0.08, 5.2, { x: 43, z: NORTH + 2.8 });
+  b.mat('plaza-stone').box(WALK - 0.4, 0.08, length - 2, { x, y: 0, z }).box(44, 0.08, 5.2, { x: 43, z: NORTH + 2.8 });
   if (b.lod === 2) return;
   const bays = Math.round(length / 5.4), pitch = length / bays;
-  for (let i = 0; i < bays; i++) parts.add(`terrace-arch${i % 2}`, { x: EAST + 0.01, y: STREET + 3.2, z: NORTH + (i + 0.5) * pitch, ry: -Math.PI / 2 }, (p) => {
+  for (let i = 0; i < bays; i++) parts.add(`terrace-arch${i % 2}`, { x: EAST + 0.01, y: -4.1 - Math.max(0, (NORTH + i * pitch + 51) / 50), z: NORTH + (i + 0.5) * pitch, ry: -Math.PI / 2 }, (p) => {
     const w = 3.4, rise = 1.5, spring = 1.7;
     const outline = [[w / 2, 0, -0.03], [-w / 2, 0, -0.03], [-w / 2, spring, -0.03], [-w * 0.3, spring + rise * 0.72, -0.03], [0, spring + rise, -0.03], [w * 0.3, spring + rise * 0.72, -0.03], [w / 2, spring, -0.03]] as const;
     p.mat(i % 2 ? 'wood-dark' : 'ashlar-rough', i % 2 ? '#4e4236' : '#93897a').polygon(outline);

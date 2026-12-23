@@ -16,9 +16,9 @@ export default {
     });
     keeper(b, 23, -2, 7.8, 9.6);
     keeper(b, 1, 36.5, 11.4, 8.6);
-    for (const [x, z, width, depth, count] of [[-23.5, 17, 24, 42, 78], [1, 20, 16, 17, 26], [26, 36.5, 22, 9, 18]] as const) parts.at(b, { x, z }, () => graveyard(b, { width, depth, count, wall: false }, parts));
+    for (const [x, z, width, depth, count] of [[-22, 17, 21, 42, 72], [1, 20, 16, 17, 26], [23.5, 34.5, 18, 9, 16]] as const) parts.at(b, { x, z }, () => graveyard(b, { width, depth, count, wall: false }, parts));
     fence(b, parts);
-    const trees = [[-33, 6], [-14, 30], [-31, 36], [9, 12], [33, 14], [12, 42]] as const;
+    const trees = [[-35, 6], [-14, 30], [-31, 33], [9, 12], [33, 14], [12, 42]] as const;
     if (b.lod < 2) b.instances(trees.map(([x, z], i) => ({ x, z, ry: i * 1.3, s: 0.8 + (i % 3) * 0.12 })), (p) => cypress(p, { variant: 1 }));
     parts.flush(b);
     b.anchor('photo.1', [-13, 0, -8], -0.9);
@@ -71,6 +71,6 @@ function keeper(b: ModelBuilderApi, x: number, z: number, w: number, d: number):
 function fence(b: ModelBuilderApi, parts: Parts): void {
   for (const [x, length] of [[-20.5, 35], [22.5, 39]] as const) parts.at(b, { x, z: -11 }, () => courtyardWall(b, { length, h: 2.3 }, parts));
   b.at(0, 0, -11.2, () => gate(b, { w: 4, h: 3.8 }));
-  parts.at(b, { x: -38, z: 15, ry: Math.PI / 2 }, () => courtyardWall(b, { length: 52, h: 2.3 }, parts));
-  parts.at(b, { x: 42, z: 9, ry: -Math.PI / 2 }, () => courtyardWall(b, { length: 40, h: 2.3 }, parts));
+  parts.at(b, { x: -38, z: 10, ry: Math.PI / 2 }, () => courtyardWall(b, { length: 42, h: 2.3 }, parts));
+  parts.at(b, { x: 42, z: 11, ry: -Math.PI / 2 }, () => courtyardWall(b, { length: 44, h: 2.3 }, parts));
 }

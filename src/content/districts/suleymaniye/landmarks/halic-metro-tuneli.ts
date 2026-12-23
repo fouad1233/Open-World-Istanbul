@@ -13,6 +13,7 @@ export default {
     b.mat('concrete', '#aaa69c').box(16.4, 7.6, 15, { y: -7.6, z: 7.4, skip: 'tb' }).collideBox(16.4, 7.6, 15, { y: -7.6, z: 7.4 });
     for (const s of [1, -1]) b.box(2, 8.3, 14.4, { x: s * 7.2, z: 7.9, skip: 'b' }).collideBox(2, 8.3, 14.4, { x: s * 7.2, z: 7.9 });
     b.box(16.4, 1, 14.4, { y: 7.3, z: 7.9 }).box(16.4, 8.2, 0.4, { z: 15.2, skip: 'b' });
+    b.mat('black').box(12.6, 6.9, 0.1, { y: 0.1, z: 14.4, skip: 'b' });
     b.mat('grass').box(15.6, 0.25, 13.4, { y: 8.3, z: 8.2, skip: 'b' });
     if (b.lod === 2) return;
     b.mat('steel').balustrade([[7.6, 8.3, 1], [-7.6, 8.3, 1]], { style: 'bars', h: 1.1 });

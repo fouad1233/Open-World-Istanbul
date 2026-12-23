@@ -33,5 +33,6 @@ Everything was measured on the map in the frame of the mosque: origin 41.016069,
 
 - Hospital, soup kitchen and guest house are regular cloisters of the kit on high basements; their real plans are less regular.
 - The Botanical Garden is a viewpoint with benches and lamps, not a model; the institute building keeps its map shape.
+- The plain garden walls of the map around the precinct cannot be cleared; `suleymaniye-avlusu` is built around them, so its windows start 2.1 m above the ground and there is no gate towards Tiryaki Çarşısı.
 - The bridge in front of the tunnel belongs to `golden-horn-bridges`.
 - `Fatih/Sarıdemir` and `Fatih/Yavuz Sinan` have only style, no landmarks of their own.

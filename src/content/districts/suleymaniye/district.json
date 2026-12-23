@@ -56,8 +56,8 @@
       "file": "landmarks/suleymaniye-avlusu",
       "at": [41.016069, 28.96403],
       "headingDeg": 317.8,
-      "height": 7.1,
-      "radius": 141,
+      "height": 5.9,
+      "radius": 142,
       "y": 56.3,
       "clear": {"osm": ["w1335334425"]},
       "about": {"tr": "Haliç tarafındaki duvarın üstü şehrin en cömert balkonu. Bilet yok, saat yok, yalnızca biraz rüzgâr var.", "en": "The wall on the Golden Horn side carries the most generous balcony in town. No ticket, no closing time, only a little wind."}
@@ -73,7 +73,7 @@
       "radius": 50,
       "y": 55.9,
       "clear": {"osm": ["w110324638", "w110324623", "w110324617", "w110324650"]},
-      "terrain": [{"shape": {"polygon": [[41.015537, 28.964122], [41.015984, 28.964774], [41.015631, 28.965197], [41.015183, 28.964545]]}, "y": 55.9, "blend": 4}],
+      "terrain": [{"shape": {"polygon": [[41.015555, 28.964148], [41.015984, 28.964774], [41.015657, 28.965165], [41.015228, 28.96454]]}, "y": 55.9, "blend": 3}],
       "about": {"tr": "Kanuni ile Hürrem yan yana değil, iki komşu kubbenin altında yatıyor. Aralarında bir avuç mezar taşı ve birkaç uykucu kedi var.", "en": "Süleyman and Hürrem do not lie side by side but under two neighbouring domes, with a handful of headstones and a few sleepy cats in between."}
     },
     {
