@@ -309,8 +309,8 @@ describe('at sea', () => {
 });
 
 describe('sixty vehicles', () => {
-  it('25 led, 6 driven with full physics, 29 parked cost little', async () => {
-    const yard = await openYard(), led: VehicleActor[] = [], driven: VehicleActor[] = [];
+  it.each([false, true])('25 led, 6 driven with full physics, 29 parked cost little (pictures: %s)', async (pictures) => {
+    const yard = await openYard({ pictures }), led: VehicleActor[] = [], driven: VehicleActor[] = [];
     for (let i = 0; i < 60; i++) {
       const v = await yard.vehicles.spawn('sedan', { position: [(i % 10) * 8, 0, Math.floor(i / 10) * 12], yaw: 0, mode: i < 25 ? 'kinematic' : i < 31 ? 'dynamic' : 'parked' });
       if (v.mode === 'kinematic') led.push(v);
@@ -320,6 +320,10 @@ describe('sixty vehicles', () => {
       // In circles, so that every tyre works.
       Object.assign(v.controls, { throttle: 0.5, steer: 0.5 });
     }
+    // In the street among them: about a third with all details.
+    yard.camera.position.set(36, 1.7, 40);
+    yard.run(1);
+    await new Promise((r) => setTimeout(r, 200));
     let spent = 0;
     const V = yard.vehicles, samples: number[] = [];
     const time = (work: () => void): void => {
@@ -339,7 +343,7 @@ describe('sixty vehicles', () => {
     });
     samples.sort((a, b) => a - b);
     const median = samples[samples.length >> 1]!;
-    console.log(`60 vehicles without pictures: median ${median.toFixed(2)} ms, 90 % below ${samples[Math.floor(samples.length * 0.9)]!.toFixed(2)} ms`);
+    console.log(`60 vehicles, pictures ${pictures} (${yard.stage?.counts.join('/') ?? '-'}): median ${median.toFixed(2)} ms, 90 % below ${samples[Math.floor(samples.length * 0.9)]!.toFixed(2)} ms`);
     // Or it would be the price of standing still.
     for (const v of driven) {
       expect(v.mode).toBe('dynamic');

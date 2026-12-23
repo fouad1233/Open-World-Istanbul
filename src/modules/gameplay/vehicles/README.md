@@ -55,7 +55,7 @@ stateDiagram-v2
 
 Health 1000: smokes below 400, burns below 150, eight seconds later it explodes. A wall costs about 230 at 50 km/h and 730 at 100 km/h. 45 km/h is deadly for a person.
 
-Main thread for 25 led, 6 driven and 29 parked vehicles, without pictures: 0.34 ms in the median (Node, a busy 4-core machine); a third of it are the 48 suspension rays. One driven car costs about 0.05 ms, one parked nothing measurable.
+Main thread for 25 led, 6 driven and 29 parked vehicles: 0.35–0.8 ms in the median (Node, a 4-core machine that was busy all the time), with the scene graph of 33 near and 27 middle ones no more than without; the work of the renderer is not in it. A third of it are the 48 suspension rays. One driven car costs about 0.05 ms, one parked nothing measurable.
 
 ## Debugging
 
