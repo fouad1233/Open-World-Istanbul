@@ -17,7 +17,7 @@ export interface CityTramOptions {
   line?: string;
   destination?: string;
   stops?: readonly string[];
-  /** Body, accent on skirt and doors, second accent. */
+  /** Body; doors, nose and the frame of the windscreen; line along the skirt. */
   body?: Paint;
   accent?: Paint;
   second?: Paint;
@@ -31,7 +31,7 @@ const GLASS: Vec2 = [0.98, 2.42], { floor: FLOOR } = CITY_TRAM, CEILING = 2.45;
 
 /** Low-floor tram of line T1: five sections, 29 m, driver's cab at both ends, eight doorways a side. */
 export function cityTram(o: CityTramOptions = {}): RailSet {
-  const { body = 'paint', accent = '#1c4f9c', second = '#c8202c', line = 'T1', destination = 'KABATAŞ', stops = ['Karaköy', 'Eminönü', 'Sirkeci', 'Gülhane', 'Sultanahmet', 'Çemberlitaş', 'Beyazıt'] } = o;
+  const { body = 'paint', accent = '#c4202b', second = '#8f989e', line = 'T1', destination = 'KABATAŞ', stops = ['Karaköy', 'Eminönü', 'Sirkeci', 'Gülhane', 'Sultanahmet', 'Çemberlitaş', 'Beyazıt'] } = o;
   const seat: SeatRowOptions = { style: 'cloth', paint: '#3a4a63', pad: 'fabric#234c8a', pitch: 0.46, ...o.seat };
   const doorStyle: DoorStyle = { y: [FLOOR - 0.02, 2.36], kind: 'plug', paint: accent, zones: [], glass: { edge: 0.085, y: [0.62, 2.22], round: 0.07 }, inner: '#dfe2e3' };
   const livery = (from: number, to: number): Zone[] => [
@@ -43,7 +43,7 @@ export function cityTram(o: CityTramOptions = {}): RailSet {
 
   const cab: CabSpec = {
     screen: { x: 1.13, y: [1.02, 2.62], round: 0.16 },
-    fields: [{ x: [0, 1.32], y: [0.92, 2.74], paint: '#101214' }],
+    fields: [{ x: [0, 1.32], y: [0.5, 2.86], paint: accent }, { x: [0, 1.2], y: [0.95, 2.72], paint: '#101214' }],
     lamps: [{ at: [0.94, 0.79], size: [0.42, 0.15], lamps: ['tail', 'head', 'indicator'], brow: true }],
     display: { text: `${line} ${destination}`, w: 1.5, h: 0.2, y: 2.48 }, wall: 2.05, seat: [0, 1.4], desk: { w: 1.5, at: 1.12, h: 0.74 }, floor: FLOOR + 0.18,
     wipers: [{ x: 0.35, y: 1.0, long: 0.95, angle: -1.25 }],

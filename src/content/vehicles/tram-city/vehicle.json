@@ -10,7 +10,7 @@
   },
   "price": 0,
   "traffic": 0,
-  "colors": ["#e9ebea"],
+  "colors": ["#cfd3d5"],
   "dimensions": { "length": 29.7, "width": 2.65, "height": 4.8 },
   "tags": ["walkable", "passengers", "public-transport", "rail"]
 }
