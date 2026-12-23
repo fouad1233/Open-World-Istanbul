@@ -64,6 +64,7 @@ npm run -s typecheck -- <your folder>        # only your own errors
 npx vitest run <your folder>
 npm run -s shot -- model <file.ts> --views front-right,back-left,eye-front     # open the PNG and look
 npm run -s shot -- game --at <lat,lon> --heading <degrees> --height 2 --draft    # small and fast; without --draft for the final look
+npm run -s shot -- game --tour views.txt --draft -o out.png    # several places in one session: "name at=lat,lon heading=20 time=18" per line
 npm run -s check -- <your folder>            # architecture rules
 ```
 

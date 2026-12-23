@@ -6,11 +6,15 @@
  *   npm run -s shot -- game --at 41.0256,28.9741 [--heading 90] [--pitch -5] [--height 2] [--time 18.5] [-o out.png]
  *   npm run -s shot -- page dev/other.html [-o out.png]
  *
+ * Several places in one session (start-up counts once): --tour <file>, one view per line:
+ *   square  at=41.0054,28.9768 heading=20 height=1.7 time=18
+ * The pictures are saved as <out>-<name>.png.
+ *
  * `--draft` draws small and in low quality, about three times faster: use it while you work, the full picture at the end.
  * Waits for `window.__shot.done` or `window.__shot.error`. Prints the page's report as one line of JSON.
  */
 import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { browserSlot, devServer, ROOT } from '../lib/dev-server.mjs';
@@ -23,13 +27,13 @@ const { values: o, positionals } = parseArgs({
     paint: { type: 'string' }, livery: { type: 'string' }, nodes: { type: 'string' }, zoom: { type: 'string' }, focus: { type: 'string' }, nohuman: { type: 'boolean' },
     at: { type: 'string' }, heading: { type: 'string' }, pitch: { type: 'string' }, height: { type: 'string' }, time: { type: 'string' }, weather: { type: 'string' },
     only: { type: 'string' }, disable: { type: 'string' }, query: { type: 'string' }, webgl: { type: 'boolean' }, timeout: { type: 'string', default: '90' }, eval: { type: 'string' }, quiet: { type: 'boolean' },
-    draft: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
+    draft: { type: 'boolean' }, tour: { type: 'string' }, help: { type: 'boolean', short: 'h' },
   },
 });
 const [mode, target] = positionals;
 if (o.help || !['model', 'game', 'page'].includes(mode)) {
   console.log('npm run -s shot -- model <file.ts> [--views front,back,right,left,top,bottom,front-right,front-left,back-right,back-left,eye-front,eye-side] [--lod 0|1|2] [--night] [--export name] [--zoom 2] [--focus x,y,z] [--nodes door:0:1:0] [-o out.png]\n'
-    + 'npm run -s shot -- game --at <lat,lon> [--heading deg] [--pitch deg] [--height m] [--time h] [--weather id] [--only a,b] [--disable a,b] [--eval js] [-o out.png]\n'
+    + 'npm run -s shot -- game --at <lat,lon> [--heading deg] [--pitch deg] [--height m] [--time h] [--weather id] [--only a,b] [--disable a,b] [--tour views.txt] [--eval js] [-o out.png]\n'
     + 'npm run -s shot -- page <path> [-o out.png]\nCommon: --draft (small and fast, for work in progress) --size 1280x720 --timeout 90 --webgl');
   process.exit(o.help ? 0 : 1);
 }
@@ -56,6 +60,8 @@ const stamp = `${mode}-${(target ?? o.at ?? 'x').replace(/[^\w.-]+/g, '_').slice
 const out = o.out ? (isAbsolute(o.out) ? o.out : resolve(process.cwd(), o.out)) : join(ROOT, 'shots', `${stamp}.png`);
 mkdirSync(dirname(out), { recursive: true });
 
+const views = o.tour ? readFileSync(resolve(process.cwd(), o.tour), 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')) : [];
+if (views.length && !params.has('at')) params.set('at', /at=(\S+)/.exec(views[0])?.[1] ?? '');
 const base = await devServer();
 
 /** Several people edit the same tree: a page that cannot even load is reported at once instead of blocking a browser for minutes. */
@@ -106,6 +112,19 @@ async function picture(playwright) {
     });
     await Promise.race([ready, unloadable]);
     if (o.eval) console.log('eval:', JSON.stringify(await tab.evaluate(o.eval)));
+    for (const line of views) {
+      const [name, ...rest] = line.split(/\s+/), t = performance.now(), file = out.replace(/(\.png)?$/, `-${name}.png`);
+      const report = await tab.evaluate(async (q) => {
+        window.owi.halt();
+        window.owi.run();
+        const r = await window.__view(q);
+        window.owi.halt();
+        return r;
+      }, rest.join('&'));
+      await tab.screenshot({ path: file, timeout: 120000 });
+      console.log(`${file}  (${clock(t)} s) ${JSON.stringify({ drawCalls: report.drawCalls, triangles: report.triangles, loading: report.loading, settled: report.settled })}`);
+    }
+    if (views.length) return !failed;
     const state = await tab.evaluate('window.__shot ?? {}');
     if (state.error) {
       failed = true;
