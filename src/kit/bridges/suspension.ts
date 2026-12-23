@@ -1,11 +1,11 @@
 import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
 import { type Deck, type Ground, groundAt } from './deck.ts';
-import { bothEdges, guardRail, inspectionWalkway, lampMasts, railing, expansionJoint } from './furniture.ts';
+import { bothEdges, expansionJoint, guardRail, lampMasts, railing } from './furniture.ts';
 import { girder } from './girders.ts';
 import { GlowLines } from './glow-lines.ts';
 import { blend } from './light-colors.ts';
 import { type PierKind, piers } from './piers.ts';
-import { slab } from './shapes.ts';
+import { bar, slab } from './shapes.ts';
 import { type SuspensionTowerOptions, suspensionTower } from './towers.ts';
 
 export interface SuspensionBridgeOptions {
@@ -123,7 +123,7 @@ interface CableFrame { cable: SuspensionLayout['cable']; s0: number; s1: number 
 function drawCables(b: ModelBuilderApi, o: SuspensionBridgeOptions, c: CableFrame & { anchors: Vec2 }): void {
   const r = o.cableRadius ?? 0.3;
   // Far away the cables get thicker, or they would break up into dots.
-  const radius = [r, r * 1.35, 0.85][b.lod]!, main = [60, 30, 14][b.lod]!, back = [6, 4, 2][b.lod]!;
+  const radius = [r, r * 1.35, 0.85][b.lod]!, main = [60, 30, 12][b.lod]!, back = [6, 4, 2][b.lod]!;
   const run = (from: number, to: number, n: number): number[] => Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n);
   const stations = [...run(c.anchors[0], c.s0, back), ...run(c.s0, c.s1, main).slice(1), ...run(c.s1, c.anchors[1], back).slice(1)];
   for (const k of [-1, 1] as const) {
@@ -228,17 +228,33 @@ function furnish(b: ModelBuilderApi, deck: Deck, o: { anchors: Vec2; s0: number;
   if (o.lamps === 'edges') for (const k of [-1, 1] as const) lampMasts(b, deck, { ...range, x: k * (o.inner + 0.5), step: 36, arms: k > 0 ? 'left' : 'right', light: 3 });
   if (o.lamps === 'median') lampMasts(b, deck, { ...range, step: 40, light: 3 });
   for (const s of [...o.anchors, o.s0, o.s1]) expansionJoint(b, deck, { s, width: o.inner * 2 });
-  if (b.lod === 0) inspectionWalkway(b, deck, { from: o.s0 + 8, to: o.s1 - 8, x: 0, y: -o.depth - 2.2, hang: 2 });
+  if (b.detail) for (const s of [o.s0 + 120, o.s1 - 200]) traveller(b, deck, s, o.inner * 2, -o.depth - 0.2);
+}
+
+/** Movable maintenance platform hung on rails below the box girder. */
+function traveller(b: ModelBuilderApi, deck: Deck, s: number, width: number, y: number): void {
+  deck.inside(b, s, () => {
+    b.mat('metal-plate', '#c9a23a').box(width, 0.1, 2.4, { y: y - 2.2 });
+    b.mat('metal-painted', '#c9a23a');
+    const n = Math.round(width / 2.4);
+    for (const z of [-1.2, 1.2]) {
+      b.box(width, 0.12, 0.12, { y: y - 1.1, z }).box(width, 0.12, 0.12, { y: y - 2.2, z });
+      for (let i = 0; i < n; i++) bar(b, [(i / n - 0.5) * width, y - (i % 2 ? 2.1 : 1), z], [((i + 1) / n - 0.5) * width, y - (i % 2 ? 1 : 2.1), z], 0.07);
+      for (const x of [-0.45, 0, 0.45]) b.box(0.14, 2.3, 0.14, { x: x * width, y: y - 2.2, z });
+    }
+  });
 }
 
 function lightStrips(b: ModelBuilderApi, deck: Deck, o: SuspensionBridgeOptions, c: CableFrame & { stations: readonly Vec2[]; edge: number }): void {
   const lines = new GlowLines(), colors = o.glow!, y0 = deck.at((c.s0 + c.s1) / 2)[1];
   const color = (s: number): string => blend(colors, (s - c.s0) / o.span);
+  /** Direction of the deck: the strips are broad when seen from the water. */
+  const way = (s: number): Vec3 => [-Math.sin(deck.yaw(s)), 0, -Math.cos(deck.yaw(s))];
   const thin = [0.045, 0.14, 0.5][b.lod]!;
   for (const k of [-1, 1] as const) {
     for (const [below, above] of c.stations) {
       const p = deck.at(below, k * (o.cables / 2 + 0.12), 0.6), q = c.cable(k, above);
-      if (q[1] - p[1] > 1.5) lines.add([p, [q[0], q[1] - 0.5, q[2]]], color(above), thin, [below, above], [p[1] - y0, q[1] - y0]);
+      if (q[1] - p[1] > 1.5) lines.add([p, [q[0], q[1] - 0.5, q[2]]], color(above), thin, [below, above], [p[1] - y0, q[1] - y0], way(below));
     }
     const n = [40, 20, 8][b.lod]!;
     for (let i = 0; i < n; i++) {
@@ -246,7 +262,7 @@ function lightStrips(b: ModelBuilderApi, deck: Deck, o: SuspensionBridgeOptions,
         const [px, py, pz] = c.cable(k, v);
         return [px, py - (o.cableRadius ?? 0.3) - 0.05, pz];
       });
-      lines.add(p, color((s[0]! + s[1]!) / 2), thin * 1.2, s, p.map((v) => v[1] - y0));
+      lines.add(p, color((s[0]! + s[1]!) / 2), thin * 1.2, s, p.map((v) => v[1] - y0), [0, 1, 0]);
     }
   }
   // Corners of the tower legs.
@@ -258,7 +274,7 @@ function lightStrips(b: ModelBuilderApi, deck: Deck, o: SuspensionBridgeOptions,
         return [p[0], foot + y, p[2]];
       };
       const p = [at(2, o.tower.foot, o.tower.spread[0]), at(h - 1, o.tower.head, o.tower.spread[1])];
-      lines.add(p, colors[0]!, thin * 1.3, [s, s], p.map((v) => v[1] - y0));
+      lines.add(p, colors[0]!, thin * 1.3, [s, s], p.map((v) => v[1] - y0), way(s));
     }
   }
   lines.flush(b, o.glowName);

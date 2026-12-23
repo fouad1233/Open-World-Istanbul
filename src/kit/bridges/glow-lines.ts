@@ -1,6 +1,6 @@
 import type { ModelBuilderApi, Vec3 } from '@contracts';
 
-interface Line { path: readonly Vec3[]; color: string; radius: number; along: readonly number[]; up: readonly number[] }
+interface Line { path: readonly Vec3[]; color: string; radius: number; along: readonly number[]; up: readonly number[]; flat?: Vec3 }
 
 /**
  * Collects the light strips of a bridge and draws them as one movable part (one draw call) called `glow`. They shine in their own
@@ -10,9 +10,9 @@ interface Line { path: readonly Vec3[]; color: string; radius: number; along: re
 export class GlowLines {
   readonly #lines: Line[] = [];
 
-  /** Strip along `path`; `along` and `up` give the place of every point on the bridge. */
-  add(path: readonly Vec3[], color: string, radius: number, along: readonly number[], up: readonly number[]): void {
-    this.#lines.push({ path, color, radius, along, up });
+  /** Strip along `path`; `along` and `up` give the place of every point on the bridge. `flat` is the direction in which it stays broad at LOD 2. */
+  add(path: readonly Vec3[], color: string, radius: number, along: readonly number[], up: readonly number[], flat?: Vec3): void {
+    this.#lines.push({ path, color, radius, along, up, flat });
   }
 
   /** Draws everything collected so far as the node `name`. */
@@ -21,7 +21,8 @@ export class GlowLines {
     b.node(name, [0, 0, 0], () => {
       for (const l of this.#lines) {
         b.mat('glass-lit', l.color);
-        prism(b, l);
+        if (b.lod === 2 && l.flat) band(b, l, l.flat);
+        else prism(b, l);
       }
     });
     this.#lines.length = 0;
@@ -47,6 +48,14 @@ function prism(b: ModelBuilderApi, { path, radius, along, up }: Line): void {
     }
   });
   b.mesh(positions, indices, { uvs });
+}
+
+/** Flat strip seen from both sides. */
+function band(b: ModelBuilderApi, { path, radius, along, up }: Line, flat: Vec3): void {
+  const positions = path.flatMap((p) => [-1, 1].flatMap((k) => p.map((v, i) => v + k * radius * flat[i]!)));
+  const uvs = path.flatMap((_, i) => [along[i]!, up[i]!, along[i]!, up[i]!]), indices: number[] = [];
+  for (let q = 0; q + 3 < path.length * 2; q += 2) indices.push(q, q + 1, q + 3, q, q + 3, q + 2, q + 1, q, q + 2, q + 1, q + 2, q + 3);
+  b.mesh(positions, indices, { uvs, smooth: false });
 }
 
 const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];

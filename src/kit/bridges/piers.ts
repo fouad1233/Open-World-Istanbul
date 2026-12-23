@@ -111,16 +111,13 @@ export function piers(b: ModelBuilderApi, deck: Deck, stations: readonly number[
   }
 }
 
-/** Abutment where a bridge meets the hillside: front wall, wing walls, bearings. Its face looks along -Z towards the bridge. */
+/** Abutment where a bridge meets the hillside: front wall, wing walls, cap. Its face looks along -Z towards the bridge. */
 export function abutment(b: ModelBuilderApi, opts: { width: number; h: number; depth?: number; mat?: string; wings?: number }): void {
   const { width: w, h, depth = 5, mat = 'concrete', wings = Math.min(7, h) } = opts;
   if (h < 0.4) return;
   b.mat(mat).box(w, h, depth, { z: depth / 2, skip: 'b' }).collideBox(w, h, depth, { z: depth / 2 });
   if (b.lod === 2) return;
-  for (const k of [-1, 1]) {
-    // Sloping wing walls hold the bank.
-    const x = k * (w / 2 + 0.25);
-    b.extrude([[x - 0.25, 0], [x + 0.25, 0], [x + k * 1.2 + 0.25, -wings], [x + k * 1.2 - 0.25, -wings]], h * 0.6, { caps: 'top' });
-  }
+  // Wing walls run back into the bank and get lower with it.
+  for (const k of [-1, 1]) b.at({ x: k * (w / 2 + 0.2), rz: Math.PI / 2 }, () => b.extrude([[0, 0], [h * 0.98, 0], [h * 0.98, depth], [h * 0.3, depth + wings], [0, depth + wings]], 0.4, { y: -0.2 }));
   if (b.detail) b.mat('concrete', '#9d998f').box(w + 0.3, 0.35, depth + 0.3, { y: h - 0.35, z: depth / 2 });
 }

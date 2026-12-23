@@ -63,3 +63,6 @@ export const mirrored = (profile: readonly Vec2[]): Vec2[] => profile.map(([x, y
 export function ribbon(b: ModelBuilderApi, lower: readonly Vec3[], upper: readonly Vec3[]): void {
   for (let i = 0; i + 1 < lower.length; i++) b.quad(lower[i]!, lower[i + 1]!, upper[i + 1]!, upper[i]!);
 }
+
+/** Point between two others; `t` = 0..1. */
+export const between = (a: Vec3, b: Vec3, t: number): Vec3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];

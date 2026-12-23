@@ -82,7 +82,7 @@ export function guardRail(b: ModelBuilderApi, deck: Deck, opts: Stretch & { x: n
 }
 
 /** Concrete barrier with the sloping foot, for the median or the edge. */
-export function concreteBarrier(b: ModelBuilderApi, deck: Deck, opts: Stretch & { x?: number; h?: number }): void {
+export function concreteBarrier(b: ModelBuilderApi, deck: Deck, opts: Stretch & { x?: number; h?: number } = {}): void {
   const { x = 0, h = 0.85, from, to } = opts;
   wallCollider(b, deck, { x, h, from, to, thickness: 0.5 });
   if (b.lod === 2) return;
@@ -129,7 +129,12 @@ export interface LampOptions extends Stretch {
 export function lampMasts(b: ModelBuilderApi, deck: Deck, opts: LampOptions = {}): void {
   const { x = 0, h = 11, step = 38, arms = 'both', reach = 2.2, color = '#9aa2a6', light = 1, from, to } = opts;
   const places = deck.places(step, { from, to, x, ends: false });
-  if (b.lod === 2) return;
+  if (b.lod === 2) {
+    // The chain of lights is what remains of a road at night.
+    b.mat('lamp', '#ffd9a0');
+    places.forEach((p, i) => { if (i % 2 === 0) b.at(p, () => b.quad([0, h, 0.6], [0, h, -0.6], [0, h + 0.7, -0.6], [0, h + 0.7, 0.6]).quad([0, h, -0.6], [0, h, 0.6], [0, h + 0.7, 0.6], [0, h + 0.7, -0.6])); });
+    return;
+  }
   const sides = arms === 'both' ? [-1, 1] : arms === 'left' ? [-1] : [1];
   b.instances(places, () => {
     b.mat('metal-painted', color);
