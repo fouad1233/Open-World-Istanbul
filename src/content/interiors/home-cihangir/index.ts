@@ -44,12 +44,12 @@ export default {
     f('cooker', E - 0.03, 0, -2.36, PI / 2);
     f('sink', E - 0.02, 0, -3.16, PI / 2);
     f('fridge', E - 0.02, 0, -0.84, PI / 2);
-    f('bin', 2.6, 0, -0.1, -PI / 2);
-    f('table', 3.95, 0.762, 0.95);
-    f('seat.1', 3.6, 0.48, 0.32, PI);
-    f('seat.2', 4.3, 0.48, 0.32, PI);
-    f('seat.3', 3.62, 0.48, 1.58, 0.12);
-    f('seat.4', 4.32, 0.48, 1.6, -0.2);
+    f('bin', 2.52, 0, -0.75, -PI / 2);
+    f('table', 4.5, 0.762, 1.2);
+    f('seat.1', 4.18, 0.48, 0.6, PI);
+    f('seat.2', 4.85, 0.48, 0.6, PI);
+    f('seat.3', 4.2, 0.48, 1.8, 0.12);
+    f('seat.4', 4.86, 0.48, 1.82, -0.2);
     f('seat.sofa1', -1.72, 0.5, -2.95, -PI / 2);
     f('seat.sofa2', -1.72, 0.5, -1.98, -PI / 2);
     f('seat.divan', 0.6, 0.47, -5.02, PI);
@@ -67,7 +67,7 @@ export default {
     f('lamp-floor.salon', 1.9, 0, -3.3, PI / 2);
     f('lamp-table.salon', -1.25, 0.823, -0.25);
     f('lamp-ceiling.hall', 0.1, HEIGHT, 1.1);
-    f('lamp-ceiling.kitchen', 3.95, HEIGHT - 0.25, 0.95);
+    f('lamp-ceiling.kitchen', 4.5, HEIGHT - 0.25, 1.2);
     f('lamp-wall.kitchen', E - 0.36, 1.78, -2.36, PI / 2);
     f('lamp-ceiling.bedroom', -4, HEIGHT, -2.3);
     f('lamp-table.bedroom', W + 0.24, 0.553, -3.58);

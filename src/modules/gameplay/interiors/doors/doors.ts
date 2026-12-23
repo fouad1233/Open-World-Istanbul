@@ -88,7 +88,7 @@ export class Doors {
   }
 
   #open(door: Door): void {
-    const { services } = this.#ctx, world = services.get('world'), step = findDoorstep(world, door.x, door.z, door.headingDeg);
+    const { services } = this.#ctx, world = services.tryGet('world'), step = world && findDoorstep(world, door.x, door.z, door.headingDeg);
     if (!step) return;
     door.step = step;
     const [x, y, z] = step.position, { def, name } = door, modes: PlayerMode[] = def.bays ? ['foot', 'vehicle'] : ['foot'];

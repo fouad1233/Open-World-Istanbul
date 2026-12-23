@@ -24,7 +24,7 @@ const plan: RoomPlan = {
     { from: [W, 0.4], to: [W, S], h: H, t: 0.22, tint: '#d8c0ae', trim: '#e4dcc8', openings: [] },
     { from: [W, S], to: [E, S], h: H, t: 0.22, tint: '#d9d3c2', trim: '#e4dcc8' },
     { from: [E, S], to: [E, N], h: H, t: 0.22, tint: LIME, trim: '#e4dcc8' },
-    { from: [W, 0.4], to: [E, 0.4], h: H, t: 0.1, tint: LIME, trim: '#e4dcc8', inner: true, openings: [{ x: 4.05, w: 0.86, h: 2.02, fit: 'arch' }] },
+    { from: [W, 0.4], to: [E, 0.4], h: H, t: 0.1, tint: LIME, trim: '#e4dcc8', inner: true, openings: [{ x: 4.1, w: 0.95, h: 2.02, fit: 'arch' }] },
     { from: [0.4, S], to: [0.4, 0.4], h: H, t: 0.1, tint: '#d9d3c2', trim: '#e4dcc8', inner: true, openings: [{ x: 2.15, w: 0.76, h: 1.98 }] },
     { from: [0.4, 1.3], to: [E, 1.3], h: H, t: 0.08, tint: LIME, trim: '#e4dcc8', inner: true, openings: [{ x: 1.0, w: 0.74, h: 1.98 }] },
   ],
@@ -50,8 +50,8 @@ const furniture: Furnishing[] = [
   { kind: 'coat-hooks', at: [E - 0.02, 1.7, -2.98], yaw: EAST, w: 0.72 },
   { kind: 'tea-tray', at: [0.35, 0.756, -0.48] },
   /* Back rooms */
-  { kind: 'bed', at: [W + 0.02, 1.2], yaw: WEST, w: 1.3, color: '#7c5230', color2: '#b0604e' },
-  { kind: 'picture', at: [W + 0.02, 1.4, 1.2], yaw: WEST, w: 0.5, h: 0.36, color: '#b9c4a4' },
+  { kind: 'bed', at: [W + 0.02, 1.12], yaw: WEST, w: 1.15, color: '#7c5230', color2: '#b0604e' },
+  { kind: 'picture', at: [W + 0.02, 1.4, 1.12], yaw: WEST, w: 0.5, h: 0.36, color: '#b9c4a4' },
   { kind: 'rug', at: [-0.12, 1.3], w: 0.75, d: 1.5, color: '#7a3030' },
   { kind: 'shoe-rack', at: [E - 0.02, 0.85], yaw: EAST, w: 0.7 },
   { kind: 'towel-rail', at: [0.44, 1.3, 2.35], yaw: WEST, w: 0.5 },
@@ -85,15 +85,14 @@ export default {
     f('sink', E - 0.02, 0, -1.62, EAST);
     f('cooker', E - 0.03, 0, -0.81, EAST);
     f('fridge', E - 0.02, 0, -0.12, EAST);
-    f('bin', 1.45, 0, 0.29);
+    f('bin', 0.74, 0, 0.38);
     f('table', 0.35, 0.762, -0.75);
     f('seat.1', -0.35, 0.48, -0.72, PI / 2 + PI);
     f('seat.2', 0.35, 0.48, -1.36, PI);
     f('seat.divan', -0.67, 0.47, N + 0.4, PI);
     f('cat', -1.55, 0.46, N + 0.4, 2.2);
     f('radio', -1.72, 0.723, 0.3);
-    f('television', -2.05, 0, N + 0.95, WEST);
-    f('bed', W + 0.05, 0.52, 1.2, WEST);
+    f('bed', W + 0.05, 0.52, 1.12, WEST);
     f('wardrobe', -1.7, 0, S - 0.02);
     f('shower', E - 0.48, 0, S - 0.02);
     f('basin', E - 0.02, 0, 1.72, EAST);
@@ -107,7 +106,7 @@ export default {
     f('lamp-ceiling.back', -1.0, H, 2.1);
     f('lamp-wall.bath', 0.44, 1.9, 1.75, WEST);
     f('switch.room', 1.24, 1.15, N + 0.02, NORTH);
-    f('switch.kitchen', 0.98, 1.15, 0.38);
+    f('switch.kitchen', 0.88, 1.15, 0.38);
     f('switch.back', 0.36, 1.15, 1.5, EAST);
     f('switch.bath', 0.96, 1.15, 1.4, NORTH);
     f('daylight.room', -0.7, 1.45, N + 0.55);

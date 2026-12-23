@@ -3,7 +3,7 @@ import type { Furnishing, RoomPlan } from '@contracts/ext/interiors.ts';
 /** Clear height of a Beyoğlu flat from around 1905. */
 export const HEIGHT = 3.25;
 export const N = -4.6, S = 2.2, W = -5.7, E = 5.7;
-const CREAM = '#e6d9bd', SAGE = '#b9c2a8', ROSE = '#d9b5a2', WOOD = '#8a5c37', CURTAIN = '#7d3a35';
+const CREAM = '#e6d9bd', SAGE = '#b9c2a8', ROSE = '#d9b5a2', WOOD = '#8a5c37';
 
 const PI = Math.PI;
 /** Yaw of something with its back to that wall. */
@@ -45,7 +45,7 @@ export const plan: RoomPlan = {
 
 export const furniture: readonly Furnishing[] = [
   /* Salon */
-  { kind: 'rug', at: [-0.55, -2.5], w: 2.9, d: 2, yaw: PI / 2 * 0, color: '#8c2f2a', color2: '#e0cfa6' },
+  { kind: 'rug', at: [-0.55, -2.5], w: 2.9, d: 2, color: '#8c2f2a', color2: '#e0cfa6' },
   { kind: 'rug', at: [0.1, 0.95], w: 2.6, d: 0.95 },
   { kind: 'sofa', at: [-2.24, -2.45], yaw: WEST, w: 2.05, color: '#6d3a2e', color2: '#e6d3a0' },
   { kind: 'coffee-table', at: [-0.75, -2.45], yaw: PI / 2 },
@@ -76,13 +76,13 @@ export const furniture: readonly Furnishing[] = [
   { kind: 'worktop-things', at: [E - 0.02, 0.88, -1.62], yaw: EAST, w: 0.8 },
   { kind: 'boiler', at: [E - 0.02, 1.62, -4.32], yaw: EAST },
   { kind: 'washing-machine', at: [E - 0.02, -0.12], yaw: EAST },
-  { kind: 'table', at: [3.95, 0.95], w: 1.25, d: 0.8, color2: '#c9d8d2' },
-  { kind: 'breakfast', at: [3.95, 0.759, 0.95] },
-  { kind: 'chair', at: [3.6, 0.32], yaw: PI, color2: '#b5533e' },
-  { kind: 'chair', at: [4.3, 0.32], yaw: PI, color2: '#b5533e' },
-  { kind: 'chair', at: [3.62, 1.58], yaw: 0.12, color2: '#b5533e' },
-  { kind: 'chair', at: [4.32, 1.6], yaw: -0.2, color2: '#b5533e' },
-  { kind: 'clock', at: [3.95, 1.9, S - 0.02], yaw: SOUTH },
+  { kind: 'table', at: [4.5, 1.2], w: 1.2, d: 0.8, color2: '#c9d8d2' },
+  { kind: 'breakfast', at: [4.5, 0.759, 1.2] },
+  { kind: 'chair', at: [4.18, 0.6], yaw: PI, color2: '#b5533e' },
+  { kind: 'chair', at: [4.85, 0.6], yaw: PI, color2: '#b5533e' },
+  { kind: 'chair', at: [4.2, 1.8], yaw: 0.12, color2: '#b5533e' },
+  { kind: 'chair', at: [4.86, 1.82], yaw: -0.2, color2: '#b5533e' },
+  { kind: 'clock', at: [4.5, 1.95, S - 0.02], yaw: SOUTH },
   { kind: 'picture', at: [2.53, 1.5, -1.2], yaw: WEST, w: 0.4, h: 0.3, color: '#dcb06b' },
   { kind: 'rug', at: [4.3, -2.6], w: 0.75, d: 1.9 },
   { kind: 'plant', at: [2.95, 0, -5.4], h: 0.75 },

@@ -104,7 +104,7 @@ export default {
     f('bed', E - 0.05, 0.52, -2.1, EAST);
     f('wardrobe', 4.0, 0, 0.44);
     f('mirror', 5.0, 0, S - 0.04);
-    f('shower', 2.1, 0, S - 0.04);
+    f('shower', 3.55, 0, S - 0.04);
     f('basin', 5.0, 0, S - 0.04);
     f('toilet', 5.95, 0, S - 0.04);
 
