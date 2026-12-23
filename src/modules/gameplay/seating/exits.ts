@@ -36,19 +36,20 @@ export function chooseExit(seat: SpotPlace, wish: { x: number; z: number }, came
 }
 
 /**
- * Moves the seat to the real rim: the map knows a quay or a wall only to the metre. Goes forward until the ground falls
- * away and sits down just before that.
+ * Moves the seat to the real rim: the map knows a quay or a wall only to the metre. Goes forward from `back` metres behind
+ * the seat until the ground falls away, at once or as a slope, and sits down just before that.
  */
-export function findRim(seat: SpotPlace, top: (x: number, z: number) => number, reach = 1.6): { x: number; z: number; y: number } | null {
+export function findRim(seat: SpotPlace, top: (x: number, z: number) => number, back = 0.4, reach = 1.6): { x: number; z: number; y: number } | null {
   const fx = -Math.sin(seat.yaw), fz = -Math.cos(seat.yaw), step = 0.08;
-  let last = top(seat.x - fx * 0.4, seat.z - fz * 0.4);
-  for (let d = -0.4; d < reach; d += step) {
+  let last = top(seat.x - fx * back, seat.z - fz * back), highest = last;
+  for (let d = -back; d < reach; d += step) {
     const y = top(seat.x + fx * d, seat.z + fz * d);
-    if (last - y > 0.3) {
-      const back = d - step - 0.16;
-      return { x: seat.x + fx * back, z: seat.z + fz * back, y: last };
+    if (highest - y > 0.3) {
+      const at = d - step - 0.16;
+      return { x: seat.x + fx * at, z: seat.z + fz * at, y: last };
     }
     last = y;
+    highest = Math.max(highest, y);
   }
   return null;
 }

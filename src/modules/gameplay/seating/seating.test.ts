@@ -98,6 +98,9 @@ describe('exits', () => {
     expect(rim.z).toBeGreaterThan(-0.7);
     expect(rim.z).toBeLessThan(-0.45);
     expect(findRim(at(0, 0), () => 0)).toBeNull();
+    // A bank that slopes into the water: sit where the slope begins, not with the legs in the sea.
+    const bank = findRim(at(0, 0, 0, 1.2), (_, z) => Math.min(1.2, 1.2 + (z + 0.2) * 1.2), 1.6)!;
+    expect(bank.y).toBeGreaterThan(0.9);
   });
 });
 
@@ -141,7 +144,7 @@ it('reads quays, stairs and low walls from the map', () => {
     count[kind]!++;
     // Everybody looks south here: to the sea and down the stairs.
     if (kind < 2) expect(Math.cos(yaw)).toBeCloseTo(-1, 1);
-    if (kind === 0) expect(z).toBeCloseTo(399.5);
+    if (kind === 0) expect(z).toBeCloseTo(399);
     if (kind === 2) expect([y, z]).toEqual([expect.closeTo(1.7), 300]);
     expect(x).toBeGreaterThan(2);
   }

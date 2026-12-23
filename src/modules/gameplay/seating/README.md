@@ -20,7 +20,7 @@ flowchart LR
 | `offers.ts` | which spot offers what; who serves at a table; from which side a seat is reached |
 | `seat-offers.ts` | eight interactables that are lent to the nearest seats |
 | `path.ts` | the way to the seat in the frame of the seat, so it also works on a moving ferry |
-| `exits.ts` | where to stand up: where the player pushes, never into a table, a wall or the water; finds the real rim of a quay |
+| `exits.ts` | where to stand up: where the player pushes, never into a table, a wall or the water; finds the real rim of a quay, also where the ground slopes into the water |
 | `sitting.ts` | the states: approach, rest, rise |
 | `table.ts` | food from the backpack, tea from the waiter |
 | `edges.ts`, `edge-layer.ts` | seats nobody has placed: quay rims, stairs, low walls; railings to lean on |
