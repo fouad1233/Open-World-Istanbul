@@ -37,7 +37,7 @@ export function cart(b: ModelBuilderApi, o: CartOptions = {}): void {
     b.mat('iron-black').tube([[w / 2, h - 0.12, -d * 0.36], [w / 2 + 0.24, h - 0.02, -d * 0.36], [w / 2 + 0.24, h - 0.02, d * 0.36], [w / 2, h - 0.12, d * 0.36]], 0.013, { segments: 6, elbow: 0.05 });
   }
   if (roof) {
-    b.mat('steel'); posts(b, w - 0.02, d - 0.02, roof - h, 0.022, h);
+    b.mat('steel'); posts(b, w - 0.02, d - 0.02, roof - h + 0.17, 0.022, h);
     b.at({ y: roof }, () => canopy(b, w + 0.14, d + 0.22, { color, trim }));
     if (text) b.sign(text, w * 0.94, 0.17, { y: roof + 0.05, z: -(d + 0.22) / 2 - 0.012, background: color, color: '#fff3d0', font: 'display', glow: 0.25 });
   }
@@ -103,7 +103,7 @@ export function chestnutCart(b: ModelBuilderApi, o: { sells?: 'chestnuts' | 'cor
   if (!b.detail) return;
   // Paper cones stacked into each other, tongs, and the scales.
   b.mat('paper', '#e8d9b4'); for (let i = 0; i < 5; i++) b.at({ x: w / 2 - 0.05, y: h + 0.02 + i * 0.022, z: d / 2 - 0.1, rx: 0.1 }, () => b.cylinder(0.012, 0.13, { top: 0.042, segments: 8, caps: false }));
-  bulb(b, 0, 1.8, 0, { drop: 0.3 });
+  bulb(b, 0, 1.8, 0, { drop: 0.35 });
 }
 
 /** Corn cob for grills and heaps: rows of kernels painted by facets, a twentieth of the triangles of `corn`. */
@@ -155,7 +155,7 @@ export function pickleStand(b: ModelBuilderApi): void {
   for (let i = 0; i < 3; i++) b.at({ x: -0.58 + i * 0.2, y: h, z: -0.12 }, () => pickleJar(b, { kind: i + 1, h: 0.25, r: 0.085 }));
   for (let i = 0; i < 6; i++) b.at({ x: 0.1 + (i % 3) * 0.085, y: h, z: -0.24 + Math.floor(i / 3) * 0.09 }, () => tumbler(b, { drink: i % 2 ? '#c22a48' : '#cfcf6a', h: 0.11 }));
   b.at({ x: 0.58, y: h, z: -0.05 }, () => { b.mat('wood-dark').cylinder(0.12, 0.24, { segments: 14 }); b.mat('steel').torus(0.121, 0.006, { y: 0.05, segments: 14 }).torus(0.121, 0.006, { y: 0.18, segments: 14 }); b.mat(GLAZE, '#a81c3a').cylinder(0.108, 0.002, { y: 0.241, segments: 14 }); });
-  bulb(b, 0, 1.85, 0, { drop: 0.3 });
+  bulb(b, 0, 1.85, 0, { drop: 0.38 });
 }
 
 /** Maraş ice cream: hammered copper front, deep tubs, cones, bells on a bar and the long paddle. */
@@ -178,7 +178,7 @@ export function iceCreamStand(b: ModelBuilderApi, o: { text?: string } = {}): vo
     b.mat('wood-dark').box(0.14, 0.05, 0.52, { x: 0.6, z: -0.03 });
     if (b.detail) { b.mat('steel').tube([[-0.5, 0.1, -0.2], [0.35, 0.3, -0.42]], 0.009, { segments: 5 }); b.at({ x: 0.35, y: 0.3, z: -0.42, ry: 0.25, rz: 0.24 }, () => b.box(0.18, 0.008, 0.045)); }
   });
-  b.mat('gold'); posts(b, w, d, 1.12, 0.035, h);
+  b.mat('gold'); posts(b, w, d, 1.27, 0.035, h);
   b.at(0, 2.1, 0, () => canopy(b, w + 0.24, d + 0.3, { color: '#8a1420', trim: '#e9b43a' }));
   b.sign(o.text ?? 'MARAŞ DONDURMASI', w, 0.18, { y: 2.13, z: -(d + 0.3) / 2 - 0.012, background: '#8a1420', color: '#ffe9b0', font: 'display', glow: 0.35 });
   b.mat('gold').tube([[-w / 2, 1.96, -d / 2 + 0.02], [w / 2, 1.96, -d / 2 + 0.02]], 0.008, { segments: 5 });
@@ -210,7 +210,7 @@ export function juiceStand(b: ModelBuilderApi, o: { text?: string } = {}): void 
     }
     if (b.detail) { for (let i = 0; i < 4; i++) b.at({ x: -0.75 + i * 0.09, y: 0.035, z: -0.27, rx: -0.5 }, () => half(b, i % 2 ? '#f7a02a' : '#c4182e', i % 2 ? '#f28a12' : '#b51f2c')); }
   });
-  bulb(b, 0, 1.92, 0, { drop: 0.3 });
+  bulb(b, 0, 1.92, 0, { drop: 0.36 });
 }
 /** Cut fruit, flesh up. */
 function half(b: ModelBuilderApi, flesh: string, peel: string): void {
@@ -235,7 +235,7 @@ export function fishSandwichStall(b: ModelBuilderApi, o: { text?: string } = {})
     for (const [x, c, l] of [[0.46, '#5f9a2c', '#a9d060'], [0.63, FOOD.onion, '#e3c4dc'], [0.8, FOOD.tomato, '#ef6a3a']] as const) b.at({ x, z: -0.27 }, () => { b.mat('steel').box(0.15, 0.06, 0.2, { skip: 'b' }); b.mat(GLAZE, c); b.at(0, 0.05, 0, () => { lump(b, 0.14, 0.045, 0.19, { rough: 0.12, seg: 8, rings: 3 }); if (b.detail) { b.mat(GLAZE, l); flakes(b, 26, 0.03, onDisc(b, 0.055, () => b.random(0.028, 0.05)), { slim: 0.4, tilt: 0.5 }); } }); });
     if (b.detail) for (let i = 0; i < 2; i++) b.at({ x: 0.02 + i * 0.06, z: -0.33 }, () => { b.mat(SATIN, i ? '#e6e1d2' : '#f3d31c').cylinder(0.024, 0.13, { segments: 10 }).cone(0.02, 0.05, { y: 0.13, segments: 10 }); });
   });
-  bulb(b, 0, 1.92, 0, { drop: 0.3, intensity: 36 });
+  bulb(b, 0, 1.92, 0, { drop: 0.36, intensity: 36 });
 }
 
 /** Glass cart with a hill of chickpea rice and roast chicken. */

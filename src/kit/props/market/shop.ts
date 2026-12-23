@@ -162,7 +162,7 @@ export function menuStand(b: ModelBuilderApi): void {
 export function waterBottles(b: ModelBuilderApi, n = 6): void {
   if (far(b, 0.9, n > 3 ? 0.95 : 0.48, 0.3, '#5aa0d0')) return;
   b.collideBox(0.9, n > 3 ? 0.95 : 0.48, 0.3);
-  for (let i = 0; i < n; i++) b.at({ x: ((i % 3) - 1) * 0.29, y: Math.floor(i / 3) * 0.49 }, () => { b.mat(GLAZE, '#4f9ad0').lathe([[0, 0], [0.12, 0], [0.135, 0.02], [0.135, 0.1], [0.127, 0.115], [0.135, 0.13], [0.135, 0.24], [0.127, 0.255], [0.135, 0.27], [0.135, 0.34], [0.045, 0.43], [0.03, 0.445], [0.03, 0.47]], { segments: b.detail ? 14 : 8, caps: false }); b.mat(SATIN, '#f4f8fa').cylinder(0.034, 0.03, { y: 0.455, segments: 10 }); if (b.detail) b.cylinder(0.1362, 0.09, { y: 0.145, segments: 14, caps: false }); });
+  for (let i = 0; i < n; i++) b.at({ x: ((i % 3) - 1) * 0.29, y: Math.floor(i / 3) * 0.49 }, () => { if (!b.detail) { b.mat(GLAZE, '#4f9ad0').cylinder(0.135, 0.34, { segments: 10 }).cylinder(0.12, 0.12, { y: 0.34, top: 0.03, segments: 10 }); return; } b.mat(GLAZE, '#4f9ad0').lathe([[0, 0], [0.12, 0], [0.135, 0.02], [0.135, 0.1], [0.127, 0.115], [0.135, 0.13], [0.135, 0.24], [0.127, 0.255], [0.135, 0.27], [0.135, 0.34], [0.045, 0.43], [0.03, 0.445], [0.03, 0.47]], { segments: 14, caps: false }); b.mat(SATIN, '#f4f8fa').cylinder(0.034, 0.03, { y: 0.455, segments: 10 }); b.cylinder(0.1362, 0.09, { y: 0.145, segments: 14, caps: false }); });
 }
 
 /** Heap of cardboard boxes, folded and whole, before the shop at closing time. */

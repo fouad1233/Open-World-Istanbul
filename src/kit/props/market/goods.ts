@@ -88,6 +88,7 @@ export function lampStand(b: ModelBuilderApi, o: { w?: number; rows?: number } =
   b.collideBox(w, h, 0.6);
   if (b.lod === 2) { b.mat('glass-lit', '#e8842c').box(w, 1.1, 0.5, { y: 1.1 }); return; }
   b.mat('iron-black'); posts(b, w, 0.6, h, 0.035); for (const z of [-0.28, 0.28]) b.box(w, 0.03, 0.03, { y: h, z }); for (const x of [-w / 2 + 0.02, w / 2 - 0.02]) { b.box(0.03, 0.03, 0.6, { y: h, x }).box(0.03, 0.03, 0.6, { x }); }
+  for (const z of [-0.18, 0.18]) b.box(w, 0.018, 0.018, { y: h, z });
   const n = Math.floor(w / 0.27);
   for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) b.at({ x: (i - (n - 1) / 2) * 0.265, y: h, z: r * 0.36 - 0.18 }, () => mosaicLamp(b, { r: pick([0.1, 0.125, 0.085], i + r), drop: 0.12 + ((i * 7 + r * 3) % 5) * 0.16, i: i * 3 + r * 2 }));
   if (b.detail) for (let i = 0; i < 3; i++) b.at({ x: (i - 1) * 0.45, y: 0.75 }, () => tableLamp(b, i + 2)); else b.mat('stained-glass').box(w * 0.8, 0.3, 0.3, { y: 0.8 });
@@ -155,6 +156,7 @@ export function souvenirStand(b: ModelBuilderApi): void {
   for (const s of [-1, 1]) { b.mat('iron-black').cylinder(0.014, 2, { x: s * (w / 2 + 0.08), z: 0.3, segments: 5 }); }
   b.mat('iron-black').box(w + 0.2, 0.025, 0.025, { y: 2, z: 0.3 });
   for (let i = 0; i < 7; i++) b.at({ x: (i - 3) * 0.27, y: 2, z: 0.28 }, () => scarf(b, i, 0.22, 0.75));
+  b.mat('iron-black').box(0.02, 0.02, 0.42, { y: 1.99, z: 0.1 });
   bulb(b, 0, 1.75, -0.1, { drop: 0.2 });
 }
 /** Painted plate standing upright, picture to the front; foot at y = 0. */
@@ -249,8 +251,8 @@ export function copperTable(b: ModelBuilderApi): void {
   b.mat('kilim').box(1.5, 0.7, 0.7, { skip: 'b' });
   b.at(0, 0.7, 0, () => {
     b.mat('brass', '#c47a44'); for (let i = 0; i < 3; i++) b.at({ x: (i - 1) * 0.42, z: 0.26, y: 0.17, rx: -1.25 }, () => b.lathe([[0, 0], [0.16, 0], [0.175, 0.02], [0.17, 0.021], [0.155, 0.005], [0, 0.005]], { segments: 20, caps: false }));
-    for (let i = 0; i < 4; i++) b.at({ x: (i - 1.5) * 0.34, z: 0.04, s: 0.75 + (i % 2) * 0.3 }, () => { b.mat('brass', i % 2 ? '#c47a44' : undefined).lathe([[0, 0], [0.06, 0], [0.09, 0.08], [0.07, 0.16], [0.032, 0.21], [0.045, 0.27], [0.04, 0.27]], { segments: 14, caps: false }).tube([[0.035, 0.25, 0], [0.11, 0.24, 0], [0.115, 0.13, 0], [0.085, 0.1, 0]], 0.006, { segments: 5, elbow: 0.025 }); });
-    for (let i = 0; i < 6; i++) b.at({ x: (i - 2.5) * 0.24, z: -0.24, s: 1 + (i % 3) * 0.2 }, () => cezve(b));
+    for (let i = 0; i < 4; i++) b.at({ x: (i - 1.5) * 0.34, z: 0.04, s: 0.75 + (i % 2) * 0.3 }, () => { b.mat('brass', i % 2 ? '#c47a44' : undefined).lathe([[0, 0], [0.06, 0], [0.09, 0.08], [0.07, 0.16], [0.032, 0.21], [0.045, 0.27], [0.04, 0.27]], { segments: 14, caps: false }); if (b.detail) b.tube([[0.035, 0.25, 0], [0.11, 0.24, 0], [0.115, 0.13, 0], [0.085, 0.1, 0]], 0.006, { segments: 5, elbow: 0.025 }); });
+    for (let i = 0; i < (b.detail ? 6 : 0); i++) b.at({ x: (i - 2.5) * 0.24, z: -0.24, s: 1 + (i % 3) * 0.2 }, () => cezve(b));
   });
 }
 /** Turkish coffee pot with a long handle to +x, 7 cm high. */
@@ -268,7 +270,7 @@ export function shoeshineBox(b: ModelBuilderApi): void {
   for (const x of [-0.31, 0.31]) for (const z of [-0.14, 0.14]) b.sphere(0.022, { x, z, segments: 8 });
   // Foot rest in the middle, bottles with domed caps at both sides.
   b.box(0.06, 0.1, 0.06, { y: 0.35 }).box(0.11, 0.022, 0.26, { y: 0.45, z: -0.02, bevel: 0.006 });
-  for (let i = 0; i < 6; i++) b.at({ x: (i < 3 ? -1 : 1) * (0.12 + (i % 3) * 0.1), y: 0.35, z: 0.06 }, () => { b.mat('glass', pick(['#6a3a1c', '#1a1a1c', '#8a4a24'], i)).cylinder(0.034, 0.08, { segments: 10 }); b.mat('brass').cylinder(0.037, 0.018, { y: 0.08, segments: 10 }).dome(0.034, { y: 0.098, rise: 0.04, segments: 10 }).sphere(0.009, { y: 0.134, segments: 6 }); });
+  if (b.detail) for (let i = 0; i < 6; i++) b.at({ x: (i < 3 ? -1 : 1) * (0.12 + (i % 3) * 0.1), y: 0.35, z: 0.06 }, () => { b.mat('glass', pick(['#6a3a1c', '#1a1a1c', '#8a4a24'], i)).cylinder(0.034, 0.08, { segments: 10 }); b.mat('brass').cylinder(0.037, 0.018, { y: 0.08, segments: 10 }).dome(0.034, { y: 0.098, rise: 0.04, segments: 10 }).sphere(0.009, { y: 0.134, segments: 6 }); });
   if (b.detail) {
     for (let i = 0; i < 5; i++) b.at({ x: (i - 2) * 0.135, y: 0.19, z: -0.163, rx: -Math.PI / 2 }, () => { b.mat('gold').torus(0.046, 0.005, { segments: 14 }).mat(GLAZE, pick(['#8f1f2c', '#1f5f8a', '#2f7a4a'], i)).cylinder(0.042, 0.003, { segments: 12 }).mat('gold').dome(0.014, { y: 0.003, rise: 0.008, segments: 7 }); });
     for (const x of [-0.24, -0.14, 0.16]) b.at({ x, y: 0.35, z: -0.1, ry: x * 3 }, () => { b.mat('wood-dark').box(0.05, 0.02, 0.13, { y: 0.018, bevel: 0.005 }).mat('black').box(0.044, 0.02, 0.12, { skip: 't' }); });
@@ -282,6 +284,7 @@ export function postcardRack(b: ModelBuilderApi): void {
   if (far(b, 0.4, 1.7, 0.4, '#a8b4bc')) return;
   b.mat('steel').cylinder(0.018, 1.7, { segments: 6 }).cylinder(0.22, 0.03, { segments: 14 });
   const SKY = ['#8fc4e8', '#f2b27a', '#5a7ab0', '#f4d7a0'], SEA = ['#2f6f9a', '#a8563a', '#24406a', '#c88a4a'];
+  for (let r = 0; r < 5; r++) b.mat('steel').box(0.3, 0.008, 0.012, { y: 0.545 + r * 0.22 }).box(0.012, 0.008, 0.3, { y: 0.545 + r * 0.22 });
   for (let r = 0; r < 5; r++) b.ring(4, 0.15, (_, k) => b.at({ y: 0.55 + r * 0.22, rx: 0.12 }, () => { for (const x of [-0.057, 0.057]) b.at({ x }, () => { const i = r * 3 + k + (x > 0 ? 1 : 0); b.mat(GLAZE, pick(SKY, i)).box(0.105, 0.148, 0.006, { skip: 'b' }); if (b.detail) { b.mat(GLAZE, pick(SEA, i)).box(0.105, 0.045, 0.001, { z: -0.0036, skip: 'bktlr' }); b.mat(GLAZE, '#4a4650').box(0.05, 0.02, 0.001, { x: 0.01, y: 0.045, z: -0.0036, skip: 'bk' }).at({ x: 0.01, y: 0.065, z: -0.0034, s: [1, 1, 0.06] }, () => b.dome(0.018, { segments: 8 })); } }); }));
 }
 

@@ -15,7 +15,7 @@ export function cafeChair(b: ModelBuilderApi, o: { kind?: ChairKind; color?: str
   if (!b.detail) { b.mat(SATIN, color).box(w, 0.04, w, { y: S - 0.04 }).box(w, 0.4, 0.03, { y: S, z: w / 2 - 0.02 }); posts(b, w, w, S - 0.04, 0.03); return; }
   const leg = (mat: string, r: number, splay = 0.03): void => { b.mat(mat, mat === 'steel' || mat === 'wood-dark' ? undefined : color); for (const x of [-1, 1]) for (const z of [-1, 1]) b.tube([[x * (0.17 + splay), 0, z * (0.17 + splay)], [x * 0.17, S - 0.02, z * 0.17]], r, { segments: 5 }); };
   if (kind === 'bentwood') {
-    b.mat('wood-dark', color); leg('wood-dark', 0.014); b.mat('wood-dark', color).torus(0.19, 0.016, { y: S - 0.025, segments: 14 }).torus(0.15, 0.007, { y: 0.17, segments: 12 });
+    b.mat('wood-dark', color); leg('wood-dark', 0.014); b.mat('wood-dark', color).torus(0.19, 0.016, { y: S - 0.025, segments: 14 }).torus(0.258, 0.007, { y: 0.17, segments: 12 });
     b.mat('wood-light', '#c9a468').cylinder(0.182, 0.014, { y: S - 0.012, segments: 14 });
     b.mat('wood-dark', color).tube([[-0.18, S - 0.02, 0.15], [-0.185, 0.74, 0.215], [-0.1, 0.88, 0.235], [0.1, 0.88, 0.235], [0.185, 0.74, 0.215], [0.18, S - 0.02, 0.15]], 0.0135, { segments: 6, elbow: 0.08 }).tube([[-0.095, S - 0.02, 0.17], [-0.1, 0.68, 0.205], [0, 0.79, 0.222], [0.1, 0.68, 0.205], [0.095, S - 0.02, 0.17]], 0.009, { segments: 5, elbow: 0.07 });
   } else if (kind === 'rattan') {

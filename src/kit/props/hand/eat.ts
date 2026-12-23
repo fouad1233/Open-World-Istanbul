@@ -1,5 +1,5 @@
 /** Food and drink in the hand, and what is left of it. */
-import type { ModelBuilderApi } from '@contracts';
+import type { ModelBuilderApi, Vec3 } from '@contracts';
 import type { PropSet } from '../types.ts';
 import * as f from '../market/food.ts';
 import { sprig, pan, pudding } from '../market/dishes.ts';
@@ -84,6 +84,13 @@ export function halkaTatli(b: ModelBuilderApi): void {
 }
 /** Cube of Turkish delight dusted with sugar. */
 export function lokum(b: ModelBuilderApi, color = '#e8708a'): void { b.mat(DRY, color).box(0.028, 0.024, 0.028, { bevel: 0.003 }); if (b.detail) { b.mat(DRY, '#fff8f4'); flakes(b, 26, 0.007, () => [b.random(-0.012, 0.012), 0.0243, b.random(-0.012, 0.012)], { tilt: 0.1 }); } }
+/** Ball of paper or foil: sharp facets. */
+function crumple(b: ModelBuilderApi, seed: number): void {
+  const foil = seed % 3 === 2, seg = b.detail ? 9 : 5, rings = b.detail ? 6 : 3, dent = (i: number, j: number): number => 0.03 * (1 + 0.32 * Math.sin((i % seg) * 2.7 + j * 4.1 + seed));
+  const at = (i: number, j: number): Vec3 => { const a = (i / seg) * TAU, t = (j / rings) * Math.PI, r = j % rings === 0 ? 0.026 : dent(i, j); return [r * Math.sin(t) * Math.cos(a), r * Math.cos(t), r * Math.sin(t) * Math.sin(a) - 0.01]; };
+  b.mat(foil ? 'chrome' : 'paper', foil ? '#d0d4d8' : undefined);
+  for (let j = 0; j < rings; j++) for (let i = 0; i < seg; i++) { if (j > 0) b.tri(at(i, j), at(i + 1, j), at(i + 1, j + 1)); if (j < rings - 1) b.tri(at(i, j), at(i + 1, j + 1), at(i, j + 1)); }
+}
 /** Fruit cut to its core. */
 const core = (b: ModelBuilderApi): void => { b.mat(GLAZE, '#b9142a').cylinder(0.026, 0.012, { y: 0.03, top: 0.018, segments: 9 }).cylinder(0.017, 0.012, { y: -0.03, top: 0.026, segments: 9 }); b.mat(DRY, '#f0dfae').cylinder(0.022, 0.05, { y: -0.018, top: 0.022, segments: 8 }); b.mat('wood-dark').cylinder(0.0015, 0.02, { y: 0.042, segments: 3 }); };
 const disk = (b: ModelBuilderApi, fn: () => void): void => { low(b, -0.012, fn, -0.09); };
@@ -148,7 +155,7 @@ export const EAT: PropSet = {
   'soda-bottle': held('green glass bottle of mineral water or soda', 0.4, { size: [0.055, 0.19, 0.055], color: '#2f7a4a' }, (b, s) => low(b, 0.08, () => bottle(b, { h: 0.19, r: 0.027, drink: pick(['#2f8a50', '#6a3414', '#f0a02c'], s), label: '#f4f0e0', cap: '#c9ccd0' }))),
   can: held('drinks can', 0.33, { size: [0.066, 0.12, 0.066], color: '#c4202c' }, (b, s) => low(b, 0.058, () => can(b, pick(['#c4202c', '#1f4f9a', '#e88a1c'], s)))),
   'plastic-cup': held('empty plastic cup', 0.01, { size: [0.075, 0.1, 0.075], color: '#eef2f4' }, (b) => low(b, 0.05, () => b.mat(SATIN, '#f0f4f6').lathe([[0, 0], [0.025, 0], [0.036, 0.1], [0.038, 0.101], [0.035, 0.099], [0.024, 0.004], [0, 0.004]], { segments: 12, caps: false }))),
-  'crumpled-paper': held('crumpled paper or foil', 0.01, { size: [0.07, 0.05, 0.06], color: '#efe9da' }, (b, s) => b.at({ y: -0.022, z: -0.01 }, () => { b.mat(s % 3 === 2 ? 'chrome' : 'paper', s % 3 === 2 ? '#d0d4d8' : undefined).at({ y: 0.024 }, () => b.warp((x, y, z) => { const n = 1 + 0.22 * Math.sin(x * 190 + s) * Math.cos(z * 170 + y * 150); return [x * n, y * n, z * n]; }, () => b.sphere(0.03, { y: -0.024, segments: 9, flat: true }))); })),
+  'crumpled-paper': held('crumpled paper or foil', 0.01, { size: [0.07, 0.05, 0.06], color: '#efe9da' }, (b, s) => crumple(b, s)),
   'food-tray': held('empty foam tray with a plastic fork', 0.02, { size: [0.18, 0.03, 0.13], color: '#f2f2ee' }, (b) => disk(b, () => { b.mat(SATIN, '#f4f4f0').box(0.18, 0.004, 0.13).box(0.18, 0.026, 0.004, { z: -0.064 }).box(0.18, 0.026, 0.004, { z: 0.064 }).box(0.004, 0.026, 0.13, { x: -0.089 }).box(0.004, 0.026, 0.13, { x: 0.089 }); b.mat(GLAZE, '#b8421c'); flakes(b, b.detail ? 14 : 3, 0.018, () => [b.random(-0.07, 0.07), 0.0045, b.random(-0.045, 0.045)], { tilt: 0.02 }); b.mat(SATIN, '#ffffff').box(0.12, 0.002, 0.006, { y: 0.014, ry: 0.5 }).box(0.03, 0.002, 0.018, { x: -0.06, y: 0.014, z: 0.034, ry: 0.5 }); })),
   skewer: held('bare wooden stick', 0.01, { size: [0.006, 0.22, 0.006], color: '#d9b27c', at: [0, 0.05, 0] }, (b) => stick(b, -0.06, 0.16)),
   plate: held('plate of home cooking', 0.7, { size: [0.26, 0.05, 0.26], color: '#c9a070', at: [0, 0.03, -0.1] }, (b, s) => b.at({ y: 0.008, z: -0.11 }, () => { plate(b, 0.125, { line: '#1f5fa8' }); b.at(0, PLATE_Y, 0, () => { b.at({ x: -0.045, z: -0.01 }, () => f.rice(b, 0.04, 0.032)); b.at({ x: 0.04, z: 0.022, ry: 0.3 }, () => { if (s % 2) f.borek(b, 0.085, 0.065); else for (let i = 0; i < 4; i++) f.kofte(b, { x: (i % 2) * 0.05 - 0.025, z: Math.floor(i / 2) * 0.036 - 0.02, ry: 1.2 }); }); b.at({ x: 0.03, z: -0.06 }, () => f.onionSalad(b, 0.027)); b.at({ x: -0.02, z: 0.07 }, () => sprig(b)); }); })),

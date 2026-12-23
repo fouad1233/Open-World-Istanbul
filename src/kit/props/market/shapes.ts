@@ -18,13 +18,17 @@ export function far(b: ModelBuilderApi, w: number, h: number, d: number, color: 
   return true;
 }
 
+const same = (at: readonly number[], i: number, j: number): boolean => Math.abs(at[i * 3]! - at[j * 3]!) + Math.abs(at[i * 3 + 1]! - at[j * 3 + 1]!) + Math.abs(at[i * 3 + 2]! - at[j * 3 + 2]!) < 1e-6;
+
 /** Curved sheet through `fn(u, v)`, both 0..1. Seen from its front, u runs to the left and v downwards; `ring` joins u = 1 to u = 0. */
 export function skin(b: ModelBuilderApi, nu: number, nv: number, fn: (u: number, v: number) => Vec3, ring = false): void {
   const cols = ring ? nu : nu + 1, at: number[] = [], tri: number[] = [];
   for (let j = 0; j <= nv; j++) for (let i = 0; i < cols; i++) at.push(...fn(i / nu, j / nv));
   for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
     const p = j * cols + i, q = j * cols + ((i + 1) % cols), r = p + cols, s = q + cols;
-    tri.push(p, q, s, p, s, r);
+    // At the tip of a body two corners fall together: that half of the field has no area.
+    if (!same(at, p, q)) tri.push(p, q, s);
+    if (!same(at, r, s)) tri.push(p, s, r);
   }
   b.mesh(at, tri, { normals: roundNormals(at, tri, cols) });
 }
@@ -87,7 +91,7 @@ export function ball(b: ModelBuilderApi, r: number, o: { x?: number; y?: number;
 export function lump(b: ModelBuilderApi, w: number, h: number, d: number, o: { rough?: number; seg?: number; rings?: number; waves?: number } = {}): void {
   const { rough = 0.08, waves = 3 } = o, k = 1 / (1 + b.lod * 0.6), phase = b.random(0, 9);
   skin(b, Math.max(5, Math.round((o.seg ?? 10) * k)), Math.max(2, Math.round((o.rings ?? 4) * k)), (u, v) => {
-    const f = u * TAU, a = v * Math.PI * 0.62, s = Math.sin(a), n = 1 + rough * Math.sin(f * waves + phase + v * 5) * Math.sin(v * 7 + phase);
+    const f = u * TAU, a = v * Math.PI * 0.62, s = Math.sin(a), n = 1 + rough * Math.min(1, v * 3) * Math.sin(f * waves + phase + v * 5) * Math.sin(v * 7 + phase);
     return [(w / 2) * s * Math.cos(f) * n, Math.max(0, h * ((Math.cos(a) + 0.37) / 1.37) * n), (d / 2) * s * Math.sin(f) * n];
   }, true);
 }
