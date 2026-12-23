@@ -1,0 +1,6 @@
+{ "id": "galata", "name": { "tr": "Galata", "en": "Galata" }, "municipality": "Beyoğlu", "side": "europe",
+  "neighbourhoods": [], "center": [41.0256, 28.9742], "about": {"tr":"x","en":"x"},
+  "style": { "facades": { "levantine": 1 }, "palette": ["#d9c7a3"], "roofs": { "flat": 1 }, "floors": { "min": 3, "max": 7, "typical": 5 }, "shopfronts": 0.8, "streets": "cobble", "wear": 0.4, "greenery": 0.15 },
+  "life": { "pedestrians": 1.6, "traffic": 0.4 },
+  "landmarks": [ { "id": "galata-kulesi", "name": { "tr": "Galata Kulesi", "en": "Galata Tower" }, "kind": "tower", "file": "landmarks/galata-kulesi", "at": [41.025634, 28.974214], "headingDeg": 120, "height": 66.9, "radius": 13.5,
+   "clear": { "osm": ["w23236783"] }, "about": {"tr":"x","en":"x"} } ] }
