@@ -77,14 +77,14 @@ export class WindowView {
     const degreesOf = (x: Node<'float'>): Node<'float'> => x.mul(180 / Math.PI) as Node<'float'>;
     const sky = (d: Node<'vec3'>): Node<'vec3'> => (environment?.skyColor?.(d) ?? mix(mix(vec3(0.62, 0.74, 0.86), vec3(0.2, 0.4, 0.75), d.y.max(0).sqrt()), mix(vec3(0.02, 0.022, 0.035), vec3(0.004, 0.006, 0.014), d.y.max(0).sqrt()), night)) as Node<'vec3'>;
 
-    /** Light on painted walls that face the window. */
-    const lit = (paint: Node<'vec4'>, info: Node<'vec4'>, d: Node<'vec3'>, ambient: Node<'vec3'>): Node<'vec3'> => {
+    /** Light on painted walls that face the window. `gain`: far lamps are smaller than a pixel and have to be stronger. */
+    const lit = (paint: Node<'vec4'>, info: Node<'vec4'>, d: Node<'vec3'>, ambient: Node<'vec3'>, gain = 1.5): Node<'vec3'> => {
       const facing = dot(vec3(d.x, 0, d.z).normalize().negate(), sunDirection).max(0);
       const sun = sunColor.mul(facing.mul(0.75).add(sunDirection.y.max(0).mul(0.3))).div(Math.PI);
       const lamp = mix(mix(WARM, COOL, smoothstep(0.2, 0.45, info.b)), RED, smoothstep(0.6, 0.85, info.b));
       // At sunset the panes of the other shore throw the sun back.
       const blaze = sunColor.mul(facing.pow(3)).mul(smoothstep(0.22, 0.04, sunDirection.y)).mul(info.r).mul(night.oneMinus()).mul(0.8);
-      return paint.rgb.mul(sun.add(ambient)).add(lamp.mul(info.r.pow(1.4)).mul(smoothstep(0.3, 0.8, night)).mul(1.5)).add(blaze) as Node<'vec3'>;
+      return paint.rgb.mul(sun.add(ambient)).add(lamp.mul(info.r.pow(1.4)).mul(smoothstep(0.3, 0.8, night)).mul(gain)).add(blaze) as Node<'vec3'>;
     };
 
     return Fn(() => {
@@ -153,7 +153,7 @@ export class WindowView {
         // Fine grain: plaster and tiles are never one flat colour.
         const grain = fract(sin(dot(q.mul(2048).floor(), vec2(12.9898, 78.233))).mul(43758.5453)).mul(0.1).add(0.95);
         const cover = smoothstep(0.4, 0.6, nc.a).mul(near.inside(q)).mul(front);
-        out.assign(mix(out, mix(horizon, lit(nc, ni, d, ambient).mul(grain), clear(ni.g.mul(12000) as Node<'float'>)), cover));
+        out.assign(mix(out, mix(horizon, lit(nc, ni, d, ambient, 0.5).mul(grain), clear(ni.g.mul(12000) as Node<'float'>)), cover));
       }
       return vec4(out.max(0), 1);
     })() as unknown as Node;

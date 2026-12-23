@@ -5,8 +5,8 @@ const ENAMEL = '#f1efe8';
 export const WORKTOP = 0.88;
 /** Burner under the teapot and burner for the pan, in the frame of the cooker. */
 export const TEA_BURNER: Vec2 = [0.14, -0.44], PAN_BURNER: Vec2 = [-0.14, -0.2];
-/** Shelf in the oven where the tray stands. */
-export const OVEN_SHELF = { y: 0.42, z: -0.3 };
+/** Shelf in the oven where the tray stands: low, so that one sees into the tray from above through the glass. */
+export const OVEN_SHELF = { y: 0.345, z: -0.3 };
 
 /** Free-standing cooker, 0.6 m: a real cavity behind a glass door, four gas burners, the double teapot. */
 export function cooker(b: ModelBuilderApi, id: string): void {
@@ -18,11 +18,11 @@ export function cooker(b: ModelBuilderApi, id: string): void {
   b.box(w, 0.16, d, { y: 0.68, z: -d / 2, bevel: 0.006 });
   b.mat('iron-black', '#1c1b1c').ao(0.5);
   b.box(0.46, 0.42, 0.02, { y: 0.26, z: -0.12 });
-  b.quad([0.23, 0.262, -0.12], [-0.23, 0.262, -0.12], [-0.23, 0.262, -d], [0.23, 0.262, -d]);
+  b.quad([-0.23, 0.262, -d], [-0.23, 0.262, -0.12], [0.23, 0.262, -0.12], [0.23, 0.262, -d]);
   b.at({ x: -0.23, y: 0.26, z: -0.35, ry: -Math.PI / 2 }, (c) => c.box(0.46, 0.42, 0.004)).at({ x: 0.23, y: 0.26, z: -0.35, ry: Math.PI / 2 }, (c) => c.box(0.46, 0.42, 0.004));
   b.box(0.46, 0.004, 0.46, { y: 0.674, z: -0.35 });
   b.ao(0.8).mat('chrome');
-  for (const y of [0.31, 0.41, 0.55]) if (y !== 0.31) for (let i = 0; i < 9; i++) b.box(0.44, 0.005, 0.005, { y, z: -0.16 - i * 0.045 });
+  for (const y of [0.338, 0.55]) for (let i = 0; i < 9; i++) b.box(0.44, 0.005, 0.005, { y, z: -0.16 - i * 0.045 });
   b.node(`${id}/glow`, [0, 0, 0], (c) => c.mat('led-amber', '#ff6a1c').tube([[-0.19, 0.645, -0.52], [-0.19, 0.645, -0.2], [-0.06, 0.645, -0.2], [-0.06, 0.645, -0.52], [0.06, 0.645, -0.52], [0.06, 0.645, -0.2], [0.19, 0.645, -0.2], [0.19, 0.645, -0.52]], 0.006, { segments: 5 }));
   b.ao(1);
 
