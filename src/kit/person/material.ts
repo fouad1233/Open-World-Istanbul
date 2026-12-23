@@ -72,7 +72,9 @@ export function personMaterial({ row, position }: PersonMaterialOptions): MeshSt
 
   const shade = brightness.mul(paint.z.div(0.8)) as F;
   const redness = masks.z.add(blush).clamp() as F;
-  let flesh = mix(first.rgb, first.rgb.mul(vec3(1.06, 0.74, 0.68)), redness.mul(0.62)) as V3;
+  // Looks name the skin as it appears in daylight; what it reflects is less, and warmer.
+  const base = first.rgb.mul(vec3(0.84, 0.76, 0.7));
+  let flesh = mix(base, base.mul(vec3(1.06, 0.74, 0.68)), redness.mul(0.62)) as V3;
   flesh = mix(flesh, flesh.mul(vec3(0.93, 0.56, 0.55)), masks.y.mul(surface.w).add(masks.y.mul(0.35)).clamp()) as V3;
   // A shaved beard is a cool shadow, not hair.
   const stubble = masks.x.mul(first.w), cropped = masks.w.mul(surface.y);
@@ -115,7 +117,7 @@ function eyeball(at: Node<'vec2'>, color: V3): V3 {
   const r = at.length(), angle = at.y.atan(at.x), rays = angle.mul(23).sin().mul(angle.mul(37).add(1).sin()).mul(0.22).add(1);
   const inside = smoothstep(0.2, 0.46, r) as F;
   const iris = color.mul(inside.mul(0.9).add(0.75)).mul(rays).mul(smoothstep(0.52, 0.41, r).mul(0.75).add(0.25)) as V3;
-  const white = mix(vec3(0.72, 0.67, 0.63), vec3(0.62, 0.42, 0.37), smoothstep(0.6, 1.0, at.x.abs()).mul(0.7)) as V3;
+  const white = mix(vec3(0.62, 0.57, 0.53), vec3(0.55, 0.36, 0.31), smoothstep(0.6, 1.0, at.x.abs()).mul(0.7)) as V3;
   const eye = mix(iris, white, smoothstep(0.47, 0.54, r)) as V3;
   // Lashes and lid throw a shadow on the upper part.
   return eye.mul(smoothstep(0.17, 0.21, r).mul(0.97).add(0.03)).mul(smoothstep(0.62, 0.1, at.y).mul(0.55).add(0.45)) as V3;

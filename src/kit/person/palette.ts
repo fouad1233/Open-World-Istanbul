@@ -23,7 +23,8 @@ const INNERS = ['#f1efe9', '#e8ecf0', '#2b2d31', '#9aa3ad', '#c9b79c', '#3d4c63'
 export function paletteOf(look: CharacterLook): { color: Record<Slot, string>; surface: Record<Slot, Surface>; spare: Partial<Record<Slot, number>> } {
   const luck = luckOf(look), { style } = look.top, scarf = look.hair.style === 'headscarf';
   const second: string = look.top.accent ?? (style === 'suit' ? TIES[Math.floor(luck(30) * TIES.length)]! : style === 'uniform' ? '#c8e01e' : style === 'apron' ? '#f2efe8' : style === 'shirt' || style === 'robe' ? darker(look.top.color, 0.6) : look.top.color);
-  const inner = style === 'suit' ? (luck(31) < 0.7 ? '#f4f3ef' : '#c9d8ea') : style === 'vest' ? INNERS[Math.floor(luck(31) * 2)]! : INNERS[Math.floor(luck(31) * INNERS.length)]!;
+  // Below a scarf nothing white shines at the throat.
+  const inner = scarf ? darker(look.top.color, 0.45) : style === 'suit' ? (luck(31) < 0.7 ? '#f4f3ef' : '#c9d8ea') : style === 'vest' ? INNERS[Math.floor(luck(31) * 2)]! : INNERS[Math.floor(luck(31) * INNERS.length)]!;
   // Nobody sees the hair below a scarf, but the brows still need a colour.
   const natural = scarf || look.hair.style === 'none' ? (look.age === 'elder' ? '#8d8a86' : ['#1c1410', '#2a1c14', '#3b281b'][Math.floor(luck(32) * 3)]!) : look.hair.color;
   const knit = style === 'sweater' || style === 'vest', wool = style === 'coat' || style === 'suit';

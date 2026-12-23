@@ -56,6 +56,8 @@ export function faceOf(axes: readonly string[], look: CharacterLook, face: numbe
     if (axis === 'african') return luck(900) < 0.08 ? 0.5 : 0;
     if (axis === 'asian') return luck(901) < 0.12 ? 0.5 : 0;
     const spread = luck(i * 3 + 1) + luck(i * 3 + 2) + luck(i * 3 + 3) - 1.5;
-    return Math.max(-1, Math.min(1, spread * 1.25)) * (REACH[axis] ?? 0) * soft;
+    // Wide open eyes look frightened.
+    const open = axis === 'eye-open' && spread > 0 ? 0.2 : 1;
+    return Math.max(-1, Math.min(1, spread * 1.25)) * (REACH[axis] ?? 0) * soft * open;
   });
 }

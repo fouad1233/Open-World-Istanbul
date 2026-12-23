@@ -77,15 +77,15 @@ def mouth() -> Piece:
     """A dark hollow behind the lips, for people who speak."""
     v, j = shapes.all_shapes()
     a = np.linspace(0, 2 * np.pi, 11)[:-1]
-    centre = np.stack([mh.joint(x, 'mouth') for x in v])
-    rows = [(0.021, 0.004, -0.004), (0.022, 0.013, 0.008), (0.012, 0.009, 0.026)]
+    rows = [(0.018, 0.0015, 0.0), (0.02, 0.009, 0.012), (0.012, 0.008, 0.026)]
     points = np.concatenate([np.stack([np.cos(a) * rx, np.sin(a) * ry, np.full(10, z)], 1) for rx, ry, z in rows] + [np.array([[0, 0, 0.03]])])
     eyes = skull('male').eye
     # Just behind the line where the lips meet.
     base = np.array([0, eyes[1] - 0.0685, 0])
     body = v[REF][:13380]
-    lips = body[(np.abs(body[:, 0]) < 0.006) & (np.abs(body[:, 1] - base[1]) < 0.004)]
-    base[2] = lips[:, 2].min() + 0.012
+    lips = np.nonzero((np.abs(body[:, 0]) < 0.024) & (np.abs(body[:, 1] - base[1]) < 0.004) & (body[:, 2] < eyes[2] + 0.01))[0]
+    middle = lips[np.abs(body[lips, 0]) < 0.006]
+    base[2] = body[middle, 2].min() + 0.012
     x = base + points
     t = np.concatenate([mesh.grid(3, 10, True), np.stack([20 + np.arange(10), 20 + (np.arange(10) + 1) % 10, np.full(10, 30)], 1)])
     # Seen from the front, so the inside of the bag faces outwards.
@@ -97,7 +97,10 @@ def mouth() -> Piece:
     p = Piece.make(t, x, w, slot='skin')
     p.v['shade'][:] = 0.12
     p.v['blush'][:] = 1
-    p.v['all'] = np.stack([x - centre[REF] + c for c in centre], 1).reshape(31, -1)
+    # The hollow follows the lips of every body, in place and in width.
+    wide = np.ptp(v[:, lips, 0], axis=1) / np.ptp(v[REF, lips, 0])
+    move = v[:, middle].mean(1) - v[REF, middle].mean(0)
+    p.v['all'] = np.stack([base + points * k + m for k, m in zip(wide, move)], 1).reshape(31, -1)
     p.v['morph'] = fit.cage(REF).shift(x, w, everything()).reshape(31, -1)
     return p
 

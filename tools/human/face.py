@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from scipy.spatial import cKDTree
+
 import mesh
 from bake import Texels, encode, grow
 from garments.head import head as skull
@@ -53,7 +55,7 @@ def layers(part: Part, s: Piece, eyes: Piece) -> tuple[np.ndarray, np.ndarray, n
     angle = np.interp(k, [0, 0.2, 0.6, 1], [1.2, 0.7, 0.15, -0.5])
     ends = smoothstep(-0.02, 0.1, (side - 0.011) / 0.047) * smoothstep(1.04, 0.92, (side - 0.011) / 0.047)
     brow = smoothstep(1.25, 0.45, np.abs(y - line) / half) * ends * front
-    brow = np.clip(brow * (0.45 + 0.9 * _strands(m, angle, 0.0011, 3)), 0, 1)
+    brow = np.clip(brow * (0.75 + 0.6 * _strands(m, angle, 0.0011, 3)), 0, 1)
 
     # Lips around the line where they meet.
     meet = -0.0685 - 0.0006 * _bump(side - 0.004, 0.004) + 0.0012 * smoothstep(0.012, 0.026, side)
@@ -65,9 +67,13 @@ def layers(part: Part, s: Piece, eyes: Piece) -> tuple[np.ndarray, np.ndarray, n
     lip_line = _bump(y - meet, 0.0011) * (side < 0.027) * front
 
     # Lash line: where skin touches the eyeball.
-    from scipy.spatial import cKDTree
-    near = cKDTree(eyes.x).query(tx.x)[0]
-    lid = _bump(np.maximum(near - 0.0022, 0), 0.0011) * (np.abs(y) < 0.016) * front
+    near = np.full(len(y), 1.0)
+    for sign in (-1, 1):
+        ball = eyes.x[eyes.x[:, 0] * sign > 0]
+        middle = np.linalg.lstsq(np.c_[2 * ball, np.ones(len(ball))], (ball ** 2).sum(1), rcond=None)[0]
+        radius = np.sqrt(middle[3] + (middle[:3] ** 2).sum())
+        near = np.minimum(near, np.abs(np.linalg.norm(tx.x - middle[:3], axis=1) - radius))
+    lid = _bump(np.maximum(near - 0.0012, 0), 0.0008) * (np.abs(y) < 0.016) * front
     upper_lid = lid * smoothstep(-0.002, 0.003, y)
 
     # Beard shadow with soft borders, seen on cheeks, chin, jaw, upper lip and throat.
@@ -84,7 +90,7 @@ def layers(part: Part, s: Piece, eyes: Piece) -> tuple[np.ndarray, np.ndarray, n
     chin = _bump(np.hypot(side, y + 0.1), 0.014) * front
     lids = _bump(np.hypot((side - 0.0325) / 1.7, y - 0.004), 0.011) * front
     neck = smoothstep(-0.13, -0.2, y) * 0.25
-    red = np.clip(0.75 * nose + 0.6 * cheeks + 0.8 * ears + 0.3 * chin + 0.45 * lids + neck + 0.12 * noise(tx.x, 0.012, 5), 0, 1)
+    red = np.clip(0.75 * nose + 0.6 * cheeks + 0.8 * ears + 0.3 * chin + 0.25 * lids + neck + 0.12 * noise(tx.x, 0.012, 5), 0, 1)
 
     scalp = smoothstep(-0.003, 0.012, h.scalp_field(tx.x)) * (0.86 + 0.14 * np.clip(noise(tx.x, 0.0014, 6) * 1.8, -1, 1))
 

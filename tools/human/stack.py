@@ -32,7 +32,9 @@ WIDE = ('skirt', 'long_skirt', 'shalwar')
 SKIN = ('head', 'arms', 'legs')
 # Corners that differ most: both sexes, all ages, slim and heavy.
 BODIES = [0, 2, 4, 6, 8, 9, 11, 15, 17]
+WOMEN = [9, 11, 12, 13, 14, 15, 16, 17]
 SAMPLES = np.array([[1, 1, 1], [1, 1, 0], [0, 1, 1], [1, 0, 1]]) / [[3], [2], [2], [2]]
+MARGIN = 0.03         # metres
 GAP = 0.006           # metres between two layers
 ARMS = [shapes.BONE[f'{n}.{s}'] for s in 'lr' for n in ('upperarm', 'forearm', 'hand', 'fingers', 'thumb')]
 
@@ -113,11 +115,11 @@ def _cover(name: str, outer: Part, inner: Part) -> Cover:
     arm_out = outer.data['w'][:, ARMS].sum(1)[t_out].mean(1)
     # How far below and above a point the outer layer is looked for.
     deep, high = (0.1 if wide else 0.02 if scarf or inner.name in SKIN else 0.04), (0.16 if wide or scarf else 0.09)
-    n = len(inner.source)
+    n, gap = len(inner.source), 0.014 if wide else GAP
     shift, hidden, left = np.zeros((n, 3)), [np.ones(len(t), bool) for t in inner.levels], 0.0
     for step in range(3):
         need, way = np.zeros(n), np.zeros((n, 3))
-        for b in BODIES:
+        for b in WOMEN if wide else BODIES:
             x = (inner.data['x'][b] + shift)[inner.weld]
             tri = outer.data['x'][b][t_out]
             normal = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
@@ -126,14 +128,21 @@ def _cover(name: str, outer: Part, inner: Part) -> Cover:
             d, low = layer.outwards(x, b), np.full(n, np.inf)
             low[near] = _cast(x[near], d[near], layer.arm[near], tri, normal, arm_out, deep, high)
             hit = np.isfinite(low)
-            need = np.maximum(need, np.where(hit & layer.free, GAP - np.where(hit, low, 0), 0))
+            need = np.maximum(need, np.where(hit & (layer.free | scarf), gap - np.where(hit, low, 0), 0))
             way += d
             if step:
                 continue
+            # Well below the outer layer: covered in all directions around, so the edge may move a little.
+            safe = hit.copy()
+            up = np.array([0.0, 1, 0]) - d[:, 1:2] * d
+            up /= np.linalg.norm(up, axis=1, keepdims=True) + 1e-3
+            for side in (up, -up, np.cross(d, up), np.cross(up, d)):
+                k = np.nonzero(safe)[0]
+                safe[k] = np.isfinite(_cast(x[k] + side[k] * MARGIN, d[k], layer.arm[k], tri, normal, arm_out, deep, high))
             for i, t in enumerate(inner.levels):
                 u = inner.weld[t]
-                k = np.nonzero(hidden[i] & hit[u].all(1))[0]
-                hidden[i] &= hit[u].all(1)
+                hidden[i] &= safe[u].all(1)
+                k = np.nonzero(hidden[i])[0]
                 for w in SAMPLES if len(k) else ():
                     dd = np.einsum('k,nkc->nc', w, d[u[k]])
                     dd /= np.linalg.norm(dd, axis=1, keepdims=True) + 1e-9
@@ -148,7 +157,7 @@ def _cover(name: str, outer: Part, inner: Part) -> Cover:
         for _ in range(70 if wide else 8):
             move = np.where(fixed[:, None], move, fade * (layer.mean @ move))
         shift += move
-    print(f'  {name} over {inner.name}: gives way {np.linalg.norm(shift, axis=1).max() * 1000:.0f} mm, left {max(left - GAP, 0) * 1000:.1f} mm, hides {hidden[0].mean():.0%}', flush=True)
+    print(f'  {name} over {inner.name}: gives way {np.linalg.norm(shift, axis=1).max() * 1000:.0f} mm, left {max(left - gap, 0) * 1000:.1f} mm, hides {hidden[0].mean():.0%}', flush=True)
     return Cover(name, shift[inner.weld], hidden)
 
 
