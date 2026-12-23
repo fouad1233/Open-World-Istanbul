@@ -2,7 +2,7 @@ import type { ModelBuilderApi, Vec2 } from '@contracts';
 import type { PropSet } from '../types.ts';
 import { CLEAR, DRY, GLAZE, SATIN, ball, far, flakes, onDisc, pick, TAU } from './shapes.ts';
 
-const CHINA = '#f7f5ef', TEA = '#8f2204';
+const CHINA = '#f7f5ef', TEA = '#9a2a00';
 
 /** Round plate; `line` = colour of the painted ring. Food starts at `PLATE_Y`. */
 export function plate(b: ModelBuilderApi, r = 0.13, o: { color?: string; line?: string } = {}): void {

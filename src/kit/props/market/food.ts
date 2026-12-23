@@ -4,7 +4,7 @@ import { DRY, GLAZE, SATIN, TAU, ball, flakes, lump, onDisc, skin } from './shap
 
 /** Colours of things to eat, sRGB. Everything warm and saturated: grey food does not look tasty. */
 export const FOOD = {
-  crust: '#b5651d', crustDark: '#8a4513', bread: '#d99b4e', crumb: '#f3dfb4', sesame: '#f2ddac', meat: '#7a3b1c', meatRed: '#8f3a1c', rice: '#fdf8e8',
+  crust: '#c06c12', crustDark: '#8a4513', bread: '#dd983c', crumb: '#f3dfb4', sesame: '#f2ddac', meat: '#7c380c', meatRed: '#923608', rice: '#fdf8e8',
   tomato: '#d3230f', pepper: '#3f8f22', green: '#3f8a2a', cucumber: '#a9cf6d', onion: '#f1e4ee', sumac: '#7e1b2e', yolk: '#f9a810', cheese: '#fff6dc',
   butter: '#f7cf55', honey: '#d98508', pistachio: '#86a82e', syrup: '#c9781c', yoghurt: '#fffdf6', lemon: '#f6d21f', olive: '#2a1f2b', oliveGreen: '#7c8a2c', chocolate: '#4a2513',
 } as const;
@@ -128,7 +128,7 @@ export function kofte(b: ModelBuilderApi, o: { x?: number; z?: number; ry?: numb
 
 /** Thin slices of döner in a heap, about 2 r wide. */
 export function donerMeat(b: ModelBuilderApi, r = 0.06, h = 0.02): void {
-  b.mat(SATIN, '#6e3216'); lump(b, 2 * r, h * 0.8, 2 * r, { rough: 0.14, seg: 11, rings: 3 });
+  b.mat(SATIN, '#6c2e0a'); lump(b, 2 * r, h * 0.8, 2 * r, { rough: 0.14, seg: 11, rings: 3 });
   if (!b.detail) return;
   for (const [color, n] of [['#7a3a1b', 24], ['#9a5228', 20], ['#4f2110', 12]] as const) {
     b.mat(SATIN, color);
@@ -176,9 +176,9 @@ export function flatBread(b: ModelBuilderApi, w: number, d: number, o: { fold?: 
 /** Lahmacun, 24 cm: thin dough, red mince, herbs. */
 export function lahmacun(b: ModelBuilderApi, r = 0.115): void {
   b.mat(DRY, FOOD.bread).lathe([[r * 0.7, 0], [r, 0.002], [r * 1.01, 0.006], [r * 0.955, 0.0075], [r * 0.93, 0.005]], { segments: 26, caps: false });
-  b.mat(SATIN, '#a93a12').cylinder(r * 0.945, 0.001, { y: 0.0045, segments: 26 });
+  b.mat(SATIN, '#ad3404').cylinder(r * 0.945, 0.001, { y: 0.0045, segments: 26 });
   if (!b.detail) return;
-  for (const [mat, color, n, s] of [[SATIN, '#7d2c12', 120, 0.011], [SATIN, '#c94a1a', 70, 0.012], [DRY, FOOD.green, 46, 0.008], [SATIN, FOOD.tomato, 26, 0.009]] as const) { b.mat(mat, color); flakes(b, n, s, onDisc(b, r * 0.9, 0.0072), { slim: 0.75, tilt: 0.35 }); }
+  for (const [mat, color, n, s] of [[SATIN, '#7c2606', 120, 0.011], [SATIN, '#d04a0a', 70, 0.012], [DRY, FOOD.green, 46, 0.008], [SATIN, FOOD.tomato, 26, 0.009]] as const) { b.mat(mat, color); flakes(b, n, s, onDisc(b, r * 0.9, 0.0072), { slim: 0.75, tilt: 0.35 }); }
   b.mat(DRY, FOOD.crustDark); flakes(b, 22, 0.012, () => { const a = b.random(0, TAU); return [r * 0.975 * Math.cos(a), 0.0082, r * 0.975 * Math.sin(a)]; }, { slim: 0.5, tilt: 0.1 });
 }
 
@@ -189,7 +189,7 @@ export function pide(b: ModelBuilderApi, filling: 'cheese' | 'egg' | 'mince' = '
     b.mat(SATIN, FOOD.crust);
     skin(b, b.detail ? 7 : 4, b.detail ? 14 : 5, (u, v) => { const f = -u * TAU, z = half(v), t = 0.012 * (0.6 + 0.4 * Math.sin(v * Math.PI)); return [(v - 0.5) * w, t * 0.8 + t * 0.8 * Math.sin(f), s * Math.max(0, z - 0.008) + t * Math.cos(f)]; }, true);
   }
-  const fill = filling === 'mince' ? '#8a3a18' : '#f4bf4a';
+  const fill = filling === 'mince' ? '#8a3a18' : '#f8bc2c';
   b.mat(SATIN, fill);
   skin(b, 4, b.detail ? 14 : 5, (u, v) => [(v - 0.5) * w * 0.96, 0.009 + 0.004 * Math.sin(u * Math.PI), (u - 0.5) * 2 * half(v) * 0.95]);
   if (!b.detail) return;
@@ -215,8 +215,8 @@ export function baklava(b: ModelBuilderApi, n = 5, o: { cols?: number; kind?: 'd
       }
       const cut = (k: number): Vec2[] => [[-s * k, 0], [0, -s * 0.62 * k], [s * k, 0], [0, s * 0.62 * k]];
       if (!b.detail) { b.mat(SATIN, FOOD.syrup).extrude(cut(1), 0.024); return; }
-      b.mat(SATIN, '#a35a12').extrude(cut(1), 0.0085).mat(SATIN, '#7f9a2c').extrude(cut(0.985), 0.004, { y: 0.0085 });
-      for (let k = 0; k < 3; k++) b.mat(SATIN, ['#d08a26', '#b8690f', '#e0a23a'][k]!).extrude(cut(1 - k * 0.015), 0.0036, { y: 0.0125 + k * 0.0036, taper: k === 2 ? 0.92 : 1 });
+      b.mat(SATIN, '#a85804').extrude(cut(1), 0.0085).mat(SATIN, '#7f9a2c').extrude(cut(0.985), 0.004, { y: 0.0085 });
+      for (let k = 0; k < 3; k++) b.mat(SATIN, ['#d98a10', '#bc6804', '#e8a320'][k]!).extrude(cut(1 - k * 0.015), 0.0036, { y: 0.0125 + k * 0.0036, taper: k === 2 ? 0.92 : 1 });
     });
   }
   if (!b.detail) return;
@@ -226,10 +226,10 @@ export function baklava(b: ModelBuilderApi, n = 5, o: { cols?: number; kind?: 'd
 
 /** Künefe: round, orange-brown threads in syrup, pistachio in the middle. */
 export function kunefe(b: ModelBuilderApi, r = 0.075): void {
-  b.mat(SATIN, '#c8650f').cylinder(r, 0.016, { top: r * 0.97, segments: 24 });
+  b.mat(SATIN, '#d06604').cylinder(r, 0.016, { top: r * 0.97, segments: 24 });
   if (!b.detail) return;
   const on = onDisc(b, r * 0.94, 0.0168);
-  b.mat(SATIN, '#e8942a'); flakes(b, 130, 0.022, on, { slim: 0.09, tilt: 0.14 });
+  b.mat(SATIN, '#f0951a'); flakes(b, 130, 0.022, on, { slim: 0.09, tilt: 0.14 });
   b.mat(SATIN, '#8f3f08'); flakes(b, 60, 0.02, on, { slim: 0.1, tilt: 0.14 });
   b.mat(DRY, '#7fa324'); flakes(b, 90, 0.006, onDisc(b, r * 0.45, () => b.random(0.0172, 0.021)), { slim: 0.8, tilt: 0.6 });
 }
@@ -314,11 +314,11 @@ export function borek(b: ModelBuilderApi, w = 0.1, d = 0.08): void {
 export function donerCone(b: ModelBuilderApi, h = 0.62, r = 0.17): void {
   const nu = b.detail ? 20 : 9, nv = b.detail ? 14 : 3, rad = (v: number, f: number): number => r * (0.42 + 0.58 * v ** 0.6) * (v > 0.94 ? 0.86 : 1) * (1 + (b.detail ? 0.035 * Math.sin(v * 58) + 0.03 * Math.sin(f * 3 + v * 6) : 0));
   const at = (u: number, v: number, k = 1): Vec3 => { const f = u * TAU, q = rad(1 - v, f) * k; return [q * Math.cos(f), h * (1 - v) + 0.06, q * Math.sin(f)]; };
-  b.mat(SATIN, '#7c3c1a'); skin(b, nu, nv, (u, v) => at(u, v), true);
+  b.mat(SATIN, '#7e3a0c'); skin(b, nu, nv, (u, v) => at(u, v), true);
   b.mat(SATIN, '#c08a5c').cylinder(r * 0.87, 0.012, { y: h + 0.052, segments: 16 }).cylinder(r * 0.42, 0.012, { y: 0.05, segments: 12 });
   b.mat('steel').cylinder(0.007, h + 0.2, { segments: 6 });
   if (!b.detail) return;
-  for (const [color, n] of [['#a5602c', 90], ['#4c1f0c', 70], ['#c07a3a', 36]] as const) {
+  for (const [color, n] of [['#ab5e18', 90], ['#4c1f0c', 70], ['#c07a3a', 36]] as const) {
     b.mat(SATIN, color);
     flakes(b, n, 0.05, () => { const u = b.random(), v = b.random(0.03, 0.97), p = at(u, v, 1.012); return [...p, p[0] * 9, 0.3, p[2] * 9] as [number, number, number, number, number, number]; }, { slim: 0.32, tilt: 0.12 });
   }
