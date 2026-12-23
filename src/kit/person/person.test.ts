@@ -86,6 +86,18 @@ describe('BodyBuilder', () => {
 });
 
 describe('looks', () => {
+  it('hides and pulls in what lies below another layer', () => {
+    const look = (top: 'tshirt' | 'coat'): CharacterLook => person({ sex: 'female', top: [top, '#888888'], bottom: ['long-skirt', '#333333'] });
+    const skirt = asset.parts.get('long_skirt')!, hidden = (outer: string): number => {
+      const bit = 1 << skirt.under.findIndex((u) => u.outer === outer);
+      return skirt.levels[0]!.zones.reduce((n, [, covers, triangles]) => n + (covers & bit ? triangles : 0), 0);
+    };
+    expect(hidden('coat')).toBeGreaterThan(hidden('tshirt'));
+    expect(hidden('coat')).toBeLessThan(skirt.levels[0]!.index.length / 3);
+    for (const { shift } of skirt.under) if (shift) expect(Math.max(...shift.map(Math.abs))).toBeLessThan(0.2);
+    expect(builder.build(look('coat'), 0).key).not.toBe(builder.build(look('tshirt'), 0).key);
+  });
+
   it('gives different faces to different people and the same face to the same person', () => {
     const a = faceOf(asset.morphs, person({}), 1), b = faceOf(asset.morphs, person({}), 2);
     expect(a).toEqual(faceOf(asset.morphs, person({ top: ['robe', '#000000'] }), 1));

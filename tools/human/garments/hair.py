@@ -115,7 +115,7 @@ def short(sex: str) -> Piece:
     top = s.x[(h.local(s.x)[:, 1] > 0.08)]
     front = top[h.local(top)[:, 2] < 0.012]
     roots = np.concatenate([front[rng.choice(len(front), 16)], top[rng.choice(len(top), 26)]])
-    s = s.add(_locks(h, s, roots, lambda p: np.stack([0.75 + 0 * p[:, 0], 0.25 + 0 * p[:, 0], 0.55 + 0 * p[:, 0]], 1), 0.042, 0.0065, 0.004, 1))
+    s = s.add(_locks(h, s, roots, lambda p: np.stack([0.75 + 0 * p[:, 0], 0.25 + 0 * p[:, 0], 0.55 + 0 * p[:, 0]], 1), 0.03, 0.0055, 0.0025, 1))
     return _crown_zone(h, s)
 
 
@@ -127,7 +127,7 @@ def crop(sex: str) -> Piece:
     top = s.x[(h.local(s.x)[:, 1] > 0.078)]
     front = top[h.local(top)[:, 2] < 0.004]
     roots = np.concatenate([front[rng.choice(len(front), 24)], top[rng.choice(len(top), 24)]])
-    s = s.add(_locks(h, s, roots, lambda p: np.stack([(p[:, 0] - h.eye[0]) * 3, -0.35 + 0 * p[:, 0], -1 + 0 * p[:, 0]], 1), 0.028, 0.006, 0.004, 2))
+    s = s.add(_locks(h, s, roots, lambda p: np.stack([(p[:, 0] - h.eye[0]) * 3, -0.35 + 0 * p[:, 0], -1 + 0 * p[:, 0]], 1), 0.02, 0.005, 0.0025, 2))
     return _crown_zone(h, s)
 
 

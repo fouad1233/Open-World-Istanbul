@@ -23,4 +23,4 @@ flowchart LR
 | `hats.py` | cap, beanie, flat_cap, fez, helmet, police_cap, captain, chef, sun_hat, hard_hat |
 | `extras.py` | sneakers, dress_shoes, glasses, backpack |
 
-Zones mark triangles that disappear when something covers them: shirt 1 under a vest, 2 behind an apron; bottoms 1 under an untucked top; hair 1 under a hat; glasses 4 = lenses, only for sunglasses.
+Zones mark triangles that disappear when something covers them: shirt 1 under a vest, 2 behind an apron; 3 = collars and lapels; hair 1 under a hat; glasses 4 = lenses, only for sunglasses.

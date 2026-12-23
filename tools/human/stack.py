@@ -115,7 +115,7 @@ def _cover(name: str, outer: Part, inner: Part) -> Cover:
     arm_out = outer.data['w'][:, ARMS].sum(1)[t_out].mean(1)
     # How far below and above a point the outer layer is looked for.
     deep, high = (0.12 if wide else 0.02 if scarf or inner.name in SKIN else 0.04), (0.16 if wide or scarf else 0.09)
-    n, gap = len(inner.source), 0.018 if wide else GAP
+    n, gap = len(inner.source), 0.03 if wide else GAP
     shift, hidden, left = np.zeros((n, 3)), [np.ones(len(t), bool) for t in inner.levels], 0.0
     for step in range(3):
         need, way = np.zeros(n), np.zeros((n, 3))

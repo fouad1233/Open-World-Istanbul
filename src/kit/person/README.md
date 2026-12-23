@@ -42,7 +42,7 @@ const { mesh, bones } = createPerson(look, shape);     // or: a ready SkinnedMes
 - **Pose.** The mesh is bound with the arms 35 degrees off the body. `inverseBind` leads to the canonical pose, so rotations of `motion/` apply as they are: skin matrix = bone in model space × inverse bind.
 - **Height.** A shape has the natural height of its body (`shape.height`). Scale the figure by `look.height / shape.height`; two people of different height share a geometry.
 - **Colours never change geometry.** Clothes of another colour = another palette row, same shape. In a crowd `row` is an instanced attribute.
-- **What is covered is not drawn.** Skin under cloth does not exist, a shirt loses its back below a vest: nothing can poke through.
+- **What is covered is not drawn, and gives way.** Every part knows what may be worn over it (`PartAsset.under`): triangles that nobody sees are left out, and the rest moves inwards, a skirt below a coat by up to 8 cm. `tools/human/stack.py` finds both. A new pair of layers needs an entry in its table `UNDER`.
 - **Level 2** has one face per sex and age, no glasses and no moustache.
 - `forgetPerson(shape)` frees a shape. The builder itself never forgets.
 
@@ -53,4 +53,4 @@ npm run -s shot -- page src/kit/person/dev/people.html --query "set=street&turn=
 npm run -s shot -- page src/kit/person/dev/people.html --query "set=faces&close=1&light=evening" --size 1800x1200 -o /tmp/faces.png
 ```
 
-Skin that shines through cloth: fix the garment in `tools/human` (`fit.py`), not here. A person in one flat colour: the pictures of `layers.ts` did not load.
+Skin or an inner layer that shines through cloth: fix the garment (`fit.py`) or the pair (`stack.py`) in `tools/human`, not here. A person in one flat colour: the pictures of `layers.ts` did not load.

@@ -16,7 +16,8 @@ flowchart LR
   K --> L
   L --> B[bake.py + paint.py<br/>folds, seams, buttons]
   K --> C[face.py<br/>brows, lips, beard, wrinkles]
-  B & C & L --> O[pack.py]
+  L --> ST[stack.py<br/>what is worn over what]
+  B & C & L & ST --> O[pack.py]
   O --> P[(public/characters)]
 ```
 
@@ -36,6 +37,7 @@ flowchart LR
 | `occlusion.py` | Sky visibility per vertex: shade under collars, arms, chins |
 | `bake.py`, `paint.py` | Relief of the detailed mesh as a texture tile; stitches, plackets, buttons, zips, stripes |
 | `face.py` | Young face, old face and their masks |
+| `stack.py` | For every pair of layers: hidden triangles and how far the inner one gives way, cached per pair |
 | `parts.py` | Table of all parts: triangles per level, tile size, fit |
 | `pack.py` | The file format; `src/kit/person/asset.ts` reads it |
 
