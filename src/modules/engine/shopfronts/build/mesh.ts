@@ -1,4 +1,4 @@
-import type { MeshData } from '@contracts';
+import type { MeshData, Vec3 } from '@contracts';
 import type { SolidArrays } from '@contracts/ext/buildings.ts';
 import { MATERIALS } from '@kit/materials/table.ts';
 import { rightOf } from '../street/assign.ts';
@@ -73,6 +73,12 @@ export class FrontMesh {
       this.#mat.push(m.materials[i]!);
     }
     for (const i of m.indices) this.#idx.push(i + base);
+  }
+
+  /** Where `stamp` puts one point of the model. */
+  stamped([px, py, pz]: Vec3, u: number, d: number, y: number, turn: number, scale: number): Vec3 {
+    const [x, , z] = this.point(u, 0, d), yaw = Math.atan2(-this.#nx, -this.#nz) + turn, c = Math.cos(yaw) * scale, s = Math.sin(yaw) * scale;
+    return [x + px * c + pz * s, y + py * scale, z + pz * c - px * s];
   }
 
   done(): SolidArrays | null {

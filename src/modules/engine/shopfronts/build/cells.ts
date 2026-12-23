@@ -19,14 +19,14 @@ const LIVELY: Readonly<Record<string, number>> = { bazaar: 0.8, night: 1, touris
 /** Share of the shops that hang a sign across a narrow lane. */
 const LANES: Readonly<Record<string, number>> = { night: 0.2, market: 0.12, bazaar: 0.08, tourist: 0.05 };
 
-/** Metres to the house across, 0 where the street is wide or there is none. */
+/** Metres to the house across, Infinity where none stands within 9 m. */
 function laneAcross(tile: TileData, at: (u: number, d: number) => readonly [number, number]): number {
   for (let d = 1.5; d < 9; d += 0.5) {
     const [x, z] = at(0, d);
-    if (x < 0 || z < 0 || x >= TILE_SIZE || z >= TILE_SIZE) return 0;
-    if (GROUND[tile.ground[Math.floor(z) * TILE_SIZE + Math.floor(x)]!]!.id === 'building') return d < 3.5 ? 0 : d + 0.4;
+    if (x < 0 || z < 0 || x >= TILE_SIZE || z >= TILE_SIZE) return Infinity;
+    if (GROUND[tile.ground[Math.floor(z) * TILE_SIZE + Math.floor(x)]!]!.id === 'building') return d + 0.4;
   }
-  return 0;
+  return Infinity;
 }
 
 const recent = new Map<string, Shop[]>();
@@ -74,9 +74,9 @@ export function buildCell(tile: TileData, input: ShopfrontInput & { cell: number
     };
     let room = 0;
     while (room < 2.6 && ground(0, room + 0.4) !== null) room += 0.4;
-    const quarter = quarterOf(place);
-    hangSigns(solid, signs, leds, shop, all[i + 1], reach, room, LIVELY[quarter] ?? 0.35, hash2(shop.seed, 50, 71) < (LANES[quarter] ?? 0) ? laneAcross(tile, at) : 0);
-    if (goods.triangles < GOODS_TRIANGLES) putGoods(goods, bodies, shop, ground);
+    const quarter = quarterOf(place), across = laneAcross(tile, at), spans = across > 3.5 && across < 9.5 && hash2(shop.seed, 50, 71) < (LANES[quarter] ?? 0);
+    hangSigns(solid, signs, leds, shop, all[i + 1], reach, room, LIVELY[quarter] ?? 0.35, spans ? across : 0);
+    if (goods.triangles < GOODS_TRIANGLES) putGoods(goods, bodies, signs, shop, across, ground);
     if (shop.trade !== 'vacant' && shop.span > 0) {
       const [x, y, z] = solid.point(shop.door * 0.4, l.glass - 0.15, 0.75);
       lamps.push({ x, y, z, color: hash2(shop.seed, 5, 3) < 0.5 ? '#ffdcae' : '#e9f0ff', opens: shop.opens, closes: shop.closes, rank: hash2(shop.seed, 9, 9) });

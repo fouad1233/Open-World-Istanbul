@@ -1,5 +1,5 @@
 /** What the shopkeeper carries out in the morning: crates, sacks, racks, stools. */
-import type { ColliderShape, MeshData, ModelBuilderApi } from '@contracts';
+import type { ColliderShape, MeshData, ModelBuilderApi, ModelSign, Vec3 } from '@contracts';
 import { hash2 } from '@core/math/rng.ts';
 import { buildModel } from '@kit/model/index.ts';
 import { prop } from '@kit/props/index.ts';
@@ -8,20 +8,23 @@ import type { Goods } from '../street/trades.ts';
 import type { FrontMesh } from './mesh.ts';
 
 type Draw = (b: ModelBuilderApi) => void;
-const parts = new Map<string, MeshData[]>();
+interface Part { meshes: MeshData[]; signs: ModelSign[] }
+const parts = new Map<string, Part>();
+/** Metres of free street a shop needs in front of it to put something out. */
+const PASSAGE = 5;
 
 /** Built once per worker, then only copied. */
-function model(id: string, draw: Draw, lod: 0 | 1 = 0): MeshData[] {
+function model(id: string, draw: Draw, lod: 0 | 1 = 0): Part {
   let found = parts.get(id);
   if (!found) {
-    const { nodes } = buildModel(draw as never, { lod });
-    parts.set(id, (found = nodes.flatMap((n) => (n.meshes.solid ? [n.meshes.solid] : []))));
+    const { nodes, signs } = buildModel(draw as never, { lod });
+    parts.set(id, (found = { meshes: nodes.flatMap((n) => (n.meshes.solid ? [n.meshes.solid] : [])), signs }));
   }
   return found;
 }
 
 /** A prop of the kit in few triangles. */
-const kit = (id: string, lod: 0 | 1 = 1, seed = 1): MeshData[] => model(`${id}.${lod}.${seed}`, (b) => prop(id).build(b, { seed }), lod);
+const kit = (id: string, lod: 0 | 1 = 1, seed = 1): Part => model(`${id}.${lod}.${seed}`, (b) => prop(id).build(b, { seed }), lod);
 
 const FRUIT: ReadonlyArray<readonly [name: string, color: string, radius: number, long?: number]> = [
   ['tomato', '#d3311f', 0.045], ['lemon', '#f2cf2e', 0.042, 1.3], ['orange', '#f08a1c', 0.05], ['aubergine', '#33193f', 0.042, 2.4], ['green-apple', '#8fbf3a', 0.047], ['pepper', '#3f8a2b', 0.035, 2.4], ['pomegranate', '#b02a3a', 0.055], ['potato', '#b8935a', 0.048, 1.4],
@@ -84,10 +87,10 @@ const trays: Draw = (b) => {
   });
 };
 
-interface Item { parts: MeshData[]; u: number; d: number; turn?: number; lift?: number; scale?: number }
+interface Item { part: Part; u: number; d: number; turn?: number; lift?: number; scale?: number }
 
 function pile(kind: Goods, shop: Shop, r: (k: number) => number): { items: Item[]; body?: readonly [width: number, height: number, depth: number, d: number, u: number] } {
-  const away = shop.door > 0 ? -1 : 1, half = shop.slot.width / 2, mid = away * Math.max(0.3, half - 0.95), items: Item[] = [], put = (parts: MeshData[], u: number, d: number, turn = 0, lift = 0, scale = 1): void => void items.push({ parts, u, d, turn, lift, scale });
+  const away = shop.door > 0 ? -1 : 1, half = shop.slot.width / 2, mid = away * Math.max(0.3, half - 0.95), items: Item[] = [], put = (part: Part, u: number, d: number, turn = 0, lift = 0, scale = 1): void => void items.push({ part, u, d, turn, lift, scale });
   switch (kind) {
     case 'fruit': {
       put(model('bench', bench), mid, 0.6);
@@ -127,16 +130,20 @@ function pile(kind: Goods, shop: Shop, r: (k: number) => number): { items: Item[
   }
 }
 
-/** `ground(u, d)` = height of a pavement one can put things on, or null. */
-export function putGoods(mesh: FrontMesh, bodies: ColliderShape[], shop: Shop, ground: (u: number, d: number) => number | null): void {
+/** `ground(u, d)` = height of a pavement one can put things on, or null; `free` = metres to the house across. */
+export function putGoods(mesh: FrontMesh, bodies: ColliderShape[], signs: ModelSign[], shop: Shop, free: number, ground: (u: number, d: number) => number | null): void {
   const kind = shop.look.goods;
-  if (!kind || kind === 'nothing' || shop.trade === 'vacant') return;
+  if (!kind || kind === 'nothing' || shop.trade === 'vacant' || free < PASSAGE) return;
   const { items, body } = pile(kind, shop, (k) => hash2(shop.seed, k, 97));
   if (!items.length || items.some((i) => ground(i.u, i.d + 0.35) === null)) return;
   mesh.at(shop.slot);
   // One level for a whole pile, otherwise crates leave their bench on a slope.
   const y = Math.min(...items.map((i) => ground(i.u, i.d)!));
-  for (const { parts, u, d, turn = 0, lift = 0, scale = 1 } of items) for (const m of parts) mesh.stamp(m, u, d, y + lift, turn, scale);
+  for (const { part, u, d, turn = 0, lift = 0, scale = 1 } of items) {
+    for (const m of part.meshes) mesh.stamp(m, u, d, y + lift, turn, scale);
+    // Price tags and the menu of the day.
+    for (const sign of part.signs) signs.push({ ...sign, corners: sign.corners.map((c) => mesh.stamped(c, u, d, y + lift, turn, scale)) as [Vec3, Vec3, Vec3, Vec3] });
+  }
   if (!body) return;
   const [w, h, depth, d, u] = body, [x, , z] = mesh.point(u, 0, d);
   bodies.push({ shape: 'box', center: [x, y + h / 2, z], halfExtents: [w / 2, h / 2, depth / 2], rotation: [0, shop.slot.yaw, 0] });
