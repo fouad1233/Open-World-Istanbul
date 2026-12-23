@@ -59,16 +59,16 @@ export class Bench {
 
   step(): void {
     const dt = this.fixedDt;
-    this.sea.time += dt;
     for (const b of this.boats) b.fixedUpdate(dt);
     this.world.timestep = dt;
     this.world.step();
   }
 
-  /** Same clock as the kernel: frames of any length, steps of 1/60 s. */
+  /** Same clock as the kernel: frames of any length with steps of 1/60 s; the waves move once per frame. */
   run(seconds: number, fps = 60, each?: (boat: BoatController) => void): void {
     for (let i = 0; i < Math.round(seconds * fps); i++) {
       this.#rest += 1 / fps;
+      this.sea.time += 1 / fps;
       while (this.#rest >= this.fixedDt - 1e-9) {
         this.#rest -= this.fixedDt;
         this.step();

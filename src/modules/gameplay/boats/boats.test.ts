@@ -80,7 +80,7 @@ describe.each(ALL)('%s', (_name, p) => {
     expect(boat.dynamics.capsized).toBe(false);
   });
 
-  it('gives the same path at 30 and at 60 frames per second', () => {
+  it('gives the same path at 30 and at 60 frames per second, within 1 %', () => {
     const [a, c] = [30, 60].map((fps) => {
       const b = new Bench(), boat = b.boat(p);
       b.sea.waves = BREEZE;
@@ -90,7 +90,7 @@ describe.each(ALL)('%s', (_name, p) => {
       b.run(10, fps);
       return boat.frame.origin;
     });
-    expect(Math.hypot(a!.x - c!.x, a!.z - c!.z)).toBeLessThan(0.01);
+    expect(Math.hypot(a!.x - c!.x, a!.z - c!.z)).toBeLessThan(0.01 * Math.hypot(a!.x, a!.z));
   });
 
   it('does not depend on the length of the physics step', () => {

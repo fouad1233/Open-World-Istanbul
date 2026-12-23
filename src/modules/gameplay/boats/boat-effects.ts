@@ -27,7 +27,7 @@ export class BoatEffects {
       at.y = water.heightAt(at.x, at.z) + y;
       return at;
     };
-    if (v > 0.4) water.addWake(id, place(0, 0, Math.sign(speed) * 0.45 * length), yaw, speed, beam);
+    if (v > 0.4) water.addWake(id, place(0, 0, 0), yaw, speed, beam);
 
     if (!vfx) return;
     const rate = near ? clamp((v - SPRAY_SPEED) / 12, 0, 1) : 0;
