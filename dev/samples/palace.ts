@@ -62,6 +62,9 @@ export function pavilions(b: ModelBuilderApi): void {
 }
 /** A quay with palace, garden, fence, gate and lamps: how the parts work together. */
 export function postcard(b: ModelBuilderApi): void {
+  b.at(0, 1.9, 0, () => quay(b));
+}
+function quay(b: ModelBuilderApi): void {
   b.at(0, 0, 0, () => p.seafrontPalace(b, p.SEAFRONTS.beylerbeyi));
   b.mat('paving-slab', '#cfc6b2').box(130, 0.6, 14, { y: -0.6, z: -29, skip: 'b' }).mat('gravel', '#d5c8ab').box(130, 0.5, 70, { y: -0.52, z: 13, skip: 'b' });
   b.mat('kerb').box(130, 2.2, 0.8, { y: -2.2, z: -36.3 }).mat('glass-dark', '#2f5a66').box(400, 0.1, 160, { y: -1.7, z: -116, skip: 'b' });
