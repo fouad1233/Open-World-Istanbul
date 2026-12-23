@@ -39,7 +39,6 @@ export function doorMirror(b: ModelBuilderApi, p: Panels, style: MirrorStyle = '
       pod(d, [{ at: 0.045, w: w * 0.99, h: h * 0.98, n: 4 }, { at: 0.041, w: w * 0.9, h: h * 0.88, n: 4 }], { segments: 16, open: true });
       d.mat('chrome');
       pod(d, [{ at: 0.028, w: w * 0.9, h: h * 0.88, n: 4 }, { at: 0.036, w: w * 0.9, h: h * 0.88, n: 4 }], { segments: 16 });
-      if (!sport) d.mat('indicator').box(w * 0.5, 0.008, 0.012, { x: w * 0.18, y: 0.004, z: -0.062, ry: -0.4 });
     });
   });
 }

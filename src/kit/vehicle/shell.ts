@@ -150,8 +150,9 @@ export abstract class Wall<C extends Column = Column> implements Surface {
   }
 
   lines(step: number): { u: number[]; v: number[] } {
-    const v = spread([0, this.vEdge], step * 0.85, this.creases.v);
-    const n = step < 0.2 ? 4 : step < 0.6 ? 2 : 1;
+    const far = step > 0.6;
+    const v = spread([0, this.vEdge], step * 0.85, far ? [] : this.creases.v);
+    const n = step < 0.2 ? 4 : far ? 1 : 2;
     for (let k = 1; k <= n; k++) v.push(lerp(this.vEdge, this.vRim, k / n));
     return { u: this.plan.lines(step), v };
   }

@@ -6,7 +6,7 @@ import { clipHalf, clipRect, cutRegion } from './region.ts';
 import { bead, insetLoop, onSurface, panelEdge, skin } from './surface.ts';
 
 /** Half of the gap between two panels. */
-const GAP = 0.003;
+const GAP = 0.0038;
 
 /** A movable part at LOD 0, plain geometry further away. Everything is drawn in model coordinates. */
 export function part(b: ModelBuilderApi, name: string, pivot: Vec3, fn: (b: ModelBuilderApi) => void): void {
@@ -56,7 +56,7 @@ export function doors(b: ModelBuilderApi, p: Panels, opts: DoorOptions = {}): vo
           pillarStrip(c, p, row, frame);
         }
         c.mat(...CLEAR_GLASS);
-        skin(c, glass, pane, { offset: -0.006, step: 0.16 });
+        skin(c, glass, pane, { offset: -0.0045, step: 0.16 });
         c.mat('black').ao(1);
         screenBorder(c, glass, pane, 0.012);
         if (plan.glassTrim) {
@@ -72,7 +72,7 @@ export function doors(b: ModelBuilderApi, p: Panels, opts: DoorOptions = {}): vo
 
 /** Black film over the frame beside the centre pillar. */
 function pillarStrip(b: ModelBuilderApi, p: Panels, row: number, frame: readonly Vec2[]): void {
-  const g = p.car.glass, top = g.vEdge * p.plan.glassBand[1] + 0.004, w = 0.03;
+  const g = p.car.glass, top = g.vEdge * p.plan.glassBand[1] + 0.004, w = 0.034;
   const draw = (u0: number, u1: number): void => skin(b, g, clipRect(frame, u0, u1, 0, top), { offset: 0.0015, step: 0.2 });
   if (row < p.plan.doors.length - 2) {
     const u = g.uFoot(p.plan.doors[row + 1]!);
@@ -207,8 +207,8 @@ export function boot(b: ModelBuilderApi, p: Panels, openings: readonly Opening[]
     extra?.(n);
   });
   b.at({}, (c) => {
-    const floor = plan.bootSill - 0.12, z1 = car.tailAt(plan.bootSill) - 0.06, z0 = front + (hatch ? -0.55 : 0);
-    c.mat('carpet', '#242425').ao(0.35).box(plan.bootWidth * 1.9, 0.02, z1 - z0, { y: floor, z: (z0 + z1) / 2 });
+    const floor = plan.bootSill - 0.12, z1 = car.tailAt(plan.bootSill) - 0.24, z0 = front + (hatch ? -0.55 : 0);
+    c.mat('carpet', '#242425').ao(0.35).box(plan.bootWidth * 1.75, 0.02, z1 - z0, { y: floor, z: (z0 + z1) / 2 });
     if (!hatch) c.box(plan.bootWidth * 2, deck.height(0, front) - floor - 0.05, 0.02, { y: floor, z: z0 });
   });
 }

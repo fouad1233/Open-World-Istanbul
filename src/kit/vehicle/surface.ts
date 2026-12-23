@@ -2,7 +2,7 @@
 import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
 import { signedArea } from '../model/geometry2d.ts';
 import { cross, dot, normalize } from '../model/helpers.ts';
-import { clamp } from './curve.ts';
+import { clamp, densify } from './curve.ts';
 import { slice, type Region } from './region.ts';
 
 /**
@@ -37,7 +37,7 @@ export interface SkinOptions {
   offset?: number | ((u: number, v: number) => number);
   /** Shows the inner side: linings, door cards. */
   inside?: boolean;
-  /** Grid size in metres. Default 0.09 near, coarser far away. */
+  /** Grid size in metres. Default 0.1 near, coarser far away. */
   step?: number;
   /** Metres of texture per metre. */
   uv?: number;
@@ -85,7 +85,7 @@ export function skin(b: ModelBuilderApi, s: Surface, region: Region, opts: SkinO
 
 /** Grid size for the level of detail. */
 export function gridStep(b: ModelBuilderApi, step?: number): number {
-  return b.lod === 0 ? (step ?? 0.09) : b.lod === 1 ? Math.max(step ?? 0, 0.3) : Math.max(step ?? 0, 0.9);
+  return b.lod === 0 ? (step ?? 0.1) : b.lod === 1 ? Math.max(step ?? 0, 0.3) : Math.max(step ?? 0, 0.9);
 }
 
 export interface BeadOptions {
@@ -155,7 +155,7 @@ export function seam(b: ModelBuilderApi, s: Surface, path: readonly Vec2[], opts
   const w = (opts.width ?? 0.005) / 2;
   b.at({}, (c) => {
     c.mat('black').ao(0.35);
-    bead(c, s, path, [[-w, 0], [w, 0]], { closed: false, offset: 0.0012, ...opts });
+    bead(c, s, densify(path, 0.07, opts.closed ?? false), [[-w, 0], [w, 0]], { closed: false, offset: 0.0012, ...opts });
   });
 }
 

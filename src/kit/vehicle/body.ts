@@ -46,7 +46,7 @@ export interface PanelPlan {
 export type Opening = readonly Vec2[];
 
 export const CLOSED_GLASS = ['window', '#10151a'] as const;
-export const CLEAR_GLASS = ['glass', '#7f98a2'] as const;
+export const CLEAR_GLASS = ['glass', '#3c494f'] as const;
 
 /** Wall height fraction to v. */
 export const vAt = (car: CarBody, f: number): number => f * car.wall.vEdge / 0.93;
@@ -225,11 +225,15 @@ export class Panels {
   bonnetLoop(): Vec2[] {
     const { car, plan } = this, g = car.glass;
     const lead = 0.028, w = plan.bonnetWidth;
-    const front = this.rim(0, car.wall.plan.length * 0.4).filter((p) => p[0] < w && p[1] < car.shape.frontAxle + 0.4).map(([x, z]) => [x, z + lead] as Vec2);
-    const back = this.foot(0, g.plan.length * 0.4, 0.085).filter((p) => p[0] < w - 0.02);
-    const zf = front[front.length - 1]![1], zb = back[back.length - 1]![1];
-    const flank = Array.from({ length: 9 }, (_, i): Vec2 => [w - 0.05 * (1 - i / 8) ** 2, lerp(zf + 0.02, zb, i / 8)]);
-    return [...front, ...flank, ...back.reverse()].map(([x, z]) => [x < 0.002 ? 0 : x, z]);
+    const back = this.foot(0, g.plan.length * 0.4, 0.085).filter((p) => p[0] < w - 0.02), zb = back[back.length - 1]![1];
+    const zf = car.shape.frontAxle - 0.6;
+    /** Side edge: a little narrower at the front. */
+    const flank = (z: number): number => w - 0.06 * Math.max(0, (zb - z) / (zb - zf)) ** 2;
+    const front = this.rim(0, car.wall.plan.length * 0.4).map(([x, z]): Vec2 => [x, z + lead]).filter(([x, z]) => x < flank(z) - 0.004 && z < zb);
+    const z0 = front[front.length - 1]![1] + 0.012;
+    const side = Array.from({ length: 9 }, (_, i): Vec2 => [flank(lerp(z0, zb, i / 8)), lerp(z0, zb, i / 8)]);
+    const loop = [...front, ...side, ...back.reverse()].map(([x, z]): Vec2 => [x < 0.002 ? 0 : x, z]);
+    return rounded(loop, loop.map((_, i) => (i === front.length ? 0.06 : 0)), { steps: 4 });
   }
 
   /** Black strip with wipers and air inlet between bonnet and windscreen, as (x, z). */
@@ -251,7 +255,8 @@ export class Panels {
   /** Boot lid or tailgate on the tail, in wall coordinates. */
   bootWallLoop(): Vec2[] {
     const { car, plan } = this, S = car.wall.plan.length;
-    const top = car.wall.rear(plan.bootWidth, 9), low = car.wall.rear(plan.bootWidth, plan.bootSill), mid = car.wall.tail(0, plan.bootSill);
+    // One u for the whole side edge, so that lamps can be split along it.
+    const top = car.wall.rear(plan.bootWidth, 9), low = car.wall.tail(S - top[0], plan.bootSill), mid = car.wall.tail(0, plan.bootSill);
     return densify(rounded([[S, car.wall.vRim], [top[0], car.wall.vRim], [low[0], low[1]], [S, mid[1]]], [0, 0, 0.05, 0], { steps: 3 }), 0.1);
   }
 
@@ -304,7 +309,7 @@ export function bodyPanels(b: ModelBuilderApi, p: Panels, openings: readonly Ope
 
     const [paneMat, paneTint] = near ? CLEAR_GLASS : CLOSED_GLASS;
     c.mat(paneMat, paneTint);
-    const inlay = near ? -0.004 : 0;
+    const inlay = near ? -0.0045 : 0;
     skin(c, glass, p.screenLoop(), { offset: inlay, step: 0.16 });
     if (!(hatch && opens)) skin(c, glass, p.backlightLoop(), { offset: inlay, step: 0.16 });
     for (const pane of fixedPanes) skin(c, glass, pane, { offset: inlay, step: 0.16 });
@@ -336,7 +341,7 @@ export function bodyPanels(b: ModelBuilderApi, p: Panels, openings: readonly Ope
 
 /** Dark printed border that hides the glue behind a pane. */
 export function screenBorder(b: ModelBuilderApi, s: Surface, loop: readonly Vec2[], width: number): void {
-  bead(b, s, loop, [[-0.004, 0.003], [0, 0.001], [width, -0.003]], { skip: (q, r) => onCentre(s, q, r) });
+  bead(b, s, loop, [[-0.0015, 0.0005], [0.003, -0.0055], [width, -0.006]], { skip: (q, r) => onCentre(s, q, r) });
 }
 
 /** True for an edge that lies on the symmetry plane. */
@@ -367,7 +372,7 @@ function centrePillars(b: ModelBuilderApi, p: Panels): void {
   for (const z of plan.doors.slice(1, -1)) {
     const u = car.wall.side(z, 9)[0], g = car.glass.uFoot(z), low = car.wall.side(z, p.doorSill(z))[1];
     for (const inside of [false, true]) {
-      b.mat(inside ? 'plastic' : 'paint', inside ? plan.trim : undefined).ao(0.55);
+      b.mat(inside ? 'plastic' : 'black', inside ? plan.trim : undefined).ao(0.55);
       skin(b, car.wall, [[u - 0.07, low], [u + 0.07, low], [u + 0.05, car.wall.vBelt], [u - 0.05, car.wall.vBelt]], { offset: inside ? -0.1 : -0.052, inside, step: 0.25 });
       skin(b, car.glass, [[g - 0.05, 0], [g + 0.05, 0], [g + 0.045, car.glass.vEdge], [g - 0.045, car.glass.vEdge]], { offset: inside ? -0.075 : -0.036, inside, step: 0.25 });
     }

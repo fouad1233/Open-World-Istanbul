@@ -86,7 +86,7 @@ export function headlamps(b: ModelBuilderApi, p: Panels, lamp: LampShape): void 
       skin(c, wall, clipRect(insetLoop(loop, 0.006), cut, 99, -1, 9), { offset: -depth * 0.55, step: 0.1 });
     }
     strips(c, p, loop, lamp.strip ?? 'none', 'headlight', '#f2f6ff', depth);
-    c.mat('glass', '#dfe9ef').ao(1);
+    c.mat('glass', '#5d6a73').ao(1);
     skin(c, wall, loop, { offset: -0.001, step: 0.1 });
     rim(c, p, loop, lamp.frame ?? 'none');
   });
@@ -176,7 +176,7 @@ export function taillamps(b: ModelBuilderApi, p: Panels, lamp: LampShape, on: 'b
       if (ind > 0) fill(c, p, zone(1 - ind, 1), 'indicator', '#c8661c', depth * 0.5);
       redPart(c, p, zone(rev, 1 - ind), lamp, depth);
       strips(c, p, piece, lamp.strip ?? 'none', 'taillight', '#ff2a18', depth);
-      c.mat('glass', '#b3140c').ao(1);
+      c.mat('glass', '#8a0f0a').ao(1);
       skin(c, wall, cutRegion(piece, []), { offset: -0.001, step: 0.12 });
       rim(c, p, piece, lamp.frame ?? 'none');
     }

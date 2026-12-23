@@ -126,7 +126,7 @@ export function badge(b: ModelBuilderApi, shape: BadgeShape, r = 0.045, color = 
     c.mat('chrome');
     if (shape === 'oval' || shape === 'disc') {
       c.at({ s: [1, 1, shape === 'oval' ? 0.6 : 1] }, (d) => d.lathe([[r, 0], [r * 0.97, 0.006], [r * 0.82, 0.007], [r * 0.8, 0.004]], { segments: 22, caps: false }).mat('plastic', color).lathe([[r * 0.8, 0.004], [0, 0.006]], { segments: 18, caps: false }));
-      c.mat('chrome').box(r * 1.05, 0.0075, r * 0.16).box(r * 0.16, 0.0076, r * 0.7);
+      c.mat('chrome').extrude([[-r * 0.55, r * 0.3], [0, -r * 0.42], [r * 0.55, r * 0.3], [r * 0.3, r * 0.3], [0, -r * 0.12], [-r * 0.3, r * 0.3]], 0.0078);
     } else if (shape === 'shield') {
       const o: Vec2[] = [[-r * 0.8, -r], [r * 0.8, -r], [r * 0.8, r * 0.2], [r * 0.45, r * 0.8], [0, r * 1.1], [-r * 0.45, r * 0.8], [-r * 0.8, r * 0.2]];
       c.extrude(o, 0.005).mat('plastic', color).extrude(o.map(([x, z]): Vec2 => [x * 0.82, z * 0.82]), 0.0065);
