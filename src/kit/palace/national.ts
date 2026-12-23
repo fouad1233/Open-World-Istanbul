@@ -67,6 +67,7 @@ export function nationalHall(b: ModelBuilderApi, o: NationalHallOptions = {}, sh
         for (let i = 0; i < porch; i++) b.at(((porch - 1) / 2 - i) * bay, rise, -0.12, () => palaceDoor(b, { w: 2, h: 3.4, style: 'plain', stone }));
         b.at(0, 0, -deep - 0.45, () => grandStairs(b, { w: L - 1, h: rise, stone: stone.trim }));
         b.light([0, h * 0.6, -deep * 0.5], { color: '#ffcf90', intensity: 300, range: 18, when: 'night' });
+        b.light([0, 0.6, -deep - 10], { color: '#ffd9a3', intensity: 700, range: 30, when: 'night', direction: [0, 0.75, 0.65], angle: 0.9 });
         b.anchor('door.main', [0, 0, -deep - 5]);
       }
       for (const x of [1, -1]) b.light([x * w * 0.36, 0.8, -4], { color: '#ffd9a3', intensity: 600, range: 28, when: 'night', direction: [0, 0.92, 0.4], angle: 0.9 });
