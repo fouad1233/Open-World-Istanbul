@@ -41,7 +41,8 @@ export class Glow {
     const pixelsPerMetre = zoom.mul(screenSize.y).mul(0.5).div(distance.max(0.1));
     const wanted = tint.w.mul(pixelsPerMetre), size = wanted.max(screenSize.y.div(1080).mul(MIN_PIXELS)).toVar();
     // Smaller than a pixel: keep the size, lower the light, but slower than physics so the far shore still sparkles.
-    const share = wanted.div(size).pow(0.9);
+    // Far away dozens of halos lie on top of each other along a quay; each one gives less, or the row becomes one white bar.
+    const share = wanted.div(size).pow(0.9).mul(smoothstep(60, 600, distance).mul(-0.6).add(1));
     material.vertexNode = vec4(clip.xy.add(positionGeometry.xy.mul(size).mul(2).div(screenSize).mul(clip.w)), clip.z, clip.w);
     const air = transmittance ? transmittance(place.xyz) : vec3(1);
     const near = smoothstep(0.4, 2.5, distance);

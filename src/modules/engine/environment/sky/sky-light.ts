@@ -83,7 +83,7 @@ export class SkyLight {
     this.atmosphere.transmittance(20, sun.y, look.haze, direct);
     const c = this.colors;
     const night = 1 - smoothstep(-0.2, -0.02, sun.y), moonlight = smoothstep(0, 0.3, moon.y) * sky.moonLit * night;
-    const lamps = night * (1 + look.cover * 0.5 + clamp(look.haze * 3000, 0, 0.6));
+    const lamps = night * (1 + look.cover * 0.5 + clamp(look.haze * 3000, 0, 0.6)) * (1 - 0.35 * look.overcast);
     const nightColor = [0, 0, 0], cityGlow = [0, 0, 0];
     for (let i = 0; i < 3; i++) {
       nightColor[i] = NIGHT_SKY[i]! * night + MOON_COLOR[i]! * 0.0055 * moonlight;
