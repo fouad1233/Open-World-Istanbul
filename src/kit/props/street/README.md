@@ -153,7 +153,7 @@ gymMachine(b, { kind: 'walker' });  chessTable(b, { stools: 2, set: true });  pi
 catHouse(b, { floors: 2 });  dogHouse(b, { name: 'KARABAŞ' });  foodBowls(b);  feedingTower(b);
 birdHouse(b, { post: true });  birdPalace(b, { y: 5 });  pigeonLoft(b);
 airConditioner(b, { wall: true, y: 3 });  satelliteDish(b, { r: 0.45 });  antenna(b);  solarHeater(b, { panels: 2 });
-waterTank(b, { kind: 'plastic' });  laundryLine(b, [-2, 3, 0], [2, 3, 0]);  clothesRack(b);
+waterTank(b, { kind: 'plastic' });  laundryLine(b, [-2, 3, 0], [2, 3, 0]);  laundryRack(b);
 ```
 
 ## Files

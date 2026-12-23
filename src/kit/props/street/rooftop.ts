@@ -122,7 +122,7 @@ export function laundryLine(b: ModelBuilderApi, from: Vec3, to: Vec3, o: { sag?:
 }
 
 /** Folding clothes rack for balconies and pavements, with washing on it. */
-export function clothesRack(b: ModelBuilderApi): void {
+export function laundryRack(b: ModelBuilderApi): void {
   if (b.lod === 2) return;
   b.collideBox(1.7, 0.95, 0.5).mat('white');
   for (const x of [-0.55, 0.55]) { rod(b, [[x, 0, -0.28], [x, 0.9, 0.26]], 0.01, 4); rod(b, [[x, 0, 0.28], [x, 0.9, -0.26]], 0.01, 4); }
@@ -143,5 +143,5 @@ export const ROOFTOP: PropSet = {
   'water-tank-steel': { about: 'lying steel water tank, 1.6 m', build: (b) => waterTank(b, { kind: 'drum' }), mass: 120, tags: ['roof'] },
   'water-tank-old': { about: 'old square tank of sheet iron, 1.3 m', build: (b) => waterTank(b, { kind: 'sheet' }), mass: 150, tags: ['roof'] },
   'laundry-line': { about: 'washing line, 5 m along x at 5 m height', build: (b) => laundryLine(b, [2.5, 5, 0], [-2.5, 5, 0]), tags: ['overhead'] },
-  'clothes-rack': { about: 'folding rack with washing', build: (b) => clothesRack(b), breaksAt: 1, mass: 5, tags: ['balcony'] },
+  'laundry-rack': { about: 'folding rack with washing', build: (b) => laundryRack(b), breaksAt: 1, mass: 5, tags: ['balcony'] },
 };

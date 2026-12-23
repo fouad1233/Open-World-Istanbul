@@ -40,7 +40,7 @@ export const rooftop = (b: ModelBuilderApi): void => row(b, k.ROOFTOP, 3.2, 6, 3
 /** A small square in Beyoğlu with everything in use: stand at (2, 1.7, -9) and look to +Z. */
 export function square(b: ModelBuilderApi): void {
   const put = (x: number, z: number, ry: number, draw: () => void): void => { b.at({ x, z, ry }, draw); };
-  b.mat('granite-slab').box(34, 0.1, 13, { y: -0.1, z: 3.5 }).mat('asphalt').box(34, 0.02, 8, { y: -0.12, z: -7 }).mat('kerb').box(34, 0.13, 0.3, { y: -0.12, z: -3 });
+  b.mat('plaza-stone').box(34, 0.1, 13, { y: -0.1, z: 3.5 }).mat('asphalt').box(34, 0.02, 8, { y: -0.12, z: -7 }).mat('kerb').box(34, 0.13, 0.3, { y: -0.12, z: -3 });
   put(10.4, 10, 0, () => beyogluApartment(b, { style: 'nouveau', shops: ['ŞEKERCİ HAFİZE', 'LEYLEK FIRINI'] }));
   put(-0.5, 10, 0, () => galataHouse(b, { masonry: 'banded' }));
   put(-10.5, 10, 0, () => beyogluApartment(b, { shops: ['SAHAF KEMAL', 'TERZİ NURİ'] }));
