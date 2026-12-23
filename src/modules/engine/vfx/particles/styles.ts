@@ -84,7 +84,7 @@ export const STYLES = {
   muzzle: { pool: 'soft', sprite: [CELL.muzzle, 1], drag: 0, gravity: 0, size: [0.7, 1], growth: 0.4, spin: 0, fade: [0, 0.4], opacity: 1, body: 0, color: ['#ffd9a0', '#ff8a3a'], glow: 20, cooling: 0.8, soft: 0.1 },
 
   /** Tongue of fire at a barrel. */
-  jet: { pool: 'streak', sprite: [CELL.streak, 1], drag: 0.02, gravity: 0, size: [0.13, 0.17], fade: [0, 0.4], opacity: 1, body: 0, color: ['#ffe2ae', '#ff9a4a'], glow: 24, cooling: 0.5, exposure: 0.012 },
+  jet: { pool: 'streak', sprite: [CELL.streak, 1], drag: 22, gravity: 0, size: [0.12, 0.2], fade: [0, 0.4], opacity: 1, body: 0, color: ['#ffe2ae', '#ff9a4a'], glow: 24, cooling: 0.5, exposure: 0.03 },
   spark: { pool: 'streak', sprite: [CELL.streak, 1], drag: 0.9, gravity: 9.8, size: [0.026, 0.014], fade: [0, 0.6], opacity: 1, body: 0, color: ['#ffd890', '#ff7a26'], glow: 34, cooling: 1.1, fire: true, ground: 0.42, exposure: 0.028, twinkle: 0.25 },
   ember: { pool: 'streak', sprite: [CELL.dot, 1], drag: 1, gravity: -1.3, wind: 0.7, turbulence: 0.7, size: [0.035, 0.018], fade: [0.03, 0.6], opacity: 1, body: 0, color: ['#ffb050', '#ff5a18'], glow: 14, cooling: 0.8, fire: true, exposure: 0.02, twinkle: 0.6 },
   comet: { pool: 'streak', sprite: [CELL.dot, 1], drag: 0.35, gravity: 9.8, size: [0.6, 0.25], fade: [0, 0.5], opacity: 1, body: 0, color: ['#ffd9a0', '#ff7a30'], glow: 16, cooling: 1, fire: true, exposure: 0.04, twinkle: 0.4 },
@@ -101,7 +101,7 @@ export const STYLES = {
   wreck: { ...SOLID, sprite: [CELL.rubble, 1], drag: 0.25, gravity: 9.8, size: [1, 1], spin: 13, thickness: 0.18, color: ['#2b2a2a', '#1d1b1a'], ground: 0.3, roughness: 0.6, glow: 3.5, cooling: 5, fire: true },
   shard: { ...SOLID, sprite: [CELL.shard, 1], drag: 0.3, gravity: 9.8, size: [1, 1], spin: 15, thickness: 0.06, color: ['#cfe3dc', '#cfe3dc'], ground: 0.22, roughness: 0.06 },
   leaf: { ...SOLID, sprite: [CELL.leaf, CELL.leafCount], drag: 3.2, gravity: 3.4, wind: 0.85, turbulence: 0.7, size: [0.13, 0.13], spin: 3.4, thickness: 0.02, fade: [0.02, 0.92], color: ['#a9702c', '#8a5a24'], ground: 'rest', roughness: 0.8 },
-  confetto: { ...SOLID, sprite: [CELL.paper, 1], drag: 2.6, gravity: 2.6, wind: 0.7, turbulence: 0.45, size: [0.055, 0.055], spin: 8, thickness: 0.02, color: ['#ffffff', '#ffffff'], ground: 'rest', roughness: 0.5 },
+  confetto: { ...SOLID, sprite: [CELL.paper, 1], drag: 2.6, gravity: 2.6, wind: 0.7, turbulence: 0.45, size: [0.07, 0.07], spin: 8, thickness: 0.02, color: ['#ffffff', '#ffffff'], ground: 'rest', roughness: 0.5 },
 } satisfies Record<string, Style>;
 
 export type StyleId = keyof typeof STYLES;

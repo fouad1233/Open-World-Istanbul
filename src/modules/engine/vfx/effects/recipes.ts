@@ -128,7 +128,7 @@ export const BURSTS: Record<VfxId, Recipe> = {
   muzzle: {
     reach: 300, glow: { color: '#ffc273', intensity: 55, range: 10, seconds: 0.06, flicker: 0, above: 0 },
     layers: [
-      { style: 'jet', count: 2, life: [0.04, 0.055], size: [0.7, 1.1], speed: [18, 34], spread: 0.03 },
+      { style: 'jet', count: 2, life: [0.04, 0.055], size: [0.7, 1.1], speed: [10, 18], spread: 0.03 },
       { style: 'muzzle', count: 1, life: [0.04, 0.055], size: [0.3, 0.45], speed: [0, 0], spread: 0 },
       { style: 'flash', count: 1, life: [0.05, 0.05], size: [0.24, 0.3], speed: [2, 3], spread: 0 },
       { style: 'spark', count: 6, life: [0.05, 0.16], size: [0.4, 0.8], speed: [8, 22], spread: 0.14 },
@@ -141,7 +141,7 @@ export const BURSTS: Record<VfxId, Recipe> = {
   glass: {
     reach: 130,
     layers: [
-      { style: 'shard', count: 44, life: [4, 8], size: [0.012, 0.055], speed: [0.8, 4.2], spread: 0.45, lift: [0, 1.4], radius: 0.28 },
+      { style: 'shard', count: 70, life: [5, 9], size: [0.015, 0.075], speed: [0.8, 4.2], spread: 0.45, lift: [0, 1.4], radius: 0.28 },
       { style: 'gunsmoke', count: 2, life: [0.4, 0.7], size: [0.5, 0.7], speed: [0.2, 0.8], spread: 0.6, radius: 0.15 },
     ],
   },

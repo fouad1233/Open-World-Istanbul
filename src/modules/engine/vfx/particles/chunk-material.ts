@@ -1,12 +1,12 @@
 import { MeshStandardNodeMaterial, type Node } from 'three/webgpu';
-import { cos, exp, float, floor, Fn, mix, positionGeometry, sin, smoothstep, texture, vec2, vec3, vec4, varyingProperty } from 'three/tsl';
+import { cameraPosition, cos, distance, exp, float, floor, Fn, max, mix, positionGeometry, sin, smoothstep, texture, vec2, vec3, vec4, varyingProperty } from 'three/tsl';
 import { pathNode } from './motion-nodes.ts';
 import { cellUv, fireColor, scramble, unpackColor, type Shading } from './shading.ts';
 import { alive, particleAttributes } from './sprite-material.ts';
 
 /** Small solid bodies: broken stone, sheet metal, glass, leaves, confetti. A box that is bent out of shape, or pressed flat and cut out by the sprite. */
 export function chunkMaterial(shading: Shading): MeshStandardNodeMaterial {
-  const m = new MeshStandardNodeMaterial({ flatShading: true, alphaTest: 0.5 });
+  const m = new MeshStandardNodeMaterial({ flatShading: true, alphaTest: 0.35 });
   m.name = 'vfx chunk';
   const place = varyingProperty('vec4', 'vfxPlace'), look = varyingProperty('vec4', 'vfxColor'), glow = varyingProperty('vec3', 'vfxGlow');
 
@@ -18,7 +18,9 @@ export function chunkMaterial(shading: Shading): MeshStandardNodeMaterial {
     const rests = form.w.lessThan(0).toConst(), above = at.y.sub(p.ground).toConst();
     at.y.assign(at.y.max(p.ground));
     const thickness = form.z.toConst(), flat = thickness.lessThan(0.1).toConst();
-    const size = growth.x.mul(p.size).mul(smoothstep(0, fade.x, p.share)).mul(smoothstep(1, fade.y, p.share)).mul(alive(p.age, p.share)).toConst();
+    // Leaves and splinters stay about two pixels wide, or they would vanish a few metres away.
+    const least = shading.pixel.mul(distance(cameraPosition, at)).mul(flat.select(float(2.2), 1)).toConst();
+    const size = max(growth.x.mul(p.size), least).mul(smoothstep(0, fade.x, p.share)).mul(smoothstep(1, fade.y, p.share)).mul(alive(p.age, p.share)).toConst();
 
     // Every corner of a stone is pushed somewhere else; flat things keep their shape for the cut-out.
     const corner = positionGeometry.toConst();
@@ -41,10 +43,12 @@ export function chunkMaterial(shading: Shading): MeshStandardNodeMaterial {
     const shade = more.y.mul(0.5).add(0.75);
     look.assign(vec4(mix(from.xyz, to.xyz, more.z).mul(shade).mul(unpackColor(p.color)), p.opacity));
     glow.assign(fireColor(p.share.oneMinus().max(0).pow(light.y)).mul(light.x).mul(to.w));
+    // A splinter flashes when it turns through the light.
+    glow.addAssign(shading.sun.mul(extra.w.lessThan(0.1).select(sin(phase.add(p.age.mul(spin))).max(0).pow(24).mul(2.5), 0)));
     return at.add(turned).add(vec3(0, thickness.mul(size).mul(0.4).add(0.012), 0));
   })();
 
-  const sprite = texture(shading.sprites, cellUv(place.z as Node<'float'>, place.xy as Node<'vec2'>));
+  const sprite = texture(shading.sprites, cellUv(place.z as Node<'float'>, place.xy as Node<'vec2'>)).bias(float(-1));
   m.colorNode = vec4(look.rgb.mul(sprite.g), sprite.r);
   m.emissiveNode = glow.mul(sprite.g);
   m.roughnessNode = place.w;
