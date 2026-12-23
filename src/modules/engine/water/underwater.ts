@@ -38,7 +38,7 @@ export class Underwater {
     const p = varying(place), up = varying(direction.y);
     // Light from the whole sky and the sun; in the water it soon has lost its direction.
     const zenith = vec3(0, 1, 0) as unknown as Node<'vec3'>;
-    const light = varying((shared.sky ?? plainSky)(zenith).add(globals.sunColor.rgb.mul(globals.sunDirection.y.max(0).div(Math.PI))));
+    const light = varying(Fn(() => (shared.sky ?? plainSky)(zenith).add(globals.sunColor.rgb.mul(globals.sunDirection.y.max(0).div(Math.PI))))());
     const gains = WaveNodes.gains(shared.map.seaNode(shared.uniforms.camera as unknown as Node<'vec2'>).x as unknown as Node<'float'>);
     m.colorNode = Fn(() => {
       If(p.y.greaterThan(-1.6), () => {

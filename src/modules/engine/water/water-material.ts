@@ -278,7 +278,8 @@ export class WaterMaterial extends NodeMaterial {
         const usual = u.heights.mul(gains).length().toConst(), top = height.div(usual.mul(0.5).max(0.03));
         const limit = mix(2.1, 0.85, u.whitecaps.mul(smoothstep(0.08, 0.45, usual)));
         const broken = smoothstep(limit, limit.add(0.45), top.add(gust.sub(0.5).mul(0.9)).add(net.b.sub(0.5).mul(0.7))).mul(u.whitecaps.mul(3).clamp(0, 1));
-        foam = max(foam, lather(broken as unknown as F, froth).mul(0.9)) as unknown as F;
+        // A crest is solid only where it has just broken; behind it the foam is a torn veil.
+        foam = max(foam, lather(mix(broken.mul(0.45), broken, smoothstep(0.55, 0.85, net.g)) as unknown as F, froth).mul(mix(0.45, 0.95, bubbles))) as unknown as F;
       }
       // Scum gathers where threads of the current meet.
       const scum = lather(smoothstep(0.80, 0.97, streak).mul(flowing).mul(0.5) as unknown as F, froth).mul(0.4);
@@ -294,7 +295,7 @@ export class WaterMaterial extends NodeMaterial {
     // Thin crests let the light through.
     const glow = gains ? max(height, 0).mul(0.05).mul(px.view.y.oneMinus()) : float(0);
     const body = colour.add(vec3(0.012, 0.05, 0.042).mul(glow)).mul(seeThrough.oneMinus()).mul(px.mirror.oneMinus());
-    px.diffuse.assign(mix(body, vec3(0.74, 0.77, 0.78), px.foam));
+    px.diffuse.assign(mix(body, vec3(0.74, 0.77, 0.78).mul(mix(0.68, 1, bubbles)), px.foam));
     px.alpha.assign(max(seeThrough.mul(px.mirror.oneMinus()).oneMinus(), px.foam));
     if (wake) this.#blend.assign(wake.alpha);
   }

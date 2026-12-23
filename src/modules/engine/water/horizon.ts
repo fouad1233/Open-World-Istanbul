@@ -182,7 +182,9 @@ export class Horizon {
     const s = this.#skylineTexel(bin, 0).toConst(), colour = this.#skylineTexel(bin, 1).toConst();
     const gap = s.x.sub(away).toConst();
     const top = max(s.y.div(max(gap, 4)), s.z.div(max(gap.add(s.w), 30))).toConst();
-    const cover = fade(top.sub(blur) as unknown as F, top.add(blur).add(0.004) as unknown as F, rise).mul(colour.a).mul(smoothstep(0, 12, gap));
+    // Roofs are never as straight as the coarse map says, least of all where a tall picture of them is near.
+    const soft = blur.add(top.mul(0.3)).add(0.004).toConst();
+    const cover = fade(top.sub(soft) as unknown as F, top.add(soft) as unknown as F, rise).mul(colour.a).mul(smoothstep(0, 12, gap));
     return vec4(colour.rgb.mul(cover), cover) as unknown as V4;
   }
 
