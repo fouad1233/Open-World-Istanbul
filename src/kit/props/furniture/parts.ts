@@ -55,7 +55,7 @@ export function shell(b: B, w: number, h: number, d: number, t = 0.02, o: { y?: 
 /** Bar handle that stands off a front at `z`; `up` puts it upright. */
 export function handle(b: B, len: number, x: number, y: number, z: number, up = false): void {
   if (!b.detail) return;
-  b.mat('chrome', '#c9cdd0').box(up ? 0.012 : len, up ? len : 0.012, 0.012, { x, y: up ? y - len / 2 : y, z: z - 0.026 });
+  b.mat('metal-painted', '#c2c7ca').box(up ? 0.012 : len, up ? len : 0.012, 0.012, { x, y: up ? y - len / 2 : y, z: z - 0.026 });
   for (const s of [-1, 1]) b.box(0.01, 0.01, 0.022, { x: up ? x : x + s * (len / 2 - 0.012), y: up ? y + s * (len / 2 - 0.014) : y, z: z - 0.011 });
 }
 

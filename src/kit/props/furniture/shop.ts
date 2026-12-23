@@ -121,7 +121,7 @@ export function till(b: B): void {
   if (plain(b, ['black', undefined, 0.4, 0.34, 0.4])) return;
   b.mat('plastic', '#2b2d31').box(0.4, 0.09, 0.4, { bevel: 0.006 });
   moving(b, 'drawer', [0, 0.012, 0.2], (c) => { c.mat('plastic', '#3a3d42').box(0.38, 0.068, 0.012, { z: 0.004 }).box(0.36, 0.01, 0.34, { z: -0.17 }); for (let i = 0; i < 5; i++) c.mat('paper', pick(['#b0603a', '#5f9fbf', '#d9b04a', '#7fae7a', '#a06a9f'], i)).box(0.06, 0.012, 0.13, { x: -0.14 + i * 0.07, y: 0.01, z: -0.1 }); });
-  b.mat('plastic', '#3a3d42').at({ y: 0.09, z: 0.04, rx: 0 }, (c) => c.box(0.05, 0.12, 0.05)).at({ y: 0.17, z: 0.05, rx: 0.35, ry: Math.PI }, (c) => { c.box(0.32, 0.22, 0.03, { bevel: 0.006 }).mat('led-blue', '#dfe9f2'); panel(c, 0.29, 0.18, 0, 0.02, -0.0155); c.mat('led-blue', '#5f8fd0'); for (let i = 0; i < 8; i++) panel(c, 0.06, 0.035, -0.1 + (i % 4) * 0.066, 0.035 + Math.floor(i / 4) * 0.045, -0.016); c.mat('led-green'); panel(c, 0.26, 0.03, 0, 0.15, -0.016); });
+  b.mat('plastic', '#3a3d42').at({ y: 0.09, z: 0.04, rx: 0 }, (c) => c.box(0.05, 0.12, 0.05)).at({ y: 0.17, z: 0.05, rx: -0.35, ry: Math.PI }, (c) => { c.box(0.32, 0.22, 0.03, { bevel: 0.006 }).mat('led-blue', '#dfe9f2'); panel(c, 0.29, 0.18, 0, 0.02, -0.0155); c.mat('led-blue', '#5f8fd0'); for (let i = 0; i < 8; i++) panel(c, 0.06, 0.035, -0.1 + (i % 4) * 0.066, 0.035 + Math.floor(i / 4) * 0.045, -0.016); c.mat('led-green'); panel(c, 0.26, 0.03, 0, 0.15, -0.016); });
   b.mat('plastic', '#3a3d42').box(0.02, 0.14, 0.02, { x: 0.15, y: 0.09, z: -0.14 }).box(0.16, 0.05, 0.03, { x: 0.11, y: 0.22, z: -0.14, bevel: 0.004 }).mat('led-green');
   panel(b, 0.13, 0.026, 0.11, 0.232, -0.156);
   b.mat('plastic', '#2b2d31').box(0.11, 0.1, 0.14, { x: -0.13, y: 0.09, z: -0.1, bevel: 0.008 }).mat('paper').at({ x: -0.13, y: 0.185, z: -0.11, rx: -0.3 }, (c) => c.box(0.06, 0.09, 0.0012));
@@ -133,7 +133,7 @@ export function checkout(b: B, o: { color?: string } = {}): void {
   b.collideBox(w, h, d);
   if (plain(b, ['white', '#e4e8ea', w, h, d])) return;
   b.mat('white', '#e4e8ea').box(w, h - 0.08, d, { y: 0.05, bevel: 0.008 }).mat('black').box(w - 0.06, 0.05, d - 0.06).mat('white', color).box(w + 0.004, 0.12, d + 0.004, { y: 0.55 });
-  b.mat('steel').box(w, 0.03, 0.05, { y: h - 0.03, z: -d / 2 + 0.025 }).box(w, 0.03, 0.05, { y: h - 0.03, z: d / 2 - 0.025 }).box(0.9, 0.03, d - 0.1, { x: -0.72, y: h - 0.03 });
+  b.mat('metal-painted', '#b2b7ba').box(w, 0.03, 0.05, { y: h - 0.03, z: -d / 2 + 0.025 }).box(w, 0.03, 0.05, { y: h - 0.03, z: d / 2 - 0.025 }).box(0.9, 0.03, d - 0.1, { x: -0.72, y: h - 0.03 });
   moving(b, 'belt', [0.48, h - 0.025, 0], (c) => c.mat('rubber', '#2a2c2e').box(1.38, 0.022, d - 0.11, { bevel: 0.004 }));
   b.mat('glass-dark').box(0.2, 0.004, 0.22, { x: -0.34, y: h }).mat('led-red').box(0.12, 0.002, 0.008, { x: -0.34, y: h + 0.004 });
   const y = h - 0.002;
@@ -149,7 +149,7 @@ export function checkout(b: B, o: { color?: string } = {}): void {
 /** Shop scales with steel plate and display. */
 export function shopScales(b: B): void {
   if (plain(b, ['white', '#e4e8ea', 0.34, 0.14, 0.34])) return;
-  b.mat('white', '#e4e8ea').box(0.34, 0.075, 0.32, { taper: [0.94, 0.9], bevel: 0.008 }).mat('steel').box(0.33, 0.012, 0.25, { y: 0.09, z: -0.02, bevel: 0.004 }).cylinder(0.03, 0.02, { y: 0.074, z: -0.02, segments: 10 });
+  b.mat('white', '#e4e8ea').box(0.34, 0.075, 0.32, { taper: [0.94, 0.9], bevel: 0.008 }).mat('metal-painted', '#b2b7ba').box(0.33, 0.012, 0.25, { y: 0.09, z: -0.02, bevel: 0.004 }).cylinder(0.03, 0.02, { y: 0.074, z: -0.02, segments: 10 });
   b.mat('white', '#e4e8ea').box(0.03, 0.34, 0.03, { x: 0.1, y: 0.06, z: 0.145 }).box(0.26, 0.09, 0.05, { x: 0.03, y: 0.38, z: 0.145, bevel: 0.008 }).mat('led-green');
   panel(b, 0.21, 0.03, 0.03, 0.42, 0.1195);
   b.mat('black');
@@ -188,7 +188,7 @@ export function shoppingTrolley(b: B, o: { goods?: boolean; color?: string } = {
   const { goods = false, color = '#c8352b' } = o;
   b.collideBox(0.55, 1, 0.9);
   if (plain(b, ['chrome', undefined, 0.5, 0.45, 0.8, 0, 0.45], ['chrome', undefined, 0.45, 0.05, 0.8, 0, 0.15])) return;
-  b.mat('chrome', '#c9cdd0');
+  b.mat('metal-painted', '#c2c7ca');
   const F = -0.42, K = 0.36, side = (s: number): void => {
     // Outline and bars of one side; narrower and lower at the front.
     rod(b, [[s * 0.2, 0.55, F], [s * 0.22, 0.88, F], [s * 0.27, 0.98, K], [s * 0.24, 0.5, K]], 0.009, 5);

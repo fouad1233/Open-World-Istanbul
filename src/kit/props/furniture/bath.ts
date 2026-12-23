@@ -17,7 +17,7 @@ export function showerCabin(b: B, o: { w?: number } = {}): void {
   const { w = 0.9 } = o, h = 2, f = -w / 2;
   b.collideBox(w, 0.14, w).collideBox(0.03, h, w, { x: w / 2 }).collideBox(w / 2, h, 0.03, { x: w / 4, z: f });
   if (plain(b, ['white', WHITE, w, 0.14, w], ['glass', undefined, w, h - 0.14, 0.01, 0, 0.14, f])) return;
-  b.mat('white', WHITE).box(w, 0.13, w, { bevel: 0.02 }).mat('steel').cylinder(0.05, 0.003, { y: 0.13, segments: 14 });
+  b.mat('white', WHITE).box(w, 0.13, w, { bevel: 0.02 }).mat('metal-painted', '#b2b7ba').cylinder(0.05, 0.003, { y: 0.13, segments: 14 });
   b.mat('chrome');
   for (const [x, z] of [[1, 1], [1, -1], [-1, -1], [-1, 1]] as const) b.box(0.024, h - 0.13, 0.024, { x: x * (w / 2 - 0.014), y: 0.13, z: z * (w / 2 - 0.014) });
   for (const y of [0.13, h - 0.025]) b.box(w, 0.025, 0.024, { y, z: f + 0.014 }).box(0.024, 0.025, w, { x: w / 2 - 0.014, y }).box(0.024, 0.025, w, { x: -w / 2 + 0.014, y });

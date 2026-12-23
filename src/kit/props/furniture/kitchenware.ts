@@ -27,8 +27,8 @@ export function microwave(b: B): void {
 /** Electric kettle on its base, node `lid`. */
 export function kettle(b: B, o: { color?: string } = {}): void {
   const { color = STEEL } = o;
-  if (plain(b, ['steel', color, 0.15, 0.22, 0.15])) return;
-  b.mat('black').cylinder(0.085, 0.02, { segments: 16 }).mat('steel', color);
+  if (plain(b, ['metal-painted', color, 0.15, 0.22, 0.15])) return;
+  b.mat('black').cylinder(0.085, 0.02, { segments: 16 }).mat('metal-painted', color);
   turned(b, [[0.082, 0], [0.078, 0.1], [0.06, 0.18], [0.058, 0.19]], 0, 0.02, 0, 18);
   b.at({ y: 0.17, z: -0.055, rx: -0.6 }, (c) => c.box(0.04, 0.05, 0.03, { taper: [0.4, 1] }));
   b.mat('black');
@@ -39,9 +39,9 @@ export function kettle(b: B, o: { color?: string } = {}): void {
 /** The double teapot of every Turkish kitchen: strong tea brews above, water boils below. The upper pot is the node `lid`. */
 export function doubleTeapot(b: B, o: { color?: string } = {}): void {
   const { color = STEEL } = o;
-  if (plain(b, ['steel', color, 0.18, 0.3, 0.18])) return;
+  if (plain(b, ['metal-painted', color, 0.18, 0.3, 0.18])) return;
   const pot = (c: B, r: number, h: number): void => {
-    c.mat('chrome', color);
+    c.mat('metal-painted', color);
     turned(c, [[r * 0.85, 0], [r, h * 0.12], [r * 0.98, h * 0.6], [r * 0.72, h], [r * 0.68, h]], 0, 0, 0, 20);
     // Spout to the right of the cook, handle to his left.
     c.at({ x: -r * 0.9, y: h * 0.3, rz: 0.75 }, () => c.cylinder(r * 0.17, h * 0.85, { top: r * 0.09, segments: 8 }));
@@ -51,7 +51,7 @@ export function doubleTeapot(b: B, o: { color?: string } = {}): void {
   pot(b, 0.1, 0.14);
   moving(b, 'lid', [0, 0.14, 0], (c) => {
     pot(c, 0.075, 0.1);
-    c.mat('chrome', color).dome(0.054, { y: 0.1, rise: 0.018, segments: 14 }).mat('black').sphere(0.011, { y: 0.116, segments: 8 });
+    c.mat('metal-painted', color).dome(0.054, { y: 0.1, rise: 0.018, segments: 14 }).mat('black').sphere(0.011, { y: 0.116, segments: 8 });
   });
 }
 
@@ -67,7 +67,7 @@ export function toaster(b: B, o: { color?: string } = {}): void {
 /** Frying pan or pot; `lid` closes the pot with a node. */
 export function pan(b: B, o: { kind?: 'pan' | 'pot' | 'copper'; r?: number } = {}): void {
   const { kind = 'pan', r = kind === 'pan' ? 0.13 : 0.12 } = o, h = kind === 'pan' ? 0.045 : 0.15;
-  const mat = kind === 'copper' ? 'brass' : kind === 'pan' ? 'iron-black' : 'steel', tint = kind === 'copper' ? '#b5673a' : undefined;
+  const mat = kind === 'copper' ? 'brass' : kind === 'pan' ? 'iron-black' : 'metal-painted', tint = kind === 'copper' ? '#b5673a' : kind === 'pot' ? '#b2b7ba' : undefined;
   if (plain(b, [mat, tint, r * 2, h, r * 2])) return;
   b.mat(mat, tint);
   turned(b, [[0, 0], [r * 0.88, 0], [r, h], [r * 0.97, h], [r * 0.86, 0.006], [0, 0.006]], 0, 0, 0, 20);
@@ -79,12 +79,12 @@ export function pan(b: B, o: { kind?: 'pan' | 'pot' | 'copper'; r?: number } = {
 /** Rail with ladles, whisk, pan and copper pot hanging from hooks; the rail is at y = 0.5. */
 export function panRail(b: B, o: { w?: number } = {}): void {
   const { w = 1 } = o;
-  if (plain(b, ['steel', undefined, w, 0.03, 0.03, 0, 0.5])) return;
+  if (plain(b, ['metal-painted', '#b2b7ba', w, 0.03, 0.03, 0, 0.5])) return;
   b.mat('chrome').box(w, 0.014, 0.014, { y: 0.5, z: -0.03 });
   for (const s of [-1, 1]) b.box(0.012, 0.012, 0.04, { x: s * (w / 2 - 0.04), y: 0.501, z: -0.01 });
   for (let i = 0; i < 6; i++) {
     const x = -w / 2 + 0.1 + i * (w - 0.2) / 5, big = i > 3;
-    b.mat('steel').box(0.004, big ? 0.05 : 0.02, 0.004, { x, y: big ? 0.455 : 0.485, z: -0.038 });
+    b.mat('metal-painted', '#b2b7ba').box(0.004, big ? 0.05 : 0.02, 0.004, { x, y: big ? 0.455 : 0.485, z: -0.038 });
     if (big) b.at({ x, y: 0.32, z: -0.038, rx: -Math.PI / 2 }, (c) => c.mat(i === 4 ? 'iron-black' : 'brass', i === 4 ? undefined : '#b5673a').cylinder(0.1, 0.035, { top: 0.115, segments: 16 }).box(0.018, 0.008, 0.06, { z: -0.12, y: 0.025 }));
     else {
       b.box(0.014, 0.26, 0.004, { x, y: 0.225, z: -0.038 });
@@ -122,7 +122,7 @@ export function spiceRack(b: B): void {
   const tones = ['#a3240f', '#c78a1c', '#4a3a1c', '#6f7a35', '#8a4a22', '#e0c890'];
   for (let i = 0; i < 12; i++) {
     const x = -0.145 + (i % 6) * 0.058, y = i < 6 ? 0.012 : 0.142;
-    b.mat('food', tones[(i * 5) % 6]).cylinder(0.021, 0.06, { x, y, segments: 8 }).mat('glass', '#e3edef').cylinder(0.023, 0.075, { x, y, segments: 8 }).mat('steel').cylinder(0.024, 0.014, { x, y: y + 0.075, segments: 8 });
+    b.mat('food', tones[(i * 5) % 6]).cylinder(0.021, 0.06, { x, y, segments: 8 }).mat('glass', '#e3edef').cylinder(0.023, 0.075, { x, y, segments: 8 }).mat('metal-painted', '#b2b7ba').cylinder(0.024, 0.014, { x, y: y + 0.075, segments: 8 });
   }
 }
 
@@ -146,10 +146,10 @@ const side = (h: number, d: number): Array<[number, number]> => [[-d / 2, 0], [d
 export function pedalBin(b: B, o: { color?: string; h?: number } = {}): void {
   const { color = STEEL, h = 0.42 } = o;
   b.collideCylinder(0.15, h);
-  if (plain(b, ['steel', color, 0.27, h, 0.27])) return;
-  b.mat('steel', color).cylinder(0.14, h - 0.05, { y: 0.02, segments: 20, caps: false }).mat('black').cylinder(0.145, 0.03, { segments: 20 }).cylinder(0.143, 0.02, { y: h - 0.05, segments: 20 }).mat('paper', '#3a4a6a').cylinder(0.12, 0.004, { y: h - 0.029, segments: 14 });
+  if (plain(b, ['metal-painted', color, 0.27, h, 0.27])) return;
+  b.mat('metal-painted', color).cylinder(0.14, h - 0.05, { y: 0.02, segments: 20, caps: false }).mat('black').cylinder(0.145, 0.03, { segments: 20 }).cylinder(0.143, 0.02, { y: h - 0.05, segments: 20 }).mat('paper', '#3a4a6a').cylinder(0.12, 0.004, { y: h - 0.029, segments: 14 });
   b.mat('black').box(0.07, 0.012, 0.05, { y: 0.012, z: -0.16 });
-  moving(b, 'lid', [0, h - 0.03, 0.13], (c) => c.mat('steel', color).dome(0.144, { z: -0.13, y: 0.003, rise: 0.045, segments: 20 }));
+  moving(b, 'lid', [0, h - 0.03, 0.13], (c) => c.mat('metal-painted', color).dome(0.144, { z: -0.13, y: 0.003, rise: 0.045, segments: 20 }));
 }
 
 /** Kitchen table under a chequered oilcloth, breakfast laid when `laid`. */
@@ -174,7 +174,7 @@ export function kitchenTable(b: B, o: { w?: number; d?: number; cloth?: string; 
   if (!laid) return;
   for (const s of [-1, 1]) {
     plate(b, s * w * 0.26, h, -s * 0.12, 0.105);
-    b.mat('steel').box(0.012, 0.004, 0.18, { x: s * w * 0.26 + 0.14, y: h + 0.002, z: -s * 0.12 }).box(0.012, 0.004, 0.18, { x: s * w * 0.26 - 0.14, y: h + 0.002, z: -s * 0.12 });
+    b.mat('metal-painted', '#b2b7ba').box(0.012, 0.004, 0.18, { x: s * w * 0.26 + 0.14, y: h + 0.002, z: -s * 0.12 }).box(0.012, 0.004, 0.18, { x: s * w * 0.26 - 0.14, y: h + 0.002, z: -s * 0.12 });
     teaGlass(b, s * w * 0.4, h + 0.002, s * 0.05);
   }
   for (const [x, z, tint] of [[-0.09, 0.12, '#f4f0e2'], [0.05, 0.16, '#2c2a1c'], [0.02, -0.02, '#c43a24'], [-0.13, -0.05, '#d9a441'], [0.13, 0.05, '#6f8f3a']] as const) b.mat('white').cylinder(0.035, 0.018, { x, y: h + 0.002, z, top: 0.05, segments: 12 }).mat('food', tint).cylinder(0.043, 0.012, { x, y: h + 0.014, z, segments: 10 });
@@ -207,8 +207,8 @@ export function kitchenChair(b: B, o: { color?: string; seat?: string } = {}): v
 /** Tray with a teapot, filled tea glasses, sugar bowl and a plate of biscuits. */
 export function teaTraySet(b: B, o: { glasses?: number } = {}): void {
   const { glasses = 4 } = o;
-  if (plain(b, ['steel', undefined, 0.42, 0.02, 0.3])) return;
-  b.mat('steel').box(0.44, 0.008, 0.3, { bevel: 0.003 }).box(0.44, 0.02, 0.006, { z: -0.15 }).box(0.44, 0.02, 0.006, { z: 0.15 }).box(0.006, 0.02, 0.3, { x: -0.22 }).box(0.006, 0.02, 0.3, { x: 0.22 });
+  if (plain(b, ['metal-painted', '#b2b7ba', 0.42, 0.02, 0.3])) return;
+  b.mat('metal-painted', '#b2b7ba').box(0.44, 0.008, 0.3, { bevel: 0.003 }).box(0.44, 0.02, 0.006, { z: -0.15 }).box(0.44, 0.02, 0.006, { z: 0.15 }).box(0.006, 0.02, 0.3, { x: -0.22 }).box(0.006, 0.02, 0.3, { x: 0.22 });
   for (let i = 0; i < glasses; i++) teaGlass(b, -0.15 + (i % 4) * 0.1, 0.008, i < 4 ? -0.075 : 0.03);
   b.mat('white').cylinder(0.03, 0.035, { x: 0.15, y: 0.008, z: 0.08, top: 0.042, segments: 12 });
   for (let i = 0; i < 6; i++) b.box(0.014, 0.012, 0.014, { x: 0.135 + (i % 3) * 0.015, y: 0.042, z: 0.072 + (i > 2 ? 0.016 : 0), ry: i });
@@ -223,7 +223,7 @@ export function oilAndSalt(b: B): void {
   bottle(b, 0.03, 0.24, -0.02, 0, 0.02, '#7a2a1c', '#e8e2d2', '#f1ead8');
   b.mat('metal-painted', '#e2b32c').box(0.1, 0.2, 0.07, { x: 0.08, bevel: 0.006 }).tint(RED);
   panel(b, 0.07, 0.07, 0.08, 0.06, -0.0365);
-  b.mat('white').cylinder(0.018, 0.06, { x: 0.02, z: -0.05, top: 0.014, segments: 8 }).mat('steel').sphere(0.014, { x: 0.02, y: 0.052, z: -0.05, segments: 8 });
+  b.mat('white').cylinder(0.018, 0.06, { x: 0.02, z: -0.05, top: 0.014, segments: 8 }).mat('metal-painted', '#b2b7ba').sphere(0.014, { x: 0.02, y: 0.052, z: -0.05, segments: 8 });
 }
 
 export const KITCHENWARE: PropSet = {

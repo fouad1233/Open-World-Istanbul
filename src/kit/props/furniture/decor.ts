@@ -71,9 +71,9 @@ export function chandelier(b: B, o: { arms?: number; r?: number; drop?: number }
 }
 
 /** Lamp of coloured glass mosaic, as in the Grand Bazaar; y = 0 is the ceiling. */
-export function mosaicLamp(b: B, o: { drop?: number; r?: number; color?: string } = {}): void {
-  const { drop = 0.6, r = 0.12, color = '#e2543a' } = o;
-  b.light([0, -drop, 0], { color, intensity: 1.4, range: 3, when: 'night' });
+export function mosaicLamp(b: B, o: { drop?: number; r?: number; color?: string; light?: boolean } = {}): void {
+  const { drop = 0.6, r = 0.12, color = '#e2543a', light = true } = o;
+  if (light) b.light([0, -drop, 0], { color, intensity: 1.4, range: 3, when: 'night' });
   if (plain(b, ['stained-glass', color, r * 2, r * 2, r * 2, 0, -drop - r])) return;
   b.mat('brass').cylinder(0.03, 0.02, { y: -0.02, segments: 8 });
   for (let i = 0; i < 3; i++) { const a = i * 2.094; b.tube([[0, -0.02, 0], [Math.cos(a) * r * 0.7, r * 0.8 - drop, Math.sin(a) * r * 0.7]], 0.002, { segments: 3 }); }
@@ -154,7 +154,7 @@ export function woodStove(b: B, o: { h?: number; color?: string } = {}): void {
   });
   b.mat('chrome').box(0.2, 0.05, 0.012, { y: 0.22, z: f - 0.004 });
   b.mat('iron-black').tube([[0, 0.84, 0.05], [0, h, 0.05], [0, h, d / 2 + 0.04]], 0.06, { segments: 12, elbow: 0.1, collar: 0.068 });
-  b.mat('steel');
+  b.mat('metal-painted', '#b2b7ba');
   turned(b, [[0.09, 0], [0.095, 0.05], [0.07, 0.11], [0, 0.12]], -0.13, 0.842, -0.08, 14);
 }
 function legs3(b: B, w: number, d: number): void {
@@ -248,11 +248,11 @@ export function housePlant(b: B, o: { kind?: 'rubber' | 'sword' | 'fern'; h?: nu
   if (kind === 'sword') {
     for (let i = 0; i < 13; i++) b.mat('plastic', i % 3 ? '#4f7345' : '#8a9a55').at({ x: Math.cos(i * 2.4) * r * 0.5, y: ph * 0.85, z: Math.sin(i * 2.4) * r * 0.5, ry: i * 2.4 }, () => leaf((h - ph) * (0.7 + (i % 4) * 0.1), 0.06, 0.06 + (i % 3) * 0.03));
   } else if (kind === 'fern') {
-    for (let i = 0; i < 26; i++) b.mat('plastic', pick(['#5c8a45', '#4a7a3c', '#6f9a4f'], i)).at({ y: ph * 0.9, ry: i * 2.4, rx: -0.25 - (i % 5) * 0.2 }, () => leaf((h - ph) * (0.7 + (i % 3) * 0.2), 0.07, 0.14));
+    for (let i = 0; i < 26; i++) b.mat('plastic', pick(['#5c8a45', '#4a7a3c', '#6f9a4f'], i)).at({ y: ph * 0.9, ry: i * 2.4 }, () => b.at({ rx: -0.25 - (i % 5) * 0.2 }, () => leaf((h - ph) * (0.7 + (i % 3) * 0.2), 0.07, 0.14)));
   } else {
     b.mat('bark', '#6f5a40');
     rod(b, [[0, ph * 0.8, 0], [0.02, h * 0.5, 0.01], [-0.02, h * 0.95, 0]], 0.012, 5);
-    for (let i = 0; i < 20; i++) { const k = i / 19; b.mat('plastic', pick(['#3f6b3a', '#4c7a44', '#35592f'], i)).at({ y: ph + 0.12 + k * (h - ph - 0.22), ry: i * 2.4, rx: -1.15 + k * 0.8 }, () => leaf(0.28 - k * 0.07, 0.13, 0.05)); }
+    for (let i = 0; i < 20; i++) { const k = i / 19; b.mat('plastic', pick(['#3f6b3a', '#4c7a44', '#35592f'], i)).at({ y: ph + 0.12 + k * (h - ph - 0.22), ry: i * 2.4 }, () => b.at({ rx: -1.15 + k * 0.8 }, () => leaf(0.3 - k * 0.07, 0.15, 0.05))); }
   }
 }
 

@@ -49,7 +49,7 @@ export function kitchenDrawers(b: B, o: UnitOptions = {}): void {
     handle(c, 0.16, 0, 0.11, 0);
     c.mat('wood-light').box(w - 0.05, 0.012, 0.45, { y: 0.03, z: 0.25 });
     for (const s of [-1, 1]) c.box(0.012, 0.1, 0.45, { x: s * (w / 2 - 0.03), y: 0.03, z: 0.25 });
-    c.mat('steel');
+    c.mat('metal-painted', '#b2b7ba');
     for (let i = 0; i < 9; i++) c.box(0.014, 0.008, 0.19, { x: -w / 2 + 0.07 + (i * (w - 0.14)) / 8, y: 0.043, z: 0.15 });
   });
   worktop(b, w, top);
@@ -79,12 +79,12 @@ export function kitchenSink(b: B, o: UnitOptions = {}): void {
   const z0 = -DEPTH / 2 - 0.02, z1 = DEPTH / 2, zb = 0.0, y = WORKTOP - 0.04;
   b.box(w, 0.04, zb - bd / 2 - z0, { y, z: (z0 + zb - bd / 2) / 2 }).box(w, 0.04, z1 - zb - bd / 2, { y, z: (z1 + zb + bd / 2) / 2 });
   b.box(bx - bw / 2 + w / 2, 0.04, bd, { y, x: (-w / 2 + bx - bw / 2) / 2, z: zb }).box(w / 2 - bx - bw / 2, 0.04, bd, { y, x: (w / 2 + bx + bw / 2) / 2, z: zb });
-  b.mat('steel', INOX).at(bx, WORKTOP - 0.19, zb, (c) => {
+  b.mat('metal-painted', INOX).at(bx, WORKTOP - 0.19, zb, (c) => {
     c.box(bw, 0.004, bd).box(0.006, 0.192, bd, { x: -bw / 2 }).box(0.006, 0.192, bd, { x: bw / 2 }).box(bw, 0.192, 0.006, { z: -bd / 2 }).box(bw, 0.192, 0.006, { z: bd / 2 });
     c.mat('black').cylinder(0.03, 0.002, { y: 0.0045, segments: 12 });
   });
   const dx = (bx + bw / 2 + w / 2) / 2 + 0.01, dw = w / 2 - bx - bw / 2 - 0.05;
-  b.mat('steel', INOX).box(dw, 0.004, bd, { x: dx, y: WORKTOP, z: zb });
+  b.mat('metal-painted', INOX).box(dw, 0.004, bd, { x: dx, y: WORKTOP, z: zb });
   for (let i = 0; i < 6; i++) b.box(dw - 0.05, 0.004, 0.008, { x: dx, y: WORKTOP + 0.004, z: zb - bd / 2 + 0.05 + i * 0.052 });
   b.mat('chrome');
   rod(b, [[bx, WORKTOP, 0.23], [bx, WORKTOP + 0.24, 0.23], [bx, WORKTOP + 0.29, 0.18], [bx, WORKTOP + 0.29, 0.08], [bx, WORKTOP + 0.24, 0.05]], 0.012, 8);
@@ -125,7 +125,7 @@ export function cooker(b: B, o: { color?: string } = {}): void {
   b.mat('white', color).box(w - 0.006, 0.1, 0.02, { y: 0.735 - 0.04, z: f + 0.01, bevel: 0.003 });
   for (let i = 0; i < 6; i++) b.at({ x: -0.23 + i * 0.092, y: 0.748, z: f - 0.012, rx: Math.PI / 2 }, (c) => c.mat('black').cylinder(0.019, 0.022, { y: -0.011, segments: 10 }).mat('white').box(0.003, 0.002, 0.018, { y: -0.013, z: 0.008 }));
   // Hob.
-  b.mat('steel', INOX).box(w, 0.02, d, { y: WORKTOP - 0.02, bevel: 0.005 });
+  b.mat('metal-painted', INOX).box(w, 0.02, d, { y: WORKTOP - 0.02, bevel: 0.005 });
   const RINGS = [[-0.14, 0.13, 0.045], [0.14, 0.13, 0.055], [-0.14, -0.13, 0.055], [0.14, -0.13, 0.036]] as const;
   for (const [x, z, r] of RINGS) {
     b.mat('metal-painted', '#8d9397').cylinder(r, 0.012, { x, y: WORKTOP, z, segments: 12 }).mat('black').cylinder(r * 0.75, 0.008, { x, y: WORKTOP + 0.012, z, segments: 12 });
@@ -145,8 +145,8 @@ export function cooker(b: B, o: { color?: string } = {}): void {
 /** Extractor hood with chimney and lamp; its lower edge is at y = 0, hang it 0.65 m above the hob. */
 export function extractorHood(b: B, o: { w?: number } = {}): void {
   const { w = 0.6 } = o;
-  if (plain(b, ['steel', INOX, w, 0.35, 0.48, 0, 0, 0.06])) return;
-  b.mat('steel', INOX).box(w, 0.05, 0.5, { z: 0.05, skip: 'b' }).box(w, 0.2, 0.5, { y: 0.05, z: 0.05, taper: [0.42, 0.5], skip: 'b' }).box(0.25, 0.65, 0.25, { y: 0.24, z: 0.05, skip: 'b' });
+  if (plain(b, ['metal-painted', INOX, w, 0.35, 0.48, 0, 0, 0.06])) return;
+  b.mat('metal-painted', INOX).box(w, 0.05, 0.5, { z: 0.05, skip: 'b' }).box(w, 0.2, 0.5, { y: 0.05, z: 0.05, taper: [0.42, 0.5], skip: 'b' }).box(0.25, 0.65, 0.25, { y: 0.24, z: 0.05, skip: 'b' });
   b.mat('metal-painted', '#54595d').at({ z: 0.05, rx: Math.PI }, (c) => c.box(w - 0.03, 0.002, 0.46, { y: -0.012 }));
   moving(b, 'light', [0, 0, 0.05], (c) => { for (const s of [-1, 1]) c.mat('led-white', '#fff0d0').box(0.09, 0.01, 0.05, { x: s * w * 0.28, y: 0.002, z: -0.15 }); });
   b.light([0, -0.05, -0.05], { color: '#ffe2b0', intensity: 1.2, range: 2.2, when: 'night' });
@@ -190,7 +190,7 @@ export function dishwasher(b: B, o: UnitOptions = {}): void {
   const { w = 0.6, color = WHITE, top = STONE } = o, f = -DEPTH / 2;
   b.collideBox(w, WORKTOP, DEPTH);
   if (unitFar(b, w, color, top)) return;
-  b.mat('steel', INOX).at(0, 0.1, 0.025, (c) => shell(c, w, 0.74, DEPTH - 0.05, 0.03)).mat('black').box(w - 0.01, 0.1, DEPTH - 0.12, { z: 0.05, skip: 'tb' });
+  b.mat('metal-painted', INOX).at(0, 0.1, 0.025, (c) => shell(c, w, 0.74, DEPTH - 0.05, 0.03)).mat('black').box(w - 0.01, 0.1, DEPTH - 0.12, { z: 0.05, skip: 'tb' });
   b.mat('plastic', '#a9b7bd').box(w - 0.1, 0.02, 0.44, { y: 0.17 }).box(w - 0.1, 0.02, 0.44, { y: 0.48 });
   for (let i = 0; i < 8; i++) b.at({ x: -0.18 + i * 0.05, y: 0.19, z: -0.02, rz: Math.PI / 2 - 0.12 }, (c) => c.mat('white', '#f6f3ea').cylinder(0.11, 0.008, { x: 0.11, segments: 14 }));
   for (let i = 0; i < 5; i++) b.mat('glass', '#dfeaec').cylinder(0.032, 0.1, { x: -0.18 + i * 0.09, y: 0.5, z: -0.12, segments: 10 });
@@ -253,9 +253,9 @@ export function kitchenIsland(b: B, o: { w?: number; color?: string } = {}): voi
   board(b, 0.36, 0.02, 0.24, 0.1, 0.905, 0, 0.005);
   loaf(b, 0.26, 0.06, 0.925, 0.02, 0.2);
   for (let i = 0; i < 3; i++) b.at({ x: 0.22 + i * 0.02, y: 0.926, z: 0.01, rz: -0.6 - i * 0.2 }, (c) => c.mat('food', '#efdcb4').box(0.012, 0.07, 0.085, { bevel: 0.004 }));
-  b.mat('steel').box(0.18, 0.003, 0.03, { x: 0.1, y: 0.926, z: -0.09 }).mat('black').box(0.1, 0.018, 0.024, { x: 0.23, y: 0.925, z: -0.09 });
+  b.mat('metal-painted', '#b2b7ba').box(0.18, 0.003, 0.03, { x: 0.1, y: 0.926, z: -0.09 }).mat('black').box(0.1, 0.018, 0.024, { x: 0.23, y: 0.925, z: -0.09 });
   goodsRow(b, 'bottles', 0.5, 0.35, 0.2, 3, 0.265, -0.1);
-  b.mat('steel').cylinder(0.12, 0.16, { x: -w / 2 + 0.22, y: 0.265, segments: 16 });
+  b.mat('metal-painted', '#b2b7ba').cylinder(0.12, 0.16, { x: -w / 2 + 0.22, y: 0.265, segments: 16 });
 }
 function legs4(b: B, w: number, d: number): void {
   for (const x of [-1, 1]) for (const z of [-1, 1]) b.box(0.05, 0.8, 0.05, { x: x * w / 2 - x * 0.025, y: 0.06, z: z * d / 2 - z * 0.025 }).cylinder(0.03, 0.06, { x: x * w / 2 - x * 0.025, z: z * d / 2 - z * 0.025, segments: 8 });

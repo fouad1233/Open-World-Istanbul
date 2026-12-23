@@ -12,7 +12,7 @@ export type TrayGoods = 'simit' | 'bread' | 'pogaca' | 'baklava' | 'cake' | 'bor
 export function bakeryTray(b: B, o: { w?: number; d?: number; goods?: TrayGoods; tint?: string; seed?: number } = {}): void {
   const { w = 0.4, d = 0.55, goods = 'pogaca', tint = '#9aa0a3', seed = 0 } = o, roll = dice(seed);
   if (plain(b, ['food', '#c4813d', w, 0.05, d])) return;
-  b.mat('steel', tint).box(w, 0.006, d).box(w, 0.018, 0.006, { z: d / 2 - 0.003 }).box(w, 0.018, 0.006, { z: 0.003 - d / 2 }).box(0.006, 0.018, d, { x: w / 2 - 0.003 }).box(0.006, 0.018, d, { x: 0.003 - w / 2 });
+  b.mat('metal-painted', tint).box(w, 0.006, d).box(w, 0.018, 0.006, { z: d / 2 - 0.003 }).box(w, 0.018, 0.006, { z: 0.003 - d / 2 }).box(0.006, 0.018, d, { x: w / 2 - 0.003 }).box(0.006, 0.018, d, { x: 0.003 - w / 2 });
   const grid = (sx: number, sz: number, fn: (x: number, z: number, i: number) => void): void => {
     const nx = Math.max(1, Math.floor((w - 0.02) / sx)), nz = Math.max(1, Math.floor((d - 0.02) / sz));
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) fn(-((nx - 1) / 2) * sx + i * sx, -((nz - 1) / 2) * sz + j * sz, j * nx + i);
@@ -38,13 +38,13 @@ export function bakeryRack(b: B, o: { seed?: number } = {}): void {
   const { seed = 0 } = o, w = 0.5, d = 0.62, h = 1.75;
   b.collideBox(w, h, d);
   if (plain(b, ['food', '#b87a3a', w, h, d])) return;
-  b.mat('steel');
-  for (const x of [-1, 1]) for (const z of [-1, 1]) b.box(0.025, h - 0.08, 0.025, { x: x * (w / 2 - 0.0125), y: 0.08, z: z * (d / 2 - 0.0125) }).mat('rubber').cylinder(0.035, 0.03, { x: x * (w / 2 - 0.0125), y: 0.03, z: z * (d / 2 - 0.0125), segments: 8 }).box(0.02, 0.06, 0.05, { x: x * (w / 2 - 0.0125), z: z * (d / 2 - 0.0125), bevel: 0.006 }).mat('steel');
+  b.mat('metal-painted', '#b2b7ba');
+  for (const x of [-1, 1]) for (const z of [-1, 1]) b.box(0.025, h - 0.08, 0.025, { x: x * (w / 2 - 0.0125), y: 0.08, z: z * (d / 2 - 0.0125) }).mat('rubber').cylinder(0.035, 0.03, { x: x * (w / 2 - 0.0125), y: 0.03, z: z * (d / 2 - 0.0125), segments: 8 }).box(0.02, 0.06, 0.05, { x: x * (w / 2 - 0.0125), z: z * (d / 2 - 0.0125), bevel: 0.006 }).mat('metal-painted', '#b2b7ba');
   b.box(w, 0.025, d, { y: h - 0.025 }).box(w - 0.02, 0.02, d - 0.02, { y: 0.1 });
   const all: readonly TrayGoods[] = ['simit', 'pogaca', 'bread', 'cookies', 'simit', 'pogaca'];
   for (let i = 0; i < 6; i++) {
     const y = 0.2 + i * 0.25;
-    for (const s of [-1, 1]) b.mat('steel').box(0.02, 0.012, d - 0.04, { x: s * (w / 2 - 0.02), y: y - 0.012 });
+    for (const s of [-1, 1]) b.mat('metal-painted', '#b2b7ba').box(0.02, 0.012, d - 0.04, { x: s * (w / 2 - 0.02), y: y - 0.012 });
     b.at(0, y, 0, (c) => bakeryTray(c, { w: w - 0.04, d: d - 0.05, goods: all[(i + seed) % 6]!, seed: i }));
   }
 }
@@ -96,7 +96,7 @@ export function butcherCounter(b: B, o: { w?: number } = {}): void {
   b.light([0, 1.05, -0.2], { color: '#ffe4dc', intensity: 1.3, range: 2.2, when: 'always' });
   if (plain(b, ['white', '#e9ecec', w, 0.8, d], ['glass', undefined, w, 0.42, d - 0.2, 0, 0.8])) return;
   b.mat('black').box(w - 0.04, 0.08, d - 0.08).mat('tile-white').box(w, 0.66, d, { y: 0.08, bevel: 0.004 }).mat('metal-painted', '#b8322a').box(w + 0.004, 0.05, d + 0.004, { y: 0.7 });
-  b.mat('steel').at({ y: 0.78, z: -0.06, rx: 0.12 }, (c) => c.box(w - 0.04, 0.02, d - 0.26)).box(w, 0.03, 0.26, { y: h - 0.03, z: d / 2 - 0.13 }).box(w - 0.04, h - 0.76, 0.02, { y: 0.75, z: d / 2 - 0.24 });
+  b.mat('metal-painted', '#b2b7ba').at({ y: 0.78, z: -0.06, rx: 0.12 }, (c) => c.box(w - 0.04, 0.02, d - 0.26)).box(w, 0.03, 0.26, { y: h - 0.03, z: d / 2 - 0.13 }).box(w - 0.04, h - 0.76, 0.02, { y: 0.75, z: d / 2 - 0.24 });
   const roll = dice(3), n = Math.round(w / 0.3);
   b.at({ y: 0.8, z: -0.06, rx: 0.12 }, (c) => {
     for (let i = 0; i < n; i++) {
@@ -107,7 +107,7 @@ export function butcherCounter(b: B, o: { w?: number } = {}): void {
       else if (kind === 2) for (let k = 0; k < 16; k++) c.mat('food', pick(['#8a3a2a', '#9a4632'], k)).at({ x: x - 0.075 + (k % 2) * 0.15, y: 0.03 + Math.floor(k / 8) * 0.024, z: -0.24 + (k % 8) * 0.062, rz: Math.PI / 2 }, () => c.cylinder(0.014, 0.13, { y: -0.065, segments: 6 }));
       else if (kind === 3) for (let k = 0; k < 4; k++) c.mat('food', '#e8c9a8').sphere(0.07, { x: x + (k % 2) * 0.1 - 0.05, y: 0.012, z: -0.18 + k * 0.11, segments: 8, squash: 0.8 }).sphere(0.03, { x: x + (k % 2) * 0.1, y: 0.03, z: -0.23 + k * 0.11, segments: 6 });
       else for (let k = 0; k < 5; k++) c.mat('food', '#a8443a').box(0.2, 0.05, 0.075, { x, y: 0.014, z: -0.2 + k * 0.095, bevel: 0.02 }).tint('#f0e0d0').box(0.19, 0.01, 0.03, { x, y: 0.06, z: -0.19 + k * 0.095, bevel: 0.004 });
-      c.mat('white', '#f4d03a').box(0.07, 0.045, 0.002, { x: x + 0.03, y: 0.075, z: -d / 2 + 0.2 }).mat('steel').box(0.003, 0.065, 0.003, { x: x + 0.03, y: 0.012, z: -d / 2 + 0.203 });
+      c.mat('white', '#f4d03a').box(0.07, 0.045, 0.002, { x: x + 0.03, y: 0.075, z: -d / 2 + 0.2 }).mat('metal-painted', '#b2b7ba').box(0.003, 0.065, 0.003, { x: x + 0.03, y: 0.012, z: -d / 2 + 0.203 });
       c.mat('plastic', '#3f7a35').sphere(0.022, { x: x + w / n / 2, y: 0.005, z: -0.28 + roll() * 0.1, segments: 5 }).sphere(0.022, { x: x + w / n / 2, y: 0.005, z: roll() * 0.2, segments: 5 });
     }
   });
@@ -119,15 +119,15 @@ export function butcherCounter(b: B, o: { w?: number } = {}): void {
 export function butcherRail(b: B, o: { w?: number } = {}): void {
   const { w = 1.6 } = o;
   if (plain(b, ['food', '#b8584a', w, 0.8, 0.2, 0, 1.1, -0.15])) return;
-  b.mat('steel').box(w, 0.03, 0.03, { y: 2, z: -0.18 });
+  b.mat('metal-painted', '#b2b7ba').box(w, 0.03, 0.03, { y: 2, z: -0.18 });
   for (const s of [-1, 1]) b.box(0.03, 0.03, 0.2, { x: s * (w / 2 - 0.06), y: 2, z: -0.09 });
   for (let i = 0; i < 5; i++) {
     const x = -w / 2 + 0.2 + (i * (w - 0.4)) / 4;
-    b.mat('steel').box(0.006, 0.09, 0.006, { x, y: 1.93, z: -0.18 });
+    b.mat('metal-painted', '#b2b7ba').box(0.006, 0.09, 0.006, { x, y: 1.93, z: -0.18 });
     if (i % 2 === 0) {
       // Side of lamb: leg above, ribs below.
       b.at({ x, y: 1.95, z: -0.18, ry: i * 0.4 }, (c) => { c.mat('food', '#b8483c'); c.lathe([[0.03, -0.95], [0.1, -0.85], [0.115, -0.6], [0.075, -0.42], [0.1, -0.28], [0.06, -0.1], [0.018, 0]], { segments: 10 }); c.tint('#efdccb'); for (let k = 0; k < 6; k++) c.at({ y: -0.58 - k * 0.05, z: -0.055, rx: 0.1 }, () => c.box(0.15, 0.016, 0.12, { bevel: 0.006 })); });
-    } else for (let k = 0; k < 4; k++) b.mat('food', pick(['#7a2a20', '#8f3a26'], k)).tube([[x - 0.05 + k * 0.033, 1.95, -0.18], [x - 0.07 + k * 0.033, 1.66 - (k % 2) * 0.05, -0.2], [x - 0.05 + k * 0.035, 1.6 - (k % 2) * 0.05, -0.2], [x - 0.035 + k * 0.035, 1.66, -0.2], [x - 0.04 + k * 0.033, 1.95, -0.18]], 0.012, { segments: 5 });
+    } else for (let k = 0; k < 7; k++) { const len = 0.26 + ((k * 5) % 4) * 0.04; b.mat('food', pick(['#7a2a20', '#8f3a26', '#a8503a'], k)).at({ x: x - 0.09 + k * 0.03, y: 1.945 - len, z: -0.18 - (k % 2) * 0.022, rz: (k - 3) * 0.025 }, (c) => c.cylinder(0.014, len, { segments: 7, caps: false }).sphere(0.0145, { y: -0.012, segments: 6 })); }
   }
 }
 
@@ -138,7 +138,7 @@ export function choppingBlock(b: B): void {
   b.mat('wood-dark');
   for (let i = 0; i < 3; i++) { const a = i * 2.094; b.at({ x: Math.cos(a) * 0.2, z: Math.sin(a) * 0.2 }, (c) => c.cylinder(0.04, 0.56, { segments: 8 })); }
   b.mat('wood-light', '#c9a272').cylinder(0.32, 0.27, { y: 0.55, segments: 20 }).mat('iron-black').cylinder(0.325, 0.03, { y: 0.6, segments: 20, caps: false }).cylinder(0.325, 0.03, { y: 0.74, segments: 20, caps: false });
-  b.at({ x: 0.06, y: 0.8, z: -0.05, rx: -Math.PI / 2 + 0.6, ry: 0.4 }, (c) => c.mat('steel').box(0.2, 0.004, 0.09, { z: 0.02 })).mat('steel').at({ x: 0.05, y: 0.805, z: 0, rz: 0.4, ry: 0.5 }, (c) => c.box(0.2, 0.09, 0.005).mat('wood-dark').box(0.13, 0.025, 0.02, { x: -0.16, y: 0.06, bevel: 0.006 }));
+  b.at({ x: 0.06, y: 0.8, z: -0.05, rx: -Math.PI / 2 + 0.6, ry: 0.4 }, (c) => c.mat('metal-painted', '#b2b7ba').box(0.2, 0.004, 0.09, { z: 0.02 })).mat('metal-painted', '#b2b7ba').at({ x: 0.05, y: 0.805, z: 0, rz: 0.4, ry: 0.5 }, (c) => c.box(0.2, 0.09, 0.005).mat('wood-dark').box(0.13, 0.025, 0.02, { x: -0.16, y: 0.06, bevel: 0.006 }));
 }
 
 /** Greengrocer's stepped stand with crates of fruit and vegetables in full colours. */
@@ -182,7 +182,7 @@ export function spiceStand(b: B, o: { w?: number; seed?: number } = {}): void {
       const x = -w / 2 + (i + 0.5) * cw, k = (i + r * 5 + seed) % SPICES.length, y = 0.1 + r * 0.02;
       c.mat('brass').cylinder(cw * 0.45, 0.05, { x, y, segments: 14, caps: false }).mat('sand', SPICES[k]).cylinder(cw * 0.445, 0.006, { x, y: y + 0.036, segments: 14 });
       spiceCone(c, cw * 0.42, 0.13 + (k % 3) * 0.03, SPICES[k]!, x, y + 0.04);
-      c.mat('steel').at({ x: x + cw * 0.22, y: y + 0.1, z: -0.05, rz: -0.9 }, () => c.box(0.1, 0.005, 0.045).mat('wood-dark').box(0.07, 0.014, 0.014, { x: 0.08 }));
+      c.mat('metal-painted', '#b2b7ba').at({ x: x + cw * 0.22, y: y + 0.1, z: -0.05, rz: -0.9 }, () => c.box(0.1, 0.005, 0.045).mat('wood-dark').box(0.07, 0.014, 0.014, { x: 0.08 }));
       c.mat('white', '#f4ecd0').box(0.09, 0.06, 0.003, { x: x - cw * 0.05, y: y + 0.17 + (k % 3) * 0.03, z: 0.02 }).mat('wood-light').box(0.004, 0.12, 0.004, { x: x - cw * 0.05, y: y + 0.08, z: 0.024 }).mat('plastic', '#7a2a1c');
       panel(c, 0.06, 0.012, x - cw * 0.05, y + 0.2 + (k % 3) * 0.03, 0.0175);
     }
@@ -234,17 +234,17 @@ export function deliCounter(b: B, o: { w?: number } = {}): void {
   const { w = 1.6 } = o, d = 0.9;
   b.collideBox(w, 1.2, d);
   if (plain(b, ['white', '#e9ecec', w, 0.8, d], ['glass', undefined, w, 0.4, d - 0.2, 0, 0.8])) return;
-  b.mat('black').box(w - 0.04, 0.08, d - 0.06).mat('wood-light', '#b08a5c').box(w, 0.68, d, { y: 0.08, bevel: 0.005 }).mat('steel').box(w + 0.01, 0.02, d + 0.01, { y: 0.76 });
+  b.mat('black').box(w - 0.04, 0.08, d - 0.06).mat('wood-light', '#b08a5c').box(w, 0.68, d, { y: 0.08, bevel: 0.005 }).mat('metal-painted', '#b2b7ba').box(w + 0.01, 0.02, d + 0.01, { y: 0.76 });
   const n = Math.round(w / 0.26);
   for (let i = 0; i < n; i++) {
     const x = -w / 2 + (i + 0.5) * (w / n), T = [['#2c2a1c', '#3a3424'], ['#7f8a3a', '#6f7a30'], ['#5a2a30', '#4a2028']][i % 3]!;
-    b.mat('steel').box(w / n - 0.02, 0.05, 0.3, { x, y: 0.78, z: -0.26, bevel: 0.006 });
+    b.mat('metal-painted', '#b2b7ba').box(w / n - 0.02, 0.05, 0.3, { x, y: 0.78, z: -0.26, bevel: 0.006 });
     heap(b, w / n - 0.05, 0.27, 0.014, T, i, { x, y: 0.815, z: -0.26, rise: 0.03 });
     if (i % 2) for (let k = 0; k < 3; k++) b.mat('food', k % 2 ? '#e8c060' : '#d8a040').cylinder(0.1, 0.075, { x, y: 0.78 + k * 0.077, z: 0.08, segments: 16 });
     else for (let k = 0; k < 6; k++) b.mat('food', '#f6f3ea').box(0.085, 0.055, 0.12, { x: x + (k % 2 ? 0.046 : -0.046), y: 0.78 + Math.floor(k / 2) * 0.057, z: 0.08, bevel: 0.006 });
   }
   b.mat('glass', '#d5e6ea').at({ y: 0.78, z: -d / 2 + 0.015, rx: 0.25 }, (c) => c.box(w - 0.01, 0.42, 0.006)).box(w - 0.01, 0.006, 0.5, { y: 1.18, z: -0.09 });
-  b.mat('steel').box(w, 0.03, 0.28, { y: 1.17, z: d / 2 - 0.14 });
+  b.mat('metal-painted', '#b2b7ba').box(w, 0.03, 0.28, { y: 1.17, z: d / 2 - 0.14 });
   for (const s of [-1, 1]) b.box(0.02, 0.4, 0.24, { x: s * (w / 2 - 0.01), y: 0.78, z: d / 2 - 0.14 });
 }
 
@@ -258,7 +258,7 @@ export function nutStand(b: B, o: { w?: number } = {}): void {
   const T = [['#b8a85a', '#a89848', '#8f9a4a'], ['#a8683a', '#8f5228'], ['#e0c088', '#d0ac70'], ['#4a4038', '#e8e0d0'], ['#c88a4a', '#b87838'], ['#e8d8b0', '#d8c498'], ['#7a3a2a', '#8f4a34'], ['#d8a04a', '#f0c060']];
   for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) {
     const x = -w / 2 + (i + 0.5) * cw, z = -0.2 + r * 0.39, y = 0.76 + r * 0.1;
-    b.mat('steel').at(0, y, z, (c) => { c.box(cw - 0.02, 0.06, 0.37, { x, bevel: 0.004 }); });
+    b.mat('metal-painted', '#b2b7ba').at(0, y, z, (c) => { c.box(cw - 0.02, 0.06, 0.37, { x, bevel: 0.004 }); });
     heap(b, cw - 0.06, 0.33, 0.017, T[r * n + i]!, i + r * 7, { x, y: y + 0.045, z, rise: 0.09 });
   }
   b.mat('brass');

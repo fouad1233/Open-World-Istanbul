@@ -245,7 +245,7 @@ export function pouffe(b: B, o: { color?: string } = {}): void {
   if (plain(b, ['leather', color, 0.5, 0.36, 0.5])) return;
   b.mat('leather', color);
   turned(b, [[0.2, 0], [0.28, 0.1], [0.285, 0.24], [0.2, 0.35], [0, 0.37]], 0, 0, 0, 16);
-  b.tint('#e8d8b8').ring(8, 0.288, () => b.box(0.006, 0.14, 0.004, { y: 0.1 }));
+  b.tint('#e8d8b8').ring(8, 0.2835, () => b.box(0.005, 0.13, 0.006, { y: 0.105 }));
   b.cylinder(0.06, 0.006, { y: 0.368, segments: 10 });
 }
 
