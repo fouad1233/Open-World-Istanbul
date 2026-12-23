@@ -2,6 +2,8 @@
 import { DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, RGBAFormat, UnsignedByteType } from 'three/webgpu';
 
 const SIZE = 1024;
+/** Pictures `people-<n>.webp`, written by `tools/human/pack.py`. */
+export const LAYERS = 10;
 
 export const personLayers: DataArrayTexture = ((): DataArrayTexture => {
   // Flat and plain until the pictures are here.
@@ -37,7 +39,7 @@ async function read(url: URL, into: Uint8Array): Promise<void> {
   }
 }
 
-export async function loadLayers(base: URL, count: number): Promise<void> {
+export async function loadLayers(base: URL, count = LAYERS): Promise<void> {
   const data = new Uint8Array(SIZE * SIZE * 4 * count);
   await Promise.all(Array.from({ length: count }, (_, i) => read(new URL(`people-${i}.webp`, base), data.subarray(SIZE * SIZE * 4 * i, SIZE * SIZE * 4 * (i + 1)))));
   // A texture cannot grow on the graphics card: free the small one, the next draw makes the real one.

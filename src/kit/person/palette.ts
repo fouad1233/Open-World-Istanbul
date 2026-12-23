@@ -2,7 +2,7 @@
 import { Color, DataTexture, HalfFloatType, NearestFilter, RGBAFormat, DataUtils } from 'three/webgpu';
 import type { CharacterLook } from '@contracts';
 import { luckOf } from './traits.ts';
-import { SLOTS, SLOT_COUNT, type Slot } from './types.ts';
+import { SLOTS, SLOT_COUNT, type Slot } from './slots.ts';
 
 export const PALETTE_WIDTH = SLOT_COUNT * 2;
 const ROWS = 2048;

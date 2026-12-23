@@ -57,6 +57,10 @@ export class Stride {
     return this.#cycle % 1;
   }
 
+  set phase(phase: number) {
+    this.#cycle = phase - Math.floor(phase);
+  }
+
   /** Starts a movement with this foot instead of in the middle of a step. */
   begin(foot: Foot): void {
     this.#cycle = foot === 'l' ? 0.5 : 0;

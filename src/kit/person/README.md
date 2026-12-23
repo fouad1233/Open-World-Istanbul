@@ -6,10 +6,11 @@ Turns a `CharacterLook` into a skinned body and moves it. The parts meet only at
 flowchart LR
   T[tools/human] --> A[(public/characters<br/>18 bodies, 48 parts, textures)]
   A --> AS[asset.ts<br/>layers.ts]
-  L[CharacterLook] --> O[outfit.ts<br/>which parts, what is hidden]
+  WD[wardrobe.ts<br/>citizen: natural choices] --> L[CharacterLook] --> O[outfit.ts<br/>which parts, what is hidden]
   L --> TR[traits.ts<br/>body mixture, own face]
   L --> P[palette.ts<br/>16 colours per person]
-  AS & O & TR --> B[body.ts<br/>one geometry per shape and outfit]
+  AS & O & TR --> X[mixer.ts<br/>arrays, no three.js] --> B[body.ts<br/>one geometry per shape and outfit]
+  X -->|in a worker| C
   P & AS --> M[material.ts<br/>skin, hair, cloth, eyes]
   S[skeleton.ts<br/>26 bones, canonical pose] --> B & MO[motion/<br/>clips, blending, IK]
   B & M & MO --> C[modules/engine/characters<br/>heroes and crowds]
@@ -31,7 +32,10 @@ const { mesh, bones } = createPerson(look, shape);     // or: a ready SkinnedMes
 | `layers.ts` | Array texture: faces, their masks, hair strands, garments |
 | `traits.ts` | Age and build → mixture of 18 bodies; 48 faces per sex and age from the looks of a person |
 | `outfit.ts` | Style → parts, zones that something covers, shared colours |
-| `body.ts` | Mixes, joins, computes normals; keeps one shape per key |
+| `mixer.ts` | Mixes, joins, computes normals; plain arrays, works in a worker |
+| `body.ts` | The same as geometry; keeps one shape per key |
+| `slots.ts` | Numbers of the colours a vertex may ask for |
+| `wardrobe.ts` | Skin, hair and cloth colours of Istanbul, `citizen(rng, wish)` = one believable person |
 | `palette.ts` | A row of 16 slots with colour and surface per person |
 | `material.ts` | The shading: soft skin, strands, cloth rim, weave, procedural eyes, rain |
 | `person-mesh.ts` | One person as `SkinnedMesh` |

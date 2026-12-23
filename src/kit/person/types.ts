@@ -25,9 +25,16 @@ export interface PersonShape {
   readonly height: number;
 }
 
-/** Entries of a person's palette row. Vertices carry the slot number, colours come from the row, so a crowd shares geometry. */
-export const SLOTS = [
-  'skin', 'hair', 'top', 'accent', 'bottom', 'shoes', 'hat', 'pack', 'inner', 'leather', 'metal', 'iris', 'sole', 'frame', 'reflective', 'brow',
-] as const;
-export type Slot = (typeof SLOTS)[number];
-export const SLOT_COUNT = SLOTS.length;
+/** The same body before it becomes a geometry; attributes as in `PersonShape`. */
+export interface PersonArrays {
+  position: Float32Array;
+  normal: Int8Array;
+  uv: Float32Array;
+  color: Uint8Array;
+  joint: Uint8Array;
+  weight: Uint8Array;
+  index: Uint16Array;
+  joints: Float32Array;
+  inverseBind: Float32Array;
+  height: number;
+}

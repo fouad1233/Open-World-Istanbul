@@ -1,0 +1,30 @@
+/** Clips as rows of matrices for the crowd: single ones, and a second one on the upper body. Runs in a worker. */
+import type { PackedClip } from '@contracts/ext/characters.ts';
+import { blendMasked, createPose, MASKS, sampleClip, type BoneMask, type ClipId } from '@kit/person/motion/index.ts';
+import type { BodyClass } from './body-class.ts';
+import { ROW } from './format.ts';
+import { toHalf } from './half.ts';
+
+/** Clips `hold.*` move one arm, all others the upper body. */
+export const maskOf = (clip: string): BoneMask => (clip.startsWith('hold.') ? MASKS.rightArm : MASKS.upperBody);
+
+/** Rows a second: steps need many, somebody who waits needs few. */
+const rate = (seconds: number): number => (seconds < 1.3 ? 24 : seconds > 6 ? 8 : 15);
+
+/** `id` = `walk` or `walk+phone`. With two clips the lower one repeats until the upper one has been played once. */
+export function packClip(body: BodyClass, id: string): PackedClip {
+  const [lower, upper] = id.split('+') as [ClipId, ClipId?], a = body.library.get(lower), b = upper ? body.library.get(upper) : null;
+  const rounds = b && a.loop ? Math.max(1, Math.round(b.seconds / a.seconds)) : 1, seconds = a.seconds * rounds;
+  const frames = Math.max(2, Math.round(seconds * rate(a.seconds))), rows = new Uint16Array((frames + 1) * ROW), pose = createPose(), top = createPose(), row = new Float32Array(ROW);
+  for (let f = 0; f <= frames; f++) {
+    const u = a.loop && f === frames ? 0 : f / frames;
+    sampleClip(pose, a, a.loop ? (u * rounds) % 1 : u);
+    if (b) {
+      sampleClip(top, b, u);
+      blendMasked(pose, top, 1, maskOf(upper!));
+    }
+    body.writeRow(row, 0, pose);
+    for (let i = 0; i < ROW; i++) rows[f * ROW + i] = toHalf(row[i]!);
+  }
+  return { rows, frames, seconds, loop: a.loop, speed: a.speed, cycles: a.cycles * rounds, seat: a.seat, next: a.next };
+}
