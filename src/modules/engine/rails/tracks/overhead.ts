@@ -34,7 +34,8 @@ export class Overhead {
       const span = SPAN[c.kind], length = c.s[c.count - 1], n = Math.max(Math.round(length / span), 1);
       if (span && length > 12) for (let k = 0; k < n; k++) {
         const s = ((k + 0.5) * length) / n;
-        if (this.#supports[i].every((o) => Math.abs(o.s - s) > span * 0.55)) this.#hold(i, s);
+        // Where nothing can stand (a switch, a crossing, a house) a mast a little further on is just as good.
+        if (this.#supports[i].every((o) => Math.abs(o.s - s) > span * 0.55)) [0, 6, -6, 12, -12].some((shift) => s + shift > 1 && s + shift < length - 1 && this.#hold(i, s + shift));
       }
     });
     chains.forEach((c, i) => SPAN[c.kind] && this.#string(c, this.#supports[i].sort((a, b) => a.s - b.s)));
@@ -42,6 +43,17 @@ export class Overhead {
 
   #wire(a: P3, b: P3, radius: number): void {
     this.wires.push(...a, ...b, radius);
+  }
+
+  /** Another track passes less than `room` metres from the foot of a mast. */
+  #onTrack(x: number, y: number, z: number, room: number): boolean {
+    return this.#chains.some((c) => {
+      for (let i = 0; i < c.count - 1; i++) {
+        const ax = c.p[i * 3], az = c.p[i * 3 + 2], dx = c.p[i * 3 + 3] - ax, dz = c.p[i * 3 + 5] - az, t = Math.min(Math.max(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0), 1);
+        if (Math.abs(x - ax - dx * t) < room && Math.hypot(x - ax - dx * t, z - az - dz * t) < room && Math.abs(c.p[i * 3 + 1] - y) < 7) return true;
+      }
+      return false;
+    });
   }
 
   /** Tracks that run beside this place: metres to the right, sorted. */
@@ -67,7 +79,7 @@ export class Overhead {
     return out.slice(a, b + 1);
   }
 
-  #hold(own: number, s: number): void {
+  #hold(own: number, s: number): boolean {
     const c = this.#chains[own], at = spotAt(c, s), group = this.#neighbours(at, own), tram = c.kind === 'tram' || c.kind === 'nostalgic-tram', bridge = (at.flags & RAIL_FLAGS.bridge) !== 0;
     const lo = group[0].u, hi = group[group.length - 1].u, place = (u: number, h: number, f = 0): P3 => [at.x - at.dz * u + at.dx * f, at.y + h, at.z + at.dx * u + at.dz * f];
     const top = HEAD[c.kind] + WIRE[c.kind];
@@ -76,12 +88,14 @@ export class Overhead {
     else {
       const free = (u: number): Side | null => {
         const [x, , z] = place(u, 0), g = this.#ground.at(x, z);
+        if (this.#onTrack(x, at.y, z, 2)) return null;
         return bridge ? { u, y: at.y, wall: false } : g && g.id !== 'building' && !g.drive ? { u, y: this.#ground.height(x, z), wall: false } : null;
       };
       const beside = bridge ? 2.35 : 2.9, left = free(lo - beside), right = free(hi + beside);
       held = this.#railway(place, at, group.map((g) => g.u), left, right, top);
     }
     if (held) for (const g of group) this.#supports[g.chain].push({ s: g.chain === own ? s : g.s });
+    return held;
   }
 
   #mast(place: (u: number, h: number, f?: number) => P3, at: Spot, side: Side, height: number, paint: Skin, tube: boolean): void {
@@ -143,15 +157,15 @@ export class Overhead {
   /** In a street a wire spans from side to side, tied to masts on the sidewalks or to the houses. */
   #street(place: (u: number, h: number, f?: number) => P3, at: Spot, lo: number, hi: number, tracks: readonly number[], top: number, bridge: boolean): boolean {
     const find = (from: number, k: 1 | -1): Side | null => {
-      if (bridge) return { u: from + k * 2.1, y: at.y, wall: false };
+      if (bridge) { const [x, , z] = place(from + k * 2.1, 0); return this.#onTrack(x, at.y, z, 1.8) ? null : { u: from + k * 2.1, y: at.y, wall: false }; }
       for (let d = 1.9; d < 12; d += 0.4) {
         const u = from + k * d, [x, , z] = place(u, 0), g = this.#ground.at(x, z);
         if (!g) return null;
         if (g.id === 'building') return d > 2.2 ? { u, y: at.y, wall: true } : null;
-        if (g.drive || g.id === 'tram' || g.id === 'rail' || g.id === 'road' || g.id === 'road-cobble') continue;
+        if (this.#onTrack(x, at.y, z, 1.8) || g.drive || g.id === 'tram' || g.id === 'rail' || g.id === 'road' || g.id === 'road-cobble') continue;
         const next = this.#ground.at(place(u + k * 0.5, 0)[0], place(u + k * 0.5, 0)[2]);
         // Half a metre behind the kerb, unless the strip is that narrow.
-        const on = next && !next.drive && next.id !== 'building' && next.id !== 'tram' ? u + k * 0.45 : u, [mx, , mz] = place(on, 0);
+        const on = next && !next.drive && next.id !== 'building' && next.id !== 'tram' && !this.#onTrack(place(u + k * 0.45, 0)[0], at.y, place(u + k * 0.45, 0)[2], 1.8) ? u + k * 0.45 : u, [mx, , mz] = place(on, 0);
         return { u: on, y: this.#ground.height(mx, mz), wall: false };
       }
       return null;
@@ -178,7 +192,8 @@ export class Overhead {
       for (const u of tracks) this.#wire(place(u, high), place(u, top), STAY), this.#detail.tube(place(u - 0.12, high + 0.02), place(u + 0.12, high + 0.02), 0.05, INSULATOR, 7);
       return true;
     }
-    if (tracks.length === 2 && hi - lo > 3.1) {
+    const [cx, , cz] = place((lo + hi) / 2, 0);
+    if (tracks.length === 2 && hi - lo > 3.1 && !this.#onTrack(cx, at.y, cz, 1.5)) {
       const mid = { u: (lo + hi) / 2, y: at.y, wall: false };
       this.#mast(place, at, mid, high + 0.5, GREEN, true);
       this.#solid.tube(place(lo, high), place(hi, high), 0.032, GREEN, 6);
