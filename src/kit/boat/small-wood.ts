@@ -6,23 +6,24 @@ import { hullForm } from './hull.ts';
 import { each, mirrored } from './layout.ts';
 import { mast, navigationLights, navLight, searchlight } from './masts.ts';
 import { dip, PALETTE, type Paint } from './paint.ts';
-import { bulwark, deck, hull, hullColliders, strake } from './skin.ts';
+import { bulwark, deck, hull, hullColliders, stemPost, strake } from './skin.ts';
 
 /** Wooden rowing boat, 4.6 m, with thwarts, ribs and a pair of oars; `motor` hangs a small outboard on it. */
 export function sandal(b: ModelBuilderApi, o: { length?: number; side?: Paint; stripe?: Paint; inside?: Paint; motor?: boolean; oars?: boolean } = {}): void {
   const L = o.length ?? 4.6;
   const form = hullForm({ length: L, beam: L * 0.35, draft: 0.24, freeboard: 0.42, bowRise: 0.3, sternRise: 0.1, entry: 0.55, run: 0.45, rake: 0.75, stem: 0.55, transom: 0.66, transomFoot: -0.02, fullness: 2.1, flare: 0.1 });
   const inside = o.inside ?? 'wood-painted#c9b48c', floor = 0.05;
-  hull(b, form, { side: o.side ?? 'wood-painted#f0ece0', bottom: 'wood-painted#8a2f25', stripe: { paint: o.stripe ?? 'wood-painted#2f6fae', height: 0.1, below: 0 } });
+  hull(b, form, { side: o.side ?? 'wood-painted#f0ece0', bottom: 'wood-painted#8a2f25', boot: { paint: 'wood-painted#8a2f25', height: 0.06 }, stripe: { paint: o.stripe ?? 'wood-painted#2f6fae', height: 0.1, below: 0 } });
   bulwark(b, form, { deck: floor, paint: inside, cap: o.stripe ?? 'wood-painted#2f6fae', thickness: 0.035, capWidth: 0.1 });
   deck(b, form, { y: floor, inset: 0.035, paint: 'wood-weathered#a08a68' });
   strake(b, form, { below: 0.05, radius: 0.028 });
   hullColliders(b, form, floor + 0.02, 2);
   if (b.lod === 2) return;
   dip(b, PALETTE.varnish);
-  const w = (z: number, y: number): number => 2 * form.half(z, y) - 0.07;
-  for (const z of [-L * 0.24, 0, L * 0.27]) b.box(w(z, 0.2), 0.035, 0.24, { y: 0.17, z, bevel: 0.01 });
-  b.box(w(L * 0.44, 0.2), 0.035, L * 0.1, { y: 0.17, z: L * 0.44 }).box(0.06, form.sheer(form.bow) + 0.08, 0.07, { y: 0.02, z: form.bow + 0.03 });
+  const thwart = (z: number, d: number): void => void b.box(2 * Math.min(form.half(z - d / 2, 0.17), form.half(z + d / 2, 0.17)) - 0.05, 0.035, d, { y: 0.17, z, bevel: 0.01 });
+  for (const z of [-L * 0.24, 0, L * 0.27]) thwart(z, 0.24);
+  thwart(L * 0.44, L * 0.1);
+  stemPost(b, form, { r: 0.04, rise: 0.1 });
   b.anchor('sit.1', [0, 0.2, 0], Math.PI).anchor('sit.2', [0, 0.2, L * 0.27]).anchor('sit.3', [0, 0.2, -L * 0.24], Math.PI);
   if (b.detail) {
     dip(b, 'wood-dark#9a7a52');
@@ -53,8 +54,7 @@ export function fishingBoat(b: ModelBuilderApi, o: { length?: number; side?: Pai
   hullColliders(b, form, floor, 4);
   propeller(b, 'propeller', [0, -0.42 * k, L * 0.42], { r: 0.26 * k });
   rudder(b, 'rudder', [0, -0.08, L * 0.43], { h: 0.72 * k, chord: 0.42 * k });
-  // Stem post rises above the planking.
-  dip(b, PALETTE.varnish).at({ y: form.sheer(form.bow) - 0.3, z: form.bow + 0.06, rx: -0.12 }, (m) => m.box(0.11, 0.62, 0.13, { bevel: 0.02 }));
+  stemPost(b, form, { r: 0.075 * k, rise: 0.24 * k });
   const zc = L * 0.19, y = floor(zc) - 0.02, [w, d] = [1.55 * k, 1.9 * k];
   b.at({ y, z: zc }, (m) => {
     house(m, {

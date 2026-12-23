@@ -6,7 +6,7 @@ import { dip, PALETTE, type Paint } from './paint.ts';
 export type ShellRow = readonly [z: number, foot: number, roof: number, y0: number, y1: number];
 
 /** Streamlined cabin over a few frames, closed at both ends, with a dark glass band between two shares of the wall height. */
-export function shell(b: ModelBuilderApi, rows: readonly ShellRow[], o: { paint?: Paint; glass?: Paint; band?: readonly [number, number]; from?: number; to?: number; posts?: number; collide?: boolean } = {}): void {
+export function shell(b: ModelBuilderApi, rows: readonly ShellRow[], o: { paint?: Paint; glass?: Paint; band?: readonly [number, number]; from?: number; to?: number; posts?: number; door?: boolean; collide?: boolean } = {}): void {
   const paint = o.paint ?? PALETTE.white, round = b.lod === 2 ? 0 : 0.16;
   const outline = ([, foot, roof, y0, y1]: ShellRow): Vec2[] => {
     const r = Math.min(round, roof * 0.4, (y1 - y0) * 0.4), k = (foot - roof) / Math.max(0.01, y1 - y0);
@@ -40,6 +40,15 @@ export function shell(b: ModelBuilderApi, rows: readonly ShellRow[], o: { paint?
       m.quad([p[0] + 0.01, p[1], p[2] + 0.04], [p[0] + 0.01, p[1], p[2] - 0.04], [q[0] + 0.01, q[1], q[2] - 0.04], [q[0] + 0.01, q[1], q[2] + 0.04]);
     }
   });
+  if (o.door) {
+    // Glass door and two side windows in the after wall.
+    const [z, foot, roof, y0, y1] = rows[rows.length - 1]!, h = y1 - y0;
+    dip(b, o.glass ?? 'window');
+    const pane = (x0: number, x1: number, v0: number, v1: number): void => void b.quad([x0, y0 + h * v0, z + off], [x1, y0 + h * v0, z + off], [x1, y0 + h * v1, z + off], [x0, y0 + h * v1, z + off]);
+    pane(-0.4, 0.4, 0.05, hi);
+    const side = Math.min(foot, roof) - 0.15;
+    if (side > 0.65) { pane(0.5, side, lo, hi); pane(-side, -0.5, lo, hi); }
+  }
   // Windscreen on the sloping front, when the first two frames make one.
   const [f, g] = [rows[0]!, rows[1]!];
   if (g[4] - f[4] > 0.25) {

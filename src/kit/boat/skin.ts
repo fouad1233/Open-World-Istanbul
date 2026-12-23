@@ -144,6 +144,14 @@ export function deck(b: ModelBuilderApi, form: HullForm, o: DeckOptions): void {
   };
   dip(b, o.paint ?? PALETTE.teak);
   lay(true, 0);
+  if (o.camber && half(to) > 0.2) {
+    // Closes the lens between the curved deck and the straight top of the transom.
+    const w = half(to), n = 8;
+    for (let i = 0; i < n; i++) {
+      const [x0, x1] = [w * ((2 * i) / n - 1), w * ((2 * (i + 1)) / n - 1)], up = (x: number): number => level(to) + o.camber! * (1 - (x / w) ** 2);
+      b.quad([x0, level(to), to], [x1, level(to), to], [x1, up(x1), to], [x0, up(x0), to]);
+    }
+  }
   if (t > 0) {
     if (b.lod < 2) {
       dip(b, o.ceiling ?? PALETTE.white);
@@ -209,6 +217,14 @@ export function strake(b: ModelBuilderApi, form: HullForm, o: { below?: number; 
   dip(b, o.paint ?? PALETTE.varnish).mirrorX((m) => m.sweep(profile, path, { smooth: true }));
   const z = o.to ?? form.stern, x = form.half(z, y(z));
   if (z === form.stern && x > 0.2) b.box(2 * x + r, 2 * r, r, { y: y(z) - r, z: z + r / 2 });
+}
+
+/** Wooden stem post that follows the bow from below the water and ends `rise` above the planking. */
+export function stemPost(b: ModelBuilderApi, form: HullForm, o: { r?: number; rise?: number; paint?: Paint } = {}): void {
+  if (b.lod === 2) return;
+  const r = o.r ?? 0.05, rise = o.rise ?? 0.15, top = form.sheer(form.bow);
+  const path = form.stations(16, form.bow, form.bow + (form.lines.rake ?? form.lines.length * 0.08)).map((z): Vec3 => [0, form.keel(z), z - r * 0.4]).filter((p) => p[1] < top - 0.02).reverse();
+  dip(b, o.paint ?? PALETTE.varnish).tube([...path, [0, top, form.bow - r * 0.4], [0, top + rise, form.bow - r * 0.4 - rise * 0.15]], r, { segments: 4 });
 }
 
 /** Convex collision bodies of the hull up to a floor; people stand on top of them. */

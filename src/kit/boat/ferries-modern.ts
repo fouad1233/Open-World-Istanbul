@@ -22,8 +22,8 @@ export function catamaranFerry(b: ModelBuilderApi, o: { length?: number; side?: 
   dip(b, side).extrude(plan, 0.75 * k, { y: D - 0.75 * k }).collideBox(half * 2, 0.75 * k, L * 0.8, { y: D - 0.75 * k, z: L * 0.09 });
   dip(b, '#5f7680').extrude(plan.map(([x, z]) => [x * 0.985, z * 0.99] as Vec2), 0.02, { y: D, caps: 'top' });
   const y1 = D + 2.5 * k, w = half - 0.12;
-  shell(b, [[-L * 0.35, w * 0.7, w * 0.6, D, D + 0.5 * k], [-L * 0.27, w, w * 0.93, D, y1], [0, w, w * 0.96, D, y1], [L * 0.37, w, w * 0.96, D, y1]], { paint: side, band: [0.36, 0.84], from: -L * 0.285, to: L * 0.35, posts: 11, collide: true });
-  shell(b, [[-L * 0.2, w * 0.55, w * 0.48, y1, y1 + 0.25], [-L * 0.13, w * 0.8, w * 0.7, y1, y1 + 2.2 * k], [L * 0.16, w * 0.8, w * 0.74, y1, y1 + 2.2 * k]], { paint: side, band: [0.38, 0.86], from: -L * 0.15, to: L * 0.13, posts: 5, collide: true });
+  shell(b, [[-L * 0.35, w * 0.7, w * 0.6, D, D + 0.5 * k], [-L * 0.27, w, w * 0.93, D, y1], [0, w, w * 0.96, D, y1], [L * 0.37, w, w * 0.96, D, y1]], { paint: side, band: [0.36, 0.84], from: -L * 0.285, to: L * 0.35, posts: 11, door: true, collide: true });
+  shell(b, [[-L * 0.2, w * 0.55, w * 0.48, y1, y1 + 0.25], [-L * 0.13, w * 0.8, w * 0.7, y1, y1 + 2.2 * k], [L * 0.16, w * 0.8, w * 0.74, y1, y1 + 2.2 * k]], { paint: side, band: [0.38, 0.86], from: -L * 0.15, to: L * 0.13, posts: 5, door: true, collide: true });
   const y2 = y1 + 2.2 * k;
   // Sweeping colour from the bridge down to the stern.
   if (b.lod < 2) dip(b, accent).mirrorX((m) => m.quad([w * 1.0 + 0.02, D + 0.1, L * 0.36], [w * 1.0 + 0.02, D + 0.1, L * 0.2], [w * 0.97 + 0.03, y1 - 0.15, L * 0.27], [w * 0.97 + 0.03, y1 - 0.15, L * 0.36]));

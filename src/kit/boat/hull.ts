@@ -36,8 +36,8 @@ export interface HullLines {
   fullness?: number;
   /** 0 = straight bow sections, 1 = strongly hollow and flared. */
   flare?: number;
-  /** Hard edge of planing boats: height as share of the hull depth amidships, width as share of the beam. */
-  chine?: { height: number; width: number };
+  /** Hard edge of planing boats: height as share of the hull depth amidships and at the bow, width as share of the beam. */
+  chine?: { height: number; width: number; bow?: number };
 }
 
 /** Hull as functions of z, made by {@link hullForm}; every other part of the boat asks it for widths and heights. */
@@ -95,7 +95,7 @@ export function hullForm(lines: HullLines): HullForm {
     const s = smoothstep(0, 1, (z - bow) / (L * l.entry)), t = pointed ? smoothstep(0, 1, (stern - z) / (L * l.run)) : 1;
     return lerp(1 - 0.4 * l.flare, lerp(pointed ? 1.1 : l.fullness, l.fullness, t), s);
   };
-  const chineShare = (z: number): number => lerp(0.72, l.chine!.height, smoothstep(0, 1, (z - bow) / (L * 0.55)));
+  const chineShare = (z: number): number => lerp(l.chine!.bow ?? 0.6, l.chine!.height, smoothstep(0, 1, (z - bow) / (L * 0.55)));
   const chine = (z: number): number | null => (l.chine ? lerp(keel(z), sheer(z), chineShare(z)) : null);
 
   const half = (z: number, y: number): number => {
