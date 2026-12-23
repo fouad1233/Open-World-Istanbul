@@ -13,7 +13,7 @@ export const glassOf = (node: string): string => (node === 'root' ? 'glass' : `$
 export function buildVehicle(def: VehicleDef, lod: Lod, livery?: string): VehicleModel {
   const data = buildModel((b) => def.build(b, { lod, seed: 1, ...(livery ? { livery } : {}) }), { lod, seed: def.id });
   const rest = restMatrices(data.nodes);
-  const lamps = takeLamps(data, rest, def.sound?.siren !== undefined);
+  const lamps = takeLamps(data, rest, { siren: def.sound?.siren !== undefined, reverse: 'gears' in def.physics });
   if (lod === 0) splitGlass(data);
   else flatten(data, rest);
   return { data, ...lamps };
@@ -29,8 +29,11 @@ export function restMatrices(nodes: readonly ModelNode[]): Map<string, Mat> {
   return out;
 }
 
-const lampKind = (materialId: number, front: boolean, left: boolean, siren: boolean): LampKind | null => {
-  if (materialId === ID.head) return front ? 'head' : 'reverse';
+/** White lamps behind the middle are for reversing; on boats and aircraft they are ordinary lamps. */
+interface LampRules { siren: boolean; reverse: boolean }
+
+const lampKind = (materialId: number, front: boolean, left: boolean, { siren, reverse }: LampRules): LampKind | null => {
+  if (materialId === ID.head) return front || !reverse ? 'head' : 'reverse';
   if (materialId === ID.tail) return 'tail';
   if (materialId === ID.indicator) return left ? 'left' : 'right';
   if (siren && (materialId === ID.blue || materialId === ID.red)) return left ? 'siren-a' : 'siren-b';
@@ -41,7 +44,7 @@ const ID = { head: material('headlight').index, tail: material('taillight').inde
 interface Heap { kind: LampKind; weight: number; at: [number, number, number]; min: [number, number, number]; max: [number, number, number] }
 
 /** Moves all triangles that glow into one mesh of their own and notes where the lamps are. */
-function takeLamps(data: ModelData, rest: ReadonlyMap<string, Mat>, siren: boolean): { lampMesh: MeshData | null; lamps: LampSpot[] } {
+function takeLamps(data: ModelData, rest: ReadonlyMap<string, Mat>, rules: LampRules): { lampMesh: MeshData | null; lamps: LampSpot[] } {
   const out = { positions: [] as number[], normals: [] as number[], colors: [] as number[], materials: [] as number[], indices: [] as number[] };
   const heaps = new Map<string, Heap>();
   for (const node of data.nodes) {
@@ -51,7 +54,7 @@ function takeLamps(data: ModelData, rest: ReadonlyMap<string, Mat>, siren: boole
     const { indices: ix, positions: p, normals: n, colors: c, materials: ids } = mesh;
     for (let i = 0; i < ix.length; i += 3) {
       const id = ids[ix[i]!]!;
-      if (id !== ID.head && id !== ID.tail && id !== ID.indicator && !(siren && (id === ID.blue || id === ID.red))) {
+      if (id !== ID.head && id !== ID.tail && id !== ID.indicator && !(rules.siren && (id === ID.blue || id === ID.red))) {
         keep.push(ix[i]!, ix[i + 1]!, ix[i + 2]!);
         continue;
       }
@@ -60,7 +63,7 @@ function takeLamps(data: ModelData, rest: ReadonlyMap<string, Mat>, siren: boole
         return point(m, p[v]!, p[v + 1]!, p[v + 2]!);
       }) as [Vec3, Vec3, Vec3];
       const mid = [0, 1, 2].map((a) => (corners[0][a]! + corners[1][a]! + corners[2][a]!) / 3) as unknown as [number, number, number];
-      const kind = lampKind(id, mid[2] < 0, mid[0] < 0, siren)!, channel = LAMP_KINDS.indexOf(kind);
+      const kind = lampKind(id, mid[2] < 0, mid[0] < 0, rules)!, channel = LAMP_KINDS.indexOf(kind);
       for (let k = 0; k < 3; k++) {
         const v = ix[i + k]!, key = `${v}/${channel}`;
         let at = moved.get(key);
