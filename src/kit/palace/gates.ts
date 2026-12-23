@@ -9,7 +9,7 @@ import { classicColumn, pedestal } from './columns.ts';
 import { crestRow } from './crests.ts';
 import { entablature, pediment, urn } from './entablature.ts';
 import { ironLeaf } from './ironwork.ts';
-import { palaceFront } from './front.ts';
+import { palaceBlock, palaceFront } from './front.ts';
 import { festoon, reliefPanel, sunburst } from './relief.ts';
 import { lay, MASONRY, type Masonry } from './stone.ts';
 
@@ -129,18 +129,20 @@ export function universityGate(b: ModelBuilderApi, o: { stone?: Masonry; /** Wit
     parts.at(b, { x: 0, y: 1, z: 0 }, () => crestRow(b, { plan, h: 1.1, step: 1.2, stone: s.trim }, parts));
   });
   withParts(b, shared, (parts) => {
-    const topY = 15.4, low = 9.6, towerX = w / 2 + r, sideX = towerX + r + side / 2 + 0.5;
+    const topY = 15.4, low = 9.6, front = d * 0.48, towerX = w / 2 + r, sideX = towerX + r + side / 2 + 0.5;
     lay(b, s.wall).arch(w, h, d, { shape: 'round', pier: 0.4, top: topY - h });
     parts.at(b, { x: 0, y: topY - 0, z: 0 }, () => cap([[w / 2, -d / 2], [-w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2]], 0, parts));
     for (const x of [1, -1]) {
       const tower = polygonOutline(8, r).map(([px, pz]): Vec2 => [px, pz]);
       parts.at(b, { x: x * towerX, z: 0 }, () => {
-        lay(b, s.wall).extrude(tower, 18, { caps: 'top' }).box(r * 1.6, 18, d * 0.96, { skip: 'b' }).collideBox(r * 2, 18, d);
+        lay(b, s.wall).extrude(tower, 18, { caps: 'top' }).box(r * 1.6, 18, front * 2 - 0.9, { skip: 'b' }).collideBox(r * 2, 18, d);
+        for (const k of [1, -1]) b.box(0.6, 18, front * 2 - 0.02, { x: k * (r * 0.8 - 0.3), skip: 'b' });
         parts.at(b, { x: 0, y: 18, z: 0 }, () => cap(tower, 0, parts));
         if (b.lod < 2) for (const y of [5.6, 12]) b.at(0, y, 0, () => entablature(b, { plan: tower, h: 0.5, kind: 'course', stone: s.trim }));
         for (const ry of [0, Math.PI]) parts.at(b, { x: 0, z: 0, ry }, () => {
-          b.at(0, 1, -d / 2 - 0.02, () => reliefPanel(b, { w: 1.3, h: 3.8, stone: s.trim }));
-          for (const [y, wh] of [[7, 3.6], [13, 3.4]] as const) parts.at(b, { x: 0, y, z: -Math.max(r, d * 0.48) }, () => palaceFront(b, { w: 1.7, bays: 1, stone: s, storeys: [{ h: wh + 0.9, sill: 0.4, course: 0, window: { kind: 'moorish', w: 0.95, h: wh - 0.4 } }] }, parts));
+          b.at(0, 1, -front, () => reliefPanel(b, { w: 1.3, h: 3.8, stone: s.trim }));
+          const high = { kind: 'moorish', w: 0.95, h: 3.3 } as const;
+          parts.at(b, { x: 0, z: -front }, () => palaceFront(b, { w: r * 1.6, bays: 1, stone: s, storeys: [{ h: 6.4, course: 0, window: null }, { h: 6, sill: 0.9, course: 0, window: high }, { h: 5.6, sill: 0.8, course: 0, window: high }] }, parts));
         });
       });
       parts.at(b, { x: x * sideX, z: 0 }, () => {
@@ -152,8 +154,8 @@ export function universityGate(b: ModelBuilderApi, o: { stone?: Masonry; /** Wit
       if (o.short) continue;
       parts.at(b, { x: x * (sideX + side / 2 + 0.75 + 4.2), z: 0 }, () => {
         const plan: Vec2[] = [[4.2, -3.4], [-4.2, -3.4], [-4.2, 3.4], [4.2, 3.4]];
-        lay(b, s.wall).box(8.3, 11, 6.7, { skip: 'b' }).collideBox(8.4, 11, 6.8);
-        for (const ry of [0, Math.PI]) parts.at(b, { x: 0, z: 0, ry }, () => parts.at(b, { x: 0, z: -3.4 }, () => palaceFront(b, { w: 8.4, bays: 3, stone: s, storeys: [{ h: 5.6, sill: 1.3, course: 0.5, window: { kind: 'moorish', w: 1.25, h: 2.9 } }, { h: 5.4, sill: 0.9, course: 0, window: { kind: 'moorish', w: 1.25, h: 3 } }] }, parts)));
+        const window = { kind: 'moorish', w: 1.25, h: 2.9 } as const;
+        palaceBlock(b, { w: 8.4, d: 6.8, stone: s, crown: 'plain', roof: 'none', front: { bays: 3 }, back: { bays: 3 }, left: { bays: 2 }, right: { bays: 2 }, storeys: [{ h: 5.6, sill: 1.3, course: 0.5, window }, { h: 5.4, sill: 0.9, course: 0, window }] }, parts);
         cap(plan, 11, parts);
       });
     }

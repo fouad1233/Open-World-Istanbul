@@ -47,4 +47,13 @@ export function topkapi(b: ModelBuilderApi): void {
   b.at(0, 0, 38, () => p.palaceKitchens(b));
 }
 export const garden: Draw = (b) => p.palaceGarden(b);
+/** Public buildings of the 19th and early 20th century. */
+export function city(b: ModelBuilderApi): void {
+  row(b, 0, [[40, (c) => p.bankHouse(c)], [70, (c) => p.nationalHall(c)], [52, (c) => p.grandHotel(c)]]);
+  row(b, 60, [[52, (c) => p.embassy(c)], [90, (c) => p.museum(c)]]);
+}
+/** Pavilions and clock tower. */
+export function pavilions(b: ModelBuilderApi): void {
+  row(b, 0, [[36, (c) => p.gardenPavilion(c)], [10, (c) => p.hamidiyeClockTower(c)], [26, (c) => p.gardenPavilion(c, { style: 'ihlamur' })]]);
+}
 export default elements;
