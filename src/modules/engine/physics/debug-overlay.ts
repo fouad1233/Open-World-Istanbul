@@ -9,7 +9,7 @@ const COLORS: Record<PhysicsLayer | 'asleep', string> = {
 /** Metres around the camera in which fixed shapes are drawn; a whole tile would be a million lines. */
 const RADIUS = 70;
 const REBUILD_DISTANCE = 12;
-const REBUILD_FRAMES = 45;
+const REBUILD_SECONDS = 1;
 
 /** Growing line buffer. Drawn twice: bright where it is visible, faint through walls. */
 class Lines {
@@ -90,10 +90,10 @@ export class DebugOverlay {
   readonly #world: RAPIER.World;
   readonly #layerOf: (c: RAPIER.Collider) => PhysicsLayer;
   readonly #colors = Object.fromEntries(Object.entries(COLORS).map(([k, v]) => [k, new Color(v)])) as Record<keyof typeof COLORS, Color>;
-  /** Fixed shapes are rebuilt now and then, moving ones every frame. */
+  /** Fixed shapes are rebuilt when some came or went and once a second, moving ones every frame. */
   #fixed: Lines | null = null;
   #moving: Lines | null = null;
-  #age = 0;
+  #built = { at: 0, colliders: -1 };
 
   constructor(scene: Scene, camera: Camera, world: RAPIER.World, layerOf: (c: RAPIER.Collider) => PhysicsLayer) {
     this.#scene = scene;
@@ -112,7 +112,7 @@ export class DebugOverlay {
       this.#fixed = new Lines();
       this.#moving = new Lines();
       this.#scene.add(this.#fixed.group, this.#moving.group);
-      this.#age = REBUILD_FRAMES;
+      this.#built.colliders = -1;
     } else {
       this.#fixed?.dispose();
       this.#moving?.dispose();
@@ -129,9 +129,10 @@ export class DebugOverlay {
     const { x, y, z } = this.#camera.position, eye = { x: Math.round(x), y: Math.round(y), z: Math.round(z) };
     const { EXCLUDE_FIXED, ONLY_FIXED } = RAPIER.QueryFilterFlags;
     this.#draw(this.#moving, EXCLUDE_FIXED, eye);
-    const at = this.#fixed.group.position;
-    if (++this.#age < REBUILD_FRAMES && Math.hypot(at.x - x, at.z - z) < REBUILD_DISTANCE) return;
-    this.#age = 0;
+    const at = this.#fixed.group.position, now = performance.now() / 1000, colliders = this.#world.colliders.len();
+    const moved = Math.hypot(at.x - x, at.z - z) > REBUILD_DISTANCE;
+    if (!moved && colliders === this.#built.colliders && now - this.#built.at < REBUILD_SECONDS) return;
+    this.#built = { at: now, colliders };
     this.#draw(this.#fixed, ONLY_FIXED, eye, RADIUS);
   }
 
