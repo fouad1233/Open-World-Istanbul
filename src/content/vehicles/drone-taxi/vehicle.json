@@ -1,0 +1,27 @@
+{
+  "id": "drone-taxi",
+  "make": "Vızz",
+  "model": "V8 Hava Taksi",
+  "kind": "helicopter",
+  "class": "helicopter",
+  "description": {
+    "tr": "Sekiz pervaneli, iki kişilik hava taksisi. Köprü trafiğine üstten bakıp geçmenin en sessiz yolu.",
+    "en": "Eight rotors, two seats. The quietest way to look down on the bridge traffic and fly past it."
+  },
+  "price": 9800000,
+  "traffic": 0,
+  "colors": [
+    "#1f9bd1",
+    "#f2b705",
+    "#e8e8e4"
+  ],
+  "dimensions": {
+    "length": 4.9,
+    "width": 5.9,
+    "height": 1.9
+  },
+  "tags": [
+    "taxi",
+    "electric"
+  ]
+}
