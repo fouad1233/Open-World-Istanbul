@@ -12,7 +12,10 @@ import argparse
 import json
 import pickle
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
+from typing import BinaryIO
 
 import numpy as np
 import shapely
@@ -38,6 +41,15 @@ _started = time.time()
 
 def say(text: str) -> None:
     print(f"{time.time() - _started:6.1f} s  {text}", flush=True)
+
+
+@contextmanager
+def _replaced(path: Path) -> Iterator[BinaryIO]:
+    """Writes beside the file and swaps at the end: other steps may be reading the old one."""
+    part = path.with_name(path.name + ".part")
+    with open(part, "wb") as f:
+        yield f
+    part.replace(path)
 
 
 def ground_before_roads(grid: Grid, fresh: bool) -> tuple[np.ndarray, np.ndarray, list[dict]]:
@@ -252,9 +264,10 @@ def main() -> None:
     say("streets worked into the ground")
     table = json.loads((REPO / "worlds" / "ground.json").read_text("utf-8"))
     h, decks, whole = make_decks(net, crossings, load("areas"), h, top, grid, table)
-    np.save(out / "heights.npy", h.astype(np.float32))
+    with _replaced(out / "heights.npy") as f:
+        np.save(f, h.astype(np.float32))
     for name, value in (("graph", profile_export.road_graph(net)), ("decks", decks), ("rail_profiles", profile_export.rail_profiles(net)), ("water", inland)):
-        with open(out / f"{name}.pkl", "wb") as f:
+        with _replaced(out / f"{name}.pkl") as f:
             pickle.dump(value, f, protocol=5)
     say(f"written to {out}")
     report(net, solver, crossings, h, grid, whole)
