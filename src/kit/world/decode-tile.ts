@@ -1,10 +1,8 @@
 import type { LineSet, PolygonSet, TileData, TileDeck, TileKey, TilePoi } from '@contracts';
 import { readColumns, type Columns } from '../../core/columns/columns.ts';
+import { TILE_SIZE } from './constants.ts';
 import { DECK_KINDS } from './tables.ts';
 
-export const TILE_SIZE = 512;
-/** Terrain nodes per row in `TileData.heights`, the apron included. */
-export const HEIGHT_ROW = 131;
 const HALF = TILE_SIZE / 2;
 
 interface TileMeta {

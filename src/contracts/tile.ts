@@ -178,11 +178,12 @@ export interface TileData {
   readonly names: readonly string[];
 }
 
-/** Terrain correction in world metres, prepared from district manifests. */
+/** Terrain correction in world metres, prepared from district manifests; averages are already resolved. */
 export interface LocalPatch {
   polygon?: ReadonlyArray<readonly [number, number]>;
+  /** x, z, radius. */
   circle?: readonly [number, number, number];
-  y: number | 'average';
+  y: number;
   blend: number;
 }
 
@@ -203,6 +204,7 @@ export interface TileSource {
   tz: number;
   /** The compressed `.owt` file. */
   bytes: ArrayBuffer;
+  poiTypes: readonly string[];
   patches: readonly LocalPatch[];
   clears: readonly LocalClear[];
   /** District of every neighbourhood that occurs in the tile. */
