@@ -1,15 +1,19 @@
-# kit/rooms — parts shared by the public rooms
+# kit/rooms — what the public rooms share
 
-Counters, shelves with invented goods, tea trays and the "pay at the counter" helper that shops, tea houses, restaurants and
-other rooms of `content/interiors` have in common. Opened on request for the author of the public interiors, who owns this folder.
+Helpers for shops, tea houses, restaurants and other rooms of `content/interiors`: sell over the counter, sit on a bench, listen to the band.
 
 ```mermaid
 flowchart LR
-  B[ModelBuilderApi] --> R[rooms<br/>counters, shelves, goods, trays]
-  C[GameContext] --> P[small helpers<br/>pay at the counter]
-  R & P --> I[content/interiors/*]
-  F[kit/props · furniture library of the interiors module] -. draws single pieces, not repeated here .-> I
+  S[sell.ts<br/>dialog, price, backpack] --> I[content/interiors/*]
+  B[seats.ts<br/>benches, pose, worldYaw] --> I
+  M["music/<br/>playMusic(ctx, room, 'fasil' | 'oud' | 'gramophone', at)"] --> I
+  K[kit/music] --> M
 ```
 
-Rules: imports only `@contracts`, `@core` and `@kit`; building parts are pure functions, helpers take the `GameContext` as an argument;
-one line of TSDoc per export.
+| File | |
+| --- | --- |
+| `sell.ts` | `sell(ctx, { speaker, greeting, more, goods })`: at most five items, until the customer has enough |
+| `seats.ts` | `benches`: seats without a table, announced to the `spots` service while the player is inside; `pose`: hold the player for some seconds (haircut, massage) |
+| [`music/`](music/README.md) | endless original music from one place of the room |
+
+Rules: imports only `@contracts`, `@core` and `@kit`; helpers take the `GameContext` as an argument. Furniture lives in the interiors module, small things in `kit/props`.

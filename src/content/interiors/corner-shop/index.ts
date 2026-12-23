@@ -1,7 +1,7 @@
 import type { InteriorDef, LocalText } from '@contracts';
 import type { RoomPlan } from '@contracts/ext/interiors.ts';
 import { bakkalCounter, paperStand, produce, shelves } from './parts.ts';
-import { sell } from './sell.ts';
+import { sell } from '@kit/rooms/index.ts';
 
 const PI = Math.PI, NORTH = PI, SOUTH = 0, WEST = -PI / 2, EAST = PI / 2;
 const H = 2.95, W = -2.4, E = 2.4, N = -3.3, S = 3.3;

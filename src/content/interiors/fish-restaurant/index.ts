@@ -1,7 +1,7 @@
 import type { InteriorDef } from '@contracts';
 import type { Furnishing, RoomPlan } from '@contracts/ext/interiors.ts';
 import { BLUE, boatModel, clothTable, iceDisplay, lantern, lifeRing, netWall, WHITE } from './parts.ts';
-import { sell } from './sell.ts';
+import { sell } from '@kit/rooms/index.ts';
 
 const PI = Math.PI, NORTH = PI, SOUTH = 0, WEST = -PI / 2, EAST = PI / 2;
 const H = 3.2, W = -4.75, E = 4.75, N = -4.2, S = 4.2;

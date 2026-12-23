@@ -5,7 +5,7 @@ On the shore of the Bosphorus: glass towards the water, the catch on ice, charco
 ```mermaid
 flowchart LR
   I[index.ts<br/>plan, tables, people, offers] --> P[parts.ts<br/>fish, ice display, cloth table, nets, lanterns]
-  I --> S[sell.ts<br/>dialog, money, backpack]
+  I --> S[kit/rooms sell<br/>dialog, money, backpack]
   I -->|waterLight, view strait| M[module interiors]
 ```
 

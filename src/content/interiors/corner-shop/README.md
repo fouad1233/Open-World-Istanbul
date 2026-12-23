@@ -5,7 +5,7 @@
 ```mermaid
 flowchart LR
   I[index.ts<br/>plan, people, offers] --> P[parts.ts<br/>stock, shelves, counter, papers, produce]
-  I --> S[sell.ts<br/>dialog, money, backpack]
+  I --> S[kit/rooms sell<br/>dialog, money, backpack]
 ```
 
 `shelves(b, width, height, rows)` fills a wall; `stock` draws eight kinds of invented goods without any writing on them.

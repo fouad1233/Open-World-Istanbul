@@ -2,7 +2,7 @@ import type { InteriorDef } from '@contracts';
 import type { Furnishing, RoomPlan } from '@contracts/ext/interiors.ts';
 import '@contracts/ext/vfx.ts';
 import { bakeryCounter, breadRack, doughTable, oven, peels, pide, sacks, simit } from './parts.ts';
-import { sell } from './sell.ts';
+import { sell } from '@kit/rooms/index.ts';
 
 const PI = Math.PI, NORTH = PI, SOUTH = 0, WEST = -PI / 2, EAST = PI / 2;
 const H = 3.1, W = -3.3, E = 3.3, N = -4.2, S = 4.2;

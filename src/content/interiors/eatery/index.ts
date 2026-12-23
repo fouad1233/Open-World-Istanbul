@@ -1,7 +1,7 @@
 import type { InteriorDef } from '@contracts';
 import type { Furnishing, RoomPlan } from '@contracts/ext/interiors.ts';
 import { coldCabinet, lunchTable, steamCounter } from './parts.ts';
-import { sell } from './sell.ts';
+import { sell } from '@kit/rooms/index.ts';
 
 const PI = Math.PI, NORTH = PI, SOUTH = 0, WEST = -PI / 2, EAST = PI / 2;
 const H = 3.1, W = -3.75, E = 3.75, N = -4.5, S = 4.5;

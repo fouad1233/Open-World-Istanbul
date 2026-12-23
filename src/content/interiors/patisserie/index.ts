@@ -1,7 +1,7 @@
 import type { InteriorDef } from '@contracts';
 import type { Furnishing, RoomPlan } from '@contracts/ext/interiors.ts';
 import { cafeTable, chandelier, CREAM, giftWall, glassCounter, PISTACHIO } from './parts.ts';
-import { sell } from './sell.ts';
+import { sell } from '@kit/rooms/index.ts';
 
 const PI = Math.PI, NORTH = PI, WEST = -PI / 2, EAST = PI / 2;
 const H = 3.5, W = -3.9, E = 3.9, N = -4.4, S = 4.4;

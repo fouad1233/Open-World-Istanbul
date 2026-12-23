@@ -5,7 +5,7 @@ Lunch room for working people: twelve warm trays under glass, marble tables, bre
 ```mermaid
 flowchart LR
   I[index.ts<br/>plan, tables, people, offers] --> P[parts.ts<br/>steam counter, foods, tables, fridge]
-  I --> S[sell.ts<br/>dialog, money, backpack]
+  I --> S[kit/rooms sell<br/>dialog, money, backpack]
 ```
 
 What is bought goes into the backpack; whoever sits down at a table can eat it there (module `seating`).
