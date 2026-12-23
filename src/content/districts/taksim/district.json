@@ -1,0 +1,333 @@
+{
+ "id": "taksim",
+ "name": {
+  "tr": "Taksim",
+  "en": "Taksim"
+ },
+ "municipality": "Beyoğlu",
+ "side": "europe",
+ "neighbourhoods": [
+  "Beyoğlu/Gümüşsuyu Mahallesi",
+  "Beyoğlu/Kocatepe Mahallesi",
+  "Beyoğlu/Şehit Muhtar Mahallesi"
+ ],
+ "center": [
+  41.0369,
+  28.985
+ ],
+ "about": {
+  "tr": "Şehrin buluşma noktası.",
+  "en": "Where the city meets."
+ },
+ "style": {
+  "facades": {
+   "levantine": 4,
+   "apartment": 5
+  },
+  "palette": [
+   "#d9ccb0"
+  ],
+  "roofs": {
+   "flat": 5,
+   "hipped": 2
+  },
+  "floors": {
+   "min": 4,
+   "max": 8,
+   "typical": 6
+  },
+  "shopfronts": 0.7,
+  "streets": "asphalt",
+  "wear": 0.4,
+  "greenery": 0.3
+ },
+ "life": {
+  "pedestrians": 2,
+  "traffic": 1,
+  "parkedCars": 0.6,
+  "people": {},
+  "vehicles": {},
+  "animals": {}
+ },
+ "landmarks": [
+  {
+   "id": "cumhuriyet-aniti",
+   "name": {
+    "tr": "Cumhuriyet Anıtı",
+    "en": "Republic Monument"
+   },
+   "kind": "monument",
+   "file": "landmarks/cumhuriyet-aniti",
+   "at": [
+    41.036995,
+    28.98511
+   ],
+   "headingDeg": 190,
+   "height": 11.0,
+   "radius": 10.8,
+   "y": 78.05,
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.036995,
+       28.98511
+      ],
+      "radius": 11
+     },
+     "y": 78.05,
+     "blend": 6
+    }
+   ],
+   "about": {
+    "tr": "1928'den beri meydanın göbeğinde. Bir yüzünde savaş, öbür yüzünde Cumhuriyet var; buluşacaksanız “anıtın önünde” deyin, herkes bilir.",
+    "en": "At the heart of the square since 1928. War on one side, the Republic on the other; say “in front of the monument” and everybody knows where to meet."
+   }
+  },
+  {
+   "id": "taksim-camii",
+   "name": {
+    "tr": "Taksim Camii",
+    "en": "Taksim Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/taksim-camii",
+   "at": [
+    41.036974,
+    28.98405
+   ],
+   "headingDeg": 93.8,
+   "height": 61,
+   "radius": 53,
+   "y": 76.5,
+   "clear": {
+    "osm": [
+     "w865322627",
+     "w1088140589",
+     "w1088140590",
+     "w1088140591",
+     "w1191295232"
+    ]
+   },
+   "about": {
+    "tr": "Yapılsın mı yapılmasın mı diye altmış yıl konuşuldu, 2021'de açıldı. Kubbesi otuz metrede, minareleri altmış bir.",
+    "en": "The city argued about it for sixty years; it opened in 2021. The dome is thirty metres high, the minarets sixty-one."
+   }
+  },
+  {
+   "id": "akm",
+   "name": {
+    "tr": "Atatürk Kültür Merkezi",
+    "en": "Atatürk Cultural Centre"
+   },
+   "kind": "museum",
+   "file": "landmarks/akm",
+   "at": [
+    41.036733,
+    28.987705
+   ],
+   "headingDeg": 285,
+   "height": 40,
+   "radius": 136,
+   "y": 81,
+   "clear": {
+    "osm": [
+     "w474475424",
+     "w1033333873",
+     "w1020632858"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.036388,
+        28.987385
+       ],
+       [
+        41.037457,
+        28.987765
+       ],
+       [
+        41.037157,
+        28.989251
+       ],
+       [
+        41.036087,
+        28.988871
+       ]
+      ]
+     },
+     "y": 81,
+     "blend": 7
+    }
+   ],
+   "about": {
+    "tr": "Herkes AKM der. Camın ardındaki kocaman kırmızı top opera salonudur; akşam ışıklar yanınca bütün meydan içine bakar.",
+    "en": "Everybody calls it AKM. The huge red ball behind the glass is the opera; when the lights go on, the whole square looks inside."
+   }
+  },
+  {
+   "id": "meydan-oteli",
+   "name": {
+    "tr": "Meydan Oteli",
+    "en": "Meydan Hotel"
+   },
+   "kind": "hotel",
+   "file": "landmarks/meydan-oteli",
+   "at": [
+    41.03633,
+    28.986311
+   ],
+   "headingDeg": 17.8,
+   "height": 93,
+   "radius": 62,
+   "y": 78.9,
+   "clear": {
+    "osm": [
+     "w224500905",
+     "w1091727058",
+     "w1091727057",
+     "w1091727059"
+    ]
+   },
+   "about": {
+    "tr": "Yetmişlerden beri meydana tepeden bakar. En üst kattaki barda hesap da manzara gibi yüksektir.",
+    "en": "It has looked down on the square since the seventies. In the bar on the top floor the bill is as high as the view."
+   }
+  },
+  {
+   "id": "aya-triada",
+   "name": {
+    "tr": "Aya Triada Kilisesi",
+    "en": "Hagia Triada Church"
+   },
+   "kind": "church",
+   "file": "landmarks/aya-triada",
+   "at": [
+    41.035563,
+    28.984216
+   ],
+   "headingDeg": 279.5,
+   "height": 33.5,
+   "radius": 27,
+   "y": 81.9,
+   "clear": {
+    "osm": [
+     "w206855035",
+     "w1091727060"
+    ]
+   },
+   "about": {
+    "tr": "1880'de açıldı. Osmanlı'da kubbeli kilise yasağı kalkınca İstanbul'un ilk büyük kubbelisi buraya yapıldı.",
+    "en": "Opened in 1880. When churches were allowed domes again, the first great one of the city rose here."
+   }
+  },
+  {
+   "id": "taksim-maksemi",
+   "name": {
+    "tr": "Taksim Maksemi",
+    "en": "Taksim Water Distribution House"
+   },
+   "kind": "fountain",
+   "file": "landmarks/maksem",
+   "at": [
+    41.036384,
+    28.984356
+   ],
+   "headingDeg": 93.8,
+   "height": 11,
+   "radius": 107,
+   "y": 76.9,
+   "clear": {
+    "osm": [
+     "w206855034",
+     "w112676073"
+    ]
+   },
+   "about": {
+    "tr": "Belgrad Ormanı'ndan gelen su 1732'den beri burada mahallelere taksim edilirdi. Meydanın adı bu küçük taş kulübeden gelir.",
+    "en": "From 1732 the water of the Belgrade forest was divided here among the quarters. “Taksim” means division: this little stone house named the square."
+   }
+  },
+  {
+   "id": "gezi-parki",
+   "name": {
+    "tr": "Gezi Parkı",
+    "en": "Gezi Park"
+   },
+   "kind": "park",
+   "file": "landmarks/gezi-parki",
+   "at": [
+    41.038953,
+    28.987007
+   ],
+   "headingDeg": 194,
+   "height": 4.3,
+   "radius": 20,
+   "y": 84,
+   "about": {
+    "tr": "Eski Topçu Kışlası'nın yerinde, 1940'larda yapıldı. Meydanın gürültüsünden iki adımda çınar gölgesine kaçılır.",
+    "en": "Laid out in the 1940s where the artillery barracks stood. Two steps from the noise of the square into the shade of the planes."
+   }
+  },
+  {
+   "id": "gumussuyu-kislasi",
+   "name": {
+    "tr": "Gümüşsuyu Kışlası",
+    "en": "Gümüşsuyu Barracks"
+   },
+   "kind": "school",
+   "file": "landmarks/gumussuyu-kislasi",
+   "at": [
+    41.037945,
+    28.99206
+   ],
+   "headingDeg": 162,
+   "height": 23,
+   "radius": 92,
+   "y": 48.3,
+   "clear": {
+    "osm": [
+     "r2996274"
+    ]
+   },
+   "about": {
+    "tr": "1862'nin kışlası, bugünün İTÜ Makina Fakültesi. Askerin yerini hesap makinesi taşıyan öğrenciler aldı.",
+    "en": "A barracks of 1862, now the mechanical engineers of the Technical University. Students with calculators took the place of the soldiers."
+   }
+  },
+  {
+   "id": "gokkafes",
+   "name": {
+    "tr": "Gökkafes",
+    "en": "Gökkafes"
+   },
+   "kind": "skyscraper",
+   "file": "landmarks/gokkafes",
+   "at": [
+    41.040216,
+    28.992177
+   ],
+   "headingDeg": 309.8,
+   "height": 144,
+   "radius": 55,
+   "y": 34,
+   "clear": {
+    "osm": [
+     "w166702635"
+    ]
+   },
+   "about": {
+    "tr": "Boğaz'ın üstüne dikilince adını İstanbullular koydu: gökkafes. Seveni az, göreni çok.",
+    "en": "When it rose above the Bosphorus the city named it itself: the cage in the sky. Few love it, nobody can miss it."
+   }
+  }
+ ],
+ "places": [],
+ "props": [],
+ "people": [],
+ "vehicles": [],
+ "beads": []
+}
