@@ -72,10 +72,10 @@ function lamp(b: ModelBuilderApi): void {
 function tree(b: ModelBuilderApi): void {
   b.mat('bark-plane').cylinder(0.28, 4.2, { top: 0.16 });
   b.mat('leaves-plane');
-  for (let i = 0; i < 150; i++) {
+  for (let i = 0; i < 420; i++) {
     const [a, u, r] = [b.random(0, 6.283), b.random(-0.75, 1), 1 + b.random() * 1.3];
     const k = Math.sqrt(1 - u * u) * r;
-    b.at({ x: k * Math.cos(a), y: 5.4 + u * r * 0.9, z: k * Math.sin(a), rx: b.random(-1.2, 1.2), ry: a }, (c) => c.quad([0.8, -0.8, 0], [-0.8, -0.8, 0], [-0.8, 0.8, 0], [0.8, 0.8, 0]));
+    b.at({ x: k * Math.cos(a), y: 5.4 + u * r * 0.9, z: k * Math.sin(a), rx: b.random(-1.2, 1.2), ry: a }, (c) => c.quad([0.42, -0.42, 0], [-0.42, -0.42, 0], [-0.42, 0.42, 0], [0.42, 0.42, 0]));
   }
   b.mat('hedge').at(3.2, 0, -0.1, (h) => h.box(3, 0.8, 0.7, { bevel: 0.08 }));
   b.mat('grass-blades').at(-2.6, 0, 0, (g) => g.ring(7, 0.25, (q) => q.quad([0.3, 0, 0], [-0.3, 0, 0], [-0.3, 0.55, 0], [0.3, 0.55, 0])));

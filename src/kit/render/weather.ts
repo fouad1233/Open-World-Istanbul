@@ -29,12 +29,12 @@ export function weather(s: Weathered, { height, open }: WeatherOptions): Weather
   const wet = globals.wetness.mul(sky);
 
   // Damp: walls soak less than the ground. Metal and glazed surfaces do not darken.
-  const porous = smoothstep(0.4, 0.85, s.roughness).mul(s.metalness.oneMinus());
+  const porous = smoothstep(0.35, 0.72, s.roughness).mul(s.metalness.oneMinus());
   const damp = wet.mul(up.clamp().mul(0.5).add(0.5));
   // A soaked street stands under water for about a third; the rest is only dark and shiny.
   const puddleNoise = blotches(3.1).mul(0.66).add(blotches(0.9, 2).mul(0.26)).add(height.mul(0.14));
   const puddle = smoothstep(0.985, 0.998, up).mul(smoothstep(0, 0.17, wet.mul(0.56).sub(0.09).sub(puddleNoise))).mul(sky);
-  const soaked = s.color.mul(mix(1, 0.52, damp.mul(porous))).mul(mix(1, 0.72, puddle.mul(porous)));
+  const soaked = s.color.mul(mix(1, 0.4, damp.mul(porous))).mul(mix(1, 0.72, puddle.mul(porous)));
   const smooth = mix(s.roughness, s.roughness.mul(0.5), damp);
 
   const settle = smoothstep(0.35, 0.8, up).mul(globals.snow).mul(sky);
