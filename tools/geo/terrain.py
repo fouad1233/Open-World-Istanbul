@@ -71,8 +71,8 @@ def ground_before_roads(grid: Grid, fresh: bool) -> tuple[np.ndarray, np.ndarray
     return np.where(wet, -bed, h).astype(np.float32), wet, inland
 
 
-def strips(net: Net, pick: np.ndarray, rank: float, blend: float = 15.0) -> Strips:
-    """Carving input for the chosen segments."""
+def strips(net: Net, pick: np.ndarray, rank: float, blend: float = 15.0, ground: tuple[Grid, np.ndarray] | None = None) -> Strips:
+    """Carving input for the chosen segments. With the ground given, small corrections get a narrow blend, which halves the work."""
     k, e = net.seg[pick], net.seg_edge[pick]
     y = net.y[net.var]
     flags = net.of("flags")
@@ -80,8 +80,14 @@ def strips(net: Net, pick: np.ndarray, rank: float, blend: float = 15.0) -> Stri
     for i in np.flatnonzero((flags & BRIDGE) > 0):
         lifted[[net.edges[i].a, net.edges[i].b]] = True
     cut = lifted[net.var[k]] * 1 + lifted[net.var[k + 1]] * 2
-    n = len(k)
-    return Strips(net.pts[k], net.pts[k + 1], y[k], y[k + 1], net.of("half")[e], np.full(n, rank), np.full(n, blend), cut)
+    half, wide = net.of("half")[e], np.full(len(k), blend)
+    if ground:
+        grid, h = ground
+        d = net.pts[k + 1] - net.pts[k]
+        across = np.stack([-d[:, 1], d[:, 0]], 1) / np.maximum(np.hypot(*d.T), 1e-6)[:, None]
+        fix = np.max([np.abs(grid.sample(h, *(net.pts[at] + across * o[:, None]).T) - y[at]) for at in (k, k + 1) for o in (half + 7, -half - 7, half * 0)], axis=0)
+        wide = np.clip(2.6 * fix, min(8.0, blend), blend)
+    return Strips(net.pts[k], net.pts[k + 1], y[k], y[k + 1], half, np.full(len(k), rank), wide, cut)
 
 
 def settle_walks(net: Net, solver: Solver, h: np.ndarray, grid: Grid, drive: np.ndarray, parts: list[D.Ribbon]) -> None:
@@ -139,7 +145,7 @@ def shape_ground(h0: np.ndarray, wet: np.ndarray, net: Net, grid: Grid, h1: np.n
     # Tracks that dive into the tunnel under the Bosphorus must not open a hole below sea level.
     cars = surface & drive[e] & ~(net.of("rail")[e] & (level < 0.5))
     walks = surface & ~drive[e] & off & dry
-    everything = strips(net, cars, 1.0).join(strips(net, walks, 0.12, 8.0))
+    everything = strips(net, cars, 1.0, ground=(grid, h0)).join(strips(net, walks, 0.12, 8.0))
     h2 = carve(h0, grid, everything)
 
     low = np.flatnonzero(under)
@@ -238,7 +244,7 @@ def main() -> None:
     moved = solver.solve(drive, np.zeros(net.count, bool))
     say("streets and rails solved, changes " + " ".join(f"{m:.1f}" for m in moved))
     flags = net.of("flags")
-    h1 = carve(h0, grid, strips(net, drive[net.seg_edge] & ((flags[net.seg_edge] & (BRIDGE | TUNNEL)) == 0), 1.0))
+    h1 = carve(h0, grid, strips(net, drive[net.seg_edge] & ((flags[net.seg_edge] & (BRIDGE | TUNNEL)) == 0), 1.0, ground=(grid, h0)))
     settle_walks(net, solver, h1, grid, drive, D.ribbons(net, D.bridge_edges(net, drive), 0.5))
     h, top = shape_ground(h0, wet, net, grid, h1, drive)
     del h1
