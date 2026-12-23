@@ -5,5 +5,6 @@
   "summary": "Signs, shop windows, shutters, awnings and goods on the pavement for every shop front near the player.",
   "requires": ["jobs", "world", "render"],
   "optional": ["shops", "environment", "lights", "physics"],
+  "listens": ["render:quality"],
   "order": 22
 }

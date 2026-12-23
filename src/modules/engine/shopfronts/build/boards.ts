@@ -13,8 +13,8 @@ export const upper = (text: string): string => text.replace(/i/g, 'İ').replace(
 
 const AWNINGS: readonly Pair[] = [['#a5231f', '#f1ead9'], ['#1f5c3a', '#f1ead9'], ['#1d3f73', '#eef0f2'], ['#c9701c', '#f6ead0'], ['#6e1a2c', '#6e1a2c'], ['#23483c', '#23483c'], ['#d9cdb4', '#d9cdb4'], ['#2c2c2e', '#2c2c2e'], ['#b83a2a', '#e6c343']];
 
-/** `reach(u, v)`: metres the wall stands out at that point of the front (bay windows, upper floors over the pavement). */
-export function hangSigns(mesh: FrontMesh, signs: ModelSign[], leds: Leds, shop: Shop, next: Shop | undefined, reach: (u: number, v: number) => number, room: number, lively: number): void {
+/** `lane`: metres to the house across when a sign hangs over the street, else 0. `reach(u, v)`: metres the wall stands out at that point of the front (bay windows, upper floors over the pavement). */
+export function hangSigns(mesh: FrontMesh, signs: ModelSign[], leds: Leds, shop: Shop, next: Shop | undefined, reach: (u: number, v: number) => number, room: number, lively: number, lane: number): void {
   const { slot, look, seed, trade } = shop, l = layoutOf(shop), r = (k: number): number => hash2(seed, k, 71);
   mesh.at(slot);
   const face = (u0: number, u1: number, v0: number, v1: number, d: number, text: string, font: Font, [background, color]: Pair, glow: number): void => {
@@ -31,6 +31,7 @@ export function hangSigns(mesh: FrontMesh, signs: ModelSign[], leds: Leds, shop:
   }
   if (r(20) < (look.awning ?? 0) && l.glass > 2.25 && room > 1.2) awning(mesh, face, shop, half, l.glass + 0.03, Math.min(room - 0.1, 0.95 + r(21) * 0.5), r);
   if (shop.span > 0) blades(mesh, signs, leds, shop, half, l.board + l.boardH, reach, lively, r);
+  if (shop.span > 0 && lane > 0) laneSign(mesh, signs, shop, lane, r);
   // Lawyers, dentists and courses on the first floor.
   if (r(40) < 0.1 + lively * 0.12 && slot.height < 4.6) {
     const w = 0.7 + r(41) * 0.45, v = slot.height + 0.06, d = Math.max(reach(-w, v + 0.3), reach(w, v + 0.3), reach(0, v + 0.3)) + 0.05, flat = Math.max(Math.abs(reach(-w, v) - reach(w, v)), Math.abs(reach(0, v) - reach(w, v)));
@@ -109,6 +110,17 @@ function blades(mesh: FrontMesh, signs: ModelSign[], leds: Leds, shop: Shop, hal
     sides(u, v, v + h, d, d + w, 0.07, tall ? [...word].join('\n') : word, pharmacy ? ['#ffffff', '#d0021b'] : r(34) < 0.6 ? board : ([board[1], board[0]] as const), 'sans');
   }
   if (pharmacy) cross(mesh, leds, -Math.sign(shop.door || 1) * (half - 0.15), Math.max(2.8, over + 0.5), slot.overhang + 0.55);
+}
+
+/** Lit box on two wires from house to house, as in the lanes off İstiklal. */
+function laneSign(mesh: FrontMesh, signs: ModelSign[], shop: Shop, lane: number, r: (k: number) => number): void {
+  const name = upper(shop.name), w = Math.min(lane * 0.45, 0.5 + name.length * 0.11), h = 0.55, v = 4.9 + r(51) * 1.1, a = lane * (0.4 + r(52) * 0.2) - w / 2, u = (r(53) - 0.5) * shop.slot.width * 0.5;
+  mesh.paint('metal-painted', '#23262a').box(u - 0.07, u + 0.07, v - 0.03, v + h + 0.03, a - 0.03, a + w + 0.03).paint('iron-black', '#1c1c1c').box(u - 0.01, u + 0.01, v + h + 0.12, v + h + 0.14, 0, lane);
+  for (const d of [a + 0.1, a + w - 0.1]) mesh.box(u - 0.008, u + 0.008, v + h, v + h + 0.13, d - 0.008, d + 0.008);
+  for (const s of [1, -1]) {
+    const near = s > 0 ? a + w : a, far = s > 0 ? a : a + w, p = (y: number, d: number): Vec3 => mesh.point(u + s * 0.075, y, d);
+    signs.push({ text: name, corners: [p(v, near), p(v, far), p(v + h, far), p(v + h, near)], background: shop.board[0], color: shop.board[1], font: shop.font, glow: 0.95 });
+  }
 }
 
 /** Diode cross with two faces; the pattern runs in `led-material.ts`. */

@@ -16,6 +16,19 @@ const LAMPS = 9, GOODS_TRIANGLES = 12_000;
 /** How crowded the walls are with extra signs. */
 const LIVELY: Readonly<Record<string, number>> = { bazaar: 0.8, night: 1, tourist: 0.6, market: 0.7, chic: 0.15, workshop: 0.2, everyday: 0.35 };
 
+/** Share of the shops that hang a sign across a narrow lane. */
+const LANES: Readonly<Record<string, number>> = { night: 0.2, market: 0.12, bazaar: 0.08, tourist: 0.05 };
+
+/** Metres to the house across, 0 where the street is wide or there is none. */
+function laneAcross(tile: TileData, at: (u: number, d: number) => readonly [number, number]): number {
+  for (let d = 1.5; d < 9; d += 0.5) {
+    const [x, z] = at(0, d);
+    if (x < 0 || z < 0 || x >= TILE_SIZE || z >= TILE_SIZE) return 0;
+    if (GROUND[tile.ground[Math.floor(z) * TILE_SIZE + Math.floor(x)]!]!.id === 'building') return d < 3.5 ? 0 : d + 0.4;
+  }
+  return 0;
+}
+
 const recent = new Map<string, Shop[]>();
 
 /** The cells of one tile ask one after the other: remember the last few answers. */
@@ -61,7 +74,8 @@ export function buildCell(tile: TileData, input: ShopfrontInput & { cell: number
     };
     let room = 0;
     while (room < 2.6 && ground(0, room + 0.4) !== null) room += 0.4;
-    hangSigns(solid, signs, leds, shop, all[i + 1], reach, room, LIVELY[quarterOf(place)] ?? 0.35);
+    const quarter = quarterOf(place);
+    hangSigns(solid, signs, leds, shop, all[i + 1], reach, room, LIVELY[quarter] ?? 0.35, hash2(shop.seed, 50, 71) < (LANES[quarter] ?? 0) ? laneAcross(tile, at) : 0);
     if (goods.triangles < GOODS_TRIANGLES) putGoods(goods, bodies, shop, ground);
     if (shop.trade !== 'vacant' && shop.span > 0) {
       const [x, y, z] = solid.point(shop.door * 0.4, l.glass - 0.15, 0.75);
