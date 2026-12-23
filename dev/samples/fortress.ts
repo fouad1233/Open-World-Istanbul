@@ -81,8 +81,8 @@ export function castle(b: ModelBuilderApi): void {
   terrain(b, ground, 90, -50, 75);
 }
 
-/** Underground hall, its walls left out so that one can look in: `--views eye-front`. */
-export const cistern: Draw = (b) => f.cistern(b, { walls: false });
+/** Underground hall, raised above the floor of the studio, which would hide the mirror world. From inside: `--views eye-front --night --nohuman --zoom 3.6 --focus 2.4,16.6,5`. */
+export const cistern: Draw = (b) => void b.at(0, 14, 0, () => f.cistern(b));
 export const galata: Draw = (b) => f.genoeseTower(b);
 export const maiden: Draw = (b) => f.isletTower(b);
 export const aqueduct: Draw = (b) => f.valensAqueduct(b, { length: 154, ivy: 0.15 });

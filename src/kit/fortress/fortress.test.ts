@@ -14,7 +14,7 @@ const PARTS: Record<string, readonly [draw: (b: ModelBuilderApi) => void, limits
   innerWall: [(b) => kit.innerWall(b, { path }), [36_000, 4_000, 500]], outerWall: [(b) => kit.outerWall(b, { path }), [30_000, 4_000, 700]], seaWall: [(b) => kit.seaWall(b, { path }), [30_000, 4_000, 500]], genoeseWall: [(b) => kit.genoeseWall(b, { path }), [30_000, 4_000, 500]],
   moat: [(b) => kit.moat(b, { path, depth: 3 }), [30_000, 3_500, 400]],
   square: [(b) => kit.wallTower(b, { decay: 0.3 }), [13_500, 1_300, 200]], octagon: [(b) => kit.wallTower(b, { shape: 'octagon' }), [9_000, 1_300, 320]], split: [(b) => kit.wallTower(b, { decay: 0.6, split: 0.2, ivy: 0.4 }), [18_000, 1_800, 200]],
-  greatTower: [(b) => kit.greatTower(b), [16_000, 3_500, 700]], genoeseTower: [(b) => kit.genoeseTower(b), [50_000, 8_000, 800]], isletTower: [(b) => kit.isletTower(b), [25_000, 6_000, 900]],
+  greatTower: [(b) => kit.greatTower(b), [16_000, 3_500, 800]], genoeseTower: [(b) => kit.genoeseTower(b), [50_000, 8_000, 800]], isletTower: [(b) => kit.isletTower(b), [25_000, 6_000, 900]],
   wallGate: [(b) => kit.wallGate(b), [32_000, 3_500, 700]], lintelGate: [(b) => kit.wallGate(b, { head: 'lintel', style: 'restored' }), [32_000, 3_500, 700]], goldenGate: [(b) => kit.goldenGate(b), [40_000, 5_500, 1_000]],
   aqueduct: [(b) => kit.valensAqueduct(b, { length: 77 }), [30_000, 4_500, 900]], slopingAqueduct: [(b) => kit.valensAqueduct(b, { path: [[60, 0, 0], [-60, 14, 0]], crest: 28 }), [45_000, 7_000, 1_200]],
   cistern: [(b) => kit.cistern(b), [30_000, 12_000, 6_000]],

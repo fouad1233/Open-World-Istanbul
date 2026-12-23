@@ -7,7 +7,7 @@ city. Every function handles the three levels of detail itself, adds its collisi
 flowchart LR
   line[plan-line<br/>path with mitred corners] --> masonry
   noise[noise<br/>decay, breaches] --> masonry
-  styles[styles<br/>nine ways of building] --> masonry
+  styles[styles<br/>eight ways of building] --> masonry
   masonry[masonry<br/>drawWall, collideWall] --> curtain & towers & gates & aqueduct & remains & monuments & landmarks
   greenery[greenery<br/>ivy, joints, crests] --> curtain & towers & gates & aqueduct & remains
   curtain[curtain<br/>wall, battlements, steps] --> landwalls[landwalls<br/>whole systems]
@@ -86,10 +86,24 @@ of the one below, colour changes in larger areas (repairs), fallen facing lies b
 facing has fallen the joints stay in line, because there the courses must meet exactly. Level 1 keeps the brick bands, level 2 is one quad per
 24 m with one colour.
 
+## Still water of the cistern
+
+At LOD 0 the water is no surface at all: the hall is drawn a second time upside down below the water level, darker. So nothing may be drawn
+between the water level and `2 * water - columnH - 3` under the hall: leave the terrain out there. `reflection: false` gives a dark glassy
+surface over a brick floor instead.
+
 ## Cost (triangles at LOD 0 / 1 / 2)
 
-About 1000 / 90 / 10 for each metre of the complete land walls. Build stretches of 100 to 200 m per model so that the far ones drop to
-LOD 1. A great tower costs about 13 000, Galata Tower 46 000, a gate with towers 28 000.
+| Part | LOD 0 | LOD 1 | LOD 2 | Build, CPU time at LOD 0 |
+| --- | --- | --- | --- | --- |
+| 150 m of `landWalls` with gardens | 141 000 | 10 000 | 2 600 | 0.8 s |
+| 154 m of `valensAqueduct` | 25 000 | 6 400 | 1 600 | 0.3 s |
+| `genoeseTower` | 45 000 | 7 500 | 500 | 0.9 s |
+| `wallGate` | 28 000 | 2 000 | 360 | 0.4 s |
+| `greatTower` | 12 000 | 3 100 | 730 | 0.1 s |
+| `isletTower` | 18 000 | 2 000 | 380 | 0.1 s |
+
+Build land walls in stretches of 100 to 200 m per model, so that the far ones drop to LOD 1; `moat: { gardens: false }` saves a third.
 
 ## Debugging
 

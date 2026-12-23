@@ -23,11 +23,11 @@ export interface CisternOptions {
 }
 
 /** Marble column of a cistern: bell or Corinthian capital, sturdy shaft with traces of water. */
-export function cisternColumn(b: ModelBuilderApi, o: { h?: number; r?: number; capital?: 'corinthian' | 'plain'; tint?: string } = {}): void {
-  const { h = 8, r = 0.36, capital = 'plain', tint = '#b9ae98' } = o, cap = r * 2.6;
+export function cisternColumn(b: ModelBuilderApi, o: { h?: number; r?: number; capital?: 'corinthian' | 'plain'; tint?: string; base?: boolean } = {}): void {
+  const { h = 8, r = 0.36, capital = 'plain', tint = '#b9ae98', base = true } = o, cap = r * 2.6;
   b.at(0, 0, 0, () => {
     b.mat('marble', tint);
-    b.lathe([[r * 1.35, 0], [r * 1.35, r * 0.35], [r * 1.15, r * 0.5], [r * 1.2, r * 0.75], [r, r * 0.9], [r * 0.9, h - cap - r * 0.2], [r * 1.05, h - cap - r * 0.1], [r * 1.05, h - cap]], { segments: 14 });
+    b.lathe([...(base ? [[r * 1.35, 0], [r * 1.35, r * 0.35], [r * 1.15, r * 0.5], [r * 1.2, r * 0.75], [r, r * 0.9]] as const : [[r, 0]] as const), [r * 0.9, h - cap - r * 0.2], [r * 1.05, h - cap - r * 0.1], [r * 1.05, h - cap]], { segments: 14 });
     b.at(0, h - cap, 0, () => {
       if (capital === 'corinthian' && b.detail) {
         b.lathe([[r * 0.95, 0], [r, cap * 0.5], [r * 1.35, cap * 0.8]], { segments: 10 });
@@ -43,7 +43,7 @@ export function cisternColumn(b: ModelBuilderApi, o: { h?: number; r?: number; c
 
 /** Underground cistern: rows of marble columns, brick groin vaults, still water that mirrors them, warm light from the foot of the columns. Floor at y = 0. */
 export function cistern(b: ModelBuilderApi, o: CisternOptions = {}): void {
-  const { columns: [nx, nz] = [7, 5], bay = 4.9, columnH = 8, water = 0.6, walls = true, reflection = true, lampEvery = 3, glow = '#ffab5e', medusa = true } = o, w = (nx + 1) * bay, d = (nz + 1) * bay, r = bay / 2 - 0.45, crown = columnH + r + 0.5;
+  const { columns: [nx, nz] = [7, 5], bay = 4.9, columnH = 8, water = 0.6, walls = true, reflection = true, lampEvery = 3, glow = '#ffab5e', medusa = true } = o, w = (nx + 1) * bay, d = (nz + 1) * bay, r = bay / 2 - 0.45, crown = columnH + r + 0.5, mirror = reflection && water > 0 && b.lod === 0;
   const spots: Array<{ x: number; z: number; ry: number }> = [];
   for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) spots.push({ x: (i - (nx - 1) / 2) * bay, z: (k - (nz - 1) / 2) * bay, ry: ((i * 7 + k * 3) % 4) * (Math.PI / 2) });
   const bays: Array<{ x: number; z: number }> = [];
@@ -51,26 +51,25 @@ export function cistern(b: ModelBuilderApi, o: CisternOptions = {}): void {
   const vault = (c: ModelBuilderApi): void => groinVault(c, bay, r);
   b.at(0, 0, 0, () => {
     const kinds = [spots.filter((_, i) => i % 3 === 0), spots.filter((_, i) => i % 3 !== 0)] as const;
-    const hall = (): void => {
-      b.instances(kinds[0], (c) => cisternColumn(c, { h: columnH, capital: 'corinthian' }));
-      b.instances(kinds[1], (c) => cisternColumn(c, { h: columnH, tint: '#a79c86' }));
-      b.instances(bays.map((p) => ({ ...p, y: columnH })), vault);
-    };
-    hall();
-    b.mat('brick-old', '#7d5a48').ao(0.6).box(w + 2.4, 0.5, d + 2.4, { y: -0.5 });
+    // The bases stand under water; in the mirror they would seem to hang in the air.
+    const foot = mirror ? water : 0, h = columnH - foot, stand = (all: typeof spots) => all.map((p) => ({ ...p, y: foot }));
+    b.instances(stand(kinds[0]), (c) => cisternColumn(c, { h, capital: 'corinthian', base: !mirror }));
+    b.instances(stand(kinds[1]), (c) => cisternColumn(c, { h, tint: '#a79c86', base: !mirror }));
+    b.instances(bays.map((p) => ({ ...p, y: columnH })), vault);
+    // A floor would hide the mirror world.
+    if (!mirror) b.mat('brick-old', '#7d5a48').ao(0.6).box(w + 2.4, 0.5, d + 2.4, { y: -0.5 });
     if (water > 0) {
-      // Real mirror images below a thin dark film: cheaper than a reflection pass and right from every angle.
-      if (reflection && b.lod === 0) {
-        for (const p of spots) b.at({ x: p.x, y: 2 * water, z: p.z, s: [1, -1, 1] }, () => void b.mat('marble', '#6f6654').ao(0.7).cylinder(0.34, columnH - 0.9, { segments: 8, caps: false }).cylinder(0.45, 0.9, { y: columnH - 0.9, top: 0.75, segments: 4, caps: false }));
-        b.mat('brick-old', '#4a372d').ao(0.6);
-        b.quad([-w / 2, 2 * water - crown, d / 2], [w / 2, 2 * water - crown, d / 2], [w / 2, 2 * water - crown, -d / 2], [-w / 2, 2 * water - crown, -d / 2]);
-      }
-      b.mat('glass-dark', '#24332f').ao(1).quad([-w / 2, water, d / 2], [w / 2, water, d / 2], [w / 2, water, -d / 2], [-w / 2, water, -d / 2]);
+      // Still water in the dark is a mirror: real mirror images, darker, cost less than a reflection pass and are right from every angle.
+      if (mirror) {
+        for (const p of spots) b.at({ x: p.x, y: water, z: p.z, s: [1, -1, 1] }, () => void b.mat('marble', '#6f6856').ao(0.6).cylinder(0.36, h - 0.9, { top: 0.33, segments: 8, caps: false }).cylinder(0.45, 0.9, { y: h - 0.9, top: 0.75, segments: 4, caps: false }));
+        for (const p of bays) b.at({ ...p, y: 2 * water - columnH, s: [1, -1, 1] }, () => groinVault(b, bay, r, 4, '#5f4a3d'));
+      } else b.mat('glass-dark', '#24332f').ao(1).quad([-w / 2, water, d / 2], [w / 2, water, d / 2], [w / 2, water, -d / 2], [-w / 2, water, -d / 2]);
     }
     if (walls) {
       b.mat('brick-old', '#8c6552').ao(0.85);
       for (const [x, z, ry, l] of [[0, d / 2, 0, w], [0, -d / 2, Math.PI, w], [w / 2, 0, Math.PI / 2, d], [-w / 2, 0, -Math.PI / 2, d]] as const) b.at({ x, z, ry }, () => {
-        b.box(l + 2.4, crown + 0.4, 1.2, { z: 0.6, y: -0.2, skip: 'b' }).collideBox(l + 2.4, crown + 0.4, 1.2, { z: 0.6 });
+        const low = mirror ? 2 * water - crown : -0.2;
+        b.box(l + 2.4, crown + 0.2 - low, 1.2, { z: 0.6, y: low, skip: 'b' }).collideBox(l + 2.4, crown + 0.4, 1.2, { z: 0.6 });
         if (b.lod < 2) b.mat('stucco-white', '#8e8168').ao(0.7).box(l, water + 1.4, 0.03, { z: -0.02, skip: 'kb' }).mat('brick-old', '#8c6552').ao(0.85);
       });
     }
@@ -78,7 +77,7 @@ export function cistern(b: ModelBuilderApi, o: CisternOptions = {}): void {
     b.collideBox(w, 0.5, d, { y: -0.5 });
     if (medusa && b.lod < 2 && nx > 1) for (const [i, turn] of [[0, Math.PI], [1, Math.PI / 2]] as const) {
       const p = spots[(i + 1) * nz - 1]!;
-      b.at({ x: p.x, y: 0.55, z: p.z - 0.55 }, () => void b.at({ rz: turn }, () => medusaHead(b)));
+      b.at({ x: p.x, y: Math.max(0, water) + 0.4, z: p.z - 0.55 }, () => void b.at({ rz: turn }, () => medusaHead(b)));
     }
     if (lampEvery > 0) spots.forEach((p, i) => {
       if (i % lampEvery) return;
@@ -88,9 +87,9 @@ export function cistern(b: ModelBuilderApi, o: CisternOptions = {}): void {
   });
 }
 
-/** Brick groin vault over one square bay, seen from below; springs from y = 0 at the four corners. */
-export function groinVault(b: ModelBuilderApi, bay: number, r: number): void {
-  const half = bay / 2, n = b.lod === 0 ? 8 : b.lod === 1 ? 4 : 2, pos: number[] = [], uv: number[] = [], idx: number[] = [];
+/** Brick groin vault over one square bay, seen from below; springs from y = 0 at the four corners. `n` = even number of steps in an arch. */
+export function groinVault(b: ModelBuilderApi, bay: number, r: number, n = b.lod === 0 ? 8 : b.lod === 1 ? 4 : 2, tint = '#9b6d56'): void {
+  const half = bay / 2, pos: number[] = [], uv: number[] = [], idx: number[] = [];
   const height = (x: number, z: number): number => Math.sqrt(Math.max(0, r * r - Math.min(Math.abs(x), Math.abs(z)) ** 2));
   // Four webs, each a strip of arches between two groins.
   for (let q = 0; q < 4; q++) {
@@ -101,11 +100,11 @@ export function groinVault(b: ModelBuilderApi, bay: number, r: number): void {
       uv.push(u, v);
       if (i && k) {
         const a = base + i * (n + 1) + k;
-        idx.push(a, a - 1, a - n - 2, a, a - n - 2, a - n - 1);
+        idx.push(a, a - n - 2, a - 1, a, a - n - 1, a - n - 2);
       }
     }
   }
-  b.mat('brick-old', '#9b6d56').ao(0.9).mesh(pos, idx, { uvs: uv, smooth: true });
+  b.mat('brick-old', tint).ao(0.9).mesh(pos, idx, { uvs: uv, smooth: true });
 }
 
 /** Head of a Medusa as in the Basilica Cistern: a block with a broad face and snakes for hair, looking to -Z; middle at the origin. */
