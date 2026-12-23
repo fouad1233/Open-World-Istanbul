@@ -1,4 +1,5 @@
 import type { LoftSection, ModelBuilderApi, Vec2, Vec3 } from '@contracts';
+import { lerp } from '../../core/math/index.ts';
 import { clamp01 } from './layout.ts';
 import type { HullForm } from './hull.ts';
 import { dip, PALETTE, type Paint } from './paint.ts';
@@ -87,6 +88,8 @@ export interface DeckOptions {
   holes?: ReadonlyArray<{ x: number; z: number; w: number; d: number }>;
   /** Slab thickness, with an underside in this paint: for decks one walks beneath. */
   thickness?: number;
+  /** Height of the middle above the edges: foredecks that shed water. */
+  camber?: number;
   ceiling?: Paint;
   edge?: Paint;
   /** People can stand on it. */
@@ -126,12 +129,16 @@ export function deck(b: ModelBuilderApi, form: HullForm, o: DeckOptions): void {
   const lay = (up: boolean, drop: number): void => {
     const pos: number[] = [], uv: number[] = [], idx: number[] = [];
     for (const { z0, z1, a0, c0, a1, c1 } of tiles(zs, half, holes)) {
-      const n = pos.length / 3;
-      for (const [x, z] of [[a0, z0], [c0, z0], [c1, z1], [a1, z1]] as const) {
-        pos.push(x, level(z) - drop, z);
-        uv.push(x, z);
+      const cells = up && o.camber ? (b.detail ? 8 : 4) : 1;
+      const rise = (x: number, z: number): number => (up && o.camber ? o.camber * Math.min(1, half(z) * 2) * (1 - (x / Math.max(0.01, half(z))) ** 2) : 0);
+      for (let i = 0; i < cells; i++) {
+        const n = pos.length / 3, [s, t1] = [i / cells, (i + 1) / cells];
+        for (const [x, z] of [[lerp(a0, c0, s), z0], [lerp(a0, c0, t1), z0], [lerp(a1, c1, t1), z1], [lerp(a1, c1, s), z1]] as const) {
+          pos.push(x, level(z) - drop + rise(x, z), z);
+          uv.push(x, z);
+        }
+        up ? idx.push(n, n + 2, n + 1, n, n + 3, n + 2) : idx.push(n, n + 1, n + 2, n, n + 2, n + 3);
       }
-      up ? idx.push(n, n + 2, n + 1, n, n + 3, n + 2) : idx.push(n, n + 1, n + 2, n, n + 2, n + 3);
     }
     b.mesh(pos, idx, { uvs: uv });
   };
@@ -178,7 +185,7 @@ export function bulwark(b: ModelBuilderApi, form: HullForm, o: { deck: number | 
   const [from, to] = [o.from ?? form.bow, o.to ?? form.stern];
   const zs = form.stations(b.lod ? 12 : 24, from, to);
   dip(b, o.paint ?? PALETTE.white).ao(0.85);
-  strip(b, form, zs, level, form.sheer, 1, t);
+  strip(b, form, zs, level, form.sheer, form.sheer(0) - level(0) > 0.4 && b.detail ? 4 : 1, t);
   b.ao(1);
   dip(b, o.cap ?? PALETTE.varnish);
   // Paths run from the stern to the bow so that the profile's x points outboard.

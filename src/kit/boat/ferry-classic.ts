@@ -1,5 +1,5 @@
 import type { ModelBuilderApi, Vec3 } from '@contracts';
-import { deckLamp, helmDesk, helmSeat, house, housePlan, shipsWheel } from './cabins.ts';
+import { deckLamp, helmDesk, helmSeat, house, housePlan, portholes, shipsWheel } from './cabins.ts';
 import { propeller, rudder } from './drives.ts';
 import { anchor, bollards, companionway, deckBench, ensign, gangway, lifeRaft, lifeRing, railing, tyreFender, ventilator, wallColliders } from './fittings.ts';
 import { hullForm, type HullForm } from './hull.ts';
@@ -41,7 +41,7 @@ export function classicFerry(b: ModelBuilderApi, o: ClassicFerryOptions = {}): v
   });
   const white = o.hull ?? PALETTE.white, band = o.band ?? PALETTE.ochre;
   hull(b, form, { side: white, bottom: o.bottom ?? PALETTE.black, boot: { paint: o.bottom ?? PALETTE.black, height: 0.42 }, stripe: { paint: band, height: 0.16, below: 0.26 } });
-  strake(b, form, { y: MAIN - 0.05, radius: 0.17, paint: PALETTE.black, from: -27, to: 29 });
+  strake(b, form, { y: MAIN - 0.05, radius: 0.17, paint: PALETTE.black, from: -31.5, to: 30.5 });
   hullColliders(b, form, MAIN, 4);
   underwater(b);
   mainDeck(b, form, white, band);
@@ -222,12 +222,14 @@ function topDeck(b: ModelBuilderApi, form: HullForm, o: ClassicFerryOptions, whi
     b.at(0, UPPER + 0.98, 0, (m) => m.instances(ringPlaces(form), (r) => lifeRing(r)));
   }
   if (b.detail) {
+    const row = Array.from({ length: 13 }, (_, i) => -18 + i * 3 + 1.5).flatMap((z) => [1, -1].map((s) => ({ x: s * (form.half(z, 1) + 0.01), y: 1, z, ry: (-s * Math.PI) / 2 })));
+    b.instances(row, (m) => portholes(m, 1, 0, { rim: PALETTE.steel, r: 0.15 }));
     const y = MAIN - 0.35;
     b.instances([-19, -9.5, 0, 9.5, 19].flatMap((z) => [1, -1].map((s) => ({ x: s * (form.half(z, y) + 0.16), y, z, ry: (-s * Math.PI) / 2 }))), (m) => tyreFender(m, { r: 0.45, rope: 0.35 }));
   }
   b.at(0, form.sheer(form.stern), form.stern - 0.35, (m) => ensign(m, { w: 2.4, staff: 3.4, rake: 0.32 }));
   if (b.detail) b.at(0, form.sheer(form.bow), form.bow + 0.5, (m) => dip(m, PALETTE.white).tube([[0, 0, 0], [0, 2.4, -0.35]], 0.03, { segments: 5 }));
-  navigationLights(b, { side: [3.35, TOP + 1.6, -12.4], mast: [0, TOP + 2.75, -12.6], stern: [0, UPPER + 0.3, 28.5], r: 0.09 });
+  navigationLights(b, { side: [2.8, TOP + 2.12, -11.95], mast: [0, TOP + 2.75, -12.6], stern: [0, UPPER + 0.3, 28.5], r: 0.09 });
 }
 
 /** Life rings on the outside of the upper saloon and on the after rail. */
@@ -235,7 +237,7 @@ function ringPlaces(form: HullForm): Array<{ x: number; y: number; z: number; ry
   const out: Array<{ x: number; y: number; z: number; ry: number }> = [];
   for (const s of [1, -1]) {
     for (const z of [-15.8, 17.4, 24.2]) out.push({ x: s * (Math.min(form.half(z, MAIN) + 0.12, 6.15) + 0.0), y: -0.45, z, ry: (-s * Math.PI) / 2 });
-    out.push({ x: s * 3.1, y: TOP - UPPER + 0.25 - 0.98 + 0.4, z: -9.0, ry: (-s * Math.PI) / 2 });
+    out.push({ x: s * 2.72, y: TOP - UPPER + 0.15, z: -11.35, ry: (-s * Math.PI) / 2 });
   }
   return out;
 }
@@ -260,11 +262,11 @@ function bridge(b: ModelBuilderApi, white: Paint): void {
 }
 
 function shipName(b: ModelBuilderApi, form: HullForm, name: string): void {
-  const w = name.length * 0.36, y = MAIN + 0.35;
+  const w = name.length * 0.36, y = 0.98;
   for (const s of [1, -1]) {
-    const z = -26.4, x = form.half(z, y + 0.25);
-    const yaw = Math.atan2(form.half(z + 1, y + 0.25) - form.half(z - 1, y + 0.25), 2);
-    b.sign(name, w, 0.42, { x: s * (x + 0.05), y, z, ry: s * (-Math.PI / 2 + yaw), background: '#f1efe8', color: '#1a1b1d', font: 'serif', glow: 0 });
+    const z = -25, x = form.half(z, y + 0.2);
+    const yaw = Math.atan2(form.half(z + 1, y + 0.2) - form.half(z - 1, y + 0.2), 2);
+    b.sign(name, w, 0.44, { x: s * (x + 0.04), y, z, ry: s * (-Math.PI / 2 + yaw), background: '#f1efe8', color: '#1a1b1d', font: 'serif', glow: 0 });
   }
   b.at({ y: TOP + 0.02, z: -20.6 }, (m) => m.sign(name, w * 1.1, 0.5, { z: -1.2, background: '#7a4a2c', color: '#f6e7c0', font: 'serif', glow: 0.3 }));
 }
