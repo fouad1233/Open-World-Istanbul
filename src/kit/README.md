@@ -22,6 +22,7 @@ flowchart LR
 | [`model`](model/README.md) | **the language every model is written in, with a summary** |
 | [`materials`](materials/README.md) | names, colours and textures of materials |
 | [`render`](render/README.md) | shared materials, variables for night, wetness and snow |
+| [`rooms`](rooms/README.md) | parts shared by shops, tea houses and other public rooms |
 | [`world`](world/README.md) | opening tiles, terrain height, clear zones |
 
 A new family of buildings (such as `kit/ottoman`) gets its own folder, written as pure functions that take only a `ModelBuilderApi`.
