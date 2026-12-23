@@ -83,6 +83,7 @@ function checkWheels(def: VehicleDef, model: ModelData, frames: Map<string, Mat>
       low = Math.min(low, point(at, x, y, z)[1]);
       far = Math.max(far, Math.hypot(y, z));
     }
+    if (def.kind === 'tracked') continue;
     if (Math.abs(low) > 0.02) problems.push(`"${w.node}" ends ${low.toFixed(3)} m above the ground`);
     if (Math.abs(far - w.radius) > 0.02) problems.push(`"${w.node}" has a radius of ${far.toFixed(3)} m, wheels[] says ${w.radius}`);
   }

@@ -66,7 +66,8 @@ export function busCabin(b: ModelBuilderApi, box: BoxBody, plan: BusCabin): void
   driverPlace(b, box, plan.driver, floorAt(plan.driver[2]));
 }
 
-function driverPlace(b: ModelBuilderApi, box: BoxBody, [x, y, z]: Vec3, floor: number): void {
+/** Seat, desk with instruments and steering wheel of a bus or lorry around a hip point; `partition: false` leaves out the wall to the passengers. */
+export function driverPlace(b: ModelBuilderApi, box: BoxBody, [x, y, z]: Vec3, floor: number, opts: { partition?: boolean; desk?: number } = {}): void {
   const half = box.shape.width / 2 - 0.1, H = box.shape.height;
   b.mat('fabric', '#2c2f36').ao(0.9).at(x, y, z, (c) => {
     c.at({ y: -0.12, z: -0.06 }, (d) => cushion(d, 0.5, 0.13, 0.5, 0.04));
@@ -75,7 +76,7 @@ function driverPlace(b: ModelBuilderApi, box: BoxBody, [x, y, z]: Vec3, floor: n
   });
   // Desk: a curved shell around the driver.
   b.mat('plastic', '#2b2d30').ao(0.85).at(x, 0, z - 0.56, (c) => {
-    slab(c, [[-0.5, floor], [0.02, floor], [0.06, y + 0.12], [0.1, y + 0.28], [-0.02, y + 0.42], [-0.3, y + 0.38], [-0.5, y + 0.3]], 1.0, 0.02);
+    slab(c, [[-0.5, floor], [0.02, floor], [0.06, y + 0.12], [0.1, y + 0.28], [-0.02, y + 0.42], [-0.3, y + 0.38], [-0.5, y + 0.3]], opts.desk ?? 1, 0.02);
     c.mat('iron-black').at({ y: y + 0.285, z: 0.052, rx: -0.68 }, (d) => d.box(0.42, 0.16, 0.012));
     c.at({ y: y + 0.365, z: 0.045, rx: Math.PI / 2 - 0.68 }, (d) => {
       for (const dx of [-0.12, 0, 0.12]) d.mat('glass-lit', '#dfe7ee').at({ x: dx }, (e) => e.lathe([[0.048, 0.013], [0.044, 0.016], [0.04, 0.013]], { segments: 14, caps: false }));
@@ -88,7 +89,7 @@ function driverPlace(b: ModelBuilderApi, box: BoxBody, [x, y, z]: Vec3, floor: n
     pod(d, [{ at: -0.04, w: 0.11, h: 0.11 }, { at: 0.02, w: 0.09, h: 0.09 }], { segments: 10 });
   }));
   b.mat('black').ao(0.7).tube([[x, y - 0.1, z - 0.62], [x, y + 0.25, z - 0.38]], 0.035, { segments: 6 });
-  // Partition behind the driver.
+  if (opts.partition === false) return;
   b.mat('plastic', '#3a3d41').box(half + x + 0.42, 0.9, 0.03, { x: (x + 0.42 - half) / 2, y: floor, z: z + 0.42 });
   b.mat('glass', '#4a565c').box(half + x + 0.42, H - floor - 1.25, 0.012, { x: (x + 0.42 - half) / 2, y: floor + 0.92, z: z + 0.42 });
 }

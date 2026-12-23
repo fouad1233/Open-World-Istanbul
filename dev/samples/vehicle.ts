@@ -7,6 +7,11 @@ import { lettering, numberPlate } from '../../src/kit/vehicle/lettering.ts';
 import { CarBody, type CarShape } from '../../src/kit/vehicle/shape.ts';
 import { classicShape, coupeShape, hatchShape, pickupShape, saloonShape, supercarShape, suvShape, vanShape, wagonShape } from '../../src/kit/vehicle/styles.ts';
 import { bicycle, bicycleFrame, kickScooter, motorcycle, motorcycleFrame, scooter, scooterFrame } from '../../src/kit/vehicle/two-wheelers.ts';
+import type { GrilleShape } from '../../src/kit/vehicle/face.ts';
+import type { LampShape } from '../../src/kit/vehicle/lamps.ts';
+import { cargoBox, crates, dropSides, garbageBody, mixerDrum, shippingContainer, tank, tarpaulin, tipper } from '../../src/kit/vehicle/loads.ts';
+import { chassis, Lorry, lorryCab } from '../../src/kit/vehicle/lorry.ts';
+import { crawlerTracks, diggerArm, dozerBlade, loaderBucket, tractor, tractorShape, workCab } from '../../src/kit/vehicle/machines.ts';
 import { RIM_STYLES, wheel, wheels } from '../../src/kit/vehicle/wheels.ts';
 
 const spec: CarSpec = {
@@ -78,4 +83,65 @@ export function bikes(b: ModelBuilderApi): void {
     (c) => kickScooter(c),
   ];
   row.forEach((draw, i) => still(b).at({ x: (i % 6) * -1.15, z: Math.floor(i / 6) * 2.4 }, draw));
+}
+
+const LORRY = new Lorry({ length: 7.6, width: 2.4, axles: [-2.55, 1.75], twin: [1, 2], wheel: { radius: 0.48, width: 0.25 }, cab: { length: 1.95, height: 2.75 }, frame: 1.05 });
+const LORRY_HEAD: LampShape = { shape: [[0.72, 0.68], [0.7, 0.84], [1.08, 0.88], [1.2, 0.86], [1.2, 0.7], [1.0, 0.66]], round: 0.03, look: 'reflector', count: 2, indicator: 0.2 };
+const LORRY_GRILLES: GrilleShape[] = [{ shape: [[0, 0.95], [0.8, 0.95], [0.74, 1.32], [0, 1.34]], look: 'slats', count: 5 }, { shape: [[0, 0.62], [0.6, 0.62], [0.6, 0.76], [0, 0.76]], look: 'cells', count: 9 }];
+
+/** One lorry with every load. */
+export function lorries(b: ModelBuilderApi): void {
+  const { load } = LORRY, w = 2.4, l = load.length;
+  const loads: Array<(c: ModelBuilderApi) => void> = [
+    (c) => cargoBox(c, [l, w, 2.35]),
+    (c) => {
+      dropSides(c, [l, w, 0.5]);
+      c.at({ y: 0.14 }, (d) => crates(d, [l - 0.4, w - 0.2, 0.9]));
+    },
+    (c) => {
+      dropSides(c, [l, w, 0.5], '#4f5b45');
+      c.at({ y: 0.58 }, (d) => tarpaulin(d, [l, w, 1.6], '#3d5a3a'));
+    },
+    (c) => tipper(c, [l, w, 0.95]),
+    (c) => tank(c, [l, w * 0.98, 1.7]),
+    (c) => garbageBody(c, [l, w, 2.0]),
+    (c) => mixerDrum(c, [l, w, 2.7]),
+    (c) => {
+      dropSides(c, [l, w, 0.06]);
+      c.at({ y: 0.14 }, (d) => shippingContainer(d, 5.4));
+    },
+  ];
+  loads.forEach((draw, i) => still(b).at({ x: (i % 4) * 4.4 - 6.6, z: Math.floor(i / 4) * 10 }, (c) => {
+    chassis(c, LORRY, { wheels: { rim: 'truck', rimSize: 0.6, color: '#c6c9cb' }, plate: '34 KMY 507' });
+    lorryCab(c, LORRY, { head: LORRY_HEAD, grilles: LORRY_GRILLES, skirt: ['plastic', '#2a2c2f', 0.66], plate: '34 KMY 507', deflector: i === 0 ? 0.62 : 0, visor: true });
+    c.at({ y: LORRY.shape.frame, z: load.z }, draw);
+  }));
+}
+
+/** Tractors and crawlers. */
+export function machines(b: ModelBuilderApi): void {
+  const row: Array<(c: ModelBuilderApi) => void> = [
+    (c) => tractor(c),
+    (c) => tractor(c, tractorShape(1.05), { cab: true, roof: '#e9e6dc' }),
+    (c) => {
+      crawlerTracks(c, 2.1, 0.5, 1.6, 0.32);
+      c.mat('iron-black').box(1.0, 0.18, 1.2, { y: 0.36 });
+      c.at({ ry: 0.25 }, (d) => {
+        d.mat('paint').box(1.45, 0.62, 1.25, { y: 0.56, z: 0.5, round: 0.14 });
+        workCab(d, [-0.26, 0.58, -0.3], [0.86, 1.6, 0.95]);
+        d.at({ x: 0.32, y: 0.75, z: -0.5 }, (e) => diggerArm(e, 2.7, 0.7));
+      });
+    },
+    (c) => {
+      crawlerTracks(c, 2.9, 0.85, 2.2, 0.45);
+      c.mat('paint').box(1.1, 0.7, 1.6, { y: 0.7, z: -0.75, bevel: 0.06 }).box(1.4, 0.5, 1.1, { y: 0.7, z: 0.8, bevel: 0.05 });
+      workCab(c, [0, 1.15, 0.6], [1.25, 1.5, 1.25], '#d9a514');
+      c.at({ z: -1.95 }, (d) => dozerBlade(d, 2.7, 0.85));
+    },
+    (c) => {
+      tractor(c, tractorShape(1), { roof: '#c8a21a' });
+      c.at({ z: -2.25 }, (d) => loaderBucket(d, 1.8, [1.5, 1.25]));
+    },
+  ];
+  row.forEach((draw, i) => still(b).at({ x: (i - 2) * 3.2 }, draw));
 }

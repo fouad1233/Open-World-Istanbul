@@ -6,7 +6,7 @@ import { carSeats } from './cabin.ts';
 import { car, carBody, specCabin, type CarSpec } from './car.ts';
 import { lerp } from './curve.ts';
 import type { CarBody, CarShape } from './shape.ts';
-import { axleName, WHEEL_NODES, wheelX } from './wheels.ts';
+import { axleName, WHEEL_NODES, wheelX, type Axled } from './wheels.ts';
 
 export type Drive = 'front' | 'rear' | 'all';
 
@@ -87,7 +87,7 @@ export function hull(half: readonly Vec3[]): ColliderShape {
 }
 
 /** Wheels of a box body, front to back: `wheel.fl`, `wheel.fr`, then `wheel.<n>l`, `wheel.<n>r`; the last axle is `wheel.rl`, `wheel.rr`. */
-export function boxWheels(box: BoxBody, opts: { steer?: readonly number[]; drive?: readonly number[] } = {}): WheelDef[] {
+export function boxWheels(box: Axled, opts: { steer?: readonly number[]; drive?: readonly number[] } = {}): WheelDef[] {
   const { axles, wheel, twin } = box.shape, last = axles.length - 1, steer = opts.steer ?? [0], drive = opts.drive ?? [last];
   return axles.flatMap((z, i) => (['l', 'r'] as const).map((side): WheelDef => ({
     node: `wheel.${axleName(i, axles.length)}${side}`, position: [(side === 'l' ? -1 : 1) * (box.tyreX - (wheel.width * (twin?.[i] ?? 1)) / 2), wheel.radius, z], radius: wheel.radius,

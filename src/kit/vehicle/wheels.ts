@@ -1,6 +1,5 @@
 /** Tyres, rims, discs and callipers. A wheel is drawn with its axle along +Y (outer face up) and then turned to +X. */
 import type { ModelBuilderApi, Vec3 } from '@contracts';
-import type { BoxBody } from './box.ts';
 import type { CarShape, WheelSize } from './shape.ts';
 import { part } from './doors.ts';
 
@@ -211,8 +210,14 @@ export function wheels(b: ModelBuilderApi, s: CarShape, look: WheelLook, rear: P
 /** f = first axle, r = last, numbers between: the letters in `wheel.fl`, `wheel.2r`, `wheel.rl`. */
 export const axleName = (i: number, count: number): string => (i === 0 ? 'f' : i === count - 1 ? 'r' : String(i + 1));
 
+/** What has axles: a box body or a lorry. */
+export interface Axled {
+  readonly shape: { readonly axles: readonly number[]; readonly wheel: WheelSize; readonly twin?: readonly number[] };
+  readonly tyreX: number;
+}
+
 /** Single or twin wheels on every axle of a box body or lorry; the nodes match `boxWheels`. */
-export function axleWheels(b: ModelBuilderApi, box: BoxBody, look: WheelLook): void {
+export function axleWheels(b: ModelBuilderApi, box: Axled, look: WheelLook): void {
   const { axles, wheel: size, twin } = box.shape;
   axles.forEach((z, i) => wheelPair(b, `wheel.${axleName(i, axles.length)}`, box.tyreX, z, size, look, twin?.[i] === 2));
 }
