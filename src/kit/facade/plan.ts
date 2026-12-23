@@ -125,7 +125,7 @@ function layUpperFloors(run: WallRun, spec: BuildingSpec, party: boolean): void 
   if (run.bayW < spec.bay * 0.62) kinds.fill(run.bayW < 1.5 ? BAY.narrow : BAY.small);
   else {
     const half = Math.ceil(n / 2), balconies = spec.balconies !== 'none', homes = spec.style === 'apartment' || spec.style === 'estate' || spec.style === 'informal' || spec.style === 'villa';
-    const wants = street ? 0.42 : homes ? 0.13 : 0.05;
+    const wants = street ? 0.38 : homes ? 0.1 : 0.04;
     for (let i = 0; i < half; i++) {
       const r = roll(s, i);
       let kind: number = r < 0.3 ? BAY.wide : BAY.window;
@@ -151,7 +151,7 @@ function groundKinds(run: WallRun, spec: BuildingSpec, party: boolean, trading: 
     const r = roll(s, 50 + i);
     if (trading) return r < 0.13 ? GROUND_BAY.shutter : r < 0.32 ? GROUND_BAY.cafe : GROUND_BAY.shop;
     if (spec.style === 'industrial') return r < 0.35 ? GROUND_BAY.garage : r < 0.7 ? GROUND_BAY.window : GROUND_BAY.blank;
-    if (street) return r < 0.09 && run.bayW > 2.6 && spec.style !== 'levantine' ? GROUND_BAY.garage : GROUND_BAY.window;
+    if (street) return r < 0.05 && run.bayW > 2.6 && spec.style !== 'levantine' ? GROUND_BAY.garage : GROUND_BAY.window;
     return r < 0.55 ? GROUND_BAY.window : r < 0.75 ? GROUND_BAY.vent : GROUND_BAY.blank;
   });
   if (door && run.bayW > 1.1) kinds[trading || n < 3 ? (roll(s, 60) < 0.5 ? 0 : n - 1) : Math.floor(n / 2)] = GROUND_BAY.door;

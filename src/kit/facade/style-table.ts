@@ -32,7 +32,7 @@ const WOOD = ['#f1efe6', '#f1efe6', '#e9e2cf', '#5d3a26', '#3f5147', '#7a3328'] 
 /** Everything that tells one kind of facade from another. Change the look of a style here. */
 export const STYLE_TABLE: Record<WallStyle, StyleRow> = {
   apartment: {
-    floorH: [2.75, 2.95], groundH: [3.1, 3.6], bay: [2.9, 3.6], surfaces: { plaster: 6, 'plaster-worn': 2, 'facade-mosaic': 2 },
+    floorH: [2.75, 2.95], groundH: [3.1, 3.6], bay: [2.9, 3.6], surfaces: { plaster: 8, 'facade-mosaic': 2 },
     trims: ['#f0ede4', '#f0ede4', '#dcd6c8', '#b9b3a6', '#8a6f58', '#7d8790'], joinery: PVC, bands: 0.4, quoins: 0, recess: 0.55,
     projection: { none: 5, pair: 3, centre: 2 }, projectionDepth: [0.7, 1.1], balconies: { bars: 5, solid: 4, glass: 1 }, roofs: { hipped: 6, flat: 3, gabled: 1 },
   },
@@ -53,7 +53,7 @@ export const STYLE_TABLE: Record<WallStyle, StyleRow> = {
     palette: ['#e8dcc0', '#d8b98a', '#c9d3cf', '#a9bdb8', '#b5543f', '#8f3b2d', '#dfe3dc', '#c8a06a', '#7d8f86', '#f0e9d8', '#8d7a64', '#a88b6d', '#6e5b48', '#d3c6d6'],
   },
   rowhouse: {
-    floorH: [2.9, 3.2], groundH: [3.1, 3.6], bay: [1.75, 2.3], surfaces: { plaster: 5, 'plaster-worn': 3, 'brick-red': 2 },
+    floorH: [2.9, 3.2], groundH: [3.1, 3.6], bay: [1.75, 2.3], surfaces: { plaster: 8, 'brick-red': 2 },
     trims: ['#f0ebdf', '#e6dcc6', '#d5c8ae', '#f6f3ea'], joinery: WOOD, bands: 0.9, quoins: 0.3, recess: 0,
     projection: { centre: 7, wide: 2, none: 3 }, projectionDepth: [0.55, 0.85], balconies: { none: 5, belly: 1, bars: 1 }, roofs: { gabled: 6, flat: 3, hipped: 1 },
   },
@@ -82,7 +82,7 @@ export const STYLE_TABLE: Record<WallStyle, StyleRow> = {
     palette: ['#5d7482', '#4d6a78', '#6d8891', '#566470', '#7a8c8f', '#3f5563', '#86959a'],
   },
   informal: {
-    floorH: [2.55, 2.75], groundH: [2.7, 3], bay: [2.7, 3.4], surfaces: { 'plaster-worn': 5, plaster: 3, 'brick-red': 3 },
+    floorH: [2.55, 2.75], groundH: [2.7, 3], bay: [2.7, 3.4], surfaces: { 'plaster-worn': 2, plaster: 6, 'brick-red': 3 },
     trims: ['#d9d4c8', '#b5afa3', '#a8b7b9', '#c9b18f'], joinery: PVC, bands: 0.25, quoins: 0, recess: 0.15,
     projection: { none: 7, pair: 1 }, projectionDepth: [0.5, 0.8], balconies: { bars: 6, solid: 2, none: 2 }, roofs: { gabled: 3, metal: 3, flat: 4 },
   },

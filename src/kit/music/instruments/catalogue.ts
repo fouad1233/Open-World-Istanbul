@@ -79,6 +79,11 @@ const TONES: Record<string, ToneSpec> = {
   synthPluck: { wave: saw, level: 0.99, mono: false, unison: 2, detune: 10, attack: 0.003, decay: 0.22, sustain: 0.05, release: 0.12, filter: { cutoff: 500, q: 1.8, env: 3.2, decay: 0.16, key: 0.6 } },
   synthStab: { wave: saw, level: 0.61, mono: false, unison: 4, detune: 26, attack: 0.005, decay: 0.35, sustain: 0.6, release: 0.12, filter: { cutoff: 1800, q: 0.9, env: 1.5, decay: 0.3, key: 0.3 } },
   warmPad: { wave: saw, level: 0.69, mono: false, unison: 3, detune: 22, attack: 0.6, release: 0.9, filter: { cutoff: 850, q: 0.8, env: 0, decay: 1, key: 0.3 } },
+  // Club, hip-hop and jazz voices: a long falling 808, a squelching resonant line, tenor saxophone, air horn
+  bass808: { wave: (n) => [0, 1, 0.4, 0.22, 0.12, 0.08, 0.05][n] ?? 0, level: 0.86, mono: true, attack: 0.002, decay: 1.6, sustain: 0.3, release: 0.07, scoop: { cents: -900, time: 0.045 }, glide: 0.13 },
+  acid: { wave: saw, level: 0.54, mono: true, attack: 0.003, decay: 0.2, sustain: 0.55, release: 0.03, filter: { cutoff: 260, q: 8, env: 3.4, decay: 0.13, key: 0.5 }, glide: 0.06 },
+  tenorSax: { wave: reed(4, 1.35), bright: reed(8, 1), level: 0.42, mono: true, attack: 0.04, release: 0.09, vibrato: { rate: 5, cents: 24, delay: 0.28, tremolo: 0.08 }, scoop: { cents: 85, time: 0.08 }, breath: { level: 0.13, q: 1, harmonic: 4, edge: 1.5 }, body: [[520, 1.5, 5], [1400, 1.5, 3], [5200, 0.8, -9]], glide: 0.05 },
+  airhorn: { wave: reed(6, 0.8), level: 0.25, mono: false, unison: 3, detune: 30, attack: 0.012, release: 0.05, scoop: { cents: 180, time: 0.09 }, body: [[900, 2, 6], [2500, 2, 5]] },
   // Voices: vowels without words
   singer: { wave: (n) => 1 / n ** 1.15, bright: (n) => 1 / n ** 0.7, level: 0.55, mono: true, attack: 0.05, release: 0.09, vibrato: { rate: 5.5, cents: 32, delay: 0.24, tremolo: 0.06 }, scoop: { cents: 90, time: 0.08 }, breath: { level: 0.05, q: 0.8, harmonic: 6, edge: 3 }, formants: true, glide: 0.065 },
   wail: { wave: (n) => 1 / n ** 1.1, bright: (n) => 1 / n ** 0.65, level: 0.55, mono: true, attack: 0.065, release: 0.14, vibrato: { rate: 5.2, cents: 55, delay: 0.14, tremolo: 0.12 }, scoop: { cents: 170, time: 0.13 }, breath: { level: 0.07, q: 0.8, harmonic: 6, edge: 2 }, formants: true, glide: 0.11 },
@@ -93,7 +98,7 @@ const KITS: Record<string, number> = { drums: 0.62, percussion: 0.62 };
 export type InstrumentId = keyof typeof PLUCKS | 'baglamaStrum' | 'santur' | 'leadGuitar' | 'rhodes' | 'piano' | 'vibraphone' | 'bells' | 'marimba'
   | 'tambur' | 'tulum' | 'armudi' | 'wail' | 'unisonMen'
   | 'ney' | 'clarinet' | 'zurna' | 'mey' | 'kaval' | 'kemence' | 'violin' | 'strings' | 'stringPad' | 'accordion' | 'brass' | 'organ' | 'comboOrgan'
-  | 'synthBass' | 'subBass' | 'synthLead' | 'moog' | 'synthPluck' | 'synthStab' | 'warmPad' | 'singer' | 'choir' | 'chop' | 'horn' | 'drums' | 'percussion' | 'sea';
+  | 'synthBass' | 'subBass' | 'synthLead' | 'moog' | 'synthPluck' | 'synthStab' | 'warmPad' | 'bass808' | 'acid' | 'tenorSax' | 'airhorn' | 'singer' | 'choir' | 'chop' | 'horn' | 'drums' | 'percussion' | 'sea';
 
 export const INSTRUMENT_IDS = [...Object.keys(SAMPLERS), ...Object.keys(TONES), ...Object.keys(KITS), 'sea'] as InstrumentId[];
 

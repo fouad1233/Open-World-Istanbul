@@ -20,7 +20,7 @@ flowchart LR
 | --- | --- |
 | [`theory`](theory/README.md) | makam scales in commas, chord loops, metres and usul, Turkish titles and artists |
 | [`compose`](compose/README.md) | plan and form of a song, themes, answers, ornaments, bass, chords, percussion |
-| [`instruments`](instruments/README.md) | 50 instruments: plucked, blown, bowed, struck, sung, electronic, percussion |
+| [`instruments`](instruments/README.md) | 54 instruments: plucked, blown, bowed, struck, sung, electronic, percussion |
 | [`dsp`](dsp/README.md) | filters, reverb, echo, amplifier, phaser, wah, compressor, limiter |
 | [`engine`](engine/README.md) | endless programme, score player, worker and the audio clock |
 

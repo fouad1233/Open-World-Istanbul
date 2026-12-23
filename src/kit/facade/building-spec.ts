@@ -10,7 +10,7 @@ const STOREY = 2.72, TOP = 0.8;
 /** `ROOF_SHAPES` of the map as roofs we build; pyramids, cones and mansards become hipped. */
 const MAP_ROOFS: ReadonlyArray<RoofStyle | null> = [null, 'flat', 'gabled', 'hipped', 'hipped', 'metal', 'dome', 'metal', 'hipped', 'dome', 'hipped'];
 
-const TILES = ['#b4553a', '#a94f37', '#bd6446', '#9c4b38', '#b86a4e', '#8d5442', '#a65c45', '#c27253'];
+const TILES = ['#a8644a', '#9c5b45', '#b27254', '#8f5644', '#ad7459', '#80574a', '#99614e', '#b57f62', '#8b6354'];
 const FLATS = ['#8f8b84', '#a29e95', '#7c7a76', '#b3afa6', '#97928a', '#6f6e6c', '#a9a196'];
 const SHEETS = ['#8e999f', '#9ba4a6', '#7b8a92', '#8a5a48', '#5f7f7a', '#a4a8a5', '#6e7d6f'];
 
@@ -45,9 +45,9 @@ export function buildingSpec(r: BuildingRecord, district: DistrictStyle, overrid
   const wall = override.color || r.wallColor ? paint : shade(paint, between(seed, 6, 0.9, 1.05) - wear * 0.06, roll(seed, 7) - 0.5);
   const tight = Math.min(r.width, r.depth) < 5.5 || floors < 2;
   return {
-    seed, style, special, floors, groundH: Math.min(groundH, height), floorH, height, roof, wear, surface: surface === 'plaster' && wear > 0.72 ? 'plaster-worn' : surface,
+    seed, style, special, floors, groundH: Math.min(groundH, height), floorH, height, roof, wear, surface: surface === 'plaster' && wear > 0.86 ? 'plaster-worn' : surface,
     parapet: flat ? between(seed, 8, 0.45, 1.05) : 0,
-    wall: surface === 'brick-red' ? shade(0xa5553d, between(seed, 6, 0.9, 1.15)) : wall, trim: rgb(choose(seed, 9, t.trims)), joinery: rgb(choose(seed, 10, t.joinery)),
+    wall: surface === 'brick-red' ? shade(0x93604c, between(seed, 6, 0.88, 1.15)) : wall, trim: rgb(choose(seed, 9, t.trims)), joinery: rgb(choose(seed, 10, t.joinery)),
     bay: between(seed, 11, ...t.bay), bands: roll(seed, 12) < t.bands, quoins: roll(seed, 13) < t.quoins,
     recess: !tight && roll(seed, 14) < t.recess ? between(seed, 15, 0.7, 1.1) : 0,
     projection: tight ? 'none' : weighted(seed, 16, t.projection), projectionDepth: between(seed, 17, ...t.projectionDepth),

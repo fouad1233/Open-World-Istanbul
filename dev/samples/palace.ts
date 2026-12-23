@@ -1,0 +1,36 @@
+/**
+ * Catalogue of `@kit/palace`. The default export draws every part in rows; the named ones draw single groups and whole palaces:
+ * `npm run -s shot -- model dev/samples/palace.ts --export dolmabahce --views front-left`.
+ */
+import type { ModelBuilderApi } from '@contracts';
+import * as p from '../../src/kit/palace/index.ts';
+
+type Draw = (b: ModelBuilderApi) => void;
+
+/** Draws items left to right (seen from the front), each with its own width. */
+function row(b: ModelBuilderApi, z: number, items: ReadonlyArray<readonly [width: number, draw: Draw]>): void {
+  let x = items.reduce((s, [w]) => s + w, 0) / 2;
+  for (const [w, draw] of items) {
+    b.at(x - w / 2, 0, z, draw);
+    x -= w;
+  }
+}
+
+/** Orders, windows and ornaments, close up. */
+export function elements(b: ModelBuilderApi): void {
+  row(b, 0, [
+    ...(['tuscan', 'doric', 'ionic', 'corinthian', 'composite', 'moorish'] as const).map((order) => [1.5, (c: ModelBuilderApi) => p.classicColumn(c, { h: 5, order, r: 0.3, fluted: order === 'ionic' || order === 'corinthian', shaft: order === 'moorish' ? p.MASONRY.ciragan.shaft : undefined })] as const),
+    ...(['tuscan', 'ionic', 'corinthian'] as const).map((order) => [1.3, (c: ModelBuilderApi) => p.orderPilaster(c, { h: 5, w: 0.6, order, panel: true })] as const),
+    [2.4, (c) => p.reliefPanel(c, { w: 1.4, h: 3 })], [3, (c) => { c.at(0, 3.5, 0, () => p.sunburst(c, { r: 0.6, sprays: true })); p.festoon(c, { w: 2 }); c.at(0, 1.2, 0, () => p.festoon(c, { w: 2 })); p.reliefPanel(c, { w: 2.4, h: 0.8 }); }],
+    [3, (c) => { p.pedestal(c, { w: 0.9, h: 1.2 }); c.at(0, 1.2, 0, () => p.urn(c, { h: 1.8 })); c.at(0, 3.5, 0, () => p.shellCrest(c, { w: 2 })); }], [5, (c) => p.stoneBalustrade(c, { length: 4, fine: true, urns: 1 })],
+  ]);
+  row(b, 7, (['plain', 'hood', 'pediment', 'segment', 'garland', 'arched', 'triple', 'moorish', 'pointed', 'tiled', 'round', 'grille'] as const).map((kind) => {
+    const w = kind === 'triple' ? 3.4 : 1.5, h = kind === 'round' ? 1.5 : kind === 'grille' ? 1.2 : 2.9;
+    return [w + 2, (c: ModelBuilderApi) => p.palaceFront(c, { w: w + 1.9, bays: 1, storeys: [{ h: 6, sill: 1.4, window: { kind, w, h, apron: kind === 'garland' ? 0.9 : 0, balcony: kind === 'segment' }, course: 0.8, grand: true }], stone: kind === 'moorish' ? p.MASONRY.ciragan : kind === 'pointed' || kind === 'tiled' ? p.MASONRY.national : p.MASONRY.dolmabahce })] as const;
+  }));
+}
+export const block: Draw = (b) => p.palaceBlock(b, { w: 22, d: 16, crown: 'balustrade', urns: 2, front: { bays: 5 }, storeys: [
+  { h: 3.6, window: { kind: 'grille', w: 1.2, h: 1.3 }, rustic: true, course: 0.5, sill: 1 }, { h: 6.6, window: { kind: 'garland', w: 1.5, h: 3.1 }, between: 'pair', course: 1 }, { h: 6.6, window: { kind: 'arched', w: 1.5, h: 3.4 }, between: 'pair', course: 1.4, grand: true }] });
+export default elements;
+const sea = (id: keyof typeof p.SEAFRONTS): Draw => (b) => p.seafrontPalace(b, p.SEAFRONTS[id]);
+export const dolmabahce = sea('dolmabahce'), ciragan = sea('ciragan'), beylerbeyi = sea('beylerbeyi');
