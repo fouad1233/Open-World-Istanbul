@@ -1,0 +1,11 @@
+{
+  "id": "map",
+  "layer": "ui",
+  "title": { "tr": "Harita", "en": "Map" },
+  "summary": "City map drawn from the world files: radar, full-screen map with search, filters, waypoint route, taxi rides and discovered districts.",
+  "provides": ["map"],
+  "requires": ["ui", "world"],
+  "optional": ["hud", "menus", "input", "camera", "player", "environment", "economy", "wanted", "loading", "save"],
+  "listens": ["world:landmark", "settings:changed"],
+  "order": 60
+}
