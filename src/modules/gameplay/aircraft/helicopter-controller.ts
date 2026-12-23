@@ -82,6 +82,7 @@ export class HelicopterController implements VehicleController {
     setMass(body, p.mass, centre, this.#inertia);
     body.setLinearDamping(0);
     body.setAngularDamping(0);
+    this.reset();
   }
 
   get speed(): number {
@@ -111,8 +112,10 @@ export class HelicopterController implements VehicleController {
     this.#level = NaN;
     this.height = this.#measure();
     this.#landed = this.height < 0.3;
-    // Put into the air: the rotor turns already.
-    if (!this.#landed) this.rotor = 1;
+    if (this.#landed) return;
+    // Put into the air: the rotor turns already and carries the weight.
+    this.rotor = 1;
+    this.#lever = 1 / this.#p.lift;
   }
 
   fixedUpdate(dt: number): void {

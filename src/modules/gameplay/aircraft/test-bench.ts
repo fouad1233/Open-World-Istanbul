@@ -78,10 +78,13 @@ export class Bench<C extends VehicleController & { frame: { read(body: RAPIER.Ri
         return body.translation();
       },
     } as unknown as Vehicle;
-    this.craft = create(this.vehicle, this.sky);
-    body.setLinvel({ x: -Math.sin(yaw) * speed, y: 0, z: -Math.cos(yaw) * speed }, true);
     this.world.step();
-    this.craft.reset?.();
+    this.craft = create(this.vehicle, this.sky);
+    if (speed) {
+      // As `vehicle.place` does with a velocity.
+      body.setLinvel({ x: -Math.sin(yaw) * speed, y: 0, z: -Math.cos(yaw) * speed }, true);
+      this.craft.reset?.();
+    }
   }
 
   block(x: number, y: number, z: number, half: number): void {
