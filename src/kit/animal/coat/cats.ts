@@ -74,10 +74,10 @@ function cat(look: Look): Coat {
 
     if (s.part === 'body' && s.z < -0.255) {
       // Pale spectacles and chin.
-      const spectacles = below(Math.hypot((Math.abs(s.x) - 0.027) / 0.017, (s.y - 0.284) / 0.0135), 1, 0.25);
+      const spectacles = below(Math.hypot((Math.abs(s.x) - 0.0235) / 0.016, (s.y - 0.2815) / 0.0135), 1, 0.25);
       over(out, look.belly, spectacles * 0.55 * Math.min(1, look.stripes + 0.15));
       over(out, look.belly, above(-s.z, 0.281, 0.004) * below(s.y, 0.262, 0.006) * Math.min(1, look.stripes + 0.2) * 0.8);
-      over(out, look.base[0] > 225 ? [150, 122, 112] : [24, 18, 15], below(Math.hypot((Math.abs(s.x) - 0.0285) / 0.0112, (s.y - 0.2845) / 0.0076), 1, 0.12) * 0.8);
+      over(out, look.base[0] > 225 ? [150, 122, 112] : [24, 18, 15], below(Math.hypot((Math.abs(s.x) - 0.0243) / 0.0108, (s.y - 0.2815) / 0.0092), 1, 0.12) * 0.75);
     }
     if (look.white > 0) over(out, WHITE, smoothstep(-0.35, 0.35, whiteness(s, look.white)));
     if (s.part === 'ear') {
