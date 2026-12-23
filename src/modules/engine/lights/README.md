@@ -23,6 +23,7 @@ flowchart LR
 - `intensity` is in candela: street lamp 150–250, shop sign 30–80, headlight 600 with `direction` and `angle`. `range` is where the light ends.
 - `when: 'night'` lamps switch on one after the other at dusk; give the lamp glass an emissive that follows `globals.night`.
 - Moving lamps: change `handle.position` and `handle.direction` in place, nothing else to call.
+- After a teleport (over 40 m in one frame) or a jump of the clock all lamps shine at once; otherwise they fade within 0.35 s.
 - Real lamps throw no shadows.
 
 ## Debugging

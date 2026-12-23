@@ -48,4 +48,5 @@ The table is renewed one row per frame, the clouds in 36 pieces over 2.8 seconds
 ## Debugging
 
 F3, group *Environment*: clock, weather buttons, time slider, lightning. Sky without the city: see `dev/`. If the whole picture is grey, look at `air.fog`: every material passes through it.
+A picture right after a jump shows a sky painted in one go; in play it is painted in pieces. Test changes of `clouds.ts` with `run: 6`, only then the second path is on the screen.
 Known limits: clouds are drawn from below only (they stay at least 500 m above the camera); the ground is flat, so far objects do not sink below the horizon.
