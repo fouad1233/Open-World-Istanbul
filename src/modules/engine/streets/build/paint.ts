@@ -10,7 +10,7 @@ import type { Region } from './region.ts';
 /** Arrow pieces as u, v pairs: metres along the way and to its right, mirrored for arrows to the left. */
 const SHAFT = [0, -0.08, 0, 0.08, 3.3, 0.08, 3.3, -0.08];
 const HEAD = [3.25, -0.36, 3.25, 0.36, 5, 0];
-const BENT = [[0, -0.08, 0, 0.08, 2.7, 0.08, 2.95, -0.08], [2.95, -0.08, 2.7, 0.08, 3.25, 0.62, 3.6, 0.56], [2.8, 0.75, 4.3, 0.42, 4.05, 1.45]];
+const BENT = [[0, -0.08, 0, 0.08, 1.75, 0.08, 1.92, -0.08], [1.92, -0.08, 1.75, 0.08, 2.5, 0.64, 2.74, 0.56], [2.1, 0.56, 3.14, 0.56, 2.62, 1.3]];
 
 const SIDEWALK = groundIndex('sidewalk');
 

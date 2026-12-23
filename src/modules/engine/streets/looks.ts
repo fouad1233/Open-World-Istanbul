@@ -28,8 +28,8 @@ const row = (id: string, tint: string, texture: TextureId, metres: number, extra
 
 /** Repeats that divide 512 m keep the texture unbroken from tile to tile. */
 export const LOOKS: readonly Look[] = [
-  row('asphalt', color('road'), 'asphalt', 4, { other: 'asphalt-worn', otherMetres: 5.12, worn: 0.42, bump: 0.6, patches: 1 }),
-  row('asphalt-lot', color('parking'), 'asphalt', 4, { other: 'asphalt-worn', otherMetres: 5.12, worn: 0.7, bump: 0.7, patches: 1 }),
+  row('asphalt', color('road'), 'asphalt', 4, { other: 'asphalt-worn', otherMetres: 5.12, worn: 0.3, bump: 0.6, patches: 1 }),
+  row('asphalt-lot', color('parking'), 'asphalt', 4, { other: 'asphalt-worn', otherMetres: 5.12, worn: 0.5, bump: 0.7, patches: 1 }),
   row('cobble', color('road-cobble'), 'cobble', 1.8, { roughness: 0.82, bump: 1.3, patches: 0.8 }),
   row('walk-interlock', '#a2978c', 'paving-interlock', 1.6, { patches: 0.8 }),
   row('walk-slab', '#a69f95', 'paving-slab', 3.2, { roughness: 0.88, patches: 0.8 }),

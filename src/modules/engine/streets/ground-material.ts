@@ -52,7 +52,7 @@ export function groundMaterial(): MeshStandardNodeMaterial {
   const yellow = select(odd, vec3(0.62, 0.36, 0.02), vec3(0.018, 0.018, 0.02)), red = select(odd, vec3(0.42, 0.03, 0.025), vec3(0.66, 0.64, 0.58));
   const stripes = select(paint.greaterThan(1.5), red, yellow).mul(grain.mul(0.4).add(0.6)).mul(near.g.mul(0.3).add(0.8)) as V3;
   const kept = smoothstep(0.3, 0.62, fine.r.mul(0.6).add(relief.mul(0.5)).add(0.12)).mul(smoothstep(0.4, 0.6, paint)).mul(0.92) as F;
-  color = mix(color, stripes, kept).mul(joint.mul(0.6).oneMinus()) as V3;
+  color = mix(color, stripes, kept).mul(joint.mul(0.45).oneMinus()) as V3;
 
   const normal = mix(one.normal, two.normal, share) as V3;
   const s = weather({

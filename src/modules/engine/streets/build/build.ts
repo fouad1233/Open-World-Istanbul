@@ -31,20 +31,25 @@ export function buildStreets(tile: TileData, ways: readonly BridgeWay[] = []): S
   for (const p of polygons) plan.paint(p.region, p.ground);
 
   // What bodies stand on besides the terrain: triangle ranges of the ground mesh.
-  const solidRanges: Array<[number, number]> = [], kerbs: KerbLine[] = [], paving = new Paving(plan, ground);
+  const raised: Array<[number, number]> = [], kerbs: KerbLine[] = [], paving = new Paving(plan, ground);
   for (const { region, ground: g } of polygons) {
     const [x, z] = middleOf(region), wx = Math.round(tile.x + x), wz = Math.round(tile.z + z), id = GROUND[g].id;
     const look = lookOf(id, regionArea(region), wx, wz), seed = Math.floor(hash2(wx, wz, 70) * 255), full = RAISED[g], from = ground.triangles;
     if (look < 0) continue;
     const stairs = id === 'steps' && buildStairs(plan, region, seed, ground);
     if (!stairs) paving.lay(region, look, full, seed);
-    if (full > 0) for (const k of buildKerbs(plan, region, full, seed, ground)) kerbs.push(k);
-    if (stairs || full > 0) solidRanges.push([from, ground.triangles]);
+    let to = ground.triangles;
+    if (full > 0) {
+      const edge = buildKerbs(plan, region, full, seed, ground);
+      for (const k of edge.lines) kerbs.push(k);
+      to = edge.faces;
+    }
+    if (stairs || full > 0) raised.push([from, to]);
   }
 
   const decks = deckTops(plan), before = ground.triangles;
   buildDecks(plan, decks, ways, { ground, solid, screens, boxes, marks });
-  if (ground.triangles > before) solidRanges.push([before, ground.triangles]);
+  const deckTriangles: Array<[number, number]> = [[before, ground.triangles]];
 
   buildGutters(plan, kerbs, markMesh);
   buildFixtures(plan, kerbs, marks);
@@ -53,7 +58,7 @@ export function buildStreets(tile: TileData, ways: readonly BridgeWay[] = []): S
   else paintWays(plan, ways, decks, marks);
   buildBarriers(plan, solid, screens, boxes);
 
-  return { ground: ground.done(), marks: markMesh.done(), solid: solid.done(), screens: screens.done(), cells: collisionCells(ground, solidRanges, boxes.data), ms: performance.now() - started };
+  return { ground: ground.done(), marks: markMesh.done(), solid: solid.done(), screens: screens.done(), firm: collisionCells(4, ground, deckTriangles, boxes.data), raised: collisionCells(8, ground, raised, []), ms: performance.now() - started };
 }
 
 /** Lanes and edge lines for bridges, from the road graph, by the same rules as `tools/geo/owi_geo/surf_paint.py`. */

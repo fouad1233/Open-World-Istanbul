@@ -1,5 +1,5 @@
 /** Jobs of the `streets` module. */
-import type { TileMarks, TileSource } from '../tile.ts';
+import type { TileSource } from '../tile.ts';
 
 /** One mesh of a tile, tile-local metres. */
 export interface StreetMesh {
@@ -15,7 +15,7 @@ export interface StreetMesh {
   materials?: Float32Array;
 }
 
-/** What to collide with in one square of 128 m. */
+/** Something to collide with in one square of the tile. */
 export interface StreetCell {
   /** Middle of the cell, tile-local. */
   x: number;
@@ -45,7 +45,10 @@ export interface StreetTile {
   solid: StreetMesh | null;
   /** Bars and wire mesh, partly transparent. */
   screens: StreetMesh | null;
-  cells: StreetCell[];
+  /** Bridge decks and boxes of walls and parapets: nobody may fall through them, however far away. Squares of 128 m. */
+  firm: StreetCell[];
+  /** Sidewalks and stairs: a few centimetres that matter only near the player. Squares of 64 m. */
+  raised: StreetCell[];
   /** Milliseconds in the worker, for the F3 panel. */
   ms: number;
 }
@@ -53,11 +56,5 @@ export interface StreetTile {
 declare module '../jobs.ts' {
   interface JobMap {
     'streets/tile': { in: { source: TileSource; bridges: BridgeWay[] }; out: StreetTile };
-  }
-}
-declare module '../tile.ts' {
-  interface TileData {
-    /** Paint on bridges, when the world file has it: it cannot be told from the paint below by its place alone. */
-    readonly deckMarks?: TileMarks;
   }
 }

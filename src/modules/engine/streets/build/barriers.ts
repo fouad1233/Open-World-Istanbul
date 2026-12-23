@@ -123,12 +123,12 @@ function cityWall(path: Path, h: number, plan: Plan, solid: SolidWriter, boxes: 
   // Every stretch has its own top, so the outline is ragged like the real one.
   const P = (i: number, right: number, up: number): readonly [number, number, number] => [x[i] + line.side[i * 2] * right, y[i] + up, z[i] + line.side[i * 2 + 1] * right];
   for (let i = 0; i < n; i++) {
-    const a = tops[i], b = tops[i + 1], s = line.s[i], face = hash2(Math.round(plan.tile.x + x[i]), Math.round(plan.tile.z + z[i]), 95) < 0.72 ? LAND_WALL : LAND_CORE;
+    const a = tops[i], b = tops[i + 1], s = line.s[i], kept = hash2(Math.floor((plan.tile.x + x[i]) / 19), Math.floor((plan.tile.z + z[i]) / 19), 95) < 0.7, face = kept ? LAND_WALL : LAND_CORE;
     solid.quad(P(i, half, -0.8), P(i + 1, half, -0.8), P(i + 1, half * 0.94, b), P(i, half * 0.94, a), face, s, y[i] - 0.8);
     solid.quad(P(i + 1, -half, -0.8), P(i, -half, -0.8), P(i, -half * 0.94, a), P(i + 1, -half * 0.94, b), face, -s, y[i + 1] - 0.8);
     solid.quad(P(i, half * 0.94, a), P(i + 1, half * 0.94, b), P(i + 1, -half * 0.94, b), P(i, -half * 0.94, a), LAND_CORE, s);
     // Battlements stand where the wall kept its full height.
-    if (a > h * 0.9 && b > h * 0.9 && face === LAND_WALL) {
+    if (a > h * 0.9 && b > h * 0.9 && kept && hash2(i, Math.round(path.x[0]), 97) < 0.8) {
       const p = pointAt(path, (line.s[i] + line.s[i + 1]) / 2), c = line.side[i * 2] * (half * 0.94 - 0.3), k = line.side[i * 2 + 1] * (half * 0.94 - 0.3);
       solid.box(p.x + c, p.y + Math.min(a, b) - 0.15, p.z + k, 0.6, 1.35, 1.7, p.yaw, LAND_TOP);
     }

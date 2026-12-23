@@ -18,7 +18,7 @@ const band = (x: F, h: F | number, f: F): F => x.add(h).div(f).add(0.5).clamp().
 const wave = (x: F, p: F | number): F => x.div(p).add(0.5).fract().sub(0.5).mul(p) as F;
 /** Repeated bands; far away they melt into their average instead of flickering. */
 export const bands = (x: F, p: F | number, h: number, f: F): F => {
-  const period = float(p) as F;
+  const period = (typeof p === 'number' ? float(p) : p) as F;
   return mix(band(wave(x, period), h, f), float(h * 2).div(period), smoothstep(period.mul(0.4), period.mul(1.1), f)) as F;
 };
 

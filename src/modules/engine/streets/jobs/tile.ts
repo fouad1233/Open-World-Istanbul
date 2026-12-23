@@ -13,6 +13,6 @@ function buffers(t: StreetTile): ArrayBuffer[] {
     if (a) out.push(a.buffer as ArrayBuffer);
   };
   for (const m of [t.ground, t.marks, t.solid, t.screens]) if (m) for (const a of [m.positions, m.normals, m.uvs, m.data, m.indices, m.materials]) add(a);
-  for (const c of t.cells) add(c.positions), add(c.indices), add(c.boxes);
+  for (const c of [...t.firm, ...t.raised]) add(c.positions), add(c.indices), add(c.boxes);
   return out;
 }

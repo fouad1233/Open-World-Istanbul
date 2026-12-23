@@ -92,7 +92,7 @@ function underside(plan: Plan, deck: TileDeck, out: SolidWriter): void {
   const edges = new Set<number>(), parapets = new Set<number>();
   for (let i = 0; i < I.length; i += 3) {
     for (let e = 0; e < 3; e++) edges.add(I[i + e] * n + I[i + ((e + 1) % 3)]);
-    if (open(I[i]) || open(I[i + 1]) || open(I[i + 2])) out.triangle(at(I[i], T), at(I[i + 2], T), at(I[i + 1], T), s, 130);
+    if (open(I[i]) || open(I[i + 1]) || open(I[i + 2])) out.triangle(at(I[i], T), at(I[i + 2], T), at(I[i + 1], T), s, 175);
   }
   for (let i = 0; i < deck.parapets.length; i += 2) parapets.add(deck.parapets[i] * n + deck.parapets[i + 1]), parapets.add(deck.parapets[i + 1] * n + deck.parapets[i]);
   const side = (a: number, b: number, axis: 0 | 2): boolean => [0, TILE_SIZE].some((v) => Math.abs(p[a * 3 + axis] - v) < 0.05 && Math.abs(p[b * 3 + axis] - v) < 0.05);

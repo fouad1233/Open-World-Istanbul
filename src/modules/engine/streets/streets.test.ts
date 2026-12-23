@@ -151,9 +151,11 @@ describe('kerbs', () => {
     }
   });
 
-  it('give the physics world the raised ground only', () => {
-    const cells = out.cells.reduce((n, c) => n + c.indices.length / 3, 0), road = [...I].filter((v, i) => i % 3 === 0 && D[v * 4] === lookIndex('asphalt')).length;
-    expect(cells).toBe(I.length / 3 - road);
+  it('give the physics world the sidewalks and the upright faces only', () => {
+    const cells = out.raised.reduce((n, c) => n + c.indices.length / 3, 0), of = (test: (look: number, k: number) => boolean): number => [...I].filter((v, i) => i % 3 === 0 && test(D[v * 4], i)).length;
+    // A top has a corner that looks straight up, the third row of the kerb.
+    const N = out.ground!.normals, flat = (k: number): boolean => [I[k], I[k + 1], I[k + 2]].some((v) => N[v * 4 + 1] === 127);
+    expect(cells).toBe(I.length / 3 - of((look) => look === lookIndex('asphalt')) - of((look, k) => kerbs.has(look) && flat(k)));
   });
 });
 

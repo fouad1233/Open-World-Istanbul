@@ -17,9 +17,12 @@ export interface KerbLine { ax: number; az: number; bx: number; bz: number; s: n
 
 const onBorder = (a: number, b: number): boolean => (a < 0.02 && b < 0.02) || (a > TILE_SIZE - 0.02 && b > TILE_SIZE - 0.02);
 
-/** Stone edges around one raised polygon. Returns the pieces that border a street. */
-export function buildKerbs(plan: Plan, region: Region, full: number, seed: number, out: MeshWriter): KerbLine[] {
-  const lines: KerbLine[] = [], { relief } = plan;
+/**
+ * Stone edges around one raised polygon. Returns the pieces that border a street, and the number of triangles after the
+ * upright faces: the tops written afterwards only repeat the sidewalk and need no collision.
+ */
+export function buildKerbs(plan: Plan, region: Region, full: number, seed: number, out: MeshWriter): { lines: KerbLine[]; faces: number } {
+  const lines: KerbLine[] = [], tops: number[] = [], { relief } = plan;
   const look = lookIndex(hash2(Math.floor((plan.tile.x + region[0][0]) / 300), Math.floor((plan.tile.z + region[0][1]) / 300), 73) < 0.6 ? 'kerb' : 'kerb-stone');
   for (const ring of region) {
     const n = ring.length / 2, side = mitres(ring, true), paint = stripes(plan, ring);
@@ -56,7 +59,7 @@ export function buildKerbs(plan: Plan, region: Region, full: number, seed: numbe
       if (first[at] >= 0 && (wide[at] || !stone)) return first[at];
       const i = at % m, x = px[i], z = pz[i], l = Math.hypot(ox[i], oz[i]) || 1, nx = ox[i] / l, nz = oz[i] / l, u = at === m ? s : ps[i];
       const ground = relief.height(x, z), top = ground + LIFT + plan.raise(x, z, full), ix = x - ox[i] * STONE, iz = z - oz[i] * STONE;
-      const base = out.vertex(x, ground - 0.05, z, nx, 0.05, nz, u, -(top - ground) - 0.05, look, seed, pp[i], 150);
+      const base = out.vertex(x, ground - 0.05, z, nx, 0.05, nz, u, -(top - ground) - 0.05, look, seed, pp[i], 205);
       out.vertex(x, top + PROUD, z, nx * 0.6, 0.8, nz * 0.6, u, 0, look, seed, pp[i], 255);
       if (stone) out.vertex(ix, relief.height(ix, iz) + LIFT + plan.raise(ix, iz, full) + PROUD, iz, 0, 1, 0, u, STONE, look, seed, pp[i], 255);
       first[at] = base;
@@ -68,13 +71,15 @@ export function buildKerbs(plan: Plan, region: Region, full: number, seed: numbe
       const stone = kind[i] === KERB, a = put(i, stone), b = put(i + 1, stone);
       out.triangle(a, b, b + 1);
       out.triangle(a, b + 1, a + 1);
-      if (stone) {
-        out.triangle(a + 1, b + 1, b + 2);
-        out.triangle(a + 1, b + 2, a + 2);
-      }
+      if (stone) tops.push(a + 1, b + 1);
     }
   }
-  return lines;
+  const faces = out.triangles;
+  for (let i = 0; i < tops.length; i += 2) {
+    out.triangle(tops[i], tops[i + 1], tops[i + 1] + 1);
+    out.triangle(tops[i], tops[i + 1] + 1, tops[i] + 1);
+  }
+  return { lines, faces };
 }
 
 /** Adds places every 60 cm where the kerb comes down to a crossing. */
