@@ -38,6 +38,8 @@ export class StationPlayer {
   private items: ItemInfo[] = [];
   /** Context time up to which chunks are lined up. */
   private filled = 0;
+  /** Context time at which the first chunk sounds. */
+  private begin = Infinity;
   private flight = 0;
   private run = 0;
   /** Seconds aimed into the future; grows when the machine is too busy to keep up. */
@@ -102,6 +104,7 @@ export class StationPlayer {
       this.request();
     };
     this.filled = at + buffer.duration;
+    if (this.begin === Infinity) this.begin = at + skip;
     if (this.items[this.items.length - 1]?.start !== c.item.start) this.items = [...this.items.slice(-2), c.item];
     this.request();
   }
@@ -118,8 +121,9 @@ export class StationPlayer {
     }
   }
 
-  /** What the listener hears at this moment; null until the first chunk has arrived. */
+  /** What the listener hears at this moment; null until the first chunk sounds. */
   onAir(): (ItemInfo & { elapsed: number }) | null {
+    if (this.ctx.currentTime < this.begin) return null;
     const now = this.time;
     const item = this.items.findLast((i) => i.start <= now) ?? this.items[0];
     return item ? { ...item, elapsed: now - item.start } : null;
