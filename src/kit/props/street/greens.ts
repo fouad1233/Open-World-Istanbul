@@ -11,8 +11,12 @@ export function planting(b: ModelBuilderApi, kind: Planting, w: number, d: numbe
   if (kind === 'hedge') { b.mat('hedge').box(w * 0.92, 0.5, d * 0.9, { bevel: b.detail ? 0.06 : 0 }); return; }
   if (kind === 'olive') {
     b.mat('bark').cylinder(0.05, 0.9, { top: 0.035, segments: b.detail ? 8 : 4, caps: false });
-    b.mat('leaves', '#7f8f63');
-    for (let i = 0; i < (b.detail ? 16 : 5); i++) b.at({ x: b.random(-0.3, 0.3), y: b.random(0.75, 1.35), z: b.random(-0.3, 0.3), ry: b.random(0, 6), rx: b.random(-0.6, 0.6) }, (c) => c.card(b.detail ? 0.55 : 0.95, b.detail ? 0.5 : 0.9, { soft: 0.8 }));
+    // Small cards on a ball about the fork: a clipped crown, not a few big sheets.
+    const n = b.detail ? 34 : 7, size = b.detail ? 0.3 : 0.6;
+    for (let i = 0; i < n; i++) {
+      const v = 1 - (2 * i + 1) / n, r = Math.sqrt(1 - v * v) * 0.3, a = i * 2.4;
+      b.mat('leaves', pick(['#7f8f63', '#8d9c74', '#6f8056'], i)).at({ x: r * Math.cos(a), y: 0.98 + v * 0.27, z: r * Math.sin(a), ry: a + b.random(-0.6, 0.6), rx: b.random(-0.7, 0.7) }, (c) => c.card(size, size, { soft: 0.8 }));
+    }
     return;
   }
   const n = Math.round((b.detail ? 14 : 4) * Math.min(2.8, Math.max(0.6, w * d * 1.9)));
