@@ -1,0 +1,104 @@
+import type { DataArrayTexture } from 'three/webgpu';
+import type { TileKey } from '@contracts';
+import { HEIGHT_ROW, TILE_SIZE } from '@kit/world/index.ts';
+import { TINT_SIZE } from './paint.ts';
+import { Slots } from './slots.ts';
+import { CLASSES, HEIGHTS, layerTexture, NORMALS, TINTS } from './textures.ts';
+
+const NORMAL_SIZE = HEIGHT_ROW - 2;
+
+export interface TilePicture {
+  normals: Uint16Array;
+  tint: Uint8Array;
+}
+
+/**
+ * GPU memory of all loaded tiles: texture arrays with one layer per tile. Heights, normals and colours belong to
+ * both rings; the 1 m class raster only to near tiles.
+ */
+export class TilePool {
+  readonly heights: DataArrayTexture;
+  readonly normals: DataArrayTexture;
+  readonly tints: DataArrayTexture;
+  readonly classes: DataArrayTexture;
+  readonly #base: Slots<TileKey>;
+  readonly #near: Slots<TileKey>;
+
+  /** With `old`, everything it holds is taken over; `old` is freed. */
+  constructor(tiles: number, near: number, old?: TilePool) {
+    this.#base = new Slots(tiles, old && old.#base);
+    this.#near = new Slots(near, old && old.#near);
+    const grow = <T extends Float32Array | Uint16Array | Uint8Array>(to: T, from?: DataArrayTexture): T => {
+      if (from) to.set(from.image.data as unknown as T);
+      return to;
+    };
+    this.heights = layerTexture(grow(new Float32Array(HEIGHT_ROW ** 2 * tiles), old?.heights), HEIGHT_ROW, tiles, HEIGHTS, 'heights');
+    this.normals = layerTexture(grow(new Uint16Array(NORMAL_SIZE ** 2 * 2 * tiles), old?.normals), NORMAL_SIZE, tiles, NORMALS, 'normals');
+    this.tints = layerTexture(grow(new Uint8Array(TINT_SIZE ** 2 * 4 * tiles), old?.tints), TINT_SIZE, tiles, TINTS, 'tints');
+    this.classes = layerTexture(grow(new Uint8Array(TILE_SIZE ** 2 * near), old?.classes), TILE_SIZE, near, CLASSES, 'classes');
+    old?.dispose();
+  }
+
+  get usage(): string {
+    return `${this.#base.size}/${this.#base.capacity}, ${this.#near.size}/${this.#near.capacity}`;
+  }
+
+  get tiles(): number {
+    return this.#base.capacity;
+  }
+
+  get near(): number {
+    return this.#near.capacity;
+  }
+
+  /** Is the shading data of this tile here already, from its other ring? */
+  has(key: TileKey): boolean {
+    return this.#base.get(key) >= 0;
+  }
+
+  /** Layer numbers of a tile, -1 = none. */
+  slot(key: TileKey): number {
+    return this.#base.get(key);
+  }
+
+  nearSlot(key: TileKey): number {
+    return this.#near.get(key);
+  }
+
+  /** False when the pool is full. */
+  hold(key: TileKey, heights: Float32Array, picture: TilePicture | null): boolean {
+    const { slot, fresh } = this.#base.hold(key);
+    if (slot < 0) return false;
+    if (fresh) {
+      fill(this.heights, slot, heights);
+      fill(this.normals, slot, picture!.normals);
+      fill(this.tints, slot, picture!.tint);
+    }
+    return true;
+  }
+
+  holdClasses(key: TileKey, ground: Uint8Array): boolean {
+    const { slot, fresh } = this.#near.hold(key);
+    if (fresh) fill(this.classes, slot, ground);
+    return slot >= 0;
+  }
+
+  release(key: TileKey): void {
+    this.#base.release(key);
+  }
+
+  releaseClasses(key: TileKey): void {
+    this.#near.release(key);
+  }
+
+  dispose(): void {
+    for (const t of [this.heights, this.normals, this.tints, this.classes]) t.dispose();
+  }
+}
+
+/** Copies one layer and marks only that layer for upload. */
+function fill(texture: DataArrayTexture, layer: number, data: Float32Array | Uint16Array | Uint8Array): void {
+  (texture.image.data as unknown as Float32Array).set(data, layer * data.length);
+  texture.addLayerUpdate(layer);
+  texture.needsUpdate = true;
+}

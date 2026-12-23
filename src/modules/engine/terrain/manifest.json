@@ -1,0 +1,10 @@
+{
+  "id": "terrain",
+  "layer": "engine",
+  "title": { "tr": "Arazi", "en": "Terrain" },
+  "summary": "The ground everywhere: detailed tiles around the player, the whole city beyond them, and the collision surface.",
+  "requires": ["jobs", "world", "render"],
+  "optional": ["physics"],
+  "listens": ["world:tile", "render:quality"],
+  "order": 10
+}

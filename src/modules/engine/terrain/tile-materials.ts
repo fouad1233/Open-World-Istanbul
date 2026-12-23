@@ -1,0 +1,88 @@
+import { MeshStandardNodeMaterial, type Node, type Texture } from 'three/webgpu';
+import { attribute, float, Fn, ivec2, mix, positionPrevious, smoothstep, texture, textureLoad, varying, vec2, vec3 } from 'three/tsl';
+import { HEIGHT_ROW, TILE_SIZE } from '@kit/world/index.ts';
+import { detail, distanceTo, finish, fourCells, look, noises, pixelSize, twoClasses, varied } from './ground-shading.ts';
+import type { TilePool } from './tile-pool.ts';
+
+type F = Node<'float'>;
+type V2 = Node<'vec2'>;
+type V3 = Node<'vec3'>;
+type V4 = Node<'vec4'>;
+
+const CELL = TILE_SIZE / (HEIGHT_ROW - 3);
+const NODES = HEIGHT_ROW - 2;
+/** How far the skirt around every tile hangs down. */
+const SKIRT = 9;
+
+interface Placed { local: V2; origin: V2; world: V3; slot: Node<'int'>; near: Node<'int'>; position: V3 }
+
+/** Vertex side: `square` = tile x, tile z, layer in the shared arrays, layer in the class array. */
+function place(pool: TilePool): Placed {
+  const patch = attribute<'vec4'>('square', 'vec4'), node = attribute<'vec3'>('position', 'vec3');
+  const corner = patch.xy.mul(TILE_SIZE) as V2, slot = patch.z.add(0.5).toInt();
+  const y = (textureLoad(pool.heights, ivec2(node.xz.add(1.5))).depth(slot) as unknown as V4).x.sub(node.y.mul(SKIRT));
+  const at = vec3(corner.x.add(node.x.mul(CELL)), y, corner.y.add(node.z.mul(CELL))) as V3;
+  return {
+    local: varying(node.xz.mul(CELL)) as V2, origin: varying(corner) as V2, world: varying(at) as V3,
+    slot: varying(patch.z).add(0.5).toInt() as Node<'int'>, near: varying(patch.w).add(0.5).toInt() as Node<'int'>,
+    // The ground does not move: the previous position is the same one.
+    position: Fn(() => {
+      positionPrevious.assign(at);
+      return at;
+    })() as V3,
+  };
+}
+
+function relief(pool: TilePool, p: Placed): V3 {
+  const uv = p.local.div(CELL).add(0.5).div(NODES);
+  const n = (texture(pool.normals, uv).depth(p.slot) as unknown as V4).xy;
+  return vec3(n.x, n.dot(n).oneMinus().max(0.01).sqrt(), n.y) as V3;
+}
+
+/** Ground beyond the near ring: the 2 m colour picture with large-scale variation. */
+export function midMaterial(pool: TilePool, noise: Texture): MeshStandardNodeMaterial {
+  const m = new MeshStandardNodeMaterial(), p = place(pool);
+  m.positionNode = p.position;
+  const n = noises(noise, p.world.xz as V2);
+  const tint = texture(pool.tints, p.local.div(TILE_SIZE)).depth(p.slot) as unknown as V4, natural = tint.a as F;
+  finish(m, {
+    color: varied(tint.rgb as V3, n, mix(float(0.3), float(0.85), natural) as F, natural),
+    roughness: float(0.95) as F, normal: relief(pool, p), ao: float(1) as F, natural,
+  }, p.world, n);
+  return m;
+}
+
+/** Ground around the player: two classes per pixel from the 1 m raster, each with its own surface texture. */
+export function nearMaterial(pool: TilePool, noise: Texture, table: Texture): MeshStandardNodeMaterial {
+  const m = new MeshStandardNodeMaterial(), p = place(pool);
+  m.positionNode = p.position;
+  const n = noises(noise, p.world.xz as V2), base = relief(pool, p), distance = distanceTo(p.world);
+  const tint = texture(pool.tints, p.local.div(TILE_SIZE)).depth(p.slot) as unknown as V4;
+
+  // Where something grows, the border wanders; between pavements it stays straight.
+  const wander = vec2(n.tuft.x.sub(0.5).mul(1.1).add(n.patch.x.sub(0.5).mul(1.6)), n.tuft.z.sub(0.5).mul(1.1).add(n.patch.y.sub(0.5).mul(1.6))).mul(smoothstep(0.05, 0.6, tint.a)) as V2;
+  const cells = fourCells((c) => (textureLoad(pool.classes, c).depth(p.near) as unknown as V4).x as F, p.local.add(wander).sub(0.5) as V2, vec2(TILE_SIZE) as V2);
+  const two = twoClasses(cells.ids, cells.weights);
+  const a0 = look(table, two.a, 0), b0 = look(table, two.b, 0), a1 = look(table, two.a, 1), b1 = look(table, two.b, 1), a2 = look(table, two.a, 2), b2 = look(table, two.b, 2);
+  const da = detail(a2, p.local, p.origin), db = detail(b2, p.local, p.origin);
+  // Grass grows out of the joints: the higher texture wins inside a soft border.
+  const soft = a0.w.mul(b0.w) as F, d = two.share.mul(2).sub(1) as F;
+  const lift = db.height.sub(da.height).add(n.tuft.y.sub(0.5).mul(0.5)).mul(soft).mul(d.abs().oneMinus());
+  const share = d.add(lift).div(mix(float(0.24), float(0.9), soft)).add(0.5).clamp(0, 1) as F;
+
+  const natural = mix(a0.w, b0.w, share) as F, patches = mix(a1.w, b1.w, share) as F;
+  const flat = mix(a0.rgb, b0.rgb, share) as V3, ratio = mix(da.ratio, db.ratio, share) as V3;
+  // Fine grain of soil and grass; pavements carry less of it.
+  const grain = n.tuft.w.sub(0.5).mul(mix(float(0.12), float(0.34), natural)).add(1);
+  const blur = smoothstep(0.5, 1.6, pixelSize(p.local)) as F;
+  const color = mix(flat.mul(ratio).mul(grain), tint.rgb, blur) as V3;
+
+  const bump = mix(da.normal, db.normal, share).mul(smoothstep(140, 30, distance)) as V2;
+  finish(m, {
+    color: varied(color, n, patches, natural),
+    roughness: mix(a2.z.mul(da.roughness), b2.z.mul(db.roughness), share) as F,
+    normal: vec3(base.x.add(bump.x), base.y, base.z.add(bump.y)).normalize() as V3,
+    ao: mix(mix(da.ao, db.ao, share), float(1), smoothstep(30, 140, distance)) as F, natural,
+  }, p.world, n);
+  return m;
+}

@@ -1,0 +1,47 @@
+# terrain — the ground everywhere
+
+Draws the ground of all loaded tiles, the whole city beyond them, and gives near tiles their collision surface.
+Everything is instanced: four draw calls, whatever the view distance.
+
+```mermaid
+flowchart TB
+  subgraph worker
+    T["jobs/tile.ts<br/>paint.ts: normals, 2 m colours"]
+    F["jobs/far.ts<br/>far-surface.ts + noise-image.ts"]
+  end
+  W[world: addLayer] -->|near, mid| T --> P[tile-pool.ts<br/>texture arrays, one layer per tile]
+  W -->|near| C[heightfield collider<br/>only with physics]
+  E[world:tile] --> TG[tile-ground.ts<br/>which tile, which grid, frustum]
+  E --> FG[far-ground.ts<br/>cuts loaded tiles out]
+  P --> TM[tile-materials.ts<br/>near: two classes per pixel<br/>mid: colour picture] --> TG
+  F --> FM[far-material.ts] --> FG
+  FP[far-patches.ts<br/>quadtree] --> FG
+  GS[ground-shading.ts<br/>variation, rain, snow, sea bed] --> TM & FM
+  GL[ground-look.ts<br/>colour, material, edges per class] --> T & F & GS
+  G[grid-geometry.ts<br/>flat grid + skirt] --> TG & FG
+```
+
+| File | Job |
+| --- | --- |
+| `ground-look.ts` | How every ground class looks: change colours, softness of edges and patchiness **here** |
+| `ground-shading.ts` | TSL shared by all three materials, so near, mid and far ground match where they meet |
+| `tile-materials.ts`, `far-material.ts` | The three materials |
+| `tile-pool.ts`, `slots.ts`, `textures.ts` | GPU memory; a tile that is mid and near at the same time is stored once |
+| `tile-ground.ts` | Lists the visible tiles every frame: near 4 m squares, mid 8 m, beyond 1.1 km 16 m |
+| `far-ground.ts`, `far-patches.ts`, `far-surface.ts` | The city on the horizon and 12 km of plain land and sea around the map |
+| `grid-geometry.ts` | One flat grid for all tiles; the vertex shader looks the height up |
+
+## How it works
+
+- **Same surface everywhere.** The near grid has exactly the triangles of `gridIndices`, so wheels, feet, `groundHeight` and the picture agree.
+- **No gaps.** A tile and its piece of the far city are exchanged in the frame of `world:tile`. Skirts hide the cracks between grids with different squares.
+- **Edges.** The shader reads the four nearest cells of the 1 m raster. Where something grows, a noise shifts the reading position and the higher texture wins; between pavements the edge stays straight.
+- **Distance.** Surface textures fade into the 2 m colour picture as soon as a pixel covers more than half a metre.
+- **Weather** comes from `globals.wetness` and `globals.snow`: soil darkens, pavement shines, puddles stand on flat pavement, snow lies on flat ground first.
+- **Sea.** Below y = 0 the ground turns dark and green; the `water` module draws the surface.
+
+## Debugging
+
+F3 → World: `terrain pool` (used / available layers for all tiles, for near tiles) and `far patches`.
+A tile that stays coarse although it is loaded means the pool is full: see `poolSize` in `index.ts`.
+`npm run -s shot -- game --at 41.0369,28.9851 --only render,world,terrain` draws the ground alone.
