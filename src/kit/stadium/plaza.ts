@@ -56,11 +56,9 @@ export interface PlazaOptions {
 export function stadiumPlaza(b: ModelBuilderApi, opts: PlazaOptions): void {
   const { w, d, apron = 16, accent = '#b3202c' } = opts;
   const x = w / 2 + apron, z = d / 2 + apron;
+  // One sheet under everything: the floor of the building lies a little higher and hides it.
   b.mat('plaza-stone');
-  slab(b, -x, -z, x, -d / 2, 0.015);
-  slab(b, -x, d / 2, x, z, 0.015);
-  slab(b, -x, -d / 2, -w / 2, d / 2, 0.015);
-  slab(b, w / 2, -d / 2, x, d / 2, 0.015);
+  slab(b, -x, -z, x, z, 0.004);
   if (b.lod === 2) return;
   const front = -z + 3;
   for (const s of [-1, 1]) {

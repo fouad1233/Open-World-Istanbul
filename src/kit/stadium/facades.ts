@@ -45,7 +45,7 @@ function bay(b: ModelBuilderApi, kind: FacadeKind, len: number, h: number, y0: n
       b.quad([W / 2, a + step - 0.5, 0.1], [-W / 2, a + step - 0.5, 0.1], [-W / 2, a + step, -0.35], [W / 2, a + step, -0.35]);
     }
   } else if (kind === 'arches') {
-    const count = Math.max(1, Math.round(len / 4.2)), w = len / count;
+    const count = Math.max(1, Math.round(len / 5.2)), w = len / count;
     if (b.lod > 0) { b.mat('limestone', '#d8ccb0'); sheetAt(0, y0, h); b.mat('glass-lit'); sheetAt(-0.05, Math.max(y0, 1), h * 0.7); return; }
     b.mat('window'); sheetAt(1.1, y0, h - 2);
     b.mat('limestone', '#d8ccb0');
