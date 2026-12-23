@@ -127,7 +127,7 @@ export class SpriteMaterial extends NodeMaterial {
       const s = texture(shading.sprites, cellUv(v.place.z, uv)).toConst();
       // Holes grow from the thin places inwards.
       const density = kind === 'soft'
-        ? smoothstep(0, 0.8, s.r.sub(wave.z.mul(erosion).mul(life.mul(0.8).add(0.12))).max(0)).mul(s.r.sqrt()).toVar()
+        ? smoothstep(0, 1, s.r.sub(wave.z.mul(erosion).mul(life.mul(0.8).add(0.12))).max(0).mul(1.15)).mul(smoothstep(0, 0.55, s.r)).toVar()
         : s.r.toVar();
       const sceneZ = perspectiveDepthToViewZ(shading.depth.r, cameraNear, cameraFar);
       const cover = density.mul(v.color.a).mul(positionView.z.sub(sceneZ).div(v.rest.z).clamp(0, 1)).toConst();
@@ -140,7 +140,7 @@ export class SpriteMaterial extends NodeMaterial {
       // Light goes far into smoke, so its dark side is not black; thin edges shine when the sun stands behind them.
       const wrapped = facing.mul(0.6).add(0.4).max(0.06).mul(s.g.mul(0.35).add(0.72));
       const behind = dot(eye, shading.sunDirection).negate().max(0).pow(6).mul(density.oneMinus()).mul(1.6);
-      const lit = v.color.rgb.mul(v.sun.rgb.mul(wrapped.add(behind)).add(v.ambient.mul(normal.y.mul(0.3).add(0.72)).mul(s.g.mul(0.3).add(0.75))));
+      const lit = v.color.rgb.mul(v.sun.rgb.mul(wrapped.add(behind)).add(v.ambient.mul(normal.y.mul(0.38).add(0.66)).mul(s.g.mul(0.6).add(0.5))));
 
       const heat = s.g.mul(1.25).sub(wave.z.sub(0.35).mul(0.55)).mul(v.rest.x).toConst();
       this.#emission.assign(mix(vec3(density.add(s.g)), fireColor(min(heat, 1)), v.glow.a).mul(v.glow.rgb).mul(cover));

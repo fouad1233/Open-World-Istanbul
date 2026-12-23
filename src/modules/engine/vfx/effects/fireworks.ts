@@ -35,7 +35,7 @@ export class Fireworks {
   readonly #rng: Rng;
   readonly #shows: Show[] = [];
   readonly #shells: Shell[] = Array.from({ length: SHELLS }, () => ({ active: false, time: 0, position: { x: 0, y: 0, z: 0 } }));
-  readonly #birth: Birth = { position: { x: 0, y: 0, z: 0 }, direction: { x: 0, y: 1, z: 0 }, scale: 1, color: undefined, ground: -1e6, time: 0, detail: 1, lamps: { x: 0, y: 0, z: 0 }, sun: 0 };
+  readonly #birth: Birth = { position: { x: 0, y: 0, z: 0 }, direction: { x: 0, y: 1, z: 0 }, scale: 1, color: undefined, ground: -1e6, time: 0, detail: 1, lamps: { x: 0.09, y: 0.075, z: 0.07 }, sun: 0 };
   readonly #speed: Point3 = { x: 0, y: 0, z: 0 };
 
   constructor(spawner: Spawner, glow: GlowLights, audio: () => AudioService | undefined, rng: Rng) {
@@ -103,21 +103,21 @@ export class Fireworks {
     b.scale = r.range(0.8, 1.35);
     this.#spawner.spawn(BURST_FLASH, b, 1);
     const kind = r.weighted({ peony: 4, ring: 1.5, willow: 1.6, double: 2.2, crackle: 1.6 });
-    if (kind === 'peony') this.#ball('shell', b, 170, 62, 2.6);
+    if (kind === 'peony') this.#ball('shell', b, 240, 68, 2.9);
     if (kind === 'crackle') {
       this.#ball('shell', b, 90, 55, 1.6);
       this.#spawner.spawn(CRACKLE, b, 90);
     }
-    if (kind === 'willow') this.#ball('willow', b, 130, 48, 4.2);
+    if (kind === 'willow') this.#ball('willow', b, 170, 50, 4.4);
     if (kind === 'ring') {
       this.#ball('shell', b, 60, 30, 2);
       b.color = r.pick(show.colors);
       this.#ring(b, 70, 66, 2.4);
     }
     if (kind === 'double') {
-      this.#ball('shell', b, 120, 66, 2.6);
+      this.#ball('shell', b, 170, 72, 2.8);
       b.color = r.pick(show.colors);
-      this.#ball('shell', b, 60, 32, 2.2);
+      this.#ball('shell', b, 90, 36, 2.4);
     }
     this.#spawner.spawn(SMOKE, b, 6);
   }

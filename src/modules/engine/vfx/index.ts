@@ -12,9 +12,9 @@ export default {
     const world = ctx.services.tryGet('world');
     if (world) ambience = new Ambience(system, ctx, world);
   },
-  async start(ctx) {
-    await system.load();
-    await system.precompile(ctx.services.get('render'));
+  start(ctx) {
+    // Nobody waits for the effects: the sheet comes from a worker, the pipelines follow once the scene is complete.
+    system.prepare().catch((error: unknown) => ctx.log('vfx').error('effects stay invisible', error));
   },
   update(dt) {
     ambience?.update(dt);

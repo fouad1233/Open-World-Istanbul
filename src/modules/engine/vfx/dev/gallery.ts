@@ -64,8 +64,7 @@ function start(vfx: VfxService, id: string): (() => void) | undefined {
     return undefined;
   }
   if (id === 'marks') {
-    [0, 0.02, 0.1, 0.5].forEach((y, i) => vfx.decal('scorch', { x: -4 + i * 2, y, z: 3.4 }, { x: 0, y: 1, z: 0 }, 1.6));
-    for (let i = 0; i < 60; i++) for (const side of [-0.7, 0.7]) vfx.skid(side < 0 ? 1 : 2, { x: -3 + i * 0.11, y: side > 0 ? 0 : 0.1, z: 2.2 + side + Math.sin(i * 0.05) * 1.2 }, 0.2, Math.min(1, i / 12));
+    for (let i = 0; i < 60; i++) for (const side of [-0.7, 0.7]) vfx.skid(side < 0 ? 1 : 2, { x: -3 + i * 0.11, y: 0, z: 2.2 + side + Math.sin(i * 0.05) * 1.2 }, 0.2, Math.min(1, i / 12));
     vfx.decal('blood', { x: -2.6, y: 0, z: 1.2 }, { x: 0, y: 1, z: 0 });
     vfx.decal('oil', { x: 0.2, y: 0, z: 1.3 }, { x: 0, y: 1, z: 0 });
     vfx.decal('scorch', { x: 0.6, y: 0, z: -2.6 }, { x: 0, y: 1, z: 0 });
@@ -98,6 +97,8 @@ async function main(): Promise<void> {
   const kernel = new Kernel(sources, { params, logLevel: 'warn', disable: params.get('off')?.split(',') });
   Object.assign(window, { owi: kernel });
   await kernel.boot();
+  // The kernel does not wait for the sprite sheet; a picture has to.
+  await (kernel.context.services.get('vfx') as unknown as { prepare(): Promise<void> }).prepare();
   const failed = [...kernel.reports.values()].filter((r) => r.state === 'failed').map((r) => `${r.id}: ${r.reason}`);
   if (failed.length) console.error(failed.join('\n'));
   const { time } = kernel, { services } = kernel.context, render = services.get('render'), environment = services.tryGet('environment'), vfx = services.get('vfx');

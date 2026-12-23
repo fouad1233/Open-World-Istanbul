@@ -1,4 +1,4 @@
-import { Vector3, type Node, type PerspectiveCamera } from 'three/webgpu';
+import { Vector3, type Mesh, type Node, type PerspectiveCamera } from 'three/webgpu';
 import { vec3 } from 'three/tsl';
 import type { AmbientVfxId } from '@contracts/ext/vfx.ts';
 import type { GameContext, LightService, Point3, RenderService, VfxHandle, VfxId, VfxService } from '@contracts';
@@ -24,6 +24,8 @@ const DECALS = 256;
 const SKID_SEGMENTS = 3000;
 const LIGHTS = 8;
 const CELL_SIZE = 256;
+/** Frames between two pipelines. */
+const WARM_GAP = 6;
 
 /** All effects of the game in at most five draw calls. */
 export class VfxSystem implements VfxService {
@@ -45,6 +47,12 @@ export class VfxSystem implements VfxService {
   readonly #off: Array<() => void> = [];
   /** Seconds on the clock when the shader time was 0: keeps the numbers in the shaders small and exact. */
   #epoch = 0;
+  /** Meshes whose pipelines are not built yet. */
+  readonly #cold: Mesh[];
+  #compiling = false;
+  #nextWarm = 0;
+  #loaded = false;
+  #gone = false;
 
   constructor(ctx: GameContext, render: RenderService) {
     this.#ctx = ctx;
@@ -70,7 +78,8 @@ export class VfxSystem implements VfxService {
     this.#glow = new GlowLights(services.tryGet('lights') as LightService | undefined, LIGHTS);
     this.#decals = new Decals(shading, DECALS, () => rng.next());
     this.#skids = new Skids(shading, SKID_SEGMENTS);
-    render.scene.add(...this.#meshes, this.#decals.mesh, this.#skids.mesh);
+    this.#cold = [this.#meshes[1]!, this.#meshes[2]!, this.#skids.mesh, this.#decals.mesh, this.#meshes[0]!];
+    render.scene.add(...this.#cold);
 
     this.effects = new Effects({
       spawner: this.#spawner, view: this.view, probe: this.#probe, glow: this.#glow, sun: this.#sun, random: () => rng.next(),
@@ -83,14 +92,29 @@ export class VfxSystem implements VfxService {
     this.#addDebug();
   }
 
-  async load(): Promise<void> {
+  /** Resolves when the sprite sheet has arrived from its worker. Until then effects are invisible. */
+  async prepare(): Promise<void> {
     const jobs = this.#ctx.services.tryGet('jobs');
-    this.#shading.load(jobs ? await jobs.run('vfx/atlas', { cell: CELL_SIZE }, { priority: 5 }) : paintSheet(CELL_SIZE));
+    const sheet = jobs ? await jobs.run('vfx/atlas', { cell: CELL_SIZE }, { priority: 5 }) : paintSheet(CELL_SIZE);
+    if (this.#gone) return;
+    this.#shading.load(sheet);
+    this.#loaded = true;
   }
 
-  /** Builds the pipelines before the first explosion needs them. */
-  async precompile(render: RenderService): Promise<void> {
-    for (const m of [...this.#meshes, this.#decals.mesh, this.#skids.mesh]) await render.precompile(m);
+  /**
+   * Builds one pipeline every few frames, so that the first explosion finds them. Building takes up to 0.2 s of main thread
+   * each: this runs behind the last seconds of the loading screen. An effect that comes earlier builds its own.
+   */
+  #warmUp(): void {
+    if (!this.#loaded || this.#compiling || !this.#cold.length || this.#ctx.time.frame < this.#nextWarm) return;
+    const mesh = this.#cold.shift()!;
+    this.#compiling = true;
+    this.#ctx.services.get('render').precompile(mesh)
+      .catch((error: unknown) => this.#ctx.log('vfx').warn(`${mesh.name}: precompile failed`, error))
+      .finally(() => {
+        this.#compiling = false;
+        this.#nextWarm = this.#ctx.time.frame + WARM_GAP;
+      });
   }
 
   burst(id: VfxId, position: Point3, opts?: EffectOptions): void {
@@ -150,6 +174,7 @@ export class VfxSystem implements VfxService {
     this.#spawner.wind.z = wind.value.z;
 
     this.view.update(this.#camera);
+    this.#warmUp();
     this.#probe.update(now);
     this.effects.update(now, dt);
     this.fireworksShow.update(now);
@@ -177,6 +202,7 @@ export class VfxSystem implements VfxService {
   }
 
   dispose(): void {
+    this.#gone = true;
     for (const off of this.#off) off();
     for (const m of this.#meshes) {
       m.removeFromParent();

@@ -93,7 +93,8 @@ function billow(k: number): Painter {
     }
     if (!weights) return;
     const crease = fbm(px * 7, py * 7, 80 + k, 4);
-    out[0] = smoothstep(0, 0.62, thickness * (1 + crease * 0.5)) * smoothstep(0.76, 0.4, Math.hypot(px, py));
+    // Thin at the rim, dense in the middle: puffs that overlap melt into one cloud instead of showing their outlines.
+    out[0] = smoothstep(0, 1.25, thickness * (1 + crease * 0.6)) * smoothstep(0.76, 0.3, Math.hypot(px, py));
     out[1] = clamp(0.25 + top * 1.1 + crease * 0.3, 0, 1);
     // Rough large form plus the balls: light wraps around the whole cloud, not only around each ball.
     out[2] = (nx / weights) * 0.62 + px * 0.6 + crease * 0.15;

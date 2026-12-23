@@ -92,8 +92,8 @@ export const STYLES = {
   blooddrop: { ...WATER, drag: 0.4, gravity: 9.8, size: [0.022, 0.018], fade: [0, 0.8], opacity: 0.95, body: 1, color: ['#4a0605', '#4a0605'], exposure: 0.014 },
   rocket: { pool: 'streak', sprite: [CELL.dot, 1], drag: 0, gravity: 0, size: [0.7, 0.6], fade: [0, 0.9], opacity: 1, body: 0, color: ['#ffdf9e', '#ffb45e'], glow: 26, cooling: 0, exposure: 0.05, twinkle: 0.5 },
   trail: { pool: 'streak', sprite: [CELL.dot, 1], drag: 1.6, gravity: 2.5, wind: 0.8, turbulence: 0.6, size: [0.32, 0.1], fade: [0, 0.2], opacity: 0.8, body: 0, color: ['#ffc070', '#c4502a'], glow: 7, cooling: 1.4, exposure: 0.04, twinkle: 0.7 },
-  shell: { pool: 'streak', sprite: [CELL.streak, 1], drag: 1.15, gravity: 3.4, wind: 0.6, size: [0.95, 0.5], fade: [0, 0.55], opacity: 1, body: 0, color: ['#ffffff', '#ffffff'], glow: 13, cooling: 0.9, exposure: 0.24 },
-  willow: { pool: 'streak', sprite: [CELL.streak, 1], drag: 1.25, gravity: 6, wind: 0.8, size: [0.75, 0.3], fade: [0, 0.45], opacity: 1, body: 0, color: ['#ffd27a', '#ff8d3a'], glow: 10, cooling: 1, exposure: 0.6, twinkle: 0.4 },
+  shell: { pool: 'streak', sprite: [CELL.streak, 1], drag: 1.15, gravity: 3.4, wind: 0.6, size: [0.95, 0.42], fade: [0, 0.6], opacity: 1, body: 0, color: ['#ffffff', '#ffffff'], glow: 15, cooling: 0.8, exposure: 0.55 },
+  willow: { pool: 'streak', sprite: [CELL.streak, 1], drag: 1.25, gravity: 6, wind: 0.8, size: [0.75, 0.3], fade: [0, 0.45], opacity: 1, body: 0, color: ['#ffd27a', '#ff8d3a'], glow: 10, cooling: 0.9, exposure: 1.1, twinkle: 0.4 },
   crackle: { pool: 'streak', sprite: [CELL.star, 1], drag: 1.3, gravity: 3, wind: 0.6, size: [2.2, 1.2], fade: [0.02, 0.4], opacity: 1, body: 0, color: ['#ffffff', '#fff0d0'], glow: 16, cooling: 0.4, exposure: 0.02, twinkle: 1 },
   firefly: { pool: 'streak', sprite: [CELL.dot, 1], drag: 0.2, gravity: 0, wind: 0.05, turbulence: 0.9, size: [0.05, 0.05], fade: [0.35, 0.55], opacity: 1, body: 0, color: ['#c9ff5e', '#a8f03c'], glow: 5, cooling: 0, exposure: 0.02, twinkle: 0 },
 
