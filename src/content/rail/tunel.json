@@ -10,7 +10,7 @@
     "r301616",
     "r13313679"
   ],
-  "vehicle": "funicular-tunel",
+  "vehicle": "tunel-car",
   "headwaySeconds": 210,
   "topSpeedKmh": 25
 }

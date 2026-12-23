@@ -10,6 +10,6 @@
     "r2409338"
   ],
   "vehicle": "tram-nostalgic",
-  "headwaySeconds": 600,
+  "headwaySeconds": 450,
   "topSpeedKmh": 20
 }

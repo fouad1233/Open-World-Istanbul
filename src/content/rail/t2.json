@@ -11,6 +11,6 @@
     "r4488483"
   ],
   "vehicle": "tram-nostalgic",
-  "headwaySeconds": 900,
+  "headwaySeconds": 400,
   "topSpeedKmh": 20
 }
