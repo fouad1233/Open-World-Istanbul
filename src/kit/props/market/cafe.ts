@@ -135,7 +135,10 @@ export function tableCloth(b: ModelBuilderApi, w = 0.8, d = 0.8, o: { color?: st
   b.mat('fabric', '#f7f3e8').box(w + 0.02, 0.004, d + 0.02);
   for (const [ry, len, z] of [[0, w, d], [Math.PI, w, d], [Math.PI / 2, d, w], [-Math.PI / 2, d, w]] as const) b.at({ ry }, () => sheet(b, b.detail ? 7 : 2, 1, (u, v) => [(u - 0.5) * (len + 0.02), 0.003 - v * 0.2, -z / 2 - 0.01 - v * (0.012 + 0.012 * Math.sin(u * 20))]));
   if (!check || !b.detail) return;
-  b.mat('fabric', color); for (let i = 0; i < 5; i++) { b.box(w * 0.09, 0.0008, d + 0.02, { x: (i - 2) * w * 0.2, y: 0.004, skip: 'b' }); b.box(w + 0.02, 0.0008, d * 0.09, { z: (i - 2) * d * 0.2, y: 0.0044, skip: 'b' }); }
+  // Stripes both ways in the pale tone, full colour where they cross, as woven gingham.
+  const n = Math.round(w / 0.13), k = Math.round(d / 0.13), sx = w / n, sz = d / k;
+  b.mat('fabric', '#e39a98'); for (let i = 0; i < n; i++) b.box(sx / 2, 0.0008, d + 0.02, { x: (i - (n - 1) / 2) * sx, y: 0.004, skip: 'bfklr' }); for (let i = 0; i < k; i++) b.box(w + 0.02, 0.0008, sz / 2, { z: (i - (k - 1) / 2) * sz, y: 0.0043, skip: 'bfklr' });
+  b.mat('fabric', color); for (let i = 0; i < n; i++) for (let c = 0; c < k; c++) b.box(sx / 2, 0.0008, sz / 2, { x: (i - (n - 1) / 2) * sx, y: 0.0047, z: (c - (k - 1) / 2) * sz, skip: 'bfklr' });
 }
 
 const SEAT = [{ position: [0, 0.45, 0] as Vec3, yaw: 0, pose: 'sit' as const, kind: 'seat' }];

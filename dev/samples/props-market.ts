@@ -35,6 +35,15 @@ export const carry = (b: B): void => row(b, h.CARRY, 0.62, 10, 1.1, 1);
 export const tools = (b: B): void => row(b, h.TOOLS, 0.5, 10, 0.9, 1);
 export const weapons = (b: B): void => { b.at({ ry: 1.1 }, () => row(b, h.WEAPONS, 0.5, 5, 1.2, 0.3)); };
 
+/** Laid table seen from a chair: food from one metre. */
+export function feast(b: B): void {
+  b.at({ y: 0.75 }, () => m.tableCloth(b, 1.7, 0.95, { color: '#b8323a' })); b.mat('wood-dark').box(1.66, 0.7, 0.9, { y: 0.04 });
+  const put = (id: string, x: number, z: number, ry = 0, seed = 0): void => { b.at({ x, y: 0.756, z, ry }, () => (m.market[id] ?? h.hand[id])!.build(b, { seed })); };
+  put('dish-adana', 0.1, -0.27, 0.1); put('dish-menemen', -0.35, -0.2, 0.3); put('dish-breakfast', 0.52, -0.24); put('dish-lahmacun', -0.62, 0.02, 0.4);
+  put('dish-baklava', 0.36, 0.04); put('dish-kunefe', 0.1, 0.06); put('dish-pide', -0.2, 0.12, 0.15); put('dish-salad', 0.62, 0.06); put('dish-bread-basket', 0.5, 0.3, 0.3); put('samovar', -0.55, 0.32, 0.5);
+  put('tea-set', 0.33, -0.36); put('tea-set', -0.12, -0.38, 0.8); put('ayran-mug', -0.62, -0.3); put('coffee-set', 0.72, -0.36, 0.4); put('dish-iskender', 0.12, 0.3, -0.1); put('dish-fried-fish', -0.22, 0.34); put('table-vase', 0.7, 0.3);
+}
+
 /** Corner of a bazaar street: how the parts look together. */
 export function bazaar(b: B): void {
   b.mat('cobble').box(13, 0.02, 9, { y: -0.02, z: 1.5 });
