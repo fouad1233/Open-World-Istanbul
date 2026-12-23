@@ -37,14 +37,14 @@ export const trolleys: Draw = (b) => {
 
 /** Parts on a shelf: what a station, a depot or a museum picks from. */
 export const parts: Draw = (b) => {
-  b.mat('concrete').box(26, 0.1, 13, { y: -0.1 });
+  b.mat('concrete').box(26, 0.12, 13, { y: -0.1 });
   const names = new kit.Names('shelf/'), stops = ['Karaköy', 'Eminönü', 'Sirkeci', 'Gülhane', 'Sultanahmet'];
   const items: Draw[] = [
     (m) => kit.bogie(m), (m) => kit.bogie(m, { kind: 'freight' }), (m) => kit.bogie(m, { kind: 'tram', base: 1.7 }), (m) => kit.wheelset(m, { r: 0.7, spokes: 13, paint: '#a3221c' }), (m) => kit.pantograph(m), (m) => kit.diamondPantograph(m), (m) => kit.trolleyPole(m, { long: 2.6, up: 1.4 }), (m) => kit.roofUnit(m, 1.6, 2.4),
     (m) => kit.seatRow(m, names, { style: 'shell', count: 3 }), (m) => kit.seatRow(m, names, { style: 'cloth' }), (m) => kit.seatRow(m, names, { style: 'coach', pitch: 0.52, arms: true }), (m) => kit.seatRow(m, names, { style: 'wood', paint: 'wood-light#c08b4e' }), (m) => kit.driverSeat(m), (m) => kit.driverDesk(m, 1.8), (m) => kit.tramController(m, names, 'crank'), (m) => kit.cabWall(m, names, { w: 2.4, h: 2.1, door: 'cab' }),
     (m) => kit.coupler(m, 'auto'), (m) => kit.coupler(m, 'hook'), (m) => kit.buffers(m), (m) => m.at({ y: 0.6 }, (q) => kit.roundLamp(q, 0.2)), (m) => kit.grabPole(m, [0, 0, 0], 2.1, { split: true, paint: '#e8b321' }), (m) => kit.cardReader(m), (m) => kit.bellows(m, { w: 1.9, h: 2.4, l: 0.6, y: 0.1 }), (m) => m.at({ y: 1.2 }, (q) => kit.lineMap(q, 1.5, stops, { title: 'T1', color: '#1c4f9c' })).at({ y: 1.7 }, (q) => kit.destinationDisplay(q, 'T1 KABATAŞ', 1.5, 0.22)),
   ];
-  items.forEach((draw, i) => b.at({ x: ((i % 8) - 3.5) * 3.1, z: Math.floor(i / 8) * 4 - 4 }, draw));
+  items.forEach((draw, i) => b.at({ x: ((i % 8) - 3.5) * 3.1, y: 0.02, z: 4 - Math.floor(i / 8) * 4 }, draw));
 };
 
 const TRACKS: ReadonlyArray<readonly [Draw, width: number]> = [
