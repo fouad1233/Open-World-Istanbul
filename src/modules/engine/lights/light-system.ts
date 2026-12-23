@@ -94,7 +94,8 @@ export class LightSystem implements LightService {
   update(dt: number, night: number): void {
     const { camera } = this.#render, eye = this.#eye;
     camera.getWorldDirection(this.#forward);
-    Object.assign(eye, { x: camera.position.x, y: camera.position.y, z: camera.position.z, dx: this.#forward.x, dy: this.#forward.y, dz: this.#forward.z });
+    ({ x: eye.x, y: eye.y, z: eye.z } = camera.position);
+    ({ x: eye.dx, y: eye.dy, z: eye.dz } = this.#forward);
     this.#sweep(night);
 
     const step = dt / FADE_SECONDS;
