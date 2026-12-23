@@ -1,0 +1,10 @@
+{
+  "id": "debug",
+  "layer": "ui",
+  "title": { "tr": "Geliştirici paneli", "en": "Developer panel" },
+  "summary": "F3: live values, sliders and buttons of all modules with a filter, module states with errors and frame times, log, teleport box, frame rate.",
+  "requires": ["ui"],
+  "optional": ["input", "world", "player", "camera", "loading", "render"],
+  "listens": ["settings:changed"],
+  "order": 90
+}
