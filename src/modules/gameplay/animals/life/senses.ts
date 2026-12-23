@@ -178,7 +178,9 @@ export class Senses implements Surroundings {
       const top = this.top(px, pz, floor + 2.3);
       if (top === null || top - floor < 0.25 || top - floor > 1.9) continue;
       // Wide enough for four paws: the same height a little further along one direction.
-      const along = [0, Math.PI / 2].find((b) => [-0.16, 0.16].every((d) => Math.abs((this.top(px - Math.sin(b) * d, pz - Math.cos(b) * d, top + 0.4) ?? -99) - top) < 0.06));
+      const level = (yaw: number, d: number): boolean => Math.abs((this.top(px - Math.sin(yaw) * d, pz - Math.cos(yaw) * d, top + 0.4) ?? -99) - top) < 0.06;
+      // Across it needs the width of a cat, or it would balance on the back of a chair.
+      const along = [0, Math.PI / 2].find((b) => [-0.16, 0.16].every((d) => level(b, d)) && [-0.05, 0.05].every((d) => level(b + Math.PI / 2, d)));
       if (along !== undefined && !this.#taken(c, px, pz)) return { x: px, y: top, z: pz, yaw: along + (c.rng.chance(0.5) ? Math.PI : 0), release: null };
     }
     return null;

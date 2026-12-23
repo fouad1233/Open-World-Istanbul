@@ -60,7 +60,7 @@ class PaintedSet implements Surroundings {
   perch(c: Creature, radius: number): ReturnType<Surroundings['perch']> {
     for (let i = 0; i < 40; i++) {
       const b = c.rng.pick(boxes), x = b.x + c.rng.range(-0.5, 0.5) * Math.max(0, b.w - 0.4), z = b.z + c.rng.range(-0.5, 0.5) * Math.max(0, b.d - 0.4), y = this.ground(x, z, 2);
-      if (y < 0.25 || Math.hypot(x - c.position.x, z - c.position.z) > radius || this.ground(x + 0.18, z, 2) !== y || this.ground(x - 0.18, z, 2) !== y || this.animals.some((o) => o.perch !== null && Math.hypot(o.position.x - x, o.position.z - z) < 0.6)) continue;
+      if (y < 0.25 || Math.hypot(x - c.position.x, z - c.position.z) > radius || this.ground(x + 0.18, z, 2) !== y || this.ground(x - 0.18, z, 2) !== y || this.ground(x, z + 0.06, 2) !== y || this.ground(x, z - 0.06, 2) !== y || this.animals.some((o) => o.perch !== null && Math.hypot(o.position.x - x, o.position.z - z) < 0.6)) continue;
       return { x, y, z, yaw: Math.PI / 2 + (c.rng.chance(0.5) ? Math.PI : 0) + c.rng.range(-0.2, 0.2), release: null };
     }
     return null;
