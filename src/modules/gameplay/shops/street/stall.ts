@@ -1,5 +1,6 @@
 import type { CharacterHandle, GameContext, ModelData, ModelInstance, Npc, ShopType, Unsubscribe, Vec3 } from '@contracts';
 import type { ShopSite } from '@contracts/ext/shops.ts';
+import '@contracts/ext/spots.ts';
 import { hash32 } from '@core/math/rng.ts';
 import type { Standing } from './placement.ts';
 
@@ -17,22 +18,20 @@ export class Stall {
   readonly #ctx: GameContext;
   readonly #type: ShopType;
   readonly #at: Standing;
-  /** Null when a district file has put the cart there: then only the seller is ours. */
+  /** Null when somebody else has put the cart there: then only the seller is ours. */
   readonly #model: StallModel | null;
-  readonly #ownSeller: boolean;
   #cart: ModelInstance | null = null;
   #wall: Unsubscribe | null = null;
   #npc: Npc | null = null;
   #figure: CharacterHandle | null = null;
   out = false;
 
-  constructor(ctx: GameContext, type: ShopType, site: ShopSite, at: Standing, model: StallModel | null, ownSeller: boolean) {
+  constructor(ctx: GameContext, type: ShopType, site: ShopSite, at: Standing, model: StallModel | null) {
     this.#ctx = ctx;
     this.#type = type;
     this.site = site;
     this.#at = at;
     this.#model = model;
-    this.#ownSeller = ownSeller;
   }
 
   /** A few times per second. */
@@ -63,11 +62,13 @@ export class Stall {
   }
 
   #staff(on: boolean): void {
-    if (!this.#ownSeller || on === (this.#npc !== null || this.#figure !== null)) return;
+    if (on === (this.#npc !== null || this.#figure !== null)) return;
     const { services } = this.#ctx;
     if (!on) return this.#dismiss();
     const { x, y, z, yaw } = this.#at, back = 0.95, position: Vec3 = [x + Math.sin(yaw) * back, y, z + Math.cos(yaw) * back];
     const npcs = services.tryGet('npcs'), characters = services.tryGet('characters'), archetype = this.#type.keeper;
+    // Whoever fills the streets may have sent somebody already.
+    if (this.#taken(position)) return;
     if (npcs) this.#npc = npcs.spawn({ archetype, position, yaw, activity: 'sell', persistent: true, tags: ['shopkeeper', this.#type.id] });
     else if (characters?.archetypes.has(archetype)) {
       const figure = (this.#figure = characters.create(characters.randomLook(archetype, hash32(this.site.id)), { detail: 'crowd' }));
@@ -77,14 +78,15 @@ export class Stall {
     }
   }
 
+  #taken([x, , z]: Vec3): boolean {
+    const spots = this.#ctx.services.tryGet('spots');
+    return spots?.near(x, z, 0.8, 'seller').some((s) => !spots.isFree(s)) ?? false;
+  }
+
   #dismiss(): void {
     if (this.#npc) this.#ctx.services.tryGet('npcs')?.despawn(this.#npc);
     this.#figure?.dispose();
     this.#npc = this.#figure = null;
-  }
-
-  say(text: { tr: string; en: string }): void {
-    this.#npc?.say(text, 3);
   }
 
   dispose(): void {

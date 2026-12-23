@@ -1,0 +1,10 @@
+{
+  "id": "street-props",
+  "layer": "engine",
+  "title": { "tr": "Sokak eşyaları", "en": "Street furniture" },
+  "summary": "Street lamps, traffic lights, signs with real street names, stops, bins, benches, cafe tables, stalls and quay gear on every pavement, and the lamps of the whole city as points of light.",
+  "requires": ["jobs", "world", "render"],
+  "optional": ["physics", "lights", "roads", "signals", "spots", "vehicles", "vfx", "audio", "animals", "environment"],
+  "listens": ["render:quality", "vehicle:exploded"],
+  "order": 50
+}

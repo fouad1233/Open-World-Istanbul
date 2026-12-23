@@ -1,0 +1,39 @@
+# street-props — what stands on the pavement
+
+Furnishes every near tile: lamps in rows, traffic lights with the real state, stops, street names, bins, benches, cafe tables, stalls, bollards, anglers' gear.
+Outside the near tiles all 440,000 street lamps of the city are points of light.
+
+```mermaid
+flowchart LR
+  R[(roads.owc)] --> C["jobs/city.ts<br/>roads and lamps by tile"]
+  subgraph worker
+    C --> P["jobs/tile.ts → plan/<br/>what stands where"]
+    M[TileData, district style,<br/>props of district files] --> P
+    S["jobs/shapes.ts → shapes/<br/>kit props at 3 levels"]
+  end
+  P --> F["live/prop-field.ts<br/>one instanced mesh per kind and level<br/>for all tiles together"]
+  S --> F
+  P --> N[live/name-signs.ts<br/>names that differ from copy to copy]
+  P --> U["live/furnish.ts"] --> L[(lights)] & SP[(spots)]
+  G[(roads, signals)] --> U -->|state of the lights| F
+  F --> K[live/knock-over.ts<br/>colliders near the player,<br/>flying and bending] --> PH[(physics)]
+  C --> CL[live/city-lights.ts<br/>one draw call to the horizon]
+```
+
+| Folder | Content |
+| --- | --- |
+| [`plan/`](plan/README.md) | rules and geometry of the placement, pure, runs in Node. **Change the look of the streets in `plan/rules.ts`** |
+| [`shapes/`](shapes/README.md) | from a kind (`bench-iron`, `@name-wall:street:12`) to meshes, colliders, lights, spots |
+| [`live/`](live/README.md) | what happens on the main thread |
+| [`jobs/`](jobs/README.md) | the three worker jobs |
+
+## Good to know
+
+- **Draw calls** depend on the number of different kinds in sight, not on the number of props or tiles.
+- **Traffic lights** are three kinds, one per colour; a change of state moves the copy to another mesh. The posts come from `signals`; without that service the planner puts one at every approach of a junction with lights and a clock changes them.
+- **Knocking over:** a prop with `breaksAt` is set free a moment *before* a fast car touches it, otherwise the fixed collider would have stopped the car. Slim posts higher than 2.2 m bend at the foot, everything else flies. It all comes back when the player is 120 m away.
+- **District files** (`props` in `district.json`) are drawn first and exactly where they say; the rules make room for them.
+- Air conditioners, dishes and roof clutter belong to `buildings`, awnings and goods in front of shops to `shopfronts`.
+- Lamps are drawn up to 420 m; that is inside the near ring of the presets `high` and `ultra`. The mid ring gets only their light.
+
+**Debugging:** F3 → *Street props*. `plan/real-tiles.ts` plans real tiles in Node. `npm run -s shot -- game --at 41.0310,28.9480 --only render,environment,world,terrain,streets,buildings,street-props`.

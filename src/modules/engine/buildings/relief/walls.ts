@@ -40,7 +40,7 @@ function eachBay(run: WallRun, floorH: number, fn: (i: number, row: number, base
 
 function bay(o: ReliefOut, plan: BuildingPlan, run: WallRun, f: Frame, i: number, row: number, base: number, kind: number, street: boolean): void {
   const { spec } = plan, u = (i + 0.5) * run.bayW - run.u0, s = run.seed + row * 131 + i * 17, homes = spec.style === 'apartment' || spec.style === 'informal' || spec.style === 'estate' || spec.style === 'villa';
-  if (kind === BAY.balcony && spec.balconies !== 'none' && run.role !== 'front') return balcony(o, plan, run, f, u, base, s, row);
+  if (kind === BAY.balcony && spec.balconies !== 'none' && run.role !== 'front') return balcony(o, plan, run, f, u, i, base, s, row, street);
   if (kind === BAY.withAc && homes) airConditioner(o.main, f, u + 0.32, base + 0.2, s);
   const old = spec.style === 'levantine' || spec.style === 'civic' || spec.style === 'timber' || spec.style === 'yali' || spec.style === 'rowhouse';
   if (kind === 8 + GROUND_BAY.window) {
@@ -61,26 +61,38 @@ function mouldings(s: Soup, stone: boolean, trim: number, f: Frame, u: number, b
   s.box(u - w - 0.12, u + w + 0.12, base + high, base + high + 0.1, 0, stone ? 0.24 : 0.14, front | top | bottom | left | right);
 }
 
-function balcony(o: ReliefOut, plan: BuildingPlan, run: WallRun, f: Frame, u: number, base: number, s: number, row: number): void {
+/** True when bay `i` of the same wall has a balcony too and no bay window stands between. */
+function joins(plan: BuildingPlan, run: WallRun, i: number): boolean {
+  return i >= 0 && i < run.bays && bayKind(run.upper, i) === BAY.balcony && !plan.runs.some((r) => r.role === 'front' && r.edge === run.edge && r.ring === run.ring);
+}
+
+function balcony(o: ReliefOut, plan: BuildingPlan, run: WallRun, f: Frame, u: number, i: number, base: number, s: number, row: number, street: boolean): void {
   const { spec } = plan, lev = spec.style === 'levantine' || spec.style === 'rowhouse' || spec.style === 'timber' || spec.style === 'yali', kind = spec.balconies;
-  const half = Math.min(run.bayW / 2 - 0.04, lev ? 1.05 : spec.style === 'estate' ? 1.8 : 1.5), d = lev ? 0.72 : spec.style === 'estate' ? 1.35 : 0.95 + roll(spec.seed, 60) * 0.3, u0 = u - half, u1 = u + half, H = 0.98;
+  const half = Math.min(run.bayW / 2 - 0.04, lev ? 1.05 : spec.style === 'estate' ? 1.9 : 1.6), d = lev ? 0.72 : spec.style === 'estate' ? 1.35 : 0.95 + roll(spec.seed, 60) * 0.3, H = 0.98;
+  // Neighbouring balconies grow together.
+  const joinL = !lev && joins(plan, run, i - 1), joinR = !lev && joins(plan, run, i + 1), u0 = joinL ? u - run.bayW / 2 : u - half, u1 = joinR ? u + run.bayW / 2 : u + half, ends = (joinL ? 0 : left) | (joinR ? 0 : right);
   if (base + 2 > run.y1) return;
   const m = o.main.paint(lev ? 'limestone-smooth' : 'plaster', lev ? spec.trim : shade(spec.trim, 0.96)).frame(f);
-  m.box(u0, u1, base - 0.16, base + 0.02, 0, d, front | left | right | top);
+  m.box(u0, u1, base - 0.16, base + 0.02, 0, d, front | ends | top);
   o.main.paint('plaster', shade(spec.trim, 0.82), 0.55).box(u0, u1, base - 0.16, base + 0.02, 0, d, bottom);
   if (lev) for (const k of [u0 + 0.18, u1 - 0.18]) o.fine.paint('limestone-smooth', spec.trim).frame(f).box(k - 0.08, k + 0.08, base - 0.42, base - 0.16, 0, d * 0.7, front | left | right | bottom).box(k - 0.08, k + 0.08, base - 0.68, base - 0.42, 0, d * 0.35, front | left | right | bottom);
   const tone = kind === 'glass' ? 0x9aa0a4 : roll(spec.seed, 61) < 0.7 ? 0x2b2b2a : spec.joinery;
   if (kind === 'solid') {
     const c = roll(spec.seed, 62) < 0.6 ? spec.wall : spec.trim;
     o.main.paint(spec.surface === 'facade-mosaic' ? 'facade-mosaic' : 'plaster', c).box(u0, u1, base + 0.02, base + H, d - 0.1, d, front | back);
-    for (const [a, b, side] of [[u0, u0 + 0.1, left | right], [u1 - 0.1, u1, left | right]] as const) o.main.box(a, b, base + 0.02, base + H, 0, d - 0.1, side);
-    o.main.paint('concrete', shade(spec.trim, 0.95)).box(u0 - 0.02, u1 + 0.02, base + H, base + H + 0.05, d - 0.13, d + 0.03, front | top).box(u0 - 0.02, u0 + 0.12, base + H, base + H + 0.05, 0, d - 0.13, top | left).box(u1 - 0.12, u1 + 0.02, base + H, base + H + 0.05, 0, d - 0.13, top | right);
+    if (!joinL) o.main.box(u0, u0 + 0.1, base + 0.02, base + H, 0, d - 0.1, left | right);
+    if (!joinR) o.main.box(u1 - 0.1, u1, base + 0.02, base + H, 0, d - 0.1, left | right);
+    o.main.paint('concrete', shade(spec.trim, 0.95)).box(u0 - (joinL ? 0 : 0.02), u1 + (joinR ? 0 : 0.02), base + H, base + H + 0.05, d - 0.13, d + 0.03, front | top);
+    if (!joinL) o.main.box(u0 - 0.02, u0 + 0.12, base + H, base + H + 0.05, 0, d - 0.13, top | left);
+    if (!joinR) o.main.box(u1 - 0.12, u1 + 0.02, base + H, base + H + 0.05, 0, d - 0.13, top | right);
   } else {
     const look: RailKind = kind === 'glass' ? 'glass' : kind === 'belly' ? 'belly' : 'bars', e = d - 0.04;
-    o.rails.panel(f, u0 + 0.03, e, u1 - 0.03, e, base + 0.02, base + H, look, tone);
-    o.rails.panel(f, u0 + 0.03, 0, u0 + 0.03, e, base + 0.02, base + H, look, tone);
-    o.rails.panel(f, u1 - 0.03, e, u1 - 0.03, 0, base + 0.02, base + H, look, tone);
-    o.main.paint('metal-painted', tone).box(u0, u1, base + H - 0.02, base + H + 0.03, e - 0.03, e + 0.03, front | top).box(u0, u0 + 0.05, base + H - 0.02, base + H + 0.03, 0, e, top | left).box(u1 - 0.05, u1, base + H - 0.02, base + H + 0.03, 0, e, top | right);
+    o.rails.panel(f, u0, e, u1, e, base + 0.02, base + H, look, tone);
+    if (!joinL) o.rails.panel(f, u0 + 0.03, 0, u0 + 0.03, e, base + 0.02, base + H, look, tone);
+    if (!joinR) o.rails.panel(f, u1 - 0.03, e, u1 - 0.03, 0, base + 0.02, base + H, look, tone);
+    o.main.paint('metal-painted', tone).box(u0, u1, base + H - 0.02, base + H + 0.03, e - 0.03, e + 0.03, front | top);
+    if (!joinL) o.main.box(u0, u0 + 0.05, base + H - 0.02, base + H + 0.03, 0, e, top | left);
+    if (!joinR) o.main.box(u1 - 0.05, u1, base + H - 0.02, base + H + 0.03, 0, e, top | right);
   }
   // Half of Istanbul has glazed its balconies.
   if (!lev && spec.style !== 'estate' && roll(run.seed, 300 + row * 9 + Math.round(u)) < 0.16) {
@@ -89,15 +101,15 @@ function balcony(o: ReliefOut, plan: BuildingPlan, run: WallRun, f: Frame, u: nu
     o.main.paint('metal-painted', spec.joinery).box(u0, u1, base + h, base + h + 0.1, 0, d + 0.02, front | left | right | top | bottom);
     return;
   }
-  const r = roll(s, 1);
+  const r = roll(s, 1) * (street ? 1 : 2);
   if (lev || spec.style === 'estate') {
-    if (r < 0.4) plants(o.fine, f, u0 + 0.1, u1 - 0.1, base + 0.02, d - 0.22, s);
+    if (r < 0.3) plants(o.fine, f, u0 + 0.1, u1 - 0.1, base + 0.02, d - 0.22, s);
     return;
   }
-  if (r < 0.16) laundry(o.fine, f, u0 + 0.05, u1 - 0.05, base + 1.9, d - 0.15, s);
-  else if (r < 0.4) plants(o.fine, f, u0 + 0.1, u1 - 0.1, base + 0.02, d - 0.24, s);
-  if (roll(s, 2) < 0.16) dish(o.fine, f.x + f.tx * (u1 - 0.3) + f.nx * (d + 0.1), base + 1.45, f.z + f.tz * (u1 - 0.3) + f.nz * (d + 0.1), 0.38, s);
-  if (roll(s, 3) < 0.2) airConditioner(o.fine, f, u0 + 0.5, base + 2.02, s);
+  if (r < 0.11) laundry(o.fine, f, u0 + 0.05, u1 - 0.05, base + 1.9, d - 0.15, s);
+  else if (r < 0.27) plants(o.fine, f, u0 + 0.1, u1 - 0.1, base + 0.02, d - 0.24, s);
+  if (roll(s, 2) < 0.09) dish(o.fine, f.x + f.tx * (u1 - 0.3) + f.nx * (d + 0.1), base + 1.45, f.z + f.tz * (u1 - 0.3) + f.nz * (d + 0.1), 0.38, s);
+  if (roll(s, 3) < 0.12) airConditioner(o.fine, f, u0 + 0.5, base + 2.02, s);
 }
 
 function entrance(o: ReliefOut, plan: BuildingPlan, run: WallRun, f: Frame, u: number, base: number, s: number): void {
@@ -109,7 +121,7 @@ function entrance(o: ReliefOut, plan: BuildingPlan, run: WallRun, f: Frame, u: n
     if (roll(spec.seed, 63) < 0.55 && run.role === 'whole') o.main.paint('concrete', shade(spec.trim, 0.94)).box(u - 1.25, u + 1.25, base + 2.78, base + 2.93, 0, 0.95, front | left | right | top | bottom);
     o.main.paint('lamp', 0xffdca8).box(u - 0.12, u + 0.12, base + 2.62, base + 2.7, 0.05, 0.22, front | left | right | bottom);
   } else {
-    o.main.paint('lamp', 0xffcf8f).box(u + w - 0.02, u + w + 0.12, base + 2.05, base + 2.3, 0.06, 0.2, 63);
+    o.main.paint('lamp', 0xffd9a2).box(u + w + 0.03, u + w + 0.11, base + 2.05, base + 2.2, 0.07, 0.15, 63 - top).paint('iron-black').box(u + w + 0.01, u + w + 0.13, base + 2.2, base + 2.24, 0, 0.17, 63);
     if (roll(s, 4) < 0.35) plants(o.fine, f, u + w, u + w + 0.7, ground, 0.3, s);
   }
 }

@@ -42,3 +42,6 @@ export class Settled {
     return this.#quiet >= this.#frames || this.#age >= this.#patience;
   }
 }
+
+/** `Building Istanbul: 67%` → `Building Istanbul`: the screen has one percentage of its own, two would contradict. */
+export const withoutPercent = (label: string): string => label.replace(/[\s:]*(%\d+|\d+%)\s*$/, '');

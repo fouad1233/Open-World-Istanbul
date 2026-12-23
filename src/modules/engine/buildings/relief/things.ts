@@ -23,7 +23,7 @@ export function drum(s: Soup, f: Frame, u: number, d: number, r: number, v0: num
 }
 
 /** Flat disc that looks along (nx, ny, nz). */
-function disc(s: Soup, x: number, y: number, z: number, r: number, nx: number, ny: number, nz: number, hollow: number, sides = 9): void {
+function disc(s: Soup, x: number, y: number, z: number, r: number, nx: number, ny: number, nz: number, hollow: number, sides = 8): void {
   const l = Math.hypot(nx, nz) || 1, ax = nz / l, az = -nx / l, bx = ny * az, by = nz * ax - nx * az, bz = -ny * ax, hub = s.vertex(x - nx * hollow, y - ny * hollow, z - nz * hollow, nx, ny, nz, 0, 0), rim: number[] = [];
   for (let k = 0; k <= sides; k++) {
     const a = (k / sides) * Math.PI * 2, c = Math.cos(a) * r, n = Math.sin(a) * r;
@@ -45,14 +45,14 @@ export function dish(s: Soup, x: number, y: number, z: number, r: number, seed: 
   s.paint('metal-painted', c);
   disc(s, x, y, z, r, nx, ny, nz, r * 0.16);
   disc(s, x - nx * 0.01, y - ny * 0.01, z - nz * 0.01, r, -nx, -ny, -nz, -r * 0.16);
-  s.paint('steel', 0x8f9499).frame({ x, y, z, tx: 1, tz: 0, nx: 0, nz: 1 }).box(-0.02, 0.02, -r - 0.35, 0, -0.12, -0.08, 15).box(-0.012, 0.012, -r * 0.75, -r * 0.72, -r * 0.4, r * 0.85, 48).box(-0.04, 0.04, -r * 0.8, -r * 0.5, r * 0.8, r * 0.92, 63);
+  s.paint('steel', 0x8f9499).frame({ x, y, z, tx: 1, tz: 0, nx: 0, nz: 1 }).box(-0.02, 0.02, -r - 0.35, 0, -0.12, -0.08, 13).box(-0.02, 0.02, -r * 0.78, -r * 0.68, -r * 0.4, r * 0.95, 16 | 4 | 8);
 }
 
 export function waterTank(s: Soup, f: Frame, u: number, d: number, seed: number): void {
   const r = 0.45 + roll(seed, 3) * 0.2, h = 0.9 + roll(seed, 4) * 0.5;
   s.paint('steel', 0x7c7f80).frame(f).box(u - r * 0.8, u + r * 0.8, 0, 0.3, d - r * 0.8, d + r * 0.8, 15);
   s.paint('plastic', roll(seed, 5) < 0.6 ? 0x3d6f9e : 0xdfddd4);
-  drum(s, f, u, d, r, 0.3, 0.3 + h, 10, r * 0.86);
+  drum(s, f, u, d, r, 0.3, 0.3 + h, 8, r * 0.86);
 }
 
 /** Collector that looks south with its lying tank. */
@@ -66,10 +66,9 @@ export function solarHeater(s: Soup, x: number, y: number, z: number): void {
 export function chimney(s: Soup, f: Frame, u: number, d: number, low: number, high: number, seed: number, wall: number): void {
   const w = 0.28 + roll(seed, 6) * 0.3, brick = roll(seed, 7) < 0.4;
   s.paint(brick ? 'brick-old' : 'plaster', brick ? undefined : shade(wall, 0.88)).frame(f).box(u - w, u + w, low, high, d - 0.27, d + 0.27, 15);
-  s.paint('concrete', 0x9a968d).box(u - w - 0.07, u + w + 0.07, high, high + 0.08, d - 0.34, d + 0.34, 63);
+  s.paint('concrete', 0x9a968d).box(u - w - 0.07, u + w + 0.07, high, high + 0.08, d - 0.34, d + 0.34, 31);
   for (const k of w > 0.4 ? [-0.5, 0.5] : [0]) {
-    s.paint('roof-tile', 0xa8604a);
-    drum(s, f, u + k * w, d, 0.1, high + 0.08, high + 0.42, 6, 0.08);
+    s.paint('roof-tile', 0xa8604a).box(u + k * w - 0.09, u + k * w + 0.09, high + 0.08, high + 0.4, d - 0.09, d + 0.09, 31);
   }
 }
 

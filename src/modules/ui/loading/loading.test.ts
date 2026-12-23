@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Progress, Settled } from './progress.ts';
+import { Progress, Settled, withoutPercent } from './progress.ts';
 import { arc, FERRY, frameFor, onMap, smoothPath } from './route.ts';
 import { tipFor } from './tips.ts';
 
@@ -65,4 +65,8 @@ it('every tip exists in both languages with the same keys, touch screens get non
   expect(all.every((t) => t.tr.length > 20 && t.en.length > 20 && t.tr.length < 140)).toBe(true);
   expect(all.some((t) => keys(t.tr).length)).toBe(true);
   expect(Array.from({ length: 40 }, (_, i) => tipFor(i, true)).some((t) => keys(t.tr).length)).toBe(false);
+});
+
+it('takes the percentage out of a label', () => {
+  expect(['İstanbul kuruluyor: %67', 'Building Istanbul: 67%', 'Hazır'].map(withoutPercent)).toEqual(['İstanbul kuruluyor', 'Building Istanbul', 'Hazır']);
 });

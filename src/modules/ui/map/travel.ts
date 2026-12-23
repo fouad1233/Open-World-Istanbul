@@ -47,7 +47,8 @@ export class Taxi {
   }
 
   async ride(ride: Ride, title: LocalText): Promise<void> {
-    const { services } = this.#ctx, player = services.get('player'), world = services.get('world'), loading = services.tryGet('loading'), environment = services.tryGet('environment');
+    const { services } = this.#ctx, player = services.tryGet('player'), world = services.get('world'), loading = services.tryGet('loading'), environment = services.tryGet('environment');
+    if (!player) return;
     const from = world.toLatLon(player.position.x, player.position.z), move = player.teleport({ x: ride.kerb.x, z: ride.kerb.z }, ride.kerb.yaw);
     await (loading ? loading.during(move, { title, from, to: world.toLatLon(ride.kerb.x, ride.kerb.z) }) : move);
     environment?.setTime((environment.timeOfDay + ride.minutes / 60) % 24);

@@ -2,6 +2,7 @@
  * The map without the game: real files, real screen modules, a player made of numbers.
  * `?at=lat,lon&yaw=0.4&speed=20&night&seen=all&open&scale=3&to=lat,lon&search=galata&select&device=touch&list`
  * `?sheet=lat,lon,scale,day;lat,lon,scale,night;...` puts many views into one picture, `?radars=lat,lon,yaw,speed,altitude,theme;...` radars.
+ * `preview.views([...])` and `preview.radars([...])` give the same pictures to `--eval`.
  */
 import type { Blip, GameContext, GameModule, InputService, LatLon, ModuleManifest, ServiceMap, WorldPack } from '@contracts';
 import { Kernel, type ModuleSource } from '@core';
@@ -59,13 +60,6 @@ const settle = async (): Promise<void> => {
   for (let i = 0; i < 150 && !atlas.complete; i++) await wait(200);
   await wait(250);
 };
-const sheet = (n: number): HTMLElement => {
-  const box = document.createElement('div'), columns = Math.ceil(Math.sqrt(n));
-  box.id = 'sheet';
-  box.style.gridTemplateColumns = `repeat(${columns}, 1fr)`;
-  box.style.gridAutoRows = `minmax(0, 1fr)`;
-  return box;
-};
 const copy = (from: HTMLCanvasElement): HTMLCanvasElement => {
   const c = document.createElement('canvas');
   c.width = from.width;
@@ -73,31 +67,44 @@ const copy = (from: HTMLCanvasElement): HTMLCanvasElement => {
   c.getContext('2d')!.drawImage(from, 0, 0);
   return c;
 };
-const report: Record<string, unknown> = {};
-if (q.has('sheet')) {
-  const views = q.get('sheet')!.split(';').map((v) => v.split(',')), box = sheet(views.length), page = inner.open();
+type View = readonly [lat: number, lon: number, scale: number, theme: string];
+type RadarView = readonly [lat: number, lon: number, yaw: number, speed: number, altitude: number, theme: string];
+/** The map picture of every view, drawn by the open page. */
+async function views(list: readonly View[]): Promise<HTMLCanvasElement[]> {
+  const page = inner.open(), out: HTMLCanvasElement[] = [];
   await wait(300);
-  for (const [lat, lon, scale, theme] of views) {
+  for (const [lat, lon, scale, theme] of list) {
     environment.night = theme === 'night' ? 1 : 0;
-    const { x, z } = local([Number(lat), Number(lon)]);
-    page.show(x, z, Number(scale));
+    const { x, z } = local([lat, lon]);
+    page.show(x, z, scale);
     await settle();
-    box.append(copy(page.root.querySelector('canvas')!));
+    out.push(copy(page.root.querySelector('canvas')!));
   }
-  report.page = page.ms;
-  document.body.append(box);
-} else if (q.has('radars')) {
-  const views = q.get('radars')!.split(';').map((v) => v.split(',')), box = sheet(views.length);
-  for (const [lat, lon, yaw, speed, altitude, theme] of views) {
-    Object.assign(player.position, local([Number(lat), Number(lon)]), { y: 40 + Number(altitude ?? 0) });
-    player.velocity.x = Number(speed ?? 0);
-    player.mode = Number(altitude) > 0 ? 'parachute' : 'foot';
-    camera.yaw = player.yaw = Number(yaw);
+  return out;
+}
+async function radars(list: readonly RadarView[]): Promise<HTMLCanvasElement[]> {
+  const out: HTMLCanvasElement[] = [];
+  for (const [lat, lon, yaw, speed, altitude, theme] of list) {
+    Object.assign(player.position, local([lat, lon]), { y: 40 + altitude });
+    player.velocity.x = speed;
+    player.mode = altitude > 0 ? 'parachute' : 'foot';
+    camera.yaw = player.yaw = yaw;
     environment.night = theme === 'night' ? 1 : 0;
-    await wait(2500);
+    // The scale follows the speed slowly.
+    await wait(3000);
     await settle();
-    box.append(copy(document.querySelector<HTMLCanvasElement>('.map-radar canvas')!));
+    out.push(copy(document.querySelector<HTMLCanvasElement>('.map-radar canvas')!));
   }
+  return out;
+}
+const parse = (name: string): never[] => (q.get(name)?.split(';') ?? []).map((v) => v.split(',').map((t) => (Number.isNaN(Number(t)) ? t : Number(t)))) as never[];
+const pictures = [...(q.has('radars') ? await radars(parse('radars')) : []), ...(q.has('sheet') ? await views(parse('sheet')) : [])];
+if (pictures.length) {
+  const box = document.createElement('div');
+  box.id = 'sheet';
+  box.style.gridTemplateColumns = `repeat(${Math.ceil(Math.sqrt(pictures.length))}, 1fr)`;
+  box.style.gridAutoRows = 'minmax(0, 1fr)';
+  box.append(...pictures);
   document.body.append(box);
 } else if (q.has('open')) {
   const page = inner.open();
@@ -117,4 +124,4 @@ if (q.has('sheet')) {
 } else await settle();
 if (q.has('device')) Object.assign(services.tryGet('input') ?? {}, { device: q.get('device') as InputService['device'] });
 await wait(300);
-Object.assign(window, { preview: { kernel, inner, player, camera, environment, settle }, owi: kernel, __shot: { done: { ...report, state: live.state, tiles: atlas.size, msPerTile: Math.round(atlas.stats.ms), readyMs: Math.round(atlas.stats.ready), route: inner.parts.guide.state, metres: inner.parts.guide.left?.metres } } });
+Object.assign(window, { preview: { kernel, inner, player, camera, environment, settle, views, radars }, owi: kernel, __shot: { done: { state: live.state, tiles: atlas.size, msPerTile: Math.round(atlas.stats.ms), readyMs: Math.round(atlas.stats.ready), route: inner.parts.guide.state, metres: inner.parts.guide.left?.metres } } });

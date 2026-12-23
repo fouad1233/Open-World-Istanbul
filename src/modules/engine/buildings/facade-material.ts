@@ -82,6 +82,7 @@ export function facadeMaterial(tex: FacadeTextures): MeshPhysicalNodeMaterial {
   const wall = trim.add(joinery).add(glass).oneMinus().clamp(0, 1) as F;
 
   // Plaster, brick, boards.
+  const worn = select(surface.equal(textureLayer('plaster-worn')), float(0.45), float(1)) as F;
   const facts = textureLoad(tex.table, ivec2(surface.bitAnd(TABLE_WIDTH - 1), surface.shiftRight(5).add(STYLES.length))) as unknown as V4;
   const skin = sampleSurface(surface, vec2(u.add(seed.mul(61)), v).div(facts.x) as V2), noise = sampleSurface(int(textureLayer('plaster-worn')), vec2(u.mul(0.37).add(seed.mul(17)), v.mul(0.035)) as V2), blot = sampleSurface(int(textureLayer('concrete')), vec2(u.add(seed.mul(29)), v).div(9.3) as V2);
   const above = v.sub(earth(u)) as F, wear = paint.w as F, top = ground.w.sub(v) as F;
@@ -98,7 +99,8 @@ export function facadeMaterial(tex: FacadeTextures): MeshPhysicalNodeMaterial {
   const underBand = smoothstep(0.22, 0.0, rowH.sub(0.2).sub(cy).abs()).mul(flag(WALL_FLAG.bands)).mul(band.oneMinus()).mul(0.3).oneMinus() as F;
 
   const dirt = run.add(splash).add(patch).clamp(0, 0.75) as F;
-  const mass = tint.mul(skin.color).mul(wall).add(edging.mul(mix(vec3(1), skin.color, 0.5)).mul(trim)).mul(dirt.oneMinus()).mul(joint.mul(0.45).oneMinus()).add(wood.mul(joinery)) as V3;
+  const grain = mix(vec3(1), skin.color, worn) as V3;
+  const mass = tint.mul(grain).mul(wall).add(edging.mul(mix(vec3(1), grain, 0.5)).mul(trim)).mul(dirt.oneMinus()).mul(joint.mul(0.45).oneMinus()).add(wood.mul(joinery)) as V3;
   const light = what.w.mul(1.25).mul(mix(float(1), float(0.62), cheek)).mul(underBand) as F;
 
   const pane = hash2(vec2(col.add(seed.mul(83).floor()), row.add(seed.mul(311).floor()))) as F;
@@ -114,7 +116,7 @@ export function facadeMaterial(tex: FacadeTextures): MeshPhysicalNodeMaterial {
   m.aoNode = shape.z.mul(mix(float(1), skin.ao, wall)).mul(shelter).mul(porch) as F;
   // Panes never lie quite in one plane: each mirrors another piece of sky.
   const lean = vec2(pane.sub(0.5), pane.mul(7.7).fract().sub(0.5)).mul(0.035).mul(glass) as V2;
-  const close = smoothstep(260, 60, away) as F, bump = shape.xy.mul(2).sub(1).mul(close.mul(0.8).add(0.2)).mul(glass.oneMinus()).add(skin.normal.xy.mul(facts.w.mul(wall).mul(close))).add(lean) as V2;
+  const close = smoothstep(260, 60, away) as F, bump = shape.xy.mul(2).sub(1).mul(close.mul(0.8).add(0.2)).mul(glass.oneMinus()).add(skin.normal.xy.mul(facts.w.mul(wall).mul(close).mul(worn).mul(0.6))).add(lean) as V2;
   m.normalNode = transformNormalToView(tangent.mul(bump.x).add(vec3(0, bump.y, 0)).add(normal).normalize()) as V3;
   m.name = 'buildings / walls';
   return m;

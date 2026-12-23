@@ -20,7 +20,7 @@ export class MapModule {
   readonly #guide: Guide;
   readonly #discovery: Discovery;
   readonly parts: MapParts;
-  readonly #radar: Radar | null = null;
+  readonly radar: Radar | null = null;
   #page: MapPage | null = null;
   #closeFull: Unsubscribe | null = null;
   #half = 0;
@@ -50,10 +50,10 @@ export class MapModule {
     void addPlaces(world, pins).then((waters) => (this.parts.waters = waters));
     const slot = services.tryGet('hud')?.radar;
     if (slot) {
-      this.#radar = new Radar();
-      slot.append(this.#radar.root);
-      this.#radar.root.addEventListener('click', () => this.open());
-      const letter = (): void => void (this.#radar!.northLetter = ctx.settings.get('language') === 'tr' ? 'K' : 'N');
+      this.radar = new Radar();
+      slot.append(this.radar.root);
+      this.radar.root.addEventListener('click', () => this.open());
+      const letter = (): void => void (this.radar!.northLetter = ctx.settings.get('language') === 'tr' ? 'K' : 'N');
       letter();
       this.#off.push(events.on('settings:changed', letter));
     }
@@ -84,7 +84,7 @@ export class MapModule {
           discovery.version++;
         }
       }),
-      ctx.debug.value('Map', 'radar ms / big map ms', () => `${this.#radar?.ms.toFixed(2) ?? '-'} / ${this.#page?.ms.toFixed(1) ?? '-'}`),
+      ctx.debug.value('Map', 'radar ms / big map ms', () => `${this.radar?.ms.toFixed(2) ?? '-'} / ${this.#page?.ms.toFixed(1) ?? '-'}`),
       ctx.debug.value('Map', 'tiles / ms per tile', () => `${this.#atlas.size} / ${this.#atlas.stats.ms.toFixed(0)}`),
       ctx.debug.value('Map', 'route', () => `${this.#guide.state} ${Math.round(this.#guide.left?.metres ?? 0)} m`),
       ctx.debug.action('Map', 'discover everything', () => discovery.neighbourhoods.forEach((n) => n && discovery.visit(n.x, n.z, 0))),
@@ -133,14 +133,14 @@ export class MapModule {
       this.#half = 0;
       this.#guide.check();
     }
-    if (!this.#radar || !ui.hudVisible) return;
+    if (!this.radar || !ui.hudVisible) return;
     const vehicle = player.vehicle, speed = Math.hypot(player.velocity.x, player.velocity.z), high = vehicle?.def.kind === 'plane' || vehicle?.def.kind === 'helicopter' || player.mode === 'parachute';
-    this.#radar.update(dt, { x, y, z, yaw: camera?.yaw ?? player.yaw, heading: vehicle?.yaw ?? player.yaw, speed, altitude: high ? y - Math.max(0, services.get('world').groundHeight(x, z)) : 0 }, this.#atlas, this.#pins, this.#guide, this.#theme(), services.tryGet('wanted')?.level ?? 0);
+    this.radar.update(dt, { x, y, z, yaw: camera?.yaw ?? player.yaw, heading: vehicle?.yaw ?? player.yaw, speed, altitude: high ? y - Math.max(0, services.get('world').groundHeight(x, z)) : 0 }, this.#atlas, this.#pins, this.#guide, this.#theme(), services.tryGet('wanted')?.level ?? 0);
   }
 
   dispose(): void {
     this.#closeFull?.();
-    this.#radar?.dispose();
+    this.radar?.dispose();
     this.#atlas.dispose();
     for (const off of this.#off) off();
   }

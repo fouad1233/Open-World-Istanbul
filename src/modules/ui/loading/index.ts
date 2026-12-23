@@ -2,7 +2,7 @@ import type { GameContext, GameModule, LocalText, Unsubscribe } from '@contracts
 import type { LoadingOptions, LoadingService } from '@contracts/ext/loading.ts';
 import '@contracts/ext/ui.ts';
 import './loading.css';
-import { Progress, Settled } from './progress.ts';
+import { Progress, Settled, withoutPercent } from './progress.ts';
 import { arc, FERRY, onMap } from './route.ts';
 import { LoadingScreen } from './screen.ts';
 
@@ -40,7 +40,7 @@ class Loading implements LoadingService {
     this.#progress = new Progress(7);
     this.#screen = new LoadingScreen(services.get('ui'), { way: FERRY, ends: PIERS, title: null });
     const off = events.on('kernel:progress', ({ label, ratio }) => {
-      this.#screen?.say(label);
+      this.#screen?.say({ tr: withoutPercent(label.tr), en: withoutPercent(label.en) });
       this.#progress.report(ratio * MODULES);
       // No frames run yet; the bar has to be moved by hand.
       this.#screen?.progress(ratio * MODULES);

@@ -1,0 +1,9 @@
+{
+  "id": "shopfronts",
+  "layer": "engine",
+  "title": { "tr": "Vitrinler ve tabelalar", "en": "Shop fronts" },
+  "summary": "Signs, shop windows, shutters, awnings and goods on the pavement for every shop front near the player.",
+  "requires": ["jobs", "world", "render"],
+  "optional": ["shops", "environment", "lights", "physics"],
+  "order": 22
+}

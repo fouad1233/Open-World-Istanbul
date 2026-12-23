@@ -41,17 +41,3 @@ export function stallPlace(g: Ground, x: number, z: number, r: number, radius: n
   }
   return null;
 }
-
-/** Tables on both sides of a door, along the wall; `yaw` = the way the door looks. The way in stays free. */
-export function terrace(g: Ground, door: { x: number; z: number; yaw: number }, count: number, radius: number, free: (x: number, z: number) => boolean): Standing[] {
-  const out: Standing[] = [], fx = -Math.sin(door.yaw), fz = -Math.cos(door.yaw);
-  for (const side of [1, -1, 2, -2]) {
-    if (out.length >= count) break;
-    const along = Math.sign(side) * (0.95 + radius + (Math.abs(side) - 1) * (radius * 2 + 0.35));
-    const x = door.x + fx * (radius + 0.3) + fz * along, z = door.z + fz * (radius + 0.3) - fx * along;
-    if (!free(x, z)) continue;
-    const y = standsAt(g, x, z, radius);
-    if (y !== null) out.push({ x, y, z, yaw: door.yaw });
-  }
-  return out;
-}

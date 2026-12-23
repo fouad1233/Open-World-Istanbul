@@ -11,10 +11,14 @@ const USED = ['economy', 'inventory', 'shops'];
 const manifests = import.meta.glob<ModuleManifest>('/src/modules/gameplay/*/manifest.json', { eager: true, import: 'default' });
 const code = import.meta.glob<{ default: GameModule }>('/src/modules/gameplay/*/index.ts');
 
-const items = new Map<string, Interactable>(), spots: WorldSpot[] = [], layers: TileLayer[] = [], walls: unknown[] = [], leave: Array<() => void> = [];
+/** A table in front of the first café and a cart, as `street-props` announces them. */
+const spots: WorldSpot[] = [
+  { kind: 'seat', position: [22, 0.45, 2], yaw: 0, pose: 'sit-tea', tags: ['cafe'] }, { kind: 'counter', position: [150, 0, 7], yaw: Math.PI, tags: ['chestnut-cart'] }, { kind: 'counter', position: [170, 0, 7], yaw: 0, tags: ['atm'] },
+];
+const items = new Map<string, Interactable>(), layers: TileLayer[] = [], walls: unknown[] = [], leave: Array<() => void> = [];
 const player = { kind: 'player', id: 1, mode: 'foot', position: { x: 60, y: 0, z: 4 }, velocity: { x: 0, y: 0, z: 0 }, yaw: 0, vehicle: null, health: 60, hunger: 0.6, stamina: 1, heal() {}, character: { look: {}, hold() {}, play() {}, setLook() {} } };
 const fakes = {
-  player, environment: { timeOfDay: 14, day: 3 }, spots: { add: (list: WorldSpot[]) => (spots.push(...list), () => {}) }, physics: { addStatic: (s: unknown[]) => (walls.push(s), () => void walls.pop()) },
+  player, environment: { timeOfDay: 14, day: 3 }, spots: { near: (x: number, z: number, r: number, kind: string) => spots.filter((s) => s.kind === kind && Math.hypot(s.position[0] - x, s.position[2] - z) < r), isFree: () => true }, physics: { addStatic: (s: unknown[]) => (walls.push(s), () => void walls.pop()) },
   interaction: { current: null, add: (i: Interactable) => (items.set(i.id, i), () => void items.delete(i.id)) },
   world: { districts: new Map(), addLayer: (l: TileLayer) => (layers.push(l), () => {}), isInsideBuilding: (_: number, z: number) => z < 0, isWater: () => false, surfaceType: () => 'concrete', surfaceHeight: () => 0 },
   models: { instantiate: () => ({ root: { position: { set() {} }, rotation: {} }, dispose() {} }), instanced: () => ({ root: {}, dispose() {} }) }, render: { scene: { add() {} }, camera: { position: player.position } },
@@ -52,8 +56,17 @@ describe('a street', () => {
     for (const id of USED) expect(kernel.reports.get(id)?.state, `${id}: ${kernel.reports.get(id)?.reason ?? ''}`).toBe('running');
     expect([...items.keys()].filter((k) => k.startsWith('shops/p'))).toHaveLength(12);
     expect([...items.keys()].filter((k) => k.startsWith('shops/s')).length).toBeGreaterThan(3);
-    expect(spots.length).toBeGreaterThan(8);
-    expect(spots.every((s) => s.tags?.includes('cafe'))).toBe(true);
+  });
+
+  it('sends a seller to the carts of others and calls him back when the cart is gone', () => {
+    const carts = (): string[] => [...items.keys()].filter((k) => k.startsWith('shops/a'));
+    Object.assign(player.position, { x: 140, z: 6 });
+    run(3);
+    expect(carts()).toEqual(['shops/a150_7']);
+    expect(shops().nearest({ x: 150, y: 0, z: 7 }, 2)?.type).toBe('chestnut-corn-cart');
+    spots.splice(1, 1);
+    run(3);
+    expect(carts()).toEqual([]);
   });
 
   it('says who it is and when it is open', () => {
@@ -79,7 +92,7 @@ describe('a street', () => {
 
   it('brings the tea to the table and takes the money then', () => {
     const { events, services } = kernel.context, economy = services.get('economy'), seat = spots[0]!, before = economy.money, served: Array<string | null> = [];
-    const order = { id: 5, shop: seat.tags![1]!, item: 'tea', position: seat.position as Vec3, accept: vi.fn() } satisfies SeatOrder;
+    const order = { id: 5, shop: 'cafe', item: 'tea', position: seat.position as Vec3, accept: vi.fn() } satisfies SeatOrder;
     events.on('seat:served', ({ item }) => served.push(item));
     events.emit('seat:order', { order });
     expect(order.accept).toHaveBeenCalled();
