@@ -1,4 +1,4 @@
-import { BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry } from 'three/webgpu';
+import { BufferAttribute, DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry } from 'three/webgpu';
 import { gridIndices } from '@kit/world/index.ts';
 
 /**
@@ -29,7 +29,7 @@ export function gridGeometry(cells: number, step: number, capacity: number): Ins
   g.setAttribute('position', new BufferAttribute(position, 3));
   g.setIndex(new BufferAttribute(inner + ring.length < 65536 ? Uint16Array.from(index) : index, 1));
   const patch = new InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
-  patch.setUsage(35048);
+  patch.setUsage(DynamicDrawUsage);
   g.setAttribute('square', patch);
   g.instanceCount = 0;
   return g;

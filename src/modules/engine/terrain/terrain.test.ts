@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import type { FarData } from '@contracts';
+import type { FarData, JobService, TileLevel, TileView } from '@contracts';
 import { gridIndices, groundIndex, HEIGHT_ROW, TILE_SIZE } from '@kit/world/index.ts';
 import { choosePatches } from './far-patches.ts';
 import { farSurface } from './far-surface.ts';
 import { gridGeometry } from './grid-geometry.ts';
 import { gridNormals, paintTile, TINT_SIZE, toHalf } from './paint.ts';
 import { noiseImage, NOISE_SIZE } from './noise-image.ts';
+import { lookTable } from './ground-shading.ts';
 import { Slots } from './slots.ts';
+import { flatTexture, NOISE } from './textures.ts';
+import { TileGround } from './tile-ground.ts';
 
 const fromHalf = (h: number): number => {
   const e = (h >> 10) & 31, v = e ? 2 ** (e - 15) * (1 + (h & 1023) / 1024) : 0;
@@ -146,5 +149,36 @@ describe('slots', () => {
     b.release('x');
     expect(b.get('x')).toBe(-1);
     expect(b.hold('v').slot).toBe(first.slot);
+  });
+});
+
+describe('tile ground', () => {
+  it('draws a tile that comes back before its old data was given up', async () => {
+    const heights = new Float32Array(HEIGHT_ROW ** 2).fill(7), ground = new Uint8Array(TILE_SIZE ** 2);
+    let painted = 0;
+    const jobs = {
+      run: () => Promise.resolve({ normals: new Uint16Array(129 * 129 * 2), tint: paintTile(ground), low: 7, high: 7, count: painted++ }),
+      main: (fn: () => void) => Promise.resolve(fn()),
+    } as unknown as JobService;
+    const terrain = new TileGround({ tiles: 2, near: 1 }, flatTexture(noiseImage(), NOISE_SIZE, NOISE_SIZE, NOISE, 'noise'), lookTable());
+    const view = (level: TileLevel): { view: TileView; drop: () => void } => {
+      const off: Array<() => void> = [];
+      return { view: { key: '3_4', level, data: { heights, ground }, onDispose: (fn: () => void) => off.push(fn) } as unknown as TileView, drop: () => off.forEach((fn) => fn()) };
+    };
+    const mid = view('mid'), near = view('near'), again = view('mid');
+    await terrain.add(mid.view, jobs);
+    expect(terrain.setLevel('3_4', 'mid')).toBe(true);
+    await terrain.add(near.view, jobs);
+    expect(terrain.usage).toBe('1/2, 1/1');
+    expect(terrain.setLevel('3_4', 'far')).toBe(false);
+    await terrain.add(again.view, jobs);
+    mid.drop();
+    near.drop();
+    expect(terrain.setLevel('3_4', 'mid')).toBe(true);
+    expect(terrain.usage).toBe('1/2, 0/1');
+    expect(painted).toBe(1);
+    again.drop();
+    expect(terrain.setLevel('3_4', 'mid')).toBe(false);
+    terrain.dispose();
   });
 });

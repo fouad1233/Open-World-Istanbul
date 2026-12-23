@@ -12,7 +12,7 @@ type V4 = Node<'vec4'>;
 const CELL = TILE_SIZE / (HEIGHT_ROW - 3);
 const NODES = HEIGHT_ROW - 2;
 /** How far the skirt around every tile hangs down. */
-const SKIRT = 9;
+export const SKIRT = 9;
 
 interface Placed { local: V2; origin: V2; world: V3; slot: Node<'int'>; near: Node<'int'>; position: V3 }
 

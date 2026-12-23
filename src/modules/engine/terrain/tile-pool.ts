@@ -10,6 +10,9 @@ const NORMAL_SIZE = HEIGHT_ROW - 2;
 export interface TilePicture {
   normals: Uint16Array;
   tint: Uint8Array;
+  /** Lowest and highest point of the tile. */
+  low: number;
+  high: number;
 }
 
 /**
@@ -21,6 +24,8 @@ export class TilePool {
   readonly normals: DataArrayTexture;
   readonly tints: DataArrayTexture;
   readonly classes: DataArrayTexture;
+  /** Lowest and highest point per layer, as pairs. */
+  readonly #range: Float32Array;
   readonly #base: Slots<TileKey>;
   readonly #near: Slots<TileKey>;
 
@@ -28,6 +33,8 @@ export class TilePool {
   constructor(tiles: number, near: number, old?: TilePool) {
     this.#base = new Slots(tiles, old && old.#base);
     this.#near = new Slots(near, old && old.#near);
+    this.#range = new Float32Array(tiles * 2);
+    if (old) this.#range.set(old.#range);
     const grow = <T extends Float32Array | Uint16Array | Uint8Array>(to: T, from?: DataArrayTexture): T => {
       if (from) to.set(from.image.data as unknown as T);
       return to;
@@ -61,6 +68,14 @@ export class TilePool {
     return this.#base.get(key);
   }
 
+  low(slot: number): number {
+    return this.#range[slot * 2];
+  }
+
+  high(slot: number): number {
+    return this.#range[slot * 2 + 1];
+  }
+
   nearSlot(key: TileKey): number {
     return this.#near.get(key);
   }
@@ -73,6 +88,7 @@ export class TilePool {
       fill(this.heights, slot, heights);
       fill(this.normals, slot, picture!.normals);
       fill(this.tints, slot, picture!.tint);
+      this.#range.set([picture!.low, picture!.high], slot * 2);
     }
     return true;
   }

@@ -1,6 +1,8 @@
 import { MeshStandardNodeMaterial, type Node, type Texture } from 'three/webgpu';
 import { attribute, clamp, float, Fn, ivec2, max, mix, positionPrevious, smoothstep, texture, textureLoad, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { TILE_SIZE } from '@kit/world/index.ts';
+import type { GroundId } from '@contracts';
+import { groundIndex, TILE_SIZE } from '@kit/world/index.ts';
+import { LOOKS, type GroundLook } from './ground-look.ts';
 import { finish, fourCells, look, noises, pixelSize, varied } from './ground-shading.ts';
 
 type F = Node<'float'>;
@@ -29,6 +31,9 @@ export interface FarPictures {
 /** Metres over which the land beyond the border of the map changes from the last known row into plain hills. */
 const FADE_OUT = 2500;
 
+const lookOf = (id: GroundId): GroundLook => LOOKS[groundIndex(id)];
+const WOODS = lookOf('forest').far, FIELDS = lookOf('farmland').far;
+
 /** The city on the horizon. `square` = tile x, tile z, side in tiles; every square has `cells` x `cells` squares. */
 export function farMaterial(t: FarPictures, cells: number): MeshStandardNodeMaterial {
   const m = new MeshStandardNodeMaterial();
@@ -48,6 +53,8 @@ export function farMaterial(t: FarPictures, cells: number): MeshStandardNodeMate
 
   const world = varying(at) as V3, flat = world.xz as V2, n = noises(t.noise, flat);
   const outside = varying(smoothstep(0, FADE_OUT, out)) as F;
+  // The last known classes would smear into stripes, so invented woods and fields take over at once.
+  const invented = varying(smoothstep(0, 350, out)).mul(smoothstep(-0.5, 1, world.y)) as F;
   const g = (texture(t.normals, flat.sub(vec2(t.x, t.z)).div(t.cell).add(0.5).div(vec2(t.width, t.height))) as unknown as V4).xy;
   const normal = mix(vec3(g.x, g.dot(g).oneMinus().max(0.01).sqrt(), g.y), vec3(0, 1, 0), outside).normalize() as V3;
 
@@ -60,8 +67,9 @@ export function farMaterial(t: FarPictures, cells: number): MeshStandardNodeMate
   const pick = (id: F, k: F): V4 => vec4(look(t.table, id, 1).rgb, look(t.table, id, 0).w).mul(k.div(total)) as V4;
   const crisp = pick(four.ids.x, w.x).add(pick(four.ids.y, w.y)).add(pick(four.ids.z, w.z)).add(pick(four.ids.w, w.w)) as V4;
   const seen = mix(crisp, averaged, smoothstep(r.cell * 0.35, r.cell * 1.3, pixelSize(flat))) as V4;
-  const natural = max(seen.a, outside) as F;
-  const wild = mix(seen.rgb, vec3(0.1, 0.13, 0.05), outside.mul(0.8)) as V3;
+  const natural = max(seen.a, invented) as F;
+  const fields = smoothstep(0.42, 0.6, n.region.x.mul(0.55).add(n.field.y.mul(0.45))) as F;
+  const wild = mix(seen.rgb, mix(vec3(...WOODS), vec3(...FIELDS), fields), invented) as V3;
   finish(m, { color: varied(wild, n, mix(float(0.35), float(0.9), natural) as F, natural), roughness: float(0.96) as F, normal, ao: float(1) as F, natural }, world, n);
   return m;
 }
