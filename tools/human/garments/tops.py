@@ -272,8 +272,9 @@ def layered(d: Dummy, s: Piece) -> Piece:
     front = c[:, 2] < d.j[B['neck']][2] - 0.01
     neck, _ = around_neck(d, c)
     r = np.hypot(c[:, 0], c[:, 2] - d.j[B['neck']][2] + 0.014)
-    v = np.where(front, np.abs(c[:, 0]) - np.maximum(c[:, 1] - (d.shoulder - 0.18), 0) * 0.42 > 0.035, True)
-    vest = (on < 0.25) & v & ((r > 0.125) | (c[:, 1] < d.shoulder - 0.06)) & (s.v['mark'][s.t].max(1) < 0.5)
+    # Between the edges of the V neck the shirt shows, but only down to the waist.
+    v = np.where(front & (c[:, 1] > d.waist), np.abs(c[:, 0]) - np.maximum(c[:, 1] - (d.shoulder - 0.18), 0) * 0.42 > 0.035, True)
+    vest = (on < 0.25) & v & ((r > 0.125) | (c[:, 1] < d.shoulder - 0.06)) & ((s.v['mark'][s.t].max(1) < 0.5) | (c[:, 1] < d.waist))
     s.f['zone'][vest] = 1
     apron = vest & front & (c[:, 1] < d.shoulder - 0.13) & (np.abs(c[:, 0]) < curve(c[:, 1], (d.waist, 0.14), (d.waist + 0.07, 0.1), (d.shoulder - 0.1, 0.075)))
     s.f['zone'][apron] = 2

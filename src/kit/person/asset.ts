@@ -15,7 +15,8 @@ interface PartHead {
   joint: Packed;
   weight: Packed;
   tone: Packed;
-  level: { index: Packed | null; zones: [zone: number, triangles: number][] }[];
+  level: { index: Packed | null; zones: [zone: number, covers: number, triangles: number][] }[];
+  under: [outer: string, scale: number, shift: Packed | null][];
   morph?: [morph: number, scale: number, data: Packed][];
 }
 
@@ -36,7 +37,8 @@ interface Head {
 export interface PartLevel {
   /** Vertex numbers of the part; triangles are grouped by zone. */
   index: Uint16Array;
-  zones: readonly (readonly [zone: number, triangles: number])[];
+  /** `covers`: bit n = nobody sees them when `under[n]` is worn. */
+  zones: readonly (readonly [zone: number, covers: number, triangles: number])[];
 }
 
 /** One garment, haircut or piece of skin in the bind pose. */
@@ -56,6 +58,8 @@ export interface PartAsset {
   /** count x 3: brightness, redness, slot. */
   readonly tone: Uint8Array;
   readonly levels: readonly PartLevel[];
+  /** Parts that may be worn over this one, and how it gives way below them (metres per vertex). */
+  readonly under: readonly { readonly outer: string; readonly shift: Float32Array | null }[];
   /** Displacements of the axes of the face, metres. */
   readonly morphs: readonly { readonly axis: number; readonly delta: Float32Array }[];
 }
@@ -112,6 +116,7 @@ export function parsePeople(file: Uint8Array): PeopleAsset {
       weight: Uint8Array.from(unpack(body, p.weight)),
       tone: Uint8Array.from(unpack(body, p.tone)),
       levels: p.level.map((l) => ({ index: l.index ? Uint16Array.from(unpack(body, l.index)) : new Uint16Array(0), zones: l.zones })),
+      under: p.under.map(([outer, scale, shift]) => ({ outer, shift: shift && scaled(unpack(body, shift), scale) })),
       morphs: (p.morph ?? []).map(([axis, scale, data]) => ({ axis, delta: scaled(unpack(body, data), scale) })),
     });
   }

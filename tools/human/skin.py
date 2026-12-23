@@ -34,10 +34,11 @@ def _body() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     return v, mesh.triangles(mh.base().groups['body']), shapes.weights()
 
 
-def head_uv(q: np.ndarray, depth: float = 0.072, low: float = -0.30, high: float = 0.125) -> np.ndarray:
-    """Cylinder around the skull; the front gets more room. q: metres from the eyes."""
-    a = np.arctan2(q[:, 0], -(q[:, 2] - depth)) / np.pi
-    return np.stack([0.5 + 0.5 * np.sign(a) * np.abs(a) ** 0.72, (q[:, 1] - low) / (high - low)], 1)
+def _unfolded(faces: np.ndarray, corners: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The source mesh with its own unwrapping: vertices on a seam are doubled. Returns triangles, source vertex, uv."""
+    q = np.stack([mesh.triangles(faces).ravel(), mesh.triangles(corners).ravel()], 1)
+    u, inverse = np.unique(q, axis=0, return_inverse=True)
+    return inverse.reshape(-1, 3), u[:, 0], mh.base().vt[u[:, 1]]
 
 
 def head() -> Piece:
@@ -53,27 +54,22 @@ def head() -> Piece:
     # The inside of the mouth and the backs of the eye sockets are never seen.
     outside = x[seen > 0.12]
     hidden = (seen < 0.03) & (cKDTree(outside).query(x)[0] > 0.007) & (x[:, 1] > neck[1] + 0.02)
-    p = _cut(t[~hidden[t].any(1)], field, {'seen': seen})
-    q = p.x - eye
-    p.v['uv'] = head_uv(q)
-    p.v['shade'] = 0.25 + 0.75 * p.v.pop('seen')
+    base = mh.base()
+    t2, ids, uv = _unfolded(base.groups['body'], base.groups_uv['body'])
+    keep = ~hidden[ids][t2].any(1) & (field[ids][t2] > -0.02).any(1)
+    t2, _, ids, uv = mesh.compact(t2[keep], ids, uv)
+    shape = shapes.all_shapes()[0]
+    p = Piece.make(t2, shape[REF][ids], shapes.weights()[ids], slot='skin')
+    p.v['all'] = shape[:, ids].transpose(1, 0, 2).reshape(len(ids), -1)
+    p.v['morph'] = everything()[ids].reshape(len(ids), -1)
+    p.v['shade'] = 0.25 + 0.75 * seen[ids]
+    p.v['uv'] = uv
+    p = p.clip(field[ids])
+    uv = p.v['uv']
+    p.v['uv'] = (uv - uv.min(0)) / (uv.max(0) - uv.min(0)).max() * 0.98 + 0.01
     c = p.centers() - eye
-    inside = h.scalp_field(p.centers())
-    p.f['zone'][(inside > 0.022) & (np.abs(c[:, 0]) < 0.2)] = 1
+    p.f['zone'][(h.scalp_field(p.centers()) > 0.022) & (np.abs(c[:, 0]) < 0.2)] = 1
     p.f['zone'][p.centers()[:, 1] < neck[1] - 0.075] = 2
-    # Triangles over the seam at the back of the head need their own vertices.
-    uv = p.v['uv'][p.t]
-    wrap = (uv[:, :, 0].max(1) - uv[:, :, 0].min(1)) > 0.5
-    back = np.abs(np.abs(p.v['uv'][:, 0] - 0.5) - 0.5) < 1e-3
-    side = p.centers()[:, 0] > 0
-    n = len(p.x)
-    move = back[p.t] & side[:, None]
-    p.t = np.where(move, p.t + n, p.t)
-    p = Piece(p.t, {k: np.concatenate([a, a]) for k, a in p.v.items()}, p.f)
-    p.v['uv'][:n][back, 0] = 0.0
-    p.v['uv'][n:][back, 0] = 1.0
-    print('head', len(p.t), 'triangles,', int(wrap.sum()), 'over the seam')
-    p = p.keep(np.ones(len(p.t), bool))
     return p
 
 
@@ -167,4 +163,4 @@ def legs() -> Piece:
     return _limb(np.minimum(np.minimum(d.knee + 0.13 - y, y - 0.05), on - 0.5), red)
 
 
-__all__ = ['HAIRLINE', 'arms', 'eyes', 'hands', 'head', 'head_uv', 'legs', 'mouth']
+__all__ = ['HAIRLINE', 'arms', 'eyes', 'hands', 'head', 'legs', 'mouth']

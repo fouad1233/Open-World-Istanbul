@@ -10,6 +10,9 @@ type F = Node<'float'>;
 type V3 = Node<'vec3'>;
 type V4 = Node<'vec4'>;
 
+/** Texture layer of the hair; its mask is the height of the strands, not a second colour. */
+const STRANDS = 3;
+
 const slotNumber = (slot: Slot): number => SLOTS.indexOf(slot);
 
 /** Skin lets light through: the shadow side starts later and glows red. */
@@ -78,7 +81,7 @@ export function personMaterial({ row, position }: PersonMaterialOptions): MeshSt
   // Folds of skin are red inside, not grey.
   flesh = flesh.mul(vec3(shade.pow(0.72), shade, shade.pow(1.12))) as V3;
 
-  const cloth = mix(first.rgb, second, paint.w.mul(skin.oneMinus())).mul(shade).mul(weave(at, surface.w, plain)) as V3;
+  const cloth = mix(first.rgb, second, paint.w.mul(select(layer.round().equal(STRANDS), 0, 1)).mul(skin.oneMinus())).mul(shade).mul(weave(at, surface.w, plain)) as V3;
   const iris = eyeball(at, first.rgb).mul(brightness) as V3;
   const rim = normalView.dot(positionViewDirection).clamp().oneMinus().pow(3).mul(surface.z).mul(skin.oneMinus()) as F;
   const dry = mix(mix(cloth.add(cloth.mul(0.9).add(0.02).mul(rim)), flesh, skin), iris, eye) as V3;

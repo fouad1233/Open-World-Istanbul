@@ -56,7 +56,7 @@ def _split(t: np.ndarray, key: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.n
     return inverse.reshape(-1, 3), u[:, 0], u[:, 1]
 
 
-def _weld(x: np.ndarray, groups: np.ndarray) -> np.ndarray:
+def weld(x: np.ndarray, groups: np.ndarray) -> np.ndarray:
     key = np.concatenate([np.round(x * 1e5), groups[:, None]], 1)
     _, first, inverse = np.unique(key, axis=0, return_index=True, return_inverse=True)
     return first[inverse.ravel()]
@@ -99,7 +99,7 @@ def make(name: str, s: Piece, counts: tuple[int, int, int], bake: int = 0, detai
         tri, used = mesh.compact(first)[:2]
         source, key, uv, k = source[used], key[used], uv[used], k[used]
     x = s.x[source]
-    n = mesh.normals(x, tri, _weld(x, np.zeros(len(x))))
+    n = mesh.normals(x, tri, weld(x, np.zeros(len(x))))
     w = s.v['w'][source][:, [7, 8, 13, 14, 18, 19, 22, 23]] * 0.5
     attributes = np.concatenate([n * k[:, None], w, uv], 1)
     levels = [tri]
@@ -110,4 +110,4 @@ def make(name: str, s: Piece, counts: tuple[int, int, int], bake: int = 0, detai
             dark[:] = False
         levels.append(simplify(levels[0][~dark], x, attributes, np.concatenate([[0.2] * 3, [0.1] * 8, [0.4 if bake else 0.05] * 2]), count, 0.15 if i == 0 else 0.3, True))
     zones = [np.array([key[a] % 16 for a in l[:, 0]], int) if len(l) else np.zeros(0, int) for l in levels]
-    return Part(name, source, uv, key // 16, _weld(x, np.zeros(len(x))), levels, zones, bool(bake))
+    return Part(name, source, uv, key // 16, weld(x, np.zeros(len(x))), levels, zones, bool(bake))

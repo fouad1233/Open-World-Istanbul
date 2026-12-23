@@ -48,15 +48,15 @@ export class BodyBuilder {
     return part;
   }
 
-  #pick(part: PartAsset, lod: PersonLod, without: readonly number[]): Pick {
-    const key = `${part.name}|${lod}|${without.join()}`;
+  #pick(part: PartAsset, lod: PersonLod, without: readonly number[], covers: number): Pick {
+    const key = `${part.name}|${lod}|${without.join()}|${covers}`;
     let pick = this.#picks.get(key);
     if (pick) return pick;
     const { index, zones } = part.levels[lod]!, number = new Int32Array(part.count).fill(-1), vertices: number[] = [], out: number[] = [];
     let at = 0;
-    for (const [zone, triangles] of zones) {
+    for (const [zone, hidden, triangles] of zones) {
       const end = at + triangles * 3;
-      if (!without.includes(zone)) {
+      if (!without.includes(zone) && (hidden & covers) === 0) {
         for (let i = at; i < end; i++) {
           const v = index[i]!;
           if (number[v]! < 0) number[v] = vertices.push(v) - 1;
@@ -77,13 +77,19 @@ export class BodyBuilder {
       asset.joints[s]!.forEach((c, i) => (bind[i] = bind[i]! + c * weight));
     }
     const face = lod === 2 ? null : faceOf(asset.morphs, look, body.face);
-    const picks = worn.map((w) => ({ worn: w, part: this.#part(w.part), pick: this.#pick(this.#part(w.part), lod, w.without ?? []) }));
+    const names = new Set(worn.map((w) => w.part));
+    const picks = worn.map((w) => {
+      const part = this.#part(w.part), covers = part.under.reduce((bits, u, i) => (names.has(u.outer) ? bits | (1 << i) : bits), 0);
+      return { worn: w, part, pick: this.#pick(part, lod, w.without ?? [], covers) };
+    });
     const vertices = picks.reduce((n, p) => n + p.pick.vertices.length, 0), corners = picks.reduce((n, p) => n + p.pick.index.length, 0);
     const position = new Float32Array(vertices * 3), normal = new Int8Array(vertices * 4), uv = new Float32Array(vertices * 2);
     const color = new Uint8Array(vertices * 4), joint = new Uint8Array(vertices * 4), weight = new Uint8Array(vertices * 4), index = new Uint16Array(corners);
     let base = 0, corner = 0;
     for (const { worn: w, part, pick } of picks) {
-      const whole = moved(part, mix, face), smooth = normals(part, pick, whole), n = pick.vertices.length;
+      const whole = moved(part, mix, face);
+      for (const { outer, shift } of part.under) if (shift && names.has(outer)) for (let i = 0; i < shift.length; i++) whole[i] = whole[i]! + shift[i]!;
+      const smooth = normals(part, pick, whole), n = pick.vertices.length;
       const slots = w.as && SLOTS.map((s, i) => { const to = w.as![s]; return to ? SLOTS.indexOf(to) : i; });
       for (let i = 0; i < n; i++) {
         const v = pick.vertices[i]!, o = base + i, m = part.weld[v]! * 3;

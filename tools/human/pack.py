@@ -14,6 +14,7 @@ import numpy as np
 from PIL import Image
 
 import shapes
+import stack
 from levels import Part
 from morphs import MORPHS
 from piece import SLOTS
@@ -108,6 +109,9 @@ def write(garments: dict[str, tuple[Part, np.ndarray | None]], skins: tuple[dict
         place[name] = (len(layers) - 1, x / LAYER, y / LAYER, size / LAYER)
 
     parts = {**{k: (p, None) for k, p in skin_parts.items()}, **garments}
+    over = stack.covers({k: p for k, (p, _) in parts.items()})
+    for name, above in over.items():
+        stack.mark(parts[name][0], above)
     order = {name: _reorder(p) for name, (p, _) in parts.items()}
     everything = np.concatenate([p.data['x'][:, order[name]] for name, (p, _) in parts.items()], 1).astype(np.float64)
     mean = everything.mean(0)
@@ -156,7 +160,7 @@ def write(garments: dict[str, tuple[Part, np.ndarray | None]], skins: tuple[dict
                  'uv': body.add(np.round(uv / uv_scale), 2), 'uvScale': float(uv_scale), 'weld': body.add(weld, 2), 'joint': body.add(joints, 1 if joints.max() * 2 < 256 else 2), 'weight': body.add(q, 2),
                  'tone': body.add(np.round(np.stack([np.clip(p.data['shade'][o] * 0.8, 0, 1) * 255, np.clip(p.data['blush'][o], 0, 1) * 255, p.slot[o]], 1)), 2), 'level': []}
         for i, (t, z) in enumerate(zip(p.levels, p.zones)):
-            zones = [[int(k), int((z == k).sum())] for k in np.unique(z)] if len(z) else []
+            zones = [[int(k) & 15, int(k) >> 4, int((z == k).sum())] for k in np.unique(z)] if len(z) else []
             entry['level'].append({'index': body.add(inverse[t].reshape(-1, 1), 2) if len(t) else None, 'zones': zones})
             total[i] += len(t)
         if 'morph' in p.data:
@@ -166,6 +170,11 @@ def write(garments: dict[str, tuple[Part, np.ndarray | None]], skins: tuple[dict
                 top = np.abs(a).max()
                 if top > 0.0004:
                     entry['morph'].append([i, float(top / 127), body.add(np.round(a / top * 127), 2)])
+        entry['under'] = []
+        for cover in over.get(name, []):
+            a = cover.shift[o]
+            top = np.abs(a).max()
+            entry['under'].append([cover.outer, float(top / 127), body.add(np.round(a / top * 127), 2) if top > 0.0005 else None])
         table[name] = entry
     head = {'position': POSITION, 'components': COMPONENTS, 'shapes': ['/'.join(s) for s in shapes.SHAPES], 'coefficients': np.round(c, 7).tolist(), 'joints': np.round(shapes.all_shapes()[1], 5).reshape(18, -1).tolist(),
             'bind': [np.round(shapes.BIND[b], 7).ravel().tolist() for b, _ in shapes.BONES], 'morphs': list(MORPHS), 'layers': len(layers), 'strands': STRANDS, 'plain': PLAIN, 'parts': table}

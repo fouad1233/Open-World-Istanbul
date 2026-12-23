@@ -53,9 +53,9 @@ def knit_vest(sex: str) -> Piece:
     d = dummy(sex)
     f = d.fine()
     neck = np.minimum(neckline(d, f.x, -0.05, -0.012, -0.045), open_front(d, f.x, d.shoulder - 0.17, 0.33, 0))
-    s = torso(d, hem=d.hip + 0.0, sleeve=0.13, neck=neck, span=0.85,
+    s = torso(d, hem=d.hip + 0.0, sleeve=0.03, neck=neck, span=0.85,
               ease=lambda y: curve(y, (d.hip, 0.026), (d.hip + 0.06, 0.036), (d.waist, 0.037), (d.shoulder - 0.15, 0.024), (d.shoulder, 0.015), (d.neck, 0.012)),
-              arm_ease=lambda k: 0 * k + 0.024)
+              arm_ease=lambda k: 0 * k + 0.012)
     s = sew(d, s, length=0.015, girth=0.02, arm=0.0, bend=1e-7, gap=0.02, band=0.045, rounds=3)
     for loop in s.loops():
         n, out = s.rim(loop, 8)
@@ -71,9 +71,9 @@ def safety_vest(sex: str) -> Piece:
     d = dummy(sex)
     f = d.fine()
     neck = np.minimum(neckline(d, f.x, -0.05, -0.02, -0.05), open_front(d, f.x, d.shoulder - 0.12, 0.4, 0))
-    s = torso(d, hem=d.hip - 0.03, sleeve=0.1, neck=neck, span=1.0,
+    s = torso(d, hem=d.hip - 0.03, sleeve=0.02, neck=neck, span=1.0,
               ease=lambda y: curve(y, (d.hip, 0.034), (d.waist, 0.04), (d.shoulder - 0.15, 0.03), (d.shoulder, 0.017), (d.neck, 0.014)),
-              arm_ease=lambda k: 0 * k + 0.028)
+              arm_ease=lambda k: 0 * k + 0.014)
     s = sew(d, s, length=0.0, girth=0.0, arm=0.0, bend=1e-7, gap=0.022, rounds=2)
     return hems(s, thick=0.003).set(slice(None), slot='accent')
 

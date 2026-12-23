@@ -7,7 +7,7 @@ import mesh
 from bake import Texels, encode, grow
 from garments.head import head as skull
 from garments.head import noise
-from levels import Part
+from levels import Part, weld
 from piece import Piece, smoothstep
 
 SIZE = 1024
@@ -61,7 +61,7 @@ def layers(part: Part, s: Piece, eyes: Piece) -> tuple[np.ndarray, np.ndarray, n
     upper = meet + 0.0068 * edge ** 0.75 - 0.0012 * _bump(side, 0.0035)
     lower = meet - 0.0088 * edge ** 0.6
     inside = np.minimum(upper - y, y - lower)
-    lips = smoothstep(-0.0008, 0.0012, inside) * front * (z < -0.0)
+    lips = smoothstep(-0.0008, 0.0012, inside) * front * (z < 0) * (side < 0.0262)
     lip_line = _bump(y - meet, 0.0011) * (side < 0.027) * front
 
     # Lash line: where skin touches the eyeball.
@@ -88,14 +88,14 @@ def layers(part: Part, s: Piece, eyes: Piece) -> tuple[np.ndarray, np.ndarray, n
 
     scalp = smoothstep(-0.003, 0.012, h.scalp_field(tx.x)) * (0.86 + 0.14 * np.clip(noise(tx.x, 0.0014, 6) * 1.8, -1, 1))
 
-    seen = np.clip((tx.pick(s.v['shade']) - 0.25) / 0.75, 0, 1)
+    seen = np.clip((tx.pick(s.v['shade'][part.source]) - 0.25) / 0.75, 0, 1)
     shade = 0.42 + 0.58 * smoothstep(0.0, 0.8, seen)
     shade *= 1 + 0.035 * noise(tx.x, 0.02, 2) + 0.03 * noise(tx.x, 0.004, 3)
     shade *= (1 - 0.6 * lip_line) * (1 - 0.72 * upper_lid) * (1 - 0.35 * lid)
     # Nostrils
     shade *= 1 - 0.75 * _bump(np.linalg.norm((m - [0.0075, -0.0455, -0.026]) * [1, 1.3, 0.7], axis=1), 0.0042)
 
-    fine = s.normals()
+    fine = mesh.normals(s.x, s.t, weld(s.x, np.zeros(len(s.x))))
     d, i = cKDTree(s.x).query(tx.x, k=6, workers=2)
     w = np.exp(-(d / (0.002 + d[:, :1])) ** 2) * np.clip(np.einsum('nkc,nc->nk', fine[i], tx.n), 0, 1) + 1e-9
     base = tx.tangent(((w / w.sum(1, keepdims=True))[..., None] * fine[i]).sum(1))
