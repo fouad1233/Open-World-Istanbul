@@ -18,8 +18,10 @@ export interface FarSurface {
   tintHeight: number;
 }
 
-/** Nodes are at least this far above or below the sea, so the coarse coast neither floods streets nor lifts the sea bed. */
-const LAND = 1.2, BED = -1.8;
+/** Nodes away from the coast are at least this far above or below the sea. */
+const SHORE = 1.8;
+/** Metres around a node in which land and sea are weighed. Wider than one square, or the coast becomes a staircase. */
+const REACH = 36;
 
 export function farSurface(far: Pick<FarData, 'heights' | 'ground'>): FarSurface {
   const { heights: h, ground: g } = far, { cell } = h;
@@ -29,14 +31,25 @@ export function farSurface(far: Pick<FarData, 'heights' | 'ground'>): FarSurface
   const heights = new Float32Array(width * height), sea = groundIndex('sea');
   for (let j = 0, k = 0; j < height; j++) for (let i = 0; i < width; i++, k++) {
     const wx = x + i * cell, wz = z + j * cell;
-    const y = bilinear(h, wx, wz);
-    const at = Math.min(g.height - 1, Math.max(0, Math.floor((wz - g.z) / g.cell))) * g.width + Math.min(g.width - 1, Math.max(0, Math.floor((wx - g.x) / g.cell)));
-    heights[k] = g.data[at] === sea ? Math.min(y, BED) : Math.max(y, LAND);
+    const y = bilinear(h, wx, wz), land = landShare(g, sea, wx, wz);
+    // Along the coast the height is the distance to it: the zero line of a coarse square then runs where the fine raster has it.
+    heights[k] = land === 1 ? Math.max(y, SHORE) : land === 0 ? Math.min(y, -SHORE) : (land * 2 - 1) * SHORE;
   }
   return {
     cell, x, z, width, height, heights, normals: gridNormals(heights, width, height, cell, 0),
     tint: paintClasses(g.data, g.width, g.height, 2, (l) => l.far), tintWidth: Math.ceil(g.width / 2), tintHeight: Math.ceil(g.height / 2),
   };
+}
+
+/** Share of land in a square of 2 x REACH metres, 0..1. */
+function landShare(g: FarData['ground'], sea: number, x: number, z: number): number {
+  const gx = (x - g.x) / g.cell, gz = (z - g.z) / g.cell, r = Math.round(REACH / g.cell);
+  let land = 0;
+  for (let j = Math.round(gz) - r; j < Math.round(gz) + r; j++) {
+    const row = Math.min(g.height - 1, Math.max(0, j)) * g.width;
+    for (let i = Math.round(gx) - r; i < Math.round(gx) + r; i++) if (g.data[row + Math.min(g.width - 1, Math.max(0, i))] !== sea) land++;
+  }
+  return land / (4 * r * r);
 }
 
 function bilinear(g: FarData['heights'], x: number, z: number): number {

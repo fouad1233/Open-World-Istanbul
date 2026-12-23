@@ -126,9 +126,21 @@ describe('far surface', () => {
     const s = farSurface(far);
     expect([s.x % TILE_SIZE, s.z % TILE_SIZE, ((s.width - 1) * cell) % TILE_SIZE, ((s.height - 1) * cell) % TILE_SIZE].map(Math.abs)).toEqual([0, 0, 0, 0]);
     for (let i = 0; i < s.width; i++) {
-      const y = s.heights[5 * s.width + i], land = s.x + i * cell >= 100;
-      if (land) expect(y).toBeGreaterThanOrEqual(1);
-      else expect(y).toBeLessThanOrEqual(-1.5);
+      const y = s.heights[5 * s.width + i], fromCoast = s.x + i * cell - 100;
+      expect(Math.sign(y) === Math.sign(fromCoast) || Math.abs(fromCoast) < 8).toBe(true);
+      if (Math.abs(fromCoast) > 48) expect(Math.abs(y)).toBeGreaterThan(1.79);
+    }
+  });
+
+  it('draws a slanting coast as a line, not as a staircase', () => {
+    const cell = 32, size = 80, coast = (z: number): number => 900 + z * 0.37;
+    const s = farSurface({
+      heights: { x: 0, z: 0, cell, width: size + 1, height: size + 1, data: new Float32Array((size + 1) ** 2).fill(4) },
+      ground: { x: 0, z: 0, cell: 8, width: size * 4, height: size * 4, data: Uint8Array.from({ length: (size * 4) ** 2 }, (_, i) => groundIndex((i % (size * 4)) * 8 + 4 < coast(Math.floor(i / (size * 4)) * 8 + 4) ? 'sea' : 'grass')) },
+    });
+    for (let j = 2; j < size - 2; j++) for (let i = 1; i < size - 1; i++) {
+      const a = s.heights[j * s.width + i - 1], b = s.heights[j * s.width + i];
+      if (a < 0 && b >= 0) expect(Math.abs((i - 1 + a / (a - b)) * cell - coast(j * cell))).toBeLessThan(6);
     }
   });
 });
