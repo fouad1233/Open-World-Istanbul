@@ -1,6 +1,6 @@
 import type { InteriorPainting, InteriorScene, InteriorView } from '@contracts/ext/interiors.ts';
 import { SeededRng } from '@core/math/index.ts';
-import { bridge, degrees, elevation, galataTower, GREENS, LEAD, maidensTower, mosque, ROOFS, skyscraper, slope, WALLS, WHITE, type Eye } from './city-parts.ts';
+import { avenue, bridge, degrees, elevation, galataTower, GREENS, LEAD, maidensTower, mosque, ROOFS, skyscraper, slope, WALLS, WHITE, type Eye } from './city-parts.ts';
 import { hex, hills, shadeOf, Strip, wave, type Rgb } from './strip.ts';
 
 const FAR = { width: 4096, height: 512, left: -100, right: 100, bottom: -7, top: 13 };
@@ -97,14 +97,24 @@ const SCENES: Record<Exclude<InteriorScene, 'none'>, (view: InteriorView, rng: S
     const eye: Eye = { height, stretch: 1.25 }, s = new Strip({ ...FAR, bottom: -16, top: 14, height: 768 }), at = (c: number): number => turn(c, headingDeg);
     s.at(12).ridge(-16, (u) => elevation(eye, 12, 150 + 120 * hills(u / 13, 41)), (u, v, x, y) => shadeOf(hex('#7b868c'), 0.88 + ((x * 5 + y * 11) % 7) * 0.02));
     slope(s, eye, { from: -100, to: 100, near: 3.4, far: 8, green: 0.2, floors: [4, 11], rows: 40, ground: (u, t) => 20 + t * (90 + 90 * hills(u / 11, 43)) }, 'asia');
-    slope(s, eye, { from: -100, to: 100, near: 0.9, far: 2.6, green: 0.18, floors: [5, 12], rows: 40, ground: (u, t) => 85 + t * 15 }, 'levent');
+    // To the south-east the land falls to the Bosphorus; the ribbon of water carries the bridge.
+    const strait = (u: number): number => Math.max(0, 1 - ((u - at(122)) / 26) ** 4);
+    s.at(3).rect(at(92), elevation(eye, 2.4, 0), at(152), elevation(eye, 3.4, 22), hex('#6f97ad'));
+    slope(s, eye, { from: -100, to: 100, near: 0.9, far: 2.6, green: 0.18, floors: [5, 12], rows: 40, ground: (u, t) => 85 + t * (15 - 95 * strait(u)) }, 'levent');
     bridge(s, eye, at(118), at(131), 3.6);
+    avenue(s, eye, rng, at(158), 0.42, 5, 85);
     const glass = ['#5f7f93', '#6d8ea3', '#4b6474', '#8397a3', '#54707a', '#39505e'].map(hex);
     const place = (from: number, to: number, km: number, count: number, tall: readonly [number, number]): void => {
       for (let i = 0; i < count; i++) skyscraper(s, eye, rng, from + ((to - from) * (i + rng.range(0.1, 0.9))) / count, km * rng.range(0.85, 1.15), 95, rng.range(tall[0], tall[1]), rng.range(28, 46), rng.pick(glass));
     };
+    // From far to near: the business quarters along the avenue, then the neighbours.
+    place(at(60), at(230), 3.1, 34, [60, 150]);
     place(at(178), at(208), 2.4, 11, [90, 210]);
+    place(at(132), at(178), 1.9, 13, [90, 220]);
     place(at(20), at(75), 1.5, 8, [80, 190]);
+    place(at(76), at(112), 1.3, 6, [100, 215]);
+    place(at(140), at(154), 0.95, 2, [120, 225]);
+    place(at(166), at(182), 0.8, 2, [130, 240]);
     place(at(205), at(250), 0.62, 5, [110, 236]);
     place(at(100), at(112), 0.5, 1, [150, 171]);
     return { far: s, near: null, nearShape: null, ground: 'city' };

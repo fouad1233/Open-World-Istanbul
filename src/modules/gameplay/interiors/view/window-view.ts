@@ -84,7 +84,7 @@ export class WindowView {
       const lamp = mix(mix(WARM, COOL, smoothstep(0.2, 0.45, info.b)), RED, smoothstep(0.6, 0.85, info.b));
       // At sunset the panes of the other shore throw the sun back.
       const blaze = sunColor.mul(facing.pow(3)).mul(smoothstep(0.22, 0.04, sunDirection.y)).mul(info.r).mul(night.oneMinus()).mul(0.8);
-      return paint.rgb.mul(sun.add(ambient)).add(lamp.mul(info.r.pow(1.4)).mul(smoothstep(0.35, 0.95, night)).mul(0.62)).add(blaze) as Node<'vec3'>;
+      return paint.rgb.mul(sun.add(ambient)).add(lamp.mul(info.r.pow(1.4)).mul(smoothstep(0.3, 0.8, night)).mul(1.5)).add(blaze) as Node<'vec3'>;
     };
 
     return Fn(() => {

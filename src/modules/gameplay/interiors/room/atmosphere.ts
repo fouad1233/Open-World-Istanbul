@@ -7,7 +7,7 @@ import { rainOnGlass } from '../view/room-glass.ts';
 /** Everything of the room is closer; the city 600 m below is not. */
 const FAR = 160;
 /** Share of the sky light that reaches a room by reflection. Its windows add their own lamps. */
-const INDOOR = 0.34, INDOOR_NIGHT = 0.5;
+const INDOOR = 0.46, INDOOR_NIGHT = 0.5;
 
 type Sky = Scene & { fogNode: Node | null };
 

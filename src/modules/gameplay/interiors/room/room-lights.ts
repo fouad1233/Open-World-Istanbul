@@ -15,7 +15,7 @@ export interface Lamp {
 }
 
 /** Light that a window lets in at noon, warmed by floor and walls. */
-const DAYLIGHT = 4;
+const DAYLIGHT = 5.5;
 
 /**
  * Lamps of a room. They go through the `lights` service, which keeps the number of real lights constant; without it

@@ -50,6 +50,8 @@ export function slope(s: Strip, eye: Eye, p: Slope, seed: string): void {
         if (rng.chance(0.72)) s.rect(u, top, u + w, elevation(eye, km, g + h + 2.6), shadeOf(rng.pick(ROOFS), rng.range(0.8, 1.1)));
         windows(s, rng, u, foot, w, top, wall);
       }
+      // Street lamps between the houses: at night they draw the lanes.
+      if (rng.chance(0.3)) s.rect(u, foot, u, foot, WHITE, 255, rng.chance(0.12) ? 100 : 0);
       u += w * rng.range(0.82, 1.25);
     }
   }
@@ -104,6 +106,18 @@ export function bridge(s: Strip, eye: Eye, u0: number, u1: number, km: number): 
   for (const u of [u0, u1]) s.rect(u - w / 2, el(0), u + w / 2, el(165), metal, 120, 230).rect(u - w / 2, el(163), u + w / 2, el(168), metal, 255, 255);
 }
 
+/** Wide avenue that runs away from the eye towards a direction, with lamps and the lights of the evening traffic. */
+export function avenue(s: Strip, eye: Eye, rng: SeededRng, u: number, from: number, to: number, ground: number): void {
+  const asphalt = hex('#6d6e70');
+  for (let km = to; km > from; km *= 0.985) {
+    const next = km * 0.985, bend = (k: number): number => u + Math.sin(k * 2.1) * 5, v = (k: number): number => elevation(eye, k, ground + 8), w = degrees(km, 24), v0 = v(next), v1 = v(km), x = bend(km);
+    s.at(km).rect(x - w, v0, x + w, v1, asphalt, 26);
+    // Two carriageways: tail lamps on the right, head lamps on the left.
+    for (let i = 0; i < 3; i++) s.rect(x + w * rng.range(0.15, 0.85), v0, x + w * 0.15, v0, hex('#8d3a34'), rng.chance(0.5) ? 220 : 0, 240).rect(x - w * rng.range(0.15, 0.85), v0, x - w * 0.15, v0, WHITE, rng.chance(0.4) ? 220 : 0, 110);
+    s.rect(x - w * 1.1, v0, x - w * 1.1, v0, WHITE, 255).rect(x + w * 1.1, v0, x + w * 1.1, v0, WHITE, 255);
+  }
+}
+
 /** Maiden's Tower on its rock. */
 export function maidensTower(s: Strip, eye: Eye, u: number, km: number): void {
   s.at(km);
@@ -123,8 +137,11 @@ export function galataTower(s: Strip, eye: Eye, u: number, km: number, ground: n
 /** Office tower: glass grid, lit offices, red lamp on the roof. */
 export function skyscraper(s: Strip, eye: Eye, rng: SeededRng, u: number, km: number, ground: number, h: number, width: number, tone: Rgb): void {
   s.at(km);
-  const el = (y: number): number => elevation(eye, km, ground + y), w = degrees(km, width);
+  const el = (y: number): number => elevation(eye, km, ground + y), w = degrees(km, width), crown = rng.next();
   s.rect(u - w / 2, el(-120), u + w / 2, el(h), tone).rect(u + w * 0.22, el(-120), u + w / 2, el(h), shadeOf(tone, 0.72));
+  // Flat roof, slanted glass, or a narrower block on top with a lit band.
+  if (crown > 0.66) s.polygon([[u - w / 2, el(h)], [u + w / 2, el(h)], [u + w / 2, el(h + width * 0.55)]], shadeOf(tone, 0.88));
+  else if (crown > 0.3) s.rect(u - w * 0.3, el(h), u + w * 0.3, el(h + 14), shadeOf(tone, 0.85)).rect(u - w / 2, el(h - 3), u + w / 2, el(h), WHITE, 190, crown > 0.5 ? 110 : 0);
   const py = (s.frame.top - s.frame.bottom) / s.frame.height, floor = Math.max(py * 1.01, el(8) - el(4)), px = (s.frame.right - s.frame.left) / s.frame.width;
   for (let v = el(-110); v < el(h - 6); v += floor * 1.6) {
     const busy = rng.chance(0.55);
