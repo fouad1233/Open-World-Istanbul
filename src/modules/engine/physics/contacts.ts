@@ -1,5 +1,6 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import type { ContactEvent, EntityRef, Point3, Vec3 } from '@contracts';
+import type { RunOver } from './run-over.ts';
 
 /** A contact is reported when it changes the speed of the body by this many m/s within one step: hits, not resting. */
 const HIT_SPEED = 0.4;
@@ -22,10 +23,12 @@ export class ContactHub {
   readonly #hits = new Map<string, Hit>();
   readonly #ownerOf: (collider: RAPIER.Collider) => EntityRef | null;
   readonly #report: (error: unknown) => void;
+  readonly #runOver: RunOver;
   #point: Point3 = { x: 0, y: 0, z: 0 };
 
-  constructor(ownerOf: (collider: RAPIER.Collider) => EntityRef | null, report: (error: unknown) => void) {
+  constructor(ownerOf: (collider: RAPIER.Collider) => EntityRef | null, runOver: RunOver, report: (error: unknown) => void) {
     this.#ownerOf = ownerOf;
+    this.#runOver = runOver;
     this.#report = report;
   }
 
@@ -49,7 +52,7 @@ export class ContactHub {
   }
 
   /** Reads the events of the step that just ended, then calls the handlers; those may add and remove bodies. */
-  dispatch(world: RAPIER.World, dt: number): void {
+  dispatch(world: RAPIER.World, dt: number, isVehicle: (c: RAPIER.Collider) => boolean): void {
     if (!this.#handlers.size) {
       this.#queue.clear();
       return;
@@ -57,6 +60,10 @@ export class ContactHub {
     this.#queue.drainContactForceEvents((e) => {
       const c1 = world.getCollider(e.collider1()), c2 = world.getCollider(e.collider2());
       if (c1 && c2) this.#add(world, c1, c2, e.totalForceMagnitude() * dt);
+    });
+    this.#queue.drainCollisionEvents((h1, h2, started) => {
+      const c1 = world.getCollider(h1), c2 = world.getCollider(h2), hit = started && c1 && c2 ? this.#runOver.hit(world, c1, c2, isVehicle) : null;
+      if (hit) this.#hits.set(`run-over ${h1} ${h2}`, { a: c1, b: c2, impulse: hit.impulse, peak: hit.impulse, x: hit.point[0], y: hit.point[1], z: hit.point[2] });
     });
     if (!this.#hits.size) return;
     const events = [...this.#hits.values()].map((h): ContactEvent => {

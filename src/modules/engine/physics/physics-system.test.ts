@@ -227,6 +227,41 @@ describe('contacts', () => {
   });
 });
 
+describe('vehicles and walking people', () => {
+  /** A person at the origin, 0.3 m wide; the car comes from the west. */
+  const setup = (speed: number, kinematicCar: boolean, walk = 0): { events: ContactEvent[]; car: EntityRef; person: EntityRef; carBody: RAPIER.RigidBody } => {
+    const car = entity(), person = entity('npc'), events: ContactEvent[] = [];
+    const personBody = p.createBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(0, 0, 0), [{ shape: 'cylinder', center: [0, 0.9, 0], radius: 0.3, halfHeight: 0.9 }], { layer: 'character', owner: person });
+    const desc = (kinematicCar ? RAPIER.RigidBodyDesc.kinematicPositionBased() : RAPIER.RigidBodyDesc.dynamic().setGravityScale(0).setAdditionalMass(1300)).setTranslation(-6, 0.7, 0).setLinvel(speed, 0, 0);
+    const carBody = p.createBody(desc, [box(2.2, 0.6, 0.9)], { layer: 'vehicle', owner: car });
+    p.onContact((c) => events.push(c));
+    for (let i = 1; i <= 90; i++) {
+      if (kinematicCar) carBody.setNextKinematicTranslation({ x: -6 + (speed * i) / 60, y: 0.7, z: 0 });
+      personBody.setNextKinematicTranslation({ x: (walk * i) / 60, y: 0, z: 0 });
+      p.step(DT);
+    }
+    return { events, car, person, carBody };
+  };
+
+  for (const kinematic of [false, true]) {
+    it(`a fast ${kinematic ? 'traffic' : 'player'} car hits once and keeps its speed`, () => {
+      const { events, car, person, carBody } = setup(14, kinematic);
+      expect(events).toHaveLength(1);
+      expect(new Set([events[0]!.a, events[0]!.b])).toEqual(new Set([car, person]));
+      expect(events[0]!.impulse).toBeCloseTo(14 * 80, 0);
+      expect(carBody.linvel().x).toBeCloseTo(14, 1);
+    });
+  }
+
+  it('a crawling car is stopped, and people who run into a parked car hurt nobody', () => {
+    expect(setup(1.9, false, -1).carBody.linvel().x).toBeLessThan(0.1);
+    const parked = setup(0, false, -6);
+    expect(parked.events).toHaveLength(0);
+    expect(parked.carBody.translation().x).toBeCloseTo(-6, 3);
+    expect(setup(8, true, 6).events[0]!.impulse).toBeCloseTo(2 * 80, 0);
+  });
+});
+
 describe('safety net', () => {
   const ground = (ready: () => boolean): GroundInfo => ({ surfaceHeight: () => 20, groundHeight: () => 20, isWater: () => false, waterDepth: () => 0, isReady: ready });
 

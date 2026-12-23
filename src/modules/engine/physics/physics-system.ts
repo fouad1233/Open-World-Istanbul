@@ -2,6 +2,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import type { ColliderShape, ContactEvent, EntityRef, Logger, PhysicsLayer, PhysicsService, Point3, RayHit, RayOptions, Unsubscribe, Vec3 } from '@contracts';
 import { ContactHub } from './contacts.ts';
 import { layerGroups, layerOfGroups, queryGroups } from './layers.ts';
+import { RunOver } from './run-over.ts';
 import { SafetyNet, type GroundInfo, type NetBody } from './safety-net.ts';
 import { shapeDesc, staticDescs } from './shapes.ts';
 
@@ -31,6 +32,7 @@ export class PhysicsSystem implements PhysicsService {
   /** Same records as an array for the safety net, which walks a few per step. */
   #list: BodyRecord[] = [];
   readonly #bodiesOf = new Map<EntityRef, RAPIER.RigidBody[]>();
+  readonly #runOver = new RunOver();
   readonly #contacts: ContactHub;
   readonly #net: SafetyNet;
   readonly #ray = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
@@ -41,7 +43,7 @@ export class PhysicsSystem implements PhysicsService {
 
   constructor(log: Logger) {
     this.#log = log;
-    this.#contacts = new ContactHub((c) => this.ownerOf(c), (error) => log.error('contact handler failed:', error));
+    this.#contacts = new ContactHub((c) => this.ownerOf(c), this.#runOver, (error) => log.error('contact handler failed:', error));
     this.#net = new SafetyNet((body, at) => this.#hasFloor(body, at));
   }
 
@@ -96,6 +98,7 @@ export class PhysicsSystem implements PhysicsService {
     else if (spread) body.setAdditionalMass(spread, false);
     body.recomputeMassPropertiesFromColliders();
     this.#contacts.watch(body, 1 / 60);
+    if (opts.layer === 'character') for (let i = 0; i < body.numColliders(); i++) this.#runOver.watch(body.collider(i));
 
     const { x, y, z } = body.translation();
     const record: BodyRecord = { body, owner: opts.owner ?? null, layer: opts.layer, underground: false, home: { x, y, z }, waiting: false };
@@ -206,7 +209,7 @@ export class PhysicsSystem implements PhysicsService {
     this.#stale = false;
     const dt = this.world.timestep;
     this.world.timestep = 0;
-    this.world.step();
+    this.world.step(undefined, this.#runOver.hooks);
     this.world.timestep = dt;
   }
 
@@ -221,11 +224,12 @@ export class PhysicsSystem implements PhysicsService {
   step(dt: number, ground?: GroundInfo): void {
     const t = performance.now();
     this.world.timestep = dt;
-    this.world.step(this.#contacts.queue);
+    this.#runOver.prepare(this.#list);
+    this.world.step(this.#contacts.queue, this.#runOver.hooks);
     this.#stale = false;
     this.#net.check(this.#list, ground);
     this.stepMs += (performance.now() - t - this.stepMs) * 0.05;
-    this.#contacts.dispatch(this.world, dt);
+    this.#contacts.dispatch(this.world, dt, (c) => this.layerOf(c) === 'vehicle');
   }
 
   dispose(): void {

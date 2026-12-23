@@ -8,6 +8,7 @@ flowchart TB
   V[vehicles, characters, props] -->|"createBody(desc, shapes, { layer, owner })"| PS[physics-system.ts] --> W
   L[layers.ts<br/>who touches whom] --> PS
   W -->|force events| C[contacts.ts<br/>one event per pair and step] --> H[onContact handlers]
+  W -->|first touch| RO[run-over.ts<br/>vehicle against person] --> C
   W --> N[safety-net.ts<br/>fell through the world?] -->|back on the ground| W
   Q["raycast · overlapSphere"] --> W
   W --> D[debug-overlay.ts]
@@ -36,8 +37,10 @@ Wheel rays and character controllers must ignore the terrain too: give them `gro
 - A `mesh` on a dynamic body becomes its convex hull; on fixed and kinematic bodies it stays a mesh.
 - **Contacts** are hits, not touching: reported when a body changes its speed by more than 0.4 m/s within one step. `impulse`
   (N·s) divided by the mass is that change of speed. If only one side is an entity it is always `a`.
-- Kinematic bodies push with infinite mass: a dynamic car stops dead at a kinematic pedestrian. Switch people to a dynamic body, or
-  to a layer that does not touch cars, before the hit.
+- **Run over:** walking people are kinematic bodies on the `character` layer. A vehicle faster than 2 m/s drives through them, keeps its
+  speed, and handlers get one contact with the impulse the person receives (80 kg × closing speed of the vehicle). That works for
+  player cars (dynamic) and for traffic (kinematic, moved with `setNextKinematicTranslation`). A slowly rolling car is stopped by people;
+  a standing one cannot be pushed by them. After the hit switch the person to a dynamic body (ragdoll) on layer `prop` or `character`.
 - Rays see colliders at once, also while the game is paused and before the first step (a step of zero seconds runs in between).
   `ignore` leaves out all bodies of an entity.
 - **Safety net:** a dynamic body that falls faster than 2 m/s, is more than 4 m below the ground and has nothing under it goes back
@@ -49,6 +52,7 @@ Wheel rays and character controllers must ignore the terrain too: give them `gro
 | `shapes.ts` | `ColliderShape` → Rapier, compounds, heightfield layout |
 | `layers.ts` | collision table and bit masks |
 | `contacts.ts` | force events → `ContactEvent` |
+| `run-over.ts` | vehicles and walking people |
 | `safety-net.ts` | rescue of lost bodies |
 | `debug-overlay.ts` | wireframe near the camera |
 
