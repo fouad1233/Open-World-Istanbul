@@ -50,6 +50,23 @@ export class Soup {
     this.tri(a, b, c);
     this.tri(a, c, d);
   }
+
+  /** Copy with equal corners joined and collapsed triangles left out. */
+  welded(perMetre: number): { positions: Float32Array; indices: Uint32Array } {
+    const welder = new Welder();
+    const positions = new Float32Array(welder.run(this.positions, this.vertexCount, perMetre) * 3);
+    for (let i = this.vertexCount - 1; i >= 0; i--) for (let k = 0; k < 3; k++) positions[welder.ids[i]! * 3 + k] = this.positions[i * 3 + k]!;
+    const indices = new Uint32Array(this.indexCount);
+    let n = 0;
+    for (let i = 0; i < this.indexCount; i += 3) {
+      const a = welder.ids[this.indices[i]!]!, b = welder.ids[this.indices[i + 1]!]!, c = welder.ids[this.indices[i + 2]!]!;
+      if (a === b || b === c || c === a) continue;
+      indices[n++] = a;
+      indices[n++] = b;
+      indices[n++] = c;
+    }
+    return { positions, indices: indices.slice(0, n) };
+  }
 }
 
 export function grown<T extends Float32Array | Float64Array | Uint32Array | Int32Array>(old: T, size: number): T {

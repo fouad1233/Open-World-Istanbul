@@ -25,10 +25,10 @@ export function wall(p: Pen, length: number, h: number, thickness: number, openi
       for (let i = 0; i < tris.length; i += 3) p.triangle(ids[tris[i]!]!, ids[tris[i + 1]!]!, ids[tris[i + 2]!]!);
       for (const ring of outlines) {
         const s = p.soup.start();
-        const at = (q: Vec2, z: number): number => s.point(length / 2 - q[0], q[1], z);
+        for (const [x, y] of ring) for (const z of [0, reveal]) s.point(length / 2 - x, y, z);
         for (let i = 0; i < ring.length; i++) {
-          const a = ring[i]!, b = ring[(i + 1) % ring.length]!;
-          s.quad(at(b, 0), at(a, 0), at(a, reveal), at(b, reveal));
+          const a = i * 2, b = ((i + 1) % ring.length) * 2;
+          s.quad(a, b, b + 1, a + 1);
         }
         p.facets(CREASE_COS);
       }
@@ -96,12 +96,12 @@ export function arch(p: Pen, w: number, h: number, depth: number, opts: ArchOpti
       for (let i = 0; i < tris.length; i += 3) p.triangle(ids[tris[i]!]!, ids[tris[i + (side > 0 ? 1 : 2)]!]!, ids[tris[i + (side > 0 ? 2 : 1)]!]!);
     }
     const s = p.soup.start();
-    for (let i = 0; i < curve.length - 1; i++) {
-      const a = curve[i]!, b = curve[i + 1]!;
-      const A = s.point(a[0], a[1], z), B = s.point(a[0], a[1], -z), C = s.point(b[0], b[1], -z), D = s.point(b[0], b[1], z);
-      s.tri(A, C, B);
-      s.tri(A, D, C);
-    }
+    curve.forEach(([x, y], i) => {
+      const back = s.point(x, y, z), front = s.point(x, y, -z);
+      if (i === 0) return;
+      s.tri(back - 2, front, front - 2);
+      s.tri(back - 2, back, front);
+    });
     p.facets(CREASE_COS);
     quad(p, [W, 0, z], [W, 0, -z], [W, H, -z], [W, H, z]);
     quad(p, [-W, 0, -z], [-W, 0, z], [-W, H, z], [-W, H, -z]);

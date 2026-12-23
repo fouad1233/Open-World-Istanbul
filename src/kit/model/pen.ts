@@ -48,7 +48,7 @@ export class Pen {
   /** Current node -> model root, for colliders, lights and anchors. */
   toRoot: Mat = identity();
   /** Triangles drawn inside `solid`, as corners in model space. */
-  capture: number[] | null = null;
+  capture: Soup | null = null;
   node: NodeDraft;
 
   readonly #creaser = new Creaser();
@@ -225,12 +225,13 @@ export class Pen {
     return (this.#buffer = buf);
   }
 
-  #record(out: number[], p: Float32Array, a: number, b: number, c: number): void {
+  #record(out: Soup, p: Float32Array, a: number, b: number, c: number): void {
     const m = this.toRoot;
     for (let k = 0; k < 3; k++) {
       const o = (k === 0 ? a : k === 1 ? b : c) * 3, x = p[o]!, y = p[o + 1]!, z = p[o + 2]!;
-      out.push(m[0]! * x + m[3]! * y + m[6]! * z + m[9]!, m[1]! * x + m[4]! * y + m[7]! * z + m[10]!, m[2]! * x + m[5]! * y + m[8]! * z + m[11]!);
+      out.point(m[0]! * x + m[3]! * y + m[6]! * z + m[9]!, m[1]! * x + m[4]! * y + m[7]! * z + m[10]!, m[2]! * x + m[5]! * y + m[8]! * z + m[11]!);
     }
+    out.tri(out.vertexCount - 3, out.vertexCount - 2, out.vertexCount - 1);
   }
 
   /* ------------------------------------------------------------ doubts */

@@ -2,21 +2,27 @@
 import type { Vec2, Vec3 } from '@contracts';
 import { ModelError } from './errors.ts';
 import { crossingEdges, triangulate } from './geometry2d.ts';
-import { cross, dist, dot, newell, normalize } from './helpers.ts';
+import { cross, dot, newell, normalize } from './helpers.ts';
 import { CREASE_COS, FLAT, type Pen } from './pen.ts';
 
 /** Counter-clockwise seen from the front. */
 export function quad(p: Pen, a: Vec3, b: Vec3, c: Vec3, d: Vec3): void {
-  const n = newell([a, b, c, d]);
-  if (!n) {
-    if (Number.isNaN(a[0] + a[1] + a[2] + b[0] + b[1] + b[2] + c[0] + c[1] + c[2] + d[0] + d[1] + d[2])) throw new ModelError('a corner is not a number');
-    return;
-  }
-  const ab = dist(a, b), cd = dist(d, c);
-  const w = Math.max(ab, cd), h = Math.max(dist(a, d), dist(b, c));
-  const [nx, ny, nz] = n;
-  const A = p.vertex(a[0], a[1], a[2], nx, ny, nz, 0, 0), B = p.vertex(b[0], b[1], b[2], nx, ny, nz, w, 0);
-  const C = p.vertex(c[0], c[1], c[2], nx, ny, nz, w, h), D = p.vertex(d[0], d[1], d[2], nx, ny, nz, 0, h);
+  quadOf(p, a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], d[0], d[1], d[2]);
+}
+
+/** `quad` in plain numbers: boxes are drawn by the ten thousand, so they do without corner arrays. */
+export function quadOf(p: Pen, ax: number, ay: number, az: number, bx: number, by: number, bz: number, cx: number, cy: number, cz: number, dx: number, dy: number, dz: number): void {
+  // Newell's normal, which also suits a quad that is not quite flat.
+  const nx = (ay - by) * (az + bz) + (by - cy) * (bz + cz) + (cy - dy) * (cz + dz) + (dy - ay) * (dz + az);
+  const ny = (az - bz) * (ax + bx) + (bz - cz) * (bx + cx) + (cz - dz) * (cx + dx) + (dz - az) * (dx + ax);
+  const nz = (ax - bx) * (ay + by) + (bx - cx) * (by + cy) + (cx - dx) * (cy + dy) + (dx - ax) * (dy + ay);
+  const l = Math.sqrt(nx * nx + ny * ny + nz * nz);
+  if (l < 1e-10) return;
+  if (!Number.isFinite(l)) throw new ModelError('a corner is not a finite number');
+  const ab = Math.sqrt((ax - bx) ** 2 + (ay - by) ** 2 + (az - bz) ** 2), cd = Math.sqrt((dx - cx) ** 2 + (dy - cy) ** 2 + (dz - cz) ** 2);
+  const w = Math.max(ab, cd), h = Math.max(Math.sqrt((ax - dx) ** 2 + (ay - dy) ** 2 + (az - dz) ** 2), Math.sqrt((bx - cx) ** 2 + (by - cy) ** 2 + (bz - cz) ** 2));
+  const A = p.vertex(ax, ay, az, nx / l, ny / l, nz / l, 0, 0), B = p.vertex(bx, by, bz, nx / l, ny / l, nz / l, w, 0);
+  const C = p.vertex(cx, cy, cz, nx / l, ny / l, nz / l, w, h), D = p.vertex(dx, dy, dz, nx / l, ny / l, nz / l, 0, h);
   if (ab > 1e-9) p.triangle(A, B, C);
   if (cd > 1e-9) p.triangle(A, C, D);
 }

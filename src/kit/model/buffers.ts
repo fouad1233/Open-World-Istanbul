@@ -1,4 +1,5 @@
 import type { MeshData, RenderClass, Vec3 } from '@contracts';
+import type { Mat } from './matrix.ts';
 import { grown, Welder, type Soup } from './soup.ts';
 
 /** Growing vertex arrays for one render class of one node. */
@@ -37,6 +38,24 @@ export class MeshBuffer {
     this.indices[i + 1] = b;
     this.indices[i + 2] = c;
     this.indexCount = i + 3;
+  }
+
+  /** Grows `box` (min xyz, max xyz) by the vertices moved with `m`. */
+  expand(box: number[], m: Mat): void {
+    const p = this.positions;
+    const m0 = m[0]!, m1 = m[1]!, m2 = m[2]!, m3 = m[3]!, m4 = m[4]!, m5 = m[5]!, m6 = m[6]!, m7 = m[7]!, m8 = m[8]!, m9 = m[9]!, m10 = m[10]!, m11 = m[11]!;
+    let [x0, y0, z0, x1, y1, z1] = box as [number, number, number, number, number, number];
+    for (let i = 0, n = this.vertexCount * 3; i < n; i += 3) {
+      const a = p[i]!, b = p[i + 1]!, c = p[i + 2]!;
+      const x = m0 * a + m3 * b + m6 * c + m9, y = m1 * a + m4 * b + m7 * c + m10, z = m2 * a + m5 * b + m8 * c + m11;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+      if (z < z0) z0 = z;
+      if (z > z1) z1 = z;
+    }
+    box.splice(0, 6, x0, y0, z0, x1, y1, z1);
   }
 
   toData(): MeshData {

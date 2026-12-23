@@ -34,11 +34,11 @@ export function extrude(p: Pen, outline: readonly Vec2[], h: number, opts: Extru
         return s.pointUv(q[0] * f, y, -q[1] * f, u, y);
       };
       let u = 0;
-      for (let i = 0; i < ring.length; i++) {
-        const j = (i + 1) % ring.length, a = ring[i]!, b = ring[j]!;
-        const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        s.quad(corner(a, y0, u), corner(b, y0, u + l), corner(top[j]!, y1, u + l), corner(top[i]!, y1, u));
-        u += l;
+      for (let i = 0; i <= ring.length; i++) {
+        const j = i % ring.length, a = ring[j]!;
+        if (i > 0) u += Math.hypot(a[0] - ring[i - 1]![0], a[1] - ring[i - 1]![1]);
+        const c = corner(a, y0, u), d = corner(top[j]!, y1, u);
+        if (i > 0) s.quad(c - 2, c, d, d - 2);
       }
       p.facets(opts.smooth ? CREASE_COS : FLAT);
     };
@@ -85,16 +85,16 @@ export function sweep(p: Pen, profile: readonly Vec2[], path: readonly Vec3[], o
     const o = path[i]!, m = mitre[i]!;
     return s.pointUv(o[0] + m[0] * q[0], o[1] + q[1], o[2] + m[1] * q[0], u, v);
   };
+  const row = profile.length;
   let u = 0;
-  for (let i = 0; i < segs; i++) {
-    const j = (i + 1) % n, u1 = u + lens[i]!;
+  for (let i = 0; i <= segs; i++) {
     let v = 0;
-    for (let k = 0; k < profile.length - 1; k++) {
-      const a = profile[k]!, b = profile[k + 1]!, v1 = v + Math.hypot(b[0] - a[0], b[1] - a[1]);
-      s.quad(at(i, a, u, v), at(j, a, u1, v), at(j, b, u1, v1), at(i, b, u, v1));
-      v = v1;
+    for (let k = 0; k < row; k++) {
+      if (k > 0) v += Math.hypot(profile[k]![0] - profile[k - 1]![0], profile[k]![1] - profile[k - 1]![1]);
+      const c = at(i % n, profile[k]!, u, v);
+      if (i > 0 && k > 0) s.quad(c - row - 1, c - 1, c, c - row);
     }
-    u = u1;
+    u += lens[i] ?? 0;
   }
   p.facets(opts.smooth ? CREASE_COS : FLAT);
   if (!opts.capEnds || opts.closed) return;
@@ -120,13 +120,14 @@ export function tube(p: Pen, path: readonly Vec3[], radius: number, opts: { segm
     const nx = r.u[0] * cu + r.v[0] * cv, ny = r.u[1] * cu + r.v[1] * cv, nz = r.u[2] * cu + r.v[2] * cv;
     return p.vertex(r.c[0] + nx * radius, r.c[1] + ny * radius, r.c[2] + nz * radius, nx, ny, nz, a * radius, r.s);
   };
-  for (let i = 0; i < rings.length - 1; i++) {
-    for (let k = 0; k < sides; k++) {
-      const a = at(rings[i]!, k), b = at(rings[i]!, k + 1), c = at(rings[i + 1]!, k + 1), d = at(rings[i + 1]!, k);
-      p.triangle(a, b, c);
-      p.triangle(a, c, d);
+  rings.forEach((r, i) => {
+    for (let k = 0; k <= sides; k++) {
+      const c = at(r, k);
+      if (i === 0 || k === 0) continue;
+      p.triangle(c - sides - 2, c - sides - 1, c);
+      p.triangle(c - sides - 2, c, c - 1);
     }
-  }
+  });
   if (opts.closed || radius <= 0.02 || p.lod === 2) return;
   for (const [r, k] of [[rings[0]!, -1], [rings[rings.length - 1]!, 1]] as const) {
     const pts = Array.from({ length: sides }, (_, i): Vec3 => {
@@ -185,20 +186,18 @@ export function loft(p: Pen, sections: readonly LoftSection[], opts: { smooth?: 
   let area = 0;
   for (const s of ordered) for (let i = 0, j = count - 1; i < count; j = i++) area += s.outline[j]![0] * s.outline[i]![1] - s.outline[i]![0] * s.outline[j]![1];
   const ringOf = (s: LoftSection): readonly Vec2[] => (area >= 0 ? s.outline : [...s.outline].reverse());
-  const edges = opts.closed === false ? count - 1 : count;
+  const row = opts.closed === false ? count : count + 1;
   const soup = p.soup.start();
-  for (let i = 0; i < ordered.length - 1; i++) {
-    const s0 = ordered[i]!, s1 = ordered[i + 1]!, r0 = ringOf(s0), r1 = ringOf(s1);
+  ordered.forEach((s, i) => {
+    const ring = ringOf(s);
     let u = 0;
-    for (let k = 0; k < edges; k++) {
-      const j = (k + 1) % count, u1 = u + Math.hypot(r0[j]![0] - r0[k]![0], r0[j]![1] - r0[k]![1]);
-      soup.quad(
-        soup.pointUv(r0[k]![0], r0[k]![1], s0.z, u, s0.z), soup.pointUv(r0[j]![0], r0[j]![1], s0.z, u1, s0.z),
-        soup.pointUv(r1[j]![0], r1[j]![1], s1.z, u1, s1.z), soup.pointUv(r1[k]![0], r1[k]![1], s1.z, u, s1.z),
-      );
-      u = u1;
+    for (let k = 0; k < row; k++) {
+      const q = ring[k % count]!;
+      if (k > 0) u += Math.hypot(q[0] - ring[k - 1]![0], q[1] - ring[k - 1]![1]);
+      const c = soup.pointUv(q[0], q[1], s.z, u, s.z);
+      if (i > 0 && k > 0) soup.quad(c - row - 1, c - row, c, c - 1);
     }
-  }
+  });
   p.facets(opts.smooth === false ? FLAT : CREASE_COS);
   const cap = (s: LoftSection, front: boolean): void => {
     const bad = crossingEdges(s.outline);

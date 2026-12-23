@@ -1,6 +1,6 @@
 /** Blocks and turned bodies. */
 import type { BoxOptions, RoundOptions, Vec2, Vec3 } from '@contracts';
-import { quad } from './flat.ts';
+import { quad, quadOf } from './flat.ts';
 import { compose } from './matrix.ts';
 import { CREASE_COS, HALF_PI, TAU, type Pen } from './pen.ts';
 
@@ -13,14 +13,14 @@ export function box(p: Pen, w: number, h: number, d: number, opts: BoxOptions = 
   const x = w / 2, y = h, z = d / 2;
   const bevel = p.detail ? Math.min(opts.bevel ?? 0, w / 2, h / 2, d / 2) : 0;
   p.placed(opts, () => {
-    const at = (px: number, py: number, pz: number): Vec3 => [px * (1 + ((tx - 1) * py) / (h || 1)), py, pz * (1 + ((tz - 1) * py) / (h || 1))];
     if (bevel <= 0) {
-      if (!skip.includes('f')) quad(p, at(x, 0, -z), at(-x, 0, -z), at(-x, y, -z), at(x, y, -z));
-      if (!skip.includes('k')) quad(p, at(-x, 0, z), at(x, 0, z), at(x, y, z), at(-x, y, z));
-      if (!skip.includes('r')) quad(p, at(x, 0, z), at(x, 0, -z), at(x, y, -z), at(x, y, z));
-      if (!skip.includes('l')) quad(p, at(-x, 0, -z), at(-x, 0, z), at(-x, y, z), at(-x, y, -z));
-      if (!skip.includes('t')) quad(p, at(-x, y, z), at(x, y, z), at(x, y, -z), at(-x, y, -z));
-      if (!skip.includes('b')) quad(p, at(-x, 0, -z), at(x, 0, -z), at(x, 0, z), at(-x, 0, z));
+      const u = x * tx, v = z * tz;
+      if (!skip.includes('f')) quadOf(p, x, 0, -z, -x, 0, -z, -u, y, -v, u, y, -v);
+      if (!skip.includes('k')) quadOf(p, -x, 0, z, x, 0, z, u, y, v, -u, y, v);
+      if (!skip.includes('r')) quadOf(p, x, 0, z, x, 0, -z, u, y, -v, u, y, v);
+      if (!skip.includes('l')) quadOf(p, -x, 0, -z, -x, 0, z, -u, y, v, -u, y, -v);
+      if (!skip.includes('t')) quadOf(p, -u, y, v, u, y, v, u, y, -v, -u, y, -v);
+      if (!skip.includes('b')) quadOf(p, -x, 0, -z, x, 0, -z, x, 0, z, -x, 0, z);
       return;
     }
     const s = p.soup.start();
@@ -164,20 +164,29 @@ function joined(s: Band, next: Band | undefined): Vec2 {
 }
 
 function band(p: Pen, s: Band, n0: Vec2, n1: Vec2, n: number, start: number, sweep: number, flat: boolean): void {
+  const tipA = s.a[0] === 0, tipB = s.b[0] === 0;
+  if (tipA && tipB) return;
   const uScale = Math.max(s.a[0], s.b[0]);
-  const corner = (q: Vec2, nn: Vec2, a: number, na: number, v: number): number =>
-    p.vertex(q[0] * Math.cos(a), q[1], -q[0] * Math.sin(a), nn[0] * Math.cos(na), nn[1], -nn[0] * Math.sin(na), (a - start) * uScale, v);
-  for (let k = 0; k < n; k++) {
-    const a0 = start + (sweep * k) / n, a1 = start + (sweep * (k + 1)) / n, am = (a0 + a1) / 2;
-    const sa = s.a[0] === 0 ? am : a0, sb = s.b[0] === 0 ? am : a0;
-    const A = corner(s.a, n0, sa, flat ? am : sa, s.v0), D = corner(s.b, n1, sb, flat ? am : sb, s.v1);
-    if (s.a[0] === 0) p.triangle(A, corner(s.b, n1, a1, flat ? am : a1, s.v1), D);
-    else if (s.b[0] === 0) p.triangle(A, corner(s.a, n0, a1, flat ? am : a1, s.v0), D);
-    else {
-      const B = corner(s.a, n0, a1, flat ? am : a1, s.v0), C = corner(s.b, n1, a1, flat ? am : a1, s.v1);
-      p.triangle(A, B, C);
-      p.triangle(A, C, D);
+  const angle = (k: number): number => start + (sweep * k) / n;
+  /** Writes one edge and returns its first corner: a tip has one per side, a faceted edge two, a smooth edge shares them. */
+  const edge = ([r, y]: Vec2, [nr, ny]: Vec2, v: number): number => {
+    const put = (a: number, na: number): number => p.vertex(r * Math.cos(a), y, -r * Math.sin(a), nr * Math.cos(na), ny, -nr * Math.sin(na), (a - start) * uScale, v);
+    const tip = r === 0;
+    const first = put(angle(tip ? 0.5 : 0), angle(tip || flat ? 0.5 : 0));
+    if (flat && !tip) put(angle(1), angle(0.5));
+    for (let k = 1; k < n; k++) {
+      put(angle(tip ? k + 0.5 : k), angle(tip || flat ? k + 0.5 : k));
+      if (flat && !tip) put(angle(k + 1), angle(k + 0.5));
     }
+    if (!flat && !tip) put(angle(n), angle(n));
+    return first;
+  };
+  const A = edge(s.a, n0, s.v0), B = edge(s.b, n1, s.v1);
+  const step = flat ? 2 : 1;
+  for (let k = 0; k < n; k++) {
+    const a = A + (tipA ? k : k * step), b = B + (tipB ? k : k * step);
+    if (!tipA) p.triangle(a, a + 1, tipB ? b : b + 1);
+    if (!tipB) p.triangle(a, b + 1, b);
   }
 }
 

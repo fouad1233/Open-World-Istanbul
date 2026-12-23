@@ -5,6 +5,7 @@ import { moveCollider, rotate, yawOf } from './helpers.ts';
 import { compose, decompose, identity, multiply, point, toMatrix4, type Mat } from './matrix.ts';
 import type { NodeDraft } from './buffers.ts';
 import type { Pen } from './pen.ts';
+import { Soup } from './soup.ts';
 
 export type Placement = Parameters<ModelBuilderApi['instances']>[0][number];
 type SignOptions = NonNullable<Parameters<ModelBuilderApi['sign']>[3]>;
@@ -60,13 +61,14 @@ export function solid(p: Pen, fn: () => void): void {
     fn();
     return;
   }
-  const corners = (p.capture = [] as number[]);
+  const corners = (p.capture = new Soup());
   try {
     fn();
   } finally {
     p.capture = null;
   }
-  if (corners.length) p.colliders.push({ shape: 'mesh', positions: Float32Array.from(corners), indices: Uint32Array.from({ length: corners.length / 3 }, (_, i) => i) });
+  // Shared corners: a quarter of the memory, and the physics engine can see which edges are inner ones.
+  if (corners.indexCount) p.colliders.push({ shape: 'mesh', ...corners.welded(1e4) });
 }
 
 export function sign(p: Pen, text: string, w: number, h: number, opts: SignOptions = {}): void {
@@ -109,14 +111,7 @@ export function finish(p: Pen): ModelData {
   const grow = (n: NodeDraft, m: Mat): void => {
     for (const buf of n.meshes.values()) {
       triangles += buf.indexCount / 3;
-      const q = buf.positions;
-      for (let i = 0; i < buf.vertexCount * 3; i += 3) {
-        for (let k = 0; k < 3; k++) {
-          const v = m[k]! * q[i]! + m[3 + k]! * q[i + 1]! + m[6 + k]! * q[i + 2]! + m[9 + k]!;
-          if (v < box[k]!) box[k] = v;
-          if (v > box[k + 3]!) box[k + 3] = v;
-        }
-      }
+      buf.expand(box, m);
     }
   };
   const roots = new Map<string, Mat>();
