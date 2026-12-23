@@ -1,3 +1,4 @@
+export * from './bikes.ts';
 export * from './body.ts';
 export * from './box.ts';
 export * from './bus.ts';
@@ -15,6 +16,7 @@ export * from './race.ts';
 export * from './service.ts';
 export * from './shape.ts';
 export * from './styles.ts';
+export * from './two-wheelers.ts';
 export * from './wheels.ts';
 export { curve, type CurvePoint } from './curve.ts';
 export { bead, onSurface, seam, skin } from './surface.ts';

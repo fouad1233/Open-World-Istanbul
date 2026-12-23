@@ -1,10 +1,12 @@
 import type { ModelBuilderApi, Vec3 } from '@contracts';
+import { carrier, deliveryBox } from '../../src/kit/vehicle/bikes.ts';
 import { bodyPanels, Panels, type PanelPlan } from '../../src/kit/vehicle/body.ts';
 import { car, panelPlan, type CarSpec } from '../../src/kit/vehicle/car.ts';
 import { bonnet, boot, doors } from '../../src/kit/vehicle/doors.ts';
 import { lettering, numberPlate } from '../../src/kit/vehicle/lettering.ts';
 import { CarBody, type CarShape } from '../../src/kit/vehicle/shape.ts';
 import { classicShape, coupeShape, hatchShape, pickupShape, saloonShape, supercarShape, suvShape, vanShape, wagonShape } from '../../src/kit/vehicle/styles.ts';
+import { bicycle, bicycleFrame, kickScooter, motorcycle, motorcycleFrame, scooter, scooterFrame } from '../../src/kit/vehicle/two-wheelers.ts';
 import { RIM_STYLES, wheel, wheels } from '../../src/kit/vehicle/wheels.ts';
 
 const spec: CarSpec = {
@@ -60,4 +62,20 @@ export function bodies(b: ModelBuilderApi, _opts?: unknown, place = (i: number):
     boot(c, p);
     wheels(c, shape, { rim: RIM_STYLES[i]! });
   }));
+}
+
+/** Everything on two wheels. */
+export function bikes(b: ModelBuilderApi): void {
+  const row: Array<(b: ModelBuilderApi) => void> = [
+    (c) => {
+      scooter(c, { frame: scooterFrame(), style: 'city', plate: '34 VZR 76', screen: 0.3 });
+      carrier(c, 0.86, 0.62, 0.98);
+      c.at(0, 0.87, 0.8, (d) => deliveryBox(d));
+    },
+    (c) => scooter(c, { frame: scooterFrame(1.27, 0.215), style: 'retro', rim: 'disc', rimColor: '#c9ccce', seat: '#6b3f22', plate: '34 RTR 12' }),
+    ...(['naked', 'sport', 'cruiser', 'enduro', 'classic'] as const).map((style) => (c: ModelBuilderApi) => motorcycle(c, { frame: motorcycleFrame(style), style, plate: '34 MTR 55' })),
+    ...(['city', 'road', 'mountain'] as const).map((style) => (c: ModelBuilderApi) => bicycle(c, { frame: bicycleFrame(style), style })),
+    (c) => kickScooter(c),
+  ];
+  row.forEach((draw, i) => still(b).at({ x: (i % 6) * -1.15, z: Math.floor(i / 6) * 2.4 }, draw));
 }
