@@ -3,6 +3,7 @@
  *   npm run -s shot -- model src/kit/model/gallery.ts [--export openings|railings|changes|equipment|solids|car] [--lod 1]
  */
 import type { Greeble, ModelBuilderApi, Vec2, Vec3 } from '@contracts';
+import { textWidth } from './relief.ts';
 
 type B = ModelBuilderApi;
 
@@ -83,7 +84,10 @@ export function changes(b: B): void {
     (c) => c.mat('limestone').clip([{ at: [0, 2.6, 0], normal: [0.5, 1, 0.2] }, { at: [0, 0, -0.9], normal: [0, 0, -1] }], (d) => d.extrude(circle(1.2, 24).map(([x, , z]): Vec2 => [x, z]), 4, { holes: [circle(0.85, 24).map(([x, , z]): Vec2 => [x, z])], smooth: true }), { cap: 'rubble-wall' }),
     (c) => c.mat('steel').tube([[0.8, 0, 0], [0.8, 1.6, 0], [-0.8, 1.6, 0], [-0.8, 0.6, 0], [-0.8, 0.6, -0.9]], 0.08, { elbow: 0.28, collar: 0.11, segments: 14 }).mat('rubber').cable([1, 2.6, 0], [-1, 2.6, 0], 0.4, 0.02),
   ]);
-  b.mat('gold').text('GÜLHANE ŞIÇÖĞİ', 0.7, { z: -2.4, depth: 0.12 }).mat('white').text('Kapalı çarşı & ığüşöç 0123456789', 0.34, { z: -3.4, weight: 0.13 });
+  // Letters on a board that is made to measure.
+  const small = 'Kapalı çarşı & ığüşöç 0123456789';
+  b.mat('wood-dark').box(textWidth(small, 0.34) + 0.4, 1.9, 0.2, { z: -2.6 });
+  b.mat('gold').text('GÜLHANE ŞIÇÖĞİ', 0.6, { y: 0.95, z: -2.7, depth: 0.1 }).mat('white').text(small, 0.34, { y: 0.25, z: -2.7, weight: 0.13 });
 }
 
 export function equipment(b: B): void {

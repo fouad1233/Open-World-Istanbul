@@ -273,7 +273,7 @@ export interface ModelBuilderApi {
   rope(path: readonly Vec3[], radius: number, opts?: { sag?: number; strands?: number; pitch?: number; closed?: boolean }): this;
   /** Chain of round wire with radius `wire`; `link` = outer length of a link. A plain tube from LOD 1 on. */
   chain(path: readonly Vec3[], wire: number, opts?: { sag?: number; link?: number }): this;
-  /** Raised block letters, Turkish alphabet included, `size` metres high; back on z = 0, read from the front. */
+  /** Raised block letters, Turkish alphabet included, `size` metres high; back on z = 0, read from the front. Capitals stand on y = 0, the tails of ş, ç and g hang below. */
   text(text: string, size: number, opts?: PrimitiveOptions & { depth?: number; weight?: number; spacing?: number; align?: 'left' | 'center' | 'right' }): this;
   /** Ready window on a flat wall face (z = 0), sill at y = 0. One quad at LOD 1. In a `wall`, give the opening a `window` instead. */
   window(w: number, h: number, opts?: PrimitiveOptions & WindowOptions): this;
