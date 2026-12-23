@@ -23,6 +23,7 @@ from owi_geo import decks_place as place
 from owi_geo import dem_land as land
 from owi_geo import dem_water as water
 from owi_geo import profile_cross, profile_export, profile_net
+from owi_geo import roads as R
 from owi_geo.config import CACHE, REPO, load, to_local
 from owi_geo.dem import Grid, bare_earth, bridge_polygons, forest_polygons, read_dem, resample, world_grid
 from owi_geo.dem_carve import Strips, carve, press
@@ -104,13 +105,15 @@ def settle_walks(net: Net, solver: Solver, h: np.ndarray, grid: Grid, drive: np.
     fixed[net.var[np.repeat(drive, np.diff(net.start))]] = True
     moved = solver.solve(~drive, fixed, rounds=5)
     say(f"footways solved, last change {moved[-1]:.2f} m")
-    # Stairs and ramps that climb to a footbridge stand free: they become part of the bridge.
+    # Stairs and short ramps that climb to a footbridge stand free: they become part of the bridge. Long paths run on a bank.
+    length = np.bincount(net.seg_edge, np.hypot(*(net.pts[net.seg + 1] - net.pts[net.seg]).T), len(net.edges))
+    ramp = (length < 45) | (net.of("cls") == R.CLASS_INDEX["steps"])
     high = np.maximum.reduceat(net.y[net.var] - solver.ground, net.start[:-1])
     on_bridge = {n for e in net.edges if e.flags & BRIDGE and not e.drive for n in (e.a, e.b)}
     grown = True
     while grown:
         grown = False
-        for i in np.flatnonzero((high > 0.9) & ~drive):
+        for i in np.flatnonzero((high > 0.9) & ~drive & ramp):
             e = net.edges[i]
             if not e.flags & (BRIDGE | TUNNEL) and (e.a in on_bridge or e.b in on_bridge):
                 e.flags |= BRIDGE
@@ -128,10 +131,14 @@ def shape_ground(h0: np.ndarray, wet: np.ndarray, net: Net, grid: Grid, h1: np.n
     middle = (net.pts[net.seg] + net.pts[net.seg + 1]) / 2
     level = (y[net.seg] + y[net.seg + 1]) / 2
     off = np.abs(grid.sample(h1, middle[:, 0], middle[:, 1]) - level)
-    # Stairs that go down to a metro station or up to a footbridge are objects, not a crater or a mound.
-    off = (off > 0.04) & (off < 1.3)
+    # Stairs that go down to a metro station are objects, not a crater; paths that climb to a bridge get a bank.
+    steps = net.of("cls")[e] == R.CLASS_INDEX["steps"]
+    before = grid.sample(h1, middle[:, 0], middle[:, 1])
+    off = (off > 0.04) & ((off < 1.3) | (level > before) & (off < 7) & ~steps)
     dry = grid.sample(h0, middle[:, 0], middle[:, 1]) > 0.2
-    cars, walks = surface & drive[e], surface & ~drive[e] & off & dry
+    # Tracks that dive into the tunnel under the Bosphorus must not open a hole below sea level.
+    cars = surface & drive[e] & ~(net.of("rail")[e] & (level < 0.5))
+    walks = surface & ~drive[e] & off & dry
     everything = strips(net, cars, 1.0).join(strips(net, walks, 0.12, 8.0))
     h2 = carve(h0, grid, everything)
 

@@ -90,7 +90,7 @@ class Solver:
         self.tight = np.zeros(len(net.pts), bool)  # bridge points that must follow `ground` after all
 
     def solve(self, active: np.ndarray, fixed: np.ndarray, rounds: int = 8) -> list[float]:
-        """Heights of all points of the active edges; `fixed` unknowns keep net.y. Returns the largest change of each round."""
+        """Heights of all points of the active edges; `fixed` unknowns keep net.y. Returns the largest visible change of each round."""
         net = self.net
         seg = active[net.seg_edge]
         p0, edge = net.seg[seg], net.seg_edge[seg]
@@ -187,6 +187,10 @@ class Solver:
         base_a = (base_a + sp.diags(pin[free])).tocsc()
         base_b = base_b + (pin * pin_goal)[free]
         moved = []
+        seen = np.zeros(net.count, bool)  # what happens deep in a tunnel does not hold up the end
+        shown = ~tunnel[edge]
+        seen[i0[shown]] = seen[i1[shown]] = True
+        seen = seen[free]
         y = self._factor(base_a, base_b)
         for _ in range(rounds):
             net.y[free] = y
@@ -207,7 +211,7 @@ class Solver:
             a = a + sp.diags((deep + high)[free])
             b = b + (deep * np.where(np.isfinite(roof), roof, 0) + high * np.where(np.isfinite(floor), floor, 0))[free]
             new = self._factor(a.tocsc(), b)
-            moved.append(float(np.abs(new - y).max()))
+            moved.append(float(np.abs(new - y)[seen].max(initial=0)))
             y = new
             if moved[-1] < 0.05:
                 break

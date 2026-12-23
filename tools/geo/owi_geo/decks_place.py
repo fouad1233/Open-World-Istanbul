@@ -113,13 +113,12 @@ def stand(net: Net, decks: list[Deck], h: np.ndarray, grid: Grid) -> None:
     lines = shapely.linestrings(np.stack([net.pts[k], net.pts[k + 1]], 1))
     tree = shapely.STRtree(lines)
     # A footbridge along a road or metro bridge hangs on its piers.
-    big = shapely.STRtree([d.poly for d in decks if d.kind == "bridge"])
+    bridges = [d for d in decks if d.kind == "bridge"]
+    big = shapely.STRtree([d.poly for d in bridges])
     for d in decks:
-        if d.kind == "footbridge" and len(big.query(d.poly, predicate="dwithin", distance=1.5)) and d.poly.area > 30:
-            touching = shapely.union_all([d2.poly for d2 in decks if d2.kind == "bridge" and d2.poly.distance(d.poly) < 1.5])
-            if touching.buffer(2.5).intersection(d.poly).area > 0.4 * d.poly.area:
-                d.piers = None
-                continue
+        near = big.query(d.poly, predicate="dwithin", distance=1.5) if d.kind == "footbridge" else []
+        if len(near) and shapely.union_all([bridges[k].poly.buffer(2.5) for k in near]).intersection(d.poly).area > 0.4 * d.poly.area:
+            continue
         d.piers = supports(net, d, h, grid, tree, net.of("half")[e[pick]], (y[k] + y[k + 1]) / 2, lines)
 
 
@@ -150,7 +149,7 @@ def supports(net: Net, deck: Deck, heights: np.ndarray, grid: Grid, below: shape
                 c, wide = ends.mean(axis=0), float(np.hypot(*(ends[-1] - ends[0])))
                 if any(np.hypot(c[0] - o[0], c[1] - o[1]) < max(16, wide * 0.5) for o in rows):
                     break
-                top = float(deck.level(c[None])[0]) - deck.thickness
+                top = float(np.interp(at, s, r.line[:, 2])) - deck.thickness
                 ground = float(grid.sample(heights, c[0], c[1]))
                 if top + deck.thickness - ground < 4 or hung and ground < 1:
                     break

@@ -63,16 +63,17 @@ def project(line: np.ndarray, xz: np.ndarray) -> tuple[np.ndarray, np.ndarray, n
     size = np.maximum((d**2).sum(axis=1), 1e-9)
     length = np.sqrt(size)
     before = np.concatenate([[0], np.cumsum(length)[:-1]])
-    best, y, s = np.full(len(xz), np.inf), np.zeros(len(xz)), np.zeros(len(xz))
-    for k in range(len(a)):
-        q = xz - a[k]
-        t = np.clip(q @ d[k] / size[k], 0, 1)
-        dist = np.hypot(q[:, 0] - t * d[k, 0], q[:, 1] - t * d[k, 1])
-        hit = dist < best
-        best[hit] = dist[hit]
-        y[hit] = (line[k, 2] * (1 - t) + line[k + 1, 2] * t)[hit]
-        s[hit] = (before[k] + t * length[k])[hit]
-    return best, y, s
+    out = np.empty((3, len(xz)))
+    chunk = max(1, 400_000 // len(a))
+    for n in range(0, len(xz), chunk):
+        x, z = (xz[n:n + chunk, c, None] - a[:, c] for c in (0, 1))
+        t = np.clip((x * d[:, 0] + z * d[:, 1]) / size, 0, 1)
+        far = (x - t * d[:, 0]) ** 2 + (z - t * d[:, 1]) ** 2
+        k = far.argmin(axis=1)
+        row = np.arange(len(k))
+        t = t[row, k]
+        out[:, n:n + chunk] = np.sqrt(far[row, k]), line[k, 2] * (1 - t) + line[k + 1, 2] * t, before[k] + t * length[k]
+    return out[0], out[1], out[2]
 
 
 def ribbon_level(ribbons: list[Ribbon], xz: np.ndarray) -> np.ndarray:
@@ -296,17 +297,22 @@ def terraces(net: Net, h: np.ndarray, grid: Grid, decks: list[Deck]) -> list[Dec
     out = []
     tree = shapely.STRtree([d.poly for d in decks])
     flags = net.of("flags")
-    for i in np.flatnonzero(net.of("drive") & ~net.of("rail") & ((flags & (BRIDGE | TUNNEL)) == 0)):
-        e = net.edges[i]
-        k = np.arange(net.start[i], net.start[i + 1])
-        p, y = net.pts[k], net.y[net.var[k]]
-        half = R.carriageway(net.ways[e.way]) / 2
-        d = np.gradient(p, axis=0)
-        across = np.stack([-d[:, 1], d[:, 0]], 1) / np.maximum(np.hypot(*d.T), 1e-6)[:, None]
-        drop = y - np.min([grid.sample(h, *(p + across * o).T) for o in (0, half * 0.8, -half * 0.8)], axis=0)
+    streets = net.of("drive") & ~net.of("rail") & ((flags & (BRIDGE | TUNNEL)) == 0)
+    wide = np.array([R.carriageway(net.ways[e.way]) / 2 if s else 0.0 for e, s in zip(net.edges, streets)])
+    # Drop from the road to the ground at the centre and near both kerbs, for all points at once.
+    count = np.diff(net.start)
+    owner = np.repeat(np.arange(len(count)), count)
+    ahead = np.minimum(np.arange(len(owner)) + 1, net.start[owner + 1] - 1)
+    back = np.maximum(np.arange(len(owner)) - 1, net.start[owner])
+    d = net.pts[ahead] - net.pts[back]
+    across = np.stack([-d[:, 1], d[:, 0]], 1) / np.maximum(np.hypot(*d.T), 1e-6)[:, None]
+    level = net.y[net.var]
+    drops = level - np.min([grid.sample(h, *(net.pts + across * (wide[owner] * o)[:, None]).T) for o in (0, 0.8, -0.8)], axis=0)
+    for i in np.unique(owner[streets[owner] & (drops > 0.75)]):
+        e, half = net.edges[i], wide[i]
+        k = slice(net.start[i], net.start[i + 1])
+        p, y, drop = net.pts[k], level[k], drops[k]
         low = drop > 0.75
-        if not low.any():
-            continue
         at = np.flatnonzero(low)
         n, o = tree.query(shapely.points(p[at]), predicate="dwithin", distance=0.5)
         carried = np.unique(o)

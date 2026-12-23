@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import numpy as np
 import shapely
 
+from . import roads as R
 from .profile_net import BRIDGE, INSIDE, TUNNEL, Net
 
 LID = 0.8  # slab over an underpass
@@ -84,7 +85,7 @@ def find(net: Net) -> Crossings:
 
 @dataclass
 class Ties:
-    """Points of a bridge that share their level with the bridge beside them: two carriageways, a road and its tram."""
+    """Points that share their level with the way beside them: the carriageways of one bridge or one avenue, a road and its tram."""
 
     point: np.ndarray
     beside: np.ndarray  # first point of the segment next to it
@@ -96,7 +97,11 @@ def ties(net: Net) -> Ties:
     f = _facts(net)
     owner = net.seg_edge
     kind = np.array([w.get("kind", "") for w in net.ways])[net.of("way")]
-    on = np.flatnonzero((((f["flags"] & BRIDGE) > 0) & f["drive"])[owner])
+    bridge = ((f["flags"] & BRIDGE) > 0) & f["drive"]
+    # Halves of a divided avenue: one-way, same name, same class.
+    twin = np.array([hash((w["name"], w["cls"])) if w.get("name") and "cls" in w and R.one_way(w) and not w["junction"] else 0 for w in net.ways])[net.of("way")]
+    twin = np.where(f["drive"] & ((f["flags"] & TUNNEL) == 0), twin, 0)
+    on = np.flatnonzero((bridge | (twin != 0))[owner])
     a, b = net.pts[net.seg[on]], net.pts[net.seg[on] + 1]
     length = np.maximum(np.hypot(*(b - a).T), 1e-6)
     along = (b - a) / length[:, None]
@@ -109,8 +114,10 @@ def ties(net: Net) -> Ties:
     off = np.hypot(*(middle[p] - a[q] - d * v[:, None]).T)
     heavy = np.isin(kind, ("rail", "subway", "light_rail"))
     ok = (ep != eq) & (f["layer"][ep] == f["layer"][eq]) & (v >= 0) & (v <= 1) & (heavy[ep] == heavy[eq])
+    pair = bridge[ep] & bridge[eq]
+    ok &= pair | (twin[ep] != 0) & (twin[ep] == twin[eq])
     ok &= np.abs((along[p] * along[q]).sum(axis=1)) > 0.985
     ok &= off < f["half"][ep] + f["half"][eq] + 4.0
-    p, q, v = on[p[ok]], on[q[ok]], v[ok]
+    p, q, v, pair, length = on[p[ok]], on[q[ok]], v[ok], pair[ok], length[p[ok]]
     # The middle of a segment is half of each end; one row per end is close enough and keeps the matrix small.
-    return Ties(np.concatenate([net.seg[p], net.seg[p] + 1]), np.tile(net.seg[q], 2), np.tile(v, 2), np.full(2 * len(p), 6.0))
+    return Ties(np.concatenate([net.seg[p], net.seg[p] + 1]), np.tile(net.seg[q], 2), np.tile(v, 2), np.tile(np.where(pair, 1.0, 0.4) * np.maximum(length, 1), 2))

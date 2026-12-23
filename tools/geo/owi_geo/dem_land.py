@@ -53,13 +53,15 @@ def level_places(h: np.ndarray, areas: list[dict], grid: Grid) -> int:
         a = np.column_stack([x - x.mean(), z - z.mean(), np.ones(len(x))])
         c = np.linalg.lstsq(a, part[m], rcond=None)[0]
         slope = float(np.hypot(c[0], c[1]))
-        if slope > limit * 3.5:
+        if slope > limit * 2.5:
             continue  # the outline runs over a hillside: this is not one level place
         k = min(1.0, limit / max(slope, 1e-9))
         jj, ii = np.mgrid[: g.nz, : g.nx]
         plane = c[2] + (c[0] * (ii * STEP - x.mean()) + c[1] * (jj * STEP - z.mean())) * k
         out, near = distance_transform_edt(~m, sampling=STEP, return_indices=True)
         fix = (plane - part) * (0.6 if soft else 1.0)
+        # Large terraced places are only calmed: a full plane would end in cliffs.
+        fix *= min(1.0, 2.5 / max(float(np.abs(fix[m]).max()), 1e-6))
         fade = np.clip(1 - out / 20, 0, 1)
         h[rows, cols] = part + fix[near[0], near[1]] * fade * fade * (3 - 2 * fade)
         done += 1

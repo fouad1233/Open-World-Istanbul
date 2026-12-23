@@ -67,7 +67,7 @@ def report(net: Net, solver, crossings: Crossings, h: np.ndarray, grid: Grid, de
         free = (room - np.where((flags[eu] & BRIDGE) > 0, thick, 0.8))[under_road]
         print(f"  free height over roads: lowest {free.min():.2f}, 1 % {np.percentile(free, 1):.2f}, median {np.median(free):.2f} m; below 5.2 m: {(free < 5.15).sum()} of {len(free)}")
 
-    gaps, through = [], []
+    gaps, stairs, through = [], [], []
     for d in decks:
         if d.role != "span":
             continue
@@ -83,12 +83,15 @@ def report(net: Net, solver, crossings: Crossings, h: np.ndarray, grid: Grid, de
                     p = r.line[end]
                     ground = float(grid.sample(h, p[0], p[1]))
                     if ground > 0:  # some footbridges end on another deck above the water
-                        gaps.append(abs(ground - p[2]))
-                        if gaps[-1] > 0.6:
+                        kind = gaps if d.kind == "bridge" else stairs
+                        kind.append(abs(ground - p[2]))
+                        if kind is gaps and gaps[-1] > 0.6:
                             print(f"    end of deck {net.ways[net.edges[r.edge].way]['id']} {p[2] - ground:+.2f} m off the ground at x {p[0]:.0f} z {p[1]:.0f}")
-    if gaps:
-        g = np.array(gaps)
-        print(f"deck ends against terrain: {len(g)} ends, median {np.median(g):.3f}, 95 % {np.percentile(g, 95):.2f}, worst {g.max():.2f} m, over 0.3 m: {(g > 0.3).sum()}")
+    for what, g in (("road and rail bridge", np.array(gaps)), ("footbridge (landings of stairs included)", np.array(stairs))):
+        if not len(g):
+            continue
+        print(f"ends of {what} decks against the terrain: {len(g)} ends, median {np.median(g):.3f}, 95 % {np.percentile(g, 95):.2f}, worst {g.max():.2f} m, over 0.3 m: {(g > 0.3).sum()}")
+    if through:
         t = np.array(through)
         print(f"terrain above a deck: {(t > 0.05).sum()} of {len(t)} decks, worst {t.max():.2f} m")
 
