@@ -53,7 +53,10 @@ To see it: `npm run -s shot -- model <file.ts> --views front-right,front,top,eye
 
 | File | Purpose |
 | --- | --- |
-| `model-builder.ts` | the language |
-| `mesh-buffer.ts` | welding vertices, creased normals |
-| `geometry2d.ts` | triangulation, arch shapes, insets |
-| `matrix.ts` / `helpers.ts` | transform and vector helpers |
+| `model-builder.ts` | the public class: one short method per call; adds the call to every error |
+| `pen.ts` | state (frame, material, tint) and the only place that writes vertices |
+| `buffers.ts`, `soup.ts` | growing typed arrays, welding, creased normals |
+| `flat.ts`, `solids.ts`, `lofts.ts` | faces; blocks and turned bodies; prisms, sweeps, tubes, lofts |
+| `walls.ts`, `architecture.ts` | walls with openings, arches; roofs, stairs |
+| `structure.ts` | nodes, instances, collision, lights, anchors, signs, the finished data |
+| `geometry2d.ts`, `matrix.ts`, `helpers.ts`, `errors.ts` | outlines; transforms; vectors and colours; messages |

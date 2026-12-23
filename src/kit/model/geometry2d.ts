@@ -1,5 +1,6 @@
 import earcut from 'earcut';
 import type { OpeningSpec, Vec2 } from '@contracts';
+import { ModelError } from './errors.ts';
 
 /** Positive when the outline runs counter-clockwise with x right and y up. */
 export function signedArea(p: readonly Vec2[]): number {
@@ -17,7 +18,7 @@ export function oriented(p: readonly Vec2[], ccw: boolean): Vec2[] {
   }
   const first = out[0], last = out[out.length - 1];
   if (first && last && out.length > 1 && Math.hypot(first[0] - last[0], first[1] - last[1]) <= 1e-6) out.pop();
-  if (out.length < 3) throw new Error(`An outline needs at least 3 different points, got ${out.length}`);
+  if (out.length < 3) throw new ModelError(`an outline needs at least 3 different points, got ${out.length}`);
   return signedArea(out) > 0 === ccw ? out : out.reverse();
 }
 
@@ -96,4 +97,41 @@ export function openingOutline(w: number, h: number, shape: OpeningSpec['shape']
     default:
       return [[-r, 0], [r, 0], [r, h], [-r, h]];
   }
+}
+
+/**
+ * Names the first two edges of a closed outline that cross, or null when it is simple. Edges are swept in x, so
+ * long outlines stay cheap. Outlines that only touch themselves are fine.
+ */
+export function crossingEdges(p: readonly Vec2[]): string | null {
+  const n = p.length;
+  if (n < 4) return null;
+  const left = p.map((a, i) => Math.min(a[0], p[(i + 1) % n]![0]));
+  const order = left.map((_, i) => i).sort((i, j) => left[i]! - left[j]!);
+  const side = (a: Vec2, b: Vec2, c: Vec2): number => {
+    const s = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    return Math.abs(s) < 1e-9 ? 0 : s;
+  };
+  for (let u = 0; u < n; u++) {
+    const i = order[u]!, a = p[i]!, b = p[(i + 1) % n]!, end = Math.max(a[0], b[0]);
+    for (let w = u + 1; w < n; w++) {
+      const j = order[w]!, c = p[j]!, d = p[(j + 1) % n]!;
+      if (left[j]! > end) break;
+      if (side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0) {
+        const show = ([x, y]: Vec2): string => `(${+x.toFixed(2)}, ${+y.toFixed(2)})`;
+        return `edge ${show(a)}-${show(b)} crosses edge ${show(c)}-${show(d)}`;
+      }
+    }
+  }
+  return null;
+}
+
+/** True when the point lies inside the closed outline. */
+export function contains(p: readonly Vec2[], x: number, y: number): boolean {
+  let inside = false;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const a = p[i]!, b = p[j]!;
+    if (a[1] > y !== b[1] > y && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
+  }
+  return inside;
 }
