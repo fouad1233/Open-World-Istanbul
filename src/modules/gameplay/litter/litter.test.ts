@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { ItemDef, TileData } from '@contracts';
+import { Scene } from 'three/webgpu';
+import type { EnvironmentService, ItemDef, TileData, TileView } from '@contracts';
 import { EDGE, groundIndex, TILE_SIZE } from '@kit/world/index.ts';
 import { fitting, isContainer } from './bins.ts';
 import { makeLook } from './looks.ts';
 import { OWN_MODELS, rubbishBag } from './models.ts';
 import { doorsteps, STEP_STRIDE } from './street/doorsteps.ts';
+import { EveningBags } from './street/evening-bags.ts';
 import { bagsOut, eveningOf } from './street/schedule.ts';
 import { along, flight, launch, lob, type Arrow } from './throwing/ballistics.ts';
 
@@ -51,6 +53,22 @@ describe('bins', () => {
   });
 });
 
+/** Forty houses of 10 x 10 m, the door on the south side. */
+function street(): TileData {
+  const houses = 40, ground = new Uint8Array(TILE_SIZE ** 2).fill(groundIndex('sidewalk')), xz: number[] = [], edges: number[] = [];
+  const ringStart = [0], polyStart = [0];
+  for (let i = 0; i < houses; i++) {
+    const x = 10 + (i % 8) * 25, z = 10 + Math.floor(i / 8) * 25;
+    // West, south (door), east, north.
+    xz.push(x, z, x, z + 10, x + 10, z + 10, x + 10, z);
+    edges.push(0, EDGE.door, 0, 0);
+    ringStart.push(ringStart.at(-1)! + 4);
+    polyStart.push(i + 1);
+  }
+  const buildings = { count: houses, xz: Float32Array.from(xz), edges: Uint8Array.from(edges), ringStart: Uint32Array.from(ringStart), polyStart: Uint32Array.from(polyStart) };
+  return { x: 0, z: 0, ground, heights: new Float32Array(200_000), buildings } as unknown as TileData;
+}
+
 describe('evening rubbish', () => {
   it('comes out between seven and half past ten and is collected in the night', () => {
     expect(bagsOut(12, 0, 0)).toBe(false);
@@ -68,18 +86,7 @@ describe('evening rubbish', () => {
   });
 
   it('stands outside, beside the door', () => {
-    const houses = 40, ground = new Uint8Array(TILE_SIZE ** 2).fill(groundIndex('sidewalk')), xz: number[] = [], edges: number[] = [];
-    const ringStart = [0], polyStart = [0];
-    for (let i = 0; i < houses; i++) {
-      const x = 10 + (i % 8) * 25, z = 10 + Math.floor(i / 8) * 25;
-      // West, south (door), east, north.
-      xz.push(x, z, x, z + 10, x + 10, z + 10, x + 10, z);
-      edges.push(0, EDGE.door, 0, 0);
-      ringStart.push(ringStart.at(-1)! + 4);
-      polyStart.push(i + 1);
-    }
-    const buildings = { count: houses, xz: Float32Array.from(xz), edges: Uint8Array.from(edges), ringStart: Uint32Array.from(ringStart), polyStart: Uint32Array.from(polyStart) };
-    const tile = { x: 0, z: 0, ground, heights: new Float32Array(200_000), buildings } as unknown as TileData;
+    const tile = street();
     const steps = doorsteps(tile), n = steps.length / STEP_STRIDE;
     expect(n).toBeGreaterThan(3);
     expect(n).toBeLessThan(25);
@@ -88,6 +95,23 @@ describe('evening rubbish', () => {
       expect((z - 10) % 25).toBeCloseTo(10.55, 3);
       expect((x - 10) % 25).toBeCloseTo(6.5, 3);
     }
+  });
+
+  it('is on the street at night only, and never comes or goes before the eyes of the player', () => {
+    const clock = { timeOfDay: 15, day: 1 }, bags = new EveningBags(clock as EnvironmentService, new Scene()), away = { x: -60, y: 0, z: 60 };
+    void bags.layer().build({ data: street(), onDispose: () => {} } as unknown as TileView);
+    const at = (hour: number, eye = away): number => {
+      clock.timeOfDay = hour;
+      bags.update(2, eye);
+      return bags.count;
+    };
+    expect(at(15)).toBe(0);
+    const late = at(23.5);
+    expect(late).toBeGreaterThan(2);
+    expect(at(1.5)).toBeLessThanOrEqual(late);
+    clock.day = 2;
+    expect(at(8)).toBe(0);
+    bags.dispose();
   });
 });
 

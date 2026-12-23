@@ -17,7 +17,8 @@ export class Marker {
 
   /** After the camera has moved. */
   update(item: Interactable | null): void {
-    const render = item && this.#ctx.services.tryGet('render');
+    // What one does with oneself (order a tea while sitting) has no place in the world.
+    const own = item?.position === this.#ctx.services.tryGet('player')?.position, render = item && !own && this.#ctx.services.tryGet('render');
     let on = false;
     if (item && render) {
       // The camera has just been moved; the renderer would refresh its matrices only later.
