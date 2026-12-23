@@ -1,5 +1,5 @@
-import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, RGBAFormat, UnsignedByteType, Vector3, Vector4, type Node } from 'three/webgpu';
-import { Fn, mix, uniform, uniformArray, vec2, vec3, vec4, viewportDepthTexture } from 'three/tsl';
+import { DataTexture, DepthTexture, FloatType, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, RGBAFormat, UnsignedByteType, UnsignedIntType, Vector3, Vector4, type Node } from 'three/webgpu';
+import { Fn, mix, screenUV, uniform, uniformArray, vec2, vec3, vec4, viewportDepthTexture } from 'three/tsl';
 import { COLUMNS, ROWS } from '../atlas/cells.ts';
 import type { Sheet } from '../atlas/paint.ts';
 import { encodeStyles, STYLE_ROWS } from './styles.ts';
@@ -19,12 +19,16 @@ export class Shading {
   /** Radiance of a white wall that sees only sky. Set by the environment. */
   skyLight: () => Node<'vec3'> = () => vec3(0.35, 0.42, 0.52) as unknown as Node<'vec3'>;
   /** What the opaque part of the scene has written; one copy per picture for all materials. */
-  readonly depth = viewportDepthTexture();
+  readonly depth: ReturnType<typeof viewportDepthTexture>;
   readonly sprites = blank();
   readonly noise = blank();
   readonly #rows: { element(i: Node<'int'>): Node<'vec4'> };
 
-  constructor() {
+  constructor(reversedDepth = false) {
+    // The copy must have the format of the original, and that depends on the direction of the depth buffer.
+    const copy = new DepthTexture(1, 1, reversedDepth ? FloatType : UnsignedIntType);
+    // The types do not know the third argument yet.
+    this.depth = (viewportDepthTexture as (...args: unknown[]) => ReturnType<typeof viewportDepthTexture>)(screenUV, null, copy);
     const rows: Vector4[] = [];
     for (let i = 0; i < this.table.length; i += 4) rows.push(new Vector4().fromArray(this.table, i));
     this.#rows = uniformArray(rows, 'vec4') as unknown as { element(i: Node<'int'>): Node<'vec4'> };

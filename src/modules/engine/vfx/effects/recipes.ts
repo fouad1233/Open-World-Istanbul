@@ -75,9 +75,10 @@ export const BURSTS: Record<VfxId, Recipe> = {
     reach: 2500, glow: { color: '#ffa04a', intensity: 9000, range: 60, seconds: 1.5, flicker: 0.25, above: 2.2 }, mark: { kind: 'scorch', size: 6 }, comets: 7,
     layers: [
       { style: 'flash', count: 1, life: [0.16, 0.16], size: [9, 9], speed: [0, 0], spread: 0, above: 1.2 },
-      { style: 'fireball', count: 26, life: [0.9, 1.9], size: [2.2, 3.3], speed: [3, 10], spread: 0.85, lift: [0.5, 3.5], radius: 0.6, above: 0.8, delay: [0, 0.07] },
-      { style: 'fireball', count: 14, life: [1.3, 2.4], size: [1.7, 2.6], speed: [1, 4], spread: 0.3, lift: [4, 9], radius: 0.6, above: 1, delay: [0.04, 0.22] },
-      { style: 'column', count: 30, life: [4.5, 9.5], size: [1.6, 2.6], speed: [0.2, 1.6], spread: 0.8, lift: [1.2, 5.5], radius: 1.1, above: 1.2, delay: [0.25, 2.2] },
+      { style: 'fireball', count: 34, life: [1, 2.3], size: [2.6, 4.2], speed: [4, 14], spread: 0.88, lift: [0.5, 4], radius: 0.6, above: 0.8, delay: [0, 0.07] },
+      { style: 'fireball', count: 18, life: [1.5, 2.8], size: [2.2, 3.4], speed: [1, 5], spread: 0.3, lift: [5, 12], radius: 0.6, above: 1, delay: [0.04, 0.22] },
+      { style: 'column', count: 44, life: [4.5, 10], size: [1.7, 2.9], speed: [0.2, 1.8], spread: 0.8, lift: [1.2, 6], radius: 1.4, above: 1.2, delay: [0.2, 2.6] },
+      { style: 'column', count: 14, life: [2.5, 5], size: [1, 1.7], speed: [0.4, 1.8], spread: 0.8, lift: [0, 0.8], radius: 1.7, above: 0.5, delay: [0.5, 3.4] },
       { style: 'dust', count: 30, life: [1.2, 3], size: [1.3, 2.2], speed: [7, 13], spread: 0.1, ring: true, lift: [0.2, 1.3], radius: 0.7, flat: true, above: 0.25 },
       { style: 'spark', count: 70, life: [0.7, 2.4], size: [1.5, 3], speed: [6, 19], spread: 0.8, lift: [1, 7], above: 0.6 },
       { style: 'ember', count: 36, life: [1.6, 4.5], size: [1, 2], speed: [2, 7], spread: 0.8, lift: [2, 5], radius: 1, above: 1, delay: [0.1, 0.8] },
@@ -161,7 +162,7 @@ type Lasting = VfxId | AmbientVfxId;
 /** `count` is particles per second. A kind that is not listed repeats its burst once per second, spread evenly. */
 const LASTING: Partial<Record<Lasting, Recipe>> = {
   smoke: { reach: 900, layers: [{ style: 'smoke', count: 9, life: [3, 6.5], size: [0.8, 1.4], speed: [0.4, 1.2], spread: 0.35, radius: 0.25 }] },
-  'engine-smoke': { reach: 350, layers: [{ style: 'engine', count: 14, life: [1.5, 3.2], size: [0.8, 1.35], speed: [0.6, 1.5], spread: 0.3, radius: 0.22, tinted: true, colors: ['#e9ebee'] }] },
+  'engine-smoke': { reach: 350, layers: [{ style: 'engine', count: 24, life: [1.5, 3.2], size: [0.75, 1.35], speed: [0.6, 1.5], spread: 0.3, radius: 0.22, tinted: true, colors: ['#e9ebee'] }] },
   exhaust: { reach: 70, layers: [{ style: 'exhaust', count: 13, life: [0.5, 1.3], size: [0.7, 1.2], speed: [0.6, 1.6], spread: 0.1, radius: 0.02, tinted: true, colors: ['#ffffff'] }] },
   dust: { reach: 260, layers: [{ style: 'dust', count: 16, life: [1, 2.6], size: [0.7, 1.3], speed: [0.4, 1.8], spread: 0.6, radius: 0.3, flat: true, tinted: true, colors: ['#ffffff'] }] },
   'tire-smoke': { reach: 300, layers: [{ style: 'tire', count: 26, life: [1.1, 2.7], size: [0.7, 1.15], speed: [0.3, 1.6], spread: 0.6, radius: 0.14, tinted: true, colors: ['#ffffff'] }] },
@@ -173,7 +174,7 @@ const LASTING: Partial<Record<Lasting, Recipe>> = {
     reach: 700, glow: { color: '#ff8a35', intensity: 90, range: 14, seconds: 0, flicker: 0.35, above: 0.9 },
     layers: [
       { style: 'flame', count: 24, life: [0.5, 1.15], size: [0.9, 1.75], speed: [0.2, 1], spread: 0.25, radius: 0.36, flat: true },
-      { style: 'soot', count: 7, life: [2, 4.5], size: [0.8, 1.4], speed: [0.6, 1.5], spread: 0.25, radius: 0.25, above: 1.4 },
+      { style: 'soot', count: 13, life: [2, 4.5], size: [0.75, 1.4], speed: [0.6, 1.5], spread: 0.25, radius: 0.25, above: 1.4 },
       { style: 'ember', count: 11, life: [0.8, 2.6], size: [0.6, 1.1], speed: [0.6, 2], spread: 0.4, radius: 0.3, above: 0.5 },
     ],
   },

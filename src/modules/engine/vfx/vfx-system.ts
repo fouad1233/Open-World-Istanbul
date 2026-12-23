@@ -33,7 +33,7 @@ export class VfxSystem implements VfxService {
   readonly view = new View();
   readonly #ctx: GameContext;
   readonly #camera: PerspectiveCamera;
-  readonly #shading = new Shading();
+  readonly #shading: Shading;
   readonly #meshes: readonly ParticleMesh[];
   readonly #spawner: Spawner;
   readonly #probe: LightProbe;
@@ -49,6 +49,7 @@ export class VfxSystem implements VfxService {
   constructor(ctx: GameContext, render: RenderService) {
     this.#ctx = ctx;
     this.#camera = render.camera;
+    this.#shading = new Shading(render.renderer.reversedDepthBuffer);
     const { services } = ctx, environment = services.tryGet('environment'), shading = this.#shading, rng = ctx.rng('vfx');
     if (environment?.airTransmittance) shading.transmittance = (p) => environment.airTransmittance!(p);
     if (environment?.skyColor) {
@@ -135,7 +136,7 @@ export class VfxSystem implements VfxService {
 
   update(dt: number): void {
     const started = performance.now(), shading = this.#shading;
-    if (this.#ctx.time.elapsed - this.#epoch > 7200 && this.stats.particles === 0) this.clear();
+    if (this.#ctx.time.elapsed - this.#epoch > 7200 && this.stats.particles === 0 && !this.fireworksShow.running) this.clear();
     const now = this.#now, { night, sunDirection, sunColor, wind } = globals;
     shading.now.value = now;
     this.#sun.copy(sunDirection.value);
@@ -171,6 +172,7 @@ export class VfxSystem implements VfxService {
     this.#decals.clear();
     this.#skids.clear();
     this.effects.clear();
+    this.fireworksShow.clear();
     this.#epoch = this.#ctx.time.elapsed;
   }
 

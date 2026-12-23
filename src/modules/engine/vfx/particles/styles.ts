@@ -76,10 +76,10 @@ export const STYLES = {
   bloodmist: { ...VEIL, drag: 5, gravity: 2.5, turbulence: 0.04, size: [0.09, 0.42], fade: [0.02, 0.1], opacity: 0.55, soft: 0.15, color: ['#5e0d0c', '#6d1614'] },
   gunsmoke: { ...VEIL, drag: 5, gravity: -0.5, turbulence: 0.08, size: [0.06, 0.6], fade: [0.03, 0.05], opacity: 0.3, soft: 0.2, color: ['#c4c6c9', '#d5d7da'] },
 
-  flash: { pool: 'soft', sprite: [CELL.glow, 1], drag: 0, gravity: 0, size: [1, 1.5], fade: [0, 0], opacity: 1, body: 0, color: ['#fff1cf', '#ff9a3c'], glow: 34, cooling: 2.2, soft: 1.5 },
+  flash: { pool: 'soft', sprite: [CELL.glow, 1], drag: 0, gravity: 0, size: [1, 1.5], fade: [0, 0], opacity: 1, body: 0, color: ['#fff1cf', '#ff9a3c'], glow: 30, cooling: 2.2, soft: 6 },
   fireball: { ...SMOKE, drag: 2.4, gravity: -4.2, wind: 0.5, turbulence: 0.5, size: [0.4, 1.5], growth: 0.36, spin: 0.9, fade: [0.015, 0.45], opacity: 0.96, color: ['#2b2320', '#57524d'], glow: 11, cooling: 3.6, fire: true, erode: 0.7, churn: 0.16, soft: 1.1 },
-  column: { ...SMOKE, drag: 0.85, gravity: -2.7, turbulence: 1.2, size: [0.7, 3.2], growth: 0.6, fade: [0.12, 0.35], opacity: 0.75, color: ['#221f1d', '#6d6965'], soft: 1.2 },
-  flame: { ...SMOKE, sprite: [CELL.flame, CELL.flameCount], drag: 1.6, gravity: -3.6, wind: 0.3, turbulence: 0.09, size: [0.75, 0.95], growth: 0.6, spin: 0, lit: 0, fade: [0.12, 0.35], opacity: 1, body: 0.12, color: ['#201612', '#201612'], glow: 7.5, cooling: 0.75, fire: true, erode: 0.85, churn: 0.9, soft: 0.25, upright: true },
+  column: { ...SMOKE, drag: 0.85, gravity: -2.7, turbulence: 1.2, size: [0.7, 3.2], growth: 0.6, fade: [0.12, 0.35], opacity: 0.75, color: ['#1b1917', '#5f5b57'], soft: 1.2 },
+  flame: { ...SMOKE, sprite: [CELL.flame, CELL.flameCount], drag: 1.6, gravity: -3.6, wind: 0.3, turbulence: 0.09, size: [0.75, 0.95], growth: 0.6, spin: 0, lit: 0, fade: [0.12, 0.35], opacity: 1, body: 0.12, color: ['#201612', '#201612'], glow: 5, cooling: 0.75, fire: true, erode: 0.85, churn: 0.9, soft: 0.25, upright: true },
   soot: { ...SMOKE, drag: 0.9, gravity: -2.1, turbulence: 0.4, size: [0.45, 2.3], fade: [0.22, 0.3], opacity: 0.42, color: ['#2a2826', '#5d5a57'] },
   muzzle: { pool: 'soft', sprite: [CELL.muzzle, 1], drag: 0, gravity: 0, size: [0.7, 1], growth: 0.4, spin: 0, fade: [0, 0.4], opacity: 1, body: 0, color: ['#ffd9a0', '#ff8a3a'], glow: 20, cooling: 0.8, soft: 0.1 },
 

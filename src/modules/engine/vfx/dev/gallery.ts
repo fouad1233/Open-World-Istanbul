@@ -3,7 +3,7 @@
  * `shot -- page src/modules/engine/vfx/dev/gallery.html --query "fx=explosion,fire&time=22"`
  *
  * Parameters: fx=<ids>, time, weather, at=<moments in seconds, 3 numbers>, lamp=1 (street lamp), near=<metres to the camera>,
- * height, scale, load=<particles: speed test>.
+ * height, scale, off=<modules to leave out>.
  */
 import { BoxGeometry, CapsuleGeometry, Mesh, MeshStandardNodeMaterial, PlaneGeometry, SpotLight, type Scene } from 'three/webgpu';
 import type { GameModule, ModuleManifest, VfxId, VfxService, WeatherId } from '@contracts';
@@ -22,7 +22,7 @@ const sources = Object.entries(manifests).filter(([path]) => code[path.replace('
 
 /** Seconds after the start that show the effect best, and distance of the camera. Emitters are listed with a `+`. */
 const SCENES: Record<string, { at: readonly number[]; near: number; height?: number; direction?: [number, number, number]; scale?: number }> = {
-  explosion: { at: [0.06, 0.45, 2.6], near: 24, height: 0.3 }, fire: { at: [0.3, 0.8, 1.6], near: 9 }, smoke: { at: [0.4, 1.5, 3], near: 9 },
+  explosion: { at: [0.06, 0.45, 2.6], near: 19, height: 0.3 }, fire: { at: [0.3, 0.8, 1.6], near: 9 }, smoke: { at: [0.4, 1.5, 3], near: 9 },
   'engine-smoke': { at: [0.3, 1, 2], near: 7, height: 0.9 }, exhaust: { at: [0.12, 0.4, 0.9], near: 4, height: 0.3, direction: [1, 0.1, 0] }, dust: { at: [0.15, 0.6, 1.5], near: 7 },
   'tire-smoke': { at: [0.2, 0.8, 1.7], near: 7, height: 0.1 }, sparks: { at: [0.03, 0.25, 0.7], near: 5, height: 0.5, direction: [0.7, 0.5, 0] },
   splash: { at: [0.12, 0.4, 0.8], near: 7 }, spray: { at: [0.15, 0.45, 0.9], near: 7, direction: [0.3, 1, 0] }, blood: { at: [0.05, 0.16, 0.4], near: 3, height: 1.3, direction: [1, 0.2, 0] },
@@ -90,7 +90,7 @@ function start(vfx: VfxService, id: string): (() => void) | undefined {
 }
 
 async function main(): Promise<void> {
-  const kernel = new Kernel(sources, { params, logLevel: 'warn' });
+  const kernel = new Kernel(sources, { params, logLevel: 'warn', disable: params.get('off')?.split(',') });
   Object.assign(window, { owi: kernel });
   await kernel.boot();
   const failed = [...kernel.reports.values()].filter((r) => r.state === 'failed').map((r) => `${r.id}: ${r.reason}`);
@@ -104,6 +104,14 @@ async function main(): Promise<void> {
   }
   const { camera } = render, reset = vfx as unknown as { clear(): void };
   const ids = (params.get('fx') ?? 'explosion,fire,smoke').split(',').map((s) => s.replace(' ', '+'));
+  // Every picture is drawn at the size it has on the sheet.
+  const game = document.getElementById('game')!, wide = params.get('at')?.split(',').length ?? 3;
+  if (params.has('shot')) {
+    Object.assign(game.style, { inset: 'auto', width: `${Math.floor(innerWidth / wide)}px`, height: `${Math.floor(innerHeight / ids.length)}px` });
+    await new Promise((done) => setTimeout(done, 100));
+    // Clouds and shadows need a few frames.
+    for (let i = 0; i < 3; i++) kernel.step(0.001);
+  }
   const sheet = document.createElement('div');
   sheet.id = 'sheet';
   const shots: HTMLElement[] = [], report: Record<string, unknown> = {};
@@ -117,17 +125,16 @@ async function main(): Promise<void> {
     camera.lookAt(0.3, id === 'fireworks' ? 135 : Math.max(0.9, near * 0.15), 0);
     camera.updateMatrixWorld();
     reset.clear();
-    kernel.step(0.001);
     const stop = start(vfx, id), begin = time.elapsed;
     for (const moment of moments) {
       // The paths are formulas: jumping ahead gives the same picture as playing every frame. Emitters and shows need their frames.
       if (stop || id === 'fireworks') while (time.elapsed - begin < moment - 0.1) (vfx as unknown as { update(dt: number): void }).update(((time.elapsed += 0.05), 0.05));
       time.elapsed = begin + moment - 0.001;
-      kernel.step(0.001);
-      kernel.step(0.0001);
+      (vfx as unknown as { update(dt: number): void }).update(0);
+      const picture = await render.capture();
       report[`${id} ${moment}`] = { particles: vfx.stats!.particles, drawCalls: vfx.stats!.drawCalls, all: render.renderer.info.render.drawCalls };
       const figure = document.createElement('figure'), img = document.createElement('img'), text = document.createElement('figcaption');
-      img.src = URL.createObjectURL(await render.capture());
+      img.src = URL.createObjectURL(picture);
       await img.decode();
       text.textContent = `${id}  ${moment} s`;
       figure.append(img, text);
@@ -141,6 +148,7 @@ async function main(): Promise<void> {
   state.done = report;
   if (!params.has('shot')) {
     sheet.remove();
+    game.removeAttribute('style');
     start(vfx, ids[0]!);
     kernel.run();
   }

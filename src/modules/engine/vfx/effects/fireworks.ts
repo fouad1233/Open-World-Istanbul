@@ -49,6 +49,11 @@ export class Fireworks {
     return this.#shows.length > 0;
   }
 
+  clear(): void {
+    this.#shows.length = 0;
+    for (const s of this.#shells) s.active = false;
+  }
+
   start(position: Point3, seconds: number, colors: readonly string[] | undefined, now: number): void {
     this.#shows.push({ position: { x: position.x, y: position.y, z: position.z }, colors: colors?.length ? colors : COLORS, start: now, end: now + seconds, next: now });
   }

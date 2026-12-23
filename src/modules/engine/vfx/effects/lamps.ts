@@ -22,7 +22,7 @@ export class LightProbe {
   }
 
   update(now: number): void {
-    if (now < this.#scanAt && now > this.#scanAt - 10) return;
+    if (now < this.#scanAt && now > this.#scanAt - SCAN_SECONDS) return;
     this.#scanAt = now + SCAN_SECONDS;
     this.#lamps.length = 0;
     this.#collect(this.#scene, 0);
@@ -133,6 +133,10 @@ export class GlowLights {
       const flicker = 1 - g.flicker * (0.5 + 0.5 * Math.sin(now * 13.7 + l.start * 7) * Math.sin(now * 7.3 + 1.3) + 0.2 * Math.sin(now * 31));
       l.handle.intensity = l.strength * flicker * (l.owner ? 1 : (1 - age / g.seconds) ** 1.7);
     }
+  }
+
+  clear(): void {
+    for (const l of this.#lamps) this.#off(l);
   }
 
   dispose(): void {

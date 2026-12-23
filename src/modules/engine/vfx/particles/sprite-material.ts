@@ -127,7 +127,7 @@ export class SpriteMaterial extends NodeMaterial {
       const s = texture(shading.sprites, cellUv(v.place.z, uv)).toConst();
       // Holes grow from the thin places inwards.
       const density = kind === 'soft'
-        ? smoothstep(0, 0.45, s.r.sub(wave.z.mul(erosion).mul(life).mul(0.9)).max(0)).mul(s.r.sqrt()).toVar()
+        ? smoothstep(0, 0.8, s.r.sub(wave.z.mul(erosion).mul(life.mul(0.8).add(0.12))).max(0)).mul(s.r.sqrt()).toVar()
         : s.r.toVar();
       const sceneZ = perspectiveDepthToViewZ(shading.depth.r, cameraNear, cameraFar);
       const cover = density.mul(v.color.a).mul(positionView.z.sub(sceneZ).div(v.rest.z).clamp(0, 1)).toConst();

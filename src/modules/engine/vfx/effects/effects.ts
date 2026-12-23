@@ -104,8 +104,15 @@ export class Effects {
     this.#glow.update(now);
   }
 
+  /** Starts again at time 0. Emitters stay. */
   clear(): void {
     for (const w of this.#waiting) w.recipe = undefined;
+    for (const e of this.#emitters) {
+      e.probeAt = 0;
+      e.seen = false;
+    }
+    this.#now = 0;
+    this.#glow.clear();
   }
 
   #play(w: Waiting): void {
