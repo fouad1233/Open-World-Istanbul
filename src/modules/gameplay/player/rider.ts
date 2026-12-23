@@ -6,7 +6,8 @@ import type { Intent } from './intent.ts';
 import type { Presence } from './look/presence.ts';
 import type { Walker } from './body/walker.ts';
 
-const BOARD_WITHIN = 3.4;
+/** Metres from the bodywork. */
+const BOARD_WITHIN = 5.5;
 /** Faster than this nobody opens the door, one jumps. */
 const BAIL_SPEED = 6;
 

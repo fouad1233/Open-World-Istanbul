@@ -5,7 +5,7 @@ import { CAR_DOOR } from '@kit/person/motion/index.ts';
 
 /** Metres between the door handle and somebody who has arrived. */
 const ARRIVED = 0.32;
-const GIVE_UP = 5, SLOW = 4;
+const GIVE_UP = 7, SLOW = 4;
 /** `PULL` = the moment the hand has got hold of the driver. */
 const STEAL_SECONDS = 1.05, PULL = 0.6, CLIMB_SECONDS = 0.72;
 /** The door is open when the hand would reach it. */

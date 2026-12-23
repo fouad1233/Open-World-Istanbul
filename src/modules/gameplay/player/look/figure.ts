@@ -2,6 +2,7 @@ import type { AnimationId, CharacterHandle, CharacterLook, ModelBuilderApi, Mode
 import type { Scene } from 'three/webgpu';
 import { damp } from '@core';
 import { buildModel } from '@kit';
+import { WATERLINE } from '@kit/person/motion/index.ts';
 
 function person(b: ModelBuilderApi): void {
   b.mat('fabric', '#2f5d8a').box(0.4, 0.56, 0.22, { y: 0.92, round: 0.09 });
@@ -35,6 +36,7 @@ export class Figure implements CharacterHandle {
   #rate = 1;
   #phase = 0;
   #lean = 0;
+  #swims = 0;
 
   constructor(models: ModelService, scene: Scene, look: CharacterLook) {
     this.look = look;
@@ -52,7 +54,10 @@ export class Figure implements CharacterHandle {
     const { root } = this.#model, id = this.animation, stride = STRIDE[id] ?? 0, sits = SITS.has(id);
     root.visible = this.visible;
     this.#lean = damp(this.#lean, LIES.has(id) ? -Math.PI / 2 : id === 'sprint' ? -0.16 : 0, 9, dt);
-    root.position.set(this.position.x, this.position.y + Math.abs(this.#lean) * 0.12 - (sits ? 0.45 : 0), this.position.z);
+    this.#swims = damp(this.#swims, id === 'swim' ? 1 : 0, 9, dt);
+    // A swimmer lies in the water line with the hips above the origin, everybody else lies on the ground.
+    const lift = Math.abs(this.#lean) * 0.12 - (sits ? 0.45 : 0) + this.#swims * (WATERLINE - 0.22), back = this.#swims * 0.9;
+    root.position.set(this.position.x + Math.sin(this.yaw) * back, this.position.y + lift, this.position.z + Math.cos(this.yaw) * back);
     root.rotation.set(this.#lean, this.yaw, 0);
     this.#phase += stride * this.#rate * dt;
     const swing = stride ? Math.sin(this.#phase) * (id === 'walk' ? 0.5 : 0.85) : 0;
