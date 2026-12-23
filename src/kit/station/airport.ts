@@ -65,7 +65,7 @@ export function airportTerminal(b: B, o: TerminalOptions = {}): void {
   });
   if (name) b.at(0, h + rise + 1.1, zf - canopy + 1.6, (c) => {
     if (!c.detail) return void c.mat('metal-painted', '#24526b').box(name.length * 2.6, 2.6, 0.3);
-    c.mat('led-white', '#e9f6ff').text(name, 2.9, { depth: 0.35, spacing: 0.3, weight: 0.45 }).mat('steel').box(name.length * 2.8, 0.14, 0.14, { y: -0.2, z: 0.25 });
+    c.mat('led-white', '#e9f6ff').text(name, 2.9, { depth: 0.35, spacing: 0.3 }).mat('steel').box(name.length * 2.8, 0.14, 0.14, { y: -0.2, z: 0.25 });
     for (const x of spread(4, name.length * 0.85)) c.box(0.12, 1, 0.12, { x, y: -1.1, z: 0.3 });
   });
 }
