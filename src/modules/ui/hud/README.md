@@ -4,14 +4,14 @@ Small parts in the corners. A part asks its service every frame, writes to the p
 
 ```mermaid
 flowchart LR
-  S["services (all optional)<br/>player, economy, wanted, combat,<br/>vehicles, radio, roads, interaction"] -->|read| P
+  S["services (all optional)<br/>player, economy, wanted, combat,<br/>vehicles, radio, roads"] -->|read| P
   E["events<br/>world:district, ui:objective,<br/>ui:subtitle, player:damaged..."] --> P
   subgraph P[parts]
     V[vitals.ts<br/>health, armour, stamina, simit]
     C[corner.ts<br/>stars, money, weapon]
     D[drive.ts<br/>speed, gear, altitude]
     N[cards.ts<br/>district, vehicle, street plate, radio]
-    L[lines.ts<br/>prompt, objective, subtitles]
+    L[lines.ts<br/>objective, subtitles]
     M[centre.ts<br/>damage direction, crosshair]
   end
   P -->|ui.dock| U[ui module]
@@ -29,5 +29,5 @@ flowchart LR
 - **Street names** appear on the blue enamel plate; a name must be the nearest street twice in a row (0.6 s apart).
 - `ui:title` with the style `district` or `vehicle` is shown here, all other styles by `notifications`.
 - `ui:objective` (`@contracts/ext/hud.ts`) sets the task line, `{ text: null }` removes it.
-- With touch controls the prompt is a button that injects `interact`.
+- The interact prompt is not here: the `interaction` module draws it in the dock `bottom`, below the subtitles.
 - Debugging: scenes `foot`, `drive`, `boat`, `plane`, `hurt` of `src/modules/ui/ui/preview`.

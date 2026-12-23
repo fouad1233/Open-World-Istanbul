@@ -5,12 +5,12 @@ import { NameCards, RadioCard } from './cards.ts';
 import { Centre } from './centre.ts';
 import { Money, Wanted, Weapon } from './corner.ts';
 import { Drive } from './drive.ts';
-import { Objective, Prompt, Subtitles } from './lines.ts';
+import { Objective, Subtitles } from './lines.ts';
 import { el, type HudPart, type HudWorld } from './part.ts';
 import { Vitals } from './vitals.ts';
 
-/** With the display switched off, these still help: what a key does, what people say, what to do. */
-const ALWAYS: ReadonlyArray<new (world: HudWorld) => HudPart> = [Prompt, Objective, Subtitles];
+/** With the display switched off, these still help: what people say, what to do. */
+const ALWAYS: ReadonlyArray<new (world: HudWorld) => HudPart> = [Objective, Subtitles];
 const PARTS: ReadonlyArray<new (world: HudWorld) => HudPart> = [Centre, Wanted, Money, Weapon, Drive, NameCards, RadioCard];
 
 let home: HTMLElement | null = null;
@@ -28,8 +28,8 @@ export default {
   start(ctx) {
     const { services, settings, events } = ctx;
     const world: HudWorld = {
-      ctx, ui: services.get('ui'), player: services.tryGet('player'), camera: services.tryGet('camera'), input: services.tryGet('input'),
-      economy: services.tryGet('economy'), wanted: services.tryGet('wanted'), combat: services.tryGet('combat'), interaction: services.tryGet('interaction'),
+      ctx, ui: services.get('ui'), player: services.tryGet('player'), camera: services.tryGet('camera'),
+      economy: services.tryGet('economy'), wanted: services.tryGet('wanted'), combat: services.tryGet('combat'),
       radio: services.tryGet('radio'), roads: services.tryGet('roads'),
     };
     parts = [new Vitals(world, home!), ...[...PARTS, ...ALWAYS].map((Part) => new Part(world))];

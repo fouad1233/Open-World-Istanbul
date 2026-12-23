@@ -55,6 +55,7 @@ export class FocusNav {
       if (performance.now() - this.#openedAt > 250) this.#cancel();
       return;
     }
+    if (['Enter', 'NumpadEnter', 'Space'].includes(e.code) && document.activeElement === document.body) this.move('down');
     const direction = KEYS[e.code];
     if (!direction || e.ctrlKey || e.altKey || e.metaKey) return;
     if (isTextField(document.activeElement) && direction !== 'up' && direction !== 'down') return;

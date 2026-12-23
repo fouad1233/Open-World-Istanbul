@@ -1,55 +1,5 @@
-import type { ActionId, CombatService, GameContext, GameModule, InputService, Interactable, LocalText, ModuleManifest, PlayerService, ServiceMap, Vehicle, VehicleClass, VehicleKind, WeaponDef } from '@contracts';
+import type { CombatService, GameContext, GameModule, LocalText, ModuleManifest, PlayerService, ServiceMap, Vehicle, VehicleClass, VehicleKind, WeaponDef } from '@contracts';
 import type { ModuleSource } from '@core';
-
-const KEYS: Partial<Record<ActionId, readonly string[]>> = {
-  interact: ['KeyE', 'Pad3'], 'enter-exit': ['KeyF', 'Pad3'], jump: ['Space', 'Pad0'], sprint: ['ShiftLeft', 'Pad10'], crouch: ['KeyC', 'Pad1'], attack: ['Mouse0', 'Pad7'], aim: ['Mouse2', 'Pad6'],
-  reload: ['KeyR', 'Pad2'], handbrake: ['Space', 'Pad5'], horn: ['KeyH', 'Pad10'], camera: ['KeyV', 'Pad8'], map: ['KeyM', 'Pad8'], pause: ['Escape', 'Pad9'], phone: ['ArrowUp', 'Pad12'], 'radio-next': ['Period', 'Pad15'], debug: ['F3'],
-};
-const PAD_LABELS: Record<string, string> = { Pad0: 'A', Pad1: 'B', Pad2: 'X', Pad3: 'Y', Pad5: 'RB', Pad6: 'LT', Pad7: 'RT', Pad8: 'View', Pad9: 'Menu', Pad10: 'L3', Pad12: '↑', Pad15: '→' };
-
-class FakeInput implements InputService {
-  device: InputService['device'] = 'keyboard';
-  context: InputService['context'] = 'foot';
-  readonly keys: Record<string, readonly string[]> = { ...KEYS };
-  readonly held = new Set<string>();
-  readonly #fresh = new Set<string>();
-  constructor() {
-    window.addEventListener('keydown', (e) => {
-      if (!e.repeat) this.#fresh.add(e.code);
-      this.held.add(e.code);
-    });
-    window.addEventListener('keyup', (e) => this.held.delete(e.code));
-  }
-  endFrame(): void {
-    this.#fresh.clear();
-  }
-  axis = (): number => 0;
-  down = (id: ActionId): boolean => this.keys[id]?.some((k) => this.held.has(k)) ?? false;
-  pressed = (id: ActionId): boolean => this.keys[id]?.some((k) => this.#fresh.has(k)) ?? false;
-  released = (): boolean => false;
-  push(context: InputService['context']) {
-    const before = this.context;
-    this.context = context;
-    return () => void (this.context = before);
-  }
-  onLetter = () => () => {};
-  label(id: ActionId): string {
-    if (this.device === 'touch') return 'Dokun';
-    const list = this.keys[id] ?? [];
-    if (this.device === 'gamepad') return PAD_LABELS[list.find((k) => k.startsWith('Pad')) ?? ''] ?? '?';
-    return (list.find((k) => !k.startsWith('Pad')) ?? '?').replace(/^Key/, '').replace('Escape', 'Esc');
-  }
-  bindings = () => this.keys;
-  rebind(id: string, keys: readonly string[]): void {
-    this.keys[id] = keys;
-  }
-  inject(_: string, state: { actions?: Partial<Record<ActionId, boolean>> } | null): void {
-    this.held.delete('KeyE');
-    if (state?.actions?.interact) this.held.add('KeyE');
-  }
-  requestPointerLock(): void {}
-  releasePointerLock(): void {}
-}
 
 const weapon = (id: string, tr: string, en: string, kind: WeaponDef['kind'], magazine: number): WeaponDef => ({ id, name: { tr, en }, kind, damage: 20, range: 60, rate: 300, magazine, spread: 1, price: 900, prop: id });
 export const WEAPONS = { bat: weapon('bat', 'Sopa', 'Bat', 'melee', 0), pistol: weapon('pistol', 'Tabanca', 'Pistol', 'pistol', 12) };
@@ -66,7 +16,6 @@ const CREDIT_ORDER: ReadonlyArray<readonly [string, string, string]> = [['PARASA
 export function createFakes(ctx: GameContext) {
   // Not called `emit`: the preview must not look like a part of the ui module to the checker.
   const send: GameContext['events']['emit'] = (event, payload) => ctx.events.emit(event, payload);
-  const input = new FakeInput();
   const player = {
     kind: 'player', id: 1, health: 100, maxHealth: 100, armor: 45, stamina: 1, hunger: 0.2, mode: 'foot', vehicle: null as Vehicle | null, position: { x: 0, y: 0, z: 0 }, velocity: { x: 0, y: 0, z: 0 }, yaw: 0,
     teleport: () => new Promise((r) => setTimeout(r, 4000)), lock: () => () => {},
@@ -81,7 +30,6 @@ export function createFakes(ctx: GameContext) {
   };
   const wanted = { level: 0, immune: false, crime() {}, set() {} };
   const combat = { current: null as CombatService['current'], weapons: new Map(), give() {}, explode() {} };
-  const interaction = { current: null as Interactable | null, add: () => () => {} };
   const stations = [{ id: 'bogaz', name: 'Boğaz FM', frequency: '94.7', color: '#5cc3d6' }, { id: 'gece', name: 'Gece Hattı', frequency: '101.2', color: '#f0a03c' }];
   const radio = { stations, current: null as string | null, tune() {}, next() {}, nowPlaying: () => ({ artist: 'Martı Kolektifi', title: 'Son Vapur' }), onChange: () => () => {} };
   const street = { name: 'Kuloğlu Sokağı' };
@@ -101,7 +49,7 @@ export function createFakes(ctx: GameContext) {
     pack: { origin: [41.02, 28.975], metresPerDegree: { lat: 111054.3, lon: 84109.8 }, name: { tr: 'İstanbul', en: 'Istanbul' } }, districts, districtAt: () => districts.get('kuzguncuk'), isReady: () => true, prepare: () => Promise.resolve(),
     toLatLon: () => [41.036, 29.0307], toLocal: ([lat, lon]: readonly [number, number]) => ({ x: (lon - 28.975) * 84109.8, z: -(lat - 41.02) * 111054.3 }),
   };
-  return { input, player, economy, wanted, combat, interaction, radio, roads, street, cheats, missions, save, camera, environment, world };
+  return { player, economy, wanted, combat, radio, roads, street, cheats, missions, save, camera, environment, world };
 }
 
 export type Fakes = ReturnType<typeof createFakes>;
@@ -116,7 +64,6 @@ export function fakeModule(ready: (fakes: Fakes, ctx: GameContext) => void): Mod
       for (const [name, service] of Object.entries(fakes)) if (name !== 'street') ctx.services.provide(name as keyof ServiceMap, service as never);
       ready(fakes, ctx);
     },
-    lateUpdate: () => fakes.input.endFrame(),
   };
   const manifest: ModuleManifest = { id: 'fakes', layer: 'engine', title: { tr: 'Sahte dünya', en: 'Fake world' }, summary: '', order: 0 };
   return { manifest, load: () => Promise.resolve({ default: module }) };

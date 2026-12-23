@@ -20,7 +20,6 @@ flowchart LR
 | `text.ts` | money, language choice, `{interact}` → key cap |
 | `menu-stack.ts` | which menus are open, pause or not |
 | `focus-nav.ts`, `spatial.ts` | arrows, WASD and D-pad move the focus in the topmost menu |
-| `question.ts` | `ui.choose(question, options)` |
 | `styles/` | tokens, layout, controls, icons |
 | `preview/` | test page with fake services |
 
@@ -41,5 +40,7 @@ ui.dock('bottom-right', card, 50);               // never overlaps what others d
 - **Classes**: `ui-panel`, `ui-button`, `ui-key`, `ui-icon[data-icon]`, `ui-name` (wide bold), `ui-caps` (small capitals), `ui-number` (narrow, tabular),
   `ui-bare` (text directly on the picture), `ui-hit` (takes pointer events; everything else lets clicks through).
 - **Tokens**: `--ui-ink`, `--ui-glass`, `--ui-text`, `--ui-soft`, `--ui-line`, `--ui-accent`, `--ui-danger`, `--ui-success`... in `styles/tokens.css`. Sizes in `em`.
+
+Questions with answers are the `dialog` service, the interact prompt is drawn by `interaction`; both use the classes above.
 
 Debugging: `?only=ui,hud,...` works without a world; the F3 panel has HUD and language switches under `ui`.

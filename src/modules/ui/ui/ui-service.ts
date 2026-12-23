@@ -2,7 +2,6 @@ import type { GameContext, InputService, LocalText, UiLayer, UiService, Unsubscr
 import type { UiDock } from '@contracts/ext/ui.ts';
 import { FocusNav } from './focus-nav.ts';
 import { MenuStack } from './menu-stack.ts';
-import { askQuestion } from './question.ts';
 import { formatMoney, parseText, pickText, type Language } from './text.ts';
 
 const LAYERS: readonly UiLayer[] = ['world', 'hud', 'prompt', 'menu', 'modal', 'loading', 'debug'];
@@ -115,10 +114,6 @@ export class Ui implements UiService {
 
   openMenu(id: string, opts?: { pause?: boolean }): Unsubscribe {
     return this.#stack.open(id, opts?.pause !== false);
-  }
-
-  choose(question: LocalText, options: readonly LocalText[]): Promise<number> {
-    return askQuestion(this, question, options);
   }
 
   update(dt: number): void {

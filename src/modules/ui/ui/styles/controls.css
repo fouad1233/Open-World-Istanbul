@@ -6,8 +6,9 @@
 .ui-name { font-weight: 750; font-stretch: 112%; line-height: 1.08; letter-spacing: -.012em; }
 .ui-caps { font-size: .74em; font-weight: 640; font-stretch: 104%; letter-spacing: .085em; text-transform: uppercase; }
 .ui-number { font-weight: 680; font-stretch: 88%; font-feature-settings: 'tnum'; }
-/* Text directly on the picture. */
-.ui-bare { text-shadow: var(--ui-halo); }
+/* Text directly on the picture. The outline is drawn first, so the letters keep their weight. */
+.ui-bare { text-shadow: var(--ui-halo); -webkit-text-stroke: .17em rgb(6 10 14 / .62); paint-order: stroke fill; }
+.ui-bare .ui-key { -webkit-text-stroke: 0; }
 
 .ui-key {
   display: inline-grid;
@@ -50,23 +51,19 @@
 .ui-layer :focus { outline: none; }
 .ui-layer :focus-visible, #ui[data-device='gamepad'] :focus { outline: .16em solid var(--ui-accent); outline-offset: .14em; }
 
-.ui-question {
-  position: absolute;
-  left: 50%;
-  bottom: 12%;
-  translate: -50% 0;
-  width: min(34em, 100% - 2em);
-  padding: 1.1em 1.2em 1.2em;
-  display: grid;
-  gap: .9em;
-  animation: ui-rise .28s var(--ui-ease);
-}
-.ui-question p { font-size: 1.12em; font-weight: 560; }
-.ui-question-options { display: flex; flex-wrap: wrap; gap: .5em; }
-.ui-question-options .ui-button { flex: 1 1 9em; }
-
 @keyframes ui-rise { from { opacity: 0; transform: translateY(.8em); } }
 @keyframes ui-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .ui-layer *, .ui-layer *::before, .ui-layer *::after { animation-duration: .01s !important; transition-duration: .01s !important; }
+}
+
+/* The name of the game. The dot of the İ is the accent. "stanbul" is 4.7 times as wide as its letters are high. */
+.ui-wordmark { font-size: 1em; font-weight: 800; font-stretch: 122%; line-height: .92; letter-spacing: -.02em; }
+.ui-wordmark small { display: block; margin-bottom: .5em; font-size: 2em; font-weight: 640; font-stretch: 112%; letter-spacing: .01em; }
+.ui-wordmark b { display: block; margin-left: -.05em; padding-top: .16em; font: inherit; font-size: min(7.8em, 19vw); font-weight: 800; transition: font-size .3s var(--ui-ease); }
+.ui-wordmark i { position: relative; font-style: normal; }
+.ui-wordmark i::before { content: ''; position: absolute; left: 50%; top: -.045em; width: .2em; height: .155em; translate: -50% 0; border-radius: .025em; background: var(--ui-accent); }
+@media (max-height: 460px) {
+  .ui-wordmark small { font-size: 1.3em; }
+  .ui-wordmark b { font-size: 4.4em; }
 }

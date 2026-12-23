@@ -82,11 +82,6 @@
 .hud-objective::before { content: ''; position: absolute; left: .08em; top: .42em; width: .56em; height: .56em; rotate: 45deg; background: var(--ui-accent); box-shadow: 0 0 0 .1em rgb(6 10 14 / .8); }
 .hud-subtitle { max-width: 40em; text-align: center; font-size: 1.18em; font-weight: 560; text-wrap: balance; }
 .hud-subtitle b { color: var(--ui-stamina); font-weight: 680; }
-.hud-prompt { position: relative; overflow: hidden; display: block; padding: .6em 1em; font: inherit; font-weight: 600; color: inherit; text-align: center; appearance: none; }
-.hud-prompt .ui-key:first-child { margin-right: .5em; margin-left: -.15em; }
-.hud-prompt-hold { position: absolute; left: 0; right: 0; bottom: 0; height: .2em; background: var(--ui-accent); transform: scaleX(0); transform-origin: left; }
-#ui[data-device='touch'] .hud-prompt { pointer-events: auto; min-height: 3.3em; padding-inline: 1.4em; touch-action: none; }
-#ui[data-device='touch'] .hud-prompt:active { background: var(--ui-accent); color: var(--ui-on-accent); }
 
 /* ---- middle ---- */
 .hud-centre, .hud-centre > * { position: absolute; }

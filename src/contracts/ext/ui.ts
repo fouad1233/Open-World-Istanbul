@@ -1,4 +1,4 @@
-/** Additions of the `ui` module: shared screen corners, texts that follow the language, a question box. */
+/** Additions of the `ui` module: shared screen corners, texts that follow the language. */
 import type { LocalText, Unsubscribe } from '../common.ts';
 
 /**
@@ -16,8 +16,6 @@ declare module '../ui.ts' {
      * `{interact}`, `{map}`... (any `ActionId`) become key caps: `{ tr: '{interact} tuşuna bas', ... }`.
      */
     write(element: HTMLElement, text: LocalText): void;
-    /** Asks the player; resolves with the index of the answer. The game goes on behind it. */
-    choose(question: LocalText, options: readonly LocalText[]): Promise<number>;
   }
 }
 

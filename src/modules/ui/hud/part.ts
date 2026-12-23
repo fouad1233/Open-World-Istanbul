@@ -1,5 +1,5 @@
 import type { GameContext, UiService } from '@contracts';
-import type { CameraService, CombatService, EconomyService, InputService, InteractionService, PlayerService, RadioService, RoadGraphService, WantedService } from '@contracts';
+import type { CameraService, CombatService, EconomyService, PlayerService, RadioService, RoadGraphService, WantedService } from '@contracts';
 import '@contracts/ext/ui.ts';
 
 /** Services a part may show; every one of them may be missing. */
@@ -8,11 +8,9 @@ export interface HudWorld {
   readonly ui: UiService;
   readonly player?: PlayerService;
   readonly camera?: CameraService;
-  readonly input?: InputService;
   readonly economy?: EconomyService;
   readonly wanted?: WantedService;
   readonly combat?: CombatService;
-  readonly interaction?: InteractionService;
   readonly radio?: RadioService;
   readonly roads?: RoadGraphService;
 }

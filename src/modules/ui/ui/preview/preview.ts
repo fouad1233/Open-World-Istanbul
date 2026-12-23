@@ -12,9 +12,10 @@ import { fakeModule, type Fakes } from './fakes.ts';
 import { paintScenery, type Scenery } from './scenery.ts';
 import { SCENES } from './scenes.ts';
 
-const manifests = import.meta.glob<ModuleManifest>('/src/modules/ui/*/manifest.json', { eager: true, import: 'default' });
-const code = import.meta.glob<{ default: GameModule }>('/src/modules/ui/*/index.ts');
-const MINE = ['ui', 'hud', 'notifications', 'menus', 'loading', 'debug'];
+const manifests = import.meta.glob<ModuleManifest>('/src/modules/{ui,engine}/*/manifest.json', { eager: true, import: 'default' });
+const code = import.meta.glob<{ default: GameModule }>('/src/modules/{ui,engine}/*/index.ts');
+/** The input module is the real one: keys, labels and rebinding work as in the game. */
+const MINE = ['input', 'ui', 'hud', 'notifications', 'menus', 'loading', 'debug'];
 const params = new URLSearchParams(location.search);
 const canvas = document.querySelector('canvas')!;
 
@@ -26,7 +27,9 @@ const preview = {
   kernel,
   background: (kind: Scenery) => paintScenery(canvas, kind),
   language: (language: GameSettings['language']) => kernel.settings.set('language', language),
-  device: (device: InputService['device']) => void (fakes.input.device = device),
+  device(device: InputService['device']) {
+    Object.assign(kernel.services.tryGet('input') ?? {}, { device });
+  },
   scene(name: string) {
     const scene = SCENES[name];
     if (!scene) throw new Error(`Unknown scene "${name}": ${Object.keys(SCENES).join(', ')}`);

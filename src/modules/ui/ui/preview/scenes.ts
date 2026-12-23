@@ -1,4 +1,4 @@
-import type { GameContext, GameEventMap, Interactable, LocalText, ServiceMap, ServiceName } from '@contracts';
+import type { GameContext, GameEventMap, LocalText, ServiceMap, ServiceName } from '@contracts';
 import { fakeVehicle, WEAPONS, type Fakes } from './fakes.ts';
 
 type Scene = (f: Fakes, ctx: GameContext) => void | Promise<void>;
@@ -7,7 +7,6 @@ type Scene = (f: Fakes, ctx: GameContext) => void | Promise<void>;
 const get = <K extends ServiceName>(ctx: GameContext, name: K): ServiceMap[K] | undefined => ctx.services.tryGet(name);
 const send = <K extends keyof GameEventMap>(ctx: GameContext, event: K, payload: GameEventMap[K]): void => ctx.events.emit(event, payload);
 
-const prompt = (tr: string, en: string, hold = 0): Interactable => ({ id: tr, position: { x: 0, y: 0, z: 0 }, radius: 2, prompt: { tr, en }, hold, use() {} });
 const title = (tr: string, en: string): LocalText => ({ tr, en });
 
 /** A box that looks like a radar until the map module is there. */
@@ -39,7 +38,6 @@ export const SCENES: Record<string, Scene> = {
     f.player.hunger = 0.35;
     f.wanted.level = 3;
     f.combat.current = { def: WEAPONS.pistol, magazine: 9, ammo: 84 };
-    f.interaction.current = prompt('Simit al (15 ₺)', 'Buy a simit (₺15)');
     f.economy.earn(850, 'job');
     district(f, ctx, 'galata');
     send(ctx, 'ui:objective', { text: title('Yolcuyu Kuzguncuk iskelesine götür.', 'Take the passenger to the pier in Kuzguncuk.') });
@@ -91,10 +89,7 @@ export const SCENES: Record<string, Scene> = {
     send(ctx, 'cheat:used', { code: 'LODOS', active: true });
     send(ctx, 'collectible:found', { kind: 'bead', id: 'x', total: 50, found: 12 });
   },
-  async question(f, ctx) {
-    await closeMenus(f, ctx);
-    void get(ctx, 'ui')?.choose(title('Çayın yanına ne alırsın?', 'What would you like with your tea?'), [title('Bir simit', 'A simit'), title('Poğaça', 'A savoury bun'), title('Yok, sağ ol', 'Nothing, thanks')]);
-  },
+  start() {},
   pause: (_, ctx) => get(ctx, 'menus')?.open(),
   settings: (_, ctx) => get(ctx, 'menus')?.open('settings'),
   controls: (_, ctx) => get(ctx, 'menus')?.open('controls'),
