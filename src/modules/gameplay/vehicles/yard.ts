@@ -1,11 +1,13 @@
 /** A small world for tests in Node: the real kernel, physics, entities and cars, two test vehicles, a flat ground. */
-import type { ColliderShape, EntityRef, GameContext, GameModule, ModuleManifest, VehicleDef, VehicleManifest } from '@contracts';
+import { PerspectiveCamera, Scene } from 'three/webgpu';
+import type { ColliderShape, EntityRef, GameContext, GameModule, ModuleManifest, RenderService, VehicleDef, VehicleManifest } from '@contracts';
 import { Kernel, type ModuleSource } from '@core';
 import { Catalogue } from './catalogue.ts';
 import { VehicleSystem } from './system.ts';
+import { Stage } from './view/stage.ts';
 
-const manifests = import.meta.glob<ModuleManifest>('/src/modules/{engine/physics,gameplay/entities,gameplay/cars}/manifest.json', { eager: true, import: 'default' });
-const code = import.meta.glob<{ default: GameModule }>('/src/modules/{engine/physics,gameplay/entities,gameplay/cars}/index.ts');
+const manifests = import.meta.glob<ModuleManifest>('/src/modules/{engine/physics,engine/models,gameplay/entities,gameplay/cars}/manifest.json', { eager: true, import: 'default' });
+const code = import.meta.glob<{ default: GameModule }>('/src/modules/{engine/physics,engine/models,gameplay/entities,gameplay/cars}/index.ts');
 
 const wheels = (front: number, rear: number, half: number, radius: number): VehicleDef['wheels'] => [front, rear].flatMap((z, axle) => (half ? [-half, half] : [0]).map((x) => ({
   node: `wheel.${'fr'[axle]}${x < 0 ? 'l' : 'r'}`, position: [x, radius, z] as [number, number, number], radius, width: 0.2, steer: axle === 0, drive: axle === 1, handbrake: axle === 1,
@@ -61,20 +63,26 @@ export interface TestYard {
   kernel: Kernel;
   ctx: GameContext;
   vehicles: VehicleSystem;
+  /** Only with `pictures`: scene graph and camera, nothing is drawn. */
+  scene: Scene;
+  camera: PerspectiveCamera;
+  stage: Stage | null;
   run(seconds: number, each?: (t: number) => void, fps?: number): void;
   person(kind: 'player' | 'npc', at?: [number, number, number]): EntityRef & { harm: number };
 }
 
-export async function openYard(ground: readonly ColliderShape[] = [{ shape: 'box', center: [0, -1, 0], halfExtents: [3000, 1, 3000] }]): Promise<TestYard> {
-  let vehicles!: VehicleSystem;
+export async function openYard(ground: readonly ColliderShape[] = [{ shape: 'box', center: [0, -1, 0], halfExtents: [3000, 1, 3000] }], pictures = false): Promise<TestYard> {
+  let vehicles!: VehicleSystem, stage: Stage | null = null;
+  const scene = new Scene(), camera = new PerspectiveCamera(55);
   const mine: ModuleSource = {
-    manifest: { id: 'vehicles', layer: 'gameplay', title: { tr: '', en: '' }, summary: '', provides: ['vehicles'], requires: ['physics', 'entities'], order: 40 },
+    manifest: { id: 'vehicles', layer: 'gameplay', title: { tr: '', en: '' }, summary: '', provides: ['vehicles'], requires: ['physics', 'entities'], optional: ['models'], order: 40 },
     load: async () => ({
       default: {
         init(ctx) {
           const list = Object.fromEntries(Object.keys(defs).map((id) => [`/v/${id}/vehicle.json`, defs[id] as VehicleManifest]));
           vehicles = new VehicleSystem(ctx, new Catalogue(list, Object.fromEntries(Object.keys(defs).map((id) => [`/v/${id}/index.ts`, async () => ({ default: defs[id]! })])), () => {}));
           ctx.services.provide('vehicles', vehicles);
+          if (pictures) vehicles.stage = stage = new Stage(ctx, { scene, camera, quality: { farRadius: 5000 } } as unknown as RenderService, ctx.services.get('physics'), vehicles.models);
           ctx.services.get('physics').addStatic(ground, { position: [0, 0, 0], yaw: 0 });
         },
         fixedUpdate: (dt) => vehicles.fixedUpdate(dt),
@@ -85,11 +93,12 @@ export async function openYard(ground: readonly ColliderShape[] = [{ shape: 'box
       } satisfies GameModule,
     }),
   };
-  const kernel = new Kernel([mine, ...Object.entries(manifests).map(([path, manifest]) => ({ manifest, load: code[path.replace('manifest.json', 'index.ts')]! }))], { logLevel: 'error' });
+  const wanted = Object.entries(manifests).filter(([path]) => pictures || !path.includes('/models/'));
+  const kernel = new Kernel([mine, ...wanted.map(([path, manifest]) => ({ manifest, load: code[path.replace('manifest.json', 'index.ts')]! }))], { logLevel: 'error' });
   await kernel.boot();
   const ctx = kernel.context;
   return {
-    kernel, ctx, vehicles,
+    kernel, ctx, vehicles, scene, camera, stage,
     run(seconds, each, fps = 60) {
       for (let i = 0; i < Math.round(seconds * fps); i++) {
         each?.(i / fps);
