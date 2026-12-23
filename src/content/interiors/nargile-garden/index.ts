@@ -119,7 +119,7 @@ export default {
     const f = (name: string, x: number, y: number, z: number, yaw = 0): void => void b.anchor(`fixture.${name}`, [x, y, z], yaw);
     f('door', -3.0, 0, N + 0.02, NORTH);
     for (const [i, z] of [-3.2, -1.2, 0.6, 2.7].entries()) if (i !== 1) f(`seat.west.${i}`, W + 0.5, 0.41, z, WEST);
-    for (const [i, z] of [-0.9, 0.9, 3.0].entries()) if (i !== 1) f(`seat.east.${i}`, E - 0.5, 0.41, z, EAST);
+    for (const [i, z] of [-0.9, 0.9, 1.75].entries()) if (i !== 1) f(`seat.east.${i}`, E - 0.5, 0.41, z, EAST);
     for (const [i, x] of [-1.4, 0.75].entries()) f(`seat.south.${i}`, x, 0.41, S - 0.5, SOUTH);
     f('cat', 1.9, 0.41, S - 0.5, 0.8);
     f('lamp-wall.wall', W + 0.02, 2.2, 3.0, WEST);
