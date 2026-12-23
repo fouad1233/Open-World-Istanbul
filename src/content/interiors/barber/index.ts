@@ -95,7 +95,7 @@ export default {
     CHAIRS.forEach((z, i) => {
       b.at({ x: W + 0.02, z, ry: WEST }, (c) => station(c, i !== 1));
       b.at({ x: CX, z, ry: PI / 2 }, (c) => barberChair(c, OXBLOOD));
-      b.light([W + 0.75, 1.95, z], { color: '#ffe6c2', intensity: 3.2, range: 4.5, when: 'always' });
+      b.light([W + 0.75, 1.95, z], { color: '#ffe6c2', intensity: 5, range: 5.5, when: 'always' });
     });
     // Hair on the floor around the busy chair, and the broom.
     for (let i = 0; i < 70; i++) b.mat('black', i % 3 ? '#2a1f18' : '#5a4534').box(b.random(0.01, 0.04), 0.003, 0.006, { x: CX + b.random(-0.6, 0.75), y: 0.006, z: CHAIRS[1]! + b.random(-0.6, 0.6), ry: b.random(0, 3) });
@@ -110,7 +110,7 @@ export default {
     b.at({ x: 0.55, y: 1.3, z: N + 0.03, ry: NORTH }, pole);
     b.sign('BERBER KÂMİL', 1.7, 0.32, { x: -0.7, y: 1.95, z: S - 0.03, background: OXBLOOD, color: '#f6e7bd', font: 'display', glow: 0.4 });
     b.sign('SAÇ · SAKAL · AĞDA · KOLONYA BİZDEN', 1.7, 0.16, { x: -0.7, y: 1.74, z: S - 0.03, background: '#f1ead6', color: OXBLOOD, font: 'serif', glow: 0.15 });
-    b.light([1.2, 2.5, -0.6], { color: '#ffeacb', intensity: 3.6, range: 6, when: 'always' });
+    b.light([1.2, 2.5, -0.6], { color: '#ffeacb', intensity: 9, range: 8.5, when: 'always' });
     b.at(1.2, H, -0.6, (c) => c.mat('brass').cylinder(0.09, 0.02, { y: -0.02, segments: 16 }).mat('led-white', '#ffefd4').at({ rx: PI }, (k) => k.dome(0.19, { rise: 0.12, y: 0.02, segments: 22 })));
 
     const f = (name: string, x: number, y: number, z: number, yaw = 0): void => void b.anchor(`fixture.${name}`, [x, y, z], yaw);

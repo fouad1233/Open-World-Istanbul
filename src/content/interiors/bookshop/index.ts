@@ -84,7 +84,7 @@ export default {
     // Old brass lamps with green shades over the aisles.
     for (const [x, z] of [[-1.55, -0.4], [-1.55, 2.2], [1.3, -2.4], [1.3, 0.2], [1.3, 2.7]] as const) b.at(x, H - 0.1, z, (c) => {
       c.mat('brass').cylinder(0.006, 0.5, { y: -0.5, segments: 6 }).cylinder(0.03, 0.05, { y: -0.52, segments: 10 }).mat('metal-painted', '#2f5a45').lathe([[0.19, -0.64], [0.13, -0.56], [0.035, -0.5]], { segments: 20 }).mat('white').lathe([[0.035, -0.505], [0.128, -0.565], [0.186, -0.642]], { segments: 20 }).mat('led-white', '#ffd9a0').sphere(0.04, { y: -0.645, segments: 10 });
-      c.light([0, -0.76, 0], { color: '#ffcb8c', intensity: 3.8, range: 5.5, when: 'always' });
+      c.light([0, -0.76, 0], { color: '#ffcb8c', intensity: 6.5, range: 6.5, when: 'always' });
     });
 
     const f = (name: string, x: number, y: number, z: number, yaw = 0): void => void b.anchor(`fixture.${name}`, [x, y, z], yaw);

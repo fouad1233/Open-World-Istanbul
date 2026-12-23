@@ -120,7 +120,7 @@ export function chandelier(b: B): void {
     c.mat('led-white', '#ffe6bd').lathe([[0.02, -0.625], [0.045, -0.59], [0.05, -0.55], [0.036, -0.5]], { z: -0.38, segments: 10 });
     c.mat('glass', '#eef4f2').cone(0.012, 0.05, { y: -0.86, z: -0.16, segments: 5 }).sphere(0.012, { y: -0.83, z: -0.32, segments: 5 });
   });
-  b.light([0, -0.95, 0], { color: '#ffdcae', intensity: 6, range: 8, when: 'always' });
+  b.light([0, -0.95, 0], { color: '#ffdcae', intensity: 10, range: 9, when: 'always' });
 }
 
 /** Round marble table with a tower of profiteroles, macaroons in rings and boxes to take away. */

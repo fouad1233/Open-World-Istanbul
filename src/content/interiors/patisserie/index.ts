@@ -78,7 +78,7 @@ export default {
     b.at(-1.6, H, -2.2, chandelier).at(1.6, H, -0.6, chandelier);
     // Plaster rings where the chandeliers hang.
     for (const [x, z] of [[-1.6, -2.2], [1.6, -0.6]] as const) b.at({ x, y: H, z, rx: PI }, (c) => c.mat('stucco-white').lathe([[0.55, 0], [0.52, 0.03], [0.45, 0.015], [0.4, 0.04], [0.2, 0.02], [0, 0.03]], { segments: 32 }).ring(16, 0.33, (k) => k.sphere(0.045, { y: 0.01, squash: 0.5, segments: 7 })));
-    b.light([0, 2.3, 2.9], { color: '#ffe3bd', intensity: 4, range: 5.5, when: 'always' });
+    b.light([0, 2.3, 2.9], { color: '#ffe3bd', intensity: 6, range: 6.5, when: 'always' });
 
     const f = (name: string, x: number, y: number, z: number, yaw = 0): void => void b.anchor(`fixture.${name}`, [x, y, z], yaw);
     f('door', 2.85, 0, N + 0.02, NORTH);

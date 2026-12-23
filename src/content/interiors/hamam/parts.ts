@@ -4,11 +4,11 @@ type B = ModelBuilderApi;
 const PI = Math.PI, TAU = PI * 2;
 export const MARBLE = '#e3ddd0';
 
-/** Six-pointed star of glowing glass, looks to -Y (down into the room). */
+/** Eight-pointed star of glowing glass, looks to -Y (down into the room). */
 function star(b: B, r: number): void {
-  const p = (k: number, q: number): Vec3 => [Math.cos((k / 12) * TAU) * q, 0, Math.sin((k / 12) * TAU) * q];
+  const p = (k: number, q: number): Vec3 => [Math.cos((k / 16) * TAU) * q, 0, Math.sin((k / 16) * TAU) * q];
   b.mat('led-white', '#dff1ff');
-  for (let k = 0; k < 12; k += 2) b.tri([0, 0, 0], p(k - 1, r * 0.55), p(k, r)).tri([0, 0, 0], p(k, r), p(k + 1, r * 0.55));
+  for (let k = 0; k < 16; k += 2) b.tri([0, 0, 0], p(k - 1, r * 0.68), p(k, r)).tri([0, 0, 0], p(k, r), p(k + 1, r * 0.68));
 }
 
 /**
