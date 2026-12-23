@@ -39,6 +39,9 @@ in WebGPU and in WebGL2 without compute shaders, and any moment can be shown at 
 Smoke must be drawn from far to near. The `soft` pool measures up to 1500 distances per frame and sorts by counting; more
 particles take a few frames. Colour is stored multiplied by its cover, so flames (only add light) and smoke (hides) share one draw call.
 
+`start()` waits for nothing. The sheet is painted in a worker; once it has arrived and the game runs, `update()` builds one of the
+five pipelines every six frames (F3 → `warm-up ms`). An effect that comes earlier builds its own pipeline and costs one slow frame.
+
 | File | Job |
 | --- | --- |
 | `vfx-system.ts` | the service, wiring, F3 panel |
@@ -51,6 +54,7 @@ particles take a few frames. Colour is stored multiplied by its cover, so flames
 
 `npm run -s shot -- page src/modules/engine/vfx/dev/gallery.html --query "fx=explosion,fire,%2Bsmoke&time=22" --size 1500x900`
 (`%2B` = `+` = emitter). F3 → Effects: counters, fireworks, explosion, confetti.
+The picture is there for looking at one moment: paths are formulas, so the sheet jumps ahead instead of playing every frame.
 
 Nothing visible? The sprite sheet is still being painted (first second), the effect is beyond its `reach`, or the pool is full:
 emitters stop at 75 % so that bursts always have room.
