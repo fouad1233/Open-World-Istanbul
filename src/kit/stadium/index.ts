@@ -6,3 +6,5 @@ export * from './plan.ts';
 export * from './plaza.ts';
 export * from './roofs.ts';
 export * from './stadium.ts';
+export * from './funfair.ts';
+export * from './track.ts';
