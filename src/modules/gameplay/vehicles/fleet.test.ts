@@ -4,6 +4,7 @@ import type { MeshData, VehicleDef, VehicleManifest } from '@contracts';
 import type { VehicleModel } from '@contracts/ext/vehicles.ts';
 import { Catalogue, type CodeLoader } from './catalogue.ts';
 import { buildVehicle } from './model-parts.ts';
+import { seatPoint, SITTING_TALL } from './seats.ts';
 
 const manifests = import.meta.glob<VehicleManifest>('/src/content/vehicles/*/vehicle.json', { eager: true, import: 'default' });
 const code = import.meta.glob('/src/content/vehicles/*/index.ts') as Record<string, CodeLoader>;
@@ -26,5 +27,9 @@ describe('fleet', () => {
     expect(def.seats.flatMap((s) => (s.door ? [s.door] : [])).filter((n) => !nodes.has(n)), 'doors without a node').toEqual([]);
     expect(def.seats.filter((s) => s.role === 'driver'), 'one driver').toHaveLength(1);
     if (def.kind === 'car') for (const kind of ['head', 'tail', 'left', 'right']) expect(near.lamps.map((l) => l.kind), 'lamps').toContain(kind);
+    // Standing on flat ground at the origin.
+    const here = { def, position: { x: 0, y: 0, z: 0 }, yaw: 0, turn: { x: 0, y: 0, z: 0, w: 1 } } as Parameters<typeof seatPoint>[0];
+    const heads = def.seats.filter((s) => def.kind === 'car' && s.door && s.pose !== 'stand').map((s) => seatPoint(here, s, { x: 0, y: 0, z: 0 }).y + SITTING_TALL);
+    if (heads.length) expect(Math.max(...heads), 'heads under the roof').toBeLessThan(def.dimensions.height - 0.03);
   }, 30000);
 });
