@@ -1,5 +1,5 @@
 import { Vector2, Vector3, type Node } from 'three/webgpu';
-import { vec4 } from 'three/tsl';
+import { Fn, vec4 } from 'three/tsl';
 import type { EnvironmentService, GameContext, RenderService, WeatherId } from '@contracts';
 import { globals } from '@kit/render/globals.ts';
 import { Effects } from './effects/effects.ts';
@@ -168,7 +168,8 @@ export class EnvironmentSystem implements EnvironmentService {
   }
 
   skyColor(direction: Node<'vec3'>): Node<'vec3'> {
-    return this.#dome.color(direction, false);
+    // Users ask outside of a shader function, where nothing can be assigned.
+    return Fn(() => this.#dome.color(direction, false))() as unknown as Node<'vec3'>;
   }
 
   airTransmittance(position: Node<'vec3'>): Node<'vec3'> {

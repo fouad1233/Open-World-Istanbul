@@ -46,11 +46,11 @@ export class Dome {
 
   /** Everything the sky shows in a direction. Mirrors leave the sun disc out: the sun light makes its own highlight. */
   color(direction: Node<'vec3'>, discs: boolean): Node<'vec3'> {
-    const color = this.#air.light(direction).toVar();
-    if (discs) color.addAssign(this.#discs(direction));
+    // One expression without assignments: water and particles use it outside of a Fn.
+    const air = this.#air.light(direction);
     const clouds = this.#clouds.over(direction).toVar();
-    color.assign(color.mul(clouds.a).add(clouds.rgb));
-    color.addAssign(this.#air.flash.mul(clouds.a.oneMinus().mul(0.85).add(0.15)));
+    const color = (discs ? air.add(this.#discs(direction)) : air).mul(clouds.a).add(clouds.rgb)
+      .add(this.#air.flash.mul(clouds.a.oneMinus().mul(0.85).add(0.15)));
     const mist = this.#air.mistToSky(direction);
     return this.#air.mistLight(direction).mul(mist.oneMinus()).add(color.mul(mist));
   }
