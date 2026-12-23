@@ -7,3 +7,7 @@ export * from './gear.ts';
 export * from './fittings.ts';
 export * from './cockpit.ts';
 export * from './trainer.ts';
+export * from './bubble.ts';
+export * from './sport.ts';
+export * from './utility-helicopter.ts';
+export * from './rescue-helicopter.ts';

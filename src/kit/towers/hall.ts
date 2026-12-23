@@ -69,7 +69,7 @@ export function exhibitionHall(b: ModelBuilderApi, o: HallSpec = {}): void {
     b.at(0, h - 2.6, z - 0.3, () => b.mat('lamp', '#ffffff').text(name, 1.9, { depth: 0.25 }));
     banners.forEach((text, i) => {
       const x = (i - (banners.length - 1) / 2) * (w / banners.length);
-      b.sign([...text].join('\n'), 1.6, 7, { x: x + bay * 0.27, y: 3.4, z: z - 0.4, background: ['#c2452d', '#1f5f8b', '#2c7a4b', '#d19a1e'][i % 4], color: '#ffffff', font: 'display', glow: 0.4 });
+      b.sign([...text].join('\n'), 1.4, 5.6, { x: x + bay * 0.27, y: 3.4, z: z - 0.4, background: ['#c2452d', '#1f5f8b', '#2c7a4b', '#d19a1e'][i % 4], color: '#ffffff', font: 'display', glow: 0.4 });
     });
     for (const side of [-1, 1]) b.at({ x: side * (w / 2), ry: side * -Math.PI / 2 }, () => {
       for (const x of [-d * 0.28, 0, d * 0.28]) b.door(5, 5.5, { x, z: -0.02, style: 'roller' });

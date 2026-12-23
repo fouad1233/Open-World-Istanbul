@@ -1,7 +1,7 @@
 /**
- * Shows people: `npm run -s shot -- page src/kit/person/dev/people.html --query "set=street&turn=30" --size 1800x900`.
- * `set` = a list of `looks.ts`; `pick=0,3` only these; `turn` = degrees, `0,90,180` = one row each; `lod=0|1|2`; `pose=stand|sit|arms|run|bind`; `close=1` = portraits;
- * `light=day|evening|shade`; `columns`. The report holds build times and triangles.
+ * Shows people: `npm run -s shot -- page src/kit/person/dev/people.html --query "rows=street|faces;close;pick=0,1,2,3" --size 1800x900`.
+ * A row = a list of `looks.ts` and options: `pick=0,3`; `turn` = degrees; `lod=0|1|2`; `pose=stand|canonical|bind|sit|arms|reach|run`; `close` = portraits;
+ * `light=day|evening|shade`. `wet=0..1` for the whole page. The report holds build times and triangles.
  */
 import * as THREE from 'three/webgpu';
 import { buildPerson, createPerson, loadPersonAssets, boneIndex, type BoneName, type PersonLod, type PersonMesh } from '../index.ts';
@@ -23,7 +23,7 @@ const POSES: Record<string, Partial<Record<BoneName, [number, number, number]>>>
   run: { spine: [-10, 8, 0], 'thigh.l': [62, 0, 0], 'shin.l': [-75, 0, 0], 'thigh.r': [-32, 0, 0], 'shin.r': [-40, 0, 0], 'foot.r': [-30, 0, 0], 'toes.r': [25, 0, 0], 'upperarm.r': [48, 0, 6], 'forearm.r': [85, 0, 0], 'upperarm.l': [-50, 0, -10], 'forearm.l': [80, 0, 0] },
 };
 
-function pose(p: PersonMesh, name: string): void {
+function bend(p: PersonMesh, name: string): void {
   for (const [bone, [x, y, z]] of Object.entries(POSES[name] ?? {})) p.bones[boneIndex[bone as BoneName]]!.rotation.set(x * RAD, y * RAD, z * RAD);
   if (name === 'sit') p.bones[0]!.position.y -= p.shape.joints[boneIndex['thigh.l'] * 3 + 1]! - p.shape.joints[boneIndex['shin.l'] * 3 + 1]!;
 }
@@ -40,11 +40,37 @@ function sky(renderer: THREE.WebGPURenderer, top: string, horizon: string, groun
   return new THREE.PMREMGenerator(renderer).fromScene(scene, 0.02).texture;
 }
 
-const LIGHTS = {
+interface Light { sun: string; power: number; from: [number, number, number]; sky: [string, string, string]; fill: number; back: string; night: number }
+
+const LIGHTS: Record<string, Light> = {
   day: { sun: '#fff1dc', power: 3.2, from: [-0.55, 0.95, -0.75], sky: ['#6f9bd0', '#c8d6e2', '#8d877c'], fill: 0.85, back: '#b9c4cc', night: 0 },
   evening: { sun: '#ffb070', power: 2.6, from: [-0.95, 0.24, -0.5], sky: ['#4a5f8c', '#e0a988', '#5a5148'], fill: 0.5, back: '#a48f88', night: 0.4 },
   shade: { sun: '#ffffff', power: 0, from: [0, 1, -0.2], sky: ['#8fb0d8', '#c8d2da', '#7d786e'], fill: 1.0, back: '#a9b2b8', night: 0 },
-} as const;
+};
+
+interface Tile { person: PersonMesh; turn: number; pose: string; close: boolean; light: string; x: number; y: number; w: number; h: number }
+
+/** `street;turn=30;pose=run|faces;close;pick=0,4,7` = two rows; keys without a value count as 1. */
+function tiles(report: { buildMs: number[]; triangles: number[] }): Tile[] {
+  const rows = (q.get('rows') ?? 'street').split('|').map((row) => {
+    const [set, ...rest] = row.split(';'), option = new Map(rest.map((r) => [r.split('=')[0]!, r.split('=')[1] ?? '1']));
+    const all = SETS[set!]!(), picks = option.get('pick')?.split(',').map(Number) ?? all.map((_, i) => i);
+    return { option, looks: picks.map((i) => all[i]!) };
+  });
+  // Rows share the height by the shape of their tiles: a portrait is as high as it is wide.
+  const tall = rows.map(({ option, looks }) => (option.has('close') ? 1.12 : option.get('pose') === 'run' || option.get('pose') === 'arms' ? 1.6 : 2.1) / looks.length), sum = tall.reduce((a, b) => a + b);
+  let y = 0;
+  return rows.flatMap(({ option, looks }, r) => {
+    const w = innerWidth / looks.length, h = (innerHeight * tall[r]!) / sum, top = y;
+    y += h;
+    return looks.map((look, i) => {
+      const t = performance.now(), shape = buildPerson(look, Number(option.get('lod') ?? 0) as PersonLod);
+      report.buildMs.push(+(performance.now() - t).toFixed(1));
+      report.triangles.push(shape.triangles);
+      return { person: createPerson(look, shape), turn: Number(option.get('turn') ?? 0) * RAD, pose: option.get('pose') ?? 'stand', close: option.has('close'), light: option.get('light') ?? 'day', x: i * w, y: top, w, h };
+    });
+  });
+}
 
 async function main(): Promise<void> {
   const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: q.has('webgl') });
@@ -52,61 +78,50 @@ async function main(): Promise<void> {
   renderer.toneMapping = THREE.AgXToneMapping;
   renderer.toneMappingExposure = 1.15;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   document.body.append(renderer.domElement);
   await Promise.all([renderer.init(), loadPersonAssets()]);
-  const light = LIGHTS[(q.get('light') ?? 'day') as keyof typeof LIGHTS], scene = new THREE.Scene();
-  scene.environment = sky(renderer, ...(light.sky as unknown as [string, string, string]), light.fill);
-  scene.background = new THREE.Color(light.back);
-  globals.night.value = light.night;
+  const report = { buildMs: [], triangles: [] }, all = tiles(report), scene = new THREE.Scene();
+  const skies = new Map([...new Set(all.map((t) => t.light))].map((name) => [name, sky(renderer, ...LIGHTS[name]!.sky, LIGHTS[name]!.fill)]));
   globals.wetness.value = Number(q.get('wet') ?? 0);
-  const all = (q.get('set') ?? 'street').split(',').flatMap((set) => SETS[set]!()), chosen = q.get('pick')?.split(',').map(Number) ?? all.map((_, i) => i);
-  const turns = (q.get('turn') ?? '0').split(',').map((t) => Number(t) * RAD), picks = turns.flatMap(() => chosen);
-  const lod = Number(q.get('lod') ?? 0) as PersonLod, close = q.has('close'), columns = Number(q.get('columns') ?? turns.length > 1 ? chosen.length : Math.min(chosen.length, close ? 6 : 13)), rows = Math.ceil(picks.length / columns);
-  const times: number[] = [], triangles: number[] = [];
-  const people = picks.map((i) => {
-    const look = all[i]!, t = performance.now(), shape = buildPerson(look, lod);
-    times.push(performance.now() - t);
-    triangles.push(shape.triangles);
-    const p = createPerson(look, shape);
-    pose(p, q.get('pose') ?? 'stand');
-    return p;
-  });
-  const wide = close ? 0.44 : q.get('pose') === 'arms' || q.get('pose') === 'run' ? 1.15 : 0.82, cellW = innerWidth / columns, cellH = innerHeight / rows;
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshStandardNodeMaterial({ color: '#8b877f', roughness: 0.95 }));
   ground.receiveShadow = true;
-  scene.add(ground);
-  const sun = new THREE.DirectionalLight(light.sun, light.power);
+  const sun = new THREE.DirectionalLight();
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -1.4, right: 1.4, top: 1.4, bottom: -1.4, near: 0.1, far: 12 });
+  sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.normalBias = 0.012;
   sun.shadow.bias = -0.0004;
   sun.shadow.radius = 2;
-  sun.position.set(...(light.from as unknown as [number, number, number])).multiplyScalar(5).add(new THREE.Vector3(0, 0.9, 0));
-  sun.target.position.set(0, 0.9, 0);
-  scene.add(sun, sun.target);
+  scene.add(ground, sun, sun.target);
+  // Every person stands alone at the origin: the same light and the same camera for all. No await in the loop, or the canvas forgets the tiles.
+  renderer.autoClear = false;
   renderer.setScissorTest(true);
-  // Every person stands alone at the origin: the same light and the same camera for all.
-  for (let round = 0; round < 2; round++) {
-    renderer.autoClear = false;
-    for (let i = 0; i < people.length; i++) {
-      const p = people[i]!, h = p.shape.height * p.mesh.scale.y, sitting = q.get('pose') === 'sit' ? 0.4 : 0;
-      p.mesh.rotation.y = turns[Math.floor(i / chosen.length)]!;
-      scene.add(p.mesh);
-      const camera = new THREE.PerspectiveCamera(close ? 24 : 20, cellW / cellH, 0.05, 60);
-      const tall = close ? 0.4 : (Math.max(wide / camera.aspect, q.get('pose') === 'arms' ? 2.3 : 1.95)), target = new THREE.Vector3(0, close ? h - 0.135 - sitting * h * 0.6 : tall / 2 - 0.05, 0);
-      camera.position.copy(target).add(new THREE.Vector3(0, close ? 0.02 : 0.25, -tall / 2 / Math.tan((camera.fov * RAD) / 2)));
-      camera.lookAt(target);
-      const x = (i % columns) * cellW, y = Math.floor(i / columns) * cellH;
-      renderer.setViewport(x, y, cellW, cellH);
-      renderer.setScissor(x, y, cellW, cellH);
-      renderer.clear();
-      await renderer.renderAsync(scene, camera);
-      scene.remove(p.mesh);
-    }
+  renderer.setClearColor(LIGHTS.day!.back);
+  renderer.clear();
+  for (const { person: p, turn, pose, close, light: name, x, y, w, h } of all) {
+    const light = LIGHTS[name]!, height = p.shape.height * p.mesh.scale.y, sitting = pose === 'sit' ? 0.24 * height : 0;
+    bend(p, pose);
+    p.mesh.rotation.y = turn;
+    scene.add(p.mesh);
+    scene.environment = skies.get(name)!;
+    globals.night.value = light.night;
+    const camera = new THREE.PerspectiveCamera(close ? 24 : 20, w / h, 0.05, 60);
+    const tall = Math.max(close ? 0.4 : pose === 'arms' ? 2.35 : 1.95, (close ? 0.36 : pose === 'run' || pose === 'arms' ? 1.35 : 0.8) / camera.aspect), middle = new THREE.Vector3(0, close ? height - 0.135 - sitting : tall / 2 - 0.05, 0);
+    camera.position.copy(middle).add(new THREE.Vector3(0, close ? 0.02 : 0.25, -tall / 2 / Math.tan((camera.fov * RAD) / 2)));
+    camera.lookAt(middle);
+    const reach = close ? 0.45 : 1.3;
+    Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 0.1, far: 12 });
+    sun.shadow.camera.updateProjectionMatrix();
+    sun.color.set(light.sun);
+    sun.intensity = light.power;
+    sun.target.position.copy(middle);
+    sun.position.set(...light.from).multiplyScalar(5).add(middle);
+    renderer.setViewport(x, y, w, h);
+    renderer.setScissor(x, y, w, h);
+    renderer.render(scene, camera);
+    scene.remove(p.mesh);
   }
-  state.done = { people: people.length, buildMs: times.map((t) => +t.toFixed(2)), triangles };
+  await (renderer.backend as unknown as { device?: GPUDevice }).device?.queue.onSubmittedWorkDone();
+  state.done = report;
 }
 
 main().catch((e: unknown) => {

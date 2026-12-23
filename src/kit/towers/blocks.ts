@@ -129,7 +129,7 @@ export function hospitalBlock(b: ModelBuilderApi, o: HospitalSpec = {}): void {
     roofPlant(b, rectPlan(w * 0.5, 13).map(([x, z]) => [x, z - d * 0.36 + 7.5]), roof);
     if (b.lod === 2) return;
     b.at(0, roof - 4.6, -d * 0.36 - 0.3, () => b.mat('lamp', '#ff3b30').box(0.9, 3.2, 0.3, { x: w * 0.3 }).box(3.2, 0.9, 0.3, { x: w * 0.3, y: 1.15 }));
-    b.at(-w * 0.04, roof + 1.5, -d * 0.36, () => b.mat('lamp', '#e8f3ff').text(name, 2.6, { depth: 0.3 }));
+    b.at(-w * 0.04, roof + 1.5, -d * 0.36, () => b.mat('lamp', '#4f9fe0').text(name, 2.6, { depth: 0.3 }));
   });
 
   // Emergency entrance at the +X end of the front.

@@ -68,8 +68,10 @@ export function farMaterial(t: FarPictures, cells: number): MeshStandardNodeMate
   const crisp = pick(four.ids.x, w.x).add(pick(four.ids.y, w.y)).add(pick(four.ids.z, w.z)).add(pick(four.ids.w, w.w)) as V4;
   const seen = mix(crisp, averaged, smoothstep(r.cell * 0.35, r.cell * 1.3, pixelSize(flat))) as V4;
   const natural = max(seen.a, invented) as F;
-  const fields = smoothstep(0.42, 0.6, n.region.x.mul(0.55).add(n.field.y.mul(0.45))) as F;
-  const wild = mix(seen.rgb, mix(vec3(...WOODS), vec3(...FIELDS), fields), invented) as V3;
+  // Large quiet shapes: this land only has to close the horizon.
+  const wide = texture(t.noise, flat.div(14000)) as unknown as V4;
+  const fields = smoothstep(0.3, 0.8, wide.y.mul(0.65).add(n.region.x.mul(0.35))) as F;
+  const wild = mix(seen.rgb, mix(vec3(...WOODS), vec3(...FIELDS), fields.mul(0.45)), invented) as V3;
   finish(m, { color: varied(wild, n, mix(float(0.35), float(0.9), natural) as F, natural), roughness: float(0.96) as F, normal, ao: float(1) as F, natural }, world, n);
   return m;
 }

@@ -28,10 +28,10 @@ const SCENES: Record<string, { at: readonly number[]; near: number; height?: num
   splash: { at: [0.12, 0.4, 0.8], near: 7 }, spray: { at: [0.15, 0.45, 0.9], near: 7, direction: [0.3, 1, 0] }, blood: { at: [0.05, 0.16, 0.4], near: 3, height: 1.3, direction: [1, 0.2, 0] },
   debris: { at: [0.12, 0.5, 2], near: 5, height: 0.8, direction: [0, 0.6, 1] }, muzzle: { at: [0.01, 0.035, 0.2], near: 2.6, height: 1.4, direction: [1, 0, 0] },
   steam: { at: [0.3, 0.8, 1.5], near: 3.5, height: 0.9 }, leaves: { at: [0.3, 0.9, 1.8], near: 4.5, height: 1.6 }, confetti: { at: [0.15, 0.6, 1.6], near: 6, height: 1 },
-  glass: { at: [0.06, 0.3, 1.5], near: 2.8, height: 1.2, direction: [0, 0.2, 1] },
+  glass: { at: [0.06, 0.3, 1.5], near: 3.2, height: 1.2, direction: [0.3, 0.2, 0.5] },
   '+fire': { at: [1, 2, 3], near: 9 }, '+engine-smoke': { at: [1, 2, 3], near: 9, height: 0.9 }, '+smoke': { at: [1, 2, 3], near: 14 }, '+steam': { at: [1, 2, 3], near: 3, height: 0.9 },
   '+exhaust': { at: [1, 2, 3], near: 4, height: 0.3, direction: [1, 0, 0] }, '+sparks': { at: [1, 2, 3], near: 5, height: 0.5 }, '+spray': { at: [1, 2, 3], near: 8 },
-  fountain: { at: [1, 2, 3], near: 8 }, chimney: { at: [1, 2, 3], near: 16, height: 3 }, fireflies: { at: [1, 2, 3], near: 9 }, 'sea-spray': { at: [1, 2, 3], near: 14 },
+  fountain: { at: [1, 2, 3], near: 8 }, chimney: { at: [1, 2, 3], near: 16, height: 3 }, fireflies: { at: [1, 2, 3], near: 9 }, 'sea-spray': { at: [0.2, 0.7, 1.3], near: 12, direction: [0, 1, 0.15] },
   manhole: { at: [1, 2, 3], near: 7, height: 0.02 }, 'fire-pit': { at: [1, 2, 3], near: 5 }, fireworks: { at: [3, 4.2, 5.6], near: 330 },
   marks: { at: [1, 2, 3], near: 7 }, everything: { at: [1, 2, 3], near: 30 },
 };
@@ -64,7 +64,8 @@ function start(vfx: VfxService, id: string): (() => void) | undefined {
     return undefined;
   }
   if (id === 'marks') {
-    for (let i = 0; i < 60; i++) for (const side of [-0.7, 0.7]) vfx.skid(side < 0 ? 1 : 2, { x: -3 + i * 0.11, y: 0, z: 2.2 + side + Math.sin(i * 0.05) * 1.2 }, 0.2, Math.min(1, i / 12));
+    [0, 0.02, 0.1, 0.5].forEach((y, i) => vfx.decal('scorch', { x: -4 + i * 2, y, z: 3.4 }, { x: 0, y: 1, z: 0 }, 1.6));
+    for (let i = 0; i < 60; i++) for (const side of [-0.7, 0.7]) vfx.skid(side < 0 ? 1 : 2, { x: -3 + i * 0.11, y: side > 0 ? 0 : 0.1, z: 2.2 + side + Math.sin(i * 0.05) * 1.2 }, 0.2, Math.min(1, i / 12));
     vfx.decal('blood', { x: -2.6, y: 0, z: 1.2 }, { x: 0, y: 1, z: 0 });
     vfx.decal('oil', { x: 0.2, y: 0, z: 1.3 }, { x: 0, y: 1, z: 0 });
     vfx.decal('scorch', { x: 0.6, y: 0, z: -2.6 }, { x: 0, y: 1, z: 0 });
@@ -76,6 +77,10 @@ function start(vfx: VfxService, id: string): (() => void) | undefined {
     const ids = Object.keys(BURSTS) as VfxId[];
     const all = ids.map((k, i) => vfx.emitter(k, { x: -16 + i * 2, y: 0.5, z: 0 }));
     return () => all.forEach((h) => h.stop());
+  }
+  if (id === 'sea-spray') {
+    (vfx as unknown as { wave(at: object, way: object, size: number): void }).wave(position, direction, scale);
+    return undefined;
   }
   if (AMBIENT.has(id)) {
     const h = vfx.ambient!(id as AmbientVfxId, position, { scale });

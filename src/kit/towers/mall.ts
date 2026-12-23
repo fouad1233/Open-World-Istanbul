@@ -178,7 +178,7 @@ export function atriumEntrance(b: ModelBuilderApi, o: AtriumSpec = {}): void {
     for (const x of [-1.6, 1.6]) b.at(x, 0, -d + 0.05, () => revolvingDoor(b, { r: 1.3, h: 2.8 }));
     b.light([0, 6, -d / 2], { color: '#ffe2b6', intensity: 420, range: 26, when: 'night' }).light([0, 3.8, -d - 2], { color: '#ffecd0', intensity: 220, range: 18, when: 'night' });
   }
-  if (b.lod < 2) b.at(0, h + 0.9, -d * 0.8, () => b.mat('lamp', light).text(name, 3, { depth: 0.4 }));
+  if (b.lod < 2) b.at(0, h + 1.5, -d * 0.8, () => b.mat('steel').box(name.length * 2.3, 0.15, 0.2, { y: -0.12, z: 0.1 }).repeat(5, [name.length * 0.5, 0, 0], () => b.box(0.12, 0.9, 0.12, { x: -name.length, y: -0.9, z: 0.1 })).mat('lamp', light).text(name, 3, { depth: 0.4 }));
   b.collideBox(w * 0.42, 5, 0.4, { x: w * 0.29, z: -d * 0.62 }).collideBox(w * 0.42, 5, 0.4, { x: -w * 0.29, z: -d * 0.62 }).anchor('door.main', [0, 0, -d - 3]);
 }
 

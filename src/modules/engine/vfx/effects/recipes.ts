@@ -195,13 +195,13 @@ const LASTING: Partial<Record<Lasting, Recipe>> = {
   fountain: {
     reach: 220,
     layers: [
-      { style: 'drop', count: 150, life: [1.35, 1.5], size: [0.7, 1.4], speed: [5.7, 6.4], spread: 0.045 },
+      { style: 'drop', count: 190, life: [1.35, 1.5], size: [0.8, 1.6], speed: [5.7, 6.4], spread: 0.045 },
       { style: 'drops', count: 26, life: [0.95, 1.25], size: [0.28, 0.5], speed: [5.3, 6.2], spread: 0.035 },
       { style: 'splash', count: 10, life: [0.3, 0.5], size: [0.25, 0.4], speed: [0.5, 1], spread: 0.4, radius: 0.55, flat: true },
       { style: 'haze', count: 4, life: [0.8, 1.6], size: [0.3, 0.6], speed: [0.2, 0.8], spread: 0.6, radius: 0.4, above: 0.4 },
     ],
   },
-  chimney: { reach: 700, layers: [{ style: 'smoke', count: 2.6, life: [4.5, 9], size: [0.55, 1.05], speed: [0.5, 1.1], spread: 0.1, radius: 0.08, tinted: true, colors: ['#f4f5f7'] }] },
+  chimney: { reach: 700, layers: [{ style: 'smoke', count: 4.5, life: [4.5, 9], size: [0.5, 0.95], speed: [0.5, 1.1], spread: 0.1, radius: 0.08, tinted: true, colors: ['#f4f5f7'] }] },
   fireflies: { reach: 70, layers: [{ style: 'firefly', count: 4.5, life: [2.2, 5], size: [0.8, 1.3], speed: [0.05, 0.4], spread: 1, radius: 6, flat: true, above: 0.3, lift: [0, 0.25] }] },
   manhole: { reach: 130, layers: [{ style: 'steam', count: 9, life: [1.6, 3.6], size: [1.1, 2.2], speed: [0.4, 1.2], spread: 0.2, radius: 0.26, flat: true }] },
   'fire-pit': {

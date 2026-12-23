@@ -69,6 +69,8 @@ export const FACADES = {
   double: { pane: 1.5, glass: '#86999f', sill: 0.5, veil: 1.1, belts: { h: 0.35, d: 1.05, mat: 'metal-painted', tint: '#d5d9da' }, rooms: [2, 5], night: 0.34 },
   /** Stone piers and lintels around deep windows. */
   grid: { pane: 1.5, glass: '#4d6673', sill: 0, uprights: { every: 2, w: 0.7, d: 0.4, mat: 'travertine', tint: '#d8cdb8' }, belts: { h: 0.8, d: 0.4, mat: 'travertine', tint: '#d8cdb8' }, rooms: [2, 2], night: 0.34 },
+  /** Broad pale stone stripes with dark glass between them, from the ground to the top: bank towers of the 1990s in Levent. */
+  stripes: { pane: 1.5, glass: '#4a5a63', sill: 0.8, uprights: { every: 3, w: 1.3, d: 0.32, mat: 'granite', tint: '#c4c2bb' }, rooms: [1, 3], night: 0.3 },
   /** Residence tower: floor-high glass and long balconies with glass railings. */
   residence: { pane: 1.6, glass: '#5e7785', sill: 0, belts: { h: 0.45, d: 0.25, mat: 'stucco-white', tint: '#e8e6e0' }, uprights: { every: 4, w: 0.5, d: 0.25, mat: 'stucco-white', tint: '#e8e6e0' }, balconies: { depth: 1.7, rhythm: [4, 4], rail: 'glass', mat: 'stucco-white', tint: '#e8e6e0' }, rooms: [2, 4], night: 0.36 },
   /** Plastered wall with single windows: hotels, hospitals, dormitories. */

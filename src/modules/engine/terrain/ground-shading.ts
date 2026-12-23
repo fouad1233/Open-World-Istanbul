@@ -6,6 +6,9 @@ import { globals, surfaceArrays, textureLayer } from '@kit/render/index.ts';
 import { LOOKS } from './ground-look.ts';
 import { flatTexture, TABLE } from './textures.ts';
 
+/** Linear colour of trodden earth. */
+const SOIL = [0.15, 0.115, 0.075] as const;
+
 type F = Node<'float'>;
 type V2 = Node<'vec2'>;
 type V3 = Node<'vec3'>;
@@ -90,12 +93,14 @@ export function noises(map: Texture, xz: V2): Noises {
   return { region: at(2600, 0.1), field: at(270, 0.35), patch: at(34, 0.6), tuft: at(4.9, 0.85) };
 }
 
-/** Lush and dry, dark and pale: keeps large areas of one class from looking like one flat colour. */
+/** Lush and dry, dark and pale, worn down to the soil: keeps large areas of one class from looking like one flat colour. */
 export function varied(base: V3, n: Noises, patches: F, natural: F): V3 {
-  const tone = n.region.x.mul(0.3).add(n.field.x.mul(0.35)).add(n.patch.x.mul(0.35)).sub(0.5) as F;
-  const dry = smoothstep(0.5, 0.85, n.region.y.mul(0.3).add(n.field.y.mul(0.4)).add(n.patch.z.mul(0.3))) as F;
-  const lit = base.mul(tone.mul(patches).mul(0.85).add(1)) as V3;
-  return mix(lit, lit.mul(vec3(1.35, 1.08, 0.72)), dry.mul(patches).mul(natural).mul(0.75)) as V3;
+  const tone = n.region.x.mul(0.25).add(n.field.x.mul(0.35)).add(n.patch.x.mul(0.4)).sub(0.5) as F, grown = patches.mul(natural) as F;
+  const lit = base.mul(tone.mul(patches).mul(1.1).add(1)) as V3;
+  const dry = smoothstep(0.48, 0.78, n.region.y.mul(0.25).add(n.field.y.mul(0.4)).add(n.patch.z.mul(0.35))) as F;
+  const straw = mix(lit, lit.mul(vec3(1.5, 1.08, 0.7)), dry.mul(grown).mul(0.8)) as V3;
+  const worn = smoothstep(0.66, 0.84, n.patch.w.mul(0.6).add(n.tuft.z.mul(0.4))) as F;
+  return mix(straw, vec3(...SOIL), worn.mul(grown).mul(0.6)) as V3;
 }
 
 /** Adds what the place and the weather do to any ground and hands the result to a material. */

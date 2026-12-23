@@ -36,7 +36,7 @@ const { roof, height, shell } = tower(b, { ... });                              
 | Option | Values |
 | --- | --- |
 | `plan` | `rectPlan chamferPlan roundedPlan ovalPlan lensPlan trianglePlan ellPlan teePlan` or any outline |
-| `facade` | `unitised bands fins double grid residence punched ribs blank`, or `{ ...FACADES.fins, glass: '#456' }` |
+| `facade` | `unitised bands fins double grid stripes residence punched ribs blank`, or `{ ...FACADES.fins, glass: '#456' }` |
 | `sides` | another facade for `front`, `back`, `left` or `right`: `sides: { left: 'blank' }` |
 | `crown` | `flat screen slope blades steps pyramid lantern dome`; `glow` = light lines at night |
 | `mechanical`, `gardens`, `setbacks` | places as shares of the height, 0..1 |

@@ -1,6 +1,7 @@
 /** Fuselages: one smooth surface from nose to tail, with panes, doors and painted zones that follow it exactly. */
 import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
 import { clamp, curve, rounded, type Curve, type CurvePoint } from '../vehicle/curve.ts';
+import { signedArea } from '../model/geometry2d.ts';
 import { clipHalf, cutRegion } from '../vehicle/region.ts';
 import { bead, holeEdge, normalAt, seam, skin, type Surface } from '../vehicle/surface.ts';
 import { dip, type Paint } from '../boat/paint.ts';
@@ -190,6 +191,8 @@ export interface BodyDoor {
   side?: Side;
   /** Door handle on the outside. */
   handle?: SidePoint;
+  /** Draws what is painted on the door and moves with it, in the coordinates of the aircraft. */
+  sign?: (b: ModelBuilderApi, side: Side) => void;
 }
 
 export interface Zone {
@@ -229,7 +232,7 @@ export function fuselage(b: ModelBuilderApi, body: Body, look: BodyLook): void {
   const fine = b.lod === 0 ? Math.max(0.2, near2) : b.lod === 1 ? 0.6 : 1.5;
   for (const side of [1, -1] as const) {
     const mine = <T extends { side?: Side }>(list: readonly T[] | undefined): readonly T[] => (list ?? []).filter((x) => !x.side || x.side === side);
-    const panes = mine(look.panes).map((p) => ({ ...p, line: body.outline(p.outline, p.corner ?? 0.06, fine) }));
+    const panes = mine(look.panes).map((p) => ({ ...p, line: body.outline(p.outline, b.lod === 2 ? 0 : (p.corner ?? 0.06), fine) })).filter((p) => b.lod < 2 || Math.abs(signedArea(p.line)) > 0.3);
     const doors = near ? mine(look.doors).map((d) => ({ ...d, id: d.side ? d.name : `${d.name}.${side > 0 ? 'r' : 'l'}`, line: body.outline(d.outline, d.corner ?? 0.05, fine) })) : [];
     const holes = near ? mine(look.holes).map((h) => body.outline(h.outline, h.corner ?? 0.02, fine)) : [];
     // From the horizon only broad fields of colour count.
@@ -261,20 +264,23 @@ export function fuselage(b: ModelBuilderApi, body: Body, look: BodyLook): void {
     for (const d of doors) {
       const z = Math.min(...d.line.map((q) => q[0])), mids = d.line.filter((q) => q[0] < z + 0.05).map((q) => body.at(q[0], q[1]));
       const pivot = across(side, [Math.max(...mids.map((q) => q[0])), mids[0]![1], z]);
-      hinged(b, d.id, pivot, 'y', [0, 1, 0], (n) => onSide(n, side, (c) => {
-        const own = panes.filter((p) => p.door === d.name), glass = own.map((p) => p.line);
-        skin(dip(c, look.paint), body, cutRegion(d.line, glass), { step });
-        drawZones(c, (line) => both(line, d.line).flatMap((l) => minus(l, glass)));
-        for (const p of own) pane(c, body, p, step);
-        dip(c, look.paint);
-        bead(c, body, d.line, [[0, -0.03], [0, 0]]);
-        dip(c, look.lining?.paint ?? 'plastic#3a3d41').ao(0.8);
-        skin(c, body, cutRegion(d.line, glass), { step: step * 1.6, inside: true, offset: -0.03 });
-        if (d.handle) {
-          const at = body.v(d.handle), p = body.at(d.handle[0], at);
-          c.mat('chrome').box(0.02, 0.025, 0.11, { x: p[0] + 0.008, y: p[1], z: d.handle[0] });
-        }
-      }));
+      hinged(b, d.id, pivot, 'y', [0, 1, 0], (n) => {
+        d.sign?.(n, side);
+        onSide(n, side, (c) => {
+          const own = panes.filter((p) => p.door === d.name), glass = own.map((p) => p.line);
+          skin(dip(c, look.paint), body, cutRegion(d.line, glass), { step });
+          drawZones(c, (line) => both(line, d.line).flatMap((l) => minus(l, glass)));
+          for (const p of own) pane(c, body, p, step);
+          dip(c, look.paint);
+          bead(c, body, d.line, [[0, -0.03], [0, 0]]);
+          dip(c, look.lining?.paint ?? 'plastic#3a3d41').ao(0.8);
+          skin(c, body, cutRegion(d.line, glass), { step: step * 1.6, inside: true, offset: -0.03 });
+          if (d.handle) {
+            const at = body.v(d.handle), p = body.at(d.handle[0], at);
+            c.mat('chrome').box(0.02, 0.025, 0.11, { x: p[0] + 0.008, y: p[1], z: d.handle[0] });
+          }
+        });
+      });
     }
   }
 }
@@ -332,7 +338,7 @@ const both = (a: Vec2[], b: readonly Vec2[]): Vec2[][] => clipPolygons(a, b, tru
 
 /**
  * Part of `a` inside (or outside) `b`. Both are cut into upright strips between all corners and crossings, where every edge is a straight
- * line from side to side; that needs no special cases and the pieces share their edges.
+ * line from side to side; that needs no special cases. Neighbours that share a whole edge are joined again, so that few pieces come out.
  */
 export function clipPolygons(a: readonly Vec2[], b: readonly Vec2[], inside: boolean): Vec2[][] {
   const xs = new Set<number>();
@@ -359,9 +365,11 @@ export function clipPolygons(a: readonly Vec2[], b: readonly Vec2[], inside: boo
     });
     return out.sort((p, q) => p[0] + p[1] - q[0] - q[1]);
   };
-  const out: Vec2[][] = [];
+  const done: Array<{ low: Vec2[]; high: Vec2[] }> = [];
+  let open: typeof done = [];
+  const same = (p: Vec2, x: number, y: number): boolean => Math.abs(p[0] - x) < 3e-6 && Math.abs(p[1] - y) < 1e-6;
   for (let i = 0; i < line.length - 1; i++) {
-    const [x0, x1] = [line[i]!, line[i + 1]!];
+    const [x0, x1] = [line[i]!, line[i + 1]!], next: typeof done = [];
     if (x1 - x0 < 2e-6 || x0 < lo - 1e-6 || x1 > hi + 1e-6) continue;
     const mine = crossings(a, x0, x1), other = crossings(b, x0, x1);
     const mid = (e: Vec2): number => e[0] + e[1];
@@ -371,12 +379,19 @@ export function clipPolygons(a: readonly Vec2[], b: readonly Vec2[], inside: boo
         const [e, f] = [edges[j]!, edges[j + 1]!], m = (mid(e) + mid(f)) / 2;
         const within = other.filter((o) => mid(o) < m).length % 2 === 1;
         if (within !== inside || mid(f) - mid(e) < 1e-6) continue;
-        const quad: Vec2[] = [[x0, e[0]], [x1, e[1]], [x1, f[1]], [x0, f[0]]];
-        out.push(quad.filter((q, n) => Math.hypot(q[0] - quad[(n + 3) % 4]![0], q[1] - quad[(n + 3) % 4]![1]) > 1e-7));
+        let chain = open.find((c) => same(c.low.at(-1)!, x0, e[0]) && same(c.high.at(-1)!, x0, f[0]));
+        if (!chain) done.push(chain = { low: [[x0, e[0]]], high: [[x0, f[0]]] });
+        chain.low.push([x1, e[1]]);
+        chain.high.push([x1, f[1]]);
+        next.push(chain);
       }
     }
+    open = next;
   }
-  return out.filter((p) => p.length > 2);
+  return done.map(({ low, high }) => {
+    const ring = [...low, ...high.reverse()];
+    return ring.filter((q, n) => Math.hypot(q[0] - ring.at(n - 1)![0], q[1] - ring.at(n - 1)![1]) > 1e-7);
+  }).filter((p) => p.length > 2);
 }
 
 /** Point and outward direction on a flank, for lamps, aerials and letters. */

@@ -148,7 +148,7 @@ export function shroudedTailRotor(b: ModelBuilderApi, name: string, at: Vec3, o:
 export function skids(b: ModelBuilderApi, o: { track: number; from: number; to: number; belly: number; legs: readonly [number, number]; half: number; paint?: Paint; step?: boolean; r?: number }): void {
   const r = o.r ?? 0.04, x = o.track / 2, paint = o.paint ?? 'metal-painted#2f3338';
   b.mirrorX((c) => {
-    dip(c, paint).tube([[x, r + 0.28, o.from - 0.34], [x, r + 0.07, o.from - 0.12], [x, r, o.from + 0.16], [x, r, o.to]], r, { segments: 8, elbow: 0.2 });
+    dip(c, paint).tube([[x, r + 0.28, o.from - 0.34], [x, r + 0.07, o.from - 0.12], [x, r, o.from + 0.16], [x, r, o.to]], r, { segments: c.lod === 2 ? 4 : 8, elbow: c.lod === 2 ? 0 : 0.2 });
     if (c.detail) {
       dip(c, 'steel');
       for (const z of o.legs) c.box(r * 1.6, 0.012, 0.5, { x, z });
@@ -157,5 +157,5 @@ export function skids(b: ModelBuilderApi, o: { track: number; from: number; to: 
     c.collideBox(r * 2, r * 2, o.to - o.from + 0.2, { x, z: (o.from + o.to) / 2 });
   });
   dip(b, paint);
-  for (const z of o.legs) b.tube([[-x, r, z], [-x + 0.16, o.belly * 0.55, z], [-o.half * 0.55, o.belly + 0.06, z], [o.half * 0.55, o.belly + 0.06, z], [x - 0.16, o.belly * 0.55, z], [x, r, z]], r * 0.95, { segments: 8, elbow: 0.24 });
+  for (const z of o.legs) b.tube([[-x, r, z], [-x + 0.16, o.belly * 0.55, z], [-o.half * 0.55, o.belly + 0.06, z], [o.half * 0.55, o.belly + 0.06, z], [x - 0.16, o.belly * 0.55, z], [x, r, z]], r * 0.95, { segments: b.lod === 2 ? 4 : 8, elbow: b.lod === 2 ? 0 : 0.24 });
 }
