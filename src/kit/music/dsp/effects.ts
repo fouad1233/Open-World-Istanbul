@@ -233,7 +233,9 @@ export class Amp {
   /** `drive` 1 = clean and warm, 8 = crunch, 40 = fuzz. */
   constructor(sr: number, opts: { drive: number; tone?: number }) {
     this.drive = opts.drive;
-    this.level = 1 / (0.55 + 0.45 * Math.min(1, Math.sqrt(opts.drive) / 3)) / Math.sqrt(1 + opts.drive * 0.25);
+// Makes up for the gain of a typical signal, so that the pedal changes the colour and not the loudness.
+    const typical = opts.drive * 0.2;
+    this.level = (0.125 * Math.sqrt(1 + typical * typical)) / typical;
     this.pre = new Biquad(sr).highpass(opts.drive > 6 ? 170 : 70);
     this.mid = new Biquad(sr).peak(900, 0.7, opts.drive > 6 ? 5 : 1);
     this.cabHigh = new Biquad(sr).lowpass(opts.tone ?? 4500, 0.8);
@@ -254,7 +256,7 @@ export class Amp {
       const y = 0.5 * (clip(0.5 * (last + x[i])) + clip(x[i]));
       last = x[i];
       dc += 0.0008 * (y - dc);
-      x[i] = (y - dc) * level * 2.2;
+      x[i] = (y - dc) * level;
     }
     this.last = last;
     this.dc = dc;

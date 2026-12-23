@@ -31,7 +31,8 @@ export class StationRenderer {
     const pair = (set: (b: Biquad) => Biquad): readonly [Biquad, Biquad] => [set(new Biquad(sr)), set(new Biquad(sr))];
     this.wow = wow ? new Ensemble(sr, { rate: 0.45, depth: wow, mix: 1 }) : null;
     this.colour = [
-      ...(body ? [pair((b) => b.peak(350, 0.8, body))] : []), ...(air ? [pair((b) => b.highshelf(4500, air))] : []), ...(lowpass ? [pair((b) => b.lowpass(lowpass))] : []),
+      // Nothing useful lives below 28 Hz.
+      pair((b) => b.highpass(28)), ...(body ? [pair((b) => b.peak(350, 0.8, body))] : []), ...(air ? [pair((b) => b.highshelf(4500, air))] : []), ...(lowpass ? [pair((b) => b.lowpass(lowpass))] : []),
     ];
     this.width = width;
     this.gain = 10 ** (program.gain / 20);
