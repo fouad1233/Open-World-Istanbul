@@ -19,6 +19,7 @@
  * down at once; walking to the door and climbing in is the business of the caller. Occupants with a `CharacterHandle` (`handle`
  * of an `Npc`, `character` of the player) are placed on their seats every frame.
  */
+import type { Vector3 } from 'three/webgpu';
 import type { EntityRef } from '../entities.ts';
 import type { Lod, MeshData, ModelData } from '../model.ts';
 import type { SurfaceType } from '../world.ts';
@@ -87,6 +88,13 @@ declare module '../vehicles.ts' {
     freeSeat?(vehicle: Vehicle, from: Vec3, role?: 'driver' | 'passenger'): string | null;
     /** Definitions that failed to load or build, with the reason. They no longer spawn. */
     readonly broken?: ReadonlyMap<string, string>;
+  }
+}
+
+declare module '../render.ts' {
+  interface LightHandle {
+    /** Unit vector of a spot light; write into it to turn the lamp. */
+    readonly direction?: Vector3 | null;
   }
 }
 
