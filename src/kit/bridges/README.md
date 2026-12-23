@@ -55,7 +55,7 @@ girder(b, deck, { kind: 'aero', depth: 3 });                                    
 pier(b, 11, { kind: 'hammerhead', width: 9, fender: true });                            // wall, hammerhead, twin, portal, round, slender, steel, stone
 piers(b, deck, [40, 80], { kind: 'twin', drop: 2, ground });  abutment(b, { width: 12, h: 7 });
 bascule(b, deck, { from: 190, to: 270 });  bridgeTower(b, { road: 6 });  restaurantBay(b, { style: 1 });
-railing(b, deck, { x: 6, style: 'bars' });                                              // rails, bars, fence, glass, iron
+railing(b, deck, { x: [-6, 6], style: 'bars', gaps: [{ from: 9, to: 11 }] });           // rails, bars, fence, glass, iron; one call = shared draw calls
 guardRail(b, deck, { x: 5, side: -1, double: true });  concreteBarrier(b, deck, { x: 0 });
 soundWall(b, deck, { x: 6, style: 'panel' });  lampMasts(b, deck, { step: 38, arms: 'both' });
 gantry(b, deck, { s: 40, signs: [{ text: 'Kadıköy', x: -3 }, { text: '70', x: 3, kind: 'lane' }] });
@@ -81,6 +81,8 @@ import { lightShow } from '@kit/bridges/light-show.ts';
 live: (ctx, site) => lightShow(site.node('glow')!, 'flag'),     // calm, rainbow, flag, pulse, plain
 ```
 
+It also keeps every strip about one pixel wide at any distance. Without it the strips break up into dots from about 500 m on.
+
 | File | Purpose |
 | --- | --- |
 | `deck.ts` | the line along which everything is built, thinned for each level of detail |
@@ -93,4 +95,5 @@ live: (ctx, site) => lightShow(site.node('glow')!, 'flag'),     // calm, rainbow
 | `glow-lines.ts`, `light-colors.ts`, `light-show.ts` | light strips, still colours, running colours |
 
 **Debugging:** `npm run -s shot -- model dev/samples/bridges.ts [--export martyrs|fatih|metro|galata|ataturk|halic|viaducts|stone|footbridges|tunnels|towers|furniture] --query "eye=-430,70,4&focus=-537,95,0"`.
+**Budget:** the Galata Bridge needs about 25 draw calls at LOD 0 (three liveries of restaurants, four nodes that move), more than the 12 of a landmark; keep its LOD 0 radius short.
 A part that floats above the ground or sinks into it: print `deck.at(s)` and `ground` at that place, both are in the frame of the model.

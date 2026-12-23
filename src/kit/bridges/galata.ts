@@ -1,6 +1,6 @@
 import type { ModelBuilderApi, Vec2 } from '@contracts';
 import { type Deck, type Place, type Stretch } from './deck.ts';
-import { lampMasts, railing, railingWithGaps, wallCollider } from './furniture.ts';
+import { lampMasts, railing, wallCollider } from './furniture.ts';
 import { girder } from './girders.ts';
 import { stairRun, stairway } from './footbridge.ts';
 import { GlowLines } from './glow-lines.ts';
@@ -38,13 +38,13 @@ export function galataBridge(b: ModelBuilderApi, deck: Deck, o: GalataBridgeOpti
     const p = deck.at(s, k * (w + 1));
     b.at({ x: p[0], y: water, z: p[2], ry: deck.yaw(s) + (k > 0 ? -Math.PI / 2 : Math.PI / 2) }, () => bridgeTower(b, { road: p[1] - water }));
   }
-  // The edge: fascia, railing with a wide top board, lamps between walkway and road.
+  // Gates where the stairs lead down.
+  const gates = [gate[0] - 10.4, gate[1] + 10.4].map((s) => ({ from: s - 1.1, to: s + 1.1 }));
+  railing(b, deck, { x: [0.1 - w, w - 0.1], style: 'bars', h: 1.15, color: '#5d7683', gaps: gates });
+  // The edge: fascia, wide board on the railing, lamps between walkway and road.
   for (const k of [-1, 1]) {
     b.mat('concrete', '#c4c1b8');
     deck.sweep(b, k > 0 ? slab(w - 0.35, -0.95, w + 0.1, 0.16) : slab(-w - 0.1, -0.95, -w + 0.35, 0.16));
-    // Gates where the stairs lead down.
-    const gates = [gate[0] - 10.4, gate[1] + 10.4].map((s) => ({ from: s - 1.1, to: s + 1.1 }));
-    railingWithGaps(b, deck, { x: k * (w - 0.1), style: 'bars', h: 1.15, color: '#5d7683' }, gates);
     if (b.lod < 2) {
       b.mat('metal-painted', '#6d8794');
       for (const [from, to] of [[0, gates[0]!.from], [gates[0]!.to, gates[1]!.from], [gates[1]!.to, deck.length]]) deck.sweep(b, slab(k * (w - 0.1) - 0.11, 1.13, k * (w - 0.1) + 0.11, 1.18), { from, to });
@@ -80,10 +80,10 @@ function lowerLevel(b: ModelBuilderApi, deck: Deck, at: Required<Stretch>, o: { 
   // Where the stairs reach the floor.
   const first = at.from < 1, stair = first ? at.to - 1.4 : at.from + 1.4, reach = 2.5 + stairRun(deck.at(stair)[1] - o.water - o.floor), end = reach + 2.4;
   const foot = first ? { from: level.length - end, to: level.length - reach } : { from: reach, to: end };
-  for (const [j, k] of ([-1, 1] as const).entries()) {
-    const rails = { style: 'rails', h: 1.1, color: '#5d7683', post: 2.4 } as const;
-    railingWithGaps(b, level, { x: k * (w - 0.12), ...rails }, [foot]);
-    railing(b, level, { x: k * (w + 2.35), ...rails, ...foot });
+  const rails = { style: 'rails', h: 1.1, color: '#5d7683', post: 2.4 } as const;
+  railing(b, level, { x: [0.12 - w, w - 0.12], ...rails, gaps: [foot] });
+  railing(b, level, { x: [-w - 2.35, w + 2.35], ...rails, ...foot });
+  for (const [j, k] of [-1, 1].entries()) {
     const spare = ((level.length - 4) % BAY) / 2 + 2, all = level.places(BAY, { x: k * (w - 3.5), turn: (-k * Math.PI) / 2, ends: false, from: spare, to: level.length - spare });
     const before = rows.length;
     rows.push(...all);
@@ -130,7 +130,8 @@ export function restaurantBay(b: ModelBuilderApi, o: { w?: number; h?: number; d
   b.mat('canvas-awning', awning).at({ y: h - 0.35, rx: 0.32 }, () => b.box(w - 0.15, 0.04, 1.5, { z: -0.75 })).box(w - 0.15, 0.22, 0.03, { y: h - 1.02, z: -1.42 });
   b.mat('lamp', '#ffd18c');
   for (const x of [-w * 0.28, 0.1, w * 0.28]) for (const z of [1.5, 3.8]) b.box(0.22, 0.2, 0.22, { x, y: h - 0.95, z, taper: 0.4 });
-  b.mat('black').box(w * 0.7, 0.02, 0.02, { y: h - 0.1, z: 1.5 });
+  // Ceiling with the rails on which the lamps hang.
+  b.mat('plaster', '#d8cdb8').box(w, 0.06, depth, { y: h, z: depth / 2, skip: 'tlrk' }).mat('black').box(w * 0.7, 0.03, 0.03, { y: h - 0.03, z: 1.5 }).box(w * 0.7, 0.03, 0.03, { y: h - 0.03, z: 3.8 });
   // Tables: a row outside along the glass, two rows inside; a bar at the back.
   const table = (x: number, z: number): void => {
     b.mat('fabric', cloth).box(0.85, 0.05, 0.85, { x, y: 0.72, z }).mat('white');

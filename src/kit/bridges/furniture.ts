@@ -1,5 +1,5 @@
 /** What stands on a bridge deck. Everything runs along a `Deck`; `x` is measured to the right of the way. */
-import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
+import type { ModelBuilderApi, Vec2 } from '@contracts';
 import type { Deck, Place, Stretch } from './deck.ts';
 import { bar, slab } from './shapes.ts';
 
@@ -14,7 +14,8 @@ export function wallCollider(b: ModelBuilderApi, deck: Deck, opts: Stretch & { x
 }
 
 export interface RailingOptions extends Stretch {
-  x: number;
+  /** One railing or several at once; those of one call share their draw calls. */
+  x: number | readonly number[];
   /** `rails` long tubes as on motorway bridges, `bars` upright bars, `fence` tall safety fence, `glass` panes, `iron` old crossed iron. */
   style?: 'rails' | 'bars' | 'fence' | 'glass' | 'iron';
   h?: number;
@@ -22,28 +23,47 @@ export interface RailingOptions extends Stretch {
   /** Distance of the posts. */
   post?: number;
   collide?: boolean;
+  /** Stretches that stay open as gates for stairs, lifts and piers. */
+  gaps?: ReadonlyArray<Required<Stretch>>;
+}
+
+/** Parts of `from`..`to` that lie outside of the gaps. */
+function stretches(from: number, to: number, gaps: ReadonlyArray<Required<Stretch>>): Array<Required<Stretch>> {
+  const out: Array<Required<Stretch>> = [];
+  let start = from;
+  for (const g of [...gaps].sort((p, q) => p.from - q.from)) {
+    if (g.from - start > 0.3) out.push({ from: start, to: Math.min(g.from, to) });
+    start = Math.max(start, g.to);
+  }
+  if (to - start > 0.3) out.push({ from: start, to });
+  return out;
 }
 
 /** Railing at the edge of a deck: five styles, posts instanced. */
 export function railing(b: ModelBuilderApi, deck: Deck, opts: RailingOptions): void {
-  const { x, style = 'rails', color = '#8e979c', from = 0, to = deck.length } = opts;
-  const h = opts.h ?? (style === 'fence' ? 2.4 : 1.15), post = opts.post ?? (style === 'fence' ? 3 : 2);
-  if (opts.collide !== false) wallCollider(b, deck, { x, h, from, to });
-  if (b.lod === 2) return;
+  const { style = 'rails', color = '#8e979c', from = 0, to = deck.length, gaps = [] } = opts;
+  const h = opts.h ?? (style === 'fence' ? 2.4 : 1.15), post = opts.post ?? (style === 'fence' ? 3 : 2), parts = [opts.x].flat().flatMap((x: number) => stretches(from, to, gaps).map((p) => ({ ...p, x })));
+  if (opts.collide !== false) for (const p of parts) wallCollider(b, deck, { h, ...p });
+  if (b.lod === 2 || !parts.length) return;
   b.mat('metal-painted', color);
+  const rail = (r: number, y0: number, y1: number): void => { for (const p of parts) deck.sweep(b, slab(p.x - r, y0, p.x + r, y1), p); };
   if (b.lod === 1) {
     // From far away a railing is a rail over a gap.
-    deck.sweep(b, slab(x - 0.05, h - 0.12, x + 0.05, h), { from, to });
-    deck.sweep(b, slab(x - 0.03, h * 0.35, x + 0.03, h * 0.35 + 0.15), { from, to });
+    rail(0.05, h - 0.12, h);
+    rail(0.03, h * 0.35, h * 0.35 + 0.15);
     return;
   }
-  deck.sweep(b, slab(x - 0.06, h - 0.07, x + 0.06, h), { from, to });
+  rail(0.06, h - 0.07, h);
   const levels = style === 'rails' ? [0.18, 0.4, 0.62, 0.84] : style === 'fence' ? [0.05, 0.5] : [0.1];
-  for (const k of levels) deck.sweep(b, slab(x - 0.025, h * k - 0.025, x + 0.025, h * k + 0.025), { from, to });
-  const n = Math.max(1, Math.round((to - from) / post)), field = (to - from) / n;
-  b.instances(deck.places(post, { from, to, x }), () => b.box(0.08, h - 0.07, 0.1, { skip: 'tb' }));
+  for (const k of levels) rail(0.025, h * k - 0.025, h * k + 0.025);
+  b.instances(parts.flatMap((p) => deck.places(post, p)), () => b.box(0.08, h - 0.07, 0.1, { skip: 'tb' }));
   if (style === 'rails') return;
-  const fields = deck.places(post, { from, to, x, ends: false });
+  // All stretches share one field, hence one draw call; the fields overlap a little to fill each stretch.
+  const field = Math.min(post, ...parts.map((p) => p.to - p.from));
+  const fields = parts.flatMap((p) => {
+    const free = p.to - p.from - field, n = Math.ceil(free / field - 1e-6);
+    return deck.places(n ? free / n : 1, { from: p.from + field / 2, to: p.to - field / 2, x: p.x }).slice(0, n + 1);
+  });
   if (style === 'glass') {
     b.mat('glass').instances(fields, () => b.box(0.02, h - 0.25, field - 0.14, { y: 0.14, skip: 'tb' }));
     return;
@@ -58,17 +78,6 @@ export function railing(b: ModelBuilderApi, deck: Deck, opts: RailingOptions): v
     // Flat bars: two faces each are enough at this thickness.
     for (let i = 0; i < bars; i++) b.box(0.012, h - 0.15, 0.03, { y: 0.1, z: ((i + 0.5) / bars - 0.5) * field, skip: 'tbfk' });
   });
-}
-
-/** The same railing with gates: `gaps` are stretches of the deck that stay open for stairs, lifts and piers. */
-export function railingWithGaps(b: ModelBuilderApi, deck: Deck, opts: RailingOptions, gaps: ReadonlyArray<Required<Stretch>>): void {
-  const { from = 0, to = deck.length } = opts;
-  let start = from;
-  for (const g of [...gaps].sort((p, q) => p.from - q.from)) {
-    if (g.from - start > 0.3) railing(b, deck, { ...opts, from: start, to: Math.min(g.from, to) });
-    start = Math.max(start, g.to);
-  }
-  if (to - start > 0.3) railing(b, deck, { ...opts, from: start, to });
 }
 
 const W_BEAM: readonly Vec2[] = [[0, 0.45], [0.05, 0.5], [0.01, 0.56], [0.01, 0.62], [0.05, 0.68], [0, 0.75]];
@@ -272,13 +281,7 @@ export function roadway(b: ModelBuilderApi, deck: Deck, opts: RoadwayOptions = {
   }
 }
 
-/** Handrail cables, brackets and other small parts at both edges of the deck, drawn by `fn` on the right side and mirrored on the left. */
+/** Places for brackets and other small parts at both edges of the deck; those on the left are turned round. */
 export function bothEdges(deck: Deck, step: number, x: number, opts: Stretch & { y?: number; ends?: boolean } = {}): Place[] {
   return [...deck.places(step, { ...opts, x }), ...deck.places(step, { ...opts, x: -x, turn: Math.PI })];
 }
-
-/** Points of a slack line above the deck, for hand ropes and garlands. */
-export const above = (deck: Deck, stations: readonly number[], x: number, y: (s: number) => number): Vec3[] => stations.map((s) => {
-  const p = deck.at(s, x);
-  return [p[0], y(s), p[2]];
-});

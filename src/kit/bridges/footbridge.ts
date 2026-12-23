@@ -1,6 +1,6 @@
 import type { ModelBuilderApi, Vec3 } from '@contracts';
 import { type Deck, type Ground, groundAt } from './deck.ts';
-import { railingWithGaps } from './furniture.ts';
+import { railing } from './furniture.ts';
 import { girder } from './girders.ts';
 import { piers } from './piers.ts';
 import { bar, slab } from './shapes.ts';
@@ -44,10 +44,10 @@ export function footbridge(b: ModelBuilderApi, deck: Deck, opts: FootbridgeOptio
   piers(b, deck, feet, { kind: 'twin', width: deck.width * 0.9, thickness: 0.6, footing: 0.4, ground, drop: kind === 'box' ? 1.24 : 0.69 });
 
   // Openings in the railings for stairs and lifts.
-  const gaps = [...stairs.map((q) => ({ side: q.side, s: q.s, w: q.width ?? 2.4 })), ...lifts.map((q) => ({ side: q.side, s: q.s, w: 1.4 }))];
+  const ways = [...stairs.map((q) => ({ side: q.side, s: q.s, w: q.width ?? 2.4 })), ...lifts.map((q) => ({ side: q.side, s: q.s, w: 1.4 }))];
   for (const k of [-1, 1]) {
-    const open = gaps.filter((q) => q.side === k).map((q) => ({ from: q.s - q.w / 2, to: q.s + q.w / 2 }));
-    railingWithGaps(b, deck, { x: k * (w - 0.06), style: sides, h: sides === 'fence' ? 2.2 : 1.2, color: '#8e979c' }, open);
+    const gaps = ways.filter((q) => q.side === k).map((q) => ({ from: q.s - q.w / 2, to: q.s + q.w / 2 }));
+    railing(b, deck, { x: k * (w - 0.06), style: sides, h: sides === 'fence' ? 2.2 : 1.2, color: '#8e979c', gaps });
   }
   for (const s of [0, l]) if (!stairs.some((q) => Math.abs(q.s - s) < 0.5 && q.run === 0)) endRail(b, deck, s, w);
 

@@ -56,13 +56,5 @@ export function bar(b: ModelBuilderApi, from: Vec3, to: Vec3, w: number, h = w):
 /** Closed rectangle for `Deck.sweep`, from the lower left to the upper right corner. */
 export const slab = (x0: number, y0: number, x1: number, y1: number): Vec2[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 
-/** The same profile on the other side of the road, still counter-clockwise. */
-export const mirrored = (profile: readonly Vec2[]): Vec2[] => profile.map(([x, y]): Vec2 => [-x, y]).reverse();
-
-/** Rows of triangles between two edges with equal numbers of points; the face looks to the left of `a` when `b` lies above. */
-export function ribbon(b: ModelBuilderApi, lower: readonly Vec3[], upper: readonly Vec3[]): void {
-  for (let i = 0; i + 1 < lower.length; i++) b.quad(lower[i]!, lower[i + 1]!, upper[i + 1]!, upper[i]!);
-}
-
 /** Point between two others; `t` = 0..1. */
 export const between = (a: Vec3, b: Vec3, t: number): Vec3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
