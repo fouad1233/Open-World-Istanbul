@@ -9,6 +9,7 @@ import { Approach, SEAT_HEIGHT, type BodyPlace, type Phase } from './path.ts';
 const RISE_SECONDS = 0.38;
 /** Metres; see `Player.beginActivity`. */
 const STEP_OUT = 0.6;
+const SAFE = 0.5;
 /** A stick or key that is still pushed from walking up must be let go first, or pushed for so long that it is meant. */
 const STUBBORN_SECONDS = 1.2;
 
@@ -136,9 +137,12 @@ export class Sitting {
   standUp(): void {
     if (this.state === 'rise' || this.state === 'done') return;
     const seat = this.#where(), walking = this.#phase === null || this.#phase === 'walk' || this.#phase === 'turn';
-    const level = seat.y - (this.spot.kind === 'seat' && !this.spot.tags?.includes('quay') ? SEAT_HEIGHT : 0);
+    const quay = this.spot.tags?.includes('quay') ?? false, level = seat.y - (this.spot.kind === 'seat' && !quay ? SEAT_HEIGHT : 0);
+    const free = this.#probe.around(level), s = Math.sin(seat.yaw) * SAFE, c = Math.cos(seat.yaw) * SAFE;
+    // On a quay there must be ground for one more step forward, or the key that gets you up also throws you into the sea.
+    const probe = quay ? (x: number, z: number): number | null => (free(x - s, z - c) === null ? null : free(x, z)) : free;
     // Broken off on the way: the body already stands somewhere free.
-    const exit = walking ? { ...this.#body } : chooseExit(seat, this.#wish(), this.#from, this.#probe.around(level));
+    const exit = walking ? { ...this.#body } : chooseExit(seat, this.#wish(), this.#from, probe);
     this.#riseFrom = local(seat, this.#body);
     this.#riseTo = local(seat, exit);
     this.#riseYaw = this.#body.yaw - seat.yaw;
