@@ -40,8 +40,9 @@ export class Effects {
     this.#lightning.update(dt, look.strikes, look.cloudBase, camera);
   }
 
+  /** One strike in front of the camera, whatever the weather. */
   strike(look: WeatherLook, camera: PerspectiveCamera): void {
-    this.#lightning.strike(look.cloudBase, camera);
+    this.#lightning.strike(look.cloudBase, camera, true);
   }
 
   readonly #ground = (x: number, z: number): number => this.#ctx.services.tryGet('world')?.surfaceHeight(x, z) ?? 0;

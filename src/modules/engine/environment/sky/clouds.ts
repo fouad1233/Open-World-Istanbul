@@ -8,9 +8,9 @@ const CIRRUS_HEIGHT = 8200;
 /** How the sky dome is folded onto the square map: `r = 1 - elevation^FOLD` keeps most texels near the horizon. */
 const FOLD = 0.75;
 /** The map is painted in this many columns and rows, one piece at a time. */
-const TILES = 8;
+const TILES = 6;
 /** Real seconds for one complete painting. */
-const PERIOD = 2.6;
+const PERIOD = 2.8;
 /** Half width of the shadow map of the clouds in metres. */
 const SHADOW_REACH = 14000;
 

@@ -70,7 +70,8 @@ export class Lightning {
       this.#wait -= dt;
       if (this.#wait <= 0) {
         this.#wait = (60 / perMinute) * (0.25 + 1.5 * this.#rng.next());
-        this.strike(cloudBase, camera);
+        // Two of three strikes fall where the player looks, otherwise nobody would see them.
+        this.strike(cloudBase, camera, this.#rng.next() < 0.67);
       }
     }
     for (let i = this.#thunder.length - 1; i >= 0; i--) {
@@ -89,12 +90,11 @@ export class Lightning {
     this.#air.flash.value.set(COLOR[0], COLOR[1], COLOR[2]).multiplyScalar(light * this.#power);
   }
 
-  /** Two of three strikes fall where the player looks, otherwise nobody would see them. */
-  strike(cloudBase: number, camera: PerspectiveCamera): void {
+  strike(cloudBase: number, camera: PerspectiveCamera, inView: boolean): void {
     const rng = this.#rng, eye = camera.position;
     camera.getWorldDirection(this.#heading);
     const ahead = Math.atan2(this.#heading.x, this.#heading.z);
-    const angle = rng.next() < 0.67 ? ahead + (rng.next() - 0.5) * 1.3 : rng.next() * Math.PI * 2, distance = 500 + 4200 * rng.next() ** 1.3;
+    const angle = inView ? ahead + (rng.next() - 0.5) * 1.1 : rng.next() * Math.PI * 2, distance = 500 + 4200 * rng.next() ** 1.3;
     const x = eye.x + Math.sin(angle) * distance, z = eye.z + Math.cos(angle) * distance;
     const top = Math.max(cloudBase, eye.y + 400) + 60;
     this.#draw(lightningBolt({ x: x + (rng.next() - 0.5) * 500, y: top, z: z + (rng.next() - 0.5) * 500 }, { x, y: 0, z }, rng));

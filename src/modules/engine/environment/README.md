@@ -43,7 +43,7 @@ Light is relative: a white wall in the midday sun has a radiance of about 1.2. T
 
 ## Cost
 
-No allocation per frame. The table is renewed one row per frame, the clouds in 64 pieces over 2.6 seconds, the mirror cube one face per frame every 4 seconds, far shadow cascades every 2–5 frames.
+No allocation per frame. The table is renewed one row per frame, the clouds in 36 pieces over 2.8 seconds, the mirror cube one face per frame every 4 seconds, far shadow cascades every 2–5 frames.
 
 ## Debugging
 
