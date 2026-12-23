@@ -1,10 +1,13 @@
 import type { MeshData } from '@contracts';
 
+/** Part of the whole model: a body of this size is one or two pixels wide where the coarse shape takes over. */
+const SMALLEST = 1 / 36;
+
 /**
  * Coarse copy of a silhouette. Every connected body gets its own grid, so a minaret stays a thin tower while the prayer
- * hall becomes a few large faces; vertices of one grid cell fall together. Bodies below `smallest` metres disappear.
+ * hall becomes a few large faces; vertices of one grid cell fall together. Bodies smaller than a pixel at the distance where this shape is used disappear.
  */
-export function coarsen(mesh: MeshData, smallest = 1.6): MeshData {
+export function coarsen(mesh: MeshData): MeshData {
   const { positions: p, normals, indices } = mesh, count = p.length / 3;
   const body = bodies(p, indices), boxes = new Map<number, number[]>();
   for (let v = 0; v < count; v++) {
@@ -15,6 +18,7 @@ export function coarsen(mesh: MeshData, smallest = 1.6): MeshData {
     }
     boxes.set(body[v]!, box);
   }
+  const all = [...boxes.values()], smallest = Math.max(1.6, ...[0, 1, 2].map((k) => (Math.max(...all.map((b) => b[k + 3]!)) - Math.min(...all.map((b) => b[k]!))) * SMALLEST));
 
   // The vertex farthest from the middle of its body stands for the cell: corners and tips keep their place. In the top and
   // bottom rows height counts most, or a minaret would shrink away from its cone.
