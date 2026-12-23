@@ -128,6 +128,263 @@
     "tr": "537'de açıldığında dünyanın en büyük kubbesi buradaydı. Bin yıl boyunca kimse daha büyüğünü yapamadı.",
     "en": "When it opened in 537 it had the largest dome in the world. For a thousand years nobody built a bigger one."
    }
+  },
+  {
+   "id": "ayasofya-turbeleri",
+   "name": {
+    "tr": "Ayasofya Sultan Türbeleri",
+    "en": "Sultans' Tombs of Hagia Sophia"
+   },
+   "kind": "monument",
+   "file": "landmarks/ayasofya-turbeleri",
+   "at": [
+    41.007897,
+    28.97969
+   ],
+   "headingDeg": 303.2,
+   "height": 18.5,
+   "radius": 36,
+   "y": 36.2,
+   "clear": {
+    "osm": [
+     "w709381141",
+     "w109836395",
+     "w109836394",
+     "w132277807",
+     "w776211438",
+     "w776211439",
+     "w776211440"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.008265,
+        28.979339
+       ],
+       [
+        41.007949,
+        28.979065
+       ],
+       [
+        41.007554,
+        28.979861
+       ],
+       [
+        41.007871,
+        28.980135
+       ]
+      ]
+     },
+     "y": 36.2,
+     "blend": 5
+    }
+   ],
+   "about": {
+    "tr": "Beş padişah, bir sürü şehzade, hepsi yan yana. II. Selim'in türbesini Sinan yaptı; kapısındaki çinilerin yarısı Paris'te, buradakiler kopya.",
+    "en": "Five sultans and a crowd of princes, side by side. Sinan built the tomb of Selim II; half of the tiles at its door are in Paris, these are copies."
+   }
+  },
+  {
+   "id": "ayasofya-avlusu",
+   "name": {
+    "tr": "Ayasofya Şadırvanı ve Avlusu",
+    "en": "Forecourt and Fountain of Hagia Sophia"
+   },
+   "kind": "fountain",
+   "file": "landmarks/ayasofya-avlusu",
+   "at": [
+    41.008321,
+    28.978995
+   ],
+   "headingDeg": 302.8,
+   "height": 14.6,
+   "radius": 42,
+   "y": 35.4,
+   "clear": {
+    "osm": [
+     "w109738930",
+     "w109738926",
+     "w109738924"
+    ]
+   },
+   "about": {
+    "tr": "I. Mahmud'un 1740 tarihli şadırvanı şehrin en süslüsü sayılır. Yanı başında padişahın yaptırdığı mektep, bir de saatleri ayarlayan muvakkithane var.",
+    "en": "The fountain of Mahmud I from 1740 counts as the prettiest in town. Next to it his primary school, and the house where the clocks were set."
+   }
+  },
+  {
+   "id": "haseki-hurrem-hamami",
+   "name": {
+    "tr": "Haseki Hürrem Sultan Hamamı",
+    "en": "Haseki Hürrem Sultan Bath"
+   },
+   "kind": "other",
+   "file": "landmarks/haseki-hurrem-hamami",
+   "at": [
+    41.006943,
+    28.978874
+   ],
+   "headingDeg": 34.0,
+   "height": 22.0,
+   "radius": 41,
+   "y": 35.1,
+   "clear": {
+    "osm": [
+     "w151790453"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.007179,
+        28.979284
+       ],
+       [
+        41.00732,
+        28.979009
+       ],
+       [
+        41.006707,
+        28.978464
+       ],
+       [
+        41.006566,
+        28.978739
+       ]
+      ]
+     },
+     "y": 35.1,
+     "blend": 5
+    }
+   ],
+   "about": {
+    "tr": "Hürrem Sultan 1556'da Sinan'a yaptırdı. İki hamam sırt sırta: beyler Ayasofya tarafından, hanımlar öbür uçtan girer. Bir ara halı mağazasıydı, şimdi yine kese atılıyor.",
+    "en": "Hürrem had Sinan build it in 1556. Two baths back to back: men enter from the side of Hagia Sophia, women from the other end. For a while it sold carpets, now it scrubs again."
+   }
+  },
+  {
+   "id": "ucuncu-ahmet-cesmesi",
+   "name": {
+    "tr": "III. Ahmet Çeşmesi",
+    "en": "Fountain of Ahmed III"
+   },
+   "kind": "fountain",
+   "file": "landmarks/ucuncu-ahmet-cesmesi",
+   "at": [
+    41.008249,
+    28.981261
+   ],
+   "headingDeg": 328.8,
+   "height": 12.5,
+   "radius": 12,
+   "y": 40.1,
+   "clear": {
+    "osm": [
+     "w32396432"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.008249,
+       28.981261
+      ],
+      "radius": 11
+     },
+     "y": 40.1,
+     "blend": 7
+    }
+   ],
+   "about": {
+    "tr": "1728'den, Lale Devri'nin en zarif işi. Üstündeki beyit der ki: Aç besmeleyle iç suyu, Han Ahmed'e eyle dua.",
+    "en": "From 1728, the most graceful thing the Tulip Era left behind. The verse on it says: open it with God's name, drink, and pray for Ahmed."
+   }
+  },
+  {
+   "id": "sogukcesme-sokagi",
+   "name": {
+    "tr": "Soğukçeşme Sokağı Evleri",
+    "en": "Houses of Soğukçeşme Street"
+   },
+   "kind": "house",
+   "file": "landmarks/sogukcesme-sokagi",
+   "at": [
+    41.009345,
+    28.980495
+   ],
+   "headingDeg": 221.0,
+   "height": 20.7,
+   "radius": 80,
+   "y": 38.0,
+   "clear": {
+    "osm": [
+     "w521619182",
+     "w521619187",
+     "w521619186",
+     "w521619185",
+     "w521619188",
+     "w521619184",
+     "w521619177",
+     "w521619183"
+    ]
+   },
+   "about": {
+    "tr": "Sırtını Topkapı'nın suruna dayamış cumbalı evler. 1980'lerde yıkılmak üzereydiler, Çelik Gülersoy hepsini yeniden yaptırdı.",
+    "en": "Bay-windowed houses that lean their backs on the palace wall. In the 1980s they were about to fall; Çelik Gülersoy had all of them rebuilt."
+   }
+  },
+  {
+   "id": "milyon-tasi",
+   "name": {
+    "tr": "Milyon Taşı",
+    "en": "Million Stone"
+   },
+   "kind": "monument",
+   "file": "landmarks/milyon-tasi",
+   "at": [
+    41.00803,
+    28.97806
+   ],
+   "headingDeg": 180.0,
+   "height": 8.9,
+   "radius": 11,
+   "about": {
+    "tr": "Bizans'ın sıfır noktası: imparatorluktaki bütün yollar buradan ölçülürdü. Bugün en çok 'Buluşalım mı, tramvayın orada bir taş var' diye tarif ediliyor.",
+    "en": "Kilometre zero of Byzantium: every road of the empire was measured from here. Today people call it that stone by the tram."
+   }
+  },
+  {
+   "id": "yerebatan-sarnici",
+   "name": {
+    "tr": "Yerebatan Sarnıcı",
+    "en": "Basilica Cistern"
+   },
+   "kind": "museum",
+   "file": "landmarks/yerebatan-sarnici",
+   "at": [
+    41.008404,
+    28.977921
+   ],
+   "headingDeg": 49.5,
+   "height": 6.2,
+   "radius": 140,
+   "y": 36.8,
+   "clear": {
+    "osm": [
+     "w180546853"
+    ]
+   },
+   "floodlight": false,
+   "about": {
+    "tr": "Yerin altında 336 sütunlu bir su sarayı, 532'den. En dipte iki Medusa başı var: biri yan yatmış, biri baş aşağı; bakan taş kesilmesin diye, derler.",
+    "en": "A palace of water with 336 columns under the street, from 532. At the far end lie two heads of Medusa, one on its side, one upside down, so that nobody turns to stone, they say."
+   }
   }
  ],
  "places": [
