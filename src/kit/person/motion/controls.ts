@@ -10,6 +10,8 @@ export type V3 = readonly [number, number, number];
 export interface HipsControl {
   /** Offset from standing straight, model axes: x right, y up, z back. */
   x: number; y: number; z: number;
+  /** 1 = y counts from the greatest height at which the planted feet stay on the ground, so standing legs are straight. */
+  tall: number;
   /** Forward tilt, turn to the left, lean to the left. */
   pitch: number; yaw: number; roll: number;
 }
@@ -50,8 +52,8 @@ export interface ArmControl {
 }
 
 export interface LegControl {
-  /** Thigh forward, sideways, toes turned out; knee bend; toes pulled up; toe joint bent up. */
-  raise: number; out: number; turn: number; knee: number; foot: number; toes: number;
+  /** Thigh forward, sideways, toes turned out; knee bend; toes pulled up; foot turned out in the ankle; toe joint bent up. */
+  raise: number; out: number; turn: number; knee: number; foot: number; spin: number; toes: number;
   /** 0 = angles above, 1 = the sole under the ankle stands at x, y, z. */
   ik: number;
   x: number; y: number; z: number;
@@ -95,14 +97,14 @@ const relaxedArm = (): ArmControl => ({
 });
 
 const plantedLeg = (): LegControl => ({
-  raise: 0, out: 0, turn: 6, knee: 4, foot: 0, toes: 0,
+  raise: 0, out: 0, turn: 6, knee: 4, foot: 0, spin: 0, toes: 0,
   ik: 1, x: 0.105, y: 0, z: 0, pitch: 0, yaw: 8, tilt: 0, kneeOut: 0, kneeUp: 0, contact: 1, shoe: 0,
 });
 
 /** Standing at ease: the start of every clip. */
 export function stand(): Controls {
   return {
-    hips: { x: 0, y: -0.006, z: 0, pitch: 2, yaw: 0, roll: 0 },
+    hips: { x: 0, y: 0, z: 0, tall: 1, pitch: 2, yaw: 0, roll: 0 },
     spine: { bend: 0, side: 0, turn: 0 },
     head: { nod: 2, tilt: 0, turn: 0, level: 1, jaw: 0 },
     armL: relaxedArm(), armR: relaxedArm(), legL: plantedLeg(), legR: plantedLeg(),
@@ -192,7 +194,7 @@ export function free(angles: Partial<ArmControl> = {}): Partial<ArmControl> {
 
 /** A leg moved by angles (in the air, sitting, lying). */
 export function swingLeg(angles: Partial<LegControl> = {}): Partial<LegControl> {
-  return { ik: 0, raise: 0, out: 2, turn: 6, knee: 5, foot: 0, toes: 0, ...angles };
+  return { ik: 0, raise: 0, out: 2, turn: 6, knee: 5, foot: 0, spin: 0, tilt: 0, toes: 0, ...angles };
 }
 
 /** A foot on the ground: outwards, back. */

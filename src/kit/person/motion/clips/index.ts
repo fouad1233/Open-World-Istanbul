@@ -1,7 +1,8 @@
 import type { ClipDef } from '../clip.ts';
 import { LOCOMOTION } from './locomotion.ts';
+import { STAND } from './stand.ts';
 
-const ALL = { ...LOCOMOTION };
+const ALL = { ...LOCOMOTION, ...STAND };
 
 export type ClipId = keyof typeof ALL;
 

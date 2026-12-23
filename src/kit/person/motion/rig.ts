@@ -3,6 +3,9 @@ import { BONES, BONE_COUNT, boneIndex, type BoneName } from '../skeleton.ts';
 import { qMul, qRotate, type Floats } from './quat.ts';
 import { ROOT, type Pose } from './pose.ts';
 
+export const B = boneIndex;
+const PARENTS = Int8Array.from(BONES, ([, parent]) => parent);
+
 export interface Rig {
   /** 26 x 3: joint position relative to the parent joint in the canonical pose; the hips relative to the ground. */
   readonly rest: Float32Array;
@@ -35,25 +38,26 @@ export const REFERENCE_JOINTS = right({
 
 const REFERENCE_LEG = REFERENCE_JOINTS['thigh.r'][1];
 
-/** `joints` = joint positions in the canonical pose, soles on y = 0. */
-export function makeRig(joints: JointTable, sole?: { heel?: number; tip?: number }): Rig {
-  const rest = new Float32Array(BONE_COUNT * 3), at = new Float32Array(BONE_COUNT * 3);
-  BONES.forEach(([name, parent]: readonly [BoneName, number], i) => {
-    for (let k = 0; k < 3; k++) {
-      at[i * 3 + k] = joints[name][k]!;
-      rest[i * 3 + k] = joints[name][k]! - (parent < 0 ? 0 : joints[BONES[parent]![0]][k]!);
-    }
-  });
-  const scale = joints['thigh.r'][1] / REFERENCE_LEG;
-  return { rest, joints: at, scale, sole: { heel: sole?.heel ?? 0.052 * scale, ankle: joints['foot.r'][1], ball: joints['toes.r'][1], tip: sole?.tip ?? 0.082 * scale } };
+/**
+ * Rig of a body. `joints` = 26 x 3 joint positions in the canonical pose (`PersonShape.joints`) or a table by name, soles on
+ * y = 0. Heel and toe tip follow from the length of the foot when they are not given.
+ */
+export function makeRig(joints: ArrayLike<number> | JointTable, sole?: { heel?: number; tip?: number }): Rig {
+  const at = new Float32Array(BONE_COUNT * 3), rest = new Float32Array(BONE_COUNT * 3);
+  if ('length' in joints) at.set(joints as ArrayLike<number>);
+  else for (const [name, p] of Object.entries(joints)) at.set(p, boneIndex[name as BoneName] * 3);
+  for (let i = 0; i < at.length; i++) {
+    const parent = PARENTS[(i / 3) | 0]!;
+    rest[i] = at[i]! - (parent < 0 ? 0 : at[parent * 3 + (i % 3)]!);
+  }
+  const scale = at[B['thigh.r'] * 3 + 1]! / REFERENCE_LEG, toes = B['toes.r'] * 3, foot = -rest[toes + 2]!;
+  return { rest, joints: at, scale, sole: { heel: sole?.heel ?? foot * 0.41, ankle: at[B['foot.r'] * 3 + 1]!, ball: at[toes + 1]!, tip: sole?.tip ?? foot * 0.64 } };
 }
 
 export const REFERENCE_RIG = makeRig(REFERENCE_JOINTS);
 
 /** The hand closes around a point this far from the wrist: along the fingers, towards the palm, towards the thumb. Metres at scale 1. */
 export const GRIP = { along: 0.082, palm: 0.026, thumb: 0.006 } as const;
-
-const PARENTS = Int8Array.from(BONES, ([, parent]) => parent);
 
 /**
  * Forward kinematics: joint positions (26 x 3) and rotations (26 x 4) in model space.
@@ -81,8 +85,6 @@ export function carried(out: Floats, oi: number, rig: Rig, positions: Floats, ro
   out[oi + 1] = out[oi + 1]! + positions[j + 1]!;
   out[oi + 2] = out[oi + 2]! + positions[j + 2]!;
 }
-
-export const B = boneIndex;
 
 const positions = new Float64Array(26 * 3), rotations = new Float64Array(26 * 4);
 

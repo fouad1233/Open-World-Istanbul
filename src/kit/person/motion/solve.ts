@@ -1,7 +1,8 @@
 /** Controls -> pose. Runs when a clip is baked, not in the game loop. */
 import { GRIP, B, carried, type Rig } from './rig.ts';
 import { ROOT, type Pose } from './pose.ts';
-import { DEG, limbAngles, qBetween, qFromMatrix, qFromYZ, qLimb, qLocal, qMul, qRotate, qSet, qSlerp, qTrunk } from './quat.ts';
+import { limb, solveLimb } from './limb.ts';
+import { DEG, limbAngles, qAxis, qFromMatrix, qLimb, qLocal, qMul, qRotate, qSet, qSlerp, qTrunk } from './quat.ts';
 import type { ArmControl, Controls, LegControl } from './controls.ts';
 
 /** Bend of the toe joint after which the toe tip becomes the pivot of the push-off. */
@@ -70,9 +71,10 @@ export class Solver {
     pose[ROOT] = c.hips.x * k;
     pose[ROOT + 1] = c.hips.y * k;
     pose[ROOT + 2] = c.hips.z * k;
-    for (let i = 0; i < 3; i++) this.positions[i] = rig.rest[i]! + pose[ROOT + i]!;
     qTrunk(q, 0, c.hips.yaw * DEG, -c.hips.pitch * DEG, c.hips.roll * DEG);
     this.#put(B.hips);
+    if (c.hips.tall > 0) pose[ROOT + 1] = pose[ROOT + 1]! + this.#tallest(c) * c.hips.tall;
+    for (let i = 0; i < 3; i++) this.positions[i] = rig.rest[i]! + pose[ROOT + i]!;
     const { bend, side, turn } = c.spine;
     qTrunk(q, 0, turn * 0.42 * DEG, -bend * 0.5 * DEG, side * 0.5 * DEG);
     this.#put(B.spine);
@@ -97,6 +99,26 @@ export class Solver {
     qMul(W, i, W, parent * 4, pose, i);
     qRotate(P, p, W, parent * 4, rig.rest[p]!, rig.rest[p + 1]!, rig.rest[p + 2]!);
     for (let c = 0; c < 3; c++) P[p + c] = P[p + c]! + P[parent * 3 + c]!;
+  }
+
+  /** Hips offset at which the more stretched of the planted legs is almost straight. */
+  #tallest(c: Controls): number {
+    const { rig, rotations: W } = this, v = this.#v, k = rig.scale, R = rig.rest;
+    let low = Infinity;
+    for (const s of [-1, 1] as const) {
+      const l = s < 0 ? c.legL : c.legR, j = (s < 0 ? B['thigh.l'] : B['thigh.r']) * 3;
+      if (l.ik <= 0) continue;
+      const place = rollFoot(this.#foot, rig, l.x * k, l.y * k, l.z * k, l.yaw, l.pitch, l.contact, l.shoe);
+      qRotate(v, 0, W, B.hips * 4, R[j]!, R[j + 1]!, R[j + 2]!);
+      const dx = place.x * s - v[0]! - c.hips.x * k - R[0]!, dz = place.z - v[2]! - c.hips.z * k - R[2]!;
+      const reach = (Math.hypot(R[j + 3]!, R[j + 4]!, R[j + 5]!) + Math.hypot(R[j + 6]!, R[j + 7]!, R[j + 8]!)) * 0.9995;
+      // A leg on its way into the air pulls less and less.
+      const y = place.y + Math.sqrt(Math.max(0.01, reach * reach - dx * dx - dz * dz)) - v[1]! - R[1]! + (1 - Math.min(1, l.ik)) * 0.5;
+      const near = clamp(0.5 + (y - low) / 0.012, 0, 1);
+      // Smooth minimum: no jerk when the other leg takes over.
+      low = low === Infinity ? y : y + (low - y) * near - 0.006 * near * (1 - near);
+    }
+    return low === Infinity ? 0 : low;
   }
 
   #head(c: Controls): void {
@@ -127,7 +149,7 @@ export class Solver {
       this.#put(thigh);
       qLimb(q, 0, -l.knee * DEG, 0, 0);
       this.#put(shin);
-      qLimb(q, 0, l.foot * DEG, s * l.tilt * DEG, 0);
+      qLimb(q, 0, l.foot * DEG, s * l.tilt * DEG, -s * l.spin * DEG);
       this.#put(foot);
       qLimb(q, 0, l.toes * DEG, 0, 0);
       this.#put(toes);
@@ -137,25 +159,25 @@ export class Solver {
     fk();
     this.#put(thigh);
     const place = rollFoot(this.#foot, rig, l.x * k, l.y * k, l.z * k, l.yaw, l.pitch, l.contact, l.shoe);
-    const j = thigh * 3;
-    const a = -rig.rest[shin * 3 + 1]!, b = -rig.rest[foot * 3 + 1]!;
+    const j = thigh * 3, n = shin * 3, R = rig.rest;
     // The knee points where the foot and the pelvis point together.
     const heading = (l.yaw * 0.65 * -s + c.hips.yaw * 0.35) * DEG;
-    const kx = -Math.sin(heading) + s * l.kneeOut, ky = l.kneeUp, kz = -Math.cos(heading);
-    this.miss[s < 0 ? 2 : 3] = bendLimb(v, P[j]!, P[j + 1]!, P[j + 2]!, place.x * s, place.y, place.z, a, b, kx, ky, kz);
-    // v: [0..2] root to middle joint, [3..5] middle joint to end, both unit; v[6] = bend angle.
-    qFromYZ(q, 4, -v[0]!, -v[1]!, -v[2]!, v[3]!, v[4]!, v[5]!);
-    if (v[6]! < 1e-4) qFromYZ(q, 4, -v[0]!, -v[1]!, -v[2]!, -kx, -ky, -kz);
+    solveLimb(
+      q, 4, R[n]!, R[n + 1]!, R[n + 2]!, R[n + 3]!, R[n + 4]!, R[n + 5]!, place.x * s - P[j]!, place.y - P[j + 1]!, place.z - P[j + 2]!,
+      Math.sin(heading) - s * l.kneeOut, -l.kneeUp, Math.cos(heading), -1,
+    );
+    const hinge = limb.hinge;
+    this.miss[s < 0 ? 2 : 3] = limb.miss;
     qLocal(q, 8, W, B.hips * 4, q, 4);
     fk();
     qSlerp(q, 0, q, 0, q, 8, blend);
     this.#put(thigh);
-    qLimb(q, 0, -(l.knee * DEG * (1 - blend) + v[6]! * blend), 0, 0);
+    qLimb(q, 0, -l.knee * DEG * (1 - blend) + hinge * blend, 0, 0);
     this.#put(shin);
     // World rotation of the foot, then what is left for the ankle.
     qTrunk(q, 4, -s * l.yaw * DEG, (l.pitch - l.shoe) * DEG, s * l.tilt * DEG);
     qLocal(q, 8, W, shin * 4, q, 4);
-    qLimb(q, 0, l.foot * DEG, 0, 0);
+    qLimb(q, 0, l.foot * DEG, s * l.tilt * DEG, -s * l.spin * DEG);
     qSlerp(q, 0, q, 0, q, 8, blend);
     this.#put(foot);
     qLimb(q, 0, (place.toes * blend + l.toes) * DEG, 0, 0);
@@ -166,19 +188,16 @@ export class Solver {
     const { rig, rotations: W, positions: P } = this, q = this.#q, v = this.#v, k = rig.scale;
     const shoulder = s < 0 ? B['shoulder.l'] : B['shoulder.r'], upper = shoulder + 1, fore = shoulder + 2, hand = shoulder + 3;
     const blend = clamp(l.ik, 0, 1);
-    // Target of the grip point.
-    let gx = 0, gy = 0, gz = 0;
-    if (blend > 0) {
-      this.#carry(v, 9, l, s);
-      gx = v[9]!; gy = v[10]!; gz = v[11]!;
-    }
     // Raised arms lift the shoulder blade: a third of the movement above 50 degrees.
     const fkLift = Math.acos(clamp(Math.cos(l.raise * DEG) * Math.cos(l.out * DEG), -1, 1)) / DEG;
     let lift = smooth(45, 165, fkLift) * 24 * (1 - blend), forward = 0;
     if (blend > 0) {
+      this.#carry(v, 9, l, s);
+      qSet(q, 0, 0, 0, 0, 1);
+      this.#put(shoulder);
       const u = shoulder * 3, rest = upper * 3;
       qRotate(v, 0, W, B.chest * 4, rig.rest[rest]!, rig.rest[rest + 1]!, rig.rest[rest + 2]!);
-      const dx = gx - P[u]! - v[0]!, dy = gy - P[u + 1]! - v[1]!, dz = gz - P[u + 2]! - v[2]!, d = Math.hypot(dx, dy, dz) || 1;
+      const dx = v[9]! - P[u]! - v[0]!, dy = v[10]! - P[u + 1]! - v[1]!, dz = v[11]! - P[u + 2]! - v[2]!, d = Math.hypot(dx, dy, dz) || 1;
       qRotate(v, 3, W, B.chest * 4, 0, -1, 0);
       qRotate(v, 6, W, B.chest * 4, 0, 0, -1);
       const angle = Math.acos(clamp((dx * v[3]! + dy * v[4]! + dz * v[5]!) / d, -1, 1)) / DEG;
@@ -188,56 +207,13 @@ export class Solver {
     qTrunk(q, 0, s * (l.reach + forward) * DEG, 0, s * (l.shrug + lift) * DEG);
     this.#put(shoulder);
 
-    // Plain angles.
     const roll = s * l.roll * DEG;
     qLimb(q, 0, l.raise * DEG, s * l.out * DEG, s * l.twist * DEG);
     this.#put(upper);
-    qLimb(q, 0, l.elbow * DEG, 0, roll * 0.5);
-    this.#put(fore);
-    this.#wrist(roll * 0.5, l, s);
-    this.#put(hand);
-
-    if (blend > 0) {
-      const h = hand * 4, u = upper * 3;
-      const along = GRIP.along * k, palm = -s * GRIP.palm * k, thumb = -GRIP.thumb * k;
-      const a = -rig.rest[fore * 3 + 1]!, b = -rig.rest[hand * 3 + 1]!;
-      qRotate(v, 12, W, B.chest * 4, s * l.ex, l.ey, l.ez);
-      if (l.hold > 0) this.#holdRotation(q, 12, l, s);
-      // Without a given direction the hand follows the forearm, which depends on where the hand is: three rounds are enough.
-      for (let round = 0; round < (l.hold >= 1 ? 1 : 4); round++) {
-        qSet(q, 8, W[h]!, W[h + 1]!, W[h + 2]!, W[h + 3]!);
-        if (l.hold > 0) qSlerp(q, 8, q, 8, q, 12, l.hold);
-        qRotate(v, 15, q, 8, palm, -along, thumb);
-        this.miss[s < 0 ? 0 : 1] = bendLimb(v, P[u]!, P[u + 1]!, P[u + 2]!, gx - v[15]!, gy - v[16]!, gz - v[17]!, a, b, v[12]!, v[13]!, v[14]!);
-        // The forearm folds towards the front of the upper arm: Z looks away from it.
-        qFromYZ(q, 4, -v[0]!, -v[1]!, -v[2]!, -v[3]!, -v[4]!, -v[5]!);
-        if (v[6]! < 1e-4) qFromYZ(q, 4, -v[0]!, -v[1]!, -v[2]!, v[12]!, v[13]!, v[14]!);
-        qLocal(q, 16, W, shoulder * 4, q, 4);
-        qLimb(q, 0, l.raise * DEG, s * l.out * DEG, s * l.twist * DEG);
-        qSlerp(q, 0, q, 0, q, 16, blend);
-        this.#put(upper);
-        const elbow = l.elbow * DEG * (1 - blend) + v[6]! * blend;
-        qLimb(q, 0, elbow, 0, 0);
-        this.#put(fore);
-        // Split the turn of the hand between forearm and wrist.
-        let twist = roll;
-        if (l.hold > 0) {
-          qLocal(q, 20, W, fore * 4, q, 8);
-          twist = 2 * Math.atan2(q[21]!, q[23]!);
-          if (twist > Math.PI) twist -= 2 * Math.PI;
-          if (twist < -Math.PI) twist += 2 * Math.PI;
-          twist = twist * l.hold * blend + roll * (1 - l.hold * blend);
-        }
-        qLimb(q, 0, elbow, 0, twist * 0.5);
-        this.#put(fore);
-        if (l.hold > 0) {
-          this.#wrist(twist * 0.5, l, s);
-          qLocal(q, 20, W, fore * 4, q, 8);
-          qSlerp(q, 0, q, 0, q, 20, l.hold * blend);
-        } else this.#wrist(roll * 0.5, l, s);
-        this.#put(hand);
-      }
-    } else this.miss[s < 0 ? 0 : 1] = 0;
+    this.#forearm(fore, l.elbow * DEG, roll);
+    this.#wrist(hand, roll, l, s);
+    this.miss[s < 0 ? 0 : 1] = 0;
+    if (blend > 0) this.#reach(l, s, shoulder, v[9]!, v[10]!, v[11]!, roll, blend);
 
     qLimb(q, 0, 0, -s * l.curl * 95 * DEG, 0);
     this.#put(hand + 1);
@@ -245,9 +221,82 @@ export class Solver {
     this.#put(hand + 2, hand);
   }
 
-  #wrist(twist: number, l: ArmControl, s: -1 | 1): void {
+  /**
+   * Brings the grip point of a hand to g. Half way (blend < 1) the hand is half way between the place the plain angles
+   * gave it and the target; blending the joint angles themselves would send the elbow on detours.
+   */
+  #reach(l: ArmControl, s: -1 | 1, shoulder: number, gx: number, gy: number, gz: number, roll: number, blend: number): void {
+    const { rig, rotations: W, positions: P } = this, q = this.#q, v = this.#v, k = rig.scale, R = rig.rest;
+    const upper = shoulder + 1, fore = shoulder + 2, hand = shoulder + 3, h = hand * 4, u = upper * 3, f = fore * 3, w = hand * 3;
+    const palm = -s * GRIP.palm * k, along = -GRIP.along * k, thumb = -GRIP.thumb * k, far = 1 - blend, share = l.hold * blend;
+    // Plain angles: place and rotation of the hand, back of the arm.
+    qSet(q, 8, W[h]!, W[h + 1]!, W[h + 2]!, W[h + 3]!);
+    qRotate(v, 15, q, 8, palm, along, thumb);
+    gx = gx * blend + (P[w]! + v[15]!) * far;
+    gy = gy * blend + (P[w + 1]! + v[16]!) * far;
+    gz = gz * blend + (P[w + 2]! + v[17]!) * far;
+    qRotate(v, 15, W, upper * 4, 0, 0, 1);
+    qRotate(v, 12, W, B.chest * 4, s * l.ex, l.ey, l.ez);
+    for (let i = 12; i < 15; i++) v[i] = v[i]! * blend + v[i + 3]! * far;
+    const holds = share > 0;
+    if (holds) this.#holdRotation(q, 12, l, s);
+    // The hand hangs on the forearm, which depends on where the hand is: a few rounds settle it. Only a hand with a given
+    // direction of its own is known at once.
+    for (let round = share >= 1 ? 3 : 0; round < 4; round++) {
+      if (share >= 1) qSet(q, 8, q[12]!, q[13]!, q[14]!, q[15]!);
+      else qSet(q, 8, W[h]!, W[h + 1]!, W[h + 2]!, W[h + 3]!);
+      qRotate(v, 15, q, 8, palm, along, thumb);
+      solveLimb(
+        q, 4, R[f]!, R[f + 1]!, R[f + 2]!, R[f + 3]!, R[f + 4]!, R[f + 5]!,
+        gx - v[15]! - P[u]!, gy - v[16]! - P[u + 1]!, gz - v[17]! - P[u + 2]!, v[12]!, v[13]!, v[14]!, 1,
+      );
+      this.miss[s < 0 ? 0 : 1] = limb.miss;
+      const elbow = limb.hinge;
+      qLocal(q, 0, W, shoulder * 4, q, 4);
+      this.#put(upper);
+      if (!holds) {
+        this.#forearm(fore, elbow, roll);
+        this.#wrist(hand, roll, l, s);
+        continue;
+      }
+      // Wanted rotation seen from the forearm, mixed there with the plain wrist: in world space the short way from a hanging
+      // to a raised hand would lead through the back of the wrist.
+      this.#forearm(fore, elbow, 0);
+      qLocal(q, 20, W, fore * 4, q, 12);
+      if (share < 1) {
+        qLimb(q, 24, 0, 0, roll);
+        qLimb(q, 28, l.cock * DEG, -s * l.bend * DEG, 0);
+        qMul(q, 16, q, 24, q, 28);
+        qSlerp(q, 20, q, 16, q, 20, share);
+      }
+      qMul(q, 8, W, fore * 4, q, 20);
+      // The turn of the hand about the forearm is shared by both bones.
+      let turn = 2 * Math.atan2(q[21]!, q[23]!);
+      if (turn > Math.PI) turn -= 2 * Math.PI;
+      if (turn < -Math.PI) turn += 2 * Math.PI;
+      this.#forearm(fore, elbow, turn);
+      qLocal(q, 0, W, fore * 4, q, 8);
+      this.#put(hand);
+    }
+  }
+
+  /** Elbow bend, then half of the turn about the forearm itself. */
+  #forearm(fore: number, elbow: number, twist: number): void {
+    const q = this.#q, R = this.rig.rest, w = fore * 3 + 3, n = -1 / Math.hypot(R[w]!, R[w + 1]!, R[w + 2]!);
+    qLimb(q, 24, elbow, 0, 0);
+    qAxis(q, 28, R[w]! * n, R[w + 1]! * n, R[w + 2]! * n, twist / 2);
+    qMul(q, 0, q, 24, q, 28);
+    this.#put(fore);
+  }
+
+  #wrist(hand: number, twist: number, l: ArmControl, s: -1 | 1): void {
+    this.#wristRotation(twist, l, s);
+    this.#put(hand);
+  }
+
+  #wristRotation(twist: number, l: ArmControl, s: -1 | 1): void {
     const q = this.#q;
-    qLimb(q, 24, 0, 0, twist);
+    qLimb(q, 24, 0, 0, twist / 2);
     qLimb(q, 28, l.cock * DEG, -s * l.bend * DEG, 0);
     qMul(q, 0, q, 24, q, 28);
   }
@@ -301,8 +350,10 @@ export class Solver {
   }
 }
 
-/** Angles of a solved leg, for the gait that joins stance and swing. Degrees. */
-export function readLeg(pose: Pose, side: 'l' | 'r', out: { raise: number; out: number; turn: number; knee: number; foot: number; toes: number; tilt: number }): void {
+export type LegAngles = Pick<LegControl, 'raise' | 'out' | 'turn' | 'knee' | 'foot' | 'tilt' | 'spin' | 'toes'>;
+
+/** Angles of a solved leg, for the gait that joins stance and swing. */
+export function readLeg(pose: Pose, side: 'l' | 'r', out: LegAngles): LegAngles {
   const s = side === 'l' ? -1 : 1, thigh = side === 'l' ? B['thigh.l'] : B['thigh.r'];
   limbAngles(angles, pose, thigh * 4);
   out.raise = angles[0]! / DEG;
@@ -313,34 +364,11 @@ export function readLeg(pose: Pose, side: 'l' | 'r', out: { raise: number; out: 
   limbAngles(angles, pose, (thigh + 2) * 4);
   out.foot = angles[0]! / DEG;
   out.tilt = (s * angles[1]!) / DEG;
+  out.spin = (-s * angles[2]!) / DEG;
   limbAngles(angles, pose, (thigh + 3) * 4);
   out.toes = angles[0]! / DEG;
+  return out;
 }
 const angles = new Float64Array(3);
 
 const parentOf = [-1, 0, 1, 2, 3, 4, 2, 6, 7, 8, 9, 9, 2, 12, 13, 14, 15, 15, 0, 18, 19, 20, 0, 22, 23, 24];
-
-/**
- * Two bones from A towards T with the middle joint on the side of the pole. v[0..2] and v[3..5] = unit directions of both
- * bones, v[6] = bend angle. Returns how far T stays out of reach.
- */
-export function bendLimb(v: Float64Array, ax: number, ay: number, az: number, tx: number, ty: number, tz: number, a: number, b: number, px: number, py: number, pz: number): number {
-  let dx = tx - ax, dy = ty - ay, dz = tz - az;
-  const want = Math.hypot(dx, dy, dz) || 1e-6, d = clamp(want, Math.abs(a - b) + 0.02, (a + b) * 0.9998);
-  dx /= want; dy /= want; dz /= want;
-  const dot = px * dx + py * dy + pz * dz;
-  px -= dx * dot; py -= dy * dot; pz -= dz * dot;
-  let l = Math.hypot(px, py, pz);
-  if (l < 1e-6) {
-    // The pole lies on the line: any side is as good.
-    px = -dy; py = dx; pz = 0;
-    l = Math.hypot(px, py, pz);
-    if (l < 1e-6) { px = 1; l = 1; }
-  }
-  px /= l; py /= l; pz /= l;
-  const ca = clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1), sa = Math.sqrt(1 - ca * ca);
-  v[0] = dx * ca + px * sa; v[1] = dy * ca + py * sa; v[2] = dz * ca + pz * sa;
-  v[3] = (dx * d - v[0]! * a) / b; v[4] = (dy * d - v[1]! * a) / b; v[5] = (dz * d - v[2]! * a) / b;
-  v[6] = Math.PI - Math.acos(clamp((a * a + b * b - d * d) / (2 * a * b), -1, 1));
-  return Math.max(0, want - d);
-}

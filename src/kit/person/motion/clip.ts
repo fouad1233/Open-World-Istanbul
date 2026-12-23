@@ -4,15 +4,22 @@ import { createPose, lerpPose, POSE_SIZE, ROOT, type Pose } from './pose.ts';
 import { soleHeights, type Rig } from './rig.ts';
 import { Solver } from './solve.ts';
 
+export type Foot = 'l' | 'r';
+export interface Step { readonly foot: Foot; readonly at: number }
+
 export interface ClipDef {
   seconds: number;
   loop: boolean;
   /** Metres per second the ground moves backwards under the reference body; absent = stays in place. */
   speed?: number;
+  /** Double steps in the clip; default 1. */
+  cycles?: number;
   /** Metres per second upwards (ladder). */
   climb?: number;
   /** Named moments as phases: `strike`, `release`, `grab`. */
   marks?: Readonly<Record<string, number>>;
+  /** Footsteps, where the clip knows them; otherwise they are found by looking at the soles. */
+  steps?: readonly Step[];
   /** Height of the seat above the model origin, metres on the reference body. Put the origin that far below the real seat. */
   seat?: number;
   /** Frames per second of the table; slow clips need few. */
@@ -23,9 +30,6 @@ export interface ClipDef {
   author(c: Controls, u: number, rig: Rig): void;
 }
 
-export type Foot = 'l' | 'r';
-export interface Step { readonly foot: Foot; readonly at: number }
-
 /** A clip baked for one rig: plain numbers, may be sent to another thread. */
 export interface Clip {
   readonly id: string;
@@ -34,6 +38,7 @@ export interface Clip {
   /** Metres per second and metres per cycle for this rig. */
   readonly speed: number;
   readonly stride: number;
+  readonly cycles: number;
   readonly climb: number;
   readonly seat: number;
   readonly marks: Readonly<Record<string, number>>;
@@ -48,7 +53,7 @@ export interface Clip {
 
 export function bakeClip(id: string, def: ClipDef, rig: Rig): Clip {
   const { seconds, loop } = def, fps = def.fps ?? 30;
-  const frames = Math.max(def.speed ? 48 : 8, Math.ceil(seconds * fps));
+  const frames = Math.max(def.speed ? 48 * (def.cycles ?? 1) : 8, Math.ceil(seconds * fps));
   const data = new Float32Array((frames + 1) * POSE_SIZE), pose = createPose(), solver = new Solver(rig), start = stand();
   for (let f = 0; f <= frames; f++) {
     const row = f * POSE_SIZE;
@@ -66,8 +71,8 @@ export function bakeClip(id: string, def: ClipDef, rig: Rig): Clip {
     }
   }
   const speed = (def.speed ?? 0) * rig.scale;
-  const clip: Clip = { id, seconds, loop, speed, stride: speed * seconds, climb: (def.climb ?? 0) * rig.scale, seat: (def.seat ?? 0) * rig.scale, marks: def.marks ?? {}, next: def.next ?? null, steps: [], frames, data };
-  return { ...clip, steps: findSteps(clip, rig) };
+  const clip: Clip = { id, seconds, loop, speed, stride: speed * seconds, cycles: def.cycles ?? 1, climb: (def.climb ?? 0) * rig.scale, seat: (def.seat ?? 0) * rig.scale, marks: def.marks ?? {}, next: def.next ?? null, steps: [], frames, data };
+  return { ...clip, steps: def.steps ?? findSteps(clip, rig) };
 }
 
 /** Pose at phase u; loops wrap, other clips stop at their ends. */
