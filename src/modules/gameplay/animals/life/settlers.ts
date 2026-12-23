@@ -2,7 +2,7 @@ import type { GameContext, Point3 } from '@contracts';
 import { hash2 } from '@core';
 import type { Creature } from './creature.ts';
 import type { Picture } from './picture.ts';
-import { CELL, planCell, RANGE, SQUARES, type CellPlan, type Terrain } from './population.ts';
+import { CELL, densityOf, planCell, RANGE, SQUARES, type CellPlan, type Terrain } from './population.ts';
 import type { Roster } from './roster.ts';
 
 const KINDS = ['street', 'birds', 'flock'] as const;
@@ -13,6 +13,8 @@ const NOTICED = { cat: 75, dog: 100, gull: 200, crow: 160, pigeon: 120, horse: 2
 const PACE = 6;
 /** Minutes between two visits of dolphins, on average. */
 const DOLPHINS = 7;
+/** Metres at which a famous square settles its flock, and at which the streets begin to leave room for it. */
+const SQUARE = 170, AHEAD = 320;
 
 interface Home { plan: CellPlan; animals: Partial<Record<Kind, Creature[]>>; x: number; z: number }
 
@@ -33,6 +35,8 @@ export class Settlers {
   #pod: Creature[] = [];
   #podWait = 60;
   limit = 250;
+  /** What the streets may fill: the limit without the flock of a square ahead. */
+  #room = 250;
 
   constructor(ctx: GameContext, roster: Roster, picture: Picture) {
     this.#ctx = ctx;
@@ -43,7 +47,7 @@ export class Settlers {
       ground: (x, z) => world.groundAt(x, z).id,
       walk: (x, z) => (world.isInsideBuilding(x, z) ? 0 : world.groundAt(x, z).walk),
       water: (x, z) => world.isWater(x, z),
-      density: (x, z) => world.districtAt(x, z)?.life?.animals ?? {},
+      density: (x, z) => densityOf(world.districtAt(x, z)?.life?.animals),
     };
     this.#squares = SQUARES.map((s) => ({ ...world.toLocal(s.at), birds: s.birds, spread: s.spread, animals: null }));
   }
@@ -53,6 +57,8 @@ export class Settlers {
     if (this.#last && Math.hypot(at.x - this.#last.x, at.z - this.#last.z) > 60) this.#grace = 2;
     this.#last = { x: at.x, y: at.y, z: at.z };
     this.#grace -= dt;
+    this.#room = this.limit;
+    for (const s of this.#squares) if (!s.animals && Math.hypot(s.x - at.x, s.z - at.z) < AHEAD) this.#room -= this.#flockOf(s.birds);
     const reach = Math.ceil(RANGE.birds / CELL), side = reach * 2 + 1, cx = Math.floor(at.x / CELL), cz = Math.floor(at.z / CELL), pace = this.#grace > 0 ? side * side : PACE;
     for (let i = 0; i < pace; i++) {
       this.#next = (this.#next + 1) % (side * side);
@@ -77,13 +83,18 @@ export class Settlers {
     }
     for (const s of this.#squares) {
       const d = Math.hypot(s.x - at.x, s.z - at.z);
-      if (!s.animals && d < 170 && world.isReady(s.x, s.z, 1) && this.#hidden('pigeon', s.x, s.z, s.spread, d)) s.animals = this.#roster.spawnFlock({ x: s.x, y: world.surfaceHeight(s.x, s.z), z: s.z }, Math.min(s.birds, Math.round(this.limit * 0.6)), s.spread, 9000 + s.birds);
+      if (!s.animals && d < SQUARE && this.#roster.list.length + this.#flockOf(s.birds) <= this.limit && world.isReady(s.x, s.z, 1) && this.#hidden('pigeon', s.x, s.z, s.spread, d)) s.animals = this.#roster.spawnFlock({ x: s.x, y: world.surfaceHeight(s.x, s.z), z: s.z }, this.#flockOf(s.birds), s.spread, 9000 + s.birds);
       else if (s.animals && d > 230) {
         this.#release(s.animals);
         s.animals = null;
       }
     }
     this.#visitors(dt, at);
+  }
+
+  /** On weaker machines the flocks are smaller. */
+  #flockOf(birds: number): number {
+    return Math.min(birds, Math.round(this.limit * 0.6));
   }
 
   #hidden(species: keyof typeof NOTICED, x: number, z: number, size: number, distance: number): boolean {
@@ -99,11 +110,11 @@ export class Settlers {
       if (!f) home.animals.flock = [];
       // The famous squares have their own.
       else if (this.#squares.some((s) => Math.hypot(s.x - f.x, s.z - f.z) < 70)) home.animals.flock = [];
-      else if (this.#roster.list.length + f.count <= this.limit && this.#hidden('pigeon', f.x, f.z, f.spread, Math.hypot(f.x - at.x, f.z - at.z))) home.animals.flock = this.#roster.spawnFlock({ x: f.x, y: world.surfaceHeight(f.x, f.z), z: f.z }, f.count, f.spread, f.seed);
+      else if (this.#roster.list.length + f.count <= this.#room && this.#hidden('pigeon', f.x, f.z, f.spread, Math.hypot(f.x - at.x, f.z - at.z))) home.animals.flock = this.#roster.spawnFlock({ x: f.x, y: world.surfaceHeight(f.x, f.z), z: f.z }, f.count, f.spread, f.seed);
       return;
     }
     const residents = plan[kind];
-    if (this.#roster.list.length + residents.length > this.limit) return;
+    if (this.#roster.list.length + residents.length > this.#room) return;
     for (const r of residents) if (!this.#hidden(r.species, r.x, r.z, 1, Math.hypot(r.x - at.x, r.z - at.z))) return;
     home.animals[kind] = residents.filter((r) => !this.#left.has(`${key}:${r.seed}`)).map((r) => this.#roster.spawn(r.species, [r.x, world.surfaceHeight(r.x, r.z), r.z], { seed: r.seed }));
   }

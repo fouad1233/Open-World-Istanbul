@@ -9,6 +9,16 @@ export const RANGE = { street: 95, birds: 165, flock: 150 } as const;
 
 export type Density = { cats?: number; dogs?: number; gulls?: number; pigeons?: number };
 
+/** Heads within about 100 m of the player in an ordinary street: what `life.animals` of a district is measured against. */
+const USUAL = { cats: 14, dogs: 4, gulls: 8, pigeons: 25 } as const;
+
+/** Head counts of a district manifest as multipliers of the ordinary street; what it leaves out stays ordinary. */
+export function densityOf(heads: Density | undefined): Density {
+  const density: Density = {};
+  for (const k of Object.keys(USUAL) as Array<keyof Density>) if (heads?.[k] !== undefined) density[k] = Math.min(3, Math.max(0, heads[k] / USUAL[k]));
+  return density;
+}
+
 /** What the map knows about a place. */
 export interface Terrain {
   ground(x: number, z: number): string;

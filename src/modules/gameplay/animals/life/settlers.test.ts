@@ -3,15 +3,16 @@ import type { GameContext } from '@contracts';
 import { SeededRng } from '@core';
 import type { Creature } from './creature.ts';
 import type { Picture } from './picture.ts';
+import { SQUARES } from './population.ts';
 import { Roster } from './roster.ts';
 import { Settlers } from './settlers.ts';
 import type { Surroundings } from './surroundings.ts';
 
 /** `ahead` = metres to an animal that appeared in front of the camera, 0 behind it. */
 /** A stone square without end; the camera sees everything north of the player. */
-function town(): { settlers: Settlers; roster: Roster; at: { x: number; y: number; z: number }; walk(seconds: number, speed: number): Array<{ c: Creature; ahead: number }> } {
+function town(square = 1e6): { settlers: Settlers; roster: Roster; at: { x: number; y: number; z: number }; walk(seconds: number, speed: number): Array<{ c: Creature; ahead: number }> } {
   const at = { x: 0, y: 0, z: 0 };
-  const world = { surfaceHeight: () => 0, groundAt: () => ({ id: 'plaza', walk: 1 }), isInsideBuilding: () => false, isWater: () => false, waterDepth: () => 0, districtAt: () => null, isReady: () => true, toLocal: () => ({ x: 1e6, z: 1e6 }) };
+  const world = { surfaceHeight: () => 0, groundAt: () => ({ id: 'plaza', walk: 1 }), isInsideBuilding: () => false, isWater: () => false, waterDepth: () => 0, districtAt: () => null, isReady: () => true, toLocal: ([lat]: readonly [number, number]) => ({ x: 0, z: lat === SQUARES[0]!.at[0] ? -square : 1e6 }) };
   const services: Record<string, unknown> = { world, render: { camera: {} } };
   const ctx = { services: { get: (n: string) => services[n], tryGet: (n: string) => services[n] }, time: { elapsed: 0 }, rng: (s: string) => new SeededRng(s) } as unknown as GameContext;
   const w = { now: 0, night: 0, rain: 0, wind: at, player: null, movers: [], vessels: [], food: [], ground: () => 0, water: () => false, walkable: () => 1, clear: () => true, top: () => null, voice: () => {}, perch: () => null, roost: () => null } as unknown as Surroundings & { food: [] };
@@ -39,6 +40,19 @@ describe('settlers', () => {
     walk(1, 0);
     expect(roster.list.length).toBeGreaterThan(70);
     expect(roster.list.length).toBeLessThanOrEqual(120);
+  });
+
+  it('leave room for the flock of a famous square ahead', () => {
+    for (const metres of [40, 300]) {
+      const { roster, walk } = town(metres);
+      let most = 0;
+      for (let i = 0; i < 100; i++) {
+        walk(1, metres > 100 ? 3 : 0);
+        most = Math.max(most, roster.list.length);
+      }
+      expect(most).toBeLessThanOrEqual(250);
+      expect([...roster.flocks].some((f) => f.birds.length === 150)).toBe(true);
+    }
   });
 
   it('let nobody appear before the eyes of a walker', () => {

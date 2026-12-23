@@ -25,6 +25,6 @@ flowchart LR
 
 **Events** — `animal:petted`, `animal:fed`, `animal:harmed`. Nobody dies: a hurt animal cries, runs and never returns to its place; people around shout at the player and the police hear of it.
 
-**Rules of population** — cells of 40 m, same residents at every visit, multiplied by `life.animals` of the district (`cats`, `dogs`, `gulls`, `pigeons`; 1 = everywhere). Known squares (`SQUARES`) have big flocks. At most 250 animals on "high".
+**Rules of population** — cells of 40 m, same residents at every visit, shaped by `life.animals` of the district: heads within about 100 m of the player; an ordinary street has 14 cats, 4 dogs, 8 gulls and 25 pigeons, what is left out stays ordinary. Known squares (`SQUARES`) have big flocks, and the streets around leave room for them. At most 250 animals on "high".
 
 **Looking at it** — F3, group *Animals*: numbers, time, and buttons for a cat, a dog, dolphins, a fish and a fright.

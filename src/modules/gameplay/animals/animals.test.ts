@@ -3,7 +3,7 @@ import type { DamageInfo } from '@contracts';
 import { Creature } from './life/creature.ts';
 import { likes } from './life/food.ts';
 import { fly } from './life/moving.ts';
-import { CELL, planCell, type Terrain } from './life/population.ts';
+import { CELL, densityOf, planCell, type Terrain } from './life/population.ts';
 import { Roster } from './life/roster.ts';
 import { spiral } from './life/settlers.ts';
 import type { Morsel, Mover, Surroundings, Vessel } from './life/surroundings.ts';
@@ -238,6 +238,11 @@ describe('population', () => {
     expect(gulls).toBeGreaterThan(40);
     expect(cats).toBeGreaterThan(50);
     expect(CELL).toBeGreaterThan(0);
+  });
+
+  it('reads the head counts of a district', () => {
+    expect(densityOf({ cats: 14, dogs: 0, pigeons: 1000 })).toEqual({ cats: 1, dogs: 0, pigeons: 3 });
+    expect(densityOf(undefined)).toEqual({});
   });
   it('walks the cells from the middle outwards, each once', () => {
     const seen = new Set<string>();
