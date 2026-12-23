@@ -65,7 +65,7 @@ const clock = (since) => ((performance.now() - since) / 1000).toFixed(1);
 
 async function picture(playwright) {
   const asked = performance.now();
-  const release = await browserSlot();
+  const release = await browserSlot(mode === 'model' ? 'light' : 'heavy');
   const began = performance.now();
   let browser;
   let failed = false;

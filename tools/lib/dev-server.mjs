@@ -62,9 +62,12 @@ function freeKilobytes() {
   }
 }
 
-/** Machine-wide limit on simultaneous browsers, first come first served, only while memory is left. Returns a release function. */
-export async function browserSlot(limit = Number(process.env.OWI_BROWSERS ?? 5)) {
-  const queue = join(STATE, 'queue');
+/**
+ * Machine-wide limit on simultaneous browsers, first come first served, only while memory is left. Returns a release function.
+ * `light` pages (one model) take seconds, `heavy` ones (the game) minutes, so each kind has its own queue and its own slots.
+ */
+export async function browserSlot(kind = 'heavy', limit = Number(process.env.OWI_BROWSERS ?? 3)) {
+  const queue = join(STATE, `queue-${kind}`);
   mkdirSync(queue, { recursive: true });
   const ticket = `${Date.now()}-${process.pid}`, mine = join(queue, ticket);
   writeFileSync(mine, '');
@@ -87,8 +90,9 @@ export async function browserSlot(limit = Number(process.env.OWI_BROWSERS ?? 5))
       // Tickets of processes that died stop being touched and no longer count.
       const ahead = readdirSync(queue).filter((name) => name !== ticket && name < ticket && age(join(queue, name)) < 15000).length;
       const others = readdirSync(STATE).filter((name) => name.startsWith('slot-')).length;
-      for (let i = 0; i < limit && ahead < limit && (others === 0 || freeKilobytes() > ROOM_FOR_A_PAGE); i++) {
-        const dir = join(STATE, `slot-${i}`);
+      const room = kind === 'light' ? ROOM_FOR_A_PAGE / 2 : ROOM_FOR_A_PAGE;
+      for (let i = 0; i < limit && ahead < limit && (others === 0 || freeKilobytes() > room); i++) {
+        const dir = join(STATE, `slot-${kind}-${i}`);
         try {
           mkdirSync(dir);
           const beat = setInterval(() => touch(dir), 5000);
