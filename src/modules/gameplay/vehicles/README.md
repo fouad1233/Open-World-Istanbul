@@ -57,6 +57,12 @@ Health 1000: smokes below 400, burns below 150, eight seconds later it explodes.
 
 Main thread for 25 led, 6 driven and 29 parked vehicles: 0.35–0.8 ms in the median (Node, a 4-core machine that was busy all the time), with the scene graph of 33 near and 27 middle ones no more than without; the work of the renderer is not in it. A third of it are the 48 suspension rays. One driven car costs about 0.05 ms, one parked nothing measurable.
 
+## Traps
+
+- The sea has a level but no shore: `water.ts` only works where `world.isWater` says so and never for a body that is `underground`, or cars in the Bosphorus tunnel would drown.
+- A lamp in the `lights` service is far weaker than a real one (see `BEAM` in `view/beams.ts`): the exposure opens at night and turns anything stronger into a white patch.
+- `place(position, yaw, velocity)` takes arrays `[x, y, z]`, as everywhere in the contract, not `{ x, y, z }`.
+
 ## Debugging
 
 F3 → *Vehicles*: how many in which mode, milliseconds, levels of detail, broken definitions; buttons to repair, burn and blow up the nearest one. A vehicle that does not appear is listed under "out of order" with a warning in the console. One that stands still although it should drive has no controller: is the module of its kind loaded (`?only=`)?

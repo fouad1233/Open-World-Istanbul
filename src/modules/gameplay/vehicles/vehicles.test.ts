@@ -306,6 +306,25 @@ describe('at sea', () => {
     expect(v.engineOn).toBe(false);
     yard.kernel.dispose();
   });
+
+  it('leaves vehicles on low ground and in a tunnel below the sea alone', async () => {
+    const yard = await openYard({ ground: [{ shape: 'box', center: [0, -41, 0], halfExtents: [500, 1, 500] }] }), physics = yard.ctx.services.get('physics');
+    const v = await yard.vehicles.spawn('sedan', { position: [0, -39.9, 0], yaw: 0 }), me = yard.person('player');
+    physics.setUnderground!(v.body, true);
+    yard.vehicles.enter(me, v, 'driver');
+    yard.run(4, () => (v.controls.throttle = 1));
+    expect(v.submerged).toBe(0);
+    expect(v.engineOn).toBe(true);
+    expect(v.speed).toBeGreaterThan(8);
+    yard.kernel.dispose();
+  });
+
+  it('a leaning bike on a road at sea level falls asleep on its stand', async () => {
+    const yard = await openYard(), bike = await yard.vehicles.spawn('moto', { position: [0, 0.05, 0], yaw: 0 });
+    yard.run(4);
+    expect(bike.mode).toBe('parked');
+    yard.kernel.dispose();
+  });
 });
 
 describe('sixty vehicles', () => {

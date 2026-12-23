@@ -18,7 +18,7 @@ export class Fumes {
   constructor(v: VehicleActor) {
     this.#v = v;
     const { length, height } = v.def.dimensions, p = v.def.physics, rear = v.def.class === 'bus' || ('centreOfMass' in p && p.centreOfMass[2] > length * 0.03);
-    this.#engine = 'gears' in p ? { x: 0, y: height * 0.5, z: length * (rear ? 0.36 : -0.34) } : { x: 0, y: height * 0.35, z: length * 0.2 };
+    this.#engine = 'gears' in p ? { x: 0, y: height * 0.5, z: length * (rear ? 0.38 : -0.39) } : { x: 0, y: height * 0.35, z: length * 0.2 };
   }
 
   update(vfx: VfxService | undefined, near: boolean): void {
@@ -31,7 +31,7 @@ export class Fumes {
     at.y += v.position.y;
     at.z += v.position.z;
     this.#smoke = follow(this.#smoke, smoke, at, () => vfx!.emitter('engine-smoke', at, { scale: size }));
-    this.#flames = follow(this.#flames, fire, at, () => vfx!.emitter('fire', at, { scale: size * 0.9 }));
+    this.#flames = follow(this.#flames, fire, at, () => vfx!.emitter('fire', at, { scale: size * 1.3 }));
   }
 
   dispose(): void {

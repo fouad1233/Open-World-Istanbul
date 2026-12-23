@@ -286,9 +286,18 @@ export class VehicleSystem implements VehicleService, Yard {
       }
       this.#lookAhead(v);
       v.controller?.fixedUpdate(dt);
-      if (v.flood && v.position.y < 3 && v.flood.step(v.body, services.tryGet('water'), dt)) this.#drown(v);
+      if (!v.flood || v.position.y > 3) continue;
+      if (!this.#atSea(v)) v.flood.dry(dt);
+      else if (v.flood.step(v.body, services.tryGet('water'), dt)) this.#drown(v);
     }
     this.#stepMs += performance.now() - t;
+  }
+
+  /** The sea ends at the shore, but its level does not: roads on low ground and tunnels below the Bosphorus stay dry. */
+  #atSea(v: VehicleActor): boolean {
+    const { services } = this.#ctx, { x, y, z } = v.position, world = services.tryGet('world');
+    if (services.get('physics').isUnderground?.(v.body)) return false;
+    return world ? world.isWater(x, z) : y < -0.1;
   }
 
   postFixedUpdate(dt: number): void {

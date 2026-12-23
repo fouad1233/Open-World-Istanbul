@@ -39,11 +39,7 @@ export class Flood {
   /** Forces of one step. Returns true in the step in which the engine drowns. */
   step(body: RAPIER.RigidBody, water: WaterService | undefined, dt: number): boolean {
     const at = body.translation(this.#at as RAPIER.Vector);
-    if (at.y > 2.5) {
-      this.submerged = 0;
-      this.filled = approach(this.filled, 0, dt / 20);
-      return false;
-    }
+    if (at.y > 2.5) return this.dry(dt);
     const q = body.rotation(this.#q as RAPIER.Quaternion), { x, y, z } = at, weight = this.#mass * G, lift = 1.9 - (1.9 - FULL_LIFT) * this.filled;
     let wet = 0;
     for (const [cx, cz] of this.#corners) {
@@ -62,6 +58,13 @@ export class Flood {
     if (wet < 0.45 || this.drowned || this.filled < 0.18) return false;
     this.drowned = true;
     return true;
+  }
+
+  /** One step on land: the water runs out. */
+  dry(dt: number): false {
+    this.submerged = 0;
+    this.filled = approach(this.filled, 0, dt / 20);
+    return false;
   }
 
   /** Deep enough that nobody sees or needs it any more. */

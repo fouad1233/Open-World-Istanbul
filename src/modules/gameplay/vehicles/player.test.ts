@@ -70,7 +70,7 @@ describe('the player', () => {
   });
 
   it('is thrown from a motorcycle that hits a wall', async () => {
-    yard.ctx.services.get('physics').addStatic([{ shape: 'box', center: [0, 0.4, -40], halfExtents: [8, 0.4, 0.5] }], { position: [30, 0, 0], yaw: 0 });
+    yard.ctx.services.get('physics').addStatic([{ shape: 'box', center: [0, 0.25, -40], halfExtents: [8, 0.25, 0.5] }], { position: [30, 0, 0], yaw: 0 });
     const moto = await yard.vehicles.spawn('moto', { position: [30, 0, 0], yaw: 0 });
     await player.teleport([29, 0, 0]);
     keys.tap('enter-exit');
