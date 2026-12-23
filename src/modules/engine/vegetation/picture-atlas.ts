@@ -70,7 +70,9 @@ export function takePictures(renderer: WebGPURenderer, scene: PlantScene, cell: 
   const frames = new InstancedBufferAttribute(new Float32Array(COLUMNS * AROUND * ELEVATIONS.length * 4), 4);
   geometry.setAttribute('frame', frames);
 
-  const before = { target: renderer.getRenderTarget(), clear: renderer.autoClear }, trash: Array<{ dispose(): void }> = [geometry, large];
+  const before = { target: renderer.getRenderTarget(), clear: renderer.autoClear, alpha: renderer.getClearAlpha() }, trash: Array<{ dispose(): void }> = [geometry, large];
+  // The canvas is opaque, so the renderer clears to solid black; round the plants the pictures must stay empty.
+  renderer.setClearAlpha(0);
   const copy = new NodeMaterial();
   copy.blending = NoBlending;
   copy.depthTest = copy.depthWrite = false;
@@ -100,6 +102,7 @@ export function takePictures(renderer: WebGPURenderer, scene: PlantScene, cell: 
   });
   renderer.setRenderTarget(before.target);
   renderer.autoClear = before.clear;
+  renderer.setClearAlpha(before.alpha);
   for (const t of trash) t.dispose();
   return { color: atlas[0]!.texture, normal: atlas[1]!.texture, cell, dispose: () => atlas.forEach((t) => t.dispose()) };
 }
