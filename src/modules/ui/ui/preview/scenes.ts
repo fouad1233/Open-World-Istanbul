@@ -49,7 +49,7 @@ export const SCENES: Record<string, Scene> = {
     await closeMenus(f, ctx);
     fakeRadar(ctx);
     f.street.name = 'Muallim Naci Caddesi';
-    vehicle(f, ctx, fakeVehicle('car', 'classic', 'Anadol', 'Böcek', { speed: 23.4, rpm: 4900, gear: 3 }));
+    vehicle(f, ctx, fakeVehicle('car', 'classic', 'Yıldıran', 'Böcek', { speed: 23.4, rpm: 4900, gear: 3 }));
     district(f, ctx, 'ortakoy');
     f.radio.current = 'bogaz';
     send(ctx, 'radio:changed', { station: 'bogaz' });

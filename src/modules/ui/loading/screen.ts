@@ -2,7 +2,7 @@ import type { LatLon, LocalText, UiService, Unsubscribe } from '@contracts';
 import '@contracts/ext/ui.ts';
 import { COAST } from './coast.ts';
 import { frameFor, onMap, smoothPath, type MapFrame, type MapPoint } from './route.ts';
-import { TIPS } from './tips.ts';
+import { tipFor } from './tips.ts';
 
 const TIP_SECONDS = 8;
 /** Lines that follow the shore outwards, as on old sea charts: widths of nested strokes. */
@@ -12,7 +12,7 @@ const SEAS: ReadonlyArray<{ name: LocalText; at: LatLon }> = [
   { name: { tr: 'Haliç', en: 'Golden Horn' }, at: [41.0347, 28.9401] }, { name: { tr: 'Boğaziçi', en: 'Bosphorus' }, at: [41.0508, 29.0395] }, { name: { tr: 'Marmara Denizi', en: 'Sea of Marmara' }, at: [40.9905, 28.982] },
 ];
 
-let nextTip = Math.floor(Math.random() * TIPS.length);
+let nextTip = Math.floor(Math.random() * 24);
 
 export interface ScreenOptions {
   way: readonly MapPoint[];
@@ -100,7 +100,7 @@ export class LoadingScreen {
   }
 
   #nextTip(): void {
-    this.#ui.write(this.#tip, TIPS[nextTip++ % TIPS.length]!);
+    this.#ui.write(this.#tip, tipFor(nextTip++, this.root.closest<HTMLElement>('[data-device]')?.dataset.device === 'touch'));
     this.#tip.animate([{ opacity: 0 }, { opacity: 1 }], 500);
     this.#tipAge = 0;
   }
@@ -116,7 +116,8 @@ export class LoadingScreen {
     const p = this.#way.getPointAtLength(this.#length * now);
     this.#way.style.strokeDashoffset = String(this.#length * (1 - now));
     this.#boat.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
-    this.#percent.textContent = document.documentElement.lang === 'tr' ? `%${Math.floor(now * 100)}` : `${Math.floor(now * 100)}%`;
+    const percent = Math.floor(now * 100);
+    this.#ui.write(this.#percent, { tr: `%${percent}`, en: `${percent}%` });
   }
 
   update(dt: number): void {

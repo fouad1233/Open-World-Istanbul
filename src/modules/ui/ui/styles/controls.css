@@ -60,7 +60,7 @@
 /* The name of the game. The dot of the İ is the accent. "stanbul" is 4.7 times as wide as its letters are high. */
 .ui-wordmark { font-size: 1em; font-weight: 800; font-stretch: 122%; line-height: .92; letter-spacing: -.02em; }
 .ui-wordmark small { display: block; margin-bottom: .5em; font-size: 2em; font-weight: 640; font-stretch: 112%; letter-spacing: .01em; }
-.ui-wordmark b { display: block; margin-left: -.05em; padding-top: .16em; font: inherit; font-size: min(7.8em, 19vw); font-weight: 800; transition: font-size .3s var(--ui-ease); }
+.ui-wordmark b { display: block; margin-left: -.05em; padding-top: .16em; font: inherit; font-size: min(7.8em, 17.8vw); font-weight: 800; transition: font-size .3s var(--ui-ease); }
 .ui-wordmark i { position: relative; font-style: normal; }
 .ui-wordmark i::before { content: ''; position: absolute; left: 50%; top: -.045em; width: .2em; height: .155em; translate: -50% 0; border-radius: .025em; background: var(--ui-accent); }
 @media (max-height: 460px) {

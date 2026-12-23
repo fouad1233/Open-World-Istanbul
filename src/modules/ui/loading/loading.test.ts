@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Progress, Settled } from './progress.ts';
 import { arc, FERRY, frameFor, onMap, smoothPath } from './route.ts';
-import { TIPS } from './tips.ts';
+import { tipFor } from './tips.ts';
 
 describe('progress', () => {
   it('only grows and stays below the end while it guesses', () => {
@@ -57,8 +57,12 @@ describe('the way on the map', () => {
   });
 });
 
-it('every tip exists in both languages with the same keys', () => {
+it('every tip exists in both languages with the same keys, touch screens get none with keys', () => {
   const keys = (text: string): string[] => [...text.matchAll(/\{[\w-]+\}/g)].map((m) => m[0]);
-  for (const tip of TIPS) expect(keys(tip.tr)).toEqual(keys(tip.en));
-  expect(TIPS.every((t) => t.tr.length > 20 && t.en.length > 20 && t.tr.length < 140)).toBe(true);
+  const all = Array.from({ length: 40 }, (_, i) => tipFor(i, false));
+  expect(new Set(all).size).toBeGreaterThan(20);
+  for (const tip of all) expect(keys(tip.tr)).toEqual(keys(tip.en));
+  expect(all.every((t) => t.tr.length > 20 && t.en.length > 20 && t.tr.length < 140)).toBe(true);
+  expect(all.some((t) => keys(t.tr).length)).toBe(true);
+  expect(Array.from({ length: 40 }, (_, i) => tipFor(i, true)).some((t) => keys(t.tr).length)).toBe(false);
 });
