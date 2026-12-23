@@ -1,9 +1,38 @@
+import { createReadStream, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 const src = (path: string): string => fileURLToPath(new URL(`./src/${path}`, import.meta.url));
 
+/**
+ * Vite lists the public folder once, at start, and does not watch the thousands of map tiles. This serves them straight from
+ * the disk, so a world that was compiled while the server runs shows up at once.
+ */
+const worldFiles: Plugin = {
+  name: 'owi-world-files',
+  configureServer(server) {
+    const root = fileURLToPath(new URL('./public/worlds', import.meta.url));
+    server.middlewares.use('/worlds', (req, res, next) => {
+      const path = decodeURIComponent((req.url ?? '').split('?')[0]!);
+      if (path.includes('..')) return next();
+      try {
+        const file = statSync(root + path);
+        if (!file.isFile()) return next();
+        res.setHeader('Content-Type', path.endsWith('.json') ? 'application/json' : 'application/octet-stream');
+        res.setHeader('Content-Length', file.size);
+        res.setHeader('Cache-Control', 'no-cache');
+        createReadStream(root + path).pipe(res);
+      } catch {
+        res.statusCode = 404;
+        res.end();
+      }
+    });
+  },
+};
+
 export default defineConfig({
+  plugins: [worldFiles],
   // GitHub Pages serves the game from /<repo>/; relative URLs work there, on itch.io and from any folder.
   base: './',
   resolve: {
