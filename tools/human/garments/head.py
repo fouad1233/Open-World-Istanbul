@@ -28,11 +28,11 @@ class Head:
         # The inside of mouth and eye sockets is not skin that anything rests on.
         self.skin_ids = ids
         self.skin = Piece.make(t, x, d.w[ids], slot='skin')
-        moved = sum(np.linalg.norm(mh.target(f'ears/{s}-ear-scale-incr'), axis=1) for s in 'lr')
-        self.ear = moved > moved.max() * 0.45
+        moved = sum(np.linalg.norm(mh.target(f'ears/{s}-ear-wing-incr'), axis=1) for s in 'lr')
+        self.ear = moved > moved.max() * 0.3
         self.skin.v['ear'] = (moved / moved.max())[ids]
-        # Heads differ in length; the hairline is drawn for an ear 85 mm behind the eyes.
-        self.depth = 0.085 / (d.v[self.ear][:, 2].mean() - self.eye[2])
+        # Heads differ in length; the hairline is drawn for an ear 84 mm behind the eyes.
+        self.depth = 0.084 / (d.v[self.ear][:, 2].mean() - self.eye[2])
 
     def local(self, x: np.ndarray) -> np.ndarray:
         return x - self.eye

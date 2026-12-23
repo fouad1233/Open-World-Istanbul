@@ -22,7 +22,7 @@ def _legs(d: Dummy, ease, end: float, tube: float, span: float = 0.4) -> Piece:
             r = (x - c) * [1, 0, 1]
             r /= np.linalg.norm(r, axis=1, keepdims=True)
             # The hem rests on the instep and hangs lower at the heel.
-            low = end + 0.036 * smoothstep(-0.3, 1.0, -r[:, 2])
+            low = end + 0.026 * smoothstep(-0.3, 1.0, -r[:, 2])
             goal = c + r * [tube, 0, tube * 1.12]
             count = int(np.ceil((cut - end) / 0.0085))
             rows = []
@@ -63,13 +63,13 @@ def waisted(d: Dummy, s: Piece) -> Piece:
 
 def jeans(sex: str) -> Piece:
     d = dummy(sex)
-    s = _legs(d, lambda y: curve(y, (0.1, 0.016), (d.knee, 0.012), (d.knee + 0.2, 0.009), (d.hip, 0.007), (d.waist, 0.006)), 0.036, 0.07)
+    s = _legs(d, lambda y: curve(y, (0.1, 0.016), (d.knee, 0.012), (d.knee + 0.2, 0.009), (d.hip, 0.007), (d.waist, 0.006)), 0.05, 0.068)
     return _sew(d, s, 0.042, 6e-7, slack_from=0.62, thick=0.003)
 
 
 def trousers(sex: str) -> Piece:
     d = dummy(sex)
-    s = _legs(d, lambda y: curve(y, (0.1, 0.034), (d.knee, 0.026), (d.knee + 0.2, 0.018), (d.hip, 0.010), (d.waist, 0.006)), 0.03, 0.086)
+    s = _legs(d, lambda y: curve(y, (0.1, 0.034), (d.knee, 0.026), (d.knee + 0.2, 0.018), (d.hip, 0.010), (d.waist, 0.006)), 0.046, 0.08)
     return _sew(d, s, 0.028, 4e-7, slack_from=0.5, thick=0.003)
 
 

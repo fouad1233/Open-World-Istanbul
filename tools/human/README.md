@@ -7,25 +7,45 @@ Nothing here runs in the browser; the runtime half is [`src/kit/person`](../../s
 flowchart LR
   A[(MakeHuman data<br/>3dobjs, targets, rigs)] --> M[mh.py]
   M --> S[shapes.py<br/>18 bodies, 26 bones, weights]
-  S --> D[garments/base.py<br/>reference dummy]
-  D --> G[garments/*<br/>clothes, hair, hats, shoes]
-  C[cloth.py<br/>cloth solver] --> G
-  P[piece.py<br/>working mesh] --> G
-  S --> K[skin.py<br/>head, hands, eyes]
-  G --> B[bake.py<br/>levels, 18 shapes, textures]
-  K --> B
-  B --> O[pack.py<br/>public/characters]
+  S --> D[garments/*<br/>clothes, hair, hats, shoes<br/>on a reference dummy]
+  D --> F[fit.py<br/>onto all 18 bodies]
+  S --> K[skin.py<br/>head, eyes, hands, limbs]
+  A --> X[morphs.py<br/>38 axes of the face]
+  X --> K
+  F --> L[levels.py<br/>3 levels, weights, uv]
+  K --> L
+  L --> B[bake.py + paint.py<br/>folds, seams, buttons]
+  K --> C[face.py<br/>brows, lips, beard, wrinkles]
+  B & C & L --> O[pack.py]
+  O --> P[(public/characters)]
 ```
 
 | File | Job |
 | --- | --- |
+| `build.py` | Command line: which parts, cache, pack |
 | `mh.py` | Reads the source files: base mesh, morph targets, rigs |
 | `shapes.py` | 18 corner bodies (sex x age x weight) in one bind pose, joints, skin weights |
-| `mesh.py` | Triangle mesh operations: subdivide, clip, loops, smooth |
-| `raster.py` | Small software rasteriser: clay previews and texture bakes |
+| `mesh.py`, `raster.py` | Triangle mesh operations; small software rasteriser for clay previews and bakes |
 | `cloth.py` | Position based cloth against the distance field of the body |
-| `piece.py` | `Piece`, the mesh of one garment while it is modelled, and `Cage`, which carries it to every body |
+| `piece.py` | `Piece`, the mesh of one garment while it is modelled |
 | `garments/` | The clothes, haircuts, hats, shoes and props |
+| `fit.py` | `Cage` carries a garment to every body and pushes it out of the skin |
+| `skin.py` | Head, mouth, eyes, arms, hands and legs with exact positions per body |
+| `morphs.py` | Axes that make faces different, each -1..1 |
+| `levels.py` | Simplifies to three levels that share vertices, unwraps, transfers weights |
+| `occlusion.py` | Sky visibility per vertex: shade under collars, arms, chins |
+| `bake.py`, `paint.py` | Relief of the detailed mesh as a texture tile; stitches, plackets, buttons, zips, stripes |
+| `face.py` | Young face, old face and their masks |
+| `parts.py` | Table of all parts: triangles per level, tile size, fit |
+| `pack.py` | The file format; `src/kit/person/asset.ts` reads it |
+
+```bash
+python -m venv ~/.venv-human && ~/.venv-human/bin/pip install -r requirements.txt
+python build.py --list                 # names of all parts
+python build.py --model suit --no-pack # model and finish one part again (about 1 minute)
+python build.py --pack                 # write public/characters from the cache
+```
 
 Source folder: `OWI_HUMAN_SOURCE` (the `data` folder of the MakeHuman core assets), cache: `OWI_HUMAN_CACHE`.
 Only `data/3dobjs`, `data/targets`, `data/rigs` are read. The program code of MakeHuman is not used.
+Modelling is cached per part, so a change to the shared code needs `--model` for the parts that shall see it.

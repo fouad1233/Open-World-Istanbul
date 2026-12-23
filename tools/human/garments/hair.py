@@ -1,6 +1,8 @@
 """Haircuts, beards and the headscarf. uv of hair: u across the strands, v along them, in tiles of the strand texture."""
 from __future__ import annotations
 
+from scipy.spatial import cKDTree
+
 from .head import B, HAIRLINE, Head, Piece, cloth, head, mesh, noise, np, outward, smoothstep
 
 TILE = 0.12        # metres of hair per repeat of the strand texture
@@ -71,7 +73,7 @@ def _cap(h: Head, thickness, line: np.ndarray = HAIRLINE, soft: float = 0.014, w
     s = h.fine_skin()
     field = h.scalp_field(s.x, line)
     # A slightly irregular edge.
-    field = np.minimum(field + 0.002 * noise(s.x, 0.008, 3), (0.4 - s.v['ear']) * 0.03)
+    field = np.minimum(field + 0.002 * noise(s.x, 0.008, 3), (0.12 - s.v['ear']) * 0.03)
     if extra is not None:
         field = np.minimum(field, extra(h.local(s.x)))
     s = s.clip(field)
@@ -310,7 +312,6 @@ def beard(sex: str) -> Piece:
     n = mesh.smooth(s.normals(), s.t, 8)
     del s.v['ear']
     rim = mesh.loops(s.t)
-    from scipy.spatial import cKDTree
     away = cKDTree(s.x[np.concatenate(rim)]).query(s.x)[0]
     tall = (0.006 + 0.007 * smoothstep(-0.075, -0.1, y) * smoothstep(0.03, 0.0, x)) * smoothstep(0, 0.012, away) + 0.0005
     s.x = s.x + n * (tall + 0.0016 * noise(s.x, 0.005, 6) * smoothstep(0, 0.01, away))[:, None] + np.array([0, -1.0, 0]) * (tall * 0.5)[:, None]
@@ -327,7 +328,6 @@ def moustache(sex: str) -> Piece:
     top = np.interp(x, [0, 0.01, 0.026, 0.036], [-0.0455, -0.0445, -0.052, -0.066]) - y
     low = y - np.interp(x, [0, 0.008, 0.02, 0.03, 0.036], [-0.057, -0.0585, -0.0615, -0.069, -0.076])
     s = s.clip(np.minimum(np.minimum(top, low), np.minimum(0.0355 - x, -q[:, 2] + 0.02)))
-    from scipy.spatial import cKDTree
     away = cKDTree(s.x[np.concatenate(mesh.loops(s.t))]).query(s.x)[0]
     q = h.local(s.x)
     n = mesh.smooth(s.normals(), s.t, 6)
@@ -365,7 +365,7 @@ def headscarf(sex: str) -> Piece:
         p[:, 1] = y
         top = np.linalg.norm((last - origin)[:, [0, 2]], axis=1)
         r = np.linalg.norm((p - origin)[:, [0, 2]], axis=1)
-        soft = np.maximum(r, top * (1 - smoothstep(0, 0.55, k)) * 0.93)
+        soft = np.maximum(r, top * (1 - smoothstep(0, 0.55, k)))
         rows.append(origin + ring * soft[:, None])
     x = np.stack(rows)
     flat = x.reshape(-1, 3)
@@ -373,19 +373,26 @@ def headscarf(sex: str) -> Piece:
     s = h.attach(flat, t, 'hair', flow=True).subdivide(rounded=False)
     s.x = mesh.smooth(s.x, s.t, 10)
     q = h.local(s.x)
-    opening = np.sqrt((q[:, 0] / 0.064) ** 2 + ((q[:, 1] + 0.03) / np.where(q[:, 1] > -0.03, 0.088, 0.075)) ** 2) - 1
+    opening = np.sqrt((q[:, 0] / 0.064) ** 2 + ((q[:, 1] + 0.03) / np.where(q[:, 1] > -0.03, 0.088, 0.071)) ** 2) - 1
     s = s.clip(np.where(q[:, 2] < 0.075, opening * 0.07, 1.0))
     s = s.keep(np.isin(mesh.components(s.t, len(s.x))[s.t[:, 0]], np.argmax(np.bincount(mesh.components(s.t, len(s.x))))))
-    # The skull part is tight, the part under the chin has cloth to spare.
+    # The edge lies on the skin all around the face; the skull part is tight, the part under the chin has cloth to spare.
+    face_edge = max(s.loops(), key=lambda l: s.x[l, 1].mean())
+    away = cKDTree(s.x[face_edge]).query(s.x)[0]
+    tight = s.x.copy()
+    for _ in range(25):
+        m = cloth.sample(d.field.d, d.field.origin, d.field.cell, tight)
+        tight -= m[:, 1:4] * np.clip(m[:, :1] - 0.006, -0.004, 0.004)
+    s.x += (tight - s.x) * smoothstep(0.045, 0.0, away)[:, None]
+    s.x = mesh.smooth(s.x, s.t, 4)
     q = h.local(s.x)
     loose = smoothstep(-0.03, -0.12, q[:, 1])
     rest = s.x.copy()
     rest[:, [0, 2]] = rest[:, [0, 2]] + (s.x[:, [0, 2]] - [0, c[2]]) * 0.045 * loose[:, None]
     rest[:, 1] -= 0.012 * loose
-    face_edge = max(s.loops(), key=lambda l: s.x[l, 1].mean())
     near = np.zeros(len(s.x), bool)
     near[face_edge] = True
-    near |= q[:, 1] > 0.03
+    near |= (q[:, 1] > 0.03) | (away < 0.012)
     s.x = cloth.drape(s.x, s.t, d.field, rest=rest, bend=4e-7, gap=np.where(q[:, 1] < -0.13, 0.024, 0.009), pinned=near, seconds=1.0)
     s.x = mesh.smooth(s.x, s.t, 1, 0.4)
     s.smooth('w', 8)

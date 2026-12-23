@@ -166,12 +166,12 @@ def backpack(sex: str) -> Piece:
     for sign in (-1, 1):
         k = np.linspace(0, 1, 17)
         path = np.stack([sign * curve(k, (0, 0.07), (0.35, 0.095), (0.7, 0.125), (1, 0.15)),
-                         curve(k, (0, top - 0.03), (0.22, d.shoulder + 0.075), (0.38, d.shoulder + 0.04), (0.75, d.shoulder - 0.17), (1, low + 0.09)),
+                         curve(k, (0, top - 0.03), (0.22, d.shoulder + 0.075), (0.38, d.shoulder + 0.04), (0.75, d.shoulder - 0.17), (1, low + 0.1)),
                          curve(k, (0, 0.13), (0.25, 0.03), (0.38, -0.07), (0.75, -0.14), (0.9, -0.08), (1, 0.05))], 1)
         path = shell.rest_on(path, 0.004, 12)
         for _ in range(3):
             path[1:-1] = (path[:-2] + 2 * path[1:-1] + path[2:]) / 4
-        n = path - shell.rest_on(path, 0.0, 12)
+        n = path - np.stack([0.6 * path[:, 0], np.minimum(path[:, 1], d.shoulder - 0.05), np.full(17, 0.0)], 1)
         n /= np.linalg.norm(n, axis=1, keepdims=True)
         along = np.gradient(path, axis=0)
         across = np.cross(along, n)
@@ -179,7 +179,8 @@ def backpack(sex: str) -> Piece:
         wide = curve(k, (0, 0.022), (0.7, 0.022), (0.8, 0.009), (1, 0.009))[:, None]
         q = np.stack([path - across * wide - n * 0.008, path - across * wide * 0.9 + n * 0.002, path + across * wide * 0.9 + n * 0.002, path + across * wide - n * 0.008], 1).reshape(-1, 3)
         qt = mesh.grid(17, 4, False)
-        if (mesh.normals(q, qt) * np.repeat(n, 4, 0)).sum() < 0:
+        out = np.repeat(n, 4, 0) * np.tile([0, 1, 1, 0], 17)[:, None]
+        if (mesh.normals(q, qt) * out).sum() < 0:
             qt = qt[:, ::-1]
         i2 = np.array([np.argmin(((shell.x - z) ** 2).sum(1)) for z in q])
         w = shell.v['w'][i2]

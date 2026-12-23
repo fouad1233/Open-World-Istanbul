@@ -12,8 +12,8 @@ from functools import lru_cache
 
 import numpy as np
 
-SOURCE = os.environ.get('OWI_HUMAN_SOURCE', '/tmp/claude-0/s/772321311454/scratchpad/human/archive/data')
-CACHE = os.environ.get('OWI_HUMAN_CACHE', '/tmp/claude-0/s/772321311454/scratchpad/person-body/cache')
+SOURCE = os.environ.get('OWI_HUMAN_SOURCE', os.path.expanduser('~/makehuman/data'))
+CACHE = os.environ.get('OWI_HUMAN_CACHE', os.path.expanduser('~/.cache/owi-human'))
 # Source: decimetres, looking to +Z. Half a turn around Y brings it to -Z without mirroring.
 TO_GAME = np.array([-0.1, 0.1, -0.1])
 

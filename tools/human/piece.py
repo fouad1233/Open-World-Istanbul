@@ -7,7 +7,6 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 import mesh
-import shapes
 
 SLOTS = ['skin', 'hair', 'top', 'accent', 'bottom', 'shoes', 'hat', 'pack', 'inner', 'leather', 'metal', 'iris', 'sole', 'frame', 'reflective', 'brow']
 SLOT = {name: i for i, name in enumerate(SLOTS)}
@@ -146,50 +145,3 @@ class Piece:
 def smoothstep(a: float, b: float, x: np.ndarray) -> np.ndarray:
     k = np.clip((x - a) / (b - a), 0, 1)
     return k * k * (3 - 2 * k)
-
-
-class Cage:
-    """Carries modelled points from the reference body to every other body: a local similarity transform fitted to the nearby skin."""
-
-    def __init__(self, reference: int) -> None:
-        v, _ = shapes.all_shapes()
-        w = shapes.weights()
-        # Skin plus the smooth tights; hands, face and torso all find neighbours of their own.
-        self.ids = np.r_[0:13380, 15328:18002]
-        self.v = v[:, self.ids]
-        self.ref = self.v[reference]
-        side = np.zeros((len(self.ids), 5))
-        for k, names in enumerate((('upperarm.l', 'forearm.l', 'hand.l', 'fingers.l', 'thumb.l'), ('upperarm.r', 'forearm.r', 'hand.r', 'fingers.r', 'thumb.r'),
-                                   ('thigh.l', 'shin.l', 'foot.l', 'toes.l'), ('thigh.r', 'shin.r', 'foot.r', 'toes.r'), ('head', 'jaw', 'neck'))):
-            side[:, k] = w[self.ids][:, [shapes.BONE[n] for n in names]].sum(1)
-        self.side = side
-        # A fourth to eighth dimension keeps arms from borrowing the hip and one leg from borrowing the other.
-        self.tree = cKDTree(np.concatenate([self.ref, side * 0.12], 1))
-
-    def carry(self, x: np.ndarray, p: np.ndarray, w: np.ndarray, normals: np.ndarray, count: int = 40, sigma: float = 0.03) -> tuple[np.ndarray, np.ndarray]:
-        """Returns positions and normals for all shapes, (shapes, n, 3) each. x, p, w, normals: arrays of a Piece on the reference body."""
-        groups = [('upperarm.l', 'forearm.l', 'hand.l', 'fingers.l', 'thumb.l'), ('upperarm.r', 'forearm.r', 'hand.r', 'fingers.r', 'thumb.r'),
-                  ('thigh.l', 'shin.l', 'foot.l', 'toes.l'), ('thigh.r', 'shin.r', 'foot.r', 'toes.r'), ('head', 'jaw', 'neck')]
-        side = np.stack([w[:, [shapes.BONE[n] for n in g]].sum(1) for g in groups], 1)
-        d, i = self.tree.query(np.concatenate([p, side * 0.12], 1), k=count, workers=2)
-        k = np.exp(-(d / (sigma + d[:, :1])) ** 2)
-        k /= k.sum(1, keepdims=True)
-        near = self.ref[i]
-        c = (k[..., None] * near).sum(1)
-        a = near - c[:, None]
-        spread = (k * (a ** 2).sum(-1)).sum(1)
-        out, out_n = np.empty((len(self.v), len(x), 3)), np.empty((len(self.v), len(x), 3))
-        for s, body in enumerate(self.v):
-            there = body[i]
-            c2 = (k[..., None] * there).sum(1)
-            b = there - c2[:, None]
-            m = np.einsum('nk,nki,nkj->nij', k, b, a)
-            u, sv, vt = np.linalg.svd(m)
-            flip = np.sign(np.linalg.det(u @ vt))
-            u[:, :, 2] *= flip[:, None]
-            sv[:, 2] *= flip
-            turn = u @ vt
-            scale = np.clip(sv.sum(1) / spread, 0.5, 1.6)
-            out[s] = np.einsum('nij,nj->ni', turn, x - c) * scale[:, None] + c2
-            out_n[s] = np.einsum('nij,nj->ni', turn, normals)
-        return out, out_n
