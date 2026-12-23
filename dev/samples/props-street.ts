@@ -3,6 +3,7 @@ import type { ModelBuilderApi } from '@contracts';
 import type { PropSet } from '../../src/kit/props/types.ts';
 import { buildModel } from '../../src/kit/model/index.ts';
 import * as k from '../../src/kit/props/street/index.ts';
+import { beyogluApartment, galataHouse } from '../../src/kit/houses/index.ts';
 
 /** Props side by side from left to right for the reader, each in a space of its own width. */
 function row(b: ModelBuilderApi, set: PropSet, gap: number, perRow = 99, depth = gap * 1.6): void {
@@ -35,6 +36,40 @@ export const monuments = (b: ModelBuilderApi): void => row(b, k.MONUMENTS, 3.6);
 export const play = (b: ModelBuilderApi): void => row(b, k.PLAY, 4.6, 4, 5);
 export const animals = (b: ModelBuilderApi): void => row(b, k.ANIMALS, 2.5, 5, 2.6);
 export const rooftop = (b: ModelBuilderApi): void => row(b, k.ROOFTOP, 3.2, 6, 3.4);
+
+/** A small square in Beyoğlu with everything in use: stand at (2, 1.7, -9) and look to +Z. */
+export function square(b: ModelBuilderApi): void {
+  const put = (x: number, z: number, ry: number, draw: () => void): void => { b.at({ x, z, ry }, draw); };
+  b.mat('granite-slab').box(34, 0.1, 13, { y: -0.1, z: 3.5 }).mat('asphalt').box(34, 0.02, 8, { y: -0.12, z: -7 }).mat('kerb').box(34, 0.13, 0.3, { y: -0.12, z: -3 });
+  put(10.4, 10, 0, () => beyogluApartment(b, { style: 'nouveau', shops: ['ŞEKERCİ HAFİZE', 'LEYLEK FIRINI'] }));
+  put(-0.5, 10, 0, () => galataHouse(b, { masonry: 'banded' }));
+  put(-10.5, 10, 0, () => beyogluApartment(b, { shops: ['SAHAF KEMAL', 'TERZİ NURİ'] }));
+  put(6.6, -1.6, 0, () => k.busShelter(b, { name: 'ÇINARALTI' }));
+  put(3.6, -2.3, 0, () => k.stopPole(b, { name: 'ÇINARALTI' }));
+  put(-7.6, 6.2, 0.35, () => k.kiosk(b, { name: 'MARTI BÜFE' }));
+  put(-5.2, 5, 0.3, () => k.sandwichBoard(b));
+  for (const x of [-9.5, -1.6, 9.6]) put(x, 2.6, 0, () => k.istiklalLamp(b, { arms: 2 }));
+  put(0.9, 3.8, 0, () => k.bust(b, { text: 'MUALLİM' }));
+  put(0.9, 6.2, 0, () => k.flowerBed(b, { w: 4.4, d: 1.4, seed: 2 }));
+  put(-3.4, 4.2, 0.2, () => k.ironBench(b));
+  put(4.4, 4.2, -0.2, () => k.ironBench(b, { color: '#2f6b4a' }));
+  put(-4.9, 3.9, 0, () => k.litterBin(b));
+  put(-3.9, 1.1, 0.5, () => k.catHouse(b, { floors: 2 }));
+  put(-3.0, 0.7, 0, () => k.foodBowls(b));
+  put(2.6, 7.8, 0, () => k.plantTub(b, { style: 'steel', w: 0.7, d: 0.7, h: 0.65, plants: 'olive' }));
+  put(-3.2, 7.8, 0, () => k.plantTub(b, { style: 'round', seed: 1 }));
+  put(-1.5, -2.5, 0, () => k.chainedBollards(b, { count: 5, step: 1.6 }));
+  put(-6.2, -2.3, 0, () => k.trafficLight(b, { lit: 'green', pedestrian: true }));
+  put(-7.4, -2.3, 0.3, () => k.roadSign(b, 'crossing'));
+  put(-8.6, 0.4, 0.6, () => k.sharedScooter(b));
+  put(-9.3, 0.6, 0.8, () => k.sharedScooter(b));
+  put(-10.6, 1.6, 0.4, () => k.cityLight(b, { seed: 1 }));
+  put(8.8, 6.9, 0, () => k.postBox(b));
+  put(1.9, 1.6, -0.3, () => k.fingerPost(b, [{ text: 'Galata Kulesi', side: 'left' }, { text: 'İskele', side: 'right', picture: 'anchor' }]));
+  k.flagString(b, [9, 6.4, 9.6], [-9, 6.4, 9.6], { kind: 'turkey', sag: 0.8 });
+  k.bulbString(b, [9.6, 4.2, 2.6], [-1.6, 4.2, 2.6], { sag: 0.6, light: false });
+  k.bulbString(b, [-1.6, 4.2, 2.6], [-9.5, 4.2, 2.6], { sag: 0.5, light: false });
+}
 
 /** All props sorted by height, the low ones in front, in lines of about 46 m: one picture shows the whole kit. */
 export default function catalogue(b: ModelBuilderApi): void {
