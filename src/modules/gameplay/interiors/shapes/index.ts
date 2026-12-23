@@ -18,7 +18,7 @@ export function parseFixture(name: string): FixtureName | null {
   return head === 'fixture' && kind ? { kind, id: name.slice(8), group } : null;
 }
 
-type Draw = (b: ModelBuilderApi, id: string) => void;
+type Draw = (b: ModelBuilderApi, id: string, cabinet?: string) => void;
 const nothing: Draw = () => {};
 
 /**
@@ -34,8 +34,8 @@ export const SHAPES: Readonly<Record<string, Draw>> = {
   'lamp-bare': nothing, daylight: nothing, table: nothing, bed: nothing, seat: nothing, lean: nothing, tub: nothing, mirror: nothing,
 };
 
-export function drawFixture(b: ModelBuilderApi, f: FixtureName): void {
+export function drawFixture(b: ModelBuilderApi, f: FixtureName, cabinet?: string): void {
   const draw = SHAPES[f.kind];
   if (!draw) throw new Error(`Unknown fixture "${f.kind}"; known: ${Object.keys(SHAPES).join(', ')}`);
-  draw(b, f.id);
+  draw(b, f.id, cabinet);
 }

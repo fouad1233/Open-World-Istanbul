@@ -39,7 +39,7 @@ export const plan: RoomPlan = {
     { from: [-2.3, 0], to: [-2.3, S], h: HEIGHT, t: 0.12, tint: CREAM, inner: true, openings: [{ x: 1.1, w: 0.8, h: 2.1 }] },
     { from: [2.5, S], to: [2.5, N], h: HEIGHT, t: 0.12, tint: CREAM, inner: true, openings: [{ x: 1.1, w: 0.9, h: 2.2 }] },
     { from: [-2.3, 0], to: [2.5, 0], h: HEIGHT, t: 0.16, tint: CREAM, inner: true, openings: [{ x: 2.4, w: 2.1, h: 2.55, fit: 'arch' }] },
-    { from: [W, 0], to: [-2.3, 0], h: HEIGHT, t: 0.12, tint: ROSE, inner: true },
+    { from: [W, 0], to: [-2.42, 0], h: HEIGHT, t: 0.12, tint: ROSE, inner: true },
   ],
 };
 

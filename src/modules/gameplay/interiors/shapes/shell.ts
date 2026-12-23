@@ -12,7 +12,8 @@ export function drawPlan(b: B, plan: RoomPlan): void {
 function floor(b: B, { min, max, y = 0, mat, tint, h, ceiling }: PlanFloor): void {
   const w = max[0] - min[0], d = max[1] - min[1], x = (min[0] + max[0]) / 2, z = (min[1] + max[1]) / 2;
   b.at(x, y, z, (c) => {
-    c.mat(mat, tint).box(w, 0.1, d, { y: -0.1, skip: 'blrfk' });
+    // 4 mm higher than the thresholds of the walls, which would flicker through.
+    c.mat(mat, tint).box(w, 0.1, d, { y: -0.096, skip: 'blrfk' });
     c.collideBox(w, 0.3, d, { y: -0.3 });
     if (h === undefined) return;
     const top = ceiling ?? { mat: 'plaster', tint: '#f4f0e6' };
@@ -33,8 +34,11 @@ function wall(b: B, { from, to, h, t = 0.25, mat = 'plaster', tint = '#e9e0cc', 
   const dx = to[0] - from[0], dz = to[1] - from[1], length = Math.hypot(dx, dz);
   // The frame of `b.wall`: outside is -Z, the room is on +Z, and x runs against the way from `from` to `to`.
   b.at({ x: (from[0] + to[0]) / 2, z: (from[1] + to[1]) / 2, ry: Math.atan2(dz, -dx) }, (c) => {
-    const holes: OpeningSpec[] = openings.map((o) => ({ x: o.x, y: o.y ?? 0, w: o.w, h: o.h, shape: o.fit === 'arch' ? 'segmental' : 'rect' }));
-    c.mat(mat, tint).wall(length, h, t, holes, { z: -t, glass: 'none', frame: 'none' });
+    const hole = (o: PlanOpening, x: number): OpeningSpec => ({ x, y: o.y ?? 0, w: o.w, h: o.h, shape: o.fit === 'arch' ? 'segmental' : 'rect' });
+    // `b.wall` has only one face: two of them back to back, each with half of the reveal.
+    const half = { glass: 'none', frame: 'none', reveal: t / 2 };
+    c.mat(mat, tint).wall(length, h, t / 2, openings.map((o) => hole(o, o.x)), { z: -t, ...half });
+    c.at({ ry: Math.PI }, (k) => k.wall(length, h, t / 2, openings.map((o) => hole(o, length - o.x)), half));
 
     // Solid pieces between the gaps one can walk through.
     const gaps = openings.filter((o) => (o.y ?? 0) < 0.05).sort((p, q) => p.x - q.x);

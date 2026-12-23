@@ -25,8 +25,8 @@ const plan: RoomPlan = {
     { from: [W, S], to: [E, S], h: H, t: 0.22, tint: '#d9d3c2', trim: '#e4dcc8' },
     { from: [E, S], to: [E, N], h: H, t: 0.22, tint: LIME, trim: '#e4dcc8' },
     { from: [W, 0.4], to: [E, 0.4], h: H, t: 0.1, tint: LIME, trim: '#e4dcc8', inner: true, openings: [{ x: 4.1, w: 0.95, h: 2.02, fit: 'arch' }] },
-    { from: [0.4, S], to: [0.4, 0.4], h: H, t: 0.1, tint: '#d9d3c2', trim: '#e4dcc8', inner: true, openings: [{ x: 2.15, w: 0.76, h: 1.98 }] },
-    { from: [0.4, 1.3], to: [E, 1.3], h: H, t: 0.08, tint: LIME, trim: '#e4dcc8', inner: true, openings: [{ x: 1.0, w: 0.74, h: 1.98 }] },
+    { from: [0.4, S], to: [0.4, 0.5], h: H, t: 0.1, tint: '#d9d3c2', trim: '#e4dcc8', inner: true, openings: [{ x: 2.15, w: 0.76, h: 1.98 }] },
+    { from: [0.5, 1.3], to: [E, 1.3], h: H, t: 0.08, tint: LIME, trim: '#e4dcc8', inner: true, openings: [{ x: 0.9, w: 0.74, h: 1.98 }] },
   ],
 };
 
@@ -69,6 +69,7 @@ export default {
   stock: { lentils: 2, 'pogaca-dough': 1, 'manti-raw': 1, 'menemen-mix': 1, yoghurt: 1, olives: 1 },
   plan,
   furniture,
+  cabinet: '#cdb98f',
 
   build(b) {
     // Tiles behind stove, basin and shower.

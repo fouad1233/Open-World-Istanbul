@@ -54,8 +54,8 @@ export default {
     }
     b.mat('metal-painted', GREEN).box(E - W, 0.24, 0.16, { y: H - 0.5, z: 0.85 });
     b.mat('metal-plate', '#9aa0a2').at({ x: W + 0.2, y: 2.9, z: N, rx: PI / 2 }, (c) => c.cylinder(0.07, S - N, { segments: 12 })).at({ x: W + 0.2, y: 2.68, z: N, rx: PI / 2 }, (c) => c.cylinder(0.035, S - N, { segments: 10 }));
-    b.mat('iron-black').box(E - W - 0.4, 0.006, 0.16, { z: 1.4 });
-    for (let x = W + 0.3; x < E - 0.3; x += 0.12) b.mat('steel').box(0.05, 0.008, 0.16, { x, z: 1.4 });
+    b.mat('iron-black').box(E - W - 0.4, 0.012, 0.16, { z: 1.4 });
+    for (let x = W + 0.3; x < E - 0.3; x += 0.12) b.mat('steel').box(0.05, 0.016, 0.16, { x, z: 1.4 });
     // Numbers of the bays on the wall.
     BAYS.forEach((x, i) => b.at({ x, y: 1.45, z: N + 0.015, ry: NORTH }, (c) => c.mat('white').text(String(i + 1), 0.55)));
     // Fire extinguisher.

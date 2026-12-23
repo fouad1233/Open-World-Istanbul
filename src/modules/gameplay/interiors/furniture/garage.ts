@@ -54,7 +54,7 @@ export function rack(b: B, { w = 1.8, h = 2 }: Look): void {
 
 /** Marked bay on the floor, 2.8 x 5.4 m, with an old oil stain. */
 export function bay(b: B, { w = 2.8, d = 5.4 }: Look): void {
-  b.mat('line-yellow').box(0.08, 0.004, d, { x: -w / 2 }).box(0.08, 0.004, d, { x: w / 2 }).box(w, 0.004, 0.08, { z: d / 2 }).mat('asphalt', '#23201e').cylinder(0.32, 0.003, { x: 0.3, z: -0.6, segments: 14 }).cylinder(0.14, 0.0035, { x: -0.2, z: 0.4, segments: 12 });
+  b.mat('line-yellow').box(0.08, 0.012, d, { x: -w / 2 }).box(0.08, 0.012, d, { x: w / 2 }).box(w, 0.012, 0.08, { z: d / 2 }).mat('asphalt', '#23201e').cylinder(0.32, 0.01, { x: 0.3, z: -0.6, segments: 14 }).cylinder(0.14, 0.011, { x: -0.2, z: 0.4, segments: 12 });
 }
 
 /** Rolled-up sectional gate in its frame, 0 = floor; front to -Z is the room. */

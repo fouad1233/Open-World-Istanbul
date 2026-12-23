@@ -21,7 +21,7 @@ const plan: RoomPlan = {
     { from: [E, S], to: [E, N], h: H, tint: '#e5dfcd', trim: WHITE },
     { from: [-2.9, N], to: [-2.9, S], h: H, t: 0.14, tint: SEA, trim: WHITE, inner: true, openings: [{ x: 3.5, w: 0.95, h: 2.45 }, { x: 6.4, w: 0.9, h: 2.45 }] },
     { from: [3.4, S], to: [3.4, N], h: H, t: 0.14, tint: SEA, trim: WHITE, inner: true, openings: [{ x: 2.2, w: 1.5, h: 2.7, fit: 'arch' }] },
-    { from: [W, 0.5], to: [-2.9, 0.5], h: H, t: 0.12, tint: '#d9cdb8', trim: WHITE, inner: true },
+    { from: [W, 0.5], to: [-3.04, 0.5], h: H, t: 0.12, tint: '#d9cdb8', trim: WHITE, inner: true },
   ],
 };
 
@@ -38,7 +38,8 @@ const furniture: Furnishing[] = [
   { kind: 'plant', at: [2.95, -3.5], h: 1.7, color: '#d9d2c2' },
   { kind: 'plant', at: [-2.45, -3.5], h: 1.3, color: '#d9d2c2' },
   { kind: 'picture', at: [-2.88, 1.75, 1.2], yaw: WEST, w: 0.95, h: 0.62, color: '#8fb1bd' },
-  { kind: 'picture', at: [3.28, 1.7, -1.6], yaw: EAST, w: 0.7, h: 0.9, color: '#c8b691' },
+  { kind: 'picture', at: [3.38, 1.7, -2.6], yaw: EAST, w: 0.7, h: 0.9, color: '#c8b691' },
+  { kind: 'bookshelf', at: [3.38, -0.35], yaw: EAST, w: 1.7, h: 2.3, color: '#5b3a25' },
   { kind: 'telescope', at: [1.05, -3.2], yaw: 0.15 },
   { kind: 'shoe-rack', at: [1.3, S - 0.02], yaw: SOUTH, w: 0.75 },
   { kind: 'copper-pot', at: [-1.45, 0, 3.25], h: 0.5 },
@@ -83,6 +84,7 @@ export default {
   waterLight: { x: 0.25, y: H - 0.05, z: -2.1, w: 6.2, d: 3.7 },
   plan,
   furniture,
+  cabinet: '#dcd3bd',
 
   build(b) {
     // Painted ceiling: gilt frames within frames around the rose.
@@ -97,7 +99,7 @@ export default {
     });
     b.at({ x: E, z: 1.95, ry: EAST }, (c) => c.mat('iznik').box(3.2, 0.56, 0.014, { y: 0.92, z: -0.007 }));
     // Chandelier arms round the salon lamp.
-    b.at(0.25, H - 0.75, -1.4, (c) => c.ring(8, 0.42, (k) => {
+    b.at(0.25, H - 0.75, -0.2, (c) => c.ring(8, 0.42, (k) => {
       k.mat('brass').tube([[0, 0.02, 0.4], [0, -0.1, 0.2], [0, 0, 0], [0, 0.06, 0]], 0.009, { segments: 6 }).lathe([[0.012, 0.06], [0.035, 0.075], [0.036, 0.08]], { segments: 10 }).mat('lamp', '#ffd9a0').sphere(0.022, { y: 0.115, segments: 8, squash: 1.5 }).mat('glass', '#e8f0f0').box(0.012, 0.06, 0.012, { y: -0.08, taper: 0.2, ry: PI / 4 });
     }));
 
@@ -126,7 +128,7 @@ export default {
     f('basin', -5.3, 0, S - 0.02);
     f('toilet', -4.2, 0, S - 0.02);
 
-    f('lamp-ceiling.salon', 0.25, H - 0.05, -1.4);
+    f('lamp-ceiling.salon', 0.25, H - 0.05, -0.2);
     f('lamp-floor.salon', -2.5, 0, 0.3, WEST);
     f('lamp-table.salon', 2.15, 0.863, S - 0.22);
     f('lamp-ceiling.kitchen', 5.0, H - 0.9, -2.1);

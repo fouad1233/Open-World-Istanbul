@@ -112,8 +112,8 @@ export function fridge(b: ModelBuilderApi, id: string): void {
 }
 
 /** Cupboard with a steel sink, tap and plate rack, 1 m. */
-export function sink(b: ModelBuilderApi): void {
-  const [w, d, wood] = [1, 0.58, '#7f9a92'];
+export function sink(b: ModelBuilderApi, _id = '', wood = '#7f9a92'): void {
+  const [w, d] = [1, 0.58];
   b.mat('white', wood).box(w, 0.74, d - 0.04, { y: 0.1, z: -d / 2 + 0.02, skip: 'tb' }).mat('iron-black').box(w - 0.02, 0.1, d - 0.1, { z: -d / 2 + 0.05, skip: 'tb' });
   cupboardDoors(b, w, 2, wood, -d);
   // Worktop with a hole for the bowl.

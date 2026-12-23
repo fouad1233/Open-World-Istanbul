@@ -110,6 +110,8 @@ declare module '../life.ts' {
     /** Drawn before `build`. */
     plan?: RoomPlan;
     furniture?: readonly Furnishing[];
+    /** Colour of the cupboard under the sink, to match the counters. */
+    cabinet?: string;
     /** Entrance used while no district has a place with this interior. */
     door?: { at: LatLon; headingDeg: number };
     /** `buy` once and keep it, or pay per `night`. Absent = free. */

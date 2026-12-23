@@ -18,7 +18,7 @@ const plan: RoomPlan = {
     { from: [W, S], to: [E, S], h: H, tint: WALL, trim: null },
     { from: [E, S], to: [E, N], h: H, tint: '#59636a', trim: null },
     { from: [1.6, S], to: [1.6, N], h: H, t: 0.16, tint: WALL, trim: null, inner: true, openings: [{ x: 1.0, w: 0.95, h: 2.4, frame: DARK }, { x: 4.9, w: 1.05, h: 2.4, frame: DARK }] },
-    { from: [1.6, 0.6], to: [E, 0.6], h: H, t: 0.14, mat: 'wood-dark', tint: '#5a4434', trim: null, inner: true },
+    { from: [1.76, 0.6], to: [E, 0.6], h: H, t: 0.14, mat: 'wood-dark', tint: '#5a4434', trim: null, inner: true },
   ],
 };
 
@@ -71,6 +71,7 @@ export default {
   stock: { 'toast-raw': 2, 'chicken-raw': 1, 'macaroni-tray': 1, 'white-cheese': 1, ayran: 1 },
   plan,
   furniture,
+  cabinet: DARK,
 
   build(b) {
     b.at({ x: -3.35, z: S, ry: SOUTH }, (c) => c.mat('marble', '#3b4043').box(3.7, 0.64, 0.02, { y: 0.88, z: -0.01 }));
