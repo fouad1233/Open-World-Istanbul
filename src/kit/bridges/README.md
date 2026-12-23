@@ -30,7 +30,7 @@ a function `(x, z) => height` in the frame of the model.
 
 ```ts
 suspensionBridge(b, deck, { ...MARTYRS_BRIDGE, start: 231, ground });                   // sea level is y = 0; returns the towers and the cable curve
-suspensionBridge(b, deck, { ...FATIH_BRIDGE, feet: [56, 61], ground });                 // towers stand on the hills
+suspensionBridge(b, deck, { ...FATIH_BRIDGE, start: 29.6, feet: [54, 56], ground });    // towers stand on the hills, the girder ends behind them
 suspensionBridge(b, deck, { ...MARTYRS_BRIDGE, hangers: { kind: 'inclined' } });        // before 2015
 stayedBridge(b, deck, METRO_BRIDGE);                                                    // horn-shaped pylons
 bridgeStation(b, deck, { from: 104, to: 283, name: 'HALİÇ' });  tracks(b, deck);
@@ -81,7 +81,22 @@ import { lightShow } from '@kit/bridges/light-show.ts';
 live: (ctx, site) => lightShow(site.node('glow')!, 'flag'),     // calm, rainbow, flag, pulse, plain
 ```
 
-It also keeps every strip about one pixel wide at any distance. Without it the strips break up into dots from about 500 m on.
+It also keeps every strip about one pixel wide at any distance, resolution and zoom. By day the strips take the grey of the cables, so cables and
+hangers stay whole lines from the shore instead of breaking up into dots: use it on every bridge with cables. `live` runs only while LOD 0 is shown; LOD 1
+and LOD 2 have thicker cables and shine in the still colours of `glow`.
+
+## On the map of Istanbul
+
+Measured in the map data. Take the mean line of both carriageways from the road graph as deck; `start` counts from its western end.
+
+| Bridge | Deck (OSM ways) | `start` | Further options | `clear.osm`: the map has the towers as buildings |
+| --- | --- | --- | --- | --- |
+| 15 July Martyrs | 227607788, 4476153; 1,554 m, 66.9 m high | 220.5 | `sides` as in the preset | w403255153, w403255154, w403255157, w403142701, w403142702, w403142703 |
+| Fatih Sultan Mehmet | 23235398, 124696545; 1,136 m | 29.6 | `feet: [54, 56], ground: 52` | w403376602, w403376605, w403376606, w403379442, w403379443, w403379444, w403379446 |
+| Galata | 5169873, 4885624; 460 m, 5.9 m high | | width 42 | |
+
+`y: 0` in the landmark entry (sea level), `radius` about half the length. Towers at night: `floodlight` of the entry, a dark colour (`#8a2626`), because it lights
+the girder as well.
 
 | File | Purpose |
 | --- | --- |
