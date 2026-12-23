@@ -8,3 +8,4 @@ flowchart LR
 
 `viewer.html?src=/src/content/vehicles/x/index.ts&views=front-right,back-left&lod=1&night` shows one model; without `shot` the mouse turns it.
 The default export may be any object with `build(b, { lod })` (landmark, vehicle, interior) or a plain function. The orange figure is 1.75 m tall.
+It is lit by a sun and the open sky of `sky.ts`. Weather through `--query`: `wet=1`, `snow=1`, `wind=12`, `time=3`, together with `--night` as you like.

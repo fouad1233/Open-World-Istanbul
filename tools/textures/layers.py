@@ -1,0 +1,56 @@
+"""Recipe of every texture layer: where it comes from and how it is prepared. Order and ids: `src/kit/materials/table.ts`."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Callable
+
+from fetch import open_source
+from process import Layer, make_layer
+
+
+@dataclass(frozen=True)
+class Recipe:
+    sources: tuple[str, ...]
+    note: str
+    build: Callable[[], Layer]
+    #: Height is an opacity mask (leaves).
+    mask: bool = False
+    quality: int = 80
+
+
+def photo(source: str, note: str, quality: int = 80, **options) -> Recipe:
+    return Recipe((source,), note, lambda: make_layer(open_source(source), **options), quality=quality)
+
+
+RECIPES: dict[str, Recipe] = {
+    'plaster': photo('acg:Plaster002', 'painted lime plaster', flatten=0.7),
+    'plaster-worn': photo('acg:PaintedPlaster015', 'old plaster with chipped paint', chroma=0.8, flatten=0.5),
+    'concrete': photo('acg:Concrete034', 'smooth cast concrete', flatten=0.6),
+    'limestone': photo('ph:sandstone_blocks_08', 'dressed ashlar with fine joints', contrast=1.3, flatten=0.4),
+    'ashlar-rough': photo('ph:large_sandstone_blocks_01', 'weathered city-wall ashlar', flatten=0.7),
+    'marble': photo('acg:Marble012', 'white marble with grey veins', chroma=0.4, flatten=0.3),
+    'brick-red': photo('acg:Bricks101', 'regular brick, light joints', chroma=0.9),
+    'brick-old': photo('acg:Bricks097', 'old brick with lime traces', chroma=0.9, flatten=0.7),
+    'roof-tile': photo('ph:clay_roof_tiles_02', 'barrel tiles (alaturka kiremit)', chroma=0.7, flatten=0.4),
+    'wood-siding': photo('acg:WoodSiding009', 'painted lapped boards', chroma=0.3),
+    'wood-dark': photo('acg:Wood061', 'planed wood grain', chroma=0.6),
+    'wood-deck': photo('acg:Planks023A', 'weathered planks', chroma=0.6),
+    'metal-brushed': photo('acg:Metal009', 'brushed metal', chroma=0.2),
+    'metal-rust': photo('acg:Rust003', 'streaked rust', chroma=0.8, flatten=0.6),
+    'corrugated': photo('acg:CorrugatedSteel003', 'weathered corrugated sheet', chroma=0.4, flatten=0.6),
+    'asphalt': photo('acg:Asphalt027A', 'even asphalt', chroma=0.4, flatten=0.8),
+    'asphalt-worn': photo('acg:Asphalt026A', 'cracked asphalt', chroma=0.4, contrast=1.5, flatten=0.6),
+    'cobble': photo('acg:PavingStones046', 'granite setts (Arnavut kaldırımı)', chroma=0.7, flatten=0.5),
+    'paving-slab': photo('acg:PavingStones038', 'square concrete slabs', chroma=0.6, flatten=0.5),
+    'paving-interlock': photo('acg:PavingStones078', 'interlocking pavers (kilitli parke)', chroma=0.5, flatten=0.6),
+    'grass': photo('acg:Grass004', 'short grass', chroma=0.6, flatten=0.6),
+    'dirt': photo('acg:Ground103', 'dry soil', chroma=0.7, flatten=0.7),
+    'gravel': photo('acg:Gravel023', 'crushed stone', chroma=0.6),
+    'sand': photo('acg:Ground080', 'beach sand', chroma=0.6, flatten=0.7),
+    'rock': photo('acg:Rock030', 'layered rock', chroma=0.6, flatten=0.5),
+    'fabric': photo('acg:Fabric030', 'plain weave', chroma=0.3, flatten=0.8),
+    'leather': photo('acg:Leather025', 'grained leather', chroma=0.4),
+    'tile-white': photo('acg:Tiles107', 'glazed wall tiles', chroma=0.3),
+    'parquet': photo('acg:WoodFloor057', 'herringbone parquet', chroma=0.6),
+    'bark': photo('acg:Bark012', 'furrowed bark', chroma=0.6, flatten=0.6),
+}

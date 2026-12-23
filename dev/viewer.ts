@@ -1,13 +1,14 @@
 /**
  * Shows one model by itself: `dev/viewer.html?src=/src/content/vehicles/x/index.ts`.
  * `tools/qa/shot.mjs model` drives this page. Without `shot` you can orbit with the mouse.
+ * Weather: `&wet=1`, `&snow=1`, `&wind=12`, `&time=3` (through `shot -- model ... --query "wet=1"`).
  */
 import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { Lod, ModelData } from '@contracts';
 import { buildModel, type ModelBuilder } from '@kit';
-import { createModel, globals } from '@kit/render/index.ts';
+import { createModel, globals, surfaceArrays } from '@kit/render/index.ts';
+import { skyEnvironment } from './sky.ts';
 
 const q = new URLSearchParams(location.search);
 const lod = Number(q.get('lod') ?? 0) as Lod;
@@ -44,9 +45,12 @@ async function main(): Promise<void> {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(night ? '#0b1020' : '#aebfcc');
-  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture;
-  scene.environmentIntensity = night ? 0.12 : 0.55;
+  scene.environment = skyEnvironment(renderer, night);
   globals.night.value = night ? 1 : 0;
+  globals.wetness.value = Number(q.get('wet') ?? 0);
+  globals.snow.value = Number(q.get('snow') ?? 0);
+  globals.wind.value.set(Number(q.get('wind') ?? 1), 0, 0, 0.3);
+  globals.time.value = Number(q.get('time') ?? 0);
 
   const src = q.get('src');
   if (!src) throw new Error('?src= is missing');
@@ -140,6 +144,7 @@ async function main(): Promise<void> {
   document.getElementById('info')!.textContent = `${src.replace('/src/', '')}  LOD${lod}  ${data.triangles} triangles  ${info.size.join(' × ')} m  [${views.join(' | ')}]`;
 
   renderer.autoClear = views.length === 1;
+  await surfaceArrays().ready;
   if (q.has('shot')) {
     if (views.length > 1) renderer.clear();
     draw();
@@ -148,7 +153,8 @@ async function main(): Promise<void> {
   } else {
     const controls = new OrbitControls(cameras[0]!, renderer.domElement);
     controls.target.copy(center);
-    renderer.setAnimationLoop(() => {
+    renderer.setAnimationLoop((ms: number) => {
+      globals.time.value = ms / 1000;
       controls.update();
       draw();
     });
