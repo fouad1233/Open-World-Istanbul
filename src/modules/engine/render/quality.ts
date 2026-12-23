@@ -1,0 +1,66 @@
+import type { GameSettings, QualityLevel, QualityPreset } from '@contracts';
+import type { GpuInfo } from './gpu.ts';
+
+type PresetTable = Record<QualityLevel, Readonly<QualityPreset & { maxPixels: number }>>;
+
+/** Everything a visual system needs to know to stay inside the frame budget. Radii and distances in metres. */
+export const PRESETS: PresetTable = {
+  low: {
+    level: 'low', renderScale: 0.8, maxPixels: 0.95e6, shadowMapSize: 1024, shadowDistance: 90, shadowCascades: 1,
+    nearRadius: 220, midRadius: 900, farRadius: 14000, density: 0.35, maxLights: 8,
+    ambientOcclusion: false, bloom: false, antialias: 'fxaa', reflections: 'sky', maxVehicles: 24, maxPedestrians: 24,
+  },
+  medium: {
+    level: 'medium', renderScale: 1, maxPixels: 2.1e6, shadowMapSize: 1536, shadowDistance: 160, shadowCascades: 2,
+    nearRadius: 320, midRadius: 1500, farRadius: 28000, density: 0.65, maxLights: 16,
+    ambientOcclusion: false, bloom: true, antialias: 'fxaa', reflections: 'sky', maxVehicles: 45, maxPedestrians: 50,
+  },
+  high: {
+    level: 'high', renderScale: 1, maxPixels: 3.7e6, shadowMapSize: 2048, shadowDistance: 260, shadowCascades: 3,
+    nearRadius: 450, midRadius: 2200, farRadius: 45000, density: 1, maxLights: 32,
+    ambientOcclusion: true, bloom: true, antialias: 'smaa', reflections: 'sky', maxVehicles: 70, maxPedestrians: 90,
+  },
+  ultra: {
+    level: 'ultra', renderScale: 1, maxPixels: 8.3e6, shadowMapSize: 3072, shadowDistance: 400, shadowCascades: 4,
+    nearRadius: 650, midRadius: 3200, farRadius: 60000, density: 1, maxLights: 32,
+    ambientOcclusion: true, bloom: true, antialias: 'traa', reflections: 'ssr', maxVehicles: 100, maxPedestrians: 140,
+  },
+};
+
+export const LEVELS: readonly QualityLevel[] = ['low', 'medium', 'high', 'ultra'];
+
+/** The preset with the player's own settings on top. Shadows off means zero cascades. */
+export function presetFor(level: QualityLevel, settings: Pick<GameSettings, 'viewDistance' | 'shadows'>): QualityPreset {
+  const { maxPixels: _internal, ...p } = PRESETS[level];
+  const v = settings.viewDistance;
+  return {
+    ...p, nearRadius: p.nearRadius * v, midRadius: p.midRadius * v, farRadius: p.farRadius * v,
+    ...(settings.shadows ? {} : { shadowMapSize: 0, shadowDistance: 0, shadowCascades: 0 }),
+  };
+}
+
+export interface Machine {
+  gpu: Pick<GpuInfo, 'backend' | 'name' | 'software' | 'maxTextureSize'>;
+  mobile: boolean;
+  /** Gigabytes, 8 when the browser does not say. */
+  memory: number;
+  cores: number;
+}
+
+/** First guess before anything was measured, and the highest level the measurement may climb to. */
+export function guessLevel({ gpu, mobile, memory, cores }: Machine): { level: QualityLevel; max: QualityLevel } {
+  if (gpu.software) return { level: 'low', max: 'low' };
+  if (mobile) return { level: 'low', max: gpu.backend === 'webgpu' && memory >= 6 && cores >= 8 ? 'medium' : 'low' };
+  if (memory <= 4 || cores <= 2 || gpu.maxTextureSize < 8192) return { level: 'low', max: 'medium' };
+  const n = gpu.name.toLowerCase();
+  const strong = /nvidia|geforce|rtx|radeon (rx|pro)|rdna|arc|xe-?2?-?hpg|apple|metal/.test(n);
+  // WebGL2 costs more processor time per draw call.
+  if (gpu.backend === 'webgl2') return { level: strong ? 'medium' : 'low', max: 'high' };
+  return strong ? { level: 'high', max: 'ultra' } : { level: 'medium', max: 'high' };
+}
+
+/** Canvas pixels per CSS pixel: sharp, but never more pixels than the level can shade. */
+export function pixelRatio(level: QualityLevel, width: number, height: number, deviceRatio: number, scale: number): number {
+  const p = PRESETS[level];
+  return Math.min(Math.min(deviceRatio, 2) * p.renderScale, Math.sqrt(p.maxPixels / Math.max(1, width * height))) * scale;
+}
