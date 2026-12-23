@@ -77,7 +77,7 @@ export default {
       // Roof restaurant behind the parapet.
       b.mat('roof-felt', '#8d8b85').box(WIDE, 0.3, BACK - FRONT, { x: MID, y: TOP, z: (BACK + FRONT) / 2 });
       b.mat('curtain-wall', '#9db0b8').box(38, 4, 13, { x: -6, y: TOP + 0.3, z: 4 }).mat('metal-painted', ALU).box(42, 0.4, 17, { x: -6, y: TOP + 4.3, z: 3 });
-      b.sign('ATATÜRK KÜLTÜR MERKEZİ', 21, 1.15, { x: 15, y: TOP + 0.08, z: FRONT - 0.62, background: '#c4c7c5', color: '#30363a', glow: 0.6 });
+      b.sign('ATATÜRK KÜLTÜR MERKEZİ', 21, 1.15, { x: 15, y: TOP + 0.08, z: FRONT - 0.62, background: '#4a4f50', color: '#f4efe4', glow: 0.7 });
     }
     volume(b, HOUSE, 26, b.lod ? [] : [9, 15]);
     volume(b, rect(-42.4, 38.2, 33.5, 83.8), 18.5, [3, 8, 13]);
@@ -91,7 +91,7 @@ export default {
       b.at({ x: -4, y: 26, z: 32 }, (c) => c.clutter(44, 26, { count: c.lod ? 3 : 10 }));
     }
     b.collideBox(55.9, 26, 71.8, { x: -4.4, z: 48 }).collideBox(75.9, 18.5, 45.6, { x: -4.4, z: 61 }).collideBox(55.9, 20, 26, { x: -4.4, z: 96.7 }).collideBox(36.9, 16.5, 91.2, { x: 59, z: 66 });
-    b.light([BALL.x, 11, FRONT + 2.6], { color: '#ff5a48', intensity: 420, range: 22, when: 'night' });
+    for (const [x, y] of [[-11, 22], [11, 21], [-10, 8], [10, 7]] as const) b.light([BALL.x + x, y, FRONT + 1.6], { color: '#ffb39c', intensity: 260, range: 24, when: 'night' });
     for (const x of [-24, 20]) for (const y of [8, 19]) b.light([x, y, -2], { color: '#ffd9a6', intensity: 300, range: 22, when: 'night' });
     b.anchor('door.main', [MID, 0, FRONT + 3], 0).anchor('photo.1', [-3, 0, FRONT - 26], Math.PI);
     for (let i = 0; i < 4; i++) b.anchor(`sit.${i + 1}`, [-18 + i * 9, -0.05, FRONT - 4.8], 0);
