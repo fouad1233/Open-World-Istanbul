@@ -10,17 +10,16 @@ const G = GAITS.cat;
 const PACE = 0.22;
 
 export function settleCat(c: Creature, w: Surroundings): void {
-  if (c.rng.chance(w.night > 0.5 ? 0.4 : 0.62)) rest(c, c.rng.range(5, 70));
-  else idle(c, c.rng.range(1, 8));
-  if (c.mode === 'rest' && c.rng.chance(0.75)) {
-    const p = w.perch(c, 12);
-    if (p) {
-      Object.assign(c.position, { x: p.x, y: p.y, z: p.z });
-      c.yaw = p.yaw;
-      c.perch = p.y;
-      c.release = p.release;
-    }
+  if (!c.rng.chance(w.night > 0.5 ? 0.4 : 0.62)) return idle(c, c.rng.range(1, 8));
+  // First the place, then the pose: nobody lies at full length on a chair.
+  const p = c.rng.chance(0.75) ? w.perch(c, 12) : null;
+  if (p) {
+    Object.assign(c.position, { x: p.x, y: p.y, z: p.z });
+    c.yaw = p.yaw;
+    c.perch = p.y;
+    c.release = p.release;
   }
+  rest(c, c.rng.range(5, 70));
 }
 
 function rest(c: Creature, seconds: number): void {

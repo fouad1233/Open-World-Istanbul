@@ -178,11 +178,12 @@ export function pigeonBrain(c: Creature, dt: number, w: Surroundings, flock: Flo
       if (c.timer <= 0) rise(c, w, flock);
       return;
     case 'fly': {
-      // Every bird keeps its own place in the cloud; the place turns slowly so that the cloud seethes.
-      const s = c.trust * TAU, n = Math.sqrt(flock.birds.length), t = w.now * 0.5 + s * 3, own = 0.35 + 0.65 * ((c.id * 0.618) % 1);
-      const x = flock.leader.x + flock.velocity.x * 0.5 + Math.cos(s + t * 0.3) * n * own * 0.75;
-      const y = flock.leader.y + flock.velocity.y * 0.5 + Math.sin(t) * n * 0.24;
-      const z = flock.leader.z + flock.velocity.z * 0.5 + Math.sin(s + t * 0.3) * n * own * 0.75;
+      // Every bird keeps its own place in the cloud. The place drifts, and the ones behind turn later: the cloud seethes and
+      // draws itself out in the curves.
+      const [qx, qy, qz] = c.quirk, n = Math.sqrt(flock.birds.length) * 0.62, t = w.now * (0.5 + 0.3 * Math.abs(qy)) + qx * 7, late = 0.45 - 0.75 * (qz + 1) * 0.5, l = flock.leader, v = flock.velocity;
+      const x = l.x + v.x * late + (qx * n + Math.sin(t) * 1.1) * (1 - 0.35 * Math.abs(qz));
+      const y = l.y + v.y * 0.5 + qy * n * 0.38 + Math.sin(t * 1.3) * 0.5;
+      const z = l.z + v.z * late + (qz * n + Math.cos(t * 0.9) * 1.1) * (1 - 0.35 * Math.abs(qx));
       const far = Math.hypot(x - c.position.x, y - c.position.y, z - c.position.z);
       fly(c, dt, x, y, z, clamp(8.5 + (far - 5) * 0.5, 7, 15));
       // Flaps nearly always; the whole flock glides for a moment when it turns.

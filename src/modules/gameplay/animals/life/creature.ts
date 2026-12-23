@@ -27,6 +27,8 @@ export class Creature implements Animal {
   readonly rng: SeededRng;
   /** 0 = shy, 1 = everybody's friend. */
   readonly trust: number;
+  /** Its place in a crowd or a flock, each -1..1. */
+  readonly quirk: readonly [number, number, number];
   readonly position: Point3;
   readonly velocity: Point3 = { x: 0, y: 0, z: 0 };
   yaw = 0;
@@ -94,6 +96,7 @@ export class Creature implements Animal {
     this.tags = new Set([species, this.coat]);
     this.persistent = opts.persistent ?? false;
     this.trust = this.rng.next();
+    this.quirk = [this.rng.range(-1, 1), this.rng.range(-1, 1), this.rng.range(-1, 1)];
     this.position = { x: at.x, y: at.y, z: at.z };
     this.home = { ...this.position };
     this.yaw = this.rng.range(-Math.PI, Math.PI);

@@ -6,7 +6,7 @@ import type { Surroundings } from '../life/surroundings.ts';
 /** Metres per second. */
 const SPEED = 4.4;
 /** Depth of the body between two breaths, height above it at the top of the roll; the origin of the model is its belly. */
-const DEEP = -2.1, BREATH = 1.85;
+const DEEP = -2.1, BREATH = 1.98;
 const GRAVITY = 9.81;
 
 export interface Pod { x: number; z: number; heading: number; until: number; splash(x: number, y: number, z: number, strength: number): void }
@@ -59,7 +59,7 @@ export function dolphinBrain(c: Creature, dt: number, w: Surroundings, pod: Pod,
   p.x += v.x * dt;
   p.z += v.z * dt;
   // Three breaths, then a longer time below.
-  const cycle = (w.now * 0.155 + place * 0.37) % 1, t = cycle * 4, up = t < 3 ? Math.max(0, Math.sin((t % 1) * Math.PI)) ** 2 : 0;
+  const cycle = (w.now * 0.155 + place * 0.37) % 1, t = cycle * 4, up = t < 3 ? Math.max(0, Math.sin((t % 1) * Math.PI)) ** 1.2 : 0;
   const depth = c.pace > 0 ? DEEP : DEEP + up * BREATH;
   p.y += (sea + depth - p.y) * Math.min(1, dt * 5);
   v.y = (p.y - before) / Math.max(dt, 0.001);

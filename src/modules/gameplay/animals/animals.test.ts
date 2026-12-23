@@ -123,7 +123,7 @@ describe('pigeons', () => {
     expect(flock.every((b) => b.position.y < 0.01)).toBe(true);
     w.player!.position = { x: 11, y: 0, z: 0 };
     w.player!.speed = 5;
-    run(0.5);
+    run(0.8);
     const early = flock.filter((b) => b.position.y > 0.3).length;
     expect(early).toBeGreaterThan(3);
     expect(early).toBeLessThan(150);
