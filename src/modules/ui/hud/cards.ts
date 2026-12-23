@@ -1,4 +1,5 @@
-import type { LocalText, Unsubscribe } from '@contracts';
+import type { DistrictManifest, LocalText, Unsubscribe } from '@contracts';
+import '@contracts/ext/menus.ts';
 import { CLASSES, SIDES } from './names.ts';
 import { el, Fader, icon, type HudPart, type HudWorld } from './part.ts';
 
@@ -50,10 +51,16 @@ export class NameCards implements HudPart {
     this.#district = new NameCard(world, 'district', 30);
     this.#vehicle = new NameCard(world, 'vehicle', 40);
     const { events } = world.ctx;
+    const announce = (d: DistrictManifest): void => {
+      const side = SIDES[d.side];
+      this.#district.show(d.name, d.municipality === d.name.tr ? side : joined(both(d.municipality), side));
+    };
     this.#off = [
-      events.on('world:district', ({ district: d }) => {
-        const side = SIDES[d.side];
-        this.#district.show(d.name, d.municipality === d.name.tr ? side : joined(both(d.municipality), side));
+      events.on('world:district', ({ district }) => announce(district)),
+      // The first district was entered behind the start screen, where nobody could read it.
+      events.on('game:started', () => {
+        const at = world.player?.position, district = at && world.ctx.services.tryGet('world')?.districtAt(at.x, at.z);
+        if (district) announce(district);
       }),
       events.on('vehicle:entered', ({ vehicle, who }) => {
         if (who.kind === 'player') this.#vehicle.show(both(`${vehicle.def.make} ${vehicle.def.model}`), CLASSES[vehicle.def.class] ?? null);

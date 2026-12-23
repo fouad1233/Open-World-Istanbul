@@ -5,7 +5,7 @@
   "summary": "Health, money, wanted stars, weapon, speed, name cards, radio card, objective, subtitles, damage direction and the radar slot.",
   "provides": ["hud"],
   "requires": ["ui"],
-  "optional": ["player", "camera", "economy", "wanted", "combat", "radio", "roads"],
-  "listens": ["settings:changed", "world:district", "vehicle:entered", "ui:title", "ui:objective", "ui:subtitle", "economy:changed", "wanted:changed", "radio:changed", "player:damaged", "player:died", "player:respawned", "entity:damaged"],
+  "optional": ["player", "camera", "economy", "wanted", "combat", "radio", "roads", "world"],
+  "listens": ["settings:changed", "world:district", "vehicle:entered", "game:started", "ui:title", "ui:objective", "ui:subtitle", "economy:changed", "wanted:changed", "radio:changed", "player:damaged", "player:died", "player:respawned", "entity:damaged"],
   "order": 20
 }
