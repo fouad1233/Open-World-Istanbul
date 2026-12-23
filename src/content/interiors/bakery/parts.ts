@@ -27,7 +27,7 @@ export function pide(b: B): void {
  * Back at z = 0 with the vault behind it, face 0.6 m in front, front to -Z.
  */
 export function oven(b: B, h: number): void {
-  const w = 3.4, mw = 1.05, mh = 0.46, y0 = 0.95, d = 0.6;
+  const w = 3.4, mw = 1.2, mh = 0.54, y0 = 0.95, d = 0.6;
   b.mat('ashlar-rough', '#a08f78').box(w, y0 - 0.06, d, { z: -d / 2, skip: 'k' }).mat('marble-grey', '#8f8c86').box(w + 0.06, 0.07, d + 0.16, { y: y0 - 0.07, z: -d / 2 - 0.04, bevel: 0.012 });
   for (const s of [-1, 1]) b.mat('brick-old').box((w - mw) / 2 - 0.2, h - y0, d, { x: s * ((w + mw) / 4 + 0.1), y: y0, z: -d / 2 });
   b.mat('brick-old').box(mw + 0.4, h - y0 - mh - 0.26, d, { y: y0 + mh + 0.26, z: -d / 2 });
@@ -35,12 +35,12 @@ export function oven(b: B, h: number): void {
   // Vault: low, black with soot, red at the back where the fire burns.
   const vd = 1.5;
   b.mat('brick-old', '#7a4a38').box(2.2, 0.05, vd, { y: y0 - 0.05, z: vd / 2, skip: 'blrfk' }).mat('brick-old', '#5a3529').box(2.2, 0.05, vd, { y: y0 + 0.62, z: vd / 2, skip: 'tlrfk' });
-  b.quad([-1.1, y0, 0], [-1.1, y0, vd], [-1.1, y0 + 0.62, vd], [-1.1, y0 + 0.62, 0]).quad([1.1, y0, vd], [1.1, y0, 0], [1.1, y0 + 0.62, 0], [1.1, y0 + 0.62, vd]).mat('brick-old', '#8a4426').quad([-1.1, y0, vd], [1.1, y0, vd], [1.1, y0 + 0.62, vd], [-1.1, y0 + 0.62, vd]);
+  b.quad([-1.1, y0, vd], [-1.1, y0, 0], [-1.1, y0 + 0.62, 0], [-1.1, y0 + 0.62, vd]).quad([1.1, y0, 0], [1.1, y0, vd], [1.1, y0 + 0.62, vd], [1.1, y0 + 0.62, 0]).mat('brick-old', '#8a4426').quad([1.1, y0, vd], [-1.1, y0, vd], [-1.1, y0 + 0.62, vd], [1.1, y0 + 0.62, vd]);
   for (let i = 0; i < 90; i++) b.mat(i % 4 ? 'led-amber' : 'black', i % 4 ? ['#f2701c', '#d9430f', '#ffa030'][i % 3] : undefined).box(b.random(0.04, 0.09), b.random(0.03, 0.08), b.random(0.04, 0.09), { x: 0.55 + b.random(-0.22, 0.5), y: y0, z: b.random(0.6, 1.4), ry: b.random(0, 3) });
   for (let i = 0; i < 5; i++) b.mat('bark', '#4a3a2c').at({ x: 0.7, y: y0 + 0.05 + (i % 2) * 0.07, z: 0.75 + i * 0.11, rz: PI / 2 + 0.1, ry: i * 0.5 }, (c) => c.cylinder(0.035, 0.55, { y: -0.27, segments: 7 }));
   for (let i = 0; i < 6; i++) b.mat('led-amber', i % 2 ? '#ff9a2c' : '#ffc14a').cone(0.05, 0.2 + (i % 3) * 0.07, { x: 0.45 + i * 0.09, y: y0 + 0.08, z: 1.0 + (i % 3) * 0.1, segments: 6 });
   for (let i = 0; i < 9; i++) b.at(-0.62 + (i % 3) * 0.34 - (i > 5 ? 0.1 : 0), y0, 0.18 + Math.floor(i / 3) * 0.3, (c) => loaf(c, i, 0.3));
-  b.light([0.25, y0 + 0.36, 0.7], { color: '#ff7a2c', intensity: 7, range: 4.5, when: 'always' }).light([0, y0 + 0.3, -0.95], { color: '#ff9a4c', intensity: 3.4, range: 5, when: 'always' });
+  b.light([0.25, y0 + 0.36, 0.7], { color: '#ff7a2c', intensity: 11, range: 5, when: 'always' }).light([0, y0 + 0.3, -0.95], { color: '#ff9a4c', intensity: 3.6, range: 5.5, when: 'always' });
   // Iron door on its hinges, chain, thermometer, damper.
   b.at({ x: -mw / 2 - 0.03, y: y0, z: -d - 0.03, ry: 1.9 }, (c) => {
     c.mat('iron-black').box(mw * 0.98, mh + 0.03, 0.025, { x: mw * 0.49, bevel: 0.006 }).box(mw * 0.98, 0.04, 0.035, { x: mw * 0.49, y: 0.08 }).box(mw * 0.98, 0.04, 0.035, { x: mw * 0.49, y: mh - 0.1 }).mat('steel').tube([[mw * 0.85, 0.2, 0.02], [mw * 0.85, 0.22, 0.07], [mw * 0.85, 0.32, 0.07], [mw * 0.85, 0.34, 0.02]], 0.01, { segments: 6 });
@@ -55,10 +55,10 @@ export function breadRack(b: B, w: number): void {
   b.mat('wood-light', '#a67c50');
   for (const s of [-1, 1]) b.box(0.035, 2.05, 0.44, { x: s * (w / 2 - 0.0175), z: -0.22 });
   b.box(w, 0.04, 0.46, { y: 2.05, z: -0.22, bevel: 0.006 }).box(w - 0.06, 0.4, 0.42, { z: -0.22 });
-  for (let r = 0; r < 4; r++) b.at({ y: 0.5 + r * 0.38, z: -0.06, rx: 0.3 }, (c) => {
+  for (let r = 0; r < 4; r++) b.at({ y: 0.6 + r * 0.38, z: -0.06, rx: -0.3 }, (c) => {
     c.mat('wood-light', '#a67c50');
     for (let i = 0; i < 6; i++) c.box(w - 0.07, 0.016, 0.035, { z: -i * 0.068 });
-    c.box(w - 0.07, 0.07, 0.016, { z: -0.375 });
+    c.box(w - 0.07, 0.045, 0.016, { z: -0.375 });
     const n = Math.floor((w - 0.1) / 0.125);
     for (let i = 0; i < n; i++) if (r !== 1 || i < n * 0.6) c.at({ x: -w / 2 + 0.11 + i * 0.125, y: 0.016, z: -0.18, ry: PI / 2 + b.random(-0.06, 0.06) }, (k) => loaf(k, i + r));
   });

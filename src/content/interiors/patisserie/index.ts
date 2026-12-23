@@ -1,6 +1,6 @@
 import type { InteriorDef } from '@contracts';
 import type { Furnishing, RoomPlan } from '@contracts/ext/interiors.ts';
-import { cafeTable, chandelier, CREAM, giftWall, glassCounter, PISTACHIO } from './parts.ts';
+import { cafeTable, chandelier, centrepiece, CREAM, giftWall, glassCounter, PISTACHIO } from './parts.ts';
 import { sell } from '@kit/rooms/index.ts';
 
 const PI = Math.PI, NORTH = PI, WEST = -PI / 2, EAST = PI / 2;
@@ -54,6 +54,7 @@ export default {
     for (const [x, z, turn, treat] of TABLES) b.at({ x, z, ry: turn }, (c) => cafeTable(c, treat));
     b.at({ x: 0.75, z: 2.0 }, (c) => glassCounter(c, 2.8, 'sweets'));
     b.at({ x: -1.7, z: 2.0 }, (c) => glassCounter(c, 2.1, 'cakes'));
+    b.at(1.6, 0, -0.6, centrepiece);
     // Till between counter and wall.
     b.at(2.62, 0, 2.0, (c) => {
       c.mat('marble', '#efe7da').box(0.9, 1.04, 0.62, { bevel: 0.008 }).mat('gold').box(0.904, 0.02, 0.624, { y: 0.95 });

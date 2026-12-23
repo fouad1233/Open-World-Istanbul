@@ -71,7 +71,9 @@ export default {
     for (let i = 0; i < 3; i++) b.at(0.55 + i * 0.32, H - 0.5 - (i % 2) * 0.08, -0.1, (c) => c.mat('plastic', ['#2b6cb0', '#d9682a', '#3f8f4a'][i]).lathe([[0.09, 0], [0.13, 0.22], [0.125, 0.22], [0, 0.01]], { segments: 14 }).mat('steel').tube([[-0.125, 0.2, 0], [0, 0.36, 0], [0.125, 0.2, 0]], 0.004, { segments: 5 }).mat('white').cylinder(0.002, 0.15 + (i % 2) * 0.08, { y: 0.35, segments: 3 }));
     // Fluorescent tubes, as it should be.
     for (const z of [-1.7, 0.6]) b.at(0, H, z, (c) => c.mat('metal-painted', '#e9ebea').box(1.25, 0.05, 0.12, { y: -0.05 }).mat('led-white', '#f2f6ee').box(1.18, 0.03, 0.035, { y: -0.08, z: 0.03 }).box(1.18, 0.03, 0.035, { y: -0.08, z: -0.03 }).light([0, -0.3, 0], { color: '#eef3ea', intensity: 5, range: 6.5, when: 'always' }));
-    b.sign('VERESİYE DEFTERİ DOLMUŞTUR', 1.5, 0.17, { x: 0.5, y: 0.02, z: 1.72 - 0.355, background: '#f3d95a', color: '#7a1f1c', font: 'sans', glow: 0.1 });
+    b.sign('VERESİYE DEFTERİ DOLMUŞTUR', 1.7, 0.2, { x: 0.5, y: 2.32, z: 1.5, background: '#f3d95a', color: '#7a1f1c', font: 'sans', glow: 0.1 });
+
+    for (const x of [-0.3, 1.3]) b.mat('steel').cylinder(0.004, H - 2.5, { x, y: 2.5, z: 1.51, segments: 4 });
 
     const f = (name: string, x: number, y: number, z: number, yaw = 0): void => void b.anchor(`fixture.${name}`, [x, y, z], yaw);
     f('door', 1.4, 0, N + 0.02, NORTH);

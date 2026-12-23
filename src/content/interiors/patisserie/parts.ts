@@ -102,10 +102,10 @@ export function giftWall(b: B, w: number, h: number): void {
       const kind = (Math.round(x * 40) + r * 3) % 4;
       if (kind === 0) {
         const tones = ['#e58a9c', '#fbf6ea', '#9cc3d6', '#c9a24b'];
-        b.mat('glass', '#e4eeec').lathe([[0.055, 0], [0.065, 0.02], [0.065, 0.15], [0.045, 0.17]], { x, y, z: -0.15, segments: 11 }).mat('gold').cylinder(0.048, 0.025, { x, y: y + 0.17, z: -0.15, segments: 11 }).sphere(0.014, { x, y: y + 0.19, z: -0.15, segments: 6 }).mat('food', tones[Math.abs(Math.round(x * 7) + r) % 4]).cylinder(0.06, 0.12, { x, y: y + 0.006, z: -0.15, segments: 10 });
+        b.mat('glass', '#e4eeec').lathe([[0.055, 0], [0.065, 0.02], [0.065, 0.15], [0.045, 0.17]], { x, y, z: -0.15, segments: 8 }).mat('gold').cylinder(0.048, 0.025, { x, y: y + 0.17, z: -0.15, segments: 8 }).sphere(0.014, { x, y: y + 0.19, z: -0.15, segments: 6 }).mat('food', tones[Math.abs(Math.round(x * 7) + r) % 4]).cylinder(0.06, 0.12, { x, y: y + 0.006, z: -0.15, segments: 7 });
       } else for (let k = 0; k < (kind === 1 ? 2 : 1); k++) {
         const bh = kind === 1 ? 0.06 : 0.11, tone = ['#8c2a35', '#f4ead2', '#3d5b48', '#d8b56a'][(kind + r + k) % 4]!;
-        b.at({ x, y: y + k * 0.062, z: -0.15, ry: k * 0.12 }, (c) => c.mat('paper', tone).box(0.17, bh, 0.17).mat('gold').box(0.02, bh + 0.002, 0.172).box(0.172, bh + 0.002, 0.02).torus(0.018, 0.004, { x: 0.016, y: bh, segments: 7 }).torus(0.018, 0.004, { x: -0.016, y: bh, segments: 7 }));
+        b.at({ x, y: y + k * 0.062, z: -0.15, ry: k * 0.12 }, (c) => c.mat('paper', tone).box(0.17, bh, 0.17).mat('gold').box(0.02, bh + 0.002, 0.172).box(0.172, bh + 0.002, 0.02).box(0.05, 0.012, 0.026, { y: bh, ry: 0.6 }));
       }
     }
   }
@@ -121,4 +121,17 @@ export function chandelier(b: B): void {
     c.mat('glass', '#eef4f2').cone(0.012, 0.05, { y: -0.86, z: -0.16, segments: 5 }).sphere(0.012, { y: -0.83, z: -0.32, segments: 5 });
   });
   b.light([0, -0.95, 0], { color: '#ffdcae', intensity: 6, range: 8, when: 'always' });
+}
+
+/** Round marble table with a tower of profiteroles, macaroons in rings and boxes to take away. */
+export function centrepiece(b: B): void {
+  b.mat('iron-black').lathe([[0.3, 0], [0.28, 0.03], [0.06, 0.1], [0.05, 0.6], [0.2, 0.74]], { segments: 16 }).mat('marble', '#efe7da').cylinder(0.55, 0.03, { y: 0.74, segments: 30 }).mat('gold').cylinder(0.552, 0.012, { y: 0.746, segments: 30 });
+  const tones = ['#e58a9c', '#9cc38a', '#f4ead2', '#c9a24b', '#b59ad0'];
+  b.at(0, 0.77, 0, (c) => {
+    c.mat('gold').lathe([[0.12, 0], [0.03, 0.03], [0.025, 0.12], [0.3, 0.14], [0.3, 0.15], [0, 0.15]], { segments: 22 });
+    for (let r = 0; r < 7; r++) c.at(0, 0.15 + r * 0.065, 0, (k) => k.ring(Math.max(1, 15 - r * 2), 0.24 - r * 0.036, (q, i) => q.mat('food', r % 2 ? '#d9a05a' : tones[i % 5]!).sphere(0.036, { segments: 7, squash: 0.85 })));
+    c.mat('food', '#8c2a35').sphere(0.03, { y: 0.6, segments: 8 });
+    c.ring(9, 0.44, (k, i) => k.at({ ry: i * 0.7 }, (q) => q.mat('paper', i % 2 ? '#3d5b48' : '#f4ead2').box(0.12, 0.05, 0.12).mat('gold').box(0.016, 0.052, 0.122).box(0.122, 0.052, 0.016)));
+  });
+  b.collideCylinder(0.55, 1.2);
 }
