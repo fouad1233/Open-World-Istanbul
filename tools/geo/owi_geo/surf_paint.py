@@ -225,13 +225,14 @@ class Paint:
     def _behind_crossing(self, w: int, s: float, g: int):
         """The place of a stop line: before the crossing next to the light, and outside the junction."""
         net, L = self.net, self.net.lines
-        for w1, s1, g1, run in net.ahead(w, s, g, 14.0):
+        got = net.next_junction(w, s, g, 45.0)
+        reach = min(27.0, got[1] + 1.0) if got else 27.0
+        for w1, s1, g1, run in net.ahead(w, s, g, reach):
             for z, width in self.zebra_on.get(w1, ()):
                 d = run + (z - s1) * g1
-                if -5.0 < d < 13.0 and (z - s1) * g1 > -5.0:
+                if -5.0 < d < reach and (z - s1) * g1 > -5.0:
                     back = d - width / 2 - 1.3
                     return net.along(w, s, g, back) if back > 0 else flip(net.along(w, s, -g, -back))
-        got = net.next_junction(w, s, g, 45.0)
         if got:
             arm, d = got
             need = net.cut[arm] + 1.0 - d

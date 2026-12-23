@@ -177,12 +177,14 @@ class Plants:
         self.bar_tree = shapely.STRtree(self.bar_line)
 
     def tile_barriers(self, ground) -> list[tuple[int, float, np.ndarray]]:
-        """Barriers end where a street passes."""
+        """Barriers end where a street passes. Those on the edge of a bridge belong to the bridge."""
         k = np.sort(self.bar_tree.query(ground.tile, predicate="intersects"))
         if not len(k):
             return []
         lines = shapely.clip_by_rect(self.bar_line[k], ground.x0, ground.z0, ground.x0 + TILE, ground.z0 + TILE)
         lines = shapely.difference(lines, shapely.buffer(ground.streets, 0.15, quad_segs=1))
+        if len(ground.above):
+            lines = shapely.difference(lines, shapely.union_all(shapely.buffer(ground._line(ground.above), self.net.half[ground.above] + 1.5, quad_segs=2)))
         out = []
         for i, g in zip(k, lines):
             for p in shapely.get_parts(shapely.line_merge(g) if g.geom_type == "MultiLineString" else g):

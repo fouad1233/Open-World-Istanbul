@@ -149,7 +149,7 @@ def sea_polygons(coast: list[np.ndarray]) -> np.ndarray:
 
 
 class BuiltUp:
-    """Where people live: 32 m cells with a house within about 100 m."""
+    """Where people live: 32 m cells with a house within about 110 m."""
 
     CELL = 32
 
@@ -159,7 +159,7 @@ class BuiltUp:
         iz = ((centres[:, 1] - Z0) // self.CELL).astype(int)
         ok = (ix >= 0) & (ix < nx) & (iz >= 0) & (iz < nz)
         some = np.bincount(iz[ok] * nx + ix[ok], minlength=nx * nz).reshape(nz, nx)
-        self.grid = ndimage.uniform_filter(np.minimum(some, 3).astype(float), 7) > 0.12
+        self.grid = ndimage.uniform_filter(np.minimum(some, 3).astype(float), 7) > 0.015
 
     def tile(self, x0: float, z0: float, size: int) -> np.ndarray:
         n = size // self.CELL

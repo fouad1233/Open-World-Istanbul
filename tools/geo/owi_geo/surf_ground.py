@@ -48,6 +48,7 @@ class Ground:
         net = scene.net
         w = np.sort(scene.road_tree.query(self.frame, predicate="intersects"))
         self.ways = w[net.ground[w]]
+        self.above = w[net.bridge[w]]
         self.fast = w[net.street[w] & ~net.tunnel[w] & (net.cls[w] <= RANK["primary"]) & ((net.cls[w] <= RANK["trunk"]) | net.link[w])]
         self.houses = scene.houses[np.sort(scene.house_tree.query(self.frame))]
         self.built = union(self.houses)
@@ -192,7 +193,7 @@ class Ground:
             middle = union(shapely.buffer(self._line(core), np.minimum(net.half[core] * 0.6, 1.3)))
             add.append((G["island"], opened(shapely.difference(union(get("island")), middle), 0.2)))
         add += [(G["road-cobble"], self.cobble), (G["road"], self.asphalt)]
-        beds = self._beds()
+        beds = self._beds(walkways["plaza"])
         add += beds
         ponds = sc.ponds.poly[sc.ponds.tree.query(self.frame, predicate="intersects")]
         add.append((POND, clip(ponds, *self.view)))
@@ -230,7 +231,8 @@ class Ground:
             rings.append(shapely.difference(p, inner) if p.area > 6000 else p)
         return union(rings)
 
-    def _beds(self) -> list:
+    def _beds(self, walked: list) -> list:
+        """Rail and tram beds. In a pedestrian street the rails lie in the paving and people walk over them."""
         sc = self.scene
         k = np.sort(sc.track_tree.query(self.frame, predicate="intersects"))
         out = []
@@ -238,7 +240,10 @@ class Ground:
             t = k[sc.track_tram[k] == tram]
             if len(t):
                 line = shapely.clip_by_rect(sc.track_line[t], *self.view)
-                out.append((G["tram" if tram else "rail"], closed(union(shapely.buffer(line, 1.7, cap_style="flat", quad_segs=3)), 0.7)))
+                bed = closed(union(shapely.buffer(line, 1.7, cap_style="flat", quad_segs=3)), 0.7)
+                if tram and walked:
+                    bed = opened(shapely.difference(bed, union(walked)), 0.4)
+                out.append((G["tram" if tram else "rail"], bed))
         return out
 
     def _quay(self):
