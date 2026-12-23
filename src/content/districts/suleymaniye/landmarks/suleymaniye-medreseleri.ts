@@ -23,7 +23,7 @@ export default {
     b.at({ x: 71.5, z: -0.5 }, () => primarySchool(b, parts));
     // The street front is one long line: walls close the gaps between the schools.
     for (const [x, w] of [[15, 4.5], [-34, 3.5]] as const) b.mat('limestone').box(w, 4.6, 1, { x, z: -16.4, skip: 'b' }).collideBox(w, 4.6, 1, { x, z: -16.4 });
-    for (const [i, x] of [51, 28, 3.5, -22.5].entries()) if (b.lod < 2) parts.at(b, { x, z: -17.02 }, () => beanShops(b, parts, { signs: SIGNS[i]! }));
+    for (const [i, x] of [51, 28, 3.5, -22.5].entries()) if (b.lod < 2) parts.at(b, { x, z: -17.02 }, () => beanShops(b, parts, { signs: SIGNS[i]!, seat: i * 16 + 1 }));
     parts.flush(b);
   },
 } satisfies LandmarkBuilder;
