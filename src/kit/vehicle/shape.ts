@@ -142,6 +142,9 @@ export class CarBody {
     });
     this.sideGlass = [foot.z(foot.side[0]), foot.z(foot.side[1])];
     this.wall.glassFoot = (z) => foot.xAt(z);
+    // A van gets no more triangles than a hatchback.
+    const coarse = Math.max(1, Math.sqrt((s.length * s.height) / 6.8));
+    for (const surface of [this.wall, this.deck, this.glass, this.roof]) surface.coarse = coarse;
   }
 
   /** z where the body really begins and ends at a height. */

@@ -1,6 +1,6 @@
 /** The inside: seen through the glass and from the driver's seat. */
 import type { ModelBuilderApi, SeatDef, Vec2, Vec3 } from '@contracts';
-import type { Panels } from './body.ts';
+import { carWells, type Panels } from './body.ts';
 import { lerp } from './curve.ts';
 import { cushion, pod, slab } from './forms.ts';
 import { skin } from './surface.ts';
@@ -22,6 +22,8 @@ export interface CabinLook {
   seat?: string;
   seatMaterial?: 'fabric' | 'leather';
   carpet?: string;
+  /** Roof lining and pillars. */
+  lining?: string;
   /** `classic` = flat dashboard with round clocks, `modern` = hood and centre screen, `race` = bare. */
   style?: 'classic' | 'modern' | 'race';
   wheelStyle?: 'three' | 'two' | 'race';
@@ -34,7 +36,8 @@ export interface CabinLook {
 export function cabinPlan(car: CarBody, rows: 1 | 2 | 3 = 2, kind: 'bucket' | 'sport' = 'bucket'): CabinPlan {
   const s = car.shape, c = s.cabin;
   const z0 = lerp(c.header, c.roofEnd, 0.02) + (kind === 'sport' ? 0.3 : 0.4);
-  const height = (z: number, head: number): number => car.roof.height(0.36, z + 0.14) - head;
+  // Under a high roof people sit at the height the windows ask for.
+  const height = (z: number, head: number): number => Math.min(car.roof.height(0.36, z + 0.14) - head, car.deck.height(s.width / 2, z) - 0.2);
   const first = { z: z0, y: height(z0, kind === 'sport' ? 0.86 : 0.97), seats: 2, kind };
   const list: Array<CabinPlan['rows'][number]> = [first];
   for (let i = 1; i < rows; i++) {
@@ -76,9 +79,9 @@ export function cabin(b: ModelBuilderApi, p: Panels, plan: CabinPlan, look: Cabi
   b.box(half * 2, 0.45, 0.03, { y: floor, z: front + 0.05 });
   b.box(0.2, 0.09, back - front - 0.1, { y: floor + 0.01, z: (front + back) / 2, bevel: 0.04 });
   b.at({ y: floor, z: back }, (c) => c.box(half * 2, plan.rows[plan.rows.length - 1]!.y - floor + 0.1, 0.02));
-  if (!p.plan.open) lining(b, p);
+  if (!p.plan.open) lining(b, p, look.lining ?? '#b3afa5');
   dashboard(b, p, plan, look, style, dash);
-  steeringWheel(b, plan, look.wheelStyle ?? 'three');
+  steeringWheel(b, p, plan, look.wheelStyle ?? 'three');
   pedals(b, plan, floor);
 
   for (const row of plan.rows) {
@@ -94,14 +97,21 @@ export function cabin(b: ModelBuilderApi, p: Panels, plan: CabinPlan, look: Cabi
   }
 }
 
-function lining(b: ModelBuilderApi, p: Panels): void {
+function lining(b: ModelBuilderApi, p: Panels, color: string): void {
   const { car } = p, g = car.glass;
   b.mirrorX((c) => {
-    c.mat('fabric', '#b9b5ab').ao(0.75);
+    c.mat('fabric', color).ao(0.75);
     skin(c, car.roof, p.roofRim(), { offset: -0.035, inside: true, step: 0.3 });
-    c.mat('plastic', '#a5a198');
+    c.mat('plastic', color).ao(0.68);
     skin(c, g, [[0, g.vEdge * 0.94], [g.plan.length, g.vEdge * 0.94], [g.plan.length, g.vRim], [0, g.vRim]], { offset: -0.03, inside: true, step: 0.25 });
     skin(c, g, [[p.screenU, 0], [p.glassFrontU, 0], [p.glassFrontU, g.vEdge], [p.screenU, g.vEdge]], { offset: -0.03, inside: true, step: 0.25 });
+    if (p.plan.rear === 'hatch') {
+      // Panels behind the last door and boxes over the rear wheels.
+      const { wall } = car, last = p.plan.doors[p.plan.doors.length - 1] ?? 0, u0 = wall.side(last + 0.03, 0.8)[0], u1 = Math.min(p.sideU[1], wall.plan.side[1]);
+      skin(c, wall, [[u0, wall.vEdge * 0.18], [u1, wall.vEdge * 0.18], [u1, wall.vBelt], [u0, wall.vBelt]], { offset: -0.055, inside: true, step: 0.4 });
+      const { z, r, R, inner } = carWells(car)[1], wide = car.shape.width / 2 - 0.05 - inner;
+      c.box(wide, r + R + 0.02, R * 2 + 0.06, { x: inner - 0.01 + wide / 2, z, skip: 'rb' });
+    }
     const end = g.side(p.plan.glassEnd[0], 0)[0], top = g.side(p.plan.glassEnd[1], 9)[0];
     if (end < p.backlightU) skin(c, g, [[end - 0.02, 0], [p.backlightU, 0], [p.backlightU, g.vEdge], [Math.min(top, p.backlightU - 0.05), g.vEdge]], { offset: -0.035, inside: true, step: 0.25 });
   });
@@ -229,9 +239,10 @@ function mirrorInside(b: ModelBuilderApi, p: Panels): void {
 }
 
 /** Steering wheel as node `steering`: turn it with `rotation.z` in its own tilted frame. */
-export function steeringWheel(b: ModelBuilderApi, plan: CabinPlan, style: 'three' | 'two' | 'race'): void {
+export function steeringWheel(b: ModelBuilderApi, p: Panels, plan: CabinPlan, style: 'three' | 'two' | 'race'): void {
   const first = plan.rows[0]!, r = plan.wheel.radius;
-  const y = first.y + 0.33, z = first.z - 0.43;
+  // Low enough to see the instruments over its rim.
+  const y = Math.min(first.y + 0.33, p.car.deck.height(0, p.car.shape.cabin.cowl) - 0.12), z = first.z - 0.43;
   b.at({ x: -plan.seatX, y, z, rx: -plan.wheel.tilt }, (c) => {
     c.mat('black').ao(0.7).at({ rx: -Math.PI / 2 }, (d) => d.cylinder(0.035, 0.24, { segments: 10 }));
     c.mat('plastic', '#1a1b1d').tube([[-0.03, 0.02, -0.05], [-0.2, 0.045, -0.045]], 0.009, { segments: 5 }).tube([[0.03, 0.02, -0.05], [0.2, 0.045, -0.045]], 0.009, { segments: 5 });

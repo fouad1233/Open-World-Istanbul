@@ -38,7 +38,7 @@ function wheelFlat(b: ModelBuilderApi, { radius: R, width: w }: WheelSize, look:
     b.mat('metal-painted', color).lathe([[r, h * 0.98], [r * 0.9, h * 0.6], [0, h * 0.75]], { segments: 20, caps: false });
     return;
   }
-  const seg = 36;
+  const seg = 32;
   b.mat('rubber').lathe([[r, -h * 0.84], [R * 0.955, -h * 0.96], [R, -h * 0.74], [R, h * 0.72], [R * 0.965, h * 0.9], [(R + r) / 2 + 0.01, h], [r + 0.012, h * 0.95], [r + 0.002, h * 0.87]], { segments: seg, caps: false });
   if (look.band) b.mat('white', look.band).lathe([[r + (R - r) * 0.62, h * 0.985], [r + (R - r) * 0.42, h * 1.012]], { segments: seg, caps: false });
   // The barrel runs from the lip down into the wheel and looks at the axle.
@@ -77,6 +77,9 @@ function hub(b: ModelBuilderApi, r: number, y: number, bolts = 5, cap = 0.03): v
   if (bolts) b.mat('steel').ring(bolts, (r + cap) / 2 + 0.002, (c) => c.cylinder(0.0085, 0.008, { y: y - 0.004, segments: 6 }));
 }
 
+/** Flat dark hole. */
+const spot = (b: ModelBuilderApi, r: number, y: number): void => void b.lathe([[r, y], [0, y]], { segments: 7, caps: false });
+
 const RIMS: Record<RimStyle, (b: ModelBuilderApi, r: number, h: number, color: string) => void> = {
   five: (b, r, h) => {
     b.ring(5, 0, (c) => spoke(c, [0.05, h * 0.62, 0], [r, h * 0.8, 0], 0.07, 0.062, 0.05, 0.006));
@@ -113,7 +116,7 @@ const RIMS: Record<RimStyle, (b: ModelBuilderApi, r: number, h: number, color: s
   star: (b, r, h) => {
     // Deep dish: a five-pointed star far inside a wide lip.
     b.ring(5, 0, (c) => spoke(c, [0.045, h * 0.2, 0], [r * 0.86, h * 0.26, 0], 0.095, 0.04, 0.05, 0.01));
-    b.lathe([[r, h * 0.78], [r * 0.87, h * 0.26], [r * 0.83, h * 0.24]], { segments: 30, caps: false });
+    b.lathe([[r, h * 0.78], [r * 0.87, h * 0.26], [r * 0.83, h * 0.24]], { segments: 26, caps: false });
     hub(b, 0.07, h * 0.28);
   },
   split: (b, r, h) => {
@@ -125,13 +128,13 @@ const RIMS: Record<RimStyle, (b: ModelBuilderApi, r: number, h: number, color: s
     hub(b, 0.066, h * 0.66);
   },
   aero: (b, r, h) => {
-    b.lathe([[r, h * 0.8], [r * 0.6, h * 0.9], [0.05, h * 0.86], [0, h * 0.86]], { segments: 30, caps: false });
+    b.lathe([[r, h * 0.8], [r * 0.6, h * 0.9], [0.05, h * 0.86], [0, h * 0.86]], { segments: 26, caps: false });
     b.mat('black').ring(5, 0, (c) => c.quad([-0.052, h * 0.86, -r * 0.93], [-0.012, h * 0.915, -r * 0.4], [0.03, h * 0.91, -r * 0.42], [0.062, h * 0.86, -r * 0.93]));
     b.mat('chrome').cylinder(0.026, 0.004, { y: h * 0.86, segments: 14 });
   },
   steel: (b, r, h, color) => {
-    b.lathe([[r, h * 0.55], [r * 0.86, h * 0.3], [r * 0.66, h * 0.36], [r * 0.5, h * 0.62], [r * 0.32, h * 0.6], [r * 0.3, h * 0.42], [0, h * 0.42]], { segments: 30, caps: false });
-    b.mat('black').ring(10, r * 0.75, (c) => c.cylinder(0.017, 0.004, { y: h * 0.33, segments: 8 }));
+    b.lathe([[r, h * 0.55], [r * 0.86, h * 0.3], [r * 0.66, h * 0.36], [r * 0.5, h * 0.62], [r * 0.32, h * 0.6], [r * 0.3, h * 0.42], [0, h * 0.42]], { segments: 26, caps: false });
+    b.mat('black').ring(10, r * 0.75, (c) => spot(c, 0.017, h * 0.35));
     b.mat('steel').ring(5, r * 0.4, (c) => c.cylinder(0.011, 0.014, { y: h * 0.6, segments: 6 }));
     b.mat('metal-painted', color).cylinder(0.034, 0.03, { y: h * 0.4, segments: 14 });
   },
@@ -142,9 +145,9 @@ const RIMS: Record<RimStyle, (b: ModelBuilderApi, r: number, h: number, color: s
     b.mat('chrome').cylinder(0.024, 0.004, { y: h * 0.985, segments: 14 });
   },
   classic: (b, r, h, color) => {
-    b.mat('metal-painted', color).lathe([[r, h * 0.72], [r * 0.88, h * 0.42], [r * 0.62, h * 0.52]], { segments: 30, caps: false });
+    b.mat('metal-painted', color).lathe([[r, h * 0.72], [r * 0.88, h * 0.42], [r * 0.62, h * 0.52]], { segments: 26, caps: false });
     b.mat('chrome').lathe([[r * 0.66, h * 0.5], [r * 0.6, h * 0.66], [r * 0.42, h * 0.8], [r * 0.18, h * 0.88], [0, h * 0.9]], { segments: 24, caps: false });
-    b.lathe([[r + 0.004, h * 0.9], [r - 0.006, h * 0.97], [r * 0.9, h * 0.78]], { segments: 30, caps: false });
+    b.lathe([[r + 0.004, h * 0.9], [r - 0.006, h * 0.97], [r * 0.9, h * 0.78]], { segments: 26, caps: false });
   },
   wire: (b, r, h) => {
     b.mat('chrome').ring(24, 0, (c, i) => {
@@ -155,15 +158,15 @@ const RIMS: Record<RimStyle, (b: ModelBuilderApi, r: number, h: number, color: s
     b.ring(2, 0, (c) => c.box(0.022, 0.014, 0.075, { y: h, z: -0.034 }));
   },
   truck: (b, r, h, color) => {
-    b.lathe([[r, h * 0.6], [r * 0.9, h * 0.1], [r * 0.6, h * 0.05], [r * 0.52, h * 0.5], [r * 0.36, h * 0.52], [r * 0.34, h * 0.75], [r * 0.26, h * 0.85], [0, h * 0.86]], { segments: 30, caps: false });
-    b.mat('black').ring(10, r * 0.75, (c) => c.cylinder(0.022, 0.004, { y: h * 0.06, segments: 8 }));
+    b.lathe([[r, h * 0.6], [r * 0.9, h * 0.1], [r * 0.6, h * 0.05], [r * 0.52, h * 0.5], [r * 0.36, h * 0.52], [r * 0.34, h * 0.75], [r * 0.26, h * 0.85], [0, h * 0.86]], { segments: 26, caps: false });
+    b.mat('black').ring(10, r * 0.75, (c) => spot(c, 0.022, h * 0.1));
     b.mat('steel').ring(10, r * 0.44, (c) => c.cylinder(0.014, 0.022, { y: h * 0.5, segments: 6 }));
     b.mat('metal-painted', color);
   },
   dish: (b, r, h, color) => {
     // Rear wheel of a lorry: the disc lies deep inside.
     b.lathe([[r, h * 0.7], [r * 0.93, -h * 0.2], [r * 0.8, -h * 0.55], [r * 0.5, -h * 0.4], [r * 0.46, h * 0.1], [r * 0.4, h * 0.5], [r * 0.28, h * 0.62], [0, h * 0.64]], { segments: 28, caps: false });
-    b.mat('black').ring(10, r * 0.66, (c) => c.cylinder(0.024, 0.004, { y: -h * 0.47, segments: 8 }));
+    b.mat('black').ring(10, r * 0.66, (c) => spot(c, 0.024, -h * 0.44));
     b.mat('steel').ring(10, r * 0.43, (c) => c.cylinder(0.014, 0.022, { y: h * 0.3, segments: 6 }));
     b.mat('metal-painted', color);
   },

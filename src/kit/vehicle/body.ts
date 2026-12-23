@@ -1,7 +1,7 @@
 /** Sheet metal: the fixed skins with their openings, wheel arches and underside. */
 import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
 import { clamp, densify, lerp, rounded, thin } from './curve.ts';
-import { clipHalf, clipLine, cutRegion, type Region } from './region.ts';
+import { clipHalf, clipLine, clipRect, cutRegion, type Region } from './region.ts';
 import type { CarBody, WheelSize } from './shape.ts';
 import type { BodyWall } from './shell.ts';
 import { bead, gridStep, holeEdge, skin, type Surface } from './surface.ts';
@@ -25,6 +25,8 @@ export interface PanelPlan {
   glassEnd: Vec2;
   /** Height fractions of the side glass. */
   glassBand: Vec2;
+  /** z of black strips that divide the glass behind the last door. */
+  glassSplits: readonly number[];
   /** Material of window frames and of the centre pillar. */
   frame: string;
   pillar: string;
@@ -344,6 +346,11 @@ export function bodyPanels(b: ModelBuilderApi, p: Panels, openings: readonly Ope
     // At the horizon the panes are plain shapes laid on the closed shell.
     const inlay = near ? -0.0045 : far ? 0.012 : 0;
     for (const pane of [...screens, ...fixedPanes]) skin(c, glass, far ? thin(pane, 0.03) : pane, { offset: inlay, step: 0.16 });
+    if (!far && panes.quarter && !plan.open) for (const z of plan.glassSplits) {
+      const u = glass.uFoot(z);
+      c.mat('black').ao(1);
+      skin(c, glass, clipRect(panes.quarter, u - 0.045, u + 0.045, 0, 9), { offset: 0.002, step: 0.2 });
+    }
     if (!near) return;
 
     c.mat('black').ao(0.5);

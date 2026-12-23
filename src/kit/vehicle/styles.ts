@@ -130,7 +130,7 @@ export const vanShape = (size: CarSize, tune?: CarTune): CarShape => {
   const over = size.length - size.frontOverhang - size.wheelbase, H = size.height, W = size.width, low = size.clearance ?? 0.24;
   const sill = 1.08 / H;
   return draw({ clearance: 0.24, ...size }, {
-    bonnet: [sill * 0.8, sill * 0.88, sill * 0.98, sill * 1.06], boot: [sill * 1.02, sill * 1.01], belt: [sill * 0.76, sill * 0.93, sill, sill, sill], screen: [0.02, 0.78], rear: [over - 0.12, over - 0.045], roof: [0.93, 1, 0.985], peak: 0.45, roofWidth: [0.38, 0.415, 0.4], taper: [0.92, 0.975],
+    bonnet: [sill * 0.92, sill * 0.98, sill * 1.04, sill * 1.09], boot: [sill * 1.02, sill * 1.01], belt: [sill * 0.87, sill * 0.97, sill, sill, sill], screen: [0.02, 0.78], rear: [over - 0.12, over - 0.045], roof: [0.93, 1, 0.985], peak: 0.45, roofWidth: [0.38, 0.415, 0.4], taper: [0.92, 0.975],
   }, {
     tuck: 0.04, archGap: 0.05, flare: [0.014, 0.012], noseBow: 0.24, noseCorner: 0.32, tailBow: 0.03, tailCorner: 0.09, crown: 0.7, shoulder: [0.02, 0.05, 0.02],
     flank: [[0, 0.05], [0.12, 0.02], [0.3, 0.008, 'corner'], [0.5, 0.012], [0.75, 0, 'corner'], [1, 0.012]],

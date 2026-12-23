@@ -1,0 +1,16 @@
+{
+  "id": "dolmus",
+  "make": "Kervan",
+  "model": "Hat 8+1",
+  "kind": "car",
+  "class": "minibus",
+  "description": {
+    "tr": "Dolmadan kalkmaz. Para elden ele uzatılır, üstü aynı yoldan geri gelir; inecek var denince her yer duraktır.",
+    "en": "Leaves when full. Fares travel forward hand to hand and the change comes back the same way; say the word and anywhere is a stop."
+  },
+  "price": 2100000,
+  "traffic": 0.35,
+  "colors": ["#f2b200"],
+  "dimensions": { "length": 5.65, "width": 2.0, "height": 2.4 },
+  "tags": ["taxi", "city", "public-transport"]
+}

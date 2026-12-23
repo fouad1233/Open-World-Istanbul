@@ -7,6 +7,7 @@ import { bonnet, boot, doors, type HandleStyle } from './doors.ts';
 import { badge, bumperSeams, grille, grilleLoop, plateOn, type BadgeShape, type GrilleShape } from './face.ts';
 import { headlamps, taillamps, wrapLoop, type LampShape, type WrapPoint } from './lamps.ts';
 import { plateNumber } from './lettering.ts';
+import { scoop, scoopLoop, type Scoop } from './race.ts';
 import { CarBody, type CarShape } from './shape.ts';
 import { onSurface } from './surface.ts';
 import { wheels, type WheelLook } from './wheels.ts';
@@ -22,6 +23,8 @@ export interface CarSpec {
   head: readonly LampShape[];
   tail: readonly LampShape[];
   grilles?: readonly GrilleShape[];
+  /** Scoops and vents in the flanks. */
+  scoops?: readonly Scoop[];
   /** Where the bumper seams meet the lamps, as `[a, y]`; null = none. */
   seams?: { front?: readonly WrapPoint[] | null; rear?: readonly WrapPoint[] | null };
   mirror?: MirrorStyle;
@@ -61,7 +64,7 @@ export function panelPlan(car: CarBody, change: Partial<PanelPlan> = {}, doorsPe
   return {
     doors: doorsPerSide === 0 ? [] : doorsPerSide === 1 ? [first, last] : [first, (first + last) / 2 + 0.12, last],
     rear: 'boot', bonnetWidth: s.width * 0.41, bootWidth: s.width * (long ? 0.36 : 0.335), bootSill: s.height * 0.42,
-    doorLean: -0.3, glassEnd: long ? [c.roofEnd + 0.14, c.roofEnd - 0.14] : [last + 0.24, last - 0.35], glassBand: [0.06, 0.89],
+    doorLean: -0.3, glassEnd: long ? [c.roofEnd + 0.14, c.roofEnd - 0.14] : [last + 0.24, last - 0.35], glassBand: [0.06, 0.89], glassSplits: [],
     frame: 'paint', pillar: 'black', glassTrim: null, cladding: ['black', 0], archTrim: ['black', 0], roof: 'paint', trim: '#4a4844',
     pillars: [0.085, 0.16], frameless: false, open: false, ...change,
   };
@@ -73,10 +76,11 @@ export function car(b: ModelBuilderApi, spec: CarSpec, opts: { plate?: string } 
   const S = body.wall.plan.length;
   const grilles = spec.grilles ?? [];
   const openings = b.detail ? [
-    ...spec.head.map((l) => wrapLoop(p, 'nose', l.shape, l.round)), ...spec.tail.map((l) => wrapLoop(p, 'tail', l.shape, l.round)), ...grilles.map((g) => grilleLoop(p, g)),
+    ...spec.head.map((l) => wrapLoop(p, 'nose', l.shape, l.round)), ...spec.tail.map((l) => wrapLoop(p, 'tail', l.shape, l.round)), ...grilles.map((g) => grilleLoop(p, g)), ...(spec.scoops ?? []).map((q) => scoopLoop(p, q)),
   ] : [];
   bodyPanels(b, p, openings);
   for (const g of grilles) grille(b, p, g);
+  for (const q of spec.scoops ?? []) scoop(b, p, q);
   for (const l of spec.head) headlamps(b, p, l);
   for (const l of spec.tail) taillamps(b, p, l, 'body');
   const plates = spec.plates ?? {}, number = opts.plate ?? plateNumber(b, { series: plates.series });

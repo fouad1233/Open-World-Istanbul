@@ -24,6 +24,8 @@ export class Lid implements Surface {
   readonly range: { u: Vec2; v: Vec2 };
   readonly creases: { u: number[]; v: number[] };
   readonly height: Height;
+  /** Large bodies are drawn with a wider grid. */
+  coarse = 1;
 
   constructor(height: Height, x: Vec2, z: Vec2, creases: { x?: readonly number[]; z?: readonly number[] } = {}) {
     this.height = height;
@@ -35,7 +37,8 @@ export class Lid implements Surface {
     return [x, this.height(x, z), z];
   }
 
-  lines(step: number): { u: number[]; v: number[] } {
+  lines(size: number): { u: number[]; v: number[] } {
+    const step = size * this.coarse;
     return { u: spread(this.range.u, step * 1.15, this.creases.u), v: spread(this.range.v, step * 1.3, this.creases.v) };
   }
 }
@@ -78,6 +81,7 @@ export abstract class Wall<C extends Column = Column> implements Surface {
   protected abstract createColumn(u: number): C;
   protected abstract wallAt(c: C, f: number): Vec3;
   readonly #columns = new Map<number, C>();
+  coarse = 1;
 
   protected constructor(plan: PlanCurve, lid: Height, scale: number, turn: number) {
     this.plan = plan;
@@ -149,10 +153,10 @@ export abstract class Wall<C extends Column = Column> implements Surface {
     return Math.min(this.vRim, this.vEdge + ((f - this.turn) / (1 - this.turn)) * (this.vRim - this.vEdge));
   }
 
-  lines(step: number): { u: number[]; v: number[] } {
-    const far = step > 0.6;
+  lines(size: number): { u: number[]; v: number[] } {
+    const far = size > 0.6, step = size * this.coarse;
     const v = spread([0, this.vEdge], step * 0.85, far ? [] : this.creases.v);
-    const n = step < 0.2 ? 4 : far ? 1 : 2;
+    const n = size < 0.2 ? 4 : far ? 1 : 2;
     for (let k = 1; k <= n; k++) v.push(lerp(this.vEdge, this.vRim, k / n));
     return { u: this.plan.lines(step), v };
   }

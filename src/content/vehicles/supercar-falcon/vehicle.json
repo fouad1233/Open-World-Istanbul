@@ -1,0 +1,16 @@
+{
+  "id": "supercar-falcon",
+  "make": "Zıpkın",
+  "model": "Şahin V10",
+  "kind": "car",
+  "class": "super",
+  "description": {
+    "tr": "Bağdat Caddesi'nde birinci viteste gezmek için 620 beygir. Kasislerden çapraz geçilir.",
+    "en": "620 horsepower for cruising Bağdat Avenue in first gear. Speed bumps are taken diagonally."
+  },
+  "price": 28500000,
+  "traffic": 0.01,
+  "colors": ["#c8102e", "#f07c12", "#f2c60c", "#16181b", "#e9ebec", "#1f5bb5", "#3f8f3a"],
+  "dimensions": { "length": 4.52, "width": 1.98, "height": 1.17 },
+  "tags": ["fast", "luxury"]
+}

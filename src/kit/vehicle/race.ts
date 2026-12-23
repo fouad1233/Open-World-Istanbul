@@ -1,11 +1,11 @@
 /** Parts for fast cars: wings, splitters, diffusers, vents, roll cages, stripes and start numbers. */
 import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
 import type { Panels } from './body.ts';
-import { lerp } from './curve.ts';
+import { clamp, densify, lerp, rounded } from './curve.ts';
 import { slab } from './forms.ts';
 import { lettering, letteringWidth } from './lettering.ts';
 import { clipRect } from './region.ts';
-import { bead, normalAt, skin } from './surface.ts';
+import { bead, holeEdge, normalAt, skin } from './surface.ts';
 
 /** Wing section (z, y) with its trailing edge raised; chord along +z. */
 const aerofoil = (chord: number, camber: number): Vec2[] => [[0, 0], [0.04, -0.035], [0.3, -0.07], [0.7, -0.02], [1, 0.05], [0.99, 0.062], [0.68, 0.03], [0.32, 0.01], [0.08, 0.03]].map(([z, y]) => [z! * chord, (y! + camber * (z! ** 2)) * chord] as Vec2);
@@ -32,7 +32,7 @@ export function rearWing(b: ModelBuilderApi, p: Panels, z: number, width: number
     if (opts.double && b.lod === 0) c.at({ y: chord * 0.2, z: chord * 0.92, rx: -0.45 }, (d) => slab(d, aerofoil(chord * 0.4, 0.1), width));
     if (b.lod === 2) return;
     c.mat(opts.plates ?? material);
-    c.mirrorX((d) => d.at({ x: width / 2 }, (e) => slab(e, [[-0.03, -0.09], [chord * 1.15, -0.05], [chord * 1.22, 0.13], [chord * 0.5, 0.13], [-0.03, 0.06]], 0.012)));
+    c.mirrorX((d) => d.at({ x: width / 2 }, (e) => slab(e, [[-0.02, -0.07], [chord * 1.06, -0.05], [chord * 1.12, 0.075], [chord * 0.6, 0.075], [-0.02, 0.03]], 0.012)));
   });
   if (b.lod === 2 || opts.strut === 'ends') return;
   const x = width * 0.3, foot = z + (opts.strut === 'swan' ? -0.1 : 0.04), low = deck.height(x, Math.min(foot, p.car.shape.length / 2 - 0.08)) - 0.02;
@@ -118,16 +118,46 @@ export function halo(b: ModelBuilderApi, tint = '#1b1c1e'): void {
   b.tube([[0, 0.07, -0.41], [0, -0.08, -0.56], [0, -0.26, -0.68]], 0.024, { segments: 7 });
 }
 
-/** Air scoop or vent on the flank: a recess that opens towards the front. Loop in the side view `[z, y]`. */
-export function sideScoop(b: ModelBuilderApi, p: Panels, outline: readonly Vec2[], depth = 0.05, edge = 'carbon'): Vec2[] {
-  const { wall } = p.car, loop = outline.map(([z, y]) => wall.side(z, y));
-  if (b.lod < 2) b.mirrorX((c) => {
-    c.mat('black').ao(0.4);
-    const us = loop.map((q) => q[0]), u0 = Math.min(...us), u1 = Math.max(...us);
-    skin(c, wall, loop, { offset: b.detail ? (u) => -depth * ((u - u0) / (u1 - u0)) - 0.002 : 0.004, step: 0.15 });
-    if (!b.detail) return;
-    c.mat(edge).ao(1);
-    bead(c, wall, loop, [[-0.012, 0.001], [-0.006, 0.008], [0.002, 0.004], [0.004, -depth]]);
+/** Air scoop on the flank: outline in the side view `[z, y]`. */
+export interface Scoop {
+  outline: readonly Vec2[];
+  depth?: number;
+  edge?: string;
+  /** Deep end at the front (`rear` = air leaves there, as behind front wheels) or at the back. */
+  opens?: 'front' | 'rear';
+}
+
+/** Outline of a scoop in wall coordinates; cut it out of the body before drawing. */
+export const scoopLoop = (p: Panels, s: Scoop): Vec2[] => densify(rounded(s.outline.map(([z, y]) => p.car.wall.side(z, y)), 0.015, { steps: 3 }), 0.12);
+
+/** Air scoop or vent on both flanks: a ramp that leads into a dark opening. */
+export function scoop(b: ModelBuilderApi, p: Panels, s: Scoop): void {
+  if (b.lod === 2) return;
+  const { wall } = p.car, loop = scoopLoop(p, s), depth = s.depth ?? 0.08, us = loop.map((q) => q[0]), u0 = Math.min(...us), u1 = Math.max(...us);
+  b.mirrorX((c) => {
+    if (!b.detail) {
+      skin(c.mat('black'), wall, loop, { offset: 0.004 });
+      return;
+    }
+    const deep = (u: number): number => ((s.opens === 'rear' ? u1 - u : u - u0) / (u1 - u0)) * depth;
+    c.mat('black').ao(0.5);
+    skin(c, wall, loop, { offset: (u) => -deep(u) - 0.001, step: 0.12 });
+    holeEdge(c, wall, loop, depth);
+    c.mat(s.edge ?? 'carbon').ao(1);
+    bead(c, wall, loop, [[-0.01, 0.001], [-0.005, 0.006], [0.002, 0.003], [0.003, -0.01]]);
   });
-  return loop;
+}
+
+/** Black slats over the rear window of a mid-engined car. */
+export function louvres(b: ModelBuilderApi, p: Panels, count = 5, width = 0.42): void {
+  if (!b.detail) return;
+  const { glass: g } = p.car;
+  b.mirrorX((c) => {
+    c.mat('black').ao(0.8);
+    for (let i = 0; i < count; i++) {
+      const f = lerp(0.14, 0.86, (i + 0.5) / count), at = (x: number, df: number): Vec2 => g.backlight(x, f + df);
+      const half = 0.33 / count, strip = [at(0, -half), at(0, half), at(width, half), at(width, -half)];
+      skin(c, g, densify(strip, 0.12), { offset: (_, v) => 0.042 - 0.032 * clamp((v / g.vEdge - (f - half)) / (2 * half), 0, 1), step: 0.2 });
+    }
+  });
 }
