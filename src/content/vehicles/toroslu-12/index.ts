@@ -25,12 +25,14 @@ const shape = classicShape({ length: 4.23, width: 1.62, height: 1.43, wheelbase:
 /** Bumper that stands off the body and ends in front of the wheel arch; the strips of the kit lie flat. */
 function bumper(b: ModelBuilderApi, p: Panels, end: 'nose' | 'tail', y: number, height: number, depth: number, reach: number): void {
   if (b.lod === 2) return;
-  const { wall } = p.car, n = b.lod === 0 ? 22 : 6, h = height / 2;
-  const line = Array.from({ length: n + 1 }, (_, i): Vec2 => wall[end]((reach * i) / n, y));
+  const { wall } = p.car, h = height / 2, u0 = wall[end](0, y)[0];
+  // Few points along the straight, many around the corner.
+  const bends = wall.lines(b.lod === 0 ? 0.2 : 0.5).u.map((u) => Math.abs(u - u0)).filter((a) => a > 0.02 && a < reach - 0.02).sort((a, c) => a - c);
+  const line = [0, ...bends, reach].map((a): Vec2 => wall[end](a, y));
   b.mirrorX((c) => {
     ink(c, PLASTIC).ao(1);
     bead(c, wall, line, [[-h, -0.02], [-h, depth * 0.7], [-h * 0.5, depth], [h * 0.5, depth], [h, depth * 0.6], [h, -0.02]], { closed: false });
-    onSurface(c, wall, ...line[n]!, (d) => d.box(0.02, height, depth * 0.9, { y: -h, z: -depth * 0.45 }));
+    onSurface(c, wall, ...line.at(-1)!, (d) => d.box(0.02, height, depth * 0.9, { y: -h, z: -depth * 0.45 }));
     if (end === 'nose') onSurface(c, wall, ...wall.nose(0.55, y), (d) => d.mat('indicator', '#d9812a').box(0.17, 0.05, 0.014, { y: -0.025, z: -depth, bevel: 0.004 }));
   });
 }

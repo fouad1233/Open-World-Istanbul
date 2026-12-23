@@ -24,12 +24,14 @@ const circle = (a: number, y: number, r: number): WrapPoint[] => Array.from({ le
 /** Chrome blade that stands off the body, with two overriders. */
 function bumper(b: ModelBuilderApi, p: Panels, end: 'nose' | 'tail', y: number, reach: number): void {
   if (b.lod === 2) return;
-  const { wall } = p.car, n = b.lod === 0 ? 22 : 6, h = 0.05, depth = 0.065;
-  const line = Array.from({ length: n + 1 }, (_, i): Vec2 => wall[end]((reach * i) / n, y));
+  const { wall } = p.car, h = 0.05, depth = 0.065, u0 = wall[end](0, y)[0];
+  // Few points along the straight, many around the corner.
+  const bends = wall.lines(b.lod === 0 ? 0.2 : 0.5).u.map((u) => Math.abs(u - u0)).filter((a) => a > 0.02 && a < reach - 0.02).sort((a, c) => a - c);
+  const line = [0, ...bends, reach].map((a): Vec2 => wall[end](a, y));
   b.mirrorX((c) => {
     c.mat('chrome').ao(1);
     bead(c, wall, line, [[-h, 0.02], [-h, depth * 0.55], [-h * 0.6, depth * 0.95], [0, depth], [h * 0.6, depth * 0.95], [h, depth * 0.55], [h, 0.02]], { closed: false });
-    onSurface(c, wall, ...line[n]!, (d) => d.box(0.018, h * 2, depth * 0.8, { y: -h, z: -depth * 0.4, bevel: 0.006 }));
+    onSurface(c, wall, ...line.at(-1)!, (d) => d.box(0.018, h * 2, depth * 0.8, { y: -h, z: -depth * 0.4, bevel: 0.006 }));
     onSurface(c, wall, ...wall[end](0.36, y), (d) => {
       d.mat('chrome').box(0.055, 0.17, 0.05, { y: -0.075, z: -depth - 0.012, bevel: 0.016 });
       if (b.detail) d.mat('rubber').box(0.03, 0.13, 0.012, { y: -0.055, z: -depth - 0.042, bevel: 0.004 });

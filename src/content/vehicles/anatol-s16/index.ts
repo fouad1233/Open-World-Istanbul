@@ -15,7 +15,8 @@ const shape = coupeShape({ length: 3.94, width: 1.64, height: 1.28, wheelbase: 2
   nose: [[0.19, 0.16], [0.3, 0.06], [0.44, 0.01], [0.6, 0.0], [0.665, 0.02]],
   tail: [[0.24, 0.14], [0.36, 0.05], [0.5, 0.03], [0.7, 0.025], [0.865, 0]],
   cabin: {
-    cowl: -0.56, header: 0.0, roofEnd: 0.72, heel: 1.72, roofDrop: 0.045, roofWidth: [[-0.08, 0.5], [0.3, 0.525], [0.72, 0.5]],
+    // Never exactly 0: PlanCurve takes a line that starts at 0 for an x coordinate and bends the rear of the roof.
+    cowl: -0.56, header: 0.01, roofEnd: 0.72, heel: 1.72, roofDrop: 0.045, roofWidth: [[-0.08, 0.5], [0.3, 0.525], [0.72, 0.5]],
     roof: [[-0.08, 1.225], [0.12, 1.265], [0.35, 1.28], [0.6, 1.262], [0.75, 1.225]],
     screenBow: [0.17, 0.11], screenCorner: [0.12, 0.1], heelBow: [0.1, 0.08], heelCorner: [0.17, 0.14], bulge: [0.02, 0.02, 0.03], shoulder: [0.06, 0.05, 0.06],
   },

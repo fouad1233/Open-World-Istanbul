@@ -34,9 +34,18 @@ function lower(s: CarShape, d: number): CarShape {
 
 const shape = lower(standard, DROP);
 
+/** Small square door mirror in body colour; for the front doors. */
+function squareMirror(b: ModelBuilderApi, p: Panels): void {
+  const [x, y, z] = p.car.glass.at(p.glassFrontU + 0.06, 0.01);
+  b.at(x, y, z + 0.02, (c) => {
+    c.mat('black').ao(1).tube([[-0.02, 0.015, 0], [0.075, 0.05, -0.01]], 0.013, { segments: 5 });
+    c.at({ x: 0.125, y: 0.018, ry: -0.12 }, (d) => d.mat('paint').box(0.155, 0.1, 0.05, { bevel: 0.016 }).mat('chrome').box(0.13, 0.076, 0.004, { y: 0.012, z: 0.026 }));
+  });
+}
+
 /** Rear bench a little further forward than the kit puts it, clear of the upright rear window. */
 const seating = ((): CabinPlan => {
-  const plan = cabinPlan(carBody(shape), 2, 'sport'), [front, rear] = plan.rows;
+  const plan = cabinPlan(carBody(shape)), [front, rear] = plan.rows;
   return { ...plan, rows: [{ ...front!, y: 0.34 }, { ...rear!, z: 0.76, y: 0.35 }] };
 })();
 const LOOK: CabinLook = { style: 'classic', dash: '#17171a', seat: '#5b2a8c', seatMaterial: 'fabric', wheelStyle: 'race', lining: '#2a2230', carpet: '#1b1420' };
@@ -44,21 +53,23 @@ const LOOK: CabinLook = { style: 'classic', dash: '#17171a', seat: '#5b2a8c', se
 /** Painted bumper with an extra-deep skirt; stands off the body. */
 function bumper(b: ModelBuilderApi, p: Panels, end: 'nose' | 'tail', y: number, reach: number): void {
   if (b.lod === 2) return;
-  const { wall } = p.car, n = b.lod === 0 ? 20 : 6, h = 0.0625, depth = 0.055;
-  const line = Array.from({ length: n + 1 }, (_, i): Vec2 => wall[end]((reach * i) / n, y));
+  const { wall } = p.car, h = 0.0625, depth = 0.055, u0 = wall[end](0, y)[0];
+  // Few points along the straight, many around the corner.
+  const bends = wall.lines(b.lod === 0 ? 0.2 : 0.5).u.map((u) => Math.abs(u - u0)).filter((a) => a > 0.02 && a < reach - 0.02).sort((a, c) => a - c);
+  const line = [0, ...bends, reach].map((a): Vec2 => wall[end](a, y));
   b.mirrorX((c) => {
     c.mat('paint').ao(1);
     bead(c, wall, line, [[-h, -0.02], [-h, depth * 0.8], [-h * 0.75, depth], [h * 0.75, depth], [h, depth * 0.8], [h, -0.02]], { closed: false });
-    onSurface(c, wall, ...line[n]!, (d) => d.box(0.02, h * 2, depth, { y: -h, z: -depth / 2 }));
+    onSurface(c, wall, ...line.at(-1)!, (d) => d.box(0.02, h * 2, depth, { y: -h, z: -depth / 2 }));
   });
 }
 
 /** Tubes under the sills, the nose and the tail. */
 function neon(b: ModelBuilderApi): void {
   if (b.lod === 2) return;
-  const y = 0.105, tube = (c: ModelBuilderApi, from: Vec3, to: Vec3): void => void c.tube([from, to], 0.014, { segments: b.detail ? 6 : 3 });
+  const y = 0.075, tube = (c: ModelBuilderApi, from: Vec3, to: Vec3): void => void c.tube([from, to], 0.018, { segments: b.detail ? 6 : 3 });
   b.mat('neon', GLOW).ao(1);
-  b.mirrorX((c) => tube(c, [0.77, y, -0.98], [0.77, y, 0.76]));
+  b.mirrorX((c) => tube(c, [0.8, y, -0.98], [0.8, y, 0.76]));
   for (const z of [-1.93, 1.93]) tube(b, [-0.6, y + 0.03, z], [0.6, y + 0.03, z]);
 }
 
@@ -66,22 +77,22 @@ function neon(b: ModelBuilderApi): void {
 function speakers(b: ModelBuilderApi): void {
   if (!b.detail) return;
   b.mirrorX((c) => c.at({ x: 0.33, y: 0.845, z: 1.17, rx: 0.2 }, (d) => {
-    d.mat('black').lathe([[0.115, 0], [0.115, 0.03], [0.1, 0.036], [0.09, 0.022], [0.035, 0.008]], { segments: 18, caps: false });
-    d.mat('metal-painted', '#e6c21f').lathe([[0.037, 0.008], [0.03, 0.022], [0, 0.026]], { segments: 12, caps: false });
+    d.mat('black').lathe([[0.115, 0], [0.112, 0.034], [0.09, 0.022], [0.035, 0.008]], { segments: 11, caps: false });
+    d.mat('metal-painted', '#e6c21f').lathe([[0.037, 0.008], [0, 0.026]], { segments: 7, caps: false });
   }));
 }
 
 const spec: CarSpec = {
   shape,
   panels: { bootSill: 0.71, bootWidth: 0.6, pillars: [0.07, 0.14], glassBand: [0.05, 0.9], glassEnd: [1.2, 0.88], trim: '#3a2150', doorLean: -0.13 },
-  wheels: { rim: 'dish', rimSize: 0.735, color: '#e4e5e2', lip: 'chrome', calliper: '#e84fa0' },
-  head: [{ shape: [[0.375, 0.525], [0.375, 0.667], [0.79, 0.667], [0.79, 0.525]], round: 0.012, look: 'projector', count: 2, indicator: 0.2, bowl: 'dark', frame: 'black', depth: 0.05 }],
-  tail: [{ shape: [[0.4, 0.52], [0.4, 0.677], [0.79, 0.677], [0.79, 0.52]], round: 0.012, look: 'rings', count: 2, indicator: 0.2, reverse: 0.14, frame: 'black' }],
+  wheels: { rim: 'steel', rimSize: 0.735, color: '#c6c9c8', lip: 'chrome' },
+  head: [{ shape: [[0.375, 0.525], [0.375, 0.667], [0.79, 0.667], [0.79, 0.525]], round: 0.012, look: 'reflector', count: 2, indicator: 0.2, bowl: 'dark', frame: 'black', depth: 0.05 }],
+  tail: [{ shape: [[0.4, 0.52], [0.4, 0.677], [0.79, 0.677], [0.79, 0.52]], round: 0.012, look: 'slats', count: 2, indicator: 0.2, reverse: 0.14, frame: 'black' }],
   grilles: [
-    { shape: [[0, 0.525], [0.35, 0.525], [0.35, 0.667], [0, 0.667]], look: 'mesh', count: 13, frame: 'black', round: 0.01 },
-    { shape: [[0, 0.175], [0.5, 0.175], [0.46, 0.265], [0, 0.265]], look: 'mesh', count: 14, round: 0.015 },
+    { shape: [[0, 0.525], [0.35, 0.525], [0.35, 0.667], [0, 0.667]], look: 'mesh', count: 7, frame: 'black', round: 0.01 },
+    { shape: [[0, 0.175], [0.5, 0.175], [0.46, 0.265], [0, 0.265]], look: 'open', round: 0.015 },
   ],
-  mirror: 'sport', handle: 'flush', aerial: 'whip',
+  mirror: 'none', handle: 'flush', aerial: null, wipers: 1,
   plates: { front: null, rear: 0.597 },
   exhaust: { x: -0.47, y: 0.175, style: 'single', r: 0.056 },
   cabin: null,
@@ -101,6 +112,7 @@ const spec: CarSpec = {
     glassText(b, p, 'backlight', 'YOLLA GİTSİN', 0.6, 0.04, PINK);
   },
   doorExtra: (b, p, { row }) => {
+    if (row === 0) squareMirror(b, p);
     if (row === 1) curtain(b, p, p.panes().doors[1]!, CLOTH);
   },
   bootExtra: (b, p) => rearWing(b, p, 1.95, 1.34, { height: 0.17, chord: 0.17 }),
@@ -110,9 +122,7 @@ const spec: CarSpec = {
     const at = (z: number, y: number): Vec2 => p.car.wall.side(z, y);
     if (p.zone === 0) wallText(b, p, at(-0.28, 0.44), 'HARBİ', 0.13, 'white', { side, weight: 0.2, width: 0.7 });
     if (p.zone !== 'body') return;
-    wallText(b, p, at(1.78, 0.64), 'GÜMBÜR SES', 0.034, 'white', { side, weight: 0.18 });
-    wallText(b, p, at(1.78, 0.585), 'VINVIN EGZOZ', 0.034, PINK, { side, weight: 0.18 });
-    wallText(b, p, at(1.78, 0.53), 'ZIPZIP YAY', 0.034, 'white', { side, weight: 0.18 });
+    wallText(b, p, at(1.78, 0.6), 'ZIPZIP YAY', 0.045, 'white', { side, weight: 0.18 });
   },
 };
 
