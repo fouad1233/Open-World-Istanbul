@@ -10,7 +10,7 @@ flowchart TB
   H --> M[1 Engine<br/>world streaming, buildings, water, sky]
   M --> O[2 Gameplay<br/>player, driving, traffic, people, police]
   M --> Y[2 Life<br/>shops, food, home, radio, cheats]
-  K --> S[3 Districts<br/>~105 pieces, one agent per piece]
+  K --> S[3 Districts<br/>100 pieces, one agent or more per piece]
   H --> S
   O & Y & A & S --> Q[4 Integration<br/>play tests, speed, bugs, release]
   Q --> N[5 Later<br/>story, new cities, commercial edition]
@@ -28,7 +28,7 @@ flowchart TB
 
 | Kind | Folder | Goal |
 | --- | --- | --- |
-| Districts | `content/districts/<id>` | ~105 pieces, listed in `worlds/istanbul/pieces.json` |
+| Districts | `content/districts/<id>` | 100 pieces, listed in `worlds/istanbul/pieces.json` |
 | Vehicles | `content/vehicles/<id>` | ~70: city cars, classics, super and race cars, dolmuş, buses, boats, ferries, planes, trains |
 | People | `content/characters/<id>` | ~40 types |
 | Shops, items, interiors | `content/{shops,items,interiors}/<id>` | ~30 kinds of shop, homes, hotels, stations |
