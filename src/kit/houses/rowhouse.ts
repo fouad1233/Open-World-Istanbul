@@ -48,7 +48,7 @@ function rowHouseOn(s: Site, o: RowHouseOptions): void {
   const topRoof = o.roof ?? (rng.chance(0.55) ? 'parapet' : 'tile');
   const [pots, dish, ends] = [rng.chance(0.35), rng.chance(0.4), rng.chance(0.4)];
   const steps = o.shop ? 1 : rng.int(3, 5);
-  const foot = stepsHeight(steps), ground = o.shop ? 3.7 : 3.2, upper = 3.2;
+  const foot = stepsHeight(steps), ground = o.shop ? 4.05 : 3.2, upper = 3.2;
   const side = rng.chance(0.5) ? 1 : -1;
   const y1 = foot + ground, H = y1 + upper * (floors - 1);
 
@@ -68,7 +68,7 @@ function rowHouseOn(s: Site, o: RowHouseOptions): void {
   b.at({ y: foot }, () => wallsOn(s, plan, { h: ground, mat, color }, rng, (e, i) => {
     if (i !== 0) return back(e, i, 0.8);
     const main: Opening = { x: dx, y: 0, door: { w: 1.1, h: 2.75, shape: rng.chance(0.6) ? 'round' : 'rect', style: rng.chance(0.75) ? 'panel' : 'iron-glass', color: joinery, trim: 'stone', trimColor: trim, steps, rail: steps > 3, lamp, anchor: o.anchor } };
-    return o.shop ? [main, { x: shopX, y: -foot + foot, hole: { w: shopW - 0.1, h: 2.9 } }] : [main, ...xs.map((x): Opening => ({ x, y: 0.75, window: low }))];
+    return o.shop ? [main, { x: shopX, y: 0, hole: { w: shopW - 0.1, h: 2.9 } }] : [main, ...xs.map((x): Opening => ({ x, y: 0.75, window: low }))];
   }));
   if (o.shop) b.at(shopX, foot, -d / 2, () => shopfront(b, { w: shopW, h: 3.35, sign: typeof o.shop === 'string' ? o.shop : undefined, awning: rng.chance(0.5) ? rng.pick(['#a8322a', '#2f5a48', '#b5862f']) : undefined, seed: rng.int(0, 1e6) }));
   b.at(0, foot - 0.08, 0, () => stringCourse(b, { plan, h: 0.12, out: 0.05, color: trim }));
@@ -93,7 +93,7 @@ function rowHouseOn(s: Site, o: RowHouseOptions): void {
     });
     if (bayKind !== 'none') b.at({ x: bayX, z: -d / 2 }, () => bayOn(s, {
       w: bayW, h: upper, floors: bayFloors, depth: 0.75, shape: ends ? 'chamfer' : 'box', mat, color, trimColor: trim, boards: false,
-      window: { ...win, trim: 'board', flowers: false }, front: Math.max(2, Math.round(bayW / 1.3)), brackets: 'corbel', roof: bayFloors < floors - 1 || topRoof === 'parapet' ? 'lead' : 'flat',
+      window: { ...win, trim: 'board', flowers: false }, front: Math.max(2, Math.round(bayW / 1.3)), brackets: o.shop ? 'steps' : 'corbel', roof: bayFloors < floors - 1 || topRoof === 'parapet' ? 'lead' : 'flat',
     }, rng));
     else {
       for (let f = 0; f < floors - 1; f++) if (rng.chance(0.55)) {

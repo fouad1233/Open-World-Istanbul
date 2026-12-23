@@ -1,5 +1,5 @@
 import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
-import { bar, edges, growPlan, plate, rod, slab } from './shapes.ts';
+import { bar, edges, face, growPlan, plate, rod, slab } from './shapes.ts';
 import { shade } from './palette.ts';
 import { onSite } from './site.ts';
 import { arc } from './windows.ts';
@@ -225,17 +225,18 @@ export function caryatid(b: ModelBuilderApi, o: { h: number; color?: string; mat
 
 /** Brick courses in a stone wall (almaşık). Bands stop at the window zones given in `keep`, where they only fill the piers. */
 export function plateBands(b: ModelBuilderApi, o: { plan: readonly Vec2[]; from: number; to: number; step?: number; w: number; n: number; keep?: ReadonlyArray<{ y0: number; y1: number }>; color?: string }): void {
-  if (!b.detail) return;
+  if (b.lod === 2) return;
+  const z = b.detail ? -0.014 : -0.035;
   const step = o.step ?? 0.8, k = 0.2;
   b.mat('brick-old', o.color ?? '#9c6249');
   for (const [i, e] of edges(o.plan).entries()) b.at({ x: e.x, z: e.z, ry: e.ry }, () => {
     for (let y = o.from; y < o.to; y += step) {
       const zone = i % 2 === 0 && o.keep?.find((q) => y + k > q.y0 && y < q.y1);
-      if (!zone) bar(b, 0, y, -0.004, e.length, k, 0.02, 'klr');
+      if (!zone) face(b, 0, y, z, e.length, k);
       else if (zone.y0 > 0.1) for (let j = 0; j <= o.n; j++) {
         const pitch = e.length / o.n, half = pitch / 2 - 0.68;
         const [l, r] = [Math.max(-e.length / 2, e.length / 2 - j * pitch - half), Math.min(e.length / 2, e.length / 2 - j * pitch + half)];
-        if (r - l > 0.1) bar(b, (l + r) / 2, y, -0.004, r - l, k, 0.02, 'klr');
+        if (r - l > 0.1) face(b, (l + r) / 2, y, z, r - l, k);
       }
     }
   });

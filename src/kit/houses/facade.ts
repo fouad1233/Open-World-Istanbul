@@ -1,7 +1,7 @@
 import type { ModelBuilderApi, OpeningSpec, Rng, Vec2 } from '@contracts';
 import { door, type DoorOptions } from './doors.ts';
 import { dice } from './palette.ts';
-import { edges, type Edge } from './shapes.ts';
+import { edges, outlineOf, pane, type Edge } from './shapes.ts';
 import { onSite, type Site } from './site.ts';
 import { windowFrame, windowOpening, windowPane, type WindowOptions } from './windows.ts';
 
@@ -49,7 +49,9 @@ export function wallOn(s: Site, o: FacadeOptions, rng: Rng): void {
       const d = q.door;
       b.at(q.x, q.y, 0, () => door(b, d));
     } else if (q.hole && b.lod > 0) {
-      b.mat('black').quad([q.x + q.hole.w / 2, q.y, -0.05], [q.x - q.hole.w / 2, q.y, -0.05], [q.x - q.hole.w / 2, q.y + q.hole.h, -0.05], [q.x + q.hole.w / 2, q.y + q.hole.h, -0.05]);
+      // From far a dark pane stands for the room or passage behind.
+      const hole = q.hole;
+      b.at(q.x, q.y, 0, () => pane(b.mat('window', '#37322b'), outlineOf(hole.w, hole.h, hole.shape), -0.05));
     }
   }
 }
