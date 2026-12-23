@@ -10,7 +10,7 @@ flowchart LR
   P & F & B --> M[module interiors]
 ```
 
-Homes, a hotel room and a garage; the shops and public rooms next to them have their own READMEs.
+Homes, a hotel room and a garage; the shops and public rooms next to them have their own READMEs. `public.play.test.ts` enters every public room with real physics and uses everything on offer.
 
 | Folder | Room | View |
 | --- | --- | --- |

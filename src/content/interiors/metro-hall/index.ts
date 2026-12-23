@@ -19,8 +19,8 @@ const LIFTS = [['belt.down', -1.95, TOP, 1], ['belt.up', 1.95, TOP, -1]] as cons
 const wall = { h: H, mat: 'metal-painted', tint: PALE, trim: null };
 const plan: RoomPlan = {
   floors: [
-    { min: [W, N], max: [E, TOP], mat: 'terrazzo', tint: '#c9ccca', h: H, ceiling: { mat: 'metal-painted', tint: '#eef0ef' } },
-    { min: [W, TOP], max: [E, EDGE], y: DEEP, mat: 'terrazzo', tint: '#c2c6c5', h: H - DEEP, ceiling: { mat: 'metal-painted', tint: '#eef0ef' } },
+    { min: [W, N], max: [E, TOP], mat: 'granite', tint: '#bdb8ae', h: H, ceiling: { mat: 'metal-painted', tint: '#eef0ef' } },
+    { min: [W, TOP], max: [E, EDGE], y: DEEP, mat: 'granite', tint: '#b8b4ab', h: H - DEEP, ceiling: { mat: 'metal-painted', tint: '#eef0ef' } },
   ],
   walls: [
     { from: [E, N], to: [W, N], ...wall, openings: [{ x: E - STAIRS.x, w: STAIRS.w, h: STAIRS.h, fit: 'hole' }] },
@@ -169,9 +169,9 @@ export default {
     b.mat('metal-painted', '#d5dada');
     for (let x = W + 0.35; x < E; x += 0.7) b.box(0.05, 0.12, EDGE - N, { x, y: H - 0.12, z: (N + EDGE) / 2, skip: 't' });
     for (const x of [-4.2, 0, 4.2]) b.mat('metal-painted', '#eef0ef').box(0.3, 0.09, EDGE - N - 1, { x, y: H - 0.2, z: (N + EDGE) / 2 }).mat('led-white', '#f6fbff').box(0.2, 0.02, EDGE - N - 1.1, { x, y: H - 0.215, z: (N + EDGE) / 2 });
-    for (const [x, y, z] of [[-3.9, 3.5, -9.6], [3.6, 3.5, -8.6], [-3.6, 3.5, -5.4], [3.6, 3.5, -4.8], [-3.2, 3.5, -1.3], [3.2, 3.5, -1.3], [0, 3.0, 4.4], [-4.6, 0.6, 9.4], [0.2, 0.6, 10.4], [4.6, 0.6, 9.4]] as const) b.light([x, y, z], { color: '#f2f7ff', intensity: 5.6, range: 7.5, when: 'always' });
+    for (const [x, y, z] of [[-3.9, 3.5, -9.6], [3.6, 3.5, -8.6], [-3.6, 3.5, -5.4], [3.6, 3.5, -4.8], [-3.2, 3.5, -1.3], [3.2, 3.5, -1.3], [0, 3.0, 4.4], [-4.6, 0.6, 9.4], [0.2, 0.6, 10.4], [4.6, 0.6, 9.4]] as const) b.light([x, y, z], { color: '#fff6e8', intensity: 9, range: 8.5, when: 'always' });
     b.light([5.4, 2.0, N + 1.3], { color: '#ffdca8', intensity: 3, range: 4, when: 'always' });
-    for (const x of [-4.6, 4.6]) b.light([x, DEEP + 2.0, EDGE - 1.5], { color: '#eaf4ff', intensity: 3, range: 5, when: 'always' });
+    for (const x of [-4.6, 4.6]) b.light([x, DEEP + 2.0, EDGE - 1.5], { color: '#f6f7f2', intensity: 5, range: 6, when: 'always' });
 
     b.anchor('fixture.door', [1.9, 0, N + 0.02], NORTH);
   },
