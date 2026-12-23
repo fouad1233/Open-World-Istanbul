@@ -15,6 +15,7 @@ export class RoadsideView implements View {
   readonly #seen = new Vector3();
   readonly #q = new Quaternion();
   readonly #random: () => number;
+  readonly #glide = new Vector3();
   #left = 0;
   #blind = 0;
 
@@ -41,6 +42,7 @@ export class RoadsideView implements View {
       this.#seen.copy(this.#target);
     }
     this.#seen.lerp(this.#target, 1 - Math.exp(-14 * dt));
+    this.#spot.addScaledVector(this.#glide, dt);
     out.position.copy(this.#spot);
     aim(this.#spot, this.#seen, out.quaternion);
     // Long lens far away, wide angle as it rushes past.
@@ -50,7 +52,9 @@ export class RoadsideView implements View {
   }
 
   #choose(p: { x: number; y: number; z: number }, u: { x: number; z: number }, size: number, physics: PhysicsService | undefined, world: WorldService | undefined, thing: ViewContext['player'] | NonNullable<ViewContext['vehicle']>): boolean {
-    const speed = Math.hypot(u.x, u.z), yaw = speed > 1.5 ? Math.atan2(-u.x, -u.z) : thing.yaw, ahead = Math.min(60, 6 + size + speed * 1.6);
+    // Somebody who sits and looks is shown from behind too, with the view in front, by a camera that glides slowly.
+    const speed = Math.hypot(u.x, u.z), still = speed < 1.5, yaw = still ? thing.yaw : Math.atan2(-u.x, -u.z), ahead = Math.min(60, 6 + size + speed * 1.6) * (still && this.#random() < 0.6 ? -0.8 : 1);
+    this.#glide.set(Math.cos(yaw), 0, -Math.sin(yaw)).multiplyScalar(still ? (this.#random() < 0.5 ? -0.16 : 0.16) : 0);
     for (let i = 0; i < 8; i++) {
       const side = (this.#random() < 0.5 ? -1 : 1) * (3 + size * 0.6 + this.#random() * 5), along = ahead * (1 - i * 0.12);
       const x = p.x - Math.sin(yaw) * along + Math.cos(yaw) * side, z = p.z - Math.cos(yaw) * along - Math.sin(yaw) * side;

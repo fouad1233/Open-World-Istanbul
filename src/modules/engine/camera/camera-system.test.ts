@@ -132,6 +132,23 @@ describe('modes', () => {
     expect(t.camera.position.y).toBeLessThan(5);
   });
 
+  it('glides slowly around somebody who rests, without looking into walls', () => {
+    const t = town();
+    t.system.mode = 'cinematic';
+    let fastest = 0, cuts = 0;
+    const last = new Vector3();
+    t.at.x = -3.35;
+    t.run(20, () => {
+      const step = t.camera.position.distanceTo(last);
+      if (step > 0.5) cuts++;
+      else fastest = Math.max(fastest, step / DT);
+      last.copy(t.camera.position);
+    });
+    expect(fastest).toBeGreaterThan(0.05);
+    expect(fastest).toBeLessThan(0.3);
+    expect(cuts).toBeLessThan(7);
+  });
+
   it('goes round with the camera key and tells others', () => {
     const t = town();
     t.run(0.1);
