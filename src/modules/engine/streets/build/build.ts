@@ -10,7 +10,7 @@ import { collisionCells } from './cells.ts';
 import { type BuiltDeck, buildDecks, deckAt, deckTops } from './decks.ts';
 import { drape, type Sink } from './drape.ts';
 import { buildFixtures, buildGutters } from './fixtures.ts';
-import { buildKerbs, type KerbLine } from './kerbs.ts';
+import { buildKerbs, type Kerbs, kerbTops } from './kerbs.ts';
 import { simplify } from './line.ts';
 import { MARK } from './mark-kinds.ts';
 import { type DeckTop, MarkWriter } from './marks.ts';
@@ -32,35 +32,34 @@ export function buildStreets(tile: TileData, ways: readonly BridgeWay[] = []): S
   for (const p of polygons) plan.paint(p.region, p.ground);
 
   // What bodies stand on besides the terrain: triangle ranges of the ground mesh.
-  const raised: Array<[number, number]> = [], kerbs: KerbLine[] = [], paving = new Paving(plan, ground);
+  const raised: Array<[number, number]> = [], kerbs: Kerbs = { lines: [], tops: [] }, paving = new Paving(plan, ground);
   for (const { region, ground: g } of polygons) {
     const [x, z] = middleOf(region), wx = Math.round(tile.x + x), wz = Math.round(tile.z + z), id = GROUND[g].id;
     const look = lookOf(id, regionArea(region), wx, wz), seed = Math.floor(hash2(wx, wz, 70) * 255), full = RAISED[g], from = ground.triangles;
     if (look < 0) continue;
     const stairs = id === 'steps' && buildStairs(plan, region, seed, ground);
     if (!stairs) paving.lay(region, look, full, seed);
-    let to = ground.triangles;
-    if (full > 0) {
-      const edge = buildKerbs(plan, region, full, seed, ground);
-      for (const k of edge.lines) kerbs.push(k);
-      to = edge.faces;
-    }
-    if (stairs || full > 0) raised.push([from, to]);
+    if (full > 0) buildKerbs(plan, region, full, seed, ground, kerbs);
+    if (stairs || full > 0) raised.push([from, ground.triangles]);
   }
 
   const decks = deckTops(plan), before = ground.triangles;
   buildDecks(plan, decks, ways, { ground, solid, screens, boxes, marks });
   const deckTriangles: Array<[number, number]> = [[before, ground.triangles]];
 
-  for (const p of polygons) if (isAsphalt(p.ground)) buildVerges(plan, p.region, markMesh);
-  buildGutters(plan, kerbs, markMesh);
-  buildFixtures(plan, kerbs, marks);
   buildPaint(plan, tile.marks, marks, () => undefined);
   if (tile.deckMarks) buildPaint(plan, tile.deckMarks, marks, (x, z) => deckAt(decks, x, z)?.built.top);
   else paintWays(plan, ways, decks, marks);
+  for (const p of polygons) if (isAsphalt(p.ground)) buildVerges(plan, p.region, markMesh);
   buildBarriers(plan, solid, screens, boxes);
 
-  return { ground: ground.done(), marks: markMesh.done(), solid: solid.done(), screens: screens.done(), firm: collisionCells(4, ground, deckTriangles, boxes.data), raised: collisionCells(8, ground, raised, []), ms: performance.now() - started };
+  // Detail that is drawn near the camera only comes last.
+  const groundBase = ground.triangles, markBase = markMesh.triangles;
+  kerbTops(kerbs, ground);
+  buildGutters(plan, kerbs.lines, markMesh);
+  buildFixtures(plan, kerbs.lines, marks);
+
+  return { ground: ground.done(groundBase), marks: markMesh.done(markBase), solid: solid.done(), screens: screens.done(), firm: collisionCells(4, ground, deckTriangles, boxes.data), raised: collisionCells(8, ground, raised, []), ms: performance.now() - started };
 }
 
 /** Lanes and edge lines for bridges, from the road graph, by the same rules as `tools/geo/owi_geo/surf_paint.py`. */

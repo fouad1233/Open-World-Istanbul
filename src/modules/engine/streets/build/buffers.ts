@@ -63,9 +63,10 @@ export class MeshWriter {
     return this.#index.data.subarray(from * 3, to * 3);
   }
 
-  done(): StreetMesh | null {
+  /** `base` = triangles that are not only detail. */
+  done(base = this.triangles): StreetMesh | null {
     if (!this.triangles) return null;
-    return { positions: this.#position.done(), normals: this.#normal.done(), uvs: this.#uv.done(), data: this.#data.done(), indices: this.#index.done() };
+    return { positions: this.#position.done(), normals: this.#normal.done(), uvs: this.#uv.done(), data: this.#data.done(), indices: this.#index.done(), base: base * 3 };
   }
 }
 

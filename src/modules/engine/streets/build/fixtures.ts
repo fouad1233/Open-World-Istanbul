@@ -9,7 +9,7 @@ import { isAsphalt, isTraffic, LIFT, PAINT_LIFT, type Plan } from './plan.ts';
 
 const GUTTER = 0.5;
 /** Kerbs follow the ground a little less closely than paint does. */
-const GUTTER_LIFT = LIFT + PAINT_LIFT + 0.004;
+const GUTTER_LIFT = LIFT + PAINT_LIFT + 0.008;
 /** Metres of kerb per drain. */
 const DRAIN = 26;
 

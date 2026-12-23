@@ -11,6 +11,8 @@ export interface StreetMesh {
   /** Four bytes per vertex whose meaning depends on the material. */
   data: Uint8Array;
   indices: Uint32Array;
+  /** Indices that count at any distance; the rest is detail for the tiles around the camera. */
+  base: number;
   /** Material number of the shared `solid` class. */
   materials?: Float32Array;
 }

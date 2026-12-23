@@ -29,6 +29,13 @@ export function geometry(m: StreetMesh): BufferGeometry {
   return g;
 }
 
+/** Tiles nearer than this show kerbstones from above, gutters, drains and stains. */
+const DETAIL = 160;
+
+/** Meshes with a part that is left out far away, and the middle of their tile. */
+interface Detailed { x: number; z: number; geometry: BufferGeometry; base: number; all: number }
+const detailed = new Set<Detailed>();
+
 /** Four meshes per tile at most. The ground casts shadows too: bridges and kerbs need them. */
 function show(tile: StreetTile, view: TileView): void {
   const group = new Group(), made: BufferGeometry[] = [];
@@ -42,6 +49,11 @@ function show(tile: StreetTile, view: TileView): void {
     o.matrixAutoUpdate = false;
     group.add(o);
     made.push(g);
+    if (mesh.base < mesh.indices.length) {
+      const d: Detailed = { x: view.data.x + TILE_SIZE / 2, z: view.data.z + TILE_SIZE / 2, geometry: g, base: mesh.base, all: mesh.indices.length };
+      detailed.add(d);
+      view.onDispose(() => detailed.delete(d));
+    }
   };
   add(tile.ground, 'ground', 0);
   add(tile.solid, 'solid', 0);
@@ -93,7 +105,12 @@ export default {
   },
 
   update() {
-    solidity.update(render.camera.position);
+    const { position } = render.camera;
+    solidity.update(position);
+    for (const d of detailed) {
+      const away = Math.max(Math.abs(position.x - d.x), Math.abs(position.z - d.z)) - TILE_SIZE / 2;
+      d.geometry.setDrawRange(0, away < DETAIL ? d.all : d.base);
+    }
   },
 
   dispose() {

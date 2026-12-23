@@ -7,7 +7,7 @@ import { isBuilding, isTraffic, LIFT, type Plan, RAISED } from './plan.ts';
 import type { Region, Ring } from './region.ts';
 
 /** Width of a kerbstone and how far it stands above its sidewalk. */
-const STONE = 0.16, PROUD = 0.01;
+const STONE = 0.16, PROUD = 0.012;
 /** Painted stripes: none, yellow and black (junction corners), red and white (keep free for the fire brigade). */
 const PLAIN = 0, YELLOW = 1, RED = 2;
 const HIDDEN = 0, WALL = 1, KERB = 2;
@@ -17,12 +17,17 @@ export interface KerbLine { ax: number; az: number; bx: number; bz: number; s: n
 
 const onBorder = (a: number, b: number): boolean => (a < 0.02 && b < 0.02) || (a > TILE_SIZE - 0.02 && b > TILE_SIZE - 0.02);
 
-/**
- * Stone edges around one raised polygon. Returns the pieces that border a street, and the number of triangles after the
- * upright faces: the tops written afterwards only repeat the sidewalk and need no collision.
- */
-export function buildKerbs(plan: Plan, region: Region, full: number, seed: number, out: MeshWriter): { lines: KerbLine[]; faces: number } {
-  const lines: KerbLine[] = [], tops: number[] = [], { relief } = plan;
+/** What the kerbs of all polygons have in common. */
+export interface Kerbs {
+  /** Pieces that border a street. */
+  lines: KerbLine[];
+  /** First vertices of both ends of every kerbstone, two numbers each: `kerbTops` draws them after everything else. */
+  tops: number[];
+}
+
+/** Upright edges around one raised polygon. */
+export function buildKerbs(plan: Plan, region: Region, full: number, seed: number, out: MeshWriter, { lines, tops }: Kerbs): void {
+  const { relief } = plan;
   const look = lookIndex(hash2(Math.floor((plan.tile.x + region[0][0]) / 300), Math.floor((plan.tile.z + region[0][1]) / 300), 73) < 0.6 ? 'kerb' : 'kerb-stone');
   for (const ring of region) {
     const n = ring.length / 2, side = mitres(ring, true), paint = stripes(plan, ring);
@@ -34,7 +39,7 @@ export function buildKerbs(plan: Plan, region: Region, full: number, seed: numbe
       if (length < 1e-4) continue;
       const border = onBorder(ax, bx) || onBorder(az, bz), nx = -(bz - az) / length, nz = (bx - ax) / length;
       const dense = !border && plan.ramps.length > 0 && plan.nearRamp(Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
-      const cuts = border ? [0, 1] : stations(ax, az, bx, bz, relief, 0.012);
+      const cuts = border ? [0, 1] : stations(ax, az, bx, bz, relief, 0.018);
       if (dense) dropStations(plan, cuts, ax, az, bx, bz, length);
       if (!border) for (let c = 1; c < cuts.length; c++) if ((cuts[c] - cuts[c - 1]) * length > 7) cuts.splice(c, 0, (cuts[c] + cuts[c - 1]) / 2);
       for (let c = 0; c + 1 < cuts.length; c++) {
@@ -71,15 +76,18 @@ export function buildKerbs(plan: Plan, region: Region, full: number, seed: numbe
       const stone = kind[i] === KERB, a = put(i, stone), b = put(i + 1, stone);
       out.triangle(a, b, b + 1);
       out.triangle(a, b + 1, a + 1);
-      if (stone) tops.push(a + 1, b + 1);
+      if (stone) tops.push(a, b);
     }
   }
-  const faces = out.triangles;
+}
+
+/** The stones seen from above: they only repeat the edge of the sidewalk, so they need no collision and nobody misses them far away. */
+export function kerbTops({ tops }: Kerbs, out: MeshWriter): void {
   for (let i = 0; i < tops.length; i += 2) {
-    out.triangle(tops[i], tops[i + 1], tops[i + 1] + 1);
-    out.triangle(tops[i], tops[i + 1] + 1, tops[i] + 1);
+    const a = tops[i] + 1, b = tops[i + 1] + 1;
+    out.triangle(a, b, b + 1);
+    out.triangle(a, b + 1, a + 1);
   }
-  return { lines, faces };
 }
 
 /** Adds places every 60 cm where the kerb comes down to a crossing. */
