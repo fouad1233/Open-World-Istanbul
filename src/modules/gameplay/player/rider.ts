@@ -134,8 +134,8 @@ export class Rider {
     this.#walker.leaveCarrier(false);
     this.#walker.probe.body.setEnabled(false);
     this.#driving = new Driving(this.#input, vehicle, seat);
-    const pose = vehicle.def.seats.find((s) => s.id === seat)?.pose;
-    this.#presence.play(this.#me.character, pose === 'stand' ? 'idle' : this.#driving.isDriver ? 'sit-drive' : 'sit-ride');
+    // The vehicles module has chosen the pose for this seat.
+    this.#presence.forget();
     this.#me.setMode('vehicle');
   }
 

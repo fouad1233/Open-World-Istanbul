@@ -113,6 +113,11 @@ export class Presence {
     handle.play(id, { speed: rate, fade: same ? undefined : id === 'fall' ? 0.25 : 0.14, once });
   }
 
+  /** Somebody else has given the body a clip: ask again next time. */
+  forget(): void {
+    this.#clip = null;
+  }
+
   surface(world: WorldService | undefined): string {
     if (this.#walker.carrier) return 'metal';
     const { x, y, z } = this.position;
