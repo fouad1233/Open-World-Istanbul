@@ -57,7 +57,7 @@ describe.each([['Kadıköy', '8_6'], ['Eminönü', '-1_0'], ['Bağcılar', '-20_
   });
 
   it('keeps board and window inside the ground floor', () => {
-    const rows = frontRows(shops);
+    const rows = frontRows(tile, shops);
     expect(rows.length).toBe(shops.length * FRONT_STRIDE);
     expect(rows.every(Number.isFinite)).toBe(true);
     for (const s of shops) {

@@ -26,10 +26,22 @@ function rgb(packed: F): V3 {
   return vec3(r, g, b).div(255).pow(2.2) as V3;
 }
 
+/** To the right along the front and out of the wall. */
+export const frameOf = (yaw: F): { right: V3; out: V3 } => ({ right: vec3(yaw.cos().negate(), 0, yaw.sin()) as V3, out: vec3(yaw.sin().negate(), 0, yaw.cos().negate()) as V3 });
+
+/** 1 while the shop is open; the shutter needs a few minutes of the game clock. */
+export function openness(opens: F, closes: F): F {
+  const stay = closes.sub(opens).add(24).mod(24), since = clock.sub(opens).add(24).mod(24);
+  return max(step(23.9, closes.sub(opens)), smoothstep(0, 0.12, since).mul(smoothstep(stay, stay.sub(0.12), since))) as F;
+}
+
+/** Colour of the lamps for the lot `w` of the shop. */
+export const warmth = (w: F): V3 => mix(vec3(1, 0.76, 0.5), vec3(0.93, 0.97, 1), step(0.52, w)) as V3;
+
 export function frontMaterial(pictures: DataArrayTexture): MeshStandardNodeMaterial {
   const m = new MeshStandardNodeMaterial();
   const f = [0, 1, 2, 3, 4, 5].map((i) => attribute<'vec4'>(`f${i}`, 'vec4')) as V4[], corner = attribute<'vec3'>('position', 'vec3'), yaw = f[0]!.w as F;
-  const right = vec3(yaw.cos().negate(), 0, yaw.sin()) as V3, out = vec3(yaw.sin().negate(), 0, yaw.cos().negate()) as V3;
+  const { right, out } = frameOf(yaw);
   // The foot reaches below the floor, where a street falls away.
   const local = vec2(corner.x.sub(0.5).mul(f[1]!.x), mix(float(-0.35), f[1]!.y, corner.y)) as V2, at = f[0]!.xyz.add(right.mul(local.x)).add(vec3(0, local.y, 0)).add(out.mul(PROUD)) as V3;
   m.positionNode = Fn(() => {
@@ -43,9 +55,7 @@ export function frontMaterial(pictures: DataArrayTexture): MeshStandardNodeMater
   const lot = (k: number): F => hash2(vec2(seed, k)) as F, px = fwidth(u).max(0.002) as F, py = fwidth(v).max(0.002) as F;
   const inside = (x: F, r: F | number, w: F): F => smoothstep(w, w.negate(), x.abs().sub(r)) as F, between = (x: F, a: F | number, b: F | number, w: F): F => smoothstep(w.negate(), w, x.sub(a)).mul(smoothstep(w, w.negate(), x.sub(b))) as F;
 
-  // Opening hours; the shutter needs a few minutes of the game clock.
-  const stay = time.y.sub(time.x).add(24).mod(24), always = step(23.9, time.y.sub(time.x)), since = clock.sub(time.x).add(24).mod(24);
-  const open = max(always, smoothstep(0, 0.12, since).mul(smoothstep(stay, stay.sub(0.12), since))).mul(vacant.oneMinus()) as F, lamp = smoothstep(0.5, 0.9, open) as F;
+  const open = openness(time.x as F, time.y as F).mul(vacant.oneMinus()) as F, lamp = smoothstep(0.5, 0.9, open) as F;
   const down = glazed.oneMinus().mul(open.oneMinus()) as F, hem = glassTop.mul(down.oneMinus()) as F, shut = between(v, hem, glassTop, py).mul(step(0.001, down)).mul(inside(u, half.sub(0.05) as F, px)) as F;
 
   const eye = positionWorld.sub(cameraPosition) as V3, away = length(eye) as F, facing = eye.dot(normal).negate() as F, ray = vec2(eye.dot(tangent), eye.y).div(max(facing, away.mul(0.1))) as V2;
@@ -78,7 +88,7 @@ export function frontMaterial(pictures: DataArrayTexture): MeshStandardNodeMater
   const near = mix(float(0.36), float(0.75), wide) as F, q = p.add(ray.mul(near)) as V2, floorAt = mix(sill.add(0.02) as F, float(0.03), wide) as F, rise = q.y.sub(floorAt).div(DISPLAY_HEIGHT) as F;
   const show = picture(q.x.div(w).add(0.5) as F, rise, DISPLAY_HEIGHT, cut, 1 - cut, 1), stands = step(0, rise).mul(step(rise, 1)).mul(step(q.x.abs(), half.sub(0.05))).mul(max(wide, step(0.52, q.x.sub(door).abs()))) as F, front = show.a.mul(stands) as F;
   const goods = mix(room, show.rgb.div(show.a.max(0.2)), front) as V3, dim = mix(exp(t.mul(-0.32)), float(1), front) as F;
-  const warm = mix(vec3(1, 0.76, 0.5), vec3(0.93, 0.97, 1), step(0.52, time.w)) as V3;
+  const warm = warmth(time.w as F);
   // By day the street wins, at night the lamps; closed windows keep one lamp for the display.
   const power = max(lamp, glazed.mul(0.16).mul(front.mul(0.8).add(0.2)).mul(vacant.oneMinus())).mul(mix(float(0.34), float(1.05), globals.night)) as F;
   const lit = goods.mul(warm).mul(mix(float(0.55), float(1.05), dim)).add(warm.mul(shine)).mul(power) as V3;

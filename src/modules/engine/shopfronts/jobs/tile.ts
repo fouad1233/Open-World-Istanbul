@@ -5,7 +5,7 @@ import { shopsOf } from '../build/cells.ts';
 import { frontRows } from '../build/fronts.ts';
 
 export default defineJob<'shopfronts/tile'>(async (input) => {
-  const shops = shopsOf(await openTile(input.source), input), fronts = frontRows(shops);
+  const tile = await openTile(input.source), shops = shopsOf(tile, input), fronts = frontRows(tile, shops);
   let low = Infinity, high = -Infinity;
   for (const { slot } of shops) {
     low = Math.min(low, slot.y);

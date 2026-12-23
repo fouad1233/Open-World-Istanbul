@@ -1,15 +1,19 @@
-import type { DataArrayTexture, Material } from 'three/webgpu';
+import type { DataArrayTexture, Material, Mesh } from 'three/webgpu';
 import '@contracts/ext/shops.ts';
 import type { EnvironmentService, GameModule, JobService, RenderService, ServiceRegistry, TileView, Unsubscribe, WorldService } from '@contracts';
 import type { ShopCard, ShopfrontInput } from '@contracts/ext/shopfronts.ts';
 import { styleBook } from '@kit/facade/index.ts';
+import { globals } from '@kit/render/index.ts';
 import { clock, frontMaterial } from './front-material.ts';
 import { ledMaterial } from './led-material.ts';
-import { frontMesh, pictureTexture } from './meshes.ts';
+import { frontMeshes, pictureTexture } from './meshes.ts';
 import { SignRing } from './sign-ring.ts';
+import { spillMaterial } from './spill-material.ts';
 
 let services: ServiceRegistry, render: RenderService, world: WorldService, jobs: JobService, environment: EnvironmentService | undefined;
-let pictures: DataArrayTexture, fronts: Material, leds: Material, ring: SignRing;
+let pictures: DataArrayTexture, fronts: Material, spill: Material, leds: Material, ring: SignRing;
+/** Light on the pavement of every near tile; only drawn at night. */
+const carpets = new Set<Mesh>();
 let cards: readonly ShopCard[] | null = null;
 let off: Unsubscribe[] = [], shown = 0, wait = 0;
 
@@ -35,13 +39,17 @@ async function build(view: TileView): Promise<void> {
   const input = inputOf(view), { signal } = view, { fronts: rows, low, high } = await jobs.run('shopfronts/tile', input, { priority: 25, signal });
   if (!rows.length || signal.aborted) return;
   await jobs.main(() => {
-    const mesh = frontMesh(rows, low, high, fronts), n = rows.length / 24;
+    const [mesh, light] = frontMeshes(rows, low, high, fronts, spill), n = rows.length / 24;
     shown += n;
-    view.group.add(mesh);
+    view.group.add(mesh, light);
     mesh.updateMatrixWorld(true);
+    light.updateMatrixWorld(true);
+    carpets.add(light);
     view.onDispose(() => {
       shown -= n;
       mesh.removeFromParent();
+      light.removeFromParent();
+      carpets.delete(light);
       mesh.geometry.dispose();
     });
   }, { priority: 25, signal });
@@ -60,6 +68,7 @@ export default {
     const { level } = render.quality;
     pictures = pictureTexture(await jobs.run('shopfronts/windows', { scale: level === 'high' || level === 'ultra' ? 1 : 0.5 }, { priority: 60 }));
     fronts = frontMaterial(pictures);
+    spill = spillMaterial();
     leds = ledMaterial();
     ring = new SignRing(jobs, leds, services.tryGet('lights'), services.tryGet('physics'));
     ring.scale = 0.5 + 0.5 * render.quality.density;
@@ -78,12 +87,14 @@ export default {
     ring.update(x, y, z);
     ring.setHour(hour);
     clock.value = hour;
+    for (const light of carpets) light.visible = globals.night.value > 0.02;
   },
 
   dispose() {
     for (const fn of off) fn();
     off = [];
     fronts.dispose();
+    spill.dispose();
     leds.dispose();
     pictures.dispose();
     cards = null;

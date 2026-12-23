@@ -23,7 +23,7 @@ function model(id: string, draw: Draw, lod: 0 | 1 = 0): Part {
   return found;
 }
 
-/** A prop of the kit in few triangles. */
+/** A prop of the kit, by default in few triangles. */
 const kit = (id: string, lod: 0 | 1 = 1, seed = 1): Part => model(`${id}.${lod}.${seed}`, (b) => prop(id).build(b, { seed }), lod);
 
 const FRUIT: ReadonlyArray<readonly [name: string, color: string, radius: number, long?: number]> = [
@@ -98,12 +98,12 @@ function pile(kind: Goods, shop: Shop, r: (k: number) => number): { items: Item[
         const f = FRUIT[Math.floor(r(60 + i) * FRUIT.length)]!;
         put(model(`crate.${f[0]}`, (b) => crate(b, f)), mid + ((i % 3) - 1) * 0.53, i < 3 ? 0.8 : 0.4, 0, i < 3 ? 0.42 : 0.72);
       }
-      for (let i = 0; i < 2; i++) put(kit(['crate-lettuce', 'crate-bananas', 'crate-parsley', 'crate-grapes'][Math.floor(r(70 + i) * 4)]!), mid + (i ? 0.45 : -0.35), 1.12, 0, 0);
+      for (let i = 0; i < 2; i++) put(kit(['crate-lettuce', 'crate-bananas', 'crate-parsley', 'crate-grapes'][Math.floor(r(70 + i) * 4)]!, 0), mid + (i ? 0.45 : -0.35), 1.12, 0, 0);
       return { items, body: [1.6, 0.8, 0.8, 0.6, mid] };
     }
     case 'sacks': {
       const ids = ['sack-red-pepper-flakes', 'sack-turmeric', 'sack-sumac', 'sack-mint', 'sack-bulgur', 'sack-lentils', 'sack-hazelnuts'];
-      for (let i = 0; i < 5; i++) put(kit(ids[(i * 3 + Math.floor(r(61) * 7)) % 7]!), mid + (i - 2) * 0.4, 0.45 + (i % 2) * 0.12, r(62 + i));
+      for (let i = 0; i < 5; i++) put(kit(ids[(i * 3 + Math.floor(r(61) * 7)) % 7]!, 0), mid + (i - 2) * 0.4, 0.45 + (i % 2) * 0.12, r(62 + i));
       return { items, body: [2, 0.6, 0.5, 0.5, mid] };
     }
     case 'market':
@@ -112,9 +112,9 @@ function pile(kind: Goods, shop: Shop, r: (k: number) => number): { items: Item[
       return { items, body: r(63) < 0.6 ? [1.25, 0.9, 0.62, 0.42, mid] : undefined };
     case 'shoes': put(model('shoes', shelf), mid, 0.4); return { items, body: [1.3, 0.9, 0.5, 0.4, mid] };
     case 'clothes': if (r(65) < 0.45) put(model('rail', rail), mid, 0.5); return { items };
-    case 'carpets': put(kit(r(66) < 0.5 ? 'carpet-stack' : 'bazaar-carpet-rolls'), mid, 0.6); return { items, body: [1.4, 0.6, 0.8, 0.6, mid] };
+    case 'carpets': put(kit(r(66) < 0.5 ? 'carpet-stack' : 'bazaar-carpet-rolls', 0), mid, 0.6); return { items, body: [1.4, 0.6, 0.8, 0.6, mid] };
     case 'souvenirs': put(kit(r(67) < 0.5 ? 'postcard-rack' : 'evil-eye-board'), mid, 0.5); return { items };
-    case 'flowers': for (let i = 0; i < 7; i++) put(kit('flower-bucket', 1, 1 + (i % 4)), mid + ((i % 4) - 1.5) * 0.42, 0.4 + (i > 3 ? 0.42 : 0), 0, i > 3 ? 0 : 0.12, 1.15); return { items, body: [1.7, 0.6, 0.8, 0.6, mid] };
+    case 'flowers': for (let i = 0; i < 6; i++) put(kit('flower-bucket', 0, 1 + (i % 4)), mid + ((i % 3) - 1) * 0.5, 0.4 + (i > 2 ? 0.45 : 0), 0, 0, 1.15); return { items, body: [1.7, 0.6, 0.8, 0.6, mid] };
     case 'hardware': put(model('brooms', brooms), mid, 0.4); if (r(68) < 0.5) put(kit('gas-bottle'), mid + away * -0.55, 0.35); return { items };
     case 'books': put(kit('bookseller-table'), mid, 0.7); return { items, body: [1.4, 0.8, 0.7, 0.7, mid] };
     case 'stools':
@@ -123,7 +123,7 @@ function pile(kind: Goods, shop: Shop, r: (k: number) => number): { items: Item[
         for (let i = 0; i < 4; i++) put(kit('tea-stool'), u + Math.cos(i * 1.57 + 0.5) * 0.55, d + Math.sin(i * 1.57 + 0.5) * 0.5, i);
       }
       return { items };
-    case 'menu': if (!shop.terrace) put(kit(r(69) < 0.5 ? 'chalk-board' : 'menu-stand'), mid, 0.75, (r(68) - 0.5) * 0.6); return { items };
+    case 'menu': if (!shop.terrace) put(kit(r(69) < 0.5 ? 'chalk-board' : 'menu-stand', 0), mid, 0.75, (r(68) - 0.5) * 0.6); return { items };
     case 'tyres': put(model('tyres', tyres), mid, 0.5); put(model('tyres', tyres), mid + away * -0.68, 0.45); return { items, body: [1.4, 1, 0.64, 0.5, mid] };
     case 'fish': put(model('trays', trays), mid, 0.55); return { items, body: [1.7, 0.75, 0.7, 0.55, mid] };
     default: return { items };

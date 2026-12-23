@@ -2,13 +2,15 @@ import type { ColliderShape, JobMap, ModelSign, TileData } from '@contracts';
 import type { FrontLamp, ShopfrontInput } from '@contracts/ext/shopfronts.ts';
 import { hash2 } from '@core/math/rng.ts';
 import { buildingSpec, planBuilding, recordOf, type WallRun } from '@kit/facade/index.ts';
-import { GROUND, osmKey, sampleHeight, TILE_SIZE } from '@kit/world/index.ts';
+import { osmKey, TILE_SIZE } from '@kit/world/index.ts';
 import { assignShops, rightOf, type Shop } from '../street/assign.ts';
 import { quarterOf } from '../street/mix.ts';
 import { hangSigns, type Leds } from './boards.ts';
 import { putGoods } from './goods.ts';
+import { groundHeight, isPavement, laneAcross } from './ground.ts';
 import { layoutOf } from './layout.ts';
 import { FrontMesh } from './mesh.ts';
+import { putSteps } from './steps.ts';
 
 /** Signs and goods come in squares of this size around the player. */
 export const CELL = 128, CELLS = TILE_SIZE / CELL;
@@ -18,16 +20,6 @@ const LIVELY: Readonly<Record<string, number>> = { bazaar: 0.8, night: 1, touris
 
 /** Share of the shops that hang a sign across a narrow lane. */
 const LANES: Readonly<Record<string, number>> = { night: 0.2, market: 0.12, bazaar: 0.08, tourist: 0.05 };
-
-/** Metres to the house across, Infinity where none stands within 9 m. */
-function laneAcross(tile: TileData, at: (u: number, d: number) => readonly [number, number]): number {
-  for (let d = 1.5; d < 9; d += 0.5) {
-    const [x, z] = at(0, d);
-    if (x < 0 || z < 0 || x >= TILE_SIZE || z >= TILE_SIZE) return Infinity;
-    if (GROUND[tile.ground[Math.floor(z) * TILE_SIZE + Math.floor(x)]!]!.id === 'building') return d + 0.4;
-  }
-  return Infinity;
-}
 
 const recent = new Map<string, Shop[]>();
 
@@ -68,15 +60,18 @@ export function buildCell(tile: TileData, input: ShopfrontInput & { cell: number
       return out;
     };
     const ground = (u: number, d: number): number | null => {
-      const [x, z] = at(u, d), g = GROUND[tile.ground[Math.min(511, Math.max(0, Math.floor(z))) * TILE_SIZE + Math.min(511, Math.max(0, Math.floor(x)))]!]!;
-      const y = sampleHeight(tile.heights, x, z) + (g.raised ?? 0);
-      return g.walk < 0.4 || g.drive || g.id === 'building' || Math.abs(y - slot.y) > 0.4 ? null : y;
+      const [x, z] = at(u, d), y = groundHeight(tile, x, z);
+      return !isPavement(tile, x, z) || Math.abs(y - slot.y) > 0.4 ? null : y;
     };
     let room = 0;
     while (room < 2.6 && ground(0, room + 0.4) !== null) room += 0.4;
     const quarter = quarterOf(place), across = laneAcross(tile, at), spans = across > 3.5 && across < 9.5 && hash2(shop.seed, 50, 71) < (LANES[quarter] ?? 0);
     hangSigns(solid, signs, leds, shop, all[i + 1], reach, room, LIVELY[quarter] ?? 0.35, spans ? across : 0);
     if (goods.triangles < GOODS_TRIANGLES) putGoods(goods, bodies, signs, shop, across, ground);
+    putSteps(solid, bodies, shop, (u, d) => {
+      const [x, z] = at(u, d);
+      return isPavement(tile, x, z) ? slot.y - groundHeight(tile, x, z) : null;
+    });
     if (shop.trade !== 'vacant' && shop.span > 0) {
       const [x, y, z] = solid.point(shop.door * 0.4, l.glass - 0.15, 0.75);
       lamps.push({ x, y, z, color: hash2(shop.seed, 5, 3) < 0.5 ? '#ffdcae' : '#e9f0ff', opens: shop.opens, closes: shop.closes, rank: hash2(shop.seed, 9, 9) });

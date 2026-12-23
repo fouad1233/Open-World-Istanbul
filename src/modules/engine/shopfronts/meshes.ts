@@ -18,8 +18,8 @@ export function still<T extends Mesh>(mesh: T, name: string): T {
   return mesh;
 }
 
-/** One quad drawn once per shop front. */
-export function frontMesh(rows: Float32Array, low: number, high: number, material: Material): Mesh {
+/** One quad drawn once per shop front, and once more for its light on the pavement. */
+export function frontMeshes(rows: Float32Array, low: number, high: number, material: Material, spill: Material): [front: Mesh, light: Mesh] {
   const g = new InstancedBufferGeometry(), data = new InstancedInterleavedBuffer(rows, FRONT_STRIDE);
   g.setAttribute('position', new BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0]), 3));
   g.setAttribute('normal', new BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]), 3));
@@ -27,7 +27,9 @@ export function frontMesh(rows: Float32Array, low: number, high: number, materia
   g.setIndex([0, 1, 2, 0, 2, 3]);
   g.instanceCount = rows.length / FRONT_STRIDE;
   bound(g, 0, 0, TILE_SIZE, low, high);
-  return still(new Mesh(g, material), 'shop fronts');
+  const light = still(new Mesh(g, spill), 'light of the shops');
+  light.receiveShadow = light.visible = false;
+  return [still(new Mesh(g, material), 'shop fronts'), light];
 }
 
 export function solidGeometry(a: SolidArrays): BufferGeometry {

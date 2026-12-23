@@ -14,6 +14,7 @@ flowchart LR
   K["@kit/facade<br/>storefrontSlots"] --> A
   F --> M["front-material.ts<br/>door, glass, room, shutter"]
   W --> M
+  F --> SP[spill-material.ts<br/>light on the pavement]
   C --> R["sign-ring.ts<br/>squares around the player"]
   R --> AT["@kit/render<br/>sign atlas, class materials"]
   R --> L["lights, physics<br/>(optional)"]
@@ -25,6 +26,7 @@ flowchart LR
 | `index.ts` | tile layer, what the worker needs to know, the clock |
 | `front-material.ts` | one quad per front; the pixel draws frame, door, goods in the window, the room behind, shutter, board from afar, mezzanine |
 | `sign-ring.ts` | loads and drops the squares with signs and goods, their lamps and colliders |
+| `spill-material.ts` | soft light of the open shops on the pavement at night |
 | `meshes.ts`, `led-material.ts` | buffers to meshes; the blinking pharmacy cross |
 | [`street/`](street/README.md) | trades, their looks, the mix of a quarter. **Change shops here** |
 | [`build/`](build/README.md) | geometry of boards, awnings, lane signs, goods |
@@ -35,7 +37,7 @@ flowchart LR
 
 | | |
 | --- | --- |
-| near tile | 1 draw call for all fronts |
+| near tile | 1 draw call for all fronts, 1 more at night for their light on the pavement |
 | square within 125 m | up to 4 draw calls: boards, goods (65 m), texts, pharmacy crosses |
 | triangles | 2–18 K per square, goods stop at 12 K |
 | lamps | up to 9 per square, offered to the `lights` service, only while the shop is open; the rest glows |
