@@ -1,0 +1,10 @@
+{
+  "id": "landmarks",
+  "layer": "engine",
+  "title": { "tr": "Simge yapılar", "en": "Landmarks" },
+  "summary": "Hand-made buildings of all districts: silhouettes up to the horizon, models with collision, lights, seats and behaviour near the player.",
+  "requires": ["jobs", "world", "render", "models"],
+  "optional": ["physics", "spots"],
+  "listens": ["world:tile", "render:quality"],
+  "order": 5
+}
