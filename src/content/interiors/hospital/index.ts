@@ -23,7 +23,7 @@ const plan: RoomPlan = {
 };
 
 const furniture: Furnishing[] = [
-  { kind: 'clock', at: [-1.6, 2.3, S - 0.02], yaw: SOUTH, w: 0.42, color: '#3c4246' },
+  { kind: 'clock', at: [2.9, 2.3, S - 0.02], yaw: SOUTH, w: 0.42, color: '#3c4246' },
   { kind: 'plant', at: [W + 0.45, N + 0.45], h: 1.6, color: '#e6eaeb' },
 ];
 
@@ -106,7 +106,7 @@ export default {
       for (const s of [-1, 1]) c.mat('rubber').at({ x: s * 0.3, y: 0.3, rz: PI / 2 }, (k) => k.torus(0.28, 0.018, { segments: 24 }).mat('chrome').torus(0.24, 0.007, { segments: 20 }).ring(8, 0, (q) => q.box(0.005, 0.005, 0.26, { z: -0.13 }))).mat('chrome').tube([[s * 0.24, 0.95, 0.3], [s * 0.24, 0.9, 0.22], [s * 0.24, 0.5, 0.2], [s * 0.24, 0.5, -0.25], [s * 0.2, 0.12, -0.38]], 0.012, { segments: 6 }).mat('plastic', '#3c4246').box(0.05, 0.03, 0.3, { x: s * 0.25, y: 0.68, z: -0.02 }).mat('rubber').sphere(0.06, { x: s * 0.22, z: -0.32, segments: 9 });
       c.mat('leather', '#27405a').box(0.44, 0.04, 0.42, { y: 0.49, round: 0.015 }).at({ y: 0.52, z: 0.21, rx: 0.08 }, (k) => k.box(0.44, 0.4, 0.03, { round: 0.012 })).collideBox(0.66, 0.9, 0.7);
     });
-    b.sign('ACİL', 1.7, 0.5, { x: -2.4, y: 2.38, z: S - 0.03, background: '#c8322b', color: '#ffffff', font: 'sans', glow: 1 });
+    b.sign('ACİL', 1.7, 0.5, { x: 0.9, y: 2.38, z: S - 0.03, background: '#c8322b', color: '#ffffff', font: 'sans', glow: 1 });
     b.sign('DANIŞMA · KAYIT', 2.2, 0.26, { x: -2.2, y: 2.35, z: 2.86, background: CALM, color: '#ffffff', font: 'sans', glow: 0.6 });
     for (const x of [-3.15, -1.25]) b.mat('steel').cylinder(0.006, H - 2.61, { x, y: 2.61, z: 2.87, segments: 5 });
     b.sign('SESSİZ OLALIM', 0.7, 0.26, { x: W + 0.02, y: 1.75, z: -1.0, ry: -PI / 2, background: '#f4f4ef', color: '#2f6f7a', font: 'sans', glow: 0.1 });
