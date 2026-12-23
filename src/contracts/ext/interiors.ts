@@ -8,6 +8,7 @@ import type { LatLon, Unsubscribe, Vec2, Vec3 } from '../common.ts';
 import type { ModelInstance } from '../render.ts';
 import type { GameContext } from '../kernel.ts';
 import type { ModelData } from '../model.ts';
+import type { CharacterLook } from '../characters.ts';
 
 /** `none`: no windows, nothing is painted outside. */
 export type InteriorScene = 'bosphorus' | 'strait' | 'golden-horn' | 'skyline' | 'street' | 'none';
@@ -130,6 +131,8 @@ declare module '../life.ts' {
     readonly model: ModelInstance;
     /** Undone when the player leaves. */
     own(off: Unsubscribe): void;
+    /** Remembers the look the player got in this room: new clothes, a haircut. */
+    dressed?(look: CharacterLook): void;
   }
 }
 
