@@ -10,6 +10,7 @@ from .config import TILE, TX0, TX1, TZ0, TZ1, X0, X1, Z0, Z1, load
 from .surf_lines import offset, right
 from .surf_net import MAJOR, RANK, Net
 from .surf_osm import side_tags
+from .surf_paint import Paint
 
 MARGIN = 40  # metres around a tile that can still change what lies in it
 BLOCK = 8  # tiles per block when large polygons are cut in two rounds
@@ -49,9 +50,9 @@ class Scene:
         self.built = land.BuiltUp(shapely.get_coordinates(shapely.centroid(self.houses)))
         self.land, self.crisp, self.ponds = land.sort_areas([a for a in load("areas") if near(a["poly"].bounds)], side, road_ids)
         self._lines_as_areas(side["lines"], near)
-        self.signals, self.crossings = load("signals"), load("crossings")
         self.net.fit_between(self.house_tree)
-        self.net.junctions(set(self.signals))
+        signals = load("signals")
+        self.net.junctions(set(signals))
         self._walks()
         self._tracks([r for r in load("rails") if near((*r["pts"].min(0), *r["pts"].max(0)))])
         self._between()
@@ -61,6 +62,10 @@ class Scene:
         self.fillet_tree = shapely.STRtree(net.fillets)
         self.taper_tree = shapely.STRtree(net.taper)
         self.disc_tree = shapely.STRtree(shapely.points(net.disc_xy))
+        self.turn_tree = shapely.STRtree(shapely.points(net.turn_xy))
+        lots = [(p, t) for p, c, t in zip(self.crisp.poly, self.crisp.cls, self.crisp.tag) if c == land.G["parking"] and t in ("", "surface", "street_side", "lane", "parking_space")]
+        rails = [(shapely.get_coordinates(line), gauge) for line, tram, gauge in zip(self.track_line, self.track_tram, self.track_gauge) if tram]
+        self.paint = Paint(net, side, signals, load("crossings"), lots, rails)
 
     def _lines_as_areas(self, lines: list, near) -> None:
         """Runways, taxiways and jetties that the map draws as lines."""

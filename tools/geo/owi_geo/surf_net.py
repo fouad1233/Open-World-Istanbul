@@ -84,7 +84,7 @@ class Net:
     # -- nodes and arms ------------------------------------------------------------------------------------------
 
     def _nodes(self, ids: np.ndarray) -> None:
-        L = self.lines
+        L, self.ids = self.lines, ids
         on_street = self.street[L.line] if len(ids) else np.zeros(0, bool)
         self.pt = np.flatnonzero(on_street)
         self.node_id, u = np.unique(ids[self.pt], return_inverse=True)
@@ -126,6 +126,18 @@ class Net:
         order = np.lexsort((np.arctan2(self.arm_dir[:, 1], self.arm_dir[:, 0]), self.arm_node))
         self.arms_of = np.searchsorted(self.arm_node[order], np.arange(len(self.node_id) + 1))
         self.arm_order = order
+
+        by_node = np.argsort(u, kind="stable")
+        self._pts, self._pts_at = self.pt[by_node], np.searchsorted(u[by_node], np.arange(len(self.node_id) + 1))
+
+    def find(self, osm_node: int) -> int:
+        """Node number of an OpenStreetMap node, -1 when no street passes it."""
+        i = int(np.searchsorted(self.node_id, osm_node))
+        return i if i < len(self.node_id) and self.node_id[i] == osm_node else -1
+
+    def points_at(self, node: int) -> np.ndarray:
+        """Rows of `lines.xy` at a node, one per way."""
+        return self._pts[self._pts_at[node]:self._pts_at[node + 1]]
 
     def arms(self, node: int) -> np.ndarray:
         return self.arm_order[self.arms_of[node]:self.arms_of[node + 1]]
@@ -197,6 +209,13 @@ class Net:
         second = order[first[two] + 1]
         fine = self.ground[self.arm_way[second]]
         self.disc_xy, self.disc_r, self.disc_way = self.node_xy[two[fine]], arm_w[second[fine]], self.arm_way[second[fine]]
+        # Sidewalks also go round the end of a dead end.
+        dead = np.flatnonzero(self.degree == 1)
+        dead = dead[self.ground[self.arm_way[order[first[dead]]]]]
+        ways = np.concatenate([self.disc_way, self.arm_way[order[first[dead]]]])
+        both = np.minimum(self.walk_l[ways], self.walk_r[ways])
+        self.turn_xy = np.concatenate([self.disc_xy, self.node_xy[dead]])[both > 0]
+        self.turn_r = (np.concatenate([self.disc_r, self.half[ways[len(self.disc_way):]]]) + both)[both > 0]
 
     def _through(self, many: np.ndarray, signals: set[int]) -> None:
         """Which arm goes on in which, and at which junctions the paint of an arm has to stop."""
@@ -229,9 +248,9 @@ class Net:
                 self.stops[a] = p < 0 or lit or bool((other & (rank <= rank[k]) & ~merge).any())
 
     def _tapers(self) -> None:
-        """Where the width changes at a joint, the narrower street opens like a funnel."""
+        """Where the width of a street changes at a node, the narrower part opens like a funnel."""
         L, polys, ways = self.lines, [], []
-        a = np.flatnonzero((self.partner >= 0) & (self.degree[self.arm_node] == 2))
+        a = np.flatnonzero(self.partner >= 0)
         b = self.partner[a]
         w_a, w_b = self.arm_way[a], self.arm_way[b]
         more = self.half[w_b] - self.half[w_a]
@@ -274,6 +293,14 @@ class Net:
                 return
             nxt = self.partner[arm]
             way, s, sign = int(self.arm_way[nxt]), float(L.s[self.arm_pt[nxt]]), int(self.arm_sign[nxt])
+
+    def along(self, way: int, s: float, sign: int, distance: float):
+        """(way, s, sign) after driving `distance` metres, or None where the street ends before."""
+        for w, s0, sg, run in self.ahead(way, s, sign, distance + 0.01):
+            left = self.lines.length[w] - s0 if sg > 0 else s0
+            if run + left >= distance:
+                return w, s0 + sg * (distance - run), sg
+        return None
 
     def next_junction(self, way: int, s: float, sign: int, limit: float):
         """(arm at the junction that points back to us, distance) or None."""

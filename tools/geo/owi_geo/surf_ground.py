@@ -50,6 +50,7 @@ class Ground:
         w = np.sort(scene.road_tree.query(self.frame, predicate="intersects"))
         self.ways = w[net.ground[w]]
         self.houses = scene.houses[np.sort(scene.house_tree.query(self.frame))]
+        self.built = union(self.houses)
         self.asphalt = self.cobble = self.streets = shapely.Polygon()
         self.shapes: list[tuple[int, shapely.Geometry]] = []
         self.mask: dict[int, np.ndarray] = {}
@@ -76,7 +77,7 @@ class Ground:
         some = ~shapely.is_empty(pieces)
         pieces, ways = pieces[some], ways[some]
         rank, stone = net.cls[ways], net.cobble[ways]
-        near_house = union(shapely.buffer(self.houses, 0.5, quad_segs=1, **MITRE)) if len(self.houses) else None
+        near_house = shapely.buffer(self.built, 0.5, quad_segs=1, **MITRE) if len(self.houses) else None
         asphalt = cobble = shapely.Polygon()
         # Large streets first: where two kinds of paving meet, the larger street goes through.
         for lo, hi in ((0, MAJOR), (RESIDENTIAL, RESIDENTIAL + 1), (SERVICE, 99)):
@@ -103,7 +104,9 @@ class Ground:
         w = self.ways[net.street[self.ways]]
         both = w[(net.walk_l[w] > 0) & (net.walk_r[w] > 0)]
         one = w[(net.walk_l[w] > 0) ^ (net.walk_r[w] > 0)]
-        band = list(shapely.buffer(self._line(both), net.half[both] + net.walk_l[both], quad_segs=3))
+        band = list(shapely.buffer(self._line(both), net.half[both] + net.walk_l[both], cap_style="flat", quad_segs=3))
+        k = np.sort(self.scene.turn_tree.query(self.frame))
+        band += list(shapely.buffer(shapely.points(net.turn_xy[k]), net.turn_r[k], quad_segs=4))
         for k in one:
             side = net.half[k] + max(net.walk_l[k], net.walk_r[k])
             # Positive = left of the points in shapely's y-up view, which is right in ours (z runs south).
@@ -115,11 +118,11 @@ class Ground:
         s = union([*band, *tagged])
         if len(self.houses):
             # Up to the walls where only a narrow strip would be left between sidewalk and house.
-            s = union([s, shapely.intersection(shapely.buffer(s, 1.5, quad_segs=1), union(shapely.buffer(self.houses, 1.6, quad_segs=1, **MITRE)))])
+            s = union([s, shapely.intersection(shapely.buffer(s, 1.5, quad_segs=1), shapely.buffer(self.built, 1.6, quad_segs=1, **MITRE))])
         if len(tagged):
             # A sidewalk drawn on the map lies next to its road: no strip of earth between them.
             s = union([s, shapely.intersection(shapely.buffer(union(tagged), 1.6, quad_segs=2), shapely.buffer(self.streets, 1.6, quad_segs=2))])
-        s = shapely.difference(closed(s, 0.5), union([self.streets, *self.houses]))
+        s = shapely.difference(shapely.difference(closed(s, 0.5), self.streets), self.built)
         return opened(s, 0.3)
 
     def _walkways(self) -> dict[str, list]:
@@ -150,16 +153,17 @@ class Ground:
                     parts.append(hole)
         if not parts:
             return None, None
-        zone = shapely.difference(closed(union(parts), 0.4), union([self.streets, *self.houses, taken]))
-        zone = opened(zone, 0.2)
+        zone = shapely.difference(closed(union(parts), 0.4), self.streets)
+        if not taken.is_empty:
+            zone = shapely.difference(zone, taken)
+        pockets = shapely.get_parts(opened(zone, 0.2))
         # Pockets with a house in them are yards.
-        pockets = shapely.get_parts(zone)
         if len(self.houses) and len(pockets):
             touched = np.unique(shapely.STRtree(pockets).query(self.houses, predicate="dwithin", distance=0.3)[1])
-            big = shapely.area(pockets[touched]) < 700
-            pockets = np.delete(pockets, touched[big])
+            pockets = np.delete(pockets, touched)
         zone = union(pockets)
-        return shapely.buffer(opened(zone, 1.5), -0.4, **MITRE), zone
+        green = shapely.difference(zone, shapely.buffer(self.streets, 0.45, quad_segs=2))
+        return opened(green, 1.1), zone
 
     def build(self) -> list[tuple[int, shapely.Geometry]]:
         """Shapes by rank, highest first. Classes below zero are masks."""
@@ -202,7 +206,10 @@ class Ground:
             if len(i):
                 plaza = shapely.difference(plaza, union(sc.land.poly[i]))
             add.append((G["plaza"], opened(plaza, 0.2)))
+        green, rim = self._islands(union([plaza, *get("parking", "runway", "apron", "pitch-grass", "pitch-hard", "playground"), *(g for _, g in beds)]))
         side = union([self._sidewalks(), *get("sidewalk")])
+        if rim is not None:
+            side = shapely.difference(side, rim)
         add.append((G["sidewalk"], side))
         solid = union([side, plaza, *(g for _, g in beds)])
         path = shapely.difference(union([*walkways["path"], *get("path")]), union([solid, self.streets]))
@@ -210,7 +217,6 @@ class Ground:
         track = shapely.difference(union(walkways["track"]), union([solid, self.streets]))
         add.append((G["track"], opened(track, 0.35)))
         add += [(G["parking"], union(get("parking"))), (G["road"], union(get("road"))), (G["runway"], union(get("runway"))), (G["apron"], union(get("apron")))]
-        green, rim = self._islands(union([plaza, *get("parking", "runway", "apron", "pitch-grass", "pitch-hard", "playground")]))
         add += [(G["grass"], green), (G["island"], rim)]
         add.append((G["quay"], self._quay()))
         return add

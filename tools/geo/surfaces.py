@@ -31,7 +31,8 @@ def tile(at: tuple[int, int]) -> tuple[tuple[int, int], float]:
     g = Ground(SCENE, *at)
     surfaces = g.surfaces()
     cells = ground_cells(g, surfaces, TILE)
-    out = dict(surfaces=surfaces, marks=[], ground=cells, ponds=list(g.mask.get(POND, [])), trees=[], barriers=[])
+    marks, deck_marks = SCENE.paint.tile(g, surfaces)
+    out = dict(surfaces=surfaces, marks=marks, deck_marks=deck_marks, ground=cells, ponds=list(g.mask.get(POND, [])), trees=[], barriers=[])
     path = OUT / f"{at[0]}_{at[1]}.pkl"
     part = path.with_suffix(f".{os.getpid()}")
     with open(part, "wb") as f:
