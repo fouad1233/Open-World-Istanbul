@@ -1,6 +1,6 @@
 import type { CharacterHandle, EntityRef, GameContext, InputService, PlayerMode, Vec3, Vehicle } from '@contracts';
 import { angleDelta } from '@core';
-import { Boarding, distanceTo, wayOut, doorOf, type Boarder } from './boarding.ts';
+import { Boarding, distanceTo, doorAtHand, wayOut, LONG, type Boarder } from './boarding.ts';
 import { Driving } from './driving.ts';
 import type { Intent } from './intent.ts';
 import type { Presence } from './look/presence.ts';
@@ -88,9 +88,8 @@ export class Rider {
     const { x, y, z } = this.#walker.position, id = seat ?? this.#chooseSeat(vehicle, [x, y, z]);
     if (!id) return false;
     this.#me.endActivity();
-    // Long things are only walked to when their door is at hand; to a wheelhouse high up or out of the water there is no way.
-    const door = doorOf(vehicles, vehicle, id), far = vehicle.def.dimensions.length > 14 && (Math.hypot(door.x - x, door.z - z) > 8 || Math.abs(door.y - y) > 1);
-    if (distanceTo(vehicle, x, z) > BOARD_WITHIN || far || mode === 'swim') {
+    // Reached out of the water, from afar, or without a door nearby: straight into the seat.
+    if (distanceTo(vehicle, x, z) > BOARD_WITHIN || mode === 'swim' || !doorAtHand(vehicles, vehicle, id, [x, y, z])) {
       const other = vehicle.occupants.get(id);
       if (other) vehicles.leave(other);
       if (!vehicles.enter(this.#me, vehicle, id)) return false;
@@ -106,7 +105,7 @@ export class Rider {
   /** The wheel, also when somebody holds it; but nobody drags the captain off a ferry or the driver out of a tram. */
   #chooseSeat(v: Vehicle, from: Vec3): string | null {
     const driver = v.def.seats.find((s) => s.role === 'driver')?.id ?? null, sitting = driver ? v.occupants.get(driver) : undefined;
-    const crew = v.def.kind === 'rail' || v.def.dimensions.length > 14 || sitting?.tags.has('friend');
+    const crew = v.def.kind === 'rail' || v.def.dimensions.length > LONG || sitting?.tags.has('friend');
     if (driver && (!sitting || !crew)) return driver;
     return this.#ctx.services.tryGet('vehicles')?.freeSeat?.(v, from, 'passenger') ?? v.def.seats.find((s) => !v.occupants.has(s.id))?.id ?? null;
   }

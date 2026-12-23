@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { wayAround } from './boarding.ts';
+import type { Vehicle, VehicleService } from '@contracts';
+import { doorAtHand, wayAround } from './boarding.ts';
 
 const car = { x: 0.9, z: 2.2 };
 /** Walks towards the next point in small steps; returns the length of the way, or fails inside the car. */
@@ -31,5 +32,15 @@ describe('the way to the door', () => {
     walk({ x: 0.2, z: 5 }, door);
     walk({ x: 0.2, z: -5 }, door);
     walk({ x: 1.15, z: 0 }, door);
+  });
+  it('leads to the door of a tram only on the side of the door and at its height', () => {
+    const tram = (length: number): Vehicle => ({
+      position: { x: 0, y: 0, z: 0 }, yaw: 0, def: { dimensions: { length, width: 2.6, height: 3.6 }, seats: [{ id: 'driver', role: 'driver', position: [0, 1, -13], entry: [2, 0, -12] }] },
+    }) as unknown as Vehicle, none = {} as VehicleService;
+    expect(doorAtHand(none, tram(30), 'driver', [4, 0, -10])).toBe(true);
+    expect(doorAtHand(none, tram(30), 'driver', [-2, 0, -12])).toBe(false);
+    expect(doorAtHand(none, tram(30), 'driver', [4, 0, 5])).toBe(false);
+    expect(doorAtHand(none, tram(30), 'driver', [4, -3, -10])).toBe(false);
+    expect(doorAtHand(none, tram(5), 'driver', [-2, 0, 2])).toBe(true);
   });
 });

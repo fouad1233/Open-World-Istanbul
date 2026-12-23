@@ -222,6 +222,17 @@ describe('vehicles', () => {
     expect(car.occupants.get('driver')).toBe(s.player);
   });
 
+  it('does not run against a wall in front of the door for long', () => {
+    s.vehicle([4.5, 0, 0]);
+    s.test.box([2, 1.5, 0], [0.3, 3, 9]);
+    s.tap('enter-exit');
+    const phases: string[] = [];
+    s.events.on('player:boarding', ({ phase }) => phases.push(phase));
+    s.run(3);
+    expect(phases.at(-1)).toBe('cancelled');
+    expect(s.player.mode).toBe('foot');
+  });
+
   it('changes its mind when the player walks away', () => {
     s.vehicle([4.5, 0, 0]);
     s.tap('enter-exit');

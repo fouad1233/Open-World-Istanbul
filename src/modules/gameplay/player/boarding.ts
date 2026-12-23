@@ -6,6 +6,10 @@ import { CAR_DOOR } from '@kit/person/motion/index.ts';
 /** Metres between the door handle and somebody who has arrived. */
 const ARRIVED = 0.32;
 const GIVE_UP = 7, SLOW = 4;
+/** Seconds in which somebody who walks gets ahead by a step, otherwise something is in the way. */
+const PATIENCE = 0.6;
+/** Metres; longer vehicles are entered directly unless their door is at hand. */
+export const LONG = 14;
 /** `PULL` = the moment the hand has got hold of the driver. */
 const STEAL_SECONDS = 1.05, PULL = 0.6, CLIMB_SECONDS = 0.72;
 /** The door is open when the hand would reach it. */
@@ -85,6 +89,13 @@ export function seatPlace(v: Vehicle, seat: string): Place {
 export function distanceTo(v: Vehicle, x: number, z: number): number {
   const p = local(v, x, z), { width, length } = v.def.dimensions;
   return Math.hypot(Math.max(0, Math.abs(p.x) - width / 2), Math.max(0, Math.abs(p.z) - length / 2));
+}
+
+/** Can one walk to this door from here? Nobody runs around a ferry or a train, or up to a wheelhouse. */
+export function doorAtHand(vehicles: VehicleService, v: Vehicle, seat: string, from: Vec3): boolean {
+  if (v.def.dimensions.length <= LONG) return true;
+  const door = doorOf(vehicles, v, seat), sameSide = local(v, door.x, door.z).x * local(v, from[0], from[2]).x > 0;
+  return sameSide && Math.hypot(door.x - from[0], door.z - from[2]) < 8 && Math.abs(door.y - from[1]) < 1;
 }
 
 /** What the boarding needs from the player. */
@@ -183,6 +194,8 @@ export class Boarding {
   #time = 0;
   #way: Passage | null = null;
   #open = false;
+  readonly #mark = { x: Infinity, z: 0, time: 0 };
+  #blocked = false;
 
   constructor(vehicles: VehicleService, who: Boarder, vehicle: Vehicle, seat: string, onPhase: (phase: BoardingPhase) => void) {
     this.#vehicles = vehicles;
@@ -213,13 +226,17 @@ export class Boarding {
     if (away > 25 || Math.abs(v.speed) > SLOW) return this.#stop();
     const { width, length } = v.def.dimensions, half = { x: width / 2, z: length / 2 };
     // The deck of a ship is no obstacle, and nobody walks around a ferry.
-    const aim = length > 14 ? { x: door.x, z: door.z } : (() => {
+    const aim = length > LONG ? { x: door.x, z: door.z } : (() => {
       const to = wayAround(half, local(v, me.x, me.z), local(v, door.x, door.z));
       return world(v, to.x, to.z);
     })();
     const dx = aim.x - me.x, dz = aim.z - me.z, d = Math.hypot(dx, dz) || 1;
     if (away < REACH) this.#door(true);
-    if (away > ARRIVED && this.#time < GIVE_UP) {
+    if (this.#time - this.#mark.time > PATIENCE) {
+      this.#blocked = Math.hypot(me.x - this.#mark.x, me.z - this.#mark.z) < 0.25;
+      Object.assign(this.#mark, { x: me.x, z: me.z, time: this.#time });
+    }
+    if (away > ARRIVED && this.#time < GIVE_UP && !this.#blocked) {
       this.wish.x = dx / d;
       this.wish.z = dz / d;
       this.wish.speed = clamp(away * 3, 1.2, 4.2);
