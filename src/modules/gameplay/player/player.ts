@@ -489,7 +489,7 @@ export class Player implements PlayerService, Person {
     w.position.z = at.z;
     w.velocity.x = w.velocity.y = w.velocity.z = 0;
     this.yaw = at.yaw;
-    if (!this.#presence.play(this.character, animation, rate, animation === 'enter-car' || animation === 'exit-car', cut)) return;
+    if (!this.#presence.play(this.character, animation, rate, animation !== 'idle' && !animation.startsWith('sit'), cut)) return;
     // The clip carries on where the body was, although the origin is somewhere else now.
     if (cut) this.#presence.snap();
   }

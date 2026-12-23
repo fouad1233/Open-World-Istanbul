@@ -6,7 +6,8 @@ import { CAR_DOOR } from '@kit/person/motion/index.ts';
 /** Metres between the door handle and somebody who has arrived. */
 const ARRIVED = 0.32;
 const GIVE_UP = 5, SLOW = 4;
-const STEAL_SECONDS = 1, CLIMB_SECONDS = 0.72;
+/** `PULL` = the moment the hand has got hold of the driver. */
+const STEAL_SECONDS = 1.05, PULL = 0.6, CLIMB_SECONDS = 0.72;
 /** The door is open when the hand would reach it. */
 const REACH = 1.1;
 /** Clips for the left door of a car: how much faster than drawn, seconds they then take. */
@@ -192,9 +193,8 @@ export class Boarding {
     if (!v.alive || v.health <= 0) return this.#stop();
     if (this.phase === 'walk') return this.#walk();
     if (this.phase === 'steal') {
+      this.#pull();
       if (this.#time < STEAL_SECONDS) return 'going';
-      const victim = v.occupants.get(this.seat);
-      if (victim) this.#vehicles.leave(victim);
       this.#next('enter');
     }
     return this.#climb();
@@ -223,6 +223,14 @@ export class Boarding {
     const other = v.occupants.get(this.seat);
     this.#next(other && other !== this.#who ? 'steal' : 'enter');
     return 'going';
+  }
+
+  /** Bends into the car, grabs the driver and pulls. */
+  #pull(): void {
+    const v = this.vehicle, me = this.#who.place, victim = v.occupants.get(this.seat);
+    this.#door(true);
+    this.#who.hold({ ...me, yaw: me.yaw + angleDelta(me.yaw, doorOf(this.#vehicles, v, this.seat).yaw) * 0.2 }, 'pickup', 1.5);
+    if (victim && this.#time > PULL) this.#vehicles.leave(victim);
   }
 
   #climb(): BoardingState {

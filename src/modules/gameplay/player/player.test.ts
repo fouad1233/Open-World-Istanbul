@@ -209,6 +209,20 @@ describe('vehicles', () => {
     expect(jumps).toBe(1);
   });
 
+  it('pulls the driver out before taking the wheel', () => {
+    const driver = { id: 9, kind: 'npc', tags: new Set() } as unknown as EntityRef, car = s.vehicle([3, 0, 0], { driver }), phases: string[] = [];
+    let stood = false;
+    s.events.on('player:boarding', ({ phase }) => phases.push(phase));
+    s.tap('enter-exit');
+    s.run(8, () => {
+      if (phases.at(-1) === 'steal' && s.player.character.animation === 'pickup') stood = true;
+      return s.player.mode === 'vehicle';
+    });
+    expect(phases).toEqual(['walk', 'steal', 'enter']);
+    expect(stood).toBe(true);
+    expect(car.occupants.get('driver')).toBe(s.player);
+  });
+
   it('changes its mind when the player walks away', () => {
     s.vehicle([4.5, 0, 0]);
     s.tap('enter-exit');
