@@ -23,7 +23,7 @@ _RULES = {
 }
 _RAIL_RULES = {"rail": (0.025, 500), "subway": (0.045, 400), "light_rail": (0.05, 300), "tram": (0.08, 160), "funicular": (0.5, 600), "narrow_gauge": (0.06, 200)}
 _SLOPE_WEIGHT, _GAP_WEIGHT, _COVER_WEIGHT = 1.2e5, 3e4, 30.0
-_SETTLE = 4  # rounds after which no clearance is given up again
+_SETTLE = 4  # rounds after which no clearance is given up again and the other limits let go only slowly
 LOWEST_ROAD = 1.35  # just above the lowest quay
 LOWEST_CUT = 0.5  # floor of an underpass
 TUNNEL_DEPTH = 6.3  # road surface below the ground at a tunnel mouth
@@ -200,10 +200,13 @@ class Solver:
         seen = seen[free]
         y = self._factor(base_a, base_b)
         held = np.zeros(len(gap), bool)
+        w = deep = high = 0.0
         for turn in range(rounds):
             net.y[free] = y
             slope = slope_m @ y + slope_s
-            w = np.where(np.abs(slope) > limit * 0.995, _SLOPE_WEIGHT * length, 0)
+            # Limits that switch on and off in turns would never come to rest: they let go ever more slowly, then not at all.
+            keep = 0.0 if turn < _SETTLE else 0.5 if turn < 2 * _SETTLE else 1.0
+            w = np.maximum(np.where(np.abs(slope) > limit * 0.995, _SLOPE_WEIGHT * length, 0), keep * w)
             use = w > 0
             ms = slope_m[use]
             a = base_a + ms.T @ sp.diags(w[use]) @ ms
@@ -216,8 +219,8 @@ class Solver:
             a = a + mg.T @ sp.diags(wg) @ mg
             b = b + mg.T @ (wg * (gap[use] - gap_s[use]))
             full = net.y
-            deep = np.where(full > roof - 1e-3, _COVER_WEIGHT * share, 0)
-            high = np.where(full < floor + 1e-3, _COVER_WEIGHT * np.where(sunken, 6.0, 0.2) * share, 0)
+            deep = np.maximum(np.where(full > roof - 1e-3, _COVER_WEIGHT * share, 0), keep * deep)
+            high = np.maximum(np.where(full < floor + 1e-3, _COVER_WEIGHT * np.where(sunken, 6.0, 0.2) * share, 0), keep * high)
             a = a + sp.diags((deep + high)[free])
             b = b + (deep * np.where(np.isfinite(roof), roof, 0) + high * np.where(np.isfinite(floor), floor, 0))[free]
             new = self._factor(a.tocsc(), b)

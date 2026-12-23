@@ -28,7 +28,7 @@ from owi_geo import dem_water as water
 from owi_geo import profile_cross, profile_export, profile_net
 from owi_geo import roads as R
 from owi_geo.config import CACHE, REPO, load, to_local
-from owi_geo.dem import Grid, bare_earth, bridge_polygons, forest_polygons, read_dem, resample, world_grid
+from owi_geo.dem import Grid, bare_earth, bridge_polygons, forest_polygons, read_dem, resample, to_benchmarks, world_grid
 from owi_geo.dem_carve import Strips, carve, press
 from owi_geo.decks_mesh import split_by_tile
 from owi_geo.decks_share import share
@@ -73,6 +73,7 @@ def ground_before_roads(grid: Grid, fresh: bool) -> tuple[np.ndarray, np.ndarray
         np.save(path, bare)
         say(f"bare earth, share of the building height in the DEM {facts['share']:.2f}")
     h = resample(native, bare, grid)
+    to_benchmarks(h, grid)
     inland, lagoons = land.waters(h, areas, raw_level, sea, grid)
     wet = water.mask(sea + lagoons, grid)
     h = np.where(wet, 0, np.maximum(h, water.SHORE)).astype(np.float32)
@@ -204,7 +205,7 @@ def shape_ground(h0: np.ndarray, wet: np.ndarray, net: Net, grid: Grid, h1: np.n
 
 def make_decks(net: Net, crossings, areas: list[dict], h: np.ndarray, top: np.ndarray, grid: Grid, ground_table: list[dict]) -> tuple[np.ndarray, list[dict], list[D.Deck]]:
     """Decks with heights, parapets and piers; the terrain below them is lowered so that it never comes through."""
-    solid = share(net, D.group(net, D.ribbons(net, D.bridge_edges(net, np.ones(len(net.edges), bool)), 0.5)))
+    solid = share(net, D.group(net, D.ribbons(net, D.bridge_edges(net, np.ones(len(net.edges), bool)), 0.5, lambda xz: grid.sample(h, *xz.T))))
     covers, floors = D.lids(net, crossings)
     piers = D.pier_decks(areas, h, grid)
 

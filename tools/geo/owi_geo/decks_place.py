@@ -14,9 +14,12 @@ _HIDDEN = 0.45  # terrain below a deck keeps this distance
 _FALL = 0.6  # a drop that needs a parapet
 
 
-def _nearest(deck: Deck, xz: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """How far inside the bridge proper each position lies along its nearest ribbon (negative = lead-in), and the distance beside the ribbon."""
-    best, inside = np.full(len(xz), np.inf), np.zeros(len(xz))
+def _nearest(deck: Deck, xz: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """
+    Along the nearest ribbon: metres inside the bridge proper (negative = lead-in), metres beside the ribbon, and metres
+    to the outer end of the lead-in (0 = ahead of it, infinite where the bridge simply goes on).
+    """
+    best, inside, tail = np.full(len(xz), np.inf), np.zeros(len(xz)), np.zeros(len(xz))
     for r in deck.ribbons:
         lo, hi = r.poly.bounds[:2], r.poly.bounds[2:]
         k = np.flatnonzero(((xz >= np.array(lo) - 8) & (xz <= np.array(hi) + 8)).all(axis=1))
@@ -27,10 +30,12 @@ def _nearest(deck: Deck, xz: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         best[k[hit]] = (dist - r.half)[hit]
         # Ends where the bridge simply goes on have no lead-in: core starts at 0 or stops at the full length.
         total = np.hypot(*np.diff(r.line[:, :2], axis=0).T).sum()
-        a = np.where(r.core[0] < 0.01, np.inf, s - r.core[0])
-        b = np.where(r.core[1] > total - 0.01, np.inf, r.core[1] - s)
+        open_a, open_b = r.core[0] < 0.01, r.core[1] > total - 0.01
+        a = np.where(open_a, np.inf, s - r.core[0])
+        b = np.where(open_b, np.inf, r.core[1] - s)
         inside[k[hit]] = np.minimum(a, b)[hit]
-    return inside, best
+        tail[k[hit]] = np.where(a < b, np.where(open_a, np.inf, s), np.where(open_b, np.inf, total - s))[hit]
+    return inside, best, tail
 
 
 def lay(decks: list[Deck], h: np.ndarray, top: np.ndarray, grid: Grid) -> np.ndarray:
@@ -54,8 +59,9 @@ def lay(decks: list[Deck], h: np.ndarray, top: np.ndarray, grid: Grid) -> np.nda
             y = d.level(xz)
             if d.role == "span":
                 # At the far end of the lead-in the deck lies exactly on the terrain.
-                inside, _ = _nearest(d, xz)
-                t = np.clip(-inside / (LEAD * 0.8), 0, 1)
+                inside, _, tail = _nearest(d, xz)
+                lead = np.clip(-inside, 0, None)
+                t = np.clip(np.minimum((LEAD - tail) / (LEAD * 0.8), lead / np.maximum(np.minimum(lead + tail, LEAD) * 0.8, 0.1)), 0, 1)
                 ground = grid.sample(out, *xz.T)
                 y = np.where(np.abs(ground - y) < 1.0, y * (1 - t) + (ground + 0.01) * t, y)
         d.y = y
@@ -70,13 +76,15 @@ def _sink(d: Deck, h: np.ndarray, grid: Grid) -> None:
         return
     ii, jj = (a.ravel() for a in np.meshgrid(i, j))
     xz = np.column_stack([grid.x0 + ii * STEP, grid.z0 + jj * STEP])
-    close = shapely.dwithin(d.poly, shapely.points(xz), 3.5)
+    # Every node whose four cells touch the deck has a say in the ground below it.
+    shapely.prepare(d.poly)
+    close = shapely.intersects(d.poly, shapely.box(*(xz - 3.9).T, *(xz + 3.9).T))
     ii, jj, xz = ii[close], jj[close], xz[close]
     if not len(ii):
         return
-    inside, beside = _nearest(d, xz)
+    inside, away, tail = _nearest(d, xz)
     y = d.level(xz)
-    limit = np.where(inside > 0.3, y - np.where(beside < 0.3, _HIDDEN, 0.12), np.where(beside < 0.3, y, np.inf))
+    limit = np.where(inside > 0.3, y - np.where(away < 0.3, _HIDDEN, 0.12), np.where(away < 0.3, y, np.where(tail > 0.01, y + 0.1, np.inf)))
     h[jj, ii] = np.minimum(h[jj, ii], limit)
 
 

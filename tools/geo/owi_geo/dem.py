@@ -23,6 +23,9 @@ from .config import CACHE, TILE, X0, X1, Z0, Z1, to_local, to_lonlat
 STEP = 4.0
 _ARC = 3600  # DEM samples per degree
 CANOPY = 6.0  # how far a closed forest lifts the surface model
+# Published ground heights in quarters so dense that every DEM sample is a roof: (lat, lon, metres). Tünel = 61.5 m of funicular above Karaköy.
+_BENCHMARKS = [(41.0256, 28.9742, 35.0), (41.0286, 28.9744, 65.0)]
+_BENCHMARK_REACH = 160.0  # metres
 _ORIGIN = 0.5 / _ARC  # tile edges lie half a sample outside the full degree
 
 
@@ -205,6 +208,21 @@ def resample(native: Native, ground: np.ndarray, grid: Grid) -> np.ndarray:
     for a in range(0, grid.nz, 1024):
         out[a:a + 1024] = (cols @ half[a:a + 1024].T).T
     return out
+
+
+def to_benchmarks(h: np.ndarray, grid: Grid) -> None:
+    """Pulls the grid to the published heights, fading out around each of them."""
+    reach = 3 * _BENCHMARK_REACH
+    spots = [(*to_local(lon, lat), level) for lat, lon, level in _BENCHMARKS]
+    x0, z0, x1, z1 = grid.bounds
+    spots = [(x, z, level) for x, z, level in spots if x0 < x < x1 and z0 < z < z1]
+    miss = [level - float(grid.sample(h, x, z)) for x, z, level in spots]
+    for (x, z, _), m in zip(spots, miss):
+        i, j = (slice(max(int((c - reach - o) / STEP), 0), int((c + reach - o) / STEP) + 1) for c, o in ((x, grid.x0), (z, grid.z0)))
+        part = h[j, i]
+        gx = grid.x0 + (i.start + np.arange(part.shape[1])) * STEP - x
+        gz = grid.z0 + (j.start + np.arange(part.shape[0])) * STEP - z
+        part += (m * np.exp(-(gx**2 + gz[:, None] ** 2) / (2 * _BENCHMARK_REACH**2))).astype(np.float32)
 
 
 def forest_polygons(areas: list[dict]) -> list:

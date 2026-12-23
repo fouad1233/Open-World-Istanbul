@@ -6,6 +6,7 @@ of the road before and after the bridge belong to it too, so that deck and terra
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
@@ -20,10 +21,15 @@ from .profile_net import BRIDGE, INSIDE, RAIL_HALF_WIDTH, TUNNEL, Net
 
 KIND = {"bridge": 0, "footbridge": 1, "lid": 2, "pier": 3}  # DECK_KINDS in src/kit/world/tables.ts
 LEAD = 6.0  # metres of road before the bridge that the deck covers
+LONGEST_LEAD = 36.0  # where a lower road beside the ramp has taken its ground
 SAME_LEVEL = 0.9
 CLOSE = 2.2  # half of the gap between two ribbons that still counts as one bridge
+_AGREE, _HOLDS = 0.2, 1.3  # road and ground count as level below, a terrace takes over above
 FLANK = 8.0  # metres a lid reaches past the kerb of the underpass: retaining wall, the slope of the cut and its rim
 _FLOOR = 0.04  # driven surface of an underpass above the carved ground
+
+
+Land = Callable[[np.ndarray], np.ndarray]  # ground level at (n, 2) positions
 
 
 @dataclass
@@ -102,32 +108,67 @@ def _touching(net: Net) -> dict[int, list[int]]:
     return out
 
 
-def _lead(net: Net, node: int, edge: int, at_start: bool, touching: dict[int, list[int]], reach: float = LEAD) -> np.ndarray:
-    """Up to `reach` metres of the road that continues at this end, nearest point first, as x z y. Empty where the bridge goes on."""
-    p0 = net.start[edge] if at_start else net.start[edge + 1] - 1
-    p1 = p0 + 1 if at_start else p0 - 1
-    away = net.pts[p0] - net.pts[p1]
-    away = away / max(np.hypot(*away), 1e-9)
-    best, line, hangs = 0.5, None, False
+def _ahead(net: Net, node: int, edge: int, away: np.ndarray, touching: dict[int, list[int]]) -> tuple[np.ndarray | None, tuple[int, int]]:
+    """The road on the ground that continues an edge at a node, as x z y from the node on; its edge and far node."""
+    best, line, end = 0.5, None, (edge, node)
     for other in touching[node]:
-        if other == edge:
-            continue
         e = net.edges[other]
-        if e.flags & BRIDGE:
-            q0, q1 = (net.start[other], net.start[other] + 1) if e.a == node else (net.start[other + 1] - 1, net.start[other + 1] - 2)
-            d = net.pts[q1] - net.pts[q0]
-            if d @ away > 0.3 * np.hypot(*d) and net.edges[edge].rail == e.rail:
-                return np.empty((0, 3))
-            hangs |= net.edges[edge].rail == e.rail
-            continue
-        if e.flags & TUNNEL:
+        if other == edge or e.flags & (BRIDGE | TUNNEL):
             continue
         k = np.arange(net.start[other], net.start[other + 1])
         k = k if e.a == node else k[::-1]
         d = net.pts[k[1]] - net.pts[k[0]]
         c = d @ away / max(np.hypot(*d), 1e-9)
         if c > best:
-            best, line = c, np.column_stack([net.pts[k], net.y[net.var[k]]])
+            best, line, end = c, np.column_stack([net.pts[k], net.y[net.var[k]]]), (other, e.b if e.a == node else e.a)
+    return line, end
+
+
+def _until_ground(net: Net, line: np.ndarray, end: tuple[int, int], touching: dict[int, list[int]], reach: float, land: Land) -> tuple[np.ndarray, float]:
+    """Follows the road until the ground carries it again. Gives up where the drop calls for a terrace."""
+    first = line
+    while True:
+        s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(line[:, :2], axis=0).T))])
+        at = np.arange(reach, min(s[-1], LONGEST_LEAD) + 0.01, 2.0)
+        p = np.column_stack([np.interp(at, s, line[:, c]) for c in range(3)])
+        drop = np.abs(p[:, 2] - land(p[:, :2])) if len(p) else np.empty(0)
+        level = np.flatnonzero(drop < _AGREE)
+        stop = level[0] if len(level) else len(drop)
+        if (drop[:stop] > _HOLDS).any():
+            return first, reach
+        if len(level):
+            return line, float(at[stop])
+        if s[-1] >= LONGEST_LEAD:
+            return first, reach
+        away = line[-1, :2] - line[-2, :2]
+        more, end = _ahead(net, end[1], end[0], away / max(np.hypot(*away), 1e-9), touching)
+        if more is None:
+            return line, float(s[-1]) if len(drop) else reach
+        line = np.vstack([line, more[1:]])
+
+
+def _lead(net: Net, node: int, edge: int, at_start: bool, touching: dict[int, list[int]], reach: float = LEAD, land: Land | None = None) -> np.ndarray:
+    """
+    Up to `reach` metres of the road that continues at this end, nearest point first, as x z y. Empty where the bridge goes on.
+    With the finished ground given, the lead-in goes on until road and ground agree.
+    """
+    p0 = net.start[edge] if at_start else net.start[edge + 1] - 1
+    p1 = p0 + 1 if at_start else p0 - 1
+    away = net.pts[p0] - net.pts[p1]
+    away = away / max(np.hypot(*away), 1e-9)
+    hangs = False
+    for other in touching[node]:
+        e = net.edges[other]
+        if other == edge or not e.flags & BRIDGE:
+            continue
+        q0, q1 = (net.start[other], net.start[other] + 1) if e.a == node else (net.start[other + 1] - 1, net.start[other + 1] - 2)
+        d = net.pts[q1] - net.pts[q0]
+        if d @ away > 0.3 * np.hypot(*d) and net.edges[edge].rail == e.rail:
+            return np.empty((0, 3))
+        hangs |= net.edges[edge].rail == e.rail
+    line, end = _ahead(net, node, edge, away, touching)
+    if land and line is not None:
+        line, reach = _until_ground(net, line, end, touching, reach, land)
     if line is None:
         if hangs:  # a landing in the air, where stairs turn off
             return np.empty((0, 3))
@@ -140,14 +181,14 @@ def _lead(net: Net, node: int, edge: int, at_start: bool, touching: dict[int, li
     return np.vstack([line[keep], end])
 
 
-def ribbons(net: Net, edges: np.ndarray, extra: float) -> list[Ribbon]:
+def ribbons(net: Net, edges: np.ndarray, extra: float, land: Land | None = None) -> list[Ribbon]:
     touching = _touching(net)
     out = []
     for i in edges:
         e = net.edges[i]
         k = np.arange(net.start[i], net.start[i + 1])
         line = np.column_stack([net.pts[k], net.y[net.var[k]]])
-        a, b = _lead(net, e.a, i, True, touching), _lead(net, e.b, i, False, touching)
+        a, b = _lead(net, e.a, i, True, touching, land=land), _lead(net, e.b, i, False, touching, land=land)
         line = np.vstack([a[::-1], line, b])
         s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(line[:, :2], axis=0).T))])
         half = (max(e.half, RAIL_HALF_WIDTH.get("tram")) if e.rail else e.half) + (extra if e.drive else 0.2)
