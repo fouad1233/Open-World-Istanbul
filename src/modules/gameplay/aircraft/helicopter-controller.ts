@@ -3,6 +3,7 @@ import { approach, clamp, damp, lerp, smoothstep } from '@core/math/index.ts';
 import { airDensity } from './airframe.ts';
 import { AircraftEngine } from './engine.ts';
 import { RigidFrame, setMass } from './rigid-frame.ts';
+import { Rest } from './rest.ts';
 import type { Sky } from './sky.ts';
 import { Undercarriage } from './undercarriage.ts';
 import { WaterContact } from './water-contact.ts';
@@ -44,6 +45,7 @@ export class HelicopterController implements VehicleController {
   airspeed = 0;
   /** 0..1 left of main and tail rotor. */
   readonly health = { main: 1, tail: 1 };
+  readonly rest = new Rest();
   readonly #p: HelicopterPhysics;
   readonly #sky: Sky;
   readonly #inertia: Point3;
@@ -126,8 +128,8 @@ export class HelicopterController implements VehicleController {
     if (running) this.rotor = approach(this.rotor, manned ? 1 : this.#landed ? 0 : 0.9, dt / SPOOL);
     else {
       // The air that streams up through a rotor without an engine keeps it turning: enough for one landing.
-      const windmill = clamp(-f.velocity.y / AUTOROTATION, 0, 1) * 1.05;
-      this.rotor = approach(this.rotor, windmill, dt / (windmill > this.rotor ? 8 : 40));
+      const windmill = this.#landed ? 0 : clamp(-f.velocity.y / AUTOROTATION, 0, 1) * 1.05;
+      this.rotor = approach(this.rotor, windmill, dt / (this.#landed || windmill > this.rotor ? 8 : 40));
     }
     this.height = this.#measure();
 
@@ -188,6 +190,8 @@ export class HelicopterController implements VehicleController {
     this.water.push(f, sky, 0, dt);
     if (this.water.load > 0.3) vehicle.engineOn = false;
     f.apply(body, dt);
+    // Its own forces keep the body awake, so the vehicles module cannot see that it rests.
+    if (this.rest.after(dt, !manned && this.rotor === 0 && this.#landed, f)) vehicle.mode = 'parked';
   }
 
   /** Something hit the machine at a world point, newton seconds. The tail rotor is the tender part. */

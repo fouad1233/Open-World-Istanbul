@@ -220,6 +220,17 @@ describe('trainer plane', () => {
   });
 });
 
+describe('left alone', () => {
+  it('goes to sleep on its wheels or skids once the engine has stopped', () => {
+    for (const b of [plane(TRAINER_DEF), helicopter()]) {
+      b.run(8);
+      Object.assign(b.vehicle, { driver: null, engineOn: false });
+      b.run(14);
+      expect(b.vehicle.mode).toBe('parked');
+    }
+  });
+});
+
 describe('other planes', () => {
   it('seaplane floats level, gets off the water within 700 m and lands on it again', () => {
     const b = plane(SEAPLANE_DEF, { y: 0.3 }, true), c = b.vehicle.controls;

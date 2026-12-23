@@ -85,7 +85,7 @@ export class CockpitPanel {
     this.#once('retractable', Number(r.retractable), (v) => (this.#get('.gear').hidden = v === 0));
 
     const feet = metric ? 1 : 3.2808;
-    this.#turn('heading', '.cockpit-tape g', Math.round(r.heading * 2) / 2, (v) => `translate(${-v * DEGREE + 12} 0)`);
+    this.#turn('heading', '.cockpit-tape g', Math.round(r.heading * 2) / 2, (v) => `translate(${-v * DEGREE} 0)`);
     this.#turn('roll', '.roll', Math.round(r.roll * 114.6) / 2, (v) => `rotate(${-v})`);
     this.#turn('pitch', '.pitch', Math.round(r.pitch * 57.3 * PITCH * 4) / 4, (v) => `translate(0 ${v})`);
     this.#text('.speed b', String(Math.round(r.airspeed * (metric ? 3.6 : 2.2369))));

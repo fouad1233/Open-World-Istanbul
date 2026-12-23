@@ -5,6 +5,7 @@ import { AircraftEngine } from './engine.ts';
 import { flyDirect, PlaneAssist, type Stick } from './plane-assist.ts';
 import { PlaneDynamics } from './plane-dynamics.ts';
 import { RigidFrame, set, setMass } from './rigid-frame.ts';
+import { Rest } from './rest.ts';
 import type { Sky } from './sky.ts';
 import { Undercarriage } from './undercarriage.ts';
 import { WaterContact } from './water-contact.ts';
@@ -23,6 +24,7 @@ export class PlaneController implements VehicleController {
   assisted = true;
   /** Height of the wheels or floats over ground and water, metres. */
   height = 0;
+  readonly rest = new Rest();
   readonly #sky: Sky;
   readonly #assist = new PlaneAssist();
   readonly #stick: Stick = { pitch: 0, roll: 0, yaw: 0 };
@@ -118,6 +120,8 @@ export class PlaneController implements VehicleController {
     if (this.water.load > 0.3 && !this.water.floats) vehicle.engineOn = false;
     if (undercarriage && undercarriage.impact > 0) this.#hardLanding(undercarriage.impact);
     f.apply(body, dt);
+    // Its own springs keep the body awake, so the vehicles module cannot see that it rests.
+    if (this.rest.after(dt, !manned && engine.power < 0.02 && grounded && !this.water.load, f)) vehicle.mode = 'parked';
   }
 
   /** Something hit the plane at a world point, newton seconds: torn wings and tails lose lift for good. */

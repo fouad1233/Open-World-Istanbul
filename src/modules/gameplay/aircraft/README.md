@@ -54,6 +54,7 @@ The keys come from `input` and can be changed there. The first time somebody sit
 | `plane-controller.ts`, `helicopter-controller.ts` | one vehicle each |
 | `engine.ts`, `undercarriage.ts`, `water-contact.ts` | lever and power; wheels; floats |
 | `sky.ts` | the world as an aircraft feels it, every service optional |
+| `rest.ts` | notices that nobody needs the aircraft any more, then it is `parked` |
 | `rigid-frame.ts` | position, axes and collected forces of a body |
 | `moving-parts.ts`, `aircraft-effects.ts` | nodes of the model; dust, spray, rubber smoke |
 | `readout.ts`, `cockpit-panel.ts`, `lesson.ts` | service `flight`; display; first lesson |
