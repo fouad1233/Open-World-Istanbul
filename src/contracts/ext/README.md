@@ -28,3 +28,15 @@ declare module '../jobs.ts' {
 ```
 
 `tsconfig.json` compiles all of `src`, so nothing has to be registered anywhere else.
+
+## Services that several modules share
+
+| File | Service | Provided by | Used for |
+| --- | --- | --- | --- |
+| `spots.ts` | `spots` | `interaction` | seats, bins, cash machines, fishing places: announce, find, reserve |
+| `dialog.ts` | `dialog` | `interaction` | questions with answers on the screen |
+| `world-items.ts` | `worldItems` | `litter` | things that lie around and can be picked up |
+| `drivers.ts` | `drivers` | `traffic` | a computer driver for any car or boat: taxi, police, race |
+| `transit.ts` | `transit` | `trains` | stops and arrivals of trams, metros, trains, ferries |
+| `flight.ts` | `flight` | `aircraft` | instruments for the display |
+| `animals.ts` | `animals` | `animals` | cats, dogs, gulls, pigeons |
