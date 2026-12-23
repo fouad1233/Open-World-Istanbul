@@ -70,6 +70,10 @@ export const SAMPLES = {
     kind: 'bicycle', class: 'bicycle', engine: 'none', size: [1.75, 0.55, 1.1], axles: [-0.52, 0.52, 0, 0.34], drive: 'rear',
     physics: { mass: 88, power: 0.35, topSpeedKmh: 34, gears: [1], redlineRpm: 120, brakeForce: 520, grip: 0.8, suspension: { hz: 3, damping: 0.6, travel: 0.06 }, centreOfMass: [0, 0.85, 0.08] },
   }),
+  dozer: sampleDef('dozer', {
+    kind: 'tracked', class: 'service', engine: 'diesel', size: [4.6, 2.5, 2.9], axles: [-1.3, 1.3, 0.95, 0.4], drive: 'all',
+    physics: { mass: 9500, power: 110, topSpeedKmh: 28, gears: [3, 1.8, 1], redlineRpm: 2400, brakeForce: 70000, grip: 0.9, suspension: { hz: 2, damping: 0.7, travel: 0.12 }, centreOfMass: [0, 0.8, 0] },
+  }),
 } as const;
 
 export function track(opts: { slopePercent?: number; walls?: (world: RAPIER.World) => void } = {}): RAPIER.World {
@@ -104,16 +108,24 @@ export interface Run {
   step(seconds: number, each?: (run: Run) => boolean | void): Run;
 }
 
+/** Like the hull of the `vehicles` module: the ends of the underside rise, so that it can climb. */
+function tub({ dimensions: { length, width, height }, wheels }: VehicleDef): Float32Array {
+  const low = Math.min(0.28, height * 0.25), x = (width / 2) * (wheels.length < 3 ? 0.35 : 0.97), zs = wheels.map((w) => w.position[2]), r = wheels[0]!.radius;
+  const points: number[] = [];
+  for (const side of [-x, x]) for (const [y, z] of [[low, Math.min(...zs) - r], [low, Math.max(...zs) + r], [low + 0.3, -length / 2], [low + 0.3, length / 2], [height, -length / 2], [height, length / 2]] as const) points.push(side, y, z);
+  return Float32Array.from(points);
+}
+
 export function drive(
   def: VehicleDef, world: RAPIER.World,
   opts: { speed?: number; y?: number; slopePercent?: number; surface?: SurfaceType; wetness?: number; dt?: number } = {},
 ): Run {
-  const p = def.physics as CarPhysics, { length, width, height } = def.dimensions, dt = opts.dt ?? DT, angle = Math.atan((opts.slopePercent ?? 0) / 100);
+  const p = def.physics as CarPhysics, dt = opts.dt ?? DT, angle = Math.atan((opts.slopePercent ?? 0) / 100);
   const desc = RAPIER.RigidBodyDesc.dynamic().setTranslation(0, opts.y ?? 0, 0).setLinvel(0, 0, -(opts.speed ?? 0));
   desc.setRotation({ x: Math.sin(angle / 2), y: 0, z: 0, w: Math.cos(angle / 2) });
   desc.setAdditionalMassProperties(p.mass, { x: p.centreOfMass[0], y: p.centreOfMass[1], z: p.centreOfMass[2] }, inertiaOf(p.mass, def.dimensions), { x: 0, y: 0, z: 0, w: 1 });
-  const body = world.createRigidBody(desc), low = Math.min(0.28, height * 0.25), slim = def.wheels.length < 3 ? 0.35 : 1;
-  world.createCollider(RAPIER.ColliderDesc.cuboid((width * slim) / 2, (height - low) / 2, length / 2).setTranslation(0, (height + low) / 2, 0).setDensity(0).setFriction(0.3), body);
+  const body = world.createRigidBody(desc);
+  world.createCollider(RAPIER.ColliderDesc.convexHull(tub(def))!.setDensity(0).setFriction(0.3), body);
   world.timestep = dt;
   const controls: VehicleControls = { throttle: 0, brake: 0, steer: 0, handbrake: 0, pitch: 0, roll: 0, yaw: 0, collective: 0, boost: 0, horn: false };
   const vehicle = { def, body, controls, engineOn: true, driver: { kind: 'player' }, mode: 'dynamic', id: 1 } as unknown as Run['vehicle'];

@@ -86,7 +86,7 @@ export class Drivetrain {
   /** One ratio: full push from the start, then what the power allows. */
   #stepless(dt: number, throttle: number, omega: number, v: number): number {
     const { character, physics: p, topSpeed, wheels, idle } = this.#spec, radius = wheels[0]!.def.radius;
-    const base = topSpeed * (character === 'legs' ? 0.16 : 0.27), surface = Math.max(v, Math.abs(omega) * radius);
+    const base = topSpeed * (character === 'legs' ? 0.1 : 0.27), surface = Math.max(v, Math.abs(omega) * radius);
     const push = (p.power * 1000) / Math.max(base, surface);
     this.load = damp(this.load, throttle, 14, dt);
     const share = Math.min(1.05, surface / topSpeed);

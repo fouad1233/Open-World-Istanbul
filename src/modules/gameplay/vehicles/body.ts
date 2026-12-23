@@ -10,16 +10,20 @@ const FRICTION = 0.3;
 export const onWheels = (def: VehicleDef): boolean => 'gears' in def.physics;
 export const twoWheeled = (def: VehicleDef): boolean => def.kind === 'bike' || def.kind === 'bicycle';
 
-/** Hull of a vehicle that brings none: a tub and a narrower cabin. */
+/** Hull of a vehicle that brings none: a tub whose underside rises at both ends, so that it climbs stairs, and a narrower cabin. */
 export function defaultShapes(def: VehicleDef): ColliderShape[] {
-  const { length, width, height } = def.dimensions;
-  const box = (w: number, l: number, low: number, high: number, z = 0): ColliderShape => ({ shape: 'box', center: [0, (low + high) / 2, z], halfExtents: [w / 2, (high - low) / 2, l / 2] });
-  if (twoWheeled(def)) return [box(width * 0.35, length * 0.92, Math.min(CLEARANCE, height * 0.25), height * 0.85)];
-  if (!onWheels(def)) return [box(width, length, 0, height)];
-  const low = Math.min(CLEARANCE, height * 0.25);
+  const { length, width, height } = def.dimensions, half = length / 2;
+  if (!onWheels(def)) return [{ shape: 'box', center: [0, height / 2, 0], halfExtents: [width / 2, height / 2, half] }];
+  const low = Math.min(CLEARANCE, height * 0.25), zs = def.wheels.map((w) => w.position[2]), r = def.wheels[0]!.radius;
+  const front = Math.max(-half * 0.95, Math.min(...zs) - r), back = Math.min(half * 0.95, Math.max(...zs) + r), lift = Math.min(0.3, height * 0.2);
+  /** `[height, z]` of the outline, the same on both sides. */
+  const hull = (x: number, outline: ReadonlyArray<readonly [number, number]>): ColliderShape => ({ shape: 'hull', points: Float32Array.from(outline.flatMap(([y, z]) => [-x, y, z, x, y, z])) });
+  const tub = (x: number, top: number): ColliderShape => hull(x, [[low, front], [low, back], [low + lift, -half * 0.99], [low + lift, half * 0.99], [top, -half * 0.98], [top, half * 0.98]]);
+  if (twoWheeled(def)) return [tub(width * 0.18, height * 0.85)];
   // Buses, vans and lorries are boxes all the way up.
-  if (height > 1.85) return [box(width * 0.98, length * 0.99, low, height)];
-  return [box(width * 0.97, length * 0.98, low, height * 0.62), box(width * 0.8, length * 0.5, height * 0.62, height * 0.98, length * 0.06)];
+  if (height > 1.85) return [tub(width * 0.49, height)];
+  const belt = height * 0.62;
+  return [tub(width * 0.485, belt), hull(width * 0.4, [[belt, -half * 0.45], [belt, half * 0.75], [height * 0.98, -half * 0.1], [height * 0.98, half * 0.5]])];
 }
 
 export function inertiaOf(mass: number, { length, width, height }: VehicleDef['dimensions']): { x: number; y: number; z: number } {
