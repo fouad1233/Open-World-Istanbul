@@ -1,8 +1,11 @@
-import type { ModelBuilderApi } from '@contracts';
-import { car, type CarSpec } from '../../src/kit/vehicle/car.ts';
+import type { ModelBuilderApi, Vec3 } from '@contracts';
+import { bodyPanels, Panels, type PanelPlan } from '../../src/kit/vehicle/body.ts';
+import { car, panelPlan, type CarSpec } from '../../src/kit/vehicle/car.ts';
+import { bonnet, boot, doors } from '../../src/kit/vehicle/doors.ts';
 import { lettering, numberPlate } from '../../src/kit/vehicle/lettering.ts';
-import { saloonShape } from '../../src/kit/vehicle/styles.ts';
-import { RIM_STYLES, wheel } from '../../src/kit/vehicle/wheels.ts';
+import { CarBody, type CarShape } from '../../src/kit/vehicle/shape.ts';
+import { classicShape, coupeShape, hatchShape, pickupShape, saloonShape, supercarShape, suvShape, vanShape, wagonShape } from '../../src/kit/vehicle/styles.ts';
+import { RIM_STYLES, wheel, wheels } from '../../src/kit/vehicle/wheels.ts';
 
 const spec: CarSpec = {
   shape: saloonShape({ length: 4.53, width: 1.79, height: 1.5, wheelbase: 2.64, frontOverhang: 0.87, wheel: { radius: 0.32, width: 0.205 } }),
@@ -28,4 +31,33 @@ export function rims(b: ModelBuilderApi): void {
   RIM_STYLES.forEach((rim, i) => b.at({ x: (i % 5) * -0.8, y: 0.34 + Math.floor(i / 5) * 0.8, ry: Math.PI / 2 }, (c) => wheel(c, { radius: 0.34, width: 0.22 }, { rim, rimSize: 0.72 })));
   b.at({ x: -0.6, y: 2.5 }, (c) => numberPlate(c, '34 ABC 123')).at({ x: -1.4, y: 2.5 }, (c) => numberPlate(c, '34 TBK 58', { twoLines: true }));
   b.mat('black').at({ x: -1.6, y: 3.05 }, (c) => lettering(c, 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ', 0.09)).at({ x: -1.6, y: 2.85 }, (c) => lettering(c, '0123456789 QWX-/+:', 0.09));
+}
+
+/** Many vehicles in one picture would repeat node names: draws every movable part as fixed geometry. */
+const still = (b: ModelBuilderApi): ModelBuilderApi => Object.assign(b, {
+  node: (_name: string, pivot: Vec3, fn: (b: ModelBuilderApi) => void) => b.at(pivot[0], pivot[1], pivot[2], fn), anchor: () => b,
+});
+
+/** Every body style without face or cabin, in one row. */
+export function bodies(b: ModelBuilderApi, _opts?: unknown, place = (i: number): { x?: number; y?: number; z?: number } => ({ x: (i % 3) * -2.6, z: Math.floor(i / 3) * 6.2 })): void {
+  const mid = { radius: 0.32, width: 0.21 }, big = { radius: 0.37, width: 0.24 };
+  const all: Array<[CarShape, Partial<PanelPlan>, (0 | 1 | 2)?]> = [
+    [saloonShape({ length: 4.53, width: 1.79, height: 1.5, wheelbase: 2.64, frontOverhang: 0.87, wheel: mid }), {}],
+    [hatchShape({ length: 4.05, width: 1.75, height: 1.48, wheelbase: 2.55, frontOverhang: 0.82, wheel: mid }), { rear: 'hatch' }],
+    [wagonShape({ length: 4.6, width: 1.8, height: 1.5, wheelbase: 2.68, frontOverhang: 0.88, wheel: mid }), { rear: 'hatch' }],
+    [suvShape({ length: 4.55, width: 1.86, height: 1.7, wheelbase: 2.68, frontOverhang: 0.88, wheel: big }), { rear: 'hatch' }],
+    [coupeShape({ length: 4.45, width: 1.85, height: 1.32, wheelbase: 2.6, frontOverhang: 0.88, wheel: { radius: 0.34, width: 0.25 } }), {}, 1],
+    [supercarShape({ length: 4.5, width: 1.98, height: 1.17, wheelbase: 2.65, frontOverhang: 1.02, wheel: { radius: 0.345, width: 0.26 } }), {}, 1],
+    [vanShape({ length: 5.9, width: 2.02, height: 2.55, wheelbase: 3.6, frontOverhang: 0.98, wheel: { radius: 0.35, width: 0.23 } }), { rear: 'hatch' }, 1],
+    [pickupShape({ length: 5.3, width: 1.88, height: 1.8, wheelbase: 3.15, frontOverhang: 0.88, wheel: { radius: 0.39, width: 0.26 } }), { rear: 'bed' }],
+    [classicShape({ length: 4.15, width: 1.6, height: 1.42, wheelbase: 2.42, frontOverhang: 0.72, wheel: { radius: 0.3, width: 0.165 } }), {}],
+  ];
+  all.forEach(([shape, plan, sides], i) => still(b).at(place(i), (c) => {
+    const body = new CarBody(shape), p = new Panels(c, body, panelPlan(body, plan, sides));
+    bodyPanels(c, p);
+    doors(c, p);
+    bonnet(c, p);
+    boot(c, p);
+    wheels(c, shape, { rim: RIM_STYLES[i]! });
+  }));
 }

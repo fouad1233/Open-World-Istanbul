@@ -15,6 +15,8 @@ import { wheels, type WheelLook } from './wheels.ts';
 export interface CarSpec {
   shape: CarShape;
   panels?: Partial<PanelPlan>;
+  /** Doors on each side; default 2. */
+  doors?: 0 | 1 | 2;
   wheels: WheelLook;
   rearWheels?: Partial<WheelLook>;
   head: readonly LampShape[];
@@ -51,14 +53,15 @@ export function carBody(shape: CarShape): CarBody {
   return c;
 }
 
-/** Panel division that fits the shape: four doors and a boot unless told otherwise. */
-export function panelPlan(car: CarBody, change: Partial<PanelPlan> = {}): PanelPlan {
-  const s = car.shape, c = s.cabin, fa = s.frontAxle, ra = s.rearAxle;
-  const last = Math.min(ra - 0.19, c.roofEnd - 0.02);
+/** Panel division that fits the shape: two doors per side and a boot unless told otherwise. */
+export function panelPlan(car: CarBody, change: Partial<PanelPlan> = {}, doorsPerSide: 0 | 1 | 2 = 2): PanelPlan {
+  const s = car.shape, c = s.cabin, first = s.frontAxle + car.arch[0] + 0.13;
+  const last = Math.min(s.rearAxle - 0.19, c.roofEnd - 0.02, doorsPerSide === 1 ? first + 1.32 : 99);
+  const long = change.rear === 'hatch';
   return {
-    doors: [fa + car.arch[0] + 0.13, (fa + car.arch[0] + 0.13 + last) / 2 + 0.12, last],
-    rear: 'boot', bonnetWidth: s.width * 0.41, bootWidth: s.width * 0.335, bootSill: s.height * 0.42,
-    doorLean: -0.3, glassEnd: [last + 0.24, last - 0.35], glassBand: [0.06, 0.89],
+    doors: doorsPerSide === 0 ? [] : doorsPerSide === 1 ? [first, last] : [first, (first + last) / 2 + 0.12, last],
+    rear: 'boot', bonnetWidth: s.width * 0.41, bootWidth: s.width * (long ? 0.36 : 0.335), bootSill: s.height * 0.42,
+    doorLean: -0.3, glassEnd: long ? [c.roofEnd + 0.14, c.roofEnd - 0.14] : [last + 0.24, last - 0.35], glassBand: [0.06, 0.89],
     frame: 'paint', pillar: 'black', glassTrim: null, cladding: ['plastic', 0], archTrim: ['plastic', 0], roof: 'paint', trim: '#4a4844',
     pillars: [0.085, 0.16], frameless: false, ...change,
   };
@@ -66,7 +69,7 @@ export function panelPlan(car: CarBody, change: Partial<PanelPlan> = {}): PanelP
 
 /** Draws a car. `plate` overrides the number made from the seed. */
 export function car(b: ModelBuilderApi, spec: CarSpec, opts: { plate?: string } = {}): Panels {
-  const body = carBody(spec.shape), p = new Panels(b, body, panelPlan(body, spec.panels));
+  const body = carBody(spec.shape), p = new Panels(b, body, panelPlan(body, spec.panels, spec.doors));
   const S = body.wall.plan.length;
   const grilles = spec.grilles ?? [];
   const openings = b.detail ? [

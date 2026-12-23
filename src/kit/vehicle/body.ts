@@ -417,7 +417,7 @@ function wheelHouses(b: ModelBuilderApi, p: Panels): void {
   });
 }
 
-/** Flat dark underside that follows the plan of the car and leaves room for the wheels. */
+/** Dark underside between the sills that leaves room for the wheels. */
 function underside(b: ModelBuilderApi, car: CarBody): void {
   const s = car.shape, { wall } = car, S = wall.plan.length;
   const inner = s.width / 2 - s.tuck - Math.max(s.wheel.width, s.rearWheel?.width ?? 0) - 0.12;
@@ -425,21 +425,18 @@ function underside(b: ModelBuilderApi, car: CarBody): void {
     const cut = archCut(car, axle, 0, 4);
     return [cut[0]![0], cut[cut.length - 1]![0]];
   });
-  const edge: Vec2[] = [];
-  const point = (u: number): Vec3 => wall.at(u, 0);
-  const n = b.lod === 0 ? 40 : b.lod === 1 ? 16 : 8;
+  const n = b.lod === 0 ? 24 : b.lod === 1 ? 12 : 6;
   const us = [...Array.from({ length: n + 1 }, (_, i) => (S * i) / n), ...wells.flat()].sort((x, y) => x - y);
+  const pos: number[] = [], idx: number[] = [];
+  const row = (x: number, y: number, z: number): void => void pos.push(x, y, z, -x, y, z);
   for (const u of us) {
-    const p = point(u), well = wells.find(([x, y]) => u >= x && u <= y);
-    if (!well) edge.push([Math.max(0, p[0] - 0.006), p[2]]);
-    else if (u === well[0]) edge.push([p[0] - 0.006, p[2]], [inner, p[2]]);
-    else if (u === well[1]) edge.push([inner, p[2]], [p[0] - 0.006, p[2]]);
+    const [x, y, z] = wall.at(u, 0), well = wells.find(([p, q]) => u >= p && u <= q);
+    if (!well) row(Math.max(0, x - 0.004), y + 0.012, z);
+    else if (u === well[0] || u === well[1]) {
+      const wide = [x - 0.004, inner];
+      for (const w of u === well[0] ? wide : wide.reverse()) row(w, y + 0.012, z);
+    }
   }
-  const y = Math.min(...[-0.3, 0, 0.3].map((t) => wall.span(wall.side(t * s.length, 0.25)[0])[0])) + 0.02;
-  b.at({}, (c) => {
-    c.mat('black').ao(0.4);
-    const outline = [...edge, ...edge.map(([x, z]): Vec2 => [-x, z]).reverse()].filter(([x], i, all) => i === 0 || Math.abs(x) > 1e-6 || Math.abs(all[i - 1]![0]) > 1e-6);
-    c.extrude(outline, 0.05, { y, caps: 'both' });
-  });
+  for (let i = 0; i + 3 < pos.length / 3; i += 2) idx.push(i, i + 2, i + 1, i + 1, i + 2, i + 3);
+  b.at({}, (c) => c.mat('black').ao(0.4).mesh(pos, idx));
 }
-
