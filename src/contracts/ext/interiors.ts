@@ -10,9 +10,10 @@ import type { GameContext } from '../kernel.ts';
 import type { ModelData } from '../model.ts';
 
 /** `none`: no windows, nothing is painted outside. */
-export type InteriorScene = 'bosphorus' | 'golden-horn' | 'skyline' | 'street' | 'none';
+export type InteriorScene = 'bosphorus' | 'strait' | 'golden-horn' | 'skyline' | 'street' | 'none';
 
 export interface InteriorView {
+  /** From Cihangir, from a waterside mansion in Kandilli, from Pera, from a tower in Levent, across a street in Balat. */
   scene: InteriorScene;
   /** Metres above the sea; sets how much water and how many roofs are visible. */
   height: number;
