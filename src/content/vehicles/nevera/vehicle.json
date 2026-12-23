@@ -1,0 +1,16 @@
+{
+  "id": "nevera",
+  "make": "Rimaş",
+  "model": "Yıldırım",
+  "kind": "car",
+  "class": "super",
+  "description": {
+    "tr": "Her tekerlekte bir motor, toplam 1900 beygir, sıfır ses. Kırmızı ışıkta yanındakine acırsın.",
+    "en": "One motor per wheel, 1900 horsepower in all, no sound. You feel sorry for whoever is next to you at the lights."
+  },
+  "price": 170000000,
+  "traffic": 0.003,
+  "colors": ["#0e8a7c", "#2f6fd0", "#e2e5e7", "#8b1a2b", "#3a3f45", "#d0a017"],
+  "dimensions": { "length": 4.75, "width": 1.99, "height": 1.21 },
+  "tags": ["fast", "luxury", "hyper", "electric"]
+}

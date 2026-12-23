@@ -1,0 +1,16 @@
+{
+  "id": "voltra-truck",
+  "make": "Voltra",
+  "model": "Kaya",
+  "kind": "car",
+  "class": "pickup",
+  "description": {
+    "tr": "Paslanmaz çelikten katlanmış elektrikli kamyonet. Mahallenin çocukları sürücüyü uzaylı sanıyor.",
+    "en": "An electric pickup folded from stainless steel. The kids next door think the driver is an alien."
+  },
+  "price": 11500000,
+  "traffic": 0.02,
+  "colors": ["#b9bec2"],
+  "dimensions": { "length": 5.68, "width": 2.05, "height": 1.79 },
+  "tags": ["electric", "offroad", "tough"]
+}

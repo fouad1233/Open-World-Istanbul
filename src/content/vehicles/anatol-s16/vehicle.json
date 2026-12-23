@@ -1,0 +1,16 @@
+{
+  "id": "anatol-s16",
+  "make": "Anatol",
+  "model": "S16",
+  "kind": "car",
+  "class": "coupe",
+  "description": {
+    "tr": "Memleketin kendi spor arabası: gövdesi fiber, kaputu uzun, rengi turuncu. Bugün gören dönüp bir daha bakar.",
+    "en": "The country's own sports car: glass-fibre body, long bonnet, orange paint. Whoever sees one today looks twice."
+  },
+  "price": 1450000,
+  "traffic": 0.03,
+  "colors": ["#e2560a", "#e0a312", "#b3161d", "#e9e6da"],
+  "dimensions": { "length": 3.98, "width": 1.64, "height": 1.28 },
+  "tags": ["classic", "turkish", "sport", "rare"]
+}

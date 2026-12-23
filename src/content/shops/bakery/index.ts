@@ -5,6 +5,7 @@ export default {
   id: 'bakery',
   name: { tr: 'Fırın', en: 'Bakery' },
   poiTypes: ['shop.bakery', 'craft.bakery'],
+  stall: { props: ['stall-bread'], near: {} },
   names: [
     'Taş Fırın', 'Ekmek Teknesi', 'Halis Fırın', 'Başak Fırını', 'Trabzon Vakfıkebir Fırını', 'Sıcak Ekmek', 'Karadeniz Taş Fırın', 'Fırıncı Salih Usta',
     'Un Fabrikası Sokak Fırını', 'Altın Başak', 'Mahalle Fırını', 'Ekmekçi Nuriye Hanım', 'Kabuk', 'Fırıncı Bahattin Usta', 'Somun', 'Mis Fırın',

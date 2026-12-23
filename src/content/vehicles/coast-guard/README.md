@@ -8,7 +8,7 @@ flowchart LR
     B[build.ts] --> I
     K["kit/boat: hull, house, mast, radar"] --> B
     I --> D[VehicleDef]
-    D --> N["nodes: wheel, radar, propeller.1, propeller.2"]
+    D --> N["nodes: wheel, radar"]
 ```
 
 - y = 0 is the waterline, -Z the bow. Drawn with [`kit/boat`](../../../kit/boat/README.md).

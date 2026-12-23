@@ -34,6 +34,5 @@ export default {
     { item: 'cola', price: 55 }, { item: 'kunefe', price: 260 },
   ],
   outdoorSeats: true,
-  table: 'cafe-set-4',
   blip: 'food',
 } satisfies ShopType;

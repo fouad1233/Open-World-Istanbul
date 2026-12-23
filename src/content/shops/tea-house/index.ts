@@ -31,6 +31,5 @@ export default {
   ],
   interior: 'tea-house',
   outdoorSeats: true,
-  table: 'tea-house-set',
   blip: 'cafe',
 } satisfies ShopType;

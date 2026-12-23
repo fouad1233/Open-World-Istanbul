@@ -29,6 +29,5 @@ export default {
     { item: 'ayran', price: 40 }, { item: 'lentil-soup', price: 120 },
   ],
   outdoorSeats: true,
-  table: 'cafe-set-2',
   blip: 'food',
 } satisfies ShopType;

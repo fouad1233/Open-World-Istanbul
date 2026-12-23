@@ -1,0 +1,16 @@
+{
+  "id": "kiwi-720",
+  "make": "Kiwara",
+  "model": "720 Takahē",
+  "kind": "car",
+  "class": "super",
+  "description": {
+    "tr": "Karbon gövde, 720 beygir, 1420 kilo. Göz çukurları karanlık ama gözü keskin.",
+    "en": "Carbon tub, 720 horsepower, 1420 kilos. Dark eye sockets, sharp eyesight."
+  },
+  "price": 52000000,
+  "traffic": 0.007,
+  "colors": ["#f26a0a", "#1c5fc4", "#d9dcde", "#2b2e33", "#8a1020", "#1f7a55"],
+  "dimensions": { "length": 4.54, "width": 1.93, "height": 1.2 },
+  "tags": ["fast", "luxury", "carbon"]
+}

@@ -31,6 +31,5 @@ export default {
     { item: 'salgam', price: 50 }, { item: 'cola', price: 55 },
   ],
   outdoorSeats: true,
-  table: 'tea-house-set',
   blip: 'food',
 } satisfies ShopType;

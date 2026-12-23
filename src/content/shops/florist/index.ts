@@ -6,7 +6,7 @@ export default {
   id: 'florist',
   name: { tr: 'Çiçekçi', en: 'Florist' },
   poiTypes: ['shop.florist', 'shop.garden_centre'],
-  stall: { props: ['stall-flowers'], near: { 'railway.subway_entrance': 0.05, 'tourism.attraction': 0.06, 'amenity.hospital': 0.12, 'amenity.marketplace': 0.3 } },
+  stall: { props: ['stall-flowers'], near: { 'railway.subway_entrance': 0.05, 'tourism.attraction': 0.06, 'amenity.hospital': 0.12 } },
   names: [
     'Çiçekçi Gülizar', 'Papatya', 'Kır Çiçeği', 'Buket', 'Çiçekçi Sultan Abla', 'Mor Menekşe', 'Açelya', 'Gonca', 'Çiçekçi Cafer', 'Sümbül',
     'Nergis Zamanı', 'Mimoza', 'Çiçekçi Pembe', 'Ortanca', 'Dalından Koptu', 'Fesleğen', 'Çiçekçi Bahriye', 'Kuru Dal', 'Yasemin', 'Çiğdem Çiçekçilik',

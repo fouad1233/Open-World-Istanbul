@@ -8,7 +8,7 @@ export default {
   poiTypes: [
     'shop.nuts', 'shop.spices', 'shop.deli', 'shop.herbalist', 'shop.attar', 'shop.health_food', 'shop.beekeeper', 'shop.rice',
   ],
-  stall: { props: ['stall-nuts', 'stall-spices'], near: { 'amenity.marketplace': 0.7 } },
+  stall: { props: ['stall-nuts', 'stall-spices', 'stall-olives', 'stall-cheese'], near: {} },
   names: [
     'Yedi Baharat', 'Çıtır Kuruyemiş', 'Baharatçı Nusret', 'Kavrulmuş', 'Leblebici Osman', 'Çorumlu Leblebi', 'Malatya Kayısı', 'Attar Ruhi Efendi',
     'Giresun Fındık', 'Safran ve Sumak', 'Kuruyemişçi Tarık', 'Bir Avuç', 'Badem Gözlüm', 'Tuzlu Fıstık', 'Baharat Yolu', 'Aktar Zeynep Hanım',
@@ -28,9 +28,10 @@ export default {
     { tr: 'Bir avuç da yolluk koydum.', en: 'I put in a handful for the road.' },
   ],
   stock: [
-    { item: 'hazelnuts', price: 160 }, { item: 'leblebi', price: 70 }, { item: 'sunflower-seeds', price: 50 }, { item: 'dried-apricots', price: 140 },
-    { item: 'chestnut-candy', price: 180 }, { item: 'spice-bag', price: 120 }, { item: 'saffron', price: 650 }, { item: 'tea-pack', price: 210 },
-    { item: 'coffee-pack', price: 190 }, { item: 'lentils', price: 70 }, { item: 'rice', price: 110 },
+    { item: 'hazelnuts', price: 160 }, { item: 'olives', price: 120 }, { item: 'white-cheese', price: 180 }, { item: 'leblebi', price: 70 },
+    { item: 'sunflower-seeds', price: 50 }, { item: 'dried-apricots', price: 140 }, { item: 'chestnut-candy', price: 180 },
+    { item: 'spice-bag', price: 120 }, { item: 'saffron', price: 650 }, { item: 'tea-pack', price: 210 }, { item: 'coffee-pack', price: 190 },
+    { item: 'lentils', price: 70 }, { item: 'rice', price: 110 },
   ],
   goods: [
     { id: 'spice-bag', name: { tr: 'Baharat torbası', en: 'Bag of spices' }, icon: 'hazelnuts', kind: 'gift', price: 120, prop: 'seed-bag', about: { tr: 'Sumak, kimyon, pul biber. Valiz hâlâ kokuyor.', en: 'Sumac, cumin, red pepper. The suitcase still smells of it.' } },

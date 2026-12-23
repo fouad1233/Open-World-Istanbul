@@ -1,7 +1,7 @@
 import type { ModelBuilderApi, Vec3 } from '@contracts';
 import {
   anchor, awning, bollards, bulwark, companionway, deck, deckBench, deckLamp, dip, ensign, house, housePlan, hull, hullColliders, hullForm,
-  lifeRaft, lifeRing, mast, navigationLights, PALETTE, propeller, railing, rudder, searchlight, shipsWheel, strake, tyreFender,
+  lifeRaft, lifeRing, mast, navigationLights, PALETTE, propeller, railing, searchlight, shipsWheel, strake, tyreFender,
 } from '@kit/boat/index.ts';
 
 const L = 29, B = 7.6;
@@ -24,15 +24,14 @@ export function draw(b: ModelBuilderApi): void {
   upperDeck(b);
   bridge(b);
   if (b.lod === 2) return;
-  propeller(b, 'propeller', [0, -0.9, L * 0.44], { r: 0.55 });
-  rudder(b, 'rudder', [0, 0, L * 0.462], { h: 1.35 });
+  propeller(b, null, [0, -0.9, L * 0.44], { r: 0.55 });
   furniture(b);
   dressing(b);
 }
 
 function saloon(b: ModelBuilderApi): void {
   b.at({ y: MAIN, z: 0.6 }, (m) => house(m, {
-    plan: housePlan(B - 1.4, 18.4, { front: 1.1, back: 0.2 }), h: UPPER - MAIN - 0.12, paint: WHITE, interior: '#efe6d0', frame: NAVY, glass: m.lod === 2 ? 'window' : 'glass', collide: true, roof: false,
+    plan: housePlan(B - 1.4, 18.4, { front: 1.1, back: 0.2 }), h: UPPER - MAIN - 0.12, paint: WHITE, interior: m.lod ? undefined : '#efe6d0', frame: NAVY, glass: m.lod ? 'window' : 'glass', collide: true, roof: false,
     windows: { w: 1.65, h: 1.28, sill: 0.72, gap: 0.16 }, doors: [{ x: 0, z: -9.2, w: 1.1 }, { x: 0, z: 9.2, w: 1.4 }],
   }));
 }
@@ -43,12 +42,12 @@ function upperDeck(b: ModelBuilderApi): void {
   b.at({ x: well.x, y: MAIN, z: 12.9, ry: Math.PI }, (m) => companionway(m, { w: 0.85, h: UPPER - MAIN, run: 0.23 }));
   const rim: Vec3[] = form.stations(10, Z0 + 0.08, Z1 - 0.05).map((z) => [half(z) - 0.07, UPPER, z]);
   const loop = [...rim, ...rim.map(([x, y, z]): Vec3 => [-x, y, z]).reverse(), rim[0]!];
-  railing(b, loop, { collide: true, bars: 3, hand: PALETTE.varnish, paint: PALETTE.white, spacing: 1.6 });
+  railing(b, loop, { collide: true, bars: b.detail ? 3 : 1, hand: PALETTE.varnish, paint: PALETTE.white, spacing: b.detail ? 1.6 : 4 });
 }
 
 function bridge(b: ModelBuilderApi): void {
   b.at({ y: UPPER, z: HELM[2] }, (m) => {
-    house(m, { plan: housePlan(3, 2.5, { front: 0.7, facets: 5 }), h: 2.15, paint: WHITE, interior: 'wood-dark#9a6a42', frame: NAVY, glass: m.lod === 2 ? 'window' : 'glass', collide: true, windows: { w: 0.7, h: 0.85, sill: 1, gap: 0.1 }, doors: [{ x: 0, z: 1.25, w: 0.8, h: 1.9 }], roof: { overhang: 0.3, thickness: 0.1, paint: WHITE, edge: RED } });
+    house(m, { plan: housePlan(3, 2.5, { front: 0.7, facets: 5 }), h: 2.15, paint: WHITE, interior: m.lod ? undefined : 'wood-dark#9a6a42', frame: NAVY, glass: m.lod ? 'window' : 'glass', collide: true, windows: { w: 0.7, h: 0.85, sill: 1, gap: 0.1 }, doors: [{ x: 0, z: 1.25, w: 0.8, h: 1.9 }], roof: { overhang: 0.3, thickness: 0.1, paint: WHITE, edge: RED } });
     if (m.lod === 2) return;
     shipsWheel(m, [0, 1.02, -0.7], { r: 0.36 });
     m.anchor('seat.driver', [0, 0.45, 0]);
@@ -59,13 +58,14 @@ function bridge(b: ModelBuilderApi): void {
 
 function furniture(b: ModelBuilderApi): void {
   const upper = [-2.9, -1.3, 0.3, 1.9, 3.5, 5.1, 6.7, 8.3].flatMap((z) => [-1.9, 1.9].map((x) => ({ x, y: UPPER, z })));
-  b.instances(upper, (m) => deckBench(m, { w: 2, wood: 'wood-light#c08a52' }));
+  if (b.detail) for (const p of upper) b.at(p, (m) => deckBench(m, { w: 2, wood: 'wood-light#c08a52' }));
+  else for (const p of upper) dip(b, 'wood-light#c08a52').box(2, 0.45, 0.45, { ...p, skip: 'b' });
   upper.forEach((p, i) => b.anchor(`sit.${i + 1}`, [p.x, p.y + 0.42, p.z]));
   b.at({ y: UPPER, z: 8 }, (m) => awning(m, { w: B - 0.9, d: 8.6, h: 2.3, paint: 'canvas-awning#c8363a', pole: PALETTE.white, poles: 4, rise: 0.28 }));
   // Saloon: benches face to face over small tables with their tea glasses.
   const zs = [-6, -3.2, -0.4, 2.4, 5.2, 8];
-  b.instances(zs.flatMap((z) => [-2.05, 2.05].flatMap((x) => [{ x, y: MAIN, z: z - 0.68, ry: Math.PI }, { x, y: MAIN, z: z + 0.68 }])), (m) => deckBench(m, { w: 1.6, wood: PALETTE.varnish }));
-  if (b.detail) b.instances(zs.flatMap((z) => [-2.05, 2.05].map((x) => ({ x, y: MAIN, z }))), (m) => {
+  if (b.detail) for (const p of zs.flatMap((z) => [-2.05, 2.05].flatMap((x) => [{ x, y: MAIN, z: z - 0.68, ry: Math.PI }, { x, y: MAIN, z: z + 0.68, ry: 0 }]))) b.at(p, (m) => deckBench(m, { w: 1.6, wood: PALETTE.varnish }));
+  if (b.detail) for (const p of zs.flatMap((z) => [-2.05, 2.05].map((x) => ({ x, y: MAIN, z })))) b.at(p, (m) => {
     m.mat('white', '#f2efe6').box(1.1, 0.04, 0.55, { y: 0.74 }).mat('steel').cylinder(0.04, 0.74, { segments: 6 });
     for (const x of [-0.3, 0.05, 0.34]) m.mat('white', '#8c2b18').cylinder(0.026, 0.085, { x, y: 0.78, z: x * 0.4, top: 0.031, segments: 6 });
   });
@@ -83,7 +83,7 @@ function dressing(b: ModelBuilderApi): void {
   // Festoons from the masthead forward to the bridge front and aft to a pole at the stern.
   const top: Vec3 = [0, UPPER + 5, HELM[2] + 0.3], pole: Vec3 = [0, UPPER + 2.75, Z1 - 0.15];
   b.mat('steel').tube([[0, UPPER, pole[2]], pole], 0.04, { segments: 6 });
-  for (const s of [1, -1]) {
+  for (const s of b.detail ? [1, -1] : []) {
     const end: Vec3 = [s * (B / 2 - 0.9), UPPER + 2.55, 3.8], tail: Vec3 = [s * (B / 2 - 0.45), UPPER + 2.33, 12.2];
     for (const [a, c, sag, n] of [[top, end, 0.5, 9], [end, tail, 0.22, 8]] as const) {
       b.mat('iron-black').cable(a, c, sag, 0.008, 8);
@@ -93,6 +93,7 @@ function dressing(b: ModelBuilderApi): void {
       }
     }
   }
+  if (!b.detail) return lamps(b);
   b.mirrorX((m) => {
     for (const z of [-4.6, 6.4]) m.at({ x: half(z) - 0.03, y: UPPER + 0.55, z, ry: -Math.PI / 2 }, (t) => lifeRing(t, { r: 0.34 }));
     for (const t of [-0.3, -0.12, 0.06, 0.24, 0.38]) m.at({ x: form.half(t * L, 0.65) + 0.08, y: 0.65, z: t * L, ry: -Math.PI / 2 }, (s) => tyreFender(s, { r: 0.38, rope: 0.35 }));
@@ -102,5 +103,9 @@ function dressing(b: ModelBuilderApi): void {
   b.at({ x: 1.1, y: MAIN + 0.1, z: -12 }, (m) => anchor(m, { size: 0.8 }));
   b.at({ y: form.sheer(form.stern), z: form.stern - 0.25 }, (m) => ensign(m, { w: 1.8, staff: 2.8 }));
   b.at({ y: form.sheer(form.bow) - 0.1, z: form.bow + 0.5 }, (m) => ensign(m, { w: 0.6, staff: 1.4 }));
+  lamps(b);
+}
+
+function lamps(b: ModelBuilderApi): void {
   navigationLights(b, { side: [1.8, UPPER + 1.7, HELM[2]], mast: [0, UPPER + 5.35, HELM[2] + 0.45], stern: [0, UPPER + 0.25, Z1 + 0.03], r: 0.08 });
 }

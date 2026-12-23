@@ -1,0 +1,16 @@
+{
+  "id": "haci-124",
+  "make": "Tofan",
+  "model": "Hacı 124",
+  "kind": "car",
+  "class": "classic",
+  "description": {
+    "tr": "Yuvarlak farlı emektar. Kaç gelin taşıdı, kaç köy yolu gördü, artık o da saymıyor.",
+    "en": "The round-lamped veteran. It has carried so many brides and seen so many village roads that it stopped counting."
+  },
+  "price": 240000,
+  "traffic": 0.25,
+  "colors": ["#7fb2d6", "#e9e6da", "#b5452c", "#8fa67a", "#d9b23c"],
+  "dimensions": { "length": 4.03, "width": 1.625, "height": 1.42 },
+  "tags": ["classic", "turkish", "wedding"]
+}

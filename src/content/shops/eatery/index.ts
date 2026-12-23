@@ -34,6 +34,5 @@ export default {
   ],
   interior: 'eatery',
   outdoorSeats: true,
-  table: 'cafe-set-4',
   blip: 'food',
 } satisfies ShopType;

@@ -30,6 +30,5 @@ export default {
   ],
   interior: 'nargile-garden',
   outdoorSeats: true,
-  table: 'tea-house-copper',
   blip: 'cafe',
 } satisfies ShopType;

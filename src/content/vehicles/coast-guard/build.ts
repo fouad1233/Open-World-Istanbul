@@ -23,10 +23,11 @@ export function draw(b: ModelBuilderApi): void {
   stripes(b);
   superstructure(b);
   if (b.lod === 2) return;
-  b.mirrorX((m, s) => propeller(m, s > 0 ? 'propeller.1' : 'propeller.2', [1.2, -1.0, L * 0.45], { r: 0.45, paint: 'steel' }));
+  b.mirrorX((m) => propeller(m, null, [1.2, -1.0, L * 0.45], { r: 0.45, paint: 'steel' }));
   rig(b);
   foredeck(b);
-  stern(b);
+  if (b.detail) stern(b);
+  else b.box(2, 0.6, 4, { y: floor(10.4), z: 10.4 });
   markings(b);
 }
 
@@ -59,7 +60,7 @@ function superstructure(b: ModelBuilderApi): void {
   }));
   b.at({ y: HOUSE, z: -1.6 }, (m) => {
     house(m, {
-      plan: housePlan(3.5, 3.6, { front: 1.1, facets: 5 }), h: 2.05, paint: WHITE, frame: '#1a1d22', interior: '#9aa3a8', glass: m.lod === 2 ? 'window' : 'glass', collide: true,
+      plan: housePlan(3.5, 3.6, { front: 1.1, facets: 5 }), h: 2.05, paint: WHITE, frame: '#1a1d22', interior: m.lod ? undefined : '#9aa3a8', glass: m.lod ? 'window' : 'glass', collide: true,
       windows: { w: 0.66, h: 0.72, sill: 0.95, gap: 0.09 }, doors: [{ x: 0, z: 1.8, w: 0.8, h: 1.85 }], roof: { overhang: 0.35, thickness: 0.14, paint: WHITE, edge: WHITE },
     });
     if (m.lod === 2) return;
@@ -101,9 +102,10 @@ function foredeck(b: ModelBuilderApi): void {
   b.at({ y: floor(-10.6), z: -10.6 }, (m) => bollards(m, { size: 0.9 }));
   b.at({ x: 0.7, y: floor(-11) + 0.1, z: -11 }, (m) => anchor(m, { size: 0.75 }));
   const path = form.edge({ inset: 0.09, from: form.bow + 0.25, to: -4.5, count: 10 });
-  for (const s of [1, -1]) railing(b, path.map(([x, y, z]): Vec3 => [s * x, y, z]), { height: 0.75, bars: 2, paint: PALETTE.steel, spacing: 1.5 });
+  for (const s of [1, -1]) railing(b, path.map(([x, y, z]): Vec3 => [s * x, y, z]), { height: 0.75, bars: 2, paint: PALETTE.steel, spacing: b.detail ? 1.5 : 4 });
   const aft = form.edge({ inset: 0.09, from: 7.2, to: L / 2 - 0.15, count: 6 });
-  for (const s of [1, -1]) railing(b, aft.map(([x, y, z]): Vec3 => [s * x, y, z]), { height: 0.75, bars: 2, paint: PALETTE.steel, spacing: 1.5 });
+  for (const s of [1, -1]) railing(b, aft.map(([x, y, z]): Vec3 => [s * x, y, z]), { height: 0.75, bars: b.detail ? 2 : 1, paint: PALETTE.steel, spacing: b.detail ? 1.5 : 4 });
+  if (!b.detail) return;
   const x = 1.7;
   railing(b, [[x, HOUSE, 6.7], [x, HOUSE, 2], [x, HOUSE, -0.2]], { height: 0.9, bars: 2, paint: PALETTE.steel });
   railing(b, [[-x, HOUSE, -0.2], [-x, HOUSE, 2], [-x, HOUSE, 6.7], [x, HOUSE, 6.7]], { height: 0.9, bars: 2, paint: PALETTE.steel });

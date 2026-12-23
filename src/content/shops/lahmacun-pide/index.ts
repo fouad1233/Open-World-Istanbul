@@ -30,6 +30,5 @@ export default {
     { item: 'ayran', price: 40 }, { item: 'gazoz', price: 50 }, { item: 'sutlac', price: 110 },
   ],
   outdoorSeats: true,
-  table: 'cafe-set-4',
   blip: 'food',
 } satisfies ShopType;

@@ -1,0 +1,16 @@
+{
+  "id": "atmaca-sedan",
+  "make": "Tofan",
+  "model": "Atmaca",
+  "kind": "car",
+  "class": "sedan",
+  "description": {
+    "tr": "Her mahallede bir tane var, çoğu hâlâ dayının üstüne. Köşeli, dayanıklı, sanayide parçası her zaman bulunur.",
+    "en": "Every street has one, most still registered to an uncle. Boxy, tough, and the repair shop always has the part."
+  },
+  "price": 165000,
+  "traffic": 0.9,
+  "colors": ["#e9e6da", "#d8cbaa", "#f1f1ee", "#8d1f1c", "#1f3f6b", "#6f7a80"],
+  "dimensions": { "length": 4.26, "width": 1.65, "height": 1.4 },
+  "tags": ["classic", "turkish", "city"]
+}
