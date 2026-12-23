@@ -1,7 +1,8 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { VehicleDef } from '@contracts';
+import type { InputService, VehicleDef } from '@contracts';
 import { HelicopterController } from './helicopter-controller.ts';
+import { lesson } from './lesson.ts';
 import { PlaneController } from './plane-controller.ts';
 import { emptyReadout, read } from './readout.ts';
 import { Bench, HELICOPTER_DEF, JET_DEF, SEAPLANE_DEF, TRAINER, TRAINER_DEF, type Placement } from './test-bench.ts';
@@ -348,5 +349,22 @@ describe('helicopter', () => {
     b.run(4);
     expect(b.craft.health.tail).toBeLessThan(0.4);
     expect(Math.abs(f.spin.y)).toBeGreaterThan(0.6);
+  });
+});
+
+describe('first lesson', () => {
+  const keys = {
+    throttle: ['+KeyW', '+PadRT'], brake: ['+KeyS', '+PadLT'], pitch: ['+ArrowDown', '-ArrowUp', '-PadLY'], roll: ['+KeyD', '-KeyA', '+PadLX'], yaw: ['+KeyQ', '-KeyE', '+PadLB', '-PadRB'], collective: ['+KeyW', '-KeyS', '+PadRT', '-PadLT'],
+  };
+  const input = (device: InputService['device']) => ({ device, bindings: () => keys, keyLabel: (k: string) => k.replace(/^Key|^Pad/, '') }) as unknown as InputService;
+
+  it('names the keys of the device in the hand, and wheels only where they fold', () => {
+    const plane = lesson('plane', false, false, input('keyboard'));
+    expect(plane.tr).toContain('W ile gazı aç');
+    expect(plane.tr).toContain('A / D');
+    expect(plane.tr).not.toContain('{gear}');
+    expect(lesson('plane', true, true, input('gamepad')).en).toMatch(/throttle with RT.*on the water.*LX to bank.*\{gear\}/);
+    expect(lesson('helicopter', false, false, input('gamepad')).tr).toContain('LB / RB dön');
+    expect(lesson('helicopter', false, false, input('touch')).tr).not.toContain('?');
   });
 });
