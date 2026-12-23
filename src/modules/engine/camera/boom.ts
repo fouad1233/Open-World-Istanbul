@@ -13,15 +13,6 @@ const SLIM = 0.34;
 const PATIENCE = 0.22;
 const OUT = 4.5, IN = 11;
 
-export interface Surroundings {
-  /** The body looked at never blocks the view. */
-  ignore: EntityRef | null;
-  /** Walls of the ferry or the train the player stands in do. */
-  carrier: EntityRef | null;
-  /** In a tunnel the terrain is overhead. */
-  underground: boolean;
-}
-
 /**
  * The stick between the player and the camera. A ball as big as the front of the view is moved along it, so the picture
  * never cuts into a wall. It gets shorter at once and longer slowly; slim things are passed instead of pulling the view in.
@@ -36,7 +27,8 @@ export class Boom {
   readonly #ray: RAPIER.Ray;
   readonly #way: Point3 = { x: 0, y: 0, z: 0 };
   readonly #at: Point3 = { x: 0, y: 0, z: 0 };
-  #around: Surroundings = { ignore: null, carrier: null, underground: false };
+  #ignore: EntityRef | null = null;
+  #carrier: EntityRef | null = null;
   #groups = 0;
   #calm = 0;
 
@@ -59,23 +51,30 @@ export class Boom {
     return this.#ball.radius;
   }
 
-  around(s: Surroundings): void {
-    this.#around = s;
+  /**
+   * What counts as a wall. `ignore`: the body looked at. `carrier`: the ferry or train the player stands in, whose walls do count.
+   * `underground`: in a tunnel the terrain is overhead and must not.
+   */
+  around(ignore: EntityRef | null, carrier: EntityRef | null, underground: boolean): void {
+    this.#ignore = ignore;
+    this.#carrier = carrier;
     let mask = 0;
-    for (const l of SOLID) if (l !== 'terrain' || !s.underground) mask |= this.#physics.groups(l) >>> 16;
+    for (const l of SOLID) if (l !== 'terrain' || !underground) mask |= this.#physics.groups(l) >>> 16;
     this.#groups = ((0xffff << 16) | mask) >>> 0;
   }
 
   readonly #blocks = (c: RAPIER.Collider): boolean => {
-    const owner = this.#physics.ownerOf(c), { ignore, carrier } = this.#around;
+    const owner = this.#physics.ownerOf(c);
     if (!owner) return true;
-    if (owner === ignore) return false;
-    return owner === carrier || (owner.kind === 'vehicle' && owner.radius > BIG);
+    if (owner === this.#ignore) return false;
+    return owner === this.#carrier || (owner.kind === 'vehicle' && owner.radius > BIG);
   };
 
   /** Free share 0..1 of the way from a along (dx, dy, dz). */
   #sweep(ball: RAPIER.Ball, a: Readonly<Point3>, dx: number, dy: number, dz: number): number {
-    [this.#way.x, this.#way.y, this.#way.z] = [dx, dy, dz];
+    this.#way.x = dx;
+    this.#way.y = dy;
+    this.#way.z = dz;
     const { world, rapier } = this.#physics;
     const h = world.castShape(a, UPRIGHT, this.#way, ball, 0, 1, true, rapier.QueryFilterFlags.EXCLUDE_SENSORS, this.#groups, undefined, undefined, this.#blocks);
     return h ? h.time_of_impact : 1;
@@ -90,8 +89,13 @@ export class Boom {
 
   /** A line beside the way, shifted by (sx, sz), between two distances. */
   #clear(pivot: Readonly<Point3>, back: Readonly<Point3>, sx: number, sz: number, from: number, to: number): boolean {
-    Object.assign(this.#ray.origin, { x: pivot.x + back.x * from + sx, y: pivot.y + back.y * from, z: pivot.z + back.z * from + sz });
-    Object.assign(this.#ray.dir, { x: back.x, y: back.y, z: back.z });
+    const { origin, dir } = this.#ray;
+    origin.x = pivot.x + back.x * from + sx;
+    origin.y = pivot.y + back.y * from;
+    origin.z = pivot.z + back.z * from + sz;
+    dir.x = back.x;
+    dir.y = back.y;
+    dir.z = back.z;
     return this.#physics.world.castRay(this.#ray, to - from, true, this.#physics.rapier.QueryFilterFlags.EXCLUDE_SENSORS, this.#groups, undefined, undefined, this.#blocks) === null;
   }
 
@@ -128,7 +132,9 @@ export class Boom {
     if (!this.#clear(pivot, back, sx, sz, first * 0.5, end) || !this.#clear(pivot, back, -sx, -sz, first * 0.5, end)) return first;
     const skip = first + 2 * ball.radius + 0.35, at = this.#at;
     if (skip >= wish) return first;
-    [at.x, at.y, at.z] = [pivot.x + back.x * skip, pivot.y + back.y * skip, pivot.z + back.z * skip];
+    at.x = pivot.x + back.x * skip;
+    at.y = pivot.y + back.y * skip;
+    at.z = pivot.z + back.z * skip;
     if (!this.#isFree(ball, at)) return first;
     const rest = wish - skip, second = skip + rest * this.#sweep(ball, at, back.x * rest, back.y * rest, back.z * rest);
     // The walls of a house may be a hollow shell; the map knows better.

@@ -20,20 +20,21 @@ export class Angles {
   }
 }
 
+/** One object for all frames; the camera system fills it before every picture. */
 export interface ViewContext {
   readonly ctx: GameContext;
-  readonly input: InputService | undefined;
-  readonly player: PlayerService;
-  readonly vehicle: Vehicle | null;
-  readonly carrier: EntityRef | null;
-  readonly boom: Boom;
   readonly angles: Angles;
-  readonly look: Look;
+  input: InputService | undefined;
+  player: PlayerService;
+  vehicle: Vehicle | null;
+  carrier: EntityRef | null;
+  boom: Boom;
+  look: Look;
   /** Vertical opening angle from the settings, degrees. */
-  readonly fov: number;
-  readonly dt: number;
+  fov: number;
+  dt: number;
   /** Held button: view backwards for a moment. */
-  readonly back: boolean;
+  back: boolean;
 }
 
 export interface View {

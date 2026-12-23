@@ -76,7 +76,7 @@ export class ChaseView implements View {
     this.#height = Math.abs(this.#height - p.y) > 6 ? p.y : damp(this.#height, p.y, kind === 'boat' ? 2.5 : 14, dt);
     this.#root.set(p.x, p.y + dimensions.height * 0.6, p.z);
     this.#pivot.set(p.x, this.#height + chase.height, p.z);
-    boom.around({ ignore: vehicle, carrier: null, underground: isUnderground(v) });
+    boom.around(vehicle, null, isUnderground(v));
     boom.pull(this.#root, this.#pivot);
     const reach = boom.solve(this.#pivot, back, chase.distance * this.zoom * (1 + 0.16 * fast), dt);
     out.position.copy(this.#pivot).addScaledVector(back, reach);

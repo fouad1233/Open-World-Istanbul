@@ -70,7 +70,7 @@ export class FootView implements View {
     const height = now.height + clamp(-pitch, 0, 1) * 0.12;
     this.#root.set(p.x, p.y + Math.min(now.height, 1.45), p.z);
     this.#pivot.set(at.x + Math.cos(yaw) * now.side, at.y + height, at.z - Math.sin(yaw) * now.side);
-    boom.around({ ignore: player, carrier: v.carrier, underground: isUnderground(v) });
+    boom.around(player, v.carrier, isUnderground(v));
     boom.pull(this.#root, this.#pivot);
     const reach = boom.solve(this.#pivot, back, now.distance, dt);
     out.position.copy(this.#pivot).addScaledVector(back, reach);
@@ -132,7 +132,7 @@ export class EyeView implements View {
     const at = this.#follower.follow(p, null, 200, 18, 0.4, dt), yaw = angles.yaw + (v.back ? Math.PI : 0);
     this.#root.set(p.x, p.y + Math.min(1.3, this.#height), p.z);
     out.position.set(p.x - Math.sin(yaw) * 0.07, at.y + this.#height + Math.sin(this.#way) * 0.028 * this.#bob, p.z - Math.cos(yaw) * 0.07);
-    boom.around({ ignore: player, carrier: v.carrier, underground: isUnderground(v) });
+    boom.around(player, v.carrier, isUnderground(v));
     boom.pull(this.#root, out.position);
     orient(yaw, angles.pitch, Math.sin(this.#way / 2) * 0.004 * this.#bob, out.quaternion);
     out.fov = v.fov + 8;
@@ -155,7 +155,7 @@ export class OrbitView implements View {
     if (angles.idle > 2) angles.yaw += 0.22 * dt;
     this.#pivot.set(at.x, at.y + Math.min(3, size * 0.5), at.z);
     viewDirection(angles.yaw, angles.pitch, this.#back).negate();
-    boom.around({ ignore: v.vehicle ?? player, carrier: v.carrier, underground: isUnderground(v) });
+    boom.around(v.vehicle ?? player, v.carrier, isUnderground(v));
     out.position.copy(this.#pivot).addScaledVector(this.#back, boom.solve(this.#pivot, this.#back, (size * 1.4 + 0.8) * this.zoom, dt));
     orient(angles.yaw, angles.pitch, 0, out.quaternion);
     out.fov = v.fov - 10;

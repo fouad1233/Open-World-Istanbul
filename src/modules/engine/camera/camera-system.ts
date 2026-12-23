@@ -38,6 +38,7 @@ export class CameraSystem implements CameraService {
   readonly #focus = new Vector3();
   readonly #ray = { origin: new Vector3(), direction: new Vector3() };
   #boom: Boom | null = null;
+  #frame: ViewContext | null = null;
   #footMode: FootMode = 'follow';
   #rideMode: RideMode = 'vehicle';
   #fixed: FixedMode | null = null;
@@ -174,10 +175,14 @@ export class CameraSystem implements CameraService {
     const at = this.#vehicle?.position ?? player.character.position;
     if (this.#focus.distanceTo(at as Vector3) > JUMP_CUT) this.#cut();
     this.#focus.set(at.x, at.y, at.z);
-    const v: ViewContext = {
-      ctx: this.#ctx, input, player, vehicle: this.#vehicle, carrier: player.carrier ?? null, boom, angles: this.#angles,
-      look: input?.look ?? NO_LOOK, fov: this.#fov, dt, back: input?.down('look-back') ?? false,
-    };
+    const v = (this.#frame ??= { ctx: this.#ctx, angles: this.#angles, input, player, vehicle: null, carrier: null, boom, look: NO_LOOK, fov: 0, dt: 0, back: false });
+    v.input = input;
+    v.vehicle = this.#vehicle;
+    v.carrier = player.carrier ?? null;
+    v.look = input?.look ?? NO_LOOK;
+    v.fov = this.#fov;
+    v.dt = dt;
+    v.back = input?.down('look-back') ?? false;
     const { camera } = this.#render;
     this.#old.position.copy(camera.position);
     this.#old.quaternion.copy(camera.quaternion);

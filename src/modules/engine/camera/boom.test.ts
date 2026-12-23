@@ -14,7 +14,7 @@ beforeEach(() => {
   inside = () => false;
   const physics = { rapier: RAPIER, world, groups: () => 0xffffffff, ownerOf: (c: RAPIER.Collider) => owners.get(c) ?? null } as unknown as PhysicsService;
   boom = new Boom(physics, () => ({ isInsideBuilding: (x: number, z: number) => inside(x, z) }) as unknown as WorldService);
-  boom.around({ ignore: null, carrier: null, underground: false });
+  boom.around(null, null, false);
 });
 
 const box = (x: number, y: number, z: number, w: number, h: number, d: number, owner?: EntityRef): RAPIER.Collider => {
@@ -81,7 +81,7 @@ describe('boom', () => {
     expect(settle()).toBeCloseTo(3, 1);
     box(0, 1, 2.4, 4, 5, 0.2, ferry);
     expect(settle()).toBeLessThan(2.2);
-    boom.around({ ignore: ferry, carrier: null, underground: false });
+    boom.around(ferry, null, false);
     expect(settle()).toBeCloseTo(3, 1);
   });
 
