@@ -1,0 +1,103 @@
+import type { GameContext, GameModule, Point3 } from '@contracts';
+import '@contracts/ext/animals.ts';
+import { outrage } from './life/outrage.ts';
+import { Petting } from './life/petting.ts';
+import { Picture } from './life/picture.ts';
+import { Roster } from './life/roster.ts';
+import { Senses } from './life/senses.ts';
+import { Settlers } from './life/settlers.ts';
+
+/** Most animals at one time for each quality level. */
+const LIMITS = { low: 110, medium: 180, high: 250, ultra: 320 } as const;
+const CAPACITY = 640;
+
+let ctx: GameContext;
+let senses: Senses;
+let roster: Roster;
+let picture: Picture | null = null;
+let settlers: Settlers | null = null;
+let petting: Petting | null = null;
+let offs: Array<() => void> = [];
+let milliseconds = 0;
+let disposed = false;
+
+function focus(): Readonly<Point3> {
+  return ctx.services.tryGet('player')?.position ?? ctx.services.get('render').camera.position;
+}
+
+export default {
+  init(context) {
+    ctx = context;
+    disposed = false;
+    const { services, events, debug } = ctx;
+    senses = new Senses(ctx);
+    roster = new Roster(senses, services.tryGet('entities'), (c, info) => {
+      settlers?.forget(c);
+      outrage(ctx, c, info);
+    });
+    services.provide('animals', roster);
+    offs = [
+      events.on('vehicle:crash', ({ impulse, point }) => {
+        if (impulse > 2000) roster.scare(point, 26);
+      }),
+      events.on('vehicle:exploded', ({ vehicle }) => roster.startle(vehicle.position, 120)),
+      events.on('render:quality', ({ quality }) => {
+        if (settlers) settlers.limit = LIMITS[quality.level];
+      }),
+      debug.value('Animals', 'alive', () => `${roster.all.size} in ${settlers?.homes ?? 0} cells, ${roster.flocks.size} flocks`),
+      debug.value('Animals', 'drawn', () => picture?.counts ?? 'loading'),
+      debug.value('Animals', 'time', () => `${milliseconds.toFixed(2)} ms`),
+      debug.action('Animals', 'Cat here', () => put('cat')),
+      debug.action('Animals', 'Dog here', () => put('dog')),
+      debug.action('Animals', 'Dolphins', () => void settlers?.dolphins(focus())),
+      debug.action('Animals', 'Fish at my feet', () => {
+        const p = focus();
+        roster.feed([p.x, p.y, p.z], 'fried-fish');
+      }),
+      debug.action('Animals', 'Scare everybody', () => roster.startle(focus(), 80)),
+    ];
+  },
+
+  async start() {
+    petting = new Petting(ctx, roster.all, () => senses.now);
+    // Not awaited: the game may begin before the last coat is painted.
+    const loaded = Picture.load(ctx, CAPACITY).then((p) => {
+      if (disposed) return p.dispose();
+      picture = p;
+      settlers = new Settlers(ctx, roster, p);
+      settlers.limit = LIMITS[ctx.services.get('render').quality.level];
+    });
+    loaded.catch((error: unknown) => ctx.log('animals').error('no pictures of animals', error));
+  },
+
+  update(dt) {
+    const t = performance.now();
+    senses.update(dt, roster.all);
+    settlers?.update(dt, focus());
+    roster.update(Math.min(dt, 0.1));
+    petting?.update(dt);
+    milliseconds += (performance.now() - t - milliseconds) * 0.05;
+  },
+
+  /** After the camera has moved. */
+  lateUpdate() {
+    const t = performance.now();
+    picture?.draw(roster.list, ctx.services.get('render').camera);
+    milliseconds += (performance.now() - t) * 0.05;
+  },
+
+  dispose() {
+    disposed = true;
+    for (const off of offs) off();
+    offs = [];
+    petting?.dispose();
+    roster.clear();
+    picture?.dispose();
+    petting = picture = settlers = null;
+  },
+} satisfies GameModule;
+
+function put(species: 'cat' | 'dog'): void {
+  const p = focus(), yaw = ctx.services.tryGet('camera')?.yaw ?? 0;
+  roster.spawn(species, [p.x - Math.sin(yaw) * 2, p.y, p.z - Math.cos(yaw) * 2], { persistent: true });
+}
