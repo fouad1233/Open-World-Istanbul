@@ -6,6 +6,5 @@
   "provides": ["water"],
   "requires": ["render"],
   "optional": ["world", "environment", "jobs"],
-  "listens": ["env:weather", "render:quality"],
   "order": 40
 }

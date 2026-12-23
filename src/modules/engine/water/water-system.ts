@@ -3,6 +3,7 @@ import type { SeaMapData, ShoreInput } from '@contracts/ext/water.ts';
 import { damp } from '@core/math/index.ts';
 import { globals } from '@kit/render/globals.ts';
 import { Horizon } from './horizon.ts';
+import { Ponds } from './ponds.ts';
 import { Ripples } from './ripples.ts';
 import { SeaMap } from './sea-map.ts';
 import { SeaMesh } from './sea-mesh.ts';
@@ -31,6 +32,7 @@ export class WaterSystem implements WaterService {
   readonly #sea: SeaMesh;
   readonly #wakes: Wakes;
   readonly #underwater: Underwater;
+  readonly #ponds: Ponds;
   readonly #off: Array<() => void> = [];
   /** Seconds the waves have run. */
   #time = 0;
@@ -51,6 +53,7 @@ export class WaterSystem implements WaterService {
     this.#sea = new SeaMesh(this.shared);
     this.#wakes = new Wakes(this.shared);
     this.#underwater = new Underwater(this.shared);
+    this.#ponds = new Ponds(this.shared);
     render.scene.add(this.#sea.mesh, this.#wakes.mesh, this.#underwater.mesh);
   }
 
@@ -72,7 +75,7 @@ export class WaterSystem implements WaterService {
         this.shared.shore.addTile(tile.key, shoreTile(tile.data));
         tile.onDispose(() => this.shared.shore.removeTile(tile.key));
       },
-    }));
+    }), world.addLayer({ id: 'water/ponds', levels: ['near', 'mid'], order: 6, build: (tile) => this.#ponds.build(tile) }));
   }
 
   setMap(data: SeaMapData): void {
@@ -151,6 +154,7 @@ export class WaterSystem implements WaterService {
     this.#sea.dispose();
     this.#wakes.dispose();
     this.#underwater.dispose();
+    this.#ponds.dispose();
     const { ripples, map, shore, horizon } = this.shared;
     for (const part of [ripples, map, shore, horizon]) part.dispose();
   }

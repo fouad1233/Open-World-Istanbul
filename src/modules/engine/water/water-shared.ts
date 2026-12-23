@@ -13,6 +13,8 @@ export const ORIGIN_STEP = 1024;
 
 /** Small numbers of the current moment. Positions are relative to the local origin. */
 export class WaterUniforms {
+  /** The local origin in world metres. */
+  readonly origin = uniform(new Vector2());
   readonly camera = uniform(new Vector2());
   readonly cameraHeight = uniform(2);
   readonly time = uniform(0);
@@ -30,8 +32,9 @@ export class WaterUniforms {
   readonly under = uniform(0);
 
   update(time: number, windX: number, windZ: number, rain: number, bank: WaveBank): void {
+    this.origin.value.set(bank.origin.x, bank.origin.z);
     const wind = Math.hypot(windX, windZ);
-    // Wrapped where every sine that reads it is back at its start, near enough: 0.9, 0.35 and 1/0.9 per second.
+    // Kept small for single precision; every two hours the wash at the shore skips a beat.
     this.time.value = time % 7200;
     this.rain.value = rain;
     this.storm.value = clamp(wind / 16, 0.05, 1);

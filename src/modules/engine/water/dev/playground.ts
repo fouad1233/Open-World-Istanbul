@@ -3,7 +3,8 @@
  *
  *   npm run -s shot -- page src/modules/engine/water/dev/index.html --query "view=quay&time=13&wind=4"
  *
- * view = quay | wall | beach | bridge | high | wake | boat | under | half | lake | horn, or at=x,y,z with heading and pitch in degrees.
+ * view = quay | wall | beach | bridge | high | wake | boat | under | half | lake | horn; several with commas give a contact sheet,
+ *   each may change the rest of the query: `quay@time=19.3@wind=12,bridge@pitch=-30`. at=x,y,z replaces a view.
  * time, weather: need the environment module; plain = leave it out. wind = m/s from the north-east (negative: lodos).
  * run = seconds the boats have been under way. check = compares the waves on the graphics card with `heightAt`.
  */
@@ -25,6 +26,9 @@ const code = import.meta.glob<{ default: GameModule }>('/src/modules/engine/{job
 const sources = Object.entries(manifests).filter(([p]) => !(params.has('plain') && p.includes('environment')))
   .map(([path, manifest]): ModuleSource => ({ manifest, load: code[path.replace('manifest.json', 'index.ts')] as ModuleSource['load'] }));
 
+/** Named once for code and manifest of the stub; the manifest of the water itself has nothing to do with it. */
+const STUB = 'world';
+
 /** Stands in for the `world` module: a few tiles around the origin, no streaming. */
 const world: GameModule = {
   init(ctx) {
@@ -44,10 +48,10 @@ const world: GameModule = {
         return () => {};
       },
     };
-    ctx.services.provide('world', service as unknown as WorldService);
+    ctx.services.provide(STUB, service as unknown as WorldService);
   },
 };
-sources.push({ manifest: { id: 'strait', layer: 'engine', title: { tr: 'Boğaz', en: 'Strait' }, summary: 'test', provides: ['world'], requires: ['render'], order: 8 }, load: async () => ({ default: world }) });
+sources.push({ manifest: { id: 'strait', layer: 'engine', title: { tr: 'Boğaz', en: 'Strait' }, summary: 'test', provides: [STUB], requires: ['render'], order: 8 }, load: async () => ({ default: world }) });
 
 function terrain(size: number, cells: number, hole: number, drop: number): Mesh {
   const g = new PlaneGeometry(size, size, cells, cells).rotateX(-Math.PI / 2), p = g.getAttribute('position');
@@ -69,7 +73,7 @@ function terrain(size: number, cells: number, hole: number, drop: number): Mesh 
 }
 
 function build(scene: Scene): void {
-  scene.add(terrain(2048, 512, 0, 0), terrain(14000, 440, 1000, 1.5));
+  scene.add(terrain(2048, 340, 0, 0), terrain(14000, 200, 1000, 1.5));
   const solid = (c: string, roughness = 0.8): MeshStandardNodeMaterial => new MeshStandardNodeMaterial({ color: c, roughness });
   const add = (mesh: Mesh, x: number, y: number, z: number): Mesh => {
     mesh.position.set(x, y, z);
@@ -149,38 +153,44 @@ const VIEWS: Record<string, readonly number[]> = {
 };
 
 async function main(): Promise<void> {
+  const views = (params.get('view') ?? 'quay').split(','), columns = Math.ceil(Math.sqrt(views.length));
+  const width = Math.floor(innerWidth / columns), height = Math.floor(innerHeight / Math.ceil(views.length / columns));
+  Object.assign(document.getElementById('game')!.style, { width: `${width}px`, height: `${height}px` });
   const kernel = new Kernel(sources, { params, logLevel: 'warn' });
   Object.assign(window, { owi: kernel });
   await kernel.boot();
   const { services } = kernel.context, { scene, camera, stats, backend } = services.get('render'), water = services.get('water') as unknown as WaterSystem, environment = services.tryGet('environment');
   build(scene);
   const boats = fleet(scene);
-  const wind = num('wind', NaN);
-  if (Number.isFinite(wind)) water.windOverride = { x: -wind * 0.55, z: wind * 0.835 };
-  if (environment) {
-    environment.timeScale = 0;
-    environment.setWeather((params.get('weather') ?? 'few-clouds') as WeatherId, 0);
-    environment.setTime(num('time', 13));
-  } else {
-    const a = ((num('time', 13) - 6) / 12) * Math.PI;
-    globals.sunDirection.value.set(Math.cos(a), Math.sin(a), 0.5).normalize();
-    globals.night.value = Math.sin(a) < 0 ? 1 : 0;
-  }
-  const view = params.get('at')?.split(',').map(Number) ?? VIEWS[params.get('view') ?? 'quay']!;
-  camera.position.set(view[0]!, view[1]!, view[2]!);
-  camera.rotation.set((num('pitch', view[4] ?? 0) * Math.PI) / 180, (-num('heading', view[3] ?? 0) * Math.PI) / 180, 0, 'YXZ');
-  camera.fov = num('fov', 60);
-  camera.updateProjectionMatrix();
-  camera.updateMatrixWorld();
-
   const started = performance.now(), seconds = num('run', 24);
   for (let t = 0; t < seconds; t += 1 / 30) {
     water.update(1 / 30);
     sail(boats, water, 1 / 30);
   }
-  const simulated = performance.now() - started;
+  const simulated = Math.round(performance.now() - started);
+  const arrange = (view: string): void => {
+    const [name = 'quay', ...changes] = view.split('@'), q = new URLSearchParams(params);
+    for (const change of changes) q.set(...(change.split('=') as [string, string]));
+    const value = (key: string, fallback: number): number => Number(q.get(key) ?? fallback), wind = value('wind', NaN), time = value('time', 13);
+    water.windOverride = Number.isFinite(wind) ? { x: -wind * 0.55, z: wind * 0.835 } : null;
+    if (environment) {
+      environment.timeScale = 0;
+      environment.setWeather((q.get('weather') ?? 'few-clouds') as WeatherId, 0);
+      environment.setTime(time);
+    } else {
+      const a = ((time - 6) / 12) * Math.PI;
+      globals.sunDirection.value.set(Math.cos(a), Math.sin(a), 0.5).normalize();
+      globals.night.value = Math.sin(a) < 0 ? 1 : 0;
+    }
+    const at = q.get('at')?.split(',').map(Number) ?? VIEWS[name]!;
+    camera.position.set(at[0]!, at[1]!, at[2]!);
+    camera.rotation.set((value('pitch', at[4] ?? 0) * Math.PI) / 180, (-value('heading', at[3] ?? 0) * Math.PI) / 180, 0, 'YXZ');
+    camera.fov = value('fov', 60);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+  };
+  arrange(views[0]!);
   if (!params.has('shot')) {
-    kernel.events.on('kernel:ready', () => {});
     let last = performance.now();
     const loop = (): void => {
       const now = performance.now();
@@ -194,19 +204,37 @@ async function main(): Promise<void> {
   }
   const report: Record<string, unknown> = {};
   if (params.has('check')) Object.assign(report, await compareWaves(services.get('render').renderer, water));
-  for (let i = 0; i < num('frames', 8); i++) {
+  const { renderer } = services.get('render'), device = (renderer.backend as unknown as { device?: GPUDevice }).device;
+  const sheet = document.createElement('canvas'), frameMs: number[] = [], pen = sheet.getContext('2d')!;
+  sheet.width = innerWidth;
+  sheet.height = innerHeight;
+  for (const [k, view] of views.entries()) {
+    arrange(view);
     kernel.step(1 / 30);
-    await new Promise((done) => setTimeout(done, 30));
+    // The near shore map comes from a worker.
+    for (let i = 0; i < 200 && !water.shared.shore.ready; i++) {
+      water.follow();
+      await new Promise((done) => setTimeout(done, 50));
+    }
+    const frames = num('frames', 4), start = performance.now();
+    for (let i = 0; i < frames; i++) {
+      kernel.step(1 / 30);
+      if (i === frames - 1) pen.drawImage(renderer.domElement, (k % columns) * width, Math.floor(k / columns) * height, width, height);
+      // Software rendering is slow: without waiting, the screenshot would run into its time limit.
+      await device?.queue.onSubmittedWorkDone();
+    }
+    frameMs.push(Math.round((performance.now() - start) / frames));
   }
-  let updates = 0;
+  const water3d = scene.children.filter((o) => ['sea', 'wakes', 'underwater'].includes(o.name) && o.visible).map((o) => o.name);
+  sheet.style.cssText = 'position:fixed;inset:0;background:#000';
+  document.body.append(sheet);
   const t0 = performance.now();
   for (let i = 0; i < 100; i++) {
     water.update(0);
     water.follow();
-    updates++;
   }
-  Object.assign(report, { updateMs: +((performance.now() - t0) / updates).toFixed(3) });
-  state.done = { backend, ...stats, simulated: Math.round(simulated), wakes: water.stats.wakes, waveHeight: +water.waveHeightAt(camera.position.x, camera.position.z).toFixed(3), ...report,
+  Object.assign(report, { updateMs: +((performance.now() - t0) / 100).toFixed(3) });
+  state.done = { backend, drawCalls: stats.drawCalls, triangles: stats.triangles, water: water3d, frameMs, simulated, wakes: water.stats.wakes, waveHeight: +water.waveHeightAt(camera.position.x, camera.position.z).toFixed(3), ...report,
     failed: [...kernel.reports.values()].filter((r) => r.state !== 'running').map((r) => `${r.id}: ${r.reason}`) };
 }
 
