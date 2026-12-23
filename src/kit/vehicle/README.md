@@ -38,6 +38,7 @@ export default carDef(manifest, spec, { drive: 'front', sound: { engine: 'petrol
 
 Lamps, grilles and seams are outlines of `[a, y]`: `a` = metres from the centre line **measured around the corner**, `y` = height. One side is drawn, the other is its mirror image.
 A character comes from (1) the tune of the shape, (2) lamp and grille outlines, (3) rim, wheel size and arches. Start with those three; add parts last.
+What keeps a car from looking like a bar of soap: crease lines (`'corner'` in `flank` and `tail`: the shoulder line and the bumper shelf are there by default; move them for another character), a dark valance under the rear bumper (`{ shape, look: 'closed', end: 'tail' }`), one lamp shape that repeats a line of the grille, and tyres that fill the arches (`archGap` 0.03-0.05).
 Complete examples: [`taxi`](../../content/vehicles/taxi/index.ts), [`supercar-falcon`](../../content/vehicles/supercar-falcon/index.ts) (car), [`dolmus`](../../content/vehicles/dolmus/index.ts) (van), [`city-bus`](../../content/vehicles/city-bus/index.ts) (box body), [`scooter-courier`](../../content/vehicles/scooter-courier/index.ts) (two wheels). Every spec of the catalogue is in [`dev/samples/vehicle.ts`](../../../dev/samples/vehicle.ts).
 
 ## Shapes and bodies

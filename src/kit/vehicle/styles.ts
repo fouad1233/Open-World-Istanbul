@@ -50,9 +50,9 @@ function draw(size: CarSize, k: Sketch, own: CarTune, tune: CarTune = {}): CarSh
     spine: sorted([[front, noseTop], [front + 0.25, H * k.bonnet[1]], [fa, H * k.bonnet[2]], [Math.max(cowl + 0.12, fa + 0.2), H * k.bonnet[3]], [ra - 0.1, H * k.boot[0]], [back - 0.15, H * (k.boot[0] + k.boot[1]) / 2], [back, tailTop]]),
     belt: [[front, H * k.belt[0]], [front + 0.25, H * (k.belt[0] + 0.045)], [fa, H * k.belt[1]], [(fa + ra) / 2, H * k.belt[2]], [ra, H * k.belt[3]], [back, H * k.belt[4]]],
     waist: [[front, w * t0], [fa, w * 0.972], [(fa + ra) / 2, w * 0.985], [ra - 0.1, w * 0.985], [back, w * t1]],
-    flank: [[0, 0.075], [0.1, 0.04], [0.24, 0.022, 'corner'], [0.45, 0.012], [0.7, 0.004, 'corner'], [0.86, 0.03], [1, 0.062]],
+    flank: [[0, 0.075], [0.1, 0.04], [0.24, 0.018, 'corner'], [0.45, 0.014], [0.64, 0.015], [0.715, 0, 'corner'], [0.86, 0.03], [1, 0.062]],
     nose: [[low, 0.07], [low + (noseTop - low) * 0.22, 0.02], [low + (noseTop - low) * 0.5, 0], [low + (noseTop - low) * 0.74, 0.012], [noseTop, 0.09]],
-    tail: [[low + 0.05, 0.08], [low + (tailTop - low) * 0.25, 0.015], [low + (tailTop - low) * 0.42, 0], [low + (tailTop - low) * 0.62, 0.02], [low + (tailTop - low) * 0.85, 0.042], [tailTop, 0.038]],
+    tail: [[low + 0.05, 0.09], [low + (tailTop - low) * 0.2, 0.02], [low + (tailTop - low) * 0.42, 0], [low + (tailTop - low) * 0.51, 0.006, 'corner'], [low + (tailTop - low) * 0.57, 0.042, 'corner'], [low + (tailTop - low) * 0.8, 0.046], [tailTop, 0.036]],
     noseBow: 0.26, noseCorner: 0.3, tailBow: 0.17, tailCorner: 0.24, shoulder: [0.055, 0.05, 0.05], crown: 0.55,
     cabin: {
       cowl, header, roofEnd, heel,
@@ -166,7 +166,7 @@ export const classicShape = (size: CarSize, tune?: CarTune): CarShape => {
 /** Upright tail of cars with a tailgate. */
 const tailOf = (size: CarSize, top: number): CurvePoint[] => {
   const low = size.clearance ?? 0.19, h = size.height * top - low;
-  return [[low + 0.05, 0.07], [low + h * 0.22, 0.012], [low + h * 0.36, 0], [low + h * 0.6, 0.03], [low + h, 0.055]];
+  return [[low + 0.05, 0.08], [low + h * 0.2, 0.015], [low + h * 0.36, 0], [low + h * 0.46, 0.006, 'corner'], [low + h * 0.52, 0.04, 'corner'], [low + h * 0.75, 0.05], [low + h, 0.06]];
 };
 
 /** Points along a line moved by a constant: `shift(belt, 0.03)`. */

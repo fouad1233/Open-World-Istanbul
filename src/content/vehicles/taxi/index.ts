@@ -14,6 +14,7 @@ const spec = (seed: number): CarSpec => ({
     { shape: [[0, 0.62], [0.44, 0.62], [0.455, 0.69], [0.42, 0.715], [0, 0.72]], look: 'bars', count: 4, barTint: '#2a2c2f', frame: 'chrome' },
     { shape: [[0, 0.25], [0.44, 0.25], [0.54, 0.33], [0.47, 0.385], [0, 0.385]], look: 'cells', count: 9 },
     { shape: [[0.68, 0.29], [0.86, 0.31], [0.9, 0.4], [0.7, 0.4]], look: 'closed' },
+    { shape: [[0, 0.33], [0.52, 0.33], [0.6, 0.42], [0, 0.42]], look: 'closed', end: 'tail' },
   ],
   seams: { front: [[1.12, 0.69]], rear: [[1.02, 0.79]] },
   badge: { shape: 'shield', front: 0.672, rear: 0.9, size: 0.036, color: '#8d1420' },

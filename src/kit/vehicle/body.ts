@@ -501,12 +501,13 @@ export function wheelHouses(b: ModelBuilderApi, wall: BodyWall, wells: readonly 
   if (b.lod === 2) return;
   b.mirrorX((c) => {
     for (const well of wells) {
-      const { z, r, inner } = well, R = well.R + 0.012, angle = (q: Vec3): number => Math.atan2(q[1] - r, q[2] - z);
-      const outer = archAt(wall, well, 0, b.lod === 0 ? 14 : 6).map((q) => wall.at(...q));
+      const { z, r, inner } = well, R = well.R + 0.02, angle = (q: Vec3): number => Math.atan2(q[1] - r, q[2] - z);
+      // A little wider than the lip, so that the lip never pokes through the coarser tub.
+      const outer = archAt(wall, well, 0.01, b.lod === 0 ? 18 : 6).map((q) => wall.at(...q));
       const back = outer.map((q): Vec3 => [inner, r + Math.sin(angle(q)) * R, z + Math.cos(angle(q)) * R]);
-      const pos = outer.flatMap((q, i) => [q[0] - 0.004, q[1], q[2], ...back[i]!]), idx: number[] = [];
-      for (let i = 2; i < outer.length * 2; i += 2) idx.push(i - 2, i - 1, i, i, i - 1, i + 1);
-      c.mat('black').ao(0.45).mesh(pos, idx).polygon(back.reverse());
+      const pos = outer.flatMap((q, i) => [q[0] - 0.01, q[1], q[2], ...back[i]!]), idx: number[] = [];
+      for (let i = 2; i < outer.length * 2; i += 2) idx.push(i - 2, i, i - 1, i, i + 1, i - 1);
+      c.mat('black').ao(0.45).mesh(pos, idx).polygon(back);
       if (!b.detail) continue;
       const lip = archAt(wall, well, 0, 24);
       if (width > 0) {
