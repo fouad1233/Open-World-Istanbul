@@ -6,7 +6,7 @@ import unittest
 import numpy as np
 import shapely
 
-from . import decks, decks_place, dem_carve, dem_water, profile_cross, profile_net
+from . import decks, decks_place, decks_share, dem_carve, dem_water, profile_cross, profile_net
 from .decks_mesh import split_by_tile, triangulate
 from .dem import Grid
 from .profile_solve import Solver
@@ -99,6 +99,16 @@ class Decks(unittest.TestCase):
         self.assertEqual({p[0] for p in parts}, {(0, 0), (1, 0)})
         for tile, pos, _, _ in parts:
             self.assertTrue((pos[:, 0] >= tile[0] * 512 - 1e-6).all() and (pos[:, 0] <= tile[0] * 512 + 512 + 1e-6).all())
+
+    def test_deck_leaves_room_for_a_lower_road_beside_it(self):
+        flat = lambda p: np.full(len(p), 20.0)
+        net, _ = solve([road(1, [(100, 100), (300, 100)], [1, 2], bridge=True, layer=1), road(2, [(100, 104), (300, 104)], [3, 4])], flat)
+        net.y[net.var[net.start[0]:net.start[1]]] = 22.0
+        parts = decks.group(net, decks.ribbons(net, decks.bridge_edges(net, np.ones(len(net.edges), bool)), 0.5))
+        self.assertTrue(parts[0].poly.contains(shapely.Point(200, 103)))
+        left = decks_share.share(net, parts)
+        self.assertFalse(left[0].poly.contains(shapely.Point(200, 103)))
+        self.assertTrue(left[0].poly.contains(shapely.Point(200, 101.5)))
 
     def test_deck_ends_on_the_terrain(self):
         net, _ = solve(FLYOVER, lambda p: np.full(len(p), 20.0))
