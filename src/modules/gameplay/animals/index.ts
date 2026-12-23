@@ -21,8 +21,10 @@ let offs: Array<() => void> = [];
 let milliseconds = 0;
 let disposed = false;
 
+/** The player; the camera when it is somewhere else (free flight, cutscene, screenshot). */
 function focus(): Readonly<Point3> {
-  return ctx.services.tryGet('player')?.position ?? ctx.services.get('render').camera.position;
+  const player = ctx.services.tryGet('player')?.position, eye = ctx.services.get('render').camera.position;
+  return player && Math.hypot(player.x - eye.x, player.z - eye.z) < 150 ? player : eye;
 }
 
 export default {
@@ -72,7 +74,7 @@ export default {
 
   update(dt) {
     const t = performance.now();
-    senses.update(dt, roster.all);
+    senses.update(dt, roster.all, focus());
     settlers?.update(dt, focus());
     roster.update(Math.min(dt, 0.1));
     petting?.update(dt);

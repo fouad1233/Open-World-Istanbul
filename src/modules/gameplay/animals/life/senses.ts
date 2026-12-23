@@ -37,7 +37,8 @@ export class Senses implements Surroundings {
     this.#ctx = ctx;
   }
 
-  update(dt: number, animals: Iterable<Creature>): void {
+  /** `at` = the middle of what matters. */
+  update(dt: number, animals: Iterable<Creature>, at: Readonly<Point3>): void {
     this.now += dt;
     this.#animals = animals;
     const { services } = this.#ctx, player = services.tryGet('player');
@@ -59,7 +60,6 @@ export class Senses implements Surroundings {
     }
     for (let i = this.food.length - 1; i >= 0; i--) if (this.food[i]!.left <= 0 || this.food[i]!.until < this.now) this.food.splice(i, 1);
     this.movers.length = this.vessels.length = 0;
-    const at = player?.position ?? services.get('render').camera.position;
     for (const v of services.tryGet('vehicles')?.all ?? []) {
       const { x, z } = v.position, long = v.def.dimensions.length, speed = Math.hypot(v.velocity.x, v.velocity.z);
       if (v.def.kind === 'boat' && long > 14 && Math.abs(x - at.x) < 400 && Math.abs(z - at.z) < 400) this.#vessel(v, long);
