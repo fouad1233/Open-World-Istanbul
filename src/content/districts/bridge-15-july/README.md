@@ -26,7 +26,7 @@ on the European lookout changes the running lights; otherwise the hour decides (
 **Measurements.** Main span 1,074 m, side spans 231 and 255 m, towers 165 m, road 64 m above the sea (encyclopaedic); deck line, tower feet and star of paving from OpenStreetMap; memorial: five arches, geodesic dome of steel
 with 5 cm küfeki stone, 130 m2, star-shaped pool, cypresses (press texts of the opening, 2017).
 
-**Known gaps.** The height of the memorial (8.4 m) and its lattice are estimated: no photograph was available while it was built. 54 cypresses stand for the 250 real ones. The names of the dead are shown as lines, not written.
+**Known gaps.** The height of the memorial (8.4 m) and its lattice are estimated: no photograph was available while it was built. 41 cypresses stand for the 250 real ones. The names of the dead are shown as lines, not written.
 The piers of the side spans and of the viaduct are those of the `streets` module. Lights on the cables run only while the bridge is at LOD 0; from farther away they shine in still colours.
 
 **Debugging:** something floats beside the road: compare `deck.at(s)` with the road graph; the map may have been compiled again, then `axis.ts` has to be measured again.
