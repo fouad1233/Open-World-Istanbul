@@ -90,7 +90,9 @@ export class LoadingScreen {
   /** Names are HTML over the map, so they use the fonts and sizes of everything else. */
   #label(name: LocalText, [x, y]: MapPoint, f: MapFrame, where: string): void {
     const left = (x - f.x) / f.width, top = (y - f.y) / f.height;
-    if (left < 0.04 || left > 0.96 || top < 0.04 || top > 0.96) return;
+    // A sea name stands centred on its point and needs room on both sides.
+    const edge = where === 'sea' && f.width < f.height ? 0.2 : 0.04;
+    if (left < edge || left > 1 - edge || top < 0.04 || top > 0.96) return;
     const label = document.createElement('span');
     label.className = `loading-place ui-caps ${where}`;
     this.#ui.write(label, name);
