@@ -31,6 +31,7 @@ export function facade(b: ModelBuilderApi, o: FacadeOptions): void {
   onSite(b, (s) => wallOn(s, o, dice(b, o.seed)));
 }
 
+/** `facade` on an open site: its windows are shared with the rest of the house. */
 export function wallOn(s: Site, o: FacadeOptions, rng: Rng): void {
   const { b } = s;
   const openings = o.openings ?? [];

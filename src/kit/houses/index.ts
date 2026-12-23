@@ -18,3 +18,4 @@ export * from './site.ts';
 export * from './timber.ts';
 export * from './windows.ts';
 export * from './yali.ts';
+export { edges, growPlan, rectPlan } from './shapes.ts';

@@ -22,6 +22,7 @@ export function face(b: ModelBuilderApi, x: number, y: number, z: number, w: num
   b.quad([x + r, y, z], [x - r, y, z], [x - r, y + h, z], [x + r, y + h, z]);
 }
 
+/** Outline of an opening standing on y = 0, for panes and rims. */
 export function outlineOf(w: number, h: number, shape: OpeningSpec['shape'], segments = 8): Vec2[] {
   return openingOutline(w, h, shape, segments);
 }

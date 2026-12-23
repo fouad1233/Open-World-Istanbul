@@ -76,6 +76,21 @@ gardenWall(b, { length: 8, style: 'iron' });  gardenGate(b, { style: 'timber' })
 pergola(b, { w: 4, d: 3, plant: 'wisteria' });  climber(b, { w: 3, h: 4, bloom: '#c2347f' });  foliage(b, { size: [1, 1, 1] });
 ```
 
+## For writing a new house
+
+```ts
+onSite(b, (s) => {                                                       // opens or joins the site; `s` collects equal parts
+  const rng = dice(b, seed);                                             // same choices in every level of detail
+  wallsOn(s, rectPlan(w, d), { h: 3, mat: 'plaster', color: blend('#d9c39a', '#ffffff', 0.2) }, rng, (e, i) => i === 0 ? row(3, e.length, 1, { w: 0.9, h: 1.7 }) : []);
+  b.at(0, 3, -d / 2, () => bayOn(s, { w: 2.4, floors: 2 }, rng));
+});
+```
+
+- `wallOn`, `bayOn`, `turretOn`, `balconyOn`, `clutterOn`, `leavesOn` are the elements above for use inside `onSite`, with a running random source.
+- `windowOpening(o, x, y, length)` is the hole for `b.wall`, `windowPane(b, o, rng)` the glass behind a `windowFrame`; `stepsHeight(n)` is how high a door with n steps stands.
+- `bayPlan` is the outline of a bay for floors and roofs; `plateBands` are the brick or stone stripes along a plan that spare the openings in `keep`; `arc` gives the points of a circular arc.
+- `timberSkin` picks material and paint for a wear, `wornBoards` adds the bare boards; `blend` and `shade` mix and darken colours.
+
 ## Good to know
 
 - Catalogue: `npm run -s shot -- model dev/samples/houses.ts --export elements|garden|timber|mansion|yalis|rows|beyoglu`.

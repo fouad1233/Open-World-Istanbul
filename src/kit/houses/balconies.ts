@@ -143,6 +143,7 @@ export function balconyClutter(b: ModelBuilderApi, o: { w: number; depth?: numbe
   clutterOn(b, o.w, o.depth ?? 0.9, dice(b, o.seed));
 }
 
+/** `balconyClutter` with a running random source. */
 export function clutterOn(b: ModelBuilderApi, w: number, d: number, rng: Rng): void {
   const pots = rng.int(1, 4);
   for (let i = 0; i < pots; i++) flowerPot(b, { x: rng.range(-w / 2 + 0.2, w / 2 - 0.2), z: -d + 0.22, s: rng.range(0.7, 1.2), flower: rng.chance(0.6) ? rng.pick(['#c8322e', '#e889a4', '#f0e2c0', '#c86ab0']) : undefined });

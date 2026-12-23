@@ -50,6 +50,7 @@ export function bay(b: ModelBuilderApi, o: BayOptions): void {
   onSite(b, (s) => bayOn(s, o, dice(b, o.seed)));
 }
 
+/** `bay` on an open site: its windows are shared with the rest of the house. */
 export function bayOn(s: Site, o: BayOptions, rng: Rng): void {
   const { b } = s;
   const [w, h, floors, depth] = [o.w, o.h ?? 3.1, o.floors ?? 1, o.depth ?? 0.8];
@@ -134,6 +135,7 @@ export function turret(b: ModelBuilderApi, o: TowerOptions): void {
   onSite(b, (s) => turretOn(s, o, dice(b, o.seed)));
 }
 
+/** `turret` on an open site: its windows are shared with the rest of the house. */
 export function turretOn(s: Site, o: TowerOptions, rng: Rng): void {
   const { b } = s;
   const n = o.sides ?? 8, floors = o.floors ?? 2, h = o.h / floors;
