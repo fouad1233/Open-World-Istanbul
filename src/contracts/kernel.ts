@@ -89,6 +89,7 @@ export interface GameClock {
   readonly fixedDt: number;
   /** 1 = normal, 0.3 = slow motion. */
   scale: number;
+  /** Assigning it emits `game:paused`. */
   paused: boolean;
 }
 

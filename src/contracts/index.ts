@@ -4,6 +4,8 @@ export type * from './model.ts';
 export type * from './builder.ts';
 export type * from './entities.ts';
 export type * from './world.ts';
+export type * from './tile.ts';
+export type * from './jobs.ts';
 export type * from './render.ts';
 export type * from './physics.ts';
 export type * from './vehicles.ts';

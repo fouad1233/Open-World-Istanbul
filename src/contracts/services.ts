@@ -6,6 +6,7 @@ import type { AudioService, RadioService } from './audio.ts';
 import type { CharacterService, NpcService } from './characters.ts';
 import type { EntityService } from './entities.ts';
 import type { CheatService, CombatService, EconomyService, InteractionService, InteriorService, InventoryService, MissionService, SaveService, WantedService } from './life.ts';
+import type { JobService } from './jobs.ts';
 import type { PhysicsService } from './physics.ts';
 import type { CameraService, InputService, PlayerService } from './player.ts';
 import type { EnvironmentService, LightService, ModelService, RenderService, VfxService, WaterService } from './render.ts';
@@ -14,6 +15,7 @@ import type { VehicleService } from './vehicles.ts';
 import type { RailService, RoadGraphService, WorldService } from './world.ts';
 
 export interface ServiceMap {
+  jobs: JobService;
   render: RenderService;
   environment: EnvironmentService;
   water: WaterService;

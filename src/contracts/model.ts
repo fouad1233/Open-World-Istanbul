@@ -47,7 +47,9 @@ export type ColliderShape =
   | { shape: 'cylinder'; center: Vec3; radius: number; halfHeight: number; rotation?: Vec3 }
   | { shape: 'sphere'; center: Vec3; radius: number }
   | { shape: 'hull'; points: Float32Array }
-  | { shape: 'mesh'; positions: Float32Array; indices: Uint32Array };
+  | { shape: 'mesh'; positions: Float32Array; indices: Uint32Array }
+  /** Square terrain patch from its north-west corner: (cells + 1)² heights, row by row from the north. */
+  | { shape: 'heightfield'; cells: number; size: number; heights: Float32Array };
 
 export interface ModelLight {
   position: Vec3;

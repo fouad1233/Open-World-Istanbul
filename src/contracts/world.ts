@@ -1,13 +1,13 @@
 /** The map: one global metric frame for the whole city, cut into 512 m tiles that stream in and out. */
-import type { LatLon, LocalText, Point3, Vec2, Vec3 } from './common.ts';
+import type { LatLon, LocalText, Point3, Unsubscribe, Vec2, Vec3 } from './common.ts';
 import type { DistrictManifest } from './content.ts';
+import type { FarData, GroundDef, TileData, TileLayer, WorldIndex } from './tile.ts';
 
 /** `"tx_tz"`; tile (tx, tz) covers x in [tx*512, tx*512+512) and z in [tz*512, tz*512+512). */
 export type TileKey = `${number}_${number}`;
 
-export type SurfaceType =
-  | 'asphalt' | 'cobble' | 'concrete' | 'sidewalk' | 'plaza' | 'path' | 'grass' | 'forest' | 'sand'
-  | 'dirt' | 'rock' | 'pitch' | 'rail' | 'runway' | 'wood' | 'metal' | 'water';
+/** What tyres and shoes feel. The finer `GroundDef.id` says what the place is. */
+export type SurfaceType = 'asphalt' | 'cobble' | 'concrete' | 'grass' | 'sand' | 'dirt' | 'rock' | 'rail' | 'wood' | 'metal' | 'water';
 
 /** World pack description, `worlds/<id>/world.json`. A second city is a second pack. */
 export interface WorldPack {
@@ -27,6 +27,14 @@ export type TileLevel = 'near' | 'mid' | 'far';
 
 export interface WorldService {
   readonly pack: WorldPack;
+  readonly index: WorldIndex;
+  readonly far: FarData;
+  /** Draws or simulates one aspect of every tile. Register in `init`. */
+  addLayer(layer: TileLayer): Unsubscribe;
+  /** Loaded tile, near or mid. */
+  tile(key: TileKey): TileData | undefined;
+  /** What the ground is: road, sidewalk, park... 1 m precision in loaded tiles, 8 m elsewhere. */
+  groundAt(x: number, z: number): GroundDef;
   toLocal(latLon: LatLon): { x: number; z: number };
   toLatLon(x: number, z: number): LatLon;
 

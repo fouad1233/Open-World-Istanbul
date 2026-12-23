@@ -1,0 +1,8 @@
+{
+  "id": "jobs",
+  "layer": "engine",
+  "title": { "tr": "İş havuzu", "en": "Job pool" },
+  "summary": "Runs heavy work in web workers and short main-thread tasks inside a per-frame budget.",
+  "provides": ["jobs"],
+  "order": 0
+}

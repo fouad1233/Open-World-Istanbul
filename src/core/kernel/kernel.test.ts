@@ -79,7 +79,7 @@ describe('Kernel', () => {
     const world = vi.fn(), menu = vi.fn();
     const k = new Kernel([source(manifest('w'), { update: world }), source(manifest('m'), { runsWhilePaused: true, update: menu })], quiet);
     await k.boot();
-    k.setPaused(true);
+    k.time.paused = true;
     k.step(0.016);
     expect(world).not.toHaveBeenCalled();
     expect(menu).toHaveBeenCalledOnce();

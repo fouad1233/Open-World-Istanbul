@@ -55,7 +55,22 @@ class Clock implements GameClock {
   alpha = 0;
   readonly fixedDt = FIXED_DT;
   scale = 1;
-  paused = false;
+  #paused = false;
+  readonly #changed: (paused: boolean) => void;
+
+  constructor(changed: (paused: boolean) => void) {
+    this.#changed = changed;
+  }
+
+  get paused(): boolean {
+    return this.#paused;
+  }
+
+  set paused(value: boolean) {
+    if (value === this.#paused) return;
+    this.#paused = value;
+    this.#changed(value);
+  }
 }
 
 /**
@@ -68,7 +83,7 @@ export class Kernel {
   readonly services = new Services();
   readonly settings: Settings;
   readonly debug = new DebugItems();
-  readonly time = new Clock();
+  readonly time = new Clock((paused) => this.events.emit('game:paused', { paused }));
   readonly logs: LogHub;
   readonly reports = new Map<string, ModuleReport>();
 
@@ -190,12 +205,6 @@ export class Kernel {
       r.spent = 0;
       if (time.frame % STRIKE_WINDOW_FRAMES === 0) r.strikes = 0;
     }
-  }
-
-  setPaused(paused: boolean): void {
-    if (this.time.paused === paused) return;
-    this.time.paused = paused;
-    this.events.emit('game:paused', { paused });
   }
 
   run(): void {
