@@ -23,7 +23,18 @@ MITRE = dict(join_style="mitre", mitre_limit=2.5)
 
 def union(parts) -> shapely.Geometry:
     parts = [p for p in parts if p is not None]
-    return shapely.union_all(parts) if len(parts) else shapely.Polygon()
+    if len(parts) == 1:
+        return parts[0]
+    return shapely.union_all(parts) if parts else shapely.Polygon()
+
+
+def without(g, *others):
+    """Much cheaper than taking away the union of the others: `g` is small and they are large."""
+    for other in others:
+        if g.is_empty:
+            break
+        g = shapely.difference(g, other)
+    return g
 
 
 def opened(g, r: float):
@@ -129,8 +140,10 @@ class Ground:
             s = union([s, shapely.intersection(shapely.buffer(s, 1.5, quad_segs=1), shapely.buffer(self.built, 1.6, quad_segs=1, **MITRE))])
         if len(tagged):
             # A sidewalk drawn on the map belongs to its road: no strip of earth between them.
-            joined = closed(union([s, self.streets]), 3.5)
-            s = union([s, shapely.intersection(joined, shapely.buffer(union(tagged), 7.0, quad_segs=2))])
+            lines = union(tagged)
+            around = shapely.buffer(lines, 12.0, quad_segs=2)
+            joined = closed(union([shapely.intersection(s, around), shapely.intersection(self.streets, around)]), 3.5)
+            s = union([s, shapely.intersection(joined, shapely.buffer(lines, 7.0, quad_segs=2))])
         s = shapely.difference(shapely.difference(closed(s, 0.5), self.streets), self.built)
         return opened(s, 0.3)
 
@@ -221,11 +234,9 @@ class Ground:
         if rim is not None:
             side = shapely.difference(side, rim)
         add.append((G["sidewalk"], side))
-        solid = union([side, plaza, *(g for _, g in beds)])
-        path = shapely.difference(union([*walkways["path"], *get("path")]), union([solid, self.streets]))
-        add.append((G["path"], opened(path, 0.35)))
-        track = shapely.difference(union(walkways["track"]), union([solid, self.streets]))
-        add.append((G["track"], opened(track, 0.35)))
+        solid = [self.streets, side, plaza, *(g for _, g in beds)]
+        add.append((G["path"], opened(without(union([*walkways["path"], *get("path")]), *solid), 0.35)))
+        add.append((G["track"], opened(without(union(walkways["track"]), *solid), 0.35)))
         add += [(G["parking"], union(get("parking"))), (G["road"], union(get("road"))), (G["runway"], union(get("runway"))), (G["apron"], union(get("apron")))]
         add += [(G["grass"], green), (G["island"], rim)]
         add.append((G["quay"], self._quay()))

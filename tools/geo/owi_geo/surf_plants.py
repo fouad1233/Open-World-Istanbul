@@ -133,7 +133,7 @@ class Plants:
             alone[taken.query(shapely.points(xy), predicate="dwithin", distance=5.0)[0]] = False
             return alone
 
-        by_class = lambda c: shapely.union_all([p for q, p in surfaces if q == G[c]])
+        by_class = lambda c: shapely.coverage_union_all([p for q, p in surfaces if q == G[c]])
         k = here(self.tree_xy)
         if len(k):
             walk = by_class("sidewalk")
