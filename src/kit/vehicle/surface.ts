@@ -2,7 +2,7 @@
 import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
 import { signedArea } from '../model/geometry2d.ts';
 import { cross, dot, normalize } from '../model/helpers.ts';
-import { clamp, densify } from './curve.ts';
+import { clamp, lerp, densify } from './curve.ts';
 import { slice, type Region } from './region.ts';
 
 /**
@@ -149,13 +149,23 @@ export function panelEdge(b: ModelBuilderApi, s: Surface, loop: readonly Vec2[],
   if (b.detail) bead(b, s, loop, [[0, -depth], [0, 0]], opts);
 }
 
+/** Adds the points where an open line crosses a crease; a chord across it would dive under the skin. */
+function atCreases(path: readonly Vec2[], creases: readonly number[]): Vec2[] {
+  return path.flatMap((q, i): Vec2[] => {
+    const before = path[i - 1];
+    if (!before) return [q];
+    const cuts = creases.map((v) => (v - before[1]) / (q[1] - before[1])).filter((t) => t > 0.02 && t < 0.98).sort((x, y) => x - y);
+    return [...cuts.map((t): Vec2 => [lerp(before[0], q[0], t), lerp(before[1], q[1], t)]), q];
+  });
+}
+
 /** Dark hairline between two fixed panels. */
 export function seam(b: ModelBuilderApi, s: Surface, path: readonly Vec2[], opts: BeadOptions & { width?: number } = {}): void {
   if (!b.detail) return;
   const w = (opts.width ?? 0.005) / 2;
   b.at({}, (c) => {
     c.mat('black').ao(0.35);
-    bead(c, s, densify(path, 0.07, opts.closed ?? false), [[-w, 0], [w, 0]], { closed: false, offset: 0.0012, ...opts });
+    bead(c, s, atCreases(densify(path, 0.07, opts.closed ?? false), s.creases?.v ?? []), [[-w, 0], [w, 0]], { closed: false, offset: 0.0012, ...opts });
   });
 }
 
