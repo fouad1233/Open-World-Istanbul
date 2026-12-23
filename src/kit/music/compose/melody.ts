@@ -192,8 +192,11 @@ export function composeTheme(rng: Rng, o: ThemeOptions): Tone[] {
 
 /** Bends the last notes into one of the makam's own closing formulas. */
 function cadence(rng: Rng, o: ThemeOptions, tones: Tone[]): void {
-  const formula = rng.pick(o.makam.cadences);
   const base = tones[tones.length - 1]!.deg;
+  // A formula that the line can slide into; a leap up to its first tone would sound like a mistake.
+  const leap = (f: readonly number[]): number => Math.abs((tones[tones.length - 1 - f.length]?.deg ?? base + f[0]!) - base - f[0]!);
+  const near = o.makam.cadences.filter((f) => leap(f) <= 3);
+  const formula = near.length ? rng.pick(near) : [...o.makam.cadences].sort((a, b) => leap(a) - leap(b))[0]!;
   const n = Math.min(formula.length, Math.max(1, tones.length - 1));
   for (let k = 1; k <= n; k++) tones[tones.length - k]!.deg = base + formula[formula.length - k]!;
 }

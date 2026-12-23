@@ -5,7 +5,7 @@ import type { Chunk, ToWorker } from './protocol.ts';
 import { StationRenderer } from './renderer.ts';
 
 /** The first chunks are short so that music starts quickly after tuning in. */
-const FIRST = 0.3;
+const LENGTHS = [0.3, 0.3, 0.3, 0.5, 0.5];
 const NORMAL = 1;
 
 export function serveStation(program: StationProgram): void {
@@ -26,7 +26,7 @@ export function serveStation(program: StationProgram): void {
       sent = 0;
       renderer.seek(m.time);
     } else if (m.run !== run) return;
-    const n = Math.round(((sent++ < 3 ? FIRST : NORMAL) * rate) / BLOCK) * BLOCK;
+    const n = Math.round(((LENGTHS[sent++] ?? NORMAL) * rate) / BLOCK) * BLOCK;
     const left = new Float32Array(n);
     const right = new Float32Array(n);
     const { time } = renderer;

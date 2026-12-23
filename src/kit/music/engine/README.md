@@ -7,7 +7,7 @@ sequenceDiagram
   participant W as worker: StationRenderer
   R->>P: station.start(ctx, output, seed)
   P->>W: seek to "context time + offset"
-  W-->>P: 3 short chunks, then 1 s chunks (PCM, title, lines)
+  W-->>P: 5 short chunks, then 1 s chunks (PCM, title, lines)
   P->>P: AudioBufferSource on the audio clock
   P->>W: more, whenever less than 9 s are ready
 ```

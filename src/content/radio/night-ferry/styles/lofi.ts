@@ -18,7 +18,7 @@ export const lofi: SongStyle = {
     const chorus = composeTheme(song.dice('chorus'), { ...theme, bars: 8, chord: at('chorus'), density: 0.3, centre: 12, range: 6, pattern: 'a a b c', breath: 0.45, syncopation: 0.3 });
     const solo = composeTheme(song.dice('solo'), { ...theme, bars: 8, chord: at('solo'), density: 0.58, centre: 7, range: 9, breath: 0.4 });
 
-    const kit = song.track('kit', { instrument: 'drums', gain: -4, reverb: 0.1, inserts: [{ type: 'lowpass', hz: 9000 }] });
+    const kit = song.track('kit', { instrument: 'drums', gain: -3, reverb: 0.12, inserts: [{ type: 'shelf', hz: 5000, db: 4 }] });
     const keys = song.track('keys', { instrument: 'rhodes', gain: -3, reverb: 0.25, inserts: [{ type: 'ensemble', rate: 0.75, depth: 2.2, tremolo: 0.3 }] });
     const low = song.track('bass', { instrument: 'uprightBass', gain: -2 });
     const pad = song.track('pad', { instrument: 'warmPad', gain: -15, reverb: 0.5, inserts: [{ type: 'ensemble', rate: 0.3, depth: 5 }] });
@@ -37,7 +37,7 @@ export const lofi: SongStyle = {
       chords(song, keys, s, { pattern: quiet ? 'x---------------' : comp, centre: 59, count: 4, rich: true, strum: quiet ? 0.035 : 0.014, loud: 0.8, loose: 0.012, lag: 0.012 });
       if (!quiet) {
         drums(song, kit, s, beat, { loud: 0.85, loose: 0.006, lag: 0.018 });
-        drums(song, kit, s, { hat: 'x.o.x.oox.o.x.o.', shaker: s.kind === 'chorus' ? '..x...x...x...x.' : '................' }, { loud: 0.7, loose: 0.008, lag: 0.008 });
+        drums(song, kit, s, { hat: 'x.o.x.oox.o.x.o.', shaker: s.kind === 'chorus' ? '..x...x...x...x.' : '................' }, { loud: 0.9, loose: 0.008, lag: 0.008 });
         bass(song, low, s, { patterns: ['r-----r---f---a-', 'r-------r-..s-a-'], low: 33, loose: 0.01, lag: 0.012 });
       } else if (s.kind !== 'intro') bass(song, low, s, { patterns: ['r---------------'], low: 33 });
       if (s.kind === 'chorus' || quiet) chords(song, pad, s, { pattern: 'x---------------', centre: 60, count: 3 });

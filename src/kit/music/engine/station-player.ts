@@ -40,6 +40,8 @@ export class StationPlayer {
   private filled = 0;
   private flight = 0;
   private run = 0;
+  /** Seconds aimed into the future; grows when the machine is too busy to keep up. */
+  private lead = 0.6;
   private stopped = false;
   private readonly rate: number;
 
@@ -67,8 +69,9 @@ export class StationPlayer {
   private seek(): void {
     this.run++;
     this.filled = 0;
-    // Rendering the first chunk takes a moment; aim a little into the future.
-    this.send({ type: 'seek', time: this.time + 0.35, run: this.run });
+    // Rendering the first chunks takes a moment.
+    this.send({ type: 'seek', time: this.time + this.lead, run: this.run });
+    this.lead = Math.min(4, this.lead * 1.6);
     this.flight = 1;
   }
 
