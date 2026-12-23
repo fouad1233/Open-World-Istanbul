@@ -11,5 +11,5 @@ flowchart LR
 ```
 
 - Built from `coupeShape`: long bonnet, short cab, fastback that ends in a cut-off tail with a black panel.
-- Twin black stripes run over bonnet, roof and tailgate; the black sill band carries the model name.
+- Twin black stripes run over bonnet and roof, a thin one along the flank; the model name stands on the door above the black sill.
 - Parts and shapes: [`src/kit/vehicle`](../../../kit/vehicle/README.md). Look at it: `npm run -s shot -- model src/content/vehicles/anatol-s16/index.ts`.
