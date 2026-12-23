@@ -116,7 +116,7 @@ export function streetStairs(b: B, w: number, h: number): void {
   for (let i = 0; i < n; i++) b.mat('granite', '#a5a29c').box(w, rise * (i + 1), run, { z: -0.5 - (i + 0.5) * run, skip: 'bk' }).mat('line-yellow').box(w, 0.006, 0.045, { y: rise * (i + 1), z: -0.5 - i * run - 0.03, skip: 'b' });
   b.mat('granite', '#a5a29c').box(w, 0.02, 0.5, { y: -0.018, z: -0.25 }).box(w, 0.1, 1.5, { y: top - 0.1, z: -0.5 - n * run - 0.75 });
   for (const s of [-1, 1]) {
-    b.mat('tile-white', '#e6ebe9').box(0.1, h + top, l + 0.5, { x: s * (w / 2 + 0.05), z: -(l + 0.5) / 2 });
+    b.mat('tile-white', '#e6ebe9').box(0.1, h + top, l + 0.5, { x: s * (w / 2 + 0.05), z: -(l + 0.5) / 2 }).collideBox(0.4, 3, 2, { x: s * (w / 2 + 0.2), z: -1 });
     b.mat('steel').tube([[s * (w / 2 - 0.08), 0.9, -0.2], [s * (w / 2 - 0.08), 0.9, -0.5], [s * (w / 2 - 0.08), 0.9 + top, -0.5 - n * run], [s * (w / 2 - 0.08), 0.9 + top, -l]], 0.024, { elbow: 0.12, segments: 8 });
   }
   b.mat('tile-white', '#e6ebe9').box(w + 0.2, h, 0.1, { y: top, z: -l - 0.55 }).mat('stucco-white').box(w + 0.2, 0.1, 1.2, { y: h, z: -0.6 }).at({ y: h, z: -1.2, rx: Math.atan2(rise, run) }, (c) => c.box(w + 0.2, 0.1, 4.0, { z: -2 }));
