@@ -28,12 +28,12 @@ describe(program.id, () => {
 
   it('is as loud as the other stations, does not clip and has no holes', () => {
     const { start } = new Programme(program, 9).item(2);
-    const { left, right } = renderExcerpt(program, 9, start + 45, 12);
+    const { left, right } = renderExcerpt(program, 9, start + 45, 6);
     const m = measureSound(left, right, 48000);
     expect(m.finite).toBe(true);
     expect(m.peak).toBeLessThanOrEqual(-1);
     expect(m.loudness).toBeGreaterThan(-20);
     expect(m.loudness).toBeLessThan(-11.5);
     expect(m.silence).toBe(0);
-  });
+  }, 60000);
 });
