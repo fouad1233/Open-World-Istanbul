@@ -1,4 +1,10 @@
-/** Instruments of the vehicle the player steers in the air or on the water. Provided by the `aircraft` and `boats` modules. */
+/**
+ * Instruments of the vehicle the player steers in the air. Provided by the `aircraft` module.
+ *
+ * Model nodes it moves, all optional, pivot on the hinge; several of a kind get a suffix (`prop.1`, `gear.left`):
+ * `prop` turns about z · `rotor.main` about y · `rotor.tail` about x · `aileron.l`, `aileron.r`, `elevator`, `flap.l`,
+ * `flap.r` about x · `rudder` about y · `gear` folds about x, but only with the tag `retractable`.
+ */
 import type { Vehicle } from '../vehicles.ts';
 
 export interface FlightReadout {
@@ -24,6 +30,13 @@ export interface FlightReadout {
 export interface FlightService {
   /** Null when the vehicle is not an aircraft. The object is reused every frame. */
   readout(vehicle: Vehicle): Readonly<FlightReadout> | null;
+}
+
+declare module '../kernel.ts' {
+  interface GameSettings {
+    /** The aircraft levels itself, flies clean turns and hovers when the stick is released. Absent = true. */
+    flightAssist?: boolean;
+  }
 }
 
 declare module '../services.ts' {
