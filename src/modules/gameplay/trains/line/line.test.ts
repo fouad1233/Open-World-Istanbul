@@ -1,20 +1,21 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { RailLineDef } from '@contracts';
+import type { RailLineDef, RailService } from '@contracts';
 import { SeededRng } from '@core';
 import { openRails } from '@kit/world/index.ts';
-import { RailNetwork } from '@modules/engine/rails/network/rail-network.ts';
-import type { TrackPoint } from './circuit.ts';
+import type { TrackPoint, Tracks } from './circuit.ts';
 import { Line } from './line.ts';
 
 const defs = import.meta.glob<RailLineDef>('/src/content/rail/*.json', { eager: true, import: 'default' });
 const cars = import.meta.glob<{ dimensions: { length: number; width: number } }>('/src/content/vehicles/*/vehicle.json', { eager: true, import: 'default' });
 const sizeOf = (id: string): { length: number; width: number } => cars[`/src/content/vehicles/${id}/vehicle.json`]!.dimensions;
-let net: RailNetwork;
+const network = import.meta.glob<{ RailNetwork: new (data: unknown) => Tracks & RailService }>('/src/modules/engine/rails/network/rail-network.ts');
+let net: Tracks & RailService;
 const lines: Line[] = [];
 
 beforeAll(async () => {
   const b = readFileSync('public/worlds/istanbul/rails.owc');
+  const { RailNetwork } = await Object.values(network)[0]!();
   net = new RailNetwork(await openRails(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer));
   for (const d of Object.values(defs)) lines.push(new Line(net, net.lines.get(d.id)!, d, sizeOf(d.vehicle)));
 });
