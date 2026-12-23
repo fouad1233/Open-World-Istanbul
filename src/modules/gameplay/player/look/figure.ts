@@ -55,8 +55,9 @@ export class Figure implements CharacterHandle {
     root.visible = this.visible;
     this.#lean = damp(this.#lean, LIES.has(id) ? -Math.PI / 2 : id === 'sprint' ? -0.16 : 0, 9, dt);
     this.#swims = damp(this.#swims, id === 'swim' ? 1 : 0, 9, dt);
+    // A car seat is lower than a chair, or the head comes out of the roof.
     // A swimmer lies in the water line with the hips above the origin, everybody else lies on the ground.
-    const lift = Math.abs(this.#lean) * 0.12 - (sits ? 0.45 : 0) + this.#swims * (WATERLINE - 0.22), back = this.#swims * 0.9;
+    const lift = Math.abs(this.#lean) * 0.12 - (id === 'sit-drive' || id === 'enter-car' ? 0.65 : sits ? 0.45 : 0) + this.#swims * (WATERLINE - 0.22), back = this.#swims * 0.9;
     root.position.set(this.position.x + Math.sin(this.yaw) * back, this.position.y + lift, this.position.z + Math.cos(this.yaw) * back);
     root.rotation.set(this.#lean, this.yaw, 0);
     this.#phase += stride * this.#rate * dt;
