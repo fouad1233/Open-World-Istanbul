@@ -17,7 +17,7 @@ export function screenMaterial(): { material: NodeMaterial; channel: { value: nu
   material.fragmentNode = Fn(() => {
     // -0.89..0.89 x -0.5..0.5
     const p = vec2(uv().x.sub(0.5).mul(1.78), uv().y.sub(0.5)).toVar(), t = globals.time, c = vec3(0.004, 0.005, 0.006).toVar();
-    If(channel.greaterThan(-0.5).and(channel.lessThan(0.5)), () => {
+    If(channel.lessThan(-0.5), () => {}).ElseIf(channel.lessThan(0.5), () => {
       // Match: striped pitch, two teams, the ball, score in the corner.
       const pan = sin(t.mul(0.23)).mul(0.5), q = vec2(p.x.add(pan), p.y).toVar();
       c.assign(mix(vec3(0.05, 0.3, 0.07), vec3(0.07, 0.38, 0.09), step(0.5, fract(q.x.mul(2.2)))));

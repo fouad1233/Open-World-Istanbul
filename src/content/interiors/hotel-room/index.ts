@@ -8,7 +8,7 @@ const PAPER = '#8b4a43', CREAM = '#efe5cf', PANEL = '#5e3d29', VELVET = '#31504a
 /** Room on the fifth floor of an old Pera hotel: panelling, velvet, a view over the Golden Horn. */
 const plan: RoomPlan = {
   floors: [
-    { min: [W, N], max: [E, 0.9], mat: 'carpet', tint: '#6d3632', h: H, ceiling: { mat: 'plaster', tint: '#f3ecdc', rose: true } },
+    { min: [W, N], max: [E, 0.9], mat: 'carpet', tint: '#6d3632', h: H, ceiling: { mat: 'white', tint: '#f3ecdc', rose: true } },
     { min: [-0.5, 0.9], max: [E, S], mat: 'carpet', tint: '#6d3632', h: H },
     { min: [W, 0.9], max: [-0.5, S], mat: 'marble', tint: '#d8d4c9', h: H },
   ],

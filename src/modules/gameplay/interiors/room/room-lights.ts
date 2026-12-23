@@ -1,4 +1,4 @@
-import { Color, PointLight, type Group } from 'three/webgpu';
+import { PointLight, type Group } from 'three/webgpu';
 import type { LightHandle, LightService, Vec3 } from '@contracts';
 import { globals } from '@kit/render/globals.ts';
 import type { Frame } from './frame.ts';
@@ -14,8 +14,8 @@ export interface Lamp {
   set(strength: number): void;
 }
 
-/** Light of the sky that a window lets in, at noon. */
-const DAYLIGHT = 2.6;
+/** Light that a window lets in at noon, warmed by floor and walls. */
+const DAYLIGHT = 4;
 
 /**
  * Lamps of a room. They go through the `lights` service, which keeps the number of real lights constant; without it
@@ -27,7 +27,6 @@ export class RoomLights {
   readonly #frame: Frame;
   readonly #off: Array<() => void> = [];
   readonly #windows: Lamp[] = [];
-  readonly #sky: Color[] = [];
 
   constructor(service: LightService | undefined, root: Group, frame: Frame) {
     this.#service = service;
@@ -43,16 +42,15 @@ export class RoomLights {
       },
     });
     if (this.#service) {
-      const handle = this.#service.add({ position: this.#frame.toWorld(at), color: look.color, intensity: look.intensity, range: look.range, when: 'always' });
+      // Starts dark: the service draws its halo for the first intensity, and a halo belongs to a lamp in the street.
+      const handle = this.#service.add({ position: this.#frame.toWorld(at), color: look.color, intensity: 0, range: look.range, when: 'always' });
       this.#off.push(() => handle.remove());
-      this.#sky.push(handle.color);
       return strength(handle);
     }
     const light = new PointLight(look.color, look.intensity, look.range);
     light.position.set(...at);
     this.#root.add(light);
     this.#off.push(() => light.dispose());
-    this.#sky.push(light.color);
     return {
       // Hiding a light changes their number and with it every shader; a dark one costs little.
       set: (k) => void (light.intensity = look.intensity * k),
@@ -61,7 +59,7 @@ export class RoomLights {
 
   /** Soft light just inside a window. */
   addWindow(at: Vec3): void {
-    this.#windows.push(this.add(at, { color: '#cfe0f2', intensity: DAYLIGHT, range: 9 }));
+    this.#windows.push(this.add(at, { color: '#ffeeda', intensity: DAYLIGHT, range: 9 }));
   }
 
   update(): void {

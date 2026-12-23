@@ -15,18 +15,18 @@ const plan: RoomPlan = {
   ],
   walls: [
     {
-      from: [E, N], to: [W, N], h: H, t: 0.22, tint: LIME, trim: '#e4dcc8', dado: { h: 0.95, mat: 'wood-painted', tint: BLUE }, openings: [
+      from: [E, N], to: [W, N], h: H, t: 0.22, mat: 'stucco-white', tint: LIME, trim: '#e4dcc8', dado: { h: 0.95, mat: 'wood-painted', tint: BLUE }, openings: [
         { x: 2.55, y: 0.78, w: 0.86, h: 1.35, curtain: CURTAIN, net: true, frame: '#f2eee2' },
         { x: 4.0, y: 0.78, w: 0.86, h: 1.35, curtain: CURTAIN, net: true, frame: '#f2eee2' },
       ],
     },
-    { from: [W, N], to: [W, 0.4], h: H, t: 0.22, tint: LIME, trim: '#e4dcc8', dado: { h: 0.95, mat: 'wood-painted', tint: BLUE } },
+    { from: [W, N], to: [W, 0.4], h: H, t: 0.22, mat: 'stucco-white', tint: LIME, trim: '#e4dcc8', dado: { h: 0.95, mat: 'wood-painted', tint: BLUE } },
     { from: [W, 0.4], to: [W, S], h: H, t: 0.22, tint: '#d8c0ae', trim: '#e4dcc8', openings: [] },
     { from: [W, S], to: [E, S], h: H, t: 0.22, tint: '#d9d3c2', trim: '#e4dcc8' },
-    { from: [E, S], to: [E, N], h: H, t: 0.22, tint: LIME, trim: '#e4dcc8' },
-    { from: [W, 0.4], to: [E, 0.4], h: H, t: 0.1, tint: LIME, trim: '#e4dcc8', inner: true, openings: [{ x: 4.1, w: 0.95, h: 2.02, fit: 'arch' }] },
-    { from: [0.4, S], to: [0.4, 0.5], h: H, t: 0.1, tint: '#d9d3c2', trim: '#e4dcc8', inner: true, openings: [{ x: 2.15, w: 0.76, h: 1.98 }] },
-    { from: [0.5, 1.3], to: [E, 1.3], h: H, t: 0.08, tint: LIME, trim: '#e4dcc8', inner: true, openings: [{ x: 0.9, w: 0.74, h: 1.98 }] },
+    { from: [E, S], to: [E, N], h: H, t: 0.22, mat: 'stucco-white', tint: LIME, trim: '#e4dcc8' },
+    { from: [W, 0.4], to: [E, 0.4], h: H, t: 0.1, mat: 'stucco-white', tint: LIME, trim: '#e4dcc8', inner: true, openings: [{ x: 4.1, w: 0.95, h: 2.02, fit: 'arch' }] },
+    { from: [0.4, S], to: [0.4, 0.5], h: H, t: 0.1, tint: '#d9d3c2', trim: '#e4dcc8', inner: true, openings: [{ x: 2.05, w: 0.7, h: 1.98 }] },
+    { from: [0.5, 1.3], to: [E, 1.3], h: H, t: 0.08, mat: 'stucco-white', tint: LIME, trim: '#e4dcc8', inner: true, openings: [{ x: 0.9, w: 0.74, h: 1.98 }] },
   ],
 };
 

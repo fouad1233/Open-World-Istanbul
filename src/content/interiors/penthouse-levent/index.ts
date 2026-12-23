@@ -8,9 +8,9 @@ const WALL = '#d9d6cf', DARK = '#22282c', OAK = '#8f7355';
 /** 68th floor: two sides are only glass, the rest is kept dark and quiet. */
 const plan: RoomPlan = {
   floors: [
-    { min: [W, N], max: [1.6, S], mat: 'parquet', tint: OAK, h: H, ceiling: { mat: 'plaster', tint: '#e9e7e1' } },
-    { min: [1.6, N], max: [E, 0.6], mat: 'carpet', tint: '#8c8f8c', h: H, ceiling: { mat: 'plaster', tint: '#e9e7e1' } },
-    { min: [1.6, 0.6], max: [E, S], mat: 'marble', tint: '#4a4f52', h: H, ceiling: { mat: 'plaster', tint: '#e9e7e1' } },
+    { min: [W, N], max: [1.6, S], mat: 'parquet', tint: OAK, h: H, ceiling: { mat: 'white', tint: '#e9e7e1' } },
+    { min: [1.6, N], max: [E, 0.6], mat: 'carpet', tint: '#8c8f8c', h: H, ceiling: { mat: 'white', tint: '#e9e7e1' } },
+    { min: [1.6, 0.6], max: [E, S], mat: 'marble', tint: '#4a4f52', h: H, ceiling: { mat: 'white', tint: '#e9e7e1' } },
   ],
   walls: [
     { from: [E, N], to: [W, N], h: H, t: 0.2, mat: 'metal-plate', tint: DARK, trim: null, openings: [{ x: 2.4, y: 0.06, w: 4.6, h: 2.95, fit: 'pane', frame: DARK, curtain: '#a9a598' }, { x: 9.3, y: 0.06, w: 8.7, h: 2.95, fit: 'pane', frame: DARK }] },
@@ -77,7 +77,7 @@ export default {
     b.at({ x: -3.35, z: S, ry: SOUTH }, (c) => c.mat('marble', '#3b4043').box(3.7, 0.64, 0.02, { y: 0.88, z: -0.01 }));
     // Light coves: a glowing line where the ceiling meets the walls.
     b.mat('lamp', '#ffd2a0').box(8.6, 0.02, 0.03, { x: -2.9, y: H - 0.05, z: S - 0.06 }).box(0.03, 0.02, 5.1, { x: E - 0.06, y: H - 0.05, z: -2.1 }).box(0.03, 0.02, 4.5, { x: 1.38, y: H - 0.05, z: -2.2 });
-    b.mat('plaster', '#e9e7e1').box(8.8, 0.09, 0.05, { x: -2.9, y: H - 0.09, z: S - 0.12 }).box(0.05, 0.09, 5.2, { x: E - 0.12, y: H - 0.09, z: -2.1 }).box(0.05, 0.09, 4.6, { x: 1.31, y: H - 0.09, z: -2.2 });
+    b.mat('white', '#e9e7e1').box(8.8, 0.09, 0.05, { x: -2.9, y: H - 0.09, z: S - 0.12 }).box(0.05, 0.09, 5.2, { x: E - 0.12, y: H - 0.09, z: -2.1 }).box(0.05, 0.09, 4.6, { x: 1.31, y: H - 0.09, z: -2.2 });
     b.at({ x: 4.0, z: S, ry: SOUTH }, (c) => c.mat('marble', '#5c6266').box(4.7, 2.5, 0.02, { z: -0.01 }));
     // Free-standing bath with brass tap.
     b.at(3.1, 0, 1.5, (c) => {

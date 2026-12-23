@@ -10,6 +10,8 @@ flowchart LR
   P & F & B --> M[module interiors]
 ```
 
+Homes, a hotel room and a garage; the shops and public rooms next to them have their own READMEs.
+
 | Folder | Room | View |
 | --- | --- | --- |
 | `home-cihangir` | the first flat, belongs to the player | Bosphorus |

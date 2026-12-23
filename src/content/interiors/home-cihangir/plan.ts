@@ -11,7 +11,7 @@ const NORTH = PI, SOUTH = 0, WEST = -PI / 2, EAST = PI / 2;
 
 export const plan: RoomPlan = {
   floors: [
-    { min: [W, N], max: [2.5, 0], mat: 'wood-deck', tint: WOOD, h: HEIGHT, ceiling: { mat: 'plaster', tint: '#f3eee2' } },
+    { min: [W, N], max: [2.5, 0], mat: 'wood-deck', tint: WOOD, h: HEIGHT, ceiling: { mat: 'white', tint: '#f3eee2' } },
     { min: [-2.3, 0], max: [2.5, S], mat: 'wood-deck', tint: WOOD, h: HEIGHT },
     { min: [W, 0], max: [-2.3, S], mat: 'terrazzo', tint: '#c9d3cf', h: HEIGHT },
     { min: [2.5, N], max: [E, S], mat: 'terrazzo', tint: '#d8cdb8', h: HEIGHT },

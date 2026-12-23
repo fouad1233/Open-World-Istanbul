@@ -16,13 +16,13 @@ function floor(b: B, { min, max, y = 0, mat, tint, h, ceiling }: PlanFloor): voi
     c.mat(mat, tint).box(w, 0.1, d, { y: -0.096, skip: 'blrfk' });
     c.collideBox(w, 0.3, d, { y: -0.3 });
     if (h === undefined) return;
-    const top = ceiling ?? { mat: 'plaster', tint: '#f4f0e6' };
+    const top = ceiling ?? { mat: 'white', tint: '#f4f0e6' };
     c.mat(top.mat, top.tint).ao(0.9).box(w, 0.1, d, { y: h, skip: 'tlrfk' }).ao(1);
     c.collideBox(w, 0.2, d, { y: h });
     if (top.beams) for (let i = 0; i < top.beams; i++) c.mat('wood-dark', '#5b3c27').box(0.11, 0.13, d, { x: -w / 2 + ((i + 0.5) * w) / top.beams, y: h - 0.13, bevel: 0.01 });
     if (top.rose) {
       // Plaster rose: flat rings and a wreath of leaves.
-      c.mat('stucco-white', TRIM).at({ y: h, rx: Math.PI }, (k) => {
+      c.mat('white', TRIM).at({ y: h, rx: Math.PI }, (k) => {
         k.lathe([[0.42, 0], [0.4, 0.018], [0.36, 0.012], [0.33, 0.026], [0.16, 0.014], [0.13, 0.034], [0, 0.03]], { segments: 36 });
         k.ring(16, 0.25, (p) => p.sphere(0.04, { y: 0.008, squash: 0.45, segments: 8 }));
       });
@@ -30,7 +30,7 @@ function floor(b: B, { min, max, y = 0, mat, tint, h, ceiling }: PlanFloor): voi
   });
 }
 
-function wall(b: B, { from, to, h, t = 0.25, mat = 'plaster', tint = '#e9e0cc', dado, trim = TRIM, inner = false, openings = [] }: PlanWall): void {
+function wall(b: B, { from, to, h, t = 0.25, mat = 'white', tint = '#e9e0cc', dado, trim = TRIM, inner = false, openings = [] }: PlanWall): void {
   const dx = to[0] - from[0], dz = to[1] - from[1], length = Math.hypot(dx, dz);
   // The frame of `b.wall`: outside is -Z, the room is on +Z, and x runs against the way from `from` to `to`.
   b.at({ x: (from[0] + to[0]) / 2, z: (from[1] + to[1]) / 2, ry: Math.atan2(dz, -dx) }, (c) => {
@@ -73,7 +73,7 @@ function wall(b: B, { from, to, h, t = 0.25, mat = 'plaster', tint = '#e9e0cc', 
       }
     }
     if (trim) {
-      const cornice = (z: number, out: number): void => void c.mat('stucco-white', trim).box(length, 0.05, 0.1, { y: h - 0.05, z: z + out * 0.05, bevel: 0.015 }).box(length, 0.07, 0.045, { y: h - 0.12, z: z + out * 0.0225, bevel: 0.012 });
+      const cornice = (z: number, out: number): void => void c.mat('white', trim).box(length, 0.05, 0.1, { y: h - 0.05, z: z + out * 0.05, bevel: 0.015 }).box(length, 0.07, 0.045, { y: h - 0.12, z: z + out * 0.0225, bevel: 0.012 });
       cornice(0, 1);
       if (inner) cornice(-t, -1);
     }

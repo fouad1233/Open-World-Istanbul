@@ -31,7 +31,7 @@ export default {
 
   build(b) {
     tiles(b);
-    b.at(0.1, HEIGHT, -2.4, (c) => c.mat('stucco-white').at({ rx: PI }, (k) => k.lathe([[0.45, 0], [0.43, 0.02], [0.38, 0.012], [0.35, 0.03], [0.17, 0.015], [0.14, 0.036], [0, 0.03]], { segments: 40 }).ring(18, 0.265, (p) => p.sphere(0.042, { y: 0.008, squash: 0.45, segments: 8 }))));
+    b.at(0.1, HEIGHT, -2.4, (c) => c.mat('white', '#efe9dc').at({ rx: PI }, (k) => k.lathe([[0.45, 0], [0.43, 0.02], [0.38, 0.012], [0.35, 0.03], [0.17, 0.015], [0.14, 0.036], [0, 0.03]], { segments: 40 }).ring(18, 0.265, (p) => p.sphere(0.042, { y: 0.008, squash: 0.45, segments: 8 }))));
     // Railing of the balcony: cast iron with a wooden top.
     b.balustrade([[2.65, -0.02, N - 0.32], [2.65, -0.02, -5.65], [4.45, -0.02, -5.65], [4.45, -0.02, N - 0.32]], { style: 'bars', h: 1, step: 0.11 });
     for (const [x, z, w, d] of [[2.65, -5.2, 0.06, 1], [4.45, -5.2, 0.06, 1], [3.55, -5.65, 1.9, 0.06]] as const) b.collideBox(w, 1.05, d, { x, z });
