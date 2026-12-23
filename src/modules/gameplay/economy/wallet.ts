@@ -46,10 +46,9 @@ export class Wallet implements Pick<EconomyService, 'money' | 'earn' | 'spend' |
 
   /** Loaded games: no movement, but the display has to know. */
   restore(money: unknown, history: unknown): void {
-    const before = this.#money;
-    this.#money = clean(money) ?? before;
+    this.#money = clean(money) ?? this.#money;
     this.#history = Array.isArray(history) ? history.filter(isMovement).slice(0, HISTORY) : [];
-    this.#changed({ amount: this.#money - before, reason: 'save:load', balance: this.#money, at: Date.now() });
+    this.#changed({ amount: 0, reason: 'save:load', balance: this.#money, at: Date.now() });
   }
 
   #move(amount: number, reason: string): void {

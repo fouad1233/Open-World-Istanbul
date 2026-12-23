@@ -1,0 +1,11 @@
+{
+  "id": "save",
+  "layer": "gameplay",
+  "title": { "tr": "Kayıt", "en": "Saving" },
+  "summary": "Saved games in IndexedDB with checksum, backup and migration, three slots plus autosave, files to keep, statistics of the player with a page in the pause menu.",
+  "provides": ["save"],
+  "optional": ["player", "environment", "world", "economy", "inventory", "interiors", "wanted", "missions", "ui", "menus", "loading"],
+  "emits": ["save:written", "save:loaded", "ui:toast"],
+  "listens": ["game:started", "kernel:ready", "mission:ended", "economy:changed", "player:damaged", "player:respawned", "player:died", "interior:entered", "interior:left", "item:used", "vehicle:crash", "vehicle:stolen", "world:district", "litter:thrown", "collectible:found", "cheat:used"],
+  "order": 10
+}

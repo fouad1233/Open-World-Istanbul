@@ -1,0 +1,10 @@
+.saves { display: grid; container-type: inline-size; }
+.saves-row { display: grid; gap: .8em; padding: 1.1em 0 1.2em; border-bottom: 1px solid var(--ui-line); }
+.saves-row:last-child { border: 0; }
+.saves-words { display: grid; gap: .2em; }
+.saves-words h3 { font-size: 1.25em; }
+.saves-words p { color: var(--ui-soft); }
+.saves-words .saves-bad { color: var(--ui-danger); }
+.saves-actions { display: flex; flex-wrap: wrap; gap: .4em; }
+.saves-actions .ui-button { min-height: 2.5em; padding-inline: .9em; }
+@container (max-width: 34em) { .saves-actions .ui-button { flex: 1 1 8em; justify-content: center; min-height: 3em; } }
