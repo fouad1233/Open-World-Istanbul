@@ -162,3 +162,23 @@ def heights_of(b: dict, kind: int) -> tuple[float, int, float, float]:
     if bottom < 0 or (height and bottom >= height):
         bottom = 0.0
     return float(height), levels, float(bottom), float(max(roof, 0.0))
+
+
+def lower_podiums(mapped, parts_of: dict[int, list[int]], kinds) -> int:
+    """
+    An outline that stays next to its parts is what they leave uncovered: the podium of a tower. The map gives it
+    the height of the tower, so it takes the lowest part that stands on the ground, or two floors. Changes
+    `mapped` (height, floors, bottom, roof) in place.
+    """
+    changed = 0
+    for o, parts in parts_of.items():
+        tops = [(max(mapped[p][0], mapped[p][1] * FLOOR_M), mapped[p][2]) for p in parts if kinds[p] != KIND["roof"]]
+        highest = max((t for t, _ in tops), default=0)
+        own = max(mapped[o][0], mapped[o][1] * FLOOR_M)
+        if not highest or (own and own < 0.85 * highest):
+            continue
+        low = [t for t, bottom in tops if 0 < t < 0.6 * highest and bottom == 0]
+        top = min(low) if low else min(2 * FLOOR_M, highest * 0.6)
+        mapped[o] = (0.0, max(1, round(top / FLOOR_M)), 0.0, 0.0)
+        changed += 1
+    return changed

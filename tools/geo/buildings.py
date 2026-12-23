@@ -2,8 +2,9 @@
 Step 4: clean footprints, edge flags, heights, facts and places, one pickle per tile in `.cache/<world>/buildings/`.
 
     buildings.py                              the whole world
-    buildings.py --window 41.017,28.971,600   only the tiles around a point (lat, lon, metres), for experiments
-    buildings.py --pictures <folder>          only draws the result, see owi_geo/bld_report.py
+    buildings.py --window 41.017,28.971,600   only the tiles around a point (lat, lon, metres), for experiments, into `buildings-window/`
+
+Numbers and pictures of the result: `python -m owi_geo.bld_report`.
 
 A tile file is a dict with two lists, positions in world metres (x east, z south):
 
@@ -25,7 +26,7 @@ import argparse
 import multiprocessing
 import pickle
 import time
-from collections import Counter
+from collections import Counter, defaultdict
 
 import numpy as np
 import shapely
@@ -34,12 +35,15 @@ from owi_geo import bld_clean as clean
 from owi_geo import bld_edges as edges
 from owi_geo import bld_facts as facts
 from owi_geo import bld_heights as heights
+from owi_geo.bld_context import from_context
 from owi_geo.bld_hoods import assign, neighbourhoods
 from owi_geo.bld_places import Fronts, is_trade, places, public_name
 from owi_geo.bld_source import entrances_and_addresses
 from owi_geo.config import CACHE, TILE, TX0, TX1, TZ0, TZ1, X0, X1, Z0, Z1, load, save, to_local
 
 FOLDER = CACHE / "buildings"
+# A window knows too few heights to estimate the others well, so it never overwrites the real tiles.
+WINDOW_FOLDER = CACHE / "buildings-window"
 CONTEXT = 700.0
 _shared: dict = {}
 
@@ -112,6 +116,11 @@ def compile_buildings(window: tuple[float, float, float] | None, processes: int)
             kind[p] = kind[o]
         for k in ("name", "colour", "roof_colour"):
             records[p][k] = records[p][k] or records[o][k]
+    left = defaultdict(list)
+    for p, o in outline.items():
+        if keep[o]:
+            left[o].append(p)
+    log["outlines lowered to the podium of their parts"] = facts.lower_podiums(mapped, left, kind)
     kept = np.flatnonzero(keep)
     records = [records[i] for i in kept]
     polys, kind, mapped, known, centre = polys[kept], kind[kept], mapped[kept], known[kept], centre[kept]
@@ -120,6 +129,8 @@ def compile_buildings(window: tuple[float, float, float] | None, processes: int)
     log["kept"] = count
     clock("clean")
 
+    kind = from_context(kind, polys, areas, pois, log)
+    clock("use from plots and places")
     hoods, hood_areas = neighbourhoods(load("admin"))
     hood = assign(centre, hood_areas)
     clock("neighbourhoods")
@@ -138,15 +149,21 @@ def compile_buildings(window: tuple[float, float, float] | None, processes: int)
     touch = tuple(np.concatenate(c) for c in zip(*in_parallel(_touching, [slice(a, b) for a, b in zip(cuts, cuts[1:]) if b > a], processes)))
     clock("neighbours")
 
-    estimate = heights.rough(centre, area, known)
-    party = edges.party_edges(e, touch, estimate, mapped[:, 2])
-    clock("heights")
-
-    look = np.flatnonzero(e.outer & ~party & (e.length > 1.0))
+    # A wall that a neighbour covers sees no street, however low the neighbour is.
+    covered = np.minimum(np.bincount(touch[0], touch[2], n), 1)
+    look = np.flatnonzero(e.outer & (covered < 0.5) & (e.length > 1.0))
     found = in_parallel(_contacts, [i for i in np.array_split(look, 12 * processes) if len(i)], processes)
     contacts = {k: np.concatenate([f[k] for f in found]) for k in found[0]}
     clock("streets")
+
     trade = np.array([(p["x"], p["z"]) for p in pois if is_trade(p)]).reshape(-1, 2)
+    front = edges.best_front(e, contacts, net, count)
+    setting = heights.Setting(records, polys, kind, centre, np.bincount(e.building, covered * e.length) / np.bincount(e.building, e.length), front, areas, trade)
+    clock("setting of every building")
+    estimate = heights.estimate(setting, mapped, np.array([number(b["id"]) * 32 + b["n"] for b in records]), log)
+    party = edges.party_edges(e, touch, estimate, mapped[:, 2])
+    clock("heights")
+
     shops = edges.shop_edges(e, contacts, net, trade, kind, centre, area, estimate)
     door = edges.door_edges(e, party, contacts, edges.mapped_doors(e, doors_at, door_weight, tree), count)
     party[door] = False
@@ -164,8 +181,9 @@ def compile_buildings(window: tuple[float, float, float] | None, processes: int)
     clock("places")
 
     write(window, records, polys, e, flags, door, mapped, estimate, kind, hood, centre, found_places, log)
-    save("neighbourhoods", hoods)
-    save("neighbourhood_areas", hood_areas)
+    if not window:
+        save("neighbourhoods", hoods)
+        save("neighbourhood_areas", hood_areas)
     clock("write")
     print(f"{clock.total():.0f} s")
     for k, v in log.items():
@@ -173,7 +191,8 @@ def compile_buildings(window: tuple[float, float, float] | None, processes: int)
 
 
 def write(window, records, polys, e, flags, door, mapped, estimate, kind, hood, centre, found_places, log) -> None:
-    FOLDER.mkdir(parents=True, exist_ok=True)
+    folder = WINDOW_FOLDER if window else FOLDER
+    folder.mkdir(parents=True, exist_ok=True)
     tile = np.clip(np.floor(centre / TILE).astype(int), (TX0, TZ0), (TX1, TZ1))
     middle = (tile + 0.5) * TILE
     box = shapely.bounds(polys)
@@ -215,7 +234,7 @@ def write(window, records, polys, e, flags, door, mapped, estimate, kind, hood, 
         if t in tiles:
             tiles[t]["places"].append(dict(x=p["x"], z=p["z"], yaw=p["yaw"], type=p["type"], name=p["name"], building=int(place_in[home]) if home >= 0 else -1))
     for (tx, tz), t in tiles.items():
-        with open(FOLDER / f"{tx}_{tz}.pkl", "wb") as f:
+        with open(folder / f"{tx}_{tz}.pkl", "wb") as f:
             pickle.dump(t, f, protocol=5)
     log["buildings written"] = sum(len(t["buildings"]) for t in tiles.values())
     log["places written"] = sum(len(t["places"]) for t in tiles.values())

@@ -10,7 +10,7 @@ BINS = 48
 
 
 class Boost:
-    def __init__(self, rounds: int = 260, depth: int = 6, rate: float = 0.07, damping: float = 30.0, rows: float = 0.5, columns: float = 0.5):
+    def __init__(self, rounds: int = 220, depth: int = 6, rate: float = 0.08, damping: float = 30.0, rows: float = 0.35, columns: float = 0.4):
         self.rounds, self.depth, self.rate, self.damping, self.rows, self.columns = rounds, depth, rate, damping, rows, columns
         self.cuts: list[np.ndarray] = []
         self.trees: list[tuple[np.ndarray, np.ndarray, np.ndarray]] = []
@@ -22,7 +22,8 @@ class Boost:
     def fit(self, x: np.ndarray, y: np.ndarray, w: np.ndarray) -> "Boost":
         rng = np.random.default_rng(1)
         self.cuts = [np.unique(np.quantile(x[:, f], np.linspace(0, 1, BINS + 1)[1:-1])) for f in range(x.shape[1])]
-        b = self._bins(x).astype(np.int64)
+        b = self._bins(x)
+        columns = np.asfortranarray(b).T.astype(np.int64)  # one feature after the other in memory
         self.base = float(np.average(y, weights=w))
         rest = y - self.base
         take_f = max(1, int(x.shape[1] * self.columns))
@@ -31,12 +32,13 @@ class Boost:
             features = rng.permutation(x.shape[1])[:take_f]
             gw, g = w[r], w[r] * rest[r]
             leaf = np.zeros(len(r), np.int64)
+            mine = {f: columns[f, r] for f in features}
             picked_f, picked_c = np.empty(self.depth, np.int64), np.empty(self.depth, np.int64)
             for level in range(self.depth):
                 n = 1 << level
                 best = (-1.0, 0, 0)
                 for f in features:
-                    at = leaf * BINS + b[r, f]
+                    at = leaf + mine[f]
                     sg = np.bincount(at, g, n * BINS).reshape(n, BINS).cumsum(1)
                     sw = np.bincount(at, gw, n * BINS).reshape(n, BINS).cumsum(1)
                     lg, lw, rg, rw = sg[:, :-1], sw[:, :-1], sg[:, -1:] - sg[:, :-1], sw[:, -1:] - sw[:, :-1]
@@ -45,7 +47,8 @@ class Boost:
                     if gain[c] > best[0]:
                         best = (float(gain[c]), int(f), c)
                 picked_f[level], picked_c[level] = best[1], best[2]
-                leaf |= (b[r, best[1]] > best[2]).astype(np.int64) << level
+                leaf += (mine[best[1]] > best[2]) * (BINS << level)
+            leaf //= BINS
             size = 1 << self.depth
             value = self.rate * np.bincount(leaf, g, size) / (np.bincount(leaf, gw, size) + self.damping)
             self.trees.append((picked_f, picked_c, value))

@@ -47,10 +47,21 @@ def _at(grid: np.ndarray, xz: np.ndarray) -> np.ndarray:
     return nd.map_coordinates(grid, [(xz[:, 1] - Z0) / CELL - 0.5, (xz[:, 0] - X0) / CELL - 0.5], order=1, mode="nearest")
 
 
+def around(what: np.ndarray, where: np.ndarray, radius: float) -> np.ndarray:
+    """How many of the points `what` lie within about `radius` of every point `where`, counted on a 20 m grid."""
+    cell = 20.0
+    grid = np.zeros((int((Z1 - Z0) / cell) + 1, int((X1 - X0) / cell) + 1), np.float32)
+    at = lambda p: (np.clip((p[:, 1] - Z0) / cell, 0, grid.shape[0] - 1).astype(int), np.clip((p[:, 0] - X0) / cell, 0, grid.shape[1] - 1).astype(int))
+    np.add.at(grid, at(what), 1)
+    # A square as large as the circle.
+    size = 2 * round(radius * np.sqrt(np.pi) / 2 / cell) + 1
+    return np.rint(nd.uniform_filter(grid.astype(np.float64), size, mode="constant") * size**2)[at(where)]
+
+
 class Setting:
     """Everything about the buildings that does not need a known height."""
 
-    def __init__(self, records: list[dict], polys: np.ndarray, kind: np.ndarray, xz: np.ndarray, party_share: np.ndarray, front: tuple[np.ndarray, np.ndarray], areas: list[dict], coast: list[np.ndarray], shops: np.ndarray):
+    def __init__(self, records: list[dict], polys: np.ndarray, kind: np.ndarray, xz: np.ndarray, party_share: np.ndarray, front: tuple[np.ndarray, np.ndarray], areas: list[dict], shops: np.ndarray):
         n = len(records)
         self.xz, self.kind = xz, kind
         self.area = shapely.area(polys)
@@ -64,28 +75,23 @@ class Setting:
         }
         tree = cKDTree(xz)
         for r in (40, 120, 300):
-            near = tree.query_ball_point(xz, r, workers=2, return_length=True)
-            columns[f"buildings in {r} m"] = near
+            columns[f"buildings in {r} m"] = around(xz, xz, r)
+        self.within_250 = around(xz, xz, 250)
         d, j = tree.query(xz, k=17, workers=2)
         columns["median area around"] = np.log(np.median(self.area[j[:, 1:]], axis=1))
         columns["spread of area around"] = np.log(self.area[j[:, 1:]]).std(axis=1)
         columns["size among neighbours"] = np.log(self.area) - columns["median area around"]
         columns["distance to neighbours"] = d[:, 4]
-        sea = shapely.STRtree([shapely.LineString(c) for c in coast])
-        points = shapely.points(xz)
-        columns["distance to sea"] = np.minimum(sea.query_nearest(points, return_distance=True, all_matches=False)[1], 6000)
         if len(shops):
-            s = cKDTree(shops)
-            columns["shops in 60 m"] = s.query_ball_point(xz, 60, workers=2, return_length=True)
-            columns["shops in 250 m"] = s.query_ball_point(xz, 250, workers=2, return_length=True)
+            columns["shops in 60 m"] = around(shops, xz, 60)
+            columns["shops in 250 m"] = around(shops, xz, 250)
         top, ground = surface_model()
         columns["surface above ground"] = _at(top - ground, xz)
         columns["surface above ground 100 m"] = _at(nd.maximum_filter(top - ground, 7), xz)
-        columns["ground"] = _at(ground, xz)
         gz, gx = np.gradient(nd.gaussian_filter(ground, 2), CELL)
         columns["slope"] = _at(np.hypot(gx, gz), xz)
         use = [a for a in areas if a["key"] in ("landuse", "leisure", "natural")]
-        hit, a = shapely.STRtree([u["poly"] for u in use]).query(points, predicate="intersects")
+        a, hit = shapely.STRtree(shapely.points(xz)).query([u["poly"] for u in use], predicate="contains")
         value = np.array([u["value"] for u in use])
         for v in _LAND:
             f = np.zeros(n)
@@ -93,6 +99,7 @@ class Setting:
             columns[f"on {v}"] = f
         names = [r["name"] or "" for r in records]
         columns["named tower"] = np.array([bool(_TOWER.search(s)) for s in names], float)
+        self.named_tower = columns["named tower"] > 0
         columns["named block"] = np.array([bool(_BLOCK.search(s)) for s in names], float)
         columns["has a name"] = np.array([bool(s) for s in names], float)
         for g, members in _GROUPS.items():
@@ -101,52 +108,141 @@ class Setting:
         self.x = np.column_stack([np.asarray(v, np.float32) for v in columns.values()])
 
 
-NEIGHBOUR_NAMES = ["floors near", "floors near, same size", "floors 500 m", "evidence", "nearest known", "surveyed share"]
+NEIGHBOUR_NAMES = ["floors near", "floors near, same size", "floors 500 m", "floors 2 km", "evidence", "nearest known", "surveyed share"]
+PLAIN_TRUST = 0.25
 
 
-def neighbour_features(s: Setting, floors: np.ndarray, use: np.ndarray, ask: np.ndarray, block: np.ndarray | None = None) -> np.ndarray:
-    """
-    What the known buildings `use` say about the buildings `ask`. With `block`, neighbours in the same block are
-    not used: a model that only ever saw surveyed streets would not know what to do in an unsurveyed district.
-    """
-    k = min(48, len(use))
-    d, j = cKDTree(s.xz[use]).query(s.xz[ask], k=k, workers=2)
-    other = use[j]
-    ok = other != ask[:, None]
-    if block is not None:
-        ok &= block[other] != block[ask][:, None]
-    log = np.log(floors[other])
-    share = surveyed(s, use)
-    # Where only one building in fifty has a tag, it was tagged because it is special.
-    trust = np.clip(share[other] * 3, 0.03, 1)
-    size = np.exp(-1.2 * np.abs(np.log(s.area[other]) - np.log(s.area[ask])[:, None]))
-    prior = np.average(np.log(floors[use]), weights=np.clip(share[use] * 3, 0.03, 1))
-    out = []
-    for w in (np.exp(-d / 60), np.exp(-d / 150) * size, np.exp(-d / 500)):
-        w = w * trust * ok
-        out.append(((w * log).sum(1) + 0.2 * prior) / (w.sum(1) + 0.2))
-    evidence = (np.exp(-d / 150) * trust * ok).sum(1)
-    nearest = np.where(ok, d, 9999).min(1)
-    return np.column_stack([*out, evidence, np.minimum(nearest, 5000), share[ask]]).astype(np.float32)
+class Known:
+    """The buildings whose floors are given, and what they say about others."""
+
+    def __init__(self, s: Setting, floors: np.ndarray, use: np.ndarray):
+        self.s, self.floors, self.use = s, floors, use
+        self.tree = cKDTree(s.xz[use])
+        #: Share of the buildings within 250 m whose floors are known.
+        self.share = around(s.xz[use], s.xz, 250) / np.maximum(s.within_250, 1)
+        # Where only one building in fifty has a tag, it was often tagged because it is special: towers and schools
+        # say little about the houses around them, an ordinary house does.
+        plain = np.isin(s.kind, [KIND[k] for k in ("yes", "apartments", "house", "residential")]) & (floors >= 2) & (floors <= 12)
+        self.trust = np.clip(self.share * 3, np.where(plain, PLAIN_TRUST, 0.03), 1)
+        self.prior = float(np.average(np.log(floors[use]), weights=self.trust[use]))
+
+        self.cell = np.floor((s.xz - (X0, Z0)) / 1000).astype(int)
+        shape = tuple(self.cell.max(0) + 1)
+        self.sums = np.zeros((2, *shape))
+        np.add.at(self.sums[0], tuple(self.cell[use].T), self.trust[use])
+        np.add.at(self.sums[1], tuple(self.cell[use].T), self.trust[use] * np.log(floors[use]))
+
+    def _quarter(self, ask: np.ndarray, own_block: bool) -> np.ndarray:
+        """Mean over the square kilometres around, without the building itself or without its whole block."""
+        r = np.arange(-3, 4)
+        kernel = np.exp(-(r[:, None] ** 2 + r**2) / (2 * 1.3**2))
+        if not own_block:
+            kernel[3, 3] = 0
+        w, v = (nd.convolve(g, kernel, mode="constant")[tuple(self.cell[ask].T)] for g in self.sums)
+        if own_block:
+            mine = np.where(np.isin(ask, self.use), self.trust[ask], 0)
+            w, v = w - mine, v - mine * np.log(np.maximum(self.floors[ask], 1))
+        return (v + 2 * self.prior) / (w + 2)
+
+    def features(self, ask: np.ndarray, block: np.ndarray | None = None) -> np.ndarray:
+        """
+        With `block`, neighbours in the same block are not used: a model that only ever saw surveyed streets
+        would not know what to do in a district that nobody surveyed.
+        """
+        s = self.s
+        d, j = self.tree.query(s.xz[ask], k=min(48, len(self.use)), workers=2)
+        other = self.use[j]
+        ok = other != ask[:, None]
+        if block is not None:
+            ok &= block[other] != block[ask][:, None]
+        log = np.log(self.floors[other])
+        trust = self.trust[other] * ok
+        size = np.exp(-1.2 * np.abs(np.log(s.area[other]) - np.log(s.area[ask])[:, None]))
+        near = np.exp(-d / 150) * trust
+        out = [((w * log).sum(1) + 0.2 * self.prior) / (w.sum(1) + 0.2) for w in (np.exp(-d / 60) * trust, near * size, np.exp(-d / 500) * trust)]
+        return np.column_stack([*out, self._quarter(ask, block is None), near.sum(1), np.minimum(np.where(ok, d, 9999).min(1), 5000), self.share[ask]]).astype(np.float32)
 
 
-def surveyed(s: Setting, use: np.ndarray) -> np.ndarray:
-    """Share of the buildings within 250 m whose height is known."""
-    all_, some = cKDTree(s.xz), cKDTree(s.xz[use])
-    return some.query_ball_point(s.xz, 250, workers=2, return_length=True) / np.maximum(all_.query_ball_point(s.xz, 250, workers=2, return_length=True), 1)
+def blocks_of(xz: np.ndarray) -> np.ndarray:
+    """Number of the square kilometre."""
+    cell = np.floor((xz - (X0, Z0)) / 1000).astype(np.int64)
+    return cell[:, 0] * 1000 + cell[:, 1]
 
 
-def blocks_of(xz: np.ndarray, size: float = 1000.0) -> np.ndarray:
-    return (np.floor(xz[:, 0] / size) * 1000 + np.floor(xz[:, 1] / size)).astype(np.int64)
+def teach(k: Known) -> Boost:
+    x = k.s.x[k.use]
+    x = np.vstack([np.column_stack([x, k.features(k.use)]), np.column_stack([x, k.features(k.use, blocks_of(k.s.xz))])])
+    return Boost().fit(x, np.tile(np.log(k.floors[k.use]), 2), np.tile(k.trust[k.use], 2))
 
 
-def teach(s: Setting, floors: np.ndarray, use: np.ndarray) -> Boost:
-    block = blocks_of(s.xz)
-    w = np.clip(surveyed(s, use)[use] * 3, 0.05, 1)
-    near, far = neighbour_features(s, floors, use, use), neighbour_features(s, floors, use, use, block)
-    x = np.vstack([np.column_stack([s.x[use], near]), np.column_stack([s.x[use], far])])
-    return Boost().fit(x, np.tile(np.log(floors[use]), 2), np.concatenate([w, w]))
+def predict(k: Known, model: Boost, ask: np.ndarray) -> np.ndarray:
+    return np.exp(model.predict(np.column_stack([k.s.x[ask], k.features(ask)])))
 
 
-def predict(s: Setting, model: Boost, floors: np.ndarray, use: np.ndarray, ask: np.ndarray) -> np.ndarray:
-    return np.exp(model.predict(np.column_stack([s.x[ask], neighbour_features(s, floors, use, ask)])))
+def _dice(ids: np.ndarray) -> np.ndarray:
+    """A normal number per building that only depends on its id."""
+    h = (ids.astype(np.uint64) * np.uint64(0x9E3779B97F4A7C15)) & np.uint64(0xFFFFFFFFFFFFFFFF)
+    h ^= h >> np.uint64(29)
+    h = (h * np.uint64(0xBF58476D1CE4E5B9)) & np.uint64(0xFFFFFFFFFFFFFFFF)
+    u, v = (h >> np.uint64(40)).astype(float) / 2**24, ((h >> np.uint64(8)) & np.uint64(0xFFFFFF)).astype(float) / 2**24
+    return np.sqrt(-2 * np.log(1 - u * 0.9999)) * np.cos(2 * np.pi * v)
+
+
+def metres(floors: np.ndarray) -> np.ndarray:
+    """Wall top of a normal house; fitted to the 19,600 buildings of which the map knows both."""
+    return 0.8 + 2.72 * floors + 0.3 * np.maximum(floors - 8, 0)
+
+
+def _by_use(s: Setting, floors: np.ndarray) -> np.ndarray:
+    """Metres from floors for uses with halls or higher storeys; a hall follows its footprint, not a floor count."""
+    a, side = s.area, np.sqrt(s.area)
+    out = metres(floors)
+    is_ = lambda *names: np.isin(s.kind, [KIND[n] for n in names])
+    trade = is_("office", "commercial", "hotel", "hospital", "public", "university", "school")
+    out[trade] = (1.2 + 3.1 * floors)[trade]
+    for names, low, slope, high in (
+        (("mosque", "church", "synagogue"), 4.0, 0.33, 18), (("warehouse", "hangar", "terminal"), 4.5, 0.12, 16), (("stadium",), 6.0, 0.10, 22), (("train_station", "transportation"), 4.5, 0.06, 12),
+        (("greenhouse",), 2.8, 0.03, 5), (("shed",), 2.3, 0.05, 3.4), (("ruins",), 2.5, 0.08, 6), (("roof",), 3.0, 0.10, 8), (("tower",), 8.0, 0.8, 30),
+    ):
+        m = is_(*names)
+        out[m] = np.minimum(low + slope * side, high)[m]
+    works = is_("industrial")
+    out[works] = np.where(floors <= 2, np.minimum(4.5 + 0.10 * side, 12), 1.5 + 3.6 * floors)[works]
+    mall = is_("retail") & (a > 1500)
+    out[mall] = (2 + 4.6 * np.clip(floors, 2, 5))[mall]
+    garage = is_("garage")
+    out[garage] = np.where(a < 60, 2.6, np.where(a < 600, 3.4, 9.8))[garage]
+    return out
+
+
+VARIETY = 0.16
+
+
+def estimate(s: Setting, mapped: np.ndarray, ids: np.ndarray, log) -> np.ndarray:
+    """Metres to the wall top for every building. `mapped` holds (height, floors, bottom, roof) from the map, 0 = unknown."""
+    height, levels = mapped[:, 0], mapped[:, 1]
+    floors = np.clip(np.where(levels > 0, levels, height / FLOOR_M), 0, 70)
+    odd = np.isin(s.kind, [KIND[k] for k in ("roof", "tower", "construction", "greenhouse", "stadium", *("mosque", "church", "synagogue"))])
+    use = np.flatnonzero((floors >= 0.8) & ~odd)
+    ask = np.flatnonzero(floors == 0)
+    if len(use) >= 200:
+        known = Known(s, np.maximum(floors, 1), use)
+        guess = predict(known, teach(known), ask)
+    else:
+        guess = np.full(len(ask), 4.0)
+    # The best guess is an average and averages are flat; real neighbours differ by a floor. The dice put that back.
+    guess = guess * np.exp(VARIETY * _dice(ids[ask]))
+    guess = np.where(s.named_tower[ask] & (s.area[ask] > 350), np.maximum(guess, 12), guess)
+    area, width = s.area[ask], s.width[ask]
+    limit = np.select([area < 28, area < 45, area < 70, area < 120], [1, 3, 5, 8], 40)
+    guess = np.minimum(guess, np.minimum(limit, np.maximum(width * 1.3, 1)))
+    floors[ask] = np.maximum(np.round(guess), 1)
+    log["floors estimated"] = len(ask)
+    out = _by_use(s, floors)
+    hut = (s.area < 28) & (levels == 0)
+    out[hut] = np.minimum(out, 2.4 + 0.02 * s.area)[hut]
+    # Floors from the map count, except that a prayer hall is higher than its one floor.
+    told = levels >= 2
+    hall = np.isin(s.kind, list(WORSHIP))
+    out[told] = np.where(hall, np.maximum(out, metres(levels)), metres(levels))[told]
+    return np.where(height > 0, height, np.maximum(out, mapped[:, 2] + 2.4))

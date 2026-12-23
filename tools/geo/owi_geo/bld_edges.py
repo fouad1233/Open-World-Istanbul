@@ -150,6 +150,15 @@ def street_contacts(e: Edges, polys: np.ndarray, tree: shapely.STRtree, see_thro
     return {"edge": edge[r][first], "road": road[first], "distance": hit[first], "score": score[first], "at": a[r][first] + n[r][first] * hit[first][:, None]}
 
 
+def best_front(e: Edges, contacts: dict[str, np.ndarray], roads: Roads, count: int) -> tuple[np.ndarray, np.ndarray]:
+    """Class number and distance of the road that every building faces, (-1, 30 m) without one."""
+    order = np.argsort(contacts["score"], kind="stable")
+    b = e.building[contacts["edge"][order]]
+    cls, distance = np.full(count, -1.0), np.full(count, 30.0)
+    cls[b], distance[b] = roads.cls[contacts["road"][order]], contacts["distance"][order]
+    return cls, distance
+
+
 _NO_SHOPS = np.isin(np.arange(len(KIND)), [KIND[k] for k in ("industrial", "warehouse", "school", "university", "hospital", "mosque", "church", "synagogue", "stadium", "garage", "roof", "greenhouse", "shed", "ruins", "tower", "military", "terminal", "hangar", "construction", "house")])
 
 

@@ -19,23 +19,22 @@ from .bld_edges import DOOR, PARTY, SHOPS, STREET
 from .bld_facts import KINDS
 from .config import CACHE, TILE, load, to_local
 
-FOLDER = CACHE / "buildings"
 VIEWS = {"eminonu": (41.0165, 28.9705), "balat": (41.0305, 28.9480), "levent": (41.0810, 29.0105), "kadikoy": (40.9893, 29.0265), "besiktas": (41.0435, 29.0055)}
 STEPS = [(4, "#2f4b7c", "to 1 floor"), (7.5, "#3f7fa6", "2"), (10.5, "#59a89c", "3"), (13.7, "#9cc069", "4"), (16.8, "#f0cf4f", "5"), (20, "#f0a03c", "6"), (26, "#e4663a", "7-8"), (45, "#c02f45", "to 14"), (90, "#8d1f6b", "to 28"), (999, "#ffffff", "towers")]
 
 
-def read(tx: int, tz: int) -> dict | None:
-    path = FOLDER / f"{tx}_{tz}.pkl"
+def read(folder: Path, tx: int, tz: int) -> dict | None:
+    path = folder / f"{tx}_{tz}.pkl"
     return pickle.loads(path.read_bytes()) if path.exists() else None
 
 
-def numbers() -> None:
+def numbers(folder: Path) -> None:
     hoods = load("neighbourhoods")
     count, tiles = Counter(), 0
     bad = defaultdict(list)
     heights = defaultdict(list)
     kinds = Counter()
-    for path in sorted(FOLDER.glob("*.pkl")):
+    for path in sorted(folder.glob("*.pkl")):
         tx, tz = (int(v) for v in path.stem.split("_"))
         t = pickle.loads(path.read_bytes())
         tiles += 1
@@ -90,14 +89,14 @@ def numbers() -> None:
         print(f"  {k:<16}{len(v):>7,}" + "".join(f"{x:>7.1%}" for x in h))
 
 
-def _tiles_around(x: float, z: float, r: float):
+def _tiles_around(folder: Path, x: float, z: float, r: float):
     for tx in range(int((x - r - 60) // TILE), int((x + r + 60) // TILE) + 1):
         for tz in range(int((z - r - 60) // TILE), int((z + r + 60) // TILE) + 1):
-            if t := read(tx, tz):
+            if t := read(folder, tx, tz):
                 yield t
 
 
-def picture(at: tuple[float, float], radius: float, mode: str, size: int = 1400) -> Image.Image:
+def picture(folder: Path, at: tuple[float, float], radius: float, mode: str, size: int = 1400) -> Image.Image:
     """`height`: colour = metres to the wall top. `edges`: blue street, orange shops, red party, green dot door, black tick place."""
     x, z = (float(v) for v in to_local(at[1], at[0]))
     k = size / radius / 2
@@ -107,7 +106,7 @@ def picture(at: tuple[float, float], radius: float, mode: str, size: int = 1400)
     for r in load("roads"):
         if abs(r["pts"][0, 0] - x) < radius * 2 and abs(r["pts"][0, 1] - z) < radius * 2:
             d.line(put(r["pts"]), fill="#3a3f48" if mode == "height" else "#d4cfc6", width=3)
-    rows = list(_tiles_around(x, z, radius))
+    rows = list(_tiles_around(folder, x, z, radius))
     for t in rows:
         for b in t["buildings"]:
             if mode == "height":
@@ -143,12 +142,14 @@ if __name__ == "__main__":
     args.add_argument("--radius", type=float, default=300)
     args.add_argument("--at")
     args.add_argument("--name", default="place")
+    args.add_argument("--window", action="store_true", help="read the tiles of `buildings.py --window`")
     a = args.parse_args()
+    folder = CACHE / ("buildings-window" if a.window else "buildings")
     if a.pictures:
         views = {a.name: tuple(float(v) for v in a.at.split(","))} if a.at else VIEWS
         Path(a.pictures).mkdir(parents=True, exist_ok=True)
         for name, at in views.items():
             for mode in ("height", "edges"):
-                picture(at, a.radius, mode).save(Path(a.pictures) / f"{name}-{mode}.png")
+                picture(folder, at, a.radius, mode).save(Path(a.pictures) / f"{name}-{mode}.png")
     else:
-        numbers()
+        numbers(folder)
