@@ -38,7 +38,7 @@ def report(net: Net, solver, crossings: Crossings, h: np.ndarray, grid: Grid, de
     if carrying:  # where a slab carries the road, the slab counts
         tree = shapely.STRtree([d.poly for d in carrying])
         on = np.zeros(len(k), bool)
-        p, o = tree.query(shapely.points(net.pts[k]), predicate="within")
+        p, o = tree.query(shapely.points(net.pts[k]), predicate="dwithin", distance=0.5)
         high = np.array([y[k[a]] - carrying[b].top(net.pts[k[a]][None])[0] for a, b in zip(p, o)])
         fits = np.abs(high) < 1.5
         on[p[fits]] = True
@@ -61,6 +61,10 @@ def report(net: Net, solver, crossings: Crossings, h: np.ndarray, grid: Grid, de
     real = (x.firm == 1) & ((flags[eu] & INSIDE) == 0)
     miss = (x.gap - room)[real]
     print(f"clearance at {real.sum()} crossings: wanted distance missed by more than 0.1 m at {(miss > 0.1).sum()}, 0.5 m at {(miss > 0.5).sum()}, worst {miss.max(initial=0):.2f} m")
+    for q in np.argsort(-np.where(real, x.gap - room, 0))[:8]:
+        if x.gap[q] - room[q] > 0.5:
+            at = net.pts[x.lower[q]]
+            print(f"    {x.gap[q] - room[q]:.2f} m short: way {net.ways[net.edges[eu[q]].way]['id']} over {net.ways[net.edges[el[q]].way]['id']} at x {at[0]:.0f} z {at[1]:.0f}")
     under_road = real & drive[el] & drive[eu] & ~rail[el]
     if under_road.any():
         thick = np.where(rail[eu], 1.4, 1.2)
@@ -68,6 +72,7 @@ def report(net: Net, solver, crossings: Crossings, h: np.ndarray, grid: Grid, de
         print(f"  free height over roads: lowest {free.min():.2f}, 1 % {np.percentile(free, 1):.2f}, median {np.median(free):.2f} m; below 5.2 m: {(free < 5.15).sum()} of {len(free)}")
 
     gaps, stairs, through = [], [], []
+    slabs = shapely.STRtree([d.poly for d in decks])
     for d in decks:
         if d.role != "span":
             continue
@@ -82,6 +87,10 @@ def report(net: Net, solver, crossings: Crossings, h: np.ndarray, grid: Grid, de
                 if inner:
                     p = r.line[end]
                     ground = float(grid.sample(h, p[0], p[1]))
+                    for q in slabs.query(shapely.Point(p[:2]), predicate="dwithin", distance=0.5):  # the road goes on as a terrace or on another bridge
+                        slab = decks[q].top(p[None, :2])[0]
+                        if decks[q] is not d and abs(slab - p[2]) < abs(ground - p[2]):
+                            ground = slab
                     if ground > 0:  # some footbridges end on another deck above the water
                         kind = gaps if d.kind == "bridge" else stairs
                         kind.append(abs(ground - p[2]))
@@ -90,7 +99,7 @@ def report(net: Net, solver, crossings: Crossings, h: np.ndarray, grid: Grid, de
     for what, g in (("road and rail bridge", np.array(gaps)), ("footbridge (landings of stairs included)", np.array(stairs))):
         if not len(g):
             continue
-        print(f"ends of {what} decks against the terrain: {len(g)} ends, median {np.median(g):.3f}, 95 % {np.percentile(g, 95):.2f}, worst {g.max():.2f} m, over 0.3 m: {(g > 0.3).sum()}")
+        print(f"ends of {what} decks against the terrain or the next slab: {len(g)} ends, median {np.median(g):.3f}, 95 % {np.percentile(g, 95):.2f}, worst {g.max():.2f} m, over 0.3 m: {(g > 0.3).sum()}")
     if through:
         t = np.array(through)
         print(f"terrain above a deck: {(t > 0.05).sum()} of {len(t)} decks, worst {t.max():.2f} m")

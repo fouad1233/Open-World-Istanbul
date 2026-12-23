@@ -107,7 +107,7 @@ def _lead(net: Net, node: int, edge: int, at_start: bool, touching: dict[int, li
     p1 = p0 + 1 if at_start else p0 - 1
     away = net.pts[p0] - net.pts[p1]
     away = away / max(np.hypot(*away), 1e-9)
-    best, line = 0.5, None
+    best, line, hangs = 0.5, None, False
     for other in touching[node]:
         if other == edge:
             continue
@@ -117,6 +117,7 @@ def _lead(net: Net, node: int, edge: int, at_start: bool, touching: dict[int, li
             d = net.pts[q1] - net.pts[q0]
             if d @ away > 0.3 * np.hypot(*d) and net.edges[edge].rail == e.rail:
                 return np.empty((0, 3))
+            hangs |= net.edges[edge].rail == e.rail
             continue
         if e.flags & TUNNEL:
             continue
@@ -127,6 +128,8 @@ def _lead(net: Net, node: int, edge: int, at_start: bool, touching: dict[int, li
         if c > best:
             best, line = c, np.column_stack([net.pts[k], net.y[net.var[k]]])
     if line is None:
+        if hangs:  # a landing in the air, where stairs turn off
+            return np.empty((0, 3))
         y = net.y[net.var[p0]]
         return np.array([[*(net.pts[p0] + away * reach * 0.5), y]])
     s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(line[:, :2], axis=0).T))])
