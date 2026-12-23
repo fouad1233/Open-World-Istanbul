@@ -3,6 +3,7 @@ import { rectPlan } from '../houses/shapes.ts';
 import { arcade } from '../ottoman/arcades.ts';
 import { drum, leadDome } from '../ottoman/domes.ts';
 import { type Parts, withParts } from '../ottoman/parts.ts';
+import { inscription } from '../ottoman/portal.ts';
 import { iznikPanel } from '../ottoman/tiles.ts';
 import { palaceDoor } from './city.ts';
 import { crestRow, paintedEaves } from './crests.ts';
@@ -30,7 +31,7 @@ export function nationalHall(b: ModelBuilderApi, o: NationalHallOptions = {}, sh
   const w = o.w ?? 62, d = o.d ?? 30, n = o.floors ?? 3, stone = o.stone ?? MASONRY.national, porch = o.porch ?? 3, tw = 8.4, out = 1.4, bays = Math.round(w / 4) | 1, tiles = o.tiles ?? true;
   const storeys: PalaceStorey[] = [
     { h: 5.4, sill: 1.2, course: 0.6, rustic: true, window: { kind: 'arched', w: 1.6, h: 3 } },
-    ...Array.from({ length: n }, (_, i): PalaceStorey => ({ h: 5, sill: 0.9, course: i === n - 1 ? 1.1 : 0.4, grand: i === n - 1, between: i === n - 1 ? 'none' : 'pilaster', order: 'moorish', window: i === n - 1 ? { kind: 'pointed', w: 1.6, h: 2.7 } : { kind: tiles && i === 0 ? 'tiled' : 'pointed', w: 1.6, h: 3 } }))];
+    ...Array.from({ length: n }, (_, i): PalaceStorey => ({ h: 5.3, sill: 0.8, course: i === n - 1 ? 1.1 : 0.4, grand: i === n - 1, between: i === n - 1 ? 'none' : 'pilaster', order: 'moorish', window: i === n - 1 ? { kind: 'pointed', w: 1.6, h: 2.7 } : tiles && i === 0 ? { kind: 'tiled', w: 1.6, h: 2.35 } : { kind: 'pointed', w: 1.6, h: 3 } }))];
   const feet = storeyFeet(storeys), top = feet[feet.length - 1]!, turret = 4.4;
   withParts(b, shared, (parts) => {
     const plan = rectPlan(w, d);
@@ -55,6 +56,8 @@ export function nationalHall(b: ModelBuilderApi, o: NationalHallOptions = {}, sh
           lay(b, stone.wall).box(1, h, deep + 0.4, { x: x * (L / 2 + 0.5), z: -deep / 2 - 0.2, skip: 'b' }).collideBox(1, h, deep + 0.4, { x: x * (L / 2 + 0.5), z: -deep / 2 - 0.2 });
           if (tiles) for (const y of [rise + 3.4, rise + 7]) iznikPanel(b, 0.7, 2.6, { x: x * (L / 2 + 0.5), y, z: -deep - 0.42 });
         }
+        if (tiles) for (let i = 0; i <= porch; i++) iznikPanel(b, 1.1, 1.5, { x: (porch / 2 - i) * bay * 0.94, y: h - 2.3, z: -deep - 0.42 });
+        inscription(b, bay * porch * 0.52, 1.1, { y: h - 1.5, z: -deep - 0.46 });
         const roof: Vec2[] = [[L / 2 + 1, 0], [L / 2 + 1, -deep - 0.4], [-L / 2 - 1, -deep - 0.4], [-L / 2 - 1, 0]];
         parts.at(b, { x: 0, y: h, z: 0 }, () => {
           lay(b, stone.trim).box(L + 2, 0.9, deep + 0.4, { z: -deep / 2 - 0.2, skip: 'k' });

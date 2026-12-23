@@ -4,6 +4,7 @@
  */
 import type { ModelBuilderApi } from '@contracts';
 import * as p from '../../src/kit/palace/index.ts';
+import { cypress } from '../../src/kit/plants/index.ts';
 
 type Draw = (b: ModelBuilderApi) => void;
 
@@ -50,10 +51,29 @@ export const garden: Draw = (b) => p.palaceGarden(b);
 /** Public buildings of the 19th and early 20th century. */
 export function city(b: ModelBuilderApi): void {
   row(b, 0, [[40, (c) => p.bankHouse(c)], [70, (c) => p.nationalHall(c)], [52, (c) => p.grandHotel(c)]]);
-  row(b, 60, [[52, (c) => p.embassy(c)], [90, (c) => p.museum(c)]]);
+}
+/** Embassy and museum. */
+export function civic(b: ModelBuilderApi): void {
+  row(b, 0, [[52, (c) => p.embassy(c)], [90, (c) => p.museum(c)]]);
 }
 /** Pavilions and clock tower. */
 export function pavilions(b: ModelBuilderApi): void {
   row(b, 0, [[36, (c) => p.gardenPavilion(c)], [10, (c) => p.hamidiyeClockTower(c)], [26, (c) => p.gardenPavilion(c, { style: 'ihlamur' })]]);
 }
+/** A quay with palace, garden, fence, gate and lamps: how the parts work together. */
+export function postcard(b: ModelBuilderApi): void {
+  b.at(0, 0, 0, () => p.seafrontPalace(b, p.SEAFRONTS.beylerbeyi));
+  b.mat('paving-slab', '#cfc6b2').box(130, 0.6, 14, { y: -0.6, z: -29, skip: 'b' }).mat('gravel', '#d5c8ab').box(130, 0.5, 70, { y: -0.52, z: 13, skip: 'b' });
+  b.mat('kerb').box(130, 2.2, 0.8, { y: -2.2, z: -36.3 }).mat('glass-dark', '#2f5a66').box(400, 0.1, 160, { y: -1.7, z: -116, skip: 'b' });
+  for (const x of [1, -1]) {
+    b.at(x * 22, 0, -13, () => p.parterre(b, { w: 22, d: 10 }));
+    b.at(x * 32.5, 0, -33.5, () => p.palaceFence(b, { length: 58 }));
+    for (const k of [10, 24, 38]) b.at(x * k, 0, -23, () => p.crystalLamp(b));
+    b.repeat(4, [x * 6, 0, 0], () => b.at(x * 38, 0, 2, () => cypress(b)));
+  }
+  b.at(0, 0, -33.5, () => p.ironGate(b, { w: 4.6, open: 1.3 }));
+  b.at(0, 0, -15.5, () => p.basinFountain(b, { r: 4.6, swans: 6 }));
+}
+/** Single works for a close look: the kiosk and the post office. */
+export const kiosk: Draw = (b) => p.tileKiosk(b), postOffice: Draw = (b) => p.nationalHall(b);
 export default elements;

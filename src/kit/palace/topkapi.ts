@@ -34,7 +34,7 @@ export interface TileKioskOptions {
 
 /** Domed kiosk of Topkapı with a marble arcade around it, blue tiles and wide painted eaves (Baghdad, Revan). Centred, door and stairs towards -Z. */
 export function tileKiosk(b: ModelBuilderApi, o: TileKioskOptions = {}, shared?: Parts): void {
-  const octagon = o.plan !== 'rect', w = o.w ?? 15, d = octagon ? w : o.d ?? w * 0.75, terrace = o.terrace ?? 1.2, gallery = o.gallery ?? true, tiles = o.tiles ?? true, h = 6.4, deep = 2.5;
+  const octagon = o.plan !== 'rect', w = o.w ?? 15, d = octagon ? w : o.d ?? w * 0.75, terrace = o.terrace ?? 1.2, gallery = o.gallery ?? true, tiles = o.tiles ?? true, h = 5.7, deep = 2.5;
   const outer: Vec2[] = octagon ? polygonOutline(8, w / 2) : rectPlan(w, d), room = gallery ? growPlan(outer, -deep) : outer, base = growPlan(outer, 0.9);
   withParts(b, shared, (parts) => {
     if (terrace > 0) {
@@ -50,16 +50,18 @@ export function tileKiosk(b: ModelBuilderApi, o: TileKioskOptions = {}, shared?:
         palaceFront(b, { w: e.length, bays: door && n > 1 ? n | 1 : n, stone: TOPKAPI, window: (_, k, q) => (door && k === ((n > 1 ? n | 1 : n) - 1) / 2 ? null : q), storeys: [{ h, sill: 0.5, course: 0.35, window: { kind: 'plain', w: 1.15, h: 2.1 } }] }, parts);
         if (door) woodenDoor(b, 1.7, 2.9, -0.04);
         if (!tiles || b.lod === 2) return;
-        iznikPanel(b, e.length - 0.25, 2.2, { y: 3.55, z: -0.02 });
+        iznikPanel(b, e.length - 0.25, 1.65, { y: 3.55, z: -0.02 });
         const bay = e.length / n;
         if (b.detail && !door) for (let k = 0; k <= n; k++) { const x = Math.max(-e.length / 2 + 0.42, Math.min(e.length / 2 - 0.42, e.length / 2 - k * bay)); if (bay > 2.1) iznikPanel(b, 0.62, 2.5, { x, y: 0.55, z: -0.02 }); }
       }));
       if (gallery) {
         edges(outer).forEach((e, i) => parts.at(b, { x: e.x, z: e.z, ry: e.ry }, () => {
           const n = Math.max(1, Math.round(e.length / 2.9)) | 1;
-          arcade(b, { bays: n, bay: e.length / n, columnH: 3.5, top: h, depth: 0.45, ends: i % 2 === 0, stone: 'marble', colors: ['#efe9dc', '#7f8f86'] }, parts);
+          arcade(b, { bays: n, bay: e.length / n, columnH: 3.6, top: h, depth: 0.45, ends: i % 2 === 0, stone: 'marble', colors: ['#efe9dc', '#7f8f86'] }, parts);
           if (b.detail && i % 2 === 0) lantern(b, 0, 3.6, deep / 2, h);
         }));
+        // Corner posts close the joint between two arcade walls.
+        if (b.lod < 2) for (const [x, z] of outer) b.mat('marble').cylinder(0.26, h - 3.65, { x, y: 3.65, z, segments: 8, caps: false });
         // Painted ceiling of the gallery.
         outer.forEach((a, i) => { const j = (i + 1) % outer.length, c = outer[j]!, [p, q] = [room[i]!, room[j]!]; b.mat('wood-painted', '#b98f4d').quad([p[0], h - 0.02, p[1]], [q[0], h - 0.02, q[1]], [c[0], h - 0.02, c[1]], [a[0], h - 0.02, a[1]]); });
         if (terrace > 0) parts.at(b, { x: 0, z: 0 }, () => edges(growPlan(outer, 0.7)).forEach((e, i) => { if (i > 0) parts.at(b, { x: e.x, z: e.z, ry: e.ry }, () => stoneBalustrade(b, { length: e.length, h: 0.75, solid: true, bay: 3, collide: true, stone: TOPKAPI.trim }, parts)); }));

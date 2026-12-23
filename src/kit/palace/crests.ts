@@ -26,7 +26,7 @@ export function crestRow(b: ModelBuilderApi, o: CrestRowOptions, shared?: Parts)
       if (b.lod === 1) return void b.box(e.length, h * 0.6, t, { z: t / 2, skip: 'b' });
       const n = Math.max(1, Math.round(e.length / step)), w = e.length / n;
       if (kind === 'merlon') b.box(e.length, h * 0.35, t, { z: t / 2, skip: 'b' });
-      const half = w * 0.31, leaf: Vec2[] = [[-w * 0.3, 0], [w * 0.3, 0], [w * 0.42, h * 0.42], [w * 0.2, h * 0.72], [0, h], [-w * 0.2, h * 0.72], [-w * 0.42, h * 0.42]];
+      const half = w * 0.31, leaf: Vec2[] = [[-w * 0.2, 0], [w * 0.2, 0], [w * 0.36, h * 0.2], [w * 0.4, h * 0.45], [w * 0.3, h * 0.68], [w * 0.12, h * 0.84], [0, h], [-w * 0.12, h * 0.84], [-w * 0.3, h * 0.68], [-w * 0.4, h * 0.45], [-w * 0.36, h * 0.2]];
       for (let i = 0; i < n; i++) parts.add(`crest${kind}${h}${w.toFixed(2)}${t}${stone.tint}`, { x: ((i + 0.5) / n - 0.5) * e.length, z: 0 }, () => {
         lay(b, stone);
         if (kind === 'merlon') b.box(half * 2, h * 0.65, t, { y: h * 0.35, z: t / 2, skip: 'b' }).box(half * 2.25, h * 0.1, t * 1.25, { y: h * 0.96, z: t / 2 });
