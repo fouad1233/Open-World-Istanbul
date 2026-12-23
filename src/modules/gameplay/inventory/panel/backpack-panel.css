@@ -5,8 +5,8 @@
   right: max(1.7em, env(safe-area-inset-right));
   bottom: max(1.5em, env(safe-area-inset-bottom));
   width: min(40em, 100% - 3em);
-  display: grid;
-  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  display: flex;
+  flex-direction: column;
   padding: 1.3em 1.4em 1.4em;
   background: rgb(12 18 25 / .93);
   /* The seam of the bag. */
@@ -42,9 +42,9 @@
 .bag-tab[aria-current='true'] { color: var(--ui-text); box-shadow: inset 0 -.17em var(--ui-accent); }
 .bag-tab:focus { color: var(--ui-text); background: rgb(247 241 230 / .14); }
 
-.bag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--bag-tile), 1fr)); grid-auto-rows: max-content; align-content: start; gap: .35em; overflow-y: auto; overscroll-behavior: contain; margin: 0 -.5em; padding: .2em .5em .6em; scrollbar-width: thin; scrollbar-color: rgb(247 241 230 / .3) transparent; }
-.bag-item { appearance: none; position: relative; display: grid; justify-items: center; align-content: start; gap: .3em; padding: .7em .35em .55em; font: inherit; color: var(--ui-text); background: none; border: 0; border-radius: .5em; cursor: pointer; }
-.bag-icon { width: 4em; height: 4em; transition: transform .16s var(--ui-ease); }
+.bag-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--bag-tile), 1fr)); grid-auto-rows: max-content; align-content: start; gap: .35em; overflow-y: auto; overscroll-behavior: contain; margin: 0 -.5em; padding: .2em .5em 1.4em; scroll-padding-bottom: 1.4em; mask: linear-gradient(#000 calc(100% - 1.6em), transparent); scrollbar-width: thin; scrollbar-color: rgb(247 241 230 / .3) transparent; }
+.bag-item { appearance: none; position: relative; display: grid; justify-items: center; align-content: start; gap: .2em; padding: .55em .35em .4em; font: inherit; color: var(--ui-text); background: none; border: 0; border-radius: .5em; cursor: pointer; }
+.bag-icon { width: 4.5em; height: 4.5em; transition: transform .16s var(--ui-ease); }
 .bag-icon svg, .bag-portrait svg, .bag-dish-icon svg { display: block; width: 100%; height: 100%; }
 .bag-name { font-size: .86em; line-height: 1.2; min-height: 2.4em; font-weight: 560; text-align: center; text-wrap: balance; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .bag-count { position: absolute; top: .45em; right: .6em; font-size: .92em; }
@@ -54,7 +54,7 @@
 .bag-item:focus .bag-icon { transform: scale(1.1) rotate(-3deg); }
 .bag-empty { grid-column: 1 / -1; padding: 3.5em 2em; text-align: center; color: var(--ui-soft); font-size: 1.05em; }
 
-.bag-detail { display: grid; grid-template-columns: 6.4em minmax(0, 1fr); gap: .9em 1.2em; padding-top: 1.1em; border-top: 1px solid var(--ui-line); }
+.bag-detail { flex: none; display: grid; grid-template-columns: 6.4em minmax(0, 1fr); gap: .9em 1.2em; padding-top: 1.1em; border-top: 1px solid var(--ui-line); }
 .bag-portrait { width: 6.4em; height: 6.4em; }
 .bag-words { align-self: center; display: grid; gap: .3em; }
 .bag-words h2 { font-size: 1.35em; text-wrap: balance; }
@@ -84,7 +84,7 @@
 @keyframes bag-up { from { opacity: 0; transform: translateY(3em); } }
 /* Phones on their side: things on the left, detail on the right. */
 @media (max-height: 460px) {
-  .bag { grid-template: 'head head' auto 'meters meters' auto 'tabs tabs' auto 'grid detail' minmax(0, 1fr) / minmax(0, 1fr) 15em; column-gap: 1em; padding: .9em 1.1em; width: min(46em, 100% - 2em); top: .6em; bottom: .6em; }
+  .bag { display: grid; grid-template: 'head head' auto 'meters meters' auto 'tabs tabs' auto 'grid detail' minmax(0, 1fr) / minmax(0, 1fr) 15em; column-gap: 1em; padding: .9em 1.1em; width: min(46em, 100% - 2em); top: .6em; bottom: .6em; }
   .bag-head { grid-area: head; } .bag-meters { grid-area: meters; margin-top: .3em; } .bag-tabs { grid-area: tabs; margin: .3em 0; } .bag-grid { grid-area: grid; }
   .bag-detail { grid-area: detail; grid-template-columns: 3.4em minmax(0, 1fr); align-content: start; gap: .5em; padding: 0; border: 0; overflow-y: auto; }
   .bag-portrait { width: 3.4em; height: 3.4em; } .bag-about { display: none; }

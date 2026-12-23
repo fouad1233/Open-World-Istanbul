@@ -33,6 +33,7 @@ ctx.services.tryGet('save')?.statistics?.add('fish-caught');
 
 - `load` gets whatever an old or foreign file holds: check it. A section that throws is logged and does not stop the others.
 - Slots: `auto`, `1`, `2`, `3`. `save()` writes to the slot last chosen or loaded, otherwise to `auto`. `load()` takes the newest.
+- A section id belongs to the first who asks for it; `player`, `world` and `statistics` are taken by this module.
 - A damaged save falls back to the one before it (`slot~`); if both are broken, `load` says false and the game goes on as it is.
 - Inside a room the place in front of the door is saved, in the air the ground below.
 - Not saved while a job runs, police are after the player or something has just hurt them.

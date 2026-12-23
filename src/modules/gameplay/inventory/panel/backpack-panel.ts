@@ -1,9 +1,11 @@
-import type { GameContext, InventoryService, ItemDef, UiService, Unsubscribe } from '@contracts';
+import type { GameContext, InventoryService, ItemDef, LocalText, UiService, Unsubscribe } from '@contracts';
 import type { Throwing } from '../throwing.ts';
 import './backpack-panel.css';
 import { CATEGORIES, pick, verb, type Category } from './categories.ts';
 import { el, picture, say } from './dom.ts';
 import { Meters } from './meters.ts';
+
+const ENJOY: LocalText = { tr: 'Afiyet olsun', en: 'Enjoy' };
 
 /**
  * The backpack: tabs, things, and one thing in detail. The game goes on behind it, so eating is seen while the bag is open.
@@ -160,9 +162,10 @@ export class BackpackPanel {
     const main = verb(item, this.#bag.equipped === item.id, item.kind === 'trash' && this.#throwing.binNear);
     const actions = el('div', 'bag-actions');
     if (main) {
-      const button = this.#button('use', '↵', main);
+      const eating = this.#bag.busy?.item === item.id;
+      const button = this.#button('use', '↵', eating ? ENJOY : main);
       button.classList.add('bag-main');
-      if (this.#bag.busy) button.toggleAttribute('data-eating', this.#bag.busy.item === item.id);
+      button.toggleAttribute('data-eating', eating);
       button.disabled = Boolean(this.#bag.busy);
       actions.append(button);
     }

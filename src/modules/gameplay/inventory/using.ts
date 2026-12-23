@@ -44,6 +44,7 @@ export class Using {
         this.#begin(item);
         return true;
       case 'tool':
+        if (!item.prop) return false;
         this.equip(this.equipped === id ? null : id);
         this.#ctx.events.emit('item:used', { item: id });
         return true;

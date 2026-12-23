@@ -30,7 +30,8 @@ export function verb(item: ItemDef, equipped: boolean, binNear: boolean): LocalT
   switch (item.kind) {
     case 'food': return { tr: 'Ye', en: 'Eat' };
     case 'drink': return { tr: 'İç', en: 'Drink' };
-    case 'tool': return equipped ? { tr: 'Çantaya koy', en: 'Put away' } : { tr: 'Eline al', en: 'Take in hand' };
+    // A parachute stays in the bag until it is needed.
+    case 'tool': return !item.prop ? null : equipped ? { tr: 'Çantaya koy', en: 'Put away' } : { tr: 'Eline al', en: 'Take in hand' };
     case 'gift': return { tr: 'Hediye et', en: 'Give' };
     case 'trash': return binNear ? { tr: 'Çöp kutusuna at', en: 'Put in the bin' } : { tr: 'Yere at', en: 'Throw on the street' };
     default: return null;

@@ -86,6 +86,17 @@ describe('saves', () => {
     expect(late.value).toEqual(['fairy chimney']);
   });
 
+  it('two modules with the same section: the first one keeps it', async () => {
+    const { open } = desk();
+    const s = open(), first = box(1), second = box(2);
+    s.section('player', first);
+    s.section('player', second)();
+    await s.save('1');
+    first.value = 0;
+    await s.load('1');
+    expect([first.value, second.value]).toEqual([1, 2]);
+  });
+
   it('falls back to the save before a damaged one, then gives up quietly', async () => {
     const { open, store, results } = desk();
     const s = open(), money = box(1);

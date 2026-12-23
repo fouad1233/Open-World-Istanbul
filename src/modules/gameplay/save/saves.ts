@@ -35,12 +35,16 @@ export class Saves implements Pick<SaveService, 'section' | 'save' | 'load' | 's
     this.#o = options;
   }
 
+  /** The first one keeps an id. The core sections of this module are there before anybody else asks. */
   section(id: string, io: SectionIo): Unsubscribe {
+    if (this.#sections.has(id)) {
+      this.#o.log.info(`section "${id}" is already taken; the second one is ignored`);
+      return () => {};
+    }
     this.#sections.set(id, io);
     // The save was loaded before this module was ready.
     if (id in this.#known) void this.#hand(id, io, this.#known[id]);
     return () => {
-      if (this.#sections.get(id) !== io) return;
       this.#known[id] = this.#ask(id, io);
       this.#sections.delete(id);
     };
