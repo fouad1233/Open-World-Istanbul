@@ -34,3 +34,5 @@ flowchart LR
 Getting up: any movement key, jump, F or Escape's gamepad brother B. A stick still pushed from walking up does not count until it was let go.
 
 Debugging: F3, group `Interaction`, line `sitting`.
+
+`dev/` is a playground with every kind of seat. `seating.play.test.ts` sits down on all of them and gets up again with the real player and physics.

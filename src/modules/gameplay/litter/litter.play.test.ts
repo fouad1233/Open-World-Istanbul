@@ -108,4 +108,13 @@ describe('things in the world', () => {
     expect(thrown).toHaveLength(3);
     expect(inventory.count('test-wrapper')).toBe(0);
   });
+
+  it('300 things at rest cost next to nothing', () => {
+    const items = kernel.context.services.get('worldItems');
+    for (let i = 0; i < 300; i++) items.drop({ item: 'test-wrapper', position: [(i % 20) * 2 - 20, 0.1, Math.floor(i / 20) * 2 + 8] });
+    run(10);
+    const litter = kernel.reports.get('litter')!;
+    console.log(`300 things: ${litter.frameMs.toFixed(3)} ms per frame`);
+    expect(litter.frameMs).toBeLessThan(0.5);
+  });
 });
