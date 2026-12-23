@@ -53,12 +53,12 @@ export class MeshWriter {
     I[k] = a, I[k + 1] = b, I[k + 2] = c;
   }
 
-  positionAt(vertex: number): [number, number, number] {
-    const P = this.#position.data, k = vertex * 3;
-    return [P[k], P[k + 1], P[k + 2]];
+  /** x, y, z of all vertices so far; may be longer than they are, and moves when the mesh grows. */
+  get positions(): Float32Array {
+    return this.#position.data;
   }
 
-  /** Copies triangles `from`..`to` into collider buffers. */
+  /** Corners of the triangles `from` to `to`. */
   indices(from: number, to: number): Uint32Array {
     return this.#index.data.subarray(from * 3, to * 3);
   }
