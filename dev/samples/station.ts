@@ -19,3 +19,21 @@ export const tram = (b: ModelBuilderApi): void => { b.at(8, 0, 0, (c) => s.tramS
 export const metrobus = (b: ModelBuilderApi): void => s.metrobusStation(b);
 export const coaches = (b: ModelBuilderApi): void => s.coachStation(b);
 export const streetStops = (b: ModelBuilderApi): void => { b.at(22, 0, 0, (c) => s.busStop(c)).at(0, 0, 0, (c) => s.taxiRank(c)).at(-32, 0, 0, (c) => s.busBays(c)); };
+export const airport = (b: ModelBuilderApi): void => { b.at(0, 0, 0, (c) => s.airportTerminal(c, { bays: 4 })).at(-78, 0, 30, (c) => s.controlTower(c)); };
+export const pier = (b: ModelBuilderApi): void => { s.airportPier(b, { length: 90, gates: 2 }); b.at(34, 0, -4, (c) => s.apronSet(c)); };
+export const airfield = (b: ModelBuilderApi): void => {
+  b.at(-34, 0, 6, (c) => s.hangar(c)).at(14, 0, 14, (c) => s.fireStation(c)).at(44, 0, 6, (c) => s.groundHelipad(c)).at(30, 0, -8, (c) => s.windsock(c)).at(20, 0, -8, (c) => s.taxiwaySign(c));
+  b.at(4, 0, -9, (c) => s.baggageTrain(c)).at(8, 0, -9, (c) => s.airStairs(c)).at(12, 0, -9, (c) => s.beltLoader(c)).at(-3, 0, -9, (c) => s.fuelBowser(c)).at(16, 0, -9, (c) => s.cargoContainer(c));
+};
+export const roadside = (b: ModelBuilderApi): void => {
+  b.at(-32, 0, 0, (c) => s.petrolStation(c)).at(6, 0, 0, (c) => s.tollPlaza(c, { lanes: 6 })).at(42, 0, 10, (c) => s.ventTower(c)).at(58, 0, 10, (c) => s.ventTower(c, { style: 'block', h: 18 })).at(34, 0, -4, (c) => s.ventShaft(c)).at(48, 0, -4, (c) => s.tollGantry(c, { span: 14 }));
+};
+export const parking = (b: ModelBuilderApi): void => s.parkingGarage(b);
+export const ropeways = (b: ModelBuilderApi): void => {
+  b.at(0, 3, 0, (c) => s.cableCarStation(c)).at(-17, 0, -8, (c) => s.cableMast(c, { h: 14 })).at(18, 3, 0, (c) => s.funicularStation(c, { roof: 'open' })).at(32, 0, 0, (c) => s.funicularEntrance(c));
+};
+export const funicularHall = (b: ModelBuilderApi): void => s.funicularStation(b);
+/** Lines and masts. */
+export const lines = (b: ModelBuilderApi): void => {
+  b.at(-14, 0, 0, (c) => s.catenaryMast(c)).at(-6, 0, 0, (c) => s.catenaryPortal(c)).at(4, 0, 0, (c) => s.powerPole(c, { transformer: true, lamp: true })).at(9, 0, 0, (c) => s.powerPole(c, { kind: 'wood' })).at(20, 0, 0, (c) => s.pylon(c));
+};

@@ -11,3 +11,7 @@ export * from './underground.ts';
 export * from './bus.ts';
 export * from './metrobus.ts';
 export * from './tram.ts';
+export * from './airport.ts';
+export * from './airfield.ts';
+export * from './ropeways.ts';
+export * from './roadside.ts';

@@ -34,7 +34,7 @@ export function cornerTower(b: B, o: { r?: number; h?: number; roof?: number; st
   const { r = 5.2, h = EAVES + 2.6, roof = 14.5, stone = '#cdbd9c', slate = '#4d555c', front = 0, sweep = Math.PI * 1.5 } = o, n = [32, 16, 8][b.lod]!, length = r * sweep;
   b.mat('limestone', stone);
   if (b.lod === 2) b.cylinder(r, h, { segments: n, caps: false });
-  else b.at({ ry: front }, (c) => c.at(0, 0, -r, (d) => masonry(d, { length, h, axes: Math.round(length / 3.6), rows: [...ROWS.map((q) => ({ ...q, w: q.w * 0.72, window: { panes: [1, 2] as Vec2, surround: q.shape ? 0 : 0.16 } })), { y: h - 2.3, w: 0.9, h: 1.3, shape: 'round' as const }], mat: 'limestone', color: stone, radius: r })));
+  else b.at({ ry: front }, (c) => c.at(0, 0, -r, (d) => masonry(d, { length, h, axes: Math.round(length / 3.6), rows: [...ROWS.map((q) => ({ ...q, w: q.w * 0.72, window: { panes: [1, 2] as Vec2, surround: 0 } })), { y: h - 2.3, w: 0.9, h: 1.3, shape: 'round' as const }], mat: 'limestone', color: stone, radius: r })));
   b.collideCylinder(r, h);
   if (b.lod < 2) {
     b.mat('limestone-smooth', '#d9ccb0');
