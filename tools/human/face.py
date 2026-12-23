@@ -58,9 +58,9 @@ def layers(part: Part, s: Piece, eyes: Piece) -> tuple[np.ndarray, np.ndarray, n
     brow = np.clip(brow * (0.75 + 0.6 * _strands(m, angle, 0.0011, 3)), 0, 1)
 
     # Lips around the line where they meet.
-    meet = -0.0685 - 0.0006 * _bump(side - 0.004, 0.004) + 0.0012 * smoothstep(0.012, 0.026, side)
+    meet = -0.071 - 0.0006 * _bump(side - 0.004, 0.004) + 0.0012 * smoothstep(0.012, 0.026, side)
     edge = np.clip(1 - (side / 0.0262) ** 2.2, 0, 1)
-    upper = meet + 0.0068 * edge ** 0.75 - 0.0012 * _bump(side, 0.0035)
+    upper = meet + 0.0076 * edge ** 0.75 - 0.0012 * _bump(side, 0.0035)
     lower = meet - 0.0088 * edge ** 0.6
     inside = np.minimum(upper - y, y - lower)
     lips = smoothstep(-0.0008, 0.0012, inside) * front * (z < 0) * (side < 0.0262)

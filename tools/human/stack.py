@@ -34,7 +34,7 @@ SKIN = ('head', 'arms', 'legs')
 BODIES = [0, 2, 4, 6, 8, 9, 11, 15, 17]
 WOMEN = [9, 11, 12, 13, 14, 15, 16, 17]
 SAMPLES = np.array([[1, 1, 1], [1, 1, 0], [0, 1, 1], [1, 0, 1]]) / [[3], [2], [2], [2]]
-MARGIN = 0.03         # metres
+MARGIN = 0.04         # metres
 GAP = 0.006           # metres between two layers
 ARMS = [shapes.BONE[f'{n}.{s}'] for s in 'lr' for n in ('upperarm', 'forearm', 'hand', 'fingers', 'thumb')]
 
@@ -114,8 +114,8 @@ def _cover(name: str, outer: Part, inner: Part) -> Cover:
     t_out = outer.levels[0]
     arm_out = outer.data['w'][:, ARMS].sum(1)[t_out].mean(1)
     # How far below and above a point the outer layer is looked for.
-    deep, high = (0.1 if wide else 0.02 if scarf or inner.name in SKIN else 0.04), (0.16 if wide or scarf else 0.09)
-    n, gap = len(inner.source), 0.014 if wide else GAP
+    deep, high = (0.12 if wide else 0.02 if scarf or inner.name in SKIN else 0.04), (0.16 if wide or scarf else 0.09)
+    n, gap = len(inner.source), 0.018 if wide else GAP
     shift, hidden, left = np.zeros((n, 3)), [np.ones(len(t), bool) for t in inner.levels], 0.0
     for step in range(3):
         need, way = np.zeros(n), np.zeros((n, 3))
@@ -124,11 +124,11 @@ def _cover(name: str, outer: Part, inner: Part) -> Cover:
             tri = outer.data['x'][b][t_out]
             normal = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
             normal /= np.linalg.norm(normal, axis=1, keepdims=True) + 1e-12
-            near = ((x > tri.min((0, 1)) - 0.05) & (x < tri.max((0, 1)) + 0.05)).all(1) & ~layer.lonely
+            near = ((x > tri.min((0, 1)) - deep) & (x < tri.max((0, 1)) + deep)).all(1) & ~layer.lonely
             d, low = layer.outwards(x, b), np.full(n, np.inf)
             low[near] = _cast(x[near], d[near], layer.arm[near], tri, normal, arm_out, deep, high)
             hit = np.isfinite(low)
-            need = np.maximum(need, np.where(hit & (layer.free | scarf), gap - np.where(hit, low, 0), 0))
+            need = np.maximum(need, np.where(hit & layer.free, np.clip(gap - np.where(hit, low, 0), 0, 0.08), 0))
             way += d
             if step:
                 continue

@@ -18,8 +18,6 @@ const HATS: Readonly<Record<Exclude<HatStyle, 'none'>, string>> = {
 interface TopRule {
   wear: readonly Worn[];
   sleeves: 'short' | 'long';
-  /** Trousers go over it. */
-  tucked?: boolean;
   /** The throat is open down to the chest. */
   open?: boolean;
 }
@@ -35,7 +33,7 @@ const TOPS: Readonly<Record<TopStyle, TopRule>> = {
   suit: { wear: [{ part: 'suit' }, { part: 'dickey' }], sleeves: 'long' },
   vest: { wear: [{ part: 'shirt', without: [1, 2], as: { top: 'inner' } }, { part: 'knit_vest' }], sleeves: 'long', open: true },
   apron: { wear: [{ part: 'shirt', without: [2] }, { part: 'apron' }], sleeves: 'long', open: true },
-  uniform: { wear: [{ part: 'tucked_shirt', without: [1, 2] }, { part: 'safety_vest' }, { part: 'belt' }], sleeves: 'long', open: true, tucked: true },
+  uniform: { wear: [{ part: 'tucked_shirt', without: [1, 2] }, { part: 'safety_vest' }, { part: 'belt' }], sleeves: 'long', open: true },
   dress: { wear: [{ part: 'dress' }], sleeves: 'short', open: true },
   robe: { wear: [{ part: 'robe' }], sleeves: 'long', open: true },
 };
@@ -57,13 +55,14 @@ export function outfitOf(look: CharacterLook): Worn[] {
   const out: Worn[] = [
     { part: 'head', without: [...(hair && hair !== 'bald_ring' ? [1] : []), ...(top.open && !scarf ? [] : [2])] },
     { part: 'eyes' }, { part: 'mouth' }, { part: 'hands' },
-    ...top.wear,
+    // A scarf lies where the collar would be.
+    ...top.wear.map((w) => (scarf ? { ...w, without: [...(w.without ?? []), 3] } : w)),
   ];
   if (top.sleeves === 'short') out.push({ part: 'arms' });
   // A dress brings its own skirt; the robe hides everything down to the shoes.
   if (look.top.style === 'dress' || (short && !covered)) out.push({ part: 'legs' });
-  if (look.top.style !== 'dress' && !covered) out.push({ part: bottom, without: top.tucked ? [] : [1] });
-  else if (covered) out.push({ part: 'trousers', without: [1] });
+  if (look.top.style !== 'dress' && !covered) out.push({ part: bottom });
+  else if (covered) out.push({ part: 'trousers' });
   if (hair) out.push({ part: hair, without: hat ? [1] : [] });
   if (look.beard === 'full') out.push({ part: 'beard' });
   if (look.beard === 'moustache') out.push({ part: 'moustache' });

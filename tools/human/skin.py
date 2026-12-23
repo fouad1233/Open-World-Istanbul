@@ -81,7 +81,7 @@ def mouth() -> Piece:
     points = np.concatenate([np.stack([np.cos(a) * rx, np.sin(a) * ry, np.full(10, z)], 1) for rx, ry, z in rows] + [np.array([[0, 0, 0.03]])])
     eyes = skull('male').eye
     # Just behind the line where the lips meet.
-    base = np.array([0, eyes[1] - 0.0685, 0])
+    base = np.array([0, eyes[1] - 0.071, 0])
     body = v[REF][:13380]
     lips = np.nonzero((np.abs(body[:, 0]) < 0.024) & (np.abs(body[:, 1] - base[1]) < 0.004) & (body[:, 2] < eyes[2] + 0.01))[0]
     middle = lips[np.abs(body[lips, 0]) < 0.006]
