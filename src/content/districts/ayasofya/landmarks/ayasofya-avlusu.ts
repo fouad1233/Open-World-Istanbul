@@ -36,8 +36,8 @@ export default {
       if (b.lod < 2) b.at(0, 0, -5.16, () => { woodenDoor(b, 1.3, 2.3); inscription(b, 1.8, 0.45, { y: 2.7, z: -0.03 }); });
     });
     // Clock house: pale plaster, tall windows, a dome that is wider than it needs to be.
-    parts.at(b, { x: -20.6, z: -0.5, ry: Math.PI / 2 - 0.17 }, () => domedHouse(b, parts, { w: 10.2, d: 13.2, h: 6.4, r: 4.4, stone: 'plaster', tint: '#e2d3b6', tall: true }));
-    b.at(-20.6, 7.6, -5.6, () => littleDome(b, 1.2, { drum: 0.4 }));
+    parts.at(b, { x: -20.6, z: -0.5, ry: Math.PI / 2 - 0.17 }, () => domedHouse(b, parts, { w: 13.2, d: 10.2, h: 6.4, r: 4.4, stone: 'plaster', tint: '#e2d3b6', tall: true }));
+    b.at(-20.6, 6.5, -5.4, () => littleDome(b, 1.2, { drum: 0.4 }));
     // Wall and gate on the side of the square.
     parts.at(b, { x: -28.4, z: 12.7, ry: Math.PI / 2 }, () => {
       b.at(0, 0, 0, () => gate(b, { w: 3.6, style: 'baroque', leaves: false }));
