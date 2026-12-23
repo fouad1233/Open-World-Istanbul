@@ -19,7 +19,9 @@ export interface BikeFrame {
 
 export type BikeRim = 'cast' | 'wire' | 'disc' | 'solid';
 
+/** Middle of the front wheel. */
 export const frontAxle = (f: BikeFrame): Vec3 => [0, f.front.radius, -f.base / 2];
+/** Middle of the rear wheel. */
 export const rearAxle = (f: BikeFrame): Vec3 => [0, f.rear.radius, f.base / 2];
 
 /** Point on the steering axis at a height, moved by `ahead` metres square to the axis towards the front. */

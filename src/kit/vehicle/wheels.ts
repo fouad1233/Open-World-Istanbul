@@ -5,6 +5,7 @@ import { part } from './doors.ts';
 
 export type RimStyle = 'five' | 'ten' | 'twin' | 'multi' | 'turbine' | 'mesh' | 'star' | 'split' | 'aero' | 'steel' | 'cover' | 'classic' | 'wire' | 'truck' | 'dish' | 'race';
 
+/** All rim designs, for catalogues. */
 export const RIM_STYLES: readonly RimStyle[] = ['five', 'ten', 'twin', 'multi', 'turbine', 'mesh', 'star', 'split', 'aero', 'steel', 'cover', 'classic', 'wire', 'truck', 'dish', 'race'];
 
 export interface WheelLook {

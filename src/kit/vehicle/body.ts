@@ -52,7 +52,9 @@ export interface PanelPlan {
 /** Things set into the wall: lamps, grilles, intakes. Loops are in wall coordinates of the right half. */
 export type Opening = readonly Vec2[];
 
+/** Dark panes one cannot look through: far away and on closed bodies. */
 export const CLOSED_GLASS = ['window', '#10151a'] as const;
+/** Panes with a cabin behind them. */
 export const CLEAR_GLASS = ['glass', '#3c494f'] as const;
 
 /** Wall height fraction to v. */
@@ -474,6 +476,7 @@ export function outsideBoot(p: Host, loop: Opening, opens: boolean): Vec2[][] {
   return [clipHalf(loop, 0, edge, false)].filter((q) => q.length > 2);
 }
 
+/** The part of a lamp or vent outline that lies on the boot lid. */
 export function insideBoot(p: Host, loop: Opening): Vec2[] {
   const boot = p.bootWallLoop?.() ?? [], edge = Math.min(...boot.map((q) => q[0])), low = Math.min(...boot.map((q) => q[1]));
   if (!boot.length || Math.max(...loop.map((q) => q[1])) < low + 0.01) return [];

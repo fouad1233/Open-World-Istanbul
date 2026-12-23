@@ -13,8 +13,11 @@ export interface Curve {
   readonly corners: readonly number[];
 }
 
+/** x kept between two limits. */
 export const clamp = (x: number, lo: number, hi: number): number => (x < lo ? lo : x > hi ? hi : x);
+/** Straight mix of a and b. */
 export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+/** Soft step from 0 to 1. */
 export const smooth = (t: number): number => {
   const k = clamp(t, 0, 1);
   return k * k * (3 - 2 * k);
