@@ -3,7 +3,7 @@
  * In the console: `await playground.sit('chair')`, `await playground.stand()`, `playground.look('chair', 'side')`.
  */
 import { BoxGeometry, Mesh, MeshStandardNodeMaterial } from 'three/webgpu';
-import type { GameModule, ModuleManifest, ServiceMap } from '@contracts';
+import type { GameModule, ModuleManifest, RenderService, ServiceMap } from '@contracts';
 import '@contracts/ext/spots.ts';
 import { Kernel, type ModuleSource } from '@core';
 import { dollhouse } from './doll.ts';
@@ -48,15 +48,17 @@ function ground(): void {
   slab('#2f5f73', -1.1, 11.2 + 20, 40);
 }
 
-/** Simulates; the last frame is drawn from the wished eye. */
-async function run(seconds: number): Promise<void> {
-  const render = use('render'), { device } = render.renderer.backend as unknown as { device?: GPUDevice };
-  for (let t = 0, i = 0; t < seconds; t += DT, i++) {
+/** Simulates without drawing, then draws the last frames from the wished eye: software WebGPU needs seconds for one. */
+async function run(seconds: number, pictures = 3): Promise<void> {
+  const render = use('render') as RenderService & { render(dt: number): void }, draw = render.render, frames = Math.round(seconds / DT);
+  render.render = () => {};
+  for (let i = 0; i < frames; i++) kernel.step(DT);
+  render.render = draw;
+  for (let i = 0; i < pictures; i++) {
     eye?.();
-    kernel.step(DT);
-    if (i % 5 === 4) await device?.queue.onSubmittedWorkDone();
+    kernel.step(0.001);
   }
-  await device?.queue.onSubmittedWorkDone();
+  await (render.renderer.backend as unknown as { device?: GPUDevice }).device?.queue.onSubmittedWorkDone();
 }
 
 function look(from: 'side' | 'front' | 'game', distance = 2.6): void {
@@ -79,10 +81,10 @@ function look(from: 'side' | 'front' | 'game', distance = 2.6): void {
 async function sit(id: string, n = 0, from?: [number, number]): Promise<unknown> {
   const player = use('player'), input = use('input'), piece = PIECES.find((p) => p.id === id)!;
   if (player.mode === 'activity') await stand();
-  const s = piece.spots[n]!, x = piece.at[0] + s.position[0], z = piece.at[2] + s.position[2], [dx, dz] = from ?? [0.9, id === 'quay' ? -0.9 : 1.1];
+  const s = piece.spots[n]!, x = piece.at[0] + s.position[0], z = piece.at[2] + s.position[2], [dx, dz] = from ?? [0.7, id === 'quay' ? -0.8 : 0.9];
   await player.respawn([x + dx, 0, z + dz]);
   use('camera').lookTo?.(Math.atan2(dx, dz), -0.1);
-  await run(0.5);
+  await run(0.5, 0);
   const offered = use('interaction').current;
   const prompt = offered && (typeof offered.prompt === 'function' ? offered.prompt() : offered.prompt).tr;
   await press('interact');
@@ -97,18 +99,18 @@ async function sit(id: string, n = 0, from?: [number, number]): Promise<unknown>
 async function press(action: 'interact' | 'reload', seconds = 0.1): Promise<void> {
   const input = use('input');
   input.inject('playground', { actions: { [action]: true } });
-  await run(seconds);
+  await run(seconds, 0);
   input.inject('playground', null);
-  await run(0.1);
+  await run(0.1, 0);
 }
 
 /** Pushes the stick forward, as somebody does who has had enough. Reports how far the player gets. */
 async function stand(): Promise<unknown> {
   const player = use('player'), input = use('input'), { x, z } = player.position;
   input.inject('playground', { axes: { 'move-y': 1 } });
-  await run(1.8);
+  await run(1.8, 0);
   input.inject('playground', null);
-  await run(0.2);
+  await run(0.2, 0);
   const p = player.position;
   return { mode: player.mode, moved: Number(Math.hypot(p.x - x, p.z - z).toFixed(2)), y: Number(p.y.toFixed(2)) };
 }

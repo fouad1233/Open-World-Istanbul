@@ -80,7 +80,7 @@
   max-height: calc(100% - 2em);
   overflow: auto;
   padding: 1.25em 1.3em 1.1em;
-  background: rgb(12 18 25 / .92);
+  background: rgb(12 18 25 / .97);
   animation: ui-rise .2s var(--ui-ease);
 }
 .ix-dialog-name { color: var(--ui-accent); font-size: 1.02em; margin-bottom: .3em; }
