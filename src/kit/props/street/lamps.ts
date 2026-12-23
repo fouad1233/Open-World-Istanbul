@@ -97,7 +97,7 @@ function castPost(b: ModelBuilderApi, h: number, color: string): void {
   b.mat('iron-black', color);
   const plain: Vec2[] = [[0.2, 0], [0.12, 0.3], [0.07, 0.9], [0.04, h]];
   const full: Vec2[] = [[0.24, 0], [0.24, 0.1], [0.19, 0.14], [0.17, 0.42], [0.2, 0.46], [0.2, 0.52], [0.12, 0.6], [0.1, 1.02], [0.13, 1.06], [0.13, 1.12], [0.068, 1.2], [0.056, h * 0.62], [0.085, h * 0.62 + 0.03], [0.085, h * 0.62 + 0.08], [0.052, h * 0.62 + 0.12], [0.042, h - 0.12], [0.075, h - 0.08], [0.075, h - 0.03], [0.045, h]];
-  b.lathe(b.detail ? full : plain, { segments: b.detail ? 14 : 6, caps: false });
+  b.lathe(b.detail ? full : plain, { segments: b.detail ? 12 : 6, caps: false });
   if (b.detail) b.ring(8, 0.105, (c) => c.box(0.022, 0.42, 0.03, { y: 0.6, skip: 'tb' }));
   b.collideCylinder(0.2, h);
 }
