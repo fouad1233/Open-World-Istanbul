@@ -38,6 +38,7 @@ hull(b, form, { side: 'wood-painted#f0ece0', bottom: '#7c2b22', stripe: { paint:
 bulwark(b, form, { deck: (z) => form.sheer(z) - .4 });          // inner side and cap rail
 deck(b, form, { y: (z) => form.sheer(z) - .4, holes: [{ x: 0, z: 1, w: 1, d: 2 }] });
 strake(b, form, { below: .05, radius: .04 });                   // rubbing strake
+stemPost(b, form, { r: .05, rise: .15 });                       // wooden stem that follows the bow
 hullColliders(b, form, (z) => form.sheer(z) - .4);              // convex pieces, people stand on top
 railing(b, form.edge({ inset: .1, from: -3, to: 3 }), { collide: true });   // right side; mirrored(path) = left
 ```
