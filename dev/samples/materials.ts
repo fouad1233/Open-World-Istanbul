@@ -20,6 +20,6 @@ function wall(ids: readonly string[], columns: number) {
 const names = (test: (id: string, index: number) => boolean): string[] => MATERIALS.filter((m) => test(m.id, m.index)).map((m) => m.id);
 const pages = Array.from({ length: Math.ceil(MATERIALS.length / 15) }, (_, p) => wall(names((_id, i) => Math.floor(i / 15) === p), 5));
 
-/** Everything at once; `--export page0` ... `page7` show fifteen at a time. */
+/** Everything at once; `--export page0` ... `page6` show fifteen at a time. */
 export default wall(names(() => true), 14);
-export const [page0, page1, page2, page3, page4, page5, page6, page7] = pages;
+export const [page0, page1, page2, page3, page4, page5, page6] = pages;

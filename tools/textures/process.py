@@ -63,14 +63,18 @@ def tintable(color: np.ndarray, chroma: float, contrast: float, flatten: float) 
 
 
 def make_layer(maps: Layer, *, neutral: bool = True, chroma: float = 0.6, contrast: float = 1, flatten: float = 0.5,
-               bump: float = 1, rough: float = 0.9, rough_contrast: float = 1, ao: float = 1) -> Layer:
+               bump: float = 1, rough: float = 0.9, rough_contrast: float = 1, ao: float = 1, relief: float = 0) -> Layer:
     """
     `neutral`: tintable (mean albedo 1), otherwise the colours of the picture stay.
     `flatten` removes blotches larger than a seventh of the tile; they are what betrays the repetition.
+    `relief` levels the height and adds normals from it, for scans whose joints are too shallow to see.
     """
     m = {k: fit(v) for k, v in maps.items()}
     height = stretch(m['height']) if 'height' in m else np.full((SIZE, SIZE), 0.5, np.float32)
     normal = (m['normal'][..., :2] * 2 - 1) if 'normal' in m else normal_from_height(height, 6)
+    if relief:
+        height = stretch(height - blur(height, SIZE / 24))
+        normal = normal + normal_from_height(height, relief)
     normal = normal - normal.mean((0, 1))
     r = m.get('rough', np.ones((SIZE, SIZE), np.float32))
     shade = m['ao'] if 'ao' in m else occlusion(height, 0.8)

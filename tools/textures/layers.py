@@ -33,7 +33,7 @@ RECIPES: dict[str, Recipe] = {
     'plaster': photo('acg:Plaster002', 'painted lime plaster', flatten=0.7),
     'plaster-worn': photo('acg:PaintedPlaster015', 'old plaster with chipped paint', chroma=0.8, flatten=0.5),
     'concrete': photo('acg:Concrete034', 'smooth cast concrete', flatten=0.6),
-    'limestone': photo('ph:sandstone_blocks_08', 'dressed ashlar with fine joints', contrast=1.7, flatten=0.4),
+    'limestone': photo('ph:sandstone_blocks_08', 'dressed ashlar with fine joints', contrast=1.9, flatten=0.4, relief=5, ao=1.6),
     'ashlar-rough': photo('ph:large_sandstone_blocks_01', 'weathered city-wall ashlar', flatten=0.7),
     'marble': photo('acg:Marble012', 'white marble with grey veins', chroma=0.4, flatten=0.3),
     'brick-red': photo('acg:Bricks101', 'regular brick, light joints', chroma=0.9),
