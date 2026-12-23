@@ -58,6 +58,8 @@ for (const f of code.filter((x) => x.startsWith('src/') && x.endsWith('.ts'))) {
     const target = unit(/\.\w+$/.test(to) ? to : `${to}/index.ts`);
     if (target === own || own === 'src') continue;
     const allowed = ALLOWED[own] ?? ['src/contracts', 'src/core', 'src/kit'];
+    // World definitions are plain data, open to everyone.
+    if (/^worlds\/.*\.json$/.test(to)) continue;
     if (!allowed.includes(target)) say(errors, f, `may not import ${target} (${spec}); use a service or an event`);
   }
   const lines = text.split('\n').length;
