@@ -110,9 +110,9 @@
   border: 1px solid var(--ui-line);
   border-radius: .3em;
 }
-.ui-layer .ix-option:focus { color: var(--ui-ink); background: var(--ui-text); outline: none; }
-.ix-option:focus .ix-option-number { color: var(--ui-ink); border-color: rgb(12 18 25 / .35); }
-.ix-option:active { background: var(--ui-accent) !important; }
+#ui:not([data-device='touch']) .ix-option:focus { color: var(--ui-ink); background: var(--ui-text); outline: none; }
+#ui:not([data-device='touch']) .ix-option:focus .ix-option-number { color: var(--ui-ink); border-color: rgb(12 18 25 / .35); }
+.ui-layer .ix-option:active { color: var(--ui-on-accent); background: var(--ui-accent) !important; outline: none; }
 .ix-option:disabled { opacity: .42; cursor: default; }
 
 #ui:not([data-device='keyboard']) .ix-option-number { display: none; }

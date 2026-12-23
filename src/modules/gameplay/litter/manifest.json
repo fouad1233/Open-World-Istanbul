@@ -1,0 +1,11 @@
+{
+  "id": "litter",
+  "layer": "gameplay",
+  "title": { "tr": "Yerdekiler ve çöp", "en": "Dropped things and litter" },
+  "summary": "Things that fall, rest and can be picked up; throwing with an arc; bins, tidy people and scolding ones, street cleaners, rubbish bags in the evening, simit for the gulls.",
+  "provides": ["worldItems"],
+  "requires": ["interaction", "spots", "player"],
+  "optional": ["dialog", "physics", "world", "water", "render", "inventory", "economy", "combat", "input", "camera", "characters", "npcs", "animals", "entities", "environment", "vfx", "audio", "ui"],
+  "emits": ["litter:thrown", "litter:picked", "ui:toast", "ui:help"],
+  "listens": ["litter:thrown", "entity:died", "inventory:changed"]
+}
