@@ -17,6 +17,7 @@ flowchart LR
 | `near.ts` | One detailed vehicle. Its geometry is shared until it is damaged; then positions and normals become its own |
 | `far.ts` | Instanced copies with paint colour and lamp state per copy |
 | `lamp-material.ts` | Lamps are a mesh of their own; attribute `kind` picks the state, no material per car |
+| `riding-lamps.ts` | Carries lamps along that sit on a handlebar or a boot lid |
 | `beams.ts` | Registers lamps with `lights`: halo for all, real light for the nearest |
 | `dents.ts` | Pure vertex work, tested in Node |
 | `debris.ts`, `fumes.ts` | Loose parts as physics bodies; emitters of `vfx` |

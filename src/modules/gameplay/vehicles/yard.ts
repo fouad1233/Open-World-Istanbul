@@ -46,7 +46,10 @@ export const MOTO: VehicleDef = {
   },
   seats: [{ id: 'driver', role: 'driver', position: [0, 0.8, 0.1], entry: [-0.8, 0, 0], pose: 'sit-drive' }],
   sound: { engine: 'moto', horn: 'car' },
-  build: (b) => void b.mat('paint').box(0.4, 0.6, 2, { y: 0.3 }),
+  build: (b) => {
+    b.mat('paint').box(0.4, 0.6, 2, { y: 0.3 });
+    b.at({ y: 0.9, z: -0.6, rx: 0.4 }, (c) => c.node('steering', [0, 0, 0], (n) => n.mat('steel').box(0.7, 0.05, 0.05).mat('headlight').box(0.2, 0.2, 0.05, { y: -0.1, z: -0.2 })));
+  },
 };
 
 const defs: Record<string, VehicleDef> = {

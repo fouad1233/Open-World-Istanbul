@@ -9,6 +9,7 @@ import type { Dent } from '../crashes.ts';
 import { glassOf, restMatrices } from '../model-parts.ts';
 import { bend, blacken, blowOf, type Blow } from './dents.ts';
 import { lampGeometry, lampMaterial, lampState, type LampState } from './lamp-material.ts';
+import { RidingLamps } from './riding-lamps.ts';
 
 /** Turns of the steering wheel for one turn of the front wheels. */
 const STEERING_RATIO = 13;
@@ -17,7 +18,7 @@ const PEDAL_RATIO = 0.4;
 /** A burnt-out vehicle lies this much lower: its springs and tyres are gone. */
 const SUNK = 0.2;
 
-interface Wheel { node: Object3D; y: number; steers: boolean; spin: number }
+interface Wheel { node: Object3D; /** Its place in `def.wheels`. */ at: number; y: number; steers: boolean; spin: number }
 
 /** A mesh whose vertices are its own because they were bent. */
 interface Bent { mesh: Mesh; shared: BufferGeometry; own: BufferGeometry; frames: readonly Mat[] | undefined }
@@ -29,10 +30,13 @@ export class NearView {
   readonly #model: VehicleModel;
   readonly #wheels: Wheel[] = [];
   readonly #steering: Object3D | undefined;
+  /** The first wheel that steers. */
+  readonly #steered: number;
   /** Pedals of a bicycle; they stand still while it rolls. */
   readonly #crank: Object3D | undefined;
   readonly #rest = new Map<string, { x: number; y: number; z: number }>();
   readonly #lampMesh: Mesh | null = null;
+  readonly #riding: RidingLamps | null = null;
   readonly #bent: Bent[] = [];
   readonly #hidden = new Set<Object3D>();
   #frames: Map<string, Mat> | null = null;
@@ -41,13 +45,14 @@ export class NearView {
     this.#v = v;
     this.#model = model;
     const own = 'gears' in v.def.physics;
+    this.#steered = v.def.wheels.findIndex((w) => w.steer);
     if (own) {
-      for (const w of v.def.wheels) {
+      for (const [at, w] of v.def.wheels.entries()) {
         const node = v.model.node(w.node);
         if (!node) continue;
         node.rotation.order = 'YXZ';
         // The front wheel of a two-wheeler hangs in the fork and turns with it.
-        this.#wheels.push({ node, y: node.position.y, steers: w.steer && node.parent?.name !== 'steering', spin: 0 });
+        this.#wheels.push({ node, at, y: node.position.y, steers: w.steer && node.parent?.name !== 'steering', spin: 0 });
       }
       this.#steering = v.model.node('steering');
       this.#crank = v.model.node('crank');
@@ -63,15 +68,19 @@ export class NearView {
       mesh.matrixAutoUpdate = false;
       v.model.root.add(mesh);
       this.#lampMesh = mesh;
+      if (model.lampParts.length) {
+        const own = new BufferAttribute(model.lampMesh.positions.slice(), 3);
+        mesh.geometry.setAttribute('position', own);
+        this.#riding = new RidingLamps(model, v.model.root, (name) => v.model.node(name), this.#restFrames(), own);
+      }
     }
   }
 
   /** Wheels, steering wheel and doors. `across` and `surge` = acceleration in the frame of the vehicle. */
   update(dt: number, across: number, surge: number): void {
     const v = this.#v, states = v.wheels, wrecked = v.wreck >= 0;
-    let steer = 0;
-    for (let i = 0; i < this.#wheels.length; i++) {
-      const w = this.#wheels[i]!, s = states?.[i], def = v.def.wheels[i]!;
+    for (const w of this.#wheels) {
+      const s = states?.[w.at], def = v.def.wheels[w.at]!;
       if (s) {
         w.spin = s.spin;
         w.node.position.y = w.y + s.lift;
@@ -79,16 +88,16 @@ export class NearView {
         w.spin += v.motion.rolled / def.radius;
         w.node.position.y = w.y + (wrecked ? SUNK : 0);
       }
-      const turn = s ? s.steer : def.steer ? v.motion.steer : 0;
-      if (def.steer) steer = turn;
-      w.node.rotation.set(-w.spin % (Math.PI * 2), w.steers ? turn : 0, 0);
+      w.node.rotation.set(-w.spin % (Math.PI * 2), w.steers ? (s ? s.steer : v.motion.steer) : 0, 0);
     }
+    const front = this.#steered, steer = front < 0 ? 0 : (states?.[front]?.steer ?? v.motion.steer);
     if (this.#crank && (v.mode === 'kinematic' || v.controls.throttle > 0.05)) this.#crank.rotation.x -= ((v.speed * dt) / v.def.wheels.at(-1)!.radius) * PEDAL_RATIO;
     if (this.#steering) {
       if (twoWheeled(v.def)) this.#steering.rotation.y = steer;
       else this.#steering.rotation.z = steer * STEERING_RATIO;
     }
     v.doors.update(dt, across, surge, this.#move);
+    this.#riding?.update();
   }
 
   readonly #move = (part: string, angle: number): void => {
@@ -172,10 +181,14 @@ export class NearView {
     this.#bent.length = 0;
   }
 
+  #restFrames(): Map<string, Mat> {
+    return (this.#frames ??= restMatrices(this.#model.data.nodes));
+  }
+
   /** Copies of the geometries, made at the first damage. Glass stays shared: it breaks as a whole. */
   #own(): readonly Bent[] {
     if (this.#bent.length) return this.#bent;
-    const frames = (this.#frames ??= restMatrices(this.#model.data.nodes)), glass = classMaterial('glass');
+    const frames = this.#restFrames(), glass = classMaterial('glass');
     this.#v.model.root.traverse((o) => {
       const mesh = o as SkinnedMesh;
       if (!mesh.isMesh || mesh === this.#lampMesh || mesh.material === glass || (mesh as { isInstancedMesh?: boolean }).isInstancedMesh) return;

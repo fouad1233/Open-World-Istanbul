@@ -128,6 +128,8 @@ export interface VehicleModel {
   data: ModelData;
   /** Everything that glows, in the frame of the model; `materials` holds the number of the lamp kind. */
   lampMesh: MeshData | null;
+  /** Vertices of `lampMesh` that sit on a moving part (`steering`, `boot`): from, and up to but not including `to`. */
+  lampParts: Array<{ node: string; from: number; to: number }>;
   lamps: LampSpot[];
 }
 

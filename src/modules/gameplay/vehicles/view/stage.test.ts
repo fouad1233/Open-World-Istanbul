@@ -92,6 +92,19 @@ describe('stage', () => {
     expect(a.x).toBeGreaterThan(0);
   });
 
+  it('the headlamp of a motorcycle turns with the handlebar', async () => {
+    const moto = await yard.vehicles.spawn('moto', { position: [5, 0, 0], yaw: 0 });
+    yard.run(0.2);
+    const lamps = (): Mesh => drawn(moto.model.root).find((m) => m.name === 'lamps')!, straight = points(lamps());
+    const middle = (p: Float32Array): number => p.reduce((n, x, i) => (i % 3 ? n : n + x), 0) / (p.length / 3);
+    expect(middle(straight)).toBeCloseTo(0, 2);
+    yard.vehicles.enter(yard.person('npc'), moto, 'driver');
+    moto.controls.steer = 1;
+    yard.run(1);
+    // To the right.
+    expect(middle(points(lamps()))).toBeGreaterThan(0.03);
+  });
+
   it('gives everything back', () => {
     yard.vehicles.despawn(v);
     yard.run(0.1);

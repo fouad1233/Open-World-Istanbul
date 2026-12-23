@@ -44,13 +44,13 @@ const ID = { head: material('headlight').index, tail: material('taillight').inde
 interface Heap { kind: LampKind; weight: number; at: [number, number, number]; min: [number, number, number]; max: [number, number, number] }
 
 /** Moves all triangles that glow into one mesh of their own and notes where the lamps are. */
-function takeLamps(data: ModelData, rest: ReadonlyMap<string, Mat>, rules: LampRules): { lampMesh: MeshData | null; lamps: LampSpot[] } {
+function takeLamps(data: ModelData, rest: ReadonlyMap<string, Mat>, rules: LampRules): Omit<VehicleModel, 'data'> {
   const out = { positions: [] as number[], normals: [] as number[], colors: [] as number[], materials: [] as number[], indices: [] as number[] };
-  const heaps = new Map<string, Heap>();
+  const heaps = new Map<string, Heap>(), lampParts: VehicleModel['lampParts'] = [];
   for (const node of data.nodes) {
     const mesh = node.meshes.solid;
     if (!mesh) continue;
-    const m = rest.get(node.name)!, nm = normalMatrix(m), keep: number[] = [], moved = new Map<string, number>();
+    const m = rest.get(node.name)!, nm = normalMatrix(m), keep: number[] = [], moved = new Map<string, number>(), from = out.materials.length;
     const { indices: ix, positions: p, normals: n, colors: c, materials: ids } = mesh;
     for (let i = 0; i < ix.length; i += 3) {
       const id = ids[ix[i]!]!;
@@ -81,6 +81,7 @@ function takeLamps(data: ModelData, rest: ReadonlyMap<string, Mat>, rules: LampR
       gather(heaps, kind, corners, mid);
     }
     if (keep.length === ix.length) continue;
+    if (node.name !== 'root') lampParts.push({ node: node.name, from, to: out.materials.length });
     if (keep.length) node.meshes.solid = compact({ ...mesh, indices: Uint32Array.from(keep) });
     else delete node.meshes.solid;
   }
@@ -88,9 +89,10 @@ function takeLamps(data: ModelData, rest: ReadonlyMap<string, Mat>, rules: LampR
     kind: h.kind, position: h.at, facing: h.kind === 'head' || (h.at[2] < 0 && h.kind !== 'tail' && h.kind !== 'reverse') ? -1 : 1,
     size: Math.min(0.5, Math.max(0.08, Math.hypot(h.max[0] - h.min[0], h.max[1] - h.min[1]))),
   }));
-  if (!out.indices.length) return { lampMesh: null, lamps };
+  if (!out.indices.length) return { lampMesh: null, lamps, lampParts };
   return {
     lamps,
+    lampParts,
     lampMesh: {
       positions: Float32Array.from(out.positions), normals: Float32Array.from(out.normals), uvs: new Float32Array((out.positions.length / 3) * 2),
       colors: Uint8Array.from(out.colors), materials: Float32Array.from(out.materials), indices: Uint32Array.from(out.indices),
