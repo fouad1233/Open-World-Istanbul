@@ -1,27 +1,14 @@
-import type { InteriorScene, InteriorView } from '@contracts/ext/interiors.ts';
+import type { InteriorPainting, InteriorScene, InteriorView } from '@contracts/ext/interiors.ts';
 import { SeededRng } from '@core/math/index.ts';
 import { bridge, degrees, elevation, galataTower, GREENS, LEAD, maidensTower, mosque, ROOFS, skyscraper, slope, WALLS, WHITE, type Eye } from './city-parts.ts';
 import { hex, hills, shadeOf, Strip, wave, type Rgb } from './strip.ts';
-
-/**
- * `far`: degrees around the direction of the windows, so far away that it does not move when the player walks.
- * `near`: degrees as well, but on a cylinder `radius` metres around the room, or metres on the wall across the street:
- * it slides behind the window frame as real roofs do.
- */
-export interface Panorama {
-  far: Strip;
-  near: Strip | null;
-  nearShape: { cylinder: number } | { plane: number } | null;
-  /** What lies between: waves or a carpet of streets. */
-  ground: 'water' | 'city';
-}
 
 const FAR = { width: 4096, height: 512, left: -100, right: 100, bottom: -7, top: 13 };
 
 /** Angle from the direction the windows look to. */
 const turn = (compass: number, heading: number): number => ((compass - heading + 540) % 360) - 180;
 
-export function paintPanorama(view: InteriorView, seed: number): Panorama | null {
+export function paintPanorama(view: InteriorView, seed: number): InteriorPainting | null {
   return view.scene === 'none' ? null : SCENES[view.scene](view, new SeededRng(`${view.scene}/${seed}`));
 }
 
@@ -33,7 +20,7 @@ function backdrop(s: Strip, eye: Eye, km: number, top: (u: number) => number, to
 /** Hills run out into the sea at the ends of a shore. */
 const taper = (u: number, from: number, to: number): number => Math.sqrt(Math.max(0, Math.min(1, (u - from) / 14, (to - u) / 14)));
 
-const SCENES: Record<Exclude<InteriorScene, 'none'>, (view: InteriorView, rng: SeededRng) => Panorama> = {
+const SCENES: Record<Exclude<InteriorScene, 'none'>, (view: InteriorView, rng: SeededRng) => InteriorPainting> = {
   /** From the hill of Cihangir: Üsküdar, Maiden's Tower, the first bridge, the old city and the open sea. */
   bosphorus({ height, headingDeg }) {
     const eye: Eye = { height, stretch: 1.7 }, s = new Strip(FAR), at = (c: number): number => turn(c, headingDeg);

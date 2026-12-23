@@ -1,8 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { DISHES, dishOf, missing, takeIngredients } from './dishes.ts';
+import type { ItemDef } from '@contracts';
+import { dishesOf, takeOne } from './dishes.ts';
 import { coldHob, heat, heatWhileAway, quality, secondsLeft, stage, type Hob } from './heat.ts';
-import { addRubbish, catchUp, newHome, readHome } from './home-state.ts';
+import { addRubbish, catchUp, forgetUnknown, newHome, readHome } from './home-state.ts';
 import { drawTea, emptyTeapot, fillTeapot, GLASSES, pourGlass, teaStage } from './tea.ts';
+
+const item = (id: string, kind: ItemDef['kind'], cooksInto?: ItemDef['cooksInto']): [string, ItemDef] => [id, { id, kind, icon: id, price: 1, name: { tr: id, en: id }, cooksInto }];
+/** The shapes the item packs use: oven, stove, a chain of two steps, and something nobody has drawn. */
+const DISHES = dishesOf(new Map([
+  item('borek-tray', 'ingredient', { item: 'borek', seconds: 24, on: 'oven' }), item('borek', 'food'), item('chicken-raw', 'ingredient', { item: 'roast-chicken', seconds: 28, on: 'oven' }), item('roast-chicken', 'food'),
+  item('aubergines', 'ingredient', { item: 'karniyarik-raw', seconds: 12, on: 'stove' }), item('karniyarik-raw', 'ingredient', { item: 'karniyarik', seconds: 18, on: 'oven' }), item('karniyarik', 'food'),
+  item('toast-raw', 'ingredient', { item: 'toast', seconds: 8, on: 'stove' }), item('toast', 'food'), item('odd', 'ingredient', { item: 'odder', seconds: 20, on: 'oven' }), item('odder', 'food'), item('lost', 'ingredient', { item: 'nothing', seconds: 5, on: 'oven' }),
+]));
+const dishOf = (id: string) => DISHES.get(id)!;
 
 const cook = (id: string, set: number, seconds: number): Hob => {
   const hob = { ...coldHob(), dish: id, on: true, set };
@@ -11,7 +21,7 @@ const cook = (id: string, set: number, seconds: number): Hob => {
 };
 
 describe('oven', () => {
-  it.each(DISHES.map((d) => [d.id, d] as const))('%s is good at its ideal temperature after the promised time', (id, dish) => {
+  it.each([...DISHES])('%s is good at its ideal temperature after the promised time', (id, dish) => {
     const time = secondsLeft({ ...coldHob(), dish: id, on: true, set: dish.ideal }, dish);
     expect(time).toBeLessThan(75);
     const hob = cook(id, dish.ideal, time + 1);
@@ -20,9 +30,9 @@ describe('oven', () => {
   });
 
   it('goes through all stages and burns when forgotten', () => {
-    const hob = { ...coldHob(), dish: 'su-boregi', on: true, set: 190 }, seen = [stage(hob)];
+    const hob = { ...coldHob(), dish: 'borek-tray', on: true, set: 190 }, seen = [stage(hob)];
     for (let t = 0; t < 120; t++) {
-      heat(hob, dishOf('su-boregi'), 1);
+      heat(hob, dishOf('borek-tray'), 1);
       if (stage(hob) !== seen.at(-1)) seen.push(stage(hob));
     }
     expect(seen).toEqual(['raw', 'cooking', 'ready', 'over', 'burnt']);
@@ -30,20 +40,20 @@ describe('oven', () => {
   });
 
   it('gives time to answer the bell', () => {
-    const dish = dishOf('un-kurabiyesi')!, hob = cook(dish.id, dish.ideal, 0);
+    const dish = dishOf('toast-raw'), hob = cook(dish.id, dish.ideal, 0);
     const ready = secondsLeft(hob, dish);
-    heat(hob, dish, ready + 8);
+    heat(hob, dish, ready + 5);
     expect(stage(hob)).toBe('ready');
   });
 
   it('too hot: burnt outside, raw inside', () => {
-    const hob = cook('karniyarik', 280, 38);
+    const hob = cook('karniyarik-raw', 280, 21);
     expect(hob.done).toBeLessThan(1.35);
     expect(stage(hob)).toBe('burnt');
   });
 
   it('too cool: takes much longer and stays pale', () => {
-    const dish = dishOf('firin-levrek')!;
+    const dish = dishOf('chicken-raw');
     const slow = secondsLeft({ ...coldHob(), dish: dish.id, on: true, set: 150 }, dish), right = secondsLeft({ ...coldHob(), dish: dish.id, on: true, set: 210 }, dish);
     expect(slow).toBeGreaterThan(right * 1.6);
     const pale = cook(dish.id, 150, slow);
@@ -62,36 +72,33 @@ describe('oven', () => {
   });
 
   it('does not depend on the frame rate', () => {
-    const a = cook('su-boregi', 190, 30), b = { ...coldHob(), dish: 'su-boregi', on: true, set: 190 };
-    for (let i = 0; i < 30 * 60; i++) heat(b, dishOf('su-boregi'), 1 / 60);
+    const a = cook('borek-tray', 190, 18), b = { ...coldHob(), dish: 'borek-tray', on: true, set: 190 };
+    for (let i = 0; i < 18 * 60; i++) heat(b, dishOf('borek-tray'), 1 / 60);
     expect(b.done).toBeCloseTo(a.done, 1);
   });
 
   it('is burnt and off after a long absence', () => {
-    const hob = cook('su-boregi', 190, 5);
-    heatWhileAway(hob, dishOf('su-boregi'), 5000);
+    const hob = cook('borek-tray', 190, 5);
+    heatWhileAway(hob, dishOf('borek-tray'), 5000);
     expect(stage(hob)).toBe('burnt');
     expect(hob.on).toBe(false);
   });
 });
 
 describe('ingredients', () => {
-  const bag = (items: Record<string, number>) => ({ items, count: (id: string) => items[id] ?? 0, remove: (id: string, n = 1) => (items[id]! -= n) });
-  const menemen = dishOf('menemen')!;
-
-  it('takes from the fridge first, then from the bag', () => {
-    const fridge = { tomato: 1, pepper: 2, egg: 6 }, b = bag({ tomato: 3, egg: 1 });
-    expect(takeIngredients(menemen, fridge, b)).toBe(true);
-    expect(fridge).toEqual({ egg: 4 });
-    expect(b.items).toEqual({ tomato: 2, egg: 1 });
+  it('knows the pans of the item packs, half-way steps and dishes nobody has drawn', () => {
+    expect([...DISHES.keys()]).toEqual(['borek-tray', 'chicken-raw', 'aubergines', 'karniyarik-raw', 'toast-raw', 'odd']);
+    expect(dishOf('aubergines')).toMatchObject({ makes: 'karniyarik-raw', servings: 0 });
+    expect(dishOf('odd')).toMatchObject({ look: 'cake', servings: 2 });
   });
 
-  it('changes nothing when something is missing', () => {
-    const fridge = { tomato: 2, egg: 2 }, b = bag({ pepper: 1 });
-    expect(missing(menemen, (id) => (fridge as Record<string, number>)[id] ?? 0, b.count)).toEqual([['pepper', 1]]);
-    expect(takeIngredients(menemen, fridge, b)).toBe(false);
-    expect(fridge).toEqual({ tomato: 2, egg: 2 });
-    expect(b.items).toEqual({ pepper: 1 });
+  it('takes from the fridge first, then from the bag', () => {
+    const fridge = { rice: 1 }, items: Record<string, number> = { rice: 1 }, bag = { count: (id: string) => items[id] ?? 0, remove: (id: string, n = 1) => (items[id]! -= n) };
+    expect(takeOne('rice', fridge, bag)).toBe(true);
+    expect([fridge, items]).toEqual([{}, { rice: 1 }]);
+    expect(takeOne('rice', fridge, bag)).toBe(true);
+    expect(takeOne('rice', fridge, bag)).toBe(false);
+    expect(items).toEqual({ rice: 0 });
   });
 });
 
@@ -123,21 +130,22 @@ describe('tea', () => {
 describe('state of a home', () => {
   it('survives saving and continues where the time went', () => {
     const home = newHome({ egg: 6 });
-    Object.assign(home.oven, { dish: 'su-boregi', on: true, set: 190 });
+    Object.assign(home.oven, { dish: 'borek-tray', on: true, set: 190 });
     home.leftAt = 100;
     const loaded = readHome(JSON.parse(JSON.stringify(home)) as Record<string, unknown>);
     expect(loaded).toEqual(home);
-    catchUp(loaded, 130);
+    catchUp(loaded, DISHES, 117);
     expect(stage(loaded.oven)).toBe('cooking');
     expect(loaded.leftAt).toBe(-1);
-    loaded.leftAt = 130;
-    catchUp(loaded, 4000);
+    loaded.leftAt = 117;
+    catchUp(loaded, DISHES, 4000);
     expect(stage(loaded.oven)).toBe('burnt');
   });
 
   it('starts fresh from an empty or broken save', () => {
     expect(readHome({}, { milk: 1 }).fridge).toEqual({ milk: 1 });
     const odd = readHome({ version: 1, fridge: { egg: 2 }, oven: { dish: 'no-such-dish', temp: 50 }, tea: 7 });
+    forgetUnknown(odd, DISHES);
     expect(odd.fridge).toEqual({ egg: 2 });
     expect(odd.oven).toMatchObject({ dish: null, temp: 50, set: 180 });
     expect(odd.tea).toEqual(emptyTeapot());

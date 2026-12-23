@@ -28,6 +28,8 @@ const nothing: Draw = () => {};
 export const SHAPES: Readonly<Record<string, Draw>> = {
   door, cooker, fridge, sink, bin, shower, basin, toilet, wardrobe, television, radio, cat, 'balcony-door': balconyDoor,
   'lamp-ceiling': ceilingLamp, 'lamp-floor': floorLamp, 'lamp-table': tableLamp, 'lamp-wall': wallLamp, switch: switchPlate,
+  /** Workbench of a garage. */
+  garage: nothing,
   /** Light only: fire in a stove, a strip under a shelf. */
   'lamp-bare': nothing, daylight: nothing, table: nothing, bed: nothing, seat: nothing, lean: nothing, tub: nothing, mirror: nothing,
 };

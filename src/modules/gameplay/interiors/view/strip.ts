@@ -1,23 +1,16 @@
 import type { Vec2 } from '@contracts';
+import type { PaintedStrip } from '@contracts/ext/interiors.ts';
 import { hash2 } from '@core/math/index.ts';
 
 export type Rgb = readonly [number, number, number];
 
-export interface StripFrame {
-  width: number;
-  height: number;
-  /** Ranges in the units of the scene: degrees for a panorama, metres for a wall across the street. */
-  left: number;
-  right: number;
-  bottom: number;
-  top: number;
-}
+export type StripFrame = PaintedStrip['frame'];
 
 /**
  * A painting made of numbers: no canvas, so it can be painted in a worker and looked at in a test. Two images of the same
  * size: `color` = RGB as in daylight, A = something is there; `info` = R lit window, G distance (0..1 of 12 km), B lamp colour.
  */
-export class Strip {
+export class Strip implements PaintedStrip {
   readonly frame: StripFrame;
   readonly color: Uint8Array;
   readonly info: Uint8Array;

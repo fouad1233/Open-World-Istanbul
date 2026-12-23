@@ -3,9 +3,49 @@
   "layer": "gameplay",
   "title": { "tr": "Evler ve odalar", "en": "Homes and rooms" },
   "summary": "Rooms behind doors: fade, light, view from the window, working kitchen, bathroom, wardrobe and garage; every room keeps its state.",
-  "provides": ["interiors"],
-  "requires": ["render"],
-  "optional": ["jobs", "physics", "world", "player", "camera", "input", "interaction", "spots", "dialog", "inventory", "economy", "environment", "lights", "vfx", "audio", "radio", "npcs", "vehicles", "save", "ui", "map", "roads"],
-  "emits": ["interior:entered", "interior:left", "ui:toast", "ui:help", "home:washed", "home:slept", "home:cooked", "home:ate"],
-  "listens": ["kernel:ready", "world:tile", "save:loaded"]
+  "provides": [
+    "interiors"
+  ],
+  "requires": [
+    "render"
+  ],
+  "optional": [
+    "jobs",
+    "physics",
+    "world",
+    "player",
+    "camera",
+    "input",
+    "interaction",
+    "spots",
+    "dialog",
+    "inventory",
+    "economy",
+    "environment",
+    "lights",
+    "vfx",
+    "audio",
+    "radio",
+    "npcs",
+    "vehicles",
+    "save",
+    "ui",
+    "map",
+    "roads"
+  ],
+  "emits": [
+    "interior:entered",
+    "interior:left",
+    "ui:toast",
+    "ui:help",
+    "home:washed",
+    "home:slept",
+    "home:cooked",
+    "home:ate"
+  ],
+  "listens": [
+    "kernel:ready",
+    "save:loaded"
+  ],
+  "order": 200
 }

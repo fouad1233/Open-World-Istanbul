@@ -1,16 +1,14 @@
 import { BackSide, BoxGeometry, DataTexture, LinearFilter, LinearMipmapLinearFilter, Mesh, NodeMaterial, SRGBColorSpace, Vector3, type Node, type Texture } from 'three/webgpu';
 import { atan, cameraPosition, dot, exp, float, Fn, fract, If, mix, normalize, positionWorld, reflect, sin, smoothstep, step, texture, uniform, vec2, vec3, vec4 } from 'three/tsl';
 import type { EnvironmentService } from '@contracts';
-import type { InteriorView } from '@contracts/ext/interiors.ts';
+import type { InteriorPainting, InteriorView, PaintedStrip } from '@contracts/ext/interiors.ts';
 import { globals } from '@kit/render/globals.ts';
-import type { Panorama } from './scenes.ts';
-import type { Strip, StripFrame } from './strip.ts';
 
 /** Half the edge of the box that carries the view. */
 const REACH = 60;
 const WARM = vec3(1, 0.62, 0.3), COOL = vec3(0.8, 0.9, 1), RED = vec3(1, 0.12, 0.1);
 
-function image(data: Uint8Array, { width, height }: StripFrame, colour: boolean): DataTexture {
+function image(data: Uint8Array, { width, height }: PaintedStrip['frame'], colour: boolean): DataTexture {
   const t = new DataTexture(data as Uint8Array<ArrayBuffer>, width, height);
   if (colour) t.colorSpace = SRGBColorSpace;
   t.magFilter = LinearFilter;
@@ -34,7 +32,7 @@ export class WindowView {
   readonly #textures: Texture[] = [];
   readonly #material = new NodeMaterial();
 
-  constructor(view: InteriorView, painting: Panorama, environment: EnvironmentService | undefined, centre: Vector3) {
+  constructor(view: InteriorView, painting: InteriorPainting, environment: EnvironmentService | undefined, centre: Vector3) {
     this.#centre.value.copy(centre);
     const m = this.#material;
     m.name = 'interiors / view';
@@ -62,7 +60,7 @@ export class WindowView {
     for (const t of this.#textures) t.dispose();
   }
 
-  #strip(s: Strip): { color(uv: Node<'vec2'>): Node<'vec4'>; info(uv: Node<'vec2'>): Node<'vec4'>; uv(u: Node<'float'>, v: Node<'float'>): Node<'vec2'>; inside(uv: Node<'vec2'>): Node<'float'> } {
+  #strip(s: PaintedStrip): { color(uv: Node<'vec2'>): Node<'vec4'>; info(uv: Node<'vec2'>): Node<'vec4'>; uv(u: Node<'float'>, v: Node<'float'>): Node<'vec2'>; inside(uv: Node<'vec2'>): Node<'float'> } {
     const { left, right, bottom, top } = s.frame, color = image(s.color, s.frame, true), info = image(s.info, s.frame, false);
     this.#textures.push(color, info);
     const inside = (uv: Node<'vec2'>): Node<'float'> => step(0.0005, uv.x).mul(step(uv.x, 0.9995)).mul(step(0.001, uv.y)).mul(step(uv.y, 0.999)) as Node<'float'>;
@@ -72,7 +70,7 @@ export class WindowView {
     };
   }
 
-  #paint(view: InteriorView, painting: Panorama, environment: EnvironmentService | undefined): Node {
+  #paint(view: InteriorView, painting: InteriorPainting, environment: EnvironmentService | undefined): Node {
     const far = this.#strip(painting.far), near = painting.near ? this.#strip(painting.near) : null, shape = painting.nearShape;
     const heading = (view.headingDeg * Math.PI) / 180, { night, sunColor, sunDirection, time } = globals;
     const ahead = vec3(Math.sin(heading), 0, -Math.cos(heading)), aside = vec3(Math.cos(heading), 0, Math.sin(heading));

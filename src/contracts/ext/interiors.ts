@@ -21,6 +21,24 @@ export interface InteriorView {
   headingDeg: number;
 }
 
+/** RGBA bytes, bottom row first. `color` = daylight, A = something is there; `info` = lit window, distance, lamp colour. */
+export interface PaintedStrip {
+  /** Ranges in degrees around the direction of the windows, or metres on a wall across the street. */
+  frame: { width: number; height: number; left: number; right: number; bottom: number; top: number };
+  color: Uint8Array;
+  info: Uint8Array;
+}
+
+export interface InteriorPainting {
+  /** So far away that it does not move when the player walks. */
+  far: PaintedStrip;
+  /** On a cylinder with this radius around the room, or on a plane this far in front of it: slides behind the window frame. */
+  near: PaintedStrip | null;
+  nearShape: { cylinder: number } | { plane: number } | null;
+  /** What lies between: waves or a carpet of streets. */
+  ground: 'water' | 'city';
+}
+
 declare module '../life.ts' {
   interface InteriorDef {
     view?: InteriorView;
@@ -60,5 +78,7 @@ declare module '../jobs.ts' {
   interface JobMap {
     /** Builds the geometry of one room. */
     'interiors/build': { in: { id: string; seed: number }; out: ModelData };
+    /** Paints what the windows show. */
+    'interiors/view': { in: { view: InteriorView; seed: number }; out: InteriorPainting | null };
   }
 }

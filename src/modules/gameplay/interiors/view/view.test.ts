@@ -9,7 +9,7 @@ it.each(WINDOWS)('%s: a skyline over the horizon, the same for the same seed', (
   const t = performance.now(), a = paintPanorama({ scene, height, headingDeg }, 1)!, b = paintPanorama({ scene, height, headingDeg }, 1)!;
   expect(Buffer.compare(a.far.color, b.far.color)).toBe(0);
   if (process.env.OWI_PAINT) console.log(scene, Math.round(performance.now() - t), 'ms for two paintings');
-  const { width, height: h } = a.far.frame, zero = Math.floor(a.far.y(scene === 'skyline' ? -2 : 0.2));
+  const { width, height: h } = a.far.frame, zero = Math.floor(((scene === 'skyline' ? -2 : 0.2) - a.far.frame.bottom) / (a.far.frame.top - a.far.frame.bottom) * a.far.frame.height);
   let covered = 0, lit = 0;
   for (let x = 0; x < width; x++) if (a.far.color[(zero * width + x) * 4 + 3]) covered++;
   for (let i = 0; i < width * h; i++) if (a.far.info[i * 4]! > 100) lit++;
