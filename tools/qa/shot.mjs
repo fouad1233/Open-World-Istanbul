@@ -92,6 +92,7 @@ async function picture(playwright) {
       else console.error(`[pageerror] ${text}`);
     });
     tab.on('response', async (r) => {
+      if (r.status() === 404 && r.url().startsWith(base)) console.error(`404 ${r.url().slice(base.length)}`);
       if (r.status() < 500 || !r.url().startsWith(base)) return;
       const why = `${r.url().slice(base.length)} does not compile: ${(await r.text().catch(() => '')).replace(/<[^>]+>|\\u001b\[\d+m/g, ' ').replace(/\s+/g, ' ').slice(0, 500)}`;
       // In the game a broken module is skipped; only a broken start file stops everything.
@@ -109,7 +110,11 @@ async function picture(playwright) {
     if (state.error) {
       failed = true;
       console.error(state.error);
-    } else if (state.done) console.log(JSON.stringify(state.done));
+    } else if (state.done) {
+      const broken = state.done.failed?.filter((f) => f.includes('dynamically imported module'));
+      if (broken?.length) throw new Unloadable(`modules without code: ${broken.map((f) => f.split(':')[0]).join(', ')}`);
+      console.log(JSON.stringify(state.done));
+    }
     const drawn = performance.now();
     // Without this the game keeps drawing slow software frames and the picture waits in line behind them.
     await tab.evaluate('window.owi?.halt?.()');
