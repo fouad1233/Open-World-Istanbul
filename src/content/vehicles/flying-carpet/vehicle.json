@@ -1,0 +1,28 @@
+{
+  "id": "flying-carpet",
+  "make": "Kapalıçarşı",
+  "model": "El Dokuması",
+  "kind": "helicopter",
+  "class": "fun",
+  "description": {
+    "tr": "Esnaf 'bu halı başka' demişti, ciddiymiş. Minderine kurul, çayını dökmeden Boğaz'ı geç.",
+    "en": "The shopkeeper said this rug was special, and he meant it. Settle on the cushion and cross the Bosphorus without spilling your tea."
+  },
+  "price": 0,
+  "traffic": 0,
+  "colors": [
+    "#a3241f",
+    "#1f3a6e",
+    "#1f6b52"
+  ],
+  "dimensions": {
+    "length": 3.7,
+    "width": 2.3,
+    "height": 0.55
+  },
+  "tags": [
+    "cheat",
+    "open",
+    "magic"
+  ]
+}
