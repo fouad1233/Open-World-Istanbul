@@ -51,13 +51,25 @@ export const fishers = (b: ModelBuilderApi): void => { sea(b, 24, 8, -4); k.quay
 export const bath = (b: ModelBuilderApi): void => { sea(b, 60, 34, -15); b.at(13, 0, 0, (c) => k.seaBath(c)).at(-14, 0, 0, (c) => k.bathingDeck(c)); };
 export const restaurant = (b: ModelBuilderApi): void => { sea(b, 60, 24, -11); b.at(12, 0, 0, (c) => k.pileRestaurant(c)).at(-12, 0, 0, (c) => k.pileRestaurant(c, { name: 'MARTI', floors: 2, trim: '#7a2f2a', parasols: true })); };
 
+/** A bit of shore as a player meets it: fish boats, stools, pier and promenade. */
+export function scene(b: ModelBuilderApi): void {
+  sea(b, 160, 90, -44);
+  k.quayWall(b, 52, { bollards: 7, tyres: 3.5, ladders: 0 });
+  b.mat('plaza-stone', '#b9b1a2').box(52, 0.3, 16, { z: 8.9, y: -0.3 });
+  b.at(8, -1.4, -2.7, (c) => k.fishSandwichBoat(c)).at(-6, -1.4, -2.7, (c) => k.fishSandwichBoat(c, { hull: '#17324f', roof: '#1f5a4c', cloth: '#1d3f63', name: 'DERYA BALIK EKMEK' }));
+  b.at(6, 0, 5, (c) => k.fishStools(c, { w: 12, d: 5.4 })).at(-16, 0, 7, (c) => k.fishStall(c)).at(-22, 0, 3, (c) => k.anglerSpot(c));
+  b.at(-52, 0, -9, (c) => k.ottomanPier(c, k.BUYUKADA_PIER)).at(-52, 0, 0, (c) => c.at(0, 0, 4, (d) => k.promenade(d, 50, { railing: 'none', anglers: 0, lamps: 12 })));
+  b.at(22, 0, 11, (c) => k.planeTree(c)).at(-26, 0, 12, (c) => k.planeTree(c, { h: 12 }));
+  b.at(-90, -1.4, -50, (c) => k.buoy(c, { kind: 'starboard' }));
+}
+
 /** The whole kit in rows, the low parts in front. */
 export default function catalogue(b: ModelBuilderApi): void {
   const row = (z: number, parts: ReadonlyArray<readonly [x: number, draw: (c: ModelBuilderApi) => void]>): void => { for (const [x, draw] of parts) b.at(x, 0, z, draw); };
   b.mat('paving-slab', '#9fa5a6').box(230, 0.02, 250, { y: -1.44, z: 90 });
   row(0, [[80, (c) => k.quayWall(c, 24, { tyres: 4, rings: 6 })], [52, (c) => k.quaySteps(c, { style: 'seats' })], [40, (c) => k.quaySteps(c, { style: 'side', w: 7 })], [20, (c) => k.promenade(c, 24)], [-4, (c) => k.fishStools(c)], [-4, (c) => c.at(0, -1.4, -4, (d) => k.fishSandwichBoat(d))], [-20, (c) => k.fishStall(c)], [-40, (c) => k.fishingShelter(c)], [-62, (c) => k.netRack(c)], [-76, (c) => k.shoreRocks(c)], [-92, (c) => k.rockArmour(c, 12, { kind: 'both' })]]);
-  row(28, [[88, (c) => k.timberPier(c)], [60, (c) => k.pileRestaurant(c)], [30, (c) => k.teaGarden(c)], [0, (c) => k.shipyard(c)], [-32, (c) => k.seaBath(c)], [-60, (c) => k.bathingDeck(c)], [-88, (c) => k.landingStage(c)]]);
-  row(66, [[78, (c) => k.ottomanPier(c, { ...k.BUYUKADA_PIER, gangway: 'a' })], [38, (c) => k.ottomanPier(c, { ...k.HAYDARPASA_PIER, gangway: 'b' })], [6, (c) => k.ottomanPier(c, { ...k.BOSTANCI_PIER, gangway: 'c' })], [-24, (c) => k.ottomanPier(c, { ...k.MODA_PIER, gangway: 'd' })], [-66, (c) => k.glassPier(c, { gangway: 'e' })]]);
-  row(100, [[70, (c) => k.lighthouse(c, k.FENERBAHCE_LIGHT)], [54, (c) => k.lighthouse(c, { ...k.AHIRKAPI_LIGHT, beam: 'beam.2' })], [42, (c) => k.moleLight(c)], [32, (c) => k.boatHoist(c)], [-20, (c) => k.cruiseTerminal(c)], [-80, (c) => k.radarTower(c)]]);
-  row(150, [[0, (c) => k.containerBerth(c)]]);
+  row(36, [[88, (c) => k.timberPier(c)], [60, (c) => k.pileRestaurant(c)], [30, (c) => k.teaGarden(c)], [0, (c) => k.shipyard(c)], [-32, (c) => k.seaBath(c)], [-60, (c) => k.bathingDeck(c)], [-88, (c) => k.landingStage(c)]]);
+  row(76, [[78, (c) => k.ottomanPier(c, { ...k.BUYUKADA_PIER, gangway: 'a' })], [38, (c) => k.ottomanPier(c, { ...k.HAYDARPASA_PIER, gangway: 'b' })], [6, (c) => k.ottomanPier(c, { ...k.BOSTANCI_PIER, gangway: 'c' })], [-24, (c) => k.ottomanPier(c, { ...k.MODA_PIER, gangway: 'd' })], [-66, (c) => k.glassPier(c, { gangway: 'e' })]]);
+  row(110, [[70, (c) => k.lighthouse(c, k.FENERBAHCE_LIGHT)], [54, (c) => k.lighthouse(c, { ...k.AHIRKAPI_LIGHT, beam: 'beam.2' })], [42, (c) => k.moleLight(c)], [32, (c) => k.boatHoist(c)], [-20, (c) => k.cruiseTerminal(c)], [-80, (c) => k.radarTower(c)]]);
+  row(160, [[0, (c) => k.containerBerth(c)]]);
 }

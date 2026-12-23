@@ -18,7 +18,7 @@ export interface FishBoatOptions {
 /** Half width, sheer and keel at `t` = -1 (bow) .. 1 (stern). */
 const lines = (t: number, beam: number): { x: number; top: number; keel: number } => {
   const k = Math.abs(t);
-  return { x: Math.max(0.04, (beam / 2) * (1 - k ** 2.6 * 0.97)), top: 1.05 + 0.95 * k ** 3, keel: -0.55 + 0.75 * k ** 4 };
+  return { x: Math.max(0.04, (beam / 2) * (1 - k ** 4 * 0.97)), top: 1.05 + 0.95 * k ** 3, keel: -0.55 + 0.75 * k ** 4 };
 };
 
 /** Volute of flat gold carving in the x-y plane, centre at the origin. */
@@ -30,7 +30,7 @@ function scroll(b: ModelBuilderApi, r: number, tube: number, turns = 1.4): void 
 /** Floating fish sandwich kitchen of Eminönü: carved and gilded boat with domes, griddle and lights, moored along x. Floats at y = 0, serves towards +Z; cooks at `npc.cook.N`, guests at `buy.N`. */
 export function fishSandwichBoat(b: ModelBuilderApi, o: FishBoatOptions = {}): void {
   const { length = 11, beam = 3.5, hull = '#5d1518', roof = '#8d1f22', gold = '#d9a93c', cloth = '#8b1a1f', name = 'TARİHÎ BALIK EKMEK' } = o, L = length / 2;
-  const deck = 0.62, cabin = length * 0.56, rw = beam * 0.94, eave = deck + 2.35;
+  const deck = 0.62, cabin = length * 0.56, rw = lines(cabin / length, beam).x * 1.82, eave = deck + 2.35;
   b.collideBox(length * 0.9, 1.6, beam * 0.9, { y: -0.5 });
   b.at({ ry: Math.PI / 2 }, (c) => {
     const n = b.lod === 0 ? 16 : b.lod === 1 ? 8 : 4;
