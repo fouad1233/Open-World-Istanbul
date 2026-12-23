@@ -230,8 +230,16 @@ describe('in the yard', () => {
     expect(other.health).toBeLessThan(500);
     expect(npc.harm).toBeGreaterThan(30);
     expect(v.position.y).toBeGreaterThan(-0.4);
+    // Repair puts it on its wheels, also from the roof, and does not drop it from there.
+    v.body.setRotation({ x: 0, y: 0, z: 1, w: 0 }, true);
+    v.body.setTranslation({ x: v.position.x, y: 1.45, z: v.position.z }, true);
+    yard.run(1);
     v.repair();
     expect(v.alive).toBe(true);
+    let high = 0;
+    yard.run(1, () => (high = Math.max(high, Math.abs(v.position.y))));
+    expect(high).toBeLessThan(0.4);
+    expect(turn(v.turn, 0, 1, 0, { x: 0, y: 0, z: 0 }).y).toBeGreaterThan(0.98);
   });
 
   it('hurts people it runs over, once, and only in front', async () => {

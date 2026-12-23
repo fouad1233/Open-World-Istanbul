@@ -77,6 +77,14 @@ describe('stage', () => {
     expect(count()).toBe(n);
   });
 
+  it('the pane of a door is no door', async () => {
+    expect([...v.doors.parts].sort()).toEqual(['bonnet', 'door.fl', 'door.fr']);
+    v.doors.set('door.fl', 1);
+    yard.run(0.6);
+    expect(Math.abs(v.model.node('door.fl')!.rotation.y)).toBeGreaterThan(0.9);
+    expect(v.model.node('door.fl/glass')!.rotation.y).toBe(0);
+  });
+
   it('an explosion leaves a black wreck without glass and lamps', () => {
     v.lights = 'high';
     yard.run(0.1);

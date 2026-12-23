@@ -246,6 +246,7 @@ export class Stage {
   mend(v: VehicleActor): void {
     const p = this.#props.get(v);
     p?.view?.mend();
+    this.#debris.collect(v);
     v.model.setPaint(...v.colors);
     if (p) p.moved = true;
   }

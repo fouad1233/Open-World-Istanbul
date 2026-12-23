@@ -22,7 +22,8 @@ export interface Yard {
 }
 
 /** Nodes that a blow can tear off or a hand can open. */
-const HINGED = /^(door\..+|bonnet|boot)$/;
+/** Not `door.fl/glass`: the pane hangs in its door already. */
+const HINGED = /^(door\.[^/]+|bonnet|boot)$/;
 
 export class VehicleActor implements Vehicle {
   id = 0;

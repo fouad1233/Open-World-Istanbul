@@ -41,7 +41,7 @@ export class Doors {
     }
   }
 
-  /** Breaks the lock; a second blow tears it off. Returns true when it comes off. */
+  /** Breaks the lock; a hard blow tears it off. Returns true when it comes off. */
   strike(node: string, hard: boolean): boolean {
     const d = this.#doors.get(node);
     if (!d || d.gone) return false;

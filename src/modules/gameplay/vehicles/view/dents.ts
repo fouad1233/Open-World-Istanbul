@@ -21,13 +21,15 @@ export function blowOf(dv: number, length: number): { radius: number; depth: num
 
 /**
  * Pushes the vertices around the blow inwards with some folds. `rest` = undamaged positions, for a limit; `frames` = rest
- * matrix of every node, chosen by `node` per vertex (absent = model frame). Returns the number of vertices that moved.
+ * matrix of every node, chosen by `node` per vertex (absent = model frame, null = this node does not bend: wheels). Returns the number of vertices that moved.
  */
-export function bend(positions: Float32Array, normals: Float32Array, rest: Float32Array, blow: Blow, limit: number, frames?: readonly Mat[], node?: ArrayLike<number>, nodeStride = 1): number {
+export function bend(positions: Float32Array, normals: Float32Array, rest: Float32Array, blow: Blow, limit: number, frames?: ReadonlyArray<Mat | null>, node?: ArrayLike<number>, nodeStride = 1): number {
   const { at, way, radius, depth } = blow, r2 = radius * radius;
   let moved = 0;
   for (let i = 0, v = 0; i < positions.length; i += 3, v++) {
-    const m = frames?.[node?.[v * nodeStride] ?? 0], p = m ? point(m, positions[i]!, positions[i + 1]!, positions[i + 2]!) : null;
+    const m = frames?.[node?.[v * nodeStride] ?? 0];
+    if (m === null) continue;
+    const p = m ? point(m, positions[i]!, positions[i + 1]!, positions[i + 2]!) : null;
     const x = (p ? p[0] : positions[i]!) - at.x, y = (p ? p[1] : positions[i + 1]!) - at.y, z = (p ? p[2] : positions[i + 2]!) - at.z;
     const d2 = x * x + y * y * 0.6 + z * z;
     if (d2 >= r2) continue;

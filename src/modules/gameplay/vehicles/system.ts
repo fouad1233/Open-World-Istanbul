@@ -13,6 +13,7 @@ import { burn, BURNS, FULL } from './damage.ts';
 import { bareModel } from './bare-model.ts';
 import { VehicleModels } from './models.ts';
 import { aboutToHit } from './takeover.ts';
+import { upright } from './quat.ts';
 import type { Stage } from './view/stage.ts';
 
 /** Vehicles heavier than this (kg) and everything on rails push others aside and stay on their line. */
@@ -264,8 +265,9 @@ export class VehicleSystem implements VehicleService, Yard {
     if (v.driver) v.engineOn = true;
     this.#stage?.mend(v);
     this.#control(v);
-    // On its wheels again.
-    if (v.mode === 'dynamic' && 1 - 2 * (v.turn.x ** 2 + v.turn.z ** 2) < 0.5) this.place(v, [v.position.x, v.position.y + 0.5, v.position.z], v.yaw);
+    // On its wheels again. The origin is under the floor: of a car on its roof it is up in the air.
+    const up = upright(v.turn);
+    if (up < 0.5) this.place(v, [v.position.x, v.position.y + Math.min(0, up) * v.def.dimensions.height + 0.3, v.position.z], v.yaw);
     v.controller?.reset?.();
   }
 

@@ -18,10 +18,15 @@ const PEDAL_RATIO = 0.4;
 /** A burnt-out vehicle lies this much lower: its springs and tyres are gone. */
 const SUNK = 0.2;
 
+/** Nodes that keep their shape: a bent wheel would wobble. */
+const STIFF = /^(wheel\.|steering|crank)/;
+/** No dent is deeper: share of the height, and metres. */
+const DEEP = 0.27, DEEPEST = 0.45;
+
 interface Wheel { node: Object3D; /** Its place in `def.wheels`. */ at: number; y: number; steers: boolean; spin: number }
 
 /** A mesh whose vertices are its own because they were bent. */
-interface Bent { mesh: Mesh; shared: BufferGeometry; own: BufferGeometry; frames: readonly Mat[] | undefined }
+interface Bent { mesh: Mesh; shared: BufferGeometry; own: BufferGeometry; frames: ReadonlyArray<Mat | null> | undefined }
 
 /** One vehicle close up: turning wheels, doors, steering wheel, lamps, dents. */
 export class NearView {
@@ -111,12 +116,22 @@ export class NearView {
   /** Bends the metal around a blow. Costs up to a millisecond and makes the vertices of this copy its own. */
   dent(d: Dent): void {
     const { length, height } = this.#v.def.dimensions, blow: Blow = { at: d.at, way: d.way, ...blowOf(d.force, length) };
+    const limit = Math.min(DEEPEST, height * DEEP);
     for (const b of this.#own()) {
       const g = b.own, p = g.attributes.position as BufferAttribute, n = g.attributes.normal as BufferAttribute;
-      const moved = bend(p.array as Float32Array, n.array as Float32Array, b.shared.attributes.position!.array as Float32Array, blow, 0.16 * height, b.frames, g.attributes.skinIndex?.array, 4);
+      const moved = bend(p.array as Float32Array, n.array as Float32Array, b.shared.attributes.position!.array as Float32Array, blow, limit, b.frames, g.attributes.skinIndex?.array, 4);
       if (moved) p.needsUpdate = n.needsUpdate = true;
     }
+    this.#bendLamps(blow, limit);
     if (d.force > 4) this.#breakLamps(d.at, blow.radius * 0.8);
+  }
+
+  #bendLamps(blow: Blow, limit: number): void {
+    const g = this.#lampMesh?.geometry, model = this.#model.lampMesh;
+    if (!g || !model) return;
+    for (const [name, shared] of [['position', model.positions], ['normal', model.normals]] as const) if (g.attributes[name]!.array === shared) g.setAttribute(name, new BufferAttribute(shared.slice(), 3));
+    const p = g.attributes.position as BufferAttribute, n = g.attributes.normal as BufferAttribute;
+    if (bend(p.array as Float32Array, n.array as Float32Array, model.positions, blow, limit)) p.needsUpdate = n.needsUpdate = true;
   }
 
   #breakLamps(at: Readonly<Point3>, radius: number): void {
@@ -164,7 +179,16 @@ export class NearView {
     this.#drop();
     for (const o of this.#hidden) o.traverse((c) => (c.visible = true));
     this.#hidden.clear();
-    if (this.#lampMesh && this.#model.lampMesh) this.#lampMesh.geometry.setAttribute('color', new BufferAttribute(this.#model.lampMesh.colors, 4, true));
+    const g = this.#lampMesh?.geometry, model = this.#model.lampMesh;
+    if (g && model) {
+      g.setAttribute('color', new BufferAttribute(model.colors, 4, true));
+      for (const [name, shared] of [['position', model.positions], ['normal', model.normals]] as const) {
+        const a = g.attributes[name] as BufferAttribute;
+        if (a.array !== shared) (a.array as Float32Array).set(shared);
+        a.needsUpdate = true;
+      }
+      this.#riding?.reset();
+    }
     for (const [part, r] of this.#rest) this.#v.model.node(part)?.rotation.set(r.x, r.y, r.z);
   }
 
@@ -197,7 +221,7 @@ export class NearView {
       own.setIndex(shared.index);
       own.boundingSphere = shared.boundingSphere?.clone() ?? null;
       mesh.geometry = own;
-      const list = mesh.isSkinnedMesh ? mesh.skeleton.bones.map((bone) => frames.get(bone.name) ?? frames.get('root')!) : undefined;
+      const list = mesh.isSkinnedMesh ? mesh.skeleton.bones.map((bone) => (STIFF.test(bone.name) ? null : (frames.get(bone.name) ?? frames.get('root')!))) : undefined;
       this.#bent.push({ mesh, shared, own, frames: list });
     });
     return this.#bent;

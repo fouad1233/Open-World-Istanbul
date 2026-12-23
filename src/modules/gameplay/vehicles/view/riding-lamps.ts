@@ -12,6 +12,8 @@ interface Part {
 }
 
 const NOWHERE = new Matrix4().makeScale(0, 0, 0);
+/** Equal to no real place. */
+const NEVER = new Matrix4().makeScale(-1, -1, -1);
 
 /** All lamps of a vehicle are one mesh in the frame of the model. Those on a handlebar or a boot lid are carried along here. */
 export class RidingLamps {
@@ -28,8 +30,13 @@ export class RidingLamps {
     this.#position = position;
     for (const p of model.lampParts) {
       const o = node(p.node), m = rest.get(p.node);
-      if (o && m) this.#parts.push({ node: o, from: p.from, to: p.to, back: new Matrix4().fromArray(toMatrix4(m)).invert(), last: new Matrix4() });
+      if (o && m) this.#parts.push({ node: o, from: p.from, to: p.to, back: new Matrix4().fromArray(toMatrix4(m)).invert(), last: NEVER.clone() });
     }
+  }
+
+  /** The vertices are back at rest: carry them again. */
+  reset(): void {
+    for (const p of this.#parts) p.last.copy(NEVER);
   }
 
   update(): void {

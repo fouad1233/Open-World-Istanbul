@@ -10,7 +10,7 @@ import { turn } from '../quat.ts';
 /** Seconds a torn-off part lies around, and how many may at once. */
 const LIES = 30, MOST = 16;
 
-interface Piece { root: Group; body: RAPIER.RigidBody; geometries: BufferGeometry[]; age: number }
+interface Piece { owner: VehicleActor; root: Group; body: RAPIER.RigidBody; geometries: BufferGeometry[]; age: number }
 
 /** Doors and bonnets that came off: loose bodies with the paint of their car. */
 export class Debris {
@@ -51,8 +51,13 @@ export class Debris {
       .setLinvel(u.x * 0.8 + push.x, u.y + push.y, u.z * 0.8 + push.z).setAngvel({ x: push.z * 1.3, y: v.salt * 6 - 3, z: -push.x * 1.3 }).setAngularDamping(0.4);
     const body = this.#physics.createBody(desc, [{ shape: 'box', center: [(lo[0]! + hi[0]!) / 2, (lo[1]! + hi[1]!) / 2, (lo[2]! + hi[2]!) / 2], halfExtents: half }], { layer: 'prop', friction: 0.5, restitution: 0.15 });
     this.#scene.add(root);
-    this.#pieces.push({ root, body, geometries, age: 0 });
+    this.#pieces.push({ owner: v, root, body, geometries, age: 0 });
     if (this.#pieces.length > MOST) this.#remove(0);
+  }
+
+  /** The vehicle is whole again: its old parts disappear. */
+  collect(v: VehicleActor): void {
+    for (let i = this.#pieces.length - 1; i >= 0; i--) if (this.#pieces[i]!.owner === v) this.#remove(i);
   }
 
   update(dt: number): void {
