@@ -1,0 +1,12 @@
+{
+  "id": "radio",
+  "layer": "gameplay",
+  "title": { "tr": "Radyo", "en": "Radio" },
+  "summary": "Tunes the car radio with static between stations, remembers the station of every vehicle, plays muffled music from passing cars and shops, shows and speaks the presenter's lines.",
+  "provides": ["radio"],
+  "requires": ["audio"],
+  "optional": ["player", "vehicles", "input", "world", "environment", "interiors"],
+  "emits": ["radio:changed", "radio:song", "ui:subtitle"],
+  "listens": ["vehicle:entered", "vehicle:left", "vehicle:despawned", "game:paused"],
+  "order": 120
+}

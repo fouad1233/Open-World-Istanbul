@@ -28,7 +28,7 @@ export function band(song: SongBuilder): Band {
     bass: song.track('bass', { instrument: 'electricBass', gain: -2.5, inserts: [{ type: 'amp', drive: 2.2, tone: 2600 }] }),
     saz: song.track('saz', { instrument: 'electricBaglama', gain: -2.5, pan: -0.18, reverb: 0.14, echo: 0.24, inserts: [{ type: 'amp', drive: fuzz, tone: 4800 }, { type: 'phaser', rate: d.range(0.12, 0.4), depth: 0.75 }] }),
     acoustic: song.track('acoustic', { instrument: 'baglama', gain: -6, pan: 0.4, reverb: 0.16 }),
-    organ: song.track('organ', { instrument: 'comboOrgan', gain: -11, pan: 0.45, reverb: 0.2, inserts: [{ type: 'amp', drive: 3, tone: 4200 }, { type: 'ensemble', rate: 1.05, depth: 1.6, tremolo: 0.25 }] }),
+    organ: song.track('organ', { instrument: 'comboOrgan', gain: -13, pan: 0.45, reverb: 0.2, inserts: [{ type: 'amp', drive: 3, tone: 4200 }, { type: 'ensemble', rate: 1.05, depth: 1.6, tremolo: 0.25 }] }),
     wah: song.track('wah', { instrument: 'electricGuitar', gain: -10, pan: -0.55, reverb: 0.1, inserts: [{ type: 'wah', rate: 0 }] }),
     guitar: song.track('guitar', { instrument: 'electricGuitar', gain: -11, pan: 0.6, reverb: 0.12, inserts: [{ type: 'amp', drive: 14, tone: 3800 }] }),
     synth: song.track('synth', { instrument: 'moog', gain: -5, pan: 0.15, reverb: 0.2, echo: 0.35 }),

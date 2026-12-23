@@ -15,9 +15,9 @@ export const waltz: SongStyle = {
     const { steps } = plan.meter;
     const theme = { meter: plan.meter, makam: plan.makam };
     const at = (kind: Parameters<typeof song.loop>[0]) => (bar: number) => song.loop(kind)[bar % song.loop(kind).length]!;
-    const verse = composeTheme(song.dice('verse'), { ...theme, bars: 16, chord: at('verse'), density: 0.38, centre: 5, range: 7, breath: 0.6 });
-    const chorus = composeTheme(song.dice('chorus'), { ...theme, bars: 16, chord: at('chorus'), density: 0.32, centre: 8, range: 7, pattern: 'a as b c', breath: 0.5 });
-    const solo = composeTheme(song.dice('solo'), { ...theme, bars: 16, chord: at('solo'), density: 0.55, centre: 7, range: 9, breath: 0.5 });
+    const verse = composeTheme(song.dice('verse'), { ...theme, bars: 16, chord: at('verse'), density: 0.38, centre: 8, range: 7, breath: 0.6 });
+    const chorus = composeTheme(song.dice('chorus'), { ...theme, bars: 16, chord: at('chorus'), density: 0.32, centre: 11, range: 7, pattern: 'a as b c', breath: 0.5 });
+    const solo = composeTheme(song.dice('solo'), { ...theme, bars: 16, chord: at('solo'), density: 0.55, centre: 10, range: 9, breath: 0.5 });
 
     const guitar = song.track('guitar', { instrument: 'nylonGuitar', gain: -4, pan: -0.25, reverb: 0.3 });
     const keys = song.track('keys', { instrument: pick.pick(['piano', 'rhodes', 'vibraphone'] as const), gain: -6, pan: 0.25, reverb: 0.35 });
@@ -33,7 +33,7 @@ export const waltz: SongStyle = {
     for (const s of plan.sections) {
       const still = s.kind === 'intro' || s.kind === 'outro';
       arpeggio(song, guitar, s, { order: steps === 12 && plan.meter.groups.length === 3 ? [0, 2, 3, 2, 3, 2] : [0, 1, 2, 3, 2, 1], every: 2, centre: 57, count: 3, rich: false, loud: 0.8, length: 2.4 });
-      chords(song, keys, s, { pattern: still ? `x${'-'.repeat(steps - 1)}` : `.${'.'.repeat(beat - 1)}x${hold}x${hold}`, centre: 64, count: 3, rich: true, strum: 0.02, loud: 0.65, loose: 0.012 });
+      chords(song, keys, s, { pattern: still ? `x${'-'.repeat(steps - 1)}` : `.${'.'.repeat(beat - 1)}x${hold}x${hold}`, centre: 62, count: 3, rich: true, strum: 0.02, loud: 0.65, loose: 0.012 });
       if (!still) {
         bass(song, low, s, { patterns: [`r${'-'.repeat(steps - 1)}`, `r${'-'.repeat(steps - beat - 1)}a${hold}`], low: 33 });
         drums(song, kit, s, { kickSoft: `x${'.'.repeat(steps - 1)}`, brush: `${'.'.repeat(beat)}x${'.'.repeat(beat - 1)}x${'.'.repeat(beat - 1)}` }, { loud: 0.8, loose: 0.01 });

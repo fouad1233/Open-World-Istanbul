@@ -14,9 +14,9 @@ export const lofi: SongStyle = {
     const pick = song.dice('arrangement');
     const theme = { meter: plan.meter, makam: plan.makam };
     const at = (kind: Parameters<typeof song.loop>[0]) => (bar: number) => song.loop(kind)[bar % song.loop(kind).length]!;
-    const verse = composeTheme(song.dice('verse'), { ...theme, bars: 8, chord: at('verse'), density: 0.36, centre: 7, range: 7, breath: 0.55, syncopation: 0.35 });
-    const chorus = composeTheme(song.dice('chorus'), { ...theme, bars: 8, chord: at('chorus'), density: 0.3, centre: 9, range: 6, pattern: 'a a b c', breath: 0.45, syncopation: 0.3 });
-    const solo = composeTheme(song.dice('solo'), { ...theme, bars: 8, chord: at('solo'), density: 0.58, centre: 6, range: 9, breath: 0.4 });
+    const verse = composeTheme(song.dice('verse'), { ...theme, bars: 8, chord: at('verse'), density: 0.36, centre: 10, range: 7, breath: 0.55, syncopation: 0.35 });
+    const chorus = composeTheme(song.dice('chorus'), { ...theme, bars: 8, chord: at('chorus'), density: 0.3, centre: 12, range: 6, pattern: 'a a b c', breath: 0.45, syncopation: 0.3 });
+    const solo = composeTheme(song.dice('solo'), { ...theme, bars: 8, chord: at('solo'), density: 0.58, centre: 7, range: 9, breath: 0.4 });
 
     const kit = song.track('kit', { instrument: 'drums', gain: -4, reverb: 0.1, inserts: [{ type: 'lowpass', hz: 9000 }] });
     const keys = song.track('keys', { instrument: 'rhodes', gain: -3, reverb: 0.25, inserts: [{ type: 'ensemble', rate: 0.75, depth: 2.2, tremolo: 0.3 }] });
@@ -34,7 +34,7 @@ export const lofi: SongStyle = {
 
     for (const s of plan.sections) {
       const quiet = s.kind === 'break' || s.kind === 'intro' || s.kind === 'outro';
-      chords(song, keys, s, { pattern: quiet ? 'x---------------' : comp, centre: 62, count: 4, rich: true, strum: quiet ? 0.035 : 0.014, loud: 0.8, loose: 0.012, lag: 0.012 });
+      chords(song, keys, s, { pattern: quiet ? 'x---------------' : comp, centre: 59, count: 4, rich: true, strum: quiet ? 0.035 : 0.014, loud: 0.8, loose: 0.012, lag: 0.012 });
       if (!quiet) {
         drums(song, kit, s, beat, { loud: 0.85, loose: 0.006, lag: 0.018 });
         drums(song, kit, s, { hat: 'x.o.x.oox.o.x.o.', shaker: s.kind === 'chorus' ? '..x...x...x...x.' : '................' }, { loud: 0.7, loose: 0.008, lag: 0.008 });
@@ -46,7 +46,7 @@ export const lofi: SongStyle = {
       if (s.kind === 'verse') {
         perform(song, ney, s, verse, { manner: 'wind', loud: 0.85, loose: 0.02, lag: 0.03, ornament: 0.8 });
         if (s.turn) perform(song, plucked, s, composeAnswers(song.dice('answers'), { ...theme, bars: 8, chord: at('verse'), density: 0.5, centre: 5, range: 6 }, verse, 6, 0.7), { manner, loud: 0.75, loose: 0.015 });
-      } else if (s.kind === 'chorus') perform(song, s.turn % 2 ? plucked : ney, s, chorus, { manner: s.turn % 2 ? manner : 'wind', loud: 0.9, loose: 0.02, lag: 0.025 });
+      } else if (s.kind === 'chorus') perform(song, s.turn % 2 ? plucked : ney, s, chorus, { manner: s.turn % 2 ? manner : 'wind', loud: 0.9, loose: 0.02, lag: 0.025, transpose: s.turn % 2 ? -12 : 0 });
       else if (s.kind === 'solo') perform(song, plucked, s, solo, { manner, loud: 0.9, loose: 0.02, ornament: 1.2 });
       else if (s.kind === 'break') perform(song, ney, s, solo.filter((t) => t.s < s.bars * 16), { manner: 'wind', loud: 0.8, loose: 0.03 });
     }

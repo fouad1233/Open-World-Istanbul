@@ -22,7 +22,8 @@ export const oriental: SongStyle = {
     const kit = song.track('kit', { instrument: 'drums', gain: -6, reverb: 0.06 });
     const hand = song.track('hand', { instrument: 'percussion', gain: -4, reverb: 0.12, inserts: [{ type: 'shelf', hz: 4500, db: 3 }] });
     const davul = song.track('davul', { instrument: 'percussion', gain: -7, pan: -0.2, reverb: 0.2 });
-    const low = song.track('bass', { instrument: pick.pick(['subBass', 'synthBass', 'electricBass'] as const), gain: -4, duck: 0.35 });
+    const lowest = pick.pick(['subBass', 'synthBass', 'electricBass'] as const);
+    const low = song.track('bass', { instrument: lowest, gain: lowest === 'subBass' ? -7.5 : -4, duck: 0.35 });
     const pad = song.track('pad', { instrument: 'stringPad', gain: -13, reverb: 0.4, inserts: [{ type: 'ensemble', rate: 0.5, depth: 4 }, { type: 'highpass', hz: 200 }] });
     const pluck = song.track('pluck', { instrument: 'synthPluck', gain: -11, pan: 0.3, reverb: 0.2, echo: 0.3 });
     const strum = song.track('strum', { instrument: pick.pick(['baglamaStrum', 'cumbus', 'nylonGuitar'] as const), gain: -11, pan: -0.4, reverb: 0.15 });

@@ -1,0 +1,55 @@
+/** Shows the presenter's lines as subtitles and lets the browser speak them if it has a Turkish voice. */
+import type { GameContext, LocalText } from '@contracts';
+import type { OnAir } from '@contracts/ext/radio.ts';
+
+export class Presenter {
+  private readonly ctx: GameContext;
+  private readonly duck: (on: boolean) => void;
+  private item = '';
+  private said = 0;
+  private quietAt = 0;
+
+  constructor(ctx: GameContext, duck: (on: boolean) => void) {
+    this.ctx = ctx;
+    this.duck = duck;
+  }
+
+  update(station: string, dj: LocalText, now: OnAir | null, dt: number): void {
+    if (this.quietAt > 0 && (this.quietAt -= dt) <= 0) this.duck(false);
+    if (!now) return;
+    const key = `${station}:${now.kind}:${now.seconds}:${now.title}:${now.lines[0]?.text.tr ?? ''}`;
+    if (key !== this.item) {
+      this.item = key;
+      // Tuning in halfway through a sentence shows nothing.
+      this.said = now.lines.filter((l) => l.at < now.elapsed - 1).length;
+    }
+    const line = now.lines[this.said];
+    if (!line || now.elapsed < line.at) return;
+    this.said++;
+    const seconds = Math.min(9, Math.max(3, line.text.tr.length / 14));
+    this.ctx.events.emit('ui:subtitle', { speaker: this.ctx.settings.get('language') === 'en' ? dj.en : dj.tr, text: line.text, seconds });
+    this.duck(true);
+    this.quietAt = seconds;
+    this.speak(line.text.tr);
+  }
+
+  hush(): void {
+    this.item = '';
+    if (this.quietAt > 0) this.duck(false);
+    this.quietAt = 0;
+    if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
+  }
+
+  /** The station is Turkish whatever the language of the menus; the subtitle translates. */
+  private speak(text: string): void {
+    if (typeof speechSynthesis === 'undefined' || this.ctx.settings.get('radioVoice') === false) return;
+    const voice = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith('tr') && v.localService);
+    if (!voice) return;
+    const u = new SpeechSynthesisUtterance(text.replace('nokta', ' nokta '));
+    u.voice = voice;
+    u.lang = voice.lang;
+    u.rate = 1.05;
+    u.volume = Math.min(1, this.ctx.settings.get('masterVolume') * this.ctx.settings.get('musicVolume') * 1.6);
+    speechSynthesis.speak(u);
+  }
+}

@@ -1,15 +1,15 @@
 /** Invented songs and artists. Turkish grammar is applied to the words, so new ones can be added freely. */
 import type { Rng } from '@contracts';
 
-const VOWEL = /[aıoueiöü]/;
+const VOWEL = /[aâıoueiöü]/;
 const lastVowel = (w: string): string => [...w].reverse().find((ch) => VOWEL.test(ch)) ?? 'a';
-const HIGH: Record<string, string> = { a: 'ı', ı: 'ı', o: 'u', u: 'u', e: 'i', i: 'i', ö: 'ü', ü: 'ü' };
-const LOW: Record<string, string> = { a: 'a', ı: 'a', o: 'a', u: 'a', e: 'e', i: 'e', ö: 'e', ü: 'e' };
+const HIGH: Record<string, string> = { a: 'ı', â: 'ı', ı: 'ı', o: 'u', u: 'u', e: 'i', i: 'i', ö: 'ü', ü: 'ü' };
+const LOW: Record<string, string> = { a: 'a', â: 'a', ı: 'a', o: 'a', u: 'a', e: 'e', i: 'e', ö: 'e', ü: 'e' };
 const HARD = /[fstkçşhp]$/;
 const endsInVowel = (w: string): boolean => VOWEL.test(w[w.length - 1]!);
 /** `kitap` -> `kitab-`, before a suffix that starts with a vowel. */
 const soften = (w: string): string => {
-  if (w.replace(/[^aıoueiöü]/g, '').length < 2) return w;
+  if (w.replace(/[^aâıoueiöü]/g, '').length < 2) return w;
   return w.replace(/k$/, 'ğ').replace(/p$/, 'b').replace(/ç$/, 'c');
 };
 

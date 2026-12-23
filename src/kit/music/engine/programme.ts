@@ -102,7 +102,8 @@ export class Programme {
     const seed = `${this.seed}:${index}`;
     const rng = new SeededRng(`${seed}:style`);
     const weights = Object.fromEntries(this.station.styles.map((s) => [s.id, s.weight * (s.id === this.lastStyle ? 0.35 : 1)]));
-    const style = this.station.styles.find((s) => s.id === rng.weighted(weights))!;
+    const id = rng.weighted(weights);
+    const style = this.station.styles.find((s) => s.id === id)!;
     this.lastStyle = style.id;
     const plan = planSong(seed, style.plan);
     return { index, kind: 'song', start, seconds: plan.seconds, ...this.names(index), lines: [], build: () => style.arrange(new SongBuilder(plan)) };
@@ -115,14 +116,11 @@ export class Programme {
     const last = this.names(index - 1);
     const next = this.names(index + 1);
     const put = (s: string): string => s.replace('{title}', last.title).replace('{artist}', last.artist).replace('{nextTitle}', next.title).replace('{nextArtist}', next.artist);
-    const pick = rng.pick(link ? station.links : station.slogans);
+    const list = link ? station.links : station.slogans;
+    // Walk through the list from a random place: no line comes back before the others had their turn.
+    const pick = list[(((index - 1) / 2) * 3 + new SeededRng(this.seed).int(0, 99)) % list.length]!;
     const text = { tr: put(pick.tr), en: put(pick.en) };
     const seconds = link ? Math.min(11, Math.max(5.5, 2 + text.tr.length / 15)) : 5;
     return { index, kind: link ? 'link' : 'jingle', start, seconds, title: '', artist: '', lines: [{ at: link ? 0.8 : 1.6, text }], build: () => station.jingle(new SeededRng(`${station.id}:${link ? hash32(index) : 'jingle'}:${rng.int(0, 5)}`), seconds) };
   }
-}
-
-/** Where in its programme a station stands when the clock starts: never at the beginning of a song. */
-export function programmeOffset(stationId: string, seed: number): number {
-  return new SeededRng(`${stationId}:${seed}:offset`).range(15, 900);
 }

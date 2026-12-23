@@ -6,8 +6,7 @@
  * not by timers, so a background tab with throttled timers keeps playing.
  */
 import type { LocalText, RadioStation } from '@contracts';
-import { programmeOffset } from './programme.ts';
-import type { Chunk, ItemInfo, ToWorker } from './protocol.ts';
+import { programmeOffset, type Chunk, type ItemInfo, type ToWorker } from './protocol.ts';
 
 /** Seconds of music kept ready. A tab may freeze this long without a gap. */
 const AHEAD = 9;

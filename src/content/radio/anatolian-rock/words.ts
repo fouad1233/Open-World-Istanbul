@@ -4,10 +4,10 @@ import type { LocalText } from '@contracts';
 export const lexicon: Lexicon = {
   nouns: ['dağ', 'toprak', 'yol', 'turna', 'bozkır', 'kervan', 'taş', 'duman', 'ırmak', 'kartal', 'dervişler', 'gölge', 'yıldız', 'çoban', 'değirmen', 'kilim', 'at', 'gurbet', 'bulut', 'köprü'],
   places: ['yayla', 'Toros', 'han', 'ova', 'harman', 'Kapadokya', 'çeşme', 'pınar', 'dağ', 'köy'],
-  adjectives: ['kara', 'mor', 'uzun', 'dumanlı', 'yanık', 'kayıp', 'dönen', 'suskun', 'paslı', 'eski', 'yaman'],
+  adjectives: ['boz', 'mor', 'uzun', 'dumanlı', 'yanık', 'kayıp', 'dönen', 'suskun', 'paslı', 'eski', 'yaman'],
   phrases: ['Kır Atın Rüyası', 'Bize de Uğra', 'Ha Gayret', 'Elektrikli Harman', 'Ay Buluta Girdi', 'Dünya Bir Han', 'Tozlu Yolun Sonu', 'Yel Beni Götür', 'Uçan Kilim', 'Dokuz Dağın Ardı', 'Söyle Turnam', 'Mor Koyunlar'],
   artists: {
-    first: ['Cemşit', 'Hasret', 'Dursun', 'Aytekin', 'Zöhre', 'Kamber', 'Sultan', 'Yavuz', 'Erkin', 'Ferhat'],
+    first: ['Cemşit', 'Hasret', 'Dursun', 'Aytekin', 'Zöhre', 'Kamber', 'Sultan', 'Yavuz', 'Ferhat'],
     last: ['Toroslu', 'Bozkırlı', 'Taşdelen', 'Kervancı', 'Karaduman', 'Yelesen', 'Çağlayan', 'Kilimci', 'Obalı'],
     groups: ['Dönen Dervişler', 'Uçan Kilimler', 'Mor Bozkır', 'Üç Turnalar', 'Elektro Kervan', 'Grup Toprakaltı', 'Kara Değirmen', 'Yedi Yel', 'Peribacaları'],
   },

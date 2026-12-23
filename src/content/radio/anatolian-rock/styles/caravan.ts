@@ -6,7 +6,7 @@ export const caravan: SongStyle = {
   id: 'caravan',
   weight: 1,
   plan: {
-    bpm: [88, 112], meters: { '4/4': 1 }, makams: { huseyni: 4, ussak: 3, karcigar: 1, hicaz: 2, kurdi: 1 }, tonic: [50, 57], swing: 0.06,
+    bpm: [88, 112], meters: { '4/4': 1 }, makams: { huseyni: 4, ussak: 3, karcigar: 1, hicaz: 2, kurdi: 1 }, tonic: [52, 58], swing: 0.06,
     forms: ['I4 N8 V8 N4 V8 C8 S8 S8 K4 V8 C8 N8 O4', 'K4 N8 V8 C8 N4 V8 C8 S8 B8 S8 N8 O4', 'I4 N8 V8 C8 S8 V8 C8 S8 N8 O4'],
   },
   arrange(song) {
@@ -20,8 +20,8 @@ export const caravan: SongStyle = {
     song.loop('solo', pick.pick([[[0, 'min'], [0, 'min'], [10, 'maj'], [0, 'min']], [[0, 'pow'], [0, 'pow'], [0, 'pow'], [0, 'pow']]]));
     const riff = composeTheme(song.dice('riff'), { ...theme, bars: 2, chord: at('inter'), density: 0.55, centre: 1.5, range: 6, pattern: pick.pick(['a c', 'a b']), breath: 0.05, syncopation: 0.3 });
     const verse = composeTheme(song.dice('verse'), { ...theme, bars: 8, chord: at('verse'), density: 0.44, centre: 3, range: 6, breath: 0.45, syncopation: 0.15 });
-    const chorus = composeTheme(song.dice('chorus'), { ...theme, bars: 8, chord: at('chorus'), density: 0.38, centre: 6, range: 6, pattern: 'a a b c', breath: 0.3 });
-    const solos = [0, 1, 2].map((k) => composeTheme(song.dice(`solo${k}`), { ...theme, bars: 8, chord: at('solo'), density: 0.62 + k * 0.1, centre: 6 + k * 2, range: 9, breath: 0.35, syncopation: 0.2 }));
+    const chorus = composeTheme(song.dice('chorus'), { ...theme, bars: 8, chord: at('chorus'), density: 0.38, centre: 7, range: 6, pattern: 'a a b c', breath: 0.3 });
+    const solos = [0, 1, 2].map((k) => composeTheme(song.dice(`solo${k}`), { ...theme, bars: 8, chord: at('solo'), density: 0.62 + k * 0.1, centre: 8 + k * 2, range: 9, breath: 0.35, syncopation: 0.2 }));
     const beat = pick.pick([
       { kickLive: 'X..x..x.X.x...x.', snareLive: '....X..o.o..X...' },
       { kickLive: 'X.....x.x.X.....', snareLive: '....X.......X..o' },
@@ -54,7 +54,7 @@ export const caravan: SongStyle = {
         });
       } else {
         bass(song, b.bass, s, { patterns: strong ? ['r-.rs-r-r-.ro-f-', 'r-.rs-r-f-s-r-a-'] : ['r--r--r-..r-f-s-', 'r--r--r-r-s-f-a-'], low: 31, loose: 0.007 });
-        chords(song, b.organ, s, { pattern: s.kind === 'solo' ? 'x-----x-..x-..x-' : 'x---------------', centre: 65, loud: 0.8 });
+        chords(song, b.organ, s, { pattern: s.kind === 'solo' ? 'x-----x-..x-..x-' : 'x---------------', centre: 62, loud: 0.8 });
         if (!quiet) chords(song, b.wah, s, { pattern: pick.pick(['..x.xx.x..x.xx.x', 'x.xx..x.x.xx..x.']), centre: 64, strum: 0.006, loud: 0.75, loose: 0.007 });
       }
       if (s.kind === 'verse') {

@@ -1,4 +1,5 @@
 /** Messages between the station player (main thread) and its worker. */
+import { SeededRng } from '@core/math/rng.ts';
 import type { SpokenLine } from './programme.ts';
 
 export type ToWorker =
@@ -25,4 +26,9 @@ export interface Chunk {
   right: Float32Array<ArrayBuffer>;
   /** Everything on air during this chunk. */
   item: ItemInfo;
+}
+
+/** Where in its programme a station stands when the clock starts: never at the beginning of a song. */
+export function programmeOffset(stationId: string, seed: number): number {
+  return new SeededRng(`${stationId}:${seed}:offset`).range(15, 900);
 }

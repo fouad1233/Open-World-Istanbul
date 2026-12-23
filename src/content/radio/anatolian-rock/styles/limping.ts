@@ -14,7 +14,7 @@ export const limping: SongStyle = {
   id: 'limping',
   weight: 1,
   plan: {
-    bpm: [98, 122], meters: { '9/8': 4, '7/8': 3, '7/8b': 1, '5/8': 1, '10/8': 2 }, makams: { huseyni: 4, ussak: 3, karcigar: 2, hicaz: 2, segah: 1, rast: 1 }, tonic: [50, 57],
+    bpm: [98, 122], meters: { '9/8': 4, '7/8': 3, '7/8b': 1, '5/8': 1, '10/8': 2 }, makams: { huseyni: 4, ussak: 3, karcigar: 2, hicaz: 2, segah: 1, rast: 1 }, tonic: [52, 58],
     forms: ['N8 V8 N8 V8 C8 S8 S8 N8 V8 C8 S8 N8 O4', 'I4 N8 V8 C8 N8 V8 C8 S8 K8 S8 C8 N8 O4'],
   },
   arrange(song) {
@@ -27,8 +27,8 @@ export const limping: SongStyle = {
     song.loop('inter', [[0, 'pow'], [0, 'pow'], [10, 'pow'], [0, 'pow']]);
     const riff = composeTheme(song.dice('riff'), { ...theme, bars: 4, chord: at('inter'), density: 0.66, centre: 4, range: 7, pattern: 'a a b c', breath: 0.05 });
     const verse = composeTheme(song.dice('verse'), { ...theme, bars: 8, chord: at('verse'), density: 0.44, centre: 3, range: 6, breath: 0.3 });
-    const chorus = composeTheme(song.dice('chorus'), { ...theme, bars: 8, chord: at('chorus'), density: 0.42, centre: 6, range: 6, pattern: 'a as b c', breath: 0.25 });
-    const solos = [0, 1, 2].map((k) => composeTheme(song.dice(`solo${k}`), { ...theme, bars: 8, chord: at('solo'), density: 0.66 + 0.08 * k, centre: 6 + 2 * k, range: 9, breath: 0.25 }));
+    const chorus = composeTheme(song.dice('chorus'), { ...theme, bars: 8, chord: at('chorus'), density: 0.42, centre: 7, range: 6, pattern: 'a as b c', breath: 0.25 });
+    const solos = [0, 1, 2].map((k) => composeTheme(song.dice(`solo${k}`), { ...theme, bars: 8, chord: at('solo'), density: 0.66 + 0.08 * k, centre: 8 + 2 * k, range: 9, breath: 0.25 }));
     // Chords fall on the beats of the limping metre.
     const beats = beatSteps(plan.meter);
     const offbeat = Array.from({ length: steps }, (_, s) => (beats.includes(s - 2) ? 'x' : '.')).join('');
@@ -42,7 +42,7 @@ export const limping: SongStyle = {
         if (strong) drums(song, b.kit, s, { ride: onbeat.replaceAll('-', '.') }, { loud: 0.9 });
         fill(song, b.kit, s, 'snareLive');
         bass(song, b.bass, s, { patterns: g.bass, low: 31, loose: 0.006 });
-        chords(song, b.organ, s, { pattern: strong ? onbeat : 'x'.padEnd(steps, '-'), centre: 65, loud: 0.8 });
+        chords(song, b.organ, s, { pattern: strong ? onbeat : 'x'.padEnd(steps, '-'), centre: 62, loud: 0.8 });
         chords(song, b.wah, s, { pattern: offbeat, centre: 63, strum: 0.006, loud: 0.8 });
       }
       usul(song, b.hand, s, g.usul, quiet ? HANDS.davul : HANDS.darbuka, quiet ? 0.7 : 0.5, { loud: quiet ? 1 : 0.7 });

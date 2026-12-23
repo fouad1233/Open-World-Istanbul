@@ -49,13 +49,13 @@ export class ScorePlayer {
       let next = 0;
       while (next < track.notes.length && track.notes[next]!.t < now) {
         const n = track.notes[next++]!;
-        if (n.t + n.d - now > 1.5) instrument.noteOn({ ...n, t: now, d: n.t + n.d - now, from: undefined }, 0);
+        if (n.t + n.d - now > 0.4) instrument.noteOn({ ...n, t: now, d: n.t + n.d - now, from: undefined }, 0);
       }
       const angle = ((track.pan ?? 0) + 1) * (Math.PI / 4);
       const inserts = (track.inserts ?? []).map((i) => insert(i, sr));
       const wide = instrument.stereo || (track.inserts ?? []).some((i) => i.type === 'ensemble');
       const gain = db(track.gain);
-      return { track, instrument, next, inserts, stereo: wide, gain, gainL: gain * Math.cos(angle) * Math.SQRT2, gainR: gain * Math.sin(angle) * Math.SQRT2, idle: 1e9 };
+      return { track, instrument, next, inserts, stereo: wide, gain, gainL: gain * Math.cos(angle) * Math.SQRT2, gainR: gain * Math.sin(angle) * Math.SQRT2, idle: 0 };
     });
   }
 

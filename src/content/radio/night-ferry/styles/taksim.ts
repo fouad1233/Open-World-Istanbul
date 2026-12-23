@@ -27,9 +27,9 @@ export const taksim: SongStyle = {
     for (const k of ['intro', 'solo', 'outro'] as const) song.loop(k, drone);
     const at = (kind: Parameters<typeof song.loop>[0]) => (bar: number) => song.loop(kind)[bar % song.loop(kind).length]!;
     // The makam unfolds as it should: low register first, then higher.
-    const solos = [0, 1].map((k) => composeTheme(song.dice(`solo${k}`), { ...theme, bars: 8, chord: at('solo'), density: 0.62 + k * 0.1, centre: 3 + k * 4, range: 8, breath: 0.4 }));
-    const tune = composeTheme(song.dice('tune'), { ...theme, bars: 8, chord: at('verse'), density: 0.42, centre: 4, range: 7, breath: 0.3 });
-    const high = composeTheme(song.dice('high'), { ...theme, bars: 8, chord: at('chorus'), density: 0.4, centre: 7, range: 7, breath: 0.3 });
+    const solos = [0, 1].map((k) => composeTheme(song.dice(`solo${k}`), { ...theme, bars: 8, chord: at('solo'), density: 0.62 + k * 0.1, centre: 6 + k * 4, range: 8, breath: 0.4 }));
+    const tune = composeTheme(song.dice('tune'), { ...theme, bars: 8, chord: at('verse'), density: 0.42, centre: 7, range: 7, breath: 0.3 });
+    const high = composeTheme(song.dice('high'), { ...theme, bars: 8, chord: at('chorus'), density: 0.4, centre: 9, range: 7, breath: 0.3 });
 
     const pad = song.track('pad', { instrument: 'stringPad', gain: -16, reverb: 0.6, inserts: [{ type: 'ensemble', rate: 0.25, depth: 5 }, { type: 'lowpass', hz: 3000 }] });
     const bowed = song.track('low', { instrument: 'warmPad', gain: -19, reverb: 0.4 });
