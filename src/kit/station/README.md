@@ -96,4 +96,4 @@ powerPole(b, { kind: 'wood', transformer: true });  powerWires(b, { length: 40 }
 metroHall metroHallFlat concourse tram metrobus coaches streetStops airport pier airfield roadside parking ropeways funicularHall lines`.
 Camera at eye level: `--query 'eye=8,1.7,-12&focus=12,3,2'`. `station.test.ts` holds the triangle budget of every building.
 
-`waterTerminal` costs about 117 000 triangles at LOD 0, nearly all in window reveals: use it once, and nothing of the same size beside it.
+`waterTerminal` costs about 119 000 triangles at LOD 0, nearly all in window reveals: use it once, and nothing of the same size beside it.

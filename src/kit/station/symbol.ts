@@ -55,7 +55,7 @@ export function nameBoard(b: B, name: string, o: { w?: number; h?: number; color
   if (b.lod === 2) return;
   b.at({ y: o.y ?? 0, z: o.z ?? 0 }, (c) => {
     c.mat('metal-painted', color).box(w, h, 0.07, { z: -0.035 });
-    const face = (d: B): void => void d.sign(name, w - 0.04, h * 0.78, { y: h * 0.18, z: -0.042, background, color: ink, glow: 0.75 });
+    const face = (d: B): void => void d.sign(name, w - 0.04, h * 0.78, { y: h * 0.18, z: -0.075, background, color: ink, glow: 0.75 });
     face(c);
     if (o.double) c.at({ z: -0.07, ry: Math.PI }, face);
   });

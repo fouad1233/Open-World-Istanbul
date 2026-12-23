@@ -30,7 +30,7 @@ export function tunnelMouth(b: B, o: { r?: number; length?: number; ring?: strin
   const { r = 2.55, length = 14, ring = '#c9c5bb' } = o, n = [20, 10, 6][b.lod]!, cy = r - 0.75, low = -1.05;
   const pts = arc(r, low, Math.PI - low, n, 0, cy);
   b.mat('concrete-dark', '#2b2a29');
-  for (let i = 0; i < n; i++) { const p = pts[i]!, q = pts[i + 1]!; b.quad([p[0], p[1], 0], [q[0], q[1], 0], [q[0], q[1], length], [p[0], p[1], length]); }
+  for (let i = 0; i < n; i++) { const p = pts[i]!, q = pts[i + 1]!; b.quad([p[0], p[1], length], [q[0], q[1], length], [q[0], q[1], 0], [p[0], p[1], 0]); }
   b.mat('black').box(r * 2, r * 2, 0.1, { y: -0.75, z: length });
   b.mat('concrete', ring);
   plate(b, [...arc(r + 0.28, low, Math.PI - low, n, 0, cy), ...arc(r, low, Math.PI - low, n, 0, cy).reverse()], 0.25);
