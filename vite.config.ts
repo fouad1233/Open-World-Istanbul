@@ -15,7 +15,8 @@ const worldFiles: Plugin = {
     const root = fileURLToPath(new URL('./public/worlds', import.meta.url));
     server.middlewares.use('/worlds', (req, res, next) => {
       const path = decodeURIComponent((req.url ?? '').split('?')[0]!);
-      if (path.includes('..')) return next();
+      // `?import`: a module of the source folder /worlds, not a file of the public one.
+      if (path.includes('..') || /[?&]import\b/.test(req.url ?? '')) return next();
       try {
         const file = statSync(root + path);
         if (!file.isFile()) return next();
