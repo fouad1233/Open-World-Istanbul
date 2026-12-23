@@ -1,0 +1,27 @@
+{
+  "id": "rescue-helicopter",
+  "make": "Martı",
+  "model": "M-145 Cankurtaran",
+  "kind": "helicopter",
+  "class": "emergency",
+  "description": {
+    "tr": "Trafiğin kilitlendiği yerde sedyeyi havadan alır. Vinci, kurtarma halkası ve şamandıralarıyla denizde de iş görür.",
+    "en": "Lifts the stretcher out of any jam. Winch, rescue strop and floats make it at home over the sea too."
+  },
+  "price": 185000000,
+  "traffic": 0,
+  "colors": [
+    "#f2bd14",
+    "#d9281f",
+    "#f08a12"
+  ],
+  "dimensions": {
+    "length": 11.8,
+    "width": 3.3,
+    "height": 3.8
+  },
+  "tags": [
+    "rescue",
+    "winch"
+  ]
+}
