@@ -22,10 +22,10 @@ export function tyre(b: ModelBuilderApi, r: number, w: number, hub: Paint = 'met
   b.at({ rz: Math.PI / 2 }, (c) => {
     const tread: Vec2[] = [[rim, -h * 0.82], [r * 0.8, -h], [r * 0.93, -h * 0.86], [r, -h * 0.5], [r, h * 0.5], [r * 0.93, h * 0.86], [r * 0.8, h], [rim, h * 0.82]];
     if (c.lod === 2) return void c.mat('rubber').cylinder(r, w, { y: -h, segments: 8 });
-    c.mat('rubber').lathe(tread, { segments: n });
+    c.mat('rubber').lathe(tread, { caps: false, segments: n });
     dip(c, hub);
     if (!c.detail) return void c.cylinder(rim, w * 0.8, { y: -w * 0.4, segments: 8 });
-    c.lathe([[0, -h * 0.62], [rim * 0.35, -h * 0.66], [rim * 0.4, -h * 0.42], [rim * 0.86, -h * 0.5], [rim, -h * 0.82]], { segments: 18 });
+    c.lathe([[0, -h * 0.62], [rim * 0.35, -h * 0.66], [rim * 0.4, -h * 0.42], [rim * 0.86, -h * 0.5], [rim, -h * 0.82]], { caps: false, segments: 18 });
     c.lathe([[rim, h * 0.82], [rim * 0.86, h * 0.5], [rim * 0.4, h * 0.42], [rim * 0.35, h * 0.66], [0, h * 0.62]], { segments: 18 });
     c.mat('iron-black');
     for (const y of [-h * 0.47, h * 0.43]) c.ring(5, rim * 0.64, (d) => d.box(rim * 0.2, 0.01, rim * 0.2, { y }));

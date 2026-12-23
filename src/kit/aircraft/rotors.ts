@@ -129,9 +129,9 @@ export function shroudedTailRotor(b: ModelBuilderApi, name: string, at: Vec3, o:
   const { r, w } = o, n = o.blades ?? 10;
   b.at({ x: at[0], y: at[1], z: at[2], rz: Math.PI / 2 }, (c) => {
     dip(c, o.paint ?? 'metal-painted#e9eaea');
-    c.lathe([[r * 1.0, -w * 0.5], [r * 1.14, -w * 0.56], [r * 1.2, -w * 0.35], [r * 1.2, w * 0.35], [r * 1.14, w * 0.56], [r * 1.0, w * 0.5]], { segments: 28 });
+    c.lathe([[r * 1.0, -w * 0.5], [r * 1.14, -w * 0.56], [r * 1.2, -w * 0.35], [r * 1.2, w * 0.35], [r * 1.14, w * 0.56], [r * 1.0, w * 0.5]], { caps: false, segments: 28 });
     dip(c, 'metal-painted#54585c').ao(0.6);
-    c.lathe([[r, w * 0.5], [r, -w * 0.5]], { segments: 28 });
+    c.lathe([[r, w * 0.5], [r, -w * 0.5]], { caps: false, segments: 28 });
     c.ao(1);
     if (c.lod === 2) return void c.mat('black').cylinder(r, 0.02);
     c.cylinder(r * 0.26, w * 0.7, { y: -w * 0.35, segments: 14 });
