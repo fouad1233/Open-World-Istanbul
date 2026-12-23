@@ -195,7 +195,7 @@ export function doorUnit(p: Pen, w: number, h: number, opts: DoorOptions & Primi
 function doorLeaf(p: Pen, w: number, h: number, style: NonNullable<DoorOptions['style']>): void {
   const t = 0.045, stile = Math.min(0.11, w * 0.16), c = w / 2;
   const handle = (x: number): void => {
-    p.setMaterial(style === 'carved' ? 'brass' : style === 'panel' ? 'brass' : 'steel');
+    p.setMaterial(style === 'carved' || style === 'panel' ? 'brass' : 'steel');
     if (style === 'glass') {
       cylinder(p, 0.014, Math.min(0.9, h * 0.4), { x, y: h * 0.32, z: -0.06, segments: 8 });
       for (const y of [h * 0.32 + 0.08, h * 0.32 + Math.min(0.9, h * 0.4) - 0.08]) box(p, 0.02, 0.02, 0.06, { x, y, z: -0.03, skip: 'k' });
@@ -246,7 +246,7 @@ function doorLeaf(p: Pen, w: number, h: number, style: NonNullable<DoorOptions['
       at(p, c, y0, 0.012, () => {
         lattice(p, cw, y1 - y0, { pattern: 'vertical', step: cw / (n + 1), bar: 0.014, depth: 0.014, border: 0 });
         for (const y of [r * 1.3, (y1 - y0) / 2, y1 - y0 - r * 1.3]) for (let i = 0; i < n; i++) {
-          at(p, (i - (n - 1) / 2) * (cw / n), y, 0, () => p.inside(compose([0, -0, 0], [HALF_PI, 0, 0], IDENTITY), () => torus(p, r, 0.007, { segments: 16 })));
+          at(p, (i - (n - 1) / 2) * (cw / n), y, 0, () => p.inside(compose([0, 0, 0], [HALF_PI, 0, 0], IDENTITY), () => torus(p, r, 0.007, { segments: 16 })));
         }
       });
     }

@@ -189,7 +189,7 @@ function bent(path: readonly Vec3[], radius: number, pieces: number, closed: boo
 }
 
 /** Centre, two directions across the path, and the length walked so far. */
-export interface TubeRing {
+interface TubeRing {
   c: Vec3;
   u: Vec3;
   v: Vec3;

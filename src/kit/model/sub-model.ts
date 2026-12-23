@@ -10,7 +10,7 @@ import { TAU, type Pen } from './pen.ts';
 import { elsewhere } from './structure.ts';
 
 /** Triangles and meaning of a part in its own frame. */
-export interface SubModel {
+interface SubModel {
   meshes: Array<{ cls: RenderClass; buf: MeshBuffer; tris: ArrayLike<number> }>;
   colliders: ColliderShape[];
   lights: ModelLight[];

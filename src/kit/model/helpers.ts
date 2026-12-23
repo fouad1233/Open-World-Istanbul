@@ -63,7 +63,7 @@ export function moveCollider(c: ColliderShape, m: Mat): ColliderShape {
   return { shape: 'box', center, halfExtents: [c.halfExtents[0] * s[0], c.halfExtents[1] * s[1], c.halfExtents[2] * s[2]], rotation: own };
 }
 
-export function movePoints(p: Float32Array, m: Mat): Float32Array {
+function movePoints(p: Float32Array, m: Mat): Float32Array {
   const out = new Float32Array(p.length);
   for (let i = 0; i < p.length; i += 3) out.set(point(m, p[i]!, p[i + 1]!, p[i + 2]!), i);
   return out;

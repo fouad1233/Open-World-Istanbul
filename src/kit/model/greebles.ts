@@ -124,7 +124,7 @@ const DRAW: Record<Greeble, (p: Pen, variant: number) => void> = {
   },
 };
 
-export const GREEBLES = Object.keys(DRAW) as Greeble[];
+const GREEBLES = Object.keys(DRAW) as Greeble[];
 
 export function greeble(p: Pen, kind: Greeble, opts: PrimitiveOptions = {}, variant = p.rng.next()): void {
   const draw = DRAW[kind];

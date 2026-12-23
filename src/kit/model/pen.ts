@@ -23,7 +23,7 @@ export interface Look {
 }
 
 /** A part drawn many times: four columns of a 4x4 matrix per copy. */
-export interface InstanceGroup {
+interface InstanceGroup {
   node: NodeDraft;
   matrices: number[];
 }
