@@ -13,8 +13,8 @@ export interface SurroundingServices {
   camera?: CameraService;
 }
 
-const RAYS = 16, STEPS = [6, 11, 17, 24] as const;
 /** One ray per frame: a full look around takes a quarter of a second. */
+const RAYS = 16, STEPS = [6, 11, 17, 24] as const;
 const BIG_ROOMS = /mosque|church|station|metro|hall|terminal|museum|stadium|bazaar|cistern/;
 const IN_CAR: Muffle = { gain: 0.55, ambience: 0.55, cutoff: 1900, near: 0 };
 // The interiors module turns the ambience bus down itself: it knows whether the door is open.

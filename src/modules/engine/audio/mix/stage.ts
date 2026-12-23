@@ -26,6 +26,8 @@ export class Stage implements AudioService {
   readonly #leaving: Chain[] = [];
   readonly #best: Sound[] = [];
   readonly #last = new Map<string, number>();
+  /** Start of the latest interface sound of each kind. */
+  readonly #clicked = new Map<string, number>();
   readonly #early: Array<(d: Desk) => void> = [];
   readonly ear: Ear = { x: 0, y: 0, z: 0, rightX: 1, rightZ: 0, vx: 0, vy: 0, vz: 0 };
   muffle: Muffle | null = null;
@@ -73,6 +75,11 @@ export class Stage implements AudioService {
     const info = soundInfo(id), loop = (id in live && !this.#factories.has(id)) || (opts.loop ?? (this.#factories.has(id) || info.loop));
     const ctx = this.#ctx, waiting = !ctx || ctx.state !== 'running' || (this.#paused && (opts.bus ?? info.bus) !== 'ui');
     if (waiting && !loop) return SILENT;
+    if (!loop && ctx && (opts.bus ?? info.bus) === 'ui') {
+      // Two modules that react to the same event would only double the volume.
+      if (ctx.currentTime - (this.#clicked.get(id) ?? -1) < 0.05) return SILENT;
+      this.#clicked.set(id, ctx.currentTime);
+    }
     const sound = new Sound(id, info, opts as PlayOptions, loop, this.#take(id, info.variants));
     sound.onStop = this.#stop;
     this.#sounds.add(sound);

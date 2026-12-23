@@ -28,6 +28,7 @@ const SOUND_OF_THE_WORLD = new Set(['sfx', 'engine', 'ambience', 'voice']);
 export class Sound implements SoundHandle, Candidate {
   readonly id: string;
   readonly info: SoundInfo;
+  readonly bus: SoundInfo['bus'];
   readonly loop: boolean;
   readonly heavy: boolean;
   readonly world: boolean;
@@ -68,8 +69,6 @@ export class Sound implements SoundHandle, Candidate {
     this.#vary = 1 + (Math.random() * 2 - 1) * info.vary;
     this.#loudness = fromDb(info.level) * info.weight * 4;
   }
-
-  readonly bus: SoundInfo['bus'];
 
   get playing(): boolean {
     return this.state !== 'done';
