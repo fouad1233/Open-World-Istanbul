@@ -89,6 +89,8 @@ export class Rider {
     this.#me.endActivity();
     // Ferries, trains and everything reached out of the water: no door to walk to.
     if (distanceTo(vehicle, x, z) > BOARD_WITHIN || vehicle.def.dimensions.length > 14 || mode === 'swim') {
+      const other = vehicle.occupants.get(id);
+      if (other) vehicles.leave(other);
       if (!vehicles.enter(this.#me, vehicle, id)) return false;
       this.#sit(vehicle, id);
       return true;
@@ -159,6 +161,7 @@ export class Rider {
       return;
     }
     this.standUp(to, speed > BAIL_SPEED ? velocity : null);
+    if (speed > BAIL_SPEED) this.#me.damage?.({ amount: (speed - BAIL_SPEED) * 1.5, type: 'fall' });
     if (speed > BAIL_SPEED || !v.alive || Math.hypot(to[0] - v.position.x, to[2] - v.position.z) > 6) return;
     const door = v.def.seats.find((s) => s.id === seat)?.door;
     if (door) v.setDoor?.(door, 1);
