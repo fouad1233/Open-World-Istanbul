@@ -31,20 +31,24 @@ export function weather(s: Weathered, { height, open }: WeatherOptions): Weather
   // Damp: walls soak less than the ground. Metal and glazed surfaces do not darken.
   const porous = smoothstep(0.4, 0.85, s.roughness).mul(s.metalness.oneMinus());
   const damp = wet.mul(up.clamp().mul(0.5).add(0.5));
-  const puddleNoise = blotches(3.1).mul(0.6).add(blotches(0.9, 2).mul(0.25)).add(height.mul(0.3));
-  const puddle = smoothstep(0.985, 0.998, up).mul(smoothstep(0.0, 0.14, wet.mul(0.95).sub(0.28).sub(puddleNoise.sub(0.2)))).mul(sky);
+  // A soaked street stands under water for about a third; the rest is only dark and shiny.
+  const puddleNoise = blotches(3.1).mul(0.66).add(blotches(0.9, 2).mul(0.26)).add(height.mul(0.14));
+  const puddle = smoothstep(0.985, 0.998, up).mul(smoothstep(0, 0.17, wet.mul(0.56).sub(0.09).sub(puddleNoise))).mul(sky);
   const soaked = s.color.mul(mix(1, 0.52, damp.mul(porous))).mul(mix(1, 0.72, puddle.mul(porous)));
-  const smooth = mix(s.roughness, s.roughness.mul(0.42), damp);
+  const smooth = mix(s.roughness, s.roughness.mul(0.5), damp);
 
   const settle = smoothstep(0.35, 0.8, up).mul(globals.snow).mul(sky);
   const snowNoise = height.mul(0.35).add(blotches(2.3, 5).mul(0.45));
   const snow = smoothstep(0.02, 0.28, settle.mul(1.25).sub(snowNoise.mul(settle.oneMinus()).mul(0.9)));
 
+  // Drifts: what is under the snow still shows as soft shades.
+  const drift = blotches(1.7, 9).mul(0.1).add(height.mul(0.06)).add(0.88);
+
   return {
-    color: mix(soaked, vec3(0.84, 0.87, 0.92), snow) as Node<'vec3'>,
+    color: mix(soaked, vec3(0.86, 0.89, 0.94).mul(drift), snow) as Node<'vec3'>,
     roughness: mix(mix(smooth, 0.045, puddle), 0.8, snow) as Node<'float'>,
     metalness: s.metalness.mul(snow.oneMinus()) as Node<'float'>,
-    normal: mix(s.normal, vec3(0, 0, 1), puddle.max(snow.mul(0.75))) as Node<'vec3'>,
+    normal: mix(s.normal, vec3(0, 0, 1), puddle.max(snow.mul(0.6))) as Node<'vec3'>,
     snow: snow as Node<'float'>,
   };
 }

@@ -2,6 +2,7 @@
  * Shows one model by itself: `dev/viewer.html?src=/src/content/vehicles/x/index.ts`.
  * `tools/qa/shot.mjs model` drives this page. Without `shot` you can orbit with the mouse.
  * Weather: `&wet=1`, `&snow=1`, `&wind=12`, `&time=3` (through `shot -- model ... --query "wet=1"`).
+ * `&textures=256` loads the small textures of weak devices.
  * Free camera: `&eye=x,y,z&focus=x,y,z`. A script that needs several pictures of one model calls
  * `await __shot.show({ night: '1', wet: '1', eye: '2,1.7,-9' })` between screenshots instead of loading the page again.
  */
@@ -9,7 +10,7 @@ import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { Lod, ModelData } from '@contracts';
 import { buildModel, type ModelBuilder } from '@kit';
-import { createModel, globals, surfaceArrays } from '@kit/render/index.ts';
+import { createModel, globals, setSurfaceResolution, surfaceArrays } from '@kit/render/index.ts';
 import { skyEnvironment } from './sky.ts';
 
 const q = new URLSearchParams(location.search);
@@ -43,6 +44,7 @@ async function main(): Promise<void> {
   document.body.prepend(renderer.domElement);
   await renderer.init();
 
+  if (q.get('textures') === '256') setSurfaceResolution(256);
   const scene = new THREE.Scene();
   const src = q.get('src');
   if (!src) throw new Error('?src= is missing');
@@ -94,7 +96,7 @@ async function main(): Promise<void> {
     p.position.set(...l.position);
     return p;
   });
-  scene.add(...lamps);
+  for (const l of lamps) scene.add(l);
 
   const skies = new Map<boolean, THREE.Texture>();
   /** Everything that changes without building the model again. */

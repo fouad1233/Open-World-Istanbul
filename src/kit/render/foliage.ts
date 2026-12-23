@@ -44,7 +44,7 @@ export function foliageMaterial(): NodeMaterial {
   const t = sampleSurface(s.layer, s.repeat);
   // Small leaves melt together in the distance; a lower threshold keeps the crown as dense as it is up close.
   const texels = fwidth(s.repeat).length().mul(512).max(1).log2();
-  m.maskNode = t.height.greaterThan(mix(0.5, 0.22, texels.div(4.5).clamp()));
+  m.maskNode = t.height.greaterThan(mix(0.5, 0.22, texels.sub(1).div(4.5).clamp()));
   m.positionNode = sway();
   const w = weather({
     color: s.tint.mul(t.color) as Node<'vec3'>,

@@ -31,10 +31,10 @@ export function glow(s: VertexSurface, mask: Node<'float'>): Node<'vec3'> {
   const kind = hash2(vec2(seed.mul(311).floor(), cell.x.add(cell.y.mul(17)).add(5)));
 
   const dusk = smoothstep(seed.mul(0.45), seed.mul(0.45).add(0.12), globals.night);
-  const room = mix(vec3(1, 0.62, 0.3), mix(vec3(1, 0.8, 0.56), vec3(0.75, 0.88, 1), step(0.86, kind)), step(0.45, kind)).mul(kind.mul(7.3).fract().mul(0.7).add(0.45));
+  const room = mix(vec3(1, 0.5, 0.17), mix(vec3(1, 0.68, 0.36), vec3(0.62, 0.82, 1), step(0.86, kind)), step(0.45, kind)).mul(kind.mul(7.3).fract().mul(0.7).add(0.45));
   const window = step(kind.add(seed.mul(1.7)).fract(), s.lit).mul(room);
   const isRoom = step(s.lit, 0.999);
   const source = mix(s.tint, window, isRoom);
   const behind = mix(float(1), interior(seed), step(s.shade, 0.99).max(isRoom.mul(step(s.panes.x, 0.5))));
-  return source.mul(behind).mul(s.emissive).mul(mix(float(1), dusk, s.nightOnly)).mul(mix(float(1), mask, isRoom)).mul(2.5) as Node<'vec3'>;
+  return source.mul(behind).mul(s.emissive).mul(mix(float(1), dusk, s.nightOnly)).mul(mix(float(1), mask, isRoom)).mul(1.8) as Node<'vec3'>;
 }
