@@ -89,6 +89,28 @@ describe('bodies', () => {
   });
 });
 
+describe('decoration', () => {
+  it('is divided between the body and the doors without overlap', () => {
+    const shape = kit.saloonShape({ length: 4.5, width: 1.8, height: 1.48, wheelbase: 2.62, frontOverhang: 0.86, wheel: { radius: 0.325, width: 0.205 } }), body = kit.carBody(shape);
+    buildModel((b) => {
+      const p = new kit.Panels(b, body, kit.panelPlan(body)), pieces = (['body', 0, 1, 'bonnet', 'boot'] as const).map((zone) => {
+        p.zone = zone;
+        return p.flank(-2, 2);
+      });
+      const sum = pieces.flat().reduce((s, [z0, z1]) => s + z1 - z0, 0);
+      expect(pieces.map((list) => list.length)).toEqual([2, 1, 1, 0, 0]);
+      // Only the gaps beside the doors are missing.
+      expect(4 - sum).toBeCloseTo(0.024, 6);
+      const owners = (['body', 0, 1, 'boot'] as const).filter((zone) => {
+        p.zone = zone;
+        return p.carries(...body.wall.side(p.plan.doors[0]! + 0.4, 0.6));
+      });
+      expect(owners).toEqual([0]);
+      b.mat('black').box(1, 1, 1);
+    }, { lod: 0, seed: 'x' });
+  });
+});
+
 describe('checkVehicle', () => {
   const taxi = (): VehicleDef => kit.carDef({ ...base, kind: 'car', class: 'taxi', dimensions: { length: 4.5, width: 1.8, height: 1.48 } }, {
     shape: kit.saloonShape({ length: 4.5, width: 1.8, height: 1.48, wheelbase: 2.62, frontOverhang: 0.86, wheel: { radius: 0.325, width: 0.205 } }),
