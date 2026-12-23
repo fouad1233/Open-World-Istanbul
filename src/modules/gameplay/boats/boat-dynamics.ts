@@ -36,16 +36,17 @@ export class BoatDynamics {
   flood = 0;
   /** 0..1, size of the hole in the hull. */
   leak = 0;
-  /** m/s with which the bow has just hit the water. */
+  /** Hardest hit of the bow on the water since somebody set it back to 0, m/s. */
   slam = 0;
   aground = false;
+  /** m/s of the water under the hull. */
+  readonly current: Point3 = { x: 0, y: 0, z: 0 };
   capsized = false;
   readonly hull: Hull;
   readonly #p: BoatPhysics;
   readonly #sea: Sea;
   readonly #at: Point3 = { x: 0, y: 0, z: 0 };
   readonly #v: Point3 = { x: 0, y: 0, z: 0 };
-  readonly #current: Point3 = { x: 0, y: 0, z: 0 };
   /** Sideways acceleration that the hull takes in a bend, smoothed: the boat leans into it. */
   #lean = 0;
   #upsideDown = 0;
@@ -68,7 +69,7 @@ export class BoatDynamics {
 
   step(f: RigidFrame, helm: Helm, dt: number): void {
     this.#float(f, dt);
-    this.#sea.current(f.centre.x, f.centre.z, this.#current);
+    this.#sea.current(f.centre.x, f.centre.z, this.current);
     this.#drive(f, helm, dt);
     this.#blow(f);
     this.#touchBed(f);
@@ -108,7 +109,7 @@ export class BoatDynamics {
       xx += c.x * c.x * c.share;
     }
     this.wet = Math.min(1, wet * 1.6);
-    this.slam = slam;
+    this.slam = Math.max(this.slam, slam);
     // Gravity along the slope of the wave under the hull.
     const down = -Math.min(carried, 1.5 * GRAVITY * mass);
     const slopeZ = clamp(along / zz, -0.5, 0.5), slopeX = clamp(across / xx, -0.5, 0.5);
@@ -122,7 +123,7 @@ export class BoatDynamics {
 
   /** Propeller, rudder, resistance, keel, planing. */
   #drive(f: RigidFrame, helm: Helm, dt: number): void {
-    const { hull, engine } = this, p = this.#p, { mass, length, draft } = hull, w = this.#current;
+    const { hull, engine } = this, p = this.#p, { mass, length, draft } = hull, w = this.current;
     const stern = f.point(0, -0.9 * draft, 0.46 * length, this.#at);
     this.propeller = f.up.y > 0.2 ? smoothstep(-0.25 * draft, 0.35 * draft, this.#sea.heightAt(stern.x, stern.z) - stern.y) : 0;
     engine.step(helm.throttle, helm.running && this.flood < 1, this.propeller, dt);

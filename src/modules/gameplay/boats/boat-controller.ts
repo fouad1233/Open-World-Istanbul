@@ -1,4 +1,4 @@
-import type { BoatPhysics, Point3, Vehicle, VehicleController } from '@contracts';
+import type { BoatPhysics, Vehicle, VehicleController } from '@contracts';
 import { clamp } from '@core/math/index.ts';
 import { BoatDynamics, type Helm, type Sea } from './boat-dynamics.ts';
 import { Hull } from './hull.ts';
@@ -16,7 +16,6 @@ export class BoatController implements VehicleController {
   readonly mooring: Mooring;
   readonly frame = new RigidFrame();
   readonly #helm: Helm = { throttle: 0, steer: 0, running: false };
-  readonly #last: Point3 = { x: NaN, y: 0, z: 0 };
   #speed = 0;
 
   constructor(vehicle: Vehicle, sea: Sea & Shore) {
@@ -45,11 +44,15 @@ export class BoatController implements VehicleController {
     return lever < -0.02 ? -1 : lever > 0.02 ? 1 : 0;
   }
 
+  /** 0..1, how hard the engine works. */
+  get load(): number {
+    return Math.abs(this.dynamics.engine.lever) * this.dynamics.propeller;
+  }
+
   fixedUpdate(dt: number): void {
     const { vehicle, frame: f, dynamics, mooring } = this, { body, controls } = vehicle;
     f.read(body);
     this.#speed = -(f.velocity.x * f.back.x + f.velocity.y * f.back.y + f.velocity.z * f.back.z);
-    this.#noticeJump(dt);
     if (vehicle.mode !== 'dynamic') return;
 
     const helm = this.#helm;
@@ -67,16 +70,10 @@ export class BoatController implements VehicleController {
     if (dynamics.flood >= 1) vehicle.engineOn = false;
   }
 
-  /** A teleport is no wave: without this the water would hit the hull with the speed of the jump. */
-  #noticeJump(dt: number): void {
-    const { origin: o, velocity: v } = this.frame, last = this.#last;
-    if (!(Math.hypot(o.x - last.x, o.y - last.y, o.z - last.z) < 2 + 3 * Math.hypot(v.x, v.y, v.z) * dt)) {
-      this.dynamics.reset();
-      this.mooring.release();
-    }
-    last.x = o.x;
-    last.y = o.y;
-    last.z = o.z;
+  /** The boat was put somewhere else: without this the water would hit it with the speed of the jump. */
+  reset(): void {
+    this.dynamics.reset();
+    this.mooring.release();
   }
 
   dispose(): void {
