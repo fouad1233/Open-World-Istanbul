@@ -9,8 +9,8 @@ const def: VehicleDef = {
   physics: { type: 'boat', mass: 1750, power: 370, topSpeedKmh: 95, length: 7.2, beam: 2.45, draft: 0.48, turnRate: 1.1, planing: 1 },
   wheels: [],
   seats: [
-    { id: 'driver', role: 'driver', position: [0.47, 0.41, -0.08], entry: [1.9, 0.4, 0], pose: 'sit-drive' },
-    guest('passenger.1', -0.47, 0.41, -0.08), guest('passenger.2', -0.58, 0.48, 2.56), guest('passenger.3', 0.58, 0.48, 2.56), guest('passenger.4', 0, 0.48, 2.56),
+    { id: 'driver', role: 'driver', position: [0.47, 0.48, -0.08], entry: [1.9, 0.4, 0], pose: 'sit-drive' },
+    guest('passenger.1', -0.47, 0.48, -0.08), guest('passenger.2', -0.58, 0.55, 2.56), guest('passenger.3', 0.58, 0.55, 2.56), guest('passenger.4', 0, 0.55, 2.56),
   ],
   sound: { engine: 'outboard', horn: 'boat' },
   get colliders() {

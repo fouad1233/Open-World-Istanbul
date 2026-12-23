@@ -20,7 +20,7 @@ export function speedboat(b: ModelBuilderApi, o: { length?: number; side?: Paint
   const paint = o.side ?? 'paint', top = o.deck ?? 'white#f3f1ea', seats = o.seats ?? 'leather#efe9dc', accent = o.accent ?? 'paint-2';
   hull(b, form, { side: paint, bottom: o.bottom ?? 'white#e9e8e3', boot: { paint: accent, height: 0.07 }, stripe: { paint: accent, height: 0.07, below: 0.17 } });
   strake(b, form, { below: 0.03, radius: 0.032, paint: 'rubber#2a2b2e' });
-  const wellFrom = -L * 0.13, wellTo = L * 0.4, floor = -0.02, bowFrom = -L * 0.38, bowTo = -L * 0.17, bowFloor = 0.3;
+  const wellFrom = -L * 0.13, wellTo = L * 0.4, floor = 0.05, bowFrom = -L * 0.38, bowTo = -L * 0.17, bowFloor = 0.3;
   const rim = (z: number): number => form.sheer(z) - 0.01;
   // Deck around two wells: the bow lounge and the cockpit.
   deck(b, form, {
@@ -190,7 +190,7 @@ export function waterTaxi(b: ModelBuilderApi, o: { side?: Paint; accent?: Paint;
   railing(b, form.edge({ y: rim, inset: 0.14, from: form.bow + 0.5, to: -L * 0.1, count: 8 }), { height: 0.5, bars: 1, paint: PALETTE.steel });
   railing(b, mirrored(form.edge({ y: rim, inset: 0.14, from: form.bow + 0.5, to: -L * 0.1, count: 8 })), { height: 0.5, bars: 1, paint: PALETTE.steel });
   for (const [i, x] of [-0.4, 0.4].entries()) outboard(b, `motor.${i + 1}`, [x, 0.55, L / 2 + 0.03], { size: 1, paint: '#f1efe8', accent: '#17191c' });
-  b.mirrorX((m) => { for (const z of [-1.5, 1, 3]) m.at({ x: form.half(z, 0.35) + 0.07, y: 0.42, z, ry: -Math.PI / 2 }, (t) => tyreFender(t, { r: 0.2, rope: 0.3 })); });
+  b.mirrorX((m) => { for (const z of [-1.5, 1, 3]) m.at({ x: form.half(z, 0.35) + 0.06, y: 0.42, z, ry: -Math.PI / 2 }, (t) => tyreFender(t, { r: 0.2, rope: 0.3 })); });
   navigationLights(b, { side: [1.1, y + 1.05, -L * 0.12], mast: [0, y + 1.9, L * 0.06], stern: [0, rim(L / 2) + 0.05, L / 2 - 0.1], r: 0.04 });
   b.at({ y: y + 1.44, z: -L * 0.06 }, (m) => searchlight(m, { r: 0.1 }));
   b.light([0, y + 1, 0.5], { color: '#ffe2b0', intensity: 14, range: 5 });
@@ -215,6 +215,7 @@ export function motorYacht(b: ModelBuilderApi, o: { length?: number; side?: Pain
   const y2 = y1 + 0.16 * k;
   shell(b, [[-3.7 * k, w * 0.4, w * 0.36, y2 - 0.05, y2 + 0.08], [-2.1 * k, w * 0.8, w * 0.72, y2, y2 + 0.72 * k], [-1.7 * k, w * 0.82, w * 0.75, y2, y2 + 0.74 * k]], { paint: side });
   b.mat('glass-dark').mirrorX((m) => m.quad([w * 0.75, y2 + 0.7 * k, -1.6 * k], [0, y2 + 0.7 * k, -2.2 * k], [0, y2 + 1.1 * k, -1.9 * k], [w * 0.72, y2 + 1.1 * k, -1.3 * k]));
+  railing(b, [[w, y2, -1 * k], [w, y2, 7.9 * k], [w * 0.75, y2, 8.6 * k], [-w * 0.75, y2, 8.6 * k], [-w, y2, 7.9 * k], [-w, y2, -1 * k]], { height: 0.85, bars: 2, paint: PALETTE.steel, collide: true });
   if (b.lod < 2) {
     dip(b, side);
     b.mirrorX((m) => m.at({ x: w * 0.82, y: y2, z: 3.1 * k, rx: 0.35 }, (t) => t.box(0.14 * k, 2 * k, 0.7 * k, { taper: [1, 0.7] })));
@@ -226,7 +227,6 @@ export function motorYacht(b: ModelBuilderApi, o: { length?: number; side?: Pain
     cushion(b, B * 0.7, 0.45, 0.7, { y: rim(L * 0.42), z: L * 0.44, paint: 'leather#efe9dc' });
     railing(b, [...form.stations(8, -0.485 * L, -1 * k).map((z): Vec3 => [form.half(z, form.sheer(z)) - 0.06, form.sheer(z), z])], { height: 0.65, bars: 1, paint: PALETTE.steel });
     railing(b, mirrored(form.stations(8, -0.485 * L, -1 * k).map((z): Vec3 => [form.half(z, form.sheer(z)) - 0.06, form.sheer(z), z])), { height: 0.65, bars: 1, paint: PALETTE.steel });
-    railing(b, [[w, y2, -1 * k], [w, y2, 7.9 * k], [w * 0.75, y2, 8.6 * k], [-w * 0.75, y2, 8.6 * k], [-w, y2, 7.9 * k], [-w, y2, -1 * k]], { height: 0.85, bars: 2, paint: PALETTE.steel, collide: true });
     b.at({ y: y2 + 0.55 * k, z: -1.3 * k }, (m) => helmDesk(m, { w: 1.4, h: 0.3, paint: side }));
   }
   dip(b, 'wood-deck#b08e62').box(B * 0.84, 0.12, 1.5 * k, { y: 0.35, z: L / 2 + 0.72 * k, bevel: 0.03 }).collideBox(B * 0.84, 0.12, 1.5 * k, { y: 0.35, z: L / 2 + 0.72 * k });

@@ -20,12 +20,18 @@ export function spaced(path: readonly Vec3[], step: number): Array<{ at: Vec3; y
   return out;
 }
 
-/** Path with fewer points: colliders do not need every station. */
+/** Path with fewer points: colliders keep the corners but not every station of a curve. */
 export function thinned(path: readonly Vec3[], step: number): Vec3[] {
   const out: Vec3[] = [];
   for (const [i, p] of path.entries()) {
-    const last = out[out.length - 1];
-    if (!last || i === path.length - 1 || Math.hypot(p[0] - last[0], p[2] - last[2]) >= step) out.push(p);
+    const last = out[out.length - 1], next = path[i + 1];
+    if (!last || !next) {
+      out.push(p);
+      continue;
+    }
+    const [ax, az, bx, bz] = [p[0] - last[0], p[2] - last[2], next[0] - p[0], next[2] - p[2]];
+    const turn = Math.abs(Math.atan2(ax * bz - az * bx, ax * bx + az * bz));
+    if (Math.hypot(ax, az) >= step || turn > 0.25) out.push(p);
   }
   return out;
 }

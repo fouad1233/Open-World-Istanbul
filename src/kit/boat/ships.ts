@@ -124,7 +124,7 @@ export function tug(b: ModelBuilderApi, o: { side?: Paint; house?: Paint; accent
   const hung: Array<{ x: number; y: number; z: number; ry: number }> = [];
   for (const p of form.edge({ y: (z) => form.sheer(z) - 0.75, count: 14 })) if (p[2] > form.bow + 0.8 && p[2] < form.stern - 0.8) {
     const t = Math.atan2(form.half(p[2] + 0.3, p[1]) - form.half(p[2] - 0.3, p[1]), 0.6);
-    for (const s of [1, -1]) hung.push({ x: s * (p[0] + 0.16), y: p[1], z: p[2], ry: s * (-Math.PI / 2 + t) });
+    for (const s of [1, -1]) hung.push({ x: s * (p[0] + 0.12), y: p[1], z: p[2], ry: s * (-Math.PI / 2 + t) });
   }
   b.instances(hung, (m) => tyreFender(m, { r: 0.55, rope: 0.35 }));
   if (b.lod < 2) b.mat('rubber').tube(noseFender(form), 0.42, { segments: 10 });
@@ -177,7 +177,7 @@ export function trawler(b: ModelBuilderApi, o: { side?: Paint; accent?: Paint; n
     deck(m, skiff, { y: 0.1, paint: '#8d9397' });
   });
   b.at({ y: D(-9.5), z: -9.6 }, (m) => winch(m, { size: 1.5, paint: accent }));
-  b.instances([-0.22, -0.05, 0.12, 0.28].flatMap((t) => [1, -1].map((s) => ({ x: s * (form.half(t * L, 1.1) + 0.14), y: 1.05, z: t * L, ry: (-s * Math.PI) / 2 }))), (m) => tyreFender(m, { r: 0.5, rope: 0.4 }));
+  b.instances([-0.22, -0.05, 0.12, 0.28].flatMap((t) => [1, -1].map((s) => ({ x: s * (form.half(t * L, 1.1) + 0.1), y: 1.05, z: t * L, ry: (-s * Math.PI) / 2 }))), (m) => tyreFender(m, { r: 0.5, rope: 0.4 }));
   propeller(b, 'propeller', [0, -1.5, 11.6], { r: 0.9, blades: 4 });
   rudder(b, 'rudder', [0, 0, 12.4], { h: 2, chord: 1.1 });
   navigationLights(b, { side: [2.6, y + 4.7, -4.6], mast: [0, y + 6, -5.4], stern: [0, form.sheer(form.stern) + 0.3, form.stern - 0.2], r: 0.09 });

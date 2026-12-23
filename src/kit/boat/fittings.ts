@@ -71,7 +71,7 @@ export function deckBench(b: ModelBuilderApi, o: { w?: number; double?: boolean;
 export function lifeRing(b: ModelBuilderApi, o: { r?: number; paint?: Paint; bands?: Paint } = {}): void {
   if (b.lod === 2) return;
   const r = o.r ?? 0.36, t = r * 0.18, n = 4;
-  b.at({ rx: Math.PI / 2, z: 0.02 }, (m) => {
+  b.at({ rx: Math.PI / 2, z: -2 * t }, (m) => {
     for (let i = 0; i < n; i++) {
       const a = (Math.PI * 2 * i) / n + Math.PI / 4;
       dip(m, o.paint ?? PALETTE.orange).torus(r - t, t, { segments: m.detail ? 7 : 4, start: a + 0.18, sweep: (Math.PI * 2) / n - 0.36 });
@@ -91,8 +91,8 @@ export function lifeRaft(b: ModelBuilderApi): void {
 export function tyreFender(b: ModelBuilderApi, o: { r?: number; rope?: number } = {}): void {
   if (b.lod === 2) return;
   const r = o.r ?? 0.34;
-  b.mat('rubber', '#232325').at({ rx: Math.PI / 2, z: 0 }, (m) => m.torus(r * 0.72, r * 0.3, { segments: 12 }));
-  if (b.detail && o.rope) b.mat('fabric', '#8a7b5e').tube([[-0.05, r * 0.7, -0.1], [0, r + o.rope, -0.02]], 0.012, { segments: 3 }).tube([[0.05, r * 0.7, -0.1], [0, r + o.rope, -0.02]], 0.012, { segments: 3 });
+  b.mat('rubber', '#232325').at({ rx: Math.PI / 2, z: -r * 0.6 }, (m) => m.torus(r * 0.72, r * 0.3, { segments: 12 }));
+  if (b.detail && o.rope) b.mat('fabric', '#8a7b5e').tube([[-0.05, r * 0.7, -r * 0.3], [0, r + o.rope, -0.02]], 0.012, { segments: 3 }).tube([[0.05, r * 0.7, -r * 0.3], [0, r + o.rope, -0.02]], 0.012, { segments: 3 });
 }
 
 /** Stockless anchor in its hawse, flukes down, looking to -Z. */

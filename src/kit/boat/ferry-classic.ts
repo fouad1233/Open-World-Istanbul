@@ -165,7 +165,7 @@ function benches(b: ModelBuilderApi): void {
     single.push({ y: MAIN, ...seat(s * 4.68, z, (-s * Math.PI) / 2) });
     sit(s * 4.62, MAIN, z, (-s * Math.PI) / 2, 1.8);
   }
-  for (const s of [1, -1]) for (let z = -11.4; z < 12.5; z += 1.9) if (Math.abs(z) > 3.4 && !(z > 3 && z < 5.6)) put(s * 2.75, MAIN, z);
+  for (const s of [1, -1]) for (let z = -11.4; z < 12.5; z += 1.9) if (Math.abs(z) > 3.4 && !(z > 3 && z < 5.6)) put(s * 3.25, MAIN, z);
   for (const s of [1, -1]) for (let z = -10.6; z < 11.4; z += 1.9) {
     put(s * 4.55, UPPER, z);
     put(s * 1.75, UPPER, z);
@@ -173,7 +173,7 @@ function benches(b: ModelBuilderApi): void {
   // Open decks above, bow and stern.
   for (const z of [-20.8, -16.2, -14.4]) put(0, UPPER, z);
   for (const s of [1, -1]) {
-    for (const z of [20.6, 22.5, 24.4]) put(s * 1.75, UPPER, z);
+    for (const z of [20.6, 22.5, 24.4]) put(s * 1.35, UPPER, z);
     for (const z of [-15.2, 15]) put(s * 4.3, UPPER, z);
     single.push({ y: MAIN, ...seat(s * 1.4, -25.6, Math.PI) }, { y: MAIN, ...seat(s * 1.6, 26.6) });
     sit(s * 1.4, MAIN, -25.6, Math.PI, 1.8);
@@ -229,7 +229,7 @@ function topDeck(b: ModelBuilderApi, form: HullForm, o: ClassicFerryOptions, whi
     const row = Array.from({ length: 13 }, (_, i) => -18 + i * 3 + 1.5).flatMap((z) => [1, -1].map((s) => ({ x: s * (form.half(z, 1) + 0.01), y: 1, z, ry: (-s * Math.PI) / 2 })));
     b.instances(row, (m) => portholes(m, 1, 0, { rim: PALETTE.steel, r: 0.15 }));
     const y = MAIN - 0.35;
-    b.instances([-19, -9.5, 0, 9.5, 19].flatMap((z) => [1, -1].map((s) => ({ x: s * (form.half(z, y) + 0.16), y, z, ry: (-s * Math.PI) / 2 }))), (m) => tyreFender(m, { r: 0.45, rope: 0.35 }));
+    b.instances([-19, -9.5, 0, 9.5, 19].flatMap((z) => [1, -1].map((s) => ({ x: s * (form.half(z, y) + 0.17), y, z, ry: (-s * Math.PI) / 2 }))), (m) => tyreFender(m, { r: 0.45, rope: 0.35 }));
   }
   b.at(0, form.sheer(form.stern), form.stern - 0.35, (m) => ensign(m, { w: 2.4, staff: 3.4, rake: 0.32 }));
   if (b.detail) b.at(0, form.sheer(form.bow), form.bow + 0.5, (m) => dip(m, PALETTE.white).tube([[0, 0, 0], [0, 2.4, -0.35]], 0.03, { segments: 5 }));
