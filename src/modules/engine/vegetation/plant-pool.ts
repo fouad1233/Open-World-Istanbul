@@ -1,6 +1,7 @@
 import { DataArrayTexture, FloatType, NearestFilter, RGBAFormat } from 'three/webgpu';
 import type { PlantBlocks } from '@contracts/ext/vegetation.ts';
 import { BLOCK } from './instance.ts';
+import { reach } from './reach.ts';
 
 const LAYER = BLOCK * BLOCK * 4;
 
@@ -21,7 +22,7 @@ export class PlantPool {
   readonly capacity: number;
   readonly texture: DataArrayTexture;
   readonly data: Float32Array;
-  /** See `PlantBlocks.bounds`. */
+  /** Middle x, y, z and radius as in `PlantBlocks.bounds`, then `reach` of the lowest rank for a distance of 1. */
   readonly bounds: Float32Array;
   /** 0 = empty or hidden. */
   readonly shown: Uint8Array;
@@ -58,6 +59,7 @@ export class PlantPool {
       }
       this.data.set(blocks.data.subarray(i * BLOCK * 4, (i + 1) * BLOCK * 4), at * BLOCK * 4);
       this.bounds.set(blocks.bounds.subarray(i * 5, i * 5 + 5), at * 5);
+      this.bounds[at * 5 + 4] = reach(blocks.bounds[i * 5 + 4]!, 1);
       this.texture.addLayerUpdate(Math.floor(at / BLOCK));
       this.end = Math.max(this.end, at + 1);
       out.push(at);

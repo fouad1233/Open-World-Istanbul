@@ -5,6 +5,6 @@
   "summary": "Trees, bushes, flower beds, grass and distant woods: mapped trees plus deterministic planting of parks, forests, gardens and cemeteries.",
   "requires": ["jobs", "world", "render"],
   "optional": ["physics"],
-  "listens": ["world:tile"],
+  "listens": ["world:tile", "render:quality"],
   "order": 40
 }

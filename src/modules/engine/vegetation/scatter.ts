@@ -155,7 +155,7 @@ export function plantTile(tile: TileData, source: Pick<TileSource, 'clears'>, de
   sow(3.1, 121, (x, z, c) => {
     const wx = tile.x + x, wz = tile.z + z, g = growth[ground[c]!]!, thick = drift(wx, wz, 14, 131), rim = edge[c]! < 4 ? 1.7 : 1;
     if (dice(wx, wz, 141) >= g.shrubs * 0.096 * 2.2 * thick * rim * density || edge[c]! < 0.8 || wall[c]! < 0.9) return;
-    put(x, z, firstShape('shrub') + Math.floor(dice(wx, wz, 151) * variants('shrub')), 0.65 + 0.7 * dice(wx, wz, 161), 0.3 + 0.7 * dice(wx, wz, 1));
+    put(x, z, firstShape('shrub') + Math.floor(dice(wx, wz, 151) * variants('shrub')), 0.65 + 0.7 * dice(wx, wz, 161), 0.6 + 0.4 * dice(wx, wz, 1));
     occupy(x, z, 0.7);
   });
 
@@ -167,7 +167,7 @@ export function plantTile(tile: TileData, source: Pick<TileSource, 'clears'>, de
     if (l < 1) return;
     const onPath = ground[cell(x - (dx / l) * (edge[c]! + 0.6), z - (dz / l) * (edge[c]! + 0.6))] === PATH;
     if (!onPath || Math.abs(sampleHeight(heights, x + dz / l, z - dx / l) - sampleHeight(heights, x - dz / l, z + dx / l)) > 0.12) return;
-    put(x, z, firstShape('tulips'), 1, 0.35 + 0.3 * dice(wx, wz, 1), Math.atan2(dx / l, dz / l));
+    put(x, z, firstShape('tulips'), 1, 0.6 + 0.2 * dice(wx, wz, 1), Math.atan2(dx / l, dz / l));
     occupy(x, z, 2.4);
   });
   return out;

@@ -9,7 +9,7 @@ import type { PictureAtlas } from './picture-atlas.ts';
 import type { PlantScene } from './plant-nodes.ts';
 import { blockTexture, type PlantPool } from './plant-pool.ts';
 import { numberedQuads, send } from './quad-geometry.ts';
-import { BLEND, LEAF_SHADOW, reach, sizeFactor, TO_LOD1, TO_PICTURE } from './reach.ts';
+import { BLEND, LEAF_SHADOW, sizeFactor, TO_LOD1, TO_PICTURE } from './reach.ts';
 import { QUADS } from './shapes.ts';
 import type { ViewCone } from './view-cone.ts';
 
@@ -17,7 +17,8 @@ interface Batch { mesh: Mesh<InstancedBufferGeometry>; list: InstancedBufferAttr
 
 /** The largest plant changes level this much later than a 12 m tree. */
 const LARGEST = 1.5;
-const TALL = SHAPES.map((s) => s.height);
+/** Height and distance factor per shape. */
+const TALL = Float32Array.from(SHAPES, (s) => s.height), FACTOR = Float32Array.from(SHAPES, (s) => sizeFactor(s.height));
 
 /**
  * All trees and bushes in six draw calls: leaves near, fewer leaves, pictures, far woods, and two kinds of shadow.
@@ -107,32 +108,37 @@ export class PlantField {
     this.#scene.eye.value.set(x - ax, y, z - az);
   }
 
-  /** After the camera moved: which plants near it, which blocks beyond. */
+  /** After the camera moved: which plants near it, which blocks beyond. Runs over thousands of blocks, so it takes no powers and makes no objects. */
   list(cone: ViewCone, shadowReach: number): void {
-    const pool = this.#pool, { bounds, shown, data } = pool, [near, mid, leafShadow, pictures, pictureShadow] = [this.#near, this.#mid, this.#leafShadow, this.#pictures, this.#pictureShadow];
-    const full = this.#scene.full.value, { x, y, z } = cone, ax = this.#anchorX, az = this.#anchorZ, leafEnd = TO_PICTURE * LARGEST;
+    const pool = this.#pool, bounds = pool.bounds, shown = pool.shown, data = pool.data, near = this.#near, mid = this.#mid, leafShadow = this.#leafShadow, pictures = this.#pictures, pictureShadow = this.#pictureShadow;
+    const full = this.#scene.full.value * LARGEST, x = cone.x, y = cone.y, z = cone.z, ax = this.#anchorX, az = this.#anchorZ, leafEnd = TO_PICTURE * LARGEST, leafShadowEnd = LEAF_SHADOW * LARGEST;
     near.n = mid.n = leafShadow.n = pictures.n = pictureShadow.n = 0;
     for (let b = 0, o = 0; b < pool.end; b++, o += 5) {
-      if (!shown[b]) continue;
-      const cx = bounds[o]!, cy = bounds[o + 1]!, cz = bounds[o + 2]!, r = bounds[o + 3]!, gap = Math.hypot(cx - x, cy - y, cz - z) - r;
-      if (gap > reach(bounds[o + 4]!, full) * LARGEST) continue;
+      if (shown[b] === 0) continue;
+      const cx = bounds[o]!, cy = bounds[o + 1]!, cz = bounds[o + 2]!, r = bounds[o + 3]!, dx = cx - x, dy = cy - y, dz = cz - z, gap = Math.sqrt(dx * dx + dy * dy + dz * dz) - r;
+      if (gap > bounds[o + 4]! * full) continue;
       const seen = cone.sees(cx, cy, cz, r);
       if (seen) pictures.data[pictures.n++] = b;
       if (gap < shadowReach && pictureShadow.n < pictureShadow.capacity) pictureShadow.data[pictureShadow.n++] = b;
-      if (gap > leafEnd || (!seen && gap > LEAF_SHADOW * LARGEST)) continue;
+      if (gap > leafEnd || (!seen && gap > leafShadowEnd)) continue;
       for (let i = b * BLOCK * 4, e = i + BLOCK * 4; i < e; i += 4) {
         const code = data[i + 3]!;
         if (code < 0) break;
-        const px = data[i]!, py = data[i + 1]!, pz = data[i + 2]!, natural = TALL[shapeOf(code)]!, h = natural * scaleOf(code), f = sizeFactor(natural);
-        const d = Math.hypot(px - x, py + h * 0.4 - y, pz - z) / f;
-        if (d > TO_PICTURE + 2) continue;
+        const shape = shapeOf(code), h = TALL[shape]! * scaleOf(code), f = FACTOR[shape]!, px = data[i]!, py = data[i + 1]!, pz = data[i + 2]!, ex = px - x, ey = py + h * 0.4 - y, ez = pz - z;
+        const far = ex * ex + ey * ey + ez * ez, end = (TO_PICTURE + 2) * f;
+        if (far > end * end) continue;
+        const d = Math.sqrt(far) / f;
         if (d < LEAF_SHADOW && shadowReach > 0) write(leafShadow, px - ax, py, pz - az, code);
         if (!seen || !cone.sees(px, py + h * 0.5, pz, h * 0.75)) continue;
         if (d < TO_LOD1 + 1) write(near, px - ax, py, pz - az, code);
         if (d > TO_LOD1 * (1 - BLEND) - 1) write(mid, px - ax, py, pz - az, code);
       }
     }
-    for (const b of [near, mid, leafShadow, pictures, pictureShadow]) show(b);
+    show(near);
+    show(mid);
+    show(leafShadow);
+    show(pictures);
+    show(pictureShadow);
   }
 
   listFar(cone: ViewCone): void {
