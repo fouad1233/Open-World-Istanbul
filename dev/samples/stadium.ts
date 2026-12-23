@@ -38,3 +38,20 @@ export function racing(b: ModelBuilderApi): void {
   b.at(20, 0, -18, (c) => s.marshalPost(c));
 }
 export const horses = (b: ModelBuilderApi): void => s.horseTrack(b);
+export function venues(b: ModelBuilderApi): void {
+  b.at(34, 0, -14, (c) => s.concertStage(c));
+  b.at(2, 0, -6, (c) => s.openAirTheatre(c, { rows: 10, r: 8 }));
+  b.at(-28, 0, -14, (c) => s.weddingHall(c));
+  b.at(32, 0, 22, (c) => s.cinemaFront(c));
+  b.at(12, 0, 22, (c) => s.theatreFront(c));
+  b.at(-12, 0, 22, (c) => s.zooEntrance(c));
+  b.at(-36, 0, 22, (c) => s.zooEntrance(c, { kind: 'aquarium' }));
+}
+export function park(b: ModelBuilderApi): void {
+  b.at(8, 0, 0, (c) => s.playground(c));
+  b.at(-7, 0, 0, (c) => s.outdoorGym(c));
+  b.at(-7, 0, -7, (c) => s.festivalTent(c, { label: 'GÖZLEME' }));
+  b.at(-1, 0, -7, (c) => s.festivalTent(c, { colour: '#c8312b', label: 'MISIR • KESTANE' }));
+  b.at(7, 0, -10, (c) => s.bandstand(c));
+  b.at(15, 0, -8, (c) => s.ticketBooth(c));
+}

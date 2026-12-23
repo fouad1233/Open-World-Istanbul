@@ -10,3 +10,5 @@ export * from './funfair.ts';
 export * from './track.ts';
 export * from './racing.ts';
 export * from './sports.ts';
+export * from './play.ts';
+export * from './venues.ts';
