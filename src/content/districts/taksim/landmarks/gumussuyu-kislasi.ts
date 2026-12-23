@@ -17,7 +17,7 @@ const WINGS: readonly Wing[] = [
 
 function wall(b: ModelBuilderApi, length: number, rows: readonly number[]): void {
   if (b.lod === 2) return;
-  const n = Math.max(2, Math.round(length / 3.9));
+  const n = Math.max(2, Math.round(length / 4.1));
   windowSet(b, { w: 1.35, h: 2.35, trim: ['stucco-white', TRIM], bars: [2, 1] }, bayCentres(length - 1.6, n).flatMap((x) => rows.map((y) => ({ x, y }))));
   b.mat('stucco-white', TRIM).box(length + 0.3, 0.35, 0.3, { y: 0.2, z: -0.05, skip: 'k' }).box(length + 0.5, 0.6, 0.6, { y: EAVE - 0.5, z: -0.05, skip: 'k' }).box(length + 0.2, 0.22, 0.2, { y: 8.6, z: -0.04, skip: 'k' });
 }
