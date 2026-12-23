@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 import shapely
 
-from .decks import LEAD, Deck, project
+from .decks import FLANK, LEAD, Deck, project
 from .dem import STEP, Grid
 from .profile_net import TUNNEL, Net
 
@@ -42,8 +42,11 @@ def lay(decks: list[Deck], h: np.ndarray, top: np.ndarray, grid: Grid) -> np.nda
     for d in decks:
         xz = d.mesh.xz
         if d.role == "lid":
-            # Level of the streets above; where they are too low for the traffic below, the slab itself rises.
-            y = np.maximum(grid.sample(top, *xz.T) + 0.02, d.level(xz) + 5.2 + d.thickness)
+            # Level of the streets above; where that is too low for the traffic below, the slab rises, but only over the
+            # carriageway itself: the streets along the cut keep their level.
+            y = grid.sample(top, *xz.T) + 0.02
+            beside = _nearest(d, xz)[1] + FLANK
+            y += np.maximum(d.level(xz) + 5.2 + d.thickness - y, 0) * np.clip((3.0 - beside) / 2.5, 0, 1)
         elif d.role == "pier":
             ground = grid.sample(h, *xz.T)
             y = np.where(ground > 0.9, ground + 0.02, d.level(xz))

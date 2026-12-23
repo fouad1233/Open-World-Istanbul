@@ -22,6 +22,7 @@ KIND = {"bridge": 0, "footbridge": 1, "lid": 2, "pier": 3}  # DECK_KINDS in src/
 LEAD = 6.0  # metres of road before the bridge that the deck covers
 SAME_LEVEL = 0.9
 CLOSE = 2.2  # half of the gap between two ribbons that still counts as one bridge
+FLANK = 8.0  # metres a lid reaches past the kerb of the underpass: retaining wall, the slope of the cut and its rim
 _FLOOR = 0.04  # driven surface of an underpass above the carved ground
 
 
@@ -275,7 +276,7 @@ def lids(net: Net, x: Crossings) -> tuple[list[Deck], list[Deck]]:
             inner = any(net.edges[o].underpass for o in touching[node] if o != i)
             ends.append(np.empty((0, 3)) if inner else _lead(net, node, i, start, touching, more.get((i, start), 1.0)))
         line = np.vstack([ends[0][::-1], line, ends[1]])
-        half = e.half + 2.9 + 4.5 + 0.6
+        half = e.half + FLANK
         poly = shapely.LineString(line[:, :2]).buffer(half, cap_style="flat", join_style="mitre", mitre_limit=2.0)
         covers.append(Deck("lid", way["id"], "road", LID, [Ribbon(int(i), line, (0, 1e9), half, poly, False, False)], poly, role="lid"))
     # Two carriageways side by side share one lid.
