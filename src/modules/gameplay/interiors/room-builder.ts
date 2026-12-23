@@ -1,6 +1,9 @@
 import type { InteriorDef, ModelData, Vec3 } from '@contracts';
 import { ModelBuilder } from '@kit/model/index.ts';
+import { furnish } from './furniture/index.ts';
 import { drawFixture, parseFixture } from './shapes/index.ts';
+import { drawPlan } from './shapes/shell.ts';
+import '@contracts/ext/interiors.ts';
 
 /** The modelling language plus working devices: `b.anchor('fixture.cooker', at, yaw)` also draws the cooker. */
 export class RoomBuilder extends ModelBuilder {
@@ -14,6 +17,8 @@ export class RoomBuilder extends ModelBuilder {
 
 export function buildRoom(def: InteriorDef, seed: number): ModelData {
   const b = new RoomBuilder({ seed: `${def.id}/${seed}` });
+  if (def.plan) drawPlan(b, def.plan);
+  if (def.furniture) furnish(b, def.furniture);
   def.build(b, { seed });
   return b.finish();
 }

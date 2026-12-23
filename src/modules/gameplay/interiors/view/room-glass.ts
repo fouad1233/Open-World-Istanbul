@@ -31,7 +31,7 @@ let shared: MeshStandardNodeMaterial | null = null;
 
 /**
  * Glass seen from indoors: clear, with a faint reflection. Upright panes with the tint `#ffffff` are windows, and rain
- * runs down them; every other tint is a vessel or a cabinet.
+ * runs down them; a warm near-white (`#faf5ea`) is net curtain; every other tint is a vessel or a cabinet.
  */
 export function roomGlass(): MeshStandardNodeMaterial {
   if (shared) return shared;
@@ -40,12 +40,13 @@ export function roomGlass(): MeshStandardNodeMaterial {
   m.forceSinglePass = true;
   const tint = varying(sRGBTransferEOTF(attribute<'vec4'>('color', 'vec4').rgb) as Node<'vec3'>);
   const pane = step(0.985, tint.r.min(tint.g).min(tint.b)).mul(step(normalWorldGeometry.y.abs(), 0.2));
+  const net = step(0.93, tint.r).mul(pane.oneMinus());
   const wet = drops(uv() as Node<'vec2'>).mul(pane).toVar();
   const mirror = normalView.dot(positionViewDirection).abs().oneMinus().pow(4);
-  m.colorNode = mix(tint.mul(0.4), vec3(0.6, 0.66, 0.7), wet.z);
-  m.roughnessNode = mix(0.05, 0.25, wet.z);
+  m.colorNode = mix(mix(tint.mul(0.4), tint, net), vec3(0.6, 0.66, 0.7), wet.z);
+  m.roughnessNode = mix(mix(0.05, 0.25, wet.z), 0.95, net);
   m.metalnessNode = float(0);
   m.normalNode = normalView.add(vec3(wet.xy, 0)).normalize();
-  m.opacityNode = mix(float(0.3), float(0.035), pane).add(mirror.mul(0.4)).add(wet.z.mul(0.42)).clamp();
+  m.opacityNode = mix(mix(float(0.3), float(0.5), net), float(0.035), pane).add(mirror.mul(0.4).mul(net.oneMinus())).add(wet.z.mul(0.42)).clamp();
   return (shared = m);
 }

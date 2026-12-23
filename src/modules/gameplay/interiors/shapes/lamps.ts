@@ -25,8 +25,8 @@ export function ceilingLamp(b: ModelBuilderApi, id: string): void {
   b.mat('brass').at({ rx: Math.PI }, (c) => c.dome(0.06, { rise: 0.04, segments: 16 })).cylinder(0.006, 0.55, { y: -0.57, segments: 6 }).sphere(0.03, { y: -0.62, segments: 12 });
   const cups = (c: ModelBuilderApi, fn: (k: ModelBuilderApi) => void): void => void c.ring(3, 0.19, (k) => k.at(0, -0.68, 0, fn));
   b.ring(3, 0, (k) => k.tube([[0, -0.6, 0], [0, -0.55, -0.1], [0, -0.6, -0.19]], 0.007, { segments: 6 }));
-  cups(b, (k) => k.mat('brass').cylinder(0.022, 0.03, { y: 0.055, segments: 10 }).mat('white', '#f3e8d2').lathe([[0.075, -0.06], [0.07, -0.02], [0.045, 0.03], [0.02, 0.06]], { segments: 16, caps: false }).lathe([[0.02, 0.058], [0.043, 0.028], [0.067, -0.02], [0.072, -0.06]], { segments: 16, caps: false }));
-  b.node(`${id}/lit`, [0, 0, 0], (c) => cups(c, (k) => k.mat('led-white', '#c08a52').lathe([[0.0765, -0.058], [0.0715, -0.018], [0.0465, 0.03]], { segments: 16, caps: false }).mat('led-white', WARM).sphere(0.03, { y: -0.04, segments: 10 })));
+  cups(b, (k) => k.mat('brass').cylinder(0.022, 0.03, { y: 0.055, segments: 10 }).mat('white', '#f3e8d2').lathe([[0.075, -0.06], [0.07, -0.02], [0.045, 0.03], [0.02, 0.06]], { segments: 12, caps: false }).lathe([[0.02, 0.058], [0.043, 0.028], [0.067, -0.02], [0.072, -0.06]], { segments: 12, caps: false }));
+  b.node(`${id}/lit`, [0, 0, 0], (c) => cups(c, (k) => k.mat('led-white', '#c08a52').lathe([[0.0765, -0.058], [0.0715, -0.018], [0.0465, 0.03]], { segments: 12, caps: false }).mat('led-white', WARM).sphere(0.03, { y: -0.04, segments: 10 })));
 }
 
 export function wallLamp(b: ModelBuilderApi, id: string): void {

@@ -4,7 +4,7 @@
  * Working devices are placed by name: `b.anchor('fixture.cooker', [x, 0, z], yaw)` inside `InteriorDef.build` draws a cooker
  * and makes it work. The list of kinds is in the README of the module.
  */
-import type { LatLon, Unsubscribe, Vec3 } from '../common.ts';
+import type { LatLon, Unsubscribe, Vec2, Vec3 } from '../common.ts';
 import type { ModelInstance } from '../render.ts';
 import type { GameContext } from '../kernel.ts';
 import type { ModelData } from '../model.ts';
@@ -19,6 +19,71 @@ export interface InteriorView {
   height: number;
   /** Compass direction the -Z side of the room looks to. The real sun then comes through the right windows. */
   headingDeg: number;
+}
+
+export interface PlanOpening {
+  /** Metres from `from` to the middle of the opening. */
+  x: number;
+  /** Sill height; 0 = one can walk through. */
+  y?: number;
+  w: number;
+  h: number;
+  /** `window` = casements with panes and sill, `pane` = one big sheet, `door` = casing with an open leaf, `arch`, `hole`. Default `window` above the floor, else `door`. */
+  fit?: 'window' | 'pane' | 'door' | 'arch' | 'hole';
+  /** Curtains at both sides, and net in front of the glass. */
+  curtain?: string;
+  net?: boolean;
+  /** Colour of frames and casing. */
+  frame?: string;
+}
+
+export interface PlanWall {
+  /** Line of the face that looks into the room, on the left when walking from `from` to `to`: outer walls run counter-clockwise. x, z. */
+  from: Vec2;
+  to: Vec2;
+  h: number;
+  /** Metres; default 0.25 for outer walls. */
+  t?: number;
+  mat?: string;
+  tint?: string;
+  /** Panelling or tiles up to this height. */
+  dado?: { h: number; mat: string; tint?: string };
+  /** Colour of skirting board and cornice; null = none. */
+  trim?: string | null;
+  /** Skirting on the other face, too. */
+  inner?: boolean;
+  openings?: readonly PlanOpening[];
+}
+
+export interface PlanFloor {
+  /** Corners x, z. */
+  min: Vec2;
+  max: Vec2;
+  y?: number;
+  mat: string;
+  tint?: string;
+  /** Clear height; absent = open above. */
+  h?: number;
+  ceiling?: { mat: string; tint?: string; rose?: boolean; beams?: number };
+}
+
+/** Floors, ceilings and walls with their colliders. */
+export interface RoomPlan {
+  floors: readonly PlanFloor[];
+  walls: readonly PlanWall[];
+}
+
+/** Furniture from the stock of the module: `sofa`, `rug`, `bookshelf`... The list is in the README of the module. */
+export interface Furnishing {
+  kind: string;
+  /** x, z on the floor or x, y, z. Things that stand at a wall have their back at z = 0, others are centred. Front to -Z. */
+  at: Vec2 | Vec3;
+  yaw?: number;
+  w?: number;
+  d?: number;
+  h?: number;
+  color?: string;
+  color2?: string;
 }
 
 /** RGBA bytes, bottom row first. `color` = daylight, A = something is there; `info` = lit window, distance, lamp colour. */
@@ -42,6 +107,9 @@ export interface InteriorPainting {
 declare module '../life.ts' {
   interface InteriorDef {
     view?: InteriorView;
+    /** Drawn before `build`. */
+    plan?: RoomPlan;
+    furniture?: readonly Furnishing[];
     /** Entrance used while no district has a place with this interior. */
     door?: { at: LatLon; headingDeg: number };
     /** `buy` once and keep it, or pay per `night`. Absent = free. */
