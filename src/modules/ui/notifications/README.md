@@ -18,5 +18,5 @@ flowchart LR
 - Times stand still while the game is paused: the module does not run then.
 - Icons: names from `ui/styles/icons.css` or a short text. Help texts may contain `{interact}` and other action ids, shown as key caps.
 - Banner titles `district` and `vehicle` belong to the `hud` module.
-- Sounds asked for: `ui.success`, `ui.failure`, `ui.cheat`, `ui.found` (ignored when the audio module does not know them).
+- Toasts and help boxes chime (`ui.notify`); missions, cheats and finds get their sound from the audio module, which listens to the same events.
 - Debugging: scenes `foot`, `passed`, `failed`, `died`, `cheat` of the preview page.

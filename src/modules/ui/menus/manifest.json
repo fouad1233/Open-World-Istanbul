@@ -5,7 +5,7 @@
   "summary": "Start screen over the live city and pause menu: map slot, status, settings, keys, seen cheats, credits. Other modules add pages.",
   "provides": ["menus"],
   "requires": ["ui"],
-  "optional": ["input", "camera", "save", "loading", "cheats", "missions", "economy", "environment", "world", "player"],
+  "optional": ["input", "audio", "camera", "save", "loading", "cheats", "missions", "economy", "environment", "world", "player"],
   "emits": ["game:started"],
   "listens": ["kernel:ready", "settings:changed", "cheat:used"],
   "order": 30

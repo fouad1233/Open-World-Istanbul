@@ -92,8 +92,8 @@ export const SCENES: Record<string, Scene> = {
   async developer(f, ctx) {
     await closeMenus(f, ctx);
     let waves = 0.4, wire = false;
-    ctx.debug.slider('Water', 'wave height', { min: 0, max: 2, step: 0.05 }, () => waves, (v) => (waves = v));
-    ctx.debug.toggle('Water', 'wireframe', () => wire, (v) => (wire = v));
+    ctx.debug.slider('Water', 'wave height', { min: 0, max: 2, step: 0.05, get: () => waves, set: (v) => (waves = v) });
+    ctx.debug.toggle('Water', 'wireframe', { get: () => wire, set: (v) => (wire = v) });
     ctx.debug.action('Water', 'Calm down', () => (waves = 0));
     dispatchEvent(new KeyboardEvent('keydown', { code: 'F3', key: 'F3' }));
   },

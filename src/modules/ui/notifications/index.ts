@@ -51,14 +51,19 @@ export default {
     const banner = (b: Banner | null): void => {
       if (b) banners.add({ banner: b, key: `${b.text.tr}/${b.subtitle?.tr ?? ''}`, seconds: b.seconds });
     };
-    const sound = (id: string): void => void services.tryGet('audio')?.play(id, { bus: 'ui' });
+    // Missions, cheats and finds already have their sound: the audio module listens to the same events.
+    const chime = (): void => void services.tryGet('audio')?.play('ui.notify', { bus: 'ui', volume: 0.6 });
 
     off = [
-      events.on('ui:toast', ({ text, icon, seconds }) => toast(text, icon, seconds)),
+      events.on('ui:toast', ({ text, icon, seconds }) => {
+        toast(text, icon, seconds);
+        chime();
+      }),
       events.on('ui:help', ({ text, seconds }) => {
         // Instructions replace each other: the newest is what the player needs.
         helps.clear();
         helps.add({ text, key: text.tr, seconds: seconds ?? readingTime(ui.t(text)) + 2 });
+        chime();
       }),
       events.on('ui:title', ({ text, subtitle, style, seconds }) => {
         if (style === 'district' || style === 'vehicle') return; // name cards of the hud module
@@ -68,16 +73,9 @@ export default {
         const mission = services.tryGet('missions')?.all.get(id);
         const money = mission?.reward?.money;
         banner(missionBanner(mission, result, money ? { tr: ui.money(money), en: ui.money(money) } : undefined));
-        if (result !== 'skipped') sound(result === 'done' ? 'ui.success' : 'ui.failure');
       }),
-      events.on('cheat:used', ({ code, active }) => {
-        banner(cheatBanner(services.tryGet('cheats')?.all.find((c) => c.code === code), code, active));
-        sound('ui.cheat');
-      }),
-      events.on('collectible:found', ({ kind, found, total }) => {
-        toast(foundLine(kind, found, total), kind === 'photo' ? 'camera' : 'bead');
-        sound('ui.found');
-      }),
+      events.on('cheat:used', ({ code, active }) => banner(cheatBanner(services.tryGet('cheats')?.all.find((c) => c.code === code), code, active))),
+      events.on('collectible:found', ({ kind, found, total }) => toast(foundLine(kind, found, total), kind === 'photo' ? 'camera' : 'bead')),
       events.on('player:died', () => {
         banners.clear();
         banner(DEATH);

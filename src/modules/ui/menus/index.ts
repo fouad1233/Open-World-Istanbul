@@ -30,7 +30,7 @@ class Menus implements MenuService {
     this.#ctx = ctx;
     this.#off.push(ctx.events.on('cheat:used', ({ code }) => this.#seen.add(code)));
     const hidden = (): void => {
-      if (document.hidden && !this.#ui.menuOpen && !ctx.params.has('shot')) this.open();
+      if (document.hidden && !this.#ui.menuOpen && !this.#startPending && !ctx.services.tryGet('loading')?.visible && !ctx.params.has('shot')) this.open();
     };
     document.addEventListener('visibilitychange', hidden);
     this.#off.push(() => document.removeEventListener('visibilitychange', hidden));
@@ -38,6 +38,10 @@ class Menus implements MenuService {
 
   get #ui() {
     return this.#ctx.services.get('ui');
+  }
+
+  #sound(id: string, volume = 1): void {
+    this.#ctx.services.tryGet('audio')?.play(id, { bus: 'ui', volume });
   }
 
   addPage(page: MenuPage): Unsubscribe {
@@ -59,6 +63,10 @@ class Menus implements MenuService {
   #show(kind: 'start' | 'pause', entries: MenuEntry[], head: HTMLElement, leave: () => void): MenuScreen {
     const screen = new MenuScreen(this.#ctx, kind, [...entries, ...this.#pages(kind)], leave, head, this.#foot());
     this.#ui.mount('menu', screen.root);
+    screen.root.addEventListener('click', (e) => (e.target as Element).closest('button') && this.#sound('ui.click'));
+    // Focus moves with keys, pad and mouse alike.
+    screen.root.addEventListener('focusin', () => this.#sound('ui.hover', 0.5));
+    screen.root.addEventListener('ui:cancel', () => this.#sound('ui.back'));
     this.#screen = screen;
     this.current = kind;
     this.#handle = this.#ui.openMenu(kind, { pause: kind === 'pause' });
