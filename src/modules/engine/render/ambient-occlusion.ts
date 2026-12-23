@@ -3,7 +3,7 @@ import { abs, depthToViewZ, exp, float, Fn, fract, max, min, mix, reference, rtt
 import { ao as gtao } from 'three/addons/tsl/display/GTAONode.js';
 
 /** Metres: contact shadows near the camera, whole street canyons far away. */
-const RADIUS_NEAR = 1.1;
+const RADIUS_NEAR = 1.4;
 const RADIUS_PER_METRE = 0.025;
 const RADIUS_MAX = 14;
 /** Beyond this the haze of the air owns the picture. */

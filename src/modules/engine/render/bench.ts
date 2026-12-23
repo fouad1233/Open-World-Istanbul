@@ -23,7 +23,7 @@ export function buildBench(scene: Scene, ctx: GameContext): void {
   sun.position.set(90, 130, 60);
   sun.castShadow = true;
   sun.shadow.mapSize.setScalar(2048);
-  sun.shadow.normalBias = 0.05;
+  sun.shadow.normalBias = 0.02;
   Object.assign(sun.shadow.camera, { left: -90, right: 90, top: 90, bottom: -90, near: 1, far: 400 });
   root.add(sun, sun.target, new HemisphereLight(night ? '#1d2a4a' : '#b8d4f2', night ? '#0c0d10' : '#6f675c', night ? 0.35 : 1.3));
 

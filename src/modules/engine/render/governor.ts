@@ -28,9 +28,13 @@ export class Governor {
   #backoff = 6;
   #slowSince = -1;
   #steadySince = -1;
-  /** Median before the last step down, to see whether it helped. */
-  #before = 0;
+  /** The last step down and the frame time before it, to see whether it helped. */
+  #trial: { median: number; level: QualityLevel } | undefined;
   #useless = 0;
+  /** Pixels are not the limit at this frame time; believed until the frame time changes or the time is up. */
+  #accepted = { median: 0, until: 0 };
+  /** No simpler preset before this second. */
+  #levelAfter = 0;
   readonly #failed = new Set<QualityLevel>();
 
   constructor(level: QualityLevel, max: QualityLevel) {
@@ -60,45 +64,61 @@ export class Governor {
   /** After a resize or a new preset the old numbers mean nothing. */
   restart(): void {
     this.#count = 0;
-    this.#before = 0;
     this.#slowSince = this.#steadySince = -1;
   }
 
   #slow(median: number, gpuMs: number): Change {
     this.#steadySince = -1;
     if (this.#slowSince < 0) this.#slowSince = this.#clock;
-    if (this.#before > 0 && median > this.#before * 0.96) this.#useless++;
-    else this.#useless = Math.max(0, this.#useless - 1);
-    this.#before = 0;
-    const limitedElsewhere = this.#useless >= 2 || (gpuMs > 0 && gpuMs < median * 0.6);
+    const trial = this.#trial;
+    this.#trial = undefined;
+    const helped = !trial || median < trial.median * 0.96;
+    this.#useless = helped ? 0 : this.#useless + 1;
+    if (!helped && trial.level !== this.level) {
+      // Even a simpler world is no faster: a slow display or a power-saving mode. Give the player the better picture back.
+      this.level = trial.level;
+      this.#failed.delete(trial.level);
+      this.#levelAfter = this.#clock + 600;
+      this.#accept(median, 600);
+      return 'level';
+    }
+    const top = SCALES.length - 1, accepted = this.#clock < this.#accepted.until && median < this.#accepted.median * 1.25;
+    const elsewhere = accepted || this.#useless >= 2 || (gpuMs > 0 && gpuMs < median * 0.6);
 
-    if (!limitedElsewhere && this.#step > 0) {
+    if (!elsewhere && this.#step > 0) {
       this.#wait();
-      this.#before = median;
+      this.#trial = { median, level: this.level };
       this.#step = Math.max(0, this.#step - (median > VERY_SLOW ? 2 : 1));
       return 'scale';
     }
-    // Fewer objects help the processor; give the smaller steps a few seconds first.
+    // Fewer objects help the processor; the smaller steps had a few seconds to prove themselves first.
     const i = LEVELS.indexOf(this.level);
-    if (i > 0 && this.#clock - this.#slowSince > 4 && median > (limitedElsewhere ? 21 : SLOW)) {
+    if (i > 0 && this.#clock - this.#slowSince > 4 && (!elsewhere || median > 21) && this.#clock > this.#levelAfter) {
       this.#failed.add(this.level);
+      this.#trial = { median, level: this.level };
       this.level = LEVELS[i - 1]!;
-      this.#step = SCALES.length - 1;
+      this.#step = top;
       this.#useless = 0;
       this.#wait();
       this.restart();
       return 'level';
     }
-    if (this.#useless >= 2 && this.#step < SCALES.length - 1) {
-      this.#step = SCALES.length - 1;
+    if (elsewhere && this.#step < top) {
+      this.#step = top;
+      this.#accept(median, 90);
       return 'scale';
     }
     return 'none';
   }
 
+  #accept(median: number, seconds: number): void {
+    this.#accepted = { median, until: this.#clock + seconds };
+    this.#useless = 0;
+  }
+
   #steady(gpuMs: number): Change {
     this.#slowSince = -1;
-    this.#before = 0;
+    this.#trial = undefined;
     if (this.#steadySince < 0) this.#steadySince = this.#clock;
     if (this.#clock < this.#upAfter) return 'none';
     if (this.#step < SCALES.length - 1) {

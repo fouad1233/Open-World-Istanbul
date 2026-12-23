@@ -15,10 +15,13 @@ const GLOW_START = 1.6;
 /** The sun disc is thousands of times brighter than a lamp; past this it glows no more. */
 const GLOW_LIMIT = 14;
 
+/** The edge filters see steps of 0.1 or more; stronger input lets them find the soft edges of walls in shade too. */
+const EDGE_GAIN = 1.8;
+
 /** scene → occlusion → (temporal antialiasing) → glow → film and grade → (edge antialiasing) → vignette → canvas. */
 export class PostChain {
   readonly scenePass: PassNode;
-  readonly occlusion: UniformNode<'float', number> = uniform(0.85);
+  readonly occlusion: UniformNode<'float', number> = uniform(1);
   readonly glow: UniformNode<'float', number> = uniform(0.16);
   readonly #pipeline: RenderPipeline;
   readonly #owned: Array<{ dispose(): void }> = [];
@@ -57,10 +60,10 @@ export class PostChain {
 
     let picture: Node<'vec3'> = develop(light.rgb as Node<'vec3'>);
     if (effects.antialias === 'fxaa' || effects.antialias === 'smaa') {
-      const flat = rtt(vec4(picture, 1), null, null, { depthBuffer: false });
+      const flat = rtt(vec4(picture.mul(EDGE_GAIN), 1), null, null, { depthBuffer: false });
       const node = effects.antialias === 'fxaa' ? fxaa(flat) : smaa(flat);
       this.#owned.push(flat, node);
-      picture = (node as unknown as Node<'vec4'>).rgb as Node<'vec3'>;
+      picture = (node as unknown as Node<'vec4'>).rgb.div(EDGE_GAIN) as Node<'vec3'>;
     }
     this.#pipeline = new RenderPipeline(renderer, vec4(finish(picture), 1));
     // `develop` already did the film curve and the colour space.
