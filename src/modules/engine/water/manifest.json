@@ -1,0 +1,11 @@
+{
+  "id": "water",
+  "layer": "engine",
+  "title": { "tr": "Deniz ve göller", "en": "Sea and lakes" },
+  "summary": "The Bosphorus, the Golden Horn, the Marmara and all ponds: waves, reflections, foam, wakes, currents and the view from below.",
+  "provides": ["water"],
+  "requires": ["render"],
+  "optional": ["world", "environment", "jobs"],
+  "listens": ["env:weather", "render:quality"],
+  "order": 40
+}
