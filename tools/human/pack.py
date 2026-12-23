@@ -23,7 +23,7 @@ LAYER = 1024
 STRANDS = 3           # layer of the hair strands; 0 and 1 are young and old faces, 2 their masks
 FIRST_TILE = 4
 PLAIN = 255           # no texture
-POSITION = 2.6 / 65535
+POSITION = 5.2 / 65535   # half of the range: differences need the other half
 COMPONENTS = 11
 
 
@@ -127,7 +127,7 @@ def write(garments: dict[str, tuple[Part, np.ndarray | None]], skins: tuple[dict
         inverse[o] = np.arange(n)
         m, b = mean[at:at + n], basis[:, at:at + n]
         at += n
-        scale = np.abs(b).reshape(COMPONENTS, -1).max(1) / 32767 + 1e-12
+        scale = np.abs(b).reshape(COMPONENTS, -1).max(1) / 16383 + 1e-12
         uv = p.uv[o].copy()
         layer = PLAIN
         if name in place:
@@ -137,7 +137,7 @@ def write(garments: dict[str, tuple[Part, np.ndarray | None]], skins: tuple[dict
             layer = 0
         elif p.slot[0] in (SLOTS.index('hair'), SLOTS.index('brow')):
             layer = STRANDS
-        uv_scale = np.abs(uv).max() / 32767 + 1e-12
+        uv_scale = np.abs(uv).max() / 16383 + 1e-12
         w = p.data['w'][o]
         joints = np.argsort(-w, axis=1, kind='stable')[:, :4]
         k = np.take_along_axis(w, joints, 1)
@@ -153,7 +153,7 @@ def write(garments: dict[str, tuple[Part, np.ndarray | None]], skins: tuple[dict
             for i in np.nonzero(bad)[0]:
                 weld[i] = groups.setdefault(int(p.weld[o[i]]), int(i))
         entry = {'n': n, 'layer': layer, 'position': body.add(np.round(m / POSITION), 2), 'shift': body.add(np.round(b / scale[:, None, None]).transpose(1, 0, 2).reshape(n, -1), 2), 'shiftScale': scale.tolist(),
-                 'uv': body.add(np.round(uv / uv_scale), 2), 'uvScale': uv_scale, 'weld': body.add(weld, 2), 'joint': body.add(joints, 1 if joints.max() * 2 < 256 else 2), 'weight': body.add(q, 2),
+                 'uv': body.add(np.round(uv / uv_scale), 2), 'uvScale': float(uv_scale), 'weld': body.add(weld, 2), 'joint': body.add(joints, 1 if joints.max() * 2 < 256 else 2), 'weight': body.add(q, 2),
                  'tone': body.add(np.round(np.stack([np.clip(p.data['shade'][o] * 0.8, 0, 1) * 255, np.clip(p.data['blush'][o], 0, 1) * 255, p.slot[o]], 1)), 2), 'level': []}
         for i, (t, z) in enumerate(zip(p.levels, p.zones)):
             zones = [[int(k), int((z == k).sum())] for k in np.unique(z)] if len(z) else []
@@ -165,10 +165,10 @@ def write(garments: dict[str, tuple[Part, np.ndarray | None]], skins: tuple[dict
                 a = p.data['morph'][o, i]
                 top = np.abs(a).max()
                 if top > 0.0004:
-                    entry['morph'].append([i, top / 127, body.add(np.round(a / top * 127), 2)])
+                    entry['morph'].append([i, float(top / 127), body.add(np.round(a / top * 127), 2)])
         table[name] = entry
     head = {'position': POSITION, 'components': COMPONENTS, 'shapes': ['/'.join(s) for s in shapes.SHAPES], 'coefficients': np.round(c, 7).tolist(), 'joints': np.round(shapes.all_shapes()[1], 5).reshape(18, -1).tolist(),
-            'bind': [np.round(shapes.BIND[b].T, 7).ravel().tolist() for b, _ in shapes.BONES], 'morphs': list(MORPHS), 'layers': len(layers), 'strands': STRANDS, 'plain': PLAIN, 'parts': table}
+            'bind': [np.round(shapes.BIND[b], 7).ravel().tolist() for b, _ in shapes.BONES], 'morphs': list(MORPHS), 'layers': len(layers), 'strands': STRANDS, 'plain': PLAIN, 'parts': table}
     text = json.dumps(head, separators=(',', ':')).encode()
     text += b' ' * (-len(text) % 4)
     raw = b'OWIP' + len(text).to_bytes(4, 'little') + text + bytes(body.data)

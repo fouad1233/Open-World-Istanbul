@@ -1,12 +1,12 @@
 import type { BufferGeometry } from 'three/webgpu';
 
-/** 0 = close (about 6,000 triangles), 1 = street (about 1,500), 2 = far (about 300). */
+/** 0 = close (about 6,500 triangles), 1 = street (about 1,500), 2 = far (about 300). */
 export type PersonLod = 0 | 1 | 2;
 
 /**
  * One body shape in one outfit, without colours. People who share all of it (`key`) share the geometry.
  *
- * Attributes: `position` f32x3, `normal` snorm8x4, `uv` unorm16x2, `color` unorm8x4 (shade, blush, occlusion, palette slot / 255),
+ * Attributes: `position` f32x3, `normal` snorm8x4, `uv` f32x2, `color` unorm8x4 (brightness x 0.8, redness, texture layer, palette slot),
  * `skinIndex` uint8x4, `skinWeight` unorm8x4; index u16.
  */
 export interface PersonShape {
@@ -21,7 +21,7 @@ export interface PersonShape {
    * Skin matrix = (bone in model space) x inverseBind. With all rotations at identity this gives the canonical standing pose.
    */
   readonly inverseBind: Float32Array;
-  /** Metres, bare head to sole. */
+  /** Metres from the ground to the crown of this body. Scale the figure by `look.height / height`; geometry is shared by people of different height. */
   readonly height: number;
 }
 

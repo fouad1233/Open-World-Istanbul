@@ -1,0 +1,106 @@
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { beforeAll, describe, expect, it } from 'vitest';
+import type { CharacterLook } from '@contracts';
+import { parsePeople, type PeopleAsset } from './asset.ts';
+import { BodyBuilder } from './body.ts';
+import { SETS, person } from './dev/looks.ts';
+import { outfitOf } from './outfit.ts';
+import { PaletteTexture } from './palette.ts';
+import { BONES, BONE_COUNT, boneIndex } from './skeleton.ts';
+import { faceOf } from './traits.ts';
+import type { PersonLod } from './types.ts';
+
+const everybody = (): CharacterLook[] => Object.values(SETS).flatMap((set) => set());
+let asset: PeopleAsset, builder: BodyBuilder;
+
+beforeAll(() => {
+  asset = parsePeople(new Uint8Array(gunzipSync(readFileSync(new URL('../../../public/characters/people.bin.gz', import.meta.url)))));
+  builder = new BodyBuilder(asset);
+});
+
+describe('asset', () => {
+  it('has every part that an outfit can ask for', () => {
+    for (const look of everybody()) for (const { part } of outfitOf(look)) expect(asset.parts.has(part), part).toBe(true);
+  });
+
+  it('has at most four bones per vertex and weights that sum to one', () => {
+    for (const p of asset.parts.values()) {
+      for (let v = 0; v < p.count; v++) {
+        const w = p.weight.subarray(v * 4, v * 4 + 4);
+        expect(w[0]! + w[1]! + w[2]! + w[3]!).toBe(255);
+        expect(Math.max(...p.joint.subarray(v * 4, v * 4 + 4))).toBeLessThan(BONE_COUNT);
+      }
+    }
+  });
+});
+
+describe('BodyBuilder', () => {
+  it.each([[0, 3500, 9000], [1, 900, 2400], [2, 150, 480]] as const)('keeps level %i between %i and %i triangles', (lod, least, most) => {
+    for (const look of everybody()) {
+      const { triangles } = builder.build(look, lod);
+      expect(triangles, JSON.stringify(look)).toBeGreaterThan(least);
+      expect(triangles, JSON.stringify(look)).toBeLessThan(most);
+    }
+  });
+
+  it('shares a shape between people who differ only in colour', () => {
+    const a = person({ top: ['tshirt', '#ff0000'] }), b = { ...a, top: { style: 'tshirt' as const, color: '#00ff00' } };
+    expect(builder.build(a, 0)).toBe(builder.build(b, 0));
+    expect(builder.build(a, 0)).not.toBe(builder.build(person({ top: ['hoodie', '#ff0000'] }), 0));
+  });
+
+  it('puts the canonical pose on its feet with hanging arms', () => {
+    for (const look of [person({}), person({ sex: 'female', build: 0.9 }), person({ age: 'child', height: 1.2 })]) {
+      const { joints, geometry, inverseBind, height } = builder.build(look, 0), at = (b: number, k: number): number => joints[b * 3 + k]!;
+      const l = boneIndex['upperarm.l'], hand = boneIndex['hand.l'];
+      expect(at(l, 0)).toBeLessThan(0);
+      expect(Math.abs(at(hand, 0) - at(l, 0))).toBeLessThan(0.05);
+      expect(at(hand, 1)).toBeLessThan(at(l, 1) - 0.25);
+      // Skinning with no rotations: bone matrix = translation to the joint.
+      const p = geometry.getAttribute('position'), j = geometry.getAttribute('skinIndex'), w = geometry.getAttribute('skinWeight');
+      let low = Infinity, high = -Infinity, widest = 0;
+      for (let v = 0; v < p.count; v++) {
+        let x = 0, y = 0;
+        for (let k = 0; k < 4; k++) {
+          const b = j.getComponent(v, k), m = b * 16, weight = w.getComponent(v, k);
+          x += weight * (inverseBind[m]! * p.getX(v) + inverseBind[m + 4]! * p.getY(v) + inverseBind[m + 8]! * p.getZ(v) + inverseBind[m + 12]! + at(b, 0));
+          y += weight * (inverseBind[m + 1]! * p.getX(v) + inverseBind[m + 5]! * p.getY(v) + inverseBind[m + 9]! * p.getZ(v) + inverseBind[m + 13]! + at(b, 1));
+        }
+        [low, high, widest] = [Math.min(low, y), Math.max(high, y), Math.max(widest, Math.abs(x))];
+      }
+      expect(Math.abs(low)).toBeLessThan(0.012);
+      expect(high).toBeGreaterThan(height - 0.03);
+      expect(high).toBeLessThan(height + 0.08);
+      expect(widest).toBeLessThan(0.42 * height);
+    }
+  });
+
+  it('needs a few milliseconds for a new body', () => {
+    const looks = Array.from({ length: 40 }, (_, i) => person({ height: 1.5 + i * 0.01, build: (i % 9) / 8, top: ['suit', '#333333'] }));
+    looks.forEach((l) => builder.build(l, 1));
+    const fresh = new BodyBuilder(asset), times = looks.map((l) => { const t = performance.now(); fresh.build(l, 0); return performance.now() - t; }).sort((a, b) => a - b);
+    // The goal is 4 ms on a free machine; the test machine is shared.
+    expect(times[20]!).toBeLessThan(12);
+  });
+});
+
+describe('looks', () => {
+  it('gives different faces to different people and the same face to the same person', () => {
+    const a = faceOf(asset.morphs, person({}), 1), b = faceOf(asset.morphs, person({}), 2);
+    expect(a).toEqual(faceOf(asset.morphs, person({ top: ['robe', '#000000'] }), 1));
+    expect(a.reduce((s, x, i) => s + Math.abs(x - b[i]!), 0)).toBeGreaterThan(3);
+  });
+
+  it('gives palette rows back', () => {
+    const p = new PaletteTexture(), a = p.add(person({})), b = p.add(person({}));
+    expect(b).not.toBe(a);
+    p.remove(a);
+    expect(p.add(person({}))).toBe(a);
+  });
+
+  it('knows all bones', () => {
+    expect(BONES.length).toBe(26);
+    expect([0, 1, 2].map((lod) => builder.build(person({}), lod as PersonLod).lod)).toEqual([0, 1, 2]);
+  });
+});

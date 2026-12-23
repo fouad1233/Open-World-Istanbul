@@ -40,6 +40,13 @@ def morph(name: str) -> np.ndarray:
             out += 0.5 * (mh.target(high.replace('*', side)) - mh.target(low.replace('*', side)))
     # Nothing below the throat moves.
     v = shapes.all_shapes()[0][shapes.MALE]
+    if '%' in spec:
+        # These targets also move and scale the whole figure; keep only the change of form.
+        head = np.nonzero(v[:13380, 1] > 1.53)[0]
+        a, b = v[head], v[head] + out[head]
+        ca, cb = a.mean(0), b.mean(0)
+        size = ((a - ca) * (b - cb)).sum() / ((a - ca) ** 2).sum()
+        out = (v + out - cb) / size + ca - v
     return out * smoothstep(1.47, 1.53, v[:, 1])[:, None]
 
 

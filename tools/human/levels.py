@@ -41,8 +41,11 @@ def simplify(t: np.ndarray, x: np.ndarray, attributes: np.ndarray, weight: np.nd
              k.ctypes.data_as(floats), len(k), None, count * 3, error, opt.SIMPLIFY_PRUNE if prune else 0, None)
     if prune and not count * 3 * 0.6 < n < count * 3 * 1.35:
         # Topology is in the way: far away only the silhouette counts.
-        m = opt.simplify_sloppy(out, i, x, target_index_count=count * 3, target_error=1.0)
-        n = m or n
+        for more in (1, 1.5, 2.2, 3.2):
+            m = opt.simplify_sloppy(out, i, x, target_index_count=int(count * more) * 3, target_error=1.0)
+            if m >= count * 1.5:
+                n = m
+                break
     return out[:n].reshape(-1, 3).astype(np.int64)
 
 
