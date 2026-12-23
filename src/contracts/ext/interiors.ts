@@ -1,0 +1,63 @@
+/**
+ * Additions of the `interiors` module: what a room can say about itself beyond its shape.
+ *
+ * Working devices are placed by name: `b.anchor('fixture.cooker', [x, 0, z], yaw)` inside `InteriorDef.build` draws a cooker
+ * and makes it work. The list of kinds is in the README of the module.
+ */
+import type { LatLon, Unsubscribe, Vec3 } from '../common.ts';
+import type { ModelInstance } from '../render.ts';
+import type { GameContext } from '../kernel.ts';
+import type { ModelData } from '../model.ts';
+
+/** `none`: no windows, nothing is painted outside. */
+export type InteriorScene = 'bosphorus' | 'golden-horn' | 'skyline' | 'street' | 'none';
+
+export interface InteriorView {
+  scene: InteriorScene;
+  /** Metres above the sea; sets how much water and how many roofs are visible. */
+  height: number;
+  /** Compass direction the -Z side of the room looks to. The real sun then comes through the right windows. */
+  headingDeg: number;
+}
+
+declare module '../life.ts' {
+  interface InteriorDef {
+    view?: InteriorView;
+    /** Entrance used while no district has a place with this interior. */
+    door?: { at: LatLon; headingDeg: number };
+    /** `buy` once and keep it, or pay per `night`. Absent = free. */
+    price?: { buy?: number; night?: number };
+    /** What lies in the fridge on the first visit: item id -> count. */
+    stock?: Readonly<Record<string, number>>;
+    /** Light thrown up by moving water: rectangle under the ceiling, local metres. */
+    waterLight?: { x: number; y: number; z: number; w: number; d: number };
+    /** Vehicles can be driven in; one entry per bay. The first one is where the car of the player arrives. */
+    bays?: ReadonlyArray<{ position: Vec3; yaw: number }>;
+    /** Behaviour while the player is inside. */
+    live?(ctx: GameContext, room: InteriorRoom): { update?(dt: number): void; dispose?(): void } | void;
+  }
+  interface InteriorRoom {
+    readonly id: string;
+    readonly model: ModelInstance;
+    /** Undone when the player leaves. */
+    own(off: Unsubscribe): void;
+  }
+}
+
+declare module '../events.ts' {
+  interface GameEventMap {
+    /** Shower or bath: dirt and blood are gone. */
+    'home:washed': { interior: string };
+    'home:slept': { interior: string; hours: number };
+    /** A dish left the oven or the stove. `quality` 0 = ruined, 1 = perfect. */
+    'home:cooked': { dish: string; quality: number };
+    'home:ate': { dish: string; quality: number };
+  }
+}
+
+declare module '../jobs.ts' {
+  interface JobMap {
+    /** Builds the geometry of one room. */
+    'interiors/build': { in: { id: string; seed: number }; out: ModelData };
+  }
+}
