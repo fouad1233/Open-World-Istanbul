@@ -18,6 +18,16 @@ function extras(b: ModelBuilderApi): void {
   strut(b.mat('metal-painted', '#2f3338'), [0.7, 0.9, -6.1], [1.05, 0.86, -6.1], 0.08, 0.05);
 }
 
+/** Far level: the kit machine costs far more than 600 triangles, so the silhouette is built here. */
+function distant(b: ModelBuilderApi, stripe: string): void {
+  b.mat('metal-painted', '#ecebe6').box(2.5, 2.4, 11.6, { y: 0.7, z: -1.9, bevel: 0.45 }).box(2.4, 1.6, 3.4, { y: 1.65, z: 5.5, bevel: 0.35 }).box(1.1, 0.9, 2.6, { y: 2.9, z: -5.3, bevel: 0.25 });
+  b.mat('metal-painted', stripe).box(1.2, 2.2, 3.6, { y: 3.1, z: 5.6, bevel: 0.35 }).box(2.54, 0.3, 11.0, { y: 1.45, z: -1.9 });
+  b.mat('glass').box(2.2, 0.8, 0.9, { y: 1.9, z: -7.4 });
+  b.mat('metal-painted', '#2f3338');
+  for (const x of [-1.5, 1.5]) for (const z of [-4.6, 3.6]) b.box(0.35, 0.7, 0.7, { x, z });
+  for (const [y, z, turn] of [[4.25, -5.5, 0.35], [5.55, 5.9, 1.15]] as const) for (const k of [0, 1, 2]) b.box(17.4, 0.06, 0.55, { y, z, ry: turn + (k * Math.PI) / 3 });
+}
+
 const def: VehicleDef = {
   ...(manifest as Omit<VehicleDef, 'physics' | 'wheels' | 'seats' | 'sound' | 'build'>),
   physics: { type: 'helicopter', mass: 14000, lift: 1.4, topSpeedKmh: 295, agility: 0.5 },
@@ -32,6 +42,7 @@ const def: VehicleDef = {
     { shape: 'box', center: [0, 0.6, 0], halfExtents: [1.9, 0.42, 4.4] },
   ],
   build: (b, { livery }) => {
+    if (b.lod === 2) return distant(b, livery === 'cargo' ? '#e06a14' : '#c5341f');
     tandemHelicopter(b, livery === 'cargo' ? { text: 'KARTAL YÜK', stripe: 'metal-painted#e06a14' } : { text: 'ORMAN YANGIN' });
     extras(b);
   },

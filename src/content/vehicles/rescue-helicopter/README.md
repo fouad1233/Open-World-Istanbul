@@ -11,3 +11,5 @@ flowchart LR
 ```
 
 Nodes: `rotor.main`, `rotor.tail`, `*.blur`, `searchlight`, `camera`, doors. Anchor `hoist`. The winch is static: nothing lowers the strop.
+
+The far level (LOD 2) is a small silhouette of its own in `index.ts`: the kit machine is several times over the far budget there.

@@ -22,6 +22,18 @@ function extras(b: ModelBuilderApi): void {
   });
 }
 
+/** Far level: the kit machine costs far more than 600 triangles, so the silhouette is built here. */
+function distant(b: ModelBuilderApi, paint: string, rear: string): void {
+  b.at({ y: 1.4, z: -3.1, rx: Math.PI / 2 }, (c) => c.mat('metal-painted', paint).lathe([[0, 0], [0.75, 0.6], [0.95, 1.9], [0.6, 3.4], [0, 4.1]], { segments: 8 }));
+  b.mat('metal-painted', rear).box(1.0, 0.7, 2.6, { y: 2.05, z: 0.5 });
+  b.at({ y: 1.8, z: 0.8, rx: Math.PI / 2 }, (c) => c.cylinder(0.34, 5.8, { top: 0.13, segments: 6 }));
+  b.box(0.1, 1.9, 0.8, { y: 1.3, z: 6.7 }).box(2.0, 0.06, 0.45, { y: 1.75, z: 5.3 });
+  b.mat('glass').box(1.5, 0.6, 1.0, { y: 1.45, z: -2.1 });
+  b.mat('metal-painted', '#2f3338').box(0.08, 0.1, 3.5, { x: 1.08, y: 0.1, z: -0.7 }).box(0.08, 0.1, 3.5, { x: -1.08, y: 0.1, z: -0.7 }).box(2.1, 0.55, 0.12, { y: 0.15, z: -1.4 }).box(2.1, 0.55, 0.12, { y: 0.15, z: 0.1 });
+  b.box(0.16, 0.6, 0.16, { y: 2.4, z: -0.3 });
+  for (const ry of [0.5, 0.5 + Math.PI / 2]) b.box(10.6, 0.04, 0.3, { y: 3.02, z: -0.3, ry });
+}
+
 const def: VehicleDef = {
   ...(manifest as Omit<VehicleDef, 'physics' | 'wheels' | 'seats' | 'sound' | 'build'>),
   physics: { type: 'helicopter', mass: 2050, lift: 1.65, topSpeedKmh: 250, agility: 1.1 },
@@ -38,6 +50,7 @@ const def: VehicleDef = {
   ],
   build: (b) => {
     // The door badge would push the machine over the triangle budget; the word says it.
+    if (b.lod === 2) return distant(b, '#f1f0ea', '#1d3f86');
     policeHelicopter(b, { sign: undefined });
     extras(b);
   },

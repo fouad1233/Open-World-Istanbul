@@ -11,3 +11,5 @@ flowchart LR
 ```
 
 Nodes: `rotor.main.1`, `rotor.main.2`, wheels, `searchlight`. Anchor `hook` for loads.
+
+The far level (LOD 2) is a small silhouette of its own in `index.ts`: the kit machine is several times over the far budget there.

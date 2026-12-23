@@ -93,16 +93,26 @@ export const SEATS: readonly SeatDef[] = SEAT_Z.map((z, i): SeatDef => ({
   id: i ? 'passenger.1' : 'driver', role: i ? 'passenger' : 'driver', position: [0, ripple(0, z) + 0.26, z], entry: [1.7, 0, z], pose: i ? 'sit-ride' : 'sit-drive',
 }));
 
+/** A square floor cushion (minder) on a flat mattress: piping, a woven diamond and a tassel at each corner. */
+function cushion(b: ModelBuilderApi, p: Palette): void {
+  b.mat('fabric', p.dark).box(0.82, 0.09, 0.76, { round: b.detail ? 0.035 : 0 });
+  b.mat('fabric', p.field).box(0.66, 0.19, 0.6, { y: 0.075, round: b.detail ? 0.085 : 0.04 });
+  if (!b.detail) return;
+  // Flat diamonds on top, one inside the other.
+  for (const [size, colour, y] of [[0.27, p.cream, 0.256], [0.19, p.cool, 0.26], [0.09, p.gold, 0.264]] as const) b.mat('fabric', colour).box(size, 0.012, size, { y, ry: Math.PI / 4 });
+  b.mat('fabric', p.gold).box(0.668, 0.022, 0.608, { y: 0.158, round: 0.008 });
+  for (const x of [-0.31, 0.31]) for (const z of [-0.28, 0.28]) {
+    strut(b.mat('fabric', p.cream), [x, 0.17, z], [x * 1.16, 0.1, z * 1.16], 0.012, 0.03, { segments: 6 });
+    b.mat('fabric', p.gold).sphere(0.024, { x, y: 0.172, z, segments: 6 });
+  }
+}
+
 function furniture(b: ModelBuilderApi, p: Palette): void {
   if (b.lod === 2) return;
   const n = b.detail ? 18 : 8;
-  for (const z of SEAT_Z) {
+  for (const [i, z] of SEAT_Z.entries()) {
     const y = ripple(0, z) - 0.03;
-    // A soft pouf sewn from two colours of cloth, sunk a little where one sits.
-    b.mat('fabric', p.cool).lathe([[0, 0], [0.24, 0.005], [0.32, 0.05], [0.35, 0.12]], { y, z, segments: n });
-    b.mat('fabric', p.field).lathe([[0.35, 0.12], [0.32, 0.2], [0.25, 0.26], [0.16, 0.28]], { y, z, segments: n });
-    b.mat('fabric', p.cream).lathe([[0.16, 0.28], [0.08, 0.27], [0, 0.262]], { y, z, segments: n });
-    b.mat('fabric', p.gold).torus(0.35, 0.014, { y: y + 0.105, z, segments: n }).torus(0.16, 0.012, { y: y + 0.268, z, segments: n }).sphere(0.028, { y: y + 0.24, z, segments: 6 });
+    b.at({ y, z, ry: i ? -0.09 : 0.06 }, (c) => cushion(c, p));
   }
   // Bolster behind the passenger.
   b.at({ y: ripple(0, 1.2) + 0.12, z: 1.2, rz: Math.PI / 2 }, (c) => c.mat('fabric', p.field).cylinder(0.14, 1.1, { y: -0.55, segments: n }).mat('fabric', p.gold).cylinder(0.145, 0.07, { y: -0.4, segments: n, caps: false }).cylinder(0.145, 0.07, { y: 0.33, segments: n, caps: false }));
