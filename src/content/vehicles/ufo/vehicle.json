@@ -1,0 +1,27 @@
+{
+  "id": "ufo",
+  "make": "Zeytinburnu Uzay",
+  "model": "Tepsi",
+  "kind": "helicopter",
+  "class": "fun",
+  "description": {
+    "tr": "Kimse nereden geldiğini bilmiyor. Kenarında ışıklar dönüyor, altından yeşil bir huzme iniyor. Sakın el sallama.",
+    "en": "Nobody knows where it came from. Lights run round its rim and a green beam drops from below. Do not wave."
+  },
+  "price": 0,
+  "traffic": 0,
+  "colors": [
+    "#c9ced3",
+    "#8f979c",
+    "#d9c58a"
+  ],
+  "dimensions": {
+    "length": 7.4,
+    "width": 7.4,
+    "height": 3.5
+  },
+  "tags": [
+    "cheat",
+    "magic"
+  ]
+}
