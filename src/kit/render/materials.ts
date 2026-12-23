@@ -55,7 +55,7 @@ function solid(): NodeMaterial {
   const old = smoothstep(0.5, 0.9, s.roughness);
   const fade = mix(1, blotches(6.5, 3).mul(0.22).add(0.89), old);
   // Occlusion only dims ambient light; a little of it in the colour keeps joints visible in the sun.
-  const color = s.tint.mul(t.color).mul(fade).mul(mix(1, t.ao, 0.3));
+  const color = s.tint.mul(s.shade).mul(t.color).mul(fade).mul(mix(1, t.ao, 0.3));
   const w = weather({
     color: color as Node<'vec3'>,
     roughness: s.roughness.mul(t.roughness) as Node<'float'>,

@@ -23,6 +23,8 @@ export interface MaterialDef {
   glow: 'always' | 'night';
   /** Share of panes that are lit at night; 1 = no choice, all of them (see `glowSeeds`). */
   lit: number;
+  /** Part of the tint that reflects light. A lit pane is dark glass by day: its tint is the colour of the lamp behind it. */
+  shade: number;
 }
 
 /** Layers of the texture array, in order. The array is built from CC0 sources by `tools/textures`. */
@@ -46,7 +48,7 @@ export const LOOSE_TEXTURES: ReadonlySet<TextureId> = new Set<TextureId>(['plast
 /** Panes per texture repeat (u, v) of layers that show whole rows of windows; each pane lights up by itself. */
 export const TEXTURE_PANES: Partial<Record<TextureId, readonly [number, number]>> = { 'curtain-wall': [4, 2] };
 
-type Row = [id: string, texture: TextureId, metres: number, tint: string, roughness: number, metalness: number, bump: number, extra?: { cls?: RenderClass; emissive?: number; glow?: 'always' | 'night'; lit?: number }];
+type Row = [id: string, texture: TextureId, metres: number, tint: string, roughness: number, metalness: number, bump: number, extra?: { cls?: RenderClass; emissive?: number; glow?: 'always' | 'night'; lit?: number; shade?: number }];
 
 const ROWS: Row[] = [
   // plaster, concrete
@@ -145,7 +147,7 @@ const ROWS: Row[] = [
   // glass and light
   ['glass', 'flat', 1, '#8fa9b5', 0.06, 0, 0, { cls: 'glass' }],
   ['glass-dark', 'flat', 1, '#2b3740', 0.08, 0, 0, { cls: 'glass' }],
-  ['glass-lit', 'flat', 1, '#ffd9a0', 0.1, 0, 0, { emissive: 0.9, glow: 'night' }],
+  ['glass-lit', 'flat', 1, '#ffd9a0', 0.1, 0, 0, { emissive: 0.9, glow: 'night', shade: 0.12 }],
   ['window', 'flat', 1, '#38464f', 0.08, 0.3, 0, { emissive: 0.25, glow: 'night', lit: 0.5 }],
   ['curtain-wall', 'curtain-wall', 6, '#6d8ea3', 0.12, 0.55, 0.3, { emissive: 0.2, glow: 'night', lit: 0.4 }],
   ['stained-glass', 'stained-glass', 0.8, '#ffffff', 0.15, 0, 0, { emissive: 0.7, glow: 'night' }],
@@ -167,7 +169,7 @@ const ROWS: Row[] = [
 
 export const MATERIALS: readonly MaterialDef[] = ROWS.map(([id, texture, metres, tint, roughness, metalness, bump, extra], index) => ({
   id, index, texture, metres, tint, roughness, metalness, bump,
-  renderClass: extra?.cls ?? 'solid', emissive: extra?.emissive ?? 0, glow: extra?.glow ?? 'always', lit: extra?.lit ?? 1,
+  renderClass: extra?.cls ?? 'solid', emissive: extra?.emissive ?? 0, glow: extra?.glow ?? 'always', lit: extra?.lit ?? 1, shade: extra?.shade ?? 1,
 }));
 
 const BY_ID = new Map(MATERIALS.map((m) => [m.id, m]));

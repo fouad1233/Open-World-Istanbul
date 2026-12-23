@@ -1,6 +1,6 @@
 import { DoubleSide, MeshStandardNodeMaterial, PhysicalLightingModel, type Node, type NodeMaterial } from 'three/webgpu';
 import {
-  diffuseColor, fwidth, mix, modelWorldMatrix, modelWorldMatrixInverse, normalMap, normalView, normalViewGeometry, positionGeometry, positionLocal, sin, smoothstep, vec2, vec3, vec4,
+  diffuseColor, fwidth, mix, modelWorldMatrix, modelWorldMatrixInverse, normalView, normalViewGeometry, positionGeometry, positionLocal, sin, smoothstep, vec3, vec4,
 } from 'three/tsl';
 import { globals } from './globals.ts';
 import { vertexSurface } from './material-table.ts';
@@ -51,13 +51,13 @@ export function foliageMaterial(): NodeMaterial {
     roughness: s.roughness.mul(t.roughness) as Node<'float'>,
     metalness: s.metalness,
     normal: vec3(t.normal.xy.mul(s.bump), t.normal.z) as Node<'vec3'>,
-  }, { height: vec2(t.ao).x as Node<'float'>, open: s.ao });
+  }, { height: t.ao, open: s.ao });
   m.colorNode = w.color;
   m.roughnessNode = w.roughness;
   m.metalnessNode = w.metalness;
-  // Crowns carry rounded normals; flipping them on the back of a card would speckle the tree.
-  void normalViewGeometry;
-  m.normalNode = normalMap(w.normal.mul(0.5).add(0.5));
+  // Crowns carry rounded normals: flipped on the back of a card they would speckle the tree. The tilt of the single
+  // leaves may point anywhere, so it needs no tangents.
+  m.normalNode = normalViewGeometry.add(vec3(w.normal.xy, 0)).normalize();
   m.aoNode = s.ao.mul(t.ao);
   return m;
 }

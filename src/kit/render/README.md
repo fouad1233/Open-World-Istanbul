@@ -9,7 +9,7 @@ flowchart LR
   T[material-table.ts<br/>constants per vertex] --> C[materials.ts, foliage.ts<br/>classMaterial]
   F[(public/textures)] --> K[surface-worker.ts<br/>decode] --> A[surface-textures.ts<br/>two texture arrays] --> C
   W & L --> C --> M
-  S[signs.ts<br/>text → texture] --> M
+  X[sign-atlas.ts<br/>distance-field.ts, shelf-packer.ts<br/>all texts of the city in one texture] --> Y[sign-material.ts<br/>signGeometry] --> C & M
   ENV[environment module] -->|writes every frame| G
 ```
 
@@ -19,7 +19,7 @@ flowchart LR
 | `glass` | transparent glass |
 | `paint` | vehicle paint with clear coat and flakes: the colour comes from the object (`setPaint`) |
 | `foliage` | two-sided leaves; height channel = opacity mask, sways in `globals.wind` |
-| `sign` | surfaces with text |
+| `sign` | all texts: `new Mesh(signGeometry(signs), classMaterial('sign'))`, one draw call for any number of signs |
 
 Modules usually go through the `models` service instead of using this directly.
 
@@ -33,6 +33,18 @@ material.colorNode = w.color; material.roughnessNode = w.roughness; material.nor
 
 `weather` gives your surface the same rain, puddles and snow as the rest of the city; `w.snow` (0..1) tells where markings and glow are covered.
 Night and wind come from `globals`.
+
+## Signs
+
+A text is painted once as a distance field (56 px per line, sharp from any distance) and shared by every sign that carries it; colours, light
+box and neon belong to the sign. `signGeometry` takes the signs of one model or of a whole street and gives its texts back to the atlas when the
+geometry is disposed. `signAtlas().stats` tells how full it is. `signs.ts` (`signMaterial`, one texture per sign) is the older way.
+
+## Lit windows
+
+At night every pane of `window` and `curtain-wall` is lit or dark by itself. `glowSeeds` (kit/materials) numbers the panes of a mesh in the
+fraction of its `material` attribute; `meshGeometry` calls it. A module that builds its own buffers calls it once in its worker, otherwise
+panes that were cut into several triangles may light up in halves.
 
 ## Loading
 

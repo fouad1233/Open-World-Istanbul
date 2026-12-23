@@ -2,6 +2,8 @@
  * Shows one model by itself: `dev/viewer.html?src=/src/content/vehicles/x/index.ts`.
  * `tools/qa/shot.mjs model` drives this page. Without `shot` you can orbit with the mouse.
  * Weather: `&wet=1`, `&snow=1`, `&wind=12`, `&time=3` (through `shot -- model ... --query "wet=1"`).
+ * Free camera: `&eye=x,y,z&focus=x,y,z`. A script that needs several pictures of one model calls
+ * `await __shot.show({ night: '1', wet: '1', eye: '2,1.7,-9' })` between screenshots instead of loading the page again.
  */
 import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -12,10 +14,9 @@ import { skyEnvironment } from './sky.ts';
 
 const q = new URLSearchParams(location.search);
 const lod = Number(q.get('lod') ?? 0) as Lod;
-const night = q.has('night');
 const views = (q.get('views') ?? 'front-right').split(',');
 
-const state: { done?: unknown; error?: string } = ((window as unknown as Record<string, unknown>).__shot = {});
+const state: { done?: unknown; error?: string; show?: (params: Record<string, string>) => Promise<void> } = ((window as unknown as Record<string, unknown>).__shot = {});
 
 function toData(exported: unknown): ModelData {
   const opts = { lod, seed: Number(q.get('seed') ?? 1), livery: q.get('livery') ?? undefined };
@@ -38,20 +39,11 @@ async function main(): Promise<void> {
   renderer.setPixelRatio(Number(q.get('dpr') ?? 1));
   renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = THREE.AgXToneMapping;
-  renderer.toneMappingExposure = night ? 0.9 : 1.15;
   renderer.shadowMap.enabled = true;
   document.body.prepend(renderer.domElement);
   await renderer.init();
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(night ? '#0b1020' : '#aebfcc');
-  scene.environment = skyEnvironment(renderer, night);
-  globals.night.value = night ? 1 : 0;
-  globals.wetness.value = Number(q.get('wet') ?? 0);
-  globals.snow.value = Number(q.get('snow') ?? 0);
-  globals.wind.value.set(Number(q.get('wind') ?? 1), 0, 0, 0.3);
-  globals.time.value = Number(q.get('time') ?? 0);
-
   const src = q.get('src');
   if (!src) throw new Error('?src= is missing');
   const mod = (await import(/* @vite-ignore */ src)) as Record<string, unknown>;
@@ -77,7 +69,7 @@ async function main(): Promise<void> {
   const center = new THREE.Vector3(...data.bounds.min).addScaledVector(size, 0.5);
   const radius = Math.max(size.length() / 2, 0.05);
 
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(radius * 8, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardNodeMaterial({ color: night ? '#2a2f38' : '#8b9096', roughness: 0.95 }));
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(radius * 8, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardNodeMaterial({ color: '#8b9096', roughness: 0.95 }));
   ground.position.y = -0.01;
   ground.receiveShadow = true;
   scene.add(ground);
@@ -89,7 +81,7 @@ async function main(): Promise<void> {
     scene.add(human);
   }
 
-  const sun = new THREE.DirectionalLight('#fff3df', night ? 0.15 : 3);
+  const sun = new THREE.DirectionalLight('#fff3df');
   sun.position.copy(center).add(new THREE.Vector3(0.65, 1.1, -0.8).multiplyScalar(radius * 2.4));
   sun.target.position.copy(center);
   sun.castShadow = true;
@@ -97,19 +89,43 @@ async function main(): Promise<void> {
   sun.shadow.normalBias = radius * 0.002;
   Object.assign(sun.shadow.camera, { left: -radius * 1.3, right: radius * 1.3, top: radius * 1.3, bottom: -radius * 1.3, near: radius * 0.1, far: radius * 6 });
   scene.add(sun, sun.target);
-  if (night) for (const l of data.lights.slice(0, 12)) {
+  const lamps = data.lights.slice(0, 12).map((l) => {
     const p = new THREE.PointLight(l.color, l.intensity, l.range);
     p.position.set(...l.position);
-    scene.add(p);
-  }
+    return p;
+  });
+  scene.add(...lamps);
+
+  const skies = new Map<boolean, THREE.Texture>();
+  /** Everything that changes without building the model again. */
+  const setScene = (): void => {
+    const night = q.has('night');
+    if (!skies.has(night)) skies.set(night, skyEnvironment(renderer, night));
+    scene.environment = skies.get(night)!;
+    scene.background = new THREE.Color(night ? '#0b1020' : '#aebfcc');
+    renderer.toneMappingExposure = night ? 0.9 : 1.15;
+    sun.intensity = night ? 0.15 : 3;
+    lamps.forEach((l, k) => (l.intensity = night ? data.lights[k]!.intensity : 0));
+    globals.night.value = night ? 1 : 0;
+    globals.wetness.value = Number(q.get('wet') ?? 0);
+    globals.snow.value = Number(q.get('snow') ?? 0);
+    globals.wind.value.set(Number(q.get('wind') ?? 1), 0, 0, 0.3);
+    globals.time.value = Number(q.get('time') ?? 0);
+  };
 
   const columns = Math.ceil(Math.sqrt(views.length)), rows = Math.ceil(views.length / columns);
   const w = Math.floor(innerWidth / columns), h = Math.floor(innerHeight / rows);
-  const zoom = Number(q.get('zoom') ?? 1);
-  const focus = q.get('focus')?.split(',').map(Number);
-  const cameras = views.map((name) => {
+  const point = (name: string): THREE.Vector3 | null => (q.has(name) ? new THREE.Vector3(...q.get(name)!.split(',').map(Number)) : null);
+  const aim = (name: string): THREE.PerspectiveCamera => {
     const dir = DIRECTIONS[name];
     if (!dir) throw new Error(`Unknown view "${name}": ${Object.keys(DIRECTIONS).join(', ')}`);
+    const target = point('focus') ?? center, eye = point('eye');
+    if (eye) {
+      const cam = new THREE.PerspectiveCamera(50, w / h, 0.05, radius * 60);
+      cam.position.copy(eye);
+      cam.lookAt(target);
+      return cam;
+    }
     const cam = new THREE.PerspectiveCamera(32, w / h, radius * 0.01, radius * 60);
     const d = new THREE.Vector3(...dir).normalize();
     // Frame the box, not the sphere, so long and flat models fill the picture.
@@ -119,12 +135,12 @@ async function main(): Promise<void> {
       const p = new THREE.Vector3(i & 1 ? 0.5 : -0.5, i & 2 ? 0.5 : -0.5, i & 4 ? 0.5 : -0.5).multiply(size);
       half = Math.max(half, Math.abs(p.dot(up)) + p.dot(d) * 0.28, Math.abs(p.dot(right)) / cam.aspect + p.dot(d) * 0.28);
     }
-    const target = focus ? new THREE.Vector3(focus[0], focus[1], focus[2]) : center;
-    cam.position.copy(target).addScaledVector(d, (half * 1.12) / Math.tan((16 * Math.PI) / 180) / zoom);
+    cam.position.copy(target).addScaledVector(d, (half * 1.12) / Math.tan((16 * Math.PI) / 180) / Number(q.get('zoom') ?? 1));
     if (cam.position.y < 0.3 && !name.includes('bottom')) cam.position.y = 0.3;
     cam.lookAt(target);
     return cam;
-  });
+  };
+  let cameras = views.map(aim);
 
   const draw = (): void => {
     renderer.setScissorTest(views.length > 1);
@@ -145,10 +161,23 @@ async function main(): Promise<void> {
 
   renderer.autoClear = views.length === 1;
   await surfaceArrays().ready;
+  setScene();
   if (q.has('shot')) {
-    if (views.length > 1) renderer.clear();
-    draw();
-    await (renderer.backend as unknown as { device?: GPUDevice }).device?.queue.onSubmittedWorkDone();
+    const picture = async (): Promise<void> => {
+      if (views.length > 1) renderer.clear();
+      draw();
+      await (renderer.backend as unknown as { device?: GPUDevice }).device?.queue.onSubmittedWorkDone();
+    };
+    await picture();
+    state.show = async (params) => {
+      for (const [name, value] of Object.entries(params)) {
+        if (value === '') q.delete(name);
+        else q.set(name, value);
+      }
+      setScene();
+      cameras = views.map(aim);
+      await picture();
+    };
     state.done = info;
   } else {
     const controls = new OrbitControls(cameras[0]!, renderer.domElement);

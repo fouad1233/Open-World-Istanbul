@@ -10,8 +10,8 @@ function wall(ids: readonly string[], columns: number) {
       b.at(x, y, 0, (p) => {
         p.mat(id).box(2.05, 2, 0.2, { y: 0.4 });
         p.at(-0.55, 0.85, -0.45, (s) => s.sphere(0.4, { segments: 40 }));
-        p.at({ x: 0.45, y: 0.4, z: -0.35 }, (s) => s.box(0.7, 0.35, 0.5, { bevel: 0.03 }));
-        p.sign(id, 2, 0.3, { y: 0.05, z: -0.12, background: '#20242a', color: '#ffffff', glow: 1 });
+        p.at({ x: 0.45, y: 0.55, z: -0.3 }, (s) => s.box(0.7, 0.35, 0.5, { bevel: 0.03 }));
+        p.sign(id, 2, 0.3, { y: 0.04, z: -0.62, background: '#20242a', color: '#ffffff', glow: 1 });
       });
     });
   };

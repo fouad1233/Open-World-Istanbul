@@ -14,7 +14,7 @@ function materialTable(): DataTexture {
     const panes = TEXTURE_PANES[m.texture] ?? [0, 0];
     data.set([TEXTURE_IDS.indexOf(m.texture), m.metres, m.roughness, m.metalness], i * 4);
     data.set([m.bump, m.emissive, m.glow === 'night' ? 1 : 0, m.lit], (w + i) * 4);
-    data.set([LOOSE_TEXTURES.has(m.texture) ? 1 : 0, panes[0], panes[1], 0], (w * 2 + i) * 4);
+    data.set([LOOSE_TEXTURES.has(m.texture) ? 1 : 0, panes[0], panes[1], m.shade], (w * 2 + i) * 4);
   });
   table = new DataTexture(data, w, ROWS, RGBAFormat, FloatType);
   table.magFilter = table.minFilter = NearestFilter;
@@ -37,6 +37,8 @@ export interface VertexSurface {
   lit: Node<'float'>;
   loose: Node<'float'>;
   panes: Node<'vec2'>;
+  /** Part of the tint that reflects light. */
+  shade: Node<'float'>;
   /** Fraction of the `material` attribute: 0 = none, otherwise one number per pane (`glowSeeds`). */
   seed: Node<'float'>;
   /** Linear tint. */
@@ -56,7 +58,7 @@ export function vertexSurface(): VertexSurface {
     layer: a.x.add(0.5).toInt(), repeat: varying(uv().div(textureLoad(materialTable(), ivec2(raw.toInt(), 0)).y)),
     index: varying(raw.floor()), roughness: a.z, metalness: a.w,
     bump: b.x, emissive: b.y, nightOnly: b.z, lit: b.w,
-    loose: c.x, panes: c.yz, seed: varying(raw.fract()),
+    loose: c.x, panes: c.yz, shade: c.w, seed: varying(raw.fract()),
     tint: varying(sRGBTransferEOTF(color.rgb) as Node<'vec3'>), ao: varying(color.a),
   };
 }

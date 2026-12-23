@@ -1,11 +1,20 @@
 import type { Node, Object3D } from 'three/webgpu';
-import { float, instanceIndex, mix, positionGeometry, select, smoothstep, step, uniform, varying, vec2, vec3 } from 'three/tsl';
+import { float, instanceIndex, mix, positionGeometry, select, sin, smoothstep, step, uniform, uv, varying, vec2, vec3 } from 'three/tsl';
 import { globals } from './globals.ts';
 import type { VertexSurface } from './material-table.ts';
 import { hash2 } from './noise.ts';
 
 /** Differs between two copies of one model, stays the same for the life of a copy. */
 const objectSeed = uniform(0).onObjectUpdate(({ object }: { object?: Object3D | null }) => ((object?.id ?? 0) * 0.618034) % 1);
+
+/** What one sees through a lit pane: folds of a drawn curtain, or a room whose far wall and furniture are unevenly bright. */
+function interior(own: Node<'float'>): Node<'float'> {
+  const p = uv(), shift = own.mul(43);
+  const folds = sin(p.x.mul(58).add(sin(p.x.mul(9).add(shift)).mul(2.2))).mul(0.1).add(0.85);
+  const things = sin(p.x.mul(4.3).add(shift)).mul(sin(p.y.mul(3.1).add(shift.mul(1.7)))).add(sin(p.x.mul(8.9).sub(p.y.mul(6.1)).add(shift)).mul(0.35));
+  const room = smoothstep(-0.9, 0.7, things).mul(0.75).add(0.3);
+  return mix(room, folds, step(0.45, own.mul(13.7).fract()));
+}
 
 /**
  * Light that a surface gives off by itself. Lamps and signs glow in their own tint. Windows (`lit` < 1) draw lots:
@@ -26,5 +35,6 @@ export function glow(s: VertexSurface, mask: Node<'float'>): Node<'vec3'> {
   const window = step(kind.add(seed.mul(1.7)).fract(), s.lit).mul(room);
   const isRoom = step(s.lit, 0.999);
   const source = mix(s.tint, window, isRoom);
-  return source.mul(s.emissive).mul(mix(float(1), dusk, s.nightOnly)).mul(mix(float(1), mask, isRoom)).mul(2.5) as Node<'vec3'>;
+  const behind = mix(float(1), interior(seed), step(s.shade, 0.99).max(isRoom.mul(step(s.panes.x, 0.5))));
+  return source.mul(behind).mul(s.emissive).mul(mix(float(1), dusk, s.nightOnly)).mul(mix(float(1), mask, isRoom)).mul(2.5) as Node<'vec3'>;
 }
