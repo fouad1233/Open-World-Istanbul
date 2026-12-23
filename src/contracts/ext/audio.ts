@@ -3,9 +3,9 @@
  *
  * Played automatically, do NOT play these yourself: everything of a running `Vehicle` (engine, tyres, wind, skid, horn, siren,
  * alarm, indicators, reversing beeper, doors, gear changes, crash, explosion), `player:footstep`, jumping, landing, diving in,
- * rain, wind, thunder, underwater, money, mission results, wanted stars, collectibles. The module listens to events and services.
+ * rain, wind, thunder, underwater, waves at a shore outdoors, money, mission results, wanted stars, collectibles. The module listens to events and services.
  *
- * Play these yourself: animals, people, cooking, water at a quay, weapons, interface clicks, activities.
+ * Play these yourself: animals, people, cooking, fountains, weapons, interface clicks, activities.
  *
  * "loop" sounds are endless: keep the handle and call `stop(fade)`. The others end by themselves.
  * Every loop understands `setParam('intensity', 0..1)`.
@@ -43,6 +43,8 @@ export type BodySoundId = 'body.cloth' | 'body.jump' | 'body.land' | 'body.fall'
 /** The first six are loops. `weather.thunder`: give a position, the distance makes it late and dull. */
 export type NatureSoundId =
   | 'weather.rain' | 'weather.rain-roof' | 'weather.wind' | 'water.quay' | 'water.fountain' | 'water.under' | 'weather.thunder'
+  /** Something small drops into water (a coin); one drop from a vault. */
+  | 'water.splash' | 'water.drip'
   /** `animal.crickets`, `animal.cicadas` and `animal.cat-purr` are loops. */
   | 'animal.gull' | 'animal.gull-laugh' | 'animal.pigeon' | 'animal.pigeon-wings' | 'animal.sparrow' | 'animal.crow'
   | 'animal.cat' | 'animal.cat-purr' | 'animal.dog' | 'animal.crickets' | 'animal.cicadas';

@@ -88,5 +88,5 @@ function follow(dt: number): void {
   const own = player?.vehicle ?? null;
   vehicles.update(dt, get.tryGet('vehicles')?.all ?? [], ear, { world, environment, own });
   const roof = own !== null && own.def.kind === 'car' && own.def.class !== 'cabrio';
-  weather.update(dt, environment, { roof, indoors, underWater: surroundings.underWater, height: world ? ear.y - world.groundHeight(ear.x, ear.z) : 2 });
+  weather.update(dt, environment, { roof, indoors, underWater: surroundings.underWater, height: world ? ear.y - world.groundHeight(ear.x, ear.z) : 2, shore: surroundings.shore });
 }

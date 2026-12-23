@@ -16,4 +16,5 @@ flowchart LR
 - Skid is `vehicle.skid` of the tyre model; vehicles without one squeal when their body moves sideways.
 - The street test sends 16 rays (one per frame) to the building footprints: walls on opposite sides make a canyon.
 - Thunder comes with `env:thunder`; the environment has already waited for the sound to travel.
-- Animals, people and waves are not placed here: their own modules do that.
+- Waves (`water.quay`) sound when water lies within 42 m of the ears, from the side where the water is.
+- Animals and people are not placed here: their own modules do that.
