@@ -28,11 +28,11 @@ const spec: CarSpec = {
   engine: 'rear',
   panels: { rear: 'engine', bonnetWidth: 0.6, bootWidth: 0.62, bootSill: 0.89, frameless: true, frame: 'black', pillar: 'black', roof: 'black', cladding: ['carbon', 0.12], trim: '#1a1b1e', glassEnd: [0.9, 0.46], pillars: [0.05, 0.14] },
   wheels: { rim: 'twin', rimSize: 0.79, color: '#7d838a', calliper: '#0e8a7c' },
-  head: [{ shape: [[0.5, 0.515], [0.5, 0.562], [0.9, 0.672], [1.2, 0.755], [1.2, 0.71], [0.94, 0.615]], round: 0.01, look: 'led', strip: 'frame', depth: 0.04 }],
+  head: [{ shape: [[0.5, 0.515], [0.5, 0.562], [0.9, 0.672], [1.2, 0.755], [1.2, 0.71], [0.94, 0.615]], round: 0.02, look: 'led', strip: 'frame', depth: 0.04 }],
   tail: [{ shape: [[0, 0.825], [0, 0.852], [0.86, 0.855], [1.08, 0.83], [1.14, 0.75], [1.09, 0.745], [1.03, 0.805], [0.84, 0.828]], round: 0, look: 'bar', indicator: 0.12, depth: 0.018 }],
   grilles: [
     { shape: [[0, 0.17], [0.56, 0.17], [0.5, 0.25], [0, 0.25]], look: 'slats', count: 2, depth: 0.06 },
-    { shape: [[0.64, 0.18], [0.7, 0.36], [0.96, 0.46], [1.06, 0.4], [0.96, 0.2]], round: 0.02, look: 'slats', count: 4, depth: 0.08 },
+    { shape: [[0.64, 0.18], [0.7, 0.36], [0.96, 0.46], [1.06, 0.4], [0.96, 0.2]], round: 0.03, look: 'slats', count: 4, depth: 0.08 },
     { shape: [[0, 0.5], [0.76, 0.5], [0.94, 0.63], [0.96, 0.73], [0, 0.77]], round: 0.02, look: 'cells', count: 18, end: 'tail', depth: 0.07 },
     { shape: [[0, 0.24], [0.7, 0.24], [0.86, 0.45], [0, 0.45]], look: 'closed', end: 'tail' },
   ],

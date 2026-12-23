@@ -70,7 +70,7 @@ const spec: CarSpec = {
   shape,
   doors: 1,
   engine: 'rear',
-  panels: { rear: 'engine', bonnetWidth: 0.55, bootWidth: 0.6, bootSill: 0.87, frameless: true, frame: 'black', pillar: 'black', cladding: ['carbon', 0.12], trim: '#17181a', glassEnd: [0.4, 0.1], pillars: [0.05, 0.12] },
+  panels: { rear: 'engine', bonnetWidth: 0.55, bootWidth: 0.6, bootSill: 0.87, frameless: true, frame: 'black', pillar: 'black', cladding: ['carbon', 0.12], trim: '#17181a', glassEnd: [0.98, 0.4], pillars: [0.05, 0.12] },
   wheels: { rim: 'twin', rimSize: 0.79, color: '#1d1f22', calliper: '#8fd400' },
   head: [{ shape: [[0.56, 0.435], [0.62, 0.49], [0.98, 0.615], [1.24, 0.675], [1.2, 0.56], [1.0, 0.475], [0.72, 0.405]], round: 0.01, look: 'plain', depth: 0.045 }],
   tail: [{ shape: [[0.3, 0.8], [0.3, 0.825], [0.94, 0.835], [1.0, 0.8]], round: 0.006, look: 'bar', indicator: 0.2, depth: 0.02 }],

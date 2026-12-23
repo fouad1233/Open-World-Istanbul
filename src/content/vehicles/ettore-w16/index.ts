@@ -17,7 +17,7 @@ const shape = supercarShape({ length: 4.544, width: 2.038, height: 1.212, wheelb
   deckSculpt: (x, z) => 0.03 * bump(x, 0.74, 0.18) * bump(z, -1.29, 0.42),
   cabin: {
     cowl: -1.02, header: -0.12, roofEnd: 0.46, heel: 1.5, roof: [[-0.2, 1.14], [0.12, 1.212], [0.48, 1.175]], roofWidth: [[-0.2, 0.5], [0.12, 0.51], [0.46, 0.42]],
-    screenBow: [0.5, 0.22], screenCorner: [0.3, 0.2], heelBow: [0.34, 0.12], heelCorner: [0.42, 0.2], bulge: [0.045, 0.055, 0.05],
+    screenBow: [0.5, 0.22], screenCorner: [0.3, 0.2], heelBow: [0.2, 0.1], heelCorner: [0.24, 0.14], bulge: [0.022, 0.034, 0.04],
   },
 });
 
@@ -38,7 +38,7 @@ const spec: CarSpec = {
   shape,
   doors: 1,
   engine: 'rear',
-  panels: { rear: 'engine', bonnetWidth: 0.62, bootWidth: 0.62, bootSill: 0.835, frameless: true, frame: 'black', pillar: 'black', cladding: ['carbon', 0.1], trim: '#1c1d20', glassEnd: [0.44, 0.16], pillars: [0.05, 0.13] },
+  panels: { rear: 'engine', bonnetWidth: 0.62, bootWidth: 0.62, bootSill: 0.835, frameless: true, frame: 'black', pillar: 'black', cladding: ['carbon', 0.1], trim: '#1c1d20', glassEnd: [0.4, 0.04], pillars: [0.05, 0.13] },
   wheels: { rim: 'turbine', rimSize: 0.78, color: '#a9aeb4', calliper: '#2f7fd6' },
   head: [{ shape: [[0.42, 0.565], [0.46, 0.612], [0.8, 0.678], [1.12, 0.745], [1.2, 0.735], [1.1, 0.67], [0.76, 0.605]], round: 0.012, look: 'matrix', count: 4, strip: 'top', depth: 0.05 }],
   tail: [{ shape: [[0, 0.755], [0, 0.79], [0.8, 0.795], [1.06, 0.77], [1.04, 0.735], [0.8, 0.758]], round: 0.008, look: 'bar', indicator: 0.14, depth: 0.025 }],

@@ -1,5 +1,6 @@
 /** The second colour behind the C-line, and the line itself. */
 import type { ModelBuilderApi, Vec2 } from '@contracts';
+import { densify } from '@kit/vehicle/curve.ts';
 import { bead, curve, type Panels } from '@kit/vehicle/index.ts';
 
 /** Factor on the paint: whatever colour the front has, the tail wears a deep shade of it. */
@@ -74,7 +75,7 @@ export function cLine(b: ModelBuilderApi, p: Panels): void {
   const over = Array.from({ length: n + 1 }, (_, i): Vec2 => [front + ((back - front) * i) / n, glass.vEdge * 0.99]);
   b.mirrorX((c) => {
     c.mat('steel', '#d5d8db').ao(1);
-    bead(c, wall, [[wall.side(line(0.84), 9)[0], wall.vRim - 0.01], ...down, wall.side(-0.72, 0.205)], strip, { closed: false });
-    bead(c, glass, [...over, ...[1.12, 1.06, 1, 0.94, 0.88, 0.82].map((y): Vec2 => glass.side(line(y), y))], strip, { closed: false });
+    bead(c, wall, densify([[wall.side(line(0.84), 9)[0], wall.vRim - 0.004], ...down, wall.side(-0.72, 0.205)], 0.08, false), strip, { closed: false });
+    bead(c, glass, densify([...over, ...[1.12, 1.06, 1, 0.94, 0.88, 0.82].map((y): Vec2 => glass.side(line(y), y))], 0.1, false), strip, { closed: false });
   });
 }
