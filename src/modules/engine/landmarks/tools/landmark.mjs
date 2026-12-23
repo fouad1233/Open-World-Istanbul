@@ -120,6 +120,8 @@ async function plan() {
   p.canvas.line(...p.at(x, z), ...p.at(...front), [200, 0, 160], 2);
   for (const t of tip) p.canvas.line(...p.at(...front), ...p.at(...t), [200, 0, 160], 2);
 
+  const xs = meshes.flatMap((m) => [...m.positions].filter((_, i) => i % 3 === 0)).sort((p, q) => p - q), zs = meshes.flatMap((m) => [...m.positions].filter((_, i) => i % 3 === 2)).sort((p, q) => p - q), [x0, x1, z0, z1] = [xs[0] - 2, xs.at(-1) + 2, zs[0] - 2, zs.at(-1) + 2];
+  console.log(`rectangle round the model, 2 m larger, for "clear" and "terrain": ${JSON.stringify([[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map((q) => toLatLon(...world(...q))))}`);
   const feet = feetOf(Object.fromEntries(meshes.map((m, i) => [i, m]))), before = await map.ground(x, z, entry.radius + 40), after = await map.ground(x, z, entry.radius + 40, patches);
   const heights = (at) => {
     const list = [];

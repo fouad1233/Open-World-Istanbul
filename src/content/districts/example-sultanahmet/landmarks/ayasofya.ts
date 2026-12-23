@@ -4,7 +4,7 @@ import { buttress, drum, facade, leadDome, littleDome, minaret, moulding, Parts,
 /**
  * Hagia Sophia, simplified. Origin: under the dome, on the floor of the nave; −Z = west front with the two narthexes.
  * Measured on the map and in encyclopaedic sources: body 75 x 77 m, dome 33 m wide outside with its crown 55.6 m above
- * the floor, 40 ribs and 40 windows, buttress towers 7 m wide, minarets about 60 m.
+ * the floor, 40 ribs and 40 windows, buttress towers 7 m wide, minarets of 72 m as on the map.
  */
 const PLASTER = '#d3a184', PALE = '#d8c3a4', BRICK = '#b9775a';
 const W = 75, L = 77, AISLE = 21, NAVE = 30;
@@ -50,7 +50,7 @@ function narthex(b: ModelBuilderApi, parts: Parts): void {
     facade(b, { length: 65, h: 8.4, thickness: 1.2, stone: 'plaster', tint: PALE, rows: [{ kind: 'lattice', w: 1.8, h: 2.8, y: 3.4, count: 10, skip: (i) => i === 4 || i === 5 }] }, parts);
     parts.at(b, { x: 0, z: -0.7 }, () => portal(b, { w: 6, h: 8.6, d: 1.4, crest: false, anchor: 'door.main' }, parts));
     // Heavy piers of the 14th century carry the flying buttresses.
-    for (const x of [-24, -12, 12, 24]) b.at(x, 0, 0, () => buttress(b, { w: 3, h: 8, d: 4.5, steps: 2, stone: 'limestone' }));
+    for (const x of [-23.5, -9.6, 12, 26.7]) b.at(x, 0, 0, () => buttress(b, { w: 3, h: 8, d: 4.5, steps: 2, stone: 'limestone' }));
   });
   b.mat('plaster', PALE).box(65, 8.4, 6.8, { z: -53, skip: 'bfk' }).mat('lead').box(65.6, 0.4, 7.2, { y: 8.4, z: -53 });
   b.collideBox(65, 8.6, 7, { z: -53 });
@@ -82,9 +82,9 @@ export default {
     vaults(b, parts);
     dome(b, parts);
     // Two of a kind by Sinan in the west, the slender brick one of Mehmed II in the south-east, the fluted one in the north-east.
-    b.mirrorX(() => b.at(41, 0, -43, () => minaret(b, { height: 60, radius: 2.5, balconies: 1, style: 'classical', base: 19 })));
-    b.at(-41, 0, 34, () => minaret(b, { height: 59, radius: 1.7, balconies: 1, style: 'brick', base: 22 }));
-    b.at(41, 0, 35, () => minaret(b, { height: 60, radius: 2, balconies: 1, style: 'fluted', base: 18 }));
+    for (const x of [-33.2, 39.2]) b.at(x, 0, -53.3, () => minaret(b, { height: 71, radius: 2.6, balconies: 1, style: 'classical', base: 23 }));
+    b.at(-32.9, 0, 43.6, () => minaret(b, { height: 70, radius: 1.8, balconies: 1, style: 'brick', base: 21 }));
+    b.at(39.6, 0, 52.9, () => minaret(b, { height: 71, radius: 2.1, balconies: 1, style: 'fluted', base: 23 }));
     parts.flush(b);
     b.mat('brick-byzantine', BRICK).box(12, 14, 12, { x: 14.5, z: 44, skip: 'b' }).mat('lead').at(14.5, 14, 44, () => b.roof('hip', 12, 12, 2.4));
     b.collideBox(12, 14, 12, { x: 14.5, z: 44 });
