@@ -192,6 +192,11 @@ describe('checkModel', () => {
     expect(problems((b) => b.box(9, 1, 1).instances([-4, -2, 0, 2, 4].map((x) => ({ x, z: 0, y: 1 })), (c) => c.box(0.5, 0.5, 0.5)))).toBe('');
   });
 
+  it('does not judge two sheets back to back as a body', () => {
+    const opening = { x: 2, y: 1, w: 1, h: 1.7, window: { shutters: 2.9 } };
+    for (const radius of [6, 3, -6]) expect(problems((b) => b.wall(8, 3.2, 0.25, [opening], { radius }))).toBe('');
+  });
+
   it('finds bodies that are inside out, wrong normals, NaN, size and budget', () => {
     const cube = buildModel((b) => b.box(1, 1, 1)).nodes[0]!.meshes.solid!;
     const flipped = [...cube.indices].map((_, i, all) => all[i % 3 === 0 ? i : i % 3 === 1 ? i + 1 : i - 1]!);

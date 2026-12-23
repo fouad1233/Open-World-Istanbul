@@ -117,6 +117,9 @@ function judge({ positions: p, normals: n, indices }: MeshData): { inverted: num
   return { inverted, degenerate, firstInverted };
 }
 
+/** Bodies thinner than this share of their size are two sheets back to back; which way they look is chance. */
+const THIN = 2e-3;
+
 /** One point of every closed body whose faces all look inwards. */
 function insideOut({ positions: p, indices }: MeshData): Vec3[] {
   const welder = new Welder(), count = welder.run(p, p.length / 3, 2000), { ids } = welder;
@@ -140,15 +143,17 @@ function insideOut({ positions: p, indices }: MeshData): Vec3[] {
       parent[find(a)] = find(b);
     }
   }
-  const open = new Uint8Array(count), volume = new Float64Array(count), first = new Int32Array(count).fill(-1);
+  const open = new Uint8Array(count), volume = new Float64Array(count), area = new Float64Array(count), first = new Int32Array(count).fill(-1);
   for (const [key, n] of edges) if (n) open[find(Math.floor(key / count))] = 1;
   for (let t = 0; t < triangles; t++) {
     if (thin[t]) continue;
     const a = indices[t * 3]! * 3, b = indices[t * 3 + 1]! * 3, c = indices[t * 3 + 2]! * 3, body = find(ids[a / 3]!);
     if (first[body]! < 0) first[body] = a;
+    const ux = p[b]! - p[a]!, uy = p[b + 1]! - p[a + 1]!, uz = p[b + 2]! - p[a + 2]!, vx = p[c]! - p[a]!, vy = p[c + 1]! - p[a + 1]!, vz = p[c + 2]! - p[a + 2]!;
+    area[body]! += Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2;
     volume[body]! += p[a]! * (p[b + 1]! * p[c + 2]! - p[b + 2]! * p[c + 1]!) - p[a + 1]! * (p[b]! * p[c + 2]! - p[b + 2]! * p[c]!) + p[a + 2]! * (p[b]! * p[c + 1]! - p[b + 1]! * p[c]!);
   }
   const out: Vec3[] = [];
-  for (let i = 0; i < count; i++) if (first[i]! >= 0 && !open[i] && volume[i]! < -1e-6) out.push([p[first[i]!]!, p[first[i]! + 1]!, p[first[i]! + 2]!]);
+  for (let i = 0; i < count; i++) if (first[i]! >= 0 && !open[i] && volume[i]! / 6 < -THIN * area[i]! ** 1.5) out.push([p[first[i]!]!, p[first[i]! + 1]!, p[first[i]! + 2]!]);
   return out;
 }

@@ -60,6 +60,7 @@ All of it in one picture: `npm run -s shot -- model src/kit/model/gallery.ts --e
 
 - `wall` has no inner face: rooms are drawn by the interiors, a free-standing wall is a `box` or a `clip`.
 - `bend` turns x around an axis at z = `bend`: what is long becomes round. Collision boxes, lights and anchors go along; moving parts (`node`) may not be inside.
+- `soft` turns the normals of a card outwards like those of a tree crown: for `leaves` and other foliage materials only.
 - `cap` needs closed bodies (`box`, `extrude`, `cylinder` ...); an open one gives a warning.
 
 ## Car bodies
