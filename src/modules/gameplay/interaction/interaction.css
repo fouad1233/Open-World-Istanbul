@@ -35,6 +35,10 @@
 .ix-prompt-detail { font-size: .8em; color: var(--ui-soft); }
 
 #ui[data-device='touch'] .ix-prompt { min-height: 3.4em; padding: .55em 1.3em .55em .7em; border-radius: 2em; }
+/* On a low screen a full left column pushes the lower row, and with it the button, off the screen: this dock leaves the grid. */
+@media (max-height: 500px) and (orientation: landscape) {
+  #ui[data-device='touch'] .ui-dock[data-dock='bottom']:has(.ix-prompt) { position: absolute; grid-area: auto; inset: auto 0 max(.9em, env(safe-area-inset-bottom)); margin-inline: auto; width: fit-content; }
+}
 #ui[data-device='touch'] .ix-prompt:active { background: var(--ui-ink-2); }
 #ui[data-device='touch'] .ix-prompt-key .ui-key { display: none; }
 #ui[data-device='touch'] .ix-prompt-key .ui-icon { display: block; width: 1.2em; height: 1.2em; margin: .4em; }
