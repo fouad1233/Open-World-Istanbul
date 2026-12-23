@@ -602,6 +602,7 @@ export class Player implements PlayerService, Person {
     this.#halt();
     if (this.glider) this.glider = null;
     this.#deadFor = 0;
+    this.#rider.letGo();
     this.setMode('dead');
     this.#ctx.events.emit('player:died', { info });
   }

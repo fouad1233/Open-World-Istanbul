@@ -233,6 +233,23 @@ describe('vehicles', () => {
     expect(s.player.position.x).toBeLessThan(-1);
   });
 
+  it('takes the hands off the wheel when it dies at it', async () => {
+    const car = s.vehicle([3, 0, 0]);
+    s.tap('enter-exit');
+    s.run(8, () => s.player.mode === 'vehicle');
+    s.press('throttle+');
+    s.run(0.2);
+    expect(car.controls.throttle).toBe(1);
+    s.player.damage({ amount: 500, type: 'bullet' });
+    expect(car.controls.throttle).toBe(0);
+    s.run(1);
+    expect(car.controls.throttle).toBe(0);
+    s.run(5);
+    await new Promise((r) => setTimeout(r, 5));
+    expect(s.player.mode).toBe('foot');
+    expect(car.occupants.size).toBe(0);
+  });
+
   it('is put out when the seat is lost', () => {
     const car = s.vehicle([3, 0, 0]);
     s.tap('enter-exit');

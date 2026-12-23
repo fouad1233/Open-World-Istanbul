@@ -157,6 +157,11 @@ export class Rider {
     if (free) this.#driving?.switches();
   }
 
+  /** Hands off the wheel: the driver is dead. */
+  letGo(): void {
+    this.#driving?.write(false);
+  }
+
   exit(): void {
     const v = this.vehicle, d = this.#driving, vehicles = this.#ctx.services.tryGet('vehicles');
     if (!v || !d || !vehicles) return;
