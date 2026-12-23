@@ -22,17 +22,17 @@ export interface ParkingBay {
   ry: number;
 }
 
-/** Multi-storey car park that can be driven: open decks on columns, spiral ramp at the right end (-X), barrier, lamps and marked bays. Returns the bays. */
+/** Multi-storey car park that can be driven: open decks on columns, spiral ramp at the left end (-X), barrier, lamps and marked bays. Returns the bays. */
 export function carPark(b: ModelBuilderApi, o: CarParkSpec = {}): ParkingBay[] {
   const { w = 62, d = 34, decks = 4, storey = 3.1, color = '#c9c5bb', accent = '#1f6fb5' } = o, shell = new Shell(() => rectPlan(w, d), 0), slab = 0.32;
-  const outer = 10, inner = 5, bays: ParkingBay[] = [], right = shell.faces.find((f) => Math.sin(f.heading) < -0.5)!;
-  const gap = { from: right.length / 2 - 5, to: right.length / 2 + 5 };
+  const outer = 10, inner = 5, bays: ParkingBay[] = [], left = shell.faces.find((f) => Math.sin(f.heading) > 0.5)!;
+  const gap = { from: left.length / 2 - 5, to: left.length / 2 + 5 };
   const walls = new Sheet();
   for (let k = 0; k <= decks; k++) {
     const y = k * storey;
     if (k > 0) {
       b.mat('concrete', color).box(w, slab, d, { y: y - slab, skip: b.lod === 2 ? 'b' : '' }).collideBox(w, slab, d, { y: y - slab });
-      for (const f of shell.faces) for (const [from, to] of f === right ? [[0, gap.from], [gap.to, f.length]] as const : [[0, f.length]] as const) {
+      for (const f of shell.faces) for (const [from, to] of f === left ? [[0, gap.from], [gap.to, f.length]] as const : [[0, f.length]] as const) {
         belt(walls, shell, f, y - 0.35, 1.35, 0.14, { from, to, inner: -0.02, thin: b.lod === 2 });
         if (b.lod < 2 && from === 0 && to === f.length) rear(walls, shell, f, y, () => y + 1, -0.02);
       }

@@ -66,6 +66,7 @@ export function groundHall(b: ModelBuilderApi, plan: readonly Vec2[], o: LobbySp
     b.at(size.x, 0, size.z, () => {
       b.mat(wall, wallTint).box(cw, head, cd, { skip: 'tb' });
       lifts(b, cw, cd);
+      onyx(b, cw, cd, head);
     });
     columns(b, shell, head, trim);
   }
@@ -80,7 +81,7 @@ export function groundHall(b: ModelBuilderApi, plan: readonly Vec2[], o: LobbySp
   }
   b.collideBox(cw, h, cd, { x: size.x, z: size.z });
 
-  const at = shell.point(front, door, 0), n = shell.normal(front, door, 0);
+  const at = shell.point(front, door, 0);
   b.at({ x: at[0], z: at[2], ry: front.heading }, () => {
     if (b.lod < 2 && canopy) glassCanopy(b, { w: Math.min(14, front.length * 0.5), d: 5.5, y: Math.min(4.4, head - 0.6) });
     if (b.detail) {
@@ -93,7 +94,6 @@ export function groundHall(b: ModelBuilderApi, plan: readonly Vec2[], o: LobbySp
     b.anchor(anchor, [0, 0, -3]);
     b.light([0, 3.9, -2.5], { color: '#ffe3b8', intensity: 160, range: 16, when: 'night' }).light([0, head - 1, 4], { color: '#ffdcab', intensity: 260, range: 24, when: 'night' });
   });
-  void n;
 }
 
 /** Long lamps under the ceiling between glass and core. */
@@ -103,7 +103,7 @@ function ceiling(b: ModelBuilderApi, s: ReturnType<typeof extent>, y: number, co
     for (let x = -s.w / 2 + 4; x < s.w / 2 - 3; x += 3) places.push({ x: s.x + x, y, z: s.z + side * gz, ry: 0 });
     for (let z = -s.d / 2 + 6; z < s.d / 2 - 5; z += 3) places.push({ x: s.x + side * gx, y, z: s.z + z, ry: Math.PI / 2 });
   }
-  b.mat('lamp', '#ffe9c8').instances(places, () => b.box(0.25, 0.06, 3.4, { y: -0.08, skip: 't' }));
+  b.mat('lamp', '#ffe9c8').instances(places, () => b.box(0.5, 0.06, 3.4, { y: -0.08, skip: 't' }));
 }
 
 function columns(b: ModelBuilderApi, shell: Shell, h: number, tint: string): void {
@@ -117,6 +117,16 @@ function columns(b: ModelBuilderApi, shell: Shell, h: number, tint: string): voi
     }
   }
   b.mat('metal-painted', tint).instances(places, () => b.cylinder(0.45, h, { segments: 14, caps: false }));
+}
+
+/** Back-lit stone panels high on the core: they make the hall glow at night without a real lamp. */
+function onyx(b: ModelBuilderApi, w: number, d: number, h: number): void {
+  if (h < 4) return;
+  for (const [ry, len, out] of [[0, w, d], [Math.PI, w, d], [Math.PI / 2, d, w], [-Math.PI / 2, d, w]] as const) b.at({ ry }, () => {
+    const n = Math.max(1, Math.floor(len / 2.6)), low = 3.1;
+    b.mat('glass-lit', '#ffcf8f').repeat(n, [len / n, 0, 0], () => b.box(len / n - 0.35, h - low - 0.35, 0.06, { x: (len / n - len) / 2, y: low, z: -out / 2 - 0.03, skip: 'k' }));
+    b.mat('lamp', '#ffdca8').box(len - 0.4, 0.05, 0.05, { y: 0.12, z: -out / 2 - 0.04, skip: 'k' });
+  });
 }
 
 /** Lift doors in the front and back of the core. */

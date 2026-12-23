@@ -13,7 +13,7 @@ export interface Face {
   length: number;
   /** Runs all the way round. */
   closed: boolean;
-  /** Direction it looks to in the middle; 0 = front (-Z), + turns left like `rotation.y`. */
+  /** Direction it looks to in the middle; 0 = front (-Z), PI / 2 = -X, like `rotation.y`. */
   heading: number;
 }
 

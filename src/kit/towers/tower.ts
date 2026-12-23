@@ -7,6 +7,7 @@ import { asPlan, extent, grow, rectPlan } from './plans.ts';
 import { aviationLight, helipad, windowCrane } from './roof.ts';
 import { belt, patch, rear, Sheet, Shell, thinned, type Face } from './shell.ts';
 
+/** Left and right as for somebody who walks out of the front: left = -X. */
 export type Side = 'front' | 'back' | 'left' | 'right';
 
 export interface PodiumSpec {
@@ -99,24 +100,23 @@ export function tower(b: ModelBuilderApi, spec: TowerSpec = {}): TowerResult {
   const roof = foot + height, c = typeof spec.crown === 'object' ? spec.crown : { kind: spec.crown ?? 'flat' };
   // The crown goes straight up from the last ring.
   const last = shell.ring(roof), cap = new Shell(() => last, roof), mid = extent(last);
-  let high = crown(b, cap, roof, c, facade);
+  const high = crown(b, cap, roof, c, facade);
   const open = c.kind === 'flat' || c.kind === 'screen' || c.kind === 'blades';
   if (spec.helipad) b.at(mid.x, open ? roof + (c.kind === 'flat' ? 5 : 0) : high, mid.z, () => helipad(b, { r: Math.min(12, Math.min(mid.w, mid.d) * 0.36) }));
   if (spec.mast) {
-    const at = open ? roof : high - 0.5;
+    const at = open ? roof : c.kind === 'slope' ? (roof + high) / 2 - 0.5 : high - (c.kind === 'pyramid' ? 2.5 : 0.5);
     b.at(mid.x, at, mid.z, () => mast(b, { h: at === roof ? spec.mast! + high - roof : spec.mast }));
-    high += spec.mast;
   }
   if (spec.windowCrane) {
     const f = frontOf(cap), p = cap.point(f, f.length * 0.25, roof, 0.4);
     b.at({ x: p[0], y: roof, z: p[2], ry: f.heading }, () => windowCrane(b));
   }
   if (spec.sign && b.lod < 2) sign(b, cap, roof, c.kind === 'screen' || c.kind === 'blades' ? high : roof, spec.sign);
-  if (roof > 60) for (const f of cap.faces.slice(0, 4)) {
-    const p = cap.point(f, 0, open ? (c.kind === 'flat' ? roof + 1.3 : high) : roof, -0.2);
+  if (roof > 60 && open) for (const f of cap.faces.filter((q) => c.kind !== 'blades' || Math.abs(Math.cos(q.heading)) > 0.8).slice(0, 4)) {
+    const p = cap.point(f, 0, c.kind === 'flat' ? roof + 1.3 : high - 0.1, -0.15);
     b.at(p[0], p[1], p[2], () => aviationLight(b));
   }
-  return { roof, height: high, shell: cap };
+  return { roof, height: high + (spec.mast ?? 0), shell: cap };
 }
 
 type Kind = 'rooms' | 'plant' | number;

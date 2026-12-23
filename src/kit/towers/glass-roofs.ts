@@ -39,7 +39,7 @@ export function glassRoof(b: ModelBuilderApi, o: GlassRoofSpec = {}): void {
   const bars = kind === 'barrel' ? curve.slice(1, -1) : [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75].map((t): readonly [number, number] => [t * half, kind === 'ridge' ? rise * (1 - Math.abs(t)) : (rise * (t + 1)) / 2]);
   for (const [x, y] of bars) b.box(0.07, 0.1, l, { x, y });
   b.mat('lamp', glow);
-  for (let k = 0; k < bays; k++) b.box(w * 0.5, 0.05, 0.12, { y: 0.1, z: -l / 2 + (l * (k + 0.5)) / bays });
+  for (let k = 0; k < bays; k++) b.box(w - 0.1, 0.05, 0.12, { y: 0.05, z: -l / 2 + (l * (k + 0.5)) / bays });
 }
 
 /** Flat star-shaped glass dome over a round or square court. */

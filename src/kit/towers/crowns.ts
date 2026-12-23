@@ -28,11 +28,12 @@ export function lid(b: ModelBuilderApi, shell: Shell, y: number, out = 0): void 
 /** Top of a tower, from the roof at height `y`. Returns the highest point. */
 export function crown(b: ModelBuilderApi, shell: Shell, y: number, spec: CrownSpec, facade: FacadeSpec): number {
   const { kind, glow } = spec, h = spec.h ?? HEIGHT[kind];
+  // Lit glass instead of a lamp: by day the line is dark, not a painted stripe.
   const line = (at: number, out: number, faces: readonly Face[] = shell.faces, s: Shell = shell): void => {
     if (!glow) return;
     const sheet = new Sheet();
     for (const f of faces) belt(sheet, s, f, at, b.lod === 2 ? 0.9 : 0.35, out);
-    b.mat('lamp', glow);
+    b.mat('glass-lit', glow);
     sheet.draw(b);
   };
   const parapet = (at: number, high: number, faces: readonly Face[] = shell.faces): void => {
@@ -68,10 +69,11 @@ export function crown(b: ModelBuilderApi, shell: Shell, y: number, spec: CrownSp
     case 'slope': {
       const { d, z } = extent(shell.ring(y)), top = (p: Vec3): number => y + 1 + ((p[2] - z) / d + 0.5) * (h - 1);
       wall(b, shell, shell.faces, y, top, facade, true);
-      b.mat('curtain-wall', facade.glass).polygon(shell.ring(y).map(([px, pz]): Vec3 => [px, top([px, 0, pz]), pz]));
+      b.mat('chrome', facade.glass).polygon(shell.ring(y).map(([px, pz]): Vec3 => [px, top([px, 0, pz]), pz]));
+      if (b.detail) glazingBars(b, shell.ring(y), (px, pz) => top([px, 0, pz]), facade.pane * 2);
       if (glow && b.lod < 2) {
         const p = shell.ring(y, 0.1).map(([px, pz]): Vec3 => [px, top([px, 0, pz]) + 0.05, pz]);
-        b.mat('lamp', glow).tube(p, 0.16, { closed: true, segments: 4 });
+        b.mat('glass-lit', glow).tube(p, 0.16, { closed: true, segments: 4 });
       }
       return y + h;
     }
@@ -106,7 +108,7 @@ export function crown(b: ModelBuilderApi, shell: Shell, y: number, spec: CrownSp
         if (shell.faces.length > 2 && shell.faces.some((f) => f.corners[0] === i)) ribs.push([a, tip]);
       });
       if (b.lod < 2) {
-        b.mat(glow ? 'lamp' : 'metal-painted', glow ?? '#c3c9cd');
+        b.mat(glow ? 'glass-lit' : 'metal-painted', glow ?? '#c3c9cd');
         for (const r of ribs) b.tube(r, 0.2, { segments: 4 });
       }
       return y + h;
@@ -136,8 +138,25 @@ export function crown(b: ModelBuilderApi, shell: Shell, y: number, spec: CrownSp
         b.mat('metal-painted', '#aab2b6').cylinder(r, 1.6, { segments: 32 });
         b.mat('curtain-wall', facade.glass).at(0, 1.6, 0, () => b.dome(r, { rise: h - 1.6, ribs: 16 }));
       });
-      if (glow && b.lod < 2) b.mat('lamp', glow).at(x, y + 1.6, z, () => b.torus(r + 0.1, 0.15, { segments: 32 }));
+      if (glow && b.lod < 2) b.mat('glass-lit', glow).at(x, y + 1.6, z, () => b.torus(r + 0.1, 0.15, { segments: 32 }));
       return y + h;
+    }
+  }
+}
+
+/** Bars over an inclined glass roof: along the slope every `step` metres, across it twice as far apart. */
+function glazingBars(b: ModelBuilderApi, plan: readonly Vec2[], height: (x: number, z: number) => number, step: number): void {
+  b.mat('metal-painted', '#4a5257');
+  for (const across of [0, 1] as const) {
+    const size = extent(plan), [from, to] = across ? [size.z - size.d / 2, size.z + size.d / 2] : [size.x - size.w / 2, size.x + size.w / 2], pitch = step * (across + 1);
+    for (let at = from + pitch; at < to - pitch / 2; at += pitch) {
+      const hits: number[] = [];
+      plan.forEach((p, i) => {
+        const q = plan[(i + 1) % plan.length]!;
+        if (p[across] > at !== q[across] > at) hits.push(p[1 - across]! + ((q[1 - across]! - p[1 - across]!) * (at - p[across])) / (q[across] - p[across]));
+      });
+      hits.sort((m, n) => m - n);
+      for (let i = 0; i + 1 < hits.length; i += 2) b.tube([hits[i]!, hits[i + 1]!].map((v): Vec3 => (across ? [v, height(v, at) + 0.04, at] : [at, height(at, v) + 0.04, v])), 0.06, { segments: 3 });
     }
   }
 }

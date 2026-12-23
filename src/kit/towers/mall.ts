@@ -67,6 +67,9 @@ export function shoppingMall(b: ModelBuilderApi, o: MallSpec = {}): void {
   b.mat('roof-felt').polygon(shell.ring(h).map(([x, pz]): Vec3 => [x, h, pz]));
 
   b.at(0, 0, z, () => atriumEntrance(b, { w: gate, h: h + 4, name, light }));
+  b.mat('metal-painted', colors[2]);
+  for (const x of [-7.5, 7.5]) b.box(0.4, 1.3, d - 22, { x, y: h, z: 4 });
+  for (const pz of [15 - d / 2, d / 2 - 7]) b.box(15, 1.3, 0.4, { y: h, z: pz });
   b.at(0, h + 1.2, 4, () => glassRoof(b, { w: 15, l: d - 22 }));
   for (const x of [-1, 1]) {
     b.at(x * w * 0.3, h, 2, () => glassDome(b, { r: 8 }));

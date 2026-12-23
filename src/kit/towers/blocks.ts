@@ -34,7 +34,7 @@ export function hotelSlab(b: ModelBuilderApi, o: HotelSpec = {}): TowerResult {
   }
   if (b.lod < 2) {
     b.at(0, 0, -d / 2, () => driveCanopy(b));
-    b.mat('steel').box(w * 0.6, 0.2, 0.2, { y: t.roof + 1.8, z: -d / 2 + 1 });
+    b.mat('steel').box(w * 0.62, 0.25, 0.25, { y: t.roof + 1.8, z: 0.75 - d / 2 }).repeat(6, [w * 0.12, 0, 0], () => b.box(0.14, 1.9, 0.14, { x: -w * 0.3, y: t.roof, z: 0.8 - d / 2 }));
     b.at(0, t.roof + 2, -d / 2 + 0.9, () => b.mat('lamp', light).text(name, 3.4, { depth: 0.35 }));
   }
   return t;
@@ -79,10 +79,10 @@ export function officeBlock70s(b: ModelBuilderApi, o: OfficeSpec = {}): TowerRes
   });
   if (b.detail) {
     const places: Array<{ x: number; y: number; z: number }> = [];
-    for (let i = 0; i < floors * 3; i++) places.push({ x: (Math.floor(b.random(0, w / 1.2)) + 0.5) * 1.2 - w / 2, y: h + Math.floor(b.random(0, floors)) * fh + 0.25, z: -d / 2 - 0.35 });
-    b.instances(places, () => b.greeble('ac'));
+    for (let i = 0; i < floors * 3; i++) places.push({ x: (Math.floor(b.random(0, w / 1.2)) + 0.5) * 1.2 - w / 2, y: h + Math.floor(b.random(0, floors)) * fh + 0.25, z: -d / 2 - 0.32 });
+    b.instances(places, () => b.mat('metal-painted', '#d9dad5').box(0.85, 0.6, 0.34).mat('black').at({ x: 0.14, y: 0.3, z: -0.175, rx: -Math.PI / 2 }, () => b.cylinder(0.22, 0.01, { segments: 8 })));
   }
-  if (b.lod < 2) b.at(0, roof + 1.6, -d / 2 + 0.3, () => b.mat('metal-painted', '#a3261f').text(name, 1.5, { depth: 0.2 }));
+  if (b.lod < 2) b.at(0, roof + 1.35, -d / 2 - 0.02, () => b.mat('steel').box(name.length * 1.15, 0.1, 0.12, { z: 0.06 }).at(0, 0.09, 0.05, () => b.mat('metal-painted', '#a3261f').text(name, 1.5, { depth: 0.2 })));
   return t;
 }
 
@@ -132,7 +132,7 @@ export function hospitalBlock(b: ModelBuilderApi, o: HospitalSpec = {}): void {
     b.at(-w * 0.04, roof + 1.5, -d * 0.36, () => b.mat('lamp', '#e8f3ff').text(name, 2.6, { depth: 0.3 }));
   });
 
-  // Emergency entrance at the left end of the front.
+  // Emergency entrance at the +X end of the front.
   if (b.lod === 2) return;
   b.at(w / 2 - 12, 0, -d / 2, () => {
     b.mat('metal-painted', '#c02620').box(15, 0.9, 8, { y: 4, z: -4 });

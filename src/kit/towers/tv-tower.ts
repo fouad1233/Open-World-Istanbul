@@ -19,7 +19,7 @@ const BODY: ReadonlyArray<readonly [t: number, w: number, d: number]> = [
 
 /** Telecommunication tower of the Çamlıca type, 369 m: white ribs that flow from the foot into a tulip bud with lookout decks, and a slim steel mast. */
 export function tvTower(b: ModelBuilderApi, o: TvTowerSpec = {}): void {
-  const { body = 201, mast = 168, light = '#e84a5f', decks = [0.735, 0.76, 0.87, 0.892] } = o, seg = [24, 16, 10][b.lod]!, rows = [48, 24, 12][b.lod]!;
+  const { body = 201, mast = 168, light = '#e84a5f', decks = [0.735, 0.76, 0.87, 0.892] } = o, seg = 24, rows = [48, 20, 8][b.lod]!;
   const width = (t: number, k: 1 | 2): number => {
     let i = 0;
     while (i < BODY.length - 2 && t > BODY[i + 1]![0]) i++;
@@ -58,7 +58,7 @@ export function tvTower(b: ModelBuilderApi, o: TvTowerSpec = {}): void {
   glass.draw(b);
   b.mat('glass-lit', '#ffd9a0');
   deck.draw(b);
-  b.mat('lamp', light);
+  b.mat('glass-lit', light);
   glow.draw(b);
   b.mat('metal-painted', '#eceeec').polygon(s.ring(body).map(([x, z]): Vec3 => [x, body, z]));
 
@@ -71,7 +71,7 @@ export function tvTower(b: ModelBuilderApi, o: TvTowerSpec = {}): void {
       b.mat('metal-painted', i === 4 ? '#c8202a' : '#eef0ef').cylinder(r, h, { y, top: r * 0.86, segments: i < 2 ? 12 : 8 });
       if (b.lod < 2 && i < 4) {
         b.mat('steel').cylinder(r + 1, 0.25, { y: y + h - 0.3, segments: 12 });
-        b.mat('lamp', light).cylinder(r + 0.15, 0.5, { y: y + h * 0.5, segments: 12 });
+        b.mat('glass-lit', light).cylinder(r + 0.15, 0.5, { y: y + h * 0.5, segments: 12 });
       }
       if (b.detail && i > 0 && i < 4) for (const at of [0.25, 0.7]) b.mat('white').at(0, y + h * at, 0, () => b.ring(4, r + 0.35, () => b.box(0.5, 4, 0.25)));
       y += h;
@@ -83,6 +83,6 @@ export function tvTower(b: ModelBuilderApi, o: TvTowerSpec = {}): void {
   // Entrance building that spirals out of the foot.
   b.mat('metal-painted', '#eceeec').cylinder(34, 0.9, { y: 7.2, segments: 32 });
   b.mat('glass-lit', '#ffdfae').cylinder(31, 7.2, { segments: 32, caps: false });
-  if (b.lod < 2) b.mat('metal-painted', '#4a5257').ring(48, 31.05, () => b.box(0.15, 7.2, 0.15)).mat('lamp', light).cylinder(34.05, 0.2, { y: 7.5, segments: 32, caps: false });
+  if (b.lod < 2) b.mat('metal-painted', '#4a5257').ring(48, 31.05, () => b.box(0.15, 7.2, 0.15)).mat('glass-lit', light).cylinder(34.05, 0.2, { y: 7.5, segments: 32, caps: false });
   b.collideCylinder(31, 8).collideCylinder(12, body).anchor('door.main', [0, 0, -33]).light([0, 5, -36], { color: '#ffe3b8', intensity: 300, range: 26, when: 'night' });
 }

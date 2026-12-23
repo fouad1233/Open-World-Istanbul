@@ -92,8 +92,8 @@ export function constructionTower(b: ModelBuilderApi, o: SiteSpec = {}): void {
     for (const f of inside.faces) for (let i = 0, n = Math.max(1, Math.round(f.length / 7)); i < n; i++) {
       const p = inside.point(f, (i / n) * f.length, 0);
       places.push({ x: p[0], z: p[2] });
-      if (b.detail) for (const d of [1.2, 2.4, 3.6, 4.8]) props.push({ x: p[0] * 0.93 + (f.heading === 0 ? d : 0), y: top - fh, z: p[2] * 0.93 + d * 0.4 });
     }
+    for (const kx of [-0.4, -0.32, -0.24, 0.24, 0.32, 0.4]) for (const kz of [-0.38, -0.26, 0, 0.26, 0.38]) props.push({ x: size.x + kx * size.w, y: top - fh, z: size.z + kz * size.d });
     b.mat('concrete').instances(places.map((p) => ({ ...p, y: done * fh })), () => b.box(0.75, top - done * fh, 0.75, { skip: 'tb' }));
     // Starter bars, props and formwork of the storey that is being poured.
     if (b.detail) {

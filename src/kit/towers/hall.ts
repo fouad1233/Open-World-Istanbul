@@ -49,7 +49,7 @@ export function exhibitionHall(b: ModelBuilderApi, o: HallSpec = {}): void {
     b.mat('stucco-white').box(w - 1, h + 0.2, 0.3, { z: z + 14 }).mat('terrazzo').box(w - 1, 0.04, 14, { z: z + 7 });
     b.mat('metal-painted', accent).box(w - 1, 2, 0.1, { y: 5, z: z + 13.8 });
     for (let k = 0; k < bays; k++) b.mat('black').box(4, 3.2, 0.1, { x: -w / 2 + (k + 0.5) * bay, z: z + 13.8 });
-    b.mat('lamp', '#fff0d4').repeat(Math.floor(w / 6), [6, 0, 0], () => b.box(0.3, 0.1, 9, { x: 3 - w / 2, y: h - 0.6, z: z + 7 }));
+    b.mat('lamp', '#fff0d4').repeat(Math.floor(w / 6), [6, 0, 0], () => b.box(0.3, 0.1, 14, { x: 3 - w / 2, y: h - 0.6, z: z + 7 }));
   }
   if (b.lod < 2) {
     const n = Math.round(w / 3);

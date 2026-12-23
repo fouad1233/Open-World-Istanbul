@@ -56,7 +56,7 @@ export function trianglePlan(side: number, tip = 6): Vec2[] {
   }));
 }
 
-/** L-shaped plan: a wing of depth `wing` along the front and one along the left side (+X). */
+/** L-shaped plan: a wing of depth `wing` along the front and one along the side at +X. */
 export const ellPlan = (w: number, d: number, wing: number): Vec2[] => {
   const [x, z] = [w / 2, d / 2];
   return [[x, -z], [-x, -z], [-x, wing - z], [x - wing, wing - z], [x - wing, z], [x, z]];
