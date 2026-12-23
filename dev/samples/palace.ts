@@ -41,4 +41,10 @@ export function gates(b: ModelBuilderApi): void {
 export function ironwork(b: ModelBuilderApi): void {
   row(b, 0, [[13, (c) => p.palaceFence(c, { length: 12 })], [7, (c) => p.ironGate(c, { open: 0.4 })], [3, (c) => p.crystalLamp(c)], [3, (c) => p.crystalLamp(c, { arms: 2, tint: '#24463a' })]]);
 }
+/** Old palace: kiosks, tower, gate, kitchens behind. */
+export function topkapi(b: ModelBuilderApi): void {
+  row(b, 0, [[26, (c) => p.tileKiosk(c)], [22, (c) => p.tileKiosk(c, { plan: 'rect', w: 13, d: 9, gallery: false, dome: false, tiles: false, terrace: 0.6 })], [7, p.iftarBower], [16, (c) => p.towerOfJustice(c)], [26, (c) => p.twinTowerGate(c)]]);
+  b.at(0, 0, 38, () => p.palaceKitchens(b));
+}
+export const garden: Draw = (b) => p.palaceGarden(b);
 export default elements;

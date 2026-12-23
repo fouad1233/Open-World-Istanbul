@@ -10,3 +10,5 @@ export * from './stairs.ts';
 export * from './crests.ts';
 export * from './ironwork.ts';
 export * from './gates.ts';
+export * from './topkapi.ts';
+export * from './garden.ts';

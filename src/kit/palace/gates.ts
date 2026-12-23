@@ -75,7 +75,6 @@ export function palaceGate(b: ModelBuilderApi, o: PalaceGateOptions = {}, shared
         if (treasury) clockFace(b, { r: 0.95, y: up * 0.52, z: -0.06 });
         else b.at(0, up * 0.5, -0.04, () => sunburst(b, { r: 1.05, sprays: true, gilded: true, stone: s.trim }));
         if (b.detail) for (const x of [1, -1]) b.at(x * atticW * 0.33, up * 0.72, 0, () => festoon(b, { w: 1.3, stone: s.trim }));
-        b.at(0, up + 0.5 + atticW * 0.12, d * 0.2, () => urn(b, { h: 1.9, stone: s.trim }));
       });
       if (!b.detail) return;
       lay(b, s.trim);
@@ -84,6 +83,7 @@ export function palaceGate(b: ModelBuilderApi, o: PalaceGateOptions = {}, shared
         b.at(0, h - 0.3, -0.05, () => b.box(0.7, 1.35, 0.5, { taper: [1.5, 1.2], z: -0.2, skip: 'k' }));
       });
     });
+    if (b.lod < 2) b.at(0, body + eh + up + 0.5 + atticW * 0.1, 0, () => urn(b, { h: 2.1, stone: s.trim }));
     // Leaves and fanlight in the middle of the passage.
     const spring = h - w / 2;
     for (const x of [1, -1]) b.at({ x: (x * w) / 2, y: 0.05, ry: x > 0 ? Math.PI - (o.open ?? 0) : o.open ?? 0 }, () => ironLeaf(b, w / 2 - 0.03, spring - 0.3));
@@ -123,7 +123,7 @@ function wing(b: ModelBuilderApi, parts: Parts, x: 1 | -1, start: number, length
 /** Moorish gate of the university on Beyazıt Square: high horseshoe arch between battlemented towers, two side passages, end pavilions. 44 m wide, passage along z, centred. */
 export function universityGate(b: ModelBuilderApi, o: { stone?: Masonry; /** Without the end pavilions. */ short?: boolean } = {}, shared?: Parts): void {
   const s = o.stone ?? MASONRY.beyazit, d = 6, w = 6.2, h = 10.2, side = 3.2, r = 2.5;
-  const cap = (plan: readonly Vec2[], y: number, parts: Parts): void => b.at(0, y, 0, () => {
+  const cap = (plan: readonly Vec2[], y: number, parts: Parts): void => parts.at(b, { x: 0, y, z: 0 }, () => {
     entablature(b, { plan, h: 1, out: 0.5, dentils: true, stone: s.trim });
     b.at(0, 1, 0, () => { if (b.lod < 2) lay(b, s.trim).extrude(plan, 0.05); });
     parts.at(b, { x: 0, y: 1, z: 0 }, () => crestRow(b, { plan, h: 1.1, step: 1.2, stone: s.trim }, parts));
