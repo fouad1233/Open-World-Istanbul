@@ -3,6 +3,8 @@ import { qFromYZ, qMul, type Floats } from './quat.ts';
 
 const clamp = (v: number, a: number, b: number): number => (v < a ? a : v > b ? b : v);
 const q = new Float64Array(16);
+// Cosine of the greatest bend: elbow 150 degrees, knee 157.
+const FOLD = { arm: Math.cos((150 * Math.PI) / 180), leg: Math.cos((157 * Math.PI) / 180) };
 
 /** Results of the last `solveLimb`: rotation of the hinge about +X in radians, metres the target stays out of reach. */
 export const limb = { hinge: 0, miss: 0 };
@@ -20,7 +22,7 @@ export function solveLimb(
 ): void {
   const p = ay * by + az * bz, s = az * by - ay * bz, pq = Math.hypot(p, s);
   const la = ax * ax + ay * ay + az * az, lb = bx * bx + by * by + bz * bz, want = Math.hypot(tx, ty, tz) || 1e-6;
-  const far = Math.sqrt(la + lb + 2 * (ax * bx + pq)) * 0.99995, near = Math.abs(Math.sqrt(la) - Math.sqrt(lb)) + 0.03;
+  const far = Math.sqrt(la + lb + 2 * (ax * bx + pq)) * 0.99995, near = Math.sqrt(la + lb + 2 * (ax * bx + pq * (sign > 0 ? FOLD.arm : FOLD.leg)));
   const d = clamp(want, near, far);
   limb.miss = Math.abs(want - d);
   const angle = Math.atan2(s, p) + sign * Math.acos(clamp(((d * d - la - lb) / 2 - ax * bx) / pq, -1, 1));

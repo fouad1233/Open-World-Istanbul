@@ -7,13 +7,13 @@ type Range = readonly [min: number, max: number];
 
 /** Degrees. Signs as in `controls.ts`; `twist` is the half that a bone carries. */
 export const LIMITS = {
-  thigh: { raise: [-32, 132], out: [-38, 68], turn: [-48, 66] },
+  thigh: { raise: [-32, 138], out: [-38, 68], turn: [-48, 72] },
   shin: { knee: [-1, 158], off: [-2, 2] },
   foot: { raise: [-58, 45], tilt: [-32, 32], turn: [-38, 38] },
   toes: { raise: [-36, 74] },
   upperarm: { up: [0, 172], behind: [-1, 64], across: [-1, 62], twist: [-100, 105] },
   forearm: { elbow: [-1, 154], twist: [-50, 50] },
-  hand: { twist: [-50, 50], cock: [-42, 34], bend: [-78, 85] },
+  hand: { twist: [-50, 50], cock: [-40, 32], bend: [-76, 84] },
   fingers: { curl: [-12, 100] },
   shoulder: { reach: [-26, 34], shrug: [-14, 46] },
   trunk: { turn: [-34, 34], bend: [-24, 48], side: [-25, 25] },
@@ -30,7 +30,8 @@ export function checkLimits(pose: Pose, report?: (bone: BoneName, what: string, 
     const i = bone * 4, base = name.replace(/\.[lr]$/, ''), s = name.endsWith('.l') ? -1 : 1;
     const test = (what: string, degrees: number, [min, max]: Range): void => {
       const excess = Math.max(min - degrees, degrees - max);
-      if (excess <= 0) return;
+      // Room for the rounding of baked 32-bit numbers.
+      if (excess <= 0.01) return;
       worst = Math.max(worst, excess);
       report?.(name, what, degrees, excess);
     };

@@ -66,7 +66,7 @@ const watch = keyed(12, [
   [4.9, { armL: { y: 1.205 } }],
   [5.9, { armL: { ik: 0, hold: 0 }, head: { nod: 0, turn: -20 }, spine: { bend: 0 } }],
   [7.6, { head: { nod: 2, turn: -24 } }],
-  [8.5, { armR: hand(0.115, 1.605, -0.085, { on: 'head', point: [-0.12, 0.5, 0.86], palm: [-1, 0, 0], elbow: [0.6, -0.75, -0.35], curl: 0.45 }), head: { nod: 9, turn: 4, tilt: -8 } }],
+  [8.5, { armR: hand(0.115, 1.605, -0.085, { on: 'head', point: [-0.12, 0.5, 0.86], palm: [-0.95, -0.2, 0.1], elbow: [0.6, -0.75, -0.35], curl: 0.45 }), head: { nod: 9, turn: 4, tilt: -8 } }],
   [9.0, { armR: { y: 1.63, z: -0.06 } }],
   [9.4, { armR: { y: 1.605, z: -0.09 } }],
   [9.8, { armR: { y: 1.63, z: -0.06 } }],

@@ -186,6 +186,15 @@ export function hand(x: number, y: number, z: number, o: HandOptions = {}): Part
   return out;
 }
 
+/**
+ * A hand closed around a stick: `axis` = direction of the stick on the thumb side, `palm` = where the palm faces.
+ * A pistol grip has its axis upwards, a railing or a handlebar sideways.
+ */
+export function gripOn(x: number, y: number, z: number, axis: V3, palm: V3, o: Omit<HandOptions, 'point' | 'palm'> = {}): Partial<ArmControl> {
+  const [ax, ay, az] = axis, [nx, ny, nz] = palm;
+  return hand(x, y, z, { curl: 0.85, thumb: 0.75, ...o, palm, point: [ny * az - nz * ay, nz * ax - nx * az, nx * ay - ny * ax] });
+}
+
 /** Back to plain angles for an arm that held something. */
 export function free(angles: Partial<ArmControl> = {}): Partial<ArmControl> {
   const { raise, out, twist, elbow, roll, bend, cock, shrug, reach, curl, thumb } = relaxedArm();

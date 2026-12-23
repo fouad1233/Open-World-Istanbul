@@ -2,11 +2,16 @@
 import { GRIP, B, carried, type Rig } from './rig.ts';
 import { ROOT, type Pose } from './pose.ts';
 import { limb, solveLimb } from './limb.ts';
-import { DEG, limbAngles, qAxis, qFromMatrix, qLimb, qLocal, qMul, qRotate, qSet, qSlerp, qTrunk } from './quat.ts';
+import { LIMITS } from './limits.ts';
+import { DEG, limbAngles, qAxis, qFromMatrix, qLimb, qLocal, qMul, qRotate, qSet, qSlerp, qTrunk, trunkAngles } from './quat.ts';
 import type { ArmControl, Controls, LegControl } from './controls.ts';
 
 /** Bend of the toe joint after which the toe tip becomes the pivot of the push-off. */
 export const TOE_LIMIT = 48;
+/** Turn of the palm that forearm and wrist reach together, bend of the wrist; a degree inside the range, as frames are interpolated. */
+const TURN = (LIMITS.forearm.twist[1] + LIMITS.hand.twist[1] - 2) * DEG;
+const COCK = [(LIMITS.hand.cock[0] + 1) * DEG, (LIMITS.hand.cock[1] - 1) * DEG] as const;
+const BEND = [(LIMITS.hand.bend[0] + 1) * DEG, (LIMITS.hand.bend[1] - 1) * DEG] as const;
 
 const clamp = (v: number, a: number, b: number): number => (v < a ? a : v > b ? b : v);
 const smooth = (a: number, b: number, v: number): number => {
@@ -160,11 +165,12 @@ export class Solver {
     this.#put(thigh);
     const place = rollFoot(this.#foot, rig, l.x * k, l.y * k, l.z * k, l.yaw, l.pitch, l.contact, l.shoe);
     const j = thigh * 3, n = shin * 3, R = rig.rest;
-    // The knee points where the foot and the pelvis point together.
-    const heading = (l.yaw * 0.65 * -s + c.hips.yaw * 0.35) * DEG;
+    // The knee points where the foot and the pelvis point together: forward under a standing body, up in front of a sitting one.
+    const heading = (l.yaw * 0.65 * -s + c.hips.yaw * 0.35) * DEG, rx = Math.cos(heading), rz = -Math.sin(heading);
+    const tx = place.x * s - P[j]!, ty = place.y - P[j + 1]!, tz = place.z - P[j + 2]!, far = 1 / Math.hypot(tx, ty, tz);
     solveLimb(
-      q, 4, R[n]!, R[n + 1]!, R[n + 2]!, R[n + 3]!, R[n + 4]!, R[n + 5]!, place.x * s - P[j]!, place.y - P[j + 1]!, place.z - P[j + 2]!,
-      Math.sin(heading) - s * l.kneeOut, -l.kneeUp, Math.cos(heading), -1,
+      q, 4, R[n]!, R[n + 1]!, R[n + 2]!, R[n + 3]!, R[n + 4]!, R[n + 5]!, tx, ty, tz,
+      rz * ty * far - s * l.kneeOut, (rx * tz - rz * tx) * far - l.kneeUp, -rx * ty * far, -1,
     );
     const hinge = limb.hinge;
     this.miss[s < 0 ? 2 : 3] = limb.miss;
@@ -232,18 +238,21 @@ export class Solver {
     // Plain angles: place and rotation of the hand, back of the arm.
     qSet(q, 8, W[h]!, W[h + 1]!, W[h + 2]!, W[h + 3]!);
     qRotate(v, 15, q, 8, palm, along, thumb);
-    gx = gx * blend + (P[w]! + v[15]!) * far;
-    gy = gy * blend + (P[w + 1]! + v[16]!) * far;
-    gz = gz * blend + (P[w + 2]! + v[17]!) * far;
+    const fx = P[w]! + v[15]!, fy = P[w + 1]! + v[16]!, fz = P[w + 2]! + v[17]!, bow = Math.hypot(gx - fx, gy - fy, gz - fz) * blend * far;
+    // Hands travel in a bow in front of the body, not through it.
+    qRotate(v, 18, W, B.chest * 4, s * 0.25 * bow, 0, -bow);
+    gx = gx * blend + fx * far + v[18]!;
+    gy = gy * blend + fy * far + v[19]!;
+    gz = gz * blend + fz * far + v[20]!;
     qRotate(v, 15, W, upper * 4, 0, 0, 1);
     qRotate(v, 12, W, B.chest * 4, s * l.ex, l.ey, l.ez);
     for (let i = 12; i < 15; i++) v[i] = v[i]! * blend + v[i + 3]! * far;
     const holds = share > 0;
     if (holds) this.#holdRotation(q, 12, l, s);
-    // The hand hangs on the forearm, which depends on where the hand is: a few rounds settle it. Only a hand with a given
-    // direction of its own is known at once.
-    for (let round = share >= 1 ? 3 : 0; round < 4; round++) {
-      if (share >= 1) qSet(q, 8, q[12]!, q[13]!, q[14]!, q[15]!);
+    // The hand hangs on the forearm, which depends on where the hand is: a few rounds settle it. A hand with a direction of
+    // its own is known at once, unless the wrist cannot bend that far.
+    for (let round = 0, settled = false; round < 5 && !settled; round++) {
+      if (share >= 1 && round === 0) qSet(q, 8, q[12]!, q[13]!, q[14]!, q[15]!);
       else qSet(q, 8, W[h]!, W[h + 1]!, W[h + 2]!, W[h + 3]!);
       qRotate(v, 15, q, 8, palm, along, thumb);
       solveLimb(
@@ -269,13 +278,13 @@ export class Solver {
         qMul(q, 16, q, 24, q, 28);
         qSlerp(q, 20, q, 16, q, 20, share);
       }
-      qMul(q, 8, W, fore * 4, q, 20);
-      // The turn of the hand about the forearm is shared by both bones.
-      let turn = 2 * Math.atan2(q[21]!, q[23]!);
-      if (turn > Math.PI) turn -= 2 * Math.PI;
-      if (turn < -Math.PI) turn += 2 * Math.PI;
+      // The turn of the hand about the forearm is shared by both bones; no wrist goes beyond its range.
+      trunkAngles(v, q, 20);
+      const turn = clamp(v[0]!, -TURN, TURN), cock = clamp(v[1]!, COCK[0], COCK[1]);
+      const bend = -s * clamp(-s * v[2]!, BEND[0], BEND[1]);
+      settled = share >= 1 && turn === v[0] && cock === v[1] && Math.abs(bend - v[2]!) < 1e-9;
       this.#forearm(fore, elbow, turn);
-      qLocal(q, 0, W, fore * 4, q, 8);
+      qTrunk(q, 0, turn / 2, cock, bend);
       this.#put(hand);
     }
   }
