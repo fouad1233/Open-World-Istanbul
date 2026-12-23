@@ -49,8 +49,7 @@ export function attachCooker(site: Site): Device {
     if (s === 'burnt') return { tr: `${dish.name.tr} yandı!`, en: `${dish.name.en} is burnt!` };
     return { tr: `${dish.name.tr} pişiyor, bak`, en: `Look at the ${dish.name.en}` };
   };
-  const free = (): boolean => !kitchen.carried && !kitchen.panel.isOpen;
-  site.offer('oven', [0, 0.45, -0.62], () => label(home.oven, { tr: 'Fırını kullan', en: 'Use the oven' }), () => {
+  const useOven = (): void => {
     door.set(true);
     site.play('home.door-open', 0.35);
     const shut = (): void => {
@@ -58,28 +57,44 @@ export function attachCooker(site: Site): Device {
       site.play('home.door-close', 0.4);
     };
     if (!kitchen.panel.openHob('oven', shut)) shut();
-  }, { enabled: free, radius: 1.3 });
-  site.offer('pan', [PAN_BURNER[0], 1, PAN_BURNER[1]], () => label(home.pan, { tr: 'Ocakta yemek yap', en: 'Cook on the stove' }), () => void kitchen.panel.openHob('stove'), { enabled: free, radius: 1.2 });
-  site.offer('tea', [TEA_BURNER[0] + 0.05, 1.1, TEA_BURNER[1]], () => {
-    const t = teaStage(home.tea);
-    if (t === 'ready' || t === 'bitter') return { tr: t === 'ready' ? 'Çay doldur' : 'Çay doldur (biraz zift olmuş)', en: t === 'ready' ? 'Pour a glass of tea' : 'Pour a glass of tea (rather stewed)' };
-    return t === 'empty' || t === 'cold' ? { tr: 'Çay demle', en: 'Make tea' } : { tr: t === 'heating' ? 'Su kaynıyor…' : 'Çay demleniyor…', en: t === 'heating' ? 'The water is heating…' : 'The tea is drawing…' };
-  }, () => {
+  };
+  const useTea = (): void => {
     const t = teaStage(home.tea);
     if (t === 'empty' || t === 'cold') {
       fillTeapot(home.tea);
       site.play('home.tap', 0.6)?.stop(1.4);
       site.play('home.switch', 0.6);
       kitchen.rubbish(0.02);
-      return;
-    }
-    if ((t === 'ready' || t === 'bitter') && !home.glass && pourGlass(home.tea)) {
+    } else if ((t === 'ready' || t === 'bitter') && !home.glass && pourGlass(home.tea)) {
       home.tea.on = false;
       home.glass = true;
       site.play('home.pour');
       room.toast('Tavşan kanı. Bardak masada.', 'Rabbit-blood red. The glass is on the table.');
     }
-  }, { enabled: () => !kitchen.carried && !home.glass && (teaStage(home.tea) !== 'heating' && teaStage(home.tea) !== 'drawing'), radius: 1.2 });
+  };
+  const teaLabel = (): LocalText => {
+    switch (teaStage(home.tea)) {
+      case 'ready': return { tr: 'Çay doldur', en: 'Pour a glass of tea' };
+      case 'bitter': return { tr: 'Çay doldur (biraz zift olmuş)', en: 'Pour a glass of tea (rather stewed)' };
+      case 'heating': return { tr: 'Su kaynıyor…', en: 'The water is heating…' };
+      case 'drawing': return { tr: 'Çay demleniyor…', en: 'The tea is drawing…' };
+      default: return { tr: 'Çay demle', en: 'Make tea' };
+    }
+  };
+  const teaWaits = (): boolean => home.glass || teaStage(home.tea) === 'heating' || teaStage(home.tea) === 'drawing';
+  const jobs = [
+    { text: () => label(home.oven, { tr: 'Fırına yemek ver', en: 'Bake something' }), use: useOven, urgent: () => ['ready', 'over', 'burnt'].includes(stage(home.oven)) },
+    { text: () => label(home.pan, { tr: 'Ocakta yemek yap', en: 'Cook on the stove' }), use: () => void kitchen.panel.openHob('stove'), urgent: () => ['ready', 'over', 'burnt'].includes(stage(home.pan)) },
+    { text: teaLabel, use: useTea, urgent: () => !home.glass && ['ready', 'bitter'].includes(teaStage(home.tea)) },
+  ];
+  // One prompt for the whole cooker: three of them within half a metre cannot be told apart by walking.
+  site.offer('cook', [0, 0.9, -0.62], () => (jobs.find((j) => j.urgent())?.text() ?? { tr: 'Ocağın başına geç', en: 'Use the cooker' }), async () => {
+    const urgent = jobs.find((j) => j.urgent());
+    if (urgent) return urgent.use();
+    const dialog = services.tryGet('dialog'), leave: LocalText = { tr: 'Vazgeç', en: 'Never mind' };
+    const answer = dialog ? await dialog.ask({ text: { tr: 'Ne yapalım?', en: 'What shall it be?' }, options: [...jobs.map((j) => ({ text: j.text(), disabled: j.use === useTea && teaWaits() })), { text: leave }] }) : 0;
+    if (answer !== null) jobs[answer]?.use();
+  }, { enabled: () => !kitchen.carried && !kitchen.panel.isOpen, radius: 1.3 });
 
   /** Smoke hurts nobody here, but the neighbours notice. */
   let warned = false;
