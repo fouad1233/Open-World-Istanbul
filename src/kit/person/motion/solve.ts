@@ -2,7 +2,7 @@
 import { GRIP, B, carried, type Rig } from './rig.ts';
 import { ROOT, type Pose } from './pose.ts';
 import { limb, solveLimb } from './limb.ts';
-import { wristAngles } from './limits.ts';
+import { wrist, wristAngles } from './limits.ts';
 import { DEG, limbAngles, qAxis, qFromMatrix, qLimb, qLocal, qMul, qRotate, qSet, qSlerp, qTrunk } from './quat.ts';
 import type { ArmControl, Controls, LegControl } from './controls.ts';
 
@@ -58,6 +58,8 @@ export class Solver {
   readonly miss = new Float64Array(4);
   readonly #q = new Float64Array(4 * 8);
   readonly #v = new Float64Array(3 * 8);
+  /** Turn of the palm in the last pose: poses are solved in their order. */
+  readonly #palm = new Float64Array(2);
   readonly #foot: FootPlace = { x: 0, y: 0, z: 0, toes: 0 };
   #pose: Pose = new Float32Array(0);
 
@@ -276,12 +278,13 @@ export class Solver {
         qSlerp(q, 20, q, 16, q, 20, share);
       }
       // The turn of the hand about the forearm is shared by both bones; no wrist goes beyond its range.
-      settled = wristAngles(v, q, 20, s) && share >= 1;
+      settled = wristAngles(v, q, 20, s, this.#palm[s < 0 ? 0 : 1]) && share >= 1;
       const turn = v[0]!, cock = v[1]!, bend = v[2]!;
       this.#forearm(fore, elbow, turn);
       qTrunk(q, 0, turn / 2, cock, bend);
       this.#put(hand);
     }
+    this.#palm[s < 0 ? 0 : 1] = holds ? wrist.turn : 0;
   }
 
   /** Elbow bend, then half of the turn about the forearm itself. */

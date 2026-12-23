@@ -20,7 +20,7 @@ const jump = keyed(0.5, [
   [0, {}],
   [0.09, DIP],
   [0.19, {
-    hips: { tall: 0, y: 0.085, z: -0.03, pitch: 0 }, spine: { bend: -5 }, head: { nod: -8 }, arms: free({ raise: 118, out: 18, elbow: 42, curl: 0.4 }),
+    hips: { tall: 0, y: 0.085, z: -0.03, pitch: 0 }, spine: { bend: -5 }, head: { nod: -8 }, arms: free({ raise: 98, out: 18, elbow: 46, curl: 0.4 }),
     legs: { pitch: -52, raise: 0, knee: 8, foot: -44 },
   }],
   [0.5, AIRBORNE],

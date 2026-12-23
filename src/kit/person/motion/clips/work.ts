@@ -126,7 +126,7 @@ export const WORK = {
         legL: plant(0.15, -0.12, { yaw: 8 }), legR: plant(0.15, 0.14, { yaw: 18, pitch: -7 - 7 * s }),
       });
       const low: V3 = [0.34 * s - 0.05, 0.03 + lift, -0.72 - 0.05 * walk], high: V3 = [0.12 + 0.05 * s, 1.42, -0.22];
-      onStick(c, low, high, 0.9, 0.63, { elbow: [0.75, -0.6, 0.2] });
+      onStick(c, low, high, 0.88, 0.62, { elbow: [0.75, -0.6, 0.2] });
     },
   },
   cook: {

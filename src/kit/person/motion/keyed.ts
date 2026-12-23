@@ -15,6 +15,23 @@ export interface KeyedOptions {
 
 const HAND_FIELDS = new Set(['bend', 'cock', 'curl', 'thumb', 'px', 'py', 'pz', 'nx', 'ny', 'nz']);
 
+const PLACE = ['x', 'y', 'z', 'onHips', 'onChest', 'onHead', 'onThigh', 'ex', 'ey', 'ez'] as const;
+const DIRECTION = ['px', 'py', 'pz', 'nx', 'ny', 'nz'] as const;
+const GROUND = ['x', 'y', 'z', 'pitch', 'yaw', 'tilt', 'kneeOut', 'kneeUp'] as const;
+
+/** A limb that is still free goes straight for its first target: until then the target is the coming one, not a default. */
+function aimAhead(poses: readonly Controls[]): void {
+  const pull = (group: Group, gate: string, fields: readonly string[]): void => {
+    const first = poses.findIndex((p) => readField(p, [group, gate]) > 0);
+    for (let i = 0; i < first; i++) for (const f of fields) writeField(poses[i]!, [group, f], readField(poses[first]!, [group, f]));
+  };
+  for (const arm of ['armL', 'armR'] as const) {
+    pull(arm, 'ik', PLACE);
+    pull(arm, 'hold', DIRECTION);
+  }
+  for (const leg of ['legL', 'legR'] as const) pull(leg, 'ik', GROUND);
+}
+
 /** Author function that runs through the keys. Values that a key leaves out stay as they were. */
 export function keyed(seconds: number, keys: readonly Key[], options: KeyedOptions = {}): (c: Controls, u: number) => void {
   const { loop = false, base, lag = {} } = options;
@@ -25,6 +42,7 @@ export function keyed(seconds: number, keys: readonly Key[], options: KeyedOptio
     last = apply(copyControls(last), change);
     poses.push(last);
   }
+  aimAhead(poses);
   const lagOf = (group: Group, field: string): number => {
     if (group === 'spine') return lag.spine ?? 0;
     if (group === 'head') return lag.head ?? 0;

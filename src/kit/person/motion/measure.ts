@@ -100,14 +100,27 @@ export function lowest(clip: Clip, rig: Rig): { cm: number; at: number; what: st
   return worst;
 }
 
-/** Joints outside their range, one line; empty = none. */
-export function limitsOf(clip: Clip): string {
+/** Fastest turn of any joint, degrees in a sixtieth of a second: finds hands and knees that flip over. */
+export function fastest(clip: Clip): number {
+  const a = createPose(), b = createPose(), n = Math.round(clip.seconds * 60);
+  let worst = 0;
+  for (let f = 0; f < n; f++) {
+    sampleClip(a, clip, f / n);
+    // Just before the end: a loop would show its first frame.
+    sampleClip(b, clip, (f + 1) / n - 1e-9);
+    for (let i = 0; i < ROOT; i += 4) worst = Math.max(worst, qAngle(a, i, b, i) / DEG);
+  }
+  return worst;
+}
+
+/** Joints more than `tolerance` degrees outside their range, one line; empty = none. */
+export function limitsOf(clip: Clip, tolerance = 0.05): string {
   const pose = createPose(), worst = new Map<string, { excess: number; degrees: number; at: number }>();
   for (let i = 0; i <= 100; i++) {
     sampleClip(pose, clip, i / 100);
     checkLimits(pose, (bone, what, degrees, excess) => {
       const key = `${bone} ${what}`;
-      if (excess > (worst.get(key)?.excess ?? 0.05)) worst.set(key, { excess, degrees, at: i / 100 });
+      if (excess > (worst.get(key)?.excess ?? tolerance)) worst.set(key, { excess, degrees, at: i / 100 });
     });
   }
   return [...worst].map(([key, w]) => `${key} ${w.degrees.toFixed(0)} (+${w.excess.toFixed(1)}) at ${w.at.toFixed(2)}`).join(', ');

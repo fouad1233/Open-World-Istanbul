@@ -27,17 +27,40 @@ const COCK = [(LIMITS.hand.cock[0] + 1) * DEG, (LIMITS.hand.cock[1] - 1) * DEG] 
 const BEND = [(LIMITS.hand.bend[0] + 1) * DEG, (LIMITS.hand.bend[1] - 1) * DEG] as const;
 const clamp = (x: number, min: number, max: number): number => (x < min ? min : x > max ? max : x);
 
+/** Turn the last `wristAngles` would have liked, for its next `before`. */
+export const wrist = { turn: 0 };
+const swing = new Float64Array(4);
+
 /**
  * Splits the rotation of a hand seen from a forearm that only bends: out = turn about the forearm (shared half and half
  * by both bones), cock, bend in radians, held inside the range. False = the hand could not have the wanted rotation.
+ * `before` = the turn wanted a moment ago: a palm that is turned past its limit stays at that limit instead of
+ * flipping to the other one.
+ *
+ * First the turn, then the swing of the fingers away from the forearm, cut at an ellipse: angles taken one by one would
+ * jump when the fingers point far beyond the range.
  */
-export function wristAngles(out: Floats, q: Floats, qi: number, side: 1 | -1): boolean {
-  trunkAngles(out, q, qi);
-  const turn = out[0]!, cock = out[1]!, bend = out[2]!;
-  out[0] = clamp(turn, -TURN, TURN);
-  out[1] = clamp(cock, COCK[0], COCK[1]);
-  out[2] = -side * clamp(-side * bend, BEND[0], BEND[1]);
-  return out[0] === turn && out[1] === cock && Math.abs(out[2] - bend) < 1e-9;
+export function wristAngles(out: Floats, q: Floats, qi: number, side: 1 | -1, before = 0): boolean {
+  const x = q[qi]!, y = q[qi + 1]!, z = q[qi + 2]!, w = q[qi + 3]!, n = Math.hypot(y, w);
+  let turn = n < 1e-6 ? before : 2 * Math.atan2(y, w);
+  if (turn > Math.PI) turn -= 2 * Math.PI;
+  else if (turn < -Math.PI) turn += 2 * Math.PI;
+  if (Math.abs(turn) > 1 && Math.abs(turn - before) > Math.PI) turn += Math.sign(before) * 2 * Math.PI;
+  wrist.turn = turn;
+  // swing = inverse(turn) * q has no part about the forearm.
+  const c = Math.cos(turn / 2), s = Math.sin(turn / 2), sign = c * w + s * y < 0 ? -1 : 1;
+  const sx = sign * (c * x - s * z), sz = sign * (c * z + s * x), sine = Math.hypot(sx, sz), angle = 2 * Math.atan2(sine, Math.abs(c * w + s * y));
+  const ax = sine ? (sx / sine) * angle : 0, az = sine ? (sz / sine) * angle : 0;
+  const most = Math.hypot(ax / (ax > 0 ? COCK[1] : COCK[0]), az / (-side * az > 0 ? BEND[1] : BEND[0])), cut = most > 1 ? 1 / most : 1;
+  const half = (angle * cut) / 2, k = sine ? Math.sin(half) / sine : 0;
+  swing[0] = sx * k;
+  swing[2] = sz * k;
+  swing[3] = Math.cos(half);
+  trunkAngles(out, swing, 0);
+  const all = turn + out[0]!;
+  out[0] = clamp(all, -TURN, TURN);
+  out[1] = clamp(out[1]!, COCK[0], COCK[1]);
+  return cut === 1 && all === out[0];
 }
 
 const a = new Float64Array(3), v = new Float64Array(3), q = new Float64Array(8);
