@@ -24,7 +24,7 @@ src/content/districts/<id>/          <id> exactly as in pieces.json
   district.json                      data: loaded at start, no comments allowed
   landmarks/<landmark>.ts            one file per landmark, default export { build, ... } satisfies LandmarkBuilder
   landmarks/README.md                one mermaid diagram and a few lines: what is where
-  landmarks.test.ts                  copy it from the sample and leave its `LARGE` list empty (`{}`); it checks every landmark at all three levels
+  landmarks.test.ts                  copy it from the sample and leave its `LARGE` list empty (`{}`); it checks every landmark at all three levels. If a ready preset of a kit is over the budget, enter the numbers the test reports for it there and say so in your README
   README.md                          what the piece shows, diagram, file table, sources of the measurements, known gaps
 ```
 
@@ -33,7 +33,7 @@ Everything is found by folder scan: no list to edit, no import to add. Helpers s
 ## 2. Measure
 
 Do not guess positions. These commands read the compiled map, need no browser and take seconds (all of them: [`tools/README.md`](../src/modules/engine/landmarks/tools/README.md)).
-Pictures go to `shots/landmark-*.png` unless you write `-o /somewhere/else.png`: **open them with your image tool**.
+Every command prints where its picture went (`shots/landmark-*.png`, or `-o /somewhere/else.png`): **open it with your image tool**. A second `views` of the same landmark overwrites the first.
 
 ```bash
 landmark() { node --no-warnings src/modules/engine/landmarks/tools/landmark.mjs "$@"; }   # put this line first in every shell call
@@ -41,8 +41,10 @@ landmark names galata                        # what stands in the piece: named a
 landmark near 41.0085,28.98 --radius 80      # numbered picture of footprints, streets, lawns, trees + list: map id, kind, size, height, name
 landmark fit w109862851                      # centre, the four possible headings, size, ground, rectangle: paste into district.json
 landmark fit w400057271 w400057272           # several footprints as one building
-python3 tools/ref/ref.py "Galata Kulesi" -n 6   # contact sheet of photographs, only for looking
+python3 tools/ref/ref.py "Galata Kulesi" -n 6   # contact sheet of photographs, only for looking; shared: a few searches each
 ```
+
+If `ref.py` answers "rate limit", do not wait for it: work from written sources and your own knowledge, and say so in your README.
 
 - **Map ids** are OpenStreetMap ids: `w123` = way, `r123` = relation. A large building has an outline *and* parts (`near` shows both, parts often start above the ground: `height 56 from 40`). All of them have to go.
 - **Heading** is the compass direction the front of your model (−Z) looks to: 0 = north, 90 = east, clockwise, in degrees. `fit` prints four candidates, one per side; which one is the front you know from the
@@ -195,9 +197,13 @@ landmark views <district>/<landmark> --lod 2 --angles front,eye-front-right
 landmark plan  <district>/<landmark>                          # model from above on the map: red outlines go, black ones stay, violet = front
 npm run -s shot -- model src/content/districts/<id>/landmarks/<file>.ts --views front-right,eye-front --night
 npm run -s shot -- game --at 41.0070,28.9778 --heading 60 --height 1.7 --pitch 8 --draft      # in the city; without --draft at the end
+npm run -s shot -- game --tour <scratch>/views.txt --draft -o <scratch>/city.png             # several places for the price of one
 ```
 
-`shot` waits for one of a few browsers that everybody shares (a picture of the game: 2 to 20 minutes, give the command a long timeout), so go there with a model whose form is right. Compare every picture with a photograph taken from the same side, in this order: proportion, silhouette, rhythm
+`views.txt` has one line per picture, `name at=lat,lon heading=60 pitch=8 height=1.7 time=22` (`time` is the hour: 22 is night; `--time 22` does the same for a single picture). Add `--only jobs,render,environment,lights,world,terrain,streets,buildings,water,models,landmarks --timeout 400` to load
+only what a landmark needs: much faster, but without your props, people and vehicles. Warnings in the output about your models are yours to fix.
+
+`shot` waits for one of a few browsers that everybody shares (a picture of the game: 2 to 20 minutes, give the command a long timeout; `No free browser slot` means try again later), so go there with a model whose form is right. Compare every picture with a photograph taken from the same side, in this order: proportion, silhouette, rhythm
 of windows and arches, colour, dirt. From the street look at: does it stand on the ground on all sides? Is a grey box left inside? Is there a gap to the neighbour? At night: does it glow?
 
 ## 7. Budgets

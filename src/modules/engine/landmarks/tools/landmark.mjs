@@ -61,7 +61,7 @@ async function near() {
   if (o.district) spots(p);
   const e = r * 1.25;
   console.log(`corners of the picture: ${toLatLon(x - e, z - e).join(',')} (top left), ${toLatLon(x + e, z + e).join(',')} (bottom right); asphalt dark, pavement light, lawn green, water blue, trees green dots`);
-  save(p.canvas, 'near');
+  save(p.canvas, `near-${args[0].replace(',', '_')}`);  // one file per place: many people share shots/
 }
 
 /** The ground of the map, one metre per cell: this is where kerbs, lawns and quays are. */
