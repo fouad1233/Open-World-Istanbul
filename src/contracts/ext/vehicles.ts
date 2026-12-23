@@ -115,6 +115,8 @@ declare module '../characters.ts' {
   interface CharacterHandle {
     /** Radians, turned after `yaw` about the point `position`: nose up, right side down. The seat of a leaning motorcycle or of a car on a slope writes it. */
     readonly tilt?: { pitch: number; roll: number };
+    /** What it sits on, written by `vehicles`, null on foot. Chooses the clip: `sit-ride.motorcycle`, `sit-ride.bicycle`. */
+    mount?: 'car' | 'motorcycle' | 'bicycle' | null;
   }
 }
 

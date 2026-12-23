@@ -189,6 +189,24 @@ describe('in the yard', () => {
     expect(yard.vehicles.leave(me)![0]).toBeGreaterThan(1);
   });
 
+  it('a figure leans with the motorcycle and knows what it sits on', async () => {
+    const moto = await spawn('moto', [0, 0, 0]), handle = { position: { x: 0, y: 0, z: 0 }, yaw: 0, tilt: { pitch: 0, roll: 0 }, mount: null as string | null, animation: '', play(a: string) { this.animation = a; } };
+    const npc = Object.assign(yard.person('npc'), { handle });
+    yard.vehicles.enter(npc, moto, 'driver');
+    expect([handle.mount, handle.animation]).toEqual(['motorcycle', 'sit-ride']);
+    moto.controls.throttle = 1;
+    yard.run(2.5);
+    Object.assign(moto.controls, { throttle: 0.3, steer: 1 });
+    yard.run(1);
+    expect(handle.tilt.roll).toBeGreaterThan(0.3);
+    // The hips stay over the saddle: seen from above they are where the lean puts them.
+    const hips = turn(moto.turn, 0, 0.8, 0.1, { x: 0, y: 0, z: 0 }), up = turn(moto.turn, 0, 0.8, 0, { x: 0, y: 0, z: 0 });
+    expect(handle.position.x + up.x).toBeCloseTo(moto.position.x + hips.x, 1);
+    expect(handle.position.z + up.z).toBeCloseTo(moto.position.z + hips.z, 1);
+    yard.vehicles.leave(npc);
+    expect([handle.mount, handle.tilt.roll]).toEqual([null, 0]);
+  });
+
   it('pulls the driver out: the victim is named, and stands in the street', async () => {
     const v = await spawn('sedan', [0, 0, 0], { mode: 'kinematic' }), npc = yard.person('npc'), me = yard.person('player');
     let from: EntityRef | null | undefined;

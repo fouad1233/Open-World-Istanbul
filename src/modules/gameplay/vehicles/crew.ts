@@ -48,7 +48,9 @@ export class Crew {
       if (!v.flood?.drowned) v.engineOn = true;
       if (player) this.#steal(v);
     }
-    handleOf(who)?.play(this.#pose(v, id));
+    const handle = handleOf(who);
+    if (handle && 'mount' in handle) handle.mount = v.def.kind === 'bike' ? 'motorcycle' : v.def.kind === 'bicycle' ? 'bicycle' : 'car';
+    handle?.play(this.#pose(v, id));
     this.#seat(v, id, who);
     this.#ctx.events.emit('vehicle:entered', { vehicle: v, who, seat: id });
     return true;
@@ -66,7 +68,6 @@ export class Crew {
     const handle = handleOf(who);
     if (handle && who.kind !== 'player') {
       [handle.position.x, handle.position.y, handle.position.z] = spot;
-      if (handle.tilt) handle.tilt.pitch = handle.tilt.roll = 0;
       handle.play('idle');
     }
     return spot;
@@ -119,6 +120,9 @@ export class Crew {
     const { vehicle: v, seat } = this.#inside.get(who)!;
     this.#inside.delete(who);
     v.occupants.delete(seat);
+    const handle = handleOf(who);
+    if (handle?.mount) handle.mount = null;
+    if (handle?.tilt) handle.tilt.pitch = handle.tilt.roll = 0;
     if (seatOf(v, seat)!.role === 'driver') {
       v.engineOn = false;
       v.siren = false;
