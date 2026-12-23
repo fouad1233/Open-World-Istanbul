@@ -86,7 +86,7 @@ export class Stage {
 
   /** Once per frame, after everything has moved. */
   update(dt: number, all: Iterable<VehicleActor>): void {
-    const { camera, quality } = this.#render, { services, time } = this.#ctx, eye = camera.position, vfx = services.tryGet('vfx'), lights = services.tryGet('lights');
+    const { camera, quality } = this.#render, { services, time } = this.#ctx, eye = camera.position, vfx = services.tryGet('vfx'), lights = services.tryGet('lights'), night = services.tryGet('environment')?.night ?? 0;
     // A telephoto lens sees details from further away.
     const zoom = Math.max(1, NORMAL_VIEW / Math.tan((camera.fov / 2) * (Math.PI / 180))), end = Math.min(SILHOUETTE, quality.farRadius);
     this.counts.fill(0);
@@ -100,7 +100,7 @@ export class Stage {
       const moved = this.#moved(v, p);
 
       shine(v, time.elapsed, v.salt, power(v, time.elapsed), p.power);
-      if (d < LAMPS && lights) (p.beams ??= new Beams(lights, this.#models.peek(v.def, 0, v.livery)?.lamps ?? [])).update(at, v.turn, p.power, v.lights === 'high', moved);
+      if (d < LAMPS && lights) (p.beams ??= new Beams(lights, this.#models.peek(v.def, 0, v.livery)?.lamps ?? [])).update(at, v.turn, p.power, v.lights === 'high', night, moved);
       else if (p.beams) {
         p.beams.dispose();
         p.beams = null;

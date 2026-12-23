@@ -9,8 +9,8 @@ const code = import.meta.glob<{ default: VehicleDef }>('/src/content/vehicles/*/
 const fleet = Object.entries(manifests).filter(([, m]) => ['car', 'bike', 'bicycle', 'tracked'].includes(m.kind)).map(([path, m]) => ({ id: m.id, load: code[path.replace('vehicle.json', 'index.ts')] }));
 
 const KMH = 3.6, rows: Array<Record<string, string | number>> = [];
-beforeAll(() => {
-  void RAPIER.init();
+beforeAll(async () => {
+  await RAPIER.init();
   return () => console.table(rows);
 });
 

@@ -4,16 +4,18 @@ import { HEAD, LEFT, REVERSE, RIGHT, SIREN_A, SIREN_B, TAIL } from '../lamps.ts'
 import { LAMP_KINDS } from '../model-parts.ts';
 import { turn, type Quat } from '../quat.ts';
 
-/** Candela, metres and cone of each kind of lamp at full power. */
+/** Candela, metres and cone of each kind of lamp at full power. Less than real ones: the open eye of the night would only see white. */
 const BEAM: Record<number, { color: string; intensity: number; range: number; angle?: number }> = {
-  [HEAD]: { color: '#fff0d8', intensity: 420, range: 62, angle: 0.62 },
-  [TAIL]: { color: '#ff2414', intensity: 26, range: 7, angle: 1.35 },
-  [LEFT]: { color: '#ff8a1c', intensity: 26, range: 6 },
-  [RIGHT]: { color: '#ff8a1c', intensity: 26, range: 6 },
-  [REVERSE]: { color: '#f4f6ff', intensity: 40, range: 10, angle: 1.2 },
+  [HEAD]: { color: '#fff0d8', intensity: 210, range: 62, angle: 0.62 },
+  [TAIL]: { color: '#ff2414', intensity: 7, range: 7, angle: 1.35 },
+  [LEFT]: { color: '#ff8a1c', intensity: 9, range: 6 },
+  [RIGHT]: { color: '#ff8a1c', intensity: 9, range: 6 },
+  [REVERSE]: { color: '#f4f6ff', intensity: 13, range: 10, angle: 1.2 },
   [SIREN_A]: { color: '#2a63ff', intensity: 260, range: 26 },
   [SIREN_B]: { color: '#ff2a18', intensity: 260, range: 26 },
 };
+/** Share of the light on the road that is left by day, when the sun outshines it. */
+const BY_DAY = 0.3;
 /** Headlights point this far below the horizon (radians, as a slope). */
 const DIP = 0.055, HIGH_DIP = 0.012;
 
@@ -35,13 +37,13 @@ export class Beams {
     this.#beams = spots.map((spot) => ({ spot, kind: LAMP_KINDS.indexOf(spot.kind), light: null }));
   }
 
-  /** `power` per kind as written by `shine`; `moved` = the vehicle is somewhere else than last time. */
-  update(at: Readonly<Point3>, q: Quat, power: Float32Array, high: boolean, moved: boolean): void {
-    const p = this.#p;
+  /** `power` per kind as written by `shine`; `night` 0..1; `moved` = the vehicle is somewhere else than last time. */
+  update(at: Readonly<Point3>, q: Quat, power: Float32Array, high: boolean, night: number, moved: boolean): void {
+    const p = this.#p, share = BY_DAY + (1 - BY_DAY) * Math.round(night * 8) / 8;
     for (const b of this.#beams) {
       const on = power[b.kind]!, full = BEAM[b.kind]!;
       // The daytime strip is no headlight.
-      const intensity = b.kind === HEAD && on < 0.5 ? 0 : full.intensity * on;
+      const intensity = b.kind === HEAD && on < 0.5 ? 0 : full.intensity * on * share;
       if (!b.light && intensity === 0) continue;
       const changed = b.light !== null && b.light.intensity !== intensity;
       if (b.light && !moved && !changed) continue;
