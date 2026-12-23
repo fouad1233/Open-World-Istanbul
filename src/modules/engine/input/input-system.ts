@@ -48,6 +48,8 @@ export class InputSystem implements InputService {
   #context: InputContext = 'foot';
   #mouseX = 0;
   #mouseY = 0;
+  /** -1 = the player wants the flight stick the other way round. */
+  #flight = 1;
   #mouseRateX = 0;
   #mouseRateY = 0;
   #capture: ((key: string | null) => void) | null = null;
@@ -69,6 +71,7 @@ export class InputSystem implements InputService {
     if (id === 'look-x') v += this.#mouseRateX;
     else if (id === 'look-y') v += this.#mouseRateY;
     v = clamp(v, -1, 1);
+    if (id === 'pitch') return v * this.#flight;
     return (id === 'move-x' || id === 'move-y') && this.#down('walk') ? v * STROLL : v;
   }
 
@@ -264,6 +267,7 @@ export class InputSystem implements InputService {
     }
 
     const { settings } = this.#ctx, sensitivity = settings.get('mouseSensitivity') * MOUSE, invert = settings.get('invertY') ? -1 : 1;
+    this.#flight = settings.get('invertFlight') ? -1 : 1;
     const mx = this.#mouseX * sensitivity, my = -this.#mouseY * sensitivity;
     this.#mouseX = this.#mouseY = 0;
     this.#mouseRateX = this.#mouseRateY = 0;

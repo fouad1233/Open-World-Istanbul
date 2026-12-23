@@ -123,11 +123,14 @@ describe('axes', () => {
     expect(stick(0.1, 0.1, out)).toEqual({ x: 0, y: 0 });
     stick(0.7071, 0.7071, out);
     expect(Math.hypot(out.x, out.y)).toBeCloseTo(1);
-    const { input, frame } = setup();
+    const { input, frame, values } = setup();
     frame([pad({}, [0, -1, 0, 0])]);
     expect(input.axis('move-y')).toBeCloseTo(1);
     input.push('plane');
     expect(input.axis('pitch')).toBeCloseTo(-1); // stick forward = nose down
+    values.invertFlight = true;
+    frame([pad({}, [0, -1, 0, 0])]);
+    expect(input.axis('pitch')).toBeCloseTo(1);
   });
 
   it('turn the view by mouse independent of the frame rate and by injection', () => {
