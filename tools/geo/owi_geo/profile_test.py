@@ -6,7 +6,7 @@ import unittest
 import numpy as np
 import shapely
 
-from . import decks, decks_place, decks_share, dem_carve, dem_water, profile_cross, profile_net
+from . import decks, decks_place, decks_share, dem_carve, dem_land, dem_water, profile_cross, profile_net
 from .decks_mesh import split_by_tile, triangulate
 from .dem import Grid
 from .profile_solve import Solver
@@ -81,6 +81,18 @@ class Ground(unittest.TestCase):
         sea = shapely.union_all(dem_water.sea_polygons(coast, GRID))
         self.assertTrue(sea.contains(shapely.Point(500, 900)))
         self.assertFalse(sea.contains(shapely.Point(500, 100)))
+
+
+    def test_a_stream_runs_downhill_and_a_reservoir_is_level(self):
+        h = np.fromfunction(lambda j, i: 50 - 0.12 * i, GRID.shape, dtype=float).astype(np.float32)  # 3 % down to the east
+        h[150:180, 20:240] = 30
+        stream, lake = shapely.box(80, 200, 900, 216), shapely.box(100, 608, 900, 700)
+        areas = [dict(id=f"w{k}", key="natural", value="water", tags={}, water=True, poly=p) for k, p in ((1, stream), (2, lake))]
+        inland, _ = dem_land.waters(h, areas, lambda p: 30.0, [shapely.box(-90, -90, -80, -80)], GRID)
+        levels = {k: [w["level"] for w in inland if w["osm"] == k] for k in (1, 2)}
+        self.assertGreater(len(levels[1]), 8)
+        self.assertGreater(max(levels[1]) - min(levels[1]), 15)
+        self.assertEqual(levels[2], [30.0])
 
 
 class Decks(unittest.TestCase):

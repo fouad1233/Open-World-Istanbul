@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 import shapely
-from rasterio.features import rasterize
+from rasterio.features import rasterize, shapes
 from scipy.ndimage import distance_transform_edt
 
 from .dem import STEP, Grid
@@ -15,6 +15,7 @@ _LEVEL = {
     ("amenity", "bus_station"): 0.03, ("amenity", "fuel"): 0.03, ("railway", "platform"): 0.02, ("aeroway", "apron"): 0.012,
     ("aeroway", "helipad"): 0.01, ("amenity", "school"): 0.09,
 }
+STREAM = 45.0  # mean width in metres up to which long water may run downhill
 _SOFT = {("amenity", "school")}  # only calmed down, not made a plane
 
 
@@ -94,20 +95,56 @@ def waters(h: np.ndarray, areas: list[dict], raw_level, sea: list, grid: Grid) -
             lagoons.append(p)
             inland.append(dict(osm=osm, poly=p, level=0.0))
             continue
-        if p.area > 400 and np.percentile(rim, 90) - np.percentile(rim, 10) > 1.5 and p.length > 5 * np.sqrt(p.area):
+        fall = np.percentile(rim, 90) - np.percentile(rim, 10)
+        width = 2 * p.area / p.length
+        low, spread = _surface(h, p, grid)
+        level = None
+        if p.area > 400 and fall > 1.5 and width < STREAM and p.length > 7 * np.sqrt(p.area):  # twelve times as long as wide
             size = 64.0
-            b = p.bounds
+            b = shapely.intersection(p, frame).bounds
             i, j = np.meshgrid(np.arange(b[0] // size, b[2] // size + 1), np.arange(b[1] // size, b[3] // size + 1))
             cells = shapely.box(i * size, j * size, (i + 1) * size, (j + 1) * size).ravel()
             cells = cells[shapely.intersects(p, cells)]
             parts = [g for c in cells for g in shapely.get_parts(shapely.intersection(p, c)) if g.geom_type == "Polygon" and g.area > 1]
+        elif p.area > 2000 and spread > 4:
+            parts = _bottom(h, p, grid)
         else:
             parts = [p]
+            level = low if width > STREAM else None  # the elevation model shows wide water as a level sheet
         for q in parts:
             near = grid.sample(h, *shapely.get_coordinates(shapely.segmentize(q.exterior, 8.0)).T)
-            level = float(np.percentile(near, 15 if p.area > 60 else 50)) - (0.4 if p.area > 60 else -0.1)
-            inland.append(dict(osm=osm, poly=q, level=round(level, 2)))
+            own = level if level is not None else float(np.percentile(near, 15 if p.area > 60 else 50)) - (0.4 if p.area > 60 else -0.1)
+            inland.append(dict(osm=osm, poly=q, level=round(max(own, 0.15), 2)))  # 0 means sea level
     return inland, lagoons
+
+
+def _surface(h: np.ndarray, p: shapely.Geometry, grid: Grid) -> tuple[float | None, float]:
+    """Median height inside the outline, and how far most of it rises above its lowest ground."""
+    win = _window(p, grid, 0)
+    if win is None:
+        return None, 0.0
+    rows, cols, g = win
+    inside = h[rows, cols][_inside(p, g)]
+    if len(inside) < 5:
+        return None, 0.0
+    low, high = np.percentile(inside, [5, 75])
+    return float(np.median(inside)), float(high - low)
+
+
+def _bottom(h: np.ndarray, p: shapely.Geometry, grid: Grid) -> list[shapely.Polygon]:
+    """Old outlines of lakes in working quarries climb the walls of the pit: only the lowest ground holds water."""
+    win = _window(p, grid, 0)
+    if win is None:
+        return []
+    rows, cols, g = win
+    m = _inside(p, g)
+    if not m.any():
+        return []
+    part = h[rows, cols]
+    low = m & (part < np.percentile(part[m], 5) + 3)
+    pools = [shapely.geometry.shape(s) for s, v in shapes(low.astype(np.uint8), mask=low, transform=g.transform) if v]
+    rounded = shapely.intersection(shapely.union_all(pools).buffer(-6).buffer(6), p)
+    return [q for q in shapely.get_parts(rounded) if q.geom_type == "Polygon" and q.area > 200]
 
 
 def dig_ponds(h: np.ndarray, inland: list[dict], grid: Grid) -> None:
