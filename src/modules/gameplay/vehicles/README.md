@@ -39,6 +39,7 @@ stateDiagram-v2
 | File | What |
 | --- | --- |
 | `system.ts` | The service: owns all vehicles, runs the modes, fire and wrecks |
+| `bring.ts` | F3 panel, `bring: taxi`: puts a vehicle in front of the player, boats on the nearest water |
 | `actor.ts` | `Vehicle` itself: state, lamps switch, seats and doors by name |
 | `catalogue.ts` | Folder scan, checks a definition before it can do harm, list of broken ones |
 | `models.ts`, `model-parts.ts`, `jobs/` | Builds levels in a worker; takes the lamps out, splits the glass off, melts far levels into one piece |

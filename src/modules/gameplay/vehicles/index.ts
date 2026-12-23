@@ -1,4 +1,5 @@
 import type { GameModule, VehicleManifest } from '@contracts';
+import { bring } from './bring.ts';
 import { Catalogue, type CodeLoader } from './catalogue.ts';
 import { VehicleSystem } from './system.ts';
 import { Stage } from './view/stage.ts';
@@ -35,6 +36,9 @@ export default {
       if (v) v.health = 149;
     });
     debug.action('Vehicles', 'blow up the nearest', () => mine()?.explode());
+    for (const v of system.catalogue.values()) {
+      if (v.kind !== 'rail') debug.action('Vehicles', `bring: ${v.id}`, () => void bring(ctx, system, v).then((ok) => ok || log.warn(`no place for ${v.id} near the player`)));
+    }
   },
 
   fixedUpdate: (dt) => system.fixedUpdate(dt),
