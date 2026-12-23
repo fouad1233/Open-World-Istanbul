@@ -9,7 +9,7 @@ const ORIGIN: LatLon = [41.02, 28.975], METRES: LatLon = [111054.3, 84109.8], UN
 export const onMap = ([lat, lon]: LatLon): MapPoint => [((lon - ORIGIN[1]) * METRES[1]) / UNIT, (-(lat - ORIGIN[0]) * METRES[0]) / UNIT];
 
 /** Eminönü to Kadıköy around Sarayburnu: the way of the ferry, drawn while the game starts. */
-const FERRY_AT: readonly LatLon[] = [[41.0172, 28.9752], [41.0196, 28.9835], [41.0185, 28.9905], [41.0125, 28.9958], [41.0022, 29.0035], [40.9944, 29.0148], [40.9921, 29.0221]];
+const FERRY_AT: readonly LatLon[] = [[41.0172, 28.9752], [41.0203, 28.9835], [41.0203, 28.9918], [41.0138, 28.9982], [41.0032, 29.0055], [40.9944, 29.0148], [40.9921, 29.0221]];
 export const FERRY: readonly MapPoint[] = FERRY_AT.map(onMap);
 
 /** A gentle arc between two places. */

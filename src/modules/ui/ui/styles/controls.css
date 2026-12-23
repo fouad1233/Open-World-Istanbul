@@ -7,7 +7,7 @@
 .ui-caps { font-size: .74em; font-weight: 640; font-stretch: 104%; letter-spacing: .085em; text-transform: uppercase; }
 .ui-number { font-weight: 680; font-stretch: 88%; font-feature-settings: 'tnum'; }
 /* Text directly on the picture. The outline is drawn first, so the letters keep their weight. */
-.ui-bare { text-shadow: var(--ui-halo); -webkit-text-stroke: .17em rgb(6 10 14 / .62); paint-order: stroke fill; }
+.ui-bare { word-spacing: .12em; letter-spacing: .012em; text-shadow: var(--ui-halo); -webkit-text-stroke: .17em rgb(6 10 14 / .62); paint-order: stroke fill; }
 .ui-bare .ui-key { -webkit-text-stroke: 0; }
 
 .ui-key {

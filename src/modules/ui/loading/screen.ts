@@ -9,7 +9,7 @@ const TIP_SECONDS = 8;
 const WATER_LINES = [150, 112, 80, 52, 28];
 
 const SEAS: ReadonlyArray<{ name: LocalText; at: LatLon }> = [
-  { name: { tr: 'Haliç', en: 'Golden Horn' }, at: [41.0347, 28.9493] }, { name: { tr: 'Boğaziçi', en: 'Bosphorus' }, at: [41.0508, 29.0395] }, { name: { tr: 'Marmara Denizi', en: 'Sea of Marmara' }, at: [40.9905, 28.982] },
+  { name: { tr: 'Haliç', en: 'Golden Horn' }, at: [41.0347, 28.9401] }, { name: { tr: 'Boğaziçi', en: 'Bosphorus' }, at: [41.0508, 29.0395] }, { name: { tr: 'Marmara Denizi', en: 'Sea of Marmara' }, at: [40.9905, 28.982] },
 ];
 
 let nextTip = Math.floor(Math.random() * TIPS.length);
@@ -42,8 +42,8 @@ export class LoadingScreen {
     this.root.setAttribute('role', 'status');
     const f = frameFor(o.way, Math.max(0.4, innerWidth / Math.max(1, innerHeight)));
     const box = `viewBox="${f.x.toFixed(0)} ${f.y.toFixed(0)} ${f.width.toFixed(0)} ${f.height.toFixed(0)}" preserveAspectRatio="xMidYMid slice"`;
-    // Strokes on the map keep the same width on the screen whatever part of it is shown.
-    const px = f.height / 1000, d = smoothPath(o.way), first = o.way[0]!, last = o.way.at(-1)!;
+    // Strokes keep the same width on the screen whatever part of the map is shown; small screens get slightly thinner ones.
+    const px = f.height / (450 + innerHeight * 0.5), d = smoothPath(o.way), first = o.way[0]!, last = o.way.at(-1)!;
     this.root.innerHTML = `
       <svg class="loading-map" ${box} aria-hidden="true">
         ${WATER_LINES.map((w, i) => `<path d="${COAST}" stroke="rgb(120 160 190 / ${(0.2 + i * 0.09).toFixed(2)})" stroke-width="${(w * px).toFixed(1)}"/><path d="${COAST}" stroke="#0b1219" stroke-width="${(w * px - 2.4 * px).toFixed(1)}"/>`).join('')}

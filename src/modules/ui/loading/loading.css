@@ -30,6 +30,7 @@
   .loading-place.sea { letter-spacing: .2em; }
 }
 @media (max-height: 460px) {
+  .loading-place.sea { display: none; }
   .loading-words { bottom: 1.4em; }
   .loading-title { font-size: 2.3em; }
   .loading-tip { margin-top: .8em; min-height: 3em; }

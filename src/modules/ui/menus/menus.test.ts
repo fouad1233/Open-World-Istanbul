@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { changeKey, KEY_GROUPS, keysOf, type KeyRow } from './keys.ts';
-import { parseLicences } from './licences.ts';
+import { demanded, parseLicences } from './licences.ts';
 import { formatSetting, SETTING_GROUPS } from './settings-spec.ts';
 
 const row = (id: string, sign?: '+' | '-'): KeyRow => KEY_GROUPS.flatMap((g) => g.rows).find((r) => r.id === id && r.sign === sign)!;
@@ -53,6 +53,10 @@ describe('settings', () => {
 });
 
 describe('credits', () => {
+  it('shows only the wording a licence demands', () => {
+    expect(demanded('"© OpenStreetMap contributors" shown in the game; the rest is our business')).toBe('© OpenStreetMap contributors');
+    expect(demanded('licence texts in the release build')).toBe('');
+  });
   it('reads the table of the licence document', () => {
     const rows = parseLicences('# Title\n\n| What | Source | Licence | Obligation |\n| --- | --- | --- | --- |\n| Roads | [OSM](https://x.y) | ODbL | "©" in `docs` |\n| three.js | npm | MIT |  |\n\nText');
     expect(rows).toEqual([{ what: 'Roads', source: 'OSM', licence: 'ODbL', obligation: '"©" in docs' }, { what: 'three.js', source: 'npm', licence: 'MIT', obligation: '' }]);
