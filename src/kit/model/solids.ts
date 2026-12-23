@@ -12,7 +12,12 @@ export function box(p: Pen, w: number, h: number, d: number, opts: BoxOptions = 
   const skip = opts.skip ?? '';
   const x = w / 2, y = h, z = d / 2;
   const bevel = p.detail ? Math.min(opts.bevel ?? 0, w / 2, h / 2, d / 2) : 0;
+  const round = p.detail ? Math.min(opts.round ?? 0, w / 2, h / 2, d / 2) : 0;
   p.placed(opts, () => {
+    if (round > 0) {
+      rounded(p, x, y, z, round, tx, tz);
+      return;
+    }
     if (bevel <= 0) {
       const u = x * tx, v = z * tz;
       if (!skip.includes('f')) quadOf(p, x, 0, -z, -x, 0, -z, -u, y, -v, u, y, -v);
@@ -57,6 +62,42 @@ export function box(p: Pen, w: number, h: number, d: number, opts: BoxOptions = 
     }
     p.facets(BEVEL_COS);
   });
+}
+
+/** Six bent plates: a sphere cut into eight corners and pulled apart. */
+function rounded(p: Pen, x: number, h: number, z: number, r: number, tx: number, tz: number): void {
+  // Two steps from the middle of an edge to a face; big soft shapes get three.
+  const k = r > 0.12 ? 3 : 2, half = [x - r, h / 2 - r, z - r] as const;
+  const knots = Array.from({ length: k * 2 + 2 }, (_, i) => (i <= k ? { side: -1, t: Math.tan((Math.PI / 4) * (i / k - 1)) } : { side: 1, t: Math.tan((Math.PI / 4) * ((i - k - 1) / k)) }));
+  // Axis pairs chosen so that u x v points out of the face.
+  for (const [a, u, v] of [[0, 1, 2], [1, 2, 0], [2, 0, 1]] as const) for (const out of [1, -1]) {
+    let first = -1;
+    for (const kv of knots) for (const ku of knots) {
+      const n: [number, number, number] = [0, 0, 0];
+      n[a] = out;
+      n[u] = ku.t;
+      n[v] = kv.t;
+      const l = Math.hypot(...n);
+      const q: [number, number, number] = [0, 0, 0];
+      q[a] = out * half[a] + (n[a] / l) * r;
+      q[u] = ku.side * half[u] + (n[u] / l) * r;
+      q[v] = kv.side * half[v] + (n[v] / l) * r;
+      const y = q[1] + h / 2, f = y / h;
+      const id = p.vertex(q[0] * (1 + (tx - 1) * f), y, q[2] * (1 + (tz - 1) * f), n[0] / l, n[1] / l, n[2] / l, a === 0 ? q[2] : q[0], a === 1 ? q[2] : y);
+      if (first < 0) first = id;
+    }
+    const row = knots.length;
+    for (let j = 0; j < row - 1; j++) for (let i = 0; i < row - 1; i++) {
+      const c = first + j * row + i;
+      if (out > 0) {
+        p.triangle(c, c + 1, c + row + 1);
+        p.triangle(c, c + row + 1, c + row);
+      } else {
+        p.triangle(c, c + row + 1, c + 1);
+        p.triangle(c, c + row, c + row + 1);
+      }
+    }
+  }
 }
 
 export function cylinder(p: Pen, radius: number, h: number, opts: RoundOptions & { top?: number } = {}): void {

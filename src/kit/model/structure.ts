@@ -11,7 +11,7 @@ export type Placement = Parameters<ModelBuilderApi['instances']>[0][number];
 type SignOptions = NonNullable<Parameters<ModelBuilderApi['sign']>[3]>;
 
 /** Runs `fn` with another node and frame, then puts everything back. */
-function elsewhere(p: Pen, node: NodeDraft, toRoot: Mat, m: Mat, fn: () => void): void {
+export function elsewhere(p: Pen, node: NodeDraft, toRoot: Mat, m: Mat, fn: () => void): void {
   const saved = [p.node, p.toRoot, p.m] as const;
   p.setNode(node);
   p.toRoot = toRoot;
@@ -34,7 +34,7 @@ export function instances(p: Pen, placements: readonly Placement[], fn: () => vo
   if (placements.length === 0) return;
   const local = (t: Placement): Mat => compose([t.x, t.y ?? 0, t.z], [0, t.ry ?? 0, 0], [t.s ?? 1, t.s ?? 1, t.s ?? 1]);
   // A handful of copies, or a skyline model: plain geometry is cheaper than another draw call.
-  if (placements.length < 4 || p.lod === 2 || p.capture) {
+  if (placements.length < 4 || p.lod === 2 || p.capture || p.aside) {
     for (const t of placements) p.inside(local(t), fn);
     return;
   }

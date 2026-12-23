@@ -237,9 +237,10 @@ export interface ModelBuilderApi {
   extrude(outline: readonly Vec2[], h: number, opts?: ExtrudeOptions): this;
   /** Moves a profile (x = outwards, y = up) along a path: cornices, kerbs, rails. */
   sweep(profile: readonly Vec2[], path: readonly Vec3[], opts?: { closed?: boolean; capEnds?: boolean; smooth?: boolean }): this;
-  tube(path: readonly Vec3[], radius: number, opts?: { segments?: number; closed?: boolean }): this;
+  /** Round bar or pipe. `elbow` rounds the corners with this bending radius, `collar` puts thicker joints of this radius there. */
+  tube(path: readonly Vec3[], radius: number, opts?: { segments?: number; closed?: boolean; elbow?: number; collar?: number }): this;
   /** Skin over cross-sections: hulls, car bodies, fuselages. */
-  loft(sections: readonly LoftSection[], opts?: { smooth?: boolean; capStart?: boolean; capEnd?: boolean; closed?: boolean }): this;
+  loft(sections: readonly LoftSection[], opts?: LoftOptions): this;
   /** Hanging cable between two points. */
   cable(a: Vec3, b: Vec3, sag: number, radius: number, segments?: number): this;
   tri(a: Vec3, b: Vec3, c: Vec3): this;
@@ -248,14 +249,46 @@ export interface ModelBuilderApi {
   polygon(points: readonly Vec3[]): this;
   /** Hipped, gabled or pyramid roof over a w x d rectangle, eaves at y = 0. */
   roof(kind: 'hip' | 'gable' | 'pyramid' | 'shed', w: number, d: number, h: number, opts?: PrimitiveOptions & { overhang?: number; thickness?: number }): this;
-  /** Straight wall centred in x. Its outer face lies on z = 0 and looks to -Z; the thickness goes inwards (+Z). Openings are real holes. */
-  wall(length: number, h: number, thickness: number, openings?: readonly OpeningSpec[], opts?: PrimitiveOptions & { glass?: string; frame?: string; reveal?: number }): this;
+  /**
+   * Straight wall centred in x. Its outer face lies on z = 0 and looks to -Z; the thickness goes inwards (+Z). Openings are real holes.
+   * With `radius` the wall runs round an axis that far behind its face (negative = in front, a hollow wall); `length` is measured on the outer face.
+   */
+  wall(length: number, h: number, thickness: number, openings?: readonly OpeningSpec[], opts?: PrimitiveOptions & { glass?: string; frame?: string; reveal?: number; radius?: number }): this;
   /** Block with an arched opening w x h, passage along z, centred. `pier` = side width, `top` = masonry above the crown. */
   arch(w: number, h: number, depth: number, opts?: PrimitiveOptions & { shape?: 'round' | 'pointed' | 'ogee' | 'segmental'; pier?: number; top?: number }): this;
   /** Climbs from the front edge (z = 0) towards +Z. */
   stairs(w: number, rise: number, run: number, steps: number, opts?: PrimitiveOptions & { solid?: boolean }): this;
   /** Merges raw triangles; positions are in the current frame. */
   mesh(positions: ArrayLike<number>, indices: ArrayLike<number>, opts?: { normals?: ArrayLike<number>; uvs?: ArrayLike<number>; smooth?: boolean }): this;
+
+  /** Quads with texture coordinates 0..1, foot at y = 0, seen from both sides: leaves, flags, posters, decals. */
+  card(w: number, h: number, opts?: CardOptions): this;
+  /** Panel of crossing bars: grille, wooden lattice, pierced marble. Fewer bars at LOD 1, gone at LOD 2. */
+  lattice(w: number, h: number, opts?: PrimitiveOptions & LatticeOptions): this;
+  /** Runs `fn` at even distances of about `step` metres along a path, front to the right of the way (outwards when the path runs counter-clockwise). */
+  along(path: readonly Vec3[], step: number, fn: (b: this, i: number) => void, opts?: { closed?: boolean; ends?: boolean }): this;
+  /** Railing with posts, rail and filling along a path on the floor. */
+  balustrade(path: readonly Vec3[], opts?: BalustradeOptions): this;
+  /** Laid rope along a path; two points and `sag` hang by themselves. A plain tube from LOD 1 on. */
+  rope(path: readonly Vec3[], radius: number, opts?: { sag?: number; strands?: number; pitch?: number; closed?: boolean }): this;
+  /** Chain of round wire with radius `wire`; `link` = outer length of a link. A plain tube from LOD 1 on. */
+  chain(path: readonly Vec3[], wire: number, opts?: { sag?: number; link?: number }): this;
+  /** Raised block letters, Turkish alphabet included, `size` metres high; back on z = 0, read from the front. */
+  text(text: string, size: number, opts?: PrimitiveOptions & { depth?: number; weight?: number; spacing?: number; align?: 'left' | 'center' | 'right' }): this;
+  /** Ready window on a flat wall face (z = 0), sill at y = 0. One quad at LOD 1. In a `wall`, give the opening a `window` instead. */
+  window(w: number, h: number, opts?: PrimitiveOptions & WindowOptions): this;
+  /** Ready door on a flat wall face (z = 0). One quad at LOD 1. In a `wall`, give the opening a `door` instead. */
+  door(w: number, h: number, opts?: PrimitiveOptions & DoorOptions): this;
+  /** One piece of roof or wall equipment, foot at y = 0. */
+  greeble(kind: Greeble, opts?: PrimitiveOptions): this;
+  /** Scatters equipment over a w x d roof at y = 0 without overlaps. */
+  clutter(w: number, d: number, opts?: { kinds?: readonly Greeble[]; count?: number }): this;
+
+  /* ---- changes to a part ---- */
+  /** Draws `fn`, then tapers, twists, leans or bends it, or moves every point with your own function. Faces are divided every `step` metres as needed. */
+  warp(how: WarpSpec | ((x: number, y: number, z: number) => Vec3), fn: (b: this) => void, opts?: { step?: number }): this;
+  /** Draws `fn` without what lies in front of the planes. `cap` closes the cut of solid bodies, in the current or the named material. */
+  clip(planes: CutPlane | readonly CutPlane[], fn: (b: this) => void, opts?: { cap?: boolean | string }): this;
 
   /* ---- meaning ---- */
   sign(text: string, w: number, h: number, opts?: PrimitiveOptions & Partial<Omit<ModelSign, 'text' | 'corners'>>): this;

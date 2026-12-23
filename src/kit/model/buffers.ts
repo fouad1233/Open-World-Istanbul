@@ -40,6 +40,14 @@ export class MeshBuffer {
     this.indexCount = i + 3;
   }
 
+  /** New vertex on the edge i-j, `t` of the way from i. */
+  between(i: number, j: number, t: number): number {
+    const mix = (list: Float32Array, width: number, k: number): number => list[i * width + k]! + (list[j * width + k]! - list[i * width + k]!) * t;
+    const { positions: p, normals: q, uvs } = this;
+    const nx = mix(q, 3, 0), ny = mix(q, 3, 1), nz = mix(q, 3, 2), l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+    return this.vertex(mix(p, 3, 0), mix(p, 3, 1), mix(p, 3, 2), nx / l, ny / l, nz / l, mix(uvs, 2, 0), mix(uvs, 2, 1), this.colors[t < 0.5 ? i : j]!, this.materials[i]!);
+  }
+
   /** Grows `box` (min xyz, max xyz) by the vertices moved with `m`. */
   expand(box: number[], m: Mat): void {
     const p = this.positions;
@@ -98,7 +106,7 @@ export class Creaser {
   normals = new Float64Array(9 * 256);
 
   run(soup: Soup, creaseCos: number): void {
-    const { positions: p, indices: idx, indexCount } = soup;
+    const { positions: p, indices: idx, groups, indexCount } = soup;
     const faces = indexCount / 3;
     if (indexCount * 3 > this.normals.length) {
       this.normals = new Float64Array(indexCount * 6);
@@ -132,13 +140,13 @@ export class Creaser {
       }
     }
     for (let i = 0; i < indexCount; i++) {
-      const f = ((i / 3) | 0) * 4;
+      const face = (i / 3) | 0, f = face * 4, group = groups[face]!;
       const fx = F[f]!, fy = F[f + 1]!, fz = F[f + 2]!;
       let x = 0, y = 0, z = 0;
       for (let q = head[ids[idx[i]!]!]!; q >= 0; q = next[q]!) {
-        const g = ((q / 3) | 0) * 4;
+        const other = (q / 3) | 0, g = other * 4;
         const gx = F[g]!, gy = F[g + 1]!, gz = F[g + 2]!;
-        if (fx * gx + fy * gy + fz * gz < creaseCos) continue;
+        if (fx * gx + fy * gy + fz * gz < creaseCos || groups[other] !== group) continue;
         const w = F[g + 3]!;
         x += gx * w;
         y += gy * w;

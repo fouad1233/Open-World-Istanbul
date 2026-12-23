@@ -3,8 +3,10 @@ import type { ModelBuilderApi, OpeningSpec, PrimitiveOptions, Vec2, Vec3 } from 
 import { polygon, quad } from './flat.ts';
 import { inset, openingOutline, oriented, triangulate } from './geometry2d.ts';
 import { compose } from './matrix.ts';
-import { CREASE_COS, type Pen } from './pen.ts';
+import { doorUnit, windowUnit } from './openings.ts';
+import { CREASE_COS, TAU, type Pen } from './pen.ts';
 import { box } from './solids.ts';
+import { warp } from './sub-model.ts';
 
 type WallOptions = NonNullable<Parameters<ModelBuilderApi['wall']>[4]>;
 type ArchOptions = NonNullable<Parameters<ModelBuilderApi['arch']>[3]>;
@@ -12,6 +14,13 @@ type ArchOptions = NonNullable<Parameters<ModelBuilderApi['arch']>[3]>;
 export function wall(p: Pen, length: number, h: number, thickness: number, openings: readonly OpeningSpec[] = [], opts: WallOptions = {}): void {
   p.need('length', length, 'h', h, 'thickness', thickness);
   checkOpenings(p, length, h, openings);
+  if (opts.radius) {
+    if (Math.abs(opts.radius) * TAU < length - 1e-3) p.doubt(`a wall of ${length} m goes more than once round a circle with radius ${opts.radius} m`);
+    p.placed(opts, () => warp(p, { bend: opts.radius }, () => straight(p, length, h, thickness, openings, { ...opts, x: 0, y: 0, z: 0, ry: 0 })));
+  } else straight(p, length, h, thickness, openings, opts);
+}
+
+function straight(p: Pen, length: number, h: number, thickness: number, openings: readonly OpeningSpec[], opts: WallOptions): void {
   const reveal = Math.min(thickness, opts.reveal ?? 0.22);
   // (s, y) as seen from outside: s runs to the right, which is -x in the model frame.
   const to = (s: number, y: number, z: number): Vec3 => [length / 2 - s, y, z];
@@ -44,11 +53,19 @@ export function wall(p: Pen, length: number, h: number, thickness: number, openi
       const glassZ = p.lod === 0 ? reveal : -0.02;
       if (opts.glass !== 'none') {
         p.setMaterial(opts.glass ?? 'window');
-        for (const ring of outlines) polygon(p, ring.map(([s, y]) => to(s, y, glassZ)));
+        outlines.forEach((ring, i) => {
+          if (!openings[i]!.window && !openings[i]!.door) polygon(p, ring.map(([s, y]) => to(s, y, glassZ)));
+        });
+      }
+      for (const o of openings) {
+        const place = { x: length / 2 - o.x, y: o.y, shape: o.shape, depth: p.lod === 0 ? reveal : 0 };
+        if (o.window) windowUnit(p, o.w, o.h, { sill: false, ...o.window, ...place });
+        else if (o.door) doorUnit(p, o.w, o.h, { ...o.door, ...place });
       }
       if (p.lod > 0 || opts.frame === 'none') return;
       p.setMaterial(opts.frame ?? 'wood-painted');
       openings.forEach((o, i) => {
+        if (o.window || o.door) return;
         const ring = outlines[i]!;
         const f = Math.min(0.07, o.w * 0.12);
         const inner = inset(ring, f);

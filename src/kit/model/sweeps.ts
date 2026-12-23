@@ -1,5 +1,5 @@
-/** Shapes that follow a plan, a path or a row of sections. */
-import type { ExtrudeOptions, LoftSection, Vec2, Vec3 } from '@contracts';
+/** Shapes that follow a plan or a path. */
+import type { ExtrudeOptions, Vec2, Vec3 } from '@contracts';
 import { ModelError } from './errors.ts';
 import { polygon, tri } from './flat.ts';
 import { contains, crossingEdges, inset, oriented, triangulate } from './geometry2d.ts';
@@ -109,10 +109,20 @@ export function sweep(p: Pen, profile: readonly Vec2[], path: readonly Vec3[], o
   }
 }
 
-export function tube(p: Pen, path: readonly Vec3[], radius: number, opts: { segments?: number; closed?: boolean } = {}): void {
+export interface TubeOptions {
+  segments?: number;
+  closed?: boolean;
+  /** Bending radius of the corners: a pipe with elbows. */
+  elbow?: number;
+  /** Radius of the joints at both sides of every elbow and at the ends. */
+  collar?: number;
+}
+
+export function tube(p: Pen, given: readonly Vec3[], radius: number, opts: TubeOptions = {}): void {
   p.need('radius', radius);
-  const n = path.length;
-  if (n < 2) throw new ModelError(`the path needs at least 2 points, got ${n}`);
+  if (given.length < 2) throw new ModelError(`the path needs at least 2 points, got ${given.length}`);
+  const joints: Array<[Vec3, Vec3]> = [];
+  const path = opts.elbow && p.lod < 2 ? bent(given, opts.elbow, p.lod === 0 ? 5 : 2, opts.closed ?? false, joints) : given;
   const sides = Math.max(3, p.lod === 0 ? (opts.segments ?? 8) : Math.min(opts.segments ?? 8, p.lod === 1 ? 5 : 3));
   const rings = tubeRings(path, opts.closed ?? false);
   const at = (r: TubeRing, k: number): number => {
@@ -128,6 +138,12 @@ export function tube(p: Pen, path: readonly Vec3[], radius: number, opts: { segm
       p.triangle(c - sides - 2, c, c - 1);
     }
   });
+  if (opts.collar && p.detail) {
+    for (const [at, d] of joints) {
+      const half = opts.collar * 0.5;
+      tube(p, [[at[0] - d[0] * half, at[1] - d[1] * half, at[2] - d[2] * half], [at[0] + d[0] * half, at[1] + d[1] * half, at[2] + d[2] * half]], opts.collar, { segments: sides });
+    }
+  }
   if (opts.closed || radius <= 0.02 || p.lod === 2) return;
   for (const [r, k] of [[rings[0]!, -1], [rings[rings.length - 1]!, 1]] as const) {
     const pts = Array.from({ length: sides }, (_, i): Vec3 => {
@@ -136,6 +152,40 @@ export function tube(p: Pen, path: readonly Vec3[], radius: number, opts: { segm
     });
     polygon(p, k > 0 ? pts : pts.reverse());
   }
+}
+
+/** Replaces corners by arcs. `joints` collects where the straight pieces end, with their direction. */
+function bent(path: readonly Vec3[], radius: number, pieces: number, closed: boolean, joints: Array<[Vec3, Vec3]>): Vec3[] {
+  const n = path.length, out: Vec3[] = [];
+  const add = (a: Vec3, b: Vec3, t: number): Vec3 => [a[0] + b[0] * t, a[1] + b[1] * t, a[2] + b[2] * t];
+  const way = (a: Vec3, b: Vec3): Vec3 => normalize([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
+  const far = (a: Vec3, b: Vec3): number => Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+  path.forEach((q, i) => {
+    if (!closed && (i === 0 || i === n - 1)) {
+      out.push(q);
+      joints.push([q, i === 0 ? way(q, path[1]!) : way(path[n - 2]!, q)]);
+      return;
+    }
+    const before = path[(i + n - 1) % n]!, after = path[(i + 1) % n]!;
+    const a = way(q, before), b = way(q, after);
+    const half = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))) / 2;
+    if (half > 1.55) {
+      out.push(q);
+      return;
+    }
+    // Length from the corner to where the arc starts; two elbows may meet in the middle of a short piece.
+    const reach = Math.min(radius / Math.tan(half), far(q, before) / 2, far(q, after) / 2), r = reach * Math.tan(half);
+    const axis = normalize(add(a, b, 1)), centre = add(q, axis, r / Math.sin(half));
+    const from = add(q, a, reach), to = add(q, b, reach);
+    const u = way(centre, from), w = way(centre, to), open = Math.PI - half * 2;
+    for (let k = 0; k <= pieces; k++) {
+      const t = (open * k) / pieces, s = Math.sin(open);
+      const [cu, cw] = [Math.sin(open - t) / s, Math.sin(t) / s];
+      out.push([centre[0] + (u[0] * cu + w[0] * cw) * r, centre[1] + (u[1] * cu + w[1] * cw) * r, centre[2] + (u[2] * cu + w[2] * cw) * r]);
+    }
+    joints.push([from, a], [to, b]);
+  });
+  return out;
 }
 
 /** Centre, two directions across the path, and the length walked so far. */
@@ -174,39 +224,4 @@ export function hanging(a: Vec3, b: Vec3, sag: number, n: number): Vec3[] {
     const t = i / n;
     return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - 4 * sag * t * (1 - t), a[2] + (b[2] - a[2]) * t];
   });
-}
-
-export function loft(p: Pen, sections: readonly LoftSection[], opts: { smooth?: boolean; capStart?: boolean; capEnd?: boolean; closed?: boolean } = {}): void {
-  if (sections.length < 2) throw new ModelError(`needs at least 2 sections, got ${sections.length}`);
-  const count = sections[0]!.outline.length;
-  sections.forEach((s, i) => {
-    if (s.outline.length !== count) throw new ModelError(`every section needs the same number of points: section 0 has ${count}, section ${i} (z = ${s.z}) has ${s.outline.length}`);
-  });
-  const ordered = sections[0]!.z <= sections[sections.length - 1]!.z ? sections : [...sections].reverse();
-  let area = 0;
-  for (const s of ordered) for (let i = 0, j = count - 1; i < count; j = i++) area += s.outline[j]![0] * s.outline[i]![1] - s.outline[i]![0] * s.outline[j]![1];
-  const ringOf = (s: LoftSection): readonly Vec2[] => (area >= 0 ? s.outline : [...s.outline].reverse());
-  const row = opts.closed === false ? count : count + 1;
-  const soup = p.soup.start();
-  ordered.forEach((s, i) => {
-    const ring = ringOf(s);
-    let u = 0;
-    for (let k = 0; k < row; k++) {
-      const q = ring[k % count]!;
-      if (k > 0) u += Math.hypot(q[0] - ring[k - 1]![0], q[1] - ring[k - 1]![1]);
-      const c = soup.pointUv(q[0], q[1], s.z, u, s.z);
-      if (i > 0 && k > 0) soup.quad(c - row - 1, c - row, c, c - 1);
-    }
-  });
-  p.facets(opts.smooth === false ? FLAT : CREASE_COS);
-  const cap = (s: LoftSection, front: boolean): void => {
-    const bad = crossingEdges(s.outline);
-    if (bad) p.doubt(`the section at z = ${s.z} crosses itself: ${bad}`);
-    const ring = oriented(s.outline, true);
-    const tris = triangulate(ring);
-    const pts = ring.map(([x, y]): Vec3 => [x, y, s.z]);
-    for (let t = 0; t < tris.length; t += 3) tri(p, pts[tris[t]!]!, pts[tris[t + (front ? 2 : 1)]!]!, pts[tris[t + (front ? 1 : 2)]!]!);
-  };
-  if (opts.capStart !== false && opts.closed !== false) cap(ordered[0]!, true);
-  if (opts.capEnd !== false && opts.closed !== false) cap(ordered[ordered.length - 1]!, false);
 }

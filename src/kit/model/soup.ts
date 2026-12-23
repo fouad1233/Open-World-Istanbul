@@ -3,6 +3,12 @@ export class Soup {
   positions = new Float64Array(3 * 256);
   uvs = new Float64Array(2 * 256);
   indices = new Uint32Array(3 * 256);
+  /** Per triangle: faces of different groups never share a normal; `looks` is free for the shape, see `Pen.facets`. */
+  groups = new Int32Array(256);
+  looks = new Int32Array(256);
+  /** Written with every triangle. */
+  group = 0;
+  look = 0;
   vertexCount = 0;
   indexCount = 0;
   /** Without own texture coordinates the writer projects them from the dominant axis. */
@@ -12,6 +18,8 @@ export class Soup {
     this.vertexCount = 0;
     this.indexCount = 0;
     this.hasUvs = false;
+    this.group = 0;
+    this.look = 0;
     return this;
   }
 
@@ -38,7 +46,13 @@ export class Soup {
 
   tri(a: number, b: number, c: number): void {
     const i = this.indexCount;
-    if (i + 3 > this.indices.length) this.indices = grown(this.indices, i * 2);
+    if (i + 3 > this.indices.length) {
+      this.indices = grown(this.indices, i * 2);
+      this.groups = grown(this.groups, this.indices.length / 3);
+      this.looks = grown(this.looks, this.indices.length / 3);
+    }
+    this.groups[i / 3] = this.group;
+    this.looks[i / 3] = this.look;
     this.indices[i] = a;
     this.indices[i + 1] = b;
     this.indices[i + 2] = c;

@@ -1,4 +1,4 @@
-import type { ColliderShape, Lod, ModelAnchor, ModelLight, ModelSign, PrimitiveOptions, RoundOptions, Vec3 } from '@contracts';
+import type { ColliderShape, Lod, ModelAnchor, ModelLight, ModelSign, PrimitiveOptions, RenderClass, RoundOptions, Vec3 } from '@contracts';
 import { SeededRng } from '../../core/math/rng.ts';
 import { material, type MaterialDef } from '../materials/table.ts';
 import { ModelError } from './errors.ts';
@@ -16,6 +16,11 @@ export const TAU = Math.PI * 2;
 
 /** Beyond this a loop has run away; stop before the memory is gone. */
 const RUNAWAY = 3_000_000;
+
+export interface Look {
+  material: MaterialDef;
+  rgb: readonly [number, number, number];
+}
 
 /** A part drawn many times: four columns of a 4x4 matrix per copy. */
 export interface InstanceGroup {
@@ -49,13 +54,15 @@ export class Pen {
   toRoot: Mat = identity();
   /** Triangles drawn inside `solid`, as corners in model space. */
   capture: Soup | null = null;
+  /** True while a part is drawn aside to be changed: no instances then. */
+  aside = false;
   node: NodeDraft;
 
   readonly #creaser = new Creaser();
   #first = new Int32Array(256);
   #chain = new Int32Array(256);
   #vertices = new Int32Array(256);
-  #keys = new Int32Array(3 * 256);
+  #keys = new Int32Array(4 * 256);
   #n: Float64Array = normalMatrix(this.m);
   #flip = false;
   #mat: MaterialDef = material('plaster');
@@ -100,9 +107,21 @@ export class Pen {
     this.#mix();
   }
 
-  /** Render class of the current material. */
-  get renderClass(): MaterialDef['renderClass'] {
-    return this.#mat.renderClass;
+  /** Material and tint of the moment, to be put back with `setLook`. */
+  look(): Look {
+    return { material: this.#mat, rgb: this.#rgb };
+  }
+
+  /** Foliage and glass show both faces of a triangle. */
+  get twoSided(): boolean {
+    return this.#mat.renderClass === 'foliage' || this.#mat.renderClass === 'glass';
+  }
+
+  setLook({ material: m, rgb }: Look): void {
+    this.#mat = m;
+    this.#rgb = rgb;
+    this.#buffer = null;
+    this.#mix();
   }
 
   #mix(): void {
@@ -163,12 +182,17 @@ export class Pen {
   /* ------------------------------------------------------------ output */
 
   vertex(x: number, y: number, z: number, nx: number, ny: number, nz: number, u: number, v: number): number {
+    if (!this.#buffer) this.#open();
+    return this.#write(x, y, z, nx, ny, nz, u * this.#uv, v * this.#uv, this.#rgba, this.#mat.index);
+  }
+
+  #write(x: number, y: number, z: number, nx: number, ny: number, nz: number, u: number, v: number, rgba: number, look: number): number {
     const m = this.m, k = this.#n;
     const px = m[0]! * x + m[3]! * y + m[6]! * z + m[9]!, py = m[1]! * x + m[4]! * y + m[7]! * z + m[10]!, pz = m[2]! * x + m[5]! * y + m[8]! * z + m[11]!;
     if (!Number.isFinite(px + py + pz)) throw new ModelError(`vertex (${x}, ${y}, ${z}) is not a finite number (node "${this.node.name}", material "${this.#mat.id}")`);
     const ax = k[0]! * nx + k[3]! * ny + k[6]! * nz, ay = k[1]! * nx + k[4]! * ny + k[7]! * nz, az = k[2]! * nx + k[5]! * ny + k[8]! * nz;
     const l = Math.sqrt(ax * ax + ay * ay + az * az) || 1;
-    return (this.#buffer ?? this.#open()).vertex(px, py, pz, ax / l, ay / l, az / l, u * this.#uv, v * this.#uv, this.#rgba, this.#mat.index);
+    return this.#buffer!.vertex(px, py, pz, ax / l, ay / l, az / l, u, v, rgba, look);
   }
 
   triangle(a: number, b: number, c: number): void {
@@ -179,24 +203,42 @@ export class Pen {
     if (++this.triangles > RUNAWAY) throw new ModelError(`more than ${RUNAWAY / 1e6} million triangles: a loop has run away`);
   }
 
-  /** Shades and writes the soup: faces that meet at less than the crease angle share a normal. */
-  facets(creaseCos: number): void {
-    const { positions: p, uvs, indices, indexCount, vertexCount, hasUvs } = this.soup;
+  /** Writes triangles that were drawn aside, with their own look. */
+  paste(cls: RenderClass, from: MeshBuffer, tris: ArrayLike<number>): void {
+    const saved = this.#buffer;
+    this.#open(cls);
+    const ids = new Int32Array(from.vertexCount).fill(-1);
+    const { positions: q, normals: n, uvs } = from;
+    const put = (i: number): number => {
+      if (ids[i]! >= 0) return ids[i]!;
+      const o = i * 3;
+      return (ids[i] = this.#write(q[o]!, q[o + 1]!, q[o + 2]!, n[o]!, n[o + 1]!, n[o + 2]!, uvs[i * 2]!, uvs[i * 2 + 1]!, from.colors[i]!, from.materials[i]!));
+    };
+    for (let i = 0; i < tris.length; i += 3) this.triangle(put(tris[i]!), put(tris[i + 1]!), put(tris[i + 2]!));
+    this.#buffer = saved;
+  }
+
+  /**
+   * Shades and writes the soup: faces that meet at less than the crease angle share a normal. `dress` picks the
+   * material for a triangle's `look` before it is written; it answers false to leave the triangle out.
+   */
+  facets(creaseCos: number, dress?: (look: number) => boolean): void {
+    const { positions: p, uvs, indices, looks, indexCount, vertexCount, hasUvs } = this.soup;
     this.#creaser.run(this.soup, creaseCos);
     const N = this.#creaser.normals;
     if (vertexCount > this.#first.length) this.#first = new Int32Array(vertexCount * 2);
     if (indexCount > this.#chain.length) {
       this.#chain = new Int32Array(indexCount * 2);
       this.#vertices = new Int32Array(indexCount * 2);
-      this.#keys = new Int32Array(indexCount * 6);
+      this.#keys = new Int32Array(indexCount * 8);
     }
-    // Corners of one soup vertex with the same normal become one vertex.
+    // Corners of one soup vertex with the same normal and look become one vertex.
     const first = this.#first.fill(-1, 0, vertexCount), chain = this.#chain, vertices = this.#vertices, keys = this.#keys;
-    let used = 0;
+    let used = 0, look = -1, drawn = true;
     const corner = (i: number): number => {
       const v = indices[i]!, nx = N[i * 3]!, ny = N[i * 3 + 1]!, nz = N[i * 3 + 2]!;
       const kx = Math.round(nx * 500), ky = Math.round(ny * 500), kz = Math.round(nz * 500);
-      for (let e = first[v]!; e >= 0; e = chain[e]!) if (keys[e * 3] === kx && keys[e * 3 + 1] === ky && keys[e * 3 + 2] === kz) return vertices[e]!;
+      for (let e = first[v]!; e >= 0; e = chain[e]!) if (keys[e * 4] === kx && keys[e * 4 + 1] === ky && keys[e * 4 + 2] === kz && keys[e * 4 + 3] === look) return vertices[e]!;
       const x = p[v * 3]!, y = p[v * 3 + 1]!, z = p[v * 3 + 2]!;
       let u = x, w = y;
       if (hasUvs) {
@@ -205,24 +247,30 @@ export class Pen {
       } else if (Math.abs(ny) > 0.7) w = z;
       else if (Math.abs(nx) > Math.abs(nz)) u = z;
       const e = used++;
-      keys[e * 3] = kx;
-      keys[e * 3 + 1] = ky;
-      keys[e * 3 + 2] = kz;
+      keys[e * 4] = kx;
+      keys[e * 4 + 1] = ky;
+      keys[e * 4 + 2] = kz;
+      keys[e * 4 + 3] = look;
       chain[e] = first[v]!;
       first[v] = e;
       return (vertices[e] = this.vertex(x, y, z, nx, ny, nz, u, w));
     };
     for (let i = 0; i < indexCount; i += 3) {
       if (N[i * 3] === 0 && N[i * 3 + 1] === 0 && N[i * 3 + 2] === 0) continue;
+      if (dress && looks[i / 3] !== look) {
+        look = looks[i / 3]!;
+        drawn = dress(look);
+      }
+      if (!drawn) continue;
       this.triangle(corner(i), corner(i + 1), corner(i + 2));
     }
   }
 
-  #open(): MeshBuffer {
-    const { meshes } = this.node, cls = this.#mat.renderClass;
+  #open(cls: RenderClass = this.#mat.renderClass): void {
+    const { meshes } = this.node;
     let buf = meshes.get(cls);
     if (!buf) meshes.set(cls, (buf = new MeshBuffer()));
-    return (this.#buffer = buf);
+    this.#buffer = buf;
   }
 
   #record(out: Soup, p: Float32Array, a: number, b: number, c: number): void {

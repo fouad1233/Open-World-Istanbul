@@ -1,15 +1,22 @@
 import type {
-  BoxOptions, ColliderShape, ExtrudeOptions, Lod, LoftSection, ModelBuilderApi, ModelData, ModelLight, ModelSign, OpeningSpec, PrimitiveOptions,
-  RoundOptions, Vec2, Vec3,
+  BalustradeOptions, BoxOptions, CardOptions, ColliderShape, CutPlane, DoorOptions, ExtrudeOptions, Greeble, LatticeOptions, Lod, LoftOptions,
+  LoftSection, ModelBuilderApi, ModelData, ModelLight, ModelSign, OpeningSpec, PrimitiveOptions, RoundOptions, Vec2, Vec3, WarpSpec, WindowOptions,
 } from '@contracts';
 import * as architecture from './architecture.ts';
 import { callSite, describeCall, ModelError } from './errors.ts';
 import * as flat from './flat.ts';
-import * as lofts from './lofts.ts';
+import { loft } from './loft.ts';
+import * as greebles from './greebles.ts';
 import { compose } from './matrix.ts';
+import { doorUnit, windowUnit } from './openings.ts';
+import * as panels from './panels.ts';
 import { HALF_PI, Pen, TAU } from './pen.ts';
+import * as railings from './railings.ts';
+import { relief, type TextOptions } from './relief.ts';
 import * as solids from './solids.ts';
 import * as structure from './structure.ts';
+import { clip, warp } from './sub-model.ts';
+import * as sweeps from './sweeps.ts';
 import * as walls from './walls.ts';
 
 type Frame = Exclude<Parameters<ModelBuilderApi['at']>[0], number>;
@@ -166,27 +173,27 @@ export class ModelBuilder implements ModelBuilderApi {
   }
 
   extrude(outline: readonly Vec2[], h: number, opts?: ExtrudeOptions): this {
-    lofts.extrude(this.#pen, outline, h, opts);
+    sweeps.extrude(this.#pen, outline, h, opts);
     return this;
   }
 
   sweep(profile: readonly Vec2[], path: readonly Vec3[], opts?: { closed?: boolean; capEnds?: boolean; smooth?: boolean }): this {
-    lofts.sweep(this.#pen, profile, path, opts);
+    sweeps.sweep(this.#pen, profile, path, opts);
     return this;
   }
 
-  tube(path: readonly Vec3[], radius: number, opts?: { segments?: number; closed?: boolean }): this {
-    lofts.tube(this.#pen, path, radius, opts);
+  tube(path: readonly Vec3[], radius: number, opts?: sweeps.TubeOptions): this {
+    sweeps.tube(this.#pen, path, radius, opts);
     return this;
   }
 
-  loft(sections: readonly LoftSection[], opts?: { smooth?: boolean; capStart?: boolean; capEnd?: boolean; closed?: boolean }): this {
-    lofts.loft(this.#pen, sections, opts);
+  loft(sections: readonly LoftSection[], opts?: LoftOptions): this {
+    loft(this.#pen, sections, opts);
     return this;
   }
 
   cable(a: Vec3, b: Vec3, sag: number, radius: number, segments?: number): this {
-    lofts.cable(this.#pen, a, b, sag, radius, segments);
+    sweeps.cable(this.#pen, a, b, sag, radius, segments);
     return this;
   }
 
@@ -215,7 +222,7 @@ export class ModelBuilder implements ModelBuilderApi {
     return this;
   }
 
-  wall(length: number, h: number, thickness: number, openings?: readonly OpeningSpec[], opts?: PrimitiveOptions & { glass?: string; frame?: string; reveal?: number }): this {
+  wall(length: number, h: number, thickness: number, openings?: readonly OpeningSpec[], opts?: Parameters<ModelBuilderApi['wall']>[4]): this {
     walls.wall(this.#pen, length, h, thickness, openings, opts);
     return this;
   }
@@ -227,6 +234,73 @@ export class ModelBuilder implements ModelBuilderApi {
 
   stairs(w: number, rise: number, run: number, steps: number, opts?: PrimitiveOptions & { solid?: boolean }): this {
     architecture.stairs(this.#pen, w, rise, run, steps, opts);
+    return this;
+  }
+
+  card(w: number, h: number, opts?: CardOptions): this {
+    panels.card(this.#pen, w, h, opts);
+    return this;
+  }
+
+  lattice(w: number, h: number, opts?: PrimitiveOptions & LatticeOptions): this {
+    panels.lattice(this.#pen, w, h, opts);
+    return this;
+  }
+
+  along(path: readonly Vec3[], step: number, fn: (b: this, i: number) => void, opts?: { closed?: boolean; ends?: boolean }): this {
+    railings.along(this.#pen, path, step, (i) => fn(this, i), opts);
+    return this;
+  }
+
+  balustrade(path: readonly Vec3[], opts?: BalustradeOptions): this {
+    this.#pen.withState(() => railings.balustrade(this.#pen, path, opts));
+    return this;
+  }
+
+  rope(path: readonly Vec3[], radius: number, opts?: { sag?: number; strands?: number; pitch?: number; closed?: boolean }): this {
+    railings.rope(this.#pen, path, radius, opts);
+    return this;
+  }
+
+  chain(path: readonly Vec3[], wire: number, opts?: { sag?: number; link?: number }): this {
+    railings.chain(this.#pen, path, wire, opts);
+    return this;
+  }
+
+  text(text: string, size: number, opts?: TextOptions): this {
+    relief(this.#pen, text, size, opts);
+    return this;
+  }
+
+  window(w: number, h: number, opts?: PrimitiveOptions & WindowOptions): this {
+    windowUnit(this.#pen, w, h, opts);
+    return this;
+  }
+
+  door(w: number, h: number, opts?: PrimitiveOptions & DoorOptions): this {
+    doorUnit(this.#pen, w, h, opts);
+    return this;
+  }
+
+  greeble(kind: Greeble, opts?: PrimitiveOptions): this {
+    greebles.greeble(this.#pen, kind, opts);
+    return this;
+  }
+
+  clutter(w: number, d: number, opts?: { kinds?: readonly Greeble[]; count?: number }): this {
+    greebles.clutter(this.#pen, w, d, opts);
+    return this;
+  }
+
+  /* ------------------------------------------------------------ changes to a part */
+
+  warp(how: WarpSpec | ((x: number, y: number, z: number) => Vec3), fn: (b: this) => void, opts?: { step?: number }): this {
+    warp(this.#pen, how, () => fn(this), opts?.step);
+    return this;
+  }
+
+  clip(planes: CutPlane | readonly CutPlane[], fn: (b: this) => void, opts?: { cap?: boolean | string }): this {
+    clip(this.#pen, Array.isArray(planes) ? (planes as readonly CutPlane[]) : [planes as CutPlane], () => fn(this), opts?.cap);
     return this;
   }
 
