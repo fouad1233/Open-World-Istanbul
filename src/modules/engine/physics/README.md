@@ -42,7 +42,7 @@ Wheel rays and character controllers must ignore the terrain too: give them `gro
   player cars (dynamic) and for traffic (kinematic, moved with `setNextKinematicTranslation`). A slowly rolling car is stopped by people;
   a standing one cannot be pushed by them. After the hit switch the person to a dynamic body (ragdoll) on layer `prop` or `character`.
 - Rays see colliders at once, also while the game is paused and before the first step (a step of zero seconds runs in between).
-  `ignore` leaves out all bodies of an entity.
+  `ignore` leaves out all bodies of an entity. If you ask `world` directly (shape casts), call `refresh()` first in those cases.
 - **Safety net:** a dynamic body that falls faster than 2 m/s, is more than 4 m below the ground and has nothing under it goes back
   on the surface at rest. If the tile there is not loaded it sleeps in the air until it is. F3 counts the rescues.
 

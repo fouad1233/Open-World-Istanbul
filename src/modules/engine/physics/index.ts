@@ -40,6 +40,11 @@ export default {
     physics.step(dt, ctx.services.tryGet('world'));
   },
 
+  update() {
+    // No steps while paused, but the map still streams and menus still ask what is where.
+    if (ctx.time.paused) physics.refresh();
+  },
+
   lateUpdate() {
     overlay?.update();
   },

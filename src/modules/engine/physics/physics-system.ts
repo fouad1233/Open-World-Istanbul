@@ -168,7 +168,7 @@ export class PhysicsSystem implements PhysicsService {
   raycast(origin: Point3, direction: Point3, maxDistance: number, opts: RayOptions = {}): RayHit | null {
     const l = Math.hypot(direction.x, direction.y, direction.z);
     if (!(l > 0) || !(maxDistance > 0)) return null;
-    this.#refresh();
+    this.refresh();
     const { origin: o, dir: d } = this.#ray;
     [o.x, o.y, o.z, d.x, d.y, d.z] = [origin.x, origin.y, origin.z, direction.x / l, direction.y / l, direction.z / l];
 
@@ -189,7 +189,7 @@ export class PhysicsSystem implements PhysicsService {
   }
 
   overlapSphere(center: Point3, radius: number, layers?: readonly PhysicsLayer[]): readonly RAPIER.Collider[] {
-    this.#refresh();
+    this.refresh();
     const out: RAPIER.Collider[] = [];
     this.#ball.radius = radius;
     this.world.intersectionsWithShape(center, IDENTITY, this.#ball, (c) => {
@@ -203,8 +203,8 @@ export class PhysicsSystem implements PhysicsService {
     return this.#contacts.on(handler);
   }
 
-  /** Step of zero seconds: moves nothing, but makes colliders added since the last step visible to rays. */
-  #refresh(): void {
+  /** A step of zero seconds: moves nothing, but makes colliders added since the last step visible to queries. */
+  refresh(): void {
     if (!this.#stale) return;
     this.#stale = false;
     const dt = this.world.timestep;

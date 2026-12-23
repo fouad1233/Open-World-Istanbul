@@ -1,5 +1,5 @@
 /**
- * Layers of a running body. In a tunnel the terrain is overhead and all around, so a body that drives in
+ * Additions of the `physics` module. In a tunnel the terrain is overhead and all around, so a body that drives in
  * must stop colliding with it: `setUnderground(body, true)` at the portal, `false` when it comes out.
  */
 import type RAPIER from '@dimforge/rapier3d-compat';
@@ -17,5 +17,10 @@ declare module '../physics.ts' {
      * and character controllers, so they ignore the terrain exactly when the body does.
      */
     groupsOf(body: RAPIER.RigidBody): number;
+    /**
+     * Rapier finds new colliders only after the next step. `raycast` and `overlapSphere` take care of that; call
+     * this before you ask `world` directly in `start` or right after `addStatic`.
+     */
+    refresh(): void;
   }
 }
