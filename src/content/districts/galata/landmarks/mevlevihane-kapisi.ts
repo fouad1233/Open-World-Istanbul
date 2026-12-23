@@ -1,7 +1,7 @@
 import type { LandmarkBuilder, Vec2 } from '@contracts';
 import { archFrame, type Surface } from '@kit/church/shapes.ts';
 import { cornice, tiledRoof } from '@kit/houses/index.ts';
-import { inscription, lantern, ottomanWindow } from '@kit/ottoman/index.ts';
+import { inscription, ironGrille, lantern } from '@kit/ottoman/index.ts';
 import { band, bayPlaces, windows } from './parts/elevation.ts';
 
 /**
@@ -32,7 +32,9 @@ export default {
     // The fountain room gives water to the street through its grilles.
     b.at({ x: 2.1, z: -D / 2 - 0.02 }, () => {
       b.mat('marble').box(5, 0.95, 0.14, { z: -0.05, skip: 'bk' });
-      for (const x of [-1.6, 0, 1.6]) b.at(x, 1.05, 0, () => ottomanWindow(b, { kind: 'grille', w: 1.15, h: 2.5 }));
+      const bays = [-1.6, 0, 1.6].map((x) => ({ x, y: 1.05, z: 0, ry: 0 }));
+      windows(b, { w: 1.15, h: 2.7, head: 'round', trim: TRIM, joinery: '#4b4438' }, bays);
+      if (b.detail) for (const q of bays) b.at(q.x, q.y, -0.09, () => ironGrille(b, 1.15, 2.1));
     });
     b.light([GATE.x, 3.2, -1], { color: '#ffd9a0', intensity: 25, range: 8, when: 'night' });
     if (!b.detail) return;

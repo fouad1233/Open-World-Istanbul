@@ -231,12 +231,12 @@
    "kind": "monument",
    "file": "landmarks/mevlevihane-kapisi",
    "at": [
-    41.028155,
-    28.974535
+    41.028121,
+    28.974516
    ],
-   "headingDeg": 282.5,
-   "height": 10.6,
-   "radius": 8,
+   "headingDeg": 282,
+   "height": 10.9,
+   "radius": 8.4,
    "about": {
     "tr": "Bir yanı gitar dükkânı, bir yanı sessizlik. Bu kapıdan girince caddenin gürültüsü üç adımda kesilir.",
     "en": "Guitar shops on one side, silence on the other. Three steps through this gate and the noise of the street is gone."
