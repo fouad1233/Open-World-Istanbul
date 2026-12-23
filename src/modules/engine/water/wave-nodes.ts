@@ -1,5 +1,5 @@
 import { Vector2, Vector4, type Node } from 'three/webgpu';
-import { cos, exp, float, sin, uniform, uniformArray, vec3, vec4 } from 'three/tsl';
+import { cos, exp, float, sin, sqrt, uniform, uniformArray, vec3, vec4 } from 'three/tsl';
 import { SHELTER_POWER, WAVE_SLOTS, type WaveBank } from './wave-bank.ts';
 import { waveSurface, type Algebra, type WaveTerm } from './wave-formula.ts';
 
@@ -45,6 +45,12 @@ export class WaveNodes {
     const waves = this.#waves.map(({ term, band }) => ({ ...term, gain: channel[band]! }));
     const r = waveSurface(nodes, p.x as F, p.y as F, waves, { phaseA: this.#warp.x as F, phaseB: this.#warp.y as F }, fade && ((i, phase) => fade(i, this.#waves[i]!.band, phase)));
     return vec3(r.height, r.slopeX, r.slopeZ);
+  }
+
+  /** Metres from crest to crest; very long for a silent slot. */
+  length(index: number): F {
+    const { kx, kz } = this.#waves[index]!.term;
+    return float(Math.PI * 2).div(sqrt(kx.mul(kx).add(kz.mul(kz)).max(1e-8))) as unknown as F;
   }
 
   /** Mean square slope of one wave at full strength, to turn faded waves into roughness. */
