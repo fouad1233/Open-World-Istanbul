@@ -1,5 +1,5 @@
-import { Color, DataTexture, DoubleSide, FloatType, MeshPhysicalNodeMaterial, MeshStandardNodeMaterial, NearestFilter, RGBAFormat, type NodeMaterial, type Object3D } from 'three/webgpu';
-import { attribute, float, ivec2, mix, step, sRGBTransferEOTF, textureLoad, uniform, varying, vec3 } from 'three/tsl';
+import { Color, DataTexture, DoubleSide, FloatType, MeshPhysicalNodeMaterial, MeshStandardNodeMaterial, NearestFilter, RGBAFormat, type Node, type NodeMaterial, type Object3D } from 'three/webgpu';
+import { attribute, float, ivec2, mix, step, sRGBTransferEOTF, textureLoad, uniform, varying } from 'three/tsl';
 import type { RenderClass } from '@contracts';
 import { MATERIALS } from '../materials/table.ts';
 import { globals } from './globals.ts';
@@ -37,7 +37,7 @@ function create(cls: RenderClass): NodeMaterial {
   const a = varying(textureLoad(table, ivec2(index.toInt(), 0)));
   const b = varying(textureLoad(table, ivec2(index.toInt(), 1)));
   const vertex = attribute<'vec4'>('color', 'vec4');
-  const tint = varying(sRGBTransferEOTF(vertex.rgb));
+  const tint = varying(sRGBTransferEOTF(vertex.rgb) as Node<'vec3'>);
   const ao = varying(vertex.a);
 
   if (cls === 'paint') {
@@ -45,7 +45,7 @@ function create(cls: RenderClass): NodeMaterial {
     const primary = uniform(new Color('#b02020')).onObjectUpdate(({ object }: { object?: Object3D | null }) => (object?.userData.paint as PaintPair | undefined)?.[0]);
     const secondary = uniform(new Color('#202020')).onObjectUpdate(({ object }: { object?: Object3D | null }) => (object?.userData.paint as PaintPair | undefined)?.[1]);
     const second = MATERIALS.findIndex((x) => x.id === 'paint-2');
-    m.colorNode = mix(vec3(primary), vec3(secondary), step(float(second - 0.5), varying(index)).mul(step(varying(index), float(second + 0.5)))).mul(tint);
+    m.colorNode = mix(primary.rgb, secondary.rgb, step(float(second - 0.5), varying(index)).mul(step(varying(index), float(second + 0.5)))).mul(tint);
     m.roughnessNode = a.z;
     m.metalnessNode = float(0.25);
     m.clearcoatNode = float(1);
