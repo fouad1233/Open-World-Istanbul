@@ -15,9 +15,9 @@ interface Box {
 
 const BOXES: Record<SpeakerKind, Box> = {
   // Doors and glass hold back everything but the bass drum, the sheet metal hums along.
-  car: { filters: [['lowpass', 420, 0.8, 0], ['peaking', 95, 1.4, 7]], gain: 1.3, ref: 3.5 },
-  shop: { filters: [['highpass', 230, 0.8, 0], ['lowpass', 4200, 0.7, 0], ['peaking', 1500, 1, 4]], gain: 0.4, ref: 2.5 },
-  open: { filters: [['highpass', 70, 0.7, 0], ['lowpass', 11000, 0.7, 0]], gain: 0.8, ref: 6 },
+  car: { filters: [['lowpass', 420, 0.8, 0], ['peaking', 95, 1.4, 7]], gain: 0.5, ref: 3.5 },
+  shop: { filters: [['highpass', 230, 0.8, 0], ['lowpass', 4200, 0.7, 0], ['peaking', 1500, 1, 4]], gain: 0.28, ref: 2.5 },
+  open: { filters: [['highpass', 70, 0.7, 0], ['lowpass', 11000, 0.7, 0]], gain: 0.6, ref: 6 },
 };
 
 export class Speakers {

@@ -46,6 +46,8 @@ export class StaticNoise {
     const g = this.output.gain;
     g.cancelScheduledValues(t);
     g.setTargetAtTime(0.5, t, 0.02);
+    // A slow machine may search for seconds; nobody wants to hear that at full level.
+    g.setTargetAtTime(0.12, t + 0.7, 0.5);
     const f = this.whistle.frequency;
     f.cancelScheduledValues(t);
     f.setValueAtTime(up ? 380 : 3100, t);
