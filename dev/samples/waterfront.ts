@@ -2,7 +2,7 @@
 import type { ModelBuilderApi } from '@contracts';
 import * as k from '../../src/kit/waterfront/index.ts';
 
-const sea = (b: ModelBuilderApi, w: number, d: number, z: number, y = -1.4): void => void b.mat('chrome', '#3d6b72').box(w, 0.02, d, { y: y - 0.02, z, skip: 'blrfk' });
+const sea = (b: ModelBuilderApi, w: number, d: number, z: number, y = -1.4): void => void b.mat('metal-painted', '#2b5a63').box(w, 0.02, d, { y: y - 0.02, z, skip: 'blrfk' });
 
 export function quays(b: ModelBuilderApi): void {
   sea(b, 80, 9, -4.4);

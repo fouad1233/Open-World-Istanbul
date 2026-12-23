@@ -7,6 +7,8 @@ export interface FishBoatOptions {
   /** Length and beam of the boat. */
   length?: number;
   beam?: number;
+  /** Height of the deck above the water; the counter is 0.9 m higher. */
+  deck?: number;
   hull?: string;
   roof?: string;
   gold?: string;
@@ -16,9 +18,9 @@ export interface FishBoatOptions {
 }
 
 /** Half width, sheer and keel at `t` = -1 (bow) .. 1 (stern). */
-const lines = (t: number, beam: number): { x: number; top: number; keel: number } => {
+const lines = (t: number, beam: number, deck: number): { x: number; top: number; keel: number } => {
   const k = Math.abs(t);
-  return { x: Math.max(0.04, (beam / 2) * (1 - k ** 4 * 0.97)), top: 1.05 + 0.95 * k ** 3, keel: -0.55 + 0.75 * k ** 4 };
+  return { x: Math.max(0.04, (beam / 2) * (1 - k ** 4 * 0.97)), top: deck + 0.42 + 0.95 * k ** 3, keel: -0.55 + 0.75 * k ** 4 };
 };
 
 /** Volute of flat gold carving in the x-y plane, centre at the origin. */
@@ -29,25 +31,25 @@ function scroll(b: ModelBuilderApi, r: number, tube: number, turns = 1.4): void 
 
 /** Floating fish sandwich kitchen of Eminönü: carved and gilded boat with domes, griddle and lights, moored along x. Floats at y = 0, serves towards +Z; cooks at `npc.cook.N`, guests at `buy.N`. */
 export function fishSandwichBoat(b: ModelBuilderApi, o: FishBoatOptions = {}): void {
-  const { length = 11, beam = 3.5, hull = '#5d1518', roof = '#8d1f22', gold = '#d9a93c', cloth = '#8b1a1f', name = 'TARİHÎ BALIK EKMEK' } = o, L = length / 2;
-  const deck = 0.62, cabin = length * 0.56, rw = lines(cabin / length, beam).x * 1.82, eave = deck + 2.35;
-  b.collideBox(length * 0.9, 1.6, beam * 0.9, { y: -0.5 });
+  const { length = 11, beam = 3.5, deck = 1.25, hull = '#5d1518', roof = '#8d1f22', gold = '#d9a93c', cloth = '#8b1a1f', name = 'TARİHÎ BALIK EKMEK' } = o, L = length / 2;
+  const cabin = length * 0.56, rw = lines(cabin / length, beam, deck).x * 1.82, eave = deck + 2.35;
+  b.collideBox(length * 0.9, 1.6, beam * 0.9, { y: deck - 1.6 });
   b.at({ ry: Math.PI / 2 }, (c) => {
     const n = b.lod === 0 ? 16 : b.lod === 1 ? 8 : 4;
     c.mat('wood-painted', hull).loft(Array.from({ length: n + 1 }, (_, i) => {
-      const t = (i / n) * 2 - 1, { x, top, keel } = lines(t, beam);
+      const t = (i / n) * 2 - 1, { x, top, keel } = lines(t, beam, deck);
       return { z: t * L, outline: [[0, keel], [x * 0.62, keel + 0.12], [x * 0.95, 0.12], [x, 0.42], [x * 1.04, top], [x * 0.93, top], [x * 0.93, Math.min(deck, top)], [0, Math.min(deck, top)]] as Vec2[] };
     }), { mirror: true, crease: [2, 3, 4, 5, 6], skin: (band) => (band < 2 ? 'metal-painted' : band === 6 ? 'wood-deck' : undefined) });
     if (b.lod === 2) return;
-    const rail = (side: number, y: number, out: number): Vec3[] => Array.from({ length: n + 1 }, (_, i) => { const t = (i / n) * 2 - 1, p = lines(t, beam); return [side * (p.x * 1.04 + out), p.top + y, t * L]; });
+    const rail = (side: number, y: number, out: number): Vec3[] => Array.from({ length: n + 1 }, (_, i) => { const t = (i / n) * 2 - 1, p = lines(t, beam, deck); return [side * (p.x * 1.04 + out), p.top + y, t * L]; });
     c.mat('gold', gold);
     for (const s of [-1, 1]) { c.tube(rail(s, 0, 0), 0.05, { segments: b.detail ? 6 : 3 }); if (b.detail) c.tube(rail(s, -0.62, 0.0), 0.022, { segments: 4 }); }
     // Curled stem and stern posts.
-    for (const s of [-1, 1]) c.at({ y: 1.9, z: s * L, ry: s > 0 ? -Math.PI / 2 : Math.PI / 2 }, (e) => { e.tube([[0.02, -0.9, 0], [0.12, 0, 0], [0.28, 0.42, 0]], 0.07, { segments: 6, elbow: 0.2 }); e.at(0.06, 0.52, 0, (f) => scroll(f, 0.24, 0.06, 1.3)); });
+    for (const s of [-1, 1]) c.at({ y: deck + 1.28, z: s * L, ry: s > 0 ? -Math.PI / 2 : Math.PI / 2 }, (e) => { e.tube([[0.02, -0.9, 0], [0.12, 0, 0], [0.28, 0.42, 0]], 0.07, { segments: 6, elbow: 0.2 }); e.at(0.06, 0.52, 0, (f) => scroll(f, 0.24, 0.06, 1.3)); });
     if (!b.detail) return;
     // Gold carving along both sides: volutes in pairs with a lozenge between.
     for (const s of [-1, 1]) for (const u of spread(9, 0.2)) {
-      const p = lines(u, beam), q = lines(u + 0.05, beam), turn = Math.atan2((q.x - p.x) * s, 0.05 * L);
+      const p = lines(u, beam, deck), q = lines(u + 0.05, beam, deck), turn = Math.atan2((q.x - p.x) * s, 0.05 * L);
       c.at({ x: s * (p.x * 1.02 + 0.015), y: p.top - 0.32, z: u * L, ry: Math.PI / 2 + turn }, (e) => {
         e.at(-0.27, 0, 0, (f) => scroll(f, 0.17, 0.02)).at({ x: 0.27, ry: Math.PI }, (f) => scroll(f, 0.17, 0.02));
         e.at({ rz: Math.PI / 4 }, (f) => f.box(0.13, 0.13, 0.05, { y: -0.065 }));
@@ -101,7 +103,7 @@ export function fishSandwichBoat(b: ModelBuilderApi, o: FishBoatOptions = {}): v
   for (let i = 0; i < 14; i++) b.mat('food', '#c98f4c').box(0.13, 0.09, 0.34, { x: cabin * 0.27 + (i % 5) * 0.14, y: deck + 0.86 + Math.floor(i / 5) * 0.085, z: rw / 2 - 0.6, round: 0.04 });
   for (let i = 0; i < 8; i++) b.mat('food', i % 2 ? '#d5e0b0' : '#cf3d2a').sphere(0.05, { x: -cabin * 0.3 - (i % 4) * 0.1, y: deck + 0.9, z: rw / 2 - 0.75 + Math.floor(i / 4) * 0.12, segments: 6 });
   b.mat('kilim').box(cabin * 0.9, 0.012, 1, { y: deck + 0.004, z: -rw / 2 + 0.9 });
-  for (const s of [-1, 1]) b.at({ x: s * (L - 1.1), y: 1.3 }, (c) => { c.mat('gold', gold).cylinder(0.02, 1.9, { segments: 6 }); c.at(0.02, 1.88, 0, (d) => turkishFlag(d, 0.6)); });
+  for (const s of [-1, 1]) b.at({ x: s * (L - 1.1), y: deck + 0.68 }, (c) => { c.mat('gold', gold).cylinder(0.02, 1.9, { segments: 6 }); c.at(0.02, 1.88, 0, (d) => turkishFlag(d, 0.6)); });
 }
 
 /** Guests of the fish boats on the quay: low tables with red stools and big parasols, w x d metres. Seats are `sit.<table>.<n>`. */
