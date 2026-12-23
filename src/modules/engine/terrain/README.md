@@ -35,7 +35,8 @@ flowchart TB
 
 - **Same surface everywhere.** The near grid has exactly the triangles of `gridIndices`, so wheels, feet, `groundHeight` and the picture agree.
 - **No gaps.** A tile and its piece of the far city are exchanged in the frame of `world:tile`. Skirts hide the cracks between grids with different squares.
-- **Edges.** The shader reads the four nearest cells of the 1 m raster. Where something grows, a noise shifts the reading position and the higher texture wins; between pavements the edge stays straight.
+- **Edges.** The shader reads the four nearest cells of the 1 m raster. Between two kinds of growth a noise shifts the reading position and the higher texture wins; along pavement the edge follows the raster.
+- **Far coast.** Within 64 m of the sea the height of a far node is its distance to the coast in the 8 m raster, so squares of any size cut the water where the shore really is. Water narrower than that is lost in the far city.
 - **Distance.** Surface textures fade into the 2 m colour picture as soon as a pixel covers more than half a metre.
 - **Weather** comes from `globals.wetness` and `globals.snow`: soil darkens, pavement shines, puddles stand on flat pavement, snow lies on flat ground first.
 - **Sea.** Below y = 0 the ground turns dark and green; the `water` module draws the surface.
