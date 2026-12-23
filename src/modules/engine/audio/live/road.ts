@@ -58,15 +58,15 @@ export const roll: LiveFactory = (ctx, output) => {
   const update = (): void => {
     const s = ROLLING[surface], v = Math.abs(speed), x = clamp(v / 30, 0, 2);
     // Tyre noise grows with about the third power of the speed (30 dB per decade).
-    rig.glide(master.gain, 1.5 * x ** 1.25 * clamp(v / 0.6, 0, 1), 0.08);
-    rig.glide(rumble.gain, 2.2 * s.rumble, 0.1);
+    rig.glide(master.gain, 0.42 * x ** 1.25 * clamp(v / 0.6, 0, 1), 0.08);
+    rig.glide(rumble.gain, 1.3 * s.rumble, 0.1);
     rig.glide(hum.gain, 1.9 * s.hum, 0.1);
     rig.glide(humBand.frequency, s.humHz * (0.75 + 0.35 * Math.min(x, 1.5)), 0.1);
-    rig.glide(bumpDepth.gain, 3 * s.bumps, 0.1);
+    rig.glide(bumpDepth.gain, 7 * s.bumps, 0.1);
     rig.tune(stone, clamp((v / s.stone) * STONE, 0.001, 6), 0.08);
     rig.glide(grit.gain, 4 * s.grit, 0.1);
     rig.tune(pebbles, 0.55 + 0.6 * Math.min(x, 1.5), 0.1);
-    rig.glide(wet.gain, LOOSE.has(surface) ? 0 : 0.35 * soaked, 0.2);
+    rig.glide(wet.gain, LOOSE.has(surface) ? 0 : 0.5 * soaked, 0.2);
   };
   update();
   return rig.voice((name, value) => {
@@ -81,7 +81,7 @@ export const roll: LiveFactory = (ctx, output) => {
 /** Rubber that sticks and slips about 700 times a second; on loose ground only the spray of stones. */
 export const skid: LiveFactory = (ctx, output) => {
   const rig = new Rig(ctx, output), squeal = rig.gain(0);
-  const body = rig.filter('peaking', 1450, 2, rig.filter('lowpass', 4200, 0.7, squeal), 7), mix = rig.gain(0.16, body);
+  const body = rig.filter('peaking', 1450, 2, rig.filter('lowpass', 4200, 0.7, squeal), 7), mix = rig.gain(0.13, body);
   const a = rig.osc('sawtooth', 700, mix), b = rig.osc('sawtooth', 890, rig.gain(0.7, mix)), c = rig.osc('triangle', 1330, rig.gain(0.5, mix));
   // Slow noise bends every oscillator a little, otherwise it would be an organ.
   for (const s of [a, b, c]) rig.noise('white', rig.filter('lowpass', 14, 0.7, rig.gain(1500, s.node.frequency)), s.base / 2000);
@@ -95,8 +95,8 @@ export const skid: LiveFactory = (ctx, output) => {
     rig.tune(b, 782 + 230 * slip, 0.08);
     rig.tune(c, 1180 + 330 * slip, 0.08);
     rig.glide(squeal.gain, soft ? 0 : clamp(slip * 1.6 - 0.25, 0, 1), 0.05);
-    rig.glide(scrub.gain, (soft ? 0.5 : 0.9) * slip, 0.05);
-    rig.glide(loose.gain, soft ? 2.6 * slip : 0, 0.05);
+    rig.glide(scrub.gain, (soft ? 0.6 : 0.3) * slip, 0.05);
+    rig.glide(loose.gain, soft ? 1.1 * slip : 0, 0.05);
   };
   update();
   return rig.voice((name, value) => {
@@ -116,10 +116,10 @@ export const windSpeed: LiveFactory = (ctx, output) => {
   let speed = 0;
   const update = (): void => {
     const x = clamp(speed / 55, 0, 1.6);
-    rig.glide(low.gain, 1.5 * x ** 1.7, 0.12);
-    rig.glide(mid.gain, 1.6 * x ** 2.2, 0.12);
+    rig.glide(low.gain, 0.45 * x ** 1.7, 0.12);
+    rig.glide(mid.gain, 0.5 * x ** 2.2, 0.12);
     rig.glide(band.frequency, 320 + 900 * x, 0.12);
-    rig.glide(whistle.gain, 0.35 * x ** 3, 0.12);
+    rig.glide(whistle.gain, 0.12 * x ** 3, 0.12);
     rig.glide(narrow.frequency, 1050 + 900 * x, 0.12);
   };
   update();
@@ -141,7 +141,7 @@ export const scrape: LiveFactory = (ctx, output) => {
     const x = clamp(speed / 20, 0, 1.3);
     rig.tune(teeth, 0.25 + 1.5 * x, 0.05);
     modes.forEach((m, i) => rig.glide(m.frequency, [610, 1430, 2380, 3720, 5600][i]! * (0.85 + 0.25 * x), 0.05));
-    rig.glide(master.gain, x ** 0.6, 0.04);
+    rig.glide(master.gain, 0.7 * x ** 0.6, 0.04);
   };
   update();
   return rig.voice((name, value) => {

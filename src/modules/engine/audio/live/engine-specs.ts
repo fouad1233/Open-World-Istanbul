@@ -19,6 +19,8 @@ export interface EngineSpec {
   drive: number;
   /** Whistles and gears that turn with the crank: `[revolutions per crank turn, gain]`. */
   whine?: ReadonlyArray<readonly [number, number]>;
+  /** Lowest frequency in Hz that is kept; below it a loudspeaker only shakes. Default 55. */
+  floor?: number;
   /** Differences between firings and cycles: old single 0.2, racing engine 0.02. */
   rough: number;
 }

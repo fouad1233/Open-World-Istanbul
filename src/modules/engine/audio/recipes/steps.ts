@@ -21,10 +21,10 @@ function crunch(s: Sketch, at: number, len: number, count: number, hz: [number, 
 /** Rubber sole on something hard. */
 function hard(s: Sketch, o: { thump: number; click: FilterSpec; clickGain: number; ring?: number; grit: number }): void {
   roll(s, (at, k) => {
-    s.modes({ at, hz: [o.thump * s.rng.range(0.92, 1.08), o.thump * 1.9], decay: 0.055, gain: 0.55 * k });
-    s.noise({ at, len: 0.05, env: strike(0.0008, 0.035), filters: [o.click], gain: o.clickGain * k });
-    s.noise({ at, len: 0.09, env: strike(0.004, 0.08), filters: [['band', 480 * s.rng.range(0.85, 1.2), 1.1]], gain: 0.8 * k });
-    if (o.ring) s.modes({ at, hz: [o.ring, o.ring * 1.62, o.ring * 2.31].map((f) => f * s.rng.range(0.96, 1.05)), decay: 0.04, gain: 0.12 * k });
+    s.modes({ at, hz: [o.thump * s.rng.range(0.92, 1.08), o.thump * 1.9], decay: 0.05, gain: 0.3 * k });
+    s.noise({ at, len: 0.05, env: strike(0.0008, 0.035), filters: [o.click], gain: 1.7 * o.clickGain * k });
+    s.noise({ at, len: 0.09, env: strike(0.004, 0.08), filters: [['band', 480 * s.rng.range(0.85, 1.2), 1.1]], gain: 1.3 * k });
+    if (o.ring) s.modes({ at, hz: [o.ring, o.ring * 1.62, o.ring * 2.31].map((f) => f * s.rng.range(0.96, 1.05)), decay: 0.04, gain: 0.2 * k });
   });
   crunch(s, 0.01, 0.12, Math.round(8 * o.grit), [2200, 6500], 0.16 * o.grit);
 }
@@ -50,8 +50,8 @@ export const steps: RecipeBook = {
   }),
   'step.dirt': step(-32, 0.32, (s) => {
     roll(s, (at, k) => {
-      s.noise({ at, len: 0.12, env: strike(0.005, 0.1), filters: [['band', 700, 0.7]], gain: 0.9 * k });
-      s.modes({ at, hz: [76, 131], decay: 0.06, gain: 0.45 * k });
+      s.noise({ at, len: 0.12, env: strike(0.005, 0.1), filters: [['band', 700, 0.7]], gain: 1.5 * k });
+      s.modes({ at, hz: [76, 131], decay: 0.06, gain: 0.25 * k });
     });
     crunch(s, 0.008, 0.18, 14, [1200, 4200], 0.2);
   }),

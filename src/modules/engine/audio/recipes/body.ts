@@ -13,22 +13,22 @@ export const body: RecipeBook = {
   } },
   'body.land': { seconds: 0.5, level: -26, variants: 3, draw(s) {
     s.modes({ hz: [64, 97, 151], decay: 0.13, gain: 1 });
-    s.noise({ len: 0.16, env: strike(0.002, 0.13), filters: [['band', 520, 0.6]], gain: 1.4 });
+    s.noise({ len: 0.16, env: strike(0.002, 0.13), filters: [['band', 520, 0.6]], gain: 3 });
     s.noise({ at: s.rng.range(0.03, 0.05), len: 0.1, env: strike(0.002, 0.07), filters: [['band', 1600, 0.7]], gain: 0.6 });
     s.noise({ at: 0.08, len: 0.3, env: strike(0.06, 0.25), filters: [['band', 2500, 0.6]], gain: 0.16 });
   } },
   'body.fall': { seconds: 0.8, level: -22, variants: 2, draw(s) {
     for (const [at, k] of [[0, 1], [0.11, 0.7], [0.27, 0.35]] as const) {
       s.modes({ at, hz: [58, 83, 134], decay: 0.16, gain: k });
-      s.noise({ at, len: 0.2, env: strike(0.003, 0.15), filters: [['band', 430, 0.6]], gain: 1.5 * k });
+      s.noise({ at, len: 0.2, env: strike(0.003, 0.15), filters: [['band', 430, 0.6]], gain: 3.5 * k });
     }
     s.noise({ at: 0.05, len: 0.6, env: strike(0.1, 0.5), filters: [['band', 2200, 0.6]], gain: 0.2 });
   } },
   'body.punch': { seconds: 0.3, level: -20, variants: 4, draw(s) {
     const f = s.rng.range(0.9, 1.12);
     s.tone({ len: 0.12, hz: (t) => (150 - 700 * t) * f, env: strike(0.001, 0.1), gain: 0.9 });
-    s.noise({ len: 0.06, env: strike(0.0006, 0.045), filters: [['band', 1250 * f, 0.9]], gain: 1.3 });
-    s.noise({ len: 0.14, env: strike(0.003, 0.11), filters: [['band', 380 * f, 0.8]], gain: 1.2 });
+    s.noise({ len: 0.06, env: strike(0.0006, 0.045), filters: [['band', 1250 * f, 0.9]], gain: 3.2 });
+    s.noise({ len: 0.14, env: strike(0.003, 0.11), filters: [['band', 380 * f, 0.8]], gain: 3 });
   } },
   // The cavity closes about 0.15 s after the impact: the deep "gulp" comes late.
   'body.splash': { seconds: 1.8, level: -16, variants: 2, draw(s) {

@@ -29,7 +29,7 @@ export function crankLoop(spec: EngineSpec, sampleRate: number, seed: string): C
       const at = c * cycleSamples + degrees * perDegree + 1;
       const amp = spec.strength[k]! * (1 + spec.rough * rng.range(-1.4, 1.4)), w = spec.width * perDegree * (1 + spec.rough * rng.range(-0.5, 0.5));
       const bump = (scale: number) => (x: number): number => (x / scale) * Math.exp(1 - x / scale);
-      const a = bump(w * 0.24), b = bump(w * 0.075);
+      const a = bump(w * 0.15), b = bump(w * 0.045);
       add(soft, at, w * 4, (x) => amp * a(x));
       add(hard, at, w * 1.2, (x) => amp * b(x));
       // The wave comes back from the open end of the pipe with the opposite sign.
@@ -39,6 +39,9 @@ export function crankLoop(spec: EngineSpec, sampleRate: number, seed: string): C
       degrees += gap;
     });
   }
+  // Under load the ear hears the edges of the pulses, not their mean: tilt the hard ones towards the high orders.
+  const firing = (sampleRate * spec.gaps.length) / cycleSamples;
+  filter(hard, sampleRate, [['high', 2.5 * firing, 0.5]], true);
   for (const d of [soft, hard]) {
     filter(d, sampleRate, [['low', Math.min(10000, sampleRate * 0.22)]], true);
     const mean = d.reduce((x, y) => x + y, 0) / n;

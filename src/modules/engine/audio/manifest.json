@@ -1,0 +1,13 @@
+{
+  "id": "audio",
+  "layer": "engine",
+  "title": { "tr": "Ses", "en": "Sound" },
+  "summary": "Synthesises every sound of the game in code, places it in space and mixes it: engines, weather, steps, crashes, animals, interface.",
+  "provides": ["audio"],
+  "optional": ["jobs", "render", "camera", "world", "roads", "water", "environment", "interiors", "player", "vehicles"],
+  "listens": [
+    "settings:changed", "game:paused", "player:footstep", "player:damaged", "player:died", "vehicle:crash", "vehicle:exploded", "vehicle:entered", "vehicle:left",
+    "vehicle:despawned", "economy:changed", "collectible:found", "mission:ended", "wanted:changed", "cheat:used", "ui:title"
+  ],
+  "order": 60
+}

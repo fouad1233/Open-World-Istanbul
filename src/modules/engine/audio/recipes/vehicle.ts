@@ -26,7 +26,7 @@ const thud = (s: Sketch, at: number, hz: number, decay: number, gain: number): v
 function door(s: Sketch, o: { body: number; decay: number; latch: number; rattle: number }): void {
   s.noise({ len: 0.05, env: strike(0.012, 0.035), filters: [['band', 900, 0.8]], gain: 0.25 });
   s.modes({ at: 0.035, hz: [o.body, o.body * 1.6, o.body * 2.35, o.body * 3.6], amps: [1, 0.7, 0.45, 0.25], decay: o.decay, gain: 1 });
-  s.noise({ at: 0.035, len: 0.09, env: strike(0.0012, 0.07), filters: [['band', 420, 0.7]], gain: 1 });
+  s.noise({ at: 0.035, len: 0.09, env: strike(0.0012, 0.07), filters: [['band', 420, 0.7]], gain: 3 });
   for (const dt of [0.03, 0.052]) s.modes({ at: dt, hz: [o.latch, o.latch * 1.52, o.latch * 2.2], decay: 0.03, gain: 0.3 });
   for (let i = 0; i < o.rattle; i++) s.modes({ at: 0.06 + s.rng.next() * 0.14, hz: [s.rng.range(900, 2600)], decay: 0.03, gain: 0.08 });
 }

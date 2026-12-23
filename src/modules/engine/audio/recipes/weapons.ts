@@ -72,7 +72,7 @@ export const weapons: RecipeBook = {
   } },
   'impact.wood': { seconds: 0.35, level: -21, variants: 3, draw(s) {
     s.modes({ hz: [235, 420, 690, 1130].map((f) => f * s.rng.range(0.9, 1.12)), decay: 0.09, gain: 1 });
-    s.noise({ len: 0.05, env: strike(0.0004, 0.035), filters: [['band', 1700, 0.7]], gain: 1 });
+    s.noise({ len: 0.05, env: strike(0.0004, 0.035), filters: [['band', 1700, 0.7]], gain: 2.4 });
   } },
   'impact.dirt': { seconds: 0.35, level: -24, variants: 3, draw(s) {
     s.noise({ len: 0.14, env: strike(0.002, 0.11), filters: [['band', 480, 0.6]], gain: 1.4 });
@@ -85,7 +85,7 @@ export const weapons: RecipeBook = {
   } },
   'impact.body': { seconds: 0.25, level: -24, variants: 3, draw(s) {
     s.tone({ len: 0.1, hz: (t) => 170 - 700 * t, env: strike(0.001, 0.08), gain: 1 });
-    s.noise({ len: 0.08, env: strike(0.001, 0.06), filters: [['band', 750, 0.8]], gain: 1.2 });
+    s.noise({ len: 0.08, env: strike(0.001, 0.06), filters: [['band', 750, 0.8]], gain: 3.5 });
   } },
 };
 

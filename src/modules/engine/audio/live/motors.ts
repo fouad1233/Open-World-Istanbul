@@ -9,12 +9,12 @@ const HUM_BELOW = 6;
 
 /** Motor orders sing with the speed; the inverter adds a faint fixed tone under load. */
 export const electric: LiveFactory = (ctx, output) => {
-  const rig = new Rig(ctx, output), body = rig.filter('peaking', 1900, 0.8, rig.out, 5);
+  const rig = new Rig(ctx, output), master = rig.gain(0.15), body = rig.filter('peaking', 1900, 0.8, master, 5);
   const tones = [[8, 0.5], [12, 0.16], [24, 0.4], [48, 0.12]].map(([order, amp]) => {
     const level = rig.gain(0, body);
     return { order: order!, amp: amp!, level, osc: rig.osc('sine', 40, level) };
   });
-  const inverter = rig.gain(0), hum = rig.gain(0, rig.filter('lowpass', 900, 0.5)), air = rig.gain(0, rig.filter('bandpass', 2400, 0.8));
+  const inverter = rig.gain(0, master), hum = rig.gain(0, rig.filter('lowpass', 900, 0.5, master)), air = rig.gain(0, rig.filter('bandpass', 2400, 0.8, master));
   rig.osc('sine', 9800, inverter);
   const chord = [233, 349.6, 466.5].map((hz) => ({ hz, osc: rig.osc('triangle', hz, hum) }));
   rig.noise('pink', air);
@@ -54,13 +54,13 @@ export const jet: LiveFactory = (ctx, output) => {
   const update = (): void => {
     const n = clamp(rpm / 10000, 0, 1.1);
     rig.glide(roarFilter.frequency, 160 + 2600 * n * n + 1500 * load * n, 0.2);
-    rig.glide(roar.gain, 1.1 * n * n * (0.6 + 0.9 * load), 0.2);
-    rig.glide(hiss.gain, 0.3 * n ** 1.5, 0.2);
+    rig.glide(roar.gain, 0.28 * n * n * (0.6 + 0.9 * load), 0.2);
+    rig.glide(hiss.gain, 0.22 * n ** 1.5, 0.2);
     rig.tune(fanTone, 60 + 3100 * n, 0.2);
     rig.tune(fan2, 90 + 5230 * n, 0.2);
-    rig.glide(fan.gain, 0.055 * clamp(n * 3, 0, 1) * (1 - 0.35 * n), 0.2);
+    rig.glide(fan.gain, 0.045 * clamp(n * 3, 0, 1) * (1 + 0.5 * n), 0.2);
     rig.tune(buzzTone, 20 + 135 * n, 0.2);
-    rig.glide(buzz.gain, 0.3 * clamp((n - 0.72) * 4, 0, 1) * load, 0.2);
+    rig.glide(buzz.gain, 0.35 * clamp((n - 0.72) * 4, 0, 1) * load, 0.2);
   };
   update();
   return rig.voice((name, v) => {
@@ -94,7 +94,7 @@ function bladeLoop(ctx: BaseAudioContext): AudioBuffer {
 export const rotor: LiveFactory = (ctx, output) => {
   const rig = new Rig(ctx, output), split = rig.splitter(2);
   const master = rig.gain(0), low = rig.gain(1.5, rig.drive(0.6, rig.filter('peaking', 78, 1.2, master, 8)));
-  const chop = rig.gain(0, rig.gain(0.9, master)), wash = rig.gain(0.18, rig.filter('lowpass', 1400, 0.5, master));
+  const chop = rig.gain(0, rig.gain(2, master)), wash = rig.gain(0.18, rig.filter('lowpass', 1400, 0.5, master));
   split.connect(low, 0);
   split.connect(chop.gain, 1);
   rig.noise('pink', rig.filter('bandpass', 620, 0.6, chop));
@@ -109,8 +109,8 @@ export const rotor: LiveFactory = (ctx, output) => {
     rig.tune(tail, Math.max(1, (rpm * 12) / 60), 0.15);
     rig.tune(t1, 300 + 4100 * n, 0.15);
     rig.tune(t2, 420 + 6900 * n, 0.15);
-    rig.glide(turbine.gain, 0.03 * clamp(n * 2, 0, 1), 0.15);
-    rig.glide(master.gain, n * n * fromDb(-5 + 5 * load), 0.15);
+    rig.glide(turbine.gain, 0.07 * clamp(n * 2, 0, 1), 0.15);
+    rig.glide(master.gain, n * n * fromDb(-15 + 5 * load), 0.15);
   };
   update();
   return rig.voice((name, v) => {

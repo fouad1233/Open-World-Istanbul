@@ -1,4 +1,5 @@
 import type { SynthFactory } from '@contracts';
+import { filter } from '../dsp/biquad.ts';
 import { SeededRng } from '@core/math/rng.ts';
 
 export type Voice = ReturnType<SynthFactory>;
@@ -35,6 +36,8 @@ export function noiseBuffer(ctx: BaseAudioContext, colour: 'white' | 'pink'): Au
         d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.3;
       }
     }
+    // What pink noise has below 30 Hz only moves the membrane and leaves an offset.
+    filter(d, ctx.sampleRate, [['high', 30]], true);
     return b;
   });
 }
