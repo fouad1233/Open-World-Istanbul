@@ -1,0 +1,16 @@
+{
+  "id": "focal-hatch",
+  "make": "Fordan",
+  "model": "Fokal 1.5",
+  "kind": "car",
+  "class": "hatchback",
+  "description": {
+    "tr": "Virajı sever, ikinci elde kapışılır. Sahibi “yol tutuşu başka” demeden anahtarı vermez.",
+    "en": "Loves a bend and sells fast second hand. The owner will tell you about the handling before handing over the key."
+  },
+  "price": 1380000,
+  "traffic": 1.3,
+  "colors": ["#1d4f91", "#e8e8e6", "#e8e8e6", "#9a9fa5", "#4a4e55", "#141619", "#8d1b20"],
+  "dimensions": { "length": 4.36, "width": 1.82, "height": 1.47 },
+  "tags": ["city"]
+}
