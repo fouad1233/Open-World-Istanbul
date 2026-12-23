@@ -20,7 +20,7 @@ interface RailSpec {
 const RAIL: Record<'tram' | 'metro' | 'train', RailSpec> = {
   tram: { length: 18, axles: [0, 1.8, 7.4, 9.2], rumble: 210, ring: 1150, clack: 0.5, step: 3.6, pitch: [270, 760], traction: 0.24, hum: 0.05, level: 0.36 },
   metro: { length: 22, axles: [0, 2.2, 13.2, 15.4], rumble: 130, ring: 820, clack: 0.6, step: 5.2, pitch: [190, 640], traction: 0.24, hum: 0.06, level: 0.34 },
-  train: { length: 25, axles: [0, 2.5, 17.5, 20], rumble: 95, ring: 640, clack: 1, step: 8, pitch: [120, 420], traction: 0.16, hum: 0.05, level: 0.38 },
+  train: { length: 25, axles: [0, 2.5, 17.5, 20], rumble: 95, ring: 640, clack: 0.6, step: 8, pitch: [120, 420], traction: 0.16, hum: 0.05, level: 0.28 },
 };
 
 /** Envelope of wheels over a rail joint; one metre of track = one hundredth of a second at rate 1. */
