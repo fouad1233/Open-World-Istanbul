@@ -16,7 +16,7 @@ export interface TextOptions extends PrimitiveOptions {
 
 /** Width of a line in metres, for boards and frames around it. */
 export function textWidth(text: string, size: number, opts: Pick<TextOptions, 'weight' | 'spacing'> = {}): number {
-  const { weight = 0.16, spacing = 0.12 } = opts;
+  const { weight = 0.14, spacing = 0.12 } = opts;
   let x = 0;
   for (const ch of text) x += (ch === ' ' ? 0.32 : (glyph(ch, 1)?.width ?? 0.5) * (1 - weight) + weight) + spacing;
   return Math.max(0, x - spacing) * size;
@@ -27,7 +27,7 @@ export function relief(p: Pen, text: string, size: number, opts: TextOptions = {
   p.need('size', size);
   // From 150 m letters below half a metre are dust; `sign` paints them instead.
   if (p.lod === 2 || (p.lod === 1 && size < 0.5)) return;
-  const { weight = 0.16, spacing = 0.12, depth = size * 0.12, align = 'center' } = opts;
+  const { weight = 0.14, spacing = 0.12, depth = size * 0.12, align = 'center' } = opts;
   const total = textWidth(text, size, opts);
   // The reader stands in front, so a line runs from +x to -x.
   const start = align === 'left' ? 0 : align === 'right' ? total : total / 2;
@@ -42,7 +42,7 @@ export function relief(p: Pen, text: string, size: number, opts: TextOptions = {
       const g = glyph(ch, p.lod === 0 ? 4 : 2);
       if (!g) missing.push(ch);
       for (const stroke of g?.strokes ?? []) {
-        const { left, right } = edges(stroke, weight);
+        const { left, right } = edges(stroke, weight / (1 - weight));
         const place = ([x, y]: Vec2): Vec2 => [start - (pen + weight / 2 + x * (1 - weight)) * size, (weight / 2 + y * (1 - weight)) * size];
         ribbon(p, left.map(place), right.map(place), depth, stroke.closed);
       }

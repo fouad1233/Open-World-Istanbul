@@ -53,23 +53,26 @@ const DRAW: Record<Greeble, (p: Pen, variant: number) => void> = {
   solar: (p) => {
     p.setMaterial('steel');
     at(p, 0, 1.25, 0.72, () => turned(p, [0, 0, HALF_PI], () => cylinder(p, 0.26, 1.7, { y: -0.85, segments: 20 })));
-    p.setMaterial('window');
-    quadOf(p, 0.95, 0.22, -0.78, -0.95, 0.22, -0.78, -0.95, 1.12, 0.52, 0.95, 1.12, 0.52);
-    p.setMaterial('steel');
-    quadOf(p, -0.95, 0.18, -0.76, 0.95, 0.18, -0.76, 0.95, 1.08, 0.54, -0.95, 1.08, 0.54);
+    const length = Math.hypot(0.9, 1.3);
+    at(p, 0, 0.22, -0.78, () => turned(p, [Math.atan2(1.3, 0.9), 0, 0], () => {
+      box(p, 1.9, length, 0.05, { z: 0.025, skip: 'f' });
+      p.setMaterial('window');
+      quadOf(p, 0.95, 0, 0, -0.95, 0, 0, -0.95, length, 0, 0.95, length, 0);
+      p.setMaterial('steel');
+      if (p.lod === 0) lattice(p, 1.94, length, { pattern: 'vertical', step: 0.97, bar: 0.05, depth: 0.05, border: 0.05 });
+    }));
     if (p.lod > 0) return;
-    at(p, 0, 0.22, -0.78, () => turned(p, [Math.atan2(1.3, 0.9), 0, 0], () => lattice(p, 1.94, Math.hypot(0.9, 1.3), { pattern: 'vertical', step: 0.97, bar: 0.05, depth: 0.05, border: 0.05 })));
     p.setMaterial('metal-painted');
     for (const x of [-0.75, 0.75]) {
       tube(p, [[x, 0, 0.85], [x, 1.05, 0.72]], 0.02, { segments: 4 });
-      tube(p, [[x, 0, -0.78], [x, 0.22, -0.78], [x, 1.05, 0.5], [x, 1.02, 0.72]], 0.02, { segments: 4 });
-      tube(p, [[x, 0.02, -0.78], [x, 0.02, 0.85]], 0.02, { segments: 4 });
+      tube(p, [[x, 0, -0.7], [x, 0.16, -0.7], [x, 1.02, 0.52], [x, 1.02, 0.72]], 0.02, { segments: 4 });
+      tube(p, [[x, 0.02, -0.7], [x, 0.02, 0.85]], 0.02, { segments: 4 });
     }
   },
   dish: (p) => {
     p.setMaterial('metal-painted', '#b9bdc0');
     if (p.lod === 0) {
-      tube(p, [[0, 0, 0.12], [0, 0.55, 0.12]], 0.022, { segments: 6 });
+      tube(p, [[0, 0, 0.12], [0, 0.66, 0.12], [0, 0.72, 0.02]], 0.022, { segments: 6 });
       box(p, 0.3, 0.02, 0.3, { z: 0.12 });
     }
     at(p, 0, 0.72, 0, () => turned(p, [-HALF_PI + 0.7, 0, 0], () => {
@@ -108,6 +111,7 @@ const DRAW: Record<Greeble, (p: Pen, variant: number) => void> = {
     at(p, 0, 2.25, 0, () => {
       tube(p, [[0, 0, -0.7], [0, 0, 0.45]], 0.01, { segments: 4 });
       for (let k = 0; k < 9; k++) box(p, 0.24 + k * 0.035, 0.006, 0.006, { z: -0.66 + k * 0.13, y: 0.008 });
+      box(p, 0.02, 0.25, 0.006, { y: -0.12, z: 0.44 });
       for (const y of [-0.12, 0.12]) box(p, 0.5, 0.006, 0.12, { y, z: 0.44 });
     });
   },

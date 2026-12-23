@@ -24,7 +24,14 @@ type Frame = Exclude<Parameters<ModelBuilderApi['at']>[0], number>;
 export interface ModelBuilderOptions {
   lod?: Lod;
   seed?: string | number;
+  /** Triangles this model may have at this level; without it, those of a landmark. */
+  budget?: number;
 }
+
+/** What a landmark may cost at each level (AGENTS.md, section 7). */
+const BUDGET = [120_000, 15_000, 1_500] as const;
+/** Enough to learn from; a mistake in a loop would repeat itself thousands of times. */
+const MAX_WARNINGS = 60;
 
 /** The modelling language: a thin, chainable face over the shape functions of this folder. See README.md. */
 export class ModelBuilder implements ModelBuilderApi {
@@ -33,9 +40,15 @@ export class ModelBuilder implements ModelBuilderApi {
   /** Likely mistakes, each with the call that made it. */
   readonly warnings: string[] = [];
   readonly #pen: Pen;
+  readonly #budget: number;
+  /** Triangles drawn by each call itself, without the calls inside of it. */
+  readonly #spent = new Map<string, number>();
+  #inner = 0;
+  #largest = { triangles: 2000, call: '' };
 
   constructor(opts: ModelBuilderOptions = {}) {
     this.lod = opts.lod ?? 0;
+    this.#budget = opts.budget ?? BUDGET[this.lod];
     this.detail = this.lod === 0;
     this.#pen = new Pen(this.lod, opts.seed ?? 'model');
   }
@@ -47,12 +60,17 @@ export class ModelBuilder implements ModelBuilderApi {
       const plain: unknown = Object.getOwnPropertyDescriptor(prototype, name)!.value;
       if (name === 'constructor' || typeof plain !== 'function') continue;
       const call = function (this: ModelBuilder, ...args: unknown[]): unknown {
-        const { doubts } = this.#pen;
+        const pen = this.#pen, { doubts } = pen, before = pen.triangles + pen.copied, outside = this.#inner;
+        this.#inner = 0;
         try {
           const result: unknown = plain.apply(this, args);
+          const all = pen.triangles + pen.copied - before, own = all - this.#inner;
+          this.#inner = outside + all;
+          if (own) this.#spent.set(name, (this.#spent.get(name) ?? 0) + own);
+          if (own > this.#largest.triangles) this.#largest = { triangles: own, call: `${describeCall(name, args)}${callSite()}` };
           if (doubts.length) {
             const where = `${describeCall(name, args)}${callSite()}`;
-            for (const text of doubts.splice(0)) this.warnings.push(`${where}: ${text}`);
+            for (const text of doubts.splice(0)) if (this.warnings.length < MAX_WARNINGS) this.warnings.push(`${where}: ${text}`);
           }
           return result;
         } catch (e) {
@@ -342,13 +360,24 @@ export class ModelBuilder implements ModelBuilderApi {
   }
 
   finish(): ModelData {
-    return structure.finish(this.#pen);
+    const data = structure.finish(this.#pen);
+    if (data.triangles > this.#budget) this.warnings.push(this.#overspent(data.triangles));
+    if (this.warnings.length) data.warnings = this.warnings;
+    return data;
+  }
+
+  #overspent(triangles: number): string {
+    const top = [...this.#spent].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name, n]) => `${name} ${Math.round((n / triangles) * 100)}%`).join(', ');
+    const { call, triangles: most } = this.#largest;
+    return `${triangles} triangles at LOD ${this.lod}, the budget is ${this.#budget}. Most went to ${top}.${call ? ` Largest single call: ${call} with ${most}.` : ''} Use fewer segments, instances for copies, and "if (b.detail)" for what only shows from near`;
   }
 }
 
-/** Runs a builder function and returns the finished data. */
+/** Runs a builder function and returns the finished data. While developing, the first warnings go to the console. */
 export function buildModel(fn: (b: ModelBuilder) => void, opts: ModelBuilderOptions = {}): ModelData {
   const b = new ModelBuilder(opts);
   fn(b);
-  return b.finish();
+  const data = b.finish();
+  if (data.warnings && import.meta.env?.DEV) console.warn(`Model "${opts.seed ?? fn.name}":\n  ${data.warnings.slice(0, 5).join('\n  ')}${data.warnings.length > 5 ? `\n  and ${data.warnings.length - 5} more` : ''}`);
+  return data;
 }

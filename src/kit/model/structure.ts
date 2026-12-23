@@ -40,7 +40,9 @@ export function instances(p: Pen, placements: readonly Placement[], fn: () => vo
   }
   const marks = [p.colliders.length, p.lights.length, p.anchors.length, p.signs.length] as const;
   const part: NodeDraft = { name: `${p.node.name}#${p.groups.length}`, parent: p.node.name, position: [0, 0, 0], rotation: [0, 0, 0], meshes: new Map() };
+  const before = p.triangles + p.copied;
   elsewhere(p, part, identity(), identity(), fn);
+  p.copied += (p.triangles + p.copied - before) * (placements.length - 1);
   const colliders = p.colliders.splice(marks[0]), lights = p.lights.splice(marks[1]), anchors = p.anchors.splice(marks[2]), signs = p.signs.splice(marks[3]);
   const matrices: number[] = [];
   for (const t of placements) {

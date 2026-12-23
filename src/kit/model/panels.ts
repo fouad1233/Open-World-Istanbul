@@ -69,8 +69,10 @@ export function lattice(p: Pen, w: number, h: number, opts: LatticeOptions & { x
   p.need('step', step[0], 'step', step[1], 'bar', bar);
   if ((w / step[0]) * (h / step[1]) > 20000) p.doubt(`a step of ${raw[0]} m gives thousands of bars; is it in metres?`);
   const outline = openingOutline(w, h, opts.shape, far ? 6 : 12);
+  // Bars end under the border, so their square ends do not show outside of a curve.
+  const field = border > 0 ? inset(outline, border / 2) : outline;
   p.placed(opts, () => {
-    for (const [a, b] of lines(pattern, w, h, step)) for (const [q, r] of within(outline, a, b)) slat(p, q, r, width, depth, far);
+    for (const [a, b] of lines(pattern, w, h, step)) for (const [q, r] of within(field, a, b)) slat(p, q, r, width, depth, far);
     if (border <= 0) return;
     const inner = inset(outline, border);
     const s = p.soup.start();

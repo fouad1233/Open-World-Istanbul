@@ -54,7 +54,11 @@ export function warp(p: Pen, spec: WarpSpec | Warp, fn: () => void, step?: numbe
   const sub = record(p, fn);
   const box = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
   for (const { buf } of sub.meshes) buf.expand(box, identity());
-  if (!Number.isFinite(box[0]!)) return;
+  if (!Number.isFinite(box[0]!)) {
+    // Collision or anchors alone: they tell the height.
+    box.fill(0);
+    for (const c of sub.colliders) if ('center' in c) box[4] = Math.max(box[4]!, c.center[1] + (c.shape === 'box' ? c.halfExtents[1] : c.shape === 'cylinder' ? c.halfHeight : c.radius));
+  }
   const map = typeof spec === 'function' ? spec : warpOf(spec, Math.max(1e-6, box[4]!));
   // Flat faces can only follow a curve when they are cut into strips first.
   const strips: [number, number, number] = [0, 0, 0];

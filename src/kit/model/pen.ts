@@ -47,6 +47,8 @@ export class Pen {
   /** Doubts of the running call; the builder adds the name of the call. */
   readonly doubts: string[] = [];
   triangles = 0;
+  /** Triangles that instances add on top of the part itself. */
+  copied = 0;
 
   /** Current frame -> current node. */
   m: Mat = identity();

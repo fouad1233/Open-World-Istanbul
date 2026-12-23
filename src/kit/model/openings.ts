@@ -13,6 +13,16 @@ interface Depth {
 }
 
 const IDENTITY = [1, 1, 1] as const;
+
+/** Ground of carved wood: in the shade of its ribs and dark from old polish. */
+function ground(p: Pen, fn: () => void): void {
+  p.withState(() => {
+    const { material, rgb } = p.look();
+    p.setLook({ material, rgb: [Math.round(rgb[0] * 0.62), Math.round(rgb[1] * 0.62), Math.round(rgb[2] * 0.62)] });
+    p.setAo(0.6);
+    fn();
+  });
+}
 const at = (p: Pen, x: number, y: number, z: number, fn: () => void): void => p.inside(compose([x, y, z], [0, 0, 0], IDENTITY), fn);
 
 /** Flat ring between two outlines with its inner and, when asked, outer edge. */
@@ -30,10 +40,11 @@ function border(p: Pen, outer: readonly Vec2[], inner: readonly Vec2[], front: n
 }
 
 /** Raised surround, sill and hood on the wall face. */
-function dress(p: Pen, w: number, h: number, outline: readonly Vec2[], o: { surround: number; trim: string; sill?: boolean; hood?: WindowOptions['hood'] }): void {
+function dress(p: Pen, w: number, h: number, outline: readonly Vec2[], o: { surround: number; trim: string; sill?: boolean; hood?: WindowOptions['hood']; standing?: boolean }): void {
   p.setMaterial(o.trim);
   const s = o.surround;
-  if (s > 0) border(p, inset(outline, -s), outline, -0.05, 0, true);
+  // The surround of a door stands on the floor, that of a window goes all round.
+  if (s > 0) border(p, inset(outline, -s).map(([x, y]): Vec2 => [x, o.standing ? Math.max(0, y) : y]), outline, -0.05, 0, true);
   const wide = w + s * 2;
   if (o.sill) box(p, wide + 0.1, 0.07, 0.15, { y: -0.07, z: -0.055, bevel: 0.012 });
   if (o.hood === 'flat' || o.hood === 'pediment') {
@@ -130,7 +141,7 @@ export function doorUnit(p: Pen, w: number, h: number, opts: DoorOptions & Primi
     const outline = openingOutline(w, h, shape as OpeningShape, 12);
     // Plane of the leaves' outer face.
     const z = depth > 0 ? depth - 0.05 : -0.035;
-    dress(p, w, h, outline, { surround, trim: opts.trim ?? 'limestone-pale' });
+    dress(p, w, h, outline, { surround, trim: opts.trim ?? 'limestone-pale', standing: true });
     if (style === 'roller') {
       roller(p, w, h, z + 0.02, leaf);
       return;
@@ -150,7 +161,13 @@ export function doorUnit(p: Pen, w: number, h: number, opts: DoorOptions & Primi
       const solid = style === 'carved';
       p.withState(() => {
         p.setMaterial(solid ? leaf : 'window');
-        polygon(p, field.map(([x, y]) => [x, y, z + 0.02] as const).reverse());
+        const panel = (): void => polygon(p, field.map(([x, y]) => [x, y, z + 0.02] as const).reverse());
+        if (!solid) {
+          panel();
+          return;
+        }
+        ground(p, panel);
+        for (const d of [0.04, 0.14]) if (half > d + 0.3) border(p, inset(field, d), inset(field, d + 0.035), z - 0.012, z + 0.02, true);
       });
       box(p, w - f * 2, 0.06, 0.08, { y: top, z: z + 0.015, skip: 'lr' });
       const middle: Vec2 = [0, top + 0.03];
@@ -191,18 +208,21 @@ function doorLeaf(p: Pen, w: number, h: number, style: NonNullable<DoorOptions['
     }
   };
   if (style === 'panel' || style === 'carved') {
-    box(p, w, h, t, { x: c, z: t / 2 });
+    const slab = (): void => box(p, w, h, t, { x: c, z: t / 2 });
     if (style === 'carved') {
+      ground(p, slab);
+      for (const [y, rh] of [[0, 0.06], [0.22, 0.05], [0.72, 0.05], [0.94, 0.06]] as const) box(p, w, h * rh, 0.022, { x: c, y: h * y, z: -0.011, skip: 'k' });
       // Three fields of interlaced ribs between plain rails, as on the wooden leaves of old portals.
       const rows = [[0.06, 0.22], [0.27, 0.72], [0.77, 0.94]] as const;
       for (const [a, b] of rows) {
         const fh = h * (b - a), fw = w - stile * 1.4, step = Math.min(fw / Math.max(2, Math.round(fw / 0.17)), fh / 2);
-        at(p, c, h * a, -0.004, () => {
+        at(p, c, h * a, -0.008, () => {
           lattice(p, fw, fh, { pattern: 'diamond', step, bar: 0.02, depth: 0.03, border: 0.03 });
           lattice(p, fw, fh, { pattern: 'grid', step, bar: 0.012, depth: 0.018, border: 0 });
         });
       }
     } else {
+      slab();
       const fields = h > 1.6 ? [[0.05, 0.28], [0.33, 0.62], [0.67, 0.95]] : [[0.07, 0.93]];
       for (const [a, b] of fields as Array<[number, number]>) {
         const [y, fh, fw] = [h * a, h * (b - a), w - stile * 1.7];
