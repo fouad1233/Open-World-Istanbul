@@ -69,6 +69,6 @@ async function main(argv) {
 
 process.stdout.on('error', () => process.exit(0));
 main(process.argv.slice(2)).then(() => (process.exitCode = 0), (e) => {
-  console.error(e.code || !e.message || process.env.ATLAS_TRACE ? e : `atlas: ${e.message}`);
+  console.error(!e.message || process.env.ATLAS_TRACE ? e : `atlas: ${e.message}`);
   process.exitCode = 1;
 });

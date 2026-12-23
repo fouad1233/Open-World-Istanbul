@@ -1,8 +1,8 @@
 /** Districts, the plan of the 100 pieces, props and every content pack. Packs written in code are imported and asked, not parsed. */
-import { existsSync, readdirSync } from 'node:fs';
-import { registerHooks } from 'node:module';
+import { existsSync, globSync, readdirSync } from 'node:fs';
+import { createRequire, registerHooks } from 'node:module';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { fold, parseOsm, toXZ } from '../geo.mjs';
 import { ROOT, read, readJson } from '../paths.mjs';
 import { dropThings, thingWriter } from './things.mjs';
@@ -28,12 +28,28 @@ export function units() {
 
 const ALIAS = { '@contracts': 'src/contracts', '@core': 'src/core', '@kit': 'src/kit' };
 let hooked = false;
+
+/** `import.meta.glob` of Vite with `eager: true`: enough for packs that collect their own chapters. */
+globalThis.atlasGlob = (from) => (patterns, { import: pick } = {}) => {
+  const all = [patterns].flat(), dir = join(fileURLToPath(from), '..'), abs = (g) => (g.startsWith('/') ? join(ROOT, g) : join(dir, g)), require = createRequire(from);
+  const files = globSync(all.filter((g) => !g.startsWith('!')).map(abs), { exclude: all.filter((g) => g.startsWith('!')).map((g) => abs(g.slice(1))) }).sort();
+  return Object.fromEntries(files.map((f) => [f, pick ? require(f)[pick] : require(f)]));
+};
+
 /** Imports a TypeScript file of the game in Node; the path aliases are those of tsconfig.json. */
 function load(path) {
   if (!hooked) registerHooks({
     resolve(spec, context, next) {
       const a = Object.keys(ALIAS).find((k) => spec === k || spec.startsWith(`${k}/`));
       return next(a ? pathToFileURL(join(ROOT, ALIAS[a], spec === a ? 'index.ts' : spec.slice(a.length + 1))).href : spec, context);
+    },
+    load(url, context, next) {
+      const file = next(url, context);
+      if (url.includes('/src/content/') && file.source) {
+        const text = file.source.toString();
+        if (text.includes('import.meta.glob')) return { ...file, source: text.replaceAll('import.meta.glob', 'globalThis.atlasGlob(import.meta.url)') };
+      }
+      return file;
     },
   });
   hooked = true;
@@ -54,8 +70,10 @@ export async function extract(changed, before) {
         u.facts = JSON.stringify(Object.entries(all).map(([id, p]) => ({ id, about: p.about, file: fileOf(id), mass: p.mass, breaksAt: p.breaksAt, seats: p.spots?.length, tags: p.tags })));
       } else u.facts = JSON.stringify(await pack(u.key.slice(5)));
     } catch (e) {
-      u.error = String(e?.message ?? e).split('\n')[0].slice(0, 300);
-      u.facts = before(u.key) ?? null;
+      u.error = String(e?.message ?? e).split('\n')[0].replace(/ imported from .*/, '').slice(0, 300);
+      const [, , folder, id] = u.key.split('/');
+      // Never loaded before: at least its name can be found.
+      u.facts = before(u.key) ?? (id ? JSON.stringify({ kind: SINGULAR[folder] ?? folder, folder: u.key.slice(5), entries: folder === 'districts' ? [] : [{ id, name: id }] }) : null);
     }
   }
 }
