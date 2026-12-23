@@ -126,7 +126,8 @@ class WaterLighting extends LightingModel {
     const bare = px.foam.oneMinus().toConst();
     if (this.#open) {
       const shore = shared.horizon.skyline(px.from, px.ray, px.sigma.mul(0.9).add(0.01) as unknown as F).toConst();
-      sky.assign(sky.mul(shore.a.oneMinus()).add(shore.rgb.mul(px.light).mul(0.55 / Math.PI)));
+      // Three tenths of the picture of the shore is haze, which has the colour of the sky right above it.
+      sky.assign(sky.mul(shore.a.mul(0.7).oneMinus()).add(shore.rgb.mul(px.light).mul((0.7 * 0.55) / Math.PI)));
       reflectedLight.indirectSpecular.addAssign(shared.horizon.streaks(px.from, px.view, px.slope, px.sigma.max(0.035) as unknown as F, px.mirror).mul(bare));
     }
     reflectedLight.indirectSpecular.addAssign(sky.mul(px.mirror).mul(bare));
@@ -276,13 +277,14 @@ export class WaterMaterial extends NodeMaterial {
       // White horses: the tops of the waves break when the wind passes about 7 m/s.
       if (gains) {
         const usual = u.heights.mul(gains).length().toConst(), top = height.div(usual.mul(0.5).max(0.03));
-        const limit = mix(2.1, 0.85, u.whitecaps.mul(smoothstep(0.08, 0.45, usual)));
+        const limit = mix(2.1, 0.5, u.whitecaps.mul(smoothstep(0.08, 0.45, usual)));
         const broken = smoothstep(limit, limit.add(0.45), top.add(gust.sub(0.5).mul(0.9)).add(net.b.sub(0.5).mul(0.7))).mul(u.whitecaps.mul(3).clamp(0, 1));
-        // A crest is solid only where it has just broken; behind it the foam is a torn veil.
-        foam = max(foam, lather(mix(broken.mul(0.45), broken, smoothstep(0.55, 0.85, net.g)) as unknown as F, froth).mul(mix(0.45, 0.95, bubbles))) as unknown as F;
+        // A crest is solid only where it has just broken; behind it the foam is a torn veil. From afar the pattern is only its mean.
+        const solid = mix(smoothstep(0.55, 0.85, net.g), 0.75, smoothstep(40, 160, away)).toConst();
+        foam = max(foam, lather(mix(broken.mul(0.45), broken, solid) as unknown as F, froth).mul(mix(0.45, 0.95, bubbles))) as unknown as F;
       }
       // Scum gathers where threads of the current meet.
-      const scum = lather(smoothstep(0.80, 0.97, streak).mul(flowing).mul(0.5) as unknown as F, froth).mul(0.4);
+      const scum = lather(smoothstep(0.80, 0.97, streak).mul(flowing).mul(0.3) as unknown as F, froth).mul(0.55);
       foam = max(foam, scum) as unknown as F;
     }
     if (wake) foam = max(foam, lather(wake.foam, froth)) as unknown as F;
