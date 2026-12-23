@@ -1,16 +1,18 @@
-import type { CharacterArchetype, GameModule } from '@contracts';
+import type { CharacterArchetype, GameClock, GameModule } from '@contracts';
 import { loadPersonLayers } from '@kit/person/index.ts';
 import { Characters } from './service.ts';
 
 const found = import.meta.glob<CharacterArchetype>('../../../content/characters/*/index.ts', { eager: true, import: 'default' });
 
 let people: Characters;
+let time: GameClock;
 
 export default {
   // Menus and pauses keep showing everybody, standing still.
   runsWhilePaused: true,
 
   init(ctx) {
+    time = ctx.time;
     people = new Characters(ctx, new Map(Object.values(found).map((a) => [a.id, a])));
     ctx.services.provide('characters', people);
     const { debug } = ctx, { tables, picture, shapes } = people;
@@ -27,7 +29,7 @@ export default {
     await loadPersonLayers().catch((e: unknown) => ctx.log('characters').error('pictures of people', e));
   },
 
-  lateUpdate: (dt) => people.update(dt),
+  lateUpdate: (dt) => people.update(time.paused ? 0 : dt, dt),
 
   dispose() {
     people.dispose();

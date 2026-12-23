@@ -8,7 +8,7 @@ import { BodyMixer } from '@kit/person/mixer.ts';
 import { boneIndex } from '@kit/person/skeleton.ts';
 import { createPose } from '@kit/person/motion/index.ts';
 import { citizen } from '@kit/person/wardrobe.ts';
-import { actOf, carryOf, gaitAt, stepsOf, upperOf } from './acts.ts';
+import { actOf, bringsTo, carryOf, gaitAt, stepsOf, upperOf } from './acts.ts';
 import { BodyClass } from './body-class.ts';
 import { packClip } from './clip-rows.ts';
 import { GRIP_L, GRIP_R, PIECE, ROW, SPAN } from './format.ts';
@@ -123,6 +123,7 @@ describe('acts', () => {
     expect([0, 1.2, 3, 7].map((v) => gaitAt(plain, v))).toEqual(['idle', 'walk', 'run', 'sprint']);
     expect(upperOf('aim', 0, 'rifle')).toBe('aim.long');
     const stands = actOf('idle', {}, 0, plain);
+    expect([bringsTo(0, stands, 'phone.text'), bringsTo(1, stands, 'phone.text'), bringsTo(0, stands, null), bringsTo(1, actOf('play-saz', {}, 0, plain), null)]).toEqual(['phone', null, null, 'saz']);
     expect([carryOf(stands, 'tea'), carryOf(stands, 'umbrella'), carryOf(stands, 'shopping-bag'), carryOf(actOf('sit-tea', {}, 0, plain), 'tea')]).toEqual(['hold.level', 'hold.high', null, null]);
   });
 });

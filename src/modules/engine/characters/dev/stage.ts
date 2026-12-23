@@ -56,6 +56,7 @@ export async function makeStage(webgl: boolean, evening: boolean): Promise<Stage
   const ctx = {
     services: { get: (n: string) => services.get(n), tryGet: (n: string) => services.get(n), has: (n: string) => services.has(n), provide: (n: string, s: unknown) => services.set(n, s) },
     debug: { value: () => () => {}, action: () => () => {}, slider: () => () => {}, toggle: () => () => {}, items: [] }, log: () => log,
+    time: { paused: false },
   } as unknown as GameContext;
   return {
     ctx, renderer, scene, camera, waiting: () => busy, service: (n) => services.get(n) as never,

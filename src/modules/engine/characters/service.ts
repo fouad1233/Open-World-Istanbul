@@ -100,16 +100,17 @@ export class Characters implements CharacterService {
     }
   }
 
-  update(dt: number): void {
+  /** `dt` = 0 while the game is paused; `real` goes on, so that new clothes show up in the wardrobe. */
+  update(dt: number, real: number): void {
     const t = performance.now();
-    if ((this.#wait -= dt) <= 0) {
+    if ((this.#wait -= real) <= 0) {
       this.#wait = 0.12;
       this.#choose();
       this.#warm();
     }
     for (const p of this.people) p.tick(dt);
     const { camera, quality } = this.#render;
-    this.picture.draw(this.people, camera, dt, quality.shadowDistance);
+    this.picture.draw(this.people, camera, real, quality.shadowDistance);
     for (const p of this.people) if (p.live || p.models[0] || p.models[1]) p.carry(p.visible && p.distance < 8);
     this.ms += (performance.now() - t - this.ms) * 0.05;
   }

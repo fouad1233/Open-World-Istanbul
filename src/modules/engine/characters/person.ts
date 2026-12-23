@@ -6,7 +6,7 @@ import { palettes, type PersonLod } from '@kit/person/index.ts';
 import { luckOf } from '@kit/person/traits.ts';
 import { boneIndex } from '@kit/person/skeleton.ts';
 import { CLIPS, type ClipId } from '@kit/person/motion/index.ts';
-import { actOf, carryOf, standing, stepsOf, styleOf, upperOf, type Act, type PlayWish, type Steps } from './acts.ts';
+import { actOf, bringsTo, carryOf, standing, stepsOf, styleOf, upperOf, type Act, type PlayWish, type Steps } from './acts.ts';
 import type { BodyClass } from './body-class.ts';
 import { CrowdBody } from './crowd-body.ts';
 import { GRIP_L, GRIP_R, ROW } from './format.ts';
@@ -71,6 +71,8 @@ export class Person implements CharacterHandle {
   #fade: number | undefined;
   #body: BodyClass | null = null;
   #target: Point3 | null = null;
+  /** What the game has put into the hands; `things` also holds what a movement brings along. */
+  readonly #held: [right: string | null, left: string | null] = [null, null];
   readonly #model = { x: 0, y: 0, z: 0 };
   #lastYaw = 0;
   #disposed = false;
@@ -90,8 +92,9 @@ export class Person implements CharacterHandle {
   play(animation: AnimationId, o: PlayWish & { upperBody?: boolean } = {}): void {
     if (o.upperBody) {
       const ends = animation === 'idle' || animation === 'walk' || animation === 'run';
-      this.#upper = ends ? null : { animation, clip: upperOf(animation, this.hero ? 0 : this.#luck(53), this.things[0]?.id ?? null), once: o.once ?? !CLIPS[upperOf(animation, 0, null)].loop };
+      this.#upper = ends ? null : { animation, clip: upperOf(animation, this.hero ? 0 : this.#luck(53), this.#held[0]), once: o.once ?? !CLIPS[upperOf(animation, 0, null)].loop };
       this.#newUpper = true;
+      this.#fill();
     } else {
       this.animation = animation;
       this.#do(actOf(animation, o, this.hero ? 0 : this.#luck(54), this.#steps));
@@ -112,6 +115,7 @@ export class Person implements CharacterHandle {
     // What the hands do belongs to walking and standing; sitting down or falling ends it.
     if (!act.gait && gait && this.#upper) this.#upper = null;
     this.#newUpper = true;
+    this.#fill();
   }
 
   lookAt(target: Point3 | null): void {
@@ -121,10 +125,20 @@ export class Person implements CharacterHandle {
 
   hold(prop: string | null, hand: 'left' | 'right' = 'right'): void {
     const i = hand === 'right' ? 0 : 1;
-    if ((this.things[i]?.id ?? null) === prop) return;
-    this.#dropModel(i);
-    this.things[i] = prop ? this.#all.things.get(prop) : null;
+    if (this.#held[i] === prop) return;
+    this.#held[i] = prop;
     this.#newUpper = true;
+    this.#fill();
+  }
+
+  /** The things that belong into the hands now. */
+  #fill(): void {
+    for (const i of [0, 1] as const) {
+      const id = this.#held[i] ?? bringsTo(i, this.#act, this.#upper?.clip ?? null);
+      if ((this.things[i]?.id ?? null) === id) continue;
+      this.#dropModel(i);
+      this.things[i] = id ? this.#all.things.get(id) : null;
+    }
   }
 
   setLook(look: CharacterLook): void {
@@ -272,7 +286,7 @@ export class Person implements CharacterHandle {
   }
 
   #upperNow(): ClipId | null {
-    return this.#upper?.clip ?? carryOf(this.#act, this.things[0]?.id ?? null);
+    return this.#upper?.clip ?? carryOf(this.#act, this.#held[0]);
   }
 
   tick(dt: number): void {
@@ -288,7 +302,9 @@ export class Person implements CharacterHandle {
   #tickCrowd(dt: number, body: BodyClass): void {
     const { crowd } = this;
     if (this.#newAct || this.#newUpper) {
-      if (crowd.wear(body, this.#act, this.#upperNow(), this.#steps, this.#fade ?? 0.22)) this.#newAct = this.#newUpper = false;
+      // A wave after a wave starts again; a bag in the other hand does not.
+      const again = this.#newAct && !this.#act.gait && !CLIPS[this.#act.clip].loop ? 0 : undefined;
+      if (crowd.wear(body, this.#act, this.#upperNow(), this.#steps, this.#fade ?? 0.22, again)) this.#newAct = this.#newUpper = false;
       // Better standing about than missing, until the movement is here.
       else if (!crowd.clip) crowd.wear(body, standing(), null, this.#steps, 0);
     }
@@ -296,6 +312,7 @@ export class Person implements CharacterHandle {
     if (this.#upper?.once) {
       this.#upper = null;
       this.#newUpper = true;
+      this.#fill();
     }
     if (this.#act.gait || this.#act.hold || !crowd.clip || crowd.clip.id.split('+')[0] !== this.#act.clip) return;
     const { next, loop } = crowd.clip;
@@ -328,6 +345,7 @@ export class Person implements CharacterHandle {
     if (!this.#newUpper && this.#upper && !animator.playingUpper) {
       this.#upper = null;
       this.#newUpper = true;
+      this.#fill();
     }
   }
 
@@ -336,6 +354,7 @@ export class Person implements CharacterHandle {
     this.animation = 'idle';
     this.#newAct ||= tell;
     this.#newUpper = true;
+    this.#fill();
   }
 
   #follow(clip: ClipId): void {

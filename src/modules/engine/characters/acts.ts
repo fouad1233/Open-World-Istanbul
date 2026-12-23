@@ -48,11 +48,16 @@ export function upperOf(animation: AnimationId, luck: number, held: string | nul
   return clipFor(animation, luck);
 }
 
+const IDLES: readonly ClipId[] = ['idle', 'idle.watch', 'idle', 'idle.pockets', 'idle.watch', 'idle.folded'], SKIRT_IDLES: readonly ClipId[] = ['idle', 'idle.watch', 'idle.folded'];
+/** Hands behind the back: old men and policemen. */
+const OLD_IDLES: readonly ClipId[] = ['idle.behind', 'idle', 'idle.watch'];
+
 /** How this person walks and waits. The player (`plain`) moves without peculiarities. */
 export function stepsOf(look: CharacterLook, plain: boolean): Steps {
   const luck = luckOf(look)(50), run: ClipId = luck < 0.4 && !plain ? 'run.jog' : 'run';
   if (plain) return { idle: 'idle', walk: 'walk', run: 'run', sprint: 'sprint' };
-  const idle = clipFor('idle', luckOf(look)(51));
+  const idles = look.age === 'elder' || look.top.style === 'uniform' ? OLD_IDLES : /skirt|shalwar/.test(look.bottom.style) || look.top.style === 'dress' || look.top.style === 'robe' ? SKIRT_IDLES : IDLES;
+  const idle = idles[Math.floor(luckOf(look)(51) * idles.length)]!;
   if (look.age === 'elder') return { idle, walk: 'walk.elder', run: 'run.jog', sprint: 'run' };
   if (look.sex === 'female' && (look.top.style === 'suit' || look.top.style === 'dress') && luck < 0.6) return { idle, walk: 'walk.heels', run, sprint: 'sprint' };
   return { idle, walk: luck < 0.1 ? 'walk.tired' : luck > 0.85 ? 'walk.brisk' : 'walk', run, sprint: 'sprint' };
@@ -79,4 +84,15 @@ export function carryOf(act: Act, right: string | null): ClipId | null {
   if (!right || !(act.gait || FREE.test(act.clip)) || Math.abs(act.ground) > 5) return null;
   const style = styleOf(right);
   return style === 'hang' || style === 'loose' ? null : `hold.${style}`;
+}
+
+/** Movements that make no sense with empty hands bring their thing along. */
+const BRINGS: Readonly<Record<string, readonly [hand: 0 | 1, prop: string]>> = {
+  phone: [0, 'phone'], selfie: [0, 'phone'], fish: [0, 'fishing-rod'], sweep: [0, 'broom'], 'sit-tea': [0, 'tea'], 'play-saz': [1, 'saz'],
+};
+
+/** What is in a hand (0 right, 1 left) when nobody has put anything there. */
+export function bringsTo(hand: 0 | 1, act: Act, upper: ClipId | null): string | null {
+  const thing = BRINGS[(upper ?? act.clip).split('.')[0]!];
+  return thing && thing[0] === hand ? thing[1] : null;
 }

@@ -37,7 +37,7 @@ flowchart TB
 - Other clips: `speed` = playback rate. `crouch` and `push-cart` with `speed: 0` stand still; `carry` walks when a speed is given.
 - `once`: back to standing afterwards; `knockdown` with `once` stays down until the next `play`. Clips that do not loop end by themselves.
 - `upperBody: true` puts a clip on top of walking, standing or sitting, until it ends, until a clip for the whole body that is no gait, or until `play('idle', { upperBody: true })`.
-- `hold('tea')` also lifts the forearm; bags hang, umbrellas are held high, weapons are carried low (`styleOf` in `acts.ts`).
+- `hold('tea')` also lifts the forearm; bags hang, umbrellas are held high, weapons are carried low (`styleOf` in `acts.ts`). Phone, fishing rod, broom, saz and the glass of `sit-tea` come with their movement when the hand is empty.
 - `lookAt(p)` copies the point: call it again while the target moves. With `aim` and `shoot` the whole trunk turns to it.
 - **Sitting:** the origin is on the floor under the hips, 0.45 m below a chair and 0.30 m below a car seat. Short and tall people are moved so that all of them touch the seat.
 - `playClip('sit-ride.motorcycle')` plays clips that have no name in the contract; `speechPoint(out)` is the place for a bubble.
