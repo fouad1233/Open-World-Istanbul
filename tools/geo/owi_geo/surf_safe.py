@@ -14,10 +14,20 @@ from shapely.errors import GEOSException
 GRIDS = (1 / 4096, 1 / 512, 1 / 64)
 
 
+def _solid(g):
+    """Repairing a polygon can leave loose lines and points beside it; overlays refuse such mixtures."""
+    if g is None or g.geom_type != "GeometryCollection":
+        return g
+    parts = shapely.get_parts(g)
+    size = shapely.get_dimensions(parts)
+    return shapely.union_all(parts[size == size.max()]) if len(parts) else g
+
+
 def _repaired(g, grid: float):
     """On the grid and valid. Lines pass through unharmed."""
     g = np.asarray(g, dtype=object)
-    return shapely.set_precision(shapely.make_valid(g), grid)
+    fixed = np.asarray(shapely.set_precision(shapely.make_valid(g), grid), dtype=object)
+    return np.array([_solid(p) for p in fixed.ravel()], dtype=object).reshape(fixed.shape)[()]
 
 
 def _again(run, *shapes):
