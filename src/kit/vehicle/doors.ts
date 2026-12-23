@@ -44,6 +44,9 @@ export function doors(b: ModelBuilderApi, p: Panels, opts: DoorOptions = {}): vo
         panelEdge(c, wall, loop, 0.07);
         doorCard(c, p, loop, row);
 
+        opts.extra?.(c, { row, side: sign });
+        doorHandle(c, p, row, opts.handle ?? 'bar');
+        if (plan.open) return;
         const pane = panes[row]!;
         if (!(plan.frameless && row === 0)) {
           c.mat(plan.frame).ao(1);
@@ -63,8 +66,6 @@ export function doors(b: ModelBuilderApi, p: Panels, opts: DoorOptions = {}): vo
           c.mat(plan.glassTrim);
           bead(c, glass, pane, [[-0.013, 0.001], [-0.01, 0.007], [-0.002, 0.007], [0, 0.001]]);
         }
-        doorHandle(c, p, row, opts.handle ?? 'bar');
-        opts.extra?.(c, { row, side: sign });
       });
     });
   }

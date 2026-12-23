@@ -1,0 +1,16 @@
+{
+  "id": "taxi",
+  "make": "Lale",
+  "model": "Ekip 1.3",
+  "kind": "car",
+  "class": "taxi",
+  "description": {
+    "tr": "Şehrin sarısı. Taksimetre açık, klima kapalı, kısa mesafeye biraz surat asılır.",
+    "en": "The yellow of the city. Meter on, air conditioning off, and a slight frown at short distances."
+  },
+  "price": 1250000,
+  "traffic": 1,
+  "colors": ["#f2b200"],
+  "dimensions": { "length": 4.53, "width": 1.79, "height": 1.5 },
+  "tags": ["taxi", "city"]
+}

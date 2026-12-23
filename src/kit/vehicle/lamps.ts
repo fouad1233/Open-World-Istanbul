@@ -1,6 +1,6 @@
 /** Headlights and tail lights: a recess in the body, lit elements inside and a clear or red cover. */
 import type { ModelBuilderApi, Vec2 } from '@contracts';
-import { insideBoot, onCentre, outsideBoot, type Panels } from './body.ts';
+import { insideBoot, onCentre, outsideBoot, type Host } from './body.ts';
 import { densify, lerp, rounded } from './curve.ts';
 import { clipRect, cutRegion } from './region.ts';
 import { bead, holeEdge, insetLoop, normalAt, onSurface, skin } from './surface.ts';
@@ -34,7 +34,7 @@ export interface LampShape {
 }
 
 /** Wall coordinates of a lamp or grille outline. */
-export function wrapLoop(p: Panels, end: 'nose' | 'tail', shape: readonly WrapPoint[], round: number | readonly number[] = 0.015): Vec2[] {
+export function wrapLoop(p: Host, end: 'nose' | 'tail', shape: readonly WrapPoint[], round: number | readonly number[] = 0.015): Vec2[] {
   const { wall } = p.car;
   const loop = shape.map(([a, y]) => (end === 'nose' ? wall.nose(a, y) : wall.tail(a, y)));
   const radii = shape.map(([a], i) => (a <= 1e-6 ? 0 : typeof round === 'number' ? round : (round[i] ?? 0)));
@@ -62,7 +62,7 @@ function edgeLine(loop: readonly Vec2[], top: boolean, d: number, from = 0.06, t
 }
 
 /** Headlight on both sides. Glows with the materials `headlight` and `indicator`; anchors `lamp.head.r` / `.l` mark the beams. */
-export function headlamps(b: ModelBuilderApi, p: Panels, lamp: LampShape): void {
+export function headlamps(b: ModelBuilderApi, p: Host, lamp: LampShape): void {
   const loop = wrapLoop(p, 'nose', lamp.shape, lamp.round);
   const { wall } = p.car;
   b.mirrorX((c, side) => {
@@ -92,7 +92,7 @@ export function headlamps(b: ModelBuilderApi, p: Panels, lamp: LampShape): void 
   });
 }
 
-function strips(b: ModelBuilderApi, p: Panels, loop: readonly Vec2[], where: NonNullable<LampShape['strip']>, material: string, tint: string, depth: number): void {
+function strips(b: ModelBuilderApi, p: Host, loop: readonly Vec2[], where: NonNullable<LampShape['strip']>, material: string, tint: string, depth: number): void {
   const { wall } = p.car, profile: Vec2[] = [[-0.006, -0.008], [-0.004, 0], [0.004, 0], [0.006, -0.008]];
   b.mat(material, tint).ao(1);
   if (where === 'top' || where === 'both') bead(b, wall, edgeLine(loop, true, 0.014), profile, { closed: false, offset: -depth * 0.35 });
@@ -100,14 +100,14 @@ function strips(b: ModelBuilderApi, p: Panels, loop: readonly Vec2[], where: Non
   if (where === 'frame') bead(b, wall, insetLoop(loop, 0.014), profile, { offset: -depth * 0.35, skip: (q, r) => onCentre(wall, q, r) });
 }
 
-function rim(b: ModelBuilderApi, p: Panels, loop: readonly Vec2[], frame: NonNullable<LampShape['frame']>): void {
+function rim(b: ModelBuilderApi, p: Host, loop: readonly Vec2[], frame: NonNullable<LampShape['frame']>): void {
   if (frame === 'none') return;
   b.mat(frame === 'chrome' ? 'chrome' : 'black').ao(1);
   bead(b, p.car.wall, loop, [[-0.011, 0], [-0.009, 0.006], [-0.002, 0.007], [0.002, -0.004]], { skip: (q, r) => onCentre(p.car.wall, q, r) });
 }
 
 /** Round optics inside a headlight. */
-function lensRow(b: ModelBuilderApi, p: Panels, loop: readonly Vec2[], lamp: LampShape, depth: number, taken: number): void {
+function lensRow(b: ModelBuilderApi, p: Host, loop: readonly Vec2[], lamp: LampShape, depth: number, taken: number): void {
   const { wall } = p.car;
   if (lamp.look === 'led' || lamp.look === 'plain') return;
   if (lamp.look === 'bar') {
@@ -144,7 +144,7 @@ function lensRow(b: ModelBuilderApi, p: Panels, loop: readonly Vec2[], lamp: Lam
 }
 
 /** Tail lamp on both sides, split at the boot lid where they overlap. Uses `taillight`, `indicator` and a pale reversing light. */
-export function taillamps(b: ModelBuilderApi, p: Panels, lamp: LampShape, on: 'body' | 'boot'): void {
+export function taillamps(b: ModelBuilderApi, p: Host, lamp: LampShape, on: 'body' | 'boot'): void {
   const loop = wrapLoop(p, 'tail', lamp.shape, lamp.round);
   const { wall } = p.car;
   const opens = b.detail && p.plan.rear !== 'fixed' && p.plan.rear !== 'bed';
@@ -183,13 +183,13 @@ export function taillamps(b: ModelBuilderApi, p: Panels, lamp: LampShape, on: 'b
   });
 }
 
-const fill = (b: ModelBuilderApi, p: Panels, zone: readonly Vec2[], material: string, tint: string, deep: number): void => {
+const fill = (b: ModelBuilderApi, p: Host, zone: readonly Vec2[], material: string, tint: string, deep: number): void => {
   if (zone.length < 3) return;
   b.mat(material, tint);
   skin(b, p.car.wall, zone, { offset: -deep, step: 0.12 });
 };
 
-function redPart(b: ModelBuilderApi, p: Panels, zone: readonly Vec2[], lamp: LampShape, depth: number): void {
+function redPart(b: ModelBuilderApi, p: Host, zone: readonly Vec2[], lamp: LampShape, depth: number): void {
   if (zone.length < 3) return;
   const { wall } = p.car;
   b.mat('taillight', '#c8170d');

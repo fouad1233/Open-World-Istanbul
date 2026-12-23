@@ -1,8 +1,9 @@
 /** Sheet metal: the fixed skins with their openings, wheel arches and underside. */
 import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
-import { densify, lerp, rounded } from './curve.ts';
-import { clipHalf, clipLine, cutRegion } from './region.ts';
-import type { CarBody } from './shape.ts';
+import { clamp, densify, lerp, rounded } from './curve.ts';
+import { clipHalf, clipLine, cutRegion, type Region } from './region.ts';
+import type { CarBody, WheelSize } from './shape.ts';
+import type { BodyWall } from './shell.ts';
 import { bead, gridStep, holeEdge, skin, type Surface } from './surface.ts';
 
 export type RearKind = 'boot' | 'hatch' | 'engine' | 'bed' | 'fixed';
@@ -40,6 +41,8 @@ export interface PanelPlan {
   pillars: Vec2;
   /** Front doors without window frames. */
   frameless: boolean;
+  /** No roof: only the windscreen frame stands. Side windows are down. */
+  open: boolean;
 }
 
 /** Things set into the wall: lamps, grilles, intakes. Loops are in wall coordinates of the right half. */
@@ -51,23 +54,46 @@ export const CLEAR_GLASS = ['glass', '#3c494f'] as const;
 /** Wall height fraction to v. */
 export const vAt = (car: CarBody, f: number): number => f * car.wall.vEdge / 0.93;
 
-/** Outline of one wheel arch in wall coordinates, open at the sill. */
-export function archCut(car: CarBody, axle: 0 | 1, grow = 0, n = 22): Vec2[] {
+/** What lamps, grilles and plates need to know of a body: cars and box bodies both have it. */
+export interface Host {
+  readonly car: { readonly wall: BodyWall };
+  readonly plan: { readonly rear: RearKind };
+  bootWallLoop?(): Vec2[];
+}
+
+/** Room for a wheel: axle position, wheel radius, arch radius and x of the inner wall. */
+export interface Well {
+  z: number;
+  r: number;
+  R: number;
+  inner: number;
+}
+
+/** Wheel wells of a car, front and rear. */
+export function carWells(car: CarBody): [Well, Well] {
   const s = car.shape;
-  const z = axle === 0 ? s.frontAxle : s.rearAxle, r = (axle === 0 ? s.wheel : (s.rearWheel ?? s.wheel)).radius, R = car.arch[axle] + grow;
+  const well = (z: number, w: WheelSize, R: number): Well => ({ z, r: w.radius, R, inner: s.width / 2 - s.tuck - w.width - 0.13 });
+  return [well(s.frontAxle, s.wheel, car.arch[0]), well(s.rearAxle, s.rearWheel ?? s.wheel, car.arch[1])];
+}
+
+/** Outline of a wheel arch in wall coordinates, open at the sill. */
+export function archAt(wall: BodyWall, { z, r, R }: Well, grow = 0, n = 22): Vec2[] {
+  const radius = R + grow, low = (zz: number): number => r - wall.span(wall.side(zz, 0.2)[0])[0];
   const foot = (side: -1 | 1): Vec2 => {
-    let zz = z + side * R;
-    for (let i = 0; i < 6; i++) zz = z + side * Math.sqrt(Math.max(0.01, R * R - (r - car.wall.span(car.wall.side(zz, 0.2)[0])[0]) ** 2));
-    return [car.wall.side(zz, 0)[0], 0];
+    let zz = z + side * radius;
+    for (let i = 0; i < 6; i++) zz = z + side * Math.sqrt(Math.max(0.01, radius * radius - low(zz) ** 2));
+    return [wall.side(zz, 0)[0], 0];
   };
-  const a = foot(-1), b = foot(1);
-  const start = Math.asin(Math.min(1, (r - car.wall.span(a[0])[0]) / R));
+  const a = foot(-1), b = foot(1), start = Math.asin(clamp(low(z - radius) / radius, -1, 1));
   const arc = Array.from({ length: n - 1 }, (_, i): Vec2 => {
     const t = lerp(-start, Math.PI + start, (i + 1) / n);
-    return car.wall.side(z - R * Math.cos(t), r + R * Math.sin(t));
+    return wall.side(z - radius * Math.cos(t), r + radius * Math.sin(t));
   });
   return [a, ...arc, b];
 }
+
+/** Outline of the front or rear wheel arch of a car. */
+export const archCut = (car: CarBody, axle: 0 | 1, grow = 0, n = 22): Vec2[] => archAt(car.wall, carWells(car)[axle], grow, n);
 
 /** Everything the panels share: where the doors, the glass and the lids begin and end. */
 export class Panels {
@@ -281,14 +307,15 @@ export function bodyPanels(b: ModelBuilderApi, p: Panels, openings: readonly Ope
   if (near) for (const o of openings) cuts.push(...outsideBoot(p, o, opens));
   const flank = cutRegion([[0, 0], [S, 0], [S, wall.vRim], [u1, wall.vRim], [u1, wall.vBelt], [u0, wall.vBelt], [u0, wall.vRim], [0, wall.vRim]], cuts);
 
-  const glassCuts: Vec2[][] = [p.screenLoop()];
-  if (loose) glassCuts.push(p.doorGlassLoop());
-  if (hatch && opens) glassCuts.push(p.hatchGlassLoop());
-  else glassCuts.push(p.backlightLoop());
   // Panes behind the last door sit in the body; with closed doors all of them do.
-  const panes = p.panes();
-  const fixedPanes = [...(loose ? [] : panes.doors), ...(panes.quarter ? [panes.quarter] : [])];
-  const cage = cutRegion([[0, 0], [G, 0], [G, glass.vRim], [0, glass.vRim]], [...glassCuts, ...fixedPanes]);
+  const panes = p.panes(), screens = plan.open ? [p.screenLoop()] : hatch && opens ? [p.screenLoop()] : [p.screenLoop(), p.backlightLoop()];
+  const fixedPanes = plan.open ? [] : [...(loose ? [] : panes.doors), ...(panes.quarter ? [panes.quarter] : [])];
+  const glassCuts = [...screens, ...fixedPanes];
+  if (loose && !plan.open) glassCuts.push(p.doorGlassLoop());
+  if (hatch && opens) glassCuts.push(p.hatchGlassLoop());
+  // Without a roof only the frame of the windscreen stands.
+  const end = plan.open ? p.glassFrontU : G;
+  const cage = cutRegion([[0, 0], [end, 0], [end, glass.vRim], [0, glass.vRim]], glassCuts);
 
   b.mirrorX((c) => {
     const [clad, height] = plan.cladding;
@@ -304,21 +331,21 @@ export function bodyPanels(b: ModelBuilderApi, p: Panels, openings: readonly Ope
     skin(c, deck, cutRegion(p.deckOutline(true), near ? [p.bonnetLoop(), p.cowlLoop()] : []));
     if (plan.rear !== 'bed') skin(c, deck, cutRegion(p.deckOutline(false), opens && !hatch ? [p.bootDeckLoop()] : []));
     skin(c, glass, cage);
-    c.mat(plan.roof);
-    skin(c, roof, p.roofRim());
+    if (plan.open) openCockpit(c, p, cage);
+    else {
+      c.mat(plan.roof);
+      skin(c, roof, p.roofRim());
+    }
 
     const [paneMat, paneTint] = near ? CLEAR_GLASS : CLOSED_GLASS;
     c.mat(paneMat, paneTint);
     const inlay = near ? -0.0045 : 0;
-    skin(c, glass, p.screenLoop(), { offset: inlay, step: 0.16 });
-    if (!(hatch && opens)) skin(c, glass, p.backlightLoop(), { offset: inlay, step: 0.16 });
-    for (const pane of fixedPanes) skin(c, glass, pane, { offset: inlay, step: 0.16 });
+    for (const pane of [...screens, ...fixedPanes]) skin(c, glass, pane, { offset: inlay, step: 0.16 });
     if (!near) return;
 
     c.mat('black').ao(0.5);
     skin(c, deck, p.cowlLoop(), { offset: -0.012 });
-    screenBorder(c, glass, p.screenLoop(), 0.03);
-    if (!(hatch && opens)) screenBorder(c, glass, p.backlightLoop(), 0.028);
+    for (const pane of screens) screenBorder(c, glass, pane, 0.03);
     for (const pane of fixedPanes) screenBorder(c, glass, pane, 0.014);
     const offCentre = (q: Vec2, r: Vec2): boolean => Math.max(q[0], r[0]) < 1e-4 || Math.min(q[0], r[0]) > S - 1e-4;
     holeEdge(c, deck, p.bonnetLoop(), 0.03, { seal: 0.03, skip: offCentre });
@@ -329,14 +356,25 @@ export function bodyPanels(b: ModelBuilderApi, p: Panels, openings: readonly Ope
     }
     if (loose) {
       holeEdge(c, wall, p.doorLoop(), 0.05, { seal: 0.035, skip: (q, r) => Math.min(q[1], r[1]) > wall.vRim - 1e-3 });
-      holeEdge(c, glass, p.doorGlassLoop(), 0.035, { seal: 0.03, skip: (q, r) => Math.max(q[1], r[1]) < 1e-4 });
+      if (!plan.open) holeEdge(c, glass, p.doorGlassLoop(), 0.035, { seal: 0.03, skip: (q, r) => Math.max(q[1], r[1]) < 1e-4 });
       centrePillars(c, p);
     }
     c.mat('black').ao(1);
     bead(c, wall, [[u0, wall.vBelt - 0.012], ...wall.lines(0.12).u.filter((u) => u > u0 && u < u1).map((u): Vec2 => [u, wall.vBelt - 0.012]), [u1, wall.vBelt - 0.012]], [[-0.012, -0.004], [-0.009, 0.006], [0.009, 0.006], [0.012, -0.004]], { closed: false });
   });
-  wheelHouses(b, p);
-  underside(b, car);
+  wheelHouses(b, wall, carWells(car), plan.archTrim);
+  underside(b, wall, carWells(car));
+}
+
+/** Inner side of the windscreen frame and the padded rim of the cockpit; far away a dark lid replaces the interior. */
+function openCockpit(b: ModelBuilderApi, p: Panels, frame: Region): void {
+  const g = p.car.glass, { deck } = p.car, rim = p.foot(p.screenU, g.plan.length);
+  b.mat('black').ao(0.8);
+  skin(b, g, frame, { offset: -0.028, inside: true, step: 0.25 });
+  if (b.detail) {
+    b.mat('leather', '#1d1d1f');
+    bead(b, deck, rim, [[-0.02, 0.002], [-0.008, 0.014], [0.014, 0.012], [0.02, -0.06]], { closed: false, partOfLoop: true });
+  } else skin(b, deck, [...rim, [0, rim[0]![1]]], { offset: -0.03 });
 }
 
 /** Dark printed border that hides the glue behind a pane. */
@@ -353,16 +391,17 @@ const onRim = (p: Panels, a: Vec2, b: Vec2): boolean => [a, b].every(([x, z]) =>
 });
 
 /** Part of an opening that lies on the fixed body, or on the boot lid. */
-export function outsideBoot(p: Panels, loop: Opening, opens: boolean): Vec2[][] {
-  if (!opens || Math.max(...loop.map((q) => q[0])) < p.car.wall.plan.length * 0.6) return [[...loop]];
-  const boot = p.bootWallLoop(), edge = Math.min(...boot.map((q) => q[0])), low = Math.min(...boot.map((q) => q[1]));
+export function outsideBoot(p: Host, loop: Opening, opens: boolean): Vec2[][] {
+  const boot = p.bootWallLoop?.() ?? [];
+  if (!opens || !boot.length || Math.max(...loop.map((q) => q[0])) < p.car.wall.plan.length * 0.6) return [[...loop]];
+  const edge = Math.min(...boot.map((q) => q[0])), low = Math.min(...boot.map((q) => q[1]));
   if (Math.max(...loop.map((q) => q[1])) < low + 0.01) return [[...loop]];
   return [clipHalf(loop, 0, edge, false)].filter((q) => q.length > 2);
 }
 
-export function insideBoot(p: Panels, loop: Opening): Vec2[] {
-  const boot = p.bootWallLoop(), edge = Math.min(...boot.map((q) => q[0])), low = Math.min(...boot.map((q) => q[1]));
-  if (Math.max(...loop.map((q) => q[1])) < low + 0.01) return [];
+export function insideBoot(p: Host, loop: Opening): Vec2[] {
+  const boot = p.bootWallLoop?.() ?? [], edge = Math.min(...boot.map((q) => q[0])), low = Math.min(...boot.map((q) => q[1]));
+  if (!boot.length || Math.max(...loop.map((q) => q[1])) < low + 0.01) return [];
   return clipHalf(loop, 0, edge, true);
 }
 
@@ -379,63 +418,44 @@ function centrePillars(b: ModelBuilderApi, p: Panels): void {
   }
 }
 
-/** Dark tubs above the wheels, and the lips of the arches. */
-function wheelHouses(b: ModelBuilderApi, p: Panels): void {
-  const { car } = p, s = car.shape;
+/** Dark tubs above the wheels, and the lips of the arches: rolled metal or a trim strip of the given width. */
+export function wheelHouses(b: ModelBuilderApi, wall: BodyWall, wells: readonly Well[], [material, width]: PanelPlan['archTrim']): void {
   if (b.lod === 2) return;
   b.mirrorX((c) => {
-    for (const axle of [0, 1] as const) {
-      const z = axle === 0 ? s.frontAxle : s.rearAxle, wheel = axle === 0 ? s.wheel : (s.rearWheel ?? s.wheel), R = car.arch[axle] + 0.012;
-      const n = b.lod === 0 ? 14 : 6, inner = s.width / 2 - s.tuck - wheel.width - 0.13;
-      const cut = archCut(car, axle, 0, n);
-      const outer = cut.map((q) => car.wall.at(...q));
-      c.mat('black').ao(0.45);
-      const pos: number[] = [], idx: number[] = [];
-      outer.forEach((q, i) => {
-        const a = Math.atan2(q[1] - wheel.radius, q[2] - z);
-        const [zz, y] = [z + Math.cos(a) * R, wheel.radius + Math.sin(a) * R];
-        pos.push(q[0] - 0.004, q[1], q[2], inner, y, zz);
-        if (i > 0) idx.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2, i * 2 - 1, i * 2 + 1);
-      });
-      c.mesh(pos, idx);
-      const back = outer.map((q): Vec3 => {
-        const a = Math.atan2(q[1] - wheel.radius, q[2] - z);
-        return [inner, wheel.radius + Math.sin(a) * R, z + Math.cos(a) * R];
-      });
-      c.polygon(back.reverse());
+    for (const well of wells) {
+      const { z, r, inner } = well, R = well.R + 0.012, angle = (q: Vec3): number => Math.atan2(q[1] - r, q[2] - z);
+      const outer = archAt(wall, well, 0, b.lod === 0 ? 14 : 6).map((q) => wall.at(...q));
+      const back = outer.map((q): Vec3 => [inner, r + Math.sin(angle(q)) * R, z + Math.cos(angle(q)) * R]);
+      const pos = outer.flatMap((q, i) => [q[0] - 0.004, q[1], q[2], ...back[i]!]), idx: number[] = [];
+      for (let i = 2; i < outer.length * 2; i += 2) idx.push(i - 2, i - 1, i, i, i - 1, i + 1);
+      c.mat('black').ao(0.45).mesh(pos, idx).polygon(back.reverse());
       if (!b.detail) continue;
-      const [mat, width] = p.plan.archTrim;
-      const lip = archCut(car, axle, 0, 24);
+      const lip = archAt(wall, well, 0, 24);
       if (width > 0) {
-        c.mat(mat).ao(1);
-        bead(c, car.wall, lip, [[-width, -0.004], [-width, 0.008], [-width * 0.5, 0.016], [-0.004, 0.014], [0.002, 0.004], [0.002, -0.03]], { closed: false, partOfLoop: true });
+        c.mat(material).ao(1);
+        bead(c, wall, lip, [[-width, -0.004], [-width, 0.008], [-width * 0.5, 0.016], [-0.004, 0.014], [0.002, 0.004], [0.002, -0.03]], { closed: false, partOfLoop: true });
       } else {
         c.mat('paint').ao(0.75);
-        bead(c, car.wall, lip, [[-0.022, 0], [-0.012, 0.0035], [-0.002, 0.003], [0.002, -0.002], [0.002, -0.028]], { closed: false, partOfLoop: true });
+        bead(c, wall, lip, [[-0.022, 0], [-0.012, 0.0035], [-0.002, 0.003], [0.002, -0.002], [0.002, -0.028]], { closed: false, partOfLoop: true });
       }
     }
   });
 }
 
 /** Dark underside between the sills that leaves room for the wheels. */
-function underside(b: ModelBuilderApi, car: CarBody): void {
-  const s = car.shape, { wall } = car, S = wall.plan.length;
-  const inner = s.width / 2 - s.tuck - Math.max(s.wheel.width, s.rearWheel?.width ?? 0) - 0.12;
-  const wells = ([0, 1] as const).map((axle): Vec2 => {
-    const cut = archCut(car, axle, 0, 4);
-    return [cut[0]![0], cut[cut.length - 1]![0]];
+export function underside(b: ModelBuilderApi, wall: BodyWall, wells: readonly Well[]): void {
+  const S = wall.plan.length;
+  const gaps = wells.map((w): Vec3 => {
+    const cut = archAt(wall, w, 0, 4);
+    return [cut[0]![0], cut[cut.length - 1]![0], w.inner];
   });
   const n = b.lod === 0 ? 24 : b.lod === 1 ? 12 : 6;
-  const us = [...Array.from({ length: n + 1 }, (_, i) => (S * i) / n), ...wells.flat()].sort((x, y) => x - y);
+  const us = [...Array.from({ length: n + 1 }, (_, i) => (S * i) / n), ...gaps.flatMap(([p, q]) => [p, q])].sort((x, y) => x - y);
   const pos: number[] = [], idx: number[] = [];
-  const row = (x: number, y: number, z: number): void => void pos.push(x, y, z, -x, y, z);
   for (const u of us) {
-    const [x, y, z] = wall.at(u, 0), well = wells.find(([p, q]) => u >= p && u <= q);
-    if (!well) row(Math.max(0, x - 0.004), y + 0.012, z);
-    else if (u === well[0] || u === well[1]) {
-      const wide = [x - 0.004, inner];
-      for (const w of u === well[0] ? wide : wide.reverse()) row(w, y + 0.012, z);
-    }
+    const [x, y, z] = wall.at(u, 0), gap = gaps.find(([p, q]) => u >= p && u <= q);
+    const wide = Math.max(0, x - 0.004), row = !gap ? [wide] : u === gap[0] ? [wide, gap[2]] : u === gap[1] ? [gap[2], wide] : [];
+    for (const w of row) pos.push(w, y + 0.012, z, -w, y + 0.012, z);
   }
   for (let i = 0; i + 3 < pos.length / 3; i += 2) idx.push(i, i + 2, i + 1, i + 1, i + 2, i + 3);
   b.at({}, (c) => c.mat('black').ao(0.4).mesh(pos, idx));

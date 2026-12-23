@@ -63,7 +63,7 @@ export function panelPlan(car: CarBody, change: Partial<PanelPlan> = {}, doorsPe
     rear: 'boot', bonnetWidth: s.width * 0.41, bootWidth: s.width * (long ? 0.36 : 0.335), bootSill: s.height * 0.42,
     doorLean: -0.3, glassEnd: long ? [c.roofEnd + 0.14, c.roofEnd - 0.14] : [last + 0.24, last - 0.35], glassBand: [0.06, 0.89],
     frame: 'paint', pillar: 'black', glassTrim: null, cladding: ['plastic', 0], archTrim: ['plastic', 0], roof: 'paint', trim: '#4a4844',
-    pillars: [0.085, 0.16], frameless: false, ...change,
+    pillars: [0.085, 0.16], frameless: false, open: false, ...change,
   };
 }
 
@@ -110,7 +110,7 @@ export function car(b: ModelBuilderApi, spec: CarSpec, opts: { plate?: string } 
   wheels(b, spec.shape, spec.wheels, spec.rearWheels);
   if (spec.wipers !== 0) wipers(b, p, undefined, spec.wipers ?? 2);
   if (spec.exhaust) exhausts(b, p, spec.exhaust, spec.exhaust.style, spec.exhaust.r);
-  if (spec.aerial !== null) aerial(b, p, spec.shape.cabin.roofEnd - 0.12, spec.aerial ?? 'fin');
+  if (spec.aerial !== null && !p.plan.open) aerial(b, p, spec.shape.cabin.roofEnd - 0.12, spec.aerial ?? 'fin');
   if (spec.cabin !== null) cabin(b, p, specCabin(spec), spec.cabin?.look);
   spec.extra?.(b, p);
   return p;

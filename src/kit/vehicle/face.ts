@@ -1,6 +1,6 @@
 /** What gives a car its expression: grilles, air intakes, bumper seams, plates and badges. */
 import type { ModelBuilderApi, Vec2 } from '@contracts';
-import { archCut, onCentre, type Panels } from './body.ts';
+import { archCut, onCentre, type Host, type Panels } from './body.ts';
 import { lerp } from './curve.ts';
 import { wrapLoop, type WrapPoint } from './lamps.ts';
 import { numberPlate } from './lettering.ts';
@@ -25,7 +25,7 @@ export interface GrilleShape {
 }
 
 /** Grille, air intake or vent. Cut its loop (`grilleLoop`) out of the body with `bodyPanels`. */
-export function grille(b: ModelBuilderApi, p: Panels, g: GrilleShape): void {
+export function grille(b: ModelBuilderApi, p: Host, g: GrilleShape): void {
   if (b.lod === 2) return;
   const loop = grilleLoop(p, g), { wall } = p.car;
   if (b.lod === 1) {
@@ -70,7 +70,7 @@ export function grille(b: ModelBuilderApi, p: Panels, g: GrilleShape): void {
 }
 
 /** Outline of a grille in wall coordinates. */
-export const grilleLoop = (p: Panels, g: GrilleShape): Vec2[] => wrapLoop(p, g.end ?? 'nose', g.shape, g.round ?? 0.02);
+export const grilleLoop = (p: Host, g: GrilleShape): Vec2[] => wrapLoop(p, g.end ?? 'nose', g.shape, g.round ?? 0.02);
 
 /** Parallel lines inside a loop, as pairs of end points. */
 function hatch(loop: readonly Vec2[], angle: number, gap: number): Array<[Vec2, Vec2]> {
@@ -107,7 +107,7 @@ export function bumperSeams(b: ModelBuilderApi, p: Panels, front: readonly WrapP
 }
 
 /** Number plate on the nose or tail, standing at height y. */
-export function plateOn(b: ModelBuilderApi, p: Panels, end: 'nose' | 'tail', y: number, text: string, opts: { twoLines?: boolean; holder?: boolean } = {}): void {
+export function plateOn(b: ModelBuilderApi, p: Host, end: 'nose' | 'tail', y: number, text: string, opts: { twoLines?: boolean; holder?: boolean } = {}): void {
   const { wall } = p.car;
   if (b.lod === 2) return;
   const [u, v] = end === 'nose' ? wall.nose(0, y) : wall.tail(0, y);
@@ -144,7 +144,7 @@ export function badge(b: ModelBuilderApi, shape: BadgeShape, r = 0.045, color = 
 }
 
 /** Strip along the flank between two z at a height fraction of the wall: chrome trim, rubber rub-strip, painted line. */
-export function sideStrip(b: ModelBuilderApi, p: Panels, z0: number, z1: number, height: number, material: string, width = 0.03, raise = 0.008): void {
+export function sideStrip(b: ModelBuilderApi, p: Host, z0: number, z1: number, height: number, material: string, width = 0.03, raise = 0.008): void {
   if (b.lod === 2) return;
   const { wall } = p.car, v = height * wall.vEdge / 0.93, u0 = wall.side(z0, 0.5)[0], u1 = wall.side(z1, 0.5)[0], n = b.lod === 0 ? 20 : 6;
   b.mirrorX((c) => {

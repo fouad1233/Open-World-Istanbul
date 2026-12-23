@@ -76,7 +76,7 @@ export function cabin(b: ModelBuilderApi, p: Panels, plan: CabinPlan, look: Cabi
   b.box(half * 2, 0.45, 0.03, { y: floor, z: front + 0.05 });
   b.box(0.2, 0.09, back - front - 0.1, { y: floor + 0.01, z: (front + back) / 2, bevel: 0.04 });
   b.at({ y: floor, z: back }, (c) => c.box(half * 2, plan.rows[plan.rows.length - 1]!.y - floor + 0.1, 0.02));
-  lining(b, p);
+  if (!p.plan.open) lining(b, p);
   dashboard(b, p, plan, look, style, dash);
   steeringWheel(b, plan, look.wheelStyle ?? 'three');
   pedals(b, plan, floor);
