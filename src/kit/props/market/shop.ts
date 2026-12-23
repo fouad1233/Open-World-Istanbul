@@ -3,7 +3,7 @@ import type { PropDef, PropSet } from '../types.ts';
 import { donerSpit } from './carts.ts';
 import { FOOD, adana, lahmacun, loaf, pepper, shish, simitRing } from './food.ts';
 import { shade } from './produce.ts';
-import { DRY, GLAZE, SATIN, ball, far, flakes, glassCase, pick, posts } from './shapes.ts';
+import { CLEAR, DRY, GLAZE, SATIN, ball, far, flakes, glassCase, pick, posts } from './shapes.ts';
 
 /** Shop counter with a stone top: `wood`, `tile` or `steel` front; 1 m high, customers at -Z. */
 export function shopCounter(b: ModelBuilderApi, o: { w?: number; d?: number; h?: number; front?: 'wood' | 'tile' | 'steel'; color?: string } = {}): void {
@@ -26,7 +26,7 @@ export function glassCounter(b: ModelBuilderApi, o: { w?: number; d?: number; h?
     const H = h - base;
     glassCase(b, w, H, d, { open: 'back', frame: 'brass' });
     b.mat('led-white', '#ffe9c4').box(w - 0.08, 0.018, 0.03, { y: H - 0.04, z: -d / 2 + 0.04 });
-    for (let i = 0; i < shelves; i++) { const y = (i * (H - 0.08)) / shelves; b.mat(i ? 'glass' : 'marble', i ? '#e4f0f0' : undefined).box(w - 0.04, 0.01, d - 0.06 - i * 0.12, { y, z: i * 0.05 }); b.at({ y: y + 0.01, z: i * 0.05 }, () => fill?.(i, w - 0.1, d - 0.12 - i * 0.12)); }
+    for (let i = 0; i < shelves; i++) { const y = (i * (H - 0.08)) / shelves; b.mat(i ? 'glass' : 'marble', i ? CLEAR : undefined).box(w - 0.04, 0.01, d - 0.06 - i * 0.12, { y, z: i * 0.05 }); b.at({ y: y + 0.01, z: i * 0.05 }, () => fill?.(i, w - 0.1, d - 0.12 - i * 0.12)); }
   });
   b.light([0, h - 0.12, -0.05], { color: '#ffe2b0', intensity: 16, range: 3.5, when: 'night' });
 }
@@ -87,7 +87,7 @@ export function iceCreamFreezer(b: ModelBuilderApi, o: { w?: number; color?: str
   b.mat('iron-black').box(w - 0.06, 0.12, d - 0.06, { y: h - 0.035, skip: 'bt' });
   b.mat(SATIN, '#dfe8ec').box(w - 0.08, 0.004, d - 0.08, { y: h - 0.03 });
   if (b.detail) for (let i = 0; i < 40; i++) { b.mat(GLAZE, pick(['#e2342c', '#f7c62c', '#8a4a24', '#f2689a', '#2fa85a', '#6a3fa8', '#f28a24'], i * 3)); b.box(0.06, 0.014, 0.13, { x: ((i % 10) - 4.5) * (w - 0.14) / 10, y: h - 0.026, z: (Math.floor(i / 10) - 1.5) * 0.14, ry: b.random(-0.3, 0.3), skip: 'b' }); }
-  b.mat('glass', '#dff0f4').box(w - 0.06, 0.01, d - 0.06, { y: h + 0.075 });
+  b.mat('glass', CLEAR).box(w - 0.06, 0.01, d - 0.06, { y: h + 0.075 });
   b.light([0, h + 0.3, -0.3], { color: '#dff0ff', intensity: 10, range: 3, when: 'night' });
 }
 
@@ -103,7 +103,7 @@ export function drinksFridge(b: ModelBuilderApi, o: { color?: string; text?: str
   for (const x of [-1, 1]) b.mat('led-white', '#eaf6ff').box(0.015, h - 0.5, 0.02, { x: x * (w / 2 - 0.045), y: 0.21, z: -d / 2 + 0.06 });
   const drinks = ['#d8202c', '#f28a1c', '#f4f6f6', '#3a9a4a', '#5a3018', '#e8d23c', '#7fb8d8'];
   for (let s = 0; s < 5; s++) { const y = 0.22 + s * 0.29; b.mat('steel').box(w - 0.08, 0.008, d - 0.14, { y: y - 0.008 }); for (let i = 0; i < 7; i++) b.at({ x: (i - 3) * 0.078, y, z: -0.16 }, () => { const c = pick(drinks, s * 2 + Math.floor(i / 2)); if (!b.detail) { if (i % 2) b.mat(GLAZE, c).box(0.12, 0.18, 0.1); return; } if (s % 2) b.mat(GLAZE, c).cylinder(0.031, 0.12, { segments: 8 }).mat('steel').cylinder(0.026, 0.004, { y: 0.12, segments: 8 }); else b.mat(GLAZE, c).lathe([[0.03, 0], [0.032, 0.01], [0.032, 0.13], [0.012, 0.19], [0.012, 0.22], [0, 0.22]], { segments: 8, caps: false }).mat(SATIN, '#ffffff').cylinder(0.0325, 0.04, { y: 0.06, segments: 8, caps: false }); }); }
-  b.mat('glass', '#dff0f4').box(w - 0.075, h - 0.48, 0.008, { y: 0.21, z: -d / 2 + 0.006 }); b.mat('chrome').box(0.018, 0.5, 0.022, { x: w / 2 - 0.08, y: 0.85, z: -d / 2 - 0.012 });
+  b.mat('glass', CLEAR).box(w - 0.075, h - 0.48, 0.008, { y: 0.21, z: -d / 2 + 0.006 }); b.mat('chrome').box(0.018, 0.5, 0.022, { x: w / 2 - 0.08, y: 0.85, z: -d / 2 - 0.012 });
   b.light([0, 1.1, -d / 2 - 0.15], { color: '#e4f2ff', intensity: 14, range: 3.5, when: 'night' });
 }
 
@@ -216,7 +216,7 @@ export function bakeryRack(b: ModelBuilderApi): void {
 /** Three glass jars of coloured sweets. */
 export function candyJars(b: ModelBuilderApi): void {
   if (far(b, 0.5, 0.2, 0.15, '#e08a9a')) return;
-  for (let i = 0; i < 3; i++) b.at({ x: (i - 1) * 0.17 }, () => { const c = pick([['#e2342c', '#f7c62c'], ['#8ad0b0', '#f2a0c0'], ['#f28a24', '#fff4e0']] as const, i); b.mat(GLAZE, c[0]).cylinder(0.066, 0.12, { y: 0.006, segments: 12 }); if (b.detail) for (const k of [0, 1]) { b.mat(GLAZE, c[k]!); flakes(b, 34, 0.026, () => { const f = b.random(0, 6.28); return [0.0675 * Math.cos(f), b.random(0.015, 0.12), 0.0675 * Math.sin(f), Math.cos(f), 0, Math.sin(f)]; }, { slim: 0.9, tilt: 0.2 }); } b.mat('glass', '#eaf6f6').lathe([[0.072, 0], [0.076, 0.02], [0.076, 0.15], [0.05, 0.17]], { segments: 12, caps: false }); b.mat('chrome').cylinder(0.055, 0.02, { y: 0.168, segments: 12 }); });
+  for (let i = 0; i < 3; i++) b.at({ x: (i - 1) * 0.17 }, () => { const c = pick([['#e2342c', '#f7c62c'], ['#8ad0b0', '#f2a0c0'], ['#f28a24', '#fff4e0']] as const, i); b.mat(GLAZE, c[0]).cylinder(0.066, 0.12, { y: 0.006, segments: 12 }); if (b.detail) for (const k of [0, 1]) { b.mat(GLAZE, c[k]!); flakes(b, 34, 0.026, () => { const f = b.random(0, 6.28); return [0.0675 * Math.cos(f), b.random(0.015, 0.12), 0.0675 * Math.sin(f), Math.cos(f), 0, Math.sin(f)]; }, { slim: 0.9, tilt: 0.2 }); } b.mat('glass', CLEAR).lathe([[0.072, 0], [0.076, 0.02], [0.076, 0.15], [0.05, 0.17]], { segments: 12, caps: false }); b.mat('chrome').cylinder(0.055, 0.02, { y: 0.168, segments: 12 }); });
 }
 
 /** Squeeze bottles of a snack counter: ketchup, mustard, mayonnaise. */

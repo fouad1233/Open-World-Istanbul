@@ -2,7 +2,7 @@ import type { ModelBuilderApi, Vec3 } from '@contracts';
 import type { PropDef, PropSet } from '../types.ts';
 import { chestnut, corn, donerCone, fish, FOOD, lemonWedge, mussel, rice, sandwich, simitRing } from './food.ts';
 import { heap, shade } from './produce.ts';
-import { DRY, GLAZE, SATIN, TAU, ball, bulb, far, flakes, glassCase, lump, onDisc, pick, posts, sheet, wheel } from './shapes.ts';
+import { CLEAR, DRY, GLAZE, SATIN, TAU, ball, bulb, far, flakes, glassCase, lump, onDisc, pick, posts, sheet, wheel } from './shapes.ts';
 import { tumbler } from './tableware.ts';
 
 export interface CartOptions {
@@ -65,7 +65,7 @@ export function simitCart(b: ModelBuilderApi, o: { color?: string; text?: string
   b.at(0, h, 0, () => {
     glassCase(b, w - 0.06, 0.62, d - 0.06, { open: 'back' });
     b.mat('wood-light').box(w - 0.1, 0.012, d - 0.12, { y: 0.002 });
-    b.mat('glass', '#dbe9ea').box(w * 0.5, 0.008, d - 0.12, { x: -w * 0.2, y: 0.31 });
+    b.mat('glass', CLEAR).box(w * 0.5, 0.008, d - 0.12, { x: -w * 0.2, y: 0.31 });
     const rings = [];
     // Towers on sticks to the right, slanted rows on two shelves to the left.
     const sticks: Array<[number, number]> = [];
@@ -142,7 +142,7 @@ export function pickleJar(b: ModelBuilderApi, o: { r?: number; h?: number; kind?
   const [brine, bits] = pick<[string, string[]]>([['#b7bf5e', ['#5f8a2a', '#78a038', '#4a7420']], ['#c23a52', ['#8f1540', '#b0224a', '#e06a86']], ['#e0c070', ['#e8d9a0', '#d8a850', '#f2ecd0']], ['#d8642c', ['#cc2a14', '#e2561c', '#f08a2a']], ['#c9b45a', ['#f07a1c', '#6a9a30', '#efe6c0']]], kind);
   b.mat(GLAZE, brine).cylinder(r * 0.9, h * 0.84, { y: 0.01, segments: 14 });
   if (b.detail) for (const [i, c] of bits.entries()) { b.mat(GLAZE, c); flakes(b, 30, r * 0.44, () => { const f = b.random(0, TAU); return [r * 0.925 * Math.cos(f), b.random(0.05, h * 0.8), r * 0.925 * Math.sin(f), Math.cos(f), 0, Math.sin(f)]; }, { slim: i % 2 ? 0.9 : 0.42, tilt: 0.1 }); }
-  b.mat('glass', '#e4f0ee').lathe([[r * 0.96, 0], [r, 0.02], [r, h * 0.82], [r * 0.72, h * 0.93], [r * 0.72, h * 0.97]], { segments: 14, caps: false });
+  b.mat('glass', CLEAR).lathe([[r * 0.96, 0], [r, 0.02], [r, h * 0.82], [r * 0.72, h * 0.93], [r * 0.72, h * 0.97]], { segments: 14, caps: false });
   b.mat('metal-painted', pick(['#c4a03a', '#a8241c', '#e8e8e4'], kind)).cylinder(r * 0.76, h * 0.07, { y: h * 0.95, segments: 14 });
 }
 
@@ -267,7 +267,7 @@ export function kokorecStand(b: ModelBuilderApi): void {
   b.at(0, h, 0, () => {
     b.mat('steel').box(w - 0.1, 0.36, 0.02, { z: 0.27 }).box(w - 0.1, 0.03, 0.34, { z: 0.1, skip: 'b' });
     b.mat('led-amber', '#e2440e').box(w - 0.2, 0.07, 0.03, { y: 0.06, z: 0.245 }).box(w - 0.2, 0.07, 0.03, { y: 0.2, z: 0.245 });
-    b.mat('glass', '#d8e6e8').box(w - 0.08, 0.34, 0.008, { z: -0.29 });
+    b.mat('glass', CLEAR).box(w - 0.08, 0.34, 0.008, { z: -0.29 });
   });
   b.node('kokorec.spin', [0, h + 0.17, 0.12], () => {
     b.at({ x: w / 2 - 0.08, rz: Math.PI / 2 }, () => { b.mat('steel').cylinder(0.008, w - 0.16, { segments: 6 }); b.mat(GLAZE, '#9a5a22').lathe([[0, 0.12], [0.05, 0.14], [0.058, 0.3], [0.053, 0.5], [0.06, 0.7], [0.05, w - 0.32], [0, w - 0.3]], { segments: 14, caps: false }); if (b.detail) for (const c of ['#c98a3c', '#6a3410']) { b.mat(GLAZE, c); flakes(b, 70, 0.05, () => { const f = b.random(0, TAU); return [0.058 * Math.cos(f), b.random(0.15, w - 0.34), 0.058 * Math.sin(f), Math.cos(f), 0, Math.sin(f)]; }, { slim: 0.25, tilt: 0.1 }); } });

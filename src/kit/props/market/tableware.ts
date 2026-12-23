@@ -1,8 +1,8 @@
 import type { ModelBuilderApi, Vec2 } from '@contracts';
 import type { PropSet } from '../types.ts';
-import { DRY, GLAZE, SATIN, ball, far, flakes, onDisc, pick, TAU } from './shapes.ts';
+import { CLEAR, DRY, GLAZE, SATIN, ball, far, flakes, onDisc, pick, TAU } from './shapes.ts';
 
-const CHINA = '#f7f5ef', TEA = '#a33a0c';
+const CHINA = '#f7f5ef', TEA = '#8f2204';
 
 /** Round plate; `line` = colour of the painted ring. Food starts at `PLATE_Y`. */
 export function plate(b: ModelBuilderApi, r = 0.13, o: { color?: string; line?: string } = {}): void {
@@ -22,14 +22,14 @@ export function platter(b: ModelBuilderApi, w = 0.34, d = 0.2, o: { color?: stri
 export function bowl(b: ModelBuilderApi, r: number, h: number, o: { color?: string; fill?: string; full?: number; mat?: string; wet?: boolean } = {}): void {
   const { color = CHINA, fill, full = 0.75, mat = GLAZE, wet = true } = o;
   b.mat(mat, color).lathe([[0, 0], [r * 0.5, 0], [r * 0.85, h * 0.45], [r, h], [r * 0.94, h], [r * 0.8, h * 0.5], [r * 0.45, h * 0.12], [0, h * 0.12]], { segments: 20, caps: false });
-  if (fill) b.mat(wet ? GLAZE : DRY, fill).cylinder(r * (0.62 + 0.32 * full), 0.002, { y: h * full, segments: 20 });
+  if (fill) b.mat(wet ? SATIN : DRY, fill).cylinder(r * (0.62 + 0.32 * full), 0.002, { y: h * full, segments: 20 });
 }
 
 /** Tulip-shaped tea glass, 9 cm. `level` 0 = empty. */
 export function teaGlass(b: ModelBuilderApi, o: { level?: number; tea?: string } = {}): void {
   const { level = 1, tea = TEA } = o, seg = 14;
-  if (level > 0) b.mat(GLAZE, tea).lathe([[0, 0.006], [0.0195, 0.006], [0.021, 0.012], [0.0185, 0.034], [0.0195, 0.047], [0.0195 + 0.0065 * level, 0.047 + 0.023 * level], [0, 0.047 + 0.023 * level]], { segments: seg, caps: false });
-  b.mat('glass', '#eef6f7').lathe([[0, 0], [0.022, 0], [0.0245, 0.007], [0.0205, 0.034], [0.022, 0.049], [0.0295, 0.079], [0.0305, 0.09]], { segments: seg, caps: false });
+  if (level > 0) b.mat(SATIN, tea).lathe([[0, 0.006], [0.0195, 0.006], [0.021, 0.012], [0.0185, 0.034], [0.0195, 0.047], [0.0195 + 0.0065 * level, 0.047 + 0.023 * level], [0, 0.047 + 0.023 * level]], { segments: seg, caps: false });
+  b.mat('glass', CLEAR).lathe([[0, 0], [0.022, 0], [0.0245, 0.007], [0.0205, 0.034], [0.022, 0.049], [0.0295, 0.079], [0.0305, 0.09]], { segments: seg, caps: false });
   if (b.detail) b.mat('gold').lathe([[0.0306, 0.0885], [0.0309, 0.0905], [0.0295, 0.0905]], { segments: seg, caps: false });
 }
 
@@ -79,8 +79,8 @@ export function ayranMug(b: ModelBuilderApi): void {
 /** Straight glass filled with a drink, `h` metres high. */
 export function tumbler(b: ModelBuilderApi, o: { r?: number; h?: number; drink?: string; level?: number; straw?: string } = {}): void {
   const { r = 0.032, h = 0.12, drink = '#f0f4f2', level = 0.85, straw } = o;
-  if (level > 0) b.mat(GLAZE, drink).cylinder(r * 0.86, h * level - 0.006, { y: 0.006, top: r * 0.93, segments: 14 });
-  b.mat('glass', '#eaf4f6').cylinder(r * 0.92, h, { top: r, caps: false, segments: 14 });
+  if (level > 0) b.mat(SATIN, drink).cylinder(r * 0.86, h * level - 0.006, { y: 0.006, top: r * 0.93, segments: 14 });
+  b.mat('glass', CLEAR).cylinder(r * 0.92, h, { top: r, caps: false, segments: 14 });
   if (straw && b.detail) b.at({ x: 0.006, y: h * 0.5, rz: -0.22 }, () => b.mat(SATIN, straw).cylinder(0.003, h * 0.75, { segments: 6 }));
 }
 
@@ -89,7 +89,7 @@ export function hangingTeaTray(b: ModelBuilderApi, o: { glasses?: number; r?: nu
   const { glasses = 6, r = 0.17 } = o;
   if (far(b, 2 * r, 0.1, 2 * r, '#c9ccd0')) return;
   tray(b, r);
-  b.ring(glasses, r * 0.62, () => { if (b.detail) teaSetLight(b); else b.mat(GLAZE, TEA).cylinder(0.024, 0.08, { segments: 6 }); });
+  b.ring(glasses, r * 0.62, () => { if (b.detail) teaSetLight(b); else b.mat(SATIN, TEA).cylinder(0.024, 0.08, { segments: 6 }); });
   b.mat('chrome');
   b.ring(3, 0, () => b.tube([[0, 0.012, -r], [0, 0.25, -r * 0.45], [0, 0.34, 0]], 0.0022, { segments: 4 }));
   b.torus(0.018, 0.003, { y: 0.336, segments: 10 });
@@ -97,8 +97,8 @@ export function hangingTeaTray(b: ModelBuilderApi, o: { glasses?: number; r?: nu
 /** Glass of tea on a saucer in few triangles, for trays and tables with many of them. */
 export function teaSetLight(b: ModelBuilderApi): void {
   b.mat(GLAZE, CHINA).lathe([[0, 0.002], [0.034, 0.003], [0.05, 0.014], [0.033, 0.009], [0, 0.009]], { segments: 12, caps: false });
-  b.mat(GLAZE, TEA).lathe([[0.02, 0.012], [0.0185, 0.04], [0.026, 0.076], [0, 0.076]], { segments: 9, caps: false });
-  b.mat('glass', '#eef6f7').lathe([[0.0245, 0.01], [0.0205, 0.042], [0.0305, 0.098]], { segments: 9, caps: false });
+  b.mat(SATIN, TEA).lathe([[0.02, 0.012], [0.0185, 0.04], [0.026, 0.076], [0, 0.076]], { segments: 9, caps: false });
+  b.mat('glass', CLEAR).lathe([[0.0245, 0.01], [0.0205, 0.042], [0.0305, 0.098]], { segments: 9, caps: false });
 }
 
 /** Round metal tray. */
@@ -141,7 +141,7 @@ export function samovar(b: ModelBuilderApi, o: { mat?: string } = {}): void {
 /** Bowl of sugar cubes. */
 export function sugarBowl(b: ModelBuilderApi): void {
   if (far(b, 0.1, 0.05, 0.1, CHINA)) return;
-  b.mat('glass', '#dcecef').lathe([[0, 0], [0.03, 0], [0.05, 0.04]], { segments: 12, caps: false });
+  b.mat('glass', CLEAR).lathe([[0, 0], [0.03, 0], [0.05, 0.04]], { segments: 12, caps: false });
   b.mat(DRY, '#fffdf8');
   for (let i = 0; i < (b.detail ? 16 : 3); i++) { const [x, y, z] = onDisc(b, 0.032, () => b.random(0.02, 0.04))(); b.box(0.014, 0.011, 0.016, { x, y, z, ry: b.random(0, 3), skip: 'b' }); }
 }

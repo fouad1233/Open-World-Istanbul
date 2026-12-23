@@ -133,7 +133,7 @@ export function teaHouseSet(b: ModelBuilderApi, o: { kind?: 'wood' | 'copper'; s
 export function tableCloth(b: ModelBuilderApi, w = 0.8, d = 0.8, o: { color?: string; check?: boolean } = {}): void {
   const { color = '#c4242c', check = true } = o;
   b.mat('fabric', '#f7f3e8').box(w + 0.02, 0.004, d + 0.02);
-  for (const [ry, len, z] of [[0, w, d], [Math.PI, w, d], [Math.PI / 2, d, w], [-Math.PI / 2, d, w]] as const) b.at({ ry }, () => sheet(b, b.detail ? 7 : 2, 1, (u, v) => [(u - 0.5) * (len + 0.02), 0.003 - v * 0.2, -z / 2 - 0.01 - v * (0.012 + 0.012 * Math.sin(u * 20))]));
+  for (const [ry, len, z] of [[0, w, d], [Math.PI, w, d], [Math.PI / 2, d, w], [-Math.PI / 2, d, w]] as const) b.at({ ry }, () => sheet(b, b.detail ? Math.round(len / 0.06) : 2, 1, (u, v) => [(u - 0.5) * (len + 0.02), 0.003 - v * 0.2, -z / 2 - 0.01 - v * (0.014 + 0.01 * Math.sin(u * len * 22))]));
   if (!check || !b.detail) return;
   // Stripes both ways in the pale tone, full colour where they cross, as woven gingham.
   const n = Math.round(w / 0.13), k = Math.round(d / 0.13), sx = w / n, sz = d / k;

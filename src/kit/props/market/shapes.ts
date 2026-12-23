@@ -1,11 +1,14 @@
 import type { ModelBuilderApi, Vec3 } from '@contracts';
 
-/** Wet and glazed: syrup, tomato skin, olives, china. The table has no glaze of its own; `indicator` is an untextured surface of roughness 0.2. */
+/** Mirror-like: china, olives, tomato skin, wet fish; it reflects the sky, so on flat food it washes the colour out. The table has no glaze of its own; `indicator` is an untextured surface of roughness 0.2. */
 export const GLAZE = 'indicator';
-/** Slightly shiny: fried crust, fruit skin, enamel, plastic. */
+/** Slightly shiny: syrup, fried crust, meat, fruit skin, enamel, plastic. */
 export const SATIN = 'plastic';
 /** Dry: bread, flour, cheese, rice. */
 export const DRY = 'food';
+
+/** Tint of clear glass: a pale tint would lie on the drink like milk. */
+export const CLEAR = '#6d8286';
 
 export const TAU = Math.PI * 2;
 
@@ -174,7 +177,7 @@ export function posts(b: ModelBuilderApi, w: number, d: number, h: number, t: nu
 
 /** Glass box without a floor, edges of metal: show case of carts and counters. */
 export function glassCase(b: ModelBuilderApi, w: number, h: number, d: number, o: { y?: number; frame?: string; tint?: string; top?: boolean; open?: 'back' | 'none' } = {}): void {
-  const { y = 0, frame = 'steel', tint = '#cfe3e8', top = true, open = 'none' } = o, t = 0.018;
+  const { y = 0, frame = 'steel', tint = CLEAR, top = true, open = 'none' } = o, t = 0.018;
   b.mat(frame);
   if (b.lod < 2) posts(b, w, d, h, t, y);
   for (const z of [-1, 1]) b.box(w, t, t, { y: y + h - t, z: (z * (d - t)) / 2 });
