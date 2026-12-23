@@ -3,7 +3,7 @@
   position: absolute;
   top: max(1.4em, env(safe-area-inset-top));
   right: max(1.7em, env(safe-area-inset-right));
-  bottom: max(1.4em, env(safe-area-inset-bottom));
+  max-height: calc(100% - 2.8em);
   width: min(42em, 100% - 3em);
   display: flex;
   flex-direction: column;
@@ -111,7 +111,7 @@
 .shop-bid::-moz-range-thumb { width: 1.7em; height: 1.7em; border: 0; border-radius: 50%; background: var(--ui-text); }
 
 @media (max-width: 760px) and (max-aspect-ratio: 1 / 1), (max-width: 560px) {
-  .shop { --shop-tile: 6.1em; top: auto; left: 0; right: 0; bottom: 0; width: auto; height: min(80vh, 54em); padding: 0 1em max(1em, env(safe-area-inset-bottom)); border-width: 0; border-radius: .7em .7em 0 0; animation-name: shop-up; }
+  .shop { --shop-tile: 6.1em; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: min(80vh, 54em); padding: 0 1em max(1em, env(safe-area-inset-bottom)); border-width: 0; border-radius: .7em .7em 0 0; animation-name: shop-up; }
   .shop-sign { margin: 0 -1em; padding: .8em 1.8em .65em; }
   .shop-sign h1 { font-size: 1.7em; }
   .shop-words { gap: .7em; margin: .7em 0 .3em; }

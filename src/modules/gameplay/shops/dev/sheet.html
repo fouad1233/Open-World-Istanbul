@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Shop panels, all sizes</title>
+    <style>
+      body { margin: 0; background: #333; display: flex; flex-wrap: wrap; gap: 8px; }
+      iframe { border: 0; background: #000; }
+      .wide { width: 1280px; height: 720px; }
+      .tall { width: 390px; height: 844px; }
+    </style>
+  </head>
+  <body>
+    <script type="module">
+      // `?wide=simit-cart;meyhane&tall=bakery:choose=2,lang=en`
+      const params = new URLSearchParams(location.search), frames = [];
+      for (const size of ['wide', 'tall']) for (const entry of (params.get(size) ?? '').split(';').filter(Boolean)) {
+        const [shop, rest = ''] = entry.split(':'), f = document.createElement('iframe');
+        f.className = size;
+        f.src = `./preview.html?shop=${shop}&${rest.replaceAll(',', '&')}`;
+        document.body.append(f);
+        frames.push(f);
+        // One after the other: they share a slow machine.
+        for (let i = 0; i < 400 && !f.contentWindow.__shot; i++) await new Promise((r) => setTimeout(r, 200));
+      }
+      window.__shot = { done: frames.map((f) => f.contentWindow.__shot?.done ?? 'late') };
+    </script>
+  </body>
+</html>

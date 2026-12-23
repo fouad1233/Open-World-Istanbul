@@ -36,7 +36,7 @@ export class WearDesk implements Desk {
   offers(): Offer[] {
     return (this.#type.wear ?? []).map((w): Offer => ({
       id: w.id, name: w.name, svg: this.#icons.draw(w.icon), price: w.price, reason: this.#type.craft ? 'service.barber' : 'clothes', colors: w.colors,
-      verb: this.#type.craft ? { tr: 'Otur koltuğa', en: 'Take the chair' } : { tr: 'Al, üstünde kalsın', en: 'Buy and keep it on' },
+      verb: this.#type.craft ? { tr: 'Otur koltuğa', en: 'Take the chair' } : { tr: 'Al, giy', en: 'Buy, wear it' },
       show: (color) => this.#try(w, color),
       give: (_, color) => {
         const player = this.#ctx.services.tryGet('player');
