@@ -34,7 +34,6 @@ export class PlantScene {
   constructor(vertices: Uint32Array, sizes: Float32Array) {
     const t = new DataTexture(vertices as Uint32Array<ArrayBuffer>, ROW, vertices.length / 4 / ROW, RGBAIntegerFormat, UnsignedIntType);
     t.name = 'plant-vertices';
-    t.internalFormat = 'RGBA32UI';
     t.magFilter = t.minFilter = NearestFilter;
     t.needsUpdate = true;
     this.vertices = t;

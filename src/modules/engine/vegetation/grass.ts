@@ -24,7 +24,7 @@ export class Grass {
   #n = 0;
 
   constructor(scene: PlantScene, ground: DataTexture) {
-    const { geometry, list } = numberedQuads(TUFTS * 2, 'patch', 2, 700);
+    const { geometry, list } = numberedQuads(TUFTS * 2, 'plot', 2, 700);
     this.#list = list;
     this.mesh = new Mesh(geometry, this.#material(scene, ground));
     this.mesh.name = 'grass';
@@ -46,7 +46,7 @@ export class Grass {
     const m = new LeafMaterial(float(0.7)), uv = out<V2>('vec2', 'vGrassUv'), tint = out<V3>('vec3', 'vGrassTint'), kind = out<V2>('vec2', 'vGrassKind');
     const colors = uniformArray(GROUND.map((g) => new Color(g.color)), 'color');
     m.positionNode = Fn(() => {
-      const patch = attribute<'vec2'>('patch', 'vec2'), v = int(vertexIndex), tuft = v.div(int(8)), k = v.mod(int(4)), card = v.div(int(4)).mod(int(2));
+      const patch = attribute<'vec2'>('plot', 'vec2'), v = int(vertexIndex), tuft = v.div(int(8)), k = v.mod(int(4)), card = v.div(int(4)).mod(int(2));
       // Whole patch numbers of the world: the same tuft stands in the same place whatever the anchor is.
       const grid = patch.add(scene.anchor.xz.div(PATCH)), seed = uint(grid.x.add(4096)).mod(uint(1024)).mul(uint(262144)).add(uint(grid.y.add(4096)).mod(uint(1024)).mul(uint(256))).add(uint(tuft)).toVar();
       const r = (n: number): F => hash(seed.mul(uint(7)).add(uint(n))) as unknown as F;

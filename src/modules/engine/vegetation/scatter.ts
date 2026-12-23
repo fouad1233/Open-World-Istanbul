@@ -18,7 +18,7 @@ interface Growth {
 }
 
 const GROWTH: Partial<Record<GroundId, Growth>> = {
-  forest: { shrubs: 1.6, trees: { 'street-tree': 5, linden: 1.5, plane: 0.5, judas: 0.9, pine: 0.6 }, other: { pine: 5, 'stone-pine': 3.2, cypress: 0.5, 'street-tree': 0.8 } },
+  forest: { shrubs: 1.6, trees: { 'street-tree': 5, linden: 1.5, plane: 0.3, judas: 0.8, pine: 0.6 }, other: { pine: 5, 'stone-pine': 3.2, cypress: 0.5, 'street-tree': 0.8 } },
   park: { shrubs: 0.9, trees: { 'street-tree': 3, plane: 2.2, linden: 2.2, judas: 1.1, palm: 0.15 }, other: { 'stone-pine': 2.4, pine: 1.6, cypress: 1, linden: 1, judas: 1 } },
   garden: { shrubs: 2, trees: { 'street-tree': 3, judas: 1.3, linden: 1, olive: 1, cypress: 0.7, palm: 0.35 }, other: { 'stone-pine': 1.3, pine: 1, judas: 1, olive: 1, 'street-tree': 1 } },
   cemetery: { shrubs: 0.7, trees: { cypress: 8, 'street-tree': 0.7, judas: 0.5, plane: 0.25 }, other: { cypress: 5, pine: 1.4, linden: 0.6, judas: 0.5 } },
@@ -101,7 +101,7 @@ function mappedSpecies(kind: string, x: number, z: number, height: number, groun
   if (kind === 'pine') return own < 0.4 ? 'stone-pine' : 'pine';
   if (kind !== 'generic') return kind as PlantId;
   if (GROUND[ground]!.id === 'cemetery' && own < 0.7) return 'cypress';
-  if (own > 0.86) return own > 0.93 ? 'judas' : 'street-tree';
+  if (own > 0.92) return 'street-tree';
   return street > 0.6 ? 'plane' : street < 0.36 ? 'linden' : height > 15 ? 'plane' : 'street-tree';
 }
 
