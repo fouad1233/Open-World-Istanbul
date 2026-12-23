@@ -1,0 +1,27 @@
+{
+  "id": "paramotor",
+  "make": "Poyraz",
+  "model": "Üç Teker",
+  "kind": "plane",
+  "class": "fun",
+  "description": {
+    "tr": "Sırtında pervane, tepende paraşüt. Belgrad Ormanı'nın üstünden süzülmek için daha ucuz yolu yok.",
+    "en": "A propeller at your back and a canopy overhead. There is no cheaper way to drift over the Belgrade Forest."
+  },
+  "price": 850000,
+  "traffic": 0,
+  "colors": [
+    "#e2571e",
+    "#1f6aa5",
+    "#7a2a86"
+  ],
+  "dimensions": {
+    "length": 2.6,
+    "width": 8.5,
+    "height": 7.6
+  },
+  "tags": [
+    "paramotor",
+    "open"
+  ]
+}
