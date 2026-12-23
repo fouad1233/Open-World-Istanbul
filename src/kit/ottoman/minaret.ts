@@ -46,7 +46,7 @@ export function minaret(b: ModelBuilderApi, o: MinaretOptions): void {
   const cap = o.cap ?? look.cap, stone = o.stone ?? (style === 'brick' ? 'brick-pink' : 'limestone-pale');
   const finial = Math.max(1.1, height * 0.045), cone = r * look.cone, eave = height - finial - cone;
   const foot = base + r * 2.6, bw = r * (style === 'empire' ? 2.5 : 2.9), last = floors[floors.length - 1]!;
-  const sides = b.lod === 0 ? (o.simple ? 10 : look.sides) : b.lod === 1 ? (o.simple ? 6 : 8) : o.simple ? 4 : 5;
+  const sides = b.lod === 0 ? (o.simple ? 10 : look.sides) : b.lod === 1 ? (o.simple ? 6 : 8) : 4;
   const fluted = look.flutes && b.lod === 0 && !o.simple;
   const flute = (R: number) => (fluted ? (a: number): number => R * (0.955 + 0.075 * Math.abs(Math.sin((a * look.sides) / 2))) : R);
   const capSides = b.lod ? (o.simple ? 6 : 8) : o.simple ? 12 : 16;
@@ -57,10 +57,10 @@ export function minaret(b: ModelBuilderApi, o: MinaretOptions): void {
     if (b.lod === 2) {
       b.mat(stone).box(bw, foot - r, bw, { skip: 'bt' });
       const p: Vec2[] = [[r * 1.1, foot - r]];
-      for (const y of floors) p.push([r, y - r * 1.3], [r * look.corbel, y + 0.8], [y === last ? r * look.upper : r, y + 1]);
-      b.lathe([...p, [r * look.upper, eave]], { segments: 5, flat: true, caps: false });
-      b.mat(cap).cone(r * 1.05, cone, { y: eave, segments: 5, flat: true, caps: false });
-      return void b.at(0, eave + cone, 0, () => alem(b, finial));
+      for (const y of floors) p.push([r, y - r * 1.3], [r * look.corbel, y + 0.5], [y === last ? r * look.upper : r, y + 1]);
+      b.lathe([...p, [r * look.upper, eave]], { segments: sides, flat: true, caps: false });
+      b.mat(cap).cone(r * 1.05, cone, { y: eave, segments: sides, flat: true, caps: false });
+      return;
     }
 
     // Square base with a plinth, a panelled face and a cornice.

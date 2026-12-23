@@ -57,10 +57,10 @@ export function imperialMosque(b: ModelBuilderApi, spec: ImperialMosqueSpec): vo
   const parts = new Parts(), L = imperialLevels(spec), D = spec.dome.diameter, P = spec.platform ?? 0.9;
   const { width, depth } = spec.hall, W = width / 2, Z = depth / 2, baroque = spec.style === 'baroque', stone = spec.stone ?? 'limestone';
   const span = D * 1.14, S = span / 2, drumR = D / 2 + 0.7, dz = spec.dome.z ?? 0, semis = spec.semiDomes ?? {};
-  const courtDepth = spec.court?.depth ?? 0, porch = spec.court ? 0 : (spec.portico?.depth ?? D * 0.3);
+  const courtDepth = spec.court?.depth ?? 0, porch = spec.court ? 0 : (spec.portico?.depth ?? D * 0.3), apron = spec.portico?.double ? porch * 1.9 : porch;
 
   // Terrace with steps in front.
-  terrace(b, Math.max(width, spec.court?.width ?? 0) + 5, depth + 4, courtDepth + porch, P);
+  terrace(b, Math.max(width * (spec.portico?.double ? 1.36 : 1), spec.court?.width ?? 0) + 5, depth + 4, courtDepth + apron, P);
 
   parts.at(b, { x: 0, y: P, z: 0 }, () => {
     hallWalls(b, parts, spec, L.wall, stone);
@@ -93,7 +93,7 @@ export function imperialMosque(b: ModelBuilderApi, spec: ImperialMosqueSpec): vo
         const r = Math.min(D * 0.485, room - 0.8), a = Math.PI / 2 + (i * Math.PI) / 2, k = r / (D * 0.485);
         parts.at(b, { x: S * Math.cos(a), z: -S * Math.sin(a), ry: a - Math.PI / 2 }, () => {
           const s = L.semi;
-          b.mat(stone).cylinder(r, s.base - L.wall, { y: L.wall, segments: b.lod === 2 ? 6 : 24, start: 0, sweep: Math.PI, caps: false });
+          b.mat(stone).cylinder(r, s.base - L.wall, { y: L.wall, segments: b.lod === 2 ? 5 : 24, start: 0, sweep: Math.PI, caps: false });
           parts.at(b, { x: 0, y: s.base, z: 0 }, () => semiDome(b, { r, rise: s.rise * k, drum: s.drum, windows: Math.max(5, Math.round(r * 0.75)), stone }, parts));
           const er = Math.min(D * 0.25, r * 0.55), eh = Math.max(1, s.drum * 0.85), crown = s.base + s.drum - 0.2, eb = Math.max(L.wall, crown - er * 0.8 - eh);
           const angles = n === 0 ? [] : n === 1 ? [0] : n === 2 ? [-0.82, 0.82] : [-1.02, 0, 1.02];
@@ -128,7 +128,7 @@ export function imperialMosque(b: ModelBuilderApi, spec: ImperialMosqueSpec): vo
       const [x, z] = m.at === 'court' ? [court - r * 0.4, -Z - courtDepth + r * 0.4] : [W + r * 0.9, m.at === 'front' ? -Z + r * 0.2 : Z - r * 0.6];
       b.at(s * x, 0, z, () => minaret(b, { style: baroque ? 'baroque' : 'fluted', ...m, radius: r, base: m.base ?? (m.at === 'court' ? L.wall * 0.62 : L.wall * 1.02) }));
     }
-    floodlights(b, W, Z, courtDepth + porch, L.wall, L.mass);
+    floodlights(b, W, Z, courtDepth + apron, L.wall, L.mass);
   });
   parts.flush(b);
 }
@@ -221,5 +221,5 @@ function floodlights(b: ModelBuilderApi, W: number, Z: number, front: number, wa
   b.light([0, 0.6, Z + 10], { ...lamp, direction: [0, 0.8, -0.6] });
   for (const x of [1, -1]) b.light([x * W * 0.55, 0.6, -Z - front - 9], { ...lamp, intensity: 800, direction: [0, 0.6, 0.8] });
   // From the corners of the roof up to the dome.
-  for (const x of [1, -1]) for (const z of [1, -1]) b.light([x * W * 0.93, wall + 1.2, z * Z * 0.93], { color: '#ffdcae', intensity: 3800, range: (mass - wall) * 4 + W, direction: [-x * 0.55, 0.62, -z * 0.55], angle: 0.75 });
+  for (const x of [1, -1]) for (const z of [1, -1]) b.light([x * W * 0.97, wall + 4, z * Z * 0.97], { color: '#ffdcae', intensity: 3400, range: (mass - wall) * 4 + W, direction: [-x * 0.55, 0.55, -z * 0.55], angle: 0.62 });
 }

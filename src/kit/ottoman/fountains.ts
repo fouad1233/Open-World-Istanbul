@@ -25,7 +25,7 @@ export function tapRow(b: ModelBuilderApi, o: { count: number; pitch?: number; r
       if (b.lod < 2) for (let i = 0; i < o.count; i++) {
         const x = (i - (o.count - 1) / 2) * pitch;
         parts.add('tap', { x, y: 0.75, z: -0.25 }, tap);
-        parts.add('stool', { x, z: -1.05 }, (p) => p.mat('marble').cylinder(0.17, 0.4, { top: 0.15, segments: 8 }));
+        if (b.detail) parts.add('stool', { x, z: -1.05 }, (p) => p.mat('marble').cylinder(0.17, 0.4, { top: 0.15, segments: 8 }));
       }
       if (o.roof) b.mat('lead').quad([l / 2 + 0.4, 2.5, -2], [-l / 2 - 0.4, 2.5, -2], [-l / 2 - 0.4, 3.1, 0], [l / 2 + 0.4, 3.1, 0]).quad([-l / 2 - 0.4, 2.45, -2], [l / 2 + 0.4, 2.45, -2], [l / 2 + 0.4, 3.05, 0], [-l / 2 - 0.4, 3.05, 0]);
       b.anchor('fountain.taps', [0, 0, -1.2], Math.PI);
@@ -54,7 +54,7 @@ export function ablutionFountain(b: ModelBuilderApi, o: AblutionFountainOptions 
         if (!b.detail) return;
         b.mat('marble', '#ddd6c6').ao(0.8).polygon(pointed(bw * 0.7, 1.1).map(([x, y]): Vec3 => [x, y + 0.35, -0.02])).ao(1);
         parts.add('tap', { x: 0, y: 0.95, z: -0.03 }, tap);
-        parts.add('stool', { x: 0, y: 0.18, z: -0.65 }, (p) => p.mat('marble').cylinder(0.17, 0.4, { top: 0.15, segments: 8 }));
+        if (b.detail) parts.add('stool', { x: 0, y: 0.18, z: -0.65 }, (p) => p.mat('marble').cylinder(0.17, 0.4, { top: 0.15, segments: 8 }));
       });
       if (b.detail) {
         b.mat('brass', '#6f6442').ring(sides, basin - 0.05, () => ironGrille(b, bw, h - 2, 0, 0.2, 'brass'));

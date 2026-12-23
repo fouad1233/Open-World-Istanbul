@@ -12,9 +12,9 @@ export function alem(b: ModelBuilderApi, h: number, opts: { fine?: boolean; tuli
     const fine = opts.fine ?? h > 1;
     const p: Vec2[] = fine
       ? [[0.12, 0], [0.05, 0.06], [0.035, 0.1], [0.09, 0.15], [0.11, 0.2], [0.09, 0.26], [0.03, 0.3], [0.025, 0.36], [0.06, 0.4], [0.07, 0.44], [0.045, 0.48], [0.018, 0.52], [0.035, 0.57], [0.018, 0.62], [0.012, 0.72]]
-      : [[0.1, 0], [0.03, 0.1], [0.1, 0.22], [0.03, 0.32], [0.06, 0.45], [0.012, 0.72]];
-    b.lathe(p.map(([r, y]): Vec2 => [r * h, y * h]), { segments: fine ? 10 : 6, caps: false });
-    const n = fine ? 10 : 5, R = 0.13 * h, t = 0.018 * h;
+      : [[0.1, 0], [0.03, 0.1], [0.11, 0.24], [0.02, 0.42], [0.012, 0.72]];
+    b.lathe(p.map(([r, y]): Vec2 => [r * h, y * h]), { segments: fine ? 10 : 5, caps: false });
+    const n = fine ? 10 : 4, R = 0.13 * h, t = 0.018 * h;
     if (opts.tulip) return void b.at({ y: 0.72 * h, s: [0.45, 1, 0.45] }, () => b.lathe([[0.02 * h, 0], [0.1 * h, 0.08 * h], [0.05 * h, 0.2 * h], [0, 0.28 * h]], { segments: 6, caps: false }));
     // Crescent: outer circle minus a circle pushed upwards.
     const outer = Array.from({ length: n + 1 }, (_, i): Vec2 => [R * Math.cos(Math.PI * (0.72 + (1.56 * i) / n) + 0), R * Math.sin(Math.PI * (0.72 + (1.56 * i) / n))]);
@@ -57,14 +57,14 @@ export function leadDome(b: ModelBuilderApi, o: LeadDomeOptions): void {
   const sweep = o.half ? { start: 0, sweep: Math.PI } : {};
   b.at(0, 0, 0, () => {
     b.mat(o.material ?? 'lead');
-    const n = b.lod === 2 ? (small ? 2 : o.r > 7 ? 4 : 3) : b.lod === 1 ? (small ? 3 : o.r > 7 ? 8 : 5) : small ? 5 : Math.min(16, Math.round(segments / 4));
+    const n = b.lod === 2 ? (small ? 2 : o.r > 9 ? 4 : o.r > 5 ? 3 : 2) : b.lod === 1 ? (small ? 2 : o.r > 7 ? 7 : 4) : small ? 5 : Math.min(16, Math.round(segments / 4));
     const cap = capProfile(o.r, rise, n);
     if (o.lobes && b.lod === 0) {
       const lobes = o.lobes, per = 4;
       ringLoft(b, lobes * per, cap.map(([r, y]) => ({ y, r: (a: number) => r * (0.88 + 0.16 * Math.abs(Math.cos(((a - Math.PI / 2) * lobes) / 2))) })), { smooth: true });
     } else {
       // The builder divides by 2 and 4 far away; big domes stay round.
-      const sides = b.lod === 2 ? (small ? 5 : o.r > 7 ? 48 : 32) : b.lod === 1 ? (small ? 8 : o.r > 7 ? 64 : 32) : segments;
+      const sides = b.lod === 2 ? (small ? 4 : o.r > 9 ? 40 : 24) : b.lod === 1 ? (small ? 8 : o.r > 7 ? 64 : 32) : segments;
       b.lathe(cap, { segments: o.half ? Math.ceil(sides / 2) : sides, flat: b.lod === 2 && small, caps: false, ...sweep });
       if (b.lod === 0 && !small) {
         const e = Math.min(0.16, o.r * 0.035);
@@ -73,7 +73,7 @@ export function leadDome(b: ModelBuilderApi, o: LeadDomeOptions): void {
     }
     const ribs = o.ribs ?? (o.r < 7 ? 0 : Math.round(o.r * 4));
     if (ribs && b.lod === 0 && !o.lobes) seams(b, cap, o.half ? Math.round(ribs / 2) : ribs, sweep);
-    if (o.alem !== 0 && (b.lod < 2 || !small)) b.at(0, rise - 0.02, 0, () => alem(b, o.alem ?? o.r * 0.24 + 0.4));
+    if (o.alem !== 0 && (b.lod === 0 || !small)) b.at(0, rise - 0.02, 0, () => alem(b, o.alem ?? o.r * 0.24 + 0.4, small ? { fine: false } : {}));
   });
 }
 
@@ -119,14 +119,14 @@ export function drum(b: ModelBuilderApi, o: DrumOptions, shared?: Parts): void {
     const R = o.r / Math.cos(sweep / n / 2);
     b.at(0, 0, 0, () => {
       b.mat(stone);
-      if (b.lod > 0) {
+      if (b.lod === 1 || (b.lod === 2 && o.r > 5)) {
         const sides = b.lod === 1 ? n : Math.min(n, 12);
         b.cylinder(o.r, o.h, { segments: Math.min(8, sides), caps: false, ...(o.half ? { start: 0, sweep } : {}) });
       }
       parts.ring(b, n, o.r, (i) => {
         const open = !o.blind?.(i);
         if (b.lod === 0) b.mat(stone).wall(facet, o.h, 0.7, open ? [{ x: facet / 2, y: sill, w: win.w, h: win.h, shape: 'pointed' }] : [], { glass: 'none', frame: 'none', reveal: win.reveal ?? 0.35 });
-        if (open && (b.lod < 2 || i % 2 === 0)) addWindow(b, parts, win, 0, sill, b.lod === 2 ? 1.6 : 1);
+        if (open && (b.lod < 2 || (i % 2 === 0 && o.r > 6))) addWindow(b, parts, win, 0, sill, b.lod === 2 ? 1.6 : 1);
       }, range);
       if (piers) {
         const pw = Math.min(0.9, (facet - win.w) * 0.6), pd = Math.min(1.1, o.r * 0.09);
@@ -173,7 +173,7 @@ export function littleDome(b: ModelBuilderApi, r: number, opts: { drum?: number;
     b.mat(opts.stone ?? 'limestone-pale').cylinder(r * 1.06, h, { segments: 8, flat: true, caps: false });
     if (b.detail) b.mat(opts.material ?? 'lead').cylinder(r * 1.12, 0.1, { segments: 8, flat: true, y: h - 0.05 });
   }
-  b.at(0, b.lod < 2 ? h : 0, 0, () => leadDome(b, { r, rise: opts.rise ?? r * 0.78, segments: 16, alem: opts.alem === false ? 0 : r * 0.35, material: opts.material }));
+  b.at(0, b.lod < 2 ? h : 0, 0, () => leadDome(b, { r, rise: opts.rise ?? r * 0.78, segments: 14, alem: opts.alem === false ? 0 : r * 0.35, material: opts.material }));
 }
 
 export interface WeightTowerOptions {

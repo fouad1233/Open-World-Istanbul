@@ -73,14 +73,14 @@ export const IMPERIAL_MOSQUES = {
 export const BAROQUE_MOSQUES = {
   ortakoy: {
     hall: { size: 15.6, wall: 13.5 }, dome: { r: 6.1, height: 25, windows: 16 }, facade: 'bays', turrets: { r: 0.95, h: 3.2 },
-    lodge: { width: 27, depth: 11, h: 9.5 }, minarets: [{ side: 'both', height: 37, radius: 0.85, balconies: 1, floors: [0.72] }], platform: 1.4,
+    lodge: { width: 27, depth: 11, h: 9.5 }, minarets: [{ side: 'both', height: 37, radius: 0.82, balconies: 1, floors: [0.69], cap: 'limestone-pale' }], platform: 1.4,
   },
   dolmabahce: {
     hall: { size: 25, wall: 17 }, dome: { r: 8.8, height: 32, windows: 16 }, facade: 'fan', turrets: { r: 2, h: 7, square: true },
     lodge: { width: 46, depth: 14, h: 11 }, minarets: [{ side: 'both', height: 41, radius: 1.15, balconies: 1, floors: [0.74] }], platform: 1,
   },
   nusretiye: {
-    hall: { size: 17, wall: 19 }, dome: { r: 6.4, height: 33, windows: 20 }, facade: 'arch', turrets: { r: 1.2, h: 5 },
+    hall: { size: 17, wall: 19 }, dome: { r: 6.4, height: 32, windows: 20, finials: true }, facade: 'arch', turrets: { r: 1.2, h: 5 },
     lodge: { width: 31, depth: 9, h: 9 }, minarets: [{ side: 'both', height: 50, radius: 1, balconies: 2, floors: [0.56, 0.74], style: 'baroque', cap: 'lead' }], platform: 2.4,
   },
   pertevniyal: {

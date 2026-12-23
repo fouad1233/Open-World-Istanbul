@@ -88,7 +88,7 @@ export function ottomanWindow(b: ModelBuilderApi, s: WindowSpec): void {
 
 /** Staggered round panes of a plaster grille. */
 function roundPanes(b: ModelBuilderApi, w: number, h: number, z: number): void {
-  const pitch = Math.min(0.46, w / 3), r = pitch * 0.38, rows = Math.max(2, Math.floor((h - pitch * 0.3) / (pitch * 0.92)));
+  const pitch = Math.min(0.54, w / 3), r = pitch * 0.38, rows = Math.max(2, Math.floor((h - pitch * 0.3) / (pitch * 0.92)));
   const half = w / 2, spring = h - w * 0.62;
   let k = 0;
   b.mat('glass-lit');
@@ -184,7 +184,7 @@ export function facade(b: ModelBuilderApi, o: FacadeOptions, shared?: Parts): vo
       const x = (free * (i + 0.5)) / r.count - free / 2;
       const spec = { ...r, w: Math.round(r.w * 10) / 10, h: Math.round(r.h * 10) / 10 };
       if ((r.reveal ?? 0) >= 0) holes.push(windowHole(spec, o.length / 2 - x, r.y));
-      if (b.lod < 2 || r.w * r.h > 5) addWindow(b, parts, spec, x, r.y);
+      if (b.lod < 2 || r.w * r.h > 6) addWindow(b, parts, spec, x, r.y);
     }
     b.at(0, 0, 0, () => {
       b.mat(o.stone ?? 'limestone', o.tint);

@@ -23,7 +23,7 @@ export function column(b: ModelBuilderApi, o: ColumnOptions): void {
     b.collideCylinder(r * 1.2, h);
     b.mat(o.shaft ?? 'marble', o.tint);
     const slight = h < 4.2;
-    if (b.lod > 0) return void b.lathe([[r, 0], [r * 0.9, h - cap], [r * 1.7, h]], { segments: 6, caps: false });
+    if (b.lod > 0) return void b.lathe([[r, 0], [r * 0.9, h - cap], [r * 1.7, h]], { segments: 4, caps: false });
     b.lathe([[r * 1.5, 0], [r * 1.5, base * 0.35], [r * 1.2, base * 0.6], [r, base]], { segments: slight ? 6 : 8, caps: false });
     b.lathe([[r, base], [r * 0.88, h - cap]], { segments: slight ? 6 : 10, caps: false });
     if (!slight) b.mat('brass', '#8f7440').cylinder(r * 1.07, r * 0.22, { y: base, segments: 8, caps: false }).cylinder(r * 0.98, r * 0.22, { y: h - cap - r * 0.1, segments: 8, caps: false });
@@ -49,6 +49,10 @@ export function column(b: ModelBuilderApi, o: ColumnOptions): void {
       const [low, high] = [ring(k / rows), ring((k + 1) / rows)];
       for (let i = 0; i < n; i++) {
         const j = (i + 1) % n, [A, B, C, D] = [low[i]!, low[j]!, high[j]!, high[i]!];
+        if (slight) {
+          b.ao(0.85).tri(A, B, D).ao(0.95).tri(B, C, D);
+          continue;
+        }
         const m: Vec3 = [(A[0] + B[0]) / 2 * 0.97, (A[1] + C[1]) / 2, (A[2] + B[2]) / 2 * 0.97];
         b.ao(0.75).tri(A, B, m).tri(B, C, m).tri(D, A, m).ao(0.9).tri(C, D, m);
       }
@@ -78,8 +82,7 @@ export function archBay(b: ModelBuilderApi, o: ArchBayOptions): void {
   const rise = o.rise ?? o.w * 0.56, { w, bay, top, depth } = o, z = depth / 2, H = bay / 2;
   b.at(0, 0, 0, () => {
     b.mat(o.stone ?? 'limestone-pale');
-    if (b.lod === 2) return void b.quad([H, rise * 0.6, -z], [-H, rise * 0.6, -z], [-H, top, -z], [H, top, -z]);
-    const curve = archCurve(w, rise, b.lod ? 6 : bay < 3 ? 8 : 14);
+    const curve = archCurve(w, rise, b.lod ? 4 : bay < 3 ? 8 : 14);
     const outline: Vec2[] = [[H, 0], ...curve, [-H, 0], [-H, top], [H, top]];
     b.polygon(outline.map(([x, y]): Vec3 => [x, y, -z]));
     if (o.back !== false) b.polygon(outline.map(([x, y]): Vec3 => [-x, y, z]));
@@ -120,6 +123,7 @@ export function arcade(b: ModelBuilderApi, o: ArcadeOptions, shared?: Parts): vo
   withParts(b, shared, (parts) => {
     const { bays, bay, columnH, top } = o, depth = o.depth ?? 0.75, r = Math.min(columnH / 15, bay / 9);
     const w = bay - r * 3, key = [bay, columnH, top, depth, o.stone, o.capital, o.shaft].join();
+    if (b.lod === 2) return void b.mat(o.stone ?? 'limestone-pale').quad([(bays * bay) / 2, columnH * 1.2, -depth / 2], [(-bays * bay) / 2, columnH * 1.2, -depth / 2], [(-bays * bay) / 2, top, -depth / 2], [(bays * bay) / 2, top, -depth / 2]);
     for (let i = 0; i < bays; i++) {
       const x = (i - (bays - 1) / 2) * bay;
       parts.add(`arch${key}`, { x, y: columnH, z: 0 }, (p) => {
@@ -130,7 +134,7 @@ export function arcade(b: ModelBuilderApi, o: ArcadeOptions, shared?: Parts): vo
     for (let i = o.ends === false ? 1 : 0; i <= bays - (o.ends === false ? 1 : 0); i++) {
       // Every third shaft is of darker stone, as in the re-used antique columns.
       const dark = i % 3 === 1;
-      if (b.lod < 2) parts.add(`col${key}${dark}`, { x: (i - bays / 2) * bay, z: 0 }, (p) => column(p, { h: columnH, r, capital: o.capital, shaft: o.shaft ?? (dark ? 'granite' : 'marble'), tint: dark && !o.shaft ? '#a8a29a' : undefined }));
+      parts.add(`col${key}${dark}`, { x: (i - bays / 2) * bay, z: 0 }, (p) => column(p, { h: columnH, r, capital: o.capital, shaft: o.shaft ?? (dark ? 'granite' : 'marble'), tint: dark && !o.shaft ? '#a8a29a' : undefined }));
     }
   });
 }

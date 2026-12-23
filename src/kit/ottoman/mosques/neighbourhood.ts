@@ -136,7 +136,7 @@ function roofscape(b: ModelBuilderApi, w: number, d: number, look: Look, rnd: (a
   const dome = (R: number, up: number, y: number, finial: number, half = false): void => {
     b.at(0, y, 0, () => {
       // Economical domes: the shared ones carry more detail than a side street needs.
-      if (b.lod === 0) return leadDome(b, { r: R, rise: up, segments: half ? 18 : R > 5 ? 26 : R > 3 ? 16 : 8, ribs: 0, alem: 0, half, material: look.dome });
+      if (b.lod === 0) return leadDome(b, { r: R, rise: up, segments: half ? 16 : R > 5 ? 24 : R > 3 ? 14 : 7, ribs: 0, alem: 0, half, material: look.dome });
       const n = b.lod === 1 ? (R > 3 && !half ? 3 : 2) : R > 5 && !half ? 2 : 1, sides = half ? (b.lod === 1 ? 4 : 3) : b.lod === 1 ? (R > 3 ? 8 : 5) : R > 5 ? 8 : 3;
       cover().lathe(Array.from({ length: n + 1 }, (_, i): Vec2 => [i === n ? 0 : R * Math.cos((i / n) * 1.5), up * Math.sin(((i / n) * Math.PI) / 2)]), { segments: Math.min(8, sides), caps: false, ...(half ? { start: 0, sweep: Math.PI } : {}) });
     });
@@ -164,7 +164,7 @@ function roofscape(b: ModelBuilderApi, w: number, d: number, look: Look, rnd: (a
   if (cascade) for (let k = 0; k < 4; k++) {
     const room = (k % 2 ? w : d) / 2 - side / 2, R = Math.min(r * 0.9, room - 0.3);
     if (R > 1.4) b.at({ x: (-side / 2) * Math.sin((k * Math.PI) / 2), z: (-side / 2) * Math.cos((k * Math.PI) / 2), ry: (k * Math.PI) / 2 }, () => {
-      b.mat(look.walls, look.tint).cylinder(R, octagon * 0.35, { segments: 8, start: 0, sweep: Math.PI, caps: false });
+      if (b.lod < 2) b.mat(look.walls, look.tint).cylinder(R, octagon * 0.35, { segments: 8, start: 0, sweep: Math.PI, caps: false });
       dome(R, Math.min(R * 0.8, octagon * 0.9), octagon * 0.35, 0, true);
     });
   }

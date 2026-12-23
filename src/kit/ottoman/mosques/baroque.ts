@@ -10,7 +10,7 @@ export interface BaroqueMosqueSpec {
   /** Outer side of the square hall, height of its main cornice. */
   hall: { size: number; wall: number };
   /** Radius of the dome, height of its crown above the floor, windows of the drum. */
-  dome: { r: number; height: number; windows?: number; drum?: number; material?: LeadDomeOptions['material'] };
+  dome: { r: number; height: number; windows?: number; drum?: number; material?: LeadDomeOptions['material']; /** Gilded finials on the piers of the drum (Nusretiye). */ finials?: boolean };
   /** `bays` three tiers-high window bays between columns (Ortaköy), `fan` one great arch with radiating panes (Dolmabahçe), `arch` stepped great arch (Nusretiye). */
   facade: 'bays' | 'fan' | 'arch';
   /** Corner turrets: radius, height above the cornice, square or round. */
@@ -28,7 +28,7 @@ export interface BaroqueMosqueSpec {
  */
 export function baroqueMosque(b: ModelBuilderApi, spec: BaroqueMosqueSpec): void {
   const parts = new Parts(), { size, wall } = spec.hall, H = size / 2, P = spec.platform ?? 1, stone = spec.stone ?? 'limestone-pale';
-  const { r, height } = spec.dome, rise = r * 0.86, drumH = spec.dome.drum ?? r * 0.36, crown = height - rise - drumH, lodge = spec.lodge;
+  const { r, height } = spec.dome, rise = r * 0.8, drumH = spec.dome.drum ?? r * 0.36, crown = height - rise - drumH, lodge = spec.lodge;
   const front = lodge ? lodge.depth : 0;
   b.at({ z: -front / 2 }, () => void b.mat('marble-grey').box(Math.max(size, lodge?.width ?? 0) + 3, P, size + front + 3, { skip: 'b' }).collideBox(Math.max(size, lodge?.width ?? 0) + 3, P, size + front + 3));
 
@@ -44,6 +44,10 @@ export function baroqueMosque(b: ModelBuilderApi, spec: BaroqueMosqueSpec): void
     b.mat(stone).box(size * 0.86, crown - low - 0.6, size * 0.86, { y: low, skip: 'bt' });
     b.mat('lead').lathe([[r * 1.2, crown - 0.7], [r * 1.08, crown]], { segments: 32, caps: false }).box(size * 0.88, 0.2, size * 0.88, { y: crown - 0.75, skip: 'b' });
     parts.at(b, { x: 0, y: crown, z: 0 }, () => drum(b, { r: r * 1.03, h: drumH, windows: spec.dome.windows ?? 16, window: { kind: 'glass' }, buttresses: true, stone }, parts));
+    if (spec.dome.finials && b.lod < 2) {
+      const n = spec.dome.windows ?? 16;
+      parts.ring(b, n, r * 1.12, () => parts.add('drum-finial', { x: 0, y: crown + drumH - 0.1, z: 0 }, (p) => p.mat('gold').lathe([[0.2, 0], [0.12, 0.25], [0.3, 0.6], [0.14, 0.95], [0.2, 1.15], [0, 1.6]], { segments: p.lod ? 4 : 8, caps: false })), { start: Math.PI / 2 + Math.PI / n });
+    }
     b.at(0, crown + drumH, 0, () => leadDome(b, { r: r * 1.05, rise, ribs: Math.round(r * 5), alem: r * 0.3 + 0.7, material: spec.dome.material }));
 
     if (spec.turrets) for (const x of [1, -1]) for (const z of [1, -1]) b.at(x * (H - spec.turrets.r * 0.9), wall, z * (H - spec.turrets.r * 0.9), () => turret(b, spec.turrets!, stone));
@@ -79,8 +83,8 @@ function side(b: ModelBuilderApi, parts: Parts, spec: BaroqueMosqueSpec, crown: 
     });
     if (b.lod < 2) for (let i = 0; i < 4; i++) for (const y of [0, 1]) parts.add(`giant${wall}`, { x: (i - 1.5) * bay, y: y * wall * 0.49, z: -0.75 }, (p) => p.mat('marble').lathe([[0.38, 0], [0.38, 0.5], [0.26, 0.75], [0.24, wall * 0.41], [0.42, wall * 0.455], [0.42, wall * 0.48]], { segments: p.lod ? 5 : 10, caps: false }));
   } else {
-    facade(b, { length: size, h: wall, thickness: 1.2, stone, collide: false, rows: hidden ? [] : [
-      { kind: 'tall' as const, w: size * 0.085, h: spring * 0.36, y: spring * 0.08, count: 5 },
+    facade(b, { length: size, h: wall, thickness: 1.2, stone, collide: false, rows: [
+      ...(hidden ? [] : [{ kind: 'tall' as const, w: size * 0.085, h: spring * 0.36, y: spring * 0.08, count: 5 }]),
       ...(spec.facade === 'arch' ? [{ kind: 'tall' as const, w: size * 0.085, h: spring * 0.33, y: spring * 0.56, count: 5 }] : []),
     ] }, parts);
   }
@@ -146,6 +150,8 @@ function sultanLodge(b: ModelBuilderApi, parts: Parts, l: NonNullable<BaroqueMos
     const rows = (n: number) => [{ kind: 'tall', w: 1.2, h: h * 0.28, y: h * 0.12, count: n }, { kind: 'tall', w: 1.2, h: h * 0.3, y: h * 0.57, count: n }] as const;
     facade(b, { length: w, h, thickness: 0.8, stone, rows: rows(count), collide: false }, parts);
     for (const s of [1, -1]) parts.at(b, { x: s * w / 2, z: d / 2, ry: s > 0 ? -Math.PI / 2 : Math.PI / 2 }, () => facade(b, { length: d, h, thickness: 0.8, stone, rows: rows(sides), collide: false }, parts));
+    // The wings reach past the hall, so their backs can be seen.
+    if (x) parts.at(b, { x: 0, z: d, ry: Math.PI }, () => facade(b, { length: w, h, thickness: 0.8, stone, collide: false }, parts));
     b.mat(stone);
     const rim = rectOutline(w, d).map(([a, c]): Vec2 => [a, c + d / 2]);
     moulding(b, rim, h - 0.6, 0.95);
