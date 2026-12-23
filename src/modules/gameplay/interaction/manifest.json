@@ -1,0 +1,9 @@
+{
+  "id": "interaction",
+  "layer": "gameplay",
+  "title": { "tr": "Etkileşim", "en": "Interaction" },
+  "summary": "The interact key: finds the best thing in reach, shows its prompt; useful spots with reservations; dialogs with answers.",
+  "provides": ["interaction", "spots", "dialog"],
+  "optional": ["ui", "input", "player", "camera", "render", "entities", "audio"],
+  "listens": ["player:died"]
+}

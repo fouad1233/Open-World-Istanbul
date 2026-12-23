@@ -1,0 +1,125 @@
+/* ---- prompt ---- */
+.ix-prompt {
+  --ix-hold: 0;
+  display: flex;
+  align-items: center;
+  gap: .7em;
+  min-height: 2.9em;
+  padding: .4em 1em .4em .5em;
+  color: var(--ui-text);
+  background: var(--ui-glass);
+  border: 1px solid var(--ui-line);
+  border-radius: 1.6em;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(.35em);
+  transition: opacity .12s, transform .16s var(--ui-ease), visibility .12s;
+  touch-action: none;
+}
+.ix-prompt[data-on] { opacity: 1; visibility: visible; transform: none; }
+.ix-prompt-key {
+  flex: none;
+  display: grid;
+  place-content: center;
+  padding: .22em;
+  border-radius: 1.3em;
+  background: conic-gradient(var(--ui-accent) calc(var(--ix-hold) * 1turn), transparent 0);
+}
+.ix-prompt[data-hold] .ix-prompt-key { background: conic-gradient(var(--ui-accent) calc(var(--ix-hold) * 1turn), rgb(247 241 230 / .22) 0); }
+.ix-prompt-key .ui-key { min-width: 1.95em; height: 1.95em; margin: 0; border-radius: 1em; box-shadow: none; }
+.ix-prompt-key .ui-icon { display: none; }
+.ix-prompt-words { display: grid; line-height: 1.2; }
+.ix-prompt-text { font-size: 1.06em; font-weight: 620; text-wrap: balance; }
+.ix-prompt-detail { font-size: .8em; color: var(--ui-soft); }
+
+#ui[data-device='touch'] .ix-prompt { min-height: 3.4em; padding: .55em 1.3em .55em .7em; border-radius: 2em; }
+#ui[data-device='touch'] .ix-prompt:active { background: var(--ui-ink-2); }
+#ui[data-device='touch'] .ix-prompt-key .ui-key { display: none; }
+#ui[data-device='touch'] .ix-prompt-key .ui-icon { display: block; width: 1.2em; height: 1.2em; margin: .4em; }
+#ui[data-device='touch'] .ix-prompt-key { position: relative; isolation: isolate; }
+#ui[data-device='touch'] .ix-prompt-key::before { content: ''; position: absolute; inset: .22em; z-index: -1; border-radius: inherit; background: var(--ui-ink-2); }
+
+.ix-marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.ix-marker[data-on] { opacity: 1; }
+.ix-marker::before {
+  content: '';
+  position: absolute;
+  left: -.42em;
+  top: -.42em;
+  width: .84em;
+  height: .84em;
+  border: .16em solid var(--ui-text);
+  border-radius: 50%;
+  background: var(--ui-accent);
+  background-clip: content-box;
+  padding: .1em;
+  box-shadow: 0 0 .5em rgb(6 10 14 / .7);
+}
+
+/* ---- dialog ---- */
+.ix-dialog {
+  position: absolute;
+  left: 50%;
+  bottom: max(9vh, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  width: min(39em, 100% - 2em);
+  max-height: calc(100% - 2em);
+  overflow: auto;
+  padding: 1.25em 1.3em 1.1em;
+  background: rgb(12 18 25 / .92);
+  animation: ui-rise .2s var(--ui-ease);
+}
+.ix-dialog-name { color: var(--ui-accent); font-size: 1.02em; margin-bottom: .3em; }
+.ix-dialog-text { font-size: 1.2em; font-weight: 520; line-height: 1.32; text-wrap: pretty; }
+.ix-dialog-options { margin-top: .95em !important; display: grid; gap: .3em; }
+.ix-option {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: .75em;
+  min-height: 2.6em;
+  padding: .4em .8em .4em .5em;
+  font: inherit;
+  font-weight: 580;
+  color: var(--ui-text);
+  text-align: start;
+  background: var(--ui-raise);
+  border: 0;
+  border-radius: var(--ui-radius);
+  cursor: pointer;
+}
+.ix-option-number {
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 1.7em;
+  height: 1.7em;
+  font-size: .88em;
+  color: var(--ui-soft);
+  border: 1px solid var(--ui-line);
+  border-radius: .3em;
+}
+.ui-layer .ix-option:focus { color: var(--ui-ink); background: var(--ui-text); outline: none; }
+.ix-option:focus .ix-option-number { color: var(--ui-ink); border-color: rgb(12 18 25 / .35); }
+.ix-option:active { background: var(--ui-accent) !important; }
+.ix-option:disabled { opacity: .42; cursor: default; }
+
+#ui:not([data-device='keyboard']) .ix-option-number { display: none; }
+#ui:not([data-device='keyboard']) .ix-option { padding-left: .9em; }
+#ui[data-device='touch'] .ix-dialog { bottom: max(.8em, env(safe-area-inset-bottom)); }
+#ui[data-device='touch'] .ix-option { min-height: 3.1em; }
+/* A phone held sideways is low: answers side by side. */
+@media (max-height: 480px) {
+  .ix-dialog { width: min(46em, 100% - 1.6em); padding: .85em 1em; }
+  .ix-dialog-options { margin-top: .6em !important; }
+  .ix-dialog-options:not([data-count='1']) { grid-template-columns: 1fr 1fr; }
+}
