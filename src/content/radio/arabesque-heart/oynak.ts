@@ -23,6 +23,8 @@ export const oynak: SongStyle = {
     for (const s of plan.sections) {
       usul(song, b.hand, s, 'maksum', HANDS.darbuka, s.kind === 'verse' ? 0.45 : 0.85, { loose: 0.005 });
       if (s.kind === 'intro') {
+        // The violins state the hook at once: the station is known within seconds.
+        tutti(song, b, s, hook, 0.95);
         roll(song, b.hand, s, s.bars * steps - 8, 8, HANDS.darbuka, {}, song.dice('in'));
         continue;
       }
