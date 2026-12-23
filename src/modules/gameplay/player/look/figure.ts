@@ -63,7 +63,7 @@ export class Figure implements CharacterHandle {
     const swing = stride ? Math.sin(this.#phase) * (id === 'walk' ? 0.5 : 0.85) : 0;
     const air = id === 'fall' || id === 'jump' || id === 'climb';
     for (const [name, sign] of [['leg.l', 1], ['leg.r', -1]] as const) this.#model.node(name)!.rotation.x = sits ? 1.45 : air ? 0.3 * sign : swing * sign;
-    for (const [name, sign] of [['arm.l', -1], ['arm.r', 1]] as const) this.#model.node(name)!.rotation.x = air ? 2.6 : sits || id === 'aim' ? 1.2 : swing * sign;
+    for (const [name, sign] of [['arm.l', -1], ['arm.r', 1]] as const) this.#model.node(name)!.rotation.x = id === 'jump' ? 0.9 * sign : air ? 2.6 : sits || id === 'aim' ? 1.2 : swing * sign;
   }
 
   lookAt(): void {}
