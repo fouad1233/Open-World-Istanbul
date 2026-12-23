@@ -353,15 +353,16 @@ export class Walker {
     g.collider = hit.collider;
     [g.nx, g.ny, g.nz] = [hit.nx, hit.ny, hit.nz];
     g.y = top - way * hit.t - FOOT_RADIUS;
-    if (hit.ny > 0.999) return true;
     // On an edge the ball touches with a slanted normal; what counts is the surface behind the edge.
-    const [hx, hy, hz] = [hit.x, hit.y, hit.z], l = Math.hypot(hx - p.x, hz - p.z) || 1;
-    const face = this.probe.rayDown(hx + ((hx - p.x) / l) * 0.015, hy + 0.12, hz + ((hz - p.z) / l) * 0.015, 0.3);
+    const l = Math.hypot(hit.x - p.x, hit.z - p.z), k = l > 1e-3 ? 0.015 / l : 0, fx = hit.x + (hit.x - p.x) * k, fz = hit.z + (hit.z - p.z) * k;
+    const face = this.probe.rayDown(fx, hit.y + FOOT_RADIUS * 0.9, fz, FOOT_RADIUS + 0.2);
     if (!face) return true;
-    const flat = face.nx * g.nx + face.ny * g.ny + face.nz * g.nz > 0.996;
-    // A ball touches a slope beside its lowest point; without this the feet would hover.
-    if (flat) g.y -= FOOT_RADIUS * (1 / Math.max(0.3, g.ny) - 1);
-    else if (face.ny > g.ny) [g.nx, g.ny, g.nz] = [face.nx, face.ny, face.nz];
+    if (face.nx * g.nx + face.ny * g.ny + face.nz * g.nz > 0.996) {
+      // Flat: the height is where this surface passes under the feet. The ball alone would hover on slopes, and casting a shape
+      // onto something hundreds of metres long is up to 15 cm wrong and different every time. Rays are exact.
+      g.y = face.y + (face.nx * (fx - p.x) + face.nz * (fz - p.z)) / Math.max(0.3, face.ny);
+      [g.nx, g.ny, g.nz] = [face.nx, face.ny, face.nz];
+    } else if (face.ny > g.ny) [g.nx, g.ny, g.nz] = [face.nx, face.ny, face.nz];
     return true;
   }
 

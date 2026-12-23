@@ -1,6 +1,6 @@
 import type { CharacterHandle, EntityRef, GameContext, InputService, PlayerMode, Vec3, Vehicle } from '@contracts';
 import { angleDelta } from '@core';
-import { Boarding, distanceTo, wayOut, type Boarder } from './boarding.ts';
+import { Boarding, distanceTo, wayOut, doorOf, type Boarder } from './boarding.ts';
 import { Driving } from './driving.ts';
 import type { Intent } from './intent.ts';
 import type { Presence } from './look/presence.ts';
@@ -87,8 +87,9 @@ export class Rider {
     const { x, y, z } = this.#walker.position, id = seat ?? this.#chooseSeat(vehicle, [x, y, z]);
     if (!id) return false;
     this.#me.endActivity();
-    // Ferries, trains and everything reached out of the water: no door to walk to.
-    if (distanceTo(vehicle, x, z) > BOARD_WITHIN || vehicle.def.dimensions.length > 14 || mode === 'swim') {
+    // Long things are only walked to when their door is at hand; to a wheelhouse high up or out of the water there is no way.
+    const door = doorOf(vehicles, vehicle, id), far = vehicle.def.dimensions.length > 14 && (Math.hypot(door.x - x, door.z - z) > 8 || Math.abs(door.y - y) > 1);
+    if (distanceTo(vehicle, x, z) > BOARD_WITHIN || far || mode === 'swim') {
       const other = vehicle.occupants.get(id);
       if (other) vehicles.leave(other);
       if (!vehicles.enter(this.#me, vehicle, id)) return false;

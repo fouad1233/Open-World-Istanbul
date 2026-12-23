@@ -234,6 +234,25 @@ describe('gaps, ledges and ceilings', () => {
     }
   });
 
+  it('stands and walks level on a deck and along a wall of a kilometre', () => {
+    // Shape casts of Rapier are up to 15 cm wrong on things of this size: feet are put right by a ray, the distance to the wall may vary a little.
+    w.box([0, -1, 0], [1200, 2, 1200]);
+    w.box([-1.5, 5, 0], [1, 10, 1200]);
+    const b = w.walker(0.3, 0, 100);
+    let low = 0, high = 0, near = 9, far = 0;
+    w.run(b, 10, { x: -0.5, z: -0.86, speed: 6 }, (t) => {
+      low = Math.min(low, b.position.y);
+      high = Math.max(high, b.position.y);
+      if (t < 1) return;
+      near = Math.min(near, b.position.x + 1);
+      far = Math.max(far, b.position.x + 1);
+    });
+    expect(low).toBeGreaterThan(-0.004);
+    expect(high).toBeLessThan(0.004);
+    expect(near).toBeGreaterThan(0.2);
+    expect(far).toBeLessThan(0.4);
+  });
+
   it('bumps the head and falls back', () => {
     w.floor();
     w.box([0, 2.1 + 0.5, 0], [6, 1, 6]);

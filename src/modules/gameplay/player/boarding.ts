@@ -12,7 +12,7 @@ const STEAL_SECONDS = 1.05, PULL = 0.6, CLIMB_SECONDS = 0.72;
 const REACH = 1.1;
 /** Clips for the left door of a car: how much faster than drawn, seconds they then take. */
 const IN = { rate: 1.6, seconds: 1.12 }, OUT = { rate: 1.6, seconds: 1.1 };
-/** Seconds for the last half step to the place where the clip begins. */
+/** Seconds for the half step between the place where the clip begins or ends and the free place beside the car. */
 const LINE_UP = 0.16;
 
 export interface Place { x: number; y: number; z: number; yaw: number }
@@ -147,10 +147,17 @@ export function wayIn(v: Vehicle, seat: string, from: Place): Passage {
 /** Out of the seat to a place beside the vehicle. */
 export function wayOut(v: Vehicle, seat: string, to: Vec3): Passage & { end: Place } {
   const s = seatOf(v, seat), first = seatPlace(v, seat), left = local(v, to[0], to[2]).x < 0, p: Place = { ...first }, beside = besideSeat(v, first);
-  if (left && hasClip(v, s) && Math.hypot(beside.x - to[0], beside.z - to[2]) < 0.7) return {
-    seconds: OUT.seconds, end: { ...beside, y: to[1] },
-    hold: (who) => who.hold(seatPlace(v, seat), 'exit-car', OUT.rate),
-  };
+  if (left && hasClip(v, s) && Math.hypot(beside.x - to[0], beside.z - to[2]) < 0.9) {
+    // The clip ends right at the sill, for wide cars even inside the bodywork: one more half step to the free place.
+    const start: Place = { ...beside, y: to[1] }, end: Place = { x: to[0], y: to[1], z: to[2], yaw: beside.yaw };
+    return {
+      seconds: OUT.seconds + LINE_UP, end,
+      hold(who, t) {
+        if (t < OUT.seconds) who.hold(seatPlace(v, seat), 'exit-car', OUT.rate);
+        else who.hold(mix(start, end, (t - OUT.seconds) / LINE_UP, p), 'idle', 1, true);
+      },
+    };
+  }
   const end: Place = { x: to[0], y: to[1], z: to[2], yaw: v.yaw + (left ? 1 : -1) * 1.4 };
   return {
     seconds: CLIMB_SECONDS, end,

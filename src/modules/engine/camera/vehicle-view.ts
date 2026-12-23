@@ -128,7 +128,9 @@ export class HoodView implements View {
       this.#pitch = damp(this.#pitch, 0, 3, dt);
     }
     const seat = seats.find((s) => s.role === 'driver');
-    if ((kind === 'car' || kind === 'tracked') || !seat) this.#at.set(0, dimensions.height * 0.78, -dimensions.length * 0.2);
+    const bonnet = -dimensions.length * 0.2;
+    // Buses and vans have no bonnet: the driver sits in front of where it would be, so their eyes are the camera.
+    if (!seat || ((kind === 'car' || kind === 'tracked') && seat.position[2] > bonnet + 0.6)) this.#at.set(0, dimensions.height * 0.78, bonnet);
     else this.#at.set(seat.position[0], seat.position[1] + (seat.pose === 'stand' ? 1.62 : 0.72), seat.position[2] - (kind === 'bike' || kind === 'bicycle' ? 0.25 : 0.12));
     out.position.copy(this.#at).applyQuaternion(now).add(vehicle.position as Vector3);
     out.quaternion.copy(this.#q).multiply(orient(this.#yaw + (v.back ? Math.PI : 0), this.#pitch, 0, this.#turn));

@@ -188,9 +188,8 @@ describe('vehicles', () => {
     s.tap('enter-exit');
     s.run(1.4);
     expect(s.player.mode).toBe('foot');
-    // Where the clip has put the feet: 0.78 m beside the seat, pushed out of the bodywork.
-    expect(s.player.position.x).toBeGreaterThan(1.6);
-    expect(s.player.position.x).toBeLessThan(1.9);
+    // The free place the vehicles service has found, not where the clip ends.
+    expect(s.player.position.x).toBeCloseTo(1.4, 1);
     expect(s.doors.slice(2)).toEqual(['door.fl 1', 'door.fl 0']);
     expect(s.player.position.y).toBeCloseTo(0, 1);
     expect(s.player.body.isEnabled()).toBe(true);
