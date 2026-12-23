@@ -2,7 +2,7 @@
 import type { TileKey, WorldIndex, WorldPack } from '@contracts';
 import { GeoFrame, hash2 } from '@core';
 import { EDGE, groundIndex, HEIGHT_ROW, MARK_KINDS, TILE_SIZE, TREE_KINDS } from '@kit/world/index.ts';
-import { blockKind, BLOCK_X, BLOCK_Z, BRIDGE, builtBlock, GROUND_OF as G, height, houses, neighbourhood, NEIGHBOURHOODS, shore, strips, type House } from './city.ts';
+import { blockKind, BLOCK_X, BLOCK_Z, BRIDGE, builtBlock, GROUND_OF as G, height, houses, neighbourhood, NEIGHBOURHOODS, shore, shoreGrid, strips, type House } from './city.ts';
 import { writeColumns } from './write-columns.ts';
 
 export const POI_TYPES = ['shop.bakery', 'amenity.cafe', 'shop.convenience', 'highway.bus_stop', 'amenity.bench'];
@@ -41,26 +41,18 @@ export function compileTile(tx: number, tz: number): ArrayBuffer {
   const ground = new Uint8Array(TILE_SIZE ** 2);
   const sx = strips(ox, BLOCK_X), sz = strips(oz, BLOCK_Z);
   const surfaces = { xz: [] as number[], ground: [] as number[] };
-  const kinds = new Map<string, ReturnType<typeof blockKind>>();
-  const kindAt = (i: number, j: number): ReturnType<typeof blockKind> => {
-    const key = `${i}_${j}`;
-    if (!kinds.has(key)) kinds.set(key, blockKind(i, j));
-    return kinds.get(key)!;
-  };
-  // The coast is smooth over 8 m; interpolating it makes a tile five times cheaper.
-  const coast = new Float32Array(65 * 65).map((_, k) => shore(ox + (k % 65) * 8, oz + Math.floor(k / 65) * 8));
+  const coast = shoreGrid(ox, oz, 8, 64, 64);
   const natural = (x: number, z: number, wild: boolean): number => {
-    const i = Math.floor((x - ox) / 8), j = Math.floor((z - oz) / 8), k = j * 65 + i, u = (x - ox) / 8 - i, v = (z - oz) / 8 - j;
-    const d = (coast[k] * (1 - u) + coast[k + 1] * u) * (1 - v) + (coast[k + 65] * (1 - u) + coast[k + 66] * u) * v;
+    const d = coast(x, z);
     if (d < 0) return G.sea;
     if (d < 9) return hash2(Math.floor(x / 400), Math.floor(z / 400), 3) < 0.4 ? G.sand : G.quay;
     return wild ? G.forest : hash2(Math.floor(x / 90), Math.floor(z / 70), 4) < 0.35 ? G.farmland : G.scrub;
   };
   for (const b of sz) for (const a of sx) {
-    const bi = Math.floor((ox + (a.from + a.to) / 2) / BLOCK_X), bj = Math.floor((oz + (b.from + b.to) / 2) / BLOCK_Z), kind = kindAt(bi, bj);
+    const bi = Math.floor((ox + (a.from + a.to) / 2) / BLOCK_X), bj = Math.floor((oz + (b.from + b.to) / 2) / BLOCK_Z), kind = blockKind(bi, bj);
     // A street runs where one of the blocks beside it is built.
     const street = a.kind !== 'block' || b.kind !== 'block';
-    const built = builtBlock(kind) || (street && [[-1, 0], [0, -1], [-1, -1]].some(([di, dj]) => (di === 0 || a.kind === 'road') && (dj === 0 || b.kind === 'road') && builtBlock(kindAt(bi + di, bj + dj))));
+    const built = builtBlock(kind) || (street && [[-1, 0], [0, -1], [-1, -1]].some(([di, dj]) => (di === 0 || a.kind === 'road') && (dj === 0 || b.kind === 'road') && builtBlock(blockKind(bi + di, bj + dj))));
     const g = !built ? -1 : a.kind === 'road' || b.kind === 'road' ? G.road : street ? G.sidewalk : kind === 'park' ? G.park : kind === 'plaza' ? G.plaza : G.yard;
     if (built && (street || kind === 'plaza')) {
       surfaces.xz.push(...quad(a.from, b.from, a.to, b.to));
@@ -160,8 +152,9 @@ export function compileFar(pack: WorldPack): ArrayBuffer {
     for (let j = 0; j < s.height; j++) for (let i = 0; i < s.width; i++) out[j * s.width + i] = fn(x + (i + at) * s.cell, z + (j + at) * s.cell);
     return out;
   };
+  const coast = shoreGrid(x, z, 64, nx * 8, nz * 8), ground = (px: number, pz: number): number => height(px, pz, coast(px, pz)), area = (px: number, pz: number): number => neighbourhood(px, pz, coast(px, pz));
   const classOf = (px: number, pz: number): number => {
-    const d = shore(px, pz);
+    const d = coast(px, pz);
     if (d < 0) return G.sea;
     const kind = blockKind(Math.floor(px / BLOCK_X), Math.floor(pz / BLOCK_Z));
     return kind === 'forest' ? G.forest : kind === 'park' ? G.park : kind === 'plaza' ? G.plaza : kind === 'houses' || kind === 'towers' ? (hash2(Math.floor(px / 32), Math.floor(pz / 32), 6) < 0.3 ? G.road : G.yard) : G.scrub;
@@ -177,14 +170,14 @@ export function compileFar(pack: WorldPack): ArrayBuffer {
       c.xz.set([cx - HALF, cz - HALF], i * 2);
       c.width[i] = o.w;
       c.depth[i] = o.d;
-      c.y[i] = height(tx * TILE_SIZE + cx, tz * TILE_SIZE + cz) - 1;
+      c.y[i] = ground(tx * TILE_SIZE + cx, tz * TILE_SIZE + cz) - 1;
       c.height[i] = levelsHeight(o) + 1;
-      c.area[i] = neighbourhood(tx * TILE_SIZE + cx, tz * TILE_SIZE + cz);
+      c.area[i] = area(tx * TILE_SIZE + cx, tz * TILE_SIZE + cz);
       c.osm[i++] = o.osm;
     }
   });
   return writeColumns({ v: 1, x, z, heights: h, ground: g, neighbourhood: m, tiles: keys }, {
-    h: fill(new Float32Array(h.width * h.height), h, 0, height), g: fill(new Uint8Array(g.width * g.height), g, 0.5, classOf), n: fill(new Uint16Array(m.width * m.height), m, 0.5, neighbourhood),
+    h: fill(new Float32Array(h.width * h.height), h, 0, ground), g: fill(new Uint8Array(g.width * g.height), g, 0.5, classOf), n: fill(new Uint16Array(m.width * m.height), m, 0.5, area),
     'b.count': Uint32Array.from(lists, (l) => l.length), 'b.xz': c.xz, 'b.yaw': new Float32Array(count), 'b.width': c.width, 'b.depth': c.depth, 'b.y': c.y, 'b.height': c.height,
     'b.kind': new Uint8Array(count).fill(1), 'b.neighbourhood': c.area, 'b.osm': c.osm,
   });

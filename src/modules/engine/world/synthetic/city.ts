@@ -14,6 +14,16 @@ const GOLDEN_HORN: Line = [[1300, 0, 420], [-168, 0, 230], [-925, -666, 210], [-
 const MARMARA = [[-20000, 6600], [-12616, 7219], [-8831, 5330], [-5888, 4442], [-3785, 2776], [-1682, 2000], [841, 1555], [1500, 500], [2900, 500], [3364, 2443], [4205, 4664], [5047, 5775], [7149, 6663], [10093, 7774], [13037, 11105], [20000, 15900]] as const;
 const ISLANDS = [[12196, 17768, 1700], [10514, 15880, 900], [7570, 15548, 650], [6308, 12216, 550]] as const;
 
+/** The coast sampled every `step` metres and interpolated: far cheaper where a whole area is needed. */
+export function shoreGrid(x: number, z: number, step: number, columns: number, rows: number): (x: number, z: number) => number {
+  const row = columns + 1, d = new Float32Array(row * (rows + 1)).map((_, k) => shore(x + (k % row) * step, z + Math.floor(k / row) * step));
+  return (px, pz) => {
+    const gx = Math.min(Math.max((px - x) / step, 0), columns - 0.001), gz = Math.min(Math.max((pz - z) / step, 0), rows - 0.001);
+    const i = Math.floor(gx), j = Math.floor(gz), k = j * row + i, u = gx - i, v = gz - j;
+    return (d[k] * (1 - u) + d[k + 1] * u) * (1 - v) + (d[k + row] * (1 - u) + d[k + row + 1] * u) * v;
+  };
+}
+
 function noise(x: number, z: number, salt: number): number {
   const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz);
   const a = hash2(i, j, salt), b = hash2(i + 1, j, salt), c = hash2(i, j + 1, salt), d = hash2(i + 1, j + 1, salt);
@@ -43,8 +53,8 @@ export function shore(x: number, z: number): number {
   return d + (noise(x / 180, z / 180, 1) - 0.5) * 60 * smoothstep(20, 400, Math.abs(d));
 }
 
-export function height(x: number, z: number): number {
-  const d = shore(x, z);
+/** `d` = metres inland when the caller knows them already. */
+export function height(x: number, z: number, d = shore(x, z)): number {
   if (d < 0) return Math.max(-38, d * 0.07 - 1.6);
   const hill = 0.45 * noise(x / 1900, z / 1900, 2) + 0.4 * noise(x / 760, z / 760, 3) + 0.15 * noise(x / 240, z / 240, 4);
   return 1.5 + 170 * hill * hill * smoothstep(20, 900, d) + 14 * smoothstep(5, 260, d) * noise(x / 420, z / 420, 5);
@@ -56,8 +66,17 @@ export const streetHalf = (line: number, perTile: number): number => (((line % p
 
 export type BlockKind = 'sea' | 'houses' | 'towers' | 'park' | 'plaza' | 'forest' | 'scrub';
 
+const kinds = new Map<number, BlockKind>();
+
 /** What stands between four streets; i and j count blocks from the origin. */
 export function blockKind(i: number, j: number): BlockKind {
+  const key = (i + 4096) * 8192 + j + 4096;
+  let kind = kinds.get(key);
+  if (!kind) kinds.set(key, (kind = decideKind(i, j)));
+  return kind;
+}
+
+function decideKind(i: number, j: number): BlockKind {
   const x = (i + 0.5) * BLOCK_X, z = (j + 0.5) * BLOCK_Z, d = shore(x, z);
   if (d < 75) return d < -60 ? 'sea' : 'scrub';
   const urban = 0.6 * noise(x / 2600, z / 2600, 6) + 0.4 * noise(x / 700, z / 700, 7) + 0.25 * smoothstep(9000, 1500, Math.hypot(x, z)) - 0.1 * smoothstep(6000, 14000, Math.hypot(x, z + 2000));
@@ -127,8 +146,8 @@ export const NEIGHBOURHOODS = [
 ];
 const CENTRES = [[0, 0], [700, -900], [250, 1600], [4300, -3100], [4500, -1200], [4000, 4000], [1000, -3200], [-2300, -1300]];
 
-export function neighbourhood(x: number, z: number): number {
-  if (shore(x, z) < 0) return 0;
+export function neighbourhood(x: number, z: number, d = shore(x, z)): number {
+  if (d < 0) return 0;
   let best = 1;
   for (let i = 2; i < CENTRES.length; i++) if (Math.hypot(CENTRES[i][0] - x, CENTRES[i][1] - z) < Math.hypot(CENTRES[best][0] - x, CENTRES[best][1] - z)) best = i;
   return best;
