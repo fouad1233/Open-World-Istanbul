@@ -65,9 +65,9 @@ export class Fireworks {
       if (now > show.end) this.#shows.splice(i, 1);
       else if (now >= show.next) {
         const share = (now - show.start) / (show.end - show.start), finale = share > 0.82;
-        const salvo = finale ? 3 : this.#rng.chance(0.25) ? 2 : 1;
+        const salvo = finale ? 2 : this.#rng.chance(0.25) ? 2 : 1;
         for (let k = 0; k < salvo; k++) this.launch(show, now + k * 0.12);
-        show.next = now + (finale ? this.#rng.range(0.25, 0.5) : this.#rng.range(0.7, 1.8) * (1.3 - share * 0.6));
+        show.next = now + (finale ? this.#rng.range(0.35, 0.65) : this.#rng.range(0.7, 1.8) * (1.3 - share * 0.6));
       }
     }
   }
@@ -83,7 +83,7 @@ export class Fireworks {
     v.x = r.range(-7, 7);
     v.y = speed;
     v.z = r.range(-7, 7);
-    this.#spawner.trail('rocket', TRAIL, b, v, climb, 0.8, 70);
+    this.#spawner.trail('rocket', TRAIL, b, v, climb, 0.8, 45);
 
     b.position.x += v.x * climb;
     b.position.y += v.y * climb;
