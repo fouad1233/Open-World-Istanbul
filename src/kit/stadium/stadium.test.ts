@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { buildModel } from '../model/index.ts';
 import * as s from './index.ts';
 
-const BUDGET = [120_000, 40_000, 5_000] as const;
+const BUDGET = [120_000, 15_000, 1_500] as const;
 
 describe('stadium plan', () => {
   it('holds the asked number of seats', () => {
@@ -61,7 +61,7 @@ describe('models', () => {
   });
   it('stadiums stay inside the landmark budgets', () => {
     for (const spec of Object.values(s.STADIUMS)) {
-      for (const lod of [0, 1, 2] as const) expect(clean((b) => s.stadium(b, spec), lod).triangles).toBeLessThan(BUDGET[lod]);
+      for (const lod of [0, 1, 2] as const) expect(clean((b) => s.stadium(b, { ...spec, crowd: 0.5, plaza: 18 }), lod).triangles).toBeLessThan(BUDGET[lod]);
     }
   });
 });

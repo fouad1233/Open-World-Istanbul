@@ -119,7 +119,7 @@ function spectators(b: ModelBuilderApi, ring: Ring, tiers: readonly Tier[], opts
       for (let k = 0; k < rows; k++) {
         const d = t.d0 + k * ROW_DEPTH + 0.3, y = t.y0 + (k + 1) * t.rise;
         const p = at(ring.r, s.a, d, y), q = at(ring.r, s.b, d, y);
-        const len = Math.hypot(q[0] - p[0], q[2] - p[2]), n = Math.floor(len / 1.8);
+        const len = Math.hypot(q[0] - p[0], q[2] - p[2]), n = Math.floor(len / 2.2);
         for (let j = 0; j < n; j++) {
           if (b.random() > share) continue;
           const u = (j + 0.5) / n;
