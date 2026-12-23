@@ -72,7 +72,7 @@ export class Fireworks {
         const share = (now - show.start) / (show.end - show.start), finale = share > 0.82;
         const salvo = finale ? 2 : this.#rng.chance(0.25) ? 2 : 1;
         for (let k = 0; k < salvo; k++) this.launch(show, now + k * 0.12);
-        show.next = now + (finale ? this.#rng.range(0.45, 0.8) : this.#rng.range(0.7, 1.8) * (1.3 - share * 0.6));
+        show.next = now + (finale ? this.#rng.range(0.45, 0.8) : this.#rng.range(0.6, 1.5) * (1.25 - share * 0.6));
       }
     }
   }

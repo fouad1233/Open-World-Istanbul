@@ -76,9 +76,9 @@ export const BURSTS: Record<VfxId, Recipe> = {
     layers: [
       { style: 'flash', count: 1, life: [0.16, 0.16], size: [9, 9], speed: [0, 0], spread: 0, above: 1.2 },
       { style: 'fireball', count: 34, life: [1, 2.3], size: [2.6, 4.2], speed: [4, 14], spread: 0.88, lift: [0.5, 4], radius: 0.6, above: 0.8, delay: [0, 0.07] },
-      { style: 'fireball', count: 18, life: [1.5, 2.8], size: [2.2, 3.4], speed: [1, 5], spread: 0.3, lift: [5, 12], radius: 0.6, above: 1, delay: [0.04, 0.22] },
-      { style: 'column', count: 44, life: [4.5, 10], size: [1.7, 2.9], speed: [0.2, 1.8], spread: 0.8, lift: [1.2, 6], radius: 1.4, above: 1.2, delay: [0.2, 2.6] },
-      { style: 'column', count: 14, life: [2.5, 5], size: [1, 1.7], speed: [0.4, 1.8], spread: 0.8, lift: [0, 0.8], radius: 1.7, above: 0.5, delay: [0.5, 3.4] },
+      { style: 'fireball', count: 18, life: [1.5, 2.8], size: [2.2, 3.4], speed: [1, 5], spread: 0.3, lift: [4, 10], radius: 0.6, above: 1, delay: [0.04, 0.22] },
+      { style: 'column', count: 66, life: [4.5, 10], size: [1.9, 3.2], speed: [0.2, 1.8], spread: 0.8, lift: [1.2, 6], radius: 1.4, above: 1.2, delay: [0.2, 2.6] },
+      { style: 'column', count: 22, life: [2.5, 5], size: [1.1, 1.9], speed: [0.4, 1.8], spread: 0.8, lift: [0, 0.8], radius: 1.7, above: 0.5, delay: [0.5, 3.4] },
       { style: 'dust', count: 30, life: [1.2, 3], size: [1.3, 2.2], speed: [7, 13], spread: 0.1, ring: true, lift: [0.2, 1.3], radius: 0.7, flat: true, above: 0.25 },
       { style: 'spark', count: 70, life: [0.7, 2.4], size: [1.5, 3], speed: [6, 19], spread: 0.8, lift: [1, 7], above: 0.6 },
       { style: 'ember', count: 36, life: [1.6, 4.5], size: [1, 2], speed: [2, 7], spread: 0.8, lift: [2, 5], radius: 1, above: 1, delay: [0.1, 0.8] },

@@ -1,5 +1,5 @@
 import { Vector3, type Mesh, type Node, type PerspectiveCamera } from 'three/webgpu';
-import { vec3 } from 'three/tsl';
+import { luminance, mix, vec3 } from 'three/tsl';
 import type { AmbientVfxId } from '@contracts/ext/vfx.ts';
 import type { GameContext, LightService, Point3, RenderService, VfxHandle, VfxId, VfxService } from '@contracts';
 import { globals } from '@kit/render/globals.ts';
@@ -29,7 +29,7 @@ const WARM_GAP = 6;
 
 /** All effects of the game in at most five draw calls. */
 export class VfxSystem implements VfxService {
-  readonly stats = { particles: 0, emitters: 0, cpuMs: 0, drawCalls: 0 };
+  readonly stats = { particles: 0, emitters: 0, cpuMs: 0, drawCalls: 0, warmUpMs: 0 };
   readonly effects: Effects;
   readonly fireworksShow: Fireworks;
   readonly view = new View();
@@ -61,9 +61,13 @@ export class VfxSystem implements VfxService {
     const { services } = ctx, environment = services.tryGet('environment'), shading = this.#shading, rng = ctx.rng('vfx');
     if (environment?.airTransmittance) shading.transmittance = (p) => environment.airTransmittance!(p);
     if (environment?.skyColor) {
-      // Two directions stand for the whole upper half of the sky.
-      shading.skyLight = () => environment.skyColor!(vec3(0.25, 0.95, 0.18) as unknown as Node<'vec3'>).mul(0.6)
-        .add(environment.skyColor!(vec3(-0.75, 0.45, -0.48) as unknown as Node<'vec3'>).mul(0.4)) as unknown as Node<'vec3'>;
+      // Three directions stand for the whole upper half of the sky; low above the horizon lies the glow of the city at night.
+      const from = (x: number, y: number, z: number): Node<'vec3'> => environment.skyColor!(vec3(x, y, z) as unknown as Node<'vec3'>);
+      shading.skyLight = () => {
+        const sky = from(0.25, 0.95, 0.18).mul(0.4).add(from(-0.75, 0.45, -0.48).mul(0.3)).add(from(0.7, 0.08, -0.71).mul(0.3)).toConst();
+        // Clouds and walls whiten the light of the clear sky; without them smoke turns ink blue after dusk.
+        return mix(sky, vec3(luminance(sky)), 0.45) as unknown as Node<'vec3'>;
+      };
     }
 
     const pools = { soft: new SortedPool(CAPACITY.soft, shading.table), streak: new RingPool(CAPACITY.streak), chunk: new RingPool(CAPACITY.chunk) };
@@ -109,12 +113,12 @@ export class VfxSystem implements VfxService {
     if (!this.#loaded || this.#compiling || !this.#cold.length || this.#ctx.time.frame < this.#nextWarm) return;
     const mesh = this.#cold.shift()!;
     this.#compiling = true;
-    this.#ctx.services.get('render').precompile(mesh)
-      .catch((error: unknown) => this.#ctx.log('vfx').warn(`${mesh.name}: precompile failed`, error))
-      .finally(() => {
-        this.#compiling = false;
-        this.#nextWarm = this.#ctx.time.frame + WARM_GAP;
-      });
+    const started = performance.now(), built = this.#ctx.services.get('render').precompile(mesh);
+    this.stats.warmUpMs += performance.now() - started;
+    built.catch((error: unknown) => this.#ctx.log('vfx').warn(`${mesh.name}: precompile failed`, error)).finally(() => {
+      this.#compiling = false;
+      this.#nextWarm = this.#ctx.time.frame + WARM_GAP;
+    });
   }
 
   burst(id: VfxId, position: Point3, opts?: EffectOptions): void {
@@ -233,6 +237,7 @@ export class VfxSystem implements VfxService {
       debug.value(group, 'emitters', () => stats.emitters),
       debug.value(group, 'draw calls', () => stats.drawCalls),
       debug.value(group, 'ms per frame', () => stats.cpuMs.toFixed(2)),
+      debug.value(group, 'warm-up ms, meshes left', () => `${stats.warmUpMs.toFixed(0)}, ${this.#cold.length}`),
       debug.value(group, 'decals / skid segments', () => `${this.#decals.count} / ${this.#skids.count}`),
       debug.action(group, 'fireworks', () => this.fireworks(ahead(260), { seconds: 60 })),
       debug.action(group, 'explosion', () => this.burst('explosion', ahead(18))),
