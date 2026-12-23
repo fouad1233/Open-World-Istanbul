@@ -1,0 +1,276 @@
+import type { GameClock, GameContext, GameModule, Logger, ModuleManifest, Rng } from '@contracts';
+import { SeededRng } from '../math/rng.ts';
+import { DebugItems } from './debug-registry.ts';
+import { GameEventBus } from './event-bus.ts';
+import { LogHub, type LogLevel } from './logger.ts';
+import { planModules, type PlanOptions } from './module-graph.ts';
+import { Services } from './service-registry.ts';
+import { Settings } from './settings.ts';
+
+export interface ModuleSource {
+  manifest: ModuleManifest;
+  load(): Promise<{ default: GameModule }>;
+}
+
+export interface KernelOptions extends PlanOptions {
+  params?: URLSearchParams;
+  logLevel?: LogLevel;
+  seed?: string;
+  /** Upper limit of simulated time per frame; slower machines get slow motion instead of a spiral. */
+  maxFrameDt?: number;
+}
+
+export interface ModuleReport {
+  id: string;
+  state: 'running' | 'failed' | 'skipped' | 'stopped';
+  reason?: string;
+  loadMs: number;
+  initMs: number;
+  startMs: number;
+  /** Smoothed milliseconds per frame over all hooks. */
+  frameMs: number;
+  errors: number;
+}
+
+type Phase = 'fixedUpdate' | 'physicsStep' | 'postFixedUpdate' | 'update' | 'lateUpdate' | 'render';
+
+interface Running {
+  manifest: ModuleManifest;
+  module: GameModule;
+  report: ModuleReport;
+  /** Errors in the current window; too many switch the module off. */
+  strikes: number;
+  spent: number;
+}
+
+const FIXED_DT = 1 / 60;
+const MAX_FIXED_STEPS = 5;
+const STRIKE_LIMIT = 10;
+const STRIKE_WINDOW_FRAMES = 240;
+
+class Clock implements GameClock {
+  elapsed = 0;
+  frame = 0;
+  dt = 0;
+  alpha = 0;
+  readonly fixedDt = FIXED_DT;
+  scale = 1;
+  paused = false;
+}
+
+/**
+ * Starts modules in dependency order and drives their hooks. One broken module is reported and
+ * switched off; the rest of the game goes on.
+ */
+export class Kernel {
+  readonly context: GameContext;
+  readonly events: GameEventBus;
+  readonly services = new Services();
+  readonly settings: Settings;
+  readonly debug = new DebugItems();
+  readonly time = new Clock();
+  readonly logs: LogHub;
+  readonly reports = new Map<string, ModuleReport>();
+
+  readonly #sources: readonly ModuleSource[];
+  readonly #opts: KernelOptions;
+  readonly #log: Logger;
+  #running: Running[] = [];
+  #accumulator = 0;
+  #raf = 0;
+  #last = 0;
+
+  constructor(sources: readonly ModuleSource[], opts: KernelOptions = {}) {
+    this.#sources = sources;
+    this.#opts = opts;
+    this.logs = new LogHub(opts.logLevel);
+    this.#log = this.logs.scope('kernel');
+    this.events = new GameEventBus(this.logs.scope('events'));
+    this.settings = new Settings((p) => this.events.emit('settings:changed', p));
+    const seed = opts.seed ?? 'istanbul';
+    this.context = {
+      events: this.events,
+      services: this.services,
+      time: this.time,
+      settings: this.settings,
+      debug: this.debug,
+      params: opts.params ?? new URLSearchParams(),
+      log: (scope) => this.logs.scope(scope),
+      rng: (s): Rng => new SeededRng(`${seed}/${s}`),
+    };
+  }
+
+  get moduleIds(): string[] {
+    return this.#running.map((r) => r.manifest.id);
+  }
+
+  async boot(): Promise<void> {
+    const { order, skipped } = planModules(this.#sources.map((s) => s.manifest), this.#opts);
+    for (const s of skipped) {
+      this.reports.set(s.id, blankReport(s.id, 'skipped', s.reason));
+      if (s.reason !== 'disabled') this.#log.warn(`module "${s.id}" skipped: ${s.reason}`);
+    }
+
+    // Code of all modules downloads in parallel; initialisation is sequential and ordered.
+    const byId = new Map(this.#sources.map((s) => [s.manifest.id, s]));
+    const loading = new Map(order.map((m) => {
+      const t = performance.now();
+      const p = byId.get(m.id)!.load().then((mod) => ({ mod, ms: performance.now() - t }), (error: unknown) => ({ error, ms: 0 }));
+      return [m.id, p] as const;
+    }));
+
+    let step = 0;
+    for (const manifest of order) {
+      this.events.emit('kernel:progress', { label: manifest.title, ratio: step++ / (order.length * 2) });
+      const report = blankReport(manifest.id, 'running');
+      this.reports.set(manifest.id, report);
+      const missing = (manifest.requires ?? []).filter((s) => !this.services.has(s as never));
+      if (missing.length) {
+        this.#fail(report, 'requires', new Error(`service not available: ${missing.join(', ')}`));
+        continue;
+      }
+      const loaded = await loading.get(manifest.id)!;
+      if ('error' in loaded) {
+        this.#fail(report, 'load', loaded.error);
+        continue;
+      }
+      report.loadMs = loaded.ms;
+      const module = loaded.mod.default;
+      const t = performance.now();
+      try {
+        await module.init?.(this.context);
+        report.initMs = performance.now() - t;
+        this.#running.push({ manifest, module, report, strikes: 0, spent: 0 });
+      } catch (error) {
+        this.#fail(report, 'init', error);
+      }
+    }
+
+    for (const r of [...this.#running]) {
+      this.events.emit('kernel:progress', { label: r.manifest.title, ratio: step++ / (order.length * 2) });
+      const t = performance.now();
+      try {
+        await r.module.start?.(this.context);
+        r.report.startMs = performance.now() - t;
+      } catch (error) {
+        this.#stop(r, 'start', error);
+      }
+    }
+    this.events.emit('kernel:progress', { label: { tr: 'Hazır', en: 'Ready' }, ratio: 1 });
+    this.events.emit('kernel:ready', { modules: this.moduleIds });
+  }
+
+  /** Advances one frame. Tests and tools call it directly for deterministic runs. */
+  step(realDt: number): void {
+    const time = this.time;
+    const dt = Math.min(realDt, this.#opts.maxFrameDt ?? 0.1);
+    time.frame++;
+    this.events.frame = time.frame;
+    if (time.paused) {
+      time.dt = 0;
+      for (const phase of ['update', 'lateUpdate', 'render'] as const) this.#each(phase, dt, true);
+    } else {
+      const scaled = dt * time.scale;
+      time.dt = scaled;
+      time.elapsed += scaled;
+      this.#accumulator = Math.min(this.#accumulator + scaled, FIXED_DT * MAX_FIXED_STEPS);
+      while (this.#accumulator >= FIXED_DT) {
+        this.#accumulator -= FIXED_DT;
+        this.#each('fixedUpdate', FIXED_DT);
+        this.#each('physicsStep', FIXED_DT);
+        this.#each('postFixedUpdate', FIXED_DT);
+      }
+      time.alpha = this.#accumulator / FIXED_DT;
+      this.#each('update', scaled);
+      this.#each('lateUpdate', scaled);
+      this.#each('render', scaled);
+    }
+    for (const r of this.#running) {
+      r.report.frameMs += (r.spent - r.report.frameMs) * 0.05;
+      r.spent = 0;
+      if (time.frame % STRIKE_WINDOW_FRAMES === 0) r.strikes = 0;
+    }
+  }
+
+  setPaused(paused: boolean): void {
+    if (this.time.paused === paused) return;
+    this.time.paused = paused;
+    this.events.emit('game:paused', { paused });
+  }
+
+  run(): void {
+    this.#last = performance.now();
+    const loop = (now: number): void => {
+      this.#raf = requestAnimationFrame(loop);
+      const dt = Math.max(0, (now - this.#last) / 1000);
+      this.#last = now;
+      this.step(dt);
+    };
+    this.#raf = requestAnimationFrame(loop);
+  }
+
+  halt(): void {
+    cancelAnimationFrame(this.#raf);
+  }
+
+  /** Switches a running module off, for debugging. */
+  stopModule(id: string): void {
+    const r = this.#running.find((x) => x.manifest.id === id);
+    if (r) this.#stop(r, 'stopped by hand');
+  }
+
+  dispose(): void {
+    this.halt();
+    for (const r of [...this.#running].reverse()) this.#dispose(r);
+    this.#running = [];
+    this.services.clear();
+  }
+
+  #each(phase: Phase, dt: number, pausedOnly = false): void {
+    for (const r of this.#running) {
+      const hook = r.module[phase];
+      if (!hook || (pausedOnly && !r.module.runsWhilePaused)) continue;
+      const t = performance.now();
+      try {
+        hook.call(r.module, dt);
+      } catch (error) {
+        r.report.errors++;
+        r.strikes++;
+        if (r.strikes <= 3) this.#log.error(`${r.manifest.id}.${phase} failed:`, error);
+        if (r.strikes >= STRIKE_LIMIT) this.#stop(r, phase, error);
+      }
+      r.spent += performance.now() - t;
+    }
+  }
+
+  #fail(report: ModuleReport, phase: string, error: unknown): void {
+    report.state = 'failed';
+    report.reason = `${phase}: ${error instanceof Error ? error.message : String(error)}`;
+    report.errors++;
+    this.#log.error(`module "${report.id}" failed in ${phase}:`, error);
+    this.events.emit('kernel:module-failed', { id: report.id, phase, error });
+  }
+
+  #stop(r: Running, phase: string, error?: unknown): void {
+    this.#running = this.#running.filter((x) => x !== r);
+    if (error === undefined) {
+      r.report.state = 'stopped';
+      r.report.reason = phase;
+    } else {
+      this.#fail(r.report, phase, error);
+    }
+    this.#dispose(r);
+  }
+
+  #dispose(r: Running): void {
+    try {
+      r.module.dispose?.();
+    } catch (error) {
+      this.#log.error(`${r.manifest.id}.dispose failed:`, error);
+    }
+  }
+}
+
+function blankReport(id: string, state: ModuleReport['state'], reason?: string): ModuleReport {
+  return { id, state, reason, loadMs: 0, initMs: 0, startMs: 0, frameMs: 0, errors: 0 };
+}

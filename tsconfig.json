@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable", "WebWorker"],
+    "types": ["vite/client", "node"],
+    "strict": true,
+    "noUnusedLocals": false,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "erasableSyntaxOnly": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@contracts": ["./src/contracts/index.ts"],
+      "@contracts/*": ["./src/contracts/*"],
+      "@core": ["./src/core/index.ts"],
+      "@core/*": ["./src/core/*"],
+      "@kit": ["./src/kit/index.ts"],
+      "@kit/*": ["./src/kit/*"],
+      "@modules/*": ["./src/modules/*"],
+      "@content/*": ["./src/content/*"]
+    }
+  },
+  "include": ["src", "dev", "tools/**/*.ts", "vite.config.ts"]
+}

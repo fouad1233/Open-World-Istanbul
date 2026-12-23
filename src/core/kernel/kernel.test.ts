@@ -1,0 +1,87 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { GameModule, ModuleManifest } from '@contracts';
+import { Kernel, type ModuleSource } from './kernel.ts';
+import { planModules } from './module-graph.ts';
+
+const manifest = (id: string, extra: Partial<ModuleManifest> = {}): ModuleManifest => ({
+  id, layer: 'gameplay', title: { tr: id, en: id }, summary: id, ...extra,
+});
+const source = (m: ModuleManifest, module: GameModule): ModuleSource => ({ manifest: m, load: async () => ({ default: module }) });
+const quiet = { logLevel: 'error' as const };
+
+describe('planModules', () => {
+  it('starts providers before consumers', () => {
+    const plan = planModules([manifest('b', { requires: ['render'] }), manifest('a', { provides: ['render'], order: 900 })]);
+    expect(plan.order.map((m) => m.id)).toEqual(['a', 'b']);
+  });
+
+  it('skips a module without its service, and everything that depended on it', () => {
+    const plan = planModules([
+      manifest('a', { provides: ['physics'], requires: ['render'] }),
+      manifest('b', { requires: ['physics'] }),
+      manifest('c'),
+    ]);
+    expect(plan.order.map((m) => m.id)).toEqual(['c']);
+    expect(plan.skipped.map((s) => s.id).sort()).toEqual(['a', 'b']);
+  });
+
+  it('breaks cycles made of optional services', () => {
+    const plan = planModules([
+      manifest('a', { provides: ['player'], optional: ['vehicles'] }),
+      manifest('b', { provides: ['vehicles'], optional: ['player'] }),
+    ]);
+    expect(plan.order).toHaveLength(2);
+    expect(plan.skipped).toHaveLength(0);
+  });
+
+  it('"only" keeps the module and what it requires', () => {
+    const plan = planModules([manifest('a', { provides: ['render'] }), manifest('b', { requires: ['render'] }), manifest('c')], { only: ['b'] });
+    expect(plan.order.map((m) => m.id)).toEqual(['a', 'b']);
+  });
+});
+
+describe('Kernel', () => {
+  it('runs hooks in order with a fixed time step', async () => {
+    const calls: string[] = [];
+    const k = new Kernel([source(manifest('a'), {
+      fixedUpdate: () => void calls.push('fixed'), physicsStep: () => void calls.push('physics'), postFixedUpdate: () => void calls.push('post'),
+      update: () => void calls.push('update'), lateUpdate: () => void calls.push('late'), render: () => void calls.push('render'),
+    })], quiet);
+    await k.boot();
+    k.step(1 / 60 + 1e-6);
+    expect(calls).toEqual(['fixed', 'physics', 'post', 'update', 'late', 'render']);
+  });
+
+  it('keeps the game alive when a module fails to start', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const update = vi.fn();
+    const k = new Kernel([
+      source(manifest('bad'), { init: () => { throw new Error('boom'); } }),
+      source(manifest('good'), { update }),
+    ], quiet);
+    await k.boot();
+    k.step(0.016);
+    expect(k.reports.get('bad')?.state).toBe('failed');
+    expect(update).toHaveBeenCalledOnce();
+  });
+
+  it('switches a module off after repeated errors', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const dispose = vi.fn();
+    const k = new Kernel([source(manifest('bad'), { update: () => { throw new Error('boom'); }, dispose })], quiet);
+    await k.boot();
+    for (let i = 0; i < 20; i++) k.step(0.016);
+    expect(k.reports.get('bad')?.state).toBe('failed');
+    expect(dispose).toHaveBeenCalledOnce();
+  });
+
+  it('while paused only modules that ask for it run', async () => {
+    const world = vi.fn(), menu = vi.fn();
+    const k = new Kernel([source(manifest('w'), { update: world }), source(manifest('m'), { runsWhilePaused: true, update: menu })], quiet);
+    await k.boot();
+    k.setPaused(true);
+    k.step(0.016);
+    expect(world).not.toHaveBeenCalled();
+    expect(menu).toHaveBeenCalledOnce();
+  });
+});

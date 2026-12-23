@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.vite/
+*.local
+.DS_Store
+# Üretilen, commit edilmeyen dosyalar
+/build/
+/shots/
+tools/geo/.cache/
+tools/geo/.venv/
+__pycache__/
