@@ -18,7 +18,7 @@ flowchart LR
 
 - The origin is the middle of the prayer hall at street level, the entrance looks to −Z. Real mosques turn their **back** to Mecca, so −Z points roughly north-west.
 - `neighbourhoodMosque` uses the middle of the plot as origin and keeps inside `width` × `depth` (eaves reach out up to 0.85 m). Style `old`, `revival`, `tiled` or `modern` follows from seed and size unless given.
-- In `ImperialMosqueSpec` the heights of dome and minarets count from the floor; `platform` is added below. `semis` says how many exedrae each semi-dome has; a side that is left out gets a windowed tympanum.
+- In `ImperialMosqueSpec` the heights of dome and minarets count from the floor; `platform` is added below. `semiDomes` says how many exedrae each semi-dome has; a side that is left out gets a windowed tympanum.
 - `imperialLevels(spec)` returns the heights of roof, shoulders and drum, to put something on top (`mahya`, scaffolding).
 - Dimensions: domes, heights and halls of the imperial mosques from encyclopaedic sources; the heights of the baroque mosques are estimates from photographs.
 - Anchors: `door.main`, `gate.front`, `gate.left`, `gate.right`, `fountain.taps`.

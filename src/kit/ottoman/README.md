@@ -64,7 +64,7 @@ ottoman.imperialMosque(b, ottoman.IMPERIAL_MOSQUES.suleymaniye);
 | **tiles.ts** `iznikPanel` | `iznikPanel(b, 3, 2, { y: 1 })` |
 | **enclosures.ts** | |
 | `courtyardWall` precinct wall with grilles | `courtyardWall(b, { length: 24, h: 3.2 })` |
-| `graveyard`, `tombstone` turbaned stones and cypress-shaded plots | `graveyard(b, { width: 14, depth: 10 })` |
+| `graveyard`, `tombstone` stones with turban, fez or flowers | `graveyard(b, { width: 14, depth: 10 })` |
 | **complexes.ts** | |
 | `tomb`, `library` | `tomb(b, { sides: 8, r: 6 })` |
 | `madrasa` cells round a cloister | `madrasa(b, { width: 38, depth: 34 })` |
