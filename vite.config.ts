@@ -16,7 +16,13 @@ export default defineConfig({
       { find: /^three$/, replacement: 'three/webgpu' },
     ],
   },
-  server: { port: 5173, strictPort: true, hmr: process.env.OWI_NO_HMR ? false : undefined, watch: process.env.OWI_NO_HMR ? { ignored: ['**/*'] } : undefined },
+  server: {
+    port: 5173,
+    strictPort: true,
+    // Tools share one server: pages must not reload while a screenshot is taken, but edits must be served.
+    hmr: process.env.OWI_NO_HMR ? false : undefined,
+    watch: { ignored: ['**/public/worlds/**', '**/shots/**', '**/tools/geo/.cache/**', '**/dist/**'] },
+  },
   build: { target: 'es2023', chunkSizeWarningLimit: 4000, assetsInlineLimit: 0 },
   worker: { format: 'es' },
   test: { include: ['src/**/*.test.ts', 'tools/**/*.test.ts'], environment: 'node', testTimeout: 20000 },

@@ -1,6 +1,6 @@
 /** Finds the running Vite server or starts one that outlives this process, so parallel tools share it. */
 import { spawn } from 'node:child_process';
-import { closeSync, mkdirSync, openSync, rmSync, statSync } from 'node:fs';
+import { closeSync, mkdirSync, openSync, rmSync, statSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -62,7 +62,7 @@ export async function browserSlot(limit = Number(process.env.OWI_BROWSERS ?? 3))
         mkdirSync(dir);
         const beat = setInterval(() => {
           try {
-            openSync(join(dir, 'beat'), 'w');
+            utimesSync(dir, new Date(), new Date());
           } catch { /* slot was removed */ }
         }, 5000);
         beat.unref();

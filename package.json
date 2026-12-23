@@ -11,7 +11,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node tools/qa/typecheck.mjs",
     "test": "vitest run",
     "atlas": "node --no-warnings tools/atlas/cli.mjs",
     "shot": "node tools/qa/shot.mjs",
