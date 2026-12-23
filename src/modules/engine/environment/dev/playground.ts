@@ -17,6 +17,9 @@ const manifests = import.meta.glob<ModuleManifest>('/src/modules/engine/{jobs,re
 const code = import.meta.glob<{ default: GameModule }>('/src/modules/engine/{jobs,render,environment,lights}/index.ts');
 const sources = Object.entries(manifests).map(([path, manifest]): ModuleSource => ({ manifest, load: code[path.replace('manifest.json', 'index.ts')] as ModuleSource['load'] }));
 
+/** This page tests two modules together; the environment module itself knows nothing about lamps. */
+const LAMPS = 'lights';
+
 /** Asphalt that shines when wet and whitens in snow: a stand-in for the real materials. */
 function wetGround(base: string): MeshStandardNodeMaterial {
   const m = new MeshStandardNodeMaterial();
@@ -133,7 +136,7 @@ async function main(): Promise<void> {
   const failed = [...kernel.reports.values()].filter((r) => r.state === 'failed').map((r) => `${r.id}: ${r.reason}`);
   if (failed.length) throw new Error(failed.join('\n'));
   build(scene);
-  const lights = services.tryGet('lights');
+  const lights = services.tryGet(LAMPS);
   if (lights && (params.get('set') ?? 'square') !== 'empty') buildLamps(scene, lights);
   const view: Record<string, unknown> = Object.fromEntries([...params].map(([k, v]) => [k, Number.isNaN(Number(v)) ? v : Number(v)]));
   const done = await show(view as View);

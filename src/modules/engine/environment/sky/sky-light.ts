@@ -1,4 +1,4 @@
-import { Color, Vector2, Vector3 } from 'three/webgpu';
+import { Vector2, Vector3 } from 'three/webgpu';
 import { clamp, smoothstep } from '@core';
 import type { WeatherLook } from '../weather/looks.ts';
 import type { Harmonics } from '../light/harmonics.ts';
@@ -90,7 +90,7 @@ export class SkyLight {
       cityGlow[i] = CITY_GLOW[i]! * lamps;
       // Everything the sun sends down, spread evenly by the clouds; at night the lamps light them from below.
       const down = this.#power * (direct[i]! * Math.max(0, sun.y) + Math.PI * bright * [0.86, 1, 1.12][i]!);
-      const sheet = (0.33 * down * look.greyness * [0.97, 1, 1.035][i]!) / Math.PI + CITY_GLOW[i]! * night * 0.75 + nightColor[i]! * 0.3;
+      const sheet = (0.33 * down * look.greyness * [0.91, 1, 1.1][i]!) / Math.PI + CITY_GLOW[i]! * night * 0.75 + nightColor[i]! * 0.3;
       c.grey.setComponent(i, sheet);
     }
     this.atmosphere.begin({
@@ -108,13 +108,13 @@ export class SkyLight {
     air.transmittance(20, sun.y, look.haze, t);
     const open = 1 - look.overcast * 0.97;
     const sunLight = t.map((x) => x * power * open);
-    const moonLight = MOON_COLOR.map((x) => x * 0.34 * this.moonlit * open);
+    const moonLight = MOON_COLOR.map((x) => x * 0.24 * this.moonlit * open);
     set(c.key, (i) => (sun.y > -0.055 ? sunLight[i]! : moonLight[i]!));
     // By day the disc is only glare; near the horizon it is a red ball that one can look at.
     const strongest = Math.max(...t, 1e-9), disc = 7 + 75 * smoothstep(0.05, 0.3, sun.y);
     set(c.sunDisc, (i) => (t[i]! / strongest) * disc * smoothstep(-0.03, 0, sun.y) * (1 - look.overcast));
 
-    const moonFar = MOON_COLOR.map((x) => x * 0.34 * smoothstep(-0.07, -0.16, sun.y) * smoothstep(-0.02, 0.15, moon.y) * sky.moonLit);
+    const moonFar = MOON_COLOR.map((x) => x * 0.24 * smoothstep(-0.07, -0.16, sun.y) * smoothstep(-0.02, 0.15, moon.y) * sky.moonLit);
     air.transmittance(look.cloudBase + look.cloudDepth * 0.6, sun.y, look.haze, t);
     set(c.cloudKey, (i) => t[i]! * power + moonFar[i]! * 0.3);
     air.transmittance(8200, sun.y, look.haze, t);
@@ -161,11 +161,4 @@ export class SkyLight {
       light.add(d.x, d.y, d.z, sample, (4 * Math.PI) / DIRECTIONS.length);
     }
   }
-}
-
-/** Splits a radiance into the unit colour and strength that three's lights want. */
-export function toLight(value: Vector3, color: Color): number {
-  const strength = Math.max(value.x, value.y, value.z);
-  if (strength > 0) color.setRGB(value.x / strength, value.y / strength, value.z / strength);
-  return strength;
 }

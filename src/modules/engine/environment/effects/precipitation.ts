@@ -11,8 +11,8 @@ type Kind = 'rain' | 'snow';
 
 const KINDS = {
   /** `shutter`: seconds a drop is smeared over; `width` in metres per box. */
-  rain: { fall: 8.6, shutter: 0.034, widths: [0.0032, 0.007, 0.022], drift: 0.55 },
-  snow: { fall: 1.25, shutter: 0, widths: [0.0075, 0.011, 0.024], drift: 0.6 },
+  rain: { fall: 8.6, shutter: 0.034, widths: [0.0026, 0.0065, 0.022], drift: 0.55 },
+  snow: { fall: 1.25, shutter: 0, widths: [0.0085, 0.014, 0.032], drift: 0.6 },
 } as const;
 
 /**

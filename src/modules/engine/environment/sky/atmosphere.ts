@@ -20,7 +20,7 @@ const HAZE_ALBEDO = 0.92;
 const HAZE_TINT = [0.94, 1, 1.05] as const;
 /** A little more red absorption than in the literature: with only three colours twilight would turn purple instead of blue. */
 const OZONE = [1.15e-6, 1.75e-6, 0.09e-6] as const;
-
+/** Three colours cannot show how pure the blue of the sky is; a little extra saturation comes closer to a photograph. */
 const VIVID = 1.22;
 
 const STEPS = 20;
@@ -29,8 +29,6 @@ const MS_H = 8, MS_MU = 24, MS_DIRS = 18, MS_STEPS = 10, MS_MU_MIN = -0.35;
 const SUN_HALF_WIDTH = 0.0052;
 /** The multiple-scattering table is rebuilt in this many pieces, each about as much work as one sky row. */
 const MS_PIECES = MS_H * 4;
-/** Calls of `advance(1)` for a complete table. */
-export const SKY_WORK = SKY_H + MS_PIECES;
 
 export interface AirParams {
   /** Sine of the sun's elevation. */

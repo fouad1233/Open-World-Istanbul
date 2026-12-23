@@ -73,6 +73,8 @@ export class Clouds {
   readonly #skyMaterial: NodeMaterial;
   readonly #shadowMaterial: NodeMaterial;
   readonly #camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  /** Painting that is faded out: 0 = the one before the newest, 1 = the newest itself after a jump. */
+  #older = 0;
   #next = 0;
   #credit = 0;
   #ready = false;
@@ -141,13 +143,16 @@ export class Clouds {
       this.#next = 0;
       this.#paintTile(renderer, true, drift, sunFlatSlope, centre);
       this.#finish();
+      // The painting before the jump shows another sky: do not fade from it.
+      this.#older = 1;
+      this.#mapA.value = this.#mapB.value;
     } else if (this.#credit >= 1) {
       this.#credit -= 1;
       this.#paintTile(renderer, false, drift, sunFlatSlope, centre);
       if (++this.#next === TILES * TILES) this.#finish();
     }
-    this.#fade.value = all ? 1 : this.#next / (TILES * TILES);
-    this.#shiftA.value.copy(drift).sub(this.#driftAt[0]!);
+    this.#fade.value = this.#next / (TILES * TILES);
+    this.#shiftA.value.copy(drift).sub(this.#driftAt[this.#older]!);
     this.#shiftB.value.copy(drift).sub(this.#driftAt[1]!);
     this.#shadowShift.value.copy(drift).sub(this.#shadowDriftAt);
     this.#shadowStrength.value = strength;
@@ -185,7 +190,7 @@ export class Clouds {
 
   /** The finished map becomes the newest one, the oldest is painted next. */
   #finish(): void {
-    this.#next = 0;
+    this.#next = this.#older = 0;
     this.#targets.push(this.#targets.shift()!);
     this.#driftAt.push(this.#driftAt.shift()!);
     this.#mapA.value = this.#targets[0]!.texture;
@@ -279,7 +284,9 @@ export class Clouds {
         const wide = texture3D(this.noise, vec3(bottom.x.div(17000), float(0.55), bottom.y.div(12500))).level(float(0)).a;
         const rolls = texture3D(this.noise, vec3(bottom.x.div(6100), this.#drift.y.add(0.23), bottom.y.div(4300))).level(float(0)).r;
         const relief = smoothstep(0.3, 0.74, wide.mul(0.62).add(rolls.mul(0.38))).toVar();
-        const grey = this.grey.mul(relief.mul(0.62).add(0.66)).mul(phase(cosKey, 0.5).add(0.94)).toVar();
+        // Storm clouds hang in dark bags; a rain blanket is almost even.
+        const contrast = this.#blanket.mul(-1.15).add(1.7);
+        const grey = this.grey.mul(relief.sub(0.52).mul(contrast).add(1).max(0.25)).mul(phase(cosKey, 0.5).add(0.94)).toVar();
         // Below a closed sky nothing is lit by the sun directly.
         const closed = this.#blanket.oneMinus().pow(2.5).oneMinus().toVar();
         Loop(steps, () => {
