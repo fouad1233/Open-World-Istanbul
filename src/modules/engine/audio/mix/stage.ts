@@ -129,14 +129,16 @@ export class Stage implements AudioService {
   update(dt: number): void {
     const ctx = this.#ctx;
     if (!ctx || ctx.state !== 'running' || dt <= 0) return;
-    const now = ctx.currentTime, wet = this.#wet;
+    const now = ctx.currentTime, wet = this.#wet, election = (this.#election -= dt) <= 0;
     for (const s of this.#sounds) {
       if (s.finished(now)) {
         s.release();
         this.#sounds.delete(s);
         continue;
       }
-      s.track(dt);
+      // A loop without a voice only has to know its score at the next election.
+      if (s.loop && !s.sounding && !election) continue;
+      s.track(now);
       s.mix(this.ear, this.muffle, wet, now);
       if (s.state === 'waiting' && !s.loop) this.#start(s, ctx);
     }
@@ -145,7 +147,7 @@ export class Stage implements AudioService {
       free(this.#leaving[i]!);
       this.#leaving.splice(i, 1);
     }
-    if ((this.#election -= dt) <= 0) {
+    if (election) {
       this.#election = 0.1;
       this.#elect(ctx);
       this.#desk!.reverb.sweep();

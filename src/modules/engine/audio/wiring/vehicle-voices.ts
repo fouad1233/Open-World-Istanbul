@@ -142,10 +142,14 @@ class VehicleVoice {
   }
 }
 
+/** Beyond this distance a vehicle is looked at every fourth frame only. */
+const DETAIL = 45;
+
 /** Gives every vehicle near the listener its voices and takes them away when it leaves. */
 export class VehicleVoices {
   readonly #audio: AudioService;
   readonly #voices = new Map<Vehicle, VehicleVoice>();
+  #frame = 0;
 
   constructor(audio: AudioService) {
     this.#audio = audio;
@@ -156,13 +160,15 @@ export class VehicleVoices {
   }
 
   update(dt: number, all: Iterable<Vehicle>, ear: Ear, w: VehicleWorld): void {
+    this.#frame++;
     for (const v of all) {
-      const p: Readonly<Point3> = v.position, range = FAR.has(v.def.kind) ? FAR_RANGE : v.siren ? 1200 : RANGE;
-      const near = (p.x - ear.x) ** 2 + (p.z - ear.z) ** 2 < range * range && (v.mode !== 'parked' || v.engineOn);
+      const p: Readonly<Point3> = v.position, far = (p.x - ear.x) ** 2 + (p.z - ear.z) ** 2, range = FAR.has(v.def.kind) ? FAR_RANGE : v.siren ? 1200 : RANGE;
+      if (far > DETAIL * DETAIL && (this.#frame + v.id) % 4 && w.own !== v) continue;
+      const near = far < range * range && (v.mode !== 'parked' || v.engineOn);
       let voice = this.#voices.get(v);
       if (near && !voice) this.#voices.set(v, (voice = new VehicleVoice(v, this.#audio, w.own === v)));
       if (!voice) continue;
-      if (near) voice.update(dt, w);
+      if (near) voice.update(far > DETAIL * DETAIL && w.own !== v ? dt * 4 : dt, w);
       else this.drop(v);
     }
   }

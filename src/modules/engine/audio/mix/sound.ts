@@ -51,6 +51,7 @@ export class Sound implements SoundHandle, Candidate {
   #chain: Chain | null = null;
   #set = { gain: -1, pan: 9, cutoff: -1, send: -1, rate: -1 };
   #moved = false;
+  #movedAt = 0;
 
   constructor(id: string, info: SoundInfo, o: PlayOptions, loop: boolean, variant: number) {
     this.id = id;
@@ -103,11 +104,16 @@ export class Sound implements SoundHandle, Candidate {
     return this.#at ? Math.hypot(this.#at.x - ear.x, this.#at.y - ear.y, this.#at.z - ear.z) : 0;
   }
 
-  /** Speed from the positions the caller gave. */
-  track(dt: number): void {
-    if (!this.#moved || !this.#at) return;
-    const k = Math.min(1, dt * 9), v = this.#velocity, b = this.#before, a = this.#at;
-    const x = (a.x - b.x) / dt, y = (a.y - b.y) / dt, z = (a.z - b.z) / dt;
+  /** Speed from the positions the caller gave; far things are moved every few frames only. */
+  track(now: number): void {
+    if (!this.#at) return;
+    const v = this.#velocity, b = this.#before, a = this.#at, dt = now - this.#movedAt;
+    if (!this.#moved) {
+      if (dt > 0.25) v.x = v.y = v.z = 0;
+      return;
+    }
+    if (dt <= 0) return;
+    const k = Math.min(1, dt * 9), x = (a.x - b.x) / dt, y = (a.y - b.y) / dt, z = (a.z - b.z) / dt;
     // A jump is a teleport, not a supersonic car.
     if (x * x + y * y + z * z < 340 * 340) {
       v.x += (x - v.x) * k;
@@ -117,6 +123,8 @@ export class Sound implements SoundHandle, Candidate {
     b.x = a.x;
     b.y = a.y;
     b.z = a.z;
+    this.#moved = false;
+    this.#movedAt = now;
   }
 
   /** Works out how loud the sound is at the ear and moves the knobs of its nodes there. */
