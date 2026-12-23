@@ -3,6 +3,7 @@ import { pointed } from './domes.ts';
 import { type Parts, withParts } from './parts.ts';
 import { moulding, muqarnas } from './shapes.ts';
 
+/** Size of a monumental portal and its door. */
 export interface PortalOptions {
   /** Outer width, height and depth of the block. */
   w: number;

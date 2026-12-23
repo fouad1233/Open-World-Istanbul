@@ -33,6 +33,7 @@ export function alem(b: ModelBuilderApi, h: number, opts: { fine?: boolean; tuli
   });
 }
 
+/** Size and covering of a dome. */
 export interface LeadDomeOptions {
   /** Radius at the springing line. */
   r: number;
@@ -89,6 +90,7 @@ function seams(b: ModelBuilderApi, cap: readonly Vec2[], count: number, sweep: {
   }, sweep);
 }
 
+/** Size, windows and piers of a drum. */
 export interface DrumOptions {
   /** Distance from the axis to the wall. */
   r: number;
@@ -149,6 +151,7 @@ export function drum(b: ModelBuilderApi, o: DrumOptions, shared?: Parts): void {
   });
 }
 
+/** Size of a semi-dome and its half drum. */
 export interface SemiDomeOptions {
   r: number;
   rise?: number;
@@ -176,6 +179,7 @@ export function littleDome(b: ModelBuilderApi, r: number, opts: { drum?: number;
   b.at(0, b.lod < 2 ? h : 0, 0, () => leadDome(b, { r, rise: opts.rise ?? r * 0.78, segments: 14, alem: opts.alem === false ? 0 : r * 0.35, material: opts.material }));
 }
 
+/** Size and cap of a weight tower. */
 export interface WeightTowerOptions {
   r: number;
   /** Height of the shaft, without its dome. */
@@ -213,6 +217,7 @@ export function pointed(w: number, h: number, n = 8): Vec2[] {
   return [[w / 2, 0], [-w / 2, 0], ...arc.reverse()];
 }
 
+/** Block between the great arches and the drum. */
 export interface PendentiveMassOptions {
   /** Outer side of the square under the dome. */
   span: number;

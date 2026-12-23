@@ -6,6 +6,7 @@ import { archCurve, CORNICE, moulding, rectOutline } from './shapes.ts';
 /** The two stones of Ottoman arches. */
 export const VOUSSOIRS: readonly [string, string] = ['#e6dfcf', '#b07a68'];
 
+/** Height, stone and capital of a column. */
 export interface ColumnOptions {
   h: number;
   /** Radius of the shaft. Default h / 16. */
@@ -61,6 +62,7 @@ export function column(b: ModelBuilderApi, o: ColumnOptions): void {
   });
 }
 
+/** Masonry of one arch. */
 export interface ArchBayOptions {
   /** Centre to centre of the supports. */
   bay: number;
@@ -99,6 +101,7 @@ export function archBay(b: ModelBuilderApi, o: ArchBayOptions): void {
   });
 }
 
+/** Row of arches. */
 export interface ArcadeOptions {
   bays: number;
   bay: number;
@@ -139,6 +142,7 @@ export function arcade(b: ModelBuilderApi, o: ArcadeOptions, shared?: Parts): vo
   });
 }
 
+/** Row of domed bays in front of a building. */
 export interface PorticoOptions {
   bays: number;
   bay: number;

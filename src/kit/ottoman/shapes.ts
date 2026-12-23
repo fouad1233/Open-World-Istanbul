@@ -5,6 +5,7 @@ const TAU = Math.PI * 2;
 /** Cornice profiles, x = outwards, y = up. */
 export const CORNICE: readonly Vec2[] = [[0, 0], [0.18, 0.12], [0.18, 0.22], [0.42, 0.45], [0.42, 0.6], [0, 0.68]];
 const CORNICE_FAR: readonly Vec2[] = [[0, 0], [0.42, 0.45], [0, 0.68]];
+/** Profile of a plain string course. */
 export const BAND: readonly Vec2[] = [[0, 0], [0.12, 0.05], [0.12, 0.25], [0, 0.32]];
 
 /** Pointed (or round, when `rise` = w / 2) arch from the right foot over the crown to the left foot; feet at y = 0. */
@@ -46,6 +47,7 @@ export function moulding(b: ModelBuilderApi, outline: readonly Vec2[], y: number
   b.sweep(p.map(([x, h]): Vec2 => [x * scale, h * scale]), outline.map(([x, z]): Vec3 => [x, y, z]), { closed });
 }
 
+/** One level of a `ringLoft`. */
 export interface LoftRing { y: number; /** Radius for a direction; the angle runs counter-clockwise from +X seen from above. */ r: number | ((angle: number) => number) }
 
 /** Skin between horizontal rings with a free radius: square-to-round bases, fluted shafts, lobed domes. */
@@ -89,6 +91,7 @@ export function capProfile(r: number, rise: number, n: number): Vec2[] {
   });
 }
 
+/** Tiers and cells of a stalactite surface. */
 export interface MuqarnasOptions {
   /** `[radius, y]` from bottom to top; one tier of cells between two entries. */
   rings: readonly Vec2[];

@@ -6,6 +6,7 @@ import { portal } from '../portal.ts';
 import { archCurve, moulding, polygonOutline, rectOutline } from '../shapes.ts';
 import { addWindow, facade } from '../windows.ts';
 
+/** Measurements of a single-domed mosque of the 18th and 19th centuries. */
 export interface BaroqueMosqueSpec {
   /** Outer side of the square hall, height of its main cornice. */
   hall: { size: number; wall: number };

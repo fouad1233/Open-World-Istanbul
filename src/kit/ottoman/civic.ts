@@ -4,6 +4,7 @@ import { type Parts, withParts } from './parts.ts';
 import { moulding, rectOutline } from './shapes.ts';
 import { addWindow } from './windows.ts';
 
+/** Size and storeys of a clock tower. */
 export interface ClockTowerOptions {
   /** Total height with the finial. Dolmabahçe 27 m, Tophane 15 m. */
   h?: number;
@@ -43,7 +44,7 @@ export function clockTower(b: ModelBuilderApi, o: ClockTowerOptions = {}, shared
       // Open lantern with a bell-shaped lead cap.
       const w = w0 * (1 - n * 0.17) + w0 * 0.08;
       b.mat('limestone-pale').ring(4, w * 0.34, () => b.box(w * 0.16, h * 0.05, w * 0.16, { y, skip: 'bt' }), { start: Math.PI / 4 });
-      b.mat('lead').lathe(([[0.62, 0], [0.6, 0.06], [0.4, 0.2], [0.3, 0.42], [0.14, 0.6], [0.05, 0.85], [0, 1]] as Vec2[]).map(([r, v]): Vec2 => [r * w, y + h * 0.05 + v * (h * 0.95 - y)]), { segments: b.lod ? 8 : 16, caps: false });
+      b.mat('lead').lathe(([[0, 0], [0.62, 0], [0.6, 0.06], [0.4, 0.2], [0.3, 0.42], [0.14, 0.6], [0.05, 0.85], [0, 1]] as Vec2[]).map(([r, v]): Vec2 => [r * w, y + h * 0.05 + v * (h * 0.95 - y)]), { segments: b.lod ? 8 : 16, caps: false });
       for (const s of [1, -1]) b.light([s * w0, 1, -w0], { color: '#ffdcae', intensity: 500, range: h * 1.2, direction: [-s * 0.3, 1, 0.3], angle: 0.5 });
       b.anchor('door.main', [0, 0, -w0 * 0.8]);
     });
@@ -68,6 +69,7 @@ export function clockFace(b: ModelBuilderApi, o: { r: number; y?: number; z?: nu
   });
 }
 
+/** Length, tiers and decay of an aqueduct. */
 export interface AqueductOptions {
   length: number;
   /** Height of the crest. Default 26 m, two tiers. */

@@ -2,6 +2,7 @@ import type { ModelBuilderApi, OpeningSpec, Vec2, Vec3 } from '@contracts';
 import { openingOutline } from '../model/geometry2d.ts';
 import { type Parts, withParts } from './parts.ts';
 
+/** Kind and clear size of one window. */
 export interface WindowSpec {
   /**
    * `grille` lower row: marble frame, iron grille, relieving arch. `lattice` upper row: pointed, plaster grille
@@ -149,6 +150,7 @@ export function addWindow(b: ModelBuilderApi, parts: Parts, s: WindowSpec, x: nu
   parts.add(`win:${spec.kind}:${spec.w}:${spec.h}:${spec.reveal ?? ''}:${spec.trim ?? ''}:${spec.simple ?? ''}`, { x, y, z: 0 }, (p) => ottomanWindow(p, spec));
 }
 
+/** One row of equal windows on a facade. */
 export interface WindowRow extends WindowSpec {
   /** Sill height. */
   y: number;
@@ -158,6 +160,7 @@ export interface WindowRow extends WindowSpec {
   skip?: (i: number) => boolean;
 }
 
+/** Size, windows and doors of a wall. */
 export interface FacadeOptions {
   length: number;
   h: number;

@@ -19,6 +19,7 @@ const FONT: Record<string, readonly string[]> = {
   Z: ['11111', '00001', '00010', '00100', '01000', '10000', '11111'], ' ': [],
 };
 
+/** Two hanging points and the text between them. */
 export interface MahyaOptions {
   /** The two hanging points, usually the lower balconies of two minarets; the text reads from the -Z side when `from` has the greater x. */
   from: Vec3;

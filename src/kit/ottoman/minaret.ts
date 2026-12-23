@@ -2,8 +2,10 @@ import type { ModelBuilderApi, Vec2 } from '@contracts';
 import { alem } from './domes.ts';
 import { BAND, moulding, muqarnas, polygonOutline, rectOutline, ringLoft, squareRadius } from './shapes.ts';
 
+/** Period and material of a minaret. */
 export type MinaretStyle = 'classical' | 'fluted' | 'baroque' | 'empire' | 'brick';
 
+/** Height, balconies and style of a minaret. */
 export interface MinaretOptions {
   /** Ground to the tip of the finial. */
   height: number;

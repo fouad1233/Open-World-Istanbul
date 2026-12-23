@@ -7,6 +7,7 @@ import { inscription, portal, woodenDoor } from './portal.ts';
 import { moulding, polygonOutline, rectOutline } from './shapes.ts';
 import { facade } from './windows.ts';
 
+/** Plan of a tomb. */
 export interface TombOptions { r?: number; h?: number; sides?: 4 | 6 | 8; portico?: boolean; style?: 'classical' | 'baroque' }
 
 /** Octagonal tomb of a sultan or vizier: two rows of windows, cornice, dome, small porch. `r` = distance to the walls. */
@@ -42,6 +43,7 @@ export function tomb(b: ModelBuilderApi, o: TombOptions = {}, shared?: Parts): v
   });
 }
 
+/** Plan of a madrasa. */
 export interface CloisterOptions {
   width?: number;
   depth?: number;
@@ -216,6 +218,7 @@ export function hammam(b: ModelBuilderApi, o: { width?: number } = {}, shared?: 
   });
 }
 
+/** Plan and roof of a han. */
 export interface HanOptions { width?: number; depth?: number; h?: number; roof?: 'domes' | 'tiles' }
 
 /** Two-storey han: windowed brick-and-stone front with a deep gate, arcaded galleries on two floors around a court with a well. */
@@ -271,6 +274,7 @@ export function han(b: ModelBuilderApi, o: HanOptions = {}, shared?: Parts): voi
   });
 }
 
+/** Area and kind of a bazaar roof. */
 export interface BazaarRoofOptions {
   width: number;
   depth: number;

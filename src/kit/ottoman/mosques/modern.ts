@@ -2,6 +2,7 @@ import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
 import { alem } from '../domes.ts';
 import { capProfile } from '../shapes.ts';
 
+/** Footprint and kind of a contemporary mosque. */
 export interface ModernMosqueOptions {
   width: number;
   depth: number;
@@ -51,8 +52,10 @@ function shell(b: ModelBuilderApi, s: number, z: number): void {
     const sectors = b.lod === 0 ? 48 : b.lod === 1 ? 16 : 8;
     for (let i = 0; i < sectors; i++) for (let k = 0; k < steps; k++) {
       const a0 = Math.PI / 4 + (i / sectors) * Math.PI * 2, a1 = Math.PI / 4 + ((i + 1) / sectors) * Math.PI * 2, q = [point(a0, k / steps), point(a1, k / steps), point(a1, (k + 1) / steps), point(a0, (k + 1) / steps)] as const;
-      if (Math.hypot(q[0][0] - q[3][0], q[0][1] - q[3][1], q[0][2] - q[3][2]) + Math.hypot(q[1][0] - q[2][0], q[1][1] - q[2][1], q[1][2] - q[2][2]) < 1e-3) continue;
-      b.quad(...q);
+      // At the corners and at the crown two of the four points fall together.
+      const own = q.filter((v, n) => q.findIndex((w) => Math.hypot(v[0] - w[0], v[1] - w[1], v[2] - w[2]) < 0.01) === n);
+      if (own.length === 4) b.quad(...q);
+      else if (own.length === 3) b.tri(own[0]!, own[1]!, own[2]!);
     }
     for (let k = 0; k < 4; k++) b.at({ ry: (k * Math.PI) / 2 }, () => {
       const c = (R * R + H * H) / (2 * H), edge = Array.from({ length: n + 1 }, (_, i): Vec2 => {

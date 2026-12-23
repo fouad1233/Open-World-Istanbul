@@ -7,6 +7,7 @@ import { portal } from './portal.ts';
 import { moulding, rectOutline } from './shapes.ts';
 import { facade } from './windows.ts';
 
+/** Plan and heights of a colonnaded court. */
 export interface CourtyardOptions {
   /** Outer size. */
   width: number;

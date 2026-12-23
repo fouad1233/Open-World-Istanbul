@@ -3,6 +3,7 @@ import { pointed } from './domes.ts';
 import { type Parts, withParts } from './parts.ts';
 import { ironGrille } from './windows.ts';
 
+/** Precinct wall with grilles. */
 export interface CourtyardWallOptions {
   length: number;
   h?: number;
@@ -38,6 +39,7 @@ export function courtyardWall(b: ModelBuilderApi, o: CourtyardWallOptions, share
   });
 }
 
+/** Kind of headgear on a gravestone. */
 export interface TombstoneOptions {
   /** `turban` man of rank, `fez` 19th-century official, `flower` woman, `plain` pointed slab. */
   kind: 'turban' | 'fez' | 'flower' | 'plain';
@@ -71,6 +73,7 @@ export function tombstone(b: ModelBuilderApi, o: TombstoneOptions): void {
   });
 }
 
+/** Area and density of a graveyard. */
 export interface GraveyardOptions {
   width: number;
   depth: number;

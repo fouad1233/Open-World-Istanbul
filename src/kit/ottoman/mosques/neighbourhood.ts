@@ -8,8 +8,10 @@ import { moulding, polygonOutline, rectOutline } from '../shapes.ts';
 import { facade, type WindowRow } from '../windows.ts';
 import { modernMosque } from './modern.ts';
 
+/** Family of ordinary mosques. */
 export type NeighbourhoodStyle = 'old' | 'revival' | 'tiled' | 'modern';
 
+/** Footprint, seed and style of an ordinary mosque. */
 export interface NeighbourhoodMosqueOptions {
   /** Footprint that everything stays inside, 8 to 40 m. */
   width: number;

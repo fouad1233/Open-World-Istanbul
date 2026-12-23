@@ -9,9 +9,11 @@ import { portal } from '../portal.ts';
 import { moulding, rectOutline } from '../shapes.ts';
 import { facade, type WindowRow } from '../windows.ts';
 
+/** Side of the hall; the entrance is `front`. */
 export type Side = 'front' | 'left' | 'back' | 'right';
 const SIDES: readonly Side[] = ['front', 'left', 'back', 'right'];
 
+/** Measurements of a mosque with a central dome on four piers. */
 export interface ImperialMosqueSpec {
   /** Inner diameter, height of the crown above the floor, windows of the drum. */
   dome: { diameter: number; height: number; windows?: number; /** Shift along +Z from the middle of the hall. */ z?: number };

@@ -33,6 +33,7 @@ export function tapRow(b: ModelBuilderApi, o: { count: number; pitch?: number; r
   });
 }
 
+/** Size and style of a courtyard fountain. */
 export interface AblutionFountainOptions {
   /** Radius of the ring of columns. */
   r?: number;
@@ -77,6 +78,7 @@ export function ablutionFountain(b: ModelBuilderApi, o: AblutionFountainOptions 
   });
 }
 
+/** Size and style of a street fountain. */
 export interface WallFountainOptions { w?: number; h?: number; tiles?: boolean; style?: 'classical' | 'baroque' }
 
 /** Street fountain: pointed niche with a carved slab, one tap and a trough; back on z = 0, looking to -Z. */
@@ -123,6 +125,7 @@ function sebilBay(b: ModelBuilderApi, w: number, h: number): void {
   b.at(0, low, 0, () => ironGrille(b, w * 0.88, h - low - 0.1, 0.02, 0.16, 'gold'));
 }
 
+/** Size of a sebil. */
 export interface SebilOptions { r?: number; h?: number; bays?: number; eave?: number }
 
 /** Sebil: rounded marble kiosk with gilded grilles, tiled band and a wide eave; the wall behind lies on z = 0. */
@@ -145,6 +148,7 @@ export function sebil(b: ModelBuilderApi, o: SebilOptions = {}): void {
   });
 }
 
+/** Size of a free-standing square fountain. */
 export interface SquareFountainOptions { size?: number; h?: number; eave?: number }
 
 /** Free-standing fountain house in the manner of Ahmed III: niche fountains on four sides, corner sebils, vast eaves, five little domes. */
