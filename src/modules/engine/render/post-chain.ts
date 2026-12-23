@@ -22,7 +22,7 @@ const EDGE_GAIN = 1.8;
 export class PostChain {
   readonly scenePass: PassNode;
   readonly occlusion: UniformNode<'float', number> = uniform(1);
-  readonly glow: UniformNode<'float', number> = uniform(0.16);
+  readonly glow: UniformNode<'float', number> = uniform(0.12);
   readonly #pipeline: RenderPipeline;
   readonly #owned: Array<{ dispose(): void }> = [];
 
@@ -55,7 +55,7 @@ export class PostChain {
     }
     if (effects.bloom) {
       const exposed = vec4(min(light.rgb.mul(exposure), vec3(GLOW_LIMIT)), 1);
-      const glow = bloom(exposed, 1, 0.35, GLOW_START);
+      const glow = bloom(exposed, 1, 0.1, GLOW_START);
       glow.smoothWidth.value = 1.2;
       this.#owned.push(glow);
       const source = light;
