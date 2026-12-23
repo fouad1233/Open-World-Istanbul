@@ -88,9 +88,8 @@ it('lifts the leaves of the Galata Bridge around their hinges', () => {
 
 it('leaves gates open in a railing', () => {
   const m = buildModel((b) => k.railing(b, k.straightDeck(20, 4), { x: 0, gaps: [{ from: 8, to: 12 }] }));
-  const inside = m.colliders.filter((c) => Math.abs(c.position[0]) < 2);
-  expect(m.colliders).toHaveLength(2);
-  expect(inside).toHaveLength(0);
+  const boxes = m.colliders.flatMap((c) => (c.shape === 'box' ? [c] : []));
+  expect(boxes.map((c) => Math.round(c.center[0])).sort((p, q) => p - q)).toEqual([-6, 6]);
 });
 
 it('refuses arches that do not fit', () => {
