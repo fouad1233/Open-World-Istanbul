@@ -162,6 +162,7 @@ export interface FacadeOptions {
   /** Free space without windows at both ends. */
   margin?: number;
   stone?: string;
+  tint?: string;
   /** Also draw the inner face, for walls that people see from both sides. */
   back?: boolean;
   collide?: boolean;
@@ -180,7 +181,7 @@ export function facade(b: ModelBuilderApi, o: FacadeOptions, shared?: Parts): vo
       if (b.lod < 2 || r.w * r.h > 5) addWindow(b, parts, spec, x, r.y);
     }
     b.at(0, 0, 0, () => {
-      b.mat(o.stone ?? 'limestone');
+      b.mat(o.stone ?? 'limestone', o.tint);
       if (b.lod === 0) b.wall(o.length, o.h, t, holes, { glass: 'none', frame: 'none', reveal: 0.35 });
       else b.quad([o.length / 2, 0, 0], [-o.length / 2, 0, 0], [-o.length / 2, o.h, 0], [o.length / 2, o.h, 0]);
       if (o.back) b.at({ z: t, ry: Math.PI }, () => {
