@@ -9,3 +9,5 @@ flowchart LR
 
 Accent: *erguvan*, the pink of the Judas trees on the Bosphorus slopes in April. Nothing in the city (sea, sky, street lamps, taxis) has this hue,
 so it always reads as "interface". Blue `--ui-plate` belongs to street names only: they look like the enamel plates on the walls.
+
+Everything here is in the cascade layer `ui`: plain rules of a module always win over it, whichever file the browser gets first.
