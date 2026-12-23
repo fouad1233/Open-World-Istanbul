@@ -2,6 +2,7 @@
 import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
 import type { Panels } from './body.ts';
 import { lerp } from './curve.ts';
+import type { BodyWall } from './shell.ts';
 import { pod, slab } from './forms.ts';
 import { bead, normalAt } from './surface.ts';
 
@@ -58,6 +59,20 @@ export function wipers(b: ModelBuilderApi, p: Panels, reach = 0.58, count = 2): 
     b.tube(blade, 0.006, { segments: 4 });
     const foot = at(x0 + 0.06, 0.0, 0.02);
     b.tube([[foot[0], foot[1] - 0.01, foot[2] - 0.03], at(x0 + reach * 0.3, 0.05, 0.026), at(x0 + reach * 0.52, 0.092, 0.018)], 0.007, { segments: 5 });
+  }
+}
+
+/** Wipers on the windscreen of a box body, parked side by side at height y. */
+export function wipersOn(b: ModelBuilderApi, wall: BodyWall, y: number, reach = 0.8): void {
+  if (!b.detail) return;
+  const at = (x: number, h: number, lift: number): Vec3 => {
+    const [u, v] = wall.nose(Math.abs(x), h), q = wall.at(u, v), n = normalAt(wall, u, v), s = Math.sign(x || 1);
+    return [s * (q[0] + n[0] * lift), q[1] + n[1] * lift, q[2] + n[2] * lift];
+  };
+  b.mat('black').ao(1);
+  for (const x0 of [-reach - 0.05, 0.05]) {
+    b.tube([0, 0.33, 0.67, 1].map((t) => at(x0 + reach * t, y + 0.05 + 0.05 * t, 0.014)), 0.009, { segments: 4 });
+    b.tube([at(x0 + 0.05, y - 0.05, 0.02), at(x0 + reach * 0.3, y + 0.02, 0.03), at(x0 + reach * 0.55, y + 0.075, 0.022)], 0.009, { segments: 5 });
   }
 }
 

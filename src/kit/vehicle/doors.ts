@@ -1,6 +1,6 @@
 /** Parts that open: doors, bonnet, boot lid and tailgate, with inner faces and window frames. */
 import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
-import { CLEAR_GLASS, insideBoot, onCentre, screenBorder, vAt, type Opening, type Panels } from './body.ts';
+import { beltSeal, CLEAR_GLASS, insideBoot, onCentre, screenBorder, vAt, type Opening, type Panels } from './body.ts';
 import { clamp } from './curve.ts';
 import { clipHalf, clipRect, cutRegion } from './region.ts';
 import { bead, insetLoop, onSurface, panelEdge, skin } from './surface.ts';
@@ -40,8 +40,12 @@ export function doors(b: ModelBuilderApi, p: Panels, opts: DoorOptions = {}): vo
           c.mat(clad);
           skin(c, wall, clipHalf(region, 1, vAt(car, height), false));
         }
+        const top = (q: Vec2, r: Vec2): boolean => Math.min(q[1], r[1]) > wall.vRim - 0.01;
         c.mat('paint').ao(0.6);
-        panelEdge(c, wall, loop, 0.07);
+        panelEdge(c, wall, loop, 0.07, { skip: top });
+        c.mat('plastic', plan.trim).ao(0.8);
+        panelEdge(c, wall, loop, 0.07, { skip: (q, r) => !top(q, r) });
+        beltSeal(c, p, plan.doors[row]!, plan.doors[row + 1]!);
         doorCard(c, p, loop, row);
 
         opts.extra?.(c, { row, side: sign });

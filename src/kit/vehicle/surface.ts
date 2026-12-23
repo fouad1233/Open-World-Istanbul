@@ -85,7 +85,7 @@ export function skin(b: ModelBuilderApi, s: Surface, region: Region, opts: SkinO
 
 /** Grid size for the level of detail. */
 export function gridStep(b: ModelBuilderApi, step?: number): number {
-  return b.lod === 0 ? (step ?? 0.1) : b.lod === 1 ? Math.max(step ?? 0, 0.3) : Math.max(step ?? 0, 0.9);
+  return b.lod === 0 ? (step ?? 0.1) : b.lod === 1 ? Math.max(step ?? 0, 0.3) : Math.max(step ?? 0, 0.62);
 }
 
 export interface BeadOptions {

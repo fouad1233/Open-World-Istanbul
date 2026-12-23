@@ -1,7 +1,7 @@
 /** One-box bodies: buses, coaches, midibuses, lorry cabs, step vans. One wall runs from the sill to the roof, windows and doors are cut into it. */
-import type { ModelBuilderApi, Vec2 } from '@contracts';
+import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
 import { archAt, CLEAR_GLASS, CLOSED_GLASS, screenBorder, underside, wheelHouses, type Host, type Opening, type Well } from './body.ts';
-import { clamp, curve, densify, lerp, rounded, type CurvePoint } from './curve.ts';
+import { clamp, curve, densify, lerp, rounded, thin, type CurvePoint } from './curve.ts';
 import { part } from './doors.ts';
 import { clipHalf, clipRect, cutRegion } from './region.ts';
 import type { WheelSize } from './shape.ts';
@@ -120,6 +120,8 @@ export interface BoxPlan {
   glass?: string;
   /** Black sheet instead of glass around the panes gives the flush look of modern buses. */
   flush?: boolean;
+  /** Colour of the inner walls and the ceiling; null = none, for closed boxes. */
+  lining?: string | null;
   /** Ends without a skin, where bellows or a load follow. */
   openTail?: boolean;
   openNose?: boolean;
@@ -128,7 +130,7 @@ export interface BoxPlan {
 /** Skins, windows and doors of a box body. */
 export function boxBody(b: ModelBuilderApi, box: BoxBody, plan: BoxPlan = {}): void {
   const { wall, roof, wells } = box, S = wall.plan.length, near = b.detail, screens = plan.screens ?? [];
-  const wide = { step: 0.34 }, arcs = b.lod === 0 ? 20 : b.lod === 1 ? 9 : 5;
+  const far = b.lod === 2, wide = { step: [0.34, 0.7, 1.5][b.lod] }, arcs = b.lod === 0 ? 20 : b.lod === 1 ? 9 : 4;
   b.mirrorX((c, sign) => {
     const mine = (s: 'l' | 'r' | 'both'): boolean => s === 'both' || s === (sign > 0 ? 'r' : 'l');
     const windows = (plan.windows ?? []).filter((w) => mine(w.side ?? 'both')), doors = (plan.doors ?? []).filter((d) => mine(d.side));
@@ -136,7 +138,14 @@ export function boxBody(b: ModelBuilderApi, box: BoxBody, plan: BoxPlan = {}): v
     const doorways = doors.map((d) => box.pane(d.z[0], d.z[1], d.y[0], d.y[1], 0.04));
     const from = plan.openNose ? wall.plan.side[0] - 0.12 : 0, to = plan.openTail ? wall.plan.side[1] + 0.12 : S;
     const whole: Vec2[] = [[from, 0], [to, 0], [to, wall.vRim], [from, wall.vRim]];
-    let shell = cutRegion(whole, [...wells.map((w) => archAt(wall, w, 0, arcs)), ...screens, ...panes, ...(near ? doorways : []), ...(near ? (plan.openings ?? []) : [])]);
+    const windowed = [...screens, ...panes].map((q) => (far ? thin(q, 0.06) : [...q]));
+    const holes = [...wells.map((w) => archAt(wall, w, 0, arcs)), ...windowed, ...(near ? doorways : [])];
+    let shell = cutRegion(whole, [...holes, ...(near ? (plan.openings ?? []) : [])]);
+    if (near && plan.lining !== null) {
+      c.mat('plastic', plan.lining ?? '#b9bab7').ao(0.75);
+      skin(c, wall, clipHalf(cutRegion(whole, holes), 1, wall.side(0, box.shape.sill + 0.1)[1], true), { offset: -0.055, inside: true, step: 0.6 });
+      skin(c, roof, rimOf(box, from, to, 1), { offset: -0.07, inside: true, step: 1 });
+    }
     const layer = (material: string, tint: string | undefined, y0: number, y1: number): void => {
       const [v0, v1] = [wall.side(0, y0)[1], wall.side(0, y1)[1]];
       c.mat(material, tint);
@@ -158,9 +167,9 @@ export function boxBody(b: ModelBuilderApi, box: BoxBody, plan: BoxPlan = {}): v
     skin(c, roof, rimOf(box, from, to, b.lod), wide);
 
     const [glass, tint] = near ? [CLEAR_GLASS[0], plan.glass ?? CLEAR_GLASS[1]] : CLOSED_GLASS;
-    for (const pane of [...screens, ...panes]) {
+    for (const pane of windowed) {
       c.mat(glass, tint).ao(1);
-      skin(c, wall, pane, { offset: near ? -0.005 : 0, step: 0.3 });
+      skin(c, wall, pane, { offset: near ? -0.005 : 0, step: near ? 0.3 : wide.step });
       if (!near) continue;
       c.mat('black');
       screenBorder(c, wall, pane, plan.flush ? 0.05 : 0.03);
@@ -173,13 +182,13 @@ export function boxBody(b: ModelBuilderApi, box: BoxBody, plan: BoxPlan = {}): v
       boxDoor(c, box, door, sign, plan);
     }
   });
-  wheelHouses(b, wall, wells, plan.archTrim ?? ['black', 0.03]);
+  wheelHouses(b, wall, wells, plan.archTrim ?? ['black', 0.035]);
   underside(b, wall, wells);
 }
 
 /** The line where the wall meets the roof as (x, z). */
 function rimOf(box: BoxBody, from: number, to: number, lod: number): Vec2[] {
-  const { wall } = box, us = wall.lines(lod === 0 ? 0.12 : lod === 1 ? 0.4 : 0.9).u.filter((u) => u > from + 0.01 && u < to - 0.01);
+  const { wall } = box, us = wall.lines(lod === 0 ? 0.12 : lod === 1 ? 0.7 : 1.5).u.filter((u) => u > from + 0.01 && u < to - 0.01);
   const line = [from, ...us, to].map((u): Vec2 => {
     const q = wall.rim(u);
     return [q[0], q[2]];
@@ -211,7 +220,10 @@ function boxDoor(b: ModelBuilderApi, box: BoxBody, d: BoxDoor, sign: 1 | -1, pla
   for (let i = 0; i < leaves; i++) {
     const [z0, z1] = leaves === 1 ? d.z : i === 0 ? [d.z[0], mid] : [mid, d.z[1]];
     const hinge = i === 0 ? z0 + 0.02 : z1 - 0.02, x = wall.at(...wall.side(hinge, d.y[0] + 0.4))[0] - 0.03;
-    part(b, `${d.name}${suffix}${leaves === 2 ? (i ? '.b' : '.a') : ''}`, [x, d.y[0], hinge], (c) => {
+    const name = `${d.name}${suffix}${leaves === 2 ? (i ? '.b' : '.a') : ''}`, pivot: Vec3 = [x, d.y[0], hinge];
+    // The game turns every door the same way about y. A leaf hinged at its rear edge hangs on a node standing on its head, so that it swings outwards too.
+    const hang = (fn: (c: ModelBuilderApi) => void): void => (i === 0 ? part(b, name, pivot, fn) : void b.at({ x, y: d.y[0], z: hinge, rx: Math.PI }, (n) => part(n, name, [0, 0, 0], (c) => c.at({ rx: -Math.PI }, (e) => e.at(-x, -d.y[0], -hinge, fn)))));
+    hang((c) => {
       const loop = insetLoop(box.pane(z0, z1, d.y[0], d.y[1], 0.03), 0.004);
       const from = d.glassFrom === undefined ? d.y[0] + 0.16 : d.glassFrom, solid = leaves === 1 ? 'paint' : 'black';
       const pane = from === null ? null : box.pane(z0 + 0.06, z1 - 0.06, from, d.y[1] - 0.08, 0.05);

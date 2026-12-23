@@ -139,3 +139,22 @@ export function densify(points: readonly Vec2[], max: number, closed = true): Ve
   if (!closed) out.push(points[n - 1]!);
   return out;
 }
+
+/** Drops the points of a closed loop that lie within `tolerance` of the line between their neighbours. */
+export function thin(loop: readonly Vec2[], tolerance: number): Vec2[] {
+  const reduce = (p: readonly Vec2[]): Vec2[] => {
+    const a = p[0]!, b = p[p.length - 1]!, l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    let far = 0, at = 0;
+    for (let i = 1; i < p.length - 1; i++) {
+      const d = Math.abs((p[i]![0] - a[0]) * (b[1] - a[1]) - (p[i]![1] - a[1]) * (b[0] - a[0])) / l;
+      if (d > far) [far, at] = [d, i];
+    }
+    return far <= tolerance ? [a] : [...reduce(p.slice(0, at + 1)), ...reduce(p.slice(at))];
+  };
+  // Split at the two points that lie furthest apart, so that both halves have a real chord.
+  let k = 1;
+  loop.forEach((q, i) => {
+    if (Math.hypot(q[0] - loop[0]![0], q[1] - loop[0]![1]) > Math.hypot(loop[k]![0] - loop[0]![0], loop[k]![1] - loop[0]![1])) k = i;
+  });
+  return [...reduce(loop.slice(0, k + 1)), ...reduce([...loop.slice(k), loop[0]!])];
+}

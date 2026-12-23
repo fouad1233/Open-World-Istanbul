@@ -161,7 +161,7 @@ function dashboard(b: ModelBuilderApi, p: Panels, plan: CabinPlan, look: CabinLo
       const q = i * m + k;
       idx.push(q, q + 1, q + m + 1, q, q + m + 1, q + m);
     }
-    side.mesh(pos, idx);
+    side.mesh(pos, idx).polygon(cols[n]!);
     // Outer vents.
     side.at({ x: half - 0.13, y: yTop - 0.115, z: zBack + 0.052 }, (d) => vent(d, 0.11, 0.07));
   });

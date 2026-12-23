@@ -49,12 +49,8 @@ export function busCabin(b: ModelBuilderApi, box: BoxBody, plan: BusCabin): void
     b.box(half * 2, 0.02, to - z, { y: y - 0.02, z: (z + to) / 2 });
     if (up > 0.01) b.box(half * 2, up, 0.02, { y, z: to });
   });
-  // Inner side walls below the windows and the ceiling with two light strips.
-  b.mat('plastic', '#c9c8c2').ao(0.75).quad([-half, H - 0.16, -end], [half, H - 0.16, -end], [half, H - 0.16, end], [-half, H - 0.16, end]);
-  b.mirrorX((c) => {
-    c.mat('plastic', '#b9bab7').quad([half, 0.3, -end + 0.5], [half, 0.3, end], [half, 0.98, end], [half, 0.98, -end + 0.5]);
-    c.mat('lamp', '#f4f1e6').ao(1).box(0.12, 0.012, L - 1.6, { x: half * 0.52, y: H - 0.18, skip: 't' });
-  });
+  // Two light strips under the ceiling.
+  b.mirrorX((c) => c.mat('lamp', '#f4f1e6').ao(1).box(0.12, 0.012, L - 1.8, { x: half * 0.52, y: H - 0.19, skip: 't' }));
   const cloth = plan.seat ?? '#27406b', shell = plan.seatShell ?? '#70757b';
   for (const row of plan.rows) {
     const xs = [...(row.left ? [-half + 0.25] : []), ...(row.left === 2 ? [-half + 0.7] : []), ...(row.right ? [half - 0.25] : []), ...(row.right === 2 ? [half - 0.7] : [])];

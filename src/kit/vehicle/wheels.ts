@@ -1,11 +1,12 @@
 /** Tyres, rims, discs and callipers. A wheel is drawn with its axle along +Y (outer face up) and then turned to +X. */
 import type { ModelBuilderApi, Vec3 } from '@contracts';
+import type { BoxBody } from './box.ts';
 import type { CarShape, WheelSize } from './shape.ts';
 import { part } from './doors.ts';
 
-export type RimStyle = 'five' | 'ten' | 'twin' | 'multi' | 'turbine' | 'mesh' | 'star' | 'split' | 'aero' | 'steel' | 'cover' | 'classic' | 'wire' | 'truck' | 'race';
+export type RimStyle = 'five' | 'ten' | 'twin' | 'multi' | 'turbine' | 'mesh' | 'star' | 'split' | 'aero' | 'steel' | 'cover' | 'classic' | 'wire' | 'truck' | 'dish' | 'race';
 
-export const RIM_STYLES: readonly RimStyle[] = ['five', 'ten', 'twin', 'multi', 'turbine', 'mesh', 'star', 'split', 'aero', 'steel', 'cover', 'classic', 'wire', 'truck', 'race'];
+export const RIM_STYLES: readonly RimStyle[] = ['five', 'ten', 'twin', 'multi', 'turbine', 'mesh', 'star', 'split', 'aero', 'steel', 'cover', 'classic', 'wire', 'truck', 'dish', 'race'];
 
 export interface WheelLook {
   rim: RimStyle;
@@ -45,7 +46,7 @@ function wheelFlat(b: ModelBuilderApi, { radius: R, width: w }: WheelSize, look:
   b.mat('metal-painted', shade(color, 0.55)).ao(0.6).lathe([[r - 0.02, h * 0.78], [r - 0.034, -h * 0.6]], { segments: 24, caps: false });
   b.mat('black').ao(0.35).lathe([[r - 0.02, -h * 0.55], [0.03, -h * 0.55]], { segments: 18, caps: false });
   b.ao(1);
-  const solid = ['steel', 'cover', 'aero', 'classic', 'truck'].includes(look.rim);
+  const solid = ['steel', 'cover', 'aero', 'classic', 'truck', 'dish'].includes(look.rim);
   if (!solid) {
     b.mat('steel', '#8f9498').ao(0.75).lathe([[r * 0.78, -h * 0.12], [r * 0.4, -h * 0.12], [r * 0.38, h * 0.06], [0, h * 0.06]], { segments: 24, caps: false });
   }
@@ -159,6 +160,13 @@ const RIMS: Record<RimStyle, (b: ModelBuilderApi, r: number, h: number, color: s
     b.mat('steel').ring(10, r * 0.44, (c) => c.cylinder(0.014, 0.022, { y: h * 0.5, segments: 6 }));
     b.mat('metal-painted', color);
   },
+  dish: (b, r, h, color) => {
+    // Rear wheel of a lorry: the disc lies deep inside.
+    b.lathe([[r, h * 0.7], [r * 0.93, -h * 0.2], [r * 0.8, -h * 0.55], [r * 0.5, -h * 0.4], [r * 0.46, h * 0.1], [r * 0.4, h * 0.5], [r * 0.28, h * 0.62], [0, h * 0.64]], { segments: 28, caps: false });
+    b.mat('black').ring(10, r * 0.66, (c) => c.cylinder(0.024, 0.004, { y: -h * 0.47, segments: 8 }));
+    b.mat('steel').ring(10, r * 0.43, (c) => c.cylinder(0.014, 0.022, { y: h * 0.3, segments: 6 }));
+    b.mat('metal-painted', color);
+  },
   race: (b, r, h) => {
     b.ring(6, 0, (c) => {
       spoke(c, [0.04, h * 0.5, 0], [r, h * 0.86, 0.036], 0.034, 0.018, 0.05);
@@ -196,3 +204,21 @@ export function wheels(b: ModelBuilderApi, s: CarShape, look: WheelLook, rear: P
   }
 }
 
+
+/** f = first axle, r = last, numbers between: the letters in `wheel.fl`, `wheel.2r`, `wheel.rl`. */
+export const axleName = (i: number, count: number): string => (i === 0 ? 'f' : i === count - 1 ? 'r' : String(i + 1));
+
+/** Single or twin wheels on every axle of a box body or lorry; the nodes match `boxWheels`. */
+export function axleWheels(b: ModelBuilderApi, box: BoxBody, look: WheelLook): void {
+  const { axles, wheel: size, twin } = box.shape;
+  axles.forEach((z, i) => wheelPair(b, `wheel.${axleName(i, axles.length)}`, box.tyreX, z, size, look, twin?.[i] === 2));
+}
+
+/** A wheel on each side whose outer walls lie at x; `twin` puts a second tyre behind each. */
+export function wheelPair(b: ModelBuilderApi, name: string, x: number, z: number, size: WheelSize, look: WheelLook, twin = false): void {
+  const w = size.width * (twin ? 2 : 1), mid = x - w / 2;
+  b.mirrorX((c, side) => part(c, `${name}${side > 0 ? 'r' : 'l'}`, [mid, size.radius, z], (n) => n.at(mid, size.radius, z, (m) => {
+    m.at({ x: (w - size.width) / 2 }, (d) => wheel(d, size, twin ? { ...look, rim: 'dish' } : look));
+    if (twin && b.lod < 2) m.at({ x: -size.width / 2 - 0.004, rz: -Math.PI / 2 }, (d) => d.mat('rubber').lathe([[size.radius * 0.6, -size.width * 0.46], [size.radius, -size.width * 0.36], [size.radius, size.width * 0.36], [size.radius * 0.6, size.width * 0.46]], { segments: b.lod === 0 ? 28 : 12, caps: false }));
+  })));
+}

@@ -1,6 +1,6 @@
 /** Sheet metal: the fixed skins with their openings, wheel arches and underside. */
 import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
-import { clamp, densify, lerp, rounded } from './curve.ts';
+import { clamp, densify, lerp, rounded, thin } from './curve.ts';
 import { clipHalf, clipLine, cutRegion, type Region } from './region.ts';
 import type { CarBody, WheelSize } from './shape.ts';
 import type { BodyWall } from './shell.ts';
@@ -315,7 +315,8 @@ export function bodyPanels(b: ModelBuilderApi, p: Panels, openings: readonly Ope
   if (hatch && opens) glassCuts.push(p.hatchGlassLoop());
   // Without a roof only the frame of the windscreen stands.
   const end = plan.open ? p.glassFrontU : G;
-  const cage = cutRegion([[0, 0], [end, 0], [end, glass.vRim], [0, glass.vRim]], glassCuts);
+  const far = b.lod === 2, sheet: Vec2[] = [[0, 0], [end, 0], [end, glass.vRim], [0, glass.vRim]];
+  const cage = far ? sheet : cutRegion(sheet, glassCuts);
 
   b.mirrorX((c) => {
     const [clad, height] = plan.cladding;
@@ -328,19 +329,21 @@ export function bodyPanels(b: ModelBuilderApi, p: Panels, openings: readonly Ope
       c.mat('paint');
       skin(c, wall, flank);
     }
-    skin(c, deck, cutRegion(p.deckOutline(true), near ? [p.bonnetLoop(), p.cowlLoop()] : []));
-    if (plan.rear !== 'bed') skin(c, deck, cutRegion(p.deckOutline(false), opens && !hatch ? [p.bootDeckLoop()] : []));
+    const outline = (front: boolean): Vec2[] => (far ? thin(p.deckOutline(front), 0.012) : p.deckOutline(front));
+    skin(c, deck, cutRegion(outline(true), near ? [p.bonnetLoop(), p.cowlLoop()] : []));
+    if (plan.rear !== 'bed') skin(c, deck, cutRegion(outline(false), opens && !hatch ? [p.bootDeckLoop()] : []));
     skin(c, glass, cage);
     if (plan.open) openCockpit(c, p, cage);
     else {
       c.mat(plan.roof);
-      skin(c, roof, p.roofRim());
+      skin(c, roof, far ? thin(p.roofRim(), 0.012) : p.roofRim());
     }
 
     const [paneMat, paneTint] = near ? CLEAR_GLASS : CLOSED_GLASS;
     c.mat(paneMat, paneTint);
-    const inlay = near ? -0.0045 : 0;
-    for (const pane of [...screens, ...fixedPanes]) skin(c, glass, pane, { offset: inlay, step: 0.16 });
+    // At the horizon the panes are plain shapes laid on the closed shell.
+    const inlay = near ? -0.0045 : far ? 0.012 : 0;
+    for (const pane of [...screens, ...fixedPanes]) skin(c, glass, far ? thin(pane, 0.03) : pane, { offset: inlay, step: 0.16 });
     if (!near) return;
 
     c.mat('black').ao(0.5);
@@ -359,11 +362,22 @@ export function bodyPanels(b: ModelBuilderApi, p: Panels, openings: readonly Ope
       if (!plan.open) holeEdge(c, glass, p.doorGlassLoop(), 0.035, { seal: 0.03, skip: (q, r) => Math.max(q[1], r[1]) < 1e-4 });
       centrePillars(c, p);
     }
-    c.mat('black').ao(1);
-    bead(c, wall, [[u0, wall.vBelt - 0.012], ...wall.lines(0.12).u.filter((u) => u > u0 && u < u1).map((u): Vec2 => [u, wall.vBelt - 0.012]), [u1, wall.vBelt - 0.012]], [[-0.012, -0.004], [-0.009, 0.006], [0.009, 0.006], [0.012, -0.004]], { closed: false });
+    // The seal along the foot of the side glass; the doors carry their own piece.
+    const doorway: Vec2 = loose ? [plan.doors[0]!, plan.doors[plan.doors.length - 1]!] : [99, 99];
+    beltSeal(c, p, -99, doorway[0]);
+    beltSeal(c, p, doorway[1], 99);
   });
   wheelHouses(b, wall, carWells(car), plan.archTrim);
   underside(b, wall, carWells(car));
+}
+
+/** Rubber strip along the foot of the side glass between two z. */
+export function beltSeal(b: ModelBuilderApi, p: Panels, z0: number, z1: number): void {
+  const { wall } = p.car, [u0, u1] = p.sideU, v = wall.vBelt - 0.012;
+  const a = Math.max(u0, wall.side(z0, 9)[0]), c = Math.min(u1, wall.side(z1, 9)[0]);
+  if (c - a < 0.02) return;
+  b.mat('black').ao(1);
+  bead(b, wall, [[a, v], ...wall.lines(0.16).u.filter((u) => u > a + 0.02 && u < c - 0.02).map((u): Vec2 => [u, v]), [c, v]], [[-0.012, -0.004], [-0.009, 0.006], [0.009, 0.006], [0.012, -0.004]], { closed: false });
 }
 
 /** Inner side of the windscreen frame and the padded rim of the cockpit; far away a dark lid replaces the interior. */

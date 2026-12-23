@@ -5,7 +5,7 @@ import { carSeats } from './cabin.ts';
 import { car, carBody, specCabin, type CarSpec } from './car.ts';
 import { lerp } from './curve.ts';
 import type { CarBody, CarShape } from './shape.ts';
-import { WHEEL_NODES, wheelX } from './wheels.ts';
+import { axleName, WHEEL_NODES, wheelX } from './wheels.ts';
 
 export type Drive = 'front' | 'rear' | 'all';
 
@@ -94,8 +94,15 @@ export function boxWheels(box: BoxBody, opts: { steer?: readonly number[]; drive
   })));
 }
 
-/** f = first axle, r = last, numbers between. */
-export const axleName = (i: number, count: number): string => (i === 0 ? 'f' : i === count - 1 ? 'r' : String(i + 1));
+/** One hull along the wall of a box body, open below the kerb height. */
+export function boxColliders(box: BoxBody): ColliderShape[] {
+  const { wall, roof, shape: s } = box, S = wall.plan.length, low = Math.max(0.28, s.sill);
+  const ring = (f: number): Vec3[] => Array.from({ length: 8 }, (_, i) => {
+    const q = wall.at((S * i) / 7, wall.vEdge * f);
+    return [q[0], Math.max(low, q[1]), q[2]];
+  });
+  return [hull([...ring(0), ...ring(0.45), ...ring(1), [0, roof.height(0, 0), -s.length * 0.4], [0, roof.height(0, 0), s.length * 0.4]])];
+}
 
 export interface CarDefOptions {
   drive?: Drive;
