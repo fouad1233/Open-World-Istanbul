@@ -1,0 +1,30 @@
+# lights
+
+Thousands of lamps register; the best 8–32 become real lights, all of them glow. Streets, signs, shops and vehicles call `lights.add`.
+
+```mermaid
+flowchart LR
+  A[lights.add] --> R[lamp.ts<br/>position, colour, switch-on moment]
+  R --> S[selection.ts<br/>score: strength, distance, view<br/>loyalty to lamps already lit] --> P[light-system.ts<br/>pool of SpotLights, fading]
+  N[environment.night] --> S
+  P --> C[three: ClusteredLighting<br/>WebGL2: DynamicLighting] --> M[every material]
+  R --> G[glow.ts<br/>one halo per lamp, one draw call]
+```
+
+| File | Job |
+| --- | --- |
+| `light-system.ts` | the service; a quarter of all lamps is judged per frame, active ones follow their owner every frame |
+| `selection.ts` | score, hysteresis, fading with distance, the best N of a list |
+| `lamp.ts` | the handle: `position`, `color`, `intensity`, `visible`, `remove()` |
+| `glow.ts` | halos up to the horizon, thinned by haze and fog |
+
+## Rules for users
+
+- `intensity` is in candela: street lamp 150–250, shop sign 30–80, headlight 600 with `direction` and `angle`. `range` is where the light ends.
+- `when: 'night'` lamps switch on one after the other at dusk; give the lamp glass an emissive that follows `globals.night`.
+- Moving lamps: change `handle.position` and `handle.direction` in place, nothing else to call.
+- Real lamps throw no shadows.
+
+## Debugging
+
+F3, group *Lights*: real / registered. A lamp that stays dark: too far (`range + 95 m · √(intensity / 100)`), behind the camera, or beaten by `quality.maxLights` better ones; its halo must still be there.

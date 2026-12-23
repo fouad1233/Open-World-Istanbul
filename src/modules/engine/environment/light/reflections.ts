@@ -1,6 +1,6 @@
 import { BackSide, BoxGeometry, CubeCamera, CubeRenderTarget, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Mesh, Node as BaseNode, NodeMaterial, RGBAFormat, Vector3, type Node, type NodeBuilder, type PerspectiveCamera, type Scene, type Texture, type WebGPURenderer } from 'three/webgpu';
 import { atan, cubeTexture, float, Fn, mix, normalize, positionGeometry, positionWorld, renderGroup, smoothstep, texture3D, uniform, uniformArray, varying, vec3, vec4 } from 'three/tsl';
-import { fadeOut } from '../sky/air.ts';
+import { fadeOut, type Air } from '../sky/air.ts';
 import type { Dome } from '../sky/dome.ts';
 import type { Clouds } from '../sky/clouds.ts';
 import type { Harmonics } from './harmonics.ts';
@@ -29,7 +29,7 @@ export class Reflections {
   #face = 6;
   #wait = 0;
 
-  constructor(dome: Dome, clouds: Clouds) {
+  constructor(dome: Dome, clouds: Clouds, air: Air) {
     this.#target = new CubeRenderTarget(SIZE, { type: HalfFloatType, format: RGBAFormat, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, depthBuffer: false });
     this.#target.texture.name = 'environment / reflections';
     const material = new NodeMaterial();
@@ -52,7 +52,7 @@ export class Reflections {
     this.#mesh = new Mesh(new BoxGeometry(2, 2, 2), material);
     this.#mesh.frustumCulled = false;
     this.#camera = new CubeCamera(0.1, 10, this.#target);
-    this.node = new SkyEnvironmentNode(this.#target, this.#coefficients as unknown as SkyEnvironmentNode['coefficients'], this.#tint) as unknown as Node;
+    this.node = new SkyEnvironmentNode(this.#target, this.#coefficients as unknown as SkyEnvironmentNode['coefficients'], this.#tint, air.flash) as unknown as Node;
   }
 
   attach(scene: Scene): void {
@@ -111,12 +111,14 @@ class SkyEnvironmentNode extends BaseNode {
   readonly target: CubeRenderTarget;
   readonly coefficients: { element(i: number): Node<'vec3'> };
   readonly tint: Node<'vec3'>;
+  readonly flash: Node<'vec3'>;
 
-  constructor(target: CubeRenderTarget, coefficients: SkyEnvironmentNode['coefficients'], tint: unknown) {
+  constructor(target: CubeRenderTarget, coefficients: SkyEnvironmentNode['coefficients'], tint: unknown, flash: unknown) {
     super('vec3');
     this.target = target;
     this.coefficients = coefficients;
     this.tint = tint as Node<'vec3'>;
+    this.flash = flash as Node<'vec3'>;
   }
 
   override setup(builder: NodeBuilder): Node {
@@ -128,13 +130,15 @@ class SkyEnvironmentNode extends BaseNode {
     if ((roughness as { isConstNode?: boolean }).isConstNode) return matt as unknown as Node;
     const lod = roughness.sqrt().mul(Math.log2(SIZE) - 1.5);
     const mirror = cubeTexture(this.target.texture, direction).level(lod).rgb.mul(this.tint);
-    return mix(mirror, matt, smoothstep(0.45, 0.95, roughness)) as unknown as Node;
+    return mix(mirror.add(this.flash.mul(0.7)), matt, smoothstep(0.45, 0.95, roughness)) as unknown as Node;
   }
 
   #matt(n: Node<'vec3'>): Node<'vec3'> {
     const v = (i: number): Node<'vec3'> => this.coefficients.element(i);
+    // A lightning flash comes from the whole sky.
+    const flash = this.flash.mul(n.y.mul(0.35).add(0.65)).mul(Math.PI);
     return v(0).mul(0.886227).add(v(1).mul(n.y).add(v(2).mul(n.z)).add(v(3).mul(n.x)).mul(1.023328))
       .add(v(4).mul(n.x.mul(n.y)).add(v(5).mul(n.y.mul(n.z))).add(v(7).mul(n.x.mul(n.z))).mul(0.858086))
-      .add(v(6).mul(n.z.mul(n.z).mul(0.743125).sub(0.247708))).add(v(8).mul(n.x.mul(n.x).sub(n.y.mul(n.y)).mul(0.429043))).max(0).div(Math.PI);
+      .add(v(6).mul(n.z.mul(n.z).mul(0.743125).sub(0.247708))).add(v(8).mul(n.x.mul(n.x).sub(n.y.mul(n.y)).mul(0.429043))).max(0).add(flash).div(Math.PI);
   }
 }

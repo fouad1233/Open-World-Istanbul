@@ -27,7 +27,10 @@ function wetGround(base: string): MeshStandardNodeMaterial {
 }
 
 function build(scene: Scene): void {
-  const ground = new Mesh(new PlaneGeometry(90000, 90000).rotateX(-Math.PI / 2), wetGround('#6d6c68'));
+  // Small faces near by, huge ones far away: positions inside a single huge triangle are metres off.
+  const plain90 = new PlaneGeometry(2, 2, 72, 72).rotateX(-Math.PI / 2), at = plain90.getAttribute('position');
+  for (let i = 0; i < at.count; i++) at.setXYZ(i, 45000 * Math.sign(at.getX(i)) * Math.abs(at.getX(i)) ** 3.2, 0, 45000 * Math.sign(at.getZ(i)) * Math.abs(at.getZ(i)) ** 3.2);
+  const ground = new Mesh(plain90, wetGround('#6d6c68'));
   ground.receiveShadow = true;
   scene.add(ground);
   const plain = (c: string, roughness = 0.9, metalness = 0): MeshStandardNodeMaterial => new MeshStandardNodeMaterial({ color: c, roughness, metalness });

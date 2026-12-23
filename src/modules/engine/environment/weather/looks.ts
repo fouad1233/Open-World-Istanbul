@@ -40,11 +40,11 @@ export const LOOKS: Record<WeatherId, WeatherLook> = {
   clear: FAIR,
   'few-clouds': { ...FAIR, cover: 0.47, cloudDepth: 1300, cirrus: 0.5, haze: 9e-5, wind: 5 },
   overcast: { ...FAIR, cover: 0.97, blanket: 0.8, cloudBase: 1100, cloudDepth: 900, cirrus: 0, overcast: 0.93, haze: 1.1e-4, mist: 5e-5, wind: 6, gust: 0.35 },
-  rain: { ...FAIR, cover: 1, blanket: 0.9, cloudBase: 800, cloudDepth: 1100, cirrus: 0, overcast: 0.98, greyness: 0.72, haze: 1.1e-4, mist: 4.2e-4, mistHeight: 1200, wind: 8, gust: 0.45, rain: 0.65 },
-  storm: { ...FAIR, cover: 1, blanket: 0.55, cloudBase: 700, cloudDepth: 2200, cirrus: 0, overcast: 1, greyness: 0.42, haze: 1.1e-4, mist: 6.5e-4, mistHeight: 1000, wind: 15, windTo: 205, gust: 0.9, rain: 1, strikes: 7 },
+  rain: { ...FAIR, cover: 1, blanket: 0.9, cloudBase: 800, cloudDepth: 1100, cirrus: 0, overcast: 0.98, greyness: 0.72, haze: 1.1e-4, mist: 4.2e-4, mistHeight: 380, wind: 8, gust: 0.45, rain: 0.65 },
+  storm: { ...FAIR, cover: 1, blanket: 0.55, cloudBase: 700, cloudDepth: 2200, cirrus: 0, overcast: 1, greyness: 0.42, haze: 1.1e-4, mist: 6e-4, mistHeight: 330, wind: 15, windTo: 205, gust: 0.9, rain: 1, strikes: 7 },
   // Sea fog lies in the strait; bridges, towers and minarets stick out of it.
   fog: { ...FAIR, cover: 0.3, cirrus: 0.35, overcast: 0.45, haze: 1.6e-4, mist: 0.013, mistHeight: 55, wind: 1.2, gust: 0.1 },
-  snow: { ...FAIR, cover: 1, blanket: 0.95, cloudBase: 700, cloudDepth: 900, cirrus: 0, overcast: 0.97, greyness: 1.05, haze: 1e-4, mist: 1.1e-3, mistHeight: 900, wind: 6, gust: 0.5, snow: 0.8 },
+  snow: { ...FAIR, cover: 1, blanket: 0.95, cloudBase: 700, cloudDepth: 900, cirrus: 0, overcast: 0.97, greyness: 1.05, haze: 1e-4, mist: 1.1e-3, mistHeight: 420, wind: 6, gust: 0.5, snow: 0.8 },
   lodos: { ...FAIR, cover: 0.4, cloudBase: 1800, cloudDepth: 700, cirrus: 0.95, haze: 5.5e-5, wind: 19, windTo: 20, gust: 0.8 },
 };
 

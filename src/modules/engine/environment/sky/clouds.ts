@@ -274,6 +274,14 @@ export class Clouds {
         const extinction = mix(0.03, 0.012, this.#blanket).toVar();
         // Several rounds of scattering, each one weaker, wider and deeper (Wrenninge).
         const p0 = phase(cosKey, 0.75).mul(0.45).add(phase(cosKey, 0.2).mul(0.55)).toVar(), p1 = phase(cosKey, 0.35).toVar(), p2 = phase(cosKey, 0.12).toVar();
+        // A closed sky is lit from above and has no edges, only thicker and thinner parts.
+        const bottom = direction.xz.mul(near).sub(this.#drift.xz).toVar();
+        const wide = texture3D(this.noise, vec3(bottom.x.div(17000), float(0.55), bottom.y.div(12500))).level(float(0)).a;
+        const rolls = texture3D(this.noise, vec3(bottom.x.div(6100), this.#drift.y.add(0.23), bottom.y.div(4300))).level(float(0)).r;
+        const relief = smoothstep(0.3, 0.74, wide.mul(0.62).add(rolls.mul(0.38))).toVar();
+        const grey = this.grey.mul(relief.mul(0.62).add(0.66)).mul(phase(cosKey, 0.5).add(0.94)).toVar();
+        // Below a closed sky nothing is lit by the sun directly.
+        const closed = this.#blanket.oneMinus().pow(2.5).oneMinus().toVar();
         Loop(steps, () => {
           const height = heightAt(direction.y, t);
           const share = height.sub(this.#base).div(this.#depth).clamp(0, 1).toVar();
@@ -293,10 +301,9 @@ export class Clouds {
             const powder = float(1).sub(exp(density.mul(-6)).mul(0.45));
             const ambient = mix(this.bottomLight, this.topLight, share.mul(0.75).add(0.12)).mul(density.mul(0.55).oneMinus());
             const source = this.keyColor.mul(sun).mul(powder).mul(2.6).add(ambient);
-            const grey = this.grey.mul(density.mul(-0.55).add(1.22));
             const passed = exp(density.mul(extinction).mul(step).negate()).toVar();
             const w = through.mul(passed.oneMinus()).toVar();
-            light.addAssign(mix(source, grey, this.#blanket).mul(w));
+            light.addAssign(mix(source, grey, closed).mul(w));
             depthSum.addAssign(t.mul(w));
             weight.addAssign(w);
             through.mulAssign(passed);

@@ -10,6 +10,11 @@ describe('lamp selection', () => {
     expect(lampScore(lamp(-20, { intensity: 400 }), eye, 1)).toBeGreaterThan(lampScore(lamp(-20), eye, 1));
   });
 
+  it('lets a weak lamp in the room beat street lamps outside', () => {
+    const bedside: Candidate = { ...lamp(-2), position: { x: 1, y: 1, z: -2 }, intensity: 1, range: 4 };
+    expect(lampScore(bedside, eye, 1)).toBeGreaterThan(lampScore(lamp(-45), eye, 1));
+  });
+
   it('ignores what cannot be seen', () => {
     expect(lampScore(lamp(60), eye, 1)).toBe(0);
     expect(lampScore(lamp(-900), eye, 1)).toBe(0);

@@ -4,8 +4,8 @@ import { fadeOut, hazePhaseNode, sharedUniform, type Air } from './air.ts';
 import type { Clouds } from './clouds.ts';
 
 /** Sun and moon are drawn a little larger than life; the eye remembers them that way. */
-const SUN_RADIUS = 0.0062;
-const MOON_RADIUS = 0.0078;
+const SUN_RADIUS = 0.0085;
+const MOON_RADIUS = 0.0095;
 
 /** The visible sky: air, moon, sun, clouds and mist, drawn on the far plane behind everything else. */
 export class Dome {

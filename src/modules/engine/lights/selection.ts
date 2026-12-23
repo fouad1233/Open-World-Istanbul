@@ -33,7 +33,9 @@ export function lampScore(lamp: Candidate, eye: Eye, night: number): number {
   const ahead = x * eye.dx + y * eye.dy + z * eye.dz;
   if (ahead < -lamp.range) return 0;
   const facing = ahead > 0 ? 1 : 1 + ahead / (lamp.range + 1e-3);
-  return (burning * lamp.intensity * (0.25 + 0.75 * facing) * (lamp.slot >= 0 ? LOYALTY : 1)) / (d2 + 36);
+  // The range stands for the size of the lit patch: a weak bedside lamp in the room beats a street lamp far outside.
+  const size = lamp.range * 0.3;
+  return (burning * lamp.intensity * (0.25 + 0.75 * facing) * (lamp.slot >= 0 ? LOYALTY : 1)) / (d2 + size * size + 0.5);
 }
 
 export function lampReach(lamp: { intensity: number; range: number }): number {

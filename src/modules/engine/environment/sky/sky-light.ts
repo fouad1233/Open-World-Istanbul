@@ -13,9 +13,9 @@ const REFERENCE = 0.032;
 const MAX_EXPOSURE = 14000;
 
 const MOON_COLOR = [0.62, 0.78, 1.08] as const;
-const NIGHT_SKY = [0.0042, 0.0072, 0.0165] as const;
+const NIGHT_SKY = [0.0024, 0.0045, 0.0112] as const;
 /** Street lamps of a city of sixteen million on the haze above it. */
-const CITY_GLOW = [0.062, 0.041, 0.0255] as const;
+const CITY_GLOW = [0.056, 0.0355, 0.0205] as const;
 const GROUND = [0.15, 0.142, 0.13] as const;
 
 const DIRECTIONS = Array.from({ length: 64 }, (_, i) => {
@@ -86,7 +86,7 @@ export class SkyLight {
     const lamps = night * (1 + look.cover * 0.5 + clamp(look.haze * 3000, 0, 0.6));
     const nightColor = [0, 0, 0], cityGlow = [0, 0, 0];
     for (let i = 0; i < 3; i++) {
-      nightColor[i] = NIGHT_SKY[i]! * night + MOON_COLOR[i]! * 0.012 * moonlight;
+      nightColor[i] = NIGHT_SKY[i]! * night + MOON_COLOR[i]! * 0.0055 * moonlight;
       cityGlow[i] = CITY_GLOW[i]! * lamps;
       // Everything the sun sends down, spread evenly by the clouds; at night the lamps light them from below.
       const down = this.#power * (direct[i]! * Math.max(0, sun.y) + Math.PI * bright * [0.86, 1, 1.12][i]!);
@@ -110,8 +110,9 @@ export class SkyLight {
     const sunLight = t.map((x) => x * power * open);
     const moonLight = MOON_COLOR.map((x) => x * 0.34 * this.moonlit * open);
     set(c.key, (i) => (sun.y > -0.055 ? sunLight[i]! : moonLight[i]!));
-    const disc = Math.min(90, 60 / Math.max(0.12, Math.max(...sunLight)));
-    set(c.sunDisc, (i) => t[i]! * power * disc * (1 - look.overcast));
+    // By day the disc is only glare; near the horizon it is a red ball that one can look at.
+    const strongest = Math.max(...t, 1e-9), disc = 7 + 75 * smoothstep(0.05, 0.3, sun.y);
+    set(c.sunDisc, (i) => (t[i]! / strongest) * disc * smoothstep(-0.03, 0, sun.y) * (1 - look.overcast));
 
     const moonFar = MOON_COLOR.map((x) => x * 0.34 * smoothstep(-0.07, -0.16, sun.y) * smoothstep(-0.02, 0.15, moon.y) * sky.moonLit);
     air.transmittance(look.cloudBase + look.cloudDepth * 0.6, sun.y, look.haze, t);

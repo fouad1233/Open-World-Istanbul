@@ -2,6 +2,7 @@ import { Vector2, Vector3, type Node } from 'three/webgpu';
 import { vec4 } from 'three/tsl';
 import type { EnvironmentService, GameContext, RenderService, WeatherId } from '@contracts';
 import { globals } from '@kit/render/globals.ts';
+import { Effects } from './effects/effects.ts';
 import { Harmonics } from './light/harmonics.ts';
 import { Reflections } from './light/reflections.ts';
 import { SunLight } from './light/sun-light.ts';
@@ -41,6 +42,7 @@ export class EnvironmentSystem implements EnvironmentService {
   readonly #stars: Stars;
   readonly #reflections: Reflections;
   readonly #sun: SunLight;
+  readonly #effects: Effects;
   readonly #off: Array<() => void> = [];
   readonly #drift = new Vector2();
   readonly #slope = new Vector2();
@@ -49,6 +51,8 @@ export class EnvironmentSystem implements EnvironmentService {
   #day = 0;
   #date = { ...START };
   #startDays = 0;
+  /** Milliseconds of the first game day at midnight. */
+  #start = 0;
   #seconds = 0;
   #gust = 0;
   #lastHour = -1;
@@ -68,9 +72,11 @@ export class EnvironmentSystem implements EnvironmentService {
     this.#clouds = new Clouds(CLOUD_MAP[quality.level], CLOUD_STEPS[quality.level]);
     this.#dome = new Dome(this.#air, this.#clouds, renderer.reversedDepthBuffer);
     this.#stars = new Stars(this.#air, this.#clouds, this.#dome, renderer.reversedDepthBuffer, ctx.rng('stars'));
-    this.#reflections = new Reflections(this.#dome, this.#clouds);
+    this.#reflections = new Reflections(this.#dome, this.#clouds, this.#air);
     this.#sun = new SunLight(scene, camera, (p) => this.#clouds.shadow(p) as Node<'float'>);
     this.#sun.configure(quality, ctx.settings.get('shadows'));
+
+    this.#effects = new Effects(ctx, scene, this.#air, quality.level);
 
     scene.background = null;
     scene.fog = null;
@@ -234,6 +240,7 @@ export class EnvironmentSystem implements EnvironmentService {
 
   /** Pictures that other pictures need: clouds and reflections. Runs after the camera has moved. */
   paint(dt: number): void {
+    this.#effects.update(dt, this.#weather.look, this.wind, this.#render.camera);
     const { renderer, camera } = this.#render, { look } = this.#weather, key = this.#light.keyDirection;
     this.#slope.set(key.x / key.y, key.z / key.y);
     this.#centre.set(camera.position.x, camera.position.z);
@@ -281,8 +288,6 @@ export class EnvironmentSystem implements EnvironmentService {
     this.#start = Date.UTC(year, month - 1, day);
   }
 
-  #start = 0;
-
   #dateOf(day: number): void {
     const d = new Date(this.#start + day * 86400000);
     this.#date = { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };
@@ -299,6 +304,7 @@ export class EnvironmentSystem implements EnvironmentService {
       debug.slider(group, 'time of day', { min: 0, max: 24, get: () => this.#hours, set: (v) => this.setTime(v) }),
       debug.slider(group, 'game minutes per second', { min: 0, max: 20, get: () => this.timeScale, set: (v) => (this.timeScale = v) }),
       debug.toggle(group, 'automatic weather', { get: () => this.autoWeather, set: (v) => (this.autoWeather = v) }),
+      debug.action(group, 'lightning', () => this.#effects.strike(this.#weather.look, this.#render.camera)),
       ...(['clear', 'few-clouds', 'overcast', 'rain', 'storm', 'fog', 'snow', 'lodos'] as const).map((id) => debug.action(group, `weather: ${id}`, () => this.setWeather(id, 6))),
     );
   }
@@ -308,6 +314,7 @@ export class EnvironmentSystem implements EnvironmentService {
     const { scene } = this.#render;
     (scene as typeof scene & { fogNode: Node | null; environmentNode: Node | null }).fogNode = null;
     (scene as typeof scene & { environmentNode: Node | null }).environmentNode = null;
+    this.#effects.dispose();
     this.#sun.dispose();
     this.#stars.dispose();
     this.#dome.dispose();
