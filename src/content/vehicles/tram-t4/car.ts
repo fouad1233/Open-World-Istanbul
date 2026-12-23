@@ -83,7 +83,7 @@ export function halfUnit(collector: boolean): CarKind {
     kind: collector ? 'powered' : 'plain', length: CAR, pivots: [BOGIES[0]!, BOGIES[1]!], doors: carDoors(spec),
     draw: (b, names) => {
       railCar(b, names, spec);
-      b.at({ z: H + GAP / 4 }, (m) => {
+      if (b.lod < 2) b.at({ z: H + GAP / 4 }, (m) => {
         bellows(m, { w: 2.2, h: 2.5, l: GAP / 2 + 0.04, y: FLOOR - 0.2, ribs: 3 });
         passage(m, { w: 1.4, h: 2, l: GAP / 2 + 0.02, y: FLOOR });
       });
