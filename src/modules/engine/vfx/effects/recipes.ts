@@ -97,7 +97,7 @@ export const BURSTS: Record<VfxId, Recipe> = {
   splash: {
     reach: 350,
     layers: [
-      { style: 'splash', count: 9, life: [0.45, 0.85], size: [0.8, 1.35], speed: [1.6, 3.4], spread: 0.3, radius: 0.3, flat: true },
+      { style: 'splash', count: 13, life: [0.5, 0.95], size: [0.8, 1.35], speed: [1.6, 3.4], spread: 0.3, radius: 0.3, flat: true },
       { style: 'drops', count: 9, life: [0.6, 1.05], size: [0.6, 1.1], speed: [2.4, 4.8], spread: 0.35, radius: 0.2, flat: true },
       { style: 'drop', count: 46, life: [1.4, 1.9], size: [0.5, 1.5], speed: [2, 6.2], spread: 0.36, radius: 0.25, flat: true },
       { style: 'haze', count: 7, life: [0.9, 1.9], size: [0.5, 0.9], speed: [0.7, 2], spread: 0.6, radius: 0.35, above: 0.2 },
@@ -128,7 +128,8 @@ export const BURSTS: Record<VfxId, Recipe> = {
   muzzle: {
     reach: 300, glow: { color: '#ffc273', intensity: 55, range: 10, seconds: 0.06, flicker: 0, above: 0 },
     layers: [
-      { style: 'muzzle', count: 1, life: [0.045, 0.06], size: [0.45, 0.62], speed: [0, 0], spread: 0 },
+      { style: 'jet', count: 2, life: [0.04, 0.055], size: [0.7, 1.1], speed: [18, 34], spread: 0.03 },
+      { style: 'muzzle', count: 1, life: [0.04, 0.055], size: [0.3, 0.45], speed: [0, 0], spread: 0 },
       { style: 'flash', count: 1, life: [0.05, 0.05], size: [0.24, 0.3], speed: [2, 3], spread: 0 },
       { style: 'spark', count: 6, life: [0.05, 0.16], size: [0.4, 0.8], speed: [8, 22], spread: 0.14 },
       { style: 'gunsmoke', count: 4, life: [0.4, 1], size: [0.7, 1.1], speed: [1, 4.5], spread: 0.12, delay: [0.01, 0.05] },

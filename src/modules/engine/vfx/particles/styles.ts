@@ -67,12 +67,12 @@ export const STYLES = {
   smoke: { ...SMOKE, drag: 0.7, gravity: -0.75, turbulence: 0.5, size: [0.5, 3], fade: [0.1, 0.3], opacity: 0.55, color: ['#8d8b88', '#a3a29f'] },
   engine: { ...SMOKE, drag: 1.1, gravity: -1.9, turbulence: 0.25, size: [0.24, 1.7], fade: [0.08, 0.25], opacity: 0.62, color: ['#ffffff', '#ffffff'] },
   exhaust: { ...VEIL, drag: 2.6, gravity: -0.35, turbulence: 0.12, size: [0.09, 0.75], fade: [0.05, 0.1], opacity: 0.4, soft: 0.2, color: ['#c9ccd0', '#dfe2e5'] },
-  dust: { ...SMOKE, drag: 1.7, gravity: 0.12, turbulence: 0.3, size: [0.35, 2], fade: [0.08, 0.15], opacity: 0.42, color: ['#b39f81', '#c3b397'] },
+  dust: { ...SMOKE, drag: 1.7, gravity: 0.12, turbulence: 0.3, size: [0.35, 2], fade: [0.08, 0.15], opacity: 0.42, color: ['#aa9c86', '#b9ae9c'] },
   tire: { ...SMOKE, drag: 1.5, gravity: -0.22, turbulence: 0.35, size: [0.35, 2.5], fade: [0.07, 0.12], opacity: 0.5, soft: 0.4, color: ['#d8dadd', '#eceef0'] },
   steam: { ...VEIL, drag: 1.4, gravity: -0.8, turbulence: 0.22, size: [0.14, 0.95], fade: [0.18, 0.25], opacity: 0.6, soft: 0.25, erode: 0.75, churn: 0.12, color: ['#f4f7fa', '#f4f7fa'] },
   haze: { ...VEIL, drag: 0.9, gravity: 0.5, turbulence: 0.2, wind: 0.8, size: [0.5, 2.2], fade: [0.08, 0.12], opacity: 0.4, color: ['#eef4f7', '#eef4f7'] },
-  splash: { ...SMOKE, sprite: [CELL.splash, CELL.splashCount], drag: 0.6, gravity: 9, wind: 0.05, size: [0.45, 1.5], growth: 0.45, spin: 0, fade: [0.02, 0.35], opacity: 0.85, erode: 0.7, churn: 0, soft: 0.1, upright: true, color: ['#e4eef2', '#f2f7f9'] },
-  drops: { ...SMOKE, sprite: [CELL.droplets, 1], drag: 0.35, gravity: 9.4, wind: 0.1, size: [0.5, 1.6], spin: 0.8, fade: [0.02, 0.4], opacity: 0.8, erode: 0.3, churn: 0, soft: 0.1, color: ['#e4eef2', '#eef5f8'] },
+  splash: { ...SMOKE, sprite: [CELL.splash, CELL.splashCount], drag: 0.6, gravity: 9, wind: 0.05, size: [0.8, 2.3], growth: 0.45, spin: 0, fade: [0.02, 0.45], opacity: 1, erode: 0.35, churn: 0, soft: 0.1, upright: true, color: ['#e4eef2', '#f2f7f9'] },
+  drops: { ...SMOKE, sprite: [CELL.droplets, 1], drag: 0.35, gravity: 9.4, wind: 0.1, size: [0.5, 1.6], spin: 0.8, fade: [0.02, 0.5], opacity: 1, erode: 0.1, churn: 0, soft: 0.1, color: ['#e4eef2', '#eef5f8'] },
   bloodmist: { ...VEIL, drag: 5, gravity: 2.5, turbulence: 0.04, size: [0.09, 0.42], fade: [0.02, 0.1], opacity: 0.55, soft: 0.15, color: ['#5e0d0c', '#6d1614'] },
   gunsmoke: { ...VEIL, drag: 5, gravity: -0.5, turbulence: 0.08, size: [0.06, 0.6], fade: [0.03, 0.05], opacity: 0.3, soft: 0.2, color: ['#c4c6c9', '#d5d7da'] },
 
@@ -83,7 +83,9 @@ export const STYLES = {
   soot: { ...SMOKE, drag: 0.9, gravity: -2.1, turbulence: 0.4, size: [0.45, 2.3], fade: [0.22, 0.3], opacity: 0.42, color: ['#2a2826', '#5d5a57'] },
   muzzle: { pool: 'soft', sprite: [CELL.muzzle, 1], drag: 0, gravity: 0, size: [0.7, 1], growth: 0.4, spin: 0, fade: [0, 0.4], opacity: 1, body: 0, color: ['#ffd9a0', '#ff8a3a'], glow: 20, cooling: 0.8, soft: 0.1 },
 
-  spark: { pool: 'streak', sprite: [CELL.streak, 1], drag: 0.9, gravity: 9.8, size: [0.022, 0.012], fade: [0, 0.55], opacity: 1, body: 0, color: ['#ffd890', '#ff7a26'], glow: 26, cooling: 1.1, fire: true, ground: 0.42, exposure: 0.028, twinkle: 0.25 },
+  /** Tongue of fire at a barrel. */
+  jet: { pool: 'streak', sprite: [CELL.streak, 1], drag: 0.02, gravity: 0, size: [0.13, 0.17], fade: [0, 0.4], opacity: 1, body: 0, color: ['#ffe2ae', '#ff9a4a'], glow: 24, cooling: 0.5, exposure: 0.012 },
+  spark: { pool: 'streak', sprite: [CELL.streak, 1], drag: 0.9, gravity: 9.8, size: [0.026, 0.014], fade: [0, 0.6], opacity: 1, body: 0, color: ['#ffd890', '#ff7a26'], glow: 34, cooling: 1.1, fire: true, ground: 0.42, exposure: 0.028, twinkle: 0.25 },
   ember: { pool: 'streak', sprite: [CELL.dot, 1], drag: 1, gravity: -1.3, wind: 0.7, turbulence: 0.7, size: [0.035, 0.018], fade: [0.03, 0.6], opacity: 1, body: 0, color: ['#ffb050', '#ff5a18'], glow: 14, cooling: 0.8, fire: true, exposure: 0.02, twinkle: 0.6 },
   comet: { pool: 'streak', sprite: [CELL.dot, 1], drag: 0.35, gravity: 9.8, size: [0.6, 0.25], fade: [0, 0.5], opacity: 1, body: 0, color: ['#ffd9a0', '#ff7a30'], glow: 16, cooling: 1, fire: true, exposure: 0.04, twinkle: 0.4 },
   drop: { ...WATER, drag: 0.25, gravity: 9.8, wind: 0.05, size: [0.05, 0.035], fade: [0, 0.8], opacity: 0.8, exposure: 0.02 },
@@ -95,7 +97,7 @@ export const STYLES = {
   crackle: { pool: 'streak', sprite: [CELL.star, 1], drag: 1.3, gravity: 3, wind: 0.6, size: [2.2, 1.2], fade: [0.02, 0.4], opacity: 1, body: 0, color: ['#ffffff', '#fff0d0'], glow: 16, cooling: 0.4, exposure: 0.02, twinkle: 1 },
   firefly: { pool: 'streak', sprite: [CELL.dot, 1], drag: 0.2, gravity: 0, wind: 0.05, turbulence: 0.9, size: [0.05, 0.05], fade: [0.35, 0.55], opacity: 1, body: 0, color: ['#c9ff5e', '#a8f03c'], glow: 5, cooling: 0, exposure: 0.02, twinkle: 0 },
 
-  rubble: { ...SOLID, sprite: [CELL.rubble, 1], drag: 0.25, gravity: 9.8, size: [1, 1], spin: 9, thickness: 0.7, color: ['#7b746b', '#7b746b'], ground: 0.32, roughness: 0.95 },
+  rubble: { ...SOLID, sprite: [CELL.rubble, 1], drag: 0.25, gravity: 9.8, size: [1, 1], spin: 9, thickness: 0.7, color: ['#b3a99c', '#9c958b'], ground: 0.32, roughness: 0.95 },
   wreck: { ...SOLID, sprite: [CELL.rubble, 1], drag: 0.25, gravity: 9.8, size: [1, 1], spin: 13, thickness: 0.18, color: ['#2b2a2a', '#1d1b1a'], ground: 0.3, roughness: 0.6, glow: 3.5, cooling: 5, fire: true },
   shard: { ...SOLID, sprite: [CELL.shard, 1], drag: 0.3, gravity: 9.8, size: [1, 1], spin: 15, thickness: 0.06, color: ['#cfe3dc', '#cfe3dc'], ground: 0.22, roughness: 0.06 },
   leaf: { ...SOLID, sprite: [CELL.leaf, CELL.leafCount], drag: 3.2, gravity: 3.4, wind: 0.85, turbulence: 0.7, size: [0.13, 0.13], spin: 3.4, thickness: 0.02, fade: [0.02, 0.92], color: ['#a9702c', '#8a5a24'], ground: 'rest', roughness: 0.8 },

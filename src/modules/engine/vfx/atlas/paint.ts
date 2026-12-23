@@ -171,23 +171,23 @@ const glow: Painter = (x, y, out) => {
 
 const muzzle: Painter = (x, y, out) => {
   const r = Math.hypot(x, y), a = Math.atan2(y, x);
-  const rays = 0.34 + 0.6 * Math.abs(Math.cos(a * 2.5 + noise(a, 0.5, 220) * 0.9)) ** 5;
+  const rays = 0.3 + (0.42 + 0.35 * noise(Math.cos(a) * 2, Math.sin(a) * 2, 222)) * Math.abs(Math.cos(a * 2.5 + noise(Math.cos(a) * 2, Math.sin(a) * 2, 220) * 1.6)) ** 3;
   const f = smoothstep(rays, rays * 0.05, r) * (0.8 + fbm(x * 5, y * 5, 230, 3) * 0.7);
   out[0] = clamp(f, 0, 1);
   out[1] = smoothstep(0.42, 0, r);
 };
 
-/** Hot line: thin core, faint halo. x runs from the tail (-1) to the head (+1). */
+/** Hot line. x runs from the tail (-1) to the head (+1). It fills its cell: on the screen it is often only two pixels wide. */
 const streak: Painter = (x, y, out) => {
-  const along = smoothstep(-0.95, 0.75, x) * smoothstep(0.98, 0.82, x), w = 0.1 + 0.16 * along;
-  out[0] = along * (Math.exp(-((y / w) ** 2)) + 0.16 * Math.exp(-((y / 0.42) ** 2)));
-  out[1] = along * Math.exp(-((y / (w * 0.6)) ** 2));
+  const along = smoothstep(-0.98, 0.7, x) * smoothstep(1, 0.8, x), w = 0.3 + 0.35 * along;
+  out[0] = along * Math.exp(-((y / w) ** 2));
+  out[1] = along * Math.exp(-((y / (w * 0.75)) ** 2));
 };
 
 const dot: Painter = (x, y, out) => {
   const r = Math.hypot(x, y);
-  out[1] = smoothstep(0.24, 0.12, r);
-  out[0] = clamp(out[1] + 0.32 * Math.exp(-r * r * 9) * smoothstep(1, 0.6, r), 0, 1);
+  out[1] = smoothstep(0.75, 0.3, r);
+  out[0] = clamp(out[1] + 0.3 * smoothstep(1, 0.4, r), 0, 1);
 };
 
 const drop: Painter = (x, y, out) => {

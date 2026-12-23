@@ -36,7 +36,8 @@ export function chunkMaterial(shading: Shading): MeshStandardNodeMaterial {
     const tilted = vec3(lying.x.mul(ct).sub(lying.y.mul(st)), lying.x.mul(st).add(lying.y.mul(ct)), lying.z).toConst();
     const turned = vec3(tilted.x.mul(cy).add(tilted.z.mul(sy)), tilted.y, tilted.z.mul(cy).sub(tilted.x.mul(sy)));
 
-    place.assign(vec4(corner.xy.add(0.5), floor(random.w.mul(form.y).min(form.y.sub(0.5))).add(form.x), extra.w));
+    // The border of a cell is empty; stones must not get holes from it.
+    place.assign(vec4(corner.xy.mul(flat.select(float(1), 0.8)).add(0.5), floor(random.w.mul(form.y).min(form.y.sub(0.5))).add(form.x), extra.w));
     const shade = more.y.mul(0.5).add(0.75);
     look.assign(vec4(mix(from.xyz, to.xyz, more.z).mul(shade).mul(unpackColor(p.color)), p.opacity));
     glow.assign(fireColor(p.share.oneMinus().max(0).pow(light.y)).mul(light.x).mul(to.w));
