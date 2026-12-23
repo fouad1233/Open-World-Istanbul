@@ -211,11 +211,10 @@ export function boot(b: ModelBuilderApi, p: Panels, openings: readonly Opening[]
     });
     extra?.(n);
   });
-  b.at({}, (c) => {
-    const floor = plan.bootSill - 0.12, z1 = car.tailAt(plan.bootSill) - 0.24, z0 = front + (hatch ? -0.55 : 0);
-    c.mat('carpet', '#242425').ao(0.35).box(plan.bootWidth * 1.75, 0.02, z1 - z0, { y: floor, z: (z0 + z1) / 2 });
-    if (!hatch) c.box(plan.bootWidth * 2, deck.height(0, front) - floor - 0.05, 0.02, { y: floor, z: z0 });
-  });
+  // Behind a tailgate the cabin floor goes on to the end.
+  if (hatch) return;
+  const floor = plan.bootSill - 0.12, z1 = car.tailAt(plan.bootSill) - 0.24;
+  b.mat('carpet', '#242425').ao(0.35).box(plan.bootWidth * 1.75, 0.02, z1 - front, { y: floor, z: (front + z1) / 2 }).box(plan.bootWidth * 2, deck.height(0, front) - floor - 0.05, 0.02, { y: floor, z: front });
 }
 
 const onEdge = (p: Panels, [x, z]: Vec2): boolean => Math.abs(p.car.wall.rim(p.car.wall.rear(x, 9)[0])[2] - z) < 0.008;

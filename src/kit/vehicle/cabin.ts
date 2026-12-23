@@ -70,7 +70,7 @@ export function cabin(b: ModelBuilderApi, p: Panels, plan: CabinPlan, look: Cabi
   const { car } = p, s = car.shape, first = plan.rows[0]!;
   const style = look.style ?? 'modern', dash = look.dash ?? '#2b2c2e', seat = look.seat ?? '#3b3d42';
   const floor = car.wall.span(car.wall.side(0, 0.3)[0])[0] + 0.1;
-  const front = s.cabin.cowl + 0.1, back = Math.max(...plan.rows.map((r) => r.z)) + 0.42;
+  const van = p.plan.rear === 'hatch', front = s.cabin.cowl + 0.1, back = van ? car.tailAt(0.8) - 0.1 : Math.max(...plan.rows.map((r) => r.z)) + 0.42;
   const half = s.width / 2 - 0.12;
 
   b.mat('carpet', look.carpet ?? '#26272a').ao(0.55);
@@ -78,7 +78,7 @@ export function cabin(b: ModelBuilderApi, p: Panels, plan: CabinPlan, look: Cabi
   // Bulkhead, bench step and tunnel.
   b.box(half * 2, 0.45, 0.03, { y: floor, z: front + 0.05 });
   b.box(0.2, 0.09, back - front - 0.1, { y: floor + 0.01, z: (front + back) / 2, bevel: 0.04 });
-  b.at({ y: floor, z: back }, (c) => c.box(half * 2, plan.rows[plan.rows.length - 1]!.y - floor + 0.1, 0.02));
+  if (!van) b.at({ y: floor, z: back }, (c) => c.box(half * 2, plan.rows[plan.rows.length - 1]!.y - floor + 0.1, 0.02));
   if (!p.plan.open) lining(b, p, look.lining ?? '#b3afa5');
   dashboard(b, p, plan, look, style, dash);
   steeringWheel(b, p, plan, look.wheelStyle ?? 'three');
@@ -103,14 +103,14 @@ function lining(b: ModelBuilderApi, p: Panels, color: string): void {
     c.mat('fabric', color).ao(0.75);
     skin(c, car.roof, p.roofRim(), { offset: -0.035, inside: true, step: 0.3 });
     c.mat('plastic', color).ao(0.68);
-    skin(c, g, [[0, g.vEdge * 0.94], [g.plan.length, g.vEdge * 0.94], [g.plan.length, g.vRim], [0, g.vRim]], { offset: -0.03, inside: true, step: 0.25 });
+    skin(c, g, [[0, g.vEdge * 0.94], [g.plan.length, g.vEdge * 0.94], [g.plan.length, g.vRim], [0, g.vRim]], { offset: (_, v) => (v > g.vEdge ? -0.012 : -0.03), inside: true, step: 0.25 });
     skin(c, g, [[p.screenU, 0], [p.glassFrontU, 0], [p.glassFrontU, g.vEdge], [p.screenU, g.vEdge]], { offset: -0.03, inside: true, step: 0.25 });
     if (p.plan.rear === 'hatch') {
       // Panels behind the last door and boxes over the rear wheels.
       const { wall } = car, last = p.plan.doors[p.plan.doors.length - 1] ?? 0, u0 = wall.side(last + 0.03, 0.8)[0], u1 = Math.min(p.sideU[1], wall.plan.side[1]);
       skin(c, wall, [[u0, wall.vEdge * 0.18], [u1, wall.vEdge * 0.18], [u1, wall.vBelt], [u0, wall.vBelt]], { offset: -0.055, inside: true, step: 0.4 });
       const { z, r, R, inner } = carWells(car)[1], wide = car.shape.width / 2 - 0.05 - inner;
-      c.box(wide, r + R + 0.02, R * 2 + 0.06, { x: inner - 0.01 + wide / 2, z, skip: 'rb' });
+      c.box(wide, R + r - 0.36, R * 2 + 0.06, { x: inner - 0.01 + wide / 2, y: 0.38, z, skip: 'rb' });
     }
     const end = g.side(p.plan.glassEnd[0], 0)[0], top = g.side(p.plan.glassEnd[1], 9)[0];
     if (end < p.backlightU) skin(c, g, [[end - 0.02, 0], [p.backlightU, 0], [p.backlightU, g.vEdge], [Math.min(top, p.backlightU - 0.05), g.vEdge]], { offset: -0.035, inside: true, step: 0.25 });

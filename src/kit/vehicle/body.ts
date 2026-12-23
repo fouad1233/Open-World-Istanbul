@@ -454,7 +454,7 @@ export function wheelHouses(b: ModelBuilderApi, wall: BodyWall, wells: readonly 
       const lip = archAt(wall, well, 0, 24);
       if (width > 0) {
         c.mat(material).ao(1);
-        bead(c, wall, lip, [[-width, -0.004], [-width, 0.008], [-width * 0.5, 0.016], [-0.004, 0.014], [0.002, 0.004], [0.002, -0.03]], { closed: false, partOfLoop: true });
+        bead(c, wall, lip, [[-width, -0.004], [-width * 0.94, 0.009], [-width * 0.45, 0.015], [0.002, 0.004], [0.002, -0.03]], { closed: false, partOfLoop: true });
       } else {
         c.mat('paint').ao(0.75);
         bead(c, wall, lip, [[-0.022, 0], [-0.012, 0.0035], [-0.002, 0.003], [0.002, -0.002], [0.002, -0.028]], { closed: false, partOfLoop: true });

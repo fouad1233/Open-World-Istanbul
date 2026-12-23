@@ -64,7 +64,7 @@ export function pod(b: ModelBuilderApi, rings: readonly PodRing[], opts: PodOpti
 export function cushion(b: ModelBuilderApi, w: number, h: number, d: number, soft = 0.03): void {
   const r = Math.min(soft, w / 3, h / 3, d / 3);
   const inner = (at: number, k: number): PodRing => ({ at, w: w - 2 * r * k, h: d - 2 * r * k, n: 6 });
-  pod(b, [inner(0, 1), inner(r * 0.7, 0.12), inner(h - r * 0.7, 0.12), inner(h, 1)], { axis: 'y', segments: 12 });
+  pod(b, [inner(0, 1), inner(r * 0.7, 0.12), inner(h - r * 0.7, 0.12), inner(h, 1)], { axis: 'y', segments: 8 });
 }
 
 /** Shape drawn in the side view (z, y) and given a width: plates, fairings, dashboards. Bevelled edges soften it. */
