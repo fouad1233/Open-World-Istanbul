@@ -1,0 +1,20 @@
+import { describe, expect, it } from 'vitest';
+import { cascadeSplits, sliceSphere } from './cascade-math.ts';
+
+describe('cascades', () => {
+  it('cuts the view into growing slices that end at the shadow distance', () => {
+    const s = cascadeSplits(4, 400);
+    expect(s[3]).toBeCloseTo(400);
+    for (let i = 1; i < 4; i++) expect(s[i]! - s[i - 1]!).toBeGreaterThan(i > 1 ? s[i - 1]! - s[i - 2]! : 0);
+  });
+
+  it('the sphere holds all eight corners of the slice', () => {
+    for (const [near, far] of [[0.1, 20], [20, 80], [80, 300]] as const) {
+      const fov = 1.1, aspect = 1.78, { centre, radius } = sliceSphere(near, far, fov, aspect);
+      for (const d of [near, far]) {
+        const y = d * Math.tan(fov / 2), x = y * aspect;
+        expect(Math.hypot(x, y, d - centre)).toBeLessThanOrEqual(radius + 1e-6);
+      }
+    }
+  });
+});

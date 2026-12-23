@@ -1,0 +1,12 @@
+{
+  "id": "environment",
+  "layer": "engine",
+  "title": { "tr": "Gökyüzü ve hava", "en": "Sky and weather" },
+  "summary": "Sun, moon, stars, clouds, haze, light and shadows of Istanbul for every hour and weather; clock and weather cycle.",
+  "provides": ["environment"],
+  "requires": ["render"],
+  "optional": ["jobs"],
+  "emits": ["env:hour", "env:weather"],
+  "listens": ["render:quality", "settings:changed"],
+  "order": 5
+}

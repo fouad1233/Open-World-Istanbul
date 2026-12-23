@@ -21,6 +21,8 @@ const HAZE_TINT = [0.94, 1, 1.05] as const;
 /** A little more red absorption than in the literature: with only three colours twilight would turn purple instead of blue. */
 const OZONE = [1.15e-6, 1.75e-6, 0.09e-6] as const;
 
+const VIVID = 1.22;
+
 const STEPS = 20;
 const DEPTH_H = 32, DEPTH_MU = 64;
 const MS_H = 8, MS_MU = 24, MS_DIRS = 18, MS_STEPS = 10, MS_MU_MIN = -0.35;
@@ -132,6 +134,8 @@ export class Atmosphere {
     for (let i = 0; i < SKY_W; i++) {
       const o = (j * SKY_W + i) * 4;
       if (open > 1e-9) this.#scatter(y, 1 - (2 * i) / (SKY_W - 1), p.sunY, p.haze, p.altitude, out);
+      vivid(out, 0);
+      vivid(out, 3);
       for (let c = 0; c < 3; c++) {
         this.base[o + c] = out[c]! * open + p.overcastColor[c]! * grey + p.nightColor[c]! + p.cityGlow[c]! * city;
         this.glow[o + c] = out[c + 3]! * open;
@@ -268,6 +272,12 @@ export class Atmosphere {
     const t = this.#multi, a = m.a + c, b = a + MS_MU * 3;
     return (t[a]! * (1 - m.fx) + t[a + 3]! * m.fx) * (1 - m.fz) + (t[b]! * (1 - m.fx) + t[b + 3]! * m.fx) * m.fz;
   }
+}
+
+/** Three colours instead of a full spectrum lose some of the purity of a real sky; this gives it back. */
+function vivid(v: Float64Array, at: number): void {
+  const grey = v[at]! * 0.25 + v[at + 1]! * 0.6 + v[at + 2]! * 0.15;
+  for (let c = at; c < at + 3; c++) v[c] = Math.max(0, grey + (v[c]! - grey) * VIVID);
 }
 
 function ozone(height: number): number {
