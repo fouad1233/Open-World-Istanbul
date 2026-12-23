@@ -90,7 +90,7 @@ export default {
     b.mat('marble-grey', '#3a3a3c');
     for (let i = 0; i < 8; i++) for (let j = 0; j < 12; j++) {
       const x = W + 0.33 + i * 0.65, z = N + 0.3 + j * 0.65, r = 0.12;
-      b.quad([x - r, 0.002, z], [x, 0.002, z + r], [x + r, 0.002, z], [x, 0.002, z - r]);
+      b.quad([x - r, 0.007, z], [x, 0.007, z + r], [x + r, 0.007, z], [x, 0.007, z - r]);
     }
     CHAIRS.forEach((z, i) => {
       b.at({ x: W + 0.02, z, ry: WEST }, (c) => station(c, i !== 1));
@@ -98,7 +98,7 @@ export default {
       b.light([W + 0.75, 1.95, z], { color: '#ffe6c2', intensity: 3.2, range: 4.5, when: 'always' });
     });
     // Hair on the floor around the busy chair, and the broom.
-    for (let i = 0; i < 70; i++) b.mat('black', i % 3 ? '#2a1f18' : '#5a4534').box(b.random(0.01, 0.04), 0.003, 0.006, { x: CX + b.random(-0.6, 0.75), y: 0.003, z: CHAIRS[1]! + b.random(-0.6, 0.6), ry: b.random(0, 3) });
+    for (let i = 0; i < 70; i++) b.mat('black', i % 3 ? '#2a1f18' : '#5a4534').box(b.random(0.01, 0.04), 0.003, 0.006, { x: CX + b.random(-0.6, 0.75), y: 0.006, z: CHAIRS[1]! + b.random(-0.6, 0.6), ry: b.random(0, 3) });
     b.at({ x: 0.9, z: S - 0.2, rx: 0.13 }, (c) => c.mat('wood-light').cylinder(0.013, 1.3, { y: 0.12, segments: 7 }).mat('canvas-awning', '#c9a56a').box(0.3, 0.14, 0.05, { taper: [0.75, 0.6] }));
     // Sheet over the lap of the customer in the second chair is worn by him; clean ones lie on the shelf.
     b.at(-0.7, 0, S - 0.02, (c) => {

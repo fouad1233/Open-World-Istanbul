@@ -49,7 +49,7 @@ export default {
     b.mat('marble-grey', '#5f7466');
     for (let i = 0; i < 9; i++) for (let j = 0; j < 10; j++) {
       const x = W + 0.42 + i * 0.87, z = N + 0.42 + j * 0.88, r = 0.17;
-      b.quad([x - r, 0.002, z], [x, 0.002, z + r], [x + r, 0.002, z], [x, 0.002, z - r]);
+      b.quad([x - r, 0.007, z], [x, 0.007, z + r], [x + r, 0.007, z], [x, 0.007, z - r]);
     }
     for (const [x, z, turn, treat] of TABLES) b.at({ x, z, ry: turn }, (c) => cafeTable(c, treat));
     b.at({ x: 0.75, z: 2.0 }, (c) => glassCounter(c, 2.8, 'sweets'));
@@ -58,7 +58,7 @@ export default {
     // Till between counter and wall.
     b.at(2.62, 0, 2.0, (c) => {
       c.mat('marble', '#efe7da').box(0.9, 1.04, 0.62, { bevel: 0.008 }).mat('gold').box(0.904, 0.02, 0.624, { y: 0.95 });
-      c.at({ y: 1.04, z: 0.02 }, (k) => k.mat('brass').box(0.4, 0.16, 0.36, { bevel: 0.02 }).at({ y: 0.16, z: 0.08 }, (t) => t.box(0.38, 0.2, 0.18, { bevel: 0.03 }).mat('white').box(0.3, 0.07, 0.004, { y: 0.1, z: -0.091 })).mat('black').box(0.05, 0.035, 0.002, { x: -0.06, y: 0.275, z: -0.014 }).box(0.05, 0.035, 0.002, { x: 0.03, y: 0.275, z: -0.014 }));
+      c.at({ y: 1.04, z: 0.02 }, (k) => k.mat('brass').box(0.4, 0.16, 0.36, { bevel: 0.02 }).at({ y: 0.16, z: 0.08 }, (t) => t.box(0.38, 0.2, 0.18, { bevel: 0.03 }).mat('white').box(0.3, 0.07, 0.004, { y: 0.1, z: -0.091 })).mat('black').box(0.05, 0.035, 0.007, { x: -0.06, y: 0.275, z: -0.014 }).box(0.05, 0.035, 0.007, { x: 0.03, y: 0.275, z: -0.014 }));
       for (let i = 0; i < 15; i++) c.mat('white').cylinder(0.011, 0.014, { x: -0.12 + (i % 5) * 0.06, y: 1.2, z: -0.12 + Math.floor(i / 5) * 0.04, segments: 8 });
       c.collideBox(0.9, 1.1, 0.62);
     });
