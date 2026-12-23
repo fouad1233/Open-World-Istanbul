@@ -20,6 +20,7 @@ _INSIDE = {
     ("amenity", "hospital"): ("hospital", 200), ("amenity", "university"): ("university", 200), ("amenity", "police"): ("public", 60), ("amenity", "townhall"): ("public", 100),
     ("amenity", "courthouse"): ("public", 100), ("amenity", "library"): ("public", 100), ("tourism", "museum"): ("public", 100), ("amenity", "fire_station"): ("public", 100),
     ("amenity", "theatre"): ("public", 200), ("railway", "station"): ("train_station", 150),
+    ("amenity", "ferry_terminal"): ("transportation", 40), ("amenity", "bus_station"): ("transportation", 100),
 }
 _CROWD = 3
 

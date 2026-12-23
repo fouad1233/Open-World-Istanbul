@@ -79,7 +79,7 @@ _NAMES = [(re.compile(p, re.I), k) for p, k in (
     (r"\b(türbesi|medresesi|hamamı|çeşmesi|sebili|sarnıcı|kasrı|köşkü|sarayı)\b", "historic"), (r"\b(okulu|ilkokulu|ortaokulu|lisesi|koleji|anaokulu|kreş)\b", "school"),
     (r"\b(fakültesi|üniversitesi|enstitüsü|yüksekokulu)\b", "university"), (r"\b(hastanesi|tıp merkezi|sağlık ocağı|aile sağlığı)\b", "hospital"),
     (r"\b(otel|oteli|hotel|pansiyon)\b", "hotel"), (r"\b(plaza|iş merkezi|iş hanı|business)\b", "office"), (r"\b(avm|alışveriş|çarşısı|hanı|pasajı)\b", "commercial"),
-    (r"\b(fabrikası|sanayi|atölyesi)\b", "industrial"), (r"\b(belediyesi|müdürlüğü|karakolu|kaymakamlığı|kütüphanesi|müzesi|kültür merkezi|muhtarlığı)\b", "public"),
+    (r"\b(iskelesi|vapur iskelesi|terminali|otogarı|deniz otobüsü)\b", "transportation"), (r"\b(fabrikası|sanayi|atölyesi)\b", "industrial"), (r"\b(belediyesi|müdürlüğü|karakolu|kaymakamlığı|kütüphanesi|müzesi|kültür merkezi|muhtarlığı)\b", "public"),
     (r"\b(apartmanı|apartman|apt\.?|sitesi|konutları|evleri|rezidans|residence)\b", "apartments"),
 )]
 WORSHIP = frozenset(KIND[k] for k in ("mosque", "church", "synagogue"))

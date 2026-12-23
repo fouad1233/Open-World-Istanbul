@@ -4,6 +4,8 @@ Step 4: clean footprints, edge flags, heights, facts and places, one pickle per 
     buildings.py                              the whole world
     buildings.py --window 41.017,28.971,600   only the tiles around a point (lat, lon, metres), for experiments, into `buildings-window/`
 
+    buildings.py --score                      hides known heights, estimates them and prints the error; writes nothing
+
 Numbers and pictures of the result: `python -m owi_geo.bld_report`.
 
 A tile file is a dict with two lists, positions in world metres (x east, z south):
@@ -11,7 +13,8 @@ A tile file is a dict with two lists, positions in world metres (x east, z south
     buildings   sorted by `osm`; a building belongs to the tile of its centroid
         osm             u32 id, bit 31 = relation; pieces of one object follow each other
         rings           [(n, 2) float64], outer first, not closed, outer counter-clockwise with north up, on the 1/64 m grid
-        edges           [(n,) uint8] per ring: 1 street, 2 party, 4 door, 8 shops; edge i runs from vertex i to the next
+        edges           [(n,) uint8] per ring: 1 street, 2 party, 4 door, 8 shops; edge i runs from vertex i to the next.
+                        Towers over 45 m have `street` on every open wall: they have no back
         door            (x, z) of the middle of the door edge: take `yDoor` from the ground here
         height, levels  from the map, 0 = unknown
         estimate        metres to the wall top, always set; equal to `height` where that is known
@@ -38,6 +41,7 @@ from owi_geo import bld_heights as heights
 from owi_geo.bld_context import from_context
 from owi_geo.bld_hoods import assign, neighbourhoods
 from owi_geo.bld_places import Fronts, is_trade, places, public_name
+from owi_geo.bld_score import hold_out
 from owi_geo.bld_source import entrances_and_addresses
 from owi_geo.config import CACHE, TILE, TX0, TX1, TZ0, TZ1, X0, X1, Z0, Z1, load, save, to_local
 
@@ -86,7 +90,7 @@ def within(records: list[dict], centre: tuple[float, float], radius: float, x, z
     return [r for r in records if (x(r) - centre[0]) ** 2 + (z(r) - centre[1]) ** 2 < radius**2]
 
 
-def compile_buildings(window: tuple[float, float, float] | None, processes: int) -> None:
+def compile_buildings(window: tuple[float, float, float] | None, processes: int, score: bool) -> None:
     clock, log = Clock(), Counter()
     records, roads, areas, pois = load("buildings"), load("roads"), load("areas"), load("pois")
     if window:
@@ -160,6 +164,9 @@ def compile_buildings(window: tuple[float, float, float] | None, processes: int)
     front = edges.best_front(e, contacts, net, count)
     setting = heights.Setting(records, polys, kind, centre, np.bincount(e.building, covered * e.length) / np.bincount(e.building, e.length), front, areas, trade)
     clock("setting of every building")
+    if score:
+        hold_out(setting, mapped, np.array([h["municipality"] for h in hoods])[hood])
+        return
     estimate = heights.estimate(setting, mapped, np.array([number(b["id"]) * 32 + b["n"] for b in records]), log)
     party = edges.party_edges(e, touch, estimate, mapped[:, 2])
     clock("heights")
@@ -170,6 +177,7 @@ def compile_buildings(window: tuple[float, float, float] | None, processes: int)
     flags = np.zeros(n, np.uint8)
     flags[contacts["edge"]] |= edges.STREET
     flags[contacts["edge"][shops]] |= edges.SHOPS
+    flags[e.outer & (estimate[e.building] >= edges.TOWER) & (e.length > 1.0)] |= edges.STREET
     clock("shops and doors")
 
     found_places = places(pois, {b["id"]: i for i, b in enumerate(records)}, Fronts(e, party, contacts, door), polys, tree, see_through, net, log)
@@ -245,5 +253,6 @@ if __name__ == "__main__":
     args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     args.add_argument("--window", help="lat,lon,radius in metres")
     args.add_argument("--processes", type=int, default=2)
+    args.add_argument("--score", action="store_true")
     a = args.parse_args()
-    compile_buildings(tuple(float(v) for v in a.window.split(",")) if a.window else None, a.processes)
+    compile_buildings(tuple(float(v) for v in a.window.split(",")) if a.window else None, a.processes, a.score)

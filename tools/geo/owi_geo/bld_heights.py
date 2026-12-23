@@ -18,7 +18,8 @@ from .bld_facts import FLOOR_M, KIND, KINDS, WORSHIP
 from .config import CACHE, X0, X1, Z0, Z1, to_lonlat
 
 CELL = 16.0
-_TOWER = re.compile(r"\b(kule|kulesi|kuleleri|tower|towers|plaza|residence|rezidans|gökdelen)\b", re.I)
+# Names that promise height, with the median floors of the tagged buildings called so (footprint over 350 m2).
+_PROUD = [(re.compile(rf"\b({words})\b", re.I), floors) for words, floors in (("tower|towers|gökdelen", 28), ("residence|rezidans", 18), ("kule|kulesi|kuleleri", 18), ("plaza", 8))]
 _BLOCK = re.compile(r"\b([a-z]\s?-?\d*|\d+)\.?\s*blok\b|\bblok\b", re.I)
 _LAND = ("residential", "commercial", "industrial", "retail", "military", "construction", "forest", "grass")
 _GROUPS = {
@@ -98,8 +99,8 @@ class Setting:
             f[hit[value[a] == v]] = 1
             columns[f"on {v}"] = f
         names = [r["name"] or "" for r in records]
-        columns["named tower"] = np.array([bool(_TOWER.search(s)) for s in names], float)
-        self.named_tower = columns["named tower"] > 0
+        self.promised = np.array([next((f for p, f in _PROUD if p.search(s)), 0) for s in names], float)
+        columns["proud name"] = self.promised
         columns["named block"] = np.array([bool(_BLOCK.search(s)) for s in names], float)
         columns["has a name"] = np.array([bool(s) for s in names], float)
         for g, members in _GROUPS.items():
@@ -109,7 +110,7 @@ class Setting:
 
 
 NEIGHBOUR_NAMES = ["floors near", "floors near, same size", "floors 500 m", "floors 2 km", "evidence", "nearest known", "surveyed share"]
-PLAIN_TRUST = 0.25
+PLAIN_TRUST = 0.8
 
 
 class Known:
@@ -215,15 +216,23 @@ def _by_use(s: Setting, floors: np.ndarray) -> np.ndarray:
     return out
 
 
-VARIETY = 0.16
+# With this much dice, neighbours of one size differ as often as they do in the surveyed quarters.
+VARIETY = 0.21
+# The model learns logarithms, so its guess is the middle and not the mean; `--score` finds it 5 % low everywhere.
+LIFT = 1.05
+
+
+def known_floors(s: Setting, mapped: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """-> (floors of every building, 0 = unknown, the buildings one may learn from)."""
+    floors = np.clip(np.where(mapped[:, 1] > 0, mapped[:, 1], mapped[:, 0] / FLOOR_M), 0, 70)
+    odd = np.isin(s.kind, [KIND[k] for k in ("roof", "tower", "construction", "greenhouse", "stadium")] + list(WORSHIP))
+    return floors, np.flatnonzero((floors >= 0.8) & ~odd)
 
 
 def estimate(s: Setting, mapped: np.ndarray, ids: np.ndarray, log) -> np.ndarray:
     """Metres to the wall top for every building. `mapped` holds (height, floors, bottom, roof) from the map, 0 = unknown."""
     height, levels = mapped[:, 0], mapped[:, 1]
-    floors = np.clip(np.where(levels > 0, levels, height / FLOOR_M), 0, 70)
-    odd = np.isin(s.kind, [KIND[k] for k in ("roof", "tower", "construction", "greenhouse", "stadium", *("mosque", "church", "synagogue"))])
-    use = np.flatnonzero((floors >= 0.8) & ~odd)
+    floors, use = known_floors(s, mapped)
     ask = np.flatnonzero(floors == 0)
     if len(use) >= 200:
         known = Known(s, np.maximum(floors, 1), use)
@@ -231,8 +240,9 @@ def estimate(s: Setting, mapped: np.ndarray, ids: np.ndarray, log) -> np.ndarray
     else:
         guess = np.full(len(ask), 4.0)
     # The best guess is an average and averages are flat; real neighbours differ by a floor. The dice put that back.
-    guess = guess * np.exp(VARIETY * _dice(ids[ask]))
-    guess = np.where(s.named_tower[ask] & (s.area[ask] > 350), np.maximum(guess, 12), guess)
+    promised = np.where((s.area[ask] > 350) & (s.kind[ask] != KIND["historic"]), s.promised[ask], 0)
+    guess = np.where(promised > 0, guess**0.3 * np.maximum(promised, 1) ** 0.7, guess)
+    guess = LIFT * guess * np.exp(np.where(promised > 0, 1.6, 1) * VARIETY * _dice(ids[ask]))
     area, width = s.area[ask], s.width[ask]
     limit = np.select([area < 28, area < 45, area < 70, area < 120], [1, 3, 5, 8], 40)
     guess = np.minimum(guess, np.minimum(limit, np.maximum(width * 1.3, 1)))

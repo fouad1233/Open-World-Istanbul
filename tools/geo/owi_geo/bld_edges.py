@@ -16,6 +16,8 @@ from .bld_source import fold
 from .roads import carriageway, road_class
 
 STREET, PARTY, DOOR, SHOPS = 1, 2, 4, 8
+# From this height on a building has no back: all its open walls count as main facades.
+TOWER = 45.0
 
 TOUCH = 0.35
 SIGHT = 18.0
@@ -24,7 +26,7 @@ RAY_START = 0.4
 # class -> (how much a facade wants to face it, how far away it still counts)
 _ROADS = {
     "motorway": (0.15, 18), "trunk": (0.35, 18), "primary": (1.0, 18), "secondary": (1.0, 18), "tertiary": (1.0, 18), "residential": (1.0, 18), "living": (1.0, 18),
-    "service": (0.6, 12), "pedestrian": (1.1, 18), "footway": (0.5, 6), "steps": (0.6, 6), "cycleway": (0.2, 6), "track": (0.4, 8), "busway": (0.3, 12), "square": (1.0, 18),
+    "service": (0.6, 12), "pedestrian": (1.1, 18), "footway": (0.5, 9), "steps": (0.6, 8), "cycleway": (0.2, 6), "track": (0.4, 8), "busway": (0.3, 12), "square": (1.0, 18),
 }
 _CLASSES = list(_ROADS)
 _WANT = np.array([_ROADS[c][0] for c in _CLASSES])
@@ -82,10 +84,14 @@ def touching(e: Edges, polys: np.ndarray, chunk: slice, tree: shapely.STRtree) -
 
 
 def party_edges(e: Edges, contacts, top: np.ndarray, bottom: np.ndarray) -> np.ndarray:
-    """Blind walls: at least half covered by neighbours that are not much lower and stand on the ground."""
+    """
+    Blind walls: at least half covered by neighbours that also reach along more than half of the wall's height. A
+    shed in front of a house does not count, nor does the lower segment of a tower for the one that stands on it.
+    """
     i, b, share = contacts
     own = e.building[i]
-    s = (top[b] >= 0.55 * top[own]) & (bottom[b] < 0.5 * top[own])
+    beside = np.minimum(top[b], top[own]) - np.maximum(bottom[b], bottom[own])
+    s = beside >= 0.55 * (top[own] - bottom[own])
     return np.bincount(i[s], share[s], len(e.xy)) >= 0.5
 
 
