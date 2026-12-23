@@ -36,10 +36,10 @@ export function buildBench(scene: Scene, ctx: GameContext): void {
     parent.add(m);
     return m;
   };
-  const ground = new Mesh(new PlaneGeometry(4000, 4000).rotateX(-Math.PI / 2), new MeshStandardNodeMaterial({ color: '#8a8880', roughness: 0.95 }));
+  const ground = new Mesh(new PlaneGeometry(4000, 4000, 80, 80).rotateX(-Math.PI / 2), new MeshStandardNodeMaterial({ color: '#8a8880', roughness: 0.95 }));
   ground.receiveShadow = true;
   root.add(ground);
-  const road = new Mesh(new PlaneGeometry(12, 1200).rotateX(-Math.PI / 2), new MeshStandardNodeMaterial({ color: '#4c4c4d', roughness: 0.85 }));
+  const road = new Mesh(new PlaneGeometry(12, 1200, 1, 60).rotateX(-Math.PI / 2), new MeshStandardNodeMaterial({ color: '#4c4c4d', roughness: 0.85 }));
   road.position.y = 0.02;
   road.receiveShadow = true;
   root.add(road);

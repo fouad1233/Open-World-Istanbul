@@ -46,6 +46,10 @@ export class PostChain {
     }
     if (temporal) {
       const node = traa(light, this.scenePass.getTextureNode('depth') as TextureNode, this.scenePass.getTextureNode('velocity') as TextureNode, camera);
+      // three.js trusts the old picture at every silhouette, which leaves traces of moving objects there. Old and new depth decide
+      // everywhere instead; the closest of 3 × 3 texels makes that safe against the jitter. 0.00006 is 1.5 m at 50 m.
+      node.edgeDepthDiff = 2;
+      node.depthThreshold = 0.00006;
       this.#owned.push(node);
       light = node as unknown as Node<'vec4'>;
     }
