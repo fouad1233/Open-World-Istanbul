@@ -1,5 +1,6 @@
 import type { GameContext, GameModule, LocalText, Unsubscribe } from '@contracts';
 import type { LoadingOptions, LoadingService } from '@contracts/ext/loading.ts';
+import '@contracts/ext/render.ts';
 import '@contracts/ext/ui.ts';
 import './loading.css';
 import { Progress, Settled, withoutPercent } from './progress.ts';
@@ -92,6 +93,8 @@ class Loading implements LoadingService {
   #cityBusy(): boolean {
     const { services } = this.#ctx;
     const world = services.tryGet('world'), jobs = services.tryGet('jobs'), at = services.tryGet('player')?.position;
+    // Shaders are built in the background; what still lacks one is not in the picture.
+    if (services.tryGet('render')?.busy) return true;
     if (!world) return false;
     // The far city may still arrive in the background; what counts is the street around the player.
     return at ? !world.isReady(at.x, at.z, 180) : (jobs?.pending.worker ?? 0) + (jobs?.pending.main ?? 0) > 0;

@@ -1,4 +1,5 @@
 import type { VehicleKind } from '@contracts';
+import '@contracts/ext/render.ts';
 import type { Kernel } from '@core';
 
 /** What the camera should show: `at=lat,lon&heading=&pitch=&height=&time=&weather=&fov=&radius=`, angles in degrees. */
@@ -75,6 +76,10 @@ async function show(kernel: Kernel, wish: Wish, again = false): Promise<object> 
   const loaded = performance.now();
   // Drawing starts here: shaders compile, exposure and antialiasing come to rest.
   draw();
+  // Things without a finished shader are left out of the picture.
+  const patience = performance.now() + 90000;
+  await frames(1);
+  while (render.busy && performance.now() < patience) await frames(1);
   await frames(num('settle', params.get('quality') === 'low' ? 3 : 5));
 
   const failed = [...kernel.reports.values()].filter((r) => r.state === 'failed').map((r) => `${r.id}: ${r.reason}`);

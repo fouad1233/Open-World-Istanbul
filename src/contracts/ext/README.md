@@ -33,6 +33,7 @@ declare module '../jobs.ts' {
 
 | File | Service | Provided by | Used for |
 | --- | --- | --- | --- |
+| `render.ts` | `render.compiling`, `render.busy`: shaders still being built |
 | `spots.ts` | `spots` | `interaction` | seats, bins, cash machines, fishing places: announce, find, reserve |
 | `dialog.ts` | `dialog` | `interaction` | questions with answers on the screen |
 | `world-items.ts` | `worldItems` | `litter` | things that lie around and can be picked up |

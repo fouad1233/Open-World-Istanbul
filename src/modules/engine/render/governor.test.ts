@@ -61,13 +61,16 @@ describe('Governor', () => {
     expect(r.changes).toBeLessThan(12);
   });
 
-  it('climbs to a better preset only with proof of room, never beyond the limit', () => {
-    const g = new Governor('medium', 'high');
-    play(g, { gpu: { low: 1, medium: 3, high: 5, ultra: 9 }, cpu: 4, timestamps: true }, 60);
-    expect(g.level).toBe('high');
+  it('recommends a better preset for the next start, only with proof of room and never beyond the limit', () => {
+    const fast = { gpu: { low: 1, medium: 3, high: 5, ultra: 9 }, cpu: 4 };
+    const g = new Governor('medium', 'high'), r = play(g, { ...fast, timestamps: true }, 60);
+    expect([g.level, g.better, r.changes]).toEqual(['medium', 'high', 1]);
     const blind = new Governor('medium', 'high');
-    play(blind, { gpu: { low: 1, medium: 3, high: 5, ultra: 9 }, cpu: 4 }, 60);
-    expect(blind.level).toBe('medium');
+    play(blind, fast, 60);
+    expect(blind.better).toBeUndefined();
+    const top = new Governor('high', 'high');
+    play(top, { ...fast, timestamps: true }, 60);
+    expect(top.better).toBeUndefined();
   });
 
   it('ignores a hidden tab', () => {
