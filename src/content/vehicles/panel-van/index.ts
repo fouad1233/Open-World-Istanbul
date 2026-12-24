@@ -15,7 +15,7 @@ function slidingDoor(b: ModelBuilderApi, p: Panels): void {
   if (b.lod === 2) return;
   const { wall } = p.car, z0 = p.plan.doors[1]! + 0.05, z1 = z0 + 0.72;
   seam(b, wall, ([[z0, 1.6], [z0, 0.46], [z1, 0.46], [z1, 1.6], [z0, 1.6]] as Vec2[]).map(([z, y]) => wall.side(z, y)));
-  sideStrip(b, p, z1 + 0.01, 1.9, 1.0, 'black', 0.028, 0.006);
+  sideStrip(b, p, z1 + 0.01, 1.9, 1.0, 'plastic#1d1e20', 0.028, 0.006);
   onSurface(b, wall, ...wall.side(z1 - 0.1, 0.95), (c) => c.mat('black').box(0.13, 0.04, 0.02, { y: -0.02, bevel: 0.006 }));
 }
 

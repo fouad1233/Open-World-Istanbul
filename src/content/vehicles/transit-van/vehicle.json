@@ -1,0 +1,16 @@
+{
+  "id": "transit-van",
+  "make": "Fordan",
+  "model": "Kervan",
+  "kind": "car",
+  "class": "van",
+  "description": {
+    "tr": "Ev taşımaktan toptancıya mal götürmeye her işe koşar. İçinde ayakta durulur, dar sokakta herkes size küfreder.",
+    "en": "Moves house, feeds the wholesalers, does it all. You can stand up inside, and in a narrow street everybody swears at you."
+  },
+  "price": 1850000,
+  "traffic": 0.45,
+  "colors": ["#f1f0eb", "#f1f0eb", "#c3c7cb", "#1f4e8c", "#a3231c"],
+  "dimensions": { "length": 5.53, "width": 2.06, "height": 2.72 },
+  "tags": ["van", "delivery"]
+}
