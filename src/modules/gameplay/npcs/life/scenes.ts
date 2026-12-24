@@ -94,6 +94,21 @@ const SCENES: readonly Scene[] = [
     },
   },
   {
+    // On the great squares people wait for each other: "Taksim'de, anıtın önünde."
+    id: 'meeting', room: 2,
+    chance: (b, m) => (b.plaza > 1300 && b.district > 1.4 && between(m.hour, 9, 0) ? (between(m.hour, 12, 23) ? 1 : 0.5) * dry(m) : 0),
+    build(s, x, z) {
+      for (let n = s.rng.int(5, 8); n > 0; n--) {
+        const cx = x + s.rng.range(-26, 26), cz = z + s.rng.range(-26, 26), count = Number(s.rng.weighted({ 1: 4, 2: 4, 3: 3, 4: 2 })), a0 = s.rng.range(0, TAU);
+        if (roomOf(s.city.map.cell(cx, cz)) < 2 || (s.city.map.cell(cx, cz) & 7) !== CELL.plaza) continue;
+        for (let i = 0; i < count; i++) {
+          const a = a0 + (i / count) * TAU, r = count > 1 ? 0.4 + count * 0.1 : 0, px = cx + Math.cos(a) * r, pz = cz + Math.sin(a) * r;
+          s.put(s.rng.weighted({ student: 3, 'local-woman': 3, 'local-man': 3, tourist: s.block.district - 0.9 }), px, pz, count > 1 ? facing(px, pz, cx, cz) : a, s.rng.pick(count > 1 ? ['talk', 'talk', 'stand', 'text'] : ['text', 'phone', 'stand', 'photo']));
+        }
+      }
+    },
+  },
+  {
     id: 'argument', room: 2.5, chance: (b, m) => (b.road > 300 && between(m.hour, 9, 22) ? 0.035 : 0),
     build(s, x, z) {
       s.put('local-man', x - 0.5, z, facing(x - 0.5, z, x, z), 'argue');

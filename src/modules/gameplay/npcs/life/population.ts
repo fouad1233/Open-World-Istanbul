@@ -10,7 +10,7 @@ import type { Cast } from './cast.ts';
 import { draw } from './cast.ts';
 import type { City } from './city.ts';
 import type { Crowd } from './crowd.ts';
-import { isMatchDay, peopleIn, thinning, type Moment, type PlaceInfo } from './density.ts';
+import { isMatchDay, peopleIn, share, thinning, type Moment, type PlaceInfo } from './density.ts';
 
 export interface Block extends PlaceInfo { x: number; z: number; key: number; wish: number; have: number; distance: number }
 
@@ -81,7 +81,8 @@ export class Population {
   }
 
   update(dt: number, focus: Readonly<Point3>): void {
-    this.#fresh -= dt;
+    // The first look only counts once there is ground to stand on.
+    if (this.block(focus.x, focus.z)) this.#fresh -= dt;
     if (Math.hypot(focus.x - this.#center.x, focus.z - this.#center.z) > 90) this.#fresh = 3;
     this.#center = { x: focus.x, z: focus.z };
     if ((this.#wait -= dt) > 0) return;
@@ -112,7 +113,7 @@ export class Population {
     const k = thinning(list.map((b) => b.wish), list.map((b) => b.distance), this.limit);
     this.wanted = 0;
     for (const b of list) {
-      b.wish *= Math.exp(-b.distance / k);
+      b.wish *= share(b.distance, k);
       this.wanted += b.wish;
     }
     for (const p of this.#crowd.list) {

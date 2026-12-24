@@ -16,7 +16,7 @@ import { Conversation } from './talk/conversation.ts';
 import { LineBook } from './talk/line-book.ts';
 
 /** Most people at one time for each quality level. */
-const LIMITS = { low: 60, medium: 110, high: 170, ultra: 250 } as const;
+const LIMITS = { low: 130, medium: 220, high: 320, ultra: 420 } as const;
 
 let ctx: GameContext;
 let city: City, crowd: Crowd, population: Population, scenes: Scenes, stations: Stations, talk: Conversation;

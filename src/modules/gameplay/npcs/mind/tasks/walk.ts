@@ -80,6 +80,11 @@ export function pastime(p: Person, s: Street): Task | null {
   if (wish === 'phone') return new Pause(p.rng.chance(0.5) ? 'phone' : 'text', p.rng.range(10, 40), luck);
   if (wish === 'map') return new Pause('map', p.rng.range(10, 25), luck);
   if (wish === 'talk' && crowded) return new Pause('talk', p.rng.range(15, 45), luck);
+  if (wish === 'stand' && s.rain < 0.2) {
+    // A railing with a view beats the middle of the pavement.
+    const rail = s.spots?.nearestFree(x, z, 14, (t) => t.kind === 'lean' && !t.on && Math.abs(t.position[1] - p.position.y) < 1.5);
+    if (rail) return new Sit(rail, 'rail', p.rng.range(20, 90), luck);
+  }
   if (wish === 'stand' || wish === 'patrol') return new Pause('stand', p.rng.range(6, 25), luck);
   return null;
 }
