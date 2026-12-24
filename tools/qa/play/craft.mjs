@@ -26,10 +26,10 @@ export const craft = {
       await qa.wait(w.prepare(x, z, 300));
       for (let r = 2; r < 200; r++) for (let i = 0; i < 72; i++) {
         const a = (i / 72) * Math.PI * 2, at = (d) => ({ x: x - Math.sin(a) * d, z: z - Math.cos(a) * d }), wet = (d) => w.isWater(at(d).x, at(d).z);
-        if (!wet(r) || !wet(r + 8) || !wet(r + 30) || w.waterDepth(at(r + 3).x, at(r + 3).z) < 1) continue;
+        if (!wet(r) || !wet(r + 8) || !wet(r + 30) || [3, 6].some((d) => w.waterDepth(at(r + d).x, at(r + d).z) < 1.6)) continue;
         await qa.wait(qa.player.teleport(at(r - 1), a));
         // Alongside, as close as the bank lets it.
-        const boat = at(r + 3), v = await qa.car('speedboat', { at: [boat.x, 0.2, boat.z], turn: Math.PI / 2, mode: 'dynamic' });
+        const boat = at(r + 4.5), v = await qa.car('speedboat', { at: [boat.x, 0.2, boat.z], turn: Math.PI / 2, mode: 'dynamic' });
         await qa.run(1.5);
         return { height: qa.round(qa.player.position.y), away: qa.round(Math.hypot(v.position.x - qa.player.position.x, v.position.z - qa.player.position.z)) };
       }

@@ -676,6 +676,9 @@ export class Player implements PlayerService, Person {
       if (this.glider) this.glider = null;
       if (this.#mode === 'parachute' || this.#mode === 'swim') this.setMode('foot');
       this.#physics.setUnderground(this.body, false);
+      // Whoever lay on the ground stands at the new place.
+      this.#down = this.#landing = 0;
+      this.#walker.loose = false;
       this.#walker.place(...free);
       this.body.setTranslation(this.#walker.position, true);
       this.yaw = yaw ?? this.yaw;

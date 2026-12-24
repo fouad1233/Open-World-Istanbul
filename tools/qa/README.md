@@ -27,6 +27,6 @@ npm run -s check -- src/modules/engine/sky
 
 A picture of the complete game costs about a minute on a software renderer. `--only jobs,render,environment,lights,world,terrain,streets,buildings` (plus what you test) and `--draft` make it five times cheaper.
 
-`profile` builds the game without minifying and opens it with processor profilers on the page and in every worker. The graphics card is left out (`--card` brings the software one back), so only our own code and three.js count. The profiler counts wall time while a thread is busy: on a shared machine multiply with the printed share of a processor. The walk follows the red tram through Istiklal Street with real keys. `--mbit 50 --ping 30` slows all files down together.
+`profile` builds the game without minifying and opens it with processor profilers on the page and in every worker. The graphics card is left out (`--card` brings the software one back), so only our own code and three.js count. The profiler counts wall time while a thread is busy: on a shared machine only the lines called "real processor time" can be compared between two runs, or two builds in turn: `--dist new --versus old`. The walk follows the red tram through Istiklal Street with real keys. `--mbit 50 --ping 30` slows all files down together.
 
 Borders in `check.mjs`: `contracts` imports nothing, `core` only `contracts`, `kit` only `contracts` and `core`; module and content folders only these three.

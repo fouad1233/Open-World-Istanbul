@@ -1,4 +1,3 @@
-import { Session as TMP } from './session.mjs?a2';
 /** What two legs do: gaits, jumping, stairs, slopes, water, falls, death, the view and the pause. */
 
 const SQUARE = [41.03715, 28.98545], STAIRS = [41.01973, 29.00794], QUAY = [41.02215, 28.97665];
@@ -11,10 +10,6 @@ const mean = (list) => list.reduce((a, b) => a + b, 0) / (list.length || 1);
 const counted = (list) => [...new Set(list)].map((k) => `${k} ${list.filter((x) => x === k).length}`).join(', ');
 
 export const body = {
-  async tmp(g) {
-    Object.setPrototypeOf(g, TMP.prototype);
-    return [true, 'patched'];
-  },
   async gaits(g) {
     await g.go(SQUARE, 0);
     const speed = async (keys, seconds) => {

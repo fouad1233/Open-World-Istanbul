@@ -37,7 +37,10 @@ function helpers() {
         window.owi.step(dt);
         const r = each?.(arg, i * dt);
         if (r) return r;
-        if (i % 2) await breathe();
+        // The workers live in real time: at speed they get time to lay out the road ahead, or a busy machine drives into the void.
+        const { pending } = qa.service('jobs');
+        if (pending.worker + pending.main > 0 && qa.fast(qa.player.velocity) > 6) await new Promise((r) => setTimeout(r, 12));
+        else if (i % 2) await breathe();
         if (performance.now() - real > 150000) throw new Error(`${(i * dt).toFixed(1)} s of game time took 150 s`);
       }
       return null;
@@ -87,7 +90,7 @@ function helpers() {
     },
     round: (v, n = 2) => Number(v.toFixed(n)),
     fast: (v) => Math.hypot(v.x, v.z),
-    /** Metres of air between the camera and the nearest wall behind it; 0 = inside one. */
+    /** False when the camera is inside a wall or a vehicle. */
     cameraClear() {
       const { x, y, z } = qa.service('render').camera.position;
       return qa.service('physics').overlapSphere({ x, y, z }, 0.12, ['static', 'terrain', 'vehicle', 'prop']).length === 0;
