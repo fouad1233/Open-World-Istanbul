@@ -1,0 +1,16 @@
+{
+  "id": "metrobus",
+  "make": "Kanat",
+  "model": "Koridor 20",
+  "kind": "car",
+  "class": "bus",
+  "description": {
+    "tr": "E-5'in ortasından akıp giden körüklü. Zincirlikuyu'da boş koltuk bulan, piyango bileti alsın.",
+    "en": "The bendy bus that flows down the middle of the E-5. Find a free seat at Zincirlikuyu and go buy a lottery ticket."
+  },
+  "price": 17500000,
+  "traffic": 0.08,
+  "colors": ["#d5d9dc"],
+  "dimensions": { "length": 19.5, "width": 2.55, "height": 3.36 },
+  "tags": ["bus", "city", "public-transport", "articulated", "metrobus"]
+}
