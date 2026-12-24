@@ -18,7 +18,7 @@ const plate = (seed: number): string => `34 MRC ${510 + (Math.abs(seed * 7) % 80
 
 /** Mudguard arched over one wheel on both sides. */
 function guard(b: ModelBuilderApi, z: number, width: number, x: number): void {
-  const n = b.detail ? 7 : 4, r = SIZE.radius + 0.07, pos: number[] = [], idx: number[] = [];
+  const n = b.detail ? 6 : 4, r = SIZE.radius + 0.07, pos: number[] = [], idx: number[] = [];
   for (let i = 0; i <= n; i++) {
     const a = 0.45 + (i / n) * (Math.PI - 0.9), y = SIZE.radius + Math.sin(a) * r, zz = z - Math.cos(a) * r;
     pos.push(x - width / 2, y, zz, x + width / 2, y, zz);
@@ -76,7 +76,7 @@ function body(b: ModelBuilderApi): void {
   });
   b.box(HALF * 2 - 0.06, h - 0.16, 0.05, { y: BOX.floor + 0.06, z: BOX.from + 0.03 });
   if (!b.detail) return;
-  const n = 14, gap = (LONG - 0.5) / n;
+  const n = 13, gap = (LONG - 0.5) / n;
   b.mirrorX((c) => {
     for (let i = 0; i <= n; i++) {
       const z = BOX.from + 0.25 + i * gap;
@@ -85,7 +85,7 @@ function body(b: ModelBuilderApi): void {
       // Folds of the curtain between the straps.
       if (i < n) c.mat('fabric', CURTAIN).box(0.02, h - 0.34, gap * 0.4, { x: HALF - 0.03, y: BOX.floor + 0.14, z: z + gap / 2 });
     }
-    for (let i = 0; i < 4; i++) c.mat('indicator', '#d9812a').box(0.014, 0.05, 0.1, { x: HALF + 0.002, y: BOX.floor + 0.04, z: BOX.from + 0.8 + i * ((LONG - 1.6) / 3) });
+    for (let i = 0; i < 3; i++) c.mat('indicator', '#d9812a').box(0.014, 0.05, 0.1, { x: HALF + 0.002, y: BOX.floor + 0.04, z: BOX.from + 0.8 + i * ((LONG - 1.6) / 2) });
     for (const x of [0.12, 0.62]) c.mat('steel').cylinder(0.016, h - 0.3, { x, y: BOX.floor + 0.12, z: BACK + 0.012, segments: 6 }).box(0.22, 0.035, 0.02, { x: x + 0.09, y: BOX.floor + 0.8, z: BACK + 0.022 });
   });
   b.mat('black').box(0.014, h - 0.34, 0.012, { y: BOX.floor + 0.15, z: BACK - 0.03 });
@@ -113,7 +113,7 @@ function cabExtra(b: ModelBuilderApi): void {
   if (!b.detail) return;
   // Sun visor, air horns and the badge: an invented diamond.
   b.mat('paint').at({ y: H - 0.48, z: front + 0.1, rx: 0.4 }, (c) => c.box(2.15, 0.04, 0.28, { bevel: 0.012 }));
-  b.mat('chrome').mirrorX((c) => c.at({ x: 0.5, y: H + 0.02, z: front + 1.0, rx: -Math.PI / 2 }, (d) => d.cylinder(0.035, 0.5, { top: 0.08, segments: 10 })));
+  b.mat('chrome').mirrorX((c) => c.at({ x: 0.5, y: H + 0.02, z: front + 1.0, rx: -Math.PI / 2 }, (d) => d.cylinder(0.035, 0.5, { top: 0.08, segments: 8 })));
   b.mat('chrome').at({ y: 1.7, z: front - 0.004, rz: Math.PI / 4 }, (c) => c.box(0.15, 0.15, 0.02, { y: -0.075 }));
 }
 
