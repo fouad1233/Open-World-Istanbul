@@ -13,9 +13,10 @@ function clouds(): DataTexture {
     let low = Infinity, high = -Infinity;
     field.fill(0);
     for (let octave = 0, cells = 4, weight = 1; octave < 5; octave++, cells *= 2, weight *= 0.55) {
+      const grid = Float64Array.from({ length: cells * cells }, (_, i) => hash2(i % cells, Math.floor(i / cells), 100 + c * 8 + octave));
+      const at = (p: number, q: number): number => grid[(p % cells) + (q % cells) * cells];
       for (let y = 0, k = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++, k++) {
         const u = (x / SIZE) * cells, v = (y / SIZE) * cells, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, s = a * a * (3 - 2 * a), t = b * b * (3 - 2 * b);
-        const at = (p: number, q: number): number => hash2(p % cells, q % cells, 100 + c * 8 + octave);
         field[k] += weight * ((at(i, j) * (1 - s) + at(i + 1, j) * s) * (1 - t) + (at(i, j + 1) * (1 - s) + at(i + 1, j + 1) * s) * t);
       }
     }

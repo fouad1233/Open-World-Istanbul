@@ -14,6 +14,8 @@ class Way implements RailWay {
   readonly leavesAtEnd: boolean;
   readonly track: RailTrack;
   #points: Vec3[] | null = null;
+  /** Answer of the last search: trains and searches ask for one metre after the other. */
+  #last = 0;
 
   constructor(id: string, line: string, opposite: string | null, track: RailTrack) {
     this.id = id;
@@ -35,13 +37,14 @@ class Way implements RailWay {
 
   /** Number of the point before `s`. */
   at(s: number): number {
-    const { s: along } = this.track;
-    let lo = 0, hi = along.length - 2;
+    const { s: along } = this.track, end = along.length - 2;
+    for (let i = Math.max(0, this.#last - 1); i <= Math.min(end, this.#last + 1); i++) if ((along[i] <= s || i === 0) && (i === end || s < along[i + 1])) return (this.#last = i);
+    let lo = 0, hi = end;
     while (lo < hi) {
       const mid = (lo + hi + 1) >> 1;
       if (along[mid] <= s) lo = mid; else hi = mid - 1;
     }
-    return lo;
+    return (this.#last = lo);
   }
 }
 
@@ -105,7 +108,8 @@ export class RailNetwork implements RailService {
     out.y = p[a + 1] + dy * t;
     out.z = p[a + 2] + dz * t;
     out.yaw = Math.atan2(-dx, -dz);
-    out.pitch = Math.atan2(dy, Math.hypot(dx, dz));
+    // Not Math.hypot: it is many times slower, and the timetable asks a million times.
+    out.pitch = Math.atan2(dy, Math.sqrt(dx * dx + dz * dz));
     return out;
   }
 
