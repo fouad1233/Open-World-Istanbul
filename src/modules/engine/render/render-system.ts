@@ -17,6 +17,8 @@ const MEMORY_KEY = 'owi.render.auto';
 const TIMER_EVERY = 20;
 /** Metres around the camera that must stand before the machine is measured. */
 const CITY = 180;
+/** Milliseconds: a machine that needs longer for a picture draws none behind a cover while shaders are being built, but one in every PEEK. */
+const SLOW = 200, PEEK = 2000;
 /** Pictures in a row without a missing shader, and the longest wait for them in seconds. */
 const CALM = 3, PATIENCE = 20;
 const FITTING: LocalText = { tr: 'Görüntü bilgisayarına göre ayarlanıyor', en: 'Fitting the picture to your computer' };
@@ -61,6 +63,9 @@ export class RenderSystem implements RenderService {
   #frame = 0;
   /** Pictures in a row without a missing shader. */
   #calm = 0;
+  /** When the last picture was drawn and how long the one before it took, in milliseconds. */
+  #drawn = 0;
+  #took = 0;
   #night: () => number = () => 0;
 
   private constructor(ctx: GameContext, renderer: WebGPURenderer, gpu: GpuInfo) {
@@ -148,6 +153,8 @@ export class RenderSystem implements RenderService {
     stats.drawCalls = renderer.info.render.drawCalls;
     stats.triangles = Math.round(renderer.info.render.triangles);
     this.#govern(started);
+    // Unfinished pictures that nobody sees would only keep a slow machine from finishing its shaders.
+    if (this.#gate.pending && this.#took > SLOW && started - this.#drawn < PEEK && this.#gate.covered()) return;
     if (this.#resized) this.#resize();
     if (this.#chainStale) this.#rebuild();
 
@@ -163,6 +170,8 @@ export class RenderSystem implements RenderService {
       this.#gate.close();
     }
     this.#calm = this.#gate.compiling ? 0 : this.#calm + 1;
+    this.#drawn = performance.now();
+    this.#took = this.#drawn - started;
     if (timed) void this.#timer.end().then((r) => (stats.gpuMs = r ? r.delta : 0));
     this.meter.update(dt, this.#night(), this.#still);
     stats.frameMs += (performance.now() - started - stats.frameMs) * 0.08;

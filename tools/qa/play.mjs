@@ -55,7 +55,7 @@ tab.on('response', (r) => r.status() >= 400 && complain(`${r.status()} ${new URL
 const STEPS = {
   async start() {
     await tab.goto(`${base}${base.includes('?') ? '&' : '?'}quality=${o.quality}${o.query ? `&${o.query}` : ''}`, { waitUntil: 'commit' });
-    if (!await g.until(() => window.owi?.services.tryGet('menus')?.current === 'start', null, 240)) return [false, `no start screen; ${await g.eval(() => document.body.innerText.slice(0, 120)).catch(() => 'page is busy')}`];
+    if (!await g.until(() => window.owi?.services.tryGet('menus')?.current === 'start', null, 420)) return [false, `no start screen; ${await g.eval(() => document.body.innerText.slice(0, 120)).catch(() => 'page is busy')}`];
     const bad = await g.eval(() => [...window.owi.reports.values()].filter((r) => r.state !== 'running').map((r) => `${r.id} ${r.state}: ${r.reason ?? ''}`));
     await tab.screenshot({ path: `${out}-menu.png`, timeout: 120000 }).catch(() => {});
     await g.eval(() => window.owi.events.on('game:started', () => (window.__started = true)));

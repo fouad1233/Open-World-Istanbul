@@ -25,6 +25,7 @@ class Loading implements LoadingService {
   #settled: Settled | null = null;
   #booting = false;
   #waiting = 0;
+  #seen = 0;
 
   constructor(ctx: GameContext) {
     this.#ctx = ctx;
@@ -50,7 +51,7 @@ class Loading implements LoadingService {
     events.once('kernel:ready', () => {
       off();
       this.#screen?.say(WAKING);
-      this.#settled = new Settled();
+      this.#settled = new Settled(12, 60);
     });
   }
 
@@ -77,13 +78,15 @@ class Loading implements LoadingService {
   }
 
   update(dt: number): void {
-    const screen = this.#screen;
+    const screen = this.#screen, now = performance.now(), real = Math.min((now - this.#seen) / 1000, 5);
+    this.#seen = now;
     if (!screen) return;
     this.#age += dt;
     if (this.#source) this.#progress.report(this.#source());
     screen.progress(this.#progress.step(dt, !this.#source));
     screen.update(dt);
-    if (this.#settled?.step(dt, this.#cityBusy())) {
+    // The clock of the game runs slower than a slow machine; patience counts in real seconds.
+    if (this.#settled?.step(real, this.#cityBusy())) {
       this.#settled = null;
       this.#booting = false;
       if (!this.#waiting) this.#close();

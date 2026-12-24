@@ -79,6 +79,11 @@ export class ShaderGate {
     inside._renderObjectDirect = inside._handleObjectFunction = gated;
   }
 
+  /** Pipelines the card works on right now. */
+  get pending(): number {
+    return this.#pending;
+  }
+
   /** Things that are missing in the picture because their shader is not there yet. */
   get compiling(): number {
     return this.#pending + this.#left;
