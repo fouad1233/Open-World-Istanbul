@@ -36,7 +36,7 @@ function disc(s: Soup, x: number, y: number, z: number, r: number, nx: number, n
 export function airConditioner(s: Soup, f: Frame, u: number, v: number, seed: number): void {
   s.frame(f).paint('plastic', shade(0xdedcd2, 0.82 + roll(seed, 1) * 0.2, 0.6)).box(u - 0.4, u + 0.4, v, v + 0.55, 0.1, 0.4, 63 - SIDE.back);
   s.paint('rubber', 0x2b2d2f);
-  disc(s, f.x + f.tx * (u - 0.1) + f.nx * 0.405, f.y + v + 0.28, f.z + f.tz * (u - 0.1) + f.nz * 0.405, 0.21, f.nx, 0, f.nz, 0, 8);
+  disc(s, f.x + f.tx * (u - 0.1) + f.nx * 0.405, f.y + v + 0.28, f.z + f.tz * (u - 0.1) + f.nz * 0.405, 0.21, f.nx, 0, f.nz, 0, 12);
 }
 
 /** Satellite dish: they all look at the same place in the southern sky. */

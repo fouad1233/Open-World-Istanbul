@@ -43,6 +43,7 @@ over the pavement. The shader draws an empty sign board from 2.62 to 3.25 m (sca
 
 - A storey row starts at `rowBase(run, floorH, row)`; rows below the terrain or above `floors` stay blank. Shader, relief and signs use the same rule.
 - Edges with `EDGE.party` are blind. Shops stand only on `EDGE.shops` edges, as many as `shopfronts` of the district says.
+- Where the street slopes or lies more than 0.3 m off the entrance level, every shop is its own piece of wall with its floor on the pavement.
 - The upper floors follow the footprint. When `recess` > 0 the ground floor stands back under them, as in most streets built after 1950.
 - Stone `ottoman` stops at three storeys; anything taller in the old town becomes `levantine`.
 - `STYLES`, `BAY` and `GROUND_BAY` are written into GPU data: append, never reorder.
