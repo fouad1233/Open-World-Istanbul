@@ -2,7 +2,7 @@ import type { ModelBuilderApi, OpeningSpec, Vec2, Vec3 } from '@contracts';
 import type { Parts } from '@kit/ottoman/index.ts';
 
 /** Rose render of the great walls, the paler patches of the west side, bare brick. */
-export const ROSE = '#d6a792', PALE = '#d9c5ab', BRICK = '#b57a62', TRIM = '#dcc4ae';
+export const ROSE = '#d2ab9b', PALE = '#d9c5ab', BRICK = '#b57a62', TRIM = '#dcc4ae';
 
 /** Round-arched Byzantine window: `x` from the middle of the wall, positive to +X; `y` = sill. */
 export interface RoundWindow { x: number; y: number; w: number; h: number; blind?: boolean }

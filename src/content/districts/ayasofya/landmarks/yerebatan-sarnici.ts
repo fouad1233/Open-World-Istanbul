@@ -64,7 +64,13 @@ export default {
       else { scene.environmentIntensity = light; scene.fogNode = fog as typeof scene.fogNode; }
       audio?.setBusVolume('ambience', on ? 0.12 : 1);
     };
-    const down = async (): Promise<void> => { show(true); await cover(player.teleport(site.toWorld([...SPAWN]), site.yaw + Math.PI / 2)); arrived = true; };
+    const down = async (): Promise<void> => {
+      show(true);
+      await cover(player.teleport(site.toWorld([...SPAWN]), site.yaw + Math.PI / 2));
+      // A teleport puts everybody back above the ground.
+      if (player.body) physics.setUnderground(player.body, true);
+      arrived = true;
+    };
     const up = async (): Promise<void> => { const { x, z } = world([0, 0, -6.2]); show(false); await cover(player.teleport({ x, z }, site.yaw)); };
     const at = (id: string, p: readonly [number, number, number], radius: number, prompt: LocalText, use: () => void | Promise<void>, below = true) =>
       interaction.add({ id: `yerebatan.${id}`, position: world(p), radius, prompt, enabled: () => inside === below, use });

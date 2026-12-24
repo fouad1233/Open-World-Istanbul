@@ -1393,6 +1393,39 @@
    "facade": "ottoman",
    "roof": "hipped",
    "color": "#dccbaa"
+  },
+  "w530509378": {
+   "floors": 3,
+   "facade": "timber",
+   "roof": "hipped",
+   "color": "#e9d6b0"
+  },
+  "w530509374": {
+   "floors": 2,
+   "facade": "timber",
+   "roof": "hipped",
+   "color": "#d8b49c"
+  },
+  "w530509368": {
+   "floors": 2,
+   "facade": "timber",
+   "roof": "hipped"
+  },
+  "w530509370": {
+   "floors": 2,
+   "facade": "timber",
+   "roof": "hipped"
+  },
+  "w530509372": {
+   "floors": 2,
+   "facade": "timber",
+   "roof": "hipped"
+  },
+  "w312748431": {
+   "floors": 1,
+   "facade": "ottoman",
+   "roof": "hipped",
+   "color": "#d9c9a8"
   }
  }
 }

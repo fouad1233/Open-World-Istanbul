@@ -11,7 +11,7 @@ export function minarets(b: ModelBuilderApi): void {
     plinth(b, 7.5, 19.5);
   });
   b.at(-32.9, 0, 43.6, () => {
-    minaret(b, { height: 68, radius: 1.8, balconies: 1, style: 'brick', stone: 'brick', base: 24, floors: [0.72] });
+    minaret(b, { height: 68, radius: 1.8, balconies: 1, style: 'brick', stone: 'brick-old', base: 24, floors: [0.72] });
     plinth(b, 7.4, 21);
   });
   b.at(39.6, 0, 52.9, () => { minaret(b, { height: 70, radius: 1.75, balconies: 1, style: 'classical', base: 21, floors: [0.72] }); plinth(b, 7.3, 18); });
