@@ -23,8 +23,8 @@ export class Picture {
   readonly #sphere = new Sphere();
   readonly #live: LiveHerd | null;
   readonly #motion: Uint16Array | null;
-  /** Pictures left in which an invisible animal keeps the shader of `#live` warm, so the first stroke does not stutter. */
-  #warm = 2;
+  /** Pictures left in which an animal of size 0 gets the shader of `#live` compiled: the first cat must not vanish under the hand. */
+  #warm = 120;
   drawn = 0;
 
   constructor(scene: Scene, herds: Record<RigFamily, AnimalHerd>, live?: { bake: FamilyBake; coats: DataArrayTexture }) {
@@ -114,9 +114,12 @@ export class Picture {
     this.#herds.bird.end();
     if (!this.#live) return;
     if (lives) this.#live.herd.moved();
-    else if (this.#warm > 0 && this.drawn > 0) {
+    else if (this.#warm > 0) {
       this.#warm--;
-      f.scale = f.row = f.oldRow = f.blend = 0;
+      f.x = eye.x;
+      f.y = eye.y;
+      f.z = eye.z;
+      f.species = f.scale = f.row = f.oldRow = f.blend = f.coat = 0;
       this.#live.herd.add(f, true);
     }
     this.#live.herd.end();

@@ -16,9 +16,11 @@ export interface Reach {
   tips: number;
   /** Metres between palm and fur. */
   gap: number;
+  /** Held in the air, for a paw or a nose: nothing to lie on. */
+  loose: boolean;
 }
 
-export const reach = (): Reach => ({ weight: 0, x: 0, y: 0, z: 0, nx: 0, ny: 1, nz: 0, fx: 0, fy: 0, fz: -1, tips: 0, gap: 0 });
+export const reach = (): Reach => ({ weight: 0, x: 0, y: 0, z: 0, nx: 0, ny: 1, nz: 0, fx: 0, fy: 0, fz: -1, tips: 0, gap: 0, loose: false });
 
 /** Metres from a place in the world to the fur, negative inside. */
 export type Fur = (x: number, y: number, z: number) => number;
@@ -161,14 +163,14 @@ export class Stroker {
       const miss = reachHand(pose, rig, side, at.x, at.y, at.z, smoothstep(0, 1, r.weight), thumb, palm);
       if (r.weight >= 1) this.miss = Math.max(this.miss, miss * unit);
       solveSkeleton(pose, rig, P, W);
-      if (!this.fur || r.gap > 0.09 || r.weight < 1) break;
+      if (!this.fur || r.loose || r.gap > 0.09 || r.weight < 1) break;
       // The wrist cannot follow everywhere and the body is not flat: the hand moves until what should touch does touch.
       const flat = this.#palm(side, rig), tips = r.tips > 0.05 ? this.#fingers(side, rig, SCRATCH) : flat, share = smoothstep(0.1, 0.45, r.tips), middle = this.#depth(side, side === 'l' ? B['hand.l'] : B['hand.r'], GRIP.along * rig.scale, GRIP.palm * rig.scale, 0), rest = Math.min(flat + PRESS, middle), off = Math.min(rest, lerp(rest, tips, share)) - r.gap;
       if (Math.abs(off) < 0.0012) break;
       out -= clamp(off, -0.05, 0.07);
       this.pushed = Math.max(this.pushed, Math.abs(out - r.gap));
     }
-    const free = this.fur && r.gap < 0.12 ? lerp(this.#close(side, rig), Math.min(this.#close(side, rig), SCRATCH), smoothstep(0.1, 0.45, r.tips)) : 0;
+    const free = this.fur && !r.loose && r.gap < 0.12 ? lerp(this.#close(side, rig), Math.min(this.#close(side, rig), SCRATCH), smoothstep(0.1, 0.45, r.tips)) : 0;
     // They open at once and close softly.
     this.#curl[i] = free < this.#curl[i]! && r.gap < 0.03 ? free : damp(this.#curl[i]!, free, 12, dt);
     const finger = (side === 'l' ? B['fingers.l'] : B['fingers.r']) * 4, w = smoothstep(0, 1, r.weight), a = -s * this.#curl[i]! / 2;

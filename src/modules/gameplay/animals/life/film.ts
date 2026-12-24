@@ -6,7 +6,7 @@ import { clamp, damp, smoothstep } from '@core';
 import type { Session } from '../touch/session.ts';
 
 /** Where the camera is: to the right of the person, a little above the hand. Radians, metres. */
-const VIEW = { cat: { beside: 1.2, pitch: -0.3, distance: 1.55, up: 0.5 }, dog: { beside: 1.2, pitch: -0.2, distance: 2, up: 0.68 } } as const;
+const VIEW = { cat: { beside: 1.2, pitch: -0.3, distance: 1.35, up: 0.5 }, dog: { beside: 1.2, pitch: -0.2, distance: 1.8, up: 0.68 } } as const;
 /** The view over the shoulder of somebody who walks, as the camera module has it: height, side, share of the pitch in the height. */
 const SHOULDER = { height: 1.58, side: 0.42, rise: 0.12 };
 const COMING = 1.3, GOING = 0.7;

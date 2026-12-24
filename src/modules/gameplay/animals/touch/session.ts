@@ -128,7 +128,7 @@ export class Session {
       // The person turns to it and goes down; it comes and stands across.
       const yaw = Math.atan2(dx, dz), stay = { x: person.x, y: person.y, z: person.z, yaw };
       // Rather with its head on the right of the person: there it looks into the camera.
-      const detour = (u: { s: 1 | -1; at: Standing }): number => Math.abs(angleDelta(place.yaw, u.at.yaw)) - 0.5 * u.s;
+      const detour = (u: { s: 1 | -1; at: Standing }): number => Math.abs(angleDelta(place.yaw, u.at.yaw)) - 0.9 * u.s;
       const [a, b] = ([1, -1] as const).map((s) => ({ s, at: before(this.kind, scale, stay, s) })).sort((u, v) => detour(u) - detour(v));
       const pick = floor.free(place, a!.at) ? a! : b!;
       this.side = pick.s;
@@ -429,6 +429,7 @@ export class Session {
         r.y = out[1]! - 0.02;
         r.z = out[2]! + fz * 0.075 - az * 0.05;
         this.#aim(r, 0, 1, 0, ax, 0, az, 0.2, 0);
+        r.loose = true;
         this.touching = false;
         return;
       }
@@ -441,6 +442,7 @@ export class Session {
       r.y = out[1]! - 0.036 * c.scale;
       r.z = out[2]!;
       this.#aim(r, 0, -1, 0, ax, 0, az, 0, 0);
+      r.loose = true;
       this.#blend(r, 0);
       this.touching = false;
       return;
@@ -486,6 +488,7 @@ export class Session {
     r.fz = fz;
     r.tips = tips;
     r.gap = gap;
+    r.loose = false;
   }
 
   /** On its way from the last gesture, in a small arc. */
