@@ -159,6 +159,10 @@ export const cars = {
       turned += Math.abs(Math.atan2(Math.sin(slow[i][2] - slow[i - 1][2]), Math.cos(slow[i][2] - slow[i - 1][2])));
     }
     const circle = (2 * way) / turned;
+    // Back to the start: after the circle the nose may point at the sea.
+    await g.go(RUNWAY, ALONG);
+    await spawn(g, 'taxi', { ahead: 4, mode: 'dynamic' });
+    await sit(g);
     await g.hold('throttle', () => g.run(25, () => window.__qa.v.speed > 19));
     const slide = await g.hold(['steer', 'handbrake'], () => g.watch(1.6, now)), spin = Math.abs(slide.reduce((sum, s, i) => (i ? sum + Math.atan2(Math.sin(s.yaw - slide[i - 1].yaw), Math.cos(s.yaw - slide[i - 1].yaw)) : 0), 0)) * 57.3;
     await g.picture('handbrake');
