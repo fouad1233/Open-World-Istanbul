@@ -1,0 +1,31 @@
+{
+  "id": "karera-9",
+  "make": "Porto",
+  "model": "Karera",
+  "kind": "car",
+  "class": "sports",
+  "description": {
+    "tr": "Motoru yanlış yerde, ama kimseye laf söyletmez. Bebek sahilinde kahve almaya giderken bile viraj arar.",
+    "en": "The engine is in the wrong place and nobody may say so. It looks for corners even on the way to a coffee in Bebek."
+  },
+  "price": 14800000,
+  "traffic": 0.05,
+  "colors": [
+    "#8f989f",
+    "#17191c",
+    "#f1f2f0",
+    "#b5121b",
+    "#0f5a45",
+    "#1d3a6e",
+    "#e8b800"
+  ],
+  "dimensions": {
+    "length": 4.52,
+    "width": 1.852,
+    "height": 1.3
+  },
+  "tags": [
+    "fast",
+    "luxury"
+  ]
+}
