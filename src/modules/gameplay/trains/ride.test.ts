@@ -8,6 +8,7 @@ import type { Fleet } from './fleet.ts';
 import { drawScene } from './scenery/draw.ts';
 import { platformsOf, sceneOf } from './scenery/stations.ts';
 import type { Deck } from './vehicle/deck.ts';
+import type { Train } from './vehicle/train.ts';
 
 globalThis.cancelAnimationFrame ??= () => {};
 const manifests = import.meta.glob<ModuleManifest>('/src/modules/{engine/physics,gameplay/entities,gameplay/vehicles,gameplay/player,gameplay/trains}/manifest.json', { eager: true, import: 'default' });
@@ -64,7 +65,7 @@ describe('the player rides a tram', () => {
     const { fleetOf } = await import('./index.ts').then((m) => ({ fleetOf: (m as unknown as { fleetOf: () => Fleet }).fleetOf }));
     (ctx as unknown as { fleet: Fleet }).fleet = fleetOf();
     const line = fleet().lines.find((l) => l.id === 't1')!, platforms = platformsOf(line), here = platforms.find((p) => p.id === stop.id)!;
-    for (const p of platforms.slice(here.stop, here.stop + 3)) {
+    for (const p of platforms.slice(here.stop, here.stop + 7)) {
       const s = sceneOf(p)!;
       ctx.services.get('physics').addStatic(buildModel((m) => drawScene(m, s.scene)).colliders, { position: s.origin, yaw: 0 });
     }
@@ -72,7 +73,7 @@ describe('the player rides a tram', () => {
     await settle();
     expect(Math.abs(player.position.y - here.position[1])).toBeLessThan(0.1);
     // Until a tram stands here with open doors.
-    let train = [...fleet().trains.values()][0];
+    let train: Train | undefined;
     for (let i = 0; i < 40 && !(train = [...fleet().trains.values()].find((t) => t.line === line && t.run.stop === here.stop && t.doors > 0.9)); i++) {
       run(5, () => [...fleet().trains.values()].some((t) => t.run.stop === here.stop && t.doors > 0.9 && t.run.leavesIn > 12));
       await settle();

@@ -1,7 +1,7 @@
 import type { LaneSample, RailKind } from '@contracts';
 import type { RailWay } from '@contracts/ext/rails.ts';
 import { angleDelta, clamp, smoothstep } from '@core';
-import { Beside } from './beside.ts';
+import { Beside, SINGLE } from './beside.ts';
 
 /** What the circuit needs from the `rails` service. */
 export interface Tracks {
@@ -119,7 +119,7 @@ export class Circuit {
       out.y += Math.tan(out.pitch) * (s - d);
     }
     const by = this.#siding?.[leg], reach = by ? Math.abs(u - by.u) : Infinity;
-    const lean = Math.max(l.beside?.shift(d) ?? 0, by && reach < this.half + 40 ? by.push * (1 - smoothstep(this.half + 6, this.half + 40, reach)) : -Infinity);
+    const lean = by && reach < this.half + 40 ? larger(l.beside?.shift(d) ?? 0, by.push * (1 - smoothstep(this.half + 6, this.half + 40, reach))) : (l.beside?.shift(d) ?? 0);
     const k = lean + (l.aside && u - l.u0 < l.cross ? l.aside * (1 - smoothstep(0, l.cross, u - l.u0)) : 0);
     if (k) {
       out.x += Math.cos(out.yaw) * k;
@@ -132,9 +132,14 @@ export class Circuit {
   passAt(a: number, b: number): void {
     this.#siding = [a, b].map((u, leg) => {
       const l = this.legs[leg]!;
-      let least = Infinity;
-      for (let d = -this.half - 10; d <= this.half + 10; d += 5) least = Math.min(least, Math.abs(l.beside!.at(l.s0 + u + d - l.u0)));
-      return { u, push: Math.max(0, (this.#width + 0.5 - least) / 2) };
+      let least = Infinity, widest = 0;
+      for (let d = -this.half - 10; d <= this.half + 10; d += 5) {
+        const aside = l.beside!.at(l.s0 + u + d - l.u0);
+        least = Math.min(least, Math.abs(aside));
+        if (Math.abs(aside) > Math.abs(widest)) widest = aside;
+      }
+      // Away from the other track, to the right when there is only one.
+      return { u, push: (widest > SINGLE ? -1 : 1) * Math.max(0, (this.#width + 0.5 - least) / 2) };
     });
   }
 
@@ -150,6 +155,7 @@ export class Circuit {
   }
 }
 
+const larger = (a: number, b: number): number => (Math.abs(a) > Math.abs(b) ? a : b);
 const P: TrackPoint = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
 
 /** Nearest point of a way: metre, sideways distance (+ = right of the way) and what is missing along it. */
