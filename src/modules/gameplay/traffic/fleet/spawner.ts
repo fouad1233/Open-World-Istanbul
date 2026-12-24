@@ -105,6 +105,7 @@ export class Spawner {
   gone(scene: Scene, { fx: x, fz: z, y, stuck, still, plan, goal }: Agent): boolean {
     const d = Math.hypot(x - scene.x, z - scene.z);
     if (d > this.radius + SEAM + 30) return true;
+    if (stuck > 60 && d > 110) return true;
     if (d < BACK || (d < 200 && scene.sees(x, y, z))) return false;
     return stuck > 30 || (still > 2 && !plan.length && !goal) || (this.#sim.agents.size > this.wanted + 3 && d > this.radius * 0.6);
   }

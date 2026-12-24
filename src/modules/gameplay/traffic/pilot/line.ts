@@ -19,7 +19,7 @@ export class Line {
   advance(x: number, z: number): void {
     const n = this.points.length;
     let best = Infinity, to = this.#at, walked = 0;
-    for (let k = 0; k < Math.min(n, 60) && walked < 60; k++) {
+    for (let k = 0; k < Math.min(n, 60) && (k < 2 || walked < 60); k++) {
       const i = this.#at + k;
       if (!this.loop && i > n - 1) break;
       const p = this.points[i % n], q = this.points[(i + 1) % n], d = (p[0] - x) ** 2 + (p[2] - z) ** 2;
