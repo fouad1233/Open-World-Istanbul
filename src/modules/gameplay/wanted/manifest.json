@@ -1,0 +1,12 @@
+{
+  "id": "wanted",
+  "layer": "gameplay",
+  "title": { "tr": "Polis ve aranma", "en": "Police" },
+  "summary": "Five stars with witnesses and telephone calls, search area and escape, officers, patrol cars, road blocks with spikes, special unit, helicopter with searchlight, police boats, arrest and fine, everyday patrols.",
+  "provides": ["wanted"],
+  "requires": ["player", "entities", "physics"],
+  "optional": ["world", "roads", "npcs", "vehicles", "drivers", "combat", "economy", "dialog", "ui", "map", "camera", "input", "lights", "render", "environment", "vfx", "audio", "interiors", "models", "signals", "characters"],
+  "emits": ["wanted:changed", "wanted:phase", "wanted:reported", "player:arrested", "ui:toast", "ui:help", "ui:title", "ui:subtitle"],
+  "listens": ["vehicle:stolen", "vehicle:crash", "entity:damaged", "entity:died", "combat:hit", "combat:shot", "combat:explosion", "npc:called-police", "player:died", "economy:changed", "vehicle:despawned"],
+  "order": 75
+}
