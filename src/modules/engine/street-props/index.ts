@@ -25,7 +25,7 @@ async function loadCity(): Promise<CityStreets | null> {
     const response = await fetch(new URL(`worlds/${world.pack.id}/roads.owc`, document.baseURI));
     if (!response.ok || response.headers.get('content-type')?.includes('html')) throw new Error(`roads.owc: ${response.status}`);
     const bytes = await response.arrayBuffer();
-    return await game.services.get('jobs').run('street-props/city', bytes, { priority: 120, transfer: [bytes] });
+    return await game.services.get('jobs').run('street-props/city', bytes, { priority: 95, transfer: [bytes] });
   } catch (error) {
     log.warn('no roads, so no lamps and no furniture along them', error);
     return null;

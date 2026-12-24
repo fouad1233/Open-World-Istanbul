@@ -66,7 +66,7 @@ export default {
     jobs = services.get('jobs');
     environment = services.tryGet('environment');
     const { level } = render.quality;
-    pictures = pictureTexture(await jobs.run('shopfronts/windows', { scale: level === 'high' || level === 'ultra' ? 1 : 0.5 }, { priority: 60 }));
+    pictures = pictureTexture(await jobs.run('shopfronts/windows', { scale: level === 'high' || level === 'ultra' ? 1 : 0.5 }, { priority: 150 }));
     fronts = frontMaterial(pictures);
     spill = spillMaterial();
     leds = ledMaterial();

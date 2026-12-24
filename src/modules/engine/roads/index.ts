@@ -45,7 +45,7 @@ export default {
       const answer = await fetch(new URL(`worlds/${pack.id}/roads.owc`, document.baseURI).href);
       if (!answer.ok) throw new Error(`HTTP ${answer.status}`);
       const bytes = await answer.arrayBuffer();
-      data = await jobs.run('roads/open', bytes, { transfer: [bytes] });
+      data = await jobs.run('roads/open', bytes, { priority: 150, transfer: [bytes] });
     } catch (error) {
       print.warn('no road network:', error instanceof Error ? error.message : error);
       data = NO_ROADS();

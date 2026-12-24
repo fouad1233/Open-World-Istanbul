@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { WaveBank } from './wave-bank.ts';
-import { numbers, waveSurface, type Algebra } from './wave-formula.ts';
+import { numbers, waveSurface, type Algebra, waveAt } from './wave-formula.ts';
 
 /** The same algebra with every step rounded to 32 bits, as a graphics card computes it. */
 const f = Math.fround;
@@ -85,4 +85,15 @@ describe('waves', () => {
     const bank = gale(), s = bank.slots.map((x) => ({ ...x, gain: 1 }));
     expect(waveSurface(numbers, 3, 4, s, bank.warp).height).toBe(bank.height(17411, -11260, 1));
   });
+});
+
+it('the fast copy for numbers gives what the shared formula gives', () => {
+  const waves = Array.from({ length: 9 }, (_, i) => ({ kx: 0.02 * (i + 1), kz: 0.05 * Math.sin(i), amplitude: i === 4 ? 0 : 0.3 / (i + 1), phase: i * 1.7, gain: 0.8 }));
+  const warp = { phaseA: 0.4, phaseB: 2.1 }, out = { height: 0, slopeX: 0, slopeZ: 0 };
+  for (let k = 0; k < 40; k++) {
+    const x = k * 37.3 - 600, z = k * -21.7 + 90, a = waveSurface(numbers, x, z, waves, warp), b = waveAt(x, z, waves, warp, out);
+    expect(b.height).toBeCloseTo(a.height, 9);
+    expect(b.slopeX).toBeCloseTo(a.slopeX, 9);
+    expect(b.slopeZ).toBeCloseTo(a.slopeZ, 9);
+  }
 });

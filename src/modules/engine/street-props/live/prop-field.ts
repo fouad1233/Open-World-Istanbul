@@ -55,7 +55,7 @@ export class PropField {
   async load(kinds: readonly string[], priority: number): Promise<void> {
     const all = kinds.flatMap(states), missing = all.filter((k) => !this.#pools.has(k) && !this.#waiting.has(k));
     for (let i = 0; i < missing.length; i += 8) {
-      const batch = missing.slice(i, i + 8), job = this.#jobs.run('street-props/shapes', batch, { priority: priority + 5 }).then((shapes) => {
+      const batch = missing.slice(i, i + 8), job = this.#jobs.run('street-props/shapes', batch, { priority: priority + 0.5 }).then((shapes) => {
         for (const k of batch) this.#pools.set(k, null);
         for (const s of shapes) this.#pools.set(s.kind, new ShapePool(s, this.root));
       });

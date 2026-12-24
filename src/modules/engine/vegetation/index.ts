@@ -1,4 +1,4 @@
-import type { GameModule, PhysicsService, QualityPreset, RenderService, Unsubscribe, WorldService } from '@contracts';
+import type { GameModule, JobMap, PhysicsService, QualityPreset, RenderService, Unsubscribe, WorldService } from '@contracts';
 import { surfaceArrays } from '@kit/render/index.ts';
 import { Grass } from './grass.ts';
 import { GroundWindow } from './ground-window.ts';
@@ -16,6 +16,8 @@ let pool: PlantPool, planting: Planting, ground: GroundWindow;
 let scene: PlantScene | null = null, field: PlantField | null = null, grass: Grass | null = null, atlas: PictureAtlas | null = null, trunks: Trunks | null = null;
 let off: Unsubscribe[] = [];
 const cone = new ViewCone();
+/** Shapes and the woods on the horizon; workers begin while the other modules still start. */
+let drawings: Promise<[JobMap['vegetation/shapes']['out'], JobMap['vegetation/far']['out'], void]>;
 let version = -1, farList = false, wait = 0, ms = 0;
 
 function configure(q: QualityPreset): void {
@@ -34,9 +36,16 @@ export default {
   init({ services, events, debug }) {
     render = services.get('render');
     world = services.get('world');
-    const { quality } = render, high = quality.level === 'high' || quality.level === 'ultra';
+    const jobs = services.get('jobs'), { quality } = render, high = quality.level === 'high' || quality.level === 'ultra';
     pool = new PlantPool(high ? 64 : 32);
-    planting = new Planting(pool, services.get('jobs'));
+    planting = new Planting(pool, jobs);
+    drawings = Promise.all([
+      jobs.run('vegetation/shapes', null, { priority: 150 }),
+      jobs.run('vegetation/far', { ground: world.far.ground, heights: world.far.heights, spacing: high ? 28 : 40 }, { priority: 50 }),
+      surfaceArrays().ready,
+    ]);
+    // `start` reports a failure.
+    drawings.catch(() => undefined);
     ground = new GroundWindow((key) => world.tile(key));
     off = [
       world.addLayer({ id: 'vegetation', levels: ['near', 'mid'], order: 40, build: (view) => planting.build(view, 0.4 + 0.6 * render.quality.density) }),
@@ -60,13 +69,8 @@ export default {
     }
   },
 
-  async start({ services }) {
-    const jobs = services.get('jobs'), { quality } = render, high = quality.level === 'high' || quality.level === 'ultra';
-    const [shapes, far] = await Promise.all([
-      jobs.run('vegetation/shapes', null, { priority: 150 }),
-      jobs.run('vegetation/far', { ground: world.far.ground, heights: world.far.heights, spacing: high ? 28 : 40 }, { priority: 50 }),
-      surfaceArrays().ready,
-    ]);
+  async start() {
+    const { quality } = render, high = quality.level === 'high' || quality.level === 'ultra', [shapes, far] = await drawings;
     scene = new PlantScene(shapes.vertices, shapes.sizes);
     atlas = takePictures(render.renderer, scene, high ? [64, 96] : [40, 60]);
     field = new PlantField(scene, pool, atlas, far);

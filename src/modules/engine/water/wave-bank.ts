@@ -1,6 +1,6 @@
 import type { Point3 } from '@contracts';
 import { clamp } from '@core/math/index.ts';
-import { numbers, PROFILE_VARIANCE, WARP_A, WARP_B, waveSurface, type WaveTerm } from './wave-formula.ts';
+import { PROFILE_VARIANCE, WARP_A, WARP_B, waveAt, type WaveResult, type WaveTerm } from './wave-formula.ts';
 
 const TAU = Math.PI * 2;
 const GRAVITY = 9.81;
@@ -109,11 +109,13 @@ export class WaveBank {
     this.openHeight = 4 * Math.sqrt(variance);
   }
 
+  readonly #surface: WaveResult<number> = { height: 0, slopeX: 0, slopeZ: 0 };
+
   #sample(x: number, z: number, exposure: number) {
     const gains = this.#gains;
     for (let b = 0; b < gains.length; b++) gains[b] = exposure ** SHELTER_POWER[b]!;
     for (const s of this.slots) s.gain = gains[s.band]!;
-    return waveSurface(numbers, x - this.origin.x, z - this.origin.z, this.slots, this.warp);
+    return waveAt(x - this.origin.x, z - this.origin.z, this.slots, this.warp, this.#surface);
   }
 
   /** Significant wave height where the water is this exposed, metres. */
