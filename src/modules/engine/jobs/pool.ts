@@ -35,6 +35,11 @@ export class WorkerPool {
     return this.#queue.length + this.#workers.reduce((n, w) => n + (w.entry ? 1 : 0), 0);
   }
 
+  /** Starts all workers: their own start takes as long as many a job. */
+  warm(): void {
+    while (this.#workers.length < this.#limit) this.#spawn();
+  }
+
   run(name: string, input: unknown, opts: { priority?: number; signal?: AbortSignal; transfer?: Transferable[] } = {}): Promise<unknown> {
     return new Promise((resolve, reject) => {
       if (opts.signal?.aborted) return reject(opts.signal.reason);

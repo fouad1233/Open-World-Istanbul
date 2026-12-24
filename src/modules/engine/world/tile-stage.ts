@@ -17,6 +17,8 @@ interface Part {
 
 /** Layers without which a tile must not be shown: what the game stands on, and what the other ring shows already. */
 const isEssential = (l: TileLayer): boolean => l.required === true || l.levels.length > 1;
+/** Everything else is built after the essential parts of every near tile (100..95), before the middle ring (60 and less). */
+const LATER = 6;
 
 /**
  * One tile at one level: every layer builds its part into a hidden group. The stage is shown when the essential
@@ -71,7 +73,7 @@ export class TileStage {
     part.group.name = layer.id;
     this.root.add(part.group);
     const { signal } = part.controller;
-    const priority = this.#priority - layer.order / 1000;
+    const priority = this.#priority - layer.order / 1000 - (isEssential(layer) ? 0 : LATER);
     const view: TileView = {
       key: this.#tile.data.key, level: this.level, data: this.#tile.data, source: this.#tile.source, group: part.group, signal, priority,
       onDispose: (fn) => {

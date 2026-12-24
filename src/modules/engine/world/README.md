@@ -25,6 +25,8 @@ flowchart TB
 
 - Call `world.addLayer(...)` in `init`. `build` runs inside the main-thread budget, once per tile and level; pass `view.priority` and `view.signal` on to `jobs.run`.
 - Add objects to `view.group`. It is hidden until the **essential** layers of the tile are done: those with `required`, and those that serve both levels (the other level shows them already). Everything else may appear later.
+- Essential layers of all near tiles come before the other layers of any tile; `view.priority` says so to the workers too.
+- From `init` of this module on tiles are downloaded and decoded; layers are built once all modules have registered theirs (`streamer.building`).
 - Going from `mid` to `near` builds a new view first and drops the old one afterwards, so the same tile can exist twice for a moment.
 - `world:tile` fires in the frame in which the picture changes. `level: 'far'` means: only the coarse city is left here.
 - `onDispose` runs when the frame has time, a little after the tile became invisible.

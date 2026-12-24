@@ -47,6 +47,8 @@ export interface StreamerDeps extends StageDeps {
 /** Keeps the tiles around the focus loaded and built: decides, downloads, builds, swaps, unloads. */
 export class TileStreamer {
   rings: Rings;
+  /** False while modules still register their layers: tiles are only downloaded and decoded. */
+  building = true;
   readonly #deps: StreamerDeps;
   readonly #focus: Focus;
   readonly #layers: TileLayer[] = [];
@@ -184,7 +186,7 @@ export class TileStreamer {
         if (t.loading) continue;
         if (t.retryAt > now) wake = Math.min(wake, t.retryAt);
         else if (this.#loads < LOADS) void this.#load(t);
-      } else if (!t.next && t.level !== t.want && this.#stages < STAGES) void this.#stage(t, t.loaded);
+      } else if (this.building && !t.next && t.level !== t.want && this.#stages < STAGES) void this.#stage(t, t.loaded);
     }
     clearTimeout(this.#timer);
     if (wake < Infinity) this.#timer = setTimeout(() => this.#pump(), wake - now + 5);

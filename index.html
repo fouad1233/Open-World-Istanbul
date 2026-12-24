@@ -6,6 +6,11 @@
     <meta name="theme-color" content="#0d1b2a" />
     <meta name="description" content="Gerçek haritadan kurulan, tarayıcıda oynanan açık dünya İstanbul. An open-world Istanbul built from the real map." />
     <title>Open World İstanbul</title>
+    <!-- The modules wait for these; without the hint they are only found after a megabyte of code has run. -->
+    <link rel="preload" as="fetch" crossorigin vite-ignore href="./worlds/istanbul/index.json" />
+    <link rel="preload" as="fetch" crossorigin vite-ignore href="./worlds/istanbul/far.owc" />
+    <link rel="preload" as="fetch" crossorigin vite-ignore href="./worlds/istanbul/rails.owc" />
+    <link rel="preload" as="fetch" crossorigin vite-ignore href="./worlds/istanbul/roads.owc" />
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1b2a; color: #f4ead5; font: 16px/1.4 system-ui, "Segoe UI", Roboto, sans-serif; }
       #game { position: fixed; inset: 0; }

@@ -51,6 +51,10 @@ export default {
       focus,
     });
     services.provide('world', world);
+    // The first tiles arrive while the other modules still start.
+    world.streamer.building = false;
+    world.focus.update(0);
+    world.streamer.plan();
     events.on('render:quality', ({ quality: q }) => (world.streamer.rings = { near: q.nearRadius, mid: q.midRadius }));
 
     debug.value('World', 'tiles near / mid', () => `${world.streamer.counts.near} / ${world.streamer.counts.mid}`);
@@ -61,7 +65,7 @@ export default {
   },
 
   async start({ events }) {
-    world.focus.update(0);
+    world.streamer.building = true;
     const { x, z } = world.focus, radius = 200;
     const timer = setInterval(() => {
       const percent = Math.round(world.streamer.readiness(x, z, radius) * 100);

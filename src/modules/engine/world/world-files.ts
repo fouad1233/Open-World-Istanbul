@@ -16,10 +16,15 @@ export class HttpFiles implements WorldFiles {
   readonly name = 'files';
   readonly #base: string;
   readonly #kept = new Map<TileKey, ArrayBuffer>();
+  /** Asked for at once, together with the index; everybody waits for it. */
+  readonly #far: Promise<Response>;
   #bytes = 0;
 
   constructor(base: string) {
     this.#base = base;
+    this.#far = this.#get('far.owc');
+    // A missing world is reported by `index`.
+    this.#far.catch(() => undefined);
   }
 
   /** Rejects when the world is not there. Development servers answer missing files with a web page. */
@@ -30,7 +35,7 @@ export class HttpFiles implements WorldFiles {
   }
 
   async far(progress: (ratio: number) => void): Promise<ArrayBuffer> {
-    const response = await this.#get('far.owc');
+    const response = await this.#far;
     // Taking the reader locks the body, so only when there is a length to compare with.
     const total = Number(response.headers.get('content-length')), reader = total ? response.body?.getReader() : undefined;
     if (!reader) return response.arrayBuffer();

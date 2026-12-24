@@ -6,6 +6,8 @@ export class MainQueue {
   #order = 0;
   #dirty = false;
   #timer: ReturnType<typeof setTimeout> | undefined;
+  /** The game loop runs and drains the queue every frame. */
+  #looped = false;
 
   get size(): number {
     return this.#tasks.length;
@@ -26,13 +28,22 @@ export class MainQueue {
         },
       });
       this.#dirty = true;
-      // While the game loop is not running yet (loading) nobody calls `drain`; this timer does.
-      this.#timer ??= setTimeout(this.#idle, 40);
+      this.#wake();
     });
   }
 
   /** Runs tasks until the budget is spent; always at least one. */
   drain(budgetMs: number): void {
+    this.#looped = true;
+    this.#work(budgetMs);
+  }
+
+  /** While the modules start nobody calls `drain` and nobody plays: go on at once. Later only a stand-in for frames that do not come. */
+  #wake(): void {
+    this.#timer ??= setTimeout(() => this.#work(20), this.#looped ? 40 : 0);
+  }
+
+  #work(budgetMs: number): void {
     clearTimeout(this.#timer);
     this.#timer = undefined;
     if (!this.#tasks.length) return;
@@ -44,8 +55,6 @@ export class MainQueue {
     let done = 0;
     do this.#tasks[done++].run(); while (done < this.#tasks.length && performance.now() < end);
     this.#tasks.splice(0, done);
-    if (this.#tasks.length) this.#timer = setTimeout(this.#idle, 40);
+    if (this.#tasks.length) this.#wake();
   }
-
-  readonly #idle = (): void => this.drain(20);
 }
