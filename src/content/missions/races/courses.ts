@@ -1,6 +1,6 @@
 import type { LatLon, LocalText } from '@contracts';
 import type { RaceCourse } from '@contracts/ext/missions.ts';
-import { t } from '../words.ts';
+import { t } from './words.ts';
 
 export interface RaceEntry {
   name: LocalText;

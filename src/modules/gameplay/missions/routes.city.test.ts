@@ -101,6 +101,42 @@ describe.skipIf(!existsSync(`${MAP}/roads.owc`))('on the real map', () => {
     }
   }, 200000);
 
+  type Spot = readonly [number, number];
+  const content = import.meta.glob<{ JUMPS?: ReadonlyArray<{ id: string; from: Spot; ramp: Spot; headingDeg: number }>; PLACES?: ReadonlyArray<{ name: { tr: string }; at: Spot }> }>('/src/content/missions/{challenges/index,jobs/places}.ts', { eager: true });
+  const lists = Object.values(content), bend = (a: number, b: number): number => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+
+  for (const j of lists.flatMap((l) => l.JUMPS ?? [])) {
+    it(`${j.id}: straight run-up, room to land`, () => {
+      if (process.env.MISSIONS_PRINT) straightNear(j);
+      const [x, , z] = local(j.from), [u, , v] = local(j.ramp), run = Math.hypot(u - x, v - z), way = Math.atan2(x - u, z - v);
+      expect(run).toBeGreaterThan(70);
+      expect(bend(way, (-j.headingDeg * Math.PI) / 180)).toBeLessThan(0.12);
+      // The middle of a road all the way from the start to 70 metres behind the ramp.
+      for (let d = 0; d < run + 70; d += 10) expect(roads.nearest(x - Math.sin(way) * d, z - Math.cos(way) * d, { mode: 'car' })!.distance).toBeLessThan(6.5);
+    });
+  }
+
+  /** Looks for a street of 190 m without a bend. */
+  function straightNear(j: { id: string; from: Spot; headingDeg: number }): void {
+    const [x, , z] = local(j.from);
+    let best: { score: number; text: string } | null = null;
+    for (const id of roads.edgesNear(x, z, 1500)) {
+      const e = roads.edge(id);
+      if (!roads.allows(id, 'car') || e.bridge || e.tunnel || e.length < 200 || e.width < 5) continue;
+      for (let s = 5; s < e.length - 195; s += 10) {
+        const at = (d: number) => ({ ...roads.sample({ edge: id, direction: 1, lane: 0, s: s + d }) }), a = at(0), way = [40, 80, 120, 150, 190].map((d) => at(d));
+        if (way.some((w) => bend(Math.atan2(a.x - w.x, a.z - w.z), a.yaw) > 0.035)) continue;
+        const back = e.lanesForward === 0, drop = (a.y - way[4]!.y) * (back ? -1 : 1), score = e.width * 2 + drop * 1.5 - Math.hypot(a.x - x, a.z - z) / 60, from = back ? at(190) : a, ramp = back ? at(80) : at(110);
+        if (!best || score > best.score) best = { score, text: `from: [${place(from)}], ramp: [${place(ramp)}], headingDeg: ${(((-Math.atan2(from.x - ramp.x, from.z - ramp.z) * 180) / Math.PI + 360) % 360).toFixed(0)}, // ${e.name} ${e.width} m, falls ${drop.toFixed(1)}` };
+      }
+    }
+    console.log(`JUMP ${j.id}: ${best?.text}`);
+  }
+
+  it('all places people want to go to lie at a street', () => {
+    for (const p of lists.flatMap((l) => l.PLACES ?? [])) expect(roads.nearest(local(p.at)[0], local(p.at)[2], { mode: 'car' })!.distance, p.name.tr).toBeLessThan(80);
+  });
+
   for (const def of missions.filter((d) => d.start)) {
     it(`${def.id} starts at a place one can stand`, async () => {
       const [x, , z] = local(def.start!.at);

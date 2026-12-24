@@ -5,8 +5,8 @@
   "summary": "Runs mission scripts: tutorial, jobs, races, challenges; markers, objectives, retry, clean-up, records, ghosts.",
   "provides": ["missions"],
   "requires": ["ui"],
-  "optional": ["render", "environment", "world", "roads", "player", "vehicles", "npcs", "interaction", "dialog", "map", "input", "economy", "inventory", "save", "menus", "loading", "physics", "jobs", "models", "audio", "camera", "interiors", "drivers", "animals", "spots", "transit", "vfx", "traffic"],
+  "optional": ["render", "environment", "world", "roads", "player", "vehicles", "npcs", "interaction", "dialog", "map", "input", "economy", "inventory", "save", "menus", "loading", "physics", "jobs", "models", "audio", "camera", "interiors", "drivers", "animals", "spots", "transit", "vfx", "water"],
   "emits": ["mission:started", "mission:ended", "ui:objective", "ui:help", "ui:subtitle", "ui:title", "ui:toast"],
-  "listens": ["game:started", "player:died", "save:loaded", "vehicle:crash", "vehicle:exploded"],
+  "listens": ["game:started", "player:died", "player:respawned", "save:loaded", "vehicle:crash", "vehicle:exploded"],
   "order": 160
 }

@@ -1,6 +1,6 @@
 import type { MissionDef } from '@contracts';
 import '@contracts/ext/missions.ts';
-import { t } from '../words.ts';
+import { t } from './words.ts';
 import { RACES, type RaceEntry } from './courses.ts';
 
 const PLACES = [t('birinci', 'first'), t('ikinci', 'second'), t('üçüncü', 'third')];
