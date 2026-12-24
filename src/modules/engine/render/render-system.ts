@@ -79,7 +79,7 @@ export class RenderSystem implements RenderService {
     if (!known && !gpu.software && this.#auto() && !this.#still) this.#calibration = new Calibration(guess.level, guess.max);
     this.#quality = presetFor(this.#level(), ctx.settings.all());
     this.#gate = new ShaderGate(renderer);
-    this.#gate.covered = () => this.#still || !!ctx.services.tryGet('loading')?.visible;
+    this.#gate.covered = () => !!ctx.services.tryGet('loading')?.visible;
 
     // Without a reversed depth buffer 0.1 m would make far walls flicker.
     this.camera = new PerspectiveCamera(ctx.settings.get('fov'), 1, renderer.reversedDepthBuffer ? 0.1 : 0.3, 60000);
@@ -129,7 +129,7 @@ export class RenderSystem implements RenderService {
   }
 
   get busy(): boolean {
-    return this.#calm < CALM || !!this.#calibration;
+    return !this.#still && (this.#calm < CALM || !!this.#calibration);
   }
 
   get canvas(): HTMLCanvasElement {
@@ -155,7 +155,8 @@ export class RenderSystem implements RenderService {
     updateMatrices(this.scene);
     const timed = !this.#still && (this.#frame++ % TIMER_EVERY === 0 || !!this.#calibration);
     if (timed) this.#timer.begin();
-    this.#gate.open();
+    // A test picture wants everything at once, and a software renderer pays dearly for every unfinished picture in between.
+    if (!this.#still) this.#gate.open();
     try {
       this.#chain!.render();
     } finally {
