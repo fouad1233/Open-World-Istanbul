@@ -177,7 +177,8 @@ export class Rider {
       this.#ctx.events.emit('ui:toast', { text: { tr: 'Burada inecek yer yok.', en: 'There is no room to get out here.' } });
       return;
     }
-    if (to[1] > HIGH && !this.#walker.probe.rayDown(to[0], to[1], to[2], HIGH)) {
+    // From knee height: a ray that starts in the surface itself misses it.
+    if (to[1] > HIGH && !this.#walker.probe.rayDown(to[0], to[1] + 0.5, to[2], HIGH + 0.5)) {
       // Out of an aircraft: falls on with its speed, unhurt, and may open the parachute.
       this.standUp(to, null);
       Object.assign(this.#walker.velocity, { x: velocity[0], y: Math.min(velocity[1], 0), z: velocity[2] });

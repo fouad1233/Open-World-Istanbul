@@ -83,7 +83,7 @@ export function exitSpot(physics: PhysicsService, v: Seated, seat: SeatDef): Vec
   }
   // Nothing below, in a helicopter or over a cliff: a jump, clear of the hull and of what turns above it.
   const { x, y, z } = v.position;
-  if (y > HIGH && !physics.raycast({ x, y, z }, DOWN, HIGH, { layers: SOLID, ignore: v.body })) {
+  if (y > HIGH && !physics.raycast({ x, y: y + 0.5, z }, DOWN, HIGH + 0.5, { layers: SOLID, ignore: v.body })) {
     toWorld(v, own * (wide + 0.5), -0.6, ez, p);
     return [p.x, p.y, p.z];
   }

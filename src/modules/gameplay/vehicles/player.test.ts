@@ -73,6 +73,23 @@ describe('the player', () => {
     expect(player.character.animation).not.toBe('knockdown');
   });
 
+  it('gets out onto a hill, not into the air', async () => {
+    yard.ctx.services.get('physics').addStatic([{ shape: 'box', center: [0, 40, 0], halfExtents: [30, 40, 30] }], { position: [500, 0, 0], yaw: 0 });
+    const high = await yard.vehicles.spawn('sedan', { position: [502.2, 80, 0], yaw: 0, mode: 'parked' });
+    await player.teleport([500, 80, 0], 0);
+    yard.run(0.3);
+    keys.tap('enter-exit');
+    yard.run(5);
+    expect(player.vehicle).toBe(high);
+    keys.tap('enter-exit');
+    yard.run(0.2);
+    // The clip for climbing out, not a jump.
+    expect(player.character.animation).toBe('exit-car');
+    yard.run(2);
+    expect([player.grounded, player.character.animation]).toEqual([true, 'idle']);
+    expect(player.position.y).toBeCloseTo(80, 1);
+  });
+
   it('is thrown from a motorcycle that hits a wall', async () => {
     yard.ctx.services.get('physics').addStatic([{ shape: 'box', center: [0, 0.25, -40], halfExtents: [8, 0.25, 0.5] }], { position: [30, 0, 0], yaw: 0 });
     const moto = await yard.vehicles.spawn('moto', { position: [30, 0, 0], yaw: 0 });
