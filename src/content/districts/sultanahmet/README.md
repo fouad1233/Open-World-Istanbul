@@ -13,7 +13,7 @@ flowchart LR
 
 | File | Content |
 | --- | --- |
-| `district.json` | 13 landmarks, 12 places, props, people, taxis, 5 beads, 14 corrected buildings |
+| `district.json` | 13 landmarks, 12 places, props, people, taxis, 5 beads, 29 corrected buildings, one zone without trees |
 | [`landmarks/`](landmarks/README.md) | the landmarks and what is where |
 | `landmarks.test.ts` | every landmark at three levels: triangles, size, loose parts, height and radius |
 
@@ -24,6 +24,13 @@ flowchart LR
   The height of the two minarets at the court (55 m) is an estimate.
 - Obelisk of Theodosius 18.5 m (25.6 m with base), Serpent Column 5.35 m, Walled Obelisk 32 m: encyclopaedic, from memory.
 - Heights of palace, tomb, Firuz Ağa, pavilion and shops are estimates.
+
+## Traps
+
+- The view from the pool to the mosque is kept open by `clear` (trees only): a wedge from the viewpoint `iki-cami-seyri` towards the dome.
+- The map has a market place at the Arasta, and `street-props` fills the lane with fruit stalls wherever there is room. The goods in front of the shops
+  (every 3.3 m on both sides) take that room; remove them and the stalls come back.
+- Hotels west of the square got their floors and fronts by hand: the map only knows "hotel", which is drawn as a modern block.
 
 ## Known gaps
 

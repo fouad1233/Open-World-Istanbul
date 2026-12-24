@@ -26,10 +26,11 @@ export default {
     if (b.lod === 2) b.mat('white', '#e4f3f5').cylinder(0.25, 6.9, { y: 0.3, top: 0.05, segments: 4 });
     else {
       b.mat('marble').lathe([[1.6, 0.2], [1.6, 0.55], [0.5, 0.62], [0.5, 1], [1.1, 1.15], [1.15, 1.28], [0.9, 1.28], [0.4, 1.15]], { segments: 24, caps: false });
-      const n = b.lod ? 5 : 14, r = 3, thin = b.lod ? 0.026 : 0.014;
+      const n = b.lod ? 5 : 14, r = 3, thin = b.lod ? 0.026 : 0.011;
       // Water is thin and clear: the middle jet is a bundle of strands of unequal height, foam only where they fall.
       b.mat('glass', '#e6f3f6');
       b.cylinder(0.07, 6.2, { y: 1, top: 0.012, segments: 6 }).ring(b.lod ? 4 : 9, 0.16, (_, i) => b.cylinder(0.035, 3.4 + ((i * 5) % 9) * 0.26, { y: 1, top: 0.008, segments: 4 }));
+      b.mat('white', '#d3e6ea');
       b.ring(b.lod ? 8 : 20, 0.9, () => b.at({ ry: Math.PI }, () => b.tube(flight(2.6, 2.5, n), thin, { segments: r })));
       b.ring(b.lod ? 12 : 40, R - 1.4, () => b.tube(flight(4.4, 2, n), thin, { segments: r }));
       if (b.detail) {
