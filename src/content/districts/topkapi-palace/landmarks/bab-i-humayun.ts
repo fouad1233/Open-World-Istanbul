@@ -1,4 +1,4 @@
-import type { LandmarkBuilder, ModelBuilderApi } from '@contracts';
+import type { LandmarkBuilder, LandmarkSite, ModelBuilderApi, Vec3 } from '@contracts';
 import { rectPlan } from '@kit/houses/index.ts';
 import { archRing, inscription, Parts } from '@kit/ottoman/index.ts';
 import { crestRow, entablature, TOPKAPI } from '@kit/palace/index.ts';
@@ -21,16 +21,40 @@ export default {
     parts.at(b, { x: 0, z: SHIFT }, () => gate(b, parts));
     parts.flush(b);
   },
+  /** The wall of the map blocks the passage, so the gatekeepers let people through. */
+  live(ctx, site) {
+    const interaction = ctx.services.tryGet('interaction');
+    if (!interaction) return;
+    const outside: Vec3 = [0, 0, SHIFT - D / 2 - 1.6], inside: Vec3 = [0, 0, SHIFT + D / 2 + 1.6];
+    const pass = (id: string, from: Vec3, to: Vec3, yaw: number, prompt: { tr: string; en: string }): (() => void) => {
+      const [x, y, z] = site.toWorld(from);
+      return interaction.add({
+        id: `${site.id}.${id}`, position: { x, y, z }, radius: 4, prompt,
+        use: async (game) => { await game.services.tryGet('player')?.teleport(ground(site, to), site.yaw + yaw); },
+      });
+    };
+    const off = [
+      pass('in', outside, inside, Math.PI, { tr: 'Saraya gir', en: 'Enter the palace' }),
+      pass('out', inside, outside, 0, { tr: 'Meydana çık', en: 'Go out to the square' }),
+    ];
+    return { dispose: () => { for (const stop of off) stop(); } };
+  },
 } satisfies LandmarkBuilder;
+
+/** Without a height the player lands on whatever ground is there. */
+function ground(site: LandmarkSite, local: Vec3): { x: number; z: number } {
+  const [x, , z] = site.toWorld(local);
+  return { x, z };
+}
 
 function gate(b: ModelBuilderApi, parts: Parts): void {
   const side = (W - CORE) / 2, sx = (CORE + side) / 2;
-  b.mat('ashlar-rough', '#b8b0a0');
+  b.mat('limestone', '#b3a998');
   // Front layer with the great recess, behind it the gate proper.
   b.mat('marble', '#d8d2c4').at(0, 0, -D / 2 + 1.1, () => b.arch(7.4, 10.4, 2.6, { shape: 'pointed', pier: (CORE - 7.4) / 2, top: H - 10.4 }));
   b.at(0, 0, 1.25, () => b.arch(4.2, 6, D - 2.5, { shape: 'pointed', pier: (CORE - 4.2) / 2, top: H - 6 }));
   for (const s of [1, -1]) {
-    b.mat('ashlar-rough', '#b8b0a0').at(s * sx, 0, -D / 2 + 0.7, () => b.arch(3.6, 7.6, 1.4, { shape: 'pointed', pier: (side - 3.6) / 2, top: H - 7.6 }));
+    b.mat('limestone', '#b3a998').at(s * sx, 0, -D / 2 + 0.7, () => b.arch(3.6, 7.6, 1.4, { shape: 'pointed', pier: (side - 3.6) / 2, top: H - 7.6 }));
     b.box(side, H, D - 1.4, { x: s * sx, z: 0.7, skip: 'b' });
     b.collideBox((W - 4.2) / 2, H, D, { x: (s * (W + 4.2)) / 4 });
     if (b.lod === 2) continue;
@@ -41,8 +65,8 @@ function gate(b: ModelBuilderApi, parts: Parts): void {
   }
   b.at(0, H - 0.5, 0, () => entablature(b, { plan: rectPlan(W, D), h: 0.5, kind: 'course', stone: TOPKAPI.trim }));
   b.mat('lead').box(W - 1, 0.1, D - 1, { y: H, skip: 'b' });
-  parts.at(b, { x: 0, y: H, z: 0 }, () => crestRow(b, { plan: rectPlan(W, D), h: 1.5, step: 1.9, t: 0.7, stone: { mat: 'ashlar-rough', tint: '#c4bcab' } }, parts));
-  if (b.lod === 2) return void b.mat('ashlar-rough', '#c4bcab').extrude(rectPlan(W, D), 0.9, { y: H, caps: 'top' });
+  parts.at(b, { x: 0, y: H, z: 0 }, () => crestRow(b, { plan: rectPlan(W, D), h: 1.5, step: 1.9, t: 0.7, stone: { mat: 'limestone', tint: '#c4bcab' } }, parts));
+  if (b.lod === 2) return void b.mat('limestone', '#c4bcab').extrude(rectPlan(W, D), 0.9, { y: H, caps: 'top' });
   archRing(b, 7.4, 4.9, 5.5, 0.6, -D / 2 - 0.24, 23, ['#efe9db', '#9c9384']);
   // Inscription of Mehmed II over the door, tughra and verses in the recess and above it.
   b.at(0, 0, -D / 2 + 2.5, () => {
