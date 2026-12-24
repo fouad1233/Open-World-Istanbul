@@ -44,7 +44,7 @@ export function aerobatic(b: ModelBuilderApi, o: { base: Paint; ray: Paint; acce
   STANCE.draw(b, (c) => {
     const slash = (z: number, w: number, paint: Paint, back = 0.75): Zone => ({ outline: [[z, 0.66], [z + w, 0.66], [z + w + back, 1.56], [z + back, 1.56]], paint });
     fuselage(c, BODY, {
-      paint: base, step: 0.1, holes: [{ outline: cockpitHole(-0.36, 1.5, 0.26) }], seams: [-1.62],
+      paint: base, step: b.lod === 2 ? 0.3 : 0.1, holes: [{ outline: cockpitHole(-0.36, 1.5, 0.26) }], seams: [-1.62],
       zones: [ringZone(BODY, -2.54, -1.62, ray, 0.4), slash(-1.38, 0.1, accent, 0.4), slash(1.35, 0.32, ray), slash(1.82, 0.26, ray), slash(2.22, 0.2, ray), belt([[-1.1, 0.98], [1.7, 1.05]], [[-1.0, 1.02], [1.8, 1.08]], accent)],
     });
     cockpitTub(c, { z: [-0.46, 1.55], half: [0.28, 0.17], y: [0.86, 1.52], paint: 'metal-painted#3c4145' });
@@ -61,7 +61,7 @@ export function aerobatic(b: ModelBuilderApi, o: { base: Paint; ray: Paint; acce
     /* wings: rays in front of the hinge, the same colours carried on over the ailerons */
     bothSides((side, n) => {
       const bands: WingZone[] = RAYS.map((r) => ({ span: r, chord: [HINGE, 1], paint: ray, face: 'top' }));
-      wing(c, WING, { paint: base, flaps: [{ name: `aileron.${n}`, span: [0.5, TIP - 0.04], hinge: HINGE }], zones: [...bands, ...checkers(1.1, TIP + 0.05, 7, 7, accent, 'bottom')] }, side);
+      wing(c, WING, { paint: base, flaps: [{ name: `aileron.${n}`, span: [0.5, TIP - 0.04], hinge: HINGE }], zones: c.lod === 2 ? [] : [...bands, ...checkers(1.1, TIP + 0.05, 7, 7, accent, 'bottom')] }, side);
       onSide(c, side, (d) => rays(d, ray, accent));
       if (c.detail) onSide(c, side, (d) => {
         // Spades: little plates under the ailerons that make them light.
@@ -70,13 +70,13 @@ export function aerobatic(b: ModelBuilderApi, o: { base: Paint; ray: Paint; acce
         // Sighting frame that the pilot lines up with the horizon.
         dip(d, accent).tube([[TIP, 1.07, -0.62], [TIP + 0.02, 1.4, -0.4], [TIP + 0.02, 1.07, -0.18], [TIP + 0.02, 0.76, -0.4], [TIP, 1.04, -0.62]], 0.008, { segments: 5 });
       });
-      wing(c, PLANE, { paint: base, flaps: [{ name: `elevator.${side > 0 ? 'right' : 'left'}`, span: [0.12, 1.48], hinge: 0.5 }], zones: [{ span: [0.5, 0.7], paint: ray }, { span: [0.9, 1.12], paint: ray }, { span: [1.32, 2], paint: ray }] }, side);
+      wing(c, PLANE, { paint: base, flaps: [{ name: `elevator.${side > 0 ? 'right' : 'left'}`, span: [0.12, 1.48], hinge: 0.5 }], zones: c.lod === 2 ? [] : [{ span: [0.5, 0.7], paint: ray }, { span: [0.9, 1.12], paint: ray }, { span: [1.32, 2], paint: ray }] }, side);
       const place = flankPlace(BODY, side, 0.62, 1.16);
       skinText(c, place, o.number, 0.26, { paint: accent, weight: 0.22, slant: 0.2 });
     });
-    wing(c, FIN, { paint: base, flaps: [{ name: 'rudder', span: [0.12, 1.26], hinge: 0.46 }], zones: [0.3, 0.62, 0.94].map((u, i): WingZone => ({ span: [u, u + 0.14 + i * 0.03], paint: ray })) });
-    springGear(c, { wheel: MAIN, belly: [0.2, 0.7, -1.08], paint: base, chord: 0.13, pants: ray });
-    tailWheel(c, TAIL, [0, 1.12, 3.05]);
+    wing(c, FIN, { paint: base, flaps: [{ name: 'rudder', span: [0.12, 1.26], hinge: 0.46 }], zones: (c.lod === 2 ? [] : [0.3, 0.62, 0.94]).map((u, i): WingZone => ({ span: [u, u + 0.14 + i * 0.03], paint: ray })) });
+    if (c.lod < 2) springGear(c, { wheel: MAIN, belly: [0.2, 0.7, -1.08], paint: base, chord: 0.13, pants: ray });
+    if (c.lod < 2) tailWheel(c, TAIL, [0, 1.12, 3.05]);
     registration(c, BODY, o.registration, 2.86, 1.16, 0.1, { paint: accent });
     navigationLights(c, [TIP + 0.02, 1.06, -0.55], null, 0.018);
     c.collideBox(0.8, 0.92, 6, { y: 0.68, z: 0.4 }).collideBox(0.6, 0.5, 2.2, { y: 1.55, z: 0.7 }).collideBox(7.5, 0.18, 1.3, { y: 0.97, z: -0.45 }).collideBox(3.1, 0.08, 0.9, { y: 1.26, z: 3 }).collideBox(0.1, 1.2, 0.9, { y: 1.3, z: 3.4 });
@@ -89,7 +89,7 @@ function rays(b: ModelBuilderApi, paint: Paint, edge: Paint): void {
   const from: Vec2 = [0.1, -1.45];
   const onHinge = (x: number): Vec2 => [x, WING.middle(x, HINGE)[2] + 0.02];
   const lay = (corners: Vec2[], ink: Paint, k: number): void => {
-    const region = densify(corners, 0.12).map(([x, z]): Vec2 => {
+    const region = densify(corners, b.lod === 2 ? 0.8 : 0.12).map(([x, z]): Vec2 => {
       const u = clamp(x, 0.05, WING.span - 0.002);
       return [u, WING.v(clamp((z - WING.middle(u, 0)[2]) / WING.chord(u), 0.002, HINGE - 0.012))];
     });

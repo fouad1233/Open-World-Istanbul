@@ -40,13 +40,13 @@ export function seaplane(b: ModelBuilderApi, o: SeaplaneLook): void {
     belt([[-3.08, 1.97], [-1.2, 1.91], [1.6, 2.11], [3.4, 2.265], [5.05, 2.31]], [[-3.08, 2.02], [-1.2, 1.96], [1.6, 2.15], [3.4, 2.29], [5.05, 2.325]], line),
     { outline: [[-3.05, 0, 'top'], [-3.05, 0.36, 'top'], [-2.36, 0.4, 'top'], [-2.32, 0, 'top']], paint: 'metal-painted#25292d' },
   ];
-  fuselage(b, BODY, { paint: base, panes: PANES, doors: DOORS, zones, lining: { from: -2.26, to: 1.3, paint: 'plastic#c9c2b2' }, seams: [-2.35, 0.55, 1.4, 2.5, 3.6], step: 0.12 });
+  fuselage(b, BODY, { paint: base, panes: PANES, doors: DOORS, zones, lining: { from: -2.26, to: 1.3, paint: 'plastic#c9c2b2' }, seams: [-2.35, 0.55, 1.4, 2.5, 3.6], step: b.lod === 2 ? 0.35 : 0.16 });
   cabin(b);
 
   /* engine */
   b.at(0, 1.76, -4, (c) => {
-    ringCowl(c, 0.7, 1.02, o.belt, { back: 0.6, bumps: 9 });
-    radialEngine(c, 0.57, { cylinders: 9 });
+    ringCowl(c, 0.7, 1.02, o.belt, { back: 0.6 });
+    radialEngine(c, 0.57, { cylinders: 7 });
   });
   if (b.lod < 2) b.at({ y: 1.76, z: -3.12 }, (c) => dip(c, 'black').at({ rx: Math.PI / 2 }, (d) => d.cylinder(0.585, 0.02, { segments: 24 })));
   propeller(b, 'prop', [0, 1.76, -4.16], { r: 1.29, blades: 3, chord: 0.2, spinner: [0.17, 0.32], spinnerPaint: 'chrome', paint: 'metal-painted#b9bec2', tipPaint: 'metal-painted#c33a26', pitch: [0.66, 0.26] });
@@ -56,7 +56,7 @@ export function seaplane(b: ModelBuilderApi, o: SeaplaneLook): void {
   bothSides((side, n) => {
     wing(b, WING, {
       paint: base, flaps: [{ name: `flap.${n}`, span: [0.8, 3.95], hinge: 0.74 }, { name: `aileron.${n}`, span: [4.05, 6.98], hinge: 0.76 }],
-      zones: [{ span: [6.1, 7.6], paint: o.belt }, { span: [5.92, 6.02], paint: line }, { span: [0.7, 5.9], chord: [0, 0.05], paint: 'metal-painted#2a2e33' }], seams: [2, 3.2, 4, 5.4],
+      zones: b.lod === 2 ? [{ span: [6.1, 7.6], paint: o.belt }] : [{ span: [6.1, 7.6], paint: o.belt }, { span: [5.92, 6.02], paint: line }, { span: [0.7, 5.9], chord: [0, 0.05], paint: 'metal-painted#2a2e33' }], seams: [2, 3.2, 4, 5.4],
     }, side);
     wing(b, PLANE, { paint: base, flaps: [{ name: `elevator.${side > 0 ? 'right' : 'left'}`, span: [0.14, 2.3], hinge: 0.58 }], zones: [{ span: [1.85, 3], paint: o.belt }] }, side);
   });
@@ -105,9 +105,11 @@ function cabin(b: ModelBuilderApi): void {
   bulkhead(b, BODY, 1.3, 'plastic#b7ae9c');
   cabinFloor(b, BODY, -2.25, 1.28, floor, 'carpet#4a4540');
   for (const s of SEATS) aircraftSeat(b, s.position, { paint: leather, legs: 0.4 });
-  for (const x of [-0.3, 0.3]) aircraftSeat(b, [x, 1.66, 0.85], { paint: leather, legs: 0.4 });
+  // Parcels and a net bag behind the bench.
+  dip(b, 'fabric#8a7a5a').box(0.7, 0.42, 0.5, { x: -0.12, y: floor, z: 0.88, round: 0.08 });
+  dip(b, 'wood-deck').box(0.42, 0.26, 0.4, { x: 0.2, y: floor + 0.42, z: 0.86, bevel: 0.01 });
   b.at(0, 1.7, -1.98, (c) => {
-    instrumentPanel(c, { w: 1.12, h: 0.48, foot: 1.0, style: 'dials', pilot: 0.32, paint: 'plastic#5b5f58' });
+    instrumentPanel(c, { w: 1.12, h: 0.48, foot: 1.0, style: 'mixed', pilot: 0.32, paint: 'plastic#5b5f58' });
     c.at({ y: 0.42, z: 0.03 }, (d) => pushRods(d, [0.07, 0.05, 0.03]));
   });
   yoke(b, 'yoke.l', [-0.32, 1.88, -1.7], 0.28);

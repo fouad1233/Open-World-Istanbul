@@ -53,7 +53,7 @@ export function tulipLivery(b: ModelBuilderApi): void {
   const fin = new Wing({ ribs: [{ at: [0, axis + 0.9 * r, to - 5 * r], chord: 3.6 * r, thick: 0.045 }, { at: [0, axis + 1.2 * r, to - 4.15 * r], chord: 2.85 * r, thick: 0.085 }, { at: [0, axis + 3.85 * r, to - 2.05 * r], chord: 1.08 * r, thick: 0.09 }], tip: 0.1 * r });
   const lift = (layer: number): number => coat(b, 0.012) * (1 + layer * 0.35);
   const onFin = (side: Side, { paint, line }: Art[number], layer: number): void => {
-    const region = densify(line, 0.25).map(([z, y]): Vec2 => {
+    const region = densify(line, b.lod === 2 ? 1.2 : 0.25).map(([z, y]): Vec2 => {
       const u = clamp(y - axis - 0.9 * r, 0, fin.span - 0.02);
       return [u, fin.v(clamp((z - fin.middle(u, 0)[2]) / fin.chord(u), 0.004, 0.692), side > 0 ? -1 : 1)];
     });
@@ -68,13 +68,14 @@ export function tulipLivery(b: ModelBuilderApi): void {
   bothSides((side) => {
     // Thicker coat over the tail of the kit: from afar its thin one flickers against the white below.
     onBody(side, ringZone(body, to - 4.4 * r, to - 0.02, 'paint', 1.6 * r).outline, 'paint', 0);
-    place(TULIP, to - 3.28 * r, axis + 1.0 * r, 2.35 * r, 0.52, 0.92).forEach((a, i) => onFin(side, a, i < 3 ? 0 : i < 6 ? 1 : 2));
+    place(TULIP, to - 3.28 * r, axis + 1.0 * r, 2.35 * r, 0.52, 0.92).forEach((a, i) => (b.lod < 2 || i > 5) && onFin(side, a, i < 3 ? 0 : i < 6 ? 1 : 2));
+    if (b.lod === 2) return;
     onBody(side, ribbon(0, 0.12), CORAL, 0);
     onBody(side, ribbon(-0.1, 0.07), TURQUOISE, 0);
-    if (b.lod < 2) place(TULIP, from + 4.45 * r, axis + 0.4 * r, 0.52 * r).filter((_, i) => i < 3 || i > 5).forEach((a, i) => onBody(side, a.line, a.paint, i < 3 ? 0 : 1));
+    if (b.detail) place(TULIP, from + 4.45 * r, axis + 0.4 * r, 0.52 * r).filter((_, i) => i < 3 || i > 5).forEach((a, i) => onBody(side, a.line, a.paint, i < 3 ? 0 : 1));
     skinText(b, flankPlace(body as Body, side, from + 8.35 * r, axis + 0.44 * r), 'LALE HAVA YOLLARI', 0.34 * r, { paint: INK, weight: 0.19, width: 0.8, spacing: 0.24 });
     // Ring behind the bright lip of the intake.
     const x = 0.335 * s, lead = axis - 0.62 * r + 0.092 * x, [er, el] = o.engine;
-    if (b.lod < 2) b.at(side * x, Math.max(er + 0.55, lead - er * 1.02), wingAt + 0.51 * x - el * 0.93, (c) => turned(dip(c, CORAL), [[er * 0.985, el * 0.12], [er * 1.004, el * 0.19], [er * 1.008, el * 0.24]], { segments: 36, open: true }));
+    b.at(side * x, Math.max(er + 0.55, lead - er * 1.02), wingAt + 0.51 * x - el * 0.93, (c) => turned(dip(c, CORAL), [[er * 0.985, el * 0.12], [er * 1.004, el * 0.19], [er * 1.008, el * 0.24]], { segments: 36, open: true }));
   });
 }

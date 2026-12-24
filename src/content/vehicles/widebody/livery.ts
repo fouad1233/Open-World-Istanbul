@@ -29,7 +29,7 @@ export function phoenixLivery(b: ModelBuilderApi): void {
   const fin = new Wing({ ribs: [{ at: [0, axis + 0.9 * r, to - 5 * r], chord: 3.6 * r, thick: 0.045 }, { at: [0, axis + 1.2 * r, to - 4.15 * r], chord: 2.85 * r, thick: 0.085 }, { at: [0, axis + 3.85 * r, to - 2.05 * r], chord: 1.08 * r, thick: 0.09 }], tip: 0.1 * r });
   const lift = (layer: number): number => coat(b, 0.012) * (1 + layer * 0.4);
   const onFin = (side: Side, line: Vec2[], paint: Paint, layer: number): void => {
-    const region = densify(line, 0.3).map(([z, y]): Vec2 => {
+    const region = densify(line, b.lod === 2 ? 2 : 0.3).map(([z, y]): Vec2 => {
       const u = clamp(y - axis - 0.9 * r, 0, fin.span - 0.02);
       return [u, fin.v(clamp((z - fin.middle(u, 0)[2]) / fin.chord(u), 0.004, 0.692), side > 0 ? -1 : 1)];
     });
@@ -42,12 +42,13 @@ export function phoenixLivery(b: ModelBuilderApi): void {
   bothSides((side) => {
     onBody(side, [...at(0), [to - 5 * r, 0, 'bottom'], [from + 0.45 * r, 0, 'bottom']], 'paint', 0);
     onBody(side, ringZone(body, to - 5.02 * r, to - 0.02, 'paint').outline, 'paint', 0);
-    onBody(side, [...at(-0.05), ...at(0.05).reverse()], GOLD, 1);
+    if (b.lod < 2) onBody(side, [...at(-0.05), ...at(0.05).reverse()], GOLD, 1);
     const foot: Vec2 = [to - 3.75 * r, axis + 1.12 * r];
-    ([[-1.62, 3.62, 0.3, 0.05, GOLD], [-1.75, 3.1, 0.3, 0.06, PALE], [-1.95, 2.6, 0.28, 0.07, GOLD], [-2.05, 2.12, 0.24, 0.07, PALE], [-2.15, 1.68, 0.2, 0.07, GOLD]] as const).forEach(([z, y, w, bend, paint]) => {
+    ([[-1.62, 3.62, 0.3, 0.05, GOLD], [-1.75, 3.1, 0.3, 0.06, PALE], [-1.95, 2.6, 0.28, 0.07, GOLD], [-2.05, 2.12, 0.24, 0.07, PALE], [-2.15, 1.68, 0.2, 0.07, GOLD]] as const).forEach(([z, y, w, bend, paint], i) => {
+      if (b.lod === 2 && i % 2) return;
       const tip: Vec2 = [to + z * r, axis + y * r];
-      onFin(side, feather(foot, tip, w * r, bend), paint, 0);
-      if (b.lod < 2) onFin(side, feather(foot, tip, w * 0.4 * r, bend, 0.62, 0.9), TEAL, 1);
+      onFin(side, feather(foot, tip, w * r, bend, 0, 1, b.lod === 0 ? 12 : b.lod === 1 ? 6 : 3), paint, 0);
+      if (b.detail) onFin(side, feather(foot, tip, w * 0.4 * r, bend, 0.62, 0.9), TEAL, 1);
     });
     skinText(b, flankPlace(body, side, from + 6.6 * r, axis + 0.4 * r), 'HÜMA', 0.46 * r, { paint: 'metal-painted#1a2747', weight: 0.2, width: 1.15, spacing: 0.34 });
     // Golden ring behind the bright lip of the intake.
