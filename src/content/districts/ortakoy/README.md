@@ -7,13 +7,13 @@ and synagogue within three minutes of each other.
 flowchart LR
   J[district.json<br/>style, life, places, props, people, beads] --> W[world, props, characters modules]
   J --> L[landmarks module]
-  F[landmarks/*.ts<br/>11 builders] --> L
+  F[landmarks/*.ts<br/>12 builders] --> L
   T[landmarks.test.ts] -. triangles, size, loose parts .-> F & J
 ```
 
 | File | Content |
 | --- | --- |
-| `district.json` | 11 landmarks, 12 places, props, people, taxis, 5 beads, colours of the houses round the square |
+| `district.json` | 12 landmarks, 12 places, props, people, taxis, 5 beads, colours of the houses round the square |
 | `landmarks/` | the builders, see its README |
 | `landmarks.test.ts` | every landmark at all three levels |
 

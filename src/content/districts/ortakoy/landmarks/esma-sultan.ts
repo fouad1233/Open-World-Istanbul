@@ -5,7 +5,7 @@ import { entablature } from '@kit/palace/index.ts';
  * Esma Sultan Mansion, 1875, Sarkis Balyan: only the brick shell survived the fire of 1975; a box of glass and steel stands inside since 2001.
  * Origin: middle of the footprint, -Z looks to the sea (south-east), +X to the mosque. Plan 16.4 x 48.6 m from the map, height estimated.
  */
-const W = 16.2, D = 48.4, STOREYS = [0.9, 5.2, 9.4], TOP = 13.2, T = 0.36, BRICK = '#b87860', DUSTY = '#c29a80';
+const W = 16.2, D = 48.4, STOREYS = [0.9, 5.2, 9.4], TOP = 13.2, T = 0.36, BRICK = '#a8745f', DUSTY = '#c29a80';
 
 /** Piece of the shell with one window per storey, seen from outside and from inside; outer face on z = 0. `open` = door on the ground floor. */
 function shellBay(b: ModelBuilderApi, w: number, open: boolean): void {
