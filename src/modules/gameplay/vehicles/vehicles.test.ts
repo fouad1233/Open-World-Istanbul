@@ -207,6 +207,27 @@ describe('in the yard', () => {
     expect([handle.mount, handle.tilt.roll]).toEqual([null, 0]);
   });
 
+  it('a figure that can only stand upright keeps its hips on the saddle and never sits above an overturned car', async () => {
+    const played: string[] = [], figure = () => ({ position: { x: 0, y: 0, z: 0 }, yaw: 0, play: (a: string) => void played.push(a), playClip: (c: string) => void played.push(c) });
+    const moto = await spawn('moto', [0, 0, 0]), rider = Object.assign(yard.person('npc'), { handle: figure() });
+    yard.vehicles.enter(rider, moto, 'driver');
+    expect(played).toEqual(['sit-ride.motorcycle']);
+    moto.controls.throttle = 1;
+    yard.run(2.5);
+    Object.assign(moto.controls, { throttle: 0.3, steer: 1 });
+    yard.run(1);
+    const hips = turn(moto.turn, 0, 0.8, 0.1, { x: 0, y: 0, z: 0 }), p = rider.handle.position;
+    expect(Math.hypot(p.x - moto.position.x - hips.x, p.y + 0.8 - moto.position.y - hips.y, p.z - moto.position.z - hips.z)).toBeLessThan(0.02);
+    const car = await spawn('sedan', [40, 0, 0]), driver = Object.assign(yard.person('npc'), { handle: figure() });
+    yard.vehicles.enter(driver, car, 'driver');
+    car.body.setTranslation({ x: 40, y: 2.2, z: 0 }, true);
+    car.body.setRotation({ x: 0, y: 0, z: 1, w: 0 }, true);
+    yard.run(3);
+    // Sitting is 1.2 m tall: everything between the lining and the wheels, which are up now.
+    expect(driver.handle.position.y).toBeGreaterThan(-0.1);
+    expect(driver.handle.position.y).toBeLessThan(0.35);
+  });
+
   it('pulls the driver out: the victim is named, and stands in the street', async () => {
     const v = await spawn('sedan', [0, 0, 0], { mode: 'kinematic' }), npc = yard.person('npc'), me = yard.person('player');
     let from: EntityRef | null | undefined;

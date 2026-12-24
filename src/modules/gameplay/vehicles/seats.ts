@@ -1,5 +1,5 @@
 import type { PhysicsService, Point3, SeatDef, Vec3, Vehicle } from '@contracts';
-import { turn, type Quat } from './quat.ts';
+import { turn, upright, type Quat } from './quat.ts';
 
 /** Height of the seat above the feet of the sitting figures in `@kit/person/motion`. */
 const SEAT_HEIGHT = { car: 0.3, bike: 0.8, bicycle: 0.95 } as const;
@@ -22,13 +22,21 @@ function toWorld(v: Seated, x: number, y: number, z: number, out: Point3): Point
   return out;
 }
 
-/** Feet of the person on this seat. */
-export function seatPoint(v: Seated, seat: SeatDef, out: Point3): Point3 {
+/**
+ * Feet of the person on this seat. `stiff` = the figure cannot lean with the vehicle and always sits upright: then its hips stay on the
+ * seat instead of its feet on the floor, and in a car on its roof it sits on the lining, not in the air above the wheels.
+ */
+export function seatPoint(v: Seated, seat: SeatDef, out: Point3, stiff = false): Point3 {
   const { kind } = v.def, drop = seat.pose === 'stand' ? 0 : kind === 'bike' ? SEAT_HEIGHT.bike : kind === 'bicycle' ? SEAT_HEIGHT.bicycle : SEAT_HEIGHT.car;
   let y = seat.position[1] - drop;
   // Behind a door there is a roof: in a flat sports car people sit lower than the clip was made for.
   if (kind === 'car' && seat.door && seat.pose !== 'stand') y = Math.max(y - SLOUCH, Math.min(y, v.def.dimensions.height - ROOF - SITTING_TALL));
-  return toWorld(v, seat.position[0], y, seat.position[2], out);
+  if (!stiff) return toWorld(v, seat.position[0], y, seat.position[2], out);
+  if (kind === 'car' && upright(v.turn) < 0) return toWorld(v, seat.position[0], v.def.dimensions.height - ROOF, seat.position[2], out);
+  const hips = Math.max(0, seat.position[1] - y);
+  toWorld(v, seat.position[0], y + hips, seat.position[2], out);
+  out.y -= hips;
+  return out;
 }
 
 /** In front of the door, looking at the vehicle. */

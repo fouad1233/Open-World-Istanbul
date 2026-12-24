@@ -135,6 +135,7 @@ const STEPS = {
 
 /** The steps of the three files, fresh from the disk, in the order of play. */
 async function load() {
+  Object.setPrototypeOf(g, (await import(`./play/session.mjs?${Date.now()}`)).Session.prototype);
   const parts = await Promise.all(['body', 'cars', 'craft'].map(async (name) => [name, (await import(`./play/${name}.mjs?${Date.now()}`))[name]]));
   const { start, tutorial, walk, ...rest } = STEPS, groups = Object.fromEntries(parts);
   return { steps: { start, tutorial, walk, ...groups.body, ...groups.cars, ...groups.craft, ...rest }, groups };
@@ -154,7 +155,11 @@ async function perform(names) {
     } catch (error) {
       text = String(error.message).slice(0, 400);
     }
-    if (!ok) failed++;
+    if (!ok) {
+      failed++;
+      const hits = await g.eval(() => window.__hits?.splice(0).join(', ')).catch(() => '');
+      if (hits) text += `; hurt: ${hits}`;
+    }
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${name.padEnd(10)} ${text}  (${((performance.now() - t) / 1000).toFixed(0)} s)`);
     if (!ok && name === 'start') return false;
     if (performance.now() > deadline) {

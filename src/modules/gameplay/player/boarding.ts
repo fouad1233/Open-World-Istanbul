@@ -131,7 +131,8 @@ const mix = (a: Place, b: Place, k: number, out: Place): Place => {
   return out;
 };
 
-const posture = (s: SeatDef | undefined): AnimationId => (s?.pose === 'stand' ? 'idle' : 'sit-ride');
+/** On the way to a saddle one stands: the clip for sitting is made for the low seat of a car. */
+const posture = (v: Vehicle, s: SeatDef | undefined): AnimationId => (s?.pose === 'stand' || v.def.kind === 'bike' || v.def.kind === 'bicycle' ? 'idle' : 'sit-ride');
 
 /** From where somebody stands into the seat. The vehicle may still roll: everything is kept in its frame. */
 export function wayIn(v: Vehicle, seat: string, from: Place): Passage {
@@ -150,7 +151,7 @@ export function wayIn(v: Vehicle, seat: string, from: Place): Passage {
     hold(who, t) {
       const inside = seatPlace(v, seat), k = smoothstep(0.15, 1, t / CLIMB_SECONDS);
       // Into a wheelhouse far inside a ship nobody can be shown climbing.
-      if (Math.hypot(inside.x - from.x, inside.z - from.z) < 3) who.hold(mix(start(), inside, k, p), k < 0.25 ? 'idle' : posture(s));
+      if (Math.hypot(inside.x - from.x, inside.z - from.z) < 3) who.hold(mix(start(), inside, k, p), k < 0.25 ? 'idle' : posture(v, s));
     },
   };
 }
@@ -174,7 +175,7 @@ export function wayOut(v: Vehicle, seat: string, to: Vec3): Passage & { end: Pla
     seconds: CLIMB_SECONDS, end,
     hold(who, t) {
       const k = smoothstep(0.1, 0.85, t / CLIMB_SECONDS);
-      who.hold(mix(first, end, k, p), k < 0.4 ? posture(s) : 'idle');
+      who.hold(mix(first, end, k, p), k < 0.4 ? posture(v, s) : 'idle');
     },
   };
 }

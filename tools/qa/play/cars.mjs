@@ -1,7 +1,7 @@
 /** Doors, seats, thefts and what a car does on a runway: speed, brakes, bends, walls, on its roof. Two wheels as well. */
 
-/** Middle of the old runway 05/23 of Atatürk Airport and its direction: a flat, empty kilometre. */
-export const RUNWAY = [40.9668, 28.8130], ALONG = 59;
+/** Western end of the old runway 05/23 of Atatürk Airport and its direction: flat and empty for more than a kilometre. */
+export const RUNWAY = [40.9670, 28.8130], ALONG = 59;
 const SQUARE = [41.03715, 28.98545], STREET = [41.03555, 28.98395];
 
 const inside = () => window.__qa.player.vehicle === window.__qa.v;
@@ -30,8 +30,8 @@ async function getOut(g) {
   await g.run(2.2);
   const stands = await g.eval(me), walk = await g.hold('move-y', () => g.watch(1, me));
   await g.run(0.8);
-  const end = await g.eval(me), ok = !!out && stands.clip === 'idle' && stands.mode === 'foot' && walk.at(-1).v > 2 && end.clip === 'idle';
-  return { ok, text: out ? `out: ${stands.clip}, walks ${walk.at(-1).v.toFixed(1)} m/s, ${end.clip}` : 'cannot get out' };
+  const end = await g.eval(me), hits = await g.eval(() => window.__hits.join(', ')), ok = !!out && stands.clip === 'idle' && stands.mode === 'foot' && walk.at(-1).v > 2 && end.clip === 'idle';
+  return { ok, text: out ? `out: ${stands.clip}, walks ${walk.at(-1).v.toFixed(1)} m/s, ${end.clip}${hits ? `, hurt: ${hits}` : ''}` : 'cannot get out' };
 }
 
 export const cars = {
@@ -47,8 +47,7 @@ export const cars = {
       const t = await g.eval(() => window.owi.time.elapsed), late = await g.run(7, () => (window.__qa.player.vehicle === window.__qa.v ? window.owi.time.elapsed : 0));
       await g.run(0.8);
       if (side === 'left') {
-        await g.picture('at-the-wheel', { turn: 125, pitch: -12 });
-        await g.eval(() => (window.__qa.service('camera').distance = 3.1));
+        await g.picture('at-the-wheel', { from: [-1.9, 1.5, -1.7], at: [-0.35, 0.85, -0.1] });
       }
       const out = late ? await getOut(g) : { ok: false, text: 'never got in' };
       if (side === 'left') await g.picture('out-of-the-taxi', { turn: 150 });
@@ -78,9 +77,14 @@ export const cars = {
       }
       return null;
     });
+    await g.eval(() => (window.__off ??= window.owi.events.on('player:boarding', (e) => (window.__boarding = e.phase))));
     if (!found) return [false, 'no car with a driver within 220 m in 40 s'];
+    // Up to the bonnet, as far as it needs.
+    await g.eval(() => window.__qa.service('camera').lookTo(window.__qa.v.yaw + Math.PI));
+    await g.hold('move-y', () => g.run(4, () => Math.hypot(window.__qa.player.position.x - window.__qa.v.position.x, window.__qa.player.position.z - window.__qa.v.position.z) < 4));
     await g.tap('enter-exit');
-    await g.run(2.2);
+    await g.run(3, () => window.__boarding === 'steal');
+    await g.run(0.5);
     await g.picture('stealing', { turn: 90 });
     const got = await g.run(7, inside);
     await g.run(1.5);
@@ -99,7 +103,7 @@ export const cars = {
         const { character } = window.__qa.player, v = window.__qa.v, h = character.bone('head', { x: 0, y: 0, z: 0 });
         return { head: h.y - v.position.y, roof: v.def.dimensions.height, clip: character.animation };
       });
-      if (id === seats.at(-1)) await g.picture('back-seat', { turn: 60, pitch: -14 });
+      if (id === seats.at(-1)) await g.picture('back-seat', { from: [2, 1.4, -0.6], at: [0.2, 0.8, 0.5] });
       const out = sits ? await getOut(g) : { ok: false, text: 'no' };
       ok &&= sits && out.ok && height.head < height.roof;
       text.push(`${id} ${sits ? `${height.clip}, eyes ${(height.head).toFixed(2)} of ${height.roof} m, ${out.ok ? 'ok' : out.text}` : 'stays empty'}`);
@@ -205,7 +209,7 @@ export const cars = {
     const on = await g.run(7, inside);
     if (!on) return [false, 'cannot get on'];
     const run = await g.hold('throttle', () => g.watch(6, now));
-    await g.picture('bike', { turn: 110 });
+    await g.picture('bike', { from: [-2.2, 1.2, -1.2], at: [0, 0.8, 0] });
     const lean = await g.hold(['throttle', 'steer'], () => g.watch(1.6, () => {
       const q = window.__qa.v.turn;
       return Math.asin(2 * (q.x * q.y + q.w * q.z)) * 57.3;

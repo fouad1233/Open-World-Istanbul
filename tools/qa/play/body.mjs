@@ -1,6 +1,7 @@
+import { Session as TMP } from './session.mjs?a2';
 /** What two legs do: gaits, jumping, stairs, slopes, water, falls, death, the view and the pause. */
 
-const SQUARE = [41.03715, 28.98545], STAIRS = [41.02395, 28.97378], QUAY = [41.02215, 28.97665];
+const SQUARE = [41.03715, 28.98545], STAIRS = [41.02383, 28.97371], QUAY = [41.02215, 28.97665];
 const now = () => {
   const p = window.__qa.player;
   return { x: p.position.x, y: p.position.y, z: p.position.z, v: window.__qa.fast(p.velocity), grounded: p.grounded, clip: p.character.animation, mode: p.mode, health: p.health };
@@ -10,6 +11,10 @@ const mean = (list) => list.reduce((a, b) => a + b, 0) / (list.length || 1);
 const counted = (list) => [...new Set(list)].map((k) => `${k} ${list.filter((x) => x === k).length}`).join(', ');
 
 export const body = {
+  async tmp(g) {
+    Object.setPrototypeOf(g, TMP.prototype);
+    return [true, 'patched'];
+  },
   async gaits(g) {
     await g.go(SQUARE, 0);
     const speed = async (keys, seconds) => {
@@ -18,7 +23,7 @@ export const body = {
     };
     const stroll = await speed(['move-y', 'AltLeft'], 1.5);
     const run = await speed('move-y', 1.5);
-    await g.picture('run', { turn: 100 });
+    await g.hold('move-y', async () => (await g.run(0.6), g.picture('run', { turn: 100 })));
     const sprint = await speed(['move-y', 'sprint'], 2);
     const stop = await g.watch(1.5, now), way = Math.hypot(stop.at(-1).x - stop[0].x, stop.at(-1).z - stop[0].z);
     const back = await speed('-move-y', 1);
@@ -42,7 +47,7 @@ export const body = {
     }), flown = far.filter((s) => !s.grounded), length = flown.length ? Math.hypot(flown.at(-1).x - flown[0].x, flown.at(-1).z - flown[0].z) : 0;
     await g.run(1);
     const end = await g.eval(now);
-    return [height > 0.45 && height < 0.95 && end.grounded, `standing ${height.toFixed(2)} m high, ${air.toFixed(2)} s; at a sprint ${length.toFixed(1)} m far; clips ${counted(up.map((s) => s.clip))}; then ${end.clip}`];
+    return [height > 0.45 && height < 0.8 && end.grounded, `standing ${height.toFixed(2)} m high, ${air.toFixed(2)} s; at a sprint ${length.toFixed(1)} m far; clips ${counted(up.map((s) => s.clip))}; then ${end.clip}`];
   },
   async crouch(g) {
     await g.go(SQUARE, 0);
@@ -67,24 +72,25 @@ export const body = {
     return [rise > 1.5 && falls === 0, `up ${rise.toFixed(1)} m (${counted(up.map((s) => s.clip))}), down ${(down[0].y - down.at(-1).y).toFixed(1)} m (${counted(down.map((s) => s.clip))}), biggest jump of the picture ${Math.max(...steps).toFixed(2)} m`];
   },
   async slope(g) {
-    // The steepest street near Galata, found on the spot: from its top downhill.
-    await g.go([41.0262, 28.9733], 0);
+    // Kumbaracı Yokuşu, 13 % on average: the way down that no house stands in.
+    await g.go([41.02840, 28.97665], 136);
     const down = await g.eval(() => {
-      const { position: p } = window.__qa.player, w = window.__qa.service('world');
+      const { position: p } = window.__qa.player, w = window.__qa.service('world'), physics = window.__qa.service('physics');
       let best = null;
       for (let i = 0; i < 48; i++) {
         const a = (i / 48) * Math.PI * 2, h = [0, 5, 10, 15, 20].map((d) => w.surfaceHeight(p.x - Math.sin(a) * d, p.z - Math.cos(a) * d, p.y + 2));
-        const drop = h[0] - h[4], even = h.every((y, k) => !k || Math.abs(h[k - 1] - y) < 2.2);
-        if (even && (!best || drop > best.drop)) best = { yaw: a, drop };
+        const drop = h[0] - h[4], free = !physics.raycast({ x: p.x, y: p.y + 1.1, z: p.z }, { x: -Math.sin(a), y: -Math.max(0, drop) / 20, z: -Math.cos(a) }, 19, { layers: ['static', 'vehicle', 'prop'] });
+        if (free && (!best || drop > best.drop)) best = { yaw: a, drop };
       }
-      window.__qa.service('camera').lookTo(best.yaw);
+      if (best) window.__qa.service('camera').lookTo(best.yaw);
       return best;
     });
+    if (!down) return [false, 'no free way down'];
     const all = await g.hold('move-y', () => g.watch(4, now)), air = all.filter((s) => !s.grounded).length;
     await g.picture('slope', { turn: 90 });
     await g.run(1);
     const rest = await g.watch(1, now), slid = Math.hypot(rest.at(-1).x - rest[0].x, rest.at(-1).z - rest[0].z);
-    return [air < 4 && slid < 0.05, `${((down.drop / 20) * 100).toFixed(0)} % downhill, ${(all[0].y - all.at(-1).y).toFixed(1)} m lower, ${counted(all.map((s) => s.clip))}, ${air} steps in the air, slides ${slid.toFixed(3)} m at rest`];
+    return [all[0].y - all.at(-1).y > 1 && air < 4 && slid < 0.05, `${((down.drop / 20) * 100).toFixed(0)} % downhill, ${(all[0].y - all.at(-1).y).toFixed(1)} m lower, ${counted(all.map((s) => s.clip))}, ${air} steps in the air, slides ${slid.toFixed(3)} m at rest`];
   },
   async swim(g) {
     await g.go(QUAY, 0);
@@ -119,7 +125,7 @@ export const body = {
     await g.run(1.5);
     const tread = await g.eval(now);
     await g.eval((yaw) => window.__qa.service('camera').lookTo(yaw + Math.PI), water.yaw);
-    const out = await g.hold('move-y', () => g.run(14, () => window.__qa.player.mode === 'foot'));
+    const out = await g.hold('move-y', () => g.run(20, () => window.__qa.player.grounded && window.__qa.player.position.y > 0.4));
     await g.run(1.5);
     await g.picture('swim-out', { turn: 160 });
     const end = await g.eval(now);

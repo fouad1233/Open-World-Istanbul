@@ -169,6 +169,9 @@ export class Session {
   async go(to, heading = 0) {
     await this.eval(async ([at, h]) => {
       const qa = window.__qa, s = window.owi.services, env = s.tryGet('environment');
+      // What hurt the player since the step began; printed when it fails.
+      window.__hits = [];
+      window.__hears ??= window.owi.events.on('player:damaged', ({ info }) => window.__hits.push(`${info.type} ${info.amount.toFixed(0)} by ${info.source?.def?.id ?? info.source?.kind ?? '?'}${info.source && info.source === qa.v ? ' (own)' : ''} at ${qa.player.mode} ${qa.round(window.owi.time.elapsed, 0)}`));
       qa.freeze();
       qa.clean();
       s.tryGet('menus')?.close?.();
@@ -186,14 +189,29 @@ export class Session {
     }, [to, heading]);
   }
 
-  /** What the player sees, or the view from `turn` degrees around the body: 180 = the face. */
-  async picture(name, { turn, pitch = -8, frames = 5 } = {}) {
-    await this.eval(async ([t, tilt, n]) => {
-      const qa = window.__qa, p = qa.player;
-      if (t !== null) qa.service('camera').lookTo((p.vehicle?.yaw ?? p.yaw) + (t * Math.PI) / 180, (tilt * Math.PI) / 180);
+  /**
+   * What the player sees, or the view from `turn` degrees around the body: 180 = the face.
+   * `from`, `at` = camera and target in the frame of the vehicle or the body, metres [right, up, back], for a look at hands and feet.
+   */
+  async picture(name, { turn, pitch = -8, frames = 5, from, at = [0, 1, 0] } = {}) {
+    await this.eval(async ([t, tilt, n, eye, target]) => {
+      const qa = window.__qa, p = qa.player, control = qa.service('camera'), { camera } = qa.service('render');
+      if (eye) {
+        const o = p.vehicle ?? p, c = Math.cos(o.yaw), s = Math.sin(o.yaw), before = control.mode;
+        const world = ([x, y, z]) => [o.position.x + x * c + z * s, o.position.y + y, o.position.z - x * s + z * c];
+        control.mode = 'scripted';
+        await qa.run(0.05);
+        camera.position.set(...world(eye));
+        camera.lookAt(...world(target));
+        await qa.draw(n);
+        control.release();
+        control.mode = before;
+        return;
+      }
+      if (t !== null) control.lookTo((p.vehicle?.yaw ?? p.yaw) + (t * Math.PI) / 180, (tilt * Math.PI) / 180);
       if (!window.owi.time.paused) await qa.run(0.1);
       await qa.draw(n);
-    }, [turn ?? null, pitch, frames]);
+    }, [turn ?? null, pitch, frames, from ?? null, at]);
     await this.tab.screenshot({ path: `${this.out}-${name}.png`, timeout: 100000 }).catch(() => console.log(`     no picture of ${name}`));
   }
 }

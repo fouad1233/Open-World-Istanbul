@@ -23,6 +23,7 @@ export const craft = {
     await g.go(QUAY, 0);
     const edge = await g.eval(async () => {
       const qa = window.__qa, { position: p } = qa.player, w = qa.service('world');
+      await qa.wait(w.prepare(p.x, p.z, 300));
       for (let r = 2; r < 200; r++) for (let i = 0; i < 72; i++) {
         const a = (i / 72) * Math.PI * 2, wet = (d) => w.isWater(p.x - Math.sin(a) * d, p.z - Math.cos(a) * d);
         if (!wet(r) || !wet(r + 8) || !wet(r + 30)) continue;
@@ -37,7 +38,7 @@ export const craft = {
     if (!edge) return [false, 'no water near the quay'];
     const on = await board(g);
     if (!on) return [false, `${JSON.stringify(edge)}: cannot get on board`];
-    await g.picture('boat-helm', { turn: 120 });
+    await g.picture('boat-helm', { from: [-3, 2.4, -1.5], at: [0, 1, 0.3] });
     const run = await g.hold('throttle', () => g.watch(8, now));
     await g.picture('boat');
     await g.hold(['throttle', 'steer'], () => g.run(2));
@@ -55,7 +56,7 @@ export const craft = {
     await g.eval(async () => void (await window.__qa.car('helicopter-news', { ahead: 0, right: 5, mode: 'parked' })));
     const on = await board(g);
     if (!on) return [false, 'cannot get in'];
-    await g.picture('helicopter-seat', { turn: 125 });
+    await g.picture('helicopter-seat', { from: [-3, 1.8, -4], at: [0, 1.3, -1] });
     const up = await g.hold('collective', () => g.watch(16, now)), high = up.at(-1).above;
     const ahead = await g.hold('-pitch', () => g.watch(6, now)), fast = ahead.at(-1).air;
     await g.picture('helicopter');
@@ -75,7 +76,7 @@ export const craft = {
     await g.eval(async () => void (await window.__qa.car('trainer-plane', { ahead: 0, right: 4, mode: 'parked' })));
     const on = await board(g);
     if (!on) return [false, 'cannot get in'];
-    await g.picture('plane-seat', { turn: 125 });
+    await g.picture('plane-seat', { from: [-2.6, 2.1, -4.2], at: [0, 1.7, -1.4] });
     const roll = await g.hold('throttle', () => g.watch(12, now));
     const climb = await g.hold(['throttle', 'pitch'], () => g.watch(14, now)), off = climb.findIndex((s) => s.above > 3);
     await g.picture('plane');

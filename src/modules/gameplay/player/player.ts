@@ -338,7 +338,7 @@ export class Player implements PlayerService, Person {
         i.takeJump();
         i.crouch = false;
         w.crouch(false);
-        w.jump(this.vitals.weak ? 4.6 : undefined);
+        w.jump(this.vitals.weak ? 3.9 : undefined);
         const { x: px, y, z: pz } = w.position;
         this.#ctx.events.emit('player:jumped', { position: [px, y, pz] });
       }
@@ -373,7 +373,11 @@ export class Player implements PlayerService, Person {
     this.#ctx.events.emit('player:landed', { position: [x, y, z], speed, surface: this.#presence.surface(this.#world) });
     if (speed > 6) this.#landing = 0.35;
     if (!info) return;
-    if (speed > 15) this.#walker.loose = true;
+    if (speed > 15) {
+      this.#walker.loose = true;
+      // Lies down instead; without this the knees would bend once more after getting up.
+      this.#landing = 0;
+    }
     this.damage({ amount: info, type: 'fall' });
   }
 
@@ -623,15 +627,14 @@ export class Player implements PlayerService, Person {
       else w.step(dt, wish);
     }
     this.#deadFor += dt;
-    if (this.#deadFor >= DEAD_FOR) {
-      this.#deadFor = -Infinity;
-      void this.respawn();
-    }
+    if (this.#deadFor >= DEAD_FOR) void this.respawn();
   }
 
   /* ---------------------------------------------------------------- travel */
 
   async respawn(at?: Vec3): Promise<void> {
+    // Somebody may call before the time is up: once is enough.
+    this.#deadFor = -Infinity;
     const world = this.#world, refuge = at || !world ? null : nearestHospital(world, this.#walker.position);
     const to = at ?? refuge?.at ?? ([0, 0, 0] as const);
     if (this.vehicle) {
@@ -645,6 +648,8 @@ export class Player implements PlayerService, Person {
     this.#down = this.#landing = 0;
     this.#walker.loose = false;
     this.setMode('foot');
+    // The view still looks down at where the body lay.
+    this.#ctx.services.tryGet('camera')?.lookTo?.(this.yaw);
     const { x, y, z } = this.#walker.position;
     this.#ctx.events.emit('player:respawned', { position: [x, y, z] });
   }

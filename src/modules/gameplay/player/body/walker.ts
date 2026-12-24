@@ -16,7 +16,7 @@ const SKIN = 0.015;
 const OFF = 0.001;
 /** Stronger than real gravity: jumps feel light but do not float. */
 export const GRAVITY = 14;
-const JUMP_SPEED = 5.3;
+const JUMP_SPEED = 4.5;
 const TERMINAL = 54;
 const WALKABLE = Math.cos((48 * Math.PI) / 180);
 const ACCELERATE = 42, BRAKE = 34, TURN = 60, AIR = 9;
