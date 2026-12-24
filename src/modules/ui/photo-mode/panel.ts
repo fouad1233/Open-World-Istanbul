@@ -1,5 +1,5 @@
 import '@contracts/ext/environment.ts';
-import type { LocalText, UiService, WeatherId } from '@contracts';
+import type { LocalText, UiService, Unsubscribe, WeatherId } from '@contracts';
 import type { PhotoRecord } from '@contracts/ext/photos.ts';
 import { chips, el, icon, slider, toggle, type ICONS, type Slider } from './dom.ts';
 import { FRAMES } from './frames.ts';
@@ -142,6 +142,7 @@ export class Panel {
   /* ---------------------------------------------------------------- controls */
 
   #show(tab: string): void {
+    this.#typed();
     this.root.querySelectorAll('.ph-tab').forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.id === tab)));
     this.#live = [];
     this.#body.replaceChildren();
@@ -185,6 +186,9 @@ export class Panel {
     else if (tab === 'border') {
       const title = el('input', 'ph-title');
       Object.assign(title, { type: 'text', maxLength: 40, value: set.title, placeholder: s.text().title });
+      // Outside of menus the letters belong to the camera; here they are text.
+      title.addEventListener('focus', () => (this.#typing ??= s.ctx.services.tryGet('input')?.push('menu') ?? null));
+      title.addEventListener('blur', () => this.#typed());
       title.addEventListener('input', () => {
         set.title = title.value.trim();
         s.paint();
@@ -214,6 +218,12 @@ export class Panel {
 
   #people = true;
   #cars = true;
+  #typing: Unsubscribe | null = null;
+
+  #typed(): void {
+    this.#typing?.();
+    this.#typing = null;
+  }
 
   #looks(): void {
     const { set } = this.#studio, W = 96, H = 64, row = el('div', 'ph-looks'), mine = this.#body;
@@ -324,6 +334,7 @@ export class Panel {
   }
 
   dispose(): void {
+    this.#typed();
     removeEventListener('resize', this.#resize);
     URL.revokeObjectURL(this.#url);
   }
