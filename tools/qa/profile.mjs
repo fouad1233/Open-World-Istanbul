@@ -237,7 +237,7 @@ if (!started.note) console.log('NO START MENU within the time.');
 console.log(`== the start, quality ${o.quality}, ${o.card ? 'software graphics card' : 'without a graphics card'}${old ? ', before -> now' : ''}`);
 for (const [name] of marks) console.log(`${both(result.marks[name], old?.marks[name])} ms  ${name}`);
 for (const [key, name] of [['waiting', 'nobody worked: waiting for files and timers'], ['main', 'main thread, our code and three.js'], ['workers', `workers, together (${started.inWorkers.length})`]]) console.log(`${both(result[key], old?.[key])} ms  ${name}`);
-console.log(`${both(result.bytes / 1e6, old && old.bytes / 1e6)} MB  in ${result.files} files; asked for again, from the browser's cache on a real server: ${[...new Set(asked.filter((f) => f.again).map((f) => f.path))].join(', ') || 'nothing'}`);
+console.log(`${both(result.bytes / 1e6, old && old.bytes / 1e6)} MB  in ${result.files.toFixed(0)} files; asked for again, from the browser's cache on a real server: ${[...new Set(asked.filter((f) => f.again).map((f) => f.path))].join(', ') || 'nothing'}`);
 for (const [key, name] of [['main', 'the main thread'], ['workers', 'the workers'], ['helpers', 'helpers of the browser']]) console.log(`${both(result.cpu[key], old?.cpu?.[key])} ms  real processor time of ${name}`);
 console.log('== modules: init and start (wall), processor time on the main thread');
 for (const r of reports.sort((a, b) => b.initMs + b.startMs - a.initMs - a.startMs).slice(0, top)) {
