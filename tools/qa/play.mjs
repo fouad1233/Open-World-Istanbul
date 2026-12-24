@@ -146,6 +146,8 @@ let failed = 0;
 async function perform(names) {
   const { steps, groups } = await load();
   const wanted = names.length ? names.flatMap((name) => (groups[name] ? Object.keys(groups[name]) : name)) : Object.keys(steps);
+  // A new game asks whether the player wants to be shown around and waits for the answer.
+  if (wanted.includes('start') && wanted.length > 1 && !wanted.includes('tutorial')) wanted.splice(wanted.indexOf('start') + 1, 0, 'tutorial');
   for (const name of wanted) if (!steps[name]) console.log(`No step "${name}"; there are ${Object.keys(steps).join(', ')}, and the groups body, cars, craft`);
   for (const name of wanted) {
     const t = performance.now();
