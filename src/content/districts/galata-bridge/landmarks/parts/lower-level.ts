@@ -1,7 +1,6 @@
 import type { ModelBuilderApi } from '@contracts';
 import { type Deck, deckLine, type Place, railing, restaurantBay, stairway } from '@kit/bridges/index.ts';
 import { slab } from '@kit/bridges/shapes.ts';
-import { drawProp } from '@kit/props/index.ts';
 import { BOARDWALKS, FLOOR, HALF, levelDeck, road, ROWS, STAIRS, WIDTH, WINGS } from './axis.ts';
 
 const RAIL = { style: 'rails', h: 1.05, color: '#5d7683', post: 2.4 } as const;
@@ -61,8 +60,8 @@ function rows(b: ModelBuilderApi): void {
     const own = level.places((r.to - r.from) / r.rooms, { from: at(r.from), to: at(r.to), x: k * FRONT, turn: (-k * Math.PI) / 2, ends: false }), first = rooms.length;
     own.forEach((p, i) => b.at(p, () => {
       const n = first + i;
-      b.sign(NAMES[n % NAMES.length]!, 3.8, 0.5, { y: 2.38, z: -0.5, background: ['#7c1f1b', '#163e5e', '#1f4f3b'][n % 3], color: '#fff3d6', font: 'display', glow: 0.9 });
-      if (i % 4 === 1) b.light([0, 2.2, -0.6], { color: '#ffc27a', intensity: 90, range: 13 });
+      b.sign(NAMES[n % NAMES.length]!, 4.2, 0.42, { y: 2.02, z: -1.47, background: ['#7c1f1b', '#163e5e', '#1f4f3b'][n % 3], color: '#fff3d6', font: 'display', glow: 0.9 });
+      if (i % 5 === 2) b.light([0, 2.2, -0.6], { color: '#ffc27a', intensity: 90, range: 13 });
       b.anchor(`queue.${n + 1}`, [0.2, 0, -2.4], Math.PI);
     }));
     rooms.push(...own);
@@ -76,7 +75,10 @@ function rows(b: ModelBuilderApi): void {
     b.mat('steel', '#aeb4b6').box(1.5, 0.75, 0.7, { x: 0.05, z: -1.2 }).mat('white', '#eef4f6').at({ x: 0.05, y: 0.78, z: -1.2, rx: 0.22 }, () => b.box(1.4, 0.1, 0.62));
     for (let i = 0; i < 14; i++) b.mat('chrome', i % 5 ? '#93a4ac' : '#c98a6a').at({ x: -0.55 + (i % 7) * 0.2, y: 0.91 - (i > 6 ? 0.06 : -0.06), z: -1.2 + (i > 6 ? -0.15 : 0.15), rx: 0.22, ry: 0.2 }, () => b.box(0.075, 0.035, 0.26, { taper: 0.5 }));
   });
-  b.instances(rooms.filter((_, i) => i % 3 === 0), () => drawProp(b, 'menu-stand', { x: 2.7, z: -1.9, ry: 0.35 }));
+  b.instances(rooms.filter((_, i) => i % 3 === 0), () => b.at({ x: 2.7, z: -1.95, ry: 0.35, rx: 0.12 }, () => {
+    b.mat('wood-dark').box(0.62, 1.15, 0.05, { y: 0.05 }).mat('black', '#20262a').box(0.52, 0.95, 0.01, { y: 0.16, z: -0.031 }).mat('white', '#e6e2d6');
+    for (let i = 0; i < 7; i++) b.box(b.random(0.2, 0.42), 0.02, 0.005, { y: 0.3 + i * 0.11, z: -0.04 });
+  }));
 }
 
 function promenadeRails(b: ModelBuilderApi): void {

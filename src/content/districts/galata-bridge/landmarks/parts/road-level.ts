@@ -89,7 +89,7 @@ export function anglersGear(b: ModelBuilderApi): void {
 
 /** Lamps between the sidewalks and the lanes, the blue line below the edge. */
 export function lamps(b: ModelBuilderApi): void {
-  for (const k of [-1, 1]) for (const part of [{ from: 22, to: GATE.from - 6 }, { from: GATE.to + 6, to: road.length - 14 }]) lampMasts(b, road, { ...part, x: k * (HALF - 4), h: 9, step: 30, arms: k > 0 ? 'left' : 'right', color: BLUE, light: 0 });
+  for (const k of [-1, 1]) for (const part of [{ from: 22, to: GATE.from - 6 }, { from: GATE.to + 6, to: road.length - 14 }]) lampMasts(b, road, { ...part, x: k * (HALF - 4), h: 9, step: 30, arms: k > 0 ? 'left' : 'right', color: BLUE, light: 5 });
 }
 
 /** Places at the railing: every fourth metre one to fish from, now and then one to lean on. */
