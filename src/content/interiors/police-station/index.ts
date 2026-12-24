@@ -75,6 +75,9 @@ export default {
   size: { x: 9.6, y: 3.4, z: 10.6 },
   spawn: { position: [0, 0.02, N + 0.85], yaw: PI },
   view: { scene: 'street', height: 1.5, headingDeg: 320 },
+  // A side street of Tarlabaşı Boulevard.
+  door: { at: [41.03674, 28.97976], headingDeg: 329 },
+  blip: 'police',
   plan,
   furniture,
 

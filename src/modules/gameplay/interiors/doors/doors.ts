@@ -83,7 +83,7 @@ export class Doors {
 
   #add(id: string, def: InteriorDef, name: LocalText, { x, z }: { x: number; z: number }, headingDeg: number | undefined): void {
     this.#doors.push({ id, def, name, x, z, headingDeg, step: null, off: [] });
-    const blip = this.#ctx.services.tryGet('map')?.addBlip({ position: { x, y: 0, z }, icon: def.bays ? 'garage' : 'home', label: name });
+    const blip = this.#ctx.services.tryGet('map')?.addBlip({ position: { x, y: 0, z }, icon: def.blip ?? (def.bays ? 'garage' : 'home'), label: name });
     if (blip) this.#blips.push(blip);
   }
 

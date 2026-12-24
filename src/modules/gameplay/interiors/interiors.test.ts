@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hoursUntil } from './devices/bed.ts';
+import { hoursUntil, turnClock } from './devices/bed.ts';
 import { findDoorstep } from './doors/doorstep.ts';
 import { freeBay, readCars, repairPrice } from './garage/stored-cars.ts';
 import { HATS, readLook, step } from './panels/outfits.ts';
@@ -83,4 +83,16 @@ it('walks round and round through the hats', () => {
   expect(step(HATS, 'none', -1)).toBe('captain');
   expect(step(HATS, 'captain', 1)).toBe('none');
   expect(readLook({ top: {} })).toBeNull();
+});
+
+it('wakes up on the next day of the calendar', async () => {
+  // Like the real one: a new day begins only when the clock itself runs over midnight.
+  const environment = { timeOfDay: 23, day: 4, setTime(h: number) {
+    this.timeOfDay = h;
+    if (h > 23.9) setTimeout(() => this.day++, 5);
+  } };
+  await turnClock(environment, 8.5);
+  expect([environment.day, environment.timeOfDay]).toEqual([5, 7.5]);
+  await turnClock(environment, 4.5);
+  expect([environment.day, environment.timeOfDay]).toEqual([5, 12]);
 });

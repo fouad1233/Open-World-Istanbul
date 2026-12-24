@@ -73,6 +73,11 @@ export class Interiors implements InteriorService {
     return this.#room;
   }
 
+  /** Where one stands in front of the door of a room, for tests and the developer panel. */
+  doorstep(id: string): Doorstep | null {
+    return this.#doors?.stepOf(id) ?? null;
+  }
+
   async enter(id: string, opts: { seed?: number; exitTo?: Vec3; exitYaw?: number } = {}): Promise<void> {
     if (this.#busy || !this.#roomForCar(id)) return;
     this.#busy = true;

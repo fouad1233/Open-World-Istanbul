@@ -16,6 +16,7 @@
     "atlas": "node --no-warnings tools/atlas/cli.mjs",
     "shot": "node tools/qa/shot.mjs",
     "play": "node tools/qa/play.mjs",
+    "life": "node tools/qa/life.mjs",
     "profile": "node tools/qa/profile.mjs",
     "check": "node tools/qa/check.mjs"
   },

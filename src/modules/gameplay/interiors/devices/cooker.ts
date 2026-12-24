@@ -42,10 +42,11 @@ export function attachCooker(site: Site): Device {
   };
 
   const label = (hob: Hob, empty: LocalText): LocalText => {
+    const [from, out] = hob === home.oven ? ['fırından', 'oven'] : ['ocaktan', 'stove'];
     const dish = kitchen.dishIn(hob);
     if (!dish) return empty;
     const s = stage(hob);
-    if (s === 'ready') return { tr: `${dish.name.tr} hazır, çıkar`, en: `${dish.name.en} is ready, take it out` };
+    if (s === 'ready') return { tr: `${dish.name.tr} hazır, ${from} al`, en: `${dish.name.en} is ready, take it out of the oven` };
     if (s === 'burnt') return { tr: `${dish.name.tr} yandı!`, en: `${dish.name.en} is burnt!` };
     return { tr: `${dish.name.tr} pişiyor, bak`, en: `Look at the ${dish.name.en}` };
   };

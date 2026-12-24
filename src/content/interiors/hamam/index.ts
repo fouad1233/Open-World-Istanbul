@@ -61,6 +61,9 @@ export default {
   size: { x: 9.8, y: 7.2, z: 9.8 },
   spawn: { position: [0, 0.02, N + 0.85], yaw: PI },
   view: { scene: 'none', height: 0, headingDeg: 0 },
+  // Çemberlitaş, on Vezirhan Street.
+  door: { at: [41.00851, 28.97158], headingDeg: 235 },
+  blip: 'landmark',
   ambience: 'water.fountain',
   plan,
 

@@ -76,6 +76,7 @@ export class Petting {
     // A cat decides for itself. The shy ones want to be fed first.
     if (c.species === 'cat' && c.trust < 0.18 && c.friend < this.#now()) {
       services.tryGet('animals')?.scare([player.position.x, player.position.y, player.position.z], 1.9);
+      events.emit('ui:toast', { text: { tr: 'Ürktü, kaçtı. Yanına yiyecek bir şeyle gel.', en: 'It got scared and ran. Bring something to eat next time.' }, icon: 'info', seconds: 3 });
       return;
     }
     if (c.species === 'cat') petCat(c, STROKE);

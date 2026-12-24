@@ -55,6 +55,9 @@ export default {
   size: { x: 10.6, y: 3.3, z: 11.8 },
   spawn: { position: [0.6, 0.02, N + 0.85], yaw: PI },
   view: { scene: 'street', height: 1.5, headingDeg: 200 },
+  // The hospital on Sıraselviler, a few steps from Taksim square.
+  door: { at: [41.03335, 28.98321], headingDeg: 34 },
+  blip: 'hospital',
   ambience: 'home.fridge',
   plan,
   furniture,
