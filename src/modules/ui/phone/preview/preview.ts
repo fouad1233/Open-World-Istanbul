@@ -35,7 +35,7 @@ const sources = Object.entries(manifests).filter(([, m]) => REAL.includes(m.id))
 const kernel = new Kernel([...sources, fakes], { params: q });
 await kernel.boot();
 kernel.run();
-const input = kernel.services.get('input'), phone = kernel.services.get('phone') as PhoneService;
+const input = kernel.services.tryGet('input')!, phone = kernel.services.get('phone') as PhoneService;
 const touch = (as: string): void => {
   const foot = ['foot', 'swim', 'parachute'].includes(as), context = foot ? 'foot' : as === 'passenger' ? 'car' : as === 'seated' ? 'activity' : as;
   player.mode = foot ? as : 'vehicle';
@@ -52,8 +52,8 @@ if (q.get('device') === 'touch') input.inject('touch-preview', {});
 if (q.has('as')) touch(q.get('as')!);
 phone.message({ from: t('Annem', 'Mum'), text: t('Kuzum vardın mı? Varınca haber et. Atkını da tak, oranın rüzgârı insanı çarpar.', 'Did you arrive, dear? Let me know. And wear your scarf, that wind bites.') });
 phone.message({ from: t('Elif', 'Elif'), text: t('Galata Kulesi çok güzel şu an, gelsene! Çaylar benden.', 'Galata Tower is beautiful right now, come over! Tea is on me.'), actions: [{ label: t('Geliyorum', 'On my way'), run() {} }, { label: t('Başka sefere', 'Another time'), run() {} }] });
-kernel.events.emit('cheat:used', { code: 'MARTIGIBI', active: true });
-kernel.events.emit('cheat:used', { code: 'YESILDALGA', active: true });
+const send = kernel.events.emit.bind(kernel.events);
+for (const code of ['MARTIGIBI', 'YESILDALGA']) send('cheat:used', { code, active: true });
 await new Promise((r) => setTimeout(r, 300));
 if (q.has('app')) phone.open(q.get('app') || undefined);
 await new Promise((r) => setTimeout(r, 900));

@@ -2,7 +2,7 @@
 import type { GameContext, LanePosition, RoadGraphService, Vec3, Vehicle } from '@contracts';
 import '@contracts/ext/drivers.ts';
 import '@contracts/ext/vehicles.ts';
-import type { DriverHandle, DrivingStyle } from '@contracts/ext/drivers.ts';
+import type { DriverHandle, DriverService, DrivingStyle } from '@contracts/ext/drivers.ts';
 
 /** Metres: not so near that it appears out of thin air, not so far that nobody waits for it. */
 const NEAREST = 95, FARTHEST = 300;
@@ -40,29 +40,29 @@ export class Bring {
   #time = 0;
   #helped = 0;
 
-  constructor(ctx: GameContext, vehicle: Vehicle, kerb: Vec3, ours: boolean, style: DrivingStyle, archetype?: string) {
+  constructor(ctx: GameContext, drivers: DriverService, vehicle: Vehicle, kerb: Vec3, ours: boolean, style: DrivingStyle, archetype?: string) {
     this.#ctx = ctx;
     this.vehicle = vehicle;
     this.kerb = kerb;
     this.ours = ours;
     this.#style = style;
-    this.handle = ctx.services.get('drivers').drive(vehicle, { to: kerb, style }, archetype ? { archetype } : undefined);
+    this.handle = drivers.drive(vehicle, { to: kerb, style }, archetype ? { archetype } : undefined);
   }
 
   /** Null when no road leads to the player. `wanted` = a vehicle that is already on the street. */
   static async call(ctx: GameContext, id: string, o: { style: DrivingStyle; archetype?: string; wanted?: Vehicle | null }): Promise<Bring | null> {
-    const { services } = ctx, player = services.tryGet('player'), roads = services.tryGet('roads'), vehicles = services.tryGet('vehicles');
-    if (!player || !roads || !vehicles || !services.has('drivers')) return null;
+    const { services } = ctx, player = services.tryGet('player'), roads = services.tryGet('roads'), vehicles = services.tryGet('vehicles'), drivers = services.tryGet('drivers');
+    if (!player || !roads || !vehicles || !drivers) return null;
     const { x, z } = player.position, hit = roads.nearest(x, z, { mode: 'car', maxDistance: 160 });
     if (!hit) return null;
     const kerb: Vec3 = [hit.point[0], hit.point[1], hit.point[2]];
-    if (o.wanted) return new Bring(ctx, o.wanted, kerb, false, o.style);
+    if (o.wanted) return new Bring(ctx, drivers, o.wanted, kerb, false, o.style);
     for (const s of starts(roads, x, z).slice(0, 8)) {
       if (vehicles.nearest(s.at[0], s.at[2], 9)) continue;
       const way = roads.route([s.at[0], s.at[2]], [kerb[0], kerb[2]], { mode: 'car' });
       if (!way || way.length > 1100) continue;
       const vehicle = await vehicles.spawn(id, { position: s.at, yaw: s.yaw, mode: 'kinematic', tags: ['mission'] });
-      return new Bring(ctx, vehicle, kerb, true, o.style, o.archetype);
+      return new Bring(ctx, drivers, vehicle, kerb, true, o.style, o.archetype);
     }
     return null;
   }
@@ -91,9 +91,10 @@ export class Bring {
 
   /** Stuck behind a delivery van: goes on from the last corner before the player. */
   #help(): void {
-    const { services } = this.#ctx, roads = services.get('roads'), p = services.get('player').position;
+    const { services } = this.#ctx, roads = services.tryGet('roads'), p = services.tryGet('player')?.position;
     this.#helped++;
     this.#time = Math.max(this.#time, PATIENCE * this.#helped);
+    if (!roads || !p) return;
     const near = starts(roads, p.x, p.z, 26, 90).sort((a, b) => a.distance - b.distance)[0];
     if (!near) return;
     this.vehicle.place(near.at, near.yaw);

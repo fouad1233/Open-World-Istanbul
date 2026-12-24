@@ -28,6 +28,13 @@ describe('places', () => {
   }
 });
 
+it('left stays left in either hand', () => {
+  for (const leftHanded of [false, true]) for (const [list, a, b] of [[ARROWS, 'steer-left', 'steer-right'], [BUTTONS.plane, 'yaw-left', 'yaw-right']] as const) {
+    const x = (id: string): number => place(list.find((l) => l.id === id)!, 50, 844, 390, leftHanded, NONE).x;
+    expect(x(a)).toBeLessThan(x(b));
+  }
+});
+
 it('the buttons follow what the player does', () => {
   const s = (over: Partial<Parameters<typeof situation>[0]>): Situation | null => situation({ context: 'foot', mode: 'foot', passenger: false, gun: false, ...over });
   expect([s({}), s({ gun: true }), s({ mode: 'swim' }), s({ mode: 'parachute' }), s({ context: 'activity' })]).toEqual(['foot', 'armed', 'swim', 'air', 'seated']);

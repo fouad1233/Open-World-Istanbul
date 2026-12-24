@@ -15,6 +15,8 @@ export interface Button {
   icon: keyof typeof ICONS;
   label: LocalText;
   x: number;
+  /** `x` in left-handed play where left has to stay left. */
+  mirror?: number;
   y: number;
   w: number;
   h?: number;
@@ -32,11 +34,11 @@ const EXIT: Button = { id: 'exit', action: 'enter-exit', icon: 'exit', label: t(
 const VIEW: Button = { id: 'view', action: 'camera', icon: 'view', label: t('Görüş', 'View'), x: 1.96, y: 3.3, w: 0.92 };
 const GAS: Button = { id: 'gas', axis: ['throttle', 1], icon: 'gas', label: t('Gaz', 'Gas'), x: 0.86, y: 1.5, w: 1.3, h: 2.36, main: true };
 const BRAKE: Button = { id: 'brake', axis: ['brake', 1], icon: 'brake', label: t('Fren', 'Brake'), x: 2.34, y: 1.1, w: 1.3, h: 1.56 };
-const HORN: Button = { id: 'horn', action: 'horn', icon: 'horn', label: t('Korna', 'Horn'), x: 2.32, y: 2.44, w: 0.92 };
+const HORN: Button = { id: 'horn', action: 'horn', icon: 'horn', label: t('Korna', 'Horn'), x: 2.32, y: 2.36, w: 0.92 };
 const JUMP: Button = { id: 'jump', action: 'jump', icon: 'jump', label: t('Zıpla', 'Jump'), x: 0.98, y: 0.98, w: 1.42, main: true };
 const RUN: Button = { id: 'run', action: 'sprint', icon: 'run', label: t('Koş', 'Run'), x: 2.42, y: 0.8, w: 1.12, latch: true };
 const BOARD: Button = { id: 'board', action: 'enter-exit', icon: 'car', label: t('Bin', 'Get in'), x: 0.86, y: 2.5, w: 1.24, when: 'vehicle-near' };
-const LEFT: Button = { id: 'yaw-left', axis: ['yaw', 1], icon: 'left', label: t('Sola', 'Left'), x: 2.3, y: 0.76, w: 1.02 }, RIGHT: Button = { id: 'yaw-right', axis: ['yaw', -1], icon: 'right', label: t('Sağa', 'Right'), x: 3.42, y: 0.76, w: 1.02 };
+const LEFT: Button = { id: 'yaw-left', axis: ['yaw', 1], icon: 'left', label: t('Sola', 'Left'), x: 3.42, mirror: 2.3, y: 0.76, w: 1.02 }, RIGHT: Button = { id: 'yaw-right', axis: ['yaw', -1], icon: 'right', label: t('Sağa', 'Right'), x: 2.3, mirror: 3.42, y: 0.76, w: 1.02 };
 
 export const BUTTONS: Readonly<Record<Situation, readonly Button[]>> = {
   foot: [JUMP, RUN, BOARD, { id: 'hit', action: 'attack', icon: 'fist', label: t('Vur', 'Hit'), x: 2.18, y: 2.02, w: 1.02 }, { id: 'crouch', action: 'crouch', icon: 'crouch', label: t('Eğil', 'Crouch'), x: 3.5, y: 0.7, w: 0.92, latch: true }],
@@ -65,7 +67,7 @@ export const STEERING: Readonly<Record<Situation, 'stick' | 'wheel' | 'none'>> =
 
 /** The arrows for those who like neither wheel nor tilt. */
 export const ARROWS: readonly Button[] = [
-  { id: 'steer-left', axis: ['steer', -1], icon: 'left', label: t('Sola', 'Left'), x: 1, y: 1.06, w: 1.5, steering: true }, { id: 'steer-right', axis: ['steer', 1], icon: 'right', label: t('Sağa', 'Right'), x: 2.72, y: 1.06, w: 1.5, steering: true },
+  { id: 'steer-left', axis: ['steer', -1], icon: 'left', label: t('Sola', 'Left'), x: 1, mirror: 2.72, y: 1.06, w: 1.5, steering: true }, { id: 'steer-right', axis: ['steer', 1], icon: 'right', label: t('Sağa', 'Right'), x: 2.72, mirror: 1, y: 1.06, w: 1.5, steering: true },
 ];
 
 export interface State {
@@ -89,6 +91,6 @@ export const unitFor = (width: number, height: number): number => Math.min(66, w
 
 /** The box of a button in pixels, from the upper left corner of the screen. */
 export function place(b: Button, unit: number, width: number, height: number, leftHanded: boolean, inset: { left: number; right: number; bottom: number }): { x: number; y: number; w: number; h: number } {
-  const w = b.w * unit, h = (b.h ?? b.w) * unit, onRight = (b.steering === true) === leftHanded;
-  return { x: onRight ? width - inset.right - b.x * unit - w / 2 : inset.left + b.x * unit - w / 2, y: height - inset.bottom - b.y * unit - h / 2, w, h };
+  const w = b.w * unit, h = (b.h ?? b.w) * unit, onRight = (b.steering === true) === leftHanded, x = (leftHanded ? b.mirror : undefined) ?? b.x;
+  return { x: onRight ? width - inset.right - x * unit - w / 2 : inset.left + x * unit - w / 2, y: height - inset.bottom - b.y * unit - h / 2, w, h };
 }

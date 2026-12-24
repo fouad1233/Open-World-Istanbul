@@ -92,7 +92,8 @@ export class Phone implements PhoneService {
     // A small card in the corner; the key opens the conversation.
     const e = this.#banner;
     e.replaceChildren(el('span', 'pn-app-icon', icon('messages')), el('span', 'pn-row-words', say(this.#ui, 'b', '', message.from), say(this.#ui, 'small', '', message.text)));
-    if (!e.isConnected) this.#ui.dock('bottom-right', e, 5);
+    // With touch controls the thumb lies there, and the speed is shown above it.
+    if (!e.isConnected) this.#ui.dock(this.#ctx.services.tryGet('input')?.device === 'touch' ? 'top' : 'bottom-right', e, 5);
     this.#bannerLeft = 7;
   }
 
@@ -108,8 +109,7 @@ export class Phone implements PhoneService {
         character.play('phone', { upperBody: true });
         this.#off.push(() => {
           character.hold(null);
-          // Any short gesture of the arms ends the long one.
-          character.play('idle');
+          character.play('idle', { upperBody: true });
         });
       }
       services.tryGet('audio')?.play('ui.open', { bus: 'ui' });

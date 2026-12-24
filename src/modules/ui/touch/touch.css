@@ -39,3 +39,7 @@
 .tc-hint button { flex: none; display: grid; place-content: center; min-width: 44px; height: 44px; padding: 0 1em; font: inherit; font-weight: 640; color: var(--ui-ink); background: var(--ui-text); border: 0; border-radius: 1.6em; }
 .tc-hint button:last-child { padding: 0; color: var(--ui-text); background: var(--ui-raise); }
 .tc-hint .tc-icon { width: 22px; height: 22px; }
+/* Upright the cards of the display fill the top: the column moves to the edge below them. */
+@media (max-aspect-ratio: 4 / 5) {
+  .tc-system { top: 30vh; left: max(.9em, env(safe-area-inset-left)); }
+}

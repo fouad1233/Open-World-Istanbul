@@ -53,10 +53,10 @@ export class Cab {
     this.#ctx = ctx;
     this.#off.push(
       ctx.events.on('traffic:hailed', ({ vehicle, who }) => {
-        const player = ctx.services.tryGet('player');
-        if (this.#state !== 'none' || !player || who !== player || !ctx.services.has('drivers')) return;
+        const player = ctx.services.tryGet('player'), drivers = ctx.services.tryGet('drivers');
+        if (this.#state !== 'none' || !player || who !== player || !drivers) return;
         const { x, y, z } = vehicle.position;
-        this.#bring = new Bring(ctx, vehicle, [x, y, z], false, 'normal');
+        this.#bring = new Bring(ctx, drivers, vehicle, [x, y, z], false, 'normal');
         this.#arrived();
       }),
       ctx.events.on('vehicle:entered', ({ vehicle, who, seat }) => {
