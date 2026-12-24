@@ -93,13 +93,12 @@ export class Fleet {
       this.#spawner.survey(scene);
       if (this.#age > 6) this.#settled = true;
     }
-    let one: Ride | null = null;
-    for (const ride of this.rides.values()) {
+    for (const ride of this.#settled ? this.rides.values() : [...this.rides.values()]) {
       if (ride.hired || (ride.vehicle && ride.vehicle.occupants.size > 1) || !this.#spawner.gone(scene, ride.agent)) continue;
-      one = ride;
-      break;
+      if (!this.#recycle(ride, scene, ground)) this.dismiss(ride);
+      // One per frame; in a new place all of them at once, so that its streets are full at the first look.
+      if (this.#settled) break;
     }
-    if (one && !this.#recycle(one, scene, ground)) this.dismiss(one);
     const room = this.#settled ? BUILDING : 14;
     for (let n = 0; n < 3 && this.#pause <= 0 && this.#building < room && this.#sim.agents.size < this.#spawner.wanted; n++) {
       const place = this.#spawner.find(scene, 4.6, !this.#settled), arc = place && this.#net.arc(place.arc), manifest = arc && pickVehicle(this.#vehicles.catalogue.values(), arc, ground, this.#rng);
@@ -112,7 +111,7 @@ export class Fleet {
   #recycle(ride: Ride, scene: Scene, ground: Ground): boolean {
     const v = ride.vehicle;
     if (!v || v.mode !== 'kinematic' || v.health < 1000 || this.#sim.agents.size > this.#spawner.wanted || v.occupants.size > 1) return false;
-    const place = this.#spawner.find(scene, v.def.dimensions.length, false);
+    const place = this.#spawner.find(scene, v.def.dimensions.length, !this.#settled);
     if (!place || !weightOf(ride.manifest, this.#net.arc(place.arc), ground)) return false;
     this.#forget(ride);
     this.#admit(ride.manifest, place, v);
