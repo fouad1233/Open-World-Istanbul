@@ -21,5 +21,5 @@ flowchart LR
 distribution house 1732, church 1880, barracks 1862. Heights of the opera, the hotels and the wings of the barracks are estimates.
 No photograph could be opened while this was built (the picture service was limiting requests), so colours and facade rhythm are from memory.
 
-**Known gaps.** The bronze groups of the monument have the right cast and arrangement, not the real faces and folds. The opera wings behind the glass hall are plain boxes. The stairs of Gezi Park towards the square are missing;
+**Known gaps.** The district was checked with the landmark tools and model pictures only; no picture of the finished square in the running game exists yet. The bronze groups of the monument have the right cast and arrangement, not the real faces and folds. The opera wings behind the glass hall are plain boxes. The stairs of Gezi Park towards the square are missing;
 the park meets the square as a slope. The hotels carry invented names. The map draws the dome of Hagia Triada 7 m beside its nave; the model puts it over the crossing.
