@@ -81,7 +81,7 @@ export const craft = {
     const climb = await g.hold(['throttle', 'pitch'], () => g.watch(14, now)), off = climb.findIndex((s) => s.above > 3);
     await g.picture('plane');
     await g.hold('throttle', () => g.run(3));
-    const level = await g.watch(3, now);
+    const level = await g.watch(3, now), top = Math.max(...climb.map((s) => s.above));
     await g.hold(['throttle', 'roll'], () => g.run(2));
     await g.run(2.5);
     const after = await g.eval(now);
@@ -91,7 +91,7 @@ export const craft = {
     await g.run(1);
     const end = await g.eval(now);
     await g.picture('plane-landed', { turn: 40 });
-    return [off >= 0 && level.at(-1).above > 10 && after.mode === 'vehicle' && end.me > 0, `${(roll.at(-1).air * 3.6).toFixed(0)} km/h after 12 s, ${off >= 0 ? `airborne ${(12 + off / 30).toFixed(0)} s` : 'does not leave the ground'}, ${level.at(-1).above.toFixed(0)} m, level at ${level.at(-1).climb.toFixed(1)} m/s; idle glide: touches at ${Math.max(...touch.map((s) => -s.climb)).toFixed(1)} m/s, damage ${(1000 - end.health).toFixed(0)}, me ${end.me.toFixed(0)}`];
+    return [off >= 0 && level.at(-1).above > 10 && after.mode === 'vehicle' && end.me > 0, `${(roll.at(-1).air * 3.6).toFixed(0)} km/h after 12 s, ${off >= 0 ? `airborne ${(12 + off / 30).toFixed(0)} s` : 'does not leave the ground'}, ${top.toFixed(0)} m at the top of the climb, speeds ${climb.filter((s, i) => i % 60 === 0).map((s) => (s.air * 3.6).toFixed(0)).join(' ')}, then ${level.at(-1).above.toFixed(0)} m, level at ${level.at(-1).climb.toFixed(1)} m/s; idle glide: touches at ${Math.max(...touch.map((s) => -s.climb)).toFixed(1)} m/s, damage ${(1000 - end.health).toFixed(0)}, me ${end.me.toFixed(0)}`];
   },
   async bail(g) {
     await g.go(RUNWAY, ALONG);

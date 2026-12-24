@@ -10,11 +10,13 @@ export function emptyReadout(): CockpitReadout {
 /** Fills `out` with what the instruments of an aircraft show now. */
 export function read(craft: PlaneController | HelicopterController, out: CockpitReadout): CockpitReadout {
   const { frame: f, vehicle } = craft, plane = craft instanceof PlaneController;
+  // Parked in the wind the needle would show the wind; it takes over while the aircraft picks up speed.
+  const air = plane ? craft.dynamics.flow.speed : craft.airspeed, ground = Math.hypot(f.velocity.x, f.velocity.z), rolls = craft.height < 1 ? Math.min(1, ground / 10) : 1;
   return Object.assign(out, {
     kind: plane ? 'plane' : 'helicopter',
     altitude: vehicle.position.y,
     aboveGround: Math.max(0, craft.height),
-    airspeed: plane ? craft.dynamics.flow.speed : craft.airspeed,
+    airspeed: ground + (air - ground) * rolls,
     climb: f.velocity.y,
     heading: yawToHeading(f.yaw),
     pitch: f.pitch,

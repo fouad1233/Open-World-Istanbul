@@ -1,7 +1,7 @@
 /** Doors, seats, thefts and what a car does on a runway: speed, brakes, bends, walls, on its roof. Two wheels as well. */
 
 /** Western end of the old runway 05/23 of Atatürk Airport and its direction: flat and empty for more than a kilometre. */
-export const RUNWAY = [40.9670, 28.8130], ALONG = 59;
+export const RUNWAY = [40.96714, 28.81289], ALONG = 59;
 const SQUARE = [41.03715, 28.98545], STREET = [41.03555, 28.98395];
 
 const inside = () => window.__qa.player.vehicle === window.__qa.v;
