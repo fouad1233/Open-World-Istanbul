@@ -9,7 +9,7 @@ import { IMPERIAL_MOSQUES, imperialMosque } from '@kit/ottoman/index.ts';
 export default {
   build(b) {
     const spec = IMPERIAL_MOSQUES.yeniCami;
-    imperialMosque(b, { ...spec, hall: { width: 42, depth: 42 }, court: { ...spec.court, width: 40.4, depth: 36 }, platform: 3.6 });
+    imperialMosque(b, { ...spec, hall: { width: 42, depth: 42 }, court: { ...spec.court, width: 40.4, depth: 36, portalH: 12 }, platform: 3.6 });
     // The stairs of the square: people sit here all day, pigeons walk between them.
     const steps = 23, tread = 0.32, foot = -61 - steps * tread;
     if (b.lod < 2) for (const s of [1, -1]) b.at({ x: s * 13.6, z: foot }, () => void b.mat('marble-grey').solid(() => b.stairs(15.2, 3.6 / steps, tread, steps)));
