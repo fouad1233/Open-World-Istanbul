@@ -1,0 +1,16 @@
+{
+  "id": "triporter",
+  "make": "Hamal",
+  "model": "Üçteker 150",
+  "kind": "car",
+  "class": "pickup",
+  "description": {
+    "tr": "Manavın üç tekerlekli dükkânı. Portakalı, domatesi, karpuzu yükler; dar sokakta herkes yol verir.",
+    "en": "The greengrocer's shop on three wheels. Loaded with oranges, tomatoes and melons; everyone makes way in the narrow streets."
+  },
+  "price": 115000,
+  "traffic": 0.12,
+  "colors": ["#1d5fa8", "#b01d24", "#1f7a4d", "#e2a012"],
+  "dimensions": { "length": 2.97, "width": 1.4, "height": 1.3 },
+  "tags": ["cargo", "market"]
+}
