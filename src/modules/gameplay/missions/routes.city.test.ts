@@ -6,6 +6,7 @@ import { GROUND, openFar, openRoads, openTile, TILE_SIZE, type RoadData } from '
 import pack from '../../../../worlds/istanbul/world.json' with { type: 'json' };
 import { layOut, medalTimes } from './race/lay-out.ts';
 import { timeFor } from './race/track.ts';
+import { play } from './stage/play.ts';
 
 /** The real map: do races and jobs lie on real roads and real water? */
 const MAP = 'public/worlds/istanbul';
@@ -50,6 +51,15 @@ describe.skipIf(!existsSync(`${MAP}/roads.owc`))('on the real map', () => {
       if (inside) return true;
     }
     return false;
+  }
+
+  /** Closest place beside a street that is neither house nor water. */
+  async function freeNear(x: number, z: number): Promise<string> {
+    for (let d = 0; d < 150; d += 3) for (let a = 0; a < 12; a++) {
+      const q = [x + d * Math.cos(a * 0.524), z + d * Math.sin(a * 0.524)] as const, hit = roads.nearest(...q, { maxDistance: 30 });
+      if (hit && hit.distance > hit.edge.width / 2 + 0.8 && hit.distance < hit.edge.width / 2 + 6 && !wet(...q) && !(await blocked(...q))) return `${place({ x: q[0], z: q[1] })} ${hit.edge.name}`;
+    }
+    return 'nothing';
   }
 
   for (const def of missions.filter((d) => d.course)) {
@@ -125,7 +135,7 @@ describe.skipIf(!existsSync(`${MAP}/roads.owc`))('on the real map', () => {
       if (!roads.allows(id, 'car') || e.bridge || e.tunnel || e.length < 200 || e.width < 5) continue;
       for (let s = 5; s < e.length - 195; s += 10) {
         const at = (d: number) => ({ ...roads.sample({ edge: id, direction: 1, lane: 0, s: s + d }) }), a = at(0), way = [40, 80, 120, 150, 190].map((d) => at(d));
-        if (way.some((w) => bend(Math.atan2(a.x - w.x, a.z - w.z), a.yaw) > 0.035)) continue;
+        if (way.some((w) => bend(Math.atan2(a.x - w.x, a.z - w.z), a.yaw) > 0.02)) continue;
         const back = e.lanesForward === 0, drop = (a.y - way[4]!.y) * (back ? -1 : 1), score = e.width * 2 + drop * 1.5 - Math.hypot(a.x - x, a.z - z) / 60, from = back ? at(190) : a, ramp = back ? at(80) : at(110);
         if (!best || score > best.score) best = { score, text: `from: [${place(from)}], ramp: [${place(ramp)}], headingDeg: ${(((-Math.atan2(from.x - ramp.x, from.z - ramp.z) * 180) / Math.PI + 360) % 360).toFixed(0)}, // ${e.name} ${e.width} m, falls ${drop.toFixed(1)}` };
       }
@@ -137,18 +147,31 @@ describe.skipIf(!existsSync(`${MAP}/roads.owc`))('on the real map', () => {
     for (const p of lists.flatMap((l) => l.PLACES ?? [])) expect(roads.nearest(local(p.at)[0], local(p.at)[2], { mode: 'car' })!.distance, p.name.tr).toBeLessThan(80);
   });
 
+  /** Where the fake city sends the player is where the script wants them, before anything is moved to a lane. */
+  it('nobody is sent into a house, and boats stay on the water', async () => {
+    const wrong: string[] = [];
+    for (const def of missions.filter((d) => !d.course)) {
+      const goals = new Map<string, { at: Vec3; boat: boolean }>();
+      let n = 0;
+      await play(def, () => (def.id === 'tavla' ? n++ % 3 : 0), (_, m, game) => {
+        for (const w of m.waiting) {
+          const at = w.at?.(), boat = game.player.vehicle?.def.kind === 'boat';
+          // Cars are led to a lane; people hired in the street are placed by the road graph.
+          if (at && (w.kind === 'use' || (w.kind === 'goto' && (boat || !game.player.vehicle))) && !(def.id === 'job-simit')) goals.set(at.join(), { at, boat });
+        }
+      });
+      for (const { at: [x, , z], boat } of goals.values()) if (boat ? !wet(x, z) || far.height(x, z) > -2 : wet(x, z) || (await blocked(x, z))) wrong.push(`${def.id} ${place({ x, z })}${boat ? ' boat' : ` better ${await freeNear(x, z)}`}`);
+    }
+    expect(wrong).toEqual([]);
+  }, 60000);
+
   for (const def of missions.filter((d) => d.start)) {
     it(`${def.id} starts at a place one can stand`, async () => {
       const [x, , z] = local(def.start!.at);
       const [lat, lon] = def.start!.at, { west, south, east, north } = pack.bounds;
       expect(lat > south && lat < north && lon > west && lon < east).toBe(true);
       if (process.env.MISSIONS_PRINT && (await blocked(x, z) || wet(x, z) || !roads.nearest(x, z, { maxDistance: 60 }))) {
-        let tip = '';
-        for (let d = 0; d < 150 && !tip; d += 3) for (let a = 0; a < 12 && !tip; a++) {
-          const q = [x + d * Math.cos(a * 0.524), z + d * Math.sin(a * 0.524)] as const, hit = roads.nearest(...q, { maxDistance: 30 });
-          if (hit && hit.distance > hit.edge.width / 2 + 0.8 && hit.distance < hit.edge.width / 2 + 6 && !wet(...q) && !(await blocked(...q))) tip = `${place({ x: q[0], z: q[1] })} ${hit.edge.name}`;
-        }
-        console.log(`START ${def.id}: ${def.start!.at.join()} -> ${tip}`);
+        console.log(`START ${def.id}: ${def.start!.at.join()} -> ${await freeNear(x, z)}`);
       }
       expect(await blocked(x, z)).toBe(false);
       if (!wet(x, z)) expect(roads.nearest(x, z, { maxDistance: 60 })).not.toBeNull();

@@ -14,7 +14,7 @@ export const fishing: MissionDef = {
   id: 'job-fishing', kind: 'job', name: t('Balık Nasibi', 'Luck with the Rod'), about: t('Rıhtımdan olta at, tuttuğunu balıkçıya sat.', 'Fish from the quay and sell your catch at the market.'),
   start: { at: [41.02158, 28.97675], prompt: t('Oltayı eline al', 'Pick up the rod') }, needs: ['player'],
   async run(m) {
-    const rng = m.game.rng(`fishing ${m.game.services.tryGet('environment')?.day ?? 0}`), player = m.game.services.get('player'), spot: LatLon = [41.02095, 28.97805], [x, y, z] = m.point(spot);
+    const rng = m.game.rng(`fishing ${m.game.services.tryGet('environment')?.day ?? 0}`), player = m.game.services.get('player'), spot: LatLon = [41.02152, 28.97675], [x, y, z] = m.point(spot);
     await m.step('hello', () => m.say('Balıkçı Temel', t('Balık sabır işi. Ben 1987\'den beri aynı lüferi bekliyorum.', 'Fishing takes patience. I have been waiting for the same bluefish since 1987.')));
     let worth = Number(m.memory.worth ?? 0);
     m.line(t('Kova', 'Bucket'), () => `${worth} ₺`);
@@ -37,7 +37,7 @@ export const fishing: MissionDef = {
       }
       stop();
     });
-    await m.use([41.0222, 28.97625], t(`Balıkları sat (${lira(worth).tr})`, `Sell the catch (${lira(worth).en})`), { text: t('Kovayı balıkçı tezgâhına götür', 'Take the bucket to the fish stall') });
+    await m.use([41.02206, 28.97656], t(`Balıkları sat (${lira(worth).tr})`, `Sell the catch (${lira(worth).en})`), { text: t('Kovayı balıkçı tezgâhına götür', 'Take the bucket to the fish stall') });
     m.pay(worth, 'job:fishing');
     m.record(worth);
     await m.say('Tezgâhtan Hamdi', worth > 300 ? t('Bunları sen mi tuttun, yoksa akvaryuma mı girdin?', 'Did you catch these or rob an aquarium?') : t('Kediler bayılacak. İnsanlara da kalırsa ne âlâ.', 'The cats will love them. If there is any left for people, all the better.'));
@@ -84,7 +84,7 @@ export const simit: MissionDef = {
 };
 
 const SHOTS: ReadonlyArray<{ name: LocalText; stand: LatLon; look: LatLon; note: LocalText }> = [
-  { name: t('Galata Kulesi', 'Galata Tower'), stand: [41.0247, 28.9743], look: [41.02563, 28.97421], note: t('Kule kadrajda, turist değil. Turist hep girer, sorun değil.', 'The tower in the frame, not the tourists. They always get in anyway.') },
+  { name: t('Galata Kulesi', 'Galata Tower'), stand: [41.02467, 28.97424], look: [41.02563, 28.97421], note: t('Kule kadrajda, turist değil. Turist hep girer, sorun değil.', 'The tower in the frame, not the tourists. They always get in anyway.') },
   { name: t('Kız Kulesi', 'the Maiden\'s Tower'), stand: [41.0221, 29.0077], look: [41.02106, 29.00409], note: t('Kız Kulesi\'ni önden çek, yalnızlığı belli olsun.', 'Take the Maiden\'s Tower from the front, show how lonely she is.') },
   { name: t('Ortaköy Camii', 'Ortaköy Mosque'), stand: [41.0476, 29.0261], look: [41.0472, 29.0270], note: t('Cami, köprü, bir de kumpir. Kumpir şart değil, kapakta kokmuyor.', 'The mosque, the bridge and a stuffed potato. The potato is optional, covers do not smell.') },
   { name: t('Tarihi yarımada', 'the old city'), stand: [41.0236, 28.9797], look: [41.0115, 28.9835], note: t('Silüeti çek: kubbeler, minareler, martı. Martıya para verme, poz keser.', 'The skyline: domes, minarets, a gull. Do not pay the gull, it will only show off.') },

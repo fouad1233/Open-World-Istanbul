@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart LR
-  T[missions.test.ts] --> F[fake-game.ts<br/>all services as stubs that count] & A[autopilot.ts]
+  T[missions.test.ts] --> PL[play.ts] --> F[fake-game.ts<br/>all services as stubs that count] & A[autopilot.ts]
   A -->|reads missions.waiting, obeys| F
   F -->|left| T
 ```
