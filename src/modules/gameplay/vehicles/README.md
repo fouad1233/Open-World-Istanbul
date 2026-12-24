@@ -60,6 +60,7 @@ Main thread for 25 led, 6 driven and 29 parked vehicles: 0.35–0.8 ms in the me
 
 ## Traps
 
+- The figures of `characters` cannot lean yet (`CharacterHandle.tilt` of the contract is missing): `seatPoint(..., stiff)` keeps the hips of an upright rider on the leaning saddle and puts the driver of an overturned car inside it. With `tilt` this ends by itself.
 - The sea has a level but no shore: `water.ts` only works where `world.isWater` says so and never for a body that is `underground`, or cars in the Bosphorus tunnel would drown.
 - A lamp in the `lights` service is far weaker than a real one (see `BEAM` in `view/beams.ts`): the exposure opens at night and turns anything stronger into a white patch.
 - `place(position, yaw, velocity)` takes arrays `[x, y, z]`, as everywhere in the contract, not `{ x, y, z }`.
