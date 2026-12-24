@@ -39,5 +39,7 @@ declare module '../jobs.ts' {
 | `world-items.ts` | `worldItems` | `litter` | things that lie around and can be picked up |
 | `drivers.ts` | `drivers` | `traffic` | a computer driver for any car or boat: taxi, police, race |
 | `transit.ts` | `transit` | `trains` | stops and arrivals of trams, metros, trains, ferries |
+| `phone.ts` | `phone` | `phone` | send the player a message with buttons, open an app, add an app |
+| `photos.ts` | `photos` | `photo-mode` | open the camera, the album, best score per landmark |
 | `flight.ts` | `flight` | `aircraft` | instruments for the display |
 | `animals.ts` | `animals` | `animals` | cats, dogs, gulls, pigeons |
