@@ -1,0 +1,16 @@
+{
+  "id": "le-mans",
+  "make": "Porto",
+  "model": "963 LM",
+  "kind": "car",
+  "class": "race",
+  "description": {
+    "tr": "24 saat durmadan gitsin diye yapılmış; İstanbul trafiğinde 24 saat durmadan bekler. Farları karşıyı değil, yarını aydınlatır.",
+    "en": "Built to run for 24 hours without stopping; in Istanbul traffic it stands for 24 hours without moving. Its lamps light up tomorrow rather than the road."
+  },
+  "price": 96000000,
+  "traffic": 0,
+  "colors": ["#f3f4f5", "#17191d", "#c8102e", "#1c4fa1", "#e6a800", "#0f6b4f"],
+  "dimensions": { "length": 5.1, "width": 2.0, "height": 1.06 },
+  "tags": ["fast", "race", "track"]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "rally-hatch",
+  "make": "Toyama",
+  "model": "Yıldız WRC",
+  "kind": "car",
+  "class": "rally",
+  "description": {
+    "tr": "Şile'nin toprak yollarında büyüdü: dört çeker, beş far, bir de co-pilot koltuğu. Asfaltta sıkılır, çamurda açılır.",
+    "en": "Grew up on the dirt roads of Şile: all-wheel drive, a pod of extra lamps and a co-driver's seat. Bored on asphalt, happy in mud."
+  },
+  "price": 8750000,
+  "traffic": 0.004,
+  "colors": ["#f5f6f7", "#1b1d21", "#c9151e", "#1f56c4", "#f1b90b", "#2c8f4e"],
+  "dimensions": { "length": 4.225, "width": 1.875, "height": 1.4 },
+  "tags": ["fast", "rally", "offroad"]
+}
