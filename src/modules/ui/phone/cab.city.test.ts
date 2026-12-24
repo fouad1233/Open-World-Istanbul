@@ -57,6 +57,7 @@ describe.skipIf(!bench.hasMap)('a taxi on the real streets of Kadıköy', () => 
     const near = Math.hypot(v.position.x - player.position.x, v.position.z - player.position.z);
     console.log(`taxi: from ${start.toFixed(0)} m, here after ${t} s, ${near.toFixed(0)} m away, ${cab.state}`);
     expect(cab.state).toBe('waiting');
+    expect(t).toBeLessThan(100);
     expect(near).toBeLessThan(35);
     // Rides at the back.
     ctx.events.emit('vehicle:entered', { vehicle: v, who: player as never, seat: v.def.seats.at(-1)!.id });

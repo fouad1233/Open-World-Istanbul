@@ -6,8 +6,8 @@ import type { DriverHandle, DriverService, DrivingStyle } from '@contracts/ext/d
 
 /** Metres: not so near that it appears out of thin air, not so far that nobody waits for it. */
 const NEAREST = 95, FARTHEST = 300;
-/** Metres by road. */
-const LONGEST = 2200;
+/** Metres by road: about half a minute, and more than anybody waits for. */
+const SHORT = 330, LONGEST = 2600;
 const DRIVEABLE = new Set(['primary', 'secondary', 'tertiary', 'residential', 'trunk', 'living', 'service']);
 /** Seconds after which it is put on the last corner instead of standing in the jam for ever. */
 const PATIENCE = 40;
@@ -32,13 +32,14 @@ export function starts(roads: RoadGraphService, x: number, z: number, near = NEA
 
 export class Bring {
   readonly vehicle: Vehicle;
-  readonly handle: DriverHandle;
+  handle: DriverHandle;
   /** Where it will stop. */
   readonly kerb: Vec3;
   /** We put it into the world, so we take it out again. */
   readonly ours: boolean;
   readonly #ctx: GameContext;
   readonly #style: DrivingStyle;
+  readonly #drivers: DriverService;
   #time = 0;
   #helped = 0;
 
@@ -48,6 +49,7 @@ export class Bring {
     this.kerb = kerb;
     this.ours = ours;
     this.#style = style;
+    this.#drivers = drivers;
     this.handle = drivers.drive(vehicle, { to: kerb, style }, archetype ? { archetype } : undefined);
   }
 
@@ -59,19 +61,43 @@ export class Bring {
     if (!hit) return null;
     const kerb: Vec3 = [hit.point[0], hit.point[1], hit.point[2]];
     if (o.wanted) return new Bring(ctx, drivers, o.wanted, kerb, false, o.style);
-    // One-way streets make the nearest lane a long way round, so the shortest drive of a dozen wins.
-    let best: Start | null = null, shortest = LONGEST;
-    for (const s of starts(roads, x, z).slice(0, 14)) {
-      if (vehicles.nearest(s.at[0], s.at[2], 7)) continue;
-      const way = roads.route([s.at[0], s.at[2]], [kerb[0], kerb[2]], { mode: 'car' });
-      if (!way || way.length >= shortest) continue;
-      best = s;
-      shortest = way.length;
-      if (shortest < 320) break;
+    const free = starts(roads, x, z).filter((s) => !vehicles.nearest(s.at[0], s.at[2], 7)).slice(0, 14), first = free[0];
+    if (!first) return null;
+    const vehicle = await vehicles.spawn(id, { position: first.at, yaw: first.yaw, mode: 'kinematic', tags: ['mission'] }), bring = new Bring(ctx, drivers, vehicle, kerb, true, o.style, o.archetype);
+    if (bring.#way > SHORT && bring.#shortest(free, SHORT) > LONGEST) {
+      bring.handle.release();
+      vehicles.despawn(vehicle);
+      return null;
     }
-    if (!best) return null;
-    const vehicle = await vehicles.spawn(id, { position: best.at, yaw: best.yaw, mode: 'kinematic', tags: ['mission'] });
-    return new Bring(ctx, drivers, vehicle, kerb, true, o.style, o.archetype);
+    return bring;
+  }
+
+  /** Metres by road, one-way streets and forbidden turns included. */
+  get #way(): number {
+    return this.handle.remaining;
+  }
+
+  /**
+   * One-way streets can make the nearest lane the longest way, and only the driver knows. So he tries the places one after
+   * the other until one is `enough` metres away or less, and starts from the best. Returns its way.
+   */
+  #shortest(places: readonly Start[], enough: number): number {
+    let best: Start | null = null, way = Infinity, at: Start | null = null;
+    const from = (s: Start): void => {
+      this.handle.release();
+      this.vehicle.place(s.at, s.yaw);
+      this.handle = this.#drivers.drive(this.vehicle, { to: this.kerb, style: this.#style });
+      at = s;
+    };
+    for (const s of places) {
+      from(s);
+      if (this.#way >= way) continue;
+      best = s;
+      way = this.#way;
+      if (way <= enough) break;
+    }
+    if (best && best !== at) from(best);
+    return way;
   }
 
   get distance(): number {
@@ -102,12 +128,10 @@ export class Bring {
     this.#helped++;
     this.#time = Math.max(this.#time, PATIENCE * this.#helped);
     if (!roads || !p) return;
-    const way = (s: Start): number => roads.route([s.at[0], s.at[2]], [this.kerb[0], this.kerb[2]], { mode: 'car' })?.length ?? Infinity;
-    const near = starts(roads, p.x, p.z, 28, 110).slice(0, 20).map((s) => ({ ...s, way: way(s) })).sort((a, b) => a.way - b.way)[0];
-    // Better off where it is.
-    if (!near || near.way > this.handle.remaining) return;
-    this.vehicle.place(near.at, near.yaw);
-    this.handle.setTask({ to: this.kerb, style: this.#style });
+    const near = starts(roads, p.x, p.z, 28, 120).slice(0, 14);
+    // Close enough to come by itself, or in plain sight.
+    if (this.#way > 120 && this.distance > 45) this.#shortest(near, 90);
+    else if (this.handle.state === 'stuck' && near[0]) this.#shortest([near[0]], 0);
   }
 
   /** Joins the traffic; the world forgets it when it is far away. */
