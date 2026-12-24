@@ -1,0 +1,20 @@
+.combat-wheel { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 50%, rgb(12 18 25 / .5) 0 20vmin, rgb(12 18 25 / .12) 46vmin); animation: combat-wheel-in .14s var(--ui-ease); }
+.combat-wheel[hidden] { display: none; }
+.combat-wheel > * { grid-area: 1 / 1; }
+.combat-wheel svg { width: min(74vmin, 40em); overflow: visible; filter: drop-shadow(0 .3em 1em rgb(6 10 14 / .5)); }
+.combat-wheel .ring { fill: var(--ui-glass); stroke: var(--ui-line); stroke-width: .7; transition: fill .12s; }
+.combat-wheel .icon { fill: var(--ui-text); stroke: var(--ui-ink); stroke-width: .4; }
+.combat-wheel text { fill: var(--ui-soft); font: 600 8.5px var(--ui-font); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.combat-wheel .dots { fill: var(--ui-accent); font-size: 9px; letter-spacing: 1px; }
+.combat-wheel .none .icon { opacity: .22; }
+.combat-wheel .on .ring { fill: var(--ui-accent); stroke: var(--ui-text); }
+.combat-wheel .on .icon { fill: var(--ui-on-accent); stroke: none; opacity: 1; }
+.combat-wheel .on text { fill: var(--ui-on-accent); }
+.combat-wheel > div { width: 11.5em; display: grid; gap: .3em; text-align: center; color: var(--ui-text); text-shadow: var(--ui-halo); pointer-events: none; }
+.combat-wheel b { font-size: 1.25em; font-stretch: 112%; line-height: 1.1; }
+.combat-wheel span { color: var(--ui-stamina); font-variant-numeric: tabular-nums; font-weight: 600; }
+.combat-wheel i { color: var(--ui-soft); font-style: normal; font-size: .82em; line-height: 1.25; }
+.combat-reticle { position: absolute; left: 50%; top: 50%; width: .42em; height: .42em; margin: -.21em; border-radius: 50%; background: var(--ui-text); box-shadow: 0 0 0 .12em rgb(12 18 25 / .7); opacity: 0; transition: opacity .15s; }
+.combat-reticle.on { opacity: .9; }
+.combat-reticle::after { content: ''; position: absolute; inset: -.7em; opacity: var(--hit, 0); background: linear-gradient(45deg, transparent 47%, #fff 47% 53%, transparent 53%), linear-gradient(-45deg, transparent 47%, #fff 47% 53%, transparent 53%); }
+@keyframes combat-wheel-in { from { opacity: 0; scale: .94; } }
