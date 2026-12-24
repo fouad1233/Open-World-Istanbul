@@ -1,0 +1,7 @@
+.clt { display: grid; grid-template-columns: repeat(auto-fit, minmax(15em, 1fr)); gap: 1em; padding: .8em; }
+.clt-card { display: flex; flex-direction: column; gap: .5em; padding: 1em; background: var(--ui-raise); border: 1px solid var(--ui-line); border-radius: var(--ui-radius); }
+.clt-name { font-size: 1.05em; }
+.clt-count { font-size: 2.2em; line-height: 1; }
+.clt-bar { height: .45em; border-radius: 1em; background: linear-gradient(90deg, var(--ui-accent) calc(var(--k) * 100%), var(--ui-line) 0); }
+.clt-next { color: var(--ui-soft); }
+.clt-hint { font-size: .92em; padding-left: .7em; border-left: .18em solid var(--ui-stamina); }
