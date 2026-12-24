@@ -16,6 +16,6 @@ export function passage(ctx: GameContext, site: LandmarkSite, o: PassageOptions)
       use: async (game) => { await game.services.tryGet('player')?.teleport({ x: toX, z: toZ }, site.yaw + yaw); },
     });
   };
-  const off = [way('in', o.outside, o.inside, 0, o.enter), way('out', o.inside, o.outside, Math.PI, o.leave)];
+  const off = [way('in', o.outside, o.inside, Math.PI, o.enter), way('out', o.inside, o.outside, 0, o.leave)];
   return { dispose: () => { for (const stop of off) stop(); } };
 }
