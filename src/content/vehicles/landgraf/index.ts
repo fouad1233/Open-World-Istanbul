@@ -38,9 +38,13 @@ function floatingRoof(b: ModelBuilderApi, p: Panels): void {
     film(quad(0, p.backlightU, g.vEdge * 0.99, g.vRim));
     film(quad(p.screenU + 0.012, p.glassFrontU - 0.036, 0, g.vEdge));
     film(quad(last(high) + 0.004, p.backlightU, top, g.vEdge));
-    if (!b.detail) return;
     film([[last(0) + 0.004, 0], [last(0) + 0.05, 0], [last(high) + 0.05, high], [last(high) + 0.004, high]]);
     film([[end, 0], [p.backlightU, 0], [p.backlightU, top], [end - 0.2, top]]);
+    if (b.detail) return;
+    // The kit leaves out the black door frames from here on.
+    const mid = g.uFoot(p.plan.doors[1]!);
+    film(quad(p.glassFrontU - 0.036, last(high) + 0.004, g.vEdge * 0.885, g.vEdge));
+    film(quad(mid - 0.036, mid + 0.036, 0, g.vEdge * 0.885));
   });
 }
 
