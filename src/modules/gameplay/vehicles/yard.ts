@@ -62,6 +62,9 @@ const defs: Record<string, VehicleDef> = {
 // `Kernel.dispose` stops a frame loop that Node does not have.
 globalThis.cancelAnimationFrame ??= () => {};
 
+// By its name in a constant: this module does not provide the real one.
+const INPUT = 'input';
+
 /** Held axes; `tap` presses an action for one frame. */
 export class Keys {
   axes: Record<string, number> = {};
@@ -78,7 +81,7 @@ export class Keys {
     } as unknown as InputService;
     return {
       manifest: { id: 'input', layer: 'engine', title: { tr: '', en: '' }, summary: '', provides: ['input'], order: 1 },
-      load: async () => ({ default: { init: (ctx) => ctx.services.provide('input', service), render: () => this.#tapped.clear() } satisfies GameModule }),
+      load: async () => ({ default: { init: (ctx) => ctx.services.provide(INPUT, service), render: () => this.#tapped.clear() } satisfies GameModule }),
     };
   }
 }
