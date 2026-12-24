@@ -40,6 +40,8 @@ export function doorPlace(v: Seated, seat: SeatDef): { position: Vec3; yaw: numb
 const BODY_RADIUS = 0.3;
 /** Metres the ground beside the vehicle may be higher or lower than the wheels. */
 const STEP = 1.3;
+/** Metres of air under a vehicle from which getting out is a jump. */
+const HIGH = 4;
 
 /** Room for a standing person near this point? Gives back the ground there. */
 function freeSpot(physics: PhysicsService, v: Seated, x: number, y: number, z: number): Vec3 | null {
@@ -57,7 +59,7 @@ function freeSpot(physics: PhysicsService, v: Seated, x: number, y: number, z: n
 const DOWN: Point3 = { x: 0, y: -1, z: 0 };
 const SOLID = ['terrain', 'static', 'tunnel', 'vehicle', 'prop'] as const;
 
-/** Where somebody can get out: own door, other side, further along both sides, behind, in front, on the roof. Null = locked in. */
+/** Where somebody can get out: own door, other side, further along both sides, behind, in front, into the air, on the roof. Null = locked in. */
 export function exitSpot(physics: PhysicsService, v: Seated, seat: SeatDef): Vec3 | null {
   const { length, width, height } = v.def.dimensions, [ex, ey, ez] = seat.entry, p: Point3 = { x: 0, y: 0, z: 0 };
   const side = (x: number, z: number): Vec3 => [x, 0, z], wide = width / 2 + 0.6, own = Math.sign(ex || -1), long = length / 2 + 0.6;
@@ -69,6 +71,12 @@ export function exitSpot(physics: PhysicsService, v: Seated, seat: SeatDef): Vec
     toWorld(v, ...t, p);
     const spot = freeSpot(physics, v, p.x, p.y, p.z);
     if (spot) return spot;
+  }
+  // Nothing below, in a helicopter or over a cliff: a jump, clear of the hull and of what turns above it.
+  const { x, y, z } = v.position;
+  if (y > HIGH && !physics.raycast({ x, y, z }, DOWN, HIGH, { layers: SOLID, ignore: v.body })) {
+    toWorld(v, own * (wide + 0.5), -0.6, ez, p);
+    return [p.x, p.y, p.z];
   }
   // Boats at sea: over the side. The swimmer looks after itself.
   if (v.def.kind === 'boat') {

@@ -92,6 +92,28 @@ export const craft = {
     await g.picture('plane-landed', { turn: 40 });
     return [off >= 0 && level.at(-1).above > 10 && after.mode === 'vehicle' && end.me > 0, `${(roll.at(-1).air * 3.6).toFixed(0)} km/h after 12 s, ${off >= 0 ? `airborne ${(12 + off / 30).toFixed(0)} s` : 'does not leave the ground'}, ${level.at(-1).above.toFixed(0)} m, level at ${level.at(-1).climb.toFixed(1)} m/s; idle glide: touches at ${Math.max(...touch.map((s) => -s.climb)).toFixed(1)} m/s, damage ${(1000 - end.health).toFixed(0)}, me ${end.me.toFixed(0)}`];
   },
+  async bail(g) {
+    await g.go(RUNWAY, ALONG);
+    await g.eval(async () => {
+      const qa = window.__qa, v = await qa.car('helicopter-news', { ahead: 0, right: 5, mode: 'parked' }), p = v.position;
+      qa.player.enterVehicle(v, 'driver');
+      await qa.run(6, () => qa.player.vehicle === v);
+      v.place([p.x, p.y + 180, p.z], v.yaw, [0, 0, 0]);
+      v.mode = 'dynamic';
+      await qa.run(1);
+    });
+    await g.tap('enter-exit');
+    await g.run(1.6);
+    const out = await g.eval(me);
+    await g.tap('jump');
+    await g.run(2);
+    const open = await g.eval(me);
+    await g.picture('bail', { turn: 150, pitch: 12 });
+    const down = await g.run(90, () => window.__qa.player.mode === 'foot');
+    await g.run(2);
+    const end = await g.eval(me);
+    return [out.mode === 'foot' && open.mode === 'parachute' && !!down && end.health > 90, `out at 180 m: ${out.mode}, ${out.down.toFixed(0)} m/s down, then ${open.mode}, lands with ${end.health.toFixed(0)} health (${end.clip})`];
+  },
   async parachute(g) {
     await g.go(RUNWAY, ALONG);
     await g.eval(async () => {

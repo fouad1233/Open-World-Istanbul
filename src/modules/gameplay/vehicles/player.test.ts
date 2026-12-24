@@ -89,6 +89,28 @@ describe('the player', () => {
     expect(far).toBeLessThan(-42);
   });
 
+  it('jumps out high in the air, unhurt, and opens the parachute', () => {
+    keys.tap('enter-exit');
+    yard.run(5);
+    expect(player.vehicle).toBe(car);
+    car.place([0, 240, 0], 0, [0, 0, -45]);
+    yard.run(0.2);
+    keys.tap('enter-exit');
+    yard.run(0.1);
+    expect(player.vehicle).toBeNull();
+    expect(player.mode).toBe('foot');
+    expect(Math.hypot(player.velocity.x, player.velocity.z)).toBeGreaterThan(20);
+    yard.run(1.6);
+    keys.tap('jump');
+    yard.run(0.2);
+    expect(player.mode).toBe('parachute');
+    expect(player.health).toBe(100);
+    yard.run(90, () => undefined, 30);
+    expect(player.mode).toBe('foot');
+    expect(player.health).toBeGreaterThan(95);
+    expect(player.character.animation).toBe('idle');
+  });
+
   it('does not survive the explosion of the own car', () => {
     keys.tap('enter-exit');
     yard.run(5);

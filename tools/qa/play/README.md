@@ -16,7 +16,7 @@ After the start the frame loop of the game is halted. `run(seconds)` steps the k
 | --- | --- |
 | `body.mjs` | `gaits`, `jump`, `crouch`, `stairs`, `slope`, `swim`, `fall`, `death`, `cameras`, `pause` |
 | `cars.mjs` | `doors`, `steal`, `seats`, `dashboard`, `track`, `handling`, `crash`, `roof`, `bike`, `views` |
-| `craft.mjs` | `boat`, `helicopter`, `plane`, `parachute` |
+| `craft.mjs` | `boat`, `helicopter`, `plane`, `bail`, `parachute` |
 
 ```bash
 npm run -s play -- --steps start,body                  # a whole group

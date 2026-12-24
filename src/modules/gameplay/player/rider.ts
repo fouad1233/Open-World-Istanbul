@@ -10,6 +10,8 @@ import type { Walker } from './body/walker.ts';
 const BOARD_WITHIN = 5.5;
 /** Faster than this nobody opens the door, one jumps. */
 const BAIL_SPEED = 6;
+/** Metres of air below the door from which getting out is a jump. */
+const HIGH = 4;
 
 /** What the rider needs from the person it moves. */
 export interface Person extends Boarder, EntityRef {
@@ -173,6 +175,13 @@ export class Rider {
     const speed = Math.hypot(v.velocity.x, v.velocity.z), { seat } = d, velocity: Vec3 = [v.velocity.x, v.velocity.y, v.velocity.z], to = vehicles.leave(this.#me);
     if (!to) {
       this.#ctx.events.emit('ui:toast', { text: { tr: 'Burada inecek yer yok.', en: 'There is no room to get out here.' } });
+      return;
+    }
+    if (to[1] > HIGH && !this.#walker.probe.rayDown(to[0], to[1], to[2], HIGH)) {
+      // Out of an aircraft: falls on with its speed, unhurt, and may open the parachute.
+      this.standUp(to, null);
+      Object.assign(this.#walker.velocity, { x: velocity[0], y: Math.min(velocity[1], 0), z: velocity[2] });
+      this.#walker.grounded = false;
       return;
     }
     this.standUp(to, speed > BAIL_SPEED ? velocity : null);
