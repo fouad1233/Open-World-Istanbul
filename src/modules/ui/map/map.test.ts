@@ -8,7 +8,7 @@ import { placeKind } from './place-kinds.ts';
 import { RoadIndex } from './render/road-index.ts';
 import { Router } from './render/route.ts';
 import { shortStreet, streetLabels } from './render/streets.ts';
-import { find, fold, score } from './search.ts';
+import { distinct, find, fold, score } from './search.ts';
 import { fare } from './travel.ts';
 
 const view = (over: Partial<MapView> = {}): MapView => Object.assign(new MapView(), { x: 100, z: -50, scale: 2, width: 800, height: 600 }, over);
@@ -104,6 +104,13 @@ function town(): RoadData {
     points: { count: 12, xz: Float32Array.from(xz), y: new Float32Array(12) }, names: ['', 'Uzun Çarşı Caddesi', 'Dar Sokak'],
   };
 }
+
+describe('search results', () => {
+  it('lists one thing once, two of the same name far apart twice', () => {
+    const hits = [{ name: 'Galata Köprüsü', x: 0, z: 0 }, { name: 'GALATA KÖPRÜSÜ', x: 30, z: 10 }, { name: 'Galata Köprüsü', x: 5000, z: 0 }, { name: 'Galata Kulesi', x: 0, z: 0 }];
+    expect(distinct(hits)).toEqual([hits[0], hits[2], hits[3]]);
+  });
+});
 
 describe('routes', () => {
   const index = new RoadIndex(town()), router = new Router(index);

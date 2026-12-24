@@ -60,3 +60,13 @@ export function find<T extends Findable>(items: Iterable<T>, text: string, near:
   }
   return out.sort((a, b) => b.points - a.points).slice(0, limit);
 }
+
+/** One line per thing: a bridge is a sight, a neighbourhood and a street of the same name in the same spot. Keeps the first. */
+export function distinct<T extends { name: string; x: number; z: number }>(hits: readonly T[], reach = 400): T[] {
+  const kept: T[] = [];
+  for (const hit of hits) {
+    const name = fold(hit.name);
+    if (!kept.some((k) => fold(k.name) === name && Math.hypot(k.x - hit.x, k.z - hit.z) < reach)) kept.push(hit);
+  }
+  return kept;
+}

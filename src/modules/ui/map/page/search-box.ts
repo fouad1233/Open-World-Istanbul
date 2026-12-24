@@ -1,7 +1,7 @@
 import { glyphElement, type Glyph } from '../icons.ts';
 import type { Pin } from '../pins.ts';
 import type { MapView } from '../projection.ts';
-import { find, fold } from '../search.ts';
+import { distinct, find, fold } from '../search.ts';
 import { distance, el } from './dom.ts';
 import type { MapParts } from './map-page.ts';
 
@@ -67,7 +67,7 @@ export class SearchBox {
       hits.push({ name: s.name, line: place ? `${place.name}, ${place.municipality}` : '', glyph: 'car', color: '#5e6a75', x: s.x, z: s.z, scale: 1.2, points: s.points, pin: null });
     }
     const at = this.#p.where(), language = this.#p.ctx.settings.get('language');
-    this.#list.replaceChildren(...hits.sort((a, b) => b.points - a.points).slice(0, limit).map((h) => {
+    this.#list.replaceChildren(...distinct(hits.sort((a, b) => b.points - a.points)).slice(0, limit).map((h) => {
       const button = el('button', 'map-result', glyphElement(h.glyph, h.color), el('span', '', el('b', '', h.name), el('small', '', h.line)), el('small', 'ui-number', at ? distance(Math.hypot(h.x - at.x, h.z - at.z), language) : ''));
       button.addEventListener('click', () => {
         this.clear();
