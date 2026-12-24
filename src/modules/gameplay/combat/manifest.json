@@ -7,6 +7,6 @@
   "requires": ["physics", "entities", "player"],
   "optional": ["input", "camera", "vehicles", "npcs", "render", "models", "vfx", "lights", "audio", "world", "ui", "dialog", "save", "environment", "wanted", "roads", "inventory"],
   "emits": ["combat:shot", "combat:hit", "combat:explosion", "ui:help", "ui:toast"],
-  "listens": ["vehicle:despawned", "player:died", "vehicle:entered"],
+  "listens": ["vehicle:despawned", "player:mode"],
   "order": 70
 }

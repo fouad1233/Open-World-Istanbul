@@ -86,6 +86,12 @@ export class Combat implements CombatService {
     if (this.arsenal.select(weapon)) this.#hands.changed();
   }
 
+  /** The player sits down, swims, falls: nothing stays in the hand. */
+  bodyBusy(): void {
+    this.#hands.empty();
+    this.select(null);
+  }
+
   confiscate(): number {
     const n = this.arsenal.confiscate();
     if (n) this.#hands.changed();

@@ -16,9 +16,10 @@ export default {
     const c = combat!, { events, debug, services } = ctx;
     off = [
       events.on('vehicle:despawned', ({ vehicle }) => c.tyres.forget(vehicle)),
-      events.on('player:died', () => c.select(null)),
-      events.on('vehicle:entered', ({ who }) => {
-        if (who.kind === 'player') c.select(null);
+      events.on('player:mode', ({ mode }) => {
+        // Whoever sits down with a tea has it in the hand by now.
+        if (mode === 'activity') c.select(null);
+        else if (mode !== 'foot') c.bodyBusy();
       }),
       debug.value('Combat', 'state', () => c.stats),
       debug.action('Combat', 'all weapons', () => {

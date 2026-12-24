@@ -143,6 +143,12 @@ export class Hands {
     this.#ctx.services.tryGet('audio')?.play('weapon.reload', { position: player.position });
   }
 
+  /** The hands are needed for something else: a cup, a steering wheel, a hospital bed. */
+  empty(): void {
+    if (this.#shown) this.#ctx.services.get('player').character.hold(null, 'right');
+    this.#shown = undefined;
+  }
+
   /** `quiet` = somebody else moves the body now. */
   #lower(quiet: boolean): void {
     this.aiming = false;
@@ -150,7 +156,6 @@ export class Hands {
     if (this.#faces) this.#ctx.services.get('player').faceCamera?.(this.#faces = false);
     if (quiet) {
       this.#pose = 'none';
-      this.#shown = undefined;
       return;
     }
     if (this.#pose === 'aim') this.#ctx.services.get('player').character.play('idle', { upperBody: true });
