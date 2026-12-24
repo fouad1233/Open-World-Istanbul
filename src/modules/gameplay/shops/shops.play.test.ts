@@ -83,13 +83,14 @@ describe('a street', () => {
   it('sends the stalls home at night, collider and all', () => {
     const cart = site(/simit-cart/), item = items.get(`shops/${cart.id}`)!;
     Object.assign(player.position, { x: cart.position[0], z: cart.position[2] + 2 });
-    const tables = walls.length;
     run(1);
     expect(item.enabled!()).toBe(true);
-    expect(walls.length).toBeGreaterThan(tables);
+    const byDay = walls.length;
+    expect(byDay).toBeGreaterThan(0);
     fakes.environment.timeOfDay = 3;
     run(1);
     expect(item.enabled!()).toBe(false);
+    expect(walls.length).toBeLessThan(byDay);
     fakes.environment.timeOfDay = 14;
   });
 
