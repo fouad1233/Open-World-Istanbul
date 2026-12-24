@@ -1,6 +1,5 @@
 import type { GameContext, PlayerService, Point3, Unsubscribe } from '@contracts';
 import type { Port } from './port.ts';
-import { Gulls } from './vessel/gulls.ts';
 import { Passengers, seatsOf, spotsOf } from './vessel/passengers.ts';
 import type { Vessel } from './vessel/vessel.ts';
 
@@ -8,11 +7,10 @@ const FARE = 40, TEA = 15;
 /** Metres within which people sit on the benches. */
 const PEOPLE = 150;
 
-/** The player aboard: ticket, announcements, seats, tea from the buffet, gulls. */
+/** The player aboard: ticket, announcements, seats, tea from the buffet. */
 export class Passage {
   readonly #ctx: GameContext;
   readonly #port: Port;
-  readonly #gulls: Gulls;
   readonly #seats = new Map<Vessel, Unsubscribe>();
   readonly #people = new Map<Vessel, Passengers>();
   #ship: Vessel | null = null;
@@ -23,7 +21,6 @@ export class Passage {
   constructor(ctx: GameContext, port: Port) {
     this.#ctx = ctx;
     this.#port = port;
-    this.#gulls = new Gulls(ctx);
     port.onGone = (v) => {
       this.#seats.get(v)?.();
       this.#seats.delete(v);
@@ -81,19 +78,7 @@ export class Passage {
       this.#metres += now.voyage.v * dt;
       if (!now.voyage.taken) this.#announce(now);
     }
-    this.#gulls.update(dt, now ?? this.#passing(player));
     for (const p of this.#people.values()) p.update();
-  }
-
-  /** Gulls also follow a ferry that goes by close to the player. */
-  #passing(player: PlayerService): Vessel | null {
-    let best: Vessel | null = null, least = 160;
-    for (const v of this.#port.vessels.values()) {
-      if (v.sailor.line?.data.ship !== 'vapur' || v.voyage.v < 2) continue;
-      const d = Math.hypot(v.position.x - player.position.x, v.position.z - player.position.z);
-      if (d < least) [best, least] = [v, d];
-    }
-    return best;
   }
 
   #pierOf(v: Vessel): string | null {
@@ -132,7 +117,6 @@ export class Passage {
   dispose(): void {
     for (const off of this.#seats.values()) off();
     for (const p of this.#people.values()) p.dispose();
-    this.#gulls.dispose();
   }
 }
 

@@ -1,11 +1,11 @@
 # ferries — the sea is a street
 
-17 ferry lines with 42 ships run between their real piers by timetable: vapurs, motor boats, sea buses, the car ferry, the Bosphorus tour, the islands, the Golden Horn. Tankers and container ships pass the strait in both directions, fishing boats lie at anchor. The player walks aboard over the gangway, drinks tea on deck while gulls follow, or takes the wheel. Joins the `transit` service of `trains`.
+17 ferry lines with 42 ships run between their real piers by timetable: vapurs, motor boats, sea buses, the car ferry, the Bosphorus tour, the islands, the Golden Horn. Tankers and container ships pass the strait in both directions, fishing boats lie at anchor. The player walks aboard over the gangway, drinks tea on deck while the gulls of `animals` follow, or takes the wheel. Joins the `transit` service of `trains`.
 
 ```mermaid
 flowchart LR
   D["data/make_routes.py<br/>berths and courses"] --> J[(routes.json)] --> S["sea/<br/>courses, timetable, rules of the road"]
-  S --> P["port.ts<br/>who is near, berths, stolen ships"] --> V["vessel/<br/>ship, gangway, ropes, gulls, people"]
+  S --> P["port.ts<br/>who is near, berths, stolen ships"] --> V["vessel/<br/>ship, gangway, ropes, people"]
   P --> TS{{transit}}
   V --> VS[(vehicles)] & W[water: wake]
   Q["passage.ts<br/>ticket, voice, seats, tea"] --> P
