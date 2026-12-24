@@ -48,7 +48,7 @@ async function build(view: TileView): Promise<void> {
 async function loadFar(): Promise<void> {
   const districts = new Map([...world.districts.values()].flatMap((d) => d.neighbourhoods.map((n) => [n, d.style] as const))), styles: Record<number, DistrictStyle> = {};
   world.index.neighbourhoods.forEach(({ municipality, name }, i) => (styles[i] = districts.get(`${municipality}/${name}`) ?? defaultDistrictStyle(municipality, name)));
-  const data = await jobs.run('buildings/far', { buildings: world.far.buildings, styles }, { priority: 120 });
+  const data = await jobs.run('buildings/far', { buildings: world.far.buildings, styles }, { priority: 95 });
   far = new FarCity(data, world.far);
   for (const key of loaded) far.cut(key, true);
   render.scene.add(far.root);

@@ -71,9 +71,11 @@ export function roomBehind({ at, ray, width, height, life, pane, seed, cell, awa
   // Another evening, other lamps.
   const lucky = hash2(vec2(cell.x.add(live.evening.mul(13.7)).add(seed.mul(711).floor()), cell.y.mul(3).add(seed.mul(177).floor()))) as F;
   const share = live.homes.mul(home).add(live.offices.mul(work)).add(live.shops.mul(shop)).add(is(life, 3).mul(0.06)) as F, on = smoothstep(share, share.sub(0.03), lucky) as F;
-  const warm = mix(mix(vec3(1, 0.62, 0.3), vec3(1, 0.78, 0.52), lot(71.7)), vec3(0.78, 0.9, 1), step(0.84, lot(81.1)).mul(home).add(work.mul(0.55)).add(shop.mul(step(0.5, lot(4.7))).mul(0.7))) as V3;
+  const warm = mix(mix(vec3(1, 0.5, 0.2), vec3(1, 0.74, 0.46), lot(71.7)), vec3(0.78, 0.9, 1), step(0.88, lot(81.1)).mul(home).add(work.mul(0.55)).add(shop.mul(step(0.5, lot(4.7))).mul(0.7))) as V3;
   const lamp = vec2(hx.sub(lot(6.1).sub(0.5)), hy.sub(top.sub(0.3))), near = float(1.5).div(lamp.dot(lamp).mul(0.35).add(1)) as F;
-  const glow = mix(room.mul(near).mul(0.75), curtain.mul(near.mul(0.22).add(0.42)), cover) as V3;
+  // Behind a curtain the lamp is a soft spot and the furniture a dim shadow.
+  const veiled = curtain.mul(near.mul(near).mul(0.32).add(0.06)).mul(things.mul(0.35).oneMinus()) as V3;
+  const glow = mix(room.mul(near).mul(0.75), veiled, cover) as V3;
   const dusk = max(globals.night, shop.mul(0.16)) as F;
   return { color, light: warm.mul(glow).mul(on).mul(dusk).mul(mix(float(0.75), float(1.25), shop)).mul(lot(5.9).mul(0.7).add(0.6)).mul(smoothstep(3000, 200, away).mul(0.3).add(1)) as V3 };
 }

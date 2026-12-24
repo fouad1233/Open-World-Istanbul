@@ -71,6 +71,8 @@ function joins(plan: BuildingPlan, run: WallRun, i: number): boolean {
   return i >= 0 && i < run.bays && bayKind(run.upper, i) === BAY.balcony && !plan.runs.some((r) => r.role === 'front' && r.edge === run.edge && r.ring === run.ring);
 }
 
+const overShops = (plan: BuildingPlan, run: WallRun): boolean => (run.flags & EDGE.shops) !== 0 && plan.runs.some((r) => r.role === 'ground' && r.edge === run.edge && r.ring === run.ring);
+
 function balcony(o: ReliefOut, plan: BuildingPlan, run: WallRun, f: Frame, u: number, i: number, base: number, s: number, row: number, street: boolean): void {
   const { spec } = plan, lev = spec.style === 'levantine' || spec.style === 'rowhouse' || spec.style === 'timber' || spec.style === 'yali', kind = spec.balconies;
   const half = Math.min(run.bayW / 2 - 0.04, lev ? 1.05 : spec.style === 'estate' ? 1.9 : 1.6), d = lev ? 0.72 : spec.style === 'estate' ? 1.35 : 0.95 + roll(spec.seed, 60) * 0.3, H = 0.98;
@@ -80,7 +82,8 @@ function balcony(o: ReliefOut, plan: BuildingPlan, run: WallRun, f: Frame, u: nu
   const m = o.main.paint(lev ? 'limestone-smooth' : 'plaster', lev ? spec.trim : shade(spec.trim, 0.96)).frame(f);
   m.box(u0, u1, base - 0.16, base + 0.02, 0, d, front | ends | top);
   o.main.paint('plaster', shade(spec.trim, 0.82), 0.55).box(u0, u1, base - 0.16, base + 0.02, 0, d, bottom);
-  if (lev) for (const k of [u0 + 0.18, u1 - 0.18]) o.fine.paint('limestone-smooth', spec.trim).frame(f).box(k - 0.08, k + 0.08, base - 0.42, base - 0.16, 0, d * 0.7, front | left | right | bottom).box(k - 0.08, k + 0.08, base - 0.68, base - 0.42, 0, d * 0.35, front | left | right | bottom);
+  // Above a shop the sign board takes the place of the brackets.
+  if (lev && !(row === 1 && overShops(plan, run))) for (const k of [u0 + 0.18, u1 - 0.18]) o.fine.paint('limestone-smooth', spec.trim).frame(f).box(k - 0.08, k + 0.08, base - 0.42, base - 0.16, 0, d * 0.7, front | left | right | bottom).box(k - 0.08, k + 0.08, base - 0.68, base - 0.42, 0, d * 0.35, front | left | right | bottom);
   const tone = kind === 'glass' ? 0x9aa0a4 : roll(spec.seed, 61) < 0.7 ? 0x2b2b2a : spec.joinery;
   if (kind === 'solid') {
     const c = roll(spec.seed, 62) < 0.6 ? spec.wall : spec.trim;
@@ -156,13 +159,14 @@ function gutter(s: Soup, plan: BuildingPlan, run: WallRun, f: Frame, street: boo
 
 /** Wooden or stone supports under a bay window. */
 function brackets(o: ReliefOut, plan: BuildingPlan, run: WallRun, f: Frame): void {
-  const { spec } = plan, d = spec.projectionDepth, L = run.length;
+  const { spec } = plan, d = spec.projectionDepth, L = run.length, shops = overShops(plan, run);
   if (!['timber', 'yali', 'rowhouse', 'levantine'].includes(spec.style)) return;
   const n = Math.max(2, Math.round(L / 1.6) + 1);
   o.main.paint(spec.style === 'levantine' ? 'limestone-smooth' : 'wood-painted', spec.trim).frame(f);
   for (let k = 0; k < n; k++) {
     const u = 0.12 + ((L - 0.24) * k) / (n - 1);
-    o.main.box(u - 0.07, u + 0.07, run.y0 - 0.2, run.y0, -d, -0.05, front | left | right | bottom).box(u - 0.06, u + 0.06, run.y0 - 0.42, run.y0 - 0.2, -d, -d * 0.45, front | left | right | bottom).box(u - 0.05, u + 0.05, run.y0 - 0.64, run.y0 - 0.42, -d, -d * 0.74, front | left | right | bottom);
+    o.main.box(u - 0.07, u + 0.07, run.y0 - 0.2, run.y0, -d, -0.05, front | left | right | bottom);
+    if (!shops) o.main.box(u - 0.06, u + 0.06, run.y0 - 0.42, run.y0 - 0.2, -d, -d * 0.45, front | left | right | bottom).box(u - 0.05, u + 0.05, run.y0 - 0.64, run.y0 - 0.42, -d, -d * 0.74, front | left | right | bottom);
   }
   o.main.box(-0.03, L + 0.03, run.y0 - 0.02, run.y0 + 0.14, -0.02, 0.05, front | bottom | top | left | right);
 }
