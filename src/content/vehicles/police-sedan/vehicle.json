@@ -1,0 +1,16 @@
+{
+  "id": "police-sedan",
+  "make": "Lale",
+  "model": "Devriye 1.6",
+  "kind": "car",
+  "class": "police",
+  "description": {
+    "tr": "Mavi şeritli devriye arabası. Tepe lambası yanınca trafikte herkesin aklı başına gelir.",
+    "en": "The patrol car with the blue stripe. When the light bar comes on, everybody in traffic remembers their manners."
+  },
+  "price": 0,
+  "traffic": 0.12,
+  "colors": ["#f2f4f5"],
+  "dimensions": { "length": 4.65, "width": 1.82, "height": 1.46 },
+  "tags": ["police", "city"]
+}
