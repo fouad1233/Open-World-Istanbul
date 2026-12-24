@@ -1,4 +1,4 @@
-import { AdditiveBlending, ConeGeometry, DoubleSide, Mesh, MeshBasicNodeMaterial, Vector3 } from 'three/webgpu';
+import { AdditiveBlending, ConeGeometry, Mesh, MeshBasicNodeMaterial, Vector3 } from 'three/webgpu';
 import { cameraPosition, float, normalWorld, positionWorld, uniform, uv } from 'three/tsl';
 import type { GameContext, LightHandle, Point3 } from '@contracts';
 import '@contracts/ext/vehicles.ts';
@@ -17,10 +17,10 @@ export class Searchlight {
     const scene = services.tryGet('render')?.scene;
     if (!scene) return;
     // Apex at the lamp, one metre long, opens downwards; the matrix stretches it.
-    const shape = new ConeGeometry(Math.tan(HALF), 1, 40, 1, true).translate(0, -0.5, 0), material = new MeshBasicNodeMaterial({ color: '#cfe0ff', transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending, fog: false });
-    // Dense at the lamp, gone at the rim where one looks along the surface.
+    const shape = new ConeGeometry(Math.tan(HALF), 1, 40, 1, true).translate(0, -0.5, 0), material = new MeshBasicNodeMaterial({ color: '#cfe0ff', transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false });
+    // Only the near side is drawn, so whoever stands in the light has no veil before the eyes. Dense at the lamp, gone at the ground and at the rim.
     const rim = normalWorld.dot(cameraPosition.sub(positionWorld).normalize()).abs().pow(1.6);
-    material.opacityNode = uv().y.pow(1.4).mul(0.85).add(0.15).mul(rim).mul(float(0.34)).mul(this.#power);
+    material.opacityNode = uv().y.pow(1.5).mul(rim).mul(float(0.42)).mul(this.#power);
     this.#veil = new Mesh(shape, material);
     this.#veil.frustumCulled = false;
     this.#veil.renderOrder = 5;

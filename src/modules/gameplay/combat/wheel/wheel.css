@@ -10,10 +10,10 @@
 .combat-wheel .on .ring { fill: var(--ui-accent); stroke: var(--ui-text); }
 .combat-wheel .on .icon { fill: var(--ui-on-accent); stroke: none; opacity: 1; }
 .combat-wheel .on text { fill: var(--ui-on-accent); }
-.combat-wheel > div { width: 11.5em; display: grid; gap: .3em; text-align: center; color: var(--ui-text); text-shadow: var(--ui-halo); pointer-events: none; }
+.combat-wheel > div { width: 9em; max-width: 30vmin; display: grid; gap: .3em; text-align: center; color: var(--ui-text); text-shadow: var(--ui-halo); pointer-events: none; }
 .combat-wheel b { font-size: 1.25em; font-stretch: 112%; line-height: 1.1; }
 .combat-wheel span { color: var(--ui-stamina); font-variant-numeric: tabular-nums; font-weight: 600; }
-.combat-wheel i { color: var(--ui-soft); font-style: normal; font-size: .82em; line-height: 1.25; }
+.combat-wheel i { color: var(--ui-soft); font-style: normal; font-size: .76em; line-height: 1.25; text-wrap: balance; }
 .combat-reticle { position: absolute; left: 50%; top: 50%; width: .42em; height: .42em; margin: -.21em; border-radius: 50%; background: var(--ui-text); box-shadow: 0 0 0 .12em rgb(12 18 25 / .7); opacity: 0; transition: opacity .15s; }
 .combat-reticle.on { opacity: .9; }
 .combat-reticle::after { content: ''; position: absolute; inset: -.7em; opacity: var(--hit, 0); background: linear-gradient(45deg, transparent 47%, #fff 47% 53%, transparent 53%), linear-gradient(-45deg, transparent 47%, #fff 47% 53%, transparent 53%); }
