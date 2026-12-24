@@ -88,12 +88,12 @@ function prepare(card) {
   const nothing = (type, ...names) => names.forEach((n) => n in type.prototype && (type.prototype[n] = () => undefined));
   nothing(GPUQueue, 'submit', 'writeBuffer', 'writeTexture', 'copyExternalImageToTexture');
   GPUQueue.prototype.onSubmittedWorkDone = () => Promise.resolve();
-  nothing(GPURenderPassEncoder, 'draw', 'drawIndexed', 'drawIndirect', 'drawIndexedIndirect', 'multiDrawIndirect', 'multiDrawIndexedIndirect', 'setPipeline', 'executeBundles');
-  nothing(GPURenderBundleEncoder, 'draw', 'drawIndexed', 'drawIndirect', 'drawIndexedIndirect', 'setPipeline');
-  nothing(GPUComputePassEncoder, 'dispatchWorkgroups', 'dispatchWorkgroupsIndirect', 'setPipeline');
+  nothing(GPURenderPassEncoder, 'setBindGroup', 'draw', 'drawIndexed', 'drawIndirect', 'drawIndexedIndirect', 'multiDrawIndirect', 'multiDrawIndexedIndirect', 'setPipeline', 'executeBundles');
+  nothing(GPURenderBundleEncoder, 'setBindGroup', 'draw', 'drawIndexed', 'drawIndirect', 'drawIndexedIndirect', 'setPipeline');
+  nothing(GPUComputePassEncoder, 'setBindGroup', 'dispatchWorkgroups', 'dispatchWorkgroupsIndirect', 'setPipeline');
   const thing = () => ({ label: '', getBindGroupLayout: () => ({}), getCompilationInfo: () => Promise.resolve({ messages: [] }) });
   Object.assign(GPUDevice.prototype, {
-    createShaderModule: thing, createRenderPipeline: thing, createComputePipeline: thing,
+    createShaderModule: thing, createBindGroup: thing, createRenderPipeline: thing, createComputePipeline: thing,
     createRenderPipelineAsync: () => Promise.resolve(thing()), createComputePipelineAsync: () => Promise.resolve(thing()),
   });
 }
@@ -195,6 +195,7 @@ console.log(`== main thread, functions alone\n${list(started.main.self, top)}`);
 console.log(`== main thread, functions with all they call\n${list(started.main.inclusive, top * 2)}`);
 console.log('== workers, by job');
 for (const [k, v] of sorted(merge(started.inWorkers, 'jobs'), top)) console.log(`${both(v, old?.jobs[k])} ms  ${k}`);
+console.log(`== workers, functions with all they call\n${list(merge(started.inWorkers, 'inclusive'), top)}`);
 const kinds = new Map();
 for (const f of before) {
   const kind = f.path.startsWith('worlds/') ? (f.path.includes('/tiles/') ? 'tiles' : f.path) : `${f.path.split('/')[0]}/*${extname(f.path)}`, k = kinds.get(kind) ?? { size: 0, count: 0, from: Infinity, to: 0 };

@@ -25,6 +25,8 @@ npm run -s play -- --steps start,doors,roof -o /tmp/x  # single steps, in any or
 
 ## A new step
 
+`--stay 180` keeps the game open while you write: `echo jump,swim > /tmp/x.next` plays these steps, read fresh from the disk, in the same session; `start` loads the page again.
+
 `async name(g) { ...; return [ok, 'what was measured'] }` in the file it belongs to. Begin with `await g.go(place, heading)`: it puts a healthy player there at two in the afternoon and throws away the vehicles of the step before, so every step stands on its own. Keys go through `g.tap('enter-exit')` and `g.hold(['throttle', 'steer'], () => g.run(2))`, with the names of the actions, not of the keys. `g.watch(seconds, sample)` returns one sample per step.
 
 Traps: functions given to `run`, `watch` and `eval` run in the page and see nothing of their file; `window.__qa` has the helpers. Vehicles of `__qa.car` are removed by the next `go`, stolen ones belong to the traffic.

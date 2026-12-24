@@ -7,20 +7,19 @@
  *   npm run -s play -- --steps start,walk,drive --at 41.0369,28.985 -o shots/play
  *
  *   npm run -s play -- --steps start,body                            groups: body, cars, craft
+ *   npm run -s play -- --steps start --stay 180 -o /tmp/x            stays open 180 s after the last step; `echo jump,swim > /tmp/x.next` plays more
  *
  * One line per step: ok or FAIL, what was measured, seconds. Pictures are saved as <out>-<state>.png.
  * After the start the clock is stepped by hand and only pictures are drawn (play/session.mjs): the answer is the same on every machine.
  */
 import { createRequire } from 'node:module';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { launchBrowser } from '../lib/browser.mjs';
 import { browserSlot, devServer } from '../lib/dev-server.mjs';
 import { patiently } from '../lib/patience.mjs';
-import { body } from './play/body.mjs';
-import { cars } from './play/cars.mjs';
-import { craft } from './play/craft.mjs';
 import { Session } from './play/session.mjs';
 
 await patiently(fileURLToPath(import.meta.url), process.argv.slice(2), 'npm run -s play --');
@@ -28,7 +27,7 @@ await patiently(fileURLToPath(import.meta.url), process.argv.slice(2), 'npm run 
 const { values: o } = parseArgs({
   options: {
     url: { type: 'string' }, steps: { type: 'string' }, at: { type: 'string' }, out: { type: 'string', short: 'o', default: 'shots/play' },
-    size: { type: 'string', default: '854x480' }, quality: { type: 'string', default: 'low' }, query: { type: 'string', default: '' }, limit: { type: 'string', default: '1500' },
+    size: { type: 'string', default: '854x480' }, quality: { type: 'string', default: 'low' }, query: { type: 'string', default: '' }, limit: { type: 'string', default: '1500' }, stay: { type: 'string', default: '0' },
   },
 });
 const out = resolve(process.cwd(), o.out);
@@ -82,9 +81,6 @@ const STEPS = {
     const b = await g.eval(here), way = Math.hypot(b.x - a.x, b.z - a.z);
     return [way > 3, `${way.toFixed(1)} m in 2 s, height ${a.y.toFixed(1)} -> ${b.y.toFixed(1)}, ${b.mode}`];
   },
-  ...body,
-  ...cars,
-  ...craft,
   async cheat() {
     // `money` has a P (photo), `flying cars` a C (crouch): after either one the player stands and time goes on.
     const typed = async (find) => {
@@ -137,27 +133,50 @@ const STEPS = {
   },
 };
 
-const GROUPS = { body: Object.keys(body), cars: Object.keys(cars), craft: Object.keys(craft) };
-const wanted = o.steps ? o.steps.split(',').flatMap((name) => GROUPS[name] ?? name) : Object.keys(STEPS);
-for (const name of wanted) if (!STEPS[name]) throw new Error(`No step "${name}"; there are ${Object.keys(STEPS).join(', ')}, and the groups body, cars, craft`);
+/** The steps of the three files, fresh from the disk, in the order of play. */
+async function load() {
+  const parts = await Promise.all(['body', 'cars', 'craft'].map(async (name) => [name, (await import(`./play/${name}.mjs?${Date.now()}`))[name]]));
+  const { start, tutorial, walk, ...rest } = STEPS, groups = Object.fromEntries(parts);
+  return { steps: { start, tutorial, walk, ...groups.body, ...groups.cars, ...groups.craft, ...rest }, groups };
+}
+
 let failed = 0;
-try {
+/** False when it makes no sense to go on. */
+async function perform(names) {
+  const { steps, groups } = await load();
+  const wanted = names.length ? names.flatMap((name) => (groups[name] ? Object.keys(groups[name]) : name)) : Object.keys(steps);
+  for (const name of wanted) if (!steps[name]) console.log(`No step "${name}"; there are ${Object.keys(steps).join(', ')}, and the groups body, cars, craft`);
   for (const name of wanted) {
     const t = performance.now();
-    let ok = false, text = '';
+    let ok = false, text = 'unknown';
     try {
-      [ok, text] = await STEPS[name]();
+      if (steps[name]) [ok, text] = await steps[name](g);
     } catch (error) {
       text = String(error.message).slice(0, 400);
     }
     if (!ok) failed++;
-    console.log(`${ok ? 'ok  ' : 'FAIL'} ${name.padEnd(9)} ${text}  (${((performance.now() - t) / 1000).toFixed(0)} s)`);
-    if (!ok && name === 'start') break;
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${name.padEnd(10)} ${text}  (${((performance.now() - t) / 1000).toFixed(0)} s)`);
+    if (!ok && name === 'start') return false;
     if (performance.now() > deadline) {
       console.log('The time is over; the remaining steps were not played.');
       failed++;
-      break;
+      return false;
     }
+  }
+  return true;
+}
+
+try {
+  let going = await perform(o.steps?.split(',') ?? []);
+  // While steps are being written: the game stays open for the names somebody writes into <out>.next.
+  const next = `${out}.next`;
+  for (let idle = performance.now(); going && performance.now() - idle < Number(o.stay) * 1000; await tab.waitForTimeout(500)) {
+    if (!existsSync(next)) continue;
+    const names = readFileSync(next, 'utf8').trim().split(/[\s,]+/);
+    rmSync(next);
+    console.log(`--- ${names.join(', ')}`);
+    going = await perform(names);
+    idle = performance.now();
   }
   if (complaints.size) console.log(`\n${complaints.size} different error messages:`);
   for (const [text, n] of [...complaints].slice(0, 25)) console.log(`${String(n).padStart(4)} x ${text.replace(/\s+/g, ' ')}`);

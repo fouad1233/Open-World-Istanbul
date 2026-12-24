@@ -79,7 +79,7 @@ export function readProfile(profile, dist, { long = 8 } = {}) {
       const node = {
         name, at, above, key: at ? `${name} ${at.file}:${at.line}` : name,
         driver: (!at && DRIVER.test(name)) || name === 'updateBinding' || above?.driver, rest: REST.has(name), collector: name === '(garbage collector)',
-        owner: own ?? above?.owner, job: above?.job ?? (at && /\/jobs\/[^/]+\.ts$/.test(at.file) ? at.file : undefined),
+        owner: own ?? above?.owner, job: above?.job ?? (at && /^src\/modules\/\w+\/\w[\w-]*\/jobs\/[^/]+\.ts$/.test(at.file) ? at.file : undefined),
         top: above && above.above ? above.top : undefined,
       };
       node.top ??= node;
