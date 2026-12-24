@@ -1,0 +1,16 @@
+{
+  "id": "submarine",
+  "make": "Kandilli Atölyesi",
+  "model": "Sarı Levrek",
+  "kind": "boat",
+  "class": "fun",
+  "description": {
+    "tr": "Sarı Levrek: iki kişilik cep denizaltısı. Burnu cam, pervanesi neşeli. Dalmıyor; usta \"seneye\" dedi.",
+    "en": "The Yellow Sea Bass: a pocket submarine for two with a glass nose. It does not dive yet; the workshop says next year."
+  },
+  "price": 6500000,
+  "traffic": 0,
+  "colors": ["#f4bd1f"],
+  "dimensions": { "length": 8.6, "width": 3.8, "height": 4.6 },
+  "tags": ["fun", "leisure"]
+}
