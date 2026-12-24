@@ -90,6 +90,19 @@ describe('people', () => {
     p.dispose();
   });
 
+  it('brings people near through a telephoto lens', () => {
+    const p = make(1, -30);
+    people.update(1 / 60, 1 / 60);
+    const plain = p.distance;
+    camera.fov = 15;
+    camera.updateProjectionMatrix();
+    people.update(1 / 60, 1 / 60);
+    expect(p.distance).toBeLessThan(plain / 3);
+    camera.fov = 60;
+    camera.updateProjectionMatrix();
+    p.dispose();
+  });
+
   it('feet of a walker stand still on the ground', async () => {
     const p = make(1, -5), at = { x: 0, y: 0, z: 0 };
     p.play('walk', { speed: 1 });

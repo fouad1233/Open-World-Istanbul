@@ -106,7 +106,7 @@ export class Picture {
     this.seen = this.shaded = 0;
     let line = 0;
     for (const p of people) {
-      const at = p.position, away = Math.hypot(at.x - x, at.y + 0.9 - y, at.z - z), far = away / cone.zoom;
+      const at = p.position, away = Math.hypot(at.x - x, at.y + 0.9 - y, at.z - z), far = away * cone.zoom;
       p.distance = far;
       if (!p.visible || far > REACH.end || line >= most || !p.view(dt, REACH.near, REACH.middle)) continue;
       const seen = cone.sees(at.x, at.y + 0.9, at.z, 1.15), room = p.shape!.room!, casts = away < dark;
