@@ -236,13 +236,14 @@ export const WORK = {
   },
   // Bodies for a hand that is led to a real animal (modules/gameplay/animals/touch): the right arm waits, the left one rests on the knee.
   'pet.squat': {
+    // Low, for a cat: sitting on the right heel with that knee on the ground, so nothing is between the arm and the animal.
     seconds: 5, loop: true, fps: 12,
     author: (c, u) => {
       apply(c, {
-        hips: { tall: 0, y: -0.555, z: 0.12, pitch: 14 }, spine: { bend: 24, turn: 4, side: -2 }, head: { nod: 20 },
-        legL: plant(0.14, -0.14, { yaw: 14, kneeOut: 0.2 }), legR: plant(0.13, 0.13, { yaw: 18, pitch: -46, kneeOut: 0.25 }),
+        hips: { tall: 0, y: -0.59, z: 0.165, pitch: 10 }, spine: { bend: 24, turn: 4, side: -2 }, head: { nod: 20 },
+        legL: plant(0.17, -0.07, { yaw: 16, kneeOut: 0.3 }), legR: plant(0.11, 0.4, { yaw: 6, pitch: -66, kneeOut: 0.15 }),
         armR: hand(0.14, 0.42, -0.42, { point: [-0.35, -0.35, -0.85], palm: [0, -1, 0.2], elbow: [0.7, -0.4, 0.3], curl: 0.2, thumb: 0.2 }),
-        armL: hand(0.05, 0.56, -0.1, { on: 'thigh', point: [-0.5, -0.8, 0], palm: [0, 0, 1], elbow: [0.8, -0.3, 0.3], curl: 0.4 }),
+        armL: hand(0.03, 0.66, -0.1, { on: 'thigh', point: [-0.5, -0.8, 0], palm: [0, 0, 1], elbow: [0.8, -0.3, 0.3], curl: 0.4 }),
       });
       breathe(c, u, 1);
     },

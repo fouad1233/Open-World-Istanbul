@@ -1,10 +1,10 @@
 import { MeshStandardNodeMaterial, Vector3, type DataArrayTexture, type DataTexture, type Node } from 'three/webgpu';
-import { attribute, cos, Fn, float, int, ivec2, mix, normalView, positionViewDirection, sin, texture, textureLoad, transformNormalToView, uniformArray, uv, varyingProperty, vec2, vec3, vec4, vertexIndex } from 'three/tsl';
+import { attribute, cos, Fn, float, int, ivec2, mix, normalView, positionViewDirection, sin, texture, textureLoad, transformNormalToView, uniform, uniformArray, uv, varyingProperty, vec2, vec3, vec4, vertexIndex } from 'three/tsl';
 import { globals } from '../../render/globals.ts';
 import { BEAST, BIRD, boneCount } from '../rig/bones.ts';
 import { birdJoints, BIRDS } from '../shape/bird.ts';
 import { beastJoints, BEASTS } from '../shape/beast.ts';
-import { rowsPerSpecies, speciesOf, type RigFamily } from '../species.ts';
+import { speciesOf, type RigFamily } from '../species.ts';
 
 type Vec3Node = Node<'vec3'>;
 type Vec4Node = Node<'vec4'>;
@@ -24,7 +24,7 @@ function necks(family: RigFamily): Vector3[] {
  */
 export function animalMaterial(family: RigFamily, shape: DataTexture, motion: DataTexture, coats: DataArrayTexture): MeshStandardNodeMaterial {
   const place = attribute<'vec4'>('place', 'vec4'), pose = attribute<'vec4'>('pose', 'vec4'), clip = attribute<'vec4'>('clip', 'vec4'), look = attribute<'vec4'>('look', 'vec4');
-  const width = boneCount[family] * 3, height = speciesOf(family).length * rowsPerSpecies(family), pivots = uniformArray(necks(family), 'vec3');
+  const width = boneCount[family] * 3, height = uniform(motion.image.height), pivots = uniformArray(necks(family), 'vec3');
   const turned = varyingProperty('vec3', 'vAnimalNormal') as unknown as Vec3Node & { assign(v: Vec3Node): void };
   // Light in the folds, eye or not, coat layer, tint. Packed: with sun shadows the 16 slots between the stages are nearly used up.
   const packed = varyingProperty('vec4', 'vAnimalLook') as unknown as Vec4Node & { assign(v: Vec4Node): void };

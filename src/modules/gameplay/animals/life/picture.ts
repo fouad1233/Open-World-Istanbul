@@ -1,7 +1,8 @@
-import { Frustum, Matrix4, Sphere, type Camera, type Scene } from 'three/webgpu';
+import { Frustum, Matrix4, Sphere, type Camera, type DataArrayTexture, type Scene } from 'three/webgpu';
 import type { GameContext } from '@contracts';
 import '@contracts/ext/animals.ts';
-import { AnimalHerd, animalFrame, COATS, coatTexture, motionRow, type FamilyBake, type RigFamily } from '@kit/animal/index.ts';
+import { LiveBeast, LIVE_FLOATS } from '@kit/animal/live/live-beast.ts';
+import { AnimalHerd, animalFrame, COATS, coatTexture, LiveHerd, motionRow, type FamilyBake, type RigFamily } from '@kit/animal/index.ts';
 import type { Creature } from './creature.ts';
 
 /** Metres up to which the near model is drawn, times the size of the animal. */
@@ -9,7 +10,10 @@ const NEAR = { beast: 24, bird: 15 } as const;
 /** Metres after which an animal is smaller than a pixel or two. */
 const FAR = { cat: 130, dog: 190, pigeon: 210, crow: 260, gull: 420, horse: 300, dolphin: 420 } as const;
 
-/** Turns creatures into instances: what the camera can see, near or far, in four draw calls. */
+/** Animals with a hand on them at the same time. */
+const LIVE = 2;
+
+/** Turns creatures into instances: what the camera can see, near or far, in four draw calls, and one more for those that are being stroked. */
 export class Picture {
   readonly #herds: Record<RigFamily, AnimalHerd>;
   readonly #scene: Scene;
@@ -17,12 +21,19 @@ export class Picture {
   readonly #frustum = new Frustum();
   readonly #matrix = new Matrix4();
   readonly #sphere = new Sphere();
+  readonly #live: LiveHerd | null;
+  readonly #motion: Uint16Array | null;
+  /** Pictures left in which an invisible animal keeps the shader of `#live` warm, so the first stroke does not stutter. */
+  #warm = 2;
   drawn = 0;
 
-  constructor(scene: Scene, herds: Record<RigFamily, AnimalHerd>) {
+  constructor(scene: Scene, herds: Record<RigFamily, AnimalHerd>, live?: { bake: FamilyBake; coats: DataArrayTexture }) {
     this.#scene = scene;
     this.#herds = herds;
     for (const h of Object.values(herds)) scene.add(h.group);
+    this.#live = live ? new LiveHerd(live.bake, live.coats, LIVE) : null;
+    this.#motion = live?.bake.motion ?? null;
+    if (this.#live) scene.add(this.#live.herd.group);
   }
 
   static async load(ctx: GameContext, capacity: number): Promise<Picture> {
@@ -36,7 +47,12 @@ export class Picture {
       at += c.length;
     }
     const texture = coatTexture(all);
-    return new Picture(ctx.services.get('render').scene, { beast: new AnimalHerd('beast', beast as FamilyBake, texture, capacity), bird: new AnimalHerd('bird', bird as FamilyBake, texture, capacity) });
+    return new Picture(ctx.services.get('render').scene, { beast: new AnimalHerd('beast', beast as FamilyBake, texture, capacity), bird: new AnimalHerd('bird', bird as FamilyBake, texture, capacity) }, { bake: beast as FamilyBake, coats: texture });
+  }
+
+  /** Bones for an animal that is about to be stroked. */
+  body(species: 'cat' | 'dog'): LiveBeast | null {
+    return this.#motion ? new LiveBeast(species, this.#motion) : null;
   }
 
   /** True when somebody could notice this animal appear. */
@@ -58,6 +74,8 @@ export class Picture {
     this.#herds.beast.begin(eye.x, eye.y, eye.z);
     this.#herds.bird.begin(eye.x, eye.y, eye.z);
     this.drawn = 0;
+    this.#live?.herd.begin(eye.x, eye.y, eye.z);
+    let lives = 0;
     for (let i = 0; i < creatures.length; i++) {
       const c = creatures[i]!, p = c.position, d = Math.hypot(p.x - eye.x, p.y - eye.y, p.z - eye.z), family = c.def.family;
       if (d > FAR[c.species]) continue;
@@ -81,11 +99,27 @@ export class Picture {
       f.lookPitch = c.lookPitch;
       f.coat = c.layer;
       f.tint = c.trust * 0.5;
+      if (c.live && this.#live && lives < LIVE) {
+        c.live.write(this.#live.rows, lives * LIVE_FLOATS);
+        f.row = f.oldRow = lives++;
+        f.blend = 0;
+        this.#live.herd.add(f, true);
+        this.drawn++;
+        continue;
+      }
       this.#herds[family].add(f, d < NEAR[family] * Math.max(1, c.radius * 2));
       this.drawn++;
     }
     this.#herds.beast.end();
     this.#herds.bird.end();
+    if (!this.#live) return;
+    if (lives) this.#live.herd.moved();
+    else if (this.#warm > 0 && this.drawn > 0) {
+      this.#warm--;
+      f.scale = f.row = f.oldRow = f.blend = 0;
+      this.#live.herd.add(f, true);
+    }
+    this.#live.herd.end();
   }
 
   /** Near and far, beasts and birds. */
@@ -94,7 +128,7 @@ export class Picture {
   }
 
   dispose(): void {
-    for (const h of Object.values(this.#herds)) {
+    for (const h of [...Object.values(this.#herds), ...(this.#live ? [this.#live.herd] : [])]) {
       this.#scene.remove(h.group);
       h.dispose();
     }

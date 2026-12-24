@@ -1,4 +1,4 @@
-import { DynamicDrawUsage, Group, InstancedInterleavedBuffer, InterleavedBufferAttribute, Mesh, type DataArrayTexture, type InstancedBufferGeometry } from 'three/webgpu';
+import { DynamicDrawUsage, Group, InstancedInterleavedBuffer, InterleavedBufferAttribute, Mesh, type DataArrayTexture, type DataTexture, type InstancedBufferGeometry } from 'three/webgpu';
 import type { FamilyBake } from '../bake.ts';
 import type { RigFamily } from '../species.ts';
 import { animalMaterial, INSTANCE_FLOATS } from './material.ts';
@@ -42,6 +42,7 @@ export class AnimalHerd {
   readonly capacity: number;
   readonly #batches: [Batch, Batch];
   readonly #dispose: Array<() => void> = [];
+  readonly #motion: DataTexture;
   #x = 0;
   #y = 0;
   #z = 0;
@@ -50,6 +51,7 @@ export class AnimalHerd {
     this.capacity = capacity;
     this.group.name = `animals-${family}`;
     const t = familyTextures(bake);
+    this.#motion = t.motion;
     this.#batches = ([0, 1] as const).map((lod) => {
       const geometry = lodGeometry(bake, lod), data = new Float32Array(capacity * INSTANCE_FLOATS), buffer = new InstancedInterleavedBuffer(data, INSTANCE_FLOATS, 1);
       buffer.setUsage(DynamicDrawUsage);
@@ -71,6 +73,11 @@ export class AnimalHerd {
 
   get counts(): [near: number, far: number] {
     return [this.#batches[0].count, this.#batches[1].count];
+  }
+
+  /** The rows of the motion texture have been written again; for a handful of rows, not for the whole library. */
+  moved(): void {
+    this.#motion.needsUpdate = true;
   }
 
   begin(x: number, y: number, z: number): void {
@@ -117,5 +124,17 @@ export class AnimalHerd {
   dispose(): void {
     this.group.removeFromParent();
     for (const d of this.#dispose) d();
+  }
+}
+
+/** Animals whose bones come from `LiveBeast`: `frame.row` = their place in the small texture. One more draw call, only while they are there. */
+export class LiveHerd {
+  readonly herd: AnimalHerd;
+  readonly rows: Uint16Array;
+
+  constructor(bake: FamilyBake, coats: DataArrayTexture, places: number) {
+    this.rows = new Uint16Array(places * bake.motionWidth * 4);
+    this.herd = new AnimalHerd(bake.family, { ...bake, motion: this.rows, motionHeight: places }, coats, places);
+    this.herd.group.name += '-live';
   }
 }

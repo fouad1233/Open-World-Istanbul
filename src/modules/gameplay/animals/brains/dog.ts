@@ -34,13 +34,6 @@ function bark(c: Creature, w: Surroundings, volume = 1): void {
   w.voice(c, 'animal.dog', volume);
 }
 
-export function petDog(c: Creature, seconds: number): void {
-  halt(c);
-  c.enter('petted', seconds);
-  c.play('petted', 0.4);
-  c.shut = false;
-}
-
 export function dogBrain(c: Creature, dt: number, w: Surroundings): void {
   c.timer -= dt;
   const moving = c.mode === 'stroll' || c.mode === 'flee' || c.mode === 'eat' || c.mode === 'follow' || c.mode === 'chase';

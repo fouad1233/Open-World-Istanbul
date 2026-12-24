@@ -60,15 +60,20 @@ function jumpDown(c: Creature, w: Surroundings): void {
 /** Where a cat runs after it has landed. */
 const after = new WeakMap<Creature, { x: number; y: number; z: number }>();
 
-/** The hand is on its back. Called by the petting interaction. */
-export function petCat(c: Creature, seconds: number): void {
+/** A cat in a room: asleep, or awake and looking on. */
+export function nap(c: Creature): void {
   halt(c);
-  c.enter('petted', seconds);
-  c.play('petted', 0.4);
-  c.shut = true;
+  c.perch = c.position.y;
+  c.enter('rest', c.rng.range(20, 80));
+  c.play(c.rng.weighted({ sleep: 5, lie: 3, sit: 1 }), 0.9);
+  c.shut = c.clip === 'sleep' || (c.clip === 'lie' && c.rng.chance(0.4));
 }
 
 export function catBrain(c: Creature, dt: number, w: Surroundings): void {
+  if (c.house) {
+    if ((c.timer -= dt) <= 0) nap(c);
+    return;
+  }
   if (c.jump) {
     if (leap(c, dt)) return;
     const goal = after.get(c);

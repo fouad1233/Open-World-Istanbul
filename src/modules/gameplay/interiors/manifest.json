@@ -9,7 +9,7 @@
   "requires": [
     "render"
   ],
-  "optional": [
+  "optional": ["animals", 
     "jobs",
     "physics",
     "world",

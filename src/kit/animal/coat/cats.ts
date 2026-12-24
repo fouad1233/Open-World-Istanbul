@@ -77,7 +77,10 @@ function cat(look: Look): Coat {
       const spectacles = below(Math.hypot((Math.abs(s.x) - 0.0235) / 0.016, (s.y - 0.2815) / 0.0135), 1, 0.25);
       over(out, look.belly, spectacles * 0.55 * Math.min(1, look.stripes + 0.15));
       over(out, look.belly, above(-s.z, 0.281, 0.004) * below(s.y, 0.262, 0.006) * Math.min(1, look.stripes + 0.2) * 0.8);
-      over(out, look.base[0] > 225 ? [150, 122, 112] : [24, 18, 15], below(Math.hypot((Math.abs(s.x) - 0.0243) / 0.0108, (s.y - 0.2815) / 0.0092), 1, 0.12) * 0.75);
+      // A dark rim around the eye. Under the eyeball lies the closed lid: fur, and the line where it meets the lower one.
+      const ex = (Math.abs(s.x) - 0.0243) / 0.0108, ey = (s.y - 0.2815) / 0.0092, ring = Math.hypot(ex, ey), rim: Paint = look.base[0] > 225 ? [150, 122, 112] : [24, 18, 15];
+      over(out, rim, below(ring, 1, 0.12) * above(ring, 0.86, 0.08) * 0.75);
+      over(out, [30, 22, 18], below(Math.abs(ey + 0.3 - 0.42 * ex * ex), 0.13, 0.09) * below(ring, 0.98, 0.06) * 0.85);
     }
     if (look.white > 0) over(out, WHITE, smoothstep(-0.35, 0.35, whiteness(s, look.white)));
     if (s.part === 'ear') {

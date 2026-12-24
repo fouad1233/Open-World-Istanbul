@@ -51,6 +51,7 @@ export default {
       debug.value('Animals', 'time', () => `${milliseconds.toFixed(2)} ms`),
       debug.action('Animals', 'Cat here', () => put('cat')),
       debug.action('Animals', 'Dog here', () => put('dog')),
+      debug.value('Animals', 'hand', () => { const p = petting?.session; return p ? `${p.phase} ${p.gesture?.id ?? ''} ${p.posture}, off by ${(p.stroker.miss * 100).toFixed(1)} cm` : 'free'; }),
       debug.action('Animals', 'Dolphins', () => void settlers?.dolphins(focus())),
       debug.action('Animals', 'Fish at my feet', () => {
         const p = focus();
@@ -61,7 +62,7 @@ export default {
   },
 
   async start() {
-    petting = new Petting(ctx, roster.all, () => senses.now);
+    petting = new Petting(ctx, roster.all, senses, () => picture);
     // Not awaited: the game may begin before the last coat is painted.
     const loaded = Picture.load(ctx, CAPACITY).then((p) => {
       if (disposed) return p.dispose();

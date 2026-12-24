@@ -1,7 +1,7 @@
 import type { DamageInfo, EntityService, Point3, Vec3 } from '@contracts';
 import type { Animal, AnimalKind, AnimalService } from '@contracts/ext/animals.ts';
 import { SeededRng } from '@core';
-import { catBrain, settleCat } from '../brains/cat.ts';
+import { catBrain, nap, settleCat } from '../brains/cat.ts';
 import { dogBrain, settleDog } from '../brains/dog.ts';
 import { dolphinBrain, settleDolphin, steerPod, type Pod } from '../brains/dolphin.ts';
 import { gullBrain, settleGull, takeOff } from '../brains/gull.ts';
@@ -46,10 +46,10 @@ export class Roster implements AnimalService {
     return this.#groups;
   }
 
-  spawn(species: AnimalKind, position: Vec3, opts: { seed?: number; persistent?: boolean } = {}): Creature {
-    const c = this.#make(species, { x: position[0], y: position[1], z: position[2] }, opts.seed ?? ++this.#seeds * 7919, opts.persistent);
+  spawn(species: AnimalKind, position: Vec3, opts: { seed?: number; persistent?: boolean; house?: boolean } = {}): Creature {
+    const c = this.#make(species, { x: position[0], y: position[1], z: position[2] }, opts.seed ?? ++this.#seeds * 7919, opts.persistent, opts.house);
     switch (species) {
-      case 'cat': settleCat(c, this.#world); break;
+      case 'cat': if (c.house) nap(c); else settleCat(c, this.#world); break;
       case 'dog': settleDog(c, this.#world); break;
       case 'gull': case 'crow': settleGull(c, this.#world); break;
       case 'pigeon': this.#join(c, this.#flockNear(c)); break;
@@ -75,8 +75,8 @@ export class Roster implements AnimalService {
     return pod;
   }
 
-  #make(species: AnimalKind, at: Point3, seed: number, persistent = false): Creature {
-    const c = new Creature(species, at, seed, { persistent, harm: (who, info) => this.#hurt(who, info) });
+  #make(species: AnimalKind, at: Point3, seed: number, persistent = false, house = false): Creature {
+    const c = new Creature(species, at, seed, { persistent, house, harm: (who, info) => this.#hurt(who, info) });
     this.#entities?.add(c);
     this.#all.add(c);
     this.list.push(c);
