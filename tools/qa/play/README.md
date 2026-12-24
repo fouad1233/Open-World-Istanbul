@@ -1,0 +1,30 @@
+# tools/qa/play — the steps of the play test
+
+```mermaid
+flowchart LR
+  play[../play.mjs<br/>start, menus, map, city] --> S[session.mjs<br/>keys, game time, pictures]
+  play --> body[body.mjs<br/>on two legs] & cars[cars.mjs<br/>doors, driving, crashes, a bike] & craft[craft.mjs<br/>boat, helicopter, plane, parachute]
+  body & cars & craft --> S
+  S -- "keyboard" --> G[(the game)]
+  S -- "kernel.step(1/30), nothing drawn" --> G
+  G -- "numbers, a few drawn frames" --> S
+```
+
+After the start the frame loop of the game is halted. `run(seconds)` steps the kernel by hand with drawing held back, so a minute of play costs a few seconds and gives the same numbers on every machine; `picture(name)` draws five frames and saves them.
+
+| File | Steps |
+| --- | --- |
+| `body.mjs` | `gaits`, `jump`, `crouch`, `stairs`, `slope`, `swim`, `fall`, `death`, `cameras`, `pause` |
+| `cars.mjs` | `doors`, `steal`, `seats`, `dashboard`, `track`, `handling`, `crash`, `roof`, `bike`, `views` |
+| `craft.mjs` | `boat`, `helicopter`, `plane`, `parachute` |
+
+```bash
+npm run -s play -- --steps start,body                  # a whole group
+npm run -s play -- --steps start,doors,roof -o /tmp/x  # single steps, in any order
+```
+
+## A new step
+
+`async name(g) { ...; return [ok, 'what was measured'] }` in the file it belongs to. Begin with `await g.go(place, heading)`: it puts a healthy player there at two in the afternoon and throws away the vehicles of the step before, so every step stands on its own. Keys go through `g.tap('enter-exit')` and `g.hold(['throttle', 'steer'], () => g.run(2))`, with the names of the actions, not of the keys. `g.watch(seconds, sample)` returns one sample per step.
+
+Traps: functions given to `run`, `watch` and `eval` run in the page and see nothing of their file; `window.__qa` has the helpers. Vehicles of `__qa.car` are removed by the next `go`, stolen ones belong to the traffic.

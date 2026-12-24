@@ -43,6 +43,25 @@ describe('on foot', () => {
     expect(s.player.character.animation).toBe('run');
   });
 
+  it('stands up again when somebody else asks for it', () => {
+    s.tap('crouch');
+    s.run(0.5);
+    expect(s.player.crouching).toBe(true);
+    s.player.standUp();
+    s.run(0.5);
+    expect(s.player.crouching).toBe(false);
+  });
+
+  it('forgets a door that was asked for while lying down', () => {
+    s.vehicle([2, 0, 0]);
+    s.player.knock([0, 2, 1]);
+    s.run(0.6);
+    s.tap('enter-exit');
+    s.run(6);
+    expect(s.player.vehicle).toBeNull();
+    expect(s.heard).not.toContain('player:boarding');
+  });
+
   it('makes footsteps with the surface below', () => {
     const steps: string[] = [];
     s.events.on('player:footstep', ({ surface }) => steps.push(surface));

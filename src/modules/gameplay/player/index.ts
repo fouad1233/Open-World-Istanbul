@@ -56,6 +56,8 @@ export default {
       events.on('vehicle:exploded', ({ vehicle }) => {
         if (vehicle === player.vehicle) player.damage({ amount: 1000, type: 'explosion', source: vehicle });
       }),
+      // The C in the middle of a code is also the key for crouching.
+      events.on('cheat:used', () => player.standUp()),
     );
     debug.value('Player', 'mode', () => `${player.mode}${player.grounded ? ' on the ground' : ''}`);
     debug.value('Player', 'position', () => [player.position.x, player.position.y, player.position.z].map((v) => v.toFixed(2)).join('  '));

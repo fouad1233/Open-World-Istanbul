@@ -112,7 +112,11 @@ export class Rider {
 
   /** On foot, every fixed step. True while the body is in the hands of a door and must not walk. */
   step(dt: number, broken: boolean): boolean {
-    if (this.#exit) return this.#climbOut(dt);
+    if (this.#exit) {
+      // A second press while climbing out does not send the body straight back in.
+      this.#intent.takeBoard();
+      return this.#climbOut(dt);
+    }
     const b = this.boarding;
     if (!b) return false;
     this.#intent.takeBoard();

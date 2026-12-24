@@ -71,7 +71,7 @@ export class TeleportBox {
   refresh(): void {
     const at = this.#position(), camera = this.#ctx.services.tryGet('camera');
     if (!at) return;
-    const heading = camera ? ` · heading ${(((-camera.yaw * 180) / Math.PI % 360) + 360).toFixed(0).replace(/^360$/, '0')}` : '';
+    const heading = camera ? ` · heading ${((((-camera.yaw * 180) / Math.PI % 360) + 360) % 360).toFixed(0).replace(/^360$/, '0')}` : '';
     const text = `${at[0].toFixed(5)}, ${at[1].toFixed(5)}`;
     if (text + heading === this.#where.textContent) return;
     this.#shown = text;

@@ -6,30 +6,33 @@
  *   npm run -s play -- --url http://127.0.0.1:8099/index.html        a finished build
  *   npm run -s play -- --steps start,walk,drive --at 41.0369,28.985 -o shots/play
  *
- * One line per step: ok or FAIL, what was measured, seconds. A picture of each step is saved as <out>-<step>.png.
- * The steps count frames and game time, never real time, so a slow software renderer gives the same answer as a graphics card.
+ *   npm run -s play -- --steps start,body                            groups: body, cars, craft
+ *
+ * One line per step: ok or FAIL, what was measured, seconds. Pictures are saved as <out>-<state>.png.
+ * After the start the clock is stepped by hand and only pictures are drawn (play/session.mjs): the answer is the same on every machine.
  */
 import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { launchBrowser } from '../lib/browser.mjs';
 import { browserSlot, devServer } from '../lib/dev-server.mjs';
 import { patiently } from '../lib/patience.mjs';
+import { body } from './play/body.mjs';
+import { cars } from './play/cars.mjs';
+import { craft } from './play/craft.mjs';
+import { Session } from './play/session.mjs';
 
 await patiently(fileURLToPath(import.meta.url), process.argv.slice(2), 'npm run -s play --');
 
 const { values: o } = parseArgs({
   options: {
     url: { type: 'string' }, steps: { type: 'string' }, at: { type: 'string' }, out: { type: 'string', short: 'o', default: 'shots/play' },
-    size: { type: 'string', default: '854x480' }, quality: { type: 'string', default: 'low' }, query: { type: 'string', default: '' }, limit: { type: 'string', default: '420' },
+    size: { type: 'string', default: '854x480' }, quality: { type: 'string', default: 'low' }, query: { type: 'string', default: '' }, limit: { type: 'string', default: '1500' },
   },
 });
 const out = resolve(process.cwd(), o.out);
-mkdirSync(dirname(out), { recursive: true });
 const [width, height] = o.size.split('x').map(Number);
-const began = performance.now(), deadline = began + Number(o.limit) * 1000;
 
 let playwright;
 try {
@@ -42,140 +45,84 @@ const base = o.url ?? `${await devServer()}/index.html`;
 const release = await browserSlot('heavy');
 const browser = await launchBrowser(playwright);
 const tab = await browser.newPage({ viewport: { width, height } });
+const deadline = performance.now() + Number(o.limit) * 1000, g = new Session(tab, out, deadline);
+await g.prepare();
 const complaints = new Map();
 const complain = (text) => complaints.set(text.slice(0, 300), (complaints.get(text.slice(0, 300)) ?? 0) + 1);
 tab.on('console', (m) => m.type() === 'error' && complain(m.text()));
 tab.on('pageerror', (e) => complain(`uncaught: ${e.stack || e.message}`));
 tab.on('response', (r) => r.status() >= 400 && complain(`${r.status()} ${new URL(r.url()).pathname}`));
 
-const game = (fn, arg) => tab.evaluate(fn, arg);
-/** Polls a condition in the page until it holds; false when the time of the whole run is over. */
-async function until(fn, arg, seconds = 90) {
-  const end = Math.min(performance.now() + seconds * 1000, deadline);
-  while (performance.now() < end) {
-    const r = await game(fn, arg).catch(() => null);
-    if (r) return r;
-    await tab.waitForTimeout(250);
-  }
-  return false;
-}
-/** The key a player would press for an action or axis. */
-const key = (id) => game((name) => window.owi.services.get('input').bindings()[name]?.[0], id);
-const frames = (n) => game(async (count) => {
-  const end = window.owi.time.frame + count;
-  while (window.owi.time.frame < end) await new Promise((r) => setTimeout(r, 20));
-}, n);
-async function hold(code, doneFn, arg, max = 60) {
-  await tab.keyboard.down(code);
-  let r = null;
-  for (let i = 0; i < max && !r && performance.now() < deadline; i++) {
-    await frames(1);
-    r = await game(doneFn, arg);
-  }
-  await tab.keyboard.up(code);
-  return r;
-}
-const place = () => game(() => {
-  const p = window.owi.services.get('player');
-  return { x: p.position.x, y: p.position.y, z: p.position.z, yaw: p.yaw, mode: p.mode, vehicle: p.vehicle?.def.id ?? null };
-});
-
 const STEPS = {
   async start() {
     await tab.goto(`${base}${base.includes('?') ? '&' : '?'}quality=${o.quality}${o.query ? `&${o.query}` : ''}`, { waitUntil: 'commit' });
-    if (!await until(() => window.owi?.services.tryGet('menus')?.current === 'start', null, 240)) return [false, `no start screen; ${await game(() => document.body.innerText.slice(0, 120)).catch(() => 'page is busy')}`];
-    const bad = await game(() => [...window.owi.reports.values()].filter((r) => r.state !== 'running').map((r) => `${r.id} ${r.state}: ${r.reason ?? ''}`));
+    if (!await g.until(() => window.owi?.services.tryGet('menus')?.current === 'start', null, 240)) return [false, `no start screen; ${await g.eval(() => document.body.innerText.slice(0, 120)).catch(() => 'page is busy')}`];
+    const bad = await g.eval(() => [...window.owi.reports.values()].filter((r) => r.state !== 'running').map((r) => `${r.id} ${r.state}: ${r.reason ?? ''}`));
     await tab.screenshot({ path: `${out}-menu.png`, timeout: 120000 }).catch(() => {});
-    await game(() => window.owi.events.on('game:started', () => (window.__started = true)));
+    await g.eval(() => window.owi.events.on('game:started', () => (window.__started = true)));
     await tab.getByText('Yeni oyun').first().click({ timeout: 60000 });
     // A second question ("are you sure?") only comes up when there is a save, which a fresh browser does not have.
-    const started = await until(() => window.__started === true, null, 60);
-    if (o.at) await game(async (at) => {
-      const s = window.owi.services, p = s.get('world').toLocal(at);
-      await s.get('player').teleport({ x: p.x, z: p.z });
-    }, o.at.split(',').map(Number));
-    await frames(6);
-    const seconds = await game(() => performance.now() / 1000);
-    return [started && !bad.length, `${await game(() => window.owi.reports.size)} modules, ${seconds.toFixed(0)} s${bad.length ? `; not running: ${bad.join(', ')}` : ''}${started ? '' : '; "new game" does nothing'}`];
+    const started = await g.until(() => window.__started === true, null, 60);
+    const drawn = await g.until((n) => window.owi.time.frame > n, await g.eval(() => window.owi.time.frame + 6), 60);
+    const seconds = await g.eval(() => performance.now() / 1000);
+    // From here on the clock belongs to the steps.
+    await g.eval(() => window.__qa.freeze());
+    if (o.at) await g.go(o.at.split(',').map(Number));
+    return [started && drawn && !bad.length, `${await g.eval(() => window.owi.reports.size)} modules, ${seconds.toFixed(0)} s${bad.length ? `; not running: ${bad.join(', ')}` : ''}${started ? '' : '; "new game" does nothing'}`];
   },
   async tutorial() {
     // The guide may be skipped at any time; afterwards nothing may be left on the screen that waits for it.
-    const skip = await key('skip');
-    if (!skip) return [false, 'no key for "skip"'];
-    await tab.keyboard.down(skip);
-    await frames(12);
-    await tab.keyboard.up(skip);
-    return [true, `held ${skip}`];
+    await g.hold('skip', () => g.run(1.5));
+    return [true, 'held the key'];
   },
   async walk() {
-    const a = await place(), code = (await key('move-y')) ?? 'KeyW';
-    const moved = await hold('KeyW', ([x, z]) => {
-      const p = window.owi.services.get('player').position, d = Math.hypot(p.x - x, p.z - z);
-      return d > 3 ? d : 0;
-    }, [a.x, a.z], 80);
-    const b = await place();
-    return [!!moved, `${Math.hypot(b.x - a.x, b.z - a.z).toFixed(1)} m with W (first binding ${code}), height ${a.y.toFixed(1)} -> ${b.y.toFixed(1)}, ${b.mode}`];
+    const here = () => ({ ...window.__qa.player.position, mode: window.__qa.player.mode });
+    const a = await g.eval(here);
+    await g.hold('move-y', () => g.run(2));
+    const b = await g.eval(here), way = Math.hypot(b.x - a.x, b.z - a.z);
+    return [way > 3, `${way.toFixed(1)} m in 2 s, height ${a.y.toFixed(1)} -> ${b.y.toFixed(1)}, ${b.mode}`];
   },
-  async drive() {
-    const id = await game(async () => {
-      const s = window.owi.services, p = s.get('player'), w = s.get('world'), v = s.get('vehicles');
-      const road = s.tryGet('roads')?.nearest?.(p.position.x, p.position.z, 200) ?? null;
-      const yaw = p.yaw, x = p.position.x - Math.sin(yaw) * 5, z = p.position.z - Math.cos(yaw) * 5;
-      const car = await v.spawn('taxi', { position: [x, w.surfaceHeight(x, z, p.position.y + 3) + 0.3, z], yaw: yaw + Math.PI / 2, mode: 'dynamic' });
-      window.__car = car;
-      await p.teleport({ x: x - Math.cos(yaw + Math.PI / 2) * 1.8, z: z + Math.sin(yaw + Math.PI / 2) * 1.8 });
-      return `${car.def.id}${road ? '' : ' (no road within 200 m)'}`;
-    });
-    await frames(4);
-    const door = await key('enter-exit');
-    await tab.keyboard.press(door, { delay: 400 });
-    let entered = false;
-    for (let i = 0; i < 60 && !entered; i++) {
-      await frames(1);
-      entered = await game(() => window.owi.services.get('player').vehicle === window.__car);
-      if (i === 25 && !entered) await tab.keyboard.press(door, { delay: 400 });
-    }
-    if (!entered) return [false, `${id}: ${door} does not open the car`];
-    const speed = await hold('KeyW', () => (Math.abs(window.__car.speed) > 4 ? window.__car.speed : 0), null, 80);
-    await tab.screenshot({ path: `${out}-driving.png`, timeout: 120000 }).catch(() => {});
-    await tab.keyboard.down('Space');
-    await frames(14);
-    await tab.keyboard.up('Space');
-    await tab.keyboard.press(door, { delay: 400 });
-    let left = false;
-    for (let i = 0; i < 60 && !left; i++) {
-      await frames(1);
-      left = await game(() => window.owi.services.get('player').vehicle === null);
-    }
-    return [!!speed && left, `${id}: entered with ${door}, ${speed ? `${(speed * 3.6).toFixed(0)} km/h` : 'does not move'}${left ? ', got out' : ', cannot get out'}`];
-  },
+  ...body,
+  ...cars,
+  ...craft,
   async cheat() {
-    const code = await game(() => {
-      window.owi.events.on('cheat:used', (e) => (window.__cheat = e));
-      const all = window.owi.services.get('cheats').all;
-      return (all.find((c) => /money|para/i.test(`${c.id} ${c.category ?? ''}`)) ?? all[0])?.code;
-    });
-    const money = () => game(() => window.owi.services.tryGet('economy')?.money ?? null);
-    const before = await money();
-    for (const letter of code) await tab.keyboard.press(`Key${letter}`, { delay: 30 });
-    const used = await until(() => !!window.__cheat, null, 30);
-    return [used, `${code}: ${before} -> ${await money()} lira`];
+    // `money` has a P (photo), `flying cars` a C (crouch): after either one the player stands and time goes on.
+    const typed = async (find) => {
+      const code = await g.eval((what) => {
+        window.__cheat = null;
+        window.__cheats ??= window.owi.events.on('cheat:used', (e) => (window.__cheat = e));
+        return window.owi.services.get('cheats').all.find((c) => new RegExp(what).test(c.code))?.code;
+      }, find);
+      for (const letter of code) {
+        await tab.keyboard.press(`Key${letter}`, { delay: 5 });
+        await g.run(0.05);
+      }
+      const used = await g.run(2, () => !!window.__cheat);
+      await g.run(1);
+      const free = await g.eval(() => !window.owi.time.paused && !window.__qa.player.crouching && window.__qa.player.mode === 'foot' && window.__qa.player.character.animation === 'idle');
+      return { ok: !!used && free, text: `${code} ${used ? 'works' : 'does NOT work'}${free ? '' : ', the player is not free afterwards'}` };
+    };
+    const money = () => g.eval(() => window.owi.services.tryGet('economy')?.money ?? null);
+    const before = await money(), a = await typed('^PARA'), after = await money(), b = await typed('^UCAN'), c = await typed('^UCAN');
+    return [a.ok && b.ok && c.ok, `${a.text}: ${before} -> ${after} lira; ${b.text}, off again: ${c.text}`];
   },
   async map() {
-    const code = await key('map');
-    await tab.keyboard.press(code, { delay: 300 });
-    const open = await until(() => window.owi.services.get('menus').current === 'pause' || window.owi.services.get('input').context === 'map', null, 30);
-    await tab.waitForTimeout(3000);
-    await tab.screenshot({ path: `${out}-map-open.png`, timeout: 120000 }).catch(() => {});
-    await tab.keyboard.press('Escape', { delay: 200 });
-    await until(() => !window.owi.services.get('menus').current && window.owi.services.get('input').context !== 'map', null, 20);
-    const closed = await game(() => window.owi.services.get('menus').current);
-    if (closed) await game(() => window.owi.services.get('menus').close());
-    return [open && !closed, `${code}${closed ? `, Escape leaves "${closed}" open` : ''}`];
+    const code = await g.key('map'), menu = () => window.owi.services.get('menus').current ?? (window.owi.services.get('input').context === 'map' ? 'map' : null);
+    await g.tap('map');
+    await g.run(1.5);
+    const open = await g.eval(menu);
+    await g.picture('map-open');
+    await g.tap('Escape');
+    await g.run(0.5);
+    const left = await g.eval(menu);
+    if (left) await g.eval(() => window.owi.services.get('menus').close());
+    return [!!open && !left, `${code} opens "${open}"${left ? `, Escape leaves "${left}" open` : ''}`];
   },
   async city() {
-    await frames(20);
-    const seen = await game(() => {
+    await g.go(o.at ? o.at.split(',').map(Number) : [41.03555, 28.98395]);
+    await g.run(6);
+    await g.picture('city');
+    const seen = await g.eval(() => {
       const s = window.owi.services, p = s.get('player').position, entities = s.tryGet('entities');
       const count = (kind, radius) => entities?.near(p, radius, [kind]).length ?? 0;
       return { people: count('npc', 120), vehicles: count('vehicle', 250), animals: count('animal', 120), trains: count('train', 1500), ...s.get('render').stats };
@@ -183,13 +130,16 @@ const STEPS = {
     return [seen.vehicles > 0 && seen.people > 0, JSON.stringify(seen)];
   },
   async night() {
-    await game(() => window.owi.services.get('environment').setTime(21.5));
-    await frames(12);
-    return [true, JSON.stringify(await game(() => window.owi.services.get('render').stats))];
+    await g.eval(() => window.owi.services.get('environment').setTime(21.5));
+    await g.run(1);
+    await g.picture('night');
+    return [true, JSON.stringify(await g.eval(() => window.owi.services.get('render').stats))];
   },
 };
 
-const wanted = o.steps?.split(',') ?? Object.keys(STEPS);
+const GROUPS = { body: Object.keys(body), cars: Object.keys(cars), craft: Object.keys(craft) };
+const wanted = o.steps ? o.steps.split(',').flatMap((name) => GROUPS[name] ?? name) : Object.keys(STEPS);
+for (const name of wanted) if (!STEPS[name]) throw new Error(`No step "${name}"; there are ${Object.keys(STEPS).join(', ')}, and the groups body, cars, craft`);
 let failed = 0;
 try {
   for (const name of wanted) {
@@ -202,7 +152,6 @@ try {
     }
     if (!ok) failed++;
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${name.padEnd(9)} ${text}  (${((performance.now() - t) / 1000).toFixed(0)} s)`);
-    await tab.screenshot({ path: `${out}-${name}.png`, timeout: 120000 }).catch(() => console.log(`     no picture of ${name}`));
     if (!ok && name === 'start') break;
     if (performance.now() > deadline) {
       console.log('The time is over; the remaining steps were not played.');

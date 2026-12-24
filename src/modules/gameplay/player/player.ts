@@ -150,6 +150,11 @@ export class Player implements PlayerService, Person {
     this.#faceCamera = on;
   }
 
+  /** No longer crouching, as soon as there is room overhead. */
+  standUp(): void {
+    this.#intent.crouch = false;
+  }
+
   setMode(mode: PlayerMode): void {
     if (mode === this.#mode) return;
     const previous = this.#mode;
@@ -283,8 +288,11 @@ export class Player implements PlayerService, Person {
     if (this.#down > 0) {
       this.#down -= dt;
       wish.x = wish.z = 0;
+      // Pressed while lying down: forgotten, or the body would run to a car seconds later.
+      i.takeBoard();
     } else if (w.loose) {
       wish.x = wish.z = 0;
+      i.takeBoard();
       if (w.grounded && w.speed < 0.6) this.#down = LYING + GETTING_UP;
       if (this.#down > 0) w.loose = false;
     } else if (this.#rider.boarding) Object.assign(wish, this.#rider.boarding.wish);

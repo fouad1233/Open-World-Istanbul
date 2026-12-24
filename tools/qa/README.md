@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart LR
-  play[play.mjs<br/>plays with real keys: start, walk, drive, cheat, map] --> said[ok or FAIL per step]
+  play[play.mjs<br/>plays with real keys: walk, drive, fly, swim, cheat, map] --> steps[play/<br/>the steps] --> said[ok or FAIL per step]
   shot[shot.mjs] --> model[model: one model] & game[game: a place in the game] & page[page: any page] --> png[(PNG + JSON)]
   type[typecheck.mjs<br/>one compiler run serves everybody] --> own[errors of the given path only]
   check[check.mjs] --> rules[README + diagram, borders, manifest ↔ code, file length]
@@ -16,6 +16,7 @@ npm run -s shot -- game --tour views.txt --draft -o shots/walk.png        # seve
 #   square  at=41.0054,28.9768 heading=20 height=1.7 time=18              saved as shots/walk-square.png
 npm run -s shot -- game --vehicles taxi,city-bus --at 41.00655,28.97560 --heading 110      # these vehicles side by side, boats on the nearest water
 npm run -s shot -- game --eval "owi.services.get('player').health"
+npm run -s play -- --steps start,body,cars,craft -o /tmp/play    # before a release: everything the body of the player does, see play/README.md
 npm run -s typecheck -- src/modules/engine/sky
 npm run -s check -- src/modules/engine/sky
 ```
