@@ -14,6 +14,8 @@ interface Tile { view: TileView; input: ShopfrontInput; squares: Square[] }
 
 /** Metres from the player: signs and awnings, how much longer they stay, goods on the pavement. */
 const LOAD = 125, STAY = 35, GOODS = 65;
+/** Texts per job: a busy square has 300 at 4 ms each, and a worker should not be busy for a second. */
+const TEXTS = 40;
 
 export const isOpen = (hour: number, opens: number, closes: number): boolean => closes - opens >= 24 || (hour - opens + 24) % 24 < (closes - opens + 24) % 24;
 
@@ -70,13 +72,13 @@ export class SignRing {
       const texts = [...new Map(data.signs.map(({ text, font }) => [`${font}|${text}`, { text, font }])).values()], fresh: SignText[] = [];
       // Held from here on, so no other square takes a text away while the new ones are painted.
       for (const t of texts) (atlas.hold(t) ? held : fresh).push(t);
-      if (fresh.length) {
-        const painted = await this.#jobs.run('shopfronts/texts', { texts: fresh }, opts);
+      await Promise.all(Array.from({ length: Math.ceil(fresh.length / TEXTS) }, async (_, i) => {
+        const part = fresh.slice(i * TEXTS, (i + 1) * TEXTS), painted = await this.#jobs.run('shopfronts/texts', { texts: part }, opts);
         await this.#jobs.main(() => {
-          atlas.put(fresh, painted);
-          held.push(...fresh);
+          atlas.put(part, painted);
+          held.push(...part);
         }, opts);
-      }
+      }));
       await this.#jobs.main(() => this.#show(tile, s, data), opts);
     } catch (e) {
       if (!signal.aborted) throw e;
