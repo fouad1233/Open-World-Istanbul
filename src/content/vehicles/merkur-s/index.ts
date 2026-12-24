@@ -16,11 +16,13 @@ const shape = saloonShape({ length: 5.29, width: 1.95, height: 1.5, wheelbase: 3
   },
 });
 
-/** Grid of the skins, wider than the kit's own: the triangles go into face and cabin. Other values tear small holes into lamps and panes. */
-const { wall, roof, deck, glass } = carBody(shape);
-wall.coarse = roof.coarse = 1.85;
-deck.coarse = 1.4;
-glass.coarse = 1.29;
+const { wall, roof, deck, glass } = carBody(shape), usual = wall.coarse;
+/** Close by the skins get a wider grid than the kit's own: the triangles go into face and cabin. Other values tear small holes into lamps and panes. */
+function grid(near: boolean): void {
+  wall.coarse = roof.coarse = near ? 1.85 : usual;
+  deck.coarse = near ? 1.4 : usual;
+  glass.coarse = near ? 1.29 : usual;
+}
 
 /** Two screens for the back seat, a folding table and a cushion on each headrest. */
 function rearOffice(b: ModelBuilderApi): void {
@@ -80,7 +82,13 @@ const spec: CarSpec = {
   bootExtra: (b, p) => bumperStrip(b, p, 'tail', 0.898, 0.42, 'chrome', undefined, 0.018),
 };
 
-export default carDef(manifest, spec, {
+const def = carDef(manifest, spec, {
   drive: 'all', sound: { engine: 'i6', horn: 'car' },
   physics: { mass: 2130, power: 285, topSpeedKmh: 250, gears: [5.35, 3.24, 2.25, 1.64, 1.21, 1, 0.86, 0.72, 0.6], redlineRpm: 6300, grip: 1.02, drift: 0.14, suspension: { hz: 1.12, damping: 0.42, travel: 0.18 } },
 });
+const { build } = def;
+def.build = (b, opts) => {
+  grid(opts.lod === 0);
+  build(b, opts);
+};
+export default def;

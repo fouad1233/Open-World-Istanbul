@@ -1,6 +1,6 @@
 /** Palace on wheels: a temple front for a grille, a silver bonnet over dark flanks, and rear doors that open against the wind. */
 import type { ModelBuilderApi, Vec3 } from '@contracts';
-import { carBody, carDef, onSurface, saloonShape, sideStrip, type CarSpec, type Panels } from '@kit/vehicle/index.ts';
+import { carBody, carDef, onSurface, saloonShape, sideStrip, skin, type CarSpec, type Panels } from '@kit/vehicle/index.ts';
 import manifest from './vehicle.json' with { type: 'json' };
 
 const FRONT = -2.88;
@@ -20,11 +20,13 @@ const shape = saloonShape({ length: 5.76, width: 2.02, height: 1.65, wheelbase: 
   },
 });
 
-/** Grid of the skins, wider than the kit's own: the triangles go into face and cabin. Other values tear small holes into lamps and panes. */
-const { wall, roof, deck, glass } = carBody(shape);
-wall.coarse = roof.coarse = 2.4;
-deck.coarse = 1.4;
-glass.coarse = 1.5;
+const { wall, roof, deck, glass } = carBody(shape), usual = wall.coarse;
+/** Close by the skins get a wider grid than the kit's own: the triangles go into face and cabin. Other values tear small holes into lamps and panes. */
+function grid(near: boolean): void {
+  wall.coarse = roof.coarse = near ? 2.4 : usual;
+  deck.coarse = near ? 1.4 : usual;
+  glass.coarse = near ? 1.5 : usual;
+}
 
 /** Hinge line of the rear doors: height as in the kit, z at their rear edge. */
 const REAR_EDGE = 1.2;
@@ -67,6 +69,16 @@ function handle(b: ModelBuilderApi, p: Panels, row: number): void {
   });
 }
 
+/** The kit leaves the second tone out on the horizon; the car would change its colour on the way. */
+function farFlank(b: ModelBuilderApi, p: Panels): void {
+  const { shape: s, arch } = p.car, v = (wall.vEdge * SPLIT) / 0.93, low = wall.side(0, s.wheel.radius + arch[0])[1], S = wall.plan.length;
+  const u = (z: number): number => wall.side(z, 0.5)[0], [f, r] = [s.frontAxle, s.rearAxle], R = arch[0];
+  b.mirrorX((c) => {
+    c.mat('paint-2').ao(1);
+    for (const [u0, u1, v0, v1] of [[0, S, low, v], [0, u(f - R), 0.02, low], [u(f + R), u(r - R), 0.02, low], [u(r + R), S, 0.02, low]] as const) skin(c, wall, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], { offset: 0.012 });
+  });
+}
+
 /** Small lights in the roof lining: the night sky for those who sit in the back. */
 function starryRoof(b: ModelBuilderApi, p: Panels): void {
   if (!b.detail) return;
@@ -99,6 +111,7 @@ const spec: CarSpec = {
   cabin: { look: { dash: '#3a1820', seat: '#e4dac6', seatMaterial: 'leather', carpet: '#5a2430', strip: 'wood-dark', lining: '#16181f', wheelStyle: 'three' } },
   extra: (b, p) => {
     temple(b);
+    if (b.lod === 2) farFlank(b, p);
     starryRoof(b, p);
   },
   doorExtra: (b, p, { row }) => handle(b, p, row),
@@ -123,6 +136,7 @@ const fantom = carDef(manifest, spec, {
 });
 const { build } = fantom;
 fantom.build = (b, opts) => {
+  grid(opts.lod === 0);
   rearHinged(b);
   build(b, opts);
 };

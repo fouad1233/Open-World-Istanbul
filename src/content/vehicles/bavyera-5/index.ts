@@ -17,10 +17,12 @@ const shape = saloonShape({ length: 5.06, width: 1.9, height: 1.5, wheelbase: 2.
   },
 });
 
-/** Grid of the skins, wider than the kit's own: the triangles go into face and cabin. Other values tear small holes into lamps and panes. */
-const { wall, roof, deck } = carBody(shape);
-wall.coarse = roof.coarse = 2.42;
-deck.coarse = 1.4;
+const { wall, roof, deck } = carBody(shape), usual = wall.coarse;
+/** Close by the skins get a wider grid than the kit's own: the triangles go into face and cabin. Other values tear small holes into lamps and panes. */
+function grid(near: boolean): void {
+  wall.coarse = roof.coarse = near ? 2.42 : usual;
+  deck.coarse = near ? 1.4 : usual;
+}
 
 /** The window line turns forward at the foot of the last pillar. */
 function kink(b: ModelBuilderApi, p: Panels): void {
@@ -73,7 +75,13 @@ const spec: CarSpec = {
   bootExtra: (b, p) => tailSpoiler(b, p, 'boot', 1.36, 0.11, 0.022, 'black'),
 };
 
-export default carDef(manifest, spec, {
+const def = carDef(manifest, spec, {
   drive: 'all', sound: { engine: 'i6', horn: 'car' },
   physics: { mass: 1840, power: 265, topSpeedKmh: 250, gears: [5.25, 3.36, 2.17, 1.72, 1.32, 1, 0.82, 0.64], redlineRpm: 6800, grip: 1.1, drift: 0.3, suspension: { hz: 1.45, damping: 0.45, travel: 0.15 } },
 });
+const { build } = def;
+def.build = (b, opts) => {
+  grid(opts.lod === 0);
+  build(b, opts);
+};
+export default def;

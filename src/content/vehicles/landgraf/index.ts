@@ -16,11 +16,13 @@ const shape = suvShape({ length: 5.05, width: 2.03, height: 1.87, wheelbase: 2.9
   },
 });
 
-/** Grid of the skins, wider than the kit's own: the triangles go into face and cabin. Other values tear small holes into lamps and panes. */
-const { wall, roof, deck, glass } = carBody(shape);
-wall.coarse = roof.coarse = 2;
-deck.coarse = 1.4;
-glass.coarse = 1.24;
+const { wall, roof, deck, glass } = carBody(shape), usual = wall.coarse;
+/** Close by the skins get a wider grid than the kit's own: the triangles go into face and cabin. Other values tear small holes into lamps and panes. */
+function grid(near: boolean): void {
+  wall.coarse = roof.coarse = near ? 2 : usual;
+  deck.coarse = near ? 1.4 : usual;
+  glass.coarse = near ? 1.24 : usual;
+}
 
 const quad = (u0: number, u1: number, v0: number, v1: number): Vec2[] => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
 
@@ -84,7 +86,13 @@ const spec: CarSpec = {
   },
 };
 
-export default carDef(manifest, spec, {
+const def = carDef(manifest, spec, {
   drive: 'all', sound: { engine: 'v8', horn: 'car' },
   physics: { mass: 2520, power: 345, topSpeedKmh: 250, gears: [5.0, 3.2, 2.14, 1.72, 1.31, 1, 0.82, 0.64], redlineRpm: 6300, grip: 0.98, drift: 0.16, suspension: { hz: 1.15, damping: 0.42, travel: 0.25 } },
 });
+const { build } = def;
+def.build = (b, opts) => {
+  grid(opts.lod === 0);
+  build(b, opts);
+};
+export default def;

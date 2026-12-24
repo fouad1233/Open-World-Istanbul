@@ -16,11 +16,13 @@ const shape = wagonShape({ length: 5, width: 1.94, height: 1.47, wheelbase: 2.93
   },
 });
 
-/** Grid of the skins, wider than the kit's own: the triangles go into face and cabin. Other values tear small holes into lamps and panes. */
-const { wall, roof, deck, glass } = carBody(shape);
-wall.coarse = roof.coarse = 1.92;
-deck.coarse = 1.4;
-glass.coarse = 1.39;
+const { wall, roof, deck, glass } = carBody(shape), usual = wall.coarse;
+/** Close by the skins get a wider grid than the kit's own: the triangles go into face and cabin. Other values tear small holes into lamps and panes. */
+function grid(near: boolean): void {
+  wall.coarse = roof.coarse = near ? 1.92 : usual;
+  deck.coarse = near ? 1.4 : usual;
+  glass.coarse = near ? 1.39 : usual;
+}
 
 /** Outer air intakes with upright blades, wide enough for a small animal. */
 function blades(b: ModelBuilderApi, p: Panels): void {
@@ -70,7 +72,13 @@ const spec: CarSpec = {
   bootExtra: (b, p) => tailSpoiler(b, p, 'roof', 1.02, 0.17, 0.02),
 };
 
-export default carDef(manifest, spec, {
+const def = carDef(manifest, spec, {
   drive: 'all', sound: { engine: 'v8', horn: 'car' },
   physics: { mass: 2150, power: 400, topSpeedKmh: 305, gears: [4.71, 3.14, 2.11, 1.67, 1.29, 1, 0.84, 0.67], redlineRpm: 7000, grip: 1.18, drift: 0.18, downforce: 250, suspension: { hz: 1.6, damping: 0.5, travel: 0.13 } },
 });
+const { build } = def;
+def.build = (b, opts) => {
+  grid(opts.lod === 0);
+  build(b, opts);
+};
+export default def;

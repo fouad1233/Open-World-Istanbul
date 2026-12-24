@@ -19,10 +19,12 @@ const shape = suvShape({ length: 4.5, width: WIDTH, height: 1.95, wheelbase: 2.8
   },
 });
 
-/** Grid of the skins, wider than the kit's own: the triangles go into face and cabin. Other values tear small holes into lamps and panes. */
-const { wall, roof, deck } = carBody(shape);
-wall.coarse = roof.coarse = 2.92;
-deck.coarse = 1.4;
+const { wall, roof, deck } = carBody(shape), usual = wall.coarse;
+/** Close by the skins get a wider grid than the kit's own: the triangles go into face and cabin. Other values tear small holes into lamps and panes. */
+function grid(near: boolean): void {
+  wall.coarse = roof.coarse = near ? 2.92 : usual;
+  deck.coarse = near ? 1.4 : usual;
+}
 
 /** Bumpers and wing flares are blocks set onto the body, as on the original jeep. */
 function blocks(b: ModelBuilderApi): void {
@@ -128,7 +130,13 @@ const spec: CarSpec = {
   bootExtra: (b) => spare(b),
 };
 
-export default carDef(manifest, spec, {
+const def = carDef(manifest, spec, {
   drive: 'all', sound: { engine: 'v8', horn: 'car' },
   physics: { mass: 2560, power: 385, topSpeedKmh: 220, gears: [5.35, 3.24, 2.25, 1.64, 1.21, 1, 0.86, 0.72, 0.6], redlineRpm: 6500, grip: 0.96, drift: 0.22, suspension: { hz: 1.4, damping: 0.42, travel: 0.25 } },
 });
+const { build } = def;
+def.build = (b, opts) => {
+  grid(opts.lod === 0);
+  build(b, opts);
+};
+export default def;
