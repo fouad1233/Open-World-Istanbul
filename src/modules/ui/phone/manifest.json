@@ -1,0 +1,12 @@
+{
+  "id": "phone",
+  "layer": "ui",
+  "title": { "tr": "Telefon", "en": "Phone" },
+  "summary": "The phone of the player: gallery, messages, a taxi that really comes, departures, radio, bank, weather, notes with cheat codes, contacts that deliver, settings and a small game.",
+  "provides": ["phone"],
+  "requires": ["ui"],
+  "optional": ["input", "player", "world", "roads", "vehicles", "drivers", "map", "economy", "environment", "radio", "transit", "photos", "cheats", "missions", "inventory", "interaction", "loading", "npcs", "wanted", "audio", "save", "menus"],
+  "emits": ["phone:opened", "phone:message", "ui:toast", "ui:subtitle"],
+  "listens": ["game:started", "env:hour", "mission:ended", "collectible:found", "cheat:used", "traffic:hailed", "vehicle:entered", "vehicle:left"],
+  "order": 135
+}

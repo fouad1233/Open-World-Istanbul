@@ -1,0 +1,10 @@
+{
+  "id": "touch",
+  "layer": "ui",
+  "title": { "tr": "Dokunmatik kumanda", "en": "Touch controls" },
+  "summary": "Stick, steering wheel or tilt, pedals and buttons for phones and tablets; they change with what the player does.",
+  "requires": ["ui", "input"],
+  "optional": ["player", "vehicles", "combat"],
+  "listens": ["settings:changed"],
+  "order": 65
+}
