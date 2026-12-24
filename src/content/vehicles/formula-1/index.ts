@@ -13,7 +13,7 @@ const def: VehicleDef = {
   ...m,
   physics: carPhysics('race', m.dimensions, {
     mass: 850, power: 735, topSpeedKmh: 352, redlineRpm: 12500, gears: [2.9, 2.3, 1.9, 1.6, 1.36, 1.17, 1.02, 0.9], maxSteerDeg: 32, grip: 2.05, drift: 0.08, brakeForce: 24000,
-    downforce: 4300, suspension: { hz: 4.2, damping: 0.68, travel: 0.045 }, centreOfMass: [0, 0.27, 0.14],
+    downforce: 4300, suspension: { hz: 3, damping: 0.62, travel: 0.075 }, centreOfMass: [0, 0.27, 0.14],
   }),
   wheels, seats, colliders,
   sound: { engine: 'f1', horn: 'none' },

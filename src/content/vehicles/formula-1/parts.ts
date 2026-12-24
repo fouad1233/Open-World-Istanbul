@@ -54,7 +54,7 @@ export function safety(b: ModelBuilderApi): void {
 /** Lamps for the road: slim strips beside the nose, the blinking rain light behind. */
 export function lamps(b: ModelBuilderApi): void {
   if (b.lod === 2) return;
-  b.mirrorX((c) => c.at({ x: 0.112, y: 0.335, z: -2.13, ry: -0.09, rx: -0.2 }, (d) => d.mat('carbon').ao(1).box(0.05, 0.05, 0.16, { bevel: 0.01 }).mat('headlight', '#eaf2ff').box(0.04, 0.032, 0.008, { y: 0.009, z: -0.082 })));
+  b.mirrorX((c) => c.at({ x: 0.155, y: 0.31, z: -2.1, ry: -0.12, rx: -0.08 }, (d) => d.mat('carbon').ao(1).box(0.05, 0.05, 0.16, { bevel: 0.01 }).mat('headlight', '#eaf2ff').box(0.044, 0.034, 0.01, { y: 0.008, z: -0.083 })));
   b.mat('carbon').ao(1).at({ y: 0.25, z: 2.24 }, (c) => c.box(0.12, 0.14, 0.32, { bevel: 0.02 }));
   b.mat('taillight').box(0.075, 0.1, 0.012, { y: 0.27, z: 2.405 });
   b.at({ y: 0.45, z: 2.02, rx: Math.PI / 2 - 0.12 }, (c) => {

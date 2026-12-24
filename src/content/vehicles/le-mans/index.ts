@@ -167,5 +167,5 @@ function mirrors(b: ModelBuilderApi): void {
 
 export default carDef(manifest, spec, {
   drive: 'all', sound: { engine: 'v8', horn: 'car' }, seats: carSeats(carBody(shape), seating, 1).slice(0, 1).map(({ door: _, ...seat }) => seat),
-  physics: { mass: 1030, power: 500, topSpeedKmh: 338, redlineRpm: 8200, gears: [2.8, 2.05, 1.6, 1.3, 1.08, 0.92, 0.79], grip: 1.85, drift: 0.1, downforce: 3400, suspension: { hz: 3.4, damping: 0.62, travel: 0.06 } },
+  physics: { mass: 1030, power: 500, topSpeedKmh: 338, redlineRpm: 8200, gears: [2.8, 2.05, 1.6, 1.3, 1.08, 0.92, 0.79], grip: 1.66, drift: 0.1, downforce: 3400, suspension: { hz: 2.7, damping: 0.6, travel: 0.085 } },
 });

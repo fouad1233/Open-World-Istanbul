@@ -50,7 +50,7 @@ for (const surface of [own.wall, own.glass, own.roof]) surface.coarse = 1.4;
 const spec: CarSpec = {
   shape,
   doors: 1,
-  panels: { rear: 'hatch', doors: [-0.58, 0.62], bonnetWidth: 0.7, bootWidth: 0.6, bootSill: 0.84, doorLean: -0.1, glassEnd: [1.22, 0.86], pillars: [0.07, 0.15], cladding: ['carbon', 0.13], trim: '#1a1b1d', frame: 'black', glassBand: [0.05, 0.92] },
+  panels: { rear: 'hatch', doors: [-0.58, 0.62], bonnetWidth: 0.7, bootWidth: 0.6, bootSill: 0.84, doorLean: -0.1, glassEnd: [1.22, 0.86], pillars: [0.07, 0.15], cladding: ['carbon', 0.13], trim: '#1a1b1d', frameless: true, frame: 'black', glassBand: [0.05, 0.92] },
   wheels: { rim: 'race', rimSize: 0.7, color: '#26282c', calliper: '#d3121b' },
   head: [{ shape: [[0.62, 0.52], [0.63, 0.61], [0.86, 0.69], [1.1, 0.745], [1.16, 0.7], [1.04, 0.6], [0.8, 0.52]], round: 0.025, look: 'projector', count: 2, strip: 'top', depth: 0.05, bowl: 'dark' }],
   tail: [{ shape: [[0.42, 0.75], [0.42, 0.815], [0.84, 0.83], [1.05, 0.81], [1.0, 0.75]], round: 0.015, look: 'bar', strip: 'frame', indicator: 0.18, reverse: 0.12, depth: 0.03 }],
@@ -95,5 +95,5 @@ const spec: CarSpec = {
 
 export default carDef(manifest, spec, {
   drive: 'rear', sound: { engine: 'v8', horn: 'car' },
-  physics: { mass: 1285, power: 405, topSpeedKmh: 288, redlineRpm: 7800, gears: [2.9, 2.1, 1.65, 1.35, 1.12, 0.95], grip: 1.62, drift: 0.16, downforce: 1900, suspension: { hz: 2.9, damping: 0.6, travel: 0.08 } },
+  physics: { mass: 1285, power: 405, topSpeedKmh: 288, redlineRpm: 7800, gears: [2.9, 2.1, 1.65, 1.35, 1.12, 0.95], grip: 1.55, drift: 0.16, downforce: 1900, suspension: { hz: 2.6, damping: 0.6, travel: 0.09 } },
 });

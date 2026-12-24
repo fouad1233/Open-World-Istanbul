@@ -60,7 +60,7 @@ for (const surface of [own.wall, own.glass, own.roof]) surface.coarse = 1.3;
 const spec: CarSpec = {
   shape,
   doors: 1,
-  panels: { rear: 'boot', doorLean: -0.18, doors: [-0.72, 0.56], bootWidth: 0.58, bootSill: 0.56, glassEnd: [0.98, 0.62], pillars: [0.075, 0.15], trim: '#26222f', frameless: true, frame: 'black', archTrim: ['paint', 0.05] },
+  panels: { rear: 'boot', doorLean: -0.1, doors: [-0.72, 0.56], bootWidth: 0.58, bootSill: 0.56, glassEnd: [0.98, 0.62], pillars: [0.075, 0.15], trim: '#26222f', frameless: true, frame: 'black', archTrim: ['paint', 0.05] },
   wheels: { rim: 'star', rimSize: 0.76, color: '#c8f000', lip: 'chrome', calliper: '#ff3d9a' },
   rearWheels: { color: '#ff3d9a' },
   head: [{ shape: [[0.4, 0.415], [0.42, 0.485], [0.74, 0.555], [1.04, 0.655], [1.05, 0.57], [0.86, 0.455], [0.6, 0.405]], round: 0.018, look: 'projector', count: 2, strip: 'bottom', indicator: 0.18, depth: 0.05, bowl: 'dark' }],
@@ -106,5 +106,5 @@ const spec: CarSpec = {
 
 export default carDef(manifest, spec, {
   drive: 'rear', sound: { engine: 'i6', horn: 'car' },
-  physics: { mass: 1180, power: 330, topSpeedKmh: 245, redlineRpm: 8200, gears: [3.1, 2.1, 1.55, 1.2, 1, 0.82], maxSteerDeg: 52, grip: 1.12, drift: 0.95, downforce: 260, suspension: { hz: 2.4, damping: 0.55, travel: 0.09 } },
+  physics: { mass: 1180, power: 330, topSpeedKmh: 245, redlineRpm: 8200, gears: [3.1, 2.1, 1.55, 1.2, 1, 0.82], maxSteerDeg: 52, grip: 1.2, drift: 0.95, downforce: 260, suspension: { hz: 2.4, damping: 0.55, travel: 0.09 } },
 });
