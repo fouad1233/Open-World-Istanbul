@@ -14,7 +14,7 @@ import type { Surroundings } from './surroundings.ts';
 /** The end of an activity steps this far forward; see `Player.beginActivity`. */
 const STEP_OUT = 0.6;
 /** Metres behind the shoulder while a hand is on an animal, and where the camera turns: to the right of the person, a little down. */
-const CLOSE = 1.7, BESIDE = 0.72, DOWNWARDS = -0.3;
+const CLOSE = 1.7, BESIDE = 1.15, DOWNWARDS = { cat: -0.38, dog: -0.27 } as const;
 const NAMES = { cat: { en: 'cat', object: 'Kediyi', dative: 'Kediye' }, dog: { en: 'dog', object: 'Köpeği', dative: 'Köpeğe' } } as const;
 
 interface Running { session: Session; body: { end(): void }; purr: SoundHandle | undefined; clip: Session['clip'] | null; letGo: boolean; view: number; distance: number | undefined; fed: string | null }
@@ -40,7 +40,7 @@ export class Petting {
     this.#picture = picture;
     const ground = (x: number, z: number, from: number): number => world.top(x, z, from) ?? world.ground(x, z, from);
     this.#floor = { ground, free: (a, b) => world.walkable(b.x, b.z) > 0 && world.clear(a.x, a.z, b.x, b.z) && Math.abs(ground(b.x, b.z, b.y + 0.6) - a.y) < 0.6 };
-    const start: Interactable = { id: 'animals-pet', position: this.#position, radius: 1.9, priority: 1, prompt: () => this.#prompt(), enabled: () => this.#near !== null && !this.#run, use: () => this.#use() };
+    const start: Interactable = { id: 'animals-pet', position: this.#position, radius: 1.9, priority: 1, prompt: () => this.#prompt(), enabled: () => this.#near !== null && !this.#run && this.#picture() !== null, use: () => this.#use() };
     const more: Interactable = {
       id: 'animals-pet-more', position: this.#position, radius: 2.5, modes: ['activity'], prompt: { tr: 'Sevmeye devam et', en: 'Keep going' }, detail: { tr: 'Kalkmak için yürü', en: 'Walk to get up' },
       enabled: () => this.#run?.session.phase === 'love', use: () => this.#run?.session.goOn(),
@@ -155,9 +155,9 @@ export class Petting {
       return;
     }
     run.view -= dt;
-    const to = s.person.yaw + BESIDE;
-    if (s.phase === 'up' || Math.abs(angleDelta(camera.yaw, to)) + Math.abs(camera.pitch - DOWNWARDS) < 0.01) return;
-    camera.lookTo(dampAngle(camera.yaw, to, 3.2, dt), damp(camera.pitch, DOWNWARDS, 3.2, dt));
+    const to = s.person.yaw + BESIDE, down = DOWNWARDS[s.kind];
+    if (s.phase === 'up' || Math.abs(angleDelta(camera.yaw, to)) + Math.abs(camera.pitch - down) < 0.01) return;
+    camera.lookTo(dampAngle(camera.yaw, to, 3.2, dt), damp(camera.pitch, down, 3.2, dt));
   }
 
   #finish(run: Running, standing: boolean): void {

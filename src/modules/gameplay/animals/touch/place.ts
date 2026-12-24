@@ -15,7 +15,7 @@ export const PIVOT = { 'pet.squat': 0.42, 'pet.kneel': 0.5, 'pet.bend': 0.95 } a
 export const SPAN = 1.02;
 
 /** `height` = the back of the animal above the ground the person stands on. */
-export const stanceFor = (height: number): Stance => (height < 0.46 ? 'pet.squat' : height < 0.86 ? 'pet.kneel' : 'pet.bend');
+export const stanceFor = (height: number): Stance => (height < 0.46 ? 'pet.squat' : height < 1.02 ? 'pet.kneel' : 'pet.bend');
 
 /** Person beside an animal; `side` 1 = on its right. */
 export function beside(kind: 'cat' | 'dog', scale: number, animal: Readonly<Standing>, side: 1 | -1): Standing {
