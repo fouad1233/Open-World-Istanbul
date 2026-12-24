@@ -51,6 +51,8 @@ export class Marks {
     m.transparent = part !== 'solid';
     m.depthWrite = part === 'solid';
     m.side = DoubleSide;
+    // Two passes would change the material twice per frame, and the shader gate of `render` would never let it through.
+    m.forceSinglePass = true;
     m.blending = part === 'column' ? AdditiveBlending : NormalBlending;
     const light = color(COLORS[look]).mul(this.#power);
     if (part === 'column') {

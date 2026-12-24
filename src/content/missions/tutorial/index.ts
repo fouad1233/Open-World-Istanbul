@@ -8,14 +8,14 @@ import '@contracts/ext/transit.ts';
 import '@contracts/ext/economy.ts';
 import { t } from './words.ts';
 
-const DOOR: LatLon = [41.03205, 28.98395], PARK: LatLon = [41.03181, 28.98583], CAR: LatLon = [41.0316, 28.98615], QUAY: LatLon = [41.02209, 28.97734];
+const DOOR: LatLon = [41.03205, 28.98395], PARK: LatLon = [41.03187, 28.98572], CAR: LatLon = [41.0316, 28.98615], QUAY: LatLon = [41.02209, 28.97734];
 /** Water in front of the quay, and the place with the best view of the old city. */
 const BOAT: LatLon = [41.0212, 28.9788], VIEW: LatLon = [41.0192, 28.9885];
 const NEIGHBOUR = 'Nezahat Teyze', FRIEND = 'Rıfat Amca';
 
 /** Closest announced spot of this kind, or the place itself. */
 function spotNear(m: MissionContext, at: LatLon, kind: string, radius: number): { at: LatLon | Vec3; yaw: number; found: boolean } {
-  const [x, , z] = m.point(at), spots = m.game.services.tryGet('spots'), spot = spots?.nearestFree(x, z, radius, (s) => s.kind === kind && !s.on);
+  const [x, , z] = m.point(at), spots = m.game.services.tryGet('spots'), spot = spots?.nearestFree(x, z, radius, (s) => s.kind === kind && !s.on && (kind !== 'seat' || !!s.tags?.includes('bench')));
   return spot ? { at: spot.position, yaw: spot.yaw, found: true } : { at, yaw: -1.9, found: false };
 }
 
@@ -57,7 +57,7 @@ async function flat(m: MissionContext): Promise<void> {
       await mark;
       m.objective(t('Çöpe at: {interact}', 'Into the bin: {interact}'));
       await m.until(() => thrown || !inventory?.count('garbage-bag'), { timeout: 12 });
-    } else await m.use(bin.at, t('Çöpü bırak', 'Leave the rubbish'), { text: t('Poşeti kapının önündeki konteynere bırak', 'Leave the bag at the container by the door') });
+    } else await m.use(bin.at, t('Çöpü bırak', 'Leave the rubbish'), { text: t('Poşeti kapının önüne bırak, akşam kamyon alır', 'Leave the bag by the door, the truck takes it tonight') });
     if (!thrown) inventory?.remove('garbage-bag');
     await m.say(NEIGHBOUR, t('Aferin! Bu apartmanda çöpü indiren ikinci kişisin. İlki bendim.', 'Well done! You are the second person in this house to take out the rubbish. I was the first.'));
   });
@@ -75,16 +75,16 @@ async function park(m: MissionContext): Promise<void> {
     await m.say('Simitçi Yaşar', paid ? t('Çıtır çıtır! Birini martıya diye verdim, ama martı seni bulur zaten.', 'Nice and crisp! One of them is for the gull. It will find you anyway.') : t('Para mı yok? Olsun, bugün benden, yarın senden.', 'No money? Never mind, today is on me, tomorrow on you.'));
   });
   await m.step('bench', async () => {
-    await m.goTo(seat.at, { radius: 2.6, text: t('Denize bakan banka git', 'Go to the bench with the sea view') });
+    await m.goTo(seat.at, { radius: 2.6, text: seat.found ? t('Denize bakan banka git', 'Go to the bench with the sea view') : t('Parkta denizi gören yere git', 'Go to the spot in the park that looks out to sea') });
     if (seat.found) {
       m.objective(t('Otur: {interact}', 'Sit down: {interact}'));
       await m.until(() => services.tryGet('player')?.mode === 'activity', { timeout: 20 });
     } else {
-      await m.use(seat.at, t('Otur', 'Sit down'));
+      await m.use(seat.at, t('Çimlere otur', 'Sit down on the grass'));
       const pose = services.tryGet('player')?.beginActivity('bench', { position: [sx, sy, sz], yaw: seat.yaw, animation: 'sit-ground' });
       if (pose) m.own(() => pose.end());
     }
-    await m.say(FRIEND, t('Manzara bedava, simit on beş lira. Bu şehrin hesabı böyle.', 'The view is free, the simit is fifteen lira. That is how this city does its sums.'));
+    await m.say(FRIEND, t(`Manzara bedava, simit ${cost} lira. Bu şehrin hesabı böyle.`, `The view is free, the simit is ${cost} lira. That is how this city does its sums.`));
   });
   await m.step('gull', async () => {
     const animals = services.tryGet('animals'), out: Vec3 = [sx - Math.sin(seat.yaw) * 2.6, sy, sz - Math.cos(seat.yaw) * 2.6], gull = animals?.spawn('gull', out, { persistent: true });
