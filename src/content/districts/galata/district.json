@@ -134,6 +134,18 @@
    "about": {
     "tr": "1732’de Saliha Sultan yaptırmış; mermerine bak, tabak tabak meyve. Arkasındaki duvar da Ceneviz surlarından elde kalan son parçalardan.",
     "en": "Paid for by Saliha Sultan in 1732; look at the marble, bowl after bowl of fruit. The wall behind it is one of the last pieces of the Genoese ramparts."
+   },
+   "clear": {
+    "circle": {
+     "at": [
+      41.025801,
+      28.974375
+     ],
+     "radius": 6
+    },
+    "what": [
+     "trees"
+    ]
    }
   },
   {
@@ -600,8 +612,8 @@
   {
    "prop": "cafe-set-umbrella",
    "at": [
-    41.025967,
-    28.974305
+    41.02592,
+    28.974184
    ],
    "headingDeg": 180,
    "row": {
@@ -640,8 +652,8 @@
   {
    "prop": "menu-stand",
    "at": [
-    41.025972,
-    28.974389
+    41.025911,
+    28.974069
    ],
    "headingDeg": 190
   },
@@ -672,8 +684,8 @@
   {
    "prop": "chestnut-corn-cart",
    "at": [
-    41.025946,
-    28.974055
+    41.025929,
+    28.974043
    ],
    "headingDeg": 170
   },
@@ -744,8 +756,8 @@
   {
    "prop": "direction-sights",
    "at": [
-    41.025949,
-    28.974095
+    41.025938,
+    28.97409
    ],
    "headingDeg": 160
   },
@@ -776,8 +788,8 @@
   {
    "prop": "flower-pots",
    "at": [
-    41.025978,
-    28.974432
+    41.025926,
+    28.974071
    ],
    "headingDeg": 190
   },
@@ -991,8 +1003,8 @@
    "archetype": "shopkeeper",
    "activity": "sell",
    "at": [
-    41.025955,
-    28.974047
+    41.025938,
+    28.974036
    ],
    "headingDeg": 170,
    "hours": [
@@ -1018,8 +1030,8 @@
    "archetype": "waiter",
    "activity": "idle",
    "at": [
-    41.025984,
-    28.974333
+    41.025904,
+    28.974165
    ],
    "headingDeg": 186,
    "hours": [
