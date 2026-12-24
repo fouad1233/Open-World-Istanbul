@@ -43,7 +43,7 @@ export function peopleIn(p: PlaceInfo, m: Moment): number {
   if (walk < 12) return Math.min(2, p.green * 0.0006 * at(SHORE, m.hour) * p.district);
   const home = walk * 0.0011 * at(HOME, m.hour) * (free ? 0.8 : 1);
   const shops = walk * 0.0016 * Math.min(14, p.shops) ** 0.85 * at(SHOPS, m.hour) * (sunday ? 0.75 : m.weekday === 6 ? 1.25 : 1);
-  const street = walk * [0, 0.0022, 0.034][p.rank]! * at(p.rank === 2 ? PROMENADE : SHOPS, m.hour) * (free ? 1.3 : 1);
+  const street = walk * [0, 0.0022, 0.065][p.rank]! * at(p.rank === 2 ? PROMENADE : SHOPS, m.hour) * (free ? 1.3 : 1);
   // Taksim, Eminönü, Sultanahmet: the open space itself is the goal. An ordinary square of a quiet district adds nothing.
   const square = p.plaza * Math.min(1, p.plaza / 1200) * 0.013 * Math.max(0, p.district - 0.9) * at(SQUARES, m.hour) * (free ? 1.2 : 1);
   const shore = Math.min(1, p.water / 60) * walk * 0.012 * at(SHORE, m.hour) * (sunday ? 1.7 : free ? 1.4 : 1);

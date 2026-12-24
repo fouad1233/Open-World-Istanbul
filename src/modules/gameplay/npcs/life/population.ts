@@ -174,6 +174,8 @@ export class Population {
     const y = this.#world.surfaceHeight(at.x, at.z, this.#deck(at.x, at.z));
     if (!out && !(fresh ? Math.hypot(at.x - focus.x, at.z - focus.z) > 2.5 : Math.hypot(at.x - focus.x, at.z - focus.z) > NEAR && this.hidden(at.x, y, at.z))) return;
     const day = this.#ctx.services.tryGet('environment')?.day ?? 0, group = draw(rng, b, m, this.#world.districtAt(b.x, b.z)?.life.people ?? {}, isMatchDay(day, m.weekday, m.month));
+    // One pair of officers in sight is enough.
+    if (group.kind === 'patrol' && this.#crowd.list.some((p) => p.tags.has('police') && p.far(at.x, at.z) < 140)) return;
     this.group(group.who, group.kind, at.x, y, at.z, yaw, group.tags);
     b.have += group.who.length;
   }

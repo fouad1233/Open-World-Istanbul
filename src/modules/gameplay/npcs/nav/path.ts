@@ -7,7 +7,7 @@ export interface Step { x: number; z: number; cross: boolean }
 const SIDE = 176, MARGIN = 26, SIZE = SIDE * SIDE;
 const DIAGONAL = Math.SQRT2;
 /** Cells looked at before giving up: people do not search for ever. */
-const LIMIT = 6000;
+const LIMIT = 4000;
 const DX = [1, -1, 0, 0, 1, 1, -1, -1], DZ = [0, 0, 1, -1, 1, -1, 1, -1];
 
 /** A* on the square metres of a window. One instance, no garbage. */
@@ -16,6 +16,7 @@ export class PathFinder {
   readonly #g = new Float32Array(SIZE);
   readonly #from = new Int32Array(SIZE);
   readonly #stamp = new Uint32Array(SIZE);
+  readonly #done = new Uint32Array(SIZE);
   readonly #cell = new Uint8Array(SIZE);
   readonly #heap = new Int32Array(SIZE);
   readonly #f = new Float32Array(SIZE);
@@ -32,6 +33,9 @@ export class PathFinder {
   find(ax: number, az: number, bx: number, bz: number, jaywalk = 7): Step[] | null {
     const map = this.#map, x0 = Math.floor(Math.min(ax, bx)) - MARGIN, z0 = Math.floor(Math.min(az, bz)) - MARGIN;
     if (Math.abs(ax - bx) > SIDE - 2 * MARGIN - 2 || Math.abs(az - bz) > SIDE - 2 * MARGIN - 2) return null;
+    this.looked = 0;
+    // Most ways on squares and in pedestrian streets are straight lines: no search at all.
+    if (this.#open(ax, az, bx, bz)) return [{ x: bx, z: bz, cross: false }];
     const run = ++this.#run, start = (Math.floor(az) - z0) * SIDE + Math.floor(ax) - x0, goal = (Math.floor(bz) - z0) * SIDE + Math.floor(bx) - x0, gx = goal % SIDE, gz = (goal - gx) / SIDE;
     const g = this.#g, stamp = this.#stamp, from = this.#from, cell = this.#cell;
     const look = (i: number): number => {
@@ -49,17 +53,18 @@ export class PathFinder {
     g[start] = 0;
     from[start] = -1;
     this.#push(start, 0);
-    this.looked = 0;
     while (this.#size) {
       const i = this.#pop();
       if (i === goal) return this.#trace(goal, x0, z0, ax, az, bx, bz);
+      if (this.#done[i] === run) continue;
+      this.#done[i] = run;
       if (++this.looked > LIMIT) return null;
       const x = i % SIDE, z = (i - x) / SIDE;
       for (let k = 0; k < 8; k++) {
         const nx = x + DX[k]!, nz = z + DZ[k]!;
         if (nx < 0 || nz < 0 || nx >= SIDE || nz >= SIDE) continue;
         const n = nz * SIDE + nx, c = look(n), kind = c & 7;
-        if (!kind) continue;
+        if (!kind || this.#done[n] === run) continue;
         if (k > 3 && (!(look(z * SIDE + nx) & 7) || !(look(nz * SIDE + x) & 7))) continue;
         let price = kind === CELL.pave || kind === CELL.plaza ? 1 : kind === CELL.green ? 1.9 : kind === CELL.edge ? 1.3 : kind === CELL.zebra ? 1.2 : kind === CELL.yard ? 5 : jaywalk;
         if (roomOf(c) < 2) price += 0.7;
@@ -104,6 +109,16 @@ export class PathFinder {
       }
     }
     return out;
+  }
+
+  /** Pavement and plaza all the way, with room on both sides. */
+  #open(ax: number, az: number, bx: number, bz: number): boolean {
+    const map = this.#map, d = Math.hypot(bx - ax, bz - az);
+    for (let s = 0; s <= d; s += 0.9) {
+      const kind = map.cell(ax + ((bx - ax) * s) / (d || 1), az + ((bz - az) * s) / (d || 1)) & 7;
+      if (kind !== CELL.pave && kind !== CELL.plaza) return false;
+    }
+    return map.clear(ax, az, bx, bz, true) && this.#wide(ax, az, bx, bz);
   }
 
   #leavesZebra(ax: number, az: number, bx: number, bz: number): boolean {
