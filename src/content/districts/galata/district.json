@@ -64,7 +64,7 @@
    "musician": 1,
    "waiter": 1,
    "shopkeeper": 1,
-   "old-man": 1
+   "elder-man": 1
   },
   "vehicles": {
    "taxi": 2,
@@ -115,6 +115,26 @@
      "blend": 5
     }
    ]
+  },
+  {
+   "id": "bereketzade-cesmesi",
+   "name": {
+    "tr": "Bereketzade Çeşmesi",
+    "en": "Bereketzade Fountain"
+   },
+   "kind": "fountain",
+   "file": "landmarks/bereketzade-cesmesi",
+   "at": [
+    41.025828,
+    28.974438
+   ],
+   "headingDeg": 240,
+   "height": 4.96,
+   "radius": 3.2,
+   "about": {
+    "tr": "1732’de Saliha Sultan yaptırmış; mermerine bak, tabak tabak meyve. Arkasındaki duvar da Ceneviz surlarından elde kalan son parçalardan.",
+    "en": "Paid for by Saliha Sultan in 1732; look at the marble, bowl after bowl of fruit. The wall behind it is one of the last pieces of the Genoese ramparts."
+   }
   },
   {
    "id": "dogan-apartmani",
@@ -500,12 +520,24 @@
   {
    "prop": "bench-iron",
    "at": [
+    41.025852,
+    28.974398
+   ],
+   "headingDeg": 205,
+   "row": {
+    "count": 2,
+    "spacing": 3.4
+   }
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
     41.025844,
-    28.974428
+    28.974533
    ],
    "headingDeg": 0,
    "row": {
-    "count": 4,
+    "count": 2,
     "spacing": 4.2
    }
   },
@@ -536,14 +568,6 @@
   {
    "prop": "lamp-istiklal",
    "at": [
-    41.025904,
-    28.974101
-   ],
-   "headingDeg": 0
-  },
-  {
-   "prop": "lamp-istiklal",
-   "at": [
     41.025907,
     28.974004
    ],
@@ -552,8 +576,8 @@
   {
    "prop": "lamp-istiklal",
    "at": [
-    41.025904,
-    28.974309
+    41.025881,
+    28.974292
    ],
    "headingDeg": 0
   },
@@ -696,8 +720,8 @@
   {
    "prop": "bin-litter",
    "at": [
-    41.025904,
-    28.97425
+    41.025883,
+    28.974281
    ],
    "headingDeg": 0
   },
@@ -915,8 +939,8 @@
    "archetype": "tourist",
    "activity": "selfie",
    "at": [
-    41.025886,
-    28.974309
+    41.025832,
+    28.974315
    ],
    "headingDeg": 30,
    "hours": [
@@ -941,8 +965,8 @@
    "archetype": "tourist",
    "activity": "phone.text",
    "at": [
-    41.025893,
-    28.97424
+    41.025864,
+    28.974238
    ],
    "headingDeg": 180,
    "hours": [
@@ -1031,13 +1055,13 @@
    ]
   },
   {
-   "archetype": "old-man",
+   "archetype": "elder-man",
    "activity": "sit",
    "at": [
-    41.025847,
-    28.974428
+    41.02585,
+    28.974397
    ],
-   "headingDeg": 0,
+   "headingDeg": 205,
    "hours": [
     8,
     19
@@ -1045,13 +1069,13 @@
    "chance": 0.9
   },
   {
-   "archetype": "old-woman",
+   "archetype": "elder-woman",
    "activity": "sit",
    "at": [
-    41.025847,
-    28.97448
+    41.025863,
+    28.97436
    ],
-   "headingDeg": 0,
+   "headingDeg": 205,
    "hours": [
     9,
     18
@@ -1073,7 +1097,7 @@
    "chance": 0.8
   },
   {
-   "archetype": "street-sweeper",
+   "archetype": "worker",
    "activity": "sweep",
    "at": [
     41.025871,
@@ -1180,7 +1204,7 @@
    ]
   },
   {
-   "archetype": "businessman",
+   "archetype": "office-worker",
    "activity": "phone",
    "at": [
     41.027378,
