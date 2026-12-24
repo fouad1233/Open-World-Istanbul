@@ -9,7 +9,7 @@ import { bayPlaces, windows } from './parts/elevation.ts';
  * at y = FLOOR, the apse on a crypt. Length and width from OpenStreetMap, heights estimated from the proportion of the west front.
  */
 const W = 11.2, D = 27.5, FLOOR = 7.3, EAVES = FLOOR + 10.2, RIDGE = EAVES + 8.2, FRONT = -16.1;
-const STONE: Surface = ['ashlar-rough', '#c2b8a2'], PALE: Surface = ['limestone', '#ddd2ba'], ROOF: Surface = ['roof-tile-old', '#9c5a41'];
+const STONE: Surface = ['limestone', '#b5ad9b'], PALE: Surface = ['limestone', '#ddd2ba'], ROOF: Surface = ['roof-tile-old', '#9c5a41'];
 const use = (b: ModelBuilderApi, s: Surface): ModelBuilderApi => b.mat(s[0], s[1]);
 const MID = FRONT + D / 2;
 

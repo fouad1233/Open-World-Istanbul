@@ -9,7 +9,7 @@ import { alem } from '@kit/ottoman/index.ts';
  */
 const R = 8.225;
 const BANDS = 30.4, GALLERY = 44.7, LANDING = 2.55;
-const STONE: Surface = ['ashlar-rough', '#b5a991'], TRIM: Surface = ['limestone', '#bfb39b'], BRICK: Surface = ['brick-old', '#a8765c'];
+const STONE: Surface = ['limestone', '#aca18b'], TRIM: Surface = ['limestone-smooth', '#c6baa2'], BRICK: Surface = ['brick-old', '#a8765c'];
 const PLASTER: Surface = ['limestone-pale', '#cbbfa6'], IRON: Surface = ['iron-black', '#2c3033'];
 const use = (b: ModelBuilderApi, s: Surface): ModelBuilderApi => b.mat(s[0], s[1]);
 

@@ -7,7 +7,7 @@ with their court above the Bosphorus, and four houses of prayer hidden between t
 flowchart LR
   J[district.json<br/>style, life, places, props,<br/>people, vehicles, beads, buildings] --> D[districts module]
   J --> L[landmarks module]
-  F[landmarks/*.ts<br/>nine buildings] --> L
+  F[landmarks/*.ts<br/>ten buildings] --> L
   P[landmarks/parts<br/>window rows, instruments] --> F
   K[kits: church, houses, ottoman] --> F
   L --> G[world]
@@ -29,10 +29,13 @@ flowchart LR
 
 - Plans, positions and headings: OpenStreetMap through `landmark fit` and `near`; slopes from the height model.
 - Tower: outer diameter 16.45 m, 62.59 m to the tip of the cone, 66.9 m with the pole (Wikipedia, Structurae).
+- Bereketzade Fountain: 1732, founded by Saliha Sultan, moved to the wall by the tower in the 1950s; size estimated.
 - SS Peter and Paul: Fossati brothers 1841-43, court behind the street house (Wikipedia). All other heights are estimated from the number of storeys.
 
 ## Known gaps
 
+- The piece of Genoese wall north-east of the tower (way 708327981) comes from the map with the default of 9 m and Byzantine brick bands; the real one is lower and of plain rubble.
+  `clear` does not reach barriers (`src/kit/world/open-tile.ts`), so it cannot be replaced from here. Keep props and people out of its strip, 1.7 m to each side.
 - No photograph could be compared: the search of Wikimedia Commons was closed while this was built. Colours, the storey heights of the tower and
   the side of its entrance (120°, towards the open part of the square) come from memory.
 - Written sources put the visitors' deck at 51.65 m; here the gallery lies at 44.7 m, because with the deck higher the crown and the cone would not fit under 62.6 m.
