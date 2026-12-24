@@ -6,7 +6,7 @@ import { Party } from './body/party.ts';
 import { Person } from './body/person.ts';
 import { Puppet } from './dev/city.ts';
 import { draw } from './life/cast.ts';
-import { at, isMatchDay, peopleIn, thinning, type PlaceInfo } from './life/density.ts';
+import { at, isMatchDay, peopleIn, share, thinning, type PlaceInfo } from './life/density.ts';
 import { CELL, COUNT, COUNTS, isRoad, kindOf } from './nav/cells.ts';
 import { FootMap } from './nav/foot-map.ts';
 import { paintFootGrid } from './nav/paint.ts';
@@ -102,6 +102,13 @@ describe('how full the streets are', () => {
     expect(peopleIn(lane, now(18))).toBeGreaterThan(0.2);
   });
 
+  it('fills Taksim, not the empty square of a quiet quarter', () => {
+    const square: PlaceInfo = { pave: 100, plaza: 3800, green: 0, edge: 0, water: 0, road: 0, shops: 1, rank: 1, district: 2.6 };
+    expect(peopleIn(square, now(15))).toBeGreaterThan(80);
+    expect(peopleIn({ ...square, district: 0.9 }, now(15))).toBeLessThan(25);
+    expect(peopleIn(square, now(4))).toBeLessThan(15);
+  });
+
   it('follows the day, the week and the rain', () => {
     const day = (h: number): number => peopleIn(istiklal, now(h));
     expect(day(4)).toBeLessThan(day(18) * 0.12);
@@ -113,10 +120,10 @@ describe('how full the streets are', () => {
   });
 
   it('thins far squares first when the machine cannot take everybody', () => {
-    const wish = [80, 80, 80, 80], far = [20, 60, 120, 170], k = thinning(wish, far, 120), share = wish.map((w, i) => w * Math.exp(-far[i]! / k));
-    expect(share.reduce((a, b) => a + b)).toBeGreaterThan(110);
-    expect(share.reduce((a, b) => a + b)).toBeLessThanOrEqual(120.1);
-    expect(share[0]!).toBeGreaterThan(share[3]! * 2);
+    const wish = [80, 80, 80, 80], far = [20, 60, 120, 170], k = thinning(wish, far, 120), left = wish.map((w, i) => w * share(far[i]!, k));
+    expect(left.reduce((a, b) => a + b)).toBeGreaterThan(110);
+    expect(left.reduce((a, b) => a + b)).toBeLessThanOrEqual(120.1);
+    expect(left[0]!).toBeGreaterThan(left[3]! * 2);
     expect(thinning([10], [50], 100)).toBe(Infinity);
   });
 

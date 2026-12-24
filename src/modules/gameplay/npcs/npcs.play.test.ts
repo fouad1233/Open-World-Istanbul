@@ -177,4 +177,15 @@ describe.skipIf(!mapExists)('people on the real map', () => {
     expect(p.anger).toBeGreaterThan(0.5);
     npcs.despawn(p);
   }, 60000);
+
+  it.each([['Taksim', 41.0367, 28.9852], ['Eminönü', 41.0175, 28.9712], ['Sultanahmet', 41.0072, 28.9772], ['Istiklal', 41.03385, 28.97815]])('fill %s in the afternoon', async (_name, lat, lon) => {
+    await city.go(lat, lon);
+    city.sky.timeOfDay = 15;
+    city.sky.rain = 0;
+    const f = observe(city, 35);
+    expect(near(80).length).toBeGreaterThan(120);
+    expect(near(40).length).toBeGreaterThan(35);
+    expect(f.inWalls).toBeLessThan(0.01);
+    expect(f.stuck).toBeLessThan(0.02);
+  }, 60000);
 });

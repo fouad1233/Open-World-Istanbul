@@ -25,6 +25,7 @@ flowchart TB
 - **Way.** The road graph says which street comes next (`routes.ts`), A* finds the metres in between (`path.ts`). A road metre costs 14 for an old lady and 1.5 for somebody who runs for their life; that alone makes zebras, jaywalkers and panic.
 - **Mind.** Everybody has one `Task`. A task of higher `RANK` interrupts a lower one: habit < social < talk < ordered < danger < body. Stations and orders are resumed afterwards.
 - **How full.** `density.ts` gives people per 64 m square from pavement, shops, street, water, hour, weekday, weather and `life.pedestrians` of the district. When that is more than the machine takes, far squares thin out first.
+  Famous squares (big plaza, busy district) are a goal of their own and get waiting groups (`meeting`).
 - **Unseen.** People come and go behind the camera, behind houses, far away, or through the door of a shop.
 
 ## For other modules
@@ -56,4 +57,4 @@ npcs.witnesses(position, 25);                    // who sees it
 ## Debugging
 
 F3, group *People in the street*: numbers, time, task of the nearest person, *Panic here*. `dev/simulate.ts` counts who is in walls, on roads or stuck.
-Cost on the build server (shared with 25 others): 170-200 people in 0.45-0.65 ms per frame, `world` included.
+Cost on the build server (shared with 25 others): 350 people (preset high) in 0.5-1.3 ms per frame, `world` included.
