@@ -45,6 +45,9 @@ export function tableOf(spot: WorldSpot): string | null {
   return spot.tags?.find((t) => !PLAIN.has(t)) ?? (spot.pose === 'sit-tea' ? 'cafe' : null);
 }
 
+/** Doors, goods and people come before a place to sit. Only a chair at a table one stands right at is meant as much as the door of its café behind it. */
+export const offerPriority = (spot: WorldSpot, distance: number): number => (distance < 1 && tableOf(spot) ? 0 : -1);
+
 /** Seats without a back are reached from every side; into a bench nobody climbs from behind. */
 export function openAllRound(spot: WorldSpot): boolean {
   return spot.kind !== 'seat' || has(spot, 'edge') || has(spot, 'stool');

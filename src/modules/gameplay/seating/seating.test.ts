@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { EDGE_KINDS, EDGE_STRIDE, edgeSeats } from './edges.ts';
 import { chooseExit, findRim } from './exits.ts';
 import { seatMenu } from './menu.ts';
-import { inSeatFrame, offerOf, reachable, tableOf } from './offers.ts';
+import { inSeatFrame, offerOf, offerPriority, reachable, tableOf } from './offers.ts';
 import { Approach, SEAT_HEIGHT, type BodyPlace } from './path.ts';
 import { naps } from './sleep.ts';
 
@@ -20,6 +20,8 @@ describe('offers', () => {
     expect(tableOf(seat({ tags: ['chair', 'cafe', 'cinaralti'] }))).toBe('cinaralti');
     expect(tableOf(seat({ tags: ['stool', 'tea-house'] }))).toBe('tea-house');
     expect(tableOf(seat({ pose: 'sit-tea' }))).toBe('cafe');
+    // Right at the table the chair is meant, from further away the door of the café; a bench never comes before a door.
+    expect([offerPriority(seat({ tags: ['chair', 'cafe'] }), 0.9), offerPriority(seat({ tags: ['chair', 'cafe'] }), 1.3), offerPriority(seat({ tags: ['bench'] }), 0.5)]).toEqual([0, -1, -1]);
     expect(tableOf(seat({ tags: ['interior', 'tea-house'] }))).toBe('tea-house');
     expect(tableOf(seat({ tags: ['interior', 'home-balat'] }))).toBeNull();
   });

@@ -86,7 +86,7 @@ async function perform(names) {
     }
     if (!ok) failed++;
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${name.padEnd(9)} ${text}  (${((performance.now() - t) / 1000).toFixed(0)} s)`);
-    if (!ok && name === 'start') return false;
+    if (!ok && (name === 'start' || tab.isClosed() || /crashed/.test(text))) return false;
     if (performance.now() > deadline) {
       console.log('The time is over; the remaining steps were not played.');
       failed++;
@@ -99,11 +99,11 @@ async function perform(names) {
 try {
   let going = await perform(o.steps?.split(',') ?? []);
   const next = `${out}.next`;
-  for (let idle = performance.now(); going && performance.now() - idle < Number(o.stay) * 1000; await tab.waitForTimeout(500)) {
+  for (let idle = performance.now(); going && performance.now() - idle < Number(o.stay) * 1000; await new Promise((r) => setTimeout(r, 500))) {
     if (!existsSync(next)) continue;
     const names = readFileSync(next, 'utf8').trim().split(/[\s,]+/);
     rmSync(next);
-    console.log(`--- ${names.join(', ')}`);
+    console.log(`--- ${names.join(', ')}; so far ${[...complaints.keys()].map((c) => c.slice(0, 160)).join(' || ') || 'no error messages'}`);
     going = await perform(names);
     idle = performance.now();
   }

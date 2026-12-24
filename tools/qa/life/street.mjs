@@ -55,8 +55,6 @@ export const street = {
     await g.picture('simit-panel');
     await g.press('Enter');
     const bought = await g.purse();
-    await g.press('KeyE');
-    await g.press('Escape');
     await g.press('Escape');
     // Out of the backpack, as a player eats who was not hungry at the cart.
     await g.tap('inventory');
@@ -85,16 +83,16 @@ export const street = {
     const before = await g.purse();
     await g.press('Digit1');
     await g.press('Enter');
-    const words = await g.eval(() => document.querySelector('.shop.ui-panel')?.innerText.replace(/\s+/g, ' ').slice(0, 60) + ' … ' + (document.querySelector('.shop-blocked')?.textContent ?? 'no word about the money'));
+    const words = await g.eval(() => document.querySelector('.shop.ui-panel')?.innerText.replace(/\s+/g, ' ').slice(0, 60) + ' … ' + (document.querySelector('.shop-blocked')?.textContent ?? ''));
     const after = await g.purse();
     await g.press('Escape');
     await lira(g, 2500);
-    return [after.money === 5 && JSON.stringify(before.bag) === JSON.stringify(after.bag) && !/no word/.test(words), `${words}; ${(await g.said()).join(' | ')}`];
+    return [after.money === 5 && JSON.stringify(before.bag) === JSON.stringify(after.bag) && /yetm/.test(words), `${words}; ${(await g.said()).join(' | ')}`];
   },
   async gulls(g) {
     await g.go(QUAY, 20);
     await give(g, [['simit', 1]]);
-    await g.eval(() => window.owi.events.on('animal:fed', () => {}));
+    const had = (await g.purse()).bag.simit;
     const near = await g.run(25, () => [...window.owi.services.get('animals').all].filter((a) => a.species === 'gull' && Math.hypot(a.position.x - window.__qa.player.position.x, a.position.z - window.__qa.player.position.z) < 45).length);
     if (!near) return [false, `no gull within 45 m of the quay of Eminönü in 25 s`];
     await g.live(1);
@@ -114,7 +112,7 @@ export const street = {
     }
     await g.picture('gulls', { frames: 4 });
     const state = await g.eval(() => ({ simit: window.owi.services.get('inventory').count('simit'), near: [...window.owi.services.get('animals').all].filter((a) => a.species === 'gull' && Math.hypot(a.position.x - window.__qa.player.position.x, a.position.z - window.__qa.player.position.z) < 25).length }));
-    return [state.simit === 0 && /Mart/.test(button ?? ''), `"${button}", ${near} gulls around, ${state.near} close by afterwards; ${(await g.said()).join(' | ')}`];
+    return [state.simit === had - 1 && /Mart/.test(button ?? ''), `"${button}", simit ${had} -> ${state.simit}, ${near} gulls around, ${state.near} close by afterwards; ${(await g.said()).join(' | ')}`];
   },
   async tea(g) {
     let seat = null, where = '';

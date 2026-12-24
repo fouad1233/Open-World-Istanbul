@@ -19,7 +19,7 @@ export const rooms = {
     const at = await g.eval(async () => {
       const shops = window.owi.services.get('shops'), env = window.owi.services.get('environment');
       env.setTime(14);
-      const site = shops.nearest(window.__qa.player.position, 500, (s) => shops.types.get(s.type)?.interior && s.type !== 'hotel' && !/^[sa]/.test(s.id));
+      const site = shops.nearest(window.__qa.player.position, 500, (s) => shops.types.get(s.type)?.interior && shops.isOpen(s.type, 14) && s.type !== 'hotel' && !/^[sa]/.test(s.id));
       if (!site) return null;
       const [x, y, z] = site.position;
       await window.__life.stand([x - Math.sin(site.yaw) * 1.1, y, z - Math.cos(site.yaw) * 1.1], [x, y, z]);
