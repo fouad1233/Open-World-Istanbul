@@ -66,6 +66,10 @@ describe('specification', () => {
     expect(s.height).toBe(21);
     expect(s.wall).toBe(0xaabbcc);
     expect(buildingSpec(recordOf(tile.buildings, 0), cihangir, { floors: 4, facade: 'timber' })).toMatchObject({ floors: 4, style: 'timber' });
+    // No stone inn has five storeys.
+    const inns = { ...cihangir, facades: { ottoman: 1 } }, plot = { ...r, kind: 'yes' as const, width: 24, depth: 20, height: 0 };
+    expect(buildingSpec({ ...plot, levels: 5 }, inns).style).toBe('levantine');
+    expect(buildingSpec({ ...plot, levels: 2 }, inns).style).toBe('ottoman');
   });
 
   it('knows the neighbourhoods', () => {
