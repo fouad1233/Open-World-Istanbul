@@ -4,6 +4,7 @@
 flowchart LR
   A[shot.mjs] & B[other tools] --> D["devServer()<br/>find the one on port 5173 or start it"] --> V[Vite]
   A --> S["browserSlot()<br/>at most 3 browsers on this machine"]
+  A --> P["patiently()<br/>the work in its own process, a command waits 4 minutes at most"]
   A --> L["launchBrowser()<br/>Chromium with WebGPU, faster software driver if there is one"]
 ```
 

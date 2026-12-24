@@ -12,13 +12,18 @@
  *
  * `--draft` draws small and in low quality, about three times faster: use it while you work, the full picture at the end.
  * Waits for `window.__shot.done` or `window.__shot.error`. Prints the page's report as one line of JSON.
+ * A command never waits longer than four minutes: "NOT READY" means the picture is still being made, `--wait <name>` looks again.
  */
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { launchBrowser } from '../lib/browser.mjs';
 import { browserSlot, devServer, ROOT } from '../lib/dev-server.mjs';
+import { patiently } from '../lib/patience.mjs';
+
+await patiently(fileURLToPath(import.meta.url), process.argv.slice(2), 'npm run -s shot --');
 
 const { values: o, positionals } = parseArgs({
   allowPositionals: true,
@@ -27,7 +32,7 @@ const { values: o, positionals } = parseArgs({
     views: { type: 'string' }, lod: { type: 'string' }, night: { type: 'boolean' }, export: { type: 'string' }, seed: { type: 'string' },
     paint: { type: 'string' }, livery: { type: 'string' }, nodes: { type: 'string' }, zoom: { type: 'string' }, focus: { type: 'string' }, nohuman: { type: 'boolean' },
     at: { type: 'string' }, heading: { type: 'string' }, pitch: { type: 'string' }, height: { type: 'string' }, time: { type: 'string' }, weather: { type: 'string' },
-    only: { type: 'string' }, disable: { type: 'string' }, query: { type: 'string' }, webgl: { type: 'boolean' }, timeout: { type: 'string', default: '90' }, eval: { type: 'string' }, quiet: { type: 'boolean' },
+    only: { type: 'string' }, disable: { type: 'string' }, query: { type: 'string' }, webgl: { type: 'boolean' }, timeout: { type: 'string', default: '180' }, eval: { type: 'string' }, quiet: { type: 'boolean' },
     draft: { type: 'boolean' }, tour: { type: 'string' }, help: { type: 'boolean', short: 'h' },
   },
 });
@@ -35,7 +40,7 @@ const [mode, target] = positionals;
 if (o.help || !['model', 'game', 'page'].includes(mode)) {
   console.log('npm run -s shot -- model <file.ts> [--views front,back,right,left,top,bottom,front-right,front-left,back-right,back-left,eye-front,eye-side] [--lod 0|1|2] [--night] [--export name] [--zoom 2] [--focus x,y,z] [--nodes door:0:1:0] [-o out.png]\n'
     + 'npm run -s shot -- game --at <lat,lon> [--heading deg] [--pitch deg] [--height m] [--time h] [--weather id] [--only a,b] [--disable a,b] [--tour views.txt] [--eval js] [-o out.png]\n'
-    + 'npm run -s shot -- page <path> [-o out.png]\nCommon: --draft (small and fast, for work in progress) --size 1280x720 --timeout 90 --webgl');
+    + 'npm run -s shot -- page <path> [-o out.png]\nCommon: --draft (small and fast, for work in progress) --size 1280x720 --timeout 180 --webgl --wait <name of a run that was not ready>');
   process.exit(o.help ? 0 : 1);
 }
 

@@ -121,7 +121,7 @@ After every change: `landmark lint <id>`. It checks fields and words against the
 | `floodlight` | colour of the floodlights at night, or `false`. Historic kinds are lit warm white by themselves |
 | `about` | two sentences a guide in Istanbul would say. Turkish first, natural, not translated |
 | `prop`, `vehicle`, `shop`, `interior` | ids: `src/kit/props/*/README.md`, `ls src/content/vehicles`, `ls src/content/shops`, `ls src/content/interiors`. What does not exist is skipped; `lint` names it |
-| `archetype` | `ls src/content/characters`; while that folder is still empty use these ids: `local-man local-woman elder-man elder-woman student child tourist office-worker worker shopkeeper waiter cook baker tea-seller simit-seller fisherman fishmonger musician police` |
+| `archetype` | `ls src/content/characters`, or one of these ids, which are being made: `local-man local-woman elder-man elder-woman student child tourist office-worker worker shopkeeper waiter cook baker tea-seller simit-seller fisherman fishmonger musician police` |
 | `activity` | what they do: `idle sit sit-tea sit-eat talk listen phone selfie fish sell sweep lean play-saz dance clap pray pet`; all: `src/kit/person/motion/clips/README.md` |
 | `places` | `shop`, `food` and `cafe` need `shop`. `at` is the door, on the wall of the house, `headingDeg` looks out into the street |
 | `row` | goes on to the right of the prop as seen from its own front: with `headingDeg` 180 to the west |
@@ -203,7 +203,7 @@ npm run -s shot -- game --tour <scratch>/views.txt --draft -o <scratch>/city.png
 `views.txt` has one line per picture, `name at=lat,lon heading=60 pitch=8 height=1.7 time=22` (`time` is the hour: 22 is night; `--time 22` does the same for a single picture). Add `--only jobs,render,environment,lights,world,terrain,streets,buildings,water,models,landmarks --timeout 400` to load
 only what a landmark needs: much faster, but without your props, people and vehicles. Warnings in the output about your models are yours to fix.
 
-`shot` waits for one of a few browsers that everybody shares (a picture of the game: 2 to 20 minutes, give the command a long timeout; `No free browser slot` means try again later), so go there with a model whose form is right. Compare every picture with a photograph taken from the same side, in this order: proportion, silhouette, rhythm
+`shot` waits for one of a few browsers that everybody shares. The command comes back after four minutes at the latest: `NOT READY ... --wait shot-1234` means that the picture is still being made; run the printed line again. A picture needs a minute or two, so go there with a model whose form is right. Compare every picture with a photograph taken from the same side, in this order: proportion, silhouette, rhythm
 of windows and arches, colour, dirt. From the street look at: does it stand on the ground on all sides? Is a grey box left inside? Is there a gap to the neighbour? At night: does it glow?
 
 ## 7. Budgets

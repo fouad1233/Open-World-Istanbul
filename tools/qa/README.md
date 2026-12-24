@@ -2,6 +2,7 @@
 
 ```mermaid
 flowchart LR
+  play[play.mjs<br/>plays with real keys: start, walk, drive, cheat, map] --> said[ok or FAIL per step]
   shot[shot.mjs] --> model[model: one model] & game[game: a place in the game] & page[page: any page] --> png[(PNG + JSON)]
   type[typecheck.mjs<br/>one compiler run serves everybody] --> own[errors of the given path only]
   check[check.mjs] --> rules[README + diagram, borders, manifest ↔ code, file length]
@@ -17,6 +18,8 @@ npm run -s shot -- game --eval "owi.services.get('player').health"
 npm run -s typecheck -- src/modules/engine/sky
 npm run -s check -- src/modules/engine/sky
 ```
+
+`shot` and `play` never keep a command waiting for more than four minutes. `NOT READY ... --wait shot-1234` means: the picture is still being made and keeps its place in the queue; do something else, then run the printed command.
 
 A picture of the complete game costs about a minute on a software renderer. `--only jobs,render,environment,lights,world,terrain,streets,buildings` (plus what you test) and `--draft` make it five times cheaper.
 

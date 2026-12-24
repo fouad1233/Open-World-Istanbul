@@ -105,7 +105,7 @@ export async function browserSlot(kind = 'heavy', limit = Number(process.env.OWI
           if (age(dir) > 60000 && age(dir) < Infinity) rmSync(dir, { recursive: true, force: true });
         }
       }
-      if (Date.now() - started > 600000) throw new Error('No free browser slot after 10 minutes');
+      if (Date.now() - started > 3600000) throw new Error('No free browser slot after an hour');
       await sleep(300 + Math.random() * 300);
     }
   } finally {

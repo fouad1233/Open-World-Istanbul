@@ -15,6 +15,7 @@
     "test": "vitest run",
     "atlas": "node --no-warnings tools/atlas/cli.mjs",
     "shot": "node tools/qa/shot.mjs",
+    "play": "node tools/qa/play.mjs",
     "check": "node tools/qa/check.mjs"
   },
   "dependencies": {
