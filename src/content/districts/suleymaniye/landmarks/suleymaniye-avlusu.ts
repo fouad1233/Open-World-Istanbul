@@ -26,8 +26,14 @@ const RUNS: readonly Run[] = [
 /** Gates: place, height of the threshold, direction they look to. */
 const GATES = [[-40, -117, -0.6, 0], [0, -117, -0.6, 0], [2.85, 100.4, -1.1, Math.PI]] as const;
 
+/** Paving at the foot of the mosque and from the gates: [width, depth, x, z]. It stands just over the blades of the lawn. */
+const PAVING = [
+  [82, 15, 0, -91.8], [11.5, 125, -39.5, -22], [11.5, 125, 39.5, -22], [90, 9, 0, 37.5],
+  [7, 18, 0, -108], [5, 18, -40, -108], [21, 5, 55.5, -54.5], [21, 5, 55.5, 20],
+] as const;
+
 /**
- * Outer court of the Süleymaniye: grilled walls, three gates and the great terrace wall over Mimar Sinan Caddesi.
+ * Outer court of the Süleymaniye: grilled walls, three gates, paving and the great terrace wall over Mimar Sinan Caddesi.
  * Same origin and heading as the mosque: middle of the prayer hall, y = 0 on the terrace, +X = Golden Horn.
  */
 export default {
@@ -36,6 +42,7 @@ export default {
     for (const run of RUNS) wall(b, parts, run);
     for (const [x, z, y, ry] of GATES) b.at({ x, y, z, ry }, () => gate(b, { w: 4.2, h: 4.4 }));
     terrace(b, parts);
+    paving(b);
     parts.flush(b);
   },
 } satisfies LandmarkBuilder;
@@ -49,6 +56,11 @@ function wall(b: ModelBuilderApi, parts: Parts, { from: [x0, z0], to: [x1, z1], 
     courtyardWall(b, { length, h, thickness: 0.8, windows: Math.round(length / 4.2) }, parts);
     b.mat('ashlar-rough', '#b9ad94').box(length + 0.8, 3.4, 1.1, { y: -3.4, z: 0.4, skip: 'b' });
   });
+}
+
+function paving(b: ModelBuilderApi): void {
+  b.mat('plaza-stone');
+  for (const [w, d, x, z] of PAVING) b.box(w, 0.14, d, { x, z, skip: 'b' });
 }
 
 /** Retaining wall with blind arches; behind every second one is a workshop. On top a paved walk with the view. */
