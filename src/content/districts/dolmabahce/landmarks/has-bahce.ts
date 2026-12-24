@@ -5,7 +5,7 @@ import { basinFountain, crystalLamp, parterre, swan } from '@kit/palace/index.ts
 export default {
   build(b) {
     basinFountain(b, { r: 5.2, tiers: 3, swans: 8 });
-    if (b.lod === 2) return;
+    if (b.lod === 2) return void b.mat('marble').cone(1.6, 4.8, { segments: 5 });
     // Clipped hedges in the four corners, flowers in the colours of the season.
     const beds: ReadonlyArray<readonly [number, number, string[]]> = [[25, -22, ['#c8324a', '#f1e9d8']], [-25, -22, ['#e8b23a', '#c8324a']], [25, 22, ['#8a4fa3', '#f1e9d8']], [-25, 22, ['#e86a8a', '#e8b23a']]];
     for (const [x, z, flowers] of beds) b.at(x, 0, z, () => parterre(b, { w: 16, d: 11, flowers }));
