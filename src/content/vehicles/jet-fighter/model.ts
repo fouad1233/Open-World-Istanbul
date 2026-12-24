@@ -40,13 +40,13 @@ export function jetFighter(b: ModelBuilderApi, o: JetLook): void {
       { broad: true, paint: lower, outline: [[-7.45, 1.74], [-5.6, 1.72], [-3.5, 1.62], [-1.6, 1.66], [0.6, 1.56], [3, 1.62], [5, 1.72], [5, 0, 'bottom'], [-7.45, 0, 'bottom']] },
       { paint: shade, outline: [[-1.3, 0, 'top'], [-1.2, 0.5, 'top'], [-0.4, 2.3], [0.9, 2.2], [1.7, 0.6, 'top'], [2.2, 0, 'top']] },
       ringZone(BODY, -7.59, -6.5, ink), { outline: [[-6.5, 0, 'top'], [-6.4, 0.22, 'top'], [-4.9, 0.36, 'top'], [-4.9, 0, 'top']], paint: ink },
-      belt([[-6.3, 1.94], [-2.75, 2.02]], [[-6.3, 2.0], [-2.75, 2.16]], mark), ringZone(BODY, 5.1, 5.96, 'steel#6f6a65'),
+      belt([[-6.3, 1.94], [-3.8, 2.0]], [[-6.3, 2.0], [-3.7, 2.12]], mark), ringZone(BODY, 5.1, 5.96, 'steel#6f6a65'),
     ],
   });
   cockpit(b, ink);
   bothSides((side, n) => {
     const name = side > 0 ? 'right' : 'left';
-    b.at(side * 0.98, 1.9, 0, (c) => onSide(c, side, (d) => intake(d, upper, ink)));
+    b.at(side * 1.12, 1.9, 0, (c) => onSide(c, side, (d) => intake(d, upper, ink)));
     wing(b, DELTA, {
       paint: upper, flaps: [{ name: `flap.${n}`, span: [0.55, 1.95], hinge: 0.87 }, { name: `aileron.${n}`, span: [2.0, 3.45], hinge: 0.78 }],
       zones: [{ span: [0, 9], paint: lower, face: 'bottom' }, { span: [3.05, 9], paint: mark, face: 'top' }, ...(b.lod < 2 ? [{ span: [1.4, 2.3] as Vec2, chord: [0.2, 0.62] as Vec2, paint: shade, face: 'top' as const }, { span: [2.93, 3.0] as Vec2, paint: ink, face: 'top' as const }] : [])], seams: [0.72, 2.4],
@@ -63,7 +63,7 @@ export function jetFighter(b: ModelBuilderApi, o: JetLook): void {
     skinText(b, finPlace(FIN, side, 0.62, 0.44), o.number, 0.5, { paint: ink, weight: 0.2 });
     emblem(b, finPlace(FIN, side, 1.62, 0.36), 'tulip', 0.62, mark === 'paint' ? 'metal-painted#f1efe8' : mark);
     emblem(b, flankPlace(BODY, side, -5.75, 2.02), 'gull', 0.34, 'metal-painted#f1efe8');
-    skinText(b, flankPlace(BODY, side, -3.9, 1.74), 'BORA', 0.16, { paint: ink, weight: 0.2, slant: 0.2 });
+    skinText(b, flankPlace(BODY, side, -4.3, 1.74), 'BORA', 0.16, { paint: ink, weight: 0.2, slant: 0.2 });
   });
   wing(b, FIN, { paint: upper, flaps: [{ name: 'rudder', span: [0.5, 1.98], hinge: 0.8 }], zones: [{ span: [1.3, 9], chord: [0, 1], paint: mark }, { span: [1.2, 1.26], paint: ink }] });
   if (b.lod < 2) foldingGear(b, { name: 'gear.nose', top: [0, 1.5, -3.05], wheels: [WHEELS[0]!], r: 0.062, door: { paint: lower, w: 0.3, h: 0.5 } });
@@ -109,7 +109,7 @@ function engine(b: ModelBuilderApi): void {
 
 function cockpit(b: ModelBuilderApi, ink: Paint): void {
   cockpitTub(b, { z: [-4.9, -2.15], half: [0.33, 0.37], y: [1.76, 2.62], paint: 'metal-painted#474e53' });
-  const shell = (c: ModelBuilderApi): void => canopy(c, GLASS, { sill: [2.52, 2.84], bows: [-4.55], frame: ink, glass: 'glass#5a5236' });
+  const shell = (c: ModelBuilderApi): void => canopy(c, GLASS, { sill: [2.38, 2.66], bows: [-4.55], frame: ink, glass: 'glass#5a5236' });
   if (b.detail) hinged(b, 'canopy', [0, 2.84, -1.45], 'x', [1, 0, 0], shell);
   else return shell(b);
   ejectionSeat(b, SEAT);

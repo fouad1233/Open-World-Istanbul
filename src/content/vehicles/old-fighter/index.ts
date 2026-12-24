@@ -5,7 +5,7 @@ import manifest from './vehicle.json' with { type: 'json' };
 
 /** `gumus` bare metal, `yesil` as it left the depot: olive with patches. Spinner, bands and rudder take the primary paint. */
 const LIVERIES: Readonly<Record<string, OldFighterLook>> = {
-  gumus: { metal: 'steel#c4c9cc', panels: ['steel#d8dcde', 'steel#a9afb3'], trim: 'paint', number: '46', name: 'YILDIZ' },
+  gumus: { metal: 'chrome#b4babe', panels: ['chrome#ccd1d4', 'chrome#9ba1a6'], trim: 'paint', number: '46', name: 'YILDIZ' },
   yesil: { metal: 'metal-painted#5c6147', panels: ['metal-painted#656a4e', 'metal-painted#4f553e'], trim: 'paint', number: '19', name: 'KESKİN' },
 };
 

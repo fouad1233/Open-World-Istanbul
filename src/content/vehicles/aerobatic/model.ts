@@ -48,7 +48,7 @@ export function aerobatic(b: ModelBuilderApi, o: { base: Paint; ray: Paint; acce
       zones: [ringZone(BODY, -2.54, -1.62, ray, 0.4), slash(-1.38, 0.1, accent, 0.4), slash(1.35, 0.32, ray), slash(1.82, 0.26, ray), slash(2.22, 0.2, ray), belt([[-1.1, 0.98], [1.7, 1.05]], [[-1.0, 1.02], [1.8, 1.08]], accent)],
     });
     cockpitTub(c, { z: [-0.46, 1.55], half: [0.28, 0.17], y: [0.86, 1.52], paint: 'metal-painted#3c4145' });
-    canopy(c, GLASS, { sill: [1.62, 1.56], bows: [-0.18], frame: accent });
+    canopy(c, GLASS, { sill: [1.46, 1.4], bows: [-0.18], frame: accent });
     aircraftSeat(c, [0, 1.12, 0.78], { kind: 'chair', paint: 'fabric#1f2226', legs: 0.22 });
     stick(c, 'stick', [0, 0.82, 0.36], 0.46);
     c.at(0, 1.3, 0.12, (d) => instrumentPanel(d, { w: 0.46, h: 0.26, pilot: 0, style: 'glass', hood: 0.1 }));

@@ -117,7 +117,7 @@ function scoopMouth(b: ModelBuilderApi): void {
 
 function cockpit(b: ModelBuilderApi, ink: Paint, metal: Paint): void {
   cockpitTub(b, { z: [-0.6, 1.55], half: [0.33, 0.27], y: [1.72, 2.72], paint: 'metal-painted#5f6f55' });
-  canopy(b, GLASS, { sill: [2.76, 2.82], bows: [-0.28], frame: metal, width: 0.035 });
+  canopy(b, GLASS, { sill: [2.62, 2.6], bows: [-0.28], frame: metal, width: 0.035 });
   if (!b.detail) return;
   aircraftSeat(b, [0, 2.18, 0.72], { kind: 'bucket', paint: 'leather#5b3a29', legs: 0.3 });
   // Head armour behind the seat.
