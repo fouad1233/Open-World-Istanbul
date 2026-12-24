@@ -24,6 +24,7 @@ flowchart LR
 | `inbox.ts`, `senders.ts` | conversations; who writes by himself and when |
 | `cab.ts` | the taxi ride from the call to the tip |
 | `bring.ts` | looks for a lane 95 to 300 m away, lets a vehicle drive to the player, helps when it is stuck, sends it away |
+| `cab.city.test.ts` | the ride on the real map with the real traffic and physics, 25 s |
 | `errands.ts` | courier with food, cars around the corner, repairs, mum |
 | `rumours.ts` | codes the player has heard of |
 | `wallpaper.ts`, `icons.ts` | skyline in the light of the hour, signs |
