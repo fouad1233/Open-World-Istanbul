@@ -58,7 +58,6 @@ function engine(b: ModelBuilderApi): void {
   pod(b, [{ at: -0.21, y: 0.3, w: 0.19, h: 0.18, n: 3 }, { at: -0.1, y: 0.32, w: 0.24, h: 0.27, n: 2.6 }, { at: 0.08, y: 0.32, w: 0.24, h: 0.25, n: 2.6 }, { at: 0.26, y: 0.33, w: 0.16, h: 0.17, n: 3 }], { segments: 14 });
   cylinder(b, -0.42);
   cylinder(b, 0.42);
-  if (b.lod === 2) return;
   b.mirrorX((c) => c.mat('chrome').ao(1).at({ x: 0.12, y: 0.31, z: -0.02, rz: -Math.PI / 2 }, (d) => d.lathe([[0.11, 0], [0.105, 0.025], [0.075, 0.04], [0.03, 0.045], [0, 0.045]], { segments: near ? 22 : 8, caps: false })));
   // Round air cleaner on the right.
   b.mat('chrome').ao(1).at({ x: 0.115, y: 0.565, z: -0.02, rz: -Math.PI / 2 }, (c) => c.lathe([[0.095, 0], [0.095, 0.055], [0.07, 0.075], [0, 0.082]], { segments: near ? 24 : 8, caps: false }));

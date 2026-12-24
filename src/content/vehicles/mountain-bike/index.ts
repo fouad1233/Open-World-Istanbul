@@ -85,5 +85,5 @@ function draw(b: ModelBuilderApi): void {
 
 export default bikeDef(manifest, FRAME, {
   mass: 92, power: 0.35, speed: 36, sound: { engine: 'none', horn: 'none' }, seat: [0.955, 0.27], build: draw,
-  physics: { grip: 0.95, drift: 0.35, suspension: { hz: 2.4, damping: 0.55, travel: 0.1 } },
+  physics: { grip: 1.35, brakeForce: 1400, centreOfMass: [0, 0.55, 0.08], drift: 0.35, suspension: { hz: 2.4, damping: 0.55, travel: 0.1 } },
 });

@@ -96,6 +96,6 @@ function draw(b: ModelBuilderApi): void {
 }
 
 export default bikeDef(manifest, FRAME, {
-  mass: 93, power: 0.5, speed: 25, sound: { engine: 'electric', horn: 'none' }, seat: [0.176, 0.05], pose: 'stand', build: draw,
-  physics: { grip: 0.8, centreOfMass: [0, 0.6, 0.02], suspension: { hz: 3, damping: 0.55, travel: 0.04 } },
+  mass: 93, power: 1.1, speed: 25, sound: { engine: 'electric', horn: 'none' }, seat: [0.176, 0.05], pose: 'stand', build: draw,
+  physics: { grip: 1.25, brakeForce: 1300, centreOfMass: [0, 0.4, 0.02], suspension: { hz: 3, damping: 0.55, travel: 0.04 } },
 });
