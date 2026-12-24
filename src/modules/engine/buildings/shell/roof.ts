@@ -53,9 +53,12 @@ function speedsOf(ring: Ring, gabled: boolean): number[] {
   return moving < 2 || (n === 4 && moving === 2 && speed[0] !== speed[2]) ? speed.map(() => 1) : speed;
 }
 
-function pitched(s: Soup, plan: BuildingPlan, near: boolean): void {
+/** Metres a roof may reach beyond the outline and its eaves. More happens where a gable meets an almost straight neighbour: the corner between them runs off over the city. */
+const RUNAWAY = 2.5;
+
+function pitched(s: Soup, plan: BuildingPlan, near: boolean, gables = plan.spec.roof.kind !== 'hipped'): void {
   const { spec, rings, eaves } = plan, { pitch, mat, color } = spec.roof, slant = Math.hypot(1, pitch);
-  const speeds = rings.map((r) => speedsOf(r, spec.roof.kind !== 'hipped'));
+  const speeds = rings.map((r) => (gables || spec.roof.kind === 'hipped' ? speedsOf(r, gables) : r.x.map(() => 1)));
   // Bay windows that reach the roof need a wider overhang.
   let out = spec.roof.eaves;
   if (plan.plates.some((p) => p.top)) out = Math.max(out, spec.projectionDepth + 0.15);
@@ -66,17 +69,26 @@ function pitched(s: Soup, plan: BuildingPlan, near: boolean): void {
     const j = (i + 1) % r.x.length, dx = r.x[j] - x, dz = r.z[j] - r.z[i], l = Math.hypot(dx, dz) || 1;
     return [dx / l, dz / l] as const;
   }));
-  const gable = shade(spec.wall, 0.97);
-  const tops = sweepRoof(fronts, from, Math.min(14, 4.4 / pitch), (edge, speed, t0, ax, az, bx, bz, t1, cx, cz, dx, dz) => {
+  const gable = shade(spec.wall, 0.97), faces: Array<Parameters<Parameters<typeof sweepRoof>[3]>> = [];
+  const tops = sweepRoof(fronts, from, Math.min(14, 4.4 / pitch), (...face) => void faces.push(face));
+  const far = out + RUNAWAY, x0 = Math.min(...rings[0].x) - far, x1 = Math.max(...rings[0].x) + far, z0 = Math.min(...rings[0].z) - far, z1 = Math.max(...rings[0].z) + far;
+  const beyond = (x: number, z: number): boolean => !(x > x0 && x < x1 && z > z0 && z < z1);
+  if (faces.some(([, , , ax, az, bx, bz, , cx, cz, dx, dz]) => beyond(ax, az) || beyond(bx, bz) || beyond(cx, cz) || beyond(dx, dz))) {
+    // Without gables all corners move inwards; if even that fails the house gets a flat lid.
+    if (gables) return pitched(s, plan, near, false);
+    s.paint(mat, color);
+    return lid(s, rings, eaves);
+  }
+  for (const [edge, speed, t0, ax, az, bx, bz, t1, cx, cz, dx, dz] of faces) {
     const [ux, uz] = dirs[Math.floor(edge / 1000)][edge % 1000], y0 = eaves + t0 * pitch, y1 = eaves + t1 * pitch, peak = Math.hypot(dx - cx, dz - cz) < 0.02, upright = speed === 0;
-    if (Math.hypot(bx - ax, bz - az) < 0.02 && peak) return;
+    if (Math.hypot(bx - ax, bz - az) < 0.02 && peak) continue;
     s.paint(upright ? 'plaster' : mat, upright ? gable : color);
     const nx = upright ? -uz : -uz * (pitch / slant), ny = upright ? 0 : 1 / slant, nz = upright ? ux : ux * (pitch / slant);
     const u = (x: number, z: number): number => x * ux + z * uz, v0 = upright ? y0 : t0 * slant, v1 = upright ? y1 : t1 * slant;
     const a = s.vertex(ax, y0, az, nx, ny, nz, u(ax, az), v0), b = s.vertex(bx, y0, bz, nx, ny, nz, u(bx, bz), v0), d = s.vertex(dx, y1, dz, nx, ny, nz, u(dx, dz), v1);
     s.tri(a, b, d);
     if (!peak) s.tri(a, d, s.vertex(cx, y1, cz, nx, ny, nz, u(cx, cz), v1));
-  });
+  }
   s.paint('roof-felt', 0x8f8b84);
   for (const t of tops) lid(s, [t], eaves + Math.min(14, 4.4 / pitch) * pitch);
   if (!near || !ok) return;
