@@ -85,7 +85,7 @@ function speakers(b: ModelBuilderApi): void {
 
 const spec: CarSpec = {
   shape,
-  panels: { bootSill: 0.71, bootWidth: 0.6, pillars: [0.07, 0.14], glassBand: [0.05, 0.9], glassEnd: [1.2, 0.88], trim: '#3a2150', doorLean: -0.13 },
+  panels: { bootSill: 0.72, bootWidth: 0.6, pillars: [0.07, 0.14], glassBand: [0.05, 0.9], glassEnd: [1.2, 0.88], trim: '#3a2150', doorLean: -0.13 },
   wheels: { rim: 'steel', rimSize: 0.735, color: '#c6c9c8', lip: 'chrome' },
   head: [{ shape: [[0.375, 0.525], [0.375, 0.667], [0.79, 0.667], [0.79, 0.525]], round: 0.012, look: 'reflector', count: 2, indicator: 0.2, bowl: 'dark', frame: 'black', depth: 0.05 }],
   tail: [{ shape: [[0.4, 0.52], [0.4, 0.677], [0.79, 0.677], [0.79, 0.52]], round: 0.012, look: 'slats', count: 2, indicator: 0.2, reverse: 0.14, frame: 'black' }],
