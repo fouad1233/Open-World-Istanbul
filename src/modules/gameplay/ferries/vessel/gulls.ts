@@ -2,7 +2,9 @@ import type { GameContext, ModelBuilderApi, ModelInstance, Point3, Vec3 } from '
 import { buildModel } from '@kit/model/index.ts';
 import type { Vessel } from './vessel.ts';
 
-const FLOCK = 9;
+const FLOCK = 14;
+/** A little larger than life, or nobody sees them against the houses. */
+const SIZE = 1.25;
 
 export function gull(b: ModelBuilderApi): void {
   b.mat('plaster', '#f3f2ee').loft([{ z: -0.24, w: 0.03, h: 0.03 }, { z: -0.17, w: 0.09, h: 0.09 }, { z: 0, w: 0.13, h: 0.12 }, { z: 0.2, w: 0.08, h: 0.05 }, { z: 0.32, w: 0.12, h: 0.012 }].map((s) => ({ z: s.z, outline: ring(s.w / 2, s.h / 2) })), { smooth: true, capStart: true, capEnd: true });
@@ -21,7 +23,7 @@ export function gull(b: ModelBuilderApi): void {
 }
 const ring = (w: number, h: number): Array<[number, number]> => Array.from({ length: 8 }, (_, i) => [Math.cos((i / 8) * Math.PI * 2) * w, Math.sin((i / 8) * Math.PI * 2) * h]);
 
-interface Bird { m: ModelInstance; phase: number; side: number; back: number; up: number }
+interface Bird { m: ModelInstance; phase: number; side: number; back: number; up: number; out: number }
 
 /** Gulls that hang in the wind beside the ship and wait for a piece of simit. */
 export class Gulls {
@@ -41,13 +43,15 @@ export class Gulls {
     if (this.#near < 0.02 || !models || !render) return void this.#clear();
     if (!this.#birds.length) for (let i = 0; i < FLOCK; i++) {
       const m = models.instantiate('ferries/gull', () => buildModel((b) => gull(b as ModelBuilderApi), { lod: 0 }));
+      m.root.scale.setScalar(SIZE);
       render.scene.add(m.root);
-      this.#birds.push({ m, phase: i * 2.4, side: i % 2 ? 1 : -1, back: -8 + i * 4.2, up: 4.5 + (i * 1.7) % 4 });
+      // From amidships to well behind the stern, at the height of the people on the upper deck and above.
+      this.#birds.push({ m, phase: i * 2.4, side: i % 2 ? 1 : -1, back: -0.05 + i * 0.063, up: 5.4 + (i * 1.7) % 4.6, out: (i * 2.7) % 5 });
     }
     if (!ship) return;
-    const t = time.elapsed, half = ship.sailor.beam / 2, sense = Math.sign(-ship.voyage.velocity.x * Math.sin(ship.yaw) - ship.voyage.velocity.z * Math.cos(ship.yaw)) || 1;
+    const t = time.elapsed, half = ship.sailor.beam / 2, { length } = ship.sailor, sense = Math.sign(-ship.voyage.velocity.x * Math.sin(ship.yaw) - ship.voyage.velocity.z * Math.cos(ship.yaw)) || 1;
     for (const b of this.#birds) {
-      const away = (1 - this.#near) * 60, x = b.side * (half + 2.2 + Math.sin(t * 0.31 + b.phase) * 1.8 + away), y = b.up + Math.sin(t * 0.53 + b.phase * 2) * 1.2 + away * 0.3, z = b.back + Math.sin(t * 0.23 + b.phase) * 6;
+      const away = (1 - this.#near) * 60, x = b.side * ((b.back > 0.5 ? 0 : half) + 2 + b.out + Math.sin(t * 0.31 + b.phase) * 1.8 + away), y = b.up + Math.sin(t * 0.53 + b.phase * 2) * 1.2 + away * 0.3, z = b.back * length + Math.sin(t * 0.23 + b.phase) * 4;
       ship.toWorld(x, y, z * sense, this.#at);
       const flap = Math.sin(t * 7 + b.phase) * Math.max(0.12, Math.sin(t * 0.6 + b.phase * 3)) * 0.65, r = b.m.root;
       r.position.set(this.#at.x, this.#at.y, this.#at.z);
