@@ -28,7 +28,7 @@ flowchart TB
 - The person's line holds place, yaw, size, colours (`palettes` row) and **two rows of matrices with a share between them**.
 - In the crowd these rows come from clips baked by workers, 8 to 24 a second. The nearest people have a skeleton of their own: one row in a small float
   texture, written every frame. Same shader, same moment of the same movement, so nobody sees the change (`promote`, `demote`).
-- Levels: 6500 triangles up to 9 m, 1500 up to 32 m, 300 up to 260 m (`REACH` in `picture.ts`). For a quarter of a second both levels share the pixels in a dither pattern.
+- Levels: 6500 triangles up to 10 m, 1500 up to 36 m, 300 up to 260 m (`REACH` in `picture.ts`). For a quarter of a second both levels share the pixels in a dither pattern.
 - Until body and movement are there a person is **not drawn**, then fades in. There is never a T-pose.
 
 ## For those who use handles

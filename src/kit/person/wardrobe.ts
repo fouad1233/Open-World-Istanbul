@@ -75,8 +75,8 @@ export function citizen(rng: LookRng, wish: Wish = {}): CharacterLook {
 function man(rng: LookRng, look: CharacterLook, cold: number): CharacterLook {
   const { age } = look, warm = 1 - cold;
   look.hair.style = age === 'child' ? some<HairStyle>(rng, [['short', 6], ['buzz', 2], ['curly', 1]])
-    : age === 'elder' ? some<HairStyle>(rng, [['bald-ring', 4], ['short', 4], ['none', 1], ['buzz', 1]])
-    : age === 'adult' ? some<HairStyle>(rng, [['short', 7], ['buzz', 2], ['bald-ring', 2], ['none', 1]]) : some<HairStyle>(rng, [['short', 8], ['curly', 2], ['buzz', 2]]);
+    : age === 'elder' ? some<HairStyle>(rng, [['bald-ring', 3], ['short', 7], ['none', 0.6], ['buzz', 0.6]])
+    : age === 'adult' ? some<HairStyle>(rng, [['short', 10], ['buzz', 1.4], ['bald-ring', 1.2], ['none', 0.5]]) : some<HairStyle>(rng, [['short', 9], ['curly', 2], ['buzz', 1]]);
   if (age !== 'child') look.beard = some(rng, age === 'elder' ? [['none', 4], ['moustache', 5], ['full', 2]] as const : age === 'adult' ? [['none', 3], ['stubble', 4], ['full', 3], ['moustache', 2]] as const : [['none', 3], ['stubble', 5], ['full', 3]] as const);
   look.top.style = age === 'child' ? some<TopStyle>(rng, [['tshirt', 4 * warm + 1], ['jersey', 2], ['hoodie', 3 * cold + 0.5], ['jacket', 3 * cold]])
     : age === 'young' ? some<TopStyle>(rng, [['tshirt', 7 * warm], ['hoodie', 4 * cold + 0.6], ['jacket', 6 * cold], ['shirt', 2], ['sweater', 2 * cold], ['jersey', 0.5], ['coat', 1.5 * cold]])

@@ -7,7 +7,7 @@ import type { Room, Tables } from './tables.ts';
 import { ViewCone } from './view-cone.ts';
 
 /** Metres at which bodies change: 6500 -> 1500 -> 300 triangles, the end, and the last shadow with 1500. */
-export const REACH = { near: 9, middle: 32, end: 260, shadow: 12, shadowEnd: 75 };
+export const REACH = { near: 10, middle: 36, end: 260, shadow: 12, shadowEnd: 75 };
 
 /** A list of pieces to draw: three numbers each. */
 class Pieces {
