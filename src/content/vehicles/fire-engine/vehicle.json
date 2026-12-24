@@ -1,0 +1,16 @@
+{
+  "id": "fire-engine",
+  "make": "Demirhan",
+  "model": "Merdiven 23",
+  "kind": "car",
+  "class": "emergency",
+  "description": {
+    "tr": "İtfaiyenin kırmızı merdivenlisi. Yangına da koşar, çatıda mahsur kalan kediye de.",
+    "en": "The red ladder lorry of the fire brigade. It comes running for a fire and just as fast for a cat stuck on a roof."
+  },
+  "price": 0,
+  "traffic": 0.03,
+  "colors": ["#c5141b"],
+  "dimensions": { "length": 10.15, "width": 2.5, "height": 3.5 },
+  "tags": ["fire", "heavy"]
+}
