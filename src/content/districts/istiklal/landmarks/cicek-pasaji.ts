@@ -30,7 +30,7 @@ export default {
         storeys: [
           { h: 6.9, shops: ['ŞEKERCİ LEYLAK', '', 'İNCİ KÖŞE', 'PLAKÇI NEDİM'], span: 2, rustic: true, mezzanine: { window: { w: 1.2, h: 1.5, trim: 'board', trimColor: STONE, bars: 'casement' }, sill: 4.5 } },
           { h: 4, window: rich, sill: 0.45, balcony: 'each' },
-          { h: 3.8, window: { ...rich, h: 2.3, shape: 'segmental', trim: 'pediment' }, sill: 0.6, balcony: [0, 3, 6], garlands: true },
+          { h: 3.8, window: { ...rich, h: 2.3, shape: 'segmental', trim: 'pediment' }, sill: 0.6, balcony: [0, 3, 6] },
           { h: 3.4, window: { ...rich, h: 2, shape: 'rect', trim: 'hood' }, sill: 0.65 },
         ],
         order: { from: 1, to: 4, fluted: true }, gate: { axis: 3, w: 2.9, h: 5.9 }, cornice: { h: 0.95, out: 0.85 }, mansard: 2.6,
@@ -137,7 +137,7 @@ function tables(b: ModelBuilderApi): void {
   const spots: Array<{ x: number; z: number; ry: number }> = [];
   for (let z = -12.2; z < 3; z += 2.5) spots.push({ x: -3.95, z, ry: 0 }, { x: -0.05, z, ry: 0 });
   for (let x = 4.4; x < 13; x += 2.5) spots.push({ x, z: 7.35, ry: Math.PI / 2 }, { x, z: 10.85, ry: Math.PI / 2 });
-  for (const a of [2.4, 3.9, 5.5]) spots.push({ x: -2.3 + 3.7 * Math.sin(a), z: 9.1 + 3.7 * Math.cos(a), ry: a });
+  for (const a of [2.4, 3.9]) spots.push({ x: -2.3 + 3.7 * Math.sin(a), z: 9.1 + 3.7 * Math.cos(a), ry: a });
   b.instances(spots, (c) => {
     c.mat('fabric', '#f3efe6').box(0.86, 0.3, 0.86, { y: 0.46, bevel: 0.02 }).mat('wood-dark', '#4b2f22').box(0.1, 0.46, 0.1).box(0.6, 0.05, 0.6);
     c.mat('glass').cylinder(0.035, 0.13, { x: 0.2, y: 0.76, z: 0.15, segments: 6 }).cylinder(0.035, 0.13, { x: -0.2, y: 0.76, z: -0.15, segments: 6 }).cylinder(0.04, 0.28, { x: 0.05, y: 0.76, segments: 6 });
