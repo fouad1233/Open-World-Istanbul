@@ -9,6 +9,8 @@ import { vehiclesOn } from './demand.ts';
 const FAR = 380, CLOSE = 170, SEAM = 70;
 /** Closer than this nobody appears even behind the player's back. */
 const BACK = 55;
+/** Long roads are looked at in pieces: the middle of a bridge may be a kilometre from the player who stands on it. */
+const PIECE = 80;
 
 export interface Scene {
   /** The player. */
@@ -30,6 +32,9 @@ export interface Scene {
 
 export interface Place { arc: number; lane: number; s: number; x: number; y: number; z: number }
 
+/** A stretch of one direction of a road. */
+interface Piece { arc: number; from: number; to: number; d: number; /** Vehicles that belong here. */ n: number }
+
 const at = point();
 
 /** Decides how many vehicles there should be around the player, where the next one appears and who may go. */
@@ -40,8 +45,7 @@ export class Spawner {
   readonly #net: Net;
   readonly #sim: TrafficSim;
   readonly #rng: Rng;
-  #arcs: number[] = [];
-  #weights: number[] = [];
+  #pieces: Piece[] = [];
   #sum = 0;
 
   constructor(net: Net, sim: TrafficSim, rng: Rng) {
@@ -53,7 +57,7 @@ export class Spawner {
   /** Counts the streets around the player; once a second is enough. */
   survey(scene: Scene): void {
     const { roads } = this.#net, ahead = clamp(Math.hypot(scene.vx, scene.vz) / 25, 0, 1), cx = scene.x + scene.vx * 3 * ahead, cz = scene.z + scene.vz * 3 * ahead;
-    const found: Array<{ arc: number; d: number; n: number }> = [], life = scene.life(cx, cz);
+    const found: Piece[] = [], life = scene.life(cx, cz);
     for (const edge of roads.edgesNear(cx, cz, FAR)) {
       if (!roads.allows(edge, 'car')) continue;
       for (const sign of [1, -1] as const) {
@@ -61,19 +65,21 @@ export class Spawner {
         if (!(sign === 1 ? e.lanesForward : e.lanesBackward)) continue;
         const arc = this.#net.arc(arcId(edge, sign));
         if (!arc.rank || arc.length < 6 || !this.#net.next(arc).length) continue;
-        this.#net.at(arc, arc.length / 2, 0, at);
-        const d = Math.hypot(at.x - cx, at.z - cz), inside = clamp((FAR + arc.length / 2 - d) / arc.length, 0, 1);
-        if (inside > 0) found.push({ arc: arc.id, d, n: vehiclesOn(arc, arc.length * inside, scene.hour, life, scene.setting) });
+        const pieces = Math.ceil(arc.length / PIECE), length = arc.length / pieces;
+        for (let i = 0; i < pieces; i++) {
+          this.#net.at(arc, (i + 0.5) * length, 0, at);
+          const d = Math.hypot(at.x - cx, at.z - cz), inside = clamp((FAR + length / 2 - d) / length, 0, 1);
+          if (inside > 0) found.push({ arc: arc.id, from: i * length, to: (i + 1) * length, d, n: vehiclesOn(arc, length * inside, scene.hour, life, scene.setting) });
+        }
       }
     }
     found.sort((a, b) => a.d - b.d);
-    this.#arcs.length = this.#weights.length = 0;
+    this.#pieces.length = 0;
     this.#sum = 0;
     this.radius = CLOSE;
     for (const f of found) {
       if (this.#sum > scene.cap && f.d > CLOSE) break;
-      this.#arcs.push(f.arc);
-      this.#weights.push(f.n);
+      this.#pieces.push(f);
       this.#sum += f.n;
       this.radius = clamp(f.d, this.radius, FAR);
     }
@@ -84,10 +90,10 @@ export class Spawner {
   find(scene: Scene, length: number, anywhere: boolean): Place | null {
     for (let tries = 0; tries < 10; tries++) {
       let r = this.#rng.next() * this.#sum, i = 0;
-      while (i < this.#arcs.length - 1 && (r -= this.#weights[i]) > 0) i++;
-      const id = this.#arcs[i];
-      if (id === undefined) return null;
-      const arc = this.#net.arc(id), lane = this.#rng.int(0, arc.lanes - 1), low = arc.cutIn + length * 0.8, high = arc.length - arc.cutOut - length * 0.4;
+      while (i < this.#pieces.length - 1 && (r -= this.#pieces[i].n) > 0) i++;
+      const piece = this.#pieces[i];
+      if (!piece) return null;
+      const id = piece.arc, arc = this.#net.arc(id), lane = this.#rng.int(0, arc.lanes - 1), low = Math.max(piece.from, arc.cutIn + length * 0.8), high = Math.min(piece.to, arc.length - arc.cutOut - length * 0.4);
       if (high <= low) continue;
       const s = this.#rng.range(low, high);
       this.#net.at(arc, s, this.#net.laneAt(arc, lane), at);

@@ -82,15 +82,24 @@ describe.skipIf(!hasMap)('traffic with real vehicles and physics', () => {
   });
 
   it('comes back to its lane after a crash', async () => {
-    const victim = byNear(here.x, here.z, 160).find((v) => v.mode === 'kinematic' && v.speed > 3 && v.def.kind === 'car')!, { x, y, z } = victim.position, s = Math.sin(victim.yaw), c = Math.cos(victim.yaw);
-    const ram = await yard.vehicles.spawn('sedan', { position: [x + s * 7, y + 0.1, z + c * 7], yaw: victim.yaw, mode: 'dynamic' });
-    ram.body.setLinvel({ x: -s * 19, y: 0, z: -c * 19 }, true);
-    const modes: string[] = [];
-    yard.run(45, () => { if (modes.at(-1) !== victim.mode) modes.push(victim.mode); });
-    console.log('rammed:', modes.join(' > '), `health ${victim.health.toFixed(0)}`, victim.indicators);
-    // Others may hit it again later.
-    expect(modes.join()).toContain('dynamic,kinematic');
-    yard.vehicles.despawn(ram);
+    const cars = byNear(here.x, here.z, 200).filter((v) => v.mode === 'kinematic' && v.speed > 3 && v.def.kind === 'car' && v.health === 1000);
+    // Some turn off before they are hit.
+    for (const victim of cars.slice(0, 5)) {
+      if (victim.mode !== 'kinematic') continue;
+      const { x, y, z } = victim.position, s = Math.sin(victim.yaw), c = Math.cos(victim.yaw), modes: string[] = [];
+      const ram = await yard.vehicles.spawn('sedan', { position: [x + s * 6, y + 0.1, z + c * 6], yaw: victim.yaw, mode: 'dynamic' });
+      ram.body.setLinvel({ x: -s * 19, y: 0, z: -c * 19 }, true);
+      yard.run(1.5, () => { if (modes.at(-1) !== victim.mode) modes.push(victim.mode); });
+      if (modes.includes('dynamic')) yard.run(25, () => { if (modes.at(-1) !== victim.mode) modes.push(victim.mode); });
+      yard.vehicles.despawn(ram);
+      console.log('rammed:', modes.join(' > '), `health ${victim.health.toFixed(0)}`, victim.indicators);
+      if (!modes.includes('dynamic')) continue;
+      // Others may hit it again later.
+      expect(modes.join()).toContain('dynamic,kinematic');
+      expect(victim.health).toBeGreaterThan(300);
+      return;
+    }
+    expect.fail('nobody was hit');
   });
 
   it('takes a passenger to an address and stops there', async () => {

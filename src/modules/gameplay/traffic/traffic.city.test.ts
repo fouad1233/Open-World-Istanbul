@@ -24,4 +24,17 @@ describe.skipIf(!hasMap)('traffic on the real map', () => {
     expect(touching.size / report.km).toBeLessThan(0.5);
     expect(sim.tally.red / sim.tally.junctions).toBeLessThan(0.02);
   }, 1_200_000);
+
+  it('jams the first bridge in the evening and leaves it nearly empty at four', () => {
+    const count = (hour: number): number => {
+      clock = { time: 0 };
+      const corner = new StreetCorner(roads, toLocal(41.0452, 29.0343), hour, 7);
+      corner.run(20, 1 / 30, () => (clock.time = corner.sim.time));
+      return [...corner.sim.agents].filter((a) => a.arc.edge.bridge && a.arc.rank >= 7).length;
+    };
+    const evening = count(18.2), night = count(4);
+    console.log(`bridge: ${evening} at 18:12, ${night} at 4:00`);
+    expect(evening).toBeGreaterThan(30);
+    expect(night).toBeLessThan(evening / 2);
+  });
 });
