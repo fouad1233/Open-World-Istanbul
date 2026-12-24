@@ -1,0 +1,16 @@
+{
+  "id": "minibus-blue",
+  "make": "Kanat",
+  "model": "Mahalle M7",
+  "kind": "car",
+  "class": "minibus",
+  "description": {
+    "tr": "Mavi mahalle minibüsü. Kapı açık gider, para elden ele uzanır, 'müsait bir yerde' demeden durmaz.",
+    "en": "The blue neighbourhood minibus. It drives with the door open, fares travel hand to hand, and it stops when you say 'somewhere convenient'."
+  },
+  "price": 2900000,
+  "traffic": 0.6,
+  "colors": ["#86c5e8", "#7bbbe2", "#93cdec"],
+  "dimensions": { "length": 6.9, "width": 2.25, "height": 2.9 },
+  "tags": ["minibus", "city", "public-transport"]
+}
