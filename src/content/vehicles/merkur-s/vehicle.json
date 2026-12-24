@@ -1,0 +1,16 @@
+{
+  "id": "merkur-s",
+  "make": "Merkur",
+  "model": "S",
+  "kind": "car",
+  "class": "sedan",
+  "description": {
+    "tr": "Arka koltuk ofis, ön koltuk şoförün. Plazanın önünde dörtlüleri yakıp beklemek standart donanımda.",
+    "en": "The back seat is the office, the front seat is the chauffeur's. Waiting outside the tower with the hazards on comes as standard."
+  },
+  "price": 14900000,
+  "traffic": 0.12,
+  "colors": ["#0b0c0e", "#0b0c0e", "#15171b", "#1b2230", "#8d9196", "#2a1216"],
+  "dimensions": { "length": 5.29, "width": 1.95, "height": 1.5 },
+  "tags": ["luxury", "chauffeur", "business"]
+}

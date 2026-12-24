@@ -1,0 +1,16 @@
+{
+  "id": "fantom",
+  "make": "Royal",
+  "model": "Fantom",
+  "kind": "car",
+  "class": "sedan",
+  "description": {
+    "tr": "Boğaz'daki yalıdan düğüne, düğünden yalıya. Saat sesinden başka ses duyarsanız servisi arayın.",
+    "en": "From the waterside mansion to the wedding and back again. If you hear anything but the clock, call the workshop."
+  },
+  "price": 62000000,
+  "traffic": 0.01,
+  "colors": ["#b9bcbd", "#b9bcbd", "#d8cfb8", "#8fa3b0", "#101114"],
+  "dimensions": { "length": 5.76, "width": 2.02, "height": 1.65 },
+  "tags": ["luxury", "limousine", "wedding", "chauffeur"]
+}
