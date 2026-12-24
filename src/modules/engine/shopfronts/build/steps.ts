@@ -13,8 +13,8 @@ export function putSteps(mesh: FrontMesh, bodies: ColliderShape[], shop: Shop, d
   if (shop.trade === 'vacant' || shop.span === 0 || down === null || down < 0.12 || down > MAX) return;
   const [stone, color] = STONES[Math.floor(hash2(seed, 60, 71) * STONES.length)]!;
   mesh.at(slot).paint(stone, color);
-  const block = (u0: number, u1: number, top: number, d: number): void => {
-    const foot = -down - 0.35, [x, y, z] = mesh.point((u0 + u1) / 2, (top + foot) / 2, d / 2);
+  const block = (u0: number, u1: number, top: number, d: number, deep = down): void => {
+    const foot = -deep - 0.35, [x, y, z] = mesh.point((u0 + u1) / 2, (top + foot) / 2, d / 2);
     mesh.box(u0, u1, foot, top, 0, d);
     bodies.push({ shape: 'box', center: [x, y, z], halfExtents: [(u1 - u0) / 2, (top - foot) / 2, d / 2], rotation: [0, slot.yaw, 0] });
   };
@@ -34,7 +34,7 @@ export function putSteps(mesh: FrontMesh, bodies: ColliderShape[], shop: Shop, d
     const [u0, u1] = span(end, end + TREAD), here = drop((u0 + u1) / 2, 0.5);
     if (here === null || top <= -here + 0.05) break;
     mesh.paint(stone, color);
-    block(u0, u1, top, DEEP);
+    block(u0, u1, top, DEEP, here);
     end += TREAD;
   }
   // Handrail: along the landing, then down with the steps.
