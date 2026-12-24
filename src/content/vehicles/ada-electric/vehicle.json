@@ -1,0 +1,16 @@
+{
+  "id": "ada-electric",
+  "make": "Kanat",
+  "model": "Ada Volt 6",
+  "kind": "car",
+  "class": "service",
+  "description": {
+    "tr": "Adalarda faytonun yerini alan sessiz akülü araç. Nal sesi yok, koku yok; martılar hâlâ alışamadı.",
+    "en": "The quiet electric cart that took over from the phaetons on the Princes' Islands. No hooves, no smell; the gulls are still not used to it."
+  },
+  "price": 420000,
+  "traffic": 0.02,
+  "colors": ["#eef1ee"],
+  "dimensions": { "length": 3.34, "width": 1.38, "height": 2.02 },
+  "tags": ["electric", "island", "adalar", "public-transport"]
+}
