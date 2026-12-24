@@ -1,30 +1,8 @@
 /** The real player at the wheel: keys in, movement out. */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { GameModule, InputService, PlayerService } from '@contracts';
-import type { ModuleSource } from '@core';
+import type { PlayerService } from '@contracts';
 import type { VehicleActor } from './actor.ts';
-import { openYard, type TestYard } from './yard.ts';
-
-/** Held axes; `tap` presses an action for one frame. */
-class Keys {
-  axes: Record<string, number> = {};
-  readonly #tapped = new Set<string>();
-
-  tap(action: string): void {
-    this.#tapped.add(action);
-  }
-
-  get module(): ModuleSource {
-    const pressed = (id: string): boolean => this.#tapped.has(id);
-    const service = {
-      axis: (id: string) => this.axes[id] ?? 0, down: pressed, pressed, released: () => false, context: 'foot', push: () => () => {}, device: 'keyboard', label: (id: string) => id, look: { x: 0, y: 0 },
-    } as unknown as InputService;
-    return {
-      manifest: { id: 'input', layer: 'engine', title: { tr: '', en: '' }, summary: '', provides: ['input'], order: 1 },
-      load: async () => ({ default: { init: (ctx) => ctx.services.provide('input', service), render: () => this.#tapped.clear() } satisfies GameModule }),
-    };
-  }
-}
+import { Keys, openYard, type TestYard } from './yard.ts';
 
 let keys: Keys, yard: TestYard, player: PlayerService, car: VehicleActor;
 beforeEach(async () => {

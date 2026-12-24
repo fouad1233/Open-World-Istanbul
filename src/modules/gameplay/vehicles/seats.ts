@@ -43,13 +43,13 @@ const STEP = 1.3;
 /** Metres of air under a vehicle from which getting out is a jump. */
 const HIGH = 4;
 
-/** Room for a standing person near this point? Gives back the ground there. */
-function freeSpot(physics: PhysicsService, v: Seated, x: number, y: number, z: number): Vec3 | null {
+/** Room for a standing person near this point? Gives back the ground there. `clear` = also away from the own bodywork. */
+function freeSpot(physics: PhysicsService, v: Seated, x: number, y: number, z: number, clear: boolean): Vec3 | null {
   const ground = physics.raycast({ x, y: y + 1.5, z }, DOWN, 1.5 + STEP, { layers: SOLID, ignore: v.body });
   if (!ground || ground.normal[1] < 0.5) return null;
   const [, h] = ground.point;
   for (const up of [0.45, 1.35]) {
-    for (const c of physics.overlapSphere({ x, y: h + up, z }, BODY_RADIUS, SOLID)) if (c.parent()?.handle !== v.body.handle) return null;
+    for (const c of physics.overlapSphere({ x, y: h + up, z }, BODY_RADIUS, SOLID)) if (clear || c.parent()?.handle !== v.body.handle) return null;
   }
   // A thin wall between the seat and the spot.
   const dx = x - v.position.x, dz = z - v.position.z, d = Math.hypot(dx, dz);
@@ -67,9 +67,10 @@ export function exitSpot(physics: PhysicsService, v: Seated, seat: SeatDef): Vec
     [ex, ey, ez], [-ex, ey, ez], side(own * wide, 0), side(own * wide, length * 0.35), side(-own * wide, length * 0.35), side(own * wide, -length * 0.35), side(-own * wide, -length * 0.35),
     side(0, long), side(0, -long), side(own * (wide + 0.9), ez), side(-own * (wide + 0.9), ez),
   ];
-  for (const t of tries) {
+  // First where not even the own wing or wheel arch is in the way; the bodywork gives way when there is nothing better.
+  for (const clear of [true, false]) for (const t of tries) {
     toWorld(v, ...t, p);
-    const spot = freeSpot(physics, v, p.x, p.y, p.z);
+    const spot = freeSpot(physics, v, p.x, p.y, p.z, clear);
     if (spot) return spot;
   }
   // Nothing below, in a helicopter or over a cliff: a jump, clear of the hull and of what turns above it.

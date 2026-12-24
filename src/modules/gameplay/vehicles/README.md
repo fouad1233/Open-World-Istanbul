@@ -50,7 +50,7 @@ stateDiagram-v2
 | `crashes.ts`, `damage.ts` | Contacts to damage, running people over, thrown riders, explosion |
 | `doors.ts`, `lamps.ts`, `water.ts` | Hinges, which lamp shines, floating and sinking |
 | `view/` | Everything drawn, see its README |
-| `yard.ts` | Test world with the real physics and cars |
+| `yard.ts` | Test world with the real physics and cars; `boarding.test.ts` sends the real player through both doors of every vehicle of the game |
 
 ## Numbers
 
