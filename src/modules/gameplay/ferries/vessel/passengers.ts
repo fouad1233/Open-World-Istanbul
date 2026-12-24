@@ -3,10 +3,12 @@ import { hash2 } from '@core';
 import type { WorldSpot } from '@contracts/ext/spots.ts';
 import { rotate, type Vessel } from './vessel.ts';
 
-/** People drawn on one ship, and the seats offered to the player. */
-const MOST = 34, SEATS = 90;
+/** People on one ship at an ordinary hour and at most, and the seats offered to the player. */
+const USUAL = 64, MOST = 84, SEATS = 90;
+/** Above this height and this far from amidships the benches stand in the open air, where people like to sit. */
+const UPPER = 4, OPEN = 14;
 
-interface Seat { position: [number, number, number]; yaw: number; sits: boolean }
+export interface Seat { position: [number, number, number]; yaw: number; sits: boolean }
 
 /** Places of the model: `sit.N` in order, spread over the whole ship. */
 export function seatsOf(ship: Vessel): Seat[] {
@@ -25,6 +27,12 @@ export function spotsOf(ship: Vessel, seats: readonly Seat[]): WorldSpot[] {
   return Array.from({ length: Math.min(SEATS, sit.length) }, (_, i) => sit[Math.floor(i * step)]!).map((s): WorldSpot => ({ kind: 'seat', position: s.position, yaw: s.yaw, pose: 'sit', tags: ['ferry', 'cafe'], on: ship.platform }));
 }
 
+/** Indices of the seats that are taken: neighbours come together, the open deck fills first. */
+export function choose(seats: readonly Seat[], count: number, seed: number): number[] {
+  const score = seats.map((s, i) => (hash2(Math.floor(i / 3), seed) + hash2(i, seed) * 0.12) * (s.position[1] < UPPER ? 1 : Math.abs(s.position[2]) < OPEN ? 0.7 : 0.3));
+  return seats.map((_, i) => i).sort((a, b) => score[a]! - score[b]!).slice(0, Math.floor(count));
+}
+
 /** Figures on the benches; the captain stands at the wheel. */
 export class Passengers {
   readonly #people: CharacterService;
@@ -37,11 +45,9 @@ export class Passengers {
     this.ship = ship;
     const ids = [...people.archetypes.values()].filter((a) => !a.carries && !a.tags?.some((t) => ['police', 'seller', 'worker'].includes(t))).map((a) => a.id), seed = ship.sailor.voyage.name.length * 71 + ship.sailor.voyage.leg;
     if (!ids.length) return;
-    const share = Math.min(0.6, (MOST * busy) / Math.max(1, seats.length));
-    for (const [i, seat] of seats.entries()) {
-      if (this.#list.length >= MOST || hash2(i, seed) > share) continue;
-      this.#add(ids[Math.floor(hash2(seed, i) * ids.length)]!, seat, i, false);
-    }
+    for (const i of choose(seats, Math.min(MOST, USUAL * busy, seats.length * 0.6), seed)) this.#add(ids[Math.floor(hash2(seed, i) * ids.length)]!, seats[i]!, i, false);
+    const tea = ship.model?.anchor('npc.teaman');
+    if (tea) this.#add(ids[ids.length - 1]!, { position: [...tea.position] as Seat['position'], yaw: tea.yaw, sits: false }, 4000, false);
     const helm = ship.vehicle?.def.seats.find((s) => s.role === 'driver');
     if (helm) this.#add(ids[0]!, { position: [...helm.position] as Seat['position'], yaw: 0, sits: helm.pose !== 'stand' }, 9999, true);
   }
@@ -51,6 +57,11 @@ export class Passengers {
     handle.play(captain ? 'idle' : seat.sits ? (i % 5 === 0 ? 'sit-tea' : 'sit') : (['idle', 'phone', 'lean', 'talk'] as const)[i % 4]!);
     if (seat.sits && i % 5 === 0 && !captain) handle.hold('tea');
     this.#list.push({ handle, seat, captain });
+  }
+
+  /** Whether somebody sits there. */
+  has(seat: Seat): boolean {
+    return this.#list.some((p) => p.seat === seat);
   }
 
   get count(): number {

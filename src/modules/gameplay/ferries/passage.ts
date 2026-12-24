@@ -8,9 +8,6 @@ const FARE = 40, TEA = 15;
 /** Metres within which people sit on the benches. */
 const PEOPLE = 150;
 
-/** Where the buffet is, in the frame of the ship. */
-const BUFFET: Partial<Record<string, [number, number, number]>> = { vapur: [0, 4.5, 2], tour: [0, 1, 2.5] };
-
 /** The player aboard: ticket, announcements, seats, tea from the buffet, gulls. */
 export class Passage {
   readonly #ctx: GameContext;
@@ -48,14 +45,15 @@ export class Passage {
     const near = [...this.#port.vessels.values()].filter((v) => v.sailor.line).map((v) => ({ v, d: Math.hypot(v.position.x - at.x, v.position.z - at.z) - v.sailor.length / 2 })).filter((x) => x.d < PEOPLE).sort((a, b) => a.d - b.d).slice(0, 3).map((x) => x.v);
     for (const v of near) {
       if (this.#seats.has(v)) continue;
-      const seats = seatsOf(v), offs: Unsubscribe[] = [], place = BUFFET[v.sailor.line!.data.ship];
+      const seats = seatsOf(v), offs: Unsubscribe[] = [], place = v.model?.anchor('counter.tea')?.position;
       if (!seats.length) continue;
-      if (spots) offs.push(spots.add(spotsOf(v, seats)));
+      const crowd = people?.archetypes.size ? new Passengers(people, v, seats, busy) : null;
+      if (crowd) this.#people.set(v, crowd);
+      if (spots) offs.push(spots.add(spotsOf(v, seats.filter((s) => !crowd?.has(s)))));
       if (interaction && place) offs.push(interaction.add({
         id: `buffet-${v.sailor.voyage.name}`, position: live(v, place), radius: 2.6, prompt: { tr: `Büfeden çay al (${TEA} ₺)`, en: `Buy tea at the buffet (₺${TEA})` },
         use: () => this.#tea(),
       }));
-      if (people?.archetypes.size) this.#people.set(v, new Passengers(people, v, seats, busy));
       this.#seats.set(v, () => offs.forEach((off) => off()));
     }
     for (const v of [...this.#seats.keys()]) if (!near.includes(v) && v !== this.#ship) this.#port.onGone?.(v);
