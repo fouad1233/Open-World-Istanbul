@@ -13,6 +13,8 @@ export class Stroll implements Task {
   readonly #driven: boolean;
   #course: Course | null = null;
   #failed = 0;
+  /** Crossed a square on their own line; the street has to be found again. */
+  #off = false;
   #legs = 0;
   #break: number;
 
@@ -30,6 +32,17 @@ export class Stroll implements Task {
 
   #leg(p: Person, s: Street): void {
     if (s.busy) return;
+    const square = p.rng.chance(0.65) ? s.routes.across(p.position.x, p.position.z, p.yaw, p.rng) : null;
+    if (square && s.send(p, square.x, square.z, p.stride * this.#pace)) {
+      this.#failed = 0;
+      this.#legs++;
+      this.#off = true;
+      return;
+    }
+    if (this.#off) {
+      this.#off = false;
+      this.#course = s.routes.join(p.position.x, p.position.z, p.rng, p.yaw);
+    }
     const to = this.#course ? s.routes.ahead(this.#course, p.rng.range(26, 52), p.rng) : s.map.snap(p.position.x + p.rng.range(-24, 24), p.position.z + p.rng.range(-24, 24), 6);
     if (to && s.send(p, to.x, to.z, p.stride * this.#pace)) {
       this.#failed = 0;

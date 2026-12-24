@@ -1,11 +1,11 @@
 import type { RoadClass, RoadEdge, RoadGraphService } from '@contracts';
 import type { Rng } from '@contracts';
 import '@contracts/ext/roads.ts';
-import { CELL, isFoot } from './cells.ts';
+import { CELL, isFoot, roomOf } from './cells.ts';
 import type { FootMap } from './foot-map.ts';
 
 /** Where somebody is on the net of streets, and which way they go. */
-export interface Course { edge: number; direction: 1 | -1; /** Metres from the start of the edge in walking direction. */ s: number; /** 1 = right pavement. */ side: 1 | -1 }
+export interface Course { edge: number; direction: 1 | -1; /** Metres from the start of the edge in walking direction. */ s: number; /** 1 = right pavement. */ side: 1 | -1; /** 0..1, how far from the middle this walker likes to go in a street without cars. */ lane: number }
 
 /** How gladly people turn into a street. */
 const DRAW: Record<RoadClass, number> = {
@@ -30,7 +30,7 @@ export class Routes {
     const { edge, lane } = hit, along = lane.direction === 1 ? lane.s : edge.length - lane.s, p = place(edge, along);
     const direction = yaw === undefined ? (rng.chance(0.5) ? 1 : -1) : -Math.sin(yaw) * p.dx - Math.cos(yaw) * p.dz >= 0 ? 1 : -1;
     const right = ((x - p.x) * -p.dz + (z - p.z) * p.dx) * direction;
-    return { edge: edge.id, direction, s: direction === 1 ? along : edge.length - along, side: right >= 0 ? 1 : -1 };
+    return { edge: edge.id, direction, s: direction === 1 ? along : edge.length - along, side: right >= 0 ? 1 : -1, lane: rng.next() };
   }
 
   /** Moves `course` on by some metres and returns a place on the pavement there; null when the street offers none. */
@@ -52,8 +52,11 @@ export class Routes {
     // Right hand of the walker: (-dz, dx) of the travelled direction.
     const nx = -p.dz * d, nz = p.dx * d, wide = edge.width / 2;
     if (ON_FOOT.has(edge.class)) {
-      // Everybody keeps a little to the right, that makes two streams.
-      const o = wide * (0.1 + rng.next() * 0.65) * (rng.chance(0.8) ? 1 : -1);
+      // Everybody keeps a little to the right, that makes two streams that mix in the middle. The street is as wide as its houses let it be.
+      let reach = Math.min(1.5, wide);
+      if (edge.class === 'pedestrian') while (reach < wide + 6 && isFoot(this.#map.cell(p.x + nx * (reach + 1.4), p.z + nz * (reach + 1.4)))) reach += 0.7;
+      else reach = wide * 0.75;
+      const o = reach * (course.lane * 1.35 - 0.35) + rng.range(-0.7, 0.7);
       return this.#map.snap(p.x + nx * o, p.z + nz * o, 7);
     }
     for (const side of [course.side, -course.side] as const) {
@@ -64,6 +67,17 @@ export class Routes {
       }
     }
     return this.#map.snap(p.x, p.z, 10);
+  }
+
+  /** Straight over an open square, roughly the way they are heading; null when this is none or everything is in the way. */
+  across(x: number, z: number, yaw: number, rng: Rng): { x: number; z: number } | null {
+    const map = this.#map, here = map.cell(x, z);
+    if ((here & 7) !== CELL.plaza || roomOf(here) < 5) return null;
+    for (let k = 0; k < 5; k++) {
+      const a = yaw + rng.range(-1, 1), d = rng.range(18, 48), tx = x - Math.sin(a) * d, tz = z - Math.cos(a) * d, c = map.cell(tx, tz);
+      if (((c & 7) === CELL.plaza || (c & 7) === CELL.pave) && roomOf(c) > 1 && map.clear(x, z, tx, tz, true)) return { x: tx, z: tz };
+    }
+    return null;
   }
 
   /** First metres beyond the kerb that belong to people. */
