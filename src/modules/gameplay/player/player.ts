@@ -600,9 +600,10 @@ export class Player implements PlayerService, Person {
 
   /** A car ran into the player: `physics` reports the push. */
   hitBy(vehicle: EntityRef, impulse: number): void {
-    const speed = impulse / PERSON_MASS;
+    const { x, z } = this.#walker.position, vx = vehicle.velocity.x, vz = vehicle.velocity.z, v = Math.hypot(vx, vz);
+    // Somebody who runs into a parked car pushes too, but is not run over by it.
+    const speed = Math.min(impulse / PERSON_MASS, v * 1.3);
     if (this.vehicle || this.#walker.loose || this.#down > 0 || speed < 2) return;
-    const { x, z } = this.#walker.position, vx = vehicle.velocity.x, vz = vehicle.velocity.z, v = Math.hypot(vx, vz) || 1;
     // Away from the bonnet and partly to the side.
     const dx = x - vehicle.position.x, dz = z - vehicle.position.z, side = Math.sign(dx * vz - dz * vx) || 1, k = Math.min(speed, 14) * 0.75;
     this.knock([(vx / v) * k + (vz / v) * side * k * 0.3, 1.6 + k * 0.28, (vz / v) * k - (vx / v) * side * k * 0.3]);

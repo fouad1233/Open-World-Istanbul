@@ -47,6 +47,32 @@ describe('the player', () => {
     expect(car.mode).toBe('parked');
   });
 
+  it('runs into a parked car without harm to either', async () => {
+    await player.teleport([5.2, 0, -0.4], Math.PI / 2);
+    let hurt = 0;
+    yard.ctx.events.on('player:damaged', () => hurt++);
+    // Without a camera forward is where the body looks: west, at the door.
+    keys.axes = { 'move-y': 1 };
+    yard.run(3);
+    keys.axes = {};
+    expect(hurt).toBe(0);
+    expect(player.position.x).toBeLessThan(3.7);
+    expect(player.position.x).toBeGreaterThan(3.2);
+    expect(player.character.animation).not.toBe('knockdown');
+    expect(Math.hypot(car.position.x - 2.2, car.position.z)).toBeLessThan(0.1);
+    expect(car.health).toBe(1000);
+    // The same right after getting out, when body and door are closest.
+    keys.tap('enter-exit');
+    yard.run(6);
+    keys.tap('enter-exit');
+    yard.run(2);
+    Object.assign(player, { yaw: player.position.x > car.position.x ? Math.PI / 2 : -Math.PI / 2 });
+    keys.axes = { 'move-y': 1, 'move-x': 0.4 };
+    yard.run(2);
+    expect(hurt).toBe(0);
+    expect(player.character.animation).not.toBe('knockdown');
+  });
+
   it('is thrown from a motorcycle that hits a wall', async () => {
     yard.ctx.services.get('physics').addStatic([{ shape: 'box', center: [0, 0.25, -40], halfExtents: [8, 0.25, 0.5] }], { position: [30, 0, 0], yaw: 0 });
     const moto = await yard.vehicles.spawn('moto', { position: [30, 0, 0], yaw: 0 });

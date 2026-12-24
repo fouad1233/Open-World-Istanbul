@@ -1,7 +1,7 @@
 import { Session as TMP } from './session.mjs?a2';
 /** What two legs do: gaits, jumping, stairs, slopes, water, falls, death, the view and the pause. */
 
-const SQUARE = [41.03715, 28.98545], STAIRS = [41.02383, 28.97371], QUAY = [41.02215, 28.97665];
+const SQUARE = [41.03715, 28.98545], STAIRS = [41.01973, 29.00794], QUAY = [41.02215, 28.97665];
 const now = () => {
   const p = window.__qa.player;
   return { x: p.position.x, y: p.position.y, z: p.position.z, v: window.__qa.fast(p.velocity), grounded: p.grounded, clip: p.character.animation, mode: p.mode, health: p.health };
@@ -62,14 +62,31 @@ export const body = {
     return [low && !high && end.clip === 'idle', `${low ? 'down' : 'stays up'}, creeps ${walk.at(-1).v.toFixed(2)} m/s (${walk.at(-1).clip}), ${high ? 'stays down' : 'up again'}, ${end.clip}`];
   },
   async stairs(g) {
-    await g.go(STAIRS, 25);
-    const up = await g.hold('move-y', () => g.watch(6, now));
+    // The steps down to the water at Salacak: from their lowest tread upwards.
+    await g.go(STAIRS, 0);
+    const flight = await g.eval(async () => {
+      const qa = window.__qa, physics = qa.service('physics'), { position: p } = qa.player;
+      const high = (x, z) => physics.raycast({ x, y: p.y + 12, z }, { x: 0, y: -1, z: 0 }, 40, { layers: ['static', 'terrain'] })?.point[1] ?? -99;
+      let best = null;
+      for (let gx = -16; gx <= 16; gx += 2) for (let gz = -16; gz <= 16; gz += 2) for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2, x = p.x + gx, z = p.z + gz, h = [0, 1, 2, 3, 4, 5, 6].map((d) => high(x - Math.sin(a) * d, z - Math.cos(a) * d)), rises = h.slice(1).map((y, k) => y - h[k]);
+        if (h[0] < 0.3 || rises.some((r) => r < 0.1 || r > 0.75)) continue;
+        if (!best || h[6] - h[0] > best.rise) best = { x, y: h[0], z, yaw: a, rise: h[6] - h[0] };
+      }
+      if (!best) return null;
+      await qa.wait(qa.player.teleport([best.x, best.y + 0.05, best.z], best.yaw));
+      qa.service('camera').lookTo(best.yaw);
+      await qa.run(0.5);
+      return best;
+    });
+    if (!flight) return [false, 'no flight of stairs at Salacak'];
+    const up = await g.hold('move-y', () => g.watch(1.4, now));
     await g.picture('stairs', { turn: 90 });
     await g.eval(() => window.__qa.service('camera').lookTo(window.__qa.player.yaw + Math.PI));
-    const down = await g.hold('move-y', () => g.watch(5, now));
+    const down = await g.hold('move-y', () => g.watch(1.2, now));
     const rise = up.at(-1).y - up[0].y, falls = down.filter((s) => s.clip === 'fall' || s.clip === 'jump').length;
     const steps = down.slice(1).map((s, i) => Math.abs(s.y - down[i].y));
-    return [rise > 1.5 && falls === 0, `up ${rise.toFixed(1)} m (${counted(up.map((s) => s.clip))}), down ${(down[0].y - down.at(-1).y).toFixed(1)} m (${counted(down.map((s) => s.clip))}), biggest jump of the picture ${Math.max(...steps).toFixed(2)} m`];
+    return [rise > 1 && down[0].y - down.at(-1).y > 0.5 && falls === 0, `up ${rise.toFixed(1)} m (${counted(up.map((s) => s.clip))}), down ${(down[0].y - down.at(-1).y).toFixed(1)} m (${counted(down.map((s) => s.clip))}), biggest jump of the picture ${Math.max(...steps).toFixed(2)} m`];
   },
   async slope(g) {
     // Kumbaracı Yokuşu, 13 % on average: the way down that no house stands in.
