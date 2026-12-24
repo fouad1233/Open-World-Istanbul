@@ -1,0 +1,16 @@
+{
+  "id": "toga-t10",
+  "make": "TOGA",
+  "model": "T10",
+  "kind": "car",
+  "class": "suv",
+  "description": {
+    "tr": "Yerli ve elektrikli. Burnunda lale deseni, sessiz sedasız kalkar; yanında duran herkes bir kere dönüp bakar.",
+    "en": "Home-grown and electric. Tulips across its nose, it pulls away without a sound, and whoever stands next to it looks twice."
+  },
+  "price": 2900000,
+  "traffic": 0.45,
+  "colors": ["#1d4f91", "#a41e24", "#e6e8ea", "#17191d", "#70757a", "#b6a589"],
+  "dimensions": { "length": 4.6, "width": 1.89, "height": 1.68 },
+  "tags": ["suv", "electric", "city"]
+}
