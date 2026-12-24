@@ -2,6 +2,7 @@ import type { GameContext, InteriorDef, LocalText, PlayerMode, Unsubscribe } fro
 import '@contracts/ext/interaction.ts';
 import '@contracts/ext/interiors.ts';
 import { placeContainer } from './container.ts';
+import { placeEntrance } from './entrance.ts';
 import { findDoorstep, type Doorstep } from './doorstep.ts';
 
 /** A door is looked for when the player comes closer than this, and forgotten beyond `FORGET`. */
@@ -100,6 +101,8 @@ export class Doors {
       use: () => this.#guest.enter(def, step),
     });
     if (off) door.off.push(off);
+    // Places of a district are doors of a building somebody has modelled.
+    if (!door.id.includes('/')) door.off.push(placeEntrance(this.#ctx, world, step, def));
     if (def.stock) door.off.push(placeContainer(this.#ctx, world, step));
   }
 

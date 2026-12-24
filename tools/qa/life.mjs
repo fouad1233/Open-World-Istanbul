@@ -52,7 +52,10 @@ async function start() {
   if (!await g.until(() => window.__started === true, null, 90)) return [false, '"Yeni oyun" does nothing'];
   await g.eval(() => (window.__qa.freeze(), window.__life.listen()));
   // The guide for new players is another test; nothing of it may be left on the screen.
-  await g.hold('skip', () => g.run(1.5));
+  await g.live(6, () => window.__life.dialog());
+  if (await g.dialog()) await g.answer('geç');
+  await g.live(1);
+  await g.said();
   return [!bad.length, `${await g.eval(() => (performance.now() / 1000).toFixed(0))} s${bad.length ? `; not running: ${bad.join(', ')}` : ''}`];
 }
 
@@ -75,7 +78,10 @@ async function perform(names) {
       text = `${String(error.message).slice(0, 500)}; ${(await g.said().catch(() => [])).join(' | ')}`;
       await g.picture(`${name}-stuck`, { frames: 3 }).catch(() => {});
       // Nothing that this step left open may stop the next one.
-      for (let i = 0; i < 2; i++) await tab.keyboard.press('Escape').catch(() => {});
+      for (let i = 0; i < 3 && await g.eval(() => !!window.owi.services.get('ui').menuOpen).catch(() => false); i++) {
+        await tab.keyboard.press('Escape').catch(() => {});
+        await g.live(0.4).catch(() => {});
+      }
       await g.live(0.5).catch(() => {});
     }
     if (!ok) failed++;

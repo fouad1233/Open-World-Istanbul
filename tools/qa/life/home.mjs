@@ -13,8 +13,20 @@ const click = async (g, selector) => {
 const spoon = (g) => g.said().then((s) => s.join(' | '));
 
 export const home = {
+  async probe(g) {
+    await g.home();
+    const angle = () => g.eval(() => ['door'].map((n) => window.__life.room.model.node(`fridge/${n}`)?.rotation.y.toFixed(2)).join() + ` menu ${window.owi.services.get('ui').menuOpen} panel ${window.__life.room.kitchen.panel.isOpen}`);
+    await g.face('fridge', 0.95);
+    const a = await angle();
+    await g.use('uzdolab');
+    await g.live(1);
+    const b = await angle();
+    await g.press('Escape');
+    await g.live(1.5);
+    return [true, `${a} | ${b} | ${await angle()}`];
+  },
   async door(g) {
-    await g.out();
+    await g.outside();
     await g.go([41.03205, 28.98395]);
     await g.run(3);
     // Walks the last metres to the door with the keys.
@@ -96,7 +108,7 @@ export const home = {
     await g.picture('oven-done');
     await click(g, '.home-main');
     await g.live(0.6);
-    await g.picture('carry', { turn: 160, pitch: -14 });
+    await g.picture('carry', { from: [1.2, 1.7, -1.6], at: [0, 1.1, 0] });
     const carried = await g.eval(() => window.__life.room.kitchen.carried);
     // The second tray stays in until it is charcoal.
     await g.eval(() => (window.__life.room.kitchen.carried && window.__life.room.kitchen.serve()));
@@ -121,7 +133,7 @@ export const home = {
       kitchen.carried = { dish: 'borek-tray', quality: 0.95, servings: 4 };
       window.__qa.player.hunger = 0.8;
     });
-    await g.face('seat.3', -0.75);
+    await g.face('seat.1', -0.7);
     const serve = await g.use('table/serve');
     const eat = await g.offer();
     await g.tap('interact');

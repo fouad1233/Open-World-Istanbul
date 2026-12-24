@@ -13,7 +13,7 @@ const offersOf = (g) => g.eval(async () => {
 
 export const rooms = {
   async shop(g) {
-    await g.out();
+    await g.outside();
     await g.go([41.0331, 28.9778]);
     await g.run(2);
     const at = await g.eval(async () => {
@@ -38,7 +38,7 @@ export const rooms = {
     await g.live(1.5);
     await g.picture('shop-inside');
     const all = inside ? await offersOf(g) : [];
-    await g.out();
+    await g.outside();
     return [!!inside, `${at.type} ${at.name}: "${offer?.text}" (${offer?.detail}); ${words}; inside ${inside}: ${all.map((i) => i.tr).join(' / ')}; ${await spoken(g)}`];
   },
   /** Every public room: is there a way in from the street, does it open, what is on offer, can one leave? */
@@ -55,11 +55,11 @@ export const rooms = {
       good &&= ok;
       out.push(`${id}${ok ? '' : ' does NOT open'}${inside.door ? '' : ' (no door of its own)'}: ${all.map((i) => i.tr).join(' / ')}`);
     }
-    await g.out();
+    await g.outside();
     return [good, `\n     ${out.join('\n     ')}\n     ${await spoken(g)}`];
   },
   async radio(g) {
-    await g.out();
+    await g.outside();
     await g.go([41.03715, 28.98545], 0);
     await g.eval(() => window.__qa.car('sedan', { right: 1.6, ahead: 0.5 }).then(() => 1)).catch(async () => {
       await g.eval(() => window.__qa.car([...window.owi.services.get('vehicles').catalogue.keys()].find((k) => /taxi|car|sedan/.test(k)), { right: 1.6, ahead: 0.5 }).then(() => 1));
@@ -83,7 +83,7 @@ export const rooms = {
   },
   /** Writes a save through the pause menu, loads the page again and presses "Devam et". */
   async resume(g) {
-    await g.out();
+    await g.outside();
     await g.go([41.0259, 28.9744], 40);
     const read = () => {
       const p = window.__qa.player, env = window.owi.services.get('environment'), e = window.owi.services.get('economy');

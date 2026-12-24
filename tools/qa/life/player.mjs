@@ -4,6 +4,8 @@ import { Session } from '../play/session.mjs';
 /** Lives in the page: what the player reads, and time that passes for the timers of the browser too. */
 function helpers() {
   const said = (window.__said = []);
+  // Half-written files of other people cover the page of the development server.
+  addEventListener('DOMContentLoaded', () => new MutationObserver(() => document.querySelector('vite-error-overlay')?.remove()).observe(document.documentElement, { childList: true, subtree: true }));
   window.__life = {
     /** Everything the game tells the player from now on. */
     listen() {
@@ -116,7 +118,12 @@ export class Life extends Session {
 
   /** Into a room as the game does it; the walk to the door is a step of its own. */
   async home(id = 'home-cihangir') {
-    const now = await this.eval(() => window.owi.services.get('interiors').current);
+    const now = await this.eval(() => {
+      const { current, room } = window.owi.services.get('interiors');
+      // Nothing of the step before stays in the hands.
+      if (room) (room.kitchen.panel.close(), room.kitchen.carried = null);
+      return current;
+    });
     if (now === id) return;
     await this.eval(async (room) => {
       await window.__qa.wait(window.owi.services.get('interiors').enter(room));
@@ -124,7 +131,7 @@ export class Life extends Session {
     }, id);
   }
 
-  async out() {
+  async outside() {
     await this.eval(async () => {
       if (window.owi.services.get('interiors').current) await window.__qa.wait(window.owi.services.get('interiors').leave());
       await window.__life.live(0.8);

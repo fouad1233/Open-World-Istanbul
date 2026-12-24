@@ -236,9 +236,10 @@ export class Thrower {
     if ((this.#gullWait -= dt) > 0) return;
     this.#gullWait = 0.7;
     this.#gulls = false;
-    const { x, z } = this.#player.position;
+    // Rooms float high above their door: gulls of the street are out of reach there.
+    const { x, y, z } = this.#player.position;
     for (const animal of this.#ctx.services.tryGet('animals')?.all ?? []) {
-      if (animal.species !== 'gull' || (animal.position.x - x) ** 2 + (animal.position.z - z) ** 2 > GULLS_WITHIN ** 2) continue;
+      if (animal.species !== 'gull' || Math.abs(animal.position.y - y) > GULLS_WITHIN || (animal.position.x - x) ** 2 + (animal.position.z - z) ** 2 > GULLS_WITHIN ** 2) continue;
       this.#gulls = true;
       return;
     }
