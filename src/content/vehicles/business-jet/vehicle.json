@@ -1,0 +1,16 @@
+{
+  "id": "business-jet",
+  "make": "Lodos",
+  "model": "Boğaz 650",
+  "kind": "plane",
+  "class": "jet",
+  "description": {
+    "tr": "Kahvaltı Boğaz'da, öğle toplantısı Londra'da, akşam rakısı yine burada. Sekiz deri koltuk, sıfır bekleme.",
+    "en": "Breakfast on the Bosphorus, a noon meeting in London, dinner back home. Eight leather seats and no queue."
+  },
+  "price": 320000000,
+  "traffic": 0,
+  "colors": ["#1b2433", "#23282c", "#5a1f2c", "#ece8de", "#17453f"],
+  "dimensions": { "length": 15.7, "width": 16, "height": 5 },
+  "tags": ["retractable", "luxury"]
+}

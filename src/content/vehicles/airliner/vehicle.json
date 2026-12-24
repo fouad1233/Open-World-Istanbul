@@ -1,0 +1,16 @@
+{
+  "id": "airliner",
+  "make": "Hezarfen",
+  "model": "HZ 200",
+  "kind": "plane",
+  "class": "airliner",
+  "description": {
+    "tr": "Lale Hava Yolları'nın gözbebeği: 180 koltuk, kuyrukta kocaman bir lale. Kalkışta çay servisi yok, sonrası bol bol.",
+    "en": "The darling of Lale Hava Yolları: 180 seats and a huge tulip on the tail. No tea during take-off, plenty of it afterwards."
+  },
+  "price": 1900000000,
+  "traffic": 0,
+  "colors": ["#164a7a", "#0f5f66", "#8c2333", "#4a2a66", "#2a2f36"],
+  "dimensions": { "length": 37.6, "width": 35.8, "height": 11.8 },
+  "tags": ["retractable", "airline"]
+}

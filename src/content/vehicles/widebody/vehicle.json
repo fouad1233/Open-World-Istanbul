@@ -1,0 +1,16 @@
+{
+  "id": "widebody",
+  "make": "Hezarfen",
+  "model": "HZ 900 Kıtalararası",
+  "kind": "plane",
+  "class": "airliner",
+  "description": {
+    "tr": "Hüma Hava Yolları'nın uzun yolcusu. İstanbul'dan Tokyo'ya yakıt almadan gider; kuyruğundaki altın tüyler talih kuşundan.",
+    "en": "The long-distance traveller of Hüma Airlines. Istanbul to Tokyo without a stop; the golden feathers on its tail belong to the bird of fortune."
+  },
+  "price": 5200000000,
+  "traffic": 0,
+  "colors": ["#16264d", "#0e4a4f", "#4a1c2c", "#2b2342", "#23282e"],
+  "dimensions": { "length": 63.7, "width": 60.3, "height": 16.4 },
+  "tags": ["retractable", "airline"]
+}
