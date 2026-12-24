@@ -17,6 +17,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { launchBrowser } from '../lib/browser.mjs';
 import { browserSlot, devServer, ROOT } from '../lib/dev-server.mjs';
 
 const { values: o, positionals } = parseArgs({
@@ -76,9 +77,7 @@ async function picture(playwright) {
   let browser;
   let failed = false;
   try {
-    browser = await playwright.chromium.launch({
-      args: ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-vulkan=swiftshader', '--use-angle=vulkan', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
-    });
+    browser = await launchBrowser(playwright);
     const tab = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: Number(o.dpr) });
     const seen = new Set();
     let give = () => {};
