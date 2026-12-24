@@ -34,7 +34,7 @@ function section(b: ModelBuilderApi, width: number, tall: number, tint: string):
 
 /** Rescue cage at the tip of the last section. */
 function cage(b: ModelBuilderApi): void {
-  if (b.lod === 2) return void b.mat('metal-painted', DARK).box(1.3, 0.9, 0.6, { y: -0.25, z: -0.34 });
+  if (b.lod === 2) return void b.mat('metal-painted', '#c5141b').box(1.3, 0.9, 0.6, { y: -0.25, z: -0.34 });
   b.mat('metal-plate').box(1.35, 0.05, 0.62, { y: -0.28, z: -0.36 });
   b.mat('metal-painted', '#e8b416').ao(1);
   const rail: Vec3[] = [[-0.66, 0.72, -0.06], [-0.66, 0.72, -0.66], [0.66, 0.72, -0.66], [0.66, 0.72, -0.06]];

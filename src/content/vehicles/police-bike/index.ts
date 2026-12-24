@@ -54,7 +54,7 @@ function luggage(b: ModelBuilderApi): void {
   const half = FRAME.base / 2, near = b.lod === 0, seg = near ? 16 : 6;
   if (b.lod === 2) {
     // Three blocks on the horizon.
-    b.mat('paint').box(0.83, 0.32, 0.55, { y: 0.47, z: half - 0.07 }).box(0.4, 0.26, 0.36, { y: 0.9, z: half + 0.18 }).mat('black').box(0.34, 0.24, 0.03, { y: 1.14, z: half + 0.2 });
+    b.mat('paint').box(0.83, 0.32, 0.55, { y: 0.47, z: half - 0.07 }).box(0.4, 0.26, 0.36, { y: 0.9, z: half + 0.18 }).mat('black').box(0.06, 0.24, 0.03, { y: 1.14, z: half + 0.2 });
     return;
   }
   b.mirrorX((c) => {
