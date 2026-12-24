@@ -188,10 +188,10 @@
     {"archetype": "tourist", "activity": "sit", "at": [41.019713, 29.008085], "headingDeg": 226.5, "y": 0.66, "hours": [10, 24]},
     {"archetype": "tourist", "activity": "sit-tea", "at": [41.01972, 29.008044], "headingDeg": 226.5, "y": 0.14, "hours": [10, 24], "chance": 0.7},
     {"archetype": "tourist", "activity": "sit-eat", "at": [41.019727, 29.008035], "headingDeg": 226.5, "y": 0.14, "hours": [10, 24]},
-    {"archetype": "elder-man", "activity": "sit-tea", "at": [41.019698, 29.007969], "headingDeg": 226.5, "y": -0.15, "hours": [10, 24]},
+    {"archetype": "elder-man", "activity": "sit-tea", "at": [41.019752, 29.008019], "headingDeg": 226.5, "y": 0.51, "hours": [10, 24]},
     {"archetype": "student", "activity": "sit-eat", "at": [41.019799, 29.007946], "headingDeg": 226.5, "y": 0.14, "hours": [10, 24], "chance": 0.7},
     {"archetype": "student", "activity": "sit-tea", "at": [41.019805, 29.007937], "headingDeg": 226.5, "y": 0.14, "hours": [10, 24]},
-    {"archetype": "local-man", "activity": "sit", "at": [41.019768, 29.007868], "headingDeg": 226.5, "y": -0.15, "hours": [10, 24]},
+    {"archetype": "local-man", "activity": "sit", "at": [41.019851, 29.00788], "headingDeg": 226.5, "y": 0.14, "hours": [10, 24]},
     {"archetype": "elder-woman", "activity": "sit-tea", "at": [41.019837, 29.007913], "headingDeg": 226.5, "y": 0.51, "hours": [10, 24], "chance": 0.7},
     {"archetype": "elder-man", "activity": "sit", "at": [41.019844, 29.007904], "headingDeg": 226.5, "y": 0.51, "hours": [10, 24]},
     {"archetype": "office-worker", "activity": "sit-tea", "at": [41.019902, 29.007847], "headingDeg": 226.5, "y": 0.66, "hours": [10, 24]}

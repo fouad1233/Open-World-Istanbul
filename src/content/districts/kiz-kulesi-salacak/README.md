@@ -15,6 +15,7 @@ flowchart LR
 | File | Purpose |
 | --- | --- |
 | `district.json` | style, life, landmarks, places, props, people, boats, beads |
+| `district.json` `people` with `sit*` | sit on fixed cushion pairs of the steps: `TAKEN` in `landmarks/salacak-merdivenleri.ts`; move both together |
 | `landmarks/` | the five landmarks, [README](landmarks/README.md) |
 | `landmarks.test.ts` | all three levels against the budget; `LARGE` is empty |
 
@@ -31,4 +32,5 @@ flowchart LR
 - The bird houses of the Ayazma Mosque are missing; its courtyard has a gate with two short walls instead of the whole precinct wall.
 - The mosque of Salacak is the tiled type of the kit, not a survey.
 - The ground of the map rises steeply behind the quay; terrain patches level a strip at the steps and at the pier only.
-- Several archetypes (`fisherman`, `tea-seller`, `musician`, ...) are placed but appear only when `src/content/characters` has them.
+- Seated people have a height above the terrain (`y`): a change of the terrain patch or of the step heights needs new values.
+- Checked in the game with draft pictures only; no frame-rate measurement (no GPU).

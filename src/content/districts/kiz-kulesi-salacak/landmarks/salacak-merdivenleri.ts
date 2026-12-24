@@ -35,7 +35,7 @@ const ROWS: ReadonlyArray<readonly [y: number, z: number]> = [[-TIER, -1.15], [0
  * Cushions on which district.json seats somebody all day: row of `ROWS`, middle of the pair.
  * The people sit on the left cushion (-x) or on both; move them there when you move these.
  */
-const TAKEN: ReadonlyArray<readonly [row: number, x: number]> = [[2, -20], [3, -13], [4, -9], [2, -6], [1, -3.5], [2, 6], [0, 8], [3, 11], [4, 20]];
+const TAKEN: ReadonlyArray<readonly [row: number, x: number]> = [[2, -20], [3, -13], [4, -9], [2, -6], [3, -2], [2, 6], [2, 14], [3, 11], [4, 20]];
 
 /** Kilim cushions in twos and threes, a low tray with tea between them. */
 function cushions(b: ModelBuilderApi): void {
