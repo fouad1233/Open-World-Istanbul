@@ -21,7 +21,7 @@ flowchart LR
 **Measurements.** Plans of palace, gates, stadium, mosque and row houses: OpenStreetMap outlines. Heights: palace 285 m long, hall with a 36 m dome inside, clock tower 27 m (1895), mosque minarets about 40 m,
 stadium for some 42 000 (2016): general encyclopaedic knowledge; storey heights are estimates. The photo service was rate-limited while this was built, so nothing was compared with photographs side by side.
 
-**Known gaps.** The round bay in the sea front of the Ceremonial Hall is a straight portico. The selamlık has 127 K triangles at LOD 0 (budget 120 K, entered in the test). The old open stand, the Swissotel, the
+**Known gaps.** The round bay in the sea front of the Ceremonial Hall is a straight portico. The Beşiktaş supporters wear the red and black of the shared `fan` character. The selamlık has 127 K triangles at LOD 0 (budget 120 K, entered in the test). The old open stand, the Swissotel, the
 Glass Pavilion and the workshops behind the harem are map buildings with corrected heights and colours. The clocks stand still. The tunnel portal is only the southern mouth.
 
 **Debugging.** The palace has its own frame: origin 41.03911, 29.00055, −Z = 159 degrees (sea), +X towards the clock tower; sea wall at z = −58.6. A wing that leaves a gap: compare `landmark plan dolmabahce/<id>` of both neighbours.

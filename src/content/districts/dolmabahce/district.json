@@ -9,6 +9,8 @@
   "style": {"facades": {"apartment": 6, "levantine": 3, "rowhouse": 2, "civic": 1}, "palette": ["#ece4d2", "#ddd0b4", "#cfc3ae", "#e6d3b3", "#c9b79c", "#d8d8d0", "#bfae98", "#e9ddc8"], "roofs": {"flat": 4, "hipped": 5}, "floors": {"min": 3, "max": 7, "typical": 5}, "shopfronts": 0.45, "streets": "asphalt", "wear": 0.25, "greenery": 0.6},
   "life": {"pedestrians": 1.3, "traffic": 1.5, "parkedCars": 0.7, "people": {"tourist": 4, "fan": 2, "office-worker": 2, "student": 2, "local-woman": 1, "local-man": 1, "simit-seller": 0.3}, "vehicles": {"taxi": 3, "city-bus": 2, "tour-bus": 1.2, "dolmus": 0.8, "merkur-s": 0.8}, "animals": {"cats": 14, "dogs": 5, "gulls": 26, "pigeons": 30}},
   "clear": [
+    {"circle": {"at": [41.038092, 28.997113], "radius": 11}, "what": ["props"]},
+    {"circle": {"at": [41.039104, 28.998461], "radius": 16}, "what": ["props"]},
     {"polygon": [[41.037773, 28.99628], [41.037926, 28.996206], [41.038205, 28.99721], [41.038053, 28.997284]], "what": ["trees"]},
     {"circle": {"at": [41.039164, 28.998433], "radius": 16}, "what": ["trees"]}
   ],
@@ -86,9 +88,9 @@
     {"archetype": "tourist", "activity": "phone", "at": [41.03806, 28.996951], "headingDeg": 69.8, "hours": [9, 18]},
     {"archetype": "tourist", "activity": "selfie", "at": [41.037565, 28.996229], "headingDeg": 238.8, "hours": [9, 20]},
     {"archetype": "simit-seller", "activity": "sell", "at": [41.037742, 28.996248], "headingDeg": 250, "hours": [7, 19]},
-    {"archetype": "gardener", "activity": "sweep", "at": [41.038461, 28.998003], "headingDeg": 200, "hours": [8, 17]},
+    {"archetype": "gardener", "activity": "sweep", "at": [41.038471, 28.997973], "headingDeg": 200, "hours": [8, 17]},
     {"archetype": "gardener", "activity": "sweep", "at": [41.038372, 28.998393], "headingDeg": 20, "hours": [8, 17]},
-    {"archetype": "tourist", "activity": "selfie", "at": [41.038554, 28.99809], "headingDeg": 159, "hours": [9, 18]},
+    {"archetype": "tourist", "activity": "selfie", "at": [41.038535, 28.998042], "headingDeg": 339, "hours": [9, 18]},
     {"archetype": "elder-woman", "activity": "sit", "at": [41.038596, 28.998088], "headingDeg": 159, "hours": [10, 17]},
     {"archetype": "local-woman", "activity": "sit-tea", "at": [41.03736, 28.996257], "headingDeg": 150, "hours": [9, 23]},
     {"archetype": "elder-man", "activity": "sit-tea", "at": [41.037296, 28.996299], "headingDeg": 150, "hours": [9, 23]},
@@ -118,7 +120,7 @@
   ],
   "beads": [
     {"at": [41.037642, 28.996451], "y": 0.6, "hint": {"tr": "Zamanı gösteren kulenin sırtında; akrep de yelkovan da göremez.", "en": "Behind the tower that tells the time, where neither hand can see it."}},
-    {"at": [41.03852, 28.998305], "y": 0.5, "hint": {"tr": "Kuğular gözünü ayırmıyor ama mermer oldukları için söyleyemiyorlar.", "en": "The swans never take their eyes off it, but being marble they cannot tell."}},
+    {"at": [41.038521, 28.998342], "y": 0.5, "hint": {"tr": "Kuğular gözünü ayırmıyor ama mermer oldukları için söyleyemiyorlar.", "en": "The swans never take their eyes off it, but being marble they cannot tell."}},
     {"at": [41.038982, 29.001787], "y": 0.5, "hint": {"tr": "Padişahın kayığa bindiği yerde, sudan sekiz adım geride.", "en": "Where the sultan stepped into his barge, eight paces back from the water."}},
     {"at": [41.0384, 28.995803], "y": 0.8, "hint": {"tr": "Eski tribünün dibinde. Son maçtan kalma bir dua gibi duruyor.", "en": "At the foot of the old stand, like a prayer left over from the last match."}},
     {"at": [41.041664, 29.003328], "y": 0.5, "hint": {"tr": "Yokuşun en alt basamağında; sıra evlerin sonuncusuna sor.", "en": "At the lowest step of the hill; ask the last house in the row."}}
