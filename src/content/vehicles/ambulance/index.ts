@@ -111,6 +111,11 @@ const spec: CarSpec = {
     onRoof(b, p, 0, 0.7, (c) => c.mat('plastic', '#e4e6e5').box(1.1, 0.14, 1.2, { y: -0.02, bevel: 0.05 }), -0.02);
     // Strobes at the upper corners of the tail and in the grille.
     b.mirrorX((c) => c.mat('led-blue').box(0.2, 0.07, 0.04, { x: 0.62, y: 2.43, z: LENGTH / 2 - 0.085 }));
+    // Tail lamps and rear indicators in upright housings at the corners.
+    if (b.lod < 2) b.mirrorX((c) => {
+      const [u, v] = p.car.wall.tail(0.9, 1.0);
+      onSurface(c, p.car.wall, u, v, (d) => d.mat('taillight', '#c4150e').box(0.11, 0.24, 0.025, { z: -0.008 }).mat('indicator', '#d9812a').box(0.11, 0.09, 0.025, { y: -0.1, z: -0.008 }), 0.004);
+    });
     if (!b.detail) return;
     b.mirrorX((c) => {
       const [u, v] = p.car.wall.nose(0.2, 0.66);

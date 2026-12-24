@@ -73,7 +73,6 @@ function luggage(b: ModelBuilderApi): void {
   pod(b, [
     { at: half + 0.0, y: 1.02, w: 0.3, h: 0.19, n: 4 }, { at: half + 0.07, y: 1.03, w: 0.41, h: 0.27, n: 4 }, { at: half + 0.3, y: 1.03, w: 0.41, h: 0.27, n: 4 }, { at: half + 0.37, y: 1.02, w: 0.3, h: 0.18, n: 3 },
   ], { segments: seg });
-  if (b.lod === 2) return;
   b.mat('black').box(0.3, 0.03, 0.34, { y: 0.865, z: half + 0.18 });
   b.mat('taillight', '#d8180e').box(0.2, 0.045, 0.014, { y: 1.0, z: half + 0.374 });
   if (!near) return;
