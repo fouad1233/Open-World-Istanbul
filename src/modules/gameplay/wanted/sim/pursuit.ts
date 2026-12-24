@@ -94,15 +94,16 @@ export class Pursuit {
   #send(dt: number): void {
     this.#fuel -= dt;
     if ((this.#next -= dt) > 0) return;
-    const { level, last } = this.file, open = (Object.entries(FORCE[level]!) as Array<[UnitKind, number]>).filter(([kind, n]) => ['car', 'bike', 'armoured', 'helicopter'].includes(kind) && this.#hunters.filter((h) => h.kind === kind).length < n && (kind !== 'helicopter' || this.#fuel <= 0));
+    const { level, last } = this.file, open = (Object.entries(FORCE[level]!) as Array<[UnitKind, number]>).filter(([kind, n]) => ['car', 'bike', 'armoured', 'helicopter', ...(this.#plan === 'stands' || this.#plan === 'runs' ? ['officer'] : [])].includes(kind) && this.#hunters.filter((h) => h.kind === kind).length < n && (kind !== 'helicopter' || this.#fuel <= 0));
     this.#next = RESPONSE[level]!;
     const kind = open[0]?.[0];
     if (!kind) return;
     const ids = this.#roads.edgesNear(last.x, last.z, 230);
     for (let i = 0; i < 30; i++) {
       const e = this.#roads.edge(ids[Math.floor(this.#rng.next() * ids.length)]!), h = this.#place({ edge: e.id, direction: e.lanesForward ? 1 : -1, s: e.length / 2, x: 0, z: 0, yaw: 0 }), d = Math.hypot(h.x - last.x, h.z - last.z);
-      if (d < 110 || d > 230 || !this.#roads.allows(e.id, 'car')) continue;
-      this.#hunters.push({ ...h, kind, sees: false, life: kind === 'helicopter' ? HOVER : Infinity, way: [], think: 0, there: false, walks: false });
+      const near = kind === 'officer' ? 38 : 110;
+      if (d < near || d > near * 2.1 || !this.#roads.allows(e.id, kind === 'officer' ? 'foot' : 'car')) continue;
+      this.#hunters.push({ ...h, kind, sees: false, life: kind === 'helicopter' ? HOVER : Infinity, way: [], think: 0, there: false, walks: kind === 'officer' });
       return;
     }
   }
@@ -147,7 +148,7 @@ export class Pursuit {
 
   #walk(h: Hunter, d: number, dt: number): boolean {
     const { file } = this, chase = file.phase === 'chase';
-    if ((h.think -= dt) <= 0) {
+    if ((h.think -= dt) <= 0 || !h.goal) {
       h.think = chase ? 0.7 : 8;
       const r = h.there ? Math.min(file.radius, 70) * 0.8 : 0;
       h.goal = { x: file.last.x + this.#rng.range(-r, r), z: file.last.z + this.#rng.range(-r, r) };
