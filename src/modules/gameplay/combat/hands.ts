@@ -108,7 +108,7 @@ export class Hands {
       this.#held += dt;
       if (this.#held > HOLD) wheel?.show();
       // The mouse wheel is down for a single frame.
-      if (!input.pressed('next-weapon') || input.device !== 'keyboard') return;
+      if (input.device !== 'keyboard' || !(input.pressed('next-weapon') || input.pressed('prev-weapon'))) return;
     }
     if (input.device === 'keyboard' && (input.pressed('next-weapon') || input.pressed('prev-weapon'))) this.#cycle(input.pressed('next-weapon') ? 1 : -1);
     else if (!holds && this.#held > 0) {

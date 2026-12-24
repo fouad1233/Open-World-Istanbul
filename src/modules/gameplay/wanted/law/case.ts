@@ -93,7 +93,7 @@ export class Case {
 
   /** Is this near enough to take part in the search? */
   covers(p: Spot): boolean {
-    return this.level > 0 && Math.hypot(p.x - this.last.x, p.z - this.last.z) < this.radius + 30;
+    return this.level > 0 && Math.hypot(p.x - this.last.x, p.z - this.last.z) < this.radius * 0.5 + 12;
   }
 
   get radius(): number {

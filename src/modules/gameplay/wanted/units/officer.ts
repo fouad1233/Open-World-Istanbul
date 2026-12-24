@@ -33,7 +33,7 @@ export class Officer implements Unit {
   sees = false;
   done = false;
   #fight: Fighter | null = null;
-  #order: 'none' | 'chase' | 'search' | 'hold' | 'home' = 'none';
+  #order: 'none' | 'chase' | 'told' | 'search' | 'hold' | 'home' = 'none';
   #wait = 0;
   #talk: number;
   #far = 0;
@@ -118,11 +118,14 @@ export class Officer implements Unit {
   /** From corner to corner of the search area. */
   #search(s: Scene): void {
     this.#lower();
-    if (this.#order === 'search' && this.#wait > 0) return;
-    const { last, radius } = s.file, a = this.#rng.range(0, Math.PI * 2), r = this.#order === 'search' ? Math.min(radius, 70) * Math.sqrt(this.#rng.next()) * 0.8 : 3;
-    this.npc.command({ type: 'goto', to: [last.x + Math.sin(a) * r, this.npc.position.y, last.z + Math.cos(a) * r], speed: this.#order === 'search' ? 'walk' : 'run' });
-    this.#order = 'search';
-    this.#wait = this.#rng.range(6, 11);
+    const { last, radius } = s.file, away = Math.hypot(last.x - this.npc.position.x, last.z - this.npc.position.z);
+    // First at a run to the place they were told.
+    const there = this.#order === 'search' || (this.#order === 'told' && away < 12);
+    if (this.#wait > 0 && (this.#order === 'search' || (this.#order === 'told' && !there))) return;
+    const a = this.#rng.range(0, Math.PI * 2), r = there ? Math.min(radius, 70) * Math.sqrt(this.#rng.next()) * 0.8 : 3;
+    this.npc.command({ type: 'goto', to: [last.x + Math.sin(a) * r, this.npc.position.y, last.z + Math.cos(a) * r], speed: there ? 'walk' : 'run' });
+    this.#order = there ? 'search' : 'told';
+    this.#wait = there ? this.#rng.range(6, 11) : 9;
     if (this.#talk < 0) {
       this.#talk = this.#rng.range(9, 18);
       this.npc.say(this.#rng.pick(WHERE), 2.8);

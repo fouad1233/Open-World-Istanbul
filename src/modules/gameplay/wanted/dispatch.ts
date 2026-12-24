@@ -13,7 +13,8 @@ import { RoadBlock } from './units/road-block.ts';
 const VEHICLE: Partial<Record<UnitKind, string>> = { car: 'police-sedan', bike: 'police-bike', armoured: 'police-suv', cannon: 'water-cannon' };
 /** Officers on foot at the same time, whoever let them out. */
 const FEET = 9;
-interface Post { kind: UnitKind; unit: Unit | null }
+/** `off` = on the way home, no longer counts. */
+interface Post { kind: UnitKind; unit: Unit | null; off?: boolean }
 
 /** The control room: compares who is there with who should be there and sends the next one from a street nobody looks into. */
 export class Dispatch {
@@ -34,7 +35,7 @@ export class Dispatch {
   }
 
   count(kind?: UnitKind): number {
-    return kind ? this.posts.filter((p) => p.kind === kind).length : this.posts.length;
+    return this.posts.filter((p) => !p.off && (!kind || p.kind === kind)).length;
   }
 
   *units(): Generator<Unit> {
@@ -157,7 +158,10 @@ export class Dispatch {
   }
 
   leave(): void {
-    for (const u of this.units()) u.leave();
+    for (const p of this.posts) {
+      p.unit?.leave();
+      p.off = true;
+    }
   }
 
   dispose(): void {
