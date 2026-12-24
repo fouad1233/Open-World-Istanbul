@@ -61,7 +61,7 @@ function rows(b: ModelBuilderApi): void {
     own.forEach((p, i) => b.at(p, () => {
       const n = first + i;
       b.sign(NAMES[n % NAMES.length]!, 4.2, 0.42, { y: 2.02, z: -1.47, background: ['#7c1f1b', '#163e5e', '#1f4f3b'][n % 3], color: '#fff3d6', font: 'display', glow: 0.9 });
-      if (i % 5 === 2) b.light([0, 2.2, -0.6], { color: '#ffc27a', intensity: 90, range: 13 });
+      if (i % 4 === 1) b.light([0, 2.2, -0.6], { color: '#ffc27a', intensity: 120, range: 17 });
       b.anchor(`queue.${n + 1}`, [0.2, 0, -2.4], Math.PI);
     }));
     rooms.push(...own);
@@ -71,7 +71,7 @@ function rows(b: ModelBuilderApi): void {
   // Bulbs along the awning and a lit wall: only few rooms have a real lamp, but all of them glow over the water.
   b.instances(rooms, () => {
     b.mat('lamp', '#ffd596');
-    for (let i = 0; i < 9; i++) b.box(0.07, 0.09, 0.07, { x: (i / 8 - 0.5) * 5.4, y: 1.62, z: -1.4, skip: 't' });
+    for (let i = 0; i < 9; i++) b.box(0.05, 0.07, 0.05, { x: (i / 8 - 0.5) * 5.4, y: 1.62, z: -1.4, skip: 't' });
     b.mat('glass-lit', '#e8b878').box(5.4, 1.5, 0.04, { y: 1.15, z: DEPTH - 0.13, skip: 'bktlr' }).box(5.4, 0.03, 3.4, { y: ROOF - 0.06, z: 2.1, skip: 'tfklr' });
   });
   // Kitchen side: grill with its hood, ice with the catch of the day at the door, a board with the menu.

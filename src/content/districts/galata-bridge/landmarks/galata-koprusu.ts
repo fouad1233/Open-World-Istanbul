@@ -24,7 +24,7 @@ export default {
         bridgeTower(b, { road: p[1] });
         // The kit leaves the mast out far away; the silhouette keeps it.
         if (b.lod) b.mat('iron-black').box(0.14, 3.4, 0.14, { y: p[1] + 13, skip: 'b' });
-        if (b.lod === 0) b.at({ y: p[1] + 7.15, z: 2.58, ry: Math.PI }, () => b.sign('GALATA KÖPRÜSÜ', 3.8, 0.5, { color: '#e8edf0', background: '#33444e', glow: 0.5 }));
+        if (b.lod === 0) b.at({ y: p[1] + 3.55, z: 2.6, ry: Math.PI }, () => b.sign('GALATA KÖPRÜSÜ', 3.8, 0.5, { color: '#e8edf0', background: '#33444e', glow: 0.5 }));
       });
       if (b.lod === 0) b.anchor(`photo.${i * 2 + (k > 0 ? 2 : 1)}`, road.at(s + (i ? 9.5 : -9.5) * 1.6, k * (HALF - 1.2), 0.17), road.yaw(s) - (k * Math.PI) / 2);
     }
