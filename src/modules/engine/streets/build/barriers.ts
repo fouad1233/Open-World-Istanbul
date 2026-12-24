@@ -19,8 +19,8 @@ const LAND_WALL = skin('brick-byzantine', '#b7a68c'), LAND_TOP = skin('ashlar-ro
  * is low and rough. Everywhere else they are Byzantine: stone with bands of brick, whole stretches robbed down to the core.
  */
 const OLD_WALLS = [
-  { name: 'palace', x0: 168, z0: 555, x1: 714, z1: 1389, face: skin('rubble-wall', '#aa9d88'), kept: 1, tallest: 13 },
-  { name: 'genoese', x0: -756, z0: -1222, x1: 504, z1: 111, face: skin('rubble-wall', '#a29684'), kept: 0.6, tallest: 5.5 },
+  { name: 'palace', x0: 168, z0: 555, x1: 714, z1: 1389, face: skin('limestone', '#aca08b'), kept: 1, tallest: 13 },
+  { name: 'genoese', x0: -756, z0: -1222, x1: 504, z1: 111, face: skin('limestone', '#9c907c'), kept: 0.6, tallest: 5.5 },
 ] as const;
 const BYZANTINE = { face: LAND_WALL, kept: 0.7, tallest: Infinity };
 
