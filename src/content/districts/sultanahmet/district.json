@@ -552,6 +552,39 @@
    }
   }
  ],
+ "clear": [
+  {
+   "what": [
+    "trees"
+   ],
+   "polygon": [
+    [
+     41.007282,
+     28.978522
+    ],
+    [
+     41.007386,
+     28.978272
+    ],
+    [
+     41.006917,
+     28.97789
+    ],
+    [
+     41.006285,
+     28.977186
+    ],
+    [
+     41.006025,
+     28.977812
+    ],
+    [
+     41.006796,
+     28.978183
+    ]
+   ]
+  }
+ ],
  "places": [
   {
    "id": "at-meydani",
@@ -1237,6 +1270,390 @@
     28.975689
    ],
    "headingDeg": 313
+  },
+  {
+   "prop": "carpet-hung",
+   "at": [
+    41.004617,
+    28.977586
+   ],
+   "headingDeg": 124
+  },
+  {
+   "prop": "flower-pots",
+   "at": [
+    41.004642,
+    28.977608
+   ],
+   "headingDeg": 124
+  },
+  {
+   "prop": "copper-table",
+   "at": [
+    41.004667,
+    28.97763
+   ],
+   "headingDeg": 124
+  },
+  {
+   "prop": "lamp-stand",
+   "at": [
+    41.004691,
+    28.977652
+   ],
+   "headingDeg": 124
+  },
+  {
+   "prop": "carpet-stack",
+   "at": [
+    41.004741,
+    28.977696
+   ],
+   "headingDeg": 124
+  },
+  {
+   "prop": "scarf-rack",
+   "at": [
+    41.004765,
+    28.977718
+   ],
+   "headingDeg": 124
+  },
+  {
+   "prop": "souvenir-stand",
+   "at": [
+    41.00479,
+    28.97774
+   ],
+   "headingDeg": 124
+  },
+  {
+   "prop": "bazaar-carpet-rolls",
+   "at": [
+    41.004864,
+    28.977806
+   ],
+   "headingDeg": 124
+  },
+  {
+   "prop": "postcard-rack",
+   "at": [
+    41.004889,
+    28.977828
+   ],
+   "headingDeg": 124
+  },
+  {
+   "prop": "carpet-hung",
+   "at": [
+    41.004913,
+    28.97785
+   ],
+   "headingDeg": 124
+  },
+  {
+   "prop": "flower-pots",
+   "at": [
+    41.004938,
+    28.977872
+   ],
+   "headingDeg": 124
+  },
+  {
+   "prop": "copper-table",
+   "at": [
+    41.004963,
+    28.977894
+   ],
+   "headingDeg": 124
+  },
+  {
+   "prop": "lamp-stand",
+   "at": [
+    41.004987,
+    28.977916
+   ],
+   "headingDeg": 124
+  },
+  {
+   "prop": "carpet-stack",
+   "at": [
+    41.005036,
+    28.97796
+   ],
+   "headingDeg": 124
+  },
+  {
+   "prop": "scarf-rack",
+   "at": [
+    41.005061,
+    28.977982
+   ],
+   "headingDeg": 124
+  },
+  {
+   "prop": "souvenir-stand",
+   "at": [
+    41.005086,
+    28.978004
+   ],
+   "headingDeg": 124
+  },
+  {
+   "prop": "bazaar-carpet-rolls",
+   "at": [
+    41.00511,
+    28.978026
+   ],
+   "headingDeg": 124
+  },
+  {
+   "prop": "postcard-rack",
+   "at": [
+    41.005135,
+    28.978048
+   ],
+   "headingDeg": 124
+  },
+  {
+   "prop": "carpet-hung",
+   "at": [
+    41.00516,
+    28.97807
+   ],
+   "headingDeg": 124
+  },
+  {
+   "prop": "flower-pots",
+   "at": [
+    41.005184,
+    28.978092
+   ],
+   "headingDeg": 124
+  },
+  {
+   "prop": "copper-table",
+   "at": [
+    41.005209,
+    28.978113
+   ],
+   "headingDeg": 124
+  },
+  {
+   "prop": "lamp-stand",
+   "at": [
+    41.005234,
+    28.978135
+   ],
+   "headingDeg": 124
+  },
+  {
+   "prop": "postcard-rack",
+   "at": [
+    41.004611,
+    28.977651
+   ],
+   "headingDeg": 304
+  },
+  {
+   "prop": "carpet-hung",
+   "at": [
+    41.004636,
+    28.977673
+   ],
+   "headingDeg": 304
+  },
+  {
+   "prop": "flower-pots",
+   "at": [
+    41.004661,
+    28.977695
+   ],
+   "headingDeg": 304
+  },
+  {
+   "prop": "copper-table",
+   "at": [
+    41.004685,
+    28.977717
+   ],
+   "headingDeg": 304
+  },
+  {
+   "prop": "lamp-stand",
+   "at": [
+    41.00471,
+    28.977739
+   ],
+   "headingDeg": 304
+  },
+  {
+   "prop": "carpet-stack",
+   "at": [
+    41.004735,
+    28.977761
+   ],
+   "headingDeg": 304
+  },
+  {
+   "prop": "scarf-rack",
+   "at": [
+    41.004759,
+    28.977783
+   ],
+   "headingDeg": 304
+  },
+  {
+   "prop": "souvenir-stand",
+   "at": [
+    41.004784,
+    28.977805
+   ],
+   "headingDeg": 304
+  },
+  {
+   "prop": "bazaar-carpet-rolls",
+   "at": [
+    41.004809,
+    28.977827
+   ],
+   "headingDeg": 304
+  },
+  {
+   "prop": "postcard-rack",
+   "at": [
+    41.004833,
+    28.977849
+   ],
+   "headingDeg": 304
+  },
+  {
+   "prop": "carpet-hung",
+   "at": [
+    41.004858,
+    28.977871
+   ],
+   "headingDeg": 304
+  },
+  {
+   "prop": "flower-pots",
+   "at": [
+    41.004907,
+    28.977915
+   ],
+   "headingDeg": 304
+  },
+  {
+   "prop": "copper-table",
+   "at": [
+    41.004932,
+    28.977937
+   ],
+   "headingDeg": 304
+  },
+  {
+   "prop": "lamp-stand",
+   "at": [
+    41.004981,
+    28.977981
+   ],
+   "headingDeg": 304
+  },
+  {
+   "prop": "carpet-stack",
+   "at": [
+    41.005006,
+    28.978003
+   ],
+   "headingDeg": 304
+  },
+  {
+   "prop": "scarf-rack",
+   "at": [
+    41.00503,
+    28.978025
+   ],
+   "headingDeg": 304
+  },
+  {
+   "prop": "souvenir-stand",
+   "at": [
+    41.00508,
+    28.978069
+   ],
+   "headingDeg": 304
+  },
+  {
+   "prop": "bazaar-carpet-rolls",
+   "at": [
+    41.005129,
+    28.978113
+   ],
+   "headingDeg": 304
+  },
+  {
+   "prop": "postcard-rack",
+   "at": [
+    41.005154,
+    28.978135
+   ],
+   "headingDeg": 304
+  },
+  {
+   "prop": "carpet-hung",
+   "at": [
+    41.005178,
+    28.978157
+   ],
+   "headingDeg": 304
+  },
+  {
+   "prop": "flower-pots",
+   "at": [
+    41.005203,
+    28.978178
+   ],
+   "headingDeg": 304
+  },
+  {
+   "prop": "copper-table",
+   "at": [
+    41.005228,
+    28.9782
+   ],
+   "headingDeg": 304
+  },
+  {
+   "prop": "flower-bed",
+   "at": [
+    41.007052,
+    28.978233
+   ],
+   "headingDeg": 208.8
+  },
+  {
+   "prop": "flower-bed",
+   "at": [
+    41.007081,
+    28.978165
+   ],
+   "headingDeg": 208.8
+  },
+  {
+   "prop": "flower-bed",
+   "at": [
+    41.006925,
+    28.978194
+   ],
+   "headingDeg": 208.8
+  },
+  {
+   "prop": "flower-bed",
+   "at": [
+    41.006981,
+    28.978059
+   ],
+   "headingDeg": 208.8
   }
  ],
  "people": [
@@ -1802,6 +2219,96 @@
    "facade": "ottoman",
    "roof": "hipped",
    "color": "#d6cbb4"
+  },
+  "w135988944": {
+   "floors": 4,
+   "facade": "levantine",
+   "roof": "hipped",
+   "color": "#e3cfa0"
+  },
+  "w527165809": {
+   "floors": 4,
+   "facade": "levantine",
+   "roof": "hipped",
+   "color": "#d8b98c"
+  },
+  "w527165810": {
+   "floors": 4,
+   "facade": "timber",
+   "roof": "hipped",
+   "color": "#b7c4b4"
+  },
+  "w527165209": {
+   "floors": 4,
+   "facade": "levantine",
+   "roof": "hipped",
+   "color": "#d9d3c8"
+  },
+  "w527165212": {
+   "floors": 4,
+   "facade": "levantine",
+   "roof": "hipped",
+   "color": "#e9dfc9"
+  },
+  "w527164574": {
+   "floors": 4,
+   "facade": "timber",
+   "roof": "hipped",
+   "color": "#8fa3ad"
+  },
+  "w229423724": {
+   "floors": 5,
+   "facade": "levantine",
+   "roof": "hipped",
+   "color": "#e6d9bd"
+  },
+  "w527579386": {
+   "floors": 5,
+   "facade": "levantine",
+   "roof": "hipped",
+   "color": "#c98a63"
+  },
+  "w527579387": {
+   "floors": 5,
+   "facade": "levantine",
+   "roof": "hipped",
+   "color": "#d9d3c8"
+  },
+  "w527172436": {
+   "floors": 5,
+   "facade": "levantine",
+   "roof": "hipped",
+   "color": "#e3cfa0"
+  },
+  "w527579384": {
+   "floors": 5,
+   "facade": "apartment",
+   "roof": "hipped",
+   "color": "#d9c9ad"
+  },
+  "w527579388": {
+   "floors": 5,
+   "facade": "levantine",
+   "roof": "hipped",
+   "color": "#d8b98c"
+  },
+  "w527579392": {
+   "floors": 5,
+   "facade": "timber",
+   "roof": "hipped",
+   "color": "#a9604a"
+  },
+  "w527164576": {
+   "floors": 3,
+   "facade": "timber",
+   "roof": "hipped",
+   "color": "#e9dfc9"
+  },
+  "w527579395": {
+   "floors": 4,
+   "facade": "timber",
+   "roof": "hipped",
+   "color": "#b98a5c"
   }
  }
 }
