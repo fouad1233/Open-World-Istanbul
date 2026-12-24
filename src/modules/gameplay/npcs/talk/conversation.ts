@@ -88,7 +88,10 @@ export class Conversation {
 
   async talk(p: Person): Promise<void> {
     const dialog = this.#ctx.services.tryGet('dialog'), s = this.#city, chat = new Chat();
-    if (!start(p, s, chat)) return;
+    // Who sits on a chair or stands behind a counter stays there and only turns the head.
+    const stays = p.fixed;
+    if (stays) this.#face(p);
+    else if (!start(p, s, chat)) return;
     // The others wait politely.
     for (const m of p.party?.members ?? []) if (m !== p && (m.task?.rank ?? 0) < RANK.talk) m.stop();
     const hello = s.line(p, 'greet') ?? { tr: 'Buyurun?', en: 'Yes?' };
@@ -100,8 +103,9 @@ export class Conversation {
     this.#open = true;
     try {
       let text = hello, helped = false, topics = this.#topics(p);
-      while (!chat.over && p.alive && this.#crowd.all.has(p) && p.task === chat) {
-        chat.speak(p, Math.min(6, 1.5 + text.tr.length * 0.045));
+      while (!chat.over && p.alive && this.#crowd.all.has(p) && (stays ? p.fixed : p.task === chat)) {
+        if (stays) p.gesture('talk', true);
+        else chat.speak(p, Math.min(6, 1.5 + text.tr.length * 0.045));
         const options = topics.map((t) => ({ text: pick(p, T[t]), disabled: t === 'tip' && (this.#ctx.services.tryGet('economy')?.money ?? 0) < TIP }));
         const answer = await dialog.ask({ speaker: p.kin.name, text, options }), topic = topics[answer] ?? 'bye';
         this.#ctx.events.emit('npc:talked', { npc: p, topic });
@@ -114,11 +118,17 @@ export class Conversation {
     } finally {
       this.#open = false;
       chat.over = true;
+      if (stays) p.handle.lookAt(null);
       if (p.task === chat) {
         finish(p, s);
         carryOn(p, s);
       }
     }
+  }
+
+  #face(p: Person): void {
+    const me = this.#city.player;
+    if (me) p.handle.lookAt({ x: me.position.x, y: me.position.y + 1.6, z: me.position.z });
   }
 
   #topics(p: Person): Topic[] {

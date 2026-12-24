@@ -104,8 +104,13 @@ function walk(p: Person, s: Street, dt: number, pace: number): void {
     p.stuck = speed < pace * 0.3 ? p.stuck + dt : Math.max(0, p.stuck - dt);
     if (speed > pace * 0.6) p.jams = Math.max(0, p.jams - dt * 0.15);
     if (p.stuck > PATIENCE) {
-      // Something the map does not know. Remember it, look for another way.
-      s.map.learn(o.x + (dx / d) * 0.9, o.z + (dz / d) * 0.9);
+      // Something the map does not know, unless it is only somebody who stands there. Remember it, look for another way.
+      const lx = o.x + (dx / d) * 0.9, lz = o.z + (dz / d) * 0.9;
+      let somebody = false;
+      s.near(lx, lz, 1, (q) => {
+        somebody ||= q !== p && q.far(lx, lz) < 0.9;
+      });
+      if (!somebody) s.map.learn(lx, lz);
       const end = path[path.length - 1]!;
       p.stuck = 0;
       if (++p.jams > 1 || !s.send(p, end.x, end.z, p.pace)) p.stop();

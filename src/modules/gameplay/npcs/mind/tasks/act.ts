@@ -157,7 +157,7 @@ export class Sit implements Task {
   }
 
   think(p: Person, s: Street, dt: number): boolean {
-    if (!this.#free || this.#left <= 0) return true;
+    if (!this.#free || this.#left <= 0 || s.rain > 0.4) return true;
     const { position: [x, y, z], yaw } = this.spot;
     if (!this.#back) {
       if (p.far(x, z) > (p.arrived ? 2.2 : 0.9)) return p.arrived || (this.#walk -= dt) < 0;

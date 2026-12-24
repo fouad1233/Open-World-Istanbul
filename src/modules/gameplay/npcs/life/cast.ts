@@ -78,8 +78,15 @@ export class Cast {
       const thing = rng.weighted(things);
       p.carries = thing === 'none' ? null : thing;
     }
-    p.umbrella = rain > 0.15 && !p.kin.carries && !kid && !tags.has('jogger') && !tags.has('interior') && rng.chance(0.62);
-    p.empty();
+    this.shelter(p, rain > 0.15);
+  }
+
+  /** It begins to rain: many have an umbrella, the others hurry. */
+  shelter(p: Person, wet: boolean): void {
+    const { rng, tags } = p;
+    p.wet = wet;
+    p.umbrella = wet && !p.kin.carries && !tags.has('child') && !tags.has('jogger') && !tags.has('interior') && !tags.has('scene') && rng.chance(0.62);
+    if (p.task === null || p.task.id === 'stroll' || p.task.id === 'together' || p.task.id === 'errand') p.empty();
   }
 }
 

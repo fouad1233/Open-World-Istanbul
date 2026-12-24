@@ -167,6 +167,7 @@ export class Crowd implements NpcService, Voice {
         if (p.alive) {
           p.fear = Math.max(0, p.fear - gap * 0.03);
           p.anger = Math.max(0, p.anger - gap * 0.02);
+          if (p.wet !== s.rain > 0.15 && p.rng.chance(gap * 0.4)) this.#cast.shelter(p, !p.wet);
           if (d < 60) sense(p, s, gap);
         }
         if (!p.task) carryOn(p, s);

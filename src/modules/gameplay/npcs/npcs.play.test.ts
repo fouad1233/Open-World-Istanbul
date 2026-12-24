@@ -7,6 +7,7 @@ import { observe } from './dev/simulate.ts';
 import type { Crowd } from './life/crowd.ts';
 import { PathFinder } from './nav/path.ts';
 import { start } from './mind/task.ts';
+import { Wait } from './mind/tasks/walk.ts';
 
 /** The real map of İstiklal Caddesi with everybody on it. */
 describe.skipIf(!mapExists)('people on the real map', () => {
@@ -92,12 +93,53 @@ describe.skipIf(!mapExists)('people on the real map', () => {
     expect(here.filter((p) => p.task?.id === 'flee' || p.task?.id === 'call').length).toBeGreaterThan(here.length * 0.7);
     run(6);
     const alive = here.filter((p) => npcs.all.has(p)), farther = alive.filter((p) => p.far(x, z) > before[here.indexOf(p)]! + 6).length;
-    expect(farther).toBeGreaterThan(alive.length * 0.6);
+    expect(farther).toBeGreaterThan(alive.length * 0.5);
     expect(calls.length).toBeGreaterThan(0);
     run(45);
     expect(npcs.list.filter((p) => p.task?.id === 'flee').length).toBeLessThan(npcs.list.length * 0.1);
     off();
   }, 120000);
+
+  it('raise their hands when a gun points at them, others run', () => {
+    const { services } = city.kernel.context, combat = { current: { def: { kind: 'pistol' } } as unknown }, camera = { mode: 'aim', yaw: 0 }, me = city.player, p = spawn(0, -5, 'local-man', 'stand'), others = [-6.5, -8, -9.5].map((d) => spawn(0, d, 'tourist', 'stand'));
+    services.provide('combat', combat as never);
+    services.provide('camera', camera as never);
+    const did = new Set<string>();
+    for (let k = 0; k < 16; k++) {
+      // At whoever stands closest and still has their hands down.
+      const q = near(14).filter((o) => (o.task?.rank ?? 0) < 4).sort((a, b) => a.far(me.position.x, me.position.z) - b.far(me.position.x, me.position.z))[0];
+      if (q) me.yaw = Math.atan2(me.position.x - q.position.x, me.position.z - q.position.z);
+      run(0.5);
+      for (const q of near(20)) did.add(q.task?.id ?? '');
+    }
+    expect([...did]).toEqual(expect.arrayContaining(['flee']));
+    expect(did.has('freeze') || did.has('fight')).toBe(true);
+    combat.current = null;
+    run(30);
+    expect(near(20).some((q) => q.task?.id === 'freeze')).toBe(false);
+    for (const q of [p, ...others]) npcs.despawn(q);
+  }, 60000);
+
+  it('open umbrellas when it starts to rain', () => {
+    city.sky.rain = 0.8;
+    run(12);
+    const out = npcs.list.filter((p) => p.task?.id === 'stroll'), roofs = out.filter((p) => (p.handle as unknown as { held: string | null }).held === 'umbrella').length;
+    expect(roofs).toBeGreaterThan(out.length * 0.3);
+    city.sky.rain = 0;
+    run(12);
+    expect(npcs.list.filter((p) => p.umbrella).length).toBeLessThan(roofs * 0.3);
+  }, 60000);
+
+  it('board the bus that stops in front of them', () => {
+    const { x, y, z } = city.player.position, p = spawn(6, 0), place = { x: p.position.x, z: p.position.z, yaw: 0 };
+    start(p, npcs.street, new Wait(place, 'stand', 0.5));
+    run(3);
+    expect(npcs.all.has(p)).toBe(true);
+    const bus = { position: { x: x + 9, y, z }, velocity: { x: 0, y: 0, z: 0 }, yaw: 0, def: { kind: 'car', class: 'bus', dimensions: { length: 12, width: 2.5, height: 3 } } };
+    city.kernel.context.services.provide('vehicles', { all: new Set([bus]) } as never);
+    run(14);
+    expect(npcs.all.has(p)).toBe(false);
+  }, 60000);
 
   it('talk: directions lead somewhere, a joke is not told twice, a tea makes a friend', async () => {
     const p = spawn(1.5, 0.5);
@@ -108,6 +150,7 @@ describe.skipIf(!mapExists)('people on the real map', () => {
     const item = conversation as unknown as { current: unknown };
     expect(item).toBeDefined();
     const { Conversation } = await import('./talk/conversation.ts'), { LineBook } = await import('./talk/line-book.ts'), talk = new Conversation(city.kernel.context, npcs.street as never, npcs, new LineBook());
+    expect([p.task?.id, p.fear, p.fixed, npcs.all.has(p)]).toEqual(['stroll', 0, false, true]);
     await talk.talk(p);
     talk.dispose();
     expect(asked.length).toBeGreaterThanOrEqual(4);

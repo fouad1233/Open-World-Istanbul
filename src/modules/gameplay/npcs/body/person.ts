@@ -64,6 +64,8 @@ export class Person implements Npc {
   /** Bag, umbrella, phone: what the hands go back to. */
   carries: string | null = null;
   umbrella = false;
+  /** Has noticed that it rains. */
+  wet = false;
   /** Stays although nobody looks: missions, shops, interiors. */
   persistent = false;
   /** Stands still for ever where it was put; the pavement does not matter to it. */
