@@ -1,5 +1,5 @@
 /** Life outside: benches, carts, gulls, tea, bins, cats, the wallet. */
-const QUAY = [41.0179, 28.9743], TAKSIM = [41.03695, 28.98515], CIHANGIR = [41.03205, 28.98395];
+const QUAY = [41.0179, 28.9743], TAKSIM = [41.03695, 28.98515], CIHANGIR = [41.03181, 28.98583];
 const give = (g, items) => g.eval((list) => list.forEach(([id, n]) => window.owi.services.get('inventory').add(id, n)), items);
 const lira = (g, n) => g.eval((want) => {
   const e = window.owi.services.get('economy');
@@ -31,6 +31,7 @@ export const street = {
     const sat = await g.live(6, () => window.__qa.player.mode === 'activity' && window.owi.services.get('interaction').current?.id === 'seat-act');
     await g.live(1);
     const clip = await g.eval(() => window.__qa.player.character.animation), act = await g.offer();
+    await g.picture('bench-behind');
     await g.picture('bench', { from: [1.6, 1.4, -2.6], at: [0, 0.6, 0] });
     await g.hold('move-y', () => g.live(1.2));
     await g.live(1);
@@ -150,13 +151,13 @@ export const street = {
   },
   async litter(g) {
     await g.go(TAKSIM);
-    await give(g, [['simit-paper', 6]]);
+    await give(g, [['paper-wrap', 6]]);
     const crowd = await g.run(20, () => window.owi.services.get('npcs').near?.(window.__qa.player.position, 9)?.length || [...window.owi.services.get('npcs').all].some((n) => Math.hypot(n.position.x - window.__qa.player.position.x, n.position.z - window.__qa.player.position.z) < 9));
     await g.eval(() => {
       window.__litter = [];
       window.owi.events.on('litter:thrown', (e) => window.__litter.push(e.tidy));
     });
-    const before = await g.eval(() => window.owi.services.get('inventory').count('simit-paper'));
+    const before = await g.eval(() => window.owi.services.get('inventory').count('paper-wrap'));
     const code = await g.key('reload');
     const throwOne = async () => {
       await g.tab.keyboard.down(code);
@@ -178,7 +179,7 @@ export const street = {
     const offer = await g.offer();
     await g.picture('bin');
     await g.use('bin');
-    const tidy = await g.eval(() => window.__litter.splice(0)), left = await g.eval(() => window.owi.services.get('inventory').count('simit-paper'));
+    const tidy = await g.eval(() => window.__litter.splice(0)), left = await g.eval(() => window.owi.services.get('inventory').count('paper-wrap'));
     return [!!crowd && street.length === 2 && street.every((t) => !t) && tidy.length > 0 && tidy.every(Boolean) && left === 0, `${before} papers, "${button}", on the street ${street.length}, people: ${words.join(' | ') || 'nobody says a word'}; "${offer?.text}": ${tidy.length} into the bin, ${left} left; ${(await g.said()).join(' | ')}`];
   },
   async cat(g) {
@@ -201,7 +202,7 @@ export const street = {
     const offer = await g.use('animals-pet');
     await g.live(1.6);
     await g.picture('cat', { from: [2, 1.1, -0.7], at: [0, 0.5, -0.5] });
-    await g.live(4);
+    await g.live(12, () => window.__qa.player.mode === 'foot');
     const end = await g.eval(() => ({ petted: window.__petted, mode: window.__qa.player.mode, gap: Math.hypot(window.__cat.position.x - window.__qa.player.position.x, window.__cat.position.z - window.__qa.player.position.z) }));
     await g.eval(() => window.owi.services.get('animals').despawn(window.__cat));
     return [end.petted === 1 && end.mode === 'foot', `"${offer.text}", ${JSON.stringify(end)}`];

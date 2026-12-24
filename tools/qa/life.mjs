@@ -46,7 +46,7 @@ tab.on('pageerror', (e) => complain(`uncaught: ${e.stack || e.message}`));
 async function start() {
   await tab.goto(`${base}${base.includes('?') ? '&' : '?'}quality=${o.quality}${o.query ? `&${o.query}` : ''}`, { waitUntil: 'commit' });
   if (!await g.until(() => window.owi?.services.tryGet('menus')?.current === 'start', null, 300)) return [false, 'no start screen'];
-  const bad = await g.eval(() => [...window.owi.reports.values()].filter((r) => r.state !== 'running').map((r) => `${r.id} ${r.state}: ${r.reason ?? ''}`));
+  const bad = await g.eval(() => [...window.owi.reports.values()].filter((r) => r.state !== 'running' && !(location.search.includes('disable=') && r.state === 'skipped')).map((r) => `${r.id} ${r.state}: ${r.reason ?? ''}`));
   await g.eval(() => window.owi.events.on('game:started', () => (window.__started = true)));
   await tab.getByText('Yeni oyun').first().click({ timeout: 60000 });
   if (!await g.until(() => window.__started === true, null, 90)) return [false, '"Yeni oyun" does nothing'];

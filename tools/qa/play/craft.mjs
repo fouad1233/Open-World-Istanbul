@@ -79,6 +79,7 @@ export const craft = {
     await g.eval(async () => void (await window.__qa.car('trainer-plane', { ahead: 0, right: 4, mode: 'parked' })));
     const on = await board(g);
     if (!on) return [false, 'cannot get in'];
+    const start = await g.eval(() => ({ x: window.__qa.v.position.x, y: window.__qa.v.position.y, z: window.__qa.v.position.z, yaw: window.__qa.v.yaw }));
     await g.picture('plane-seat', { from: [-2.6, 2.1, -4.2], at: [0, 1.7, -1.4] });
     const roll = await g.hold('throttle', () => g.watch(12, now));
     const climb = await g.hold(['throttle', 'pitch'], () => g.watch(14, now)), off = climb.findIndex((s) => s.above > 3);
@@ -88,7 +89,13 @@ export const craft = {
     await g.hold(['throttle', 'roll'], () => g.run(2));
     await g.run(2.5);
     const after = await g.eval(now);
-    // Down again on the engine alone: idle, and the stick back shortly before the ground.
+    // On the approach of the same runway, engine idle, no hand on the stick: it flares by itself.
+    await g.eval(async (start) => {
+      const { v } = window.__qa, s = Math.sin(start.yaw), c = Math.cos(start.yaw), back = -80;
+      await window.__qa.wait(window.__qa.service('world').prepare(start.x, start.z, 500));
+      v.place([start.x - s * back, start.y + 25, start.z - c * back], start.yaw, [-s * 32, -1.5, -c * 32]);
+      await window.__qa.run(0.1);
+    }, start);
     const glide = await g.hold('brake', () => g.eval(async () => {
       const qa = window.__qa, all = [];
       let next = 0;
@@ -99,11 +106,11 @@ export const craft = {
       });
       return all;
     }));
-    const touch = await g.hold(['pitch', 'brake'], () => g.watch(8, now));
+    const touch = await g.hold('brake', () => g.watch(14, now));
     await g.run(1);
     const end = await g.eval(now);
     await g.picture('plane-landed', { turn: 40 });
-    return [off >= 0 && level.at(-1).above > 10 && after.mode === 'vehicle' && end.me > 0, `${(roll.at(-1).air * 3.6).toFixed(0)} km/h after 12 s, ${off >= 0 ? `airborne ${(12 + off / 30).toFixed(0)} s` : 'does not leave the ground'}, ${top.toFixed(0)} m at the top of the climb, on the way ${[...roll, ...climb].filter((s, i) => i % 60 === 0).map((s) => `${s.heading.toFixed(0)}°/${s.above.toFixed(0)}m/${(s.air * 3.6).toFixed(0)}${s.health < 1000 ? `/${s.health.toFixed(0)}` : ''}`).join(' ')}, then ${level.at(-1).above.toFixed(0)} m, level at ${level.at(-1).climb.toFixed(1)} m/s; idle glide: touches at ${Math.max(...touch.map((s) => -s.climb)).toFixed(1)} m/s, damage ${(1000 - end.health).toFixed(0)}, me ${end.me.toFixed(0)} (${glide.join(' | ')})`];
+    return [off >= 0 && level.at(-1).above > 10 && after.mode === 'vehicle' && end.health > 800 && Math.abs(end.v) < 8, `${(roll.at(-1).air * 3.6).toFixed(0)} km/h after 12 s, ${off >= 0 ? `airborne ${(12 + off / 30).toFixed(0)} s` : 'does not leave the ground'}, ${top.toFixed(0)} m at the top of the climb, on the way ${[...roll, ...climb].filter((s, i) => i % 60 === 0).map((s) => `${s.heading.toFixed(0)}°/${s.above.toFixed(0)}m/${(s.air * 3.6).toFixed(0)}${s.health < 1000 ? `/${s.health.toFixed(0)}` : ''}`).join(' ')}, then ${level.at(-1).above.toFixed(0)} m, level at ${level.at(-1).climb.toFixed(1)} m/s; lands by itself: ${(-Math.min(...touch.slice(0, 90).map((s) => s.climb))).toFixed(1)} m/s down at most, ${(end.v * 3.6).toFixed(0)} km/h in the end, damage ${(1000 - end.health).toFixed(0)}, me ${end.me.toFixed(0)} (${glide.join(' | ')})`];
   },
   async bail(g) {
     await g.go(RUNWAY, ALONG);
