@@ -8,7 +8,7 @@ import { payInterest } from './desks/money.ts';
 import { Haggle, roundPrice } from './haggle.ts';
 import { clock, isOpen } from './hours.ts';
 import { Names, ownerOf } from './naming.ts';
-import { stallPlace, standsAt, type Ground } from './street/placement.ts';
+import { CUSTOMER, stallPlace, standsAt, type Ground } from './street/placement.ts';
 import { burn, tankOf } from './tank.ts';
 
 const packs = import.meta.glob<ItemDef[]>('/src/content/items/*/index.ts', { eager: true, import: 'default' });
@@ -149,6 +149,14 @@ describe('the pavement', () => {
     expect(Math.sign(-Math.sin(p.yaw) * (0 - p.x))).toBe(1);
     expect(standsAt(ground, 0, 6, 0.5)).toBeNull();
     expect(standsAt({ ...ground, surfaceHeight: (x) => x * 0.2 }, 0, 2, 0.8)).toBeNull();
+  });
+
+  it('keeps the place of its own customer free of others', () => {
+    const first = stallPlace(ground, 0, 2, 0.3, 0.95, () => true)!;
+    const spot = (p: { x: number; z: number; yaw: number }) => [p.x - Math.sin(p.yaw) * CUSTOMER, p.z - Math.cos(p.yaw) * CUSTOMER] as const;
+    const [cx, cz] = spot(first), free = (x: number, z: number) => Math.hypot(x - cx, z - cz) > 1.55;
+    const next = stallPlace(ground, 0, 2, 0.3, 0.95, free)!;
+    expect(free(...spot(next))).toBe(true);
   });
 
   it('finds the water for a boat', () => {

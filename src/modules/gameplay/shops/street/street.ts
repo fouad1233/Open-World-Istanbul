@@ -3,7 +3,7 @@ import type { ShopSite } from '@contracts/ext/shops.ts';
 import '@contracts/ext/spots.ts';
 import { hash2 } from '@core/math/rng.ts';
 import type { Names } from '../naming.ts';
-import { stallPlace, type Ground } from './placement.ts';
+import { CUSTOMER, stallPlace, type Ground } from './placement.ts';
 import { PropBox } from './props.ts';
 import { Stall } from './stall.ts';
 
@@ -103,7 +103,8 @@ export class Street {
       if (tile.signal.aborted) return;
       if (!model) continue;
       left--;
-      taken.push([at.x, at.z, wide + 0.4]);
+      // The cart, and the pavement in front of it: no other cart may bar the way to the counter.
+      taken.push([at.x, at.z, wide + 0.4], [at.x - Math.sin(at.yaw) * CUSTOMER, at.z - Math.cos(at.yaw) * CUSTOMER, 0.6]);
       const key = `s${poi.id}.${type.id}`, front = 0.55;
       const site: ShopSite = { ...this.#host.names.invent(type.id, key), id: key, position: [at.x - Math.sin(at.yaw) * front, at.y, at.z - Math.cos(at.yaw) * front], yaw: at.yaw };
       this.#addStall(tile, sites, new Stall(this.#ctx, type, site, at, { key: this.#props.key(prop, 0), data: model }), type);

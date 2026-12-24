@@ -31,13 +31,17 @@ export interface Standing {
   yaw: number;
 }
 
+/** Metres from the middle of a stall to the one who buys there. */
+export const CUSTOMER = 1.5;
+
 /** A place for a stall around a stop or a gate, its front turned to where the people come from. `r` 0..1 picks the side. */
 export function stallPlace(g: Ground, x: number, z: number, r: number, radius: number, free: (x: number, z: number) => boolean): Standing | null {
   for (const distance of [4, 6, 8.5, 11]) for (let i = 0; i < 10; i++) {
     const a = (r + i / 10) * Math.PI * 2, px = x + Math.sin(a) * distance, pz = z + Math.cos(a) * distance;
     if (!free(px, pz)) continue;
-    const y = standsAt(g, px, pz, radius);
-    if (y !== null) return { x: px, y, z: pz, yaw: Math.atan2(px - x, pz - z) };
+    const y = standsAt(g, px, pz, radius), yaw = Math.atan2(px - x, pz - z);
+    // Nobody else may stand where the customer of this one will.
+    if (y !== null && free(px - Math.sin(yaw) * CUSTOMER, pz - Math.cos(yaw) * CUSTOMER)) return { x: px, y, z: pz, yaw };
   }
   return null;
 }
