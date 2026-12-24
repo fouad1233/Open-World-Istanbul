@@ -1,12 +1,12 @@
-import type { LandmarkBuilder, ModelBuilderApi } from '@contracts';
-import { bandedBlock, blindNiche, byzantineApse, byzantineDrum, windowSet } from '@kit/church/index.ts';
-import { rectPlan } from '@kit/houses/index.ts';
-import { alem, woodenDoor } from '@kit/ottoman/index.ts';
+import type { LandmarkBuilder, ModelBuilderApi, Vec2 } from '@contracts';
+import { bandedBlock, blindNiche, byzantineDrum, windowSet } from '@kit/church/index.ts';
+import { growPlan, rectPlan } from '@kit/houses/index.ts';
+import { alem, leadDome, woodenDoor } from '@kit/ottoman/index.ts';
 
 const W = 33.4, AISLE = 12.4, NAVE = 18, SPRING = 16.8, CROWN = 6.4;
 /** Middle of the two domes along the nave. */
 const EAST = 29, WEST = 10.4;
-const BRICK = ['brick-byzantine', '#bd9480'] as const, STONE = ['limestone', '#c9b49b'] as const, WALL = { brick: BRICK, stone: STONE, course: 1.7 };
+const BRICK = ['brick-byzantine', '#bb8b75'] as const, STONE = ['limestone', '#c9b49b'] as const, WALL = { brick: BRICK, stone: STONE, course: 1.7 };
 
 /**
  * Hagia Irene (532, rebuilt after 740): galleried basilica with a dome of 15.5 m on a tall windowed drum, a shallow vault hidden behind it,
@@ -92,7 +92,17 @@ function dome(b: ModelBuilderApi): void {
 function chancel(b: ModelBuilderApi): void {
   bandedBlock(b, 17.4, 16.4, 3.6, { z: 39.8, ...WALL });
   b.mat('lead').box(18, 0.3, 4, { y: 16.4, z: 39.8 });
-  b.at({ z: 41, ry: Math.PI }, () => byzantineApse(b, { r: 7.4, h: 13.4, faces: 3, rows: 2 }));
+  // Three broad faces under a half dome; every face has one large window.
+  const r = 7.6, h = 13.4, plan: readonly Vec2[] = [[r, 0], [-r, 0], [-r, 1.6], [-3.9, 7.4], [3.9, 7.4], [r, 1.6]], course = b.lod === 2 ? h : 1.7;
+  b.at(0, 0, 41, () => {
+    for (let y = 0; y < h - 0.1; y += course) {
+      b.mat(...BRICK).extrude(plan, Math.min(course * 0.72, h - y), { y, caps: 'none' });
+      if (b.lod < 2 && y + course < h) b.mat(...STONE).extrude(plan, course * 0.28, { y: y + course * 0.72, caps: 'none' });
+    }
+    b.mat('lead').extrude(growPlan(plan, 0.35), 0.3, { y: h }).at({ y: h + 0.2, z: 0.2, ry: Math.PI }, () => leadDome(b, { r: 7.1, rise: 4.6, half: true, alem: 0 }));
+    b.collideCylinder(7.2, h, { z: 0.4 });
+    for (const [x, z, ry] of [[0, 7.4, Math.PI], [5.75, 4.5, Math.PI + 1.003], [-5.75, 4.5, Math.PI - 1.003]] as const) b.at({ x, z, ry }, () => windowSet(b, { w: 2.3, h: 5.2, trim: ['brick-old', '#a05a45'], band: 0.4, bars: [2, 4] }, [{ x: 0, y: 6.4 }]));
+  });
   for (const s of [1, -1]) { bandedBlock(b, 7.6, 8.5, 2.6, { x: s * 12.6, z: 39.6, ...WALL }); b.mat('lead').box(8, 0.25, 3, { x: s * 12.6, y: 8.5, z: 39.6 }); }
 }
 
