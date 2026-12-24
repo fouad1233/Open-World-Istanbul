@@ -21,6 +21,8 @@ describe.skipIf(!hasMap)('traffic on the real map', () => {
       [...speeds].map(([k, v]) => `${k} ${((v.metres / v.seconds) * 3.6).toFixed(0)}`).join(' '));
     expect(sim.agents.size).toBeGreaterThan(20);
     expect((metres / seconds) * 3.6).toBeGreaterThan(8);
+    // Longer than any light or queue: grid-lock.
+    expect(report.longest).toBeLessThan(180);
     expect(touching.size / report.km).toBeLessThan(0.5);
     expect(sim.tally.red / sim.tally.junctions).toBeLessThan(0.02);
   }, 1_200_000);

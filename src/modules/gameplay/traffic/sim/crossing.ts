@@ -61,8 +61,8 @@ function room(net: Net, crowd: Crowd, me: Agent, turn: Turn, to: Arc, depth: num
     if (theirs && theirs.to === turn.to && theirs.toLane === turn.toLane && o.v < 4) free -= o.body.length + 1.5;
   }
   if (free >= need) return true;
-  // A short piece between two halves of one junction: only with a way out of it.
-  if (depth > 2 || to.length > 26 || free < to.length - to.cutIn - 0.1) return false;
+  // A short piece between two halves of one junction, or one that a long bus never fits into: only with a way out of it.
+  if (depth > 2 || (to.length > 26 && to.length - to.cutIn >= need) || free < to.length - to.cutIn - 0.1) return false;
   // Nobody stands in it: after a while one drives in and waits there.
   if (me.waited > 5) return true;
   const after = me.plan[depth + 1];

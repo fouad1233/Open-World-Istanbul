@@ -19,6 +19,8 @@ export function weightOf(v: VehicleManifest, arc: Arc, ground: Ground): number {
   if (!v.traffic || (v.kind !== 'car' && v.kind !== 'bike')) return 0;
   const { rank } = arc, big = v.dimensions.length > 7;
   if (big && (rank < 5 || arc.laneWidth < 2.9)) return 0;
+  // Articulated buses belong on the big roads.
+  if (v.dimensions.length > 15 && rank < 8) return 0;
   // What a district says replaces the taste of the city: both together would leave nothing but taxis.
   let w = v.traffic * (ground.vehicles?.[v.id] ?? ground.vehicles?.[v.class] ?? TASTE[v.class] ?? 1);
   if (v.class === 'minibus' && v.tags?.includes('public-transport')) w *= rank >= 4 && rank <= 7 ? 1.6 : rank > 7 ? 0.5 : 0.1;

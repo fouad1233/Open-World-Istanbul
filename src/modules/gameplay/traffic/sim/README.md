@@ -32,11 +32,11 @@ flowchart LR
 
 | | Taksim | Levent | Kadıköy |
 | --- | --- | --- | --- |
-| driven km, mean km/h | 1255, 21 | 1335, 23 | 1088, 18 |
-| mean km/h primary / secondary / tertiary / residential | 26 / 18 / 29 / 19 | 26 / 20 / 10 / 26 | 21 / – / – / 18 |
-| pairs that ever touched, longer than 2 s | 160, 45 | 169, 14 | 23, 0 |
-| longest wait without a red light | 44 s | 90 s | 16 s |
-| red lights run (of all junctions passed) | 0 | 17 (0.06 %) | 29 (0.1 %) |
+| driven km, mean km/h | 1229, 21 | 1288, 22 | 1100, 19 |
+| mean km/h primary / secondary / tertiary / residential | 26 / 18 / 28 / 19 | 26 / 22 / 9 / 25 | 21 / – / – / 18 |
+| pairs that ever touched, longer than 2 s | 172, 48 | 207, 15 | 28, 2 |
+| longest wait without a red light | 44 s | 80 s | 30 s |
+| red lights run (of all junctions passed) | 0 | 46 (0.16 %) | 19 (0.07 %) |
 | CPU per frame | 0.05 ms | 0.05 ms | 0.04 ms |
 
 Taksim's waits nearly all come from one queue in Tak-ı Zafer Caddesi: one lane, three junctions within 70 m.

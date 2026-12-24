@@ -89,6 +89,13 @@ describe('junctions', () => {
     expect(starts).toBeLessThan(3);
   });
 
+  it('gets a long bus through a street shorter than the bus', () => {
+    const net = town([[0, 0], [100, 0], [127, 0], [127, 200]], [[0, 1, 1, 1], [1, 2, 1, 1], [2, 3, 1, 1]]), sim = new TrafficSim(net, new SeededRng(2)), bus = add(sim, 0, 40, 6, 0, { length: 28, width: 2.5, wheelbase: 16, slim: false });
+    let through = false;
+    run(sim, 60, () => void (through ||= bus.arc.id === 4));
+    expect(through).toBe(true);
+  });
+
   it('lets the bigger road go first', () => {
     // A residential street meets a primary road; everybody drives straight on.
     const net = town([[-200, 0], [0, 0], [200, 0], [0, 200], [0, -200]], [[0, 1, 1, 0], [1, 2, 1, 0], [3, 1, 1, 0, 'residential'], [1, 4, 1, 0, 'residential']]), sim = new TrafficSim(net, new SeededRng(4));
