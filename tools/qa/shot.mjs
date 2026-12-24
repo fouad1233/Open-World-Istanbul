@@ -11,7 +11,8 @@
  *   square  at=41.0054,28.9768 heading=20 height=1.7 time=18
  * The pictures are saved as <out>-<name>.png.
  *
- * `--draft` draws small and in low quality, about three times faster: use it while you work, the full picture at the end.
+ * `--draft` draws small and in low quality, about five times faster: use it while you work, the full picture at the end.
+ * A tour with more than three views is a draft unless you say `--final`.
  * Waits for `window.__shot.done` or `window.__shot.error`. Prints the page's report as one line of JSON.
  * A command never waits longer than four minutes: "NOT READY" means the picture is still being made, `--wait <name>` looks again.
  */
@@ -34,7 +35,7 @@ const { values: o, positionals } = parseArgs({
     paint: { type: 'string' }, livery: { type: 'string' }, nodes: { type: 'string' }, zoom: { type: 'string' }, focus: { type: 'string' }, nohuman: { type: 'boolean' },
     at: { type: 'string' }, heading: { type: 'string' }, pitch: { type: 'string' }, height: { type: 'string' }, time: { type: 'string' }, weather: { type: 'string' },
     only: { type: 'string' }, disable: { type: 'string' }, query: { type: 'string' }, webgl: { type: 'boolean' }, timeout: { type: 'string', default: '180' }, eval: { type: 'string' }, quiet: { type: 'boolean' },
-    draft: { type: 'boolean' }, tour: { type: 'string' }, vehicles: { type: 'string' }, help: { type: 'boolean', short: 'h' },
+    draft: { type: 'boolean' }, final: { type: 'boolean' }, tour: { type: 'string' }, vehicles: { type: 'string' }, help: { type: 'boolean', short: 'h' },
   },
 });
 const [mode, target] = positionals;
@@ -61,13 +62,18 @@ if (mode === 'model') {
   copy('webgl');
   page = target;
 }
+const views = o.tour ? readFileSync(resolve(process.cwd(), o.tour), 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')) : [];
+// A view in full quality keeps a browser busy for about a minute, a draft for ten seconds, and everybody waits in the same queue.
+if (views.length > 3 && !o.final && !o.draft && !o.size) {
+  o.draft = true;
+  console.log('More than three views: drawn as a draft. For the final look choose up to three views, or say --final.');
+}
 if (o.draft) params.set('quality', params.get('quality') ?? 'low');
 const [width, height] = (o.size ?? (o.draft ? '960x540' : '1280x720')).split('x').map(Number);
 const stamp = `${mode}-${(target ?? o.at ?? 'x').replace(/[^\w.-]+/g, '_').slice(-60)}`;
 const out = o.out ? (isAbsolute(o.out) ? o.out : resolve(process.cwd(), o.out)) : join(ROOT, 'shots', `${stamp}.png`);
 mkdirSync(dirname(out), { recursive: true });
 
-const views = o.tour ? readFileSync(resolve(process.cwd(), o.tour), 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')) : [];
 if (views.length && !params.has('at')) params.set('at', /at=(\S+)/.exec(views[0])?.[1] ?? '');
 const base = await devServer();
 

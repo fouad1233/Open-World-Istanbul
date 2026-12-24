@@ -48,9 +48,6 @@ async function show(kernel: Kernel, wish: Wish, again = false): Promise<object> 
     camera.updateProjectionMatrix();
   }
 
-  const parade = wish.get('vehicles')?.split(',').filter(Boolean);
-  if (parade?.length) await park(kernel, parade);
-
   // Wait until streaming has been quiet for a while.
   const jobs = services.tryGet('jobs');
   const frames = (n: number): Promise<void> => new Promise((done) => {
@@ -58,6 +55,12 @@ async function show(kernel: Kernel, wish: Wish, again = false): Promise<object> 
     const poll = (): void => void (kernel.time.frame >= end ? done() : setTimeout(poll, 20));
     poll();
   });
+  const parade = wish.get('vehicles')?.split(',').filter(Boolean);
+  if (parade?.length) {
+    // The sky needs a frame to know that it is night.
+    await frames(2);
+    await park(kernel, parade);
+  }
   let quiet = 0;
   let last = performance.now();
   const off = events.on('world:tile', () => (last = performance.now()));
@@ -83,10 +86,10 @@ async function show(kernel: Kernel, wish: Wish, again = false): Promise<object> 
 
 const FLOATS: ReadonlySet<VehicleKind> = new Set(['boat']);
 
-/** Puts vehicles in a row across the view, three quarters towards the camera, and steps back until all of them fit. */
+/** Puts vehicles in a row across the view, three quarters towards the camera, lamps on at night, and steps back until all of them fit. */
 async function park(kernel: Kernel, ids: string[]): Promise<void> {
   const { services } = kernel.context;
-  const vehicles = services.get('vehicles'), world = services.get('world'), camera = services.get('render').camera;
+  const vehicles = services.get('vehicles'), world = services.get('world'), camera = services.get('render').camera, night = (services.tryGet('environment')?.night ?? 0) > 0.4;
   const known = ids.filter((id) => vehicles.catalogue.has(id) || console.error(`No vehicle "${id}"`));
   const sizes = known.map((id) => vehicles.catalogue.get(id)!.dimensions), widths = sizes.map((d) => d.length * 0.62 + d.width * 0.75 + 0.8);
   const row = widths.reduce((sum, w) => sum + w, 0), back = Math.max((row / 2) / Math.tan(((camera.fov * Math.PI) / 360)) / camera.aspect + Math.max(...sizes.map((d) => d.length)) * 0.5, 6);
@@ -111,7 +114,8 @@ async function park(kernel: Kernel, ids: string[]): Promise<void> {
     const y = afloat ? 0.2 : world.surfaceHeight(px, pz, camera.position.y + 30) + 0.25;
     highest = Math.max(highest, y);
     // The front (-Z) looks at the camera, turned a little aside.
-    await vehicles.spawn(id, { position: [px, y, pz], yaw: yaw + Math.PI + 0.62, mode: 'dynamic' }).catch((e: unknown) => console.error(`${id}: ${String(e)}`));
+    const v = await vehicles.spawn(id, { position: [px, y, pz], yaw: yaw + Math.PI + 0.62, mode: 'dynamic' }).catch((e: unknown) => void console.error(`${id}: ${String(e)}`));
+    if (v && night) Object.assign(v, { engineOn: true, lights: 'low', siren: true });
   }
   const tall = Math.max(...sizes.map((d) => d.height));
   camera.position.set(x, (afloat ? 0 : Math.max(highest, world.surfaceHeight(x, z, highest + 30))) + 1.2 + tall * 0.45, z);
