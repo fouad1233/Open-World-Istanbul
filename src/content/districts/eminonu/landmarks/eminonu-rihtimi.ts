@@ -11,6 +11,8 @@ const EDGES: ReadonlyArray<readonly Vec2[]> = [
   [[200, 24.5], [170.7, 8.5], [169.3, 0.6], [149.3, 4], [149.3, 12.6], [88.7, 23.3], [77.8, 24.6]],
 ];
 const WIDTH = 3.6;
+/** Paving where the hut of the map stood. */
+const HUT: readonly Vec2[] = [[-5.6, 3.2], [2.4, 8], [6.6, 1.4], [-1.4, -3.2]];
 
 /** The line moved `d` metres to the land side (left of the way). */
 function inland(line: readonly Vec2[], d: number): Vec2[] {
@@ -23,6 +25,7 @@ function inland(line: readonly Vec2[], d: number): Vec2[] {
 
 export default {
   build(b) {
+    b.solid(() => b.mat('paving-slab', '#bdb7ab').extrude(HUT, 0.6, { y: -0.61 }));
     for (const edge of EDGES) {
       const inner = inland(edge, WIDTH);
       for (let i = 0; i < edge.length - 1; i++) {

@@ -5,7 +5,7 @@ flowchart LR
   O[kit/ottoman] --> yeni-cami & rustem-pasa-camii & turhan-sultan-turbesi & hunkar-kasri
   P[parts/] --> misir-carsisi
   O --> P
-  W[kit/waterfront] --> balik-ekmek-tekneleri & eminonu-vapur-iskelesi & eminonu-motor-iskelesi
+  W[kit/waterfront] --> balik-ekmek-tekneleri & eminonu-vapur-iskelesi & eminonu-motor-iskelesi & eminonu-rihtimi
   B[kit/boat] --> eminonu-motor-iskelesi
   M[kit/model] --> is-bankasi-muzesi & eminonu-altgecidi
 ```
@@ -17,6 +17,7 @@ flowchart LR
 | `rustem-pasa-camii.ts` | mosque on a terrace above shops, stair at the corner, tiles in the porch |
 | `turhan-sultan-turbesi.ts`, `hunkar-kasri.ts` | tomb with annexe, royal pavilion with the street through it |
 | `is-bankasi-muzesi.ts` | bank building of 1892 |
+| `eminonu-rihtimi.ts` | quay wall and its paved edge on both sides of the bridge; the `terrain` strips in `district.json` belong to the same lines |
 | `balik-ekmek-tekneleri.ts` | three gilded boats that roll at the quay (`live`), stools and parasols |
 | `eminonu-vapur-iskelesi.ts`, `eminonu-motor-iskelesi.ts` | ferry pier, motorboat pier |
 | `eminonu-altgecidi.ts` | mouth of the underpass, used twice; `ACROSS` must match the distance of the two in `district.json` |
