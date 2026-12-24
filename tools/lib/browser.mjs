@@ -53,10 +53,19 @@ function fastBrowser(installed) {
 /** Playwright names the full browser; without a window it starts the small one that is installed next to it. */
 const headless = (full) => full.replace(/chromium-(\d+)([\\/])chrome-linux64[\\/]chrome$/, 'chromium_headless_shell-$1$2chrome-headless-shell-linux64$2chrome-headless-shell');
 
-export function launchBrowser(playwright) {
+export async function launchBrowser(playwright) {
   let executablePath;
   try {
     executablePath = process.env.OWI_CHROMIUM ?? fastBrowser(headless(playwright.chromium.executablePath()));
   } catch { /* no browser of Playwright's own: launch() says what is missing */ }
-  return playwright.chromium.launch({ args: FLAGS, executablePath });
+  const browser = await playwright.chromium.launch({ args: FLAGS, executablePath }), open = browser.newPage.bind(browser);
+  // Many people edit one tree: the dev server's notice about somebody else's half-written file must not cover the picture. The tools print it.
+  browser.newPage = async (options) => {
+    const tab = await open(options);
+    await tab.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+      document.head.append(Object.assign(document.createElement('style'), { textContent: 'vite-error-overlay { display: none !important }' }));
+    }));
+    return tab;
+  };
+  return browser;
 }
