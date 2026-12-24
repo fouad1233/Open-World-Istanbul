@@ -116,7 +116,7 @@ function street(b: ModelBuilderApi, parts: Parts, length: number, bays: number):
       p.mat('iron-black').cylinder(0.012, 4.4, { y: 5.6, segments: 3 }).mat('brass').cylinder(0.26, 0.05, { y: 5.55, segments: 10 }).cone(0.2, 0.22, { y: 5.62, segments: 8 });
       p.mat('glass-lit', '#ffe2ac').cylinder(0.2, 0.38, { y: 5.16, top: 0.24, segments: 8 });
     });
-    if (i % 4 === 1) b.light([0, 4.9, z], { color: '#ffd9a0', intensity: 260, range: 17 });
+    if (i % 5 === 2) b.light([0, 4.9, z], { color: '#ffd9a0', intensity: 260, range: 17 });
   }
 }
 

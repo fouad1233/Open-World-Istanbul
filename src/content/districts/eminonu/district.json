@@ -831,6 +831,11 @@
    "height": 5,
    "radius": 23,
    "y": 1.1,
+   "clear": {
+    "osm": [
+     "w310243982"
+    ]
+   },
    "about": {
     "tr": "Uskumru ızgarada, ekmek yarım, tekne dalgada. Turşu suyunu da yanına alın.",
     "en": "Mackerel on the grill, half a loaf, and a boat that never stands still. Have the pickle juice with it."
