@@ -123,6 +123,8 @@ const spec: CarSpec = {
   bonnetExtra: blower,
   extra: (b, p) => {
     sailPanels(b, p);
+    // Far away the bonnet is no part of its own and draws no extras.
+    if (!b.detail) blower(b, p);
     brightwork(b, p);
     aerial(b, p, 0.2, 'whip', 0.3);
   },

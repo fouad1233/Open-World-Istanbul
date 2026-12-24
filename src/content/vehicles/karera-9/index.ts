@@ -1,4 +1,4 @@
-import type { ModelBuilderApi, Vec2 } from '@contracts';
+import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
 import { carBody, carDef, chinLip, coupeShape, exhausts, lettering, onSurface, skin, type CarSpec, type Panels } from '@kit/vehicle/index.ts';
 import manifest from './vehicle.json' with { type: 'json' };
 
@@ -62,6 +62,18 @@ function dayLights(b: ModelBuilderApi, p: Panels): void {
   });
 }
 
+/** The coarse body of the middle distance swallows a lamp as thin as this one; a plain band stands clear of it. */
+function farLightBar(b: ModelBuilderApi, p: Panels): void {
+  const { wall } = p.car, at = (a: number, y: number): Vec3 => {
+    const q = wall.at(...wall.tail(a, y));
+    return [q[0] * 1.02, q[1], q[2] + 0.03];
+  };
+  b.mirrorX((c) => {
+    c.mat('taillight', '#c8170d');
+    for (const [a0, a1] of [[0, 0.5], [0.5, 0.75], [0.75, 0.92]] as const) c.quad(at(a1, 0.74), at(a0, 0.74), at(a0, 0.785), at(a1, 0.785));
+  });
+}
+
 const spec: CarSpec = {
   shape,
   doors: 1,
@@ -84,6 +96,7 @@ const spec: CarSpec = {
     chinLip(b, p, 'black', 0.02, 0.025);
     pillarFilm(b, p);
     dayLights(b, p);
+    if (b.lod === 1) farLightBar(b, p);
     b.at({ z: -0.07 }, (c) => exhausts(c, p, { x: 0.42, y: 0.3 }, 'twin', 0.046));
     if (b.detail) b.at({ y: 0.65, z: p.car.tailAt(0.67) + 0.006, ry: Math.PI }, (c) => lettering(c.mat('black').ao(1), 'KARERA', 0.05, { align: 'centre' }));
   },

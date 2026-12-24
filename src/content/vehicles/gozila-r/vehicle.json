@@ -1,0 +1,30 @@
+{
+  "id": "gozila-r",
+  "make": "Nishiki",
+  "model": "R34",
+  "kind": "car",
+  "class": "sports",
+  "description": {
+    "tr": "Dört çeker, dört yuvarlak stop, sıfır tevazu. Kendisi köşeli, ama virajı yuvarlak alır.",
+    "en": "Four driven wheels, four round tail lamps, no modesty. All corners itself, yet smooth around every corner."
+  },
+  "price": 9200000,
+  "traffic": 0.03,
+  "colors": [
+    "#1746b0",
+    "#d7dadc",
+    "#f2f2ef",
+    "#16181b",
+    "#5b2b86",
+    "#b5121b"
+  ],
+  "dimensions": {
+    "length": 4.6,
+    "width": 1.785,
+    "height": 1.36
+  },
+  "tags": [
+    "fast",
+    "tuner"
+  ]
+}
