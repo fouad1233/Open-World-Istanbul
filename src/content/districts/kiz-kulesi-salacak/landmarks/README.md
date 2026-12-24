@@ -15,6 +15,6 @@ flowchart TB
 | `kiz-kulesi.ts` | y = 0 is the sea, the quay lies at 1.2 m. Way up: gate beside the tower in the south wall, court, door in the north face, ten flights |
 | `ayazma-camii.ts` | y = 0 is the court; the prayer hall stands on a platform of 2.4 m |
 | `salacak-merdivenleri.ts` | origin on the edge of the quay, sea at −Z; cushions and `sit.N` anchors lie on the same rows |
-| `salacak-iskelesi.ts` | origin on the edge of the quay; boats lie along the head at z = −16 |
+| `salacak-iskelesi.ts` | origin on the edge of the quay; boats lie along the head at z = −20 |
 
 Look at one: `node --no-warnings src/modules/engine/landmarks/tools/landmark.mjs views kiz-kulesi-salacak/kiz-kulesi`.

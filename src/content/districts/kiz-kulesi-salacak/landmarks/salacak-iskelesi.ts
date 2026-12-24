@@ -9,8 +9,8 @@ const SEA = 1.7;
  */
 export default {
   build(b) {
-    b.at(0, 0, -5.4, () => pierDeck(b, { w: 3.4, d: 11.6, sea: SEA, fenders: '', bollards: false, style: 'timber' }));
-    b.at(0, 0, -13.7, () => pierDeck(b, { w: 13, d: 5, sea: SEA, fenders: 'n', style: 'timber' }));
+    b.at(0, 0, -7, () => pierDeck(b, { w: 3.4, d: 14.8, sea: SEA, fenders: '', bollards: false, style: 'timber' }));
+    b.at(0, 0, -17.1, () => pierDeck(b, { w: 15, d: 5.6, sea: SEA, fenders: 'n', style: 'timber' }));
     b.mat('paving-slab', '#cbc4b6').box(17, 0.04, 9, { z: 4.4 }).mat('concrete', '#b5afa2').box(17, 3.4, 0.8, { y: -3.44, z: 0.3 });
     // Ticket house, open towards the gangway.
     b.at(-5, 0, 4.4, () => {
@@ -26,15 +26,15 @@ export default {
       b.light([0, h - 0.5, -d / 2 - 0.4], { color: '#ffe0b0', intensity: 70, range: 9, when: 'night' });
       if (b.detail) b.at({ x: 0.2, z: -d / 2 - 0.5 }, () => waitingBench(b, { w: 3, anchor: 'sit' }));
     });
-    b.light([0, 3.2, -13.5], { color: '#ffe0b0', intensity: 80, range: 11, when: 'night' });
-    b.mat('metal-painted', '#1f5273').box(0.1, 3.3, 0.1, { x: 2.4, z: -11.6 }).box(0.5, 0.08, 0.2, { x: 2.4, y: 3.3, z: -11.6 });
+    b.light([0, 3.2, -16.5], { color: '#ffe0b0', intensity: 80, range: 11, when: 'night' });
+    b.mat('metal-painted', '#1f5273').box(0.1, 3.3, 0.1, { x: 2.4, z: -14.8 }).box(0.5, 0.08, 0.2, { x: 2.4, y: 3.3, z: -14.8 });
     if (b.lod === 2) return;
     b.mat('white');
-    for (const s of [1, -1]) b.balustrade([[s * 1.6, 0, 0], [s * 1.6, 0, -11.1]], { style: 'bars', h: 1.05, step: 0.4, post: 2.2 });
+    for (const s of [1, -1]) b.balustrade([[s * 1.6, 0, 0], [s * 1.6, 0, -14.2]], { style: 'bars', h: 1.05, step: 0.4, post: 2.2 });
     b.at(0, 0, 1.6, () => turnstiles(b, { count: 2 }));
     if (!b.detail) return;
-    b.at(3, 0, -16.1, () => boardingRamp(b, { name: 'gangway', tilt: -0.1 }));
+    b.at(3, 0, -19.8, () => boardingRamp(b, { name: 'gangway', tilt: -0.1 }));
     b.at({ x: 6, z: 1.2 }, () => coinTelescope(b));
-    b.anchor('pier.1', [0, 0, -16], 0).anchor('fishing.1', [-5.6, 0, -15.8], 0).anchor('fishing.2', [5.9, 0, -13], -Math.PI / 2).anchor('photo.1', [-3.4, 0, -15.8], 0.4).anchor('queue.1', [0, 0, 2.6], 0);
+    b.anchor('pier.1', [0, 0, -19.4], 0).anchor('fishing.1', [-6.4, 0, -19.4], 0).anchor('fishing.2', [7, 0, -16.6], -Math.PI / 2).anchor('photo.1', [-3.6, 0, -19.4], 0.4).anchor('queue.1', [0, 0, 2.6], 0);
   },
 } satisfies LandmarkBuilder;
