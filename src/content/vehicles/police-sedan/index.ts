@@ -23,12 +23,11 @@ const spec: CarSpec = {
   tail: [{ shape: [[0.5, 0.82], [0.5, 0.96], [0.9, 0.975], [1.1, 0.945], [1.06, 0.84], [0.8, 0.8]], round: 0.022, look: 'led', indicator: 0.2, reverse: 0.18 }],
   grilles: [
     { shape: [[0, 0.615], [0.36, 0.625], [0.4, 0.7], [0, 0.71]], look: 'slats', count: 2, barTint: '#2a2c2f', frame: 'chrome' },
-    { shape: [[0, 0.27], [0.5, 0.27], [0.58, 0.45], [0, 0.45]], look: 'slats', count: 3 },
+    { shape: [[0, 0.27], [0.5, 0.27], [0.58, 0.45], [0, 0.45]], look: 'slats', count: 2 },
     { shape: [[0.68, 0.29], [0.92, 0.33], [0.94, 0.44], [0.72, 0.43]], look: 'closed' },
     { shape: [[0, 0.33], [0.5, 0.33], [0.6, 0.43], [0, 0.43]], look: 'closed', end: 'tail' },
   ],
   seams: { front: [[1.1, 0.68]], rear: [[1.02, 0.78]] },
-  badge: { shape: 'oval', front: 0.665, size: 0.04, color: '#c9ced4' },
   plates: { front: 0.52, rear: 0.71, rearOnBoot: true },
   exhaust: { x: -0.52, y: 0.27, r: 0.028, style: 'hidden' },
   aerial: null,
