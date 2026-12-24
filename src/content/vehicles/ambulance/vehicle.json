@@ -1,0 +1,16 @@
+{
+  "id": "ambulance",
+  "make": "Yıldız",
+  "model": "Şifa 316",
+  "kind": "car",
+  "class": "emergency",
+  "description": {
+    "tr": "112'nin sarı beyaz ambulansı. İçinde sedye, dışında mavi lamba; dikiz aynanda görünce sağa yanaşıver.",
+    "en": "The yellow and white ambulance of the 112 service. Stretcher inside, blue lamps outside; when you see it in the mirror, pull over."
+  },
+  "price": 0,
+  "traffic": 0.08,
+  "colors": ["#f3f4f2"],
+  "dimensions": { "length": 5.9, "width": 2.02, "height": 2.62 },
+  "tags": ["ambulance", "city"]
+}
