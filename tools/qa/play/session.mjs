@@ -173,6 +173,8 @@ export class Session {
       // What hurt the player since the step began; printed when it fails.
       window.__hits = [];
       window.__hears ??= window.owi.events.on('player:damaged', ({ info }) => window.__hits.push(`${info.type} ${info.amount.toFixed(0)} by ${info.source?.def?.id ?? info.source?.kind ?? '?'}${info.source && info.source === qa.v ? ' (own)' : ''} at ${qa.player.mode} ${qa.round(window.owi.time.elapsed, 0)}`));
+      window.__boarding = null;
+      window.__boards ??= window.owi.events.on('player:boarding', ({ phase }) => (window.__boarding = phase));
       qa.freeze();
       qa.clean();
       await qa.run(0.1);

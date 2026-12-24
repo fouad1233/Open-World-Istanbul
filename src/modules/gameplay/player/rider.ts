@@ -77,8 +77,8 @@ export class Rider {
         break;
       }
       if (Math.abs(v.speed) > 5) continue;
-      // Of two cars side by side the one in front of the eyes.
-      const d = distanceTo(v, x, z), score = d + Math.abs(angleDelta(yaw, Math.atan2(x - v.position.x, z - v.position.z))) * 0.5;
+      // The one in front of the eyes, also when another one behind the back is a few metres closer.
+      const d = distanceTo(v, x, z), score = d + Math.abs(angleDelta(yaw, Math.atan2(x - v.position.x, z - v.position.z))) * 1.1;
       if (d < BOARD_WITHIN && score < least) [best, least] = [v, score];
     }
     if (best) this.enter(best);

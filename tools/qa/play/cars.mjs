@@ -76,7 +76,6 @@ export const cars = {
       }
       return null;
     });
-    await g.eval(() => (window.__off ??= window.owi.events.on('player:boarding', (e) => (window.__boarding = e.phase))));
     if (!found) return [false, 'no car with a driver within 220 m in 40 s'];
     // Up to the bonnet, as far as it needs.
     await g.eval(() => window.__qa.service('camera').lookTo(window.__qa.v.yaw + Math.PI));

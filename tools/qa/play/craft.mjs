@@ -5,7 +5,7 @@ const QUAY = [41.02215, 28.97665];
 const inside = () => window.__qa.player.vehicle === window.__qa.v;
 const now = () => {
   const { player: p, v } = window.__qa, f = window.__qa.service('flight')?.readout(v);
-  return { x: v.position.x, y: v.position.y, z: v.position.z, v: v.speed, health: v.health, mode: p.mode, clip: p.character.animation, me: p.health, above: f?.aboveGround ?? 0, climb: f?.climb ?? 0, air: f?.airspeed ?? 0 };
+  return { x: v.position.x, y: v.position.y, z: v.position.z, v: v.speed, health: v.health, mode: p.mode, clip: p.character.animation, me: p.health, above: f?.aboveGround ?? 0, climb: f?.climb ?? 0, air: f?.airspeed ?? 0, heading: f?.heading ?? 0, roll: f?.roll ?? 0 };
 };
 const me = () => {
   const p = window.__qa.player;
@@ -37,7 +37,10 @@ export const craft = {
     });
     if (!edge) return [false, 'no water near the quay'];
     const on = await board(g);
-    if (!on) return [false, `${JSON.stringify(edge)}: cannot get on board`];
+    if (!on) return [false, `${JSON.stringify(edge)}: cannot get on board; ${await g.eval(() => {
+      const { player: p, v } = window.__qa, near = [...window.__qa.service('vehicles').all].filter((o) => Math.hypot(o.position.x - p.position.x, o.position.z - p.position.z) < 12);
+      return `${p.mode} in ${p.vehicle?.def.id ?? 'nothing'}, boat ${v.alive ? '' : 'sunk '}at ${v.position.y.toFixed(1)} m, ${Math.hypot(v.position.x - p.position.x, v.position.z - p.position.z).toFixed(1)} m away, ${v.speed.toFixed(1)} m/s, heard: ${window.__boarding}; near: ${near.map((o) => o.def.id).join(' ')}`;
+    })}`];
     await g.picture('boat-helm', { from: [-3, 2.4, -1.5], at: [0, 1, 0.3] });
     const run = await g.hold('throttle', () => g.watch(8, now));
     await g.picture('boat');
@@ -100,7 +103,7 @@ export const craft = {
     await g.run(1);
     const end = await g.eval(now);
     await g.picture('plane-landed', { turn: 40 });
-    return [off >= 0 && level.at(-1).above > 10 && after.mode === 'vehicle' && end.me > 0, `${(roll.at(-1).air * 3.6).toFixed(0)} km/h after 12 s, ${off >= 0 ? `airborne ${(12 + off / 30).toFixed(0)} s` : 'does not leave the ground'}, ${top.toFixed(0)} m at the top of the climb, speeds ${climb.filter((s, i) => i % 60 === 0).map((s) => (s.air * 3.6).toFixed(0)).join(' ')}, then ${level.at(-1).above.toFixed(0)} m, level at ${level.at(-1).climb.toFixed(1)} m/s; idle glide: touches at ${Math.max(...touch.map((s) => -s.climb)).toFixed(1)} m/s, damage ${(1000 - end.health).toFixed(0)}, me ${end.me.toFixed(0)} (${glide.join(' | ')})`];
+    return [off >= 0 && level.at(-1).above > 10 && after.mode === 'vehicle' && end.me > 0, `${(roll.at(-1).air * 3.6).toFixed(0)} km/h after 12 s, ${off >= 0 ? `airborne ${(12 + off / 30).toFixed(0)} s` : 'does not leave the ground'}, ${top.toFixed(0)} m at the top of the climb, on the way ${[...roll, ...climb].filter((s, i) => i % 60 === 0).map((s) => `${s.heading.toFixed(0)}°/${s.above.toFixed(0)}m/${(s.air * 3.6).toFixed(0)}${s.health < 1000 ? `/${s.health.toFixed(0)}` : ''}`).join(' ')}, then ${level.at(-1).above.toFixed(0)} m, level at ${level.at(-1).climb.toFixed(1)} m/s; idle glide: touches at ${Math.max(...touch.map((s) => -s.climb)).toFixed(1)} m/s, damage ${(1000 - end.health).toFixed(0)}, me ${end.me.toFixed(0)} (${glide.join(' | ')})`];
   },
   async bail(g) {
     await g.go(RUNWAY, ALONG);
