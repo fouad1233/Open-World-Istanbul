@@ -1,9 +1,11 @@
 import { Group, Mesh, type Material } from 'three/webgpu';
-import type { JobMap, JobService, LightHandle, LightService, ModelSign, PhysicsService, TileView, Unsubscribe } from '@contracts';
-import type { ShopfrontInput } from '@contracts/ext/shopfronts.ts';
-import { classMaterial, signAtlas, signGeometry } from '@kit/render/index.ts';
+import type { JobMap, JobService, LightHandle, LightService, PhysicsService, TileView, Unsubscribe } from '@contracts';
+import type { ShopfrontInput, SignText } from '@contracts/ext/shopfronts.ts';
+import { classMaterial } from '@kit/render/index.ts';
 import { CELL, CELLS } from './build/cells.ts';
 import { bound, ledGeometry, solidGeometry, still } from './meshes.ts';
+import { shopSignMaterial, signMesh } from './sign-mesh.ts';
+import { TextAtlas } from './text-atlas.ts';
 
 type Cell = JobMap['shopfronts/cell']['out'];
 interface Lamp { handle: LightHandle; opens: number; closes: number }
@@ -12,8 +14,6 @@ interface Tile { view: TileView; input: ShopfrontInput; squares: Square[] }
 
 /** Metres from the player: signs and awnings, how much longer they stay, goods on the pavement. */
 const LOAD = 125, STAY = 35, GOODS = 65;
-/** New texts painted into the atlas per task on the main thread; one takes about half a millisecond. */
-const TEXTS = 3;
 
 export const isOpen = (hour: number, opens: number, closes: number): boolean => closes - opens >= 24 || (hour - opens + 24) % 24 < (closes - opens + 24) % 24;
 
@@ -24,6 +24,8 @@ export class SignRing {
   readonly #led: Material;
   readonly #lights: LightService | undefined;
   readonly #physics: PhysicsService | undefined;
+  readonly #atlas = new TextAtlas();
+  readonly #letters = shopSignMaterial(this.#atlas);
   /** Shrinks with the quality preset. */
   scale = 1;
   triangles = 0;
@@ -62,22 +64,24 @@ export class SignRing {
   }
 
   async #load(tile: Tile, s: Square, distance: number): Promise<void> {
-    const abort = (s.abort = new AbortController()), { signal } = abort, opts = { priority: 30 - distance / 10, signal }, held: ModelSign[] = [];
+    const abort = (s.abort = new AbortController()), { signal } = abort, opts = { priority: 30 - distance / 10, signal }, atlas = this.#atlas, held: SignText[] = [];
     try {
-      const data = await this.#jobs.run('shopfronts/cell', { ...tile.input, cell: s.index }, opts), atlas = signAtlas();
-      // Painting a text takes time: a few per task, then the mesh finds all of them in the atlas.
-      const texts = [...new Map(data.signs.map((sign) => [`${sign.font}|${sign.text}`, sign])).values()];
-      for (let i = 0; i < texts.length; i += TEXTS) await this.#jobs.main(() => {
-        for (const sign of texts.slice(i, i + TEXTS)) {
-          atlas.acquire(sign.text, sign.font);
-          held.push(sign);
-        }
-      }, opts);
+      const data = await this.#jobs.run('shopfronts/cell', { ...tile.input, cell: s.index }, opts);
+      const texts = [...new Map(data.signs.map(({ text, font }) => [`${font}|${text}`, { text, font }])).values()], fresh: SignText[] = [];
+      // Held from here on, so no other square takes a text away while the new ones are painted.
+      for (const t of texts) (atlas.hold(t) ? held : fresh).push(t);
+      if (fresh.length) {
+        const painted = await this.#jobs.run('shopfronts/texts', { texts: fresh }, opts);
+        await this.#jobs.main(() => {
+          atlas.put(fresh, painted);
+          held.push(...fresh);
+        }, opts);
+      }
       await this.#jobs.main(() => this.#show(tile, s, data), opts);
     } catch (e) {
       if (!signal.aborted) throw e;
     } finally {
-      for (const sign of held) signAtlas().release(sign.text, sign.font);
+      for (const t of held) atlas.release(t);
     }
   }
 
@@ -95,7 +99,7 @@ export class SignRing {
     };
     add(data.solid && solidGeometry(data.solid), solid, 'boards and awnings', true);
     s.goods = add(data.goods && solidGeometry(data.goods), solid, 'goods', true);
-    add(signGeometry(data.signs), classMaterial('sign'), 'signs', false);
+    add(signMesh(data.signs, this.#atlas), this.#letters, 'signs', false);
     add(data.leds && ledGeometry(data.leds), this.#led, 'leds', false);
     s.signs = data.signs.length;
     const { x, z } = tile.view.data;
@@ -107,6 +111,17 @@ export class SignRing {
     this.triangles += s.triangles;
     this.signs += s.signs;
     this.squares++;
+  }
+
+  get texts(): string {
+    const { texts, pages } = this.#atlas.stats;
+    return `${texts} on ${pages} pages`;
+  }
+
+  /** After the tiles are gone. */
+  dispose(): void {
+    this.#letters.dispose();
+    this.#atlas.texture.dispose();
   }
 
   #drop(s: Square): void {

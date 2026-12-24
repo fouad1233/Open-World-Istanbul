@@ -22,6 +22,11 @@ export interface ShopfrontInput {
   mapped: ReadonlyArray<{ poi: number; type: string; name: string }>;
 }
 
+export type SignText = Pick<ModelSign, 'text' | 'font'>;
+
+/** Distance fields of texts one behind the other; `sizes` holds width and height of each in pixels. */
+export interface PaintedTexts { sizes: Uint16Array<ArrayBuffer>; field: Uint8Array<ArrayBuffer> }
+
 export interface FrontLamp { x: number; y: number; z: number; color: string; opens: number; closes: number }
 
 declare module '../jobs.ts' {
@@ -33,6 +38,8 @@ declare module '../jobs.ts' {
       in: ShopfrontInput & { cell: number };
       out: { solid: SolidArrays | null; goods: SolidArrays | null; leds: { positions: Float32Array; uvs: Float32Array; indices: Uint32Array } | null; signs: ModelSign[]; lamps: FrontLamp[]; bodies: ColliderShape[]; low: number; high: number };
     };
+    /** Paints the texts of signs, see `paint/lettering.ts`. */
+    'shopfronts/texts': { in: { texts: SignText[] }; out: PaintedTexts };
     /** Pictures of all shop windows, see `paint/themes.ts`. */
     'shopfronts/windows': { in: { scale: number }; out: { width: number; height: number; layers: number; data: Uint8Array<ArrayBuffer> } };
   }

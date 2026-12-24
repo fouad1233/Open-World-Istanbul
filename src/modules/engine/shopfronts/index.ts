@@ -77,6 +77,7 @@ export default {
       ctx.events.on('render:quality', ({ quality }) => (ring.scale = 0.5 + 0.5 * quality.density)),
       ctx.debug.value('Shop fronts', 'fronts', () => shown),
       ctx.debug.value('Shop fronts', 'signs', () => `${ring.signs} in ${ring.squares} squares, ${Math.round(ring.triangles / 1000)} K triangles`),
+      ctx.debug.value('Shop fronts', 'texts', () => ring.texts),
     ];
   },
 
@@ -96,6 +97,7 @@ export default {
     fronts.dispose();
     spill.dispose();
     leds.dispose();
+    ring.dispose();
     pictures.dispose();
     cards = null;
   },

@@ -8,6 +8,7 @@ flowchart LR
   subgraph worker
     A["street/assign.ts<br/>which shop in which slot"] --> F["jobs/tile.ts<br/>one row of numbers per front"]
     A --> C["jobs/cell.ts<br/>boards, awnings, goods, texts of 128 m"]
+    X["jobs/texts.ts<br/>letters as distance fields"]
     W["jobs/windows.ts<br/>pictures of 26 kinds of window"]
   end
   S["shops service<br/>identify(poi)"] --> A
@@ -16,7 +17,8 @@ flowchart LR
   W --> M
   F --> SP[spill-material.ts<br/>light on the pavement]
   C --> R["sign-ring.ts<br/>squares around the player"]
-  R --> AT["@kit/render<br/>sign atlas, class materials"]
+  R -- new texts --> X --> AT["text-atlas.ts<br/>all sign texts on shared pages"] --> R
+  R --> CM["@kit/render<br/>class materials"]
   R --> L["lights, physics<br/>(optional)"]
   E["environment<br/>time of day"] --> M & R
 ```
@@ -26,12 +28,14 @@ flowchart LR
 | `index.ts` | tile layer, what the worker needs to know, the clock |
 | `front-material.ts` | one quad per front; the pixel draws frame, door, goods in the window, the room behind, shutter, board from afar, mezzanine |
 | `sign-ring.ts` | loads and drops the squares with signs and goods, their lamps and colliders |
+| `text-atlas.ts` | pages with the texts of all shops; counts who uses a text and gives its place back |
+| `sign-mesh.ts` | the signs of a square as one mesh, drawn with the sign material of `@kit/render` |
 | `spill-material.ts` | soft light of the open shops on the pavement at night |
 | `meshes.ts`, `led-material.ts` | buffers to meshes; the blinking pharmacy cross |
 | [`street/`](street/README.md) | trades, their looks, the mix of a quarter. **Change shops here** |
 | [`build/`](build/README.md) | geometry of boards, awnings, lane signs, goods |
 | [`paint/`](paint/README.md) | the window pictures, cards and posters |
-| [`jobs/`](jobs/README.md) | the three worker jobs |
+| [`jobs/`](jobs/README.md) | the four worker jobs |
 
 ## Cost
 
@@ -47,7 +51,8 @@ flowchart LR
 - Shutters follow `opens` and `closes` of the shop. Trades with `glazed` keep a lit window at night, `open` ones have no window at all.
 - The door of a mapped shop stands where the map has its point, because the `shops` module opens it there.
 - Upper case goes through `upper()`: `toUpperCase()` turns `i` into `I`.
-- Texts are painted into the shared atlas a few per task, before the mesh that shows them is made.
+- Texts are painted in the worker. `signAtlas()` of `@kit/render` paints on the main thread (about 3 s at the start of the game with
+  these signs) and has no way to take a finished picture, hence the module's own `text-atlas.ts` with the same faces and material.
 
 **Debugging:** F3 → Shop fronts. `npm run -s shot -- page src/modules/engine/shopfronts/dev/windows.html` shows all window pictures;
 `npm run -s shot -- game --at 41.017092,28.967918 --heading 277 --only jobs,render,environment,lights,world,terrain,streets,buildings,shops,shopfronts`.

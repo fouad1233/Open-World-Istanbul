@@ -30,8 +30,9 @@ export function frontRows(tile: TileData, shops: readonly Shop[]): Float32Array 
   const out = new Float32Array(shops.length * FRONT_STRIDE);
   shops.forEach((shop, i) => {
     const { slot, look, seed } = shop, l = layoutOf(shop), r = (k: number): number => hash2(seed, k, 53), vacant = shop.trade === 'vacant', nx = -Math.sin(slot.yaw), nz = -Math.cos(slot.yaw);
-    // Two points on the pavement, extended: the kerb further out must not bend the plane.
-    const near = groundHeight(tile, slot.x + nx * 0.3, slot.z + nz * 0.3) - slot.y, far = near + (groundHeight(tile, slot.x + nx * 1.5, slot.z + nz * 1.5) - slot.y - near) * 2.2;
+    const street = (d: number): number => groundHeight(tile, slot.x + nx * d, slot.z + nz * d) - slot.y, near = street(0.3);
+    // Rather float over the lane than sink into the kerb.
+    const far = Math.max(...[1, 2, 3].map((d) => near + ((street(d) - near) * 3) / d));
     const flags = (look.open ? FRONT_FLAG.open : 0) | (look.glazed ? FRONT_FLAG.glazed : 0) | (vacant ? FRONT_FLAG.vacant : 0);
     const frame = FRAMES[Math.floor(r(1) ** 1.4 * FRAMES.length)]!, shutter = SHUTTERS[Math.floor(r(2) ** 1.5 * SHUTTERS.length)]!, sill = look.theme === 'clothes' || look.theme === 'office' ? 0.12 : r(3) < 0.35 ? 0.12 : 0.35 + r(4) * 0.2;
     out.set([slot.x, slot.y, slot.z, slot.yaw, slot.width + 0.12, l.top, l.glass, l.boardH, THEMES.indexOf(look.theme) + 1, shop.door, seed % 4096, flags, frame, shutter, hex(shop.board[0]), hex(shop.board[1]), shop.opens, shop.closes, sill, r(5), l.board, near, far, cardOf(shop)], i * FRONT_STRIDE);

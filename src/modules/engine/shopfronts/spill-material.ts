@@ -1,5 +1,5 @@
 /** Light of the open shops on the pavement: one soft carpet per front. The real lamps of the `lights` service only cover the nearest few. */
-import { AdditiveBlending, BackSide, NodeMaterial, type Node } from 'three/webgpu';
+import { BackSide, CustomBlending, DstColorFactor, NodeMaterial, OneFactor, ZeroFactor, type Node } from 'three/webgpu';
 import { attribute, cameraPosition, exp, Fn, length, mix, positionWorld, smoothstep, varying, vec3, vec4 } from 'three/tsl';
 import { globals } from '@kit/render/index.ts';
 import { frameOf, openness, warmth } from './front-material.ts';
@@ -16,12 +16,17 @@ export function spillMaterial(): NodeMaterial {
   const at = varying(corner), open = varying(openness(f4!.x as F, f4!.y as F).mul(f2!.x.greaterThan(0).select(1, 0)).mul(f2!.w.lessThan(4).select(1, 0))), tint = varying(warmth(f4!.w as F));
   m.fragmentNode = Fn(() => {
     const x = at.x.sub(0.5).mul(2), away = length(positionWorld.sub(cameraPosition));
-    return vec4(tint.mul(open).mul(globals.night).mul(exp(at.y.mul(-2.6))).mul(smoothstep(1, 0.8, at.y)).mul(smoothstep(1, 0.45, x.abs())).mul(smoothstep(170, 90, away)).mul(globals.wetness.mul(0.6).add(1)).mul(0.15), 1);
+    return vec4(tint.mul(open).mul(globals.night).mul(exp(at.y.mul(-2.6))).mul(smoothstep(1, 0.8, at.y)).mul(smoothstep(1, 0.45, x.abs())).mul(smoothstep(170, 90, away)).mul(globals.wetness.mul(0.6).add(1)).mul(2.4), 1);
   })();
   // The quad of the fronts, laid down: its back looks at the sky.
   m.side = BackSide;
   m.transparent = true;
-  m.blending = AdditiveBlending;
+  // Brightens what lies there by its own colour (ground + ground * light), so the paving keeps its joints.
+  m.blending = CustomBlending;
+  m.blendSrc = DstColorFactor;
+  m.blendDst = OneFactor;
+  m.blendSrcAlpha = ZeroFactor;
+  m.blendDstAlpha = OneFactor;
   m.depthWrite = m.fog = m.lights = false;
   m.polygonOffset = true;
   m.polygonOffsetFactor = m.polygonOffsetUnits = -3;

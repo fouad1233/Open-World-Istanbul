@@ -46,7 +46,7 @@ export function hangSigns(mesh: FrontMesh, signs: ModelSign[], leds: Leds, shop:
 type Face = (u0: number, u1: number, v0: number, v1: number, d: number, text: string, font: Font, pair: Pair, glow: number) => void;
 
 function nameBoard(mesh: FrontMesh, face: Face, shop: Shop, u0: number, u1: number, v0: number, v1: number, r: (k: number) => number): void {
-  const { board, look, font } = shop, neon = font === 'neon', old = font === 'serif' && r(1) < 0.4, deep = old ? 0.05 : 0.1 + r(2) * 0.1, d = PROUD + deep, glow = old ? 0.08 : 0.55 + r(3) * 0.4, swap: Pair = [board[1], board[0]];
+  const { board, look, font } = shop, neon = font === 'neon', old = font === 'serif' && r(1) < 0.4, deep = old ? 0.05 : 0.1 + r(2) * 0.1, d = PROUD + deep, glow = old ? 0.08 : 0.35 + r(3) * 0.3, swap: Pair = [board[1], board[0]];
   const loud = !neon && (font === 'sans' ? r(4) < 0.8 : r(4) < 0.55), name = loud ? upper(shop.name) : shop.name, words = look.words[Math.floor(r(5) * look.words.length)] ?? '';
   mesh.paint(old ? 'wood-painted' : 'metal-painted', r(6) < 0.5 ? board[0] : '#b9bcbe').box(u0 - 0.015, u1 + 0.015, v0 - 0.015, v1 + 0.015, 0, d);
   const front = d + 0.004, w = u1 - u0, h = v1 - v0, kind = r(7);
@@ -101,7 +101,7 @@ function blades(mesh: FrontMesh, signs: ModelSign[], leds: Leds, shop: Shop, hal
     mesh.paint('metal-painted', '#9da1a4').box(u - thick, u + thick, v0 - 0.02, v1 + 0.02, d0 - 0.02, d1 + 0.02).paint('iron-black', '#2a2a2a').box(u - 0.015, u + 0.015, v1 - 0.12, v1 - 0.09, d0 - 0.3, d0).box(u - 0.015, u + 0.015, v0 + 0.09, v0 + 0.12, d0 - 0.3, d0);
     for (const s of [1, -1]) {
       const near = s > 0 ? d1 : d0, far = s > 0 ? d0 : d1, e = u + s * (thick + 0.004), p = (v: number, d: number): Vec3 => mesh.point(e, v, d);
-      signs.push({ text, corners: [p(v0, near), p(v0, far), p(v1, far), p(v1, near)], background: pair[0], color: pair[1], font, glow: 0.9 });
+      signs.push({ text, corners: [p(v0, near), p(v0, far), p(v1, far), p(v1, near)], background: pair[0], color: pair[1], font, glow: 0.6 });
     }
   };
   if (word && (pharmacy || r(30) < 0.24 + lively * 0.3)) {
@@ -119,7 +119,7 @@ function laneSign(mesh: FrontMesh, signs: ModelSign[], shop: Shop, lane: number,
   for (const d of [a + 0.1, a + w - 0.1]) mesh.box(u - 0.008, u + 0.008, v + h, v + h + 0.13, d - 0.008, d + 0.008);
   for (const s of [1, -1]) {
     const near = s > 0 ? a + w : a, far = s > 0 ? a : a + w, p = (y: number, d: number): Vec3 => mesh.point(u + s * 0.075, y, d);
-    signs.push({ text: name, corners: [p(v, near), p(v, far), p(v + h, far), p(v + h, near)], background: shop.board[0], color: shop.board[1], font: shop.font, glow: 0.95 });
+    signs.push({ text: name, corners: [p(v, near), p(v, far), p(v + h, far), p(v + h, near)], background: shop.board[0], color: shop.board[1], font: shop.font, glow: 0.6 });
   }
 }
 
