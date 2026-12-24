@@ -9,7 +9,7 @@ import { lesson } from './lesson.ts';
 import { MovingParts } from './moving-parts.ts';
 import { PlaneController } from './plane-controller.ts';
 import { emptyReadout, read } from './readout.ts';
-import { Bench, HELICOPTER_DEF, JET_DEF, SEAPLANE_DEF, TRAINER, TRAINER_DEF, type Placement } from './test-bench.ts';
+import { Bench, HELICOPTER_DEF, JET_DEF, SEAPLANE_DEF, TAIL_WHEEL_DEF, TRAINER, TRAINER_DEF, type Placement } from './test-bench.ts';
 
 const DEG = Math.PI / 180;
 const KMH = 3.6;
@@ -195,8 +195,15 @@ describe('trainer plane', () => {
     expect(Math.abs(b.craft.frame.roll)).toBeLessThan(12 * DEG);
   });
 
-  it('steers on the ground', () => {
-    const b = plane(TRAINER_DEF), c = b.vehicle.controls;
+  it('keeps to the runway with its small wheel under the tail as well', () => {
+    const b = plane(TAIL_WHEEL_DEF);
+    b.sky.wind.x = 3;
+    takeOff(b, 105);
+    expect(Math.abs(b.craft.frame.origin.x)).toBeLessThan(12);
+  });
+
+  it.each([['nose', TRAINER_DEF], ['tail', TAIL_WHEEL_DEF]])('steers to the right on the ground with its %s wheel', (_, def) => {
+    const b = plane(def), c = b.vehicle.controls;
     c.throttle = 0.35;
     b.run(1);
     c.throttle = 0;

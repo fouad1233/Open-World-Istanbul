@@ -12,6 +12,8 @@ export const TRAINER_DEF = {
   wheels: [wheel(0, -1.2, true), wheel(-1.25, 0.45, false), wheel(1.25, 0.45, false)],
   colliders: [{ shape: 'box', center: [0, 1.25, 0.3], halfExtents: [0.6, 0.65, 3.7] }, { shape: 'box', center: [0, 2.1, -0.2], halfExtents: [5.4, 0.12, 0.7] }],
 } as unknown as VehicleDef;
+/** The same machine on two main wheels in front and a small one under the tail, as before the war. */
+export const TAIL_WHEEL_DEF = { ...TRAINER_DEF, id: 'tail-wheel', wheels: [wheel(0, 3.6, true), wheel(-1.25, -0.75, false), wheel(1.25, -0.75, false)] } as unknown as VehicleDef;
 export const SEAPLANE_DEF = {
   ...TRAINER_DEF, id: 'seaplane', class: 'seaplane', wheels: [], physics: { ...TRAINER, mass: 1350, thrust: 4200, stallSpeedKmh: 95, topSpeedKmh: 230, floats: true },
   colliders: [{ shape: 'box', center: [0, 1.9, 0.3], halfExtents: [0.6, 0.65, 3.7] }, { shape: 'box', center: [-1.3, 0.1, 0], halfExtents: [0.3, 0.35, 3] }, { shape: 'box', center: [1.3, 0.1, 0], halfExtents: [0.3, 0.35, 3] }],
