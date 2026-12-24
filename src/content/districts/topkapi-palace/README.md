@@ -29,8 +29,7 @@ flowchart TB
 **Sources.** Plans, axes and positions: OpenStreetMap footprints. Heights: Hagia Irene 34 m and dome 15.5 m, Tower of Justice 42 m, Column of the Goths 18.5 m, lighthouse
 26 m to the lantern (encyclopaedic figures from memory). The other heights are estimates. Wikimedia Commons was rate-limited while this was built: **nothing was compared with a photograph**.
 
-**Imperial Gate.** The city wall of the map runs through the passage as a solid line and a clear zone cannot cut it. The model therefore wraps the wall, its door stays shut,
-and `live` offers "Saraya gir" / "Meydana çık" at both ends. When walls can be cleared: the constants at the top of `landmarks/bab-i-humayun.ts` say how to open it.
+**Imperial Gate and park gate.** The palace wall of the map runs through both. Two clear zones of the district (`clear`, `what: ["props"]`) end it inside the blocks, so both passages stand open. Keep the zones a little narrower than the blocks, or a gap shows beside them.
 
 **Gülhane.** The wall of the map is 13 m high, more than in reality, and turns its corner exactly where the Procession Pavilion stands. The pavilion therefore sits on a base of 13 m
 and is about 5 m higher than the real one. The park gate wraps the metre-wide slit between two wall ends; `live` helps the player through as well.

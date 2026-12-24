@@ -2,15 +2,11 @@ import type { LandmarkBuilder, ModelBuilderApi } from '@contracts';
 import { rectPlan } from '@kit/houses/index.ts';
 import { archRing, inscription, Parts } from '@kit/ottoman/index.ts';
 import { crestRow, entablature, TOPKAPI } from '@kit/palace/index.ts';
-import { passage } from './parts/passage.ts';
 import { windows } from './parts/range.ts';
 
 const W = 41, H = 13.2, CORE = 15.4;
-/**
- * The real block is 14.6 m deep. The city wall of the map runs through it as a solid line 5 m thick and cannot be cleared, so the block wraps it.
- * Once clear zones cut walls: depth 14.6, SHIFT 0, LEAF 1.45 (open).
- */
-const D = 22.4, SHIFT = -1.2, LEAF = 0;
+/** The palace wall of the map runs through the block; the district's clear zone cuts it out, so the way in is free. LEAF: how far the doors stand open. */
+const D = 14.6, LEAF = 1.45;
 
 /**
  * Imperial Gate (1478): a broad block of grey ashlar, its middle faced with marble around a deep pointed recess, a niche on either side,
@@ -19,13 +15,9 @@ const D = 22.4, SHIFT = -1.2, LEAF = 0;
 export default {
   build(b) {
     const parts = new Parts();
-    parts.at(b, { x: 0, z: SHIFT }, () => gate(b, parts));
+    gate(b, parts);
     parts.flush(b);
   },
-  live: (ctx, site) => passage(ctx, site, {
-    outside: [0, 0, SHIFT - D / 2 - 1.6], inside: [0, 0, SHIFT + D / 2 + 1.6],
-    enter: { tr: 'Saraya gir', en: 'Enter the palace' }, leave: { tr: 'Meydana çık', en: 'Go out to the square' },
-  }),
 } satisfies LandmarkBuilder;
 
 function gate(b: ModelBuilderApi, parts: Parts): void {

@@ -2,13 +2,12 @@ import type { LandmarkBuilder } from '@contracts';
 import { rectPlan } from '@kit/houses/index.ts';
 import { archRing } from '@kit/ottoman/index.ts';
 import { crestRow, entablature, TOPKAPI } from '@kit/palace/index.ts';
-import { passage } from './parts/passage.ts';
 
 const W = 11.4, D = 14, H = 13.3, OPEN = 4;
 
 /**
- * Street gate of Gülhane Park: a battlemented block with one tall arch in the palace wall. It wraps the two wall ends of the map, which leave
- * only a slit of a metre between them. Origin = middle of the passage, -Z looks to the street with the tram. Size follows the wall of the map.
+ * Street gate of Gülhane Park: a battlemented block with one tall arch in the palace wall, whose ends the district's clear zone cuts back into
+ * the block. Origin = middle of the passage, -Z looks to the street with the tram. Size follows the wall of the map.
  */
 export default {
   build(b) {
@@ -24,8 +23,4 @@ export default {
     b.light([0, 5, -D / 2 - 1], { color: '#ffcf90', intensity: 160, range: 14, when: 'night' });
     b.anchor('photo.1', [3, 0, -D / 2 - 9], Math.PI);
   },
-  live: (ctx, site) => passage(ctx, site, {
-    outside: [0, 0, -D / 2 - 1.4], inside: [0, 0, D / 2 + 1.4],
-    enter: { tr: "Gülhane'ye gir", en: 'Enter Gülhane Park' }, leave: { tr: 'Caddeye çık', en: 'Go out to the street' },
-  }),
 } satisfies LandmarkBuilder;
