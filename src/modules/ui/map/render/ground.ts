@@ -64,9 +64,13 @@ class Field {
 const at = (r: Raster, x: number, z: number): number =>
   r.data[Math.min(r.height - 1, Math.max(0, ((z - r.z) / r.cell) | 0)) * r.width + Math.min(r.width - 1, Math.max(0, ((x - r.x) / r.cell) | 0))];
 
+/** Past the edge of the world the rasters are only repeated, which would draw stripes. */
+const beyond = (g: Raster, x: number, z: number): boolean => x < g.x || z < g.z || x >= g.x + g.width * g.cell || z >= g.z + g.height * g.cell;
+
 /** Light from the north-west, about -1..1. */
 function relief(far: FarData, x: number, z: number, d: number): number {
   const h = far.heights;
+  if (beyond(far.ground, x, z)) return 0;
   const y = (px: number, pz: number): number => h.data[Math.min(h.height - 1, Math.max(0, Math.round((pz - h.z) / h.cell))) * h.width + Math.min(h.width - 1, Math.max(0, Math.round((px - h.x) / h.cell)))];
   const slope = (y(x + d, z) - y(x - d, z) + y(x, z + d) - y(x, z - d)) / (2 * d);
   return -slope / (0.12 + Math.abs(slope));
@@ -81,7 +85,9 @@ export function paintGround(pixels: Uint8ClampedArray, box: Rect, mpp: number, f
   const step = Math.max(source.cell, source.cell * Math.floor(mpp / source.cell));
   const found = new Set<number>();
   const classes = new Field(box, step, 2).fill((x, z) => {
-    const c = COVER[at(source, x, z)];
+    let c = COVER[at(source, x, z)];
+    // The sea goes on, land turns plain.
+    if (c !== WATER && beyond(far.ground, x, z)) c = 255;
     found.add(c);
     return c;
   });
