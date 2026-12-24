@@ -1,5 +1,5 @@
 import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
-import { aerial, bumperStrip, carBody, carDef, classicShape, skin, type CarSpec, type Panels } from '@kit/vehicle/index.ts';
+import { aerial, bumperStrip, carBody, carDef, classicShape, onSurface, skin, type CarSpec, type Panels } from '@kit/vehicle/index.ts';
 import manifest from './vehicle.json' with { type: 'json' };
 
 /** Five metres of fastback: straight nose, waist drawn in at the doors, hips over fat rear tyres. */
@@ -90,6 +90,8 @@ function brightwork(b: ModelBuilderApi, p: Panels): void {
   const { wall } = p.car, [, y, z] = wall.at(...wall.nose(0, 0.64));
   b.mat('chrome').ao(1).box(0.05, 0.19, 0.03, { y: y - 0.1, z: z - 0.012, bevel: 0.01 });
   b.mirrorX((c) => {
+    // Bulbs behind the ribbed glass, large enough to be seen from the end of the street.
+    for (const a of [0.6, 0.77]) onSurface(c, wall, ...wall.nose(a, 0.641), (d) => d.at({ rx: -Math.PI / 2 }, (e) => e.mat('headlight', '#e3ebf3').lathe([[0.05, 0], [0.034, 0.008], [0, 0.012]], { segments: 14, caps: false })), -0.035);
     c.mat('indicator', '#e08a2c');
     skin(c, wall, [wall.nose(0.58, 0.325), wall.nose(0.58, 0.365), wall.nose(0.74, 0.365), wall.nose(0.74, 0.325)], { offset: 0.004 });
     // Side marker lamps.
