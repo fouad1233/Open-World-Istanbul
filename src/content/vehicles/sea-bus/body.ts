@@ -73,7 +73,7 @@ function upper(b: ModelBuilderApi): void {
   // Engine casings with their exhausts and the radar arch.
   b.mirrorX((m) => {
     m.at({ x: 3.3, y: ROOF, z: 11.6 }, (c) => {
-      dip(c, BLUE).box(1.3, 2.2, 2.6, { taper: [0.8, 0.6], shear: [0, 0.5], bevel: 0.08 });
+      dip(c, BLUE).at({ rx: 0.2 }, (t) => t.box(1.3, 2.25, 2.4, { taper: [0.8, 0.6], bevel: 0.08 }));
       dip(c, CORAL).box(1.12, 0.22, 1.7, { y: 1.55, z: 0.36 });
       dip(c, DARK).cylinder(0.22, 0.7, { y: 2.1, z: 0.6, segments: 8 }).collideBox(1.3, 2.2, 2.6);
     });
@@ -111,7 +111,7 @@ function silhouette(b: ModelBuilderApi): void {
     b.mirrorX((m) => dip(m, WHITE).box(0.05, 0.07, 23, { x: 4.95, y: ROOF + 0.95, z: 1.5 }));
     dip(b, WHITE).cylinder(0.09, 3, { y: ROOF + 4.2, z: 3.4, segments: 5 }).tube([[3.5, ROOF + 2.2, 1.8], [0, ROOF + 4.25, 3.1], [-3.5, ROOF + 2.2, 1.8]], 0.16, { segments: 4 });
   }
-  dip(b, WHITE).box(10, ROOF - DECK, 23.6, { y: DECK, z: 1.2, skip: 'b' }).box(9, 0.6, 3.6, { y: DECK, z: -12.4, taper: [0.7, 0.3], shear: [0, 1.2] });
+  dip(b, WHITE).box(10, ROOF - DECK, 23.6, { y: DECK, z: 1.2, skip: 'b' }).box(9, 0.6, 3.6, { y: DECK, z: -12.4, taper: [0.7, 0.3] });
   dip(b, 'window').box(10.04, 1.1, 23, { y: DECK + 0.95, z: 1.2, skip: 'tbfk' });
   dip(b, WHITE).box(5.6, 2.3, 4.2, { y: ROOF, z: -6.5 }).box(7.4, 2.1, 12.4, { y: ROOF, z: 1.8, taper: [0.85, 0.9] });
   b.mirrorX((m) => dip(m, BLUE).box(1.2, 2.2, 2.4, { x: 3.3, y: ROOF, z: 11.8, taper: 0.7 }));

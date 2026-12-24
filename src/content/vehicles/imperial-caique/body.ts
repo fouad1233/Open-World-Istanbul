@@ -75,7 +75,7 @@ function silhouette(b: ModelBuilderApi, form: HullForm): void {
   if (b.lod === 2) return void dip(b, GOLD).box(2.1, 1.9, 0.15, { y: 0.4, z: 9.3 });
   b.mirrorX((m) => {
     for (const z of [7.75, 10.85]) dip(m, GOLD).box(0.09, 1.9, 0.09, { x: 1.05, y: 0.4, z, skip: 'tb' });
-    for (let i = 0; i < PAIRS; i++) dip(m, WHITE).tube([[0.7, 0.95, FIRST + i * STEP - 0.45], [4.6, 0.12, FIRST + i * STEP + 0.3]], 0.05, { segments: 3, caps: false });
+    for (let i = 0; i < PAIRS; i++) dip(m, WHITE).tube([[0.7, 0.95, FIRST + i * STEP - 0.45], [4.6, 0.12, FIRST + i * STEP + 0.3]], 0.05, { segments: 3 });
   });
 }
 

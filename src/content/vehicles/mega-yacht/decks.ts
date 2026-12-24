@@ -32,7 +32,7 @@ export function house1(b: ModelBuilderApi): void {
   b.light([0, y + 2.3, 6.8], { color: '#ffd9a0', intensity: 35, range: 10 });
   slab(b, y + 2.75, 10, -8.5, 20);
   // Wings that sweep from the upper slab down to the main deck.
-  b.mirrorX((m) => dip(m, WHITE).at({ x: 4.55, y, z: 14.5 }, (t) => t.box(0.16, 2.8, 2.2, { shear: [0, -2.2], taper: [1, 0.55], bevel: 0.03 })));
+  b.mirrorX((m) => dip(m, WHITE).at({ x: 4.55, y, z: 15.2, rx: -0.6 }, (t) => t.box(0.16, 3.4, 1.7, { taper: [1, 0.6], bevel: 0.03 })));
 }
 
 export function tiers(b: ModelBuilderApi): void {
@@ -60,7 +60,7 @@ export function tiers(b: ModelBuilderApi): void {
   dip(b, 'plastic#35b4cf').cylinder(1.08, 0.02, { y: TOP + 0.6, z: 9.3, segments: 18 });
   if (b.lod === 0) b.mirrorX((m) => dip(m, CREAM).box(0.8, 0.25, 1.7, { x: 1.6, y: TOP + 0.15, z: 5.6, bevel: 0.08 }).at({ x: 1.6, y: TOP + 0.45, z: 4.8, rx: -0.7 }, (t) => dip(t, CREAM).box(0.8, 0.12, 0.7, { bevel: 0.05 })));
   // Radar arch.
-  dip(b, WHITE).mirrorX((m) => m.at({ x: 2.75, y: TOP, z: 2.2 }, (t) => t.box(0.24, 2.4, 1.5, { shear: [0, 1.4], taper: [1, 0.6], bevel: 0.05 })));
+  dip(b, WHITE).mirrorX((m) => m.at({ x: 2.75, y: TOP, z: 2.2 }, (t) => t.at({ rx: 0.5 }, (s) => s.box(0.24, 2.75, 1.3, { taper: [1, 0.65], bevel: 0.05 }))));
   dip(b, WHITE).box(5.8, 0.22, 2.4, { y: TOP + 2.35, z: 3.3, bevel: 0.08 });
   dip(b, GOLD).box(5.84, 0.05, 2.1, { y: TOP + 2.38, z: 3.3 });
   dip(b, WHITE).cylinder(0.09, 3.8, { top: 0.04, y: TOP + 2.55, z: 3, segments: 8 }).box(1.6, 0.06, 0.06, { y: TOP + 4.9, z: 3 });
