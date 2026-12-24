@@ -41,6 +41,10 @@ export default {
       events.on('vehicle:left', ({ vehicle, who }) => {
         if (who.kind === 'player') fleet.give(vehicle);
       }),
+      debug.action('Trains', 'next train to the nearest platform', () => {
+        const at = services.tryGet('player')?.position;
+        if (at) ctx.log('trains').info(fleet.hurry(at));
+      }),
       debug.value('Trains', 'running / near', () => `${fleet.lines.reduce((n, l) => n + l.runs.length, 0)} / ${fleet.trains.size}`),
       debug.value('Trains', 'people, pieces of scenery', () => `${crowd?.count ?? 0}, ${around.count}`),
       debug.value('Trains', 'ms per frame', () => cost.toFixed(2)),

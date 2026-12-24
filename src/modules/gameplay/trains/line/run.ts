@@ -83,6 +83,13 @@ export class Run {
     if (this.t >= table.period) this.t -= table.period;
   }
 
+  /** Jumps ahead in time, for tests and pictures. */
+  skip(seconds: number): void {
+    this.t = this.table.wrap(this.t + seconds);
+    this.#u = this.table.place(this.t);
+    this.v = this.table.speed(this.t);
+  }
+
   /** Goes on by hand: the clock is set to the place. */
   move(ds: number): void {
     const { circuit } = this.table;

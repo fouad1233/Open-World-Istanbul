@@ -232,6 +232,17 @@ export class Fleet implements TransitProvider {
     this.#vehicles.despawn(t.vehicle);
   }
 
+  /** Brings the next train to the nearest platform; `early` = seconds before it stands there. For the F3 panel and for pictures. */
+  hurry(at: Readonly<Point3>, early = 0, only?: string): string {
+    const p = this.platforms.filter((q) => !only || q.line.id === only).sort((a, b) => near2(at, a.position[0], a.position[2]) - near2(at, b.position[0], b.position[2]))[0];
+    if (!p) return 'no platform';
+    for (const [run, t] of this.trains) if (t.line === p.line && t !== this.aboard) this.#drop(run, t);
+    const wait = p.line.arrivals(p.stop, 9).find((a) => a.in > early)?.in ?? 0;
+    for (const r of p.line.runs) r.skip(wait - early + 1.5);
+    this.gather(at);
+    return `${p.line.id} ${p.name}`;
+  }
+
   draw(): void {
     for (const t of this.trains.values()) t.draw();
   }
