@@ -1,1254 +1,235 @@
 {
- "id": "kiz-kulesi-salacak",
- "name": {
-  "tr": "Kız Kulesi ve Salacak",
-  "en": "Maiden's Tower and Salacak"
- },
- "municipality": "Üsküdar",
- "side": "asia",
- "neighbourhoods": [
-  "Üsküdar/Salacak Mahallesi"
- ],
- "center": [
-  41.0196,
-  29.0084
- ],
- "about": {
-  "tr": "Güneş burada tarihî yarımadanın arkasına iner, bütün şehir de basamaklara oturup onu seyreder. Çay ince belli, minder kilim, manzara bedava.",
-  "en": "The sun sets behind the old city here, and half of Istanbul sits down on the steps to watch. Tea in thin glasses, kilim cushions, and the view costs nothing."
- },
- "style": {
-  "facades": {
-   "apartment": 8,
-   "timber": 1,
-   "villa": 1
+  "id": "kiz-kulesi-salacak",
+  "name": {"tr": "Kız Kulesi ve Salacak", "en": "Maiden's Tower and Salacak"},
+  "municipality": "Üsküdar",
+  "side": "asia",
+  "neighbourhoods": ["Üsküdar/Salacak Mahallesi"],
+  "center": [41.0196, 29.0084],
+  "about": {
+    "tr": "Güneş burada tarihî yarımadanın arkasına iner, bütün şehir de basamaklara oturup onu seyreder. Çay ince belli, minder kilim, manzara bedava.",
+    "en": "The sun sets behind the old city here, and half of Istanbul sits down on the steps to watch. Tea in thin glasses, kilim cushions, and the view costs nothing."
   },
-  "palette": [
-   "#ece6d8",
-   "#e2d6bf",
-   "#d8cdb8",
-   "#e8dcc9",
-   "#d9c2a5",
-   "#cfd3cf",
-   "#e5cdb4",
-   "#c9b9a2",
-   "#f0ece2",
-   "#c98f72"
-  ],
-  "roofs": {
-   "hipped": 6,
-   "gabled": 1,
-   "flat": 2
+  "style": {
+    "facades": {"apartment": 8, "timber": 1, "villa": 1},
+    "palette": ["#ece6d8", "#e2d6bf", "#d8cdb8", "#e8dcc9", "#d9c2a5", "#cfd3cf", "#e5cdb4", "#c9b9a2", "#f0ece2", "#c98f72"],
+    "roofs": {"hipped": 6, "gabled": 1, "flat": 2},
+    "floors": {"min": 2, "max": 6, "typical": 4},
+    "shopfronts": 0.15,
+    "streets": "asphalt",
+    "wear": 0.35,
+    "greenery": 0.55
   },
-  "floors": {
-   "min": 2,
-   "max": 6,
-   "typical": 4
+  "life": {
+    "pedestrians": 1.5,
+    "traffic": 0.9,
+    "parkedCars": 0.7,
+    "people": {"tourist": 3, "student": 3, "fisherman": 2, "jogger": 1, "elder-man": 1, "tea-seller": 1, "simit-seller": 1},
+    "vehicles": {"taxi": 2, "scooter-courier": 1},
+    "animals": {"cats": 16, "dogs": 4, "gulls": 30, "pigeons": 10}
   },
-  "shopfronts": 0.15,
-  "streets": "asphalt",
-  "wear": 0.35,
-  "greenery": 0.55
- },
- "life": {
-  "pedestrians": 1.5,
-  "traffic": 0.9,
-  "parkedCars": 0.7,
-  "people": {
-   "tourist": 3,
-   "student": 3,
-   "fisherman": 2,
-   "jogger": 1,
-   "elder-man": 1,
-   "tea-seller": 1,
-   "simit-seller": 1
-  },
-  "vehicles": {
-   "taxi": 2,
-   "scooter-courier": 1
-  },
-  "animals": {
-   "cats": 16,
-   "dogs": 4,
-   "gulls": 30,
-   "pigeons": 10
-  }
- },
- "landmarks": [
-  {
-   "id": "kiz-kulesi",
-   "name": {
-    "tr": "Kız Kulesi",
-    "en": "Maiden's Tower"
-   },
-   "kind": "tower",
-   "file": "landmarks/kiz-kulesi",
-   "at": [
-    41.02106,
-    29.00409
-   ],
-   "headingDeg": 80,
-   "y": 0,
-   "height": 43,
-   "radius": 37,
-   "clear": {
-    "osm": [
-     "w398303494",
-     "w398210642",
-     "w398303919"
-    ],
-    "circle": {
-     "at": [
-      41.02106,
-      29.00409
-     ],
-     "radius": 32
+  "landmarks": [
+    {
+      "id": "kiz-kulesi",
+      "name": {"tr": "Kız Kulesi", "en": "Maiden's Tower"},
+      "kind": "tower",
+      "file": "landmarks/kiz-kulesi",
+      "at": [41.02106, 29.00409],
+      "headingDeg": 80,
+      "y": 0,
+      "height": 43,
+      "radius": 37,
+      "clear": {"osm": ["w398303494", "w398210642", "w398303919"], "circle": {"at": [41.02106, 29.00409], "radius": 32}, "what": ["buildings", "surfaces", "trees", "props"]},
+      "about": {
+        "tr": "Falcı kıza \"yılan sokacak\" demiş, babası da onu buraya kapatmış; yılan üzüm sepetiyle gelmiş. Kule fener oldu, karantina oldu, şiirlere bile girdi, ama herkes en çok bu hikâyeyi anlatır.",
+        "en": "A fortune teller said a snake would bite the princess, so her father locked her up out here; the snake came in a basket of grapes. The tower has been a lighthouse and a quarantine station since, but this is the story everybody tells."
+      }
     },
-    "what": [
-     "buildings",
-     "surfaces",
-     "trees",
-     "props"
-    ]
-   },
-   "about": {
-    "tr": "Falcı kıza \"yılan sokacak\" demiş, babası da onu buraya kapatmış; yılan üzüm sepetiyle gelmiş. Kule fener oldu, karantina oldu, şiirlere bile girdi, ama herkes en çok bu hikâyeyi anlatır.",
-    "en": "A fortune teller said a snake would bite the princess, so her father locked her up out here; the snake came in a basket of grapes. The tower has been a lighthouse and a quarantine station since, but this is the story everybody tells."
-   }
-  },
-  {
-   "id": "salacak-merdivenleri",
-   "name": {
-    "tr": "Salacak Merdivenleri",
-    "en": "Salacak Steps"
-   },
-   "kind": "square",
-   "file": "landmarks/salacak-merdivenleri",
-   "at": [
-    41.019726,
-    29.007939
-   ],
-   "headingDeg": 226.5,
-   "y": 1.5,
-   "height": 3.95,
-   "radius": 31,
-   "clear": {
-    "polygon": [
-     [
-      41.019473,
-      29.008174
-     ],
-     [
-      41.019868,
-      29.007679
-     ],
-     [
-      41.019961,
-      29.007808
-     ],
-     [
-      41.019566,
-      29.008304
-     ]
-    ],
-    "what": [
-     "trees",
-     "props"
-    ]
-   },
-   "terrain": [
     {
-     "shape": {
-      "polygon": [
-       [
-        41.019519,
-        29.008205
-       ],
-       [
-        41.019905,
-        29.007721
-       ],
-       [
-        41.019942,
-        29.007773
-       ],
-       [
-        41.019557,
-        29.008257
-       ]
-      ]
-     },
-     "y": 1.44,
-     "blend": 4
-    }
-   ],
-   "floodlight": false,
-   "about": {
-    "tr": "Minderini kap, çayını söyle, güneşin Sarayburnu'nun arkasına inmesini bekle. İyi yer isteyen bir saat önceden gelir.",
-    "en": "Grab a cushion, order a tea and wait for the sun to go down behind Seraglio Point. For a good seat come an hour early."
-   }
-  },
-  {
-   "id": "ayazma-camii",
-   "name": {
-    "tr": "Ayazma Camii",
-    "en": "Ayazma Mosque"
-   },
-   "kind": "mosque",
-   "file": "landmarks/ayazma-camii",
-   "at": [
-    41.0226,
-    29.008843
-   ],
-   "headingDeg": 312.5,
-   "y": 25.3,
-   "height": 41.5,
-   "radius": 31,
-   "clear": {
-    "osm": [
-     "w333931795",
-     "w333931822"
-    ]
-   },
-   "terrain": [
+      "id": "salacak-merdivenleri",
+      "name": {"tr": "Salacak Merdivenleri", "en": "Salacak Steps"},
+      "kind": "square",
+      "file": "landmarks/salacak-merdivenleri",
+      "at": [41.019726, 29.007939],
+      "headingDeg": 226.5,
+      "y": 1.5,
+      "height": 3.95,
+      "radius": 31,
+      "clear": {"polygon": [[41.019473, 29.008174], [41.019868, 29.007679], [41.019961, 29.007808], [41.019566, 29.008304]], "what": ["trees", "props"]},
+      "terrain": [{"shape": {"polygon": [[41.019519, 29.008205], [41.019905, 29.007721], [41.019942, 29.007773], [41.019557, 29.008257]]}, "y": 1.44, "blend": 4}],
+      "floodlight": false,
+      "about": {
+        "tr": "Minderini kap, çayını söyle, güneşin Sarayburnu'nun arkasına inmesini bekle. İyi yer isteyen bir saat önceden gelir.",
+        "en": "Grab a cushion, order a tea and wait for the sun to go down behind Seraglio Point. For a good seat come an hour early."
+      }
+    },
     {
-     "shape": {
-      "circle": [
-       41.0226,
-       29.008843
-      ],
-      "radius": 23
-     },
-     "y": 25.3,
-     "blend": 7
-    }
-   ],
-   "about": {
-    "tr": "III. Mustafa bu camiyi annesi Mihrişah Sultan için 1761'de yaptırdı. Duvarlarındaki taş kuş evlerine bakmadan geçme, serçelerin sarayı orası.",
-    "en": "Mustafa III had it built for his mother Mihrişah Sultan and opened it in 1761. Look for the stone bird houses on its walls, palaces for sparrows."
-   }
-  },
-  {
-   "id": "salacak-fatih-camii",
-   "name": {
-    "tr": "Salacak Fatih Camii",
-    "en": "Fatih Mosque of Salacak"
-   },
-   "kind": "mosque",
-   "file": "landmarks/salacak-fatih-camii",
-   "at": [
-    41.020977,
-    29.007959
-   ],
-   "headingDeg": 322.5,
-   "y": 12.5,
-   "height": 18.2,
-   "radius": 15,
-   "clear": {
-    "osm": [
-     "w237833975"
-    ]
-   },
-   "terrain": [
+      "id": "ayazma-camii",
+      "name": {"tr": "Ayazma Camii", "en": "Ayazma Mosque"},
+      "kind": "mosque",
+      "file": "landmarks/ayazma-camii",
+      "at": [41.0226, 29.008843],
+      "headingDeg": 312.5,
+      "y": 25.3,
+      "height": 41.5,
+      "radius": 31,
+      "clear": {"osm": ["w333931795", "w333931822"]},
+      "terrain": [{"shape": {"circle": [41.0226, 29.008843], "radius": 23}, "y": 25.3, "blend": 7}],
+      "about": {
+        "tr": "III. Mustafa bu camiyi annesi Mihrişah Sultan için 1761'de yaptırdı. Duvarlarındaki taş kuş evlerine bakmadan geçme, serçelerin sarayı orası.",
+        "en": "Mustafa III had it built for his mother Mihrişah Sultan and opened it in 1761. Look for the stone bird houses on its walls, palaces for sparrows."
+      }
+    },
     {
-     "shape": {
-      "polygon": [
-       [
-        41.020835,
-        29.007974
-       ],
-       [
-        41.020929,
-        29.008136
-       ],
-       [
-        41.021118,
-        29.007944
-       ],
-       [
-        41.021024,
-        29.007783
-       ]
-      ]
-     },
-     "y": 12.5,
-     "blend": 4
-    }
-   ],
-   "about": {
-    "tr": "Fatih'in adını taşıyan küçük mahalle camisi. Turist pek uğramaz, o yüzden bahçesi hep serin ve sessizdir.",
-    "en": "The small mosque of the quarter, named after the Conqueror. Few visitors find it, so its garden stays cool and quiet."
-   }
-  },
-  {
-   "id": "salacak-iskelesi",
-   "name": {
-    "tr": "Salacak İskelesi",
-    "en": "Salacak Pier"
-   },
-   "kind": "pier",
-   "file": "landmarks/salacak-iskelesi",
-   "at": [
-    41.016494,
-    29.010087
-   ],
-   "headingDeg": 232,
-   "y": 1.7,
-   "height": 3.55,
-   "radius": 21,
-   "clear": {
-    "polygon": [
-     [
-      41.016419,
-      29.010134
-     ],
-     [
-      41.016547,
-      29.010002
-     ],
-     [
-      41.016611,
-      29.01011
-     ],
-     [
-      41.016483,
-      29.010242
-     ]
-    ],
-    "what": [
-     "trees",
-     "props"
-    ]
-   },
-   "terrain": [
+      "id": "salacak-fatih-camii",
+      "name": {"tr": "Salacak Fatih Camii", "en": "Fatih Mosque of Salacak"},
+      "kind": "mosque",
+      "file": "landmarks/salacak-fatih-camii",
+      "at": [41.020977, 29.007959],
+      "headingDeg": 322.5,
+      "y": 12.5,
+      "height": 18.2,
+      "radius": 15,
+      "clear": {"osm": ["w237833975"]},
+      "terrain": [{"shape": {"polygon": [[41.020835, 29.007974], [41.020929, 29.008136], [41.021118, 29.007944], [41.021024, 29.007783]]}, "y": 12.5, "blend": 4}],
+      "about": {
+        "tr": "Fatih'in adını taşıyan küçük mahalle camisi. Turist pek uğramaz, o yüzden bahçesi hep serin ve sessizdir.",
+        "en": "The small mosque of the quarter, named after the Conqueror. Few visitors find it, so its garden stays cool and quiet."
+      }
+    },
     {
-     "shape": {
-      "polygon": [
-       [
-        41.016432,
-        29.010157
-       ],
-       [
-        41.01656,
-        29.010025
-       ],
-       [
-        41.016608,
-        29.010105
-       ],
-       [
-        41.01648,
-        29.010237
-       ]
-      ]
-     },
-     "y": 1.64,
-     "blend": 5
+      "id": "salacak-iskelesi",
+      "name": {"tr": "Salacak İskelesi", "en": "Salacak Pier"},
+      "kind": "pier",
+      "file": "landmarks/salacak-iskelesi",
+      "at": [41.016494, 29.010087],
+      "headingDeg": 232,
+      "y": 1.7,
+      "height": 3.55,
+      "radius": 21,
+      "clear": {"polygon": [[41.016419, 29.010134], [41.016547, 29.010002], [41.016611, 29.01011], [41.016483, 29.010242]], "what": ["trees", "props"]},
+      "terrain": [{"shape": {"polygon": [[41.016432, 29.010157], [41.01656, 29.010025], [41.016608, 29.010105], [41.01648, 29.010237]]}, "y": 1.64, "blend": 5}],
+      "floodlight": false,
+      "about": {
+        "tr": "Kız Kulesi'ne giden motorlar buradan kalkar. Yol beş dakika sürer, fotoğraf çektirmesi yarım saat.",
+        "en": "Boats to the Maiden's Tower leave from here. The crossing takes five minutes, the photographs half an hour."
+      }
     }
-   ],
-   "floodlight": false,
-   "about": {
-    "tr": "Kız Kulesi'ne giden motorlar buradan kalkar. Yol beş dakika sürer, fotoğraf çektirmesi yarım saat.",
-    "en": "Boats to the Maiden's Tower leave from here. The crossing takes five minutes, the photographs half an hour."
-   }
-  }
- ],
- "places": [
-  {
-   "id": "kiz-kulesi-muzesi",
-   "name": {
-    "tr": "Kız Kulesi Müzesi",
-    "en": "Maiden's Tower Museum"
-   },
-   "type": "museum",
-   "at": [
-    41.021133,
-    29.004248
-   ],
-   "headingDeg": 80
-  },
-  {
-   "id": "kiz-kulesi-balkonu",
-   "name": {
-    "tr": "Kız Kulesi Balkonu",
-    "en": "Maiden's Tower Balcony"
-   },
-   "type": "viewpoint",
-   "at": [
-    41.021016,
-    29.0041
-   ]
-  },
-  {
-   "id": "kiz-kulesi-rihtimi",
-   "name": {
-    "tr": "Kız Kulesi Rıhtımı",
-    "en": "Maiden's Tower Landing"
-   },
-   "type": "pier",
-   "at": [
-    41.021156,
-    29.004442
-   ],
-   "headingDeg": 80
-  },
-  {
-   "id": "salacak-gun-batimi",
-   "name": {
-    "tr": "Salacak Gün Batımı",
-    "en": "Salacak Sunset"
-   },
-   "type": "viewpoint",
-   "at": [
-    41.019741,
-    29.007961
-   ],
-   "headingDeg": 226.5
-  },
-  {
-   "id": "salacak-cayi",
-   "name": {
-    "tr": "Salacak Çayı",
-    "en": "Salacak Tea"
-   },
-   "type": "cafe",
-   "at": [
-    41.019545,
-    29.008192
-   ],
-   "shop": "tea-garden",
-   "headingDeg": 226.5
-  },
-  {
-   "id": "salacak-motor-iskelesi",
-   "name": {
-    "tr": "Salacak Motor İskelesi",
-    "en": "Salacak Boat Pier"
-   },
-   "type": "pier",
-   "at": [
-    41.016508,
-    29.01011
-   ],
-   "headingDeg": 232
-  },
-  {
-   "id": "dalga-balik",
-   "name": {
-    "tr": "Dalga Balık",
-    "en": "Dalga Fish House"
-   },
-   "type": "food",
-   "at": [
-    41.016706,
-    29.010447
-   ],
-   "shop": "fish-restaurant",
-   "headingDeg": 240
-  },
-  {
-   "id": "ayazma-avlusu",
-   "name": {
-    "tr": "Ayazma Camii Avlusu",
-    "en": "Court of the Ayazma Mosque"
-   },
-   "type": "monument",
-   "at": [
-    41.022737,
-    29.008645
-   ]
-  },
-  {
-   "id": "salacak-fatih-kapisi",
-   "name": {
-    "tr": "Salacak Fatih Camii",
-    "en": "Fatih Mosque of Salacak"
-   },
-   "type": "monument",
-   "at": [
-    41.021075,
-    29.007874
-   ]
-  },
-  {
-   "id": "salacak-barinagi",
-   "name": {
-    "tr": "Salacak Balıkçı Barınağı",
-    "en": "Salacak Boat Harbour"
-   },
-   "type": "marina",
-   "at": [
-    41.018542,
-    29.008706
-   ],
-   "headingDeg": 270
-  }
- ],
- "props": [
-  {
-   "prop": "bench-shore",
-   "at": [
-    41.020051,
-    29.007597
-   ],
-   "headingDeg": 226.5,
-   "row": {
-    "count": 2,
-    "spacing": 7
-   }
-  },
-  {
-   "prop": "bench-shore",
-   "at": [
-    41.019274,
-    29.008621
-   ],
-   "headingDeg": 270,
-   "row": {
-    "count": 1,
-    "spacing": 1
-   }
-  },
-  {
-   "prop": "bench-shore",
-   "at": [
-    41.018998,
-    29.00869
-   ],
-   "headingDeg": 270,
-   "row": {
-    "count": 3,
-    "spacing": 9
-   }
-  },
-  {
-   "prop": "bench-shore",
-   "at": [
-    41.016995,
-    29.009685
-   ],
-   "headingDeg": 225,
-   "row": {
-    "count": 4,
-    "spacing": 8
-   }
-  },
-  {
-   "prop": "bench-shore",
-   "at": [
-    41.016087,
-    29.010424
-   ],
-   "headingDeg": 252,
-   "row": {
-    "count": 4,
-    "spacing": 9
-   }
-  },
-  {
-   "prop": "bench-shore",
-   "at": [
-    41.015702,
-    29.010624
-   ],
-   "headingDeg": 252,
-   "row": {
-    "count": 3,
-    "spacing": 9
-   }
-  },
-  {
-   "prop": "bin-square",
-   "at": [
-    41.019611,
-    29.008159
-   ],
-   "headingDeg": 226.5
-  },
-  {
-   "prop": "bin-square",
-   "at": [
-    41.019911,
-    29.007782
-   ],
-   "headingDeg": 226.5
-  },
-  {
-   "prop": "bin-litter",
-   "at": [
-    41.016593,
-    29.0101
-   ],
-   "headingDeg": 232
-  },
-  {
-   "prop": "bin-litter",
-   "at": [
-    41.015922,
-    29.010536
-   ],
-   "headingDeg": 252
-  },
-  {
-   "prop": "tea-house-set",
-   "at": [
-    41.019531,
-    29.008203
-   ],
-   "headingDeg": 226.5,
-   "row": {
-    "count": 2,
-    "spacing": 2.4
-   }
-  },
-  {
-   "prop": "lamp-park",
-   "at": [
-    41.017064,
-    29.009619
-   ],
-   "headingDeg": 225,
-   "row": {
-    "count": 3,
-    "spacing": 16
-   }
-  },
-  {
-   "prop": "lamp-park",
-   "at": [
-    41.016197,
-    29.010394
-   ],
-   "headingDeg": 252,
-   "row": {
-    "count": 5,
-    "spacing": 16
-   }
-  },
-  {
-   "prop": "lamp-park",
-   "at": [
-    41.019095,
-    29.008706
-   ],
-   "headingDeg": 270,
-   "row": {
-    "count": 2,
-    "spacing": 18
-   }
-  },
-  {
-   "prop": "tub-olive",
-   "at": [
-    41.016441,
-    29.010157
-   ],
-   "headingDeg": 232,
-   "row": {
-    "count": 1,
-    "spacing": 1
-   }
-  },
-  {
-   "prop": "tub-olive",
-   "at": [
-    41.016574,
-    29.010064
-   ],
-   "headingDeg": 232,
-   "row": {
-    "count": 1,
-    "spacing": 1
-   }
-  },
-  {
-   "prop": "bike-stand-used",
-   "at": [
-    41.016572,
-    29.010112
-   ],
-   "headingDeg": 52
-  },
-  {
-   "prop": "sculpture-gulls",
-   "at": [
-    41.018526,
-    29.007977
-   ],
-   "headingDeg": 280
-  },
-  {
-   "prop": "bench-stone",
-   "at": [
-    41.022672,
-    29.008616
-   ],
-   "headingDeg": 312,
-   "row": {
-    "count": 1,
-    "spacing": 1
-   }
-  },
-  {
-   "prop": "bench-stone",
-   "at": [
-    41.022778,
-    29.008744
-   ],
-   "headingDeg": 312,
-   "row": {
-    "count": 1,
-    "spacing": 1
-   }
-  }
- ],
- "people": [
-  {
-   "archetype": "student",
-   "activity": "selfie",
-   "at": [
-    41.019683,
-    29.008043
-   ],
-   "headingDeg": 318,
-   "hours": [
-    15,
-    23
-   ],
-   "chance": 0.85
-  },
-  {
-   "archetype": "tourist",
-   "activity": "phone",
-   "at": [
-    41.019712,
-    29.008023
-   ],
-   "headingDeg": 226.5,
-   "hours": [
-    15,
-    23
-   ],
-   "chance": 0.85
-  },
-  {
-   "archetype": "local-woman",
-   "activity": "talk",
-   "at": [
-    41.0198,
-    29.007895
-   ],
-   "headingDeg": 318,
-   "hours": [
-    15,
-    23
-   ],
-   "chance": 0.85
-  },
-  {
-   "archetype": "local-man",
-   "activity": "talk",
-   "at": [
-    41.019829,
-    29.007875
-   ],
-   "headingDeg": 138,
-   "hours": [
-    15,
-    23
-   ],
-   "chance": 0.85
-  },
-  {
-   "archetype": "simit-seller",
-   "activity": "sell",
-   "at": [
-    41.019886,
-    29.00779
-   ],
-   "headingDeg": 226.5,
-   "hours": [
-    8,
-    22
-   ]
-  },
-  {
-   "archetype": "tea-seller",
-   "activity": "sell",
-   "at": [
-    41.019653,
-    29.00807
-   ],
-   "headingDeg": 226.5,
-   "hours": [
-    9,
-    24
-   ]
-  },
-  {
-   "archetype": "musician",
-   "activity": "play-saz",
-   "at": [
-    41.019779,
-    29.007944
-   ],
-   "headingDeg": 226.5,
-   "hours": [
-    17,
-    24
-   ],
-   "chance": 0.8
-  },
-  {
-   "archetype": "police",
-   "activity": "idle",
-   "at": [
-    41.019924,
-    29.007773
-   ],
-   "headingDeg": 226.5,
-   "hours": [
-    18,
-    24
-   ],
-   "chance": 0.5
-  },
-  {
-   "archetype": "street-sweeper",
-   "activity": "sweep",
-   "at": [
-    41.01916,
-    29.008681
-   ],
-   "headingDeg": 0,
-   "hours": [
-    6,
-    10
-   ]
-  },
-  {
-   "archetype": "fisherman",
-   "activity": "fish",
-   "at": [
-    41.020103,
-    29.007502
-   ],
-   "headingDeg": 226.5,
-   "hours": [
-    5,
-    21
-   ],
-   "chance": 0.8
-  },
-  {
-   "archetype": "fisherman",
-   "activity": "fish",
-   "at": [
-    41.020048,
-    29.007575
-   ],
-   "headingDeg": 226.5,
-   "hours": [
-    5,
-    21
-   ],
-   "chance": 0.8
-  },
-  {
-   "archetype": "fisherman",
-   "activity": "fish",
-   "at": [
-    41.019329,
-    29.008538
-   ],
-   "headingDeg": 262,
-   "hours": [
-    5,
-    21
-   ],
-   "chance": 0.8
-  },
-  {
-   "archetype": "fisherman",
-   "activity": "fish",
-   "at": [
-    41.019108,
-    29.008658
-   ],
-   "headingDeg": 262,
-   "hours": [
-    5,
-    21
-   ],
-   "chance": 0.8
-  },
-  {
-   "archetype": "fisherman",
-   "activity": "fish",
-   "at": [
-    41.018933,
-    29.008667
-   ],
-   "headingDeg": 262,
-   "hours": [
-    5,
-    21
-   ],
-   "chance": 0.8
-  },
-  {
-   "archetype": "elder-man",
-   "activity": "fish",
-   "at": [
-    41.016979,
-    29.009677
-   ],
-   "headingDeg": 228,
-   "hours": [
-    5,
-    22
-   ],
-   "chance": 0.75
-  },
-  {
-   "archetype": "fisherman",
-   "activity": "fish",
-   "at": [
-    41.016836,
-    29.009823
-   ],
-   "headingDeg": 226,
-   "hours": [
-    5,
-    22
-   ],
-   "chance": 0.75
-  },
-  {
-   "archetype": "fisherman",
-   "activity": "fish",
-   "at": [
-    41.016197,
-    29.010347
-   ],
-   "headingDeg": 252,
-   "hours": [
-    5,
-    22
-   ],
-   "chance": 0.75
-  },
-  {
-   "archetype": "elder-man",
-   "activity": "fish",
-   "at": [
-    41.016016,
-    29.01043
-   ],
-   "headingDeg": 252,
-   "hours": [
-    5,
-    22
-   ],
-   "chance": 0.75
-  },
-  {
-   "archetype": "fisherman",
-   "activity": "fish",
-   "at": [
-    41.01584,
-    29.010525
-   ],
-   "headingDeg": 252,
-   "hours": [
-    5,
-    22
-   ],
-   "chance": 0.75
-  },
-  {
-   "archetype": "fisherman",
-   "activity": "fish",
-   "at": [
-    41.015592,
-    29.010641
-   ],
-   "headingDeg": 254,
-   "hours": [
-    5,
-    22
-   ],
-   "chance": 0.75
-  },
-  {
-   "archetype": "tourist",
-   "activity": "selfie",
-   "at": [
-    41.016509,
-    29.01017
-   ],
-   "headingDeg": 50,
-   "hours": [
-    9,
-    19
-   ]
-  },
-  {
-   "archetype": "worker",
-   "activity": "idle",
-   "at": [
-    41.016418,
-    29.009924
-   ],
-   "headingDeg": 232,
-   "hours": [
-    8,
-    20
-   ]
-  },
-  {
-   "archetype": "tourist",
-   "activity": "talk",
-   "at": [
-    41.016534,
-    29.010097
-   ],
-   "headingDeg": 322,
-   "hours": [
-    9,
-    19
-   ]
-  },
-  {
-   "archetype": "tourist",
-   "activity": "listen",
-   "at": [
-    41.016544,
-    29.010087
-   ],
-   "headingDeg": 142,
-   "hours": [
-    9,
-    19
-   ]
-  },
-  {
-   "archetype": "local-woman",
-   "activity": "pray",
-   "at": [
-    41.022683,
-    29.008724
-   ],
-   "headingDeg": 132,
-   "hours": [
-    12,
-    20
-   ],
-   "chance": 0.4
-  },
-  {
-   "archetype": "elder-man",
-   "activity": "talk",
-   "at": [
-    41.022713,
-    29.008609
-   ],
-   "headingDeg": 40,
-   "hours": [
-    9,
-    19
-   ]
-  },
-  {
-   "archetype": "elder-woman",
-   "activity": "pet",
-   "at": [
-    41.022787,
-    29.008714
-   ],
-   "headingDeg": 300,
-   "hours": [
-    9,
-    18
-   ]
-  },
-  {
-   "archetype": "tourist",
-   "activity": "selfie",
-   "at": [
-    41.020972,
-    29.004183
-   ],
-   "headingDeg": 170,
-   "hours": [
-    9,
-    19
-   ]
-  },
-  {
-   "archetype": "tourist",
-   "activity": "phone",
-   "at": [
-    41.02097,
-    29.003966
-   ],
-   "headingDeg": 260,
-   "hours": [
-    9,
-    19
-   ]
-  },
-  {
-   "archetype": "student",
-   "activity": "talk",
-   "at": [
-    41.021009,
-    29.004259
-   ],
-   "headingDeg": 200,
-   "hours": [
-    10,
-    19
-   ]
-  },
-  {
-   "archetype": "police",
-   "activity": "idle",
-   "at": [
-    41.021137,
-    29.004253
-   ],
-   "headingDeg": 80,
-   "hours": [
-    9,
-    20
-   ]
-  }
- ],
- "vehicles": [
-  {
-   "vehicle": "passenger-motor",
-   "at": [
-    41.01637,
-    29.009877
-   ],
-   "headingDeg": 322,
-   "y": 0,
-   "chance": 0.9
-  },
-  {
-   "vehicle": "fishing-boat",
-   "at": [
-    41.020855,
-    29.004234
-   ],
-   "headingDeg": 80,
-   "y": 0,
-   "chance": 0.8
-  },
-  {
-   "vehicle": "water-taxi",
-   "at": [
-    41.021095,
-    29.004433
-   ],
-   "headingDeg": 80,
-   "y": 0,
-   "chance": 0.6
-  },
-  {
-   "vehicle": "rowing-boat",
-   "at": [
-    41.018542,
-    29.0085
-   ],
-   "headingDeg": 350,
-   "y": 0
-  },
-  {
-   "vehicle": "fishing-boat",
-   "at": [
-    41.018347,
-    29.008457
-   ],
-   "headingDeg": 350,
-   "y": 0,
-   "chance": 0.8
-  },
-  {
-   "vehicle": "rowing-boat",
-   "at": [
-    41.018185,
-    29.008521
-   ],
-   "headingDeg": 10,
-   "y": 0
-  }
- ],
- "beads": [
-  {
-   "at": [
-    41.021081,
-    29.004109
-   ],
-   "y": 19.9,
-   "hint": {
-    "tr": "Yılan yukarı çıkamaz ama sen çıkarsın: kulenin son basamağında.",
-    "en": "A snake cannot climb this high, but you can: at the last step of the tower."
-   }
-  },
-  {
-   "at": [
-    41.021116,
-    29.003961
-   ],
-   "y": 8.6,
-   "hint": {
-    "tr": "Kızı buraya kapattılar, boncuğu da surun üstünde unuttular.",
-    "en": "They locked the princess up here and forgot the bead on the wall walk."
-   }
-  },
-  {
-   "at": [
-    41.019561,
-    29.008128
-   ],
-   "y": 2.1,
-   "hint": {
-    "tr": "Güneş batarken herkes karşıya bakar, kimse en alt basamağa bakmaz.",
-    "en": "At sunset everybody looks across the water, nobody at the lowest step."
-   }
-  },
-  {
-   "at": [
-    41.022679,
-    29.008624
-   ],
-   "y": 28.6,
-   "hint": {
-    "tr": "Ayazma'nın merdiven başında; serçeler görmüş, ağızları sıkı.",
-    "en": "At the head of the Ayazma stairs; the sparrows saw it but will not talk."
-   }
-  },
-  {
-   "at": [
-    41.016452,
-    29.009894
-   ],
-   "y": 2.6,
-   "hint": {
-    "tr": "Motoru kaçırdıysan üzülme, iskelenin ucunda bir şey parlıyor.",
-    "en": "Missed the boat? Cheer up, something glitters at the end of the pier."
-   }
-  }
- ],
- "buildings": {
-  "w237868339": {
-   "height": 7,
-   "floors": 2,
-   "facade": "apartment",
-   "roof": "flat",
-   "color": "#b5483c"
-  }
- }
+  ],
+  "places": [
+    {"id": "kiz-kulesi-muzesi", "name": {"tr": "Kız Kulesi Müzesi", "en": "Maiden's Tower Museum"}, "type": "museum", "at": [41.021133, 29.004248], "headingDeg": 80},
+    {"id": "kiz-kulesi-balkonu", "name": {"tr": "Kız Kulesi Balkonu", "en": "Maiden's Tower Balcony"}, "type": "viewpoint", "at": [41.021016, 29.0041]},
+    {"id": "kiz-kulesi-rihtimi", "name": {"tr": "Kız Kulesi Rıhtımı", "en": "Maiden's Tower Landing"}, "type": "pier", "at": [41.021156, 29.004442], "headingDeg": 80},
+    {"id": "salacak-gun-batimi", "name": {"tr": "Salacak Gün Batımı", "en": "Salacak Sunset"}, "type": "viewpoint", "at": [41.019741, 29.007961], "headingDeg": 226.5},
+    {"id": "salacak-cayi", "name": {"tr": "Salacak Çayı", "en": "Salacak Tea"}, "type": "cafe", "at": [41.019545, 29.008192], "shop": "tea-garden", "headingDeg": 226.5},
+    {"id": "salacak-motor-iskelesi", "name": {"tr": "Salacak Motor İskelesi", "en": "Salacak Boat Pier"}, "type": "pier", "at": [41.016508, 29.01011], "headingDeg": 232},
+    {"id": "dalga-balik", "name": {"tr": "Dalga Balık", "en": "Dalga Fish House"}, "type": "food", "at": [41.016706, 29.010447], "shop": "fish-restaurant", "headingDeg": 240},
+    {"id": "ayazma-avlusu", "name": {"tr": "Ayazma Camii Avlusu", "en": "Court of the Ayazma Mosque"}, "type": "monument", "at": [41.022737, 29.008645]},
+    {"id": "salacak-fatih-kapisi", "name": {"tr": "Salacak Fatih Camii", "en": "Fatih Mosque of Salacak"}, "type": "monument", "at": [41.021075, 29.007874]},
+    {"id": "salacak-barinagi", "name": {"tr": "Salacak Balıkçı Barınağı", "en": "Salacak Boat Harbour"}, "type": "marina", "at": [41.018542, 29.008706], "headingDeg": 270}
+  ],
+  "props": [
+    {"prop": "bench-shore", "at": [41.020051, 29.007597], "headingDeg": 226.5, "row": {"count": 2, "spacing": 7}},
+    {"prop": "bench-shore", "at": [41.019274, 29.008621], "headingDeg": 270, "row": {"count": 1, "spacing": 1}},
+    {"prop": "bench-shore", "at": [41.018998, 29.00869], "headingDeg": 270, "row": {"count": 3, "spacing": 9}},
+    {"prop": "bench-shore", "at": [41.016995, 29.009685], "headingDeg": 225, "row": {"count": 4, "spacing": 8}},
+    {"prop": "bench-shore", "at": [41.016087, 29.010424], "headingDeg": 252, "row": {"count": 4, "spacing": 9}},
+    {"prop": "bench-shore", "at": [41.015702, 29.010624], "headingDeg": 252, "row": {"count": 3, "spacing": 9}},
+    {"prop": "bin-square", "at": [41.019611, 29.008159], "headingDeg": 226.5},
+    {"prop": "bin-square", "at": [41.019911, 29.007782], "headingDeg": 226.5},
+    {"prop": "bin-litter", "at": [41.016593, 29.0101], "headingDeg": 232},
+    {"prop": "bin-litter", "at": [41.015922, 29.010536], "headingDeg": 252},
+    {"prop": "tea-house-set", "at": [41.019531, 29.008203], "headingDeg": 226.5, "row": {"count": 2, "spacing": 2.4}},
+    {"prop": "lamp-park", "at": [41.017064, 29.009619], "headingDeg": 225, "row": {"count": 3, "spacing": 16}},
+    {"prop": "lamp-park", "at": [41.016197, 29.010394], "headingDeg": 252, "row": {"count": 5, "spacing": 16}},
+    {"prop": "lamp-park", "at": [41.019095, 29.008706], "headingDeg": 270, "row": {"count": 2, "spacing": 18}},
+    {"prop": "tub-olive", "at": [41.016441, 29.010157], "headingDeg": 232, "row": {"count": 1, "spacing": 1}},
+    {"prop": "tub-olive", "at": [41.016574, 29.010064], "headingDeg": 232, "row": {"count": 1, "spacing": 1}},
+    {"prop": "bike-stand-used", "at": [41.016572, 29.010112], "headingDeg": 52},
+    {"prop": "sculpture-gulls", "at": [41.018526, 29.007977], "headingDeg": 280},
+    {"prop": "bench-stone", "at": [41.022672, 29.008616], "headingDeg": 312, "row": {"count": 1, "spacing": 1}},
+    {"prop": "bench-stone", "at": [41.022778, 29.008744], "headingDeg": 312, "row": {"count": 1, "spacing": 1}}
+  ],
+  "people": [
+    {"archetype": "student", "activity": "selfie", "at": [41.019683, 29.008043], "headingDeg": 318, "hours": [15, 23], "chance": 0.85},
+    {"archetype": "tourist", "activity": "phone", "at": [41.019712, 29.008023], "headingDeg": 226.5, "hours": [15, 23], "chance": 0.85},
+    {"archetype": "local-woman", "activity": "talk", "at": [41.0198, 29.007895], "headingDeg": 318, "hours": [15, 23], "chance": 0.85},
+    {"archetype": "local-man", "activity": "talk", "at": [41.019829, 29.007875], "headingDeg": 138, "hours": [15, 23], "chance": 0.85},
+    {"archetype": "simit-seller", "activity": "sell", "at": [41.019886, 29.00779], "headingDeg": 226.5, "hours": [8, 22]},
+    {"archetype": "tea-seller", "activity": "sell", "at": [41.019653, 29.00807], "headingDeg": 226.5, "hours": [9, 24]},
+    {"archetype": "musician", "activity": "play-saz", "at": [41.019779, 29.007944], "headingDeg": 226.5, "hours": [17, 24], "chance": 0.8},
+    {"archetype": "police", "activity": "idle", "at": [41.019924, 29.007773], "headingDeg": 226.5, "hours": [18, 24], "chance": 0.5},
+    {"archetype": "street-sweeper", "activity": "sweep", "at": [41.01916, 29.008681], "headingDeg": 0, "hours": [6, 10]},
+    {"archetype": "fisherman", "activity": "fish", "at": [41.020103, 29.007502], "headingDeg": 226.5, "hours": [5, 21], "chance": 0.8},
+    {"archetype": "fisherman", "activity": "fish", "at": [41.020048, 29.007575], "headingDeg": 226.5, "hours": [5, 21], "chance": 0.8},
+    {"archetype": "fisherman", "activity": "fish", "at": [41.019329, 29.008538], "headingDeg": 262, "hours": [5, 21], "chance": 0.8},
+    {"archetype": "fisherman", "activity": "fish", "at": [41.019108, 29.008658], "headingDeg": 262, "hours": [5, 21], "chance": 0.8},
+    {"archetype": "fisherman", "activity": "fish", "at": [41.018933, 29.008667], "headingDeg": 262, "hours": [5, 21], "chance": 0.8},
+    {"archetype": "elder-man", "activity": "fish", "at": [41.016979, 29.009677], "headingDeg": 228, "hours": [5, 22], "chance": 0.75},
+    {"archetype": "fisherman", "activity": "fish", "at": [41.016836, 29.009823], "headingDeg": 226, "hours": [5, 22], "chance": 0.75},
+    {"archetype": "fisherman", "activity": "fish", "at": [41.016197, 29.010347], "headingDeg": 252, "hours": [5, 22], "chance": 0.75},
+    {"archetype": "elder-man", "activity": "fish", "at": [41.016016, 29.01043], "headingDeg": 252, "hours": [5, 22], "chance": 0.75},
+    {"archetype": "fisherman", "activity": "fish", "at": [41.01584, 29.010525], "headingDeg": 252, "hours": [5, 22], "chance": 0.75},
+    {"archetype": "fisherman", "activity": "fish", "at": [41.015592, 29.010641], "headingDeg": 254, "hours": [5, 22], "chance": 0.75},
+    {"archetype": "tourist", "activity": "selfie", "at": [41.016509, 29.01017], "headingDeg": 50, "hours": [9, 19]},
+    {"archetype": "worker", "activity": "idle", "at": [41.016418, 29.009924], "headingDeg": 232, "hours": [8, 20]},
+    {"archetype": "tourist", "activity": "talk", "at": [41.016534, 29.010097], "headingDeg": 322, "hours": [9, 19]},
+    {"archetype": "tourist", "activity": "listen", "at": [41.016544, 29.010087], "headingDeg": 142, "hours": [9, 19]},
+    {"archetype": "local-woman", "activity": "pray", "at": [41.022683, 29.008724], "headingDeg": 132, "hours": [12, 20], "chance": 0.4},
+    {"archetype": "elder-man", "activity": "talk", "at": [41.022713, 29.008609], "headingDeg": 40, "hours": [9, 19]},
+    {"archetype": "elder-woman", "activity": "pet", "at": [41.022787, 29.008714], "headingDeg": 300, "hours": [9, 18]},
+    {"archetype": "tourist", "activity": "selfie", "at": [41.020972, 29.004183], "headingDeg": 170, "hours": [9, 19]},
+    {"archetype": "tourist", "activity": "phone", "at": [41.02097, 29.003966], "headingDeg": 260, "hours": [9, 19]},
+    {"archetype": "student", "activity": "talk", "at": [41.021009, 29.004259], "headingDeg": 200, "hours": [10, 19]},
+    {"archetype": "police", "activity": "idle", "at": [41.021137, 29.004253], "headingDeg": 80, "hours": [9, 20]},
+    {"archetype": "student", "activity": "sit-tea", "at": [41.019629, 29.008159], "headingDeg": 226.5, "y": 0.14, "hours": [10, 24]},
+    {"archetype": "student", "activity": "sit", "at": [41.019636, 29.00815], "headingDeg": 226.5, "y": 0.14, "hours": [10, 24]},
+    {"archetype": "local-woman", "activity": "sit-tea", "at": [41.019681, 29.00811], "headingDeg": 226.5, "y": 0.51, "hours": [10, 24], "chance": 0.7},
+    {"archetype": "local-man", "activity": "sit-tea", "at": [41.019688, 29.008101], "headingDeg": 226.5, "y": 0.51, "hours": [10, 24]},
+    {"archetype": "tourist", "activity": "sit", "at": [41.019713, 29.008085], "headingDeg": 226.5, "y": 0.66, "hours": [10, 24]},
+    {"archetype": "tourist", "activity": "sit-tea", "at": [41.01972, 29.008044], "headingDeg": 226.5, "y": 0.14, "hours": [10, 24], "chance": 0.7},
+    {"archetype": "tourist", "activity": "sit-eat", "at": [41.019727, 29.008035], "headingDeg": 226.5, "y": 0.14, "hours": [10, 24]},
+    {"archetype": "elder-man", "activity": "sit-tea", "at": [41.019698, 29.007969], "headingDeg": 226.5, "y": -0.15, "hours": [10, 24]},
+    {"archetype": "student", "activity": "sit-eat", "at": [41.019799, 29.007946], "headingDeg": 226.5, "y": 0.14, "hours": [10, 24], "chance": 0.7},
+    {"archetype": "student", "activity": "sit-tea", "at": [41.019805, 29.007937], "headingDeg": 226.5, "y": 0.14, "hours": [10, 24]},
+    {"archetype": "local-man", "activity": "sit", "at": [41.019768, 29.007868], "headingDeg": 226.5, "y": -0.15, "hours": [10, 24]},
+    {"archetype": "elder-woman", "activity": "sit-tea", "at": [41.019837, 29.007913], "headingDeg": 226.5, "y": 0.51, "hours": [10, 24], "chance": 0.7},
+    {"archetype": "elder-man", "activity": "sit", "at": [41.019844, 29.007904], "headingDeg": 226.5, "y": 0.51, "hours": [10, 24]},
+    {"archetype": "office-worker", "activity": "sit-tea", "at": [41.019902, 29.007847], "headingDeg": 226.5, "y": 0.66, "hours": [10, 24]}
+  ],
+  "vehicles": [
+    {"vehicle": "passenger-motor", "at": [41.01637, 29.009877], "headingDeg": 322, "y": 0, "chance": 0.9},
+    {"vehicle": "fishing-boat", "at": [41.020855, 29.004234], "headingDeg": 80, "y": 0, "chance": 0.8},
+    {"vehicle": "water-taxi", "at": [41.021095, 29.004433], "headingDeg": 80, "y": 0, "chance": 0.6},
+    {"vehicle": "rowing-boat", "at": [41.018542, 29.0085], "headingDeg": 350, "y": 0},
+    {"vehicle": "fishing-boat", "at": [41.018347, 29.008457], "headingDeg": 350, "y": 0, "chance": 0.8},
+    {"vehicle": "rowing-boat", "at": [41.018185, 29.008521], "headingDeg": 10, "y": 0}
+  ],
+  "beads": [
+    {
+      "at": [41.021081, 29.004109],
+      "y": 19.9,
+      "hint": {"tr": "Yılan yukarı çıkamaz ama sen çıkarsın: kulenin son basamağında.", "en": "A snake cannot climb this high, but you can: at the last step of the tower."}
+    },
+    {
+      "at": [41.021116, 29.003961],
+      "y": 8.6,
+      "hint": {"tr": "Kızı buraya kapattılar, boncuğu da surun üstünde unuttular.", "en": "They locked the princess up here and forgot the bead on the wall walk."}
+    },
+    {
+      "at": [41.019561, 29.008128],
+      "y": 2.1,
+      "hint": {"tr": "Güneş batarken herkes karşıya bakar, kimse en alt basamağa bakmaz.", "en": "At sunset everybody looks across the water, nobody at the lowest step."}
+    },
+    {
+      "at": [41.022679, 29.008624],
+      "y": 28.6,
+      "hint": {"tr": "Ayazma'nın merdiven başında; serçeler görmüş, ağızları sıkı.", "en": "At the head of the Ayazma stairs; the sparrows saw it but will not talk."}
+    },
+    {
+      "at": [41.016452, 29.009894],
+      "y": 2.6,
+      "hint": {"tr": "Motoru kaçırdıysan üzülme, iskelenin ucunda bir şey parlıyor.", "en": "Missed the boat? Cheer up, something glitters at the end of the pier."}
+    }
+  ],
+  "buildings": {"w237868339": {"height": 7, "floors": 2, "facade": "apartment", "roof": "flat", "color": "#b5483c"}}
 }

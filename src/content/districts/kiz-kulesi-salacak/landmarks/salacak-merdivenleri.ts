@@ -31,17 +31,30 @@ export default {
 /** Rows that people sit on: height, middle of the cushion. */
 const ROWS: ReadonlyArray<readonly [y: number, z: number]> = [[-TIER, -1.15], [0, -0.35], ...Array.from({ length: TIERS - 1 }, (_, i) => [(i + 1) * TIER, BACK + (i + 0.4) * RUN] as const)];
 
+/**
+ * Cushions on which district.json seats somebody all day: row of `ROWS`, middle of the pair.
+ * The people sit on the left cushion (-x) or on both; move them there when you move these.
+ */
+const TAKEN: ReadonlyArray<readonly [row: number, x: number]> = [[2, -20], [3, -13], [4, -9], [2, -6], [1, -3.5], [2, 6], [0, 8], [3, 11], [4, 20]];
+
 /** Kilim cushions in twos and threes, a low tray with tea between them. */
 function cushions(b: ModelBuilderApi): void {
   const spots: Array<Array<{ x: number; y: number; z: number; ry: number }>> = [[], [], [], []], trays: Array<{ x: number; y: number; z: number }> = [];
   let seat = 0;
-  for (const [y, z] of ROWS) for (let x = -W / 2 + 2.5 + b.random(0, 1); x < W / 2 - 2.5; x += b.random(2.6, 4.4)) {
-    if ([-17, 0, 17].some((s) => Math.abs(x - s) < 1.7) || Math.abs(x) > W / 2 - 2.6) continue;
+  const pair = (y: number, z: number, x: number): void => {
     const color = Math.floor(b.random(0, 4));
     for (const s of [-1, 1]) spots[(color + (s > 0 ? 1 : 0)) % 4]!.push({ x: x + s * 0.52, y, z, ry: b.random(-0.12, 0.12) });
     trays.push({ x, y, z: z + 0.05 });
-    if (seat < 14 && b.random() < 0.55) b.anchor(`sit.${++seat}`, [x - 0.52, y + 0.11, z], 0);
-  }
+  };
+  ROWS.forEach(([y, z], row) => {
+    const taken = TAKEN.filter(([r]) => r === row).map(([, x]) => x);
+    for (const x of taken) pair(y, z, x);
+    for (let x = -W / 2 + 2.5 + b.random(0, 1); x < W / 2 - 2.5; x += b.random(2.6, 4.4)) {
+      if ([-17, 0, 17].some((s) => Math.abs(x - s) < 1.7) || Math.abs(x) > W / 2 - 2.6 || taken.some((s) => Math.abs(x - s) < 2.2)) continue;
+      pair(y, z, x);
+      if (seat < 14 && b.random() < 0.55) b.anchor(`sit.${++seat}`, [x - 0.52, y + 0.11, z], 0);
+    }
+  });
   spots.forEach((places, k) => { if (places.length) b.instances(places, (c) => void c.mat('kilim', KILIMS[k]).box(0.5, 0.11, 0.5, c.detail ? { round: 0.045 } : { skip: 'b' })); });
   if (!b.detail) return;
   b.instances(trays, (c) => {
