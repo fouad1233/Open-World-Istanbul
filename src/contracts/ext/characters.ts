@@ -33,6 +33,16 @@ export interface PackedClip {
   next: string | null;
 }
 
+/** One frame of somebody close by, for a layer on the pose. Model space = the figure with its feet at the origin, looking to -Z. */
+export interface PoseFrame {
+  dt: number;
+  /** World metres per metre of the model, and metres the figure is moved up. */
+  scale: number;
+  lift: number;
+  /** Height of the ground over the origin under a point of the model, in its metres; null = far away or no world. */
+  ground: ((x: number, z: number) => number) | null;
+}
+
 declare module '../jobs.ts' {
   interface JobMap {
     'characters/body': { in: { look: CharacterLook; lod: 0 | 1 | 2; url: string }; out: PackedBody };
@@ -54,5 +64,10 @@ declare module '../characters.ts' {
      * List: `src/kit/person/motion/clips/README.md`. `speed` = playback rate.
      */
     playClip?(clip: string, opts?: { speed?: number; fade?: number; once?: boolean }): void;
+    /**
+     * The last word on the pose, every frame before it is drawn: a hand on an animal, a handshake. `pose` and `rig` are those of
+     * `@kit/person/motion`. Called only for people close to the camera; null = no layer.
+     */
+    adjust?(layer: ((pose: Float32Array, rig: unknown, frame: PoseFrame) => void) | null): void;
   }
 }

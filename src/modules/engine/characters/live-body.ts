@@ -1,5 +1,6 @@
 /** Somebody close by: a skeleton of their own with soft changes, gaze, aim, lean and feet on real ground. */
 import { Animator, aimTorso, Footing, Gaze, lean, type ClipId, type Ground } from '@kit/person/motion/index.ts';
+import type { PoseFrame } from '@contracts/ext/characters.ts';
 import type { Act, Steps } from './acts.ts';
 import type { BodyClass } from './body-class.ts';
 import { maskOf } from './clip-rows.ts';
@@ -10,6 +11,9 @@ const clamp = (x: number, a: number, b: number): number => (x < a ? a : x > b ? 
 /** Ground under a point of the model, metres over the origin; false = unknown. */
 export type GroundUnder = (x: number, z: number) => number;
 
+/** See `CharacterHandle.adjust`. */
+export type PoseLayer = (pose: Float32Array, rig: unknown, frame: PoseFrame) => void;
+
 export class LiveBody {
   /** Line in the texture of live people. */
   readonly line: number;
@@ -19,6 +23,8 @@ export class LiveBody {
   readonly #footing = new Footing();
   readonly #out: Float32Array;
   readonly #target = { x: 0, y: 0, z: 0 };
+  /** Size and lift are written by the person, the rest here. */
+  readonly frame: PoseFrame = { dt: 0, scale: 1, lift: 0, ground: null };
   #speed = 0;
   #side = 0;
   #aim = 0;
@@ -52,7 +58,7 @@ export class LiveBody {
   }
 
   /** `turn` = radians per second to the left; `look` in model space of the scaled figure. */
-  update(dt: number, act: Act, turn: number, look: { x: number; y: number; z: number } | null, aims: boolean, ground: GroundUnder | null, exact: boolean): void {
+  update(dt: number, act: Act, turn: number, look: { x: number; y: number; z: number } | null, aims: boolean, ground: GroundUnder | null, exact: boolean, layer: PoseLayer | null = null): void {
     const { animator, body: { rig } } = this, { pose } = animator, soft = 1 - Math.exp(-14 * dt);
     this.#speed += ((act.gait ? act.ground : 0) - this.#speed) * soft;
     animator.stride.speed = Math.abs(this.#speed) < 0.03 ? 0 : this.#speed;
@@ -77,6 +83,11 @@ export class LiveBody {
       this.#ground.under = ground;
       this.#ground.exact = exact;
       this.#footing.update(pose, rig, dt, this.#probe, this.#planted);
+    }
+    if (layer) {
+      this.frame.dt = dt;
+      this.frame.ground = ground;
+      layer(pose, rig, this.frame);
     }
     this.body.writeRow(this.#out, this.line * ROW, pose);
   }

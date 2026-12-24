@@ -11,7 +11,7 @@ import type { BodyClass } from './body-class.ts';
 import { CrowdBody } from './crowd-body.ts';
 import { GRIP_L, GRIP_R, ROW } from './format.ts';
 import { fromHalf } from './half.ts';
-import { LiveBody, type GroundUnder } from './live-body.ts';
+import { LiveBody, type GroundUnder, type PoseLayer } from './live-body.ts';
 import type { Motions } from './motions.ts';
 import type { Shape, Shapes } from './shapes.ts';
 import type { Tables } from './tables.ts';
@@ -71,6 +71,7 @@ export class Person implements CharacterHandle {
   #fade: number | undefined;
   #body: BodyClass | null = null;
   #target: Point3 | null = null;
+  #layer: PoseLayer | null = null;
   /** What the game has put into the hands; `things` also holds what a movement brings along. */
   readonly #held: [right: string | null, left: string | null] = [null, null];
   readonly #model = { x: 0, y: 0, z: 0 };
@@ -121,6 +122,10 @@ export class Person implements CharacterHandle {
   lookAt(target: Point3 | null): void {
     if (!target) this.#target = null;
     else this.#target = Object.assign(this.#target ?? { x: 0, y: 0, z: 0 }, { x: target.x, y: target.y, z: target.z });
+  }
+
+  adjust(layer: PoseLayer | null): void {
+    this.#layer = layer;
   }
 
   hold(prop: string | null, hand: 'left' | 'right' = 'right'): void {
@@ -340,7 +345,9 @@ export class Person implements CharacterHandle {
     const turn = dt > 0 ? Math.atan2(Math.sin(this.yaw - this.#lastYaw), Math.cos(this.yaw - this.#lastYaw)) / dt : 0, { ground } = this.#all;
     this.#lastYaw = this.yaw;
     const aims = this.#upper?.animation === 'aim' || this.#upper?.animation === 'shoot' || this.animation === 'aim' || this.animation === 'shoot';
-    live.update(dt, this.#act, turn, this.#look(), aims, ground && this.distance < 12 ? this.#under : null, this.hero);
+    live.frame.scale = this.scale;
+    live.frame.lift = this.lift;
+    live.update(dt, this.#act, turn, this.#look(), aims, ground && this.distance < 12 ? this.#under : null, this.hero, this.#layer);
     // Clips that ended have a follower: the wish is fulfilled.
     if (!this.#newAct && !this.#act.gait && animator.playing !== this.#act.clip) {
       if (animator.playing) this.#act = { ...this.#act, clip: animator.playing, once: false };
