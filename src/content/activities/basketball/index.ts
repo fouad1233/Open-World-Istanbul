@@ -35,9 +35,9 @@ export default {
   hint: { tr: 'Önce yön, sonra kuvvet: iğne yeşildeyken bas. On atış.', en: 'First direction, then strength: press while the needle is in the green. Ten throws.' },
   mode: 'stage',
   places: [
-    { at: [41.04330, 28.99390], headingDeg: 60, name: { tr: 'Basket potası, Maçka', en: 'Basketball hoop, Maçka' } },
-    { at: [40.98170, 29.02330], headingDeg: 0, name: { tr: 'Basket potası, Moda', en: 'Basketball hoop, Moda' } },
-    { at: [41.02790, 29.01380], headingDeg: 180, name: { tr: 'Basket potası, Üsküdar', en: 'Basketball hoop, Üsküdar' } },
+    { at: [41.04293, 28.99311], headingDeg: 150, name: { tr: 'Basket potası, Maçka', en: 'Basketball hoop, Maçka' } },
+    { at: [40.98285, 29.02318], headingDeg: 315, name: { tr: 'Basket potası, Moda', en: 'Basketball hoop, Moda' } },
+    { at: [41.02759, 29.01487], headingDeg: 180, name: { tr: 'Basket potası, Üsküdar', en: 'Basketball hoop, Üsküdar' } },
   ],
   setup(b) {
     b.at({ z: HOOP }, drawHoop);

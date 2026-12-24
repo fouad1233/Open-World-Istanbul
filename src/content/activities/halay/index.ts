@@ -15,9 +15,9 @@ export default {
   mode: 'stage',
   hours: [16, 2],
   places: [
-    { at: [41.02920, 28.95050], headingDeg: 180, name: { tr: 'Sokak düğünü, Balat', en: 'Street wedding, Balat' } },
-    { at: [41.03470, 29.03050], headingDeg: 200, name: { tr: 'Sokak düğünü, Kuzguncuk', en: 'Street wedding, Kuzguncuk' } },
-    { at: [41.01770, 28.97290], headingDeg: 20, name: { tr: 'Meydan düğünü, Eminönü', en: 'Wedding on the square, Eminönü' } },
+    { at: [41.02898, 28.95052], headingDeg: 300, name: { tr: 'Sokak düğünü, Balat', en: 'Street wedding, Balat' } },
+    { at: [41.03479, 29.03058], headingDeg: 200, name: { tr: 'Sokak düğünü, Kuzguncuk', en: 'Street wedding, Kuzguncuk' } },
+    { at: [41.01773, 28.97291], headingDeg: 20, name: { tr: 'Meydan düğünü, Eminönü', en: 'Wedding on the square, Eminönü' } },
   ],
   setup(b) {
     b.mat('wood-dark');

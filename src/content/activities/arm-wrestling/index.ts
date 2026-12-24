@@ -93,7 +93,7 @@ export default {
   mode: 'board',
   places: [
     { at: [41.02255, 28.97500], headingDeg: 180, name: { tr: 'Bilek güreşi, Karaköy', en: 'Arm wrestling, Karaköy' } },
-    { at: [41.01690, 28.96830], headingDeg: 90, name: { tr: 'Bilek güreşi, Tahtakale', en: 'Arm wrestling, Tahtakale' } },
+    { at: [41.01680, 28.96834], headingDeg: 90, name: { tr: 'Bilek güreşi, Tahtakale', en: 'Arm wrestling, Tahtakale' } },
   ],
   setup(b) {
     drawProp(b, 'table-wood', { z: -0.8 });

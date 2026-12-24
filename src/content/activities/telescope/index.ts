@@ -79,9 +79,9 @@ export default {
   mode: 'board',
   hours: [20, 5],
   places: [
-    { at: [41.02815, 29.06790], headingDeg: 200, name: { tr: 'Teleskop, Çamlıca', en: 'Telescope, Çamlıca' } },
-    { at: [41.01680, 28.96420], headingDeg: 40, name: { tr: 'Teleskop, Süleymaniye', en: 'Telescope, Süleymaniye' } },
-    { at: [40.97900, 29.02620], headingDeg: 200, name: { tr: 'Teleskop, Moda', en: 'Telescope, Moda' } },
+    { at: [41.02799, 29.06818], headingDeg: 200, name: { tr: 'Teleskop, Çamlıca', en: 'Telescope, Çamlıca' } },
+    { at: [41.01677, 28.96421], headingDeg: 40, name: { tr: 'Teleskop, Süleymaniye', en: 'Telescope, Süleymaniye' } },
+    { at: [40.97911, 29.02514], headingDeg: 200, name: { tr: 'Teleskop, Moda', en: 'Telescope, Moda' } },
   ],
   setup(b) {
     b.mat('wood-painted', '#6b4428').ring(3, 0.02, (c) => c.tube([[0, 1.15, 0], [0, 0, -0.55]], 0.022));

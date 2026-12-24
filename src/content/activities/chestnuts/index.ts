@@ -11,7 +11,7 @@ export default {
   hint: { tr: 'Kestane altın rengi olunca bir dokun çevir, öbür yüzü de olunca bir daha dokun, külaha at. Kararan yanmıştır.', en: 'When a chestnut is golden, tap to turn it; when the other side is golden too, tap to bag it. Black means burnt.' },
   mode: 'board',
   places: [
-    { at: [41.03520, 28.98130], headingDeg: 20, name: { tr: 'Kestane tezgâhı, İstiklal', en: 'Chestnut stall, İstiklal' } },
+    { at: [41.03520, 28.98134], headingDeg: 20, name: { tr: 'Kestane tezgâhı, İstiklal', en: 'Chestnut stall, İstiklal' } },
     { at: [41.01790, 28.97230], headingDeg: 200, name: { tr: 'Kestane tezgâhı, Eminönü', en: 'Chestnut stall, Eminönü' } },
   ],
   host: { archetype: 'chestnut-seller', at: [1.2, 0, -0.5], yaw: 1.2 },

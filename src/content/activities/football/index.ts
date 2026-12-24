@@ -158,9 +158,9 @@ export default {
   hint: { tr: 'Penaltı: nişan al, basılı tut, yeşilde bırak. Sektirme: halka kapanınca dokun.', en: 'Penalty: aim, hold, let go in the green. Keepy-uppy: touch when the ring closes.' },
   mode: 'stage',
   places: [
-    { at: [41.03905, 28.98720], headingDeg: 20, name: { tr: 'Top oynayan çocuklar, Gezi', en: 'Kids with a ball, Gezi Park' } },
-    { at: [41.00452, 28.97462], headingDeg: 212, name: { tr: 'Top oynayan çocuklar, Sultanahmet', en: 'Kids with a ball, Sultanahmet' } },
-    { at: [40.98030, 29.02640], headingDeg: 150, name: { tr: 'Top oynayan çocuklar, Moda', en: 'Kids with a ball, Moda' } },
+    { at: [41.03916, 28.98607], headingDeg: 5, name: { tr: 'Top oynayan çocuklar, Gezi', en: 'Kids with a ball, Gezi Park' } },
+    { at: [41.00512, 28.97486], headingDeg: 302, name: { tr: 'Top oynayan çocuklar, Sultanahmet', en: 'Kids with a ball, Sultanahmet' } },
+    { at: [40.98050, 29.02465], headingDeg: 270, name: { tr: 'Top oynayan çocuklar, Moda', en: 'Kids with a ball, Moda' } },
   ],
   host: { archetype: 'child', at: [1.7, 0, -1.6], yaw: 2.4 },
   async play(s) {

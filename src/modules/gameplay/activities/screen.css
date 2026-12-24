@@ -25,4 +25,6 @@
 @keyframes act-pop { 0% { opacity: 0; transform: scale(.7); } 12% { opacity: 1; transform: scale(1.06); } 22% { transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-.4em); } }
 .act[data-mode='free'] .act-head { top: max(6em, env(safe-area-inset-top)); }
 #ui[data-device='touch'] .act-button { min-height: 3.3em; min-width: 8em; }
+/* A finger needs no key caps. */
+#ui[data-device='touch'] .act-button .ui-key { display: none; }
 @media (max-width: 560px) { .act-hint { font-size: .86em; } .act-toast { font-size: 1.5em; } }

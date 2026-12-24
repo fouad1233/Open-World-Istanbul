@@ -131,7 +131,7 @@ export default {
   mode: 'board',
   hours: [8, 23],
   places: [
-    { at: [41.00852, 28.97497], headingDeg: 90, name: { tr: 'Çifte kubbeli hamam, Cağaloğlu', en: 'Twin-domed bath, Cağaloğlu' } },
+    { at: [41.00845, 28.97508], headingDeg: 90, name: { tr: 'Çifte kubbeli hamam, Cağaloğlu', en: 'Twin-domed bath, Cağaloğlu' } },
     { at: [41.02667, 28.98075], headingDeg: 210, name: { tr: 'Kaptan hamamı, Tophane', en: 'The captain’s bath, Tophane' } },
   ],
   host: { archetype: 'bath-attendant', at: [0.9, 0, -0.9], yaw: 2.4 },

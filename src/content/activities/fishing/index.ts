@@ -186,9 +186,9 @@ export default {
   spot: 'fishing',
   tool: { item: 'fishing-rod', where: overWater },
   places: [
-    { at: [41.01985, 28.97348], headingDeg: 119, exact: true, name: { tr: 'Olta yeri, Galata Köprüsü', en: 'Fishing place, Galata Bridge' } },
-    { at: [41.04736, 29.02545], headingDeg: 130, name: { tr: 'Olta yeri, Ortaköy', en: 'Fishing place, Ortaköy' } },
-    { at: [41.01905, 29.00812], headingDeg: 285, name: { tr: 'Olta yeri, Salacak', en: 'Fishing place, Salacak' } },
+    { at: [41.01982, 28.97327], headingDeg: 118, exact: true, name: { tr: 'Olta yeri, Galata Köprüsü', en: 'Fishing place, Galata Bridge' } },
+    { at: [41.04729, 29.02558], headingDeg: 240, name: { tr: 'Olta yeri, Ortaköy', en: 'Fishing place, Ortaköy' } },
+    { at: [41.01970, 29.00800], headingDeg: 225, name: { tr: 'Olta yeri, Salacak', en: 'Fishing place, Salacak' } },
   ],
   setup(b) {
     // Bucket and tackle box of somebody who is fetching tea.

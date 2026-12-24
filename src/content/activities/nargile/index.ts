@@ -19,7 +19,7 @@ export default {
   mode: 'stage',
   places: [
     { at: [41.02720, 28.98260], headingDeg: 120, name: { tr: 'Nargileci, Tophane', en: 'Water pipe garden, Tophane' } },
-    { at: [41.00840, 28.97040], headingDeg: 190, name: { tr: 'Medrese avlusu nargilecisi, Çemberlitaş', en: 'Water pipes in the old school, Çemberlitaş' } },
+    { at: [41.00845, 28.97042], headingDeg: 190, name: { tr: 'Medrese avlusu nargilecisi, Çemberlitaş', en: 'Water pipes in the old school, Çemberlitaş' } },
   ],
   setup(b) {
     drawProp(b, 'tea-stool-kilim', { z: 0 });

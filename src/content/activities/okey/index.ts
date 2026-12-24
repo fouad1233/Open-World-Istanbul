@@ -37,8 +37,9 @@ class Hand {
   #tidy(): void {
     const groups = sorted(this.#mine.length ? this.#mine : this.#deal.hands[0]!, this.#deal.okey), rack = Array<Tile | null>(SLOTS).fill(null);
     let at = 0;
-    for (const group of groups) {
-      if (at % ROW && (at % ROW) + Math.min(group.length, 5) > ROW) at = ROW;
+    for (const [i, group] of groups.entries()) {
+      // What has no partner yet lies in the lower row.
+      if ((i && i === groups.length - 1) || (at % ROW) + Math.min(group.length, 5) > ROW) at = Math.max(at, ROW);
       for (const t of group) if (at < SLOTS) rack[at++] = t;
       if (at % ROW) at++;
     }
@@ -182,7 +183,7 @@ export default {
   hint: { tr: 'Aynı renkten sıralı ya da aynı sayıdan farklı renkte en az üçlü yap. 14 taş dizilince son taşı at, bitti. Göstergenin bir üstü okey: her taşın yerine geçer.', en: 'Make groups of three or more: a run in one colour, or one number in different colours. With 14 tiles in groups, throw the last one. The tile after the indicator is wild.' },
   mode: 'board',
   places: [
-    { at: [41.01625, 28.97185], headingDeg: 60, name: { tr: 'Okey masası, Eminönü', en: 'Okey table, Eminönü' } },
+    { at: [41.01625, 28.97174], headingDeg: 60, name: { tr: 'Okey masası, Eminönü', en: 'Okey table, Eminönü' } },
     { at: [41.04190, 29.00640], headingDeg: 200, name: { tr: 'Okey masası, Beşiktaş', en: 'Okey table, Beşiktaş' } },
     { at: [41.02560, 29.01530], headingDeg: 250, name: { tr: 'Okey masası, Üsküdar', en: 'Okey table, Üsküdar' } },
   ],

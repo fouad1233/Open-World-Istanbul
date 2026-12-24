@@ -14,11 +14,11 @@ export default {
   mode: 'stage',
   tool: { item: 'binoculars' },
   places: [
-    { at: [41.01411, 28.98440], headingDeg: 20, name: { tr: 'Dürbün, Topkapı terası', en: 'Telescope, Topkapı terrace' } },
-    { at: [41.01974, 29.00796], headingDeg: 285, name: { tr: 'Dürbün, Salacak', en: 'Telescope, Salacak' } },
+    { at: [41.01406, 28.98438], headingDeg: 20, name: { tr: 'Dürbün, Topkapı terası', en: 'Telescope, Topkapı terrace' } },
+    { at: [41.01980, 29.00803], headingDeg: 285, name: { tr: 'Dürbün, Salacak', en: 'Telescope, Salacak' } },
     { at: [41.02740, 29.06830], headingDeg: 270, name: { tr: 'Dürbün, Çamlıca', en: 'Telescope, Çamlıca' } },
-    { at: [41.01838, 28.96432], headingDeg: 50, name: { tr: 'Dürbün, Süleymaniye', en: 'Telescope, Süleymaniye' } },
-    { at: [41.03554, 28.98848], headingDeg: 130, name: { tr: 'Dürbün, Gümüşsuyu', en: 'Telescope, Gümüşsuyu' } },
+    { at: [41.01847, 28.96440], headingDeg: 50, name: { tr: 'Dürbün, Süleymaniye', en: 'Telescope, Süleymaniye' } },
+    { at: [41.03554, 28.98852], headingDeg: 130, name: { tr: 'Dürbün, Gümüşsuyu', en: 'Telescope, Gümüşsuyu' } },
   ],
   setup: (b) => void b.at({ z: -0.65 }, coinTelescope),
   async play(s) {

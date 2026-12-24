@@ -149,9 +149,9 @@ export default {
   mode: 'board',
   hours: [10, 23],
   places: [
-    { at: [40.98960, 28.90450], headingDeg: 200, name: { tr: 'Ganyan gişesi, Veliefendi', en: 'Betting window, Veliefendi' } },
-    { at: [41.02330, 28.97620], headingDeg: 110, name: { tr: 'Ganyan bayii, Karaköy', en: 'Betting shop, Karaköy' } },
-    { at: [41.04300, 29.00500], headingDeg: 200, name: { tr: 'Ganyan bayii, Beşiktaş', en: 'Betting shop, Beşiktaş' } },
+    { at: [40.98960, 28.90461], headingDeg: 200, name: { tr: 'Ganyan gişesi, Veliefendi', en: 'Betting window, Veliefendi' } },
+    { at: [41.02327, 28.97626], headingDeg: 110, name: { tr: 'Ganyan bayii, Karaköy', en: 'Betting shop, Karaköy' } },
+    { at: [41.04305, 29.00498], headingDeg: 200, name: { tr: 'Ganyan bayii, Beşiktaş', en: 'Betting shop, Beşiktaş' } },
   ],
   host: { archetype: 'elder-man', at: [0.8, 0, -0.9], yaw: 2.6 },
   async play(s) {

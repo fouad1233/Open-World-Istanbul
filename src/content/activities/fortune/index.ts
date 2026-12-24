@@ -101,9 +101,9 @@ export default {
   hint: { tr: 'Kahveni iç, fincanı ters çevir, dileğini tut. Fala inanma, falsız da kalma.', en: 'Drink, turn the cup over, make a wish. Don’t believe in fortunes, but don’t live without them.' },
   mode: 'board',
   places: [
-    { at: [41.03480, 28.98080], headingDeg: 150, name: { tr: 'Falcı Nermin Abla, Beyoğlu', en: 'Nermin the fortune teller, Beyoğlu' } },
-    { at: [41.04765, 29.02580], headingDeg: 210, name: { tr: 'Falcı Gülten Abla, Ortaköy', en: 'Gülten the fortune teller, Ortaköy' } },
-    { at: [41.00860, 28.97560], headingDeg: 30, name: { tr: 'Falcı Şermin Hanım, Sultanahmet', en: 'Şermin the fortune teller, Sultanahmet' } },
+    { at: [41.03490, 28.98075], headingDeg: 150, name: { tr: 'Falcı Nermin Abla, Beyoğlu', en: 'Nermin the fortune teller, Beyoğlu' } },
+    { at: [41.04762, 29.02581], headingDeg: 210, name: { tr: 'Falcı Gülten Abla, Ortaköy', en: 'Gülten the fortune teller, Ortaköy' } },
+    { at: [41.00854, 28.97567], headingDeg: 30, name: { tr: 'Falcı Şermin Hanım, Sultanahmet', en: 'Şermin the fortune teller, Sultanahmet' } },
   ],
   setup(b) {
     drawProp(b, 'copper-table', { z: -0.7 });

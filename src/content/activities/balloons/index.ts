@@ -28,9 +28,9 @@ export default {
   hint: { tr: 'Nişan al, elin titrer; nefesini tutup bas. Sekiz balon ayıcığı götürür.', en: 'Aim; your hand trembles, so wait for the moment and press. Eight balloons win the bear.' },
   mode: 'stage',
   places: [
-    { at: [41.02055, 29.00745], headingDeg: 290, name: { tr: 'Balon atışı, Salacak', en: 'Balloon stand, Salacak' } },
-    { at: [41.04705, 29.02440], headingDeg: 150, name: { tr: 'Balon atışı, Ortaköy', en: 'Balloon stand, Ortaköy' } },
-    { at: [40.97760, 29.03010], headingDeg: 170, name: { tr: 'Balon atışı, Moda', en: 'Balloon stand, Moda' } },
+    { at: [41.02055, 29.00756], headingDeg: 290, name: { tr: 'Balon atışı, Salacak', en: 'Balloon stand, Salacak' } },
+    { at: [41.04715, 29.02427], headingDeg: 195, name: { tr: 'Balon atışı, Ortaköy', en: 'Balloon stand, Ortaköy' } },
+    { at: [40.96470, 29.06384], headingDeg: 170, name: { tr: 'Balon atışı, Caddebostan', en: 'Balloon stand, Caddebostan' } },
   ],
   setup: stand,
   host: { archetype: 'fisherman', at: [1.75, 0, -1.4], yaw: 1.2 },

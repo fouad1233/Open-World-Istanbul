@@ -16,8 +16,8 @@ export default {
   hint: { tr: 'Basılı tut: elini uzat. Kulaklarını yatırınca bırak ve bekle. Güven dolunca dost olursunuz.', en: 'Hold to reach out. When the ears go back, let go and wait. A full meter makes a friend.' },
   mode: 'stage',
   places: [
-    { at: [41.03160, 28.98420], headingDeg: 140, name: { tr: 'Kedi evi, Cihangir', en: 'Cat house, Cihangir' } },
-    { at: [41.02590, 28.97390], headingDeg: 40, name: { tr: 'Kule kedileri, Galata', en: 'Tower cats, Galata' } },
+    { at: [41.03150, 28.98424], headingDeg: 140, name: { tr: 'Kedi evi, Cihangir', en: 'Cat house, Cihangir' } },
+    { at: [41.02592, 28.97387], headingDeg: 40, name: { tr: 'Kule kedileri, Galata', en: 'Tower cats, Galata' } },
     { at: [41.01290, 28.98080], headingDeg: 120, name: { tr: 'Park kedileri, Gülhane', en: 'Park cats, Gülhane' } },
     { at: [40.98630, 29.02750], headingDeg: 200, name: { tr: 'Sahaf kedileri, Kadıköy', en: 'Bookshop cats, Kadıköy' } },
   ],

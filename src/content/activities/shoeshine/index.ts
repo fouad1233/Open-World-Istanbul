@@ -130,8 +130,8 @@ export default {
   mode: 'board',
   hours: [7, 22],
   places: [
-    { at: [41.01735, 28.97190], headingDeg: 180, name: { tr: 'Boya sandığı, Eminönü', en: 'Shoeshine box, Eminönü' } },
-    { at: [41.03640, 28.98500], headingDeg: 160, name: { tr: 'Boya sandığı, Taksim', en: 'Shoeshine box, Taksim' } },
+    { at: [41.01737, 28.97187], headingDeg: 180, name: { tr: 'Boya sandığı, Eminönü', en: 'Shoeshine box, Eminönü' } },
+    { at: [41.03638, 28.98497], headingDeg: 160, name: { tr: 'Boya sandığı, Taksim', en: 'Shoeshine box, Taksim' } },
   ],
   setup(b) {
     b.at(0, 0, -0.55, (c) => {

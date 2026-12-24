@@ -19,12 +19,12 @@ export default {
   hint: { tr: 'Kirala, gez, herhangi bir durağa bırak; depozitonu geri al.', en: 'Hire it, ride it, leave it at any station and get your deposit back.' },
   mode: 'free',
   places: [
-    { at: [41.01935, 29.00850], headingDeg: 285, name: { tr: 'Bisiklet durağı, Salacak', en: 'Bicycle station, Salacak' } },
+    { at: [41.01935, 29.00861], headingDeg: 285, name: { tr: 'Bisiklet durağı, Salacak', en: 'Bicycle station, Salacak' } },
     { at: [41.04190, 29.00750], headingDeg: 180, name: { tr: 'Bisiklet durağı, Beşiktaş', en: 'Bicycle station, Beşiktaş' } },
     { at: [41.07660, 29.04360], headingDeg: 90, name: { tr: 'Bisiklet durağı, Bebek', en: 'Bicycle station, Bebek' } },
-    { at: [40.96450, 29.06420], headingDeg: 180, name: { tr: 'Bisiklet durağı, Caddebostan', en: 'Bicycle station, Caddebostan' } },
-    { at: [41.00550, 28.98550], headingDeg: 120, name: { tr: 'Bisiklet durağı, Ahırkapı', en: 'Bicycle station, Ahırkapı' } },
-    { at: [40.98010, 29.02320], headingDeg: 200, name: { tr: 'Bisiklet durağı, Moda', en: 'Bicycle station, Moda' } },
+    { at: [40.96450, 29.06424], headingDeg: 180, name: { tr: 'Bisiklet durağı, Caddebostan', en: 'Bicycle station, Caddebostan' } },
+    { at: [41.00560, 28.98509], headingDeg: 120, name: { tr: 'Bisiklet durağı, Ahırkapı', en: 'Bicycle station, Ahırkapı' } },
+    { at: [40.98001, 29.02312], headingDeg: 200, name: { tr: 'Bisiklet durağı, Moda', en: 'Bicycle station, Moda' } },
   ],
   setup(b) {
     b.at({ z: -1.2 }, (c) => bikeDock(c, { docks: 5, bikes: 3, brand: 'PEDAL', color: '#17468c' }));

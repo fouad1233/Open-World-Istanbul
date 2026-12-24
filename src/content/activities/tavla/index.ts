@@ -192,7 +192,7 @@ export default {
   mode: 'board',
   places: [
     { at: [41.01702, 28.97337], headingDeg: 200, name: { tr: 'Tavla masası, Eminönü', en: 'Backgammon table, Eminönü' } },
-    { at: [41.02533, 28.97462], headingDeg: 300, name: { tr: 'Tavla masası, Galata', en: 'Backgammon table, Galata' } },
+    { at: [41.02529, 28.97452], headingDeg: 300, name: { tr: 'Tavla masası, Galata', en: 'Backgammon table, Galata' } },
     { at: [41.04748, 29.02652], headingDeg: 190, name: { tr: 'Tavla masası, Ortaköy', en: 'Backgammon table, Ortaköy' } },
     { at: [40.98085, 29.02525], headingDeg: 250, name: { tr: 'Tavla masası, Moda', en: 'Backgammon table, Moda' } },
   ],

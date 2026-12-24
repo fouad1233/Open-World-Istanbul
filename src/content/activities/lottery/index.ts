@@ -23,8 +23,8 @@ export default {
   hours: [8, 23],
   places: [
     { at: [41.01705, 28.97260], headingDeg: 300, name: { tr: 'Piyangocu, Eminönü', en: 'Ticket seller, Eminönü' } },
-    { at: [41.03620, 28.98390], headingDeg: 60, name: { tr: 'Piyangocu, Taksim', en: 'Ticket seller, Taksim' } },
-    { at: [41.04240, 29.00700], headingDeg: 180, name: { tr: 'Piyangocu, Beşiktaş', en: 'Ticket seller, Beşiktaş' } },
+    { at: [41.03615, 28.98392], headingDeg: 60, name: { tr: 'Piyangocu, Taksim', en: 'Ticket seller, Taksim' } },
+    { at: [41.04240, 29.00704], headingDeg: 180, name: { tr: 'Piyangocu, Beşiktaş', en: 'Ticket seller, Beşiktaş' } },
   ],
   host: { archetype: 'elder-man', at: [0, 0, -1.1], yaw: Math.PI, activity: 'sell' },
   live(ctx, memory) {

@@ -27,9 +27,9 @@ export default {
   hint: { tr: 'Sağa sola yönlendir, basılı tutunca ip çeker ve yükselir. Rüzgâr sertleşince ipi sal, halkalardan geç.', en: 'Steer left and right; holding pulls the line and climbs. Give line in a gust, fly through the rings.' },
   mode: 'stage',
   places: [
-    { at: [41.02790, 29.06880], headingDeg: 260, name: { tr: 'Uçurtma tepesi, Çamlıca', en: 'Kite hill, Çamlıca' } },
-    { at: [41.03960, 28.98740], headingDeg: 60, name: { tr: 'Uçurtma çimi, Gezi', en: 'Kite lawn, Gezi Park' } },
-    { at: [40.97960, 29.02500], headingDeg: 230, name: { tr: 'Uçurtma burnu, Moda', en: 'Kite point, Moda' } },
+    { at: [41.02776, 29.06880], headingDeg: 260, name: { tr: 'Uçurtma tepesi, Çamlıca', en: 'Kite hill, Çamlıca' } },
+    { at: [41.03964, 28.98730], headingDeg: 45, name: { tr: 'Uçurtma çimi, Gezi', en: 'Kite lawn, Gezi Park' } },
+    { at: [40.97981, 29.02493], headingDeg: 230, name: { tr: 'Uçurtma burnu, Moda', en: 'Kite point, Moda' } },
   ],
   async play(s) {
     const { keys, rng } = s, model = s.model('kite', draw);

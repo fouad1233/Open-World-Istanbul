@@ -12,9 +12,9 @@ export default {
   hint: { tr: 'Oklar halkaya gelince aynı yöne bas. Temiz çalarsan millet durur, kutu dolar.', en: 'Press the direction when its arrow reaches the ring. Play well and people stop, and the case fills.' },
   mode: 'stage',
   places: [
-    { at: [41.02850, 28.97410], headingDeg: 120, name: { tr: 'Saz köşesi, Tünel', en: 'Saz corner, Tünel' } },
-    { at: [41.04735, 29.02640], headingDeg: 250, name: { tr: 'Saz köşesi, Ortaköy', en: 'Saz corner, Ortaköy' } },
-    { at: [40.98740, 29.02560], headingDeg: 300, name: { tr: 'Saz köşesi, Kadıköy', en: 'Saz corner, Kadıköy' } },
+    { at: [41.02852, 28.97407], headingDeg: 120, name: { tr: 'Saz köşesi, Tünel', en: 'Saz corner, Tünel' } },
+    { at: [41.04735, 29.02640], headingDeg: 280, name: { tr: 'Saz köşesi, Ortaköy', en: 'Saz corner, Ortaköy' } },
+    { at: [40.98737, 29.02554], headingDeg: 300, name: { tr: 'Saz köşesi, Kadıköy', en: 'Saz corner, Kadıköy' } },
   ],
   setup(b) {
     drawProp(b, 'tea-stool', {});

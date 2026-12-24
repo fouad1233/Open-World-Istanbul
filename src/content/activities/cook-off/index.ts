@@ -13,8 +13,8 @@ export default {
   mode: 'board',
   hours: [11, 22],
   places: [
-    { at: [41.02890, 28.94960], headingDeg: 90, name: { tr: 'Yemek yarışması, Balat', en: 'Cook-off, Balat' } },
-    { at: [41.03000, 28.98330], headingDeg: 200, name: { tr: 'Yemek yarışması, Cihangir', en: 'Cook-off, Cihangir' } },
+    { at: [41.02890, 28.94964], headingDeg: 90, name: { tr: 'Yemek yarışması, Balat', en: 'Cook-off, Balat' } },
+    { at: [41.02998, 28.98327], headingDeg: 200, name: { tr: 'Yemek yarışması, Cihangir', en: 'Cook-off, Cihangir' } },
   ],
   setup(b) {
     drawProp(b, 'table-long', { z: -1 });
