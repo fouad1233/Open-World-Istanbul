@@ -3,7 +3,7 @@ import manifest from './vehicle.json' with { type: 'json' };
 
 /** A box on four small wheels in the corners: nose and tail are the same shape, the glass is as tall as the doors. */
 const shape = suvShape({ length: 2.41, width: 1.39, height: 1.52, wheelbase: 1.73, frontOverhang: 0.34, wheel: { radius: 0.279, width: 0.155 } }, {
-  clearance: undefined, tuck: 0.008, archGap: 0.035, flare: [0.022, 0.022], noseBow: 0.07, noseCorner: 0.13, tailBow: 0.05, tailCorner: 0.12, shoulder: [0.04, 0.05, 0.04], crown: 0.5,
+  tuck: 0.008, archGap: 0.035, flare: [0.022, 0.022], noseBow: 0.07, noseCorner: 0.13, tailBow: 0.05, tailCorner: 0.12, shoulder: [0.04, 0.05, 0.04], crown: 0.5,
   sill: [[-1.205, 0.25], [-1.15, 0.2], [-0.5, 0.19], [0.5, 0.19], [1.15, 0.2], [1.205, 0.25]],
   spine: [[-1.205, 0.76], [-1.08, 0.85], [-0.86, 0.91], [-0.74, 0.95], [0.86, 0.95], [1.08, 0.9], [1.205, 0.82]],
   belt: [[-1.205, 0.73], [-1.05, 0.8], [-0.86, 0.85], [0, 0.88], [0.86, 0.9], [1.205, 0.8]],
