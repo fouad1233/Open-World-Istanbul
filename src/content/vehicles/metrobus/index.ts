@@ -135,6 +135,8 @@ function distant(b: ModelBuilderApi): void {
     b.mat('window', '#10151a').box(WIDTH + 0.02, 1.45, length - 0.3, { y: 1.15, z, skip: 'tb' });
     b.mat('plastic', '#2c3034').box(1.8, 0.21, length * 0.65, { y: HEIGHT, z, skip: 'b' });
   }
+  // Wind screen and rear window, so that it has a face.
+  b.mat('window', '#10151a').box(WIDTH - 0.25, 1.55, 0.02, { y: 1.15, z: -9.755 }).box(WIDTH - 0.6, 1, 0.02, { y: 1.6, z: 9.755 });
   b.mat('rubber', '#2b2c2f').box(WIDTH - 0.12, HEIGHT - 0.4, 1.3, { y: 0.34, z: JOINT_Z, skip: 'nb' });
   for (const z of [FRONT_Z - 2.65, FRONT_Z + 3.3, REAR_Z + 1.25]) b.mirrorX((c) => c.mat('rubber').at({ x: front.tyreX - 0.27, y: WHEEL.radius, z, rz: -Math.PI / 2 }, (d) => d.cylinder(WHEEL.radius, 0.3, { segments: 8 })));
 }
