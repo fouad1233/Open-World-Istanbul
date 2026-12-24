@@ -53,9 +53,10 @@ export class Radar {
     v.x = at.x;
     v.z = at.z;
     v.yaw = at.yaw;
-    // Standing still costs nothing; moving things on the map are looked at 20 times a second.
+    // At most 30 pictures a second; standing still, moving things on the map are looked at 20 times a second.
+    if ((this.#rest += dt) < 0.03) return;
     const now = `${Math.round(at.x / v.scale / 0.4)} ${Math.round(at.z / v.scale / 0.4)} ${Math.round(at.yaw * 150)} ${Math.round(at.heading * 60)} ${Math.round(Math.log(v.scale) * 160)} ${atlas.version} ${guide.version} ${pins.version} ${theme}`;
-    if (now === this.#last && (this.#rest += dt) < 0.05) return;
+    if (now === this.#last && this.#rest < 0.05) return;
     this.#rest = 0;
     this.#last = now;
     const started = performance.now();
@@ -177,12 +178,12 @@ export function drawArrow(c: CanvasRenderingContext2D, x: number, y: number, tur
   c.lineTo(-size * 0.78, size * 0.8);
   c.closePath();
   c.lineJoin = 'round';
-  c.shadowColor = 'rgba(10, 14, 20, .55)';
-  c.shadowBlur = 5;
-  c.lineWidth = 3;
-  c.strokeStyle = '#0c1219';
-  c.stroke();
-  c.shadowColor = 'transparent';
+  // A soft edge of two strokes: a canvas shadow is far too dear for every radar picture.
+  for (const [width, color] of [[6.5, 'rgba(10, 14, 20, .22)'], [3, '#0c1219']] as const) {
+    c.lineWidth = width;
+    c.strokeStyle = color;
+    c.stroke();
+  }
   c.fillStyle = '#fffaf0';
   c.fill();
   c.restore();

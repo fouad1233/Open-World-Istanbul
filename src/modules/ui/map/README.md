@@ -21,7 +21,7 @@ flowchart LR
 | `index.ts` | the `map` service, when what is open |
 | `projection.ts` | tiles, zoom levels, world to screen and back, rim of the radar (tested) |
 | `atlas.ts` | asks the worker for missing tiles, shows enlarged ones until they arrive |
-| `radar.ts` | the small map; also draws route line and arrow for both |
+| `radar.ts` | the small map, redrawn at most 30 times a second; also draws route line and arrow for both |
 | `guide.ts` | waypoint, remaining way, arrival, wrong turns |
 | `pins.ts`, `places.ts`, `place-kinds.ts` | blips, their categories and from which scale on they show |
 | `icons.ts` | our own signs for every `BlipIcon` and for landmarks |
