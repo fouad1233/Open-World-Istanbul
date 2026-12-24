@@ -46,6 +46,8 @@ export function lamps(p: Planner, lit: LampMap): void {
       row: {
         // The strip between two carriageways carries one lamp for both.
         if (wide && !street.lanes[1] && p.slide('lamp-road-double', x, z, place.dz, -place.dx, half, half + 3, yaw, { soft: true, lane: 'none' })) break row;
+        // Medians of motorways are narrow and carry a barrier; the posts stand in its line.
+        if (fast && !street.lanes[1] && p.post('lamp-road-double', x, z, place.dz, -place.dx, half, half + 4, yaw)) break row;
         const kind = lampFor(street, quarter, site.toSea(x, z)), foot = cls === 'pedestrian', from = foot ? Math.max(1.4, half - 1.6) : half, to = foot ? half + 2 : half + 2.2;
         const onWall = (): boolean => {
           const w = p.walls.near(x + nx * half, z + nz * half, foot ? 4 : 5);
@@ -56,7 +58,8 @@ export function lamps(p: Planner, lit: LampMap): void {
         if (p.slide(kind, x, z, nx, nz, from, to, yaw, { lane: fast ? 'none' : 'any', soft: fast })) break row;
         if (p.slide(kind, x, z, -nx, -nz, from, to, directionToYaw(nx, nz), { lane: fast ? 'none' : 'any', soft: fast })) break row;
         if (onWall()) break row;
-        if (!foot) p.slide(kind, x, z, nx, nz, from, to, yaw, { soft: true, lane: 'none' });
+        if (!foot && p.slide(kind, x, z, nx, nz, from, to, yaw, { soft: true, lane: 'none' })) break row;
+        if (fast && !p.post(kind, x, z, nx, nz, half, half + 4, yaw)) p.post(kind, x, z, -nx, -nz, half, half + 4, directionToYaw(nx, nz));
       }
       if (p.props.length > before) {
         const at = p.props.at(-1)!;

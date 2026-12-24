@@ -23,5 +23,6 @@ Who comes first gets the place: the order in `plan.ts` is the order of importanc
 
 `fits` asks for every point under the foot of a prop: pavement (or lawn with `soft`), 0.6 m from traffic, not at a wall, not in front of a door, nothing else there, no steep slope; then for a free way of 1.2 m in front of it or behind it.
 A foot is what the colliders below 1.9 m cover, so arms and awnings may hang over.
+One exception: posts of the tall lamps on motorways stand in the line of the crash barrier (`holdsPost`), still off the asphalt.
 
 **Debugging:** `street-props.test.ts` counts props on carriageways and in houses with the exact polygons of 50 tiles.

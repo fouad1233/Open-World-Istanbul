@@ -64,6 +64,18 @@ export class Planner {
     return false;
   }
 
+  /** Like `slide`, for the post of a lamp beside a fast road (`Site.holdsPost`). */
+  post(kind: string, x: number, z: number, nx: number, nz: number, from: number, to: number, yaw: number): boolean {
+    for (let o = from; o <= to; o += 0.25) {
+      const px = x + nx * o, pz = z + nz * o;
+      if (!this.site.holdsPost(px, pz)) continue;
+      this.site.take(this.#foot(kind), px, pz, yaw, 'none');
+      this.#add(kind, px, this.site.height(px, pz), pz, yaw);
+      return true;
+    }
+    return false;
+  }
+
   /** Nearest place around a point of the map. */
   around(kind: string, x: number, z: number, yaw: number, reach: number, opts: PlaceOptions = {}): boolean {
     if (this.place(kind, x, z, yaw, opts)) return true;

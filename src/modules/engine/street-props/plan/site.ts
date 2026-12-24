@@ -17,8 +17,8 @@ const KIND: Partial<Record<GroundId, number>> = {
 const CODES = Uint8Array.from(GROUND, (g) => KIND[g.id] ?? CODE.blocked);
 const RAISED = Float32Array.from(GROUND, (g) => (g.raised ?? 0) + (KIND[g.id] === CODE.walk || KIND[g.id] === CODE.road ? 0.018 : 0));
 
-/** Bits of `busy`: something stands here, people pass here, a bridge is overhead. */
-const TAKEN = 1, LANE = 2, ROOFED = 4;
+/** Bits of `busy`: something stands here, people pass here, a bridge is overhead, a house stands here. */
+const TAKEN = 1, LANE = 2, ROOFED = 4, HOUSE = 8;
 
 /** Reused from tile to tile: a worker plans one at a time. */
 const store = { id: new Uint8Array(N * N), code: new Uint8Array(N * N), busy: new Uint8Array(N * N), road: new Float32Array(N * N), block: new Float32Array(N * N), sea: new Float32Array(N * N) };
@@ -45,7 +45,11 @@ export class Site {
     for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k++) id[k] = ground[(j >> 1) * TILE_SIZE + (i >> 1)]!;
     for (let p = 0; p < tile.surfaces.count; p++) fill(tile.surfaces, p, (k) => (id[k] = tile.surfaces.ground[p]!));
     for (let k = 0; k < id.length; k++) code[k] = CODES[id[k]!]!;
-    for (const set of [tile.ponds, tile.buildings]) for (let p = 0; p < set.count; p++) fill(set, p, (k) => (code[k] = CODE.blocked));
+    for (let p = 0; p < tile.ponds.count; p++) fill(tile.ponds, p, (k) => (code[k] = CODE.blocked));
+    for (let p = 0; p < tile.buildings.count; p++) fill(tile.buildings, p, (k) => {
+      code[k] = CODE.blocked;
+      busy[k]! |= HOUSE;
+    });
     this.#rails();
     this.#fences();
     this.#decks();
@@ -120,6 +124,18 @@ export class Site {
     return (lane !== 'back' && this.#passage(foot, x, z, c, s, foot.z0 - 0.65)) || (lane !== 'front' && this.#passage(foot, x, z, c, s, foot.z1 + 0.65));
   }
 
+  /**
+   * Room for the slim post of a tall lamp beside a fast road: it may stand in the line of the crash barrier,
+   * where `fits` finds nothing, but not on asphalt, in a house, in water or under a bridge.
+   */
+  holdsPost(x: number, z: number): boolean {
+    if (!this.inside(x, z)) return false;
+    const k = at(x, z);
+    if (CODES[store.id[k]!]! < CODE.walk || store.busy[k]! & (TAKEN | ROOFED | HOUSE) || store.road[k]! < 0.45) return false;
+    // Asphalt under a barrier counts as blocked and not as road, so the ground itself is asked too.
+    return walk({ x0: -0.5, x1: 0.5, z0: -0.5, z1: 0.5 }, 0, (u, v) => CODES[store.id[at(x + u, z + v)]!] !== CODE.road);
+  }
+
   #passage(foot: Foot, x: number, z: number, c: number, s: number, v: number): boolean {
     const { code, busy, road, block } = store;
     for (const u of [foot.x0, (foot.x0 + foot.x1) / 2, foot.x1]) {
@@ -184,7 +200,7 @@ export class Site {
         const low = y - sampleHeight(heights, (p[a]! + p[b]! + p[c]!) / 3, (p[a + 2]! + p[b + 2]! + p[c + 2]!) / 3) < 3.4;
         fill(ring, 0, (k) => {
           if (low) store.code[k] = CODE.blocked;
-          else store.busy[k]! |= ROOFED;
+          store.busy[k]! |= ROOFED;
         });
       }
       for (let i = 0; i < piers.length; i += 5) this.#stamp(piers[i]!, piers[i + 1]!, 1.2, TAKEN);
