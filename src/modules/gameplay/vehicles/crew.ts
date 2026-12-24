@@ -72,12 +72,7 @@ export class Crew {
     const spot = exitSpot(this.#physics, v, seat) ?? (force ? v.doorAt(id)!.position : null);
     if (!spot) return null;
     if (seat.role === 'driver' && who.kind !== 'player') this.#victims.set(v, { who, at: this.#ctx.time.elapsed });
-    this.#take(who);
-    const handle = handleOf(who);
-    if (handle && who.kind !== 'player') {
-      [handle.position.x, handle.position.y, handle.position.z] = spot;
-      handle.play('idle');
-    }
+    this.#take(who, spot);
     return spot;
   }
 
@@ -135,7 +130,8 @@ export class Crew {
     }
   }
 
-  #take(who: EntityRef): void {
+  /** `spot` = where somebody else than the player stands from now on; whoever hears `vehicle:left` finds them there. */
+  #take(who: EntityRef, spot: Vec3 | null = null): void {
     const { vehicle: v, seat } = this.#inside.get(who)!;
     this.#inside.delete(who);
     v.occupants.delete(seat);
@@ -147,6 +143,10 @@ export class Crew {
       v.siren = false;
       v.forgetSwitch();
       Object.assign(v.controls, { throttle: 0, brake: 0, steer: 0, handbrake: 0, pitch: 0, roll: 0, yaw: 0, collective: 0, boost: 0, horn: false });
+    }
+    if (spot && handle && who.kind !== 'player') {
+      [handle.position.x, handle.position.y, handle.position.z] = spot;
+      handle.play('idle');
     }
     this.#ctx.events.emit('vehicle:left', { vehicle: v, who });
   }

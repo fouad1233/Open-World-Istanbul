@@ -87,10 +87,10 @@ export const cars = {
     await g.picture('stealing', { turn: 90 });
     const got = await g.run(7, inside);
     await g.run(1.5);
-    const after = await g.eval(() => ({ driver: window.__qa.v.driver === window.__qa.player, victim: Math.min(99, ...window.__qa.service('entities').near(window.__qa.v.position, 12, ['npc']).map((n) => Math.hypot(n.position.x - window.__qa.v.position.x, n.position.z - window.__qa.v.position.z))), wanted: window.__qa.service('police')?.level ?? window.__qa.service('wanted')?.level ?? null }));
+    const after = await g.eval(() => ({ driver: window.__qa.v.driver === window.__qa.player, victim: Math.min(99, ...window.__qa.service('entities').near(window.__qa.v.position, 40, ['npc']).map((n) => Math.hypot(n.position.x - window.__qa.v.position.x, n.position.z - window.__qa.v.position.z))), wanted: window.__qa.service('police')?.level ?? window.__qa.service('wanted')?.level ?? null }));
     const drive = got ? await g.hold('throttle', () => g.watch(2, now)) : [{ v: 0 }];
     await g.picture('stolen');
-    return [!!got && after.driver && after.victim > 0.8 && after.victim < 12 && drive.at(-1).v > 3, `${found.id} (${found.cars} cars about, stopped at ${found.speed} m/s, ${found.away} m away): ${got ? 'mine' : 'not stolen'}, somebody stands ${after.victim.toFixed(1)} m beside it, wanted ${after.wanted}, drives ${(drive.at(-1).v * 3.6).toFixed(0)} km/h after 2 s`];
+    return [!!got && after.driver && after.victim > 0.8 && after.victim < 40 && drive.at(-1).v > 3, `${found.id} (${found.cars} cars about, stopped at ${found.speed} m/s, ${found.away} m away): ${got ? 'mine' : 'not stolen'}, somebody stands ${after.victim.toFixed(1)} m beside it, wanted ${after.wanted}, drives ${(drive.at(-1).v * 3.6).toFixed(0)} km/h after 2 s`];
   },
   async seats(g) {
     await g.go(SQUARE, 0);

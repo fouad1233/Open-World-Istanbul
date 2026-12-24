@@ -76,6 +76,7 @@ function helpers() {
       const p = qa.player, vehicles = qa.service('vehicles');
       if (p.vehicle) {
         vehicles.leave(p);
+        // The player notices in the next step; a teleport before that would take the car along.
       }
       for (const v of qa.cars) if (vehicles.all.has(v)) vehicles.despawn(v);
       qa.cars.length = 0;
@@ -174,6 +175,7 @@ export class Session {
       window.__hears ??= window.owi.events.on('player:damaged', ({ info }) => window.__hits.push(`${info.type} ${info.amount.toFixed(0)} by ${info.source?.def?.id ?? info.source?.kind ?? '?'}${info.source && info.source === qa.v ? ' (own)' : ''} at ${qa.player.mode} ${qa.round(window.owi.time.elapsed, 0)}`));
       qa.freeze();
       qa.clean();
+      await qa.run(0.1);
       s.tryGet('menus')?.close?.();
       if (window.owi.time.paused) window.owi.time.paused = false;
       env?.setTime(14);

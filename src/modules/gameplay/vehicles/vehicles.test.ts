@@ -235,7 +235,13 @@ describe('in the yard', () => {
     yard.vehicles.enter(npc, v, 'driver');
     expect(from).toBeUndefined();
     expect(yard.vehicles.enter(me, v, 'driver')).toBe(false);
+    // Whoever hears the event puts a pedestrian where the figure stands: beside the car, not on the seat.
+    const handle = { position: { x: 0, y: 0, z: 0 }, yaw: 0, play() {} };
+    let stands = 0;
+    Object.assign(npc, { handle });
+    yard.ctx.events.on('vehicle:left', () => (stands = Math.abs(handle.position.x)));
     expect(yard.vehicles.leave(npc)).not.toBeNull();
+    expect(stands).toBeGreaterThan(1.1);
     expect(yard.vehicles.enter(me, v, 'driver')).toBe(true);
     expect(from).toBe(npc);
   });
