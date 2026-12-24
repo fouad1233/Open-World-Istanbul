@@ -29,7 +29,7 @@ flowchart TB
 | | Who comes | Shots |
 | --- | --- | --- |
 | 1 | officers on foot, a patrol car that stays behind | none |
-| 2 | two cars that ram, a motorcycle | only at somebody with a gun in the hand |
+| 2 | two cars that ram now and then, a motorcycle | only at somebody with a gun in the hand |
 | 3 | three cars, road blocks with spikes | yes |
 | 4 | armoured trucks with the special unit, helicopter with searchlight | yes |
 | 5 | water cannon, more trucks, bridges closed | yes, from the air, too |

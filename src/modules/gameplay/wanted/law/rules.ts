@@ -23,6 +23,9 @@ export const AREA = [0, 80, 120, 170, 230, 290] as const;
 /** Seconds after the last glance before the police admit that they lost the player. */
 export const GRACE = 2.5;
 
+/** Until the first unit is there passers-by tell every few seconds where the player went, for half a minute. */
+export const TIP = 4, TIPS = 30;
+
 export type UnitKind = 'officer' | 'car' | 'bike' | 'armoured' | 'cannon' | 'block' | 'helicopter' | 'boat';
 export type Force = Partial<Record<UnitKind, number>>;
 

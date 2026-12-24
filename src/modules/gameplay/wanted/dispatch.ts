@@ -1,7 +1,7 @@
-import type { GameContext, Npc, Rng, Vec3 } from '@contracts';
+import type { GameContext, Npc, Rng, Vec3, Vehicle } from '@contracts';
 import '@contracts/ext/drivers.ts';
 import '@contracts/ext/npcs.ts';
-import { FLEET, FORCE, REFUEL, RESPONSE, type UnitKind } from './law/rules.ts';
+import { FLEET, FORCE, PACE, REFUEL, RESPONSE, type UnitKind } from './law/rules.ts';
 import { blockAhead, bridgeGate, laneTowards, openPlace } from './places.ts';
 import type { Scene, Unit } from './scene.ts';
 import { PoliceBoat } from './units/boat.ts';
@@ -26,6 +26,8 @@ export class Dispatch {
   #fuel = 0;
   #bridge = 0;
   #round = 0;
+  /** Wrecks and stolen patrol cars: nobody else clears them away. */
+  readonly #left: Vehicle[] = [];
 
   /** `changed`: somebody came or went. */
   constructor(ctx: GameContext, changed: () => void) {
@@ -48,9 +50,12 @@ export class Dispatch {
       unit?.update(dt, s);
       if (!unit?.done) continue;
       this.posts.splice(i, 1);
+      const { vehicle } = unit as { vehicle?: Vehicle };
+      if (vehicle && this.#ctx.services.tryGet('vehicles')?.all.has(vehicle)) this.#left.push(vehicle);
       if (kind === 'helicopter') this.#fuel = REFUEL;
       this.#gone();
     }
+    this.#tidy(s.player.position, 190);
     this.#fuel -= dt;
     const { level } = s.file;
     if (!level) return;
@@ -62,6 +67,15 @@ export class Dispatch {
     if (kind) this.send(kind, s);
   }
 
+  #tidy({ x, z }: { x: number; z: number }, away: number): void {
+    for (let i = this.#left.length - 1; i >= 0; i--) {
+      const v = this.#left[i]!, vehicles = this.#ctx.services.tryGet('vehicles');
+      if (vehicles?.all.has(v) && (Math.hypot(v.position.x - x, v.position.z - z) < away || this.#ctx.services.get('player').vehicle === v)) continue;
+      vehicles?.despawn(v);
+      this.#left.splice(i, 1);
+    }
+  }
+
   #missing(s: Scene): UnitKind | null {
     const { level } = s.file;
     if (s.afloat) {
@@ -69,7 +83,7 @@ export class Dispatch {
       return level >= 4 && this.#fuel <= 0 && !this.count('helicopter') ? 'helicopter' : null;
     }
     const force = Object.entries(FORCE[level]!) as Array<[UnitKind, number]>;
-    const open = force.filter(([kind, n]) => this.count(kind) < n && (kind !== 'helicopter' || this.#fuel <= 0) && (kind !== 'block' || (s.speed > 9 && s.file.phase === 'chase')) && (kind !== 'officer' || (!s.vehicle && this.count('officer') < FEET)));
+    const open = force.filter(([kind, n]) => this.count(kind) < n && (kind !== 'helicopter' || this.#fuel <= 0) && (kind !== 'block' || (s.speed > 9 && s.file.unseen < 14)) && (kind !== 'officer' || (!s.vehicle && this.count('officer') < FEET)));
     return open.length ? open[this.#round++ % open.length]![0] : null;
   }
 
@@ -97,7 +111,8 @@ export class Dispatch {
   async #raise(kind: UnitKind, s: Scene): Promise<Unit | null> {
     const { services } = this.#ctx, vehicles = services.tryGet('vehicles'), roads = services.tryGet('roads'), world = services.tryGet('world'), me = s.player.position, { level, last, phase } = s.file, rng = this.#rng;
     // They come to where the player was seen, not to where he really is.
-    const at = phase === 'chase' ? me : { x: last.x, y: me.y, z: last.z }, tags = ['police', 'mission', 'pursuit'], badge: Badge = kind === 'armoured' ? 'special' : 'street';
+    // A fast car is met further on.
+    const lead = s.vehicle ? 5 : 0, u = s.player.velocity, at = { x: (phase === 'chase' ? me.x : last.x) + u.x * lead, y: me.y, z: (phase === 'chase' ? me.z : last.z) + u.z * lead }, tags = ['police', 'mission', 'pursuit'], badge: Badge = kind === 'armoured' ? 'special' : 'street';
     if (kind === 'officer') {
       const known = this.#recruit(s);
       if (known) return known;
@@ -124,13 +139,13 @@ export class Dispatch {
         this.#bridge = 60;
         this.#ctx.events.emit('ui:subtitle', { speaker: 'Telsiz', text: { tr: 'Köprü trafiğe kapatıldı. Zaten yürümüyordu.', en: 'The bridge is closed to traffic. It was not moving anyway.' }, seconds: 4 });
       }
-      const u = s.player.velocity, spot = gate ?? blockAhead(roads, me, Math.atan2(-u.x, -u.z), Math.max(130, s.speed * 7));
+      const spot = gate ?? blockAhead(roads, me, Math.atan2(-u.x, -u.z), Math.max(130, s.speed * 7));
       return spot && RoadBlock.raise(this.#ctx, spot, level >= 4, rng, this.#hello);
     }
     const lane = laneTowards(roads, at, 110, 230, rng, this.#seen);
     if (!lane || !drivers) return null;
     const v = await vehicles.spawn(VEHICLE[kind]!, { position: [lane.position[0], lane.position[1] + 0.05, lane.position[2]], yaw: lane.yaw, mode: 'dynamic', tags });
-    return new PatrolCar(this.#ctx, v, drivers.drive(v, { to: [at.x, at.y, at.z], style: 'chase', topSpeed: 20 }, { archetype: 'police' }), badge, rng, this.#hello);
+    return new PatrolCar(this.#ctx, v, drivers.drive(v, { to: [at.x, at.y, at.z], style: 'chase', topSpeed: s.vehicle ? PACE[level]! : 20 }, { archetype: 'police' }), badge, rng, this.#hello);
   }
 
   /** An officer of the city who happens to stand near. */
@@ -166,6 +181,7 @@ export class Dispatch {
 
   dispose(): void {
     for (const u of [...this.units()]) u.dispose();
+    this.#tidy(this.#ctx.services.get('player').position, 0);
     this.posts.length = 0;
   }
 

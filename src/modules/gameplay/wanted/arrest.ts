@@ -65,6 +65,8 @@ export class Arrest {
           speaker: { tr: 'Polis memuru', en: 'Officer' }, text: { tr: 'Nihayet durdun. Karakola mı gidiyoruz, bir açıklaman mı var?', en: 'You have stopped at last. Off to the station, or do you have an explanation?' },
           options: [{ text: { tr: `Çay parası versem? (${bribe} ₺)`, en: `How about some tea money? (₺${bribe})` } }, { text: { tr: 'Tamam memur bey, gidelim', en: 'All right, officer, let us go' } }],
         });
+        // Somebody else has settled it meanwhile.
+        if (!s.file.level) return;
         if (pick === 0) {
           this.#tries++;
           if (economy.spend(bribe, 'fine') && this.#rng.chance(level === 1 ? 0.75 : 0.5)) {

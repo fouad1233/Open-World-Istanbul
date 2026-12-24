@@ -33,7 +33,7 @@ describe.skipIf(!existsSync(FILE))('chases on the real road net', () => {
       for (const plan of ['drives', 'drives and hides'] as const) {
         const all = chases(level, plan), free = all.filter((o) => o.result === 'escaped');
         row[plan] = `${Math.round(share(all, 'escaped') * 100)} % in ${mean(free.map((o) => o.seconds)).toFixed(0)} s, ${mean(all.map((o) => o.searches)).toFixed(1)} searches`;
-        least.push([`${level} stars, ${plan}`, share(all, 'escaped'), level < 4 ? 0.6 : level === 4 ? 0.3 : 0.1]);
+        least.push([`${level} stars, ${plan}`, share(all, 'escaped'), plan === 'drives' ? 0.6 : [0, 0.9, 0.9, 0.4, 0.15, 0.05][level]!]);
       }
       table[`${level} stars`] = row;
     }

@@ -136,6 +136,7 @@ export class Officer implements Unit {
     this.#lower();
     if (this.#home) return;
     this.#home = true;
+    (this.npc.tags as Set<string>).delete('fighter');
     if (!this.npc.alive) return;
     if (this.#rng.chance(0.4)) this.npc.say(this.#rng.pick(OVER), 3);
     this.npc.release();

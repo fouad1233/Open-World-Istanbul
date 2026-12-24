@@ -30,7 +30,11 @@ export class PatrolCar implements Unit {
   #shot = 2;
   #idle = 0;
   #there = false;
+  /** Runs into the suspect on purpose. */
+  #push = false;
+  #mood = 0;
   #home = false;
+  readonly #told = { x: 0, z: 0 };
   readonly #goal = { x: Infinity, z: Infinity };
 
   constructor(ctx: GameContext, vehicle: Vehicle, handle: DriverHandle, badge: Badge, rng: Rng, hello: (o: Officer) => void) {
@@ -81,8 +85,12 @@ export class PatrolCar implements Unit {
     }
     // At a standing car the doors open, too.
     if (s.speed < 1.5 && d < 16 && Math.abs(v.speed) < 3 && this.#inside) return this.#unload();
-    // One star: they stay behind and wait for the driver to see reason. From two on they push.
-    this.#order(`follow ${level > 1}`, { follow: s.vehicle!, style: level > 1 ? 'chase' : 'hurried', topSpeed: PACE[level]! });
+    // One star: they stay behind and wait for the driver to see reason. From two on they push now and then, from four on most of the time.
+    if ((this.#mood -= dt) < 0) {
+      this.#push = level > 1 && !this.#push;
+      this.#mood = this.#push ? 2 + level : this.#rng.range(11, 15) - level * 1.6;
+    }
+    this.#order(`follow ${this.#push}`, { follow: s.vehicle!, style: this.#push ? 'chase' : 'hurried', topSpeed: PACE[level]! });
     if (s.lethal && level >= 3 && this.sees && d < 38 && this.#inside && (this.#shot -= dt) < 0) this.#fire(s, d);
   }
 
@@ -131,16 +139,21 @@ export class PatrolCar implements Unit {
 
   /** Street by street through the area where the player was seen last. */
   #search(s: Scene): void {
+    const { last } = s.file;
+    // A new call from somewhere else.
+    if (this.#there && Math.hypot(last.x - this.#told.x, last.z - this.#told.z) > 45) this.#there = false;
     if (!this.#there) {
       // First to the place they were told. Nobody in a car: two get out and look on foot.
-      const { last } = s.file, d = Math.hypot(last.x - this.position.x, last.z - this.position.z);
-      if (d > 26 && this.#idle < 4) return this.#drive(last.x, s.player.position.y, last.z, 'chase', 18, 'told');
+      const d = Math.hypot(last.x - this.position.x, last.z - this.position.z);
+      if (d > 26 && this.#idle < 4) return this.#drive(last.x, s.player.position.y, last.z, 'chase', s.vehicle ? PACE[s.file.level]! : 18, 'told');
       if (Math.abs(this.vehicle.speed) > 2.5) return this.#brake();
       this.#there = true;
+      this.#told.x = last.x;
+      this.#told.z = last.z;
       if (!s.vehicle) this.#unload();
     }
     if (this.#task.startsWith('search') && this.#wait > 0 && this.#handle.state === 'driving') return;
-    const { last, radius } = s.file, roads = this.#ctx.services.tryGet('roads'), a = this.#rng.range(0, Math.PI * 2), r = radius * Math.sqrt(this.#rng.next()), x = last.x + Math.sin(a) * r, z = last.z + Math.cos(a) * r;
+    const { radius } = s.file, roads = this.#ctx.services.tryGet('roads'), a = this.#rng.range(0, Math.PI * 2), r = radius * Math.sqrt(this.#rng.next()), x = last.x + Math.sin(a) * r, z = last.z + Math.cos(a) * r;
     this.#wait = this.#rng.range(7, 13);
     const spot = roads?.nearest(x, z, { mode: 'car', maxDistance: 90 })?.point ?? ([x, this.position.y, z] as const);
     this.#drive(spot[0], spot[1], spot[2], 'hurried', 14, 'search');

@@ -63,16 +63,28 @@ describe.skipIf(!mapExists)('police in the real streets', () => {
 
   it('three stars: officers shoot, and it hurts; a wall protects; it can be survived for a while', async () => {
     harm = 0;
+    // Main thread of the two modules alone.
+    const cost = { wanted: 0, combat: 0 }, frames = city.kernel.context.time.frame;
+    for (const [name, service] of Object.entries({ wanted, combat }) as Array<['wanted' | 'combat', { update(dt: number): void }]>) {
+      const update = service.update.bind(service);
+      service.update = (dt) => {
+        const t = performance.now();
+        update(dt);
+        cost[name] += performance.now() - t;
+      };
+    }
     wanted.set(3);
     const first = await run(60, () => harm > 0), before = harm;
     await run(6);
     console.log(`first hit after ${first.toFixed(0)} s, ${(harm - before).toFixed(0)} health in 6 s from ${officers().length} officers; ${wanted.stats}`);
+    const n = city.kernel.context.time.frame - frames;
+    console.log(`per frame: wanted ${(cost.wanted / n).toFixed(3)} ms, combat ${(cost.combat / n).toFixed(3)} ms`);
     expect(harm).toBeGreaterThan(5);
     expect(harm - before).toBeLessThan(110);
   }, 120_000);
 
   it('officers who are shot at do not run away, and killing one is a grave thing', async () => {
-    const o = officers()[0]!, from = o.position, at: [number, number, number] = [from.x, from.y + 1.1, from.z], heat = wanted.file.heat;
+    const o = officers().find((p) => p.tags.has('fighter'))!, from = o.position, at: [number, number, number] = [from.x, from.y + 1.1, from.z], heat = wanted.file.heat;
     let killed = false;
     const off = city.kernel.context.events.on('combat:hit', (h) => (killed ||= h.killed && h.entity === o));
     combat.shoot!({ who: me, weapon: 'kirlangic', from: [from.x + 1.5, from.y + 1.1, from.z], at, spread: 0 });
@@ -96,6 +108,6 @@ describe.skipIf(!mapExists)('police in the real streets', () => {
     await run(4);
     console.log(`${((performance.now() - t) / 120).toFixed(2)} ms per frame, everything`);
     expect(wanted.phase).toBe('clean');
-    expect([...npcs.all].filter((p) => p.tags.has('fighter')).length).toBeLessThanOrEqual(1);
+    expect([...npcs.all].filter((p) => p.tags.has('fighter')).length).toBe(0);
   });
 });

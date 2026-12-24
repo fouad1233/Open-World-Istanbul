@@ -1,5 +1,5 @@
 import type { CrimeKind, PolicePhase } from '@contracts/ext/wanted.ts';
-import { AREA, CRIMES, ESCAPE, GRACE, STARS, starsFor } from './rules.ts';
+import { AREA, CRIMES, ESCAPE, GRACE, STARS, starsFor, TIP, TIPS } from './rules.ts';
 
 interface Spot { x: number; z: number }
 
@@ -15,6 +15,10 @@ export class Case {
   /** They know the clothes and the car. */
   known = true;
   #searched = 0;
+  /** Seconds until the next caller says where the player went. */
+  #tip = 0;
+  /** A unit has seen the player in this case: from then on they rely on their own eyes. */
+  #met = false;
 
   /** A crime has reached the police. At most two new stars at once: no single deed brings the whole army. */
   report(kind: CrimeKind, at: Spot, factor = 1): void {
@@ -51,12 +55,14 @@ export class Case {
     this.level = 0;
     this.#raise(n, at);
     this.sighted(at);
+    this.#met = false;
   }
 
   #close(): void {
     this.level = this.heat = this.unseen = this.#searched = 0;
     this.phase = 'clean';
     this.known = true;
+    this.#met = false;
   }
 
   sighted(at: Spot): void {
@@ -65,7 +71,7 @@ export class Case {
     this.last.z = at.z;
     this.unseen = this.#searched = 0;
     this.phase = 'chase';
-    this.known = true;
+    this.known = this.#met = true;
   }
 
   /** Other clothes, another car, another colour. Works only while nobody looks. */
@@ -84,6 +90,12 @@ export class Case {
     this.unseen += dt;
     if (this.unseen < GRACE) return false;
     this.phase = 'search';
+    // Nobody of the police is there yet, but the city has eyes and telephones.
+    if (!this.#met && !searchers && this.unseen < TIPS && (this.#tip -= dt) <= 0) {
+      this.#tip = TIP;
+      this.last.x = me.x;
+      this.last.z = me.z;
+    }
     const inside = Math.hypot(me.x - this.last.x, me.z - this.last.z) < this.radius;
     this.#searched += dt * (inside ? 0.8 : 1.5) * (this.known ? 1 : 2) * (hidden ? 1.4 : 1) * (searchers ? 1 : 0.4);
     if (this.#searched < ESCAPE[this.level]!) return false;
