@@ -171,7 +171,7 @@ function underground(b: ModelBuilderApi, f: readonly Frame[], o: TrackScene): vo
       if (!twin) face([on(e, -near * s, 3.9), on(e, (-near + 1.3) * s, top), on(e, -near * s, top)]);
       b.at({ x: e.at[0], y: e.at[1], z: e.at[2], ry: e.yaw }, (c) => {
         c.collideBox(w, top, 0.3, { x: s * (EDGE.hall + w / 2) });
-        c.sign('ÇIKIŞ ↑', 1.9, 0.44, { x: s * (EDGE.hall + w / 2), y: h + 2.5, z: k * 0.1, ry: k > 0 ? Math.PI : 0, background: '#1d4a33', color: '#c8ffd8', glow: 1 });
+        c.sign('ÇIKIŞ', 1.5, 0.44, { x: s * (EDGE.hall + w / 2), y: h + 2.5, z: k * 0.1, ry: k > 0 ? Math.PI : 0, background: '#1d4a33', color: '#c8ffd8', glow: 1 });
         c.mat('metal-painted', '#2b3034').box(1.7, 2.3, 0.08, { x: s * (EDGE.hall + w / 2), y: h, z: k * 0.04 });
       });
     }

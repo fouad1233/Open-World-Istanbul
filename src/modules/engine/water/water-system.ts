@@ -124,7 +124,9 @@ export class WaterSystem implements WaterService {
     u.cameraHeight.value = y;
     u.update(this.#time, wind.x, wind.z, this.#rain, bank);
     shared.horizon.update(x, z, globals.night.value);
-    const below = y < 3 && y > -80 && this.#isSea(x, z) && y < this.heightAt(x, z);
+    // In a tunnel under the sea the air is dry.
+    const { services } = this.#ctx, me = services.tryGet('player')?.body, dry = me !== undefined && services.tryGet('physics')?.isUnderground(me) === true;
+    const below = !dry && y < 3 && y > -80 && this.#isSea(x, z) && y < this.heightAt(x, z);
     u.under.value = below ? 1 : 0;
     this.#sea.update(ox, oz, y, camera.far);
     this.#wakes.follow(ox, oz);

@@ -1,21 +1,22 @@
-import type { GameContext, ModelBuilderApi, ModelInstance, Point3 } from '@contracts';
+import type { GameContext, ModelBuilderApi, ModelInstance, Point3, Vec3 } from '@contracts';
 import { buildModel } from '@kit/model/index.ts';
 import type { Vessel } from './vessel.ts';
 
 const FLOCK = 9;
 
-function gull(b: ModelBuilderApi): void {
+export function gull(b: ModelBuilderApi): void {
   b.mat('plaster', '#f3f2ee').loft([{ z: -0.24, w: 0.03, h: 0.03 }, { z: -0.17, w: 0.09, h: 0.09 }, { z: 0, w: 0.13, h: 0.12 }, { z: 0.2, w: 0.08, h: 0.05 }, { z: 0.32, w: 0.12, h: 0.012 }].map((s) => ({ z: s.z, outline: ring(s.w / 2, s.h / 2) })), { smooth: true, capStart: true, capEnd: true });
   b.mat('plastic', '#e0a326').box(0.018, 0.02, 0.07, { y: -0.015, z: -0.27 });
   for (const s of [1, -1]) b.node(`wing.${s > 0 ? 'r' : 'l'}`, [s * 0.05, 0.03, -0.02], (w) => {
-    const q = (x0: number, x1: number, a: number, c: number, tint: string): void => {
-      w.mat('plaster', tint);
-      const p = [[s * x0, 0, a], [s * x1, 0.02, a - 0.04 * s * s], [s * x1, 0.02, c], [s * x0, 0, 0.13]] as [number, number, number][];
-      w.quad(p[0]!, p[1]!, p[2]!, p[3]!).quad(p[3]!, p[2]!, p[1]!, p[0]!);
-    };
-    q(0, 0.34, -0.09, 0.1, '#b9c1c8');
-    q(0.34, 0.6, -0.12, 0.03, '#a9b2ba');
-    q(0.6, 0.7, -0.1, -0.03, '#25282c');
+    // Leading and trailing edge from the shoulder to the swept tip.
+    const edge = [[0, -0.09, 0.12, 0], [0.3, -0.15, 0.1, 0.05], [0.58, -0.1, 0.06, 0.03], [0.76, 0.02, 0.05, -0.01]] as const;
+    for (let i = 1; i < edge.length; i++) {
+      const [x0, a0, c0, y0] = edge[i - 1]!, [x1, a1, c1, y1] = edge[i]!;
+      w.mat('plaster', i < 3 ? '#b4bcc4' : '#25282c');
+      const top: Vec3[] = [[s * x0, y0, a0], [s * x0, y0, c0], [s * x1, y1, c1], [s * x1, y1, a1]], under = top.map(([x, y, z]): Vec3 => [x, y - 0.012, z]).reverse();
+      if (s < 0) (top.reverse(), under.reverse());
+      w.quad(top[0]!, top[1]!, top[2]!, top[3]!).mat('plaster', i < 3 ? '#f0efea' : '#3a3d42').quad(under[0]!, under[1]!, under[2]!, under[3]!);
+    }
   });
 }
 const ring = (w: number, h: number): Array<[number, number]> => Array.from({ length: 8 }, (_, i) => [Math.cos((i / 8) * Math.PI * 2) * w, Math.sin((i / 8) * Math.PI * 2) * h]);

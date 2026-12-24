@@ -189,6 +189,11 @@ export class Journey {
     return world.isWater(x, z) ? [] : [{ x, y: world.groundHeight(x, z), z }];
   }
 
+  /** Straight down to a platform, without a ticket. */
+  descend(s: Platform, player: PlayerService): Promise<void> {
+    return this.#down(s, player, true);
+  }
+
   async #down(s: Platform, player: PlayerService, free: boolean): Promise<void> {
     const { services, events } = this.#ctx;
     if (this.#busy) return;

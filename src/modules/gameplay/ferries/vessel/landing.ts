@@ -51,7 +51,7 @@ export function land(ctx: GameContext, vessel: Vessel): Unsubscribe {
 
 interface Plan { side: number; bow: boolean; along: number; edge: number; gate: number; deck: number; plank: number; pitch: number; width: number; ropes: Array<[Vec3, Vec3]> }
 
-function drawLanding(b: ModelBuilderApi, o: Plan): void {
+export function drawLanding(b: ModelBuilderApi, o: Plan): void {
   const place = o.bow ? { x: 0, y: o.deck + 0.05, z: o.along * o.edge, ry: o.along > 0 ? Math.PI : 0 } : { x: o.side * o.edge, y: o.deck + 0.05, z: o.gate, ry: (-o.side * Math.PI) / 2 };
   b.at(place, (g) => g.at({ rx: o.pitch }, (p) => {
     const l = o.plank;

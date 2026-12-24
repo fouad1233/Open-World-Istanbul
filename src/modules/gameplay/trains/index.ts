@@ -20,8 +20,9 @@ let wait = 0, cost = 0;
 /** Share of the usual crowd: full in the rush hours, nearly empty at night. */
 const busy = (hour: number): number => (hour < 5.5 ? 0.15 : hour < 7 ? 0.6 : hour < 10 ? 1.2 : hour < 16 ? 0.8 : hour < 20 ? 1.3 : 0.6);
 
-/** For tests. */
+/** For tests and pictures. */
 export const fleetOf = (): Fleet => fleet;
+export const journeyOf = (): Journey => journey;
 
 export default {
   init(context) {

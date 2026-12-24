@@ -5,6 +5,6 @@
   "summary": "The Bosphorus, the Golden Horn, the Marmara and all ponds: waves, reflections, foam, wakes, currents and the view from below.",
   "provides": ["water"],
   "requires": ["render"],
-  "optional": ["world", "environment", "jobs"],
+  "optional": ["world", "environment", "jobs", "player", "physics"],
   "order": 40
 }
