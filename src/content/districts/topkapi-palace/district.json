@@ -874,33 +874,30 @@
    "headingDeg": 225.8,
    "height": 14.6,
    "radius": 10,
-   "y": 22.5,
-   "terrain": [
-    {
-     "shape": {
-      "polygon": [
-       [
-        41.01073,
-        28.9785
-       ],
-       [
-        41.010646,
-        28.978608
-       ],
-       [
-        41.010746,
-        28.978744
-       ],
-       [
-        41.01083,
-        28.978636
-       ]
-      ]
-     },
-     "y": 22.5,
-     "blend": 4
-    }
-   ],
+   "y": 22.2,
+   "clear": {
+    "polygon": [
+     [
+      41.010688,
+      28.978487
+     ],
+     [
+      41.010637,
+      28.978553
+     ],
+     [
+      41.01085,
+      28.978843
+     ],
+     [
+      41.010902,
+      28.978776
+     ]
+    ],
+    "what": [
+     "trees"
+    ]
+   },
    "about": {
     "tr": "Tramvaydan inen herkes bu kapıdan girer. İçerisi hep iki derece serindir.",
     "en": "Everybody who gets off the tram comes in through this gate. It is always two degrees cooler inside."
