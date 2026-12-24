@@ -33,9 +33,9 @@ const module: GameModule = {
     for (const [name, service] of Object.entries({ world, player, environment, camera, wanted, economy })) ctx.services.provide(name as keyof ServiceMap, service as never);
   },
 };
-const fake: ModuleSource = { manifest: { id: 'fakes', layer: 'engine', title: { tr: 'Sahte', en: 'Fake' }, summary: '', order: 0 }, load: () => Promise.resolve({ default: module }) };
+const fake: ModuleSource = { manifest: { id: 'fakes', layer: 'engine', title: { tr: 'Sahte', en: 'Fake' }, summary: '', order: 0, provides: ['world', 'player', 'environment', 'camera', 'wanted', 'economy'] }, load: () => Promise.resolve({ default: module }) };
 const mine = ['input', 'ui', 'hud', 'menus', 'loading', 'map'], params = new URLSearchParams('play&shot');
-const kernel = new Kernel([fake, ...Object.entries(manifests).filter(([, m]) => mine.includes(m.id)).map(([path, manifest]) => ({ manifest: manifest.id === 'map' ? { ...manifest, requires: ['ui'] } : manifest, load: code[path.replace('manifest.json', 'index.ts')] as ModuleSource['load'] }))], { params });
+const kernel = new Kernel([fake, ...Object.entries(manifests).filter(([, m]) => mine.includes(m.id)).map(([path, manifest]) => ({ manifest, load: code[path.replace('manifest.json', 'index.ts')] as ModuleSource['load'] }))], { params });
 await kernel.boot();
 kernel.run();
 const { services, settings } = kernel, wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
