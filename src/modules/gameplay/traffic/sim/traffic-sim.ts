@@ -54,7 +54,7 @@ export class TrafficSim implements Crowd {
     const arc = this.net.arc(id), u = exact ?? this.net.laneAt(arc, lane);
     const a: Agent = {
       id: this.#serial++, body, temper, arc, lane, s, u, v, a: 0, turn: null, p: 0, drift: 0, plan: [], routed: false, goal: null, arrived: false, claims: [], dodge: null, halt: null, reason: 'free',
-      still: 0, stuck: 0, calm: false, waited: 0, aside: 0, panic: 0, think: 0, light: 'none', honkAt: 0, honkUntil: 0, obstacle: null, fx: 0, fz: 0, rx: 0, rz: 0, y: 0, yaw: 0, top,
+      still: 0, stuck: 0, calm: false, waited: 0, aside: 0, panic: 0, think: 0, light: 'none', ran: -1, honkAt: 0, honkUntil: 0, obstacle: null, fx: 0, fz: 0, rx: 0, rz: 0, y: 0, yaw: 0, top,
     };
     this.agents.add(a);
     this.#enter(a, arc);
@@ -230,8 +230,13 @@ export class TrafficSim implements Crowd {
     if (stop < -1.2) return false;
     const brake = (a.v * a.v) / (2 * Math.max(stop, 0.1));
     if (signal.light === 'yellow' && brake > a.temper.brake * (1.1 - a.temper.rude * 0.4)) return false;
-    if (signal.light === 'red' && (brake > 7.5 || a.panic > 0 || (a.temper.outlaw && a.waited + a.still > 1.5))) {
-      if (stop < a.v * 0.02 + 0.05) this.tally.red++;
+    // Whoever has decided to run it does not stop on the line again.
+    if (a.ran === arc.id) return false;
+    if (signal.light === 'red' && (brake > 7.5 || a.panic > 0 || (a.temper.outlaw && stop < 3 && a.waited + a.still > 1.5))) {
+      if (stop >= 0 && stop < 3) {
+        a.ran = arc.id;
+        this.tally.red++;
+      }
       return false;
     }
     heed(Math.max(0.05, stop + a.temper.space - 0.5), 0, 'light');
@@ -347,6 +352,7 @@ export class TrafficSim implements Crowd {
     a.dodge = null;
     a.waited = 0;
     a.light = 'none';
+    a.ran = -1;
     this.#enter(a, arc);
     planAhead(this.net, a, this.#rng);
   }

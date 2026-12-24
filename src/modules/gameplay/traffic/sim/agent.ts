@@ -91,6 +91,8 @@ export interface Agent {
   think: number;
   /** Light of the last step, to notice green. */
   light: 'green' | 'yellow' | 'red' | 'none';
+  /** Road at whose end it runs the red light; -1 = none. */
+  ran: number;
   /** When to press the horn, and until when it sounds (sim time). */
   honkAt: number;
   honkUntil: number;
