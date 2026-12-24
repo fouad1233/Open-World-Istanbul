@@ -4,13 +4,13 @@ import { quayWall } from '@kit/waterfront/index.ts';
 /**
  * Stone quay of Eminönü on both sides of the Galata Bridge: a vertical wall with a coping, where the map only has a slope.
  * Origin: pavement behind the fish boats, y = 0 is the walking level, 1.1 m above the sea; +X east, +Z south, not turned.
- * The lines follow the pavement of the map one metre further out. They run from east to west: the sea lies to the right of the way, as the kit wants it.
+ * The lines follow the pavement of the map two metres further out. They run from east to west: the sea lies to the right of the way, as the kit wants it.
  */
 const EDGES: ReadonlyArray<readonly Vec2[]> = [
-  [[40.3, 5.6], [35.6, 2.5], [13.2, 3.6], [-46.7, -35.1], [-46.7, -42.9], [-80.8, -61.9], [-89.7, -63.1], [-111.3, -104.8]],
-  [[200, 24.5], [170.7, 8.5], [169.3, 0.6], [149.3, 4], [149.3, 12.6], [88.7, 23.3], [77.8, 24.6]],
+  [[40.9, 4.8], [35.9, 1.5], [13.5, 2.6], [-45.7, -35.6], [-45.7, -43.5], [-80.5, -62.9], [-89.1, -64], [-110.4, -105.3]],
+  [[200.5, 23.6], [171.6, 7.9], [170.1, -0.6], [148.3, 3.2], [148.3, 11.8], [88.6, 22.3], [77.7, 23.6]],
 ];
-const WIDTH = 3.6;
+const WIDTH = 4.4;
 /** Paving where the hut of the map stood. */
 const HUT: readonly Vec2[] = [[-5.6, 3.2], [2.4, 8], [6.6, 1.4], [-1.4, -3.2]];
 

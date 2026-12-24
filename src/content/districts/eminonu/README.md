@@ -23,7 +23,7 @@ flowchart LR
 - New Mosque: dome 17.5 m wide and 36 m high, minarets of 52 m with three balconies (TDV İslâm Ansiklopedisi, preset of the Ottoman kit); proportions compared with photographs on Wikimedia Commons.
 - Rüstem Paşa Mosque: dome 15.2 m wide, 22.8 m high, eight piers, half domes in the diagonals, terrace over shops (encyclopaedias).
 - Spice Bazaar: L-shaped, six gates, about 88 shops, 1664. Heights of vault, heads and shops are estimates.
-- Quay: line of the pavement in the map, one metre further out, 1.1 m above the sea; the ground in front of it is lowered so that no slope shows.
+- Quay: line of the pavement in the map, two metres further out, 1.1 m above the sea; the ground in front of it is lowered so that no slope shows.
 - Tomb, pavilion, museum: plan from the map, heights and rhythm of the windows estimated. The photograph service was limited, so these three were made from memory.
 
 ## Known gaps
