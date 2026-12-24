@@ -89,7 +89,7 @@ function paintCup(f: ActivityFrame, seed: number, chapter: number, line: number 
   g.globalAlpha = Math.min(1, k);
   f.plate(x - w / 2, y - 92, w, 184, 'rgb(12 18 25 / .84)', 14);
   f.text(CHAPTERS[chapter]!.title, x, y - 62, { size: 16, color: '#ec6aa8', weight: 700 });
-  f.text(lineOf(line), x, y + 6, { size: wide ? 25 : 20, weight: 620, max: w - 44 });
+  f.text(lineOf(line), x, y + 6, { size: Math.max(16, Math.min(25, w / 17)), weight: 620, max: w - 44 });
   for (let i = 0; i < 5; i++) f.plate(x - 42 + i * 18, y + 74, 10, 4, i <= chapter ? '#f3d06b' : 'rgb(247 241 230 / .2)', 2);
   g.globalAlpha = 1;
 }

@@ -59,9 +59,9 @@ export class Judge {
 
 /** Left edge and width of the four lanes on the picture. */
 export function laneBox(f: ActivityFrame): { x: number; y: number; w: number; h: number; lane: number } {
-  const lane = Math.min(92, f.free.w / 4.4), w = lane * 4;
+  const lane = Math.min(92, f.free.w / 4.4, f.free.h / 5), w = lane * 4;
   // Beside the scene on wide screens, in the middle on phones.
-  const x = f.w > f.h * 1.2 ? f.w - w - f.w * 0.06 : (f.w - w) / 2;
+  const x = f.w > f.h * 1.2 ? f.free.x + f.free.w - w - f.w * 0.03 : (f.w - w) / 2;
   return { x, y: f.free.y, w, h: f.free.h, lane };
 }
 

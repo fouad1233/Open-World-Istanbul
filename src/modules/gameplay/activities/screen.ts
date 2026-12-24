@@ -130,8 +130,10 @@ export class PageScreen implements Screen {
     pen.g.clearRect(0, 0, w, h);
     this.#blank = !draw;
     if (!draw) return;
-    const top = this.#head.offsetTop + this.#head.offsetHeight + 10, bottom = this.#foot.offsetTop - 10, side = Math.min(28, w * 0.03);
-    Object.assign(pen.free, { x: side, y: top, w: w - 2 * side, h: Math.max(80, bottom - top) });
+    const head = this.#head, foot = this.#foot, side = Math.min(28, w * 0.03);
+    // Title and buttons stand beside the picture on low screens, see the end of screen.css.
+    if (h <= 480 && w >= h * 1.5) Object.assign(pen.free, { x: head.offsetLeft + head.offsetWidth + 10, y: 10, w: foot.offsetLeft - head.offsetLeft - head.offsetWidth - 20, h: h - 20 });
+    else Object.assign(pen.free, { x: side, y: head.offsetTop + head.offsetHeight + 10, w: w - 2 * side, h: Math.max(80, foot.offsetTop - head.offsetTop - head.offsetHeight - 20) });
     pen.t += dt;
     pen.dt = dt;
     draw(pen);

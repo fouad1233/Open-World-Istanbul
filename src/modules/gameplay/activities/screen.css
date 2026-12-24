@@ -28,3 +28,11 @@
 /* A finger needs no key caps. */
 #ui[data-device='touch'] .act-button .ui-key { display: none; }
 @media (max-width: 560px) { .act-hint { font-size: .86em; } .act-toast { font-size: 1.5em; } }
+/* A phone on its side is low: title to the left, buttons to the right, the whole height for the picture. */
+@media (max-height: 480px) and (min-aspect-ratio: 3 / 2) {
+  .act .act-head { left: max(.7em, env(safe-area-inset-left)); transform: none; width: 21vw; max-width: none; padding: .5em .7em; }
+  .act .act-foot { left: auto; right: max(.7em, env(safe-area-inset-right)); transform: none; width: 16vw; }
+  .act .act-row { flex-direction: column; width: 100%; }
+  .act .act-button { min-width: 0; width: 100%; }
+  .act .act-words { position: fixed; bottom: .7em; left: 23vw; right: 18vw; max-width: none; }
+}
