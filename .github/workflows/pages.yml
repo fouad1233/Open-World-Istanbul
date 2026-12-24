@@ -1,9 +1,15 @@
 name: pages
 
-# Publishes the game when somebody starts it: gh api -X POST repos/<owner>/<repo>/actions/workflows/pages.yml/dispatches -f ref=<default branch>
+# Publishes the game when somebody starts it, exactly the commit that passed `npm run play` on a finished build:
+# gh api -X POST repos/<owner>/<repo>/actions/workflows/pages.yml/dispatches -f ref=<default branch> -f "inputs[commit]=<sha>"
 # GitHub lets only the default branch of the repository deploy (Settings > Environments > github-pages).
 on:
   workflow_dispatch:
+    inputs:
+      commit:
+        description: Commit to publish; empty = the newest one of the branch
+        type: string
+        required: false
 
 concurrency:
   group: pages
@@ -23,6 +29,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit || github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22

@@ -155,7 +155,7 @@ const STEPS = {
       const all = window.owi.services.get('cheats').all;
       return (all.find((c) => /money|para/i.test(`${c.id} ${c.category ?? ''}`)) ?? all[0])?.code;
     });
-    const money = () => game(() => window.owi.services.tryGet('economy')?.cash ?? null);
+    const money = () => game(() => window.owi.services.tryGet('economy')?.money ?? null);
     const before = await money();
     for (const letter of code) await tab.keyboard.press(`Key${letter}`, { delay: 30 });
     const used = await until(() => !!window.__cheat, null, 30);
