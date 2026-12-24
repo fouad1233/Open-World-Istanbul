@@ -14,6 +14,7 @@ npm run -s shot -- game --at 41.0054,28.9768 --heading 20 --height 1.7 --time 18
 npm run -s shot -- game --at 41.0054,28.9768 --draft            # small, low quality, three times faster: for work in progress
 npm run -s shot -- game --tour views.txt --draft -o shots/walk.png        # several places in one session, start-up counts once; one view per line:
 #   square  at=41.0054,28.9768 heading=20 height=1.7 time=18              saved as shots/walk-square.png
+npm run -s shot -- game --vehicles taxi,city-bus --at 41.00655,28.97560 --heading 110      # these vehicles side by side, boats on the nearest water
 npm run -s shot -- game --eval "owi.services.get('player').health"
 npm run -s typecheck -- src/modules/engine/sky
 npm run -s check -- src/modules/engine/sky

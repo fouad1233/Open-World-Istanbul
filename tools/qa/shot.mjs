@@ -4,6 +4,7 @@
  *
  *   npm run -s shot -- model src/content/vehicles/x/index.ts [--views front-right,right,back] [--lod 1] [--night] [-o out.png]
  *   npm run -s shot -- game --at 41.0256,28.9741 [--heading 90] [--pitch -5] [--height 2] [--time 18.5] [-o out.png]
+ *   npm run -s shot -- game --vehicles taxi,city-bus --at 41.00655,28.97560 --heading 110      these vehicles side by side in the city
  *   npm run -s shot -- page dev/other.html [-o out.png]
  *
  * Several places in one session (start-up counts once): --tour <file>, one view per line:
@@ -33,13 +34,13 @@ const { values: o, positionals } = parseArgs({
     paint: { type: 'string' }, livery: { type: 'string' }, nodes: { type: 'string' }, zoom: { type: 'string' }, focus: { type: 'string' }, nohuman: { type: 'boolean' },
     at: { type: 'string' }, heading: { type: 'string' }, pitch: { type: 'string' }, height: { type: 'string' }, time: { type: 'string' }, weather: { type: 'string' },
     only: { type: 'string' }, disable: { type: 'string' }, query: { type: 'string' }, webgl: { type: 'boolean' }, timeout: { type: 'string', default: '180' }, eval: { type: 'string' }, quiet: { type: 'boolean' },
-    draft: { type: 'boolean' }, tour: { type: 'string' }, help: { type: 'boolean', short: 'h' },
+    draft: { type: 'boolean' }, tour: { type: 'string' }, vehicles: { type: 'string' }, help: { type: 'boolean', short: 'h' },
   },
 });
 const [mode, target] = positionals;
 if (o.help || !['model', 'game', 'page'].includes(mode)) {
   console.log('npm run -s shot -- model <file.ts> [--views front,back,right,left,top,bottom,front-right,front-left,back-right,back-left,eye-front,eye-side] [--lod 0|1|2] [--night] [--export name] [--zoom 2] [--focus x,y,z] [--nodes door:0:1:0] [-o out.png]\n'
-    + 'npm run -s shot -- game --at <lat,lon> [--heading deg] [--pitch deg] [--height m] [--time h] [--weather id] [--only a,b] [--disable a,b] [--tour views.txt] [--eval js] [-o out.png]\n'
+    + 'npm run -s shot -- game --at <lat,lon> [--heading deg] [--pitch deg] [--height m] [--time h] [--weather id] [--vehicles taxi,ufo] [--only a,b] [--disable a,b] [--tour views.txt] [--eval js] [-o out.png]\n'
     + 'npm run -s shot -- page <path> [-o out.png]\nCommon: --draft (small and fast, for work in progress) --size 1280x720 --timeout 180 --webgl --wait <name of a run that was not ready>');
   process.exit(o.help ? 0 : 1);
 }
@@ -54,7 +55,7 @@ if (mode === 'model') {
   copy('views', 'lod', 'night', 'export', 'seed', 'paint', 'livery', 'nodes', 'zoom', 'focus', 'nohuman', 'webgl');
   page = 'dev/viewer.html';
 } else if (mode === 'game') {
-  copy('at', 'heading', 'pitch', 'height', 'time', 'weather', 'only', 'disable', 'webgl');
+  copy('at', 'heading', 'pitch', 'height', 'time', 'weather', 'only', 'disable', 'webgl', 'vehicles');
   page = 'index.html';
 } else {
   copy('webgl');
