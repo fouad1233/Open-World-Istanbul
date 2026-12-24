@@ -75,21 +75,21 @@ function house(b: ModelBuilderApi): void {
   const w = EAST - HALF, d = HALF - NORTH, h = 3.5, white = '#f2eee5', x = (EAST + HALF) / 2, z = (HALF + NORTH) / 2;
   const win = (at: number): OpeningSpec => ({ x: at, y: 1, w: 0.95, h: 1.45, window: { panes: [2, 3], frame: 'wood-light', surround: b.detail ? 0.08 : 0, shutters: b.detail ? 2.7 : 0, shutter: 'wood-light' } });
   b.at(x, QUAY, z, () => {
-    if (b.lod === 2) b.mat('stucco-white', white).box(w, h, d);
+    if (b.lod === 2) b.mat('plaster', white).box(w, h, d);
     else {
-      const o = { mat: 'stucco-white', color: white, t: 0.3 };
+      const o = { mat: 'plaster', color: white, t: 0.3 };
       b.at({ x: w / 2, ry: -Math.PI / 2 }, () => hallWall(b, d, h, [2, 4, 6].flatMap((s) => [win(s), win(d - s)]).concat({ x: d / 2, y: 0, w: 1.7, h: 2.5 }), o));
       b.at({ z: -d / 2 }, () => hallWall(b, w, h, [win(w / 2)], o));
       b.at({ z: d / 2, ry: Math.PI }, () => hallWall(b, w, h, [], o));
       b.mat('wood-deck', '#a98a63').box(w - 0.2, 0.04, d - 0.2);
-      for (const s of [1, -1]) b.mat('stucco-white', white).at({ z: s * (d / 2 - 0.02), y: h, ry: s > 0 ? Math.PI : 0 }, () => void b.polygon([[-w / 2, 0, 0], [0, 1.75, 0], [w / 2, 0, 0]]));
+      for (const s of [1, -1]) b.mat('plaster', white).at({ z: s * (d / 2 - 0.02), y: h, ry: s > 0 ? Math.PI : 0 }, () => void b.polygon([[-w / 2, 0, 0], [0, 1.75, 0], [w / 2, 0, 0]]));
     }
     b.mat('roof-tile', '#c8674a').roof('gable', d, w, 1.75, { y: h, ry: Math.PI / 2, overhang: 0.45 });
     if (b.lod === 2) return;
     // Porch on four posts with its own little gable.
     b.at(w / 2 + 1.1, 0, 0, () => {
       b.mat('roof-tile', '#c8674a').at({ x: -0.6 }, () => void b.roof('gable', 3.6, 3, 1, { y: 2.85, overhang: 0.25 }));
-      b.mat('stucco-white', '#f7f4ec');
+      b.mat('plaster', '#f7f4ec');
       for (const s of [1, -1]) b.box(0.26, 2.85, 0.26, { x: 0.85, z: s * 1.25 }).box(0.12, 0.3, 2.6, { x: 0.85, y: 2.6 });
       b.mat('marble').box(2.4, 0.12, 3).anchor('door.main', [2, 0, 0], -Math.PI / 2);
       if (b.detail) b.sign('KIZ KULESİ', 1.9, 0.34, { x: 1.0, y: 2.6, ry: -Math.PI / 2, background: '#f7f4ec', color: '#5a3b20', font: 'serif', glow: 0.5 });

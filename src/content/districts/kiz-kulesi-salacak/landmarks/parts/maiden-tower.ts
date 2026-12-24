@@ -67,16 +67,16 @@ function stairs(b: ModelBuilderApi): void {
 function balcony(b: ModelBuilderApi): void {
   const r = 5.5, y = DECK - 0.32, c = r * Math.SQRT1_2;
   const hole: Vec2[] = [[INNER, 0.1], [INNER, INNER], [-VOID, INNER], [-VOID, VOID], [VOID, VOID], [VOID, 0.1]];
-  const slab = (): void => void b.mat('stucco-white', '#f1ede3').extrude(octagon(r), 0.32, { y, holes: b.detail ? [hole] : [] });
+  const slab = (): void => void b.mat('plaster', '#f1ede3').extrude(octagon(r), 0.32, { y, holes: b.detail ? [hole] : [] });
   if (b.detail) b.solid(slab);
   else slab();
-  b.mat('stucco-white', '#ece7dc');
+  b.mat('plaster', '#ece7dc');
   for (let k = 0; k < 4; k++) b.at({ ry: (k * Math.PI) / 2 }, () => {
     const a: Vec3 = [-c, y, -c], v: Vec3 = [0, y, -r], e: Vec3 = [c, y, -c], foot: Vec3 = [0, y - 2.5, -HALF - 0.02];
     b.mesh([...a, ...v, ...foot, ...v, ...e, ...foot], [0, 1, 2, 3, 4, 5]);
   });
   if (b.lod === 2) return;
-  b.mat('stucco-white', '#f4f0e7').sweep([[-0.1, 0], [0.1, 0], [0.16, 0.12], [0.16, 0.22], [-0.1, 0.22]], at(octagon(r), DECK - 0.22), { closed: true });
+  b.mat('plaster', '#f4f0e7').sweep([[-0.1, 0], [0.1, 0], [0.16, 0.12], [0.16, 0.22], [-0.1, 0.22]], at(octagon(r), DECK - 0.22), { closed: true });
   b.mat('metal-painted', '#5d5f5e').balustrade(at(octagon(r - 0.12), DECK), { style: b.detail ? 'lattice' : 'bars', h: 1.1, post: 2.1, closed: true, lattice: { pattern: 'diamond', step: 0.24 } });
   // The railing stops people: one box per side.
   b.ring(8, 0, () => void b.collideBox(4.2, 1.15, 0.12, { z: -(r - 0.12) * Math.cos(Math.PI / 8), y: DECK }), { start: Math.PI / 8 });
@@ -86,14 +86,14 @@ function balcony(b: ModelBuilderApi): void {
 function cabin(b: ModelBuilderApi): void {
   const apothem = CABIN * Math.cos(Math.PI / 8), side = 2 * CABIN * Math.sin(Math.PI / 8), walls = '#f3efe6';
   b.at(0, DECK, 0, () => {
-    if (b.lod === 2) b.mat('stucco-white', walls).ring(1, 0, () => void b.extrude(octagon(CABIN), CABIN_H));
+    if (b.lod === 2) b.mat('plaster', walls).ring(1, 0, () => void b.extrude(octagon(CABIN), CABIN_H));
     else b.ring(8, apothem, (_, i) => {
       // Sides 1, 3, 5, 7 have doors to the balcony, one of them stands open.
-      hallWall(b, side + 0.02, CABIN_H, [i === 3 ? { x: side / 2, y: 0, w: 1.15, h: 2.75 } : { x: side / 2, y: 0.45, w: 1.35, h: 2.3, window: { panes: [2, 3], frame: 'wood-light', surround: b.detail ? 0.1 : 0 } }], { mat: 'stucco-white', color: walls, insideColor: '#e9dfca', t: 0.28 });
+      hallWall(b, side + 0.02, CABIN_H, [i === 3 ? { x: side / 2, y: 0, w: 1.15, h: 2.75 } : { x: side / 2, y: 0.45, w: 1.35, h: 2.3, window: { panes: [2, 3], frame: 'wood-light', surround: b.detail ? 0.1 : 0 } }], { mat: 'plaster', color: walls, insideColor: '#e9dfca', t: 0.28 });
     }, { start: Math.PI / 8 });
     if (b.lod === 2) return;
     // Pilasters on the corners, cornice.
-    b.mat('stucco-white', '#fbf8f0').ring(8, CABIN - 0.02, () => void b.box(0.5, CABIN_H - 0.3, 0.22).box(0.62, 0.22, 0.32).box(0.62, 0.22, 0.32, { y: CABIN_H - 0.62 }));
+    b.mat('plaster', '#fbf8f0').ring(8, CABIN - 0.02, () => void b.box(0.5, CABIN_H - 0.3, 0.22).box(0.62, 0.22, 0.32).box(0.62, 0.22, 0.32, { y: CABIN_H - 0.62 }));
     b.sweep([[-0.3, 0], [0.12, 0], [0.16, 0.16], [0.34, 0.3], [0.38, 0.42], [-0.3, 0.42]], at(octagon(CABIN), CABIN_H - 0.4), { closed: true });
     if (!b.detail) return;
     b.mat('wood-light', '#b98f5e').polygon([...octagon(CABIN - 0.1)].reverse().map(([x, z]): Vec3 => [x, CABIN_H - 0.02, z]));

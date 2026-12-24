@@ -14,6 +14,7 @@ export default {
     // Upper tiers climb to the lawn along the road.
     b.mat('limestone', '#d3ccbd');
     for (let i = 0; i < TIERS; i++) b.box(W, (i + 1) * TIER + 1, RUN, { y: -1, z: BACK + (i + 0.5) * RUN, bevel: b.detail ? 0.025 : 0 }).collideBox(W, (i + 1) * TIER + 1, RUN, { y: -1, z: BACK + (i + 0.5) * RUN });
+    b.box(W, 1.4, 2.6, { y: TIERS * TIER - 1.4, z: BACK + TIERS * RUN + 1.3 }).collideBox(W, 1.4, 2.6, { y: TIERS * TIER - 1.4, z: BACK + TIERS * RUN + 1.3 });   // walk behind the last row
     b.box(0.5, TIERS * TIER + 1.2, TIERS * RUN + 0.2, { x: W / 2 + 0.25, y: -1, z: BACK + 2 * RUN }).box(0.5, TIERS * TIER + 1.2, TIERS * RUN + 0.2, { x: -W / 2 - 0.25, y: -1, z: BACK + 2 * RUN });
     b.at(-W / 2 - 4.2, 0, 3.6, () => {
       teaKiosk(b, { name: 'SALACAK ÇAYI', color: '#2f6670' });
