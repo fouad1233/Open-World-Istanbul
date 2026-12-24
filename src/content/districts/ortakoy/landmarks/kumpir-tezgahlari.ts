@@ -3,7 +3,7 @@ import { drawProp } from '@kit/props/index.ts';
 import { awning } from '@kit/props/market/index.ts';
 
 /**
- * The row of baked-potato and waffle stalls beside the mosque park. Origin: middle of the row on the pavement, -Z looks to the customers (east).
+ * The row of baked-potato and waffle stalls beside the mosque park. Origin: middle of the row on the pavement, -Z looks to the customers (west, into the lane).
  * Free composition after the real lane: narrow booths, a wall of coloured toppings, names in lights. All names are invented.
  */
 const STEP = 3, DEPTH = 2.2;
@@ -57,15 +57,20 @@ export default {
     b.mat('concrete', '#a9a49a').box(n * STEP + 0.3, 0.5, DEPTH + 0.4, { y: -0.45, skip: 'b' });
     for (const sweet of [false, true]) b.instances(NAMES.flatMap((_, i) => ((i % 2 === 1) === sweet ? [{ x: x(i), y: 0.05, z: 0 }] : [])), (c) => booth(c, sweet));
     b.collideBox(n * STEP, 2.8, DEPTH);
+    // The two ends of the row say what is sold here.
+    for (const side of [-1, 1]) b.sign('KUMPİR · WAFFLE', DEPTH - 0.2, 0.55, { x: side * (n * STEP / 2 + 0.02), y: 2.1, ry: side * -Math.PI / 2, background: '#b3202a', color: '#fff4d8', glow: 0.3 });
     NAMES.forEach((name, i) => b.at(x(i), 0.05, f, () => {
       const [ground, letters] = SIGNS[i]!;
       if (b.lod === 2) return void b.mat('metal-painted', ground).box(STEP - 0.14, 0.62, 0.12, { y: 2.78, z: 0.06 }).box(STEP - 0.2, 0.3, 1.1, { y: 2.3, z: -0.5 });
+      // The backs look into the park: a band in the stall's colour and its name once more.
+      b.mat('metal-painted', ground).box(STEP - 0.14, 0.62, 0.05, { y: 1.95, z: DEPTH + 0.02 });
+      if (b.detail) b.sign(name, STEP - 0.5, 0.42, { y: 2.05, z: DEPTH + 0.06, ry: Math.PI, background: ground, color: letters, glow: 0.4 });
       b.at(0, 0, 0.05, () => awning(b, { kind: i % 3 ? 'straight' : 'striped', w: STEP - 0.2, d: 1.15, y: 2.2, top: 2.62, color: ground }));
       b.mat('metal-painted', ground).box(STEP - 0.14, 0.62, 0.12, { y: 2.78, z: 0.06 });
-      b.sign(name, STEP - 0.3, 0.5, { y: 2.84, z: -0.01, background: ground, color: letters, glow: 0.7 });
+      b.sign(name, STEP - 0.3, 0.5, { y: 2.84, z: -0.01, background: ground, color: letters, glow: 0.35 });
       if (!b.detail) return;
       drawProp(b, 'kumpir', { x: -1.2, y: 0.9, z: 0.72, s: 1.2 });
-      if (i % 2 === 0) b.light([0, 2.35, -0.5], { color: i % 4 ? '#ffd9a8' : '#fff0d8', intensity: 90, range: 8, when: 'night' });
+      if (i % 2 === 0) b.light([0, 2.35, -0.5], { color: i % 4 ? '#ffd9a8' : '#fff0d8', intensity: 28, range: 6, when: 'night' });
     }));
     NAMES.forEach((_, i) => { if (i % 2 === 0) b.anchor(`queue.${i / 2 + 1}`, [x(i), 0, f - 1], Math.PI); });
   },
