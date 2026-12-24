@@ -53,10 +53,8 @@ function melon(b: ModelBuilderApi, x: number, y: number, z: number, ry: number):
 /** A card stuck into the goods with their price. */
 function price(b: ModelBuilderApi, text: string, x: number, y: number, z: number): void {
   if (!b.detail) return;
-  for (const ry of [Math.PI, 0]) b.at({ x, y, z, ry }, (c) => {
-    c.mat('plaster', '#d8b778').ao(1).box(0.44, 0.12, 0.004, { z: 0.003 });
-    c.at({ y: 0.028 }, (d) => void lettering(d.mat('black'), text, 0.05, { align: 'centre' }));
-  });
+  b.mat('plaster', '#d8b778').ao(1).box(0.44, 0.12, 0.004, { x, y, z });
+  for (const ry of [Math.PI, 0]) b.at({ x, y: y + 0.035, z: z + (ry ? 0.004 : -0.004), ry }, (c) => void lettering(c.mat('black'), text, 0.05, { align: 'centre' }));
 }
 
 /** `bos` = empty bed, after the market. */
