@@ -101,7 +101,7 @@ export class Studio {
     this.#verdict = judge(this.#sight.scene(camera, 0, 0, false));
     this.set.focus = clamp(sight.depth(camera, 0, 0), 1, 400);
     this.lookChanged();
-    this.#panel.refresh();
+    this.#panel.start();
   }
 
   get verdict(): Verdict {

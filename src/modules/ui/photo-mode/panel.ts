@@ -67,6 +67,10 @@ export class Panel {
     this.#ui.write(help, { tr: 'Sürükle: bak · Tekerlek: yaklaş · WASD, Boşluk, C: gez · Tıkla: netle · Enter: çek', en: 'Drag: look · Wheel: zoom · WASD, Space, C: move · Click: focus · Enter: shoot' });
     this.root.append(this.under, this.over, this.#grid, this.#tags, view, help, out, this.#dial, pad, panel, this.#shutter, this.#result);
     addEventListener('resize', this.#resize);
+  }
+
+  /** When the studio is ready. Small screens start with the whole picture free. */
+  start(): void {
     this.#show(matchMedia('(max-width: 900px), (max-height: 480px)').matches ? '' : 'frame');
   }
 

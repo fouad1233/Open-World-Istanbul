@@ -112,3 +112,6 @@
   .ph-result { grid-template-columns: 1fr !important; max-height: 100%; overflow-y: auto; }
   .ph-print img { max-height: 46vh; }
 }
+/* The print has the stage for itself. */
+.ph-root:has(.ph-result) > :is(.ph-panel, .ph-shutter, .ph-tags, .ph-grid, .ph-help, .ph-close, .ph-dial, .ph-pad) { visibility: hidden; }
+.ph-help { animation: ui-fade 1s 14s reverse both; }
