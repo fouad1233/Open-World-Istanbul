@@ -45,9 +45,9 @@ function parapet(b: ModelBuilderApi): void {
   b.mat('paint').box(2.37, top + 0.08, 0.06, { y: DECK - 0.08, z: 5.17 });
   // Rounded front fairing and the low wind shield above it.
   slab(b.mat('paint'), [[-5.05, DECK - 0.08], [-4.42, DECK - 0.08], [-4.42, WALL + 0.04], [-4.66, WALL + 0.04], [-4.86, WALL - 0.14], [-5.0, DECK + 0.24]], 2.45, 0.14);
-  b.mat('glass', '#7b929d').ao(1).at({ y: WALL + 0.02, z: -4.54, rx: 0.42 }, (c) => c.box(2.26, 0.54, 0.015));
+  b.mat('glass', '#7b929d').ao(1).at({ y: WALL + 0.02, z: -4.54, rx: 0.42 }, (c) => c.box(2.26, 0.63, 0.015));
   if (b.lod === 2) return;
-  b.mat('black').tube([[-1.13, WALL + 0.03, -4.55], [-1.13, WALL + 0.52, -4.33], [1.13, WALL + 0.52, -4.33], [1.13, WALL + 0.03, -4.55]], 0.025, { segments: 5 });
+  b.mat('black').tube([[-1.13, WALL + 0.03, -4.55], [-1.13, WALL + 0.6, -4.29], [1.13, WALL + 0.6, -4.29], [1.13, WALL + 0.03, -4.55]], 0.025, { segments: 5 });
   // Hand rail on posts around the sides and the back.
   const rail = WALL + 0.3, x = half - 0.01;
   b.mat('chrome').ao(1).tube([[-x, rail, -4.35], [-x, rail, 5.14], [x, rail, 5.14], [x, rail, -4.35]], 0.022, { segments: b.detail ? 7 : 4 });

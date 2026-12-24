@@ -101,7 +101,8 @@ const m = manifest as unknown as VehicleManifest;
 const def: VehicleDef = {
   ...m,
   physics: carPhysics('bus', { ...m.dimensions, wheelbaseMid: -0.5 }, { mass: 18000, power: 340, topSpeedKmh: 125 }),
-  wheels: boxWheels(box, { drive: [1] }),
+  // Both rear axles push: with one of three the game's tyres spin on the steep streets of the city.
+  wheels: boxWheels(box, { drive: [1, 2] }),
   seats: busSeats(box, cabin, 'door.1', -5.5),
   sound: { engine: 'bus', horn: 'bus' },
   colliders: boxColliders(box),

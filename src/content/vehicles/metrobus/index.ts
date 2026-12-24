@@ -161,12 +161,12 @@ function bus(b: ModelBuilderApi, seed: number): void {
 
 const LOOK = { rim: 'truck', rimSize: 0.6, color: '#b9bdc1' } as const;
 
-/** Wheels in the order of the axles: front (steered), middle, rear (driven). */
+/** Wheels in the order of the axles: front (steered), middle, rear. Both rear axles push, or the tyres spin on a steep street. */
 function wheelDefs(): WheelDef[] {
   return ([['f', front, FRONT_Z - 2.65, 1], ['2', front, FRONT_Z + 3.3, 2], ['r', rear, REAR_Z + 1.25, 2]] as const).flatMap(([name, box, z, tyres]) =>
     (['l', 'r'] as const).map((side): WheelDef => ({
       node: `wheel.${name}${side}`, position: [(side === 'l' ? -1 : 1) * (box.tyreX - (WHEEL.width * tyres) / 2), WHEEL.radius, z], radius: WHEEL.radius, width: WHEEL.width * tyres,
-      steer: name === 'f', drive: name === 'r', handbrake: name !== 'f',
+      steer: name === 'f', drive: name !== 'f', handbrake: name !== 'f',
     })));
 }
 
