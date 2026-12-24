@@ -36,4 +36,6 @@ Look at it with `npm run -s shot -- page src/modules/gameplay/animals/dev/zoo.ht
 | --- | --- |
 | `species.ts` | tables: species, clips, coats, texture rows (light, import it anywhere) |
 | `bake.ts` | runs shapes and poses once; called in a worker |
+| `half.ts` | half floats for the textures |
+| `live/` | one animal posed on the main thread that answers a hand; see its README |
 | `shape/` `rig/` `pose/` `coat/` `gpu/` | see their READMEs |

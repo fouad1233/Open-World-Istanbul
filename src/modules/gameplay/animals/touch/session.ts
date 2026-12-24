@@ -388,7 +388,7 @@ export class Session {
       w.wag = 0.8;
     }
     for (const k in f) f[k as keyof Feel] = damp(f[k as keyof Feel], w[k as keyof Feel], k === 'paw' ? 9 : 7, dt);
-    const live = this.phase !== 'up' && this.#came >= 1 && !this.#round && (this.phase !== 'meet' || this.#still);
+    const live = this.phase !== 'up' && this.phase !== 'done' && this.#came >= 1 && !this.#round && (this.phase !== 'meet' || this.#still);
     this.weight = clamp(this.weight + (live ? dt / 0.45 : -dt / 0.4), 0, 1);
     if (this.phase !== 'meet') c.watching = null;
     c.shut = this.kind === 'cat' && this.phase === 'love' && !this.#round && (this.touching || this.#over < 1);

@@ -196,12 +196,12 @@ export const GESTURES: readonly Gesture[] = [
     f.tail = 0.8;
     f.wag = 1;
   } },
-  { id: 'chest', who: 'dog', postures: ['sit'], weight: 2, seconds: [2.4, 3.6], beat: [1.4, 1.8], needs: 9, run: scratch(8, 1.8, 0.7, (f, g) => {
+  { id: 'shoulder', who: 'dog', postures: DOG_UP, weight: 2, seconds: [2.4, 3.6], beat: [1.4, 1.8], needs: 7, run: scratch(7.2, 1.15, 1, (f, g) => {
     f.chin = 0.25;
     f.turn = -g.side * 0.3;
     f.tail = 0.6;
     f.wag = 0.5;
-  }, 0) },
+  }, 0.6) },
   { id: 'belly', who: 'dog', postures: ['back', 'side'], weight: 6, seconds: [3.4, 5.4], beat: [1, 1.4], needs: 6, trust: 0.4, run: scratch(5.4, 2.75, 1.7, (f, g, pulse) => {
     f.jaw = 0.2 + 0.08 * pulse;
     f.wag = 0.8;

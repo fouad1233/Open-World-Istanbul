@@ -17,7 +17,7 @@ flowchart TB
 | `sit.ts` | `sit` `.crossed` `.forward`, `sit-ground` `.knees` `.edge` (quay wall), `sit-drive` (`DRIVE_WHEEL`), `sit-ride` `.motorcycle` `.bicycle` (one turn of the cranks) |
 | `food.ts` | `sit-eat`, `sit-tea` (table: `TABLE`), `stand-eat` (two hands), `drink` |
 | `social.ts` | `talk` `.insist` `.direct`, `listen` `.folded`, `wave`, `phone` `.text`, `selfie`, `clap`, `dance` `.ciftetelli`, `halay` (neighbours 62 cm apart) |
-| `work.ts` | `fish` (`ROD`), `sell`, `sweep`, `cook` `.doner`, `carry` `.walk`, `push-cart` `.wait`, `play-saz`, `pray` (open hands), `pray.namaz`, `pet` |
+| `work.ts` | `fish` (`ROD`), `sell`, `sweep`, `cook` `.doner`, `carry` `.walk`, `push-cart` `.wait`, `play-saz`, `pray` (open hands), `pray.namaz`, `pet` (for crowds) `.squat` `.kneel` `.bend` (arm led by `animals/touch`) |
 | `body.ts` | `jump`, `fall`, `land`, `swim`, `tread`, `climb`, `pickup`, `enter-car`, `exit-car` |
 | `hold.ts` | `hold.level`, `hold.high`, `hold.tray`: the right arm of somebody who carries something, for the mask `rightArm` |
 | `fight.ts` | `guard`, `punch` `.jab` `.hook`, `kick`, `swing`, `aim` / `shoot` `.one` `.long`, `reload`, `throw`, `hit` `.back` `.head`, `knockdown`, `get-up`, `die` `.front` |

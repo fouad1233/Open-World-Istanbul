@@ -5,7 +5,7 @@
   "summary": "Street cats and dogs, gulls, pigeons, crows and dolphins: where they live, what they do, stroking and feeding them, drawn in four draw calls.",
   "provides": ["animals"],
   "requires": ["render", "world", "jobs"],
-  "optional": ["entities", "player", "vehicles", "physics", "spots", "interaction", "inventory", "npcs", "wanted", "environment", "water", "audio", "vfx", "camera"],
+  "optional": ["entities", "player", "vehicles", "physics", "spots", "interaction", "inventory", "npcs", "wanted", "environment", "water", "audio", "vfx", "camera", "input", "ui"],
   "emits": ["animal:petted", "animal:fed", "animal:harmed"],
   "listens": ["vehicle:crash", "vehicle:exploded", "render:quality"]
 }
