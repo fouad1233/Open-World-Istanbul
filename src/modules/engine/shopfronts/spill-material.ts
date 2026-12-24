@@ -1,5 +1,5 @@
 /** Light of the open shops on the pavement: one soft carpet per front. The real lamps of the `lights` service only cover the nearest few. */
-import { AdditiveBlending, NodeMaterial, type Node } from 'three/webgpu';
+import { AdditiveBlending, BackSide, NodeMaterial, type Node } from 'three/webgpu';
 import { attribute, cameraPosition, exp, Fn, length, mix, positionWorld, smoothstep, varying, vec3, vec4 } from 'three/tsl';
 import { globals } from '@kit/render/index.ts';
 import { frameOf, openness, warmth } from './front-material.ts';
@@ -18,6 +18,8 @@ export function spillMaterial(): NodeMaterial {
     const x = at.x.sub(0.5).mul(2), away = length(positionWorld.sub(cameraPosition));
     return vec4(tint.mul(open).mul(globals.night).mul(exp(at.y.mul(-2.6))).mul(smoothstep(1, 0.8, at.y)).mul(smoothstep(1, 0.45, x.abs())).mul(smoothstep(170, 90, away)).mul(globals.wetness.mul(0.6).add(1)).mul(0.15), 1);
   })();
+  // The quad of the fronts, laid down: its back looks at the sky.
+  m.side = BackSide;
   m.transparent = true;
   m.blending = AdditiveBlending;
   m.depthWrite = m.fog = m.lights = false;

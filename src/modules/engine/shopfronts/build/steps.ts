@@ -4,7 +4,7 @@ import { hash2 } from '@core/math/rng.ts';
 import type { Shop } from '../street/assign.ts';
 import type { FrontMesh } from './mesh.ts';
 
-const RISE = 0.17, TREAD = 0.29, WIDE = 0.6, DEEP = 0.95, MAX = 1.95;
+const RISE = 0.17, TREAD = 0.29, WIDE = 0.6, DEEP = 0.95, MAX = 2.4;
 const STONES = [['granite', '#a5a39e'], ['marble-grey', '#c4c3bf'], ['concrete', '#a09d96'], ['basalt', '#77777a']] as const;
 
 /** `drop(u, d)` = metres from the floor of the shop down to the street, or null where nothing may stand. */
