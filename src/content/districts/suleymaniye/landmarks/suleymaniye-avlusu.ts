@@ -21,7 +21,7 @@ const runsOf = (line: typeof LINE): Run[] => line.slice(1).map(([x, z], i) => ({
 const RUNS: readonly Run[] = [
   ...runsOf(LINE), ...runsOf(EASTERN),
   { from: [-74.2, -117], to: [-43.1, -117], foot: 0.1 }, { from: [-36.9, -117], to: [-3.1, -117], foot: 0.1 }, { from: [3.1, -117], to: [20, -117], foot: 0.1 },
-  { from: [20, NORTH], to: [EAST, NORTH], foot: 0, h: 2.6 }, { from: [EAST - 0.4, NORTH], to: [EAST - 0.4, 88], foot: 0, h: 2.6 },
+  { from: [20, NORTH], to: [EAST, NORTH], foot: 0, h: 2.6 },
 ];
 /** Gates: place, height of the threshold, direction they look to. */
 const GATES = [[-40, -117, -0.6, 0], [0, -117, -0.6, 0], [2.85, 100.4, -1.1, Math.PI]] as const;
@@ -69,6 +69,9 @@ function terrace(b: ModelBuilderApi, parts: Parts): void {
   b.mat('ashlar-rough', '#c3b79d').box(WALK, -STREET, length, { x, y: STREET, z, skip: 'b' }).collideBox(WALK, -STREET, length, { x, y: STREET, z });
   b.box(46, -STREET, 5.4, { x: 43, y: STREET, z: NORTH + 2.7, skip: 'b' }).collideBox(46, -STREET, 5.4, { x: 43, y: STREET, z: NORTH + 2.7 });
   b.mat('plaza-stone').box(WALK - 0.4, 0.08, length - 2, { x, y: 0, z }).box(44, 0.08, 5.2, { x: 43, z: NORTH + 2.8 });
+  // Towards the Golden Horn only a parapet: people sit and lean on it and look over the domes below to the water.
+  b.mat('limestone-pale', '#cfc4ab').box(0.55, 0.85, 88 - NORTH, { x: EAST - 0.35, z }).box(0.75, 0.14, 88 - NORTH, { x: EAST - 0.35, y: 0.85, z });
+  b.collideBox(0.6, 1, 88 - NORTH, { x: EAST - 0.35, z });
   if (b.lod === 2) return;
   const bays = Math.round(length / 5.4), pitch = length / bays;
   for (let i = 0; i < bays; i++) parts.add(`terrace-arch${i % 2}`, { x: EAST + 0.01, y: -4.1 - Math.max(0, (NORTH + i * pitch + 51) / 50), z: NORTH + (i + 0.5) * pitch, ry: -Math.PI / 2 }, (p) => {

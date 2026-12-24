@@ -260,7 +260,7 @@
     {"archetype": "waiter", "activity": "talk", "at": [41.015654, 28.96309], "headingDeg": 47.8, "hours": [10, 22]},
     {"archetype": "cook", "activity": "lean", "at": [41.015715, 28.962965], "headingDeg": 47.8, "hours": [10, 20], "chance": 0.7},
     {"archetype": "simit-seller", "activity": "sell", "at": [41.015947, 28.962931], "headingDeg": 227.8, "hours": [7, 19]},
-    {"archetype": "elder-man", "activity": "pray", "at": [41.016317, 28.963781], "headingDeg": 137.8, "hours": [5, 21]},
+    {"archetype": "elder-man", "activity": "pray", "at": [41.016317, 28.963781], "headingDeg": 137.8, "y": 1.6, "hours": [5, 21]},
     {"archetype": "tea-seller", "activity": "sell", "at": [41.015896, 28.962857], "headingDeg": 47.8, "hours": [9, 20]},
     {"archetype": "student", "activity": "sit", "at": [41.016289, 28.96297], "headingDeg": 47.8, "hours": [10, 18]},
     {"archetype": "student", "activity": "talk", "at": [41.016019, 28.962789], "headingDeg": 317.8, "hours": [9, 19]},
@@ -285,10 +285,10 @@
     {"archetype": "tourist", "activity": "sit-eat", "at": [41.015381, 28.963399], "headingDeg": 137.8, "hours": [11, 21], "chance": 0.8},
     {"archetype": "worker", "activity": "sit-eat", "at": [41.015327, 28.963464], "headingDeg": 317.8, "hours": [11, 21], "chance": 0.6},
     {"archetype": "worker", "activity": "sit-eat", "at": [41.015336, 28.963453], "headingDeg": 137.8, "hours": [11, 21], "chance": 0.6},
-    {"archetype": "tourist", "activity": "phone", "at": [41.016403, 28.96342], "headingDeg": 120, "hours": [8, 19], "chance": 0.85},
-    {"archetype": "tourist", "activity": "selfie", "at": [41.016409, 28.963445], "headingDeg": 140, "hours": [8, 19], "chance": 0.85},
-    {"archetype": "elder-man", "activity": "idle", "at": [41.016416, 28.963757], "headingDeg": 300, "hours": [8, 19], "chance": 0.85},
-    {"archetype": "local-man", "activity": "talk", "at": [41.016404, 28.96375], "headingDeg": 110, "hours": [8, 19], "chance": 0.85},
+    {"archetype": "tourist", "activity": "phone", "at": [41.016403, 28.96342], "headingDeg": 120, "y": 1.6, "hours": [8, 19], "chance": 0.85},
+    {"archetype": "tourist", "activity": "selfie", "at": [41.016409, 28.963445], "headingDeg": 140, "y": 1.6, "hours": [8, 19], "chance": 0.85},
+    {"archetype": "elder-man", "activity": "idle", "at": [41.016416, 28.963757], "headingDeg": 300, "y": 1.6, "hours": [8, 19], "chance": 0.85},
+    {"archetype": "local-man", "activity": "talk", "at": [41.016404, 28.96375], "headingDeg": 110, "y": 1.6, "hours": [8, 19], "chance": 0.85},
     {"archetype": "tourist", "activity": "idle", "at": [41.016657, 28.963259], "headingDeg": 140, "hours": [8, 19], "chance": 0.85}
   ],
   "vehicles": [
