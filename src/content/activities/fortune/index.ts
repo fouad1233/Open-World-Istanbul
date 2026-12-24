@@ -106,14 +106,14 @@ export default {
     { at: [41.00854, 28.97567], headingDeg: 30, name: { tr: 'Falcı Şermin Hanım, Sultanahmet', en: 'Şermin the fortune teller, Sultanahmet' } },
   ],
   setup(b) {
-    drawProp(b, 'copper-table', { z: -0.7 });
+    drawProp(b, 'tea-table', { z: -0.7 });
     drawProp(b, 'tea-stool-kilim', { z: 0 });
     drawProp(b, 'tea-stool-kilim', { z: -1.4 });
   },
   host: { archetype: 'elder-woman', at: [0, 0, -1.4], yaw: Math.PI, animation: 'sit' },
   async play(s) {
     if (!s.pay(PRICE, 'activity:fortune')) return;
-    s.pose('sit-tea', { at: [0, 0.4, 0] });
+    s.pose('sit-tea', { at: [0, -0.05, 0] });
     s.look({ from: [1.5, 1.5, 0.9], to: [0, 0.75, -0.7], fov: 44, cut: true });
     s.sound('home.pour');
     s.say({ tr: 'Şekerli içtin, belli. Şimdi çevir fincanı, dileğini tut.', en: 'You took sugar, I can tell. Now turn the cup over and make a wish.' }, 4);

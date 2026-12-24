@@ -128,7 +128,7 @@ export interface ActivitySession {
   /** Words of the host, or of `speaker`. */
   say(text: LocalText, seconds?: number, speaker?: LocalText): void;
 
-  /** Puts the body of the player somewhere. Local metres. */
+  /** Puts the body of the player somewhere, local metres. Seated poses have their seat 0.45 m over `at`: a stool of 0.38 m needs y = -0.07. */
   pose(animation: AnimationId, opts?: { at?: Vec3; yaw?: number; hold?: string | null }): void;
   /** Camera from here to there in local metres; `null` gives it back. */
   look(view: { from: Vec3; to: Vec3; fov?: number; cut?: boolean } | null): void;

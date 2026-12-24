@@ -1,8 +1,9 @@
-import type { GameContext, Interactable, Npc, Unsubscribe } from '@contracts';
+import type { ColliderShape, GameContext, Interactable, Npc, Unsubscribe } from '@contracts';
 import type { ActivityDef, ActivityModel, ActivityPlace } from '@contracts/ext/activities.ts';
 import type { WorldSpot } from '@contracts/ext/spots.ts';
 import '@contracts/ext/interaction.ts';
 import '@contracts/ext/inventory.ts';
+import { buildModel } from '@kit/model/index.ts';
 import type { Runner } from './runner.ts';
 import { settle } from './settle.ts';
 import { place, spotOf, toWorld, type Spot } from './stage.ts';
@@ -19,6 +20,7 @@ interface Site {
   model: ActivityModel | null;
   host: Npc | null;
   offer: Unsubscribe | null;
+  solid: Unsubscribe | null;
 }
 
 /** Where activities stand in the city: table, host, prompt, blip. */
@@ -27,6 +29,7 @@ export class Sites {
   readonly #runner: Runner;
   readonly #sites: Site[] = [];
   readonly #offs: Unsubscribe[] = [];
+  readonly #solid = new Map<string, readonly ColliderShape[]>();
   #next = 0;
   /** Lent to the nearest free spot (`fishing`) or the tool in the hand. */
   #loose: { off: Unsubscribe; key: string } | null = null;
@@ -45,7 +48,7 @@ export class Sites {
     const { services } = this.#ctx, world = services.tryGet('world'), map = services.tryGet('map');
     for (const p of def.places ?? []) {
       if (!world) return;
-      const { x, z } = world.toLocal(p.at), site: Site = { def, place: p, spot: spotOf({ x, y: world.surfaceHeight(x, z), z }, p.headingDeg), settled: false, model: null, host: null, offer: null };
+      const { x, z } = world.toLocal(p.at), site: Site = { def, place: p, spot: spotOf({ x, y: world.surfaceHeight(x, z), z }, p.headingDeg), settled: false, model: null, host: null, offer: null, solid: null };
       this.#sites.push(site);
       if (map) this.#offs.push(map.addBlip({ position: site.spot, icon: 'friend', color: '#f3d06b', label: p.name ?? def.title, show: 'map' }));
     }
@@ -93,7 +96,11 @@ export class Sites {
       s.settled = world.isReady?.(x, z, 40) ?? true;
       if (!s.settled) return;
     }
-    if (def.setup) s.model = place(this.#ctx, `${def.id}/setup`, def.setup, spot);
+    if (def.setup) {
+      s.model = place(this.#ctx, `${def.id}/setup`, def.setup, spot);
+      const shapes = this.#shapes(def);
+      s.solid = shapes.length ? (services.tryGet('physics')?.addStatic(shapes, { position: [spot.x, spot.y, spot.z], yaw: spot.yaw }) ?? null) : null;
+    }
     if (def.host) {
       const { archetype, at, yaw, activity, animation } = def.host, npcs = services.tryGet('npcs');
       s.host = npcs?.spawn({ archetype, position: toWorld(spot, at), yaw: spot.yaw + yaw, activity, persistent: true, tags: ['activity'] }) ?? null;
@@ -106,11 +113,19 @@ export class Sites {
     s.offer = services.tryGet('interaction')?.add(item) ?? (() => {});
   }
 
+  /** Tables stop people, too. */
+  #shapes(def: ActivityDef): readonly ColliderShape[] {
+    let known = this.#solid.get(def.id);
+    if (!known) this.#solid.set(def.id, (known = buildModel(def.setup!, { seed: `${def.id}/setup` }).colliders));
+    return known;
+  }
+
   #hide(s: Site): void {
     s.offer?.();
     s.model?.remove();
+    s.solid?.();
     if (s.host) this.#ctx.services.tryGet('npcs')?.despawn(s.host);
-    s.offer = s.model = s.host = null;
+    s.offer = s.model = s.host = s.solid = null;
   }
 
   /** Activities without a fixed place: a fishing spot nearby, or a tool in the hand. */

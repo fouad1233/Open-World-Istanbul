@@ -1,5 +1,6 @@
 import type { GameContext, Npc, PlayerMode } from '@contracts';
 import type { ActivityDef, ActivityService } from '@contracts/ext/activities.ts';
+import '@contracts/ext/save.ts';
 import { Left } from './left.ts';
 import type { MakeScreen } from './screen.ts';
 import { Session } from './session.ts';
@@ -14,7 +15,6 @@ export class Runner implements ActivityService {
   readonly #screen: MakeScreen;
   #session: Session | null = null;
   #memory: Record<string, Record<string, unknown>> = {};
-  #visits = 0;
 
   constructor(ctx: GameContext, screen: MakeScreen) {
     this.#ctx = ctx;
@@ -37,7 +37,6 @@ export class Runner implements ActivityService {
     // The visit number is part of the save, so a second visit is a new game and a reloaded one is not a repetition.
     const memory = this.memory(id), visit = (typeof memory.visits === 'number' ? memory.visits : 0) + 1, { events } = this.#ctx;
     memory.visits = visit;
-    this.#visits++;
     let session: Session | null = null, left = false;
     try {
       session = this.#session = new Session(this.#ctx, def, spot, host, memory, visit, this.#screen);
@@ -50,6 +49,7 @@ export class Runner implements ActivityService {
     } finally {
       session?.end();
       if (this.#session === session) this.#session = null;
+      this.#ctx.services.tryGet('save')?.statistics?.add(`activity:${id}`);
       events.emit('activity:ended', { id, left });
     }
   }

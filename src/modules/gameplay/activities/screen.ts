@@ -36,6 +36,8 @@ export class PageScreen implements Screen {
   readonly #toast: HTMLElement;
   readonly #pen: Pen | null;
   readonly #off: Array<() => void> = [];
+  /** Menus and the seat know different keys for the same thing. */
+  readonly #key: 'confirm' | 'interact';
   #ratio = 0;
   #wordsLeft = 0;
   #toastLeft = 0;
@@ -43,6 +45,7 @@ export class PageScreen implements Screen {
 
   constructor(ctx: GameContext, def: ActivityDef, keys: Keys) {
     const ui = (this.#ui = ctx.services.get('ui')), root = this.#root;
+    this.#key = def.mode === 'board' ? 'confirm' : 'interact';
     root.dataset.mode = def.mode;
     root.dataset.id = def.id;
     root.append(this.#canvas);
@@ -93,7 +96,7 @@ export class PageScreen implements Screen {
 
   button(text: LocalText | null): void {
     this.#button.hidden = !text;
-    if (text) this.#ui.write(this.#button, { tr: `${text.tr} {confirm}`, en: `${text.en} {confirm}` });
+    if (text) this.#ui.write(this.#button, { tr: `${text.tr} {${this.#key}}`, en: `${text.en} {${this.#key}}` });
   }
 
   words(text: LocalText, seconds: number, speaker?: LocalText): void {

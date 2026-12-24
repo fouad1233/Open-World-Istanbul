@@ -29,14 +29,14 @@ export default {
   },
   async play(s) {
     const { rng } = s;
-    s.pose('play-saz', { at: [0, 0.45, 0], hold: 'saz' });
+    s.pose('play-saz', { at: [0, -0.07, 0], hold: 'saz' });
     s.look({ from: [1.5, 1.35, -3.3], to: [-0.45, 0.95, 0], fov: 44, cut: true });
     for (;;) {
       const n = await s.ask({ text: { tr: 'Ne çalalım?', en: 'What shall we play?' }, options: TUNES.map(({ name }) => ({ text: name })) }), tune = TUNES[n];
       if (!tune) return;
       const crowd = ['tourist', 'student', 'local-woman', 'elder-man'];
       let hits = 0, streak = 0, listeners = 0;
-      s.pose('play-saz', { at: [0, 0.45, 0], hold: 'saz' });
+      s.pose('play-saz', { at: [0, -0.07, 0], hold: 'saz' });
       const result = await s.rhythm(score(tune), {
         onHit(_, quality) {
           streak = quality ? streak + 1 : 0;

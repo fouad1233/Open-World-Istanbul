@@ -24,7 +24,7 @@ export default {
   setup(b) {
     drawProp(b, 'tea-stool-kilim', { z: 0 });
     drawProp(b, 'tea-stool-kilim', { x: -0.9, z: -0.9 });
-    drawProp(b, 'copper-table', { x: -0.55, z: -0.35 });
+    drawProp(b, 'tea-table', { x: -0.75, z: -0.3 });
     // The pipe: glass bowl, brass stem, clay head, hose.
     b.at(0.42, 0, -0.62, (c) => {
       c.mat('glass', '#2f6f8f').lathe([[0.001, 0], [0.1, 0], [0.125, 0.06], [0.1, 0.16], [0.045, 0.24], [0.04, 0.3]], { segments: 22 });
@@ -38,14 +38,14 @@ export default {
   host: { archetype: 'waiter', at: [1.3, 0, -1.4], yaw: 2.4 },
   async play(s) {
     const { keys, rng } = s;
-    s.pose('sit', { at: [0, 0.42, 0], hold: null });
+    s.pose('sit', { at: [0, -0.05, 0], hold: null });
     s.look({ from: [1.35, 1.35, -2.1], to: [0.1, 0.95, -0.15], fov: 42, cut: true });
     const flavour = await s.ask({ speaker: { tr: 'Garson', en: 'Waiter' }, text: { tr: 'Hoş geldiniz. Aroması ne olsun?', en: 'Welcome. Which flavour?' }, options: FLAVOURS.map((text) => ({ text })) });
     if (flavour < 0 || !s.pay(300, 'activity:nargile')) return;
     const smoke = s.game.services.tryGet('vfx'), rings: Array<{ t: number; good: number }> = [];
     let lungs = 0, coal = 1, made = 0, chain = 0, best = 0, talk = 6;
     s.button({ tr: 'Çek', en: 'Draw' });
-    const from: Vec3 = [0.05, 1.32, -0.24];
+    const from: Vec3 = [0.05, 1.2, -0.2];
     s.draw((f) => {
       const { g } = f;
       for (const r of rings) {
@@ -88,9 +88,9 @@ export default {
         chain = 0;
         s.toast({ tr: 'Öhö öhö!', en: 'Cough, cough!' });
         smoke?.burst('steam', { x, y, z }, { scale: 0.5 });
-        s.pose('hit', { at: [0, 0.42, 0] });
+        s.pose('hit', { at: [0, -0.05, 0] });
         await s.wait(1.2);
-        s.pose('sit', { at: [0, 0.42, 0] });
+        s.pose('sit', { at: [0, -0.05, 0] });
       } else if (lungs >= 0.6 && lungs <= 0.76) {
         made++;
         best = Math.max(best, ++chain);

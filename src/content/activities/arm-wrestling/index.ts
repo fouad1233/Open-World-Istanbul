@@ -102,7 +102,7 @@ export default {
   },
   host: { archetype: 'worker', at: [0, 0, -1.6], yaw: Math.PI, animation: 'sit' },
   async play(s) {
-    s.pose('sit', { at: [0, 0.45, 0] });
+    s.pose('sit', { at: [0, -0.07, 0] });
     s.look({ from: [2, 1.6, 0.6], to: [0, 0.9, -0.8], fov: 46, cut: true });
     for (;;) {
       const n = await s.ask({ text: { tr: 'Kime meydan okuyorsun?', en: 'Whom do you challenge?' }, options: RIVALS.map(({ text }) => ({ text })) }), rival = RIVALS[n];

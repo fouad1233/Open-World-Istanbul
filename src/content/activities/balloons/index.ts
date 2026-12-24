@@ -16,6 +16,7 @@ function stand(b: ModelBuilderApi): void {
   b.mat('fabric', '#c8202c');
   for (let i = 0; i < 9; i++) b.tint(COLORS[i % 5]!).at({ x: -1.2 + i * 0.3, y: 2.42 - Math.sin((i / 8) * Math.PI) * 0.1, z: BOARD - 0.02 }, (c) => c.tri([-0.1, 0, 0], [0, -0.2, 0], [0.1, 0, 0]).tri([0.1, 0, 0], [0, -0.2, 0], [-0.1, 0, 0]));
   b.mat('wood-painted', '#6b4428').box(1.5, 0.05, 0.45, { y: 0.82, z: -0.75 });
+  b.collideBox(1.5, 0.87, 0.45, { z: -0.75 }).collideBox(2.8, 2.5, 0.25, { z: BOARD - 0.1 });
   b.mirrorX((c) => c.mat('metal-painted', '#4a5058').box(0.04, 0.82, 0.4, { x: 0.68, z: -0.75 }));
   b.mat('wood-painted', '#7a4a26').at({ x: 0.4, y: 0.88, z: -0.75, ry: 1.3 }, (c) => c.box(0.05, 0.05, 0.36).mat('metal-painted', '#30353b').box(0.025, 0.025, 0.55, { y: 0.03, z: -0.4 }));
   b.mat('plastic', '#d8452e').box(0.24, 0.13, 0.17, { x: -0.45, y: 0.87, z: -0.75, bevel: 0.01 });

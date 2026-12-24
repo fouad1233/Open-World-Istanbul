@@ -193,7 +193,7 @@ export default {
   },
   host: { archetype: 'elder-man', at: [0, 0, -1.5], yaw: Math.PI, animation: 'sit' },
   async play(s) {
-    s.pose('sit', { at: [0, 0.45, 0] });
+    s.pose('sit', { at: [0, -0.07, 0] });
     s.look({ from: [1.7, 1.9, 1.5], to: [0, 0.7, -0.8], fov: 46, cut: true });
     s.person('fisherman', [0.75, 0, -0.75], Math.PI / 2, 'sit');
     s.person('local-man', [-0.75, 0, -0.75], -Math.PI / 2, 'sit');

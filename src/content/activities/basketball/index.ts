@@ -6,6 +6,7 @@ const HOOP = -4.4, RIM = 3.05, THROWS = 10;
 function drawHoop(b: ModelBuilderApi): void {
   b.mat('metal-painted', '#39424c').tube([[0, 0, -1.3], [0, 2.7, -1.3], [0, 3.3, -0.55]], 0.07, { elbow: 0.3 });
   b.mat('metal-painted', '#39424c').cylinder(0.3, 0.03, { z: -1.3 });
+  b.collideBox(0.2, 3, 0.2, { z: -1.3 });
   b.mat('plastic', '#f3f1ea').box(1.8, 1.05, 0.04, { y: 2.9, z: -0.42 });
   b.mat('plastic', '#d8452e');
   for (const [w, h, x, y] of [[1.8, 0.05, 0, 2.9], [1.8, 0.05, 0, 3.9], [0.05, 1.05, -0.875, 2.9], [0.05, 1.05, 0.875, 2.9], [0.6, 0.04, 0, 3.12], [0.6, 0.04, 0, 3.54], [0.04, 0.46, -0.3, 3.12], [0.04, 0.46, 0.3, 3.12]] as const) b.box(w, h, 0.012, { x, y, z: -0.392 });

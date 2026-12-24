@@ -145,7 +145,7 @@ export default {
   },
   async play(s) {
     const { keys, rng } = s;
-    s.pose('sit', { at: [0, 0.28, 0.05] });
+    s.pose('sit', { at: [0, -0.19, 0.05] });
     s.look({ from: [1.5, 1.2, 0.8], to: [0, 0.5, -0.5], fov: 44, cut: true });
     for (let n = 0; ; n++) {
       const guest = GUESTS[(n + rng.int(0, 1) + Number(s.memory.visits ?? 0)) % GUESTS.length]!, dirt = Array.from({ length: 14 }, () => 1), brush = { x: -1, dir: 1 };

@@ -39,7 +39,8 @@ export class Keys implements ActivityKeys {
     };
     if (free) return;
     listen('keydown', (e) => {
-      if (e.code !== 'Space' && e.code !== 'KeyE') return;
+      // A press in the pause menu must not count when the game goes on.
+      if ((e.code !== 'Space' && e.code !== 'KeyE') || ctx.time.paused) return;
       if (!e.repeat) this.press();
       e.preventDefault();
     });

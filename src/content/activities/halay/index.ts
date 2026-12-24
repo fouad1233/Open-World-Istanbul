@@ -32,6 +32,7 @@ export default {
     }
     b.light([0, 2.7, 1], { color: '#ffce8a', intensity: 14, range: 11 });
     b.at(2.6, 0, 2.6, (c) => {
+      c.collideCylinder(0.55, 0.9);
       c.mat('fabric', '#f7f3ea').cylinder(0.55, 0.76, { segments: 24 });
       for (const [r, y] of [[0.3, 0.76], [0.21, 0.9], [0.13, 1.02]] as const) c.mat('plastic', '#fffaf2').cylinder(r, 0.13, { y, segments: 24 }).mat('plastic', '#ec6aa8').at({ y: y + 0.12 }, (d) => d.torus(r, 0.014, { segments: 24 }));
     });

@@ -203,7 +203,7 @@ export default {
   },
   host: { archetype: 'elder-man', at: [0, 0, -1.5], yaw: Math.PI, animation: 'sit' },
   async play(s) {
-    s.pose('sit', { at: [0, 0.45, 0] });
+    s.pose('sit', { at: [0, -0.07, 0] });
     s.look({ from: [1.9, 1.7, 1.1], to: [0, 0.8, -0.8], fov: 46, cut: true });
     for (;;) {
       const level = await s.ask({ text: { tr: `Kiminle oynayalım? ${ROUNDS} puana ulaşan parayı alır, mars iki sayılır.`, en: `Who will you play? The first to ${ROUNDS} points takes the money; a gammon counts two.` }, options: LEVELS.map(({ text }) => ({ text })) });
