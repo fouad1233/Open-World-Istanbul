@@ -1,0 +1,2327 @@
+{
+ "id": "eminonu",
+ "name": {
+  "tr": "Eminönü",
+  "en": "Eminönü"
+ },
+ "municipality": "Fatih",
+ "side": "europe",
+ "neighbourhoods": [
+  "Fatih/Rüstempaşa Mahallesi",
+  "Fatih/Sururi Mahallesi",
+  "Fatih/Tahtakale Mahallesi",
+  "Fatih/Taya Hatun Mahallesi"
+ ],
+ "center": [
+  41.017,
+  28.9716
+ ],
+ "about": {
+  "tr": "Vapurdan inen buradan başlar: balık ekmek, güvercinler, baharat kokusu ve hiç bitmeyen bir kalabalık.",
+  "en": "Everyone who leaves the ferry starts here: fish sandwiches, pigeons, the smell of spices and a crowd that never ends."
+ },
+ "style": {
+  "facades": {
+   "apartment": 5,
+   "levantine": 3,
+   "office": 2,
+   "ottoman": 1
+  },
+  "palette": [
+   "#d8cbb0",
+   "#c9b48e",
+   "#b9a88c",
+   "#cfc6b8",
+   "#a9998a",
+   "#d9b98c",
+   "#b7afa3",
+   "#e2d8c4"
+  ],
+  "roofs": {
+   "flat": 5,
+   "hipped": 3
+  },
+  "floors": {
+   "min": 2,
+   "max": 6,
+   "typical": 4
+  },
+  "shopfronts": 1,
+  "streets": "cobble",
+  "wear": 0.6,
+  "greenery": 0.05
+ },
+ "life": {
+  "pedestrians": 2.4,
+  "traffic": 0.9,
+  "parkedCars": 0.15,
+  "people": {
+   "tourist": 4,
+   "local-woman": 4,
+   "local-man": 4,
+   "worker": 2,
+   "student": 1,
+   "simit-seller": 1
+  },
+  "vehicles": {
+   "taxi": 3,
+   "city-bus": 2,
+   "dolmus": 1
+  },
+  "animals": {
+   "cats": 16,
+   "dogs": 3,
+   "gulls": 45,
+   "pigeons": 90
+  }
+ },
+ "landmarks": [
+  {
+   "id": "yeni-cami",
+   "name": {
+    "tr": "Yeni Cami",
+    "en": "New Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/yeni-cami",
+   "at": [
+    41.016848,
+    28.972187
+   ],
+   "headingDeg": 319,
+   "height": 55.5,
+   "radius": 73,
+   "y": 2.6,
+   "clear": {
+    "osm": [
+     "r7574356",
+     "w1184538075"
+    ]
+   },
+   "about": {
+    "tr": "Temeli 1597'de atıldı, para bitti, saray değişti; ancak 1665'te açıldı. Adı hâlâ Yeni Cami.",
+    "en": "Begun in 1597, abandoned when money and sultans ran out, opened only in 1665. It is still called the New Mosque."
+   }
+  },
+  {
+   "id": "misir-carsisi",
+   "name": {
+    "tr": "Mısır Çarşısı",
+    "en": "Spice Bazaar"
+   },
+   "kind": "bazaar",
+   "file": "landmarks/misir-carsisi",
+   "at": [
+    41.01644,
+    28.971
+   ],
+   "headingDeg": 34.4,
+   "height": 22.8,
+   "radius": 110,
+   "y": 4.25,
+   "clear": {
+    "osm": [
+     "w24234971"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.017291,
+        28.971063
+       ],
+       [
+        41.017138,
+        28.971358
+       ],
+       [
+        41.017027,
+        28.971257
+       ],
+       [
+        41.017179,
+        28.970963
+       ]
+      ]
+     },
+     "y": 4.3,
+     "blend": 4
+    },
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.017164,
+        28.970992
+       ],
+       [
+        41.017042,
+        28.971228
+       ],
+       [
+        41.01698,
+        28.971171
+       ],
+       [
+        41.017102,
+        28.970936
+       ]
+      ]
+     },
+     "y": 4.9,
+     "blend": 3
+    },
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.017102,
+        28.970936
+       ],
+       [
+        41.01698,
+        28.971171
+       ],
+       [
+        41.016917,
+        28.971115
+       ],
+       [
+        41.017039,
+        28.970879
+       ]
+      ]
+     },
+     "y": 5.31,
+     "blend": 3
+    },
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.017039,
+        28.970879
+       ],
+       [
+        41.016917,
+        28.971115
+       ],
+       [
+        41.016855,
+        28.971058
+       ],
+       [
+        41.016977,
+        28.970823
+       ]
+      ]
+     },
+     "y": 5.71,
+     "blend": 3
+    },
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.016977,
+        28.970823
+       ],
+       [
+        41.016855,
+        28.971058
+       ],
+       [
+        41.016793,
+        28.971002
+       ],
+       [
+        41.016915,
+        28.970766
+       ]
+      ]
+     },
+     "y": 6.12,
+     "blend": 3
+    },
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.016915,
+        28.970766
+       ],
+       [
+        41.016793,
+        28.971002
+       ],
+       [
+        41.01673,
+        28.970945
+       ],
+       [
+        41.016852,
+        28.97071
+       ]
+      ]
+     },
+     "y": 6.52,
+     "blend": 3
+    },
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.016852,
+        28.97071
+       ],
+       [
+        41.01673,
+        28.970945
+       ],
+       [
+        41.016668,
+        28.970889
+       ],
+       [
+        41.01679,
+        28.970653
+       ]
+      ]
+     },
+     "y": 6.93,
+     "blend": 3
+    },
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.01679,
+        28.970653
+       ],
+       [
+        41.016668,
+        28.970889
+       ],
+       [
+        41.016605,
+        28.970832
+       ],
+       [
+        41.016727,
+        28.970597
+       ]
+      ]
+     },
+     "y": 7.33,
+     "blend": 3
+    },
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.016727,
+        28.970597
+       ],
+       [
+        41.016605,
+        28.970832
+       ],
+       [
+        41.016543,
+        28.970776
+       ],
+       [
+        41.016665,
+        28.97054
+       ]
+      ]
+     },
+     "y": 7.74,
+     "blend": 3
+    },
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.016665,
+        28.97054
+       ],
+       [
+        41.016543,
+        28.970776
+       ],
+       [
+        41.016481,
+        28.970719
+       ],
+       [
+        41.016603,
+        28.970484
+       ]
+      ]
+     },
+     "y": 8.14,
+     "blend": 3
+    },
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.016603,
+        28.970484
+       ],
+       [
+        41.016481,
+        28.970719
+       ],
+       [
+        41.016418,
+        28.970663
+       ],
+       [
+        41.01654,
+        28.970427
+       ]
+      ]
+     },
+     "y": 8.55,
+     "blend": 3
+    },
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.01654,
+        28.970427
+       ],
+       [
+        41.016418,
+        28.970663
+       ],
+       [
+        41.01627,
+        28.970528
+       ],
+       [
+        41.016392,
+        28.970293
+       ]
+      ]
+     },
+     "y": 8.88,
+     "blend": 3
+    },
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.016452,
+        28.970693
+       ],
+       [
+        41.016389,
+        28.970813
+       ],
+       [
+        41.01621,
+        28.97065
+       ],
+       [
+        41.016272,
+        28.97053
+       ]
+      ]
+     },
+     "y": 9.06,
+     "blend": 3
+    },
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.016389,
+        28.970813
+       ],
+       [
+        41.016327,
+        28.970933
+       ],
+       [
+        41.016148,
+        28.97077
+       ],
+       [
+        41.01621,
+        28.97065
+       ]
+      ]
+     },
+     "y": 9.32,
+     "blend": 3
+    },
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.016327,
+        28.970933
+       ],
+       [
+        41.016265,
+        28.971053
+       ],
+       [
+        41.016085,
+        28.970891
+       ],
+       [
+        41.016148,
+        28.97077
+       ]
+      ]
+     },
+     "y": 9.57,
+     "blend": 3
+    },
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.016265,
+        28.971053
+       ],
+       [
+        41.016203,
+        28.971173
+       ],
+       [
+        41.016023,
+        28.971011
+       ],
+       [
+        41.016085,
+        28.970891
+       ]
+      ]
+     },
+     "y": 9.82,
+     "blend": 3
+    },
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.016203,
+        28.971173
+       ],
+       [
+        41.016141,
+        28.971293
+       ],
+       [
+        41.015961,
+        28.971131
+       ],
+       [
+        41.016023,
+        28.971011
+       ]
+      ]
+     },
+     "y": 10.07,
+     "blend": 3
+    },
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.016141,
+        28.971293
+       ],
+       [
+        41.016079,
+        28.971413
+       ],
+       [
+        41.015899,
+        28.971251
+       ],
+       [
+        41.015961,
+        28.971131
+       ]
+      ]
+     },
+     "y": 10.32,
+     "blend": 3
+    },
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.016079,
+        28.971413
+       ],
+       [
+        41.016016,
+        28.971533
+       ],
+       [
+        41.015837,
+        28.971371
+       ],
+       [
+        41.015899,
+        28.971251
+       ]
+      ]
+     },
+     "y": 10.57,
+     "blend": 3
+    },
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.016016,
+        28.971533
+       ],
+       [
+        41.015954,
+        28.971653
+       ],
+       [
+        41.015775,
+        28.971491
+       ],
+       [
+        41.015837,
+        28.971371
+       ]
+      ]
+     },
+     "y": 10.82,
+     "blend": 3
+    },
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.015954,
+        28.971653
+       ],
+       [
+        41.015892,
+        28.971774
+       ],
+       [
+        41.015712,
+        28.971611
+       ],
+       [
+        41.015775,
+        28.971491
+       ]
+      ]
+     },
+     "y": 11.07,
+     "blend": 3
+    },
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.015907,
+        28.971787
+       ],
+       [
+        41.015841,
+        28.971915
+       ],
+       [
+        41.015633,
+        28.971726
+       ],
+       [
+        41.015699,
+        28.971599
+       ]
+      ]
+     },
+     "y": 11.3,
+     "blend": 4
+    }
+   ],
+   "about": {
+    "tr": "Kirası Yeni Cami'ye gelir olsun diye 1664'te yapıldı. Baharat Mısır'dan gelirdi, adı oradan kaldı.",
+    "en": "Built in 1664 so that its rents would pay for the New Mosque. The spices came by way of Egypt, hence the Turkish name."
+   }
+  },
+  {
+   "id": "rustem-pasa-camii",
+   "name": {
+    "tr": "Rüstem Paşa Camii",
+    "en": "Rüstem Paşa Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/rustem-pasa-camii",
+   "at": [
+    41.017581,
+    28.968836
+   ],
+   "headingDeg": 315.8,
+   "height": 43.6,
+   "radius": 38,
+   "y": 5.1,
+   "clear": {
+    "osm": [
+     "w175518494"
+    ]
+   },
+   "about": {
+    "tr": "Mimar Sinan çarşının üstüne kondurdu; altındaki dükkânlar camiye bakıyor. İçi de dışı da İznik çinisi, dar merdivenden çıkınca şaşırırsınız.",
+    "en": "Sinan set it on top of the market, and the shops below pay for its upkeep. Climb the narrow stairs and you stand in front of a wall of Iznik tiles."
+   }
+  },
+  {
+   "id": "turhan-sultan-turbesi",
+   "name": {
+    "tr": "Hatice Turhan Sultan Türbesi",
+    "en": "Tomb of Turhan Hatice Sultan"
+   },
+   "kind": "monument",
+   "file": "landmarks/turhan-sultan-turbesi",
+   "at": [
+    41.0162,
+    28.97193
+   ],
+   "headingDeg": 319,
+   "height": 21.2,
+   "radius": 27,
+   "y": 7.7,
+   "clear": {
+    "osm": [
+     "w524612994"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.016153,
+        28.971605
+       ],
+       [
+        41.016413,
+        28.972
+       ],
+       [
+        41.016216,
+        28.972227
+       ],
+       [
+        41.015956,
+        28.971832
+       ]
+      ]
+     },
+     "y": 7.9,
+     "blend": 5
+    }
+   ],
+   "about": {
+    "tr": "Yarım kalan Yeni Cami'yi o bitirtti, karşısına da kendi türbesini yaptırdı. Yanında beş padişah yatıyor.",
+    "en": "She had the half-built New Mosque finished and her own tomb put up beside it. Five sultans lie here with her."
+   }
+  },
+  {
+   "id": "hunkar-kasri",
+   "name": {
+    "tr": "Hünkâr Kasrı",
+    "en": "Sultan's Pavilion"
+   },
+   "kind": "palace",
+   "file": "landmarks/hunkar-kasri",
+   "at": [
+    41.016845,
+    28.972707
+   ],
+   "headingDeg": 327.5,
+   "height": 15.5,
+   "radius": 20,
+   "y": 3.5,
+   "clear": {
+    "osm": [
+     "w939052267"
+    ]
+   },
+   "about": {
+    "tr": "Padişah ailesi namazdan önce burada dinlenirdi. Altındaki kemerden bugün herkes geçiyor.",
+    "en": "The sultan's family rested here before prayers. These days everybody walks through the arch below."
+   }
+  },
+  {
+   "id": "is-bankasi-muzesi",
+   "name": {
+    "tr": "İş Bankası Müzesi",
+    "en": "İş Bankası Museum"
+   },
+   "kind": "museum",
+   "file": "landmarks/is-bankasi-muzesi",
+   "at": [
+    41.016094,
+    28.972601
+   ],
+   "headingDeg": 29.8,
+   "height": 18,
+   "radius": 24,
+   "y": 7.3,
+   "clear": {
+    "osm": [
+     "w260976707"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.016269,
+        28.972425
+       ],
+       [
+        41.016068,
+        28.97289
+       ],
+       [
+        41.015919,
+        28.972777
+       ],
+       [
+        41.01612,
+        28.972312
+       ]
+      ]
+     },
+     "y": 7.4,
+     "blend": 4
+    }
+   ],
+   "about": {
+    "tr": "1892'den kalma banka binası. Bodrumdaki kasa dairesi hâlâ duruyor, kapısı bir ton gelir.",
+    "en": "A bank building of 1892. The vault in the basement is still there, with a door that weighs about a ton."
+   }
+  },
+  {
+   "id": "balik-ekmek-tekneleri",
+   "name": {
+    "tr": "Balık Ekmek Tekneleri",
+    "en": "Fish Sandwich Boats"
+   },
+   "kind": "other",
+   "file": "landmarks/balik-ekmek-tekneleri",
+   "at": [
+    41.018502,
+    28.971022
+   ],
+   "headingDeg": 33,
+   "height": 5,
+   "radius": 23,
+   "y": 1.1,
+   "about": {
+    "tr": "Uskumru ızgarada, ekmek yarım, tekne dalgada. Turşu suyunu da yanına alın.",
+    "en": "Mackerel on the grill, half a loaf, and a boat that never stands still. Have the pickle juice with it."
+   }
+  },
+  {
+   "id": "eminonu-vapur-iskelesi",
+   "name": {
+    "tr": "Eminönü Vapur İskelesi",
+    "en": "Eminönü Ferry Pier"
+   },
+   "kind": "pier",
+   "file": "landmarks/eminonu-vapur-iskelesi",
+   "at": [
+    41.018153,
+    28.972837
+   ],
+   "headingDeg": 350.5,
+   "height": 7.2,
+   "radius": 25,
+   "y": 1.3,
+   "clear": {
+    "osm": [
+     "w194486640"
+    ]
+   },
+   "about": {
+    "tr": "Kadıköy'e yirmi dakika, bir çay, bir simit. Şehrin en güzel yolculuğu.",
+    "en": "Twenty minutes to Kadıköy, one tea, one simit. The best journey in the city."
+   }
+  },
+  {
+   "id": "eminonu-motor-iskelesi",
+   "name": {
+    "tr": "Haliç Motor İskelesi",
+    "en": "Golden Horn Motorboat Pier"
+   },
+   "kind": "pier",
+   "file": "landmarks/eminonu-motor-iskelesi",
+   "at": [
+    41.018749,
+    28.970354
+   ],
+   "headingDeg": 28.8,
+   "height": 7.36,
+   "radius": 27,
+   "y": 1.3,
+   "clear": {
+    "osm": [
+     "w239630952"
+    ]
+   },
+   "about": {
+    "tr": "Motor dolunca kalkar, tarifeye pek bakmayın.",
+    "en": "The boats leave when they are full; do not trust the timetable too much."
+   }
+  },
+  {
+   "id": "eminonu-altgecidi",
+   "name": {
+    "tr": "Eminönü Altgeçidi",
+    "en": "Eminönü Underpass"
+   },
+   "kind": "other",
+   "file": "landmarks/eminonu-altgecidi",
+   "at": [
+    41.0175,
+    28.970883
+   ],
+   "headingDeg": 7,
+   "height": 3.1,
+   "radius": 10,
+   "y": 3.05,
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.017586,
+        28.97087
+       ],
+       [
+        41.017582,
+        28.970923
+       ],
+       [
+        41.0175,
+        28.97091
+       ],
+       [
+        41.017505,
+        28.970857
+       ]
+      ]
+     },
+     "y": -0.7000000000000002,
+     "blend": 0.3
+    }
+   ],
+   "about": {
+    "tr": "Oyuncakçı, saatçi, şarj kablosu: karşıya geçmek on dakika sürer, çıkışta mutlaka bir şey almış olursunuz.",
+    "en": "Toys, watches, charging cables: crossing takes ten minutes and nobody comes out empty-handed."
+   }
+  },
+  {
+   "id": "eminonu-altgecidi-sahil",
+   "name": {
+    "tr": "Eminönü Altgeçidi, sahil çıkışı",
+    "en": "Eminönü Underpass, quay side"
+   },
+   "kind": "other",
+   "file": "landmarks/eminonu-altgecidi",
+   "at": [
+    41.018156,
+    28.970989
+   ],
+   "headingDeg": 187,
+   "height": 3.1,
+   "radius": 10,
+   "y": 1.3,
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.01807,
+        28.971002
+       ],
+       [
+        41.018074,
+        28.970949
+       ],
+       [
+        41.018156,
+        28.970962
+       ],
+       [
+        41.018151,
+        28.971015
+       ]
+      ]
+     },
+     "y": -2.45,
+     "blend": 0.3
+    }
+   ],
+   "about": {
+    "tr": "Aşağı ineni meydana, yukarı çıkanı vapura götürür. Kalabalığa kapılın, yeter.",
+    "en": "Down to the square, up to the ferries. Just let the crowd carry you."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "eminonu-meydani",
+   "name": {
+    "tr": "Eminönü Meydanı",
+    "en": "Eminönü Square"
+   },
+   "type": "square",
+   "at": [
+    41.01741,
+    28.971068
+   ]
+  },
+  {
+   "id": "eminonu-iskelesi",
+   "name": {
+    "tr": "Eminönü Vapur İskelesi",
+    "en": "Eminönü Ferry Pier"
+   },
+   "type": "pier",
+   "at": [
+    41.01804,
+    28.972815
+   ]
+  },
+  {
+   "id": "halic-motorlari",
+   "name": {
+    "tr": "Haliç Motorları",
+    "en": "Golden Horn Motorboats"
+   },
+   "type": "pier",
+   "at": [
+    41.018665,
+    28.970295
+   ]
+  },
+  {
+   "id": "galata-manzarasi",
+   "name": {
+    "tr": "Köprü Başı",
+    "en": "Bridgehead View"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.018308,
+    28.971491
+   ],
+   "headingDeg": 20
+  },
+  {
+   "id": "rustem-pasa-avlusu",
+   "name": {
+    "tr": "Rüstem Paşa Avlusu",
+    "en": "Rüstem Paşa Court"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.017766,
+    28.968654
+   ],
+   "headingDeg": 316
+  },
+  {
+   "id": "is-bankasi-muzesi-girisi",
+   "name": {
+    "tr": "İş Bankası Müzesi",
+    "en": "İş Bankası Museum"
+   },
+   "type": "museum",
+   "at": [
+    41.016175,
+    28.972663
+   ],
+   "headingDeg": 30
+  },
+  {
+   "id": "dumanli-kahve",
+   "name": {
+    "tr": "Dumanlı Kahve",
+    "en": "Smoky Coffee"
+   },
+   "type": "cafe",
+   "shop": "coffee-house",
+   "at": [
+    41.0166,
+    28.969917
+   ],
+   "headingDeg": 301
+  },
+  {
+   "id": "kakule-baharat",
+   "name": {
+    "tr": "Kakule Baharat",
+    "en": "Cardamom Spices"
+   },
+   "type": "shop",
+   "shop": "dried-fruit-spices",
+   "at": [
+    41.017188,
+    28.969209
+   ],
+   "headingDeg": 214
+  },
+  {
+   "id": "gul-kokusu-lokum",
+   "name": {
+    "tr": "Gül Kokusu Lokumcusu",
+    "en": "Rose Scent Turkish Delight"
+   },
+   "type": "shop",
+   "shop": "lokum-shop",
+   "at": [
+    41.016916,
+    28.969708
+   ],
+   "headingDeg": 216
+  },
+  {
+   "id": "hasircilar-kofte",
+   "name": {
+    "tr": "Hasırcılar Köftecisi",
+    "en": "Hasırcılar Meatballs"
+   },
+   "type": "food",
+   "shop": "meatball-shop",
+   "at": [
+    41.017316,
+    28.968872
+   ],
+   "headingDeg": 34
+  },
+  {
+   "id": "kirk-anahtar",
+   "name": {
+    "tr": "Kırk Anahtar Nalburiye",
+    "en": "Forty Keys Hardware"
+   },
+   "type": "shop",
+   "shop": "hardware",
+   "at": [
+    41.016641,
+    28.9686
+   ],
+   "headingDeg": 239
+  },
+  {
+   "id": "fisi-tak",
+   "name": {
+    "tr": "Fişi Tak Elektronik",
+    "en": "Plug It In Electronics"
+   },
+   "type": "shop",
+   "shop": "electronics",
+   "at": [
+    41.016356,
+    28.968914
+   ],
+   "headingDeg": 226
+  },
+  {
+   "id": "hamal-cay-ocagi",
+   "name": {
+    "tr": "Hamallar Çay Ocağı",
+    "en": "Porters' Tea Room"
+   },
+   "type": "cafe",
+   "shop": "tea-house",
+   "at": [
+    41.016297,
+    28.968255
+   ],
+   "headingDeg": 291
+  },
+  {
+   "id": "esnaf-lokantasi",
+   "name": {
+    "tr": "Tahtakale Esnaf Lokantası",
+    "en": "Tahtakale Traders' Kitchen"
+   },
+   "type": "food",
+   "shop": "eatery",
+   "at": [
+    41.016619,
+    28.968104
+   ],
+   "headingDeg": 224
+  },
+  {
+   "id": "ucuz-kumas",
+   "name": {
+    "tr": "Bir Metre Fazla Giyim",
+    "en": "One Metre Extra Clothes"
+   },
+   "type": "shop",
+   "shop": "clothes",
+   "at": [
+    41.015928,
+    28.969512
+   ],
+   "headingDeg": 226
+  },
+  {
+   "id": "derya-balik-ekmek",
+   "name": {
+    "tr": "Derya Balık Ekmek",
+    "en": "Derya Fish Sandwiches"
+   },
+   "type": "food",
+   "shop": "fish-boat",
+   "at": [
+    41.018448,
+    28.971055
+   ],
+   "headingDeg": 213
+  }
+ ],
+ "props": [
+  {
+   "prop": "simit-cart",
+   "at": [
+    41.017404,
+    28.971385
+   ],
+   "headingDeg": 20
+  },
+  {
+   "prop": "chestnut-corn-cart",
+   "at": [
+    41.01743,
+    28.971623
+   ],
+   "headingDeg": 350
+  },
+  {
+   "prop": "corn-cart",
+   "at": [
+    41.01738,
+    28.971081
+   ],
+   "headingDeg": 30
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    41.01756,
+    28.970672
+   ],
+   "headingDeg": 10
+  },
+  {
+   "prop": "balloon-bunch",
+   "at": [
+    41.017368,
+    28.971506
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "stall-nuts",
+   "at": [
+    41.01746,
+    28.971253
+   ],
+   "headingDeg": 200
+  },
+  {
+   "prop": "juice-stand",
+   "at": [
+    41.01738,
+    28.970703
+   ],
+   "headingDeg": 60
+  },
+  {
+   "prop": "shoeshine-box",
+   "at": [
+    41.01722,
+    28.971372
+   ],
+   "headingDeg": 30
+  },
+  {
+   "prop": "bench-plaza",
+   "at": [
+    41.01742,
+    28.970804
+   ],
+   "headingDeg": 14,
+   "row": {
+    "count": 4,
+    "spacing": 3.4
+   }
+  },
+  {
+   "prop": "bench-plaza",
+   "at": [
+    41.01738,
+    28.970804
+   ],
+   "headingDeg": 194,
+   "row": {
+    "count": 4,
+    "spacing": 3.4
+   }
+  },
+  {
+   "prop": "flag-pole",
+   "at": [
+    41.01746,
+    28.971861
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "city-light",
+   "at": [
+    41.017476,
+    28.971491
+   ],
+   "headingDeg": 14
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.0175,
+    28.9712
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.01738,
+    28.97157
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.01746,
+    28.970619
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "bollard-steel",
+   "at": [
+    41.01767,
+    28.970672
+   ],
+   "headingDeg": 14,
+   "row": {
+    "count": 7,
+    "spacing": 1.6
+   }
+  },
+  {
+   "prop": "sandwich-board",
+   "at": [
+    41.01719,
+    28.971332
+   ],
+   "headingDeg": 34
+  },
+  {
+   "prop": "souvenir-stand",
+   "at": [
+    41.017256,
+    28.971121
+   ],
+   "headingDeg": 34
+  },
+  {
+   "prop": "stall-spices",
+   "at": [
+    41.0173,
+    28.971036
+   ],
+   "headingDeg": 34
+  },
+  {
+   "prop": "stall-flowers",
+   "at": [
+    41.01703,
+    28.971491
+   ],
+   "headingDeg": 300
+  },
+  {
+   "prop": "stall-flowers",
+   "at": [
+    41.01697,
+    28.971451
+   ],
+   "headingDeg": 300
+  },
+  {
+   "prop": "newspaper-stand",
+   "at": [
+    41.01762,
+    28.970539
+   ],
+   "headingDeg": 14
+  },
+  {
+   "prop": "postcard-rack",
+   "at": [
+    41.01724,
+    28.971163
+   ],
+   "headingDeg": 34
+  },
+  {
+   "prop": "street-name-post",
+   "at": [
+    41.0171,
+    28.971451
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "direction-sights",
+   "at": [
+    41.01754,
+    28.971306
+   ],
+   "headingDeg": 14
+  },
+  {
+   "prop": "pickle-stand",
+   "at": [
+    41.018464,
+    28.970883
+   ],
+   "headingDeg": 213
+  },
+  {
+   "prop": "mussel-stand",
+   "at": [
+    41.01838,
+    28.970804
+   ],
+   "headingDeg": 33
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    41.01824,
+    28.971332
+   ],
+   "headingDeg": 33
+  },
+  {
+   "prop": "bench-shore",
+   "at": [
+    41.01829,
+    28.971491
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "fish-box",
+   "at": [
+    41.018416,
+    28.971108
+   ],
+   "headingDeg": 30
+  },
+  {
+   "prop": "box-heap",
+   "at": [
+    41.01831,
+    28.971253
+   ],
+   "headingDeg": 30
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.01838,
+    28.970936
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "bollard-iron",
+   "at": [
+    41.0183,
+    28.971372
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 5,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "drinking-fountain",
+   "at": [
+    41.01826,
+    28.970672
+   ],
+   "headingDeg": 33
+  },
+  {
+   "prop": "chestnut-cart",
+   "at": [
+    41.01816,
+    28.971121
+   ],
+   "headingDeg": 190
+  },
+  {
+   "prop": "sculpture-gulls",
+   "at": [
+    41.01822,
+    28.970804
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "totem-ferry",
+   "at": [
+    41.01802,
+    28.972837
+   ],
+   "headingDeg": 170
+  },
+  {
+   "prop": "ticket-machine",
+   "at": [
+    41.01806,
+    28.97265
+   ],
+   "headingDeg": 170,
+   "row": {
+    "count": 2,
+    "spacing": 1.2
+   }
+  },
+  {
+   "prop": "totem-ferry",
+   "at": [
+    41.01866,
+    28.97032
+   ],
+   "headingDeg": 209
+  },
+  {
+   "prop": "stall-spices",
+   "at": [
+    41.017249,
+    28.969029
+   ],
+   "headingDeg": 216
+  },
+  {
+   "prop": "open-sack",
+   "at": [
+    41.017159,
+    28.969254
+   ],
+   "headingDeg": 216
+  },
+  {
+   "prop": "stall-nuts",
+   "at": [
+    41.017048,
+    28.969381
+   ],
+   "headingDeg": 36
+  },
+  {
+   "prop": "stall-olives",
+   "at": [
+    41.017007,
+    28.969545
+   ],
+   "headingDeg": 216
+  },
+  {
+   "prop": "stall-cheese",
+   "at": [
+    41.016897,
+    28.969694
+   ],
+   "headingDeg": 36
+  },
+  {
+   "prop": "stall-spices",
+   "at": [
+    41.016845,
+    28.969835
+   ],
+   "headingDeg": 216
+  },
+  {
+   "prop": "copper-table",
+   "at": [
+    41.016743,
+    28.970006
+   ],
+   "headingDeg": 36
+  },
+  {
+   "prop": "stall-nuts",
+   "at": [
+    41.016655,
+    28.970126
+   ],
+   "headingDeg": 216
+  },
+  {
+   "prop": "box-heap",
+   "at": [
+    41.017299,
+    28.968938
+   ],
+   "headingDeg": 36
+  },
+  {
+   "prop": "toy-stand",
+   "at": [
+    41.016636,
+    28.9686
+   ],
+   "headingDeg": 60
+  },
+  {
+   "prop": "box-heap",
+   "at": [
+    41.016534,
+    28.96872
+   ],
+   "headingDeg": 235
+  },
+  {
+   "prop": "clothes-rail",
+   "at": [
+    41.01638,
+    28.968873
+   ],
+   "headingDeg": 50
+  },
+  {
+   "prop": "scarf-rack",
+   "at": [
+    41.016289,
+    28.969
+   ],
+   "headingDeg": 230
+  },
+  {
+   "prop": "street-counter",
+   "at": [
+    41.016127,
+    28.969145
+   ],
+   "headingDeg": 50
+  },
+  {
+   "prop": "box-heap",
+   "at": [
+    41.016064,
+    28.96929
+   ],
+   "headingDeg": 230
+  },
+  {
+   "prop": "toy-stand",
+   "at": [
+    41.015899,
+    28.969436
+   ],
+   "headingDeg": 50
+  },
+  {
+   "prop": "carpet-stack",
+   "at": [
+    41.015857,
+    28.969581
+   ],
+   "headingDeg": 230
+  },
+  {
+   "prop": "water-bottles",
+   "at": [
+    41.016297,
+    28.968364
+   ],
+   "headingDeg": 30
+  },
+  {
+   "prop": "copper-table",
+   "at": [
+    41.0166,
+    28.968073
+   ],
+   "headingDeg": 130
+  },
+  {
+   "prop": "bulb-string",
+   "at": [
+    41.017183,
+    28.969199
+   ],
+   "headingDeg": 126
+  },
+  {
+   "prop": "bulb-string",
+   "at": [
+    41.016889,
+    28.969708
+   ],
+   "headingDeg": 126
+  },
+  {
+   "prop": "bulb-string",
+   "at": [
+    41.016518,
+    28.968727
+   ],
+   "headingDeg": 43
+  },
+  {
+   "prop": "bulb-string",
+   "at": [
+    41.016105,
+    28.969199
+   ],
+   "headingDeg": 43
+  }
+ ],
+ "people": [
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.01742,
+    28.971385
+   ],
+   "headingDeg": 20,
+   "hours": [
+    6,
+    22
+   ]
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.017576,
+    28.970672
+   ],
+   "headingDeg": 10,
+   "hours": [
+    6,
+    20
+   ]
+  },
+  {
+   "archetype": "street-sweeper",
+   "activity": "sweep",
+   "at": [
+    41.01733,
+    28.970936
+   ],
+   "headingDeg": 90,
+   "hours": [
+    6,
+    18
+   ]
+  },
+  {
+   "archetype": "elder-woman",
+   "activity": "sell",
+   "at": [
+    41.017444,
+    28.971253
+   ],
+   "headingDeg": 200,
+   "hours": [
+    7,
+    19
+   ]
+  },
+  {
+   "archetype": "child",
+   "activity": "idle",
+   "at": [
+    41.01743,
+    28.971147
+   ],
+   "headingDeg": 40,
+   "hours": [
+    9,
+    20
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.0173,
+    28.971491
+   ],
+   "headingDeg": 320,
+   "hours": [
+    8,
+    22
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "phone",
+   "at": [
+    41.0173,
+    28.971279
+   ],
+   "headingDeg": 40
+  },
+  {
+   "archetype": "student",
+   "activity": "selfie",
+   "at": [
+    41.01831,
+    28.971332
+   ],
+   "headingDeg": 30,
+   "hours": [
+    10,
+    23
+   ]
+  },
+  {
+   "archetype": "police",
+   "activity": "idle",
+   "at": [
+    41.01742,
+    28.971834
+   ],
+   "headingDeg": 0
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit",
+   "at": [
+    41.01742,
+    28.970804
+   ],
+   "headingDeg": 14,
+   "hours": [
+    8,
+    21
+   ]
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "sit",
+   "at": [
+    41.01742,
+    28.970838
+   ],
+   "headingDeg": 14,
+   "hours": [
+    8,
+    21
+   ],
+   "chance": 0.7
+  },
+  {
+   "archetype": "musician",
+   "activity": "play-saz",
+   "at": [
+    41.01746,
+    28.971015
+   ],
+   "headingDeg": 20,
+   "hours": [
+    13,
+    22
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "waiter",
+   "activity": "sell",
+   "at": [
+    41.018464,
+    28.971028
+   ],
+   "headingDeg": 213,
+   "hours": [
+    9,
+    23
+   ]
+  },
+  {
+   "archetype": "cook",
+   "activity": "sell",
+   "at": [
+    41.01844,
+    28.971094
+   ],
+   "headingDeg": 213,
+   "hours": [
+    9,
+    23
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "local-man",
+   "activity": "stand-eat",
+   "at": [
+    41.01843,
+    28.970936
+   ],
+   "headingDeg": 33,
+   "hours": [
+    11,
+    23
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "stand-eat",
+   "at": [
+    41.01839,
+    28.970994
+   ],
+   "headingDeg": 40,
+   "hours": [
+    11,
+    23
+   ]
+  },
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    41.018332,
+    28.971438
+   ],
+   "headingDeg": 10,
+   "hours": [
+    5,
+    23
+   ]
+  },
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    41.018334,
+    28.971491
+   ],
+   "headingDeg": 5,
+   "hours": [
+    5,
+    21
+   ]
+  },
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    41.01833,
+    28.971385
+   ],
+   "headingDeg": 20,
+   "hours": [
+    14,
+    24
+   ],
+   "chance": 0.7
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "lean",
+   "at": [
+    41.018328,
+    28.97157
+   ],
+   "headingDeg": 0,
+   "hours": [
+    8,
+    20
+   ],
+   "chance": 0.7
+  },
+  {
+   "archetype": "worker",
+   "activity": "push-cart",
+   "at": [
+    41.017101,
+    28.969345
+   ],
+   "headingDeg": 126,
+   "hours": [
+    7,
+    19
+   ]
+  },
+  {
+   "archetype": "worker",
+   "activity": "push-cart",
+   "at": [
+    41.016215,
+    28.969054
+   ],
+   "headingDeg": 320,
+   "hours": [
+    7,
+    19
+   ]
+  },
+  {
+   "archetype": "worker",
+   "activity": "carry",
+   "at": [
+    41.016817,
+    28.968422
+   ],
+   "headingDeg": 320,
+   "hours": [
+    7,
+    19
+   ]
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "sell",
+   "at": [
+    41.016831,
+    28.969839
+   ],
+   "headingDeg": 216,
+   "hours": [
+    8,
+    19
+   ]
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "talk",
+   "at": [
+    41.017002,
+    28.969545
+   ],
+   "headingDeg": 216,
+   "hours": [
+    8,
+    19
+   ]
+  },
+  {
+   "archetype": "tea-seller",
+   "activity": "carry",
+   "at": [
+    41.016903,
+    28.969708
+   ],
+   "headingDeg": 300,
+   "hours": [
+    8,
+    19
+   ]
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "sell",
+   "at": [
+    41.016077,
+    28.96929
+   ],
+   "headingDeg": 230,
+   "hours": [
+    8,
+    19
+   ]
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "idle",
+   "at": [
+    41.016815,
+    28.969835
+   ],
+   "headingDeg": 36,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "talk",
+   "at": [
+    41.017013,
+    28.96949
+   ],
+   "headingDeg": 36,
+   "hours": [
+    9,
+    19
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "local-man",
+   "activity": "talk",
+   "at": [
+    41.016138,
+    28.969185
+   ],
+   "headingDeg": 50,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "businessman",
+   "activity": "phone",
+   "at": [
+    41.01806,
+    28.9729
+   ],
+   "headingDeg": 170,
+   "hours": [
+    7,
+    21
+   ]
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.017736,
+    28.970563
+   ],
+   "headingDeg": 104,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.017722,
+    28.970635
+   ],
+   "headingDeg": 104,
+   "chance": 0.7000000000000001
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.017708,
+    28.970709
+   ],
+   "headingDeg": 104,
+   "chance": 0.6000000000000001
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.017694,
+    28.970783
+   ],
+   "headingDeg": 104,
+   "chance": 0.5
+  },
+  {
+   "vehicle": "scooter-courier",
+   "at": [
+    41.016234,
+    28.968982
+   ],
+   "headingDeg": 40,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "scooter-courier",
+   "at": [
+    41.01687,
+    28.968382
+   ],
+   "headingDeg": 320,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "scooter-courier",
+   "at": [
+    41.016595,
+    28.970253
+   ],
+   "headingDeg": 120,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "voltra-truck",
+   "at": [
+    41.017645,
+    28.968386
+   ],
+   "headingDeg": 36,
+   "chance": 0.4
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.01762,
+    28.968642
+   ],
+   "y": 11.3,
+   "hint": {
+    "tr": "Çinilere bakmaya çıkanlar yere bakmaz. Avluda, dar sütunun dibinde.",
+    "en": "Whoever comes up for the tiles never looks at the floor. In the upper court, at the foot of a thin column."
+   }
+  },
+  {
+   "at": [
+    41.01648,
+    28.970502
+   ],
+   "y": 10.0,
+   "hint": {
+    "tr": "Bin çeşit baharatın arasında satılık olmayan tek şey. Çarşının dirseğinde.",
+    "en": "A thousand spices and one thing that is not for sale. At the elbow of the bazaar."
+   }
+  },
+  {
+   "at": [
+    41.018196,
+    28.97082
+   ],
+   "y": 2.2,
+   "hint": {
+    "tr": "Martılar simidi kapar, bunu kapmaz.",
+    "en": "The gulls steal your simit, but not this one."
+   }
+  },
+  {
+   "at": [
+    41.017397,
+    28.971824
+   ],
+   "y": 3.6,
+   "hint": {
+    "tr": "Merdivende oturanların hepsi birini bekliyor. Bu da seni bekliyor.",
+    "en": "Everybody on the mosque steps is waiting for someone. This one is waiting for you."
+   }
+  }
+ ],
+ "buildings": {
+  "w528081263": {
+   "height": 6.5,
+   "floors": 1,
+   "facade": "ottoman",
+   "roof": "hipped",
+   "color": "#cbbd9c"
+  },
+  "w110009548": {
+   "height": 7,
+   "floors": 1,
+   "facade": "ottoman",
+   "roof": "dome",
+   "color": "#d8ccb2"
+  },
+  "w528081283": {
+   "height": 8.5,
+   "floors": 2,
+   "facade": "ottoman",
+   "roof": "dome",
+   "color": "#d9cfb8"
+  },
+  "w528081246": {
+   "height": 21,
+   "floors": 5,
+   "facade": "levantine",
+   "roof": "dome",
+   "color": "#cfc2a6"
+  },
+  "w109980659": {
+   "height": 20,
+   "floors": 4,
+   "facade": "levantine",
+   "roof": "flat",
+   "color": "#c8b48e"
+  },
+  "w112659195": {
+   "height": 11,
+   "floors": 2,
+   "facade": "ottoman",
+   "roof": "dome",
+   "color": "#b98f6c"
+  },
+  "w112659191": {
+   "height": 10,
+   "floors": 2,
+   "facade": "ottoman",
+   "roof": "hipped",
+   "color": "#a97b5a"
+  },
+  "w1272081029": {
+   "height": 9,
+   "floors": 2,
+   "facade": "civic",
+   "roof": "flat",
+   "color": "#d8d2c4"
+  },
+  "w386608171": {
+   "height": 20,
+   "floors": 5,
+   "facade": "office",
+   "roof": "flat",
+   "color": "#bdb3a3"
+  },
+  "w520317345": {
+   "height": 10,
+   "floors": 2,
+   "facade": "ottoman",
+   "roof": "hipped",
+   "color": "#b7946f"
+  },
+  "r7527661": {
+   "height": 11,
+   "floors": 2,
+   "facade": "ottoman",
+   "roof": "hipped",
+   "color": "#c79a78"
+  }
+ }
+}
