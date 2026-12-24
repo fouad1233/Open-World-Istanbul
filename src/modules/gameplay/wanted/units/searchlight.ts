@@ -18,9 +18,9 @@ export class Searchlight {
     if (!scene) return;
     // Apex at the lamp, one metre long, opens downwards; the matrix stretches it.
     const shape = new ConeGeometry(Math.tan(HALF), 1, 40, 1, true).translate(0, -0.5, 0), material = new MeshBasicNodeMaterial({ color: '#cfe0ff', transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false });
-    // Only the near side is drawn, so whoever stands in the light has no veil before the eyes. Dense at the lamp, gone at the ground and at the rim.
+    // Only the near side is drawn, so whoever stands in the light has no veil before the eyes. Dense at the lamp, thin at the ground, gone at the rim.
     const rim = normalWorld.dot(cameraPosition.sub(positionWorld).normalize()).abs().pow(1.6);
-    material.opacityNode = uv().y.pow(1.5).mul(rim).mul(float(0.42)).mul(this.#power);
+    material.opacityNode = uv().y.mul(0.8).add(0.2).pow(1.5).mul(rim).mul(float(0.5)).mul(this.#power);
     this.#veil = new Mesh(shape, material);
     this.#veil.frustumCulled = false;
     this.#veil.renderOrder = 5;
@@ -36,7 +36,7 @@ export class Searchlight {
     if (this.#lamp) {
       this.#lamp.position.set(from.x, from.y, from.z);
       this.#lamp.direction?.copy(way);
-      this.#lamp.intensity = 5200 * power;
+      this.#lamp.intensity = 17000 * power;
       this.#lamp.visible = power > 0.01;
     }
     if (!this.#veil) return;

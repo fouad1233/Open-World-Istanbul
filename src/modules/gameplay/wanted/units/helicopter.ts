@@ -6,7 +6,7 @@ import { Eye, type Scene, type Unit } from '../scene.ts';
 import { Searchlight } from './searchlight.ts';
 
 /** Metres above roofs and street, metres of the circle it flies. */
-const HIGH = 44, WIDE = 38;
+const HIGH = 30, WIDE = 34;
 
 /** Circles over the suspect with a searchlight. After a while it has to go for fuel. */
 export class Helicopter implements Unit {
