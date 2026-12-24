@@ -94,6 +94,22 @@ describe('edits', () => {
     expect(byArea.trees.count).toBe(1);
   });
 
+  it('cuts fences where a zone clears props', () => {
+    const tile = { ...sample(), barriers: { count: 3, start: Uint32Array.of(0, 2, 5, 7), xz: Float32Array.of(0, 50, 100, 50, 0, 80, 40, 80, 40, 200, 48, 48, 52, 52), kind: Uint8Array.of(3, 1, 2), height: Float32Array.of(2, 1, 3) } };
+    const { barriers } = applyEdits(tile, { patches: [], clears: [{ circle: [1024 + 50, -512 + 50, 10], what: ['props'] }] });
+    // The first is cut in two, the second stays whole, the third lay inside.
+    expect(barriers.count).toBe(3);
+    expect([...barriers.kind]).toEqual([3, 3, 1]);
+    expect([...barriers.height]).toEqual([2, 2, 1]);
+    expect([...barriers.xz.subarray(barriers.start[2] * 2)]).toEqual([0, 80, 40, 80, 40, 200]);
+    const first = [...barriers.xz.subarray(0, barriers.start[1] * 2)], second = [...barriers.xz.subarray(barriers.start[1] * 2, barriers.start[2] * 2)];
+    expect(first.slice(0, 2)).toEqual([0, 50]);
+    expect(first[first.length - 2]).toBeCloseTo(40, 0);
+    expect(second[0]).toBeCloseTo(61, 0);
+    expect(second.slice(-2)).toEqual([100, 50]);
+    expect(applyEdits(tile, { patches: [], clears: [{ circle: [1024 + 50, -512 + 50, 10], what: ['buildings'] }] }).barriers.count).toBe(3);
+  });
+
   it('zones without a shape match nothing', () => {
     expect(inZone({}, 0, 0)).toBe(false);
   });

@@ -46,7 +46,8 @@ export function lettering(b: ModelBuilderApi, text: string, h: number, opts: Let
     const glyph = GLYPHS[c];
     if (!glyph) throw new Error(`No letter "${c}" in the vehicle lettering`);
     const thin = narrow(c), full = w + 2 * t;
-    const base = x + t - (thin ? w * 0.5 - t - (full * 0.3) / 2 + t : 0);
+    // Narrow letters are drawn in the middle of a full field and moved into their own narrow one.
+    const base = x + t - (thin ? w * 0.5 + t - (full * 0.3) / 2 : 0);
     for (const stroke of glyph.split(' ')) {
       const pts: Vec2[] = [];
       for (let i = 0; i + 1 < stroke.length; i += 2) pts.push([base + (VALUE(stroke[i]!) / 4) * w, t + (VALUE(stroke[i + 1]!) / 6) * (h - 2 * t)]);

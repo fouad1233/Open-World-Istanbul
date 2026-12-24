@@ -1,6 +1,6 @@
 /** Walls, fences, hedges, guard rails and the city walls. */
 import { hash2 } from '@core/math/index.ts';
-import { BARRIER_KINDS } from '@kit/world/index.ts';
+import { BARRIER_KINDS, groundIndex } from '@kit/world/index.ts';
 import type { Boxes } from './boxes.ts';
 import { hexRgb, type MeshWriter, type Skin, skin, type SolidWriter } from './buffers.ts';
 import type { Plan } from './plan.ts';
@@ -34,7 +34,7 @@ export function buildBarriers(plan: Plan, solid: SolidWriter, screens: MeshWrite
         break;
       case 'hedge': hedge(path, h, plan, solid, boxes); break;
       case 'guard-rail': guardRail(path, h, solid, boxes); break;
-      case 'fence': fence(path, h, dice, solid, screens, boxes); break;
+      case 'fence': fence(path, h, wireHere(plan, points) ? dice : 0.45 + dice * 0.55, solid, screens, boxes); break;
       case 'railing':
         screen(screens, path, 0, 0.08, h - 0.04, SCREEN.bars, hexRgb('#3a4044'));
         sweep(solid, path, block(0.03, h - 0.04, h + 0.02), DARK, false);
@@ -61,6 +61,15 @@ function posts(path: Path, step: number, width: number, h: number, solid: SolidW
     const p = pointAt(path, (path.length * k) / n);
     solid.box(p.x, p.y - 0.2, p.z, width, h + 0.2, width, p.yaw, s);
   }
+}
+
+/** Grounds that people fence in with wire: pitches, yards of works, tracks, open land. Everywhere else a fence has bars. */
+const WIRE = new Set((['pitch-grass', 'pitch-hard', 'industrial', 'rail', 'parking', 'dirt', 'track', 'farmland', 'scrub', 'runway', 'apron', 'playground'] as const).map((id) => groundIndex(id)));
+
+function wireHere(plan: Plan, points: Float32Array): boolean {
+  const k = Math.floor(points.length / 4) * 2, i = Math.min(k, points.length - 4);
+  const dx = points[i + 2] - points[i], dz = points[i + 3] - points[i + 1], l = Math.hypot(dx, dz) || 1, x = points[i] + dx / 2, z = points[i + 1] + dz / 2;
+  return [3, -3].some((side) => WIRE.has(plan.ground(x - (dz / l) * side, z + (dx / l) * side)));
 }
 
 function fence(path: Path, h: number, dice: number, solid: SolidWriter, screens: MeshWriter, boxes: Boxes): void {

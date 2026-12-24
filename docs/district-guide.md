@@ -116,7 +116,7 @@ After every change: `landmark lint <id>`. It checks fields and words against the
 | `height` | highest point of the model, finial and mast included |
 | `radius` | from `at` to the farthest corner of the model. Both numbers decide from how far away it is seen |
 | `y` | base height above the sea. Leave it out on flat ground: the model then stands on the lowest ground under its walls. **Set it** at the shore, on bridges (`0` = sea) and on terraces |
-| `clear.osm` | exact, preferred. `circle` and `polygon` remove every building whose **middle** lies inside: good for buildings with dozens of parts. Default is `what: ["buildings"]`; add `trees`, `surfaces`, `roads`, `props` only if you replace them |
+| `clear.osm` | exact, preferred. `circle` and `polygon` remove every building whose **middle** lies inside: good for buildings with dozens of parts. Default is `what: ["buildings"]`; add `trees`, `surfaces`, `roads`, `props` (fences, garden walls and hedges of the map) only if you replace them |
 | `terrain` | levels the ground: a height in metres or `"average"`, blended over `blend` metres. For every large building on a slope |
 | `floodlight` | colour of the floodlights at night, or `false`. Historic kinds are lit warm white by themselves |
 | `about` | two sentences a guide in Istanbul would say. Turkish first, natural, not translated |
