@@ -23,7 +23,7 @@ import { parseArgs } from 'node:util';
 import { launchBrowser } from '../lib/browser.mjs';
 import { browserSlot, ROOT } from '../lib/dev-server.mjs';
 import { patiently } from '../lib/patience.mjs';
-import { readProfile, sorted } from './profile-read.mjs';
+import { readProfile, sorted, waiting } from './profile-read.mjs';
 
 await patiently(fileURLToPath(import.meta.url), process.argv.slice(2), 'npm run -s profile --');
 
@@ -199,7 +199,7 @@ async function visit(folder) {
   const menuAt = marks.find(([name]) => name === 'start menu')?.[1] ?? Infinity, asked = files.filter((f) => f.from < menuAt), before = asked.filter((f) => !f.again);
   const result = {
     marks: Object.fromEntries(marks), main: started.main.total, driver: started.main.driver, workers: started.inWorkers.reduce((n, w) => n + w.total, 0),
-    cpu: started.cpu, bytes: before.reduce((n, f) => n + f.size, 0), files: before.length,
+    cpu: started.cpu, waiting: waiting(started.main, started.inWorkers), bytes: before.reduce((n, f) => n + f.size, 0), files: before.length,
     modules: Object.fromEntries(reports.map((r) => [r.id, { init: r.initMs, start: r.startMs, main: started.main.asked.get(r.id) ?? 0 }])),
     jobs: Object.fromEntries(merge(started.inWorkers, 'jobs')),
   };
@@ -236,7 +236,7 @@ const both = (value, was, width = 8) => (old ? `${n(was ?? NaN, width)} ->` : ''
 if (!started.note) console.log('NO START MENU within the time.');
 console.log(`== the start, quality ${o.quality}, ${o.card ? 'software graphics card' : 'without a graphics card'}${old ? ', before -> now' : ''}`);
 for (const [name] of marks) console.log(`${both(result.marks[name], old?.marks[name])} ms  ${name}`);
-for (const [key, name] of [['main', 'main thread, our code and three.js'], ['workers', `workers, together (${started.inWorkers.length})`]]) console.log(`${both(result[key], old?.[key])} ms  ${name}`);
+for (const [key, name] of [['waiting', 'nobody worked: waiting for files and timers'], ['main', 'main thread, our code and three.js'], ['workers', `workers, together (${started.inWorkers.length})`]]) console.log(`${both(result[key], old?.[key])} ms  ${name}`);
 console.log(`${both(result.bytes / 1e6, old && old.bytes / 1e6)} MB  in ${result.files} files; asked for again, from the browser's cache on a real server: ${[...new Set(asked.filter((f) => f.again).map((f) => f.path))].join(', ') || 'nothing'}`);
 for (const [key, name] of [['main', 'the main thread'], ['workers', 'the workers'], ['helpers', 'helpers of the browser']]) console.log(`${both(result.cpu[key], old?.cpu?.[key])} ms  real processor time of ${name}`);
 console.log('== modules: init and start (wall), processor time on the main thread');

@@ -95,10 +95,15 @@ export function readProfile(profile, dist, { long = 8 } = {}) {
     if (task && task.ms >= long) tasks.push(task);
     task = null;
   };
-  const spent = new Map();
+  const spent = new Map(), busy = [];
   profile.samples.forEach((id, i) => {
     const ms = Math.max(0, profile.timeDeltas[i + 1] ?? 0) / 1000, node = nodes.get(id);
     now += (profile.timeDeltas[i] ?? 0);
+    if (node.name === '(idle)') return close();
+    // Milliseconds on a clock that all threads of the page share.
+    const from = now / 1000, last = busy.at(-1);
+    if (last && from - last[1] < 1) last[1] = Math.max(last[1], from + ms);
+    else busy.push([from, from + ms]);
     if (node.rest) return close();
     if (task && !node.collector && task.top !== node.top) close();
     if (!node.collector || task) task ??= { at: (now - profile.startTime) / 1000, ms: 0, driver: 0, top: node.top, who: new Map(), what: new Map() };
@@ -129,7 +134,18 @@ export function readProfile(profile, dist, { long = 8 } = {}) {
       add(inclusive, n.key, ms);
     }
   }
-  return { total, driver, self, asked, inclusive, jobs, tasks };
+  return { total, driver, self, asked, inclusive, jobs, tasks, busy, from: profile.startTime / 1000, to: profile.endTime / 1000 };
+}
+
+/** Milliseconds in which none of the threads did anything: waiting for files, timers and for each other. */
+export function waiting(main, workers) {
+  let free = 0, at = main.from;
+  for (const [from, to] of [main, ...workers].flatMap((t) => t.busy).sort((a, b) => a[0] - b[0])) {
+    if (from > at) free += Math.min(from, main.to) - at;
+    at = Math.max(at, to);
+    if (at >= main.to) return free;
+  }
+  return free + main.to - at;
 }
 
 export const sorted = (map, count = Infinity) => [...map].sort((a, b) => b[1] - a[1]).slice(0, count);
