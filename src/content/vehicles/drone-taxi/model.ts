@@ -132,6 +132,10 @@ export function droneTaxi(b: ModelBuilderApi, livery?: string): void {
   if (b.lod < 2) {
     b.mirrorX((c) => c.mat('headlight').box(0.2, 0.05, 0.04, { x: 0.22, y: 0.78, z: -1.5, round: 0.015 }));
     b.mat('taillight').box(0.5, 0.045, 0.03, { y: 1.04, z: 1.56 });
+    // Finds its rider in the dark: a blue belt round the egg and a ring under each motor.
+    b.mirrorX((c) => c.mat('led-blue').tube(LINES.slice(1, -1).map(([z, w, , mid]): Vec3 => [w + 0.012, mid - 0.04, z]), 0.014, { segments: 4 }));
+    for (const [x, z] of TIPS) b.mat('led-blue').cylinder(0.1, 0.02, { x, y: HUB - 0.12, z, segments: 10 });
+    b.light([0, 0.3, 0], { color: '#3a86ff', intensity: 9, range: 6 });
     b.mat('led-green').box(0.05, 0.03, 0.09, { x: 2.29, y: HUB - 0.015, z: -1.5 }).box(0.05, 0.03, 0.09, { x: 2.29, y: HUB - 0.015, z: 1.55 });
     b.mat('led-red').box(0.05, 0.03, 0.09, { x: -2.29, y: HUB - 0.015, z: -1.5 }).box(0.05, 0.03, 0.09, { x: -2.29, y: HUB - 0.015, z: 1.55 });
   }

@@ -10,3 +10,5 @@ flowchart LR
 ```
 
 Nodes: `rotor.main.1..4` (each an upper and a lower rotor), `rotor.main.1.blur` (all eight veils), `door.l/r`.
+
+Blue LEDs (belt round the cabin, a disc under each motor) and one blue light under the belly show it at night.
