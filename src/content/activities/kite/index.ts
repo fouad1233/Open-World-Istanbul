@@ -33,6 +33,8 @@ export default {
   ],
   async play(s) {
     const { keys, rng } = s, model = s.model('kite', draw);
+    // Larger than life, or nobody sees it at the end of its line.
+    model.scale(1.9);
     for (;;) {
       const kite = new Kite(() => rng.next(), s.game.services.tryGet('environment')?.weather === 'lodos' ? 1.3 : 1);
       s.pose('hands-up', { hold: null });
@@ -73,7 +75,9 @@ export default {
         const [x, y, z] = kite.place;
         model.move(x, y, z);
         model.turn(-0.5, kite.angle * -0.5, clamp(-kite.turn * 0.7, -1, 1) + Math.sin(time * 5) * 0.05);
-        s.look({ from: [1.3, 1.5, 3.6], to: [x * 0.7, 2 + y * 0.72, z], fov: 62 });
+        // Kite and ring both stay in the picture.
+        const [rx, ry, rz] = kite.ring;
+        s.look({ from: [1.3, 1.5, 3.6], to: [(x + rx) * 0.4, 1.5 + (y + ry) * 0.42, (z + rz) / 2], fov: 66 });
         s.line({ tr: `${rings} halka   ${Math.round(y)} m`, en: `${rings} rings   ${Math.round(y)} m` });
       }
       s.button(null);

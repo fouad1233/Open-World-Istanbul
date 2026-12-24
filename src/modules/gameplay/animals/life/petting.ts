@@ -37,7 +37,12 @@ export class Petting {
     this.#world = world;
     this.#picture = picture;
     const ground = (x: number, z: number, from: number): number => world.top(x, z, from) ?? world.ground(x, z, from);
-    this.#floor = { ground, free: (a, b) => world.walkable(b.x, b.z) > 0 && world.clear(a.x, a.z, b.x, b.z) && Math.abs(ground(b.x, b.z, b.y + 0.6) - a.y) < 0.6 };
+    this.#floor = { ground, free: (a, b) => {
+      const step = Math.abs(ground(b.x, b.z, b.y + 0.6) - a.y);
+      // Rooms lie far away from the map, which knows nothing about their walls: only the floor counts, not the sofa.
+      if (Math.abs(world.ground(b.x, b.z, b.y + 0.6) - a.y) > 2) return step < 0.3;
+      return step < 0.6 && world.walkable(b.x, b.z) > 0 && world.clear(a.x, a.z, b.x, b.z);
+    } };
     const start: Interactable = { id: 'animals-pet', position: this.#position, radius: 1.9, priority: 1, prompt: () => this.#prompt(), enabled: () => this.#near !== null && !this.#run && this.#picture() !== null, use: () => this.#use() };
     const more: Interactable = {
       id: 'animals-pet-more', position: this.#position, radius: 2.5, modes: ['activity'], prompt: { tr: 'Sevmeye devam et', en: 'Keep going' }, detail: { tr: 'Kalkmak için yürü', en: 'Walk to get up' },

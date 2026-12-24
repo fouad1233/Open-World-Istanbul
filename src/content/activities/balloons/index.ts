@@ -38,7 +38,7 @@ export default {
   async play(s) {
     const { keys, rng } = s;
     s.pose('aim', { at: [0, 0, 0.1], hold: 'rifle' });
-    s.look({ from: [0.32, 1.75, 1.05], to: [0, 1.4, BOARD], fov: 34, cut: true });
+    s.look({ from: [0.8, 1.85, 1.75], to: [0.12, 1.42, BOARD], fov: 36, cut: true });
     for (;;) {
       if (!s.pay(PRICE, 'activity:balloons')) return;
       const targets = seats().map((at, i) => ({ at, up: true, model: s.model(`balloon-${i % 5}`, balloon(COLORS[i % 5]!), [at.x, at.y - 0.15, BOARD]) as ActivityModel }));
