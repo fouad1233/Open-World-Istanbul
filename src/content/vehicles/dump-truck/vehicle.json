@@ -1,0 +1,16 @@
+{
+  "id": "dump-truck",
+  "make": "Kayaoğlu",
+  "model": "Hafriyat 3238",
+  "kind": "car",
+  "class": "truck",
+  "description": {
+    "tr": "İstanbul'un meşhur hafriyat kamyonu. Kasasında koca plakası, altında moloz; yol verin, acelesi var.",
+    "en": "The notorious Istanbul spoil lorry. Its plate painted huge on the body, rubble inside; get out of the way, it is in a hurry."
+  },
+  "price": 3200000,
+  "traffic": 0.22,
+  "colors": ["#e9a414", "#e4641c", "#d8d9d4", "#b8231d"],
+  "dimensions": { "length": 8.2, "width": 2.5, "height": 3.14 },
+  "tags": ["construction", "heavy"]
+}

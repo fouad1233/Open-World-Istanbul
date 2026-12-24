@@ -1,0 +1,16 @@
+{
+  "id": "tow-truck",
+  "make": "Kurtaran",
+  "model": "Çekici 140",
+  "kind": "car",
+  "class": "service",
+  "description": {
+    "tr": "Sarı oto kurtarıcı. Yolda kalanın dostu, yanlış yere park edenin kâbusu.",
+    "en": "A yellow flatbed recovery lorry. A friend to whoever breaks down and a nightmare for whoever parks in the wrong place."
+  },
+  "price": 1450000,
+  "traffic": 0.08,
+  "colors": ["#f2b30f", "#e8e9e6", "#d9481f"],
+  "dimensions": { "length": 7.65, "width": 2.35, "height": 2.73 },
+  "tags": ["recovery", "heavy"]
+}
