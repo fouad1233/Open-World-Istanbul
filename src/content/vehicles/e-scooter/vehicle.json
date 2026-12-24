@@ -1,0 +1,16 @@
+{
+  "id": "e-scooter",
+  "make": "Kanat",
+  "model": "S2",
+  "kind": "bike",
+  "class": "scooter",
+  "description": {
+    "tr": "Kiralık elektrikli scooter. Karekodu okut, kanatlan; parke taşlarında dişlerini sık.",
+    "en": "A hire kick scooter. Scan the code and take wing; clench your teeth on the cobbles."
+  },
+  "price": 0,
+  "traffic": 0.1,
+  "colors": ["#19c3b2"],
+  "dimensions": { "length": 1.18, "width": 0.54, "height": 1.19 },
+  "tags": ["rental", "city"]
+}
