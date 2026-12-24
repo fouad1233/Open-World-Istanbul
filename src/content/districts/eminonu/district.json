@@ -906,35 +906,9 @@
     28.970883
    ],
    "headingDeg": 7,
-   "height": 3.1,
-   "radius": 10,
+   "height": 3.3,
+   "radius": 6.2,
    "y": 3.05,
-   "terrain": [
-    {
-     "shape": {
-      "polygon": [
-       [
-        41.017586,
-        28.97087
-       ],
-       [
-        41.017582,
-        28.970923
-       ],
-       [
-        41.0175,
-        28.97091
-       ],
-       [
-        41.017505,
-        28.970857
-       ]
-      ]
-     },
-     "y": -0.7000000000000002,
-     "blend": 0.3
-    }
-   ],
    "about": {
     "tr": "Oyuncakçı, saatçi, şarj kablosu: karşıya geçmek on dakika sürer, çıkışta mutlaka bir şey almış olursunuz.",
     "en": "Toys, watches, charging cables: crossing takes ten minutes and nobody comes out empty-handed."
@@ -953,35 +927,9 @@
     28.970989
    ],
    "headingDeg": 187,
-   "height": 3.1,
-   "radius": 10,
+   "height": 3.3,
+   "radius": 6.2,
    "y": 1.3,
-   "terrain": [
-    {
-     "shape": {
-      "polygon": [
-       [
-        41.01807,
-        28.971002
-       ],
-       [
-        41.018074,
-        28.970949
-       ],
-       [
-        41.018156,
-        28.970962
-       ],
-       [
-        41.018151,
-        28.971015
-       ]
-      ]
-     },
-     "y": -2.45,
-     "blend": 0.3
-    }
-   ],
    "about": {
     "tr": "Aşağı ineni meydana, yukarı çıkanı vapura götürür. Kalabalığa kapılın, yeter.",
     "en": "Down to the square, up to the ferries. Just let the crowd carry you."
@@ -2251,6 +2199,41 @@
   }
  ],
  "buildings": {
+  "r7574357": {
+   "height": 8.5,
+   "floors": 2,
+   "facade": "ottoman",
+   "roof": "hipped",
+   "color": "#b99a76"
+  },
+  "r7574358": {
+   "height": 9,
+   "floors": 2,
+   "facade": "ottoman",
+   "roof": "hipped",
+   "color": "#c4a27c"
+  },
+  "r7574359": {
+   "height": 12,
+   "floors": 3,
+   "facade": "levantine",
+   "roof": "hipped",
+   "color": "#cdb993"
+  },
+  "w1272081022": {
+   "height": 7,
+   "floors": 2,
+   "facade": "civic",
+   "roof": "flat",
+   "color": "#d5cbb8"
+  },
+  "w524613016": {
+   "height": 8,
+   "floors": 2,
+   "facade": "levantine",
+   "roof": "hipped",
+   "color": "#c9ab84"
+  },
   "w528081263": {
    "height": 6.5,
    "floors": 1,

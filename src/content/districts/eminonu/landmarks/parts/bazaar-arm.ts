@@ -110,7 +110,7 @@ function street(b: ModelBuilderApi, parts: Parts, length: number, bays: number):
     const z = (i + 0.5) * w;
     for (const s of [1, -1]) parts.add('lunette', { x: s * (S.street - 0.01), y: 6.05, z, ry: s * Math.PI / 2 }, (p) => {
       p.mat('window').box(1.5, 1, 0.04).mat('plaster', '#4d7f8c').box(1.8, 0.1, 0.06, { y: -0.12 }).box(1.8, 0.1, 0.06, { y: 1.02 });
-      for (const x of [-1.9, 1.9]) p.mat('plaster', '#cf8a4a').cylinder(0.32, 0.02, { x, y: 0.45, segments: 8 }).mat('plaster', '#3f7480').box(0.34, 0.34, 0.03, { x, y: 0.33 });
+      for (const x of [-1.9, 1.9]) p.mat('plaster', '#cf8a4a').box(0.62, 0.62, 0.02, { x, y: 0.2, skip: 'k' }).mat('plaster', '#3f7480').box(0.36, 0.36, 0.035, { x, y: 0.33, skip: 'k' });
     });
     parts.add('lantern', { x: 0, z }, (p) => {
       p.mat('iron-black').cylinder(0.012, 4.4, { y: 5.6, segments: 3 }).mat('brass').cylinder(0.26, 0.05, { y: 5.55, segments: 10 }).cone(0.2, 0.22, { y: 5.62, segments: 8 });

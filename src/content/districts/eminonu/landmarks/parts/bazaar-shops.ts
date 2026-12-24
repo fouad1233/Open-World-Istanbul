@@ -28,6 +28,11 @@ export function innerShop(b: ModelBuilderApi, w: number, trade: Trade): void {
     b.mat('wood-light', '#a87b4c').box(open, 0.05, 0.4, { y: 1.15 + r * 0.8, z: 3.8, skip: 'klr' });
     for (let i = 0; i < 6; i++) b.mat(trade === 'cloth' ? 'fabric' : 'plastic', pick(colors, i + r * 3)).box(open / 6 - 0.12, 0.42 + ((i * 5 + r) % 3) * 0.07, 0.26, { x: (i - 2.5) * (open / 6), y: 1.2 + r * 0.8, z: 3.74, skip: 'kblr' });
   }
+  // Goods along both side walls: what one sees when walking down the street.
+  for (const s of [1, -1]) for (let r = 0; r < 3; r++) for (let i = 0; i < 3; i++) {
+    b.mat(trade === 'cloth' ? 'fabric' : trade === 'lamps' ? 'iznik' : 'plastic', trade === 'lamps' ? undefined : pick(colors, i * 2 + r + (s > 0 ? 1 : 0)));
+    b.box(0.3, 0.5, 0.95, { x: s * (open / 2 + 0.06), y: 0.95 + r * 0.78, z: 1.2 + i * 1.02, skip: s > 0 ? 'brfk' : 'blfk' });
+  }
   // Counter that leans to the customer.
   b.mat('wood-dark', '#7a5232').box(open - 0.7, 0.62, 0.95, { x: 0.35, z: 0.2 });
   b.mat('brass').box(open - 0.66, 0.05, 0.05, { x: 0.35, y: 0.62, z: -0.29 });
@@ -35,7 +40,7 @@ export function innerShop(b: ModelBuilderApi, w: number, trade: Trade): void {
     b.mat('wood-light', '#8f6238').box(open - 0.7, 0.05, 1.1, { z: 0.55 });
     if (trade === 'spice' || trade === 'herbs') heaps(b, open - 0.8);
     else if (trade === 'sweets') trays(b, open - 0.8);
-    else if (trade === 'lamps') for (let i = 0; i < 10; i++) b.mat('iznik').cylinder(0.07, 0.13, { top: 0.18, segments: 7, x: -open / 2 + 0.6 + (i % 5) * (open - 1.1) / 4.6, y: 0.05, z: 0.28 + Math.floor(i / 5) * 0.5 });
+    else if (trade === 'lamps') for (let i = 0; i < 8; i++) b.mat('iznik').cylinder(0.07, 0.13, { top: 0.18, segments: 7, x: -open / 2 + 0.6 + (i % 4) * (open - 1.1) / 3.4, y: 0.05, z: 0.28 + Math.floor(i / 4) * 0.5 });
     else for (let i = 0; i < 12; i++) b.mat('fabric', pick(CLOTH, i)).box(0.55, 0.16, 0.42, { x: -open / 2 + 0.7 + (i % 6) * (open - 1.2) / 5.5, y: 0.05, z: 0.28 + Math.floor(i / 6) * 0.5 });
   });
   hanging(b, trade, open);
@@ -48,15 +53,15 @@ function heaps(b: ModelBuilderApi, w: number): void {
   for (let i = 0; i < 16; i++) {
     const x = -w / 2 + 0.27 + (i % 8) * (w - 0.54) / 7, z = 0.27 + Math.floor(i / 8) * 0.52;
     b.mat('sand', pick(SPICES, i)).lathe([[0.27, 0.06], [0, 0.42]], { x, z, segments: 7 });
-    if (i % 3 === 0) b.mat('white').box(0.12, 0.09, 0.01, { x, y: 0.42, z, skip: 'tblr' });
+    if (i % 3 === 0) b.mat('white').box(0.12, 0.09, 0.01, { x, y: 0.42, z, skip: 'tblrk' });
   }
 }
 
 function trays(b: ModelBuilderApi, w: number): void {
-  for (let i = 0; i < 10; i++) {
-    const x = -w / 2 + 0.4 + (i % 5) * (w - 0.8) / 4, z = 0.28 + Math.floor(i / 5) * 0.52;
-    b.mat('steel').box(0.8, 0.05, 0.46, { x, y: 0.05, z, skip: 'bk' });
-    for (let k = 0; k < 6; k++) b.mat('plaster', pick(SWEETS, i)).box(0.21, 0.12, 0.18, { x: x - 0.25 + (k % 3) * 0.25, y: 0.1, z: z - 0.1 + Math.floor(k / 3) * 0.21, skip: 'bklr' });
+  for (let i = 0; i < 8; i++) {
+    const x = -w / 2 + 0.5 + (i % 4) * (w - 1) / 3, z = 0.28 + Math.floor(i / 4) * 0.52;
+    b.mat('steel').box(1, 0.05, 0.46, { x, y: 0.05, z, skip: 'bk' });
+    for (let k = 0; k < 6; k++) b.mat('plaster', pick(SWEETS, i)).box(0.27, 0.12, 0.18, { x: x - 0.32 + (k % 3) * 0.32, y: 0.1, z: z - 0.1 + Math.floor(k / 3) * 0.21, skip: 'bklr' });
   }
 }
 

@@ -27,7 +27,7 @@ flowchart LR
 
 ## Known gaps
 
-- The passage of the underpass is not modelled: at the doors the player is taken to the other mouth.
+- The passage of the underpass is not modelled, and its mouths are small houses instead of open stairs, because the ground of the map cannot be cut sharply: at the doors the player is taken to the other side.
 - Inside the Spice Bazaar the shops are scenery; to buy something use the shops of Hasırcılar street. The mosques have no interior.
 - Some people (porters, anglers, shopkeepers) appear as soon as `content/characters` has their archetypes.
 - The preset `yeniCami` has 1551 triangles at LOD 2, 51 above the budget (entered in the test).
