@@ -12,8 +12,8 @@ const TULIPS = ['#c8202f', '#f0c233', '#e58ab0'];
 function tulips(b: ModelBuilderApi, color: string): void {
   b.mat('dirt', '#6b5238').box(3.6, 0.12, 1.1).mat('grass', '#6f9a52').box(3.4, 0.2, 0.9, { y: 0.1 });
   if (b.lod) { b.mat('leaves', color).box(3.3, 0.1, 0.85, { y: 0.3 }); return; }
-  for (let i = 0; i < 84; i++) {
-    const x = -1.6 + (i % 21) * 0.16 + b.random(-0.05, 0.05), z = -0.36 + Math.floor(i / 21) * 0.24 + b.random(-0.06, 0.06), h = b.random(0.1, 0.2);
+  for (let i = 0; i < 36; i++) {
+    const x = -1.6 + (i % 12) * 0.29 + b.random(-0.05, 0.05), z = -0.36 + Math.floor(i / 12) * 0.34 + b.random(-0.06, 0.06), h = b.random(0.1, 0.2);
     b.mat('leaves', '#5f8a45').cylinder(0.012, h, { x, y: 0.29, z, segments: 3, caps: false }).mat('fabric', color).lathe([[0.012, 0], [0.045, 0.03], [0.04, 0.08], [0, 0.11]], { x, y: 0.28 + h, z, segments: 5, caps: false });
   }
 }

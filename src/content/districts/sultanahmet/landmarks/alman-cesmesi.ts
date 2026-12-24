@@ -20,7 +20,7 @@ function basinSide(b: ModelBuilderApi): void {
 
 function column(b: ModelBuilderApi): void {
   b.mat('marble', MARBLE).box(0.62, 0.14, 0.62).lathe([[0.3, 0.14], [0.31, 0.22], [0.25, 0.27], [0.27, 0.34], [0.22, 0.38]], { segments: 14, caps: false });
-  b.mat('granite', PORPHYRY).cylinder(0.215, COLUMN - 0.38, { y: 0.38, top: 0.19, segments: 16, caps: false });
+  b.mat('terrazzo', PORPHYRY).cylinder(0.215, COLUMN - 0.38, { y: 0.38, top: 0.19, segments: 16, caps: false });
   b.mat('marble', MARBLE).lathe([[0.19, COLUMN], [0.23, COLUMN + 0.06], [0.22, COLUMN + 0.12], [0.34, COLUMN + 0.42], [0.36, COLUMN + 0.46]], { segments: 12, caps: false }).box(0.66, 0.14, 0.66, { y: COLUMN + 0.46 });
 }
 
@@ -35,7 +35,7 @@ export default {
     for (const s of [1, -1]) b.mat('marble', MARBLE).box(0.3, 0.9, 2.3, { x: s * 1.15, z: -4.85 }).box(0.42, 0.1, 2.4, { x: s * 1.15, y: 0.9, z: -4.85 });
 
     b.at(0, FLOOR, 0, () => {
-      if (far) b.mat('granite', PORPHYRY).ring(8, corner, () => b.box(0.4, COLUMN + 0.6, 0.4), { start: eight });
+      if (far) b.mat('terrazzo', PORPHYRY).ring(8, corner, () => b.box(0.4, COLUMN + 0.6, 0.4), { start: eight });
       else b.instances(Array.from({ length: 8 }, (_, i) => { const a = eight + (i * Math.PI) / 4; return { x: corner * Math.cos(a), z: -corner * Math.sin(a), ry: a - Math.PI / 2 }; }), column);
     });
     // Marble parapets between the columns, open at the stairs, and the round well in the middle.
@@ -48,7 +48,7 @@ export default {
       b.mat('marble', MARBLE).arch(w, w / 2, 0.5, { shape: 'round', pier: 0.33, top: 0.42 });
       if (!b.detail) return;
       b.mat('marble', '#cfc6b3').arch(w + 0.02, w / 2 + 0.01, 0.06, { shape: 'round', pier: 0.12, top: 0.12, z: -0.27 });
-      b.mat(i % 2 ? 'gold' : 'granite', i % 2 ? '#caa64a' : '#3e5a50').at({ y: w / 2 + 0.14, z: -0.27, rx: -Math.PI / 2 }, () => b.cylinder(0.12, 0.04, { segments: 12 }));
+      b.mat(i % 2 ? 'gold' : 'terrazzo', i % 2 ? '#caa64a' : '#3e5a50').at({ y: w / 2 + 0.14, z: -0.27, rx: -Math.PI / 2 }, () => b.cylinder(0.12, 0.04, { segments: 12 }));
       for (const s of [1, -1]) b.at({ x: s * (w / 2 - 0.08), y: w / 2 - 0.02, z: -0.26, rx: -Math.PI / 2 }, () => b.cylinder(0.16, 0.03, { segments: 12 }));
     }));
     const top = SPRING + (SIDE - 0.62) / 2 + 0.42;
@@ -57,7 +57,7 @@ export default {
 
     // Copper dome with ribs, mosaic below it.
     b.at(0, top + 0.32, 0, () => {
-      ringLoft(b.mat('copper-green', '#7d998a'), 8, [{ r: 3.8, y: 0 }, { r: 3.5, y: 0.28 }, { r: 3.3, y: 0.75 }, { r: 2.85, y: 1.3 }, { r: 2.1, y: 1.8 }, { r: 1.15, y: 2.12 }, { r: 0.3, y: 2.25 }], { cap: true });
+      ringLoft(b.mat('copper-green', '#7d998a'), 8, [{ r: 4.08, y: 0 }, { r: 3.78, y: 0.28 }, { r: 3.55, y: 0.75 }, { r: 3.07, y: 1.3 }, { r: 2.27, y: 1.8 }, { r: 1.23, y: 2.12 }, { r: 0.3, y: 2.25 }], { cap: true });
       if (b.detail) b.mat('copper-green', '#5f7a6d').ring(8, 0, () => b.tube([[0, 0.05, -4.05], [0, 0.32, -3.75], [0, 0.8, -3.52], [0, 1.36, -3.04], [0, 1.86, -2.24], [0, 2.18, -1.2], [0, 2.3, -0.3]], 0.05, { segments: 5 }), { start: eight });
       b.mat('gold').lathe([[0.3, 2.2], [0.12, 2.36], [0.2, 2.5], [0.06, 2.66], [0.1, 2.76], [0, 3]], { segments: 10, caps: false });
     });

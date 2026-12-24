@@ -32,9 +32,9 @@ function hieroglyphs(b: ModelBuilderApi): void {
 
 function shaft(b: ModelBuilderApi): void {
   const h = SHAFT - TIP;
-  b.mat('granite', '#c79f90').box(HALF * 2, h, HALF * 2, { taper: SLENDER, bevel: 0.03 });
+  b.mat('terrazzo', '#c79f90').box(HALF * 2, h, HALF * 2, { taper: SLENDER, bevel: 0.03 });
   b.at({ y: h, ry: Math.PI / 4 }, () => b.cylinder(HALF * SLENDER * Math.SQRT2, TIP, { top: 0.03, segments: 4, flat: true }));
-  if (b.detail) b.mat('granite', CARVED).ring(4, HALF, () => b.at({ rx: Math.atan((HALF * (1 - SLENDER)) / h) }, () => hieroglyphs(b)));
+  if (b.detail) b.mat('terrazzo', CARVED).ring(4, HALF, () => b.at({ rx: Math.atan((HALF * (1 - SLENDER)) / h) }, () => hieroglyphs(b)));
 }
 
 /** A person of the relief: robe and head, half sunk into the stone. */
@@ -68,7 +68,7 @@ export default {
     if (b.detail) {
       b.mat('marble', '#c4b9a4').ring(4, 1.9, (_, i) => b.at(0, 1.05, 0, () => plinth(b, i))).ring(4, 1.55, () => b.at(0, 3.55, 0, () => court(b)));
       // Red granite blocks repair the corners of the lower plinth.
-      b.mat('granite', '#a77463').mirrorX(() => b.box(0.62, 1.1, 0.62, { x: 1.62, y: 1.05, z: 1.62, bevel: 0.03 }).box(0.62, 1.1, 0.62, { x: 1.62, y: 1.05, z: -1.62, bevel: 0.03 }));
+      b.mat('terrazzo', '#a77463').mirrorX(() => b.box(0.62, 1.1, 0.62, { x: 1.62, y: 1.05, z: 1.62, bevel: 0.03 }).box(0.62, 1.1, 0.62, { x: 1.62, y: 1.05, z: -1.62, bevel: 0.03 }));
       const c = 4.6, fence: Vec3[] = [[c, 0.2, c], [c, 0.2, -c], [-c, 0.2, -c], [-c, 0.2, c]];
       b.mat('iron-black').balustrade(fence, { style: 'bars', h: 0.95, closed: true });
     }
