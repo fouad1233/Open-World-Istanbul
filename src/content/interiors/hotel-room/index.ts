@@ -50,7 +50,7 @@ export default {
   size: { x: 5.9, y: 3.3, z: 8 },
   spawn: { position: [0.95, 0.02, 2.6], yaw: 0 },
   view: { scene: 'golden-horn', height: 72, headingDeg: 218 },
-  door: { at: [41.0312, 28.9742], headingDeg: 60 },
+  door: { at: [41.03107, 28.97414], headingDeg: 309 },
   price: { night: 2500 },
   plan,
   furniture,

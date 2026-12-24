@@ -64,7 +64,7 @@ export default {
   size: { x: 5.7, y: 2.8, z: 7.1 },
   spawn: { position: [1.6, 0.02, -2.95], yaw: PI * 0.8 },
   view: { scene: 'street', height: 1.4, headingDeg: 340 },
-  door: { at: [41.0311, 28.9488], headingDeg: 160 },
+  door: { at: [41.03126, 28.94885], headingDeg: 44 },
   price: { buy: 85_000 },
   stock: { lentils: 2, 'pogaca-dough': 1, 'manti-raw': 1, 'menemen-mix': 1, yoghurt: 1, olives: 1 },
   plan,
