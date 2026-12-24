@@ -1,0 +1,16 @@
+{
+  "id": "panel-van",
+  "make": "Fordan",
+  "model": "Kurye",
+  "kind": "car",
+  "class": "van",
+  "description": {
+    "tr": "Mahallenin iş yükünü o taşır: sabah fırının, öğlen kargonun, akşam çiçekçinin. Dörtlüleri yakınca her yer park yeri.",
+    "en": "It carries the neighbourhood: the bakery at dawn, parcels at noon, the florist at dusk. Hazard lights on, and anywhere is a parking space."
+  },
+  "price": 980000,
+  "traffic": 0.8,
+  "colors": ["#f1f0eb", "#f1f0eb", "#e9e4d6", "#d7dbdf"],
+  "dimensions": { "length": 4.16, "width": 1.76, "height": 1.8 },
+  "tags": ["van", "city", "delivery"]
+}
