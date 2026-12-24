@@ -46,7 +46,7 @@ export function hangSigns(mesh: FrontMesh, signs: ModelSign[], leds: Leds, shop:
 type Face = (u0: number, u1: number, v0: number, v1: number, d: number, text: string, font: Font, pair: Pair, glow: number) => void;
 
 function nameBoard(mesh: FrontMesh, face: Face, shop: Shop, u0: number, u1: number, v0: number, v1: number, r: (k: number) => number): void {
-  const { board, look, font } = shop, neon = font === 'neon', old = font === 'serif' && r(1) < 0.4, deep = old ? 0.05 : 0.1 + r(2) * 0.1, d = PROUD + deep, glow = old ? 0.08 : 0.35 + r(3) * 0.3, swap: Pair = [board[1], board[0]];
+  const { board, look, font } = shop, neon = font === 'neon', old = font === 'serif' && r(1) < 0.4, deep = old ? 0.05 : 0.1 + r(2) * 0.1, d = PROUD + deep, glow = old ? 0.08 : (0.35 + r(3) * 0.3) * (neon ? 0.55 : 1), swap: Pair = [board[1], board[0]];
   const loud = !neon && (font === 'sans' ? r(4) < 0.8 : r(4) < 0.55), name = loud ? upper(shop.name) : shop.name, words = look.words[Math.floor(r(5) * look.words.length)] ?? '';
   mesh.paint(old ? 'wood-painted' : 'metal-painted', r(6) < 0.5 ? board[0] : '#b9bcbe').box(u0 - 0.015, u1 + 0.015, v0 - 0.015, v1 + 0.015, 0, d);
   const front = d + 0.004, w = u1 - u0, h = v1 - v0, kind = r(7);

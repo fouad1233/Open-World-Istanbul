@@ -1,4 +1,5 @@
 import { BufferAttribute, BufferGeometry, Color, type MeshStandardNodeMaterial, type Node, type NodeMaterial, type TextureNode } from 'three/webgpu';
+import { attribute, fwidth, mix, smoothstep, step, texture, varying } from 'three/tsl';
 import type { ModelSign, Vec3 } from '@contracts';
 import { signAtlas } from '@kit/render/index.ts';
 import { signClass } from '@kit/render/sign-material.ts';
@@ -8,11 +9,17 @@ const length = (a: Vec3, b: Vec3): number => Math.max(Math.hypot(b[0] - a[0], b[
 
 /** The sign material of the kit, reading the texts of the shops. */
 export function shopSignMaterial(atlas: TextAtlas): NodeMaterial {
-  const m = signClass(), shared = signAtlas().texture;
-  for (const part of [m.colorNode, (m as MeshStandardNodeMaterial).emissiveNode]) (part as Node).traverse((n) => {
+  const m = signClass() as MeshStandardNodeMaterial, shared = signAtlas().texture;
+  for (const part of [m.colorNode, m.emissiveNode]) (part as Node).traverse((n) => {
     const t = n as TextureNode;
     if (t.isTextureNode && t.value === shared) t.value = atlas.texture;
   });
+  // The kit lights the box through the letters as well; dark ones would vanish at night.
+  const row = (name: string): Node<'vec4'> => varying(attribute<'vec4'>(name, 'vec4'));
+  const at = varying(attribute<'vec2'>('signText', 'vec2')), rect = row('signRect'), ink = row('signInk'), ground = row('signGround');
+  const field = texture(atlas.texture, rect.xy.add(at.clamp().mul(rect.zw))).depth(ground.w.add(0.5).toInt()).r, soft = fwidth(field).mul(0.75).clamp(0.02, 0.5);
+  const letter = smoothstep(soft.negate(), soft, field.sub(0.5)).mul(step(ink.w, 1.5)), bright = ink.r.max(ink.g).max(ink.b).mul(1.6).clamp(0.04, 1);
+  m.emissiveNode = (m.emissiveNode as Node<'vec3'>).mul(mix(1, bright, letter));
   return m;
 }
 
