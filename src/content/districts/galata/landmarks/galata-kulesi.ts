@@ -9,8 +9,8 @@ import { alem } from '@kit/ottoman/index.ts';
  */
 const R = 8.225;
 const BANDS = 30.4, GALLERY = 44.7, LANDING = 2.55;
-const STONE: Surface = ['rubble-wall', '#c3b69e'], TRIM: Surface = ['limestone', '#cfc4ae'], BRICK: Surface = ['brick-old', '#a8765c'];
-const PLASTER: Surface = ['limestone-pale', '#d8ccb4'], IRON: Surface = ['iron-black', '#2c3033'];
+const STONE: Surface = ['rubble-wall', '#a99c85'], TRIM: Surface = ['limestone', '#bfb39b'], BRICK: Surface = ['brick-old', '#a8765c'];
+const PLASTER: Surface = ['limestone-pale', '#cbbfa6'], IRON: Surface = ['iron-black', '#2c3033'];
 const use = (b: ModelBuilderApi, s: Surface): ModelBuilderApi => b.mat(s[0], s[1]);
 
 /** Equal arched windows of one storey: count, size, sill above the foot of the storey, turn of the row in bays. */
@@ -21,7 +21,7 @@ function roundWall(b: ModelBuilderApi, r: number, y: number, h: number, wall: Su
   if (b.lod === 2) return void use(b, wall).cylinder(r, h, { y, segments: 72, caps: false });
   const piece = (2 * Math.PI * r) / row.n;
   b.ring(row.n, r, () => {
-    use(b, wall).wall(piece, h, reveal + 0.05, [{ x: piece / 2, y: row.y, w: row.w, h: row.h, shape: 'round' }], { y, radius: r, reveal, glass: 'window', frame: 'wood-dark' });
+    use(b, wall).wall(piece * 1.002, h, reveal + 0.05, [{ x: piece * 0.501, y: row.y, w: row.w, h: row.h, shape: 'round' }], { y, radius: r, reveal, glass: 'window', frame: 'wood-dark' });
     if (b.detail) use(b, frame), archFrame(b, row.w, row.h, 'round', 0.26, 0.07, 0, y + row.y, -0.02);
   }, { start: ((row.turn ?? 0) / row.n) * Math.PI * 2 });
 }
