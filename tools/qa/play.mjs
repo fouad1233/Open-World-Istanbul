@@ -170,7 +170,7 @@ async function perform(names) {
       if (hits) text += `; hurt: ${hits}`;
     }
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${name.padEnd(10)} ${text}  (${((performance.now() - t) / 1000).toFixed(0)} s)`);
-    if (!ok && name === 'start') return false;
+    if (!ok && (name === 'start' || tab.isClosed() || /crashed/.test(text))) return false;
     if (performance.now() > deadline) {
       console.log('The time is over; the remaining steps were not played.');
       failed++;

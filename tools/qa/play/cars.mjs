@@ -60,8 +60,9 @@ export const cars = {
     await g.go(STREET, 0);
     const found = await g.eval(async () => {
       const qa = window.__qa, vehicles = qa.service('vehicles');
+      const passed = new Set();
       for (let i = 0; i < 40; i++) {
-        const p = qa.player.position, near = [...vehicles.all].filter((v) => v.driver && v.driver !== qa.player && v.def.kind === 'car' && v.def.dimensions.length < 6 && Math.hypot(v.position.x - p.x, v.position.z - p.z) < 220);
+        const p = qa.player.position, near = [...vehicles.all].filter((v) => !passed.has(v) && v.driver && v.driver !== qa.player && v.def.kind === 'car' && v.def.dimensions.length < 6 && Math.hypot(v.position.x - p.x, v.position.z - p.z) < 220);
         const slow = near.sort((a, b) => Math.abs(a.speed) - Math.abs(b.speed))[0];
         if (slow) {
           // Steps into the road in front of it, as thieves do.
@@ -70,6 +71,11 @@ export const cars = {
           qa.player.invincible = true;
           await qa.wait(qa.player.teleport([x, slow.position.y + 0.3, z], slow.yaw + Math.PI));
           await qa.run(4, () => Math.abs(slow.speed) < 0.5);
+          if (Math.abs(slow.speed) > 1 || Math.hypot(qa.player.position.x - slow.position.x, qa.player.position.z - slow.position.z) > 10) {
+            // Drove round the player; the next one, please.
+            passed.add(slow);
+            continue;
+          }
           return { id: slow.def.id, speed: qa.round(slow.speed), away: qa.round(Math.hypot(qa.player.position.x - slow.position.x, qa.player.position.z - slow.position.z)), cars: near.length };
         }
         await qa.run(1);
