@@ -7,7 +7,7 @@ import { chooseLane, planAhead } from './choice.ts';
 import { mayGo, progress, type Crowd } from './crossing.ts';
 import { passing } from './passing.ts';
 
-export interface NewAgent { arc: number; lane: number; s: number; v: number; body: Body; temper: Temper; top: number }
+export interface NewAgent { arc: number; lane: number; s: number; v: number; body: Body; temper: Temper; top: number; /** Exact place of a car that was somewhere already. */ u?: number; yaw?: number }
 
 /** Something to brake for: metres to it, its speed, what it is, and who. */
 type Heed = (gap: number, speed: number, reason: Agent['reason'], other?: Agent) => void;
@@ -50,11 +50,11 @@ export class TrafficSim implements Crowd {
     return this.net.turn(a.arc, a.lane, next, this.net.laneInto(a.arc, a.lane, next));
   }
 
-  add({ arc: id, lane, s, v, body, temper, top }: NewAgent): Agent {
-    const arc = this.net.arc(id), u = this.net.laneAt(arc, lane);
+  add({ arc: id, lane, s, v, body, temper, top, u: exact, yaw }: NewAgent): Agent {
+    const arc = this.net.arc(id), u = exact ?? this.net.laneAt(arc, lane);
     const a: Agent = {
       id: this.#serial++, body, temper, arc, lane, s, u, v, a: 0, turn: null, p: 0, drift: 0, plan: [], routed: false, goal: null, arrived: false, claims: [], dodge: null, halt: null, reason: 'free',
-      still: 0, stuck: 0, calm: false, waited: 0, aside: 0, panic: 0, think: this.#rng.next(), light: 'none', honkAt: 0, honkUntil: 0, obstacle: null, fx: 0, fz: 0, rx: 0, rz: 0, y: 0, yaw: 0, top,
+      still: 0, stuck: 0, calm: false, waited: 0, aside: 0, panic: 0, think: 0, light: 'none', honkAt: 0, honkUntil: 0, obstacle: null, fx: 0, fz: 0, rx: 0, rz: 0, y: 0, yaw: 0, top,
     };
     this.agents.add(a);
     this.#enter(a, arc);
@@ -62,8 +62,8 @@ export class TrafficSim implements Crowd {
     this.net.at(arc, s, u, at);
     a.fx = at.x;
     a.fz = at.z;
-    a.rx = at.x - at.tx * body.wheelbase;
-    a.rz = at.z - at.tz * body.wheelbase;
+    a.rx = at.x + (yaw === undefined ? -at.tx : Math.sin(yaw)) * body.wheelbase;
+    a.rz = at.z + (yaw === undefined ? -at.tz : Math.cos(yaw)) * body.wheelbase;
     this.#pose(a);
     return a;
   }
@@ -108,7 +108,8 @@ export class TrafficSim implements Crowd {
   #decide(a: Agent, dt: number): void {
     const { net } = this, { temper, arc } = a;
     if ((a.think -= dt) <= 0) this.#think(a);
-    const limit = Math.min(arc.limit * temper.pace * (a.panic > 0 ? 1.7 : 1) * (a.aside > 0 ? 0.45 : 1), a.top);
+    // Slowly past a car in the second row.
+    const limit = Math.min(arc.limit * temper.pace * (a.panic > 0 ? 1.7 : 1) * (a.aside > 0 ? 0.45 : 1), a.top, a.dodge ? 5 + temper.rude * 3 : 99);
     const local = a.turn ? a.turn.pace : net.pace(arc, a.s), rush = 0.9 + temper.rude * 0.3 + (a.panic > 0 ? 0.35 : 0), wish = Math.max(1.5, Math.min(limit, local * rush));
     let acc = temper.pull * (1 - Math.min(4, a.v / wish) ** 4), why = 'free' as Agent['reason'];
     let calm = false;

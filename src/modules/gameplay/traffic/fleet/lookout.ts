@@ -99,16 +99,17 @@ export class Lookout {
 
   #car(a: Agent, v: Vehicle, n: number): Obstacle | null {
     const { length, width } = v.def.dimensions, s = Math.sin(v.yaw), c = Math.cos(v.yaw), arm = Math.max(0, (length - width) / 2);
-    let near = Infinity, far = -Infinity, low = Infinity, high = -Infinity;
+    let near = Infinity, far = -Infinity, low = Infinity, high = -Infinity, inside = false;
     for (const k of [-1, -0.33, 0.33, 1]) {
       const p = this.#project(v.position.x + s * arm * k, v.position.z + c * arm * k, n);
-      if (!p || Math.abs(p.side) > (a.body.width + width) / 2 + 0.1) continue;
+      if (!p) continue;
+      inside ||= Math.abs(p.side) < (a.body.width + width) / 2 + 0.1;
       near = Math.min(near, p.along - width / 2);
       far = Math.max(far, p.along + width / 2);
       low = Math.min(low, p.side);
       high = Math.max(high, p.side);
     }
-    if (near === Infinity || far < nose(a)) return null;
+    if (!inside || far < nose(a)) return null;
     const speed = -(v.velocity.x * Math.sin(a.yaw) + v.velocity.z * Math.cos(a.yaw));
     return { gap: near - nose(a), speed, u: a.u + (low + high) / 2, half: width / 2 + (high - low) / 2, length: far - near, alive: false, polite: false };
   }

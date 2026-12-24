@@ -24,6 +24,8 @@ export interface Scene {
   life(x: number, z: number): number;
   /** Could the player see a car there? */
   sees(x: number, y: number, z: number): boolean;
+  /** Does something stand there that is not part of the traffic? */
+  taken?(x: number, y: number, z: number): boolean;
 }
 
 export interface Place { arc: number; lane: number; s: number; x: number; y: number; z: number }
@@ -93,6 +95,7 @@ export class Spawner {
       if (d > this.radius + SEAM * 0.6 || d < (anywhere ? 14 : BACK)) continue;
       if (!anywhere && scene.sees(at.x, at.y, at.z) && d < Math.min(230, this.radius * 0.85)) continue;
       if (this.#sim.on(id).some((o) => Math.abs(o.s - s) < (o.body.length + length) * 0.75 + 6 && Math.abs(o.lane - lane) < 1.5)) continue;
+      if (scene.taken?.(at.x, at.y, at.z)) continue;
       return { arc: id, lane, s, x: at.x, y: at.y, z: at.z };
     }
     return null;

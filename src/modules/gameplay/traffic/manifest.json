@@ -1,0 +1,11 @@
+{
+  "id": "traffic",
+  "layer": "gameplay",
+  "title": { "tr": "Trafik", "en": "Traffic" },
+  "summary": "Istanbul traffic on the real road graph: density by hour and district, lanes, junctions, lights, honking, taxis that stop for a wave, crashes with consequences, boats on open water, and drivers for hire.",
+  "provides": ["drivers"],
+  "requires": ["roads", "vehicles", "entities"],
+  "optional": ["signals", "world", "render", "player", "environment", "characters", "npcs", "water"],
+  "emits": ["traffic:hailed", "ui:subtitle"],
+  "listens": ["vehicle:mode", "vehicle:entered", "vehicle:left", "vehicle:despawned", "vehicle:crash", "vehicle:exploded", "entity:damaged", "player:spawned", "player:respawned"]
+}
