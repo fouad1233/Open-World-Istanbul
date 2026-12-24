@@ -29,16 +29,23 @@ function column(b: ModelBuilderApi, plain: boolean): void {
   b.box(1.1, 0.55, 1.1, { y: y + 0.76, skip: 't' });
 }
 
-/** Groin vault over one bay, seen from below. */
-function vault(b: ModelBuilderApi): void {
-  const n = 6, at = (i: number): number => -Math.cos((Math.PI * i) / n);
+/** What the still water shows of a column: the same shape hanging down from y = 0, darker. */
+function sunkColumn(b: ModelBuilderApi): void {
+  const h = SPRING - WATER;
+  b.mat('marble', '#6d675b').cylinder(0.38, h - 1.3, { y: 1.3 - h, top: 0.43, segments: 6, caps: false }).cylinder(0.72, 0.8, { y: 0.5 - h, top: 0.42, segments: 6, flat: true, caps: false }).box(1.1, 0.55, 1.1, { y: -h, skip: 'b' });
+}
+
+/** Groin vault over one bay, seen from below; `side` -1: its mirror image in the water, seen from above. */
+function vault(b: ModelBuilderApi, side: 1 | -1 = 1): void {
+  const n = side > 0 ? 6 : 4, at = (i: number): number => -Math.cos((Math.PI * i) / n);
   const h = (u: number, v: number): number => RISE * Math.sqrt(Math.max(0, 1 - Math.min(u * u, v * v)));
-  const p = (i: number, k: number): Vec3 => [(at(i) * PX) / 2, h(at(i), at(k)), (at(k) * PZ) / 2];
-  b.mat('brick-byzantine', '#b98a6c');
+  const p = (i: number, k: number): Vec3 => [(at(i) * PX) / 2, side * h(at(i), at(k)), (at(k) * PZ) / 2];
+  b.mat('brick-byzantine', side > 0 ? '#b98a6c' : '#5d4637');
+  const tri = (o: Vec3, q: Vec3, r: Vec3): void => void (side > 0 ? b.tri(o, q, r) : b.tri(o, r, q));
   for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) {
     const [a, c, d, e] = [p(i, k), p(i + 1, k), p(i + 1, k + 1), p(i, k + 1)];
-    if ((i < n / 2) === (k < n / 2)) b.tri(a, c, d).tri(a, d, e);
-    else b.tri(a, c, e).tri(c, d, e);
+    if ((i < n / 2) === (k < n / 2)) { tri(a, c, d); tri(a, d, e); }
+    else { tri(a, c, e); tri(c, d, e); }
   }
 }
 
@@ -63,26 +70,33 @@ function deck(b: ModelBuilderApi, from: Vec2, to: Vec2, gaps: ReadonlyArray<{ si
   });
 }
 
-/** Head of a Gorgon carved on a block, chin on y = 0, face to −Z. */
+/** Head of a Gorgon carved on a block, chin on y = 0, face to −Z: broad cheeks, heavy lids, thick locks that end in snakes. */
 function medusa(b: ModelBuilderApi): void {
-  const stone = '#b3b39c', dark = '#96977f';
-  b.mat('marble', dark).box(1.5, 1.5, 1.1, { z: 0.35, bevel: 0.12 });
-  b.mat('marble', stone).at({ y: 0.78, z: -0.18, s: [1, 1.22, 0.72] }, () => b.sphere(0.56, { segments: 18 }));
-  b.at(0, 0, -0.55, () => {
-    b.cylinder(0.075, 0.36, { y: 0.66, top: 0.045, segments: 6 }).sphere(0.1, { y: 0.68, z: -0.03, segments: 8 });
-    for (const s of [-1, 1]) {
-      b.mat('marble', stone).at({ x: s * 0.2, y: 0.98, rz: s * 0.18 }, () => b.box(0.27, 0.06, 0.1, { bevel: 0.02 }));
-      b.at({ x: s * 0.2, y: 0.89, z: 0.02, s: [1.35, 0.85, 0.6] }, () => b.sphere(0.085, { segments: 8 }));
-      b.at({ x: s * 0.27, y: 0.62, z: 0.09 }, () => b.sphere(0.13, { segments: 8 }));
-    }
-    b.mat('marble', dark).box(0.32, 0.035, 0.08, { y: 0.475, z: 0.02 }).mat('marble', stone).box(0.3, 0.06, 0.1, { y: 0.51, z: 0.02, bevel: 0.02 }).box(0.24, 0.07, 0.1, { y: 0.405, z: 0.03, bevel: 0.02 });
-  });
-  // Snakes for hair.
-  b.mat('marble', dark);
-  for (let i = 0; i < 13; i++) {
-    const a = -0.35 + (i / 12) * (Math.PI + 0.7), r = 0.6, w = i % 2 ? 0.16 : -0.14;
-    const q = (k: number, turn: number, z: number): Vec3 => [Math.cos(a + turn) * r * k, 0.82 + Math.sin(a + turn) * r * k * 1.12, z];
-    b.tube([q(0.78, 0, -0.42), q(1, w, -0.36), q(1.16, -w, -0.24), q(1.3, w * 0.7, -0.22)], 0.065);
+  const stone = '#b9b8a4', dark = '#8d8e7a', deep = '#4c4e42';
+  const ball = (x: number, y: number, z: number, r: number, s: Vec3, tint = stone, segments = 10): void => void b.mat('marble', tint).at({ x, y, z, s }, () => b.sphere(r, { segments }));
+  b.mat('marble', dark).box(1.5, 1.5, 1.05, { z: 0.42, bevel: 0.1 });
+  ball(0, 0.76, -0.1, 0.5, [1, 1.24, 0.86], stone, 20);
+  ball(0, 0.27, -0.36, 0.16, [1.15, 0.8, 0.8]);
+  for (const s of [-1, 1]) {
+    ball(s * 0.25, 0.6, -0.36, 0.19, [1, 1.05, 0.75]);
+    // Socket, eyeball, both lids, brow.
+    ball(s * 0.2, 0.86, -0.485, 0.115, [1.35, 0.8, 0.5], deep);
+    ball(s * 0.195, 0.855, -0.51, 0.08, [1.25, 0.85, 0.6]);
+    ball(s * 0.195, 0.855, -0.553, 0.026, [1, 1, 0.5], deep, 6);
+    const arc = (y: number, lift: number, z: number, r: number): void => void b.mat('marble', stone).tube([[s * 0.07, y - 0.02, z], [s * 0.16, y + lift, z - 0.025], [s * 0.27, y + lift * 0.8, z + 0.01], [s * 0.35, y - 0.03, z + 0.09]], r);
+    arc(0.9, 0.035, -0.535, 0.024); arc(0.815, -0.02, -0.53, 0.018); arc(1.0, 0.045, -0.52, 0.045);
+    ball(s * 0.055, 0.63, -0.565, 0.045, [1, 0.8, 1], stone, 6);
+  }
+  b.mat('marble', stone).tube([[0, 1.0, -0.51], [0, 0.85, -0.555], [0, 0.66, -0.63]], 0.055);
+  ball(0, 0.65, -0.62, 0.062, [1.05, 0.85, 1], stone, 8);
+  b.mat('marble', deep).box(0.27, 0.022, 0.05, { y: 0.475, z: -0.545 });
+  b.mat('marble', stone).tube([[-0.16, 0.475, -0.51], [-0.06, 0.515, -0.565], [0, 0.5, -0.57], [0.06, 0.515, -0.565], [0.16, 0.475, -0.51]], 0.03).tube([[-0.14, 0.465, -0.51], [0, 0.435, -0.57], [0.14, 0.465, -0.51]], 0.034);
+  // Two rows of locks: short curls on the forehead, long ones behind that coil outwards.
+  for (let i = 0; i < 15; i++) {
+    const a = -0.55 + (i / 14) * (Math.PI + 1.1), w = i % 2 ? 0.13 : -0.13;
+    const q = (k: number, turn: number, z: number): Vec3 => [Math.cos(a + turn) * 0.6 * k, 0.78 + Math.sin(a + turn) * 0.68 * k, z];
+    b.mat('marble', i % 2 ? stone : dark).tube([q(0.74, 0, -0.42), q(0.92, w, -0.46), q(1.1, -w, -0.36), q(1.24, w * 0.6, -0.24), q(1.2, w * 2, -0.2)], 0.085);
+    if (a > 0.1 && a < Math.PI - 0.1) ball(...q(0.79, 0.1, -0.44), 0.085, [1, 1, 0.8], i % 2 ? dark : stone, 7);
   }
 }
 
@@ -90,12 +104,13 @@ function medusa(b: ModelBuilderApi): void {
 export function hall(b: ModelBuilderApi): void {
   const x1 = X0 + 138, z1 = Z0 + 64.6, h = SPRING + RISE + 0.5 - FLOOR;
   b.at({ x: (X0 + x1) / 2, z: (Z0 + z1) / 2 }, () => {
-    b.mat('glass-dark', '#1f2f2a').quad([69, WATER, -32.3], [-69, WATER, -32.3], [-69, WATER, 32.3], [69, WATER, 32.3]);
+    b.mat('glass-dark', '#5f958a').quad([69, WATER, -32.3], [-69, WATER, -32.3], [-69, WATER, 32.3], [69, WATER, 32.3]);
     b.collideBox(138, 0.4, 64.6, { y: FLOOR - 0.4 });
     for (let k = 0; k < 4; k++) {
       const len = k % 2 ? 64.6 : 138, off = k % 2 ? 69 : 32.3;
       b.at({ ry: (k * Math.PI) / 2 }, () => {
         b.mat('brick-byzantine', '#a87d63').quad([-len / 2, FLOOR, -off], [len / 2, FLOOR, -off], [len / 2, FLOOR + h, -off], [-len / 2, FLOOR + h, -off]);
+        b.mat('brick-byzantine', '#544034').quad([-len / 2, WATER - h, -off], [len / 2, WATER - h, -off], [len / 2, WATER, -off], [-len / 2, WATER, -off]);
         b.collideBox(len, h, 0.6, { y: FLOOR, z: -off - 0.3 });
       });
     }
@@ -105,7 +120,11 @@ export function hall(b: ModelBuilderApi): void {
   const columns = Array.from({ length: COLS * ROWS }, (_, i) => ({ x: X0 + ((i % COLS) + 1) * PX, y: FLOOR, z: Z0 + (Math.floor(i / COLS) + 1) * PZ }));
   const heads = MEDUSA.map(([x, , z]) => `${x.toFixed(1)},${z.toFixed(1)}`), free = columns.filter((c) => !heads.includes(`${c.x.toFixed(1)},${c.z.toFixed(1)}`));
   b.instances(free.filter((_, i) => i % 3 !== 1), (c) => column(c, false)).instances(free.filter((_, i) => i % 3 === 1), (c) => column(c, true));
-  b.instances(Array.from({ length: (COLS + 1) * (ROWS + 1) }, (_, i) => ({ x: bayX(i % (COLS + 1)), y: SPRING, z: bayZ(Math.floor(i / (COLS + 1))) })), vault);
+  b.instances(Array.from({ length: (COLS + 1) * (ROWS + 1) }, (_, i) => ({ x: bayX(i % (COLS + 1)), y: SPRING, z: bayZ(Math.floor(i / (COLS + 1))) })), (v) => vault(v));
+
+  // The lake is a mirror: the hall once more upside down below a pane of dark glass.
+  b.instances(columns.map((c) => ({ ...c, y: WATER })), sunkColumn);
+  b.instances(Array.from({ length: (COLS + 1) * (ROWS + 1) }, (_, i) => ({ x: bayX(i % (COLS + 1)), y: 2 * WATER - SPRING, z: bayZ(Math.floor(i / (COLS + 1))) })), (v) => vault(v, -1));
 
   const [n, f, a, z] = [bayX(LOOP.near), bayX(LOOP.far), bayZ(LOOP.a), bayZ(LOOP.b)], end = bayX(28) + 2.2, half = WIDE / 2, west = bayX(1) - 1;
   const long = (n + f) / 2;

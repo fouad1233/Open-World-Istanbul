@@ -22,7 +22,7 @@ flowchart TB
 | `ayasofya-turbeleri.ts`, `ayasofya-avlusu.ts` | same axes as the church: −Z west, −X the square |
 | `haseki-hurrem-hamami.ts` | two equal baths back to back, mirrored in z; only the men have a porch |
 | `sogukcesme-sokagi.ts` | `SLOPE` is the height of the kerb along the row, y = 0 is 38 m above the sea |
-| `yerebatan-sarnici.ts` | the node `hall` is invisible until the player goes down; then the player counts as underground (`physics.setUnderground`) and the light of the sky is turned down |
+| `yerebatan-sarnici.ts` | the node `hall` is invisible until the player goes down; then the player counts as underground (`physics.setUnderground`) and the light of the sky is turned down. The water is a pane of dark glass over a second, mirrored hall |
 | `milyon-tasi.ts` | pillar, railing, water tower |
 
 **Debugging:** the hall alone: `landmark views ayasofya/yerebatan-sarnici`. Stuck below? `player.teleport` to any street: `live` notices and gives light and terrain back.

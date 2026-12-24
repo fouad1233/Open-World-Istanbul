@@ -1,6 +1,6 @@
 import type { LandmarkBuilder } from '@contracts';
 import { Parts } from '@kit/ottoman/index.ts';
-import { annexes, minarets } from './parts/ayasofya-around.ts';
+import { annexes, minarets, retainingWall } from './parts/ayasofya-around.ts';
 import { body, narthex, towers } from './parts/ayasofya-body.ts';
 import { core, crown, vaults } from './parts/ayasofya-dome.ts';
 
@@ -20,6 +20,7 @@ export default {
     vaults(b, parts);
     annexes(b, parts);
     minarets(b);
+    retainingWall(b);
     parts.flush(b);
     b.anchor('photo.1', [-6, 0, -84], Math.PI).anchor('photo.2', [-104, 0, -24], -Math.PI / 2).anchor('photo.3', [-84, 0, -58], -Math.PI * 0.68);
   },

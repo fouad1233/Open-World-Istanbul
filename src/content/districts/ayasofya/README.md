@@ -32,3 +32,9 @@ flowchart LR
 - Hagia Sophia cannot be entered; its door is an anchor (`door.main`) for a later interior.
 - The cistern is a hall below the terrain, not an interior of `src/content/interiors`. `live` in `yerebatan-sarnici.ts` leads down and up.
 - No photographs could be opened while this was built (Wikimedia limited all requests): colours come from general knowledge.
+- Wire fences round the precinct come from the map barriers; iron railings would be right, but a landmark cannot clear a barrier.
+
+## Traps
+
+- The clear polygon of `ayasofya-avlusu` also takes trees: it keeps the view from the pool to the dome and to the ablution fountain open.
+- The ground north of the church is cut 7 m deep. `retainingWall` stands on the edge of the narrow terrain patch; move both together.

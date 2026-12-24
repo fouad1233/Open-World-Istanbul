@@ -86,7 +86,7 @@ export default {
         if (!inside) return;
         // Somebody else carried the player away: a cheat, a mission, the hospital.
         if (arrived && player.position.y > site.position[1] - 1) return show(false);
-        if (scene) scene.environmentIntensity = light * 0.07;
+        if (scene) scene.environmentIntensity = light * 0.02;
         if ((drip -= dt) < 0) { drip = 2.5 + rng.next() * 5; audio?.play('water.drip', { position: player.position, volume: 0.25 }); }
       },
       dispose: () => { show(false); for (const f of off) f(); },
