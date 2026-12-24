@@ -5,8 +5,8 @@ import { AXIS, FLOOR, GATE, HALF, road, TOWER, WIDTH } from './parts/axis.ts';
 import { lowerLevel } from './parts/lower-level.ts';
 import { anglersGear, anglersRail, lamps, railSpots, westWalk } from './parts/road-level.ts';
 
-/** The road of the map sags 0.2 m between its edges; the steel of the lifting span stays below it. */
-const leaves = deckLine(AXIS.map(([x, y, z]) => [x, y - 0.3, z] as const), WIDTH);
+/** Below the deck of the map, which is 1.2 m thick and brings the road; the railings of the leaves disappear inside it. */
+const leaves = deckLine(AXIS.map(([x, y, z]) => [x, y - 1.35, z] as const), WIDTH);
 
 /**
  * Galata Bridge (1994): 42 m wide, lifting span between four towers, fish restaurants below the road, anglers along both railings.
