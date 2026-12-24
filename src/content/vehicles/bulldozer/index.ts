@@ -51,7 +51,8 @@ function hull(b: ModelBuilderApi): void {
     c.mat('black').tube([[0.4, 1.9, -1.2], [0.72, 1.75, -1.62], [0.85, 1.25, -1.75], [0.95, 0.8, -2.0]], 0.026, { segments: 8 }).tube([[0.48, 1.9, -1.1], [0.82, 1.7, -1.5], [0.98, 1.2, -1.65], [1.1, 0.75, -1.95]], 0.022, { segments: 8 });
     c.mat('steel').cylinder(0.07, 0.05, { x: 1.0, y: 1.57, z: 1.55, segments: 10 });
     for (let i = 0; i < 11; i++) c.mat('iron-black').cylinder(0.016, 0.02, { x: 1.25, y: 1.15, z: -0.85 + i * 0.27, segments: 6 });
-    for (let i = 0; i < 6; i++) c.mat('black').box(0.3, 0.012, 0.045, { x: 0.28, y: 2.13, z: -1.1 + i * 0.1, rx: -0.07 });
+    for (let i = 0; i < 6; i++) c.mat('black').at({ x: 0.28, y: 2.13, z: -1.1 + i * 0.1, rx: -0.07 }, (d) => d.box(0.3, 0.012, 0.045));
+    for (let i = 0; i < 8; i++) c.mat('steel').cylinder(0.02, 0.03, { x: 1.27, y: 1.3, z: 1.28 + i * 0.13, segments: 8 });
     c.mat('black').box(0.16, 0.14, 0.09, { x: 0.45, y: 1.78, z: -1.69 }).mat('headlight', '#eef2f4').box(0.12, 0.1, 0.02, { x: 0.45, y: 1.8, z: -1.74 });
   });
   for (const side of [-1, 1]) b.at({ x: side * 0.615, y: 1.62, z: -0.2, ry: (-side * Math.PI) / 2 }, (c) => lettering(c.mat('plastic', DARK), 'D65', 0.22, { align: 'centre', weight: 0.2 }));

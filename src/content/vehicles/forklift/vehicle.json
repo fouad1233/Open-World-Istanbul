@@ -1,0 +1,16 @@
+{
+  "id": "forklift",
+  "make": "İstif",
+  "model": "FL 25",
+  "kind": "car",
+  "class": "service",
+  "description": {
+    "tr": "Hal ve depo forklifti. Arkadan döner, paleti kapar; acemisi duvarı da kapar.",
+    "en": "The forklift of markets and warehouses. It steers from the back and grabs pallets; in new hands it grabs walls too."
+  },
+  "price": 540000,
+  "traffic": 0,
+  "colors": ["#eda10c", "#d8321f", "#3a8f3f"],
+  "dimensions": { "length": 3.55, "width": 1.2, "height": 2.33 },
+  "tags": ["warehouse"]
+}
