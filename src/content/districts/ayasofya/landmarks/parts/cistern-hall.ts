@@ -32,7 +32,7 @@ function column(b: ModelBuilderApi, plain: boolean): void {
 /** What the still water shows of a column: the same shape hanging down from y = 0, darker. */
 function sunkColumn(b: ModelBuilderApi): void {
   const h = SPRING - WATER;
-  b.mat('marble', '#6d675b').cylinder(0.38, h - 1.3, { y: 1.3 - h, top: 0.43, segments: 6, caps: false }).cylinder(0.72, 0.8, { y: 0.5 - h, top: 0.42, segments: 6, flat: true, caps: false }).box(1.1, 0.55, 1.1, { y: -h, skip: 'b' });
+  b.mat('marble', '#66736b').cylinder(0.38, h - 1.3, { y: 1.3 - h, top: 0.43, segments: 6, caps: false }).cylinder(0.72, 0.8, { y: 0.5 - h, top: 0.42, segments: 6, flat: true, caps: false }).box(1.1, 0.55, 1.1, { y: -h, skip: 'b' });
 }
 
 /** Groin vault over one bay, seen from below; `side` -1: its mirror image in the water, seen from above. */
@@ -40,7 +40,7 @@ function vault(b: ModelBuilderApi, side: 1 | -1 = 1): void {
   const n = side > 0 ? 6 : 4, at = (i: number): number => -Math.cos((Math.PI * i) / n);
   const h = (u: number, v: number): number => RISE * Math.sqrt(Math.max(0, 1 - Math.min(u * u, v * v)));
   const p = (i: number, k: number): Vec3 => [(at(i) * PX) / 2, side * h(at(i), at(k)), (at(k) * PZ) / 2];
-  b.mat('brick-byzantine', side > 0 ? '#b98a6c' : '#5d4637');
+  b.mat('brick-byzantine', side > 0 ? '#b98a6c' : '#544a3a');
   const tri = (o: Vec3, q: Vec3, r: Vec3): void => void (side > 0 ? b.tri(o, q, r) : b.tri(o, r, q));
   for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) {
     const [a, c, d, e] = [p(i, k), p(i + 1, k), p(i + 1, k + 1), p(i, k + 1)];
@@ -53,14 +53,16 @@ function vault(b: ModelBuilderApi, side: 1 | -1 = 1): void {
 function deck(b: ModelBuilderApi, from: Vec2, to: Vec2, gaps: ReadonlyArray<{ side: 1 | -1; at: number; w: number }> = []): void {
   const [dx, dz] = [to[0] - from[0], to[1] - from[1]], len = Math.hypot(dx, dz);
   b.at({ x: (from[0] + to[0]) / 2, y: DECK, z: (from[1] + to[1]) / 2, ry: Math.atan2(-dz, dx) }, () => {
-    b.mat('metal-painted', '#4a423a').box(len, 0.16, WIDE, { y: -0.16 }).collideBox(len, 0.3, WIDE, { y: -0.3 });
+    // The dark slab and the second line of light below are the reflection.
+    b.mat('metal-painted', '#1d2522').box(len, 0.1, WIDE, { y: 2 * (WATER - DECK), skip: 'b' });
+    b.mat('metal-painted', '#6a5f52').box(len, 0.16, WIDE, { y: -0.16 }).collideBox(len, 0.3, WIDE, { y: -0.3 });
     for (const side of [1, -1] as const) {
       // Pieces between the openings where another deck joins.
       const cuts = gaps.filter((g) => g.side === side).sort((p, q) => p.at - q.at), edges = [-len / 2, ...cuts.flatMap((g) => [g.at - g.w / 2, g.at + g.w / 2]), len / 2];
       for (let i = 0; i < edges.length; i += 2) {
         const l = edges[i + 1]! - edges[i]!, x = (edges[i + 1]! + edges[i]!) / 2, z = (side * WIDE) / 2 - side * 0.06;
         if (l < 0.3) continue;
-        b.mat('led-amber').box(l, 0.04, 0.03, { x, y: -0.12, z: z + side * 0.08 });
+        b.mat('led-amber').box(l, 0.04, 0.03, { x, y: -0.12, z: z + side * 0.08 }).box(l, 0.04, 0.03, { x, y: 2 * (WATER - DECK) + 0.1, z: z + side * 0.08 });
         b.mat('brass', '#6e5a3c').box(l, 0.05, 0.07, { x, y: 1, z }).box(l, 0.025, 0.025, { x, y: 0.52, z });
         const posts = Math.max(1, Math.round(l / 2.4));
         for (let q = 0; q <= posts; q++) b.box(0.04, 1, 0.04, { x: x - l / 2 + (l * q) / posts, z, skip: 'tb' });
@@ -104,13 +106,12 @@ function medusa(b: ModelBuilderApi): void {
 export function hall(b: ModelBuilderApi): void {
   const x1 = X0 + 138, z1 = Z0 + 64.6, h = SPRING + RISE + 0.5 - FLOOR;
   b.at({ x: (X0 + x1) / 2, z: (Z0 + z1) / 2 }, () => {
-    b.mat('glass-dark', '#5f958a').quad([69, WATER, -32.3], [-69, WATER, -32.3], [-69, WATER, 32.3], [69, WATER, 32.3]);
     b.collideBox(138, 0.4, 64.6, { y: FLOOR - 0.4 });
     for (let k = 0; k < 4; k++) {
       const len = k % 2 ? 64.6 : 138, off = k % 2 ? 69 : 32.3;
       b.at({ ry: (k * Math.PI) / 2 }, () => {
         b.mat('brick-byzantine', '#a87d63').quad([-len / 2, FLOOR, -off], [len / 2, FLOOR, -off], [len / 2, FLOOR + h, -off], [-len / 2, FLOOR + h, -off]);
-        b.mat('brick-byzantine', '#544034').quad([-len / 2, WATER - h, -off], [len / 2, WATER - h, -off], [len / 2, WATER, -off], [-len / 2, WATER, -off]);
+        b.mat('brick-byzantine', '#3d4338').quad([-len / 2, WATER - h, -off], [len / 2, WATER - h, -off], [len / 2, WATER, -off], [-len / 2, WATER, -off]);
         b.collideBox(len, h, 0.6, { y: FLOOR, z: -off - 0.3 });
       });
     }
@@ -122,7 +123,7 @@ export function hall(b: ModelBuilderApi): void {
   b.instances(free.filter((_, i) => i % 3 !== 1), (c) => column(c, false)).instances(free.filter((_, i) => i % 3 === 1), (c) => column(c, true));
   b.instances(Array.from({ length: (COLS + 1) * (ROWS + 1) }, (_, i) => ({ x: bayX(i % (COLS + 1)), y: SPRING, z: bayZ(Math.floor(i / (COLS + 1))) })), (v) => vault(v));
 
-  // The lake is a mirror: the hall once more upside down below a pane of dark glass.
+  // Still water is a mirror: the hall once more, upside down and darker. No pane of glass on top: glass takes no shadow, so the sun would light it down here.
   b.instances(columns.map((c) => ({ ...c, y: WATER })), sunkColumn);
   b.instances(Array.from({ length: (COLS + 1) * (ROWS + 1) }, (_, i) => ({ x: bayX(i % (COLS + 1)), y: 2 * WATER - SPRING, z: bayZ(Math.floor(i / (COLS + 1))) })), (v) => vault(v, -1));
 
