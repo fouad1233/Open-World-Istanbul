@@ -4,7 +4,10 @@ import type { ShopSite } from '@contracts/ext/shops.ts';
 import type { SeatOrder } from '@contracts/ext/seating.ts';
 import type { WorldSpot } from '@contracts/ext/spots.ts';
 import { Kernel, type ModuleSource } from '@core';
+import { SHOP_TYPES } from './catalogue.ts';
+import { GoodsDesk } from './desks/goods.ts';
 import makeProp from './jobs/prop.ts';
+import type { Icons } from './panel/icons.ts';
 
 /** The real kernel with economy, inventory and shops on an invented street; people walk along x, houses lie at z < 0. */
 const USED = ['economy', 'inventory', 'shops'];
@@ -16,7 +19,7 @@ const spots: WorldSpot[] = [
   { kind: 'seat', position: [22, 0.45, 2], yaw: 0, pose: 'sit-tea', tags: ['cafe'] }, { kind: 'counter', position: [150, 0, 7], yaw: Math.PI, tags: ['chestnut-cart'] }, { kind: 'counter', position: [170, 0, 7], yaw: 0, tags: ['atm'] },
 ];
 const items = new Map<string, Interactable>(), layers: TileLayer[] = [], walls: unknown[] = [], leave: Array<() => void> = [];
-const player = { kind: 'player', id: 1, mode: 'foot', position: { x: 60, y: 0, z: 4 }, velocity: { x: 0, y: 0, z: 0 }, yaw: 0, vehicle: null, health: 60, hunger: 0.6, stamina: 1, heal() {}, character: { look: {}, hold() {}, play() {}, setLook() {} } };
+const player = { kind: 'player', id: 1, mode: 'foot', position: { x: 60, y: 0, z: 4 }, velocity: { x: 0, y: 0, z: 0 }, yaw: 0, vehicle: null, health: 60, maxHealth: 100, armor: 0, hunger: 0.6, stamina: 1, heal() {}, character: { look: {}, hold() {}, play() {}, setLook() {} } };
 const fakes = {
   player, environment: { timeOfDay: 14, day: 3 }, spots: { near: (x: number, z: number, r: number, kind: string) => spots.filter((s) => s.kind === kind && Math.hypot(s.position[0] - x, s.position[2] - z) < r), isFree: () => true }, physics: { addStatic: (s: unknown[]) => (walls.push(s), () => void walls.pop()) },
   interaction: { current: null, add: (i: Interactable) => (items.set(i.id, i), () => void items.delete(i.id)) },
@@ -100,6 +103,18 @@ describe('a street', () => {
     run(15);
     expect(served).toEqual(['tea']);
     expect(before - economy.money).toBeGreaterThanOrEqual(30);
+  });
+
+  it('hands over a simit that can be eaten', () => {
+    const inventory = kernel.context.services.get('inventory'), desk = new GoodsDesk(kernel.context, SHOP_TYPES.get('simit-cart')!, { item: () => '' } as unknown as Icons);
+    const simit = desk.offers().find((o) => o.id === 'simit')!, had = inventory.count('simit');
+    void simit.give(2, null);
+    expect(simit.owned?.()).toBe(had + 2);
+    const hunger = (player.hunger = 0.6);
+    expect(inventory.use('simit')).toBe(true);
+    run(15);
+    expect(player.hunger).toBeLessThan(hunger);
+    expect(inventory.count('simit')).toBe(had + 1);
   });
 
   it('empties a till once a day', () => {
