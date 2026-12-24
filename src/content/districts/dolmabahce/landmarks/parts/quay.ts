@@ -16,7 +16,7 @@ export function palaceQuay(b: ModelBuilderApi, o: { length: number; /** Middles 
   b.solid(() => b.mat('paving-slab', '#cfc9bc').box(o.length, 3.4, DEEP, { y: -3.4, z: DEEP / 2, skip: 'b' }));
   if (b.lod === 2) {
     b.mat('limestone-pale');
-    for (const x of o.gates) for (const s of [1, -1]) b.box(1, 5.6, 1, { x: x + s * 2.8, z: fence });
+    for (const x of o.gates) for (const s of [1, -1]) b.box(1, 6.2, 1, { x: x + s * 2.8, z: fence });
     return;
   }
   quayWall(b, [[half, 0, 0], [-half, 0, 0]], { style: 'stone', sea: QUAY, bollards: 22, ladders: 60, tyres: 0, rings: 16 });
