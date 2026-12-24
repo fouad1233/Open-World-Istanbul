@@ -4,7 +4,7 @@ import { clamp } from '@core';
 import { Kite, LINE } from './flight.ts';
 
 /** The six-cornered kite of Istanbul's hills: laths, paper in two colours, fringe and a long tail. */
-function draw(b: ModelBuilderApi): void {
+export function draw(b: ModelBuilderApi): void {
   const six = Array.from({ length: 6 }, (_, i): [number, number] => [Math.sin((i / 6) * Math.PI * 2) * 0.62, Math.cos((i / 6) * Math.PI * 2) * 0.62]);
   for (const [i, [x, y]] of six.entries()) {
     const [nx, ny] = six[(i + 1) % 6]!;

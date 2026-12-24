@@ -10,7 +10,7 @@ const balloon = (color: string) => (b: ModelBuilderApi): void => {
 };
 
 /** The board of the balloon man: planks on two posts, bunting, cork gun table in front. */
-function stand(b: ModelBuilderApi): void {
+export function stand(b: ModelBuilderApi): void {
   b.mat('wood-painted', '#8a5b34').mirrorX((c) => c.box(0.09, 2.45, 0.09, { x: 1.32, z: BOARD - 0.12 }));
   for (let i = 0; i < 7; i++) b.mat('wood-painted', i % 2 ? '#2d6b8f' : '#e9e2cf').box(2.6, 0.24, 0.03, { y: 0.62 + i * 0.245, z: BOARD - 0.08 });
   b.mat('fabric', '#c8202c');

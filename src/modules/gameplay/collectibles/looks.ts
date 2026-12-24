@@ -4,9 +4,9 @@ import { AdditiveBlending, Sprite, SpriteNodeMaterial } from 'three/webgpu';
 import { color, length, smoothstep, time, uv } from 'three/tsl';
 
 /** Nazar: eye of blue glass on a cord, as large as a hand, so that it is seen from across a street. */
-function bead(b: ModelBuilderApi): void {
+export function bead(b: ModelBuilderApi): void {
   b.at({ rx: Math.PI / 2 }, (c) => {
-    c.mat('glass', '#0f3fae').lathe([[0.001, -0.022], [0.09, -0.02], [0.125, 0], [0.09, 0.02], [0.001, 0.022]], { segments: 28 });
+    c.mat('plastic', '#1236b0').lathe([[0.001, -0.022], [0.09, -0.02], [0.125, 0], [0.09, 0.02], [0.001, 0.022]], { segments: 28 });
     for (const side of [1, -1]) for (const [r, mat, tint, y] of [[0.078, 'white', '#ffffff', 0.0215], [0.054, 'led-blue', '#5cc3ff', 0.0235], [0.028, 'black', '#05070d', 0.0255]] as const) {
       c.at({ rx: side > 0 ? 0 : Math.PI }, (d) => d.mat(mat, tint).cylinder(r, 0.002, { y, segments: 24 }));
     }
@@ -16,7 +16,7 @@ function bead(b: ModelBuilderApi): void {
 }
 
 /** A tape with a hand-written label. */
-function cassette(b: ModelBuilderApi): void {
+export function cassette(b: ModelBuilderApi): void {
   b.at({ rx: -0.25 }, (c) => {
     c.mat('plastic', '#25282d').box(0.3, 0.19, 0.035, { bevel: 0.006 });
     c.mat('paper', '#f3ead2').box(0.26, 0.12, 0.004, { y: 0.055, z: 0.018 }).box(0.26, 0.12, 0.004, { y: 0.055, z: -0.018 });
