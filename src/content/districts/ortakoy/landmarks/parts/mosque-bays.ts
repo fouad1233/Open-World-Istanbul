@@ -2,7 +2,7 @@ import type { ModelBuilderApi, OpeningSpec, Vec2, Vec3 } from '@contracts';
 import { classicColumn, entablature, festoon, pedestal, reliefPanel, sunburst } from '@kit/palace/index.ts';
 
 /** Stones of the mosque: cream limestone walls, whiter carved parts. */
-export const WALL = { mat: 'limestone-pale', tint: '#ece4d2' }, TRIM = { mat: 'limestone-smooth', tint: '#f4eee0' };
+export const WALL = { mat: 'limestone-pale', tint: '#dccfb2' }, TRIM = { mat: 'limestone-smooth', tint: '#f6f0e2' };
 
 /** Heights above the floor of the hall, metres. */
 export const LEVEL = { plinth: 1.5, lower: 7.5, upper: 8.6, cornice: 14.3, roof: 15.7 } as const;

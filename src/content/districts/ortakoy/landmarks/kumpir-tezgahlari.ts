@@ -8,7 +8,7 @@ import { awning } from '@kit/props/market/index.ts';
  */
 const STEP = 3, DEPTH = 2.2;
 const NAMES = ['MARTI KUMPİR', 'BALIM WAFFLE', 'TOMBUL PATATES', 'DALGA WAFFLE', 'KAŞIK KUMPİR', 'VİŞNELİ WAFFLE', 'SICACIK KUMPİR', 'ŞERBET WAFFLE', 'ÜÇ ÇATAL KUMPİR', 'PUDRALI WAFFLE'];
-const SIGNS = [['#b3202a', '#fff4d8'], ['#6a2c1c', '#ffd98a'], ['#1c5f3a', '#fff4c4'], ['#c2185b', '#ffffff'], ['#d98a12', '#2a1608'], ['#4a1f5c', '#ffe08a'], ['#0f4c81', '#ffffff'], ['#a83a12', '#fff0d0'], ['#23232b', '#ffc83a'], ['#8c1f3f', '#fff6ea']] as const;
+const SIGNS = [['#b3202a', '#fff4d8'], ['#6a2c1c', '#ffd98a'], ['#1c5f3a', '#fff4c4'], ['#c2185b', '#ffffff'], ['#b8660a', '#fff3cf'], ['#4a1f5c', '#ffe08a'], ['#0f4c81', '#ffffff'], ['#a83a12', '#fff0d0'], ['#23232b', '#ffc83a'], ['#8c1f3f', '#fff6ea']] as const;
 /** Russian salad, sweetcorn, olives, red cabbage, sausage, peas, pickles, bulgur, mushrooms, ketchup-red peppers. */
 const SAVOURY = ['#ece3c4', '#f2c62e', '#2f2a24', '#8a3f7a', '#c9543a', '#5f9a3a', '#7d8f34', '#c0793a', '#b9a58c', '#c5281f'];
 /** Strawberry, banana, kiwi, chocolate, pistachio, coconut, cherry, white chocolate, caramel, blueberry. */
@@ -62,7 +62,7 @@ export default {
       if (b.lod === 2) return void b.mat('metal-painted', ground).box(STEP - 0.14, 0.62, 0.12, { y: 2.78, z: 0.06 }).box(STEP - 0.2, 0.3, 1.1, { y: 2.3, z: -0.5 });
       b.at(0, 0, 0.05, () => awning(b, { kind: i % 3 ? 'straight' : 'striped', w: STEP - 0.2, d: 1.15, y: 2.2, top: 2.62, color: ground }));
       b.mat('metal-painted', ground).box(STEP - 0.14, 0.62, 0.12, { y: 2.78, z: 0.06 });
-      b.sign(name, STEP - 0.3, 0.5, { y: 2.84, z: -0.01, background: ground, color: letters, glow: 1.4 });
+      b.sign(name, STEP - 0.3, 0.5, { y: 2.84, z: -0.01, background: ground, color: letters, glow: 0.7 });
       if (!b.detail) return;
       drawProp(b, 'kumpir', { x: -1.2, y: 0.9, z: 0.72, s: 1.2 });
       if (i % 2 === 0) b.light([0, 2.35, -0.5], { color: i % 4 ? '#ffd9a8' : '#fff0d8', intensity: 90, range: 8, when: 'night' });
