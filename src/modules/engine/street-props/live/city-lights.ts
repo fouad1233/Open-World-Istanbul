@@ -17,7 +17,7 @@ const FARTHEST = 14_000;
 /** The list is made again after this many metres. */
 const STEP = 120;
 /** Radiance of a point and of the lit street, tuned by eye against the windows of the houses. */
-const BRIGHT = 5, POOL = 0.22;
+const BRIGHT = 8, POOL = 0.12;
 
 /** Share of the lamps that is drawn at a distance; the shader makes the others brighter by the same law. */
 export const share = (d: number): number => (d < FULL ? 1 : Math.max(0.05, (FULL / d) ** 1.25));
@@ -107,7 +107,7 @@ function light(name: string): { m: NodeMaterial; lamp: Node<'vec4'>; power: Node
   m.depthWrite = false;
   m.fog = false;
   m.lights = false;
-  return { m, lamp, power: strong.mul(0.5).add(1), colour: mix(vec3(1, 0.56, 0.22), vec3(1, 0.82, 0.58), white), on: smoothstep(0.36, 0.5, globals.night), high: tens.div(10) };
+  return { m, lamp, power: strong.mul(0.5).add(1), colour: mix(vec3(1, 0.56, 0.22), vec3(1, 0.76, 0.48), white), on: smoothstep(0.36, 0.5, globals.night), high: tens.div(10) };
 }
 
 function points(environment: EnvironmentService | undefined): NodeMaterial {
@@ -116,7 +116,7 @@ function points(environment: EnvironmentService | undefined): NodeMaterial {
   const zoom = (cameraProjectionMatrix as unknown as { element(i: number): Node<'vec4'> }).element(1).y;
   const wanted = power.mul(0.8).mul(zoom.mul(screenSize.y).mul(0.5).div(distance)), size = wanted.max(screenSize.y.div(1080).mul(POINT)).toVar();
   // A lamp that stands for others carries part of their light.
-  const others = distance.div(FULL).max(1).pow(0.7), far = smoothstep(300, 4000, distance).mul(-0.62).add(1);
+  const others = distance.div(FULL).max(1).pow(0.5), far = smoothstep(300, 4000, distance).mul(-0.62).add(1);
   const strength = far.mul(others).mul(power).mul(smoothstep(60, 240, distance)).mul(BRIGHT);
   m.vertexNode = vec4(clip.xy.add(positionGeometry.xy.mul(size).mul(2).div(screenSize).mul(clip.w)), clip.z, clip.w);
   const air = environment?.airTransmittance ? environment.airTransmittance(lamp.xyz) : vec3(1);

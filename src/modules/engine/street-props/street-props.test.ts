@@ -44,10 +44,10 @@ describe('city lights', () => {
     // 100 lamps in the tile of the eye, 100 more 5 km to the east.
     const lamps = new Float32Array(200 * 4), lights = new CityLights({ tiles: ['10_0', '0_0'], lampStart: Uint32Array.of(0, 100, 200), lamps } as unknown as CityStreets, undefined);
     lamps.fill(1, 400);
-    lights.update(new Vector3(250, 2, 250));
+    lights.update(new Vector3(256, 2, 256));
     expect(lights.root.visible).toBe(false);
     globals.night.value = 1;
-    lights.update(new Vector3(250, 2, 250));
+    lights.update(new Vector3(256, 2, 256));
     const [pools, points] = lights.root.children.map((m) => (m as Mesh<InstancedBufferGeometry>).geometry);
     expect(pools!.instanceCount).toBe(100);
     expect(points!.instanceCount).toBe(100 + Math.ceil(100 * share(5120)));
