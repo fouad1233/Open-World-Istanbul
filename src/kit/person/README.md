@@ -30,6 +30,7 @@ const { mesh, bones } = createPerson(look, shape);     // or: a ready SkinnedMes
 | `types.ts` | `PersonShape`, vertex attributes, palette slots |
 | `asset.ts` | Reads `people.bin.gz` (format: `tools/human/pack.py`) |
 | `layers.ts` | Array texture: faces, their masks, hair strands, garments |
+| `layer-file.ts` | One picture as texels, for workers |
 | `traits.ts` | Age and build → mixture of 18 bodies; 48 faces per sex and age from the looks of a person |
 | `outfit.ts` | Style → parts, zones that something covers, shared colours |
 | `mixer.ts` | Mixes, joins, computes normals; plain arrays, works in a worker |

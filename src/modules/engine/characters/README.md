@@ -11,11 +11,12 @@ flowchart TB
   P -->|the nearest 16, the player| LB[live-body.ts<br/>Animator, lean, aim, gaze, feet]
   SV[service.ts<br/>who is live, update] --> P
   subgraph W[workers: jobs/]
-    B[body.ts<br/>look to triangles] & C[clip.ts<br/>clip to matrices] & T[prop.ts<br/>thing in a hand]
+    LA[layer.ts<br/>pictures] & B[body.ts<br/>look to triangles] & C[clip.ts<br/>clip to matrices] & T[prop.ts<br/>thing in a hand]
   end
   SH[shapes.ts] --> B
   MO[motions.ts] --> C
   TH[things.ts] --> T
+  LA --> CM
   B & C & T --> TA[(tables.ts<br/>vertices, triangles, rows of bones)]
   LB -->|one row of matrices per frame| TA
   P --> PI[picture.ts<br/>culling, level of detail, list of pieces] --> CM[crowd-material.ts<br/>one shader] --> S((screen, shadows))
@@ -26,9 +27,13 @@ flowchart TB
 
 - A body is cut into **pieces of 64 triangles**. The list of a frame says: draw piece 812 for the person in line 7. All pieces of all people are one instanced draw.
 - The person's line holds place, yaw, size, colours (`palettes` row) and **two rows of matrices with a share between them**.
-- In the crowd these rows come from clips baked by workers, 8 to 24 a second. The nearest people have a skeleton of their own: one row in a small float
+- In the crowd these rows come from clips baked by workers, 6 to 24 a second. The nearest people have a skeleton of their own: one row in a small float
   texture, written every frame. Same shader, same moment of the same movement, so nobody sees the change (`promote`, `demote`).
 - Levels: 6500 triangles up to 10 m, 1500 up to 36 m, 300 up to 260 m (`REACH` in `picture.ts`). For a quarter of a second both levels share the pixels in a dither pattern.
+- **The table of movements holds what is being shown.** `walk+talk` is a movement of its own, for every sex and age, so there are far more than fit. When it is full, the one
+  nobody has shown for the longest time (at least 2 s) makes room. If all are in use, people do the nearest relative (`relatives` in `motions.ts`: `walk.elder+talk.insist` ->
+  `walk+talk.insist` -> `walk+talk` -> `walk`) and ask again after 8 s. The same relatives stand in while a loop is being baked, so nobody glides about standing still.
+- Pictures of faces and cloth are decoded in workers (`jobs/layer.ts`); until all ten are there, people have plain faces and clothes.
 - Until body and movement are there a person is **not drawn**, then fades in. There is never a T-pose.
 
 ## For those who use handles
@@ -59,6 +64,7 @@ Measured in `dev/crowd.html` (build server, thread shared with 25 others): see t
 
 ## Debugging
 
-F3, group *People*: counts, triangles, time, fill of the tables. `no room for the movement` in the log: more `rows` in `SMALL`/`LARGE` of `service.ts`.
+F3, group *People*: counts, triangles, time, fill of the tables, how many movements made room and how many found none. `no room for the movement` in the log (once): everything in the table is
+in use at the same time; more `rows` in `SMALL`/`LARGE` of `service.ts`, at most 256 layers.
 Black people = normals are lost: variables that change inside `If` of a TSL function must be used after it (see `crowd-material.ts`).
 Somebody stays invisible: `tables` are full (*no room for*), or a job failed; the log names the body.
