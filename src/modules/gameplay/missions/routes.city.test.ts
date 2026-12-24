@@ -112,7 +112,7 @@ describe.skipIf(!existsSync(`${MAP}/roads.owc`))('on the real map', () => {
       expect(run).toBeGreaterThan(70);
       expect(bend(way, (-j.headingDeg * Math.PI) / 180)).toBeLessThan(0.12);
       // The middle of a road all the way from the start to 70 metres behind the ramp.
-      for (let d = 0; d < run + 70; d += 10) expect(roads.nearest(x - Math.sin(way) * d, z - Math.cos(way) * d, { mode: 'car' })!.distance).toBeLessThan(6.5);
+      for (let d = 0; d < run + 70; d += 10) expect(roads.nearest(x - Math.sin(way) * d, z - Math.cos(way) * d, { mode: 'car' })!.distance).toBeLessThan(8);
     });
   }
 

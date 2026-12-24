@@ -49,18 +49,35 @@ class MissionModule {
     const page = services.tryGet('menus')?.addPage(missionPage(this.#ctx, missions));
     if (page) this.#off.push(page);
     // `?mission=race-walls&steps=a,b` starts at once, the named steps count as finished.
-    const wanted = params.get('mission');
-    if (wanted) void missions.start(wanted, params.get('steps')?.split(',') ?? []);
+    const wanted = params.get('mission'), go = (): void => void missions.start(wanted!, params.get('steps')?.split(',') ?? []);
+    if (!wanted) return;
+    if (services.has('menus') && !params.has('shot')) this.#off.push(events.once('game:started', go));
+    else go();
   }
 
   async #offerTutorial(): Promise<void> {
     const { missions } = this, def = [...missions.all.values()].find((d) => d.kind === 'tutorial'), dialog = this.#ctx.services.tryGet('dialog');
-    if (!def || !dialog || missions.active || this.#ctx.params.has('shot')) return;
+    if (!def || !dialog || missions.active || ['shot', 'mission'].some((p) => this.#ctx.params.has(p))) return;
+    const off = this.#skipCloses();
     const answer = await dialog.ask({
       text: { tr: 'İstanbul\'a hoş geldin! Dört dakikada şehrin yolunu yordamını gösterelim mi?', en: 'Welcome to Istanbul! Shall we show you the ropes? It takes four minutes.' },
       options: [{ text: { tr: 'Olur, göster', en: 'Yes, show me' } }, { text: { tr: 'Eğitimi geç', en: 'Skip the tutorial' } }],
     });
+    off();
     if (answer === 0) await missions.start(def.id);
+  }
+
+  /** The skip key sleeps while a dialog is open, but whoever presses it here means exactly this. */
+  #skipCloses(): Unsubscribe {
+    const input = this.#ctx.services.tryGet('input'), codes = input?.bindings().skip ?? [];
+    const key = (e: KeyboardEvent): void => {
+      if (codes.includes(e.code)) input?.inject('missions', { actions: { cancel: true } });
+    };
+    window.addEventListener('keydown', key);
+    return () => {
+      window.removeEventListener('keydown', key);
+      input?.inject('missions', null);
+    };
   }
 
   update(dt: number): void {

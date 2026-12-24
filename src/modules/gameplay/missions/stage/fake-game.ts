@@ -20,7 +20,7 @@ const CAR: VehiclePhysics = { type: 'car', mass: 1200, power: 150, topSpeedKmh: 
 export type FakeVehicle = Omit<Vehicle, 'position' | 'velocity' | 'yaw' | 'speed' | 'alive' | 'wheels'> & { position: Point3; velocity: Point3; yaw: number; speed: number; alive: boolean; wheels: Array<{ grounded: boolean }> };
 
 export class FakeGame {
-  readonly events = new GameEventBus(() => {});
+  readonly events = new GameEventBus({ debug: () => {}, info: () => {}, warn: () => {}, error: () => {} });
   readonly services = new Services();
   readonly vehicles = new Set<FakeVehicle>();
   readonly people = new Set<Npc>();
