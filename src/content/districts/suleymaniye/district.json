@@ -309,6 +309,15 @@
     {"at": [41.01482, 28.96047], "y": 1.2, "hint": {"tr": "Birbirine yaslanan ahşap evlerin arasında. Yüksek sesle öksürme.", "en": "Between the timber houses that lean on each other. Do not cough too loudly."}}
   ],
   "buildings": {
+    "w1568059822": {"floors": 2, "roof": "hipped"},
+    "w1568059821": {"floors": 2, "roof": "hipped"},
+    "w1568059829": {"floors": 2, "roof": "hipped"},
+    "w112388860": {"floors": 2, "roof": "hipped"},
+    "w1568059823": {"floors": 2, "roof": "hipped"},
+    "w112388845": {"floors": 2, "roof": "hipped"},
+    "w112388846": {"floors": 2, "roof": "hipped"},
+    "w112388855": {"floors": 2, "roof": "hipped"},
+    "w1568059820": {"floors": 2, "roof": "hipped"},
     "w110311537": {"facade": "timber", "floors": 3, "roof": "hipped", "color": "#b7a27c"},
     "w483657943": {"facade": "school", "floors": 3, "height": 13.5, "roof": "flat", "color": "#d9cfb6"},
     "w525823002": {"facade": "civic", "floors": 4, "height": 14, "roof": "flat", "color": "#c9c3b5"},

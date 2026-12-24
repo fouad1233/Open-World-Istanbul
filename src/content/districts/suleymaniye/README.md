@@ -25,7 +25,7 @@ Everything was measured on the map in the frame of the mosque: origin 41.016069,
 
 The strip between the mosque and the terrace wall is cleared of map trees and bushes (`clear.what` of `suleymaniye-avlusu`): they stood in front of the view. The people who eat at the bean shops sit on the chair anchors of `parts/bean-shops.ts`.
 
-The court floor of the mosque lies 1.6 m above the terrace: whoever stands in the court needs `"y": 1.6` in `district.json`. The wall towards the Golden Horn is a low parapet, the other sides have the high grilled wall.
+The houses right under the terrace wall on the Golden Horn side are held at two floors (`buildings`), so that the view goes over their roofs. The court floor of the mosque lies 1.6 m above the terrace: whoever stands in the court needs `"y": 1.6` in `district.json`. The wall towards the Golden Horn is a low parapet, the other sides have the high grilled wall.
 
 ## Sources of the measurements
 
