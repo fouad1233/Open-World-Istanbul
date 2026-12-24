@@ -19,6 +19,7 @@ flowchart LR
 | `harem.ts` | outline and courts from the map; `UPPER` lists the halls that rise over the roofs, small domes fill the free places |
 | `bagdat-kosku.ts` | marble terrace with Baghdad, Revan and circumcision kiosks, pool, bower; y = 0 is the marble |
 | `mecidiye-kosku.ts`, `arkeoloji-muzesi.ts`, `cinili-kosk.ts`, `alay-kosku.ts` | single buildings |
+| `gulhane-kapisi.ts` | gate of the park around the gap in the wall of the map |
 | `gotlar-sutunu.ts`, `ahirkapi-feneri.ts` | kit calls; the lens of the lighthouse turns after dark |
 
 **Debugging.** `landmark views topkapi-palace/<file>`. Inside shared `Parts` move the frame with `parts.at`, never with `b.at`.

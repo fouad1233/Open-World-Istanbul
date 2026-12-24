@@ -845,17 +845,65 @@
     28.9784
    ],
    "headingDeg": 315.8,
-   "height": 21.2,
-   "radius": 14,
+   "height": 26,
+   "radius": 19,
    "y": 23.4,
    "clear": {
     "osm": [
-     "w303491953"
+     "w303491953",
+     "w776501472"
     ]
    },
    "about": {
     "tr": "Padişah geçit törenlerini bu pencereden izlerdi. Karşısındaki Bâb-ı Âli'de kim geç çıkıyor, onu da.",
     "en": "From this window the sultan watched the parades, and who left the Sublime Porte across the street too early."
+   }
+  },
+  {
+   "id": "gulhane-kapisi",
+   "name": {
+    "tr": "Gülhane Parkı Kapısı",
+    "en": "Gülhane Park Gate"
+   },
+   "kind": "palace",
+   "file": "landmarks/gulhane-kapisi",
+   "at": [
+    41.010738,
+    28.978622
+   ],
+   "headingDeg": 225.8,
+   "height": 14.6,
+   "radius": 10,
+   "y": 22.5,
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.01073,
+        28.9785
+       ],
+       [
+        41.010646,
+        28.978608
+       ],
+       [
+        41.010746,
+        28.978744
+       ],
+       [
+        41.01083,
+        28.978636
+       ]
+      ]
+     },
+     "y": 22.5,
+     "blend": 4
+    }
+   ],
+   "about": {
+    "tr": "Tramvaydan inen herkes bu kapıdan girer. İçerisi hep iki derece serindir.",
+    "en": "Everybody who gets off the tram comes in through this gate. It is always two degrees cooler inside."
    }
   }
  ],

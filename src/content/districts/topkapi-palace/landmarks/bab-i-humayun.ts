@@ -1,7 +1,8 @@
-import type { LandmarkBuilder, LandmarkSite, ModelBuilderApi, Vec3 } from '@contracts';
+import type { LandmarkBuilder, ModelBuilderApi } from '@contracts';
 import { rectPlan } from '@kit/houses/index.ts';
 import { archRing, inscription, Parts } from '@kit/ottoman/index.ts';
 import { crestRow, entablature, TOPKAPI } from '@kit/palace/index.ts';
+import { passage } from './parts/passage.ts';
 import { windows } from './parts/range.ts';
 
 const W = 41, H = 13.2, CORE = 15.4;
@@ -21,31 +22,11 @@ export default {
     parts.at(b, { x: 0, z: SHIFT }, () => gate(b, parts));
     parts.flush(b);
   },
-  /** The wall of the map blocks the passage, so the gatekeepers let people through. */
-  live(ctx, site) {
-    const interaction = ctx.services.tryGet('interaction');
-    if (!interaction) return;
-    const outside: Vec3 = [0, 0, SHIFT - D / 2 - 1.6], inside: Vec3 = [0, 0, SHIFT + D / 2 + 1.6];
-    const pass = (id: string, from: Vec3, to: Vec3, yaw: number, prompt: { tr: string; en: string }): (() => void) => {
-      const [x, y, z] = site.toWorld(from);
-      return interaction.add({
-        id: `${site.id}.${id}`, position: { x, y, z }, radius: 4, prompt,
-        use: async (game) => { await game.services.tryGet('player')?.teleport(ground(site, to), site.yaw + yaw); },
-      });
-    };
-    const off = [
-      pass('in', outside, inside, Math.PI, { tr: 'Saraya gir', en: 'Enter the palace' }),
-      pass('out', inside, outside, 0, { tr: 'Meydana çık', en: 'Go out to the square' }),
-    ];
-    return { dispose: () => { for (const stop of off) stop(); } };
-  },
+  live: (ctx, site) => passage(ctx, site, {
+    outside: [0, 0, SHIFT - D / 2 - 1.6], inside: [0, 0, SHIFT + D / 2 + 1.6],
+    enter: { tr: 'Saraya gir', en: 'Enter the palace' }, leave: { tr: 'Meydana çık', en: 'Go out to the square' },
+  }),
 } satisfies LandmarkBuilder;
-
-/** Without a height the player lands on whatever ground is there. */
-function ground(site: LandmarkSite, local: Vec3): { x: number; z: number } {
-  const [x, , z] = site.toWorld(local);
-  return { x, z };
-}
 
 function gate(b: ModelBuilderApi, parts: Parts): void {
   const side = (W - CORE) / 2, sx = (CORE + side) / 2;
