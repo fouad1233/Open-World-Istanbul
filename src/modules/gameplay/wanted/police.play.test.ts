@@ -110,4 +110,19 @@ describe.skipIf(!mapExists)('police in the real streets', () => {
     expect(wanted.phase).toBe('clean');
     expect([...npcs.all].filter((p) => p.tags.has('fighter')).length).toBe(0);
   });
+
+  it('on a quiet day two drink tea, one directs the traffic, and somebody quarrels round the corner', async () => {
+    await run(50);
+    console.log(`patrols: ${wanted.patrols.count}`);
+    expect(wanted.patrols.count).not.toBe('0 car, 0 on foot');
+    const { gangs } = combat as unknown as { gangs: { begin(): boolean; count: number } };
+    expect(gangs.begin()).toBe(true);
+    const men = [...npcs.all].filter((p) => p.tags.has('gang'));
+    expect(men.length).toBe(4);
+    await run(28);
+    console.log(`quarrel: health ${men.map((p) => p.health.toFixed(0)).join(' ')}`);
+    expect(men.some((p) => p.health < 100)).toBe(true);
+    // Nobody blames the player for it.
+    expect(wanted.level).toBe(0);
+  }, 120_000);
 });

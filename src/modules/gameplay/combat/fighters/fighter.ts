@@ -28,6 +28,7 @@ export class Gunman implements Fighter {
   #move: Move | null = null;
   #busy = 0;
   #posed = false;
+  readonly #thing: string | null;
 
   constructor(ctx: GameContext, npc: Npc, plan: FightPlan, def: WeaponDef | null, shoot: NonNullable<CombatService['shoot']>, ended: (f: Gunman) => void) {
     this.#ctx = ctx;
@@ -41,8 +42,9 @@ export class Gunman implements Fighter {
     this.#look = this.#rng.range(0, LOOK);
     this.#wait = this.#rng.range(0.7, 1.6);
     (npc.tags as Set<string>).add('fighter');
-    npc.handle.hold(def ? (def.hold === undefined ? def.prop : def.hold) : null, 'right');
-    if (!this.#def) npc.command({ type: 'attack', target: plan.target });
+    this.#thing = def ? (def.hold === undefined ? def.prop : def.hold) : null;
+    npc.handle.hold(this.#thing, 'right');
+    if (!this.#def) this.#brawl();
   }
 
   update(dt: number): void {
@@ -54,7 +56,7 @@ export class Gunman implements Fighter {
       // The brawl of the `npcs` module ends by itself after a while.
       if ((this.#think -= dt) <= 0) {
         this.#think = 6;
-        npc.command({ type: 'attack', target });
+        this.#brawl();
       }
       return;
     }
@@ -72,6 +74,12 @@ export class Gunman implements Fighter {
     }
     if (this.sees) npc.handle.lookAt({ x: t.x, y: t.y + 1.2, z: t.z });
     this.#trigger(dt, def, metres);
+  }
+
+  /** Blows are the business of `npcs`, which empties the hands first. */
+  #brawl(): void {
+    this.npc.command({ type: 'attack', target: this.plan.target });
+    this.npc.handle.hold(this.#thing, 'right');
   }
 
   #act(move: Move, def: WeaponDef, metres: number): void {
