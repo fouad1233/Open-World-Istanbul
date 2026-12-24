@@ -1,0 +1,16 @@
+{
+  "id": "superbike",
+  "make": "Yamura",
+  "model": "R1",
+  "kind": "bike",
+  "class": "motorcycle",
+  "description": {
+    "tr": "Tam grenajlı pist canavarı. Sahil yolunda üçüncü viteste bile ehliyetini yakar.",
+    "en": "A fully faired track beast. On the coast road third gear is already enough to lose your licence."
+  },
+  "price": 1250000,
+  "traffic": 0.04,
+  "colors": ["#1b49b4", "#c11c25", "#17181b", "#eceeef", "#f0b113"],
+  "dimensions": { "length": 2.06, "width": 0.72, "height": 1.17 },
+  "tags": ["sport", "fast"]
+}
