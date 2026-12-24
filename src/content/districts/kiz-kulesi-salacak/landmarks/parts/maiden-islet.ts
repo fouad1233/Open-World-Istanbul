@@ -81,7 +81,6 @@ function seats(b: ModelBuilderApi): void {
   if (!b.detail) return;
   let n = 0;
   for (const [x, z, yaw] of [[-19.5, -3, Math.PI / 2], [-19.8, 2, Math.PI / 2], [-6, 15.4, Math.PI], [2, 15.3, Math.PI], [9, 15.3, Math.PI], [17.4, 5, -Math.PI / 2], [-4, -19.2, 0], [4, -19.6, 0]] as const) b.anchor(`sit.${++n}`, [x, QUAY + 0.55, z], yaw);
-  for (const [x, z] of [[-12, 8], [11, 8]] as const) b.light([x, QUAY + 0.6, z], { color: '#ffcf96', intensity: 60, range: 13, when: 'night' });
   drawProp(b, 'bin-litter', { x: 15.4, y: QUAY, z: 0 });
 }
 
@@ -100,6 +99,6 @@ function beacon(b: ModelBuilderApi): void {
     const rail: Vec3[] = [[1.1, 6.5, 1.1], [1.1, 6.5, -1.1], [-1.1, 6.5, -1.1], [-1.1, 6.5, 1.1]];
     b.balustrade(rail, { style: 'bars', h: 1.3, step: 0.55, post: 1.1, closed: true });
     b.mat('iron-black').cylinder(0.12, 0.9, { y: 6.5, segments: 8 }).mat('lamp', '#ff4a38').cylinder(0.2, 0.4, { y: 7.4, segments: 10 }).mat('white').cone(0.26, 0.2, { y: 7.8, segments: 10 });
-    b.light([0, 7.6, 0], { color: '#ff3b2a', intensity: 50, range: 16, when: 'night' });
+    b.light([0, 7.6, 0], { color: '#ff3b2a', intensity: 18, range: 14, when: 'night' });
   });
 }

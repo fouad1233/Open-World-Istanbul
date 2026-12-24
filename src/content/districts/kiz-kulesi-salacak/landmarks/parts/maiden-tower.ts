@@ -128,10 +128,8 @@ function dome(b: ModelBuilderApi): void {
   b.at({ x: 0.13, y: top + 8.6, ry: 0.5 }, () => turkishFlag(b, 1.9));
   if (b.lod === 2) return;
   // Night: turquoise light on the lead, violet white under the eaves, as the real one has been lit since 2023.
-  for (const [x, z] of [[1, 1], [-1, -1]] as const) {
-    b.light([x * 4.6, y0 + 0.6, z * 4.6], { color: '#35d6e8', intensity: 160, range: 9, direction: [-x * 0.5, 0.7, -z * 0.5], angle: 1, when: 'night' });
-    b.light([x * 3.7, DECK + 0.3, z * 3.7], { color: '#d8ccff', intensity: 110, range: 9, when: 'night' });
-  }
+  for (const x of [1, -1]) for (const z of [1, -1]) b.light([x * 4.9, y0 + 0.4, z * 4.9], { color: '#35d6e8', intensity: 110, range: 9, direction: [-x * 0.5, 0.7, -z * 0.5], angle: 1, when: 'night' });
+  for (const s of [1, -1]) b.light([s * 4.4, DECK + 0.3, s * 4.4], { color: '#d8ccff', intensity: 45, range: 9, when: 'night' });
 }
 
 /** Skin over an octagon that changes its size from bottom to top; flat faces, sharp corners. */
