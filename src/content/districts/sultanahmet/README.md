@@ -27,7 +27,9 @@ flowchart LR
 
 ## Known gaps
 
-- No photograph could be opened while this was built (Wikimedia limited all requests): colours and ornament come from general knowledge.
+- Only the mosque could be compared with photographs (Wikimedia limited most requests): colours and ornament of the rest come from general knowledge.
+- The map draws its own chain-link fence round the obelisks, outside the iron railing of the models: clear zones cannot remove fences yet.
+- Between roof and exedrae the real mosque has one more stepped tier of walls than the kit draws.
 - The three monuments of the Hippodrome stand on the level of the square; in reality they stand in pits 2 to 3 m deep. The terrain grid of 4 m cannot
   show a pit that small.
 - `sultanahmet-camii` is over the common triangle budget at every level (155 K / 19.5 K / 2.4 K), like the preset of the kit.

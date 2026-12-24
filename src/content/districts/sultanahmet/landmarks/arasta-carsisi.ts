@@ -44,6 +44,7 @@ function shop(b: ModelBuilderApi, kind: number): void {
 export default {
   build(b) {
     const parts = new Parts();
+    b.mat('plaza-stone').box(93, 0.35, LANE * 2, { x: 0.2, y: -0.3, skip: 'b' });
     // Both rows turn their fronts to the lane; the upper one is longer.
     for (const [side, first, count] of [[-1, -46, 21], [1, -44, 19]] as const) {
       const length = count * BAY, mid = first + length / 2;

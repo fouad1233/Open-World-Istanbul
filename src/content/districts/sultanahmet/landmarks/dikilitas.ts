@@ -32,8 +32,8 @@ function hieroglyphs(b: ModelBuilderApi): void {
 
 function shaft(b: ModelBuilderApi): void {
   const h = SHAFT - TIP;
-  b.mat('terrazzo', '#c79f90').box(HALF * 2, h, HALF * 2, { taper: SLENDER, bevel: 0.03 });
-  b.roof('pyramid', HALF * 2 * SLENDER, HALF * 2 * SLENDER, TIP, { y: h });
+  b.mat('terrazzo', '#cbb0a3').box(HALF * 2, h, HALF * 2, { taper: SLENDER, bevel: 0.03 });
+  b.roof('pyramid', HALF * 2 * SLENDER, HALF * 2 * SLENDER, TIP, { y: h, overhang: 0, thickness: 0.02 });
   if (b.detail) b.mat('terrazzo', CARVED).ring(4, HALF, () => b.at({ rx: Math.atan((HALF * (1 - SLENDER)) / h) }, () => hieroglyphs(b)));
 }
 
