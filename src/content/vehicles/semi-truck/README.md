@@ -2,7 +2,7 @@
 
 Articulated lorry in one rigid body: cab-over tractor with deflector, fifth wheel and tanks, curtain trailer on three axles. The middle trailer axle is the physics axle (`wheel.r*`), the other two are drawn still.
 
-One rigid body: the trailer does not fold in bends.
+One rigid body: the trailer does not fold in bends. In the physics the trailer axle also drives, or it could not start on a hill.
 
 ```mermaid
 flowchart LR

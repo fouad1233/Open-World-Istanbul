@@ -124,7 +124,7 @@ const wheels: WheelDef[] = ([['wheel.f', FRONT], ['wheel.r', REAR]] as const).fl
 const m = manifest as VehicleManifest;
 const vehicle: VehicleDef = {
   ...m,
-  physics: carPhysics('service', m.dimensions, { mass: 3700, power: 45, topSpeedKmh: 24, gears: [2.2, 1], redlineRpm: 2600, maxSteerDeg: 60, centreOfMass: [0, 0.6, 0.15] }),
+  physics: carPhysics('service', m.dimensions, { mass: 3700, power: 45, topSpeedKmh: 24, gears: [3.4, 1.9, 1], redlineRpm: 2600, maxSteerDeg: 44, grip: 0.8, centreOfMass: [0, 0.4, -0.08] }),
   wheels,
   seats: [{ id: 'driver', role: 'driver', position: [0, 1.14, 0.32], entry: [-1.1, 0, 0.1], pose: 'sit-drive' }],
   sound: { engine: 'diesel', horn: 'car' },

@@ -140,12 +140,12 @@ function draw(b: ModelBuilderApi, seed: number): void {
   shade(b, `34 TPR ${60 + (Math.abs(seed * 7) % 30)}`);
 }
 
-const wheels: WheelDef[] = WHEELS.map(([node, size, side]) => ({ node, position: [side * size.x, size.radius, size.z], radius: size.radius, width: size.width, steer: size === FRONT, drive: size === REAR, handbrake: size === REAR }));
+const wheels: WheelDef[] = WHEELS.map(([node, size, side]) => ({ node, position: [side * size.x, size.radius, size.z], radius: size.radius, width: size.width, steer: size === FRONT, drive: size === REAR, handbrake: true }));
 
 const m = manifest as VehicleManifest;
 const vehicle: VehicleDef = {
   ...m,
-  physics: carPhysics('service', m.dimensions, { mass: 2900, power: 55, topSpeedKmh: 36, gears: [6, 3.8, 2.4, 1.5, 1], redlineRpm: 2500, maxSteerDeg: 50, centreOfMass: [0, 0.85, 0.2] }),
+  physics: carPhysics('service', m.dimensions, { mass: 2900, power: 55, topSpeedKmh: 36, gears: [3.6, 2.3, 1.5, 1], redlineRpm: 2500, maxSteerDeg: 50, suspension: { hz: 2.2, damping: 0.65, travel: 0.12 }, centreOfMass: [0, 0.85, 0.2] }),
   wheels,
   seats: [{ id: 'driver', role: 'driver', position: SEAT, entry: [-1.45, 0, 0.1], pose: 'sit-drive' }],
   sound: { engine: 'diesel', horn: 'car' },

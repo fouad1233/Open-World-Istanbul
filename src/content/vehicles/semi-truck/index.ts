@@ -145,7 +145,7 @@ function draw(b: ModelBuilderApi, seed: number): void {
 
 const wheels: WheelDef[] = ([['wheel.f', AXLE.steer, 1], ['wheel.2', AXLE.drive, 2], ['wheel.r', AXLE.trailer[1]!, 1]] as const).flatMap(([name, z, n]) => (['l', 'r'] as const).map((side): WheelDef => ({
   node: `${name}${side}`, position: [(side === 'l' ? -1 : 1) * (HALF - 0.05 - (SIZE.width * n) / 2), SIZE.radius, z], radius: SIZE.radius, width: SIZE.width * n,
-  steer: name === 'wheel.f', drive: name === 'wheel.2', handbrake: name !== 'wheel.f',
+  steer: name === 'wheel.f', drive: name !== 'wheel.f', handbrake: name !== 'wheel.f',
 })));
 
 const block = (y0: number, y1: number, z0: number, z1: number): ColliderShape => ({ shape: 'box', center: [0, (y0 + y1) / 2, (z0 + z1) / 2], halfExtents: [1.23, (y1 - y0) / 2, (z1 - z0) / 2] });
@@ -153,7 +153,7 @@ const block = (y0: number, y1: number, z0: number, z1: number): ColliderShape =>
 const m = manifest as VehicleManifest;
 const vehicle: VehicleDef = {
   ...m,
-  physics: carPhysics('truck', m.dimensions, { mass: 15500, power: 350, topSpeedKmh: 90, maxSteerDeg: 48, centreOfMass: [0, 1.35, -1.6] }),
+  physics: carPhysics('truck', m.dimensions, { mass: 15500, power: 350, topSpeedKmh: 90, maxSteerDeg: 48, centreOfMass: [0, 1.3, -2.2] }),
   wheels,
   seats: lorrySeats(truck),
   sound: { engine: 'truck', horn: 'truck' },
