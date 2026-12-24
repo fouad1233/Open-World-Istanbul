@@ -3,9 +3,9 @@ import '@contracts/ext/animals.ts';
 import '@contracts/ext/characters.ts';
 import '@contracts/ext/interaction.ts';
 import '@contracts/ext/player.ts';
-import { angleDelta, damp, dampAngle } from '@core';
 import { Session, type Floor } from '../touch/session.ts';
 import type { Creature } from './creature.ts';
+import { Film } from './film.ts';
 import { likes } from './food.ts';
 import { GAITS, wander } from './moving.ts';
 import type { Picture } from './picture.ts';
@@ -13,11 +13,9 @@ import type { Surroundings } from './surroundings.ts';
 
 /** The end of an activity steps this far forward; see `Player.beginActivity`. */
 const STEP_OUT = 0.6;
-/** Metres behind the shoulder while a hand is on an animal, and where the camera turns: to the right of the person, a little down. */
-const CLOSE = 1.7, BESIDE = 1.15, DOWNWARDS = { cat: -0.38, dog: -0.27 } as const;
 const NAMES = { cat: { en: 'cat', object: 'Kediyi', dative: 'Kediye' }, dog: { en: 'dog', object: 'Köpeği', dative: 'Köpeğe' } } as const;
 
-interface Running { session: Session; body: { end(): void }; purr: SoundHandle | undefined; clip: Session['clip'] | null; letGo: boolean; view: number; distance: number | undefined; fed: string | null }
+interface Running { session: Session; body: { end(): void }; purr: SoundHandle | undefined; clip: Session['clip'] | null; letGo: boolean; film: Film | null; fed: string | null }
 
 /** One prompt that follows the nearest friend on four legs: stroke it, or give it something it likes. Runs the `Session` that follows. */
 export class Petting {
@@ -98,15 +96,14 @@ export class Petting {
       return;
     }
     c.friend = Math.max(c.friend, now + (item ? 240 : 90));
-    const { x, y, z } = player.position, { yaw } = player, session = new Session(c, live, { x, y, z, yaw }, this.#floor, c.rng, { still: c.house, feeds: item !== null }), camera = services.tryGet('camera');
+    const { x, y, z } = player.position, { yaw } = player, session = new Session(c, live, { x, y, z, yaw }, this.#floor, c.rng, { still: c.house, feeds: item !== null });
     c.velocity.x = c.velocity.z = 0;
     c.live = live;
     this.#run = {
-      session, body: player.beginActivity('pet', { position: [x, y, z], yaw, animation: 'idle' }), clip: null, letGo: false, view: camera?.mode === 'follow' ? 2.4 : 0, distance: camera?.distance, fed: item,
+      session, body: player.beginActivity('pet', { position: [x, y, z], yaw, animation: 'idle' }), clip: null, letGo: false, film: Film.start(this.#ctx, session), fed: item,
       purr: c.species === 'cat' ? services.tryGet('audio')?.play('animal.cat-purr', { position: c.position, volume: 0.02, loop: true }) : undefined,
     };
     player.character.adjust?.(session.stroker.layer);
-    if (camera?.mode === 'follow' && camera.distance !== undefined) camera.distance = Math.min(camera.distance, CLOSE);
     if (!item) events.emit('animal:petted', { animal: c });
   }
 
@@ -133,7 +130,6 @@ export class Petting {
       else if (character.playClip) character.playClip(s.clip, { fade: 0.6 });
       else character.play('pet', { fade: 0.6 });
     }
-    this.#film(run, dt);
     if (s.phase === 'done') this.#finish(run, true);
   }
 
@@ -146,26 +142,17 @@ export class Petting {
     return (run.letGo && push > 0.45) || input.pressed('cancel');
   }
 
-  /** The camera swings beside the shoulder, once; after that it belongs to the player again. */
-  #film(run: Running, dt: number): void {
-    const { services } = this.#ctx, camera = services.tryGet('camera'), look = services.tryGet('input')?.look, { session: s } = run;
-    if (!camera?.lookTo || run.view <= 0) return;
-    if (look && Math.abs(look.x) + Math.abs(look.y) > 0.002) {
-      run.view = 0;
-      return;
-    }
-    run.view -= dt;
-    const to = s.person.yaw + BESIDE, down = DOWNWARDS[s.kind];
-    if (s.phase === 'up' || Math.abs(angleDelta(camera.yaw, to)) + Math.abs(camera.pitch - down) < 0.01) return;
-    camera.lookTo(dampAngle(camera.yaw, to, 3.2, dt), damp(camera.pitch, down, 3.2, dt));
+  /** The camera, after player and animals have moved. */
+  lateUpdate(dt: number): void {
+    if (this.#run) this.#run.film?.update(this.#run.session, dt);
   }
 
   #finish(run: Running, standing: boolean): void {
-    const { session: s } = run, { services } = this.#ctx, player = services.tryGet('player'), camera = services.tryGet('camera'), c = s.animal;
+    const { session: s } = run, { services } = this.#ctx, player = services.tryGet('player'), c = s.animal;
     this.#run = null;
     run.purr?.stop(1.2);
     player?.character.adjust?.(null);
-    if (camera && run.distance !== undefined && camera.distance !== undefined) camera.distance = run.distance;
+    run.film?.stop();
     c.live = null;
     c.shut = false;
     if (c.alive && c.mode === 'petted') {

@@ -17,7 +17,7 @@ flowchart LR
 | Folder | What is in it |
 | --- | --- |
 | `brains/` | cat, dog, gull and crow, pigeon flock, dolphin pod; they know only `Surroundings`, so tests run them on an empty plain |
-| `life/` | body and state of one animal, moving, senses, population, petting, drawing |
+| `life/` | body and state of one animal, moving, senses, population, petting (`petting.ts` prompt and keys, `film.ts` its camera), drawing |
 | `touch/` | stroking: the way to each other, gestures, the arm that is led to the fur |
 | `jobs/` | baking in workers |
 | `dev/` | viewer: every animal in every pose; a square, a sky and a street with their brains running; `touch.html`: a hand on the fur |

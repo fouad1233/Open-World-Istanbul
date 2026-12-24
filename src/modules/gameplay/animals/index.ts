@@ -83,8 +83,9 @@ export default {
   },
 
   /** After the camera has moved. */
-  lateUpdate() {
+  lateUpdate(dt) {
     const t = performance.now();
+    petting?.lateUpdate(dt);
     picture?.draw(roster.list, ctx.services.get('render').camera);
     milliseconds += (performance.now() - t) * 0.05;
   },
