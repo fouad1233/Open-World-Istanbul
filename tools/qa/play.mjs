@@ -70,9 +70,16 @@ const STEPS = {
     return [started && drawn && !bad.length, `${await g.eval(() => window.owi.reports.size)} modules, ${seconds.toFixed(0)} s${bad.length ? `; not running: ${bad.join(', ')}` : ''}${started ? '' : '; "new game" does nothing'}`];
   },
   async tutorial() {
-    // The guide may be skipped at any time; afterwards nothing may be left on the screen that waits for it.
-    await g.hold('skip', () => g.run(1.5));
-    return [true, 'held the key'];
+    // A new game asks whether the player wants to be shown around. The skip key says no; a question that has just appeared may not listen yet.
+    const asks = () => !!window.owi.services.tryGet('dialog')?.open;
+    const asked = await g.run(3, asks);
+    let tries = 0;
+    while (tries < 5 && (await g.eval(asks))) {
+      tries++;
+      await g.tap('skip');
+      await g.run(0.6);
+    }
+    return [!(await g.eval(asks)), `${asked ? 'asked' : 'did not ask'}, the skip key was pressed ${tries} times`];
   },
   async walk() {
     const here = () => ({ ...window.__qa.player.position, mode: window.__qa.player.mode });
