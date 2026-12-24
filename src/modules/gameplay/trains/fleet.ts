@@ -211,7 +211,8 @@ export class Fleet implements TransitProvider {
   async #spawn(line: Line, run: Run): Promise<void> {
     this.#asked.add(run);
     try {
-      const p = line.circuit.at(run.u, run.leg, this.#p), vehicle = await this.#vehicles.spawn(line.def.vehicle, { position: [p.x, p.y, p.z], yaw: p.yaw, mode: 'kinematic', color: line.info.kind === 'nostalgic-tram' ? undefined : this.#ctx.services.get('vehicles').catalogue.get(line.def.vehicle)?.colors[0], tags: ['mission', 'transit'] });
+      // Every line has one colour, only the old trams of Moda are a mixed lot.
+      const p = line.circuit.at(run.u, run.leg, this.#p), vehicle = await this.#vehicles.spawn(line.def.vehicle, { position: [p.x, p.y, p.z], yaw: p.yaw, mode: 'kinematic', color: line.id === 't3' ? undefined : this.#ctx.services.get('vehicles').catalogue.get(line.def.vehicle)?.colors[0], tags: ['mission', 'transit'] });
       if (this.#disposed || run.manual) return void this.#vehicles.despawn(vehicle);
       const t = new Train(line, run, vehicle, this.#ctx.time);
       this.trains.set(run, t);
