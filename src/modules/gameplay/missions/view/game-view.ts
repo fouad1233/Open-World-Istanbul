@@ -3,6 +3,7 @@ import { cameraPosition, float, normalWorld, positionWorld, vec3 } from 'three/t
 import type { GameContext, LocalText, Point3, Unsubscribe, Vec3, Vehicle } from '@contracts';
 import { Board } from './board.ts';
 import { Marks } from './marks.ts';
+import { rampHull, type RampSize } from './ramp-shape.ts';
 import type { Mark, MarkLook, StageView } from './stage-view.ts';
 
 /** The real thing: scene and screen. */
@@ -57,11 +58,9 @@ export class GameView implements StageView {
     };
   }
 
-  ramp(foot: Vec3, yaw: number, size: { length: number; height: number; width: number }): Unsubscribe {
-    const { services } = this.#ctx, { length, height, width } = size, physics = services.tryGet('physics'), models = services.tryGet('models'), jobs = services.tryGet('jobs');
-    const slope = Math.atan2(height, length), points: Vec3[] = [];
-    for (const x of [-width / 2, width / 2]) points.push([x, 0, 0], [x, 0, -length], [x, height, -length]);
-    const wall = physics?.addStatic([{ shape: 'hull', points: new Float32Array(points.flat()) }], { position: foot, yaw });
+  ramp(foot: Vec3, yaw: number, size: RampSize): Unsubscribe {
+    const { services } = this.#ctx, { length, height, width } = size, models = services.tryGet('models'), jobs = services.tryGet('jobs');
+    const wall = services.tryGet('physics')?.addStatic([rampHull(size)], { position: foot, yaw });
     let gone = false, drop: Unsubscribe = () => {};
     if (models && jobs) {
       void jobs.run('missions/ramp', size).then((data) => {
@@ -74,7 +73,7 @@ export class GameView implements StageView {
           model.root.removeFromParent();
           model.dispose();
         };
-      }, (error: unknown) => this.#ctx.log('missions').error(`ramp of ${slope.toFixed(2)} rad`, error));
+      }, (error: unknown) => this.#ctx.log('missions').error('the ramp cannot be drawn', error));
     }
     return () => {
       gone = true;
