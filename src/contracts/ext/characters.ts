@@ -38,6 +38,8 @@ declare module '../jobs.ts' {
     'characters/body': { in: { look: CharacterLook; lod: 0 | 1 | 2; url: string }; out: PackedBody };
     /** `clip` = a `Clip` of `@kit/person/motion` for people close by. */
     'characters/clip': { in: { id: string; joints: Float32Array; inverseBind: Float32Array; near: boolean }; out: { packed: PackedClip | null; clip: unknown } };
+    /** A picture of faces or cloth as texels. */
+    'characters/layer': { in: { url: string }; out: Uint8Array };
     /** `near` = the full model, `far` = the same thing for the right and the left hand of a crowd. */
     'characters/prop': { in: { id: string }; out: { near: ModelData; far: [right: PackedShape, left: PackedShape]; size: number } };
   }

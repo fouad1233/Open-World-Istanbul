@@ -1,8 +1,11 @@
 /** Somebody of the crowd: which rows of the tables the shader reads. A few additions per frame. */
-import type { ClipId } from '@kit/person/motion/index.ts';
+import { CLIPS, type ClipId } from '@kit/person/motion/index.ts';
 import type { BodyClass } from './body-class.ts';
 import { gaitAt, type Act, type Steps } from './acts.ts';
 import type { CrowdClip, Motions } from './motions.ts';
+
+/** Personal ways of walking and waiting are not worth a movement of their own while the arms do something else. */
+const together = (lower: ClipId): ClipId => (/^(walk\.(brisk|tired|heels)|run\.jog|idle\.\w+)$/.test(lower) ? (lower.split('.')[0] as ClipId) : lower);
 
 export class CrowdBody {
   /** The two rows to mix and the share of the second one. */
@@ -28,8 +31,10 @@ export class CrowdBody {
 
   /** Looks for the rows of what the body should do now. `from` = phase to go on at. False = still on their way. */
   wear(body: BodyClass, act: Act, upper: ClipId | null, steps: Steps, fade: number, from?: number): boolean {
-    const lower = act.gait ? gaitAt(steps, act.ground) : act.clip, clip = this.#motions.rows(body, upper ? `${lower}+${upper}` : lower), old = this.clip;
-    if (!clip) return false;
+    const lower = act.gait ? gaitAt(steps, act.ground) : act.clip, id = upper ? `${together(lower)}+${upper}` : lower, exact = this.#motions.rows(body, id), old = this.clip;
+    // Until it is here something similar will do, but nothing that is played only once: it would be seen twice.
+    const clip = exact ?? (CLIPS[lower].loop ? this.#motions.relative(body, id) : null);
+    if (!clip || (!exact && clip === old)) return false;
     if (clip === old && from === undefined) return true;
     if (old) {
       this.#from = Math.round(this.rowA + this.share * (this.rowB - this.rowA));
@@ -38,13 +43,14 @@ export class CrowdBody {
     // Feet stay in step from one gait to the next; idling starts anywhere.
     this.phase = from ?? (old && act.gait && old.speed > 0 && clip.speed > 0 ? this.step / clip.cycles : act.gait || clip.loop ? this.phase : 0);
     this.clip = clip;
-    return true;
+    return exact !== null;
   }
 
   /** True when a clip that does not go on for ever has come to its end, or a loop to its beginning. */
   advance(dt: number, act: Act): boolean {
     const { clip } = this;
     if (!clip) return false;
+    clip.used = this.#motions.now;
     const rate = act.gait ? (clip.speed > 0 ? act.ground / clip.speed : 1) : act.rate;
     let phase = this.phase + (dt * rate) / clip.seconds, ended = false;
     if (phase >= 1) {

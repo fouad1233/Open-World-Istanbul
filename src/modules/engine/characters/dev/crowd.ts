@@ -10,6 +10,7 @@
 import { BoxGeometry, Mesh, MeshStandardNodeMaterial, type MeshStandardNodeMaterial as Material } from 'three/webgpu';
 import { normalView, vec4 } from 'three/tsl';
 import type { AnimationId, CharacterHandle, GameModule } from '@contracts';
+import { loadPersonLayers } from '@kit/person/index.ts';
 import { SeededRng } from '@core';
 import people from '../index.ts';
 import { REACH } from '../picture.ts';
@@ -159,6 +160,7 @@ async function main(): Promise<void> {
   const stage = await makeStage(q.has('webgl'), q.get('sun') === 'evening');
   void crowd.init!(stage.ctx);
   await crowd.start!(stage.ctx);
+  await loadPersonLayers();
   Object.assign(window, {
     owi: { halt() {}, run() {} },
     __view: async (query: string) => {

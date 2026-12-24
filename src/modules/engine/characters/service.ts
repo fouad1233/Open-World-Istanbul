@@ -13,8 +13,8 @@ import { Things } from './things.ts';
 
 /** People with a skeleton of their own, at most. */
 const LIVE: Readonly<Record<QualityLevel, number>> = { low: 8, medium: 12, high: 16, ultra: 24 };
-/** Layers of the tables: room for the bodies of 200 and of 400 different people. */
-const SMALL: Sizes = { vertices: 56, pieces: 72, rows: 128 }, LARGE: Sizes = { vertices: 96, pieces: 128, rows: 208 };
+/** Layers of the tables: room for the bodies of 200 and of 400 different people. A graphics card need not have more than 256 layers. */
+const SMALL: Sizes = { vertices: 56, pieces: 72, rows: 176 }, LARGE: Sizes = { vertices: 96, pieces: 128, rows: 256 };
 /** Nobody further away needs a gaze and soft changes. */
 const LIVE_REACH = 14;
 /** Movements the player needs at once; baked while the game loads. */
@@ -28,11 +28,11 @@ export class Characters implements CharacterService {
   readonly people = new Set<Person>();
   readonly tables: Tables;
   readonly shapes: Shapes;
+  readonly motions: Motions;
   readonly picture: Picture;
   /** Milliseconds of the last frames, smoothed. */
   ms = 0;
   readonly #render: RenderService;
-  readonly #motions: Motions;
   readonly #things: Things;
   readonly #company: Company;
   readonly #near: Person[] = [];
@@ -45,13 +45,13 @@ export class Characters implements CharacterService {
     this.#render = render;
     this.tables = new Tables(level === 'high' || level === 'ultra' ? LARGE : SMALL);
     this.shapes = new Shapes(this.tables, jobs, logger);
-    this.#motions = new Motions(this.tables, jobs, logger);
+    this.motions = new Motions(this.tables, jobs, logger);
     this.#things = new Things(this.tables, jobs, logger);
     this.picture = new Picture(this.tables, 12000);
     render.scene.add(this.picture.root);
     const world = services.tryGet('world');
     this.#company = {
-      tables: this.tables, shapes: this.shapes, motions: this.#motions, things: this.#things, scene: render.scene,
+      tables: this.tables, shapes: this.shapes, motions: this.motions, things: this.#things, scene: render.scene,
       ground: world ? (x, z, top) => world.surfaceHeight(x, z, top) : null,
       lines: Array.from({ length: layout.live.height }, (_, i) => i), leave: (p) => void this.people.delete(p),
     };
@@ -96,13 +96,14 @@ export class Characters implements CharacterService {
       const body = p.shape?.body;
       if (!p.hero || !body || this.#warmed.has(body.key)) continue;
       this.#warmed.add(body.key);
-      for (const id of PLAYER) this.#motions.near(body, id, 20);
+      for (const id of PLAYER) this.motions.near(body, id, 20);
     }
   }
 
   /** `dt` = 0 while the game is paused; `real` goes on, so that new clothes show up in the wardrobe. */
   update(dt: number, real: number): void {
     const t = performance.now();
+    this.motions.now += real;
     if ((this.#wait -= real) <= 0) {
       this.#wait = 0.12;
       this.#choose();
@@ -119,7 +120,7 @@ export class Characters implements CharacterService {
     for (const p of [...this.people]) p.dispose();
     this.picture.dispose();
     this.#things.dispose();
-    this.#motions.dispose();
+    this.motions.dispose();
     this.shapes.dispose();
     this.tables.dispose();
   }

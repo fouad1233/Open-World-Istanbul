@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { joinTiles } from './layer-file.ts';
 import { gunzipSync } from 'node:zlib';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { CharacterLook } from '@contracts';
@@ -114,5 +115,13 @@ describe('looks', () => {
   it('knows all bones', () => {
     expect(BONES.length).toBe(26);
     expect([0, 1, 2].map((lod) => builder.build(person({}), lod as PersonLod).lod)).toEqual([0, 1, 2]);
+  });
+});
+
+describe('pictures', () => {
+  it('joins four grey tiles to one layer', () => {
+    // 2 x 2 texels per tile, so the picture is 4 x 4; every pixel holds its own number.
+    const tiles = Array.from({ length: 16 }, (_, i) => [i, i, i, 255]).flat();
+    expect([...joinTiles(tiles, 2)]).toEqual([0, 2, 8, 10, 1, 3, 9, 11, 4, 6, 12, 14, 5, 7, 13, 15]);
   });
 });

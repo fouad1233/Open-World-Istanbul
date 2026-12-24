@@ -8,14 +8,14 @@ import { toHalf } from './half.ts';
 /** Clips `hold.*` move one arm, all others the upper body. */
 export const maskOf = (clip: string): BoneMask => (clip.startsWith('hold.') ? MASKS.rightArm : MASKS.upperBody);
 
-/** Rows a second: steps need many, somebody who waits needs few. */
-const rate = (seconds: number): number => (seconds < 1.3 ? 24 : seconds > 6 ? 8 : 15);
+/** Rows a second: steps need many, somebody who waits needs few. The shader mixes neighbours. */
+const rate = (seconds: number, both: boolean): number => (seconds < 1.3 ? (both ? 18 : 24) : seconds > 6 ? 6 : seconds > 3 ? 10 : 15);
 
 /** `id` = `walk` or `walk+phone`. With two clips the lower one repeats until the upper one has been played once. */
 export function packClip(body: BodyClass, id: string): PackedClip {
   const [lower, upper] = id.split('+') as [ClipId, ClipId?], a = body.library.get(lower), b = upper ? body.library.get(upper) : null;
   const rounds = b && a.loop ? Math.max(1, Math.round(b.seconds / a.seconds)) : 1, seconds = a.seconds * rounds;
-  const frames = Math.max(2, Math.round(seconds * rate(a.seconds))), rows = new Uint16Array((frames + 1) * ROW), pose = createPose(), top = createPose(), row = new Float32Array(ROW);
+  const frames = Math.max(2, Math.round(seconds * rate(a.seconds, b !== null))), rows = new Uint16Array((frames + 1) * ROW), pose = createPose(), top = createPose(), row = new Float32Array(ROW);
   for (let f = 0; f <= frames; f++) {
     const u = a.loop && f === frames ? 0 : f / frames;
     sampleClip(pose, a, a.loop ? (u * rounds) % 1 : u);

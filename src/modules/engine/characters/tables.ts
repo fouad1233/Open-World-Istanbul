@@ -148,6 +148,10 @@ export class Tables {
     return at;
   }
 
+  removeRows(row: number, n: number): void {
+    this.#rows.give(row, n);
+  }
+
   get used(): Sizes {
     return { vertices: this.#vertices.used, pieces: this.#pieces.used, rows: this.#rows.used };
   }

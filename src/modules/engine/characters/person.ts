@@ -266,6 +266,8 @@ export class Person implements CharacterHandle {
     this.live = live;
     this.#newAct = this.#newUpper = false;
     this.#lastYaw = this.yaw;
+    // Its rows may be given to others while this skeleton moves by itself.
+    crowd.clip = null;
     return true;
   }
 
@@ -309,12 +311,14 @@ export class Person implements CharacterHandle {
       else if (!crowd.clip) crowd.wear(body, standing(), null, this.#steps, 0);
     }
     if (!crowd.advance(dt, this.#act)) return;
+    // Not over yet if it is still on its way.
+    if (this.#newAct || this.#newUpper) return;
     if (this.#upper?.once) {
       this.#upper = null;
       this.#newUpper = true;
       this.#fill();
     }
-    if (this.#act.gait || this.#act.hold || !crowd.clip || crowd.clip.id.split('+')[0] !== this.#act.clip) return;
+    if (this.#act.gait || this.#act.hold || !crowd.clip) return;
     const { next, loop } = crowd.clip;
     if (loop ? this.#act.once : next === 'idle') this.#stand();
     else if (!loop && next) this.#follow(next as ClipId);
