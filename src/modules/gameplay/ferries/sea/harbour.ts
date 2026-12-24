@@ -13,6 +13,8 @@ const PASSING: ReadonlyArray<{ kind: ShipKind; l: number; b: number }> = [
 /** m/s: ten knots is the limit in the strait, so nobody overtakes. */
 const TRANSIT = 5.1;
 const HEADWAY = 780;
+/** The ships decide one after the other, spread over a second. */
+const TURNS = 12;
 
 /** Anything that keeps to the rules at sea: a voyage with its place in the order. */
 export class Sailor implements Mover {
@@ -55,6 +57,7 @@ export class Harbour {
   /** A boat of the player: everybody keeps clear of it. */
   guest: Mover | null = null;
   #clock = 0;
+  #turn = 0;
 
   constructor(file: RouteFile) {
     this.lines = file.lines.map((l) => new FerryLine(l, file.ships[l.ship]));
@@ -73,9 +76,11 @@ export class Harbour {
 
   step(dt: number): void {
     this.#clock += dt;
+    const all = this.guest ? [...this.sailors, this.guest] : this.sailors;
+    if (dt >= 1) giveWay(all);
+    else for (const turn = Math.floor(this.#clock * TURNS); this.#turn !== turn % TURNS;) giveWay(all, (this.#turn = (this.#turn + 1) % TURNS), TURNS);
     if (this.#clock >= 1) {
       this.#clock %= 1;
-      giveWay(this.guest ? [...this.sailors, this.guest] : this.sailors);
       for (const l of this.lines) l.keepClear();
     }
     for (const s of this.sailors) s.voyage.step(dt);

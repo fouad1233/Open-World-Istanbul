@@ -28,20 +28,26 @@ const ROOM = 11;
 const CHOICES: ReadonlyArray<readonly [number, number]> = [[1, 0], [1, 28], [0.7, 0], [0.7, 28], [1, 50], [0.4, 0], [0.4, 28], [1, -28], [0.12, 0], [0, 0]];
 const GO: ReadonlyArray<readonly [number, number]> = [[1, 0]];
 
-const tracks: SeaPoint[][] = [], mine: SeaPoint[] = track();
+const tracks: SeaPoint[][] = [], mine: SeaPoint[] = track(), known = new Set<number>();
 function track(): SeaPoint[] {
   return Array.from({ length: STEPS }, () => ({ x: 0, z: 0, yaw: 0 }));
 }
 
 /**
  * Everybody knows the courses of the others and looks 105 seconds ahead. Whoever has to give way takes off as little way as needed
- * so that the hulls stay apart. Who gives way: the one behind, otherwise the one of lower rank. Once per second for everything afloat.
+ * so that the hulls stay apart. Who gives way: the one behind, otherwise the one of lower rank. Every ship decides once per second;
+ * `turn` of `turns` = the share of them that does it now.
  */
-export function giveWay(ships: readonly Mover[]): void {
+export function giveWay(ships: readonly Mover[], turn = 0, turns = 1): void {
   while (tracks.length < ships.length) tracks.push(track());
-  for (const [i, s] of ships.entries()) if (s.state === 'sea') s.predict(s.ease, s.swerve, tracks[i]!);
+  known.clear();
+  const trackOf = (j: number): SeaPoint[] => {
+    const t = tracks[j]!;
+    if (!known.has(j)) (known.add(j), ships[j]!.predict(ships[j]!.ease, ships[j]!.swerve, t));
+    return t;
+  };
   for (const [i, me] of ships.entries()) {
-    if (me.state === 'lies') continue;
+    if (i % turns !== turn || me.state === 'lies') continue;
     const reach = 900, others: number[] = [];
     for (const [j, o] of ships.entries()) if (j !== i && o.state === 'sea' && Math.abs(o.at.x - me.at.x) < reach && Math.abs(o.at.z - me.at.z) < reach && (me.state === 'leaves' || yields(me, o))) others.push(j);
     // Ships at their piers do not move: nobody waits for them, but a small swerve is always possible.
@@ -57,7 +63,7 @@ export function giveWay(ships: readonly Mover[]): void {
       clear = 0;
       for (let k = 0; k < STEPS; k++) {
         let least = Infinity;
-        for (const j of others) least = Math.min(least, gap(mine[k]!, me, tracks[j]![k]!, ships[j]!));
+        for (const j of others) least = Math.min(least, gap(mine[k]!, me, trackOf(j)[k]!, ships[j]!));
         if (least >= ROOM && clear === k) clear++;
         if (k >= STEPS - 6) end = Math.min(end, least);
       }
