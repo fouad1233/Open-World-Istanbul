@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import type { TileData } from '@contracts';
 import { groundIndex, HEIGHT_ROW, MARK_KINDS, sampleHeight } from '@kit/world/index.ts';
 import { buildStreets } from './build/build.ts';
+import { MeshWriter } from './build/buffers.ts';
 import { drape } from './build/drape.ts';
 import { simplify, stations } from './build/line.ts';
-import { LIFT } from './build/plan.ts';
+import { buildKerbs, type Kerbs } from './build/kerbs.ts';
+import { LIFT, Plan, RAISED } from './build/plan.ts';
 import { area2, contains, fill, type Region, regionArea, split } from './build/region.ts';
 import { Relief } from './build/relief.ts';
 import { LOOKS, lookIndex } from './looks.ts';
@@ -157,6 +159,21 @@ describe('kerbs', () => {
     const N = out.ground!.normals, flat = (k: number): boolean => [I[k], I[k + 1], I[k + 2]].some((v) => N[v * 4 + 1] === 127);
     expect(cells).toBe(I.length / 3 - of((look) => look === lookIndex('asphalt')) - of((look, k) => kerbs.has(look) && flat(k)));
   });
+});
+
+it('a slanted traffic island keeps its kerb all around', () => {
+  // A raster of 0.5 m cells describes the plan: beside a slanted edge it must not find the island itself and leave a gap.
+  const island = groundIndex('island'), tile = street(new Float32Array(HEIGHT_ROW ** 2));
+  for (let degrees = 0; degrees < 180; degrees += 7) for (const [width, off] of [[0.4, 0], [3, 0.13], [3, 0.29]]) {
+    const a = (degrees * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+    const strip = rect(-20, 0, 20, width).map((v, i, all) => (i % 2 ? 200 + off + all[i - 1] * s + v * c : 200 + off + v * c - all[i + 1] * s));
+    const plan = new Plan(tile, new Relief(tile.heights)), kerbs: Kerbs = { lines: [], tops: [] };
+    plan.paint([rect(150, 150, 250, 250), strip.flatMap((_, i) => (i % 2 ? [] : [strip[strip.length - 2 - i], strip[strip.length - 1 - i]]))], groundIndex('road'));
+    plan.paint([strip], island);
+    buildKerbs(plan, [strip], RAISED[island], 1, new MeshWriter(), kerbs);
+    const length = kerbs.lines.reduce((n, l) => n + Math.hypot(l.bx - l.ax, l.bz - l.az), 0);
+    expect(length, `${width} m wide at ${degrees} degrees`).toBeCloseTo(2 * (40 + width), 6);
+  }
 });
 
 it('every look has its own number', () => {
