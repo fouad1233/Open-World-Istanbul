@@ -1,0 +1,16 @@
+{
+  "id": "water-cannon",
+  "make": "Demirhan",
+  "model": "TOMA 14",
+  "kind": "car",
+  "class": "police",
+  "description": {
+    "tr": "Meydanların en ıslak misafiri: zırhlı TOMA. Üstündeki iki su topu konuşmaya başlayınca kalabalık dağılır.",
+    "en": "The wettest guest of any square: an armoured riot truck. When its two cannons start talking, the crowd goes home."
+  },
+  "price": 0,
+  "traffic": 0.015,
+  "colors": ["#eef1f3"],
+  "dimensions": { "length": 8.65, "width": 2.55, "height": 3.45 },
+  "tags": ["police", "riot", "heavy"]
+}
