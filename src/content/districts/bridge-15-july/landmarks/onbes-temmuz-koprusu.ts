@@ -2,6 +2,7 @@ import type { GameContext, LandmarkBuilder, LandmarkSite, LocalText, Vec3 } from
 import { deckLine, gantry, MARTYRS_BRIDGE, suspensionBridge } from '@kit/bridges/index.ts';
 import { BRIDGE_LINE } from './parts/axis.ts';
 import { continentSign, furnishDeck, LOOKOUT, lookout } from './parts/deck-parts.ts';
+import { lightStrips } from './parts/light-strips.ts';
 import { nextProgram, type Program, programAt } from './parts/light-hours.ts';
 
 /**
@@ -37,6 +38,8 @@ export default {
       ends: [FIRST - ends[0], ends[1] - TOWERS[1]],
       // The piers of the side spans come with the road of the map.
       sidePiers: { step: 0 }, furniture: false,
+      // From near `live` brings strips whose colours run.
+      ...(b.lod === 0 ? { glow: [] } : {}),
     });
     furnishDeck(b, deck, { from: ends[0], to: ends[1], towers: TOWERS });
     for (const s of TOWERS) lookout(b, deck, s);
@@ -79,12 +82,16 @@ function liftLobbies(b: Parameters<LandmarkBuilder['build']>[0]): void {
 
 /** Lifts inside the towers, as they were used until 1978, and the running lights with a switch for the curious. */
 function bridgeLife(ctx: GameContext, site: LandmarkSite): { update(): void; dispose(): void } {
-  const { services } = ctx, env = services.tryGet('environment'), interaction = services.tryGet('interaction'), glow = site.node('glow');
+  const { services } = ctx, env = services.tryGet('environment'), interaction = services.tryGet('interaction');
   const release: Array<() => void> = [];
   let own: Program | null = null, shown: Program | null = null, stop: (() => void) | null = null, gone = false;
   let start: ((name: Program) => () => void) | null = null;
-  // The colours need the renderer, and this file is also read by workers.
-  if (glow) void import('@kit/bridges/light-show.ts').then(({ lightShow }) => { if (!gone) start = (name) => lightShow(glow, name).dispose; });
+  // The strips need the renderer, and this file is also read by workers.
+  void runningLights(ctx, site).then((lights) => {
+    if (gone) return lights.dispose();
+    start = lights.start;
+    release.push(lights.dispose);
+  }).catch((error: unknown) => ctx.log(site.id).error('the light show did not load:', error));
 
   const point = (local: Vec3) => { const [x, y, z] = site.toWorld(local); return { x, y, z }; };
   const ride = (to: Vec3, yaw: number) => async (): Promise<void> => {
@@ -118,4 +125,14 @@ function bridgeLife(ctx: GameContext, site: LandmarkSite): { update(): void; dis
       for (const f of release) f();
     },
   };
+}
+
+/** Puts the light strips into the scene as a mesh of their own; `start` gives them a program. */
+async function runningLights(ctx: GameContext, site: LandmarkSite): Promise<{ start(name: Program): () => void; dispose(): void }> {
+  const [{ lightShow }, { createModel }, { buildModel }] = await Promise.all([import('@kit/bridges/light-show.ts'), import('@kit/render/index.ts'), import('@kit/model/index.ts')]);
+  const model = createModel(buildModel((b) => lightStrips(b, deck, FIRST, FEET), { lod: 0, seed: site.id }));
+  model.root.position.set(...site.position);
+  model.root.traverse((o) => { o.castShadow = o.receiveShadow = false; });
+  ctx.services.get('render').scene.add(model.root);
+  return { start: (name) => lightShow(model.root, name).dispose, dispose: model.dispose };
 }
