@@ -11,6 +11,6 @@
   "price": 1450000,
   "traffic": 0.08,
   "colors": ["#f2b30f", "#e8e9e6", "#d9481f"],
-  "dimensions": { "length": 7.65, "width": 2.35, "height": 2.73 },
+  "dimensions": { "length": 7.65, "width": 2.35, "height": 2.66 },
   "tags": ["recovery", "heavy"]
 }

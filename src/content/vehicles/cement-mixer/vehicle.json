@@ -1,0 +1,16 @@
+{
+  "id": "cement-mixer",
+  "make": "Kayaoğlu",
+  "model": "Mikser 3232",
+  "kind": "car",
+  "class": "truck",
+  "description": {
+    "tr": "Kazanı dönen beton mikseri. Şantiyeye yetişmezse beton donar, o yüzden trafikte pek sabrı yoktur.",
+    "en": "A concrete mixer with a turning drum. If it is late the concrete sets, so it has little patience for traffic."
+  },
+  "price": 3600000,
+  "traffic": 0.1,
+  "colors": ["#e8681a", "#e9a414", "#2a6fb0"],
+  "dimensions": { "length": 8.92, "width": 2.5, "height": 3.75 },
+  "tags": ["construction", "heavy"]
+}
