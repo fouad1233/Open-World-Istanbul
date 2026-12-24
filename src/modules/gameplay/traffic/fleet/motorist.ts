@@ -54,7 +54,7 @@ export class Motorists {
   }
 
   seat(vehicle: Vehicle, archetype?: string): Motorist | null {
-    const { services } = this.#ctx, characters = services.tryGet('characters'), wheel = vehicle.def.seats.find((s) => s.role === 'driver');
+    const { services } = this.#ctx, characters = services.tryGet('characters'), wheel = vehicle.def.seats.find(isWheel);
     if (!characters || !wheel || vehicle.driver) return null;
     const rng = this.#ctx.rng(`driver/${vehicle.id}`), known = characters.archetypes, id = archetype && known.has(archetype) ? archetype : pickArchetype(known.keys(), rng.next());
     if (!id) return null;
@@ -110,7 +110,15 @@ export class Motorists {
   /** Far away nobody sees who drives, except on two wheels. */
   show(vehicle: Vehicle, distance: number): void {
     const who = this.#sitting.get(vehicle);
-    if (who) who.handle.visible = distance < (vehicle.def.kind === 'bike' ? 220 : 80);
+    if (!who) return;
+    const { handle } = who;
+    handle.visible = distance < (vehicle.def.kind === 'bike' ? 220 : 80);
+    if (!handle.visible) return;
+    // `vehicles` seats people after `characters` has drawn them, one frame late: at 60 km/h the driver would sit in the boot.
+    const wheel = vehicle.def.seats.find(isWheel), at = wheel && vehicle.seatAt?.(wheel.id);
+    if (!at) return;
+    [handle.position.x, handle.position.y, handle.position.z] = at.position;
+    handle.yaw = at.yaw;
   }
 
   dispose(): void {
@@ -120,6 +128,8 @@ export class Motorists {
     this.#running.length = 0;
   }
 }
+
+const isWheel = (s: { role: string }): boolean => s.role === 'driver';
 
 /** Anybody may drive but policemen, sellers and children. */
 function pickArchetype(ids: Iterable<string>, dice: number): string | null {
