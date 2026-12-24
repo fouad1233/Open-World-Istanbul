@@ -39,5 +39,7 @@ flowchart LR
 - No photograph could be compared: the search of Wikimedia Commons was closed while this was built. Colours, the storey heights of the tower and
   the side of its entrance (120°, towards the open part of the square) come from memory.
 - Written sources put the visitors' deck at 51.65 m; here the gallery lies at 44.7 m, because with the deck higher the crown and the cone would not fit under 62.6 m.
+- Building w165516149 has a flat roof on purpose: its sloping roof got a corner that ran 250 m across the square (buildings module).
+- Grass of the map grows through the paved way of the lodge.
 - Yüksek Kaldırım is a plain slope: the map has no steps there, and most of the old ones are gone in reality.
 - The Teutonia club, the Schneidertempel and Narmanlı Han keep the shape of the map with their own colour and floors.
