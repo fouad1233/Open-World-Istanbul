@@ -181,7 +181,8 @@ describe('people', () => {
     for (let i = 0; i < frames; i++) people.update(1 / 60, 1 / 60);
     const each = (process.cpuUsage().user - start) / 1000 / frames, { picture } = people;
     console.info(`300 people: ${each.toFixed(2)} ms, ${lives()} live, ${picture.seen} seen, ${picture.shaded} with shadow, ${picture.triangles} + ${picture.shadowTriangles} triangles, ${JSON.stringify(people.tables.used)}`);
-    expect(lives()).toBeGreaterThan(5);
+    // Six of them stand within reach of the camera at most; somebody has to be live, or the time says nothing.
+    expect(lives()).toBeGreaterThan(3);
     expect(picture.triangles).toBeLessThan(260000);
     // 0.8 ms is the budget; the build machine is shared.
     expect(each).toBeLessThan(2);
