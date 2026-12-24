@@ -5,7 +5,7 @@ import { haremChimney, PLASTER, range, roofDome, RUBBLE } from './parts/range.ts
 
 const MANTLE: readonly Vec2[] = [[17.7, -13], [-18, -13], [-18, 21.4], [17.7, 21.4]];
 const HALL: readonly Vec2[] = [[10.4, -27], [-9.6, -27], [-9.6, -13], [10.4, -13]];
-const PAGES: readonly Vec2[] = [[75, -8], [17.7, -8], [17.7, 13.6], [75, 12.4]];
+const PAGES: readonly Vec2[] = [[57, -8], [17.7, -8], [17.7, 13.6], [57, 12.8]];
 /** Pantry and treasury wards between the third and the fourth court; they look to the third court. */
 const WARDS = [{ z: -46, plan: [[17, -11], [-16.4, -11], [-16, 12.6], [17.4, 9.6]] }, { z: -78, plan: [[12.6, -11.6], [-13, -11.4], [-12.6, 11.6], [13, 11.2]] }] as const;
 
@@ -22,7 +22,7 @@ export default {
     for (const x of [5.4, -4.8]) roofDome(b, parts, [x, 8, -20], 3.9, 1);
     range(b, parts, { plan: PAGES, h: 6.6, foot: 4, wall: PLASTER, rows: [{ ...low, on: (i) => i === 0 }] });
     for (const x of [24, 33, 42]) roofDome(b, parts, [x, 7.6, 3], 3.3, 0.9);
-    for (const x of [28, 37.6, 47, 60]) haremChimney(b, parts, x, 7.4, 8.4, 5);
+    for (const x of [28, 37.6, 46, 53]) haremChimney(b, parts, x, 7.4, 8.4, 5);
     // Marble porch of the relics' chamber and the pages' ward.
     parts.at(b, { x: 32.4, z: -12.2 }, () => porch(b, parts, { length: 28, depth: 4.2, bays: 7, columnH: 4, top: 6, out: 1.6, rise: 0.8, colors: ['#efe7d4', '#a5604a'] }));
     parts.at(b, { x: 14.6, z: -20, ry: -Math.PI / 2 }, () => porch(b, parts, { length: 14, depth: 4.2, bays: 4, columnH: 4, top: 6.2, out: 1.4, rise: 0.8, colors: ['#efe7d4', '#a5604a'] }));

@@ -56,7 +56,7 @@ function canopy(b: Parameters<LandmarkBuilder['build']>[0], parts: Parts): void 
     b.at(0, top, 0, () => {
       paintedEaves(b, { plan, out: 3, rise: 1.2, inner: 1.6 });
       b.mat('lead').extrude(rectPlan(w - 2.8, d - 2.8), 0.8, { y: 1.2, taper: 0.85 }).cylinder(2.5, 0.9, { y: 2, segments: b.lod ? 8 : 16, caps: false }).at(0, 2.9, 0, () => leadDome(b, { r: 2.6, rise: 2.2, alem: 1.6 }));
-      if (b.lod === 2) b.mat('gold').cone(0.15, 1.5, { y: 5, segments: 3 });
+      if (b.lod > 0) b.mat('gold').cone(0.15, 1.5, { y: 5, segments: 3 });
     });
   });
 }
