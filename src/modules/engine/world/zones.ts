@@ -4,7 +4,7 @@
  */
 import type { ClearZone, DistrictManifest, FarData, LatLon, LocalClear, LocalPatch, TerrainPatch, TileKey, TileSource } from '@contracts';
 import { parseTileKey, type GeoFrame } from '@core';
-import { osmKey, TILE_SIZE } from '@kit/world/index.ts';
+import { TILE_SIZE, circleOf, osmKey } from '@kit/world/index.ts';
 import type { DistrictMap } from './district-map.ts';
 import type { FarGrid } from './far-grid.ts';
 
@@ -167,13 +167,6 @@ export class Zones {
     }
     return { zone: { osm: c.osm, ...area?.shape, what: c.what ?? ['buildings'] }, box: area?.box ?? null, tiles };
   }
-}
-
-/** Clear zones write `{ at, radius }`, terrain patches `circle` and `radius` side by side; people mix the two up, and both are clear. */
-function circleOf(c: ClearZone): { circle: LatLon; radius: number } {
-  const circle = c.circle as unknown as LatLon | { at: LatLon; radius: number }, radius = 'radius' in circle ? circle.radius : (c as { radius?: number }).radius, at = 'at' in circle && Array.isArray(circle.at) ? circle.at : (circle as LatLon);
-  if (!Array.isArray(at) || !(radius! > 0)) throw new Error('a circle needs { "at": [lat, lon], "radius": metres }');
-  return { circle: at as unknown as LatLon, radius: radius! };
 }
 
 const overlap = (a: Box, b: Box, margin: number): boolean => a.x0 - margin < b.x1 && a.x1 + margin > b.x0 && a.z0 - margin < b.z1 && a.z1 + margin > b.z0;

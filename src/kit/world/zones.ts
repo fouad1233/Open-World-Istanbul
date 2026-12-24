@@ -1,4 +1,4 @@
-import type { LocalClear, LocalPatch } from '@contracts';
+import type { ClearZone, LatLon, LocalClear, LocalPatch } from '@contracts';
 
 type Ring = ReadonlyArray<readonly [number, number]>;
 
@@ -45,4 +45,12 @@ export function patchHeight(patches: readonly LocalPatch[], x: number, z: number
     if (w > 0) out += (p.y - out) * w;
   }
   return out;
+}
+
+/** Clear zones write `{ at, radius }`, terrain patches `circle` and `radius` side by side. Authors mix the two up, and both are clear. */
+export function circleOf(c: ClearZone): { circle: LatLon; radius: number } {
+  const circle = c.circle as unknown as LatLon | { at: LatLon; radius: number }, at = Array.isArray(circle) ? circle : (circle as { at: LatLon }).at;
+  const radius = (Array.isArray(circle) ? (c as { radius?: number }).radius : (circle as { radius: number }).radius) ?? 0;
+  if (!Array.isArray(at) || !(radius > 0)) throw new Error('a circle needs { "at": [lat, lon], "radius": metres }');
+  return { circle: at as unknown as LatLon, radius };
 }
