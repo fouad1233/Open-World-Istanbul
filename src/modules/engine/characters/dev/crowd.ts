@@ -37,7 +37,10 @@ async function settle(stage: Stage, service: Characters, each?: (dt: number) => 
     await run(stage, 0.2, each);
     if (!stage.waiting() && service.ready) break;
   }
+  // Those close by now ask for their better bodies.
   await run(stage, 1.2, each);
+  for (let i = 0; i < 400 && stage.waiting(); i++) await run(stage, 0.1);
+  await run(stage, 0.5);
 }
 
 const make = (service: Characters, kind: string, seed: number, x: number, z: number, yaw: number, detail: 'hero' | 'crowd' = 'crowd'): CharacterHandle => {
@@ -87,11 +90,15 @@ function stool(stage: Stage, x: number, z: number, height: number): void {
   stools.push(box);
 }
 
+/** Set by `near` and `middle`, to see a coarse body from close by. */
+const NORMAL = { ...REACH };
+
 async function present(stage: Stage): Promise<Record<string, unknown>> {
   const service = stage.service<Characters>('characters'), report: Record<string, unknown> = {}, show = q.get('show') ?? 'walk', { camera } = stage, eye = num('eye', 1.7);
   for (const p of [...service.people]) p.dispose();
   for (const s of stools.splice(0)) s.removeFromParent();
   debug(service, q.get('debug'));
+  Object.assign(REACH, { near: num('near', NORMAL.near), middle: num('middle', NORMAL.middle) });
   camera.fov = num('fov', 50);
   camera.updateProjectionMatrix();
   camera.position.set(num('x', 0), eye, num('z', 6));
@@ -119,7 +126,6 @@ async function present(stage: Stage): Promise<Record<string, unknown>> {
   } else if (show === 'levels') {
     // Forced levels side by side at the distance where they change.
     const looks = [3, 8, 11, 17];
-    Object.assign(REACH, { near: num('near', 9), middle: num('middle', 32) });
     looks.forEach((s, i) => make(service, KINDS[(s * 5) % KINDS.length]!, s, (i - 1.5) * 1.1, 0, Math.PI + 0.3, 'hero').play('walk', { speed: 0.001 }));
     camera.position.set(0, 1.5, num('z', 9));
     camera.lookAt(0, 0.95, 0);

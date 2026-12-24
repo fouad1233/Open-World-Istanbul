@@ -10,6 +10,9 @@ import type { PersonArrays, PersonLod } from './types.ts';
 /** Metres of shoe below the bare foot that the bodies stand on. */
 const SOLE = 0.02;
 
+/** Metres that a layer keeps from the one below it, per level: big triangles cut corners, and the shirt would come through the waistcoat. */
+const AIR: Readonly<Record<PersonLod, number>> = { 0: 0, 1: 0.007, 2: 0.012 };
+
 /** Vertices of one part that a level uses, and its triangles counted in them. */
 interface Pick {
   readonly vertices: Uint16Array;
@@ -78,12 +81,12 @@ export class BodyMixer {
     for (const { worn: w, part, pick } of picks) {
       const whole = moved(part, mix, face);
       for (const { outer, shift } of part.under) if (shift && names.has(outer)) for (let i = 0; i < shift.length; i++) whole[i] = whole[i]! + shift[i]!;
-      const smooth = normals(part, pick, whole), n = pick.vertices.length;
+      const smooth = normals(part, pick, whole), n = pick.vertices.length, air = AIR[lod] * picks.filter((p) => p.part.under.some((u) => u.outer === part.name)).length;
       const slots = w.as && SLOTS.map((s, i) => { const to = w.as![s]; return to ? SLOTS.indexOf(to) : i; });
       for (let i = 0; i < n; i++) {
         const v = pick.vertices[i]!, o = base + i, m = part.weld[v]! * 3;
         for (let k = 0; k < 3; k++) {
-          position[o * 3 + k] = whole[v * 3 + k]!;
+          position[o * 3 + k] = whole[v * 3 + k]! + smooth[m + k]! * air;
           normal[o * 4 + k] = Math.round(smooth[m + k]! * 127);
         }
         uv[o * 2] = part.uv[v * 2]!;
