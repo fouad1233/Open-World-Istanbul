@@ -4,6 +4,6 @@
   "title": { "tr": "Park etmiş araçlar", "en": "Parked cars" },
   "summary": "Cars at the kerb, half on the pavement where streets are narrow, in painted bays and at taxi ranks; real vehicles close by, instanced pictures further off. Every one can be stolen.",
   "requires": ["world", "roads", "vehicles", "render", "models", "jobs"],
-  "optional": ["player"],
+  "optional": ["camera", "player"],
   "listens": ["vehicle:mode", "vehicle:entered", "vehicle:despawned"]
 }

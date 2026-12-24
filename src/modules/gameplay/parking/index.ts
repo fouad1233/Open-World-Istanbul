@@ -36,7 +36,7 @@ export default {
   },
 
   update(dt) {
-    const t = performance.now(), { services } = ctx, { camera, quality } = services.get('render'), player = services.tryGet('player'), at = player?.position ?? camera.position, u = player?.vehicle?.velocity;
+    const t = performance.now(), { services } = ctx, { camera, quality } = services.get('render'), player = services.tryGet('camera')?.mode === 'scripted' ? undefined : services.tryGet('player'), at = player?.position ?? camera.position, u = player?.vehicle?.velocity;
     park.update(dt, at, u ? Math.hypot(u.x, u.z) : 0, rangeFor(quality.density));
     cost = damp(cost, performance.now() - t, 1, dt);
   },

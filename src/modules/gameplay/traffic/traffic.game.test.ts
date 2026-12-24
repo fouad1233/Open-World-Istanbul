@@ -88,8 +88,8 @@ describe.skipIf(!hasMap)('traffic with real vehicles and physics', () => {
     const modes: string[] = [];
     yard.run(45, () => { if (modes.at(-1) !== victim.mode) modes.push(victim.mode); });
     console.log('rammed:', modes.join(' > '), `health ${victim.health.toFixed(0)}`, victim.indicators);
-    expect(modes).toContain('dynamic');
-    expect(modes.at(-1)).toBe('kinematic');
+    // Others may hit it again later.
+    expect(modes.join()).toContain('dynamic,kinematic');
     yard.vehicles.despawn(ram);
   });
 

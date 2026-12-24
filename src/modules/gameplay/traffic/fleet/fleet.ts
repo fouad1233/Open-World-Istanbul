@@ -167,10 +167,11 @@ export class Fleet {
       if (!best || off < best.off) best = { arc: arc.id, off };
     }
     if (!best || best.off > 0.35 * slack) return null;
-    const arc = this.#net.arc(best.arc), body = bodyOf(vehicle.def), s0 = arc.sign === 1 ? along : edge.length - along, s = Math.min(s0 + body.wheelbase / 2, arc.length - arc.cutOut - 0.5);
+    const arc = this.#net.arc(best.arc), body = bodyOf(vehicle.def), s0 = arc.sign === 1 ? along : edge.length - along, s = s0 + body.wheelbase / 2;
     this.#net.at(arc, s0, 0, at);
     const u = -(x - at.x) * at.tz + (z - at.z) * at.tx;
-    if (Math.abs(u) > arc.half + 1.5 * slack || s < arc.cutIn * 0.5) return null;
+    // Half in the junction already: it would jump back to the stop line, into whoever stands behind it.
+    if (Math.abs(u) > arc.half + 1.5 * slack || s < arc.cutIn * 0.5 || s > arc.length - arc.cutOut) return null;
     let lane = 0;
     for (let k = 1; k < arc.lanes; k++) if (Math.abs(this.#net.laneAt(arc, k) - u) < Math.abs(this.#net.laneAt(arc, lane) - u)) lane = k;
     const agent = this.#sim.add({ arc: arc.id, lane, s, v: Math.max(0, vehicle.speed), body, temper: temperFor(vehicle.def, this.#rng), top: 60, u, yaw: vehicle.yaw });

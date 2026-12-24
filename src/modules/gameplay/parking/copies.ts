@@ -8,6 +8,9 @@ export interface Copy { id: string; color: string; lod: Lod; x: number; y: numbe
 
 interface Set { signature: number; root: Group | null; dispose: Unsubscribe | null; copies: Copy[]; dirty: boolean }
 
+/** Milliseconds per frame for new sets. */
+const BUDGET = 1;
+
 const turn = new Quaternion(), euler = new Euler(0, 0, 0, 'YXZ'), place = new Vector3(), one = new Vector3(1, 1, 1), matrix = new Matrix4();
 
 /** Parked cars far enough away not to be real: one set of draw calls per model and level, for the whole neighbourhood. */
@@ -45,10 +48,12 @@ export class Copies {
     }
   }
 
-  /** Rebuilds one changed set per frame. */
+  /** Rebuilds changed sets, a millisecond's worth per frame. */
   work(): void {
+    const start = performance.now();
     for (const [key, set] of this.#sets) {
       if (!set.dirty) continue;
+      if (performance.now() - start > BUDGET) return;
       const data = set.copies.length ? this.#model(key) : null;
       if (set.copies.length && !data) continue;
       set.dirty = false;
@@ -56,7 +61,7 @@ export class Copies {
       set.root = set.dispose = null;
       if (!data) {
         this.#sets.delete(key);
-        return;
+        continue;
       }
       const matrices = new Float32Array(set.copies.length * 16);
       set.copies.forEach((c, i) => {
@@ -67,7 +72,6 @@ export class Copies {
       this.group.add(made.root);
       set.root = made.root;
       set.dispose = made.dispose;
-      return;
     }
   }
 

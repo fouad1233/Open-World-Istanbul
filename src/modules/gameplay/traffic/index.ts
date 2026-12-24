@@ -103,7 +103,9 @@ export default {
 
 /** Where the player is, what they see. */
 function look(): void {
-  const { services, settings } = ctx, render = services.tryGet('render'), me = services.tryGet('player')?.position ?? render?.camera.position, u = services.tryGet('player')?.velocity;
+  const { services, settings } = ctx, render = services.tryGet('render'), player = services.tryGet('camera')?.mode === 'scripted' ? undefined : services.tryGet('player');
+  // A scripted camera (film scene, screenshot) may be far from the player: the streets fill where people look.
+  const me = player?.position ?? render?.camera.position, u = player?.velocity;
   if (!me) return;
   if (!(Math.hypot(me.x - scene.x, me.z - scene.z) < JUMP)) fleet.resettle();
   scene.x = me.x;

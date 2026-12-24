@@ -19,9 +19,8 @@ export function weightOf(v: VehicleManifest, arc: Arc, ground: Ground): number {
   if (!v.traffic || (v.kind !== 'car' && v.kind !== 'bike')) return 0;
   const { rank } = arc, big = v.dimensions.length > 7;
   if (big && (rank < 5 || arc.laneWidth < 2.9)) return 0;
-  let w = v.traffic * (TASTE[v.class] ?? 1);
-  const local = ground.vehicles;
-  if (local) w *= local[v.id] ?? local[v.class] ?? 1;
+  // What a district says replaces the taste of the city: both together would leave nothing but taxis.
+  let w = v.traffic * (ground.vehicles?.[v.id] ?? ground.vehicles?.[v.class] ?? TASTE[v.class] ?? 1);
   if (v.class === 'minibus' && v.tags?.includes('public-transport')) w *= rank >= 4 && rank <= 7 ? 1.6 : rank > 7 ? 0.5 : 0.1;
   if (v.class === 'bus') w *= ground.hour < 5.5 && ground.hour > 1 ? 0.1 : 1;
   if (v.class === 'truck' || v.class === 'van' || v.class === 'pickup') w *= ground.industry ? 5 : 1;

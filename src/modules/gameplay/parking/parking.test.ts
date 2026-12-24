@@ -5,7 +5,7 @@ import '@contracts/ext/roads.ts';
 import type { RoadArrays } from '@contracts/ext/roads.ts';
 import { openRoads, openTile, type RoadData } from '@kit/world/index.ts';
 import { choose, makePalette } from './palette.ts';
-import { baySlots, kerbSlots, type Ground, type Slot } from './slots.ts';
+import { baySlots, kerbSlots, rankSlots, type Ground, type Slot } from './slots.ts';
 import grounds from '../../../../worlds/ground.json' with { type: 'json' };
 
 const roadModule = import.meta.glob<{ Roads: new (d: RoadArrays, now: () => number) => RoadGraphService }>('/src/modules/engine/roads/index.ts'), builder = import.meta.glob<{ buildGraph(d: RoadData): RoadArrays }>('/src/modules/engine/roads/graph/build.ts');
@@ -43,6 +43,13 @@ describe.skipIf(!existsSync(ROADS) || !existsSync(TILE))('parked cars in KadÄ±kÃ
     expect(slots.length).toBeGreaterThan(120);
     expect(bays.length).toBeGreaterThan(20);
     expect(pavement).toBeGreaterThan(30);
+  });
+
+  it('lines up cabs at a rank', () => {
+    const cabs: Slot[] = [];
+    for (let i = 0; i < slots.length; i += 10) rankSlots(roads, slots[i].x, slots[i].z, ground, cabs);
+    expect(cabs.length).toBeGreaterThan(20);
+    for (const c of cabs) expect(c.kind).toBe('taxi');
   });
 
   it('leaves the lanes free', () => {

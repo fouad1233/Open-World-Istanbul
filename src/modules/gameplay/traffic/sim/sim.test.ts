@@ -75,6 +75,20 @@ describe('junctions', () => {
     expect(sim.tally.red).toBe(0);
   });
 
+  it('has couriers who run a red light in one go, counted once', () => {
+    const net = town([[0, 0], [100, 0], [300, 0], [100, 100]], [[0, 1, 1, 0], [1, 2, 1, 0], [1, 3, 1, 1]], () => 'red'), sim = new TrafficSim(net, new SeededRng(2)), a = add(sim, 0, 20);
+    a.temper.outlaw = true;
+    let starts = 0, before = true;
+    run(sim, 20, () => {
+      const stands = a.v < 0.25;
+      if (before && !stands) starts++;
+      before = stands;
+    });
+    expect(a.arc.id).not.toBe(0);
+    expect(sim.tally.red).toBe(1);
+    expect(starts).toBeLessThan(3);
+  });
+
   it('lets the bigger road go first', () => {
     // A residential street meets a primary road; everybody drives straight on.
     const net = town([[-200, 0], [0, 0], [200, 0], [0, 200], [0, -200]], [[0, 1, 1, 0], [1, 2, 1, 0], [3, 1, 1, 0, 'residential'], [1, 4, 1, 0, 'residential']]), sim = new TrafficSim(net, new SeededRng(4));

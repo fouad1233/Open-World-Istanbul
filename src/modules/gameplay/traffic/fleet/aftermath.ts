@@ -129,7 +129,7 @@ export class Aftermath {
     }
     if (c.state === 'return') {
       // On the lane again: back into the simulation.
-      if (this.#fleet.adopt(v)) {
+      if (!this.#touching(v) && this.#fleet.adopt(v)) {
         v.indicators = 'off';
         this.#cases.delete(v);
       } else if (c.left < 0) this.#give(c);
@@ -153,6 +153,16 @@ export class Aftermath {
       }
     }
     this.#home(c);
+  }
+
+  /** A led car that starts bumper in bumper would tear itself and the other one apart: first it has to drive clear. */
+  #touching(v: Vehicle): boolean {
+    const { length } = v.def.dimensions;
+    return this.#ctx.services.get('entities').nearest(v.position, length + 4, (e) => {
+      if (e.kind !== 'vehicle' || e === v || (e as Vehicle).mode === 'kinematic') return false;
+      const dx = e.position.x - v.position.x, dz = e.position.z - v.position.z, s = Math.sin(v.yaw), c = Math.cos(v.yaw), { dimensions } = (e as Vehicle).def;
+      return Math.abs(dx * s + dz * c) < (length + dimensions.length) / 2 + 0.4 && Math.abs(dx * c - dz * s) < (v.def.dimensions.width + dimensions.width) / 2 + 0.4;
+    }) !== null;
   }
 
   #home(c: Case): void {

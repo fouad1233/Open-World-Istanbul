@@ -54,7 +54,7 @@ export function kerbSlots(roads: RoadGraphService, edge: RoadEdge, ground: Groun
       const p = line(s + PITCH_KERB / 2), x = p.x - p.tz * right, z = p.z + p.tx * right, dice = hash2(x, z, 11);
       // Gaps come in groups: garage doors, shop fronts.
       if (dice > taken * (0.75 + 0.5 * hash2(Math.floor(x / 24), Math.floor(z / 24), 7))) continue;
-      if (avoid.some((a) => (a.x - x) ** 2 + (a.z - z) ** 2 < a.r * a.r) || !firm(ground, x, z, p.tx, p.tz)) continue;
+      if (avoid.some((a) => (a.x - x) ** 2 + (a.z - z) ** 2 < a.r * a.r) || !firm(roads, edge.id, Math.abs(right), ground, x, z, p.tx, p.tz)) continue;
       // Traffic on this side drives this way; one in twelve does not care.
       const along = side === 1 ? (f ? 1 : -1) : b ? -1 : 1, way = hash2(x, z, 13) < 0.08 ? -along : along, up = p.slope * way, kerb = away > 0.5 ? Math.atan(KERB / 1.5) : 0;
       out.push({ x, y: p.y + (kerb ? KERB / 2 : 0), z, yaw: Math.atan2(-p.tx * way, -p.tz * way), pitch: Math.atan(up), roll: kerb * -side * way, room: 4.75, kind: 'kerb', dice: hash2(x, z, 17) });
@@ -62,9 +62,17 @@ export function kerbSlots(roads: RoadGraphService, edge: RoadEdge, ground: Groun
   }
 }
 
-function firm(ground: Ground, x: number, z: number, tx: number, tz: number): boolean {
-  for (const along of [-2.1, 0, 2.1]) for (const side of [-HALF, HALF]) if (!FIRM.has(ground.at(x + tx * along - tz * side, z + tz * along + tx * side))) return false;
-  return true;
+/** All six points of the car on hard ground. A paved yard behind a narrow pavement will do, unless another street, or the next bend of this one, runs through it. */
+function firm(roads: RoadGraphService, edge: number, right: number, ground: Ground, x: number, z: number, tx: number, tz: number): boolean {
+  let yard = false;
+  for (const along of [-2.1, 0, 2.1]) for (const side of [-HALF, HALF]) {
+    const id = ground.at(x + tx * along - tz * side, z + tz * along + tx * side);
+    if (id === 'yard') yard = true;
+    else if (!FIRM.has(id)) return false;
+  }
+  if (!yard) return true;
+  const hit = roads.nearest(x, z, { mode: 'car', maxDistance: 8 });
+  return hit?.edge.id === edge && Math.hypot(hit.point[0] - x, hit.point[2] - z) > right - 0.3;
 }
 
 /** Places between the painted lines of car parks. `ox`, `oz` = corner of the tile. */
@@ -95,7 +103,7 @@ export function rankSlots(roads: RoadGraphService, x: number, z: number, ground:
     const s = first + (k + 0.5) * 5.4;
     if (s > edge.length - CORNER) break;
     const p = line(s), px = p.x - p.tz * right, pz = p.z + p.tx * right;
-    if (firm(ground, px, pz, p.tx, p.tz)) out.push({ x: px, y: p.y, z: pz, yaw: Math.atan2(-p.tx * way, -p.tz * way), pitch: Math.atan(p.slope * way), roll: 0, room: 5, kind: 'taxi', dice: hash2(px, pz, 17) });
+    if (firm(roads, edge.id, Math.abs(right), ground, px, pz, p.tx, p.tz)) out.push({ x: px, y: p.y, z: pz, yaw: Math.atan2(-p.tx * way, -p.tz * way), pitch: Math.atan(p.slope * way), roll: 0, room: 5, kind: 'taxi', dice: hash2(px, pz, 17) });
   }
 }
 

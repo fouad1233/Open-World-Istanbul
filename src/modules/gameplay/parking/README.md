@@ -19,7 +19,7 @@ flowchart LR
 | `slots.ts` | Pure: where cars fit. Never on a lane, a zebra, a corner, a bus stop or in a wall |
 | `palette.ts` | At most twelve models per district, by share, price and wealth |
 | `car-park.ts` | Which place is real, which is a picture; remembers the stolen ones while the game runs |
-| `copies.ts` | One instanced set per model and level for the whole neighbourhood, one rebuilt per frame |
+| `copies.ts` | One instanced set per model and level for the whole neighbourhood, rebuilt 1 ms per frame |
 | `parking.test.ts` | Kadıköy: number of places, free lanes, same result twice |
 
 Cars that somebody moved are taken away 260 m from the player. `locked` ones (70 %) need a broken window.
