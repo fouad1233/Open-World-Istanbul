@@ -1,5 +1,5 @@
 [
-  { "id": "yard", "surface": "concrete", "mat": "concrete", "color": "#9d968a", "walk": 0.3, "drive": false, "note": "ground between buildings that the map does not describe" },
+  { "id": "yard", "surface": "concrete", "mat": "paving-interlock", "color": "#98928a", "walk": 0.3, "drive": false, "note": "ground between buildings that the map does not describe" },
   { "id": "building", "surface": "concrete", "mat": "concrete", "color": "#a89c8c", "walk": 0, "drive": false, "note": "under a building footprint" },
   { "id": "road", "surface": "asphalt", "mat": "asphalt", "color": "#56565a", "walk": 0.05, "drive": true },
   { "id": "road-cobble", "surface": "cobble", "mat": "cobble", "color": "#7b766f", "walk": 0.3, "drive": true },
