@@ -68,6 +68,12 @@ function rows(b: ModelBuilderApi): void {
   }
   for (let style = 0; style < 3; style++) b.instances(rooms.filter((_, i) => i % 3 === style), () => restaurantBay(b, { w: 6.02, h: ROOF, depth: DEPTH, style }));
   if (b.lod) return;
+  // Bulbs along the awning and a lit wall: only few rooms have a real lamp, but all of them glow over the water.
+  b.instances(rooms, () => {
+    b.mat('lamp', '#ffd596');
+    for (let i = 0; i < 9; i++) b.box(0.07, 0.09, 0.07, { x: (i / 8 - 0.5) * 5.4, y: 1.62, z: -1.4, skip: 't' });
+    b.mat('glass-lit', '#e8b878').box(5.4, 1.5, 0.04, { y: 1.15, z: DEPTH - 0.13, skip: 'bktlr' }).box(5.4, 0.03, 3.4, { y: ROOF - 0.06, z: 2.1, skip: 'tfklr' });
+  });
   // Kitchen side: grill with its hood, ice with the catch of the day at the door, a board with the menu.
   b.instances(rooms.filter((_, i) => i % 2 === 0), () => {
     b.mat('steel', '#b9bec0').box(1.5, 0.85, 0.65, { x: -1.7, z: 3.5 }).box(1.6, 0.5, 0.75, { x: -1.7, y: 1.75, z: 3.5, taper: 0.55 }).box(0.3, 0.6, 0.3, { x: -1.7, y: 2.2, z: 3.6 });
