@@ -6,6 +6,7 @@
  *   npm run -s profile -- --walk 300                    then walk 300 m along Istiklal Street with real keys
  *   npm run -s profile -- --dist /tmp/x                 keep the build there; an existing one is used again (--build makes a new one)
  *   npm run -s profile -- --json before.json            save the numbers; --against before.json prints both
+ *   npm run -s profile -- --dist /tmp/new --versus /tmp/old --rounds 2     two builds in turn, the only fair comparison on a shared machine
  *   npm run -s profile -- --mbit 50 --ping 30           a slower line, shared by all files
  *
  * The graphics card is left out: WebGPU calls that draw, upload or compile do nothing (`--card` lets the software card work).
@@ -15,6 +16,7 @@ import { createRequire } from 'node:module';
 import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
+import { gzipSync } from 'node:zlib';
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -29,7 +31,7 @@ const { values: o } = parseArgs({
   options: {
     dist: { type: 'string', default: join(tmpdir(), 'owi-profile-dist') }, build: { type: 'boolean' }, walk: { type: 'string' }, json: { type: 'string' }, against: { type: 'string' },
     quality: { type: 'string', default: 'high' }, query: { type: 'string', default: '' }, mbit: { type: 'string' }, ping: { type: 'string', default: '0' }, card: { type: 'boolean' },
-    top: { type: 'string', default: '25' }, limit: { type: 'string', default: '200' },
+    versus: { type: 'string' }, rounds: { type: 'string', default: '2' }, top: { type: 'string', default: '25' }, limit: { type: 'string', default: '200' },
     line: { type: 'string', default: 't2' },
   },
 });
@@ -42,20 +44,25 @@ if (o.build || !existsSync(join(dist, 'index.html'))) {
 
 // --- the line: our own server, so that files asked for by workers are seen too
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
-const files = [], bytesPerMs = o.mbit ? Number(o.mbit) * 125 : Infinity;
+/** Compressed like GitHub Pages does it. */
+const packed = new Map();
+let files = [], shown = dist;
+const bytesPerMs = o.mbit ? Number(o.mbit) * 125 : Infinity;
 let began = 0, lineFree = 0;
 const server = createServer(async (req, res) => {
   const path = decodeURIComponent(req.url.split('?')[0]).replace(/^\/$/, '/index.html');
-  const file = [join(dist, path), join(ROOT, 'public', path)].find((f) => !path.includes('..') && existsSync(f) && statSync(f).isFile());
+  const file = [join(shown, path), join(ROOT, 'public', path)].find((f) => !path.includes('..') && existsSync(f) && statSync(f).isFile());
   if (Number(o.ping)) await sleep(Number(o.ping));
   if (!file) return res.writeHead(404).end();
-  const size = statSync(file).size, entry = { path: path.slice(1), size, from: performance.now() - began, to: 0 };
+  const small = /\.(js|json|css|html|svg)$/.test(file);
+  if (small && !packed.has(file)) packed.set(file, gzipSync(readFileSync(file), { level: 6 }));
+  const size = small ? packed.get(file).length : statSync(file).size, entry = { path: path.slice(1), size, from: performance.now() - began, to: 0 };
   entry.again = files.some((f) => f.path === entry.path);
   files.push(entry);
-  res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Content-Length': size, 'Cache-Control': 'max-age=600' });
+  res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Content-Length': size, 'Cache-Control': 'max-age=600', ...(small && { 'Content-Encoding': 'gzip' }) });
   res.on('finish', () => (entry.to = performance.now() - began));
-  if (bytesPerMs === Infinity) return createReadStream(file).pipe(res);
-  for await (const part of createReadStream(file)) {
+  if (bytesPerMs === Infinity) return small ? res.end(packed.get(file)) : createReadStream(file).pipe(res);
+  for await (const part of small ? [packed.get(file)] : createReadStream(file)) {
     const now = performance.now();
     lineFree = Math.max(lineFree, now) + part.length / bytesPerMs;
     if (lineFree - now > 1) await sleep(lineFree - now);
@@ -85,6 +92,14 @@ function prepare(card) {
       }, 30);
     },
   });
+  const sent = (window.__sent = {}), post = Worker.prototype.postMessage;
+  Worker.prototype.postMessage = function (message, ...rest) {
+    const t = performance.now();
+    post.call(this, message, ...rest);
+    const s = (sent[message?.name ?? message?.type ?? 'other'] ??= { count: 0, ms: 0 });
+    s.count++;
+    s.ms += performance.now() - t;
+  };
   if (card || !window.GPUQueue) return;
   const nothing = (type, ...names) => names.forEach((n) => n in type.prototype && (type.prototype[n] = () => undefined));
   nothing(GPUQueue, 'submit', 'writeBuffer', 'writeTexture', 'copyExternalImageToTexture');
@@ -106,68 +121,92 @@ try {
   playwright = createRequire(`${process.execPath}/../../lib/node_modules/`)('playwright');
 }
 const release = await browserSlot('heavy'), browser = await launchBrowser(playwright), deadline = performance.now() + Number(o.limit) * 1000;
-const tab = await browser.newPage({ viewport: { width: 1280, height: 720 } }), errors = new Map();
+const errors = new Map();
 const complain = (text) => errors.set(text.slice(0, 240), (errors.get(text.slice(0, 240)) ?? 0) + 1);
-tab.on('console', (m) => m.type() === 'error' && complain(m.text()));
-tab.on('pageerror', (e) => complain(`uncaught: ${e.message}`));
-await tab.addInitScript(prepare, o.card);
 
-// --- profilers: one on the page, one in every worker
-const system = await browser.newBrowserCDPSession(), cdp = await tab.context().newCDPSession(tab), workers = new Map(), answers = new Map();
-let messages = 0;
-const tell = (sessionId, method, params = {}) => new Promise((done) => {
-  const id = ++messages;
-  answers.set(id, done);
-  cdp.send('Target.sendMessageToTarget', { sessionId, message: JSON.stringify({ id, method, params }) }).catch(() => done(undefined));
-});
-cdp.on('Target.receivedMessageFromTarget', ({ message }) => {
-  const { id, result } = JSON.parse(message);
-  answers.get(id)?.(result);
-  answers.delete(id);
-});
-const INTERVAL = { interval: 1000 };
-cdp.on('Target.attachedToTarget', ({ sessionId, targetInfo }) => {
-  if (targetInfo.type !== 'worker') return;
-  workers.set(sessionId, targetInfo.url);
-  for (const [method, params] of [['Profiler.enable'], ['Profiler.setSamplingInterval', INTERVAL], ['Profiler.start'], ['Runtime.runIfWaitingForDebugger']]) void tell(sessionId, method, params);
-});
-cdp.on('Target.detachedFromTarget', ({ sessionId }) => workers.delete(sessionId));
-await cdp.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: false });
-await cdp.send('Profiler.enable');
-await cdp.send('Profiler.setSamplingInterval', INTERVAL);
+/** One visit in a fresh browser profile, up to the start menu. */
+async function visit(folder) {
+  shown = folder;
+  files = [];
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 } }), tab = await context.newPage();
+  tab.on('console', (m) => m.type() === 'error' && complain(m.text()));
+  tab.on('pageerror', (e) => complain(`uncaught: ${e.message}`));
+  await tab.addInitScript(prepare, o.card);
 
-/** Milliseconds of processor time of the page's main thread since its start; undefined where Linux does not say. */
-async function processorTime() {
-  try {
-    const { processInfo } = await system.send('SystemInfo.getProcessInfo');
-    const all = processInfo.filter((p) => p.type === 'renderer').map(({ id }) => readFileSync(`/proc/${id}/task/${id}/stat`, 'utf8').split(') ')[1].split(' '));
-    return Math.max(...all.map((f) => (Number(f[11]) + Number(f[12])) * 10));
-  } catch {
-    return undefined;
+  // --- profilers: one on the page, one in every worker
+  const system = await browser.newBrowserCDPSession(), cdp = await tab.context().newCDPSession(tab), workers = new Map(), answers = new Map();
+  let messages = 0;
+  const tell = (sessionId, method, params = {}) => new Promise((done) => {
+    const id = ++messages;
+    answers.set(id, done);
+    cdp.send('Target.sendMessageToTarget', { sessionId, message: JSON.stringify({ id, method, params }) }).catch(() => done(undefined));
+  });
+  cdp.on('Target.receivedMessageFromTarget', ({ message }) => {
+    const { id, result } = JSON.parse(message);
+    answers.get(id)?.(result);
+    answers.delete(id);
+  });
+  const INTERVAL = { interval: 1000 };
+  cdp.on('Target.attachedToTarget', ({ sessionId, targetInfo }) => {
+    if (targetInfo.type !== 'worker') return;
+    workers.set(sessionId, targetInfo.url);
+    for (const [method, params] of [['Profiler.enable'], ['Profiler.setSamplingInterval', INTERVAL], ['Profiler.start'], ['Runtime.runIfWaitingForDebugger']]) void tell(sessionId, method, params);
+  });
+  cdp.on('Target.detachedFromTarget', ({ sessionId }) => workers.delete(sessionId));
+  await cdp.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: false });
+  await cdp.send('Profiler.enable');
+  await cdp.send('Profiler.setSamplingInterval', INTERVAL);
+
+  /** Milliseconds of processor time of the page's main thread since its start; undefined where Linux does not say. */
+  async function processorTime() {
+    try {
+      const { processInfo } = await system.send('SystemInfo.getProcessInfo');
+      const all = processInfo.filter((p) => p.type === 'renderer').map(({ id }) => readFileSync(`/proc/${id}/task/${id}/stat`, 'utf8').split(') ')[1].split(' '));
+      return Math.max(...all.map((f) => (Number(f[11]) + Number(f[12])) * 10));
+    } catch {
+      return undefined;
+    }
   }
-}
-async function record(work) {
-  const cpu = await processorTime();
-  await cdp.send('Profiler.start');
-  for (const id of workers.keys()) void tell(id, 'Profiler.start');
-  const note = await work(), spent = (await processorTime()) - cpu;
-  const { profile } = await cdp.send('Profiler.stop');
-  const inWorkers = [];
-  for (const id of workers.keys()) {
-    const answer = await Promise.race([tell(id, 'Profiler.stop'), sleep(8000)]);
-    if (answer?.profile) inWorkers.push(readProfile(answer.profile, dist));
+  async function record(work) {
+    const cpu = await processorTime();
+    await cdp.send('Profiler.start');
+    for (const id of workers.keys()) void tell(id, 'Profiler.start');
+    const note = await work(), spent = (await processorTime()) - cpu;
+    const { profile } = await cdp.send('Profiler.stop');
+    const inWorkers = [];
+    for (const id of workers.keys()) {
+      const answer = await Promise.race([tell(id, 'Profiler.stop'), sleep(8000)]);
+      if (answer?.profile) inWorkers.push(readProfile(answer.profile, folder));
+    }
+    const main = readProfile(profile, folder);
+    // The profiler counts wall time while a thread has something to do; with many programs at work the thread often waits in that time.
+    return { note, main, inWorkers, share: Math.min(1, spent / (main.total + main.driver)) || 1 };
   }
-  const main = readProfile(profile, dist);
-  // The profiler counts wall time while a thread has something to do; with many programs at work the thread often waits in that time.
-  return { note, main, inWorkers, share: Math.min(1, spent / (main.total + main.driver)) || 1 };
-}
-async function until(fn, seconds) {
-  const end = Math.min(performance.now() + seconds * 1000, deadline);
-  while (performance.now() < end) {
-    if (await tab.evaluate(fn).catch(() => false)) return true;
-    await sleep(100);
+  async function until(fn, seconds) {
+    const end = Math.min(performance.now() + seconds * 1000, deadline);
+    while (performance.now() < end) {
+      if (await tab.evaluate(fn).catch(() => false)) return true;
+      await sleep(100);
+    }
+    return false;
   }
-  return false;
+  // --- the start
+  const started = await record(async () => {
+    began = performance.now();
+    await tab.goto(`${base}?quality=${o.quality}${o.query ? `&${o.query}` : ''}`, { waitUntil: 'commit' });
+    return until(() => window.__marks.some(([name]) => name === 'start menu'), 180);
+  });
+  const marks = await tab.evaluate(() => window.__marks), reports = await tab.evaluate(() => [...window.owi.reports.values()].map((r) => ({ ...r })));
+  const menuAt = marks.find(([name]) => name === 'start menu')?.[1] ?? Infinity, asked = files.filter((f) => f.from < menuAt), before = asked.filter((f) => !f.again);
+  const result = {
+    marks: Object.fromEntries(marks), main: started.main.total, driver: started.main.driver, workers: started.inWorkers.reduce((n, w) => n + w.total, 0),
+    share: started.share, bytes: before.reduce((n, f) => n + f.size, 0), files: before.length,
+    modules: Object.fromEntries(reports.map((r) => [r.id, { init: r.initMs, start: r.startMs, main: started.main.asked.get(r.id) ?? 0 }])),
+    jobs: Object.fromEntries(merge(started.inWorkers, 'jobs')),
+  };
+
+  result.list = before.map((f) => [f.path, f.size, Math.round(f.from), Math.round(f.to)]);
+  return { context, tab, record, until, started, marks, reports, asked, before, result };
 }
 const merge = (list, key) => {
   const all = new Map();
@@ -175,29 +214,26 @@ const merge = (list, key) => {
   return all;
 };
 
-// --- the start
-const started = await record(async () => {
-  began = performance.now();
-  await tab.goto(`${base}?quality=${o.quality}${o.query ? `&${o.query}` : ''}`, { waitUntil: 'commit' });
-  return until(() => window.__marks.some(([name]) => name === 'start menu'), 180);
-});
-const marks = await tab.evaluate(() => window.__marks), reports = await tab.evaluate(() => [...window.owi.reports.values()].map((r) => ({ ...r })));
-const menuAt = marks.find(([name]) => name === 'start menu')?.[1] ?? Infinity, asked = files.filter((f) => f.from < menuAt), before = asked.filter((f) => !f.again);
-const result = {
-  marks: Object.fromEntries(marks), main: started.main.total, driver: started.main.driver, workers: started.inWorkers.reduce((n, w) => n + w.total, 0),
-  share: started.share, bytes: before.reduce((n, f) => n + f.size, 0), files: before.length,
-  modules: Object.fromEntries(reports.map((r) => [r.id, { init: r.initMs, start: r.startMs, main: started.main.asked.get(r.id) ?? 0 }])),
-  jobs: Object.fromEntries(merge(started.inWorkers, 'jobs')),
-};
 
-result.list = before.map((f) => [f.path, f.size, Math.round(f.from), Math.round(f.to)]);
+const mean = (list) => (typeof list[0] === 'object' ? Object.fromEntries(Object.keys(list[0]).map((k) => [k, mean(list.map((v) => v[k] ?? list[0][k]))])) : list.reduce((a, b) => a + b, 0) / list.length);
+const visits = [], others = [];
+for (let i = 0; i < (o.versus ? Number(o.rounds) : 1); i++) {
+  if (o.versus) others.push(await visit(resolve(process.cwd(), o.versus)));
+  visits.push(await visit(dist));
+  if (o.versus) console.log(`round ${i + 1}: start menu after ${[others.at(-1), visits.at(-1)].map((v) => ((v.result.marks['start menu'] ?? NaN) / 1000).toFixed(1)).join(' s before, ')} s now`);
+  if (o.versus) await others.at(-1).context.close();
+  if (i + 1 < Number(o.rounds) && o.versus) await visits.at(-1).context.close();
+}
+const { tab, record, until, started, marks, reports, asked, before } = visits.at(-1), result = { ...mean(visits.map((v) => ({ ...v.result, list: 0 }))), list: visits.at(-1).result.list };
+
 const n = (value, width = 7) => (Number.isFinite(value) ? value.toFixed(0) : '-').padStart(width);
+const ours = (map) => [...map].filter(([k]) => / src\//.test(k));
 const list = (map, count) => sorted(map, count).map(([k, v]) => `${n(v)} ms  ${k}`).join('\n');
-const old = o.against && JSON.parse(readFileSync(resolve(process.cwd(), o.against), 'utf8'));
+const old = o.versus ? mean(others.map((v) => ({ ...v.result, list: 0 }))) : o.against && JSON.parse(readFileSync(resolve(process.cwd(), o.against), 'utf8'));
 const both = (value, was, width = 8) => (old ? `${n(was ?? NaN, width)} ->` : '') + n(value, width);
 if (!started.note) console.log('NO START MENU within the time.');
 console.log(`== the start, quality ${o.quality}, ${o.card ? 'software graphics card' : 'without a graphics card'}${old ? ', before -> now' : ''}`);
-for (const [name, at] of marks) console.log(`${both(at, old?.marks[name])} ms  ${name}`);
+for (const [name] of marks) console.log(`${both(result.marks[name], old?.marks[name])} ms  ${name}`);
 for (const [key, name] of [['main', 'main thread, our code and three.js'], ['workers', `workers, together (${started.inWorkers.length})`]]) console.log(`${both(result[key], old?.[key])} ms  ${name}`);
 console.log(`${both(result.bytes / 1e6, old && old.bytes / 1e6)} MB  in ${result.files} files; asked for again, from the browser's cache on a real server: ${[...new Set(asked.filter((f) => f.again).map((f) => f.path))].join(', ') || 'nothing'}`);
 console.log(`   The main thread had ${(started.share * 100).toFixed(0)} % of a processor while it was busy${old ? ` (before: ${(old.share * 100).toFixed(0)} %)` : ''}: multiply its times with that.`);
@@ -208,7 +244,7 @@ for (const r of reports.sort((a, b) => b.initMs + b.startMs - a.initMs - a.start
 }
 console.log(`== main thread, who asked for it\n${list(started.main.asked, top)}`);
 console.log(`== main thread, functions alone\n${list(started.main.self, top)}`);
-console.log(`== main thread, functions with all they call\n${list(started.main.inclusive, top * 2)}`);
+console.log(`== main thread, our functions with all they call\n${list(ours(started.main.inclusive), top * 2)}`);
 console.log('== workers, by job');
 for (const [k, v] of sorted(merge(started.inWorkers, 'jobs'), top)) console.log(`${both(v, old?.jobs[k])} ms  ${k}`);
 console.log(`== workers, functions with all they call\n${list(merge(started.inWorkers, 'inclusive'), top)}`);
@@ -275,8 +311,10 @@ if (o.walk && started.note) {
   for (const [who, b] of [...by].sort((a, b) => b[1].ms - a[1].ms).slice(0, top)) console.log(`${who.padEnd(24)} ${String(b.count).padStart(4)} x ${n(b.worst)} ms ${n(b.ms)} ms`);
   console.log('the longest tasks');
   for (const t of tasks.sort((a, b) => b.ms - a.ms).slice(0, top)) console.log(`${n(t.ms, 5)} ms at ${(t.at / 1000).toFixed(1)} s  ${sorted(t.what, 4).map(([k, ms]) => `${k} ${ms.toFixed(0)}`).join(' | ')}`);
+  const sent = await tab.evaluate(() => window.__sent);
+  console.log(`copying the questions for workers, start and walk together\n${sorted(Object.entries(sent).map(([k, v]) => [`${k} (${v.count})`, v.ms]), 12).map(([k, v]) => `${n(v)} ms  ${k}`).join('\n')}`);
   console.log(`main thread, who asked for it\n${list(walked.main.asked, top)}`);
-  console.log(`functions with all they call\n${list(walked.main.inclusive, top * 2)}`);
+  console.log(`our functions with all they call\n${list(ours(walked.main.inclusive), top * 2)}`);
   result.walk = { way, frames, perFrame: walked.main.total / frames, share: walked.share, long: tasks.length, modules: Object.fromEntries([...by]) };
 }
 if (o.json) writeFileSync(resolve(process.cwd(), o.json), JSON.stringify(result, null, 1));

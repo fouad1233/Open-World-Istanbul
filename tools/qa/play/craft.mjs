@@ -22,16 +22,16 @@ export const craft = {
   async boat(g) {
     await g.go(QUAY, 0);
     const edge = await g.eval(async () => {
-      const qa = window.__qa, { position: p } = qa.player, w = qa.service('world');
-      await qa.wait(w.prepare(p.x, p.z, 300));
+      const qa = window.__qa, { x, z } = qa.player.position, w = qa.service('world');
+      await qa.wait(w.prepare(x, z, 300));
       for (let r = 2; r < 200; r++) for (let i = 0; i < 72; i++) {
-        const a = (i / 72) * Math.PI * 2, wet = (d) => w.isWater(p.x - Math.sin(a) * d, p.z - Math.cos(a) * d);
-        if (!wet(r) || !wet(r + 8) || !wet(r + 30)) continue;
-        const stand = [p.x - Math.sin(a) * (r - 1.6), p.z - Math.cos(a) * (r - 1.6)];
-        await qa.wait(qa.player.teleport({ x: stand[0], z: stand[1] }, a));
-        await qa.car('speedboat', { at: [p.x - Math.sin(a) * 2.6, 0.2, p.z - Math.cos(a) * 2.6], turn: Math.PI / 2, mode: 'dynamic' });
+        const a = (i / 72) * Math.PI * 2, at = (d) => ({ x: x - Math.sin(a) * d, z: z - Math.cos(a) * d }), wet = (d) => w.isWater(at(d).x, at(d).z);
+        if (!wet(r) || !wet(r + 8) || !wet(r + 30) || w.waterDepth(at(r + 3).x, at(r + 3).z) < 1) continue;
+        await qa.wait(qa.player.teleport(at(r - 1), a));
+        // Alongside, as close as the bank lets it.
+        const boat = at(r + 3), v = await qa.car('speedboat', { at: [boat.x, 0.2, boat.z], turn: Math.PI / 2, mode: 'dynamic' });
         await qa.run(1.5);
-        return { height: qa.round(qa.player.position.y), away: qa.round(Math.hypot(qa.v.position.x - p.x, qa.v.position.z - p.z)) };
+        return { height: qa.round(qa.player.position.y), away: qa.round(Math.hypot(v.position.x - qa.player.position.x, v.position.z - qa.player.position.z)) };
       }
       return null;
     });
@@ -86,12 +86,21 @@ export const craft = {
     await g.run(2.5);
     const after = await g.eval(now);
     // Down again on the engine alone: idle, and the stick back shortly before the ground.
-    await g.hold('brake', () => g.run(60, () => window.__qa.service('flight').readout(window.__qa.v).aboveGround < 6));
+    const glide = await g.hold('brake', () => g.eval(async () => {
+      const qa = window.__qa, all = [];
+      let next = 0;
+      await qa.run(60, (_, t) => {
+        const f = qa.service('flight').readout(qa.v);
+        if (t >= next) all.push(`${f.aboveGround.toFixed(0)}m ${(f.airspeed * 3.6).toFixed(0)}km/h ${f.climb.toFixed(1)} roll ${(f.roll * 57).toFixed(0)} pitch ${(f.pitch * 57).toFixed(0)}`), next += 3;
+        return f.aboveGround < 6;
+      });
+      return all;
+    }));
     const touch = await g.hold(['pitch', 'brake'], () => g.watch(8, now));
     await g.run(1);
     const end = await g.eval(now);
     await g.picture('plane-landed', { turn: 40 });
-    return [off >= 0 && level.at(-1).above > 10 && after.mode === 'vehicle' && end.me > 0, `${(roll.at(-1).air * 3.6).toFixed(0)} km/h after 12 s, ${off >= 0 ? `airborne ${(12 + off / 30).toFixed(0)} s` : 'does not leave the ground'}, ${top.toFixed(0)} m at the top of the climb, speeds ${climb.filter((s, i) => i % 60 === 0).map((s) => (s.air * 3.6).toFixed(0)).join(' ')}, then ${level.at(-1).above.toFixed(0)} m, level at ${level.at(-1).climb.toFixed(1)} m/s; idle glide: touches at ${Math.max(...touch.map((s) => -s.climb)).toFixed(1)} m/s, damage ${(1000 - end.health).toFixed(0)}, me ${end.me.toFixed(0)}`];
+    return [off >= 0 && level.at(-1).above > 10 && after.mode === 'vehicle' && end.me > 0, `${(roll.at(-1).air * 3.6).toFixed(0)} km/h after 12 s, ${off >= 0 ? `airborne ${(12 + off / 30).toFixed(0)} s` : 'does not leave the ground'}, ${top.toFixed(0)} m at the top of the climb, speeds ${climb.filter((s, i) => i % 60 === 0).map((s) => (s.air * 3.6).toFixed(0)).join(' ')}, then ${level.at(-1).above.toFixed(0)} m, level at ${level.at(-1).climb.toFixed(1)} m/s; idle glide: touches at ${Math.max(...touch.map((s) => -s.climb)).toFixed(1)} m/s, damage ${(1000 - end.health).toFixed(0)}, me ${end.me.toFixed(0)} (${glide.join(' | ')})`];
   },
   async bail(g) {
     await g.go(RUNWAY, ALONG);

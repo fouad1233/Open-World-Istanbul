@@ -103,6 +103,22 @@ describe('on foot', () => {
   });
 });
 
+describe('a boat at the quay', () => {
+  it('is boarded with a jump, not by walking into the water', () => {
+    s.shore = 1;
+    const boat = s.vehicle([2.6, -0.6, 0], { kind: 'boat' });
+    s.tap('enter-exit');
+    let top = -9, wet = false;
+    s.run(1, () => {
+      top = Math.max(top, s.player.position.y);
+      wet ||= s.player.mode === 'swim';
+    });
+    expect(s.player.vehicle).toBe(boat);
+    expect(wet).toBe(false);
+    expect(top).toBeGreaterThan(0.15);
+  });
+});
+
 describe('harm', () => {
   it('breaks bones from three floors, dies from ten and wakes up at a hospital', async () => {
     await s.at(0, 9, 0);
