@@ -9,5 +9,5 @@ flowchart LR
 ```
 
 - With a `signal`, a waiting job is dropped as soon as its tile is no longer wanted.
-- If a worker crashes a new one takes its place; only that one job fails.
+- If a worker crashes, or works on one job for more than two minutes, a new one takes its place; only that one job fails. Waiting in the queue does not count.
 - `?budget=20` changes the main-thread budget. The F3 panel shows the queue lengths.

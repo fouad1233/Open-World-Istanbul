@@ -2,8 +2,6 @@ import type { JobService, Lod, VehicleDef } from '@contracts';
 import type { VehicleModel } from '@contracts/ext/vehicles.ts';
 import { buildVehicle } from './model-parts.ts';
 
-/** A builder that has not answered after this many seconds is stuck. */
-const PATIENCE = 45;
 /** So many detailed models stay in memory, about 2 MB each. */
 const KEEP = 24;
 
@@ -56,16 +54,6 @@ export class VehicleModels {
   }
 
   async #build(def: VehicleDef, lod: Lod, livery: string | undefined, priority: number): Promise<VehicleModel> {
-    const jobs = this.#jobs();
-    if (!jobs) return buildVehicle(def, lod, livery);
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const stuck = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Error(`build() of level ${lod} did not finish in ${PATIENCE} s`)), PATIENCE * 1000);
-    });
-    try {
-      return await Promise.race([jobs.run('vehicles/model', { id: def.id, lod, ...(livery ? { livery } : {}) }, { priority }), stuck]);
-    } finally {
-      clearTimeout(timer);
-    }
+    return this.#jobs()?.run('vehicles/model', { id: def.id, lod, ...(livery ? { livery } : {}) }, { priority }) ?? buildVehicle(def, lod, livery);
   }
 }

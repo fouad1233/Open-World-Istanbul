@@ -9,9 +9,18 @@ interface Entry {
   reject(reason: unknown): void;
 }
 
+interface Slot {
+  worker: Worker;
+  entry: Entry | null;
+  watch?: ReturnType<typeof setTimeout>;
+}
+
+/** Milliseconds one job may work, waiting in the queue not counted. Even a slow telephone needs far less; what takes longer never ends. */
+const STUCK = 120000;
+
 /** Fixed set of workers; each one works on a single job at a time, so priorities stay meaningful. */
 export class WorkerPool {
-  readonly #workers: Array<{ worker: Worker; entry: Entry | null }> = [];
+  readonly #workers: Slot[] = [];
   readonly #create: () => Worker;
   readonly #limit: number;
   #queue: Entry[] = [];
@@ -35,7 +44,10 @@ export class WorkerPool {
   }
 
   dispose(): void {
-    for (const w of this.#workers) w.worker.terminate();
+    for (const w of this.#workers) {
+      clearTimeout(w.watch);
+      w.worker.terminate();
+    }
     for (const e of this.#queue) e.reject(new Error('Job pool closed'));
     this.#queue = [];
   }
@@ -55,14 +67,16 @@ export class WorkerPool {
         continue;
       }
       slot.entry = entry;
+      slot.watch = setTimeout(() => slot.worker.onerror?.(new ErrorEvent('error', { message: `no answer in ${STUCK / 1000} s` })), STUCK);
       slot.worker.postMessage(entry.request, entry.transfer);
     }
   }
 
-  #spawn(): { worker: Worker; entry: Entry | null } {
-    const slot = { worker: this.#create(), entry: null as Entry | null };
+  #spawn(): Slot {
+    const slot: Slot = { worker: this.#create(), entry: null };
     const finish = (settle: (e: Entry) => void): void => {
       const entry = slot.entry;
+      clearTimeout(slot.watch);
       slot.entry = null;
       if (entry) settle(entry);
       this.#next();
@@ -72,7 +86,7 @@ export class WorkerPool {
       else if ('error' in data) e.reject(new Error(`${e.request.name}: ${data.error}`));
       else e.resolve(data.output);
     });
-    // The worker script itself broke: replace the worker, fail the job.
+    // The worker script itself broke or hangs: replace the worker, fail the job.
     slot.worker.onerror = (event) => {
       slot.worker.terminate();
       this.#workers.splice(this.#workers.indexOf(slot), 1);
