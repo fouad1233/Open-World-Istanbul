@@ -1,9 +1,12 @@
 import type { LandmarkBuilder, ModelBuilderApi } from '@contracts';
 import { GlowLines } from '@kit/bridges/glow-lines.ts';
 import { bascule, bridgeTower, deckLine, stairway } from '@kit/bridges/index.ts';
-import { FLOOR, GATE, HALF, road, TOWER, WIDTH } from './parts/axis.ts';
+import { AXIS, FLOOR, GATE, HALF, road, TOWER, WIDTH } from './parts/axis.ts';
 import { lowerLevel } from './parts/lower-level.ts';
-import { anglersGear, anglersRail, lamps, railSpots } from './parts/road-level.ts';
+import { anglersGear, anglersRail, lamps, railSpots, westWalk } from './parts/road-level.ts';
+
+/** The road of the map sags 0.2 m between its edges; the steel of the lifting span stays below it. */
+const leaves = deckLine(AXIS.map(([x, y, z]) => [x, y - 0.3, z] as const), WIDTH);
 
 /**
  * Galata Bridge (1994): 42 m wide, lifting span between four towers, fish restaurants below the road, anglers along both railings.
@@ -13,7 +16,8 @@ import { anglersGear, anglersRail, lamps, railSpots } from './parts/road-level.t
 export default {
   build(b) {
     lowerLevel(b);
-    bascule(b, road, { ...GATE, water: 0 });
+    bascule(b, leaves, { ...GATE, water: 0 });
+    westWalk(b);
     for (const [i, s] of [GATE.from - TOWER, GATE.to + TOWER].entries()) for (const k of [-1, 1]) {
       const p = road.at(s, k * (HALF + 1.6));
       b.at({ x: p[0], y: 0, z: p[2], ry: road.yaw(s) + (k > 0 ? -Math.PI / 2 : Math.PI / 2) }, () => {

@@ -87,9 +87,17 @@ export function anglersGear(b: ModelBuilderApi): void {
   b.instances(boxes, () => b.mat('plastic', '#c8523a').box(0.44, 0.24, 0.28, { bevel: 0.02 }).mat('plastic', '#ece8de').box(0.46, 0.06, 0.3, { y: 0.24, bevel: 0.02 }));
 }
 
+/** Sidewalk of the Golden Horn side: the map leaves nine metres of asphalt there. Low, because people of the city walk on the height of the map. */
+export function westWalk(b: ModelBuilderApi): void {
+  if (b.lod === 2) return;
+  const at = { from: ENDS.from + 4, to: ENDS.to - 4 }, x = -HALF + 6.2;
+  road.sweep(b.mat('paving-slab', '#b9b2a4'), slab(-HALF + 0.3, -0.35, x, 0.06), at);
+  road.sweep(b.mat('kerb'), slab(x, -0.35, x + 0.25, 0.14), at);
+}
+
 /** Lamps between the sidewalks and the lanes, the blue line below the edge. */
 export function lamps(b: ModelBuilderApi): void {
-  for (const k of [-1, 1]) for (const part of [{ from: 22, to: GATE.from - 6 }, { from: GATE.to + 6, to: road.length - 14 }]) lampMasts(b, road, { ...part, x: k * (HALF - 4), h: 9, step: 30, arms: k > 0 ? 'left' : 'right', color: BLUE, light: 5 });
+  for (const k of [-1, 1]) for (const part of [{ from: 22, to: GATE.from - 6 }, { from: GATE.to + 6, to: road.length - 14 }]) lampMasts(b, road, { ...part, x: k * (k > 0 ? HALF - 4 : HALF - 5.6), h: 9, step: 30, arms: k > 0 ? 'left' : 'right', color: BLUE, light: 5 });
 }
 
 /** Places at the railing: every fourth metre one to fish from, now and then one to lean on. */

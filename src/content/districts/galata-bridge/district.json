@@ -191,7 +191,7 @@
       "prop": "simit-cart",
       "at": [41.019813, 28.972753],
       "headingDeg": 118,
-      "y": 42.55
+      "y": 42.44
     },
     {
       "prop": "mussel-stand",
@@ -209,7 +209,7 @@
       "prop": "chestnut-corn-cart",
       "at": [41.020888, 28.973533],
       "headingDeg": 119,
-      "y": 32.23
+      "y": 32.12
     },
     {
       "prop": "corn-cart",
@@ -221,13 +221,13 @@
       "prop": "ice-chest",
       "at": [41.019582, 28.972592],
       "headingDeg": 118,
-      "y": 41.52
+      "y": 41.41
     },
     {
       "prop": "fish-tray",
       "at": [41.019572, 28.972586],
       "headingDeg": 118,
-      "y": 41.44
+      "y": 41.33
     },
     {
       "prop": "tea-tray-hanging",
@@ -251,7 +251,7 @@
       "prop": "fish-box",
       "at": [41.020194, 28.972996],
       "headingDeg": 29,
-      "y": 42.17
+      "y": 42.06
     },
     {
       "prop": "soda-crate",
@@ -269,13 +269,13 @@
       "prop": "folding-chair",
       "at": [41.020003, 28.972869],
       "headingDeg": 308,
-      "y": 42.74
+      "y": 42.63
     },
     {
       "prop": "folding-chair",
       "at": [41.020286, 28.973071],
       "headingDeg": 288,
-      "y": 41.55
+      "y": 41.44
     },
     {
       "prop": "folding-chair",
@@ -305,13 +305,13 @@
       "prop": "bin-litter",
       "at": [41.019485, 28.972525],
       "headingDeg": 118,
-      "y": 40.81
+      "y": 40.7
     },
     {
       "prop": "bin-litter",
       "at": [41.02077, 28.973448],
       "headingDeg": 120,
-      "y": 35.76
+      "y": 35.65
     },
     {
       "prop": "postcard-rack",
@@ -323,19 +323,19 @@
       "prop": "toy-stand",
       "at": [41.019398, 28.97246],
       "headingDeg": 118,
-      "y": 40.14
+      "y": 40.03
     },
     {
       "prop": "water-bottles",
       "at": [41.019796, 28.972741],
       "headingDeg": 88,
-      "y": 42.49
+      "y": 42.38
     },
     {
       "prop": "works-lamp",
       "at": [41.019927, 28.972808],
       "headingDeg": 28,
-      "y": 42.83
+      "y": 42.72
     },
     {
       "prop": "water-pipe",
@@ -557,7 +557,7 @@
       "activity": "fish",
       "at": [41.01987, 28.97276],
       "headingDeg": 298,
-      "y": 0.17,
+      "y": 0.06,
       "hours": [5, 14],
       "chance": 0.85
     },
@@ -566,7 +566,7 @@
       "activity": "fish",
       "at": [41.019925, 28.9728],
       "headingDeg": 298,
-      "y": 0.17,
+      "y": 0.06,
       "hours": [5, 24],
       "chance": 0.85
     },
@@ -575,7 +575,7 @@
       "activity": "fish",
       "at": [41.019989, 28.972845],
       "headingDeg": 298,
-      "y": 0.17,
+      "y": 0.06,
       "hours": [14, 3],
       "chance": 0.95
     },
@@ -584,7 +584,7 @@
       "activity": "fish",
       "at": [41.020044, 28.972884],
       "headingDeg": 298,
-      "y": 0.17,
+      "y": 0.06,
       "hours": [5, 24],
       "chance": 0.85
     },
@@ -593,7 +593,7 @@
       "activity": "fish",
       "at": [41.020101, 28.972924],
       "headingDeg": 299,
-      "y": 0.17,
+      "y": 0.06,
       "hours": [5, 14],
       "chance": 0.85
     },
@@ -602,7 +602,7 @@
       "activity": "fish",
       "at": [41.020156, 28.972964],
       "headingDeg": 299,
-      "y": 0.17,
+      "y": 0.06,
       "hours": [5, 24],
       "chance": 0.95
     },
@@ -611,7 +611,7 @@
       "activity": "fish",
       "at": [41.020211, 28.973004],
       "headingDeg": 299,
-      "y": 0.17,
+      "y": 0.06,
       "hours": [14, 3],
       "chance": 0.85
     },
@@ -620,7 +620,7 @@
       "activity": "fish",
       "at": [41.020273, 28.973047],
       "headingDeg": 298,
-      "y": 0.17,
+      "y": 0.06,
       "hours": [5, 24],
       "chance": 0.85
     },
@@ -629,7 +629,7 @@
       "activity": "fish",
       "at": [41.020329, 28.973086],
       "headingDeg": 298,
-      "y": 0.17,
+      "y": 0.06,
       "hours": [5, 14],
       "chance": 0.95
     },
@@ -638,7 +638,7 @@
       "activity": "fish",
       "at": [41.02057, 28.973262],
       "headingDeg": 300,
-      "y": 0.17,
+      "y": 0.06,
       "hours": [5, 24],
       "chance": 0.85
     },
@@ -647,7 +647,7 @@
       "activity": "fish",
       "at": [41.020633, 28.973309],
       "headingDeg": 300,
-      "y": 0.17,
+      "y": 0.06,
       "hours": [14, 3],
       "chance": 0.85
     },
@@ -656,7 +656,7 @@
       "activity": "fish",
       "at": [41.020742, 28.973391],
       "headingDeg": 299,
-      "y": 0.17,
+      "y": 0.06,
       "hours": [5, 24],
       "chance": 0.95
     },
@@ -665,7 +665,7 @@
       "activity": "fish",
       "at": [41.019536, 28.972525],
       "headingDeg": 298,
-      "y": 0.17,
+      "y": 0.06,
       "hours": [5, 14],
       "chance": 0.85
     },
@@ -674,7 +674,7 @@
       "activity": "fish",
       "at": [41.019473, 28.97248],
       "headingDeg": 298,
-      "y": 0.17,
+      "y": 0.06,
       "hours": [5, 24],
       "chance": 0.85
     },
@@ -683,7 +683,7 @@
       "activity": "fish",
       "at": [41.019328, 28.972379],
       "headingDeg": 298,
-      "y": 0.17,
+      "y": 0.06,
       "hours": [14, 3],
       "chance": 0.95
     },
@@ -700,7 +700,7 @@
       "activity": "sell",
       "at": [41.019806, 28.972741],
       "headingDeg": 118,
-      "y": 0.17,
+      "y": 0.06,
       "hours": [6, 20]
     },
     {
@@ -708,7 +708,7 @@
       "activity": "fish",
       "at": [41.020136, 28.97295],
       "headingDeg": 299,
-      "y": 0.17,
+      "y": 0.06,
       "hours": [8, 19],
       "chance": 0.8
     },
@@ -733,7 +733,7 @@
       "activity": "talk",
       "at": [41.020239, 28.973032],
       "headingDeg": 48,
-      "y": 0.17,
+      "y": 0.06,
       "hours": [10, 24]
     },
     {
@@ -741,7 +741,7 @@
       "activity": "talk",
       "at": [41.020248, 28.973038],
       "headingDeg": 228,
-      "y": 0.17,
+      "y": 0.06,
       "hours": [10, 24]
     },
     {
@@ -749,7 +749,7 @@
       "activity": "idle",
       "at": [41.019975, 28.972842],
       "headingDeg": 298,
-      "y": 0.17,
+      "y": 0.06,
       "hours": [10, 19],
       "chance": 0.7
     },
@@ -758,7 +758,7 @@
       "activity": "play-saz",
       "at": [41.020702, 28.973388],
       "headingDeg": 119,
-      "y": 0.17,
+      "y": 0.06,
       "hours": [15, 24],
       "chance": 0.8
     },
@@ -767,7 +767,7 @@
       "activity": "sell",
       "at": [41.019586, 28.972588],
       "headingDeg": 118,
-      "y": 0.17,
+      "y": 0.06,
       "hours": [6, 17]
     },
     {

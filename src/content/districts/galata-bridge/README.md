@@ -19,7 +19,7 @@ flowchart LR
 | `landmarks/` | [the model](landmarks/README.md) |
 | `landmarks.test.ts` | the model at three levels against `height`, `radius` and its budget |
 
-**Heights in `district.json`.** People stand on the highest surface at their place, on the bridge that is the road: `y` 0.17 is the sidewalk, a negative `y` the restaurant floor 1.3 m above the sea. Props count from
+**Heights in `district.json`.** People stand on the highest surface at their place, on the bridge that is the road: `y` 0.17 is the sidewalk (0.06 on the Golden Horn side), a negative `y` the restaurant floor 1.3 m above the sea. Props count from
 the terrain, here the sea bed: their `y` is up to 40 m.
 
 **Measurements.** Opened 1994, 42 m wide, lifting span about 80 m (encyclopaedic); line, heights, landings and the passage below the road from OpenStreetMap as compiled in the tiles.
