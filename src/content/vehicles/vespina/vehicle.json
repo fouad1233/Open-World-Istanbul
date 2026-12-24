@@ -1,0 +1,16 @@
+{
+  "id": "vespina",
+  "make": "Vespina",
+  "model": "Piazza 150",
+  "kind": "bike",
+  "class": "scooter",
+  "description": {
+    "tr": "Yuvarlak hatlı, nane yeşili İtalyan güzeli. Cihangir yokuşunda bile havasından ödün vermez.",
+    "en": "A round, mint green Italian beauty. Keeps its style even on the hills of Cihangir."
+  },
+  "price": 210000,
+  "traffic": 0.14,
+  "colors": ["#9fd9bf", "#f0e3c2", "#d8564a", "#8fc2e0", "#e9b23c", "#f4f3ee"],
+  "dimensions": { "length": 1.92, "width": 0.69, "height": 1.22 },
+  "tags": ["city", "retro"]
+}
