@@ -20,7 +20,7 @@ function face(b: ModelBuilderApi, r: number, name: string): void {
 
 export default {
   build(b) {
-    shoppingMall(b, { w: W, d: D, h: H, name: 'AVM', colors: ['#c9ae8c', '#8a4f38', '#b99d7c'] });
+    shoppingMall(b, { w: W, d: D, h: H, name: '', colors: ['#c9ae8c', '#8a4f38', '#b99d7c'] });
     // The clock gable: a stone frame standing on the roof edge above the glass entrance hall, seen from the avenue.
     b.mat('travertine').box(26, 24, 4, { y: H - 1, z: -D / 2 + 3 });
     b.at(0, 34, -D / 2 + 0.4, (c) => face(c, 9, 'front'));
