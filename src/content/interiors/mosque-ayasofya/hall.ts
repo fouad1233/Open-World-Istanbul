@@ -28,7 +28,7 @@ export const COVER: CoverSpec = {
   ceiling: 18.2, walls: { x: X, z0: Z0, z1: Z1 },
   looks: { dome: { layer: 'sector' }, half: { ...GOLD, layer: 'sector' }, pendentive: { ...GOLD, size: 7 }, arch: { ...GOLD, size: 5 }, wall: { layer: 'plain', tint: '#c2a566', size: 4 }, ceiling: GOLD, stripes: STRIPES, frame: FRAME },
 };
-const VERDE = { r: 0.55, tint: '#3f6a55' }, PORPHYRY = { r: 0.5, tint: '#8a3f45' }, SMALL = { r: 0.36, tint: '#567a66' };
+const VERDE = { r: 0.55, tint: '#4b665b' }, PORPHYRY = { r: 0.5, tint: '#8a3f45' }, SMALL = { r: 0.36, tint: '#5d7468' };
 const { sin, cos, PI, hypot } = Math, R = halfRadius(COVER), RAD = PI / 180;
 
 /** The four round niches with their columns: middle and the direction they look out to, in degrees from +Z. */
@@ -97,9 +97,9 @@ export function paint(k: Skin): void {
   k.patch(24, 24, (u, v) => [(u * 2 - 1) * X, 0, Z0 + v * (Z1 - Z0)], { ...STONE, from: [0, 9, 0] });
   omphalion(k);
 
-  // Eight boards of 7.5 m, hung in 1849 below the galleries' cornice.
-  const names = ['allah', 'muhammad', 'umar', 'abuBakr', 'uthman', 'ali', 'husayn', 'hasan'] as const;
-  const spots: Array<[number, number, number]> = [[-11, 31.2, 0.62], [11, 31.2, -0.62], [-15.1, 17.4, 1.35], [15.1, 17.4, -1.35], [-15.1, -17.4, 1.79], [15.1, -17.4, -1.79], [-9.4, -31.5, 2.62], [9.4, -31.5, -2.62]];
+  // Eight boards of 7.5 m, hung in 1849; in pairs from the niche to the gate, the first of each pair on the right.
+  const names = ['allah', 'muhammad', 'abuBakr', 'umar', 'uthman', 'ali', 'hasan', 'husayn'] as const;
+  const spots: Array<[number, number, number]> = [[-9.2, 30.2, -0.45], [9.2, 30.2, 0.45], [-13.7, 16, -0.8], [13.7, 16, 0.8], [-13.7, -16, -2.34], [13.7, -16, 2.34], [-9.2, -30.2, -2.69], [9.2, -30.2, 2.69]];
   spots.forEach(([x, zz, a], i) => roundel(k, [x, 15.6, zz], [-cos(a), 0, sin(a)], 3.75, LETTERS[names[i]!]));
 }
 

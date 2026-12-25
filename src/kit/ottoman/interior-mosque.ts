@@ -10,7 +10,7 @@ import { woodenDoor } from './portal.ts';
 
 // Painting needs a page and the renderer; the worker that builds the furniture has neither. Loaded with the game, long before a door opens.
 let show: typeof import('./interior-show.ts').showHall | null = null;
-if (typeof document !== 'undefined') void import('./interior-show.ts').then((m) => { show = m.showHall; });
+if (typeof document !== 'undefined' && typeof OffscreenCanvas !== 'undefined') void import('./interior-show.ts').then((m) => { show = m.showHall; });
 
 const PI = Math.PI;
 

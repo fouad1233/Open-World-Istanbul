@@ -13,13 +13,16 @@ export function topRoom(b: ModelBuilderApi, r: number, y: number, h: number, wal
   b.ring(BAYS, r, (_, i) => {
     const open = OPEN.has(i), sill = open ? 0.01 : SILL;
     use(b, wall).wall(piece * 1.002, h, 0.5, [{ x: piece * 0.501, y: sill, w: W, h: H, shape: 'round' }], { y, radius: r, reveal: 0.35, glass: open ? 'none' : 'glass', frame: open ? 'none' : 'wood-dark' });
+    // The inner face: a hollow wall round the room, plastered.
+    const inside = (2 * PI * inner) / BAYS;
+    b.at({ z: 0.5, ry: PI }, () => { b.mat('plaster', '#d8ccb2').wall(inside * 1.002, h, 0.12, [{ x: inside * 0.501, y: sill, w: W, h: H, shape: 'round' }], { y, radius: -inner, glass: 'none', frame: 'none' }); });
     use(b, trim);
     archFrame(b, W, H, 'round', 0.26, 0.07, 0, y + sill, -0.02);
   });
   b.at(0, y, 0, () => {
-    b.mat('parquet', '#9a6a40').cylinder(inner + 0.12, FLOOR, { segments: 42 });
+    b.mat('parquet', '#9a6a40').cylinder(r - 0.12, FLOOR, { segments: 42 });
     // Ceiling with beams that run to the middle.
-    b.mat('wood-light', '#c39a68').cylinder(inner + 0.1, 0.08, { y: h - 0.14, segments: 42 });
+    b.mat('wood-light', '#c39a68').cylinder(r - 0.12, 0.08, { y: h - 0.14, segments: 42 });
     b.mat('wood-dark', '#5f3f28').ring(BAYS, 0, () => b.box(0.14, 0.2, inner - 1.3, { y: h - 0.33, z: -(inner + 1.4) / 2, skip: 't' }), { start: PI / BAYS });
     lift(b, h);
     wings(b);

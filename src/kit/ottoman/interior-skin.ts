@@ -75,13 +75,14 @@ export class Skin {
     const du: number[] = [0], dv: number[] = [0], mj = nv >> 1, mi = nu >> 1;
     for (let i = 1; i <= nu; i++) du.push(du[i - 1]! + Math.hypot(...sub(get(i, mj), get(i - 1, mj))));
     for (let j = 1; j <= nv; j++) dv.push(dv[j - 1]! + Math.hypot(...sub(get(mi, j), get(mi, j - 1))));
+    // Which way the faces turn is decided by all corners together: single ones may be degenerate.
     let sign = 0;
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
       const p = get(i, j), from = typeof o.from === 'function' ? o.from(p) : o.from, to = sub(from, p);
       let n = cross(sub(get(i + 1, j), get(i - 1, j)), sub(get(i, j + 1), get(i, j - 1)));
+      sign += dot(n, to) / (Math.hypot(...to) || 1);
       n = Math.hypot(...n) < 1e-7 ? unit(to) : unit(n);
       const s = dot(n, to) < 0 ? -1 : 1;
-      if (i === mi && j === mj) sign = s;
       const uv = o.uv ? o.uv(i / nu, j / nv) : [du[i]! / sx, -dv[j]! / sy];
       this.#vertex(p, [n[0] * s, n[1] * s, n[2] * s], uv as Vec2, o);
     }
@@ -149,7 +150,9 @@ export class Skin {
     for (const shape of text.split('|')) {
       const rings = shape.split('/').map((r) => r.split(' ').map((p) => p.split(',').map(Number) as unknown as Vec2)), all = rings.flat(), base = this.#p.length / 3;
       const pts = all.map(([x, y]) => place(x, y)), tris = triangulate(rings[0]!, rings.slice(1));
-      const [a, b, c] = [pts[tris[0]!]!, pts[tris[1]!]!, pts[tris[2]!]!], n0 = unit(cross(sub(b, a), sub(c, a))), s = dot(n0, sub(from, a)) < 0 ? -1 : 1, n: Vec3 = [n0[0] * s, n0[1] * s, n0[2] * s];
+      const area: [number, number, number] = [0, 0, 0], a = pts[0]!;
+      for (let k = 0; k < tris.length; k += 3) { const q = pts[tris[k]!]!, c = cross(sub(pts[tris[k + 1]!]!, q), sub(pts[tris[k + 2]!]!, q)); area[0] += c[0]; area[1] += c[1]; area[2] += c[2]; }
+      const n0 = unit(area), s = dot(n0, sub(from, a)) < 0 ? -1 : 1, n: Vec3 = [n0[0] * s, n0[1] * s, n0[2] * s];
       for (const p of pts) this.#vertex(p, n, [p[0] / 2, p[1] / 2], { layer, tint, from });
       for (let k = 0; k < tris.length; k += 3) { const t = [tris[k]! + base, tris[k + 1]! + base, tris[k + 2]! + base] as const; if (s > 0) this.#i.push(...t); else this.#i.push(t[0], t[2], t[1]); }
     }

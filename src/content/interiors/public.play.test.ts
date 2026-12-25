@@ -7,7 +7,7 @@ import '@contracts/ext/transit.ts';
 import { Kernel, type ModuleSource } from '@core';
 
 /** Real physics, player, backpack and rooms without a picture: whoever goes into a public room can use everything in it. */
-const ROOMS = ['tea-house', 'eatery', 'fish-restaurant', 'patisserie', 'bakery', 'corner-shop', 'clothes-shop', 'barber', 'bookshop', 'hunting-shop', 'hospital', 'police-station', 'hamam', 'meyhane', 'nargile-garden', 'carpet-shop', 'metro-hall'];
+const ROOMS = ['tea-house', 'eatery', 'fish-restaurant', 'patisserie', 'bakery', 'corner-shop', 'clothes-shop', 'barber', 'bookshop', 'hunting-shop', 'hospital', 'police-station', 'hamam', 'meyhane', 'nargile-garden', 'carpet-shop', 'metro-hall', 'mosque-ayasofya', 'mosque-sultanahmet', 'mosque-suleymaniye'];
 const USED = ['physics', 'player', 'interaction', 'inventory', 'economy', 'interiors'];
 const manifests = import.meta.glob<ModuleManifest>('/src/modules/*/*/manifest.json', { eager: true, import: 'default' });
 const code = import.meta.glob<{ default: GameModule }>('/src/modules/*/*/index.ts');
