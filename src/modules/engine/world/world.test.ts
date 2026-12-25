@@ -153,6 +153,13 @@ describe('world map on the invented city', () => {
     expect(Math.hypot(n.x, n.y, n.z)).toBeCloseTo(1, 6);
   });
 
+  it('knows the ground a hair before the border of a tile', () => {
+    for (let k = -6; k <= 6; k++) for (const e of [1e-13, 5e-14, 1e-12, 0]) {
+      expect(map.surfaceType(focus.x, k * TILE_SIZE - e)).toBeTypeOf('string');
+      expect(map.surfaceType(k * TILE_SIZE - e, focus.z)).toBeTypeOf('string');
+    }
+  });
+
   it('answers fast', () => {
     let sum = 0;
     const t = performance.now(), n = 200000;
