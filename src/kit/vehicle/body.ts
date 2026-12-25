@@ -520,7 +520,7 @@ function centrePillars(b: ModelBuilderApi, p: Panels): void {
   for (const z of plan.doors.slice(1, -1)) {
     const u = car.wall.side(z, 9)[0], g = car.glass.uFoot(z), low = car.wall.side(z, p.doorSill(z))[1];
     // Bottom of the gap between the two doors.
-    const line = (s: Surface, path: readonly Vec2[]): void => bead(b, s, densify(path, 0.12, false), [[-0.012, -0.05], [-0.005, -0.0025], [0.005, -0.0025]], { closed: false });
+    const line = (s: Surface, path: readonly Vec2[]): void => bead(b, s, densify(path, 0.12, false), [[-0.012, -0.05], [-0.005, -0.0025], [0.005, -0.0025]], { closed: false, facing: true });
     b.mat('paint', GROOVE).ao(0.85);
     line(car.wall, p.doorEdge(plan.doors.indexOf(z)));
     if (!plan.open) line(car.glass, [[g, 0], [g, car.glass.vEdge * 0.985]]);
