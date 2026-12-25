@@ -89,8 +89,8 @@
     29.128228
    ],
    "headingDeg": 343.5,
-   "height": 15.0,
-   "radius": 19,
+   "height": 15,
+   "radius": 24,
    "clear": {
     "osm": [
      "w495802555"
@@ -273,7 +273,7 @@
     29.130765
    ],
    "headingDeg": 329.8,
-   "height": 29.1,
+   "height": 16.5,
    "radius": 9,
    "clear": {
     "osm": [
