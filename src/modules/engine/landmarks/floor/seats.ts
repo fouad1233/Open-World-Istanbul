@@ -15,11 +15,11 @@ export function seatsOn(height: (x: number, z: number) => number, terrain: (x: n
     const x = x0 + (i + 0.5) * CELL, z = z0 + (j + 0.5) * CELL, y = height(x, z), above = y - terrain(x, z);
     if (!(above > 0.4 && above < 2.4)) continue;
     for (let k = 0; k < 4; k++) {
-      const a = yaw + (k * Math.PI) / 2, s = -Math.sin(a), c = -Math.cos(a), foot = height(x + s * LEGS, z + c * LEGS), drop = y - foot;
-      // Stairs go on above, and are as wide as three people.
-      if (!(drop > 0.15 && drop < 0.62) || !(height(x - s * LEGS, z - c * LEGS) - y > 0.1) || ![-1.5, -0.75, 0.75, 1.5].every((d) => Math.abs(height(x + c * d, z - s * d) - y) < 0.25)) continue;
+      const a = yaw + (k * Math.PI) / 2, s = -Math.sin(a), c = -Math.cos(a), up = height(x - s * LEGS, z - c * LEGS), drop = (up - height(x + s * LEGS, z + c * LEGS)) / 2;
+      // Stairs go on above, and are as wide as three people; turned against the raster they waver by two steps.
+      if (!(drop > 0.15 && drop < 0.55 && up - y > 0.1 && up - y < 2 * drop) || ![-1.5, -0.75, 0.75, 1.5].every((d) => Math.abs(height(x + c * d, z - s * d) - y) < 0.36)) continue;
       // A step is rarely as high as a chair: half of the difference goes to the feet, half to the seat.
-      found.push([x, (y + foot + CHAIR) / 2, z, a, hash2(Math.round(x * 2), Math.round(z * 2))]);
+      found.push([x, y + (CHAIR - drop) / 2, z, a, hash2(Math.round(x * 2), Math.round(z * 2))]);
       break;
     }
   }

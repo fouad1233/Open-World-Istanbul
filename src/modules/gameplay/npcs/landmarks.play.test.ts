@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import '@contracts/ext/landmarks.ts';
 import { mapExists, openCity, type City } from './dev/city.ts';
 import type { Crowd } from './life/crowd.ts';
+import { Sit } from './mind/tasks/act.ts';
 
 /** The New Mosque on its square in Eminönü: 23 steps on both sides of the court, passers-by all day. */
 describe.skipIf(!mapExists)('people on the stairs of a real landmark', () => {
@@ -26,13 +27,14 @@ describe.skipIf(!mapExists)('people on the stairs of a real landmark', () => {
   it('stand on the steps, walk up and down, and never through walls', async () => {
     const { services } = city.kernel.context, world = services.get('world'), floors = services.get('floors'), map = npcs.street.map;
     let sunk = 0, walls = 0, above = 0, seen = 0, jumps = 0;
-    const up = new Set<number>(), last = new Map<number, number>();
+    const rested = new Set<number>(), up = new Set<number>(), last = new Map<number, number>();
     for (let i = 0; i < 30 * 60; i++) {
       city.step();
       if (i % 10) continue;
       await new Promise((r) => setTimeout(r));
       for (const p of npcs.list) {
         const { x, y, z } = p.position, floor = floors.height(x, z);
+        if (p.fixed && p.task instanceof Sit && p.task.spot.tags?.includes('landmark')) rested.add(p.id);
         if (p.flying || p.fixed || !p.alive) continue;
         seen++;
         if (!map.free(x, z)) walls++;
@@ -48,6 +50,7 @@ describe.skipIf(!mapExists)('people on the stairs of a real landmark', () => {
         last.set(p.id, y);
       }
     }
+    console.info(`${rested.size} sat down on a landmark`);
     console.info(`${seen} samples, ${walls} in walls, ${above} on the landmark by ${up.size} people, ${sunk} sunk, ${jumps} jumps`);
     expect(sunk / Math.max(1, above)).toBeLessThan(0.01);
     expect(walls / seen).toBeLessThan(0.005);
