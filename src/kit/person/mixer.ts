@@ -10,11 +10,11 @@ import type { PersonArrays, PersonLod } from './types.ts';
 /** Metres of shoe below the bare foot that the bodies stand on. */
 const SOLE = 0.02;
 
-/** Metres that a layer keeps from the one below it, per level: big triangles cut corners, and the shirt would come through the waistcoat. */
-const AIR: Readonly<Record<PersonLod, number>> = { 0: 0, 1: 0.007, 2: 0.012 };
+/** Metres that a layer keeps from those below it, per level: big triangles cut corners, and the shirt would come through the waistcoat. */
+export const AIR: Readonly<Record<PersonLod, number>> = { 0: 0, 1: 0.004, 2: 0.012 };
 
 /** Vertices of one part that a level uses, and its triangles counted in them. */
-interface Pick {
+export interface Pick {
   readonly vertices: Uint16Array;
   readonly index: Uint16Array;
 }
@@ -77,11 +77,12 @@ export class BodyMixer {
     const vertices = picks.reduce((n, p) => n + p.pick.vertices.length, 0), corners = picks.reduce((n, p) => n + p.pick.index.length, 0);
     const position = new Float32Array(vertices * 3), normal = new Int8Array(vertices * 4), uv = new Float32Array(vertices * 2);
     const color = new Uint8Array(vertices * 4), joint = new Uint8Array(vertices * 4), weight = new Uint8Array(vertices * 4), index = new Uint16Array(corners);
+    const parts: { name: string; from: number; to: number }[] = [];
     let base = 0, corner = 0;
     for (const { worn: w, part, pick } of picks) {
       const whole = moved(part, mix, face);
       for (const { outer, shift } of part.under) if (shift && names.has(outer)) for (let i = 0; i < shift.length; i++) whole[i] = whole[i]! + shift[i]!;
-      const smooth = normals(part, pick, whole), n = pick.vertices.length, air = AIR[lod] * picks.filter((p) => p.part.under.some((u) => u.outer === part.name)).length;
+      const smooth = normals(part, pick, whole), n = pick.vertices.length, air = picks.some((p) => p.part.under.some((u) => u.outer === part.name)) ? AIR[lod] : 0;
       const slots = w.as && SLOTS.map((s, i) => { const to = w.as![s]; return to ? SLOTS.indexOf(to) : i; });
       for (let i = 0; i < n; i++) {
         const v = pick.vertices[i]!, o = base + i, m = part.weld[v]! * 3;
@@ -101,16 +102,17 @@ export class BodyMixer {
           weight[o * 4 + k] = part.weight[v * 4 + k]!;
         }
       }
+      parts.push({ name: part.name, from: corner, to: corner + pick.index.length });
       for (let i = 0; i < pick.index.length; i++) index[corner++] = pick.index[i]! + base;
       base += n;
     }
     const joints = canonical(bind, asset), top = crown(this.#part('head'), mix) + SOLE;
-    return { position, normal, uv, color, joint, weight, index, joints, inverseBind: inverseBind(bind, asset), height: top };
+    return { position, normal, uv, color, joint, weight, index, parts, joints, inverseBind: inverseBind(bind, asset), height: top };
   }
 }
 
 /** Positions of all vertices of a part on this body. */
-function moved(part: PartAsset, mix: Float32Array, face: Float32Array | null): Float32Array {
+export function moved(part: PartAsset, mix: Float32Array, face: Float32Array | null): Float32Array {
   const { position, shift, count } = part, out = new Float32Array(position), k = mix.length;
   for (let v = 0, s = 0; v < count; v++) {
     const p = v * 3;
@@ -135,7 +137,7 @@ function moved(part: PartAsset, mix: Float32Array, face: Float32Array | null): F
 }
 
 /** Unit normals, valid at the first vertex of every place (`weld`). */
-function normals(part: PartAsset, pick: Pick, at: Float32Array): Float32Array {
+export function normals(part: PartAsset, pick: Pick, at: Float32Array): Float32Array {
   const { weld } = part, { vertices, index } = pick, out = new Float32Array(part.count * 3);
   for (let i = 0; i < index.length; i += 3) {
     const va = vertices[index[i]!]!, vb = vertices[index[i + 1]!]!, vc = vertices[index[i + 2]!]!, a = va * 3, b = vb * 3, c = vc * 3;
@@ -165,7 +167,7 @@ const crown = (head: PartAsset, mix: Float32Array): number => {
 };
 
 /** Joints with the arms hanging: every bone offset is turned back by the bind rotation of its parent. */
-function canonical(bind: Float32Array, asset: PeopleAsset): Float32Array {
+export function canonical(bind: Float32Array, asset: PeopleAsset): Float32Array {
   const out = new Float32Array(BONE_COUNT * 3);
   BONES.forEach(([, parent], b) => {
     const o = b * 3;
@@ -179,7 +181,7 @@ function canonical(bind: Float32Array, asset: PeopleAsset): Float32Array {
   return out;
 }
 
-function inverseBind(bind: Float32Array, asset: PeopleAsset): Float32Array {
+export function inverseBind(bind: Float32Array, asset: PeopleAsset): Float32Array {
   const out = new Float32Array(BONE_COUNT * 16);
   for (let b = 0; b < BONE_COUNT; b++) {
     const m = asset.unbind[b]!, o = b * 16, x = bind[b * 3]!, y = bind[b * 3 + 1]!, z = bind[b * 3 + 2]!;

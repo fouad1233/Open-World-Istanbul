@@ -34,6 +34,8 @@ export interface PersonArrays {
   joint: Uint8Array;
   weight: Uint8Array;
   index: Uint16Array;
+  /** Which corners of `index` belong to which part. */
+  parts: readonly { readonly name: string; readonly from: number; readonly to: number }[];
   joints: Float32Array;
   inverseBind: Float32Array;
   height: number;

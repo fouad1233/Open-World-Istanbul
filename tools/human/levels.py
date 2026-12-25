@@ -123,8 +123,17 @@ def unwrap(x: np.ndarray, t: np.ndarray, size: int) -> tuple[np.ndarray, np.ndar
     return source.astype(np.int64), tri.astype(np.int64), uv
 
 
+def _joined(s: Piece) -> Piece:
+    """Joins vertices at one place. A hem that shrinks to nothing at a finished edge leaves such copies, and the simplifier would keep every one of them:
+    the collar of the jacket then ate the triangles of its shoulders."""
+    t = weld(s.x, np.zeros(len(s.x)))[s.t]
+    whole = (t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 2] != t[:, 0])
+    return Piece(t[whole], s.v, {k: a[whole] for k, a in s.f.items()})
+
+
 def make(name: str, s: Piece, counts: tuple[int, int, int], bake: int = 0, detail: np.ndarray | None = None) -> Part:
     """counts: triangles per level. bake: tile size in texels (0 = the piece keeps its own uv or none). detail: per vertex, > 1 keeps more triangles there."""
+    s = s if 'uv' in s.v else _joined(s)
     t, source, key = _split(s.t, s.f['slot'] * 16 + s.f['zone'])
     x = s.x[source]
     k = np.ones(len(x)) if detail is None else detail[source]

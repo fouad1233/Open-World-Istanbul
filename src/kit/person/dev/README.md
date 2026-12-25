@@ -11,11 +11,11 @@ flowchart LR
 
 | Query | Values |
 | --- | --- |
-| `set` | `street`, `tops`, `women`, `bottoms`, `hair`, `hats`, `faces`, `ages`; several with a comma |
+| `set` | `street`, `layers` (outer over inner clothes), `tops`, `women`, `bottoms`, `hair`, `hats`, `faces`, `ages`; several with a comma |
 | `pick` | numbers inside the set |
 | `turn` | degrees; several = one row each |
 | `lod` | 0, 1, 2 |
-| `pose` | `stand`, `canonical`, `bind`, `sit`, `arms`, `reach`, `run` |
+| `pose` | `stand`, `canonical`, `bind`, `sit`, `arms`, `reach`, `run`, or a moment of a clip: `idle@0.3`, `walk@0.25`, `sit-drive@0.3`, `pet.kneel@0.5` ... (`POSES` in `layering.ts`) |
 | `close` | portraits |
 | `light` | `day`, `evening`, `shade` |
 | `wet` | 0..1 |
