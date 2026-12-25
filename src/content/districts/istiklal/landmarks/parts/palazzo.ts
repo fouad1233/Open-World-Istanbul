@@ -165,9 +165,9 @@ export function palazzo(s: Site, o: PalazzoOptions): number {
     b.at({ x: main.x, y: ch, z: main.z, ry: main.ry }, () => {
       o.crown?.(b, main.length);
       if (b.lod === 2) return;
-      const top = o.mansard ?? o.tiles ?? 0;
-      for (const [x, z, pots] of [[main.length * 0.33, 4, 4], [-main.length * 0.28, 5.5, 3]] as const) b.at(x, top, z, () => chimney(b, { h: 1.7, pots }));
-      if (b.detail && !o.mansard && !o.tiles) b.at({ x: main.length * 0.1, z: 6, ry: 2.7 }, () => satelliteDish(b, { r: 0.5, pole: 0.9 }));
+      const top = o.mansard ?? o.tiles ?? 0, deep = sides[1]!.length - 1;
+      for (const [x, z, pots] of [[main.length * 0.33, 4, 4], [-main.length * 0.28, 5.5, 3]] as const) b.at(x, top, Math.min(z, deep), () => chimney(b, { h: 1.7, pots }));
+      if (b.detail && !o.mansard && !o.tiles) b.at({ x: main.length * 0.1, z: Math.min(6, deep), ry: 2.7 }, () => satelliteDish(b, { r: 0.5, pole: 0.9 }));
     });
   });
   sides.forEach((e, i) => b.at({ x: e.x, z: e.z, ry: e.ry }, () => {

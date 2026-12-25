@@ -183,6 +183,53 @@
    "y": 73.9
   },
   {
+   "id": "avrupa-pasaji",
+   "name": {
+    "tr": "Avrupa Pasajı",
+    "en": "Avrupa Passage"
+   },
+   "kind": "bazaar",
+   "file": "landmarks/avrupa-pasaji",
+   "at": [
+    41.034112,
+    28.977677
+   ],
+   "headingDeg": 55.6,
+   "height": 17,
+   "radius": 45.6,
+   "y": 72.65,
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.034084,
+        28.977694
+       ],
+       [
+        41.034134,
+        28.977648
+       ],
+       [
+        41.033899,
+        28.977214
+       ],
+       [
+        41.033863,
+        28.977246
+       ]
+      ]
+     },
+     "y": 72.6,
+     "blend": 2
+    }
+   ],
+   "about": {
+    "tr": "Eskiden gaz lambalarının ışığı aynalarda çoğalırmış, o yüzden herkes Aynalı Pasaj der. Heykeller yukarıdan alışverişinizi izler, pazarlığa karışmaz.",
+    "en": "Mirrors once multiplied the gaslight, so everybody calls it the Mirror Passage. The statues watch you shop and stay out of the haggling."
+   }
+  },
+  {
    "id": "misir-apartmani",
    "name": {
     "tr": "Mısır Apartmanı",
@@ -299,8 +346,8 @@
     28.97712
    ],
    "headingDeg": 288.7,
-   "height": 24,
-   "radius": 30.7,
+   "height": 23,
+   "radius": 30.8,
    "clear": {
     "osm": [
      "w112619334",
@@ -363,7 +410,8 @@
      "w224685444",
      "w224685375",
      "w224685436",
-     "w677719822"
+     "w677719822",
+     "w677719823"
     ]
    },
    "about": {
@@ -1685,6 +1733,202 @@
     6,
     12
    ]
+  },
+  {
+   "archetype": "local-man",
+   "activity": "sit-eat",
+   "at": [
+    41.034029,
+    28.978024
+   ],
+   "headingDeg": 157.9,
+   "hours": [
+    12,
+    24
+   ],
+   "chance": 0.9
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "sit-eat",
+   "at": [
+    41.034016,
+    28.978031
+   ],
+   "headingDeg": 337.9,
+   "hours": [
+    14,
+    24
+   ],
+   "chance": 0.9
+  },
+  {
+   "archetype": "tourist",
+   "activity": "sit-eat",
+   "at": [
+    41.034037,
+    28.977969
+   ],
+   "headingDeg": 157.9,
+   "hours": [
+    16,
+    24
+   ],
+   "chance": 0.9
+  },
+  {
+   "archetype": "tourist",
+   "activity": "sit-tea",
+   "at": [
+    41.034024,
+    28.977976
+   ],
+   "headingDeg": 337.9,
+   "hours": [
+    12,
+    24
+   ],
+   "chance": 0.9
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit-tea",
+   "at": [
+    41.034071,
+    28.978001
+   ],
+   "headingDeg": 157.9,
+   "hours": [
+    14,
+    24
+   ],
+   "chance": 0.9
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit-eat",
+   "at": [
+    41.034058,
+    28.978008
+   ],
+   "headingDeg": 337.9,
+   "hours": [
+    16,
+    24
+   ],
+   "chance": 0.9
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "sit-eat",
+   "at": [
+    41.034078,
+    28.977947
+   ],
+   "headingDeg": 157.9,
+   "hours": [
+    12,
+    24
+   ],
+   "chance": 0.9
+  },
+  {
+   "archetype": "office-worker",
+   "activity": "sit-eat",
+   "at": [
+    41.034065,
+    28.977954
+   ],
+   "headingDeg": 337.9,
+   "hours": [
+    14,
+    24
+   ],
+   "chance": 0.9
+  },
+  {
+   "archetype": "student",
+   "activity": "sit-tea",
+   "at": [
+    41.034112,
+    28.977979
+   ],
+   "headingDeg": 157.9,
+   "hours": [
+    16,
+    24
+   ],
+   "chance": 0.9
+  },
+  {
+   "archetype": "student",
+   "activity": "sit-eat",
+   "at": [
+    41.034099,
+    28.977986
+   ],
+   "headingDeg": 337.9,
+   "hours": [
+    12,
+    24
+   ],
+   "chance": 0.9
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "lean",
+   "at": [
+    41.034033,
+    28.977547
+   ],
+   "headingDeg": 325.6,
+   "hours": [
+    10,
+    20
+   ],
+   "chance": 0.85
+  },
+  {
+   "archetype": "tourist",
+   "activity": "phone",
+   "at": [
+    41.034013,
+    28.977478
+   ],
+   "headingDeg": 235.6,
+   "hours": [
+    10,
+    20
+   ],
+   "chance": 0.85
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "talk",
+   "at": [
+    41.033971,
+    28.977415
+   ],
+   "headingDeg": 55.6,
+   "hours": [
+    10,
+    20
+   ],
+   "chance": 0.85
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "talk",
+   "at": [
+    41.033976,
+    28.977423
+   ],
+   "headingDeg": 235.6,
+   "hours": [
+    10,
+    20
+   ],
+   "chance": 0.85
   }
  ],
  "vehicles": [

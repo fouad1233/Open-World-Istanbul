@@ -1,6 +1,7 @@
 import type { LandmarkBuilder } from '@contracts';
 import { courtGate, windowSet } from '@kit/church/index.ts';
-import { SURF, bays } from '@kit/church/shapes.ts';
+import { SURF, bays, use } from '@kit/church/shapes.ts';
+import { BRICK } from './parts/antuan-front.ts';
 import { drawProp } from '@kit/props/index.ts';
 
 /**
@@ -9,10 +10,10 @@ import { drawProp } from '@kit/props/index.ts';
  */
 export default {
   build(b) {
-    courtGate(b, { width: 38, h: 21, depth: 9, gate: 5.4 });
+    courtGate(b, { width: 38, h: 21, depth: 9, gate: 5.4, brick: BRICK });
     // The southern house reaches further back.
     b.at(-12.4, 0, 9.4, () => {
-      b.mat('brick', '#a8523c').box(13, 19.5, 10.4, { skip: 'b' }).mat('roof-felt').box(12.6, 0.1, 10, { y: 19.5 }).collideBox(13, 19.5, 10.4);
+      use(b, BRICK).box(13, 19.5, 10.4, { skip: 'b' }).mat('roof-felt').box(12.6, 0.1, 10, { y: 19.5 }).collideBox(13, 19.5, 10.4);
       if (b.lod < 2) for (const [ry, len] of [[-Math.PI / 2, 10.4], [Math.PI, 13]] as const) b.at({ x: ry === Math.PI ? 0 : 6.5, z: ry === Math.PI ? 5.2 : 0, ry }, (c) => {
         for (let f = 0; f < 4; f++) windowSet(c, { w: 1.2, h: 2.6, head: 'segmental', trim: SURF.pale, bars: [2, 2] }, bays(len, 3).map((x) => ({ x, y: 1.6 + f * 4.6 })));
       });
