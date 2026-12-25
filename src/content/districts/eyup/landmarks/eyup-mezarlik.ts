@@ -31,14 +31,14 @@ export default {
       const y = ground(x, z) - 0.35, h = 0.9 + b.random() * 0.8, turn = -1.4 + b.random() * 0.7, kind = b.random();
       // Stones and trunks start at y = 0 and are buried: nothing floats where the height table and the ground differ.
       b.at({ x, z, ry: turn }, () => {
-        b.mat('marble', kind < 0.5 ? '#d9d5c8' : '#b9b5a8').box(0.34, y + h, 0.12, { skip: 'b' });
+        b.mat('marble', kind < 0.5 ? '#d9d5c8' : '#b9b5a8').box(b.lod === 0 ? 0.42 : 0.8, y + h, 0.14, { skip: 'b' });
         if (b.lod === 0 && kind < 0.55) b.cylinder(0.13, 0.24, { top: 0.19, y: y + h, segments: 7 });
         if (b.lod === 0 && kind > 0.85) b.box(0.5, y + 0.35, 1.7, { z: 0.9, skip: 'b' });
       });
     }
     const trees = b.lod === 2 ? 40 : 80;
     for (let n = 0; n < trees; n++) {
-      const x = -38 + ((n * 0.381966 + 0.13) % 1) * 52, z = -84 + ((n * 0.5698402 + 0.4) % 1) * 168;
+      const x = -40 + b.random() * 54, z = -86 + b.random() * 172;
       const y = ground(x, z), h = 9 + (n % 5);
       b.mat('wood-dark').box(0.3, y + 0.4, 0.3, { x, z, skip: 'b' });
       b.mat('paint', n % 3 ? '#27402c' : '#31492f').cylinder(1.1 + (n % 4) * 0.15, h, { top: 0.05, x, y, z, segments: b.lod === 2 ? 4 : 7 });

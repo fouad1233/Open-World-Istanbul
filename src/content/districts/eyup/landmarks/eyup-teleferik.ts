@@ -17,11 +17,9 @@ function station(b: ModelBuilderApi, x: number, y: number, z: number): void {
   });
 }
 
-/** A straight steel member between two points, built from short level pieces so that it needs no rotation maths. */
+/** One span of steel rope between two points. */
 function rope(b: ModelBuilderApi, x: number, from: readonly [number, number, number], to: readonly [number, number, number]): void {
-  const n = b.lod === 2 ? 20 : 160;
-  const d = [(to[0] - from[0]) / n, (to[1] - from[1]) / n, (to[2] - from[2]) / n] as const;
-  for (let i = 0; i < n; i++) b.mat('iron-black').box(0.1, Math.abs(d[1]) + 0.08, Math.abs(d[2]) + 0.05, { x: x + from[0] + d[0] * (i + 0.5), y: from[1] + d[1] * i, z: from[2] + d[2] * (i + 0.5) });
+  b.mat('iron-black').tube([[x + from[0], from[1], from[2]], [x + to[0], to[1], to[2]]], 0.07, { segments: b.lod === 0 ? 6 : 3 });
 }
 
 export default {
