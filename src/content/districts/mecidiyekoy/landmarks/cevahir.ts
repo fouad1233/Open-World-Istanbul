@@ -21,17 +21,14 @@ function face(b: ModelBuilderApi, r: number, name: string): void {
 export default {
   build(b) {
     shoppingMall(b, { w: W, d: D, h: H, name: 'AVM', colors: ['#c9ae8c', '#8a4f38', '#b99d7c'] });
-    // The entrance: a tall glass bay in a stone frame with the clock over the doors.
-    b.mat('travertine').box(44, 34, 5, { z: -D / 2 - 1 });
-    b.mat('curtain-wall', '#6f93a6').box(36, 11, 0.4, { z: -D / 2 - 3.6 });
-    b.mat('glass-lit').box(30, 3.4, 0.2, { y: 0.4, z: -D / 2 - 3.9 });
-    b.at(0, 22.5, -D / 2 - 4.2, (c) => face(c, 9, 'front'));
-    b.sign('SAATİN ALTI', 18, 2, { y: 33.8, z: -D / 2 - 3.7, background: '#7a2e22', color: '#fff2d8', glow: 1 });
+    // The clock gable: a stone frame standing on the roof edge above the glass entrance hall, seen from the avenue.
+    b.mat('travertine').box(26, 24, 4, { y: H - 1, z: -D / 2 + 3 });
+    b.at(0, 34, -D / 2 + 0.4, (c) => face(c, 9, 'front'));
+    b.sign('SAATİN ALTI', 16, 1.8, { y: 44.2, z: -D / 2 + 0.9, background: '#7a2e22', color: '#fff2d8', glow: 1 });
     // The glass roof with its own clock, laid flat.
     b.mat('glass-dark').dome(30, { y: H, rise: 7, segments: 24 });
     b.at({ y: H + 6.9, rx: Math.PI / 2 }, (c) => face(c, 15, 'roof'));
-    b.collideBox(44, 34, 5, { z: -D / 2 - 1 });
-    b.light([0, 15, -D / 2 - 10], { color: '#ffe2b0', intensity: 200, range: 36, when: 'night' });
+    b.light([0, 30, -D / 2 - 8], { color: '#ffe2b0', intensity: 200, range: 36, when: 'night' });
     b.anchor('photo.1', [0, 0, -D / 2 - 36], Math.PI).anchor('door.main', [0, 0, -D / 2 - 5]);
   },
   live(ctx, site) {

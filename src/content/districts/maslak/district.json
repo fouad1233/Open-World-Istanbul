@@ -101,7 +101,20 @@
    "about": {
     "tr": "Büyükdere'nin kenarında yan yana iki kule; kat kat beyaz balkon şeritleri uzaktan bile seçilir.",
     "en": "Two towers side by side on Büyükdere, their white balcony bands visible from far away."
-   }
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.113295,
+       29.020648
+      ],
+      "radius": 75
+     },
+     "y": "average",
+     "blend": 20
+    }
+   ]
   },
   {
    "id": "spine-kule",

@@ -116,7 +116,20 @@
    "about": {
     "tr": "Levent'in en bilinen üç kulesi. Büyük olan 2000 yılında bittiğinde ülkenin en yüksek binasıydı.",
     "en": "The three best known towers of Levent. The tall one was the highest building in the country when it was finished in 2000."
-   }
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.083041,
+       29.011495
+      ],
+      "radius": 110
+     },
+     "y": "average",
+     "blend": 20
+    }
+   ]
   },
   {
    "id": "safir-kule",
@@ -172,7 +185,20 @@
    "about": {
     "tr": "Doksanlarda Levent'in siluetini başlatan ikiz kuleler; biri diğerinden birkaç kat uzundur.",
     "en": "The twin towers that began the Levent skyline in the nineties; one is a few floors taller than the other."
-   }
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.084957,
+       29.010272
+      ],
+      "radius": 70
+     },
+     "y": "average",
+     "blend": 20
+    }
+   ]
   },
   {
    "id": "kanyon",
@@ -204,7 +230,20 @@
    "about": {
     "tr": "Üstü açık çarşı: kıvrılan bir sokağın iki yanında kat kat teraslar ve ortada yumurta biçimli sinema salonu.",
     "en": "An open-air mall: terraces stacked on both sides of a winding street, with an egg-shaped cinema in the middle."
-   }
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.0782,
+       29.01095
+      ],
+      "radius": 125
+     },
+     "y": "average",
+     "blend": 20
+    }
+   ]
   }
  ],
  "places": [

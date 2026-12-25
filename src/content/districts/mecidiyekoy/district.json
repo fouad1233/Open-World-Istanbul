@@ -129,7 +129,20 @@
    "about": {
     "tr": "Eski Ali Sami Yen Stadı'nın yerinde yükselen üç kule; yaşlılar hâlâ 'stadın orası' der.",
     "en": "Three towers on the site of the old Ali Sami Yen stadium; older people still say 'by the stadium'."
-   }
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.065217,
+       28.999175
+      ],
+      "radius": 100
+     },
+     "y": "average",
+     "blend": 20
+    }
+   ]
   },
   {
    "id": "likor-fabrikasi",
@@ -155,7 +168,20 @@
    "about": {
     "tr": "1930'ların modern likör fabrikası restore edildi; arkasında yükselen cam kuleyle yan yana iki İstanbul.",
     "en": "The restored modernist liqueur factory of the 1930s with a glass tower behind it: two Istanbuls side by side."
-   }
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.0653,
+       29.0005
+      ],
+      "radius": 70
+     },
+     "y": "average",
+     "blend": 20
+    }
+   ]
   },
   {
    "id": "cevahir",
@@ -166,11 +192,11 @@
    "kind": "bazaar",
    "file": "landmarks/cevahir",
    "at": [
-    41.06305,
-    28.9927
+    41.06254,
+    28.9932
    ],
-   "headingDeg": 0,
-   "height": 34,
+   "headingDeg": 320,
+   "height": 47,
    "radius": 165,
    "clear": {
     "osm": [
@@ -180,7 +206,20 @@
    "about": {
     "tr": "Cam çatısındaki dev saatiyle bilinen alışveriş merkezi; 'saatin altında buluşalım' denince herkes anlar.",
     "en": "The mall known for the giant clock in its glass roof; 'meet under the clock' needs no explaining."
-   }
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.06254,
+       28.9932
+      ],
+      "radius": 140
+     },
+     "y": "average",
+     "blend": 20
+    }
+   ]
   },
   {
    "id": "metrobus-duragi",
