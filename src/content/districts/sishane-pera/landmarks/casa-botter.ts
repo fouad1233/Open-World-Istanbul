@@ -21,7 +21,7 @@ export default {
       b.mat('iron-black');
       for (const y of [5.5, 13.3]) for (let x = -5.4; x <= 5.4; x += 1.2) b.at({ x, y, z: z - 0.68, rx: Math.PI / 2 }, () => b.torus(0.42, 0.035, { segments: 12 }));
     }
-    b.at({ y: 4.1, z: z - 0.12, ry: Math.PI }, () => b.sign('CASA BOTTER', 5.4, 0.7, { color: '#f1d892', background: '#24302b', glow: 0.4 }));
+    b.at({ y: 4.1, z: z - 0.12 }, () => b.sign('CASA BOTTER', 5.4, 0.7, { color: '#f1d892', background: '#24302b', glow: 0.4 }));
     b.anchor('door.main', [0, 0, -16], 0);
   },
 } satisfies LandmarkBuilder;

@@ -11,7 +11,7 @@ export default {
     b.mat('glass', '#a9c6cf').box(4.4, 0.08, 6.4, { y: 3 });
     b.mat('steel').box(4.5, 0.14, 0.18, { y: 2.9, z: -3.2 });
     b.box(0.14, 4.25, 0.14, { x: 2.5, z: -3.2 });
-    b.at({ x: 2.5, y: 3.8, z: -3.3, ry: Math.PI }, () => b.sign('M', 0.9, 0.9, { color: '#ffffff', background: '#c0272d', glow: 0.8 }));
-    if (b.lod === 0) b.at({ y: 2.55, z: -3.32, ry: Math.PI }, () => b.sign('ŞİŞHANE', 3, 0.45, { color: '#ffffff', background: '#2b3137', glow: 0.5 }));
+    b.at({ x: 2.5, y: 3.8, z: -3.3 }, () => b.sign('M', 0.9, 0.9, { color: '#ffffff', background: '#c0272d', glow: 0.8 }));
+    if (b.lod === 0) b.at({ y: 2.55, z: -3.32 }, () => b.sign('ŞİŞHANE', 3, 0.45, { color: '#ffffff', background: '#2b3137', glow: 0.5 }));
   },
 } satisfies LandmarkBuilder;

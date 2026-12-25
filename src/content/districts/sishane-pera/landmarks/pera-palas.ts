@@ -12,7 +12,7 @@ export default {
     // Entrance canopy of iron and glass, and the name in gold.
     b.mat('iron-black').box(9, 0.2, 3, { y: 4.2, z: -13.4 });
     b.mat('glass', '#b9c9c4').box(8.6, 0.06, 2.8, { y: 4.42, z: -13.4 });
-    if (b.lod < 2) b.at({ y: 4.9, z: -14.95, ry: Math.PI }, () => b.sign('PERA PALAS', 7, 1.1, { color: '#f0d183', background: '#3a1f1c', glow: 0.6 }));
+    if (b.lod < 2) b.at({ y: 4.9, z: -14.95 }, () => b.sign('PERA PALAS', 7, 1.1, { color: '#f0d183', background: '#3a1f1c', glow: 0.6 }));
     if (b.lod === 0) for (const x of [-3.6, 3.6]) b.light([x, 3.6, -13.2], { color: '#ffcf8a', intensity: 60, range: 12, when: 'night' });
     b.anchor('door.main', [0, 0, -14], 0).anchor('photo.1', [-8, 0, -20], Math.PI);
   },

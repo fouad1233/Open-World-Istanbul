@@ -8,9 +8,9 @@ export default {
     if (b.lod === 2) return;
     for (const [x, text, color] of [[-6.4, 'PERA', '#9c2f2a'], [6.4, 'MÜZESİ', '#1f3d57']] as const) {
       b.mat('fabric', color).box(2.2, 9, 0.08, { x, y: 7, z: -11.2 });
-      b.at({ x, y: 13.6, z: -11.26, ry: Math.PI }, () => b.sign(text, 2, 0.8, { color: '#f4efe2', background: color, glow: 0.3 }));
+      b.at({ x, y: 13.6, z: -11.26 }, () => b.sign(text, 2, 0.8, { color: '#f4efe2', background: color, glow: 0.3 }));
     }
-    b.at({ y: 4.1, z: -11.2, ry: Math.PI }, () => b.sign('PERA MÜZESİ', 6, 0.7, { color: '#efe6d2', background: '#2a2a2c', glow: 0.4 }));
+    b.at({ y: 4.1, z: -11.2 }, () => b.sign('PERA MÜZESİ', 6, 0.7, { color: '#efe6d2', background: '#2a2a2c', glow: 0.4 }));
     b.anchor('door.main', [0, 0, -12], 0);
   },
 } satisfies LandmarkBuilder;

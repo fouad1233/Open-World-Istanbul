@@ -88,7 +88,12 @@
     "en": "Opened in 2014. The station sits between two horn-shaped pylons; when the doors open you have Süleymaniye on one side and the Galata Tower on the other."
    },
    "y": 0,
-   "floodlight": false
+   "floodlight": false,
+   "clear": {
+    "osm": [
+     "w949667020"
+    ]
+   }
   },
   {
    "id": "ataturk-koprusu",

@@ -9,9 +9,9 @@ export default {
     b.box(5, 0.9, 1.2, { y: 7.55 });
     b.mat('plaster', '#1c1a19').box(12.4, 4.6, 0.1, { z: 0.45 });
     for (const x of [-6.7, -2.1, 2.1, 6.7]) b.mat('limestone', '#dccdae').collideBox(0.7, 5.6, 1.1, { x });
-    b.at({ y: 6.4, z: -0.66, ry: Math.PI }, () => b.sign('TÜNEL', 6, 1.1, { color: '#f6e7c1', background: '#6d1f1c', glow: 0.7 }));
+    b.at({ y: 6.4, z: -0.66 }, () => b.sign('TÜNEL', 6, 1.1, { color: '#f6e7c1', background: '#6d1f1c', glow: 0.7 }));
     if (b.lod === 2) return;
-    b.at({ y: 8, z: -0.66, ry: Math.PI }, () => b.sign('1875', 2, 0.6, { color: '#3b2c22', background: '#dccdae' }));
+    b.at({ y: 8, z: -0.66 }, () => b.sign('1875', 2, 0.6, { color: '#3b2c22', background: '#dccdae' }));
     b.mat('iron-black');
     for (const x of [-4.2, 0, 4.2]) for (let i = -5; i <= 5; i++) b.box(0.05, 1.3, 0.05, { x: x + i * 0.26, y: 3.3, z: 0.39 });
     for (const x of [-6.7, -2.1, 2.1, 6.7]) {

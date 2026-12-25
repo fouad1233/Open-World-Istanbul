@@ -16,7 +16,7 @@ export default {
     b.mat('fabric', '#c8102e').box(2.4, 1.5, 0.05, { x: 1.25, y: top + 2.9, z: z + 1 });
     if (b.lod === 2) return;
     b.mat('iron-black').box(0.07, 0.5, 0.05, { y: top + 0.35, z: z - 0.7 }).box(0.36, 0.07, 0.05, { x: 0.15, y: top + 0.35, z: z - 0.7 });
-    b.at({ y: 4.1, z: z - 0.3, ry: Math.PI }, () => b.sign('BEYOĞLU BELEDİYESİ', 8, 0.6, { color: '#2b2a27', background: '#efe7d3' }));
+    b.at({ y: 4.1, z: z - 0.3 }, () => b.sign('BEYOĞLU BELEDİYESİ', 8, 0.6, { color: '#2b2a27', background: '#efe7d3' }));
     b.anchor('door.main', [0, 0, -9.5], 0);
   },
 } satisfies LandmarkBuilder;
