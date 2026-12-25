@@ -23,6 +23,11 @@ export const baseOf = (id: QuarterId): number => Math.floor(Math.min(...mine(id)
 
 /** Is a point inside the walking room of a street other than `own`? */
 export function inCorridor(x: number, z: number, own: Seg): boolean {
+  // the way up to a gate stays open: 14 m out of it
+  for (const [gx, gz, , ry, half] of GATES) {
+    const ox = -Math.sin(ry), oz = -Math.cos(ry), t = (x - gx) * ox + (z - gz) * oz;
+    if (t > -1 && t < 14 && Math.abs((x - gx) * oz - (z - gz) * ox) < half + 0.6) return true;
+  }
   return SEGMENTS.some((s) => {
     if (s === own) return false;
     const t = Math.max(0, Math.min(s.len, (x - s.x0) * s.ux + (z - s.z0) * s.uz));
@@ -39,7 +44,7 @@ function shopDepth(s: Seg, at: number, side: number): number {
   return 3.4;
 }
 
-const SHOWCASE = ['#ffd45e', '#ffe3b8', '#fff0dc', '#ffbe66', '#f2d2a4'];
+const SHOWCASE = ['#7a0f1c', '#ffe3b8', '#fff0dc', '#ffbe66', '#f2d2a4'];
 const BOARD = ['#7c1f1c', '#1d4d3a', '#1e3a62', '#5a3414'];
 const CLOTH = ['#a3262a', '#22457a', '#d9c7a0', '#2f6b4f', '#8b2e63', '#c4742a'];
 const SIGNS = [
