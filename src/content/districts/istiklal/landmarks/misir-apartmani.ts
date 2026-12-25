@@ -13,15 +13,15 @@ export default {
     onSite(b, (s) => {
       const upper = { h: 3.7, window: win, sill: 0.6, rail: 'belly' } as const;
       const y = palazzo(s, {
-        plan: [[10.34, -22.06], [-10.35, -22.12], [-10.36, 22.07], [10.36, 22.12]], fronts: [0, 3], backs: [1, 2], axes: 5, seed: 1910, cellar: 4, color, stone,
+        plan: [[10.34, -22.06], [-10.35, -22.12], [-10.36, 22.07], [10.36, 22.12]], fronts: [0, 3], backs: [1], axes: 5, seed: 1910, cellar: 4, color, stone,
         storeys: [
           { h: 5.3, shops: ['GALERİ NEHİR', '', 'LOKUMCU ŞAZİYE', 'PERA SAHAF'], rustic: true },
-          { ...upper, balcony: 'each', garlands: true }, { ...upper, balcony: [0, 2, 4], garlands: true }, { ...upper, balcony: [0, 2, 4] }, { ...upper, balcony: [2], garlands: true },
+          { ...upper, balcony: 'each' }, { ...upper, balcony: [0, 2, 4] }, { ...upper, balcony: [0, 4] }, { ...upper, balcony: [2] },
           { h: 3.4, window: { ...win, w: 1.1, h: 2, shape: 'round' }, sill: 0.65, balcony: 'long', rail: 'scroll' },
         ],
         bays: { axes: [1, 3], from: 1, floors: 4, shape: 'round', w: 3.3, depth: 1.1, window: { w: 0.9, h: 2.2, shape: 'segmental', bars: 'cross', trim: 'board', trimColor: stone, frame: '#3f4a45' } },
         order: { from: 1, to: 6 }, cornice: { h: 0.9, out: 0.9 },
-        crown: () => { attic(b, { w: 4.8, h: 3, color, stone, text: '1910', size: 0.55 }); for (const x of [8.2, -8.2]) b.at(x, 0, 0, () => attic(b, { w: 3.2, h: 2.3, color, stone })); },
+        crown: () => { attic(b, { w: 4.8, h: 3, color, stone }); for (const x of [8.2, -8.2]) b.at(x, 0, 0, () => attic(b, { w: 3.2, h: 2.3, color, stone })); },
       });
       // The glazed restaurant on the roof with its long view.
       b.at(0, y, 3, () => {
