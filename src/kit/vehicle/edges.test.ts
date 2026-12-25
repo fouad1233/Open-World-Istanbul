@@ -51,6 +51,13 @@ describe('panel gaps', () => {
 });
 
 describe('side windows', () => {
+  it('keep a top however much the door edge leans', () => {
+    for (const doorLean of [-0.1, -0.5, -0.9]) {
+      const p = panels(kit.coupeShape({ ...size, height: 1.32 }), { doors: [-0.75, 0.5], doorLean }), high = Math.max(...p.doorGlassLoop().map((q) => q[1]));
+      expect(width(p.doorGlassLoop().filter((q) => q[1] > high - 1e-6))).toBeGreaterThan(0.14);
+    }
+  });
+
   it('have no splinter of glass behind the last door', () => {
     let kept = 0;
     for (let end = 0.9; end < 1.6; end += 0.02) {

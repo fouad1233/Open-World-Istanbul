@@ -226,7 +226,9 @@ export class Panels {
     const u = g.uFoot(plan.doors[edge]!);
     if (edge === 0) return [[this.glassFrontU - 0.035, 0], [this.glassFrontU - 0.035, top]];
     if (edge < plan.doors.length - 1) return [[u, 0], [u, top]];
-    return [[Math.min(u, this.#sideEnd), 0], [Math.min(g.side(plan.doorLean + g.at(u, 0)[2], 9)[0], this.#sideEnd), top]];
+    // However much the edge leans, the window keeps a top: beyond its front edge the outline would cross itself.
+    const front = (edge > 1 ? g.uFoot(plan.doors[edge - 1]!) : this.glassFrontU) + 0.15;
+    return [[Math.min(u, this.#sideEnd), 0], [clamp(g.side(plan.doorLean + g.at(u, 0)[2], 9)[0], front, this.#sideEnd), top]];
   }
 
   /** Loop of door `i` on the glass, from the belt around the window frame; without `i` the whole opening. */
