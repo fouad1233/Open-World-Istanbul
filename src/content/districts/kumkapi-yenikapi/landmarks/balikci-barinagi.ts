@@ -2,13 +2,14 @@ import type { LandmarkBuilder, ModelBuilderApi } from '@contracts';
 
 /** A small wooden boat, bow to −Z, the water at y = 0. Far cheaper than the kit's walkable ones, so that a whole harbour fits. */
 function smallBoat(b: ModelBuilderApi, stripe: string, l: number): void {
-  const w = l * 0.16, plan = (k: number): [number, number][] => [[-w * k, (-l / 2) * k], [w * k, (-l / 2) * k], [w * k, l * 0.18], [0, (l / 2) * k], [-w * k, l * 0.18]];
-  b.at({ y: 0.15, rx: -Math.PI / 2 }, () => b.mat('paint', '#31302e').extrude(plan(0.92), 0.6));
-  b.at({ y: 0.65, rx: -Math.PI / 2 }, () => b.mat('paint', stripe).extrude(plan(1), 0.45));
+  const w = l * 0.16, side = w * Math.SQRT2;
+  b.mat('paint', stripe).box(w * 2, 1, l * 0.66, { y: -0.2, z: l * 0.1 });
+  b.at({ z: -l * 0.23, ry: Math.PI / 4 }, () => b.box(side, 1, side, { y: -0.2 }));   // the pointed bow
+  b.mat('paint', '#31302e').box(w * 2.1, 0.12, l * 0.67, { y: 0.66, z: l * 0.1 });
   if (b.lod === 2) return;
-  b.mat('paint', '#e9e4d6').box(w * 1.3, 1.2, l * 0.22, { y: 0.55, z: l * 0.22 });
-  b.mat('paint', stripe).box(w * 1.45, 0.12, l * 0.26, { y: 1.75, z: l * 0.22 });
-  if (b.detail) b.mat('iron-black').cylinder(0.04, 2, { y: 0.55, z: -l * 0.1, segments: 6 });
+  b.mat('paint', '#e9e4d6').box(w * 1.3, 1.2, l * 0.22, { y: 0.7, z: l * 0.22 });
+  b.mat('paint', stripe).box(w * 1.45, 0.12, l * 0.26, { y: 1.9, z: l * 0.22 });
+  if (b.detail) b.mat('iron-black').cylinder(0.04, 2, { y: 0.7, z: -l * 0.1, segments: 6 });
 }
 
 /**
