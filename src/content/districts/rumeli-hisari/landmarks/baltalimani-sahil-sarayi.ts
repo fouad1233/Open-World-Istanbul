@@ -13,7 +13,7 @@ export default {
       { h: 4.6, window: { kind: 'segment' as const, w: 1.3, h: 2.4 }, sill: 0.9, course: 0.5 },
       { h: 4.8, window: { kind: 'pediment' as const, w: 1.3, h: 2.7 }, sill: 0.8, course: 0.8 },
     ];
-    const wing = { w: 17, d: 15, stone: WHITE, crown: 'eaves' as const, storeys, back: { bays: 5, plain: true } };
+    const wing = { w: 17, d: 15, stone: WHITE, crown: 'plain' as const, storeys, back: { bays: 5, plain: true } };
     b.mirrorX(() => b.at({ x: 19.5 }, () => palaceBlock(b, { ...wing, front: { bays: 5 } })));
     b.at({ z: -1.2 }, () => palaceBlock(b, { ...wing, w: 22, d: 17.4, crown: 'balustrade', front: { bays: 7 }, left: { bays: 5 }, right: { bays: 5 } }));
     b.at({ y: 9.4 }, () => {
