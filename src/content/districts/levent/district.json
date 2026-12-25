@@ -1,0 +1,740 @@
+{
+ "id": "levent",
+ "name": {
+  "tr": "Levent",
+  "en": "Levent"
+ },
+ "municipality": "Beşiktaş",
+ "side": "europe",
+ "neighbourhoods": [
+  "Beşiktaş/Konaklar Mahallesi",
+  "Beşiktaş/Levent Mahallesi",
+  "Beşiktaş/Nisbetiye Mahallesi"
+ ],
+ "center": [
+  41.0785,
+  29.011
+ ],
+ "about": {
+  "tr": "Büyükdere Caddesi boyunca cam kuleler, öğle arasında kaldırıma taşan plaza çalışanları; iki sokak arkada bahçeli eski Levent evleri.",
+  "en": "Glass towers along Büyükdere Avenue, office crowds spilling out at lunch, and two streets behind them the garden houses of old Levent."
+ },
+ "style": {
+  "facades": {
+   "villa": 5,
+   "apartment": 3,
+   "office": 2,
+   "glass-tower": 1
+  },
+  "palette": [
+   "#e9e4d8",
+   "#d9cdb4",
+   "#f0ebe1",
+   "#c9b7a0",
+   "#b9c4c4",
+   "#e3d3bd"
+  ],
+  "roofs": {
+   "hipped": 5,
+   "flat": 4
+  },
+  "floors": {
+   "min": 2,
+   "max": 8,
+   "typical": 3
+  },
+  "shopfronts": 0.3,
+  "streets": "asphalt",
+  "wear": 0.12,
+  "greenery": 0.65
+ },
+ "life": {
+  "pedestrians": 1.4,
+  "traffic": 1.5,
+  "parkedCars": 0.9,
+  "people": {
+   "office-worker": 6,
+   "businessman": 3,
+   "local-woman": 1,
+   "student": 1,
+   "jogger": 1
+  },
+  "vehicles": {
+   "taxi": 3,
+   "atmaca-sedan": 2,
+   "bavyera-5": 2,
+   "merkur-s": 1,
+   "kompakt-suv": 2,
+   "scooter-courier": 2
+  },
+  "animals": {
+   "cats": 10,
+   "dogs": 3,
+   "pigeons": 6
+  }
+ },
+ "landmarks": [
+  {
+   "id": "is-kuleleri",
+   "name": {
+    "tr": "İş Kuleleri",
+    "en": "İş Towers"
+   },
+   "kind": "skyscraper",
+   "file": "landmarks/is-kuleleri",
+   "at": [
+    41.083041,
+    29.011495
+   ],
+   "headingDeg": 0,
+   "height": 181,
+   "radius": 175,
+   "clear": {
+    "osm": [
+     "w156828999",
+     "w829881961",
+     "w829881962",
+     "w829881963",
+     "w829881964",
+     "w829881965",
+     "w829881966",
+     "w829881967",
+     "w829881968",
+     "w829881969",
+     "w829881970",
+     "w829881971",
+     "w829881972",
+     "w829881973",
+     "w829881974",
+     "w829881975",
+     "w829881976",
+     "w829881977",
+     "w829881978",
+     "w829881979"
+    ]
+   },
+   "about": {
+    "tr": "Levent'in en bilinen üç kulesi. Büyük olan 2000 yılında bittiğinde ülkenin en yüksek binasıydı.",
+    "en": "The three best known towers of Levent. The tall one was the highest building in the country when it was finished in 2000."
+   }
+  },
+  {
+   "id": "safir-kule",
+   "name": {
+    "tr": "Safir Kule",
+    "en": "Sapphire Tower"
+   },
+   "kind": "skyscraper",
+   "file": "landmarks/safir-kule",
+   "at": [
+    41.084953,
+    29.005812
+   ],
+   "headingDeg": 0,
+   "height": 261,
+   "radius": 45,
+   "clear": {
+    "osm": [
+     "w673790538"
+    ]
+   },
+   "about": {
+    "tr": "Çatısı 238 metrede; en tepedeki seyir terasından iki köprü birden görünür.",
+    "en": "The roof is at 238 metres; from the viewing deck on top you can see both bridges at once."
+   }
+  },
+  {
+   "id": "sabanci-center",
+   "name": {
+    "tr": "Sabancı İkiz Kuleleri",
+    "en": "Sabancı Center"
+   },
+   "kind": "skyscraper",
+   "file": "landmarks/sabanci-center",
+   "at": [
+    41.084957,
+    29.010272
+   ],
+   "headingDeg": 0,
+   "height": 158,
+   "radius": 75,
+   "clear": {
+    "osm": [
+     "w906490071",
+     "w906490072",
+     "w906490073",
+     "w906490074",
+     "w906490075",
+     "w906490076",
+     "w906490077"
+    ]
+   },
+   "about": {
+    "tr": "Doksanlarda Levent'in siluetini başlatan ikiz kuleler; biri diğerinden birkaç kat uzundur.",
+    "en": "The twin towers that began the Levent skyline in the nineties; one is a few floors taller than the other."
+   }
+  },
+  {
+   "id": "kanyon",
+   "name": {
+    "tr": "Kanyon",
+    "en": "Kanyon"
+   },
+   "kind": "other",
+   "file": "landmarks/kanyon",
+   "at": [
+    41.0782,
+    29.01095
+   ],
+   "headingDeg": 0,
+   "height": 69,
+   "radius": 150,
+   "clear": {
+    "osm": [
+     "w905812920",
+     "w905812921",
+     "w905812922",
+     "w905812923",
+     "w905812924",
+     "w905807723",
+     "w905807724",
+     "w905812927"
+    ]
+   },
+   "about": {
+    "tr": "Üstü açık çarşı: kıvrılan bir sokağın iki yanında kat kat teraslar ve ortada yumurta biçimli sinema salonu.",
+    "en": "An open-air mall: terraces stacked on both sides of a winding street, with an egg-shaped cinema in the middle."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "kanyon-girisi",
+   "name": {
+    "tr": "Kanyon Girişi",
+    "en": "Kanyon Entrance"
+   },
+   "type": "square",
+   "at": [
+    41.078236,
+    29.01226
+   ]
+  },
+  {
+   "id": "levent-kahvecisi",
+   "name": {
+    "tr": "Plaza Kahvecisi",
+    "en": "Plaza Coffee"
+   },
+   "type": "cafe",
+   "at": [
+    41.07896,
+    29.011088
+   ],
+   "shop": "coffee-house",
+   "headingDeg": 90
+  },
+  {
+   "id": "oglen-borekcisi",
+   "name": {
+    "tr": "Öğle Börekçisi",
+    "en": "Lunch Börek House"
+   },
+   "type": "food",
+   "at": [
+    41.0776,
+    29.0118
+   ],
+   "shop": "borek-shop",
+   "headingDeg": 90
+  },
+  {
+   "id": "is-meydani",
+   "name": {
+    "tr": "İş Kuleleri Meydanı",
+    "en": "İş Towers Square"
+   },
+   "type": "square",
+   "at": [
+    41.08255,
+    29.01205
+   ]
+  },
+  {
+   "id": "safir-seyir",
+   "name": {
+    "tr": "Seyir Terası",
+    "en": "Viewing Deck"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.08495,
+    29.00625
+   ]
+  },
+  {
+   "id": "levent-carsi",
+   "name": {
+    "tr": "Levent Çarşı",
+    "en": "Levent Market"
+   },
+   "type": "square",
+   "at": [
+    41.08,
+    29.018
+   ]
+  },
+  {
+   "id": "levent-cicekci",
+   "name": {
+    "tr": "Levent Çiçekçisi",
+    "en": "Levent Florist"
+   },
+   "type": "shop",
+   "at": [
+    41.079158,
+    29.011707
+   ],
+   "shop": "florist",
+   "headingDeg": 270
+  },
+  {
+   "id": "levent-simit",
+   "name": {
+    "tr": "Simit Arabası",
+    "en": "Simit Cart"
+   },
+   "type": "food",
+   "at": [
+    41.078996,
+    29.011779
+   ],
+   "shop": "simit-cart",
+   "headingDeg": 90
+  },
+  {
+   "id": "barbaros-camii",
+   "name": {
+    "tr": "Barbaros Hayrettin Paşa Camii",
+    "en": "Barbaros Hayrettin Pasha Mosque"
+   },
+   "type": "monument",
+   "at": [
+    41.078818,
+    29.014469
+   ]
+  },
+  {
+   "id": "zeki-muren",
+   "name": {
+    "tr": "Levent Parkı",
+    "en": "Levent Park"
+   },
+   "type": "park",
+   "at": [
+    41.083,
+    29.0185
+   ]
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-plaza",
+   "at": [
+    41.07905,
+    29.011731
+   ],
+   "headingDeg": 90,
+   "row": {
+    "count": 3,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.079122,
+    29.011767
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "flower-bed",
+   "at": [
+    41.078924,
+    29.011684
+   ],
+   "headingDeg": 90,
+   "row": {
+    "count": 2,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "bollard-steel",
+   "at": [
+    41.079086,
+    29.011803
+   ],
+   "headingDeg": 90,
+   "row": {
+    "count": 8,
+    "spacing": 2
+   }
+  },
+  {
+   "prop": "bus-stop",
+   "at": [
+    41.0789,
+    29.01223
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "cafe-set-umbrella",
+   "at": [
+    41.078924,
+    29.011207
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "stall-flowers",
+   "at": [
+    41.079194,
+    29.011707
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "flower-bucket",
+   "at": [
+    41.07914,
+    29.011719
+   ],
+   "headingDeg": 270,
+   "row": {
+    "count": 3,
+    "spacing": 0.7
+   }
+  },
+  {
+   "prop": "billboard-mast",
+   "at": [
+    41.0772,
+    29.01305
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "flag-pole",
+   "at": [
+    41.0825,
+    29.0121
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 5,
+    "spacing": 2.5
+   }
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.083,
+    29.0184
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 3,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "tree-grate",
+   "at": [
+    41.07923,
+    29.011779
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 4,
+    "spacing": 7
+   }
+  }
+ ],
+ "people": [
+  {
+   "archetype": "office-worker",
+   "activity": "phone",
+   "at": [
+    41.079032,
+    29.011719
+   ],
+   "headingDeg": 270,
+   "chance": 0.8,
+   "hours": [
+    8,
+    20
+   ]
+  },
+  {
+   "archetype": "office-worker",
+   "activity": "talk",
+   "at": [
+    41.079014,
+    29.011743
+   ],
+   "headingDeg": 90,
+   "chance": 0.95,
+   "hours": [
+    12,
+    14
+   ]
+  },
+  {
+   "archetype": "businessman",
+   "activity": "talk",
+   "at": [
+    41.079014,
+    29.011755
+   ],
+   "headingDeg": 270,
+   "chance": 0.95,
+   "hours": [
+    12,
+    14
+   ]
+  },
+  {
+   "archetype": "office-worker",
+   "activity": "sit-eat",
+   "at": [
+    41.07905,
+    29.011731
+   ],
+   "headingDeg": 90,
+   "chance": 0.8,
+   "hours": [
+    12,
+    14
+   ]
+  },
+  {
+   "archetype": "waiter",
+   "activity": "idle",
+   "at": [
+    41.078942,
+    29.011183
+   ],
+   "headingDeg": 0,
+   "chance": 0.8,
+   "hours": [
+    9,
+    23
+   ]
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "sit-tea",
+   "at": [
+    41.078915,
+    29.011207
+   ],
+   "headingDeg": 180,
+   "chance": 0.8,
+   "hours": [
+    10,
+    20
+   ]
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.078996,
+    29.011791
+   ],
+   "headingDeg": 90,
+   "chance": 0.95,
+   "hours": [
+    7,
+    19
+   ]
+  },
+  {
+   "archetype": "businessman",
+   "activity": "phone",
+   "at": [
+    41.08262,
+    29.012
+   ],
+   "headingDeg": 180,
+   "chance": 0.8,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "jogger",
+   "activity": "idle",
+   "at": [
+    41.083,
+    29.0186
+   ],
+   "headingDeg": 90,
+   "chance": 0.8,
+   "hours": [
+    7,
+    10
+   ]
+  },
+  {
+   "archetype": "police",
+   "activity": "idle",
+   "at": [
+    41.078924,
+    29.011827
+   ],
+   "headingDeg": 90,
+   "chance": 0.8
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.078978,
+    29.011886
+   ],
+   "headingDeg": 335,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.079032,
+    29.011922
+   ],
+   "headingDeg": 335,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "scooter-courier",
+   "at": [
+    41.079068,
+    29.011803
+   ],
+   "headingDeg": 90,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "vip-van",
+   "at": [
+    41.079158,
+    29.011898
+   ],
+   "headingDeg": 335,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "city-bus",
+   "at": [
+    41.07883,
+    29.01238
+   ],
+   "headingDeg": 335,
+   "chance": 0.5
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.078906,
+    29.011695
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Öğle arasında herkes telefona bakarken saksının dibine bakan olmaz.",
+    "en": "At lunch break everybody looks at a phone, nobody at the flower box."
+   }
+  },
+  {
+   "at": [
+    41.08262,
+    29.01225
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Bayrakların altında, rüzgârın topladığı yerde.",
+    "en": "Under the flags, where the wind gathers things."
+   }
+  },
+  {
+   "at": [
+    41.083,
+    29.0183
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Parkta bankın arkası, plazadan kaçanların köşesi.",
+    "en": "Behind a park bench, the corner of those who escape the office."
+   }
+  }
+ ],
+ "buildings": {
+  "w587036061": {
+   "floors": 18,
+   "facade": "glass-tower",
+   "roof": "flat"
+  },
+  "w587036062": {
+   "floors": 17,
+   "facade": "glass-tower",
+   "roof": "flat"
+  },
+  "w587036063": {
+   "floors": 24,
+   "facade": "apartment",
+   "roof": "flat",
+   "color": "#e8e2d6"
+  },
+  "w905762567": {
+   "floors": 24,
+   "facade": "apartment",
+   "roof": "flat",
+   "color": "#e8e2d6"
+  },
+  "w1467663786": {
+   "floors": 30,
+   "facade": "glass-tower",
+   "roof": "flat"
+  },
+  "w1382836093": {
+   "floors": 30,
+   "facade": "glass-tower",
+   "roof": "flat"
+  },
+  "w1467663782": {
+   "floors": 30,
+   "facade": "glass-tower",
+   "roof": "flat"
+  },
+  "w1467663791": {
+   "floors": 30,
+   "facade": "glass-tower",
+   "roof": "flat"
+  },
+  "w655903057": {
+   "floors": 25,
+   "facade": "office",
+   "roof": "flat",
+   "color": "#c9c4b8"
+  }
+ }
+}
