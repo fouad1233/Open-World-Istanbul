@@ -7,8 +7,9 @@ import { Person } from './body/person.ts';
 import { Puppet } from './dev/city.ts';
 import { draw } from './life/cast.ts';
 import { at, isMatchDay, peopleIn, share, thinning, type PlaceInfo } from './life/density.ts';
-import { CELL, COUNT, COUNTS, isRoad, kindOf } from './nav/cells.ts';
+import { CELL, COUNT, COUNTS, isRoad, kindOf, roomOf } from './nav/cells.ts';
 import { FootMap } from './nav/foot-map.ts';
+import { ledgeNear } from './nav/ledge.ts';
 import { paintFootGrid } from './nav/paint.ts';
 import { PathFinder } from './nav/path.ts';
 import { LineBook } from './talk/line-book.ts';
@@ -51,6 +52,37 @@ describe('ground', () => {
     expect(cells.waterside.length).toBeGreaterThan(100);
     expect(cells.squares[(1 * 8 + 1) * COUNTS + COUNT.water]).toBeGreaterThan(30);
     expect(paintFootGrid(sea, [{ ...way, use: 'none' }]).cells.every((v) => v === 0)).toBe(true);
+  });
+});
+
+describe('landmarks on the ground', () => {
+  // 20 x 20 m in the houses north of the street: a court with a wall around it, a gate to the pavement at x = 210.
+  const cells = Uint8Array.from({ length: 400 }, (_, i) => {
+    const x = i % 20, z = Math.floor(i / 20);
+    return (x === 0 || z === 0 || x === 19 || z === 19) && !(z === 19 && Math.abs(x - 10) < 2) ? 1 : 2;
+  });
+  const patches = new Map([['court', { x: 200, z: 28, columns: 20, rows: 20, cells }]]);
+
+  it('opens courts, closes walls, narrows the room beside them and forgets again', () => {
+    const map = mapOf(street), before = map.cell(203, 48);
+    map.floors = { patches, height: () => -Infinity, blocked: () => false };
+    map.relay(200, 28, 220, 48);
+    expect(kindOf(map.cell(210, 35))).toBe(CELL.plaza);
+    expect(map.free(200, 35)).toBe(false);
+    expect(roomOf(map.cell(202, 35))).toBeLessThan(roomOf(map.cell(210, 35)));
+    expect(new PathFinder(map).find(180, 48.5, 210, 33, 6)).not.toBeNull();
+    patches.clear();
+    map.relay(200, 28, 220, 48);
+    expect(map.free(210, 35)).toBe(false);
+    expect(map.cell(203, 48)).toBe(before);
+  });
+
+  it('finds a step to sit on, looking down', () => {
+    const stairs = (_: number, z: number): number => 0.16 * Math.max(0, Math.min(10, Math.floor(z / 0.32))), seat = ledgeNear(stairs, 0, 2, 0)!;
+    expect(seat.top - seat.foot).toBeGreaterThan(0.24);
+    // Down is north, yaw 0.
+    expect(Math.cos(seat.yaw)).toBeGreaterThan(0.7);
+    expect(ledgeNear(() => 3, 0, 0, 0)).toBeNull();
   });
 });
 

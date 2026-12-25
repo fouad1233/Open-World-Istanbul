@@ -127,7 +127,14 @@ export class City implements Street {
   }
 
   ground(x: number, z: number, from: number): number {
-    return this.#ctx.services.get('world').surfaceHeight(x, z, from);
+    // On a landmark there is one floor for people, however deep the terrain lies below it.
+    return Math.max(this.#ctx.services.get('world').surfaceHeight(x, z, from), this.map.floors?.height(x, z) ?? -Infinity);
+  }
+
+  /** Where the feet of somebody are who comes into the world here: over water on the deck, elsewhere on the ground below a bridge. */
+  stand(x: number, z: number): number {
+    const world = this.#ctx.services.get('world');
+    return this.ground(x, z, world.isWater(x, z) ? Infinity : world.groundHeight(x, z) + 1.5);
   }
 
   near(x: number, z: number, radius: number, visit: (p: Person) => void): void {

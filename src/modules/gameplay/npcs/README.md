@@ -6,6 +6,7 @@ Bodies and movements come from `characters`, seats and stops from `spots` and th
 ```mermaid
 flowchart TB
   T[map tile] -->|worker: jobs/grid.ts| G[(nav/foot-map.ts<br/>what every square metre is on foot)]
+  FL[(service floors:<br/>stairs, courts, walls of landmarks)] --> G
   R[road graph, traffic lights] --> N[nav/<br/>which street next, A* over the metres]
   G --> N
   G --> P[life/population.ts<br/>how full, who comes, who leaves]

@@ -1,6 +1,7 @@
 import type {
   DistrictManifest, FarData, GameContext, GroundDef, LatLon, PoiRecord, Point3, SurfaceType, TileData, TileKey, TileLayer, TileLevel, Unsubscribe, WorldIndex, WorldPack, WorldService,
 } from '@contracts';
+import type { FloorSource } from '@contracts/ext/world.ts';
 import { GeoFrame, parseTileKey } from '@core';
 import { averageOf } from './average-source.ts';
 import { DistrictMap } from './district-map.ts';
@@ -42,6 +43,7 @@ export class WorldMap implements WorldService {
   readonly #ground: GroundQueries;
   readonly #districts: DistrictMap;
   readonly #watch: NeighbourhoodWatch;
+  readonly #floors: FloorSource[] = [];
   #clock = 0;
   #plannedX = Infinity;
   #plannedZ = Infinity;
@@ -123,8 +125,18 @@ export class WorldMap implements WorldService {
     return this.#ground.groundHeight(x, z);
   }
 
+  addFloor(source: FloorSource): Unsubscribe {
+    this.#floors.push(source);
+    return () => void this.#floors.splice(this.#floors.indexOf(source), 1);
+  }
+
   surfaceHeight(x: number, z: number, yMax = Infinity): number {
-    return this.#ground.surfaceHeight(x, z, yMax);
+    let y = this.#ground.surfaceHeight(x, z, yMax);
+    for (let i = 0; i < this.#floors.length; i++) {
+      const f = this.#floors[i]!.height(x, z);
+      if (f > y && f <= yMax) y = f;
+    }
+    return y;
   }
 
   groundNormal(x: number, z: number, out: Point3 = { x: 0, y: 1, z: 0 }): Point3 {
@@ -144,6 +156,7 @@ export class WorldMap implements WorldService {
   }
 
   isInsideBuilding(x: number, z: number): boolean {
+    for (let i = 0; i < this.#floors.length; i++) if (this.#floors[i]!.blocked(x, z)) return true;
     return this.#ground.isInsideBuilding(x, z);
   }
 

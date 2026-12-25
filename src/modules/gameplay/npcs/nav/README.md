@@ -3,6 +3,8 @@
 ```mermaid
 flowchart LR
   T[tile, bridges] --> P[paint.ts<br/>ground, decks, zebras, walls, edges] --> C[(cells.ts<br/>kind, room, clutter in one byte)] --> F[foot-map.ts<br/>all sheets, snap, line of sight]
+  L[(floors: courts, stairs<br/>and walls of landmarks)] -->|laid over the sheets| F
+  L --> S[ledge.ts<br/>a step to sit on]
   F --> A[path.ts<br/>A*, corners, kerbs]
   G[road graph] --> R[routes.ts<br/>the next street, the pavement there] --> A
 ```

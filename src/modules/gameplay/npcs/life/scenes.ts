@@ -211,7 +211,7 @@ export class Scenes {
       own: (f) => void r.offs.push(f),
       put: (who, x, z, yaw, activity, hold) => {
         if (!city.map.free(x, z)) return null;
-        const y = world.surfaceHeight(x, z, world.isWater(x, z) ? Infinity : world.groundHeight(x, z) + 1.5), position: Vec3 = [x, y, z], p = this.#crowd.add(this.#cast.kin(who), position, yaw, Math.floor(rng.next() * 2 ** 31), { tags: ['scene', ...(who === 'child' && activity === '' ? ['kid'] : [])] });
+        const position: Vec3 = [x, city.stand(x, z), z], p = this.#crowd.add(this.#cast.kin(who), position, yaw, Math.floor(rng.next() * 2 ** 31), { tags: ['scene', ...(who === 'child' && activity === '' ? ['kid'] : [])] });
         p.persistent = true;
         if (activity) start(p, city, new Station(activity, { position, yaw }, rng.next()));
         if (hold !== undefined) {

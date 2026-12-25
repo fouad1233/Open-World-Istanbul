@@ -81,6 +81,22 @@ export class Crowd implements NpcService, Voice {
     if (!this.#gone.includes(p)) this.#gone.push(p);
   }
 
+  /** The ground under these people changed: up onto the new floor, out of the new walls. */
+  settle(inside: (x: number, z: number) => boolean): void {
+    const { map } = this.street;
+    for (const p of this.list) {
+      const { position: o } = p;
+      if (p.flying || p.fixed || !inside(o.x, o.z)) continue;
+      const free = map.free(o.x, o.z) ? o : map.snap(o.x, o.z);
+      if (!free) this.vanish(p);
+      else {
+        o.x = free.x;
+        o.z = free.z;
+        o.y = this.street.ground(o.x, o.z, o.y + 1.2);
+      }
+    }
+  }
+
   panic(center: Point3, radius: number, cause?: EntityRef): void {
     const at: Vec3 = [center.x, center.y, center.z], about = cause?.kind === 'vehicle' ? 'panic' : cause?.kind === 'player' ? 'weapon' : 'panic';
     for (const p of this.list) {

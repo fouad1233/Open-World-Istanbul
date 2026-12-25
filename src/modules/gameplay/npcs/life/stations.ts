@@ -1,6 +1,8 @@
 import type { GameContext, NpcSpot, Point3, Vec3 } from '@contracts';
 import { hash2, hash32, headingToYaw } from '@core';
 import type { Person } from '../body/person.ts';
+import { activityOf } from '../mind/activities.ts';
+import { ledgeNear } from '../nav/ledge.ts';
 import type { City } from './city.ts';
 import type { Crowd } from './crowd.ts';
 import type { Population } from './population.ts';
@@ -46,10 +48,28 @@ export class Stations {
         post.person = null;
       } else if (wanted && d < NEAR && budget > 0 && this.#city.map.sheet(post.x, post.z)) {
         budget--;
-        const ground = world.surfaceHeight(post.x, post.z), position: Vec3 = [post.x, ground + (spot.y ?? 0), post.z], yaw = headingToYaw(spot.headingDeg);
-        // On chairs, decks and steps the author has the last word, on the pavement the map.
+        const { position, yaw } = this.#place(post, spot);
         post.person = this.#crowd.spawn({ archetype: spot.archetype, position, yaw, activity: spot.activity, persistent: true, tags: ['station'] });
       }
+    }
+  }
+
+  /** On chairs, decks and steps the author has the last word, on the pavement the map. */
+  #place({ x, z }: Post, spot: NpcSpot): { position: Vec3; yaw: number } {
+    const world = this.#ctx.services.get('world'), { floors } = this.#city.map, yaw = headingToYaw(spot.headingDeg), floor = floors?.height(x, z) ?? -Infinity;
+    if (spot.y !== undefined) return { position: [x, Math.max(floor > -Infinity ? world.groundHeight(x, z) + spot.y : world.surfaceHeight(x, z) + spot.y, floor), z], yaw };
+    const seat = activityOf(spot.activity).seat, near = seat && floors ? ledgeNear((px, pz) => (floors.blocked(px, pz) ? NaN : world.surfaceHeight(px, pz)), x, z, yaw) : null;
+    // A step is rarely as high as a chair: half of the difference goes to the feet, half to the seat.
+    if (near) return { position: [near.x, (near.top - seat! + near.foot) / 2, near.z], yaw: near.yaw };
+    return { position: [x, world.surfaceHeight(x, z), z], yaw };
+  }
+
+  /** The ground in this rectangle changed: everybody takes the place again. */
+  replace(inside: (x: number, z: number) => boolean): void {
+    for (const post of this.#posts) if (post.person && inside(post.x, post.z)) {
+      this.#crowd.vanish(post.person);
+      post.person = null;
+      this.#wait = 0;
     }
   }
 

@@ -168,10 +168,10 @@ export class Population {
     }
     for (let k = 0; k < 6 && !at; k++) {
       const x = b.x + rng.range(-32, 32), z = b.z + rng.range(-32, 32), c = city.map.cell(x, z) & 7;
-      if (c === CELL.pave || c === CELL.plaza || c === CELL.edge || (c === CELL.green && b.pave + b.plaza < 60)) at = { x, z };
+      if (c === CELL.pave || c === CELL.plaza || c === CELL.edge || (c === CELL.green && b.pave + b.plaza < 60)) at = city.map.free(x, z) ? { x, z } : null;
     }
     if (!at) return;
-    const y = this.#world.surfaceHeight(at.x, at.z, this.#deck(at.x, at.z));
+    const y = city.stand(at.x, at.z);
     if (!out && !(fresh ? Math.hypot(at.x - focus.x, at.z - focus.z) > 2.5 : Math.hypot(at.x - focus.x, at.z - focus.z) > NEAR && this.hidden(at.x, y, at.z))) return;
     const day = this.#ctx.services.tryGet('environment')?.day ?? 0, group = draw(rng, b, m, this.#world.districtAt(b.x, b.z)?.life.people ?? {}, isMatchDay(day, m.weekday, m.month));
     // One pair of officers in sight is enough.
@@ -180,15 +180,10 @@ export class Population {
     b.have += group.who.length;
   }
 
-  /** Over water people stand on the deck, elsewhere on the ground below a bridge. */
-  #deck(x: number, z: number): number {
-    return this.#world.isWater(x, z) ? Infinity : this.#world.groundHeight(x, z) + 1.5;
-  }
-
   group(who: readonly string[], kind: string, x: number, y: number, z: number, yaw: number, tags: readonly string[] = []): Person[] {
     const salt = Math.floor(this.#rng.next() * 1e6), people = who.map((id, i) => {
       const at = i === 0 ? { x, z } : this.#city.map.snap(x + Math.cos(i * 2.4) * 0.9, z + Math.sin(i * 2.4) * 0.9, 2) ?? { x, z };
-      return this.#crowd.add(this.#cast.kin(id), [at.x, i ? this.#world.surfaceHeight(at.x, at.z, y + 1.2) : y, at.z], yaw, Math.floor(hash2(salt, i, 77) * 2 ** 31), { tags });
+      return this.#crowd.add(this.#cast.kin(id), [at.x, i ? this.#city.ground(at.x, at.z, y + 1.2) : y, at.z], yaw, Math.floor(hash2(salt, i, 77) * 2 ** 31), { tags });
     });
     if (people.length > 1 && kind !== 'alone') {
       new Party(kind as Party['kind'], people);

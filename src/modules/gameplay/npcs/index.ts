@@ -1,4 +1,5 @@
 import type { GameContext, GameModule, Point3, RoadGraphService, TileData } from '@contracts';
+import '@contracts/ext/landmarks.ts';
 import '@contracts/ext/npcs.ts';
 import type { FootWay } from '@contracts/ext/npcs.ts';
 import { TILE_SIZE } from '@kit/world/index.ts';
@@ -47,6 +48,7 @@ export default {
     city = new City(ctx, crowd.hash, book);
     city.vanish = (p) => crowd.vanish(p);
     crowd.street = city;
+    city.map.floors = services.tryGet('floors') ?? null;
     population = new Population(ctx, city, crowd, cast);
     scenes = new Scenes(ctx, city, crowd, cast, population);
     stations = new Stations(ctx, city, crowd, population);
@@ -76,6 +78,12 @@ export default {
             population.forget(tx, tz);
           });
         },
+      }),
+      events.on('landmarks:floor', ({ x0, z0, x1, z1 }) => {
+        const inside = (x: number, z: number): boolean => x >= x0 && x < x1 && z >= z0 && z < z1;
+        city.map.relay(x0, z0, x1, z1);
+        crowd.settle(inside);
+        stations.replace(inside);
       }),
       events.on('vehicle:crash', ({ vehicle, impulse, point }) => {
         if (impulse > 5000) crowd.panic({ x: point[0], y: point[1], z: point[2] }, 9, vehicle);

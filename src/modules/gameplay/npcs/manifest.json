@@ -5,7 +5,7 @@
   "summary": "Pedestrians of Istanbul: who is out at which hour, how they walk, what they do and say, how they meet the player and run from danger.",
   "provides": ["npcs"],
   "requires": ["world", "jobs", "characters"],
-  "optional": ["render", "roads", "signals", "entities", "player", "vehicles", "physics", "spots", "interaction", "dialog", "inventory", "economy", "environment", "animals", "audio", "ui", "map", "camera", "input", "combat", "wanted"],
+  "optional": ["floors", "render", "roads", "signals", "entities", "player", "vehicles", "physics", "spots", "interaction", "dialog", "inventory", "economy", "environment", "animals", "audio", "ui", "map", "camera", "input", "combat", "wanted"],
   "emits": ["entity:damaged", "entity:died", "npc:favour", "npc:called-police", "npc:talked", "ui:help", "ui:toast"],
-  "listens": ["vehicle:crash", "vehicle:exploded", "render:quality", "settings:changed"]
+  "listens": ["landmarks:floor", "vehicle:crash", "vehicle:exploded", "render:quality", "settings:changed"]
 }
