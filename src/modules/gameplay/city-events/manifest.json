@@ -1,0 +1,12 @@
+{
+  "id": "city-events",
+  "layer": "gameplay",
+  "title": { "tr": "Sokak olayları", "en": "Street scenes" },
+  "summary": "Small scenes by place, hour and weather: wedding convoy, street band, football fans, film set, parking quarrel, cats' feast, chestnut cart, power cut, downpour, snowballs, fireworks, old cars, street market, lost tourist, ship horns, proposal, goal.",
+  "provides": [],
+  "requires": ["world"],
+  "optional": ["roads", "environment", "render", "models", "lights", "vfx", "audio", "npcs", "vehicles", "drivers", "animals", "player", "missions", "wanted", "interiors", "jobs"],
+  "emits": ["city:scene", "city:power", "ui:toast"],
+  "listens": [],
+  "order": 195
+}
