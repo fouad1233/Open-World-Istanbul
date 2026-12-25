@@ -2,6 +2,8 @@ import { AgXToneMapping, GPUTimer, PCFShadowMap, PerspectiveCamera, Scene, type 
 import type { GameContext, LocalText, QualityLevel, QualityPreset, RenderService } from '@contracts';
 import '@contracts/ext/loading.ts';
 import '@contracts/ext/render.ts';
+import { setSurfaceResolution } from '@kit/render/surface-textures.ts';
+import { keepBooks } from './bookkeeping.ts';
 import { Calibration } from './calibration.ts';
 import { showDeviceLoss } from './device-loss.ts';
 import { ExposureMeter } from './exposure-meter.ts';
@@ -83,6 +85,9 @@ export class RenderSystem implements RenderService {
     this.#governor = new Governor(known ?? guess.level, guess.max);
     if (!known && !gpu.software && this.#auto() && !this.#still) this.#calibration = new Calibration(guess.level, guess.max);
     this.#quality = presetFor(this.#level(), ctx.settings.all());
+    // Before the first material: a weak machine loads 3 MB of surfaces instead of 10 and keeps a quarter of them in memory.
+    if (this.#quality.level === 'low') setSurfaceResolution(256);
+    keepBooks(renderer);
     this.#gate = new ShaderGate(renderer);
     this.#gate.covered = () => !!ctx.services.tryGet('loading')?.visible;
 

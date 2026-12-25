@@ -9,6 +9,7 @@ flowchart TB
   K[calibration.ts<br/>right preset, behind the first loading screen] --> S
   V[governor.ts<br/>holds 60 frames in auto] <--> S
   H[shader-gate.ts<br/>new shaders in the background] --> P
+  K[bookkeeping.ts<br/>the records of what has left are closed] --> P
   S[render-system.ts<br/>RenderService] --> M[matrices.ts<br/>one matrix pass per frame] --> P
   subgraph P[post-chain.ts, one RenderPipeline]
     direction LR
@@ -24,6 +25,7 @@ flowchart TB
 | `gpu.ts` | asks for the limits a city needs, reversed depth buffer, falls back to WebGL2 |
 | `quality.ts` | the four presets, first guess from card, memory and screen, pixel budget per level |
 | `calibration.ts` | first start with a graphics card: measures behind the loading screen and picks the preset, so that it need not change in play |
+| `bookkeeping.ts` | repairs of three.js 0.188: the record of a thing ends with its geometry (otherwise about 40 MB stay behind per quarter), shared buffers are not destroyed under everybody's feet, shaders stay for whoever comes back |
 | `shader-gate.ts` | builds new shaders in the background and leaves out of the picture what has none yet; without it a hundred new shaders freeze the browser for seconds |
 | `governor.ts` | render scale first, then preset; every failed attempt doubles the wait, so it does not swing |
 | `post-chain.ts` | builds the effects of a preset; a new quality builds a new chain |
