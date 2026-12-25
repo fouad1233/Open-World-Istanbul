@@ -29,7 +29,7 @@ flowchart LR
 
 ## Known gaps
 
-- Hagia Sophia cannot be entered; its door is an anchor (`door.main`) for a later interior.
+- The inside of Hagia Sophia is a room of its own: `src/content/interiors/mosque-ayasofya`, reached through the main gate (`live` in `ayasofya.ts`).
 - The cistern is a hall below the terrain, not an interior of `src/content/interiors`. `live` in `yerebatan-sarnici.ts` leads down and up.
 - No photographs could be opened while this was built (Wikimedia limited all requests): colours come from general knowledge.
 - Wire fences round the precinct come from the map barriers; iron railings would be right, but a landmark cannot clear a barrier.

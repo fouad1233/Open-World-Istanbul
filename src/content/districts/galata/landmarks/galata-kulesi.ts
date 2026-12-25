@@ -1,6 +1,7 @@
 import type { GameContext, LandmarkBuilder, LandmarkSite, ModelBuilderApi, Vec2 } from '@contracts';
 import { archFrame, type Surface } from '@kit/church/shapes.ts';
 import { alem } from '@kit/ottoman/index.ts';
+import { FLOOR as TOP_FLOOR, solids, topRoom } from './parts/tower-top.ts';
 
 /**
  * Galata Tower, 1348. Origin: axis of the tower at the foot of the wall; -Z looks to the entrance with its double stair.
@@ -17,11 +18,11 @@ const use = (b: ModelBuilderApi, s: Surface): ModelBuilderApi => b.mat(s[0], s[1
 interface Row { n: number; w: number; h: number; y: number; turn?: number }
 
 /** Closed round wall with one storey of windows. One piece per window: a single long wall would bend into slivers. */
-function roundWall(b: ModelBuilderApi, r: number, y: number, h: number, wall: Surface, frame: Surface, row: Row, reveal = 0.45): void {
+function roundWall(b: ModelBuilderApi, r: number, y: number, h: number, wall: Surface, frame: Surface, row: Row, reveal = 0.45, glass = 'window'): void {
   if (b.lod === 2) return void use(b, wall).cylinder(r, h, { y, segments: 72, caps: false });
   const piece = (2 * Math.PI * r) / row.n;
   b.ring(row.n, r, () => {
-    use(b, wall).wall(piece * 1.002, h, reveal + 0.05, [{ x: piece * 0.501, y: row.y, w: row.w, h: row.h, shape: 'round' }], { y, radius: r, reveal, glass: 'window', frame: 'wood-dark' });
+    use(b, wall).wall(piece * 1.002, h, reveal + 0.05, [{ x: piece * 0.501, y: row.y, w: row.w, h: row.h, shape: 'round' }], { y, radius: r, reveal, glass, frame: 'wood-dark' });
     if (b.detail) use(b, frame), archFrame(b, row.w, row.h, 'round', 0.26, 0.07, 0, y + row.y, -0.02);
   }, { start: ((row.turn ?? 0) / row.n) * Math.PI * 2 });
 }
@@ -56,7 +57,9 @@ function gallery(b: ModelBuilderApi): void {
 
 function crown(b: ModelBuilderApi): void {
   const a0 = GALLERY, a1 = a0 + 4.5, b0 = a1 + 0.75, b1 = b0 + 2.5;
-  roundWall(b, 6.85, a0, 4.5, PLASTER, TRIM, { n: 14, w: 1.65, h: 3.35, y: 0.14 }, 0.5);
+  // The room behind these arches is real: one looks through the glass and walks out between two of them.
+  if (b.detail) topRoom(b, 6.85, a0, 4.5, PLASTER, TRIM);
+  else roundWall(b, 6.85, a0, 4.5, PLASTER, TRIM, { n: 14, w: 1.65, h: 3.35, y: 0.14 }, 0.5);
   if (b.detail) use(b, TRIM).ring(14, 6.8, () => b.box(0.42, 4.4, 0.34, { y: a0, z: -0.08 }), { start: Math.PI / 14 });
   ringBand(b, TRIM, [[6.85, a1 - 0.35], [7.15, a1 - 0.25], [7.55, a1], [7.6, a1 + 0.16]]);
   ringBand(b, ['lead'], [[7.6, a1 + 0.16], [7.5, a1 + 0.26], [5.7, b0]]);
@@ -116,7 +119,8 @@ export default {
     gallery(b);
     crown(b);
     entrance(b);
-    b.collideCylinder(R + 0.1, GALLERY - 0.5).collideCylinder(9.25, 0.7, { y: GALLERY - 0.7 }).collideCylinder(6.9, 8, { y: GALLERY });
+    b.collideCylinder(R + 0.1, GALLERY - 0.5).collideCylinder(9.25, 0.7, { y: GALLERY - 0.7 }).collideCylinder(6.9, 3.5, { y: GALLERY + 4.5 });
+    solids(b, 6.85, GALLERY);
     b.ring(20, 9.1, () => b.collideBox(2.9, 1.2, 0.1, { y: GALLERY }));
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
@@ -129,9 +133,15 @@ export default {
     const interaction = ctx.services.tryGet('interaction');
     if (!interaction) return;
     const off = [
-      interaction.add({ id: `${site.id}.up`, position: point(site, [0, LANDING, -R - 1.1]), radius: 2, prompt: { tr: 'Kulenin tepesine çık', en: 'Go up the tower' }, use: (c) => ride(c, site, [0, GALLERY + 0.05, -8], site.yaw) }),
-      interaction.add({ id: `${site.id}.down`, position: point(site, [0, GALLERY, -8]), radius: 1.8, prompt: { tr: 'Meydana in', en: 'Go down to the square' }, use: (c) => ride(c, site, [0, LANDING + 0.05, -R - 1.3], site.yaw) }),
+      interaction.add({ id: `${site.id}.up`, position: point(site, [0, LANDING, -R - 1.1]), radius: 2, prompt: { tr: 'Kulenin tepesine çık', en: 'Go up the tower' }, use: (c) => ride(c, site, [0, GALLERY + TOP_FLOOR + 0.05, -3.1], site.yaw) }),
+      interaction.add({ id: `${site.id}.down`, position: point(site, [0, GALLERY + 1.1, -1.7]), radius: 1.5, prompt: { tr: 'Asansörle meydana in', en: 'Take the lift down to the square' }, use: (c) => ride(c, site, [0, LANDING + 0.05, -R - 1.3], site.yaw) }),
     ];
+    const facts = [
+      { tr: 'Hezarfen Ahmed Çelebi, anlatılana göre buradan atladı ve Üsküdar’a kondu. Tam karşıda; mesafeyi gözünle ölç.', en: 'Hezarfen Ahmed Çelebi is said to have jumped from here and landed in Üsküdar. It is right across; judge the distance yourself.' },
+      { tr: 'Kanatların kopyası. Aslını gören yok, ama inanan çok.', en: 'A copy of the wings. Nobody has seen the original, but many believe in it.' },
+    ];
+    let next = 0;
+    off.push(interaction.add({ id: `${site.id}.wings`, position: point(site, [0, GALLERY + 1.2, 3.4]), radius: 1.8, prompt: { tr: 'Kanatlara bak', en: 'Look at the wings' }, use: (c) => c.events.emit('ui:subtitle', { text: facts[next++ % facts.length]!, seconds: 7 }) }));
     return { dispose: () => { for (const stop of off) stop(); } };
   },
 } satisfies LandmarkBuilder;

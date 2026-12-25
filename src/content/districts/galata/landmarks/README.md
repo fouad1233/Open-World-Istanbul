@@ -14,7 +14,7 @@ flowchart TB
 
 | File | Remember |
 | --- | --- |
-| `galata-kulesi.ts` | round walls are built one window at a time; `live` holds the lift |
+| `galata-kulesi.ts` | round walls are built one window at a time; `live` holds the lift; the round room at the top (`parts/tower-top.ts`) is real and two of its arches are open to the gallery |
 | `bereketzade-cesmesi.ts` | leans on the wall that the map draws: its back reaches 1.1 m into it |
 | `dogan-apartmani.ts` | y = 0 is the foot of the wings, the street is 10.9 m higher; the court is a terrace on a retaining wall |
 | `kirim-kilisesi.ts` | the door is 7.3 m above y = 0, the apse stands on a crypt |

@@ -1,4 +1,5 @@
 import type { LandmarkBuilder, ModelBuilderApi } from '@contracts';
+import { interiorDoor } from '@kit/ottoman/interior-door.ts';
 import { imperialMosque, mahya, minaret, type ImperialMosqueSpec } from '@kit/ottoman/index.ts';
 import { row } from './parts/row.ts';
 
@@ -50,4 +51,5 @@ export default {
     if (b.lod < 2) mahya(b, { from: [29, FLOOR + 50, -26], to: [-29, FLOOR + 50, -26], text: 'SEVELİM SEVİLELİM', size: 4 });
     b.anchor('photo.1', [0, 0, -97], Math.PI).anchor('photo.2', [44, 0, -80], 2.4).anchor('sit.1', [4, 0.48, -87.2], 0).anchor('sit.2', [-4, 0.48, -87.2], 0);
   },
+  live: (ctx, site) => interiorDoor(ctx, site, 'mosque-sultanahmet', { tr: 'Sultanahmet Camii', en: 'Sultanahmet Mosque' }, [0, FLOOR, -29.2], [0, FLOOR + 0.05, -31]),
 } satisfies LandmarkBuilder;
