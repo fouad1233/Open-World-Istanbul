@@ -123,6 +123,33 @@
    }
   },
   {
+   "id": "haydarpasa-mendiregi",
+   "name": {
+    "tr": "Haydarpaşa Mendireği",
+    "en": "Haydarpaşa Breakwater"
+   },
+   "kind": "monument",
+   "file": "landmarks/haydarpasa-mendiregi",
+   "at": [
+    40.996031,
+    29.015753
+   ],
+   "headingDeg": 41,
+   "height": 1.6,
+   "radius": 305,
+   "y": 0,
+   "clear": {
+    "osm": [
+     "w53600570"
+    ]
+   },
+   "floodlight": false,
+   "about": {
+    "tr": "Yüz yılı aşkın süredir gar ile limanı lodostan koruyor. Üstünde yalnız karabataklar yürür.",
+    "en": "For over a century it has sheltered the station and the port from the south-west gales. Only cormorants walk on it."
+   }
+  },
+  {
    "id": "mendirek-aniti",
    "name": {
     "tr": "Mendirek Anıtı",
