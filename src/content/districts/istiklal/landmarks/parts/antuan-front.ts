@@ -3,7 +3,7 @@ import { archDoor, cross } from '@kit/church/index.ts';
 import { archFrame, face, openingPoints, pediment, use, type Surface } from '@kit/church/shapes.ts';
 
 /** Dark red brick, buff stone of the portals and pale stone of friezes and rose windows. */
-export const BRICK: Surface = ['brick', '#8a4b3c'], BUFF: Surface = ['limestone', '#b9957f'], PALE: Surface = ['limestone-pale', '#ddd0b8'];
+export const BRICK: Surface = ['brick', '#774539'], BUFF: Surface = ['limestone', '#b9957f'], PALE: Surface = ['limestone-pale', '#ddd0b8'];
 
 /** Eaves and gable of the nave, outer and inner height of the aisles, half widths of nave and front, all in metres. */
 export const FRONT = { eaves: 18.2, rise: 2.9, low: 11, high: 13.4, nave: 5.2, half: 10 } as const;

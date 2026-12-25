@@ -13,7 +13,7 @@ export default {
     onSite(b, (s) => {
       const upper = { h: 3.7, window: win, sill: 0.6, rail: 'belly' } as const;
       const y = palazzo(s, {
-        plan: [[10.34, -22.06], [-10.35, -22.12], [-10.36, 22.07], [10.36, 22.12]], fronts: [0, 3], backs: [2], axes: 5, seed: 1910, cellar: 4, color, stone,
+        plan: [[10.34, -22.06], [-10.35, -22.12], [-10.36, 22.07], [10.36, 22.12]], fronts: [0, 3], backs: [1, 2], axes: 5, seed: 1910, cellar: 4, color, stone,
         storeys: [
           { h: 5.3, shops: ['GALERİ NEHİR', '', 'LOKUMCU ŞAZİYE', 'PERA SAHAF'], rustic: true },
           { ...upper, balcony: 'each', garlands: true }, { ...upper, balcony: [0, 2, 4], garlands: true }, { ...upper, balcony: [0, 2, 4] }, { ...upper, balcony: [2], garlands: true },

@@ -11,7 +11,7 @@ export default {
   build(b) {
     monumentalGate(b, { width: 15, h: 8.2 });
     b.collideBox(15, 5, 0.4);
-    if (b.lod < 2) b.mat('gold').text('GALATASARAY LİSESİ', 0.36, { y: 8.44, z: -0.1, depth: 0.08 });
+    if (b.lod < 2) b.mat('gold').text('GALATASARAY LİSESİ', 0.32, { y: 8.44, z: -0.1, depth: 0.08 });
     b.mat('iron-black').box(5.4, 0.12, 0.12, { y: 8.28, z: -0.06 });
     b.at(-10.1, 0, 0.8, () => {
       b.mat('limestone-pale', '#e9dfc4').box(4.2, 4.2, 3.6, { skip: 'b' }).collideBox(4.2, 4.2, 3.6);
