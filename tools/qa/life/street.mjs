@@ -145,10 +145,10 @@ export const street = {
     await g.tap('interact');
     let how = '';
     if (await g.live(3, () => !!document.querySelector('.shop.ui-panel'))) {
-      await g.press('Digit1');
       how = await g.eval(() => document.querySelector('.shop.ui-panel').innerText.replace(/\s+/g, ' ').slice(0, 60));
       await g.picture('tea-menu');
-      await g.press('Enter');
+      // At a table the number orders at once.
+      await g.press('Digit1');
       await g.live(0.5);
       if (await g.eval(() => !!document.querySelector('.shop.ui-panel'))) await g.press('Escape');
     }
