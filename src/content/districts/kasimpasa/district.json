@@ -1,0 +1,614 @@
+{
+ "id": "kasimpasa",
+ "name": {
+  "tr": "Kasımpaşa ve Okmeydanı",
+  "en": "Kasımpaşa and Okmeydanı"
+ },
+ "municipality": "Beyoğlu",
+ "side": "europe",
+ "neighbourhoods": [
+  "Beyoğlu/Camiikebir Mahallesi",
+  "Beyoğlu/Fetihtepe Mahallesi",
+  "Beyoğlu/Kadı Mehmet Efendi Mahallesi",
+  "Beyoğlu/Kaptanpaşa Mahallesi",
+  "Beyoğlu/Kulaksız Mahallesi",
+  "Beyoğlu/Piyalepaşa Mahallesi"
+ ],
+ "center": [
+  41.0395,
+  28.962
+ ],
+ "about": {
+  "tr": "Tersaneliler, Kasımpaşalılar: dik yokuşlar, oto tamircileri, mahalle maçı. Burada lafı dolandırmazlar.",
+  "en": "People of the dockyard: steep streets, car mechanics, football in the lane. Nobody here beats about the bush."
+ },
+ "style": {
+  "facades": {
+   "apartment": 8,
+   "informal": 3,
+   "rowhouse": 1,
+   "industrial": 1
+  },
+  "palette": [
+   "#d8cdb4",
+   "#c99d7c",
+   "#b9c3c4",
+   "#e3d9b6",
+   "#c4a7a0",
+   "#aab59b",
+   "#d9b36c",
+   "#cfcac0",
+   "#a9785f"
+  ],
+  "roofs": {
+   "flat": 5,
+   "hipped": 4
+  },
+  "floors": {
+   "min": 3,
+   "max": 6,
+   "typical": 5
+  },
+  "shopfronts": 0.55,
+  "streets": "asphalt",
+  "wear": 0.65,
+  "greenery": 0.1
+ },
+ "life": {
+  "pedestrians": 1.3,
+  "traffic": 0.8,
+  "parkedCars": 1.2,
+  "people": {
+   "local-man": 5,
+   "local-woman": 4,
+   "elder-man": 3,
+   "child": 4,
+   "worker": 3,
+   "shopkeeper": 2,
+   "elder-woman": 2
+  },
+  "vehicles": {
+   "dolmus": 2,
+   "minibus-blue": 2,
+   "taxi": 2,
+   "panel-van": 2,
+   "scooter-courier": 2
+  },
+  "animals": {
+   "cats": 18,
+   "dogs": 5,
+   "gulls": 14,
+   "pigeons": 18
+  }
+ },
+ "landmarks": [
+  {
+   "id": "divanhane",
+   "name": {
+    "tr": "Bahriye Divanhanesi",
+    "en": "Naval Ministry Palace"
+   },
+   "kind": "palace",
+   "file": "landmarks/divanhane",
+   "at": [
+    41.031354,
+    28.968335
+   ],
+   "headingDeg": 227,
+   "height": 27,
+   "radius": 55,
+   "about": {
+    "tr": "Osmanlı donanması buradan yönetildi. At nalı kemerleriyle Haliç'e bakar.",
+    "en": "The Ottoman navy was run from here. It looks out on the Golden Horn with its horseshoe arches."
+   },
+   "clear": {
+    "osm": [
+     "r2344387"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.031354,
+       28.968335
+      ],
+      "radius": 52
+     },
+     "y": "average",
+     "blend": 8
+    }
+   ]
+  },
+  {
+   "id": "piyale-pasa-camii",
+   "name": {
+    "tr": "Piyale Paşa Camii",
+    "en": "Piyale Pasha Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/piyale-pasa-camii",
+   "at": [
+    41.044568,
+    28.965999
+   ],
+   "headingDeg": 312,
+   "height": 45,
+   "radius": 38,
+   "about": {
+    "tr": "1573'te Kaptan-ı Derya için yapıldı. Altı kubbesi ve binanın ortasından çıkan tek minaresiyle bir eşi daha yok.",
+    "en": "Built in 1573 for the grand admiral. With six domes and its single minaret rising from the middle of the front, there is no other like it."
+   },
+   "clear": {
+    "osm": [
+     "w498861900"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.044568,
+       28.965999
+      ],
+      "radius": 40
+     },
+     "y": "average",
+     "blend": 8
+    }
+   ]
+  },
+  {
+   "id": "kasimpasa-stadi",
+   "name": {
+    "tr": "Kasımpaşa Stadı",
+    "en": "Kasımpaşa Stadium"
+   },
+   "kind": "stadium",
+   "file": "landmarks/kasimpasa-stadi",
+   "at": [
+    41.032694,
+    28.972858
+   ],
+   "headingDeg": 300.5,
+   "height": 27.4,
+   "radius": 110,
+   "about": {
+    "tr": "Lacivert beyazlıların evi. Yokuşun dibinde, apartmanların burnunun ucunda.",
+    "en": "Home of the navy-and-whites. At the foot of the hill, right under the noses of the flats."
+   },
+   "y": 22,
+   "clear": {
+    "osm": [
+     "w618209247"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.0334,
+        28.9739
+       ],
+       [
+        41.03375,
+        28.97305
+       ],
+       [
+        41.032,
+        28.97175
+       ],
+       [
+        41.03165,
+        28.97265
+       ]
+      ]
+     },
+     "y": 22,
+     "blend": 10
+    }
+   ]
+  },
+  {
+   "id": "tersane",
+   "name": {
+    "tr": "Tersane İstanbul",
+    "en": "Istanbul Dockyard"
+   },
+   "kind": "other",
+   "file": "landmarks/tersane",
+   "at": [
+    41.0333,
+    28.9575
+   ],
+   "headingDeg": 0,
+   "height": 38,
+   "radius": 130,
+   "about": {
+    "tr": "Beş yüz yıllık tersane. Kuru havuzlar ve eski vinçler yerinde duruyor.",
+    "en": "Five hundred years of shipbuilding. The dry docks and old cranes are still there."
+   },
+   "floodlight": false,
+   "y": 0
+  },
+  {
+   "id": "buyuk-cami",
+   "name": {
+    "tr": "Kasımpaşa Büyük Camii",
+    "en": "Kasımpaşa Great Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/buyuk-cami",
+   "at": [
+    41.03301,
+    28.968654
+   ],
+   "headingDeg": 312,
+   "height": 33,
+   "radius": 18,
+   "about": {
+    "tr": "Güzelce Kasım Paşa'nın camisi; semtin adı da ondan gelir.",
+    "en": "The mosque of Güzelce Kasım Pasha, after whom the quarter is named."
+   },
+   "clear": {
+    "osm": [
+     "w106620854"
+    ]
+   }
+  },
+  {
+   "id": "okmeydani-menzil",
+   "name": {
+    "tr": "Okmeydanı Menzil Taşı",
+    "en": "Okmeydanı Range Stone"
+   },
+   "kind": "monument",
+   "file": "landmarks/okmeydani-menzil",
+   "at": [
+    41.0414,
+    28.96
+   ],
+   "headingDeg": 0,
+   "height": 5.25,
+   "radius": 14,
+   "about": {
+    "tr": "Okçular rekor kırınca okun düştüğü yere taş dikilirdi. Okmeydanı adı oradan.",
+    "en": "When an archer set a record, a stone went up where the arrow landed. Hence the name Okmeydanı, the arrow field."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "kasimpasa-meydani",
+   "name": {
+    "tr": "Kasımpaşa Meydanı",
+    "en": "Kasımpaşa Square"
+   },
+   "type": "square",
+   "at": [
+    41.0325,
+    28.9672
+   ]
+  },
+  {
+   "id": "tersane-kahvesi",
+   "name": {
+    "tr": "Gemici Kahvesi",
+    "en": "Sailors' Coffee House"
+   },
+   "type": "cafe",
+   "at": [
+    41.0331,
+    28.968
+   ],
+   "shop": "tea-house",
+   "headingDeg": 200
+  },
+  {
+   "id": "yokus-bakkal",
+   "name": {
+    "tr": "Yokuş Bakkal",
+    "en": "Hill Grocery"
+   },
+   "type": "shop",
+   "at": [
+    41.0356,
+    28.965
+   ],
+   "shop": "corner-shop",
+   "headingDeg": 120
+  },
+  {
+   "id": "kasimpasa-kofte",
+   "name": {
+    "tr": "Kaptan Köftecisi",
+    "en": "Captain's Meatballs"
+   },
+   "type": "food",
+   "at": [
+    41.0333,
+    28.9676
+   ],
+   "shop": "meatball-shop",
+   "headingDeg": 200
+  },
+  {
+   "id": "sanayi-tamir",
+   "name": {
+    "tr": "Usta Oto Tamir",
+    "en": "The Master's Garage"
+   },
+   "type": "shop",
+   "at": [
+    41.0406,
+    28.964
+   ],
+   "shop": "repair-garage",
+   "headingDeg": 120
+  },
+  {
+   "id": "tersane-rihtimi",
+   "name": {
+    "tr": "Tersane Rıhtımı",
+    "en": "Dockyard Quay"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.033,
+    28.9575
+   ],
+   "headingDeg": 200
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.0324,
+    28.96725
+   ],
+   "headingDeg": 200,
+   "row": {
+    "count": 3,
+    "spacing": 2.5
+   }
+  },
+  {
+   "prop": "cafe-set-4",
+   "at": [
+    41.033,
+    28.9679
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 2,
+    "spacing": 2.4
+   }
+  },
+  {
+   "prop": "crate-stack",
+   "at": [
+    41.035582,
+    28.965032
+   ],
+   "headingDeg": 120
+  },
+  {
+   "prop": "crate-empty",
+   "at": [
+    41.035581,
+    28.965123
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 2,
+    "spacing": 0.8
+   }
+  },
+  {
+   "prop": "chestnut-corn-cart",
+   "at": [
+    41.0326,
+    28.967
+   ],
+   "headingDeg": 200
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.03245,
+    28.9671
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "drinking-fountain",
+   "at": [
+    41.0329,
+    28.9686
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "clothes-horse",
+   "at": [
+    41.0379,
+    28.9645
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "bench-stone",
+   "at": [
+    41.04135,
+    28.96015
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 2,
+    "spacing": 2.2
+   }
+  },
+  {
+   "prop": "bollard-iron",
+   "at": [
+    41.0323,
+    28.96735
+   ],
+   "headingDeg": 110,
+   "row": {
+    "count": 5,
+    "spacing": 1.5
+   }
+  }
+ ],
+ "people": [
+  {
+   "archetype": "elder-man",
+   "activity": "sit-tea",
+   "at": [
+    41.03302,
+    28.96792
+   ],
+   "headingDeg": 0,
+   "hours": [
+    8,
+    22
+   ]
+  },
+  {
+   "archetype": "local-man",
+   "activity": "talk",
+   "at": [
+    41.03248,
+    28.96715
+   ],
+   "headingDeg": 60,
+   "chance": 0.8
+  },
+  {
+   "archetype": "child",
+   "activity": "dance",
+   "at": [
+    41.03252,
+    28.9673
+   ],
+   "headingDeg": 200,
+   "chance": 0.7,
+   "hours": [
+    12,
+    20
+   ]
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "lean",
+   "at": [
+    41.03562,
+    28.96498
+   ],
+   "headingDeg": 120,
+   "hours": [
+    8,
+    21
+   ]
+  },
+  {
+   "archetype": "worker",
+   "activity": "idle",
+   "at": [
+    41.040672,
+    28.964014
+   ],
+   "headingDeg": 120,
+   "chance": 0.8,
+   "hours": [
+    8,
+    19
+   ]
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit",
+   "at": [
+    41.03241,
+    28.96727
+   ],
+   "headingDeg": 200,
+   "chance": 0.8
+  },
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    41.0329,
+    28.9576
+   ],
+   "headingDeg": 200,
+   "chance": 0.7
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "dolmus",
+   "at": [
+    41.03225,
+    28.9675
+   ],
+   "headingDeg": 110,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "panel-van",
+   "at": [
+    41.040678,
+    28.964064
+   ],
+   "headingDeg": 30,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.032347,
+    28.967611
+   ],
+   "headingDeg": 110,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "rowing-boat",
+   "at": [
+    41.0326,
+    28.9574
+   ],
+   "headingDeg": 120,
+   "chance": 0.7
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.04139,
+    28.95999
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Okun düştüğü yerde ara.",
+    "en": "Search where the arrow fell."
+   }
+  },
+  {
+   "at": [
+    41.044384,
+    28.965753
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Altı kubbenin gölgesinde.",
+    "en": "In the shadow of the six domes."
+   }
+  }
+ ]
+}

@@ -1,0 +1,228 @@
+{
+ "id": "golden-horn-bridges",
+ "name": {
+  "tr": "Haliç Köprüleri",
+  "en": "Golden Horn Bridges"
+ },
+ "municipality": "Beyoğlu",
+ "side": "water",
+ "neighbourhoods": [],
+ "center": [
+  41.024,
+  28.965
+ ],
+ "about": {
+  "tr": "Haliç'in iki yakasını bağlayan köprüler: altından kürekçiler geçer, üstünden metro. Akşamüstü istasyonda inip manzaraya bakmadan yürüyen azdır.",
+  "en": "The bridges that tie the two shores of the Golden Horn: rowers pass below, the metro above. Few get off at the station in the evening without stopping for the view."
+ },
+ "style": {
+  "facades": {
+   "apartment": 5,
+   "levantine": 3,
+   "office": 1
+  },
+  "palette": [
+   "#d9cdb6",
+   "#c6b48f",
+   "#b7a48c",
+   "#cdc6ba",
+   "#c9a48a"
+  ],
+  "roofs": {
+   "flat": 5,
+   "hipped": 3
+  },
+  "floors": {
+   "min": 2,
+   "max": 6,
+   "typical": 4
+  },
+  "shopfronts": 0.6,
+  "streets": "asphalt",
+  "wear": 0.5,
+  "greenery": 0.15
+ },
+ "life": {
+  "pedestrians": 1.4,
+  "traffic": 1.2,
+  "parkedCars": 0,
+  "people": {
+   "tourist": 3,
+   "local-man": 3,
+   "local-woman": 3,
+   "student": 2,
+   "fisherman": 2,
+   "office-worker": 2
+  },
+  "vehicles": {
+   "taxi": 3,
+   "city-bus": 3,
+   "dolmus": 1,
+   "scooter-courier": 1
+  },
+  "animals": {
+   "cats": 4,
+   "dogs": 1,
+   "gulls": 60,
+   "pigeons": 8
+  }
+ },
+ "landmarks": [
+  {
+   "id": "halic-metro-koprusu",
+   "name": {
+    "tr": "Haliç Metro Köprüsü",
+    "en": "Golden Horn Metro Bridge"
+   },
+   "kind": "bridge",
+   "file": "landmarks/halic-metro-koprusu",
+   "at": [
+    41.022632,
+    28.96661
+   ],
+   "headingDeg": 0,
+   "height": 65,
+   "radius": 200,
+   "about": {
+    "tr": "2014'te açıldı. Boynuza benzeyen iki direğin arasında istasyon var; kapılar açılınca bir yanda Süleymaniye, öbür yanda Galata Kulesi.",
+    "en": "Opened in 2014. The station sits between two horn-shaped pylons; when the doors open you have Süleymaniye on one side and the Galata Tower on the other."
+   },
+   "y": 0,
+   "floodlight": false
+  },
+  {
+   "id": "ataturk-koprusu",
+   "name": {
+    "tr": "Atatürk Köprüsü",
+    "en": "Atatürk Bridge"
+   },
+   "kind": "bridge",
+   "file": "landmarks/ataturk-koprusu",
+   "at": [
+    41.024145,
+    28.965037
+   ],
+   "headingDeg": 0,
+   "height": 15,
+   "radius": 275,
+   "about": {
+    "tr": "Herkes Unkapanı Köprüsü der. 1940'tan beri dubaların üstünde durur.",
+    "en": "Everybody calls it the Unkapanı Bridge. It has stood on pontoons since 1940."
+   },
+   "y": 0,
+   "floodlight": false
+  },
+  {
+   "id": "halic-koprusu",
+   "name": {
+    "tr": "Haliç Köprüsü",
+    "en": "Golden Horn Motorway Bridge"
+   },
+   "kind": "bridge",
+   "file": "landmarks/halic-koprusu",
+   "at": [
+    41.04386,
+    28.94167
+   ],
+   "headingDeg": 0,
+   "height": 34,
+   "radius": 505,
+   "about": {
+    "tr": "Çevre yolunun Haliç'i aştığı yer. Sabah akşam üstünde trafik hiç bitmez.",
+    "en": "Where the ring road crosses the Golden Horn. Morning and evening the traffic on it never ends."
+   },
+   "y": 0,
+   "floodlight": false
+  },
+  {
+   "id": "eski-galata-koprusu",
+   "name": {
+    "tr": "Eski Galata Köprüsü",
+    "en": "Old Galata Bridge"
+   },
+   "kind": "bridge",
+   "file": "landmarks/eski-galata-koprusu",
+   "at": [
+    41.0372,
+    28.95
+   ],
+   "headingDeg": 130,
+   "height": 13,
+   "radius": 75,
+   "about": {
+    "tr": "1992'de yanan eski köprünün dubaları Haliç'in içine çekildi. Yanında kulüplerin kürek iskelesi.",
+    "en": "The pontoons of the old bridge, burnt in 1992, were towed up the Golden Horn. Beside them the rowing clubs' jetty."
+   },
+   "y": 0,
+   "floodlight": false
+  }
+ ],
+ "places": [
+  {
+   "id": "halic-istasyon-manzarasi",
+   "name": {
+    "tr": "Haliç İstasyonu Manzarası",
+    "en": "Haliç Station View"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.02266,
+    28.96655
+   ],
+   "headingDeg": 300
+  },
+  {
+   "id": "unkapani-korkulugu",
+   "name": {
+    "tr": "Unkapanı Korkuluğu",
+    "en": "Unkapanı Railing"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.0242,
+    28.965
+   ],
+   "headingDeg": 300
+  },
+  {
+   "id": "kurekci-iskelesi",
+   "name": {
+    "tr": "Kürekçi İskelesi",
+    "en": "Rowers' Jetty"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.0372,
+    28.95
+   ],
+   "headingDeg": 40
+  }
+ ],
+ "props": [],
+ "people": [],
+ "vehicles": [],
+ "beads": [
+  {
+   "at": [
+    41.0227,
+    28.96668
+   ],
+   "y": 16.0,
+   "hint": {
+    "tr": "İstasyonda trenden önce manzaraya bakana.",
+    "en": "For whoever looks at the view before the train."
+   }
+  },
+  {
+   "at": [
+    41.02415,
+    28.965
+   ],
+   "y": 7.2,
+   "hint": {
+    "tr": "Dubaların üstünde, köprünün tam göbeğinde.",
+    "en": "Right in the middle of the bridge, above the pontoons."
+   }
+  }
+ ]
+}

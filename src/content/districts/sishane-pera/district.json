@@ -1,0 +1,570 @@
+{
+ "id": "sishane-pera",
+ "name": {
+  "tr": "Şişhane ve Pera",
+  "en": "Şişhane and Pera"
+ },
+ "municipality": "Beyoğlu",
+ "side": "europe",
+ "neighbourhoods": [
+  "Beyoğlu/Asmalı Mescit Mahallesi",
+  "Beyoğlu/Bedrettin Mahallesi",
+  "Beyoğlu/Evliya Çelebi Mahallesi"
+ ],
+ "center": [
+  41.031,
+  28.9738
+ ],
+ "about": {
+  "tr": "Eski Pera: art nouveau cepheler, Asmalımescit'te meyhane masaları, Haliç'e bakan teraslar. Tünel'den inen iner, gerisi yokuş.",
+  "en": "Old Pera: art nouveau fronts, meyhane tables in Asmalımescit, terraces over the Golden Horn. Take the Tünel down or walk the hill."
+ },
+ "style": {
+  "facades": {
+   "levantine": 8,
+   "apartment": 2,
+   "office": 1
+  },
+  "palette": [
+   "#d8c6a4",
+   "#c9a67f",
+   "#e4dac6",
+   "#b9836a",
+   "#a7aba2",
+   "#cdb98e",
+   "#c7c0b2",
+   "#d3a98c"
+  ],
+  "roofs": {
+   "flat": 6,
+   "hipped": 2
+  },
+  "floors": {
+   "min": 4,
+   "max": 7,
+   "typical": 6
+  },
+  "shopfronts": 0.9,
+  "streets": "cobble",
+  "wear": 0.35,
+  "greenery": 0.08
+ },
+ "life": {
+  "pedestrians": 2,
+  "traffic": 0.6,
+  "parkedCars": 0.35,
+  "people": {
+   "tourist": 4,
+   "office-worker": 3,
+   "student": 3,
+   "local-woman": 2,
+   "local-man": 2,
+   "musician": 1,
+   "waiter": 2
+  },
+  "vehicles": {
+   "taxi": 4,
+   "scooter-courier": 2,
+   "dolmus": 1
+  },
+  "animals": {
+   "cats": 16,
+   "dogs": 2,
+   "gulls": 8,
+   "pigeons": 10
+  }
+ },
+ "landmarks": [
+  {
+   "id": "tunel",
+   "name": {
+    "tr": "Tünel",
+    "en": "Tünel"
+   },
+   "kind": "monument",
+   "file": "landmarks/tunel",
+   "at": [
+    41.029008,
+    28.974746
+   ],
+   "headingDeg": 209,
+   "height": 8.45,
+   "radius": 12,
+   "about": {
+    "tr": "1875'ten beri Karaköy'le Pera arasında gidip gelen kısacık yeraltı treni. Meydanda nostaljik tramvay soluklanır.",
+    "en": "The very short underground railway that has shuttled between Karaköy and Pera since 1875. The nostalgic tram catches its breath on the square."
+   }
+  },
+  {
+   "id": "pera-palas",
+   "name": {
+    "tr": "Pera Palas",
+    "en": "Pera Palace Hotel"
+   },
+   "kind": "other",
+   "file": "landmarks/pera-palas",
+   "at": [
+    41.031042,
+    28.97347
+   ],
+   "headingDeg": 121.5,
+   "height": 28.6,
+   "radius": 27,
+   "about": {
+    "tr": "Orient Express yolcuları için 1892'de açıldı. Atatürk'ün kaldığı 101 numaralı oda hâlâ duruyor.",
+    "en": "Opened in 1892 for the passengers of the Orient Express. Room 101, where Atatürk stayed, is still kept."
+   },
+   "clear": {
+    "osm": [
+     "w252672894"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.031042,
+       28.97347
+      ],
+      "radius": 30
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ]
+  },
+  {
+   "id": "pera-muzesi",
+   "name": {
+    "tr": "Pera Müzesi",
+    "en": "Pera Museum"
+   },
+   "kind": "museum",
+   "file": "landmarks/pera-muzesi",
+   "at": [
+    41.031803,
+    28.975204
+   ],
+   "headingDeg": 291,
+   "height": 22,
+   "radius": 17,
+   "about": {
+    "tr": "Eski Bristol Oteli. Kaplumbağa Terbiyecisi tablosu burada asılı.",
+    "en": "The old Bristol Hotel. The Tortoise Trainer hangs here."
+   },
+   "clear": {
+    "osm": [
+     "w112676117"
+    ]
+   }
+  },
+  {
+   "id": "casa-botter",
+   "name": {
+    "tr": "Casa Botter",
+    "en": "Casa Botter"
+   },
+   "kind": "other",
+   "file": "landmarks/casa-botter",
+   "at": [
+    41.029215,
+    28.97539
+   ],
+   "headingDeg": 308,
+   "height": 27.5,
+   "radius": 19,
+   "about": {
+    "tr": "Saray terzisi Botter için 1901'de yapıldı; İstanbul'un ilk art nouveau binalarından.",
+    "en": "Built in 1901 for Botter, tailor to the palace; one of the first art nouveau buildings in Istanbul."
+   },
+   "clear": {
+    "osm": [
+     "w482699885"
+    ]
+   }
+  },
+  {
+   "id": "altinci-daire",
+   "name": {
+    "tr": "Altıncı Daire",
+    "en": "Sixth Municipality Palace"
+   },
+   "kind": "other",
+   "file": "landmarks/altinci-daire",
+   "at": [
+    41.02822,
+    28.97352
+   ],
+   "headingDeg": 77,
+   "height": 19.3,
+   "radius": 20,
+   "about": {
+    "tr": "Osmanlı'nın ilk modern belediyesi burada çalıştı; bugün Beyoğlu Belediyesi.",
+    "en": "The first modern municipality of the Ottomans worked here; today it is the town hall of Beyoğlu."
+   },
+   "clear": {
+    "osm": [
+     "w144791349"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.02822,
+       28.97352
+      ],
+      "radius": 19
+     },
+     "y": "average",
+     "blend": 5
+    }
+   ]
+  },
+  {
+   "id": "sishane-metro",
+   "name": {
+    "tr": "Şişhane Metro Girişi",
+    "en": "Şişhane Metro Entrance"
+   },
+   "kind": "other",
+   "file": "landmarks/sishane-metro",
+   "at": [
+    41.02866,
+    28.97292
+   ],
+   "headingDeg": 0,
+   "height": 4.3,
+   "radius": 5,
+   "floodlight": false,
+   "about": {
+    "tr": "M2'nin Şişhane durağı; yürüyen merdivenler Pera'nın altına iner de iner.",
+    "en": "Şişhane station of the M2; the escalators go down and down under Pera."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "tunel-meydani",
+   "name": {
+    "tr": "Tünel Meydanı",
+    "en": "Tünel Square"
+   },
+   "type": "square",
+   "at": [
+    41.02884,
+    28.9748
+   ]
+  },
+  {
+   "id": "sishane-teras",
+   "name": {
+    "tr": "Şişhane Terası",
+    "en": "Şişhane Terrace"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.02985,
+    28.97295
+   ],
+   "headingDeg": 290
+  },
+  {
+   "id": "asmalimescit-meyhane",
+   "name": {
+    "tr": "Asmalı Meyhanesi",
+    "en": "Vine Tavern"
+   },
+   "type": "food",
+   "at": [
+    41.0303,
+    28.97395
+   ],
+   "shop": "meyhane",
+   "headingDeg": 300
+  },
+  {
+   "id": "tunel-kahvesi",
+   "name": {
+    "tr": "Vagon Kahve",
+    "en": "Wagon Coffee"
+   },
+   "type": "cafe",
+   "at": [
+    41.0287,
+    28.975
+   ],
+   "shop": "coffee-house",
+   "headingDeg": 300
+  },
+  {
+   "id": "pera-pastanesi",
+   "name": {
+    "tr": "Saat Kulesi Pastanesi",
+    "en": "Clock Tower Patisserie"
+   },
+   "type": "shop",
+   "at": [
+    41.0312,
+    28.9745
+   ],
+   "shop": "patisserie",
+   "headingDeg": 120
+  },
+  {
+   "id": "pera-sahaf",
+   "name": {
+    "tr": "Kambur Sahaf",
+    "en": "The Hunchback Bookshop"
+   },
+   "type": "shop",
+   "at": [
+    41.0299,
+    28.9748
+   ],
+   "shop": "bookshop",
+   "headingDeg": 300
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.02872,
+    28.97472
+   ],
+   "headingDeg": 30,
+   "row": {
+    "count": 2,
+    "spacing": 2.4
+   }
+  },
+  {
+   "prop": "cafe-set-2",
+   "at": [
+    41.030103,
+    28.974164
+   ],
+   "headingDeg": 30,
+   "row": {
+    "count": 3,
+    "spacing": 2.2
+   }
+  },
+  {
+   "prop": "cafe-set-2",
+   "at": [
+    41.030377,
+    28.974444
+   ],
+   "headingDeg": 30,
+   "row": {
+    "count": 2,
+    "spacing": 2.2
+   }
+  },
+  {
+   "prop": "bollard-iron",
+   "at": [
+    41.029,
+    28.975
+   ],
+   "headingDeg": 120,
+   "row": {
+    "count": 4,
+    "spacing": 1.6
+   }
+  },
+  {
+   "prop": "bookseller-table",
+   "at": [
+    41.02975,
+    28.97505
+   ],
+   "headingDeg": 300
+  },
+  {
+   "prop": "chestnut-cart",
+   "at": [
+    41.0289,
+    28.9749
+   ],
+   "headingDeg": 300
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.02878,
+    28.97468
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "advert-column",
+   "at": [
+    41.028669,
+    28.974754
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.029909,
+    28.972924
+   ],
+   "headingDeg": 290,
+   "row": {
+    "count": 3,
+    "spacing": 2.5
+   }
+  },
+  {
+   "prop": "drinking-fountain",
+   "at": [
+    41.0286,
+    28.9749
+   ],
+   "headingDeg": 0
+  }
+ ],
+ "people": [
+  {
+   "archetype": "musician",
+   "activity": "play-saz",
+   "at": [
+    41.02882,
+    28.97488
+   ],
+   "headingDeg": 250,
+   "chance": 0.8,
+   "hours": [
+    14,
+    23
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "phone",
+   "at": [
+    41.02878,
+    28.97476
+   ],
+   "headingDeg": 30,
+   "chance": 0.9
+  },
+  {
+   "archetype": "waiter",
+   "activity": "idle",
+   "at": [
+    41.030142,
+    28.974105
+   ],
+   "headingDeg": 200,
+   "hours": [
+    17,
+    24
+   ]
+  },
+  {
+   "archetype": "local-man",
+   "activity": "sit-tea",
+   "at": [
+    41.030106,
+    28.974168
+   ],
+   "headingDeg": 120,
+   "chance": 0.8,
+   "hours": [
+    12,
+    24
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "sit",
+   "at": [
+    41.02873,
+    28.97473
+   ],
+   "headingDeg": 30,
+   "chance": 0.8
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.029887,
+    28.972911
+   ],
+   "headingDeg": 290,
+   "chance": 0.7
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.028959,
+    28.974781
+   ],
+   "headingDeg": 200,
+   "hours": [
+    7,
+    19
+   ]
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.029331,
+    28.973304
+   ],
+   "headingDeg": 20,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "scooter-courier",
+   "at": [
+    41.030044,
+    28.974241
+   ],
+   "headingDeg": 40,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "tram-nostalgic",
+   "at": [
+    41.02886,
+    28.97482
+   ],
+   "headingDeg": 30,
+   "chance": 1
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.028859,
+    28.974745
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Tünel'den çıkınca sağına bak.",
+    "en": "Look to your right when you come out of the Tünel."
+   }
+  },
+  {
+   "at": [
+    41.029856,
+    28.972897
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Haliç'i en güzel gören bankın altında.",
+    "en": "Under the bench with the best view of the Golden Horn."
+   }
+  }
+ ]
+}
