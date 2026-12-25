@@ -12,6 +12,8 @@ const FAR = { cat: 130, dog: 190, pigeon: 210, crow: 260, gull: 420, horse: 300,
 
 /** Animals with a hand on them at the same time. */
 const LIVE = 2;
+/** m from the camera within which a cat or a dog may soon be stroked. */
+const WARM = 14;
 
 /** Turns creatures into instances: what the camera can see, near or far, in four draw calls, and one more for those that are being stroked. */
 export class Picture {
@@ -23,7 +25,10 @@ export class Picture {
   readonly #sphere = new Sphere();
   readonly #live: LiveHerd | null;
   readonly #motion: Uint16Array | null;
-  /** Pictures left in which an animal of size 0 gets the shader of `#live` compiled: the first cat must not vanish under the hand. */
+  /**
+   * Pictures left in which an animal of size 0 gets the shader of `#live` compiled: the first cat must not vanish under the hand.
+   * Other lights ask for another shader, so it goes on whenever a cat or a dog is near.
+   */
   #warm = 120;
   drawn = 0;
 
@@ -75,7 +80,7 @@ export class Picture {
     this.#herds.bird.begin(eye.x, eye.y, eye.z);
     this.drawn = 0;
     this.#live?.herd.begin(eye.x, eye.y, eye.z);
-    let lives = 0;
+    let lives = 0, near = false;
     for (let i = 0; i < creatures.length; i++) {
       const c = creatures[i]!, p = c.position, d = Math.hypot(p.x - eye.x, p.y - eye.y, p.z - eye.z), family = c.def.family;
       if (d > FAR[c.species]) continue;
@@ -99,6 +104,7 @@ export class Picture {
       f.lookPitch = c.lookPitch;
       f.coat = c.layer;
       f.tint = c.trust * 0.5;
+      if (d < WARM && (c.species === 'cat' || c.species === 'dog')) near = true;
       if (c.live && this.#live && lives < LIVE) {
         c.live.write(this.#live.rows, lives * LIVE_FLOATS);
         f.row = f.oldRow = lives++;
@@ -114,8 +120,8 @@ export class Picture {
     this.#herds.bird.end();
     if (!this.#live) return;
     if (lives) this.#live.herd.moved();
-    else if (this.#warm > 0) {
-      this.#warm--;
+    else if (near || this.#warm > 0) {
+      if (this.#warm > 0) this.#warm--;
       f.x = eye.x;
       f.y = eye.y;
       f.z = eye.z;
