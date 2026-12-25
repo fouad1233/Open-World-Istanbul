@@ -44,8 +44,9 @@ export class Petting {
       return step < 0.6 && world.walkable(b.x, b.z) > 0 && world.clear(a.x, a.z, b.x, b.z);
     } };
     const start: Interactable = { id: 'animals-pet', position: this.#position, radius: 1.9, priority: 1, prompt: () => this.#prompt(), enabled: () => this.#near !== null && !this.#run && this.#picture() !== null, use: () => this.#use() };
+    // On the player and not on the animal: the marker of the prompt would lie on the stroking hand.
     const more: Interactable = {
-      id: 'animals-pet-more', position: this.#position, radius: 2.5, modes: ['activity'], prompt: { tr: 'Sevmeye devam et', en: 'Keep going' }, detail: { tr: 'Kalkmak için yürü', en: 'Walk to get up' },
+      id: 'animals-pet-more', position: ctx.services.tryGet('player')?.position ?? this.#position, radius: 2.5, modes: ['activity'], prompt: { tr: 'Sevmeye devam et', en: 'Keep going' }, detail: { tr: 'Kalkmak için yürü', en: 'Walk to get up' },
       enabled: () => this.#run?.session.phase === 'love', use: () => this.#run?.session.goOn(),
     };
     const interaction = ctx.services.tryGet('interaction');
