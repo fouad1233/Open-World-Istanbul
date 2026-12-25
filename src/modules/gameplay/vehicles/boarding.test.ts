@@ -1,6 +1,6 @@
 /** The real player gets into every vehicle of the game with the key, from both sides, and out again. A failure is named after the vehicle: look at `seats` first. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { PlayerService, VehicleManifest } from '@contracts';
+import type { PlayerService, Vehicle, VehicleManifest } from '@contracts';
 import { Catalogue, type CodeLoader } from './catalogue.ts';
 import { Keys, openYard, type TestYard } from './yard.ts';
 
@@ -44,5 +44,42 @@ describe('in and out', () => {
       yard.vehicles.despawn(v);
       yard.run(0.1);
     }
+  }, 30000);
+});
+
+describe('a mission puts the player into another vehicle', () => {
+  const [first, second] = fleet.filter((m) => m.kind === 'car').map((m) => m.id);
+  const pair = async (x: number): Promise<Vehicle[]> => Promise.all([first, second].map((id, i) => yard.vehicles.spawn(id!, { position: [x + i * 5, 0.05, 60], yaw: 0, mode: 'parked', tags: ['owned'] })));
+
+  it('out of the seat of the one he came in, at once, and only the new one obeys', async () => {
+    const [a, b] = await pair(0);
+    await player.teleport([-3, 0.02, 60], 0);
+    player.enterVehicle(a!, 'driver');
+    yard.run(6);
+    expect(player.vehicle).toBe(a);
+    expect(player.enterVehicle(b!, 'driver')).toBe(true);
+    expect([player.vehicle, b!.driver, a!.driver, player.mode]).toEqual([b, player, null, 'vehicle']);
+    const from = [a!.position.z, b!.position.z];
+    keys.axes.throttle = 1;
+    yard.run(3);
+    keys.axes.throttle = 0;
+    expect(Math.abs(a!.position.z - from[0]!), 'the old one stands').toBeLessThan(0.3);
+    expect(from[1]! - b!.position.z, 'the new one drives').toBeGreaterThan(4);
+    for (const v of [a!, b!]) yard.vehicles.despawn(v);
+    yard.run(0.2);
+  }, 30000);
+
+  it('while he is still climbing out of it', async () => {
+    const [a, b] = await pair(40);
+    await player.teleport([37, 0.02, 60], 0);
+    player.enterVehicle(a!, 'driver');
+    yard.run(6);
+    player.exitVehicle();
+    yard.run(0.15);
+    expect(player.enterVehicle(b!, 'driver')).toBe(true);
+    yard.run(8);
+    expect([player.vehicle, b!.driver, a!.driver]).toEqual([b, player, null]);
+    for (const v of [a!, b!]) yard.vehicles.despawn(v);
+    yard.run(0.2);
   }, 30000);
 });

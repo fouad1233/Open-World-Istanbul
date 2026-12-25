@@ -85,16 +85,20 @@ export class Rider {
   }
 
   enter(vehicle: Vehicle, seat?: string): boolean {
-    const vehicles = this.#ctx.services.tryGet('vehicles'), { mode } = this.#me;
-    if (!vehicles || !vehicle.alive || (mode !== 'foot' && mode !== 'swim' && mode !== 'activity') || this.#exit) return false;
+    const vehicles = this.#ctx.services.tryGet('vehicles'), { mode } = this.#me, seated = mode === 'vehicle';
+    if (seated && vehicle === this.vehicle) return true;
+    if (!vehicles || !vehicle.alive || (mode !== 'foot' && mode !== 'swim' && mode !== 'activity' && !seated)) return false;
+    // A race or a job does not wait until the player has climbed out of the car he came in.
+    if (this.#exit) this.cancel();
     const { x, y, z } = this.#walker.position, id = seat ?? this.#chooseSeat(vehicle, [x, y, z]);
     if (!id) return false;
     this.#me.endActivity();
-    // Reached out of the water, from afar, or without a door nearby: straight into the seat.
-    if (distanceTo(vehicle, x, z) > BOARD_WITHIN || mode === 'swim' || !doorAtHand(vehicles, vehicle, id, [x, y, z])) {
+    // From another seat, out of the water, from afar, or without a door nearby: straight into the seat.
+    if (seated || distanceTo(vehicle, x, z) > BOARD_WITHIN || mode === 'swim' || !doorAtHand(vehicles, vehicle, id, [x, y, z])) {
       const other = vehicle.occupants.get(id);
       if (other) vehicles.leave(other);
       if (!vehicles.enter(this.#me, vehicle, id)) return false;
+      this.#driving?.end();
       this.#sit(vehicle, id);
       return true;
     }

@@ -1,4 +1,4 @@
-import type { Vehicle } from '@contracts';
+import type { Vehicle, VehicleKind } from '@contracts';
 import type { RaceCourse, RaceResult } from '@contracts/ext/missions.ts';
 import type { Attempt } from '../run/attempt.ts';
 import { lapTime } from '../run/words.ts';
@@ -10,6 +10,9 @@ import { timeFor, type TrackSample } from './track.ts';
 
 /** Metres between two rows of the grid, to the left and right of the line, and what rivals may use of the way. */
 const GRID = { road: { row: 7, side: 1.7, room: 4 }, water: { row: 16, side: 9, room: 30 }, air: { row: 40, side: 28, room: 60 } } as const;
+/** From the grid to the player's own vehicle that waits beside it. */
+const ASIDE = { road: 3.4, water: 14, air: 0 } as const;
+const SURFACE: Partial<Record<VehicleKind, RaceCourse['kind']>> = { car: 'road', bike: 'road', bicycle: 'road', tracked: 'road', boat: 'water' };
 const SHAKEN = 1.6, MOST_LATE = 2.5;
 
 interface Opponent {
@@ -73,10 +76,12 @@ class Race {
     const rivals = this.#trial ? [] : course.rivals, mine = this.#grid(0, true), heading = (-mine.yaw * 180) / Math.PI;
     const { physics } = await m.during(vehicles.load(course.vehicle));
     this.#rivalTime = timeFor(track.speeds(physics)) / course.pace;
+    const own = m.player?.vehicle ?? null, alike = !!own && SURFACE[own.def.kind] === course.kind, aside = this.#laid.track.at(alike ? 0 : 3, alike ? GRID[course.kind].side + ASIDE[course.kind] : course.kind === 'road' ? 5 : 0, { x: 0, y: 0, z: 0, yaw: 0 });
+    // Whoever comes by car finds it again beside the line; it does not go along onto the water or into the sky.
+    if (own && !alike) m.player?.exitVehicle();
     if (m.distance([mine.x, mine.y, mine.z]) > 70 || course.kind === 'air') {
-      const side = this.#laid.track.at(3, course.kind === 'road' ? 5 : 0, { x: 0, y: 0, z: 0, yaw: 0 });
-      await m.teleport(course.kind === 'air' ? [side.x, side.y, side.z] : [side.x, side.y + 0.1, side.z], { headingDeg: heading, title: m.def.name });
-    }
+      await m.teleport(course.kind === 'air' ? [aside.x, aside.y, aside.z] : [aside.x, aside.y + 0.1, aside.z], { headingDeg: heading, title: m.def.name });
+    } else if (own && alike) own.place([aside.x, aside.y + 0.2, aside.z], aside.yaw);
     for (const [i, id] of rivals.entries()) {
       const row = Math.floor(i / 2) + 1, right = i % 2 === 1, spot = this.#grid(row, right);
       const vehicle = await m.vehicle(id, [spot.x, spot.y, spot.z], { headingDeg: (-spot.yaw * 180) / Math.PI });
@@ -94,6 +99,8 @@ class Race {
     this.#car.mode = course.kind === 'air' ? 'kinematic' : 'dynamic';
     this.#car.engineOn = true;
     m.player?.enterVehicle(this.#car, 'driver');
+    // On foot he opens the door first; the lights wait for him.
+    await m.until(() => m.player?.vehicle === this.#car, { timeout: 8 });
   }
 
   /** A race without heads behind the windows looks haunted. */
