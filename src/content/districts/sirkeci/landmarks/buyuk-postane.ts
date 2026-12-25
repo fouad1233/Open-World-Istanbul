@@ -39,7 +39,9 @@ export default {
       b.mat('limestone-smooth', '#e2d8c2').box(7.4, 24, 3.2, { z: -0.6 });
       b.mat('granite', '#9d978c').box(7.6, 1.2, 3.4, { z: -0.6 });
       for (const y of [3, 8.6]) b.mat('glass-dark').box(2.4, 3.6, 0.12, { y, z: -2.22 });
-      b.mat('tile-white', '#2f7f9e').box(4.4, 2.4, 0.14, { y: 15, z: -2.2 });
+      b.mat('limestone-pale').box(5, 3, 0.12, { y: 14.7, z: -2.2 });
+      b.mat('tile-white', '#2c6272').box(4.2, 2.2, 0.14, { y: 15.1, z: -2.24 });
+      b.mat('limestone-pale').box(2.6, 0.9, 0.16, { y: 15.75, z: -2.25 });
       b.mat('glass-dark').box(3.4, 2.8, 0.12, { y: 19.4, z: -2.22 });
       b.mat('limestone-pale').box(8.4, 0.8, 4.2, { y: 23.4, z: -0.6 });
       b.cylinder(2.5, 1.4, { y: 24.2, z: -0.6, segments: 12 });
@@ -50,7 +52,7 @@ export default {
       b.mat('limestone-smooth', '#e2d8c2').arch(16.2, 12.4, 2.2, { shape: 'pointed', pier: 3.6, top: 3.2 });
       b.mat('glass-dark').box(9.4, 12, 0.15, { z: 0.8 });
       b.mat('limestone-pale').box(16.4, 5.2, 2, { y: 15.4 });
-      b.mat('tile-white', '#2f7f9e').box(13, 1, 0.14, { y: 16.2, z: -1.05 });
+      b.mat('tile-white', '#2c6272').box(13, 1, 0.14, { y: 16.2, z: -1.05 });
       b.box(1.6, 1.6, 0.14, { y: 13, x: -6.2, z: -1.15 }).box(1.6, 1.6, 0.14, { y: 13, x: 6.2, z: -1.15 });
       b.mat('limestone-pale').box(17, 0.8, 3, { y: 20.4 });
       if (b.lod < 2) {

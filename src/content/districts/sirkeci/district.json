@@ -98,7 +98,34 @@
    "about": {
     "tr": "Orient Express'in son durağı. 1890'dan beri pembe tuğlaları ve renkli camlarıyla yolcu bekliyor; artık altından Marmaray geçiyor.",
     "en": "The last stop of the Orient Express. Pink brick and coloured glass since 1890; today the Marmaray line runs underneath."
-   }
+   },
+   "y": 7.3,
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.015577,
+        28.976404
+       ],
+       [
+        41.015594,
+        28.977642
+       ],
+       [
+        41.015163,
+        28.977652
+       ],
+       [
+        41.015146,
+        28.976414
+       ]
+      ]
+     },
+     "y": 7.3,
+     "blend": 5
+    }
+   ]
   },
   {
    "id": "buyuk-postane",
