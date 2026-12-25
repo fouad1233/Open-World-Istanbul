@@ -400,7 +400,7 @@
   {
    "prop": "low-stool",
    "at": [
-    41.026068,
+    41.026108,
     29.011497
    ],
    "headingDeg": 0,
@@ -412,7 +412,7 @@
   {
    "prop": "tea-tray",
    "at": [
-    41.026075,
+    41.026114,
     29.011509
    ],
    "headingDeg": 0
@@ -420,7 +420,7 @@
   {
    "prop": "low-stool",
    "at": [
-    41.026068,
+    41.026135,
     29.011576
    ],
    "headingDeg": 0,
@@ -432,7 +432,7 @@
   {
    "prop": "tea-tray",
    "at": [
-    41.026075,
+    41.026141,
     29.011588
    ],
    "headingDeg": 0
@@ -440,7 +440,7 @@
   {
    "prop": "low-stool",
    "at": [
-    41.026068,
+    41.026162,
     29.011656
    ],
    "headingDeg": 0,
@@ -452,7 +452,7 @@
   {
    "prop": "tea-tray",
    "at": [
-    41.026075,
+    41.026168,
     29.011668
    ],
    "headingDeg": 0
@@ -460,8 +460,8 @@
   {
    "prop": "low-stool",
    "at": [
-    41.026068,
-    29.011735
+    41.026174,
+    29.011719
    ],
    "headingDeg": 0,
    "row": {
@@ -472,8 +472,8 @@
   {
    "prop": "tea-tray",
    "at": [
-    41.026075,
-    29.011747
+    41.02618,
+    29.011731
    ],
    "headingDeg": 0
   },
@@ -647,7 +647,7 @@
    "archetype": "local-man",
    "activity": "sit-tea",
    "at": [
-    41.026068,
+    41.026108,
     29.011497
    ],
    "headingDeg": 0
@@ -656,7 +656,7 @@
    "archetype": "local-woman",
    "activity": "sit-tea",
    "at": [
-    41.026068,
+    41.026111,
     29.011509
    ],
    "headingDeg": 10
@@ -665,7 +665,7 @@
    "archetype": "student",
    "activity": "sit-tea",
    "at": [
-    41.026068,
+    41.026135,
     29.011576
    ],
    "headingDeg": 350
@@ -674,7 +674,7 @@
    "archetype": "student",
    "activity": "talk",
    "at": [
-    41.026066,
+    41.026138,
     29.01159
    ],
    "headingDeg": 300
@@ -718,7 +718,7 @@
    "archetype": "fisherman",
    "activity": "fish",
    "at": [
-    41.02609,
+    41.026177,
     29.011695
    ],
    "headingDeg": 10,
@@ -732,8 +732,8 @@
    "archetype": "tea-seller",
    "activity": "sell",
    "at": [
-    41.026057,
-    29.011626
+    41.026129,
+    29.01162
    ],
    "headingDeg": 350
   },
