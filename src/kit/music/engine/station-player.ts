@@ -6,6 +6,7 @@
  * not by timers, so a background tab with throttled timers keeps playing.
  */
 import type { LocalText, RadioStation } from '@contracts';
+import { Reel } from './reel.ts';
 import { programmeOffset, type Chunk, type ItemInfo, type ToWorker } from './protocol.ts';
 
 /** Seconds of music kept ready. A tab may freeze this long without a gap. */
@@ -26,7 +27,7 @@ export interface StationInfo {
 
 export function createStation(info: StationInfo): RadioStation {
   const { worker, ...rest } = info;
-  return { ...rest, start: (ctx, output, seed) => new StationPlayer(worker(), ctx, output, seed, info.id) };
+  return { ...rest, start: (ctx, output, seed) => new StationPlayer(worker(), ctx, output, seed, info.id, new URL(`${import.meta.env.BASE_URL}music/`, document.baseURI).href) };
 }
 
 export class StationPlayer {
@@ -34,6 +35,7 @@ export class StationPlayer {
   private readonly ctx: AudioContext;
   private readonly output: AudioNode;
   private readonly offset: number;
+  private readonly reel: Reel | null;
   private readonly playing = new Set<AudioBufferSourceNode>();
   private items: ItemInfo[] = [];
   /** Context time up to which chunks are lined up. */
@@ -47,7 +49,7 @@ export class StationPlayer {
   private stopped = false;
   private readonly rate: number;
 
-  constructor(worker: Worker, ctx: AudioContext, output: AudioNode, seed: number, id: string) {
+  constructor(worker: Worker, ctx: AudioContext, output: AudioNode, seed: number, id: string, folder?: string) {
     this.worker = worker;
     this.ctx = ctx;
     this.output = output;
@@ -55,7 +57,12 @@ export class StationPlayer {
     // Higher device rates gain nothing audible and cost twice the work.
     this.rate = ctx.sampleRate > 48000 ? 48000 : ctx.sampleRate;
     worker.onmessage = (e: MessageEvent<Chunk>) => this.receive(e.data);
-    this.send({ type: 'open', seed, sampleRate: this.rate });
+    this.reel = folder ? new Reel(ctx, output, folder, (item) => {
+      this.items = this.items.filter((i) => i.start !== item.start);
+      this.send({ type: 'lost', start: item.start });
+      this.seek();
+    }) : null;
+    this.send({ type: 'open', seed, sampleRate: this.rate, bank: folder && `${folder}bank.bin` });
     this.seek();
   }
 
@@ -111,6 +118,7 @@ export class StationPlayer {
 
   private request(): void {
     if (this.stopped) return;
+    this.reel?.update(this.items, this.time);
     if (this.filled && this.filled < this.ctx.currentTime && this.flight > 0) {
       this.seek();
       return;
@@ -125,6 +133,7 @@ export class StationPlayer {
   onAir(): (ItemInfo & { elapsed: number }) | null {
     if (this.ctx.currentTime < this.begin) return null;
     const now = this.time;
+    this.reel?.update(this.items, now);
     const item = this.items.findLast((i) => i.start <= now) ?? this.items[0];
     return item ? { ...item, elapsed: now - item.start } : null;
   }
@@ -136,6 +145,7 @@ export class StationPlayer {
 
   stop(): void {
     this.stopped = true;
+    this.reel?.dispose();
     for (const s of this.playing) {
       s.onended = null;
       s.stop();

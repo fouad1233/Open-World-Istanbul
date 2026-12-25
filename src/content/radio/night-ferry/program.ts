@@ -4,11 +4,14 @@ import { lofi } from './styles/lofi.ts';
 import { taksim } from './styles/taksim.ts';
 import { waltz } from './styles/waltz.ts';
 import { jingle } from './jingle.ts';
+import { records } from './records.ts';
 import { lexicon, links, slogans } from './words.ts';
 
 export const program: StationProgram = {
   id: 'night-ferry',
   styles: [lofi, taksim, waltz],
+  records,
+  share: 0.5,
   lexicon,
   links,
   slogans,

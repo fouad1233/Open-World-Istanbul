@@ -14,4 +14,6 @@ flowchart LR
 | `tone.ts` | Held notes: two wave tables (soft and loud) that blend with the breath, vibrato, scoop, glide, breath noise, formants for voices. Sections of players share one long table, so ten violins cost as much as one. |
 | `nature.ts` | The sea at a quay. |
 
+`bank.ts` reads recorded notes, `recorded.ts` turns them into instruments of the same names (a string section is one violin note, eight times).
+
 `level` in the catalogue is calibrated: each instrument at velocity 0.8 measures about -20 dB (K-weighted). Measure again after changing a waveform.

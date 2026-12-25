@@ -21,9 +21,20 @@ export interface SpokenLine {
   text: LocalText;
 }
 
+/** A real recording, see public/music/README.md. */
+export interface Recording {
+  file: string;
+  title: string;
+  artist: string;
+  seconds: number;
+}
+
 export interface StationProgram {
   id: string;
   styles: readonly SongStyle[];
+  /** Played between the composed songs; `share` 0..1 of all songs, 0.5 when omitted. */
+  records?: readonly Recording[];
+  share?: number;
   lexicon: Lexicon;
   /** Five seconds or so of station sound; also the bed under spoken links. */
   jingle(rng: Rng, seconds: number): Score;
@@ -57,6 +68,7 @@ export interface ProgrammeItem {
   title: string;
   artist: string;
   lines: SpokenLine[];
+  file?: string;
   build(): Score;
 }
 
@@ -68,6 +80,8 @@ export class Programme {
   private readonly station: StationProgram;
   private readonly seed: string;
   private lastStyle = '';
+  private deck: Recording[] = [];
+  private lastRecord = '';
 
   constructor(station: StationProgram, seed: number) {
     this.station = station;
@@ -98,7 +112,30 @@ export class Programme {
     return { title: inventTitle(rng, this.station.lexicon), artist: inventArtist(rng, this.station.lexicon) };
   }
 
+  /** Replaces a recording that cannot be played by a composed song of the same length. */
+  compose(start: number): void {
+    const i = this.items.findIndex((x) => x.start === start && x.file);
+    const old = this.items[i];
+    if (!old) return;
+    const song = this.composed(old.index, start);
+    this.items[i] = { ...song, seconds: old.seconds, build: () => ({ ...song.build(), seconds: Math.min(song.seconds, old.seconds), fadeOut: 3 }) };
+  }
+
   private song(index: number, start: number): ProgrammeItem {
+    const { records = [], share = 0.5 } = this.station;
+    const rng = new SeededRng(`${this.seed}:${index}:record`);
+    if (!records.length || rng.next() >= share) return this.composed(index, start);
+    if (!this.deck.length) {
+      this.deck = [...records].map((r) => [rng.next(), r] as const).sort((a, b) => a[0] - b[0]).map(([, r]) => r);
+      // No piece twice in a row where two rounds meet.
+      if (this.deck.length > 1 && this.deck.at(-1)!.file === this.lastRecord) this.deck.reverse();
+    }
+    const { file, title, artist, seconds } = this.deck.pop()!;
+    this.lastRecord = file;
+    return { index, kind: 'song', start, seconds, title, artist, file, lines: [], build: () => ({ seconds, tail: 0, tracks: [], room: { seconds: 0.2 } }) };
+  }
+
+  private composed(index: number, start: number): ProgrammeItem {
     const seed = `${this.seed}:${index}`;
     const rng = new SeededRng(`${seed}:style`);
     const weights = Object.fromEntries(this.station.styles.map((s) => [s.id, s.weight * (s.id === this.lastStyle ? 0.35 : 1)]));

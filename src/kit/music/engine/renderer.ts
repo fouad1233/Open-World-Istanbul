@@ -52,6 +52,11 @@ export class StationRenderer {
     this.next = item.index + 1;
   }
 
+  /** The recording that starts at this second is replaced; call `seek` afterwards. */
+  lose(start: number): void {
+    this.programme.compose(start);
+  }
+
   /** Fills both channels; their length must be a multiple of `BLOCK`. */
   render(l: Float32Array, r: Float32Array): void {
     for (let i = 0; i < l.length; i += BLOCK) this.block(l.subarray(i, i + BLOCK), r.subarray(i, i + BLOCK));

@@ -16,8 +16,8 @@ flowchart LR
 | `one-step-at-a-time.mp3` | One Step at a Time | Pro Sensory | - | https://opengameart.org/content/one-step-at-a-time | CC0 1.0 | 2026-12-25 |
 | `red-moon.mp3` | Red Moon | Pro Sensory | - | https://opengameart.org/content/red-moon | CC0 1.0 | 2026-12-25 |
 | `midnight-cruiser.mp3` | Midnight Cruiser | Zane Little Music | - | https://opengameart.org/content/midnight-cruiser | CC0 1.0 | 2026-12-25 |
-| `drowning.mp3` | Drowning in the Sky | Loyalty Freak Music | - | https://archive.org/details/loyalty-freak-music-lofi-ambient-songs | CC0 1.0 | 2026-12-25 |
-| `dancing.mp3` | Dancing in the Rain | Loyalty Freak Music | - | https://archive.org/details/loyalty-freak-music-lofi-ambient-songs | CC0 1.0 | 2026-12-25 |
+| `drowning.mp3` | Drowning in your smile | Loyalty Freak Music | - | https://archive.org/details/loyalty-freak-music-lofi-ambient-songs | CC0 1.0 | 2026-12-25 |
+| `dancing.mp3` | Dancing in the street | Loyalty Freak Music | - | https://archive.org/details/loyalty-freak-music-lofi-ambient-songs | CC0 1.0 | 2026-12-25 |
 | `hope-you-are-happy.mp3` | I Hope You're Happy | Loyalty Freak Music | - | https://archive.org/details/loyalty-freak-music-lofi-ambient-songs | CC0 1.0 | 2026-12-25 |
 | `floating-temple.mp3` | Floating Temple | Monplaisir | - | https://archive.org/details/Monplaisir-RelaxingUkulele | CC0 1.0 | 2026-12-25 |
 | `roller-fever.mp3` | Roller Fever | Loyalty Freak Music | - | https://archive.org/details/LoyaltyFreakMusic-ROLLERDISCODANCEDANCE | CC0 1.0 | 2026-12-25 |

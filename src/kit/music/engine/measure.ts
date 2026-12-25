@@ -2,7 +2,7 @@
 import type { Score } from '../compose/song.ts';
 import { Biquad } from '../dsp/filters.ts';
 import { StationRenderer } from './renderer.ts';
-import type { StationProgram } from './programme.ts';
+import { Programme, type StationProgram } from './programme.ts';
 
 export interface SoundReport {
   /** Loudness in LUFS (BS.1770 weighting, without gating). */
@@ -35,6 +35,14 @@ export function measureSound(l: Float32Array, r: Float32Array, sr: number): Soun
     }
   }
   return { loudness: -0.691 + 10 * Math.log10(energy / l.length + 1e-12), peak: 20 * Math.log10(peak + 1e-12), silence, finite };
+}
+
+/** Start of the first composed song from the second one on; recordings are silent in the renderer. */
+export function composedStart(program: StationProgram, seed: number): number {
+  const programme = new Programme(program, seed);
+  let i = 2;
+  while (programme.item(i).file) i += 2;
+  return programme.item(i).start;
 }
 
 /** Renders `seconds` of a programme from second `from`. */

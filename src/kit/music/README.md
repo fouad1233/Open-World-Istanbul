@@ -1,6 +1,6 @@
 # kit/music — composing and playing in code
 
-Original music without samples and without end. A station describes *how* its songs are made; this library plans, composes, plays and mixes them in a worker. Everything depends on a seed only: same seed, same programme, on every machine.
+Music without end: original songs, composed and played by code, and between them real recordings (`public/music`). A station describes *how* its songs are made; this library plans, composes, plays and mixes them in a worker. Everything depends on a seed only: same seed, same programme, on every machine.
 
 ```mermaid
 flowchart LR
@@ -14,6 +14,9 @@ flowchart LR
   D[dsp<br/>filters, room, pedals] --> N & E
   S --> E[engine<br/>programme, mixer] --> W -->|1 s of stereo PCM| Y[station-player<br/>AudioContext clock] --> O[radio module]
   I --> Y
+  B[(public/music<br/>bank.bin)] -->|recorded notes| N
+  F[(public/music<br/>*.mp3)] -->|streamed| U[reel<br/>audio element] --> O
+  Y --> U
 ```
 
 | Folder | Content |
@@ -51,6 +54,10 @@ export const x: SongStyle = {
 - Melodies are written in scale degrees (0 = tonic, 7 = octave). `tempered: true` when they meet keyboards or guitars in a chord song; without it the soloist plays the real makam intervals.
 - All instruments are equally loud at `gain: 0`. Lead about -2, bass -4, drums -5, chords -10 to -13. Keep the lead above the chords: `centre` of chords 57..62, lead an octave higher.
 - `master.air`, `master.body` and `gain` bring a station to about -15 LUFS with a peak below -1 dB.
+
+## Recordings
+
+`records` in a station's `program.ts` (written by `tools/music/build.py`) take `share` of all songs. The worker plans them like any other song and sends silence; `engine/reel.ts` streams the file and keeps it on the programme clock. A file that fails is replaced by a composed song. Piano, nylon guitar, upright bass, vibraphone, clarinet, violin, `strings` and `stringPad` play recorded notes from `bank.bin`; without the file the computed versions play.
 
 ## Measuring instead of listening
 

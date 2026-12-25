@@ -6,8 +6,8 @@
  {"file":"red-moon","station":"jazz-galata","title":"Red Moon","artist":"Pro Sensory","page":"red-moon","match":"mp3$"},
  {"file":"midnight-cruiser","station":"jazz-galata","title":"Midnight Cruiser","artist":"Zane Little Music","page":"midnight-cruiser","match":"mp3$"},
 
- {"file":"drowning","station":"night-ferry","title":"Drowning in the Sky","artist":"Loyalty Freak Music","archive":"loyalty-freak-music-lofi-ambient-songs","match":"01 Lack.*mp3$"},
- {"file":"dancing","station":"night-ferry","title":"Dancing in the Rain","artist":"Loyalty Freak Music","archive":"loyalty-freak-music-lofi-ambient-songs","match":"02 Lack.*mp3$"},
+ {"file":"drowning","station":"night-ferry","title":"Drowning in your smile","artist":"Loyalty Freak Music","archive":"loyalty-freak-music-lofi-ambient-songs","match":"01 Lack.*mp3$"},
+ {"file":"dancing","station":"night-ferry","title":"Dancing in the street","artist":"Loyalty Freak Music","archive":"loyalty-freak-music-lofi-ambient-songs","match":"02 Lack.*mp3$"},
  {"file":"hope-you-are-happy","station":"night-ferry","title":"I Hope You're Happy","artist":"Loyalty Freak Music","archive":"loyalty-freak-music-lofi-ambient-songs","match":"07 .*mp3$"},
  {"file":"floating-temple","station":"night-ferry","title":"Floating Temple","artist":"Monplaisir","archive":"Monplaisir-RelaxingUkulele","match":"07 .*flac$"},
 

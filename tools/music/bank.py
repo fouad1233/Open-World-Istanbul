@@ -47,17 +47,14 @@ def load(cache, path, rate):
 
 
 def pitch(x, rate, low, high):
-    """Fundamental in the expected range (MIDI numbers) by normalised autocorrelation."""
-    n = min(len(x), int(rate * 0.5))
-    x = x[:n] * np.hanning(n)
-    f = np.fft.rfft(x, 4 * n)
-    r = np.fft.irfft(np.abs(f) ** 2)[:n]
-    a, b = int(rate / (440 * 2 ** ((high - 69) / 12))), int(rate / (440 * 2 ** ((low - 69) / 12))) + 2
-    k = a + int(np.argmax(r[a:b]))
-    k = max(k, 1)
-    d = r[k - 1] - 2 * r[k] + r[k + 1]
-    k += 0.5 * (r[k - 1] - r[k + 1]) / d if d else 0
-    return 69 + 12 * np.log2(rate / k / 440)
+    """Fundamental between two MIDI numbers: where the first five harmonics stand on peaks of the spectrum."""
+    n = min(len(x), int(rate * 0.9))
+    size = 2 ** 19
+    f = np.abs(np.fft.rfft(x[:n] * np.hanning(n), size))
+    keys = np.arange(low, high, 0.01)
+    hz = 440 * 2 ** ((keys - 69) / 12)
+    score = sum(w * f[np.round(hz * h * size / rate).astype(int)] for h, w in enumerate((1, 0.8, 0.6, 0.45, 0.35), 1))
+    return float(keys[np.argmax(score)])
 
 
 def notes(x, rate):

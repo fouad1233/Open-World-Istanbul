@@ -2,6 +2,7 @@
 import { ToneInstrument, type ToneSpec } from './tone.ts';
 import { Kit, partials, plucked, Sampler, tines, type SamplerSpec } from './sampler.ts';
 import { PARTIALS } from './struck.ts';
+import { recordedSpec } from './recorded.ts';
 import { SeaBed } from './nature.ts';
 import type { PluckSpec } from './pluck.ts';
 import type { Instrument } from './types.ts';
@@ -22,7 +23,7 @@ const PLUCKS = {
   nylonGuitar: { course: 1, detune: 0, at: 0.22, hard: 0.5, rough: 0.25, sustain: 2.4, fade: 15, dull: 0.3, body: [[100, 3, 1.1], [205, 2.5, 0.9]], tick: 0.12, seconds: 2.4 },
   electricGuitar: { course: 1, detune: 0, at: 0.16, hard: 0.72, rough: 0.2, sustain: 5, fade: 20, dull: 0.1, body: [], pickup: 0.23, tick: 0.12, seconds: 3.4 },
   electricBaglama: { course: 2, detune: 7, octaveBelow: 0.2, at: 0.11, hard: 0.9, rough: 0.2, sustain: 3.6, fade: 20, dull: 0.07, body: [], pickup: 0.12, tick: 0.25, seconds: 2.6 },
-  electricBass: { course: 1, detune: 0, at: 0.24, hard: 0.55, rough: 0.12, sustain: 2.6, fade: 26, dull: 0.38, body: [], pickup: 0.3, tick: 0.12, seconds: 2.6 },
+  electricBass: { course: 1, detune: 0, at: 0.24, hard: 0.55, rough: 0.12, sustain: 2.6, fade: 26, dull: 0.38, body: [], pickup: 0.3, cabinet: true, tick: 0.12, seconds: 2.6 },
   uprightBass: { course: 1, detune: 0, at: 0.3, hard: 0.28, rough: 0.15, sustain: 1.5, fade: 26, dull: 0.42, body: [[72, 2, 1], [130, 2, 0.8]], tick: 0.12, seconds: 1.8 },
 } satisfies Record<string, PluckSpec>;
 
@@ -103,6 +104,8 @@ export type InstrumentId = keyof typeof PLUCKS | 'baglamaStrum' | 'santur' | 'le
 export const INSTRUMENT_IDS = [...Object.keys(SAMPLERS), ...Object.keys(TONES), ...Object.keys(KITS), 'sea'] as InstrumentId[];
 
 export function createInstrument(id: InstrumentId, sr: number): Instrument {
+  const real = recordedSpec(id);
+  if (real) return new Sampler(sr, real);
   if (SAMPLERS[id]) return new Sampler(sr, SAMPLERS[id]);
   if (TONES[id]) return new ToneInstrument(sr, id, TONES[id]);
   if (KITS[id]) return new Kit(sr, KITS[id]);

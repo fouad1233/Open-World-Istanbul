@@ -4,11 +4,14 @@ import { trap } from './trap.ts';
 import { boombap } from './boombap.ts';
 import { drill } from './drill.ts';
 import { jingle } from './jingle.ts';
+import { records } from './records.ts';
 import { lexicon, links, slogans } from './words.ts';
 
 export const program: StationProgram = {
   id: 'rap-kule',
   styles: [trap, boombap, drill],
+  records,
+  share: 0.5,
   lexicon,
   links,
   slogans,

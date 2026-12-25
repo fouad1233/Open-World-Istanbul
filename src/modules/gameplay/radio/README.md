@@ -20,6 +20,7 @@ flowchart LR
 | `receiver.ts` | 0.32 s of static at least, then the station fades in and opens up |
 | `static-noise.ts` | Hiss, crackle and the whistle of the dial |
 
+- Recordings are part of a station's signal, so the dial, the static and the filters for cars and shops act on them too.
 - `radio.wheel()` gives the entries for a station wheel; `radio.speaker(station, position, 'open')` puts a radio into a beach bar.
 - The radio of a car the player left goes on, muffled, while its engine runs.
 - Setting `radioVoice: false` keeps the presenter silent; the subtitles stay.

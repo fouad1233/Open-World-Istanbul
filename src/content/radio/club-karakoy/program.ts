@@ -4,11 +4,14 @@ import { techno } from './techno.ts';
 import { house } from './house.ts';
 import { rooftop } from './rooftop.ts';
 import { jingle } from './jingle.ts';
+import { records } from './records.ts';
 import { lexicon, links, slogans } from './words.ts';
 
 export const program: StationProgram = {
   id: 'club-karakoy',
   styles: [techno, house, rooftop],
+  records,
+  share: 0.5,
   lexicon,
   links,
   slogans,

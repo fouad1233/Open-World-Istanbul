@@ -4,9 +4,11 @@ import type { SpokenLine } from './programme.ts';
 
 export type ToWorker =
   /** `time` = second of the programme to start from. Later `seek`s continue with the same programme. */
-  | { type: 'open'; seed: number; sampleRate: number }
+  | { type: 'open'; seed: number; sampleRate: number; bank?: string }
   | { type: 'seek'; time: number; run: number }
-  | { type: 'more'; run: number };
+  | { type: 'more'; run: number }
+  /** The recording that starts at this second cannot be played: compose something. */
+  | { type: 'lost'; start: number };
 
 export interface ItemInfo {
   start: number;
@@ -14,6 +16,8 @@ export interface ItemInfo {
   kind: 'song' | 'jingle' | 'link';
   title: string;
   artist: string;
+  /** A recording: `public/music/<file>.mp3`, played by the main thread while the worker sends silence. */
+  file?: string;
   lines: SpokenLine[];
 }
 
