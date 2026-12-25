@@ -1,5 +1,6 @@
 import { BufferAttribute, Sphere, Vector3, type BufferGeometry } from 'three/webgpu';
 import type { ModelAnchor, ModelData, ModelLight, ModelNode, RenderClass } from '@contracts';
+import { blocksOf } from '@kit/render/blocks.ts';
 import { meshGeometry, signGeometry } from '@kit/render/index.ts';
 import { mergeModel, restMatrices } from './merge.ts';
 
@@ -17,6 +18,9 @@ export interface Repeat {
 }
 
 export type NodeFrame = Pick<ModelNode, 'name' | 'parent' | 'position' | 'rotation'>;
+
+/** Static models wider than this (radius) and heavier than this per class are cut into blocks: along a wall of 400 m only the near end is in view. */
+const WIDE = 40, HEAVY = 9000, BLOCK = 48;
 
 /** GPU data of one model, shared by all its copies. The big arrays of the source are not kept. */
 export class ModelAsset {
@@ -40,6 +44,7 @@ export class ModelAsset {
     this.anchors = new Map(data.anchors.map((a) => [a.name, a]));
     this.lights = data.lights;
 
+    const { min, max } = data.bounds, lo = new Vector3(...min), hi = new Vector3(...max), reach = hi.distanceTo(lo) / 2;
     const { meshes, repeats } = mergeModel(data, this.moving);
     for (const [cls, { data: mesh, bones }] of meshes) {
       const geometry = meshGeometry(mesh);
@@ -53,7 +58,8 @@ export class ModelAsset {
         geometry.setAttribute('skinIndex', new BufferAttribute(index, 4));
         geometry.setAttribute('skinWeight', new BufferAttribute(weight, 4, true));
       }
-      this.parts.push({ cls, geometry });
+      if (!this.moving && reach > WIDE && mesh.indices.length > HEAVY * 3) for (const block of blocksOf(geometry, Math.max(BLOCK, reach / 3))) this.parts.push({ cls, geometry: block });
+      else this.parts.push({ cls, geometry });
     }
     const rest = this.moving ? null : restMatrices(data.nodes);
     for (const { node, matrices } of repeats) {
@@ -64,12 +70,16 @@ export class ModelAsset {
     }
     this.signs = signGeometry(data.signs);
 
-    const { min, max } = data.bounds, lo = new Vector3(...min), hi = new Vector3(...max);
-    this.bounds = new Sphere(lo.clone().add(hi).multiplyScalar(0.5), (hi.distanceTo(lo) / 2) * (this.moving ? 1.25 : 1) + 0.05);
+    this.bounds = new Sphere(lo.clone().add(hi).multiplyScalar(0.5), reach * (this.moving ? 1.25 : 1) + 0.05);
     let bytes = 0;
+    const counted = new Set<unknown>();
     for (const { geometry } of this.allParts()) {
-      geometry.boundingSphere = this.bounds.clone();
-      for (const a of Object.values(geometry.attributes)) bytes += a.array.byteLength;
+      // Blocks know their own.
+      geometry.boundingSphere ??= this.bounds.clone();
+      for (const a of Object.values(geometry.attributes)) if (!counted.has(a)) {
+        counted.add(a);
+        bytes += a.array.byteLength;
+      }
       bytes += geometry.index?.array.byteLength ?? 0;
     }
     for (const r of this.repeats) for (const p of r.parts) p.geometry.computeBoundingSphere();

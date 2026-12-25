@@ -1,6 +1,6 @@
 import '@contracts/ext/buildings.ts';
-import type { MeshPhysicalNodeMaterial, MeshStandardNodeMaterial } from 'three/webgpu';
-import type { DistrictStyle, EnvironmentService, GameModule, JobService, PhysicsService, RenderService, TileKey, TileView, Unsubscribe, WorldService } from '@contracts';
+import type { Mesh, MeshPhysicalNodeMaterial, MeshStandardNodeMaterial } from 'three/webgpu';
+import type { DistrictStyle, EnvironmentService, GameModule, JobService, PhysicsService, QualityLevel, RenderService, TileKey, TileView, Unsubscribe, WorldService } from '@contracts';
 import { defaultDistrictStyle, styleBook } from '@kit/facade/index.ts';
 import { classMaterial } from '@kit/render/index.ts';
 import { TILE_SIZE } from '@kit/world/index.ts';
@@ -8,7 +8,7 @@ import { facadeMaterial } from './facade-material.ts';
 import { facadeTextures, type FacadeTextures } from './facade-textures.ts';
 import { facadeUniforms, litShares } from './facade-uniforms.ts';
 import { FarCity } from './far/city.ts';
-import { solidMesh, wallMesh } from './meshes.ts';
+import { inSquares, solidMesh, wallMesh } from './meshes.ts';
 import { railMaterial } from './rail-material.ts';
 import { ReliefRing } from './relief-ring.ts';
 
@@ -18,6 +18,8 @@ let textures: FacadeTextures | null = null, walls: MeshPhysicalNodeMaterial, rai
 let off: Unsubscribe[] = [];
 let pieces = 0;
 const loaded = new Set<TileKey>();
+/** Walls and roofs of the mid ring; they rest while nearer houses hide them. */
+const distant = new Map<TileKey, Mesh[]>();
 
 async function build(view: TileView): Promise<void> {
   if (!view.data.buildings.count) return;
@@ -28,10 +30,16 @@ async function build(view: TileView): Promise<void> {
     pieces += wall.geometry.instanceCount;
     // Shadows of the mid ring fall outside the shadow map.
     if (level === 'mid') wall.castShadow = roof.castShadow = false;
-    view.group.add(wall, roof);
+    const roofs = level === 'mid' ? [roof] : inSquares(roof, TILE_SIZE / 2, { x: 0, z: 0, count: 2 }), all = [wall, ...roofs];
+    view.group.add(...all);
+    if (level === 'mid') {
+      distant.set(view.key, all);
+      for (const m of all) m.visible = !far?.hides(view.key);
+    }
     view.onDispose(() => {
       pieces -= wall.geometry.instanceCount;
-      for (const m of [wall, roof]) {
+      if (distant.get(view.key) === all) distant.delete(view.key);
+      for (const m of all) {
         m.removeFromParent();
         m.geometry.dispose();
       }
@@ -44,12 +52,20 @@ async function build(view: TileView): Promise<void> {
   for (const c of shell.colliders) if (c) await jobs.main(() => view.onDispose(addStatic.call(physics, [{ shape: 'mesh', ...c }], at, 'static')), { priority, signal });
 }
 
+/** Radii that follow the preset. */
+function configure(level: QualityLevel): void {
+  relief.level = level;
+  if (far) far.level = level;
+  if (facadeUniforms.relief.value > 0) facadeUniforms.relief.value = relief.reach;
+}
+
 /** District style of every neighbourhood of the city, for the far boxes. */
 async function loadFar(): Promise<void> {
   const districts = new Map([...world.districts.values()].flatMap((d) => d.neighbourhoods.map((n) => [n, d.style] as const))), styles: Record<number, DistrictStyle> = {};
   world.index.neighbourhoods.forEach(({ municipality, name }, i) => (styles[i] = districts.get(`${municipality}/${name}`) ?? defaultDistrictStyle(municipality, name)));
   const data = await jobs.run('buildings/far', { buildings: world.far.buildings, styles }, { priority: 95 });
   far = new FarCity(data, world.far);
+  far.level = render.quality.level;
   for (const key of loaded) far.cut(key, true);
   render.scene.add(far.root);
 }
@@ -67,7 +83,8 @@ export default {
     walls = facadeMaterial(textures);
     rails = railMaterial();
     relief = new ReliefRing(jobs, rails);
-    facadeUniforms.relief.value = ReliefRing.reach;
+    facadeUniforms.relief.value = 1;
+    configure(render.quality.level);
     void loadFar().catch((e) => ctx.log('buildings').error('The far city could not be built.', e));
     off = [
       events.on('world:tile', ({ key, level }) => {
@@ -75,18 +92,22 @@ export default {
         else loaded.add(key);
         far?.cut(key, level !== 'far');
       }),
+      events.on('render:quality', ({ quality }) => configure(quality.level)),
       world.addLayer({ id: 'buildings', levels: ['near', 'mid'], order: 20, required: true, build }),
       debug.value('Buildings', 'wall pieces', () => pieces),
       debug.value('Buildings', 'relief', () => `${relief.cells} cells, ${Math.round(relief.triangles / 1000)} K triangles, ${relief.waiting} waiting`),
       debug.value('Buildings', 'far boxes', () => far?.drawn ?? 0),
-      debug.toggle('Buildings', 'relief', { get: () => facadeUniforms.relief.value > 0, set: (on) => (facadeUniforms.relief.value = on ? ReliefRing.reach : 0) }),
+      debug.toggle('Buildings', 'relief', { get: () => facadeUniforms.relief.value > 0, set: (on) => (facadeUniforms.relief.value = on ? relief.reach : 0) }),
     ];
   },
 
   lateUpdate() {
     const { x, y, z } = render.camera.position;
     relief.update(x, y, z);
-    far?.update(render.camera, render.quality.farRadius);
+    if (far?.update(render.camera, render.quality.farRadius)) for (const [key, meshes] of distant) {
+      const visible = !far.hides(key);
+      for (const m of meshes) m.visible = visible;
+    }
     if (!environment) return;
     const lit = litShares(environment.timeOfDay);
     facadeUniforms.homes.value = lit.homes;
@@ -101,6 +122,7 @@ export default {
     far?.dispose();
     far = null;
     loaded.clear();
+    distant.clear();
     textures?.dispose();
     walls.dispose();
     rails.dispose();

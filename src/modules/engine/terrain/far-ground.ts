@@ -25,6 +25,8 @@ export class FarGround {
   readonly #out = new Float32Array(CAPACITY * 3);
   readonly #view: FarView = { x: Infinity, z: Infinity, altitude: 0, radius: 0 };
   #dirty = true;
+  /** Squares around the camera; the ones in view are copied to the card. */
+  #chosen = 0;
 
   constructor({ surface: s }: JobMap['terrain/far']['out'], far: FarData, noise: DataTexture, table: DataTexture) {
     const g = far.ground;
@@ -64,7 +66,23 @@ export class FarGround {
     return this.#taken[level].get(cellId(tx >> level, tz >> level)) ?? 0;
   };
 
-  update(x: number, z: number, altitude: number, radius: number): void {
+  /** `sees` tells whether a square with its middle at x, z and this half side can be in the picture. */
+  update(x: number, z: number, altitude: number, radius: number, sees: (x: number, z: number, half: number) => boolean): void {
+    this.#choose(x, z, altitude, radius);
+    const patch = this.#geometry.getAttribute('square') as InstancedBufferAttribute, squares = this.#out;
+    let n = 0;
+    for (let i = 0; i < this.#chosen * 3; i += 3) {
+      const side = squares[i + 2], half = (side * TILE_SIZE) / 2;
+      if (sees(squares[i] * TILE_SIZE + half, squares[i + 1] * TILE_SIZE + half, half)) patch.setXYZW(n++, squares[i], squares[i + 1], side, 0);
+    }
+    this.#geometry.instanceCount = n;
+    this.mesh.visible = n > 0;
+    patch.clearUpdateRanges();
+    patch.addUpdateRange(0, n * 4);
+    patch.needsUpdate = n > 0;
+  }
+
+  #choose(x: number, z: number, altitude: number, radius: number): void {
     const v = this.#view;
     if (!this.#dirty && Math.hypot(x - v.x, z - v.z) < 96 && Math.abs(altitude - v.altitude) < 40 + v.altitude * 0.1 && radius === v.radius) return;
     this.#dirty = false;
@@ -72,13 +90,7 @@ export class FarGround {
     v.z = z;
     v.altitude = altitude;
     v.radius = radius;
-    const n = choosePatches(v, this.#area, this.#count, this.#out), patch = this.#geometry.getAttribute('square') as InstancedBufferAttribute;
-    for (let i = 0; i < n; i++) patch.setXYZW(i, this.#out[i * 3], this.#out[i * 3 + 1], this.#out[i * 3 + 2], 0);
-    this.#geometry.instanceCount = n;
-    this.mesh.visible = n > 0;
-    patch.clearUpdateRanges();
-    patch.addUpdateRange(0, n * 4);
-    patch.needsUpdate = n > 0;
+    this.#chosen = choosePatches(v, this.#area, this.#count, this.#out);
   }
 
   dispose(): void {

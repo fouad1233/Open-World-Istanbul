@@ -24,6 +24,8 @@ attached to a node with `add`.
 
 Parts repeated with `b.instances` are copied into the same meshes up to 30,000 triangles in all; bigger ones keep their own instanced call.
 
+A static model wider than 80 m is cut into squares of 48 m or more per heavy class (`@kit/render/blocks.ts`): they share their vertices, and only the squares in view are drawn.
+
 ## Good to know
 
 - **Key:** the first call with a key decides the geometry, later calls ignore `data`; pass a function so it is not even built. Put

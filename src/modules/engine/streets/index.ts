@@ -1,5 +1,5 @@
 import { BufferAttribute, BufferGeometry, Group, Mesh, type Material } from 'three/webgpu';
-import type { GameModule, RenderService, RoadGraphService, TileView, Unsubscribe } from '@contracts';
+import type { GameModule, QualityLevel, RenderService, RoadGraphService, TileView, Unsubscribe } from '@contracts';
 import type { BridgeWay, StreetMesh, StreetTile } from '@contracts/ext/streets.ts';
 import { classMaterial } from '@kit/render/index.ts';
 import { TILE_SIZE } from '@kit/world/index.ts';
@@ -29,21 +29,21 @@ export function geometry(m: StreetMesh): BufferGeometry {
   return g;
 }
 
-/** Tiles nearer than this show kerbstones from above, gutters, drains and stains. */
-const DETAIL = 160;
+/** Metres to the edge of a tile up to which it shows kerbstones from above, gutters, drains and stains. */
+const DETAIL: Record<QualityLevel, number> = { low: 0, medium: 40, high: 120, ultra: 160 };
 
 /** Meshes with a part that is left out far away, and the middle of their tile. */
 interface Detailed { x: number; z: number; geometry: BufferGeometry; base: number; all: number }
 const detailed = new Set<Detailed>();
 
-/** Four meshes per tile at most. The ground casts shadows too: bridges and kerbs need them. */
+/** Four meshes per tile at most. The ground throws no shadow: under a bridge the lower face of its deck, which is `solid`, does. */
 function show(tile: StreetTile, view: TileView): void {
   const group = new Group(), made: BufferGeometry[] = [];
   const add = (mesh: StreetMesh | null, name: keyof Materials, order: number): void => {
     if (!mesh) return;
     const g = geometry(mesh), o = new Mesh(g, materials[name]);
     o.name = `streets ${name}`;
-    o.castShadow = name === 'solid' || (name === 'ground' && view.data.decks.length > 0);
+    o.castShadow = name === 'solid';
     o.receiveShadow = true;
     o.renderOrder = order;
     o.matrixAutoUpdate = false;
@@ -105,11 +105,11 @@ export default {
   },
 
   update() {
-    const { position } = render.camera;
+    const { position } = render.camera, detail = DETAIL[render.quality.level];
     solidity.update(position);
     for (const d of detailed) {
       const away = Math.max(Math.abs(position.x - d.x), Math.abs(position.z - d.z)) - TILE_SIZE / 2;
-      d.geometry.setDrawRange(0, away < DETAIL ? d.all : d.base);
+      d.geometry.setDrawRange(0, away <= detail ? d.all : d.base);
     }
   },
 

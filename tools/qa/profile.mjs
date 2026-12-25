@@ -7,6 +7,7 @@
  *   npm run -s profile -- --dist /tmp/x                 keep the build there; an existing one is used again (--build makes a new one)
  *   npm run -s profile -- --json before.json            save the numbers; --against before.json prints both
  *   npm run -s profile -- --dist /tmp/new --versus /tmp/old --rounds 2     two builds in turn, the only fair comparison on a shared machine
+ *   npm run -s profile -- --triangles [--presets low,high] [--places taksim,levent] [--json f] [--against f]     what is drawn, by pass and module
  *   npm run -s profile -- --mbit 50 --ping 30           a slower line, shared by all files
  *
  * The graphics card is left out: WebGPU calls that draw, upload or compile do nothing (`--card` lets the software card work).
@@ -32,7 +33,7 @@ const { values: o } = parseArgs({
     dist: { type: 'string', default: join(tmpdir(), 'owi-profile-dist') }, build: { type: 'boolean' }, walk: { type: 'string' }, json: { type: 'string' }, against: { type: 'string' },
     quality: { type: 'string', default: 'high' }, query: { type: 'string', default: '' }, mbit: { type: 'string' }, ping: { type: 'string', default: '0' }, card: { type: 'boolean' },
     versus: { type: 'string' }, rounds: { type: 'string', default: '2' }, top: { type: 'string', default: '25' }, limit: { type: 'string', default: '200' },
-    line: { type: 'string', default: 't2' },
+    line: { type: 'string', default: 't2' }, triangles: { type: 'boolean' }, presets: { type: 'string', default: 'low,medium,high' }, places: { type: 'string' },
   },
 });
 const dist = resolve(process.cwd(), o.dist), top = Number(o.top), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -113,6 +114,17 @@ try {
   playwright = createRequire(`${process.execPath}/../../lib/node_modules/`)('playwright');
 }
 const release = await browserSlot('heavy'), browser = await launchBrowser(playwright), deadline = performance.now() + Number(o.limit) * 1000;
+if (o.triangles) {
+  const { triangles, PLACES } = await import('./profile-triangles.mjs'), file = (name) => name && resolve(process.cwd(), name);
+  try {
+    await triangles({ browser, base, prepare, levels: o.presets.split(','), places: o.places?.split(',') ?? Object.keys(PLACES), json: file(o.json), against: file(o.against), query: o.query });
+  } finally {
+    await browser.close().catch(() => {});
+    release();
+    server.close();
+  }
+  process.exit(0);
+}
 const errors = new Map();
 const complain = (text) => errors.set(text.slice(0, 240), (errors.get(text.slice(0, 240)) ?? 0) + 1);
 

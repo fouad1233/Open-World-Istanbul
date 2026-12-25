@@ -5,6 +5,6 @@
   "summary": "Every building of the city: far boxes, facades with real windows, balconies and roofs near the player, collision walls.",
   "requires": ["jobs", "world", "render"],
   "optional": ["physics", "environment"],
-  "listens": ["world:tile"],
+  "listens": ["world:tile", "render:quality"],
   "order": 20
 }

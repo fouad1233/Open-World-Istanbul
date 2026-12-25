@@ -1,6 +1,8 @@
 import type { DistrictStyle, FarData, JobMap } from '@contracts';
 import { buildingSpec, STYLES, type BuildingSpec } from '@kit/facade/index.ts';
-import { BUILDING_KINDS } from '@kit/world/index.ts';
+import { closedRoofs, ROOFS } from './horizon.ts';
+import { parseTileKey } from '@core';
+import { BUILDING_KINDS, TILE_SIZE } from '@kit/world/index.ts';
 
 /** Numbers per box: two RGBA texels. */
 export const BOX_STRIDE = 8;
@@ -15,7 +17,7 @@ const SMALLEST = [0, 3.5, 6, 9, 13.5, 21, 34];
  * decimetres + 8 bits of 0.1 m), wall colour, roof colour (4 bits per channel) + style (4 bits) + random (8 bits).
  */
 export function packFar(b: FarData['buildings'], styles: Readonly<Record<number, DistrictStyle>>): JobMap['buildings/far']['out'] {
-  const boxes = new Float32Array(b.count * BOX_STRIDE), order = new Uint32Array(b.count), size = new Float32Array(b.count), tiles = b.tiles.length, steps = new Uint32Array(tiles * STEPS.length), high = new Float32Array(tiles), mosques: number[] = [];
+  const boxes = new Float32Array(b.count * BOX_STRIDE), order = new Uint32Array(b.count), size = new Float32Array(b.count), tiles = b.tiles.length, steps = new Uint32Array(tiles * STEPS.length), high = new Float32Array(tiles), rest = new Float32Array(tiles * STEPS.length), roofs = new Float32Array(tiles * ROOFS), mosques: number[] = [];
   for (let i = 0; i < b.count; i++) {
     const spec = buildingSpec({ osm: b.osm[i], kind: BUILDING_KINDS[b.kind[i]] ?? 'yes', width: Math.max(b.width[i], b.depth[i]), depth: Math.min(b.width[i], b.depth[i]), height: 0, levels: 0, estimate: b.height[i], roof: 0, roofHeight: 0, wallColor: 0, roofColor: 0 }, styles[b.neighbourhood[i]] ?? styles[0]);
     const w = b.width[i], d = b.depth[i], tall = spec.height + spec.parapet, rise = spec.special ? 0 : Math.min(4.4, (Math.min(w, d) / 2) * spec.roof.pitch);
@@ -35,9 +37,19 @@ export function packFar(b: FarData['buildings'], styles: Readonly<Record<number,
       while (n < list.length && size[list[n]] >= least) n++;
       steps[t * STEPS.length + s] = n;
     });
+    // Highest point of what is left out from each step on.
+    let top = -100;
+    for (let k = list.length - 1, s = 0; s < STEPS.length; s++) {
+      // The steps hold ever fewer houses, so walk from the last house to the first.
+      const kept = steps[t * STEPS.length + s];
+      for (; k >= kept; k--) top = Math.max(top, b.y[list[k]] + boxes[list[k] * BOX_STRIDE + 5] / 2560 + 5);
+      rest[t * STEPS.length + s] = top;
+    }
+    const { tx, tz } = parseTileKey(b.tiles[t]);
+    roofs.set(closedRoofs(b, t, tx * TILE_SIZE, tz * TILE_SIZE), t * ROOFS);
     for (const i of list) high[t] = Math.max(high[t], b.y[i] + boxes[i * BOX_STRIDE + 5] / 2560 + 8);
   }
-  return { boxes, order, steps, mosques: Float32Array.from(mosques), high };
+  return { boxes, order, steps, mosques: Float32Array.from(mosques), high, rest, roofs };
 }
 
 const pack = (a: number, b: number): number => Math.min(4095, Math.max(1, Math.round(a))) * 4096 + Math.min(4095, Math.max(1, Math.round(b)));

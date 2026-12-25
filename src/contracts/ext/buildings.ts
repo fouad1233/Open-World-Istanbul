@@ -54,7 +54,13 @@ declare module '../jobs.ts' {
      */
     'buildings/far': {
       in: { buildings: FarData['buildings']; styles: Readonly<Record<number, DistrictStyle>> };
-      out: { boxes: Float32Array<ArrayBuffer>; order: Uint32Array; steps: Uint32Array; mosques: Float32Array; high: Float32Array };
+      out: {
+        boxes: Float32Array<ArrayBuffer>; order: Uint32Array; steps: Uint32Array; mosques: Float32Array; high: Float32Array;
+        /** Highest point of the houses that each step leaves out, per tile and step. */
+        rest: Float32Array;
+        /** Heights below which no line of sight passes, -Infinity for open ground: 17 per tile, the whole and its 4 x 4 squares. */
+        roofs: Float32Array;
+      };
     };
   }
 }
