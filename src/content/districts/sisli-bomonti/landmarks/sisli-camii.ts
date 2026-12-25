@@ -8,7 +8,7 @@ import { imperialMosque } from '@kit/ottoman/mosques/imperial.ts';
 export default {
   build(b) {
     imperialMosque(b, {
-      dome: { diameter: 11.5, height: 20, windows: 16 }, hall: { width: 21, depth: 20, wall: 9 },
+      dome: { diameter: 11.5, height: 20, windows: 16 }, hall: { width: 21, depth: 20, wall: 7.6 },
       semiDomes: { left: 1, back: 1, right: 1 }, towers: { r: 1, rise: 0.6 }, tympanum: [5, 3], portico: { bays: 5, depth: 4.5, columnH: 4.6 },
       minarets: [{ at: 'front', side: 'right', height: 38, radius: 0.95, balconies: 2 }], platform: 0.6,
     });
