@@ -21,7 +21,7 @@ export async function turnClock(environment: Pick<EnvironmentService, 'timeOfDay
   if (now + hours >= 24) {
     const { day } = environment;
     environment.setTime(23.9999);
-    for (let i = 0; i < 40 && environment.day === day; i++) await wait(0.025);
+    for (let i = 0; i < 160 && environment.day === day; i++) await wait(0.025);
   }
   environment.setTime((now + hours) % 24);
 }

@@ -16,10 +16,10 @@ export function container(b: ModelBuilderApi): void {
   b.collideBox(1.34, 1.35, 0.9);
 }
 
-/** Where the rubbish of a home goes. Nothing is built when the street already has a bin close by. */
+/** Where the rubbish of a home goes. Nothing is built when the street already has a container close by; its small bins refuse a bag. */
 export function placeContainer(ctx: GameContext, world: WorldService, door: Doorstep): Unsubscribe {
   const { services } = ctx, spots = services.tryGet('spots');
-  if (spots?.near(door.position[0], door.position[2], 35, 'bin').length) return () => {};
+  if (spots?.near(door.position[0], door.position[2], 35, 'bin').some((s) => s.tags?.some((t) => t === 'container' || t === 'dumpster'))) return () => {};
   const free = (x: number, z: number): boolean => !world.isWater(x, z) && [[0, 0], [0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]].every(([a, b]) => !world.isInsideBuilding(x + a!, z + b!));
   const side: Vec3 = [Math.cos(door.yaw), 0, -Math.sin(door.yaw)];
   for (const d of [5, -5, 8, -8, 12, -12]) {

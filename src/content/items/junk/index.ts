@@ -2,6 +2,7 @@ import type { ItemDef } from '@contracts';
 
 /** What is left over. Belongs in a bin; worth nothing, except for the fine. */
 export default [
+  { id: 'garbage-bag', name: { tr: 'Çöp poşeti', en: 'Rubbish bag' }, icon: 'plastic-bag', kind: 'trash', price: 0, about: { tr: 'Ağzı bağlı. Konteynere kadar taşı.', en: 'Tied up. Carry it to the container.' } },
   { id: 'paper-wrap', name: { tr: 'Yağlı kâğıt', en: 'Greasy paper' }, icon: 'paper-wrap', kind: 'trash', price: 0, prop: 'crumpled-paper', about: { tr: 'İçindekini sen yedin.', en: 'You ate what was inside.' } },
   { id: 'paper-cone', name: { tr: 'Boş külah', en: 'Empty paper cone' }, icon: 'paper-cone', kind: 'trash', price: 0, prop: 'crumpled-paper', about: { tr: 'Dibinde biraz tuz kalmış.', en: 'A little salt at the bottom.' } },
   { id: 'paper-bag', name: { tr: 'Kesekâğıdı', en: 'Paper bag' }, icon: 'paper-bag', kind: 'trash', price: 0, prop: 'crumpled-paper', about: { tr: 'Üstünde dünün gazetesi yazıyor.', en: 'Made of yesterday’s newspaper.' } },

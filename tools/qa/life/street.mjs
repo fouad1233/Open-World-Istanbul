@@ -91,6 +91,18 @@ export const street = {
   },
   async gulls(g) {
     await g.go(QUAY, 20);
+    // The point lies at the edge of the quay: a few steps inland, on dry stone.
+    const dry = await g.eval(async () => {
+      const world = window.owi.services.get('world'), p = window.__qa.player.position, x = p.x, z = p.z;
+      for (let d = 4; d < 60; d += 4) {
+        const ring = [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].map(([a, b]) => world.surfaceHeight(x + a, z + d + b, 20));
+        if (ring.some((y) => !(y > 0.4)) || Math.max(...ring) - Math.min(...ring) > 0.6) continue;
+        await window.__life.stand([x, ring[0] + 0.05, z + d], [x, ring[0], z - 50]);
+        return d;
+      }
+      return 0;
+    });
+    if (!dry) return [false, 'no dry ground at the quay of Eminönü'];
     await give(g, [['simit', 1]]);
     const had = (await g.purse()).bag.simit;
     const near = await g.run(25, () => [...window.owi.services.get('animals').all].filter((a) => a.species === 'gull' && Math.hypot(a.position.x - window.__qa.player.position.x, a.position.z - window.__qa.player.position.z) < 45).length);
@@ -132,11 +144,13 @@ export const street = {
     await g.eval(() => (window.owi.events.on('seat:served', () => (window.__served = true))));
     await g.tap('interact');
     let how = '';
-    const asked = await g.live(3, () => window.__life.dialog());
-    if (asked) {
-      how = `${asked.text} ${asked.options.join(' / ')}`;
+    if (await g.live(3, () => !!document.querySelector('.shop.ui-panel'))) {
+      await g.press('Digit1');
+      how = await g.eval(() => document.querySelector('.shop.ui-panel').innerText.replace(/\s+/g, ' ').slice(0, 60));
       await g.picture('tea-menu');
-      await g.answer('Çay');
+      await g.press('Enter');
+      await g.live(0.5);
+      if (await g.eval(() => !!document.querySelector('.shop.ui-panel'))) await g.press('Escape');
     }
     const drinking = await g.run(60, () => window.__qa.player.character.animation === 'sit-tea' && window.owi.services.get('economy').money < 500);
     await g.live(1.5);
@@ -200,7 +214,10 @@ export const street = {
     const offer = await g.use('animals-pet');
     await g.live(1.6);
     await g.picture('cat', { from: [2, 1.1, -0.7], at: [0, 0.5, -0.5] });
-    await g.live(12, () => window.__qa.player.mode === 'foot');
+    // It goes on as long as the player likes; walking ends it.
+    await g.live(4);
+    await g.hold('move-y', () => g.live(1.5));
+    await g.live(8, () => window.__qa.player.mode === 'foot');
     const end = await g.eval(() => ({ petted: window.__petted, mode: window.__qa.player.mode, gap: Math.hypot(window.__cat.position.x - window.__qa.player.position.x, window.__cat.position.z - window.__qa.player.position.z) }));
     await g.eval(() => window.owi.services.get('animals').despawn(window.__cat));
     return [end.petted === 1 && end.mode === 'foot', `"${offer.text}", ${JSON.stringify(end)}`];
