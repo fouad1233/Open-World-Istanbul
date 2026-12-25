@@ -88,6 +88,26 @@ const STEPS = {
     const b = await g.eval(here), way = Math.hypot(b.x - a.x, b.z - a.z);
     return [way > 3, `${way.toFixed(1)} m in 2 s, height ${a.y.toFixed(1)} -> ${b.y.toFixed(1)}, ${b.mode}`];
   },
+  async home() {
+    // The rooms float high above the city. The streets below are given up some real seconds after the door has closed, and the player must not mind.
+    await g.eval(() => window.__qa.wait(window.owi.services.get('interiors').enter('home-cihangir')));
+    for (let i = 0; i < 25; i++) {
+      await g.run(1);
+      await tab.waitForTimeout(600);
+    }
+    const here = () => ({ ...window.__qa.player.position }), ways = [];
+    const below = await g.eval(() => window.owi.services.get('world').isReady(window.__qa.player.position.x, window.__qa.player.position.z, 4));
+    for (const key of ['move-y', '-move-y', 'move-x', '-move-x']) {
+      const a = await g.eval(here);
+      await g.hold(key, () => g.run(0.8));
+      const b = await g.eval(here);
+      ways.push(Math.hypot(b.x - a.x, b.z - a.z));
+    }
+    await g.picture('home', { frames: 6 });
+    await g.eval(() => window.__qa.wait(window.owi.services.get('interiors').leave()));
+    // A wall may be in one of the ways.
+    return [ways.filter((w) => w > 0.8).length >= 3, `W S A D in the flat: ${ways.map((w) => w.toFixed(1)).join(', ')} m; the street below is ${below ? 'still there' : 'given up'}`];
+  },
   async cheat() {
     // `money` has a P (photo), `flying cars` a C (crouch): after either one the player stands and time goes on.
     const typed = async (find) => {
