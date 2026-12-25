@@ -1,0 +1,571 @@
+{
+ "id": "beylerbeyi",
+ "name": {
+  "tr": "Beylerbeyi",
+  "en": "Beylerbeyi"
+ },
+ "municipality": "Üsküdar",
+ "side": "asia",
+ "neighbourhoods": [
+  "Üsküdar/Beylerbeyi Mahallesi",
+  "Üsküdar/Burhaniye Mahallesi",
+  "Üsküdar/Kirazlıtepe Mahallesi",
+  "Üsküdar/Küplüce Mahallesi"
+ ],
+ "center": [
+  41.0428,
+  29.042
+ ],
+ "about": {
+  "tr": "Köprünün ayağında sultan sarayı, iskelede çınar, rıhtımda balıkçı masaları. Tepelere çıktıkça apartmanlar.",
+  "en": "A sultan's palace at the foot of the bridge, plane trees by the pier, fish tables on the quay. Flats up on the hills."
+ },
+ "style": {
+  "facades": {
+   "apartment": 5,
+   "timber": 3,
+   "yali": 2,
+   "rowhouse": 1,
+   "villa": 1
+  },
+  "palette": [
+   "#f0e9d8",
+   "#d9b36c",
+   "#8c3b32",
+   "#c9d3c5",
+   "#e4c9ab",
+   "#7d9bab"
+  ],
+  "roofs": {
+   "hipped": 6,
+   "flat": 3
+  },
+  "floors": {
+   "min": 2,
+   "max": 5,
+   "typical": 3
+  },
+  "shopfronts": 0.4,
+  "streets": "cobble",
+  "wear": 0.4,
+  "greenery": 0.5
+ },
+ "life": {
+  "pedestrians": 1,
+  "traffic": 1,
+  "parkedCars": 0.9,
+  "people": {
+   "local-man": 3,
+   "local-woman": 3,
+   "elder-man": 2,
+   "elder-woman": 1,
+   "fisherman": 2,
+   "waiter": 1,
+   "child": 2,
+   "tourist": 1
+  },
+  "vehicles": {
+   "taxi": 3,
+   "dolmus": 2,
+   "commuter-125": 2,
+   "panel-van": 1
+  },
+  "animals": {
+   "cats": 22,
+   "dogs": 4,
+   "gulls": 30,
+   "pigeons": 10
+  }
+ },
+ "landmarks": [
+  {
+   "id": "beylerbeyi-sarayi",
+   "name": {
+    "tr": "Beylerbeyi Sarayı",
+    "en": "Beylerbeyi Palace"
+   },
+   "kind": "palace",
+   "file": "landmarks/beylerbeyi-sarayi",
+   "at": [
+    41.04272,
+    29.040034
+   ],
+   "headingDeg": 323.5,
+   "height": 18,
+   "radius": 44,
+   "y": 3,
+   "clear": {
+    "osm": [
+     "w61736367"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.04272,
+       29.040034
+      ],
+      "radius": 44
+     },
+     "y": 3,
+     "blend": 8
+    }
+   ],
+   "about": {
+    "tr": "Abdülaziz'in yazlık sarayı. Fransa İmparatoriçesi Eugénie burada ağırlandı; II. Abdülhamid de son yıllarını bu odalarda geçirdi.",
+    "en": "The summer palace of Sultan Abdülaziz. Empress Eugénie of France stayed here, and Abdülhamid II spent his last years in these rooms."
+   }
+  },
+  {
+   "id": "beylerbeyi-deniz-kosku-kuzey",
+   "name": {
+    "tr": "Kuzey Deniz Köşkü",
+    "en": "North Bathing Pavilion"
+   },
+   "kind": "palace",
+   "file": "landmarks/deniz-kosku",
+   "at": [
+    41.043327,
+    29.040608
+   ],
+   "headingDeg": 323.5,
+   "height": 14,
+   "radius": 8,
+   "y": 2.2,
+   "about": {
+    "tr": "Rıhtımdaki iki köşkten biri. Saray halkı Boğaz'ı buradan seyrederdi.",
+    "en": "One of the two pavilions on the quay, where the court watched the strait."
+   }
+  },
+  {
+   "id": "beylerbeyi-deniz-kosku-guney",
+   "name": {
+    "tr": "Güney Deniz Köşkü",
+    "en": "South Bathing Pavilion"
+   },
+   "kind": "palace",
+   "file": "landmarks/deniz-kosku",
+   "at": [
+    41.042337,
+    29.038921
+   ],
+   "headingDeg": 323.5,
+   "height": 14,
+   "radius": 8,
+   "y": 2.2,
+   "about": {
+    "tr": "Çadır biçimli çatısıyla vapurdan hemen seçilir.",
+    "en": "Its tent-like roof is easy to spot from the ferry."
+   }
+  },
+  {
+   "id": "beylerbeyi-camii",
+   "name": {
+    "tr": "Beylerbeyi Camii",
+    "en": "Beylerbeyi Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/beylerbeyi-camii",
+   "at": [
+    41.045086,
+    29.045806
+   ],
+   "headingDeg": 323.5,
+   "height": 33,
+   "radius": 26,
+   "y": 2.4,
+   "clear": {
+    "osm": [
+     "w499172507"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.045129,
+       29.045763
+      ],
+      "radius": 21
+     },
+     "y": 2.4,
+     "blend": 4
+    }
+   ],
+   "about": {
+    "tr": "I. Abdülhamid, annesi Rabia Sultan için 1778'de yaptırdı. İki minaresi vapurla yaklaşırken sizi karşılar.",
+    "en": "Abdülhamid I built it in 1778 in memory of his mother. Its two minarets greet you as the ferry comes in."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "beylerbeyi-meydani",
+   "name": {
+    "tr": "Beylerbeyi İskele Meydanı",
+    "en": "Beylerbeyi Pier Square"
+   },
+   "type": "square",
+   "at": [
+    41.045,
+    29.0453
+   ]
+  },
+  {
+   "id": "cinaralti",
+   "name": {
+    "tr": "Çınaraltı Çay Bahçesi",
+    "en": "Under the Plane Tea Garden"
+   },
+   "type": "cafe",
+   "at": [
+    41.0449,
+    29.045
+   ],
+   "shop": "tea-garden",
+   "headingDeg": 323
+  },
+  {
+   "id": "iskele-balikcisi",
+   "name": {
+    "tr": "İskele Balıkçısı",
+    "en": "Pier Fish Restaurant"
+   },
+   "type": "food",
+   "at": [
+    41.045624,
+    29.04669
+   ],
+   "shop": "fish-restaurant",
+   "headingDeg": 143
+  },
+  {
+   "id": "kopru-alti-balik",
+   "name": {
+    "tr": "Köprü Altı Balık",
+    "en": "Under the Bridge Fish"
+   },
+   "type": "food",
+   "at": [
+    41.04566,
+    29.046853
+   ],
+   "shop": "fish-restaurant",
+   "headingDeg": 143
+  },
+  {
+   "id": "beylerbeyi-rihtimi",
+   "name": {
+    "tr": "Beylerbeyi Rıhtımı",
+    "en": "Beylerbeyi Quay"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.04525,
+    29.04525
+   ],
+   "headingDeg": 323
+  }
+ ],
+ "props": [
+  {
+   "prop": "tea-table",
+   "at": [
+    41.04488,
+    29.04497
+   ],
+   "headingDeg": 323,
+   "row": {
+    "count": 3,
+    "spacing": 2.6
+   }
+  },
+  {
+   "prop": "tea-stool",
+   "at": [
+    41.04486,
+    29.04495
+   ],
+   "headingDeg": 323,
+   "row": {
+    "count": 4,
+    "spacing": 1.4
+   }
+  },
+  {
+   "prop": "table-meze",
+   "at": [
+    41.04578,
+    29.04668
+   ],
+   "headingDeg": 323,
+   "row": {
+    "count": 4,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "cafe-set-umbrella",
+   "at": [
+    41.04545,
+    29.0459
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 3.2
+   }
+  },
+  {
+   "prop": "bench-shore",
+   "at": [
+    41.0452,
+    29.04516
+   ],
+   "headingDeg": 323,
+   "row": {
+    "count": 3,
+    "spacing": 3.5
+   }
+  },
+  {
+   "prop": "fishing-rod",
+   "at": [
+    41.04532,
+    29.04537
+   ],
+   "headingDeg": 323,
+   "row": {
+    "count": 3,
+    "spacing": 2.5
+   }
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.04498,
+    29.04522
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "flag-pole",
+   "at": [
+    41.0451,
+    29.04516
+   ],
+   "headingDeg": 323
+  },
+  {
+   "prop": "lamp-promenade",
+   "at": [
+    41.0454,
+    29.0455
+   ],
+   "headingDeg": 323,
+   "row": {
+    "count": 4,
+    "spacing": 14
+   }
+  },
+  {
+   "prop": "stall-fish",
+   "at": [
+    41.04476,
+    29.04482
+   ],
+   "headingDeg": 40
+  },
+  {
+   "prop": "bollard-iron",
+   "at": [
+    41.04515,
+    29.04505
+   ],
+   "headingDeg": 323,
+   "row": {
+    "count": 8,
+    "spacing": 2
+   }
+  },
+  {
+   "prop": "street-name-post",
+   "at": [
+    41.04478,
+    29.0453
+   ],
+   "headingDeg": 143
+  }
+ ],
+ "people": [
+  {
+   "archetype": "elder-man",
+   "activity": "sit-tea",
+   "at": [
+    41.04488,
+    29.04498
+   ],
+   "headingDeg": 323
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "talk",
+   "at": [
+    41.04486,
+    29.04503
+   ],
+   "headingDeg": 250
+  },
+  {
+   "archetype": "waiter",
+   "activity": "idle",
+   "at": [
+    41.04547,
+    29.04596
+   ],
+   "headingDeg": 200,
+   "hours": [
+    11,
+    24
+   ]
+  },
+  {
+   "archetype": "local-man",
+   "activity": "sit-eat",
+   "at": [
+    41.04578,
+    29.04668
+   ],
+   "headingDeg": 323,
+   "hours": [
+    12,
+    23
+   ]
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "sit-eat",
+   "at": [
+    41.0458,
+    29.04662
+   ],
+   "headingDeg": 143,
+   "hours": [
+    12,
+    23
+   ]
+  },
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    41.04533,
+    29.04537
+   ],
+   "headingDeg": 323
+  },
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    41.04529,
+    29.04529
+   ],
+   "headingDeg": 323,
+   "chance": 0.6
+  },
+  {
+   "archetype": "fishmonger",
+   "activity": "sell",
+   "at": [
+    41.04477,
+    29.04484
+   ],
+   "headingDeg": 40,
+   "hours": [
+    8,
+    19
+   ]
+  },
+  {
+   "archetype": "child",
+   "activity": "idle",
+   "at": [
+    41.04502,
+    29.04526
+   ],
+   "headingDeg": 0,
+   "hours": [
+    10,
+    19
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.04515,
+    29.0452
+   ],
+   "headingDeg": 143,
+   "hours": [
+    9,
+    18
+   ]
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "fishing-boat",
+   "at": [
+    41.04565,
+    29.04575
+   ],
+   "headingDeg": 55,
+   "chance": 0.9
+  },
+  {
+   "vehicle": "rowing-boat",
+   "at": [
+    41.0455,
+    29.0454
+   ],
+   "headingDeg": 60,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "speedboat",
+   "at": [
+    41.0461,
+    29.0466
+   ],
+   "headingDeg": 55,
+   "chance": 0.5
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.04492,
+    29.04492
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Çaycının tepsisinde eksik bir şey yok, fazlası var.",
+    "en": "The tea man's tray is missing nothing; it has one thing too many."
+   }
+  },
+  {
+   "at": [
+    41.043327,
+    29.0407
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Sultanın mayosunu nerede astığını düşün.",
+    "en": "Think where the sultan hung up his bathing clothes."
+   }
+  }
+ ]
+}

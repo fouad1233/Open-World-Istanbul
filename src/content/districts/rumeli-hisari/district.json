@@ -1,0 +1,589 @@
+{
+ "id": "rumeli-hisari",
+ "name": {
+  "tr": "Rumeli Hisarı",
+  "en": "Rumeli Hisarı"
+ },
+ "municipality": "Sarıyer",
+ "side": "europe",
+ "neighbourhoods": [
+  "Sarıyer/Baltalimanı Mahallesi",
+  "Sarıyer/Fatih Sultan Mehmet Mahallesi",
+  "Sarıyer/Rumelihisarı Mahallesi"
+ ],
+ "center": [
+  41.085,
+  29.056
+ ],
+ "about": {
+  "tr": "İkinci köprünün altında surlar, sahilde kahvaltı, yokuşta öğrenciler, oltada çinekop.",
+  "en": "Walls under the second bridge, breakfast on the shore, students on the slope, bluefish on the line."
+ },
+ "style": {
+  "facades": {
+   "apartment": 4,
+   "timber": 3,
+   "yali": 2,
+   "villa": 2,
+   "informal": 1
+  },
+  "palette": [
+   "#efe6d2",
+   "#d8a882",
+   "#c46f55",
+   "#b9c4bb",
+   "#f2efe6",
+   "#8a4b3a",
+   "#a9b7c6"
+  ],
+  "roofs": {
+   "hipped": 6,
+   "flat": 2
+  },
+  "floors": {
+   "min": 2,
+   "max": 5,
+   "typical": 3
+  },
+  "shopfronts": 0.3,
+  "streets": "cobble",
+  "wear": 0.45,
+  "greenery": 0.65
+ },
+ "life": {
+  "pedestrians": 1.2,
+  "traffic": 1.2,
+  "parkedCars": 0.8,
+  "people": {
+   "student": 5,
+   "local-man": 2,
+   "local-woman": 2,
+   "fisherman": 2,
+   "jogger": 2,
+   "tourist": 2,
+   "elder-man": 1
+  },
+  "vehicles": {
+   "taxi": 3,
+   "dolmus": 1,
+   "commuter-125": 2,
+   "scooter-courier": 2
+  },
+  "animals": {
+   "cats": 18,
+   "dogs": 5,
+   "gulls": 25,
+   "pigeons": 6
+  }
+ },
+ "landmarks": [
+  {
+   "id": "rumeli-hisari",
+   "name": {
+    "tr": "Rumeli Hisarı",
+    "en": "Rumeli Fortress"
+   },
+   "kind": "fortress",
+   "file": "landmarks/rumeli-hisari",
+   "at": [
+    41.0848,
+    29.0561
+   ],
+   "headingDeg": 0,
+   "height": 81,
+   "radius": 142,
+   "y": 0,
+   "clear": {
+    "osm": [
+     "r7318154",
+     "w866220488"
+    ]
+   },
+   "about": {
+    "tr": "Fatih, İstanbul'u almadan bir yıl önce, 1452'de dört ayda yaptırdı. Boğaz'dan geçen gemiler buradaki toplardan izinsiz kurtulamazdı.",
+    "en": "Mehmed the Conqueror had it built in four months in 1452, a year before he took the city. No ship passed its guns without leave."
+   }
+  },
+  {
+   "id": "perili-kosk",
+   "name": {
+    "tr": "Perili Köşk",
+    "en": "Haunted Mansion"
+   },
+   "kind": "house",
+   "file": "landmarks/perili-kosk",
+   "at": [
+    41.089073,
+    29.056564
+   ],
+   "headingDeg": 84.5,
+   "height": 27,
+   "radius": 13,
+   "y": 12,
+   "clear": {
+    "osm": [
+     "w884165212"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.089073,
+       29.056564
+      ],
+      "radius": 13
+     },
+     "y": 12,
+     "blend": 6
+    }
+   ],
+   "about": {
+    "tr": "Yıllarca yarım kaldığı için adı periliye çıktı. Kırmızı tuğlası ve kulesiyle köprünün altında kendini hemen belli eder.",
+    "en": "It stood unfinished for years, so people said it was haunted. The red brick and the tower give it away under the bridge."
+   }
+  },
+  {
+   "id": "haci-kemalettin-camii",
+   "name": {
+    "tr": "Hacı Kemalettin Camii",
+    "en": "Hacı Kemalettin Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/haci-kemalettin-camii",
+   "at": [
+    41.087078,
+    29.056712
+   ],
+   "headingDeg": 319.5,
+   "height": 19,
+   "radius": 15,
+   "y": 5,
+   "clear": {
+    "osm": [
+     "w1364777728"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.087078,
+       29.056712
+      ],
+      "radius": 15
+     },
+     "y": 5,
+     "blend": 5
+    }
+   ],
+   "about": {
+    "tr": "Sahil yolunun kıyısında küçük bir mahalle camisi. Cumaları cemaat kaldırıma taşar.",
+    "en": "A small neighbourhood mosque by the shore road. On Fridays the congregation spills onto the pavement."
+   }
+  },
+  {
+   "id": "baltalimani-sahil-sarayi",
+   "name": {
+    "tr": "Baltalimanı Sahil Sarayı",
+    "en": "Baltalimanı Coast Palace"
+   },
+   "kind": "palace",
+   "file": "landmarks/baltalimani-sahil-sarayi",
+   "at": [
+    41.095624,
+    29.053684
+   ],
+   "headingDeg": 90,
+   "height": 14,
+   "radius": 30,
+   "y": 2,
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.095624,
+       29.053684
+      ],
+      "radius": 29
+     },
+     "y": 2,
+     "blend": 4
+    }
+   ],
+   "about": {
+    "tr": "1838'deki Baltalimanı Ticaret Antlaşması'nın adı bu kıyıdan gelir. Saray şimdi kemik hastanesi; hastalar Boğaz'a karşı iyileşiyor.",
+    "en": "The 1838 trade treaty of Balta Liman takes its name from this shore. The palace is a bone hospital now; patients mend facing the water."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "hisar-sahili",
+   "name": {
+    "tr": "Hisar Sahili",
+    "en": "Fortress Shore"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.0844,
+    29.05702
+   ],
+   "headingDeg": 90
+  },
+  {
+   "id": "hisar-kapisi",
+   "name": {
+    "tr": "Hisar Giriş Kapısı",
+    "en": "Fortress Gate"
+   },
+   "type": "square",
+   "at": [
+    41.08435,
+    29.0568
+   ]
+  },
+  {
+   "id": "hisar-simitcisi",
+   "name": {
+    "tr": "Sahil Simitçisi",
+    "en": "Shore Simit Cart"
+   },
+   "type": "food",
+   "at": [
+    41.0835,
+    29.05687
+   ],
+   "shop": "simit-cart",
+   "headingDeg": 110
+  },
+  {
+   "id": "japon-bahcesi",
+   "name": {
+    "tr": "Baltalimanı Japon Bahçesi",
+    "en": "Baltalimanı Japanese Garden"
+   },
+   "type": "square",
+   "at": [
+    41.0987,
+    29.0537
+   ]
+  },
+  {
+   "id": "cinekop-noktasi",
+   "name": {
+    "tr": "Çinekop Noktası",
+    "en": "Anglers' Spot"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.0826,
+    29.05657
+   ],
+   "headingDeg": 120
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-shore",
+   "at": [
+    41.0831,
+    29.05679
+   ],
+   "headingDeg": 110,
+   "row": {
+    "count": 3,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "bench-shore",
+   "at": [
+    41.08225,
+    29.05627
+   ],
+   "headingDeg": 130,
+   "row": {
+    "count": 2,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "cafe-set-umbrella",
+   "at": [
+    41.08282,
+    29.05665
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 3.2
+   }
+  },
+  {
+   "prop": "tea-table-backgammon",
+   "at": [
+    41.08255,
+    29.0565
+   ],
+   "headingDeg": 40
+  },
+  {
+   "prop": "fishing-rod",
+   "at": [
+    41.08262,
+    29.05662
+   ],
+   "headingDeg": 120,
+   "row": {
+    "count": 3,
+    "spacing": 2.2
+   }
+  },
+  {
+   "prop": "fish-box",
+   "at": [
+    41.0826,
+    29.05655
+   ],
+   "headingDeg": 30
+  },
+  {
+   "prop": "lamp-promenade",
+   "at": [
+    41.0854,
+    29.0571
+   ],
+   "headingDeg": 90,
+   "row": {
+    "count": 5,
+    "spacing": 18
+   }
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.0838,
+    29.05695
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "flag-pole",
+   "at": [
+    41.08437,
+    29.05688
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "stall-fish",
+   "at": [
+    41.08245,
+    29.05642
+   ],
+   "headingDeg": 120
+  },
+  {
+   "prop": "tub-olive",
+   "at": [
+    41.08432,
+    29.05682
+   ],
+   "headingDeg": 90,
+   "row": {
+    "count": 2,
+    "spacing": 5
+   }
+  },
+  {
+   "prop": "drinking-fountain",
+   "at": [
+    41.0848,
+    29.05705
+   ],
+   "headingDeg": 90
+  }
+ ],
+ "people": [
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    41.08262,
+    29.05664
+   ],
+   "headingDeg": 120,
+   "hours": [
+    5,
+    20
+   ]
+  },
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    41.08258,
+    29.0566
+   ],
+   "headingDeg": 125,
+   "hours": [
+    17,
+    24
+   ],
+   "chance": 0.7
+  },
+  {
+   "archetype": "student",
+   "activity": "sit-tea",
+   "at": [
+    41.08282,
+    29.05665
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "student",
+   "activity": "talk",
+   "at": [
+    41.08285,
+    29.05668
+   ],
+   "headingDeg": 270
+  },
+  {
+   "archetype": "student",
+   "activity": "selfie",
+   "at": [
+    41.0844,
+    29.05705
+   ],
+   "headingDeg": 270,
+   "hours": [
+    9,
+    20
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.0846,
+    29.0571
+   ],
+   "headingDeg": 270,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.0835,
+    29.0569
+   ],
+   "headingDeg": 110,
+   "hours": [
+    7,
+    19
+   ]
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit",
+   "at": [
+    41.0831,
+    29.05679
+   ],
+   "headingDeg": 110
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "pet",
+   "at": [
+    41.08322,
+    29.05687
+   ],
+   "headingDeg": 200,
+   "chance": 0.7
+  },
+  {
+   "archetype": "musician",
+   "activity": "play-saz",
+   "at": [
+    41.0838,
+    29.0569
+   ],
+   "headingDeg": 90,
+   "hours": [
+    16,
+    23
+   ],
+   "chance": 0.8
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.08432,
+    29.05668
+   ],
+   "headingDeg": 5,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "fishing-boat",
+   "at": [
+    41.0822,
+    29.0567
+   ],
+   "headingDeg": 40,
+   "chance": 0.9
+  },
+  {
+   "vehicle": "rowing-boat",
+   "at": [
+    41.0842,
+    29.0576
+   ],
+   "headingDeg": 10,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "commuter-125",
+   "at": [
+    41.0834,
+    29.05672
+   ],
+   "headingDeg": 20,
+   "chance": 0.7
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.08437,
+    29.05683
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Fatih'in kapısında, saksının yanında.",
+    "en": "At the Conqueror's door, beside the planter."
+   }
+  },
+  {
+   "at": [
+    41.08262,
+    29.05658
+   ],
+   "y": 0.8,
+   "hint": {
+    "tr": "Balıkçının kovasına bak, çinekoptan başka bir şey var.",
+    "en": "Look in the angler's box: there is more than bluefish."
+   }
+  }
+ ]
+}
