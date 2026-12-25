@@ -13,7 +13,7 @@ flowchart TB
   S[render-system.ts<br/>RenderService] --> M[matrices.ts<br/>one matrix pass per frame] --> P
   subgraph P[post-chain.ts, one RenderPipeline]
     direction LR
-    A[scene pass<br/>HDR + depth] --> AO[ambient-occlusion.ts<br/>GTAO, half size] --> T[TRAA<br/>ultra only] --> B[bloom] --> L[look.ts<br/>film curve, grade] --> F[FXAA or SMAA] --> E[vignette, dither]
+    A[scene pass<br/>HDR + depth] --> AO[ambient-occlusion.ts<br/>GTAO, half size] --> T[TRAA<br/>ultra only] --> B[bloom] --> L[look.ts<br/>film curve, grade] --> F[FXAA or SMAA] --> X[enlarging along the edges<br/>FSR 1] --> E[vignette, dither]
   end
   P --> C[(canvas in #game)]
   A -. 32×18 picture, 5 times a second .-> X[exposure-meter.ts] -. exposure .-> L
@@ -25,6 +25,7 @@ flowchart TB
 | `gpu.ts` | asks for the limits a city needs, reversed depth buffer, falls back to WebGL2 |
 | `quality.ts` | the four presets, first guess from card, memory and screen, pixel budget per level |
 | `calibration.ts` | first start with a graphics card: measures behind the loading screen and picks the preset, so that it need not change in play |
+| `post-chain.ts`, size of the picture | the scene has as many pixels as the preset and the governor allow (never under 0.65 million), the canvas has more (`canvasPixels`), and FSR 1 enlarges the one to the other; a canvas that is too small would be smeared by the browser, which is what a Retina screen shows as fog. Off with temporal antialiasing and without a graphics card; `?fsr` shows it there too |
 | `bookkeeping.ts` | repairs of three.js 0.188: the record of a thing ends with its geometry (otherwise about 40 MB stay behind per quarter), shared buffers are not destroyed under everybody's feet, shaders stay for whoever comes back |
 | `shader-gate.ts` | builds new shaders in the background and leaves out of the picture what has none yet; without it a hundred new shaders freeze the browser for seconds |
 | `governor.ts` | render scale first, then preset; every failed attempt doubles the wait, so it does not swing |

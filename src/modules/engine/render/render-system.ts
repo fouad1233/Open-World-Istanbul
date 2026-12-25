@@ -11,7 +11,7 @@ import { Governor } from './governor.ts';
 import { createRenderer, type GpuInfo } from './gpu.ts';
 import { updateMatrices } from './matrices.ts';
 import { PostChain, type Effects } from './post-chain.ts';
-import { guessLevel, LEVELS, pixelRatio, presetFor } from './quality.ts';
+import { canvasRatio, guessLevel, LEVELS, pixelRatio, presetFor } from './quality.ts';
 import { ShaderGate } from './shader-gate.ts';
 
 const MEMORY_KEY = 'owi.render.auto';
@@ -60,6 +60,8 @@ export class RenderSystem implements RenderService {
   #chain: PostChain | undefined;
   #chainStale = true;
   #resized = true;
+  /** Pixels of the scene per pixel of the canvas, along one side. */
+  #sceneScale = 1;
   #lost = false;
   #last = 0;
   #frame = 0;
@@ -293,16 +295,30 @@ export class RenderSystem implements RenderService {
     this.#chainStale = false;
     this.#chain?.dispose();
     const { ambientOcclusion, bloom, antialias } = this.#quality;
-    this.#chain = new PostChain(this.renderer, this.scene, this.camera, { ambientOcclusion, bloom, antialias, ...this.#effects });
+    this.#chain = new PostChain(this.renderer, this.scene, this.camera, { ambientOcclusion, bloom, antialias, enlarge: this.#enlarges, ...this.#effects });
+    this.#chain.scale = this.#sceneScale;
     this.meter.source = this.#chain.scenePass.renderTarget.texture;
+  }
+
+  /** Temporal antialiasing has its own way to full size, and without a graphics card the enlarging costs more than the scene. `?fsr` shows it anyway. */
+  get #enlarges(): boolean {
+    const antialias = this.#effects.antialias ?? this.#quality.antialias;
+    return (antialias === 'fxaa' || antialias === 'smaa') && (!this.gpu.software || this.#ctx.params.has('fsr'));
   }
 
   #resize(): void {
     this.#resized = false;
     const width = Math.max(1, this.#host.clientWidth), height = Math.max(1, this.#host.clientHeight);
     const scale = this.#ctx.settings.get('renderScale') * (this.#auto() && !this.#still ? this.#governor.scale : 1);
-    this.renderer.setPixelRatio(pixelRatio(this.#quality.level, width, height, devicePixelRatio, scale));
-    this.renderer.setSize(width, height, false);
+    const { level } = this.#quality, scene = pixelRatio(level, width, height, devicePixelRatio, scale);
+    const canvas = this.#enlarges ? Math.max(scene, canvasRatio(level, width, height, devicePixelRatio)) : scene;
+    // Another scale of the scene leaves the canvas alone: resizing it would make the picture blink.
+    if (canvas !== this.renderer.getPixelRatio() || width !== this.size.width || height !== this.size.height) {
+      this.renderer.setPixelRatio(canvas);
+      this.renderer.setSize(width, height, false);
+    }
+    this.#sceneScale = scene / canvas;
+    if (this.#chain) this.#chain.scale = this.#sceneScale;
     if (width === this.size.width && height === this.size.height) return;
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
@@ -323,7 +339,7 @@ export class RenderSystem implements RenderService {
     const AA = ['none', 'fxaa', 'smaa', 'traa'] as const;
     this.#off.push(
       debug.value('Render', 'backend', () => `${this.backend} ${this.gpu.name}`),
-      debug.value('Render', 'quality', () => `${this.#quality.level}${this.#auto() ? ' (auto)' : ''}, ${renderer.domElement.width}×${renderer.domElement.height}`),
+      debug.value('Render', 'quality', () => `${this.#quality.level}${this.#auto() ? ' (auto)' : ''}, ${renderer.domElement.width}×${renderer.domElement.height} from ${Math.round(this.#sceneScale * 100)} %`),
       debug.value('Render', 'draw calls', () => stats.drawCalls),
       debug.value('Render', 'triangles', () => `${(stats.triangles / 1e6).toFixed(2)} M`),
       debug.value('Render', 'CPU / GPU ms', () => `${stats.frameMs.toFixed(1)} / ${stats.gpuMs ? stats.gpuMs.toFixed(1) : '?'}`),

@@ -15,7 +15,7 @@ const FADE_END = 1800;
  * without bleeding over silhouettes. Normals come from depth, so no extra render target for every material.
  * Returns the light that is left, 0..1.
  */
-export function ambientOcclusion(scenePass: PassNode, camera: PerspectiveCamera, strength: UniformNode<'float', number>): { node: Node<'float'>; dispose(): void } {
+export function ambientOcclusion(scenePass: PassNode, camera: PerspectiveCamera, strength: UniformNode<'float', number>): { node: Node<'float'>; setScale(scale: number): void; dispose(): void } {
   const depth = scenePass.getTextureNode('depth') as TextureNode;
   const near = reference('near', 'float', camera), far = reference('far', 'float', camera);
   const metres = (d: Node<'float'>): Node<'float'> => depthToViewZ(d, near, far, camera).negate() as Node<'float'>;
@@ -74,6 +74,11 @@ export function ambientOcclusion(scenePass: PassNode, camera: PerspectiveCamera,
 
   return {
     node,
+    setScale: (scale) => {
+      raw.resolutionScale = 0.5 * scale;
+      across.setResolutionScale(0.5 * scale);
+      down.setResolutionScale(0.5 * scale);
+    },
     dispose: () => {
       raw.dispose();
       across.dispose();
