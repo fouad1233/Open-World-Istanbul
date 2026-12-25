@@ -35,6 +35,17 @@ export const SETS: Record<string, () => CharacterLook[]> = {
     person({ sex: 'female', age: 'elder', height: 1.55, build: 0.75, hair: ['headscarf', '#d8cfc0'], top: ['robe', '#4a4038'], bottom: ['shalwar', '#403a45'], skin: '#d8a583', shoes: '#2a211d' }),
   ],
   tops: () => TOPS.map((top, i) => person({ sex: top === 'dress' ? 'female' : 'male', height: 1.72 + (i % 4) * 0.03, top: [top, COLORS[i]!], hair: top === 'dress' ? ['bun', '#3a2418'] : ['short', '#2a1c14'], bottom: [i % 2 ? 'trousers' : 'jeans', i % 2 ? '#3a3b40' : '#3b4d68'], skin: SKINS[i % 6]! })),
+  /** Something worn over something else, dark below light: every shred would show. The first one is the player who reported them. */
+  layers: () => [
+    person({ height: 1.78, build: 0.35, beard: 'full', top: ['jacket', '#a01f24'], bottom: ['jeans', '#6b4fa0'], hat: ['cap', '#a01f24'], hair: ['short', '#6b3f22'], skin: '#c99a76', shoes: '#c8342e' }),
+    person({ height: 1.78, build: 0.35, beard: 'stubble', top: ['jacket', '#2e4a3f', '#e9e4d8'], bottom: ['jeans', '#2f3b4f'], hair: ['short', '#231a15'], skin: '#c99a76', shoes: '#ece8df' }),
+    person({ sex: 'female', height: 1.66, build: 0.3, top: ['jacket', '#d9b23a'], bottom: ['jeans', '#26324a'], hair: ['ponytail', '#2a1a12'], skin: '#dcaa86' }),
+    person({ age: 'adult', height: 1.8, build: 0.9, top: ['coat', '#b79a72'], bottom: ['trousers', '#22242a'], hair: ['short', '#1d1511'], skin: '#d09a75' }),
+    person({ age: 'adult', height: 1.8, build: 0.5, top: ['suit', '#4a5a78'], bottom: ['trousers', '#4a5a78'], hair: ['short', '#2b211b'], skin: '#d8a27e' }),
+    person({ age: 'elder', height: 1.7, build: 0.7, top: ['vest', '#8a3b2a', '#e0c890'], bottom: ['trousers', '#4b4a46'], hair: ['bald-ring', '#b9b5ae'], skin: '#c98f69' }),
+    person({ sex: 'female', age: 'adult', height: 1.62, build: 0.6, top: ['apron', '#3d5a7a', '#efe9dc'], bottom: ['trousers', '#2c2c30'], hair: ['bun', '#3a2418'], skin: '#e2b190' }),
+    person({ age: 'adult', height: 1.77, build: 0.55, top: ['uniform', '#24344e', '#c8e01e'], bottom: ['trousers', '#1f2a40'], hair: ['buzz', '#1a1310'], skin: '#d09a75' }),
+  ],
   women: () => TOPS.map((top, i) => person({ sex: 'female', height: 1.6 + (i % 4) * 0.03, build: (i % 5) / 4, top: [top, COLORS[(i + 3) % 13]!], hair: [HAIR[3 + (i % 6)]!, '#3a2418'], bottom: [(['jeans', 'skirt', 'trousers', 'long-skirt'] as const)[i % 4]!, '#3b4257'], skin: SKINS[i % 6]! })),
   bottoms: () => (['jeans', 'trousers', 'shorts', 'skirt', 'long-skirt', 'shalwar'] as const).flatMap((b, i) => (['male', 'female'] as const).map((sex) => person({ sex, top: ['tshirt', COLORS[i]!], bottom: [b, COLORS[(i + 5) % 13]!], hair: [sex === 'male' ? 'short' : 'bun', '#2a1c14'] }))),
   hair: () => HAIR.flatMap((h, i) => (['male', 'female'] as const).map((sex) => person({ sex, height: sex === 'male' ? 1.76 : 1.64, hair: [h, h === 'headscarf' ? COLORS[i]! : ['#1d1410', '#4a2d1a', '#7a5230'][i % 3]!], top: ['tshirt', '#dcd8cf'], skin: SKINS[i % 6]!, beard: sex === 'male' ? (['none', 'stubble', 'moustache', 'full'] as const)[i % 4]! : 'none' }))),

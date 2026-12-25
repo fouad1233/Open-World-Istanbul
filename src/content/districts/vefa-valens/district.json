@@ -1,0 +1,551 @@
+{
+ "id": "vefa-valens",
+ "name": {
+  "tr": "Vefa ve Bozdoğan Kemeri",
+  "en": "Vefa and the Valens Aqueduct"
+ },
+ "municipality": "Fatih",
+ "side": "europe",
+ "neighbourhoods": [
+  "Fatih/Kalenderhane Mahallesi",
+  "Fatih/Molla Hüsrev Mahallesi",
+  "Fatih/İskenderpaşa Mahallesi"
+ ],
+ "center": [
+  41.0143,
+  28.954
+ ],
+ "about": {
+  "tr": "On altı asırlık kemerin altından otobüsler geçer. Arkasında çınarlar, medrese avluları ve kışın kapısında kuyruk olan bozacı.",
+  "en": "Buses drive under an aqueduct sixteen centuries old. Behind it plane trees, madrasa courts and a boza shop with a winter queue."
+ },
+ "style": {
+  "facades": {
+   "apartment": 4,
+   "timber": 3,
+   "rowhouse": 2,
+   "office": 1,
+   "ottoman": 1
+  },
+  "palette": [
+   "#d6c7a8",
+   "#a98a70",
+   "#8f9a8a",
+   "#c4b7a3",
+   "#b96f55",
+   "#ded7c6",
+   "#7f6a58"
+  ],
+  "roofs": {
+   "hipped": 4,
+   "flat": 4,
+   "gabled": 2
+  },
+  "floors": {
+   "min": 2,
+   "max": 5,
+   "typical": 3
+  },
+  "shopfronts": 0.5,
+  "streets": "cobble",
+  "wear": 0.6,
+  "greenery": 0.45
+ },
+ "life": {
+  "pedestrians": 1.3,
+  "traffic": 1.0,
+  "parkedCars": 0.6,
+  "people": {
+   "student": 4,
+   "local-man": 3,
+   "local-woman": 2,
+   "elder-man": 2,
+   "office-worker": 2,
+   "tourist": 1
+  },
+  "vehicles": {
+   "city-bus": 2,
+   "taxi": 3,
+   "atmaca-sedan": 2,
+   "panel-van": 2
+  },
+  "animals": {
+   "cats": 18,
+   "dogs": 5,
+   "pigeons": 30,
+   "gulls": 8
+  }
+ },
+ "landmarks": [
+  {
+   "id": "bozdogan-kemeri",
+   "name": {
+    "tr": "Bozdoğan Kemeri",
+    "en": "Aqueduct of Valens"
+   },
+   "kind": "wall",
+   "file": "landmarks/bozdogan-kemeri",
+   "at": [
+    41.01595,
+    28.95555
+   ],
+   "headingDeg": 213,
+   "height": 29.9,
+   "radius": 300,
+   "clear": {
+    "polygon": [
+     [
+      41.014439,
+      28.958536
+     ],
+     [
+      41.017247,
+      28.952805
+     ],
+     [
+      41.017315,
+      28.952863
+     ],
+     [
+      41.014506,
+      28.958594
+     ]
+    ]
+   },
+   "about": {
+    "tr": "Roma imparatoru Valens 368'de şehre su getirsin diye tamamlattı. Bin beş yüz yıl su taşıdı; şimdi altından Atatürk Bulvarı akıyor.",
+    "en": "Finished under the emperor Valens in 368 to bring water to the city. It carried water for fifteen centuries; now Atatürk Boulevard flows under it."
+   },
+   "y": 33
+  },
+  {
+   "id": "sehzade-camii",
+   "name": {
+    "tr": "Şehzade Camii",
+    "en": "Şehzade Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/sehzade-camii",
+   "at": [
+    41.013745,
+    28.957258
+   ],
+   "headingDeg": 318,
+   "height": 55.7,
+   "radius": 78,
+   "clear": {
+    "osm": [
+     "r7656706"
+    ]
+   },
+   "about": {
+    "tr": "Kanuni, genç yaşta ölen oğlu Mehmed için yaptırdı. Sinan buna 'çıraklık eserim' derdi; çırağın böylesi.",
+    "en": "Süleyman built it for his son Mehmed, who died young. Sinan called it the work of his apprenticeship: some apprentice."
+   }
+  },
+  {
+   "id": "belediye-sarayi",
+   "name": {
+    "tr": "İstanbul Büyükşehir Belediyesi",
+    "en": "Istanbul City Hall"
+   },
+   "kind": "other",
+   "file": "landmarks/belediye-sarayi",
+   "at": [
+    41.01337,
+    28.95495
+   ],
+   "headingDeg": 37,
+   "height": 17.9,
+   "radius": 102,
+   "clear": {
+    "osm": [
+     "w532967780"
+    ]
+   },
+   "about": {
+    "tr": "1950'lerin camlı beton kutusu, Saraçhane'nin karşısında. İstanbul'un derdi de sevinci de bu meydanda toplanır.",
+    "en": "A glass and concrete box of the 1950s facing Saraçhane. The city brings both its complaints and its celebrations to this square."
+   },
+   "y": 38.8,
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.014278,
+        28.954619
+       ],
+       [
+        41.013597,
+        28.955817
+       ],
+       [
+        41.012822,
+        28.955043
+       ],
+       [
+        41.013503,
+        28.953845
+       ]
+      ]
+     },
+     "y": 38.8,
+     "blend": 6
+    }
+   ]
+  },
+  {
+   "id": "kalenderhane-camii",
+   "name": {
+    "tr": "Kalenderhane Camii",
+    "en": "Kalenderhane Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/kalenderhane-camii",
+   "at": [
+    41.013146,
+    28.960368
+   ],
+   "headingDeg": 285,
+   "height": 23.9,
+   "radius": 21,
+   "clear": {
+    "osm": [
+     "w110314231"
+    ]
+   },
+   "about": {
+    "tr": "Bizans kilisesiydi, fetihten sonra Kalenderî dervişlerine verildi. Mermer kaplamaları hâlâ yerinde.",
+    "en": "A Byzantine church given to Kalenderi dervishes after the conquest. Its marble panelling is still in place."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "sarachane-parki",
+   "name": {
+    "tr": "Saraçhane Parkı",
+    "en": "Saraçhane Park"
+   },
+   "type": "park",
+   "at": [
+    41.015472,
+    28.954996
+   ]
+  },
+  {
+   "id": "bozaci",
+   "name": {
+    "tr": "Kemerdibi Bozacısı",
+    "en": "Boza Shop by the Arches"
+   },
+   "type": "cafe",
+   "at": [
+    41.01642,
+    28.96001
+   ],
+   "shop": "tea-house",
+   "headingDeg": 90
+  },
+  {
+   "id": "kemer-cay-bahcesi",
+   "name": {
+    "tr": "Kemer Altı Çay Bahçesi",
+    "en": "Under the Arches Tea Garden"
+   },
+   "type": "cafe",
+   "at": [
+    41.015995,
+    28.955021
+   ],
+   "shop": "tea-garden",
+   "headingDeg": 213
+  },
+  {
+   "id": "vefa-sahafi",
+   "name": {
+    "tr": "Vefa Kitabevi",
+    "en": "Vefa Bookshop"
+   },
+   "type": "shop",
+   "at": [
+    41.0153,
+    28.9596
+   ],
+   "shop": "bookshop",
+   "headingDeg": 200
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.015515,
+    28.955956
+   ],
+   "headingDeg": 213,
+   "row": {
+    "count": 5,
+    "spacing": 8
+   }
+  },
+  {
+   "prop": "bench-tree",
+   "at": [
+    41.015464,
+    28.955558
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "tea-table",
+   "at": [
+    41.015991,
+    28.955074
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 4,
+    "spacing": 2.4
+   }
+  },
+  {
+   "prop": "low-stool",
+   "at": [
+    41.016015,
+    28.955067
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 4,
+    "spacing": 2.4
+   }
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    41.015651,
+    28.955548
+   ],
+   "headingDeg": 213
+  },
+  {
+   "prop": "flower-bed",
+   "at": [
+    41.015284,
+    28.956254
+   ],
+   "headingDeg": 213,
+   "row": {
+    "count": 5,
+    "spacing": 10
+   }
+  },
+  {
+   "prop": "lamp-park",
+   "at": [
+    41.015325,
+    28.956432
+   ],
+   "headingDeg": 213,
+   "row": {
+    "count": 8,
+    "spacing": 16
+   }
+  },
+  {
+   "prop": "flag-pole-giant",
+   "at": [
+    41.015072,
+    28.954937
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "chestnut-cart",
+   "at": [
+    41.01639,
+    28.95995
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "statue",
+   "at": [
+    41.015155,
+    28.95586
+   ],
+   "headingDeg": 213
+  }
+ ],
+ "people": [
+  {
+   "archetype": "student",
+   "activity": "sit",
+   "at": [
+    41.015513,
+    28.955955
+   ],
+   "headingDeg": 213
+  },
+  {
+   "archetype": "student",
+   "activity": "talk",
+   "at": [
+    41.0155,
+    28.955901
+   ],
+   "headingDeg": 30
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.015635,
+    28.955449
+   ],
+   "headingDeg": 33
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit-tea",
+   "at": [
+    41.016006,
+    28.955087
+   ],
+   "headingDeg": 213
+  },
+  {
+   "archetype": "tea-seller",
+   "activity": "sell",
+   "at": [
+    41.016015,
+    28.954981
+   ],
+   "headingDeg": 270
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.015636,
+    28.955535
+   ],
+   "headingDeg": 213,
+   "hours": [
+    7,
+    19
+   ]
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "pet",
+   "at": [
+    41.015463,
+    28.95567
+   ],
+   "headingDeg": 60
+  },
+  {
+   "archetype": "musician",
+   "activity": "play-saz",
+   "at": [
+    41.015672,
+    28.95568
+   ],
+   "headingDeg": 213,
+   "hours": [
+    14,
+    21
+   ],
+   "chance": 0.7
+  },
+  {
+   "archetype": "local-man",
+   "activity": "lean",
+   "at": [
+    41.01638,
+    28.96004
+   ],
+   "headingDeg": 90,
+   "hours": [
+    10,
+    23
+   ]
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "panel-van",
+   "at": [
+    41.01648,
+    28.9543
+   ],
+   "headingDeg": 303,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.01536,
+    28.96
+   ],
+   "headingDeg": 120,
+   "chance": 0.7
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.015873,
+    28.955839
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Kemerin gölgesinde, iki ayağın arasında.",
+    "en": "In the shade of the aqueduct, between two piers."
+   }
+  },
+  {
+   "at": [
+    41.01637,
+    28.96008
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Boza içen leblebisini unutmaz; yanına bak.",
+    "en": "Nobody drinks boza without chickpeas. Look beside them."
+   }
+  },
+  {
+   "at": [
+    41.015167,
+    28.956012
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Çınarın dibinde; güvercinlere sor.",
+    "en": "At the foot of the plane tree. Ask the pigeons."
+   }
+  }
+ ],
+ "buildings": {
+  "w111002436": {
+   "facade": "church",
+   "floors": 2,
+   "color": "#b08a72",
+   "roof": "dome"
+  },
+  "w329089871": {
+   "facade": "ottoman",
+   "floors": 1,
+   "color": "#cbbb9b"
+  },
+  "r7591335": {
+   "facade": "ottoman",
+   "floors": 1,
+   "color": "#cbbb9b"
+  }
+ }
+}

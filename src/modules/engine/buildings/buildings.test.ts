@@ -3,6 +3,7 @@ import type { FarData } from '@contracts';
 import { defaultDistrictStyle, styleBook } from '@kit/facade/index.ts';
 import { sampleTile } from '@kit/facade/sample-tile.ts';
 import { litShares } from './facade-uniforms.ts';
+import { closedRoofs, Horizon } from './far/horizon.ts';
 import { BOX_STRIDE, packFar, STEPS } from './far/pack.ts';
 import { RailSoup } from './relief/rails.ts';
 import { roofRelief } from './relief/roofs.ts';
@@ -65,10 +66,48 @@ it('sorts the far city by size and drops small houses first', () => {
   for (let s = 1; s < STEPS.length; s++) expect(far.steps[s]).toBeLessThanOrEqual(far.steps[s - 1]);
   expect(far.mosques[7]).toBe(30);
   expect(new Set(far.order).size).toBe(n);
+  // What a step leaves out is never higher than the tile, and lower for the first steps.
+  for (let s = 1; s < STEPS.length; s++) {
+    expect(far.rest[s]).toBeGreaterThanOrEqual(far.rest[s - 1]);
+    expect(far.rest[s]).toBeLessThanOrEqual(far.high[0]);
+  }
 });
 
 it('empties offices at night and fills homes in the evening', () => {
   expect(litShares(21).homes).toBeGreaterThan(0.5);
   expect(litShares(3).homes).toBeLessThan(0.1);
   expect(litShares(3).shops).toBeLessThan(litShares(20).shops);
+});
+
+describe('horizon', () => {
+  const street = (): Horizon => {
+    const h = new Horizon();
+    h.reset(2);
+    h.raise(1024, 0, 20);
+    return h;
+  };
+  it('hides low tiles behind a closed row and keeps towers, other directions and the near ones', () => {
+    const h = street();
+    // The row covers 14 degrees to each side; a tile in 4 km takes 5.
+    expect(h.hides(4000, 0, 18)).toBe(true);
+    expect(h.hides(4000, 0, 120)).toBe(false);
+    expect(h.hides(0, 4000, 18)).toBe(false);
+    expect(h.hides(600, 0, 1)).toBe(false);
+    expect(h.hides(1536, 0, 22)).toBe(false);
+  });
+  it('sees everything from a roof or an aircraft', () => {
+    const h = new Horizon();
+    h.reset(300);
+    h.raise(1024, 0, 20);
+    expect(h.hides(4000, 0, 18)).toBe(false);
+  });
+  it('only takes dense tiles for a closed row', () => {
+    const tile = (n: number) => ({ start: Uint32Array.of(0, n), width: new Float32Array(n).fill(12), depth: new Float32Array(n).fill(15), xz: new Float32Array(n * 2).fill(300), y: new Float32Array(n).fill(10), height: Float32Array.from({ length: n }, (_, i) => 8 + (i % 4) * 4) });
+    const roofs = closedRoofs(tile(400), 0, 0, 0);
+    expect(roofs[0]).toBe(22);
+    // All of them stand in one square of the sixteen.
+    expect(roofs.slice(1).filter((r) => r > 0)).toEqual([22]);
+    expect(roofs[1 + 2 + 2 * 4]).toBe(22);
+    expect(closedRoofs(tile(10), 0, 0, 0).every((r) => r === -Infinity)).toBe(true);
+  });
 });

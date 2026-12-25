@@ -3,6 +3,7 @@ import type { Lod, MeshData, ModelData, ModelNode, RenderClass, Vec3, VehicleDef
 import type { LampKind, LampSpot, VehicleModel } from '@contracts/ext/vehicles.ts';
 import { buildModel, material } from '@kit';
 import { compose, determinant, identity, multiply, normalMatrix, point, type Mat } from '@kit/model/matrix.ts';
+import { seatRooms } from './seat-room.ts';
 
 /** Number of a kind = its place in this list; also the channel in the shader. */
 export const LAMP_KINDS: readonly LampKind[] = ['head', 'tail', 'left', 'right', 'reverse', 'siren-a', 'siren-b'];
@@ -19,11 +20,11 @@ const paneAt = (x: number, z: number): Pane => (Math.abs(z) > Math.abs(x) * 0.8 
 
 export function buildVehicle(def: VehicleDef, lod: Lod, livery?: string): VehicleModel {
   const data = buildModel((b) => def.build(b, { lod, seed: 1, ...(livery ? { livery } : {}) }), { lod, seed: def.id });
-  const rest = restMatrices(data.nodes);
+  const rest = restMatrices(data.nodes), rooms = lod === 0 ? seatRooms(def, data, rest) : undefined;
   const lamps = takeLamps(data, rest, { siren: def.sound?.siren !== undefined, reverse: 'gears' in def.physics });
   if (lod === 0) splitGlass(data);
   else flatten(data, rest);
-  return { data, ...lamps };
+  return { data, ...lamps, ...(rooms ? { rooms } : {}) };
 }
 
 /** Rest position of every node in the frame of the model; parents come first in the list. */

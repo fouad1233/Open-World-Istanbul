@@ -19,6 +19,8 @@ flowchart LR
   L --> ST[stack.py<br/>what is worn over what]
   B & C & L & ST --> O[pack.py]
   O --> P[(public/characters)]
+  P --> SE[settle.ts<br/>outfits on moving bodies]
+  SE --> P
 ```
 
 | File | Job |
@@ -38,6 +40,7 @@ flowchart LR
 | `bake.py`, `paint.py` | Relief of the detailed mesh as a texture tile; stitches, plackets, buttons, zips, stripes |
 | `face.py` | Young face, old face and their masks |
 | `stack.py` | For every pair of layers: hidden triangles and how far the inner one gives way, cached per pair |
+| `settle.ts` | After packing: moves every pair of layers through the poses a player sees, pulls the lower one in, leaves out what nobody sees |
 | `parts.py` | Table of all parts: triangles per level, tile size, fit |
 | `pack.py` | The file format; `src/kit/person/asset.ts` reads it |
 
@@ -46,8 +49,10 @@ python -m venv ~/.venv-human && ~/.venv-human/bin/pip install -r requirements.tx
 python build.py --list                 # names of all parts
 python build.py --model suit --no-pack # model and finish one part again (about 1 minute)
 python build.py --pack                 # write public/characters from the cache
+cd ../.. && node --experimental-strip-types tools/human/settle.ts   # always after --pack, once, about 8 minutes; --only jacket,coat for some outer clothes
 ```
 
 Source folder: `OWI_HUMAN_SOURCE` (the `data` folder of the MakeHuman core assets), cache: `OWI_HUMAN_CACHE`.
 Only `data/3dobjs`, `data/targets`, `data/rigs` are read. The program code of MakeHuman is not used.
 Modelling is cached per part, so a change to the shared code needs `--model` for the parts that shall see it.
+Check the triangles of a part after a change (`build.py` prints them): copies of a vertex at one place cannot be simplified. They once ate three quarters of the jacket, and its big flat shoulders cut into the shirt.

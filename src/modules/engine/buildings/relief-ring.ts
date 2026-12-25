@@ -1,14 +1,15 @@
 import { Group, type Material, type Mesh } from 'three/webgpu';
-import type { DistrictStyle, JobService, TileView } from '@contracts';
+import type { DistrictStyle, JobService, QualityLevel, TileView } from '@contracts';
 import { classMaterial } from '@kit/render/index.ts';
-import { railMesh, solidMesh } from './meshes.ts';
+import { inSquares, railMesh, solidMesh } from './meshes.ts';
 import { CELL, CELLS } from './shell/shell.ts';
 
-interface Cell { x: number; z: number; index: number; state: 'empty' | 'waiting' | 'ready'; group: Group | null; fine: Mesh | null; abort: AbortController | null; triangles: number }
+interface Cell { x: number; z: number; index: number; state: 'empty' | 'waiting' | 'ready'; group: Group | null; fine: Mesh[]; abort: AbortController | null; triangles: number }
 interface Tile { view: TileView; styles: Readonly<Record<number, DistrictStyle>>; cells: Cell[] }
 
 /** Metres from the player. Cells are kept a little longer than they are asked for, so walking to and fro costs nothing. */
-const LOAD = 190, KEEP = 235, FINE = 70;
+const REACH: Record<QualityLevel, { load: number; fine: number }> = { low: { load: 75, fine: 18 }, medium: { load: 115, fine: 38 }, high: { load: 175, fine: 66 }, ultra: { load: 210, fine: 80 } };
+const STAY = 40;
 
 /** Balconies, cornices, roof equipment: real geometry for the 128 m cells around the player. */
 export class ReliefRing {
@@ -23,11 +24,15 @@ export class ReliefRing {
     this.#rail = rail;
   }
 
+  level: QualityLevel = 'high';
+
   /** Everything within this distance has its relief, once loading has settled. */
-  static readonly reach = LOAD - 30;
+  get reach(): number {
+    return REACH[this.level].load - 30;
+  }
 
   add(view: TileView, styles: Tile['styles']): void {
-    const cells = Array.from({ length: CELLS * CELLS }, (_, index): Cell => ({ x: view.data.x + ((index % CELLS) + 0.5) * CELL, z: view.data.z + (Math.floor(index / CELLS) + 0.5) * CELL, index, state: 'empty', group: null, fine: null, abort: null, triangles: 0 }));
+    const cells = Array.from({ length: CELLS * CELLS }, (_, index): Cell => ({ x: view.data.x + ((index % CELLS) + 0.5) * CELL, z: view.data.z + (Math.floor(index / CELLS) + 0.5) * CELL, index, state: 'empty', group: null, fine: [], abort: null, triangles: 0 }));
     const tile: Tile = { view, styles, cells };
     this.#tiles.add(tile);
     view.onDispose(() => {
@@ -37,11 +42,12 @@ export class ReliefRing {
   }
 
   update(x: number, y: number, z: number): void {
+    const { load, fine } = REACH[this.level];
     for (const tile of this.#tiles) for (const c of tile.cells) {
       const dx = Math.max(0, Math.abs(c.x - x) - CELL / 2), dz = Math.max(0, Math.abs(c.z - z) - CELL / 2), d = Math.hypot(dx, dz, Math.max(0, y - tile.view.data.heights[8580] - 60));
-      if (c.state === 'empty' && d < LOAD) void this.#load(tile, c, d);
-      else if (c.state !== 'empty' && d > KEEP) this.#drop(c);
-      if (c.fine) c.fine.visible = d < FINE;
+      if (c.state === 'empty' && d < load) void this.#load(tile, c, d);
+      else if (c.state !== 'empty' && d > load + STAY) this.#drop(c);
+      for (const m of c.fine) m.visible = d < fine;
     }
   }
 
@@ -55,9 +61,10 @@ export class ReliefRing {
         if (signal.aborted) return;
         const group = new Group(), x0 = (c.index % CELLS) * CELL, z0 = Math.floor(c.index / CELLS) * CELL, area = [x0 - 8, x0 + CELL + 24, z0 - 8, z0 + CELL + 24] as const, solid = classMaterial('solid');
         group.name = `relief ${c.index}`;
-        if (main) group.add(solidMesh(main, area, low, high, solid, 'relief'));
+        const squares = { x: x0, z: z0, count: 2 };
+        if (main) group.add(...inSquares(solidMesh(main, area, low, high, solid, 'relief'), CELL / 2, squares));
         if (rails) group.add(railMesh(rails, area, low, high, this.#rail));
-        if (fine) group.add((c.fine = solidMesh(fine, area, low, high, solid, 'fine relief')));
+        if (fine) group.add(...(c.fine = inSquares(solidMesh(fine, area, low, high, solid, 'fine relief'), CELL / 2, squares)));
         c.group = group;
         c.triangles = ((main?.indices.length ?? 0) + (fine?.indices.length ?? 0) + (rails?.indices.length ?? 0)) / 3;
         this.triangles += c.triangles;
@@ -74,7 +81,7 @@ export class ReliefRing {
   #drop(c: Cell): void {
     c.abort?.abort();
     c.abort = null;
-    c.fine = null;
+    c.fine = [];
     if (c.group) {
       this.cells--;
       this.triangles -= c.triangles;

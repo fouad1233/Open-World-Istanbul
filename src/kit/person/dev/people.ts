@@ -1,16 +1,19 @@
 /**
  * Shows people: `npm run -s shot -- page src/kit/person/dev/people.html --query "rows=street|faces;close;pick=0,1,2,3" --size 1800x900`.
- * A row = a list of `looks.ts` and options: `pick=0,3`; `turn` = degrees; `lod=0|1|2`; `pose=stand|canonical|bind|sit|arms|reach|run`; `close` = portraits;
+ * A row = a list of `looks.ts` and options: `pick=0,3`; `turn` = degrees; `lod=0|1|2`; `near=0.8` = metres in the picture, from the crown down; `pose=stand|canonical|bind|sit|arms|reach|run` or a moment of a clip like `walk@0.25`; `close` = portraits;
  * `light=day|evening|shade`. `wet=0..1` for the whole page. The report holds build times and triangles.
  */
 import * as THREE from 'three/webgpu';
-import { buildPerson, createPerson, loadPersonAssets, boneIndex, type BoneName, type PersonLod, type PersonMesh } from '../index.ts';
+import { buildPerson, createPerson, loadPersonAssets, boneIndex, BONES, type BoneName, type PersonLod, type PersonMesh } from '../index.ts';
 import { globals } from '../../render/globals.ts';
 import { SETS } from './looks.ts';
+import { matricesOf, POSES as CLIPS, poseName } from './layering.ts';
 
 const q = new URLSearchParams(location.search);
 const state: { done?: unknown; error?: string } = ((window as unknown as Record<string, unknown>).__shot = {});
 const RAD = Math.PI / 180;
+
+const IDENTITY = Float32Array.from({ length: BONES.length * 16 }, (_, i) => (i % 16 % 5 === 0 ? 1 : 0)), frames: THREE.Matrix4[] = [];
 
 /** Degrees around x, y, z per bone. */
 const POSES: Record<string, Partial<Record<BoneName, [number, number, number]>>> = {
@@ -23,7 +26,20 @@ const POSES: Record<string, Partial<Record<BoneName, [number, number, number]>>>
   run: { spine: [-10, 8, 0], 'thigh.l': [62, 0, 0], 'shin.l': [-75, 0, 0], 'thigh.r': [-32, 0, 0], 'shin.r': [-40, 0, 0], 'foot.r': [-30, 0, 0], 'toes.r': [25, 0, 0], 'upperarm.r': [48, 0, 6], 'forearm.r': [85, 0, 0], 'upperarm.l': [-50, 0, -10], 'forearm.l': [80, 0, 0] },
 };
 
+/** Names with an @ are moments of real movements, see `POSES` in `layering.ts`. */
 function bend(p: PersonMesh, name: string): void {
+  const clip = CLIPS.findIndex((c) => poseName(c).startsWith(name));
+  if (name.includes('@') && clip > 0) {
+    const m = matricesOf({ joints: p.shape.joints, inverseBind: IDENTITY })[clip]!, world = new THREE.Matrix4();
+    p.bones.forEach((bone, b) => {
+      const o = b * 12;
+      world.set(m[o]!, m[o + 1]!, m[o + 2]!, m[o + 3]!, m[o + 4]!, m[o + 5]!, m[o + 6]!, m[o + 7]!, m[o + 8]!, m[o + 9]!, m[o + 10]!, m[o + 11]!, 0, 0, 0, 1);
+      const parent = BONES[b]![1], local = parent < 0 ? world.clone() : frames[parent]!.clone().invert().multiply(world);
+      frames[b] = world.clone();
+      local.decompose(bone.position, bone.quaternion, new THREE.Vector3());
+    });
+    return;
+  }
   for (const [bone, [x, y, z]] of Object.entries(POSES[name] ?? {})) p.bones[boneIndex[bone as BoneName]]!.rotation.set(x * RAD, y * RAD, z * RAD);
   if (name === 'sit') p.bones[0]!.position.y -= p.shape.joints[boneIndex['thigh.l'] * 3 + 1]! - p.shape.joints[boneIndex['shin.l'] * 3 + 1]!;
 }
@@ -98,7 +114,7 @@ async function main(): Promise<void> {
   renderer.setClearColor(LIGHTS.day!.back);
   renderer.clear();
   for (const { person: p, turn, pose, close, light: name, x, y, w, h } of all) {
-    const light = LIGHTS[name]!, height = p.shape.height * p.mesh.scale.y, sitting = pose === 'sit' ? 0.24 * height : 0;
+    const light = LIGHTS[name]!, height = p.shape.height * p.mesh.scale.y, sitting = pose === 'sit' || pose.startsWith('sit-') ? 0.24 * height : 0;
     bend(p, pose);
     p.mesh.rotation.y = turn;
     scene.add(p.mesh);

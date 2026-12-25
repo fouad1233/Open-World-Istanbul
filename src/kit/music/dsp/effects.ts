@@ -11,6 +11,11 @@ export class Reverb {
   private readonly low = new Float32Array(8);
   private readonly pre: Float32Array;
   private readonly preLen: number;
+  /** Two short all-passes smear the attack before it enters the lines, as a steel plate does. */
+  private readonly smear = [new Float32Array(1024), new Float32Array(1024)] as const;
+  private readonly smearLen: readonly [number, number];
+  /** First echoes from the walls, different for each ear: they place an instrument in a room and make it wide. */
+  private readonly walls: readonly number[];
   private pos = 0;
   private readonly damp: number;
   private quiet = 0;
@@ -25,7 +30,9 @@ export class Reverb {
     this.gain = this.len.map((l) => 10 ** ((-3 * l) / sr / opts.seconds));
     this.damp = 0.12 + 0.62 * (1 - (opts.tone ?? 0.5));
     this.preLen = Math.max(1, Math.round((opts.preDelay ?? 0.018) * sr));
-    this.pre = new Float32Array(pow2(this.preLen + 1));
+    this.smearLen = [Math.min(1023, Math.round(sr * 0.0047)), Math.min(1023, Math.round(sr * 0.0131))];
+    this.walls = [7.3, 13.1, 21.7, 9.1, 15.9, 24.3].map((m) => Math.round((m * Math.min(1.3, size) * sr) / 1000));
+    this.pre = new Float32Array(pow2(Math.max(this.preLen, ...this.walls) + 1));
     this.tail = Math.round(opts.seconds * sr);
   }
 
@@ -40,13 +47,22 @@ export class Reverb {
     const [g0, g1, g2, g3, g4, g5, g6, g7] = gain;
     let [s0, s1, s2, s3, s4, s5, s6, s7] = low;
     let p = this.pos;
+    const [q0, q1] = this.smear;
+    const [z0, z1] = this.smearLen;
+    const [w0, w1, w2, w3, w4, w5] = this.walls as [number, number, number, number, number, number];
     const u = 1 - damp;
     const pm = pre.length - 1;
     const m0 = d0.length - 1, m1 = d1.length - 1, m2 = d2.length - 1, m3 = d3.length - 1;
     const m4 = d4.length - 1, m5 = d5.length - 1, m6 = d6.length - 1, m7 = d7.length - 1;
     for (let i = 0; i < n; i++, p++) {
       pre[p & pm] = input[i];
-      const x = pre[(p - this.preLen) & pm] * 0.55 + 1e-18;
+      let x = pre[(p - this.preLen) & pm] * 0.55 + 1e-18;
+      const e0 = q0[(p - z0) & 1023] - 0.6 * x;
+      q0[p & 1023] = x + 0.6 * e0;
+      x = q1[(p - z1) & 1023] - 0.55 * e0;
+      q1[p & 1023] = e0 + 0.55 * x;
+      l[i] += 0.3 * pre[(p - w0) & pm] - 0.24 * pre[(p - w1) & pm] + 0.17 * pre[(p - w2) & pm];
+      r[i] += 0.27 * pre[(p - w3) & pm] + 0.22 * pre[(p - w4) & pm] - 0.16 * pre[(p - w5) & pm];
       s0 = u * d0[(p - n0) & m0] * g0 + damp * s0;
       s1 = u * d1[(p - n1) & m1] * g1 + damp * s1;
       s2 = u * d2[(p - n2) & m2] * g2 + damp * s2;

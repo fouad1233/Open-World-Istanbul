@@ -1,0 +1,499 @@
+{
+  "id": "bebek",
+  "name": {
+    "tr": "Bebek",
+    "en": "Bebek"
+  },
+  "municipality": "Beşiktaş",
+  "side": "europe",
+  "neighbourhoods": [
+    "Beşiktaş/Bebek Mahallesi"
+  ],
+  "center": [
+    41.077,
+    29.044
+  ],
+  "about": {
+    "tr": "Koyda tekneler, kıyıda koşanlar, dondurma kuyruğu. Sırtlarda yalı parasıyla alınmış sessizlik.",
+    "en": "Yachts in the bay, joggers on the quay, a queue for ice cream, and very expensive quiet on the slopes."
+  },
+  "style": {
+    "facades": {
+      "apartment": 5,
+      "villa": 3,
+      "yali": 2,
+      "rowhouse": 2,
+      "timber": 1
+    },
+    "palette": [
+      "#f3eee2",
+      "#e8dcc4",
+      "#d9e0dc",
+      "#e9cdb6",
+      "#c9d3de",
+      "#f7f5ef",
+      "#d8c39a"
+    ],
+    "roofs": {
+      "hipped": 6,
+      "flat": 3,
+      "gabled": 1
+    },
+    "floors": {
+      "min": 2,
+      "max": 6,
+      "typical": 4
+    },
+    "shopfronts": 0.55,
+    "streets": "asphalt",
+    "wear": 0.1,
+    "greenery": 0.7
+  },
+  "life": {
+    "pedestrians": 1.3,
+    "traffic": 1.0,
+    "parkedCars": 1.2,
+    "people": {
+      "jogger": 4,
+      "local-woman": 3,
+      "local-man": 2,
+      "student": 3,
+      "waiter": 1,
+      "tourist": 1
+    },
+    "vehicles": {
+      "bavyera-5": 3,
+      "karera-9": 1,
+      "kompakt-suv": 4,
+      "landgraf": 2,
+      "mikro-ev": 2,
+      "taxi": 2
+    },
+    "animals": {
+      "cats": 14,
+      "dogs": 16,
+      "gulls": 14,
+      "pigeons": 8
+    }
+  },
+  "landmarks": [],
+  "places": [
+    {
+      "id": "bebek-iskelesi",
+      "name": {
+        "tr": "Bebek İskelesi",
+        "en": "Bebek Pier"
+      },
+      "type": "pier",
+      "at": [
+        41.076304,
+        29.04444
+      ]
+    },
+    {
+      "id": "bebek-parki",
+      "name": {
+        "tr": "Bebek Parkı",
+        "en": "Bebek Park"
+      },
+      "type": "park",
+      "at": [
+        41.076159,
+        29.043809
+      ]
+    },
+    {
+      "id": "bebek-dondurma",
+      "name": {
+        "tr": "Koyun Dondurmacısı",
+        "en": "Bay Ice Cream"
+      },
+      "type": "food",
+      "at": [
+        41.076708,
+        29.043043
+      ],
+      "shop": "ice-cream",
+      "headingDeg": 90
+    },
+    {
+      "id": "bebek-kahve",
+      "name": {
+        "tr": "Akıntı Kahvesi",
+        "en": "Current Coffee"
+      },
+      "type": "cafe",
+      "at": [
+        41.076419,
+        29.043024
+      ],
+      "shop": "coffee-house",
+      "headingDeg": 90
+    },
+    {
+      "id": "bebek-pastane",
+      "name": {
+        "tr": "Badem Ezmecisi Nihal",
+        "en": "Nihal's Marzipan"
+      },
+      "type": "food",
+      "at": [
+        41.076939,
+        29.043035
+      ],
+      "shop": "patisserie",
+      "headingDeg": 90
+    },
+    {
+      "id": "asiyan-bakis",
+      "name": {
+        "tr": "Aşiyan Manzarası",
+        "en": "Aşiyan View"
+      },
+      "type": "viewpoint",
+      "at": [
+        41.0826,
+        29.0553
+      ]
+    }
+  ],
+  "props": [
+    {
+      "prop": "bench-shore",
+      "at": [
+        41.076607,
+        29.044238
+      ],
+      "headingDeg": 90,
+      "row": {
+        "count": 4,
+        "spacing": 6
+      }
+    },
+    {
+      "prop": "bench-iron-green",
+      "at": [
+        41.076087,
+        29.044238
+      ],
+      "headingDeg": 90,
+      "row": {
+        "count": 3,
+        "spacing": 6
+      }
+    },
+    {
+      "prop": "lamp-park",
+      "at": [
+        41.076563,
+        29.044008
+      ],
+      "headingDeg": 90,
+      "row": {
+        "count": 5,
+        "spacing": 12
+      }
+    },
+    {
+      "prop": "bench-iron-green",
+      "at": [
+        41.076347,
+        29.043598
+      ],
+      "headingDeg": 0,
+      "row": {
+        "count": 3,
+        "spacing": 3
+      }
+    },
+    {
+      "prop": "ice-cream-stand",
+      "at": [
+        41.076685,
+        29.04423
+      ],
+      "headingDeg": 270
+    },
+    {
+      "prop": "bin-litter",
+      "at": [
+        41.076159,
+        29.044249
+      ],
+      "headingDeg": 90
+    },
+    {
+      "prop": "flower-bed",
+      "at": [
+        41.07639,
+        29.043809
+      ],
+      "headingDeg": 0,
+      "row": {
+        "count": 3,
+        "spacing": 5
+      }
+    },
+    {
+      "prop": "food-bowls",
+      "at": [
+        41.076563,
+        29.043579
+      ],
+      "headingDeg": 0
+    },
+    {
+      "prop": "cat-house",
+      "at": [
+        41.07652,
+        29.043525
+      ],
+      "headingDeg": 90
+    },
+    {
+      "prop": "binoculars",
+      "at": [
+        41.076246,
+        29.044268
+      ],
+      "headingDeg": 90
+    },
+    {
+      "prop": "simit-cart",
+      "at": [
+        41.076794,
+        29.044192
+      ],
+      "headingDeg": 180
+    }
+  ],
+  "people": [
+    {
+      "archetype": "local-woman",
+      "activity": "talk",
+      "at": [
+        41.076419,
+        29.044222
+      ],
+      "headingDeg": 0
+    },
+    {
+      "archetype": "local-man",
+      "activity": "listen",
+      "at": [
+        41.076399,
+        29.044222
+      ],
+      "headingDeg": 0
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [
+        41.076015,
+        29.044276
+      ],
+      "headingDeg": 90,
+      "hours": [
+        6,
+        20
+      ]
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [
+        41.0759,
+        29.04428
+      ],
+      "headingDeg": 90,
+      "hours": [
+        6,
+        20
+      ],
+      "chance": 0.7
+    },
+    {
+      "archetype": "student",
+      "activity": "selfie",
+      "at": [
+        41.076145,
+        29.044268
+      ],
+      "headingDeg": 270
+    },
+    {
+      "archetype": "shopkeeper",
+      "activity": "sell",
+      "at": [
+        41.076696,
+        29.04423
+      ],
+      "headingDeg": 270,
+      "hours": [
+        10,
+        23
+      ]
+    },
+    {
+      "archetype": "elder-man",
+      "activity": "sit",
+      "at": [
+        41.076604,
+        29.044238
+      ],
+      "headingDeg": 90
+    },
+    {
+      "archetype": "jogger",
+      "activity": "idle",
+      "at": [
+        41.075972,
+        29.044192
+      ],
+      "headingDeg": 0,
+      "hours": [
+        7,
+        11
+      ]
+    },
+    {
+      "archetype": "local-woman",
+      "activity": "pet",
+      "at": [
+        41.076549,
+        29.043617
+      ],
+      "headingDeg": 180
+    },
+    {
+      "archetype": "simit-seller",
+      "activity": "sell",
+      "at": [
+        41.076803,
+        29.044184
+      ],
+      "headingDeg": 180,
+      "hours": [
+        7,
+        19
+      ]
+    }
+  ],
+  "vehicles": [
+    {
+      "vehicle": "kompakt-suv",
+      "at": [
+        41.076708,
+        29.043127
+      ],
+      "headingDeg": 8,
+      "chance": 0.7
+    },
+    {
+      "vehicle": "karera-9",
+      "at": [
+        41.076549,
+        29.043135
+      ],
+      "headingDeg": 8,
+      "chance": 0.6
+    },
+    {
+      "vehicle": "landgraf",
+      "at": [
+        41.07639,
+        29.043123
+      ],
+      "headingDeg": 8,
+      "chance": 0.7
+    },
+    {
+      "vehicle": "taxi",
+      "at": [
+        41.077083,
+        29.043146
+      ],
+      "headingDeg": 12,
+      "chance": 0.7
+    },
+    {
+      "vehicle": "vip-van",
+      "at": [
+        41.076159,
+        29.043116
+      ],
+      "headingDeg": 8,
+      "chance": 0.5
+    },
+    {
+      "vehicle": "sailing-yacht",
+      "at": [
+        41.0764,
+        29.0466
+      ],
+      "headingDeg": 170,
+      "chance": 0.8
+    }
+  ],
+  "beads": [
+    {
+      "at": [
+        41.076506,
+        29.043529
+      ],
+      "y": 1.0,
+      "hint": {
+        "tr": "Parkta kedilerin evinin arkasına bak; kira ödemiyorlar, boncuk saklıyorlar.",
+        "en": "Look behind the cats' house in the park; they pay no rent but they keep beads."
+      }
+    },
+    {
+      "at": [
+        41.076275,
+        29.044291
+      ],
+      "y": 1.0,
+      "hint": {
+        "tr": "Dürbünden karşı kıyıya bakarken ayağının dibini unutma.",
+        "en": "While you watch the far shore, do not forget what lies at your feet."
+      }
+    },
+    {
+      "at": [
+        41.082658,
+        29.0533
+      ],
+      "y": 1.0,
+      "hint": {
+        "tr": "Bir şairin yuvasının kapısında; adı bile 'yuva' demek.",
+        "en": "At the door of a poet's nest; even its name means nest."
+      }
+    }
+  ],
+  "buildings": {
+    "w162767860": {
+      "floors": 4,
+      "facade": "school",
+      "roof": "hipped",
+      "color": "#c9bda6"
+    },
+    "w162767852": {
+      "floors": 4,
+      "facade": "school",
+      "roof": "hipped",
+      "color": "#c9bda6"
+    },
+    "w162852663": {
+      "floors": 5,
+      "facade": "school",
+      "roof": "hipped",
+      "color": "#c9bda6"
+    },
+    "w746788646": {
+      "floors": 3,
+      "facade": "timber",
+      "color": "#b98d66"
+    }
+  }
+}

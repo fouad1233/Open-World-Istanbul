@@ -9,6 +9,7 @@ flowchart LR
   T[material-table.ts<br/>constants per vertex] --> C[materials.ts, foliage.ts<br/>classMaterial]
   F[(public/textures)] --> K[surface-worker.ts<br/>decode] --> A[surface-textures.ts<br/>two texture arrays] --> C
   W & L --> C --> M
+  B[blocks.ts<br/>one large mesh in squares] --> O
   X[sign-atlas.ts<br/>distance-field.ts, shelf-packer.ts<br/>all texts of the city in one texture] --> Y[sign-material.ts<br/>signGeometry] --> C & M
   ENV[environment module] -->|writes every frame| G
 ```

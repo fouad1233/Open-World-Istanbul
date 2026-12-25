@@ -37,7 +37,7 @@ const RULES: ReadonlyArray<readonly [prefix: string, rule: Rule]> = [
   ['tyre.', { bus: 'engine', ref: 6, weight: 0.8, wet: 0.3 }], ['tyre.skid', { ref: 11, weight: 1.6, wet: 0.5 }],
   ['wind.', { bus: 'engine', wet: 0 }],
   ['crash.', { ref: 14, weight: 2.5, vary: 0.08, wet: 0.7 }],
-  ['vehicle.', { ref: 4, vary: 0.03 }], ['vehicle.backfire', { ref: 14, weight: 1.5 }], ['vehicle.reverse-beep', { ref: 9, vary: 0 }],
+  ['vehicle.', { ref: 4, vary: 0.03 }], ['vehicle.gear', { ref: 3, weight: 1.5 }], ['vehicle.gear-air', { ref: 6 }], ['vehicle.backfire', { ref: 10, weight: 1.5 }], ['vehicle.reverse-beep', { ref: 9, vary: 0 }],
   ['vehicle.indicator', { ref: 1, vary: 0, wet: 0 }], ['vehicle.bicycle-bell', { ref: 7 }],
   ['rail.', { ref: 12, weight: 1.5 }],
   ['step.', { ref: 3, weight: 0.8, vary: 0.07 }],

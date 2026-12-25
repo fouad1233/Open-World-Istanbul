@@ -1,0 +1,667 @@
+{
+ "id": "harbiye-macka",
+ "name": {
+  "tr": "Harbiye ve Maçka",
+  "en": "Harbiye and Maçka"
+ },
+ "municipality": "Şişli",
+ "side": "europe",
+ "neighbourhoods": [
+  "Şişli/Harbiye Mahallesi",
+  "Şişli/İnönü Mahallesi"
+ ],
+ "center": [
+  41.045,
+  28.989
+ ],
+ "about": {
+  "tr": "Öğleden sonra mehter davulu, akşam açıkhavada konser kuyruğu; Maçka Parkı’nda çimene yayılanlar, başlarının üstünden teleferik geçer.",
+  "en": "Janissary drums in the afternoon, concert queues at the open-air theatre at night, picnics in Maçka Park under the cable car."
+ },
+ "style": {
+  "facades": {
+   "apartment": 5,
+   "civic": 2,
+   "office": 2,
+   "levantine": 1
+  },
+  "palette": [
+   "#e8dfcc",
+   "#d9c9a5",
+   "#cfd2cc",
+   "#f1ebdd",
+   "#c9a77a",
+   "#b9bfc4"
+  ],
+  "roofs": {
+   "flat": 6,
+   "hipped": 3
+  },
+  "floors": {
+   "min": 4,
+   "max": 9,
+   "typical": 6
+  },
+  "shopfronts": 0.4,
+  "streets": "asphalt",
+  "wear": 0.18,
+  "greenery": 0.85
+ },
+ "life": {
+  "pedestrians": 1.4,
+  "traffic": 1.2,
+  "parkedCars": 0.5,
+  "people": {
+   "jogger": 3,
+   "student": 3,
+   "local-woman": 2,
+   "local-man": 2,
+   "office-worker": 2,
+   "tourist": 1
+  },
+  "vehicles": {
+   "taxi": 4
+  },
+  "animals": {
+   "cats": 14,
+   "dogs": 8,
+   "pigeons": 15,
+   "gulls": 5
+  }
+ },
+ "landmarks": [
+  {
+   "id": "askeri-muze",
+   "name": {
+    "tr": "Askerî Müze ve Mehter Alanı",
+    "en": "Military Museum and Mehter Ground"
+   },
+   "kind": "museum",
+   "file": "landmarks/askeri-muze",
+   "at": [
+    41.04893,
+    28.9887
+   ],
+   "headingDeg": 320,
+   "height": 9.2,
+   "radius": 19,
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.04893,
+       28.9887
+      ],
+      "radius": 20
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ],
+   "about": {
+    "tr": "Eski Harbiye Mektebi. Öğleden sonra mehter takımı çıkar, köslere vurunca cam çerçeve titrer.",
+    "en": "The old military academy. In the afternoon the janissary band comes out and the kettle drums rattle the windows."
+   }
+  },
+  {
+   "id": "acikhava",
+   "name": {
+    "tr": "Harbiye Açıkhava Tiyatrosu",
+    "en": "Harbiye Open-Air Theatre"
+   },
+   "kind": "other",
+   "file": "landmarks/acikhava",
+   "at": [
+    41.04584,
+    28.99037
+   ],
+   "headingDeg": 135,
+   "height": 12.3,
+   "radius": 55,
+   "clear": {
+    "osm": [
+     "w1039519791",
+     "w1039324739",
+     "w1039324740",
+     "w1039324741",
+     "w1039324742",
+     "w1039324743",
+     "w1039344789",
+     "w1039344790"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.04584,
+       28.99037
+      ],
+      "radius": 50
+     },
+     "y": "average",
+     "blend": 8
+    }
+   ],
+   "about": {
+    "tr": "1947’den beri yaz konserlerinin adresi. Taş basamağa minderini alıp gelen kazanır.",
+    "en": "The home of summer concerts since 1947. Whoever brings a cushion for the stone steps wins."
+   }
+  },
+  {
+   "id": "taskisla",
+   "name": {
+    "tr": "Taşkışla",
+    "en": "Taşkışla"
+   },
+   "kind": "school",
+   "file": "landmarks/taskisla",
+   "at": [
+    41.041103,
+    28.989824
+   ],
+   "headingDeg": 279.5,
+   "height": 23.2,
+   "radius": 82,
+   "clear": {
+    "osm": [
+     "w1388669508",
+     "w1388669532",
+     "w1388669537",
+     "w1388669546",
+     "w1388669625",
+     "w1388669627",
+     "w1388669647",
+     "w1388669648",
+     "w1563818813",
+     "w1563818814",
+     "w1563818815",
+     "w1563818816",
+     "r19160615",
+     "r19160616",
+     "r19160618",
+     "r19160619"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.04171561261261,
+        28.989109714285714
+       ],
+       [
+        41.04173363063063,
+        28.99030019047619
+       ],
+       [
+        41.040508405405404,
+        28.990562095238094
+       ],
+       [
+        41.04047236936937,
+        28.989324
+       ]
+      ]
+     },
+     "y": "average",
+     "blend": 8
+    }
+   ],
+   "about": {
+    "tr": "Kışla diye yapıldı, mimar yetiştiriyor. Avlusunda eskiz çizen öğrenci eksik olmaz.",
+    "en": "Built as barracks, now it raises architects. There is always somebody sketching in the courtyard."
+   }
+  },
+  {
+   "id": "macka-teleferik",
+   "name": {
+    "tr": "Maçka Teleferiği",
+    "en": "Maçka Cable Car"
+   },
+   "kind": "other",
+   "file": "landmarks/macka-teleferik",
+   "at": [
+    41.04375,
+    28.99205
+   ],
+   "headingDeg": 307,
+   "height": 31.5,
+   "radius": 182,
+   "y": 34,
+   "about": {
+    "tr": "Dört yüz metre bile değil ama trafiğe bakıp keyif yapmanın en kestirme yolu.",
+    "en": "Barely four hundred metres, and the quickest way to look down on the traffic and enjoy it."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "mehter-alani",
+   "name": {
+    "tr": "Mehter Alanı",
+    "en": "Mehter Ground"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.049011,
+    28.988581
+   ]
+  },
+  {
+   "id": "acikhava-kapisi",
+   "name": {
+    "tr": "Açıkhava Kapısı",
+    "en": "Open-Air Theatre Gate"
+   },
+   "type": "square",
+   "at": [
+    41.045534,
+    28.990727
+   ]
+  },
+  {
+   "id": "macka-parki",
+   "name": {
+    "tr": "Maçka Parkı",
+    "en": "Maçka Park"
+   },
+   "type": "square",
+   "at": [
+    41.0445,
+    28.9932
+   ]
+  },
+  {
+   "id": "harbiye-bufe",
+   "name": {
+    "tr": "Konser Büfe",
+    "en": "Concert Snack Bar"
+   },
+   "type": "food",
+   "shop": "snack-bar",
+   "at": [
+    41.046995,
+    28.987435
+   ],
+   "headingDeg": 199
+  },
+  {
+   "id": "harbiye-kahve",
+   "name": {
+    "tr": "Tempo Kahve",
+    "en": "Tempo Coffee"
+   },
+   "type": "cafe",
+   "shop": "coffee-house",
+   "at": [
+    41.048424,
+    28.986646
+   ],
+   "headingDeg": 202
+  },
+  {
+   "id": "harbiye-eczane",
+   "name": {
+    "tr": "Harbiye Eczanesi",
+    "en": "Harbiye Pharmacy"
+   },
+   "type": "shop",
+   "shop": "pharmacy",
+   "at": [
+    41.048924,
+    28.986845
+   ],
+   "headingDeg": 197
+  },
+  {
+   "id": "harbiye-bakkal",
+   "name": {
+    "tr": "Park Bakkalı",
+    "en": "Park Grocery"
+   },
+   "type": "shop",
+   "shop": "corner-shop",
+   "at": [
+    41.047629,
+    28.986748
+   ],
+   "headingDeg": 291
+  },
+  {
+   "id": "harbiye-cicek",
+   "name": {
+    "tr": "Kulis Çiçekçisi",
+    "en": "Backstage Florist"
+   },
+   "type": "shop",
+   "shop": "florist",
+   "at": [
+    41.046159,
+    28.987613
+   ],
+   "headingDeg": 295
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-painted",
+   "at": [
+    41.04452,
+    28.99295
+   ],
+   "headingDeg": 250,
+   "row": {
+    "count": 3,
+    "spacing": 3.5
+   }
+  },
+  {
+   "prop": "bench-painted",
+   "at": [
+    41.04412,
+    28.992586
+   ],
+   "headingDeg": 70,
+   "row": {
+    "count": 3,
+    "spacing": 3.5
+   }
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.04448,
+    28.99308
+   ],
+   "headingDeg": 250
+  },
+  {
+   "prop": "drinking-fountain",
+   "at": [
+    41.0447,
+    28.9928
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "lamp-park",
+   "at": [
+    41.0443,
+    28.99285
+   ],
+   "headingDeg": 250,
+   "row": {
+    "count": 4,
+    "spacing": 9
+   }
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    41.04557,
+    28.990775
+   ],
+   "headingDeg": 315
+  },
+  {
+   "prop": "chestnut-corn-cart",
+   "at": [
+    41.045606,
+    28.990822
+   ],
+   "headingDeg": 315
+  },
+  {
+   "prop": "bulb-string",
+   "at": [
+    41.045516,
+    28.990751
+   ],
+   "headingDeg": 315
+  },
+  {
+   "prop": "flag-pole",
+   "at": [
+    41.04902,
+    28.988462
+   ],
+   "headingDeg": 320,
+   "row": {
+    "count": 3,
+    "spacing": 2.5
+   }
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.04902,
+    28.988843
+   ],
+   "headingDeg": 230,
+   "row": {
+    "count": 2,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "sandwich-board",
+   "at": [
+    41.0484,
+    28.98668
+   ],
+   "headingDeg": 100
+  },
+  {
+   "prop": "bollard-iron",
+   "at": [
+    41.047207,
+    28.987423
+   ],
+   "headingDeg": 100,
+   "row": {
+    "count": 6,
+    "spacing": 2
+   }
+  }
+ ],
+ "people": [
+  {
+   "archetype": "musician",
+   "activity": "clap",
+   "at": [
+    41.04902,
+    28.98864
+   ],
+   "headingDeg": 140,
+   "hours": [
+    13,
+    18
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.049038,
+    28.988593
+   ],
+   "headingDeg": 140
+  },
+  {
+   "archetype": "child",
+   "activity": "idle",
+   "at": [
+    41.04902,
+    28.988557
+   ],
+   "headingDeg": 140
+  },
+  {
+   "archetype": "tourist",
+   "activity": "listen",
+   "at": [
+    41.049047,
+    28.988617
+   ],
+   "headingDeg": 140
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "talk",
+   "at": [
+    41.045543,
+    28.990787
+   ],
+   "headingDeg": 250,
+   "hours": [
+    18,
+    23
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "phone",
+   "at": [
+    41.045525,
+    28.99081
+   ],
+   "headingDeg": 70,
+   "hours": [
+    18,
+    23
+   ]
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.045588,
+    28.990775
+   ],
+   "headingDeg": 315
+  },
+  {
+   "archetype": "student",
+   "activity": "sit-eat",
+   "at": [
+    41.04445,
+    28.99318
+   ],
+   "headingDeg": 250
+  },
+  {
+   "archetype": "local-man",
+   "activity": "sit",
+   "at": [
+    41.04458,
+    28.99322
+   ],
+   "headingDeg": 250
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "pet",
+   "at": [
+    41.0441,
+    28.9931
+   ],
+   "headingDeg": 100
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.04655,
+    28.9873
+   ],
+   "headingDeg": 10,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.0461,
+    28.98715
+   ],
+   "headingDeg": 10,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "police-sedan",
+   "at": [
+    41.048984,
+    28.988394
+   ],
+   "headingDeg": 40,
+   "chance": 0.4
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.045678,
+    28.99037
+   ],
+   "y": 1.6,
+   "hint": {
+    "tr": "Sahnenin arkasında, sanatçının çay bardağının yanında.",
+    "en": "Behind the stage, next to the singer’s tea glass."
+   }
+  },
+  {
+   "at": [
+    41.04375,
+    28.99215
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Teleferiğin tam altında; yukarı bakmaktan yere bakan olmaz.",
+    "en": "Right under the cable car, where everybody looks up and nobody down."
+   }
+  },
+  {
+   "at": [
+    41.04889,
+    28.988868
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Topun namlusu neyi gösteriyorsa oraya bak.",
+    "en": "Look where the cannon is pointing."
+   }
+  }
+ ],
+ "buildings": {
+  "r2994886": {
+   "floors": 3,
+   "facade": "civic",
+   "roof": "hipped",
+   "color": "#d8b77e"
+  },
+  "r3325490": {
+   "floors": 3,
+   "facade": "civic",
+   "roof": "hipped",
+   "color": "#c79d6b"
+  },
+  "w26970154": {
+   "floors": 11,
+   "facade": "office",
+   "roof": "flat",
+   "color": "#ece8de"
+  },
+  "w267046312": {
+   "facade": "civic",
+   "roof": "flat",
+   "color": "#b9b2a4"
+  },
+  "w224467857": {
+   "floors": 9,
+   "facade": "glass-tower",
+   "roof": "flat"
+  }
+ }
+}

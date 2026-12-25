@@ -9,7 +9,7 @@ const HUM_BELOW = 6;
 
 /** Motor orders sing with the speed; the inverter adds a faint fixed tone under load. */
 export const electric: LiveFactory = (ctx, output) => {
-  const rig = new Rig(ctx, output), master = rig.gain(0.15), body = rig.filter('peaking', 1900, 0.8, master, 5);
+  const rig = new Rig(ctx, output), master = rig.gain(0.06), body = rig.filter('peaking', 1900, 0.8, master, 5);
   const tones = [[8, 0.5], [12, 0.16], [24, 0.4], [48, 0.12]].map(([order, amp]) => {
     const level = rig.gain(0, body);
     return { order: order!, amp: amp!, level, osc: rig.osc('sine', 40, level) };
@@ -28,7 +28,7 @@ export const electric: LiveFactory = (ctx, output) => {
     }
     rig.glide(inverter.gain, 0.012 * load * sing);
     rig.glide(air.gain, 0.5 * x * x);
-    rig.glide(hum.gain, 0.16 * clamp((HUM_BELOW - speed) / 2, 0, 1) * clamp(speed * 2, 0.12, 1));
+    rig.glide(hum.gain, 0.4 * clamp((HUM_BELOW - speed) / 2, 0, 1) * clamp(speed * 2, 0.12, 1));
     for (const c of chord) rig.tune(c.osc, c.hz * (1 + 0.05 * Math.min(speed, 12)));
   };
   update();

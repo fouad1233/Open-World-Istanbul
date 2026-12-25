@@ -56,7 +56,14 @@ export default {
     const { camera, quality } = render, { x, y, z } = camera.position;
     camera.updateMatrixWorld();
     tiles.update(camera);
-    far.update(x, z, Math.max(0, y - Math.max(0, world.groundHeight(x, z))), quality.farRadius);
+    // Seen from above, with room for hills and for turning: a wedge around the way the camera looks. Looking steeply down everything counts.
+    const e = camera.matrixWorld.elements, flat = Math.hypot(e[8], e[10]), fx = -e[8] / (flat || 1), fz = -e[10] / (flat || 1), p = camera.projectionMatrix.elements;
+    const wide = Math.atan(Math.hypot(1 / p[0], 1 / p[5])) + 0.15, cos = Math.cos(wide), sin = Math.sin(wide), all = flat < 0.8 || wide > 1.5;
+    far.update(x, z, Math.max(0, y - Math.max(0, world.groundHeight(x, z))), quality.farRadius, (px, pz, half) => {
+      if (all) return true;
+      const dx = px - x, dz = pz - z, ahead = dx * fx + dz * fz, aside = Math.abs(dx * fz - dz * fx);
+      return aside * cos - ahead * sin < half * Math.SQRT2;
+    });
   },
 
   dispose() {

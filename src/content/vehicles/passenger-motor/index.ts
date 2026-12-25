@@ -10,7 +10,7 @@ const def: VehicleDef = {
   physics: { type: 'boat', mass: 34000, power: 190, topSpeedKmh: 20, length: 17, beam: 5, draft: 1.1, turnRate: 0.28, planing: 0 },
   wheels: [],
   seats: [
-    { id: 'driver', role: 'driver', position: [0, ROOF + 0.45, HELM[2]], entry: [3.2, MAIN, 5.6], pose: 'stand' },
+    { id: 'driver', role: 'driver', position: [0, ROOF + 0.88, HELM[2]], entry: [3.2, MAIN, 5.6], pose: 'sit-drive' },
     guest(1, -0.95, ROOF, -0.3), guest(2, 0.95, ROOF, -0.3), guest(3, -0.95, ROOF, 2.2), guest(4, 0.95, ROOF, 2.2),
     guest(5, -1, MAIN, 0.1), guest(6, 1, MAIN, 0.1), guest(7, 0, MAIN, 6.9),
   ],

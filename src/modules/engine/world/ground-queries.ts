@@ -89,7 +89,8 @@ export class GroundQueries {
     const at = this.#at(Math.floor(x / TILE_SIZE), Math.floor(z / TILE_SIZE));
     if (at < 0) return this.#far.ground(x, z);
     const s = this.#slots[at];
-    if (s) return s.data.ground[Math.floor(z - s.data.z) * TILE_SIZE + Math.floor(x - s.data.x)];
+    // A hair before the border the division above rounds into the next tile, and the difference is negative.
+    if (s) return s.data.ground[cell(z - s.data.z) * TILE_SIZE + cell(x - s.data.x)];
     return this.#exists[at] ? this.#far.ground(x, z) : SEA;
   }
 
@@ -150,3 +151,5 @@ export class GroundQueries {
     return out;
   }
 }
+
+const cell = (metres: number): number => Math.min(TILE_SIZE - 1, Math.max(0, Math.floor(metres)));

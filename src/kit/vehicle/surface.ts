@@ -154,26 +154,27 @@ export const GAP = 0.0095;
 /** Distance of two loose panels from the line between them. */
 export const HALF_GAP = 0.0045;
 const ROLL = 0.003;
+/** Tint of the bottom of a gap. */
+export const GROOVE = '#a6a6a6';
 
 /**
  * Colours of a panel gap: rolled edge and bottom. A gap is thinner than a pixel from ten metres on, so it is a darker shade
- * of the paint in soft steps instead of a black line, which would break up into dots.
+ * of the paint instead of a black line, which would break up into dots. For the same reason its bottom lies only 3 mm deep and
+ * faces outwards: deep or steep it would lie in shadow and be black again.
  */
-const shades = (material: string): readonly [readonly [string, string?], readonly [string, string?]] => (/^paint/.test(material) ? [[material, '#c4c4c4'], [material, '#7d7d7d']] : [['black'], ['black']]);
+const shades = (material: string): readonly [readonly [string, string?], readonly [string, string?]] => (/^paint/.test(material) ? [[material, '#dadada'], [material, GROOVE]] : [['black'], ['black']]);
 
 /** Edge of an opening in the body beside a loose panel, with the slanted ledge (`seal` metres wide, down to `depth` below the skin) the panel closes against. */
 export function gapEdge(b: ModelBuilderApi, s: Surface, loop: readonly Vec2[], depth: number, seal: number, material: string, opts: BeadOptions = {}): void {
   if (!b.detail) return;
-  const [roll, bottom] = shades(material);
-  bead(b.mat(...roll).ao(0.8), s, loop, [[0, 0], [ROLL, -0.002]], opts);
-  bead(b.mat(...bottom).ao(0.5), s, loop, [[ROLL, -0.002], [seal, -depth]], opts);
+  bead(b.mat(...shades(material)[1]).ao(0.85), s, loop, [[0, 0], [GAP - ROLL + 0.001, -0.0025], [seal, -depth]], opts);
 }
 
 /** Rolled edge of a loose panel. */
 export function rolledEdge(b: ModelBuilderApi, s: Surface, loop: readonly Vec2[], depth: number, material: string, opts: BeadOptions = {}): void {
   if (!b.detail) return;
   const [roll, bottom] = shades(material);
-  bead(b.mat(...bottom).ao(0.5), s, loop, [[-ROLL, -depth], [-ROLL, -0.002]], opts);
+  bead(b.mat(...bottom).ao(0.85), s, loop, [[-ROLL, -depth], [-ROLL, -0.002]], opts);
   bead(b.mat(...roll).ao(0.8), s, loop, [[-ROLL, -0.002], [0, 0]], opts);
 }
 
@@ -193,7 +194,7 @@ export function seam(b: ModelBuilderApi, s: Surface, path: readonly Vec2[], opts
   const w = (opts.width ?? 0.009) / 2, line = atCreases(densify(path, 0.12, opts.closed ?? false), s.creases?.v ?? []), [soft, dark] = shades(opts.material ?? 'paint');
   b.at({}, (c) => {
     bead(c.mat(...soft).ao(0.8), s, line, [[-w, 0], [0, 0]], { closed: false, offset: 0.0014, ...opts });
-    bead(c.mat(...dark).ao(0.5), s, line, [[0, 0], [w, 0]], { closed: false, offset: 0.0014, ...opts });
+    bead(c.mat(...dark).ao(0.85), s, line, [[0, 0], [w, 0]], { closed: false, offset: 0.0014, ...opts });
   });
 }
 

@@ -1,7 +1,9 @@
-import { DirectionalLight, Matrix4, ShadowBaseNode, Vector3, type LightShadow, type Node, type NodeBuilder, type NodeFrame, type PerspectiveCamera } from 'three/webgpu';
+import { DirectionalLight, Matrix4, ShadowBaseNode, Vector3, type LightShadow, type Node, type NodeBuilder, type NodeFrame, type PerspectiveCamera, type Scene } from 'three/webgpu';
 import { float, Fn, If, reference, renderGroup, shadow, shadowPositionWorld, texture, uniform, vec2, vec4 } from 'three/tsl';
 import type { QualityPreset } from '@contracts';
 import { fadeOut } from '../sky/air.ts';
+import { TURN } from './caster-math.ts';
+import { Casters, layerOf, type CasterMap } from './casters.ts';
 import { CASCADE_INTERVALS, cascadeSplits, sliceSphere } from './cascade-math.ts';
 
 /** Room around each slice, so a picture that is a few frames old still covers what the camera sees. */
@@ -22,17 +24,18 @@ function createProxy(size: number): DirectionalLight {
   return light;
 }
 
-interface Cascade {
+interface Cascade extends CasterMap {
   light: DirectionalLight;
   node: Node<'float'>;
   matrix: ReturnType<typeof createMatrix>;
   centre: number;
   radius: number;
   extent: number;
-  texel: number;
   interval: number;
   at: Vector3;
   direction: Vector3;
+  /** Where the camera looked when the map was drawn. */
+  look: Vector3;
   age: number;
 }
 
@@ -51,6 +54,7 @@ export class SunShadow extends ShadowBaseNode {
   readonly #cascades: Cascade[];
   readonly #camera: PerspectiveCamera;
   readonly #splits: number[];
+  readonly #casters = new Casters();
   readonly #sun = new Vector3(0, 1, 0);
   readonly #right = new Vector3();
   readonly #up = new Vector3();
@@ -68,10 +72,13 @@ export class SunShadow extends ShadowBaseNode {
     this.#cascades = this.#splits.map((_, i) => {
       const proxy = createProxy(quality.shadowMapSize);
       proxy.shadow.filterNode = wide ? SOFT : PLAIN;
+      proxy.shadow.camera.layers.mask = layerOf(i);
       return {
         light: proxy, node: shadow(proxy, proxy.shadow) as unknown as Node<'float'>, matrix: createMatrix(),
         centre: 0, radius: 1, extent: 1, texel: 1, interval: CASCADE_INTERVALS[Math.min(i, CASCADE_INTERVALS.length - 1)]!,
-        at: new Vector3(), direction: new Vector3(), age: Infinity,
+        at: new Vector3(), direction: new Vector3(), look: new Vector3(), age: Infinity, due: true,
+        // Nearer than this the sharper map covers everything.
+        near: i ? this.#splits[i - 1]! * 0.95 : 0,
       };
     });
   }
@@ -83,14 +90,15 @@ export class SunShadow extends ShadowBaseNode {
 
   /** Runs before the maps are drawn, with the final camera of the frame. */
   override updateBefore(frame: NodeFrame): boolean | undefined {
-    const { frameId } = frame as unknown as { frameId: number };
+    const { frameId, scene } = frame as unknown as { frameId: number; scene: Scene };
     if (frameId === this.#frame) return undefined;
     this.#frame = frameId;
-    this.#fit();
+    if (this.#fit()) this.#casters.choose(scene, this.#camera, this.#sun, this.#cascades);
     return undefined;
   }
 
-  #fit(): void {
+  /** Places the maps that are due; false = none. */
+  #fit(): boolean {
     const camera = this.#camera, shape = `${camera.fov} ${camera.aspect}`;
     if (shape !== this.#shape) {
       this.#shape = shape;
@@ -117,12 +125,17 @@ export class SunShadow extends ShadowBaseNode {
     this.#up.crossVectors(this.#sun, this.#right);
     camera.getWorldDirection(this.#forward);
 
+    let any = false;
     for (const c of this.#cascades) {
       c.age++;
       this.#centre.copy(camera.position).addScaledVector(this.#forward, c.centre);
       const moved = this.#centre.distanceTo(c.at) > c.radius * (MARGIN - 1) * 0.8;
       const turned = c.direction.distanceTo(this.#sun) > 1e-6;
-      if (!(this.#force || moved || c.age >= c.interval || (turned && c.age > 0))) continue;
+      const looked = c.look.dot(this.#forward) < Math.cos(TURN);
+      c.due = this.#force || moved || looked || c.age >= c.interval || (turned && c.age > 0);
+      if (!c.due) continue;
+      any = true;
+      c.look.copy(this.#forward);
       c.age = 0;
       c.at.copy(this.#centre);
       c.direction.copy(this.#sun);
@@ -138,6 +151,7 @@ export class SunShadow extends ShadowBaseNode {
       c.matrix.value.copy(c.light.shadow.matrix);
     }
     this.#force = false;
+    return any;
   }
 
   override build(builder: NodeBuilder, output?: string | Node | null): string | Node | null {

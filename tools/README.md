@@ -16,3 +16,4 @@ flowchart TB
 | `npm run -s typecheck -- <path>` | type errors of your own folder only |
 | `npm run -s check -- <path>` | architecture rules |
 | `python tools/geo/...` | compile the map again |
+| `python tools/music/build.py <cache>`, `bank.py <cache>` | recordings and single notes for the radio |

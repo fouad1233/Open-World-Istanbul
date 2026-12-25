@@ -34,7 +34,9 @@ export const taxi = {
     }
     if (now.lights !== 'hazard') return [false, `after ${t} s: ${JSON.stringify(now)}; every 5 s: ${way.join(' | ')}`];
     await g.picture('taxi-here', { frames: 8 });
-    await g.tab.keyboard.press('Escape');
+    // Tab puts the phone away from any page; Escape only goes one page back.
+    await g.tab.keyboard.press('Tab');
+    await g.run(0.6);
     // Beside the rear door on the kerb side.
     await g.eval(async ({ at: [x, y, z], yaw }) => {
       const qa = window.__qa, c = Math.cos(yaw), s = Math.sin(yaw);

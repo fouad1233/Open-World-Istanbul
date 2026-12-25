@@ -1,0 +1,800 @@
+{
+ "id": "buyukada",
+ "name": {
+  "tr": "Büyükada",
+  "en": "Büyükada"
+ },
+ "municipality": "Adalar",
+ "side": "islands",
+ "neighbourhoods": [
+  "Adalar/Maden Mahallesi",
+  "Adalar/Nizam Mahallesi"
+ ],
+ "center": [
+  40.864,
+  29.125
+ ],
+ "about": {
+  "tr": "Araba sesi yok; bisiklet zili, martı ve dondurmacının şakırtısı var. Yokuşu çıktıkça begonvilli köşkler başlar.",
+  "en": "No car noise, only bicycle bells, gulls and the ice cream seller. Climb a little and the mansions with bougainvillea begin."
+ },
+ "style": {
+  "facades": {
+   "timber": 5,
+   "villa": 4,
+   "rowhouse": 1,
+   "levantine": 1,
+   "apartment": 1
+  },
+  "palette": [
+   "#f2eee3",
+   "#ecdcb8",
+   "#e6c3b0",
+   "#bdd0d6",
+   "#d8b274",
+   "#b8c6a8",
+   "#f7f4ea",
+   "#c9886a"
+  ],
+  "roofs": {
+   "hipped": 7,
+   "gabled": 2,
+   "flat": 1
+  },
+  "floors": {
+   "min": 2,
+   "max": 4,
+   "typical": 3
+  },
+  "shopfronts": 0.4,
+  "streets": "cobble",
+  "wear": 0.28,
+  "greenery": 0.85
+ },
+ "life": {
+  "pedestrians": 1.4,
+  "traffic": 0.05,
+  "parkedCars": 0,
+  "people": {
+   "tourist": 6,
+   "local-man": 2,
+   "local-woman": 2,
+   "elder-woman": 1,
+   "child": 1,
+   "shopkeeper": 1
+  },
+  "vehicles": {
+   "ada-electric": 6,
+   "city-bike": 5,
+   "e-scooter": 1
+  },
+  "animals": {
+   "cats": 22,
+   "dogs": 4,
+   "gulls": 18,
+   "pigeons": 8
+  }
+ },
+ "landmarks": [
+  {
+   "id": "buyukada-iskelesi",
+   "name": {
+    "tr": "Büyükada İskelesi",
+    "en": "Büyükada Pier"
+   },
+   "kind": "pier",
+   "file": "landmarks/buyukada-iskelesi",
+   "at": [
+    40.874921,
+    29.128228
+   ],
+   "headingDeg": 343.5,
+   "height": 15,
+   "radius": 24,
+   "clear": {
+    "osm": [
+     "w495802555"
+    ]
+   },
+   "y": 1.3,
+   "about": {
+    "tr": "1914'ten beri adaya gelen herkes bu kapıdan geçer. Çinileri Kütahya işidir.",
+    "en": "Everybody who has come to the island since 1914 has walked through this door. The tiles are from Kütahya."
+   }
+  },
+  {
+   "id": "buyukada-saat-kulesi",
+   "name": {
+    "tr": "Saat Meydanı",
+    "en": "Clock Square"
+   },
+   "kind": "tower",
+   "file": "landmarks/buyukada-saat-kulesi",
+   "at": [
+    40.874211,
+    29.128608
+   ],
+   "headingDeg": 230,
+   "height": 12,
+   "radius": 3,
+   "about": {
+    "tr": "Adada randevu verilecekse yeri bellidir: saatin altı.",
+    "en": "If you arrange to meet on the island, the place is clear: under the clock."
+   }
+  },
+  {
+   "id": "splendid-palace",
+   "name": {
+    "tr": "Splendid Palace",
+    "en": "Splendid Palace"
+   },
+   "kind": "hotel",
+   "file": "landmarks/splendid-palace",
+   "at": [
+    40.872968,
+    29.125142
+   ],
+   "headingDeg": 341.3,
+   "height": 24.6,
+   "radius": 27,
+   "clear": {
+    "osm": [
+     "w462637270"
+    ]
+   },
+   "y": 12.6,
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       40.872968,
+       29.125142
+      ],
+      "radius": 27
+     },
+     "y": 12.6,
+     "blend": 8
+    }
+   ],
+   "about": {
+    "tr": "1908'de yapılan kırmızı kubbeli otel. Vapurdan bakınca Nizam kıyısını onunla tanırsın.",
+    "en": "The hotel with red domes from 1908. From the ferry it is how you recognise the Nizam shore."
+   }
+  },
+  {
+   "id": "prinkipo-yetimhanesi",
+   "name": {
+    "tr": "Rum Yetimhanesi",
+    "en": "Prinkipo Greek Orphanage"
+   },
+   "kind": "school",
+   "file": "landmarks/prinkipo-yetimhanesi",
+   "at": [
+    40.861034,
+    29.123057
+   ],
+   "headingDeg": 309.8,
+   "height": 24.5,
+   "radius": 55,
+   "clear": {
+    "osm": [
+     "w462663254"
+    ],
+    "polygon": [
+     [
+      40.86152,
+      29.12342
+     ],
+     [
+      40.86175,
+      29.12305
+     ],
+     [
+      40.86099,
+      29.12221
+     ],
+     [
+      40.86054,
+      29.12283
+     ]
+    ],
+    "what": [
+     "buildings",
+     "trees"
+    ]
+   },
+   "y": 120,
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        40.861295,
+        29.123663
+       ],
+       [
+        40.861533,
+        29.123285
+       ],
+       [
+        40.860774,
+        29.122452
+       ],
+       [
+        40.860536,
+        29.12283
+       ]
+      ]
+     },
+     "y": 120,
+     "blend": 10
+    }
+   ],
+   "about": {
+    "tr": "Avrupa'nın en büyük ahşap binası. Otel olsun diye yapıldı, yıllarca yetim çocuklara ev oldu.",
+    "en": "The largest timber building in Europe. Built as a hotel, it was home to orphans for decades."
+   }
+  },
+  {
+   "id": "aya-yorgi-manastiri",
+   "name": {
+    "tr": "Aya Yorgi Manastırı",
+    "en": "Monastery of St George"
+   },
+   "kind": "church",
+   "file": "landmarks/aya-yorgi-manastiri",
+   "at": [
+    40.848845,
+    29.118832
+   ],
+   "headingDeg": 284,
+   "height": 11.1,
+   "radius": 15,
+   "clear": {
+    "osm": [
+     "w1175114430"
+    ]
+   },
+   "about": {
+    "tr": "Yokuşu yürüyerek çıkanın dileği olur derler. En azından manzarası garanti.",
+    "en": "They say whoever walks up gets a wish. The view, at least, is guaranteed."
+   }
+  },
+  {
+   "id": "buyukada-hamidiye-camii",
+   "name": {
+    "tr": "Hamidiye Camii",
+    "en": "Hamidiye Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/buyukada-hamidiye-camii",
+   "at": [
+    40.871311,
+    29.130765
+   ],
+   "headingDeg": 329.8,
+   "height": 16.5,
+   "radius": 9,
+   "clear": {
+    "osm": [
+     "w132654661"
+    ]
+   },
+   "about": {
+    "tr": "Sultan Abdülhamid'in adaya yaptırdığı küçük, sakin cami.",
+    "en": "The small, quiet mosque Sultan Abdülhamid built for the island."
+   }
+  },
+  {
+   "id": "cankaya-kosku-bir",
+   "name": {
+    "tr": "Çankaya Caddesi Köşkü",
+    "en": "Mansion on Çankaya Street"
+   },
+   "kind": "house",
+   "file": "landmarks/cankaya-kosku",
+   "at": [
+    40.871012,
+    29.121538
+   ],
+   "headingDeg": 346.3,
+   "height": 15.6,
+   "radius": 13,
+   "clear": {
+    "osm": [
+     "w462644190"
+    ]
+   },
+   "about": {
+    "tr": "Çankaya Caddesi'nde her köşk bir öncekine nispet yapar.",
+    "en": "On Çankaya street every mansion tries to outdo the one before."
+   }
+  },
+  {
+   "id": "cankaya-kosku-iki",
+   "name": {
+    "tr": "Kuleli Köşk",
+    "en": "The Turret Mansion"
+   },
+   "kind": "house",
+   "file": "landmarks/cankaya-kosku",
+   "at": [
+    40.870877,
+    29.121769
+   ],
+   "headingDeg": 256.3,
+   "height": 15.6,
+   "radius": 13,
+   "clear": {
+    "osm": [
+     "w462644197"
+    ]
+   },
+   "about": {
+    "tr": "Yazlıkçılar mayısta gelir, panjurlar o gün açılır.",
+    "en": "The summer people arrive in May and that day the shutters open."
+   }
+  },
+  {
+   "id": "cankaya-kosku-uc",
+   "name": {
+    "tr": "Begonvilli Köşk",
+    "en": "The Bougainvillea Mansion"
+   },
+   "kind": "house",
+   "file": "landmarks/cankaya-kosku",
+   "at": [
+    40.870699,
+    29.121656
+   ],
+   "headingDeg": 349.3,
+   "height": 17.5,
+   "radius": 14,
+   "clear": {
+    "osm": [
+     "w462644191"
+    ]
+   },
+   "about": {
+    "tr": "Begonvil burada süs değil, neredeyse taşıyıcı duvar.",
+    "en": "Here bougainvillea is not decoration, it is nearly a load-bearing wall."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "buyukada-saat-meydani",
+   "name": {
+    "tr": "Saat Meydanı",
+    "en": "Clock Square"
+   },
+   "type": "square",
+   "at": [
+    40.874175,
+    29.128656
+   ]
+  },
+  {
+   "id": "buyukada-dondurmacisi",
+   "name": {
+    "tr": "Meydan Dondurmacısı",
+    "en": "Square Ice Cream"
+   },
+   "type": "food",
+   "at": [
+    40.874268,
+    29.128742
+   ],
+   "shop": "ice-cream",
+   "headingDeg": 265
+  },
+  {
+   "id": "buyukada-pastanesi",
+   "name": {
+    "tr": "Ada Pastanesi",
+    "en": "Island Patisserie"
+   },
+   "type": "cafe",
+   "at": [
+    40.874268,
+    29.128422
+   ],
+   "shop": "patisserie",
+   "headingDeg": 65
+  },
+  {
+   "id": "buyukada-balikcisi",
+   "name": {
+    "tr": "Lodos Balık",
+    "en": "Lodos Fish"
+   },
+   "type": "food",
+   "at": [
+    40.874425,
+    29.128623
+   ],
+   "shop": "fish-restaurant",
+   "headingDeg": 140
+  },
+  {
+   "id": "aya-yorgi-seyir",
+   "name": {
+    "tr": "Yüce Tepe",
+    "en": "Great Hill"
+   },
+   "type": "viewpoint",
+   "at": [
+    40.84902,
+    29.11868
+   ]
+  },
+  {
+   "id": "yetimhane-seyir",
+   "name": {
+    "tr": "İsa Tepesi",
+    "en": "Jesus Hill"
+   },
+   "type": "viewpoint",
+   "at": [
+    40.86155,
+    29.12285
+   ]
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-iron",
+   "at": [
+    40.874265,
+    29.128537
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 2,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "lamp-park",
+   "at": [
+    40.874283,
+    29.128703
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "lamp-park",
+   "at": [
+    40.874139,
+    29.128537
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "flower-pots",
+   "at": [
+    40.874211,
+    29.128715
+   ],
+   "headingDeg": 265,
+   "row": {
+    "count": 3,
+    "spacing": 2
+   }
+  },
+  {
+   "prop": "ice-cream-stand",
+   "at": [
+    40.874157,
+    29.128703
+   ],
+   "headingDeg": 265
+  },
+  {
+   "prop": "bike-stand-used",
+   "at": [
+    40.87413,
+    29.128632
+   ],
+   "headingDeg": 40,
+   "row": {
+    "count": 4,
+    "spacing": 1.6
+   }
+  },
+  {
+   "prop": "bike-stand",
+   "at": [
+    40.874292,
+    29.128572
+   ],
+   "headingDeg": 230,
+   "row": {
+    "count": 3,
+    "spacing": 1.6
+   }
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    40.874238,
+    29.128501
+   ],
+   "headingDeg": 60
+  },
+  {
+   "prop": "corn-cart",
+   "at": [
+    40.874112,
+    29.128501
+   ],
+   "headingDeg": 40
+  },
+  {
+   "prop": "souvenir-stand",
+   "at": [
+    40.874292,
+    29.128668
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "cafe-set-2",
+   "at": [
+    40.874235,
+    29.128455
+   ],
+   "headingDeg": 65,
+   "row": {
+    "count": 3,
+    "spacing": 2.4
+   }
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    40.874247,
+    29.128679
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "flag-string",
+   "at": [
+    40.874193,
+    29.128584
+   ],
+   "headingDeg": 230
+  },
+  {
+   "prop": "bench-shore",
+   "at": [
+    40.874985,
+    29.12842
+   ],
+   "headingDeg": 340,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  }
+ ],
+ "people": [
+  {
+   "archetype": "shopkeeper",
+   "activity": "sell",
+   "at": [
+    40.874157,
+    29.128718
+   ],
+   "headingDeg": 265,
+   "hours": [
+    10,
+    23
+   ]
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    40.874245,
+    29.128501
+   ],
+   "headingDeg": 60,
+   "hours": [
+    7,
+    19
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    40.874166,
+    29.128596
+   ],
+   "headingDeg": 50,
+   "hours": [
+    9,
+    20
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "talk",
+   "at": [
+    40.874166,
+    29.12862
+   ],
+   "headingDeg": 230,
+   "hours": [
+    9,
+    22
+   ]
+  },
+  {
+   "archetype": "local-man",
+   "activity": "sit",
+   "at": [
+    40.874265,
+    29.128537
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "elder-woman",
+   "activity": "sit",
+   "at": [
+    40.874265,
+    29.128501
+   ],
+   "headingDeg": 180,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "child",
+   "activity": "talk",
+   "at": [
+    40.874229,
+    29.128644
+   ],
+   "headingDeg": 200,
+   "hours": [
+    10,
+    20
+   ],
+   "chance": 0.7
+  },
+  {
+   "archetype": "musician",
+   "activity": "play-saz",
+   "at": [
+    40.874274,
+    29.128727
+   ],
+   "headingDeg": 250,
+   "hours": [
+    16,
+    23
+   ],
+   "chance": 0.7
+  },
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    40.875005,
+    29.12853
+   ],
+   "headingDeg": 343,
+   "hours": [
+    6,
+    11
+   ],
+   "chance": 0.7
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "ada-electric",
+   "at": [
+    40.874103,
+    29.128656
+   ],
+   "headingDeg": 40,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "ada-electric",
+   "at": [
+    40.874076,
+    29.12862
+   ],
+   "headingDeg": 40,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "ada-electric",
+   "at": [
+    40.874049,
+    29.128584
+   ],
+   "headingDeg": 40,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "city-bike",
+   "at": [
+    40.874256,
+    29.128715
+   ],
+   "headingDeg": 120,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "city-bike",
+   "at": [
+    40.874247,
+    29.128727
+   ],
+   "headingDeg": 120,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "ferry-classic",
+   "at": [
+    40.875235,
+    29.12806
+   ],
+   "headingDeg": 73.5,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "rowing-boat",
+   "at": [
+    40.87512,
+    29.12885
+   ],
+   "headingDeg": 75,
+   "chance": 0.8
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    40.874211,
+    29.12857
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Saat kaçı gösteriyorsa göstersin, boncuk tam altında.",
+    "en": "Whatever time it shows, the bead is right underneath."
+   }
+  },
+  {
+   "at": [
+    40.86146,
+    29.12292
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Yetimhanenin penceresinden sana bakan bir şey var: merak etme, sadece boncuk.",
+    "en": "Something watches you from the orphanage windows. Relax, only a bead."
+   }
+  },
+  {
+   "at": [
+    40.84896,
+    29.1188
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Yokuşu nefes nefese çıktıysan ödülün çanın orada.",
+    "en": "If you climbed up out of breath, your prize is by the bell."
+   }
+  }
+ ]
+}

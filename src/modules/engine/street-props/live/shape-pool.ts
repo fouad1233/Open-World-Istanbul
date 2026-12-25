@@ -14,9 +14,10 @@ class Copies {
   #matrices = new Float32Array(16 * 16);
   #changed = 0;
   readonly #root: Group;
-  readonly #shadow: boolean;
+  readonly #shadow: number;
 
-  constructor(root: Group, parts: Part[], shadow: boolean) {
+  /** `shadow` = thickness in metres of what throws one, 0 = none. */
+  constructor(root: Group, parts: Part[], shadow: number) {
     this.#root = root;
     this.#parts = parts;
     this.#shadow = shadow;
@@ -68,7 +69,8 @@ class Copies {
       const mesh = new InstancedMesh(geometry, classMaterial(cls), 0);
       mesh.instanceMatrix = matrix;
       mesh.boundingSphere = new Sphere();
-      mesh.castShadow = this.#shadow && cls !== 'glass' && cls !== 'sign';
+      mesh.castShadow = this.#shadow > 0 && cls !== 'glass' && cls !== 'sign';
+      mesh.userData.shadowSize = this.#shadow;
       mesh.receiveShadow = cls !== 'glass';
       mesh.matrixAutoUpdate = false;
       return mesh;
@@ -106,11 +108,14 @@ export class ShapePool {
   #signs: Copies | null | undefined;
   readonly #parts: Array<Part[] | undefined> = [];
   readonly #root: Group;
+  readonly #thick: number;
 
   constructor(shape: PropShape, root: Group) {
     this.shape = shape;
     this.#root = root;
     const { min, max } = shape, size = Math.max(max[1] - Math.min(0, min[1]), (max[0] - min[0]) * 0.8, (max[2] - min[2]) * 0.8), end = Math.min(420, 34 + size * 40);
+    // Even a thin post is seen in the second shadow map.
+    this.#thick = Math.max(0.25, Math.min(max[0] - min[0], max[2] - min[2]));
     const near = Math.min(46, 12 + size * 5), middle = Math.min(end, 34 + size * 16);
     // A small thing is gone before its box would be all that is left.
     this.reach = [near, size < 1.2 ? end : middle, end, Math.min(75, 22 + size * 12)];
@@ -131,12 +136,12 @@ export class ShapePool {
     const level = d < near ? 0 : d < middle ? 1 : 2;
     let copies = this.#levels[level];
     if (!copies && ShapePool.allowance-- <= 0) return;
-    if (!copies) this.#levels[level] = copies = new Copies(this.#root, this.parts(level), level < 2 && this.shape.max[1] > 0.6);
+    if (!copies) this.#levels[level] = copies = new Copies(this.#root, this.parts(level), level < 2 && this.shape.max[1] > 0.6 ? this.#thick : 0);
     copies.add(x, y, z, yaw, scale);
     if (d > text || this.#signs === null) return;
     if (this.#signs === undefined) {
       const geometry = signGeometry(this.shape.signs.filter((s) => slotOf(s.text) < 0));
-      this.#signs = geometry ? new Copies(this.#root, [{ cls: 'sign', geometry }], false) : null;
+      this.#signs = geometry ? new Copies(this.#root, [{ cls: 'sign', geometry }], 0) : null;
       if (!this.#signs) return;
     }
     this.#signs.add(x, y, z, yaw, scale);

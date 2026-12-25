@@ -72,25 +72,51 @@ export const vehicle: RecipeBook = {
     s.noise({ at: 0.01, len: 1, env: strike(0.004, s.rng.range(0.6, 0.95)), filters: [['high', 2200], ['peak', 5600, 1, 6]], gain: 0.8 });
   } },
   // Relay, whine of the starter against four compressions, first firing.
-  'vehicle.starter': { seconds: 1.1, level: -23, variants: 2, draw(s) {
+  'vehicle.starter': { seconds: 1.1, level: -27, variants: 2, draw(s) {
     s.modes({ hz: [920, 1480], decay: 0.03, gain: 0.7 });
     const pump = (t: number): number => 1 - 0.32 * (0.5 + 0.5 * Math.cos(2 * Math.PI * 9.5 * t));
     s.tone({ at: 0.03, len: 0.78, hz: (t) => 515 * pump(t) * Math.min(1, 0.6 + t * 4), env: (t) => (0.55 + 0.45 * pump(t)) * Math.min(1, t / 0.03) * Math.min(1, (0.78 - t) / 0.06), harmonics: [0.6, 1, 0.5, 0.55, 0.3, 0.2], noise: 0.2, gain: 0.32 });
     for (let i = 0; i < 7; i++) s.noise({ at: 0.05 + i / 9.5, len: 0.08, env: strike(0.02, 0.06), filters: [['band', 210, 0.8]], gain: 0.9 });
     for (const at of [0.76, 0.84, 0.91]) s.noise({ at, len: 0.12, env: strike(0.004, 0.1), filters: [['low', 420]], gain: 1.4 });
   } },
-  'vehicle.gear': { seconds: 0.22, level: -34, variants: 3, draw(s) {
-    s.modes({ hz: [410, 760, 1720], decay: 0.05, gain: 0.6 });
-    s.noise({ at: 0.045, len: 0.05, env: strike(0.001, 0.04), filters: [['band', 1300 * s.rng.range(0.9, 1.1), 0.8]], gain: 1 });
-    s.modes({ at: 0.05, hz: [140, 300], decay: 0.05, gain: 0.6 });
+  // Clutch pedal, the lever leaves its gate, the synchroniser rubs, the lever lands, the clutch bites.
+  'vehicle.gear': { seconds: 0.48, level: -30, variants: 4, draw(s) {
+    const pull = s.rng.range(0.035, 0.05), land = pull + s.rng.range(0.09, 0.13);
+    s.noise({ len: 0.05, env: strike(0.006, 0.04), filters: [['band', 210, 0.9]], gain: 0.9 });
+    s.modes({ at: pull, hz: [520, 1180, 2050], amps: [1, 0.5, 0.3], decay: 0.022, gain: 0.35 });
+    s.noise({ at: pull + 0.02, len: land - pull, env: (t) => Math.sin((Math.PI * t) / (land - pull)), sweep: { kind: 'band', hz: (t) => 1100 - 3500 * t, q: 1.4 }, gain: 0.22 });
+    s.modes({ at: land, hz: [390, 760, 1650], amps: [1, 0.6, 0.35], decay: 0.035, gain: 0.55 });
+    s.noise({ at: land, len: 0.03, env: strike(0.001, 0.022), filters: [['band', 1250 * s.rng.range(0.9, 1.1), 0.9]], gain: 0.7 });
+    thud(s, land + 0.004, 128 * s.rng.range(0.94, 1.06), 0.09, 0.9);
+    s.noise({ at: land + 0.13, len: 0.07, env: strike(0.012, 0.05), filters: [['band', 170, 0.9]], gain: 0.8 });
+  } },
+  // Valves in an oil bath: hardly more than a nudge.
+  'vehicle.gear-soft': { seconds: 0.25, level: -38, variants: 3, draw(s) {
+    s.noise({ len: 0.03, env: strike(0.003, 0.02), filters: [['band', 900, 0.8]], gain: 0.25 });
+    thud(s, 0.03, 92 * s.rng.range(0.95, 1.05), 0.12, 0.9);
+  } },
+  // Dog rings slam home, the interrupted ignition cracks in the pipe.
+  'vehicle.gear-race': { seconds: 0.36, level: -25, variants: 4, draw(s) {
+    s.modes({ hz: [640, 1390, 2280, 3100], amps: [1, 0.7, 0.35, 0.15], decay: 0.03, gain: 0.7 });
+    s.noise({ len: 0.02, env: strike(0.0006, 0.015), filters: [['band', 1700, 0.7]], gain: 1 });
+    thud(s, 0.003, 165, 0.07, 1);
+    const at = s.rng.range(0.055, 0.075);
+    s.noise({ at, len: 0.16, env: strike(0.001, 0.09), filters: [['low', 1300], ['peak', 280, 1, 8]], gain: 1.1 });
+  } },
+  // The lever of a truck works on valves: clunk, then the air leaves the cylinder.
+  'vehicle.gear-air': { seconds: 0.95, level: -29, variants: 3, draw(s) {
+    s.modes({ hz: [230, 470, 980], amps: [1, 0.7, 0.3], decay: 0.05, gain: 0.6 });
+    thud(s, 0.004, 95, 0.12, 1);
+    s.noise({ at: 0.09, len: 0.7, env: strike(0.006, s.rng.range(0.3, 0.5)), filters: [['high', 1800], ['low', 7000]], gain: 0.5 });
+    s.noise({ at: 0.32, len: 0.08, env: strike(0.004, 0.06), filters: [['band', 190, 0.8]], gain: 1 });
   } },
   // Pawl over the teeth of the ratchet.
   'vehicle.handbrake': { seconds: 0.5, level: -29, draw(s) {
     for (let i = 0; i < 8; i++) s.modes({ at: 0.01 + i * 0.043 + i * i * 0.0011, hz: [1250 + i * 45, 2320, 3900], decay: 0.03, gain: 0.5 + i * 0.05 });
   } },
-  'vehicle.backfire': { seconds: 0.55, level: -14, variants: 4, draw(s) {
+  'vehicle.backfire': { seconds: 0.55, level: -23, variants: 4, draw(s) {
     for (let i = 0, at = 0; i < s.rng.int(1, 3); i++, at += s.rng.range(0.05, 0.12)) {
-      s.noise({ at, len: 0.18, env: strike(0.0006, 0.12), filters: [['low', 1900], ['peak', 320, 1, 9]], gain: 1.4 / (i + 1) });
+      s.noise({ at, len: 0.18, env: strike(0.0006, 0.12), filters: [['low', 1400], ['peak', 320, 1, 7]], gain: 1.2 / (i + 1) });
       thud(s, at, 145, 0.09, 1 / (i + 1));
     }
   } },

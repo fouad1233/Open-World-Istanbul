@@ -57,8 +57,8 @@ export const roll: LiveFactory = (ctx, output) => {
   let speed = 0, surface: SurfaceType = 'asphalt', soaked = 0;
   const update = (): void => {
     const s = ROLLING[surface], v = Math.abs(speed), x = clamp(v / 30, 0, 2);
-    // Tyre noise grows with about the third power of the speed (30 dB per decade).
-    rig.glide(master.gain, 0.42 * x ** 1.25 * clamp(v / 0.6, 0, 1), 0.08);
+    // A real tyre gains 30 dB per decade; a loudspeaker next to a radio takes two thirds of that.
+    rig.glide(master.gain, 0.14 * x ** 0.95 * clamp(v / 0.6, 0, 1), 0.08);
     rig.glide(rumble.gain, 1.3 * s.rumble, 0.1);
     rig.glide(hum.gain, 1.9 * s.hum, 0.1);
     rig.glide(humBand.frequency, s.humHz * (0.75 + 0.35 * Math.min(x, 1.5)), 0.1);
@@ -109,7 +109,7 @@ export const skid: LiveFactory = (ctx, output) => {
 
 /** Air around the ears or the car body. */
 export const windSpeed: LiveFactory = (ctx, output) => {
-  const rig = new Rig(ctx, output), low = rig.gain(0, rig.filter('lowpass', 260, 0.6)), mid = rig.gain(0), band = rig.filter('bandpass', 500, 0.6, mid), whistle = rig.gain(0), narrow = rig.filter('bandpass', 1600, 7, whistle);
+  const rig = new Rig(ctx, output), air = rig.gain(0.5), low = rig.gain(0, rig.filter('lowpass', 260, 0.6, air)), mid = rig.gain(0, air), band = rig.filter('bandpass', 500, 0.6, mid), whistle = rig.gain(0, air), narrow = rig.filter('bandpass', 1600, 7, whistle);
   rig.noise('pink', low);
   rig.noise('pink', band, 0.3);
   rig.noise('white', narrow, 0.6);

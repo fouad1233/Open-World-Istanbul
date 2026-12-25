@@ -1,5 +1,6 @@
 import { BufferAttribute, BufferGeometry, InstancedInterleavedBuffer, InstancedBufferGeometry, InterleavedBufferAttribute, Mesh, Sphere, Vector3, type Material } from 'three/webgpu';
 import type { RailArrays, SolidArrays } from '@contracts/ext/buildings.ts';
+import { blocksOf, type BlockArea } from '@kit/render/blocks.ts';
 import { TILE_SIZE } from '@kit/world/index.ts';
 import { WALL_STRIDE } from './shell/wall-rows.ts';
 
@@ -44,6 +45,16 @@ export function solidMesh(a: SolidArrays, area: readonly [number, number, number
   const mesh = still(new Mesh(g, material), name);
   mesh.castShadow = true;
   return mesh;
+}
+
+/** The same mesh in squares, so that shadow maps and the view take only the part they need. */
+export function inSquares(mesh: Mesh, side: number, area: BlockArea): Mesh[] {
+  return blocksOf(mesh.geometry, side, area).map((g) => {
+    if (g === mesh.geometry) return mesh;
+    const m = still(new Mesh(g, mesh.material), mesh.name);
+    m.castShadow = mesh.castShadow;
+    return m;
+  });
 }
 
 export function railMesh(a: RailArrays, area: readonly [number, number, number, number], low: number, high: number, material: Material): Mesh {

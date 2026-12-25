@@ -227,6 +227,23 @@ describe('gearbox', () => {
     expect(gears.length).toBeGreaterThanOrEqual(6);
   });
 
+  it('a gear change takes long enough to be heard', () => {
+    for (const [def, least, most] of [[SAMPLES.taxi, 0.12, 0.35], [SAMPLES.super, 0.12, 0.25], [SAMPLES.bus, 0.2, 0.35]] as const) {
+      const run = drive(def, track()), { engine } = run.car as unknown as { engine: { shifting: boolean; gear: number } };
+      run.vehicle.controls.throttle = 1;
+      let open = 0, changes = 0, gear = 1;
+      run.step(12, () => {
+        if (engine.gear !== gear) changes++;
+        gear = engine.gear;
+        if (engine.shifting) open += 1 / 60;
+        return true;
+      });
+      expect(changes, def.id).toBeGreaterThan(1);
+      expect(open / changes, def.id).toBeGreaterThan(least);
+      expect(open / changes, def.id).toBeLessThan(most);
+    }
+  });
+
   it('the brake of the player becomes reverse, that of a computer driver does not', () => {
     const me = drive(SAMPLES.taxi, track(), { speed: 5 }), other = computer(drive(SAMPLES.taxi, track(), { speed: 5 }));
     me.vehicle.controls.brake = other.vehicle.controls.brake = 1;

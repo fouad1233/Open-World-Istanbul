@@ -1,27 +1,31 @@
 import type { GameSettings, QualityLevel, QualityPreset } from '@contracts';
 import type { GpuInfo } from './gpu.ts';
 
-type PresetTable = Record<QualityLevel, Readonly<QualityPreset & { maxPixels: number }>>;
+/** `maxPixels` of the scene, `canvasPixels` of the picture it is enlarged to. */
+type PresetTable = Record<QualityLevel, Readonly<QualityPreset & { maxPixels: number; canvasPixels: number }>>;
+
+/** Below this the streets turn to mush, however well the picture is enlarged. */
+const LEAST_PIXELS = 0.65e6;
 
 /** Everything a visual system needs to know to stay inside the frame budget. Radii and distances in metres. */
 export const PRESETS: PresetTable = {
   low: {
-    level: 'low', renderScale: 0.8, maxPixels: 0.95e6, shadowMapSize: 1024, shadowDistance: 90, shadowCascades: 1,
+    level: 'low', renderScale: 0.8, maxPixels: 0.95e6, canvasPixels: 2.1e6, shadowMapSize: 1024, shadowDistance: 90, shadowCascades: 1,
     nearRadius: 220, midRadius: 900, farRadius: 14000, density: 0.35, maxLights: 8,
     ambientOcclusion: false, bloom: false, antialias: 'fxaa', reflections: 'sky', maxVehicles: 24, maxPedestrians: 24,
   },
   medium: {
-    level: 'medium', renderScale: 1, maxPixels: 2.1e6, shadowMapSize: 1536, shadowDistance: 160, shadowCascades: 2,
+    level: 'medium', renderScale: 1, maxPixels: 2.1e6, canvasPixels: 3.7e6, shadowMapSize: 1536, shadowDistance: 160, shadowCascades: 2,
     nearRadius: 320, midRadius: 1500, farRadius: 28000, density: 0.65, maxLights: 16,
     ambientOcclusion: false, bloom: true, antialias: 'fxaa', reflections: 'sky', maxVehicles: 45, maxPedestrians: 50,
   },
   high: {
-    level: 'high', renderScale: 1, maxPixels: 3.7e6, shadowMapSize: 2048, shadowDistance: 260, shadowCascades: 3,
+    level: 'high', renderScale: 1, maxPixels: 3.7e6, canvasPixels: 5.2e6, shadowMapSize: 2048, shadowDistance: 260, shadowCascades: 3,
     nearRadius: 450, midRadius: 2200, farRadius: 45000, density: 1, maxLights: 32,
     ambientOcclusion: true, bloom: true, antialias: 'smaa', reflections: 'sky', maxVehicles: 70, maxPedestrians: 90,
   },
   ultra: {
-    level: 'ultra', renderScale: 1, maxPixels: 8.3e6, shadowMapSize: 3072, shadowDistance: 400, shadowCascades: 4,
+    level: 'ultra', renderScale: 1, maxPixels: 8.3e6, canvasPixels: 8.3e6, shadowMapSize: 3072, shadowDistance: 400, shadowCascades: 4,
     nearRadius: 650, midRadius: 3200, farRadius: 60000, density: 1, maxLights: 32,
     ambientOcclusion: true, bloom: true, antialias: 'traa', reflections: 'ssr', maxVehicles: 100, maxPedestrians: 140,
   },
@@ -31,7 +35,7 @@ export const LEVELS: readonly QualityLevel[] = ['low', 'medium', 'high', 'ultra'
 
 /** The preset with the player's own settings on top. Shadows off means zero cascades. */
 export function presetFor(level: QualityLevel, settings: Pick<GameSettings, 'viewDistance' | 'shadows'>): QualityPreset {
-  const { maxPixels: _internal, ...p } = PRESETS[level];
+  const { maxPixels: _scene, canvasPixels: _canvas, ...p } = PRESETS[level];
   const v = settings.viewDistance;
   return {
     ...p, nearRadius: p.nearRadius * v, midRadius: p.midRadius * v, farRadius: p.farRadius * v,
@@ -59,8 +63,14 @@ export function guessLevel({ gpu, mobile, memory, cores }: Machine): { level: Qu
   return strong ? { level: 'high', max: 'ultra' } : { level: 'medium', max: 'high' };
 }
 
-/** Canvas pixels per CSS pixel: sharp, but never more pixels than the level can shade. */
+/** Pixels of the scene per CSS pixel: sharp, but never more than the level can shade, and never so few that the picture is lost. */
 export function pixelRatio(level: QualityLevel, width: number, height: number, deviceRatio: number, scale: number): number {
-  const p = PRESETS[level];
-  return Math.min(Math.min(deviceRatio, 2) * p.renderScale, Math.sqrt(p.maxPixels / Math.max(1, width * height))) * scale;
+  const p = PRESETS[level], area = Math.max(1, width * height), native = Math.min(deviceRatio, 2);
+  const wanted = Math.min(native * p.renderScale, Math.sqrt(p.maxPixels / area)) * scale;
+  return Math.max(wanted, Math.min(native, Math.sqrt(LEAST_PIXELS / area)));
+}
+
+/** Pixels of the canvas per CSS pixel. The scene is enlarged to it; a canvas smaller than the screen is only stretched by the browser. */
+export function canvasRatio(level: QualityLevel, width: number, height: number, deviceRatio: number): number {
+  return Math.min(deviceRatio, 2, Math.sqrt(PRESETS[level].canvasPixels / Math.max(1, width * height)));
 }

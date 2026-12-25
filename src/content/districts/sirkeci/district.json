@@ -1,0 +1,697 @@
+{
+ "id": "sirkeci",
+ "name": {
+  "tr": "Sirkeci",
+  "en": "Sirkeci"
+ },
+ "municipality": "Fatih",
+ "side": "europe",
+ "neighbourhoods": [
+  "Fatih/Hobyar Mahallesi",
+  "Fatih/Hocapaşa Mahallesi"
+ ],
+ "center": [
+  41.015,
+  28.977
+ ],
+ "about": {
+  "tr": "Trenin, tramvayın, vapurun aynı köşede buluştuğu yer. Arka sokakları otel, tur acentesi ve döner kokusu; postane hâlâ aynı kapıdan mektup alıyor.",
+  "en": "Where train, tram and ferry meet on one corner. The back streets are hotels, tour agencies and the smell of döner; the post office still takes letters at the same door."
+ },
+ "style": {
+  "facades": {
+   "levantine": 6,
+   "apartment": 3,
+   "office": 2,
+   "ottoman": 1
+  },
+  "palette": [
+   "#d8c7a5",
+   "#c9a57c",
+   "#b98468",
+   "#e6ddca",
+   "#a9b0a8",
+   "#cfc3ae",
+   "#9d7f68"
+  ],
+  "roofs": {
+   "flat": 6,
+   "hipped": 3
+  },
+  "floors": {
+   "min": 3,
+   "max": 6,
+   "typical": 5
+  },
+  "shopfronts": 0.95,
+  "streets": "cobble",
+  "wear": 0.45,
+  "greenery": 0.15
+ },
+ "life": {
+  "pedestrians": 2.0,
+  "traffic": 0.7,
+  "parkedCars": 0.35,
+  "people": {
+   "tourist": 5,
+   "local-man": 3,
+   "local-woman": 2,
+   "office-worker": 2,
+   "waiter": 2,
+   "shopkeeper": 2,
+   "simit-seller": 1
+  },
+  "vehicles": {
+   "taxi": 5,
+   "atmaca-sedan": 2,
+   "panel-van": 1,
+   "tour-bus": 1
+  },
+  "animals": {
+   "cats": 10,
+   "dogs": 3,
+   "pigeons": 30,
+   "gulls": 14
+  }
+ },
+ "landmarks": [
+  {
+   "id": "sirkeci-gari",
+   "name": {
+    "tr": "Sirkeci Garı",
+    "en": "Sirkeci Terminal"
+   },
+   "kind": "station",
+   "file": "landmarks/sirkeci-gari",
+   "at": [
+    41.015253,
+    28.977028
+   ],
+   "headingDeg": 359,
+   "height": 24.6,
+   "radius": 65,
+   "clear": {
+    "osm": [
+     "r21063255"
+    ]
+   },
+   "about": {
+    "tr": "Orient Express'in son durağı. 1890'dan beri pembe tuğlaları ve renkli camlarıyla yolcu bekliyor; artık altından Marmaray geçiyor.",
+    "en": "The last stop of the Orient Express. Pink brick and coloured glass since 1890; today the Marmaray line runs underneath."
+   },
+   "y": 7.3,
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.015577,
+        28.976404
+       ],
+       [
+        41.015594,
+        28.977642
+       ],
+       [
+        41.015163,
+        28.977652
+       ],
+       [
+        41.015146,
+        28.976414
+       ]
+      ]
+     },
+     "y": 7.3,
+     "blend": 5
+    }
+   ]
+  },
+  {
+   "id": "buyuk-postane",
+   "name": {
+    "tr": "Büyük Postane",
+    "en": "Grand Post Office"
+   },
+   "kind": "other",
+   "file": "landmarks/buyuk-postane",
+   "at": [
+    41.01442,
+    28.97407
+   ],
+   "headingDeg": 213,
+   "height": 29.4,
+   "radius": 56,
+   "clear": {
+    "osm": [
+     "w331666330"
+    ]
+   },
+   "about": {
+    "tr": "Vedat Tek'in 1909'da bitirdiği taş dev. İçeride cam tavanın altında hâlâ pul satılır, koli tartılır.",
+    "en": "Vedat Tek's stone giant of 1909. Under its glass roof stamps are still sold and parcels weighed."
+   },
+   "y": 21.2,
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.013979,
+        28.974401
+       ],
+       [
+        41.014469,
+        28.973402
+       ],
+       [
+        41.014861,
+        28.973739
+       ],
+       [
+        41.014371,
+        28.974738
+       ]
+      ]
+     },
+     "y": 21.2,
+     "blend": 5
+    }
+   ]
+  },
+  {
+   "id": "dorduncu-vakif-han",
+   "name": {
+    "tr": "Dördüncü Vakıf Han",
+    "en": "Fourth Vakıf Han"
+   },
+   "kind": "other",
+   "file": "landmarks/dorduncu-vakif-han",
+   "at": [
+    41.01552,
+    28.97503
+   ],
+   "headingDeg": 36,
+   "height": 32.3,
+   "radius": 48,
+   "clear": {
+    "osm": [
+     "w528081227"
+    ]
+   },
+   "about": {
+    "tr": "Mimar Kemaleddin'in vakıflar için yaptığı hanların en büyüğü. Yapımı savaş yüzünden on beş yıl sürdü; şimdi otel.",
+    "en": "The largest of the office blocks Kemalettin built for the pious foundations. War stretched the work over fifteen years; it is a hotel now."
+   },
+   "y": 7.9,
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.015965,
+        28.974987
+       ],
+       [
+        41.015669,
+        28.975527
+       ],
+       [
+        41.015189,
+        28.975065
+       ],
+       [
+        41.015485,
+        28.974525
+       ]
+      ]
+     },
+     "y": 7.9,
+     "blend": 4
+    }
+   ]
+  },
+  {
+   "id": "sirkeci-iskelesi",
+   "name": {
+    "tr": "Sirkeci Araba Vapuru İskelesi",
+    "en": "Sirkeci Car Ferry Pier"
+   },
+   "kind": "pier",
+   "file": "landmarks/sirkeci-iskelesi",
+   "at": [
+    41.016821,
+    28.976553
+   ],
+   "headingDeg": 25,
+   "height": 5.9,
+   "radius": 16,
+   "clear": {
+    "osm": [
+     "w321201987"
+    ]
+   },
+   "about": {
+    "tr": "Harem'e araba vapuru buradan kalkar. Köprü trafiğine sinirlenenlerin yirmi dakikalık deniz molası.",
+    "en": "The car ferry to Harem leaves from here: a twenty-minute sea break for those fed up with bridge traffic."
+   },
+   "y": 1.4
+  }
+ ],
+ "places": [
+  {
+   "id": "sirkeci-meydani",
+   "name": {
+    "tr": "Sirkeci Gar Meydanı",
+    "en": "Sirkeci Station Forecourt"
+   },
+   "type": "square",
+   "at": [
+    41.015522,
+    28.976909
+   ]
+  },
+  {
+   "id": "hamidiye-lokumcusu",
+   "name": {
+    "tr": "Hamidiye Lokumcusu",
+    "en": "Hamidiye Sweets"
+   },
+   "type": "shop",
+   "at": [
+    41.01549,
+    28.97447
+   ],
+   "shop": "lokum-shop",
+   "headingDeg": 180
+  },
+  {
+   "id": "sirkeci-pastanesi",
+   "name": {
+    "tr": "Bahçekapı Pastanesi",
+    "en": "Bahçekapı Patisserie"
+   },
+   "type": "shop",
+   "at": [
+    41.01537,
+    28.97569
+   ],
+   "shop": "patisserie",
+   "headingDeg": 135
+  },
+  {
+   "id": "sirkeci-kebapcisi",
+   "name": {
+    "tr": "Garın Yanı Kebap",
+    "en": "Station Side Kebab"
+   },
+   "type": "food",
+   "at": [
+    41.0147,
+    28.97715
+   ],
+   "shop": "kebab-house",
+   "headingDeg": 0
+  },
+  {
+   "id": "hocapasa-lokantasi",
+   "name": {
+    "tr": "Hocapaşa Köftecisi",
+    "en": "Hocapaşa Meatballs"
+   },
+   "type": "food",
+   "at": [
+    41.0133,
+    28.9766
+   ],
+   "shop": "meatball-shop",
+   "headingDeg": 90
+  },
+  {
+   "id": "sirkeci-oteli",
+   "name": {
+    "tr": "Yolcu Palas",
+    "en": "Traveller's Palace"
+   },
+   "type": "shop",
+   "at": [
+    41.01445,
+    28.977
+   ],
+   "shop": "hotel",
+   "headingDeg": 180
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.015451,
+    28.976671
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 4,
+    "spacing": 7
+   }
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.015451,
+    28.977433
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 3,
+    "spacing": 7
+   }
+  },
+  {
+   "prop": "lamp-boulevard",
+   "at": [
+    41.015487,
+    28.976504
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 7,
+    "spacing": 14
+   }
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    41.015469,
+    28.976838
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "chestnut-cart",
+   "at": [
+    41.015487,
+    28.977195
+   ],
+   "headingDeg": 200
+  },
+  {
+   "prop": "direction-sights",
+   "at": [
+    41.015522,
+    28.976457
+   ],
+   "headingDeg": 160
+  },
+  {
+   "prop": "flower-bed",
+   "at": [
+    41.015594,
+    28.976766
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 4,
+    "spacing": 9
+   }
+  },
+  {
+   "prop": "taxi-rank",
+   "at": [
+    41.01554,
+    28.977385
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "street-grill",
+   "at": [
+    41.01469,
+    28.97722
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "bistro-table",
+   "at": [
+    41.01466,
+    28.97718
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 2.2
+   }
+  },
+  {
+   "prop": "totem-ferry",
+   "at": [
+    41.016731,
+    28.976458
+   ],
+   "headingDeg": 25
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.015469,
+    28.977052
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "newspaper-stand",
+   "at": [
+    41.01498,
+    28.9759
+   ],
+   "headingDeg": 135
+  },
+  {
+   "prop": "sandwich-board",
+   "at": [
+    41.015335,
+    28.975675
+   ],
+   "headingDeg": 135
+  }
+ ],
+ "people": [
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.015558,
+    28.97698
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "tourist",
+   "activity": "idle",
+   "at": [
+    41.015576,
+    28.977064
+   ],
+   "headingDeg": 200
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.015451,
+    28.976838
+   ],
+   "headingDeg": 0,
+   "hours": [
+    6,
+    19
+   ]
+  },
+  {
+   "archetype": "local-man",
+   "activity": "phone",
+   "at": [
+    41.015415,
+    28.977147
+   ],
+   "headingDeg": 0
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit",
+   "at": [
+    41.015453,
+    28.976671
+   ],
+   "headingDeg": 0
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "talk",
+   "at": [
+    41.01548,
+    28.9745
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "waiter",
+   "activity": "idle",
+   "at": [
+    41.01467,
+    28.97714
+   ],
+   "headingDeg": 0,
+   "hours": [
+    11,
+    23
+   ]
+  },
+  {
+   "archetype": "musician",
+   "activity": "play-saz",
+   "at": [
+    41.015469,
+    28.977314
+   ],
+   "headingDeg": 0,
+   "hours": [
+    15,
+    22
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "office-worker",
+   "activity": "phone",
+   "at": [
+    41.0142,
+    28.97386
+   ],
+   "headingDeg": 213
+  },
+  {
+   "archetype": "police",
+   "activity": "idle",
+   "at": [
+    41.015558,
+    28.976576
+   ],
+   "headingDeg": 300
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.015612,
+    28.977314
+   ],
+   "headingDeg": 270,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.015612,
+    28.977409
+   ],
+   "headingDeg": 270,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.015612,
+    28.977504
+   ],
+   "headingDeg": 270,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "car-ferry",
+   "at": [
+    41.017252,
+    28.976958
+   ],
+   "headingDeg": 25,
+   "chance": 0.9
+  },
+  {
+   "vehicle": "atmaca-sedan",
+   "at": [
+    41.016713,
+    28.976505
+   ],
+   "headingDeg": 25,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "panel-van",
+   "at": [
+    41.0141,
+    28.97361
+   ],
+   "headingDeg": 303,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "tour-bus",
+   "at": [
+    41.015648,
+    28.976671
+   ],
+   "headingDeg": 90,
+   "chance": 0.5
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.015379,
+    28.976433
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Garın batı köşesinde, son trenin bekleyeni gibi.",
+    "en": "At the west corner of the station, like someone waiting for the last train."
+   }
+  },
+  {
+   "at": [
+    41.014111,
+    28.974088
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Mektubu postaya verdin mi? Kapının sağına bir bak.",
+    "en": "Posted your letter? Look to the right of the door."
+   }
+  },
+  {
+   "at": [
+    41.016767,
+    28.97641
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Vapur beklerken sıkılan biri düşürmüş olmalı.",
+    "en": "Somebody bored with waiting for the ferry must have dropped it."
+   }
+  }
+ ],
+ "buildings": {
+  "r7527857": {
+   "facade": "ottoman",
+   "floors": 2,
+   "color": "#cbb998"
+  },
+  "w333112194": {
+   "facade": "ottoman",
+   "floors": 2,
+   "color": "#d9cdb2",
+   "roof": "dome"
+  }
+ }
+}

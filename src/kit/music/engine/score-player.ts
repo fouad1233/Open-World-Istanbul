@@ -2,7 +2,8 @@
 import { Amp, Echo, Ensemble, Phaser, Reverb, Wah } from '../dsp/effects.ts';
 import { Biquad } from '../dsp/filters.ts';
 import { createInstrument } from '../instruments/catalogue.ts';
-import { BLOCK, type Instrument } from '../instruments/types.ts';
+import { hash2 } from '@core/math/rng.ts';
+import { BLOCK, type Instrument, type Note } from '../instruments/types.ts';
 import type { Insert, Score, Track } from '../compose/song.ts';
 
 interface Strip {
@@ -44,7 +45,8 @@ export class ScorePlayer {
     this.echo = score.echo ? new Echo(sr, score.echo) : null;
     const now = this.pos / sr;
     while (score.kicks && score.kicks[this.kick]! < now) this.kick++;
-    this.strips = score.tracks.map((track) => {
+    this.strips = score.tracks.map((written, index) => {
+      const track = { ...written, notes: human(written.notes, index) };
       const instrument = createInstrument(track.instrument, sr);
       let next = 0;
       while (next < track.notes.length && track.notes[next]!.t < now) {
@@ -135,6 +137,19 @@ export class ScorePlayer {
     this.reverb.process(toReverb, outL, outR, n);
     this.pos += n;
   }
+}
+
+/** Seconds and share of velocity by which a player misses the grid. */
+const LATE = 0.007;
+const UNEVEN = 0.16;
+
+/** Nobody plays like a clock. Notes that touch their neighbours stay in place, so slurs and rolls remain whole. */
+function human(notes: readonly Note[], track: number): Note[] {
+  return notes.map((n, i) => {
+    const free = !n.legato && !notes[i + 1]?.legato && n.t - (notes[i - 1]?.t ?? -1) > 0.03 && (notes[i + 1]?.t ?? Infinity) - n.t > 0.03;
+    const v = Math.min(1, n.v * (1 + UNEVEN * (hash2(i, track + 500) - 0.5)));
+    return { ...n, v, t: free ? Math.max(0, n.t + LATE * (hash2(i, track) - 0.4)) : n.t };
+  });
 }
 
 function add(out: Float32Array, x: Float32Array, gain: number, n: number): void {

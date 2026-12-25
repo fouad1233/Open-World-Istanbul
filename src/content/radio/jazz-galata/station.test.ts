@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { degreePitch, fingerprint, MAKAMS, measureSound, planSong, Programme, renderExcerpt, SongBuilder, type MakamId } from '@kit/music/index.ts';
+import { composedStart, degreePitch, fingerprint, MAKAMS, measureSound, planSong, Programme, renderExcerpt, SongBuilder, type MakamId } from '@kit/music/index.ts';
 import { CHANGES } from './combo.ts';
 import { program } from './program.ts';
 
@@ -38,13 +38,29 @@ describe(program.id, () => {
   });
 
   it('is as loud as the other stations, does not clip and has no holes', () => {
-    const { start } = new Programme(program, 9).item(2);
+    const start = composedStart(program, 9);
     const { left, right } = renderExcerpt(program, 9, start + 45, 6);
     const m = measureSound(left, right, 48000);
     expect(m.finite).toBe(true);
     expect(m.peak).toBeLessThanOrEqual(-1);
     expect(m.loudness).toBeGreaterThan(-18);
     expect(m.loudness).toBeLessThan(-12);
-    expect(m.silence).toBe(0);
+    // A seek drops notes that are already sounding: an excerpt may start with a breath.
+    expect(m.silence).toBeLessThan(0.4);
   }, 60000);
+
+  it('plays each recording once before one comes back', () => {
+    const only = { ...program, share: 1 };
+    const { length } = program.records!;
+    const p = new Programme(only, 3);
+    const order = [...Array(length * 4).keys()].map((i) => p.item(i * 2).file);
+    for (let i = 0; i < order.length; i += length) expect(new Set(order.slice(i, i + length)).size).toBe(length);
+    for (let i = 1; i < order.length; i++) expect(order[i]).not.toBe(order[i - 1]);
+    // A file that is lost makes room for a composed song of the same length.
+    const { start, seconds } = p.item(4);
+    p.compose(start);
+    expect(p.item(4).file).toBeUndefined();
+    expect(p.item(4).seconds).toBe(seconds);
+    expect(p.item(4).build().tracks.length).toBeGreaterThan(2);
+  });
 });

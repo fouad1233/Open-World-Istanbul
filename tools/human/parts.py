@@ -43,8 +43,8 @@ def _cloth(module: str, sex: str, counts: tuple[int, int, int], names: str, hold
 
 SPECS = [
     *_cloth('tops', 'male', (1350, 400, 110), 'tshirt jersey sweater'),
-    *_cloth('tops', 'male', (1600, 500, 130), 'shirt jacket suit hoodie'),
-    *_cloth('tops', 'male', (1900, 540, 140), 'coat robe'),
+    *_cloth('tops', 'male', (1600, 500, 130), 'shirt suit hoodie'),
+    *_cloth('tops', 'male', (1900, 540, 140), 'jacket coat robe'),
     *_cloth('tops', 'female', (1900, 500, 110), 'dress'),
     *_cloth('layers', 'male', (700, 220, 50), 'knit_vest safety_vest apron', 1.0),
     *_cloth('layers', 'male', (1700, 430, 120), 'tucked_shirt', 0.8),

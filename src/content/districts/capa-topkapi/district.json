@@ -1,0 +1,534 @@
+{
+ "id": "capa-topkapi",
+ "name": {
+  "tr": "Çapa ve Topkapı",
+  "en": "Çapa and Topkapı"
+ },
+ "municipality": "Fatih",
+ "side": "europe",
+ "neighbourhoods": [
+  "Fatih/Haseki Sultan Mahallesi",
+  "Fatih/Mevlanakapı Mahallesi",
+  "Fatih/Molla Gürani Mahallesi",
+  "Fatih/Seyyid Ömer Mahallesi",
+  "Fatih/Topkapı Mahallesi",
+  "Fatih/Şehremini Mahallesi"
+ ],
+ "center": [
+  41.0145,
+  28.934
+ ],
+ "about": {
+  "tr": "Tramvay zili, ambulans sireni, beyaz önlükler. Çapa'da herkesin bir hastane hatırası vardır; Topkapı'da surların dibinde Kara Ahmet Paşa sessiz sessiz bekler.",
+  "en": "Tram bells, ambulance sirens, white coats. Everybody has a hospital memory from Çapa, and at Topkapı the mosque of Kara Ahmet Paşa waits quietly under the walls."
+ },
+ "style": {
+  "facades": {
+   "apartment": 10,
+   "office": 2,
+   "civic": 1,
+   "rowhouse": 1
+  },
+  "palette": [
+   "#d8cbb0",
+   "#c3bcb0",
+   "#e6e0d2",
+   "#b7a08a",
+   "#a8b0b8",
+   "#c9907a",
+   "#d6c79a"
+  ],
+  "roofs": {
+   "flat": 7,
+   "hipped": 3
+  },
+  "floors": {
+   "min": 4,
+   "max": 8,
+   "typical": 6
+  },
+  "shopfronts": 0.85,
+  "streets": "asphalt",
+  "wear": 0.45,
+  "greenery": 0.2
+ },
+ "life": {
+  "pedestrians": 1.7,
+  "traffic": 0.95,
+  "parkedCars": 0.75,
+  "people": {
+   "doctor": 2,
+   "nurse": 3,
+   "student": 4,
+   "office-worker": 3,
+   "local-man": 3,
+   "local-woman": 3,
+   "simit-seller": 1
+  },
+  "vehicles": {
+   "taxi": 4,
+   "ambulance": 2,
+   "dolmus": 1
+  },
+  "animals": {
+   "cats": 14,
+   "dogs": 4,
+   "pigeons": 25,
+   "gulls": 4
+  }
+ },
+ "landmarks": [
+  {
+   "id": "kara-ahmet-pasa-camii",
+   "name": {
+    "tr": "Kara Ahmet Paşa Camii",
+    "en": "Kara Ahmet Paşa Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/kara-ahmet-pasa-camii",
+   "at": [
+    41.021201,
+    28.929175
+   ],
+   "headingDeg": 318.8,
+   "height": 38,
+   "radius": 46,
+   "clear": {
+    "osm": [
+     "r7318631"
+    ]
+   },
+   "about": {
+    "tr": "Mimar Sinan'ın Topkapı surlarının hemen içindeki camisi. Avlusunu medrese odaları çevirir, çinileri hâlâ yerinde.",
+    "en": "Sinan's mosque just inside the Topkapı gate. Madrasa cells surround its court and the old tiles are still there."
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.021201,
+       28.929175
+      ],
+      "radius": 46
+     },
+     "y": "average",
+     "blend": 10
+    }
+   ]
+  }
+ ],
+ "places": [
+  {
+   "id": "capa-tip",
+   "name": {
+    "tr": "İstanbul Tıp Fakültesi",
+    "en": "Istanbul Medical Faculty"
+   },
+   "type": "hospital",
+   "at": [
+    41.0163,
+    28.9343
+   ]
+  },
+  {
+   "id": "emniyet-vatan",
+   "name": {
+    "tr": "Vatan Emniyet",
+    "en": "Vatan Police Headquarters"
+   },
+   "type": "police",
+   "at": [
+    41.01926,
+    28.9383
+   ]
+  },
+  {
+   "id": "haseki",
+   "name": {
+    "tr": "Haseki Külliyesi",
+    "en": "Haseki Complex"
+   },
+   "type": "monument",
+   "at": [
+    41.0088,
+    28.94225
+   ]
+  },
+  {
+   "id": "capa-eczane",
+   "name": {
+    "tr": "Şifa Eczanesi",
+    "en": "Cure Pharmacy"
+   },
+   "type": "shop",
+   "at": [
+    41.01642,
+    28.9336
+   ],
+   "shop": "pharmacy",
+   "headingDeg": 0
+  },
+  {
+   "id": "capa-borekci",
+   "name": {
+    "tr": "Nöbet Börekçisi",
+    "en": "Night Shift Börek"
+   },
+   "type": "food",
+   "at": [
+    41.01643,
+    28.93405
+   ],
+   "shop": "borek-shop",
+   "headingDeg": 0
+  },
+  {
+   "id": "capa-bufe",
+   "name": {
+    "tr": "Fakülte Büfe",
+    "en": "Faculty Snack Bar"
+   },
+   "type": "food",
+   "at": [
+    41.01645,
+    28.9346
+   ],
+   "shop": "snack-bar",
+   "headingDeg": 0
+  },
+  {
+   "id": "capa-kahve",
+   "name": {
+    "tr": "Stetoskop Kahvesi",
+    "en": "Stethoscope Coffee"
+   },
+   "type": "cafe",
+   "at": [
+    41.01646,
+    28.9351
+   ],
+   "shop": "coffee-house",
+   "headingDeg": 0
+  },
+  {
+   "id": "capa-cicekci",
+   "name": {
+    "tr": "Geçmiş Olsun Çiçekçisi",
+    "en": "Get Well Florist"
+   },
+   "type": "shop",
+   "at": [
+    41.0164,
+    28.93315
+   ],
+   "shop": "florist",
+   "headingDeg": 0
+  }
+ ],
+ "props": [
+  {
+   "prop": "bus-stop",
+   "at": [
+    41.01603,
+    28.934062
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.016192,
+    28.934312
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 3,
+    "spacing": 3.5
+   }
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.016192,
+    28.9343
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    41.01612,
+    28.934442
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "bench-flat",
+   "at": [
+    41.021435,
+    28.928842
+   ],
+   "headingDeg": 135,
+   "row": {
+    "count": 3,
+    "spacing": 3.5
+   }
+  },
+  {
+   "prop": "drinking-fountain",
+   "at": [
+    41.021471,
+    28.928889
+   ],
+   "headingDeg": 135
+  },
+  {
+   "prop": "flower-bucket",
+   "at": [
+    41.01633,
+    28.93322
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 4,
+    "spacing": 0.8
+   }
+  },
+  {
+   "prop": "bench-tree",
+   "at": [
+    41.021381,
+    28.92877
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "tea-house-set",
+   "at": [
+    41.021453,
+    28.928818
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "post-box",
+   "at": [
+    41.016192,
+    28.934395
+   ],
+   "headingDeg": 180
+  }
+ ],
+ "people": [
+  {
+   "archetype": "doctor",
+   "activity": "phone",
+   "at": [
+    41.016192,
+    28.934312
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "nurse",
+   "activity": "talk",
+   "at": [
+    41.016212,
+    28.93428
+   ],
+   "headingDeg": 300
+  },
+  {
+   "archetype": "nurse",
+   "activity": "listen",
+   "at": [
+    41.016221,
+    28.934268
+   ],
+   "headingDeg": 120
+  },
+  {
+   "archetype": "student",
+   "activity": "sit",
+   "at": [
+    41.016192,
+    28.934014
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.016111,
+    28.934442
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit",
+   "at": [
+    41.021435,
+    28.928842
+   ],
+   "headingDeg": 135
+  },
+  {
+   "archetype": "elder-woman",
+   "activity": "pray",
+   "at": [
+    41.021417,
+    28.928913
+   ],
+   "headingDeg": 135
+  },
+  {
+   "archetype": "police",
+   "activity": "idle",
+   "at": [
+    41.01925,
+    28.93832
+   ],
+   "headingDeg": 200
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "ambulance",
+   "at": [
+    41.016316,
+    28.934416
+   ],
+   "headingDeg": 50,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "ambulance",
+   "at": [
+    41.01639,
+    28.934609
+   ],
+   "headingDeg": 50,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.01603,
+    28.933943
+   ],
+   "headingDeg": 270,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "police-sedan",
+   "at": [
+    41.01927,
+    28.9386
+   ],
+   "headingDeg": 120,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "police-suv",
+   "at": [
+    41.01923,
+    28.93875
+   ],
+   "headingDeg": 120,
+   "chance": 0.8
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.01621,
+    28.934288
+   ],
+   "y": 0.7,
+   "hint": {
+    "tr": "Sıra bekleyenin oturduğu yerde.",
+    "en": "Where those who wait their turn sit."
+   }
+  },
+  {
+   "at": [
+    41.021489,
+    28.928889
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Sinan'ın avlusunda su sesini takip et.",
+    "en": "In Sinan's court, follow the sound of water."
+   }
+  },
+  {
+   "at": [
+    41.00878,
+    28.9426
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Hürrem'in külliyesinin duvar dibinde.",
+    "en": "At the foot of the wall of Hürrem's complex."
+   }
+  }
+ ],
+ "buildings": {
+  "w529891793": {
+   "floors": 5,
+   "facade": "civic",
+   "roof": "flat",
+   "color": "#ddd3bd"
+  },
+  "r21373840": {
+   "floors": 5,
+   "facade": "civic",
+   "roof": "flat",
+   "color": "#ddd3bd"
+  },
+  "r21373841": {
+   "floors": 5,
+   "facade": "civic",
+   "roof": "flat",
+   "color": "#ddd3bd"
+  },
+  "w1556853828": {
+   "floors": 5,
+   "facade": "civic",
+   "roof": "flat",
+   "color": "#ddd3bd"
+  },
+  "w522452624": {
+   "floors": 5,
+   "facade": "civic",
+   "roof": "flat",
+   "color": "#ddd3bd"
+  },
+  "w522441440": {
+   "floors": 5,
+   "facade": "civic",
+   "roof": "flat",
+   "color": "#ddd3bd"
+  },
+  "w521232090": {
+   "floors": 5,
+   "facade": "civic",
+   "roof": "flat",
+   "color": "#ddd3bd"
+  },
+  "w521232060": {
+   "floors": 6,
+   "facade": "office",
+   "roof": "flat",
+   "color": "#b9bec4"
+  },
+  "w329095050": {
+   "floors": 3,
+   "facade": "church",
+   "roof": "flat",
+   "color": "#b77a5c"
+  }
+ }
+}

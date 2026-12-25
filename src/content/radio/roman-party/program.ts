@@ -4,11 +4,14 @@ import { oyun } from './oyun.ts';
 import { ciftetelli } from './ciftetelli.ts';
 import { gelin } from './gelin.ts';
 import { jingle } from './jingle.ts';
+import { records } from './records.ts';
 import { lexicon, links, slogans } from './words.ts';
 
 export const program: StationProgram = {
   id: 'roman-party',
   styles: [oyun, ciftetelli, gelin],
+  records,
+  share: 0.3,
   lexicon,
   links,
   slogans,

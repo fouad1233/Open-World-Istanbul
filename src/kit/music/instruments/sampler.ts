@@ -2,6 +2,7 @@
 import { renderPluck, type PluckSpec } from './pluck.ts';
 import { renderPartials, renderTines, type PartialSpec } from './struck.ts';
 import { renderStroke, STROKES, type Stroke } from './percussion.ts';
+import { hash2 } from '@core/math/rng.ts';
 import type { Instrument, Note } from './types.ts';
 
 export interface SampleSource {
@@ -11,6 +12,8 @@ export interface SampleSource {
   grid: number;
   layers: number;
   variants: number;
+  /** Recorded notes are not evenly spaced: nearest pitch and what to ask `render` for. */
+  nearest?(p: number): { key: number; index: number };
   render(key: number, layer: number, variant: number, sr: number): Float32Array;
 }
 
@@ -25,6 +28,8 @@ export interface SamplerSpec {
   vibrato?: number;
   /** 0..1: how much soft notes lose brightness. */
   touch?: number;
+  /** Seconds in which a note swells; for bows and winds. A slurred note then crosses over into the next one. */
+  rise?: number;
 }
 
 const cache = new Map<string, Float32Array>();
@@ -44,6 +49,8 @@ interface Voice {
   age: number;
   start: number;
   end: number;
+  /** Samples of fade-in. */
+  rise: number;
   fade: number;
   tone: number;
   z: number;
@@ -62,9 +69,9 @@ export class Sampler implements Instrument {
   }
 
   noteOn(note: Note, at: number): void {
-    const { source, poly, release, level, touch = 0.6 } = this.spec;
+    const { source, poly, release, level, touch = 0.6, rise = 0 } = this.spec;
     const legato = note.legato ? this.voices[this.voices.length - 1] : undefined;
-    if (legato && poly === 1 && legato.fade > 0.999) {
+    if (legato && poly === 1 && !rise && legato.fade > 0.999) {
       // Hammer-on: the string keeps ringing, only its length changes.
       const now = legato.note.p + this.bend(legato);
       legato.shift += note.p - legato.note.p;
@@ -80,13 +87,14 @@ export class Sampler implements Instrument {
       if (this.voices.length >= poly + 3) this.voices.shift();
       else break;
     }
-    const key = Math.round(note.p / source.grid) * source.grid;
+    const near = source.nearest?.(note.p);
+    const key = near?.key ?? Math.round(note.p / source.grid) * source.grid;
     const layer = Math.min(source.layers - 1, Math.floor(note.v * source.layers));
     const variant = this.turn++ % source.variants;
     const gain = level * note.v ** 1.4;
     this.voices.push({
-      data: sample(source, key, layer, variant, this.sr), pos: 0, note, shift: note.p - key, gainL: gain, gainR: 0, age: 0, start: at,
-      end: release === undefined ? Infinity : Math.floor(note.d * this.sr), fade: 1, tone: 1 - touch * (1 - note.v) ** 1.5, z: 0,
+      data: sample(source, near?.index ?? key, layer, variant, this.sr), pos: rise && note.legato ? Math.floor(this.sr * 0.11) : 0, note, shift: note.p - key, gainL: gain, gainR: 0, age: 0, start: at,
+      end: release === undefined ? Infinity : Math.floor(note.d * this.sr), fade: 1, tone: 1 - touch * (1 - note.v) ** 1.5, z: 0, rise: Math.floor((note.legato ? 0.025 : rise) * this.sr),
     });
   }
 
@@ -110,6 +118,7 @@ export class Sampler implements Instrument {
       const rate = 2 ** ((v.shift + this.bend(v)) / 12);
       const last = data.length - 2;
       let { pos, fade, z } = v;
+      const { rise, age } = v;
       const damping = v.age + n > v.end;
       const fall = damping ? Math.exp(-5 / (release * sr)) : 1;
       let i = v.start;
@@ -117,7 +126,8 @@ export class Sampler implements Instrument {
         const k = pos | 0;
         const f = pos - k;
         z += tone * (data[k] * (1 - f) + data[k + 1] * f - z);
-        l[i] += z * gain * fade;
+        const old = age + i - v.start;
+        l[i] += z * gain * fade * (old < rise ? old / rise : 1);
         fade *= fall;
         pos += rate;
       }
@@ -175,7 +185,8 @@ export class Kit implements Instrument {
     if (!data) cache.set(name, (data = renderStroke(hit, variant, this.sr)));
     const angle = ((STAGE[hit] ?? 0) + 1) * (Math.PI / 4);
     const gain = this.level * note.v ** 1.3 * Math.SQRT2;
-    this.voices.push({ data, pos: 0, note, shift: note.p, gainL: gain * Math.cos(angle), gainR: gain * Math.sin(angle), age: 0, start: at, end: Infinity, fade: 1, tone: 1 - 0.55 * (1 - note.v), z: 0 });
+    // No hand strikes the same spot twice.
+    this.voices.push({ data, pos: 0, note, shift: note.p + (hash2(this.turn, hit.length) - 0.5) * 0.3, gainL: gain * Math.cos(angle), gainR: gain * Math.sin(angle), rise: 0, age: 0, start: at, end: Infinity, fade: 1, tone: 1 - 0.55 * (1 - note.v), z: 0 });
   }
 
   process(l: Float32Array, r: Float32Array, n: number): boolean {

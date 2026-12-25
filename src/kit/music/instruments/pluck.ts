@@ -27,8 +27,13 @@ export interface PluckSpec {
   tick: number;
   /** Magnetic pickup position instead of a body, 0..0.5. */
   pickup?: number;
+  /** Bass amplifier with a 10 inch loudspeaker. */
+  cabinet?: boolean;
   seconds: number;
 }
+
+/** Narrow resonances per body. */
+const WOOD = 16;
 
 export function renderPluck(spec: PluckSpec, midi: number, variant: number, sr: number): Float32Array {
   const t60 = spec.sustain * 2 ** ((60 - midi) / spec.fade);
@@ -47,11 +52,26 @@ export function renderPluck(spec: PluckSpec, midi: number, variant: number, sr: 
     const dry = Float32Array.from(out);
     for (let i = 0; i < length; i++) out[i] *= 0.45;
     for (const [f, q, g] of spec.body) new Biquad(sr).bandpass(f, q).add(dry, out, g, length);
+    // Above its main tones a wooden bowl has a crowd of narrow ones; they make the difference between wood and wire.
+    const wood = new Noise(Math.round(spec.body[0]![0] * 97) + 5);
+    for (let k = 0; k < WOOD; k++) {
+      const f = spec.body[0]![0] * 1.6 * 18 ** ((k + 0.5 + 0.4 * wood.next()) / WOOD);
+      new Biquad(sr).bandpass(Math.min(f, 6500), 14 + 6 * wood.next()).add(dry, out, (k % 2 ? -0.55 : 0.55) / (1 + k * 0.06), length);
+    }
   }
   if (spec.tick > 0) {
     const hp = new Biquad(sr).bandpass(2600, 0.6);
     const n = Math.min(length, Math.floor(sr * 0.02));
     for (let i = 0; i < n; i++) out[i] += hp.tick(noise.next()) * spec.tick * Math.exp(-i / (sr * 0.0025));
+  }
+  if (spec.cabinet) {
+    let peak = 1e-6;
+    for (const x of out) peak = Math.max(peak, Math.abs(x));
+    for (let i = 0; i < length; i++) out[i] = Math.tanh((out[i] / peak) * 1.5);
+    new Biquad(sr).peak(92, 0.9, 4).process(out);
+    new Biquad(sr).peak(780, 1, 3.5).process(out);
+    new Biquad(sr).lowpass(3400, 0.8).process(out);
+    new Biquad(sr).highpass(38).process(out);
   }
   return finish(out, sr, 0.35);
 }

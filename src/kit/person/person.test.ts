@@ -5,7 +5,9 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { CharacterLook } from '@contracts';
 import { parsePeople, type PeopleAsset } from './asset.ts';
 import { BodyBuilder } from './body.ts';
+import { FOLDED, matricesOf, poseName, pokes, POSES } from './dev/layering.ts';
 import { SETS, person } from './dev/looks.ts';
+import { BodyMixer } from './mixer.ts';
 import { outfitOf } from './outfit.ts';
 import { PaletteTexture } from './palette.ts';
 import { BONES, BONE_COUNT, boneIndex } from './skeleton.ts';
@@ -116,6 +118,37 @@ describe('looks', () => {
     expect(BONES.length).toBe(26);
     expect([0, 1, 2].map((lod) => builder.build(person({}), lod as PersonLod).lod)).toEqual([0, 1, 2]);
   });
+});
+
+describe('clothes over clothes', () => {
+  // Every body a player can choose, standing, walking, running, driving, kneeling, aiming, with raised arms.
+  const tops = ['jacket', 'coat', 'suit', 'vest', 'apron', 'uniform', 'hoodie', 'shirt'] as const, folded = new Set(FOLDED.map((i) => poseName(POSES[i]!)));
+  const lower = new Set(['jeans', 'trousers']), shirts = new Set(['undershirt', 'dickey']);
+  it.each(tops)('no shred of the layer below comes through: %s', (top) => {
+    const mixer = new BodyMixer(asset), over = (part: string): string[] => asset.parts.get(part)!.under.map((u) => u.outer), shreds: string[] = [], rest: string[] = [];
+    let bodies = 0, triangles = 0;
+    for (const sex of ['male', 'female'] as const) for (const build of [0, 0.5, 1]) {
+      let matrices: Float32Array[] | undefined;
+      for (const lod of [0, 1] as const) {
+        const body = mixer.mix(person({ sex, build, top: [top, '#888888'], hair: ['buzz', '#000000'] }), lod);
+        matrices ??= matricesOf(body);
+        bodies += matrices.length;
+        for (const p of pokes(body, matrices, over, 0.001)) {
+          // In a lap the trousers rise in front of the hem, and the legs of a runner open a coat.
+          if (lower.has(p.inner) && (folded.has(p.pose) || top === 'coat')) continue;
+          const line = `${p.outer} over ${p.inner}, level ${lod}, ${sex} ${build}, ${p.pose}: ${(p.metres * 1000).toFixed(1)} mm at ${p.bone}, ${p.height.toFixed(2)} m, ${p.triangles} triangles`;
+          // The lapel of a driver's coat bends up to 3 mm into the shirt, below the edge of the lapel.
+          if (lod === 0 && shirts.has(p.inner) && (top !== 'coat' || p.metres > 0.003)) shreds.push(line);
+          triangles += p.triangles;
+          rest.push(line);
+        }
+      }
+    }
+    expect(shreds).toEqual([]);
+    // What is left lies at necks, hems and arm holes, where a leg or a sleeve really leaves the cloth: a handful of small triangles.
+    // Below a coat the shirt gives way more than the skin of the shoulders does; the coat hides both.
+    expect(triangles / bodies, rest.join('\n')).toBeLessThan(top === 'coat' ? 15 : 7);
+  }, 60000);
 });
 
 describe('pictures', () => {

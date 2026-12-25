@@ -140,6 +140,26 @@ export interface VehicleModel {
   /** Vertices of `lampMesh` that sit on a moving part (`steering`, `boot`): from, and up to but not including `to`. */
   lampParts: Array<{ node: string; from: number; to: number }>;
   lamps: LampSpot[];
+  /** Free space around every seat, in the order of `def.seats`; only with level 0. */
+  rooms?: SeatRoom[];
+}
+
+/** What a body on a seat must not touch. Metres seen from `SeatDef.position`. */
+export interface SeatRoom {
+  /** Lowest surface over the head at z = -0.6, -0.5 ... 0.8; 9 = open sky. */
+  roof: number[];
+  /** Floor in front of the seat; null = none, legs hang free. */
+  floor: number | null;
+  /** z of the first thing in front of feet, knees and face at y = -0.6, -0.5 ... 0.8; -9 = nothing. */
+  front: number[];
+  /** Free width for the elbows to the left and to the right of the middle. */
+  sides: [left: number, right: number];
+  /** The same for the shoulders. */
+  shoulders: [left: number, right: number];
+  /** Middle of the steering wheel, its upward direction in the plane of the rim, and its radius. */
+  wheel: { at: Vec3; up: Vec3; radius: number } | null;
+  /** Flown with a stick between the knees and a lever on the left. */
+  stick?: boolean;
 }
 
 declare module '../jobs.ts' {

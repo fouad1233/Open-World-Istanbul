@@ -1,0 +1,305 @@
+{
+ "id": "bosphorus-traffic",
+ "name": {
+  "tr": "Boğaz ve Marmara Trafiği",
+  "en": "Bosphorus and Marmara Shipping"
+ },
+ "municipality": "",
+ "side": "water",
+ "neighbourhoods": [],
+ "center": [
+  41.0,
+  28.98
+ ],
+ "about": {
+  "tr": "Sahilden bakınca ufukta hep gemi vardır: kimi Karadeniz'e sıra bekler, kimi yükünü boşaltmaya gelmiştir.",
+  "en": "Seen from the shore there are always ships on the horizon: some queue for the Black Sea, some have come to unload."
+ },
+ "style": {
+  "facades": {
+   "apartment": 1
+  },
+  "palette": [
+   "#d9d3c8"
+  ],
+  "roofs": {
+   "flat": 1
+  },
+  "floors": {
+   "min": 2,
+   "max": 4,
+   "typical": 3
+  },
+  "shopfronts": 0,
+  "streets": "asphalt",
+  "wear": 0.3,
+  "greenery": 0
+ },
+ "life": {
+  "pedestrians": 0,
+  "traffic": 0,
+  "parkedCars": 0,
+  "people": {
+   "captain": 1
+  },
+  "vehicles": {},
+  "animals": {
+   "cats": 0,
+   "dogs": 0,
+   "gulls": 30,
+   "pigeons": 0
+  }
+ },
+ "landmarks": [
+  {
+   "id": "demirde-tanker-1",
+   "name": {
+    "tr": "Demirdeki Tanker",
+    "en": "Tanker at Anchor"
+   },
+   "kind": "monument",
+   "file": "landmarks/tanker",
+   "at": [
+    40.9893,
+    28.962
+   ],
+   "headingDeg": 42,
+   "height": 29,
+   "radius": 98,
+   "about": {
+    "tr": "Boğaz'dan geçmek için sırasını bekliyor. Poyraz hangi yandan eserse bütün gemiler burnunu o yana döner.",
+    "en": "Waiting for its turn through the Bosphorus. Every ship at anchor swings its bow into the wind."
+   },
+   "y": 0
+  },
+  {
+   "id": "demirde-tanker-2",
+   "name": {
+    "tr": "Demirdeki Petrol Tankeri",
+    "en": "Oil Tanker at Anchor"
+   },
+   "kind": "monument",
+   "file": "landmarks/tanker",
+   "at": [
+    40.9856,
+    28.976
+   ],
+   "headingDeg": 36,
+   "height": 29,
+   "radius": 98,
+   "about": {
+    "tr": "Marmara'da demirde bekleyen gemilerin ışıkları gece sahilden ikinci bir şehir gibi görünür.",
+    "en": "At night the lights of the anchored ships look from the shore like a second city."
+   },
+   "y": 0
+  },
+  {
+   "id": "demirde-konteyner-1",
+   "name": {
+    "tr": "Demirdeki Konteyner Gemisi",
+    "en": "Container Ship at Anchor"
+   },
+   "kind": "monument",
+   "file": "landmarks/konteyner-gemisi",
+   "at": [
+    40.9842,
+    28.954
+   ],
+   "headingDeg": 45,
+   "height": 36.5,
+   "radius": 115,
+   "about": {
+    "tr": "Boğaz'dan geçmek için sırasını bekliyor. Poyraz hangi yandan eserse bütün gemiler burnunu o yana döner.",
+    "en": "Waiting for its turn through the Bosphorus. Every ship at anchor swings its bow into the wind."
+   },
+   "y": 0
+  },
+  {
+   "id": "demirde-konteyner-2",
+   "name": {
+    "tr": "Demirdeki Yük Gemisi",
+    "en": "Cargo Ship at Anchor"
+   },
+   "kind": "monument",
+   "file": "landmarks/konteyner-gemisi",
+   "at": [
+    40.988,
+    28.9885
+   ],
+   "headingDeg": 38,
+   "height": 36.5,
+   "radius": 115,
+   "about": {
+    "tr": "Marmara'da demirde bekleyen gemilerin ışıkları gece sahilden ikinci bir şehir gibi görünür.",
+    "en": "At night the lights of the anchored ships look from the shore like a second city."
+   },
+   "y": 0
+  },
+  {
+   "id": "demirde-tanker-3",
+   "name": {
+    "tr": "Sırasını Bekleyen Tanker",
+    "en": "Waiting Tanker"
+   },
+   "kind": "monument",
+   "file": "landmarks/tanker",
+   "at": [
+    40.9935,
+    28.9845
+   ],
+   "headingDeg": 48,
+   "height": 29,
+   "radius": 98,
+   "about": {
+    "tr": "Boğaz'dan geçmek için sırasını bekliyor. Poyraz hangi yandan eserse bütün gemiler burnunu o yana döner.",
+    "en": "Waiting for its turn through the Bosphorus. Every ship at anchor swings its bow into the wind."
+   },
+   "y": 0
+  },
+  {
+   "id": "yuzer-havuz",
+   "name": {
+    "tr": "Yüzer Havuz",
+    "en": "Floating Dock"
+   },
+   "kind": "monument",
+   "file": "landmarks/yuzer-havuz",
+   "at": [
+    40.9915,
+    28.9425
+   ],
+   "headingDeg": 100,
+   "height": 19,
+   "radius": 50,
+   "about": {
+    "tr": "Gemiyi sudan çıkarmak için havuz önce batar, gemi içine girer, sonra havuz suyunu boşaltıp gemiyle birlikte yükselir.",
+    "en": "To lift a ship out of the water the dock first sinks, the ship floats in, and then the dock pumps itself dry and rises with it."
+   },
+   "y": 0
+  },
+  {
+   "id": "bogaz-fenerleri",
+   "name": {
+    "tr": "Boğaz Girişi Şamandıraları",
+    "en": "Strait Entrance Buoys"
+   },
+   "kind": "monument",
+   "file": "landmarks/bogaz-fenerleri",
+   "at": [
+    41.0035,
+    28.994
+   ],
+   "headingDeg": 10,
+   "height": 31,
+   "radius": 135,
+   "about": {
+    "tr": "Boğaz'da sağ şerit kuralı geçerlidir; kırmızı ve yeşil şamandıralar yolu çizer, radar kulesi her gemiyi adıyla izler.",
+    "en": "Ships keep to their side in the strait; red and green buoys draw the lane and the radar tower follows every vessel by name."
+   },
+   "y": 0
+  }
+ ],
+ "places": [
+  {
+   "id": "demir-sahasi",
+   "name": {
+    "tr": "Ahırkapı Demir Sahası",
+    "en": "Ahırkapı Anchorage"
+   },
+   "type": "viewpoint",
+   "at": [
+    40.9885,
+    28.975
+   ],
+   "headingDeg": 180
+  },
+  {
+   "id": "yunus-yolu",
+   "name": {
+    "tr": "Yunus Yolu",
+    "en": "Dolphin Route"
+   },
+   "type": "viewpoint",
+   "at": [
+    40.9995,
+    28.9925
+   ],
+   "headingDeg": 0
+  },
+  {
+   "id": "batik",
+   "name": {
+    "tr": "Batık Şamandırası",
+    "en": "Wreck Buoy"
+   },
+   "type": "viewpoint",
+   "at": [
+    40.995,
+    28.968
+   ],
+   "headingDeg": 0
+  }
+ ],
+ "props": [],
+ "people": [],
+ "vehicles": [
+  {
+   "vehicle": "coast-guard",
+   "at": [
+    40.9962,
+    28.99
+   ],
+   "headingDeg": 30
+  },
+  {
+   "vehicle": "fishing-boat",
+   "at": [
+    40.995,
+    28.969
+   ],
+   "headingDeg": 70
+  },
+  {
+   "vehicle": "tugboat",
+   "at": [
+    40.99,
+    28.964
+   ],
+   "headingDeg": 40,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "fishing-boat",
+   "at": [
+    40.999,
+    28.993
+   ],
+   "headingDeg": 200,
+   "chance": 0.6
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    40.9915,
+    28.9425
+   ],
+   "y": 3.6,
+   "hint": {
+    "tr": "Havuzdaki römorkörün altına bak.",
+    "en": "Look under the tug in the dock."
+   }
+  },
+  {
+   "at": [
+    41.0035,
+    28.994
+   ],
+   "y": 3.0,
+   "hint": {
+    "tr": "Radarın göremediği tek şey kulenin dibinde.",
+    "en": "The one thing the radar cannot see sits under its own tower."
+   }
+  }
+ ]
+}

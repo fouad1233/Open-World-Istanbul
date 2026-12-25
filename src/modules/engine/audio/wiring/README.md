@@ -3,7 +3,8 @@
 ```mermaid
 flowchart LR
   EV[events<br/>steps, crashes, money, missions] --> GE[game-events.ts]
-  VE[vehicles service] --> VV[vehicle-voices.ts] --- DT[drivetrain.ts<br/>rpm and load for traffic without physics]
+  VE[vehicles service] --> VV[vehicle-voices.ts] --- GB[gearbox.ts<br/>which box, what a shift does,<br/>crackle, breath]
+  VV --- DT[drivetrain.ts<br/>rpm and load for traffic without physics]
   EN[environment, water] --> WV[weather-voices.ts]
   WO[world, roads, interiors] --> SU[surroundings.ts<br/>street, tunnel, room, water]
   CA[camera] --> LI[listener.ts]
@@ -13,6 +14,11 @@ flowchart LR
 
 - Every service is optional; what is missing makes no sound.
 - A vehicle gets voices within 220 m (aircraft, ships and trains 2.5 km). The player's own vehicle is played without position.
+- **Which gearbox** (`gearboxOf`, first rule that fits): electric or one gear: none · class race or rally: sequential · truck or bus engine: compressed air ·
+  classic: by hand · super car, 7 gears or more, or a luxury tag: automatic · everything else: by hand.
+- A shift starts when `vehicle.gear` changes; the drivetrain lets go for 0.12 to 0.28 s, the voice drops its load, swings when the clutch bites and gets a
+  blip of gas on the way down. Of other people's vehicles only the air of trucks and buses is heard. In a hurry the lever sounds once in 0.6 s.
+- The exhaust crackles only in sports, super, race, rally and tuned cars, when the pedal is lifted above 70 % of the red line, every third time, at most every 9 s.
 - Skid is `vehicle.skid` of the tyre model; vehicles without one squeal when their body moves sideways.
 - The street test sends 16 rays (one per frame) to the building footprints: walls on opposite sides make a canyon.
 - Thunder comes with `env:thunder`; the environment has already waited for the sound to travel.

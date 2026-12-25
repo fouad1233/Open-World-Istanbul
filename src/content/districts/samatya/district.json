@@ -1,0 +1,537 @@
+{
+ "id": "samatya",
+ "name": {
+  "tr": "Samatya ve Kocamustafapaşa",
+  "en": "Samatya and Kocamustafapaşa"
+ },
+ "municipality": "Fatih",
+ "side": "europe",
+ "neighbourhoods": [
+  "Fatih/Cerrahpaşa Mahallesi",
+  "Fatih/Koca Mustafapaşa Mahallesi",
+  "Fatih/Silivrikapı Mahallesi",
+  "Fatih/Sümbül Efendi Mahallesi"
+ ],
+ "center": [
+  41.0005,
+  28.933
+ ],
+ "about": {
+  "tr": "Meyhane masaları, balık kokusu, tren sesi. Samatya'da Rum'u Ermeni'si Müslüman'ı aynı meydanda oturur; yukarıda Sümbül Efendi'nin yaşlı ağacı durur.",
+  "en": "Meyhane tables, the smell of fish, the sound of the train. In Samatya Greeks, Armenians and Muslims share one square, and up the hill stands the old tree of Sümbül Efendi."
+ },
+ "style": {
+  "facades": {
+   "apartment": 6,
+   "rowhouse": 4,
+   "levantine": 2,
+   "timber": 1
+  },
+  "palette": [
+   "#e0c9a6",
+   "#c97f63",
+   "#d9d2c2",
+   "#9fb3a8",
+   "#e8b98f",
+   "#b8a1b0",
+   "#d4a857",
+   "#8fa6b8"
+  ],
+  "roofs": {
+   "flat": 5,
+   "hipped": 5
+  },
+  "floors": {
+   "min": 3,
+   "max": 6,
+   "typical": 4
+  },
+  "shopfronts": 0.65,
+  "streets": "mixed",
+  "wear": 0.45,
+  "greenery": 0.3
+ },
+ "life": {
+  "pedestrians": 1.3,
+  "traffic": 0.45,
+  "parkedCars": 0.7,
+  "people": {
+   "local-man": 3,
+   "local-woman": 3,
+   "elder-man": 2,
+   "waiter": 2,
+   "fishmonger": 1,
+   "musician": 1,
+   "fisherman": 1,
+   "nurse": 1
+  },
+  "vehicles": {
+   "taxi": 3,
+   "panel-van": 1,
+   "triporter": 1
+  },
+  "animals": {
+   "cats": 30,
+   "dogs": 5,
+   "pigeons": 14,
+   "gulls": 18
+  }
+ },
+ "landmarks": [
+  {
+   "id": "sumbul-efendi-camii",
+   "name": {
+    "tr": "Sümbül Efendi Camii",
+    "en": "Sümbül Efendi Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/sumbul-efendi-camii",
+   "at": [
+    41.003357,
+    28.928682
+   ],
+   "headingDeg": 327,
+   "height": 36,
+   "radius": 18,
+   "clear": {
+    "osm": [
+     "w329087345"
+    ]
+   },
+   "about": {
+    "tr": "Bizans kilisesinden camiye çevrildi. Avludaki kuru servinin zincirinin yalancının başına düşeceği söylenirdi.",
+    "en": "A Byzantine church turned mosque. They said the chain on the dead cypress in the court would drop on a liar."
+   }
+  },
+  {
+   "id": "hadim-ibrahim-pasa-camii",
+   "name": {
+    "tr": "Hadım İbrahim Paşa Camii",
+    "en": "Hadım İbrahim Paşa Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/hadim-ibrahim-pasa-camii",
+   "at": [
+    41.006025,
+    28.922727
+   ],
+   "headingDeg": 313,
+   "height": 31.5,
+   "radius": 14,
+   "clear": {
+    "osm": [
+     "w308038550"
+    ]
+   },
+   "about": {
+    "tr": "Sinan'ın Silivrikapı'daki küçük ve zarif camisi. Tek kubbe, tek minare, surların hemen dibinde.",
+    "en": "Sinan's small, graceful mosque at Silivrikapı: one dome, one minaret, right by the walls."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "samatya-meydani",
+   "name": {
+    "tr": "Samatya Meydanı",
+    "en": "Samatya Square"
+   },
+   "type": "square",
+   "at": [
+    40.99907,
+    28.9311
+   ]
+  },
+  {
+   "id": "samatya-balikci-1",
+   "name": {
+    "tr": "İstasyon Balıkçısı",
+    "en": "Station Fish Restaurant"
+   },
+   "type": "food",
+   "at": [
+    40.999142,
+    28.930957
+   ],
+   "shop": "fish-restaurant",
+   "headingDeg": 140
+  },
+  {
+   "id": "samatya-meyhane",
+   "name": {
+    "tr": "Sur Dibi Meyhanesi",
+    "en": "Under the Walls Meyhane"
+   },
+   "type": "food",
+   "at": [
+    40.99916,
+    28.931243
+   ],
+   "shop": "meyhane",
+   "headingDeg": 220
+  },
+  {
+   "id": "samatya-balik",
+   "name": {
+    "tr": "Meydan Balık",
+    "en": "Square Fishmonger"
+   },
+   "type": "shop",
+   "at": [
+    40.999034,
+    28.93129
+   ],
+   "shop": "fishmonger",
+   "headingDeg": 270
+  },
+  {
+   "id": "samatya-bakkal",
+   "name": {
+    "tr": "Meydan Bakkalı",
+    "en": "Square Grocer"
+   },
+   "type": "shop",
+   "at": [
+    40.999016,
+    28.93091
+   ],
+   "shop": "corner-shop",
+   "headingDeg": 80
+  },
+  {
+   "id": "samatya-pastane",
+   "name": {
+    "tr": "Gül Pastanesi",
+    "en": "Rose Patisserie"
+   },
+   "type": "shop",
+   "at": [
+    40.99925,
+    28.931124
+   ],
+   "shop": "patisserie",
+   "headingDeg": 180
+  },
+  {
+   "id": "cerrahpasa",
+   "name": {
+    "tr": "Cerrahpaşa Hastanesi",
+    "en": "Cerrahpaşa Hospital"
+   },
+   "type": "hospital",
+   "at": [
+    41.0037,
+    28.939
+   ]
+  }
+ ],
+ "props": [
+  {
+   "prop": "table-meze",
+   "at": [
+    40.999106,
+    28.931029
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "table-laid",
+   "at": [
+    40.999115,
+    28.930993
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "table-laid-two",
+   "at": [
+    40.999061,
+    28.931148
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "table-meze",
+   "at": [
+    40.999097,
+    28.931183
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "cafe-chair",
+   "at": [
+    40.999115,
+    28.931029
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "cafe-chair",
+   "at": [
+    40.999097,
+    28.931029
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "cafe-chair",
+   "at": [
+    40.999106,
+    28.931183
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "cafe-chair",
+   "at": [
+    40.999088,
+    28.931183
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "stall-fish",
+   "at": [
+    40.999025,
+    28.931219
+   ],
+   "headingDeg": 300,
+   "row": {
+    "count": 2,
+    "spacing": 2.4
+   }
+  },
+  {
+   "prop": "bulb-string",
+   "at": [
+    40.999133,
+    28.931029
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    40.998998,
+    28.931005
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "cat-house-small",
+   "at": [
+    40.999043,
+    28.930981
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "bench-tree",
+   "at": [
+    41.003519,
+    28.928444
+   ],
+   "headingDeg": 0
+  }
+ ],
+ "people": [
+  {
+   "archetype": "elder-man",
+   "activity": "sit-eat",
+   "at": [
+    40.999115,
+    28.931029
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "local-man",
+   "activity": "sit-eat",
+   "at": [
+    40.999097,
+    28.931029
+   ],
+   "headingDeg": 0
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "sit-eat",
+   "at": [
+    40.999106,
+    28.931183
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "local-man",
+   "activity": "talk",
+   "at": [
+    40.999088,
+    28.931183
+   ],
+   "headingDeg": 0
+  },
+  {
+   "archetype": "waiter",
+   "activity": "idle",
+   "at": [
+    40.999106,
+    28.931183
+   ],
+   "headingDeg": 270
+  },
+  {
+   "archetype": "musician",
+   "activity": "play-saz",
+   "at": [
+    40.999025,
+    28.9311
+   ],
+   "headingDeg": 0,
+   "hours": [
+    18,
+    24
+   ]
+  },
+  {
+   "archetype": "fishmonger",
+   "activity": "sell",
+   "at": [
+    40.999016,
+    28.931231
+   ],
+   "headingDeg": 300
+  },
+  {
+   "archetype": "elder-woman",
+   "activity": "pray",
+   "at": [
+    41.003483,
+    28.928563
+   ],
+   "headingDeg": 147
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit",
+   "at": [
+    41.003519,
+    28.928444
+   ],
+   "headingDeg": 0
+  },
+  {
+   "archetype": "child",
+   "activity": "pet",
+   "at": [
+    40.999043,
+    28.930993
+   ],
+   "headingDeg": 90
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "taxi",
+   "at": [
+    40.99898,
+    28.930814
+   ],
+   "headingDeg": 60,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "triporter",
+   "at": [
+    40.998962,
+    28.931243
+   ],
+   "headingDeg": 300,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "panel-van",
+   "at": [
+    40.999106,
+    28.931386
+   ],
+   "headingDeg": 60,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "fishing-boat",
+   "at": [
+    40.9966,
+    28.9332
+   ],
+   "headingDeg": 70,
+   "chance": 0.8
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    40.999043,
+    28.930969
+   ],
+   "y": 0.5,
+   "hint": {
+    "tr": "Meydanın kedisine sor, o bilir.",
+    "en": "Ask the cat of the square, she knows."
+   }
+  },
+  {
+   "at": [
+    41.003501,
+    28.928515
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Zincirli ağacın gölgesinde yalan söyleme.",
+    "en": "Do not lie in the shade of the chained tree."
+   }
+  },
+  {
+   "at": [
+    41.006115,
+    28.922572
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Surların dibinde, tek minarenin yanında.",
+    "en": "Under the walls, beside the single minaret."
+   }
+  }
+ ],
+ "buildings": {
+  "w400927894": {
+   "floors": 5,
+   "facade": "civic",
+   "roof": "flat",
+   "color": "#d9cfba"
+  },
+  "w519765096": {
+   "floors": 5,
+   "facade": "civic",
+   "roof": "flat",
+   "color": "#d9cfba"
+  },
+  "w519765109": {
+   "floors": 5,
+   "facade": "civic",
+   "roof": "flat",
+   "color": "#d9cfba"
+  },
+  "w519765104": {
+   "floors": 5,
+   "facade": "civic",
+   "roof": "flat",
+   "color": "#d9cfba"
+  }
+ }
+}

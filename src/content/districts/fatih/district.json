@@ -1,0 +1,598 @@
+{
+ "id": "fatih",
+ "name": {
+  "tr": "Fatih Camii",
+  "en": "Fatih Mosque"
+ },
+ "municipality": "Fatih",
+ "side": "europe",
+ "neighbourhoods": [
+  "Fatih/Akşemsettin Mahallesi",
+  "Fatih/Ali Kuşçu Mahallesi",
+  "Fatih/Atikali Mahallesi",
+  "Fatih/Hırka-i Şerif Mahallesi"
+ ],
+ "center": [
+  41.0197,
+  28.9497
+ ],
+ "about": {
+  "tr": "Fethi yapanın camisi, türbesi ve medreseleri tek avluda. Çarşamba günü sokaklar pazara döner, Fevzi Paşa'da gelinlikçiler yan yana dizilir.",
+  "en": "The mosque, tomb and colleges of the man who took the city, all in one precinct. On Wednesdays the streets turn into a market, and wedding-dress shops line Fevzi Paşa."
+ },
+ "style": {
+  "facades": {
+   "apartment": 9,
+   "rowhouse": 2,
+   "timber": 0.5
+  },
+  "palette": [
+   "#d9cdb8",
+   "#c8b49a",
+   "#b9a894",
+   "#e3ddd0",
+   "#c99f86",
+   "#a8b4ab",
+   "#d6c28f",
+   "#9ea6ad"
+  ],
+  "roofs": {
+   "flat": 6,
+   "hipped": 2,
+   "gabled": 1
+  },
+  "floors": {
+   "min": 3,
+   "max": 6,
+   "typical": 5
+  },
+  "shopfronts": 0.7,
+  "streets": "asphalt",
+  "wear": 0.45,
+  "greenery": 0.15
+ },
+ "life": {
+  "pedestrians": 1.8,
+  "traffic": 0.65,
+  "parkedCars": 0.85,
+  "people": {
+   "local-woman": 5,
+   "local-man": 4,
+   "elder-man": 3,
+   "elder-woman": 2,
+   "child": 3,
+   "shopkeeper": 2,
+   "student": 1
+  },
+  "vehicles": {
+   "taxi": 2,
+   "atmaca-sedan": 3,
+   "egeli-sedan": 2,
+   "minibus-blue": 1,
+   "panel-van": 1
+  },
+  "animals": {
+   "cats": 16,
+   "dogs": 3,
+   "pigeons": 45,
+   "gulls": 5
+  }
+ },
+ "landmarks": [
+  {
+   "id": "fatih-camii",
+   "name": {
+    "tr": "Fatih Camii",
+    "en": "Fatih Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/fatih-camii",
+   "at": [
+    41.019597,
+    28.949912
+   ],
+   "headingDeg": 323,
+   "height": 61,
+   "radius": 85,
+   "clear": {
+    "osm": [
+     "r4277472",
+     "r4277469"
+    ]
+   },
+   "about": {
+    "tr": "İlk Fatih Camii 1766 depreminde yıkıldı; bugünkü 1771'de yeniden yapıldı. Avlusu mahallenin salonu gibidir: çocuklar koşar, büyükler gölgede oturur.",
+    "en": "The first mosque fell in the earthquake of 1766; this one dates from 1771. Its court is the living room of the quarter: children run, elders sit in the shade."
+   }
+  },
+  {
+   "id": "sahn-i-seman",
+   "name": {
+    "tr": "Sahn-ı Seman Medreseleri",
+    "en": "Sahn-ı Seman Madrasas"
+   },
+   "kind": "school",
+   "file": "landmarks/sahn-i-seman",
+   "at": [
+    41.019597,
+    28.949912
+   ],
+   "headingDeg": 323,
+   "height": 11.8,
+   "radius": 188,
+   "clear": {
+    "osm": [
+     "r7531139",
+     "r7531138",
+     "r7531137",
+     "r4465521",
+     "r4465522",
+     "r4465523",
+     "r4465524"
+    ]
+   },
+   "about": {
+    "tr": "Caminin iki yanındaki sekiz medrese, Osmanlı'nın ilk büyük üniversitesiydi. Hâlâ aynı hizada, aynı sessizlikte duruyor.",
+    "en": "The eight colleges on both sides of the mosque were the first great Ottoman university. They still stand in the same quiet line."
+   }
+  },
+  {
+   "id": "fatih-turbesi",
+   "name": {
+    "tr": "Fatih Sultan Mehmed Türbesi",
+    "en": "Tomb of Mehmed the Conqueror"
+   },
+   "kind": "monument",
+   "file": "landmarks/fatih-turbesi",
+   "at": [
+    41.019288,
+    28.950279
+   ],
+   "headingDeg": 323,
+   "height": 18.1,
+   "radius": 31,
+   "clear": {
+    "osm": [
+     "w331191334",
+     "w331191335",
+     "w331191333"
+    ]
+   },
+   "about": {
+    "tr": "İstanbul'u alan padişah burada yatıyor. Sınavdan önce, askerden önce, düğünden önce uğrayan eksik olmaz.",
+    "en": "The sultan who took Istanbul rests here. People drop by before exams, before military service, before weddings."
+   }
+  },
+  {
+   "id": "hirka-i-serif-camii",
+   "name": {
+    "tr": "Hırka-i Şerif Camii",
+    "en": "Mosque of the Holy Mantle"
+   },
+   "kind": "mosque",
+   "file": "landmarks/hirka-i-serif-camii",
+   "at": [
+    41.021872,
+    28.941663
+   ],
+   "headingDeg": 322,
+   "height": 33.9,
+   "radius": 24,
+   "clear": {
+    "osm": [
+     "w499944875"
+    ]
+   },
+   "about": {
+    "tr": "Peygamberin hırkası için 1851'de yapıldı. Yalnız ramazanda ziyarete açılır; o günlerde kuyruk sokağı dolanır.",
+    "en": "Built in 1851 to keep the Prophet's cloak. It is shown only in Ramadan, when the queue winds round the street."
+   },
+   "y": 51.8,
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.021872,
+       28.941663
+      ],
+      "radius": 24
+     },
+     "y": 51.8,
+     "blend": 5
+    }
+   ]
+  }
+ ],
+ "places": [
+  {
+   "id": "malta-carsisi",
+   "name": {
+    "tr": "Malta Çarşısı",
+    "en": "Malta Market Street"
+   },
+   "type": "square",
+   "at": [
+    41.02005,
+    28.94802
+   ]
+  },
+  {
+   "id": "fatih-avlusu",
+   "name": {
+    "tr": "Fatih Camii Avlusu",
+    "en": "Fatih Mosque Courtyard"
+   },
+   "type": "square",
+   "at": [
+    41.019992,
+    28.949518
+   ]
+  },
+  {
+   "id": "malta-kofteci",
+   "name": {
+    "tr": "Malta Köftecisi",
+    "en": "Malta Meatballs"
+   },
+   "type": "food",
+   "at": [
+    41.02012,
+    28.94789
+   ],
+   "shop": "meatball-shop",
+   "headingDeg": 140
+  },
+  {
+   "id": "fevzipasa-gelinlik",
+   "name": {
+    "tr": "Ak Gelin Gelinlik",
+    "en": "White Bride Dresses"
+   },
+   "type": "shop",
+   "at": [
+    41.01901,
+    28.94791
+   ],
+   "shop": "clothes",
+   "headingDeg": 45
+  },
+  {
+   "id": "malta-kuruyemisci",
+   "name": {
+    "tr": "Fetih Kuruyemiş",
+    "en": "Conquest Dried Fruit"
+   },
+   "type": "shop",
+   "at": [
+    41.01998,
+    28.9481
+   ],
+   "shop": "dried-fruit-spices",
+   "headingDeg": 320
+  },
+  {
+   "id": "carsamba-firini",
+   "name": {
+    "tr": "Çarşamba Fırını",
+    "en": "Wednesday Bakery"
+   },
+   "type": "shop",
+   "at": [
+    41.02175,
+    28.9443
+   ],
+   "shop": "bakery",
+   "headingDeg": 180
+  }
+ ],
+ "props": [
+  {
+   "prop": "stall-vegetables",
+   "at": [
+    41.02005,
+    28.94804
+   ],
+   "headingDeg": 50,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "stall-fruit",
+   "at": [
+    41.02017,
+    28.9478
+   ],
+   "headingDeg": 230,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "stall-cheese",
+   "at": [
+    41.01993,
+    28.94823
+   ],
+   "headingDeg": 50
+  },
+  {
+   "prop": "mannequin-woman",
+   "at": [
+    41.01902,
+    28.948025
+   ],
+   "headingDeg": 45,
+   "row": {
+    "count": 3,
+    "spacing": 1.6
+   }
+  },
+  {
+   "prop": "mannequin-woman",
+   "at": [
+    41.01889,
+    28.94813
+   ],
+   "headingDeg": 45,
+   "row": {
+    "count": 2,
+    "spacing": 1.6
+   }
+  },
+  {
+   "prop": "clothes-rack",
+   "at": [
+    41.01912,
+    28.9479
+   ],
+   "headingDeg": 45
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.019775,
+    28.949197
+   ],
+   "headingDeg": 90,
+   "row": {
+    "count": 3,
+    "spacing": 6
+   }
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.020251,
+    28.949796
+   ],
+   "headingDeg": 270,
+   "row": {
+    "count": 3,
+    "spacing": 6
+   }
+  },
+  {
+   "prop": "drinking-fountain",
+   "at": [
+    41.019639,
+    28.949393
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "balloon-bunch",
+   "at": [
+    41.020156,
+    28.949234
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "corn-cart",
+   "at": [
+    41.020261,
+    28.949458
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "tea-table",
+   "at": [
+    41.019996,
+    28.95002
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 2.5
+   }
+  }
+ ],
+ "people": [
+  {
+   "archetype": "elder-man",
+   "activity": "sit",
+   "at": [
+    41.019775,
+    28.949197
+   ],
+   "headingDeg": 90
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "talk",
+   "at": [
+    41.019808,
+    28.949195
+   ],
+   "headingDeg": 300
+  },
+  {
+   "archetype": "child",
+   "activity": "dance",
+   "at": [
+    41.020038,
+    28.949382
+   ],
+   "headingDeg": 90,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "talk",
+   "at": [
+    41.020112,
+    28.949472
+   ],
+   "headingDeg": 140
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "listen",
+   "at": [
+    41.020127,
+    28.949479
+   ],
+   "headingDeg": 320
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "sell",
+   "at": [
+    41.02004,
+    28.94808
+   ],
+   "headingDeg": 230,
+   "hours": [
+    9,
+    20
+   ]
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "idle",
+   "at": [
+    41.01901,
+    28.94802
+   ],
+   "headingDeg": 225
+  },
+  {
+   "archetype": "local-man",
+   "activity": "pray",
+   "at": [
+    41.01939,
+    28.95032
+   ],
+   "headingDeg": 143
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.02016,
+    28.949201
+   ],
+   "headingDeg": 0,
+   "hours": [
+    7,
+    19
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.020236,
+    28.949334
+   ],
+   "headingDeg": 0
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "minibus-blue",
+   "at": [
+    41.018715,
+    28.94752
+   ],
+   "headingDeg": 312,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "atmaca-sedan",
+   "at": [
+    41.01869,
+    28.94762
+   ],
+   "headingDeg": 312,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "panel-van",
+   "at": [
+    41.02019,
+    28.9477
+   ],
+   "headingDeg": 320,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.01858,
+    28.94785
+   ],
+   "headingDeg": 312,
+   "chance": 0.7
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.019535,
+    28.949407
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Avlunun duvar dibinde, güvercinlerin payı gibi.",
+    "en": "By the wall of the court, like the pigeons' share."
+   }
+  },
+  {
+   "at": [
+    41.0202,
+    28.94785
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Pazarcının tezgâhının arkasına bak; pazarlık etme.",
+    "en": "Look behind the stallholder's table. No haggling."
+   }
+  },
+  {
+   "at": [
+    41.019245,
+    28.950441
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Fatih'e uğrayıp dua eden bulur.",
+    "en": "Whoever stops to greet the Conqueror will find it."
+   }
+  }
+ ],
+ "buildings": {
+  "r9659479": {
+   "facade": "ottoman",
+   "floors": 1,
+   "color": "#cbbb9b"
+  }
+ }
+}

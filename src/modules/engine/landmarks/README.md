@@ -27,13 +27,13 @@ Distances count from the edge of the landmark (`radius`), altitude included, and
 
 | Level | Up to | What it is |
 | --- | --- | --- |
-| LOD 0 | 4 × size, 60–150 m | everything: collision, lights, spots, `live` |
+| LOD 0 | 2.6 × height, 60–150 m (a third of the screen) | everything: collision, lights, spots, `live` |
 | LOD 1 | 16 × size, 200–900 m | one model of the `models` service |
 | LOD 2 full | while it is larger than about 45 pixels | part of the skyline mesh |
 | LOD 2 coarse | while it is larger than about 4 pixels, at most 25 km | made from LOD 2 in the worker, about half its triangles, no part smaller than 1/20 of the whole |
 
 *Size* = √(radius² + (height / 2)²). A new model is built hidden, gets its collision, and appears in the frame in which the old one goes; silhouette and
-model never show together. The skyline costs one draw call per render class (nearly always one) and at most 150 000 triangles: if more
+model never show together. The skyline costs one draw call per render class (nearly always one) and at most 110 000 triangles: if more
 landmarks are in sight, the ones that look smallest are left out.
 
 ## Good to know

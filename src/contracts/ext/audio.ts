@@ -13,7 +13,7 @@
 import type { SurfaceType } from '../world.ts';
 import type { VehicleSound } from '../vehicles.ts';
 
-/** loop; parameters `rpm` (crank, rotor or shaft), `load` 0..1, `speed` m/s. */
+/** loop; parameters `rpm` (crank, rotor or shaft), `load` 0..1, `speed` m/s; `loud` = dB more at full load, `cabin` 1 = heard from inside. */
 export type EngineSoundId = `engine.${Exclude<VehicleSound['engine'], 'none'> | 'metro'}`;
 /** loop: sounds as long as the button is held. */
 export type HornSoundId = `horn.${Exclude<VehicleSound['horn'], 'none'>}`;
@@ -32,8 +32,12 @@ export type VehicleSoundId =
   | 'crash.scrape'
   /** loop */
   | 'vehicle.reverse-beep' | 'vehicle.indicator'
+  /** loop; the straight-cut gear, `speed` m/s. */
+  | 'vehicle.reverse-whine'
   | 'vehicle.starter' | 'vehicle.door-open' | 'vehicle.door-close' | 'vehicle.door-heavy' | 'vehicle.bus-door' | 'vehicle.air-brake'
-  | 'vehicle.gear' | 'vehicle.handbrake' | 'vehicle.backfire' | 'vehicle.blowoff' | 'vehicle.bicycle-bell'
+  /** Gear changes: by hand, by an automatic box, by a racing box, by a truck with compressed air. */
+  | 'vehicle.gear' | 'vehicle.gear-soft' | 'vehicle.gear-race' | 'vehicle.gear-air'
+  | 'vehicle.handbrake' | 'vehicle.backfire' | 'vehicle.blowoff' | 'vehicle.bicycle-bell'
   | 'crash.light' | 'crash.medium' | 'crash.heavy' | 'crash.glass'
   /** `rail.squeal` is a loop. */
   | 'rail.tram-bell' | 'rail.door-chime' | 'rail.squeal';

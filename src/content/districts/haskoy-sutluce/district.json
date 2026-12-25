@@ -1,0 +1,548 @@
+{
+ "id": "haskoy-sutluce",
+ "name": {
+  "tr": "Hasköy ve Sütlüce",
+  "en": "Hasköy and Sütlüce"
+ },
+ "municipality": "Beyoğlu",
+ "side": "europe",
+ "neighbourhoods": [
+  "Beyoğlu/Halıcıoğlu Mahallesi",
+  "Beyoğlu/Keçeci Piri Mahallesi",
+  "Beyoğlu/Piri Paşa Mahallesi",
+  "Beyoğlu/Sütlüce Mahallesi",
+  "Beyoğlu/Örnektepe Mahallesi"
+ ],
+ "center": [
+  41.044,
+  28.948
+ ],
+ "about": {
+  "tr": "Haliç kıyısında çimen, sabah kürek çekenler. Eski tersane müze olmuş, eski mezbaha kongre merkezi; yokuşun yukarısı hâlâ bildiğin mahalle.",
+  "en": "Lawns along the Golden Horn and rowers in the morning. The old shipyard is a museum, the old slaughterhouse a congress hall, and up the hill it is still an ordinary neighbourhood."
+ },
+ "style": {
+  "facades": {
+   "apartment": 5,
+   "rowhouse": 4,
+   "industrial": 2,
+   "informal": 1,
+   "levantine": 1
+  },
+  "palette": [
+   "#b5654a",
+   "#d9b98a",
+   "#c9c3b5",
+   "#a7b9b0",
+   "#e4d6b8",
+   "#c78d72",
+   "#8e9fae"
+  ],
+  "roofs": {
+   "hipped": 5,
+   "flat": 4,
+   "gabled": 1
+  },
+  "floors": {
+   "min": 2,
+   "max": 6,
+   "typical": 4
+  },
+  "shopfronts": 0.5,
+  "streets": "asphalt",
+  "wear": 0.48,
+  "greenery": 0.45
+ },
+ "life": {
+  "pedestrians": 0.9,
+  "traffic": 0.55,
+  "parkedCars": 0.6,
+  "people": {
+   "local-man": 3,
+   "local-woman": 3,
+   "jogger": 2,
+   "fisherman": 2,
+   "tourist": 2,
+   "child": 2,
+   "elder-man": 1
+  },
+  "vehicles": {
+   "taxi": 2,
+   "city-bike": 2,
+   "panel-van": 1
+  },
+  "animals": {
+   "cats": 14,
+   "dogs": 6,
+   "pigeons": 8,
+   "gulls": 22
+  }
+ },
+ "landmarks": [
+  {
+   "id": "haskoy-sanayi-muzesi",
+   "name": {
+    "tr": "Rahmi Koç Sanayi Müzesi",
+    "en": "Rahmi Koç Industry Museum"
+   },
+   "kind": "museum",
+   "file": "landmarks/haskoy-sanayi-muzesi",
+   "at": [
+    41.04165,
+    28.949258
+   ],
+   "headingDeg": 225,
+   "height": 19,
+   "radius": 46,
+   "clear": {
+    "osm": [
+     "w988346544"
+    ]
+   },
+   "about": {
+    "tr": "Gemi zincirlerinin döküldüğü eski dökümhane. İçinde tramvaydan uçağa ne ararsan var; denizaltı kıyıda bekler.",
+    "en": "The old foundry where anchor chains were cast. Inside is everything from trams to planes; the submarine waits at the quay."
+   }
+  },
+  {
+   "id": "halic-kongre-merkezi",
+   "name": {
+    "tr": "Haliç Kongre Merkezi",
+    "en": "Haliç Congress Centre"
+   },
+   "kind": "other",
+   "file": "landmarks/halic-kongre-merkezi",
+   "at": [
+    41.047283,
+    28.941915
+   ],
+   "headingDeg": 229,
+   "height": 27,
+   "radius": 88,
+   "clear": {
+    "osm": [
+     "w506605290",
+     "r2017923"
+    ]
+   },
+   "about": {
+    "tr": "Burası yıllarca şehrin mezbahasıydı. Tuğla cepheler kaldı, içine konser salonları girdi.",
+    "en": "For decades this was the slaughterhouse of the city. The brick fronts stayed and concert halls moved in."
+   },
+   "y": 4.0,
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.047283,
+       28.941915
+      ],
+      "radius": 90
+     },
+     "y": 4.0,
+     "blend": 14
+    }
+   ]
+  },
+  {
+   "id": "miniaturk",
+   "name": {
+    "tr": "Miniatürk",
+    "en": "Miniatürk"
+   },
+   "kind": "museum",
+   "file": "landmarks/miniaturk",
+   "at": [
+    41.0603,
+    28.9488
+   ],
+   "headingDeg": 270,
+   "height": 8,
+   "radius": 42,
+   "clear": {
+    "osm": []
+   },
+   "about": {
+    "tr": "Koca Türkiye'yi yarım saatte gezersin. Boğaz Köprüsü diz boyu, Ayasofya göğsüne gelir.",
+    "en": "All of Turkey in half an hour. The Bosphorus bridge reaches your knee, Hagia Sophia your chest."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "sanayi-muzesi-kapisi",
+   "name": {
+    "tr": "Müze Girişi",
+    "en": "Museum Entrance"
+   },
+   "type": "museum",
+   "at": [
+    41.04147,
+    28.948901
+   ]
+  },
+  {
+   "id": "miniaturk-girisi",
+   "name": {
+    "tr": "Miniatürk Girişi",
+    "en": "Miniatürk Entrance"
+   },
+   "type": "park",
+   "at": [
+    41.0603,
+    28.948371
+   ]
+  },
+  {
+   "id": "haskoy-sahil",
+   "name": {
+    "tr": "Hasköy Sahili",
+    "en": "Hasköy Shore"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.04105,
+    28.94855
+   ]
+  },
+  {
+   "id": "sutluce-cay",
+   "name": {
+    "tr": "Kürekçiler Çay Bahçesi",
+    "en": "Rowers Tea Garden"
+   },
+   "type": "cafe",
+   "at": [
+    41.041722,
+    28.948639
+   ],
+   "shop": "tea-garden",
+   "headingDeg": 225
+  },
+  {
+   "id": "haskoy-firin",
+   "name": {
+    "tr": "Kıyı Fırını",
+    "en": "Shore Bakery"
+   },
+   "type": "shop",
+   "at": [
+    41.04225,
+    28.94995
+   ],
+   "shop": "bakery",
+   "headingDeg": 225
+  },
+  {
+   "id": "haskoy-bakkal",
+   "name": {
+    "tr": "Hasköy Bakkalı",
+    "en": "Hasköy Grocer"
+   },
+   "type": "shop",
+   "at": [
+    41.04262,
+    28.94925
+   ],
+   "shop": "corner-shop",
+   "headingDeg": 225
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-shore",
+   "at": [
+    41.04105,
+    28.94855
+   ],
+   "headingDeg": 225,
+   "row": {
+    "count": 5,
+    "spacing": 6
+   }
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.041005,
+    28.948621
+   ],
+   "headingDeg": 225
+  },
+  {
+   "prop": "tea-house-set",
+   "at": [
+    41.041722,
+    28.948639
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "tea-house-set",
+   "at": [
+    41.041749,
+    28.948603
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    41.04114,
+    28.948455
+   ],
+   "headingDeg": 225
+  },
+  {
+   "prop": "fishing-rod",
+   "at": [
+    41.041068,
+    28.948407
+   ],
+   "headingDeg": 225
+  },
+  {
+   "prop": "flag-pole",
+   "at": [
+    41.041506,
+    28.948853
+   ],
+   "headingDeg": 225,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "flower-bed",
+   "at": [
+    41.060372,
+    28.948443
+   ],
+   "headingDeg": 270,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.060192,
+    28.948443
+   ],
+   "headingDeg": 90,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "bench-shore",
+   "at": [
+    41.046923,
+    28.940903
+   ],
+   "headingDeg": 229,
+   "row": {
+    "count": 4,
+    "spacing": 8
+   }
+  }
+ ],
+ "people": [
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    41.041077,
+    28.948407
+   ],
+   "headingDeg": 225,
+   "hours": [
+    5,
+    20
+   ]
+  },
+  {
+   "archetype": "jogger",
+   "activity": "idle",
+   "at": [
+    41.040978,
+    28.948645
+   ],
+   "headingDeg": 135
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit-tea",
+   "at": [
+    41.041722,
+    28.948639
+   ],
+   "headingDeg": 45
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "talk",
+   "at": [
+    41.041731,
+    28.948651
+   ],
+   "headingDeg": 225
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.041434,
+    28.948877
+   ],
+   "headingDeg": 45
+  },
+  {
+   "archetype": "tourist",
+   "activity": "phone",
+   "at": [
+    41.060282,
+    28.948467
+   ],
+   "headingDeg": 90
+  },
+  {
+   "archetype": "child",
+   "activity": "clap",
+   "at": [
+    41.060354,
+    28.948514
+   ],
+   "headingDeg": 90
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.041149,
+    28.948455
+   ],
+   "headingDeg": 225
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "sit",
+   "at": [
+    41.041014,
+    28.948621
+   ],
+   "headingDeg": 225
+  },
+  {
+   "archetype": "doctor",
+   "activity": "talk",
+   "at": [
+    41.046887,
+    28.940915
+   ],
+   "headingDeg": 49
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "submarine",
+   "at": [
+    41.04085,
+    28.94795
+   ],
+   "headingDeg": 315,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "old-fighter",
+   "at": [
+    41.04138,
+    28.948996
+   ],
+   "headingDeg": 260,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "trainer-plane",
+   "at": [
+    41.041254,
+    28.948901
+   ],
+   "headingDeg": 200,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "rowing-boat",
+   "at": [
+    41.0416,
+    28.9463
+   ],
+   "headingDeg": 320,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "rowing-boat",
+   "at": [
+    41.04185,
+    28.94622
+   ],
+   "headingDeg": 325,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "fishing-boat",
+   "at": [
+    41.0402,
+    28.9488
+   ],
+   "headingDeg": 300,
+   "chance": 0.8
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.040924,
+    28.948693
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Kürekçiler geçerken sen banka bak.",
+    "en": "When the rowers pass, you watch the bench."
+   }
+  },
+  {
+   "at": [
+    41.041344,
+    28.948972
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Uçamayan uçağın kanadı altında.",
+    "en": "Under the wing of the plane that no longer flies."
+   }
+  },
+  {
+   "at": [
+    41.060228,
+    28.948848
+   ],
+   "y": 0.6,
+   "hint": {
+    "tr": "Devlerin ülkesinde küçük bir boncuk.",
+    "en": "A small bead in the land of giants."
+   }
+  }
+ ],
+ "buildings": {
+  "w227308545": {
+   "floors": 2,
+   "facade": "industrial",
+   "roof": "gabled",
+   "color": "#a9624a"
+  }
+ }
+}

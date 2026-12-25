@@ -11,7 +11,7 @@ flowchart TB
   end
   K --> SH & CE & FA & BA
   W[world: addLayer] -->|near, mid| SH --> TM["2 draw calls per tile<br/>facade-material.ts + solid"]
-  C[camera] -->|205 m| RR[relief-ring.ts] --> CE --> RM[2-3 draw calls per 128 m cell]
+  C[camera] -->|75-210 m by preset| RR[relief-ring.ts] --> CE --> RM[2-3 meshes per 128 m cell,<br/>in squares of 64 m]
   SH -->|near| PH[(physics: walls and roofs)]
   FA --> FC[far/city.ts<br/>2 draw calls] 
   E[world:tile] -->|hide what is loaded| FC

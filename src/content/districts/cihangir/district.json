@@ -1,0 +1,535 @@
+{
+ "id": "cihangir",
+ "name": {
+  "tr": "Cihangir ve Çukurcuma",
+  "en": "Cihangir and Çukurcuma"
+ },
+ "municipality": "Beyoğlu",
+ "side": "europe",
+ "neighbourhoods": [
+  "Beyoğlu/Cihangir Mahallesi",
+  "Beyoğlu/Firuzağa Mahallesi",
+  "Beyoğlu/Pürtelaş Hasan Efendi Mahallesi"
+ ],
+ "center": [
+  41.0318,
+  28.9835
+ ],
+ "about": {
+  "tr": "Kedisi bol, kahvesi bol. Yokuşun her ara sokağından bir parça Boğaz görünür; Çukurcuma'ya inince eskiciler başlar.",
+  "en": "Plenty of cats, plenty of coffee. Every side street shows a slice of the Bosphorus; go down to Çukurcuma and the junk dealers begin."
+ },
+ "style": {
+  "facades": {
+   "apartment": 5,
+   "levantine": 5,
+   "rowhouse": 2
+  },
+  "palette": [
+   "#e6c9a2",
+   "#c4745c",
+   "#d9a548",
+   "#93a894",
+   "#ece0c8",
+   "#7e9bae",
+   "#a85a50",
+   "#dcb3a0"
+  ],
+  "roofs": {
+   "flat": 6,
+   "hipped": 3
+  },
+  "floors": {
+   "min": 3,
+   "max": 7,
+   "typical": 5
+  },
+  "shopfronts": 0.5,
+  "streets": "cobble",
+  "wear": 0.34,
+  "greenery": 0.4
+ },
+ "life": {
+  "pedestrians": 1.4,
+  "traffic": 0.55,
+  "parkedCars": 1.0,
+  "people": {
+   "local-woman": 3,
+   "local-man": 2,
+   "student": 3,
+   "tourist": 2,
+   "office-worker": 1,
+   "elder-woman": 1
+  },
+  "vehicles": {
+   "taxi": 3,
+   "vespina": 2,
+   "kompakt-suv": 1,
+   "clia-hatch": 2
+  },
+  "animals": {
+   "cats": 48,
+   "dogs": 8,
+   "gulls": 14,
+   "pigeons": 8
+  }
+ },
+ "landmarks": [
+  {
+   "id": "cihangir-camii",
+   "name": {
+    "tr": "Cihangir Camii",
+    "en": "Cihangir Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/cihangir-camii",
+   "at": [
+    41.030121,
+    28.987148
+   ],
+   "headingDeg": 317.5,
+   "height": 37.6,
+   "radius": 19,
+   "about": {
+    "tr": "Kanuni, genç yaşta ölen oğlu Cihangir için Sinan'a yaptırdı; semtin adı buradan gelir. Bugünkü hali 1889'dan, avlusundan Boğaz ayağınızın altında.",
+    "en": "Suleiman had Sinan build it for his son Cihangir, who died young; the quarter takes its name from him. Today's building is from 1889, with the strait at your feet."
+   },
+   "clear": {
+    "osm": [
+     "w203119824"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.030121,
+       28.987148
+      ],
+      "radius": 18
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ]
+  },
+  {
+   "id": "gokkusagi-merdivenleri",
+   "name": {
+    "tr": "Gökkuşağı Merdivenleri",
+    "en": "Rainbow Steps"
+   },
+   "kind": "monument",
+   "file": "landmarks/gokkusagi-merdivenleri",
+   "at": [
+    41.02992,
+    28.98782
+   ],
+   "headingDeg": 137.5,
+   "height": 5.9,
+   "radius": 9,
+   "about": {
+    "tr": "2013'te emekli bir mühendis bir sabah merdivenleri gökkuşağına boyadı. Belediye griye boyayınca mahalleli ertesi gün yeniden boyadı.",
+    "en": "One morning in 2013 a retired engineer painted the steps as a rainbow. The council painted them grey; the neighbours painted them again the next day."
+   },
+   "clear": {
+    "circle": {
+     "at": [
+      41.02992,
+      28.98782
+     ],
+     "radius": 7
+    },
+    "what": [
+     "props",
+     "trees"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.02992,
+       28.98782
+      ],
+      "radius": 9
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ]
+  }
+ ],
+ "places": [
+  {
+   "id": "firuzaga-cay",
+   "name": {
+    "tr": "Firuzağa Çay Ocağı",
+    "en": "Firuzağa Tea Corner"
+   },
+   "type": "cafe",
+   "at": [
+    41.03137,
+    28.98222
+   ],
+   "shop": "tea-house",
+   "headingDeg": 180
+  },
+  {
+   "id": "cihangir-kahvecisi",
+   "name": {
+    "tr": "Tekir Kahve",
+    "en": "Tabby Coffee"
+   },
+   "type": "cafe",
+   "at": [
+    41.03187,
+    28.9834
+   ],
+   "shop": "coffee-house",
+   "headingDeg": 135
+  },
+  {
+   "id": "cukurcuma-antika",
+   "name": {
+    "tr": "Çukurcuma Eskicisi",
+    "en": "Çukurcuma Antiques"
+   },
+   "type": "shop",
+   "at": [
+    41.03092,
+    28.98004
+   ],
+   "shop": "carpets-souvenirs",
+   "headingDeg": 45
+  },
+  {
+   "id": "cihangir-kitapci",
+   "name": {
+    "tr": "Yan Sokak Kitabevi",
+    "en": "Side Street Books"
+   },
+   "type": "shop",
+   "at": [
+    41.0322,
+    28.98365
+   ],
+   "shop": "bookshop",
+   "headingDeg": 135
+  },
+  {
+   "id": "cihangir-terasi",
+   "name": {
+    "tr": "Cihangir Cami Terası",
+    "en": "Cihangir Mosque Terrace"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.03,
+    28.98742
+   ],
+   "headingDeg": 135
+  },
+  {
+   "id": "cukurcuma-hamami",
+   "name": {
+    "tr": "Firuz Ağa Hamamı",
+    "en": "Firuz Ağa Bath"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.03042,
+    28.97946
+   ],
+   "headingDeg": 0
+  }
+ ],
+ "props": [
+  {
+   "prop": "tea-stool",
+   "at": [
+    41.03134,
+    28.98224
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 5,
+    "spacing": 1.2
+   }
+  },
+  {
+   "prop": "tea-house-tray-table",
+   "at": [
+    41.03132,
+    28.98226
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 2.2
+   }
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.02992,
+    28.98743
+   ],
+   "headingDeg": 137,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "cat-house",
+   "at": [
+    41.03006,
+    28.98741
+   ],
+   "headingDeg": 230
+  },
+  {
+   "prop": "cat-house-small",
+   "at": [
+    41.03122,
+    28.98252
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "magnet-board",
+   "at": [
+    41.03096,
+    28.98001
+   ],
+   "headingDeg": 45
+  },
+  {
+   "prop": "crate-stack",
+   "at": [
+    41.03095,
+    28.98012
+   ],
+   "headingDeg": 45
+  },
+  {
+   "prop": "cafe-set-umbrella",
+   "at": [
+    41.03184,
+    28.98345
+   ],
+   "headingDeg": 135
+  },
+  {
+   "prop": "table-marble",
+   "at": [
+    41.03095,
+    28.98004
+   ],
+   "headingDeg": 45,
+   "row": {
+    "count": 2,
+    "spacing": 1.5
+   }
+  },
+  {
+   "prop": "flag-string",
+   "at": [
+    41.03084,
+    28.98012
+   ],
+   "headingDeg": 45
+  }
+ ],
+ "people": [
+  {
+   "archetype": "elder-man",
+   "activity": "sit-tea",
+   "at": [
+    41.03135,
+    28.98222
+   ],
+   "headingDeg": 180,
+   "hours": [
+    8,
+    23
+   ]
+  },
+  {
+   "archetype": "local-man",
+   "activity": "sit-tea",
+   "at": [
+    41.03135,
+    28.98234
+   ],
+   "headingDeg": 200,
+   "hours": [
+    9,
+    22
+   ]
+  },
+  {
+   "archetype": "tea-seller",
+   "activity": "idle",
+   "at": [
+    41.0314,
+    28.98219
+   ],
+   "headingDeg": 180,
+   "hours": [
+    8,
+    23
+   ]
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "pet",
+   "at": [
+    41.03003,
+    28.98738
+   ],
+   "headingDeg": 90,
+   "hours": [
+    8,
+    20
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "selfie",
+   "at": [
+    41.02984,
+    28.9879
+   ],
+   "headingDeg": 320,
+   "hours": [
+    9,
+    20
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "phone",
+   "at": [
+    41.03,
+    28.98745
+   ],
+   "headingDeg": 135,
+   "hours": [
+    9,
+    20
+   ]
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "sit",
+   "at": [
+    41.03091,
+    28.98003
+   ],
+   "headingDeg": 45,
+   "hours": [
+    11,
+    20
+   ]
+  },
+  {
+   "archetype": "musician",
+   "activity": "play-saz",
+   "at": [
+    41.03186,
+    28.98342
+   ],
+   "headingDeg": 135,
+   "hours": [
+    17,
+    23
+   ],
+   "chance": 0.7
+  },
+  {
+   "archetype": "elder-woman",
+   "activity": "talk",
+   "at": [
+    41.03125,
+    28.98246
+   ],
+   "headingDeg": 90,
+   "hours": [
+    10,
+    18
+   ]
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "vespina",
+   "at": [
+    41.03125,
+    28.98262
+   ],
+   "headingDeg": 40
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.03167,
+    28.98274
+   ],
+   "headingDeg": 30
+  },
+  {
+   "vehicle": "egeli-sedan",
+   "at": [
+    41.03204,
+    28.98408
+   ],
+   "headingDeg": 120,
+   "chance": 0.6
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.03007,
+    28.98743
+   ],
+   "y": 0.6,
+   "hint": {
+    "tr": "Kedi evinin yanına bakın; ev sahibi izin verirse.",
+    "en": "Look beside the cat house, if the landlord lets you."
+   }
+  },
+  {
+   "at": [
+    41.03093,
+    28.98007
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Eskicinin 'satılık değil' dediği tek şey.",
+    "en": "The one thing the junk dealer says is not for sale."
+   }
+  },
+  {
+   "at": [
+    41.02992,
+    28.98782
+   ],
+   "y": 4.2,
+   "hint": {
+    "tr": "Yedi rengi de say, en tepede sekizincisi var.",
+    "en": "Count all seven colours; the eighth is at the top."
+   }
+  }
+ ],
+ "buildings": {
+  "w247442912": {
+   "floors": 4,
+   "facade": "rowhouse",
+   "color": "#8e2b2b",
+   "roof": "hipped"
+  }
+ }
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { degreePitch, fingerprint, MAKAMS, measureSound, planSong, Programme, renderExcerpt, SongBuilder } from '@kit/music/index.ts';
+import { composedStart, degreePitch, fingerprint, MAKAMS, measureSound, planSong, renderExcerpt, SongBuilder } from '@kit/music/index.ts';
 import { program } from './program.ts';
 
 describe(program.id, () => {
@@ -27,7 +27,7 @@ describe(program.id, () => {
   });
 
   it('is as loud as the other stations, does not clip and has no holes', () => {
-    const { start } = new Programme(program, 9).item(2);
+    const start = composedStart(program, 9);
     const { left, right } = renderExcerpt(program, 9, start + 45, 6);
     const m = measureSound(left, right, 48000);
     expect(m.finite).toBe(true);

@@ -1,0 +1,606 @@
+{
+ "id": "heybeliada",
+ "name": {
+  "tr": "Heybeliada",
+  "en": "Heybeliada"
+ },
+ "municipality": "Adalar",
+ "side": "islands",
+ "neighbourhoods": [
+  "Adalar/Heybeliada Mahallesi"
+ ],
+ "center": [
+  40.877,
+  29.096
+ ],
+ "about": {
+  "tr": "Rıhtımda Bahriye, tepede Ruhban Okulu, arada çam kokusu. Pazar günü herkes sepetini alıp pikniğe gelir.",
+  "en": "The Navy on the quay, the seminary on the hill and pine scent in between. On Sundays everybody brings a picnic basket."
+ },
+ "style": {
+  "facades": {
+   "timber": 4,
+   "villa": 3,
+   "rowhouse": 2,
+   "apartment": 2
+  },
+  "palette": [
+   "#efe9da",
+   "#e3cfa0",
+   "#d9b9a0",
+   "#c3d1cc",
+   "#f5f1e6",
+   "#b98468",
+   "#cfd6c0"
+  ],
+  "roofs": {
+   "hipped": 7,
+   "gabled": 2,
+   "flat": 1
+  },
+  "floors": {
+   "min": 2,
+   "max": 4,
+   "typical": 3
+  },
+  "shopfronts": 0.35,
+  "streets": "cobble",
+  "wear": 0.35,
+  "greenery": 0.9
+ },
+ "life": {
+  "pedestrians": 1,
+  "traffic": 0.05,
+  "parkedCars": 0,
+  "people": {
+   "local-man": 3,
+   "local-woman": 3,
+   "student": 3,
+   "elder-man": 2,
+   "tourist": 2,
+   "child": 1
+  },
+  "vehicles": {
+   "ada-electric": 6,
+   "city-bike": 4
+  },
+  "animals": {
+   "cats": 18,
+   "dogs": 4,
+   "gulls": 14,
+   "pigeons": 5
+  }
+ },
+ "landmarks": [
+  {
+   "id": "deniz-lisesi",
+   "name": {
+    "tr": "Deniz Lisesi",
+    "en": "Naval High School"
+   },
+   "kind": "school",
+   "file": "landmarks/deniz-lisesi",
+   "at": [
+    40.875969,
+    29.100916
+   ],
+   "headingDeg": 324,
+   "height": 23.5,
+   "radius": 47,
+   "clear": {
+    "osm": [
+     "w228748027"
+    ]
+   },
+   "y": 3,
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        40.876012,
+        29.101477
+       ],
+       [
+        40.87636,
+        29.101143
+       ],
+       [
+        40.875926,
+        29.100355
+       ],
+       [
+        40.875578,
+        29.100689
+       ]
+      ]
+     },
+     "y": 3,
+     "blend": 6
+    }
+   ],
+   "about": {
+    "tr": "Bahriyenin adadaki evi. Beyaz üniformalar hafta sonu vapurunu doldururdu.",
+    "en": "The Navy's home on the island. White uniforms used to fill the weekend ferry."
+   }
+  },
+  {
+   "id": "ruhban-okulu",
+   "name": {
+    "tr": "Heybeliada Ruhban Okulu",
+    "en": "Halki Theological School"
+   },
+   "kind": "school",
+   "file": "landmarks/ruhban-okulu",
+   "at": [
+    40.882102,
+    29.094817
+   ],
+   "headingDeg": 180.3,
+   "height": 16.2,
+   "radius": 46,
+   "clear": {
+    "osm": [
+     "w194303861"
+    ]
+   },
+   "y": 81.5,
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       40.882102,
+       29.094817
+      ],
+      "radius": 46
+     },
+     "y": 81.5,
+     "blend": 10
+    }
+   ],
+   "about": {
+    "tr": "Çamların tepesindeki sarı bina. 1971'den beri sessiz, bahçesi hâlâ pırıl pırıl.",
+    "en": "The yellow building on top of the pines. Quiet since 1971, its garden still spotless."
+   }
+  },
+  {
+   "id": "inonu-evi",
+   "name": {
+    "tr": "İnönü Evi Müzesi",
+    "en": "İnönü House Museum"
+   },
+   "kind": "museum",
+   "file": "landmarks/inonu-evi",
+   "at": [
+    40.876044,
+    29.095698
+   ],
+   "headingDeg": 41,
+   "height": 15.6,
+   "radius": 13,
+   "clear": {
+    "osm": [
+     "w1051642482"
+    ]
+   },
+   "about": {
+    "tr": "İsmet Paşa yazları burada satranç oynar, denize girerdi.",
+    "en": "İsmet Pasha spent his summers here playing chess and swimming."
+   }
+  },
+  {
+   "id": "heybeliada-sanatoryumu",
+   "name": {
+    "tr": "Eski Sanatoryum",
+    "en": "Old Sanatorium"
+   },
+   "kind": "ruin",
+   "file": "landmarks/heybeliada-sanatoryumu",
+   "at": [
+    40.868792,
+    29.088263
+   ],
+   "headingDeg": 148,
+   "height": 17.9,
+   "radius": 59,
+   "clear": {
+    "osm": [
+     "w228748028"
+    ]
+   },
+   "y": 8,
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        40.868926,
+        29.088991
+       ],
+       [
+        40.86923,
+        29.08874
+       ],
+       [
+        40.868659,
+        29.087535
+       ],
+       [
+        40.868355,
+        29.087786
+       ]
+      ]
+     },
+     "y": 8,
+     "blend": 10
+    }
+   ],
+   "about": {
+    "tr": "Veremlilere çam havası diye kuruldu. Şimdi pencerelerinden yalnız rüzgâr geçiyor.",
+    "en": "Built to give tuberculosis patients pine air. Now only the wind passes its windows."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "heybeliada-rihtim",
+   "name": {
+    "tr": "Bahriye Rıhtımı",
+    "en": "Navy Quay"
+   },
+   "type": "square",
+   "at": [
+    40.87662,
+    29.10052
+   ]
+  },
+  {
+   "id": "heybeliada-cay-bahcesi",
+   "name": {
+    "tr": "Çam Altı Çay Bahçesi",
+    "en": "Under the Pines Tea Garden"
+   },
+   "type": "cafe",
+   "at": [
+    40.87694,
+    29.10028
+   ],
+   "shop": "tea-garden",
+   "headingDeg": 144
+  },
+  {
+   "id": "umit-tepesi",
+   "name": {
+    "tr": "Ümit Tepesi",
+    "en": "Hill of Hope"
+   },
+   "type": "viewpoint",
+   "at": [
+    40.88152,
+    29.09482
+   ]
+  },
+  {
+   "id": "cam-limani",
+   "name": {
+    "tr": "Çam Limanı",
+    "en": "Pine Harbour"
+   },
+   "type": "viewpoint",
+   "at": [
+    40.8697,
+    29.0872
+   ]
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-shore",
+   "at": [
+    40.87668,
+    29.10046
+   ],
+   "headingDeg": 54,
+   "row": {
+    "count": 4,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "lamp-promenade",
+   "at": [
+    40.87655,
+    29.10033
+   ],
+   "headingDeg": 54,
+   "row": {
+    "count": 3,
+    "spacing": 9
+   }
+  },
+  {
+   "prop": "bike-stand-used",
+   "at": [
+    40.87682,
+    29.10012
+   ],
+   "headingDeg": 144,
+   "row": {
+    "count": 3,
+    "spacing": 1.6
+   }
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    40.87658,
+    29.10047
+   ],
+   "headingDeg": 144
+  },
+  {
+   "prop": "picnic-table",
+   "at": [
+    40.87005,
+    29.08735
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "picnic-table",
+   "at": [
+    40.87018,
+    29.08752
+   ],
+   "headingDeg": 40,
+   "row": {
+    "count": 2,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "flower-bed",
+   "at": [
+    40.88162,
+    29.09482
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 3,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    40.88155,
+    29.09465
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 2,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    40.87008,
+    29.08725
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "corn-cart",
+   "at": [
+    40.87672,
+    29.10058
+   ],
+   "headingDeg": 324
+  }
+ ],
+ "people": [
+  {
+   "archetype": "student",
+   "activity": "talk",
+   "at": [
+    40.87665,
+    29.10042
+   ],
+   "headingDeg": 60,
+   "hours": [
+    8,
+    22
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "phone",
+   "at": [
+    40.87664,
+    29.10045
+   ],
+   "headingDeg": 240,
+   "hours": [
+    8,
+    22
+   ]
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit",
+   "at": [
+    40.87668,
+    29.10046
+   ],
+   "headingDeg": 54,
+   "hours": [
+    8,
+    20
+   ]
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    40.87658,
+    29.10048
+   ],
+   "headingDeg": 144,
+   "hours": [
+    7,
+    19
+   ]
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "sit-eat",
+   "at": [
+    40.87007,
+    29.08735
+   ],
+   "headingDeg": 180,
+   "hours": [
+    11,
+    18
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "local-man",
+   "activity": "play-saz",
+   "at": [
+    40.87012,
+    29.08738
+   ],
+   "headingDeg": 200,
+   "hours": [
+    12,
+    19
+   ],
+   "chance": 0.6
+  },
+  {
+   "archetype": "child",
+   "activity": "clap",
+   "at": [
+    40.87009,
+    29.08741
+   ],
+   "headingDeg": 270,
+   "hours": [
+    11,
+    18
+   ],
+   "chance": 0.7
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    40.88155,
+    29.09488
+   ],
+   "headingDeg": 0,
+   "hours": [
+    9,
+    19
+   ]
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "ada-electric",
+   "at": [
+    40.8765,
+    29.1002
+   ],
+   "headingDeg": 234,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "ada-electric",
+   "at": [
+    40.87646,
+    29.10014
+   ],
+   "headingDeg": 234,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "city-bike",
+   "at": [
+    40.87657,
+    29.10032
+   ],
+   "headingDeg": 144,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "sailing-yacht",
+   "at": [
+    40.8694,
+    29.0867
+   ],
+   "headingDeg": 100,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "rowing-boat",
+   "at": [
+    40.86965,
+    29.08705
+   ],
+   "headingDeg": 40,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "rowing-boat",
+   "at": [
+    40.87695,
+    29.1012
+   ],
+   "headingDeg": 324,
+   "chance": 0.8
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    40.87661,
+    29.1006
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Rıhtımda nöbet tutan boncuk: selam durmana gerek yok.",
+    "en": "A bead on watch on the quay. No need to salute."
+   }
+  },
+  {
+   "at": [
+    40.88148,
+    29.09492
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Zirveye kadar pedal çevirene helal olsun.",
+    "en": "Well done if you pedalled all the way up."
+   }
+  },
+  {
+   "at": [
+    40.87002,
+    29.08722
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Piknik masasının altında unutulmuş.",
+    "en": "Forgotten under a picnic table."
+   }
+  }
+ ]
+}

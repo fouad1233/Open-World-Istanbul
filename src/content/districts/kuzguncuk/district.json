@@ -1,0 +1,442 @@
+{
+  "id": "kuzguncuk",
+  "name": {
+    "tr": "Kuzguncuk",
+    "en": "Kuzguncuk"
+  },
+  "municipality": "Üsküdar",
+  "side": "asia",
+  "neighbourhoods": [
+    "Üsküdar/Kuzguncuk Mahallesi",
+    "Üsküdar/Sultantepe Mahallesi",
+    "Üsküdar/İcadiye Mahallesi"
+  ],
+  "center": [
+    41.036,
+    29.03
+  ],
+  "about": {
+    "tr": "Rengârenk ahşap evler, fırın kokusu, her eşikte bir kedi. Cami, kilise ve sinagog aynı sokakta selamlaşır; dizi ekibi de hiç eksik olmaz.",
+    "en": "Coloured timber houses, the smell of bakeries, a cat on every doorstep. Mosque, churches and synagogues share one street, and there is always a film crew."
+  },
+  "style": {
+    "facades": {
+      "timber": 6,
+      "rowhouse": 4,
+      "apartment": 2
+    },
+    "palette": [
+      "#d9684f",
+      "#e8b04b",
+      "#7fa38a",
+      "#5f8fae",
+      "#efe3c4",
+      "#c98aa0",
+      "#a9563f",
+      "#f3f0e6"
+    ],
+    "roofs": {
+      "hipped": 6,
+      "gabled": 3,
+      "flat": 1
+    },
+    "floors": {
+      "min": 2,
+      "max": 4,
+      "typical": 3
+    },
+    "shopfronts": 0.5,
+    "streets": "cobble",
+    "wear": 0.38,
+    "greenery": 0.7
+  },
+  "life": {
+    "pedestrians": 1.0,
+    "traffic": 0.45,
+    "parkedCars": 0.6,
+    "people": {
+      "local-woman": 3,
+      "elder-man": 2,
+      "elder-woman": 2,
+      "child": 2,
+      "shopkeeper": 2,
+      "tourist": 2,
+      "student": 1
+    },
+    "vehicles": {
+      "mikro-ev": 2,
+      "atmaca-sedan": 2,
+      "egeli-sedan": 1,
+      "taxi": 1
+    },
+    "animals": {
+      "cats": 55,
+      "dogs": 6,
+      "gulls": 12,
+      "pigeons": 10
+    }
+  },
+  "landmarks": [],
+  "places": [
+    {
+      "id": "icadiye-firini",
+      "name": {
+        "tr": "Karga Fırını",
+        "en": "Raven Bakery"
+      },
+      "type": "food",
+      "at": [
+        41.036074,
+        29.029651
+      ],
+      "shop": "bakery",
+      "headingDeg": 240
+    },
+    {
+      "id": "icadiye-kahvesi",
+      "name": {
+        "tr": "Çınaraltı Kahvesi",
+        "en": "Under the Plane Tree"
+      },
+      "type": "cafe",
+      "at": [
+        41.035993,
+        29.02972
+      ],
+      "shop": "tea-house",
+      "headingDeg": 240
+    },
+    {
+      "id": "icadiye-pastanesi",
+      "name": {
+        "tr": "Film Arası Pastanesi",
+        "en": "Intermission Pâtisserie"
+      },
+      "type": "food",
+      "at": [
+        41.035733,
+        29.029943
+      ],
+      "shop": "patisserie",
+      "headingDeg": 240
+    },
+    {
+      "id": "kuzguncuk-bostani",
+      "name": {
+        "tr": "Kuzguncuk Bostanı",
+        "en": "Kuzguncuk Vegetable Garden"
+      },
+      "type": "park",
+      "at": [
+        41.03465,
+        29.03185
+      ]
+    },
+    {
+      "id": "fethi-pasa-korusu",
+      "name": {
+        "tr": "Fethi Paşa Korusu",
+        "en": "Fethi Paşa Grove"
+      },
+      "type": "park",
+      "at": [
+        41.0325,
+        29.025
+      ]
+    },
+    {
+      "id": "nakkastepe",
+      "name": {
+        "tr": "Nakkaştepe Parkı",
+        "en": "Nakkaştepe Park"
+      },
+      "type": "viewpoint",
+      "at": [
+        41.0352,
+        29.0385
+      ]
+    }
+  ],
+  "props": [
+    {
+      "prop": "cat-house",
+      "at": [
+        41.036116,
+        29.029634
+      ],
+      "headingDeg": 240,
+      "row": {
+        "count": 2,
+        "spacing": 2
+      }
+    },
+    {
+      "prop": "cat-house-small",
+      "at": [
+        41.035781,
+        29.0299
+      ],
+      "headingDeg": 240
+    },
+    {
+      "prop": "food-bowls",
+      "at": [
+        41.03609,
+        29.02966
+      ],
+      "headingDeg": 240
+    },
+    {
+      "prop": "flower-pots",
+      "at": [
+        41.035879,
+        29.029814
+      ],
+      "headingDeg": 240,
+      "row": {
+        "count": 3,
+        "spacing": 3
+      }
+    },
+    {
+      "prop": "low-stool",
+      "at": [
+        41.035967,
+        29.029737
+      ],
+      "headingDeg": 240,
+      "row": {
+        "count": 4,
+        "spacing": 1.2
+      }
+    },
+    {
+      "prop": "tea-table",
+      "at": [
+        41.035947,
+        29.029754
+      ],
+      "headingDeg": 240,
+      "row": {
+        "count": 2,
+        "spacing": 2
+      }
+    },
+    {
+      "prop": "bench-painted",
+      "at": [
+        41.035635,
+        29.030021
+      ],
+      "headingDeg": 240,
+      "row": {
+        "count": 2,
+        "spacing": 3
+      }
+    },
+    {
+      "prop": "crate-stack",
+      "at": [
+        41.035521,
+        29.030115
+      ],
+      "headingDeg": 240
+    },
+    {
+      "prop": "greengrocer-stand",
+      "at": [
+        41.035424,
+        29.030201
+      ],
+      "headingDeg": 240
+    },
+    {
+      "prop": "chalk-board",
+      "at": [
+        41.036058,
+        29.029643
+      ],
+      "headingDeg": 240
+    },
+    {
+      "prop": "laundry-rack",
+      "at": [
+        41.035164,
+        29.030416
+      ],
+      "headingDeg": 240
+    }
+  ],
+  "people": [
+    {
+      "archetype": "elder-man",
+      "activity": "sit",
+      "at": [
+        41.035963,
+        29.029737
+      ],
+      "headingDeg": 240
+    },
+    {
+      "archetype": "elder-man",
+      "activity": "talk",
+      "at": [
+        41.035931,
+        29.029754
+      ],
+      "headingDeg": 60
+    },
+    {
+      "archetype": "baker",
+      "activity": "sell",
+      "at": [
+        41.036064,
+        29.029656
+      ],
+      "headingDeg": 240,
+      "hours": [
+        6,
+        20
+      ]
+    },
+    {
+      "archetype": "elder-woman",
+      "activity": "pet",
+      "at": [
+        41.0361,
+        29.029669
+      ],
+      "headingDeg": 240
+    },
+    {
+      "archetype": "child",
+      "activity": "clap",
+      "at": [
+        41.035668,
+        29.029986
+      ],
+      "headingDeg": 150,
+      "hours": [
+        9,
+        20
+      ]
+    },
+    {
+      "archetype": "local-woman",
+      "activity": "selfie",
+      "at": [
+        41.03557,
+        29.030051
+      ],
+      "headingDeg": 60
+    },
+    {
+      "archetype": "tourist",
+      "activity": "phone",
+      "at": [
+        41.035375,
+        29.030244
+      ],
+      "headingDeg": 240
+    },
+    {
+      "archetype": "shopkeeper",
+      "activity": "sweep",
+      "at": [
+        41.035498,
+        29.030136
+      ],
+      "headingDeg": 240,
+      "hours": [
+        8,
+        12
+      ]
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [
+        41.0371,
+        29.02935
+      ],
+      "headingDeg": 330,
+      "hours": [
+        6,
+        21
+      ]
+    }
+  ],
+  "vehicles": [
+    {
+      "vehicle": "mikro-ev",
+      "at": [
+        41.035889,
+        29.029836
+      ],
+      "headingDeg": 140,
+      "chance": 0.6
+    },
+    {
+      "vehicle": "atmaca-sedan",
+      "at": [
+        41.035245,
+        29.030351
+      ],
+      "headingDeg": 145,
+      "chance": 0.7
+    },
+    {
+      "vehicle": "egeli-sedan",
+      "at": [
+        41.034985,
+        29.03063
+      ],
+      "headingDeg": 150,
+      "chance": 0.5
+    },
+    {
+      "vehicle": "rowing-boat",
+      "at": [
+        41.0373,
+        29.0299
+      ],
+      "headingDeg": 60,
+      "chance": 0.9
+    }
+  ],
+  "beads": [
+    {
+      "at": [
+        41.036126,
+        29.029626
+      ],
+      "y": 1.0,
+      "hint": {
+        "tr": "Kedi evlerinin en kalabalığının arkasında. Sakin ol, sahibi bakıyor.",
+        "en": "Behind the most crowded cat house. Easy, the owner is watching."
+      }
+    },
+    {
+      "at": [
+        41.03465,
+        29.03185
+      ],
+      "y": 1.0,
+      "hint": {
+        "tr": "Bostanda marulların arasında; mahalle bu toprağı inşaata kaptırmadı.",
+        "en": "Among the lettuces of the garden the quarter saved from the builders."
+      }
+    },
+    {
+      "at": [
+        41.03717,
+        29.0296
+      ],
+      "y": 1.0,
+      "hint": {
+        "tr": "Vapuru beklerken tahta güvertede ayağının altına bak.",
+        "en": "Waiting for the boat, look under your feet on the wooden deck."
+      }
+    }
+  ]
+}

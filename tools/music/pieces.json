@@ -1,0 +1,38 @@
+[
+ {"file":"carolina-shout","station":"jazz-galata","title":"Carolina Shout","artist":"James P. Johnson","year":"1921","archive":"JV-230-1921-QmXkoUs7tLhNTWr8orLGymit2Ht6Y3Jf677hsrgvNEoEVM.mp3","match":"mp3$","old":true},
+ {"file":"harlem-strut","station":"jazz-galata","title":"The Harlem Strut","artist":"James P. Johnson","year":"1921","archive":"JV-161-1921-QmP7N9PxNXHP7yYLp8dBhhGnthGD9UfCxxvLPWPreG2V4M.mp3","match":"mp3$","old":true},
+ {"file":"jazz-slower","station":"jazz-galata","title":"Jazz, Slower","artist":"Pro Sensory","page":"jazz-slower","match":"wav$"},
+ {"file":"one-step-at-a-time","station":"jazz-galata","title":"One Step at a Time","artist":"Pro Sensory","page":"one-step-at-a-time","match":"wav$"},
+ {"file":"red-moon","station":"jazz-galata","title":"Red Moon","artist":"Pro Sensory","page":"red-moon","match":"mp3$"},
+ {"file":"midnight-cruiser","station":"jazz-galata","title":"Midnight Cruiser","artist":"Zane Little Music","page":"midnight-cruiser","match":"mp3$"},
+
+ {"file":"drowning","station":"night-ferry","title":"Drowning in your smile","artist":"Loyalty Freak Music","archive":"loyalty-freak-music-lofi-ambient-songs","match":"01 Lack.*mp3$"},
+ {"file":"dancing","station":"night-ferry","title":"Dancing in the street","artist":"Loyalty Freak Music","archive":"loyalty-freak-music-lofi-ambient-songs","match":"02 Lack.*mp3$"},
+ {"file":"hope-you-are-happy","station":"night-ferry","title":"I Hope You're Happy","artist":"Loyalty Freak Music","archive":"loyalty-freak-music-lofi-ambient-songs","match":"07 .*mp3$"},
+ {"file":"floating-temple","station":"night-ferry","title":"Floating Temple","artist":"Monplaisir","archive":"Monplaisir-RelaxingUkulele","match":"07 .*flac$"},
+
+ {"file":"roller-fever","station":"club-karakoy","title":"Roller Fever","artist":"Loyalty Freak Music","archive":"LoyaltyFreakMusic-ROLLERDISCODANCEDANCE","match":"01 .*flac$"},
+ {"file":"dance-robot","station":"club-karakoy","title":"Dance Robot Activate","artist":"Loyalty Freak Music","archive":"LoyaltyFreakMusic-ROLLERDISCODANCEDANCE","match":"02 .*flac$"},
+ {"file":"on-fire","station":"club-karakoy","title":"I'm on Fire","artist":"Loyalty Freak Music","archive":"LoyaltyFreakMusic-ROLLERDISCODANCEDANCE","match":"03 .*flac$"},
+ {"file":"cant-stop-my-feet","station":"club-karakoy","title":"Can't Stop My Feet","artist":"Loyalty Freak Music","archive":"LoyaltyFreakMusic-ROLLERDISCODANCEDANCE","match":"04 .*flac$"},
+
+ {"file":"sunglasses","station":"rap-kule","title":"Sunglasses","artist":"Loyalty Freak Music","archive":"LoyaltyFreakMusic-INSTRUMENTALRBBEATSTOSINGORRAPON","match":" - 01 .*flac$"},
+ {"file":"dirty-shoes-blues","station":"rap-kule","title":"Dirty Shoes Blues","artist":"Loyalty Freak Music","archive":"LoyaltyFreakMusic-INSTRUMENTALRBBEATSTOSINGORRAPON","match":" - 04 .*flac$"},
+ {"file":"talk-to-me","station":"rap-kule","title":"Talk to Me","artist":"Loyalty Freak Music","archive":"LoyaltyFreakMusic-INSTRUMENTALRBBEATSTOSINGORRAPON","match":" - 06 .*flac$"},
+ {"file":"walking-shoes","station":"rap-kule","title":"Walking Shoes","artist":"Loyalty Freak Music","archive":"LoyaltyFreakMusic-INSTRUMENTALRBBEATSTOSINGORRAPON","match":" - 15 .*flac$"},
+
+ {"file":"summer-pride","station":"bosphorus-pop","title":"Summer Pride","artist":"Loyalty Freak Music","archive":"LoyaltyFreakMusic-INSTRUMENTALRBBEATSTOSINGORRAPON","match":" - 17 .*flac$"},
+ {"file":"grab-a-partner","station":"bosphorus-pop","title":"Grab a Partner","artist":"Loyalty Freak Music","archive":"LoyaltyFreakMusic-ROLLERDISCODANCEDANCE","match":"05 .*flac$"},
+
+ {"file":"huseyni-uzeri-saba","station":"classical-istanbul","title":"Hüseynî Üzeri Sabâ","artist":"Udî Cemal Bey","year":"1919","archive":"loc-jukebox-191460-husseiny-uzery-saba","match":"(mp3|flac|wav)$","old":true},
+ {"file":"rast-gazel","station":"classical-istanbul","title":"Rast Gazel","artist":"Udî Cemal Bey","year":"1919","archive":"loc-jukebox-34204-rast-gazel","match":"(mp3|flac|wav)$","old":true},
+ {"file":"iptila-yi-derd-i-ask","station":"classical-istanbul","title":"İptilâ-yı Derd-i Aşkın","artist":"Karekin Proodian ve arkadaşları","year":"1916","archive":"loc-jukebox-20792-iftilahy-derdi-ashkin","match":"(mp3|flac|wav)$","old":true},
+ {"file":"felek-bana","station":"classical-istanbul","title":"Felek Bana","artist":"Karekin Proodian ve arkadaşları","year":"1916","archive":"loc-jukebox-20790-felek-bana","match":"(mp3|flac|wav)$","old":true},
+
+ {"file":"yeni-kesik-kerem","station":"folk-road","title":"Yeni Kesik Kerem","artist":"Udî Cemal Bey","year":"1919","archive":"loc-jukebox-34207-yeny-kessik-kerem","match":"(mp3|flac|wav)$","old":true},
+ {"file":"memo","station":"folk-road","title":"Memo","artist":"Kemanî Minas","year":"1916","archive":"loc-jukebox-20794-memo","match":"(mp3|flac|wav)$","old":true},
+ {"file":"kuzu","station":"folk-road","title":"Kuzu","artist":"Kemanî Minas","year":"1916","archive":"loc-jukebox-20797-koozy","match":"(mp3|flac|wav)$","old":true},
+
+ {"file":"ciftetelli-gazel","station":"roman-party","title":"Çiftetelli Gazel","artist":"Kemanî Minas","year":"1916","archive":"loc-jukebox-20795-chifta-telly-gazel","match":"(mp3|flac|wav)$","old":true},
+ {"file":"turkish-melodies","station":"roman-party","title":"Türk Havaları Potpurisi","artist":"Max Yussim, Joseph Moskowitz","year":"1916","archive":"loc-jukebox-17072-medley-of-turkish-melodies","match":"(mp3|flac|wav)$","old":true}
+]

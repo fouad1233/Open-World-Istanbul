@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SeededRng } from '@core/math/rng.ts';
-import { measureSound, planSong, Programme, renderExcerpt, SongBuilder } from '@kit/music/index.ts';
+import { composedStart, measureSound, planSong, renderExcerpt, SongBuilder } from '@kit/music/index.ts';
 import type { StationVoice } from '@contracts/ext/radio.ts';
 import { NewsDesk } from './desk.ts';
 import { bandOf, clock, segment, SEGMENTS } from './news.ts';
@@ -54,7 +54,7 @@ describe(program.id, () => {
 
   it('plays three different beds as loud as the other stations', () => {
     for (const style of program.styles) expect(style.arrange(new SongBuilder(planSong(`t:${style.id}`, style.plan))).tracks.length).toBeGreaterThan(2);
-    const { start } = new Programme(program, 9).item(2);
+    const start = composedStart(program, 9);
     const { left, right } = renderExcerpt(program, 9, start + 30, 6);
     const m = measureSound(left, right, 48000);
     expect(m.finite).toBe(true);

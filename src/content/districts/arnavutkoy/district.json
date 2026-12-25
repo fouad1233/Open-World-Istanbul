@@ -1,0 +1,452 @@
+{
+  "id": "arnavutkoy",
+  "name": {
+    "tr": "Kuruçeşme ve Arnavutköy",
+    "en": "Kuruçeşme and Arnavutköy"
+  },
+  "municipality": "Beşiktaş",
+  "side": "europe",
+  "neighbourhoods": [
+    "Beşiktaş/Arnavutköy Mahallesi",
+    "Beşiktaş/Kuruçeşme Mahallesi"
+  ],
+  "center": [
+    41.0665,
+    29.043
+  ],
+  "about": {
+    "tr": "Kıyıda cumbalı ahşap evler, akıntıya olta sallayanlar, akşam balık kokusu. Kapının önündeki arabaların fiyatı sorulmaz.",
+    "en": "Timber houses with bay windows, anglers in the current, the smell of fish at night, and cars whose price one does not ask."
+  },
+  "style": {
+    "facades": {
+      "timber": 4,
+      "rowhouse": 4,
+      "apartment": 3,
+      "yali": 2
+    },
+    "palette": [
+      "#efe6d2",
+      "#d7a6a0",
+      "#a9bfb1",
+      "#d9b36c",
+      "#9fb3c8",
+      "#f4f1ea",
+      "#b8785a",
+      "#c9c1d6"
+    ],
+    "roofs": {
+      "hipped": 6,
+      "gabled": 2,
+      "flat": 2
+    },
+    "floors": {
+      "min": 2,
+      "max": 5,
+      "typical": 3
+    },
+    "shopfronts": 0.55,
+    "streets": "asphalt",
+    "wear": 0.22,
+    "greenery": 0.45
+  },
+  "life": {
+    "pedestrians": 1.1,
+    "traffic": 1.1,
+    "parkedCars": 1.1,
+    "people": {
+      "local-man": 3,
+      "local-woman": 3,
+      "fisherman": 3,
+      "waiter": 2,
+      "elder-man": 2,
+      "student": 1
+    },
+    "vehicles": {
+      "bavyera-5": 2,
+      "karera-9": 1,
+      "cavallo-296": 0.5,
+      "kompakt-suv": 3,
+      "taxi": 2
+    },
+    "animals": {
+      "cats": 24,
+      "dogs": 5,
+      "gulls": 24,
+      "pigeons": 6
+    }
+  },
+  "landmarks": [],
+  "places": [
+    {
+      "id": "arnavutkoy-balikcisi",
+      "name": {
+        "tr": "Akıntı Balık",
+        "en": "Current Fish House"
+      },
+      "type": "food",
+      "at": [
+        41.067351,
+        29.043422
+      ],
+      "shop": "fish-restaurant",
+      "headingDeg": 170
+    },
+    {
+      "id": "arnavutkoy-meyhanesi",
+      "name": {
+        "tr": "Rum Meyhanesi",
+        "en": "The Greek Tavern"
+      },
+      "type": "food",
+      "at": [
+        41.067536,
+        29.043827
+      ],
+      "shop": "meyhane",
+      "headingDeg": 170
+    },
+    {
+      "id": "arnavutkoy-firini",
+      "name": {
+        "tr": "Sakızlı Fırın",
+        "en": "Mastic Bakery"
+      },
+      "type": "food",
+      "at": [
+        41.067636,
+        29.043515
+      ],
+      "shop": "bakery",
+      "headingDeg": 170
+    },
+    {
+      "id": "kurucesme-parki",
+      "name": {
+        "tr": "Cemil Topuzlu Parkı",
+        "en": "Cemil Topuzlu Park"
+      },
+      "type": "park",
+      "at": [
+        41.0605,
+        29.0372
+      ]
+    },
+    {
+      "id": "akintiburnu",
+      "name": {
+        "tr": "Akıntıburnu",
+        "en": "Current Point"
+      },
+      "type": "viewpoint",
+      "at": [
+        41.06712,
+        29.04668
+      ]
+    }
+  ],
+  "props": [
+    {
+      "prop": "bench-shore",
+      "at": [
+        41.067112,
+        29.043248
+      ],
+      "headingDeg": 170,
+      "row": {
+        "count": 2,
+        "spacing": 5
+      }
+    },
+    {
+      "prop": "lamp-promenade",
+      "at": [
+        41.067129,
+        29.04319
+      ],
+      "headingDeg": 170,
+      "row": {
+        "count": 3,
+        "spacing": 14
+      }
+    },
+    {
+      "prop": "fish-box",
+      "at": [
+        41.067173,
+        29.043213
+      ],
+      "headingDeg": 170
+    },
+    {
+      "prop": "table-laid",
+      "at": [
+        41.067327,
+        29.043352
+      ],
+      "headingDeg": 170,
+      "row": {
+        "count": 4,
+        "spacing": 2.4
+      }
+    },
+    {
+      "prop": "flower-pots",
+      "at": [
+        41.067444,
+        29.043746
+      ],
+      "headingDeg": 170,
+      "row": {
+        "count": 3,
+        "spacing": 4
+      }
+    },
+    {
+      "prop": "bin-litter",
+      "at": [
+        41.067208,
+        29.043237
+      ],
+      "headingDeg": 170
+    },
+    {
+      "prop": "cat-house",
+      "at": [
+        41.067182,
+        29.043264
+      ],
+      "headingDeg": 170
+    },
+    {
+      "prop": "food-bowls",
+      "at": [
+        41.067173,
+        29.043283
+      ],
+      "headingDeg": 170
+    },
+    {
+      "prop": "chalk-board",
+      "at": [
+        41.067341,
+        29.043427
+      ],
+      "headingDeg": 170
+    },
+    {
+      "prop": "bench-iron",
+      "at": [
+        41.067496,
+        29.043955
+      ],
+      "headingDeg": 170,
+      "row": {
+        "count": 2,
+        "spacing": 4
+      }
+    }
+  ],
+  "people": [
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [
+        41.067094,
+        29.043109
+      ],
+      "headingDeg": 200,
+      "hours": [
+        5,
+        21
+      ]
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [
+        41.067033,
+        29.043156
+      ],
+      "headingDeg": 250,
+      "hours": [
+        6,
+        22
+      ]
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [
+        41.067156,
+        29.043746
+      ],
+      "headingDeg": 120,
+      "hours": [
+        6,
+        22
+      ],
+      "chance": 0.8
+    },
+    {
+      "archetype": "waiter",
+      "activity": "idle",
+      "at": [
+        41.067334,
+        29.043457
+      ],
+      "headingDeg": 170,
+      "hours": [
+        12,
+        24
+      ]
+    },
+    {
+      "archetype": "local-man",
+      "activity": "sit",
+      "at": [
+        41.067114,
+        29.043255
+      ],
+      "headingDeg": 170
+    },
+    {
+      "archetype": "elder-man",
+      "activity": "talk",
+      "at": [
+        41.067156,
+        29.043264
+      ],
+      "headingDeg": 0
+    },
+    {
+      "archetype": "local-woman",
+      "activity": "listen",
+      "at": [
+        41.067168,
+        29.043264
+      ],
+      "headingDeg": 180
+    },
+    {
+      "archetype": "local-woman",
+      "activity": "phone",
+      "at": [
+        41.067508,
+        29.043862
+      ],
+      "headingDeg": 180
+    },
+    {
+      "archetype": "child",
+      "activity": "pet",
+      "at": [
+        41.06719,
+        29.043283
+      ],
+      "headingDeg": 0,
+      "hours": [
+        9,
+        19
+      ]
+    }
+  ],
+  "vehicles": [
+    {
+      "vehicle": "cavallo-296",
+      "at": [
+        41.067292,
+        29.043005
+      ],
+      "headingDeg": 75,
+      "chance": 0.5
+    },
+    {
+      "vehicle": "bavyera-5",
+      "at": [
+        41.067334,
+        29.043202
+      ],
+      "headingDeg": 75,
+      "chance": 0.7
+    },
+    {
+      "vehicle": "kompakt-suv",
+      "at": [
+        41.067494,
+        29.044048
+      ],
+      "headingDeg": 75,
+      "chance": 0.7
+    },
+    {
+      "vehicle": "karera-9",
+      "at": [
+        41.067547,
+        29.044326
+      ],
+      "headingDeg": 75,
+      "chance": 0.6
+    },
+    {
+      "vehicle": "taxi",
+      "at": [
+        41.067596,
+        29.044557
+      ],
+      "headingDeg": 75,
+      "chance": 0.7
+    },
+    {
+      "vehicle": "rowing-boat",
+      "at": [
+        41.0666,
+        29.0442
+      ],
+      "headingDeg": 80,
+      "chance": 0.9
+    }
+  ],
+  "beads": [
+    {
+      "at": [
+        41.067178,
+        29.043278
+      ],
+      "y": 1.0,
+      "hint": {
+        "tr": "Balıkçının en sadık müşterisinin evinin yanında.",
+        "en": "Beside the house of the angler's most loyal customer."
+      }
+    },
+    {
+      "at": [
+        41.06712,
+        29.04668
+      ],
+      "y": 1.0,
+      "hint": {
+        "tr": "Akıntının en sinirli olduğu burunda.",
+        "en": "On the point where the current is at its angriest."
+      }
+    },
+    {
+      "at": [
+        41.068234,
+        29.04348
+      ],
+      "y": 1.0,
+      "hint": {
+        "tr": "Taksiarhis'in avlu kapısında; başmelek göz kulak oluyor.",
+        "en": "At the gate of the Taxiarches church; an archangel keeps watch."
+      }
+    }
+  ],
+  "buildings": {
+    "w498861682": {
+      "floors": 3,
+      "facade": "church",
+      "color": "#d9c49c"
+    }
+  }
+}

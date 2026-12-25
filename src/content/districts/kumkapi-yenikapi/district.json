@@ -1,0 +1,552 @@
+{
+ "id": "kumkapi-yenikapi",
+ "name": {
+  "tr": "Kumkapı ve Yenikapı",
+  "en": "Kumkapı and Yenikapı"
+ },
+ "municipality": "Fatih",
+ "side": "europe",
+ "neighbourhoods": [
+  "Fatih/Aksaray Mahallesi",
+  "Fatih/Katip Kasım Mahallesi",
+  "Fatih/Muhsine Hatun Mahallesi",
+  "Fatih/Nişanca Mahallesi",
+  "Fatih/Şehsuvar Bey Mahallesi"
+ ],
+ "center": [
+  41.0045,
+  28.957
+ ],
+ "about": {
+  "tr": "Akşam olunca meydanda masalar kurulur, klarnet başlar. Arka sokaklarda dünyanın dört yanından gelenlerin bakkalları, kargocuları, berberleri.",
+  "en": "At dusk the tables go up in the square and the clarinet starts. In the back streets are the grocers, cargo offices and barbers of people from all over the world."
+ },
+ "style": {
+  "facades": {
+   "apartment": 6,
+   "rowhouse": 4,
+   "levantine": 2,
+   "informal": 1
+  },
+  "palette": [
+   "#cdb99a",
+   "#b9775c",
+   "#d3c9b8",
+   "#94a1a0",
+   "#c9a15f",
+   "#a3705a",
+   "#e0d5bf",
+   "#7d8f9e"
+  ],
+  "roofs": {
+   "flat": 7,
+   "hipped": 2,
+   "gabled": 1
+  },
+  "floors": {
+   "min": 3,
+   "max": 6,
+   "typical": 4
+  },
+  "shopfronts": 0.8,
+  "streets": "cobble",
+  "wear": 0.66,
+  "greenery": 0.12
+ },
+ "life": {
+  "pedestrians": 1.8,
+  "traffic": 0.6,
+  "parkedCars": 0.9,
+  "people": {
+   "local-man": 4,
+   "local-woman": 3,
+   "shopkeeper": 2,
+   "worker": 2,
+   "child": 1,
+   "waiter": 1,
+   "fishmonger": 1
+  },
+  "vehicles": {
+   "taxi": 3,
+   "panel-van": 3,
+   "triporter": 1,
+   "egeli-sedan": 2,
+   "minibus-blue": 1
+  },
+  "animals": {
+   "cats": 35,
+   "dogs": 9,
+   "gulls": 35,
+   "pigeons": 20
+  }
+ },
+ "landmarks": [
+  {
+   "id": "kumkapi-meydani",
+   "name": {
+    "tr": "Kumkapı Meydanı",
+    "en": "Kumkapı Square"
+   },
+   "kind": "square",
+   "file": "landmarks/kumkapi-meydani",
+   "at": [
+    41.004318,
+    28.964704
+   ],
+   "headingDeg": 0,
+   "height": 5.6,
+   "radius": 16,
+   "about": {
+    "tr": "Balıkçı meyhanelerinin meydanı: ortada çeşme, etrafında beyaz örtülü masalar. Fasıl ekibi masadan masaya dolaşır, hesabı sonra düşünürsünüz.",
+    "en": "The square of the fish taverns: a fountain in the middle, white tablecloths around it. The musicians go from table to table; think about the bill later."
+   },
+   "clear": {
+    "circle": {
+     "at": [
+      41.004318,
+      28.964704
+     ],
+     "radius": 10
+    },
+    "what": [
+     "props",
+     "trees"
+    ]
+   }
+  },
+  {
+   "id": "balikci-barinagi",
+   "name": {
+    "tr": "Kumkapı Balıkçı Barınağı",
+    "en": "Kumkapı Fishing Harbour"
+   },
+   "kind": "monument",
+   "file": "landmarks/balikci-barinagi",
+   "at": [
+    41.002,
+    28.962195
+   ],
+   "headingDeg": 0,
+   "height": 10.8,
+   "radius": 62,
+   "about": {
+    "tr": "Gırgır tekneleri gece denizden döner, sabaha karşı kasalar rıhtıma dizilir. Balık hali yıllarca buradaydı.",
+    "en": "The seiners come in at night and by dawn the crates line the quay. The city's fish market stood here for years."
+   },
+   "y": 0
+  },
+  {
+   "id": "ermeni-patriklik-kilisesi",
+   "name": {
+    "tr": "Surp Asdvadzadzin Patriklik Kilisesi",
+    "en": "Armenian Patriarchal Church"
+   },
+   "kind": "church",
+   "file": "landmarks/ermeni-patriklik-kilisesi",
+   "at": [
+    41.004438,
+    28.961491
+   ],
+   "headingDeg": 297.5,
+   "height": 21.5,
+   "radius": 27,
+   "about": {
+    "tr": "İstanbul Ermeni Patrikliği'nin ana kilisesi, patrikhane hemen karşısında. Pazar ayininde korosu sokaktan duyulur.",
+    "en": "The mother church of the Armenian Patriarchate of Istanbul, which stands just across the lane. On Sundays the choir carries into the street."
+   },
+   "clear": {
+    "osm": [
+     "w329096215"
+    ]
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "kumkapi-meyhanesi",
+   "name": {
+    "tr": "Klarnetli Meyhane",
+    "en": "The Clarinet Tavern"
+   },
+   "type": "food",
+   "at": [
+    41.00447,
+    28.96458
+   ],
+   "shop": "meyhane",
+   "headingDeg": 150
+  },
+  {
+   "id": "kumkapi-balikcisi",
+   "name": {
+    "tr": "İskele Balık",
+    "en": "Pier Fish House"
+   },
+   "type": "food",
+   "at": [
+    41.00425,
+    28.96492
+   ],
+   "shop": "fish-restaurant",
+   "headingDeg": 270
+  },
+  {
+   "id": "hal-balikcisi",
+   "name": {
+    "tr": "Rıhtım Balıkçısı",
+    "en": "Quayside Fishmonger"
+   },
+   "type": "shop",
+   "at": [
+    41.00236,
+    28.96312
+   ],
+   "shop": "fishmonger",
+   "headingDeg": 180
+  },
+  {
+   "id": "yenikapi-iskelesi",
+   "name": {
+    "tr": "Yenikapı İDO İskelesi",
+    "en": "Yenikapı Ferry Terminal"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.00152,
+    28.95622
+   ],
+   "headingDeg": 180
+  },
+  {
+   "id": "yenikapi-miting",
+   "name": {
+    "tr": "Yenikapı Miting Alanı",
+    "en": "Yenikapı Rally Ground"
+   },
+   "type": "viewpoint",
+   "at": [
+    40.9996,
+    28.9518
+   ],
+   "headingDeg": 180
+  },
+  {
+   "id": "yenikapi-aktarma",
+   "name": {
+    "tr": "Yenikapı Aktarma Merkezi",
+    "en": "Yenikapı Transfer Hub"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.0054,
+    28.9512
+   ],
+   "headingDeg": 180
+  }
+ ],
+ "props": [
+  {
+   "prop": "stall-fish",
+   "at": [
+    41.00234,
+    28.9631
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "fish-box",
+   "at": [
+    41.00242,
+    28.96308
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 6,
+    "spacing": 1.1
+   }
+  },
+  {
+   "prop": "crate-stack",
+   "at": [
+    41.00234,
+    28.9626
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 4,
+    "spacing": 1.6
+   }
+  },
+  {
+   "prop": "fish-tray",
+   "at": [
+    41.00229,
+    28.96312
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 3,
+    "spacing": 1.4
+   }
+  },
+  {
+   "prop": "menu-stand",
+   "at": [
+    41.00427,
+    28.96478
+   ],
+   "headingDeg": 150
+  },
+  {
+   "prop": "menu-stand",
+   "at": [
+    41.00438,
+    28.96465
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "table-cloth",
+   "at": [
+    41.00425,
+    28.9648
+   ],
+   "headingDeg": 150,
+   "row": {
+    "count": 3,
+    "spacing": 2.4
+   }
+  },
+  {
+   "prop": "fish-sandwich-stall",
+   "at": [
+    41.00228,
+    28.96335
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "chestnut-cart",
+   "at": [
+    41.00426,
+    28.96463
+   ],
+   "headingDeg": 60
+  },
+  {
+   "prop": "bench-shore",
+   "at": [
+    41.00154,
+    28.9563
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 3,
+    "spacing": 4
+   }
+  }
+ ],
+ "people": [
+  {
+   "archetype": "musician",
+   "activity": "play-saz",
+   "at": [
+    41.00435,
+    28.96474
+   ],
+   "headingDeg": 225,
+   "hours": [
+    18,
+    24
+   ]
+  },
+  {
+   "archetype": "musician",
+   "activity": "clap",
+   "at": [
+    41.00437,
+    28.96476
+   ],
+   "headingDeg": 225,
+   "hours": [
+    18,
+    24
+   ]
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "dance",
+   "at": [
+    41.00433,
+    28.96468
+   ],
+   "headingDeg": 45,
+   "hours": [
+    20,
+    24
+   ],
+   "chance": 0.7
+  },
+  {
+   "archetype": "waiter",
+   "activity": "idle",
+   "at": [
+    41.00429,
+    28.96476
+   ],
+   "headingDeg": 150,
+   "hours": [
+    11,
+    24
+   ]
+  },
+  {
+   "archetype": "fishmonger",
+   "activity": "sell",
+   "at": [
+    41.00236,
+    28.96313
+   ],
+   "headingDeg": 180,
+   "hours": [
+    6,
+    19
+   ]
+  },
+  {
+   "archetype": "fisherman",
+   "activity": "sit",
+   "at": [
+    41.00205,
+    28.962195
+   ],
+   "headingDeg": 180,
+   "hours": [
+    6,
+    19
+   ]
+  },
+  {
+   "archetype": "fisherman",
+   "activity": "lean",
+   "at": [
+    41.0019,
+    28.962195
+   ],
+   "headingDeg": 180,
+   "hours": [
+    5,
+    12
+   ]
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "talk",
+   "at": [
+    41.00446,
+    28.96464
+   ],
+   "headingDeg": 200,
+   "hours": [
+    10,
+    22
+   ]
+  },
+  {
+   "archetype": "worker",
+   "activity": "phone",
+   "at": [
+    41.0054,
+    28.9513
+   ],
+   "headingDeg": 180,
+   "hours": [
+    7,
+    20
+   ]
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "triporter",
+   "at": [
+    41.00246,
+    28.96325
+   ],
+   "headingDeg": 90
+  },
+  {
+   "vehicle": "panel-van",
+   "at": [
+    41.00238,
+    28.9632
+   ],
+   "headingDeg": 270,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "fishing-boat",
+   "at": [
+    41.00185,
+    28.96165
+   ],
+   "headingDeg": 0,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "coast-guard",
+   "at": [
+    41.00108,
+    28.9573
+   ],
+   "headingDeg": 90
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.0043,
+    28.96468
+   ],
+   "y": 0.8,
+   "hint": {
+    "tr": "Çeşmenin dibine bakın, fasıl başlamadan.",
+    "en": "Look at the foot of the fountain before the music starts."
+   }
+  },
+  {
+   "at": [
+    41.00233,
+    28.96262
+   ],
+   "y": 1.4,
+   "hint": {
+    "tr": "Kasaların arkasında; balık kokusuna aldırma.",
+    "en": "Behind the crates; never mind the smell."
+   }
+  },
+  {
+   "at": [
+    40.9996,
+    28.9518
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Koca alanın ortasında küçücük bir şey.",
+    "en": "One tiny thing in the middle of a huge ground."
+   }
+  }
+ ],
+ "buildings": {
+  "r7548404": {
+   "floors": 2,
+   "facade": "civic",
+   "roof": "flat",
+   "color": "#c9d2d6"
+  }
+ }
+}
