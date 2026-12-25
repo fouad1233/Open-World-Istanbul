@@ -60,7 +60,9 @@ function helpers() {
     /** A few drawn frames in which almost no time passes. */
     async draw(frames) {
       draw?.();
-      for (let i = 0; i < frames; i++) {
+      // A thing whose shader is still being built is missing from the picture: up to 60 more frames for it.
+      const render = window.owi.services.get('render');
+      for (let i = 0; i < frames || (i < frames + 60 && render.compiling > 0); i++) {
         await new Promise((r) => requestAnimationFrame(r));
         window.owi.step(1 / 240);
       }
