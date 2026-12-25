@@ -13,6 +13,7 @@ interface Insides {
     getForRenderCacheKey?(object: RenderObject): unknown;
   };
   _objects?: { get(object: unknown, material: unknown, scene: unknown, camera: unknown, lights: unknown, context: unknown, clipping: unknown, pass?: string): RenderObject };
+  _bindings?: { get(object: RenderObject): { initialized?: boolean }; delete(object: RenderObject): unknown; deleteForRender(object: RenderObject): void };
   _currentRenderContext: unknown;
   _renderObjectDirect?: Draw;
   _handleObjectFunction?: Draw;
@@ -40,9 +41,9 @@ export class ShaderGate {
   #left = 0;
 
   constructor(renderer: WebGPURenderer) {
-    const inside = renderer as unknown as Insides, { _pipelines: pipelines, _nodes: nodes, _objects: objects } = inside;
+    const inside = renderer as unknown as Insides, { _pipelines: pipelines, _nodes: nodes, _objects: objects, _bindings: bindings } = inside;
     const draw = inside._renderObjectDirect;
-    if (!pipelines || !nodes?.nodeBuilderCache || !nodes.getForRenderCacheKey || !objects || !draw || inside._handleObjectFunction !== draw) return;
+    if (!bindings || !pipelines || !nodes?.nodeBuilderCache || !nodes.getForRenderCacheKey || !objects || !draw || inside._handleObjectFunction !== draw) return;
 
     const find = pipelines.getForRender, started: Promise<unknown>[] = [];
     pipelines.getForRender = (object, promises = null) => {
@@ -77,6 +78,14 @@ export class ShaderGate {
       draw.call(renderer, object, material, scene, camera, lights, group, clipping, pass);
     };
     inside._renderObjectDirect = inside._handleObjectFunction = gated;
+
+    // The renderer counts who uses the buffers that all things of a picture share. Whatever leaves without ever having been drawn was not
+    // counted, but its departure is: soon the count is zero, the buffers are destroyed and the picture stays black for good.
+    const forget = bindings.deleteForRender;
+    bindings.deleteForRender = (object) => {
+      if (bindings.get(object).initialized) forget.call(bindings, object);
+      else bindings.delete(object);
+    };
   }
 
   /** Pipelines the card works on right now. */
