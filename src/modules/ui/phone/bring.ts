@@ -113,11 +113,11 @@ export class Bring {
 
   /** `here` = it stands at the kerb, `lost` = it does not exist any more. */
   update(dt: number): 'coming' | 'here' | 'lost' {
-    const { vehicle: v, handle, kerb } = this;
+    const { vehicle: v, handle } = this;
     this.#time += dt;
     if (!v.alive || !this.#ctx.services.tryGet('vehicles')?.all.has(v)) return 'lost';
-    const left = Math.hypot(v.position.x - kerb[0], v.position.z - kerb[2]);
-    if (Math.abs(v.speed) < 0.8 && (handle.state === 'arrived' || left < 14 || this.distance < 11)) return 'here';
+    // Only the driver knows that he is there: at a red light beside the player he stands as well, and then drives on.
+    if (handle.state === 'arrived' && Math.abs(v.speed) < 0.8) return 'here';
     if (handle.state === 'stuck' || this.#time > PATIENCE * (this.#helped + 1)) this.#help();
     return 'coming';
   }

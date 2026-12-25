@@ -153,7 +153,6 @@ export class Cab {
     const v = this.vehicle!, { services, events } = this.#ctx, seat = this.#seat(v), { x, y, z } = v.position;
     this.#waited = 0;
     this.#horn = 0.35;
-    v.indicators = 'hazard';
     this.#set('waiting');
     events.emit('ui:toast', { text: text('Taksin geldi, seni bekliyor.', 'Your taxi is here.'), icon: 'car' });
     // The taxi stands still while it waits, so the place may be a copy.
@@ -264,6 +263,8 @@ export class Cab {
       }
     } else if (this.#state === 'waiting') {
       this.#waited += dt;
+      // The traffic switches the lights of its cars off again.
+      b.vehicle.indicators = 'hazard';
       if (b.vehicle.driver === null || !b.vehicle.alive) return this.#end();
       if (this.#waited > WAITS) {
         this.#ctx.events.emit('ui:toast', { text: text('Taksici beklemekten sıkıldı, gitti.', 'The driver got tired of waiting and left.'), icon: 'car' });

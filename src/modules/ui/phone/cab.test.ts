@@ -63,6 +63,22 @@ it('call, get in at the back, ride, pay', async () => {
   expect(t.player.mode).toBe('foot');
 });
 
+it('is not here yet while it only stands at a light beside the player; once here it stays and blinks', async () => {
+  const t = town();
+  await t.cab.call();
+  t.car.position.x = 5;
+  t.car.speed = 0;
+  t.cab.update(0.1);
+  expect(t.cab.state).toBe('coming');
+  expect(t.items).toHaveLength(0);
+  t.run(5);
+  expect(t.cab.state).toBe('waiting');
+  expect(Math.hypot(t.items[0]!.position.x - t.car.position.x, t.items[0]!.position.z - t.car.position.z)).toBeLessThan(0.1);
+  t.car.indicators = 'off';
+  t.run(0.2);
+  expect(t.car.indicators).toBe('hazard');
+});
+
 it('skipping costs the whole way and moves the clock', async () => {
   const t = town();
   await t.cab.call();
