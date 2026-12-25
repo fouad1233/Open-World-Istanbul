@@ -133,8 +133,9 @@ describe('ModelSystem', () => {
     expect(meshesOf(b.root)[0]!.geometry).toBe(geometry);
     geometry.addEventListener('dispose', freed);
     a.setPaint('#00ff00');
-    expect(meshesOf(a.root)[0]!.userData.paint[0].g).toBeCloseTo(1);
-    expect(meshesOf(b.root)[0]!.userData.paint[0].g).toBeLessThan(0.1);
+    // The other one stays white, so its own colours show.
+    expect(meshesOf(a.root)[0]!.userData.paint[0].getHexString()).toBe('00ff00');
+    expect(meshesOf(b.root)[0]!.userData.paint[0].getHexString()).toBe('ffffff');
     const parent = new Group().add(a.root, b.root), forgotten = vi.fn();
     meshesOf(a.root).forEach((m) => m.addEventListener('dispose', forgotten));
     a.dispose();
