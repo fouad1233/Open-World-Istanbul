@@ -175,7 +175,8 @@ function dashboard(b: ModelBuilderApi, p: Panels, plan: CabinPlan, look: CabinLo
   // Doors with a drawn-in waist are narrower than the car.
   const half = Math.min(car.shape.width / 2 - 0.13, ...[0.02, 0.15, 0.35].map((d) => car.sideAt(zBack, yTop - d) - 0.075));
   // The lower edge leaves room for the knees of people who sit on the floor of a low car.
-  const low = Math.max(yTop - 0.42, first.y + 0.17);
+  // In a high off-roader they have it anyway, and the edge stays below the vents.
+  const low = Math.min(yTop - 0.22, Math.max(yTop - 0.42, first.y + 0.17));
   const n = 6, cols: Vec3[][] = [];
   for (let i = 0; i <= n; i++) {
     const x = (half * i) / n;
