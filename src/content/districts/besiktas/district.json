@@ -100,6 +100,19 @@
    "about": {
     "tr": "Çarşının buluşma noktası: \"Kartalın orada\" deyince herkes bilir. Maç günleri kaidesinin dibi atkıyla, meşaleyle dolar.",
     "en": "The meeting point of the market: \"by the eagle\" needs no explanation."
+   },
+   "clear": {
+    "circle": {
+     "at": [
+      41.04355,
+      29.0042
+     ],
+     "radius": 13
+    },
+    "what": [
+     "trees",
+     "surfaces"
+    ]
    }
   },
   {
@@ -149,6 +162,19 @@
    "about": {
     "tr": "Barbaros Hayreddin Paşa iki levendiyle denize bakıyor. Donanma sefere çıkmadan önce burada selam dururmuş.",
     "en": "Admiral Barbaros and two sailors looking out to sea."
+   },
+   "clear": {
+    "circle": {
+     "at": [
+      41.04158,
+      29.00636
+     ],
+     "radius": 16
+    },
+    "what": [
+     "trees",
+     "surfaces"
+    ]
    }
   },
   {

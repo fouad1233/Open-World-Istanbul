@@ -18,11 +18,11 @@ function hall(b: ModelBuilderApi, w: number, d: number, h: number, domes: number
   b.mat('lead').box(w - 0.6, 0.3, d - 0.6, { y: h - 0.05 });
   b.mat('limestone', '#cbbb9c').box(w + 0.6, 0.35, d + 0.6, { y: h - 0.4 });
   for (let i = 0; i < domes; i++) {
-    const x = -w / 2 + bay * (i + 0.5), r = Math.min(bay, d) * 0.4;
+    const x = -w / 2 + bay * (i + 0.5), r = Math.min(bay, d) * 0.49;
     b.at(x, h + 0.2, 0, () => {
-      b.mat('brick', '#a9705a').cylinder(r * 1.08, 1.4, { segments: 8 });
-      b.at(0, 1.4, 0, () => leadDome(b, { r, rise: r * 0.7 }));
-      b.at(0, 1.4 + r * 0.66, 0, () => {
+      b.mat('brick', '#a9705a').cylinder(r * 1.05, 2.4, { segments: 8 });
+      b.at(0, 2.4, 0, () => leadDome(b, { r, rise: r * 0.8 }));
+      b.at(0, 2.4 + r * 0.76, 0, () => {
         b.mat('limestone', '#cbbb9c').cylinder(0.9, 1.8, { segments: 8 });
         b.mat('lead').cone(1.15, 1.1, { y: 1.8, segments: 8 });
         b.at(0, 2.8, 0, () => alem(b, 0.8));
