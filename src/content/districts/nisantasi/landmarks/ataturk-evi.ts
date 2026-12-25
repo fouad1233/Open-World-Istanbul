@@ -33,6 +33,7 @@ export default {
     b.mat('limestone-pale').box(3.4, 0.2, 1.1, { y: 4.4, z: -D / 2 - 0.55 });
     b.balustrade([[-1.7, -D / 2], [-1.7, -D / 2 - 1.05], [1.7, -D / 2 - 1.05], [1.7, -D / 2]].map(([x, z]) => [x!, 4.6, z!] as [number, number, number]), { style: 'bars' });
     b.mat('paint', '#d3161c').box(1.6, 1.05, 0.05, { y: 5.7, z: -D / 2 - 1.1 });
+    b.mat('paint', '#ffffff').torus(0.22, 0.05, { x: -0.2, y: 6.2, z: -D / 2 - 1.14 });
     b.sign('ATATÜRK MÜZESİ', 3.4, 0.45, { y: 3.55, z: -D / 2 - 0.08, background: '#6e1f1a', color: '#f4e6c0' });
     b.light([0, 3.5, -D / 2 - 1.5], { color: '#ffd9a0', intensity: 60, range: 10, when: 'night' });
     b.anchor('door.main', [0, 0, -D / 2 - 1.6]).anchor('photo.1', [0, 0, -D / 2 - 14], Math.PI);

@@ -41,6 +41,7 @@ export default {
     for (const x of [-14, 14]) b.mat('metal-painted', '#8b9097').box(0.45, 0.6, 9.5, { x, y: 11.4, z: -14.25 });
     b.mat('paint', '#1b1b22').box(30, 0.3, 11, { y: 12, z: -14.25 });
     b.at({ y: 6.2, z: -18.7, ry: Math.PI }, () => b.sign('HARBİYE AÇIKHAVA', 18, 2.2, { background: '#3b1650', color: '#ffd27a', glow: 1 }));
+    b.sign('HARBİYE AÇIKHAVA', 14, 1.8, { y: 4, z: -19.24, background: '#3b1650', color: '#ffd27a', glow: 1 });
     for (let i = 0; i < 8; i++) b.mat('iron-black').box(0.5, 0.6, 0.6, { x: -10.5 + i * 3, y: 10.8, z: -9.5 });
     for (const x of [-16.5, 16.5]) b.mat('iron-black').box(2, 6.3, 1.6, { x, z: -10 });
     for (const [x, c] of [[-9, '#ff6ab0'], [0, '#ffd9a0'], [9, '#6ab8ff']] as const) b.light([x, 10, -10], { color: c, intensity: 220, range: 22, when: 'night' });

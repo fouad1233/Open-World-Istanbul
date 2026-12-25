@@ -13,13 +13,13 @@ export default {
       stone: 'marble',
     }));
     // The portico everybody photographs: four tall columns and a pediment.
-    const z = -12.2;
+    const z = -16;
     b.mat('marble').box(12, 0.5, 3.4, { z: z + 0.5 }).collideBox(12, 0.5, 3.4, { z: z + 0.5 });
-    for (const x of [-4.6, -1.6, 1.6, 4.6]) {
-      b.mat('marble').cylinder(0.46, 6.2, { top: 0.38, segments: 14, x, y: 0.5, z: z - 0.4 }).box(1, 0.35, 1, { x, y: 6.7, z: z - 0.4 });
+    for (const x of [-5, -1.9, 1.9, 5]) {
+      b.mat('limestone', '#d8c8a6').cylinder(0.55, 6.2, { top: 0.45, segments: 14, x, y: 0.5, z: z - 0.4 }).box(1, 0.35, 1, { x, y: 6.7, z: z - 0.4 });
       b.collideCylinder(0.45, 6.2, { x, z: z - 0.4 });
     }
-    b.mat('marble').box(11.4, 1.1, 3, { y: 7.05, z: z + 0.5 });
+    b.mat('limestone', '#d8c8a6').box(11.4, 1.1, 3, { y: 7.05, z: z + 0.5 });
     b.at({ y: 8.15, z: z - 0.6, rx: Math.PI / 2 }, () => b.extrude([[-5.7, 0], [5.7, 0], [0, -2.1]], 0.7));
     b.sign('TEŞVİKİYE CAMİİ', 6.6, 0.65, { y: 7.25, z: z - 1.05, background: '#2f5b46', color: '#f1dc9a' });
     b.light([0, 5, z - 3], { color: '#ffd9a0', intensity: 110, range: 16, when: 'night' });
