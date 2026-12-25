@@ -9,6 +9,7 @@ flowchart LR
   G[ground-under.ts<br/>terrain, 4 m lattice] --> B
   K --> B[bake.ts<br/>room for a body? reachable on foot?<br/>benches out, ledges closed]
   B --> R[(FloorRaster<br/>cm, 8 m squares)] --> F[floors.ts<br/>height, blocked]
+  B --> S[seats.ts<br/>steps to sit on] --> SP[(spots)]
   B --> P[(FootPatch<br/>1 byte per m²)] --> N[npcs: ways]
 ```
 
@@ -18,6 +19,7 @@ flowchart LR
 | And the rest? | wall: columns, closed buildings, roofs, benches, and the lower side of a ledge |
 | Two floors above each other | the lowest one that is reached: below an arch people walk through it |
 | Stairs | the raster holds the steps, `height` answers with a ramp between them; edges stay sharp |
+| Sitting | wide stairs without `sit` anchors of their own get up to 40 seats, 1.6 m apart, looking down |
 | The player | walks on the physics; same shapes, so the difference is at most one riser |
 | Price | 150 landmarks: 6.6 MB if all were loaded (they are not), worker 40 ms each on average, 2 s for the bridges; a question about 0.1 µs |
 

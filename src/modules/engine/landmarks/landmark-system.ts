@@ -1,10 +1,11 @@
-import type { JobMap, Lod, QualityLevel, TileKey, TileLevel, TileView, WorldService } from '@contracts';
+import type { JobMap, Lod, QualityLevel, TileKey, TileLevel, TileView, Unsubscribe, WorldService } from '@contracts';
 import type { Silhouette } from '@contracts/ext/landmarks.ts';
 import type { Site } from './catalogue.ts';
 import { apparentSize, chooseSkyline, DETAIL, HORIZON, levelFor, SKYLINE_BUDGET, VISIBLE } from './levels.ts';
 import type { Floors } from './floor/floors.ts';
 import { groundUnder } from './floor/ground-under.ts';
 import { Skyline, type SkylineShape } from './scene/skyline.ts';
+import { stepsOf } from './scene/spots.ts';
 import { Stand, type Rest, type StandDeps } from './scene/stand.ts';
 
 /** Metres from the edge at which collision starts even when the tile of the middle is not near yet, and where it ends. */
@@ -27,6 +28,8 @@ interface Landmark {
   loading: { lod: 0 | 1; stop: AbortController; done: Promise<void> } | null;
   /** What the floor was made from; `null` while there is none. */
   floor: { from: string; stop: AbortController; done: Promise<void> } | null;
+  /** Takes the seats on the stairs back. */
+  seats: Unsubscribe | null;
   /** Levels that threw; they are not tried again. */
   readonly broken: Set<Lod>;
   /** Metres from the viewer to the edge. */
@@ -55,7 +58,7 @@ export class LandmarkSystem {
     this.#world = world;
     this.#floors = floors;
     this.level = deps.render.quality.level;
-    this.#all = sites.map((site) => ({ site, far: null, stand: null, loading: null, floor: null, broken: new Set<Lod>(), distance: Infinity }));
+    this.#all = sites.map((site) => ({ site, far: null, stand: null, loading: null, floor: null, seats: null, broken: new Set<Lod>(), distance: Infinity }));
     const put = (map: Map<TileKey, Landmark[]>, key: TileKey, l: Landmark): void => void (map.get(key)?.push(l) ?? map.set(key, [l]));
     for (const l of this.#all) {
       put(this.#byHome, l.site.tile, l);
@@ -104,6 +107,8 @@ export class LandmarkSystem {
     for (const l of this.#all) {
       l.loading?.stop.abort();
       l.floor?.stop.abort();
+      l.floor = null;
+      l.seats?.();
       l.stand?.dispose();
       l.stand = null;
     }
@@ -186,12 +191,19 @@ export class LandmarkSystem {
     const stop = new AbortController(), position: [number, number, number] = [site.x, stand.y, site.z];
     const work = async (): Promise<void> => {
       const { jobs } = this.#deps, ground = await groundUnder(bounds, position, site.yaw, (x, z) => this.#world.groundHeight(x, z), () => jobs.main(() => {}, { priority: 80 }));
-      if (stop.signal.aborted) return;
+      if (stop.signal.aborted) return l.floor?.done;
       const raster = await jobs.run('landmarks/floor', { colliders, position, yaw: site.yaw, ground }, { priority: 90, signal: stop.signal });
-      if (!stop.signal.aborted) this.#floors.set(site.id, raster);
+      // Overtaken by a newer one: who waits for a floor waits for that.
+      if (stop.signal.aborted) return l.floor?.done;
+      this.#floors.set(site.id, raster);
+      l.seats?.();
+      // Where the builder has thought of seats they are enough.
+      const steps = raster && !stand.rest.anchors.some((a) => a.name.startsWith('sit')) ? stepsOf(raster.seats, site.id) : [];
+      l.seats = steps.length ? (this.#deps.spots()?.add(steps) ?? null) : null;
     };
     l.floor = { from, stop, done: work().catch((error: unknown) => {
-      if (!stop.signal.aborted) this.#deps.ctx.log('landmarks').error(`${site.name}: no floor for people:`, error);
+      if (stop.signal.aborted) return l.floor?.done;
+      this.#deps.ctx.log('landmarks').error(`${site.name}: no floor for people:`, error);
     }) };
     return l.floor.done;
   }
@@ -200,6 +212,8 @@ export class LandmarkSystem {
     if (!l.floor) return;
     l.floor.stop.abort();
     l.floor = null;
+    l.seats?.();
+    l.seats = null;
     this.#floors.set(l.site.id, null);
   }
 

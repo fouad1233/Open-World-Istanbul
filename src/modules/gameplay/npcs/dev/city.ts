@@ -1,4 +1,5 @@
 /** The real map without a picture: world, roads, entities and people run in Node. Used by tests and by `simulate.test.ts`. */
+import { Object3D, Scene } from 'three/webgpu';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { CharacterArchetype, CharacterHandle, CharacterLook, CharacterService, GameModule, JobService, ModuleManifest, Point3 } from '@contracts';
@@ -7,7 +8,7 @@ import { Kernel, SeededRng, type ModuleSource } from '@core';
 
 const manifests = import.meta.glob<ModuleManifest>('/src/modules/*/*/manifest.json', { eager: true, import: 'default' });
 const code = import.meta.glob<{ default: GameModule }>('/src/modules/*/*/index.ts');
-const jobFiles = import.meta.glob<{ default: (input: never) => unknown }>('/src/modules/*/{world,roads,seating,npcs}/jobs/*.ts');
+const jobFiles = import.meta.glob<{ default: (input: never) => unknown }>('/src/modules/*/{world,roads,seating,npcs,landmarks}/jobs/*.ts');
 const people = import.meta.glob<CharacterArchetype>('/src/content/characters/*/index.ts', { eager: true, import: 'default' });
 const MAP = join(process.cwd(), 'public/worlds/istanbul');
 
@@ -90,10 +91,13 @@ export async function openCity(lat: number, lon: number, modules: readonly strin
   };
   // The police and others look at the clothes of the player from the first frame on.
   player.character = characters.create(characters.randomLook('local-man', 3));
+  // Landmarks bring their floors only where they are shown.
+  const model = (): object => ({ root: new Object3D(), dispose() {} }), camera = new Object3D();
+  const stage = modules.includes('landmarks') ? { render: { scene: new Scene(), camera, quality: { level: 'low', nearRadius: 220, midRadius: 500, farRadius: 1000 } }, models: { instanced: model, instantiate: model } } : null;
   const stub: ModuleSource = {
-    manifest: { id: 'stub', layer: 'engine', title: { tr: 'Sahne', en: 'Stage' }, summary: 'Stands in for everything with a picture.', provides: ['jobs', 'environment', 'player', 'characters'] },
+    manifest: { id: 'stub', layer: 'engine', title: { tr: 'Sahne', en: 'Stage' }, summary: 'Stands in for everything with a picture.', provides: ['jobs', 'environment', 'player', 'characters', ...(stage ? (['render', 'models'] as const) : [])] },
     load: () => Promise.resolve({ default: { init(ctx) {
-      const stubs = { jobs: jobs(), environment: { ...sky, sunDirection: zero, wind: zero, setTime() {}, setWeather() {}, timeScale: 1, snow: 0 }, player, characters };
+      const stubs = { jobs: jobs(), environment: { ...sky, sunDirection: zero, wind: zero, setTime() {}, setWeather() {}, timeScale: 1, snow: 0 }, player, characters, ...stage };
       for (const [name, service] of Object.entries(stubs)) ctx.services.provide(name as 'jobs', service as never);
     } } }),
   };
@@ -109,6 +113,7 @@ export async function openCity(lat: number, lon: number, modules: readonly strin
     kernel, sky, player, puppets,
     step(dt = 1 / 30) {
       Object.assign(environment, sky);
+      camera.position.copy(player.position);
       kernel.step(dt);
     },
     async go(la, lo) {

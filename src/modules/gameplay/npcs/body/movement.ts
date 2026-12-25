@@ -192,7 +192,9 @@ function drive(p: Person, s: Street, dt: number, wx: number, wz: number, pace: n
   v.z += (tz - v.z) * k;
   if (tx === 0 && tz === 0 && Math.hypot(v.x, v.z) < 0.08) v.x = v.z = 0;
   // Height: meet the ground of the next step when the feet get there.
-  const g = s.ground(o.x + v.x * dt, o.z + v.z * dt, o.y + 1.2);
+  const nx = o.x + v.x * dt, nz = o.z + v.z * dt, there = s.map.free(nx, nz) ? s.ground(nx, nz, o.y + 1.2) : Infinity;
+  // Behind a wall or a ledge the ground belongs to somebody else.
+  const g = Math.abs(there - o.y) < 1 ? there : s.ground(o.x, o.z, o.y + 1.2);
   if (Math.abs(g - o.y) > 1.5 || (!v.x && !v.z)) {
     o.y = g;
     v.y = 0;

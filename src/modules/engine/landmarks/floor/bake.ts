@@ -1,6 +1,7 @@
 import type { ColliderShape } from '@contracts';
 import type { FloorRaster, FootPatch, GroundPatch } from '@contracts/ext/landmarks.ts';
 import { Columns } from './columns.ts';
+import { seatsOn } from './seats.ts';
 import { BLOCK, CELL, LATTICE, TERRAIN, WALL } from './sizes.ts';
 
 /** Metres from one cell to the next that a foot takes: two steep steps. */
@@ -26,7 +27,9 @@ export function bakeFloor(shapes: readonly ColliderShape[], position: readonly [
   const terrain = terrainOf(ground, columns, rows), { heights, touched } = reach(hits, terrain);
   dropRidges(heights, columns, rows);
   guardLedges(heights, columns, rows);
-  return pack(heights, terrain, touched, ground, position[1], columns, rows);
+  const cell = (x: number, z: number): number => Math.floor((z - ground.z) / CELL) * columns + Math.floor((x - ground.x) / CELL);
+  const seats = seatsOn((x, z) => heights[cell(x, z)]!, (x, z) => terrain[cell(x, z)]!, ground.x, ground.z, columns, rows, yaw);
+  return { ...pack(heights, terrain, touched, ground, position[1], columns, rows), seats };
 }
 
 function terrainOf(g: GroundPatch, columns: number, rows: number): Float32Array {
@@ -100,14 +103,16 @@ function dropRidges(h: Float32Array, columns: number, rows: number): void {
 function guardLedges(h: Float32Array, columns: number, rows: number): void {
   const was = h.slice();
   for (let i = 0; i < was.length; i++) {
-    const x = i % columns, y = was[i]! + CLIMB;
-    if ((x > 0 && higher(was[i - 1]!, y)) || (x < columns - 1 && higher(was[i + 1]!, y)) || (i >= columns && higher(was[i - columns]!, y)) || (i < columns * (rows - 1) && higher(was[i + columns]!, y))) h[i] = Infinity;
+    const x = i % columns, z = Math.floor(i / columns);
+    // Corners count too, or people slip through between two walls that only touch.
+    for (let v = Math.max(0, z - 1); v <= Math.min(rows - 1, z + 1); v++) for (let u = Math.max(0, x - 1); u <= Math.min(columns - 1, x + 1); u++) {
+      const y = was[v * columns + u]!;
+      if (y !== Infinity && y > was[i]! + (u === x || v === z ? CLIMB : 2 * CLIMB)) h[i] = Infinity;
+    }
   }
 }
 
-const higher = (a: number, y: number): boolean => a > y && a !== Infinity;
-
-function pack(h: Float32Array, terrain: Float32Array, touched: Uint8Array, ground: GroundPatch, y: number, columns: number, rows: number): FloorRaster {
+function pack(h: Float32Array, terrain: Float32Array, touched: Uint8Array, ground: GroundPatch, y: number, columns: number, rows: number): Omit<FloorRaster, 'seats'> {
   const bc = columns / BLOCK, br = rows / BLOCK, start = new Int32Array(bc * br).fill(-1), data: number[] = [], value = (i: number): number => {
     if (h[i] === Infinity) return WALL;
     return h[i]! <= terrain[i]! + 0.03 ? TERRAIN : Math.max(-32000, Math.min(32000, Math.round((h[i]! - y) * 100)));

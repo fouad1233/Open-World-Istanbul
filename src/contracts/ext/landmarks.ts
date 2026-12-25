@@ -53,6 +53,8 @@ export interface FloorRaster {
   /** Centimetres above `y`; -32768 = terrain, 32767 = wall. */
   data: Int16Array;
   foot: FootPatch;
+  /** Steps to sit on: x, y, z of the seat and the yaw down the stairs. */
+  seats: Float32Array;
 }
 
 /** The ground that landmarks bring: stairs, plinths, courts, terraces. A few array reads per question, never a ray. */

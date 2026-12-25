@@ -64,6 +64,14 @@ describe('floor of a landmark', () => {
     expect(raster.start.some((s) => s < 0)).toBe(true);
   });
 
+  it('offers seats on wide stairs, looking down', async () => {
+    const { seats } = (await floorsOf(plinth, 0.6)).raster;
+    expect(seats.length).toBeGreaterThanOrEqual(4);
+    // The stairs lead down to the south of the model: yaw π from its front.
+    for (let i = 0; i < seats.length; i += 4) expect(Math.cos(seats[i + 3]! - 0.6 - Math.PI)).toBeCloseTo(1, 3);
+    expect((await floorsOf([box(0, 0, 0, 10, 0.4, 10)])).raster.seats).toHaveLength(0);
+  });
+
   it('reports changes and forgets', async () => {
     const { raster } = await floorsOf(plinth), changed = vi.fn(), floors = new Floors(changed);
     floors.set('a', raster);
