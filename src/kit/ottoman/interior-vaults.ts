@@ -265,7 +265,9 @@ export function mihrab(k: Skin, z: number, o: { w: number; h: number; r: number;
   k.patch(24, 9, (u, v) => { const q = (u - 0.5) * PI, j = Math.floor(v * 9) / 9, f = (1 - j) ** 0.8 * (1 - 0.06 * Math.abs(sin(u * 12 * PI))); return [r * f * sin(q), spring + v * r * 1.35, z + (d - 0.05) * f * cos(q)]; }, { layer: 'frieze', from, size: [1.2, 0.7] });
   k.patch(4, 1, (u, v) => [(u - 0.5) * (w + 0.5), h + v * 0.7, z - 0.12], { layer: 'frieze', from, uv: (u, v) => [u * (w / 0.7), 1 - v] });
   k.patch(4, 2, (u, v) => [(u - 0.5) * w * (1 - v * 0.75), h + 0.7 + v * 1.7, z], { layer: 'plain', tint: '#c9a04a', from });
-  if (o.text) { const b = letterBox(o.text), f = min((w * 0.86) / b.w, 0.55 / b.h); k.letters(o.text, (x, y) => [-(x - b.x) * f, h * 0.83 + (y - b.y) * f, z - 0.05], from, '#e2b550'); }
+  if (o.text) { const b = letterBox(o.text), f = min((w * 0.86) / b.w, 0.55 / b.h);
+    k.patch(4, 1, (u, v) => [(u - 0.5) * w * 0.94, h * 0.83 + (v - 0.5) * 0.86, z - 0.03], { layer: 'plain', tint: '#1f3f52', from });
+    k.letters(o.text, (x, y) => [-(x - b.x) * f, h * 0.83 + (y - b.y) * f, z - 0.05], from, '#f2c65e'); }
 }
 
 export function letterBox(text: string): { x: number; y: number; w: number; h: number } {

@@ -111,7 +111,7 @@ const PAINT: Record<Layer, (c: C, p: Palette) => void> = {
   // Revetment: framed panels of book-matched stone.
   veneer: (c) => {
     slabs(c, 11, true);
-    for (const [x, w, t] of [[20, 216, 'rgba(120,60,52,.5)'], [276, 216, 'rgba(62,96,78,.5)']] as const) { fill(c, '#e4dcc8', x, 20, w, 472); fill(c, '#8d8371', x + 9, 29, w - 18, 454); fill(c, t, x + 9, 29, w - 18, 454); c.save(); c.beginPath(); c.rect(x + 9, 29, w - 18, 454); c.clip(); c.lineWidth = 7; for (let i = 0; i < 9; i++) for (const s of [-1, 1]) { c.strokeStyle = i % 2 ? 'rgba(240,230,210,.28)' : 'rgba(40,25,20,.3)'; c.beginPath(); c.ellipse(x + w / 2 + s * w * 0.25, 256, 14 + i * 13, 50 + i * 26, s * 0.12, 0, PI * 2); c.stroke(); } c.restore(); }
+    for (const [x, w, t] of [[20, 216, 'rgba(128,84,74,.42)'], [276, 216, 'rgba(92,112,100,.42)']] as const) { fill(c, '#e4dcc8', x, 20, w, 472); fill(c, '#8d8371', x + 9, 29, w - 18, 454); fill(c, t, x + 9, 29, w - 18, 454); c.save(); c.beginPath(); c.rect(x + 9, 29, w - 18, 454); c.clip(); c.lineWidth = 7; for (let i = 0; i < 9; i++) for (const s of [-1, 1]) { c.strokeStyle = i % 2 ? 'rgba(240,230,210,.2)' : 'rgba(40,30,24,.17)'; c.beginPath(); c.ellipse(x + w / 2 + s * w * 0.25, 256, 14 + i * 13, 50 + i * 26, s * 0.12, 0, PI * 2); c.stroke(); } c.restore(); }
   },
   vault: (c, p) => {
     fill(c, p.ground);
@@ -152,6 +152,8 @@ const PAINT: Record<Layer, (c: C, p: Palette) => void> = {
     };
     for (const [x, y] of [[128, 130], [384, 386]] as const) wrap(c, x, y, () => { c.save(); spray(1); c.restore(); c.save(); spray(-1); c.restore(); dot(c, 0, -44, 27, t.blue); petals(c, 9, 31, 10, t.turquoise); petals(c, 9, 18, 6, t.ground, 0.3); dot(c, 0, -44, 7, t.red); });
     for (const [x, y] of [[384, 130], [128, 386]] as const) wrap(c, x, y, () => { petals(c, 12, 92, 21, t.blue); petals(c, 12, 74, 14, t.turquoise, PI / 12); petals(c, 8, 48, 14, t.ground); petals(c, 8, 34, 8, t.red); dot(c, 0, 0, 9, t.blue); });
+    for (const [x, y] of [[0, 0], [256, 0], [0, 256], [256, 256]] as const) wrap(c, x, y, () => { petals(c, 4, 58, 13, t.blue, PI / 4); petals(c, 8, 36, 10, t.turquoise); petals(c, 4, 22, 7, t.red); dot(c, 0, 0, 6, t.ground); });
+    for (const [x, y] of [[128, 256], [384, 256], [128, 0], [384, 0], [256, 130], [0, 386], [256, 386], [0, 130]] as const) wrap(c, x, y, () => { petals(c, 6, 21, 6, t.blue); dot(c, 0, 0, 5, t.red); });
     c.strokeStyle = 'rgba(40,60,70,.4)'; c.lineWidth = 2;
     for (let k = 0; k < S; k += 128) { c.beginPath(); c.moveTo(k + 1, 0); c.lineTo(k + 1, S); c.moveTo(0, k + 1); c.lineTo(S, k + 1); c.stroke(); }
   },

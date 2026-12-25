@@ -47,14 +47,14 @@ export function paint(k: Skin): void {
     bentWall(k, near, 6, 6.95, { layer: 'marble', tint: '#e4decf', size: [1.4, 1.9] }, eye);
     k.slab([[Math.min(x, e * X), -Z], [Math.max(x, e * X), -Z], [Math.max(x, e * X), Z], [Math.min(x, e * X), Z]], [], 5.5, { ...PLAIN, shade: 0.55 });
   }
-  const wall = [{ ...STONE, to: 5.4 }, { layer: 'frieze', to: 6 }, { ...PLAIN, to: TOP }] as const, rows = (n: number, stained: boolean) => [{ y: 1.1, n, w: 1.6, h: 2.9, beam: true, stained: false }, { y: 7.6, n, w: 1.5, h: 3.2, beam: true, stained }, { y: 13, n, w: 1.5, h: 3.2, beam: true, stained }].map((r, j) => ({ ...r, skip: (i: number) => j < 1 && i === (n - 1) / 2 }));
+  const wall = [{ ...STONE, to: 5.4 }, { layer: 'frieze', to: 6 }, { ...PLAIN, to: TOP }] as const, rows = (n: number, stained: boolean) => [{ y: 1.1, n, w: 1.6, h: 2.9, beam: true, stained: false }, { y: 7.6, n, w: 1.5, h: 3.2, beam: true, stained }, { y: 13, n, w: 1.5, h: 3.2, beam: true, stained }].map((r, j) => ({ ...r, skip: (i: number) => (j < 1 && i === (n - 1) / 2) || (stained && j === 1 && Math.abs(i - 5) === 1) }));
   innerWall(k, [-X, -Z], [-X, Z], wall, rows(12, false), FRAME);
   innerWall(k, [X, Z], [X, -Z], wall, rows(12, false), FRAME);
   innerWall(k, [X, -Z], [-X, -Z], wall, rows(11, false), FRAME);
   innerWall(k, [-X, Z], [X, Z], wall, rows(11, true), FRAME);
   // Tiles only round the niche.
   const from: Vec3 = [0, 5, 0];
-  for (const e of [-1, 1]) k.patch(2, 4, (u, v) => [e * (2.7 + u * 2.3), 1 + v * 5.4, Z - 0.08], { layer: 'tile', size: 1.8, from });
+  for (const e of [-1, 1]) k.patch(2, 4, (u, v) => [e * (2.65 + u * 1.45), 1 + v * 5.4, Z - 0.08], { layer: 'tile', size: 1.8, from });
   mihrab(k, Z - 1.1, { w: 5, h: 8.2, r: 1.15, depth: 1, stone: { layer: 'marble', tint: '#efe9dc', size: 1.6 }, text: LETTERS.mihrab });
   for (const e of [-1, 1]) roundel(k, [e * 5.6, 8.6, Z - 0.35], [-1, 0, 0], 1.5, e < 0 ? LETTERS.muhammad : LETTERS.allah);
   k.patch(24, 24, (u, v) => [(u * 2 - 1) * (X - 0.5), 0.015, -Z + 3.4 + v * (2 * Z - 3.9)], { layer: 'carpet', from: [0, 9, 0], uv: (u, v) => [((1 - u * 2) * (X - 0.5)) / 1.5, (-v * (2 * Z - 3.9)) / 1.3] });

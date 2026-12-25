@@ -93,11 +93,18 @@ export function mosque(s: MosqueSpec): InteriorDef {
       // The way out of the `interiors` module; its own small door stays hidden behind the great one.
       b.anchor('fixture.door', [0, 0, z0 - 0.15], PI);
       b.at({ z: z0 + 0.12, ry: PI }, (c) => woodenDoor(c, s.door.w, s.door.h));
+      // Marble frame with a cornice.
+      b.at({ z: z0 + 0.14 }, (c) => {
+        const { w, h: top } = s.door, side = w * 0.11 + 0.14;
+        c.mat('marble', '#d9d0bd');
+        for (const e of [-1, 1]) c.box(side, top + 0.1, 0.34, { x: e * (w / 2 + side / 2), bevel: 0.03 }).box(side * 0.5, top + 0.1, 0.42, { x: e * (w / 2 + side / 2), bevel: 0.03 });
+        c.box(w + side * 2, side * 1.3, 0.36, { y: top, bevel: 0.03 }).box(w + side * 2.6, 0.16, 0.56, { y: top + side * 1.3, bevel: 0.04 }).box(w + side * 3, 0.12, 0.7, { y: top + side * 1.3 + 0.16, bevel: 0.03 });
+      });
       // Heavy leather curtain that keeps the warmth in, tied back at one side.
-      for (const e of [-1, 1]) b.at({ x: e * (s.door.w / 2 + 0.5), z: z0 + 0.35 }, (c) => c.mat('leather', '#2f4a3c').box(0.7, s.door.h * 0.94, 0.09, { taper: [0.8, 1], round: 0.03 }).mat('brass').box(0.74, 0.05, 0.12, { y: 1.3 }));
-      for (const e of [-1, 1]) b.at({ x: e * (s.door.w / 2 + 2.3), z: z0 + 0.4, ry: PI }, (c) => mosqueShoeShelf(c, { w: 2.2, seed: 3 + e }));
+      for (const e of [-1, 1]) b.at({ x: e * (s.door.w / 2 - 0.05), z: z0 + 0.5 }, (c) => c.mat('leather', '#2f4a3c').box(0.7, s.door.h * 0.94, 0.09, { taper: [0.8, 1], round: 0.03 }).mat('brass').box(0.74, 0.05, 0.12, { y: 1.3 }));
+      for (const e of [-1, 1]) b.at({ x: e * (s.door.w / 2 + 2.6), z: z0 + 0.4, ry: PI }, (c) => mosqueShoeShelf(c, { w: 2.2, seed: 3 + e }));
       // The pair of the player.
-      b.at({ x: s.door.w / 2 + 1.75, y: 1.5, z: z0 + 0.42, ry: PI }, (c) => { for (const e of [-1, 1]) c.mat('leather', '#3b2a20').box(0.09, 0.055, 0.27, { x: e * 0.06, bevel: 0.02 }).box(0.085, 0.05, 0.13, { x: e * 0.06, y: 0.05, z: 0.06, taper: 0.8, bevel: 0.015 }); });
+      b.at({ x: s.door.w / 2 + 2.05, y: 1.5, z: z0 + 0.42, ry: PI }, (c) => { for (const e of [-1, 1]) c.mat('leather', '#3b2a20').box(0.09, 0.055, 0.27, { x: e * 0.06, bevel: 0.02 }).box(0.085, 0.05, 0.13, { x: e * 0.06, y: 0.05, z: 0.06, taper: 0.8, bevel: 0.015 }); });
       s.furnish(b);
     },
     npcs: [

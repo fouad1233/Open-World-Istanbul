@@ -59,8 +59,8 @@ function crown(b: ModelBuilderApi): void {
   const a0 = GALLERY, a1 = a0 + 4.5, b0 = a1 + 0.75, b1 = b0 + 2.5;
   // The room behind these arches is real: one looks through the glass and walks out between two of them.
   if (b.detail) topRoom(b, 6.85, a0, 4.5, PLASTER, TRIM);
-  else roundWall(b, 6.85, a0, 4.5, PLASTER, TRIM, { n: 14, w: 1.65, h: 3.35, y: 0.14 }, 0.5);
-  if (b.detail) use(b, TRIM).ring(14, 6.8, () => b.box(0.42, 4.4, 0.34, { y: a0, z: -0.08 }), { start: Math.PI / 14 });
+  else roundWall(b, 6.85, a0, 4.5, PLASTER, TRIM, { n: 14, w: 1.65, h: 3.35, y: 0.14, turn: 0.5 }, 0.5);
+  if (b.detail) use(b, TRIM).ring(14, 6.8, () => b.box(0.42, 4.4, 0.34, { y: a0, z: -0.08 }), { start: 0 });
   ringBand(b, TRIM, [[6.85, a1 - 0.35], [7.15, a1 - 0.25], [7.55, a1], [7.6, a1 + 0.16]]);
   ringBand(b, ['lead'], [[7.6, a1 + 0.16], [7.5, a1 + 0.26], [5.7, b0]]);
   roundWall(b, 5.7, b0 - 0.05, 2.6, PLASTER, TRIM, { n: 14, w: 0.8, h: 1.45, y: 0.55 }, 0.35);

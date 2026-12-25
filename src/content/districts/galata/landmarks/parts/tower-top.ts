@@ -15,7 +15,7 @@ export function topRoom(b: ModelBuilderApi, r: number, y: number, h: number, wal
     use(b, wall).wall(piece * 1.002, h, 0.5, [{ x: piece * 0.501, y: sill, w: W, h: H, shape: 'round' }], { y, radius: r, reveal: 0.35, glass: open ? 'none' : 'glass', frame: open ? 'none' : 'wood-dark' });
     // The inner face: a hollow wall round the room, plastered.
     const inside = (2 * PI * inner) / BAYS;
-    b.at({ z: 0.5, ry: PI }, () => { b.mat('plaster', '#d8ccb2').wall(inside * 1.002, h, 0.12, [{ x: inside * 0.501, y: sill, w: W, h: H, shape: 'round' }], { y, radius: -inner, glass: 'none', frame: 'none' }); });
+    b.at({ z: 0.5, ry: PI }, () => { b.mat('stucco-white', '#e4d9c0').wall(inside * 1.002, h, 0.12, [{ x: inside * 0.501, y: sill, w: W, h: H, shape: 'round' }], { y, radius: -inner, glass: 'none', frame: 'none' }); });
     use(b, trim);
     archFrame(b, W, H, 'round', 0.26, 0.07, 0, y + sill, -0.02);
   });
@@ -39,7 +39,7 @@ function lift(b: ModelBuilderApi, h: number): void {
   b.mat('limestone', '#b9ab90').cylinder(1.35, h - 0.1, { segments: 8, start: PI / 8, flat: true, caps: false });
   b.at({ z: -1.27 }, () => {
     b.mat('marble', '#e2dac8').box(1.5, 2.5, 0.12, { z: -0.02 });
-    b.mat('brass', '#b8935a').box(0.56, 2.15, 0.04, { x: -0.29, y: 0.05, z: -0.09, bevel: 0.01 }).box(0.56, 2.15, 0.04, { x: 0.29, y: 0.05, z: -0.09, bevel: 0.01 });
+    b.mat('brass', '#d8c79a').box(0.56, 2.15, 0.04, { x: -0.29, y: 0.05, z: -0.09, bevel: 0.01 }).box(0.56, 2.15, 0.04, { x: 0.29, y: 0.05, z: -0.09, bevel: 0.01 });
     b.mat('iron-black').box(0.09, 0.16, 0.02, { x: 0.67, y: 1.05, z: -0.09 }).mat('led-green').box(0.03, 0.03, 0.02, { x: 0.67, y: 1.13, z: -0.1 });
     b.sign('ASANSÖR', 1.1, 0.22, { y: 2.36, z: -0.1, background: '#2a2f31', color: '#f0d9a4', glow: 0.5 });
   });
