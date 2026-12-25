@@ -1,0 +1,485 @@
+{
+ "id": "etiler",
+ "name": {
+  "tr": "Etiler ve Ulus",
+  "en": "Etiler and Ulus"
+ },
+ "municipality": "Beşiktaş",
+ "side": "europe",
+ "neighbourhoods": [
+  "Beşiktaş/Akat Mahallesi",
+  "Beşiktaş/Etiler Mahallesi",
+  "Beşiktaş/Kültür Mahallesi",
+  "Beşiktaş/Ulus Mahallesi"
+ ],
+ "center": [
+  41.079,
+  29.03
+ ],
+ "about": {
+  "tr": "Bahçeli siteler, özel okullar, vale bekleyen kaldırımlar. Ulus sırtlarından Boğaz tabak gibi görünür.",
+  "en": "Gated gardens, private schools and pavements where the valet waits. From the Ulus ridge the Bosphorus lies open like a plate."
+ },
+ "style": {
+  "facades": {
+   "apartment": 6,
+   "villa": 4,
+   "office": 1,
+   "estate": 1
+  },
+  "palette": [
+   "#f1ede4",
+   "#e3d3bd",
+   "#c9b29a",
+   "#d5dcdf",
+   "#b96f55",
+   "#efe2c6",
+   "#a7b1a4"
+  ],
+  "roofs": {
+   "flat": 5,
+   "hipped": 4
+  },
+  "floors": {
+   "min": 3,
+   "max": 9,
+   "typical": 5
+  },
+  "shopfronts": 0.22,
+  "streets": "asphalt",
+  "wear": 0.08,
+  "greenery": 0.75
+ },
+ "life": {
+  "pedestrians": 0.7,
+  "traffic": 1.3,
+  "parkedCars": 1.4,
+  "people": {
+   "office-worker": 2,
+   "student": 3,
+   "local-woman": 3,
+   "local-man": 2,
+   "police": 0.5,
+   "businessman": 2
+  },
+  "vehicles": {
+   "kompakt-suv": 5,
+   "landgraf": 3,
+   "bavyera-5": 3,
+   "vip-van": 2,
+   "school-service": 2,
+   "taxi": 2,
+   "mikro-ev": 1
+  },
+  "animals": {
+   "cats": 10,
+   "dogs": 14,
+   "pigeons": 6
+  }
+ },
+ "landmarks": [
+  {
+   "id": "akmerkez",
+   "name": {
+    "tr": "Akmerkez",
+    "en": "Akmerkez"
+   },
+   "kind": "skyscraper",
+   "file": "landmarks/akmerkez",
+   "at": [
+    41.077067,
+    29.026952
+   ],
+   "headingDeg": 0,
+   "height": 104,
+   "radius": 136,
+   "clear": {
+    "osm": [
+     "w152827180"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.07853,
+        29.0253
+       ],
+       [
+        41.07864,
+        29.02835
+       ],
+       [
+        41.07583,
+        29.0272
+       ]
+      ]
+     },
+     "y": "average",
+     "blend": 8
+    }
+   ],
+   "about": {
+    "tr": "Üçgen bir alışveriş merkezi ve tepesinde üç kule. 1993'te açıldığında İstanbul 'merkeze gidiyorum'u yeniden öğrendi.",
+    "en": "A triangular shopping mall with three towers on top. When it opened in 1993, the city learned a new meaning of 'going to the centre'."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "ulus-parki",
+   "name": {
+    "tr": "Ulus Parkı",
+    "en": "Ulus Park"
+   },
+   "type": "park",
+   "at": [
+    41.0657,
+    29.0338
+   ]
+  },
+  {
+   "id": "ulus-manzara",
+   "name": {
+    "tr": "Ulus Sırtı",
+    "en": "Ulus Ridge"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.066,
+    29.0345
+   ]
+  },
+  {
+   "id": "etiler-kebapcisi",
+   "name": {
+    "tr": "Vale Kebap",
+    "en": "Valet Kebab"
+   },
+   "type": "food",
+   "at": [
+    41.078048,
+    29.025711
+   ],
+   "shop": "kebab-house",
+   "headingDeg": 180
+  },
+  {
+   "id": "sanatcilar-parki",
+   "name": {
+    "tr": "Sanatçılar Parkı",
+    "en": "Artists' Park"
+   },
+   "type": "park",
+   "at": [
+    41.0842,
+    29.0312
+   ]
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-plaza",
+   "at": [
+    41.077395,
+    29.026097
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "lamp-boulevard",
+   "at": [
+    41.07735,
+    29.025354
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 4,
+    "spacing": 22
+   }
+  },
+  {
+   "prop": "bin-square",
+   "at": [
+    41.077409,
+    29.026365
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "flag-pole",
+   "at": [
+    41.077431,
+    29.026781
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 5,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "flower-bed",
+   "at": [
+    41.077449,
+    29.027138
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 5
+   }
+  },
+  {
+   "prop": "taxi-rank",
+   "at": [
+    41.077553,
+    29.027614
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "bus-shelter",
+   "at": [
+    41.077364,
+    29.025711
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "rope-barrier",
+   "at": [
+    41.077418,
+    29.026603
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 2
+   }
+  },
+  {
+   "prop": "cafe-set-umbrella",
+   "at": [
+    41.077476,
+    29.027316
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "kiosk",
+   "at": [
+    41.077373,
+    29.025889
+   ],
+   "headingDeg": 0
+  }
+ ],
+ "people": [
+  {
+   "archetype": "businessman",
+   "activity": "phone",
+   "at": [
+    41.077395,
+    29.026603
+   ],
+   "headingDeg": 0,
+   "hours": [
+    8,
+    20
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "talk",
+   "at": [
+    41.077377,
+    29.026187
+   ],
+   "headingDeg": 90,
+   "hours": [
+    12,
+    19
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "listen",
+   "at": [
+    41.077377,
+    29.02621
+   ],
+   "headingDeg": 270,
+   "hours": [
+    12,
+    19
+   ]
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "selfie",
+   "at": [
+    41.07744,
+    29.02687
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "police",
+   "activity": "idle",
+   "at": [
+    41.077575,
+    29.027822
+   ],
+   "headingDeg": 0
+  },
+  {
+   "archetype": "office-worker",
+   "activity": "sit",
+   "at": [
+    41.077395,
+    29.026103
+   ],
+   "headingDeg": 0,
+   "hours": [
+    12,
+    14
+   ]
+  },
+  {
+   "archetype": "waiter",
+   "activity": "idle",
+   "at": [
+    41.077494,
+    29.027346
+   ],
+   "headingDeg": 0,
+   "hours": [
+    10,
+    23
+   ]
+  },
+  {
+   "archetype": "local-man",
+   "activity": "idle",
+   "at": [
+    41.07753,
+    29.027614
+   ],
+   "headingDeg": 0
+  },
+  {
+   "archetype": "child",
+   "activity": "clap",
+   "at": [
+    41.077431,
+    29.02715
+   ],
+   "headingDeg": 0,
+   "hours": [
+    10,
+    19
+   ]
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "vip-van",
+   "at": [
+    41.077521,
+    29.026722
+   ],
+   "headingDeg": 80,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "kompakt-suv",
+   "at": [
+    41.077553,
+    29.026989
+   ],
+   "headingDeg": 80,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "landgraf",
+   "at": [
+    41.077584,
+    29.027257
+   ],
+   "headingDeg": 80,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.07762,
+    29.027626
+   ],
+   "headingDeg": 80,
+   "chance": 0.9
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.077643,
+    29.027822
+   ],
+   "headingDeg": 80,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "school-service",
+   "at": [
+    41.077404,
+    29.025592
+   ],
+   "headingDeg": 80,
+   "chance": 0.5
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.077413,
+    29.026811
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Bayrak direklerinin dibinde; vale oraya park etmiyor.",
+    "en": "At the foot of the flag poles, where no valet parks."
+   }
+  },
+  {
+   "at": [
+    41.0657,
+    29.0338
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Parkta en iyi Boğaz manzaralı bankın altında.",
+    "en": "Under the bench with the best view of the Bosphorus."
+   }
+  },
+  {
+   "at": [
+    41.0842,
+    29.0312
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Sanatçılar Parkı'nda alkış bekleyen bir köşede.",
+    "en": "In a corner of the Artists' Park that is still waiting for applause."
+   }
+  }
+ ]
+}
