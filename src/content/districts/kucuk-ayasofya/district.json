@@ -1,0 +1,509 @@
+{
+ "id": "kucuk-ayasofya",
+ "name": {
+  "tr": "Küçük Ayasofya",
+  "en": "Little Hagia Sophia"
+ },
+ "municipality": "Fatih",
+ "side": "europe",
+ "neighbourhoods": [
+  "Fatih/Küçük Ayasofya Mahallesi"
+ ],
+ "center": [
+  41.003,
+  28.9722
+ ],
+ "about": {
+  "tr": "Ahşap görünümlü küçük oteller, halıcılar, kapı önünde tavla. Surun hemen ardından Marmaray değil, eski banliyö hattı geçer; aşağısı deniz.",
+  "en": "Small timber-fronted hotels, carpet sellers, backgammon on the doorstep. Behind the sea wall run the rails, and below them the sea."
+ },
+ "style": {
+  "facades": {
+   "timber": 4,
+   "rowhouse": 4,
+   "apartment": 2,
+   "levantine": 1
+  },
+  "palette": [
+   "#d9a066",
+   "#c8715b",
+   "#e8d8b4",
+   "#9db3a3",
+   "#7f95a8",
+   "#b98563",
+   "#efe6d2",
+   "#a8503f"
+  ],
+  "roofs": {
+   "hipped": 6,
+   "flat": 3,
+   "gabled": 1
+  },
+  "floors": {
+   "min": 2,
+   "max": 4,
+   "typical": 3
+  },
+  "shopfronts": 0.55,
+  "streets": "cobble",
+  "wear": 0.42,
+  "greenery": 0.35
+ },
+ "life": {
+  "pedestrians": 1.0,
+  "traffic": 0.3,
+  "parkedCars": 0.55,
+  "people": {
+   "tourist": 5,
+   "shopkeeper": 2,
+   "local-man": 2,
+   "local-woman": 2,
+   "child": 1,
+   "waiter": 1
+  },
+  "vehicles": {
+   "taxi": 3,
+   "panel-van": 1,
+   "egeli-sedan": 1
+  },
+  "animals": {
+   "cats": 30,
+   "dogs": 4,
+   "gulls": 18,
+   "pigeons": 12
+  }
+ },
+ "landmarks": [
+  {
+   "id": "kucuk-ayasofya-camii",
+   "name": {
+    "tr": "Küçük Ayasofya Camii",
+    "en": "Little Hagia Sophia Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/kucuk-ayasofya-camii",
+   "at": [
+    41.002744,
+    28.972212
+   ],
+   "headingDeg": 285.5,
+   "height": 35.5,
+   "radius": 27,
+   "about": {
+    "tr": "Ayasofya'dan birkaç yıl önce, Sergios ve Bakhos için yapıldı. İçindeki sütun başlıklarında hâlâ Justinianos ile Theodora'nın monogramları durur.",
+    "en": "Built a few years before Hagia Sophia, for Saints Sergius and Bacchus. The capitals inside still carry the monograms of Justinian and Theodora."
+   },
+   "clear": {
+    "osm": [
+     "w303179753"
+    ]
+   }
+  },
+  {
+   "id": "sokollu-camii",
+   "name": {
+    "tr": "Sokollu Mehmed Paşa Camii",
+    "en": "Sokollu Mehmed Pasha Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/sokollu-camii",
+   "at": [
+    41.004807,
+    28.972061
+   ],
+   "headingDeg": 309.5,
+   "height": 37,
+   "radius": 30,
+   "about": {
+    "tr": "Sinan'ın yokuşa kurduğu en zarif işlerinden biri; çinileri İznik'in en parlak çağından. Mihrabın üstünde Hacerülesved'den bir parça olduğu söylenir.",
+    "en": "One of Sinan's most graceful works, set on a slope, with İznik tiles from the best years. A fragment of the Black Stone of Mecca is said to sit above the mihrab."
+   },
+   "clear": {
+    "osm": [
+     "r4567928"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.004807,
+       28.972061
+      ],
+      "radius": 32
+     },
+     "y": "average",
+     "blend": 8
+    }
+   ]
+  },
+  {
+   "id": "bukoleon-sarayi",
+   "name": {
+    "tr": "Bukoleon Sarayı",
+    "en": "Bucoleon Palace"
+   },
+   "kind": "monument",
+   "file": "landmarks/bukoleon-sarayi",
+   "at": [
+    41.0024,
+    28.976
+   ],
+   "headingDeg": 180,
+   "height": 14.9,
+   "radius": 25,
+   "about": {
+    "tr": "Bizans imparatorlarının denize bakan sarayı; kayıkla kapısına yanaşılırdı. Bugün surların üstünde üç mermer pencere çerçevesi bakıyor Marmara'ya.",
+    "en": "The seaside palace of the Byzantine emperors, once reached by boat. Today three marble window frames look out from the walls over the Marmara."
+   },
+   "clear": {
+    "circle": {
+     "at": [
+      41.0024,
+      28.976
+     ],
+     "radius": 12
+    },
+    "what": [
+     "buildings",
+     "trees",
+     "props"
+    ]
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "akbiyik-halici",
+   "name": {
+    "tr": "İlmek Halı",
+    "en": "Knot Carpets"
+   },
+   "type": "shop",
+   "at": [
+    41.00309,
+    28.9732
+   ],
+   "shop": "carpets-souvenirs",
+   "headingDeg": 180
+  },
+  {
+   "id": "sur-dibi-oteli",
+   "name": {
+    "tr": "Sur Dibi Konağı",
+    "en": "Wallside House Hotel"
+   },
+   "type": "shop",
+   "at": [
+    41.00307,
+    28.97385
+   ],
+   "shop": "hotel",
+   "headingDeg": 180
+  },
+  {
+   "id": "kucuk-ayasofya-cayi",
+   "name": {
+    "tr": "Medrese Çay Bahçesi",
+    "en": "Madrasa Tea Garden"
+   },
+   "type": "cafe",
+   "at": [
+    41.00295,
+    28.97175
+   ],
+   "shop": "tea-garden",
+   "headingDeg": 90
+  },
+  {
+   "id": "catladikapi",
+   "name": {
+    "tr": "Çatladıkapı Sahili",
+    "en": "Çatladıkapı Coast"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.0016,
+    28.974
+   ],
+   "headingDeg": 180
+  }
+ ],
+ "props": [
+  {
+   "prop": "tea-stool-kilim",
+   "at": [
+    41.00292,
+    28.9718
+   ],
+   "headingDeg": 90,
+   "row": {
+    "count": 4,
+    "spacing": 1.4
+   }
+  },
+  {
+   "prop": "tea-house-tray-table",
+   "at": [
+    41.0029,
+    28.97182
+   ],
+   "headingDeg": 90,
+   "row": {
+    "count": 2,
+    "spacing": 2.6
+   }
+  },
+  {
+   "prop": "copper-table",
+   "at": [
+    41.00305,
+    28.97322
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "magnet-board",
+   "at": [
+    41.00306,
+    28.9734
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "bench-shore",
+   "at": [
+    41.00158,
+    28.97385
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 4,
+    "spacing": 5
+   }
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.00205,
+    28.9757
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "cat-house",
+   "at": [
+    41.003,
+    28.97195
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "flag-string",
+   "at": [
+    41.00304,
+    28.9736
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "table-wood",
+   "at": [
+    41.0031,
+    28.97386
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 2,
+    "spacing": 1.8
+   }
+  },
+  {
+   "prop": "menu-stand",
+   "at": [
+    41.00303,
+    28.97375
+   ],
+   "headingDeg": 180
+  }
+ ],
+ "people": [
+  {
+   "archetype": "carpet-dealer",
+   "activity": "sit-tea",
+   "at": [
+    41.00307,
+    28.97322
+   ],
+   "headingDeg": 180,
+   "hours": [
+    10,
+    21
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "talk",
+   "at": [
+    41.00304,
+    28.97325
+   ],
+   "headingDeg": 0,
+   "hours": [
+    10,
+    20
+   ]
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit-tea",
+   "at": [
+    41.00293,
+    28.9718
+   ],
+   "headingDeg": 90,
+   "hours": [
+    8,
+    22
+   ]
+  },
+  {
+   "archetype": "waiter",
+   "activity": "idle",
+   "at": [
+    41.00296,
+    28.97178
+   ],
+   "headingDeg": 90,
+   "hours": [
+    9,
+    23
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "phone",
+   "at": [
+    41.00212,
+    28.97598
+   ],
+   "headingDeg": 0,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    41.00148,
+    28.9742
+   ],
+   "headingDeg": 180,
+   "hours": [
+    6,
+    20
+   ]
+  },
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    41.00146,
+    28.97455
+   ],
+   "headingDeg": 180,
+   "hours": [
+    6,
+    20
+   ],
+   "chance": 0.6
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "sweep",
+   "at": [
+    41.00306,
+    28.97383
+   ],
+   "headingDeg": 180,
+   "hours": [
+    7,
+    11
+   ]
+  },
+  {
+   "archetype": "child",
+   "activity": "clap",
+   "at": [
+    41.00299,
+    28.9719
+   ],
+   "headingDeg": 90,
+   "hours": [
+    14,
+    19
+   ],
+   "chance": 0.6
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.00309,
+    28.97412
+   ],
+   "headingDeg": 90
+  },
+  {
+   "vehicle": "panel-van",
+   "at": [
+    41.0031,
+    28.9728
+   ],
+   "headingDeg": 270,
+   "chance": 0.5
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.003,
+    28.97197
+   ],
+   "y": 0.5,
+   "hint": {
+    "tr": "Avludaki kedi nöbeti devralmış.",
+    "en": "The courtyard cat has taken over the watch."
+   }
+  },
+  {
+   "at": [
+    41.00225,
+    28.97575
+   ],
+   "y": 0.8,
+   "hint": {
+    "tr": "İmparator balkondan buraya bakardı.",
+    "en": "The emperor looked down here from his balcony."
+   }
+  },
+  {
+   "at": [
+    41.00152,
+    28.9743
+   ],
+   "y": 0.8,
+   "hint": {
+    "tr": "Balıkçının kovasında balık yok ama başka bir şey var.",
+    "en": "No fish in the angler's bucket, but something else."
+   }
+  }
+ ]
+}
