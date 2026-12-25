@@ -1,0 +1,852 @@
+{
+ "id": "karakoy",
+ "name": {
+  "tr": "Karaköy",
+  "en": "Karaköy"
+ },
+ "municipality": "Beyoğlu",
+ "side": "europe",
+ "neighbourhoods": [
+  "Beyoğlu/Arap Cami Mahallesi",
+  "Beyoğlu/Kemankeş Karamustafa Paşa Mahallesi"
+ ],
+ "center": [
+  41.0232,
+  28.977
+ ],
+ "about": {
+  "tr": "Vapur, nalbur, üçüncü dalga kahve: limanın eski yüzü yenisiyle aynı sokakta.",
+  "en": "Ferries, ironmongers and new coffee bars: the old harbour and the new one share a street."
+ },
+ "style": {
+  "facades": {
+   "levantine": 6,
+   "apartment": 2,
+   "industrial": 1.2,
+   "office": 0.6
+  },
+  "palette": [
+   "#cdb99a",
+   "#b9a58b",
+   "#d8cfbd",
+   "#a98f78",
+   "#8f9a93",
+   "#c4a06a",
+   "#b98373"
+  ],
+  "roofs": {
+   "flat": 5,
+   "hipped": 2
+  },
+  "floors": {
+   "min": 3,
+   "max": 7,
+   "typical": 5
+  },
+  "shopfronts": 0.9,
+  "streets": "cobble",
+  "wear": 0.6,
+  "greenery": 0.06
+ },
+ "life": {
+  "pedestrians": 1.7,
+  "traffic": 0.8,
+  "parkedCars": 0.35,
+  "people": {
+   "tourist": 3,
+   "office-worker": 2,
+   "shopkeeper": 2,
+   "worker": 2,
+   "student": 2
+  },
+  "vehicles": {
+   "taxi": 3
+  },
+  "animals": {
+   "cats": 16,
+   "dogs": 3,
+   "gulls": 24,
+   "pigeons": 18
+  }
+ },
+ "landmarks": [
+  {
+   "id": "kamondo-merdivenleri",
+   "name": {
+    "tr": "Kamondo Merdivenleri",
+    "en": "Kamondo Stairs"
+   },
+   "kind": "monument",
+   "file": "landmarks/kamondo-merdivenleri",
+   "at": [
+    41.024019,
+    28.973759
+   ],
+   "headingDeg": 204,
+   "height": 6.8,
+   "radius": 9,
+   "about": {
+    "tr": "Banker Kamondo ailesi yaptırmış; torunları okula kestirmeden insin diye derler. İki kol ayrılır, buluşur, yine ayrılır.",
+    "en": "Built for the banking family Camondo, they say so the grandchildren could cut down to school. The two flights part, meet and part again."
+   },
+   "y": 19.8,
+   "clear": {
+    "osm": [
+     "w165522335"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.024019,
+       28.973759
+      ],
+      "radius": 8
+     },
+     "y": 19.8,
+     "blend": 3
+    }
+   ]
+  },
+  {
+   "id": "osmanli-bankasi",
+   "name": {
+    "tr": "Osmanlı Bankası",
+    "en": "Imperial Ottoman Bank"
+   },
+   "kind": "other",
+   "file": "landmarks/osmanli-bankasi",
+   "at": [
+    41.023805,
+    28.973454
+   ],
+   "headingDeg": 23.5,
+   "height": 24.8,
+   "radius": 21,
+   "about": {
+    "tr": "1892'de Vallaury'nin elinden çıkmış. Caddeye Avrupalı bir yüz, Haliç'e geniş Osmanlı saçakları gösterir.",
+    "en": "Built by Vallaury in 1892. It shows a European face to the street and broad Ottoman eaves to the Golden Horn."
+   },
+   "y": 16.4,
+   "clear": {
+    "osm": [
+     "w165520904"
+    ]
+   }
+  },
+  {
+   "id": "arap-camii",
+   "name": {
+    "tr": "Arap Camii",
+    "en": "Arap Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/arap-camii",
+   "at": [
+    41.024343,
+    28.971069
+   ],
+   "headingDeg": 316.5,
+   "height": 31.8,
+   "radius": 28,
+   "about": {
+    "tr": "Cenevizlilerin San Paolo kilisesiymiş. Minaresi aslında o günlerin çan kulesi.",
+    "en": "It was the Genoese church of St. Paul. The minaret is really the bell tower of those days."
+   },
+   "clear": {
+    "osm": [
+     "w175518809"
+    ]
+   }
+  },
+  {
+   "id": "istanbul-modern",
+   "name": {
+    "tr": "İstanbul Modern",
+    "en": "Istanbul Modern"
+   },
+   "kind": "museum",
+   "file": "landmarks/istanbul-modern",
+   "at": [
+    41.025973,
+    28.982837
+   ],
+   "headingDeg": 148.5,
+   "height": 18.4,
+   "radius": 58,
+   "about": {
+    "tr": "Renzo Piano'nun yeni binası. Alüminyum pulları gün boyu denizin rengini alır.",
+    "en": "Renzo Piano's new house. Its aluminium scales take the colour of the sea all day."
+   },
+   "y": 1.4,
+   "clear": {
+    "osm": [
+     "w1017910432"
+    ]
+   }
+  },
+  {
+   "id": "yolcu-gemisi",
+   "name": {
+    "tr": "Kruvaziyer Gemisi",
+    "en": "Cruise Ship"
+   },
+   "kind": "other",
+   "file": "landmarks/yolcu-gemisi",
+   "at": [
+    41.02405,
+    28.98078
+   ],
+   "headingDeg": 231.8,
+   "height": 35.2,
+   "radius": 80,
+   "about": {
+    "tr": "Galataport'a yanaşan koca gemiler Karaköy'ün boyunu bir günlüğüne ikiye katlar.",
+    "en": "The great ships that call at Galataport double the height of Karaköy for a day."
+   },
+   "y": 0
+  },
+  {
+   "id": "karakoy-iskelesi",
+   "name": {
+    "tr": "Karaköy İskelesi",
+    "en": "Karaköy Ferry Pier"
+   },
+   "kind": "other",
+   "file": "landmarks/karakoy-iskelesi",
+   "at": [
+    41.02143,
+    28.97673
+   ],
+   "headingDeg": 166,
+   "height": 9,
+   "radius": 18,
+   "about": {
+    "tr": "Kadıköy vapuru buradan kalkar. Kaçıran bir çay içer, sonrakini bekler.",
+    "en": "The Kadıköy ferry leaves from here. Miss it, have a tea and wait for the next one."
+   },
+   "y": 1.2
+  }
+ ],
+ "places": [
+  {
+   "id": "karakoy-meydani",
+   "name": {
+    "tr": "Karaköy Meydanı",
+    "en": "Karaköy Square"
+   },
+   "type": "square",
+   "at": [
+    41.022224,
+    28.974879
+   ]
+  },
+  {
+   "id": "karakoy-iskele",
+   "name": {
+    "tr": "Karaköy İskelesi",
+    "en": "Karaköy Pier"
+   },
+   "type": "pier",
+   "at": [
+    41.021895,
+    28.976598
+   ]
+  },
+  {
+   "id": "rihtim-manzarasi",
+   "name": {
+    "tr": "Rıhtımdan Tarihi Yarımada",
+    "en": "Old City from the Quay"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.021779,
+    28.97588
+   ],
+   "headingDeg": 200
+  },
+  {
+   "id": "tunel-karakoy",
+   "name": {
+    "tr": "Tünel, Karaköy İstasyonu",
+    "en": "Tünel, Karaköy Station"
+   },
+   "type": "station",
+   "at": [
+    41.02296,
+    28.97442
+   ]
+  },
+  {
+   "id": "yeralti-camii",
+   "name": {
+    "tr": "Yeraltı Camii",
+    "en": "Underground Mosque"
+   },
+   "type": "monument",
+   "at": [
+    41.02236,
+    28.97694
+   ]
+  },
+  {
+   "id": "fransiz-gecidi",
+   "name": {
+    "tr": "Fransız Geçidi",
+    "en": "French Passage"
+   },
+   "type": "monument",
+   "at": [
+    41.02443,
+    28.9796
+   ]
+  },
+  {
+   "id": "persembe-pazari",
+   "name": {
+    "tr": "Perşembe Pazarı",
+    "en": "Thursday Market"
+   },
+   "type": "monument",
+   "at": [
+    41.02262,
+    28.97128
+   ]
+  },
+  {
+   "id": "rihtim-kahvesi",
+   "name": {
+    "tr": "Halat Kahve",
+    "en": "Halat Coffee"
+   },
+   "type": "cafe",
+   "shop": "coffee-house",
+   "at": [
+    41.0236,
+    28.9785
+   ],
+   "headingDeg": 140
+  },
+  {
+   "id": "zincir-nalbur",
+   "name": {
+    "tr": "Zincirli Nalbur",
+    "en": "Chain Ironmonger"
+   },
+   "type": "shop",
+   "shop": "hardware",
+   "at": [
+    41.0225,
+    28.97135
+   ],
+   "headingDeg": 180
+  },
+  {
+   "id": "karakoy-borek",
+   "name": {
+    "tr": "Vapur Börekçisi",
+    "en": "Ferry Börek Shop"
+   },
+   "type": "food",
+   "shop": "borek-shop",
+   "at": [
+    41.021911,
+    28.976213
+   ],
+   "headingDeg": 160
+  },
+  {
+   "id": "iskele-balik",
+   "name": {
+    "tr": "Palamut Balık Evi",
+    "en": "Bonito Fish House"
+   },
+   "type": "food",
+   "shop": "fish-restaurant",
+   "at": [
+    41.021872,
+    28.975969
+   ],
+   "headingDeg": 160
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.021731,
+    28.975803
+   ],
+   "headingDeg": 160,
+   "row": {
+    "count": 3,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.021866,
+    28.976341
+   ],
+   "headingDeg": 160,
+   "row": {
+    "count": 3,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "rubbish-bin",
+   "at": [
+    41.021779,
+    28.975982
+   ],
+   "headingDeg": 160
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    41.022302,
+    28.975007
+   ],
+   "headingDeg": 120
+  },
+  {
+   "prop": "chestnut-cart",
+   "at": [
+    41.022147,
+    28.97493
+   ],
+   "headingDeg": 100
+  },
+  {
+   "prop": "corn-cart",
+   "at": [
+    41.021789,
+    28.975803
+   ],
+   "headingDeg": 160
+  },
+  {
+   "prop": "bistro-table",
+   "at": [
+    41.023577,
+    28.97845
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 2
+   }
+  },
+  {
+   "prop": "cafe-chair",
+   "at": [
+    41.02353,
+    28.97845
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 2
+   }
+  },
+  {
+   "prop": "low-stool",
+   "at": [
+    41.021853,
+    28.976021
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 4,
+    "spacing": 1.2
+   }
+  },
+  {
+   "prop": "tea-table",
+   "at": [
+    41.021843,
+    28.976028
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 2,
+    "spacing": 2.4
+   }
+  },
+  {
+   "prop": "oil-drum",
+   "at": [
+    41.02247,
+    28.97122
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 0.8
+   }
+  },
+  {
+   "prop": "soda-crates",
+   "at": [
+    41.022444,
+    28.971531
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 2,
+    "spacing": 1
+   }
+  },
+  {
+   "prop": "oil-drum",
+   "at": [
+    41.022624,
+    28.971843
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 2,
+    "spacing": 0.8
+   }
+  },
+  {
+   "prop": "soda-crates",
+   "at": [
+    41.021895,
+    28.976239
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 2,
+    "spacing": 0.9
+   }
+  },
+  {
+   "prop": "picnic-table",
+   "at": [
+    41.021886,
+    28.976444
+   ],
+   "headingDeg": 160
+  }
+ ],
+ "people": [
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    41.021663,
+    28.975674
+   ],
+   "headingDeg": 200
+  },
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    41.021677,
+    28.975751
+   ],
+   "headingDeg": 200
+  },
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    41.021702,
+    28.97588
+   ],
+   "headingDeg": 195
+  },
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    41.021827,
+    28.976546
+   ],
+   "headingDeg": 175
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.022286,
+    28.97502
+   ],
+   "headingDeg": 120
+  },
+  {
+   "archetype": "tea-seller",
+   "activity": "sell",
+   "at": [
+    41.022166,
+    28.974918
+   ],
+   "headingDeg": 100
+  },
+  {
+   "archetype": "cook",
+   "activity": "sell",
+   "at": [
+    41.021753,
+    28.975705
+   ],
+   "headingDeg": 160
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.02391,
+    28.97371
+   ],
+   "headingDeg": 24
+  },
+  {
+   "archetype": "tourist",
+   "activity": "phone",
+   "at": [
+    41.023894,
+    28.973831
+   ],
+   "headingDeg": 30
+  },
+  {
+   "archetype": "tourist",
+   "activity": "talk",
+   "at": [
+    41.0258,
+    28.9825
+   ],
+   "headingDeg": 330
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.02566,
+    28.98268
+   ],
+   "headingDeg": 150
+  },
+  {
+   "archetype": "office-worker",
+   "activity": "phone",
+   "at": [
+    41.02403,
+    28.9733
+   ],
+   "headingDeg": 110
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "idle",
+   "at": [
+    41.02248,
+    28.97135
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "worker",
+   "activity": "sweep",
+   "at": [
+    41.022464,
+    28.971693
+   ],
+   "headingDeg": 200
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "talk",
+   "at": [
+    41.02244,
+    28.97128
+   ],
+   "headingDeg": 40
+  },
+  {
+   "archetype": "waiter",
+   "activity": "idle",
+   "at": [
+    41.02357,
+    28.97852
+   ],
+   "headingDeg": 150
+  },
+  {
+   "archetype": "student",
+   "activity": "sit-tea",
+   "at": [
+    41.023514,
+    28.978441
+   ],
+   "headingDeg": 0
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "listen",
+   "at": [
+    41.02351,
+    28.97855
+   ],
+   "headingDeg": 320
+  },
+  {
+   "archetype": "musician",
+   "activity": "play-saz",
+   "at": [
+    41.021818,
+    28.976136
+   ],
+   "headingDeg": 340,
+   "hours": [
+    14,
+    23
+   ]
+  },
+  {
+   "archetype": "local-man",
+   "activity": "lean",
+   "at": [
+    41.021783,
+    28.976085
+   ],
+   "headingDeg": 160
+  },
+  {
+   "archetype": "child",
+   "activity": "dance",
+   "at": [
+    41.021833,
+    28.976162
+   ],
+   "headingDeg": 200,
+   "hours": [
+    10,
+    20
+   ]
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.022437,
+    28.974879
+   ],
+   "headingDeg": 30,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "city-bike",
+   "at": [
+    41.021899,
+    28.976354
+   ],
+   "headingDeg": 70,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "fishing-boat",
+   "at": [
+    41.021566,
+    28.975469
+   ],
+   "headingDeg": 110,
+   "chance": 0.9
+  },
+  {
+   "vehicle": "ferry-classic",
+   "at": [
+    41.02103,
+    28.97683
+   ],
+   "headingDeg": 80,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.02306,
+    28.9749
+   ],
+   "headingDeg": 30,
+   "chance": 0.6
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.024019,
+    28.973759
+   ],
+   "y": 2.8,
+   "hint": {
+    "tr": "İki merdivenin buluştuğu yerde soluklan.",
+    "en": "Catch your breath where the two flights meet."
+   }
+  },
+  {
+   "at": [
+    41.02176,
+    28.976752
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Vapuru kaçıranın gözü iskelenin ucunda kalır.",
+    "en": "Whoever misses the ferry keeps staring at the end of the pier."
+   }
+  },
+  {
+   "at": [
+    41.022477,
+    28.97115
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Nalburun varilleri arasında bir şey parlıyor.",
+    "en": "Something shines among the ironmonger's drums."
+   }
+  },
+  {
+   "at": [
+    41.02566,
+    28.98245
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Pulların altında, denize bakan sütunun dibinde.",
+    "en": "Under the scales, at the foot of a column facing the sea."
+   }
+  }
+ ],
+ "buildings": {
+  "w225989341": {
+   "floors": 1,
+   "facade": "mosque",
+   "color": "#cdb48f"
+  },
+  "w343046399": {
+   "floors": 2,
+   "facade": "office",
+   "roof": "flat",
+   "color": "#b9ab95"
+  },
+  "w225989330": {
+   "floors": 6,
+   "facade": "levantine",
+   "color": "#cdb99a"
+  },
+  "w225989428": {
+   "floors": 5,
+   "facade": "levantine",
+   "color": "#a98f78"
+  }
+ }
+}
