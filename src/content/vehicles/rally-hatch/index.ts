@@ -1,6 +1,5 @@
 import type { ModelBuilderApi } from '@contracts';
-import { carBody, carDef, diffuser, hatchShape, onRoof, rollCage, slab, splitter, type CarSpec, type Panels } from '@kit/vehicle/index.ts';
-import { banner, divePlanes, label, lidNumber, patch, startNumber } from './decals.ts';
+import { banner, carBody, carDef, diffuser, divePlanes, doorNumber, hatchShape, label, lidNumber, onRoof, patch, rollCage, slab, splitter, type CarSpec, type Panels } from '@kit/vehicle/index.ts';
 import manifest from './vehicle.json' with { type: 'json' };
 
 const RED = 'metal-painted#d5131d', INK = 'metal-painted#16181b', NUMBER = '18';
@@ -101,7 +100,7 @@ const spec: CarSpec = {
     patch(b, p, [[0.2, 0.3], [0.42, 0.3], [0.92, 0.9], [0.7, 0.9]], RED);
     patch(b, p, [[-0.02, 0.3], [0.08, 0.3], [0.58, 0.9], [0.48, 0.9]], RED);
     patch(b, p, [[-0.86, 0.3], [-0.1, 0.3], [-0.02, 0.4], [-0.86, 0.4]], INK);
-    startNumber(b, p, NUMBER, [-0.32, 0.65], 0.2, side);
+    doorNumber(b, p, NUMBER, -0.32, 0.65, side, { r: 0.2 });
     if (p.zone === 0) label(b, p, [-0.5, 0.35], 'TOYAMA', 0.06, 'white', side);
     if (p.zone === 'body') label(b, p, [1.86, 0.6], 'ŞİLE', 0.07, 'white', side);
   },

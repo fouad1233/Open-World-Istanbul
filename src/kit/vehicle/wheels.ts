@@ -39,16 +39,16 @@ function wheelFlat(b: ModelBuilderApi, { radius: R, width: w }: WheelSize, look:
     return;
   }
   const seg = 32;
-  b.mat('rubber').lathe([[r, -h * 0.84], [R * 0.955, -h * 0.96], [R, -h * 0.74], [R, h * 0.72], [R * 0.965, h * 0.9], [(R + r) / 2 + 0.01, h], [r + 0.012, h * 0.95], [r + 0.002, h * 0.87]], { segments: seg, caps: false });
+  b.mat('rubber').lathe([[r, -h * 0.84], [R * 0.98, -h * 0.93], [R, h * 0.72], [R * 0.965, h * 0.9], [(R + r) / 2 + 0.01, h], [r + 0.012, h * 0.95], [r + 0.002, h * 0.87]], { segments: seg, caps: false });
   if (look.band) b.mat('white', look.band).lathe([[r + (R - r) * 0.62, h * 0.985], [r + (R - r) * 0.42, h * 1.012]], { segments: seg, caps: false });
   // The barrel runs from the lip down into the wheel and looks at the axle.
   b.mat(look.lip === 'chrome' ? 'chrome' : 'metal-painted', look.lip === 'chrome' ? undefined : color).lathe([[r + 0.003, h * 0.87], [r - 0.004, h * 0.92], [r - 0.014, h * 0.9], [r - 0.02, h * 0.78]], { segments: seg, caps: false });
-  b.mat('metal-painted', shade(color, 0.55)).ao(0.6).lathe([[r - 0.02, h * 0.78], [r - 0.034, -h * 0.6]], { segments: 24, caps: false });
-  b.mat('black').ao(0.35).lathe([[r - 0.02, -h * 0.55], [0.03, -h * 0.55]], { segments: 18, caps: false });
+  b.mat('metal-painted', shade(color, 0.55)).ao(0.6).lathe([[r - 0.02, h * 0.78], [r - 0.034, -h * 0.6]], { segments: 16, caps: false });
+  b.mat('black').ao(0.35).lathe([[r - 0.02, -h * 0.55], [0.03, -h * 0.55]], { segments: 12, caps: false });
   b.ao(1);
   const solid = ['steel', 'cover', 'aero', 'classic', 'truck', 'dish'].includes(look.rim);
   if (!solid) {
-    b.mat('steel', '#8f9498').ao(0.75).lathe([[r * 0.78, -h * 0.12], [r * 0.4, -h * 0.12], [r * 0.38, h * 0.06], [0, h * 0.06]], { segments: 24, caps: false });
+    b.mat('steel', '#8f9498').ao(0.75).lathe([[r * 0.78, -h * 0.12], [r * 0.4, -h * 0.12], [r * 0.38, h * 0.06], [0, h * 0.06]], { segments: 14, caps: false });
   }
   b.ao(1).mat('metal-painted', color);
   RIMS[look.rim](b, r - 0.016, h, color);

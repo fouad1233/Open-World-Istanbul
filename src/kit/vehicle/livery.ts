@@ -1,7 +1,11 @@
-/** Race livery parts that follow the metal: painted areas, start numbers, names, windscreen banner, dive planes. */
+/** Race livery that follows the metal: painted areas, names, numbers on lids, windscreen banner, dive planes. */
 import type { ModelBuilderApi, Vec2 } from '@contracts';
-import { archCut, bead, ink, lettering, letteringWidth, onSurface, skin, wallText, type Panels } from '@kit/vehicle/index.ts';
-import { clipLine, clipRect } from '@kit/vehicle/region.ts';
+import { archCut, type Panels } from './body.ts';
+import { ink } from './forms.ts';
+import { lettering } from './lettering.ts';
+import { clipLine, clipRect } from './region.ts';
+import { wallText } from './service.ts';
+import { bead, onSurface, skin } from './surface.ts';
 
 /** Painted area on the flank, outline as `[z, y]`. For `decor`: it is cut at the doors and wheel arches. */
 export function patch(b: ModelBuilderApi, p: Panels, outline: readonly Vec2[], material: string, lift = 0.005): void {
@@ -35,21 +39,12 @@ export function label(b: ModelBuilderApi, p: Panels, at: Vec2, text: string, hei
   b.at({ x: 0.011 }, (c) => wallText(c, p, p.car.wall.side(...at), text, height, material, { side, weight: 0.2, width }));
 }
 
-/** Start number in a round field on the door, above the painted areas. */
-export function startNumber(b: ModelBuilderApi, p: Panels, text: string, at: Vec2, r: number, side: 1 | -1, look: { field?: string; digits?: string } = {}): void {
-  const { wall } = p.car, [u, v] = wall.side(...at), n = b.lod === 0 ? 26 : 10;
-  if (b.lod === 2 || !p.carries(u, v)) return;
-  skin(ink(b, look.field ?? 'white').ao(1), wall, Array.from({ length: n }, (_, i): Vec2 => [u + Math.cos((i / n) * Math.PI * 2) * r, v + Math.sin((i / n) * Math.PI * 2) * r]), { offset: 0.011 });
-  const h = r * 1.15, k = Math.min(1, (r * 1.5) / letteringWidth(text, h));
-  b.at({ x: 0.013 }, (c) => wallText(c, p, [u, v], text, h * k, look.digits ?? 'black', { weight: 0.17, side }));
-}
-
 /** Start number in a white field on bonnet (`deck`) or roof, readable from the front. */
 export function lidNumber(b: ModelBuilderApi, p: Panels, on: 'deck' | 'roof', z: number, text: string, r: number, look: { field?: string; digits?: string } = {}): void {
   if (!b.detail) return;
   const s = p.car[on], half = Array.from({ length: 13 }, (_, i): Vec2 => [Math.sin((i / 12) * Math.PI) * r, z - Math.cos((i / 12) * Math.PI) * r]);
-  b.mirrorX((c) => skin(ink(c, look.field ?? 'white').ao(1), s, half.map(([x, q]): Vec2 => [x < 1e-3 ? 0 : x, q]), { offset: 0.004 }));
-  onSurface(b, s, 0, z, (c) => c.at({ rz: Math.PI, y: r * 0.56 }, (d) => lettering(ink(d, look.digits ?? 'black'), text, r * 1.12, { align: 'centre', weight: 0.17 })), 0.026);
+  b.mirrorX((c) => skin(ink(c, look.field ?? 'white').ao(1), s, half.map(([x, q]): Vec2 => [x < 1e-3 ? 0 : x, q]), { offset: 0.003, step: 0.2 }));
+  onSurface(b, s, 0, z, (c) => c.at({ rz: Math.PI, y: r * 0.56 }, (d) => lettering(ink(d, look.digits ?? 'black'), text, r * 1.12, { align: 'centre', weight: 0.17 })), 0.012);
 }
 
 /** Coloured band along the upper edge of the windscreen with a name on it. */

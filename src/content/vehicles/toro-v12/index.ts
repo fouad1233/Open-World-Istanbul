@@ -1,6 +1,5 @@
 import type { ModelBuilderApi, Vec2 } from '@contracts';
-import { bead, carDef, chinLip, diffuser, skin, tailSpoiler, supercarShape, type CarSpec, type Panels } from '@kit/vehicle/index.ts';
-import { slantedDoors } from './hinge.ts';
+import { bead, carDef, chinLip, diffuser, skin, slantedDoors, supercarShape, tailSpoiler, type CarSpec, type Panels } from '@kit/vehicle/index.ts';
 import manifest from './vehicle.json' with { type: 'json' };
 
 const bump = (x: number, at: number, width: number): number => Math.exp(-(((x - at) / width) ** 2));

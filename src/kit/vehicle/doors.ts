@@ -3,10 +3,7 @@ import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
 import { beltSeal, CLEAR_GLASS, insideBoot, onCentre, screenBorder, vAt, type Opening, type Panels } from './body.ts';
 import { clamp } from './curve.ts';
 import { clipHalf, clipRect, cutRegion } from './region.ts';
-import { bead, insetLoop, onSurface, panelEdge, skin } from './surface.ts';
-
-/** Half of the gap between two panels. */
-const GAP = 0.0038;
+import { bead, GAP, insetLoop, onSurface, panelEdge, rolledEdge, skin } from './surface.ts';
 
 /** A movable part at LOD 0, plain geometry further away. Everything is drawn in model coordinates. */
 export function part(b: ModelBuilderApi, name: string, pivot: Vec3, fn: (b: ModelBuilderApi) => void): void {
@@ -31,7 +28,7 @@ export function doors(b: ModelBuilderApi, p: Panels, opts: DoorOptions = {}): vo
     b.mirrorX((side, sign) => {
       const z = plan.doors[row]!, hinge = car.sideAt(z + 0.02, 0.6);
       part(side, `door.${'fr'[row]}${sign > 0 ? 'r' : 'l'}`, [hinge - 0.05, 0.3, z + 0.03], (c) => {
-        const loop = insetLoop(p.doorLoop(row), GAP), frame = insetLoop(p.doorGlassLoop(row), GAP);
+        const loop = insetLoop(p.doorLoop(row, true), GAP), frame = insetLoop(p.doorGlassLoop(row, true), GAP);
         const [clad, height] = plan.cladding;
         const region = cutRegion(loop, []);
         c.mat('paint');
@@ -41,8 +38,9 @@ export function doors(b: ModelBuilderApi, p: Panels, opts: DoorOptions = {}): vo
           skin(c, wall, clipHalf(region, 1, vAt(car, height), false));
         }
         const top = (q: Vec2, r: Vec2): boolean => Math.min(q[1], r[1]) > wall.vRim - 0.01;
-        c.mat('paint').ao(0.6);
-        panelEdge(c, wall, loop, 0.07, { skip: top });
+        const split = height > 0 ? vAt(car, height) : -1, low = (q: Vec2, r: Vec2): boolean => q[1] + r[1] < split * 2;
+        rolledEdge(c, wall, loop, 0.07, 'paint', { skip: (q, r) => top(q, r) || low(q, r) });
+        if (height > 0) rolledEdge(c, wall, loop, 0.07, clad, { skip: (q, r) => top(q, r) || !low(q, r) });
         c.mat('plastic', plan.trim).ao(0.8);
         panelEdge(c, wall, loop, 0.07, { skip: (q, r) => !top(q, r) });
         beltSeal(c, p, plan.doors[row]!, plan.doors[row + 1]!);
@@ -56,10 +54,9 @@ export function doors(b: ModelBuilderApi, p: Panels, opts: DoorOptions = {}): vo
         if (!frameless) {
           c.mat(plan.frame).ao(1);
           skin(c, glass, cutRegion(frame, [pane]));
-          c.mat('black').ao(0.6);
-          panelEdge(c, glass, frame, 0.03);
+          rolledEdge(c, glass, frame, 0.03, plan.frame);
           c.mat('plastic', plan.trim).ao(0.8);
-          skin(c, glass, cutRegion(frame, [pane]), { offset: -0.03, inside: true, step: 0.3 });
+          skin(c, glass, cutRegion(frame, [pane]), { offset: -0.03, inside: true, step: 0.5 });
           c.mat(plan.pillar).ao(1);
           pillarStrip(c, p, row, frame);
         }
@@ -95,9 +92,9 @@ function doorCard(b: ModelBuilderApi, p: Panels, loop: readonly Vec2[], row: num
   const { wall } = p.car, inner = insetLoop(loop, 0.012);
   const belt = wall.vBelt, split = belt * 0.62;
   b.mat('plastic', p.plan.trim).ao(0.8);
-  skin(b, wall, clipHalf(inner, 1, split, true), { offset: -0.07, inside: true, step: 0.25 });
+  skin(b, wall, clipHalf(inner, 1, split, true), { offset: -0.07, inside: true, step: 0.45 });
   b.mat('fabric', p.plan.trim).ao(0.65);
-  skin(b, wall, clipHalf(inner, 1, split, false), { offset: -0.075, inside: true, step: 0.25 });
+  skin(b, wall, clipHalf(inner, 1, split, false), { offset: -0.075, inside: true, step: 0.45 });
   const us = loop.map((q) => q[0]), mid = (Math.min(...us) + Math.max(...us)) / 2, len = Math.max(...us) - Math.min(...us);
   onSurface(b, wall, mid + len * 0.04, split, (c) => {
     c.mat('plastic', '#2b2b2d').ao(0.9).box(len * 0.52, 0.05, 0.075, { y: -0.03, z: 0.11, bevel: 0.012 });
@@ -161,10 +158,9 @@ function lid(b: ModelBuilderApi, p: Panels, loop: readonly Vec2[], thick: number
   const panel = shrink(loop);
   b.mat('paint').ao(1);
   skin(b, deck, panel);
-  b.ao(0.6);
-  panelEdge(b, deck, panel, thick, { skip: (q, r) => Math.max(q[0], r[0]) < 1e-4 });
+  rolledEdge(b, deck, panel, thick, 'paint', { skip: (q, r) => Math.max(q[0], r[0]) < 1e-4 });
   b.mat('metal-painted', '#2c2d2f').ao(0.5);
-  skin(b, deck, panel, { offset: -thick, inside: true, step: 0.3 });
+  skin(b, deck, panel, { offset: -thick, inside: true, step: 0.4 });
 }
 
 /** Moves a half panel inwards by the gap but keeps its points on the symmetry plane. */
@@ -189,18 +185,16 @@ export function boot(b: ModelBuilderApi, p: Panels, openings: readonly Opening[]
       c.mat('paint').ao(1);
       skin(c, wall, cutRegion(loop, openings.map((o) => insideBoot(p, o)).filter((o) => o.length > 2)));
       const skip = (q: Vec2, r: Vec2): boolean => onCentre(wall, q, r) || Math.min(q[1], r[1]) > wall.vRim - 0.01;
-      c.ao(0.6);
-      panelEdge(c, wall, loop, 0.05, { skip });
+      rolledEdge(c, wall, loop, 0.05, 'paint', { skip });
       c.mat('plastic', '#2f3032').ao(0.6);
-      skin(c, wall, loop, { offset: -0.05, inside: true, step: 0.3 });
+      skin(c, wall, loop, { offset: -0.05, inside: true, step: 0.45 });
       if (hatch) {
         const frame = shrink(p.hatchGlassLoop(), glass.plan.length), pane = p.backlightLoop(), sheet = plan.blind === 'all' ? frame : cutRegion(frame, [pane]);
         c.mat('paint').ao(1);
         skin(c, glass, sheet);
         // The narrow ledge between glass and tail belongs to the tailgate.
         skin(c, deck, cutRegion([...p.rim(S, p.bootU), ...p.foot(glass.plan.corner[1] + 0.01, glass.plan.length)], []));
-        c.ao(0.6);
-        panelEdge(c, glass, frame, 0.03, { skip: (q, r) => onCentre(glass, q, r) || Math.max(q[1], r[1]) < 0.01 });
+        rolledEdge(c, glass, frame, 0.03, 'paint', { skip: (q, r) => onCentre(glass, q, r) || Math.max(q[1], r[1]) < 0.01 });
         c.mat('plastic', plan.trim).ao(0.8);
         skin(c, glass, sheet, { offset: -0.03, inside: true, step: 0.3 });
         if (plan.blind !== 'all') {
@@ -213,8 +207,7 @@ export function boot(b: ModelBuilderApi, p: Panels, openings: readonly Opening[]
         const panel = deckLoop.map((q, i): Vec2 => (q[0] < 1e-4 || onEdge(p, q) ? q : insetLoop(deckLoop, GAP)[i]!));
         c.mat('paint').ao(1);
         skin(c, deck, panel);
-        c.ao(0.6);
-        panelEdge(c, deck, panel, 0.03, { skip: (q, r) => Math.max(q[0], r[0]) < 1e-4 || (onEdge(p, q) && onEdge(p, r)) });
+        rolledEdge(c, deck, panel, 0.03, 'paint', { skip: (q, r) => Math.max(q[0], r[0]) < 1e-4 || (onEdge(p, q) && onEdge(p, r)) });
         c.mat('metal-painted', '#2c2d2f').ao(0.5);
         skin(c, deck, panel, { offset: -0.03, inside: true, step: 0.3 });
       }

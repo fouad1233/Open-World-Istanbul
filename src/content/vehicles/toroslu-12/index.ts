@@ -1,5 +1,5 @@
-import type { ModelBuilderApi, Vec2 } from '@contracts';
-import { bead, cabin, cabinPlan, carBody, carDef, carSeats, classicShape, ink, numberPlate, onSurface, sideStrip, wallText, type CabinLook, type CabinPlan, type CarSpec, type Panels } from '@kit/vehicle/index.ts';
+import type { ModelBuilderApi } from '@contracts';
+import { cabin, cabinPlan, carBody, carDef, carSeats, classicShape, numberPlate, onSurface, sideStrip, standingBumper, wallText, type CabinLook, type CabinPlan, type CarSpec, type Panels } from '@kit/vehicle/index.ts';
 import manifest from './vehicle.json' with { type: 'json' };
 
 const PLASTIC = 'plastic#26282a';
@@ -22,28 +22,11 @@ const shape = classicShape({ length: 4.23, width: 1.62, height: 1.43, wheelbase:
   },
 });
 
-/** Bumper that stands off the body and ends in front of the wheel arch; the strips of the kit lie flat. */
-function bumper(b: ModelBuilderApi, p: Panels, end: 'nose' | 'tail', y: number, height: number, depth: number, reach: number): void {
+/** Indicators in the front bumper. */
+function indicators(b: ModelBuilderApi, p: Panels): void {
   if (b.lod === 2) return;
-  const { wall } = p.car, h = height / 2, u0 = wall[end](0, y)[0];
-  // Few points along the straight, many around the corner.
-  const bends = wall.lines(b.lod === 0 ? 0.2 : 0.5).u.map((u) => Math.abs(u - u0)).filter((a) => a > 0.02 && a < reach - 0.02).sort((a, c) => a - c);
-  const line = [0, ...bends, reach].map((a): Vec2 => wall[end](a, y));
-  b.mirrorX((c) => {
-    ink(c, PLASTIC).ao(1);
-    bead(c, wall, line, [[-h, -0.02], [-h, depth * 0.7], [-h * 0.5, depth], [h * 0.5, depth], [h, depth * 0.6], [h, -0.02]], { closed: false });
-    onSurface(c, wall, ...line.at(-1)!, (d) => d.box(0.02, height, depth * 0.9, { y: -h, z: -depth * 0.45 }));
-    if (end === 'nose') onSurface(c, wall, ...wall.nose(0.55, y), (d) => d.mat('indicator', '#d9812a').box(0.17, 0.05, 0.014, { y: -0.025, z: -depth, bevel: 0.004 }));
-  });
-}
-
-/** Small square door mirror on a stalk, as cars had it then; for the front doors. */
-function squareMirror(b: ModelBuilderApi, p: Panels): void {
-  const [x, y, z] = p.car.glass.at(p.glassFrontU + 0.06, 0.01);
-  b.at(x, y, z + 0.02, (c) => {
-    c.mat('black').ao(1).tube([[-0.02, 0.015, 0], [0.04, 0.03, -0.005], [0.075, 0.05, -0.01]], 0.013, { segments: 6 });
-    c.at({ x: 0.125, y: 0.018, ry: -0.12 }, (d) => d.box(0.155, 0.1, 0.05, { bevel: 0.016 }).mat('chrome').box(0.13, 0.076, 0.004, { y: 0.012, z: 0.026 }));
-  });
+  const { wall } = p.car;
+  b.mirrorX((c) => onSurface(c, wall, ...wall.nose(0.55, 0.45), (d) => d.mat('indicator', '#d9812a').box(0.17, 0.05, 0.014, { y: -0.025, z: -0.06, bevel: 0.004 })));
 }
 
 /** Rear bench a little further forward than the kit puts it, clear of the upright rear window. */
@@ -62,18 +45,16 @@ const spec: CarSpec = {
   tail: [{ shape: [[0.415, 0.55], [0.415, 0.665], [0.72, 0.655], [0.72, 0.55]], round: 0.014, look: 'slats', count: 2, indicator: 0.33, reverse: 0.22, frame: 'black' }],
   grilles: [{ shape: [[0, 0.578], [0.375, 0.578], [0.375, 0.712], [0, 0.716]], look: 'slats', count: 5, barTint: '#2b2d30', frame: 'black', round: 0.012 }],
   badge: { shape: 'bars', front: 0.645, size: 0.034 },
-  mirror: 'none', handle: 'flap', aerial: 'whip',
+  mirror: 'square', mirrorPaint: 'black', handle: 'flap', aerial: 'whip',
   plates: { front: null, rear: 0.615, rearOnBoot: true },
   exhaust: { x: 0.42, y: 0.23, style: 'single', r: 0.022 },
   cabin: null,
   extra: (b, p) => {
     cabin(b, p, seating, LOOK);
-    bumper(b, p, 'nose', 0.45, 0.14, 0.06, 1.14);
+    standingBumper(b, p, 'nose', 0.45, 1.14, { height: 0.14, material: PLASTIC });
+    indicators(b, p);
     if (b.lod < 2) onSurface(b, p.car.wall, ...p.car.wall.nose(0, 0.394), (c) => numberPlate(c, PLATE), 0.068);
-    bumper(b, p, 'tail', 0.455, 0.13, 0.055, 1.28);
-  },
-  doorExtra: (b, p, { row }) => {
-    if (row === 0) squareMirror(b, p);
+    standingBumper(b, p, 'tail', 0.455, 1.28, { height: 0.13, depth: 0.055, material: PLASTIC });
   },
   decor: (b, p) => sideStrip(b, p, -0.98, 0.62, 0.4, PLASTIC, 0.04, 0.012),
   bootExtra: (b, p) => b.mirrorX((c, side) => side < 0 && wallText(c, p, p.car.wall.tail(0.26, 0.697), 'TOROSLU', 0.026, 'chrome', { side, weight: 0.18 })),

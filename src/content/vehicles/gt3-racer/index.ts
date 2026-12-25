@@ -1,7 +1,6 @@
-import type { ModelBuilderApi, Vec2 } from '@contracts';
-import { carBody, carDef, coupeShape, diffuser, ink, rearWing, rollCage, skin, splitter, type CarSpec, type Panels } from '@kit/vehicle/index.ts';
+import type { ModelBuilderApi } from '@contracts';
+import { banner, carBody, carDef, coupeShape, diffuser, divePlanes, doorNumber, ink, label, lidNumber, patch, rearWing, rollCage, skin, splitter, type CarSpec, type Panels } from '@kit/vehicle/index.ts';
 import { clipRect } from '@kit/vehicle/region.ts';
-import { banner, divePlanes, label, lidNumber, patch, startNumber } from './decals.ts';
 import manifest from './vehicle.json' with { type: 'json' };
 
 const RED = 'metal-painted#d3121b', NAVY = 'metal-painted#131a2e', NUMBER = '61';
@@ -70,7 +69,7 @@ const spec: CarSpec = {
     patch(b, p, [[-0.75, 0.2], [0.1, 0.2], [0.72, 0.8], [0.1, 0.8]], NAVY);
     patch(b, p, [[0.16, 0.2], [0.36, 0.2], [0.94, 0.8], [0.76, 0.8]], RED);
     patch(b, p, [[1.66, 0.4], [2.1, 0.4], [2.1, 0.7], [1.86, 0.84], [1.62, 0.84]], RED);
-    startNumber(b, p, NUMBER, [0.02, 0.56], 0.21, side);
+    doorNumber(b, p, NUMBER, 0.02, 0.56, side, { r: 0.21 });
     if (p.zone === 0) label(b, p, [-0.36, 0.32], 'MERKUR', 0.075, 'white', side);
     if (p.zone === 'body') label(b, p, [1.86, 0.6], 'LODOS', 0.06, 'white', side);
   },

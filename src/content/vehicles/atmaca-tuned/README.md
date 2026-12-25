@@ -6,7 +6,7 @@
 flowchart LR
   J[vehicle.json] --> D[carDef]
   S["classicShape + tune"] --> L["lower(shape, DROP)"] --> C[CarSpec] --> D
-  T["stickers.ts<br/>glassText, sunStrip, curtain"] --> C
+  T["@kit glass-decor.ts<br/>glassText, sunStrip, curtain"] --> C
   N["neon, speakers, wing"] --> C
   D --> V[VehicleDef]
 ```

@@ -4,7 +4,8 @@ import { clamp, densify, lerp, rounded, thin } from './curve.ts';
 import { clipHalf, clipLine, clipRect, cutRegion, type Region } from './region.ts';
 import type { CarBody, WheelSize } from './shape.ts';
 import type { BodyWall } from './shell.ts';
-import { bead, gridStep, holeEdge, seam, skin, type Surface } from './surface.ts';
+import { signedArea } from '../model/geometry2d.ts';
+import { bead, GAP, gapEdge, gridStep, HALF_GAP, seam, skin, type Surface } from './surface.ts';
 
 export type RearKind = 'boot' | 'hatch' | 'engine' | 'bed' | 'fixed';
 
@@ -205,9 +206,15 @@ export class Panels {
     return lerp(y0, y1, 0.14);
   }
 
-  /** Loop of door `i` on the wall; without `i` the whole opening. */
-  doorLoop(i?: number): Vec2[] {
-    const a = this.doorEdge(i ?? 0), b = this.doorEdge(i === undefined ? this.plan.doors.length - 1 : i + 1);
+  /** How far an edge between two doors has to move so that both doors end `HALF_GAP` beside it after the inset of all loose panels. */
+  #shared(edge: number, side: 1 | -1, loose: boolean): number {
+    return loose && edge > 0 && edge < this.plan.doors.length - 1 ? side * (GAP - HALF_GAP) : 0;
+  }
+
+  /** Loop of door `i` on the wall; without `i` the whole opening. `loose` = the outline that a door is inset from. */
+  doorLoop(i?: number, loose = false): Vec2[] {
+    const move = (edge: number, side: 1 | -1): Vec2[] => this.doorEdge(edge).map(([u, v]): Vec2 => [u + this.#shared(edge, side, loose), v]);
+    const a = move(i ?? 0, -1), b = move(i === undefined ? this.plan.doors.length - 1 : i + 1, 1);
     const bottom = densify([a[a.length - 1]!, b[b.length - 1]!], 0.2, false);
     const loop = [...a, ...bottom.slice(1, -1), ...b.reverse()];
     const corner = a.length - 1, other = corner + bottom.length - 1;
@@ -224,8 +231,9 @@ export class Panels {
   }
 
   /** Loop of door `i` on the glass, from the belt around the window frame; without `i` the whole opening. */
-  doorGlassLoop(i?: number): Vec2[] {
-    const a = this.#glassEdge(i ?? 0), b = this.#glassEdge(i === undefined ? this.plan.doors.length - 1 : i + 1);
+  doorGlassLoop(i?: number, loose = false): Vec2[] {
+    const move = (edge: number, side: 1 | -1): Vec2[] => this.#glassEdge(edge).map(([u, v]): Vec2 => [u + this.#shared(edge, side, loose), v]);
+    const a = move(i ?? 0, -1), b = move(i === undefined ? this.plan.doors.length - 1 : i + 1, 1);
     const lead: Vec2[] = i ? [] : [[Math.min(this.car.glass.uFoot(this.plan.doors[0]!), a[0][0]), 0]];
     return densify([...lead, ...a.map((q, k): Vec2 => (lead.length && k === 0 ? [q[0], 0.05] : q)), b[1], b[0]], 0.12);
   }
@@ -247,7 +255,8 @@ export class Panels {
       doors.push(clipLine(rest, low, high, last ? 0.045 : 0.034));
       rest = clipLine(rest, high, low, last ? 0.03 : 0.034);
     }
-    const wide = rest.length > 2 && Math.max(...rest.map((q) => q[0])) - Math.min(...rest.map((q) => q[0])) > 0.06;
+    // Measured by its mean width: a leaning door edge leaves a long thin splinter of glass in the pillar.
+    const wide = rest.length > 2 && Math.abs(signedArea(rest)) > 0.075 * (Math.max(...rest.map((q) => q[1])) - Math.min(...rest.map((q) => q[1])));
     return { doors, quarter: wide ? rest : null };
   }
 
@@ -278,7 +287,7 @@ export class Panels {
   bonnetLoop(): Vec2[] {
     const { car, plan } = this, g = car.glass;
     const lead = 0.028, w = plan.bonnetWidth;
-    const back = this.foot(0, g.plan.length * 0.4, 0.085).filter((p) => p[0] < w - 0.02), zb = back[back.length - 1]![1];
+    const back = upTo(this.foot(0, g.plan.length * 0.4, 0.085), w - 0.02), zb = back[back.length - 1]![1];
     const zf = car.shape.frontAxle - 0.6;
     /** Side edge: a little narrower at the front. */
     const flank = (z: number): number => w - 0.06 * Math.max(0, (zb - z) / (zb - zf)) ** 2;
@@ -298,7 +307,7 @@ export class Panels {
   /** Black strip with wipers and air inlet between bonnet and windscreen, as (x, z). */
   cowlLoop(): Vec2[] {
     const g = this.car.glass, w = this.plan.bonnetWidth;
-    const a = this.foot(0, g.plan.length * 0.4, 0.078).filter((p) => p[0] < w - 0.02), b = this.foot(0, g.plan.length * 0.4).filter((p) => p[0] < w + 0.02);
+    const a = upTo(this.foot(0, g.plan.length * 0.4, 0.078), w - 0.02), b = upTo(this.foot(0, g.plan.length * 0.4), w + 0.02);
     return [...a, ...b.reverse()].map(([x, z]) => [x < 0.002 ? 0 : x, z]);
   }
 
@@ -306,7 +315,7 @@ export class Panels {
   bootDeckLoop(): Vec2[] {
     const { car, plan } = this, g = car.glass, G = g.plan.length, S = car.wall.plan.length;
     const w = plan.bootWidth;
-    const front = this.foot(G, G * 0.6, 0.05).filter((p) => p[0] < w - 0.03);
+    const front = upTo(this.foot(G, G * 0.6, 0.05), w - 0.03);
     const back = this.rim(S, this.bootU);
     return [...front, [w - 0.01, front[front.length - 1]![1] + 0.03] as Vec2, ...back.reverse()].map(([x, z]) => [x < 0.002 ? 0 : x, z]);
   }
@@ -316,7 +325,9 @@ export class Panels {
     const { car, plan } = this, S = car.wall.plan.length;
     // One u for the whole side edge, so that lamps can be split along it.
     const top = car.wall.rear(plan.bootWidth, 9), low = car.wall.tail(S - top[0], plan.bootSill), mid = car.wall.tail(0, plan.bootSill);
-    return densify(rounded([[S, car.wall.vRim], [top[0], car.wall.vRim], [low[0], low[1]], [S, mid[1]]], [0, 0, 0.05, 0], { steps: 3 }), 0.1);
+    // A sill just beside a crease would leave a row of slivers between the two; it follows the crease instead.
+    const crease = car.wall.creases.v.find((v) => Math.min(Math.abs(v - low[1]), Math.abs(v - mid[1])) < 0.022);
+    return densify(rounded([[S, car.wall.vRim], [top[0], car.wall.vRim], [low[0], crease ?? low[1]], [S, crease ?? mid[1]]], [0, 0, 0.05, 0], { steps: 3 }), 0.1);
   }
 
   /** Tailgate on the glass. */
@@ -324,6 +335,14 @@ export class Panels {
     const g = this.car.glass, G = g.plan.length, u = g.plan.corner[1] + 0.01;
     return densify([[G, 0], [G, g.vEdge * 0.985], [u, g.vEdge * 0.985], [u, 0]], 0.12);
   }
+}
+
+/** The start of a line that runs away from the middle, up to a given x: the end does not depend on the grid. */
+function upTo(line: readonly Vec2[], x: number): Vec2[] {
+  const n = line.findIndex((q) => q[0] >= x);
+  if (n < 1) return [...line];
+  const [a, b] = [line[n - 1]!, line[n]!], t = (x - a[0]) / (b[0] - a[0]);
+  return [...line.slice(0, n > 1 && x - a[0] < 0.012 ? n - 1 : n), [x, lerp(a[1], b[1], t)]];
 }
 
 /** Fixed body panels, both sides. `openings` are cut out of the wall. */
@@ -391,15 +410,17 @@ export function bodyPanels(b: ModelBuilderApi, p: Panels, openings: readonly Ope
     for (const pane of screens) screenBorder(c, glass, pane, 0.03);
     for (const pane of fixedPanes) screenBorder(c, glass, pane, 0.014);
     const offCentre = (q: Vec2, r: Vec2): boolean => Math.max(q[0], r[0]) < 1e-4 || Math.min(q[0], r[0]) > S - 1e-4;
-    holeEdge(c, deck, p.bonnetLoop(), 0.03, { seal: 0.03, skip: offCentre });
+    gapEdge(c, deck, p.bonnetLoop(), 0.03, 0.03, 'paint', { skip: offCentre });
     if (opens) {
-      if (!hatch) holeEdge(c, deck, p.bootDeckLoop(), 0.03, { seal: 0.03, skip: (q, r) => offCentre(q, r) || onRim(p, q, r) });
-      holeEdge(c, wall, p.bootWallLoop(), 0.03, { seal: 0.03, skip: (q, r) => offCentre(q, r) || Math.min(q[1], r[1]) > wall.vRim - 1e-4 });
-      if (hatch) holeEdge(c, glass, p.hatchGlassLoop(), 0.03, { seal: 0.03, skip: (q, r) => Math.min(q[0], r[0]) > G - 1e-4 || Math.max(q[1], r[1]) < 1e-4 });
+      if (!hatch) gapEdge(c, deck, p.bootDeckLoop(), 0.03, 0.03, 'paint', { skip: (q, r) => offCentre(q, r) || onRim(p, q, r) });
+      gapEdge(c, wall, p.bootWallLoop(), 0.03, 0.03, 'paint', { skip: (q, r) => offCentre(q, r) || Math.min(q[1], r[1]) > wall.vRim - 1e-4 });
+      if (hatch) gapEdge(c, glass, p.hatchGlassLoop(), 0.03, 0.03, 'paint', { skip: (q, r) => Math.min(q[0], r[0]) > G - 1e-4 || Math.max(q[1], r[1]) < 1e-4 });
     }
     if (loose) {
-      holeEdge(c, wall, p.doorLoop(), 0.05, { seal: 0.035, skip: (q, r) => Math.min(q[1], r[1]) > wall.vRim - 1e-3 });
-      if (!plan.open) holeEdge(c, glass, p.doorGlassLoop(), 0.035, { seal: 0.03, skip: (q, r) => Math.max(q[1], r[1]) < 1e-4 });
+      const top = (q: Vec2, r: Vec2): boolean => Math.min(q[1], r[1]) > wall.vRim - 1e-3, low = (q: Vec2, r: Vec2): boolean => q[1] + r[1] < vAt(car, height) * 2;
+      gapEdge(c, wall, p.doorLoop(), 0.05, 0.035, 'paint', { skip: (q, r) => top(q, r) || (height > 0 && low(q, r)) });
+      if (height > 0) gapEdge(c, wall, p.doorLoop(), 0.05, 0.035, clad, { skip: (q, r) => top(q, r) || !low(q, r) });
+      if (!plan.open) gapEdge(c, glass, p.doorGlassLoop(), 0.035, 0.03, 'paint', { skip: (q, r) => Math.max(q[1], r[1]) < 1e-4 });
       centrePillars(c, p);
     }
     // The seal along the foot of the side glass; the doors carry their own piece.
@@ -488,6 +509,11 @@ function centrePillars(b: ModelBuilderApi, p: Panels): void {
   const { car, plan } = p;
   for (const z of plan.doors.slice(1, -1)) {
     const u = car.wall.side(z, 9)[0], g = car.glass.uFoot(z), low = car.wall.side(z, p.doorSill(z))[1];
+    // Bottom of the gap between the two doors.
+    const line = (s: Surface, path: readonly Vec2[]): void => bead(b, s, densify(path, 0.12, false), [[-0.014, -0.05], [0, -0.005], [0.014, -0.05]], { closed: false });
+    b.mat('paint', '#7d7d7d').ao(0.5);
+    line(car.wall, p.doorEdge(plan.doors.indexOf(z)));
+    if (!plan.open) line(car.glass, [[g, 0], [g, car.glass.vEdge * 0.985]]);
     for (const inside of [false, true]) {
       b.mat(inside ? 'plastic' : 'black', inside ? plan.trim : undefined).ao(0.55);
       skin(b, car.wall, [[u - 0.07, low], [u + 0.07, low], [u + 0.05, car.wall.vBelt], [u - 0.05, car.wall.vBelt]], { offset: inside ? -0.1 : -0.052, inside, step: 0.25 });
@@ -515,7 +541,7 @@ export function wheelHouses(b: ModelBuilderApi, wall: BodyWall, wells: readonly 
         bead(c, wall, lip, [[-width, -0.004], [-width * 0.94, 0.009], [-width * 0.45, 0.015], [0.002, 0.004], [0.002, -0.03]], { closed: false, partOfLoop: true });
       } else {
         c.mat('paint').ao(0.75);
-        bead(c, wall, lip, [[-0.022, 0], [-0.012, 0.0035], [-0.002, 0.003], [0.002, -0.002], [0.002, -0.028]], { closed: false, partOfLoop: true });
+        bead(c, wall, lip, [[-0.022, 0], [-0.012, 0.0035], [0.001, 0.0025], [0.002, -0.028]], { closed: false, partOfLoop: true });
       }
     }
   });

@@ -5,7 +5,7 @@
 ```mermaid
 flowchart LR
   S["supercarShape + spec"] --> D[carDef]
-  J[vehicle.json] --> D --> B["visor.ts<br/>black glasshouse"] --> H["hinge.ts<br/>slantedDoors"] --> V[VehicleDef]
+  J[vehicle.json] --> D --> B["visor.ts<br/>black glasshouse"] --> H["@kit hinge.ts<br/>slantedDoors"] --> V[VehicleDef]
 ```
 
 - Signature: necktie-shaped intake behind the door, black roof and pillars that read as one visor, a light line over the whole tail, no exhaust.

@@ -149,6 +149,34 @@ export function panelEdge(b: ModelBuilderApi, s: Surface, loop: readonly Vec2[],
   if (b.detail) bead(b, s, loop, [[0, -depth], [0, 0]], opts);
 }
 
+/** Distance of a loose panel from the edge of its opening. Rolled edges on both sides fill most of it; only 3 mm are deep. */
+export const GAP = 0.0095;
+/** Distance of two loose panels from the line between them. */
+export const HALF_GAP = 0.0045;
+const ROLL = 0.003;
+
+/**
+ * Colours of a panel gap: rolled edge and bottom. A gap is thinner than a pixel from ten metres on, so it is a darker shade
+ * of the paint in soft steps instead of a black line, which would break up into dots.
+ */
+const shades = (material: string): readonly [readonly [string, string?], readonly [string, string?]] => (/^paint/.test(material) ? [[material, '#c4c4c4'], [material, '#7d7d7d']] : [['black'], ['black']]);
+
+/** Edge of an opening in the body beside a loose panel, with the slanted ledge (`seal` metres wide, down to `depth` below the skin) the panel closes against. */
+export function gapEdge(b: ModelBuilderApi, s: Surface, loop: readonly Vec2[], depth: number, seal: number, material: string, opts: BeadOptions = {}): void {
+  if (!b.detail) return;
+  const [roll, bottom] = shades(material);
+  bead(b.mat(...roll).ao(0.8), s, loop, [[0, 0], [ROLL, -0.002]], opts);
+  bead(b.mat(...bottom).ao(0.5), s, loop, [[ROLL, -0.002], [seal, -depth]], opts);
+}
+
+/** Rolled edge of a loose panel. */
+export function rolledEdge(b: ModelBuilderApi, s: Surface, loop: readonly Vec2[], depth: number, material: string, opts: BeadOptions = {}): void {
+  if (!b.detail) return;
+  const [roll, bottom] = shades(material);
+  bead(b.mat(...bottom).ao(0.5), s, loop, [[-ROLL, -depth], [-ROLL, -0.002]], opts);
+  bead(b.mat(...roll).ao(0.8), s, loop, [[-ROLL, -0.002], [0, 0]], opts);
+}
+
 /** Adds the points where an open line crosses a crease; a chord across it would dive under the skin. */
 function atCreases(path: readonly Vec2[], creases: readonly number[]): Vec2[] {
   return path.flatMap((q, i): Vec2[] => {
@@ -159,13 +187,13 @@ function atCreases(path: readonly Vec2[], creases: readonly number[]): Vec2[] {
   });
 }
 
-/** Dark hairline between two fixed panels. */
-export function seam(b: ModelBuilderApi, s: Surface, path: readonly Vec2[], opts: BeadOptions & { width?: number } = {}): void {
+/** Line between two fixed panels, drawn in darker shades of the paint; `material` is what the panels are made of. */
+export function seam(b: ModelBuilderApi, s: Surface, path: readonly Vec2[], opts: BeadOptions & { width?: number; material?: string } = {}): void {
   if (!b.detail) return;
-  const w = (opts.width ?? 0.005) / 2;
+  const w = (opts.width ?? 0.009) / 2, line = atCreases(densify(path, 0.12, opts.closed ?? false), s.creases?.v ?? []), [soft, dark] = shades(opts.material ?? 'paint');
   b.at({}, (c) => {
-    c.mat('black').ao(0.35);
-    bead(c, s, atCreases(densify(path, 0.07, opts.closed ?? false), s.creases?.v ?? []), [[-w, 0], [w, 0]], { closed: false, offset: 0.0012, ...opts });
+    bead(c.mat(...soft).ao(0.8), s, line, [[-w, 0], [0, 0]], { closed: false, offset: 0.0014, ...opts });
+    bead(c.mat(...dark).ao(0.5), s, line, [[0, 0], [w, 0]], { closed: false, offset: 0.0014, ...opts });
   });
 }
 

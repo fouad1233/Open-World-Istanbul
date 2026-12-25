@@ -6,7 +6,7 @@
 flowchart LR
   S["supercarShape + spec"] --> D[carDef]
   E["extra: strip and lens<br/>inside the socket"] --> S
-  J[vehicle.json] --> D --> H["hinge.ts<br/>slantedDoors"] --> V[VehicleDef]
+  J[vehicle.json] --> D --> H["@kit hinge.ts<br/>slantedDoors"] --> V[VehicleDef]
 ```
 
 - Signature: lamp and air intake share one dark socket, glass canopy with a thin pillar, tail that is nearly all mesh.

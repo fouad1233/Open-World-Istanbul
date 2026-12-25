@@ -1,6 +1,5 @@
 import type { Vec2 } from '@contracts';
-import { carBody, carDef, chinLip, diffuser, skin, supercarShape, tailSpoiler, type CarSpec } from '@kit/vehicle/index.ts';
-import { slantedDoors } from './hinge.ts';
+import { carBody, carDef, chinLip, diffuser, skin, slantedDoors, supercarShape, tailSpoiler, type CarSpec } from '@kit/vehicle/index.ts';
 import { blackVisor } from './visor.ts';
 import manifest from './vehicle.json' with { type: 'json' };
 

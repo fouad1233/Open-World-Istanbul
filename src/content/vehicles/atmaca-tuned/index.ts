@@ -1,9 +1,5 @@
 import type { ModelBuilderApi, Vec2, Vec3 } from '@contracts';
-import {
-  bead, cabin, cabinPlan, carBody, carDef, carSeats, chinLip, classicShape, numberPlate, onSurface, rearWing, sideStrip, wallText,
-  type CabinLook, type CabinPlan, type CarShape, type CarSpec, type CurvePoint, type Panels,
-} from '@kit/vehicle/index.ts';
-import { curtain, glassText, sunStrip } from './stickers.ts';
+import { cabin, cabinPlan, carBody, carDef, carSeats, chinLip, classicShape, curtain, glassText, numberPlate, onSurface, rearWing, sideStrip, standingBumper, sunStrip, wallText, type CabinLook, type CabinPlan, type CarShape, type CarSpec, type CurvePoint } from '@kit/vehicle/index.ts';
 import manifest from './vehicle.json' with { type: 'json' };
 
 const PLATE = '34 ATM 34';
@@ -35,35 +31,12 @@ function lower(s: CarShape, d: number): CarShape {
 
 const shape = lower(standard, DROP);
 
-/** Small square door mirror in body colour; for the front doors. */
-function squareMirror(b: ModelBuilderApi, p: Panels): void {
-  const [x, y, z] = p.car.glass.at(p.glassFrontU + 0.06, 0.01);
-  b.at(x, y, z + 0.02, (c) => {
-    c.mat('black').ao(1).tube([[-0.02, 0.015, 0], [0.075, 0.05, -0.01]], 0.013, { segments: 5 });
-    c.at({ x: 0.125, y: 0.018, ry: -0.12 }, (d) => d.mat('paint').box(0.155, 0.1, 0.05, { bevel: 0.016 }).mat('chrome').box(0.13, 0.076, 0.004, { y: 0.012, z: 0.026 }));
-  });
-}
-
 /** Rear bench a little further forward than the kit puts it, clear of the upright rear window. */
 const seating = ((): CabinPlan => {
   const plan = cabinPlan(carBody(shape)), [front, rear] = plan.rows;
   return { ...plan, rows: [{ ...front!, y: 0.34 }, { ...rear!, z: 0.76, y: 0.35 }] };
 })();
 const LOOK: CabinLook = { style: 'classic', dash: '#17171a', seat: '#5b2a8c', seatMaterial: 'fabric', wheelStyle: 'race', lining: '#2a2230', carpet: '#1b1420' };
-
-/** Painted bumper with an extra-deep skirt; stands off the body. */
-function bumper(b: ModelBuilderApi, p: Panels, end: 'nose' | 'tail', y: number, reach: number): void {
-  if (b.lod === 2) return;
-  const { wall } = p.car, h = 0.0625, depth = 0.055, u0 = wall[end](0, y)[0];
-  // Few points along the straight, many around the corner.
-  const bends = wall.lines(b.lod === 0 ? 0.2 : 0.5).u.map((u) => Math.abs(u - u0)).filter((a) => a > 0.02 && a < reach - 0.02).sort((a, c) => a - c);
-  const line = [0, ...bends, reach].map((a): Vec2 => wall[end](a, y));
-  b.mirrorX((c) => {
-    c.mat('paint').ao(1);
-    bead(c, wall, line, [[-h, -0.02], [-h, depth * 0.8], [-h * 0.75, depth], [h * 0.75, depth], [h, depth * 0.8], [h, -0.02]], { closed: false });
-    onSurface(c, wall, ...line.at(-1)!, (d) => d.box(0.02, h * 2, depth, { y: -h, z: -depth / 2 }));
-  });
-}
 
 /** Tubes under the sills, the nose and the tail. */
 function neon(b: ModelBuilderApi): void {
@@ -93,14 +66,14 @@ const spec: CarSpec = {
     { shape: [[0, 0.525], [0.35, 0.525], [0.35, 0.667], [0, 0.667]], look: 'mesh', count: 7, frame: 'black', round: 0.01 },
     { shape: [[0, 0.175], [0.5, 0.175], [0.46, 0.265], [0, 0.265]], look: 'open', round: 0.015 },
   ],
-  mirror: 'none', handle: 'flush', aerial: null, wipers: 1,
+  mirror: 'square', handle: 'flush', aerial: null, wipers: 1,
   plates: { front: null, rear: 0.597 },
   exhaust: { x: -0.47, y: 0.175, style: 'single', r: 0.056 },
   cabin: null,
   extra: (b, p) => {
     cabin(b, p, seating, LOOK);
-    bumper(b, p, 'nose', 0.37, 1.09);
-    bumper(b, p, 'tail', 0.4, 1.31);
+    standingBumper(b, p, 'nose', 0.37, 1.09, { depth: 0.055, material: 'paint' });
+    standingBumper(b, p, 'tail', 0.4, 1.31, { depth: 0.055, material: 'paint' });
     chinLip(b, p, 'black', 0.05, 0.02);
     neon(b);
     speakers(b);
@@ -113,7 +86,6 @@ const spec: CarSpec = {
     glassText(b, p, 'backlight', 'YOLLA GİTSİN', 0.6, 0.04, PINK);
   },
   doorExtra: (b, p, { row }) => {
-    if (row === 0) squareMirror(b, p);
     if (row === 1) curtain(b, p, p.panes().doors[1]!, CLOTH);
   },
   bootExtra: (b, p) => rearWing(b, p, 1.95, 1.34, { height: 0.17, chord: 0.17 }),

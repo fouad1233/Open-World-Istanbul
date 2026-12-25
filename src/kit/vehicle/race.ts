@@ -38,7 +38,7 @@ export function rearWing(b: ModelBuilderApi, p: Panels, z: number, width: number
   if (b.lod === 2 || opts.strut === 'ends') return;
   const x = width * 0.3, foot = z + (opts.strut === 'swan' ? -0.1 : 0.04), low = deck.height(x, Math.min(foot, p.car.shape.length / 2 - 0.08)) - 0.02;
   b.mirrorX((c) => c.mat('iron-black').at({ x }, (d) => {
-    if (opts.strut === 'swan') slab(d, [[foot, low], [foot + 0.12, low], [foot + 0.09, y + 0.02], [z + 0.12, y + 0.075], [z + 0.12, y + 0.02], [z + 0.06, y + 0.012], [z + 0.03, y + 0.11], [foot - 0.02, y + 0.08]], 0.014);
+    if (opts.strut === 'swan') slab(d, [[foot, low], [foot + 0.1, low], [z - 0.03, y + 0.01], [z + 0.01, y + 0.055], [z + 0.07, y + 0.055], [z + 0.08, y - 0.002], [z + 0.15, y - 0.002], [z + 0.145, y + 0.07], [z + 0.08, y + 0.105], [z - 0.02, y + 0.1], [foot + 0.005, y + 0.055]], 0.014);
     else slab(d, [[foot, low], [foot + 0.13, low], [z + 0.17, y - 0.005], [z + 0.05, y - 0.01]], 0.014);
   }));
 }
@@ -73,8 +73,10 @@ export function diffuser(b: ModelBuilderApi, p: Panels, width: number, fins = 5,
 /** Coloured stripes over bonnet, roof and boot, drawn on the right half for `decor`. Offsets are half widths from the middle: `[[0.05, 0.2]]` = two stripes. */
 export function stripes(b: ModelBuilderApi, p: Panels, tracks: ReadonlyArray<Vec2>, material: string): void {
   if (b.lod === 2) return;
-  const { deck, roof } = p.car, { zone } = p, lid = p.plan.rear === 'boot', opts = { offset: 0.0022, step: 0.16 };
+  const { deck, roof } = p.car, { zone } = p, lid = p.plan.rear === 'boot';
   const metal: Vec2[][] = zone === 'bonnet' ? [p.bonnetLoop()] : zone === 'boot' && lid ? [p.bootDeckLoop()] : zone === 'all' ? [p.deckOutline(true), ...(lid ? [p.deckOutline(false)] : [])] : [];
+  // The grid of the metal itself: a coarser one would dip into it.
+  const opts = { offset: 0.004 };
   ink(b, material).ao(1);
   for (const [x0, x1] of tracks) {
     for (const loop of metal) skin(b, deck, clipRect(loop, x0, x1, -99, 99), opts);
@@ -87,9 +89,9 @@ export function doorNumber(b: ModelBuilderApi, p: Panels, text: string, z: numbe
   const { wall } = p.car, [u, v] = wall.side(z, y), n = b.lod === 0 ? 26 : 10, r = look.r ?? 0.2;
   if (b.lod === 2 || !p.carries(u, v)) return;
   ink(b, look.field ?? 'white').ao(1);
-  skin(b, wall, Array.from({ length: n }, (_, i): Vec2 => [u + Math.cos((i / n) * Math.PI * 2) * r, v + Math.sin((i / n) * Math.PI * 2) * r]), { offset: 0.0015, step: 0.2 });
+  skin(b, wall, Array.from({ length: n }, (_, i): Vec2 => [u + Math.cos((i / n) * Math.PI * 2) * r, v + Math.sin((i / n) * Math.PI * 2) * r]), { offset: 0.008 });
   const h = r * 1.15, k = Math.min(1, (r * 1.5) / letteringWidth(text, h));
-  wallText(b, p, [u, v], text, h * k, look.digits ?? 'black', { weight: 0.16, side });
+  b.at({ x: 0.0095 }, (c) => wallText(c, p, [u, v], text, h * k, look.digits ?? 'black', { weight: 0.17, side }));
 }
 
 /** Tubes of a safety cage inside the glasshouse. */

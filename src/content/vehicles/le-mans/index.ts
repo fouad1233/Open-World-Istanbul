@@ -1,6 +1,5 @@
 import type { ModelBuilderApi, Vec2 } from '@contracts';
-import { bead, cabinPlan, carBody, carDef, carSeat, carSeats, diffuser, pod, rollCage, seam, skin, slab, splitter, steeringWheel, supercarShape, type CabinPlan, type CarSpec, type Panels } from '@kit/vehicle/index.ts';
-import { banner, divePlanes, label, lidNumber, patch, startNumber } from './decals.ts';
+import { banner, bead, cabinPlan, carBody, carDef, carSeat, carSeats, diffuser, divePlanes, doorNumber, label, lidNumber, patch, pod, rollCage, seam, skin, slab, splitter, steeringWheel, supercarShape, type CabinPlan, type CarSpec, type Panels } from '@kit/vehicle/index.ts';
 import manifest from './vehicle.json' with { type: 'json' };
 
 const RED = 'metal-painted#d20f1e', INK = 'metal-painted#14161a', NUMBER = '34';
@@ -133,7 +132,7 @@ const spec: CarSpec = {
     patch(b, p, [[-0.7, 0.13], [0.5, 0.13], [1.12, 0.74], [0.72, 0.62], [0.1, 0.5]], INK);
     patch(b, p, [[0.55, 0.13], [0.76, 0.13], [1.2, 0.56], [1.2, 0.76]], RED);
     patch(b, p, [[1.96, 0.26], [2.36, 0.34], [2.36, 0.68], [1.96, 0.76]], INK, 0.012);
-    startNumber(b, p, NUMBER, [0.12, 0.33], 0.145, side);
+    doorNumber(b, p, NUMBER, 0.12, 0.33, side, { r: 0.145 });
     label(b, p, [-0.2, 0.3], 'PORTO', 0.06, 'white', side);
     label(b, p, [2.16, 0.56], '24 SAAT', 0.05, 'white', side);
   },

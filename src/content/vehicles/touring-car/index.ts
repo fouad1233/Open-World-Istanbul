@@ -1,6 +1,5 @@
 import type { ModelBuilderApi } from '@contracts';
-import { carBody, carDef, diffuser, hatchShape, rearWing, rollCage, slab, splitter, tailSpoiler, type CarSpec, type Panels } from '@kit/vehicle/index.ts';
-import { banner, divePlanes, label, lidNumber, patch, startNumber } from './decals.ts';
+import { banner, carBody, carDef, diffuser, divePlanes, doorNumber, hatchShape, label, lidNumber, patch, rearWing, rollCage, slab, splitter, tailSpoiler, type CarSpec, type Panels } from '@kit/vehicle/index.ts';
 import manifest from './vehicle.json' with { type: 'json' };
 
 const RED = 'metal-painted#d8121f', INK = 'metal-painted#17191d', NUMBER = '7';
@@ -62,7 +61,7 @@ const spec: CarSpec = {
     patch(b, p, [[-0.95, 0.2], [0.95, 0.2], [0.95, 0.5], [2.2, 0.68], [2.2, 0.84], [0.8, 0.7]], RED);
     patch(b, p, [[-0.95, 0.27], [0.86, 0.73], [0.86, 0.765], [-0.95, 0.35]], INK);
     patch(b, p, [[1.16, 0.805], [2.2, 0.865], [2.2, 0.885], [1.3, 0.835]], INK);
-    startNumber(b, p, NUMBER, [-0.42, 0.6], 0.19, side);
+    doorNumber(b, p, NUMBER, -0.42, 0.6, side, { r: 0.19 });
     if (p.zone === 1) label(b, p, [0.5, 0.36], 'HONDAR', 0.09, 'white', side);
     if (p.zone === 0) label(b, p, [-0.05, 0.31], 'SİMİTÇİ', 0.06, 'white', side);
     if (p.zone === 'body') label(b, p, [1.95, 0.77], 'KORNA', 0.055, 'white', side);

@@ -1,6 +1,5 @@
 import type { ModelBuilderApi } from '@contracts';
-import { archCut, carBody, carDef, chinLip, coupeShape, onSurface, rearWing, rollCage, tailSpoiler, type CarSpec, type Panels } from '@kit/vehicle/index.ts';
-import { banner, divePlanes, label, lidNumber, patch, startNumber } from './decals.ts';
+import { archCut, banner, carBody, carDef, chinLip, coupeShape, divePlanes, label, lidNumber, onSurface, patch, rearWing, rollCage, tailSpoiler, type CarSpec, type Panels } from '@kit/vehicle/index.ts';
 import manifest from './vehicle.json' with { type: 'json' };
 
 const LIME = 'metal-painted#c8f000', NIGHT = 'metal-painted#15131f';

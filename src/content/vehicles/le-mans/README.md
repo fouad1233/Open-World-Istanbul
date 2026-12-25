@@ -6,7 +6,7 @@ A closed prototype ("Porto 963 LM", invented): wheel boxes higher than the deck,
 flowchart LR
   J[vehicle.json] --> D[carDef]
   S["supercarShape + deckSculpt<br/>wheel boxes, bubble"] --> P[CarSpec]
-  L["decals.ts<br/>livery"] --> P
+  L["@kit livery.ts"] --> P
   E["index.ts<br/>light bars, fin, wing, louvres,<br/>mirrors, own interior"] --> P
   P --> D --> V[VehicleDef: one seat]
 ```
