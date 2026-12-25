@@ -60,8 +60,8 @@ export default {
   update(dt) {
     if (!director) return;
     // `?event=` waits until the streets around the player are there.
-    if (forced && (waited += dt) > 2) {
-      const p = ctx.services.tryGet('player')?.position;
+    if (forced && (waited += dt) > 0.5) {
+      const p = ctx.services.tryGet('player')?.position ?? ctx.services.tryGet('render')?.camera.position;
       if (p && ctx.services.get('world').isReady(p.x, p.z, 40) && director.force(forced)) forced = null;
     }
     director.update(dt);

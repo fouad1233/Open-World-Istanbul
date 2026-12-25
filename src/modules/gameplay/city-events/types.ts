@@ -26,6 +26,8 @@ export interface CityEvent {
   chance(s: Situation): number;
   /** `road` = on a carriageway, `walk` = beside it facing it, `shore` = at the water facing it, or one fixed place. */
   site: 'road' | 'walk' | 'shore' | LatLon;
+  /** What a fixed place looks at across the water: the scene moves from `site` towards it to the edge of the quay. */
+  facing?: LatLon;
   /** Metres from the player where it may begin. */
   distance: readonly [number, number];
   /** Builds the scene. Everything made through the stage is cleared away by the director. */

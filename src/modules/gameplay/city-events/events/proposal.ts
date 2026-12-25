@@ -5,7 +5,7 @@ import { fair, hours, type CityEvent } from '../types.ts';
 export default {
   id: 'proposal',
   title: { tr: "Kız Kulesi'ne karşı evlilik teklifi", en: "Proposal before the Maiden's Tower" },
-  weight: 2, cooldown: 1800, seconds: 90, site: [41.0214, 29.0083], distance: [30, 180],
+  weight: 2, cooldown: 1800, seconds: 90, site: [41.0214, 29.0083], facing: [41.0211, 29.0041], distance: [30, 180],
   chance: (s) => (fair(s) && hours(s, 17, 22) ? 2 : 0),
   play(stage) {
     stage.thing('proposal', proposal, 0, 0);

@@ -21,10 +21,22 @@ export function findSite(ctx: GameContext, event: CityEvent, forced: boolean, ra
     return d > UNSEEN || Math.abs(off) > 1.25;
   };
   if (typeof event.site !== 'string') {
-    const p = world.toLocal(event.site), at: Vec3 = [p.x, world.surfaceHeight(p.x, p.z), p.z];
-    // A fixed place has its own heading: towards the sea side the file chose.
-    return forced || fits(at) ? { at, yaw: yawToWater(ctx, p.x, p.z) ?? 0 } : null;
+    const p = world.toLocal(event.site);
+    let { x, z } = p, yaw = 0;
+    if (event.facing) {
+      const to = world.toLocal(event.facing), d = Math.hypot(to.x - p.x, to.z - p.z) || 1, dx = (to.x - p.x) / d, dz = (to.z - p.z) / d;
+      yaw = Math.atan2(-dx, -dz);
+      for (let step = 0; step < 150 && !world.isWater(x + dx * 5, z + dz * 5); step++) [x, z] = [x + dx * 2, z + dz * 2];
+    }
+    const at: Vec3 = [x, world.surfaceHeight(x, z), z];
+    return forced || fits(at) ? { at, yaw } : null;
   }
+  const ahead = (d: number): Site => {
+    const x = eye.x - Math.sin(look) * d, z = eye.z - Math.cos(look) * d;
+    return { at: [x, world.surfaceHeight(x, z), z], yaw: look };
+  };
+  // Asked for by hand: right in front of whoever asks.
+  if (forced && event.site === 'walk') return ahead(11);
   for (let attempt = 0; attempt < 14; attempt++) {
     const angle = forced ? look + (attempt ? (random() - 0.5) * 1.2 : 0) : random() * Math.PI * 2;
     const d = forced ? 14 + attempt * 1.5 : event.distance[0] + random() * (event.distance[1] - event.distance[0]);
@@ -32,7 +44,7 @@ export function findSite(ctx: GameContext, event: CityEvent, forced: boolean, ra
     const site = event.site === 'shore' ? shore(ctx, x, z) : street(ctx, event.site as 'road' | 'walk', x, z);
     if (site && (forced || fits(site.at))) return site;
   }
-  return forced ? { at: [eye.x - Math.sin(look) * 14, world.surfaceHeight(eye.x - Math.sin(look) * 14, eye.z - Math.cos(look) * 14), eye.z - Math.cos(look) * 14], yaw: look } : null;
+  return forced ? ahead(14) : null;
 }
 
 function yawToWater(ctx: GameContext, x: number, z: number): number | null {
