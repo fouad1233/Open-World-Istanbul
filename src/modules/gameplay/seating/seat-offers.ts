@@ -1,7 +1,7 @@
 import type { Interactable, InteractionService, PlayerService } from '@contracts';
 import type { SpotPlace, SpotService, WorldSpot } from '@contracts/ext/spots.ts';
 import '@contracts/ext/interaction.ts';
-import { offerOf, reachable, type Offer } from './offers.ts';
+import { offerOf, offerPriority, reachable, type Offer } from './offers.ts';
 
 const SEARCH_SECONDS = 0.15, SEARCH_RADIUS = 2.2;
 /** More seats than this are never within reach of one hand. */
@@ -34,8 +34,9 @@ export class SeatOffers {
         spot: null, offer: { prompt: { tr: '', en: '' }, reach: 0 }, place,
         item: {
           id: `seat-${i}`, position: place, radius: 1.8,
-          // Doors, goods and people come before a place to sit.
-          priority: -1,
+          get priority() {
+            return slot.spot ? offerPriority(slot.spot, Math.hypot(place.x - player.position.x, place.z - player.position.z)) : -1;
+          },
           prompt: () => slot.offer.prompt,
           enabled: () => slot.spot !== null && this.#usable(slot.spot, slot.offer, place),
           use: () => (slot.spot ? use(slot.spot) : undefined),

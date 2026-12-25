@@ -113,7 +113,7 @@ export class ShopPanel {
     this.#status.hidden = !status;
     if (status) ui.write(this.#status, status);
     this.#grid.replaceChildren(...this.#offers.map((o, n) => {
-      const tag = el('span', 'shop-tag', ...(o.price ? [el('b', 'ui-number', o.price.toLocaleString('tr-TR')), el('i', '', '₺')] : [say(ui, 'b', '', { tr: 'bedava', en: 'free' })]));
+      const tag = el('span', 'shop-tag', ...(o.price ? [el('b', 'ui-number', ui.money(o.price).replace('₺', '').trim()), el('i', '', '₺')] : [say(ui, 'b', '', { tr: 'bedava', en: 'free' })]));
       const tile = el('button', 'shop-item', picture('shop-icon', o.svg), say(ui, 'span', 'shop-name', o.name), tag);
       if (n < 9) tile.append(el('kbd', 'ui-key shop-quick', String(n + 1)));
       tile.append(el('b', 'shop-owned ui-number'));
@@ -136,7 +136,8 @@ export class ShopPanel {
       tile.toggleAttribute('data-blocked', Boolean(o?.blocked?.()));
     }
     const own = this.#detail.querySelector('.shop-have'), o = this.#offers[this.#chosen];
-    if (own && o?.owned) this.#ui.write(own as HTMLElement, { tr: `Sende ${o.owned()} tane var`, en: `You have ${o.owned()}` });
+    const n = o?.owned?.() ?? 0;
+    if (own) this.#ui.write(own as HTMLElement, n ? { tr: `Sende ${n} tane var`, en: `You have ${n}` } : { tr: '', en: '' });
   }
 
   #purse(): void {

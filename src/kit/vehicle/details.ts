@@ -4,9 +4,9 @@ import type { Panels } from './body.ts';
 import { lerp } from './curve.ts';
 import type { BodyWall } from './shell.ts';
 import { ink, pod, slab } from './forms.ts';
-import { bead, normalAt } from './surface.ts';
+import { bead, normalAt, onSurface } from './surface.ts';
 
-export type MirrorStyle = 'modern' | 'round' | 'sport' | 'van' | 'none';
+export type MirrorStyle = 'modern' | 'round' | 'sport' | 'van' | 'square' | 'none';
 
 /** Door mirror at the front corner of the side glass; draw it inside the front door. Mirrored by the caller for the left side. */
 export function doorMirror(b: ModelBuilderApi, p: Panels, style: MirrorStyle = 'modern', paint = 'paint'): void {
@@ -26,6 +26,11 @@ export function doorMirror(b: ModelBuilderApi, p: Panels, style: MirrorStyle = '
       c.mat('chrome').box(0.165, 0.2, 0.004, { x: 0.18, y: 0.12, z: 0.026 }).box(0.165, 0.085, 0.004, { x: 0.18, y: 0.02, z: 0.026 });
       return;
     }
+    if (style === 'square') {
+      c.mat('black').ao(1).tube([[-0.02, 0.015, 0], [0.04, 0.03, -0.005], [0.075, 0.05, -0.01]], 0.013, { segments: 6 });
+      c.at({ x: 0.125, y: 0.018, ry: -0.12 }, (d) => ink(d, paint).box(0.155, 0.1, 0.05, { bevel: 0.016 }).mat('chrome').box(0.13, 0.076, 0.004, { y: 0.012, z: 0.026 }));
+      return;
+    }
     const sport = style === 'sport', w = sport ? 0.17 : 0.2, h = sport ? 0.1 : 0.135;
     c.mat('plastic', '#17181a');
     pod(c, [{ at: -0.02, y: 0.028, w: 0.075, h: 0.055, n: 4 }, { at: 0.07, y: 0.045, w: 0.05, h: sport ? 0.03 : 0.045, n: 4 }], { axis: 'x', segments: 8 });
@@ -35,11 +40,11 @@ export function doorMirror(b: ModelBuilderApi, p: Panels, style: MirrorStyle = '
       pod(d, [
         { at: -0.095, w: w * 0.35, h: h * 0.3, x: -0.01 }, { at: -0.085, w: w * 0.66, h: h * 0.6, x: -0.006, n: 2.6 }, { at: -0.05, w: w * 0.92, h: h * 0.92, n: 3.2 },
         { at: 0, w, h, n: 3.8 }, { at: 0.045, w: w * 0.99, h: h * 0.98, n: 4 },
-      ], { segments: 16, open: true });
+      ], { segments: 12, open: true });
       d.mat('black');
-      pod(d, [{ at: 0.045, w: w * 0.99, h: h * 0.98, n: 4 }, { at: 0.041, w: w * 0.9, h: h * 0.88, n: 4 }], { segments: 16, open: true });
+      pod(d, [{ at: 0.045, w: w * 0.99, h: h * 0.98, n: 4 }, { at: 0.041, w: w * 0.9, h: h * 0.88, n: 4 }], { segments: 12, open: true });
       d.mat('chrome');
-      pod(d, [{ at: 0.028, w: w * 0.9, h: h * 0.88, n: 4 }, { at: 0.036, w: w * 0.9, h: h * 0.88, n: 4 }], { segments: 16 });
+      pod(d, [{ at: 0.028, w: w * 0.9, h: h * 0.88, n: 4 }, { at: 0.036, w: w * 0.9, h: h * 0.88, n: 4 }], { segments: 12 });
     });
   });
 }
@@ -175,6 +180,31 @@ export function bumperStrip(b: ModelBuilderApi, p: Panels, end: 'nose' | 'tail',
     c.mat(material, tint);
     const line = Array.from({ length: n + 1 }, (_, i): Vec2 => (end === 'nose' ? wall.nose((reach * i) / n, y) : wall.tail((reach * i) / n, y)));
     bead(c, wall, line, [[-width / 2, 0], [-width * 0.4, 0.014], [width * 0.4, 0.014], [width / 2, 0]], { closed: false });
+  });
+}
+
+export interface BumperOptions {
+  height?: number;
+  /** How far it stands off the body. */
+  depth?: number;
+  material?: string;
+  /** Material of a bright strip along the middle. */
+  insert?: string;
+}
+
+/** Bumper of an older car: a beam that stands off the body and ends `reach` metres around the corner, in front of the wheel arch. */
+export function standingBumper(b: ModelBuilderApi, p: Panels, end: 'nose' | 'tail', y: number, reach: number, opts: BumperOptions = {}): void {
+  if (b.lod === 2) return;
+  const { wall } = p.car, h = (opts.height ?? 0.125) / 2, depth = opts.depth ?? 0.06, u0 = wall[end](0, y)[0];
+  // Few points along the straight, many around the corner.
+  const bends = wall.lines(b.lod === 0 ? 0.2 : 0.5).u.map((u) => Math.abs(u - u0)).filter((a) => a > 0.02 && a < reach - 0.02).sort((a, c) => a - c);
+  const line = [0, ...bends, reach].map((a): Vec2 => wall[end](a, y));
+  b.mirrorX((c) => {
+    ink(c, opts.material ?? 'plastic#1a1b1d').ao(1);
+    bead(c, wall, line, [[-h, -0.02], [-h, depth * 0.8], [-h * 0.75, depth], [h * 0.75, depth], [h, depth * 0.8], [h, -0.02]], { closed: false });
+    onSurface(c, wall, ...line.at(-1)!, (d) => d.box(0.02, h * 2, depth, { y: -h, z: -depth / 2 }));
+    if (!opts.insert || !b.detail) return;
+    bead(ink(c, opts.insert), wall, line, [[-0.011, depth - 0.002], [-0.007, depth + 0.004], [0.007, depth + 0.004], [0.011, depth - 0.002]], { closed: false });
   });
 }
 

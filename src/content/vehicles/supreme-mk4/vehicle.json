@@ -1,0 +1,30 @@
+{
+  "id": "supreme-mk4",
+  "make": "Toyama",
+  "model": "Supreme",
+  "kind": "car",
+  "class": "sports",
+  "description": {
+    "tr": "Doksanların efsanesi. Sanayide herkes bir tane almış, satmış, pişman olmuş.",
+    "en": "A legend of the nineties. Everybody at the repair yards has owned one, sold it and regretted it."
+  },
+  "price": 6800000,
+  "traffic": 0.03,
+  "colors": [
+    "#f06a0a",
+    "#f3f3f0",
+    "#141619",
+    "#b8101a",
+    "#8d949a",
+    "#1c4f9e"
+  ],
+  "dimensions": {
+    "length": 4.515,
+    "width": 1.81,
+    "height": 1.275
+  },
+  "tags": [
+    "fast",
+    "tuner"
+  ]
+}

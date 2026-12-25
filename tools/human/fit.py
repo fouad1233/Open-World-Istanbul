@@ -102,7 +102,9 @@ def fit(s: Piece, reference: int, soft: int = 40, hold: float = 0.75) -> np.ndar
     arms = _limbs(s.v['w'])[:, :2].sum(1)
     rate = (0.75 * (1 - 0.6 * smoothstep(0.3, 0.8, arms)))[:, None]
     ref = cloth.sample(field(reference).d, field(reference).origin, field(reference).cell, s.x)[:, 0]
-    want = np.clip(ref * hold, 0.002, 0.03)
+    # Lapels and pockets keep their place above the cloth they lie on.
+    want = np.clip(ref * hold, 0.002, 0.05)
+    fold = s.v['shade'] < 0.36
     for k in range(len(x)):
         d = x[k] - s.x
         for _ in range(soft):
@@ -116,5 +118,7 @@ def fit(s: Piece, reference: int, soft: int = 40, hold: float = 0.75) -> np.ndar
                 wide = m @ push
                 push = np.where(np.linalg.norm(wide, axis=1, keepdims=True) > np.linalg.norm(push, axis=1, keepdims=True), wide, push * 0.7 + wide * 0.3)
             y += push
+        # The inside of a hem leans away from the cloth, or it shows through where the simplified surface is flat.
+        y[fold] -= 0.006 * cloth.sample(f.d, f.origin, f.cell, y[fold])[:, 1:]
         x[k] = y
     return x

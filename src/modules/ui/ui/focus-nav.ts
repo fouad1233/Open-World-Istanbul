@@ -15,7 +15,7 @@ const seen = (e: HTMLElement): boolean => e.getClientRects().length > 0 && getCo
  * Moves the focus through whatever menu is on top, for keyboard and gamepad. Menus only need ordinary
  * buttons and inputs. Two events let them take part:
  *  - `ui:adjust` (detail = direction) on the focused control; `preventDefault()` keeps the focus there,
- *  - `ui:cancel` when the player wants to go back (Escape, B).
+ *  - `ui:cancel` when the player wants to go back (Escape, Backspace, B).
  */
 export class FocusNav {
   readonly #layers: readonly HTMLElement[];
@@ -50,7 +50,7 @@ export class FocusNav {
   onKeyDown(e: KeyboardEvent): void {
     // Somebody waits for a raw key: key rebinding marks itself so.
     if (e.defaultPrevented || document.querySelector('[data-capture-keys]')) return;
-    if (e.code === 'Escape') {
+    if (e.code === 'Escape' || (e.code === 'Backspace' && !isTextField(document.activeElement))) {
       e.preventDefault();
       if (performance.now() - this.#openedAt > 250) this.#cancel();
       return;

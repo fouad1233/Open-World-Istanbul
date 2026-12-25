@@ -1,0 +1,16 @@
+{
+  "id": "mega-yacht",
+  "make": "Sarıyer Yat",
+  "model": "İnci 60",
+  "kind": "boat",
+  "class": "yacht",
+  "description": {
+    "tr": "Altmış metrelik komşu çatlatan: havuz, jakuzi, başta helikopter pisti. Yalının önüne demirle, gerisini onlar düşünsün.",
+    "en": "Sixty metres of making the neighbours jealous: pool, jacuzzi, a helipad on the bow. Anchor off the waterfront mansions and let them worry."
+  },
+  "price": 1900000000,
+  "traffic": 0.02,
+  "colors": ["#16233b"],
+  "dimensions": { "length": 63, "width": 11, "height": 19 },
+  "tags": ["walkable", "leisure", "luxury", "helipad"]
+}

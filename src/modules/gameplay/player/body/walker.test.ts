@@ -31,7 +31,7 @@ describe('on flat ground', () => {
     expect(p.velocity.z).toBeGreaterThan(3.5);
   });
 
-  it('jumps about a metre high and lands', () => {
+  it('jumps well over half a metre high and lands', () => {
     w.floor();
     const p = w.walker();
     p.jump();
@@ -40,8 +40,8 @@ describe('on flat ground', () => {
       top = Math.max(top, p.position.y);
       landed ||= p.landed;
     });
-    expect(top).toBeGreaterThan(0.85);
-    expect(top).toBeLessThan(1.1);
+    expect(top).toBeGreaterThan(0.6);
+    expect(top).toBeLessThan(0.8);
     expect(landed).toBeGreaterThan(4);
     expect(p.grounded).toBe(true);
   });

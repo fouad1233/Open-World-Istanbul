@@ -26,7 +26,8 @@ export function statusPage(ctx: GameContext): MenuPage {
       const facts = el('div', 'menu-facts');
       const district = player && world?.districtAt(player.position.x, player.position.z);
       if (district) facts.append(big({ tr: 'Buradasın', en: 'You are in' }, district.name));
-      if (environment) facts.append(big({ tr: `${environment.day}. gün · ${WEATHER[environment.weather].tr}`, en: `Day ${environment.day} · ${WEATHER[environment.weather].en}` }, same(clock(environment.timeOfDay))));
+      // `day` counts full days since the start.
+      if (environment) facts.append(big({ tr: `${environment.day + 1}. gün · ${WEATHER[environment.weather].tr}`, en: `Day ${environment.day + 1} · ${WEATHER[environment.weather].en}` }, same(clock(environment.timeOfDay))));
       if (economy) facts.append(big({ tr: 'Cebinde', en: 'In your pocket' }, same(ui.money(economy.money))));
       if (mission) facts.append(big({ tr: 'Şu anki iş', en: 'Current job' }, mission.name));
       host.append(facts);

@@ -1,0 +1,16 @@
+{
+  "id": "merkur-g",
+  "make": "Merkur",
+  "model": "G",
+  "kind": "car",
+  "class": "suv",
+  "description": {
+    "tr": "Dağ tepe aşmak için yapıldı, Nişantaşı'nda kaldırıma çıkıyor. Kapısını kapatınca bütün sokak duyar.",
+    "en": "Built to cross mountains, used to climb the kerb in Nişantaşı. When the door shuts, the whole street knows."
+  },
+  "price": 21500000,
+  "traffic": 0.08,
+  "colors": ["#1b1c1e", "#1b1c1e", "#25272a", "#e6e8e8", "#3d4438", "#5b1216"],
+  "dimensions": { "length": 4.86, "width": 1.93, "height": 1.97 },
+  "tags": ["luxury", "offroad", "icon"]
+}

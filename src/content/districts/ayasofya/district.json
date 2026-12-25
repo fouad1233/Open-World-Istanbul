@@ -1,0 +1,1489 @@
+{
+ "id": "ayasofya",
+ "name": {
+  "tr": "Ayasofya Meydanı",
+  "en": "Hagia Sophia Square"
+ },
+ "municipality": "Fatih",
+ "side": "europe",
+ "neighbourhoods": [],
+ "center": [
+  41.0083,
+  28.9793
+ ],
+ "about": {
+  "tr": "Bir yanında Ayasofya, öbür yanında Sultanahmet. Aradaki meydanda herkes aynı fotoğrafı çeker, simitin yarısını da martıya kaptırır.",
+  "en": "Hagia Sophia on one side, the Blue Mosque on the other. In the square between them everybody takes the same picture and loses half a simit to the gulls."
+ },
+ "style": {
+  "facades": {
+   "timber": 5,
+   "levantine": 3,
+   "ottoman": 2,
+   "civic": 1
+  },
+  "palette": [
+   "#ead9b8",
+   "#e4b8a8",
+   "#f1e6cc",
+   "#a9c0c8",
+   "#c7cfae",
+   "#c98f73",
+   "#efe9dc"
+  ],
+  "roofs": {
+   "hipped": 7,
+   "gabled": 1,
+   "flat": 2
+  },
+  "floors": {
+   "min": 2,
+   "max": 4,
+   "typical": 3
+  },
+  "shopfronts": 0.55,
+  "streets": "cobble",
+  "wear": 0.22,
+  "greenery": 0.55
+ },
+ "life": {
+  "pedestrians": 2.0,
+  "traffic": 0.25,
+  "parkedCars": 0.15,
+  "people": {
+   "tourist": 8,
+   "simit-seller": 1,
+   "student": 2,
+   "police": 1,
+   "elder-man": 1
+  },
+  "vehicles": {
+   "taxi": 3,
+   "dolmus": 1
+  },
+  "animals": {
+   "cats": 16,
+   "dogs": 3,
+   "pigeons": 45,
+   "gulls": 20
+  }
+ },
+ "landmarks": [
+  {
+   "id": "ayasofya",
+   "name": {
+    "tr": "Ayasofya",
+    "en": "Hagia Sophia"
+   },
+   "kind": "mosque",
+   "file": "landmarks/ayasofya",
+   "at": [
+    41.008527,
+    28.980048
+   ],
+   "headingDeg": 303.2,
+   "height": 71.0,
+   "radius": 90,
+   "y": 37.4,
+   "clear": {
+    "osm": [
+     "w109862851",
+     "w335371711",
+     "w335371715",
+     "w776020482",
+     "w776020488",
+     "w776020490",
+     "w776211441"
+    ],
+    "circle": {
+     "at": [
+      41.008527,
+      28.980048
+     ],
+     "radius": 66
+    }
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.00836,
+        28.978995
+       ],
+       [
+        41.009249,
+        28.979763
+       ],
+       [
+        41.008608,
+        28.981056
+       ],
+       [
+        41.007889,
+        28.980207
+       ]
+      ]
+     },
+     "y": 37.4,
+     "blend": 8
+    },
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.009227,
+        28.979786
+       ],
+       [
+        41.009272,
+        28.979825
+       ],
+       [
+        41.008671,
+        28.981039
+       ],
+       [
+        41.008626,
+        28.981
+       ]
+      ]
+     },
+     "y": 37.4,
+     "blend": 1.2
+    }
+   ],
+   "about": {
+    "tr": "537'de açıldığında dünyanın en büyük kubbesi buradaydı. Bin yıl boyunca kimse daha büyüğünü yapamadı.",
+    "en": "When it opened in 537 it had the largest dome in the world. For a thousand years nobody built a bigger one."
+   }
+  },
+  {
+   "id": "ayasofya-turbeleri",
+   "name": {
+    "tr": "Ayasofya Sultan Türbeleri",
+    "en": "Sultans' Tombs of Hagia Sophia"
+   },
+   "kind": "monument",
+   "file": "landmarks/ayasofya-turbeleri",
+   "at": [
+    41.007897,
+    28.97969
+   ],
+   "headingDeg": 303.2,
+   "height": 18.5,
+   "radius": 36,
+   "y": 36.2,
+   "clear": {
+    "osm": [
+     "w709381141",
+     "w109836395",
+     "w109836394",
+     "w132277807",
+     "w776211438",
+     "w776211439",
+     "w776211440"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.008265,
+        28.979339
+       ],
+       [
+        41.007949,
+        28.979065
+       ],
+       [
+        41.007554,
+        28.979861
+       ],
+       [
+        41.007871,
+        28.980135
+       ]
+      ]
+     },
+     "y": 36.2,
+     "blend": 5
+    }
+   ],
+   "about": {
+    "tr": "Beş padişah, bir sürü şehzade, hepsi yan yana. II. Selim'in türbesini Sinan yaptı; kapısındaki çinilerin yarısı Paris'te, buradakiler kopya.",
+    "en": "Five sultans and a crowd of princes, side by side. Sinan built the tomb of Selim II; half of the tiles at its door are in Paris, these are copies."
+   }
+  },
+  {
+   "id": "ayasofya-avlusu",
+   "name": {
+    "tr": "Ayasofya Şadırvanı ve Avlusu",
+    "en": "Forecourt and Fountain of Hagia Sophia"
+   },
+   "kind": "fountain",
+   "file": "landmarks/ayasofya-avlusu",
+   "at": [
+    41.008321,
+    28.978995
+   ],
+   "headingDeg": 302.8,
+   "height": 14.6,
+   "radius": 42,
+   "y": 35.4,
+   "clear": {
+    "osm": [
+     "w109738930",
+     "w109738926",
+     "w109738924"
+    ],
+    "polygon": [
+     [
+      41.007396,
+      28.978343
+     ],
+     [
+      41.008157,
+      28.978765
+     ],
+     [
+      41.008419,
+      28.978874
+     ],
+     [
+      41.008419,
+      28.979117
+     ],
+     [
+      41.008038,
+      28.979225
+     ],
+     [
+      41.007757,
+      28.979391
+     ],
+     [
+      41.007281,
+      28.978478
+     ]
+    ],
+    "what": [
+     "buildings",
+     "trees"
+    ]
+   },
+   "about": {
+    "tr": "I. Mahmud'un 1740 tarihli şadırvanı şehrin en süslüsü sayılır. Yanı başında padişahın yaptırdığı mektep, bir de saatleri ayarlayan muvakkithane var.",
+    "en": "The fountain of Mahmud I from 1740 counts as the prettiest in town. Next to it his primary school, and the house where the clocks were set."
+   }
+  },
+  {
+   "id": "haseki-hurrem-hamami",
+   "name": {
+    "tr": "Haseki Hürrem Sultan Hamamı",
+    "en": "Haseki Hürrem Sultan Bath"
+   },
+   "kind": "other",
+   "file": "landmarks/haseki-hurrem-hamami",
+   "at": [
+    41.006943,
+    28.978874
+   ],
+   "headingDeg": 34.0,
+   "height": 22.0,
+   "radius": 41,
+   "y": 35.1,
+   "clear": {
+    "osm": [
+     "w151790453"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.007179,
+        28.979284
+       ],
+       [
+        41.00732,
+        28.979009
+       ],
+       [
+        41.006707,
+        28.978464
+       ],
+       [
+        41.006566,
+        28.978739
+       ]
+      ]
+     },
+     "y": 35.1,
+     "blend": 5
+    }
+   ],
+   "about": {
+    "tr": "Hürrem Sultan 1556'da Sinan'a yaptırdı. İki hamam sırt sırta: beyler Ayasofya tarafından, hanımlar öbür uçtan girer. Bir ara halı mağazasıydı, şimdi yine kese atılıyor.",
+    "en": "Hürrem had Sinan build it in 1556. Two baths back to back: men enter from the side of Hagia Sophia, women from the other end. For a while it sold carpets, now it scrubs again."
+   }
+  },
+  {
+   "id": "ucuncu-ahmet-cesmesi",
+   "name": {
+    "tr": "III. Ahmet Çeşmesi",
+    "en": "Fountain of Ahmed III"
+   },
+   "kind": "fountain",
+   "file": "landmarks/ucuncu-ahmet-cesmesi",
+   "at": [
+    41.008249,
+    28.981261
+   ],
+   "headingDeg": 328.8,
+   "height": 12.5,
+   "radius": 12,
+   "y": 40.1,
+   "clear": {
+    "osm": [
+     "w32396432"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.008249,
+       28.981261
+      ],
+      "radius": 11
+     },
+     "y": 40.1,
+     "blend": 7
+    }
+   ],
+   "about": {
+    "tr": "1728'den, Lale Devri'nin en zarif işi. Üstündeki beyit der ki: Aç besmeleyle iç suyu, Han Ahmed'e eyle dua.",
+    "en": "From 1728, the most graceful thing the Tulip Era left behind. The verse on it says: open it with God's name, drink, and pray for Ahmed."
+   }
+  },
+  {
+   "id": "sogukcesme-sokagi",
+   "name": {
+    "tr": "Soğukçeşme Sokağı Evleri",
+    "en": "Houses of Soğukçeşme Street"
+   },
+   "kind": "house",
+   "file": "landmarks/sogukcesme-sokagi",
+   "at": [
+    41.009345,
+    28.980495
+   ],
+   "headingDeg": 221.0,
+   "height": 20.7,
+   "radius": 80,
+   "y": 38.0,
+   "clear": {
+    "osm": [
+     "w521619182",
+     "w521619187",
+     "w521619186",
+     "w521619185",
+     "w521619188",
+     "w521619184",
+     "w521619177",
+     "w521619183"
+    ]
+   },
+   "about": {
+    "tr": "Sırtını Topkapı'nın suruna dayamış cumbalı evler. 1980'lerde yıkılmak üzereydiler, Çelik Gülersoy hepsini yeniden yaptırdı.",
+    "en": "Bay-windowed houses that lean their backs on the palace wall. In the 1980s they were about to fall; Çelik Gülersoy had all of them rebuilt."
+   }
+  },
+  {
+   "id": "milyon-tasi",
+   "name": {
+    "tr": "Milyon Taşı",
+    "en": "Million Stone"
+   },
+   "kind": "monument",
+   "file": "landmarks/milyon-tasi",
+   "at": [
+    41.00803,
+    28.97806
+   ],
+   "headingDeg": 180.0,
+   "height": 8.9,
+   "radius": 11,
+   "about": {
+    "tr": "Bizans'ın sıfır noktası: imparatorluktaki bütün yollar buradan ölçülürdü. Bugün en çok 'Buluşalım mı, tramvayın orada bir taş var' diye tarif ediliyor.",
+    "en": "Kilometre zero of Byzantium: every road of the empire was measured from here. Today people call it that stone by the tram."
+   }
+  },
+  {
+   "id": "yerebatan-sarnici",
+   "name": {
+    "tr": "Yerebatan Sarnıcı",
+    "en": "Basilica Cistern"
+   },
+   "kind": "museum",
+   "file": "landmarks/yerebatan-sarnici",
+   "at": [
+    41.008404,
+    28.977921
+   ],
+   "headingDeg": 49.5,
+   "height": 6.2,
+   "radius": 140,
+   "y": 36.8,
+   "clear": {
+    "osm": [
+     "w180546853"
+    ]
+   },
+   "floodlight": false,
+   "about": {
+    "tr": "Yerin altında 336 sütunlu bir su sarayı, 532'den. En dipte iki Medusa başı var: biri yan yatmış, biri baş aşağı; bakan taş kesilmesin diye, derler.",
+    "en": "A palace of water with 336 columns under the street, from 532. At the far end lie two heads of Medusa, one on its side, one upside down, so that nobody turns to stone, they say."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "ayasofya-meydani",
+   "name": {
+    "tr": "Ayasofya Meydanı",
+    "en": "Hagia Sophia Square"
+   },
+   "type": "square",
+   "at": [
+    41.007435,
+    28.979814
+   ]
+  },
+  {
+   "id": "ayasofya-seyri",
+   "name": {
+    "tr": "Ayasofya'ya karşı",
+    "en": "Facing Hagia Sophia"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.007777,
+    28.978885
+   ],
+   "headingDeg": 48
+  },
+  {
+   "id": "ahmet-cesmesi-meydani",
+   "name": {
+    "tr": "Çeşme Meydanı",
+    "en": "Fountain Square"
+   },
+   "type": "square",
+   "at": [
+    41.007967,
+    28.981069
+   ]
+  },
+  {
+   "id": "yerebatan-girisi",
+   "name": {
+    "tr": "Yerebatan Sarnıcı girişi",
+    "en": "Basilica Cistern entrance"
+   },
+   "type": "museum",
+   "at": [
+    41.008452,
+    28.978
+   ],
+   "headingDeg": 49
+  },
+  {
+   "id": "sogukcesme-konagi",
+   "name": {
+    "tr": "Cumbalı Konak Oteli",
+    "en": "Bay Window Mansion Hotel"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.009294,
+    28.980373
+   ],
+   "headingDeg": 41
+  },
+  {
+   "id": "terlik-cayevi",
+   "name": {
+    "tr": "Ters Terlik Çayevi",
+    "en": "Odd Slipper Tea House"
+   },
+   "type": "cafe",
+   "shop": "tea-house",
+   "at": [
+    41.006537,
+    28.979695
+   ],
+   "headingDeg": 221
+  },
+  {
+   "id": "uc-kedi-hediyelik",
+   "name": {
+    "tr": "Üç Kedi Hediyelik",
+    "en": "Three Cats Souvenirs"
+   },
+   "type": "shop",
+   "shop": "carpets-souvenirs",
+   "at": [
+    41.008588,
+    28.977759
+   ],
+   "headingDeg": 42
+  },
+  {
+   "id": "sultanahmet-koftecisi-degil",
+   "name": {
+    "tr": "Asıl Köfteci Benim",
+    "en": "No, I Am the Original Meatball Man"
+   },
+   "type": "food",
+   "shop": "meatball-shop",
+   "at": [
+    41.00793,
+    28.977407
+   ],
+   "headingDeg": 185
+  },
+  {
+   "id": "alemdar-lokumcusu",
+   "name": {
+    "tr": "Alemdar Lokumcusu",
+    "en": "Alemdar Turkish Delight"
+   },
+   "type": "shop",
+   "shop": "lokum-shop",
+   "at": [
+    41.009536,
+    28.978741
+   ],
+   "headingDeg": 275
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-stone",
+   "at": [
+    41.007587,
+    28.979531
+   ],
+   "headingDeg": 215,
+   "row": {
+    "count": 4,
+    "spacing": 6
+   }
+  },
+  {
+   "prop": "bench-plaza",
+   "at": [
+    41.007349,
+    28.979889
+   ],
+   "headingDeg": 35,
+   "row": {
+    "count": 4,
+    "spacing": 5
+   }
+  },
+  {
+   "prop": "bench-iron-green",
+   "at": [
+    41.007872,
+    28.979011
+   ],
+   "headingDeg": 40,
+   "row": {
+    "count": 3,
+    "spacing": 5
+   }
+  },
+  {
+   "prop": "bench-iron-green",
+   "at": [
+    41.007539,
+    28.980818
+   ],
+   "headingDeg": 330,
+   "row": {
+    "count": 3,
+    "spacing": 5
+   }
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    41.007492,
+    28.979374
+   ],
+   "headingDeg": 40
+  },
+  {
+   "prop": "chestnut-corn-cart",
+   "at": [
+    41.007397,
+    28.98019
+   ],
+   "headingDeg": 320
+  },
+  {
+   "prop": "corn-cart",
+   "at": [
+    41.007848,
+    28.980893
+   ],
+   "headingDeg": 300
+  },
+  {
+   "prop": "souvenir-stand",
+   "at": [
+    41.007967,
+    28.978559
+   ],
+   "headingDeg": 30
+  },
+  {
+   "prop": "ice-cream-stand",
+   "at": [
+    41.007454,
+    28.980416
+   ],
+   "headingDeg": 330
+  },
+  {
+   "prop": "juice-stand",
+   "at": [
+    41.007692,
+    28.981332
+   ],
+   "headingDeg": 280
+  },
+  {
+   "prop": "direction-sights",
+   "at": [
+    41.007577,
+    28.979136
+   ],
+   "headingDeg": 120
+  },
+  {
+   "prop": "direction-sights",
+   "at": [
+    41.007658,
+    28.980786
+   ],
+   "headingDeg": 40
+  },
+  {
+   "prop": "notice-board",
+   "at": [
+    41.007777,
+    28.979337
+   ],
+   "headingDeg": 215
+  },
+  {
+   "prop": "notice-board",
+   "at": [
+    41.008481,
+    28.978157
+   ],
+   "headingDeg": 49
+  },
+  {
+   "prop": "lamp-sultanahmet",
+   "at": [
+    41.007397,
+    28.979437
+   ],
+   "headingDeg": 35,
+   "row": {
+    "count": 5,
+    "spacing": 16
+   }
+  },
+  {
+   "prop": "lamp-sultanahmet",
+   "at": [
+    41.007587,
+    28.981006
+   ],
+   "headingDeg": 330,
+   "row": {
+    "count": 3,
+    "spacing": 16
+   }
+  },
+  {
+   "prop": "lamp-sultanahmet",
+   "at": [
+    41.007967,
+    28.978872
+   ],
+   "headingDeg": 35,
+   "row": {
+    "count": 3,
+    "spacing": 14
+   }
+  },
+  {
+   "prop": "lamp-sultanahmet",
+   "at": [
+    41.009403,
+    28.980153
+   ],
+   "headingDeg": 41,
+   "row": {
+    "count": 4,
+    "spacing": 17
+   }
+  },
+  {
+   "prop": "bollard-stone",
+   "at": [
+    41.009732,
+    28.979726
+   ],
+   "headingDeg": 221,
+   "row": {
+    "count": 3,
+    "spacing": 1.5
+   }
+  },
+  {
+   "prop": "bollard-stone",
+   "at": [
+    41.008766,
+    28.981094
+   ],
+   "headingDeg": 131,
+   "row": {
+    "count": 4,
+    "spacing": 1.6
+   }
+  },
+  {
+   "prop": "bollard-stone",
+   "at": [
+    41.008062,
+    28.978559
+   ],
+   "headingDeg": 130,
+   "row": {
+    "count": 6,
+    "spacing": 1.6
+   }
+  },
+  {
+   "prop": "rope-barrier",
+   "at": [
+    41.008519,
+    28.978094
+   ],
+   "headingDeg": 139,
+   "row": {
+    "count": 4,
+    "spacing": 1.8
+   }
+  },
+  {
+   "prop": "barrier-crowd",
+   "at": [
+    41.007658,
+    28.979626
+   ],
+   "headingDeg": 35,
+   "row": {
+    "count": 3,
+    "spacing": 2.2
+   }
+  },
+  {
+   "prop": "cat-house",
+   "at": [
+    41.007539,
+    28.978973
+   ],
+   "headingDeg": 35
+  },
+  {
+   "prop": "cat-house-small",
+   "at": [
+    41.009135,
+    28.980658
+   ],
+   "headingDeg": 221
+  },
+  {
+   "prop": "food-bowls",
+   "at": [
+    41.00752,
+    28.978998
+   ],
+   "headingDeg": 35
+  },
+  {
+   "prop": "flower-bed",
+   "at": [
+    41.007435,
+    28.979236
+   ],
+   "headingDeg": 35,
+   "row": {
+    "count": 3,
+    "spacing": 5
+   }
+  },
+  {
+   "prop": "flower-pots",
+   "at": [
+    41.009362,
+    28.980295
+   ],
+   "headingDeg": 221
+  },
+  {
+   "prop": "flower-pots",
+   "at": [
+    41.009204,
+    28.980528
+   ],
+   "headingDeg": 221
+  },
+  {
+   "prop": "flower-pots",
+   "at": [
+    41.009512,
+    28.980079
+   ],
+   "headingDeg": 221
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.009108,
+    28.980601
+   ],
+   "headingDeg": 41
+  },
+  {
+   "prop": "bistro-table",
+   "at": [
+    41.009417,
+    28.98019
+   ],
+   "headingDeg": 221
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.007482,
+    28.979676
+   ],
+   "headingDeg": 215,
+   "row": {
+    "count": 3,
+    "spacing": 24
+   }
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.007777,
+    28.981169
+   ],
+   "headingDeg": 300
+  },
+  {
+   "prop": "public-toilet",
+   "at": [
+    41.007397,
+    28.978747
+   ],
+   "headingDeg": 120
+  },
+  {
+   "prop": "drinking-fountain",
+   "at": [
+    41.007482,
+    28.980065
+   ],
+   "headingDeg": 215
+  },
+  {
+   "prop": "cafe-set-2",
+   "at": [
+    41.006541,
+    28.979626
+   ],
+   "headingDeg": 221
+  },
+  {
+   "prop": "sandwich-board",
+   "at": [
+    41.006479,
+    28.979738
+   ],
+   "headingDeg": 221
+  },
+  {
+   "prop": "bird-house-post",
+   "at": [
+    41.007682,
+    28.978747
+   ],
+   "headingDeg": 120
+  },
+  {
+   "prop": "shoeshine-box",
+   "at": [
+    41.007777,
+    28.979136
+   ],
+   "headingDeg": 120
+  },
+  {
+   "prop": "flag-pole",
+   "at": [
+    41.008205,
+    28.980818
+   ],
+   "headingDeg": 300
+  }
+ ],
+ "people": [
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.007473,
+    28.979393
+   ],
+   "headingDeg": 40,
+   "hours": [
+    7,
+    20
+   ]
+  },
+  {
+   "archetype": "tea-seller",
+   "activity": "sell",
+   "at": [
+    41.007435,
+    28.979939
+   ],
+   "headingDeg": 215,
+   "hours": [
+    8,
+    23
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.007397,
+    28.979626
+   ],
+   "headingDeg": 215,
+   "hours": [
+    9,
+    21
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.007749,
+    28.978885
+   ],
+   "headingDeg": 228,
+   "hours": [
+    9,
+    21
+   ],
+   "chance": 0.9
+  },
+  {
+   "archetype": "tourist",
+   "activity": "listen",
+   "at": [
+    41.007416,
+    28.979701
+   ],
+   "headingDeg": 300,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "listen",
+   "at": [
+    41.007392,
+    28.979732
+   ],
+   "headingDeg": 310,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "local-man",
+   "activity": "talk",
+   "at": [
+    41.007435,
+    28.979663
+   ],
+   "headingDeg": 130,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "phone",
+   "at": [
+    41.00753,
+    28.980429
+   ],
+   "headingDeg": 330,
+   "hours": [
+    9,
+    21
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.008024,
+    28.980918
+   ],
+   "headingDeg": 140,
+   "hours": [
+    9,
+    20
+   ]
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "pet",
+   "at": [
+    41.007501,
+    28.978985
+   ],
+   "headingDeg": 60,
+   "hours": [
+    8,
+    19
+   ]
+  },
+  {
+   "archetype": "elder-woman",
+   "activity": "sit",
+   "at": [
+    41.007587,
+    28.979531
+   ],
+   "headingDeg": 215,
+   "hours": [
+    10,
+    18
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "sit-eat",
+   "at": [
+    41.007349,
+    28.979889
+   ],
+   "headingDeg": 35,
+   "hours": [
+    11,
+    17
+   ]
+  },
+  {
+   "archetype": "police",
+   "activity": "idle.watch",
+   "at": [
+    41.007706,
+    28.980755
+   ],
+   "headingDeg": 250
+  },
+  {
+   "archetype": "police",
+   "activity": "idle.behind",
+   "at": [
+    41.007711,
+    28.979287
+   ],
+   "headingDeg": 215
+  },
+  {
+   "archetype": "musician",
+   "activity": "play-saz",
+   "at": [
+    41.009133,
+    28.980567
+   ],
+   "headingDeg": 41,
+   "hours": [
+    15,
+    23
+   ],
+   "chance": 0.9
+  },
+  {
+   "archetype": "tourist",
+   "activity": "listen",
+   "at": [
+    41.009143,
+    28.980594
+   ],
+   "headingDeg": 221,
+   "hours": [
+    15,
+    23
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "worker",
+   "activity": "sweep",
+   "at": [
+    41.007658,
+    28.981006
+   ],
+   "headingDeg": 60,
+   "hours": [
+    6,
+    11
+   ]
+  },
+  {
+   "archetype": "child",
+   "activity": "pet",
+   "at": [
+    41.007558,
+    28.97896
+   ],
+   "headingDeg": 200,
+   "hours": [
+    10,
+    18
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "phone.text",
+   "at": [
+    41.008538,
+    28.978126
+   ],
+   "headingDeg": 320,
+   "hours": [
+    9,
+    18
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "talk",
+   "at": [
+    41.008519,
+    28.978151
+   ],
+   "headingDeg": 320,
+   "hours": [
+    9,
+    18
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "listen",
+   "at": [
+    41.0085,
+    28.978176
+   ],
+   "headingDeg": 320,
+   "hours": [
+    9,
+    18
+   ]
+  },
+  {
+   "archetype": "waiter",
+   "activity": "idle.behind",
+   "at": [
+    41.006527,
+    28.979663
+   ],
+   "headingDeg": 221,
+   "hours": [
+    9,
+    23
+   ]
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "talk",
+   "at": [
+    41.009302,
+    28.980351
+   ],
+   "headingDeg": 130,
+   "hours": [
+    9,
+    20
+   ]
+  },
+  {
+   "archetype": "local-man",
+   "activity": "listen",
+   "at": [
+    41.009309,
+    28.980343
+   ],
+   "headingDeg": 310,
+   "hours": [
+    9,
+    20
+   ]
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "idle.folded",
+   "at": [
+    41.008604,
+    28.97778
+   ],
+   "headingDeg": 42,
+   "hours": [
+    9,
+    21
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.007872,
+    28.978496
+   ],
+   "headingDeg": 60,
+   "hours": [
+    9,
+    22
+   ]
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.006589,
+    28.979531
+   ],
+   "headingDeg": 130,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.006503,
+    28.979657
+   ],
+   "headingDeg": 130,
+   "chance": 0.5
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.007349,
+    28.981571
+   ],
+   "headingDeg": 0,
+   "chance": 0.5
+  },
+  {
+   "vehicle": "dolmus",
+   "at": [
+    41.007587,
+    28.98206
+   ],
+   "headingDeg": 350,
+   "chance": 0.4
+  },
+  {
+   "vehicle": "scooter-courier",
+   "at": [
+    41.006769,
+    28.979262
+   ],
+   "headingDeg": 130,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "scooter-courier",
+   "at": [
+    41.008348,
+    28.978025
+   ],
+   "headingDeg": 140,
+   "chance": 0.5
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.007454,
+    28.979092
+   ],
+   "y": 1.1,
+   "hint": {
+    "tr": "Hürrem'in hamamı kapalı mı diye bakarken kapının yanına düşürmüşler.",
+    "en": "Dropped beside the door by somebody checking whether Hürrem's bath was open."
+   }
+  },
+  {
+   "at": [
+    41.008062,
+    28.981276
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Lale Devri'nden kalma musluğun arkasında; besmeleyle uzan.",
+    "en": "Behind a tap from the Tulip Era; say a blessing before you reach for it."
+   }
+  },
+  {
+   "at": [
+    41.009018,
+    28.980829
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Soğukçeşme'nin üst başında, son evin köşesinde. Kedi nöbet tutuyor.",
+    "en": "At the top of Soğukçeşme, by the corner of the last house. A cat is on guard."
+   }
+  },
+  {
+   "at": [
+    41.00806,
+    28.97802
+   ],
+   "y": 0.9,
+   "hint": {
+    "tr": "Bütün yolların başladığı yerde. Herkes geçiyor, kimse bakmıyor.",
+    "en": "Where every road begins. Everybody walks past, nobody looks."
+   }
+  },
+  {
+   "at": [
+    41.007967,
+    28.979211
+   ],
+   "y": 1.1,
+   "hint": {
+    "tr": "Saatleri kuran adamın evinin gölgesinde. Vakit nakittir, boncuk da öyle.",
+    "en": "In the shade of the house where the clocks were set. Time is money, and so are beads."
+   }
+  }
+ ],
+ "buildings": {
+  "w109864688": {
+   "floors": 2,
+   "facade": "ottoman",
+   "roof": "hipped",
+   "color": "#d3c1a0"
+  },
+  "w246104836": {
+   "floors": 3,
+   "facade": "timber",
+   "roof": "hipped",
+   "color": "#e8d5ae"
+  },
+  "w526729023": {
+   "floors": 3,
+   "facade": "levantine",
+   "roof": "hipped",
+   "color": "#e6d2b4"
+  },
+  "w111861660": {
+   "floors": 3,
+   "facade": "civic",
+   "roof": "hipped",
+   "color": "#e2b562"
+  },
+  "w111861673": {
+   "floors": 3,
+   "facade": "timber",
+   "roof": "hipped",
+   "color": "#d9a58f"
+  },
+  "w264240139": {
+   "floors": 2,
+   "facade": "timber",
+   "roof": "hipped",
+   "color": "#efe3c8"
+  },
+  "w530509376": {
+   "floors": 2,
+   "facade": "ottoman",
+   "roof": "hipped",
+   "color": "#dccbaa"
+  },
+  "w530509378": {
+   "floors": 3,
+   "facade": "timber",
+   "roof": "hipped",
+   "color": "#e9d6b0"
+  },
+  "w530509374": {
+   "floors": 2,
+   "facade": "timber",
+   "roof": "hipped",
+   "color": "#d8b49c"
+  },
+  "w530509368": {
+   "floors": 2,
+   "facade": "timber",
+   "roof": "hipped"
+  },
+  "w530509370": {
+   "floors": 2,
+   "facade": "timber",
+   "roof": "hipped"
+  },
+  "w530509372": {
+   "floors": 2,
+   "facade": "timber",
+   "roof": "hipped"
+  },
+  "w312748431": {
+   "floors": 1,
+   "facade": "ottoman",
+   "roof": "hipped",
+   "color": "#d9c9a8"
+  }
+ }
+}

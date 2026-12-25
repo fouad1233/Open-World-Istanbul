@@ -1,6 +1,6 @@
 /** Look -> list of parts. Layers that would be hidden are left out, so nothing can poke through. */
 import type { CharacterLook, HatStyle, TopStyle } from '@contracts';
-import type { Slot } from './types.ts';
+import type { Slot } from './slots.ts';
 import { luckOf } from './traits.ts';
 
 export interface Worn {

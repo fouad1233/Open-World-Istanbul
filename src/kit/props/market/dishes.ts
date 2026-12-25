@@ -35,7 +35,7 @@ const DISHES: Record<string, { about: string; w: number; h: number; d: number; c
   'dish-iskender': { about: 'İskender: döner in tomato butter with yoghurt', w: 0.3, h: 0.04, d: 0.23, color: '#a8421c', draw: (b) => {
     platter(b, 0.3, 0.23, { color: '#e8e4da' });
     on(b, () => {
-      b.mat(SATIN, '#c43c10'); b.at({ s: [1, 1, 0.72] }, () => lump(b, 0.23, 0.008, 0.23, { rough: 0.05, seg: 18, rings: 2 }));
+      b.mat(SATIN, '#cc3a02'); b.at({ s: [1, 1, 0.72] }, () => lump(b, 0.23, 0.008, 0.23, { rough: 0.05, seg: 18, rings: 2 }));
       b.at({ x: 0.022, y: 0.003, s: [1.1, 1, 0.92] }, () => f.donerMeat(b, 0.072, 0.02));
       if (b.detail) { b.mat(SATIN, '#e0531a'); flakes(b, 16, 0.03, () => [b.random(-0.04, 0.09), 0.0245, b.random(-0.045, 0.045)], { slim: 0.35, tilt: 0.1 }); }
       b.at({ x: -0.085 }, () => { b.mat(SATIN, FOOD.yoghurt); lump(b, 0.062, 0.026, 0.085, { rough: 0.09, seg: 11, rings: 4 }); });
@@ -49,7 +49,7 @@ const DISHES: Record<string, { about: string; w: number; h: number; d: number; c
   'dish-baklava': { about: 'five pieces of pistachio baklava', w: 0.2, h: 0.04, d: 0.2, color: '#b8741c', draw: (b) => { plate(b, 0.1, { line: '#c9a24a' }); on(b, () => f.baklava(b, 5)); } },
   'dish-kunefe': { about: 'künefe in its metal plate with pistachio and cream', w: 0.2, h: 0.03, d: 0.2, color: '#c8701c', draw: (b) => { plate(b, 0.1, { color: '#c9ccce' }); on(b, () => { b.mat(SATIN, '#b5560a').cylinder(0.08, 0.003, { segments: 20 }); f.kunefe(b); b.at({ x: 0.03, y: 0.016, z: -0.02 }, () => { b.mat(SATIN, '#fffaf0'); ball(b, 0.021, { y: 0.012, squash: 0.75, seg: 10, rings: 4, open: 0.2 }); }); }); } },
   'dish-menemen': { about: 'menemen: eggs, tomato and pepper in a copper pan', w: 0.34, h: 0.05, d: 0.22, color: '#d8602a', draw: (b) => pan(b, (r) => {
-    b.mat(SATIN, '#e2571c'); lump(b, 2 * r, 0.012, 2 * r, { rough: 0.03, seg: 16, rings: 3 });
+    b.mat(SATIN, '#e85404'); lump(b, 2 * r, 0.012, 2 * r, { rough: 0.03, seg: 16, rings: 3 });
     const at = onDisc(b, r * 0.86, () => b.random(0.0115, 0.0135));
     if (!b.detail) return;
     for (const [c, n, s] of [['#ffd35a', 46, 0.024], ['#fff0b8', 26, 0.019], [FOOD.tomato, 36, 0.019], ['#4f9a28', 34, 0.014], ['#a82a0c', 16, 0.016]] as const) { b.mat(SATIN, c); flakes(b, n, s, at, { slim: 0.7, tilt: 0.3 }); }
@@ -62,7 +62,7 @@ const DISHES: Record<string, { about: string; w: number; h: number; d: number; c
   }) },
   'dish-breakfast': { about: 'breakfast plate: cheese, olives, egg, tomato and cucumber', w: 0.24, h: 0.04, d: 0.24, color: '#e8d8a8', draw: (b) => { plate(b, 0.125, { line: '#2f6fae' }); on(b, () => f.breakfast(b)); } },
   'dish-soup': { about: 'lentil soup with paprika butter and lemon', w: 0.2, h: 0.06, d: 0.2, color: '#e09a2c', draw: (b) => {
-    plate(b, 0.105); b.at(0, PLATE_Y, 0, () => { bowl(b, 0.078, 0.052, { fill: '#e39a22' }); if (b.detail) { b.mat(SATIN, '#b8330c'); flakes(b, 14, 0.024, onDisc(b, 0.036, 0.0418), { slim: 0.3, tilt: 0.02 }); f.herbs(b, 10, 0.045, 0.0422); } });
+    plate(b, 0.105); b.at(0, PLATE_Y, 0, () => { bowl(b, 0.078, 0.052, { fill: '#e8980c' }); if (b.detail) { b.mat(SATIN, '#b8330c'); flakes(b, 14, 0.024, onDisc(b, 0.036, 0.0418), { slim: 0.3, tilt: 0.02 }); f.herbs(b, 10, 0.045, 0.0422); } });
     b.at({ x: 0.088, y: 0.016, z: -0.02 }, () => f.lemonWedge(b, { ry: 1.4 }));
   } },
   'dish-chickpea-rice': { about: 'rice with chickpeas and chicken, as from the street cart', w: 0.18, h: 0.06, d: 0.18, color: '#f3e6c0', draw: (b) => { plate(b, 0.095, { color: '#fbfbf8' }); on(b, () => { f.rice(b, 0.066, 0.042, { chickpeas: true }); if (b.detail) { b.mat(SATIN, '#e6bf86'); flakes(b, 20, 0.032, onDisc(b, 0.032, () => b.random(0.042, 0.049)), { slim: 0.3, tilt: 0.12 }); } }); } },
@@ -73,7 +73,7 @@ const DISHES: Record<string, { about: string; w: number; h: number; d: number; c
   'dish-rice-pudding': { about: 'oven rice pudding in a clay bowl', w: 0.12, h: 0.05, d: 0.12, color: '#e8cf9a', draw: (b) => pudding(b) },
   'dish-borek': { about: 'two slabs of cheese börek', w: 0.22, h: 0.06, d: 0.22, color: '#d8a04a', draw: (b) => { plate(b, 0.11); on(b, () => { f.borek(b, 0.095, 0.062); b.at({ x: 0.012, y: 0.036, z: 0.012, ry: 0.5 }, () => f.borek(b, 0.09, 0.055)); }); } },
   'dish-stuffed-aubergine': { about: 'karnıyarık: aubergines filled with mince', w: 0.26, h: 0.05, d: 0.2, color: '#5a2a3a', draw: (b) => { platter(b, 0.27, 0.2); on(b, () => { for (const z of [-0.032, 0.032]) b.at({ z, ry: 0.12 }, () => { b.mat(SATIN, '#38152b'); lump(b, 0.175, 0.028, 0.056, { rough: 0.03, seg: 13, rings: 4 }); b.mat(SATIN, '#94401a'); b.at({ y: 0.019 }, () => lump(b, 0.125, 0.016, 0.034, { rough: 0.14, seg: 11, rings: 3 })); f.tomatoSlice(b, 0.03, 0.034, 0, 0.013); b.at({ x: -0.025, y: 0.032, ry: 1.4, s: 0.6 }, () => f.pepper(b, 0, 0, 0.1)); }); }); } },
-  'dish-beans': { about: 'white bean stew in a clay bowl', w: 0.2, h: 0.06, d: 0.2, color: '#c8581c', draw: (b) => { b.mat('roof-tile', '#9a4a2c'); bowl(b, 0.085, 0.052, { color: '#8a3f22', fill: '#d2561a' }); b.mat(SATIN, '#f3dcae'); const at = onDisc(b, 0.062, () => b.random(0.036, 0.041)); for (let i = 0; i < (b.detail ? 32 : 6); i++) { const [x, y, z] = at(); ball(b, 0.0078, { x, y, z, squash: 0.7, seg: 6, rings: 3 }); } f.herbs(b, 8, 0.05, 0.046); } },
+  'dish-beans': { about: 'white bean stew in a clay bowl', w: 0.2, h: 0.06, d: 0.2, color: '#c8581c', draw: (b) => { b.mat('roof-tile', '#9a4a2c'); bowl(b, 0.085, 0.052, { color: '#8a3f22', fill: '#da5404' }); b.mat(SATIN, '#f3dcae'); const at = onDisc(b, 0.062, () => b.random(0.036, 0.041)); for (let i = 0; i < (b.detail ? 32 : 6); i++) { const [x, y, z] = at(); ball(b, 0.0078, { x, y, z, squash: 0.7, seg: 6, rings: 3 }); } f.herbs(b, 8, 0.05, 0.046); } },
   'dish-bread-basket': { about: 'basket with slices of white bread', w: 0.24, h: 0.09, d: 0.18, color: '#d9a860', draw: (b) => {
     b.mat('wood-light', '#b98a52').at({ s: [1.3, 1, 1] }, () => b.lathe([[0, 0], [0.07, 0], [0.09, 0.055], [0.094, 0.06], [0.086, 0.057], [0.066, 0.006], [0, 0.006]], { segments: 16, caps: false }));
     for (let i = 0; i < 7; i++) b.at({ x: -0.075 + i * 0.024, y: 0.008, rz: -0.45, ry: b.random(-0.1, 0.1) }, () => { b.mat(SATIN, FOOD.crust).at({ y: 0.04, rz: Math.PI / 2, s: [0.85, 1, 1] }, () => b.cylinder(0.045, 0.014, { segments: 12 })); b.mat(DRY, FOOD.crumb).at({ y: 0.04, x: -0.0143, rz: Math.PI / 2, s: [0.85, 1, 1] }, () => b.cylinder(0.041, 0.0148, { segments: 12 })); });

@@ -69,6 +69,25 @@ export function waveSurface<T>(m: Algebra<T>, x: T, z: T, waves: ReadonlyArray<W
   return { height, slopeX, slopeZ };
 }
 
+/** The same for plain numbers without a function call per sign: ships and swimmers ask hundreds of times per frame. */
+export function waveAt(x: number, z: number, waves: ReadonlyArray<WaveTerm<number>>, warp: Warp<number>, out: WaveResult<number>): WaveResult<number> {
+  const a = WARP_A.x * x + WARP_A.z * z + warp.phaseA, b = WARP_B.x * x + WARP_B.z * z + warp.phaseB;
+  const px = x + WARP_METRES * Math.sin(a), pz = z + WARP_METRES * Math.sin(b), ca = WARP_METRES * Math.cos(a), cb = WARP_METRES * Math.cos(b);
+  let height = 0, slopeX = 0, slopeZ = 0;
+  for (let i = 0; i < waves.length; i++) {
+    const w = waves[i]!, size = w.amplitude * w.gain * NORM;
+    if (size === 0) continue;
+    const phase = w.kx * px + w.kz * pz + w.phase, e = Math.exp(S * (Math.sin(phase) - 1)), slope = size * S * Math.cos(phase) * e;
+    height += size * (e - MEAN);
+    slopeX += slope * (w.kx + w.kx * WARP_A.x * ca + w.kz * WARP_B.x * cb);
+    slopeZ += slope * (w.kz + w.kx * WARP_A.z * ca + w.kz * WARP_B.z * cb);
+  }
+  out.height = height;
+  out.slopeX = slopeX;
+  out.slopeZ = slopeZ;
+  return out;
+}
+
 export const numbers: Algebra<number> = {
   num: (v) => v,
   add: (a, b) => a + b,

@@ -1,0 +1,16 @@
+{
+  "id": "toro-v12",
+  "make": "Toroldo",
+  "model": "Kasırga V12",
+  "kind": "car",
+  "class": "super",
+  "description": {
+    "tr": "Kapıları yukarı açılır, egzozu Kadıköy'den Beşiktaş'a duyulur. On iki silindir, 1015 beygir, sıfır utanma.",
+    "en": "The doors open upwards and the exhaust carries from Kadıköy to Beşiktaş. Twelve cylinders, 1015 horsepower, no shame."
+  },
+  "price": 98000000,
+  "traffic": 0.005,
+  "colors": ["#8fd400", "#6a1fb0", "#f07c12", "#f3d008", "#17181b", "#e4e6e8"],
+  "dimensions": { "length": 4.95, "width": 2.03, "height": 1.16 },
+  "tags": ["fast", "luxury", "hybrid", "loud"]
+}

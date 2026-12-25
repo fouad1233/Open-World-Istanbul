@@ -1,0 +1,16 @@
+{
+  "id": "drift-silva",
+  "make": "Nishiki",
+  "model": "Silva",
+  "kind": "car",
+  "class": "sports",
+  "description": {
+    "tr": "Yan yan gitmek için yapıldı, düz gitmeyi pek sevmez. Lastikçinin en sevdiği müşterisi, komşunun en az sevdiği.",
+    "en": "Built to travel sideways and rather bored by straight lines. The tyre shop's favourite customer and the neighbours' least favourite."
+  },
+  "price": 2850000,
+  "traffic": 0.02,
+  "colors": ["#6a2fc4", "#16b1a4", "#f4f5f6", "#ff5a1f", "#191b20", "#e8288b", "#2457d6"],
+  "dimensions": { "length": 4.45, "width": 1.86, "height": 1.21 },
+  "tags": ["fast", "drift", "tuned"]
+}

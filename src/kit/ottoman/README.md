@@ -79,6 +79,32 @@ ottoman.imperialMosque(b, ottoman.IMPERIAL_MOSQUES.suleymaniye);
 | **mahya.ts** `mahya` lights between two minarets | `mahya(b, { from: [21, 38, 0], to: [-21, 38, 0], text: 'Hoş geldin' })` |
 | **shapes.ts** `moulding`, `muqarnas`, `ringLoft`, `archCurve`, `polygonOutline`, `rectOutline` | `moulding(b, rectOutline(10, 8), 6)` |
 
+## Insides of the great mosques
+
+`interior-*.ts` paint a hall as one mesh with the light of windows and lamps written into its corners, so a room of 60 x 60 x 50 m costs one draw call
+and no real light. Used by `content/interiors/mosque-*`; not exported from `index.ts`, because `interior-show.ts` needs the renderer.
+
+```mermaid
+flowchart LR
+  spec[CoverSpec<br/>span, heights, half domes, niches] --> vaults[interior-vaults<br/>domes, arches, walls, columns, boards]
+  letters[interior-letters<br/>calligraphy as outlines] --> vaults
+  vaults --> skin[interior-skin<br/>patches, windows, light per corner]
+  paint[interior-paint<br/>12 pictures per palette, drawn on a canvas] --> show
+  skin --> show[interior-show<br/>material, sunbeams, halos]
+  show --> mosque[interior-mosque<br/>room: lamps, shoes, people, facts]
+  door[interior-door<br/>prompt at the portal] --> mosque
+```
+
+| Function | Example |
+| --- | --- |
+| `cover` everything above the ceiling of the aisles | `cover(skin, spec)` |
+| `arcade`, `column`, `pier`, `flutedPier`, `innerWall`, `bentWall` | `arcade(skin, [[0, -9], [0, 0], [0, 9]], { y: 0, spring: 8, top: 12, wall, stripes, column })` |
+| `mihrab`, `roundel`, `domeVerse` | `roundel(skin, [0, 15, 20], [-1, 0, 0], 3.75, LETTERS.allah)` |
+| `mosque` `InteriorDef` of the whole room | `mosque({ id, walls, paint, palette, light, hoops, ... })` |
+
+Traps: `from` is a point the surface is seen from, a wrong one turns the patch away; `right` of a window is the right hand of somebody inside who looks at it;
+niches must stay inside `walls`, otherwise the ceiling cannot be triangulated.
+
 ## Sharing parts between functions
 
 A mosque has some 250 windows and 100 columns. `Parts` (`parts.ts`) collects them over all calls, so a kind costs one draw call:

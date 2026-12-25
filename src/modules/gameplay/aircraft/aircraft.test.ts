@@ -9,7 +9,7 @@ import { lesson } from './lesson.ts';
 import { MovingParts } from './moving-parts.ts';
 import { PlaneController } from './plane-controller.ts';
 import { emptyReadout, read } from './readout.ts';
-import { Bench, HELICOPTER_DEF, JET_DEF, SEAPLANE_DEF, TRAINER, TRAINER_DEF, type Placement } from './test-bench.ts';
+import { Bench, HELICOPTER_DEF, JET_DEF, SEAPLANE_DEF, TAIL_WHEEL_DEF, TRAINER, TRAINER_DEF, type Placement } from './test-bench.ts';
 
 const DEG = Math.PI / 180;
 const KMH = 3.6;
@@ -164,6 +164,15 @@ describe('trainer plane', () => {
     }
   });
 
+  it('lands by itself without power also when it is as slow as a paramotor', () => {
+    const slow = { ...TRAINER_DEF, physics: { ...TRAINER, mass: 230, thrust: 850, wingArea: 30, wingSpan: 10, stallSpeedKmh: 26, topSpeedKmh: 68, pitchRate: 0.55, rollRate: 0.8 } } as VehicleDef;
+    const b = plane(slow, { y: 60, speed: 10 });
+    b.vehicle.controls.brake = 1;
+    b.run(90);
+    expect(b.craft.height).toBeLessThan(0.1);
+    expect(b.vehicle.health).toBeGreaterThan(900);
+  });
+
   it('is caught before the ground when the stick stays pushed without power', () => {
     const b = plane(TRAINER_DEF, { y: 120, speed: 34 }), c = b.vehicle.controls;
     c.brake = 1;
@@ -186,8 +195,15 @@ describe('trainer plane', () => {
     expect(Math.abs(b.craft.frame.roll)).toBeLessThan(12 * DEG);
   });
 
-  it('steers on the ground', () => {
-    const b = plane(TRAINER_DEF), c = b.vehicle.controls;
+  it('keeps to the runway with its small wheel under the tail as well', () => {
+    const b = plane(TAIL_WHEEL_DEF);
+    b.sky.wind.x = 3;
+    takeOff(b, 105);
+    expect(Math.abs(b.craft.frame.origin.x)).toBeLessThan(12);
+  });
+
+  it.each([['nose', TRAINER_DEF], ['tail', TAIL_WHEEL_DEF]])('steers to the right on the ground with its %s wheel', (_, def) => {
+    const b = plane(def), c = b.vehicle.controls;
     c.throttle = 0.35;
     b.run(1);
     c.throttle = 0;

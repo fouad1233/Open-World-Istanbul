@@ -1,4 +1,4 @@
-import type { LocalClear, PolygonSet, TileBuildings, TileData, TileMarks, TileSource } from '@contracts';
+import type { LocalClear, PolygonSet, TileBarriers, TileBuildings, TileData, TileMarks, TileSource } from '@contracts';
 import { gunzip } from '../../core/columns/columns.ts';
 import { HEIGHT_ROW, TILE_SIZE } from './constants.ts';
 import { decodeTile } from './decode-tile.ts';
@@ -95,6 +95,9 @@ function clear(tile: TileData, clears: readonly LocalClear[]): TileData {
     out.trees = { count: keep.length, xz: Float32Array.from(keep.flatMap((i) => [t.xz[i * 2], t.xz[i * 2 + 1]])), kind: Uint8Array.from(keep, (i) => t.kind[i]), height: Float32Array.from(keep, (i) => t.height[i]) };
   }
 
+  const forProps = zones('props');
+  if (forProps.length) out.barriers = clearBarriers(tile.barriers, (x, z) => forProps.some((a) => inZone(a, tile.x + x, tile.z + z)));
+
   const forSurfaces = zones('surfaces');
   if (forSurfaces.length) {
     const s = tile.surfaces;
@@ -121,6 +124,41 @@ function clear(tile: TileData, clears: readonly LocalClear[]): TileData {
     });
   }
   return out;
+}
+
+/** Metres between two looks along a fence: a gap is at most this much too wide or too narrow. */
+const LOOK = 1;
+
+/** Fences and walls end where they enter a cleared zone and go on behind it. */
+function clearBarriers(b: TileBarriers, hit: (x: number, z: number) => boolean): TileBarriers {
+  const start = [0], xz: number[] = [], from: number[] = [];
+  for (let i = 0; i < b.count; i++) {
+    const at = xz.length;
+    const end = (): void => {
+      // One point is no fence.
+      if (xz.length / 2 - start[start.length - 1]! < 2) xz.length = start[start.length - 1]! * 2;
+      else {
+        start.push(xz.length / 2);
+        from.push(i);
+      }
+    };
+    let open = false;
+    for (let v = b.start[i]; v < b.start[i + 1]; v++) {
+      const x = b.xz[v * 2], z = b.xz[v * 2 + 1], last = v + 1 === b.start[i + 1];
+      const nx = last ? x : b.xz[v * 2 + 2], nz = last ? z : b.xz[v * 2 + 3], n = Math.max(1, Math.ceil(Math.hypot(nx - x, nz - z) / LOOK));
+      for (let k = 0; k < (last ? 1 : n); k++) {
+        const px = x + ((nx - x) * k) / n, pz = z + ((nz - z) * k) / n, inside = hit(px, pz);
+        if (inside && open) {
+          xz.push(px, pz);
+          end();
+        } else if (!inside && (!open || k === 0)) xz.push(px, pz);
+        open = !inside;
+      }
+    }
+    if (open) end();
+    else if (xz.length > at && xz.length / 2 > start[start.length - 1]!) xz.length = start[start.length - 1]! * 2;
+  }
+  return { count: from.length, start: Uint32Array.from(start), xz: Float32Array.from(xz), kind: Uint8Array.from(from, (i) => b.kind[i]), height: Float32Array.from(from, (i) => b.height[i]) };
 }
 
 /** Without the lines that start where `hit` says so. */

@@ -8,7 +8,7 @@ import { payInterest } from './desks/money.ts';
 import { Haggle, roundPrice } from './haggle.ts';
 import { clock, isOpen } from './hours.ts';
 import { Names, ownerOf } from './naming.ts';
-import { stallPlace, standsAt, terrace, type Ground } from './street/placement.ts';
+import { CUSTOMER, stallPlace, standsAt, type Ground } from './street/placement.ts';
 import { burn, tankOf } from './tank.ts';
 
 const packs = import.meta.glob<ItemDef[]>('/src/content/items/*/index.ts', { eager: true, import: 'default' });
@@ -46,11 +46,10 @@ describe('the kinds of shop', () => {
     }
   });
 
-  it('use props with seats and rooms that exist', () => {
+  it('use props and rooms that exist', () => {
     const rooms = Object.keys(import.meta.glob('/src/content/interiors/*/index.ts')).map((p) => p.split('/').at(-2));
     for (const t of types) {
       for (const p of t.stall?.props ?? []) expect(PROPS[p], `${t.id}: ${p}`).toBeDefined();
-      if (t.outdoorSeats) expect(PROPS[t.table ?? '']?.spots?.some((s) => s.kind === 'seat'), `${t.id}: ${t.table}`).toBe(true);
       if (t.interior) expect(rooms, t.id).toContain(t.interior);
     }
   });
@@ -152,13 +151,12 @@ describe('the pavement', () => {
     expect(standsAt({ ...ground, surfaceHeight: (x) => x * 0.2 }, 0, 2, 0.8)).toBeNull();
   });
 
-  it('puts tables beside the door, not in it', () => {
-    const sets = terrace(ground, { x: 10, z: 0.3, yaw: Math.PI }, 3, 0.8, () => true);
-    expect(sets).toHaveLength(3);
-    for (const s of sets) {
-      expect(Math.abs(s.x - 10)).toBeGreaterThan(1.6);
-      expect(s.z).toBeGreaterThan(1);
-    }
+  it('keeps the place of its own customer free of others', () => {
+    const first = stallPlace(ground, 0, 2, 0.3, 0.95, () => true)!;
+    const spot = (p: { x: number; z: number; yaw: number }) => [p.x - Math.sin(p.yaw) * CUSTOMER, p.z - Math.cos(p.yaw) * CUSTOMER] as const;
+    const [cx, cz] = spot(first), free = (x: number, z: number) => Math.hypot(x - cx, z - cz) > 1.55;
+    const next = stallPlace(ground, 0, 2, 0.3, 0.95, free)!;
+    expect(free(...spot(next))).toBe(true);
   });
 
   it('finds the water for a boat', () => {

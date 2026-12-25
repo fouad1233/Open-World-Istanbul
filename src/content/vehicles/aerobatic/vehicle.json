@@ -1,0 +1,16 @@
+{
+  "id": "aerobatic",
+  "make": "Yelkovan",
+  "model": "Takla 330",
+  "kind": "plane",
+  "class": "propeller",
+  "description": {
+    "tr": "Tek kişilik, tüy gibi, gözü kara. Saniyede bir tur atar; kahvaltıyı uçuştan sonraya bırak.",
+    "en": "One seat, light as a feather, afraid of nothing. Rolls once a second; have your breakfast after the flight."
+  },
+  "price": 21000000,
+  "traffic": 0,
+  "colors": ["#c8281e", "#e2571e", "#1f5fae", "#17806a", "#d79a12", "#6a2a86"],
+  "dimensions": { "length": 6.9, "width": 7.6, "height": 2.5 },
+  "tags": ["aerobatic", "smoke"]
+}

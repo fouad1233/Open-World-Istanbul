@@ -1,0 +1,1393 @@
+{
+ "id": "galata",
+ "name": {
+  "tr": "Galata",
+  "en": "Galata"
+ },
+ "municipality": "Beyoğlu",
+ "side": "europe",
+ "neighbourhoods": [
+  "Beyoğlu/Bereketzade Mahallesi",
+  "Beyoğlu/Emekyemez Mahallesi",
+  "Beyoğlu/Hacımimi Mahallesi",
+  "Beyoğlu/Müeyyedzade Mahallesi",
+  "Beyoğlu/Şahkulu Mahallesi"
+ ],
+ "center": [
+  41.0256,
+  28.9742
+ ],
+ "about": {
+  "tr": "Kulenin dibinde dar yokuşlar, vitrinlerinde gitar asılı dükkânlar, kaldırımda gün batımını bekleyenler. Yokuş aşağı inmek kolay, geri çıkmak için bir çay molası şart.",
+  "en": "Steep lanes at the foot of the tower, guitars hanging in the shop windows, people waiting for the sunset on the kerb. Going down is easy; coming back up takes a glass of tea."
+ },
+ "style": {
+  "facades": {
+   "levantine": 7,
+   "apartment": 2,
+   "ottoman": 1,
+   "rowhouse": 1
+  },
+  "palette": [
+   "#d8c7a4",
+   "#c9b795",
+   "#b99a78",
+   "#a9aea2",
+   "#e4dac4",
+   "#b98570",
+   "#9aa3a6",
+   "#cfc6b6",
+   "#d9b98a"
+  ],
+  "roofs": {
+   "flat": 6,
+   "hipped": 3,
+   "gabled": 1
+  },
+  "floors": {
+   "min": 3,
+   "max": 7,
+   "typical": 5
+  },
+  "shopfronts": 0.75,
+  "streets": "cobble",
+  "wear": 0.45,
+  "greenery": 0.15
+ },
+ "life": {
+  "pedestrians": 1.7,
+  "traffic": 0.35,
+  "parkedCars": 0.4,
+  "people": {
+   "tourist": 5,
+   "student": 3,
+   "musician": 1,
+   "waiter": 1,
+   "shopkeeper": 1,
+   "elder-man": 1
+  },
+  "vehicles": {
+   "taxi": 2,
+   "scooter-courier": 2
+  },
+  "animals": {
+   "cats": 16,
+   "dogs": 3,
+   "gulls": 14,
+   "pigeons": 18
+  }
+ },
+ "landmarks": [
+  {
+   "id": "galata-kulesi",
+   "name": {
+    "tr": "Galata Kulesi",
+    "en": "Galata Tower"
+   },
+   "kind": "tower",
+   "file": "landmarks/galata-kulesi",
+   "at": [
+    41.025634,
+    28.974214
+   ],
+   "headingDeg": 120,
+   "height": 66.9,
+   "radius": 13.5,
+   "clear": {
+    "osm": [
+     "w23236783"
+    ]
+   },
+   "about": {
+    "tr": "1348'de Cenevizliler dikti, sonra yangın gözcülerinin oldu. Hezarfen Ahmed Çelebi'nin buradan kanat takıp Üsküdar'a uçtuğu anlatılır; inanmayan yukarı çıkıp mesafeye baksın.",
+    "en": "The Genoese raised it in 1348; later it belonged to the fire watch. They say Hezarfen Ahmed Çelebi strapped on wings and flew from here to Üsküdar. If you doubt it, go up and look at the distance."
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.025634,
+       28.974214
+      ],
+      "radius": 14
+     },
+     "y": "average",
+     "blend": 5
+    }
+   ]
+  },
+  {
+   "id": "bereketzade-cesmesi",
+   "name": {
+    "tr": "Bereketzade Çeşmesi",
+    "en": "Bereketzade Fountain"
+   },
+   "kind": "fountain",
+   "file": "landmarks/bereketzade-cesmesi",
+   "at": [
+    41.025828,
+    28.974438
+   ],
+   "headingDeg": 240,
+   "height": 4.96,
+   "radius": 3.2,
+   "about": {
+    "tr": "1732’de Saliha Sultan yaptırmış; mermerine bak, tabak tabak meyve. Arkasındaki duvar da Ceneviz surlarından elde kalan son parçalardan.",
+    "en": "Paid for by Saliha Sultan in 1732; look at the marble, bowl after bowl of fruit. The wall behind it is one of the last pieces of the Genoese ramparts."
+   },
+   "clear": {
+    "circle": {
+     "at": [
+      41.025801,
+      28.974375
+     ],
+     "radius": 6
+    },
+    "what": [
+     "trees"
+    ]
+   }
+  },
+  {
+   "id": "dogan-apartmani",
+   "name": {
+    "tr": "Doğan Apartmanı",
+    "en": "Doğan Apartments"
+   },
+   "kind": "house",
+   "file": "landmarks/dogan-apartmani",
+   "at": [
+    41.027223,
+    28.976188
+   ],
+   "headingDeg": 299.3,
+   "height": 36.8,
+   "radius": 37,
+   "y": 37.9,
+   "clear": {
+    "osm": [
+     "w502131727",
+     "w478077181",
+     "w502131726"
+    ]
+   },
+   "about": {
+    "tr": "1890'larda yapıldı, avlusu Boğaz'a açılır. Kapısından girip çıkan komşuların anlattıklarından birkaç film, bir de roman çıkar.",
+    "en": "Built in the 1890s round a court that opens to the Bosphorus. The stories of the people behind these windows would fill a few films and a novel."
+   }
+  },
+  {
+   "id": "kirim-kilisesi",
+   "name": {
+    "tr": "Kırım Kilisesi",
+    "en": "Crimea Memorial Church"
+   },
+   "kind": "church",
+   "file": "landmarks/kirim-kilisesi",
+   "at": [
+    41.027611,
+    28.977083
+   ],
+   "headingDeg": 314.3,
+   "height": 31.4,
+   "radius": 21,
+   "y": 33.9,
+   "clear": {
+    "osm": [
+     "w165717590"
+    ]
+   },
+   "about": {
+    "tr": "Kırım Savaşı'nda ölen İngiliz askerlerinin anısına yapıldı, 1868'de açıldı. Yokuşun ortasında birden karşına bir İngiliz köy kilisesi çıkar.",
+    "en": "Built in memory of the British soldiers who died in the Crimean War and opened in 1868. Halfway down the slope you suddenly stand before an English church."
+   }
+  },
+  {
+   "id": "galata-mevlevihanesi",
+   "name": {
+    "tr": "Galata Mevlevihanesi",
+    "en": "Galata Mevlevi Lodge"
+   },
+   "kind": "museum",
+   "file": "landmarks/galata-mevlevihanesi",
+   "at": [
+    41.028015,
+    28.975114
+   ],
+   "headingDeg": 290.3,
+   "height": 16.4,
+   "radius": 31,
+   "y": 62.2,
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.028245,
+        28.974858
+       ],
+       [
+        41.028117,
+        28.975316
+       ],
+       [
+        41.027838,
+        28.97518
+       ],
+       [
+        41.027966,
+        28.974722
+       ]
+      ]
+     },
+     "y": 62.2,
+     "blend": 7
+    }
+   ],
+   "clear": {
+    "osm": [
+     "w165718178"
+    ]
+   },
+   "about": {
+    "tr": "İstanbul'un ilk Mevlevi dergâhı, 1491'den kalma. Bugün müze; bazı akşamlar sema yapılır, ney sesi bahçedeki mezar taşlarına kadar gelir.",
+    "en": "The first Mevlevi lodge of Istanbul, founded in 1491. A museum today; on some evenings the dervishes still whirl and the reed flute reaches the tombstones in the garden."
+   }
+  },
+  {
+   "id": "mevlevihane-kapisi",
+   "name": {
+    "tr": "Mevlevihane Kapısı",
+    "en": "Gate of the Mevlevi Lodge"
+   },
+   "kind": "monument",
+   "file": "landmarks/mevlevihane-kapisi",
+   "at": [
+    41.028121,
+    28.974516
+   ],
+   "headingDeg": 282,
+   "height": 10.9,
+   "radius": 8.4,
+   "about": {
+    "tr": "Bir yanı gitar dükkânı, bir yanı sessizlik. Bu kapıdan girince caddenin gürültüsü üç adımda kesilir.",
+    "en": "Guitar shops on one side, silence on the other. Three steps through this gate and the noise of the street is gone."
+   },
+   "y": 62.6,
+   "clear": {
+    "osm": [
+     "w175518810"
+    ]
+   }
+  },
+  {
+   "id": "galip-dede-muzikciler",
+   "name": {
+    "tr": "Galip Dede Müzikçileri",
+    "en": "Music Shops of Galip Dede"
+   },
+   "kind": "bazaar",
+   "file": "landmarks/galip-dede-muzikciler",
+   "at": [
+    41.028272,
+    28.974562
+   ],
+   "headingDeg": 280,
+   "height": 16.3,
+   "radius": 16.5,
+   "y": 62.9,
+   "clear": {
+    "osm": [
+     "w1089729064",
+     "w1089729063",
+     "w1089729062",
+     "w1089729061",
+     "w1089729060",
+     "w1089729059"
+    ]
+   },
+   "about": {
+    "tr": "Gitar, bağlama, zil, davul: bu yokuşta her dükkândan başka bir ses gelir. Denemek serbest, uzun uzun solo atmak ustanın sabrına kalmış.",
+    "en": "Guitars, bağlamas, cymbals, drums: every shop on this slope makes its own noise. You may try anything; how long your solo lasts depends on the patience of the owner."
+   }
+  },
+  {
+   "id": "neve-salom",
+   "name": {
+    "tr": "Neve Şalom Sinagogu",
+    "en": "Neve Shalom Synagogue"
+   },
+   "kind": "synagogue",
+   "file": "landmarks/neve-salom",
+   "at": [
+    41.026707,
+    28.972578
+   ],
+   "headingDeg": 40.4,
+   "height": 17.7,
+   "radius": 28,
+   "y": 34.3,
+   "clear": {
+    "osm": [
+     "w571683528",
+     "w571683520"
+    ]
+   },
+   "about": {
+    "tr": "1951'de açıldı, kentin en büyük sinagogu. Çelik kapılarının arkasında renkli camlı, kubbeli bir salon saklı.",
+    "en": "Opened in 1951, the largest synagogue of the city. Behind the steel doors hides a domed hall full of coloured glass."
+   }
+  },
+  {
+   "id": "askenaz-sinagogu",
+   "name": {
+    "tr": "Aşkenaz Sinagogu",
+    "en": "Ashkenazi Synagogue"
+   },
+   "kind": "synagogue",
+   "file": "landmarks/askenaz-sinagogu",
+   "at": [
+    41.024496,
+    28.975084
+   ],
+   "headingDeg": 269.2,
+   "height": 16.8,
+   "radius": 7.2,
+   "y": 19,
+   "clear": {
+    "osm": [
+     "w165517351"
+    ]
+   },
+   "about": {
+    "tr": "1900'de Avusturyalı Yahudilerin yaptırdığı sinagog. Yokuşu çıkarken soluklanmak için kemerlerine bakmak iyi bahanedir.",
+    "en": "Built in 1900 by the Jews who came from Austria. Its arches are a good excuse to catch your breath on the way up."
+   }
+  },
+  {
+   "id": "sen-piyer-kilisesi",
+   "name": {
+    "tr": "Sen Piyer ve Paul Kilisesi",
+    "en": "Church of SS Peter and Paul"
+   },
+   "kind": "church",
+   "file": "landmarks/sen-piyer-kilisesi",
+   "at": [
+    41.024839,
+    28.972863
+   ],
+   "headingDeg": 134,
+   "height": 20.5,
+   "radius": 25,
+   "y": 25.3,
+   "clear": {
+    "osm": [
+     "w329231037",
+     "w569917156"
+    ]
+   },
+   "about": {
+    "tr": "Ayasofya'yı onaran Fossati kardeşlerin eseri, 1843. Sokaktan bakınca kilise görünmez: kapıyı bulan avluya girer.",
+    "en": "The work of the Fossati brothers, who also restored Hagia Sophia, 1843. From the street you see no church at all: find the gate and you are in the court."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "galata-meydani",
+   "name": {
+    "tr": "Galata Meydanı",
+    "en": "Galata Square"
+   },
+   "type": "square",
+   "at": [
+    41.025856,
+    28.974131
+   ]
+  },
+  {
+   "id": "kule-terasi",
+   "name": {
+    "tr": "Kule Balkonu",
+    "en": "Tower Gallery"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.025634,
+    28.974214
+   ]
+  },
+  {
+   "id": "dogan-avlusu",
+   "name": {
+    "tr": "Doğan Apartmanı Avlusu",
+    "en": "Court of the Doğan Apartments"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.02706,
+    28.97648
+   ]
+  },
+  {
+   "id": "kuledibi-kahvesi",
+   "name": {
+    "tr": "Kuledibi Kahvecisi",
+    "en": "Kuledibi Coffee House"
+   },
+   "type": "cafe",
+   "at": [
+    41.026007,
+    28.974349
+   ],
+   "shop": "coffee-house",
+   "headingDeg": 186
+  },
+  {
+   "id": "basamak-cay-evi",
+   "name": {
+    "tr": "Basamak Çay Evi",
+    "en": "The Step Tea House"
+   },
+   "type": "cafe",
+   "at": [
+    41.025607,
+    28.974075
+   ],
+   "shop": "tea-house",
+   "headingDeg": 70
+  },
+  {
+   "id": "martili-dondurma",
+   "name": {
+    "tr": "Martılı Dondurmacı",
+    "en": "The Seagull Ice Cream"
+   },
+   "type": "food",
+   "at": [
+    41.02586,
+    28.97471
+   ],
+   "shop": "ice-cream",
+   "headingDeg": 245
+  },
+  {
+   "id": "yangin-gozcusu-meyhanesi",
+   "name": {
+    "tr": "Yangın Gözcüsü Meyhanesi",
+    "en": "The Fire Watcher's Meyhane"
+   },
+   "type": "food",
+   "at": [
+    41.025716,
+    28.974779
+   ],
+   "shop": "meyhane",
+   "headingDeg": 253
+  },
+  {
+   "id": "kedi-kitabevi",
+   "name": {
+    "tr": "Kucaktaki Kedi Kitabevi",
+    "en": "Cat on the Lap Books"
+   },
+   "type": "shop",
+   "at": [
+    41.028274,
+    28.974539
+   ],
+   "shop": "bookshop",
+   "headingDeg": 103
+  },
+  {
+   "id": "tunel-cikisi-simit",
+   "name": {
+    "tr": "Son Basamak Pastanesi",
+    "en": "Last Step Patisserie"
+   },
+   "type": "food",
+   "at": [
+    41.02818,
+    28.974509
+   ],
+   "shop": "patisserie",
+   "headingDeg": 103
+  },
+  {
+   "id": "hatira-dukkani",
+   "name": {
+    "tr": "Kule Hatırası",
+    "en": "Souvenirs of the Tower"
+   },
+   "type": "shop",
+   "at": [
+    41.025766,
+    28.973928
+   ],
+   "shop": "carpets-souvenirs",
+   "headingDeg": 50
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.025852,
+    28.974398
+   ],
+   "headingDeg": 205,
+   "row": {
+    "count": 2,
+    "spacing": 3.4
+   }
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.025844,
+    28.974533
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 2,
+    "spacing": 4.2
+   }
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.025856,
+    28.974266
+   ],
+   "headingDeg": 200
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.025718,
+    28.974315
+   ],
+   "headingDeg": 265
+  },
+  {
+   "prop": "bench-stone",
+   "at": [
+    41.025601,
+    28.974341
+   ],
+   "headingDeg": 240
+  },
+  {
+   "prop": "lamp-istiklal",
+   "at": [
+    41.025907,
+    28.974004
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "lamp-istiklal",
+   "at": [
+    41.025881,
+    28.974292
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "lamp-istiklal",
+   "at": [
+    41.025904,
+    28.974587
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "lamp-istiklal",
+   "at": [
+    41.025549,
+    28.974349
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "cafe-set-umbrella",
+   "at": [
+    41.02592,
+    28.974184
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 3,
+    "spacing": 3.2
+   }
+  },
+  {
+   "prop": "cafe-set-umbrella",
+   "at": [
+    41.025781,
+    28.97473
+   ],
+   "headingDeg": 250,
+   "row": {
+    "count": 2,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "bistro-table",
+   "at": [
+    41.025586,
+    28.974121
+   ],
+   "headingDeg": 70
+  },
+  {
+   "prop": "bistro-table",
+   "at": [
+    41.025549,
+    28.974127
+   ],
+   "headingDeg": 75
+  },
+  {
+   "prop": "menu-stand",
+   "at": [
+    41.025911,
+    28.974069
+   ],
+   "headingDeg": 190
+  },
+  {
+   "prop": "menu-stand",
+   "at": [
+    41.025829,
+    28.974716
+   ],
+   "headingDeg": 250
+  },
+  {
+   "prop": "chalk-board",
+   "at": [
+    41.025624,
+    28.974119
+   ],
+   "headingDeg": 70
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    41.025904,
+    28.973988
+   ],
+   "headingDeg": 130
+  },
+  {
+   "prop": "chestnut-corn-cart",
+   "at": [
+    41.025929,
+    28.974043
+   ],
+   "headingDeg": 170
+  },
+  {
+   "prop": "juice-stand",
+   "at": [
+    41.025691,
+    28.974706
+   ],
+   "headingDeg": 250
+  },
+  {
+   "prop": "balloon-bunch",
+   "at": [
+    41.025811,
+    28.974206
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "magnet-board",
+   "at": [
+    41.025748,
+    28.973972
+   ],
+   "headingDeg": 50
+  },
+  {
+   "prop": "evil-eye-board",
+   "at": [
+    41.025769,
+    28.97395
+   ],
+   "headingDeg": 50
+  },
+  {
+   "prop": "magazine-rack",
+   "at": [
+    41.025811,
+    28.973897
+   ],
+   "headingDeg": 50
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.025883,
+    28.974281
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.025601,
+    28.974642
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "bin-square",
+   "at": [
+    41.025968,
+    28.974028
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "direction-sights",
+   "at": [
+    41.025938,
+    28.97409
+   ],
+   "headingDeg": 160
+  },
+  {
+   "prop": "cat-house",
+   "at": [
+    41.025803,
+    28.974642
+   ],
+   "headingDeg": 220
+  },
+  {
+   "prop": "food-bowls",
+   "at": [
+    41.025781,
+    28.974634
+   ],
+   "headingDeg": 220
+  },
+  {
+   "prop": "cat-house-small",
+   "at": [
+    41.025499,
+    28.974404
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "flower-pots",
+   "at": [
+    41.025926,
+    28.974071
+   ],
+   "headingDeg": 190
+  },
+  {
+   "prop": "bike-stand",
+   "at": [
+    41.025601,
+    28.974686
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "e-scooter",
+   "at": [
+    41.025727,
+    28.974016
+   ],
+   "headingDeg": 50
+  },
+  {
+   "prop": "e-scooter-fallen",
+   "at": [
+    41.025706,
+    28.974036
+   ],
+   "headingDeg": 75
+  },
+  {
+   "prop": "flag-pole",
+   "at": [
+    41.025601,
+    28.974428
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "drinking-fountain",
+   "at": [
+    41.025856,
+    28.974617
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "book-table",
+   "at": [
+    41.028292,
+    28.974557
+   ],
+   "headingDeg": 103
+  },
+  {
+   "prop": "chalk-board",
+   "at": [
+    41.028194,
+    28.974536
+   ],
+   "headingDeg": 103
+  },
+  {
+   "prop": "lamp-istiklal-single",
+   "at": [
+    41.028326,
+    28.974565
+   ],
+   "headingDeg": 283
+  },
+  {
+   "prop": "lamp-istiklal-single",
+   "at": [
+    41.028136,
+    28.974576
+   ],
+   "headingDeg": 283
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.028292,
+    28.974584
+   ],
+   "headingDeg": 283
+  },
+  {
+   "prop": "cat-house-small",
+   "at": [
+    41.027322,
+    28.976433
+   ],
+   "headingDeg": 30
+  },
+  {
+   "prop": "flower-pots",
+   "at": [
+    41.027392,
+    28.976129
+   ],
+   "headingDeg": 299
+  }
+ ],
+ "people": [
+  {
+   "archetype": "musician",
+   "activity": "play-saz",
+   "at": [
+    41.025838,
+    28.974151
+   ],
+   "headingDeg": 350,
+   "hours": [
+    11,
+    23
+   ],
+   "chance": 0.9
+  },
+  {
+   "archetype": "tourist",
+   "activity": "clap",
+   "at": [
+    41.025877,
+    28.974139
+   ],
+   "headingDeg": 170,
+   "hours": [
+    11,
+    23
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "tourist",
+   "activity": "listen",
+   "at": [
+    41.02588,
+    28.974166
+   ],
+   "headingDeg": 190,
+   "hours": [
+    11,
+    23
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "student",
+   "activity": "dance",
+   "at": [
+    41.025862,
+    28.974111
+   ],
+   "headingDeg": 110,
+   "hours": [
+    17,
+    23
+   ],
+   "chance": 0.5
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.025832,
+    28.974315
+   ],
+   "headingDeg": 30,
+   "hours": [
+    8,
+    22
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.025856,
+    28.974032
+   ],
+   "headingDeg": 310,
+   "hours": [
+    8,
+    22
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "phone.text",
+   "at": [
+    41.025864,
+    28.974238
+   ],
+   "headingDeg": 180,
+   "hours": [
+    8,
+    22
+   ]
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.025913,
+    28.97398
+   ],
+   "headingDeg": 130,
+   "hours": [
+    7,
+    20
+   ]
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "sell",
+   "at": [
+    41.025938,
+    28.974036
+   ],
+   "headingDeg": 170,
+   "hours": [
+    12,
+    23
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "stand-eat",
+   "at": [
+    41.025883,
+    28.974016
+   ],
+   "headingDeg": 300,
+   "hours": [
+    9,
+    21
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "waiter",
+   "activity": "idle",
+   "at": [
+    41.025904,
+    28.974165
+   ],
+   "headingDeg": 186,
+   "hours": [
+    9,
+    24
+   ]
+  },
+  {
+   "archetype": "tea-seller",
+   "activity": "carry",
+   "at": [
+    41.025571,
+    28.974131
+   ],
+   "headingDeg": 30,
+   "hours": [
+    8,
+    20
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "police",
+   "activity": "idle.behind",
+   "at": [
+    41.025526,
+    28.974389
+   ],
+   "headingDeg": 320,
+   "hours": [
+    8,
+    24
+   ]
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit",
+   "at": [
+    41.02585,
+    28.974397
+   ],
+   "headingDeg": 205,
+   "hours": [
+    8,
+    19
+   ],
+   "chance": 0.9
+  },
+  {
+   "archetype": "elder-woman",
+   "activity": "sit",
+   "at": [
+    41.025863,
+    28.97436
+   ],
+   "headingDeg": 205,
+   "hours": [
+    9,
+    18
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "student",
+   "activity": "sit",
+   "at": [
+    41.025718,
+    28.974315
+   ],
+   "headingDeg": 265,
+   "hours": [
+    12,
+    24
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "worker",
+   "activity": "sweep",
+   "at": [
+    41.025871,
+    28.974587
+   ],
+   "headingDeg": 100,
+   "hours": [
+    5,
+    11
+   ]
+  },
+  {
+   "archetype": "child",
+   "activity": "pet",
+   "at": [
+    41.025788,
+    28.974627
+   ],
+   "headingDeg": 45,
+   "hours": [
+    10,
+    19
+   ],
+   "chance": 0.7
+  },
+  {
+   "archetype": "tourist",
+   "activity": "idle.watch",
+   "at": [
+    41.025538,
+    28.97444
+   ],
+   "headingDeg": 300,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "talk",
+   "at": [
+    41.025526,
+    28.974456
+   ],
+   "headingDeg": 300,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "listen",
+   "at": [
+    41.025514,
+    28.974444
+   ],
+   "headingDeg": 20,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "musician",
+   "activity": "play-saz",
+   "at": [
+    41.028194,
+    28.974574
+   ],
+   "headingDeg": 283,
+   "hours": [
+    12,
+    21
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "student",
+   "activity": "listen",
+   "at": [
+    41.028208,
+    28.974561
+   ],
+   "headingDeg": 150,
+   "hours": [
+    12,
+    21
+   ],
+   "chance": 0.7
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "idle.folded",
+   "at": [
+    41.028234,
+    28.974577
+   ],
+   "headingDeg": 283,
+   "hours": [
+    10,
+    20
+   ]
+  },
+  {
+   "archetype": "office-worker",
+   "activity": "phone",
+   "at": [
+    41.027378,
+    28.976118
+   ],
+   "headingDeg": 299,
+   "hours": [
+    8,
+    20
+   ],
+   "chance": 0.6
+  },
+  {
+   "archetype": "worker",
+   "activity": "carry",
+   "at": [
+    41.025526,
+    28.974718
+   ],
+   "headingDeg": 200,
+   "hours": [
+    8,
+    18
+   ],
+   "chance": 0.6
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.025928,
+    28.973837
+   ],
+   "headingDeg": 316,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.025975,
+    28.973786
+   ],
+   "headingDeg": 316,
+   "chance": 0.4
+  },
+  {
+   "vehicle": "scooter-courier",
+   "at": [
+    41.025901,
+    28.974642
+   ],
+   "headingDeg": 250,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "scooter-courier",
+   "at": [
+    41.025904,
+    28.974658
+   ],
+   "headingDeg": 252,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "haci-124",
+   "at": [
+    41.025601,
+    28.974904
+   ],
+   "headingDeg": 358,
+   "chance": 0.4
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.025709,
+    28.974214
+   ],
+   "y": 45.9,
+   "hint": {
+    "tr": "Hezarfen buradan atladı. Sen atlama, korkuluğun dibine bak.",
+    "en": "Hezarfen jumped from here. Don't; look by the railing."
+   }
+  },
+  {
+   "at": [
+    41.02708,
+    28.97646
+   ],
+   "y": 12.1,
+   "hint": {
+    "tr": "Avlunun ucunda, Boğaz'ı kapıcıdan sonra ilk gören yerde.",
+    "en": "At the end of the court, where the Bosphorus says good morning to the caretaker."
+   }
+  },
+  {
+   "at": [
+    41.028076,
+    28.974682
+   ],
+   "y": 1.1,
+   "hint": {
+    "tr": "Susmuşların arasında, neyzenin gölgesinde.",
+    "en": "Among those who fell silent, in the shade of the flute player."
+   }
+  },
+  {
+   "at": [
+    41.024905,
+    28.972903
+   ],
+   "y": 1.1,
+   "hint": {
+    "tr": "Dışarıdan ev, içeriden kilise. Arada kalan avluya bak.",
+    "en": "A house from outside, a church from inside. Look in the court between them."
+   }
+  },
+  {
+   "at": [
+    41.02756,
+    28.976826
+   ],
+   "y": 1.1,
+   "hint": {
+    "tr": "İngiliz askerin yokuşunda, duvarın dibinde.",
+    "en": "On the slope of the English soldier, at the foot of the wall."
+   }
+  }
+ ],
+ "buildings": {
+  "w569933319": {
+   "floors": 6,
+   "facade": "levantine",
+   "roof": "flat",
+   "color": "#d9cdb2"
+  },
+  "w165717406": {
+   "floors": 6,
+   "facade": "levantine",
+   "color": "#c7b08c"
+  },
+  "w165717367": {
+   "floors": 6,
+   "facade": "levantine",
+   "color": "#d8c9a6"
+  },
+  "w165718470": {
+   "floors": 5,
+   "facade": "levantine",
+   "color": "#dcc7a2"
+  },
+  "w502117604": {
+   "floors": 6,
+   "facade": "levantine",
+   "color": "#cdb795"
+  },
+  "w569917144": {
+   "floors": 3,
+   "facade": "levantine",
+   "color": "#d6c6a6",
+   "roof": "hipped"
+  },
+  "w1125690996": {
+   "floors": 4,
+   "facade": "levantine",
+   "color": "#cdb48a"
+  },
+  "w165516149": {
+   "roof": "flat"
+  }
+ }
+}

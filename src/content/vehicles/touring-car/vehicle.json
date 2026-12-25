@@ -1,0 +1,16 @@
+{
+  "id": "touring-car",
+  "make": "Hondar",
+  "model": "TCR",
+  "kind": "car",
+  "class": "race",
+  "description": {
+    "tr": "Mahallede her sokakta duran aile arabasının spora yazılmış hali. Önden çekiş, 340 beygir, arka koltuk yerine demir.",
+    "en": "The family hatch parked in every street, after joining a gym. Front-wheel drive, 340 horsepower, steel tubes instead of a back seat."
+  },
+  "price": 6900000,
+  "traffic": 0.004,
+  "colors": ["#f4f5f6", "#1560c9", "#d9261c", "#f3c300", "#191b1e", "#2f9e44"],
+  "dimensions": { "length": 4.65, "width": 1.95, "height": 1.33 },
+  "tags": ["fast", "race", "track"]
+}

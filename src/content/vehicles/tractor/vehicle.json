@@ -1,0 +1,16 @@
+{
+  "id": "tractor",
+  "make": "Toprak",
+  "model": "285 Bereket",
+  "kind": "car",
+  "class": "service",
+  "description": {
+    "tr": "Kırmızı köy traktörü. Yuvarlak farları, tenteli koltuğuyla Çatalca yolundan şehre kadar gelmiş.",
+    "en": "A red farm tractor with round lamps and a canvas shade over the seat, come all the way into town down the Çatalca road."
+  },
+  "price": 620000,
+  "traffic": 0.04,
+  "colors": ["#b92a1d", "#1f5fa8", "#2f7a3a"],
+  "dimensions": { "length": 3.53, "width": 1.98, "height": 2.72 },
+  "tags": ["farm"]
+}

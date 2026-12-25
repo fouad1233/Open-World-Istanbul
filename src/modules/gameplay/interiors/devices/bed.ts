@@ -1,6 +1,6 @@
 import '@contracts/ext/interiors.ts';
 import '@contracts/ext/dialog.ts';
-import type { LocalText } from '@contracts';
+import type { EnvironmentService, LocalText } from '@contracts';
 import { fade } from '../panels/fade.ts';
 import type { Site } from '../room/site.ts';
 import { wait } from './motion.ts';
@@ -14,6 +14,17 @@ const WAKE: ReadonlyArray<{ text: LocalText; goal?: number }> = [
   { text: { tr: 'Akşama kadar kestir (20.00)', en: 'Nap until evening (20:00)' }, goal: 20 },
   { text: { tr: 'Sadece kaydet', en: 'Just save the game' } },
 ];
+
+/** The calendar turns only when the clock itself runs over midnight: put it just before and let it. */
+export async function turnClock(environment: Pick<EnvironmentService, 'timeOfDay' | 'day' | 'setTime'>, hours: number): Promise<void> {
+  const now = environment.timeOfDay;
+  if (now + hours >= 24) {
+    const { day } = environment;
+    environment.setTime(23.9999);
+    for (let i = 0; i < 160 && environment.day === day; i++) await wait(0.025);
+  }
+  environment.setTime((now + hours) % 24);
+}
 
 export function attachBed(site: Site): void {
   const { room } = site, { services, events } = room.ctx;
@@ -34,11 +45,11 @@ export function attachBed(site: Site): void {
       await wait(1.2);
       await fade(room.ctx, true, 1.2);
       const hours = hoursUntil(environment?.timeOfDay ?? 0, choice.goal);
-      environment?.setTime(choice.goal);
+      if (environment) await turnClock(environment, hours);
       if (player) {
         player.health = player.maxHealth;
         player.stamina = 1;
-        player.hunger = Math.min(0.85, player.hunger + hours * 0.035);
+        player.hunger = Math.max(player.hunger, Math.min(0.85, player.hunger + hours * 0.035));
       }
       events.emit('home:slept', { interior: room.id, hours });
       await wait(0.9);

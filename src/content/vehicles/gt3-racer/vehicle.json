@@ -1,0 +1,16 @@
+{
+  "id": "gt3-racer",
+  "make": "Merkur",
+  "model": "GT3",
+  "kind": "car",
+  "class": "race",
+  "description": {
+    "tr": "İstanbul Park'tan kaçmış gibi: 61 numara, dev arka kanat, yandan çıkan egzoz. Kasisten geçmez, kasisi alıp götürür.",
+    "en": "Looks like it escaped from Istanbul Park: number 61, a huge rear wing and side exhausts. It does not cross speed bumps, it takes them along."
+  },
+  "price": 24500000,
+  "traffic": 0.002,
+  "colors": ["#e8eaec", "#15171a", "#0f7f86", "#f2b705", "#7d8288", "#c4161c"],
+  "dimensions": { "length": 4.75, "width": 2.05, "height": 1.24 },
+  "tags": ["fast", "race", "track"]
+}

@@ -32,8 +32,31 @@ const worldFiles: Plugin = {
   },
 };
 
+/**
+ * Without hot reload Vite does not tell `import.meta.glob` about new and deleted files, so content packs that are made while
+ * the server runs would stay unknown. This forgets the modules with such a list whenever a file comes or goes.
+ */
+const freshLists = new Set<string>();
+const newFiles: Plugin = {
+  name: 'owi-new-files',
+  enforce: 'pre',
+  transform(code, id) {
+    if (code.includes('import.meta.glob')) freshLists.add(id);
+  },
+  configureServer(server) {
+    const forget = (): void => {
+      const graph = server.environments.client.moduleGraph;
+      for (const id of freshLists) {
+        const module = graph.getModuleById(id);
+        if (module) graph.invalidateModule(module);
+      }
+    };
+    server.watcher.on('add', forget).on('unlink', forget);
+  },
+};
+
 export default defineConfig({
-  plugins: [worldFiles],
+  plugins: [worldFiles, newFiles],
   // GitHub Pages serves the game from /<repo>/; relative URLs work there, on itch.io and from any folder.
   base: './',
   resolve: {

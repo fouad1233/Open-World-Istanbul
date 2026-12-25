@@ -1,0 +1,16 @@
+{
+  "id": "police-bike",
+  "make": "Anka",
+  "model": "Yunus 1250",
+  "kind": "bike",
+  "class": "police",
+  "description": {
+    "tr": "Yunusların tur motoru: beyaz grenaj, iki yan çanta, arkada top case. Trafiği yarıp geçmekte üstüne yok.",
+    "en": "The touring bike of the police riders: white fairing, two side cases and a top box. Nothing cuts through traffic better."
+  },
+  "price": 0,
+  "traffic": 0.05,
+  "colors": ["#f2f4f5"],
+  "dimensions": { "length": 2.25, "width": 0.9, "height": 1.4 },
+  "tags": ["police", "city"]
+}

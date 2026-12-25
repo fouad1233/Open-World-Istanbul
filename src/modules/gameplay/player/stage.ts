@@ -23,6 +23,8 @@ export class Stage {
   bed = 8;
   camera = { yaw: 0, pitch: 0, mode: 'follow', lookTo: () => {} };
   prepared = 0;
+  /** False: the streets below are not there yet. */
+  streets = true;
   /** What happened to the doors of the vehicle. */
   readonly doors: string[] = [];
   readonly #time = { elapsed: 0, frame: 0, dt: DT, alpha: 1, fixedDt: DT, scale: 1, paused: false };
@@ -62,7 +64,7 @@ export class Stage {
     const sea = (x: number): boolean => x > this.shore;
     const provide = this.services.provide.bind(this.services) as (name: string, s: unknown) => void;
     provide('world', {
-      isReady: () => true, prepare: async () => void this.prepared++, isWater: sea, waterDepth: (x: number) => (sea(x) ? this.bed : 0),
+      isReady: () => this.streets, prepare: async () => void this.prepared++, isWater: sea, waterDepth: (x: number) => (sea(x) ? this.bed : 0),
       groundHeight: (x: number) => (sea(x) ? -this.bed : 0), surfaceHeight: (x: number) => (sea(x) ? -this.bed : 0), surfaceType: () => 'asphalt',
       isInsideBuilding: () => false, toLocal: ([lat, lon]: [number, number]) => ({ x: (lon - 28.97) * 84000, z: (41 - lat) * 111000 }), poisNear: () => [],
     });

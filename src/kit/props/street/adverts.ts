@@ -51,16 +51,16 @@ export function crescent(r: number, inner = 0.8, shift = 0.25, n = 11): Vec2[] {
 }
 
 /** One poster in a w x h field, foot at y = 0, looking to -Z. Lit from behind at night with `glow`. */
-export function poster(b: ModelBuilderApi, p: Poster, w: number, h: number, o: { z?: number; glow?: boolean } = {}): void {
-  const { z = 0, glow = true } = o, wide = w > h * 1.2, mat = glow ? 'lamp' : 'plastic', g = glow ? 0.9 : 0;
-  b.mat(mat, p.ground);
-  face(b, 0, 0, w, h, z);
-  if (b.lod === 2) return;
+export function poster(b: ModelBuilderApi, p: Poster, w: number, h: number, o: { z?: number; glow?: number } = {}): void {
+  const { z = 0, glow = 0.9 } = o, wide = w > h * 1.2, mat = glow ? 'lamp' : 'plastic';
+  if (b.lod === 2) return face(b.mat(mat, p.ground), 0, 0, w, h, z);
+  // The ground is an empty sign: only then does it shine exactly like the ground of the texts.
+  b.sign(' ', w, h, { z, background: p.ground, color: p.ink, glow });
   const [u, v, s] = wide ? [-w * 0.3, h * 0.5, h * 0.72] : [0, h * 0.62, w * 0.72];
   if (b.detail) b.mat(mat, p.art).at(-u, v, 0, (c) => artwork(c, p.picture, s, z - 0.006));
   const [tw, tu] = wide ? [w * 0.56, w * 0.17] : [w * 0.9, 0];
-  b.sign(p.title, tw, h * (wide ? 0.34 : 0.13), { x: -tu, y: h * (wide ? 0.44 : 0.16), z: z - 0.008, background: p.ground, color: p.ink, font: 'display', glow: g });
-  b.sign(p.line, tw, h * (wide ? 0.16 : 0.055), { x: -tu, y: h * (wide ? 0.22 : 0.08), z: z - 0.008, background: p.ground, color: p.ink, glow: g });
+  b.sign(p.title, tw, h * (wide ? 0.34 : 0.13), { x: -tu, y: h * (wide ? 0.44 : 0.16), z: z - 0.008, background: p.ground, color: p.ink, font: 'display', glow });
+  b.sign(p.line, tw, h * (wide ? 0.16 : 0.055), { x: -tu, y: h * (wide ? 0.22 : 0.08), z: z - 0.008, background: p.ground, color: p.ink, glow });
 }
 
 const posterOf = (o: { poster?: Poster; seed?: number }, shift = 0): Poster => o.poster ?? pick(POSTERS, (o.seed ?? 0) + shift);
@@ -85,7 +85,7 @@ export function billboard(b: ModelBuilderApi, o: { w?: number; h?: number; clear
   if (b.lod === 2) b.box(w, h, 0.3, { y: clear, z: 0.16 });
   else b.box(w + 0.16, h + 0.16, 0.16, { y: clear - 0.08, z: 0.09 });
   for (const x of legs) b.cylinder(r, posts === 1 ? clear : top - 0.2, { x, z: 0.22 + r * 0.3, segments: b.detail ? 14 : 5, caps: false });
-  b.at(0, clear, 0, (c) => poster(c, posterOf(o), w, h, { z: 0.005, glow: false }));
+  b.at(0, clear, 0, (c) => poster(c, posterOf(o), w, h, { z: 0.005, glow: 0.35 }));
   const lamps = Math.max(2, Math.round(w / 2.5));
   if (b.detail) {
     b.box(w, 0.05, 0.6, { y: clear - 0.18, z: -0.24 });

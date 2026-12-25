@@ -1,6 +1,6 @@
 /** A small world for tests in Node: the real kernel, physics, entities and cars, two test vehicles, a flat ground. */
 import { PerspectiveCamera, Scene } from 'three/webgpu';
-import type { ColliderShape, EntityRef, GameContext, GameModule, ModuleManifest, RenderService, VehicleDef, VehicleManifest } from '@contracts';
+import type { ColliderShape, EntityRef, GameContext, GameModule, InputService, ModuleManifest, RenderService, VehicleDef, VehicleManifest } from '@contracts';
 import { Kernel, type ModuleSource } from '@core';
 import { Catalogue } from './catalogue.ts';
 import { VehicleSystem } from './system.ts';
@@ -62,6 +62,30 @@ const defs: Record<string, VehicleDef> = {
 // `Kernel.dispose` stops a frame loop that Node does not have.
 globalThis.cancelAnimationFrame ??= () => {};
 
+// By its name in a constant: this module does not provide the real one.
+const INPUT = 'input';
+
+/** Held axes; `tap` presses an action for one frame. */
+export class Keys {
+  axes: Record<string, number> = {};
+  readonly #tapped = new Set<string>();
+
+  tap(action: string): void {
+    this.#tapped.add(action);
+  }
+
+  get module(): ModuleSource {
+    const pressed = (id: string): boolean => this.#tapped.has(id);
+    const service = {
+      axis: (id: string) => this.axes[id] ?? 0, down: pressed, pressed, released: () => false, context: 'foot', push: () => () => {}, device: 'keyboard', label: (id: string) => id, look: { x: 0, y: 0 },
+    } as unknown as InputService;
+    return {
+      manifest: { id: 'input', layer: 'engine', title: { tr: '', en: '' }, summary: '', provides: ['input'], order: 1 },
+      load: async () => ({ default: { init: (ctx) => ctx.services.provide(INPUT, service), render: () => this.#tapped.clear() } satisfies GameModule }),
+    };
+  }
+}
+
 export interface TestYard {
   kernel: Kernel;
   ctx: GameContext;
@@ -81,11 +105,13 @@ interface YardOptions {
   /** With the real player; needs an `input` module among `more`. */
   player?: boolean;
   more?: readonly ModuleSource[];
+  /** Another collection than the test vehicles. */
+  catalogue?: Catalogue;
 }
 
 const FLAT: readonly ColliderShape[] = [{ shape: 'box', center: [0, -1, 0], halfExtents: [3000, 1, 3000] }];
 
-export async function openYard({ ground = FLAT, pictures = false, player = false, more = [] }: YardOptions = {}): Promise<TestYard> {
+export async function openYard({ ground = FLAT, pictures = false, player = false, more = [], catalogue }: YardOptions = {}): Promise<TestYard> {
   let vehicles!: VehicleSystem, stage: Stage | null = null;
   const scene = new Scene(), camera = new PerspectiveCamera(55);
   const mine: ModuleSource = {
@@ -94,7 +120,7 @@ export async function openYard({ ground = FLAT, pictures = false, player = false
       default: {
         init(ctx) {
           const list = Object.fromEntries(Object.keys(defs).map((id) => [`/v/${id}/vehicle.json`, defs[id] as VehicleManifest]));
-          vehicles = new VehicleSystem(ctx, new Catalogue(list, Object.fromEntries(Object.keys(defs).map((id) => [`/v/${id}/index.ts`, async () => ({ default: defs[id]! })])), () => {}));
+          vehicles = new VehicleSystem(ctx, catalogue ?? new Catalogue(list, Object.fromEntries(Object.keys(defs).map((id) => [`/v/${id}/index.ts`, async () => ({ default: defs[id]! })])), () => {}));
           ctx.services.provide('vehicles', vehicles);
           if (pictures) vehicles.stage = stage = new Stage(ctx, { scene, camera, quality: { farRadius: 5000 } } as unknown as RenderService, ctx.services.get('physics'), vehicles.models);
           ctx.services.get('physics').addStatic(ground, { position: [0, 0, 0], yaw: 0 });

@@ -180,7 +180,7 @@ export class EnvironmentSystem implements EnvironmentService {
   /** The noise of the clouds comes from a worker; without the job pool it is computed right here. */
   async load(): Promise<void> {
     const jobs = this.#ctx.services.tryGet('jobs');
-    const data = await (jobs?.run('environment/cloud-noise', { size: NOISE_SIZE }, { priority: 10 }) ?? Promise.resolve(cloudNoise(NOISE_SIZE)));
+    const data = await (jobs?.run('environment/cloud-noise', { size: NOISE_SIZE }, { priority: 140 }) ?? Promise.resolve(cloudNoise(NOISE_SIZE)));
     this.#clouds.setNoise(data);
     this.#paintAll = true;
   }

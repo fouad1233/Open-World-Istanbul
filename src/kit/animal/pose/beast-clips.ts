@@ -5,8 +5,8 @@ import { lerp, smoothstep, TAU } from '@core/math/index.ts';
 import { SPECIES, type BeastClip } from '../species.ts';
 import type { BeastPose, BeastPoser, LegPose } from './beast-pose.ts';
 
-type Tail = NonNullable<BeastPose['tail']>;
-interface Style {
+export type Tail = NonNullable<BeastPose['tail']>;
+export interface Style {
   kind: AnimalKind;
   /** Height of the hip joint; steps and lifts are written in this unit. */
   leg: number;
@@ -16,13 +16,13 @@ interface Style {
 }
 type Clip = (t: number, s: Style) => BeastPose;
 
-const wave = (t: number, offset = 0): number => Math.sin((t + offset) * TAU);
+export const wave = (t: number, offset = 0): number => Math.sin((t + offset) * TAU);
 /** 0 → 1 → 0 with soft ends. */
 const bump = (t: number, from: number, to: number): number => {
   const u = (t - from) / (to - from);
   return u <= 0 || u >= 1 ? 0 : 0.5 - 0.5 * Math.cos(u * TAU);
 };
-const mixTail = (a: Tail, b: Tail, k: number): Tail => a.map((j, i) => [lerp(j[0], b[i]![0], k), lerp(j[1] ?? 0, b[i]![1] ?? 0, k)] as const);
+export const mixTail = (a: Tail, b: Tail, k: number): Tail => a.map((j, i) => [lerp(j[0], b[i]![0], k), lerp(j[1] ?? 0, b[i]![1] ?? 0, k)] as const);
 const swish = (tail: Tail, t: number, amount: number): Tail => tail.map((j, i) => [j[0], (j[1] ?? 0) + amount * wave(t, -i * 0.13)] as const);
 
 /**
@@ -57,7 +57,7 @@ const cat = (s: Style): boolean => s.kind === 'cat';
 const horse = (s: Style): boolean => s.kind === 'horse';
 
 /** Haunches under the body, front legs straight: the start of everything that is done sitting. */
-function sitting(t: number, s: Style): BeastPose {
+export function sitting(t: number, s: Style): BeastPose {
   const k = s.leg, [, , hl, hr] = s.balls as [Vec3, Vec3, Vec3, Vec3], c = cat(s);
   return {
     rest: true, shoulders: c ? 1.13 : 0.99, squeeze: c ? 0.2 : 0.1, breath: wave(t * 2),
@@ -72,7 +72,7 @@ function sitting(t: number, s: Style): BeastPose {
 }
 
 /** On the belly with the front paws ahead (dog) or folded under the chest (cat: the famous loaf). */
-function lying(t: number, s: Style): BeastPose {
+export function lying(t: number, s: Style): BeastPose {
   const k = s.leg, [fl, fr, hl, hr] = s.balls as [Vec3, Vec3, Vec3, Vec3];
   const c = cat(s);
   return {
@@ -227,6 +227,10 @@ export function poseBeast(body: BeastPoser, kind: AnimalKind, clip: BeastClip, t
     body.pose({ legs: FINS });
     return;
   }
+  body.pose(CLIPS[clip](t, styleOf(body, kind)));
+}
+
+export function styleOf(body: BeastPoser, kind: AnimalKind): Style {
   const tails = TAILS[kind] ?? { low: [[0], [0], [0], [0]], high: [[0], [0], [0], [0]] };
-  body.pose(CLIPS[clip](t, { kind, leg: body.leg, balls: body.balls, ...tails }));
+  return { kind, leg: body.leg, balls: body.balls, ...tails };
 }

@@ -21,6 +21,10 @@ export class ClipLibrary {
     return clip;
   }
 
+  has(id: ClipId): boolean {
+    return this.#clips.has(id);
+  }
+
   /** Clip baked elsewhere, for example in a worker. */
   add(clip: Clip): void {
     this.#clips.set(clip.id as ClipId, clip);

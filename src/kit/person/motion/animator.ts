@@ -15,6 +15,8 @@ export interface PlayOptions {
   once?: boolean;
   /** Phase to start at, 0..1. */
   from?: number;
+  /** Keeps the last pose of a clip that ends, whatever usually follows: somebody who stays down. */
+  hold?: boolean;
 }
 
 /** One clip that runs. */
@@ -23,6 +25,7 @@ class Track {
   phase = 0;
   rate = 1;
   once = false;
+  hold = false;
   done = false;
 
   start(clip: Clip, o: PlayOptions): void {
@@ -30,6 +33,7 @@ class Track {
     this.phase = o.from ?? 0;
     this.rate = o.rate ?? 1;
     this.once = o.once ?? !clip.loop;
+    this.hold = o.hold ?? false;
     this.done = false;
   }
 
@@ -44,7 +48,7 @@ class Track {
     }
     if (owner.onStep) for (const s of clip.steps) if (crossed(s.at, before, after)) owner.onStep(s.foot, clip.speed * this.rate);
     if (owner.onMark) for (const name in clip.marks) if (crossed(clip.marks[name]!, before, after)) owner.onMark(name, clip.id as ClipId);
-    this.phase = clip.loop && !this.done ? after % 1 : after;
+    this.phase = clip.loop && !this.done ? after - Math.floor(after) : after;
   }
 }
 
@@ -115,6 +119,15 @@ export class Animator {
     return this.#body.phase;
   }
 
+  /** Clip on top of the legs, null = none or on its way out. */
+  get playingUpper(): ClipId | null {
+    return this.#upperGoal > 0 ? ((this.#upper.clip?.id as ClipId | undefined) ?? null) : null;
+  }
+
+  get upperPhase(): number {
+    return this.#upper.phase;
+  }
+
   /** Height of the seat above the model origin in the clip that plays, for this person: put the origin that far below the real seat. */
   get seat(): number {
     return (this.#body.clip?.seat ?? 0) * this.#scale;
@@ -167,7 +180,7 @@ export class Animator {
   update(dt: number): void {
     const { pose } = this, body = this.#body, upper = this.#upper;
     body.advance(dt, this);
-    if (body.done && body.clip) this.#follow(body.clip);
+    if (body.done && body.clip && !body.hold) this.#follow(body.clip);
     if (body.clip) sampleClip(pose, body.clip, body.phase);
     else this.stride.update(dt, pose);
     this.#bodyFade.apply(pose, dt);

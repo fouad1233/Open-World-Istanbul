@@ -92,7 +92,7 @@ function paint(): NodeMaterial {
   const s = vertexSurface();
   const pick = (i: 0 | 1, fallback: string) => uniform(new Color(fallback)).onObjectUpdate(({ object }: { object?: Object3D | null }) => (object?.userData.paint as PaintPair | undefined)?.[i]);
   const isSecond = step(material('paint-2').index - 0.5, s.index).mul(step(s.index, material('paint-2').index + 0.5));
-  const base = mix(pick(0, '#b02020').rgb, pick(1, '#202020').rgb, isSecond).mul(s.tint);
+  const base = mix(pick(0, '#ffffff').rgb, pick(1, '#202020').rgb, isSecond).mul(s.tint);
 
   // Flakes are 1.5 mm wide and fade out before they turn into noise on the screen.
   const grain = uv().mul(650);

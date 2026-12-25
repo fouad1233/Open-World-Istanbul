@@ -1,5 +1,6 @@
 import { BufferAttribute, ClampToEdgeWrapping, DataArrayTexture, DataTexture, FloatType, HalfFloatType, InstancedBufferGeometry, LinearFilter, LinearMipmapLinearFilter, NearestFilter, RGBAFormat, SRGBColorSpace } from 'three/webgpu';
 import type { FamilyBake } from '../bake.ts';
+import { uploadOnce } from '../../render/upload-once.ts';
 import { COAT_SIZE } from '../shape/weave.ts';
 import { COATS } from '../species.ts';
 
@@ -33,7 +34,7 @@ export function coatTexture(data: Uint8Array): DataArrayTexture {
   t.minFilter = LinearMipmapLinearFilter;
   t.generateMipmaps = true;
   t.anisotropy = 4;
-  t.needsUpdate = true;
+  uploadOnce(t).needsUpdate = true;
   return t;
 }
 

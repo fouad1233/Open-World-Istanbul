@@ -1,7 +1,7 @@
 /** Renderer, light, floor and a 1.75 m figure for the pages of this folder. */
 import * as THREE from 'three/webgpu';
 import { AnimalHerd, coatTexture } from '@kit/animal/index.ts';
-import { bakeFamily } from '@kit/animal/bake.ts';
+import { bakeFamily, type FamilyBake } from '@kit/animal/bake.ts';
 import { paintCoats } from '@kit/animal/coat/paint.ts';
 import { globals } from '@kit/render/index.ts';
 
@@ -9,7 +9,7 @@ export const query = new URLSearchParams(location.search);
 export const shot: { done?: unknown; error?: string } = ((window as unknown as Record<string, unknown>).__shot = {});
 export const night = query.has('night');
 
-export interface Stage { renderer: THREE.WebGPURenderer; scene: THREE.Scene; herds: { beast: AnimalHerd; bird: AnimalHerd }; triangles: [number, number]; bakeMs: number; paintMs: number; settled(): Promise<void> }
+export interface Stage { renderer: THREE.WebGPURenderer; scene: THREE.Scene; herds: { beast: AnimalHerd; bird: AnimalHerd }; live: { bake: FamilyBake; coats: THREE.DataArrayTexture }; triangles: [number, number]; bakeMs: number; paintMs: number; settled(): Promise<void> }
 
 export async function stage(capacity: number, reach: number): Promise<Stage> {
   const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: query.has('webgl') });
@@ -34,7 +34,7 @@ export async function stage(capacity: number, reach: number): Promise<Stage> {
   const started = performance.now(), beast = bakeFamily('beast'), bird = bakeFamily('bird'), shaped = performance.now(), coats = coatTexture(paintCoats().data), painted = performance.now();
   const herds = { beast: new AnimalHerd('beast', beast, coats, capacity), bird: new AnimalHerd('bird', bird, coats, capacity) };
   return {
-    renderer, scene, herds, triangles: [beast.lods[0]!.indices.length / 3, beast.lods[1]!.indices.length / 3], bakeMs: Math.round(shaped - started), paintMs: Math.round(painted - shaped),
+    renderer, scene, herds, live: { bake: beast, coats }, triangles: [beast.lods[0]!.indices.length / 3, beast.lods[1]!.indices.length / 3], bakeMs: Math.round(shaped - started), paintMs: Math.round(painted - shaped),
     settled: async () => void (await (renderer.backend as unknown as { device?: GPUDevice }).device?.queue.onSubmittedWorkDone()),
   };
 }

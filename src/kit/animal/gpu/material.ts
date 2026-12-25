@@ -1,10 +1,10 @@
 import { MeshStandardNodeMaterial, Vector3, type DataArrayTexture, type DataTexture, type Node } from 'three/webgpu';
-import { attribute, cos, Fn, float, int, ivec2, mix, normalView, positionViewDirection, sin, texture, textureLoad, transformNormalToView, uniformArray, uv, varying, varyingProperty, vec2, vec3, vec4, vertexIndex } from 'three/tsl';
+import { attribute, cos, Fn, float, int, ivec2, mix, normalView, positionViewDirection, sin, texture, textureLoad, transformNormalToView, uniform, uniformArray, uv, varyingProperty, vec2, vec3, vec4, vertexIndex } from 'three/tsl';
 import { globals } from '../../render/globals.ts';
 import { BEAST, BIRD, boneCount } from '../rig/bones.ts';
 import { birdJoints, BIRDS } from '../shape/bird.ts';
 import { beastJoints, BEASTS } from '../shape/beast.ts';
-import { rowsPerSpecies, speciesOf, type RigFamily } from '../species.ts';
+import { speciesOf, type RigFamily } from '../species.ts';
 
 type Vec3Node = Node<'vec3'>;
 type Vec4Node = Node<'vec4'>;
@@ -24,10 +24,10 @@ function necks(family: RigFamily): Vector3[] {
  */
 export function animalMaterial(family: RigFamily, shape: DataTexture, motion: DataTexture, coats: DataArrayTexture): MeshStandardNodeMaterial {
   const place = attribute<'vec4'>('place', 'vec4'), pose = attribute<'vec4'>('pose', 'vec4'), clip = attribute<'vec4'>('clip', 'vec4'), look = attribute<'vec4'>('look', 'vec4');
-  const width = boneCount[family] * 3, height = speciesOf(family).length * rowsPerSpecies(family), pivots = uniformArray(necks(family), 'vec3');
+  const width = boneCount[family] * 3, height = uniform(motion.image.height), pivots = uniformArray(necks(family), 'vec3');
   const turned = varyingProperty('vec3', 'vAnimalNormal') as unknown as Vec3Node & { assign(v: Vec3Node): void };
-  const light = varyingProperty('float', 'vAnimalLight') as unknown as FloatNode & { assign(v: FloatNode): void };
-  const wet = varyingProperty('float', 'vAnimalEye') as unknown as FloatNode & { assign(v: FloatNode): void };
+  // Light in the folds, eye or not, coat layer, tint. Packed: with sun shadows the 16 slots between the stages are nearly used up.
+  const packed = varyingProperty('vec4', 'vAnimalLook') as unknown as Vec4Node & { assign(v: Vec4Node): void };
 
   /** One row of a bone matrix, both clips blended. */
   const row = (bone: FloatNode, k: number): Vec4Node => {
@@ -64,22 +64,20 @@ export function animalMaterial(family: RigFamily, shape: DataTexture, motion: Da
       return vec3(x.mul(cw).add(z.mul(sw)), y, z.mul(cw).sub(x.mul(sw)));
     };
     turned.assign(turnBody(k));
-    light.assign(c.w);
-    wet.assign(b.w.greaterThan(0).select(float(1), float(0)));
+    packed.assign(vec4(c.w, b.w.greaterThan(0).select(float(1), float(0)), look.z.floor(), look.z.fract()));
     return turnBody(q).add(place.xyz);
   })();
   m.normalNode = transformNormalToView(turned).normalize();
 
-  const layer = varying(look.z.floor()), tint = varying(look.z.fract());
-  const coat = texture(coats, uv()).depth(int(layer.add(0.5)));
+  const tint = packed.w, coat = texture(coats, uv()).depth(int(packed.z.add(0.5)));
   // Fur catches light at the edge, like velvet.
   const edge = float(1).sub(normalView.dot(positionViewDirection).clamp(0, 1)).pow(3), fur = coat.a.smoothstep(0.7, 0.9);
   const soaked = mix(float(1), float(0.72), globals.wetness.mul(fur));
   m.colorNode = coat.rgb.mul(tint.mul(0.44).add(0.89)).mul(edge.mul(fur).mul(0.55).add(1)).mul(soaked);
   m.roughnessNode = coat.a;
   m.metalnessNode = float(0);
-  m.aoNode = light;
+  m.aoNode = packed.x;
   // The mirror behind a cat's eye.
-  m.emissiveNode = vec3(0.55, 0.85, 0.35).mul(wet).mul(globals.night).mul(normalView.z.clamp(0, 1).pow(6)).mul(family === 'beast' ? 0.5 : 0.05);
+  m.emissiveNode = vec3(0.55, 0.85, 0.35).mul(packed.y).mul(globals.night).mul(normalView.z.clamp(0, 1).pow(6)).mul(family === 'beast' ? 0.5 : 0.05);
   return m;
 }

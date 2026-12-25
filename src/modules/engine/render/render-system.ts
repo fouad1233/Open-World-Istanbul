@@ -1,5 +1,10 @@
 import { AgXToneMapping, GPUTimer, PCFShadowMap, PerspectiveCamera, Scene, type Object3D, type WebGPURenderer } from 'three/webgpu';
-import type { GameContext, QualityLevel, QualityPreset, RenderService } from '@contracts';
+import type { GameContext, LocalText, QualityLevel, QualityPreset, RenderService } from '@contracts';
+import '@contracts/ext/loading.ts';
+import '@contracts/ext/render.ts';
+import { setSurfaceResolution } from '@kit/render/surface-textures.ts';
+import { keepBooks } from './bookkeeping.ts';
+import { Calibration } from './calibration.ts';
 import { showDeviceLoss } from './device-loss.ts';
 import { ExposureMeter } from './exposure-meter.ts';
 import { Governor } from './governor.ts';
@@ -7,10 +12,18 @@ import { createRenderer, type GpuInfo } from './gpu.ts';
 import { updateMatrices } from './matrices.ts';
 import { PostChain, type Effects } from './post-chain.ts';
 import { guessLevel, LEVELS, pixelRatio, presetFor } from './quality.ts';
+import { ShaderGate } from './shader-gate.ts';
 
 const MEMORY_KEY = 'owi.render.auto';
 /** Frames between two GPU time measurements; each one costs a small readback. */
 const TIMER_EVERY = 20;
+/** Metres around the camera that must stand before the machine is measured. */
+const CITY = 180;
+/** Milliseconds: a machine that needs longer for a picture draws none behind a cover while shaders are being built, but one in every PEEK. */
+const SLOW = 200, PEEK = 2000;
+/** Pictures in a row without a missing shader, and the longest wait for them in seconds. */
+const CALM = 3, PATIENCE = 20;
+const FITTING: LocalText = { tr: 'Görüntü bilgisayarına göre ayarlanıyor', en: 'Fitting the picture to your computer' };
 
 /** The render service: renderer, scene, camera, quality and the picture of every frame. */
 export class RenderSystem implements RenderService {
@@ -31,7 +44,10 @@ export class RenderSystem implements RenderService {
   readonly #ctx: GameContext;
   readonly #host: HTMLElement;
   readonly #observer: ResizeObserver;
-  readonly #governor: Governor;
+  readonly #gate: ShaderGate;
+  #governor: Governor;
+  /** Only on the first start with this graphics card. */
+  #calibration: Calibration | undefined;
   readonly #timer: GPUTimer;
   readonly #off: Array<() => void> = [];
   /** Developer switches on top of the preset. */
@@ -47,6 +63,11 @@ export class RenderSystem implements RenderService {
   #lost = false;
   #last = 0;
   #frame = 0;
+  /** Pictures in a row without a missing shader. */
+  #calm = 0;
+  /** When the last picture was drawn and how long the one before it took, in milliseconds. */
+  #drawn = 0;
+  #took = 0;
   #night: () => number = () => 0;
 
   private constructor(ctx: GameContext, renderer: WebGPURenderer, gpu: GpuInfo) {
@@ -60,8 +81,15 @@ export class RenderSystem implements RenderService {
       gpu, cores: navigator.hardwareConcurrency || 4, memory: (navigator as { deviceMemory?: number }).deviceMemory ?? 8,
       mobile: /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)),
     });
-    this.#governor = new Governor(remembered(gpu.name, guess.max) ?? guess.level, guess.max);
+    const known = remembered(gpu.name, guess.max);
+    this.#governor = new Governor(known ?? guess.level, guess.max);
+    if (!known && !gpu.software && this.#auto() && !this.#still) this.#calibration = new Calibration(guess.level, guess.max);
     this.#quality = presetFor(this.#level(), ctx.settings.all());
+    // Before the first material: a weak machine loads 3 MB of surfaces instead of 10 and keeps a quarter of them in memory.
+    if (this.#quality.level === 'low') setSurfaceResolution(256);
+    keepBooks(renderer);
+    this.#gate = new ShaderGate(renderer);
+    this.#gate.covered = () => !!ctx.services.tryGet('loading')?.visible;
 
     // Without a reversed depth buffer 0.1 m would make far walls flicker.
     this.camera = new PerspectiveCamera(ctx.settings.get('fov'), 1, renderer.reversedDepthBuffer ? 0.1 : 0.3, 60000);
@@ -87,7 +115,10 @@ export class RenderSystem implements RenderService {
       showDeviceLoss(this.#host, ctx.settings.get('language'));
     };
     this.#off.push(ctx.events.on('settings:changed', ({ key }) => {
-      if (key === 'quality' || key === 'shadows' || key === 'viewDistance') this.#applyQuality();
+      if (key === 'quality' || key === 'shadows' || key === 'viewDistance') {
+        this.#calibration = undefined;
+        this.#applyQuality();
+      }
       if (key === 'renderScale') this.#resized = true;
       if (key === 'fov') {
         this.camera.fov = ctx.settings.get('fov');
@@ -101,6 +132,14 @@ export class RenderSystem implements RenderService {
 
   get quality(): Readonly<QualityPreset> {
     return this.#quality;
+  }
+
+  get compiling(): number {
+    return this.#gate.compiling;
+  }
+
+  get busy(): boolean {
+    return !this.#still && (this.#calm < CALM || !!this.#calibration);
   }
 
   get canvas(): HTMLCanvasElement {
@@ -119,14 +158,25 @@ export class RenderSystem implements RenderService {
     stats.drawCalls = renderer.info.render.drawCalls;
     stats.triangles = Math.round(renderer.info.render.triangles);
     this.#govern(started);
+    // Unfinished pictures that nobody sees would only keep a slow machine from finishing its shaders.
+    if (this.#gate.pending && this.#took > SLOW && started - this.#drawn < PEEK && this.#gate.covered()) return;
     if (this.#resized) this.#resize();
     if (this.#chainStale) this.#rebuild();
 
     renderer.updateFrame(dt);
     updateMatrices(this.scene);
-    const timed = !this.#still && this.#frame++ % TIMER_EVERY === 0;
+    const timed = !this.#still && (this.#frame++ % TIMER_EVERY === 0 || !!this.#calibration);
     if (timed) this.#timer.begin();
-    this.#chain!.render();
+    // A test picture wants everything at once, and a software renderer pays dearly for every unfinished picture in between.
+    if (!this.#still) this.#gate.open();
+    try {
+      this.#chain!.render();
+    } finally {
+      this.#gate.close();
+    }
+    this.#calm = this.#gate.compiling ? 0 : this.#calm + 1;
+    this.#drawn = performance.now();
+    this.#took = this.#drawn - started;
     if (timed) void this.#timer.end().then((r) => (stats.gpuMs = r ? r.delta : 0));
     this.meter.update(dt, this.#night(), this.#still);
     stats.frameMs += (performance.now() - started - stats.frameMs) * 0.08;
@@ -189,20 +239,54 @@ export class RenderSystem implements RenderService {
     this.#quality = presetFor(this.#level(), this.#ctx.settings.all());
     this.#chainStale = this.#resized = true;
     this.#governor.restart();
+    this.#calm = 0;
     this.#ctx.events.emit('render:quality', { quality: this.#quality });
+    this.#cover();
+  }
+
+  /** A new preset builds every shader anew. In the background, but the things of the city are missing until then, so nobody should see it. */
+  #cover(): void {
+    const loading = this.#ctx.services.tryGet('loading');
+    if (!loading || loading.visible || this.#still) return;
+    const since = performance.now();
+    void loading.during(new Promise<void>((done) => {
+      const look = (): void => void (this.#calm >= CALM || this.#lost || performance.now() - since > PATIENCE * 1000 ? done() : setTimeout(look, 50));
+      setTimeout(look, 50);
+    }), { title: FITTING });
   }
 
   #govern(now: number): void {
     const interval = now - this.#last;
     this.#last = now;
     if (this.#still || !this.#auto() || interval > 1e5) return;
+    if (this.#calibration) return this.#calibrate(this.#calibration, interval);
     const change = this.#governor.frame(interval, this.stats.gpuMs);
     if (change === 'scale') this.#resized = true;
+    if (change === 'better') {
+      this.#ctx.log('render').info(`quality ${this.#governor.better} from the next start on`);
+      remember(this.gpu.name, this.#governor.better!);
+    }
     if (change === 'level') {
       this.#ctx.log('render').info(`quality is now ${this.#governor.level}`);
       remember(this.gpu.name, this.#governor.level);
       this.#applyQuality();
     }
+  }
+
+  /** Behind the first loading screen: measures as soon as the streets around stand and all shaders are there. */
+  #calibrate(c: Calibration, interval: number): void {
+    const { services } = this.#ctx, world = services.tryGet('world'), { x, z } = this.camera.position;
+    // Whoever plays already must not be interrupted by a change of preset.
+    if (this.#frame > 60 && !this.#gate.covered()) c.done = true;
+    else if (this.#calm >= CALM && (!world || world.isReady(x, z, CITY)) && c.frame(interval, this.stats.gpuMs)) {
+      this.#governor.level = c.level;
+      this.#applyQuality();
+    }
+    if (!c.done) return;
+    this.#calibration = undefined;
+    this.#governor = new Governor(c.level, this.#governor.max);
+    remember(this.gpu.name, c.level);
+    this.#ctx.log('render').info(`measured ${this.stats.gpuMs.toFixed(1)} ms per picture, quality ${c.level}`);
   }
 
   #rebuild(): void {
@@ -243,6 +327,7 @@ export class RenderSystem implements RenderService {
       debug.value('Render', 'draw calls', () => stats.drawCalls),
       debug.value('Render', 'triangles', () => `${(stats.triangles / 1e6).toFixed(2)} M`),
       debug.value('Render', 'CPU / GPU ms', () => `${stats.frameMs.toFixed(1)} / ${stats.gpuMs ? stats.gpuMs.toFixed(1) : '?'}`),
+      debug.value('Render', 'shaders being built', () => this.compiling),
       debug.value('Render', 'GPU memory', () => `${Math.round(renderer.info.memory.total / 2 ** 20)} MB, ${renderer.info.memory.geometries} geometries, ${renderer.info.memory.textures} textures`),
       debug.value('Render', 'exposure', () => `${renderer.toneMappingExposure.toFixed(2)} (scene ${meter.measured.toFixed(3)})`),
       debug.action('Render', 'next quality', () => settings.set('quality', LEVELS[(LEVELS.indexOf(this.#quality.level) + 1) % LEVELS.length]!)),

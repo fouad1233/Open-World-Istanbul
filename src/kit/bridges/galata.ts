@@ -77,7 +77,7 @@ function lowerLevel(b: ModelBuilderApi, deck: Deck, at: Required<Stretch>, o: { 
   });
   piles(b, level, o.floor);
   if (b.lod === 2) {
-    b.mat('window');
+    b.mat('glass-lit', '#d9a868');
     for (const k of [-1, 1]) level.sweep(b, k > 0 ? slab(w - 9, 0, w - 3.4, 3) : slab(-w + 3.4, 0, -w + 9, 3));
     return [];
   }
@@ -123,7 +123,8 @@ export function restaurantBay(b: ModelBuilderApi, o: { w?: number; h?: number; d
   const awning = ['#9f2d26', '#d9d3c4', '#2c6386'][style % 3]!;
   if (b.lod) {
     b.mat('canvas-awning', awning).box(w - 0.15, 0.25, 1.4, { y: h - 0.9, z: -0.7, skip: 'kl' });
-    b.mat('lamp', '#ffd18c').box(w * 0.7, 0.15, 0.4, { y: h - 0.3, z: depth * 0.5, skip: 'tkl' });
+    // The lit room behind the glass is what carries over the water at night.
+    b.mat('glass-lit', '#e0b070').box(w * 0.94, h - 0.9, 0.1, { y: 0.5, z: depth * 0.45, skip: 'bktlr' });
     b.mat('fabric', cloth).box(w * 0.7, 0.75, 0.8, { z: -0.85, skip: 'bk' });
     return;
   }

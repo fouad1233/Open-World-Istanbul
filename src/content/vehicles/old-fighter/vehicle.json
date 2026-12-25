@@ -1,0 +1,16 @@
+{
+  "id": "old-fighter",
+  "make": "Hezarfen",
+  "model": "Yıldız 46",
+  "kind": "plane",
+  "class": "propeller",
+  "description": {
+    "tr": "Dedenin anlattığı uçak. On iki silindir, dört pala, ayna gibi gövde. Kalkışta sağ pedala yüklen, yoksa pistten çıkar.",
+    "en": "The aeroplane your grandfather told you about. Twelve cylinders, four blades, polished like a mirror. Stand on the right pedal at take-off."
+  },
+  "price": 145000000,
+  "traffic": 0,
+  "colors": ["#b3231c", "#1c4f9a", "#d9a012", "#1f6e4a", "#1d2126"],
+  "dimensions": { "length": 10, "width": 11.3, "height": 4.2 },
+  "tags": ["retractable", "classic", "airshow"]
+}

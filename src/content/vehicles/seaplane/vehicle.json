@@ -1,0 +1,16 @@
+{
+  "id": "seaplane",
+  "make": "Yelkovan",
+  "model": "Karabatak 450",
+  "kind": "plane",
+  "class": "seaplane",
+  "description": {
+    "tr": "Pisti Haliç, terminali bir iskele. Yıldız motoru homurdana homurdana kalkar, on dakikada Adalar'a konar.",
+    "en": "Its runway is the Golden Horn, its terminal a jetty. The old round engine grumbles all the way to the Princes' Islands."
+  },
+  "price": 38000000,
+  "traffic": 0,
+  "colors": ["#e2a01c", "#b52a22", "#1d6f86", "#2f6b48", "#d9612a", "#e9e4d6"],
+  "dimensions": { "length": 9.6, "width": 14.8, "height": 4.1 },
+  "tags": ["water", "tour", "stol"]
+}

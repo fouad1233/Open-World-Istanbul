@@ -1,0 +1,27 @@
+{
+  "id": "tram-t4",
+  "make": "Boğaziçi Raylı",
+  "model": "Sur 4",
+  "kind": "rail",
+  "class": "tram",
+  "description": {
+    "tr": "Topkapı'dan Mescid-i Selam'a giden yüksek tabanlı hafif metro. İkili dizi hâlinde gelir; iş çıkışında kapıların önünde yer bulmak marifet ister.",
+    "en": "The high-floor light rail from Topkapı to Mescid-i Selam. It runs as a coupled pair, and finding room by the doors after work is an art."
+  },
+  "price": 0,
+  "traffic": 0,
+  "colors": [
+    "#eceeef"
+  ],
+  "dimensions": {
+    "length": 59.45,
+    "width": 2.65,
+    "height": 4.85
+  },
+  "tags": [
+    "walkable",
+    "passengers",
+    "public-transport",
+    "rail"
+  ]
+}

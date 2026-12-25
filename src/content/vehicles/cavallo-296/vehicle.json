@@ -1,0 +1,16 @@
+{
+  "id": "cavallo-296",
+  "make": "Cavalletto",
+  "model": "296 Fulmine",
+  "kind": "car",
+  "class": "super",
+  "description": {
+    "tr": "İtalyan kırmızısı, V6 artı elektrik, 830 beygir. Nişantaşı'nda valeye bırakırken insanın içi gidiyor.",
+    "en": "Italian red, a V6 plus electricity, 830 horsepower. Handing it to a valet in Nişantaşı hurts."
+  },
+  "price": 46500000,
+  "traffic": 0.008,
+  "colors": ["#c40a17", "#e8c21a", "#e6e8ea", "#15171a", "#7c8187", "#123a86"],
+  "dimensions": { "length": 4.57, "width": 1.96, "height": 1.19 },
+  "tags": ["fast", "luxury", "hybrid"]
+}

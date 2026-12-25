@@ -1,0 +1,10 @@
+.wanted-line { display: grid; justify-items: end; gap: .28em; font-size: .82em; font-weight: 600; color: var(--ui-text); }
+.wanted-line[hidden] { display: none; }
+.wanted-line i { display: block; width: 8.4em; height: .26em; border-radius: .13em; background: linear-gradient(90deg, transparent calc(100% * (1 - var(--part, 1))), var(--ui-text) 0) rgb(12 18 25 / .55); }
+.wanted-line[data-what='grab'] { color: var(--ui-danger); }
+.wanted-line[data-what='grab'] i { background: linear-gradient(90deg, transparent calc(100% * (1 - var(--part, 0))), var(--ui-danger) 0) rgb(12 18 25 / .55); }
+.wanted-curtain { position: absolute; inset: 0; background: #05070a; opacity: 0; transition: opacity .8s; pointer-events: none; }
+.wanted-curtain.on { opacity: 1; }
+:root[data-police-search] .hud-stars { animation: wanted-blink 1s steps(1) infinite; }
+@keyframes wanted-blink { 50% { opacity: .22; } }
+@media (prefers-reduced-motion: reduce) { :root[data-police-search] .hud-stars { animation-duration: 3s; } }

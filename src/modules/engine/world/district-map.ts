@@ -6,6 +6,9 @@ export function neighbourhoodKey(municipality: string, name: string): string {
   return `${municipality}/${name}`.toLocaleLowerCase('tr').replace(/\s+(mahallesi|mah\.?)$/, '').replace(/\s+/g, ' ').trim();
 }
 
+/** A half-written manifest costs its own district and not the whole world. */
+const named = (d: DistrictManifest): readonly string[] => (Array.isArray(d.neighbourhoods) ? d.neighbourhoods : []);
+
 /** Neighbourhood number on the map -> district manifest. */
 export class DistrictMap {
   readonly all: ReadonlyMap<string, DistrictManifest>;
@@ -18,13 +21,13 @@ export class DistrictMap {
     this.#far = far;
     this.all = new Map(manifests.map((d) => [d.id, d]));
     const owner = new Map<string, DistrictManifest>();
-    for (const d of manifests) for (const n of d.neighbourhoods) {
+    for (const d of manifests) for (const n of named(d)) {
       const [municipality, name = ''] = n.split('/');
       owner.set(neighbourhoodKey(municipality, name), d);
     }
     this.#byNumber = neighbourhoods.map((n) => owner.get(neighbourhoodKey(n.municipality, n.name)) ?? null);
     const known = new Set(neighbourhoods.map((n) => neighbourhoodKey(n.municipality, n.name)));
-    for (const d of manifests) for (const n of d.neighbourhoods) {
+    for (const d of manifests) for (const n of named(d)) {
       const [municipality, name = ''] = n.split('/');
       if (!known.has(neighbourhoodKey(municipality, name))) this.unknown.push(`${d.id}: ${n}`);
     }

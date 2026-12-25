@@ -39,7 +39,7 @@ export function beastJoints(m: BeastMeasures): Vec3[] {
 }
 
 /** More rings where the shape changes fast: the head. */
-const RINGS = [
+export const RINGS = [
   [0, 0.5, 1, 1.6, 2.3, 3, 4, 5, 6, 6.8, 7.5, 8.2, 9, 9.7, 10.4, 11, 11.6, 12.2, 12.8, 13.4, 13.9, 14.3, 14.7, 15.1, 15.6, 16.2, 16.7, 17],
   [0, 1, 2.3, 4.2, 6, 7.5, 8.8, 10.3, 12, 13.4, 15, 17],
 ];

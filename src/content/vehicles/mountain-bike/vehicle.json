@@ -1,0 +1,16 @@
+{
+  "id": "mountain-bike",
+  "make": "Doruk",
+  "model": "Yayla 29",
+  "kind": "bicycle",
+  "class": "bicycle",
+  "description": {
+    "tr": "Kalın dişli lastik, önde amortisör. Belgrad Ormanı için alındı, Galata yokuşunda ter döküyor.",
+    "en": "Fat knobbly tyres and a suspension fork. Bought for Belgrad Forest, sweating up the slopes of Galata."
+  },
+  "price": 24000,
+  "traffic": 0.05,
+  "colors": ["#e4571b", "#c11c25", "#1f6fc4", "#2f8f4e", "#f1c40f", "#1c1d20"],
+  "dimensions": { "length": 1.88, "width": 0.74, "height": 1.02 },
+  "tags": ["sport", "offroad"]
+}

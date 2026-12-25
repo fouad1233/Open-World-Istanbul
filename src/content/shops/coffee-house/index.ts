@@ -30,6 +30,5 @@ export default {
     { item: 'boza', price: 100 }, { item: 'salep', price: 110 }, { item: 'water', price: 15 }, { item: 'toast', price: 140 },
   ],
   outdoorSeats: true,
-  table: 'cafe-set-2',
   blip: 'cafe',
 } satisfies ShopType;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { hoursUntil } from './devices/bed.ts';
+import { hoursUntil, turnClock } from './devices/bed.ts';
 import { findDoorstep } from './doors/doorstep.ts';
+import { wallBehind } from './doors/entrance.ts';
 import { freeBay, readCars, repairPrice } from './garage/stored-cars.ts';
 import { HATS, readLook, step } from './panels/outfits.ts';
 import { Frame, offset } from './room/frame.ts';
@@ -83,4 +84,28 @@ it('walks round and round through the hats', () => {
   expect(step(HATS, 'none', -1)).toBe('captain');
   expect(step(HATS, 'captain', 1)).toBe('none');
   expect(readLook({ top: {} })).toBeNull();
+});
+
+it('wakes up on the next day of the calendar', async () => {
+  // Like the real one: a new day begins only when the clock itself runs over midnight.
+  const environment = { timeOfDay: 23, day: 4, setTime(h: number) {
+    this.timeOfDay = h;
+    if (h > 23.9) setTimeout(() => this.day++, 5);
+  } };
+  await turnClock(environment, 8.5);
+  expect([environment.day, environment.timeOfDay]).toEqual([5, 7.5]);
+  await turnClock(environment, 4.5);
+  expect([environment.day, environment.timeOfDay]).toEqual([5, 12]);
+});
+
+it('hangs the entrance flat on the wall', () => {
+  // A wall along x at z = -1, and one that runs away by 0.2 m per metre; the body looks to +z, away from the house.
+  const at = { position: [0, 0, 0] as [number, number, number], yaw: Math.PI };
+  const flat = wallBehind({ isInsideBuilding: (_, z) => z < -1 }, at)!, slanted = wallBehind({ isInsideBuilding: (x, z) => z < -1 + x * 0.2 }, at)!;
+  expect(flat.z).toBeCloseTo(-1, 1);
+  expect(flat.yaw).toBeCloseTo(Math.PI, 5);
+  // Its front must be square to the wall: along the wall nothing of it is seen.
+  const front = [-Math.sin(slanted.yaw), -Math.cos(slanted.yaw)];
+  expect(front[0]! * 1 + front[1]! * 0.2).toBeCloseTo(0, 1);
+  expect(wallBehind({ isInsideBuilding: () => false }, at)).toBeNull();
 });

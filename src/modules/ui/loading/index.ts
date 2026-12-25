@@ -1,8 +1,9 @@
 import type { GameContext, GameModule, LocalText, Unsubscribe } from '@contracts';
 import type { LoadingOptions, LoadingService } from '@contracts/ext/loading.ts';
+import '@contracts/ext/render.ts';
 import '@contracts/ext/ui.ts';
 import './loading.css';
-import { Progress, Settled } from './progress.ts';
+import { Progress, Settled, withoutPercent } from './progress.ts';
 import { arc, FERRY, onMap } from './route.ts';
 import { LoadingScreen } from './screen.ts';
 
@@ -24,6 +25,7 @@ class Loading implements LoadingService {
   #settled: Settled | null = null;
   #booting = false;
   #waiting = 0;
+  #seen = 0;
 
   constructor(ctx: GameContext) {
     this.#ctx = ctx;
@@ -40,7 +42,7 @@ class Loading implements LoadingService {
     this.#progress = new Progress(7);
     this.#screen = new LoadingScreen(services.get('ui'), { way: FERRY, ends: PIERS, title: null });
     const off = events.on('kernel:progress', ({ label, ratio }) => {
-      this.#screen?.say(label);
+      this.#screen?.say({ tr: withoutPercent(label.tr), en: withoutPercent(label.en) });
       this.#progress.report(ratio * MODULES);
       // No frames run yet; the bar has to be moved by hand.
       this.#screen?.progress(ratio * MODULES);
@@ -49,7 +51,7 @@ class Loading implements LoadingService {
     events.once('kernel:ready', () => {
       off();
       this.#screen?.say(WAKING);
-      this.#settled = new Settled();
+      this.#settled = new Settled(12, 60);
     });
   }
 
@@ -76,13 +78,15 @@ class Loading implements LoadingService {
   }
 
   update(dt: number): void {
-    const screen = this.#screen;
+    const screen = this.#screen, now = performance.now(), real = Math.min((now - this.#seen) / 1000, 5);
+    this.#seen = now;
     if (!screen) return;
     this.#age += dt;
     if (this.#source) this.#progress.report(this.#source());
     screen.progress(this.#progress.step(dt, !this.#source));
     screen.update(dt);
-    if (this.#settled?.step(dt, this.#cityBusy())) {
+    // The clock of the game runs slower than a slow machine; patience counts in real seconds.
+    if (this.#settled?.step(real, this.#cityBusy())) {
       this.#settled = null;
       this.#booting = false;
       if (!this.#waiting) this.#close();
@@ -92,6 +96,8 @@ class Loading implements LoadingService {
   #cityBusy(): boolean {
     const { services } = this.#ctx;
     const world = services.tryGet('world'), jobs = services.tryGet('jobs'), at = services.tryGet('player')?.position;
+    // Shaders are built in the background; what still lacks one is not in the picture.
+    if (services.tryGet('render')?.busy) return true;
     if (!world) return false;
     // The far city may still arrive in the background; what counts is the street around the player.
     return at ? !world.isReady(at.x, at.z, 180) : (jobs?.pending.worker ?? 0) + (jobs?.pending.main ?? 0) > 0;

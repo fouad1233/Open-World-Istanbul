@@ -1,0 +1,16 @@
+{
+  "id": "imperial-caique",
+  "make": "Tersane-i Âmire",
+  "model": "Saltanat Kayığı",
+  "kind": "boat",
+  "class": "fun",
+  "description": {
+    "tr": "Padişahın saltanat kayığı: altın varak, al kadife köşk, on üç çift kürek. Boğaz'da yol verilir, istenmez.",
+    "en": "The sultan's barge: gold leaf, a crimson velvet kiosk, thirteen pairs of oars. On the Bosphorus it is not asked to give way."
+  },
+  "price": 500000000,
+  "traffic": 0,
+  "colors": ["#f5f1e6"],
+  "dimensions": { "length": 32, "width": 9, "height": 4.6 },
+  "tags": ["historic", "rowing", "ceremonial", "bosphorus"]
+}

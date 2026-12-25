@@ -1,0 +1,28 @@
+{
+  "id": "metro-m4",
+  "make": "Boğaziçi Raylı",
+  "model": "Anadolu 4",
+  "kind": "rail",
+  "class": "metro",
+  "description": {
+    "tr": "Anadolu yakasının pembe hattı: Kadıköy'den Sabiha Gökçen'e, E-5'in altından dur kalksız gider.",
+    "en": "The pink line of the Asian side: from Kadıköy to Sabiha Gökçen under the E-5, past every traffic jam."
+  },
+  "price": 0,
+  "traffic": 0,
+  "colors": [
+    "#e9ecee"
+  ],
+  "dimensions": {
+    "length": 87.3,
+    "width": 3.02,
+    "height": 3.82
+  },
+  "tags": [
+    "walkable",
+    "passengers",
+    "public-transport",
+    "rail",
+    "underground"
+  ]
+}

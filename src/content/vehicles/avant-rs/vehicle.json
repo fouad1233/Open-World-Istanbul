@@ -1,0 +1,16 @@
+{
+  "id": "avant-rs",
+  "make": "Audax",
+  "model": "RS Avant",
+  "kind": "car",
+  "class": "wagon",
+  "description": {
+    "tr": "Çocuk koltuğu, haftalık market, bir de köpek... Hepsi 3,4 saniyede yüze çıkıyor. Köpek alıştı.",
+    "en": "Child seat, weekly shopping, and a dog. All of it reaches a hundred in 3.4 seconds. The dog got used to it."
+  },
+  "price": 15800000,
+  "traffic": 0.05,
+  "colors": ["#74787c", "#74787c", "#0d0e10", "#8e1416", "#e8eaeb", "#1c3b2c"],
+  "dimensions": { "length": 5, "width": 1.96, "height": 1.47 },
+  "tags": ["luxury", "fast", "estate"]
+}

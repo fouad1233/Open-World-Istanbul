@@ -1,0 +1,24 @@
+# ambience: the sound of the place
+
+Listens to where you stand and mixes loops and single calls through `audio`. Up to 24 voices, cross-faded;
+where nothing is, nothing sounds. Rain on the ground, wind, thunder and the small waves at a quay are
+already played by `audio` itself and are not repeated here.
+
+```mermaid
+flowchart LR
+  W[world, roads, rails<br/>environment, npcs, interiors] --> S[sense.ts<br/>2 times a second] --> P[place.ts<br/>Place] --> R[rules.ts<br/>what, how loud, how often] --> M[mixer.ts<br/>fades, calls, budget] --> A[audio service]
+  J[jobs/bake.ts] --> D[sounds<br/>computed loops and calls] -- register --> A
+```
+
+| File | Job |
+| --- | --- |
+| `index.ts` | wiring, voice directions, debug values |
+| `sense.ts` | reads the surroundings and where each sound comes from |
+| `rules.ts` | the soundscape as data |
+| `mixer.ts` | pure: cross-fades, random calls, 24 voices by priority |
+| `adhan.ts` | disabled hook for a real recording of the call to prayer |
+| [`sounds`](sounds/README.md), [`jobs`](jobs/README.md) | the sounds of this module, also used by `city-events` |
+
+Call to prayer: deliberately not synthesised. See the comment in `adhan.ts`.
+
+Debugging: F3, group *ambience*, shows the voices and the six loudest.

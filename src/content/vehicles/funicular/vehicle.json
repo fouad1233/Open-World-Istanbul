@@ -1,0 +1,28 @@
+{
+  "id": "funicular",
+  "make": "Boğaziçi Raylı",
+  "model": "Yokuş F1",
+  "kind": "rail",
+  "class": "funicular",
+  "description": {
+    "tr": "Kabataş ile Taksim arasını yerin altından iki buçuk dakikada çıkan füniküler. Basamaklı vagonlar yokuşta dümdüz durur.",
+    "en": "The funicular that climbs from Kabataş to Taksim under the ground in two and a half minutes. Its stepped cars stand level on the slope."
+  },
+  "price": 0,
+  "traffic": 0,
+  "colors": [
+    "#e8eaec"
+  ],
+  "dimensions": {
+    "length": 27.45,
+    "width": 2.58,
+    "height": 3.4
+  },
+  "tags": [
+    "walkable",
+    "passengers",
+    "public-transport",
+    "rail",
+    "underground"
+  ]
+}

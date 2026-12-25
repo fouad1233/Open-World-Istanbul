@@ -87,7 +87,7 @@ class _Layer:
 
     def __init__(self, p: Part, wide: bool) -> None:
         n = len(p.source)
-        self.p, self.wide, self.t = p, wide, p.weld[p.levels[0]]
+        self.wide, self.t = wide, p.weld[p.levels[0]]
         adj = mesh.adjacency(self.t, n)
         degree = np.asarray(adj.sum(1)).ravel()
         self.mean = sparse.diags(1 / np.maximum(degree, 1)) @ adj
@@ -111,42 +111,43 @@ class _Layer:
 def _cover(name: str, outer: Part, inner: Part) -> Cover:
     wide, scarf = inner.name in WIDE, name == 'headscarf'
     layer = _Layer(inner, wide)
-    t_out = outer.levels[0]
-    arm_out = outer.data['w'][:, ARMS].sum(1)[t_out].mean(1)
+    # The coarse outer layer runs elsewhere than the fine one; the inner layer stays below both.
+    sheets = [(k, t, outer.data['w'][:, ARMS].sum(1)[t].mean(1)) for k, t in enumerate(outer.levels) if len(t)]
     # How far below and above a point the outer layer is looked for.
     deep, high = (0.12 if wide else 0.02 if scarf or inner.name in SKIN else 0.04), (0.16 if wide or scarf else 0.09)
-    n, gap = len(inner.source), 0.018 if wide else GAP
-    shift, hidden, left = np.zeros((n, 3)), [np.ones(len(t), bool) for t in inner.levels], 0.0
+    n, gap = len(inner.source), 0.03 if wide else GAP
+    shift, hidden, left = np.zeros((n, 3)), [np.full(len(t), k < len(sheets)) for k, t in enumerate(inner.levels)], 0.0
     for step in range(3):
         need, way = np.zeros(n), np.zeros((n, 3))
-        for b in WOMEN if wide else BODIES:
+        for b, (k_out, t_out, arm_out) in ((b, sheet) for b in (WOMEN if wide else BODIES) for sheet in sheets):
             x = (inner.data['x'][b] + shift)[inner.weld]
             tri = outer.data['x'][b][t_out]
             normal = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
             normal /= np.linalg.norm(normal, axis=1, keepdims=True) + 1e-12
-            near = ((x > tri.min((0, 1)) - deep) & (x < tri.max((0, 1)) + deep)).all(1) & ~layer.lonely
+            near = ((x > tri.min((0, 1)) - deep) & (x < tri.max((0, 1)) + deep)).all(1)
             d, low = layer.outwards(x, b), np.full(n, np.inf)
             low[near] = _cast(x[near], d[near], layer.arm[near], tri, normal, arm_out, deep, high)
             hit = np.isfinite(low)
-            need = np.maximum(need, np.where(hit & layer.free, np.clip(gap - np.where(hit, low, 0), 0, 0.08), 0))
+            if k_out < 2:
+                need = np.maximum(need, np.where(hit & layer.free, np.clip(gap - np.where(hit, low, 0), 0, 0.08), 0))
             way += d
             if step:
                 continue
-            # Well below the outer layer: covered in all directions around, so the edge may move a little.
             safe = hit.copy()
-            up = np.array([0.0, 1, 0]) - d[:, 1:2] * d
-            up /= np.linalg.norm(up, axis=1, keepdims=True) + 1e-3
-            for side in (up, -up, np.cross(d, up), np.cross(up, d)):
-                k = np.nonzero(safe)[0]
-                safe[k] = np.isfinite(_cast(x[k] + side[k] * MARGIN, d[k], layer.arm[k], tri, normal, arm_out, deep, high))
-            for i, t in enumerate(inner.levels):
-                u = inner.weld[t]
-                hidden[i] &= safe[u].all(1)
-                k = np.nonzero(hidden[i])[0]
-                for w in SAMPLES if len(k) else ():
-                    dd = np.einsum('k,nkc->nc', w, d[u[k]])
-                    dd /= np.linalg.norm(dd, axis=1, keepdims=True) + 1e-9
-                    hidden[i][k] &= np.isfinite(_cast(np.einsum('k,nkc->nc', w, x[u[k]]), dd, layer.arm[u[k]] @ w, tri, normal, arm_out, deep, high))
+            if k_out == 0:
+                # Well below the outer layer: covered in all directions around, so the edge may move a little.
+                up = np.array([0.0, 1, 0]) - d[:, 1:2] * d
+                up /= np.linalg.norm(up, axis=1, keepdims=True) + 1e-3
+                for side in (up, -up, np.cross(d, up), np.cross(up, d)):
+                    k = np.nonzero(safe)[0]
+                    safe[k] = np.isfinite(_cast(x[k] + side[k] * MARGIN, d[k], layer.arm[k], tri, normal, arm_out, deep, high))
+            u = inner.weld[inner.levels[k_out]]
+            hidden[k_out] &= safe[u].all(1)
+            k = np.nonzero(hidden[k_out])[0]
+            for w in SAMPLES if len(k) and k_out < 2 else ():
+                dd = np.einsum('k,nkc->nc', w, d[u[k]])
+                dd /= np.linalg.norm(dd, axis=1, keepdims=True) + 1e-9
+                hidden[k_out][k] &= np.isfinite(_cast(np.einsum('k,nkc->nc', w, x[u[k]]), dd, layer.arm[u[k]] @ w, tri, normal, arm_out, deep, high))
         way /= np.linalg.norm(way, axis=1, keepdims=True) + 1e-9
         left = np.quantile(need, 0.99)
         if step == 2 or not (need > 0).any():

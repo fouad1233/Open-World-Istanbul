@@ -6,7 +6,10 @@ Owns the renderer, the scene, the camera and the picture of every frame. Everyon
 flowchart TB
   G[gpu.ts<br/>WebGPU device, WebGL2 fallback] --> S
   Q[quality.ts<br/>presets, first guess] --> S
+  K[calibration.ts<br/>right preset, behind the first loading screen] --> S
   V[governor.ts<br/>holds 60 frames in auto] <--> S
+  H[shader-gate.ts<br/>new shaders in the background] --> P
+  R[bookkeeping.ts<br/>the records of what has left are closed] --> P
   S[render-system.ts<br/>RenderService] --> M[matrices.ts<br/>one matrix pass per frame] --> P
   subgraph P[post-chain.ts, one RenderPipeline]
     direction LR
@@ -21,6 +24,9 @@ flowchart TB
 | --- | --- |
 | `gpu.ts` | asks for the limits a city needs, reversed depth buffer, falls back to WebGL2 |
 | `quality.ts` | the four presets, first guess from card, memory and screen, pixel budget per level |
+| `calibration.ts` | first start with a graphics card: measures behind the loading screen and picks the preset, so that it need not change in play |
+| `bookkeeping.ts` | repairs of three.js 0.188: the record of a thing ends with its geometry (otherwise about 40 MB stay behind per quarter), shared buffers are not destroyed under everybody's feet, shaders stay for whoever comes back |
+| `shader-gate.ts` | builds new shaders in the background and leaves out of the picture what has none yet; without it a hundred new shaders freeze the browser for seconds |
 | `governor.ts` | render scale first, then preset; every failed attempt doubles the wait, so it does not swing |
 | `post-chain.ts` | builds the effects of a preset; a new quality builds a new chain |
 | `ambient-occlusion.ts` | GTAO from depth only, blur along surfaces, upscale without halos, fades out by 1.8 km |
@@ -62,3 +68,9 @@ Shadows switched off in the settings: `shadowCascades`, `shadowMapSize` and `sha
 - A triangle with a corner exactly in the plane of the camera gets wrong shadows in the software renderer. Move the camera a little before you look for a bug.
 - Processor time measured on the build server (thread time, tiny canvas, 1270 to 1290 draw calls): `low` 11.1 ms, `high` 14.5 ms, with WebGL2 10.4 and 11.7 ms. That is about 9 to 11 µs per draw call, and the profile shows it inside three.js and the browser, not in this module. Fewer draw calls are the only real saving.
 - TRAA: a moving object leaves at most a few faint pixels at its outline, gone after 5 frames (`depthThreshold` in `post-chain.ts`).
+
+## New shaders
+
+A thing with a new kind of material appears as soon as its shader is built, usually a few frames later. `render.compiling` counts what is missing, `render.busy` also covers the search
+for the right preset; the loading screen stays until neither is left. Pictures that a module draws once into a texture (`renderer.render` outside the frame) wait for their shaders as usual.
+A change of preset builds every shader anew: the player sees the loading cover for a moment, and in play the governor only goes down; a better preset is remembered for the next start.

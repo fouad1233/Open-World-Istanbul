@@ -68,6 +68,17 @@ export function carSeats(car: CarBody, plan: CabinPlan, doorsPerSide: 1 | 2 = 2)
   return out;
 }
 
+/** Half width of floor, benches and shelves: 12 cm less than the car, less again where the waist is narrow. */
+function cabinHalf(car: CarBody, front: number, back: number, floor: number): number {
+  let half = car.shape.width / 2 - 0.12;
+  for (let i = 0; i <= 6; i++) for (const y of [floor + 0.02, floor + 0.25]) {
+    const z = lerp(front, back, i / 6);
+    // Between the wheels only: the outline of a nose or tail says nothing about the cabin.
+    if (z > car.shape.frontAxle + car.arch[0] && z < car.shape.rearAxle - car.arch[1]) half = Math.min(half, car.sideAt(z, y) - 0.05);
+  }
+  return half;
+}
+
 /** Complete interior: floor, dashboard, steering wheel (node `steering`), pedals, console, seats and roof lining. */
 export function cabin(b: ModelBuilderApi, p: Panels, plan: CabinPlan, look: CabinLook = {}): void {
   if (!b.detail) return;
@@ -75,7 +86,7 @@ export function cabin(b: ModelBuilderApi, p: Panels, plan: CabinPlan, look: Cabi
   const style = look.style ?? 'modern', dash = look.dash ?? '#2b2c2e', seat = look.seat ?? '#3b3d42';
   const floor = car.wall.span(car.wall.side(0, 0.3)[0])[0] + 0.1;
   const van = p.plan.rear === 'hatch', front = s.cabin.cowl + 0.1, back = van ? car.tailAt(0.8) - 0.1 : Math.max(...plan.rows.map((r) => r.z)) + 0.42;
-  const half = s.width / 2 - 0.12;
+  const half = cabinHalf(car, front, back, floor);
 
   b.mat('carpet', look.carpet ?? '#26272a').ao(0.55);
   b.box(half * 2, 0.02, back - front, { y: floor, z: (front + back) / 2 });
@@ -105,9 +116,9 @@ function lining(b: ModelBuilderApi, p: Panels, color: string): void {
   const { car } = p, g = car.glass;
   b.mirrorX((c) => {
     c.mat('fabric', color).ao(0.75);
-    skin(c, car.roof, p.roofRim(), { offset: -0.035, inside: true, step: 0.3 });
+    skin(c, car.roof, p.roofRim(), { offset: -0.035, inside: true, step: 0.4 });
     c.mat('plastic', color).ao(0.68);
-    skin(c, g, [[0, g.vEdge * 0.94], [g.plan.length, g.vEdge * 0.94], [g.plan.length, g.vRim], [0, g.vRim]], { offset: (_, v) => (v > g.vEdge ? -0.012 : -0.03), inside: true, step: 0.25 });
+    skin(c, g, [[0, g.vEdge * 0.94], [g.plan.length, g.vEdge * 0.94], [g.plan.length, g.vRim], [0, g.vRim]], { offset: (_, v) => (v > g.vEdge ? -0.012 : -0.03), inside: true, step: 0.4 });
     skin(c, g, [[p.screenU, 0], [p.glassFrontU, 0], [p.glassFrontU, g.vEdge], [p.screenU, g.vEdge]], { offset: -0.03, inside: true, step: 0.25 });
     if (p.plan.rear === 'hatch') {
       // Panels behind the last door and boxes over the rear wheels.
@@ -160,8 +171,9 @@ function bench(b: ModelBuilderApi, row: CabinPlan['rows'][number], half: number,
 /** Side section of the dashboard (z, y) relative to the lower edge of the windscreen; the driver sits behind it. */
 function dashboard(b: ModelBuilderApi, p: Panels, plan: CabinPlan, look: CabinLook, style: string, color: string): void {
   const { car } = p, c = car.shape.cabin, first = plan.rows[0]!;
-  const half = car.shape.width / 2 - 0.13, wheelZ = first.z - 0.43, zBack = wheelZ - 0.12;
-  const yTop = car.deck.height(0, c.cowl) + 0.0;
+  const wheelZ = first.z - 0.43, zBack = wheelZ - 0.12, yTop = car.deck.height(0, c.cowl);
+  // Doors with a drawn-in waist are narrower than the car.
+  const half = Math.min(car.shape.width / 2 - 0.13, ...[0.02, 0.15, 0.35].map((d) => car.sideAt(zBack, yTop - d) - 0.075));
   const n = 6, cols: Vec3[][] = [];
   for (let i = 0; i <= n; i++) {
     const x = (half * i) / n;

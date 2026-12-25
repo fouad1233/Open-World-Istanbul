@@ -121,7 +121,7 @@ wallCabinet(b, { y: 1 });                         // meter box on a house wall
 ```ts
 billboard(b, { w: 6, h: 3, posts: 2, seed: 4 });  cityLight(b, { seed: 1 });  advertColumn(b);
 noticeBoard(b, { title: 'MAHALLE PANOSU' });  sandwichBoard(b, { text: 'TAZE SIKMA PORTAKAL' });
-poster(b, POSTERS[0]!, 1.2, 1.8, { glow: true });  // the picture alone, on the plane z = 0
+poster(b, POSTERS[0]!, 1.2, 1.8, { glow: 0.9 });   // the picture alone, on the plane z = 0
 ```
 
 **flags.ts**: the crescent and star follow the proportions of the flag law.

@@ -1,0 +1,102 @@
+{
+ "id": "bridge-fsm",
+ "name": {
+  "tr": "Fatih Sultan Mehmet Köprüsü",
+  "en": "Fatih Sultan Mehmet Bridge"
+ },
+ "municipality": "Sarıyer",
+ "side": "water",
+ "neighbourhoods": [],
+ "center": [
+  41.0912,
+  29.0612
+ ],
+ "about": {
+  "tr": "İkinci köprü: Hisarüstü'nden Kavacık'a tek açıklık. Sabah akşam trafik, altında tanker düdüğü.",
+  "en": "The second bridge: one span from Europe to Kavacık. Traffic morning and evening, tanker horns below."
+ },
+ "style": {
+  "facades": {
+   "apartment": 3,
+   "villa": 2,
+   "yali": 2,
+   "timber": 1
+  },
+  "palette": [
+   "#efe6d2",
+   "#d8c2a4",
+   "#b9c4bb",
+   "#c46f55"
+  ],
+  "roofs": {
+   "hipped": 5,
+   "flat": 3
+  },
+  "floors": {
+   "min": 2,
+   "max": 5,
+   "typical": 3
+  },
+  "shopfronts": 0.2,
+  "streets": "asphalt",
+  "wear": 0.35,
+  "greenery": 0.6
+ },
+ "life": {
+  "pedestrians": 0.2,
+  "traffic": 2,
+  "parkedCars": 0.1,
+  "people": {
+   "police": 1,
+   "fisherman": 1
+  },
+  "vehicles": {
+   "taxi": 3,
+   "city-bus": 2,
+   "semi-truck": 1,
+   "panel-van": 2,
+   "coach": 1
+  },
+  "animals": {
+   "cats": 1,
+   "dogs": 1,
+   "gulls": 35,
+   "pigeons": 2
+  }
+ },
+ "landmarks": [
+  {
+   "id": "fatih-sultan-mehmet-koprusu",
+   "name": {
+    "tr": "Fatih Sultan Mehmet Köprüsü",
+    "en": "Fatih Sultan Mehmet Bridge"
+   },
+   "kind": "bridge",
+   "file": "landmarks/fatih-sultan-mehmet-koprusu",
+   "at": [
+    41.0912,
+    29.0612
+   ],
+   "headingDeg": 0,
+   "height": 169,
+   "radius": 790,
+   "y": 0,
+   "floodlight": "#1c3a6a",
+   "clear": {
+    "osm": [
+     "w403376602",
+     "w403376605",
+     "w403376606",
+     "w403379442",
+     "w403379443",
+     "w403379444",
+     "w403379446"
+    ]
+   },
+   "about": {
+    "tr": "1988'de açıldı; kuleleri Fatih'in hisarının sırtlarında yükselir. Ayakları denize değil tepelere basar, yaya geçişi yoktur.",
+    "en": "Opened in 1988, its towers rise on the hills behind the Conqueror's fortress. Its feet stand on land, not in the water, and nobody walks across."
+   }
+  }
+ ]
+}

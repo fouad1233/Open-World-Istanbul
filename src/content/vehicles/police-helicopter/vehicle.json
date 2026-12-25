@@ -1,0 +1,28 @@
+{
+  "id": "police-helicopter",
+  "make": "Karabatak",
+  "model": "KB-6 Asayiş",
+  "kind": "helicopter",
+  "class": "police",
+  "description": {
+    "tr": "Gece Boğaz'ın üstünde bir ışık dolaşıyorsa birini arıyorlar demektir. Projektörü, kamerası ve hoparlörü tam.",
+    "en": "A light sweeping the Bosphorus at night means they are looking for someone. Searchlight, camera and loudspeaker included."
+  },
+  "price": 112000000,
+  "traffic": 0,
+  "colors": [
+    "#1d3f86",
+    "#14326b",
+    "#20304f"
+  ],
+  "dimensions": {
+    "length": 11.0,
+    "width": 2.9,
+    "height": 3.4
+  },
+  "tags": [
+    "police",
+    "camera",
+    "searchlight"
+  ]
+}

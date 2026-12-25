@@ -1,0 +1,16 @@
+{
+  "id": "mikro-ev",
+  "make": "Şarjör",
+  "model": "Mini",
+  "kind": "car",
+  "class": "hatchback",
+  "description": {
+    "tr": "İki kişilik, fişten şarjlı. Vapur iskelesinde kaldırım kenarına yan döner, herkes dönüp bakar.",
+    "en": "Two seats and a plug. It fits sideways at the ferry pier and everyone turns to look."
+  },
+  "price": 520000,
+  "traffic": 0.25,
+  "colors": ["#8fb3c2", "#8fb3c2", "#e6e8e4", "#f08a2c", "#7f9a7a", "#d9d2c0"],
+  "dimensions": { "length": 2.42, "width": 1.39, "height": 1.53 },
+  "tags": ["city", "electric"]
+}

@@ -9,7 +9,7 @@
   "osm": [
     "r20170893"
   ],
-  "vehicle": "cable-cabin",
+  "vehicle": "cable-car",
   "headwaySeconds": 300,
   "topSpeedKmh": 15
 }

@@ -16,6 +16,7 @@ export default {
     queue = new MainQueue();
     const cores = navigator.hardwareConcurrency || 4;
     pool = new WorkerPool(() => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }), Math.min(6, Math.max(2, cores - 2)));
+    pool.warm();
     const fixed = Number(ctx.params.get('budget')) || (ctx.params.has('shot') ? 60 : 0);
     budget = () => fixed || (ctx.time.paused ? BUDGET_PAUSED : BUDGET_PLAYING);
     const service: JobService = {

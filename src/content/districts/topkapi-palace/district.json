@@ -1,0 +1,2210 @@
+{
+ "id": "topkapi-palace",
+ "name": {
+  "tr": "Topkapı Sarayı ve Gülhane",
+  "en": "Topkapı Palace and Gülhane"
+ },
+ "municipality": "Fatih",
+ "side": "europe",
+ "neighbourhoods": [
+  "Fatih/Cankurtaran Mahallesi"
+ ],
+ "center": [
+  41.0115,
+  28.9834
+ ],
+ "about": {
+  "tr": "Dört yüz yıl imparatorluğun evi olan saray, eteğinde de İstanbul'un en gölgeli parkı. Çınarların altında okul gezileri, surların dibinde çay içenler.",
+  "en": "For four hundred years the home of an empire, and at its feet the shadiest park in Istanbul. School trips under the plane trees, tea at the foot of the walls."
+ },
+ "style": {
+  "facades": {
+   "timber": 5,
+   "ottoman": 3,
+   "civic": 2,
+   "apartment": 2,
+   "levantine": 1
+  },
+  "palette": [
+   "#e8d9b8",
+   "#d8b48a",
+   "#f0e6d0",
+   "#b9cdd0",
+   "#d79f86",
+   "#c9cba6",
+   "#a9826a",
+   "#efe9dc"
+  ],
+  "roofs": {
+   "hipped": 7,
+   "gabled": 2,
+   "flat": 1
+  },
+  "floors": {
+   "min": 2,
+   "max": 4,
+   "typical": 3
+  },
+  "shopfronts": 0.35,
+  "streets": "cobble",
+  "wear": 0.35,
+  "greenery": 0.75
+ },
+ "life": {
+  "pedestrians": 1.3,
+  "traffic": 0.3,
+  "parkedCars": 0.25,
+  "people": {
+   "tourist": 7,
+   "student": 3,
+   "police": 1,
+   "elder-man": 1,
+   "elder-woman": 1,
+   "simit-seller": 1
+  },
+  "vehicles": {
+   "taxi": 2
+  },
+  "animals": {
+   "cats": 22,
+   "dogs": 4,
+   "gulls": 24,
+   "pigeons": 26
+  }
+ },
+ "landmarks": [
+  {
+   "id": "bab-i-humayun",
+   "name": {
+    "tr": "Bâb-ı Hümâyun",
+    "en": "Imperial Gate"
+   },
+   "kind": "palace",
+   "file": "landmarks/bab-i-humayun",
+   "at": [
+    41.008597,
+    28.981487
+   ],
+   "headingDeg": 223.3,
+   "height": 14.8,
+   "radius": 25,
+   "y": 43.2,
+   "clear": {
+    "osm": [
+     "w335364925"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.008635,
+        28.981174
+       ],
+       [
+        41.008363,
+        28.981555
+       ],
+       [
+        41.00854,
+        28.981775
+       ],
+       [
+        41.008812,
+        28.981394
+       ]
+      ]
+     },
+     "y": 43.2,
+     "blend": 6
+    }
+   ],
+   "about": {
+    "tr": "Sarayın dış kapısı. Eskiden her sabah namazında açılır, akşam kapanırdı; geç kalan da dışarıda kalırdı.",
+    "en": "The outer gate of the palace. It opened at morning prayer and closed at dusk; whoever was late slept outside."
+   }
+  },
+  {
+   "id": "aya-irini",
+   "name": {
+    "tr": "Aya İrini",
+    "en": "Hagia Irene"
+   },
+   "kind": "church",
+   "file": "landmarks/aya-irini",
+   "at": [
+    41.00984,
+    28.98096
+   ],
+   "headingDeg": 311,
+   "height": 34.9,
+   "radius": 57,
+   "y": 46.4,
+   "clear": {
+    "osm": [
+     "r4742554",
+     "w776243840",
+     "w776243839",
+     "w776243841",
+     "w776243842",
+     "w776243843"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.01034,
+        28.980762
+       ],
+       [
+        41.009987,
+        28.980357
+       ],
+       [
+        41.009402,
+        28.981245
+       ],
+       [
+        41.009755,
+        28.98165
+       ]
+      ]
+     },
+     "y": 46.4,
+     "blend": 8
+    }
+   ],
+   "about": {
+    "tr": "Ayasofya'dan bile önce buradaydı ve hiç camiye çevrilmedi. Yeniçeriler yüzyıllarca silahlarını burada sakladı; bugün konser dinleniyor.",
+    "en": "It stood here even before Hagia Sophia and never became a mosque. Janissaries kept their weapons in it for centuries; today people come for concerts."
+   }
+  },
+  {
+   "id": "babus-selam",
+   "name": {
+    "tr": "Bâbüsselâm",
+    "en": "Gate of Salutation"
+   },
+   "kind": "palace",
+   "file": "landmarks/babus-selam",
+   "at": [
+    41.0114,
+    28.98323
+   ],
+   "headingDeg": 207.5,
+   "height": 22.9,
+   "radius": 27,
+   "y": 52.6,
+   "clear": {
+    "osm": [
+     "w335402649"
+    ],
+    "polygon": [
+     [
+      41.011099,
+      28.982809
+     ],
+     [
+      41.011012,
+      28.98303
+     ],
+     [
+      41.011299,
+      28.983228
+     ],
+     [
+      41.011387,
+      28.983006
+     ]
+    ],
+    "what": [
+     "buildings",
+     "trees"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.011372,
+        28.982889
+       ],
+       [
+        41.011172,
+        28.983395
+       ],
+       [
+        41.011428,
+        28.983571
+       ],
+       [
+        41.011628,
+        28.983065
+       ]
+      ]
+     },
+     "y": 52.6,
+     "blend": 6
+    }
+   ],
+   "about": {
+    "tr": "Atla yalnız padişah geçerdi, vezirler bile burada inerdi. İki kule, çocukken çizdiğimiz masal şatolarının aynısı.",
+    "en": "Only the sultan rode through, even viziers dismounted here. The two towers are the castle every child draws."
+   }
+  },
+  {
+   "id": "saray-mutfaklari",
+   "name": {
+    "tr": "Saray Mutfakları",
+    "en": "Palace Kitchens"
+   },
+   "kind": "palace",
+   "file": "landmarks/saray-mutfaklari",
+   "at": [
+    41.011738,
+    28.984517
+   ],
+   "headingDeg": 297.3,
+   "height": 22.4,
+   "radius": 96,
+   "y": 50.6,
+   "clear": {
+    "osm": [
+     "w32396096"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.012441,
+        28.984688
+       ],
+       [
+        41.011129,
+        28.983794
+       ],
+       [
+        41.011026,
+        28.984058
+       ],
+       [
+        41.012338,
+        28.984953
+       ]
+      ]
+     },
+     "y": 50.6,
+     "blend": 8
+    }
+   ],
+   "about": {
+    "tr": "Bayram günü on bin kişiye yemek çıkardı. Yirmi baca birden tüttüğünde Üsküdar'dan bile görülürdü.",
+    "en": "On feast days it fed ten thousand people. When every chimney smoked you could see it from Üsküdar."
+   }
+  },
+  {
+   "id": "adalet-kulesi",
+   "name": {
+    "tr": "Adalet Kulesi ve Kubbealtı",
+    "en": "Tower of Justice and Council Hall"
+   },
+   "kind": "tower",
+   "file": "landmarks/adalet-kulesi",
+   "at": [
+    41.01249,
+    28.983495
+   ],
+   "headingDeg": 116.8,
+   "height": 42,
+   "radius": 47,
+   "y": 53.0,
+   "clear": {
+    "osm": [
+     "w103907772",
+     "w335402652",
+     "w335402671",
+     "w335402653"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.012216,
+        28.983499
+       ],
+       [
+        41.012803,
+        28.98389
+       ],
+       [
+        41.012884,
+        28.983678
+       ],
+       [
+        41.012297,
+        28.983287
+       ]
+      ]
+     },
+     "y": 53.0,
+     "blend": 5
+    }
+   ],
+   "about": {
+    "tr": "Vezirler aşağıda tartışırken padişah kafesin arkasından dinlerdi. Dinleyip dinlemediğini kimse bilemezdi; işin sırrı da buydu.",
+    "en": "While the viziers argued below, the sultan listened behind a lattice. Nobody ever knew whether he was there, and that was the point."
+   }
+  },
+  {
+   "id": "babus-saade",
+   "name": {
+    "tr": "Bâbüssaâde",
+    "en": "Gate of Felicity"
+   },
+   "kind": "palace",
+   "file": "landmarks/babus-saade",
+   "at": [
+    41.01261,
+    28.98437
+   ],
+   "headingDeg": 207.5,
+   "height": 12.8,
+   "radius": 51,
+   "y": 52.6,
+   "clear": {
+    "osm": [
+     "w32396111"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.01269,
+        28.983781
+       ],
+       [
+        41.012336,
+        28.984678
+       ],
+       [
+        41.012536,
+        28.984815
+       ],
+       [
+        41.012889,
+        28.983919
+       ]
+      ]
+     },
+     "y": 52.6,
+     "blend": 6
+    }
+   ],
+   "about": {
+    "tr": "Bu kapıdan içerisi padişahın eviydi, izinsiz geçen olmazdı. Bayramlarda taht tam bu saçağın altına kurulurdu.",
+    "en": "Behind this gate lay the sultan's home and nobody passed without leave. On feast days the throne stood right under these eaves."
+   }
+  },
+  {
+   "id": "arz-odasi",
+   "name": {
+    "tr": "Arz Odası",
+    "en": "Audience Chamber"
+   },
+   "kind": "palace",
+   "file": "landmarks/arz-odasi",
+   "at": [
+    41.01277,
+    28.98453
+   ],
+   "headingDeg": 207.8,
+   "height": 11,
+   "radius": 19,
+   "y": 52.6,
+   "clear": {
+    "osm": [
+     "w103907818"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.01305,
+        28.984113
+       ],
+       [
+        41.01267,
+        28.985017
+       ],
+       [
+        41.013158,
+        28.985375
+       ],
+       [
+        41.013538,
+        28.98447
+       ]
+      ]
+     },
+     "y": 52.6,
+     "blend": 8
+    }
+   ],
+   "about": {
+    "tr": "Elçiler padişahın karşısına burada çıkardı. Kapının yanındaki çeşme boşuna akmazdı: su sesi, içerde konuşulanı dışarıya duyurmazdı.",
+    "en": "Envoys met the sultan here. The fountain by the door ran for a reason: the sound of water kept the talk inside."
+   }
+  },
+  {
+   "id": "ucuncu-ahmet-kutuphanesi",
+   "name": {
+    "tr": "III. Ahmed Kütüphanesi",
+    "en": "Library of Ahmed III"
+   },
+   "kind": "palace",
+   "file": "landmarks/ucuncu-ahmet-kutuphanesi",
+   "at": [
+    41.01303,
+    28.98456
+   ],
+   "headingDeg": 209,
+   "height": 15.2,
+   "radius": 14,
+   "y": 52.6,
+   "clear": {
+    "osm": [
+     "w32396231"
+    ]
+   },
+   "about": {
+    "tr": "Lale Devri'nin en zarif kütüphanesi. Rutubet kitaplara değmesin diye yüksek bir bodrumun üstünde durur.",
+    "en": "The most graceful library of the Tulip Era, raised on a high basement to keep the damp away from the books."
+   }
+  },
+  {
+   "id": "bagdat-kosku",
+   "name": {
+    "tr": "Bağdat Köşkü ve Mermer Sofa",
+    "en": "Baghdad Pavilion and Marble Terrace"
+   },
+   "kind": "palace",
+   "file": "landmarks/bagdat-kosku",
+   "at": [
+    41.014168,
+    28.984529
+   ],
+   "headingDeg": 209.3,
+   "height": 16.6,
+   "radius": 52,
+   "y": 49.2,
+   "clear": {
+    "osm": [
+     "w32396296",
+     "w969327995",
+     "w335415776",
+     "w1272157518"
+    ]
+   },
+   "about": {
+    "tr": "IV. Murad Bağdat'ı alınca yaptırdı. Yaldızlı kameriyede iftar edilir, Haliç'e karşı oruç açılırdı; manzara hâlâ aynı yerde.",
+    "en": "Murad IV built it when he took Baghdad. Under the gilded bower the sultan broke his fast above the Golden Horn; the view is still there."
+   }
+  },
+  {
+   "id": "kutsal-emanetler",
+   "name": {
+    "tr": "Has Oda ve Kutsal Emanetler",
+    "en": "Privy Chamber and Holy Relics"
+   },
+   "kind": "palace",
+   "file": "landmarks/kutsal-emanetler",
+   "at": [
+    41.01365,
+    28.98444
+   ],
+   "headingDeg": 119,
+   "height": 17.6,
+   "radius": 100,
+   "y": 52.2,
+   "clear": {
+    "osm": [
+     "w32396205",
+     "w103907804",
+     "w103907794",
+     "w32396266"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.013019,
+        28.984522
+       ],
+       [
+        41.013601,
+        28.984948
+       ],
+       [
+        41.013855,
+        28.984345
+       ],
+       [
+        41.013272,
+        28.983919
+       ]
+      ]
+     },
+     "y": 52.2,
+     "blend": 6
+    }
+   ],
+   "about": {
+    "tr": "Hırka-i Saadet burada saklanır ve içeride günün her saati Kur'an okunur. Kapıdan girince herkesin sesi kendiliğinden alçalır.",
+    "en": "The Holy Mantle is kept here and the Quran is recited day and night. Everybody lowers their voice at the door without being asked."
+   }
+  },
+  {
+   "id": "fatih-kosku",
+   "name": {
+    "tr": "Fatih Köşkü ve Hazine",
+    "en": "Conqueror's Pavilion and Treasury"
+   },
+   "kind": "palace",
+   "file": "landmarks/fatih-kosku",
+   "at": [
+    41.01302,
+    28.98545
+   ],
+   "headingDeg": 297,
+   "height": 15.6,
+   "radius": 84,
+   "y": 52.2,
+   "clear": {
+    "osm": [
+     "w335402654",
+     "w969865285",
+     "w969865284"
+    ]
+   },
+   "about": {
+    "tr": "Kaşıkçı Elması bu kubbelerin altında. Dedikoduya göre çöpte bulunmuş, üç kaşığa takas edilmiş.",
+    "en": "The Spoonmaker's Diamond lies under these domes. Rumour has it that it was found in the rubbish and traded for three spoons."
+   }
+  },
+  {
+   "id": "harem",
+   "name": {
+    "tr": "Harem-i Hümâyûn",
+    "en": "Imperial Harem"
+   },
+   "kind": "palace",
+   "file": "landmarks/harem",
+   "at": [
+    41.013048,
+    28.983267
+   ],
+   "headingDeg": 122.5,
+   "height": 23,
+   "radius": 98,
+   "y": 51.2,
+   "clear": {
+    "osm": [
+     "r4743322"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.012398,
+        28.983242
+       ],
+       [
+        41.013522,
+        28.984187
+       ],
+       [
+        41.013779,
+        28.983656
+       ],
+       [
+        41.012655,
+        28.982711
+       ]
+      ]
+     },
+     "y": 51.2,
+     "blend": 7
+    }
+   ],
+   "about": {
+    "tr": "Üç yüzden çok oda, onlarca avlu, tek bir kapı. İçinde yolunu bulmak için burada doğmuş olmak gerekirdi.",
+    "en": "More than three hundred rooms, dozens of courts, one gate. To find your way inside you had to be born here."
+   }
+  },
+  {
+   "id": "mecidiye-kosku",
+   "name": {
+    "tr": "Mecidiye Köşkü",
+    "en": "Mecidiye Pavilion"
+   },
+   "kind": "palace",
+   "file": "landmarks/mecidiye-kosku",
+   "at": [
+    41.01375,
+    28.98572
+   ],
+   "headingDeg": 297,
+   "height": 8.1,
+   "radius": 27,
+   "y": 44.5,
+   "clear": {
+    "osm": [
+     "w32396254"
+    ]
+   },
+   "about": {
+    "tr": "Sarayın en genç binası. Padişahlar Dolmabahçe'ye taşındıktan sonra bile buraya manzara için gelirdi.",
+    "en": "The youngest building of the palace. Even after moving to Dolmabahçe the sultans came back for the view."
+   }
+  },
+  {
+   "id": "arkeoloji-muzesi",
+   "name": {
+    "tr": "İstanbul Arkeoloji Müzeleri",
+    "en": "Istanbul Archaeology Museums"
+   },
+   "kind": "museum",
+   "file": "landmarks/arkeoloji-muzesi",
+   "at": [
+    41.011506,
+    28.981473
+   ],
+   "headingDeg": 299.5,
+   "height": 16.6,
+   "radius": 115,
+   "y": 36.4,
+   "clear": {
+    "osm": [
+     "w319020883"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.012551,
+        28.98157
+       ],
+       [
+        41.011101,
+        28.980487
+       ],
+       [
+        41.010733,
+        28.981346
+       ],
+       [
+        41.012183,
+        28.982429
+       ]
+      ]
+     },
+     "y": 36.4,
+     "blend": 8
+    }
+   ],
+   "about": {
+    "tr": "Osman Hamdi Bey kurdu, İskender Lahdi için yetmeyince büyüttü. Merdivenlerinde en az bir kedi mutlaka uyur.",
+    "en": "Osman Hamdi Bey founded it and enlarged it when the Alexander Sarcophagus needed room. At least one cat is always asleep on the steps."
+   }
+  },
+  {
+   "id": "cinili-kosk",
+   "name": {
+    "tr": "Çinili Köşk",
+    "en": "Tiled Pavilion"
+   },
+   "kind": "museum",
+   "file": "landmarks/cinili-kosk",
+   "at": [
+    41.01203,
+    28.98123
+   ],
+   "headingDeg": 124,
+   "height": 21,
+   "radius": 31,
+   "y": 36.0,
+   "clear": {
+    "osm": [
+     "w103339339"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.01173,
+        28.981307
+       ],
+       [
+        41.012088,
+        28.981626
+       ],
+       [
+        41.01231,
+        28.981192
+       ],
+       [
+        41.011952,
+        28.980873
+       ]
+      ]
+     },
+     "y": 36.0,
+     "blend": 6
+    }
+   ],
+   "about": {
+    "tr": "Fatih'in yazlık köşkü, 1472. İstanbul'da bu kadar eski ve bu kadar mavi başka ev yok.",
+    "en": "The Conqueror's summer house of 1472. No other house in Istanbul is this old and this blue."
+   }
+  },
+  {
+   "id": "gotlar-sutunu",
+   "name": {
+    "tr": "Gotlar Sütunu",
+    "en": "Column of the Goths"
+   },
+   "kind": "monument",
+   "file": "landmarks/gotlar-sutunu",
+   "at": [
+    41.01464,
+    28.98568
+   ],
+   "headingDeg": 209,
+   "height": 18.5,
+   "radius": 5,
+   "about": {
+    "tr": "Bin yedi yüz yıldır parkın arkasında tek başına duruyor. Yanından geçenlerin yarısı fark etmiyor bile.",
+    "en": "It has stood alone at the back of the park for seventeen hundred years. Half of those who pass do not even notice."
+   }
+  },
+  {
+   "id": "ahirkapi-feneri",
+   "name": {
+    "tr": "Ahırkapı Feneri",
+    "en": "Ahırkapı Lighthouse"
+   },
+   "kind": "tower",
+   "file": "landmarks/ahirkapi-feneri",
+   "at": [
+    41.00631,
+    28.98546
+   ],
+   "headingDeg": 90,
+   "height": 29,
+   "radius": 4,
+   "clear": {
+    "osm": [
+     "w109169902"
+    ]
+   },
+   "about": {
+    "tr": "Bir gemi karaya oturunca padişah 'buraya fener lazım' demiş. O gün bugün Marmara'dan gelenlere göz kırpıyor.",
+    "en": "A ship ran aground and the sultan said: put a light here. It has winked at everyone coming from the Marmara ever since."
+   }
+  },
+  {
+   "id": "alay-kosku",
+   "name": {
+    "tr": "Alay Köşkü",
+    "en": "Procession Pavilion"
+   },
+   "kind": "palace",
+   "file": "landmarks/alay-kosku",
+   "at": [
+    41.01104,
+    28.9784
+   ],
+   "headingDeg": 315.8,
+   "height": 26,
+   "radius": 19,
+   "y": 23.4,
+   "clear": {
+    "osm": [
+     "w303491953",
+     "w776501472"
+    ]
+   },
+   "about": {
+    "tr": "Padişah geçit törenlerini bu pencereden izlerdi. Karşısındaki Bâb-ı Âli'de kim geç çıkıyor, onu da.",
+    "en": "From this window the sultan watched the parades, and who left the Sublime Porte across the street too early."
+   }
+  },
+  {
+   "id": "gulhane-kapisi",
+   "name": {
+    "tr": "Gülhane Parkı Kapısı",
+    "en": "Gülhane Park Gate"
+   },
+   "kind": "palace",
+   "file": "landmarks/gulhane-kapisi",
+   "at": [
+    41.010738,
+    28.978622
+   ],
+   "headingDeg": 225.8,
+   "height": 14.6,
+   "radius": 10,
+   "y": 22.2,
+   "clear": {
+    "polygon": [
+     [
+      41.010688,
+      28.978487
+     ],
+     [
+      41.010637,
+      28.978553
+     ],
+     [
+      41.01085,
+      28.978843
+     ],
+     [
+      41.010902,
+      28.978776
+     ]
+    ],
+    "what": [
+     "trees"
+    ]
+   },
+   "about": {
+    "tr": "Tramvaydan inen herkes bu kapıdan girer. İçerisi hep iki derece serindir.",
+    "en": "Everybody who gets off the tram comes in through this gate. It is always two degrees cooler inside."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "ilk-avlu",
+   "name": {
+    "tr": "Birinci Avlu",
+    "en": "First Court"
+   },
+   "type": "square",
+   "at": [
+    41.011004,
+    28.98269
+   ]
+  },
+  {
+   "id": "ikinci-avlu",
+   "name": {
+    "tr": "Divan Meydanı",
+    "en": "Council Court"
+   },
+   "type": "square",
+   "at": [
+    41.012109,
+    28.983838
+   ]
+  },
+  {
+   "id": "lale-bahcesi",
+   "name": {
+    "tr": "Lale Bahçesi",
+    "en": "Tulip Garden"
+   },
+   "type": "park",
+   "at": [
+    41.01397,
+    28.984655
+   ]
+  },
+  {
+   "id": "halic-terasi",
+   "name": {
+    "tr": "Mermer Sofa Manzarası",
+    "en": "View from the Marble Terrace"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.014085,
+    28.984359
+   ]
+  },
+  {
+   "id": "gulhane",
+   "name": {
+    "tr": "Gülhane Parkı",
+    "en": "Gülhane Park"
+   },
+   "type": "park",
+   "at": [
+    41.0129,
+    28.98
+   ]
+  },
+  {
+   "id": "cinar-cay-bahcesi",
+   "name": {
+    "tr": "Çınaraltı Çay Bahçesi",
+    "en": "Under the Plane Tree Tea Garden"
+   },
+   "type": "cafe",
+   "at": [
+    41.0153,
+    28.9842
+   ],
+   "shop": "tea-garden",
+   "headingDeg": 60
+  },
+  {
+   "id": "matbaa-kahvesi",
+   "name": {
+    "tr": "Matbaa Kahvesi",
+    "en": "Printing House Coffee"
+   },
+   "type": "cafe",
+   "at": [
+    41.00793,
+    28.98207
+   ],
+   "shop": "coffee-house",
+   "headingDeg": 20
+  },
+  {
+   "id": "saray-kitapcisi",
+   "name": {
+    "tr": "Saray Kitapçısı",
+    "en": "Palace Bookshop"
+   },
+   "type": "shop",
+   "at": [
+    41.011109,
+    28.983351
+   ],
+   "shop": "bookshop",
+   "headingDeg": 207
+  },
+  {
+   "id": "ahirkapi-sahili",
+   "name": {
+    "tr": "Ahırkapı Sahili",
+    "en": "Ahırkapı Shore"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.006735,
+    28.986247
+   ]
+  }
+ ],
+ "props": [
+  {
+   "prop": "flag-pole",
+   "at": [
+    41.008653,
+    28.981165
+   ],
+   "headingDeg": 223
+  },
+  {
+   "prop": "bollards-chained",
+   "at": [
+    41.008565,
+    28.981219
+   ],
+   "headingDeg": 223,
+   "row": {
+    "count": 5,
+    "spacing": 2.4
+   }
+  },
+  {
+   "prop": "chestnut-corn-cart",
+   "at": [
+    41.008368,
+    28.981479
+   ],
+   "headingDeg": 223
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    41.008577,
+    28.981185
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "direction-sights",
+   "at": [
+    41.008437,
+    28.981434
+   ],
+   "headingDeg": 223
+  },
+  {
+   "prop": "lamp-sultanahmet",
+   "at": [
+    41.011102,
+    28.982905
+   ],
+   "headingDeg": 207,
+   "row": {
+    "count": 3,
+    "spacing": -9.5
+   }
+  },
+  {
+   "prop": "bench-iron-green",
+   "at": [
+    41.011187,
+    28.982896
+   ],
+   "headingDeg": 117,
+   "row": {
+    "count": 3,
+    "spacing": 5
+   }
+  },
+  {
+   "prop": "bench-iron-green",
+   "at": [
+    41.011091,
+    28.983138
+   ],
+   "headingDeg": 297,
+   "row": {
+    "count": 3,
+    "spacing": 5
+   }
+  },
+  {
+   "prop": "rope-barrier",
+   "at": [
+    41.011277,
+    28.983052
+   ],
+   "headingDeg": 117,
+   "row": {
+    "count": 4,
+    "spacing": 2
+   }
+  },
+  {
+   "prop": "rope-barrier",
+   "at": [
+    41.011267,
+    28.983077
+   ],
+   "headingDeg": 117,
+   "row": {
+    "count": 4,
+    "spacing": 2
+   }
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.011247,
+    28.982924
+   ],
+   "headingDeg": 117
+  },
+  {
+   "prop": "drinking-fountain",
+   "at": [
+    41.011166,
+    28.983257
+   ],
+   "headingDeg": 297
+  },
+  {
+   "prop": "direction-sights",
+   "at": [
+    41.011258,
+    28.982972
+   ],
+   "headingDeg": 207
+  },
+  {
+   "prop": "bench-stone",
+   "at": [
+    41.009545,
+    28.980937
+   ],
+   "headingDeg": 221,
+   "row": {
+    "count": 3,
+    "spacing": 6
+   }
+  },
+  {
+   "prop": "sign-cats",
+   "at": [
+    41.011126,
+    28.983203
+   ],
+   "headingDeg": 207
+  },
+  {
+   "prop": "bench-iron-green",
+   "at": [
+    41.012197,
+    28.983872
+   ],
+   "headingDeg": 297,
+   "row": {
+    "count": 4,
+    "spacing": 5
+   }
+  },
+  {
+   "prop": "bench-iron-green",
+   "at": [
+    41.012122,
+    28.984062
+   ],
+   "headingDeg": 117,
+   "row": {
+    "count": 4,
+    "spacing": 5
+   }
+  },
+  {
+   "prop": "lamp-sultanahmet",
+   "at": [
+    41.012361,
+    28.983971
+   ],
+   "headingDeg": 207
+  },
+  {
+   "prop": "lamp-sultanahmet",
+   "at": [
+    41.012067,
+    28.983688
+   ],
+   "headingDeg": 207
+  },
+  {
+   "prop": "lamp-sultanahmet",
+   "at": [
+    41.011768,
+    28.983416
+   ],
+   "headingDeg": 207
+  },
+  {
+   "prop": "cannon",
+   "at": [
+    41.012392,
+    28.984434
+   ],
+   "headingDeg": 207
+  },
+  {
+   "prop": "cannon",
+   "at": [
+    41.012496,
+    28.984171
+   ],
+   "headingDeg": 207
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.01222,
+    28.983968
+   ],
+   "headingDeg": 207
+  },
+  {
+   "prop": "tulips",
+   "at": [
+    41.012443,
+    28.984175
+   ],
+   "headingDeg": 207,
+   "row": {
+    "count": 4,
+    "spacing": 2.4
+   }
+  },
+  {
+   "prop": "tulips",
+   "at": [
+    41.012377,
+    28.984344
+   ],
+   "headingDeg": 207,
+   "row": {
+    "count": 4,
+    "spacing": -2.4
+   }
+  },
+  {
+   "prop": "bench-stone",
+   "at": [
+    41.01306,
+    28.984465
+   ],
+   "headingDeg": 207,
+   "row": {
+    "count": 3,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "tulips",
+   "at": [
+    41.014161,
+    28.984789
+   ],
+   "headingDeg": 119,
+   "row": {
+    "count": 6,
+    "spacing": 2.2
+   }
+  },
+  {
+   "prop": "tulips",
+   "at": [
+    41.014145,
+    28.984826
+   ],
+   "headingDeg": 119,
+   "row": {
+    "count": 6,
+    "spacing": 2.2
+   }
+  },
+  {
+   "prop": "binoculars",
+   "at": [
+    41.014144,
+    28.984367
+   ],
+   "headingDeg": 299
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.014087,
+    28.984769
+   ],
+   "headingDeg": 119,
+   "row": {
+    "count": 2,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "bench-stone",
+   "at": [
+    41.011796,
+    28.98128
+   ],
+   "headingDeg": 299,
+   "row": {
+    "count": 3,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.011559,
+    28.981157
+   ],
+   "headingDeg": 299,
+   "row": {
+    "count": 2,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "cat-house",
+   "at": [
+    41.011325,
+    28.981147
+   ],
+   "headingDeg": 299
+  },
+  {
+   "prop": "lamp-park",
+   "at": [
+    41.011635,
+    28.981269
+   ],
+   "headingDeg": 299,
+   "row": {
+    "count": 3,
+    "spacing": 18
+   }
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.011498,
+    28.981153
+   ],
+   "headingDeg": 299
+  },
+  {
+   "prop": "bench-painted",
+   "at": [
+    41.011394,
+    28.979087
+   ],
+   "headingDeg": 285
+  },
+  {
+   "prop": "lamp-park",
+   "at": [
+    41.011362,
+    28.978996
+   ],
+   "headingDeg": 285
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.011369,
+    28.979075
+   ],
+   "headingDeg": 285
+  },
+  {
+   "prop": "bench-painted",
+   "at": [
+    41.011769,
+    28.979126
+   ],
+   "headingDeg": 285
+  },
+  {
+   "prop": "lamp-park",
+   "at": [
+    41.011737,
+    28.979035
+   ],
+   "headingDeg": 285
+  },
+  {
+   "prop": "bench-painted",
+   "at": [
+    41.012106,
+    28.9793
+   ],
+   "headingDeg": 285
+  },
+  {
+   "prop": "lamp-park",
+   "at": [
+    41.012074,
+    28.979209
+   ],
+   "headingDeg": 285
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.012081,
+    28.979288
+   ],
+   "headingDeg": 285
+  },
+  {
+   "prop": "bench-painted",
+   "at": [
+    41.012453,
+    28.979552
+   ],
+   "headingDeg": 285
+  },
+  {
+   "prop": "lamp-park",
+   "at": [
+    41.012421,
+    28.979461
+   ],
+   "headingDeg": 285
+  },
+  {
+   "prop": "bench-painted",
+   "at": [
+    41.013319,
+    28.980223
+   ],
+   "headingDeg": 285
+  },
+  {
+   "prop": "lamp-park",
+   "at": [
+    41.013287,
+    28.980132
+   ],
+   "headingDeg": 285
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.013294,
+    28.980211
+   ],
+   "headingDeg": 285
+  },
+  {
+   "prop": "bench-painted",
+   "at": [
+    41.013666,
+    28.980491
+   ],
+   "headingDeg": 285
+  },
+  {
+   "prop": "lamp-park",
+   "at": [
+    41.013634,
+    28.9804
+   ],
+   "headingDeg": 285
+  },
+  {
+   "prop": "tulips",
+   "at": [
+    41.012538,
+    28.97977
+   ],
+   "headingDeg": 20,
+   "row": {
+    "count": 8,
+    "spacing": 2.2
+   }
+  },
+  {
+   "prop": "tulips",
+   "at": [
+    41.012472,
+    28.979733
+   ],
+   "headingDeg": 20,
+   "row": {
+    "count": 8,
+    "spacing": 2.2
+   }
+  },
+  {
+   "prop": "swing",
+   "at": [
+    41.0133,
+    28.9806
+   ],
+   "headingDeg": 200
+  },
+  {
+   "prop": "slide",
+   "at": [
+    41.01338,
+    28.98072
+   ],
+   "headingDeg": 200
+  },
+  {
+   "prop": "picnic-table",
+   "at": [
+    41.013994,
+    28.980873
+   ],
+   "headingDeg": 20,
+   "row": {
+    "count": 3,
+    "spacing": 5
+   }
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.014639,
+    28.985584
+   ],
+   "headingDeg": 110,
+   "row": {
+    "count": 2,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "bench-shore",
+   "at": [
+    41.00678,
+    28.986277
+   ],
+   "headingDeg": 100
+  },
+  {
+   "prop": "binoculars",
+   "at": [
+    41.006698,
+    28.986241
+   ],
+   "headingDeg": 100
+  }
+ ],
+ "people": [
+  {
+   "archetype": "police",
+   "activity": "guard",
+   "at": [
+    41.011295,
+    28.983072
+   ],
+   "headingDeg": 207
+  },
+  {
+   "archetype": "police",
+   "activity": "guard",
+   "at": [
+    41.011267,
+    28.983144
+   ],
+   "headingDeg": 207
+  },
+  {
+   "archetype": "police",
+   "activity": "guard",
+   "at": [
+    41.008534,
+    28.981333
+   ],
+   "headingDeg": 223
+  },
+  {
+   "archetype": "tourist",
+   "activity": "phone",
+   "at": [
+    41.011264,
+    28.983059
+   ],
+   "headingDeg": 27,
+   "hours": [
+    9,
+    17
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "idle",
+   "at": [
+    41.011248,
+    28.983048
+   ],
+   "headingDeg": 27,
+   "hours": [
+    9,
+    17
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "talk",
+   "at": [
+    41.011232,
+    28.983037
+   ],
+   "headingDeg": 27,
+   "hours": [
+    9,
+    17
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "idle",
+   "at": [
+    41.011217,
+    28.983025
+   ],
+   "headingDeg": 27,
+   "hours": [
+    9,
+    17
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "talk",
+   "at": [
+    41.011072,
+    28.983085
+   ],
+   "headingDeg": 200,
+   "hours": [
+    9,
+    16
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "selfie",
+   "at": [
+    41.01106,
+    28.983093
+   ],
+   "headingDeg": 30,
+   "hours": [
+    9,
+    16
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "listen",
+   "at": [
+    41.011065,
+    28.983066
+   ],
+   "headingDeg": 350,
+   "hours": [
+    9,
+    16
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "phone",
+   "at": [
+    41.01105,
+    28.983078
+   ],
+   "headingDeg": 90,
+   "hours": [
+    9,
+    16
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "listen",
+   "at": [
+    41.011046,
+    28.983094
+   ],
+   "headingDeg": 40,
+   "hours": [
+    9,
+    16
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "talk",
+   "at": [
+    41.011046,
+    28.983062
+   ],
+   "headingDeg": 10,
+   "hours": [
+    9,
+    16
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.008458,
+    28.981265
+   ],
+   "headingDeg": 223,
+   "hours": [
+    8,
+    20
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.012406,
+    28.98427
+   ],
+   "headingDeg": 207,
+   "hours": [
+    9,
+    18
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "phone",
+   "at": [
+    41.012324,
+    28.984066
+   ],
+   "headingDeg": 30,
+   "hours": [
+    9,
+    18
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "talk",
+   "at": [
+    41.012292,
+    28.983991
+   ],
+   "headingDeg": 120,
+   "hours": [
+    9,
+    16
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "listen",
+   "at": [
+    41.012281,
+    28.983999
+   ],
+   "headingDeg": 300,
+   "hours": [
+    9,
+    16
+   ]
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.008568,
+    28.981174
+   ],
+   "headingDeg": 223,
+   "hours": [
+    7,
+    19
+   ]
+  },
+  {
+   "archetype": "local-man",
+   "activity": "sit-tea",
+   "at": [
+    41.012201,
+    28.983871
+   ],
+   "headingDeg": 297,
+   "hours": [
+    10,
+    17
+   ],
+   "chance": 0.6
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.014093,
+    28.984365
+   ],
+   "headingDeg": 119,
+   "hours": [
+    9,
+    18
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "lean",
+   "at": [
+    41.014175,
+    28.984368
+   ],
+   "headingDeg": 299,
+   "hours": [
+    9,
+    18
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "lean",
+   "at": [
+    41.014186,
+    28.984376
+   ],
+   "headingDeg": 299,
+   "hours": [
+    15,
+    18
+   ]
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "phone",
+   "at": [
+    41.014036,
+    28.984377
+   ],
+   "headingDeg": 299,
+   "hours": [
+    9,
+    18
+   ],
+   "chance": 0.7
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "sit",
+   "at": [
+    41.011769,
+    28.979126
+   ],
+   "headingDeg": 285,
+   "hours": [
+    9,
+    20
+   ]
+  },
+  {
+   "archetype": "local-man",
+   "activity": "sit",
+   "at": [
+    41.012453,
+    28.979552
+   ],
+   "headingDeg": 285,
+   "hours": [
+    8,
+    21
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "sit",
+   "at": [
+    41.013319,
+    28.980223
+   ],
+   "headingDeg": 285,
+   "hours": [
+    12,
+    21
+   ]
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "pet",
+   "at": [
+    41.011342,
+    28.981132
+   ],
+   "headingDeg": 119,
+   "hours": [
+    10,
+    18
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "idle",
+   "at": [
+    41.011465,
+    28.981087
+   ],
+   "headingDeg": 119,
+   "hours": [
+    9,
+    18
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "selfie",
+   "at": [
+    41.011471,
+    28.981119
+   ],
+   "headingDeg": 299,
+   "hours": [
+    9,
+    17
+   ]
+  },
+  {
+   "archetype": "local-man",
+   "activity": "fish",
+   "at": [
+    41.0069,
+    28.986321
+   ],
+   "headingDeg": 100,
+   "hours": [
+    5,
+    21
+   ]
+  },
+  {
+   "archetype": "local-man",
+   "activity": "fish",
+   "at": [
+    41.006975,
+    28.986336
+   ],
+   "headingDeg": 100,
+   "hours": [
+    5,
+    21
+   ],
+   "chance": 0.7
+  },
+  {
+   "archetype": "local-man",
+   "activity": "phone",
+   "at": [
+    41.012688,
+    28.979684
+   ],
+   "headingDeg": 20,
+   "hours": [
+    8,
+    22
+   ]
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.00826,
+    28.981509
+   ],
+   "headingDeg": 313,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.008281,
+    28.981584
+   ],
+   "headingDeg": 313,
+   "chance": 0.5
+  },
+  {
+   "vehicle": "mikro-ev",
+   "at": [
+    41.011205,
+    28.982694
+   ],
+   "headingDeg": 207,
+   "chance": 0.5
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.0086,
+    28.981282
+   ],
+   "y": 0.9,
+   "hint": {
+    "tr": "Dış kapının nişinde. Nöbetçi görmedi, sen gördün.",
+    "en": "In a niche of the outer gate. The guard missed it, you did not."
+   }
+  },
+  {
+   "at": [
+    41.014053,
+    28.984313
+   ],
+   "y": 1.1,
+   "hint": {
+    "tr": "Yaldızlı kameriyede. İftarı bekleme, hemen al.",
+    "en": "Under the gilded bower. No need to wait for sunset."
+   }
+  },
+  {
+   "at": [
+    41.014672,
+    28.985668
+   ],
+   "y": 0.6,
+   "hint": {
+    "tr": "Gotlardan kalma sütunun dibinde. On yedi asırdır kimse eğilip bakmadı.",
+    "en": "At the foot of the Goths' column. Nobody has bent down to look for seventeen centuries."
+   }
+  },
+  {
+   "at": [
+    41.011488,
+    28.984119
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Mutfak revağında, sütunların arkasında. Bacalara bakarken ayağının dibini unutma.",
+    "en": "Behind the columns of the kitchen porch. Do not only stare at the chimneys."
+   }
+  },
+  {
+   "at": [
+    41.0063,
+    28.985405
+   ],
+   "y": 0.8,
+   "hint": {
+    "tr": "Fenerin dibi karanlık olur derler; bir de sen bak.",
+    "en": "They say it is darkest under the lighthouse. See for yourself."
+   }
+  }
+ ],
+ "buildings": {
+  "w32396154": {
+   "height": 8.5,
+   "floors": 2,
+   "facade": "ottoman",
+   "roof": "hipped",
+   "color": "#e2d3b6"
+  },
+  "w335402655": {
+   "height": 9,
+   "floors": 2,
+   "facade": "ottoman",
+   "roof": "hipped",
+   "color": "#d9c6a2"
+  },
+  "w103339340": {
+   "height": 12,
+   "floors": 2,
+   "facade": "civic",
+   "roof": "hipped",
+   "color": "#e4d6b8"
+  },
+  "w191361533": {
+   "height": 14,
+   "floors": 3,
+   "facade": "civic",
+   "roof": "hipped",
+   "color": "#d8bd95"
+  },
+  "w103907803": {
+   "height": 12,
+   "floors": 3,
+   "facade": "civic",
+   "color": "#dcc9a4"
+  },
+  "w194486642": {
+   "height": 7,
+   "floors": 1,
+   "facade": "ottoman",
+   "roof": "hipped",
+   "color": "#eadfca"
+  },
+  "w32396236": {
+   "height": 8,
+   "facade": "mosque",
+   "color": "#c79f86"
+  },
+  "w112174319": {
+   "height": 14,
+   "floors": 2,
+   "facade": "ottoman",
+   "roof": "hipped",
+   "color": "#d8c8a8"
+  },
+  "r19925610": {
+   "height": 15,
+   "floors": 3,
+   "facade": "civic",
+   "color": "#e3d3b3"
+  },
+  "w335402670": {
+   "height": 8,
+   "floors": 1,
+   "facade": "ottoman",
+   "roof": "hipped",
+   "color": "#d9c9aa"
+  },
+  "w1396051571": {
+   "height": 5
+  },
+  "w103907788": {
+   "height": 6,
+   "floors": 1,
+   "facade": "ottoman",
+   "color": "#d9c9aa"
+  }
+ },
+ "clear": [
+  {
+   "polygon": [
+    [
+     41.008532,
+     28.981717
+    ],
+    [
+     41.008767,
+     28.981388
+    ],
+    [
+     41.008662,
+     28.981257
+    ],
+    [
+     41.008427,
+     28.981586
+    ]
+   ],
+   "what": [
+    "props"
+   ]
+  },
+  {
+   "polygon": [
+    [
+     41.010755,
+     28.978733
+    ],
+    [
+     41.010821,
+     28.978648
+    ],
+    [
+     41.010721,
+     28.978511
+    ],
+    [
+     41.010655,
+     28.978596
+    ]
+   ],
+   "what": [
+    "props"
+   ]
+  }
+ ]
+}

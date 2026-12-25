@@ -98,5 +98,5 @@ export function lantern(b: B, drop: number): void {
     c.lathe([[0.03, 0], [0.1, 0.05], [0.12, 0.09]], { segments: 8, flat: true }).lathe([[0.12, 0.3], [0.1, 0.34], [0.03, 0.42]], { segments: 8, flat: true }).ring(8, 0.115, (k) => k.box(0.012, 0.22, 0.012, { y: 0.085 })).mat('led-white', '#ffc67a').cylinder(0.085, 0.2, { y: 0.095, segments: 8, flat: true });
     c.ring(8, 0.112, (k) => k.mat('brass').box(0.07, 0.01, 0.006, { y: 0.16 }).box(0.07, 0.01, 0.006, { y: 0.23 }));
   });
-  b.light([0, -drop - 0.62, 0], { color: '#ffbd74', intensity: 3.6, range: 5.5, when: 'always' });
+  b.light([0, -drop - 0.62, 0], { color: '#ffbd74', intensity: 5, range: 5.5, when: 'always' });
 }

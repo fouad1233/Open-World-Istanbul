@@ -1,0 +1,16 @@
+{
+  "id": "tour-bus",
+  "make": "Kanat",
+  "model": "Seyran Açık",
+  "kind": "car",
+  "class": "bus",
+  "description": {
+    "tr": "Üstü açık kırmızı çift katlı. Sultanahmet'ten kalkar, köprüde şapkanı tutmazsan Boğaz'a bırakırsın.",
+    "en": "Red open-top double-decker. Leaves from Sultanahmet; hold on to your hat on the bridge or the Bosphorus keeps it."
+  },
+  "price": 11200000,
+  "traffic": 0.05,
+  "colors": ["#c0121f"],
+  "dimensions": { "length": 10.6, "width": 2.5, "height": 3.75 },
+  "tags": ["bus", "tour", "double-decker", "open-top", "public-transport"]
+}

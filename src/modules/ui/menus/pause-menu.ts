@@ -46,7 +46,8 @@ export function pauseHead(ctx: GameContext): HTMLElement {
   const player = services.tryGet('player'), environment = services.tryGet('environment');
   const district = player && services.tryGet('world')?.districtAt(player.position.x, player.position.z);
   const head = el('header', 'menu-head', say(ui, 'h1', 'menu-place ui-name', district?.name ?? { tr: 'Mola', en: 'Paused' }));
-  const time = environment ? ` · ${clock(environment.timeOfDay)}` : '';
-  head.append(say(ui, 'p', 'menu-claim', { tr: `Mola${time}`, en: `Paused${time}` }));
+  const time = environment ? clock(environment.timeOfDay) : '';
+  if (district) head.append(say(ui, 'p', 'menu-claim', { tr: ['Mola', time].filter(Boolean).join(' · '), en: ['Paused', time].filter(Boolean).join(' · ') }));
+  else if (time) head.append(say(ui, 'p', 'menu-claim', { tr: time, en: time }));
   return head;
 }

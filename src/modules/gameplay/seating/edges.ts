@@ -6,6 +6,8 @@ export const EDGE_KINDS = ['quay', 'steps', 'wall', 'rail'] as const;
 /** Numbers per seat: x, y, z (tile-local, y absolute), yaw, index in `EDGE_KINDS`. */
 export const EDGE_STRIDE = 5;
 
+/** Metres from the last dry square metre back to the seat, and how high above the sea a quay is at least. */
+const QUAY_INSET = 0.5, QUAY_LOWEST = 0.3;
 const QUAY_SPACING = 3, STEP_SPACING = 4, WALL_SPACING = 2.6, RAIL_SPACING = 4;
 /** Metres: high enough to sit on, low enough to get up. */
 const WALL_LOW = 0.32, WALL_HIGH = 0.85, RAIL_LOW = 0.8, RAIL_HIGH = 1.3;
@@ -35,7 +37,12 @@ export function edgeSeats(tile: Pick<TileData, 'ground' | 'heights' | 'barriers'
           // The middle of the water around gives a smooth direction on slanting quays too.
           let dx = 0, dz = 0;
           for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) if (wet[ground[(j + b) * N + i + a]!]) (dx += a), (dz += b);
-          if (Math.hypot(dx, dz) > 6) push(i + 0.5, y(i + 0.5, j + 0.5), j + 0.5, Math.atan2(-dx, -dz), 0);
+          const l = Math.hypot(dx, dz);
+          if (l <= 6) continue;
+          // The ground of the map slopes into the water over the last metres: the level of the quay is found further back.
+          const x = i + 0.5 - (dx / l) * QUAY_INSET, z = j + 0.5 - (dz / l) * QUAY_INSET;
+          const level = Math.max(y(x, z), y(x - (dx / l) * 1.5, z - (dz / l) * 1.5));
+          if (level > QUAY_LOWEST) push(x, level, z, Math.atan2(-dx, -dz), 0);
         }
       }
       if (g === steps && i % STEP_SPACING === 1 && j % STEP_SPACING === 2) {

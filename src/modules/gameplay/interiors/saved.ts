@@ -1,4 +1,5 @@
-import type { CharacterLook, Vec3 } from '@contracts';
+import type { CharacterLook, EnvironmentService, Vec3 } from '@contracts';
+import '@contracts/ext/environment.ts';
 import { readLook } from './panels/outfits.ts';
 
 export interface Exit {
@@ -12,7 +13,7 @@ export interface Saved {
   rooms: Record<string, Record<string, unknown>>;
   /** Bought for good. */
   owned: string[];
-  /** Room id -> last game day that is paid. */
+  /** Room id -> last `calendarDay` that is paid. */
   paid: Record<string, number>;
   look: CharacterLook | null;
   /** Seconds played in all sessions; ovens run on it. */
@@ -39,4 +40,10 @@ export function readSaved(data: unknown): Saved {
     clock: typeof data.clock === 'number' && data.clock > 0 ? data.clock : 0,
     inside: isRecord(inside) && typeof inside.id === 'string' && isExit(inside.exit) ? { id: inside.id, seed: Number(inside.seed) || 1, exit: inside.exit } : null,
   };
+}
+
+/** Days since 1970 on the calendar of the game. `environment.day` starts again at 0 with every loaded game. */
+export function calendarDay(environment: Pick<EnvironmentService, 'day' | 'date'> | undefined): number {
+  const d = environment?.date;
+  return d ? Math.floor(Date.UTC(d.year, d.month - 1, d.day) / 86400000) : (environment?.day ?? 0);
 }

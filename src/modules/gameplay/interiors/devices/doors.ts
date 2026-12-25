@@ -18,7 +18,7 @@ export function attachBalconyDoor(site: Site): Device {
     block = physics?.addStatic([{ shape: 'box', center: [0, 0, 0], halfExtents: [0.3, 1.15, 0.04] }], { position: [x, y, z], yaw: site.yaw + room.frame.yaw });
   };
   close();
-  site.offer('leaf', [-0.3, 1, 0], () => (leaf.isOpen ? { tr: 'Balkon kapısını kapat', en: 'Close the balcony door' } : { tr: 'Balkona çık', en: 'Open the balcony door' }), () => {
+  site.offer('leaf', [-0.3, 1, 0], () => (leaf.isOpen ? { tr: 'Balkon kapısını kapat', en: 'Close the balcony door' } : { tr: 'Balkon kapısını aç', en: 'Open the balcony door' }), () => {
     leaf.set(!leaf.isOpen);
     site.play(leaf.isOpen ? 'home.door-open' : 'home.door-close', 0.7);
     // The street comes in with the air.

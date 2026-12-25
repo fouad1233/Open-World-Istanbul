@@ -59,8 +59,9 @@ export function nearMaterial(pool: TilePool, noise: Texture, table: Texture): Me
   const n = noises(noise, p.world.xz as V2), base = relief(pool, p), distance = distanceTo(p.world);
   const tint = texture(pool.tints, p.local.div(TILE_SIZE)).depth(p.slot) as unknown as V4;
 
-  // Where something grows, the border wanders; between pavements it stays straight.
-  const wander = vec2(n.tuft.x.sub(0.5).mul(1.1).add(n.patch.x.sub(0.5).mul(1.6)), n.tuft.z.sub(0.5).mul(1.1).add(n.patch.y.sub(0.5).mul(1.6))).mul(smoothstep(0.05, 0.6, tint.a)) as V2;
+  // Between two kinds of growth the border wanders; along pavement the 2 m picture is half paved, and only the blades reach over.
+  const free = smoothstep(0.68, 0.9, tint.a).mul(0.85).add(smoothstep(0.02, 0.3, tint.a).mul(0.15)) as F;
+  const wander = vec2(n.tuft.x.sub(0.5).mul(1.1).add(n.patch.x.sub(0.5).mul(1.6)), n.tuft.z.sub(0.5).mul(1.1).add(n.patch.y.sub(0.5).mul(1.6))).mul(free) as V2;
   const cells = fourCells((c) => (textureLoad(pool.classes, c).depth(p.near) as unknown as V4).x as F, p.local.add(wander).sub(0.5) as V2, vec2(TILE_SIZE) as V2);
   const two = twoClasses(cells.ids, cells.weights);
   const a0 = look(table, two.a, 0), b0 = look(table, two.b, 0), a1 = look(table, two.a, 1), b1 = look(table, two.b, 1), a2 = look(table, two.a, 2), b2 = look(table, two.b, 2);

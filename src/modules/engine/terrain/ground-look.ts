@@ -28,10 +28,10 @@ const srgb = (hex: string): Rgb => {
 const mix = (a: Rgb, b: Rgb, t: number): Rgb => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
 const NATURAL: Partial<Record<GroundId, number>> = {
-  grass: 0.9, park: 0.9, garden: 1, forest: 1, scrub: 1, cemetery: 1, farmland: 0.8, sand: 1, rock: 1, dirt: 1, track: 0.8, 'pitch-grass': 0.1, water: 1, sea: 1, yard: 0.35, rail: 0.4,
+  grass: 0.9, park: 0.9, garden: 1, forest: 1, scrub: 1, cemetery: 1, farmland: 0.8, sand: 1, rock: 1, dirt: 1, track: 0.8, 'pitch-grass': 0.1, water: 1, sea: 1, rail: 0.4,
 };
 const PATCHES: Partial<Record<GroundId, number>> = {
-  grass: 0.7, park: 0.55, garden: 0.9, forest: 0.9, scrub: 1, cemetery: 0.8, farmland: 0.9, dirt: 0.8, track: 0.6, 'pitch-grass': 0.2, yard: 0.6, building: 0.6, sand: 0.3, rock: 0.5, rail: 0.4, industrial: 0.6, sea: 0.4, water: 0.4,
+  grass: 0.7, park: 0.55, garden: 0.9, forest: 0.9, scrub: 1, cemetery: 0.8, farmland: 0.9, dirt: 0.8, track: 0.6, 'pitch-grass': 0.2, yard: 0.45, building: 0.6, sand: 0.3, rock: 0.5, rail: 0.4, industrial: 0.6, sea: 0.4, water: 0.4,
 };
 const GREEN: ReadonlySet<GroundId> = new Set<GroundId>(['grass', 'park', 'garden', 'forest', 'scrub', 'cemetery', 'farmland', 'pitch-grass']);
 /** What lies under water when the water module draws the surface. */

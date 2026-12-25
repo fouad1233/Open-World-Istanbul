@@ -52,7 +52,8 @@ export function createModel(source: ModelData | ModelAsset): ModelInstance {
   const { data } = asset;
   const root = new Group();
   const nodes = new Map<string, Object3D>([['root', root]]);
-  const paint: PaintPair = [new Color('#b02020'), new Color('#202020')];
+  // White until somebody calls `setPaint`: a door or a kiosk of a landmark keeps the colour its author gave it.
+  const paint: PaintPair = [new Color('#ffffff'), new Color('#202020')];
 
   const fill = (target: Object3D, node: ModelNode, matrices?: Float32Array): void => {
     for (const [cls, mesh] of Object.entries(node.meshes) as Array<[RenderClass, MeshData]>) {

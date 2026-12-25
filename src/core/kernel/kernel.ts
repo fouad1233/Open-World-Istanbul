@@ -127,7 +127,7 @@ export class Kernel {
       if (s.reason !== 'disabled') this.#log.warn(`module "${s.id}" skipped: ${s.reason}`);
     }
 
-    // Code of all modules downloads in parallel; initialisation is sequential and ordered.
+    // Code of all modules downloads in parallel.
     const byId = new Map(this.#sources.map((s) => [s.manifest.id, s]));
     const loading = new Map(order.map((m) => {
       const t = performance.now();
@@ -135,21 +135,16 @@ export class Kernel {
       return [m.id, p] as const;
     }));
 
-    let step = 0;
-    for (const manifest of order) {
-      this.events.emit('kernel:progress', { label: manifest.title, ratio: step++ / (order.length * 2) });
+    let done = 0;
+    const progress = (m: ModuleManifest): void => this.events.emit('kernel:progress', { label: m.title, ratio: done++ / (order.length * 2) });
+    await this.#eachReady(order, async (manifest) => {
+      progress(manifest);
       const report = blankReport(manifest.id, 'running');
       this.reports.set(manifest.id, report);
       const missing = (manifest.requires ?? []).filter((s) => !this.services.has(s as never));
-      if (missing.length) {
-        this.#fail(report, 'requires', new Error(`service not available: ${missing.join(', ')}`));
-        continue;
-      }
+      if (missing.length) return this.#fail(report, 'requires', new Error(`service not available: ${missing.join(', ')}`));
       const loaded = await loading.get(manifest.id)!;
-      if ('error' in loaded) {
-        this.#fail(report, 'load', loaded.error);
-        continue;
-      }
+      if ('error' in loaded) return this.#fail(report, 'load', loaded.error);
       report.loadMs = loaded.ms;
       const module = loaded.mod.default;
       const t = performance.now();
@@ -160,20 +155,39 @@ export class Kernel {
       } catch (error) {
         this.#fail(report, 'init', error);
       }
-    }
+    });
+    // The hooks of a frame run in the planned order, whoever was ready first.
+    this.#running.sort((a, b) => order.indexOf(a.manifest) - order.indexOf(b.manifest));
 
-    for (const r of [...this.#running]) {
-      this.events.emit('kernel:progress', { label: r.manifest.title, ratio: step++ / (order.length * 2) });
-      const t = performance.now();
+    const running = new Map(this.#running.map((r) => [r.manifest, r]));
+    await this.#eachReady([...running.keys()], async (manifest) => {
+      progress(manifest);
+      const r = running.get(manifest)!, t = performance.now();
       try {
         await r.module.start?.(this.context);
         r.report.startMs = performance.now() - t;
       } catch (error) {
         this.#stop(r, 'start', error);
       }
-    }
+    });
     this.events.emit('kernel:progress', { label: { tr: 'Hazır', en: 'Ready' }, ratio: 1 });
     this.events.emit('kernel:ready', { modules: this.moduleIds });
+  }
+
+  /**
+   * Works through modules in the planned order. A module waits only for the providers of the services it names in its manifest;
+   * while one waits for a file or a worker, the others go on.
+   */
+  async #eachReady(order: readonly ModuleManifest[], work: (m: ModuleManifest) => Promise<void>): Promise<void> {
+    const providers = new Map<string, Promise<void>>(), all: Promise<void>[] = [];
+    for (const m of order) {
+      // Providers that come later in the plan belong to a circle of optional services: nobody waits for them.
+      const before = [...(m.requires ?? []), ...(m.optional ?? [])].map((s) => providers.get(s));
+      const done = Promise.all(before).then(() => work(m));
+      for (const s of m.provides ?? []) if (!providers.has(s)) providers.set(s, done);
+      all.push(done);
+    }
+    await Promise.all(all);
   }
 
   /** Advances one frame. Tests and tools call it directly for deterministic runs. */

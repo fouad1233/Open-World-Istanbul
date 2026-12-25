@@ -13,3 +13,8 @@ export function spotsOf(anchors: readonly ModelAnchor[], landmark: string, toWor
     return kind ? [{ ...kind, position: toWorld(a.position), yaw: yaw + a.yaw, tags: ['landmark', landmark] satisfies readonly (SpotKind | string)[] }] : [];
   });
 }
+
+/** Seats that nobody drew: the steps of wide stairs, see `floor/seats.ts`. */
+export function stepsOf(seats: Float32Array, landmark: string): WorldSpot[] {
+  return Array.from({ length: seats.length / 4 }, (_, i) => ({ kind: 'seat', pose: 'sit', position: [seats[i * 4]!, seats[i * 4 + 1]!, seats[i * 4 + 2]!], yaw: seats[i * 4 + 3]!, tags: ['landmark', landmark, 'steps'] }));
+}

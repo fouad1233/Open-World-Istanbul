@@ -1,0 +1,26 @@
+{
+  "id": "passenger-motor",
+  "make": "Haliç Tersanesi",
+  "model": "Dolmuş Motoru",
+  "kind": "boat",
+  "class": "ferry",
+  "description": {
+    "tr": "Üsküdar - Beşiktaş arasının ahşap motoru. Dolunca kalkar, kalkınca sallanır, yedi dakikada karşıdasın.",
+    "en": "The little wooden motor between Üsküdar and Beşiktaş: leaves when full, rolls all the way, seven minutes to the other shore."
+  },
+  "price": 5200000,
+  "traffic": 0.55,
+  "colors": [
+    "#f1ede0"
+  ],
+  "dimensions": {
+    "length": 17.4,
+    "width": 5.0,
+    "height": 5.4
+  },
+  "tags": [
+    "wooden",
+    "passengers",
+    "bosphorus"
+  ]
+}

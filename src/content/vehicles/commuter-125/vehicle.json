@@ -1,0 +1,16 @@
+{
+  "id": "commuter-125",
+  "make": "Mondo",
+  "model": "125",
+  "kind": "bike",
+  "class": "motorcycle",
+  "description": {
+    "tr": "Her mahallenin emektarı. Damacanayı da taşır, tüpü de, ekmek kasasını da. Bir kere bile şikâyet etmedi.",
+    "en": "The workhorse of every neighbourhood: water jugs, gas cylinders, bread crates. It has not complained once."
+  },
+  "price": 78000,
+  "traffic": 0.45,
+  "colors": ["#a8161c", "#17181b", "#1d4f9e", "#c9ccd0"],
+  "dimensions": { "length": 1.98, "width": 0.73, "height": 1.28 },
+  "tags": ["delivery", "city"]
+}

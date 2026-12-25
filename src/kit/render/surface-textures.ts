@@ -2,6 +2,7 @@ import { DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrappin
 import { float, texture, vec2, vec3 } from 'three/tsl';
 import { MASK_TEXTURES, TEXTURE_IDS, type TextureId } from '../materials/table.ts';
 import type { SurfaceReply, SurfaceRequest } from './surface-worker.ts';
+import { uploadOnce } from './upload-once.ts';
 
 /**
  * The two shared texture arrays, one layer per entry of `TEXTURE_IDS`:
@@ -86,7 +87,7 @@ async function load(color: DataArrayTexture, detail: DataArrayTexture): Promise<
 function replace(t: DataArrayTexture, data: Uint8Array<ArrayBuffer>): void {
   t.dispose();
   t.image = { data, width: size, height: size, depth: TEXTURE_IDS.length };
-  t.needsUpdate = true;
+  uploadOnce(t).needsUpdate = true;
 }
 
 export interface SurfaceSample {

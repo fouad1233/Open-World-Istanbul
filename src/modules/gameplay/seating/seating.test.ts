@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { EDGE_KINDS, EDGE_STRIDE, edgeSeats } from './edges.ts';
 import { chooseExit, findRim } from './exits.ts';
 import { seatMenu } from './menu.ts';
-import { inSeatFrame, offerOf, reachable, tableOf } from './offers.ts';
+import { inSeatFrame, offerOf, offerPriority, reachable, tableOf } from './offers.ts';
 import { Approach, SEAT_HEIGHT, type BodyPlace } from './path.ts';
 import { naps } from './sleep.ts';
 
@@ -20,6 +20,8 @@ describe('offers', () => {
     expect(tableOf(seat({ tags: ['chair', 'cafe', 'cinaralti'] }))).toBe('cinaralti');
     expect(tableOf(seat({ tags: ['stool', 'tea-house'] }))).toBe('tea-house');
     expect(tableOf(seat({ pose: 'sit-tea' }))).toBe('cafe');
+    // Right at the table the chair is meant, from further away the door of the café; a bench never comes before a door.
+    expect([offerPriority(seat({ tags: ['chair', 'cafe'] }), 0.9), offerPriority(seat({ tags: ['chair', 'cafe'] }), 1.3), offerPriority(seat({ tags: ['bench'] }), 0.5)]).toEqual([0, -1, -1]);
     expect(tableOf(seat({ tags: ['interior', 'tea-house'] }))).toBe('tea-house');
     expect(tableOf(seat({ tags: ['interior', 'home-balat'] }))).toBeNull();
   });
@@ -98,6 +100,9 @@ describe('exits', () => {
     expect(rim.z).toBeGreaterThan(-0.7);
     expect(rim.z).toBeLessThan(-0.45);
     expect(findRim(at(0, 0), () => 0)).toBeNull();
+    // A bank that slopes into the water: sit where the slope begins, not with the legs in the sea.
+    const bank = findRim(at(0, 0, 0, 1.2), (_, z) => Math.min(1.2, 1.2 + (z + 0.2) * 1.2), 1.6)!;
+    expect(bank.y).toBeGreaterThan(0.9);
   });
 });
 
@@ -141,7 +146,7 @@ it('reads quays, stairs and low walls from the map', () => {
     count[kind]!++;
     // Everybody looks south here: to the sea and down the stairs.
     if (kind < 2) expect(Math.cos(yaw)).toBeCloseTo(-1, 1);
-    if (kind === 0) expect(z).toBeCloseTo(399.5);
+    if (kind === 0) expect(z).toBeCloseTo(399);
     if (kind === 2) expect([y, z]).toEqual([expect.closeTo(1.7), 300]);
     expect(x).toBeGreaterThan(2);
   }

@@ -4,7 +4,7 @@
  */
 import type { ClearZone, DistrictManifest, FarData, LatLon, LocalClear, LocalPatch, TerrainPatch, TileKey, TileSource } from '@contracts';
 import { parseTileKey, type GeoFrame } from '@core';
-import { osmKey, TILE_SIZE } from '@kit/world/index.ts';
+import { TILE_SIZE, circleOf, osmKey } from '@kit/world/index.ts';
 import type { DistrictMap } from './district-map.ts';
 import type { FarGrid } from './far-grid.ts';
 
@@ -31,6 +31,8 @@ export type AverageFn = (tiles: readonly TileKey[], shape: Shape) => Promise<num
 export class Zones {
   /** Map ids in manifests that no tile contains; shown to content authors. */
   readonly unknown: string[] = [];
+  /** Entries that could not be read and are left out. */
+  readonly broken: string[] = [];
   readonly #patches: Patch[] = [];
   readonly #clears: Clear[] = [];
   readonly #overrides = new Map<TileKey, Record<string, TileSource['overrides'][string]>>();
@@ -51,12 +53,20 @@ export class Zones {
     this.#boxes = new Map(far.buildings.tiles.map((key, i) => [key, i]));
     const manifests = [...districts.all.values()];
     const where = this.#locate(manifests);
+    // A mistake in one entry costs this entry, never the city.
+    const careful = (owner: string, add: () => void): void => {
+      try {
+        add();
+      } catch (error) {
+        this.broken.push(`${owner}: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    };
     for (const d of manifests) {
-      for (const p of d.terrain ?? []) this.#patches.push(this.#patch(p));
-      for (const c of d.clear ?? []) this.#clears.push(this.#clear(d.id, c, d.center, where));
+      for (const p of d.terrain ?? []) careful(`${d.id}: terrain`, () => this.#patches.push(this.#patch(p)));
+      for (const c of d.clear ?? []) careful(`${d.id}: clear`, () => this.#clears.push(this.#clear(d.id, c, d.center, where)));
       for (const l of d.landmarks) {
-        for (const p of l.terrain ?? []) this.#patches.push(this.#patch(p));
-        if (l.clear) this.#clears.push(this.#clear(`${d.id}/${l.id}`, l.clear, l.at, where));
+        for (const p of l.terrain ?? []) careful(`${d.id}/${l.id}: terrain`, () => this.#patches.push(this.#patch(p)));
+        if (l.clear) careful(`${d.id}/${l.id}: clear`, () => this.#clears.push(this.#clear(`${d.id}/${l.id}`, l.clear!, l.at, where)));
       }
       for (const [id, change] of Object.entries(d.buildings ?? {})) {
         const tiles = where.get(id);
@@ -143,7 +153,7 @@ export class Zones {
   }
 
   #clear(owner: string, c: ClearZone, anchor: LatLon, where: ReadonlyMap<string, ReadonlySet<TileKey>>): Clear {
-    const area = c.polygon ? this.#shape({ polygon: c.polygon }) : c.circle ? this.#shape({ circle: c.circle.at, radius: c.circle.radius }) : null;
+    const area = c.polygon ? this.#shape({ polygon: c.polygon }) : c.circle ? this.#shape(circleOf(c)) : null;
     const tiles = new Set<TileKey>();
     for (const id of c.osm ?? []) {
       const found = where.get(id);

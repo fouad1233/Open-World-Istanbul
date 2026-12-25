@@ -1,0 +1,669 @@
+{
+ "id": "tophane-kabatas",
+ "name": {
+  "tr": "Tophane, Fındıklı, Kabataş",
+  "en": "Tophane, Fındıklı, Kabataş"
+ },
+ "municipality": "Beyoğlu",
+ "side": "europe",
+ "neighbourhoods": [
+  "Beyoğlu/Kılıçali Paşa Mahallesi",
+  "Beyoğlu/Ömer Avni Mahallesi"
+ ],
+ "center": [
+  41.029,
+  28.987
+ ],
+ "about": {
+  "tr": "Top dökümhanesinin kubbeleri, iki cami arasında nargile kokusu, rıhtımda akademinin öğrencileri. Adalar vapuruna yetişen Kabataş'a koşar.",
+  "en": "Foundry domes, water-pipe smoke between two mosques, art students on the quay and island ferries from Kabataş."
+ },
+ "style": {
+  "facades": {
+   "levantine": 4,
+   "apartment": 4,
+   "rowhouse": 1.5,
+   "office": 1
+  },
+  "palette": [
+   "#d9c7a3",
+   "#c99a7c",
+   "#b7bdb4",
+   "#e6ddcc",
+   "#a9745c",
+   "#cfc3ac",
+   "#8e9aa0"
+  ],
+  "roofs": {
+   "flat": 6,
+   "hipped": 3
+  },
+  "floors": {
+   "min": 3,
+   "max": 7,
+   "typical": 5
+  },
+  "shopfronts": 0.65,
+  "streets": "mixed",
+  "wear": 0.55,
+  "greenery": 0.22
+ },
+ "life": {
+  "pedestrians": 1.5,
+  "traffic": 1.5,
+  "parkedCars": 0.5,
+  "people": {
+   "student": 4,
+   "tourist": 2,
+   "local-man": 2,
+   "local-woman": 1,
+   "office-worker": 1,
+   "waiter": 0.5,
+   "fisherman": 0.6
+  },
+  "vehicles": {
+   "taxi": 3,
+   "city-bus": 2,
+   "scooter-courier": 1
+  },
+  "animals": {
+   "cats": 28,
+   "dogs": 4,
+   "gulls": 30,
+   "pigeons": 18
+  }
+ },
+ "landmarks": [
+  {
+   "id": "kilic-ali-pasa-camii",
+   "name": {
+    "tr": "Kılıç Ali Paşa Camii",
+    "en": "Kılıç Ali Pasha Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/kilic-ali-pasa-camii",
+   "at": [
+    41.026387,
+    28.981003
+   ],
+   "headingDeg": 310.8,
+   "height": 38.8,
+   "radius": 35,
+   "about": {
+    "tr": "Kaptan-ı Derya Kılıç Ali Paşa için Mimar Sinan'ın yaptığı küçük Ayasofya. Deniz eskiden kapısına kadar gelirmiş.",
+    "en": "Sinan's small Hagia Sophia for an admiral; the sea once reached its door."
+   },
+   "clear": {
+    "osm": [
+     "w165574748"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.026416,
+       28.980958
+      ],
+      "radius": 25
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ]
+  },
+  {
+   "id": "kilic-ali-pasa-hamami",
+   "name": {
+    "tr": "Kılıç Ali Paşa Hamamı",
+    "en": "Kılıç Ali Pasha Bath"
+   },
+   "kind": "other",
+   "file": "landmarks/kilic-ali-pasa-hamami",
+   "at": [
+    41.026204,
+    28.980578
+   ],
+   "headingDeg": 311.3,
+   "height": 14.9,
+   "radius": 17,
+   "about": {
+    "tr": "Caminin yanındaki hamam dört yüz yılı aşkın süredir sıcak. Büyük kubbesi Sinan hamamlarının en genişlerinden.",
+    "en": "The bath beside the mosque has been hot for over four centuries."
+   },
+   "clear": {
+    "osm": [
+     "w165574783"
+    ]
+   }
+  },
+  {
+   "id": "tophane-i-amire",
+   "name": {
+    "tr": "Tophane-i Âmire",
+    "en": "Imperial Cannon Foundry"
+   },
+   "kind": "museum",
+   "file": "landmarks/tophane-i-amire",
+   "at": [
+    41.027554,
+    28.981025
+   ],
+   "headingDeg": 172.5,
+   "height": 21.9,
+   "radius": 54,
+   "about": {
+    "tr": "Osmanlı topları burada dökülürdü; kubbeli dökümhane bugün sergi salonu.",
+    "en": "Ottoman cannon were cast here; the domed foundry is an exhibition hall now."
+   },
+   "clear": {
+    "osm": [
+     "w970169413",
+     "w970169414",
+     "w498861884"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.027554,
+       28.981025
+      ],
+      "radius": 30
+     },
+     "y": "average",
+     "blend": 8
+    }
+   ]
+  },
+  {
+   "id": "tophane-cesmesi",
+   "name": {
+    "tr": "Tophane Çeşmesi",
+    "en": "Tophane Fountain"
+   },
+   "kind": "fountain",
+   "file": "landmarks/tophane-cesmesi",
+   "at": [
+    41.02675,
+    28.981268
+   ],
+   "headingDeg": 324.8,
+   "height": 10.4,
+   "radius": 9,
+   "about": {
+    "tr": "I. Mahmud'un 1732 tarihli mermer meydan çeşmesi; her karışı meyve tabakları ve çiçeklerle oyulu.",
+    "en": "Mahmud I's marble square fountain of 1732, carved with bowls of fruit and flowers."
+   },
+   "clear": {
+    "osm": [
+     "w1051483433"
+    ]
+   }
+  },
+  {
+   "id": "nusretiye-camii",
+   "name": {
+    "tr": "Nusretiye Camii",
+    "en": "Nusretiye Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/nusretiye-camii",
+   "at": [
+    41.02737,
+    28.983129
+   ],
+   "headingDeg": 333,
+   "height": 52.2,
+   "radius": 26,
+   "about": {
+    "tr": "II. Mahmud Yeniçeri Ocağı'nı kaldırınca adını \"zafer\" koydu. İncecik minareleri Tophane'nin imzasıdır.",
+    "en": "Named for victory by Mahmud II; its slender minarets sign the Tophane skyline."
+   },
+   "clear": {
+    "osm": [
+     "w498861882"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.027406,
+       28.983105
+      ],
+      "radius": 28
+     },
+     "y": "average",
+     "blend": 8
+    }
+   ]
+  },
+  {
+   "id": "tophane-saat-kulesi",
+   "name": {
+    "tr": "Tophane Saat Kulesi",
+    "en": "Tophane Clock Tower"
+   },
+   "kind": "tower",
+   "file": "landmarks/tophane-saat-kulesi",
+   "at": [
+    41.026709,
+    28.982883
+   ],
+   "headingDeg": 333,
+   "height": 15,
+   "radius": 5,
+   "about": {
+    "tr": "Nusretiye'nin yanındaki kule İstanbul'un en eski saat kulelerinden.",
+    "en": "One of the oldest clock towers of Istanbul."
+   },
+   "clear": {
+    "osm": [
+     "w1154598414"
+    ]
+   }
+  },
+  {
+   "id": "molla-celebi-camii",
+   "name": {
+    "tr": "Molla Çelebi Camii",
+    "en": "Molla Çelebi Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/molla-celebi-camii",
+   "at": [
+    41.032079,
+    28.990602
+   ],
+   "headingDeg": 318.8,
+   "height": 30.8,
+   "radius": 23,
+   "about": {
+    "tr": "Fındıklı kıyısında Sinan'ın zarif işlerinden biri; denizden geçen onu minaresinden tanır.",
+    "en": "One of Sinan's graceful small works on the Fındıklı shore."
+   },
+   "clear": {
+    "osm": [
+     "w498861881"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.0321,
+       28.990578
+      ],
+      "radius": 20
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ]
+  }
+ ],
+ "places": [
+  {
+   "id": "tophane-meydani",
+   "name": {
+    "tr": "Tophane Meydanı",
+    "en": "Tophane Square"
+   },
+   "type": "square",
+   "at": [
+    41.0269,
+    28.98145
+   ]
+  },
+  {
+   "id": "findikli-parki",
+   "name": {
+    "tr": "Fındıklı Parkı",
+    "en": "Fındıklı Park"
+   },
+   "type": "park",
+   "at": [
+    41.03182,
+    28.99076
+   ]
+  },
+  {
+   "id": "akademi-rihtimi",
+   "name": {
+    "tr": "Akademi Rıhtımı",
+    "en": "Academy Quay"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.02925,
+    28.98925
+   ]
+  },
+  {
+   "id": "kabatas-iskele",
+   "name": {
+    "tr": "Kabataş İskelesi",
+    "en": "Kabataş Pier"
+   },
+   "type": "pier",
+   "at": [
+    41.03545,
+    28.99405
+   ]
+  },
+  {
+   "id": "kabatas-funikuler",
+   "name": {
+    "tr": "Taksim Füniküleri",
+    "en": "Taksim Funicular"
+   },
+   "type": "station",
+   "at": [
+    41.03403,
+    28.99209
+   ]
+  },
+  {
+   "id": "findikli-manzara",
+   "name": {
+    "tr": "Fındıklı Sahili",
+    "en": "Fındıklı Shore"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.0315,
+    28.99092
+   ]
+  }
+ ],
+ "props": [
+  {
+   "prop": "tea-house-set",
+   "at": [
+    41.02688,
+    28.9817
+   ],
+   "headingDeg": 320,
+   "row": {
+    "count": 4,
+    "spacing": 3.2
+   }
+  },
+  {
+   "prop": "floor-cushion",
+   "at": [
+    41.0268,
+    28.98178
+   ],
+   "headingDeg": 320,
+   "row": {
+    "count": 4,
+    "spacing": 2
+   }
+  },
+  {
+   "prop": "low-stool",
+   "at": [
+    41.02694,
+    28.98164
+   ],
+   "headingDeg": 140,
+   "row": {
+    "count": 4,
+    "spacing": 1.6
+   }
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    41.027,
+    28.98135
+   ],
+   "headingDeg": 320
+  },
+  {
+   "prop": "bench-shore",
+   "at": [
+    41.03158,
+    28.99085
+   ],
+   "headingDeg": 130,
+   "row": {
+    "count": 4,
+    "spacing": 5
+   }
+  },
+  {
+   "prop": "bench-shore",
+   "at": [
+    41.0293,
+    28.9892
+   ],
+   "headingDeg": 130,
+   "row": {
+    "count": 3,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "lamp-promenade",
+   "at": [
+    41.0314,
+    28.99078
+   ],
+   "headingDeg": 130,
+   "row": {
+    "count": 5,
+    "spacing": 10
+   }
+  },
+  {
+   "prop": "tea-stool",
+   "at": [
+    41.03165,
+    28.9908
+   ],
+   "headingDeg": 130,
+   "row": {
+    "count": 5,
+    "spacing": 1.5
+   }
+  },
+  {
+   "prop": "chestnut-corn-cart",
+   "at": [
+    41.0353,
+    28.9937
+   ],
+   "headingDeg": 130
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.03186,
+    28.9906
+   ],
+   "headingDeg": 130,
+   "row": {
+    "count": 3,
+    "spacing": 4
+   }
+  }
+ ],
+ "people": [
+  {
+   "archetype": "student",
+   "activity": "sit",
+   "at": [
+    41.03157,
+    28.99086
+   ],
+   "headingDeg": 130,
+   "chance": 0.85
+  },
+  {
+   "archetype": "student",
+   "activity": "sit-tea",
+   "at": [
+    41.03163,
+    28.99083
+   ],
+   "headingDeg": 130,
+   "chance": 0.85
+  },
+  {
+   "archetype": "student",
+   "activity": "play-saz",
+   "at": [
+    41.02928,
+    28.98924
+   ],
+   "headingDeg": 130,
+   "chance": 0.7,
+   "hours": [
+    14,
+    23
+   ]
+  },
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    41.03135,
+    28.991
+   ],
+   "headingDeg": 130,
+   "chance": 0.8
+  },
+  {
+   "archetype": "local-man",
+   "activity": "sit-tea",
+   "at": [
+    41.0269,
+    28.98172
+   ],
+   "headingDeg": 140,
+   "chance": 0.85
+  },
+  {
+   "archetype": "local-man",
+   "activity": "talk",
+   "at": [
+    41.02686,
+    28.98176
+   ],
+   "headingDeg": 320,
+   "chance": 0.85
+  },
+  {
+   "archetype": "waiter",
+   "activity": "idle",
+   "at": [
+    41.02695,
+    28.98168
+   ],
+   "headingDeg": 180,
+   "chance": 0.85
+  },
+  {
+   "archetype": "tourist",
+   "activity": "phone",
+   "at": [
+    41.02682,
+    28.9814
+   ],
+   "headingDeg": 330,
+   "chance": 0.85
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.02702,
+    28.98137
+   ],
+   "headingDeg": 320,
+   "chance": 0.85
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.035,
+    28.9929
+   ],
+   "headingDeg": 50,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.03505,
+    28.993
+   ],
+   "headingDeg": 50,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "city-bus",
+   "at": [
+    41.0352,
+    28.9933
+   ],
+   "headingDeg": 50,
+   "chance": 0.7
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.02662,
+    28.98138
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Çeşmenin suyu akmaz olmuş ama arkası dolu.",
+    "en": "The fountain runs dry, but its back is full."
+   }
+  },
+  {
+   "at": [
+    41.0278,
+    28.981
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Gülle arama, boncuk ara: dökümhanenin dibinde.",
+    "en": "Do not look for cannonballs; look for a bead by the foundry."
+   }
+  },
+  {
+   "at": [
+    41.0317,
+    28.991
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Akademili olsan hemen görürdün: deniz tarafındaki bankların orada.",
+    "en": "An art student would spot it at once, near the benches by the sea."
+   }
+  }
+ ],
+ "buildings": {
+  "w843015019": {
+   "floors": 4,
+   "facade": "civic",
+   "roof": "flat",
+   "color": "#d9d3c4"
+  },
+  "w843015020": {
+   "floors": 4,
+   "facade": "civic",
+   "roof": "flat",
+   "color": "#d9d3c4"
+  }
+ }
+}

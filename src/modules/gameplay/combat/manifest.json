@@ -1,0 +1,12 @@
+{
+  "id": "combat",
+  "layer": "gameplay",
+  "title": { "tr": "Kavga ve silahlar", "en": "Combat" },
+  "summary": "Fists, blades, firearms, launchers and thrown things for the player and for computer fighters: ballistics, zones of people and vehicles, explosions, fire, burst tyres, weapon wheel, quarrels in back streets.",
+  "provides": ["combat"],
+  "requires": ["physics", "entities", "player"],
+  "optional": ["input", "camera", "vehicles", "npcs", "render", "models", "vfx", "lights", "audio", "world", "ui", "dialog", "save", "environment", "wanted", "roads", "inventory"],
+  "emits": ["combat:shot", "combat:hit", "combat:explosion", "ui:help", "ui:toast"],
+  "listens": ["vehicle:despawned", "player:mode"],
+  "order": 70
+}

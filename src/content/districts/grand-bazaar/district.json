@@ -1,0 +1,887 @@
+{
+ "id": "grand-bazaar",
+ "name": {
+  "tr": "Kapalıçarşı",
+  "en": "Grand Bazaar"
+ },
+ "municipality": "Fatih",
+ "side": "europe",
+ "neighbourhoods": [
+  "Fatih/Beyazıt Mahallesi",
+  "Fatih/Mercan Mahallesi"
+ ],
+ "center": [
+  41.0107,
+  28.9681
+ ],
+ "about": {
+  "tr": "Altmıştan fazla sokak, dört bine yakın dükkân, hepsi bir çatının altında. Kaybolmak serbest, çaysız çıkmak ayıp.",
+  "en": "More than sixty streets and nearly four thousand shops under one roof. Getting lost is allowed, leaving without tea is not."
+ },
+ "style": {
+  "facades": {
+   "ottoman": 3,
+   "levantine": 4,
+   "apartment": 3,
+   "rowhouse": 3
+  },
+  "palette": [
+   "#d8b27a",
+   "#c4875c",
+   "#e6d3a8",
+   "#b8684a",
+   "#d9cbb0",
+   "#a9987c"
+  ],
+  "roofs": {
+   "hipped": 4,
+   "flat": 4,
+   "gabled": 2
+  },
+  "floors": {
+   "min": 2,
+   "max": 5,
+   "typical": 3
+  },
+  "shopfronts": 0.95,
+  "streets": "cobble",
+  "wear": 0.55,
+  "greenery": 0.03
+ },
+ "life": {
+  "pedestrians": 2.6,
+  "traffic": 0.05,
+  "parkedCars": 0.03,
+  "people": {
+   "shopkeeper": 4,
+   "tourist": 4,
+   "local-woman": 3,
+   "local-man": 2,
+   "worker": 2,
+   "tea-seller": 1,
+   "carpet-dealer": 1
+  },
+  "vehicles": {
+   "triporter": 1
+  },
+  "animals": {
+   "cats": 18,
+   "dogs": 1,
+   "pigeons": 10,
+   "gulls": 6
+  }
+ },
+ "landmarks": [
+  {
+   "id": "kapalicarsi-nw",
+   "name": {
+    "tr": "Kapalıçarşı (kuzeybatı)",
+    "en": "Grand Bazaar (north-west)"
+   },
+   "kind": "other",
+   "file": "landmarks/kapalicarsi-nw",
+   "at": [
+    41.011285,
+    28.967146
+   ],
+   "headingDeg": 0,
+   "height": 17.1,
+   "radius": 119,
+   "about": {
+    "tr": "Yorgancılar, takkeciler, terlikçiler: çarşının bu köşesinde pazarlık hâlâ usulünce yapılır.",
+    "en": "Quilt, cap and slipper makers: in this corner haggling is still done properly."
+   },
+   "y": 48,
+   "floodlight": false
+  },
+  {
+   "id": "kapalicarsi-ne",
+   "name": {
+    "tr": "Kapalıçarşı (kuzeydoğu)",
+    "en": "Grand Bazaar (north-east)"
+   },
+   "kind": "other",
+   "file": "landmarks/kapalicarsi-ne",
+   "at": [
+    41.011285,
+    28.969054
+   ],
+   "headingDeg": 0,
+   "height": 13.4,
+   "radius": 121,
+   "about": {
+    "tr": "Mahmutpaşa tarafı: tezgâhtarın sesi kemerlerden geri döner.",
+    "en": "The Mahmutpaşa side: the shop boys' calls echo off the arches."
+   },
+   "y": 44,
+   "floodlight": false
+  },
+  {
+   "id": "kapalicarsi-sw",
+   "name": {
+    "tr": "Kapalıçarşı",
+    "en": "Grand Bazaar"
+   },
+   "kind": "other",
+   "file": "landmarks/kapalicarsi-sw",
+   "at": [
+    41.010115,
+    28.967146
+   ],
+   "headingDeg": 0,
+   "height": 16.2,
+   "radius": 121,
+   "about": {
+    "tr": "Beyazıt Kapısı'ndan girince Cevahir Bedesteni'ne kadar halı, lamba, antika. Kubbeler Fatih'in ilk taşları.",
+    "en": "From the Beyazıt Gate to the Cevahir Bedesten: carpets, lamps, antiques. The domes are Mehmed II's first stones."
+   },
+   "y": 50,
+   "floodlight": false
+  },
+  {
+   "id": "kapalicarsi-se",
+   "name": {
+    "tr": "Kapalıçarşı (güneydoğu)",
+    "en": "Grand Bazaar (south-east)"
+   },
+   "kind": "other",
+   "file": "landmarks/kapalicarsi-se",
+   "at": [
+    41.010115,
+    28.969054
+   ],
+   "headingDeg": 0,
+   "height": 16.7,
+   "radius": 117,
+   "about": {
+    "tr": "Kalpakçılarbaşı boyunca vitrinler sarı sarı parlar; altının fiyatı burada dakikada bir sorulur.",
+    "en": "The windows along Kalpakçılarbaşı glow yellow; the price of gold is asked here every minute."
+   },
+   "y": 48,
+   "floodlight": false
+  },
+  {
+   "id": "sahaflar",
+   "name": {
+    "tr": "Sahaflar Çarşısı",
+    "en": "Booksellers' Bazaar"
+   },
+   "kind": "other",
+   "file": "landmarks/sahaflar",
+   "at": [
+    41.010285,
+    28.966137
+   ],
+   "headingDeg": 351,
+   "height": 8.6,
+   "radius": 42,
+   "about": {
+    "tr": "Matbaadan önce de kitap buradaydı. Avludaki büst, ilk Türk matbaasını kuran İbrahim Müteferrika.",
+    "en": "Books were here before the printing press. The bust in the yard is İbrahim Müteferrika, who set up the first Turkish press."
+   },
+   "clear": {
+    "osm": [
+     "w329227859"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.009899,
+        28.966072
+       ],
+       [
+        41.009933,
+        28.966356
+       ],
+       [
+        41.010671,
+        28.966202
+       ],
+       [
+        41.010637,
+        28.965918
+       ]
+      ]
+     },
+     "y": "average",
+     "blend": 4
+    }
+   ]
+  },
+  {
+   "id": "buyuk-valide-han",
+   "name": {
+    "tr": "Büyük Valide Han",
+    "en": "Büyük Valide Han"
+   },
+   "kind": "other",
+   "file": "landmarks/buyuk-valide-han",
+   "at": [
+    41.013544,
+    28.968305
+   ],
+   "headingDeg": 178.5,
+   "height": 12.8,
+   "radius": 75,
+   "about": {
+    "tr": "Kösem Sultan yaptırdı. Damına çıkan, Haliç'i ve Galata'yı önüne serilmiş bulur.",
+    "en": "Built by Kösem Sultan. From its roof the Golden Horn and Galata lie at your feet."
+   },
+   "clear": {
+    "osm": [
+     "r7576848"
+    ],
+    "what": [
+     "buildings"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.013544,
+       28.968305
+      ],
+      "radius": 68
+     },
+     "y": "average",
+     "blend": 8
+    }
+   ]
+  },
+  {
+   "id": "kurkcu-han",
+   "name": {
+    "tr": "Kürkçü Han",
+    "en": "Kürkçü Han"
+   },
+   "kind": "other",
+   "file": "landmarks/kurkcu-han",
+   "at": [
+    41.013077,
+    28.970023
+   ],
+   "headingDeg": 171.5,
+   "height": 11.4,
+   "radius": 47,
+   "about": {
+    "tr": "İstanbul'un ayakta kalan en eski hanı. Kürkçüler gitti, yerine yüncüler geldi.",
+    "en": "The oldest han still standing in Istanbul. The furriers left, the wool sellers moved in."
+   },
+   "clear": {
+    "osm": [
+     "w260976832"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.013077,
+       28.970023
+      ],
+      "radius": 42
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ]
+  }
+ ],
+ "places": [
+  {
+   "id": "nuruosmaniye-kapisi",
+   "name": {
+    "tr": "Nuruosmaniye Kapısı",
+    "en": "Nuruosmaniye Gate"
+   },
+   "type": "monument",
+   "at": [
+    41.010097,
+    28.970007
+   ]
+  },
+  {
+   "id": "beyazit-carsikapi",
+   "name": {
+    "tr": "Beyazıt Kapısı",
+    "en": "Beyazıt Gate"
+   },
+   "type": "monument",
+   "at": [
+    41.009765,
+    28.966574
+   ]
+  },
+  {
+   "id": "cevahir-bedesteni",
+   "name": {
+    "tr": "Cevahir Bedesteni",
+    "en": "Cevahir Bedesten"
+   },
+   "type": "monument",
+   "at": [
+    41.010673,
+    28.968469
+   ]
+  },
+  {
+   "id": "mahmutpasa-yokusu",
+   "name": {
+    "tr": "Mahmutpaşa Yokuşu",
+    "en": "Mahmutpaşa Slope"
+   },
+   "type": "square",
+   "at": [
+    41.0126,
+    28.97052
+   ]
+  },
+  {
+   "id": "valide-han-dami",
+   "name": {
+    "tr": "Büyük Valide Han",
+    "en": "Büyük Valide Han"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.01305,
+    28.9683
+   ],
+   "headingDeg": 20
+  },
+  {
+   "id": "sarnic-cay-ocagi",
+   "name": {
+    "tr": "Kubbe Altı Çay Ocağı",
+    "en": "Under the Dome Tea Stove"
+   },
+   "type": "cafe",
+   "at": [
+    41.013065,
+    28.970514
+   ],
+   "shop": "tea-house",
+   "headingDeg": 264
+  },
+  {
+   "id": "zincirli-lokumcu",
+   "name": {
+    "tr": "Zincirli Lokumcu",
+    "en": "Zincirli Turkish Delight"
+   },
+   "type": "shop",
+   "at": [
+    41.012551,
+    28.970688
+   ],
+   "shop": "lokum-shop",
+   "headingDeg": 269
+  },
+  {
+   "id": "yokus-kofte",
+   "name": {
+    "tr": "Yokuş Başı Köftecisi",
+    "en": "Hilltop Meatballs"
+   },
+   "type": "food",
+   "at": [
+    41.011852,
+    28.970665
+   ],
+   "shop": "meatball-shop",
+   "headingDeg": 2
+  },
+  {
+   "id": "kalpakci-kuyumcu",
+   "name": {
+    "tr": "Yadigâr Kuyumculuk",
+    "en": "Yadigâr Jewellers"
+   },
+   "type": "shop",
+   "at": [
+    41.01003,
+    28.969518
+   ],
+   "shop": "jeweller",
+   "headingDeg": 17
+  }
+ ],
+ "props": [
+  {
+   "prop": "tea-table",
+   "at": [
+    41.010364,
+    28.96827
+   ],
+   "headingDeg": 167
+  },
+  {
+   "prop": "tea-table",
+   "at": [
+    41.010892,
+    28.968144
+   ],
+   "headingDeg": 168
+  },
+  {
+   "prop": "carpet-rolls",
+   "at": [
+    41.010395,
+    28.968421
+   ],
+   "headingDeg": 167
+  },
+  {
+   "prop": "carpet-rolls",
+   "at": [
+    41.01092,
+    28.968284
+   ],
+   "headingDeg": 168
+  },
+  {
+   "prop": "carpet-rolls",
+   "at": [
+    41.010669,
+    28.968057
+   ],
+   "headingDeg": 263
+  },
+  {
+   "prop": "carpet-rolls",
+   "at": [
+    41.010862,
+    28.967925
+   ],
+   "headingDeg": 168
+  },
+  {
+   "prop": "carpet-rolls",
+   "at": [
+    41.011001,
+    28.968792
+   ],
+   "headingDeg": 168
+  },
+  {
+   "prop": "carpet-rolls",
+   "at": [
+    41.010631,
+    28.9664
+   ],
+   "headingDeg": 169
+  },
+  {
+   "prop": "clothes-rack",
+   "at": [
+    41.011525,
+    28.967526
+   ],
+   "headingDeg": 268
+  },
+  {
+   "prop": "clothes-rack",
+   "at": [
+    41.011876,
+    28.967519
+   ],
+   "headingDeg": 269
+  },
+  {
+   "prop": "clothes-rack",
+   "at": [
+    41.010488,
+    28.967745
+   ],
+   "headingDeg": 258
+  },
+  {
+   "prop": "clothes-rack",
+   "at": [
+    41.010304,
+    28.968818
+   ],
+   "headingDeg": 167
+  },
+  {
+   "prop": "clothes-rack",
+   "at": [
+    41.010281,
+    28.967586
+   ],
+   "headingDeg": 79
+  },
+  {
+   "prop": "clothes-rack",
+   "at": [
+    41.009962,
+    28.967628
+   ],
+   "headingDeg": 82
+  },
+  {
+   "prop": "ornament-shelf",
+   "at": [
+    41.010983,
+    28.969045
+   ],
+   "headingDeg": 257
+  },
+  {
+   "prop": "spice-stand",
+   "at": [
+    41.011007,
+    28.969271
+   ],
+   "headingDeg": 257
+  },
+  {
+   "prop": "ornament-shelf",
+   "at": [
+    41.009893,
+    28.966783
+   ],
+   "headingDeg": 350
+  },
+  {
+   "prop": "spice-stand",
+   "at": [
+    41.0109,
+    28.969403
+   ],
+   "headingDeg": 78
+  },
+  {
+   "prop": "ornament-shelf",
+   "at": [
+    41.010435,
+    28.969601
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "spice-stand",
+   "at": [
+    41.011287,
+    28.967609
+   ],
+   "headingDeg": 173
+  },
+  {
+   "prop": "ornament-shelf",
+   "at": [
+    41.010746,
+    28.967818
+   ],
+   "headingDeg": 259
+  },
+  {
+   "prop": "clothes-rack",
+   "at": [
+    41.0118,
+    28.970515
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "mannequin-woman",
+   "at": [
+    41.012,
+    28.970626
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "clothes-table",
+   "at": [
+    41.01235,
+    28.970599
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "mannequin-man",
+   "at": [
+    41.0127,
+    28.970555
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "clothes-rack",
+   "at": [
+    41.01315,
+    28.970457
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "shoe-wall",
+   "at": [
+    41.01345,
+    28.970395
+   ],
+   "headingDeg": 270
+  }
+ ],
+ "people": [
+  {
+   "archetype": "shopkeeper",
+   "activity": "talk",
+   "at": [
+    41.010074,
+    28.968445
+   ],
+   "headingDeg": 167,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "talk",
+   "at": [
+    41.010005,
+    28.968041
+   ],
+   "headingDeg": 167,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "talk",
+   "at": [
+    41.010866,
+    28.968928
+   ],
+   "headingDeg": 259,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "carpet-dealer",
+   "activity": "sit-tea",
+   "at": [
+    41.010367,
+    28.968265
+   ],
+   "headingDeg": 167,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "carpet-dealer",
+   "activity": "sit-tea",
+   "at": [
+    41.010896,
+    28.968139
+   ],
+   "headingDeg": 168,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.010888,
+    28.969071
+   ],
+   "headingDeg": 77,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.010917,
+    28.969295
+   ],
+   "headingDeg": 77,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "tea-seller",
+   "activity": "sell",
+   "at": [
+    41.01114,
+    28.968589
+   ],
+   "headingDeg": 168,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "talk",
+   "at": [
+    41.011364,
+    28.967531
+   ],
+   "headingDeg": 88,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "talk",
+   "at": [
+    41.011719,
+    28.967519
+   ],
+   "headingDeg": 89,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "worker",
+   "activity": "idle",
+   "at": [
+    41.0126,
+    28.970574
+   ],
+   "headingDeg": 0,
+   "hours": [
+    8,
+    18
+   ]
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "sell",
+   "at": [
+    41.012015,
+    28.970632
+   ],
+   "headingDeg": 270,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "talk",
+   "at": [
+    41.012035,
+    28.97063
+   ],
+   "headingDeg": 90,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "sell",
+   "at": [
+    41.01323,
+    28.97044
+   ],
+   "headingDeg": 270,
+   "hours": [
+    9,
+    19
+   ]
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "triporter",
+   "at": [
+    41.0122,
+    28.97038
+   ],
+   "headingDeg": 0,
+   "chance": 0.7
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.010502,
+    28.968493
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Bedestenin güney duvarı dibinde; eski tüccar kasasını hep burada saklardı.",
+    "en": "Under the south wall of the bedesten, where the old merchants kept their strongboxes."
+   }
+  },
+  {
+   "at": [
+    41.010285,
+    28.96615
+   ],
+   "y": 2.9,
+   "hint": {
+    "tr": "Matbaacının kafasının üstünde bir şey var.",
+    "en": "Something sits above the printer's head."
+   }
+  },
+  {
+   "at": [
+    41.013158,
+    28.970064
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Kürkçüler gitti; avlunun ortasında bir şey unutmuşlar.",
+    "en": "The furriers left something in the middle of their yard."
+   }
+  }
+ ],
+ "buildings": {},
+ "clear": [
+  {
+   "polygon": [
+    [
+     41.0119,
+     28.96668
+    ],
+    [
+     41.0116,
+     28.9699
+    ],
+    [
+     41.00985,
+     28.97
+    ],
+    [
+     41.00955,
+     28.96665
+    ]
+   ],
+   "what": [
+    "trees"
+   ]
+  }
+ ]
+}

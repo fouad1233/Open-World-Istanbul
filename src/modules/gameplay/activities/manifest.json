@@ -1,0 +1,12 @@
+{
+  "id": "activities",
+  "layer": "gameplay",
+  "title": { "tr": "Oyalanmalık", "en": "Things to do" },
+  "summary": "Puts the packs of content/activities into the city and plays them: fishing, backgammon, okey, football, saz, kite and more.",
+  "provides": ["activities"],
+  "requires": ["player", "ui"],
+  "optional": ["interaction", "spots", "dialog", "input", "camera", "render", "world", "models", "npcs", "audio", "economy", "inventory", "map", "save", "interiors", "environment", "phone", "physics", "vfx"],
+  "emits": ["activity:started", "activity:ended", "ui:toast", "ui:subtitle"],
+  "listens": ["player:mode", "player:died", "save:loaded"],
+  "order": 170
+}

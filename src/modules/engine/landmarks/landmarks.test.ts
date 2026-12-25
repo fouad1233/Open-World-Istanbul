@@ -8,6 +8,7 @@ import { addSkirt, feetOf } from './bake/feet.ts';
 import { flatten } from './bake/flatten.ts';
 import { collectSites } from './catalogue.ts';
 import { clearFarBoxes } from './clear-far.ts';
+import { Floors } from './floor/floors.ts';
 import { LandmarkSystem } from './landmark-system.ts';
 import { chooseSkyline, levelFor, reachOf } from './levels.ts';
 import { spotsOf } from './scene/spots.ts';
@@ -125,6 +126,7 @@ describe('LandmarkSystem', () => {
           if (broken[id]?.includes(lod)) throw new Error('box(NaN)');
           return flatten(buildModel((b) => mosque(b, lod), { lod }));
         };
+        if (name === 'landmarks/floor') return null;
         if (name === 'landmarks/build') return { model: one(input as never), live: false };
         return (input as Array<{ id: string }>).map(({ id }) => {
           try {
@@ -152,7 +154,7 @@ describe('LandmarkSystem', () => {
     const ctx = { log: () => ({ error: (m: string) => errors.push(m) }) } as unknown as GameContext;
     const deps = { ctx, jobs, models, physics, spots: () => undefined, render: { scene, camera, quality: { level: 'high', farRadius: 45000 } } } as never;
     const sites = collectSites([district(entries)], toLocal, (p) => errors.push(p));
-    const system = new LandmarkSystem(deps, world as never, sites);
+    const system = new LandmarkSystem(deps, world as never, sites, new Floors(() => {}));
     const go = async (x: number): Promise<void> => {
       camera.position.set(x, 12, 0);
       for (let i = 0; i < 6; i++) {

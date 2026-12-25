@@ -1,0 +1,16 @@
+{
+  "id": "police-suv",
+  "make": "Boğaziçi",
+  "model": "Zırhlı K9",
+  "kind": "car",
+  "class": "police",
+  "description": {
+    "tr": "Özel harekâtın zırhlısı. Kurşun işlemez, trafik de pek işlemez ama kimse yolunu kesmeye kalkmaz.",
+    "en": "The armoured truck of the special unit. Bullets do not get through, neither does traffic, and nobody tries to cut it off."
+  },
+  "price": 0,
+  "traffic": 0.03,
+  "colors": ["#18212f"],
+  "dimensions": { "length": 5.22, "width": 2.06, "height": 2.02 },
+  "tags": ["police", "city", "armoured"]
+}

@@ -20,6 +20,8 @@ const STROLL = 1.6, RUN = 4.1, SPRINT = 7, TIRED = 5.4, CROUCH = 1.4, AIMING = 2
 const CLIMB_FROM_GROUND = 1.55, CLIMB_IN_AIR = 1.35, CLIMB_FROM_WATER = FLOAT + 2.2;
 const LYING = 1.1, GETTING_UP = 0.85, DEAD_FOR = 5.5;
 const PERSON_MASS = 80;
+/** Metres above the ground. No bridge and no roof is as high, every room of a home is. */
+const ABOVE_THE_CITY = 300;
 
 interface Activity { id: string; animation: AnimationId; end(): void }
 
@@ -148,6 +150,11 @@ export class Player implements PlayerService, Person {
 
   faceCamera(on: boolean): void {
     this.#faceCamera = on;
+  }
+
+  /** No longer crouching, as soon as there is room overhead. */
+  standUp(): void {
+    this.#intent.crouch = false;
   }
 
   setMode(mode: PlayerMode): void {
@@ -283,8 +290,11 @@ export class Player implements PlayerService, Person {
     if (this.#down > 0) {
       this.#down -= dt;
       wish.x = wish.z = 0;
+      // Pressed while lying down: forgotten, or the body would run to a car seconds later.
+      i.takeBoard();
     } else if (w.loose) {
       wish.x = wish.z = 0;
+      i.takeBoard();
       if (w.grounded && w.speed < 0.6) this.#down = LYING + GETTING_UP;
       if (this.#down > 0) w.loose = false;
     } else if (this.#rider.boarding) Object.assign(wish, this.#rider.boarding.wish);
@@ -330,7 +340,7 @@ export class Player implements PlayerService, Person {
         i.takeJump();
         i.crouch = false;
         w.crouch(false);
-        w.jump(this.vitals.weak ? 4.6 : undefined);
+        w.jump(this.vitals.weak ? 3.9 : undefined);
         const { x: px, y, z: pz } = w.position;
         this.#ctx.events.emit('player:jumped', { position: [px, y, pz] });
       }
@@ -365,7 +375,11 @@ export class Player implements PlayerService, Person {
     this.#ctx.events.emit('player:landed', { position: [x, y, z], speed, surface: this.#presence.surface(this.#world) });
     if (speed > 6) this.#landing = 0.35;
     if (!info) return;
-    if (speed > 15) this.#walker.loose = true;
+    if (speed > 15) {
+      this.#walker.loose = true;
+      // Lies down instead; without this the knees would bend once more after getting up.
+      this.#landing = 0;
+    }
     this.damage({ amount: info, type: 'fall' });
   }
 
@@ -380,10 +394,13 @@ export class Player implements PlayerService, Person {
     this.#presence.snap();
   }
 
-  /** False while the tile below is still on its way; the player then hangs in the air instead of falling through. */
+  /**
+   * False while the tile below is still on its way; the player then hangs in the air instead of falling through. The rooms float high above
+   * the city, where the streets below are given up after a while: nobody up there needs them.
+   */
   #groundLoaded(): boolean {
     const p = this.#walker.position, world = this.#world;
-    return !world || world.isReady(p.x, p.z, 4);
+    return !world || world.isReady(p.x, p.z, 4) || p.y > world.groundHeight(p.x, p.z) + ABOVE_THE_CITY;
   }
 
   /* ---------------------------------------------------------------- water */
@@ -588,9 +605,10 @@ export class Player implements PlayerService, Person {
 
   /** A car ran into the player: `physics` reports the push. */
   hitBy(vehicle: EntityRef, impulse: number): void {
-    const speed = impulse / PERSON_MASS;
+    const { x, z } = this.#walker.position, vx = vehicle.velocity.x, vz = vehicle.velocity.z, v = Math.hypot(vx, vz);
+    // Somebody who runs into a parked car pushes too, but is not run over by it.
+    const speed = Math.min(impulse / PERSON_MASS, v * 1.3);
     if (this.vehicle || this.#walker.loose || this.#down > 0 || speed < 2) return;
-    const { x, z } = this.#walker.position, vx = vehicle.velocity.x, vz = vehicle.velocity.z, v = Math.hypot(vx, vz) || 1;
     // Away from the bonnet and partly to the side.
     const dx = x - vehicle.position.x, dz = z - vehicle.position.z, side = Math.sign(dx * vz - dz * vx) || 1, k = Math.min(speed, 14) * 0.75;
     this.knock([(vx / v) * k + (vz / v) * side * k * 0.3, 1.6 + k * 0.28, (vz / v) * k - (vx / v) * side * k * 0.3]);
@@ -615,15 +633,14 @@ export class Player implements PlayerService, Person {
       else w.step(dt, wish);
     }
     this.#deadFor += dt;
-    if (this.#deadFor >= DEAD_FOR) {
-      this.#deadFor = -Infinity;
-      void this.respawn();
-    }
+    if (this.#deadFor >= DEAD_FOR) void this.respawn();
   }
 
   /* ---------------------------------------------------------------- travel */
 
   async respawn(at?: Vec3): Promise<void> {
+    // Somebody may call before the time is up: once is enough.
+    this.#deadFor = -Infinity;
     const world = this.#world, refuge = at || !world ? null : nearestHospital(world, this.#walker.position);
     const to = at ?? refuge?.at ?? ([0, 0, 0] as const);
     if (this.vehicle) {
@@ -637,6 +654,8 @@ export class Player implements PlayerService, Person {
     this.#down = this.#landing = 0;
     this.#walker.loose = false;
     this.setMode('foot');
+    // The view still looks down at where the body lay.
+    this.#ctx.services.tryGet('camera')?.lookTo?.(this.yaw);
     const { x, y, z } = this.#walker.position;
     this.#ctx.events.emit('player:respawned', { position: [x, y, z] });
   }
@@ -662,6 +681,9 @@ export class Player implements PlayerService, Person {
       if (this.glider) this.glider = null;
       if (this.#mode === 'parachute' || this.#mode === 'swim') this.setMode('foot');
       this.#physics.setUnderground(this.body, false);
+      // Whoever lay on the ground stands at the new place.
+      this.#down = this.#landing = 0;
+      this.#walker.loose = false;
       this.#walker.place(...free);
       this.body.setTranslation(this.#walker.position, true);
       this.yaw = yaw ?? this.yaw;

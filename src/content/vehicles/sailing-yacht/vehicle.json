@@ -1,0 +1,28 @@
+{
+  "id": "sailing-yacht",
+  "make": "Lodos",
+  "model": "Meltem 40",
+  "kind": "boat",
+  "class": "yacht",
+  "description": {
+    "tr": "On iki metrelik tek direkli yelkenli. Poyrazı arkana al, motoru sustur, Kız Kulesi'ne doğru süzül.",
+    "en": "A twelve metre sloop. Put the north wind behind you, stop the engine and glide towards the Maiden's Tower."
+  },
+  "price": 7400000,
+  "traffic": 0.2,
+  "colors": [
+    "#f4f3ee",
+    "#1d3150",
+    "#7d1f24",
+    "#2f5d4a"
+  ],
+  "dimensions": {
+    "length": 12.4,
+    "width": 3.9,
+    "height": 17.0
+  },
+  "tags": [
+    "sails",
+    "wind"
+  ]
+}

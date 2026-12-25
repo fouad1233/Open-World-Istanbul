@@ -27,7 +27,7 @@ const MOUSE = 0.0021;
 /** Radians per second at full deflection. */
 const STICK_X = 3.4, STICK_Y = 2.2;
 /** Share of full deflection while the walk key is held. */
-const STROLL = 0.38;
+const STROLL = 0.47;
 const NONE: readonly Bound[] = [];
 
 /** Merges all devices once per frame, before any other module runs, so nobody sees input one frame late. */

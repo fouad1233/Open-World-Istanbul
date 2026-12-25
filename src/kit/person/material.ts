@@ -1,10 +1,10 @@
 /** One material for skin, hair, cloth and eyes: every vertex knows its palette slot, every person has a row of colours. */
 import { DoubleSide, MeshStandardNodeMaterial, PhysicalLightingModel, type LightingModelDirectInput, type Node, type NodeBuilder } from 'three/webgpu';
-import { attribute, diffuseColor, float, int, ivec2, mix, normalMap, normalView, positionViewDirection, select, smoothstep, texture, textureLoad, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
+import { attribute, cross, diffuseColor, float, int, ivec2, mix, normalMap, normalView, positionView, positionViewDirection, select, smoothstep, texture, textureLoad, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { globals } from '../render/globals.ts';
 import { personLayers } from './layers.ts';
 import { palettes } from './palette.ts';
-import { SLOTS, type Slot } from './types.ts';
+import { OWN_COLOR, SLOTS, type Slot } from './slots.ts';
 
 type F = Node<'float'>;
 type V3 = Node<'vec3'>;
@@ -52,18 +52,21 @@ export interface PersonMaterialOptions {
   row: Node<'float'>;
   /** Vertex position of renderers that do their own skinning; assign `normalLocal` inside. Without it three.js skins a SkinnedMesh. */
   position?: Node<'vec3'>;
+  /** Vertex data of renderers without `color` and `uv` attributes. `own`: colour and roughness of vertices with the slot `OWN_COLOR`. */
+  vertex?: { tone: Node<'vec4'>; uv: Node<'vec2'>; own: Node<'vec4'> };
 }
 
-export function personMaterial({ row, position }: PersonMaterialOptions): MeshStandardNodeMaterial {
-  const tone = attribute('color', 'vec4') as unknown as V4, slot = tone.w.mul(255).round();
+export function personMaterial({ row, position, vertex }: PersonMaterialOptions): MeshStandardNodeMaterial {
+  const tone = vertex?.tone ?? (attribute('color', 'vec4') as unknown as V4), slot = tone.w.mul(255).round();
   const entry = (n: F, texel: number): V4 => textureLoad(palettes.texture, ivec2(int(n.mul(2).add(texel)), int(row.add(0.5)))) as unknown as V4;
   const isSlot = (s: Slot): Node<'bool'> => slot.equal(slotNumber(s)) as Node<'bool'>;
   // The second colour: brows and beard on skin, reflective bands on vests, the accent everywhere else.
   const partner = select(isSlot('skin'), float(slotNumber('brow')), select(isSlot('accent'), float(slotNumber('reflective')), float(slotNumber('accent')))) as F;
-  const first = varying(entry(slot, 0)) as V4, surface = varying(entry(slot, 1)) as V4, second = varying(entry(partner, 0).rgb) as V3;
+  const foreign = slot.equal(OWN_COLOR) as Node<'bool'>, of = (n: V4, own: V4 | undefined): V4 => (own ? (select(foreign, own, n) as V4) : n);
+  const first = varying(of(entry(slot, 0), vertex && (vec4(vertex.own.rgb, 0) as V4))) as V4, surface = varying(of(entry(slot, 1), vertex && (vec4(vertex.own.w, tone.y, 0, 0) as V4))) as V4, second = varying(entry(partner, 0).rgb) as V3;
   const kind = varying(vec3(select(isSlot('skin'), 1, 0), select(isSlot('iris'), 1, 0), select(isSlot('accent'), 1, 0))) as V3;
-  const skin = kind.x, eye = kind.y, brightness = varying(tone.x.div(0.8)) as F, blush = varying(tone.y) as F, layer = varying(tone.z.mul(255)) as F;
-  const at = uv(), plain = layer.greaterThan(200) as Node<'bool'>, elder = skin.mul(surface.z);
+  const skin = kind.x, eye = kind.y, brightness = varying(tone.x.div(0.8)) as F, blush = varying(select(isSlot('skin'), tone.y, 0)) as F, layer = varying(tone.z.mul(255)) as F;
+  const at = vertex ? (varying(vertex.uv) as Node<'vec2'>) : uv(), plain = layer.greaterThan(200) as Node<'bool'>, elder = skin.mul(surface.z);
   const face = skin.mul(select(plain, 0, 1) as F);
   const picture = texture(personLayers, at).depth(int(select(plain, 0, layer.add(0.5).add(face.mul(elder.round()))) as F)) as unknown as V4;
   const paint = select(plain, vec4(0.5, 0.5, 0.8, 0), picture) as V4;
@@ -97,9 +100,18 @@ export function personMaterial({ row, position }: PersonMaterialOptions): MeshSt
   // Bands and badges: the mask of a vest switches to glass beads.
   m.roughnessNode = mix(mix(glossy, float(0.4), paint.w.mul(kind.z)), glossy.mul(0.55), wet);
   m.metalnessNode = surface.y.mul(skin.oneMinus());
-  m.normalNode = select(plain, normalView, normalMap(vec3(paint.xy, vec2(paint.xy.mul(2).sub(1)).dot(paint.xy.mul(2).sub(1)).oneMinus().max(0.04).sqrt().mul(0.5).add(0.5))));
+  const flat = paint.xy.mul(2).sub(1), bump = vec3(flat, flat.dot(flat).oneMinus().max(0.04).sqrt()) as V3;
+  m.normalNode = select(plain, normalView, vertex ? bumped(bump, at) : normalMap(bump.mul(0.5).add(0.5)));
   if (position) m.positionNode = position;
   return m;
+}
+
+/** `normalMap` for texture coordinates that are no attribute of the geometry. */
+function bumped(n: V3, at: Node<'vec2'>): V3 {
+  const px = positionView.dFdx(), py = positionView.dFdy(), u = at.dFdx(), v = at.dFdy();
+  const a = cross(py, normalView), b = cross(normalView, px), t = a.mul(u.x).add(b.mul(v.x)).toVar(), s = a.mul(u.y).add(b.mul(v.y)).toVar();
+  const size = t.dot(t).max(s.dot(s)).max(1e-20).inverseSqrt();
+  return t.mul(n.x.mul(size)).add(s.mul(n.y.mul(size))).add(normalView.mul(n.z)).normalize() as V3;
 }
 
 /** Threads: fade out before they get smaller than a pixel. */

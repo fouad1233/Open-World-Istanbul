@@ -2,6 +2,7 @@ import { ClampToEdgeWrapping, DataArrayTexture, DataTexture, FloatType, LinearFi
 import type { JobMap } from '@contracts';
 import { bayTable, STYLES, TABLE_WIDTH } from '@kit/facade/index.ts';
 import { MATERIALS, TEXTURE_IDS } from '@kit/materials/table.ts';
+import { uploadOnce } from '@kit/render/upload-once.ts';
 
 export interface FacadeTextures {
   /** trim, joinery, glass, brightness. */
@@ -23,7 +24,7 @@ export function facadeTextures({ size, layers, paint, relief }: JobMap['building
     t.minFilter = LinearMipmapLinearFilter;
     t.generateMipmaps = true;
     t.anisotropy = 8;
-    t.needsUpdate = true;
+    uploadOnce(t).needsUpdate = true;
     return t;
   };
   const bays = bayTable(), rows = STYLES.length, data = new Float32Array(TABLE_WIDTH * (rows + 2) * 4);

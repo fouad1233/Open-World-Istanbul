@@ -1,0 +1,16 @@
+{
+  "id": "atmaca-wagon",
+  "make": "Tofan",
+  "model": "Kerkenez",
+  "kind": "car",
+  "class": "wagon",
+  "description": {
+    "tr": "Tatile de gider, pazara da. Bagajına buzdolabı sığar, inanmayan gelsin baksın.",
+    "en": "Good for holidays and for the market. A fridge fits in the back; come and see if you do not believe it."
+  },
+  "price": 175000,
+  "traffic": 0.5,
+  "colors": ["#d8cbaa", "#f1f1ee", "#8d1f1c", "#2f5a46", "#1f3f6b"],
+  "dimensions": { "length": 4.26, "width": 1.65, "height": 1.44 },
+  "tags": ["classic", "turkish", "estate"]
+}

@@ -9,7 +9,7 @@ export default {
   ],
   names: [
     'Av Bayii Orhan', 'Keklik Av Malzemeleri', 'Çifte Namlu', 'Olta Dünyası', 'Bıldırcın', 'Av Bayii Hulusi', 'Lüfer Zokası', 'Yaban Ördeği', 'Bozkır Av',
-    'Çakıl Av Bayii', 'Tetik', 'Istranca Av', 'Av Bayii Rasim', 'Olta ve Misina', 'Saçma Sapan', 'Karaca', 'Dürbün', 'Av Bayii Settar', 'Şamandıra',
+    'Çakıl Av Bayii', 'Tetik', 'Istranca Av', 'Av Bayii Rasim', 'Olta ve Misina', 'Saçma Sapan', 'Alageyik', 'Dürbün', 'Av Bayii Settar', 'Şamandıra',
     'Kurşungeçirmez Hikâyeler', 'Belgrad Ormanı Av', 'Çapari', 'Tüfekçi Kadri Usta', 'Bozayı', 'Av Bayii Muzaffer', 'Sabah Pususu',
   ],
   sign: { background: '#2c3a1e', color: '#f0d9a0', font: 'serif' },

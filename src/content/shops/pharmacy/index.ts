@@ -6,7 +6,7 @@ export default {
   id: 'pharmacy',
   name: { tr: 'Eczane', en: 'Pharmacy' },
   poiTypes: [
-    'amenity.pharmacy', 'healthcare.pharmacy', 'shop.chemist', 'shop.cosmetics', 'shop.perfumery', 'shop.medical_supply', 'shop.medical',
+    'amenity.pharmacy', 'healthcare.pharmacy', 'shop.chemist', 'shop.cosmetics', 'shop.perfumery', 'shop.medical_supply', 'shop.medical', 'shop.beauty_supply', 'shop.nutrition_supplements', 'shop.hearing_aids', 'shop.wheelchair',
   ],
   names: [
     'Şifa Eczanesi', 'Hayat Eczanesi', 'Yeni Nesil Eczanesi', 'Merkez Eczanesi', 'Lokman Eczanesi', 'Umut Eczanesi', 'Deva Yolu Eczanesi',

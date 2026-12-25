@@ -1,0 +1,11 @@
+{
+  "id": "ferries",
+  "layer": "gameplay",
+  "title": { "tr": "Vapurlar", "en": "Ferries and ships" },
+  "summary": "Ferries, motor boats, car ferry and sea buses run between their piers by timetable, big ships pass the Bosphorus, fishing boats lie on the water; the player goes aboard, drinks tea on deck or takes the bridge.",
+  "requires": ["vehicles", "physics"],
+  "optional": ["transit", "world", "water", "models", "render", "jobs", "characters", "player", "interaction", "spots", "economy", "audio", "wanted", "environment", "inventory"],
+  "emits": ["transit:boarded", "transit:left", "ui:toast", "ui:subtitle", "ui:help"],
+  "listens": ["vehicle:entered", "vehicle:left", "vehicle:despawned"],
+  "order": 46
+}

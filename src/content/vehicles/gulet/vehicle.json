@@ -1,0 +1,16 @@
+{
+  "id": "gulet",
+  "make": "Bodrum İşi",
+  "model": "Ayışığı 24",
+  "kind": "boat",
+  "class": "yacht",
+  "description": {
+    "tr": "Mavi yolculuk kaçkını iki direkli gulet: vernikli ahşap, kıçta minderler, motor hep açık, yelken hiç.",
+    "en": "A two-masted gulet, a runaway from the Blue Cruise: varnished wood, cushions aft, engine always on, sails never."
+  },
+  "price": 22000000,
+  "traffic": 0.05,
+  "colors": ["#9a5c30"],
+  "dimensions": { "length": 24, "width": 6.6, "height": 16.5 },
+  "tags": ["walkable", "leisure", "bosphorus"]
+}

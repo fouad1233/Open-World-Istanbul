@@ -1,0 +1,16 @@
+{
+  "id": "garbage-truck",
+  "make": "Tertip",
+  "model": "Presli 15",
+  "kind": "car",
+  "class": "service",
+  "description": {
+    "tr": "Belediyenin presli çöp kamyonu. Sabahın köründe sokağa girer, arkasında iki temizlik işçisi, bütün mahalle uyanır.",
+    "en": "The municipal press lorry. It turns into the street at the crack of dawn, two workers on the back, and wakes the whole quarter."
+  },
+  "price": 0,
+  "traffic": 0.12,
+  "colors": ["#eef0ec"],
+  "dimensions": { "length": 8.66, "width": 2.5, "height": 3.3 },
+  "tags": ["municipal", "heavy"]
+}

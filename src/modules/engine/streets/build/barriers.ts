@@ -1,6 +1,6 @@
 /** Walls, fences, hedges, guard rails and the city walls. */
 import { hash2 } from '@core/math/index.ts';
-import { BARRIER_KINDS } from '@kit/world/index.ts';
+import { BARRIER_KINDS, groundIndex } from '@kit/world/index.ts';
 import type { Boxes } from './boxes.ts';
 import { hexRgb, type MeshWriter, type Skin, skin, type SolidWriter } from './buffers.ts';
 import type { Plan } from './plan.ts';
@@ -13,6 +13,16 @@ const COPING = skin('concrete', '#b3aea3'), POST = skin('metal-painted', '#4b505
 const WALLS: readonly Skin[] = [skin('plaster-worn', '#c9bca2'), skin('plaster-worn', '#b8b2a6'), skin('concrete', '#a7a298'), skin('rubble-wall', '#98907f'), skin('brick', '#9c5a45'), skin('plaster-worn', '#d6cdb9')];
 const ROUGH = skin('rubble-wall', '#958b7a'), ASHLAR = skin('ashlar-rough', '#a39c8d'), HEDGE = skin('hedge');
 const LAND_WALL = skin('brick-byzantine', '#b7a68c'), LAND_TOP = skin('ashlar-rough', '#9d927d'), LAND_CORE = skin('rubble-wall', '#94866f');
+
+/**
+ * The old walls differ by area (metres in the world frame): the one round the palace is plain and well kept, what is left of the Genoese one
+ * is low and rough. Everywhere else they are Byzantine: stone with bands of brick, whole stretches robbed down to the core.
+ */
+const OLD_WALLS = [
+  { name: 'palace', x0: 168, z0: 555, x1: 714, z1: 1389, face: skin('limestone', '#aca08b'), kept: 1, tallest: 13 },
+  { name: 'genoese', x0: -756, z0: -1222, x1: 504, z1: 111, face: skin('limestone', '#9c907c'), kept: 0.6, tallest: 5.5 },
+] as const;
+const BYZANTINE = { face: LAND_WALL, kept: 0.7, tallest: Infinity };
 
 /** Upright box section: up the right side, over the top, down the left side. */
 const block = (half: number, low: number, high: number): Profile => [[half, low], [half, high], [-half, high], [-half, low]];
@@ -34,7 +44,7 @@ export function buildBarriers(plan: Plan, solid: SolidWriter, screens: MeshWrite
         break;
       case 'hedge': hedge(path, h, plan, solid, boxes); break;
       case 'guard-rail': guardRail(path, h, solid, boxes); break;
-      case 'fence': fence(path, h, dice, solid, screens, boxes); break;
+      case 'fence': fence(path, h, wireHere(plan, points) ? dice : 0.45 + dice * 0.55, solid, screens, boxes); break;
       case 'railing':
         screen(screens, path, 0, 0.08, h - 0.04, SCREEN.bars, hexRgb('#3a4044'));
         sweep(solid, path, block(0.03, h - 0.04, h + 0.02), DARK, false);
@@ -61,6 +71,15 @@ function posts(path: Path, step: number, width: number, h: number, solid: SolidW
     const p = pointAt(path, (path.length * k) / n);
     solid.box(p.x, p.y - 0.2, p.z, width, h + 0.2, width, p.yaw, s);
   }
+}
+
+/** Grounds that people fence in with wire: pitches, yards of works, tracks, open land. Everywhere else a fence has bars. */
+const WIRE = new Set((['pitch-grass', 'pitch-hard', 'industrial', 'rail', 'parking', 'dirt', 'track', 'farmland', 'scrub', 'runway', 'apron', 'playground'] as const).map((id) => groundIndex(id)));
+
+function wireHere(plan: Plan, points: Float32Array): boolean {
+  const k = Math.floor(points.length / 4) * 2, i = Math.min(k, points.length - 4);
+  const dx = points[i + 2] - points[i], dz = points[i + 3] - points[i + 1], l = Math.hypot(dx, dz) || 1, x = points[i] + dx / 2, z = points[i + 1] + dz / 2;
+  return [3, -3].some((side) => WIRE.has(plan.ground(x - (dz / l) * side, z + (dx / l) * side)));
 }
 
 function fence(path: Path, h: number, dice: number, solid: SolidWriter, screens: MeshWriter, boxes: Boxes): void {
@@ -106,12 +125,14 @@ function hedge(path: Path, h: number, plan: Plan, solid: SolidWriter, boxes: Box
  * Late Roman masonry: bands of brick between courses of stone, a broken top with what is left of the battlements.
  * Thickness grows with the height.
  */
-function cityWall(path: Path, h: number, plan: Plan, solid: SolidWriter, boxes: Boxes): void {
+function cityWall(path: Path, height: number, plan: Plan, solid: SolidWriter, boxes: Boxes): void {
+  const wx0 = plan.tile.x + path.x[0], wz0 = plan.tile.z + path.z[0], kind = OLD_WALLS.find((w) => wx0 > w.x0 && wx0 < w.x1 && wz0 > w.z0 && wz0 < w.z1) ?? BYZANTINE;
+  const h = Math.min(height, kind.tallest);
   const half = Math.min(2.4, 0.5 + h * 0.13), step = 3.2, n = Math.max(1, Math.round(path.length / step));
   const x: number[] = [], y: number[] = [], z: number[] = [], tops: number[] = [];
   for (let k = 0; k <= n; k++) {
     const p = pointAt(path, (path.length * k) / n), wx = plan.tile.x + p.x, wz = plan.tile.z + p.z;
-    const slow = hash2(Math.floor(wx / 23), Math.floor(wz / 23), 93), r = hash2(Math.round(wx), Math.round(wz), 94);
+    const slow = kind.kept === 1 ? 1 : hash2(Math.floor(wx / 23), Math.floor(wz / 23), 93), r = hash2(Math.round(wx), Math.round(wz), 94);
     x.push(p.x), y.push(p.y), z.push(p.z);
     tops.push(h * (slow < 0.3 ? 0.72 : 0.97) + (r - 0.5) * (slow < 0.3 ? 1.3 : 0.25));
   }
@@ -123,7 +144,7 @@ function cityWall(path: Path, h: number, plan: Plan, solid: SolidWriter, boxes: 
   // Every stretch has its own top, so the outline is ragged like the real one.
   const P = (i: number, right: number, up: number): readonly [number, number, number] => [x[i] + line.side[i * 2] * right, y[i] + up, z[i] + line.side[i * 2 + 1] * right];
   for (let i = 0; i < n; i++) {
-    const a = tops[i], b = tops[i + 1], s = line.s[i], kept = hash2(Math.floor((plan.tile.x + x[i]) / 19), Math.floor((plan.tile.z + z[i]) / 19), 95) < 0.7, face = kept ? LAND_WALL : LAND_CORE;
+    const a = tops[i], b = tops[i + 1], s = line.s[i], kept = hash2(Math.floor((plan.tile.x + x[i]) / 19), Math.floor((plan.tile.z + z[i]) / 19), 95) < kind.kept, face = kept ? kind.face : LAND_CORE;
     solid.quad(P(i, half, -0.8), P(i + 1, half, -0.8), P(i + 1, half * 0.94, b), P(i, half * 0.94, a), face, s, y[i] - 0.8);
     solid.quad(P(i + 1, -half, -0.8), P(i, -half, -0.8), P(i, -half * 0.94, a), P(i + 1, -half * 0.94, b), face, -s, y[i + 1] - 0.8);
     solid.quad(P(i, half * 0.94, a), P(i + 1, half * 0.94, b), P(i + 1, -half * 0.94, b), P(i, -half * 0.94, a), LAND_CORE, s);
@@ -135,7 +156,7 @@ function cityWall(path: Path, h: number, plan: Plan, solid: SolidWriter, boxes: 
   }
   for (const i of [0, n]) {
     const f = i === 0 ? 1 : -1;
-    solid.quad(P(i, -half * f, -0.8), P(i, half * f, -0.8), P(i, half * f * 0.94, tops[i]), P(i, -half * f * 0.94, tops[i]), LAND_CORE);
+    solid.quad(P(i, -half * f, -0.8), P(i, half * f, -0.8), P(i, half * f * 0.94, tops[i]), P(i, -half * f * 0.94, tops[i]), kind.face);
   }
   boxes.along(path, 0, half, -0.8, h);
 }

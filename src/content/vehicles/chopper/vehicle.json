@@ -1,0 +1,16 @@
+{
+  "id": "chopper",
+  "make": "Demir At",
+  "model": "Kartal 1600",
+  "kind": "bike",
+  "class": "motorcycle",
+  "description": {
+    "tr": "Uzun çatal, V ikiz motor, bol krom. Acelesi olan başka bir şeye binsin.",
+    "en": "Long fork, V-twin, plenty of chrome. Anyone in a hurry should ride something else."
+  },
+  "price": 680000,
+  "traffic": 0.04,
+  "colors": ["#141416", "#6e0f16", "#2c1d4e", "#1f3b2c", "#c5c8cc"],
+  "dimensions": { "length": 2.42, "width": 0.84, "height": 1.42 },
+  "tags": ["cruiser", "chrome"]
+}

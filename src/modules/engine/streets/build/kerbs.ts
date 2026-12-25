@@ -3,7 +3,7 @@ import { TILE_SIZE } from '@kit/world/index.ts';
 import { lookIndex } from '../looks.ts';
 import type { MeshWriter } from './buffers.ts';
 import { mitres, stations } from './line.ts';
-import { isBuilding, isTraffic, LIFT, type Plan, RAISED } from './plan.ts';
+import { BEYOND, isBuilding, isTraffic, LIFT, type Plan, RAISED } from './plan.ts';
 import type { Region, Ring } from './region.ts';
 
 /** Width of a kerbstone and how far it stands above its sidewalk. */
@@ -48,7 +48,7 @@ export function buildKerbs(plan: Plan, region: Region, full: number, seed: numbe
         ox.push(t === 0 ? side[i * 2] : nx), oz.push(t === 0 ? side[i * 2 + 1] : nz);
         let type: number = HIDDEN;
         if (!border) {
-          const m = (t + u) / 2, mx = ax + (bx - ax) * m, mz = az + (bz - az) * m, g = plan.at(mx + nx * 0.3, mz + nz * 0.3);
+          const m = (t + u) / 2, mx = ax + (bx - ax) * m, mz = az + (bz - az) * m, g = plan.at(mx + nx * BEYOND, mz + nz * BEYOND);
           if (g >= 0) {
             type = isTraffic(g) ? KERB : RAISED[g] === 0 ? WALL : HIDDEN;
             if (type === KERB) lines.push({ ax: x, az: z, bx: ax + (bx - ax) * u, bz: az + (bz - az) * u, s: s + t * length, ground: g });

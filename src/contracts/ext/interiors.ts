@@ -9,6 +9,7 @@ import type { ModelInstance } from '../render.ts';
 import type { GameContext } from '../kernel.ts';
 import type { ModelData } from '../model.ts';
 import type { CharacterLook } from '../characters.ts';
+import type { BlipIcon } from '../ui.ts';
 
 /** `none`: no windows, nothing is painted outside. */
 export type InteriorScene = 'bosphorus' | 'strait' | 'golden-horn' | 'skyline' | 'street' | 'none';
@@ -115,6 +116,8 @@ declare module '../life.ts' {
     cabinet?: string;
     /** Entrance used while no district has a place with this interior. */
     door?: { at: LatLon; headingDeg: number };
+    /** On the map; default `home`, `garage` for rooms with bays. */
+    blip?: BlipIcon;
     /** `buy` once and keep it, or pay per `night`. Absent = free. */
     price?: { buy?: number; night?: number };
     /** What lies in the fridge on the first visit: item id -> count. */

@@ -2,20 +2,30 @@
 import type { CharacterLook } from '@contracts';
 import { inflate, parsePeople } from './asset.ts';
 import { BodyBuilder } from './body.ts';
+import { readLayer } from './layer-file.ts';
 import { loadLayers } from './layers.ts';
 import type { PersonLod, PersonShape } from './types.ts';
 
 let builder: BodyBuilder | null = null;
 let loading: Promise<void> | null = null;
+let layers: Promise<void> | null = null;
+
+const folder = (): URL => new URL(`${import.meta.env.BASE_URL}characters/`, document.baseURI);
+
+/** Where the bodies are, for workers: they do not know the address of the page. */
+export const peopleUrl = (): string => new URL('people.bin.gz', folder()).href;
+
+/** Only the pictures, for those who build bodies in a worker (`mixer.ts`). `read`: how to get one layer, a job for example. */
+export const loadPersonLayers = (read: (url: string) => Promise<Uint8Array> = readLayer): Promise<void> => (layers ??= loadLayers(folder(), read));
 
 /** Downloads bodies and textures once; every later call returns the same promise. */
 export function loadPersonAssets(): Promise<void> {
   loading ??= (async () => {
-    const base = new URL(`${import.meta.env.BASE_URL}characters/`, document.baseURI);
+    const base = folder();
     const reply = await fetch(new URL('people.bin.gz', base));
     if (!reply.ok) throw new Error(`people.bin.gz: ${reply.status}`);
     const asset = parsePeople(await inflate(new Uint8Array(await reply.arrayBuffer())));
-    await loadLayers(base, asset.layers);
+    await loadPersonLayers();
     builder = new BodyBuilder(asset);
   })();
   return loading;
@@ -35,5 +45,9 @@ export const forgetPerson = (shape: PersonShape): void => ready().forget(shape);
 export { personMaterial, type PersonMaterialOptions } from './material.ts';
 export { palettes, paletteOf } from './palette.ts';
 export { createPerson, type PersonMesh } from './person-mesh.ts';
-export { SLOTS, SLOT_COUNT, type PersonLod, type PersonShape, type Slot } from './types.ts';
+export { SLOTS, SLOT_COUNT, OWN_COLOR, type Slot } from './slots.ts';
+export type { PersonArrays, PersonLod, PersonShape } from './types.ts';
+export { personKey } from './body.ts';
+export { bodyOf, luckOf, type Luck } from './traits.ts';
+export * from './wardrobe.ts';
 export { BONES, BONE_COUNT, boneIndex, type BoneName } from './skeleton.ts';

@@ -20,7 +20,7 @@ const TEXTURE_SIZE = 256;
 export class WaterSystem implements WaterService {
   static async create(ctx: GameContext, render: RenderService): Promise<WaterSystem> {
     const jobs = ctx.services.tryGet('jobs');
-    const textures = jobs ? jobs.run('water/textures', { size: TEXTURE_SIZE }, { priority: 5 })
+    const textures = jobs ? jobs.run('water/textures', { size: TEXTURE_SIZE }, { priority: 150 })
       : import('./textures.ts').then((m) => ({ ripples: m.rippleTexture(TEXTURE_SIZE), foam: m.foamTexture(TEXTURE_SIZE) }));
     return new WaterSystem(ctx, render, new Ripples(TEXTURE_SIZE, await textures));
   }
@@ -62,7 +62,7 @@ export class WaterSystem implements WaterService {
     const world = this.#ctx.services.tryGet('world'), jobs = this.#ctx.services.tryGet('jobs');
     if (!world) return;
     const { heights, buildings: { xz, y, height } } = world.far, input = { heights, buildings: { xz, y, height } };
-    this.setMap(await (jobs ? jobs.run('water/sea-map', input, { priority: 4 }) : import('./sea-grid.ts').then((m) => m.buildSeaMap(input.heights, input.buildings))));
+    this.setMap(await (jobs ? jobs.run('water/sea-map', input, { priority: 140 }) : import('./sea-grid.ts').then((m) => m.buildSeaMap(input.heights, input.buildings))));
   }
 
   /** Registers the tile layers; call in `init`. */
@@ -124,7 +124,9 @@ export class WaterSystem implements WaterService {
     u.cameraHeight.value = y;
     u.update(this.#time, wind.x, wind.z, this.#rain, bank);
     shared.horizon.update(x, z, globals.night.value);
-    const below = y < 3 && y > -80 && this.#isSea(x, z) && y < this.heightAt(x, z);
+    // In a tunnel under the sea the air is dry.
+    const { services } = this.#ctx, me = services.tryGet('player')?.body, dry = me !== undefined && services.tryGet('physics')?.isUnderground(me) === true;
+    const below = !dry && y < 3 && y > -80 && this.#isSea(x, z) && y < this.heightAt(x, z);
     u.under.value = below ? 1 : 0;
     this.#sea.update(ox, oz, y, camera.far);
     this.#wakes.follow(ox, oz);

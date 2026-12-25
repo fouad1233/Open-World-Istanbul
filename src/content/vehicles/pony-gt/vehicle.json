@@ -1,0 +1,30 @@
+{
+  "id": "pony-gt",
+  "make": "Fordan",
+  "model": "Pony GT",
+  "kind": "car",
+  "class": "sports",
+  "description": {
+    "tr": "Beş litrelik V8, dört nala. Her benzinci seni ismiyle tanır.",
+    "en": "A five-litre V8 at full gallop. Every petrol station knows you by name."
+  },
+  "price": 5900000,
+  "traffic": 0.06,
+  "colors": [
+    "#ffae00",
+    "#15171a",
+    "#b3141b",
+    "#e9ebec",
+    "#1a3f86",
+    "#5a6066"
+  ],
+  "dimensions": {
+    "length": 4.79,
+    "width": 1.916,
+    "height": 1.38
+  },
+  "tags": [
+    "fast",
+    "muscle"
+  ]
+}

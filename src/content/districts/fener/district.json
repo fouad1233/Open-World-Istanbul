@@ -1,0 +1,681 @@
+{
+ "id": "fener",
+ "name": {
+  "tr": "Fener",
+  "en": "Fener"
+ },
+ "municipality": "Fatih",
+ "side": "europe",
+ "neighbourhoods": [
+  "Fatih/Derviş Ali Mahallesi",
+  "Fatih/Yavuz Sultan Selim Mahallesi"
+ ],
+ "center": [
+  41.029,
+  28.951
+ ],
+ "about": {
+  "tr": "Tepede kırmızı tuğlalı Rum Lisesi, aşağıda Patrikhane. Arası yokuş, merdiven, antikacı, kedi ve top oynayan çocuk.",
+  "en": "The red brick Greek school on the hill, the Patriarchate below, and between them steps, antique shops, cats and children."
+ },
+ "style": {
+  "facades": {
+   "rowhouse": 7,
+   "levantine": 3,
+   "apartment": 4,
+   "timber": 1
+  },
+  "palette": [
+   "#a8604a",
+   "#c9a15a",
+   "#d9c3a0",
+   "#8f4a3c",
+   "#7f9a9a",
+   "#c77b6a",
+   "#e6d5b8",
+   "#9aa57c"
+  ],
+  "roofs": {
+   "hipped": 5,
+   "flat": 4,
+   "gabled": 1
+  },
+  "floors": {
+   "min": 2,
+   "max": 5,
+   "typical": 3
+  },
+  "shopfronts": 0.3,
+  "streets": "cobble",
+  "wear": 0.62,
+  "greenery": 0.2
+ },
+ "life": {
+  "pedestrians": 1.0,
+  "traffic": 0.35,
+  "parkedCars": 0.65,
+  "people": {
+   "child": 5,
+   "local-woman": 3,
+   "local-man": 3,
+   "elder-woman": 2,
+   "elder-man": 2,
+   "student": 2,
+   "tourist": 2
+  },
+  "vehicles": {
+   "haci-124": 3,
+   "toroslu-12": 3,
+   "anatol-s16": 2,
+   "panel-van": 1,
+   "taxi": 2
+  },
+  "animals": {
+   "cats": 30,
+   "dogs": 4,
+   "gulls": 10,
+   "pigeons": 12
+  }
+ },
+ "landmarks": [
+  {
+   "id": "fener-rum-lisesi",
+   "name": {
+    "tr": "Fener Rum Lisesi",
+    "en": "Phanar Greek Orthodox College"
+   },
+   "kind": "school",
+   "file": "landmarks/fener-rum-lisesi",
+   "at": [
+    41.027822,
+    28.948375
+   ],
+   "headingDeg": 14.5,
+   "height": 38.9,
+   "radius": 36,
+   "about": {
+    "tr": "Haliç'in her yerinden görünen kırmızı kale. Tuğlaları Marsilya'dan gelmiş, 1881'den beri ders veriyor.",
+    "en": "The red castle seen from all over the Golden Horn, built of Marseille brick and teaching since 1881."
+   },
+   "clear": {
+    "osm": [
+     "w238243700"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.027822,
+       28.948375
+      ],
+      "radius": 42
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ],
+   "floodlight": "#ffd2a0"
+  },
+  {
+   "id": "fener-patrikhane",
+   "name": {
+    "tr": "Fener Rum Patrikhanesi",
+    "en": "Ecumenical Patriarchate"
+   },
+   "kind": "church",
+   "file": "landmarks/fener-patrikhane",
+   "at": [
+    41.029121,
+    28.951895
+   ],
+   "headingDeg": 317.5,
+   "height": 16.7,
+   "radius": 31,
+   "about": {
+    "tr": "Ortodoks dünyasının merkezi, mütevazı bir avlunun içinde. Ortadaki siyah kapı 1821'den beri açılmaz.",
+    "en": "The centre of the Orthodox world in a modest yard. The black middle gate has stayed shut since 1821."
+   },
+   "clear": {
+    "osm": [
+     "w526875901"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.029121,
+       28.951895
+      ],
+      "radius": 19
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ]
+  },
+  {
+   "id": "fener-yavuz-selim",
+   "name": {
+    "tr": "Yavuz Selim Camii",
+    "en": "Yavuz Selim Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/fener-yavuz-selim",
+   "at": [
+    41.0265,
+    28.951421
+   ],
+   "headingDeg": 318.8,
+   "height": 48.7,
+   "radius": 57,
+   "about": {
+    "tr": "Kanuni'nin babası için 1522'de tamamlattığı cami. Tek kubbe, iki minare, altında bütün Haliç.",
+    "en": "Finished in 1522 by Suleiman for his father: one dome, two minarets and the whole Golden Horn below."
+   },
+   "clear": {
+    "osm": [
+     "r7328115"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.0265,
+       28.951421
+      ],
+      "radius": 60
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ]
+  },
+  {
+   "id": "fener-kanli-kilise",
+   "name": {
+    "tr": "Kanlı Kilise",
+    "en": "St Mary of the Mongols"
+   },
+   "kind": "church",
+   "file": "landmarks/fener-kanli-kilise",
+   "at": [
+    41.029625,
+    28.949049
+   ],
+   "headingDeg": 285.8,
+   "height": 14.2,
+   "radius": 13,
+   "about": {
+    "tr": "Moğol hanına gelin giden Bizans prensesi Maria'nın kilisesi. Fetihten beri hiç camiye çevrilmedi.",
+    "en": "The church of Maria, a Byzantine princess married to a Mongol khan. It was never turned into a mosque."
+   },
+   "clear": {
+    "osm": [
+     "w261825033"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.029625,
+       28.949049
+      ],
+      "radius": 16
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ]
+  },
+  {
+   "id": "fener-pammakaristos",
+   "name": {
+    "tr": "Fethiye Camii ve Müzesi",
+    "en": "Pammakaristos (Fethiye) Museum"
+   },
+   "kind": "museum",
+   "file": "landmarks/fener-pammakaristos",
+   "at": [
+    41.029078,
+    28.946409
+   ],
+   "headingDeg": 277.5,
+   "height": 18.9,
+   "radius": 17,
+   "about": {
+    "tr": "Yan şapelindeki altın mozaikler Kariye'den sonra şehrin en güzelleri.",
+    "en": "The gold mosaics of its side chapel are second only to Chora."
+   },
+   "clear": {
+    "osm": [
+     "w136456159"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.029078,
+       28.946409
+      ],
+      "radius": 22
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ]
+  }
+ ],
+ "places": [
+  {
+   "id": "fener-merdivenler",
+   "name": {
+    "tr": "Merdivenli Mektep Sokağı",
+    "en": "Schoolhouse Steps"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.03003,
+    28.949
+   ]
+  },
+  {
+   "id": "fener-cukurbostan",
+   "name": {
+    "tr": "Çukurbostan Parkı",
+    "en": "Aspar Cistern Park"
+   },
+   "type": "park",
+   "at": [
+    41.0269,
+    28.95015
+   ]
+  },
+  {
+   "id": "fener-antikaci",
+   "name": {
+    "tr": "Zaman Deposu Antika",
+    "en": "Time Store Antiques"
+   },
+   "type": "shop",
+   "at": [
+    41.029656,
+    28.949935
+   ],
+   "shop": "carpets-souvenirs",
+   "headingDeg": 270
+  },
+  {
+   "id": "fener-cay",
+   "name": {
+    "tr": "Patrik Yolu Çay Evi",
+    "en": "Patriarch Road Tea House"
+   },
+   "type": "cafe",
+   "at": [
+    41.030266,
+    28.950115
+   ],
+   "shop": "tea-house",
+   "headingDeg": 90
+  },
+  {
+   "id": "fener-bakkal",
+   "name": {
+    "tr": "Merdiven Bakkalı",
+    "en": "Steps Grocer"
+   },
+   "type": "shop",
+   "at": [
+    41.029764,
+    28.949935
+   ],
+   "shop": "corner-shop",
+   "headingDeg": 270
+  },
+  {
+   "id": "fener-patrikhane-kapisi",
+   "name": {
+    "tr": "Patrikhane Kapısı",
+    "en": "Patriarchate Gate"
+   },
+   "type": "monument",
+   "at": [
+    41.029247,
+    28.951705
+   ]
+  }
+ ],
+ "props": [
+  {
+   "prop": "bookseller-table",
+   "at": [
+    41.029656,
+    28.949923
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "copper-table",
+   "at": [
+    41.029633,
+    28.949923
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "chalk-board",
+   "at": [
+    41.029676,
+    28.949923
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "food-bowls",
+   "at": [
+    41.030039,
+    28.948964
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 2,
+    "spacing": 1.5
+   }
+  },
+  {
+   "prop": "cat-house",
+   "at": [
+    41.030039,
+    28.949071
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "cat-house-small",
+   "at": [
+    41.029602,
+    28.949925
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "tea-stool",
+   "at": [
+    41.030248,
+    28.950134
+   ],
+   "headingDeg": 90,
+   "row": {
+    "count": 4,
+    "spacing": 0.9
+   }
+  },
+  {
+   "prop": "tea-house-tray-table",
+   "at": [
+    41.030239,
+    28.950134
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "tub-wood",
+   "at": [
+    41.030021,
+    28.949143
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 4,
+    "spacing": 2.0
+   }
+  },
+  {
+   "prop": "bench-painted",
+   "at": [
+    41.0269,
+    28.95005
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "drinking-fountain",
+   "at": [
+    41.027,
+    28.9503
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "flag-string",
+   "at": [
+    41.02971,
+    28.949899
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "laundry-rack",
+   "at": [
+    41.030021,
+    28.949357
+   ],
+   "headingDeg": 0
+  }
+ ],
+ "people": [
+  {
+   "archetype": "child",
+   "activity": "clap",
+   "at": [
+    41.03003,
+    28.948952
+   ],
+   "headingDeg": 90,
+   "chance": 0.8,
+   "hours": [
+    9,
+    20
+   ]
+  },
+  {
+   "archetype": "child",
+   "activity": "talk",
+   "at": [
+    41.030034,
+    28.948994
+   ],
+   "headingDeg": 270,
+   "chance": 0.8,
+   "hours": [
+    9,
+    20
+   ]
+  },
+  {
+   "archetype": "child",
+   "activity": "clap",
+   "at": [
+    41.030026,
+    28.949095
+   ],
+   "headingDeg": 200,
+   "chance": 0.6,
+   "hours": [
+    9,
+    20
+   ]
+  },
+  {
+   "archetype": "elder-woman",
+   "activity": "sit",
+   "at": [
+    41.030035,
+    28.949238
+   ],
+   "headingDeg": 180,
+   "chance": 0.85
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "sit-tea",
+   "at": [
+    41.029665,
+    28.94992
+   ],
+   "headingDeg": 270,
+   "chance": 0.85
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit-tea",
+   "at": [
+    41.030248,
+    28.950134
+   ],
+   "headingDeg": 90,
+   "chance": 0.85
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "talk",
+   "at": [
+    41.03023,
+    28.950144
+   ],
+   "headingDeg": 0,
+   "chance": 0.85
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "pet",
+   "at": [
+    41.029611,
+    28.949918
+   ],
+   "headingDeg": 270,
+   "chance": 0.85
+  },
+  {
+   "archetype": "student",
+   "activity": "sit",
+   "at": [
+    41.0269,
+    28.95008
+   ],
+   "headingDeg": 0,
+   "chance": 0.85
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.03003,
+    28.949476
+   ],
+   "headingDeg": 270,
+   "chance": 0.85
+  },
+  {
+   "archetype": "police",
+   "activity": "idle",
+   "at": [
+    41.029265,
+    28.951681
+   ],
+   "headingDeg": 317,
+   "chance": 0.85
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "toroslu-12",
+   "at": [
+    41.02953,
+    28.949916
+   ],
+   "headingDeg": 0,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "haci-124",
+   "at": [
+    41.029836,
+    28.949916
+   ],
+   "headingDeg": 5,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "anatol-s16",
+   "at": [
+    41.029404,
+    28.949905
+   ],
+   "headingDeg": 135,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.029337,
+    28.951562
+   ],
+   "headingDeg": 45,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "panel-van",
+   "at": [
+    41.030158,
+    28.950146
+   ],
+   "headingDeg": 315,
+   "chance": 0.4
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.030041,
+    28.949298
+   ],
+   "y": 0.8,
+   "hint": {
+    "tr": "Merdivenleri say; kedinin uyuduğu basamakta dur.",
+    "en": "Count the steps and stop where the cat sleeps."
+   }
+  },
+  {
+   "at": [
+    41.029256,
+    28.951669
+   ],
+   "y": 1.4,
+   "hint": {
+    "tr": "Açılmayan kapının yanında, gözünü yukarı kaldırma.",
+    "en": "Beside the gate that never opens; keep your eyes low."
+   }
+  },
+  {
+   "at": [
+    41.02688,
+    28.9504
+   ],
+   "y": 0.9,
+   "hint": {
+    "tr": "Eski sarnıcın yeni çimeninde, bankın arkasında.",
+    "en": "Behind a bench on the new grass of the old cistern."
+   }
+  }
+ ]
+}

@@ -10,6 +10,12 @@ const ALARM = 14;
 /** Seconds after which nobody is the victim of a theft any more. */
 const VICTIM = 6;
 
+/** Rate of the clip `sit-ride.bicycle` per metre per second: one turn of the cranks every 4.5 m. */
+const CRANK = 0.19;
+
+/** `pace` = rate at which somebody on a bicycle pedals now. */
+interface Place { vehicle: VehicleActor; seat: string; pace: number }
+
 const handleOf = (who: EntityRef): CharacterHandle | undefined => (who as { handle?: CharacterHandle }).handle ?? (who as { character?: CharacterHandle }).character;
 
 /** Who sits where: getting in and out, theft, broken windows, and the figures on the seats. */
@@ -18,7 +24,7 @@ export class Crew {
   onBreak: (v: VehicleActor, node: string | null) => void = () => {};
   readonly #ctx: GameContext;
   readonly #physics: PhysicsService;
-  readonly #inside = new Map<EntityRef, { vehicle: VehicleActor; seat: string }>();
+  readonly #inside = new Map<EntityRef, Place>();
   /** Drivers who were pulled out a moment ago. */
   readonly #victims = new Map<VehicleActor, { who: EntityRef; at: number }>();
 
@@ -42,7 +48,7 @@ export class Crew {
       if (player) this.#breakIn(v, seat.door ?? null);
     }
     v.occupants.set(id, who);
-    this.#inside.set(who, { vehicle: v, seat: id });
+    this.#inside.set(who, { vehicle: v, seat: id, pace: 1 });
     if (seat.role === 'driver') {
       v.forgetSwitch();
       if (!v.flood?.drowned) v.engineOn = true;
@@ -50,7 +56,9 @@ export class Crew {
     }
     const handle = handleOf(who);
     if (handle && 'mount' in handle) handle.mount = v.def.kind === 'bike' ? 'motorcycle' : v.def.kind === 'bicycle' ? 'bicycle' : 'car';
-    handle?.play(this.#pose(v, id));
+    // The clip for the saddle by its name; a figure that knows its mount chooses it by itself.
+    if (handle?.playClip && !('mount' in handle) && twoWheeled(v.def) && seat.pose !== 'stand') handle.playClip(v.def.kind === 'bike' ? 'sit-ride.motorcycle' : 'sit-ride.bicycle');
+    else handle?.play(this.#pose(v, id));
     this.#seat(v, id, who);
     this.#ctx.events.emit('vehicle:entered', { vehicle: v, who, seat: id });
     return true;
@@ -64,12 +72,7 @@ export class Crew {
     const spot = exitSpot(this.#physics, v, seat) ?? (force ? v.doorAt(id)!.position : null);
     if (!spot) return null;
     if (seat.role === 'driver' && who.kind !== 'player') this.#victims.set(v, { who, at: this.#ctx.time.elapsed });
-    this.#take(who);
-    const handle = handleOf(who);
-    if (handle && who.kind !== 'player') {
-      [handle.position.x, handle.position.y, handle.position.z] = spot;
-      handle.play('idle');
-    }
+    this.#take(who, spot);
     return spot;
   }
 
@@ -97,7 +100,18 @@ export class Crew {
 
   /** Every frame, after everything has moved. */
   update(): void {
-    for (const [who, { vehicle, seat }] of this.#inside) this.#seat(vehicle, seat, who);
+    for (const [who, place] of this.#inside) {
+      this.#seat(place.vehicle, place.seat, who);
+      if (place.vehicle.def.kind === 'bicycle') this.#pedal(who, place);
+    }
+  }
+
+  /** The feet turn as fast as the wheels ask for, and rest when it rolls backwards or stands. */
+  #pedal(who: EntityRef, place: Place): void {
+    const rate = Math.round(Math.max(0, place.vehicle.speed) * CRANK * 8) / 8, handle = handleOf(who);
+    if (rate === place.pace || !handle?.playClip || 'mount' in handle) return;
+    place.pace = rate;
+    handle.playClip('sit-ride.bicycle', { speed: rate });
   }
 
   #pose(v: VehicleActor, id: string): AnimationId {
@@ -108,7 +122,7 @@ export class Crew {
   #seat(v: VehicleActor, id: string, who: EntityRef): void {
     const handle = handleOf(who);
     if (!handle) return;
-    seatPoint(v, seatOf(v, id)!, handle.position);
+    seatPoint(v, seatOf(v, id)!, handle.position, !handle.tilt);
     handle.yaw = v.yaw;
     if (handle.tilt) {
       handle.tilt.pitch = pitchOf(v.turn);
@@ -116,7 +130,8 @@ export class Crew {
     }
   }
 
-  #take(who: EntityRef): void {
+  /** `spot` = where somebody else than the player stands from now on; whoever hears `vehicle:left` finds them there. */
+  #take(who: EntityRef, spot: Vec3 | null = null): void {
     const { vehicle: v, seat } = this.#inside.get(who)!;
     this.#inside.delete(who);
     v.occupants.delete(seat);
@@ -128,6 +143,10 @@ export class Crew {
       v.siren = false;
       v.forgetSwitch();
       Object.assign(v.controls, { throttle: 0, brake: 0, steer: 0, handbrake: 0, pitch: 0, roll: 0, yaw: 0, collective: 0, boost: 0, horn: false });
+    }
+    if (spot && handle && who.kind !== 'player') {
+      [handle.position.x, handle.position.y, handle.position.z] = spot;
+      handle.play('idle');
     }
     this.#ctx.events.emit('vehicle:left', { vehicle: v, who });
   }

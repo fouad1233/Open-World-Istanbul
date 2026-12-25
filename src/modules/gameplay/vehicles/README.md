@@ -39,6 +39,7 @@ stateDiagram-v2
 | File | What |
 | --- | --- |
 | `system.ts` | The service: owns all vehicles, runs the modes, fire and wrecks |
+| `bring.ts` | F3 panel, `bring: taxi`: puts a vehicle in front of the player, boats on the nearest water |
 | `actor.ts` | `Vehicle` itself: state, lamps switch, seats and doors by name |
 | `catalogue.ts` | Folder scan, checks a definition before it can do harm, list of broken ones |
 | `models.ts`, `model-parts.ts`, `jobs/` | Builds levels in a worker; takes the lamps out, splits the glass off, melts far levels into one piece |
@@ -49,7 +50,7 @@ stateDiagram-v2
 | `crashes.ts`, `damage.ts` | Contacts to damage, running people over, thrown riders, explosion |
 | `doors.ts`, `lamps.ts`, `water.ts` | Hinges, which lamp shines, floating and sinking |
 | `view/` | Everything drawn, see its README |
-| `yard.ts` | Test world with the real physics and cars |
+| `yard.ts` | Test world with the real physics and cars; `boarding.test.ts` sends the real player through both doors of every vehicle of the game |
 
 ## Numbers
 
@@ -59,6 +60,7 @@ Main thread for 25 led, 6 driven and 29 parked vehicles: 0.35–0.8 ms in the me
 
 ## Traps
 
+- The figures of `characters` cannot lean yet (`CharacterHandle.tilt` of the contract is missing): `seatPoint(..., stiff)` keeps the hips of an upright rider on the leaning saddle and puts the driver of an overturned car inside it. With `tilt` this ends by itself.
 - The sea has a level but no shore: `water.ts` only works where `world.isWater` says so and never for a body that is `underground`, or cars in the Bosphorus tunnel would drown.
 - A lamp in the `lights` service is far weaker than a real one (see `BEAM` in `view/beams.ts`): the exposure opens at night and turns anything stronger into a white patch.
 - `place(position, yaw, velocity)` takes arrays `[x, y, z]`, as everywhere in the contract, not `{ x, y, z }`.

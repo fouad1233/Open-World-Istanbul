@@ -1,0 +1,25 @@
+{
+  "id": "water-taxi",
+  "make": "Haliç Tersanesi",
+  "model": "Kestirme",
+  "kind": "boat",
+  "class": "speedboat",
+  "description": {
+    "tr": "Sarı-siyah deniz taksisi: köprü trafiğine bakıp el sallarsın, karşıya sekiz dakikada geçersin.",
+    "en": "The yellow and black water taxi: wave at the bridge traffic and be across in eight minutes."
+  },
+  "price": 2900000,
+  "traffic": 0.45,
+  "colors": [
+    "#f3b61f"
+  ],
+  "dimensions": {
+    "length": 9.9,
+    "width": 3.0,
+    "height": 3.0
+  },
+  "tags": [
+    "taxi",
+    "covered"
+  ]
+}

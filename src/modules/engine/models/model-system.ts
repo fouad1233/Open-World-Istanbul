@@ -7,7 +7,7 @@ import { RigidPose } from './rigid-pose.ts';
 
 /** Geometry nobody uses stays this long in memory (bytes): the same few cars leave and come back all the time. */
 const IDLE_BYTES = 64 * 2 ** 20;
-const NO_COLOR: readonly [string, string] = ['#b02020', '#202020'];
+const NO_COLOR: readonly [string, string] = ['#ffffff', '#202020'];
 
 interface StaticSet {
   root: Group;

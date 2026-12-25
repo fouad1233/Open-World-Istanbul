@@ -66,7 +66,7 @@ export default {
   size: { x: 14.4, y: 3.4, z: 9.2 },
   spawn: { position: [0.45, 0.02, 2.95], yaw: 0.25 },
   view: { scene: 'skyline', height: 262, headingDeg: 172 },
-  door: { at: [41.0791, 29.0108], headingDeg: 90 },
+  door: { at: [41.08495, 29.00581], headingDeg: 88 },
   price: { buy: 640_000 },
   stock: { 'toast-raw': 2, 'chicken-raw': 1, 'macaroni-tray': 1, 'white-cheese': 1, ayran: 1 },
   plan,

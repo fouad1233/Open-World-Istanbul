@@ -25,7 +25,7 @@ const plan: RoomPlan = {
 };
 
 const furniture: Furnishing[] = [
-  { kind: 'clock', at: [-1.6, 2.35, S - 0.02], yaw: SOUTH, w: 0.4, color: '#2b2e33' },
+  { kind: 'clock', at: [0.4, 2.35, S - 0.02], yaw: SOUTH, w: 0.4, color: '#2b2e33' },
   { kind: 'radiator', at: [2.5, N + 0.02], yaw: NORTH, w: 1.2 },
   { kind: 'plant', at: [W + 0.4, N + 0.4], h: 1.3 },
   { kind: 'bookshelf', at: [0.75, S - 0.02], yaw: SOUTH, w: 1.1, h: 2.0 },
@@ -75,6 +75,9 @@ export default {
   size: { x: 9.6, y: 3.4, z: 10.6 },
   spawn: { position: [0, 0.02, N + 0.85], yaw: PI },
   view: { scene: 'street', height: 1.5, headingDeg: 320 },
+  // A side street of Tarlabaşı Boulevard.
+  door: { at: [41.03674, 28.97976], headingDeg: 329 },
+  blip: 'police',
   plan,
   furniture,
 

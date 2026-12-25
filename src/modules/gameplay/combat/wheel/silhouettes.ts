@@ -1,0 +1,22 @@
+/** Outlines on a 64 x 32 field, barrel to the left. One colour, so they read at a glance. */
+export const SILHOUETTES: Readonly<Record<string, string>> = {
+  fists: 'M20 9c0-2 2-3 4-3s3 1 3 2c0-2 2-3 4-3s4 1 4 3c0-2 2-2 4-2s3 1 3 3v2c1-1 5-1 5 2v6c0 5-4 8-9 8H30c-6 0-10-3-10-8zM27 9v6M35 9v6M42 11v4',
+  oklava: 'M3 14h9v-1.500h40V14h9v4h-9v1.500H12V18H3z',
+  bat: 'M4 13c0-3 3-4 8-3.600L46 13h11c2-1 4 0 4 3s-2 4-4 3H46l-34 3.600C7 23 4 20 4 17z',
+  knife: 'M4 15C12 10 26 9 38 11v3h2v-2h2v2h16c3 0 3 6 0 6H42v2h-2v-2H20C12 20 7 18 4 15z',
+  kirlangic: 'M10 8h38l3 2v5h-5l3 12h-9l-4-9h-8l-2-3H10z',
+  komiser: 'M8 7h42l3 3v6h-6l4 13h-11l-4-10h-9l-3-4H8zM12 10h6v2h-6z',
+  esekarisi: 'M4 12h10v-2h26v2h16v3H42l1 9h-6l-2-7h-6v12h-6V17h-9v-2H4z',
+  cifteli: 'M2 12h40l6 1 13 5v6l-14-4-6-2h-5l-2 2h-3v-3H14v-2H2z',
+  poyraz: 'M2 13h12v-2h26l2 1h7l12 2v7l-12-3h-6l2 7h-6l-3-7h-4c0 5 1 7 3 9l-6 2c-3-3-4-7-4-11h-9v-3H2z',
+  sahin: 'M1 14h24v-2h3V9h18v3h3l12 5v7l-14-5h-7l-3 2-3-2H20v-2H1z',
+  'ramazan-topu': 'M1 13l6-4 5 3h42l6-2v13l-6-2H40l2 7h-5l-2-7h-7l1 5h-5l-1-5H12l-5 3-6-4z',
+  tomato: 'M32 9c-9-3-15 2-15 9 0 8 7 11 15 11s15-3 15-11c0-7-6-12-15-9zM32 9c-3-1-5-1-7 1 2 1 5 1 7-1zm0 0c0-3 1-5 3-6l1 2c-1 1-2 2-4 4zm0 0c3-1 5-1 7 1-2 1-5 1-7-1z',
+  shoe: 'M6 20c5-2 13-3 18-9l3 2 4-4 13-2c4 0 11 2 11 8v9H6c-2 0-2-3 0-4zM6 25h49v3H6z',
+  firecracker: 'M14 12h30c2 0 2 9 0 9H14c-2 0-2-9 0-9zM46 16c4-4 7 2 10-3l1 1c-3 6-7 0-11 4zM20 12v9M38 12v9',
+  molotov: 'M8 15c4-6 4-1 8-3 3-1 5 1 8 1h6l8-3h14c4 0 4 13 0 13H38l-8-3h-6c-3 0-6 2-9 0-2-1-6 1-7-5z',
+  melee: 'M4 13c0-3 3-4 8-3.600L46 13h11c4 0 4 6 0 6H46l-34 3.600C7 23 4 20 4 17z',
+  pistol: 'M10 8h38l3 2v5h-5l3 12h-9l-4-9h-8l-2-3H10z', smg: 'M4 12h10v-2h26v2h16v3H42l1 9h-6l-2-7h-6v12h-6V17h-9v-2H4z',
+  shotgun: 'M2 12h40l6 1 13 5v6l-14-4-6-2h-5l-2 2h-3v-3H14v-2H2z', rifle: 'M1 14h24v-2h3V9h18v3h3l12 5v7l-14-5h-7l-3 2-3-2H20v-2H1z',
+  launcher: 'M1 13l6-4 5 3h42l6-2v13l-6-2H40l2 7h-5l-2-7h-7l1 5h-5l-1-5H12l-5 3-6-4z', thrown: 'M14 12h30c2 0 2 9 0 9H14c-2 0-2-9 0-9z',
+};

@@ -1,5 +1,5 @@
 import type { ClearZone, DistrictManifest, FarData, LatLon } from '@contracts';
-import { inZone } from '@kit/world/index.ts';
+import { circleOf, inZone } from '@kit/world/index.ts';
 
 /**
  * Takes the buildings that landmarks replace out of the coarse city: their boxes get height 0. The world module does the
@@ -11,7 +11,7 @@ export function clearFarBoxes(boxes: FarData['buildings'], manifests: Iterable<D
     if (c.what && !c.what.includes('buildings')) return;
     for (const id of c.osm ?? []) ids.add(id.startsWith('r') ? -Number(id.slice(1)) : Number(id.slice(1)));
     if (c.circle) {
-      const { x, z } = toLocal(c.circle.at), r = c.circle.radius;
+      const { circle, radius: r } = circleOf(c), { x, z } = toLocal(circle);
       areas.push({ circle: [x, z, r], x, z, r });
     }
     if (c.polygon) {
@@ -19,7 +19,11 @@ export function clearFarBoxes(boxes: FarData['buildings'], manifests: Iterable<D
       areas.push({ polygon, x, z, r: Math.max(...polygon.map((p) => Math.hypot(p[0] - x, p[1] - z))) });
     }
   };
-  for (const d of manifests) for (const c of [...(d.clear ?? []), ...d.landmarks.flatMap((l) => l.clear ?? [])]) add(c);
+  for (const d of manifests) for (const c of [...(d.clear ?? []), ...d.landmarks.flatMap((l) => l.clear ?? [])]) {
+    try {
+      add(c);
+    } catch { /* a wrong entry; the world module names it in the log */ }
+  }
 
   let n = 0;
   for (let i = 0; i < boxes.count; i++) {

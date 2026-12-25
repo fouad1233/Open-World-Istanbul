@@ -1,0 +1,1047 @@
+{
+  "id": "galata-bridge",
+  "name": {
+    "tr": "Galata Köprüsü",
+    "en": "Galata Bridge"
+  },
+  "municipality": "Beyoğlu",
+  "side": "water",
+  "neighbourhoods": [],
+  "center": [41.019991, 28.973117],
+  "about": {
+    "tr": "Üstte tramvay, korkuluk boyunca oltalar, altta balık kokusu ve garson çağrıları. İstanbul burada karşıya geçmez, oyalanır.",
+    "en": "Trams above, rods all along the railing, and below the smell of fish and the calls of the waiters. Istanbul does not cross here, it lingers."
+  },
+  "style": {
+    "facades": {
+      "levantine": 4,
+      "apartment": 4,
+      "office": 2
+    },
+    "palette": [
+      "#d9cdb6",
+      "#c6b48f",
+      "#b7a48c",
+      "#cdc6ba",
+      "#a8988a",
+      "#dcc096"
+    ],
+    "roofs": {
+      "flat": 5,
+      "hipped": 3
+    },
+    "floors": {
+      "min": 2,
+      "max": 6,
+      "typical": 4
+    },
+    "shopfronts": 0.9,
+    "streets": "asphalt",
+    "wear": 0.5,
+    "greenery": 0.03
+  },
+  "life": {
+    "pedestrians": 2.6,
+    "traffic": 1.3,
+    "parkedCars": 0,
+    "people": {
+      "fisherman": 5,
+      "tourist": 4,
+      "local-man": 3,
+      "local-woman": 3,
+      "student": 2,
+      "elder-man": 2,
+      "child": 1,
+      "tea-seller": 1
+    },
+    "vehicles": {
+      "taxi": 4,
+      "city-bus": 3,
+      "dolmus": 1,
+      "scooter-courier": 1
+    },
+    "animals": {
+      "cats": 8,
+      "dogs": 1,
+      "gulls": 80,
+      "pigeons": 20
+    }
+  },
+  "landmarks": [
+    {
+      "id": "galata-koprusu",
+      "name": {
+        "tr": "Galata Köprüsü",
+        "en": "Galata Bridge"
+      },
+      "kind": "bridge",
+      "file": "landmarks/galata-koprusu",
+      "at": [41.019991, 28.973117],
+      "headingDeg": 0,
+      "height": 22.5,
+      "radius": 252,
+      "y": 0,
+      "floodlight": "#3a4a63",
+      "about": {
+        "tr": "Bu yerdeki beşinci köprü; 1994'te açıldı, ortası gemiler için kalkar. Oltacılar gece gündüz yukarıda, balığı yiyenler aşağıda.",
+        "en": "The fifth bridge on this spot, opened in 1994; its middle lifts for ships. The anglers stand above day and night, those who eat the fish sit below."
+      }
+    }
+  ],
+  "places": [
+    {
+      "id": "kopru-ortasi",
+      "name": {
+        "tr": "Köprünün Ortası",
+        "en": "Middle of the Bridge"
+      },
+      "type": "viewpoint",
+      "at": [41.019919, 28.973329],
+      "headingDeg": 119
+    },
+    {
+      "id": "halic-korkulugu",
+      "name": {
+        "tr": "Haliç Korkuluğu",
+        "en": "Golden Horn Railing"
+      },
+      "type": "viewpoint",
+      "at": [41.020087, 28.972922],
+      "headingDeg": 299
+    },
+    {
+      "id": "kopru-alti-emin",
+      "name": {
+        "tr": "Eminönü Köprüaltı",
+        "en": "Eminönü Underbridge"
+      },
+      "type": "viewpoint",
+      "at": [41.019302, 28.9729],
+      "headingDeg": 118
+    },
+    {
+      "id": "marti-balik",
+      "name": {
+        "tr": "Martı Balık",
+        "en": "Seagull Fish House"
+      },
+      "type": "food",
+      "at": [41.019195, 28.97279],
+      "headingDeg": 118,
+      "shop": "fish-restaurant"
+    },
+    {
+      "id": "lufer-sofrasi",
+      "name": {
+        "tr": "Lüfer Sofrası",
+        "en": "The Bluefish Table"
+      },
+      "type": "food",
+      "at": [41.019485, 28.972525],
+      "headingDeg": 298,
+      "shop": "fish-restaurant"
+    },
+    {
+      "id": "iskele-meyhanesi",
+      "name": {
+        "tr": "İskele Meyhanesi",
+        "en": "Pier Tavern"
+      },
+      "type": "food",
+      "at": [41.020513, 28.973731],
+      "headingDeg": 119,
+      "shop": "meyhane"
+    },
+    {
+      "id": "capari-balik-ekmek",
+      "name": {
+        "tr": "Çapari Balık Ekmek",
+        "en": "Çapari Fish Sandwiches"
+      },
+      "type": "food",
+      "at": [41.020856, 28.973512],
+      "headingDeg": 300,
+      "shop": "fish-boat"
+    },
+    {
+      "id": "kopru-cayi",
+      "name": {
+        "tr": "Köprüaltı Çayevi",
+        "en": "Underbridge Tea House"
+      },
+      "type": "cafe",
+      "at": [41.020811, 28.973954],
+      "headingDeg": 119,
+      "shop": "tea-house"
+    },
+    {
+      "id": "lodos-kafe",
+      "name": {
+        "tr": "Lodos Kafe",
+        "en": "South Wind Café"
+      },
+      "type": "cafe",
+      "at": [41.01958, 28.972591],
+      "headingDeg": 298,
+      "shop": "coffee-house"
+    }
+  ],
+  "props": [
+    {
+      "prop": "simit-cart",
+      "at": [41.019813, 28.972753],
+      "headingDeg": 118,
+      "y": 42.44
+    },
+    {
+      "prop": "mussel-stand",
+      "at": [41.020512, 28.973735],
+      "headingDeg": 299,
+      "y": 39.68
+    },
+    {
+      "prop": "mussel-stand",
+      "at": [41.01944, 28.972966],
+      "headingDeg": 298,
+      "y": 40
+    },
+    {
+      "prop": "chestnut-corn-cart",
+      "at": [41.020888, 28.973533],
+      "headingDeg": 119,
+      "y": 32.12
+    },
+    {
+      "prop": "corn-cart",
+      "at": [41.019058, 28.972696],
+      "headingDeg": 298,
+      "y": 30.04
+    },
+    {
+      "prop": "ice-chest",
+      "at": [41.019582, 28.972592],
+      "headingDeg": 118,
+      "y": 41.41
+    },
+    {
+      "prop": "fish-tray",
+      "at": [41.019572, 28.972586],
+      "headingDeg": 118,
+      "y": 41.33
+    },
+    {
+      "prop": "tea-tray-hanging",
+      "at": [41.019912, 28.973311],
+      "headingDeg": 28,
+      "y": 42.83
+    },
+    {
+      "prop": "fish-box",
+      "at": [41.019748, 28.973211],
+      "headingDeg": 48,
+      "y": 42.28
+    },
+    {
+      "prop": "fish-box",
+      "at": [41.019936, 28.973344],
+      "headingDeg": 19,
+      "y": 42.87
+    },
+    {
+      "prop": "fish-box",
+      "at": [41.020194, 28.972996],
+      "headingDeg": 29,
+      "y": 42.06
+    },
+    {
+      "prop": "soda-crate",
+      "at": [41.019781, 28.973231],
+      "headingDeg": 58,
+      "y": 42.38
+    },
+    {
+      "prop": "folding-chair",
+      "at": [41.019722, 28.973183],
+      "headingDeg": 118,
+      "y": 42.17
+    },
+    {
+      "prop": "folding-chair",
+      "at": [41.020003, 28.972869],
+      "headingDeg": 308,
+      "y": 42.63
+    },
+    {
+      "prop": "folding-chair",
+      "at": [41.020286, 28.973071],
+      "headingDeg": 288,
+      "y": 41.44
+    },
+    {
+      "prop": "folding-chair",
+      "at": [41.020404, 28.973671],
+      "headingDeg": 125,
+      "y": 40.47
+    },
+    {
+      "prop": "umbrella-stand",
+      "at": [41.020637, 28.973828],
+      "headingDeg": 30,
+      "y": 38.24
+    },
+    {
+      "prop": "bin-litter",
+      "at": [41.019397, 28.972932],
+      "headingDeg": 298,
+      "y": 39.66
+    },
+    {
+      "prop": "bin-litter",
+      "at": [41.02058, 28.973781],
+      "headingDeg": 299,
+      "y": 38.89
+    },
+    {
+      "prop": "bin-litter",
+      "at": [41.019485, 28.972525],
+      "headingDeg": 118,
+      "y": 40.7
+    },
+    {
+      "prop": "bin-litter",
+      "at": [41.02077, 28.973448],
+      "headingDeg": 120,
+      "y": 35.65
+    },
+    {
+      "prop": "postcard-rack",
+      "at": [41.020591, 28.973793],
+      "headingDeg": 299,
+      "y": 38.78
+    },
+    {
+      "prop": "toy-stand",
+      "at": [41.019398, 28.97246],
+      "headingDeg": 118,
+      "y": 40.03
+    },
+    {
+      "prop": "water-bottles",
+      "at": [41.019796, 28.972741],
+      "headingDeg": 88,
+      "y": 42.38
+    },
+    {
+      "prop": "works-lamp",
+      "at": [41.019927, 28.972808],
+      "headingDeg": 28,
+      "y": 42.72
+    },
+    {
+      "prop": "water-pipe",
+      "at": [41.020378, 28.973643],
+      "headingDeg": 30,
+      "y": 36.07
+    },
+    {
+      "prop": "tea-house-set",
+      "at": [41.020809, 28.97397],
+      "headingDeg": 29,
+      "y": 32.32
+    },
+    {
+      "prop": "tea-house-game",
+      "at": [41.019318, 28.97239],
+      "headingDeg": 28,
+      "y": 34.99
+    },
+    {
+      "prop": "tea-house-set",
+      "at": [41.021088, 28.973608],
+      "headingDeg": 29,
+      "y": 18.81
+    },
+    {
+      "prop": "chalk-board",
+      "at": [41.019347, 28.972914],
+      "headingDeg": 88,
+      "y": 34.74
+    },
+    {
+      "prop": "chalk-board",
+      "at": [41.020758, 28.973932],
+      "headingDeg": 149,
+      "y": 32.83
+    },
+    {
+      "prop": "life-ring",
+      "at": [41.020718, 28.97393],
+      "headingDeg": 299,
+      "y": 33.28
+    },
+    {
+      "prop": "life-ring",
+      "at": [41.019395, 28.972416],
+      "headingDeg": 118,
+      "y": 35.86
+    },
+    {
+      "prop": "fish-box",
+      "at": [41.018804, 28.971971],
+      "headingDeg": 39,
+      "y": 13.46
+    },
+    {
+      "prop": "fish-box",
+      "at": [41.018812, 28.971976],
+      "headingDeg": 15,
+      "y": 13.81
+    },
+    {
+      "prop": "crate-stack",
+      "at": [41.018706, 28.9719],
+      "headingDeg": 28,
+      "y": 9.54
+    },
+    {
+      "prop": "fish-box",
+      "at": [41.021275, 28.974369],
+      "headingDeg": 59,
+      "y": 12.54
+    },
+    {
+      "prop": "crate-stack",
+      "at": [41.021333, 28.9738],
+      "headingDeg": 38,
+      "y": 11.11
+    },
+    {
+      "prop": "bucket",
+      "at": [41.018863, 28.971999],
+      "headingDeg": 29,
+      "y": 16.02
+    },
+    {
+      "prop": "sandwich-board",
+      "at": [41.018383, 28.97167],
+      "headingDeg": 26,
+      "y": 4.13
+    },
+    {
+      "prop": "sandwich-board",
+      "at": [41.02178, 28.974131],
+      "headingDeg": 209,
+      "y": 3.53
+    }
+  ],
+  "people": [
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [41.019731, 28.973203],
+      "headingDeg": 118,
+      "y": 0.17,
+      "hours": [5, 24],
+      "chance": 0.95
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [41.019762, 28.973225],
+      "headingDeg": 118,
+      "y": 0.17,
+      "hours": [5, 14],
+      "chance": 0.85
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [41.019794, 28.973248],
+      "headingDeg": 118,
+      "y": 0.17,
+      "hours": [5, 24],
+      "chance": 0.85
+    },
+    {
+      "archetype": "elder-man",
+      "activity": "fish",
+      "at": [41.01985, 28.973287],
+      "headingDeg": 118,
+      "y": 0.17,
+      "hours": [14, 3],
+      "chance": 0.95
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [41.019905, 28.973327],
+      "headingDeg": 118,
+      "y": 0.17,
+      "hours": [5, 24],
+      "chance": 0.85
+    },
+    {
+      "archetype": "local-man",
+      "activity": "fish",
+      "at": [41.019944, 28.973354],
+      "headingDeg": 119,
+      "y": 0.17,
+      "hours": [5, 14],
+      "chance": 0.85
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [41.020007, 28.9734],
+      "headingDeg": 119,
+      "y": 0.17,
+      "hours": [5, 24],
+      "chance": 0.95
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [41.020064, 28.97344],
+      "headingDeg": 118,
+      "y": 0.17,
+      "hours": [14, 3],
+      "chance": 0.85
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [41.020112, 28.973474],
+      "headingDeg": 118,
+      "y": 0.17,
+      "hours": [5, 24],
+      "chance": 0.85
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [41.020407, 28.973688],
+      "headingDeg": 120,
+      "y": 0.17,
+      "hours": [5, 14],
+      "chance": 0.95
+    },
+    {
+      "archetype": "elder-man",
+      "activity": "fish",
+      "at": [41.020478, 28.973741],
+      "headingDeg": 120,
+      "y": 0.17,
+      "hours": [5, 24],
+      "chance": 0.85
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [41.019382, 28.972957],
+      "headingDeg": 118,
+      "y": 0.17,
+      "hours": [14, 3],
+      "chance": 0.85
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [41.019224, 28.972845],
+      "headingDeg": 118,
+      "y": 0.17,
+      "hours": [5, 24],
+      "chance": 0.95
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [41.01987, 28.97276],
+      "headingDeg": 298,
+      "y": 0.06,
+      "hours": [5, 14],
+      "chance": 0.85
+    },
+    {
+      "archetype": "local-man",
+      "activity": "fish",
+      "at": [41.019925, 28.9728],
+      "headingDeg": 298,
+      "y": 0.06,
+      "hours": [5, 24],
+      "chance": 0.85
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [41.019989, 28.972845],
+      "headingDeg": 298,
+      "y": 0.06,
+      "hours": [14, 3],
+      "chance": 0.95
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [41.020044, 28.972884],
+      "headingDeg": 298,
+      "y": 0.06,
+      "hours": [5, 24],
+      "chance": 0.85
+    },
+    {
+      "archetype": "elder-man",
+      "activity": "fish",
+      "at": [41.020101, 28.972924],
+      "headingDeg": 299,
+      "y": 0.06,
+      "hours": [5, 14],
+      "chance": 0.85
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [41.020156, 28.972964],
+      "headingDeg": 299,
+      "y": 0.06,
+      "hours": [5, 24],
+      "chance": 0.95
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [41.020211, 28.973004],
+      "headingDeg": 299,
+      "y": 0.06,
+      "hours": [14, 3],
+      "chance": 0.85
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [41.020273, 28.973047],
+      "headingDeg": 298,
+      "y": 0.06,
+      "hours": [5, 24],
+      "chance": 0.85
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [41.020329, 28.973086],
+      "headingDeg": 298,
+      "y": 0.06,
+      "hours": [5, 14],
+      "chance": 0.95
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [41.02057, 28.973262],
+      "headingDeg": 300,
+      "y": 0.06,
+      "hours": [5, 24],
+      "chance": 0.85
+    },
+    {
+      "archetype": "local-man",
+      "activity": "fish",
+      "at": [41.020633, 28.973309],
+      "headingDeg": 300,
+      "y": 0.06,
+      "hours": [14, 3],
+      "chance": 0.85
+    },
+    {
+      "archetype": "elder-man",
+      "activity": "fish",
+      "at": [41.020742, 28.973391],
+      "headingDeg": 299,
+      "y": 0.06,
+      "hours": [5, 24],
+      "chance": 0.95
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [41.019536, 28.972525],
+      "headingDeg": 298,
+      "y": 0.06,
+      "hours": [5, 14],
+      "chance": 0.85
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [41.019473, 28.97248],
+      "headingDeg": 298,
+      "y": 0.06,
+      "hours": [5, 24],
+      "chance": 0.85
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [41.019328, 28.972379],
+      "headingDeg": 298,
+      "y": 0.06,
+      "hours": [14, 3],
+      "chance": 0.95
+    },
+    {
+      "archetype": "tea-seller",
+      "activity": "sell",
+      "at": [41.019896, 28.973298],
+      "headingDeg": 118,
+      "y": 0.17,
+      "hours": [7, 23]
+    },
+    {
+      "archetype": "simit-seller",
+      "activity": "sell",
+      "at": [41.019806, 28.972741],
+      "headingDeg": 118,
+      "y": 0.06,
+      "hours": [6, 20]
+    },
+    {
+      "archetype": "local-woman",
+      "activity": "fish",
+      "at": [41.020136, 28.97295],
+      "headingDeg": 299,
+      "y": 0.06,
+      "hours": [8, 19],
+      "chance": 0.8
+    },
+    {
+      "archetype": "tourist",
+      "activity": "selfie",
+      "at": [41.019828, 28.973266],
+      "headingDeg": 318,
+      "y": 0.17,
+      "hours": [8, 23]
+    },
+    {
+      "archetype": "tourist",
+      "activity": "lean",
+      "at": [41.020084, 28.973454],
+      "headingDeg": 118,
+      "y": 0.17,
+      "hours": [9, 24]
+    },
+    {
+      "archetype": "student",
+      "activity": "talk",
+      "at": [41.020239, 28.973032],
+      "headingDeg": 48,
+      "y": 0.06,
+      "hours": [10, 24]
+    },
+    {
+      "archetype": "student",
+      "activity": "talk",
+      "at": [41.020248, 28.973038],
+      "headingDeg": 228,
+      "y": 0.06,
+      "hours": [10, 24]
+    },
+    {
+      "archetype": "child",
+      "activity": "idle",
+      "at": [41.019975, 28.972842],
+      "headingDeg": 298,
+      "y": 0.06,
+      "hours": [10, 19],
+      "chance": 0.7
+    },
+    {
+      "archetype": "musician",
+      "activity": "play-saz",
+      "at": [41.020702, 28.973388],
+      "headingDeg": 119,
+      "y": 0.06,
+      "hours": [15, 24],
+      "chance": 0.8
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "sell",
+      "at": [41.019586, 28.972588],
+      "headingDeg": 118,
+      "y": 0.06,
+      "hours": [6, 17]
+    },
+    {
+      "archetype": "waiter",
+      "activity": "sell",
+      "at": [41.019118, 28.972761],
+      "headingDeg": 298,
+      "y": -3.79,
+      "hours": [10, 24]
+    },
+    {
+      "archetype": "waiter",
+      "activity": "sell",
+      "at": [41.019313, 28.972897],
+      "headingDeg": 328,
+      "y": -4.15,
+      "hours": [10, 24]
+    },
+    {
+      "archetype": "waiter",
+      "activity": "sell",
+      "at": [41.019381, 28.972426],
+      "headingDeg": 118,
+      "y": -3.99,
+      "hours": [10, 24]
+    },
+    {
+      "archetype": "waiter",
+      "activity": "sell",
+      "at": [41.020473, 28.973727],
+      "headingDeg": 300,
+      "y": -4.36,
+      "hours": [10, 24]
+    },
+    {
+      "archetype": "waiter",
+      "activity": "sell",
+      "at": [41.020833, 28.973469],
+      "headingDeg": 100,
+      "y": -4.1,
+      "hours": [10, 24]
+    },
+    {
+      "archetype": "waiter",
+      "activity": "sell",
+      "at": [41.020981, 28.973581],
+      "headingDeg": 119,
+      "y": -3.82,
+      "hours": [10, 24]
+    },
+    {
+      "archetype": "cook",
+      "activity": "cook",
+      "at": [41.019122, 28.972702],
+      "headingDeg": 118,
+      "y": -3.75,
+      "hours": [10, 24]
+    },
+    {
+      "archetype": "cook",
+      "activity": "cook",
+      "at": [41.020549, 28.97372],
+      "headingDeg": 119,
+      "y": -4.29,
+      "hours": [10, 24],
+      "chance": 0.9
+    },
+    {
+      "archetype": "tourist",
+      "activity": "lean",
+      "at": [41.019166, 28.972811],
+      "headingDeg": 118,
+      "y": -3.9,
+      "hours": [10, 24]
+    },
+    {
+      "archetype": "tourist",
+      "activity": "selfie",
+      "at": [41.020899, 28.973506],
+      "headingDeg": 119,
+      "y": -4,
+      "hours": [10, 24]
+    },
+    {
+      "archetype": "local-woman",
+      "activity": "talk",
+      "at": [41.020596, 28.973828],
+      "headingDeg": 39,
+      "y": -4.2,
+      "hours": [10, 24]
+    },
+    {
+      "archetype": "local-man",
+      "activity": "talk",
+      "at": [41.020605, 28.973835],
+      "headingDeg": 220,
+      "y": -4.19,
+      "hours": [10, 24]
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [41.018857, 28.971989],
+      "headingDeg": 299,
+      "y": 15.66,
+      "hours": [5, 22]
+    },
+    {
+      "archetype": "fisherman",
+      "activity": "fish",
+      "at": [41.018795, 28.971943],
+      "headingDeg": 299,
+      "y": 12.83,
+      "hours": [5, 12]
+    },
+    {
+      "archetype": "elder-man",
+      "activity": "fish",
+      "at": [41.021252, 28.974373],
+      "headingDeg": 119,
+      "y": 13.3,
+      "hours": [5, 21]
+    },
+    {
+      "archetype": "local-man",
+      "activity": "sit-ground",
+      "at": [41.021598, 28.973976],
+      "headingDeg": 299,
+      "y": 6.78,
+      "hours": [16, 24],
+      "chance": 0.8
+    }
+  ],
+  "vehicles": [
+    {
+      "vehicle": "fishing-boat",
+      "at": [41.019043, 28.97209],
+      "headingDeg": 29,
+      "y": 0
+    },
+    {
+      "vehicle": "fishing-boat",
+      "at": [41.018931, 28.972008],
+      "headingDeg": 209,
+      "y": 0,
+      "chance": 0.9
+    },
+    {
+      "vehicle": "rowing-boat",
+      "at": [41.018681, 28.971836],
+      "headingDeg": 28,
+      "y": 0
+    },
+    {
+      "vehicle": "rowing-boat",
+      "at": [41.021205, 28.974364],
+      "headingDeg": 209,
+      "y": 0
+    },
+    {
+      "vehicle": "fishing-boat",
+      "at": [41.021052, 28.974259],
+      "headingDeg": 30,
+      "y": 0,
+      "chance": 0.8
+    },
+    {
+      "vehicle": "fishing-boat",
+      "at": [41.021539, 28.973897],
+      "headingDeg": 29,
+      "y": 0,
+      "chance": 0.9
+    },
+    {
+      "vehicle": "water-taxi",
+      "at": [41.021257, 28.973685],
+      "headingDeg": 209,
+      "y": 0,
+      "chance": 0.8
+    },
+    {
+      "vehicle": "passenger-motor",
+      "at": [41.018773, 28.972631],
+      "headingDeg": 29,
+      "y": 0,
+      "chance": 0.9
+    }
+  ],
+  "beads": [
+    {
+      "at": [41.020094, 28.972915],
+      "y": 1.45,
+      "hint": {
+        "tr": "Yüz olta sarkıyor, biri de mavi tutsa keşke. Köprünün tam ortasında, Haliç tarafında.",
+        "en": "A hundred lines are in the water, and the only blue catch is up here. Right in the middle, on the Golden Horn side."
+      }
+    },
+    {
+      "at": [41.019562, 28.972813],
+      "y": -3.34,
+      "hint": {
+        "tr": "Yukarıdan tramvay geçiyor, aşağıdan sen. İki yakayı birbirine bağlayan loş geçitte.",
+        "en": "The tram runs above, you run below. In the dim passage from one side of the bridge to the other."
+      }
+    },
+    {
+      "at": [41.018315, 28.971612],
+      "y": 1.19,
+      "hint": {
+        "tr": "Rıhtımdan inen ilk tahtada. Balıkçılar görmüş, “bizim değil” demiş.",
+        "en": "On the first planks down from the quay. The fishermen saw it and said, “not ours”."
+      }
+    },
+    {
+      "at": [41.021077, 28.973669],
+      "y": -2.66,
+      "hint": {
+        "tr": "Son masanın arkasında unutulmuş. Hesap ödenmiş mi, bilinmiyor.",
+        "en": "Forgotten behind the last table. Nobody knows whether the bill was paid."
+      }
+    },
+    {
+      "at": [41.020281, 28.973627],
+      "y": 37.71,
+      "hint": {
+        "tr": "Merdivenden inen herkes balığa bakar, basamağın altına bakan yok.",
+        "en": "Everybody who comes down the stairs looks at the fish, nobody looks under the steps."
+      }
+    }
+  ],
+  "clear": [
+    {
+      "polygon": [
+        [41.01946, 28.973005],
+        [41.019395, 28.973156],
+        [41.019567, 28.973285],
+        [41.019632, 28.973134]
+      ],
+      "what": [
+        "roads"
+      ]
+    },
+    {
+      "polygon": [
+        [41.020228, 28.973579],
+        [41.020163, 28.97373],
+        [41.020304, 28.973835],
+        [41.020369, 28.973684]
+      ],
+      "what": [
+        "roads"
+      ]
+    },
+    {
+      "polygon": [
+        [41.019705, 28.972432],
+        [41.019642, 28.972579],
+        [41.019815, 28.972708],
+        [41.019878, 28.972561]
+      ],
+      "what": [
+        "roads"
+      ]
+    },
+    {
+      "polygon": [
+        [41.020442, 28.972982],
+        [41.020382, 28.973123],
+        [41.020554, 28.973252],
+        [41.020614, 28.973111]
+      ],
+      "what": [
+        "roads"
+      ]
+    }
+  ]
+}

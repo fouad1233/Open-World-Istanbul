@@ -1,0 +1,674 @@
+{
+ "id": "karacaahmet-harem",
+ "name": {
+  "tr": "Karacaahmet ve Harem",
+  "en": "Karacaahmet and Harem"
+ },
+ "municipality": "Üsküdar",
+ "side": "asia",
+ "neighbourhoods": [
+  "Üsküdar/Selimiye Mahallesi"
+ ],
+ "center": [
+  41.0095,
+  29.017
+ ],
+ "about": {
+  "tr": "Bir yanda servilerin gölgesinde yüzyılların mezar taşları, bir yanda dört kuleli kışla, aşağıda Harem’in kornaları.",
+  "en": "Centuries of gravestones under cypresses, the barracks with four towers, and the horns of Harem below."
+ },
+ "style": {
+  "facades": {
+   "apartment": 5,
+   "rowhouse": 3,
+   "civic": 1,
+   "industrial": 1
+  },
+  "palette": [
+   "#e3d3ab",
+   "#d6c6a8",
+   "#c99a78",
+   "#cfd0c6",
+   "#a8b5a2",
+   "#e9e1cd"
+  ],
+  "roofs": {
+   "hipped": 5,
+   "flat": 3,
+   "gabled": 1
+  },
+  "floors": {
+   "min": 2,
+   "max": 5,
+   "typical": 3
+  },
+  "shopfronts": 0.4,
+  "streets": "asphalt",
+  "wear": 0.45,
+  "greenery": 0.75
+ },
+ "life": {
+  "pedestrians": 0.8,
+  "traffic": 1.4,
+  "parkedCars": 0.8,
+  "people": {
+   "local-man": 3,
+   "local-woman": 2,
+   "worker": 2,
+   "elder-man": 1,
+   "elder-woman": 1,
+   "student": 2
+  },
+  "vehicles": {
+   "dump-truck": 2,
+   "panel-van": 2,
+   "coach": 2,
+   "taxi": 1
+  },
+  "animals": {
+   "cats": 20,
+   "dogs": 8,
+   "pigeons": 10,
+   "gulls": 14
+  }
+ },
+ "landmarks": [
+  {
+   "id": "selimiye-kislasi",
+   "name": {
+    "tr": "Selimiye Kışlası",
+    "en": "Selimiye Barracks"
+   },
+   "kind": "palace",
+   "file": "landmarks/selimiye-kislasi",
+   "at": [
+    41.008134,
+    29.015949
+   ],
+   "headingDeg": 209.3,
+   "height": 52.3,
+   "radius": 165,
+   "clear": {
+    "polygon": [
+     [
+      41.00949,
+      29.015135
+     ],
+     [
+      41.008335,
+      29.017885
+     ],
+     [
+      41.006775,
+      29.016755
+     ],
+     [
+      41.00794,
+      29.014015
+     ]
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.00954,
+        29.01508
+       ],
+       [
+        41.00836,
+        29.01796
+       ],
+       [
+        41.00672,
+        29.01678
+       ],
+       [
+        41.00791,
+        29.01394
+       ]
+      ]
+     },
+     "y": "average",
+     "blend": 14
+    }
+   ],
+   "about": {
+    "tr": "Dört köşesinde dört kule. Kırım Savaşı’nda Florence Nightingale yaralılara burada lamba tuttu.",
+    "en": "A tower at each of four corners. In the Crimean War Florence Nightingale carried her lamp here."
+   }
+  },
+  {
+   "id": "karacaahmet-servileri-1",
+   "name": {
+    "tr": "Karacaahmet Mezarlığı",
+    "en": "Karacaahmet Cemetery"
+   },
+   "kind": "monument",
+   "file": "landmarks/karacaahmet-servileri",
+   "at": [
+    41.011549,
+    29.022691
+   ],
+   "headingDeg": 30,
+   "height": 18.5,
+   "radius": 64,
+   "floodlight": false,
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.011549,
+       29.022691
+      ],
+      "radius": 48
+     },
+     "y": "average",
+     "blend": 25
+    }
+   ],
+   "about": {
+    "tr": "Yedi yüz yıllık mezarlık; İstanbul’un en eski ve en büyüklerinden. Serviler öyle sık ki öğlen bile loş.",
+    "en": "A cemetery seven centuries old, among the largest in Istanbul. The cypresses keep it dim even at noon."
+   }
+  },
+  {
+   "id": "karacaahmet-servileri-2",
+   "name": {
+    "tr": "Karacaahmet Mezarlığı",
+    "en": "Karacaahmet Cemetery"
+   },
+   "kind": "monument",
+   "file": "landmarks/karacaahmet-servileri",
+   "at": [
+    41.01115,
+    29.023749
+   ],
+   "headingDeg": 30,
+   "height": 18.5,
+   "radius": 64,
+   "floodlight": false,
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.01115,
+       29.023749
+      ],
+      "radius": 48
+     },
+     "y": "average",
+     "blend": 25
+    }
+   ],
+   "about": {
+    "tr": "Yedi yüz yıllık mezarlık; İstanbul’un en eski ve en büyüklerinden. Serviler öyle sık ki öğlen bile loş.",
+    "en": "A cemetery seven centuries old, among the largest in Istanbul. The cypresses keep it dim even at noon."
+   }
+  },
+  {
+   "id": "karacaahmet-servileri-3",
+   "name": {
+    "tr": "Karacaahmet Mezarlığı",
+    "en": "Karacaahmet Cemetery"
+   },
+   "kind": "monument",
+   "file": "landmarks/karacaahmet-servileri",
+   "at": [
+    41.010701,
+    29.022823
+   ],
+   "headingDeg": 30,
+   "height": 18.5,
+   "radius": 64,
+   "floodlight": false,
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.010701,
+       29.022823
+      ],
+      "radius": 48
+     },
+     "y": "average",
+     "blend": 25
+    }
+   ],
+   "about": {
+    "tr": "Yedi yüz yıllık mezarlık; İstanbul’un en eski ve en büyüklerinden. Serviler öyle sık ki öğlen bile loş.",
+    "en": "A cemetery seven centuries old, among the largest in Istanbul. The cypresses keep it dim even at noon."
+   }
+  },
+  {
+   "id": "sakirin-camii",
+   "name": {
+    "tr": "Şakirin Camii",
+    "en": "Şakirin Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/sakirin-camii",
+   "at": [
+    41.013038,
+    29.024282
+   ],
+   "headingDeg": 331.8,
+   "height": 42,
+   "radius": 30,
+   "clear": {
+    "osm": [
+     "w499172486"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.013038,
+       29.024282
+      ],
+      "radius": 30
+     },
+     "y": "average",
+     "blend": 10
+    }
+   ],
+   "about": {
+    "tr": "2009 yapımı, iç mekânını bir kadın tasarımcı çizdi. Metal kubbesi ve cam duvarlarıyla mezarlığın kenarında ışıl ışıl.",
+    "en": "Built in 2009 with an interior designed by a woman; its metal dome and glass walls shine at the edge of the cemetery."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "harem-otogari",
+   "name": {
+    "tr": "Harem Otogarı",
+    "en": "Harem Bus Station"
+   },
+   "type": "square",
+   "at": [
+    41.00935,
+    29.00945
+   ]
+  },
+  {
+   "id": "selimiye-meydani",
+   "name": {
+    "tr": "Selimiye Kışlası Önü",
+    "en": "Before the Barracks"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.00675,
+    29.0145
+   ]
+  },
+  {
+   "id": "karacaahmet-turbesi",
+   "name": {
+    "tr": "Karacaahmet Sultan Türbesi",
+    "en": "Karacaahmet Sultan Tomb"
+   },
+   "type": "museum",
+   "at": [
+    41.01316,
+    29.02006
+   ]
+  },
+  {
+   "id": "harem-lokantasi",
+   "name": {
+    "tr": "Peron Lokantası",
+    "en": "Platform Canteen"
+   },
+   "type": "food",
+   "at": [
+    41.00982,
+    29.01225
+   ],
+   "shop": "eatery",
+   "headingDeg": 270
+  },
+  {
+   "id": "selimiye-cay",
+   "name": {
+    "tr": "Servi Altı Çay Evi",
+    "en": "Under the Cypress Tea House"
+   },
+   "type": "cafe",
+   "at": [
+    41.01068,
+    29.01392
+   ],
+   "shop": "tea-house",
+   "headingDeg": 180
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.0115,
+    29.02262
+   ],
+   "headingDeg": 120,
+   "row": {
+    "count": 2,
+    "spacing": 5
+   }
+  },
+  {
+   "prop": "lamp-park",
+   "at": [
+    41.01102,
+    29.0225
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 14
+   }
+  },
+  {
+   "prop": "flower-bucket",
+   "at": [
+    41.01312,
+    29.0201
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 4,
+    "spacing": 0.8
+   }
+  },
+  {
+   "prop": "bench-stone",
+   "at": [
+    41.00668,
+    29.01455
+   ],
+   "headingDeg": 30,
+   "row": {
+    "count": 4,
+    "spacing": 6
+   }
+  },
+  {
+   "prop": "crate-stack",
+   "at": [
+    41.00978,
+    29.0122
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 2,
+    "spacing": 2
+   }
+  },
+  {
+   "prop": "low-stool",
+   "at": [
+    41.01064,
+    29.01392
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 4,
+    "spacing": 1
+   }
+  },
+  {
+   "prop": "bistro-table",
+   "at": [
+    41.01062,
+    29.01395
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 2,
+    "spacing": 2
+   }
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.00962,
+    29.01215
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "luggage-trolley",
+   "at": [
+    41.00925,
+    29.00962
+   ],
+   "headingDeg": 80
+  },
+  {
+   "prop": "flag-pole-giant",
+   "at": [
+    41.0066,
+    29.01425
+   ],
+   "headingDeg": 30
+  }
+ ],
+ "people": [
+  {
+   "archetype": "elder-woman",
+   "activity": "pray",
+   "at": [
+    41.01152,
+    29.0227
+   ],
+   "headingDeg": 150,
+   "hours": [
+    8,
+    19
+   ]
+  },
+  {
+   "archetype": "gardener",
+   "activity": "sweep",
+   "at": [
+    41.0111,
+    29.02266
+   ],
+   "headingDeg": 0,
+   "hours": [
+    7,
+    17
+   ]
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit",
+   "at": [
+    41.0115,
+    29.02262
+   ],
+   "headingDeg": 120
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "sell",
+   "at": [
+    41.0131,
+    29.02014
+   ],
+   "headingDeg": 0,
+   "hours": [
+    8,
+    19
+   ]
+  },
+  {
+   "archetype": "worker",
+   "activity": "phone",
+   "at": [
+    41.00935,
+    29.00955
+   ],
+   "headingDeg": 270
+  },
+  {
+   "archetype": "local-man",
+   "activity": "talk",
+   "at": [
+    41.00938,
+    29.00957
+   ],
+   "headingDeg": 90
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "idle",
+   "at": [
+    41.0093,
+    29.00958
+   ],
+   "headingDeg": 270
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.00672,
+    29.01462
+   ],
+   "headingDeg": 30,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "police",
+   "activity": "idle",
+   "at": [
+    41.00685,
+    29.0142
+   ],
+   "headingDeg": 210
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit-tea",
+   "at": [
+    41.01064,
+    29.01394
+   ],
+   "headingDeg": 180,
+   "hours": [
+    8,
+    23
+   ]
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "coach",
+   "at": [
+    41.00915,
+    29.00978
+   ],
+   "headingDeg": 30,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "coach",
+   "at": [
+    41.00905,
+    29.00985
+   ],
+   "headingDeg": 30,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "coach",
+   "at": [
+    41.00895,
+    29.00993
+   ],
+   "headingDeg": 30,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "minibus-blue",
+   "at": [
+    41.00955,
+    29.0103
+   ],
+   "headingDeg": 20,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "dump-truck",
+   "at": [
+    41.00395,
+    29.01275
+   ],
+   "headingDeg": 160,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "forklift",
+   "at": [
+    41.00215,
+    29.01255
+   ],
+   "headingDeg": 90,
+   "chance": 0.8
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.011545,
+    29.0227
+   ],
+   "y": 0.5,
+   "hint": {
+    "tr": "En sık servilerin arasında, patikanın kenarında.",
+    "en": "Among the densest cypresses, at the edge of the path."
+   }
+  },
+  {
+   "at": [
+    41.00678,
+    29.01475
+   ],
+   "y": 0.4,
+   "hint": {
+    "tr": "Nöbetçi kuleye bakıyor, sen bankın altına bak.",
+    "en": "The guard watches the tower; you look under the bench."
+   }
+  },
+  {
+   "at": [
+    41.00928,
+    29.0095
+   ],
+   "y": 0.6,
+   "hint": {
+    "tr": "Otogarda unutulan her şey bir gün bulunur.",
+    "en": "Everything lost at the bus station turns up one day."
+   }
+  }
+ ],
+ "buildings": {
+  "r5617738": {
+   "floors": 4,
+   "facade": "civic",
+   "roof": "hipped",
+   "color": "#e2cda0"
+  },
+  "w237684224": {
+   "facade": "mosque",
+   "color": "#e8e0cc"
+  }
+ }
+}

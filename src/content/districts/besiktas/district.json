@@ -1,0 +1,748 @@
+{
+ "id": "besiktas",
+ "name": {
+  "tr": "Beşiktaş Çarşı",
+  "en": "Beşiktaş Market"
+ },
+ "municipality": "Beşiktaş",
+ "side": "europe",
+ "neighbourhoods": [
+  "Beşiktaş/Abbasağa Mahallesi",
+  "Beşiktaş/Cihannüma Mahallesi",
+  "Beşiktaş/Muradiye Mahallesi",
+  "Beşiktaş/Sinanpaşa Mahallesi",
+  "Beşiktaş/Türkali Mahallesi"
+ ],
+ "center": [
+  41.043,
+  29.006
+ ],
+ "about": {
+  "tr": "Kartalın etrafında buluşulur, kahvaltıda masa beklenir, maç günü bütün çarşı siyah beyaz olur. Öğrencisi, esnafı, vapurdan ineni hep aynı dar sokaklarda.",
+  "en": "People meet by the eagle, queue for a breakfast table, and on match days the whole market turns black and white."
+ },
+ "style": {
+  "facades": {
+   "apartment": 7,
+   "rowhouse": 2,
+   "levantine": 1.5,
+   "office": 0.6,
+   "timber": 0.2
+  },
+  "palette": [
+   "#e8e0d0",
+   "#d9c29a",
+   "#c9a183",
+   "#b9bcb6",
+   "#a7b4bd",
+   "#efece4",
+   "#c4b79e",
+   "#8f8f8c",
+   "#d7ad7c"
+  ],
+  "roofs": {
+   "flat": 6,
+   "hipped": 4
+  },
+  "floors": {
+   "min": 3,
+   "max": 7,
+   "typical": 5
+  },
+  "shopfronts": 0.92,
+  "streets": "mixed",
+  "wear": 0.5,
+  "greenery": 0.18
+ },
+ "life": {
+  "pedestrians": 2.4,
+  "traffic": 1.2,
+  "parkedCars": 0.7,
+  "people": {
+   "fan": 3,
+   "student": 4,
+   "local-man": 2,
+   "local-woman": 2,
+   "shopkeeper": 1,
+   "office-worker": 1,
+   "simit-seller": 0.4,
+   "waiter": 0.6
+  },
+  "vehicles": {
+   "dolmus": 3,
+   "taxi": 3,
+   "city-bus": 2,
+   "scooter-courier": 2
+  },
+  "animals": {
+   "cats": 30,
+   "dogs": 6,
+   "gulls": 24,
+   "pigeons": 30
+  }
+ },
+ "landmarks": [
+  {
+   "id": "kartal-heykeli",
+   "name": {
+    "tr": "Beşiktaş Kartalı",
+    "en": "Beşiktaş Eagle"
+   },
+   "kind": "monument",
+   "file": "landmarks/kartal-heykeli",
+   "at": [
+    41.04355,
+    29.0042
+   ],
+   "headingDeg": 225,
+   "height": 7.2,
+   "radius": 4,
+   "about": {
+    "tr": "Çarşının buluşma noktası: \"Kartalın orada\" deyince herkes bilir. Maç günleri kaidesinin dibi atkıyla, meşaleyle dolar.",
+    "en": "The meeting point of the market: \"by the eagle\" needs no explanation."
+   },
+   "clear": {
+    "circle": {
+     "at": [
+      41.04355,
+      29.0042
+     ],
+     "radius": 13
+    },
+    "what": [
+     "trees",
+     "surfaces"
+    ]
+   }
+  },
+  {
+   "id": "balik-carsisi",
+   "name": {
+    "tr": "Beşiktaş Balık Çarşısı",
+    "en": "Beşiktaş Fish Market"
+   },
+   "kind": "bazaar",
+   "file": "landmarks/balik-carsisi",
+   "at": [
+    41.043701,
+    29.004818
+   ],
+   "headingDeg": 180,
+   "height": 6.2,
+   "radius": 20,
+   "about": {
+    "tr": "Üçgen arsaya oturan kabuk gibi beton çatısıyla çarşının göbeği. Tezgâhta mevsim ne derse o: hamsi, palamut, lüfer.",
+    "en": "A concrete shell roof on a triangular plot in the middle of the market."
+   },
+   "clear": {
+    "circle": {
+     "at": [
+      41.043701,
+      29.004818
+     ],
+     "radius": 9
+    }
+   }
+  },
+  {
+   "id": "barbaros-aniti",
+   "name": {
+    "tr": "Barbaros Anıtı",
+    "en": "Barbaros Monument"
+   },
+   "kind": "monument",
+   "file": "landmarks/barbaros-aniti",
+   "at": [
+    41.04158,
+    29.00636
+   ],
+   "headingDeg": 200,
+   "height": 9.2,
+   "radius": 8,
+   "about": {
+    "tr": "Barbaros Hayreddin Paşa iki levendiyle denize bakıyor. Donanma sefere çıkmadan önce burada selam dururmuş.",
+    "en": "Admiral Barbaros and two sailors looking out to sea."
+   },
+   "clear": {
+    "circle": {
+     "at": [
+      41.04158,
+      29.00636
+     ],
+     "radius": 16
+    },
+    "what": [
+     "trees",
+     "surfaces"
+    ]
+   }
+  },
+  {
+   "id": "barbaros-turbesi",
+   "name": {
+    "tr": "Barbaros Hayreddin Paşa Türbesi",
+    "en": "Tomb of Barbaros Hayreddin Pasha"
+   },
+   "kind": "other",
+   "file": "landmarks/barbaros-turbesi",
+   "at": [
+    41.04192,
+    29.00684
+   ],
+   "headingDeg": 0,
+   "height": 14,
+   "radius": 11,
+   "about": {
+    "tr": "Mimar Sinan büyük denizci için sekizgen, sade bir türbe yaptı. Gemiler önünden geçerken top atışıyla selamlarmış.",
+    "en": "Sinan built the plain octagonal tomb for the great admiral; ships used to salute it."
+   }
+  },
+  {
+   "id": "sinan-pasa-camii",
+   "name": {
+    "tr": "Sinan Paşa Camii",
+    "en": "Sinan Pasha Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/sinan-pasa-camii",
+   "at": [
+    41.042283,
+    29.006253
+   ],
+   "headingDeg": 318.8,
+   "height": 33.8,
+   "radius": 40,
+   "about": {
+    "tr": "İskelenin karşısındaki taş ve tuğla cami, Kaptan-ı Derya Sinan Paşa için Mimar Sinan'ın elinden çıktı.",
+    "en": "The brick and stone mosque opposite the pier, built by Sinan for an admiral."
+   },
+   "clear": {
+    "osm": [
+     "r7317847"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.042357,
+       29.006167
+      ],
+      "radius": 30
+     },
+     "y": "average",
+     "blend": 8
+    }
+   ]
+  },
+  {
+   "id": "ihlamur-kasri",
+   "name": {
+    "tr": "Ihlamur Kasrı",
+    "en": "Ihlamur Pavilion"
+   },
+   "kind": "palace",
+   "file": "landmarks/ihlamur-kasri",
+   "at": [
+    41.050728,
+    29.001264
+   ],
+   "headingDeg": 87,
+   "height": 11.9,
+   "radius": 16,
+   "about": {
+    "tr": "Ihlamur vadisindeki bu küçük kasırda padişahlar nefes alırmış. Bugün bahçesinde tavus kuşları dolaşıyor.",
+    "en": "A small pavilion where sultans came to breathe; peacocks walk its garden today."
+   },
+   "clear": {
+    "osm": [
+     "w312484207"
+    ]
+   }
+  },
+  {
+   "id": "besiktas-iskelesi",
+   "name": {
+    "tr": "Beşiktaş İskelesi",
+    "en": "Beşiktaş Pier"
+   },
+   "kind": "pier",
+   "file": "landmarks/besiktas-iskelesi",
+   "at": [
+    41.040037,
+    29.005565
+   ],
+   "headingDeg": 150,
+   "height": 13.2,
+   "radius": 21,
+   "about": {
+    "tr": "Kadıköy vapuru buradan kalkar. Koşan yetişir, yetişemeyen bir çay daha içer.",
+    "en": "The Kadıköy ferry leaves from here."
+   },
+   "clear": {
+    "osm": [
+     "w415337536"
+    ]
+   },
+   "y": 0
+  }
+ ],
+ "places": [
+  {
+   "id": "kartal-meydani",
+   "name": {
+    "tr": "Kartal Meydanı",
+    "en": "Eagle Square"
+   },
+   "type": "square",
+   "at": [
+    41.04351,
+    29.00414
+   ]
+  },
+  {
+   "id": "balikcilar",
+   "name": {
+    "tr": "Palamut Balıkçılık",
+    "en": "Bonito Fishmongers"
+   },
+   "type": "shop",
+   "shop": "fishmonger",
+   "at": [
+    41.04365,
+    29.00474
+   ],
+   "headingDeg": 180
+  },
+  {
+   "id": "serpme-kahvalti",
+   "name": {
+    "tr": "Sahanda Kahvaltı Evi",
+    "en": "Pan Breakfast House"
+   },
+   "type": "cafe",
+   "shop": "eatery",
+   "at": [
+    41.043508,
+    29.004773
+   ],
+   "headingDeg": 0
+  },
+  {
+   "id": "carsi-cayocagi",
+   "name": {
+    "tr": "Kartal Çay Ocağı",
+    "en": "Eagle Tea Stall"
+   },
+   "type": "cafe",
+   "shop": "tea-house",
+   "at": [
+    41.043506,
+    29.004583
+   ],
+   "headingDeg": 0
+  },
+  {
+   "id": "yumurtali",
+   "name": {
+    "tr": "Menemenci Teyze",
+    "en": "The Menemen Aunt"
+   },
+   "type": "food",
+   "shop": "eatery",
+   "at": [
+    41.043512,
+    29.005056
+   ],
+   "headingDeg": 5
+  },
+  {
+   "id": "deniz-muzesi",
+   "name": {
+    "tr": "Deniz Müzesi",
+    "en": "Naval Museum"
+   },
+   "type": "museum",
+   "at": [
+    41.04118,
+    29.00566
+   ]
+  },
+  {
+   "id": "barbaros-meydani",
+   "name": {
+    "tr": "Barbaros Meydanı",
+    "en": "Barbaros Square"
+   },
+   "type": "square",
+   "at": [
+    41.04168,
+    29.00655
+   ]
+  },
+  {
+   "id": "dolmus-durak",
+   "name": {
+    "tr": "Taksim Dolmuş Durağı",
+    "en": "Taksim Shared-Taxi Rank"
+   },
+   "type": "station",
+   "at": [
+    41.04127,
+    29.00668
+   ]
+  },
+  {
+   "id": "vapur-iskelesi",
+   "name": {
+    "tr": "Kadıköy İskelesi",
+    "en": "Kadıköy Pier"
+   },
+   "type": "pier",
+   "at": [
+    41.04022,
+    29.00545
+   ]
+  },
+  {
+   "id": "abbasaga",
+   "name": {
+    "tr": "Abbasağa Parkı",
+    "en": "Abbasağa Park"
+   },
+   "type": "park",
+   "at": [
+    41.04656,
+    29.00617
+   ]
+  }
+ ],
+ "props": [
+  {
+   "prop": "flag-string",
+   "at": [
+    41.04362,
+    29.00428
+   ],
+   "headingDeg": 225
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.0434,
+    29.00424
+   ],
+   "headingDeg": 225,
+   "row": {
+    "count": 2,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    41.04358,
+    29.00408
+   ],
+   "headingDeg": 200
+  },
+  {
+   "prop": "table-laid",
+   "at": [
+    41.04353,
+    29.00472
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 5,
+    "spacing": 2.6
+   }
+  },
+  {
+   "prop": "table-laid-two",
+   "at": [
+    41.04353,
+    29.00502
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 2.4
+   }
+  },
+  {
+   "prop": "chestnut-corn-cart",
+   "at": [
+    41.04168,
+    29.00607
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "taxi-rank",
+   "at": [
+    41.04132,
+    29.0066
+   ],
+   "headingDeg": 170
+  },
+  {
+   "prop": "bench-shore",
+   "at": [
+    41.0414,
+    29.0069
+   ],
+   "headingDeg": 170,
+   "row": {
+    "count": 4,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "flag-pole-giant",
+   "at": [
+    41.04175,
+    29.0066
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "chess-table",
+   "at": [
+    41.04648,
+    29.00606
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 2,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "bench-painted",
+   "at": [
+    41.0464,
+    29.00622
+   ],
+   "headingDeg": 270,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "scarf-rack",
+   "at": [
+    41.04357,
+    29.00431
+   ],
+   "headingDeg": 135
+  }
+ ],
+ "people": [
+  {
+   "archetype": "fan",
+   "activity": "clap",
+   "at": [
+    41.0435,
+    29.00415
+   ],
+   "headingDeg": 45,
+   "chance": 0.85
+  },
+  {
+   "archetype": "fan",
+   "activity": "phone",
+   "at": [
+    41.04351,
+    29.00424
+   ],
+   "headingDeg": 320,
+   "chance": 0.85
+  },
+  {
+   "archetype": "fan",
+   "activity": "talk",
+   "at": [
+    41.04346,
+    29.00418
+   ],
+   "headingDeg": 60,
+   "chance": 0.85
+  },
+  {
+   "archetype": "fishmonger",
+   "activity": "sell",
+   "at": [
+    41.04363,
+    29.00478
+   ],
+   "headingDeg": 180,
+   "chance": 0.95
+  },
+  {
+   "archetype": "student",
+   "activity": "sit-eat",
+   "at": [
+    41.04355,
+    29.00474
+   ],
+   "headingDeg": 90,
+   "chance": 0.8,
+   "hours": [
+    9,
+    15
+   ]
+  },
+  {
+   "archetype": "waiter",
+   "activity": "idle",
+   "at": [
+    41.04353,
+    29.00492
+   ],
+   "headingDeg": 0,
+   "chance": 0.9
+  },
+  {
+   "archetype": "student",
+   "activity": "talk",
+   "at": [
+    41.0417,
+    29.0065
+   ],
+   "headingDeg": 90,
+   "chance": 0.85
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.04154,
+    29.0063
+   ],
+   "headingDeg": 30,
+   "chance": 0.85
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.04127,
+    29.007
+   ],
+   "headingDeg": 170,
+   "chance": 0.85
+  },
+  {
+   "archetype": "student",
+   "activity": "play-saz",
+   "at": [
+    41.0465,
+    29.00612
+   ],
+   "headingDeg": 180,
+   "chance": 0.6,
+   "hours": [
+    15,
+    23
+   ]
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "dolmus",
+   "at": [
+    41.0413,
+    29.00672
+   ],
+   "headingDeg": 78,
+   "chance": 0.95
+  },
+  {
+   "vehicle": "dolmus",
+   "at": [
+    41.041288,
+    29.006635
+   ],
+   "headingDeg": 78,
+   "chance": 0.85
+  },
+  {
+   "vehicle": "dolmus",
+   "at": [
+    41.041276,
+    29.00655
+   ],
+   "headingDeg": 78,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.041325,
+    29.0069
+   ],
+   "headingDeg": 80,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "scooter-courier",
+   "at": [
+    41.04344,
+    29.0044
+   ],
+   "headingDeg": 90,
+   "chance": 0.7
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.0436,
+    29.00416
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Kartal kanat açmış, altına bakmayı unutmuş.",
+    "en": "The eagle spread its wings and forgot to look underneath."
+   }
+  },
+  {
+   "at": [
+    41.04362,
+    29.0049
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Kediler nöbette: balık tezgâhının arkasına bak.",
+    "en": "The cats are on duty: look behind the fish stall."
+   }
+  },
+  {
+   "at": [
+    41.04196,
+    29.00692
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Kaptan paşa uyuyor, parmak ucunda yürü.",
+    "en": "The admiral sleeps: walk on tiptoe behind the tomb."
+   }
+  }
+ ],
+ "buildings": {
+  "w498861869": {
+   "floors": 3,
+   "facade": "civic",
+   "roof": "flat",
+   "color": "#d8d0bf"
+  },
+  "w44794009": {
+   "floors": 3,
+   "facade": "mall",
+   "roof": "flat",
+   "color": "#b9a58c"
+  }
+ }
+}

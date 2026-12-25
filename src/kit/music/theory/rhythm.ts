@@ -18,6 +18,8 @@ export const METERS = {
   '7/8b': meter('7/8b', [4, 4, 6]),
   '9/8': meter('9/8', [4, 4, 4, 6]),
   '10/8': meter('10/8', [6, 4, 4, 6]),
+  '8/4': meter('8/4', [4, 4, 4, 4, 4, 4, 4, 4]),
+  '9/4': meter('9/4', [4, 4, 4, 4, 4, 4, 4, 4, 4]),
 } satisfies Record<string, Meter>;
 
 export type MeterId = keyof typeof METERS;
@@ -36,6 +38,12 @@ export const USUL = {
   curcuna: { meter: '10/8', bars: ['D...T.D...T...T.....', 'D.k.T.D.k.T.k.T.k.T.', 'D.kkT.D.k.TkkkT.kkTk'] },
   semai: { meter: '3/4', bars: ['D...T...T...', 'D.k.T.k.T.k.', 'D.kkT.k.T.kk'] },
   yurukSemai: { meter: '6/8', bars: ['D.T.T.D...T.', 'D.T.T.D.k.T.', 'D.TkT.D.k.Tk'] },
+  maksum: { meter: '4/4', bars: ['D.T...T.D...T...', 'D.T.kkT.D.kkT.k.', 'D.TkkkTkD.kkTkTk'] },
+  wahde: { meter: '4/4', bars: ['D.......T.......', 'D.....k.T...k.k.', 'D..kk.k.T..kk.kk'] },
+  halay: { meter: '4/4', bars: ['D...D.T.D...T...', 'D..kD.T.D.k.T.k.', 'D.kkD.T.DkkkT.TT'] },
+  zeybek: { meter: '9/4', bars: ['D.......T...T...D.......D...T...T...', 'D.....k.T...T.k.D.....k.D...T...T.k.', 'D...k.k.T.kkT.k.D...k.k.D.k.T.k.T.kk'] },
+  agirDuyek: { meter: '8/4', bars: ['D...T.......T...D.......T.......', 'D...T...k...T.k.D...k...T...k.k.', 'D.k.T...k.k.T.k.D...k.k.T.k.k.kk'] },
+  aksakSemai: { meter: '10/8', bars: ['D.....T...D.D.T.....', 'D...k.T.k.D.D.T...k.', 'D.k.k.T.k.D.D.T.k.kk'] },
 } satisfies Record<string, { meter: MeterId; bars: readonly string[] }>;
 
 export type UsulId = keyof typeof USUL;

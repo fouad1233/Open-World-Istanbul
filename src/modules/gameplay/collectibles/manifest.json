@@ -1,0 +1,12 @@
+{
+  "id": "collectibles",
+  "layer": "gameplay",
+  "title": { "tr": "Saklı şeyler", "en": "Hidden things" },
+  "summary": "100 glowing nazar beads, 50 views to photograph, 30 radio cassettes; counters, rewards, hints on the map for money.",
+  "provides": ["collectibles"],
+  "requires": ["world", "player"],
+  "optional": ["render", "models", "interaction", "map", "economy", "audio", "save", "phone", "menus", "ui", "interiors", "inventory", "camera"],
+  "emits": ["collectible:found", "ui:toast", "ui:title", "ui:subtitle"],
+  "listens": ["photo:taken"],
+  "order": 172
+}

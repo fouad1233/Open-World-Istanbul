@@ -13,6 +13,8 @@ const GIVE_UP = 4;
 const LOST_SECONDS = 45;
 /** A prepared place stays loaded this long after it is ready; the traveller has to arrive first. */
 const PIN_SECONDS = 10;
+/** So many stages out of sight may wait for a quiet frame; the next ones are freed before anything is built. */
+const RETIRED = 8;
 
 interface Tile {
   readonly key: TileKey;
@@ -47,6 +49,8 @@ export interface StreamerDeps extends StageDeps {
 /** Keeps the tiles around the focus loaded and built: decides, downloads, builds, swaps, unloads. */
 export class TileStreamer {
   rings: Rings;
+  /** False while modules still register their layers: tiles are only downloaded and decoded. */
+  building = true;
   readonly #deps: StreamerDeps;
   readonly #focus: Focus;
   readonly #layers: TileLayer[] = [];
@@ -56,6 +60,8 @@ export class TileStreamer {
   #order: Tile[] = [];
   #loads = 0;
   #stages = 0;
+  /** Out of sight, but their memory is not free yet. */
+  #retired = 0;
   #plan = 0;
   #timer: ReturnType<typeof setTimeout> | undefined;
   #closed = false;
@@ -184,7 +190,7 @@ export class TileStreamer {
         if (t.loading) continue;
         if (t.retryAt > now) wake = Math.min(wake, t.retryAt);
         else if (this.#loads < LOADS) void this.#load(t);
-      } else if (!t.next && t.level !== t.want && this.#stages < STAGES) void this.#stage(t, t.loaded);
+      } else if (this.building && !t.next && t.level !== t.want && this.#stages < STAGES) void this.#stage(t, t.loaded);
     }
     clearTimeout(this.#timer);
     if (wake < Infinity) this.#timer = setTimeout(() => this.#pump(), wake - now + 5);
@@ -250,11 +256,15 @@ export class TileStreamer {
     t.next = null;
   }
 
-  /** Out of sight now, freed when the frame has time. */
+  /** Out of sight now, freed when the frame has time. On a fast flight it never has: then what was left behind would fill the memory. */
   #retire(stage: TileStage): void {
     stage.hide();
     stage.abort();
-    void this.#deps.jobs.main(() => stage.dispose(), { priority: -10 });
+    const priority = this.#retired++ < RETIRED ? -10 : 500;
+    void this.#deps.jobs.main(() => {
+      this.#retired--;
+      stage.dispose();
+    }, { priority });
   }
 
   #drop(t: Tile): void {

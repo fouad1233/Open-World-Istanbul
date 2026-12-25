@@ -26,7 +26,7 @@ export function stopPole(b: ModelBuilderApi, o: { name?: string; lines?: string;
   if (far(b, 'metal-painted', color, 0.5, 0.7, 0.06, h - 0.7)) return void b.box(0.08, h, 0.08, { skip: 'b' });
   b.mat('metal-painted', GALVANISED).cylinder(0.038, h, { segments: b.detail ? 10 : 5 }).collideCylinder(0.06, h);
   if (b.detail) b.cylinder(0.09, 0.03, { segments: 10 });
-  b.mat('metal-painted', color).box(0.52, 0.72, 0.03, { y: h - 0.76, x: 0.02 });
+  b.mat('metal-painted', color).box(0.52, 0.72, 0.084, { y: h - 0.76, x: 0.02 });
   for (const ry of [0, Math.PI]) b.at({ ry, y: h - 0.76 }, (c) => c.at(ry ? -0.02 : 0.02, 0, 0, (d) => {
     d.mat('white');
     if (d.detail) pictogram(d, ({ bus: 'bus', tram: 'tram', ferry: 'anchor' } as const)[kind], 0.3, 0, 0.53, -0.045);
@@ -55,7 +55,7 @@ export function busShelter(b: ModelBuilderApi, o: { w?: number; name?: string; s
   b.mat('wood-dark', '#a5764c').repeat(b.detail ? 4 : 1, [0, 0, 0.1], (c) => c.box(w - 1.5, 0.035, b.detail ? 0.085 : 0.38, { x: 0.3, y: 0.42, z: back - (b.detail ? 0.5 : 0.35) }));
   b.mat('metal-painted', color);
   for (const x of [0.3 - (w - 1.9) / 2, 0.3 + (w - 1.9) / 2]) b.box(0.05, 0.42, 0.34, { x, z: back - 0.35, skip: 'tb' });
-  b.sign(`DURAK  ${name}`, w * 0.66, 0.2, { y: h + 0.12, z: front - 0.17, background: BLUE, color: WHITE, glow: 0.8 });
+  b.sign(name, w * 0.66, 0.2, { y: h + 0.12, z: front - 0.17, background: BLUE, color: WHITE, glow: 0.8 });
   b.mat('metal-painted', BLUE).box(w * 0.68, 0.24, 0.05, { y: h + 0.1, z: front - 0.14 });
   if (display) b.at(w / 2 - 0.72, h - 0.5, front + 0.12, (c) => departureBoard(c, [['28T', 'BEŞİKTAŞ', '3 dk'], ['15', 'BEYKOZ', '7 dk'], ['500L', 'CEVİZLİBAĞ', '11 dk']]));
   if (display && b.detail) b.mat('metal-painted', color).mirrorX((c, s) => c.box(0.03, 0.1, 0.03, { x: s * (w / 2 - 0.72) + 0.3, y: h - 0.08, z: front + 0.14 }));

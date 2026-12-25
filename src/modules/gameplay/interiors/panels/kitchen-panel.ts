@@ -8,7 +8,7 @@ import { button, el, say, SidePanel, slider } from './dom.ts';
 
 const STAGES: Record<Stage, LocalText> = {
   empty: { tr: 'Boş', en: 'Empty' }, raw: { tr: 'Çiğ', en: 'Raw' }, cooking: { tr: 'Pişiyor', en: 'Cooking' },
-  ready: { tr: 'Tam kıvamında, al!', en: 'Just right, take it out!' }, over: { tr: 'Fazla kaçıyor', en: 'Getting too dark' }, burnt: { tr: 'Yandı', en: 'Burnt' },
+  ready: { tr: 'Tam kıvamında, al!', en: 'Just right, take it out!' }, over: { tr: 'Fazla pişiyor', en: 'Getting too dark' }, burnt: { tr: 'Yandı', en: 'Burnt' },
 };
 const clock = (s: number): string => `${Math.floor(s / 60)}:${String(Math.ceil(s % 60) % 60).padStart(2, '0')}`;
 const degrees = (v: number): string => `${Math.round(v)} °C`;

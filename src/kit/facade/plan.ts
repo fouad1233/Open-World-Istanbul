@@ -89,6 +89,7 @@ export function planBuilding(tile: TileData, i: number, spec: BuildingSpec, shop
       };
       const trading = shops && !party && !ring.hole && (flags & EDGE.shops) !== 0;
       const back = inner !== null && (street[e] || street[(e + n - 1) % n] || street[f]), cut = first < eaves - 0.5 && foot < first;
+      const uneven = Math.max(Math.abs(ground[e] - base), Math.abs(ground[f] - base)) > 0.3;
       if ((back || trading) && cut) {
         const low = inner ? make(inner.x[e], inner.z[e], inner.x[f], inner.z[f], foot, first, 'ground') : make(ring.x[e], ring.z[e], ring.x[f], ring.z[f], foot, first, 'ground');
         layGroundFloor(plan.runs, low, spec, party, trading);
@@ -96,6 +97,9 @@ export function planBuilding(tile: TileData, i: number, spec: BuildingSpec, shop
         layUpperFloors(high, spec, party);
         plan.runs.push(high);
         if (inner && street[e]) plan.plates.push({ x: [ring.x[e], ring.x[f], inner.x[f], inner.x[e]], z: [ring.z[e], ring.z[f], inner.z[f], inner.z[e]], y: first, up: false, top: false });
+      } else if (trading && uneven) {
+        // One storey on a slope: every shop has its own floor under the common roof.
+        layGroundFloor(plan.runs, make(ring.x[e], ring.z[e], ring.x[f], ring.z[f], foot, top, 'ground'), spec, party, true, eaves);
       } else {
         const run = make(ring.x[e], ring.z[e], ring.x[f], ring.z[f], foot, top, 'whole');
         layUpperFloors(run, spec, party);
@@ -125,7 +129,7 @@ function layUpperFloors(run: WallRun, spec: BuildingSpec, party: boolean): void 
   if (run.bayW < spec.bay * 0.62) kinds.fill(run.bayW < 1.5 ? BAY.narrow : BAY.small);
   else {
     const half = Math.ceil(n / 2), balconies = spec.balconies !== 'none', homes = spec.style === 'apartment' || spec.style === 'estate' || spec.style === 'informal' || spec.style === 'villa';
-    const wants = street ? 0.42 : homes ? 0.13 : 0.05;
+    const wants = street ? 0.38 : homes ? 0.1 : 0.04;
     for (let i = 0; i < half; i++) {
       const r = roll(s, i);
       let kind: number = r < 0.3 ? BAY.wide : BAY.window;
@@ -151,30 +155,34 @@ function groundKinds(run: WallRun, spec: BuildingSpec, party: boolean, trading: 
     const r = roll(s, 50 + i);
     if (trading) return r < 0.13 ? GROUND_BAY.shutter : r < 0.32 ? GROUND_BAY.cafe : GROUND_BAY.shop;
     if (spec.style === 'industrial') return r < 0.35 ? GROUND_BAY.garage : r < 0.7 ? GROUND_BAY.window : GROUND_BAY.blank;
-    if (street) return r < 0.09 && run.bayW > 2.6 && spec.style !== 'levantine' ? GROUND_BAY.garage : GROUND_BAY.window;
+    if (street) return r < 0.05 && run.bayW > 2.6 && spec.style !== 'levantine' ? GROUND_BAY.garage : GROUND_BAY.window;
     return r < 0.55 ? GROUND_BAY.window : r < 0.75 ? GROUND_BAY.vent : GROUND_BAY.blank;
   });
   if (door && run.bayW > 1.1) kinds[trading || n < 3 ? (roll(s, 60) < 0.5 ? 0 : n - 1) : Math.floor(n / 2)] = GROUND_BAY.door;
   return kinds;
 }
 
-/** Shops step down a steep street one by one, each with a level floor. */
-function layGroundFloor(out: WallRun[], run: WallRun, spec: BuildingSpec, party: boolean, trading: boolean): void {
+/**
+ * Shops step down a steep street one by one, each with a level floor. On a side where the street lies deeper than the
+ * entrance they have their own floor too, never one that hangs above the pavement.
+ */
+function layGroundFloor(out: WallRun[], run: WallRun, spec: BuildingSpec, party: boolean, trading: boolean, ceiling = run.y1): void {
   if (party) {
     out.push(run);
     return;
   }
   setGrid(run, trading ? between(run.seed, 61, 3.1, 4.3) : spec.bay);
-  const kinds = groundKinds(run, spec, party, trading), steps = Math.abs(run.gb - run.ga) > 0.3 && run.bays > 0 && run.bays <= 8 && (trading || (run.flags & EDGE.door) !== 0);
+  const kinds = groundKinds(run, spec, party, trading), slope = Math.abs(run.gb - run.ga) > 0.3, off = Math.abs((run.ga + run.gb) / 2 - run.level) > 0.3;
+  const steps = run.bays > 0 && (trading ? slope || off : slope && run.bays <= 8 && (run.flags & EDGE.door) !== 0);
   if (!steps) {
     run.ground = packBays(kinds);
     out.push(run);
     return;
   }
   for (let i = 0; i < run.bays; i++) {
-    const p = i / run.bays, q = (i + 1) / run.bays, ga = run.ga + (run.gb - run.ga) * p, gb = run.ga + (run.gb - run.ga) * q, first = run.y1;
+    const p = i / run.bays, q = (i + 1) / run.bays, ga = run.ga + (run.gb - run.ga) * p, gb = run.ga + (run.gb - run.ga) * q, first = ceiling;
     const at = (k: number): [number, number] => [run.ax + (run.bx - run.ax) * k, run.az + (run.bz - run.az) * k], [ax, az] = at(p), [bx, bz] = at(q);
-    let level = (ga + gb) / 2 + 0.04, headroom = first - level, floors = 1, kind = kinds[i];
+    let level = (ga + gb) / 2 + 0.04, headroom = first - level, floors = 1, kind = kinds[i % kinds.length];
     if (headroom < 2.5) kind = GROUND_BAY.blank;
     if (headroom > spec.groundH * 1.75) {
       // Room for a mezzanine above the shop.

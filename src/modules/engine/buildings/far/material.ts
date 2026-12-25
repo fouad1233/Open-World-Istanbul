@@ -47,7 +47,7 @@ export function farMaterial(boxes: DataTexture): MeshStandardNodeMaterial {
   const dice = hash2(cell.add(vec2(seed.mul(977).floor(), 3)) as V2) as F, away = positionWorld.sub(cameraPosition).length() as F;
   const glass = mix(vec3(0.06, 0.075, 0.09), vec3(0.3, 0.3, 0.28), step(0.45, dice).mul(0.8).mul(smoothstep(0.7, 0.3, blur))) as V3;
   const mottled = hash2(floor(positionWorld.xz.div(2.3))).mul(0.16).add(0.9) as F;
-  m.colorNode = mix(mix(paint, mix(glass, paint.mul(0.6), glassy.mul(0.7)), window), tile.mul(mix(mottled, float(0.98), smoothstep(400, 2600, away))), roof) as V3;
+  m.colorNode = mix(mix(paint, mix(glass, paint.mul(1.5), glassy.mul(0.8)), window), tile.mul(mix(mottled, float(0.98), smoothstep(400, 2600, away))), roof) as V3;
   m.roughnessNode = mix(mix(float(0.92), float(0.3), window.mul(glassy.mul(0.7).add(0.3))), float(0.9), roof) as F;
   m.metalnessNode = glassy.mul(window).mul(0.35) as F;
 
@@ -55,7 +55,7 @@ export function farMaterial(boxes: DataTexture): MeshStandardNodeMaterial {
   const warm = mix(mix(vec3(1, 0.62, 0.3), vec3(1, 0.8, 0.55), dice), vec3(0.8, 0.9, 1), step(0.8, dice.mul(7.3).fract()).max(work.mul(0.6))) as V3;
   // Single windows as long as they are larger than a pixel, then their average with a little sparkle left.
   const spark = mix(drawn.mul(step(lucky, lit)), lit.mul(0.27).mul(hash2(floor(cell.div(3)).add(seed.mul(533).floor()) as V2).mul(1.6).add(0.2)), smoothstep(0.35, 0.9, blur)) as F;
-  m.emissiveNode = warm.mul(spark).mul(roof.oneMinus()).mul(globals.night).mul(0.75) as V3;
+  m.emissiveNode = warm.mul(spark).mul(roof.oneMinus()).mul(globals.night).mul(0.3) as V3;
   m.normalNode = transformNormalToView(world.normalize()) as V3;
   m.name = 'buildings / far';
   return m;

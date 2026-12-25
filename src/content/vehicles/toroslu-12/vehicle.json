@@ -1,0 +1,16 @@
+{
+  "id": "toroslu-12",
+  "make": "Renar",
+  "model": "Toroslu",
+  "kind": "car",
+  "class": "sedan",
+  "description": {
+    "tr": "Burnu önde, arkası yere yakın. Çeker, taşır, şikâyet etmez; bir tek kaloriferi biraz sıcak.",
+    "en": "Nose up front, tail close to the ground. It pulls, it carries, it never complains; only the heater runs a little hot."
+  },
+  "price": 150000,
+  "traffic": 0.8,
+  "colors": ["#f1f1ee", "#e3d9bd", "#27466f", "#9aa3a8", "#7c2320", "#41604a"],
+  "dimensions": { "length": 4.34, "width": 1.62, "height": 1.43 },
+  "tags": ["classic", "turkish", "city"]
+}

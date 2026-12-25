@@ -1,0 +1,16 @@
+{
+  "id": "car-ferry",
+  "make": "Haliç Tersanesi",
+  "model": "Lodos 80",
+  "kind": "boat",
+  "class": "ferry",
+  "description": {
+    "tr": "Arabalı vapur: iki ucu da baş, ortası otopark, üstü çay bahçesi. Köprü trafiğine küsenlerin yolu.",
+    "en": "The car ferry: a bow at both ends, a car park in the middle, a tea garden on top. For those who have given up on the bridge traffic."
+  },
+  "price": 160000000,
+  "traffic": 0,
+  "colors": ["#f4f3ee"],
+  "dimensions": { "length": 82, "width": 16.4, "height": 18 },
+  "tags": ["walkable", "drivable-deck", "passengers", "bosphorus"]
+}

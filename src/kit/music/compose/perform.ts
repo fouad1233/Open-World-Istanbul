@@ -5,7 +5,7 @@ import type { Note, Vowel } from '../instruments/types.ts';
 import type { Tone } from './melody.ts';
 import type { Section, SongBuilder, Track } from './song.ts';
 
-export type Manner = 'plain' | 'baglama' | 'oud' | 'kanun' | 'wind' | 'clarinet' | 'bow' | 'section' | 'voice' | 'guitar' | 'synth' | 'chop';
+export type Manner = 'plain' | 'baglama' | 'oud' | 'kanun' | 'wind' | 'clarinet' | 'bow' | 'section' | 'voice' | 'guitar' | 'synth' | 'chop' | 'wail' | 'tambur';
 
 export interface PerformOptions {
   manner: Manner;
@@ -50,6 +50,9 @@ const STYLES: Record<Manner, Style> = {
   guitar: { hold: 0.98, bind: 0.3, grace: 0.12, trill: 0.03, slide: 0.35 },
   synth: { hold: 0.9, bind: 0.4, grace: 0.05, trill: 0, slide: 0.2 },
   chop: { hold: 0.7, bind: 0.1, grace: 0, trill: 0, slide: 0.2 },
+  // A sobbing singer: everything is bound, slid into and turned.
+  wail: { hold: 1, bind: 0.6, grace: 0.3, trill: 0.1, slide: 0.55 },
+  tambur: { hold: 1, bind: 0.28, grace: 0.24, trill: 0.05, slide: 0.45 },
 };
 
 const SUNG: readonly Vowel[] = ['a', 'e', 'a', 'i', 'o', 'a', 'ı', 'e', 'u', 'a', 'ü', 'ö'];
@@ -74,7 +77,7 @@ export function perform(song: SongBuilder, track: Track, section: Section, tones
     const touching = last !== null && start - last.end < song.step * 1.2;
     const near = last !== null && Math.abs(t.deg - last.deg) <= 2 && t.deg !== last.deg;
     const note: Note = { t: start, d, p, v };
-    if (o.manner === 'voice' || o.manner === 'chop') note.vowel = vowels[i % vowels.length];
+    if (o.manner === 'voice' || o.manner === 'chop' || o.manner === 'wail') note.vowel = vowels[i % vowels.length];
     if (touching && near && rng.chance(st.bind)) note.legato = true;
     else if (last && rng.chance(st.slide * amount * 0.6) && t.len >= 2) {
       note.from = pitch(t.deg - 1) - p;
@@ -91,6 +94,7 @@ export function perform(song: SongBuilder, track: Track, section: Section, tones
       track.notes.push({ ...note, d: g, p: pitch(t.deg + 1), v: v * 0.9 }, { ...note, t: start + g, d: d - g, legato: true, from: undefined, glide: 0.02 });
     } else track.notes.push(note);
     if (o.manner === 'voice' && t.len >= 7) melisma(track, song, t, pitch, end, v);
+    if (o.manner === 'wail' && t.len >= 5) melisma(track, song, t, pitch, end, v, [2, 1, 0, -1, 0]);
     last = { end, deg: t.deg };
   }
 }
@@ -106,13 +110,13 @@ function tremolo(track: Track, note: Note, step: number, rng: Rng): void {
 }
 
 /** The turn with which a singer leaves a long tone. */
-function melisma(track: Track, song: SongBuilder, t: Tone, pitch: (d: number) => number, end: number, v: number): void {
+function melisma(track: Track, song: SongBuilder, t: Tone, pitch: (d: number) => number, end: number, v: number, turn: readonly number[] = [1, 0, -1]): void {
   const main = track.notes[track.notes.length - 1]!;
   const g = song.step * 0.75;
-  const at = end - g * 3;
+  const at = end - g * turn.length;
   if (at - main.t < 0.35) return;
   main.d = at - main.t;
-  for (const [k, d] of [1, 0, -1].entries()) track.notes.push({ t: at + k * g, d: g, p: pitch(t.deg + d), v: v * 0.85, legato: true, vowel: main.vowel, glide: 0.04 });
+  for (const [k, d] of turn.entries()) track.notes.push({ t: at + k * g, d: g, p: pitch(t.deg + d), v: v * 0.85, legato: true, vowel: main.vowel, glide: 0.04 });
 }
 
 function shuffle<T>(rng: Rng, list: readonly T[]): T[] {

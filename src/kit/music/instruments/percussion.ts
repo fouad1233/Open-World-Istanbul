@@ -77,6 +77,11 @@ export const STROKES = {
   tambourine: { metal: [8200, 0.13, 1], tones: [{ hz: 420, gain: 0.25, decay: 0.05 }], noise: [{ hz: 7600, q: 0.7, gain: 0.5, decay: 0.08, type: 'high', bursts: [0.018] }], seconds: 0.18, level: 0.4 },
   zil: { tones: [{ hz: 3120, gain: 1, decay: 0.7 }, { hz: 4890, gain: 0.7, decay: 0.5 }, { hz: 7450, gain: 0.4, decay: 0.3 }], seconds: 0.6, level: 0.25 },
   spoon: { tones: [{ hz: 1180, gain: 1, decay: 0.045 }, { hz: 2650, gain: 0.6, decay: 0.03 }], noise: [{ hz: 4200, q: 1, gain: 0.3, decay: 0.008, type: 'band' }], seconds: 0.07, level: 0.4 },
+  // Small kettle drums of the classical ensemble, an orchestral kettle drum, a dancer's foot
+  kudumDum: { tones: skin(118, 1, 0.5, [1, 1.5, 2, 2.44], 1.08, 0.02), noise: [{ hz: 620, q: 0.7, gain: 0.25, decay: 0.03, type: 'low' }], seconds: 0.55, level: 0.8 },
+  kudumTek: { tones: skin(236, 0.9, 0.2, [1, 1.5, 2, 2.9], 1.05, 0.01), noise: [{ hz: 2400, q: 0.8, gain: 0.25, decay: 0.018, type: 'band' }], seconds: 0.25, level: 0.55 },
+  kettle: { tones: skin(73, 1, 1.5, [1, 1.5, 1.98, 2.44], 1.1, 0.04), noise: [{ hz: 420, q: 0.6, gain: 0.5, decay: 0.08, type: 'low' }], drive: 1.2, seconds: 1.5, level: 0.9 },
+  stomp: { tones: skin(68, 0.9, 0.16, [1, 1.4], 1.7, 0.02), noise: [{ hz: 380, q: 0.6, gain: 1, decay: 0.1, type: 'low' }, { hz: 2100, q: 0.8, gain: 0.25, decay: 0.03, type: 'band' }], drive: 1.6, seconds: 0.2, level: 0.9 },
   // Studio effects
   crackle: { noise: [{ hz: 2600, q: 0.6, gain: 1, decay: 0.004, type: 'band' }], seconds: 0.02, level: 0.3 },
   riser: { noise: [{ hz: 5200, q: 0.4, gain: 1, decay: 60, type: 'band', attack: 2.6 }], seconds: 2.7, level: 0.35 },

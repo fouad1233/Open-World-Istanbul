@@ -10,6 +10,8 @@ const GIVE_UP = 7, SLOW = 4;
 const PATIENCE = 0.6;
 /** Metres; longer vehicles are entered directly unless their door is at hand. */
 export const LONG = 14;
+/** Metres from the quay to the seat of a boat that somebody jumps. */
+const HOP = 7, HOP_SECONDS = 0.8;
 /** `PULL` = the moment the hand has got hold of the driver. */
 const STEAL_SECONDS = 1.05, PULL = 0.6, CLIMB_SECONDS = 0.72;
 /** The door is open when the hand would reach it. */
@@ -131,7 +133,8 @@ const mix = (a: Place, b: Place, k: number, out: Place): Place => {
   return out;
 };
 
-const posture = (s: SeatDef | undefined): AnimationId => (s?.pose === 'stand' ? 'idle' : 'sit-ride');
+/** On the way to a saddle one stands: the clip for sitting is made for the low seat of a car. */
+const posture = (v: Vehicle, s: SeatDef | undefined): AnimationId => (s?.pose === 'stand' || v.def.kind === 'bike' || v.def.kind === 'bicycle' ? 'idle' : 'sit-ride');
 
 /** From where somebody stands into the seat. The vehicle may still roll: everything is kept in its frame. */
 export function wayIn(v: Vehicle, seat: string, from: Place): Passage {
@@ -145,12 +148,22 @@ export function wayIn(v: Vehicle, seat: string, from: Place): Passage {
       else who.hold(inside, 'enter-car', IN.rate, true);
     },
   };
+  const { x: sx, z: sz } = seatPlace(v, seat), away = Math.hypot(sx - from.x, sz - from.z);
+  // From the quay over the gunwale: a jump with a little height.
+  if (v.def.kind === 'boat' && away < HOP) return {
+    seconds: HOP_SECONDS,
+    hold(who, t) {
+      const k = t / HOP_SECONDS, now = mix(start(), seatPlace(v, seat), k, p);
+      now.y += Math.sin(k * Math.PI) * 0.5;
+      who.hold(now, k < 0.85 ? 'jump' : posture(v, s));
+    },
+  };
   return {
     seconds: CLIMB_SECONDS,
     hold(who, t) {
       const inside = seatPlace(v, seat), k = smoothstep(0.15, 1, t / CLIMB_SECONDS);
       // Into a wheelhouse far inside a ship nobody can be shown climbing.
-      if (Math.hypot(inside.x - from.x, inside.z - from.z) < 3) who.hold(mix(start(), inside, k, p), k < 0.25 ? 'idle' : posture(s));
+      if (Math.hypot(inside.x - from.x, inside.z - from.z) < 3) who.hold(mix(start(), inside, k, p), k < 0.25 ? 'idle' : posture(v, s));
     },
   };
 }
@@ -174,7 +187,7 @@ export function wayOut(v: Vehicle, seat: string, to: Vec3): Passage & { end: Pla
     seconds: CLIMB_SECONDS, end,
     hold(who, t) {
       const k = smoothstep(0.1, 0.85, t / CLIMB_SECONDS);
-      who.hold(mix(first, end, k, p), k < 0.4 ? posture(s) : 'idle');
+      who.hold(mix(first, end, k, p), k < 0.4 ? posture(v, s) : 'idle');
     },
   };
 }
@@ -204,6 +217,8 @@ export class Boarding {
     this.seat = seat;
     this.#onPhase = onPhase;
     onPhase('walk');
+    // Between the quay and a boat there is water: nobody walks to its door.
+    if (vehicle.def.kind === 'boat') this.#next('enter');
   }
 
   step(dt: number): BoardingState {

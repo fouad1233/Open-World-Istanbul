@@ -1,4 +1,4 @@
-import type { InventoryService, ItemDef, LocalText } from '@contracts';
+import type { ItemDef, LocalText } from '@contracts';
 
 export type DishLook = 'borek' | 'pasta' | 'aubergine' | 'fish' | 'chicken' | 'cake' | 'buns' | 'pudding' | 'menemen' | 'eggs' | 'patties' | 'dumplings' | 'toast' | 'soup' | 'beans' | 'rice' | 'milk';
 
@@ -37,12 +37,6 @@ export function dishesOf(items: ReadonlyMap<string, ItemDef>): Map<string, Dish>
     dishes.set(id, { id, makes: c.item, name: result.name, on: c.on, look, ideal, seconds: c.seconds, servings: result.kind === 'ingredient' ? 0 : servings });
   }
   return dishes;
-}
-
-export function registerRubbish(inventory: InventoryService): void {
-  if (!inventory.items.has('garbage-bag')) {
-    inventory.registerItem({ id: 'garbage-bag', name: { tr: 'Çöp poşeti', en: 'Rubbish bag' }, icon: 'plastic-bag', kind: 'trash', price: 0, about: { tr: 'Ağzı bağlı. Konteynere kadar taşı.', en: 'Tied up. Carry it to the container.' } });
-  }
 }
 
 /** Item id -> count. */

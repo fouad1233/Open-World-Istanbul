@@ -87,11 +87,18 @@ export async function browserSlot(kind = 'heavy', limit = Number(process.env.OWI
   try {
     for (;;) {
       touch(mine);
-      // Tickets of processes that died stop being touched and no longer count.
-      const ahead = readdirSync(queue).filter((name) => name !== ticket && name < ticket && age(join(queue, name)) < 15000).length;
-      const others = readdirSync(STATE).filter((name) => name.startsWith('slot-')).length;
+      // Tickets of processes that died stop being touched and no longer count; after an hour they are cleared away.
+      const ahead = readdirSync(queue).filter((name) => {
+        if (name === ticket) return false;
+        const idle = age(join(queue, name));
+        if (idle > 3600000 && idle < Infinity) rmSync(join(queue, name), { force: true });
+        return name < ticket && idle < 15000;
+      }).length;
+      const taken = readdirSync(STATE).filter((name) => name.startsWith('slot-')), others = taken.length;
+      // Strictly in turn: with one place free only the first in the line may take it. Places of dead processes count as free.
+      const free = limit - taken.filter((name) => name.startsWith(`slot-${kind}-`) && age(join(STATE, name)) < 60000).length;
       const room = kind === 'light' ? ROOM_FOR_A_PAGE / 2 : ROOM_FOR_A_PAGE;
-      for (let i = 0; i < limit && ahead < limit && (others === 0 || freeKilobytes() > room); i++) {
+      for (let i = 0; i < limit && ahead < free && (others === 0 || freeKilobytes() > room); i++) {
         const dir = join(STATE, `slot-${kind}-${i}`);
         try {
           mkdirSync(dir);
@@ -105,7 +112,7 @@ export async function browserSlot(kind = 'heavy', limit = Number(process.env.OWI
           if (age(dir) > 60000 && age(dir) < Infinity) rmSync(dir, { recursive: true, force: true });
         }
       }
-      if (Date.now() - started > 600000) throw new Error('No free browser slot after 10 minutes');
+      if (Date.now() - started > 3600000) throw new Error('No free browser slot after an hour');
       await sleep(300 + Math.random() * 300);
     }
   } finally {

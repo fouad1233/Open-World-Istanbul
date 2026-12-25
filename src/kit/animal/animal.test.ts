@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AnimalKind } from '@contracts/ext/animals.ts';
-import { bakeMotion, meshOf, toHalf } from './bake.ts';
+import { bakeMotion, meshOf } from './bake.ts';
+import { toHalf } from './half.ts';
 import { paintCoat } from './coat/paint.ts';
 import { BEAST, boneCount } from './rig/bones.ts';
 import { BEAST_CLIPS, clipRows, COATS, coatLayer, motionRow, rowsPerSpecies, SPECIES, speciesOf, type ClipId } from './species.ts';

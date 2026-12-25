@@ -1,0 +1,16 @@
+{
+  "id": "ettore-w16",
+  "make": "Ettore",
+  "model": "W16 Molsé",
+  "kind": "car",
+  "class": "super",
+  "description": {
+    "tr": "On altı silindir, dört turbo, 1500 beygir. Boğaz Köprüsü'nü altı saniyede geçer, HGS'yi sonra düşünürsün.",
+    "en": "Sixteen cylinders, four turbos, 1500 horsepower. Crosses the Bosphorus Bridge in seconds; worry about the toll later."
+  },
+  "price": 285000000,
+  "traffic": 0.002,
+  "colors": ["#4aa3ea", "#d8dbde", "#c9182b", "#e07a14", "#55595e"],
+  "dimensions": { "length": 4.54, "width": 2.04, "height": 1.21 },
+  "tags": ["fast", "luxury", "hyper"]
+}

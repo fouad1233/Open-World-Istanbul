@@ -35,10 +35,12 @@ export class Undercarriage {
   readonly #at: Point3 = { x: 0, y: 0, z: 0 };
   readonly #v: Point3 = { x: 0, y: 0, z: 0 };
   readonly #down: Point3 = { x: 0, y: -1, z: 0 };
+  readonly #centreZ: number;
   #ground: SurfaceType = 'asphalt';
 
   constructor(wheels: readonly WheelDef[], mass: number, centreZ: number) {
     this.#weight = mass * GRAVITY;
+    this.#centreZ = centreZ;
     // Balance about the centre of mass: the wheels in front and those behind share the weight by their distance.
     const arm = (front: boolean) => {
       const zs = wheels.map((w) => w.position[2] - centreZ).filter((z) => z < 0 === front);
@@ -74,14 +76,17 @@ export class Undercarriage {
       leg.lift = def.radius - d;
       const p = f.point(x, y - def.radius, z, this.#at), v = f.velocityAt(p, this.#v), n = sky.normal;
       const sink = -(v.x * n.x + v.y * n.y + v.z * n.z);
-      if (!was && sink > FIRM) this.impact = Math.max(this.impact, sink);
-      if (sink > BREAKS && !was) this.broken = true;
+      // The small wheel carries little and drops by itself once the main wheels stand: it may hit twice as fast.
+      const hit = leg.def.steer ? 0.5 * sink : sink;
+      if (!was && hit > FIRM) this.impact = Math.max(this.impact, hit);
+      if (hit > BREAKS && !was) this.broken = true;
       // Straight spring with a hard stop at the end of its way.
       const stop = Math.max(0, leg.lift / sag - 1.6), damping = 1.1 * Math.sqrt((stiffness * load) / GRAVITY);
       const force = clamp(load + stiffness * (leg.lift + 9 * sag * stop * stop) + damping * sink, 0, 9 * stiffness * sag);
       this.load += force / this.#weight;
 
-      const c = def.steer ? Math.cos(turn) : 1, s = def.steer ? Math.sin(turn) : 0;
+      // A wheel at the tail has to turn the other way to swing the nose to the same side.
+      const angle = z > this.#centreZ ? -turn : turn, c = def.steer ? Math.cos(angle) : 1, s = def.steer ? Math.sin(angle) : 0;
       // Rolling direction and its right hand, both turned with the wheel.
       const fx = -f.back.x * c - f.right.x * s, fz = -f.back.z * c - f.right.z * s, l = Math.hypot(fx, fz) || 1;
       const ahead = (v.x * fx + v.z * fz) / l, across = (-v.x * fz + v.z * fx) / l;

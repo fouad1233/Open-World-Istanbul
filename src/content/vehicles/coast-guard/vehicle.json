@@ -1,0 +1,25 @@
+{
+  "id": "coast-guard",
+  "make": "Poyraz Savunma",
+  "model": "Kıyı 27",
+  "kind": "boat",
+  "class": "ship",
+  "description": {
+    "tr": "Beyaz gövde, kırmızı çapraz şerit: Boğaz'ın trafik polisi. Megafondan adını duyarsan yavaşla.",
+    "en": "White hull, red diagonal stripe: the traffic police of the strait. If the loudhailer says your name, slow down."
+  },
+  "price": 0,
+  "traffic": 0.08,
+  "colors": [
+    "#f4f5f3"
+  ],
+  "dimensions": {
+    "length": 27.0,
+    "width": 6.3,
+    "height": 11.0
+  },
+  "tags": [
+    "police",
+    "bosphorus"
+  ]
+}

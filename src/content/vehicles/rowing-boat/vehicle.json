@@ -1,0 +1,26 @@
+{
+  "id": "rowing-boat",
+  "make": "Ada İşi",
+  "model": "Sandal",
+  "kind": "boat",
+  "class": "fishing",
+  "description": {
+    "tr": "Ahşap sandal ve iki kürek. Akıntıya karşı çekersen kollar, akıntıya kapılırsan Marmara senin.",
+    "en": "A wooden sandal and two oars. Row against the current and your arms know it; give in and you end up in the Marmara."
+  },
+  "price": 48000,
+  "traffic": 0.15,
+  "colors": [
+    "#f0ece0"
+  ],
+  "dimensions": {
+    "length": 4.6,
+    "width": 2.9,
+    "height": 0.9
+  },
+  "tags": [
+    "oars",
+    "wooden",
+    "open"
+  ]
+}

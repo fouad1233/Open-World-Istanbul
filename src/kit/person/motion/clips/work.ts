@@ -234,4 +234,41 @@ export const WORK = {
       breathe(c, u, 1);
     },
   },
+  // Bodies for a hand that is led to a real animal (modules/gameplay/animals/touch): the right arm waits, the left one rests on the knee.
+  'pet.squat': {
+    // Low, for a cat: sitting on the right heel with that knee on the ground, so nothing is between the arm and the animal.
+    seconds: 5, loop: true, fps: 12,
+    author: (c, u) => {
+      apply(c, {
+        hips: { tall: 0, y: -0.59, z: 0.165, pitch: 10 }, spine: { bend: 24, turn: 4, side: -2 }, head: { nod: 20 },
+        legL: plant(0.17, -0.07, { yaw: 16, kneeOut: 0.3 }), legR: plant(0.11, 0.4, { yaw: 6, pitch: -66, kneeOut: 0.15 }),
+        armR: hand(0.14, 0.42, -0.42, { point: [-0.35, -0.35, -0.85], palm: [0, -1, 0.2], elbow: [0.7, -0.4, 0.3], curl: 0.2, thumb: 0.2 }),
+        armL: hand(0.03, 0.66, -0.1, { on: 'thigh', point: [-0.5, -0.8, 0], palm: [0, 0, 1], elbow: [0.8, -0.3, 0.3], curl: 0.4 }),
+      });
+      breathe(c, u, 1);
+    },
+  },
+  'pet.kneel': {
+    seconds: 5, loop: true, fps: 12,
+    author: (c, u) => {
+      apply(c, {
+        hips: { tall: 0, y: -0.47, z: 0.03, pitch: 6 }, spine: { bend: 12, turn: 4, side: -1 }, head: { nod: 16 },
+        legL: plant(0.13, -0.36, { yaw: 10, kneeOut: 0.12 }), legR: plant(0.12, 0.36, { yaw: 6, pitch: -68 }),
+        armR: hand(0.12, 0.72, -0.42, { point: [-0.35, -0.2, -0.9], palm: [0, -1, 0.2], elbow: [0.7, -0.4, 0.3], curl: 0.2, thumb: 0.2 }),
+        armL: hand(0.05, 0.56, -0.1, { on: 'thigh', point: [-0.5, -0.8, 0], palm: [0, 0, 1], elbow: [0.8, -0.3, 0.3], curl: 0.4 }),
+      });
+      breathe(c, u, 1);
+    },
+  },
+  'pet.bend': {
+    // For a cat on a bonnet or a wall.
+    seconds: 5, loop: true, fps: 12,
+    author: (c, u) => {
+      apply(c, {
+        hips: { pitch: 8, z: 0.03 }, spine: { bend: 9, turn: 4 }, head: { nod: 12 }, legL: plant(0.11, -0.12, { yaw: 9 }), legR: plant(0.12, 0.1, { yaw: 14 }),
+        armR: hand(0.14, 1.05, -0.4, { point: [-0.35, -0.2, -0.9], palm: [0, -1, 0.2], elbow: [0.7, -0.4, 0.3], curl: 0.2, thumb: 0.2 }),
+      });
+      breathe(c, u, 1);
+    },
+  },
 } satisfies Record<string, ClipDef>;

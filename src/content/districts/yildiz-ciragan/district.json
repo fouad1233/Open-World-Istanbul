@@ -1,0 +1,655 @@
+{
+ "id": "yildiz-ciragan",
+ "name": {
+  "tr": "Yıldız ve Çırağan",
+  "en": "Yıldız and Çırağan"
+ },
+ "municipality": "Beşiktaş",
+ "side": "europe",
+ "neighbourhoods": [
+  "Beşiktaş/Mecidiye Mahallesi",
+  "Beşiktaş/Yıldız Mahallesi"
+ ],
+ "center": [
+  41.047,
+  29.014
+ ],
+ "about": {
+  "tr": "Boğaz'a inen koru: asırlık ağaçların altında koşanlar, gölet başında poz veren gelinler. Aşağıda Çırağan suya değecek kadar yakın.",
+  "en": "A grove running down to the strait: joggers under old trees, brides posing by the ponds, Çırağan right on the water."
+ },
+ "style": {
+  "facades": {
+   "civic": 3,
+   "apartment": 3,
+   "timber": 2,
+   "villa": 1.5,
+   "rowhouse": 1
+  },
+  "palette": [
+   "#efe6cf",
+   "#e2c58f",
+   "#d8a98a",
+   "#f2efe6",
+   "#c9cfc0",
+   "#e6d5b0"
+  ],
+  "roofs": {
+   "hipped": 7,
+   "gabled": 1,
+   "flat": 2
+  },
+  "floors": {
+   "min": 2,
+   "max": 5,
+   "typical": 3
+  },
+  "shopfronts": 0.2,
+  "streets": "mixed",
+  "wear": 0.28,
+  "greenery": 0.95
+ },
+ "life": {
+  "pedestrians": 0.8,
+  "traffic": 0.8,
+  "parkedCars": 0.35,
+  "people": {
+   "jogger": 5,
+   "tourist": 2,
+   "student": 2,
+   "local-woman": 1,
+   "local-man": 1,
+   "gardener": 0.8
+  },
+  "vehicles": {
+   "taxi": 2,
+   "city-bus": 1,
+   "city-bike": 1
+  },
+  "animals": {
+   "cats": 24,
+   "dogs": 5,
+   "gulls": 20,
+   "pigeons": 8
+  }
+ },
+ "landmarks": [
+  {
+   "id": "ciragan-sarayi",
+   "name": {
+    "tr": "Çırağan Sarayı",
+    "en": "Çırağan Palace"
+   },
+   "kind": "palace",
+   "file": "landmarks/ciragan-sarayi",
+   "at": [
+    41.0433,
+    29.015404
+   ],
+   "headingDeg": 156.8,
+   "height": 21.9,
+   "radius": 76,
+   "about": {
+    "tr": "Sultan Abdülaziz'in mermer sarayı yandı, yıllarca kabuk gibi durdu; bugün Boğaz'ın en meşhur oteli. Rıhtımında düğün fotoğrafı eksik olmaz.",
+    "en": "The marble palace burned, stood as a shell for decades and is now the best known hotel on the strait."
+   },
+   "clear": {
+    "osm": [
+     "w498861861"
+    ]
+   },
+   "y": 3.2,
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.043502,
+        29.016094
+       ],
+       [
+        41.043871,
+        29.015885
+       ],
+       [
+        41.043429,
+        29.014526
+       ],
+       [
+        41.04306,
+        29.014735
+       ]
+      ]
+     },
+     "y": 3.2,
+     "blend": 4
+    }
+   ]
+  },
+  {
+   "id": "yildiz-hamidiye-camii",
+   "name": {
+    "tr": "Yıldız Hamidiye Camii",
+    "en": "Yıldız Hamidiye Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/yildiz-hamidiye-camii",
+   "at": [
+    41.049408,
+    29.009981
+   ],
+   "headingDeg": 330.5,
+   "height": 32.7,
+   "radius": 20,
+   "about": {
+    "tr": "II. Abdülhamid'in cuma selamlığına çıktığı cami. Lacivert kubbesinin içi yıldızlarla süslüdür.",
+    "en": "Where Abdülhamid II attended Friday prayers in state; the dome inside is painted with stars."
+   },
+   "clear": {
+    "osm": [
+     "w437709811",
+     "w324064443"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.049408,
+       29.009981
+      ],
+      "radius": 20
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ]
+  },
+  {
+   "id": "yildiz-saat-kulesi",
+   "name": {
+    "tr": "Yıldız Saat Kulesi",
+    "en": "Yıldız Clock Tower"
+   },
+   "kind": "tower",
+   "file": "landmarks/yildiz-saat-kulesi",
+   "at": [
+    41.04962,
+    29.00957
+   ],
+   "headingDeg": 150,
+   "height": 21,
+   "radius": 7,
+   "about": {
+    "tr": "Caminin yanı başındaki üç katlı saat kulesi, sarayın vaktini yüz yılı aşkın süredir tutuyor.",
+    "en": "The three-storey clock tower beside the mosque has kept palace time for over a century."
+   }
+  },
+  {
+   "id": "malta-kosku",
+   "name": {
+    "tr": "Malta Köşkü",
+    "en": "Malta Pavilion"
+   },
+   "kind": "house",
+   "file": "landmarks/malta-kosku",
+   "at": [
+    41.051208,
+    29.015964
+   ],
+   "headingDeg": 115.8,
+   "height": 12,
+   "radius": 18,
+   "about": {
+    "tr": "Korunun en manzaralı köşkü. Hafta sonu terasta kahvaltı için sıra beklenir.",
+    "en": "The pavilion with the best view in the grove."
+   },
+   "clear": {
+    "osm": [
+     "w498879789"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.051208,
+       29.015964
+      ],
+      "radius": 16
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ]
+  },
+  {
+   "id": "cadir-kosku",
+   "name": {
+    "tr": "Çadır Köşkü",
+    "en": "Çadır Pavilion"
+   },
+   "kind": "house",
+   "file": "landmarks/cadir-kosku",
+   "at": [
+    41.047649,
+    29.013288
+   ],
+   "headingDeg": 146,
+   "height": 12,
+   "radius": 16,
+   "about": {
+    "tr": "Havuzun kenarındaki köşk; ördekler, kuğular, bir de gelin ile damat.",
+    "en": "The pavilion by the pond: ducks, swans and a bride and groom."
+   },
+   "clear": {
+    "osm": [
+     "w48968788"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.047649,
+       29.013288
+      ],
+      "radius": 15
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ]
+  }
+ ],
+ "places": [
+  {
+   "id": "yildiz-parki",
+   "name": {
+    "tr": "Yıldız Parkı",
+    "en": "Yıldız Park"
+   },
+   "type": "park",
+   "at": [
+    41.0483,
+    29.01542
+   ]
+  },
+  {
+   "id": "ciragan-rihtimi",
+   "name": {
+    "tr": "Çırağan Rıhtımı",
+    "en": "Çırağan Quay"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.043,
+    29.01552
+   ]
+  },
+  {
+   "id": "yildiz-sarayi",
+   "name": {
+    "tr": "Yıldız Sarayı",
+    "en": "Yıldız Palace"
+   },
+   "type": "museum",
+   "at": [
+    41.04985,
+    29.0114
+   ]
+  },
+  {
+   "id": "hamidiye-avlusu",
+   "name": {
+    "tr": "Hamidiye Camii Avlusu",
+    "en": "Hamidiye Courtyard"
+   },
+   "type": "monument",
+   "at": [
+    41.04975,
+    29.00985
+   ]
+  },
+  {
+   "id": "malta-terasi",
+   "name": {
+    "tr": "Malta Terası",
+    "en": "Malta Terrace"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.05113,
+    29.0162
+   ]
+  },
+  {
+   "id": "cadir-havuzu",
+   "name": {
+    "tr": "Çadır Havuzu",
+    "en": "Çadır Pond"
+   },
+   "type": "park",
+   "at": [
+    41.0475,
+    29.01355
+   ]
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-iron-green",
+   "at": [
+    41.04752,
+    29.01338
+   ],
+   "headingDeg": 146,
+   "row": {
+    "count": 3,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "table-laid-two",
+   "at": [
+    41.04746,
+    29.01312
+   ],
+   "headingDeg": 146,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "bench-iron-green",
+   "at": [
+    41.05118,
+    29.01612
+   ],
+   "headingDeg": 116,
+   "row": {
+    "count": 2,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "table-marble",
+   "at": [
+    41.05108,
+    29.01602
+   ],
+   "headingDeg": 116,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "lamp-park",
+   "at": [
+    41.04738,
+    29.01328
+   ],
+   "headingDeg": 146,
+   "row": {
+    "count": 4,
+    "spacing": 8
+   }
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.04756,
+    29.01322
+   ],
+   "headingDeg": 146
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    41.04462,
+    29.01356
+   ],
+   "headingDeg": 160
+  },
+  {
+   "prop": "bench-painted",
+   "at": [
+    41.0469,
+    29.0165
+   ],
+   "headingDeg": 90,
+   "row": {
+    "count": 2,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "lamp-promenade",
+   "at": [
+    41.04303,
+    29.01548
+   ],
+   "headingDeg": 337,
+   "row": {
+    "count": 4,
+    "spacing": 9
+   }
+  },
+  {
+   "prop": "bollard-stone",
+   "at": [
+    41.04312,
+    29.0153
+   ],
+   "headingDeg": 156
+  }
+ ],
+ "people": [
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.04747,
+    29.01348
+   ],
+   "headingDeg": 320,
+   "chance": 0.9
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "idle",
+   "at": [
+    41.04744,
+    29.01353
+   ],
+   "headingDeg": 330,
+   "chance": 0.8
+  },
+  {
+   "archetype": "local-man",
+   "activity": "phone",
+   "at": [
+    41.04741,
+    29.01356
+   ],
+   "headingDeg": 330,
+   "chance": 0.8
+  },
+  {
+   "archetype": "jogger",
+   "activity": "idle",
+   "at": [
+    41.0483,
+    29.01544
+   ],
+   "headingDeg": 200,
+   "chance": 0.85
+  },
+  {
+   "archetype": "jogger",
+   "activity": "talk",
+   "at": [
+    41.04834,
+    29.01548
+   ],
+   "headingDeg": 20,
+   "chance": 0.85
+  },
+  {
+   "archetype": "gardener",
+   "activity": "sweep",
+   "at": [
+    41.04735,
+    29.01318
+   ],
+   "headingDeg": 90,
+   "chance": 0.7,
+   "hours": [
+    7,
+    18
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "sit-tea",
+   "at": [
+    41.05112,
+    29.01614
+   ],
+   "headingDeg": 116,
+   "chance": 0.7
+  },
+  {
+   "archetype": "tourist",
+   "activity": "phone",
+   "at": [
+    41.04978,
+    29.0099
+   ],
+   "headingDeg": 150,
+   "chance": 0.85
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.04462,
+    29.0133
+   ],
+   "headingDeg": 70,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "city-bike",
+   "at": [
+    41.04755,
+    29.01346
+   ],
+   "headingDeg": 146,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "city-bike",
+   "at": [
+    41.04757,
+    29.0135
+   ],
+   "headingDeg": 146,
+   "chance": 0.7
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.051,
+    29.0159
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Manzaraya dalan köşkün arkasını unutur.",
+    "en": "Those who stare at the view forget the back of the pavilion."
+   }
+  },
+  {
+   "at": [
+    41.0473,
+    29.013
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Kuğular biliyor ama söylemiyor: havuzun köşküne bak.",
+    "en": "The swans know but will not tell: check by the pond pavilion."
+   }
+  },
+  {
+   "at": [
+    41.04968,
+    29.00948
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Saat kaç? Kulenin dibinde cevap var.",
+    "en": "What time is it? The answer lies at the foot of the tower."
+   }
+  }
+ ],
+ "buildings": {
+  "w498861832": {
+   "floors": 3,
+   "facade": "civic",
+   "roof": "hipped",
+   "color": "#e6c98f"
+  },
+  "w498861799": {
+   "floors": 3,
+   "facade": "civic",
+   "roof": "hipped",
+   "color": "#e6c98f"
+  },
+  "w580441735": {
+   "floors": 3,
+   "facade": "civic",
+   "roof": "hipped",
+   "color": "#e6c98f"
+  },
+  "w580441736": {
+   "floors": 3,
+   "facade": "civic",
+   "roof": "hipped",
+   "color": "#e6c98f"
+  },
+  "w498861790": {
+   "floors": 3,
+   "facade": "civic",
+   "roof": "hipped",
+   "color": "#efe2c4"
+  },
+  "w886672125": {
+   "floors": 3,
+   "facade": "civic",
+   "roof": "hipped",
+   "color": "#d9b48c"
+  },
+  "w324022454": {
+   "floors": 3,
+   "facade": "civic",
+   "roof": "hipped",
+   "color": "#f0e4c8"
+  },
+  "w327560146": {
+   "floors": 3,
+   "facade": "civic",
+   "roof": "hipped",
+   "color": "#e9ddc0"
+  },
+  "w498861863": {
+   "floors": 3,
+   "facade": "civic",
+   "roof": "hipped",
+   "color": "#e9dcc0"
+  }
+ }
+}

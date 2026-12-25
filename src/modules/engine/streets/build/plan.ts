@@ -16,6 +16,11 @@ const SIDE = 0.9, DEEP = 1.3;
 export interface Ramp { x: number; z: number; nx: number; nz: number; half: number }
 
 const RES = 0.5, ROW = TILE_SIZE / RES;
+/**
+ * How far beyond an edge to ask the raster what lies there. It must be more than half a cell's diagonal (0.354 m): nearer, a slanted
+ * edge can hit a cell of its own polygon, and the kerb of that whole piece is missing.
+ */
+export const BEYOND = 0.36;
 const ZEBRA = 5;
 
 /** What lies where in one tile: fine class raster, dropped kerbs, buildings. */

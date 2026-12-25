@@ -45,7 +45,7 @@ export class PlanCurve {
     });
     const a = fillet(nose, flank, o.noseCorner), b = fillet(a, tail.reverse(), o.tailCorner);
     const pts = resample(b, STEP);
-    const [x, z] = [soften(pts.map((p) => p[0])), soften(pts.map((p) => p[1]))];
+    const [x, z] = [soften(pts.map((p) => p[0]), true), soften(pts.map((p) => p[1]), false)];
     x[0] = x[x.length - 1] = 0;
     // Softening moves the points a little; measure again.
     const again = resample(Array.from(x, (v, i): Vec2 => [v, z[i]!]), STEP);
@@ -151,11 +151,10 @@ function resample(p: readonly Vec2[], step: number): Vec2[] {
   return out;
 }
 
-/** Blurs a coordinate over about 6 cm, mirrored at both ends so that the curve crosses the centre line squarely. */
-function soften(v: readonly number[]): Float64Array {
+/** Blurs a coordinate over about 6 cm, mirrored at both ends so that the curve crosses the centre line squarely: x changes its sign there, z does not. */
+function soften(v: readonly number[], isX: boolean): Float64Array {
   let y = Float64Array.from(v);
   const n = y.length;
-  const isX = Math.abs(y[0]!) < 1e-9;
   const at = (a: Float64Array, i: number): number => (i < 0 ? (isX ? -a[-i]! : a[-i]!) : i >= n ? (isX ? -a[2 * n - 2 - i]! : a[2 * n - 2 - i]!) : a[i]!);
   for (let pass = 0; pass < 3; pass++) {
     const s = new Float64Array(n);

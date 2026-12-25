@@ -45,7 +45,8 @@ export class LightSystem implements LightService {
     this.#best = new BestOf(render.quality.maxLights);
     const { renderer, scene } = render, pool = 32 + SPARE;
     (renderer as WebGPURenderer & { lighting: unknown }).lighting = render.backend === 'webgpu'
-      ? new ClusteredLighting(pool, 48, 20, 24)
+      // The last number is how many lamps one screen tile can hold: all of them, or tiles with more show hard square edges.
+      ? new ClusteredLighting(pool, 48, 20, Math.ceil(pool / 4) * 4)
       : new DynamicLighting({ maxDirectionalLights: 2, maxPointLights: 4, maxSpotLights: pool, maxHemisphereLights: 1 });
     this.#glow = new Glow(environment?.airTransmittance ? (p) => environment.airTransmittance!(p) : undefined);
     scene.add(this.#glow.mesh);

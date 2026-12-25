@@ -53,7 +53,12 @@ def _tile(key: str) -> dict:
     p = _points.get(key)
     if p is not None:
         x, z = p[:, 0] - t.tx * TILE, p[:, 2] - t.tz * TILE
-        out["fit"] = np.abs(t.sample(x, z) - p[:, 1])
+        fit = np.abs(t.sample(x, z) - p[:, 1])
+        slabs = t.deck_tops()
+        for i in np.flatnonzero(fit > ROAD_FIT):  # terraces and lids carry roads too
+            fit[i] = min([fit[i], *(abs(y - p[i, 1]) for y in slabs.over(x[i], z[i]))])
+        out["fit"] = fit
+        out["worst"] = [(round(float(fit[i]), 2), *np.round(p[i], 1).tolist()) for i in np.argsort(-fit)[:3]]
         cell = t.ground[np.clip(z.astype(int), 0, TILE - 1), np.clip(x.astype(int), 0, TILE - 1)]
         out["paved"] = np.array([g["drive"] for g in GROUND])[cell]
     return out
@@ -191,6 +196,7 @@ def main() -> None:
     paved = np.concatenate([t["paved"] for t in tiles.values() if "paved" in t])
     good = (fit < ROAD_FIT).mean()
     report("road points against the terrain", f"{good * 100:.2f} % of {len(fit):,} within {ROAD_FIT} m; 99 % {np.percentile(fit, 99):.2f} m, worst {fit.max():.2f} m, {np.count_nonzero(fit > 0.5)} over 0.5 m", good > 0.995)
+    print("       worst:", *sorted((w for t in tiles.values() for w in t.get("worst", ())), reverse=True)[:12])
     report("road points on ground made for driving", f"{paved.mean() * 100:.2f} %", paved.mean() > 0.97)
     check_far(report, tiles)
     check_rails(report)

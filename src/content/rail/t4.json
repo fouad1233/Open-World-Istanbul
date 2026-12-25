@@ -10,7 +10,7 @@
     "r7420265",
     "r7420264"
   ],
-  "vehicle": "tram-city",
+  "vehicle": "tram-t4",
   "headwaySeconds": 240,
   "topSpeedKmh": 65
 }

@@ -1,0 +1,16 @@
+{
+  "id": "sea-bus",
+  "make": "Marmara Deniz Yolları",
+  "model": "Yunus 450",
+  "kind": "boat",
+  "class": "ferry",
+  "description": {
+    "tr": "Deniz otobüsü: iki gövde, 450 koltuk, Bostancı'dan Yenikapı'ya köpürte köpürte. Cam kenarını kapan kazanır.",
+    "en": "The sea bus: two hulls, 450 seats, Bostancı to Yenikapı in a trail of foam. First come gets the window."
+  },
+  "price": 140000000,
+  "traffic": 0,
+  "colors": ["#f4f3ee"],
+  "dimensions": { "length": 36, "width": 10.2, "height": 11.4 },
+  "tags": ["walkable", "passengers", "bosphorus"]
+}

@@ -1,0 +1,597 @@
+{
+ "id": "camlica",
+ "name": {
+  "tr": "Çamlıca",
+  "en": "Çamlıca"
+ },
+ "municipality": "Üsküdar",
+ "side": "asia",
+ "neighbourhoods": [
+  "Üsküdar/Bulgurlu Mahallesi",
+  "Üsküdar/Cumhuriyet Mahallesi",
+  "Üsküdar/Ferah Mahallesi",
+  "Üsküdar/Küçük Çamlıca Mahallesi",
+  "Üsküdar/Kısıklı Mahallesi",
+  "Üsküdar/Ünalan Mahallesi"
+ ],
+ "center": [
+  41.0275,
+  29.069
+ ],
+ "about": {
+  "tr": "İstanbul’un balkonu. Altı minareli cami, göğe uzanan kule, tepede çay; aşağıda iki kıta ve Boğaz.",
+  "en": "The balcony of Istanbul: the mosque with six minarets, the tower, tea on the hill, and below both continents and the Bosphorus."
+ },
+ "style": {
+  "facades": {
+   "apartment": 6,
+   "villa": 3,
+   "rowhouse": 1,
+   "estate": 1
+  },
+  "palette": [
+   "#efe4cc",
+   "#e2c9a0",
+   "#c98e6b",
+   "#d8d6cc",
+   "#b9c3b0",
+   "#e8d3b8"
+  ],
+  "roofs": {
+   "hipped": 7,
+   "gabled": 1,
+   "flat": 2
+  },
+  "floors": {
+   "min": 2,
+   "max": 7,
+   "typical": 4
+  },
+  "shopfronts": 0.35,
+  "streets": "asphalt",
+  "wear": 0.22,
+  "greenery": 0.7
+ },
+ "life": {
+  "pedestrians": 0.8,
+  "traffic": 0.8,
+  "parkedCars": 0.8,
+  "people": {
+   "local-man": 3,
+   "local-woman": 3,
+   "tourist": 2,
+   "elder-man": 1,
+   "child": 1
+  },
+  "vehicles": {
+   "taxi": 1
+  },
+  "animals": {
+   "cats": 10,
+   "dogs": 6,
+   "pigeons": 14,
+   "gulls": 5
+  }
+ },
+ "landmarks": [
+  {
+   "id": "camlica-camii",
+   "name": {
+    "tr": "Büyük Çamlıca Camii",
+    "en": "Grand Çamlıca Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/camlica-camii",
+   "at": [
+    41.034169,
+    29.070512
+   ],
+   "headingDeg": 331.8,
+   "height": 107.1,
+   "radius": 160,
+   "y": 214,
+   "clear": {
+    "osm": [
+     "r7534888"
+    ],
+    "polygon": [
+     [
+      41.033195,
+      29.070175
+     ],
+     [
+      41.0339,
+      29.07192
+     ],
+     [
+      41.03566,
+      29.07066
+     ],
+     [
+      41.034955,
+      29.068915
+     ]
+    ],
+    "what": [
+     "buildings",
+     "trees"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.033195,
+        29.070175
+       ],
+       [
+        41.0339,
+        29.07192
+       ],
+       [
+        41.03566,
+        29.07066
+       ],
+       [
+        41.034955,
+        29.068915
+       ]
+      ]
+     },
+     "y": 214,
+     "blend": 30
+    }
+   ],
+   "about": {
+    "tr": "2019’da açıldı; altı minaresinden dördü 107 metre. Akşam ezanında karşı yakadan bakın, silueti tek başına dolduruyor.",
+    "en": "Opened in 2019; four of its six minarets are 107 metres. Look from across the water at dusk: it fills the skyline alone."
+   }
+  },
+  {
+   "id": "camlica-kulesi",
+   "name": {
+    "tr": "Çamlıca Kulesi",
+    "en": "Çamlıca Tower"
+   },
+   "kind": "tower",
+   "file": "landmarks/camlica-kulesi",
+   "at": [
+    41.016372,
+    29.065541
+   ],
+   "headingDeg": 291.3,
+   "height": 369,
+   "radius": 40,
+   "clear": {
+    "osm": [
+     "w722961117"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.016372,
+       29.065541
+      ],
+      "radius": 30
+     },
+     "y": "average",
+     "blend": 10
+    }
+   ],
+   "about": {
+    "tr": "369 metrelik verici kulesi; eski anten ormanının yerini tek başına aldı. Seyir terasından hava açıksa Adalar avucunuzda.",
+    "en": "A 369 metre broadcasting tower that replaced a forest of antennas. On a clear day the Princes’ Islands lie in your palm."
+   }
+  },
+  {
+   "id": "camlica-tepesi-koskleri",
+   "name": {
+    "tr": "Çamlıca Tepesi Köşkleri",
+    "en": "Çamlıca Hill Pavilions"
+   },
+   "kind": "house",
+   "file": "landmarks/camlica-tepesi-koskleri",
+   "at": [
+    41.027632,
+    29.069323
+   ],
+   "headingDeg": 270,
+   "height": 8.5,
+   "radius": 29,
+   "clear": {
+    "circle": {
+     "at": [
+      41.027632,
+      29.069323
+     ],
+     "radius": 24
+    },
+    "what": [
+     "buildings",
+     "trees"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.027632,
+       29.069323
+      ],
+      "radius": 30
+     },
+     "y": "average",
+     "blend": 12
+    }
+   ],
+   "about": {
+    "tr": "İstanbul’un meşhur seyir tepesi. Semaver söylenir, sisli günde sadece köprünün ayakları görünür.",
+    "en": "Istanbul’s famous viewing hill. You order a samovar, and on misty days only the bridge towers show."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "camlica-tepesi",
+   "name": {
+    "tr": "Büyük Çamlıca Tepesi",
+    "en": "Büyük Çamlıca Hill"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.027632,
+    29.069
+   ]
+  },
+  {
+   "id": "camlica-cami-meydani",
+   "name": {
+    "tr": "Çamlıca Camii Meydanı",
+    "en": "Mosque Plaza"
+   },
+   "type": "square",
+   "at": [
+    41.0352,
+    29.0699
+   ]
+  },
+  {
+   "id": "camlica-cay-bahcesi",
+   "name": {
+    "tr": "Semaver Çay Bahçesi",
+    "en": "Samovar Tea Garden"
+   },
+   "type": "cafe",
+   "at": [
+    41.02748,
+    29.06915
+   ],
+   "shop": "tea-garden",
+   "headingDeg": 270
+  },
+  {
+   "id": "camlica-dondurmaci",
+   "name": {
+    "tr": "Tepe Dondurma",
+    "en": "Hill Ice Cream"
+   },
+   "type": "food",
+   "at": [
+    41.02782,
+    29.06922
+   ],
+   "shop": "ice-cream",
+   "headingDeg": 270
+  },
+  {
+   "id": "kule-seyir",
+   "name": {
+    "tr": "Çamlıca Kulesi Girişi",
+    "en": "Tower Entrance"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.0161,
+    29.06554
+   ]
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.02756,
+    29.06898
+   ],
+   "headingDeg": 270,
+   "row": {
+    "count": 3,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.02738,
+    29.06912
+   ],
+   "headingDeg": 270,
+   "row": {
+    "count": 2,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "lamp-park",
+   "at": [
+    41.02772,
+    29.06905
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 9
+   }
+  },
+  {
+   "prop": "bistro-table",
+   "at": [
+    41.02742,
+    29.06922
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 2.6
+   }
+  },
+  {
+   "prop": "cafe-chair",
+   "at": [
+    41.02744,
+    29.06922
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 3,
+    "spacing": 2.6
+   }
+  },
+  {
+   "prop": "bench-stone",
+   "at": [
+    41.02763,
+    29.06897
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "flower-pots",
+   "at": [
+    41.02778,
+    29.0693
+   ],
+   "headingDeg": 270,
+   "row": {
+    "count": 2,
+    "spacing": 1.5
+   }
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.02766,
+    29.06912
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "lamp-promenade",
+   "at": [
+    41.03535,
+    29.06955
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 5,
+    "spacing": 8
+   }
+  },
+  {
+   "prop": "bench-stone",
+   "at": [
+    41.03525,
+    29.06975
+   ],
+   "headingDeg": 330,
+   "row": {
+    "count": 3,
+    "spacing": 5
+   }
+  }
+ ],
+ "people": [
+  {
+   "archetype": "tourist",
+   "activity": "phone",
+   "at": [
+    41.02762,
+    29.06901
+   ],
+   "headingDeg": 270
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.02759,
+    29.069
+   ],
+   "headingDeg": 90
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit-tea",
+   "at": [
+    41.02743,
+    29.06921
+   ],
+   "headingDeg": 270,
+   "hours": [
+    8,
+    22
+   ]
+  },
+  {
+   "archetype": "tea-seller",
+   "activity": "sell",
+   "at": [
+    41.02747,
+    29.06926
+   ],
+   "headingDeg": 270,
+   "hours": [
+    9,
+    22
+   ]
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "talk",
+   "at": [
+    41.02751,
+    29.06912
+   ],
+   "headingDeg": 0
+  },
+  {
+   "archetype": "local-man",
+   "activity": "listen",
+   "at": [
+    41.02753,
+    29.06912
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "child",
+   "activity": "play-saz",
+   "at": [
+    41.02769,
+    29.06915
+   ],
+   "headingDeg": 270,
+   "hours": [
+    10,
+    19
+   ]
+  },
+  {
+   "archetype": "local-man",
+   "activity": "pray",
+   "at": [
+    41.03548,
+    29.0697
+   ],
+   "headingDeg": 150
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.0354,
+    29.0696
+   ],
+   "headingDeg": 330,
+   "hours": [
+    7,
+    18
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.0355,
+    29.06975
+   ],
+   "headingDeg": 150
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "coach",
+   "at": [
+    41.03573,
+    29.06905
+   ],
+   "headingDeg": 60,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "coach",
+   "at": [
+    41.03566,
+    29.06885
+   ],
+   "headingDeg": 60,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.02845,
+    29.06975
+   ],
+   "headingDeg": 200,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.01655,
+    29.06525
+   ],
+   "headingDeg": 110,
+   "chance": 0.6
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.02757,
+    29.06884
+   ],
+   "y": 0.4,
+   "hint": {
+    "tr": "Seyir terasında, iki kıtayı birden gören bankın altında.",
+    "en": "On the viewing terrace, under the bench that sees two continents."
+   }
+  },
+  {
+   "at": [
+    41.01602,
+    29.0652
+   ],
+   "y": 0.6,
+   "hint": {
+    "tr": "Başını 369 metre kaldırmadan önce ayağının dibine bak.",
+    "en": "Before you look 369 metres up, look at your feet."
+   }
+  },
+  {
+   "at": [
+    41.03541,
+    29.06945
+   ],
+   "y": 0.6,
+   "hint": {
+    "tr": "Altı minareyi say; yedincisini arayan yerde boncuk bulur.",
+    "en": "Count six minarets; whoever looks for a seventh finds a bead."
+   }
+  }
+ ]
+}

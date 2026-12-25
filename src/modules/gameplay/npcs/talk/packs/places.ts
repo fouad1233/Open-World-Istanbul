@@ -1,0 +1,103 @@
+import type { LinePack } from '../line-book.ts';
+
+/** Lines that belong to what somebody is doing. */
+export default {
+  tea: [
+    { tr: 'Çay tavşan kanı, maşallah.', en: 'The tea is as red as it should be.' },
+    { tr: 'Usta, bir çay daha!', en: 'One more tea here!' },
+    { tr: 'Şekersiz içilir mi bu çay?', en: 'Tea without sugar? Come on.' },
+    { tr: 'Oh, dünya varmış.', en: 'Ah, that is the life.' },
+    { tr: 'İki dakika oturduk, akşam oldu.', en: 'We sat down for two minutes and it’s evening.', hours: [17, 21] },
+  ],
+  eat: [
+    { tr: 'Simidin yanına peynir lazım.', en: 'A simit wants cheese with it.' },
+    { tr: 'Çıtır çıtırmış, helal olsun.', en: 'Nice and crisp, well done.' },
+    { tr: 'Martı, bakma öyle, vermem.', en: 'Don’t look at me like that, gull. It’s mine.' },
+  ],
+  fish: [
+    { tr: 'İstavrit var bugün, çinekop yok.', en: 'Horse mackerel today, no bluefish.' },
+    { tr: 'Çekme çekme, daha yeni attım.', en: 'Don’t pull, I’ve only just cast.' },
+    { tr: 'Oltalar karıştı yine!', en: 'The lines are tangled again!' },
+    { tr: 'Sabahtan beri üç tane, kediye yeter.', en: 'Three since morning. Enough for the cat.' },
+    { tr: 'Lüfer mevsimi geldi mi bak sen burayı.', en: 'You should see this place in bluefish season.' },
+    { tr: 'Arkana dikkat, atıyorum!', en: 'Watch your back, casting!' },
+    { tr: 'Balık değil de muhabbet için geliyoruz.', en: 'We come for the talk, not the fish.' },
+    { tr: 'Oynuyor, oynuyor… Kaçtı!', en: 'It’s biting, it’s biting… Gone!' },
+  ],
+  sell: [
+    { tr: 'Buyurun, buyurun, taze bunlar!', en: 'Come on, come on, all fresh!', who: 'cook shopkeeper' },
+    { tr: 'Midyeci geldi, limonu bol!', en: 'Mussels here, plenty of lemon!', who: 'cook' },
+    { tr: 'Bir tane ye, on tane daha istersin!', en: 'Eat one and you’ll want ten more!', who: 'cook' },
+    { tr: 'Hanımefendiye bir gül alın beyefendi.', en: 'A rose for the lady, sir?', who: 'elder-woman' },
+    { tr: 'Çiçek alan mutlu olur evladım.', en: 'Flowers make you happy, dear.', who: 'elder-woman' },
+    { tr: 'Mendil var abi, alır mısın?', en: 'Tissues, mister, want some?', who: 'child' },
+    { tr: 'Abla bir tane al, okul harçlığı.', en: 'Buy one, miss, it’s for school.', who: 'child' },
+    { tr: 'Şemsiye, şemsiye! Yağmur dinlemez!', en: 'Umbrellas! The rain won’t wait!', when: 'rain', who: 'local-man' },
+    { tr: 'Balon var, çocukları sevindirin!', en: 'Balloons! Make the little ones happy!', who: 'local-man' },
+    { tr: 'Sıcak çay, sıcak çay!', en: 'Hot tea, hot tea!', who: 'tea-seller' },
+    { tr: 'İki alana biri bizden!', en: 'Buy two, one is on us!' },
+  ],
+  music: [
+    { tr: 'Çok güzel çalıyor, değil mi?', en: 'Plays beautifully, doesn’t he?' },
+    { tr: 'Bravo! Bir daha!', en: 'Bravo! One more!' },
+    { tr: 'Bu türküyü dedem söylerdi.', en: 'My grandfather used to sing this one.' },
+    { tr: 'Bozuk para var mı, atalım.', en: 'Got any coins? Let’s give something.' },
+  ],
+  wedding: [
+    { tr: 'Haydi haydi, halay başı kim?', en: 'Come on, who’s leading the line?' },
+    { tr: 'Bir yastıkta kocasınlar!', en: 'May they grow old together!' },
+    { tr: 'Omuz omuza, bozmayın!', en: 'Shoulder to shoulder, keep the line!' },
+    { tr: 'Mendili salla, mendili!', en: 'Wave the handkerchief!' },
+  ],
+  photo: [
+    { tr: 'Bir tane daha, gözüm kapalı çıktı.', en: 'One more, my eyes were shut.' },
+    { tr: 'Biraz sağa… Kule kafandan çıkıyor.', en: 'A bit to the right… the tower grows out of your head.' },
+    { tr: 'Işık çok güzel, çabuk ol!', en: 'The light is perfect, quick!', hours: [16, 20] },
+    { tr: 'Üç, iki, bir… Peynir!', en: 'Three, two, one… cheese!' },
+  ],
+  lost: [
+    { tr: 'Harita burayı göstermiyor ki.', en: 'The map doesn’t even show this place.' },
+    { tr: 'Biz şimdi buradayız… galiba.', en: 'So we are here now… I think.' },
+    { tr: 'İki kere aynı camiden geçtik.', en: 'We’ve passed that mosque twice.' },
+  ],
+  shore: [
+    { tr: 'Şu Boğaz olmasa çekilmez bu şehir.', en: 'Without the Bosphorus this city would be unbearable.' },
+    { tr: 'Vapur geçti, dalgası şimdi gelir.', en: 'A ferry has passed, here come the waves.' },
+    { tr: 'Oh, deniz havası iyi geldi.', en: 'Ah, the sea air does you good.' },
+    { tr: 'Karşıda ışıklar yandı bak.', en: 'Look, the lights are on across the water.', hours: [18, 23] },
+  ],
+  backgammon: [
+    { tr: 'Şeş beş! Kapı kapandı.', en: 'Six and five! The gate is shut.' },
+    { tr: 'Zar tutuyorsun sen!', en: 'You’re cheating with those dice!' },
+    { tr: 'Mars olacaksın, haberin yok.', en: 'You’re about to be gammoned and don’t know it.' },
+    { tr: 'Oyna da çaylar benden.', en: 'Just play, the tea is on me.' },
+    { tr: 'Düşeş gelsin, düşeş!', en: 'Give me double six!' },
+  ],
+  argue: [
+    { tr: 'Oraya park edilir mi kardeşim?', en: 'Who parks like that?' },
+    { tr: 'Sen önce sesini alçalt!', en: 'Lower your voice first!' },
+    { tr: 'Ben burada otuz yıllık esnafım!', en: 'I’ve had a shop here for thirty years!' },
+    { tr: 'Haklıyken haksız duruma düşme.', en: 'Don’t put yourself in the wrong.' },
+    { tr: 'Tamam uzatma, uzatma!', en: 'Fine, drop it, drop it!' },
+    { tr: 'Çek elini, konuşarak anlat!', en: 'Hands off, use your words!' },
+  ],
+  cat: [
+    { tr: 'Gel pisi pisi, gel oğlum.', en: 'Here kitty, come on, boy.' },
+    { tr: 'Doydun mu bakayım sen?', en: 'Have you had enough, then?' },
+    { tr: 'Hepinize yeter, itişmeyin.', en: 'There’s enough for all of you, no pushing.' },
+    { tr: 'Bunun adı Paşa, sokağın ağası.', en: 'This one is Pasha, he owns the street.' },
+  ],
+  play: [
+    { tr: 'Pas ver, pas!', en: 'Pass, pass!' },
+    { tr: 'Gool!', en: 'Gooal!' },
+    { tr: 'Taç o, taç! Çizgiyi geçti.', en: 'Throw-in! It crossed the line.' },
+    { tr: 'Cama vurma, teyze kızıyor!', en: 'Mind the window, the lady gets angry!' },
+    { tr: 'Üç korner bir penaltı!', en: 'Three corners make a penalty!' },
+  ],
+  fans: [
+    { tr: 'Bu akşam üç puan bizim!', en: 'Three points are ours tonight!' },
+    { tr: 'Bağır bağır, stat uzakta değil!', en: 'Louder, the ground isn’t far!' },
+    { tr: 'Hakem yine satarsa görürsünüz.', en: 'If the ref robs us again, just watch.' },
+    { tr: 'Atkıyı unuttum, uğur gitti!', en: 'I forgot the scarf, there goes our luck!' },
+  ],
+} satisfies LinePack;

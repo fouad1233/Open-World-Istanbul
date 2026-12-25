@@ -1,0 +1,27 @@
+{
+  "id": "high-speed-train",
+  "make": "Anadolu Hızlı",
+  "model": "Turkuaz 250",
+  "kind": "rail",
+  "class": "train",
+  "description": {
+    "tr": "İstanbul'dan Ankara'ya dört saatte giden hızlı tren. Beyaz gövde, turkuaz çizgi, sivri burun.",
+    "en": "The fast train from Istanbul to Ankara in four hours: white body, turquoise line, pointed nose."
+  },
+  "price": 0,
+  "traffic": 0,
+  "colors": [
+    "#f2f4f4"
+  ],
+  "dimensions": {
+    "length": 98.75,
+    "width": 2.94,
+    "height": 5.35
+  },
+  "tags": [
+    "walkable",
+    "passengers",
+    "public-transport",
+    "rail"
+  ]
+}

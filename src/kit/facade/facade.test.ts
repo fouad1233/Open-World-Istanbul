@@ -66,6 +66,10 @@ describe('specification', () => {
     expect(s.height).toBe(21);
     expect(s.wall).toBe(0xaabbcc);
     expect(buildingSpec(recordOf(tile.buildings, 0), cihangir, { floors: 4, facade: 'timber' })).toMatchObject({ floors: 4, style: 'timber' });
+    // No stone inn has five storeys.
+    const inns = { ...cihangir, facades: { ottoman: 1 } }, plot = { ...r, kind: 'yes' as const, width: 24, depth: 20, height: 0 };
+    expect(buildingSpec({ ...plot, levels: 5 }, inns).style).toBe('levantine');
+    expect(buildingSpec({ ...plot, levels: 2 }, inns).style).toBe('ottoman');
   });
 
   it('knows the neighbourhoods', () => {
@@ -109,6 +113,14 @@ describe('plan', () => {
     }
     expect(seen).toBeGreaterThan(40);
     expect(levels.size).toBeGreaterThan(5);
+  });
+
+  it('never hangs a shop above the pavement when the entrance is on the uphill side', () => {
+    const tile = tileWith(Array.from({ length: 30 }, (_, i) => ({ p: SQUARE, edges: [EDGE.street | EDGE.shops, 0, 0, EDGE.door], osm: 900 + i, estimate: i % 3 ? 14.4 : 3.5 })));
+    tile.buildings.yDoor.fill(2.4);
+    const styles = styleBook(tile.buildings, {}, [{ municipality: 'Fatih', name: 'Tahtakale' }]), slots = Array.from({ length: 30 }, (_, i) => storefrontSlots(tile, i, styles)).flat();
+    expect(slots.length).toBeGreaterThan(40);
+    for (const s of slots) expect(Math.abs(s.y)).toBeLessThan(0.1);
   });
 });
 

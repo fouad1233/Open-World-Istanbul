@@ -1,0 +1,16 @@
+{
+  "id": "school-service",
+  "make": "Kanat",
+  "model": "Servis 17",
+  "kind": "car",
+  "class": "minibus",
+  "description": {
+    "tr": "Sabahın yedisinde apartman önünde korna çalan beyaz servis. Arka camda 'OKUL TAŞITI', içinde uyuyan yirmi çocuk.",
+    "en": "The white school service that honks outside your block at seven. 'School vehicle' on the back, twenty sleeping children inside."
+  },
+  "price": 2100000,
+  "traffic": 0.35,
+  "colors": ["#eef0f1"],
+  "dimensions": { "length": 5.65, "width": 2.0, "height": 2.46 },
+  "tags": ["minibus", "service", "school", "public-transport"]
+}

@@ -1,0 +1,745 @@
+{
+ "id": "mecidiyekoy",
+ "name": {
+  "tr": "Mecidiyeköy",
+  "en": "Mecidiyeköy"
+ },
+ "municipality": "Şişli",
+ "side": "europe",
+ "neighbourhoods": [
+  "Şişli/Fulya Mahallesi",
+  "Şişli/Gülbahar Mahallesi",
+  "Şişli/Kuştepe Mahallesi",
+  "Şişli/Mecidiyeköy Mahallesi"
+ ],
+ "center": [
+  41.0665,
+  28.996
+ ],
+ "about": {
+  "tr": "Viyadüğün altında insan seli, metrobüs kuyruğu, çiçekçiler ve hiç açılmayan trafik.",
+  "en": "A river of people under the viaduct, the metrobus queue, flower sellers and a traffic jam that never clears."
+ },
+ "style": {
+  "facades": {
+   "apartment": 7,
+   "office": 3,
+   "estate": 1,
+   "informal": 1
+  },
+  "palette": [
+   "#d8c9ae",
+   "#c7b8a4",
+   "#b9aa9a",
+   "#e2d8c4",
+   "#a9a39a",
+   "#caa98a",
+   "#9fb0b3"
+  ],
+  "roofs": {
+   "flat": 5,
+   "hipped": 4
+  },
+  "floors": {
+   "min": 4,
+   "max": 10,
+   "typical": 7
+  },
+  "shopfronts": 0.85,
+  "streets": "asphalt",
+  "wear": 0.5,
+  "greenery": 0.12
+ },
+ "life": {
+  "pedestrians": 2.0,
+  "traffic": 1.9,
+  "parkedCars": 1.0,
+  "people": {
+   "local-man": 3,
+   "local-woman": 3,
+   "office-worker": 3,
+   "student": 2,
+   "shopkeeper": 1,
+   "elder-man": 1
+  },
+  "vehicles": {
+   "taxi": 4,
+   "minibus-blue": 1,
+   "dolmus": 2,
+   "city-bus": 2,
+   "egeli-sedan": 2,
+   "panel-van": 1,
+   "scooter-courier": 2
+  },
+  "animals": {
+   "cats": 8,
+   "dogs": 2,
+   "pigeons": 18
+  }
+ },
+ "landmarks": [
+  {
+   "id": "egik-ikizler",
+   "name": {
+    "tr": "Eğik İkiz Kuleler",
+    "en": "Leaning Twin Towers"
+   },
+   "kind": "skyscraper",
+   "file": "landmarks/egik-ikizler",
+   "at": [
+    41.068472,
+    28.992331
+   ],
+   "headingDeg": 0,
+   "height": 157,
+   "radius": 95,
+   "clear": {
+    "osm": [
+     "w1222286465",
+     "w1455454989"
+    ]
+   },
+   "about": {
+    "tr": "Profilleri birbirine doğru değil, ayrı yönlere eğilen iki cam kule; köprü trafiğinden ilk bunlar görünür.",
+    "en": "Two glass towers leaning their own ways; the first thing you see from the traffic on the highway."
+   }
+  },
+  {
+   "id": "torun-kuleleri",
+   "name": {
+    "tr": "Torun Center",
+    "en": "Torun Center"
+   },
+   "kind": "skyscraper",
+   "file": "landmarks/torun-kuleleri",
+   "at": [
+    41.065217,
+    28.999175
+   ],
+   "headingDeg": 0,
+   "height": 172,
+   "radius": 120,
+   "clear": {
+    "osm": [
+     "w728793798",
+     "w728793799",
+     "w728793801"
+    ]
+   },
+   "about": {
+    "tr": "Eski Ali Sami Yen Stadı'nın yerinde yükselen üç kule; yaşlılar hâlâ 'stadın orası' der.",
+    "en": "Three towers on the site of the old Ali Sami Yen stadium; older people still say 'by the stadium'."
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.065217,
+       28.999175
+      ],
+      "radius": 100
+     },
+     "y": "average",
+     "blend": 20
+    }
+   ]
+  },
+  {
+   "id": "likor-fabrikasi",
+   "name": {
+    "tr": "Likör Fabrikası ve Kulesi",
+    "en": "Liqueur Factory and Tower"
+   },
+   "kind": "skyscraper",
+   "file": "landmarks/likor-fabrikasi",
+   "at": [
+    41.0653,
+    29.0005
+   ],
+   "headingDeg": 0,
+   "height": 172,
+   "radius": 95,
+   "clear": {
+    "osm": [
+     "w728793800",
+     "w728793802"
+    ]
+   },
+   "about": {
+    "tr": "1930'ların modern likör fabrikası restore edildi; arkasında yükselen cam kuleyle yan yana iki İstanbul.",
+    "en": "The restored modernist liqueur factory of the 1930s with a glass tower behind it: two Istanbuls side by side."
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.0653,
+       29.0005
+      ],
+      "radius": 70
+     },
+     "y": "average",
+     "blend": 20
+    }
+   ]
+  },
+  {
+   "id": "cevahir",
+   "name": {
+    "tr": "Cevahir",
+    "en": "Cevahir Mall"
+   },
+   "kind": "bazaar",
+   "file": "landmarks/cevahir",
+   "at": [
+    41.06254,
+    28.9932
+   ],
+   "headingDeg": 320,
+   "height": 47,
+   "radius": 165,
+   "clear": {
+    "osm": [
+     "w46962419"
+    ]
+   },
+   "about": {
+    "tr": "Cam çatısındaki dev saatiyle bilinen alışveriş merkezi; 'saatin altında buluşalım' denince herkes anlar.",
+    "en": "The mall known for the giant clock in its glass roof; 'meet under the clock' needs no explaining."
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.06254,
+       28.9932
+      ],
+      "radius": 140
+     },
+     "y": "average",
+     "blend": 20
+    }
+   ]
+  },
+  {
+   "id": "metrobus-duragi",
+   "name": {
+    "tr": "Mecidiyeköy Metrobüs Durağı",
+    "en": "Mecidiyeköy Metrobus Stop"
+   },
+   "kind": "station",
+   "file": "landmarks/metrobus-duragi",
+   "at": [
+    41.06692,
+    28.9942
+   ],
+   "headingDeg": 0,
+   "height": 9.4,
+   "radius": 48,
+   "about": {
+    "tr": "Üstgeçitten in, kuyruğa gir: Mecidiyeköy'ün kalbi burada, her iki yöne de dolu otobüs geçer.",
+    "en": "Down the footbridge and into the queue: the heart of Mecidiyeköy, with full buses in both directions."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "mecidiyekoy-meydani",
+   "name": {
+    "tr": "Mecidiyeköy Meydanı",
+    "en": "Mecidiyeköy Square"
+   },
+   "type": "square",
+   "at": [
+    41.06655,
+    28.9954
+   ]
+  },
+  {
+   "id": "cicekci-gul",
+   "name": {
+    "tr": "Meydan Çiçekçisi",
+    "en": "Square Florist"
+   },
+   "type": "shop",
+   "at": [
+    41.0666,
+    28.99525
+   ],
+   "shop": "florist",
+   "headingDeg": 180
+  },
+  {
+   "id": "meydan-doner",
+   "name": {
+    "tr": "Meydan Dönercisi",
+    "en": "Square Döner"
+   },
+   "type": "food",
+   "at": [
+    41.06722,
+    28.99548
+   ],
+   "shop": "kebab-house",
+   "headingDeg": 180
+  },
+  {
+   "id": "kokorecci",
+   "name": {
+    "tr": "Gece Kokoreççisi",
+    "en": "Night Kokoreç"
+   },
+   "type": "food",
+   "at": [
+    41.06722,
+    28.9952
+   ],
+   "shop": "kokorec-shop",
+   "headingDeg": 180
+  },
+  {
+   "id": "mec-eczane",
+   "name": {
+    "tr": "Meydan Eczanesi",
+    "en": "Square Pharmacy"
+   },
+   "type": "shop",
+   "at": [
+    41.06724,
+    28.99575
+   ],
+   "shop": "pharmacy",
+   "headingDeg": 180
+  },
+  {
+   "id": "mec-lokanta",
+   "name": {
+    "tr": "Ustanın Lokantası",
+    "en": "The Master's Diner"
+   },
+   "type": "food",
+   "at": [
+    41.06724,
+    28.996
+   ],
+   "shop": "eatery",
+   "headingDeg": 180
+  },
+  {
+   "id": "mec-pastane",
+   "name": {
+    "tr": "Meydan Pastanesi",
+    "en": "Square Patisserie"
+   },
+   "type": "cafe",
+   "at": [
+    41.06722,
+    28.99495
+   ],
+   "shop": "patisserie",
+   "headingDeg": 180
+  },
+  {
+   "id": "mec-elektronik",
+   "name": {
+    "tr": "Cepçi Pasajı",
+    "en": "Phone Arcade"
+   },
+   "type": "shop",
+   "at": [
+    41.06722,
+    28.99465
+   ],
+   "shop": "electronics",
+   "headingDeg": 180
+  },
+  {
+   "id": "kuyruk",
+   "name": {
+    "tr": "Metrobüs Kuyruğu",
+    "en": "Metrobus Queue"
+   },
+   "type": "station",
+   "at": [
+    41.06692,
+    28.9942
+   ]
+  }
+ ],
+ "props": [
+  {
+   "prop": "stall-flowers",
+   "at": [
+    41.06658,
+    28.99522
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 3,
+    "spacing": 2.2
+   }
+  },
+  {
+   "prop": "flower-bucket",
+   "at": [
+    41.06652,
+    28.99527
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 6,
+    "spacing": 0.8
+   }
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    41.06662,
+    28.99562
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "corn-cart",
+   "at": [
+    41.0665,
+    28.99548
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "chestnut-cart",
+   "at": [
+    41.06648,
+    28.995
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "bench-plaza",
+   "at": [
+    41.0664,
+    28.9953
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.06645,
+    28.99545
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "barrier-crowd",
+   "at": [
+    41.0667,
+    28.995
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 8,
+    "spacing": 2
+   }
+  },
+  {
+   "prop": "bus-stop",
+   "at": [
+    41.06668,
+    28.9947
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "bollard-iron",
+   "at": [
+    41.06675,
+    28.9953
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 10,
+    "spacing": 1.8
+   }
+  },
+  {
+   "prop": "billboard-mast",
+   "at": [
+    41.0664,
+    28.9947
+   ],
+   "headingDeg": 90
+  }
+ ],
+ "people": [
+  {
+   "archetype": "local-woman",
+   "activity": "sell",
+   "at": [
+    41.06654,
+    28.99528
+   ],
+   "headingDeg": 180,
+   "chance": 0.95,
+   "hours": [
+    8,
+    22
+   ]
+  },
+  {
+   "archetype": "local-man",
+   "activity": "idle",
+   "at": [
+    41.06652,
+    28.99532
+   ],
+   "headingDeg": 0,
+   "chance": 0.8
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "talk",
+   "at": [
+    41.06649,
+    28.9954
+   ],
+   "headingDeg": 0,
+   "chance": 0.8
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.0666,
+    28.99562
+   ],
+   "headingDeg": 180,
+   "chance": 0.95,
+   "hours": [
+    6,
+    20
+   ]
+  },
+  {
+   "archetype": "office-worker",
+   "activity": "phone",
+   "at": [
+    41.06668,
+    28.99505
+   ],
+   "headingDeg": 0,
+   "chance": 0.8,
+   "hours": [
+    7,
+    21
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "listen",
+   "at": [
+    41.06668,
+    28.9951
+   ],
+   "headingDeg": 0,
+   "chance": 0.8,
+   "hours": [
+    7,
+    21
+   ]
+  },
+  {
+   "archetype": "local-man",
+   "activity": "idle",
+   "at": [
+    41.06668,
+    28.99515
+   ],
+   "headingDeg": 270,
+   "chance": 0.8,
+   "hours": [
+    7,
+    21
+   ]
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit",
+   "at": [
+    41.0664,
+    28.99532
+   ],
+   "headingDeg": 0,
+   "chance": 0.8,
+   "hours": [
+    8,
+    19
+   ]
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "talk",
+   "at": [
+    41.0664,
+    28.99537
+   ],
+   "headingDeg": 0,
+   "chance": 0.8,
+   "hours": [
+    8,
+    19
+   ]
+  },
+  {
+   "archetype": "police",
+   "activity": "idle",
+   "at": [
+    41.06655,
+    28.9958
+   ],
+   "headingDeg": 270,
+   "chance": 0.8
+  },
+  {
+   "archetype": "street-sweeper",
+   "activity": "sweep",
+   "at": [
+    41.06635,
+    28.99555
+   ],
+   "headingDeg": 90,
+   "chance": 0.8,
+   "hours": [
+    6,
+    12
+   ]
+  },
+  {
+   "archetype": "musician",
+   "activity": "play-saz",
+   "at": [
+    41.06645,
+    28.99495
+   ],
+   "headingDeg": 0,
+   "chance": 0.6,
+   "hours": [
+    16,
+    22
+   ]
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.06685,
+    28.9956
+   ],
+   "headingDeg": 270,
+   "chance": 0.95
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.066848,
+    28.99568
+   ],
+   "headingDeg": 270,
+   "chance": 0.95
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.066843,
+    28.99576
+   ],
+   "headingDeg": 270,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "dolmus",
+   "at": [
+    41.06682,
+    28.9959
+   ],
+   "headingDeg": 270,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "metrobus",
+   "at": [
+    41.06694,
+    28.9938
+   ],
+   "headingDeg": 90,
+   "chance": 0.9
+  },
+  {
+   "vehicle": "metrobus",
+   "at": [
+    41.06694,
+    28.9947
+   ],
+   "headingDeg": 90,
+   "chance": 0.7
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.06657,
+    28.99515
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Güllerin arkasında; çiçekçi teyze görmezden gelir.",
+    "en": "Behind the roses; the flower lady will pretend not to see."
+   }
+  },
+  {
+   "at": [
+    41.0664,
+    28.99545
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Güvercinlerin kavga ettiği bankın altında.",
+    "en": "Under the bench where the pigeons quarrel."
+   }
+  },
+  {
+   "at": [
+    41.0667,
+    28.99492
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Kuyrukta beklerken bariyerin dibine bak, nasılsa vaktin var.",
+    "en": "Look at the foot of the barrier while queueing; you have time anyway."
+   }
+  }
+ ],
+ "buildings": {
+  "w1457770436": {
+   "floors": 34,
+   "facade": "glass-tower",
+   "roof": "flat"
+  },
+  "w163629174": {
+   "floors": 3,
+   "facade": "mall",
+   "roof": "flat"
+  },
+  "w1308004405": {
+   "floors": 7,
+   "facade": "office",
+   "roof": "flat"
+  }
+ }
+}

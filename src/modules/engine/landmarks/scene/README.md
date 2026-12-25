@@ -12,4 +12,4 @@ flowchart LR
 - `Skyline.show(shapes)` takes the exact list of what is visible. A shape is written to the vertex buffer once; after that only the index buffer changes. When the buffer is full, what is
   visible moves to a new one and the rest is forgotten.
 - `Stand` gives everything back in `dispose`: model, collision, spots, behaviour. An error in `live` stops only that behaviour.
-- `floodlight.ts` clones the shared `solid` material and adds light from below; both versions follow `globals.night`.
+- `floodlight.ts`: models get the shared `solid` material plus light from below, silhouettes a plain one without textures. Both follow `globals.night`.

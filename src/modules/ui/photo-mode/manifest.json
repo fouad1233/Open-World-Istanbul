@@ -1,0 +1,11 @@
+{
+  "id": "photo-mode",
+  "layer": "ui",
+  "title": { "tr": "Fotoğraf modu", "en": "Photo mode" },
+  "summary": "Freezes the world and hands the player a camera: lens, light, filters, frames, poses, landmark recognition with a score, album in IndexedDB.",
+  "provides": ["photos"],
+  "requires": ["ui", "render", "world"],
+  "optional": ["input", "camera", "player", "environment", "physics", "npcs", "vehicles", "economy", "audio", "save"],
+  "emits": ["photo:taken", "collectible:found", "ui:toast"],
+  "order": 130
+}

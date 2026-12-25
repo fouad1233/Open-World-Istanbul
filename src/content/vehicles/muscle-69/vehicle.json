@@ -1,0 +1,30 @@
+{
+  "id": "muscle-69",
+  "make": "Dodger",
+  "model": "69",
+  "kind": "car",
+  "class": "classic",
+  "description": {
+    "tr": "Kaputtan motor taşıyor, arka lastikler dumanı seviyor. Aile her şeydir, yakıt ondan sonra gelir.",
+    "en": "The engine grows out of the bonnet and the rear tyres love smoke. Family comes first, fuel right after."
+  },
+  "price": 7400000,
+  "traffic": 0.01,
+  "colors": [
+    "#0b0c0e",
+    "#7a1016",
+    "#d8601a",
+    "#30503a",
+    "#b9b7ae"
+  ],
+  "dimensions": {
+    "length": 5.28,
+    "width": 1.948,
+    "height": 1.33
+  },
+  "tags": [
+    "fast",
+    "muscle",
+    "classic"
+  ]
+}

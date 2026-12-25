@@ -1,0 +1,16 @@
+{
+  "id": "vip-van",
+  "make": "Merkur",
+  "model": "Vito VIP",
+  "kind": "car",
+  "class": "van",
+  "description": {
+    "tr": "Kapkara, camları koyu. İçinde kaptan koltuk, deri, ahşap; dışında herkes aynı soruyu soruyor: kim bu?",
+    "en": "Jet black with dark glass. Captain seats, leather and wood inside; outside everybody asks the same thing: who is that?"
+  },
+  "price": 6500000,
+  "traffic": 0.15,
+  "colors": ["#0b0c0e", "#0b0c0e", "#14171d", "#3b3f45"],
+  "dimensions": { "length": 5.14, "width": 1.93, "height": 1.9 },
+  "tags": ["van", "luxury", "city"]
+}

@@ -14,6 +14,8 @@ flowchart TB
   W1 --> K[scene/skyline.ts<br/>one mesh for the whole city]
   W2 --> T[scene/stand.ts<br/>model, collision, spots, live]
   T --> M[(models, physics, spots)]
+  T -->|"jobs/floor: collision + terrain"| W3[worker: floor/<br/>where can people stand?]
+  W3 --> F2[(service floors)] --> Q[world.surfaceHeight,<br/>world.isInsideBuilding, npcs]
   S -->|which shapes| K
   X[clear-far.ts] -->|height 0| B[(world.far.buildings)]
   L[world layer 'landmarks'] -->|near tile waits| S
@@ -40,6 +42,7 @@ landmarks are in sight, the ones that look smallest are left out.
 | --- | --- |
 | Base height | `y` of the entry, else the lowest ground (never below the sea) along the edges where the model touches y = 0. Coarse ground at first; when the exact tile arrives everything moves onto it |
 | Collision | exists while the tile of the landmark is near (like that of ordinary buildings) or the viewer is within 130 m; big meshes are added in pieces |
+| Ground for people, animals, things | [`floor/`](floor/README.md): exists as long as the collision, made again when the model or the terrain below changes |
 | Loading screen, teleport | a near tile is ready when its landmarks stand and can be walked on |
 | Clear zones | loaded tiles: `world`. Boxes of the far city: here, before other modules read them (`order` 5); a removed box has **height 0** |
 | `world:landmark` | sent by the `world` module (`neighbourhood-watch.ts`), not here |
@@ -53,6 +56,7 @@ landmarks are in sight, the ones that look smallest are left out.
 | --- | --- |
 | `catalogue.ts`, `levels.ts`, `clear-far.ts` | pure rules: sites, distances, budget, far boxes |
 | `landmark-system.ts` | state of every landmark: orders, swaps, places on the ground, reports |
+| [`floor/`](floor/README.md) | stairs, courts and walls for everybody who asks the map instead of the physics |
 | [`scene/`](scene/README.md) | what is in the scene |
 | [`bake/`](bake/README.md), [`jobs/`](jobs/README.md) | what happens in the worker |
 

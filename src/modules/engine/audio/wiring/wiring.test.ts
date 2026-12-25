@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Vehicle } from '@contracts';
 import { drive, geared } from './drivetrain.ts';
-import { classify } from './surroundings.ts';
+import { classify, Surroundings } from './surroundings.ts';
 
 const car = (o: { rpm?: number; speed?: number; throttle?: number; engine?: string; redline?: number }): Vehicle =>
   ({
@@ -38,5 +38,24 @@ describe('classify', () => {
     for (const i of [0, 1, 2, 8, 9, 10]) street[i] = 11;
     expect(classify(street, none)).toBe('street');
     expect(classify(far(), none.map((_, i) => (i < 8 ? 1 : 0)))).toBe('water');
+  });
+});
+
+describe('shore', () => {
+  const look = (isWater: (x: number, z: number) => boolean, y = 2) => {
+    const s = new Surroundings(), world = { isWater, groundHeight: () => 0, isInsideBuilding: () => false };
+    for (let i = 0; i < 16; i++) s.update({ x: 0, y, z: 0 } as never, { world: world as never });
+    return s.shore;
+  };
+  it('puts the waves on the side of the water', () => {
+    const shore = look((x) => x > 10)!;
+    expect(shore.x).toBeGreaterThan(7);
+    expect(Math.abs(shore.z)).toBeLessThan(1);
+    expect(shore.y).toBe(0);
+  });
+  it('is all around in the open sea and gone inland or high above', () => {
+    expect(Math.hypot(look(() => true)!.x, look(() => true)!.z)).toBeLessThan(0.1);
+    expect(look(() => false)).toBeNull();
+    expect(look((x) => x > 10, 60)).toBeNull();
   });
 });

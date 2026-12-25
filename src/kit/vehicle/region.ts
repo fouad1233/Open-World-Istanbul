@@ -134,7 +134,8 @@ export function slice(region: Region, us: readonly number[], vs: readonly number
       const cell = clean(clipHalf(clipHalf(strip, 1, v0, true), 1, v1, false));
       if (cell.length < 3 || Math.abs(signedArea(cell)) < 1e-10) continue;
       if (cell.length === 4 && convex(cell)) emit(cell, (Math.abs(u1 - u0) + Math.abs(v1 - v0)) % 2 < 1 ? [0, 1, 2, 0, 2, 3] : [1, 2, 3, 1, 3, 0]);
-      else if (cell.length === 3) emit(cell, [0, 1, 2]);
+      // Outlines come in both directions (side windows run clockwise); a triangle the wrong way round is a hole in the glass.
+      else if (cell.length === 3) emit(cell, signedArea(cell) > 0 ? [0, 1, 2] : [0, 2, 1]);
       else emit(cell, triangulate(cell));
     }
   }

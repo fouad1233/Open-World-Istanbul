@@ -23,6 +23,8 @@ export default {
     game = ctx;
     const audio = ctx.services.get('audio');
     const stations = new Map(Object.values(files).map((s) => [s.id, s]));
+    // Talk radio writes its bulletins for the hour and the sky of the game.
+    for (const s of stations.values()) s.watchScene?.(() => { const env = ctx.services.tryGet('environment'); return env ? { hour: env.timeOfDay, weather: env.weather } : null; });
     // Every visit gets other songs; within one visit all radios agree.
     broadcast = new Broadcast(stations, Date.now() % 1e9);
     receiver = new Receiver(audio, broadcast);

@@ -1,0 +1,16 @@
+{
+  "id": "enduro",
+  "make": "Kawar",
+  "model": "450",
+  "kind": "bike",
+  "class": "motorcycle",
+  "description": {
+    "tr": "Motokros canavarı. Merdivenli yokuş mu gördün? O da gördü, gözünü bile kırpmadı.",
+    "en": "A motocross animal. Saw a street that is all steps? So did it, and it did not blink."
+  },
+  "price": 320000,
+  "traffic": 0.02,
+  "colors": ["#5cbf2a", "#f26a1b", "#1d5fd0", "#d8232a", "#f2f3f0"],
+  "dimensions": { "length": 2.19, "width": 0.87, "height": 1.2 },
+  "tags": ["offroad", "sport"]
+}

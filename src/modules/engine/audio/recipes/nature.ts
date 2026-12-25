@@ -43,6 +43,19 @@ export const nature: RecipeBook = {
     s.bed({ filters: [['band', 2600, 0.45]], gain: 0.13 });
     bubbles(s, 0, 6, 800, 0.16, [420, 3000]);
   } },
+  // A coin: the slap of the surface, then the bubble that closes behind it.
+  'water.splash': { seconds: 0.8, level: -22, variants: 3, rate: 32000, draw(s) {
+    s.noise({ len: 0.12, env: strike(0.002, 0.08), filters: [['band', 1900, 0.8]], gain: 0.7 });
+    bubbles(s, 0.03, 0.06, 2, 0.5, [500, 900]);
+    bubbles(s, 0.1, 0.45, 26, 0.16, [900, 2800]);
+  } },
+  // One drop into a still pool: a rising "plink" and a much weaker second one.
+  'water.drip': { seconds: 0.5, level: -26, variants: 4, rate: 32000, draw(s) {
+    const hz = s.rng.range(900, 1500);
+    s.noise({ len: 0.012, env: strike(0.001, 0.008), filters: [['band', 4200, 0.8]], gain: 0.15 });
+    s.tone({ at: 0.012, len: 0.11, env: strike(0.003, 0.07), hz: (t) => hz * (1 + 5 * t), gain: 0.8 });
+    s.tone({ at: 0.14, len: 0.07, env: strike(0.003, 0.04), hz: (t) => hz * 1.6 * (1 + 6 * t), gain: 0.14 });
+  } },
   'water.under': { seconds: 9, level: -28, loop: true, stereo: true, rate: 24000, draw(s) {
     s.bed({ colour: 'brown', filters: [['low', 240], ['high', 35]], gain: 1, mod: (t) => 0.8 + 0.2 * Math.sin((TAU * 2 * t) / 9) });
     s.scatter(1.1, (at) => bubbles(s, at, 0.5, s.rng.int(5, 14), 0.07, [180, 900]));

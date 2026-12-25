@@ -9,6 +9,7 @@ flowchart TD
   F & G & H --> K[(Score)]
 ```
 
+- `composeFree` writes unmetred improvisations (taksim, uzun hava): phrases that travel towards resting tones and hold them.
 - `planSong` is cheap: the programme needs the length of every song, not its notes.
 - A theme is a pattern of phrases: `a a b c` repeats the rhythm and mostly the melody, `as` sings it one step lower. The half cadence rests on the makam's dominant, the last phrase ends with one of its closing formulas.
 - `song.dice(name)` gives an independent random stream, so a new track does not change the others.

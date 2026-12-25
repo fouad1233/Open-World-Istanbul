@@ -1,0 +1,16 @@
+{
+  "id": "city-bike",
+  "make": "Bisiklo",
+  "model": "Şehir 3",
+  "kind": "bicycle",
+  "class": "bicycle",
+  "description": {
+    "tr": "Belediyenin kiralık bisikleti. Sepetine simidini koy, sahilde pedala bas; yokuşta inip itmek serbest.",
+    "en": "The municipality's hire bike. Put your simit in the basket and ride the shore; getting off to push uphill is allowed."
+  },
+  "price": 0,
+  "traffic": 0.1,
+  "colors": ["#0f9ea8"],
+  "dimensions": { "length": 1.8, "width": 0.62, "height": 1.1 },
+  "tags": ["rental", "city"]
+}

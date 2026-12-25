@@ -1,0 +1,16 @@
+{
+  "id": "voltra-s",
+  "make": "Voltra",
+  "model": "S",
+  "kind": "car",
+  "class": "sedan",
+  "description": {
+    "tr": "Burnunda ızgara yok, içinde gürültü yok. Işıkta yan yana durursan yarışa girme: sen daha vites atarken o köprüyü geçmiştir.",
+    "en": "No grille on the nose, no noise inside. Do not race it at the lights: while you change gear it is already over the bridge."
+  },
+  "price": 5400000,
+  "traffic": 0.12,
+  "colors": ["#e9ebed", "#9b1218", "#14223f", "#111316", "#8b9096"],
+  "dimensions": { "length": 4.97, "width": 1.96, "height": 1.45 },
+  "tags": ["electric", "luxury", "fast"]
+}

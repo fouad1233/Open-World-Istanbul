@@ -10,6 +10,6 @@
     "player:spawned", "player:mode", "player:damaged", "player:died", "player:respawned", "player:footstep", "player:jumped", "player:landed", "player:water",
     "player:parachute", "player:boarding", "ui:toast", "ui:help"
   ],
-  "listens": ["vehicle:thrown", "vehicle:exploded"],
+  "listens": ["vehicle:thrown", "vehicle:exploded", "cheat:used"],
   "order": 60
 }

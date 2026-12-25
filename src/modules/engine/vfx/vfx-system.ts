@@ -163,6 +163,7 @@ export class VfxSystem implements VfxService {
   }
 
   update(dt: number): void {
+    this.#warmUp();
     const started = performance.now(), shading = this.#shading;
     if (this.#ctx.time.elapsed - this.#epoch > 7200 && this.stats.particles === 0 && !this.fireworksShow.running) this.clear();
     const now = this.#now, { night, sunDirection, sunColor, wind } = globals;
@@ -178,7 +179,6 @@ export class VfxSystem implements VfxService {
     this.#spawner.wind.z = wind.value.z;
 
     this.view.update(this.#camera);
-    this.#warmUp();
     this.#probe.update(now);
     this.effects.update(now, dt);
     this.fireworksShow.update(now);

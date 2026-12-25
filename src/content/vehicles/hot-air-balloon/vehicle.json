@@ -1,0 +1,28 @@
+{
+  "id": "hot-air-balloon",
+  "make": "Peribacası",
+  "model": "Balon Turu 22",
+  "kind": "helicopter",
+  "class": "fun",
+  "description": {
+    "tr": "Kapadokya'dan yola çıkmış, rüzgâr İstanbul'a atmış. Brülörü aç, Galata Kulesi'ne tepeden bak.",
+    "en": "Set off from Cappadocia and blown to Istanbul. Open the burner and look down on the Galata Tower."
+  },
+  "price": 4500000,
+  "traffic": 0,
+  "colors": [
+    "#c8321f",
+    "#f0a12c",
+    "#1f7f86"
+  ],
+  "dimensions": {
+    "length": 15.0,
+    "width": 15.0,
+    "height": 22.0
+  },
+  "tags": [
+    "balloon",
+    "open",
+    "tour"
+  ]
+}

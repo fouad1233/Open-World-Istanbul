@@ -30,6 +30,5 @@ export default {
   ],
   interior: 'fish-restaurant',
   outdoorSeats: true,
-  table: 'cafe-set-umbrella',
   blip: 'food',
 } satisfies ShopType;

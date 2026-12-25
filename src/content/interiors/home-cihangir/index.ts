@@ -24,7 +24,7 @@ export default {
   size: { x: 11.6, y: 3.6, z: 10.4 },
   spawn: { position: [0.55, 0.02, 1.55], yaw: 0.12 },
   view: { scene: 'bosphorus', height: 62, headingDeg: 112 },
-  door: { at: [41.03205, 28.98395], headingDeg: 110 },
+  door: { at: [41.0319, 28.98398], headingDeg: 213 },
   stock: { 'menemen-mix': 1, 'borek-tray': 2, 'karniyarik-raw': 1, lentils: 1, 'cake-batter': 1, 'sucuk-eggs-raw': 1, ayran: 2, 'white-cheese': 1, olives: 1 },
   plan,
   furniture,

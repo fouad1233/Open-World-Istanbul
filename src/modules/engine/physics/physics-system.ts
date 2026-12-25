@@ -43,6 +43,9 @@ export class PhysicsSystem implements PhysicsService {
 
   constructor(log: Logger) {
     this.#log = log;
+    // After every step Rapier 0.21 looks through all bodies and colliders for parts of soft bodies. There are none here, and
+    // with a city full of colliders the search takes longer than the step itself.
+    this.world.mapNewSoftBodies = () => undefined;
     this.#contacts = new ContactHub((c) => this.ownerOf(c), this.#runOver, (error) => log.error('contact handler failed:', error));
     this.#net = new SafetyNet((body, at) => this.#hasFloor(body, at));
   }

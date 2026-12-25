@@ -1,0 +1,16 @@
+{
+  "id": "brodvey",
+  "make": "Renar",
+  "model": "Brodvey 1.4",
+  "kind": "car",
+  "class": "sedan",
+  "description": {
+    "tr": "Doksanların emektarı. Ustası boldur, parçası sanayide; marş basmazsa iki kişi iter, yine gider.",
+    "en": "Old faithful of the nineties. Every mechanic knows it, and if it will not start, two people push."
+  },
+  "price": 265000,
+  "traffic": 0.7,
+  "colors": ["#e6e4dc", "#e6e4dc", "#7e1c20", "#8c969e", "#25395c", "#4d5b4a", "#b9a98a"],
+  "dimensions": { "length": 4.11, "width": 1.64, "height": 1.41 },
+  "tags": ["city", "old"]
+}

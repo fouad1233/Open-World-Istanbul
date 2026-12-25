@@ -75,6 +75,21 @@ describe('Kernel', () => {
     expect(dispose).toHaveBeenCalledOnce();
   });
 
+  it('lets others start while one waits, but never before the services they name', async () => {
+    const seen: string[] = [], frame: string[] = [];
+    let arrived = (): void => {};
+    const file = new Promise<void>((r) => (arrived = r));
+    const k = new Kernel([
+      source(manifest('slow', { provides: ['world'], order: 1 }), { init: async () => { await file; seen.push('slow'); }, update: () => void frame.push('slow') }),
+      source(manifest('needs', { optional: ['world'], order: 2 }), { init: () => void seen.push('needs'), update: () => void frame.push('needs') }),
+      source(manifest('free', { order: 3 }), { init: () => { seen.push('free'); arrived(); }, start: () => void seen.push('start'), update: () => void frame.push('free') }),
+    ], quiet);
+    await k.boot();
+    k.step(0.016);
+    expect(seen).toEqual(['free', 'slow', 'needs', 'start']);
+    expect(frame).toEqual(['slow', 'needs', 'free']);
+  });
+
   it('while paused only modules that ask for it run', async () => {
     const world = vi.fn(), menu = vi.fn();
     const k = new Kernel([source(manifest('w'), { update: world }), source(manifest('m'), { runsWhilePaused: true, update: menu })], quiet);

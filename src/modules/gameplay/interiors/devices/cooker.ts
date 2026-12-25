@@ -42,10 +42,11 @@ export function attachCooker(site: Site): Device {
   };
 
   const label = (hob: Hob, empty: LocalText): LocalText => {
+    const [from, out] = hob === home.oven ? ['fırından', 'oven'] : ['ocaktan', 'stove'];
     const dish = kitchen.dishIn(hob);
     if (!dish) return empty;
     const s = stage(hob);
-    if (s === 'ready') return { tr: `${dish.name.tr} hazır, çıkar`, en: `${dish.name.en} is ready, take it out` };
+    if (s === 'ready') return { tr: `${dish.name.tr} hazır, ${from} al`, en: `${dish.name.en} is ready, take it out of the oven` };
     if (s === 'burnt') return { tr: `${dish.name.tr} yandı!`, en: `${dish.name.en} is burnt!` };
     return { tr: `${dish.name.tr} pişiyor, bak`, en: `Look at the ${dish.name.en}` };
   };
@@ -94,7 +95,13 @@ export function attachCooker(site: Site): Device {
     const dialog = services.tryGet('dialog'), leave: LocalText = { tr: 'Vazgeç', en: 'Never mind' };
     const answer = dialog ? await dialog.ask({ text: { tr: 'Ne yapalım?', en: 'What shall it be?' }, options: [...jobs.map((j) => ({ text: j.text(), disabled: j.use === useTea && teaWaits() })), { text: leave }] }) : 0;
     if (answer !== null) jobs[answer]?.use();
-  }, { enabled: () => !kitchen.carried && !kitchen.panel.isOpen, radius: 1.3 });
+  }, {
+    enabled: () => !kitchen.carried && !kitchen.panel.isOpen, radius: 1.3,
+    detail: () => {
+      const busy = [home.oven, home.pan].flatMap((hob) => (['raw', 'cooking'].includes(stage(hob)) && kitchen.dishIn(hob)?.name) || []);
+      return { tr: busy.length ? `${busy.map((n) => n.tr).join(', ')} pişiyor` : '', en: busy.length ? `${busy.map((n) => n.en).join(', ')}: cooking` : '' };
+    },
+  });
 
   /** Smoke hurts nobody here, but the neighbours notice. */
   let warned = false;

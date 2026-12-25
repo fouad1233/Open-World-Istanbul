@@ -1,0 +1,16 @@
+{
+  "id": "atmaca-tuned",
+  "make": "Tofan",
+  "model": "Atmaca Modifiye",
+  "kind": "car",
+  "class": "sedan",
+  "description": {
+    "tr": "Basık, geniş jantlı, perdeli. Egzozu iki sokak öteden duyulur, neonu iki sokak öteden görünür.",
+    "en": "Low, wide wheels, curtains. You hear the exhaust from two streets away and see the neon from the same distance."
+  },
+  "price": 320000,
+  "traffic": 0.12,
+  "colors": ["#5a1f9c", "#7a1fa8", "#c2185b", "#101114", "#0f7a4a"],
+  "dimensions": { "length": 4.26, "width": 1.68, "height": 1.34 },
+  "tags": ["classic", "turkish", "tuned"]
+}

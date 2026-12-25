@@ -1,0 +1,29 @@
+{
+  "id": "cable-car",
+  "make": "Haliç Teleferik",
+  "model": "Kuşbakışı 8",
+  "kind": "rail",
+  "class": "funicular",
+  "description": {
+    "tr": "Eyüp'ten Piyer Loti'ye, Maçka'dan Taşkışla'ya vadinin üstünden süzülen sekiz kişilik kabin.",
+    "en": "A cabin for eight that glides over the valley, from Eyüp up to Pierre Loti and across Maçka."
+  },
+  "price": 0,
+  "traffic": 0,
+  "colors": [
+    "#c8202c",
+    "#e0a81c",
+    "#1f6fb2"
+  ],
+  "dimensions": {
+    "length": 2.24,
+    "width": 1.9,
+    "height": 4.55
+  },
+  "tags": [
+    "walkable",
+    "passengers",
+    "public-transport",
+    "cable"
+  ]
+}

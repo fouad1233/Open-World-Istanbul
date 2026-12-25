@@ -40,7 +40,7 @@ export default {
   size: { x: 14.2, y: 3.8, z: 11 },
   spawn: { position: [-0.35, 0.02, 3.9], yaw: 0.3 },
   view: { scene: 'street', height: 1.6, headingDeg: 20 },
-  door: { at: [41.0279, 28.9822], headingDeg: 200 },
+  door: { at: [41.02825, 28.98172], headingDeg: 281 },
   price: { buy: 60_000 },
   bays: BAYS.map((x) => ({ position: [x, 0, -2.4], yaw: 0 })),
   plan,

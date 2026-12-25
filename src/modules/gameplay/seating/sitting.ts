@@ -9,6 +9,8 @@ import { Approach, SEAT_HEIGHT, type BodyPlace, type Phase } from './path.ts';
 const RISE_SECONDS = 0.38;
 /** Metres; see `Player.beginActivity`. */
 const STEP_OUT = 0.6;
+/** Metres behind the map's shore line where the level of a quay is certain. */
+const QUAY_BACK = 1.6;
 const SAFE = 0.5;
 /** A stick or key that is still pushed from walking up must be let go first, or pushed for so long that it is meant. */
 const STUBBORN_SECONDS = 1.2;
@@ -85,7 +87,7 @@ export class Sitting {
 
   #toRim(place: SpotPlace): void {
     const top = (x: number, z: number): number => this.#probe.floor(x, z, place.y + 0.6) ?? -10;
-    const rim = findRim(place, top);
+    const rim = findRim(place, top, this.spot.tags?.includes('quay') ? QUAY_BACK : undefined);
     if (rim) Object.assign(this.#shift, { x: rim.x - place.x, y: rim.y - place.y, z: rim.z - place.z });
   }
 

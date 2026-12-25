@@ -1,0 +1,29 @@
+{
+  "id": "miyata",
+  "make": "Mazura",
+  "model": "Miyata",
+  "kind": "car",
+  "class": "cabrio",
+  "description": {
+    "tr": "Küçük, hafif, hep gülümsüyor. Tavanı açınca E-5'in egzozu bedava.",
+    "en": "Small, light and always smiling. Put the roof down and the fumes of the E-5 come free of charge."
+  },
+  "price": 1150000,
+  "traffic": 0.12,
+  "colors": [
+    "#b30d12",
+    "#f2f2ee",
+    "#16181b",
+    "#1c4a2e",
+    "#1b4f9c",
+    "#e6c300"
+  ],
+  "dimensions": {
+    "length": 3.95,
+    "width": 1.675,
+    "height": 1.235
+  },
+  "tags": [
+    "open"
+  ]
+}

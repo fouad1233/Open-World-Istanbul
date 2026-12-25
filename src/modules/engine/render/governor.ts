@@ -9,15 +9,18 @@ const SLOW = 18.6;
 const STEADY = 17.4;
 const VERY_SLOW = 27;
 
-export type Change = 'none' | 'scale' | 'level';
+/** `better`: a richer preset would run well, see `better`; it is for the next start, because a change builds all shaders anew. */
+export type Change = 'none' | 'scale' | 'level' | 'better';
 
 /**
- * Holds about 60 frames per second in "auto": first by the render scale, then by the preset. It never swings between two
+ * Holds about 60 frames per second in "auto": first by the render scale, then by a simpler preset. A richer one is only
+ * recommended for the next start (`calibration.ts` looks for the right one behind the first loading screen). It never swings between two
  * states: a step that turned out too expensive is tried again only after a wait that doubles each time, and when fewer
  * pixels do not make frames shorter (the processor or the display is the limit) the picture stays sharp.
  */
 export class Governor {
   level: QualityLevel;
+  better: QualityLevel | undefined;
   readonly max: QualityLevel;
   #step = SCALES.length - 1;
   readonly #samples = new Float64Array(WINDOW);
@@ -128,12 +131,11 @@ export class Governor {
       this.#upAfter = this.#clock + 3;
       return 'scale';
     }
-    // A better preset costs a rebuild of all shaders: only with proof of plenty of room, and never one that failed.
+    // Only with proof of plenty of room, and never one that failed. Said once.
     const up = LEVELS[LEVELS.indexOf(this.level) + 1];
-    if (up && LEVELS.indexOf(up) <= LEVELS.indexOf(this.max) && !this.#failed.has(up) && gpuMs > 0 && gpuMs < 6.5 && this.#clock - this.#steadySince > 8) {
-      this.level = up;
-      this.restart();
-      return 'level';
+    if (up && !this.better && LEVELS.indexOf(up) <= LEVELS.indexOf(this.max) && !this.#failed.has(up) && gpuMs > 0 && gpuMs < 6.5 && this.#clock - this.#steadySince > 8) {
+      this.better = up;
+      return 'better';
     }
     return 'none';
   }

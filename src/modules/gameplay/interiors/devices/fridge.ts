@@ -3,7 +3,7 @@ import type { Device } from './index.ts';
 import { Swing } from './motion.ts';
 
 export function attachFridge(site: Site): Device {
-  const { room } = site, { kitchen } = room, door = new Swing(site.part('door'), 'y', 1.9);
+  const { room } = site, { kitchen } = room, door = new Swing(site.part('door'), 'y', -1.9);
   const bulb = room.lights.add(site.point(0, 1.3, -0.5), { color: '#fff0d6', intensity: 1.1, range: 2 });
   bulb.set(0);
   const hum = site.play('home.fridge', 0.18, true);

@@ -55,15 +55,16 @@ export class Figure implements CharacterHandle {
     root.visible = this.visible;
     this.#lean = damp(this.#lean, LIES.has(id) ? -Math.PI / 2 : id === 'sprint' ? -0.16 : 0, 9, dt);
     this.#swims = damp(this.#swims, id === 'swim' ? 1 : 0, 9, dt);
+    // A car seat is lower than a chair, or the head comes out of the roof.
     // A swimmer lies in the water line with the hips above the origin, everybody else lies on the ground.
-    const lift = Math.abs(this.#lean) * 0.12 - (sits ? 0.45 : 0) + this.#swims * (WATERLINE - 0.22), back = this.#swims * 0.9;
+    const lift = Math.abs(this.#lean) * 0.12 - (id === 'sit-drive' || id === 'enter-car' ? 0.65 : sits ? 0.45 : 0) + this.#swims * (WATERLINE - 0.22), back = this.#swims * 0.9;
     root.position.set(this.position.x + Math.sin(this.yaw) * back, this.position.y + lift, this.position.z + Math.cos(this.yaw) * back);
     root.rotation.set(this.#lean, this.yaw, 0);
     this.#phase += stride * this.#rate * dt;
     const swing = stride ? Math.sin(this.#phase) * (id === 'walk' ? 0.5 : 0.85) : 0;
     const air = id === 'fall' || id === 'jump' || id === 'climb';
     for (const [name, sign] of [['leg.l', 1], ['leg.r', -1]] as const) this.#model.node(name)!.rotation.x = sits ? 1.45 : air ? 0.3 * sign : swing * sign;
-    for (const [name, sign] of [['arm.l', -1], ['arm.r', 1]] as const) this.#model.node(name)!.rotation.x = air ? 2.6 : sits || id === 'aim' ? 1.2 : swing * sign;
+    for (const [name, sign] of [['arm.l', -1], ['arm.r', 1]] as const) this.#model.node(name)!.rotation.x = id === 'jump' ? 0.9 * sign : air ? 2.6 : sits || id === 'aim' ? 1.2 : swing * sign;
   }
 
   lookAt(): void {}

@@ -10,6 +10,8 @@ import type { Walker } from './body/walker.ts';
 const BOARD_WITHIN = 5.5;
 /** Faster than this nobody opens the door, one jumps. */
 const BAIL_SPEED = 6;
+/** Metres of air below the door from which getting out is a jump. */
+const HIGH = 4;
 
 /** What the rider needs from the person it moves. */
 export interface Person extends Boarder, EntityRef {
@@ -75,24 +77,28 @@ export class Rider {
         break;
       }
       if (Math.abs(v.speed) > 5) continue;
-      // Of two cars side by side the one in front of the eyes.
-      const d = distanceTo(v, x, z), score = d + Math.abs(angleDelta(yaw, Math.atan2(x - v.position.x, z - v.position.z))) * 0.5;
+      // The one in front of the eyes, also when another one behind the back is a few metres closer.
+      const d = distanceTo(v, x, z), score = d + Math.abs(angleDelta(yaw, Math.atan2(x - v.position.x, z - v.position.z))) * 1.1;
       if (d < BOARD_WITHIN && score < least) [best, least] = [v, score];
     }
     if (best) this.enter(best);
   }
 
   enter(vehicle: Vehicle, seat?: string): boolean {
-    const vehicles = this.#ctx.services.tryGet('vehicles'), { mode } = this.#me;
-    if (!vehicles || !vehicle.alive || (mode !== 'foot' && mode !== 'swim' && mode !== 'activity') || this.#exit) return false;
+    const vehicles = this.#ctx.services.tryGet('vehicles'), { mode } = this.#me, seated = mode === 'vehicle';
+    if (seated && vehicle === this.vehicle) return true;
+    if (!vehicles || !vehicle.alive || (mode !== 'foot' && mode !== 'swim' && mode !== 'activity' && !seated)) return false;
+    // A race or a job does not wait until the player has climbed out of the car he came in.
+    if (this.#exit) this.cancel();
     const { x, y, z } = this.#walker.position, id = seat ?? this.#chooseSeat(vehicle, [x, y, z]);
     if (!id) return false;
     this.#me.endActivity();
-    // Reached out of the water, from afar, or without a door nearby: straight into the seat.
-    if (distanceTo(vehicle, x, z) > BOARD_WITHIN || mode === 'swim' || !doorAtHand(vehicles, vehicle, id, [x, y, z])) {
+    // From another seat, out of the water, from afar, or without a door nearby: straight into the seat.
+    if (seated || distanceTo(vehicle, x, z) > BOARD_WITHIN || mode === 'swim' || !doorAtHand(vehicles, vehicle, id, [x, y, z])) {
       const other = vehicle.occupants.get(id);
       if (other) vehicles.leave(other);
       if (!vehicles.enter(this.#me, vehicle, id)) return false;
+      this.#driving?.end();
       this.#sit(vehicle, id);
       return true;
     }
@@ -112,7 +118,11 @@ export class Rider {
 
   /** On foot, every fixed step. True while the body is in the hands of a door and must not walk. */
   step(dt: number, broken: boolean): boolean {
-    if (this.#exit) return this.#climbOut(dt);
+    if (this.#exit) {
+      // A second press while climbing out does not send the body straight back in.
+      this.#intent.takeBoard();
+      return this.#climbOut(dt);
+    }
     const b = this.boarding;
     if (!b) return false;
     this.#intent.takeBoard();
@@ -169,6 +179,14 @@ export class Rider {
     const speed = Math.hypot(v.velocity.x, v.velocity.z), { seat } = d, velocity: Vec3 = [v.velocity.x, v.velocity.y, v.velocity.z], to = vehicles.leave(this.#me);
     if (!to) {
       this.#ctx.events.emit('ui:toast', { text: { tr: 'Burada inecek yer yok.', en: 'There is no room to get out here.' } });
+      return;
+    }
+    // From knee height: a ray that starts in the surface itself misses it.
+    if (to[1] > HIGH && !this.#walker.probe.rayDown(to[0], to[1] + 0.5, to[2], HIGH + 0.5)) {
+      // Out of an aircraft: falls on with its speed, unhurt, and may open the parachute.
+      this.standUp(to, null);
+      Object.assign(this.#walker.velocity, { x: velocity[0], y: Math.min(velocity[1], 0), z: velocity[2] });
+      this.#walker.grounded = false;
       return;
     }
     this.standUp(to, speed > BAIL_SPEED ? velocity : null);

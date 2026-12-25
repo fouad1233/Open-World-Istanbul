@@ -1,7 +1,7 @@
 import type { Vec3 } from '@contracts';
 import '@contracts/ext/interiors.ts';
 import '@contracts/ext/inventory.ts';
-import { dishesOf, registerRubbish, takeOne, type Dish, type Dishes } from '../cooking/dishes.ts';
+import { dishesOf, takeOne, type Dish, type Dishes } from '../cooking/dishes.ts';
 import { quality, stage, type Hob } from '../cooking/heat.ts';
 import { addRubbish, forgetUnknown, type Served } from '../cooking/home-state.ts';
 import { KitchenPanel } from '../panels/kitchen-panel.ts';
@@ -22,7 +22,6 @@ export class Kitchen {
   constructor(room: Room) {
     this.room = room;
     const inventory = room.ctx.services.tryGet('inventory');
-    if (inventory) registerRubbish(inventory);
     this.dishes = dishesOf(inventory?.items ?? new Map());
     if (inventory) forgetUnknown(room.home, this.dishes);
     this.panel = new KitchenPanel(this);

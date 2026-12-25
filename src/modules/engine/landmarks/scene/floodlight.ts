@@ -1,39 +1,62 @@
-import { Color, Mesh, Vector2, type NodeMaterial, type Node, type Object3D } from 'three/webgpu';
-import { attribute, normalWorldGeometry, positionWorld, smoothstep, uniform, vec4 } from 'three/tsl';
+import { Color, Mesh, MeshStandardNodeMaterial, Vector2, type Node, type NodeMaterial, type Object3D } from 'three/webgpu';
+import { attribute, float, mix, normalWorldGeometry, positionWorld, smoothstep, sRGBTransferEOTF, uniform, varying, vec3, vec4 } from 'three/tsl';
 import { classMaterial, globals } from '@kit/render/index.ts';
+import { glow } from '@kit/render/glow.ts';
+import { vertexSurface } from '@kit/render/material-table.ts';
 
 /** Light on the walls, relative to white paper in the evening. */
 const STRENGTH = 0.55;
 const DARK = { color: new Color(0), span: new Vector2(0, 1) };
 
 /**
- * The common wall material with the light of floodlights on it. Real lamps cannot do this: a mosque needs dozens of them, and
- * from the other shore the whole old town glows. `skyline` takes colour and height from the vertices (`flood`), `model` from
- * `mesh.userData.flood`.
+ * Light of floodlights on a surface: real lamps cannot do it, a mosque needs dozens of them, and from the other shore the
+ * whole old town glows. `light` = colour, and height on the building 0..1.
  */
-function floodMaterial(source: 'skyline' | 'model'): NodeMaterial {
-  const base = classMaterial('solid') as NodeMaterial & { emissiveNode: Node<'vec3'> | null }, m = base.clone() as typeof base;
+function flood(color: Node<'vec3'>, open: Node<'float'>, light: Node<'vec4'>): Node<'vec3'> {
+  // The lamps stand below: roofs and domes get less, the upper end of a wall as well.
+  const facing = smoothstep(1.15, -0.1, normalWorldGeometry.y), height = light.w.mul(0.5).oneMinus();
+  return color.mul(light.rgb).mul(facing).mul(height).mul(open).mul(globals.night).mul(STRENGTH) as Node<'vec3'>;
+}
+
+/** The common wall material plus floodlights; colour and place come from `mesh.userData.flood`. */
+function modelMaterial(): NodeMaterial {
+  const base = classMaterial('solid') as MeshStandardNodeMaterial, m = base.clone();
   const own = (object: Object3D | null | undefined): typeof DARK => (object?.userData.flood as typeof DARK | undefined) ?? DARK;
   const span = uniform(new Vector2(0, 1)).onObjectUpdate(({ object }) => own(object).span);
   const color = uniform(new Color(0)).onObjectUpdate(({ object }) => own(object).color);
-  const light = source === 'skyline' ? attribute<'vec4'>('flood', 'vec4') : vec4(color, positionWorld.y.sub(span.x).mul(span.y).clamp());
-  // The lamps stand below: roofs and domes get less, the upper end of a wall as well.
-  const facing = smoothstep(1.15, -0.1, normalWorldGeometry.y), height = light.w.mul(0.5).oneMinus();
-  const glow = (m.colorNode as Node<'vec3'>).mul(light.rgb).mul(facing).mul(height).mul(m.aoNode as Node<'float'>).mul(globals.night).mul(STRENGTH);
-  m.emissiveNode = (base.emissiveNode ? base.emissiveNode.add(glow) : glow) as Node<'vec3'>;
+  const light = vec4(color, positionWorld.y.sub(span.x).mul(span.y).clamp()) as Node<'vec4'>;
+  m.emissiveNode = (base.emissiveNode as Node<'vec3'>).add(flood(m.colorNode as Node<'vec3'>, m.aoNode as Node<'float'>, light)) as Node<'vec3'>;
   return m;
 }
 
-const made: Partial<Record<'skyline' | 'model', NodeMaterial>> = {};
+/**
+ * Walls and roofs a few pixels wide: colours, snow, lit windows and floodlights, no textures. Attribute `flood` = see above.
+ * WebGPU allows 16 values between vertex and fragment stage and the common material needs them all, so colour and occlusion share one.
+ */
+function farMaterial(): NodeMaterial {
+  const m = new MeshStandardNodeMaterial(), s = vertexSurface(), raw = attribute<'vec4'>('color', 'vec4');
+  const paint = varying(vec4(sRGBTransferEOTF(raw.rgb) as Node<'vec3'>, raw.a)), tint = paint.rgb as Node<'vec3'>, ao = paint.a as Node<'float'>;
+  const snow = smoothstep(0.35, 0.8, normalWorldGeometry.y).mul(globals.snow).mul(smoothstep(0.3, 0.75, ao));
+  const color = mix(tint.mul(s.shade), vec3(0.8, 0.83, 0.88), snow) as Node<'vec3'>;
+  m.colorNode = color;
+  m.roughnessNode = mix(s.roughness, 0.8, snow);
+  m.metalnessNode = s.metalness.mul(snow.oneMinus());
+  m.aoNode = ao;
+  m.emissiveNode = glow({ ...s, tint, ao }, float(0.8)).mul(snow.oneMinus()).add(flood(color, ao, attribute<'vec4'>('flood', 'vec4'))) as Node<'vec3'>;
+  return m;
+}
 
-export const skylineMaterial = (): NodeMaterial => (made.skyline ??= floodMaterial('skyline'));
+let far: NodeMaterial | null = null;
+let model: NodeMaterial | null = null;
+
+export const skylineMaterial = (): NodeMaterial => (far ??= farMaterial());
 
 /** Puts the floodlit material on the walls of a model that stands with its foot at `y`. */
 export function floodlit(root: Object3D, color: string, y: number, height: number): void {
-  const flood = { color: new Color(color), span: new Vector2(y, 1 / height) }, walls = classMaterial('solid');
+  const own = { color: new Color(color), span: new Vector2(y, 1 / height) }, walls = classMaterial('solid');
   root.traverse((o) => {
     if (!(o instanceof Mesh) || o.material !== walls) return;
-    o.material = made.model ??= floodMaterial('model');
-    o.userData.flood = flood;
+    o.material = model ??= modelMaterial();
+    o.userData.flood = own;
   });
 }

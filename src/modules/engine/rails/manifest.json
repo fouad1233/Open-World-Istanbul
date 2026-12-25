@@ -1,0 +1,10 @@
+{
+  "id": "rails",
+  "layer": "engine",
+  "title": { "tr": "Raylar", "en": "Rails" },
+  "summary": "Rail lines with stations, and the tracks around the player: ballast, sleepers, rails, overhead wires, cable car ropes.",
+  "provides": ["rails"],
+  "requires": ["jobs", "world", "render"],
+  "optional": ["physics"],
+  "order": 11
+}

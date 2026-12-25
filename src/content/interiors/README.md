@@ -10,6 +10,8 @@ flowchart LR
   P & F & B --> M[module interiors]
 ```
 
+`door.at` must lie inside a real building and `headingDeg` point to its street: `doors.real.test.ts` of the module checks it on the map (`OWI_LIST=1` prints what lies in front).
+
 Homes, a hotel room and a garage; the shops and public rooms next to them have their own READMEs. `public.play.test.ts` enters every public room with real physics and uses everything on offer.
 
 | Folder | Room | View |

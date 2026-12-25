@@ -7,7 +7,7 @@ export default {
   name: { tr: 'Elektronik ve telefoncu', en: 'Electronics and phones' },
   poiTypes: [
     'shop.mobile_phone', 'shop.mobile_phone_accessories', 'shop.electronics', 'shop.computer', 'shop.telecommunication', 'shop.hifi', 'shop.radiotechnics',
-    'shop.photo', 'shop.video_games', 'craft.electronics_repair',
+    'shop.photo', 'shop.video_games', 'craft.electronics_repair', 'shop.appliance', 'shop.vacuum_cleaner', 'shop.printer_ink',
   ],
   names: [
     'Kırık Ekran', 'Tamirci Umut', 'Çip Dünyası', 'Dijital Köşe', 'Volt', 'Şarj Aleti', 'Pikselci', 'Telefoncu Serkan', 'Ekran Değişir', 'Megabayt',

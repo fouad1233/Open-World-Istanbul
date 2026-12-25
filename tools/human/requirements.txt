@@ -4,3 +4,4 @@ pillow
 numba
 meshoptimizer
 xatlas
+fast-simplification

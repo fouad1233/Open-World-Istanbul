@@ -1,0 +1,12 @@
+{
+  "id": "trains",
+  "layer": "gameplay",
+  "title": { "tr": "Raylı ulaşım", "en": "Trains and trams" },
+  "summary": "Trams, metros, Marmaray, funiculars and cable cars run their lines by timetable; near the player they are real vehicles to ride and drive. Provides the common transit service.",
+  "provides": ["transit"],
+  "requires": ["vehicles", "rails", "physics"],
+  "optional": ["world", "roads", "entities", "models", "render", "jobs", "characters", "player", "interaction", "spots", "economy", "audio", "wanted", "camera", "environment"],
+  "emits": ["transit:boarded", "transit:left", "transit:score", "ui:toast", "ui:subtitle", "ui:objective", "ui:help", "ui:title"],
+  "listens": ["vehicle:entered", "vehicle:left", "vehicle:despawned"],
+  "order": 45
+}

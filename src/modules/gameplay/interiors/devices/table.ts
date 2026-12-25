@@ -74,7 +74,7 @@ export function attachTable(site: Site): Device {
   }, { enabled: () => Boolean(kitchen.carried), facing: false, radius: 1.7, priority: 3 });
   site.offer('eat', [0, 0.1, 0], () => {
     const dish = kitchen.dishes.get(home.served?.dish ?? '');
-    return { tr: `Otur, ye: ${dish?.name.tr ?? ''} (${home.served?.servings ?? 0} porsiyon)`, en: `Sit down and eat: ${dish?.name.en ?? ''} (${home.served?.servings ?? 0} portions)` };
+    return { tr: `Sofraya otur: ${dish?.name.tr ?? ''} (${home.served?.servings ?? 0} porsiyon)`, en: `Sit down and eat: ${dish?.name.en ?? ''} (${home.served?.servings ?? 0} portions)` };
   }, () => meal('sit-eat', 5, 'home.eat', (player) => {
     const served = home.served, dish = served && kitchen.dishes.get(served.dish);
     if (!served || !dish) return;

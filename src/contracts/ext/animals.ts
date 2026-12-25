@@ -14,7 +14,7 @@ export interface Animal extends EntityRef {
 }
 
 export interface AnimalService {
-  spawn(species: AnimalKind, position: Vec3, opts?: { seed?: number; persistent?: boolean }): Animal;
+  spawn(species: AnimalKind, position: Vec3, opts?: { seed?: number; persistent?: boolean; /** Lies in a room, on a sofa or a counter, and stays there; `position` is the place it lies on. */ house?: boolean }): Animal;
   despawn(animal: Animal): void;
   /** Crumbs, fish, simit: animals nearby come. */
   feed(at: Vec3, item: string): void;

@@ -31,27 +31,17 @@ export interface Standing {
   yaw: number;
 }
 
+/** Metres from the middle of a stall to the one who buys there. */
+export const CUSTOMER = 1.5;
+
 /** A place for a stall around a stop or a gate, its front turned to where the people come from. `r` 0..1 picks the side. */
 export function stallPlace(g: Ground, x: number, z: number, r: number, radius: number, free: (x: number, z: number) => boolean): Standing | null {
   for (const distance of [4, 6, 8.5, 11]) for (let i = 0; i < 10; i++) {
     const a = (r + i / 10) * Math.PI * 2, px = x + Math.sin(a) * distance, pz = z + Math.cos(a) * distance;
     if (!free(px, pz)) continue;
-    const y = standsAt(g, px, pz, radius);
-    if (y !== null) return { x: px, y, z: pz, yaw: Math.atan2(px - x, pz - z) };
+    const y = standsAt(g, px, pz, radius), yaw = Math.atan2(px - x, pz - z);
+    // Nobody else may stand where the customer of this one will.
+    if (y !== null && free(px - Math.sin(yaw) * CUSTOMER, pz - Math.cos(yaw) * CUSTOMER)) return { x: px, y, z: pz, yaw };
   }
   return null;
-}
-
-/** Tables on both sides of a door, along the wall; `yaw` = the way the door looks. The way in stays free. */
-export function terrace(g: Ground, door: { x: number; z: number; yaw: number }, count: number, radius: number, free: (x: number, z: number) => boolean): Standing[] {
-  const out: Standing[] = [], fx = -Math.sin(door.yaw), fz = -Math.cos(door.yaw);
-  for (const side of [1, -1, 2, -2]) {
-    if (out.length >= count) break;
-    const along = Math.sign(side) * (0.95 + radius + (Math.abs(side) - 1) * (radius * 2 + 0.35));
-    const x = door.x + fx * (radius + 0.3) + fz * along, z = door.z + fz * (radius + 0.3) - fx * along;
-    if (!free(x, z)) continue;
-    const y = standsAt(g, x, z, radius);
-    if (y !== null) out.push({ x, y, z, yaw: door.yaw });
-  }
-  return out;
 }

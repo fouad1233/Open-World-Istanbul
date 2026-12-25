@@ -4,16 +4,28 @@
  *
  *   npm run -s shot -- model src/content/vehicles/x/index.ts [--views front-right,right,back] [--lod 1] [--night] [-o out.png]
  *   npm run -s shot -- game --at 41.0256,28.9741 [--heading 90] [--pitch -5] [--height 2] [--time 18.5] [-o out.png]
+ *   npm run -s shot -- game --vehicles taxi,city-bus --at 41.00655,28.97560 --heading 110      these vehicles side by side in the city
  *   npm run -s shot -- page dev/other.html [-o out.png]
  *
- * `--draft` draws small and in low quality, about three times faster: use it while you work, the full picture at the end.
+ * Several places in one session (start-up counts once): --tour <file>, one view per line:
+ *   square  at=41.0054,28.9768 heading=20 height=1.7 time=18
+ * The pictures are saved as <out>-<name>.png.
+ *
+ * `--draft` draws small and in low quality, about five times faster: use it while you work, the full picture at the end.
+ * A tour with more than three views is a draft unless you say `--final`.
  * Waits for `window.__shot.done` or `window.__shot.error`. Prints the page's report as one line of JSON.
+ * A command never waits longer than four minutes: "NOT READY" means the picture is still being made, `--wait <name>` looks again.
  */
 import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { launchBrowser } from '../lib/browser.mjs';
 import { browserSlot, devServer, ROOT } from '../lib/dev-server.mjs';
+import { patiently } from '../lib/patience.mjs';
+
+await patiently(fileURLToPath(import.meta.url), process.argv.slice(2), 'npm run -s shot --');
 
 const { values: o, positionals } = parseArgs({
   allowPositionals: true,
@@ -22,15 +34,15 @@ const { values: o, positionals } = parseArgs({
     views: { type: 'string' }, lod: { type: 'string' }, night: { type: 'boolean' }, export: { type: 'string' }, seed: { type: 'string' },
     paint: { type: 'string' }, livery: { type: 'string' }, nodes: { type: 'string' }, zoom: { type: 'string' }, focus: { type: 'string' }, nohuman: { type: 'boolean' },
     at: { type: 'string' }, heading: { type: 'string' }, pitch: { type: 'string' }, height: { type: 'string' }, time: { type: 'string' }, weather: { type: 'string' },
-    only: { type: 'string' }, disable: { type: 'string' }, query: { type: 'string' }, webgl: { type: 'boolean' }, timeout: { type: 'string', default: '90' }, eval: { type: 'string' }, quiet: { type: 'boolean' },
-    draft: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
+    only: { type: 'string' }, disable: { type: 'string' }, query: { type: 'string' }, webgl: { type: 'boolean' }, timeout: { type: 'string', default: '180' }, eval: { type: 'string' }, quiet: { type: 'boolean' },
+    draft: { type: 'boolean' }, final: { type: 'boolean' }, tour: { type: 'string' }, vehicles: { type: 'string' }, help: { type: 'boolean', short: 'h' },
   },
 });
 const [mode, target] = positionals;
 if (o.help || !['model', 'game', 'page'].includes(mode)) {
   console.log('npm run -s shot -- model <file.ts> [--views front,back,right,left,top,bottom,front-right,front-left,back-right,back-left,eye-front,eye-side] [--lod 0|1|2] [--night] [--export name] [--zoom 2] [--focus x,y,z] [--nodes door:0:1:0] [-o out.png]\n'
-    + 'npm run -s shot -- game --at <lat,lon> [--heading deg] [--pitch deg] [--height m] [--time h] [--weather id] [--only a,b] [--disable a,b] [--eval js] [-o out.png]\n'
-    + 'npm run -s shot -- page <path> [-o out.png]\nCommon: --draft (small and fast, for work in progress) --size 1280x720 --timeout 90 --webgl');
+    + 'npm run -s shot -- game --at <lat,lon> [--heading deg] [--pitch deg] [--height m] [--time h] [--weather id] [--vehicles taxi,ufo] [--only a,b] [--disable a,b] [--tour views.txt] [--eval js] [-o out.png]\n'
+    + 'npm run -s shot -- page <path> [-o out.png]\nCommon: --draft (small and fast, for work in progress) --size 1280x720 --timeout 180 --webgl --wait <name of a run that was not ready>');
   process.exit(o.help ? 0 : 1);
 }
 
@@ -44,11 +56,17 @@ if (mode === 'model') {
   copy('views', 'lod', 'night', 'export', 'seed', 'paint', 'livery', 'nodes', 'zoom', 'focus', 'nohuman', 'webgl');
   page = 'dev/viewer.html';
 } else if (mode === 'game') {
-  copy('at', 'heading', 'pitch', 'height', 'time', 'weather', 'only', 'disable', 'webgl');
+  copy('at', 'heading', 'pitch', 'height', 'time', 'weather', 'only', 'disable', 'webgl', 'vehicles');
   page = 'index.html';
 } else {
   copy('webgl');
   page = target;
+}
+const views = o.tour ? readFileSync(resolve(process.cwd(), o.tour), 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')) : [];
+// A view in full quality keeps a browser busy for about a minute, a draft for ten seconds, and everybody waits in the same queue.
+if (views.length > 3 && !o.final && !o.draft && !o.size) {
+  o.draft = true;
+  console.log('More than three views: drawn as a draft. For the final look choose up to three views, or say --final.');
 }
 if (o.draft) params.set('quality', params.get('quality') ?? 'low');
 const [width, height] = (o.size ?? (o.draft ? '960x540' : '1280x720')).split('x').map(Number);
@@ -56,6 +74,7 @@ const stamp = `${mode}-${(target ?? o.at ?? 'x').replace(/[^\w.-]+/g, '_').slice
 const out = o.out ? (isAbsolute(o.out) ? o.out : resolve(process.cwd(), o.out)) : join(ROOT, 'shots', `${stamp}.png`);
 mkdirSync(dirname(out), { recursive: true });
 
+if (views.length && !params.has('at')) params.set('at', /at=(\S+)/.exec(views[0])?.[1] ?? '');
 const base = await devServer();
 
 /** Several people edit the same tree: a page that cannot even load is reported at once instead of blocking a browser for minutes. */
@@ -70,9 +89,7 @@ async function picture(playwright) {
   let browser;
   let failed = false;
   try {
-    browser = await playwright.chromium.launch({
-      args: ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-vulkan=swiftshader', '--use-angle=vulkan', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
-    });
+    browser = await launchBrowser(playwright);
     const tab = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: Number(o.dpr) });
     const seen = new Set();
     let give = () => {};
@@ -106,6 +123,19 @@ async function picture(playwright) {
     });
     await Promise.race([ready, unloadable]);
     if (o.eval) console.log('eval:', JSON.stringify(await tab.evaluate(o.eval)));
+    for (const line of views) {
+      const [name, ...rest] = line.split(/\s+/), t = performance.now(), file = out.replace(/(\.png)?$/, `-${name}.png`);
+      const report = await tab.evaluate(async (q) => {
+        window.owi.halt();
+        window.owi.run();
+        const r = await window.__view(q);
+        window.owi.halt();
+        return r;
+      }, rest.join('&'));
+      await tab.screenshot({ path: file, timeout: 120000 });
+      console.log(`${file}  (${clock(t)} s) ${JSON.stringify({ drawCalls: report.drawCalls, triangles: report.triangles, loading: report.loading, settled: report.settled })}`);
+    }
+    if (views.length) return !failed;
     const state = await tab.evaluate('window.__shot ?? {}');
     if (state.error) {
       failed = true;

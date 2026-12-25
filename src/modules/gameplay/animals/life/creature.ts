@@ -1,6 +1,7 @@
 import type { DamageInfo, Point3 } from '@contracts';
 import type { Animal, AnimalKind } from '@contracts/ext/animals.ts';
 import { angleDelta, clamp, SeededRng } from '@core';
+import type { LiveBeast } from '@kit/animal/live/live-beast.ts';
 import { clipRows, coatLayer, SPECIES, type ClipId, type SpeciesDef } from '@kit/animal/index.ts';
 
 /** A jump in progress, see `beginLeap`. */
@@ -24,6 +25,8 @@ export class Creature implements Animal {
   readonly radius: number;
   readonly tags: ReadonlySet<string>;
   readonly persistent: boolean;
+  /** Lives in a room and stays where it lies. */
+  readonly house: boolean;
   readonly rng: SeededRng;
   /** 0 = shy, 1 = everybody's friend. */
   readonly trust: number;
@@ -53,6 +56,9 @@ export class Creature implements Animal {
   lookPitch = 0;
   /** What the head turns to. */
   watching: Point3 | null = null;
+
+  /** Bones from the main thread while a hand is on it. */
+  live: LiveBeast | null = null;
 
   // The mind.
   mode: Mode = 'idle';
@@ -84,7 +90,7 @@ export class Creature implements Animal {
   #photo: number;
   readonly #harm: (c: Creature, info: DamageInfo) => void;
 
-  constructor(species: AnimalKind, at: Point3, seed: number, opts: { persistent?: boolean; harm?: (c: Creature, info: DamageInfo) => void } = {}) {
+  constructor(species: AnimalKind, at: Point3, seed: number, opts: { persistent?: boolean; house?: boolean; harm?: (c: Creature, info: DamageInfo) => void } = {}) {
     this.species = species;
     this.def = SPECIES[species];
     this.rng = new SeededRng(`${species}:${seed}`);
@@ -95,7 +101,8 @@ export class Creature implements Animal {
     this.radius = this.def.radius * this.scale;
     this.tags = new Set([species, this.coat]);
     this.persistent = opts.persistent ?? false;
-    this.trust = this.rng.next();
+    this.house = opts.house ?? false;
+    this.trust = this.house ? this.rng.range(0.6, 1) : this.rng.next();
     this.quirk = [this.rng.range(-1, 1), this.rng.range(-1, 1), this.rng.range(-1, 1)];
     this.position = { x: at.x, y: at.y, z: at.z };
     this.home = { ...this.position };

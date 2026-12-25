@@ -1,0 +1,16 @@
+{
+  "id": "landgraf",
+  "make": "Landgraf",
+  "model": "Vog",
+  "kind": "car",
+  "class": "suv",
+  "description": {
+    "tr": "Çamura girebilir ama girmez. En zorlu arazisi AVM otoparkının dönemeçli rampası.",
+    "en": "It could cross a swamp but never does. Its toughest terrain is the spiral ramp of the shopping centre car park."
+  },
+  "price": 18900000,
+  "traffic": 0.12,
+  "colors": ["#1c3329", "#1c3329", "#0e0f11", "#dfe1e0", "#54585c", "#3a2a22"],
+  "dimensions": { "length": 5.05, "width": 2.03, "height": 1.87 },
+  "tags": ["luxury", "offroad", "british"]
+}

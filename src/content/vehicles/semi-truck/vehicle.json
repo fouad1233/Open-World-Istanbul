@@ -1,0 +1,16 @@
+{
+  "id": "semi-truck",
+  "make": "Mercan",
+  "model": "Aktaş",
+  "kind": "car",
+  "class": "truck",
+  "description": {
+    "tr": "Tırların efendisi Mercan Aktaş. Arkasında on üç metrelik tente, önünde sabaha kadar yol.",
+    "en": "The Mercan Aktaş, king of the articulated lorries: thirteen metres of curtain trailer behind and a night of road ahead."
+  },
+  "price": 5800000,
+  "traffic": 0.14,
+  "colors": ["#e8eae8", "#b81f1c", "#1d4f91", "#8f969c"],
+  "dimensions": { "length": 16.4, "width": 2.55, "height": 3.98 },
+  "tags": ["cargo", "heavy"]
+}

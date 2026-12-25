@@ -25,6 +25,11 @@ export class CityMap {
     this.#index = JSON.parse(readFileSync(join(DIR, 'index.json'), 'utf8'));
   }
 
+  /** `Fatih/Sultan Ahmet Mahallesi` for all of the city. */
+  get neighbourhoods() {
+    return this.#index.neighbourhoods.map((n) => `${n.municipality}/${n.name}`);
+  }
+
   /** Position of a map id anywhere in the city. */
   async find(id) {
     this.far ??= await this.#kit.openFar(bytes(join(DIR, 'far.owc')));
@@ -40,7 +45,8 @@ export class CityMap {
     return this.#tiles.get(key);
   }
 
-  async #around(x, z, r) {
+  /** Open tiles that a circle touches. */
+  async around(x, z, r) {
     const out = [], at = (v) => Math.floor(v / SIZE);
     for (let tz = at(z - r); tz <= at(z + r); tz++) for (let tx = at(x - r); tx <= at(x + r); tx++) {
       const t = await this.tile(tx, tz);
@@ -52,7 +58,7 @@ export class CityMap {
   /** All buildings whose outline comes within `r` metres. `points` are world metres. */
   async buildings(x, z, r) {
     const out = new Map();
-    for (const t of await this.#around(x, z, r + 60)) for (let p = 0; p < t.buildings.count; p++) {
+    for (const t of await this.around(x, z, r + 60)) for (let p = 0; p < t.buildings.count; p++) {
       const b = t.buildings, points = [];
       for (let v = b.ringStart[b.polyStart[p]]; v < b.ringStart[b.polyStart[p] + 1]; v++) points.push([t.x + b.xz[v * 2], t.z + b.xz[v * 2 + 1]]);
       const inside = this.#kit.insideRing(points, x, z), near = Math.min(...points.map((q) => Math.hypot(q[0] - x, q[1] - z)));
@@ -68,7 +74,7 @@ export class CityMap {
 
   /** Function (x, z) => height of the ground around a place, with the patches applied. */
   async ground(x, z, r, patches = []) {
-    const tiles = await this.#around(x, z, r + 8);
+    const tiles = await this.around(x, z, r + 8);
     return (px, pz) => {
       const t = tiles.find((q) => px >= q.x && px < q.x + SIZE && pz >= q.z && pz < q.z + SIZE);
       return this.#kit.patchHeight(patches, px, pz, t ? this.#kit.sampleHeight(t.heights, px - t.x, pz - t.z) : 0);
@@ -80,7 +86,7 @@ export class CityMap {
     const shape = (s) => {
       if (s.polygon) return { polygon: s.polygon.map(toLocal).map((p) => [p.x, p.z]) };
       if (!s.circle) return {};
-      const { x, z } = toLocal(s.circle.at ?? s.circle);
+      const { x, z } = toLocal(Array.isArray(s.circle) ? s.circle : s.circle.at);
       return { circle: [x, z, s.circle.radius ?? s.radius] };
     };
     const clears = [...(manifest.clear ?? []), ...manifest.landmarks.flatMap((l) => l.clear ?? [])].map((c) => ({ ...shape(c), osm: c.osm ?? [], what: c.what ?? ['buildings'] }));

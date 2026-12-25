@@ -1,6 +1,7 @@
 import type { LineSet, PolygonSet, TileData, TileDeck, TileKey, TileMarks, TilePoi } from '@contracts';
 import { readColumns, type Columns } from '../../core/columns/columns.ts';
 import { TILE_SIZE } from './constants.ts';
+import { publicPlaceName } from './names.ts';
 import { paintPolygons } from './paint.ts';
 import { BUILDING_KINDS, DECK_KINDS, groundIndex } from './tables.ts';
 
@@ -91,12 +92,12 @@ export function decodeTile(buffer: ArrayBuffer, poiTypes: readonly string[]): Ti
   const qxz = plan(c, 'poi.xz'), qType = c.get('poi.type'), qYaw = c.floats('poi.yaw'), qName = c.get('poi.name'), qBuilding = c.get('poi.building');
   const pois = Array.from(qType, (type, i): TilePoi => ({
     id: ((tx + 512) * 1024 + (tz + 512)) * 65536 + i, type: poiTypes[type], x: x + qxz[i * 2], z: z + qxz[i * 2 + 1], yaw: qYaw[i],
-    name: qName[i] >= 0 ? names[qName[i]] : undefined, building: qBuilding[i],
+    name: qName[i] >= 0 ? publicPlaceName(names[qName[i]], poiTypes[type]) : undefined, building: qBuilding[i],
   }));
 
   const footprints = polygons(c, 'b'), surfaces = polygons(c, 's'), ponds = polygons(c, 'p');
   return {
-    key: `${tx}_${tz}` as TileKey, tx, tz, x, z, names, pois, decks: tileDecks,
+    key: `${tx}_${tz}` as TileKey, tx, tz, x, z, names: names.map((n) => publicPlaceName(n, 'building') ?? ''), pois, decks: tileDecks,
     heights: c.floats('height'),
     ground: groundCells(c, ponds, footprints, surfaces),
     buildings: {

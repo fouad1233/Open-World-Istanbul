@@ -10,7 +10,7 @@ import { fade, removeFade } from './panels/fade.ts';
 import { Atmosphere } from './room/atmosphere.ts';
 import { Frame } from './room/frame.ts';
 import { Room } from './room/room.ts';
-import { newSave, readSaved, type Exit, type Saved } from './saved.ts';
+import { calendarDay, newSave, readSaved, type Exit, type Saved } from './saved.ts';
 import { Workshop } from './workshop.ts';
 
 const HOTEL_NIGHT = 3500;
@@ -71,6 +71,11 @@ export class Interiors implements InteriorService {
   /** The open room, for tests and the developer panel. */
   get room(): Room | null {
     return this.#room;
+  }
+
+  /** Where one stands in front of the door of a room, for tests and the developer panel. */
+  doorstep(id: string): Doorstep | null {
+    return this.#doors?.stepOf(id) ?? null;
   }
 
   async enter(id: string, opts: { seed?: number; exitTo?: Vec3; exitYaw?: number } = {}): Promise<void> {
@@ -175,7 +180,7 @@ export class Interiors implements InteriorService {
   #mayEnter(def: InteriorDef): boolean {
     const { price } = def;
     if (!price || this.#saved.owned.includes(def.id)) return true;
-    return price.night !== undefined && (this.#saved.paid[def.id] ?? -1) >= (this.#ctx.services.tryGet('environment')?.day ?? 0);
+    return price.night !== undefined && (this.#saved.paid[def.id] ?? -1) >= calendarDay(this.#ctx.services.tryGet('environment'));
   }
 
   #price(def: InteriorDef): LocalText | undefined {
@@ -204,7 +209,7 @@ export class Interiors implements InteriorService {
       this.#saved.owned.push(def.id);
       events.emit('ui:toast', { text: { tr: `${def.name.tr} artık senin. Hayırlı olsun!`, en: `${def.name.en} is yours. Congratulations!` } });
       services.tryGet('save')?.requestAutosave?.(`bought ${def.id}`);
-    } else this.#saved.paid[def.id] = (services.tryGet('environment')?.day ?? 0) + 1;
+    } else this.#saved.paid[def.id] = calendarDay(services.tryGet('environment')) + 1;
     return go();
   }
 

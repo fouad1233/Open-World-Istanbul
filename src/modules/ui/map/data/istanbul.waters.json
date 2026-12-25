@@ -1,0 +1,9 @@
+[
+  { "name": { "tr": "Boğaziçi", "en": "Bosphorus" }, "at": [41.0775, 29.0525], "angle": -62, "from": 26 },
+  { "name": { "tr": "Marmara Denizi", "en": "Sea of Marmara" }, "at": [40.945, 28.93], "angle": 0, "from": 80 },
+  { "name": { "tr": "Haliç", "en": "Golden Horn" }, "at": [41.0312, 28.9515], "angle": 32, "from": 14 },
+  { "name": { "tr": "Küçükçekmece Gölü", "en": "Lake Küçükçekmece" }, "at": [41.008, 28.763], "angle": 0, "from": 22 },
+  { "name": { "tr": "Sarayburnu", "en": "Seraglio Point" }, "at": [41.0178, 28.9905], "angle": 0, "from": 5 },
+  { "name": { "tr": "Moda Koyu", "en": "Moda Bay" }, "at": [40.9795, 29.0265], "angle": 0, "from": 6 },
+  { "name": { "tr": "Bebek Koyu", "en": "Bebek Bay" }, "at": [41.0762, 29.0465], "angle": 0, "from": 3 }
+]

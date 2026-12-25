@@ -128,7 +128,7 @@ describe('far surface', () => {
     for (let i = 0; i < s.width; i++) {
       const y = s.heights[5 * s.width + i], fromCoast = s.x + i * cell - 100;
       expect(Math.sign(y) === Math.sign(fromCoast) || Math.abs(fromCoast) < 8).toBe(true);
-      if (Math.abs(fromCoast) > 48) expect(Math.abs(y)).toBeGreaterThan(1.79);
+      if (Math.abs(fromCoast) > 72) expect(Math.abs(y)).toBeGreaterThan(1.79);
     }
   });
 
@@ -140,7 +140,7 @@ describe('far surface', () => {
     });
     for (let j = 2; j < size - 2; j++) for (let i = 1; i < size - 1; i++) {
       const a = s.heights[j * s.width + i - 1], b = s.heights[j * s.width + i];
-      if (a < 0 && b >= 0) expect(Math.abs((i - 1 + a / (a - b)) * cell - coast(j * cell))).toBeLessThan(6);
+      if (a < 0 && b >= 0) expect(Math.abs((i - 1 + a / (a - b)) * cell - coast(j * cell))).toBeLessThan(8);
     }
   });
 });

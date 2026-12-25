@@ -6,7 +6,7 @@ export default {
   name: { tr: 'Manav', en: 'Greengrocer' },
   poiTypes: ['shop.greengrocer', 'shop.fruit', 'amenity.marketplace'],
   share: { 'amenity.marketplace': 2 },
-  stall: { props: ['stall-fruit', 'stall-vegetables'], near: { 'amenity.marketplace': 1 } },
+  stall: { props: ['stall-fruit', 'stall-vegetables', 'stall-greens', 'stall-berries'], near: {} },
   names: [
     'Manav Selim', 'Taze Dalından', 'Tarladan Sofraya', 'Manav Hatice Abla', 'Yeşil Köşe', 'Bostan', 'Manav Ali Dayı', 'Çengelköy Hıyarı', 'Bahçıvan',
     'Al Yanak', 'Manav Durmuş', 'Kiraz Zamanı', 'Meyve Sepeti', 'Turfanda', 'Manav Yusuf', 'Yedikule Marulu', 'Mis Kokulu', 'Hal Fiyatına', 'Manav Gülsüm',

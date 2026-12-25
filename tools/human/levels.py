@@ -4,8 +4,12 @@ from __future__ import annotations
 import ctypes
 from dataclasses import dataclass, field
 
+import fast_simplification
 import meshoptimizer as opt
 import numpy as np
+from scipy import sparse
+from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
 
 import mesh
 from piece import Piece
@@ -39,14 +43,56 @@ def simplify(t: np.ndarray, x: np.ndarray, attributes: np.ndarray, weight: np.nd
     call.restype = size
     n = call(out.ctypes.data_as(uints), i.ctypes.data_as(uints), i.size, x.ctypes.data_as(floats), len(x), 12, a.ctypes.data_as(floats), a.shape[1] * 4,
              k.ctypes.data_as(floats), len(k), None, count * 3, error, opt.SIMPLIFY_PRUNE if prune else 0, None)
-    if prune and not count * 3 * 0.6 < n < count * 3 * 1.35:
-        # Topology is in the way: far away only the silhouette counts.
-        for more in (1, 1.5, 2.2, 3.2):
-            m = opt.simplify_sloppy(out, i, x, target_index_count=int(count * more) * 3, target_error=1.0)
-            if m >= count * 1.5:
-                n = m
-                break
     return out[:n].reshape(-1, 3).astype(np.int64)
+
+
+def _pieces(t: np.ndarray, n: int) -> np.ndarray:
+    """Number of the connected piece per vertex."""
+    edge = np.concatenate([t[:, :2], t[:, 1:]])
+    return connected_components(sparse.coo_matrix((np.ones(len(edge)), (edge[:, 0], edge[:, 1])), shape=(n, n)), directed=False)[1]
+
+
+def _across_seams(t: np.ndarray, x: np.ndarray, uv: np.ndarray, same: np.ndarray, count: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Simplifies without respect for uv seams. Returns triangles, and for new vertices (numbered after the old ones) their source and uv."""
+    whole = same[t]
+    whole = whole[(whole[:, 0] != whole[:, 1]) & (whole[:, 1] != whole[:, 2]) & (whole[:, 2] != whole[:, 0])]
+    # Buttons, tabs and other loose bits do not count from far away.
+    piece = _pieces(whole, len(x))[whole[:, 0]]
+    area = np.bincount(piece, np.linalg.norm(np.cross(x[whole[:, 1]] - x[whole[:, 0]], x[whole[:, 2]] - x[whole[:, 0]]), axis=1))
+    whole = whole[area[piece] > 0.04 * area.max()]
+    used, compact = np.unique(whole, return_inverse=True)
+    points, faces = x[used].astype(np.float32), compact.reshape(-1, 3).astype(np.int32)
+    # Open edges resist; every round is less careful.
+    for care in (3, 5, 7, 9, 10):
+        if len(faces) > count * 1.3:
+            points, faces = fast_simplification.simplify(points, faces, target_count=count, agg=care)
+    # Back onto real vertices: they know their bones and their place on every body.
+    coarse = used[cKDTree(x[used]).query(points)[1]][faces]
+    coarse = coarse[(coarse[:, 0] != coarse[:, 1]) & (coarse[:, 1] != coarse[:, 2]) & (coarse[:, 2] != coarse[:, 0])]
+    # Every triangle takes the chart that most of its corners know; the others borrow the uv of the nearest vertex there.
+    size = len(x)
+    chart = _pieces(t, size)
+    used = np.unique(t)
+    at: dict[int, dict[int, int]] = {}
+    for v in used:
+        at.setdefault(int(same[v]), {})[int(chart[v])] = int(v)
+    members = {int(c): used[chart[used] == c] for c in np.unique(chart[used])}
+    out, source, where, made = np.empty_like(coarse), [], [], {}
+    for i, corner in enumerate(coarse):
+        known = [at[int(v)] for v in corner]
+        votes = {c: sum(c in k for k in known) for k in known for c in k}
+        best = max(votes, key=lambda c: (votes[c], len(members[c])))
+        for j, v in enumerate(corner):
+            if best in known[j]:
+                out[i, j] = known[j][best]
+                continue
+            if (v, best) not in made:
+                near = members[best][np.argmin(((x[members[best]] - x[v]) ** 2).sum(1))]
+                made[v, best] = size + len(source)
+                source.append(near)
+                where.append(int(v))
+            out[i, j] = made[v, best]
+    return out, np.array(where, int), np.array(source, int)
 
 
 def _split(t: np.ndarray, key: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -108,6 +154,17 @@ def make(name: str, s: Piece, counts: tuple[int, int, int], bake: int = 0, detai
         dark = s.v['shade'][source][levels[0]].mean(1) < 0.4
         if 'face' in s.v or 'uv' in s.v:
             dark[:] = False
-        levels.append(simplify(levels[0][~dark], x, attributes, np.concatenate([[0.2] * 3, [0.1] * 8, [0.4 if bake else 0.05] * 2]), count, 0.15 if i == 0 else 0.3, True))
+        # Collars and lapels tangle when they are made of a few triangles, and nobody sees them in the distance.
+        collar = (key % 16 == 3)[levels[0]].all(1) if i == 1 else np.zeros(len(levels[0]), bool)
+        rest = levels[0][~dark & ~collar]
+        t2 = simplify(rest, x, attributes, np.concatenate([[0.2] * 3, [0.1] * 8, [0.4 if bake else 0.05] * 2]), count, 0.15 if i == 0 else 0.3, True)
+        if count and (i == 1 or not count * 0.6 < len(t2) < count * 1.35):
+            old = len(attributes)
+            t2, where, look = _across_seams(rest, x[:old], uv[:old], weld(x[:old], np.zeros(old)), count)
+            where = np.where(where >= 0, where, 0)
+            t2 = np.where(t2 >= old, t2 - old + len(source), t2)
+            # New vertices: the place of one vertex, the uv and colour of another.
+            source, key, uv, x = np.concatenate([source, source[where]]), np.concatenate([key, key[look]]), np.concatenate([uv, uv[look]]), np.concatenate([x, x[where]])
+        levels.append(t2)
     zones = [np.array([key[a] % 16 for a in l[:, 0]], int) if len(l) else np.zeros(0, int) for l in levels]
     return Part(name, source, uv, key // 16, weld(x, np.zeros(len(x))), levels, zones, bool(bake))

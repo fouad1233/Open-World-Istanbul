@@ -18,7 +18,7 @@ export interface StandDeps {
 }
 
 /** What stays of a model after its geometry went to the graphics card. */
-export type Rest = Pick<ModelData, 'colliders' | 'anchors'> & { live: boolean; moving: boolean };
+export type Rest = Pick<ModelData, 'colliders' | 'anchors' | 'bounds'> & { live: boolean; moving: boolean };
 
 const ONE = Float32Array.of(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
 

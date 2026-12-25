@@ -1,0 +1,16 @@
+{
+  "id": "clia-hatch",
+  "make": "Renar",
+  "model": "Klia 1.2",
+  "kind": "car",
+  "class": "hatchback",
+  "description": {
+    "tr": "Dar sokağın ustası. İki manevrada park eder, arka koltuğa üç kişi sığar, dördüncüsü de laf etmez.",
+    "en": "Master of the narrow street. Parks in two moves and carries more people than anyone admits."
+  },
+  "price": 980000,
+  "traffic": 1.8,
+  "colors": ["#b01c22", "#e9e9e7", "#e9e9e7", "#1f4f9a", "#9fa4aa", "#1a1c1f", "#e0781f"],
+  "dimensions": { "length": 4.06, "width": 1.73, "height": 1.45 },
+  "tags": ["city"]
+}

@@ -29,6 +29,5 @@ export default {
     { item: 'ayran', price: 40 }, { item: 'gazoz', price: 50 }, { item: 'revani', price: 90 },
   ],
   outdoorSeats: true,
-  table: 'cafe-set-4',
   blip: 'food',
 } satisfies ShopType;

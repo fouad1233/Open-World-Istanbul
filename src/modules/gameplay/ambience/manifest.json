@@ -1,0 +1,12 @@
+{
+  "id": "ambience",
+  "layer": "gameplay",
+  "title": { "tr": "Şehrin sesi", "en": "Sound of the city" },
+  "summary": "Mixes what one hears from the place: traffic, crowds, cafes, market cries, gulls and ship horns, quay surf, crickets, tower wind, awning rain, children, match nights, bells.",
+  "provides": [],
+  "requires": ["audio", "jobs", "world"],
+  "optional": ["environment", "render", "player", "npcs", "roads", "rails", "interiors"],
+  "emits": [],
+  "listens": [],
+  "order": 190
+}

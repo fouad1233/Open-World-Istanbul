@@ -1,6 +1,7 @@
 import type { CharacterLook, GameContext, LocalText, PlayerMode, PoiRecord, Point3, ShopType, Unsubscribe, Vec3 } from '@contracts';
 import '@contracts/ext/interaction.ts';
 import '@contracts/ext/save.ts';
+import '@contracts/ext/spots.ts';
 import type { ShopIdentity, ShopService, ShopSite } from '@contracts/ext/shops.ts';
 import { hash32 } from '@core/math/rng.ts';
 import { openDesk } from './desks/index.ts';
@@ -67,10 +68,11 @@ export class Shops implements ShopService {
     return this.street.nearest(at, radius, filter);
   }
 
-  /** The shop a seat on the pavement belongs to; null upstairs, on benches and in rooms. */
+  /** The shop a table on the pavement belongs to; null upstairs, on benches and in rooms. */
   tableAt([x, y, z]: Vec3): { site: ShopSite; type: ShopType } | null {
-    const site = this.nearest({ x, y, z }, 6, (s) => Math.abs(s.position[1] - y) < 4 && this.types.get(s.type)?.outdoorSeats === true && this.isOpen(s.type)), type = site && this.types.get(site.type);
-    return site && type ? { site, type } : null;
+    const site = this.nearest({ x, y, z }, 9, (s) => s.id.startsWith('p') && Math.abs(s.position[1] - y) < 4 && ['food', 'cafe'].includes(this.types.get(s.type)?.blip ?? '') && this.isOpen(s.type));
+    const type = site && this.types.get(site.type), table = this.#ctx.services.tryGet('spots')?.near(x, z, 1.2, 'seat').some((s) => s.tags?.includes('cafe'));
+    return site && type && table ? { site, type } : null;
   }
 
   #offer(site: ShopSite, type: ShopType, stall: Stall | null): Unsubscribe {
@@ -124,7 +126,7 @@ export class Shops implements ShopService {
     });
     const sulks = this.#sulks.get(site.id) ?? new Set<string>();
     this.#sulks.set(site.id, sulks);
-    const walkIn = type.interior && type.trade !== 'hotel' && !order && !site.id.startsWith('s') && services.tryGet('player')?.mode === 'foot' ? type.interior : null;
+    const walkIn = type.interior && type.trade !== 'hotel' && !order && !/^[sa]/.test(site.id) && services.tryGet('player')?.mode === 'foot' ? type.interior : null;
     this.#panel.open({
       site, type, desk, greeting, sulks, order,
       enter: rooms && walkIn ? () => void rooms.enter(walkIn, { seed: hash32(site.id) % 1000, exitTo: step, exitYaw: site.yaw }) : undefined,
@@ -166,6 +168,7 @@ export class Shops implements ShopService {
 
   dispose(): void {
     this.#panel?.close();
+    this.street.dispose();
     this.#camera.release();
   }
 }

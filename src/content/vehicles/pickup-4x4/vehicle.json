@@ -1,0 +1,16 @@
+{
+  "id": "pickup-4x4",
+  "make": "Toyama",
+  "model": "Bozkır",
+  "kind": "car",
+  "class": "pickup",
+  "description": {
+    "tr": "Çift kabin, dört çeker. Köyde traktörün, şehirde cipin yerini tutar; kasaya ne koyarsan taşır.",
+    "en": "Double cab, four-wheel drive. A tractor in the village, a jeep in town, and the bed takes whatever you throw in."
+  },
+  "price": 2400000,
+  "traffic": 0.35,
+  "colors": ["#e8e8e4", "#a41f22", "#23262b", "#9b9fa3", "#b7a27c", "#1e4266"],
+  "dimensions": { "length": 5.32, "width": 1.87, "height": 1.85 },
+  "tags": ["pickup", "offroad", "rural"]
+}

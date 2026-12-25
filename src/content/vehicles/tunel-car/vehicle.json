@@ -1,0 +1,29 @@
+{
+  "id": "tunel-car",
+  "make": "Galata Tünel İşletmesi",
+  "model": "1875",
+  "kind": "rail",
+  "class": "funicular",
+  "description": {
+    "tr": "Karaköy'den Beyoğlu'na 1875'ten beri çıkan Tünel'in vagonu. Yol bir buçuk dakika, hatırası bir ömür.",
+    "en": "The car of the Tünel, climbing from Karaköy to Beyoğlu since 1875. The ride takes ninety seconds and stays with you for life."
+  },
+  "price": 0,
+  "traffic": 0,
+  "colors": [
+    "#eadfc0"
+  ],
+  "dimensions": {
+    "length": 16.05,
+    "width": 2.58,
+    "height": 3.4
+  },
+  "tags": [
+    "walkable",
+    "historic",
+    "passengers",
+    "public-transport",
+    "rail",
+    "underground"
+  ]
+}

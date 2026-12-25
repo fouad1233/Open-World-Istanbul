@@ -1,0 +1,16 @@
+{
+  "id": "coach",
+  "make": "Neopan",
+  "model": "Seyyah L",
+  "kind": "car",
+  "class": "bus",
+  "description": {
+    "tr": "Neopan Turizm'in gece seferi. Muavin kolonya döker, çay dağıtır, 'Bolu'da otuz dakika ihtiyaç molası' der.",
+    "en": "The Neopan Turizm night run. The steward splashes cologne, pours tea and announces a thirty-minute stop at Bolu."
+  },
+  "price": 14800000,
+  "traffic": 0.1,
+  "colors": ["#e9ecef"],
+  "dimensions": { "length": 13.9, "width": 2.55, "height": 3.92 },
+  "tags": ["bus", "coach", "intercity", "public-transport"]
+}

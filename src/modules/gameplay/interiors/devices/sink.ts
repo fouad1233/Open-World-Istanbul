@@ -8,8 +8,11 @@ export function attachSink(site: Site): void {
     busy = true;
     const tap = site.play('home.tap', 0.8, true), player = room.ctx.services.tryGet('player');
     const dishes = home.dirtyPlates > 0;
+    const pose = dishes && player ? player.beginActivity('dishes', { position: [player.position.x, player.position.y, player.position.z], yaw: site.yaw + room.frame.yaw + Math.PI, animation: 'cook' }) : null;
+    if (!dishes) player?.character.play('drink', { upperBody: true, once: true });
     await wait(dishes ? Math.min(6, 1.5 + home.dirtyPlates * 0.7) : 1.2);
     tap?.stop(0.2);
+    pose?.end();
     if (dishes) {
       home.dirtyPlates = 0;
       room.toast('Mutfak pırıl pırıl', 'The kitchen sparkles');

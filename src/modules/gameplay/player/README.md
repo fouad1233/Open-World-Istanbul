@@ -33,12 +33,14 @@ flowchart TD
 
 | | |
 | --- | --- |
-| Stroll, run, sprint | 1.6, 4.1, 7 m/s; sprint lasts 24 s, rests in 9 s |
+| Stroll (walk key), run, sprint | 1.5, 4.1, 7 m/s; sprint lasts 24 s, rests in 9 s |
+| Jump | 0.6 to 0.7 m high, 4 m far at a sprint |
 | Kerbs and stairs | up to 0.42 m without a jump |
 | Climbing | 1.55 m from the ground, 3.6 m out of the water onto a quay |
 | Falls | harmless up to about 4 m, deadly from about 20 m |
 | Breath | 28 s, then 7 health per second |
 | Hunger | see `vitals.ts`; starving only makes tired, it never kills |
+| Out of a moving car | from 6 m/s one falls and is hurt; with more than 4 m of air below the door it is a jump, unhurt |
 | Parachute | jump key after 1.1 s of falling, 22 m above the ground or higher; the enter key cuts it away |
 
 ## For other modules
@@ -47,6 +49,11 @@ flowchart TD
 - `knock(velocity)` throws the player; he lies, gets up and is free after about two seconds. `faceCamera(true)` while a weapon is drawn.
 - `position` is the picture. For physics read `body`.
 - People and animals are no walls: they push the player softly aside.
+
+## Traps
+
+- The keys of a cheat code are also keys of the game: the player listens to `cheat:used` and stands up, because the C of a code makes him crouch.
+- The contact force of a parked car is as large as that of a moving one: `hitBy` counts only what the car itself was doing.
 
 ## Debugging
 

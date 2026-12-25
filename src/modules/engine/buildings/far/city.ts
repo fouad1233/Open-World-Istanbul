@@ -120,7 +120,7 @@ export class FarCity {
       let s = 0;
       while (s < STEPS.length - 1 && d > STEPS[s + 1]) s++;
       const from = this.#start[row.index], count = Math.min(CAPACITY - n, steps[row.index * STEPS.length + s]);
-      for (let k = 0; k < count; k++) ids[n + k] = order[from + k];
+      ids.set(order.subarray(from, from + count), n);
       n += count;
       if (d < 16000) for (const k of row.mosques) {
         sites.set(mosques.subarray(k, k + MOSQUE_STRIDE), m * MOSQUE_STRIDE);

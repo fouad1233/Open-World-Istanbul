@@ -78,7 +78,7 @@ export default {
   size: { x: 14.6, y: 4.1, z: 8.2 },
   spawn: { position: [0.1, 0.02, 2.75], yaw: 0 },
   view: { scene: 'strait', height: 3.2, headingDeg: 292 },
-  door: { at: [41.0998, 29.0662], headingDeg: 110 },
+  door: { at: [41.10308, 29.06693], headingDeg: 139 },
   price: { buy: 950_000 },
   stock: { 'fish-raw': 2, 'borek-tray': 1, 'karniyarik-raw': 1, 'rice-pudding-raw': 1, 'white-cheese': 1, olives: 1, ayran: 2 },
   waterLight: { x: 0.25, y: H - 0.05, z: -2.1, w: 6.2, d: 3.7 },

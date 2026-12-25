@@ -1,0 +1,11 @@
+{
+  "id": "characters",
+  "layer": "engine",
+  "title": { "tr": "İnsanlar", "en": "People" },
+  "summary": "Bodies, clothes and movement of everybody: full skeletons with gaze and firm feet close by, hundreds of people from one draw call further away.",
+  "provides": ["characters"],
+  "requires": ["render", "jobs"],
+  "optional": ["world"],
+  "listens": ["render:quality"],
+  "order": 60
+}

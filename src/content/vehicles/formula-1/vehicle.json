@@ -1,0 +1,16 @@
+{
+  "id": "formula-1",
+  "make": "Boğaz GP",
+  "model": "F26",
+  "kind": "car",
+  "class": "race",
+  "description": {
+    "tr": "Kanadında laleler, sırtında 1000 beygir. Sıfırdan yüze 2,6 saniye; bagaj yok, radyo yok, kasis hiç yok.",
+    "en": "Tulips on its wings and 1000 horsepower on its back. Zero to a hundred in 2.6 seconds; no boot, no radio and definitely no speed bumps."
+  },
+  "price": 420000000,
+  "traffic": 0,
+  "colors": ["#b80f2e", "#0c6f7c", "#13284f", "#17181b", "#f0f1f2", "#e07b00"],
+  "dimensions": { "length": 5.2, "width": 1.9, "height": 0.98 },
+  "tags": ["fast", "race", "track"]
+}

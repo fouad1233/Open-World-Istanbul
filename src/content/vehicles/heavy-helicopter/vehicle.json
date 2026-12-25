@@ -1,0 +1,27 @@
+{
+  "id": "heavy-helicopter",
+  "make": "Kartal",
+  "model": "KT-47 Çift Pervane",
+  "kind": "helicopter",
+  "class": "helicopter",
+  "description": {
+    "tr": "İki pervane, kırk kişilik gövde. Orman yanarken denizden hortumla su çeker, lazım olunca konteyner bile kaldırır.",
+    "en": "Two rotors and room for forty. Sucks water from the sea through its hose when the forests burn, and lifts containers too."
+  },
+  "price": 420000000,
+  "traffic": 0,
+  "colors": [
+    "#c5341f",
+    "#e06a14",
+    "#2c5a3a"
+  ],
+  "dimensions": {
+    "length": 25.5,
+    "width": 4.0,
+    "height": 6.2
+  },
+  "tags": [
+    "cargo",
+    "firefighting"
+  ]
+}

@@ -1,8 +1,8 @@
 import { Mesh, PlaneGeometry } from 'three/webgpu';
 import type { LocalText, SoundHandle } from '@contracts';
+import '@contracts/ext/animals.ts';
 import type { Site } from '../room/site.ts';
 import type { Device } from './index.ts';
-import { wait } from './motion.ts';
 import { screenMaterial } from './screen.ts';
 
 const CHANNELS: readonly LocalText[] = [{ tr: 'Maç', en: 'Football' }, { tr: 'Haberler', en: 'The news' }, { tr: 'Dizi', en: 'A drama series' }, { tr: 'Yemek programı', en: 'A cooking show' }];
@@ -65,24 +65,16 @@ export function attachRadio(site: Site): Device {
   return { dispose: () => void (mine && radio.tune(null)) };
 }
 
+/** The cat of the house is one of the animals of the city, only it stays on its cushion: stroking it is what `animals` does everywhere. */
 export function attachCat(site: Site): Device {
-  const { room } = site, body = site.part('body');
-  let time = Math.PI, purr: SoundHandle | undefined, busy = false;
-  site.offer('pet', [0, 0.1, 0], { tr: 'Kediyi sev', en: 'Stroke the cat' }, async () => {
-    busy = true;
-    purr = site.play('animal.cat-purr', 1, true);
-    const player = room.ctx.services.tryGet('player'), p = player?.position, pose = player && p ? player.beginActivity('pet', { position: [p.x, p.y, p.z], yaw: player.yaw, animation: 'pet' }) : null;
-    await wait(3.5);
-    pose?.end();
-    purr?.stop(2.5);
-    busy = false;
-  }, { facing: false, enabled: () => !busy });
+  const { room } = site, body = site.part('body'), animals = room.ctx.services.tryGet('animals');
+  if (!animals) return {};
+  const cat = animals.spawn('cat', room.toWorld(site.at), { persistent: true, house: true });
+  if (body) body.visible = false;
   return {
-    update(dt) {
-      time += dt;
-      const breath = Math.sin(time * 1.9) * (busy ? 0.03 : 0.018);
-      body?.scale.set(1 + breath * 0.5, 1 + breath * 1.6, 1 + breath * 0.5);
+    dispose() {
+      animals.despawn(cat);
+      if (body) body.visible = true;
     },
-    dispose: () => purr?.stop(0),
   };
 }

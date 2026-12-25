@@ -1,0 +1,16 @@
+{
+  "id": "street-sweeper",
+  "make": "Tertip",
+  "model": "Süpür 200",
+  "kind": "car",
+  "class": "service",
+  "description": {
+    "tr": "Belediyenin minik süpürge aracı. Fırçaları döner, izmarit kaçamaz; arkasında sabırsız bir kuyruk olur.",
+    "en": "The little municipal sweeper. Its brushes spin, no cigarette end escapes, and an impatient queue forms behind it."
+  },
+  "price": 0,
+  "traffic": 0.08,
+  "colors": ["#f1f2ec"],
+  "dimensions": { "length": 4.1, "width": 1.88, "height": 2.28 },
+  "tags": ["municipal"]
+}

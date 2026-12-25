@@ -59,8 +59,14 @@ def _free(p: dict) -> bool:
     return p["key"] in _FREE_KEYS or p["value"] in _FREE.get(p["key"], ())
 
 
+# Traders mapped as markets, libraries or sights. The game cleans what is left (src/kit/world/names.ts).
+_TRADER = re.compile(r"kırtasiye|kitabevi|yay[ıi]n ?(evi|ları)|tekel|kuruyemiş|pharmacy|eczane|market\b|şarküteri|\ba\.ş\b", re.IGNORECASE)
+
+
 def public_name(key: str, value: str, name: str | None, brand: str | None = None) -> str | None:
-    if not name or brand or name.startswith(("Özel ", "ÖZEL ")):
+    # "Özel eğitim" is a public school for children with special needs, any other "Özel" is a private business.
+    private = bool(name) and name.startswith(("Özel ", "ÖZEL ")) and not name.lower().startswith("özel eğitim")
+    if not name or brand or private or _TRADER.search(name):
         return None
     allowed = value not in _UNNAMED if key in _NAMED_KEYS else value in _NAMED.get(key, ())
     return name.strip() if allowed else None

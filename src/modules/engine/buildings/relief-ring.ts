@@ -8,7 +8,7 @@ interface Cell { x: number; z: number; index: number; state: 'empty' | 'waiting'
 interface Tile { view: TileView; styles: Readonly<Record<number, DistrictStyle>>; cells: Cell[] }
 
 /** Metres from the player. Cells are kept a little longer than they are asked for, so walking to and fro costs nothing. */
-const LOAD = 205, KEEP = 250, FINE = 70;
+const LOAD = 190, KEEP = 235, FINE = 70;
 
 /** Balconies, cornices, roof equipment: real geometry for the 128 m cells around the player. */
 export class ReliefRing {

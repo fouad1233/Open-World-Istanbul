@@ -1,0 +1,821 @@
+{
+ "id": "kadikoy",
+ "name": {
+  "tr": "Kadıköy Çarşı",
+  "en": "Kadıköy Market"
+ },
+ "municipality": "Kadıköy",
+ "side": "asia",
+ "neighbourhoods": [
+  "Kadıköy/Hasanpaşa Mahallesi",
+  "Kadıköy/Osmanağa Mahallesi"
+ ],
+ "center": [
+  40.9905,
+  29.027
+ ],
+ "about": {
+  "tr": "Boğa'da buluşulur, balıkçıların önünden geçilir, akşam bir ara sokakta oturulur. Plakçısı, meyhanesi, eylemi eksik olmaz.",
+  "en": "You meet at the bull, walk past the fishmongers and end the evening in a side street. Record shops, meyhanes and protests never run out."
+ },
+ "style": {
+  "facades": {
+   "apartment": 5,
+   "levantine": 3,
+   "rowhouse": 2,
+   "office": 0.5
+  },
+  "palette": [
+   "#d9a066",
+   "#b8604a",
+   "#e8dcc0",
+   "#9fb8a8",
+   "#8fa0b4",
+   "#d8b4a0",
+   "#c9c2b4",
+   "#e0b84e"
+  ],
+  "roofs": {
+   "flat": 6,
+   "hipped": 3
+  },
+  "floors": {
+   "min": 3,
+   "max": 7,
+   "typical": 5
+  },
+  "shopfronts": 0.95,
+  "streets": "cobble",
+  "wear": 0.5,
+  "greenery": 0.15
+ },
+ "life": {
+  "pedestrians": 2.2,
+  "traffic": 0.55,
+  "parkedCars": 0.4,
+  "people": {
+   "student": 6,
+   "local-woman": 3,
+   "local-man": 3,
+   "office-worker": 2,
+   "shopkeeper": 1,
+   "musician": 1,
+   "fan": 1,
+   "elder-man": 1
+  },
+  "vehicles": {
+   "taxi": 3,
+   "dolmus": 1
+  },
+  "animals": {
+   "cats": 24,
+   "dogs": 6,
+   "pigeons": 25,
+   "gulls": 20
+  }
+ },
+ "landmarks": [
+  {
+   "id": "boga-heykeli",
+   "name": {
+    "tr": "Boğa Heykeli",
+    "en": "The Kadıköy Bull"
+   },
+   "kind": "monument",
+   "file": "landmarks/boga-heykeli",
+   "at": [
+    40.99049,
+    29.02921
+   ],
+   "headingDeg": 250,
+   "height": 3.3,
+   "radius": 3,
+   "clear": {
+    "circle": {
+     "at": [
+      40.99049,
+      29.02921
+     ],
+     "radius": 4
+    },
+    "what": [
+     "props",
+     "trees"
+    ]
+   },
+   "about": {
+    "tr": "Kadıköy'de \"Boğa'da buluşalım\" demek yeter. 1864'te Paris'te döküldü, saraydan saraya gezip sonunda Altıyol'a yerleşti.",
+    "en": "In Kadıköy \"meet me at the bull\" is all you need to say. Cast in Paris in 1864, it wandered from palace to palace before settling at Altıyol."
+   }
+  },
+  {
+   "id": "sureyya-operasi",
+   "name": {
+    "tr": "Süreyya Operası",
+    "en": "Süreyya Opera House"
+   },
+   "kind": "other",
+   "file": "landmarks/sureyya-operasi",
+   "at": [
+    40.98801,
+    29.029
+   ],
+   "headingDeg": 280.3,
+   "height": 17,
+   "radius": 32,
+   "clear": {
+    "osm": [
+     "w491935728"
+    ]
+   },
+   "about": {
+    "tr": "1927'de açıldı, Anadolu yakasının ilk opera salonuydu; yıllarca sinema olarak çalıştı. Bahariye'de cephesine bakmadan geçen azdır.",
+    "en": "Opened in 1927 as the first opera house of the Asian side, it served for years as a cinema. Few walk down Bahariye without looking up at it."
+   }
+  },
+  {
+   "id": "aya-efimia",
+   "name": {
+    "tr": "Aya Efimia Kilisesi",
+    "en": "Church of Saint Euphemia"
+   },
+   "kind": "church",
+   "file": "landmarks/aya-efimia",
+   "at": [
+    40.99077,
+    29.02505
+   ],
+   "headingDeg": 297,
+   "height": 13.5,
+   "radius": 14,
+   "clear": {
+    "osm": [
+     "w694298362",
+     "w694298363"
+    ]
+   },
+   "about": {
+    "tr": "Çarşının ortasında, balık tezgâhlarının iki adım ötesinde bir Rum Ortodoks kilisesi. Azize Efimia Kadıköy'ün, eski adıyla Kalkedon'un azizesidir.",
+    "en": "A Greek Orthodox church two steps from the fish stalls. Euphemia is the saint of Chalcedon, the old Kadıköy."
+   }
+  },
+  {
+   "id": "haldun-taner-sahnesi",
+   "name": {
+    "tr": "Haldun Taner Sahnesi",
+    "en": "Haldun Taner Theatre"
+   },
+   "kind": "other",
+   "file": "landmarks/haldun-taner-sahnesi",
+   "at": [
+    40.9919,
+    29.02344
+   ],
+   "headingDeg": 334,
+   "height": 14.5,
+   "radius": 38,
+   "clear": {
+    "osm": [
+     "w102190100"
+    ]
+   },
+   "about": {
+    "tr": "Vapurdan inince karşınıza çıkan uzun sarı bina eski çarşı hali; 1927'de yapıldı, şimdi tiyatro.",
+    "en": "The long ochre building you meet off the ferry was the covered market of 1927; it is a theatre now."
+   }
+  },
+  {
+   "id": "iskele-meydani-cardagi",
+   "name": {
+    "tr": "İskele Meydanı Çardağı",
+    "en": "Pier Square Gazebo"
+   },
+   "kind": "square",
+   "file": "landmarks/iskele-meydani-cardagi",
+   "at": [
+    40.99138,
+    29.0223
+   ],
+   "headingDeg": 154,
+   "height": 5.35,
+   "radius": 10,
+   "clear": {
+    "circle": {
+     "at": [
+      40.99138,
+      29.0223
+     ],
+     "radius": 8
+    },
+    "what": [
+     "props",
+     "trees"
+    ]
+   },
+   "about": {
+    "tr": "Vapur, otobüs, dolmuş ve metro burada buluşur; çardağın altı da buluşmaların, türkülerin ve basın açıklamalarının yeridir.",
+    "en": "Ferry, bus, dolmuş and metro meet here; the gazebo is for dates, songs and public statements."
+   }
+  },
+  {
+   "id": "muze-gazhane",
+   "name": {
+    "tr": "Müze Gazhane",
+    "en": "Gasworks Museum"
+   },
+   "kind": "museum",
+   "file": "landmarks/muze-gazhane",
+   "at": [
+    40.99676,
+    29.0429
+   ],
+   "headingDeg": 0,
+   "height": 24,
+   "radius": 36,
+   "clear": {
+    "circle": {
+     "at": [
+      40.99676,
+      29.0429
+     ],
+     "radius": 30
+    }
+   },
+   "about": {
+    "tr": "Anadolu yakasının havagazı 1892'den beri burada üretilirdi. Demir iskeletli gazometreler şimdi kültür merkezinin simgesi.",
+    "en": "Town gas for the Asian side was made here from 1892. The iron frames of the gasholders now mark a cultural centre."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "boga-meydani",
+   "name": {
+    "tr": "Boğa Meydanı",
+    "en": "Bull Square"
+   },
+   "type": "square",
+   "at": [
+    40.990454,
+    29.029139
+   ]
+  },
+  {
+   "id": "balikcilar-carsisi",
+   "name": {
+    "tr": "Balıkçılar Çarşısı",
+    "en": "Fish Market"
+   },
+   "type": "square",
+   "at": [
+    40.98948,
+    29.02446
+   ]
+  },
+  {
+   "id": "carsi-balikcisi",
+   "name": {
+    "tr": "Güneşli Balıkçısı",
+    "en": "Sunny Fishmonger"
+   },
+   "type": "shop",
+   "at": [
+    40.989516,
+    29.024508
+   ],
+   "shop": "fishmonger",
+   "headingDeg": 180
+  },
+  {
+   "id": "carsi-meyhanesi",
+   "name": {
+    "tr": "Ara Sokak Meyhanesi",
+    "en": "Side Street Meyhane"
+   },
+   "type": "food",
+   "at": [
+    40.989354,
+    29.024817
+   ],
+   "shop": "meyhane",
+   "headingDeg": 0
+  },
+  {
+   "id": "bahariye-kahvesi",
+   "name": {
+    "tr": "Plak Arası Kahve",
+    "en": "B-Side Coffee"
+   },
+   "type": "cafe",
+   "at": [
+    40.98828,
+    29.028738
+   ],
+   "shop": "coffee-house",
+   "headingDeg": 280
+  },
+  {
+   "id": "iskele-durak",
+   "name": {
+    "tr": "Kadıköy İskele Meydanı",
+    "en": "Kadıköy Pier Square"
+   },
+   "type": "square",
+   "at": [
+    40.991308,
+    29.022395
+   ]
+  },
+  {
+   "id": "sureyya-onu",
+   "name": {
+    "tr": "Süreyya Operası Önü",
+    "en": "Outside the Opera"
+   },
+   "type": "viewpoint",
+   "at": [
+    40.98801,
+    29.02869
+   ],
+   "headingDeg": 100
+  }
+ ],
+ "props": [
+  {
+   "prop": "stall-fish",
+   "at": [
+    40.989466,
+    29.024401
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 3.4
+   }
+  },
+  {
+   "prop": "stall-vegetables",
+   "at": [
+    40.98948,
+    29.024672
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 2,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "stall-fruit",
+   "at": [
+    40.989466,
+    29.024722
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 2,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "stall-olives",
+   "at": [
+    40.989481,
+    29.024181
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "pickle-stand",
+   "at": [
+    40.989466,
+    29.024139
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "stall-cheese",
+   "at": [
+    40.989533,
+    29.0243
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "crate-stack",
+   "at": [
+    40.989464,
+    29.024472
+   ],
+   "headingDeg": 30
+  },
+  {
+   "prop": "fish-box",
+   "at": [
+    40.989463,
+    29.024436
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 0.7
+   }
+  },
+  {
+   "prop": "bulb-string",
+   "at": [
+    40.98948,
+    29.02446
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "bulb-string",
+   "at": [
+    40.98948,
+    29.024674
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    40.990463,
+    29.029281
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "chestnut-corn-cart",
+   "at": [
+    40.990535,
+    29.029115
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "flower-bucket",
+   "at": [
+    40.990553,
+    29.029258
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 4,
+    "spacing": 0.7
+   }
+  },
+  {
+   "prop": "stall-flowers",
+   "at": [
+    40.990409,
+    29.029174
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "newspaper-stand",
+   "at": [
+    40.990526,
+    29.029317
+   ],
+   "headingDeg": 200
+  },
+  {
+   "prop": "sandwich-board",
+   "at": [
+    40.988082,
+    29.028703
+   ],
+   "headingDeg": 280
+  },
+  {
+   "prop": "advert-column",
+   "at": [
+    40.987902,
+    29.028726
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "bench-plaza",
+   "at": [
+    40.991326,
+    29.022157
+   ],
+   "headingDeg": 154,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "bench-plaza",
+   "at": [
+    40.991398,
+    29.022467
+   ],
+   "headingDeg": 154,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "flag-pole-giant",
+   "at": [
+    40.991308,
+    29.022038
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    40.991344,
+    29.022419
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "mussel-stand",
+   "at": [
+    40.991443,
+    29.022193
+   ],
+   "headingDeg": 154
+  },
+  {
+   "prop": "totem-ferry",
+   "at": [
+    40.991506,
+    29.022348
+   ],
+   "headingDeg": 154
+  },
+  {
+   "prop": "bookseller-table",
+   "at": [
+    40.987767,
+    29.02875
+   ],
+   "headingDeg": 280
+  },
+  {
+   "prop": "table-high",
+   "at": [
+    40.989373,
+    29.024859
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 1.6
+   }
+  }
+ ],
+ "people": [
+  {
+   "archetype": "fishmonger",
+   "activity": "sell",
+   "at": [
+    40.989453,
+    29.024389
+   ],
+   "headingDeg": 0
+  },
+  {
+   "archetype": "fishmonger",
+   "activity": "sell",
+   "at": [
+    40.989453,
+    29.02446
+   ],
+   "headingDeg": 0,
+   "hours": [
+    8,
+    21
+   ]
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "sell",
+   "at": [
+    40.989493,
+    29.024684
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "talk",
+   "at": [
+    40.989478,
+    29.024413
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "musician",
+   "activity": "play-saz",
+   "at": [
+    40.987933,
+    29.028732
+   ],
+   "headingDeg": 280,
+   "hours": [
+    15,
+    23
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "listen",
+   "at": [
+    40.987939,
+    29.02872
+   ],
+   "headingDeg": 100,
+   "hours": [
+    15,
+    23
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "selfie",
+   "at": [
+    40.990463,
+    29.029174
+   ],
+   "headingDeg": 60
+  },
+  {
+   "archetype": "student",
+   "activity": "phone",
+   "at": [
+    40.990458,
+    29.029246
+   ],
+   "headingDeg": 0
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "talk",
+   "at": [
+    40.990517,
+    29.029162
+   ],
+   "headingDeg": 120
+  },
+  {
+   "archetype": "fan",
+   "activity": "clap",
+   "at": [
+    40.990526,
+    29.029246
+   ],
+   "headingDeg": 200,
+   "hours": [
+    17,
+    23
+   ]
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    40.990449,
+    29.029281
+   ],
+   "headingDeg": 270,
+   "hours": [
+    7,
+    19
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "play-saz",
+   "at": [
+    40.99138,
+    29.0223
+   ],
+   "headingDeg": 154,
+   "hours": [
+    14,
+    22
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "listen",
+   "at": [
+    40.991317,
+    29.022336
+   ],
+   "headingDeg": 0
+  },
+  {
+   "archetype": "student",
+   "activity": "clap",
+   "at": [
+    40.991317,
+    29.022264
+   ],
+   "headingDeg": 0
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "taxi",
+   "at": [
+    40.990364,
+    29.0294
+   ],
+   "headingDeg": 200
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    40.99111,
+    29.022538
+   ],
+   "headingDeg": 64,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "vespina",
+   "at": [
+    40.988172,
+    29.028762
+   ],
+   "headingDeg": 10
+  },
+  {
+   "vehicle": "vespina",
+   "at": [
+    40.989448,
+    29.024946
+   ],
+   "headingDeg": 90
+  },
+  {
+   "vehicle": "city-bike",
+   "at": [
+    40.991416,
+    29.02211
+   ],
+   "headingDeg": 64
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    40.990476,
+    29.029229
+   ],
+   "y": 0.5,
+   "hint": {
+    "tr": "Boğanın arka ayağının dibine bak. Boynuza binmeden.",
+    "en": "Look by the bull's hind leg. No climbing on the horns."
+   }
+  },
+  {
+   "at": [
+    40.98946,
+    29.024127
+   ],
+   "y": 0.5,
+   "hint": {
+    "tr": "Turşucunun kavanozlarının arkasında, kokudan bulursun.",
+    "en": "Behind the pickle jars; follow your nose."
+   }
+  },
+  {
+   "at": [
+    40.991353,
+    29.0223
+   ],
+   "y": 0.5,
+   "hint": {
+    "tr": "Vapuru kaçıran çardağın altına bakar.",
+    "en": "Whoever misses the ferry looks under the gazebo."
+   }
+  }
+ ],
+ "buildings": {
+  "w51815598": {
+   "floors": 5,
+   "facade": "civic",
+   "roof": "flat",
+   "color": "#d9d2c2"
+  },
+  "w694298254": {
+   "floors": 6,
+   "facade": "office",
+   "roof": "flat",
+   "color": "#8f9aa0"
+  }
+ }
+}

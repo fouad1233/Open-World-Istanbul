@@ -33,9 +33,9 @@ export interface WearOffer {
 
 /** A seller on the pavement. */
 export interface StallPlan {
-  /** Props from `@kit/props` this seller stands behind; one of them is drawn. District files that place one get the seller, too. */
+  /** Props from `@kit/props` this seller stands behind. Whoever puts one on the street and announces its `counter` spot gets seller and goods. */
   props: readonly string[];
-  /** Types of places it likes to stand at, with the chance at each. */
+  /** Types of places where the `shops` module itself puts one of the props, with the chance at each. */
   near: Readonly<Record<string, number>>;
 }
 
@@ -94,8 +94,6 @@ declare module '../life.ts' {
     wear?: readonly WearOffer[];
     /** What a dealer sells from the vehicle catalogue. */
     vehicles?: readonly VehicleKind[];
-    /** Prop on the pavement for `outdoorSeats`, a table with its chairs. */
-    table?: string;
     stall?: StallPlan;
     blip?: BlipIcon;
   }
@@ -111,7 +109,7 @@ declare module '../events.ts' {
 
 declare module '../jobs.ts' {
   interface JobMap {
-    /** Geometry of a stall or of a table with chairs. */
+    /** Geometry of a stall. */
     'shops/prop': { in: { prop: string; seed: number; lod: 0 | 1 }; out: import('../model.ts').ModelData };
   }
 }

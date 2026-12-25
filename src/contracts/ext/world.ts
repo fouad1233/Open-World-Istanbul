@@ -1,4 +1,5 @@
 /** Additions of the `world` module. */
+import type { Unsubscribe } from '../common.ts';
 import type { FarData, LocalPatch, TileData, TileSource } from '../tile.ts';
 
 /** Lookup tables for one tile, made in a worker; `src/modules/engine/world/tile-index.ts` reads them. */
@@ -21,6 +22,20 @@ export interface TileIndexData {
   pois: Uint32Array;
 }
 
+/** Ground that is not in the map tiles. Asked very often: no rays, no allocation. */
+export interface FloorSource {
+  /** Walkable height, -Infinity where the source has nothing to say. */
+  height(x: number, z: number): number;
+  /** A wall, a column, a closed building. */
+  blocked(x: number, z: number): boolean;
+}
+
+declare module '../world.ts' {
+  interface WorldService {
+    /** From now on `surfaceHeight` and `isInsideBuilding` know this ground too. */
+    addFloor(source: FloorSource): Unsubscribe;
+  }
+}
 declare module '../tile.ts' {
   interface TileView {
     /** Give it to `jobs.run` and `jobs.main`, so the nearest tiles are finished first. */

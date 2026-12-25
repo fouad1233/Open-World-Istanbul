@@ -1,0 +1,38 @@
+.act { position: absolute; inset: 0; }
+.act[data-mode='board'] { background: radial-gradient(ellipse at center, rgb(8 12 17 / .42), rgb(8 12 17 / .78)); }
+.act > canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.act-head {
+  position: absolute; top: max(1em, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: min(44em, calc(100% - 1.6em)); padding: .5em 1.1em .6em; text-align: center;
+  background: var(--ui-glass); border-radius: var(--ui-radius); border-top: .2em solid var(--ui-accent); pointer-events: none;
+}
+.act-title { font-size: 1.12em; }
+.act-hint { color: var(--ui-soft); font-size: .92em; text-wrap: balance; }
+.act-line { white-space: pre-wrap; margin-top: .2em; font-size: 1.12em; color: var(--ui-stamina); }
+.act-foot {
+  position: absolute; left: 50%; bottom: max(1em, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  width: calc(100% - 1.6em); display: flex; flex-direction: column; align-items: center; gap: .6em; pointer-events: none;
+}
+.act-row { display: flex; gap: .6em; justify-content: center; }
+.act-button { min-width: 7em; justify-content: center; white-space: nowrap; background: var(--ui-glass); touch-action: none; }
+.act-main { background: var(--ui-accent); color: var(--ui-on-accent); border-color: transparent; }
+.act-words {
+  min-height: 1.4em; max-width: 34em; text-align: center; font-size: 1.12em; text-shadow: var(--ui-halo); opacity: 0; transition: opacity .2s;
+}
+.act-words.on { opacity: 1; }
+.act-toast { position: absolute; top: 30%; left: 0; right: 0; text-align: center; font-size: 2em; text-shadow: var(--ui-halo); opacity: 0; pointer-events: none; }
+.act-toast.on { animation: act-pop 1.7s var(--ui-ease) both; }
+@keyframes act-pop { 0% { opacity: 0; transform: scale(.7); } 12% { opacity: 1; transform: scale(1.06); } 22% { transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-.4em); } }
+.act[data-mode='free'] .act-head { top: max(6em, env(safe-area-inset-top)); }
+#ui[data-device='touch'] .act-button { min-height: 3.3em; min-width: 8em; }
+/* A finger needs no key caps. */
+#ui[data-device='touch'] .act-button .ui-key { display: none; }
+@media (max-width: 560px) { .act-hint { font-size: .86em; } .act-toast { font-size: 1.5em; } }
+/* A phone on its side is low: title to the left, buttons to the right, the whole height for the picture. */
+@media (max-height: 480px) and (min-aspect-ratio: 3 / 2) {
+  .act .act-head { left: max(.7em, env(safe-area-inset-left)); transform: none; width: 21vw; max-width: none; padding: .5em .7em; }
+  .act .act-foot { left: auto; right: max(.7em, env(safe-area-inset-right)); transform: none; width: 16vw; }
+  .act .act-row { flex-direction: column; width: 100%; }
+  .act .act-button { min-width: 0; width: 100%; }
+  .act .act-words { position: fixed; bottom: .7em; left: 23vw; right: 18vw; max-width: none; }
+}

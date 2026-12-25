@@ -14,6 +14,7 @@ let shops: Shops;
 let waiter: Waiter;
 let tables: TableOrder;
 let wait = 0;
+let round = 0;
 let day = -1;
 let warned = -1;
 let undress = false;
@@ -54,7 +55,7 @@ export default {
     offs.push(
       // After every other section, so that the look bought last is the one that stays.
       events.on('save:loaded', () => (undress = true)),
-      ctx.debug.value('Shops', 'shops, stalls, tables', () => `${[...shops.street.sites.values()].reduce((n, l) => n + l.length, 0)}, ${shops.street.stalls.size}, ${shops.street.tables}`),
+      ctx.debug.value('Shops', 'shops, stalls', () => `${[...shops.street.sites.values()].reduce((n, l) => n + l.length, 0)}, ${shops.street.stalls.size}`),
       ctx.debug.action('Shops', 'open the nearest', () => {
         const at = services.tryGet('player')?.position, site = at && shops.nearest(at, 300);
         if (site) shops.open(site);
@@ -69,6 +70,7 @@ export default {
     if ((wait -= dt) > 0) return;
     wait = PACE;
     const { services } = ctx, player = services.tryGet('player'), at = player?.position ?? services.tryGet('render')?.camera.position, today = services.tryGet('environment')?.day ?? 0;
+    if (at && (round = (round + 1) % 5) === 0) shops.street.adopt(at);
     if (at) for (const stall of shops.street.stalls) stall.update(at, shops.isOpen(stall.site.type));
     if (undress && player && shops.saved.look) player.character.setLook(shops.saved.look);
     undress = false;
