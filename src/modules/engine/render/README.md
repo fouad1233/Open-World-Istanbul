@@ -9,7 +9,7 @@ flowchart TB
   K[calibration.ts<br/>right preset, behind the first loading screen] --> S
   V[governor.ts<br/>holds 60 frames in auto] <--> S
   H[shader-gate.ts<br/>new shaders in the background] --> P
-  K[bookkeeping.ts<br/>the records of what has left are closed] --> P
+  R[bookkeeping.ts<br/>the records of what has left are closed] --> P
   S[render-system.ts<br/>RenderService] --> M[matrices.ts<br/>one matrix pass per frame] --> P
   subgraph P[post-chain.ts, one RenderPipeline]
     direction LR
