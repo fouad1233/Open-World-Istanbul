@@ -14,6 +14,7 @@ flowchart LR
   A --- MO[motion.ts<br/>where it is drawn]
   A --- D[doors.ts] & F[water.ts]
   S --> CR[crew.ts + seats.ts<br/>in, out, theft, alarm]
+  W --> SR[seat-room.ts<br/>free space round every seat] --> PO[posture.ts<br/>how this height sits here] --> SI[sitter.ts<br/>layer on the pose] --> CR
   S --> X[crashes.ts + damage.ts<br/>hits, people, explosion]
   K[controllers of other modules] -->|forces| A
   S --> V[view/<br/>levels, lamps, dents, smoke]
@@ -47,6 +48,9 @@ stateDiagram-v2
 | `motion.ts`, `quat.ts` | Interpolation, and plausible movement for vehicles that are led |
 | `takeover.ts` | Is this led car about to be hit? |
 | `crew.ts`, `seats.ts` | Who sits where, free place to get out, theft, broken window, alarm |
+| `seat-room.ts` | In the worker: height of the roof, floor, dashboard, doors and steering wheel round every seat, measured in the finished model |
+| `posture.ts` | From that and the height of a person: recline, slide, bend, where feet and hands go. Never scales anybody |
+| `sitter.ts` | Lays the posture and the lean of the vehicle on the pose of people close by; those far away only sit lower |
 | `crashes.ts`, `damage.ts` | Contacts to damage, running people over, thrown riders, explosion |
 | `doors.ts`, `lamps.ts`, `water.ts` | Hinges, which lamp shines, floating and sinking |
 | `view/` | Everything drawn, see its README |
@@ -60,7 +64,8 @@ Main thread for 25 led, 6 driven and 29 parked vehicles: 0.35–0.8 ms in the me
 
 ## Traps
 
-- The figures of `characters` cannot lean yet (`CharacterHandle.tilt` of the contract is missing): `seatPoint(..., stiff)` keeps the hips of an upright rider on the leaning saddle and puts the driver of an overturned car inside it. With `tilt` this ends by itself.
+- `characters` has no `CharacterHandle.tilt`. Close by `sitter.ts` leans the figure with `adjust`; a figure of the crowd (over 14 m away) stays upright, `seatPoint(..., stiff)` keeps its hips on the seat and `drop` its head under the roof.
+- A new vehicle needs no numbers for its people: `seats.test.ts` puts 1.92 m and 1.76 m with a cap on every seat and measures against the triangles. `SEAT_TABLE=/tmp/seats.txt npx vitest run src/modules/gameplay/vehicles/seats.test.ts` writes the table, worst first; `dev/driver.ts` shows vehicles with their driver.
 - The sea has a level but no shore: `water.ts` only works where `world.isWater` says so and never for a body that is `underground`, or cars in the Bosphorus tunnel would drown.
 - A lamp in the `lights` service is far weaker than a real one (see `BEAM` in `view/beams.ts`): the exposure opens at night and turns anything stronger into a white patch.
 - `place(position, yaw, velocity)` takes arrays `[x, y, z]`, as everywhere in the contract, not `{ x, y, z }`.

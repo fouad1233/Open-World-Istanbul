@@ -2,12 +2,13 @@ import type RAPIER from '@dimforge/rapier3d-compat';
 import type {
   DamageInfo, EntityRef, ModelInstance, Point3, Vec3, Vehicle, VehicleControls, VehicleController, VehicleDef, VehicleMode,
 } from '@contracts';
-import type { Indicators, WheelState } from '@contracts/ext/vehicles.ts';
+import type { Indicators, SeatRoom, WheelState } from '@contracts/ext/vehicles.ts';
 import { hash2 } from '@core';
 import { onWheels, twoWheeled } from './body.ts';
 import { FULL } from './damage.ts';
 import { Doors } from './doors.ts';
 import { Motion } from './motion.ts';
+import { postureOf, type Posture } from './posture.ts';
 import type { Quat } from './quat.ts';
 import { doorPlace, seatOf, seatPoint } from './seats.ts';
 import { Flood } from './water.ts';
@@ -21,6 +22,8 @@ export interface Yard {
   repair(v: VehicleActor): void;
 }
 
+/** Height of the figure that must fit through the door, metres. */
+const BOARDING = 1.85;
 /** Nodes that a blow can tear off or a hand can open. */
 /** Not `door.fl/glass`: the pane hangs in its door already. */
 const HINGED = /^(door\.[^/]+|bonnet|boot)$/;
@@ -56,6 +59,8 @@ export class VehicleActor implements Vehicle {
   /** Seconds since it blew up, -1 = in one piece. */
   wreck = -1;
   removed = false;
+  /** Free space around the seats, in the order of `def.seats`; missing = not measured. */
+  rooms: readonly SeatRoom[] | undefined;
   /** Somebody else's property that the player took already. */
   stolen = false;
   body!: RAPIER.RigidBody;
@@ -194,8 +199,14 @@ export class VehicleActor implements Vehicle {
   seatAt(id: string): { position: Vec3; yaw: number } | null {
     const seat = seatOf(this, id);
     if (!seat) return null;
-    const p = seatPoint(this, seat, { x: 0, y: 0, z: 0 });
+    // Whoever climbs in or out has only the clip: as low as the roof asks for.
+    const p = seatPoint(this, seat, { x: 0, y: 0, z: 0 }, false, this.posture(id, BOARDING)?.drop);
     return { position: [p.x, p.y, p.z], yaw: this.yaw };
+  }
+  /** How somebody of this height sits here; null = as the clip has it. */
+  posture(id: string, height: number): Posture | null {
+    const i = twoWheeled(this.def) ? -1 : this.def.seats.findIndex((s) => s.id === id);
+    return i < 0 ? null : postureOf(this.rooms?.[i], this.def.seats[i]!.pose, height);
   }
   doorAt(id: string): { position: Vec3; yaw: number } | null {
     const seat = seatOf(this, id);

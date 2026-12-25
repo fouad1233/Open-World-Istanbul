@@ -87,16 +87,17 @@ const enter = keyed(1.9, [
     armL: hand(CAR_DOOR.side + 0.12, 0.86, -0.5, { point: [-0.2, 0.2, -1], palm: [-0.4, -0.9, 0], elbow: [0.6, -0.7, 0.4], curl: 0.6 }),
   }],
   [0.42, {
-    hips: { x: -0.6, y: CAR_DOOR.ground - 0.05, z: -0.01, roll: -8, pitch: 14 }, spine: { bend: 18, side: -6 }, head: { nod: 14, tilt: -4 },
+    hips: { x: -0.6, y: CAR_DOOR.ground - 0.05, z: -0.01, roll: 3, pitch: 14 }, spine: { bend: 18, side: 3 }, head: { nod: 14, tilt: 0 },
     legR: { x: -0.36, y: 0.1, z: -0.28, pitch: 4 }, armR: hand(-0.12, 0.66, -0.36, { point: [0.1, 0.4, -0.9], palm: [-0.4, -0.8, 0], elbow: [0.7, -0.5, 0.3], curl: 0.6 }),
   }],
   [0.72, {
-    hips: { x: -0.36, y: -0.42, z: 0.02, roll: -9, pitch: 22, yaw: -4 }, spine: { bend: 32, side: -8 }, head: { nod: 20 },
+    // The seat first: the head stays outside, left of the edge of the roof, and comes in last, bowed.
+    hips: { x: -0.4, y: -0.5, z: 0.05, roll: 8, pitch: 16, yaw: -4 }, spine: { bend: 40, side: 10 }, head: { nod: 24, tilt: 0 },
     legL: { tilt: 12 }, legR: { x: 0.04, y: 0.02, z: -0.6, pitch: 12, yaw: 6 }, armR: hand(0.1, 0.7, -0.42, { point: [-0.1, 0.4, -0.9], palm: [-0.5, -0.8, 0], elbow: [0.7, -0.6, 0.2], curl: 0.7 }),
   }],
-  [1.02, { hips: { x: -0.04, y: -0.53, z: 0, roll: 0, pitch: -8, yaw: 12 }, spine: { bend: 20, side: 5 }, head: { nod: 10, tilt: 0, turn: 24 }, legR: { x: 0.1, z: -0.7, pitch: 20 }, legL: { x: 0.56, z: -0.22, pitch: -16, tilt: 10 }, armL: { x: 0.62, y: 0.78, z: -0.4 } }],
-  [1.28, { hips: { x: 0, y: -0.54, yaw: 6 }, legL: { x: 0.34, y: 0.1, z: -0.5, pitch: 0, tilt: 4 }, armL: { x: 0.6, y: 0.72, z: -0.32 } }],
-  [1.52, { ...DRIVING.body, head: { nod: 4, turn: 16 }, legL: DRIVING.legL, legR: DRIVING.legR, armL: hand(0.36, 0.72, -0.34, { point: [0.2, 0.3, -0.9], palm: [-0.9, 0, 0.2], elbow: [0.5, -0.8, 0.3], curl: 0.6 }) }],
+  [1.02, { hips: { x: -0.12, y: -0.57, z: 0, roll: 18, pitch: -14, yaw: 8 }, spine: { bend: 30, side: 20 }, head: { nod: 20, tilt: 15, turn: 12 }, legR: { x: 0.1, z: -0.7, pitch: 20 }, legL: { x: 0.56, z: -0.22, pitch: -16, tilt: 10 }, armL: { x: 0.62, y: 0.78, z: -0.4 } }],
+  [1.28, { hips: { x: 0, y: -0.56, roll: 4, pitch: -20, yaw: 6 }, spine: { bend: 20, side: 6 }, head: { nod: 16, tilt: 8 }, legL: { x: 0.34, y: 0.1, z: -0.5, pitch: 0, tilt: 4 }, armL: { x: 0.6, y: 0.72, z: -0.32 } }],
+  [1.52, { hips: { ...DRIVING.body.hips, x: 0, z: 0, roll: 0, yaw: 0 }, spine: { bend: 11, side: 0 }, head: { nod: 4, tilt: 0, turn: 10 }, legL: DRIVING.legL, legR: DRIVING.legR, armL: hand(0.36, 0.72, -0.34, { point: [0.2, 0.3, -0.9], palm: [-0.9, 0, 0.2], elbow: [0.5, -0.8, 0.3], curl: 0.6 }) }],
   [1.9, { ...DRIVING.body, head: { nod: 1, turn: 0 }, armL: DRIVING.armL, armR: DRIVING.armR }],
 ]);
 

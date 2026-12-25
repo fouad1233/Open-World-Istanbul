@@ -54,7 +54,7 @@ export function carSeats(car: CarBody, plan: CabinPlan, doorsPerSide: 1 | 2 = 2)
   // Three people side by side need the width of a van.
   const three = car.shape.width >= 1.9;
   plan.rows.forEach((row, r) => {
-    const xs = r === 0 || row.seats < 3 ? [-plan.seatX, plan.seatX] : three ? [-0.5, 0.5, 0] : [-plan.seatX - 0.02, plan.seatX + 0.02];
+    const xs = r === 0 || row.seats < 3 ? [-plan.seatX, plan.seatX] : three ? [-0.5, 0.5, 0] : doorsPerSide === 1 ? [0.09 - plan.seatX, plan.seatX - 0.09] : [-plan.seatX - 0.02, plan.seatX + 0.02];
     xs.slice(0, r === 0 ? Math.min(2, row.seats) : 3).forEach((x, i) => {
       const middle = i === 2;
       const side = i === 0 ? 'l' : 'r', back = r > 0 && doorsPerSide === 2;
@@ -85,13 +85,13 @@ export function cabin(b: ModelBuilderApi, p: Panels, plan: CabinPlan, look: Cabi
   const { car } = p, s = car.shape, first = plan.rows[0]!;
   const style = look.style ?? 'modern', dash = look.dash ?? '#2b2c2e', seat = look.seat ?? '#3b3d42';
   const floor = car.wall.span(car.wall.side(0, 0.3)[0])[0] + 0.1;
-  const van = p.plan.rear === 'hatch', front = s.cabin.cowl + 0.1, back = van ? car.tailAt(0.8) - 0.1 : Math.max(...plan.rows.map((r) => r.z)) + 0.42;
+  const van = p.plan.rear === 'hatch', front = s.cabin.cowl - 0.12, back = van ? car.tailAt(0.8) - 0.1 : Math.max(...plan.rows.map((r) => r.z)) + 0.42;
   const half = cabinHalf(car, front, back, floor);
 
   b.mat('carpet', look.carpet ?? '#26272a').ao(0.55);
   b.box(half * 2, 0.02, back - front, { y: floor, z: (front + back) / 2 });
   // Bulkhead, bench step and tunnel.
-  b.box(half * 2, 0.45, 0.03, { y: floor, z: front + 0.05 });
+  b.box(half * 2, Math.min(0.45, car.deck.height(half * 0.9, front) - floor - 0.06), 0.03, { y: floor, z: front + 0.05 });
   b.box(0.2, 0.09, back - front - 0.1, { y: floor + 0.01, z: (front + back) / 2, bevel: 0.04 });
   if (!van) b.at({ y: floor, z: back }, (c) => c.box(half * 2, plan.rows[plan.rows.length - 1]!.y - floor + 0.1, 0.02));
   if (!p.plan.open) lining(b, p, look.lining ?? '#b3afa5');
@@ -174,13 +174,15 @@ function dashboard(b: ModelBuilderApi, p: Panels, plan: CabinPlan, look: CabinLo
   const wheelZ = first.z - 0.43, zBack = wheelZ - 0.12, yTop = car.deck.height(0, c.cowl);
   // Doors with a drawn-in waist are narrower than the car.
   const half = Math.min(car.shape.width / 2 - 0.13, ...[0.02, 0.15, 0.35].map((d) => car.sideAt(zBack, yTop - d) - 0.075));
+  // The lower edge leaves room for the knees of people who sit on the floor of a low car.
+  const low = Math.max(yTop - 0.42, first.y + 0.17);
   const n = 6, cols: Vec3[][] = [];
   for (let i = 0; i <= n; i++) {
     const x = (half * i) / n;
     // The front edge follows the foot of the windscreen, the back edge bows gently towards the seats.
     const g = car.glass, u = Math.min(g.screen(Math.min(x, half - 0.06), 0.02)[0], p.glassFrontU), z0 = g.plan.z(u) + 0.01, zb = zBack + 0.05 * (x / half) ** 2 + (x / half) ** 6 * 0.06;
     const y0 = Math.min(car.deck.height(x, z0) - 0.006, yTop);
-    cols.push([[x, y0, z0], [x, yTop + 0.012, lerp(z0, zb, 0.35)], [x, yTop + 0.006, lerp(z0, zb, 0.78)], [x, yTop - 0.02, zb - 0.02], [x, yTop - 0.05, zb], [x, yTop - 0.17, zb - 0.012], [x, yTop - 0.24, zb - 0.02], [x, yTop - 0.42, zb - 0.16]]);
+    cols.push([[x, y0, z0], [x, yTop + 0.012, lerp(z0, zb, 0.35)], [x, yTop + 0.006, lerp(z0, zb, 0.78)], [x, yTop - 0.02, zb - 0.02], [x, yTop - 0.05, zb], [x, yTop - 0.17, zb - 0.012], [x, Math.max(yTop - 0.24, low + 0.03), zb - 0.02], [x, low, zb - 0.16]]);
   }
   b.mirrorX((side) => {
     side.mat('leather', color).ao(0.9);
@@ -287,7 +289,7 @@ export function steeringWheel(b: ModelBuilderApi, p: Panels, plan: CabinPlan, st
 }
 
 function pedals(b: ModelBuilderApi, plan: CabinPlan, floor: number): void {
-  const z = plan.rows[0]!.z - 0.86;
+  const z = plan.rows[0]!.z - 0.98;
   for (const [dx, h, w] of [[-0.12, 0.075, 0.055], [0, 0.075, 0.055], [0.115, 0.14, 0.045]] as const) {
     b.mat('rubber', '#2d2e30').ao(0.7).at({ x: -plan.seatX + dx, y: floor + 0.07, z, rx: -0.6 }, (c) => c.box(w, h, 0.012, { bevel: 0.003 }));
     b.mat('iron-black').tube([[-plan.seatX + dx, floor + 0.12, z - 0.02], [-plan.seatX + dx, floor + 0.3, z - 0.1]], 0.007, { segments: 4 });

@@ -4,10 +4,8 @@ import { turn, upright, type Quat } from './quat.ts';
 /** Height of the seat above the feet of the sitting figures in `@kit/person/motion`. */
 const SEAT_HEIGHT = { car: 0.3, bike: 0.8, bicycle: 0.95 } as const;
 
-/** Metres from the feet of a figure in a car to the top of its head (clips `sit-drive`, `sit-ride`), and roof lining with a finger of air. */
-export const SITTING_TALL = 1.215, ROOF = 0.07;
-/** Metres a figure may slide down in a low car; the dashboard hides its feet. */
-const SLOUCH = 0.13;
+/** Roof lining with a finger of air. */
+const ROOF = 0.07;
 
 /** Vehicle as the seats see it. */
 export type Seated = Pick<Vehicle, 'def' | 'position' | 'yaw' | 'body'> & { readonly turn: Quat };
@@ -25,12 +23,11 @@ function toWorld(v: Seated, x: number, y: number, z: number, out: Point3): Point
 /**
  * Feet of the person on this seat. `stiff` = the figure cannot lean with the vehicle and always sits upright: then its hips stay on the
  * seat instead of its feet on the floor, and in a car on its roof it sits on the lining, not in the air above the wheels.
+ * `down` = metres it has to be lower than the seat says, see `posture.ts`.
  */
-export function seatPoint(v: Seated, seat: SeatDef, out: Point3, stiff = false): Point3 {
+export function seatPoint(v: Seated, seat: SeatDef, out: Point3, stiff = false, down = 0): Point3 {
   const { kind } = v.def, drop = seat.pose === 'stand' ? 0 : kind === 'bike' ? SEAT_HEIGHT.bike : kind === 'bicycle' ? SEAT_HEIGHT.bicycle : SEAT_HEIGHT.car;
-  let y = seat.position[1] - drop;
-  // Behind a door there is a roof: in a flat sports car people sit lower than the clip was made for.
-  if (kind === 'car' && seat.door && seat.pose !== 'stand') y = Math.max(y - SLOUCH, Math.min(y, v.def.dimensions.height - ROOF - SITTING_TALL));
+  const y = seat.position[1] - drop - down;
   if (!stiff) return toWorld(v, seat.position[0], y, seat.position[2], out);
   if (kind === 'car' && upright(v.turn) < 0) return toWorld(v, seat.position[0], v.def.dimensions.height - ROOF, seat.position[2], out);
   const hips = Math.max(0, seat.position[1] - y);

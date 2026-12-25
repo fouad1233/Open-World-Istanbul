@@ -15,6 +15,7 @@ flowchart TB
 | `locomotion.ts` | `walk` `.tired` `.brisk` `.elder` `.stroll` (hands behind) `.heels`, `run` `.jog`, `sprint`, `flee`, `crouch` `.walk` |
 | `stand.ts` | `idle` `.watch` `.folded` `.pockets` `.behind`, `lean` (wall 26 cm behind), `lean.rail` (rail 1.05 m high, 42 cm in front), `hands-up` |
 | `sit.ts` | `sit` `.crossed` `.forward`, `sit-ground` `.knees` `.edge` (quay wall), `sit-drive` (`DRIVE_WHEEL`), `sit-ride` `.motorcycle` `.bicycle` (one turn of the cranks) |
+| `seated.ts` | No clips: `sitInto` lays recline, pedals, wheel or stick of a real cabin on `sit-drive` and `sit-ride`, `leanWith` the lean of the vehicle |
 | `food.ts` | `sit-eat`, `sit-tea` (table: `TABLE`), `stand-eat` (two hands), `drink` |
 | `social.ts` | `talk` `.insist` `.direct`, `listen` `.folded`, `wave`, `phone` `.text`, `selfie`, `clap`, `dance` `.ciftetelli`, `halay` (neighbours 62 cm apart) |
 | `work.ts` | `fish` (`ROD`), `sell`, `sweep`, `cook` `.doner`, `carry` `.walk`, `push-cart` `.wait`, `play-saz`, `pray` (open hands), `pray.namaz`, `pet` (for crowds) `.squat` `.kneel` `.bend` (arm led by `animals/touch`) |

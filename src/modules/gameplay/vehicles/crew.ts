@@ -4,6 +4,7 @@ import type { VehicleActor } from './actor.ts';
 import { twoWheeled } from './body.ts';
 import { exitSpot, seatOf, seatPoint } from './seats.ts';
 import { pitchOf, rollOf } from './quat.ts';
+import { Sitter } from './sitter.ts';
 
 /** Seconds a car alarm howls. */
 const ALARM = 14;
@@ -14,7 +15,7 @@ const VICTIM = 6;
 const CRANK = 0.19;
 
 /** `pace` = rate at which somebody on a bicycle pedals now. */
-interface Place { vehicle: VehicleActor; seat: string; pace: number }
+interface Place { vehicle: VehicleActor; seat: string; pace: number; sitter: Sitter | null }
 
 const handleOf = (who: EntityRef): CharacterHandle | undefined => (who as { handle?: CharacterHandle }).handle ?? (who as { character?: CharacterHandle }).character;
 
@@ -48,18 +49,18 @@ export class Crew {
       if (player) this.#breakIn(v, seat.door ?? null);
     }
     v.occupants.set(id, who);
-    this.#inside.set(who, { vehicle: v, seat: id, pace: 1 });
+    const handle = handleOf(who), place: Place = { vehicle: v, seat: id, pace: 1, sitter: handle ? new Sitter(handle, v.posture(id, handle.look?.height ?? 1.76)) : null };
+    this.#inside.set(who, place);
     if (seat.role === 'driver') {
       v.forgetSwitch();
       if (!v.flood?.drowned) v.engineOn = true;
       if (player) this.#steal(v);
     }
-    const handle = handleOf(who);
     if (handle && 'mount' in handle) handle.mount = v.def.kind === 'bike' ? 'motorcycle' : v.def.kind === 'bicycle' ? 'bicycle' : 'car';
     // The clip for the saddle by its name; a figure that knows its mount chooses it by itself.
     if (handle?.playClip && !('mount' in handle) && twoWheeled(v.def) && seat.pose !== 'stand') handle.playClip(v.def.kind === 'bike' ? 'sit-ride.motorcycle' : 'sit-ride.bicycle');
     else handle?.play(this.#pose(v, id));
-    this.#seat(v, id, who);
+    this.#seat(place, handle);
     this.#ctx.events.emit('vehicle:entered', { vehicle: v, who, seat: id });
     return true;
   }
@@ -101,7 +102,7 @@ export class Crew {
   /** Every frame, after everything has moved. */
   update(): void {
     for (const [who, place] of this.#inside) {
-      this.#seat(place.vehicle, place.seat, who);
+      this.#seat(place, handleOf(who));
       if (place.vehicle.def.kind === 'bicycle') this.#pedal(who, place);
     }
   }
@@ -119,11 +120,12 @@ export class Crew {
     return pose === 'stand' ? 'idle' : twoWheeled(v.def) ? 'sit-ride' : pose;
   }
 
-  #seat(v: VehicleActor, id: string, who: EntityRef): void {
-    const handle = handleOf(who);
-    if (!handle) return;
-    seatPoint(v, seatOf(v, id)!, handle.position, !handle.tilt);
+  #seat({ vehicle: v, seat, sitter }: Place, handle: CharacterHandle | undefined): void {
+    if (!handle || !sitter) return;
+    const leans = sitter.awake();
+    seatPoint(v, seatOf(v, seat)!, handle.position, !leans && !handle.tilt, sitter.drop);
     handle.yaw = v.yaw;
+    sitter.lean(v.turn, v.yaw);
     if (handle.tilt) {
       handle.tilt.pitch = pitchOf(v.turn);
       handle.tilt.roll = rollOf(v.turn);
@@ -132,7 +134,8 @@ export class Crew {
 
   /** `spot` = where somebody else than the player stands from now on; whoever hears `vehicle:left` finds them there. */
   #take(who: EntityRef, spot: Vec3 | null = null): void {
-    const { vehicle: v, seat } = this.#inside.get(who)!;
+    const { vehicle: v, seat, sitter } = this.#inside.get(who)!;
+    sitter?.release();
     this.#inside.delete(who);
     v.occupants.delete(seat);
     const handle = handleOf(who);

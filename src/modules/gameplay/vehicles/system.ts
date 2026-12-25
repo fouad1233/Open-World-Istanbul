@@ -97,6 +97,7 @@ export class VehicleSystem implements VehicleService, Yard {
       const v = new VehicleActor(def, instance, data.nodes.map((n) => n.name), this, {
         color: at.color ?? def.colors[seed % Math.max(1, def.colors.length)] ?? '#9aa0a6', seed, ...(at.livery ? { livery: at.livery } : {}), ...(at.tags ? { tags: at.tags } : {}),
       });
+      v.rooms = model.rooms;
       return this.#admit(v, at);
     };
     const jobs = services.tryGet('jobs');
