@@ -1,0 +1,668 @@
+{
+ "id": "maslak",
+ "name": {
+  "tr": "Maslak",
+  "en": "Maslak"
+ },
+ "municipality": "Sarıyer",
+ "side": "europe",
+ "neighbourhoods": [
+  "Sarıyer/Darüşşafaka Mahallesi",
+  "Sarıyer/Maslak Mahallesi",
+  "Sarıyer/Poligon Mahallesi",
+  "Sarıyer/Pınar Mahallesi"
+ ],
+ "center": [
+  41.111,
+  29.02
+ ],
+ "about": {
+  "tr": "Rüzgârı hiç dinmeyen cam kanyon: Büyükdere'de akan farlar, arkada orman, kampüs ve oto sanayi.",
+  "en": "A glass canyon where the wind never drops: headlights streaming along Büyükdere, and behind it forest, campus and the car workshops."
+ },
+ "style": {
+  "facades": {
+   "glass-tower": 3,
+   "office": 4,
+   "industrial": 3,
+   "apartment": 2,
+   "estate": 1
+  },
+  "palette": [
+   "#cfd4d6",
+   "#aab4ba",
+   "#e4e1da",
+   "#8f9aa1",
+   "#d6cfc0"
+  ],
+  "roofs": {
+   "flat": 8,
+   "hipped": 1
+  },
+  "floors": {
+   "min": 3,
+   "max": 12,
+   "typical": 6
+  },
+  "shopfronts": 0.35,
+  "streets": "asphalt",
+  "wear": 0.2,
+  "greenery": 0.45
+ },
+ "life": {
+  "pedestrians": 0.8,
+  "traffic": 1.8,
+  "parkedCars": 1.2,
+  "people": {
+   "office-worker": 4,
+   "businessman": 2,
+   "student": 3,
+   "worker": 2
+  },
+  "vehicles": {
+   "atmaca-sedan": 2,
+   "bavyera-5": 2,
+   "kompakt-suv": 2,
+   "avant-rs": 1,
+   "taxi": 2,
+   "transit-van": 2,
+   "panel-van": 1,
+   "scooter-courier": 2
+  },
+  "animals": {
+   "cats": 8,
+   "dogs": 5,
+   "gulls": 4
+  }
+ },
+ "landmarks": [
+  {
+   "id": "maslak-42",
+   "name": {
+    "tr": "42 Maslak Kuleleri",
+    "en": "42 Maslak Towers"
+   },
+   "kind": "skyscraper",
+   "file": "landmarks/maslak-42",
+   "at": [
+    41.113295,
+    29.020648
+   ],
+   "headingDeg": 0,
+   "height": 168,
+   "radius": 90,
+   "clear": {
+    "osm": [
+     "w1015396097",
+     "w1337733147",
+     "w1015396096"
+    ]
+   },
+   "about": {
+    "tr": "Büyükdere'nin kenarında yan yana iki kule; kat kat beyaz balkon şeritleri uzaktan bile seçilir.",
+    "en": "Two towers side by side on Büyükdere, their white balcony bands visible from far away."
+   }
+  },
+  {
+   "id": "spine-kule",
+   "name": {
+    "tr": "Spine Kule",
+    "en": "Spine Tower"
+   },
+   "kind": "skyscraper",
+   "file": "landmarks/spine-kule",
+   "at": [
+    41.10775,
+    29.015077
+   ],
+   "headingDeg": 0,
+   "height": 202,
+   "radius": 35,
+   "clear": {
+    "osm": [
+     "w521778864"
+    ]
+   },
+   "about": {
+    "tr": "Maslak'ın en uzun binalarından; koyu camın ortasından tepeye çıkan omurgasıyla tanınır.",
+    "en": "One of the tallest in Maslak, known by the spine that runs up the dark glass to the top."
+   }
+  },
+  {
+   "id": "maslak-kasirlari",
+   "name": {
+    "tr": "Maslak Kasırları",
+    "en": "Maslak Pavilions"
+   },
+   "kind": "palace",
+   "file": "landmarks/maslak-kasirlari",
+   "at": [
+    41.11755,
+    29.0256
+   ],
+   "headingDeg": 0,
+   "height": 12.8,
+   "radius": 38,
+   "about": {
+    "tr": "Sultanların av ve dinlenme köşkleri, plazaların hemen yanı başında ağaçların arasında saklanır.",
+    "en": "The sultans' hunting lodges, hidden among trees right next to the office plazas."
+   }
+  },
+  {
+   "id": "itu-kapisi",
+   "name": {
+    "tr": "İTÜ Ayazağa Kapısı",
+    "en": "Technical University Gate"
+   },
+   "kind": "school",
+   "file": "landmarks/itu-kapisi",
+   "at": [
+    41.10655,
+    29.02262
+   ],
+   "headingDeg": 0,
+   "height": 11,
+   "radius": 14,
+   "about": {
+    "tr": "1773'ten gelen mühendislik okulunun Ayazağa kampüsü; içeride gölet, kediler ve sınav telaşı.",
+    "en": "The Ayazağa campus of an engineering school dating from 1773: a pond, cats and exam nerves."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "maslak-42-meydan",
+   "name": {
+    "tr": "42 Maslak Meydanı",
+    "en": "42 Maslak Plaza"
+   },
+   "type": "square",
+   "at": [
+    41.1128,
+    29.02135
+   ]
+  },
+  {
+   "id": "itu-goleti",
+   "name": {
+    "tr": "İTÜ Göleti",
+    "en": "University Pond"
+   },
+   "type": "park",
+   "at": [
+    41.104,
+    29.0296
+   ]
+  },
+  {
+   "id": "kasir-korusu",
+   "name": {
+    "tr": "Kasır Korusu",
+    "en": "Pavilion Grove"
+   },
+   "type": "park",
+   "at": [
+    41.1172,
+    29.0257
+   ]
+  },
+  {
+   "id": "fatih-ormani",
+   "name": {
+    "tr": "Fatih Ormanı",
+    "en": "Fatih Forest"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.118,
+    29.0075
+   ]
+  },
+  {
+   "id": "maslak-galeri",
+   "name": {
+    "tr": "Maslak Oto Galerisi",
+    "en": "Maslak Car Showroom"
+   },
+   "type": "dealer",
+   "at": [
+    41.115,
+    29.0239
+   ]
+  },
+  {
+   "id": "sanayi-tamirci",
+   "name": {
+    "tr": "Sanayi Ustası",
+    "en": "Workshop Master"
+   },
+   "type": "shop",
+   "at": [
+    41.1142,
+    29.02
+   ],
+   "shop": "repair-garage",
+   "headingDeg": 90
+  },
+  {
+   "id": "maslak-kahve",
+   "name": {
+    "tr": "Rüzgârlı Köşe Kahvesi",
+    "en": "Windy Corner Coffee"
+   },
+   "type": "cafe",
+   "at": [
+    41.11268,
+    29.02125
+   ],
+   "shop": "coffee-house",
+   "headingDeg": 135
+  },
+  {
+   "id": "kampus-buffe",
+   "name": {
+    "tr": "Kampüs Büfesi",
+    "en": "Campus Snack Bar"
+   },
+   "type": "food",
+   "at": [
+    41.10625,
+    29.0224
+   ],
+   "shop": "snack-bar",
+   "headingDeg": 90
+  },
+  {
+   "id": "maslak-petrol",
+   "name": {
+    "tr": "Büyükdere Benzinliği",
+    "en": "Büyükdere Petrol Station"
+   },
+   "type": "shop",
+   "at": [
+    41.116,
+    29.0233
+   ],
+   "shop": "petrol-station",
+   "headingDeg": 90
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-plaza",
+   "at": [
+    41.11285,
+    29.02138
+   ],
+   "headingDeg": 135,
+   "row": {
+    "count": 3,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.11275,
+    29.0213
+   ],
+   "headingDeg": 135
+  },
+  {
+   "prop": "flag-pole",
+   "at": [
+    41.11265,
+    29.0215
+   ],
+   "headingDeg": 135,
+   "row": {
+    "count": 6,
+    "spacing": 2.5
+   }
+  },
+  {
+   "prop": "bollard-steel",
+   "at": [
+    41.11295,
+    29.0215
+   ],
+   "headingDeg": 135,
+   "row": {
+    "count": 8,
+    "spacing": 2
+   }
+  },
+  {
+   "prop": "billboard-mast",
+   "at": [
+    41.1113,
+    29.0201
+   ],
+   "headingDeg": 135
+  },
+  {
+   "prop": "cafe-set-umbrella",
+   "at": [
+    41.1127,
+    29.02128
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "bus-stop",
+   "at": [
+    41.11255,
+    29.02165
+   ],
+   "headingDeg": 135
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.1063,
+    29.02248
+   ],
+   "headingDeg": 270,
+   "row": {
+    "count": 3,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "flower-bed",
+   "at": [
+    41.1129,
+    29.02128
+   ],
+   "headingDeg": 135,
+   "row": {
+    "count": 2,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "flag-pole-giant",
+   "at": [
+    41.1152,
+    29.0238
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "bench-painted",
+   "at": [
+    41.11715,
+    29.0256
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 2,
+    "spacing": 5
+   }
+  }
+ ],
+ "people": [
+  {
+   "archetype": "office-worker",
+   "activity": "phone",
+   "at": [
+    41.11282,
+    29.0214
+   ],
+   "headingDeg": 135,
+   "chance": 0.8,
+   "hours": [
+    8,
+    20
+   ]
+  },
+  {
+   "archetype": "businessman",
+   "activity": "talk",
+   "at": [
+    41.11278,
+    29.02137
+   ],
+   "headingDeg": 45,
+   "chance": 0.8,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "office-worker",
+   "activity": "talk",
+   "at": [
+    41.1128,
+    29.0213
+   ],
+   "headingDeg": 225,
+   "chance": 0.8,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "sit",
+   "at": [
+    41.1063,
+    29.0225
+   ],
+   "headingDeg": 270,
+   "chance": 0.8,
+   "hours": [
+    9,
+    20
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "listen",
+   "at": [
+    41.10636,
+    29.02246
+   ],
+   "headingDeg": 90,
+   "chance": 0.8,
+   "hours": [
+    9,
+    20
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "selfie",
+   "at": [
+    41.1066,
+    29.02268
+   ],
+   "headingDeg": 270,
+   "chance": 0.8,
+   "hours": [
+    10,
+    18
+   ]
+  },
+  {
+   "archetype": "worker",
+   "activity": "lean",
+   "at": [
+    41.11428,
+    29.01978
+   ],
+   "headingDeg": 90,
+   "chance": 0.8,
+   "hours": [
+    8,
+    19
+   ]
+  },
+  {
+   "archetype": "tea-seller",
+   "activity": "sell",
+   "at": [
+    41.1129,
+    29.02125
+   ],
+   "headingDeg": 135,
+   "chance": 0.8,
+   "hours": [
+    8,
+    18
+   ]
+  },
+  {
+   "archetype": "businessman",
+   "activity": "idle",
+   "at": [
+    41.115,
+    29.02395
+   ],
+   "headingDeg": 270,
+   "chance": 0.8,
+   "hours": [
+    10,
+    19
+   ]
+  },
+  {
+   "archetype": "gardener",
+   "activity": "sweep",
+   "at": [
+    41.11725,
+    29.02555
+   ],
+   "headingDeg": 0,
+   "chance": 0.8,
+   "hours": [
+    8,
+    17
+   ]
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "cavallo-296",
+   "at": [
+    41.11505,
+    29.024
+   ],
+   "headingDeg": 60,
+   "chance": 0.9
+  },
+  {
+   "vehicle": "karera-9",
+   "at": [
+    41.11496,
+    29.02398
+   ],
+   "headingDeg": 60,
+   "chance": 0.9
+  },
+  {
+   "vehicle": "toro-v12",
+   "at": [
+    41.11487,
+    29.02396
+   ],
+   "headingDeg": 60,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "tow-truck",
+   "at": [
+    41.11432,
+    29.01975
+   ],
+   "headingDeg": 180,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.11255,
+    29.02175
+   ],
+   "headingDeg": 45,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "merkur-s",
+   "at": [
+    41.11262,
+    29.02182
+   ],
+   "headingDeg": 45,
+   "chance": 0.6
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.11262,
+    29.02152
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Rüzgâr ne alırsa bayrak direklerinin dibine bırakır.",
+    "en": "Whatever the wind takes, it leaves at the foot of the flagpoles."
+   }
+  },
+  {
+   "at": [
+    41.10662,
+    29.02252
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Kapıdan girmeden sütunun arkasına bak, final haftasında herkes önüne bakar.",
+    "en": "Look behind the pillar before going in; in finals week everybody looks straight ahead."
+   }
+  },
+  {
+   "at": [
+    41.11748,
+    29.02575
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Plazaların gürültüsü biter, köşkün gölgesi başlar.",
+    "en": "Where the noise of the plazas ends and the shade of the pavilion begins."
+   }
+  }
+ ],
+ "buildings": {
+  "w397790724": {
+   "floors": 4,
+   "facade": "mall",
+   "roof": "flat"
+  },
+  "w1107133601": {
+   "floors": 3,
+   "facade": "mall",
+   "roof": "flat"
+  },
+  "w423624178": {
+   "floors": 24,
+   "facade": "glass-tower",
+   "roof": "flat"
+  },
+  "w1545964766": {
+   "floors": 30,
+   "facade": "glass-tower",
+   "roof": "flat"
+  },
+  "w1545964767": {
+   "floors": 30,
+   "facade": "glass-tower",
+   "roof": "flat"
+  }
+ }
+}
