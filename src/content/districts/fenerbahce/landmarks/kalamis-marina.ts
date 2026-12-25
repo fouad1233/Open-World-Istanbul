@@ -10,9 +10,9 @@ const HULL: ReadonlyArray<readonly [number, number]> = [[0, -5], [1.1, -2.4], [1
 
 /** A moored sailing boat of 9 m, bow to −Z, sails furled: cheap, there are over a hundred. */
 function boat(b: ModelBuilderApi, hull: string): void {
-  if (b.lod === 2) return void b.mat('paint', hull).box(2.6, 1, 8);
-  b.mat('paint', hull).extrude(HULL.map(([x, z]) => [x, z] as [number, number]), 1.1, {});
-  b.mat('paint', '#f4f2ec').box(1.8, 0.55, 3.4, { y: 1.1, z: 0.3 });
+  if (b.lod === 2) return void b.mat('plastic', hull).box(2.6, 1, 8);
+  b.mat('plastic', hull).extrude(HULL.map(([x, z]) => [x, z] as [number, number]), 1.1, {});
+  b.mat('plastic', '#f4f2ec').box(1.8, 0.55, 3.4, { y: 1.1, z: 0.3 });
   b.mat('metal-painted', '#d7dade').cylinder(0.08, 11.5, { y: 1.1, z: -0.9, segments: 5 });
   b.mat('fabric', '#1f3a6e').box(0.28, 0.3, 3.8, { y: 2.5, z: 1.05 });
   if (b.detail) b.mat('window').box(1.84, 0.18, 2, { y: 1.35, z: 0.3 });
@@ -34,6 +34,6 @@ export default {
     }
     fleets.forEach((fleet, i) => b.instances(b.lod === 2 ? fleet.filter((_, n) => n % 2 === 0) : fleet, (one) => boat(one, ['#f4f2ec', '#1b2a4a', '#e8e4da'][i]!)));
     // on the horizon only a few masts
-    if (b.lod === 2) for (const at of fleets[0]!.filter((_, n) => n % 6 === 0)) b.mat('paint', '#dfe3e6').box(0.25, 12.5 * at.s, 0.25, { x: at.x, z: at.z });
+    if (b.lod === 2) for (const at of fleets[0]!.filter((_, n) => n % 6 === 0)) b.mat('plastic', '#dfe3e6').box(0.25, 12.5 * at.s, 0.25, { x: at.x, z: at.z });
   },
 } satisfies LandmarkBuilder;
