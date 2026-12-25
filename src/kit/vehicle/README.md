@@ -10,7 +10,7 @@ flowchart LR
   S --> P["body.ts Panels<br/>where doors, lids and panes are"]
   R["region.ts<br/>cut, clip"] --> K["surface.ts<br/>skin, bead, seam, holeEdge"]
   P & K --> D["doors.ts, cabin.ts"]
-  P & BB --> H["Host: lamps, face,<br/>details, race, service"]
+  P & BB --> H["Host: lamps, face,<br/>details, race, livery, service"]
   D & H --> C["car.ts<br/>car(b, spec)"]
   BB --> U["bus.ts, lorry.ts + loads.ts"]
   F["forms.ts<br/>pod, cushion, slab"] --> T["bikes.ts, two-wheelers.ts, machines.ts"]
@@ -77,6 +77,11 @@ The material of strips, stripes, rails, spoilers and text can carry its tint: `'
 | `taxiSign(b, 'DOLMUŞ')` · `sirenBar(b)` · `beacon(b)` · `roofBox(b)` · `roofRack(b, 1.1, 1.5)` · `ladder(b, 2.4)` · `bars(b, 1.1, [-0.4, 0.4])` | service parts |
 | `rearWing(b, p, 1.95, 1.7, { strut: 'swan' })` · `splitter(b, p)` · `diffuser(b, p, 1.2)` · `louvres(b, p)` | racing |
 | `stripes(b, p, [[0.06, 0.2]], 'metal-painted#1f3f8c')` · `doorNumber(b, p, '34', -0.2, 0.66, side)` | in `decor`; stripes run over bonnet, roof and boot |
+| `patch(b, p, [[z, y], ...], 'metal-painted#1d3f8f')` · `label(b, p, [z, y], 'LODOS', 0.06, 'white', side)` · `doorNumber(b, p, '34', z, y, side, { r: 0.2 })` | in `decor`: painted areas cut at doors and arches, names and start numbers above them |
+| `lidNumber(b, p, 'roof', 0.4, '34', 0.2)` · `banner(b, p, 'LODOS', '#1d3f8f', 'white')` · `divePlanes(b, p, [[a0, y0, a1, y1, reach]])` | number on bonnet or roof, band on the windscreen, small wings on the bumper |
+| `glassText(b, p, 'backlight', 'GECE KUŞU', 0.76, 0.06, 'white')` · `sunStrip(b, p, 0.8, material)` · `curtain(b, p, p.panes().doors[1], '#5b2a8c')` | on and behind the glass |
+| `standingBumper(b, p, 'nose', 0.445, 1.1, { material: 'plastic#1d1e20', insert: 'chrome' })` · `mirror: 'square'` | cars of the seventies and eighties |
+| `def.build = (b, o) => slantedDoors(b, axis, shift, () => build(b, o))` | scissor and butterfly doors |
 | `rollCage(b, p)` · `halo(b)` | racing |
 | `spec.scoops: [{ outline: [[0.6, 0.4], [0.7, 0.7], [0.95, 0.72], [0.9, 0.42]], depth: 0.1 }]` | intakes in the flank, outline in `[z, y]`; keep them off the doors |
 
@@ -132,15 +137,17 @@ The material of strips, stripes, rails, spoilers and text can carry its tint: `'
 | --- | --- |
 | `curve.ts`, `region.ts` | smooth lines with corners; 2D cutting |
 | `plan.ts`, `shell.ts`, `shape.ts` | outline seen from above; wall, glass and lid surfaces; the four of them as one body |
-| `surface.ts` | everything that lies on a surface: panels, beads, edges, seams, frames |
+| `surface.ts` | everything that lies on a surface: panels, beads, edges, gaps and seams, frames |
 | `styles.ts` | body types |
 | `body.ts`, `doors.ts`, `cabin.ts`, `car.ts` | panel division, moving parts, interior, the whole car |
 | `box.ts`, `bus.ts`, `lorry.ts`, `loads.ts` | one-box bodies and what is built from them |
-| `lamps.ts`, `face.ts`, `details.ts`, `race.ts`, `service.ts`, `lettering.ts`, `wheels.ts`, `forms.ts` | parts |
+| `lamps.ts`, `face.ts`, `details.ts`, `race.ts`, `livery.ts`, `glass-decor.ts`, `service.ts`, `lettering.ts`, `wheels.ts`, `forms.ts` | parts |
+| `hinge.ts` | doors on a slanted axis |
 | `bikes.ts`, `two-wheelers.ts`, `machines.ts` | parts and types on two wheels; tractors, tracks |
 | `define.ts`, `check.ts` | data and its inspection |
 
 ## Debugging
 
 `npm run -s shot -- model dev/samples/vehicle.ts` draws the catalogue; its named exports (`bodies`, `cars`, `bikes`, `lorries`, `machines`, `parts`) draw one group.
+Panel gaps (`gapEdge`, `rolledEdge`, `seam`) are a darker shade of the paint, flat and 3 mm deep: a black or deep gap is thinner than a pixel from ten metres on and breaks up into dots.
 A dark hole in a panel: an outline crosses itself or two openings touch. A lamp on the wrong side of the corner: `a` runs around the corner, not along x. A part that shimmers: it lies less than 2 mm off the skin.

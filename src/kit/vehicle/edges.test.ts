@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { buildModel } from '../model/index.ts';
-import { signedArea } from '../model/geometry2d.ts';
 import * as kit from './index.ts';
 import { PlanCurve } from './plan.ts';
 import { GAP, HALF_GAP } from './surface.ts';
@@ -53,11 +52,13 @@ describe('panel gaps', () => {
 
 describe('side windows', () => {
   it('have no splinter of glass behind the last door', () => {
+    let kept = 0;
     for (let end = 0.9; end < 1.6; end += 0.02) {
       const { quarter } = panels(kit.saloonShape(size), { glassEnd: [end, end - 0.4] }).panes();
       if (!quarter) continue;
-      const ys = quarter.map((q) => q[1]);
-      expect(Math.abs(signedArea(quarter)) / (Math.max(...ys) - Math.min(...ys))).toBeGreaterThan(0.075);
+      expect(width(quarter)).toBeGreaterThan(0.08);
+      kept++;
     }
+    expect(kept).toBeGreaterThan(5);
   });
 });

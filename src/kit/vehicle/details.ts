@@ -122,7 +122,7 @@ export function aerial(b: ModelBuilderApi, p: Panels, z: number, style: 'fin' | 
     if (style === 'fin') {
       c.mat('paint');
       slab(c, [[-0.075, 0], [0.06, 0], [0.062, 0.05], [0.045, 0.054], [-0.02, 0.022]], 0.03, 0.006);
-    } else c.mat('black').cylinder(0.014, 0.02, { segments: 8 }).tube([[0, 0.01, 0], [0, 0.2, 0.16], [0, 0.34, 0.31]], 0.0035, { segments: 4 });
+    } else c.mat('black').cylinder(0.014, 0.02, { segments: 8 }).tube([[0, 0.01, 0], [0, 0.2, 0.16], [0, 0.34, 0.31]], 0.005, { segments: 4 });
   });
 }
 

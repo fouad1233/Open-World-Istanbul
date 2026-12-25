@@ -4,8 +4,7 @@ import { clamp, densify, lerp, rounded, thin } from './curve.ts';
 import { clipHalf, clipLine, clipRect, cutRegion, type Region } from './region.ts';
 import type { CarBody, WheelSize } from './shape.ts';
 import type { BodyWall } from './shell.ts';
-import { signedArea } from '../model/geometry2d.ts';
-import { bead, GAP, gapEdge, gridStep, HALF_GAP, seam, skin, type Surface } from './surface.ts';
+import { bead, GAP, gapEdge, gridStep, GROOVE, HALF_GAP, seam, skin, type Surface } from './surface.ts';
 
 export type RearKind = 'boot' | 'hatch' | 'engine' | 'bed' | 'fixed';
 
@@ -255,8 +254,8 @@ export class Panels {
       doors.push(clipLine(rest, low, high, last ? 0.045 : 0.034));
       rest = clipLine(rest, high, low, last ? 0.03 : 0.034);
     }
-    // Measured by its mean width: a leaning door edge leaves a long thin splinter of glass in the pillar.
-    const wide = rest.length > 2 && Math.abs(signedArea(rest)) > 0.075 * (Math.max(...rest.map((q) => q[1])) - Math.min(...rest.map((q) => q[1])));
+    // Measured where it is widest: a leaning splinter of glass in the pillar looks wide as a whole.
+    const wide = widest(rest) > 0.08;
     return { doors, quarter: wide ? rest : null };
   }
 
@@ -335,6 +334,15 @@ export class Panels {
     const g = this.car.glass, G = g.plan.length, u = g.plan.corner[1] + 0.01;
     return densify([[G, 0], [G, g.vEdge * 0.985], [u, g.vEdge * 0.985], [u, 0]], 0.12);
   }
+}
+
+/** Longest horizontal line inside a pane. */
+function widest(pane: readonly Vec2[]): number {
+  const vs = pane.map((q) => q[1]), low = Math.min(...vs), high = Math.max(...vs);
+  return Math.max(0, ...[0.05, 0.3, 0.6, 0.9].map((t) => {
+    const us = clipRect(pane, -99, 99, lerp(low, high, t), lerp(low, high, t) + 0.002).map((q) => q[0]);
+    return us.length ? Math.max(...us) - Math.min(...us) : 0;
+  }));
 }
 
 /** The start of a line that runs away from the middle, up to a given x: the end does not depend on the grid. */
@@ -510,8 +518,8 @@ function centrePillars(b: ModelBuilderApi, p: Panels): void {
   for (const z of plan.doors.slice(1, -1)) {
     const u = car.wall.side(z, 9)[0], g = car.glass.uFoot(z), low = car.wall.side(z, p.doorSill(z))[1];
     // Bottom of the gap between the two doors.
-    const line = (s: Surface, path: readonly Vec2[]): void => bead(b, s, densify(path, 0.12, false), [[-0.014, -0.05], [0, -0.005], [0.014, -0.05]], { closed: false });
-    b.mat('paint', '#7d7d7d').ao(0.5);
+    const line = (s: Surface, path: readonly Vec2[]): void => bead(b, s, densify(path, 0.12, false), [[-0.012, -0.05], [-0.005, -0.0025], [0.005, -0.0025]], { closed: false });
+    b.mat('paint', GROOVE).ao(0.85);
     line(car.wall, p.doorEdge(plan.doors.indexOf(z)));
     if (!plan.open) line(car.glass, [[g, 0], [g, car.glass.vEdge * 0.985]]);
     for (const inside of [false, true]) {

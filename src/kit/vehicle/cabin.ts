@@ -124,7 +124,7 @@ function lining(b: ModelBuilderApi, p: Panels, color: string): void {
       // Panels behind the last door and boxes over the rear wheels.
       const { wall } = car, last = p.plan.doors[p.plan.doors.length - 1] ?? 0, u0 = wall.side(last + 0.03, 0.8)[0], u1 = Math.min(p.sideU[1], wall.plan.side[1]);
       skin(c, wall, [[u0, wall.vEdge * 0.18], [u1, wall.vEdge * 0.18], [u1, wall.vBelt], [u0, wall.vBelt]], { offset: -0.055, inside: true, step: 0.4 });
-      const { z, r, R, inner } = carWells(car)[1], wide = car.shape.width / 2 - 0.05 - inner;
+      const { z, r, R, inner } = carWells(car)[1], wide = Math.min(car.shape.width / 2, ...[-1, 1].map((k) => car.sideAt(z + k * (R + 0.03), r + R))) - 0.05 - inner;
       c.box(wide, R + r - 0.36, R * 2 + 0.06, { x: inner - 0.01 + wide / 2, y: 0.38, z, skip: 'rb' });
     }
     const quarter = p.panes().quarter;
