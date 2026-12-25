@@ -1,0 +1,998 @@
+{
+ "id": "uskudar",
+ "name": {
+  "tr": "Üsküdar",
+  "en": "Üsküdar"
+ },
+ "municipality": "Üsküdar",
+ "side": "asia",
+ "neighbourhoods": [
+  "Üsküdar/Ahmediye Mahallesi",
+  "Üsküdar/Aziz Mahmut Hüdayi Mahallesi",
+  "Üsküdar/Mimar Sinan Mahallesi",
+  "Üsküdar/Selami Ali Mahallesi"
+ ],
+ "center": [
+  41.0238,
+  29.015
+ ],
+ "about": {
+  "tr": "Vapurdan inenle namaza giden aynı meydanda buluşur. Çay, merdivende Kız Kulesi'ne karşı içilir.",
+  "en": "Ferry crowds and the faithful share one square, and tea is drunk on the steps facing the Maiden's Tower."
+ },
+ "style": {
+  "facades": {
+   "apartment": 6,
+   "rowhouse": 2,
+   "timber": 1.2,
+   "ottoman": 0.5
+  },
+  "palette": [
+   "#e8ddc4",
+   "#d8b27a",
+   "#c98f7a",
+   "#b9c2b0",
+   "#e6e2da",
+   "#a97c5b"
+  ],
+  "roofs": {
+   "hipped": 5,
+   "flat": 3
+  },
+  "floors": {
+   "min": 2,
+   "max": 6,
+   "typical": 4
+  },
+  "shopfronts": 0.75,
+  "streets": "mixed",
+  "wear": 0.5,
+  "greenery": 0.3
+ },
+ "life": {
+  "pedestrians": 1.7,
+  "traffic": 0.9,
+  "parkedCars": 0.7,
+  "people": {
+   "local-woman": 4,
+   "local-man": 4,
+   "elder-man": 2,
+   "elder-woman": 2,
+   "student": 2,
+   "office-worker": 2
+  },
+  "vehicles": {
+   "taxi": 2,
+   "dolmus": 2,
+   "city-bus": 1
+  },
+  "animals": {
+   "cats": 18,
+   "dogs": 4,
+   "gulls": 20,
+   "pigeons": 30
+  }
+ },
+ "landmarks": [
+  {
+   "id": "mihrimah-sultan",
+   "name": {
+    "tr": "Mihrimah Sultan Camii",
+    "en": "Mihrimah Sultan Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/mihrimah-sultan",
+   "at": [
+    41.026816,
+    29.015964
+   ],
+   "headingDeg": 319.5,
+   "height": 41,
+   "radius": 39,
+   "about": {
+    "tr": "Mimar Sinan'ın Kanuni'nin kızı Mihrimah Sultan için yaptığı ilk büyük camisi. İskeleden inen herkes önce onun geniş saçağını görür.",
+    "en": "Sinan's first great mosque for Suleiman's daughter Mihrimah. Its broad eaves are the first thing you see off the ferry."
+   },
+   "clear": {
+    "osm": [
+     "w333931123"
+    ]
+   },
+   "y": 3.5,
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.026741,
+       29.016049
+      ],
+      "radius": 22
+     },
+     "y": 3.5,
+     "blend": 7
+    }
+   ]
+  },
+  {
+   "id": "ahmed-cesmesi",
+   "name": {
+    "tr": "III. Ahmed Çeşmesi",
+    "en": "Fountain of Ahmed III"
+   },
+   "kind": "fountain",
+   "file": "landmarks/ahmed-cesmesi",
+   "at": [
+    41.026819,
+    29.01535
+   ],
+   "headingDeg": 307,
+   "height": 10.2,
+   "radius": 8.5,
+   "about": {
+    "tr": "1728'de, Lale Devri'nde yapıldı. Üsküdarlıların buluşma yeri hâlâ: \"Çeşmenin orada bekliyorum.\"",
+    "en": "Built in 1728, in the Tulip Era. Still where people meet: \"I'm waiting by the fountain.\""
+   },
+   "clear": {
+    "osm": [
+     "w103818545"
+    ]
+   }
+  },
+  {
+   "id": "yeni-valide",
+   "name": {
+    "tr": "Yeni Valide Camii",
+    "en": "New Valide Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/yeni-valide",
+   "at": [
+    41.024781,
+    29.015039
+   ],
+   "headingDeg": 315.5,
+   "height": 37,
+   "radius": 37,
+   "about": {
+    "tr": "III. Ahmed annesi Gülnuş Valide Sultan için yaptırdı. Sultanın türbesinin kubbesi demir kafestir; mezarına yağmur yağsın istemiş.",
+    "en": "Ahmed III built it for his mother. Her tomb's dome is an open iron cage: she wanted rain on her grave."
+   },
+   "clear": {
+    "osm": [
+     "r7321116"
+    ]
+   },
+   "y": 7,
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.024781,
+       29.015039
+      ],
+      "radius": 30
+     },
+     "y": 7,
+     "blend": 6
+    }
+   ]
+  },
+  {
+   "id": "semsi-pasa",
+   "name": {
+    "tr": "Şemsi Paşa Camii",
+    "en": "Şemsi Pasha Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/semsi-pasa",
+   "at": [
+    41.025957,
+    29.011371
+   ],
+   "headingDeg": 0,
+   "height": 24.4,
+   "radius": 36,
+   "about": {
+    "tr": "Mimar Sinan'ın denizin dibine oturttuğu küçücük cami. Derler ki rüzgârdan üstüne kuş konmaz.",
+    "en": "Sinan's tiny mosque at the water's edge. They say the wind lets no bird perch on it."
+   },
+   "clear": {
+    "osm": [
+     "w237833983",
+     "w307340130"
+    ]
+   },
+   "y": 1.5
+  },
+  {
+   "id": "rum-mehmed-pasa",
+   "name": {
+    "tr": "Rum Mehmed Paşa Camii",
+    "en": "Rum Mehmed Pasha Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/rum-mehmed-pasa",
+   "at": [
+    41.024628,
+    29.01087
+   ],
+   "headingDeg": 322,
+   "height": 31.7,
+   "radius": 21,
+   "about": {
+    "tr": "Fetihten sonra Üsküdar'da yapılan ilk camilerden. Tuğla işçiliği Bizans ustalarını hatırlatır.",
+    "en": "One of the first mosques in Üsküdar after the conquest. Its brickwork recalls Byzantine masons."
+   },
+   "clear": {
+    "osm": [
+     "w333931792"
+    ]
+   },
+   "y": 13,
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.024628,
+       29.01087
+      ],
+      "radius": 19
+     },
+     "y": 13,
+     "blend": 6
+    }
+   ]
+  },
+  {
+   "id": "uskudar-marmaray-girisi",
+   "name": {
+    "tr": "Üsküdar Marmaray Girişi",
+    "en": "Üsküdar Marmaray Entrance"
+   },
+   "kind": "station",
+   "file": "landmarks/marmaray-girisi",
+   "at": [
+    41.026252,
+    29.015518
+   ],
+   "headingDeg": 320,
+   "height": 5,
+   "radius": 8,
+   "about": {
+    "tr": "Boğaz'ın altından geçen tren buradan inilir. Avrupa yakası dört dakika.",
+    "en": "Down here for the train under the Bosphorus. Europe in four minutes."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "uskudar-meydani",
+   "name": {
+    "tr": "Üsküdar Meydanı",
+    "en": "Üsküdar Square"
+   },
+   "type": "square",
+   "at": [
+    41.026614,
+    29.015616
+   ]
+  },
+  {
+   "id": "uskudar-iskelesi",
+   "name": {
+    "tr": "Üsküdar İskelesi",
+    "en": "Üsküdar Pier"
+   },
+   "type": "pier",
+   "at": [
+    41.027273,
+    29.014998
+   ]
+  },
+  {
+   "id": "uskudar-marmaray",
+   "name": {
+    "tr": "Üsküdar Marmaray",
+    "en": "Üsküdar Marmaray"
+   },
+   "type": "station",
+   "at": [
+    41.026214,
+    29.015518
+   ]
+  },
+  {
+   "id": "semsi-pasa-sahili",
+   "name": {
+    "tr": "Şemsi Paşa Sahili",
+    "en": "Şemsi Pasha Shore"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.026052,
+    29.011676
+   ]
+  },
+  {
+   "id": "uskudar-balikcisi",
+   "name": {
+    "tr": "Kısmet Balıkçılık",
+    "en": "Kısmet Fish"
+   },
+   "type": "shop",
+   "at": [
+    41.026518,
+    29.016135
+   ],
+   "shop": "fishmonger",
+   "headingDeg": 250
+  },
+  {
+   "id": "uskudar-simit-firini",
+   "name": {
+    "tr": "Sahil Simit Fırını",
+    "en": "Shore Simit Bakery"
+   },
+   "type": "food",
+   "at": [
+    41.026443,
+    29.015953
+   ],
+   "shop": "bakery",
+   "headingDeg": 330
+  },
+  {
+   "id": "cinaralti-cayevi",
+   "name": {
+    "tr": "Çınaraltı Çay Evi",
+    "en": "Under the Plane Tea House"
+   },
+   "type": "cafe",
+   "at": [
+    41.02705,
+    29.014858
+   ],
+   "shop": "tea-garden",
+   "headingDeg": 320
+  },
+  {
+   "id": "meydan-lokumcusu",
+   "name": {
+    "tr": "Hacı Nine Lokum",
+    "en": "Granny's Lokum"
+   },
+   "type": "shop",
+   "at": [
+    41.026358,
+    29.016009
+   ],
+   "shop": "lokum-shop",
+   "headingDeg": 300
+  },
+  {
+   "id": "uskudar-borekcisi",
+   "name": {
+    "tr": "İskele Börekçisi",
+    "en": "Pier Börek"
+   },
+   "type": "food",
+   "at": [
+    41.026316,
+    29.015897
+   ],
+   "shop": "borek-shop",
+   "headingDeg": 290
+  },
+  {
+   "id": "hudayi-turbesi",
+   "name": {
+    "tr": "Aziz Mahmud Hüdayi Türbesi",
+    "en": "Tomb of Aziz Mahmud Hüdayi"
+   },
+   "type": "monument",
+   "at": [
+    41.02237,
+    29.01418
+   ]
+  }
+ ],
+ "props": [
+  {
+   "prop": "low-stool",
+   "at": [
+    41.026068,
+    29.011497
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 2,
+    "spacing": 0.9
+   }
+  },
+  {
+   "prop": "tea-tray",
+   "at": [
+    41.026075,
+    29.011509
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "low-stool",
+   "at": [
+    41.026068,
+    29.011576
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 2,
+    "spacing": 0.9
+   }
+  },
+  {
+   "prop": "tea-tray",
+   "at": [
+    41.026075,
+    29.011588
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "low-stool",
+   "at": [
+    41.026068,
+    29.011656
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 2,
+    "spacing": 0.9
+   }
+  },
+  {
+   "prop": "tea-tray",
+   "at": [
+    41.026075,
+    29.011668
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "low-stool",
+   "at": [
+    41.026068,
+    29.011735
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 2,
+    "spacing": 0.9
+   }
+  },
+  {
+   "prop": "tea-tray",
+   "at": [
+    41.026075,
+    29.011747
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.026063,
+    29.01114
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 4,
+    "spacing": 3.2
+   }
+  },
+  {
+   "prop": "tea-table",
+   "at": [
+    41.027018,
+    29.014746
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "low-stool",
+   "at": [
+    41.027018,
+    29.014732
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "low-stool",
+   "at": [
+    41.027018,
+    29.01476
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "tea-table",
+   "at": [
+    41.026986,
+    29.014858
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "low-stool",
+   "at": [
+    41.026986,
+    29.014844
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "low-stool",
+   "at": [
+    41.026986,
+    29.014872
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "tea-table",
+   "at": [
+    41.027007,
+    29.01497
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "low-stool",
+   "at": [
+    41.027007,
+    29.014956
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "low-stool",
+   "at": [
+    41.027007,
+    29.014984
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "tea-table",
+   "at": [
+    41.026933,
+    29.014802
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "low-stool",
+   "at": [
+    41.026933,
+    29.014788
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "low-stool",
+   "at": [
+    41.026933,
+    29.014816
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.026869,
+    29.015481
+   ],
+   "headingDeg": 230,
+   "row": {
+    "count": 3,
+    "spacing": 2.6
+   }
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.026529,
+    29.015588
+   ],
+   "headingDeg": 300,
+   "row": {
+    "count": 3,
+    "spacing": 2.6
+   }
+  },
+  {
+   "prop": "tea-stove",
+   "at": [
+    41.02695,
+    29.014928
+   ],
+   "headingDeg": 320
+  },
+  {
+   "prop": "sign-stop",
+   "at": [
+    41.02621,
+    29.015756
+   ],
+   "headingDeg": 320
+  },
+  {
+   "prop": "simit-counter",
+   "at": [
+    41.026688,
+    29.01556
+   ],
+   "headingDeg": 250
+  },
+  {
+   "prop": "seller-stool",
+   "at": [
+    41.026682,
+    29.015577
+   ],
+   "headingDeg": 250
+  }
+ ],
+ "people": [
+  {
+   "archetype": "local-man",
+   "activity": "sit-tea",
+   "at": [
+    41.026068,
+    29.011497
+   ],
+   "headingDeg": 0
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "sit-tea",
+   "at": [
+    41.026068,
+    29.011509
+   ],
+   "headingDeg": 10
+  },
+  {
+   "archetype": "student",
+   "activity": "sit-tea",
+   "at": [
+    41.026068,
+    29.011576
+   ],
+   "headingDeg": 350
+  },
+  {
+   "archetype": "student",
+   "activity": "talk",
+   "at": [
+    41.026066,
+    29.01159
+   ],
+   "headingDeg": 300
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit",
+   "at": [
+    41.026063,
+    29.01118
+   ],
+   "headingDeg": 0
+  },
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    41.026087,
+    29.01124
+   ],
+   "headingDeg": 0,
+   "hours": [
+    5,
+    20
+   ]
+  },
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    41.026086,
+    29.011309
+   ],
+   "headingDeg": 0,
+   "hours": [
+    5,
+    20
+   ]
+  },
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    41.02609,
+    29.011695
+   ],
+   "headingDeg": 10,
+   "hours": [
+    16,
+    23
+   ],
+   "chance": 0.7
+  },
+  {
+   "archetype": "tea-seller",
+   "activity": "sell",
+   "at": [
+    41.026057,
+    29.011626
+   ],
+   "headingDeg": 350
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.026052,
+    29.011755
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.026684,
+    29.015554
+   ],
+   "headingDeg": 250
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "pray",
+   "at": [
+    41.026805,
+    29.015714
+   ],
+   "headingDeg": 140,
+   "hours": [
+    5,
+    21
+   ]
+  },
+  {
+   "archetype": "elder-woman",
+   "activity": "sit",
+   "at": [
+    41.026867,
+    29.015481
+   ],
+   "headingDeg": 230
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "talk",
+   "at": [
+    41.026763,
+    29.015419
+   ],
+   "headingDeg": 90
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "talk",
+   "at": [
+    41.026763,
+    29.015439
+   ],
+   "headingDeg": 270
+  },
+  {
+   "archetype": "office-worker",
+   "activity": "phone",
+   "at": [
+    41.026295,
+    29.015546
+   ],
+   "headingDeg": 320,
+   "hours": [
+    7,
+    20
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "listen",
+   "at": [
+    41.026526,
+    29.015588
+   ],
+   "headingDeg": 300
+  },
+  {
+   "archetype": "child",
+   "activity": "idle",
+   "at": [
+    41.026614,
+    29.015504
+   ],
+   "headingDeg": 40,
+   "hours": [
+    10,
+    19
+   ]
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit-tea",
+   "at": [
+    41.026986,
+    29.014844
+   ],
+   "headingDeg": 90
+  },
+  {
+   "archetype": "local-man",
+   "activity": "sit-tea",
+   "at": [
+    41.026986,
+    29.014872
+   ],
+   "headingDeg": 270
+  },
+  {
+   "archetype": "waiter",
+   "activity": "idle",
+   "at": [
+    41.026965,
+    29.01492
+   ],
+   "headingDeg": 330
+  },
+  {
+   "archetype": "fishmonger",
+   "activity": "sell",
+   "at": [
+    41.026512,
+    29.016116
+   ],
+   "headingDeg": 250,
+   "hours": [
+    8,
+    20
+   ]
+  },
+  {
+   "archetype": "musician",
+   "activity": "play-saz",
+   "at": [
+    41.026507,
+    29.015363
+   ],
+   "headingDeg": 320,
+   "hours": [
+    15,
+    22
+   ],
+   "chance": 0.7
+  },
+  {
+   "archetype": "police",
+   "activity": "idle",
+   "at": [
+    41.027018,
+    29.015279
+   ],
+   "headingDeg": 300
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.026975,
+    29.015518
+   ],
+   "headingDeg": 42,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.027022,
+    29.015574
+   ],
+   "headingDeg": 42,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "dolmus",
+   "at": [
+    41.026592,
+    29.015139
+   ],
+   "headingDeg": 222,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "dolmus",
+   "at": [
+    41.02655,
+    29.015088
+   ],
+   "headingDeg": 222,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "city-bus",
+   "at": [
+    41.027273,
+    29.015756
+   ],
+   "headingDeg": 42,
+   "chance": 0.6
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.026777,
+    29.015358
+   ],
+   "y": 1.3,
+   "hint": {
+    "tr": "Üçüncü Ahmed'in suyu akmıyor ama bir şey parlıyor.",
+    "en": "Ahmed's fountain is dry, but something glints."
+   }
+  },
+  {
+   "at": [
+    41.026081,
+    29.011388
+   ],
+   "y": 0.8,
+   "hint": {
+    "tr": "Kuşun konmadığı yerde, denize bak.",
+    "en": "Where no bird perches, look to the sea."
+   }
+  },
+  {
+   "at": [
+    41.026773,
+    29.015714
+   ],
+   "y": 3.8,
+   "hint": {
+    "tr": "Mihrimah'ın merdivenini çık, soluklan.",
+    "en": "Climb Mihrimah's steps and catch your breath."
+   }
+  },
+  {
+   "at": [
+    41.02252,
+    29.01405
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Hüdayi yokuşu uzun; sabreden bulur.",
+    "en": "The lane to Hüdayi is long; the patient find it."
+   }
+  }
+ ],
+ "buildings": {
+  "w733808431": {
+   "floors": 2,
+   "facade": "mosque",
+   "color": "#ece6d8",
+   "roof": "hipped"
+  }
+ }
+}
