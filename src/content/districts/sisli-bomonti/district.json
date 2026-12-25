@@ -1,0 +1,626 @@
+{
+ "id": "sisli-bomonti",
+ "name": {
+  "tr": "Şişli ve Bomonti",
+  "en": "Şişli and Bomonti"
+ },
+ "municipality": "Şişli",
+ "side": "europe",
+ "neighbourhoods": [
+  "Şişli/19 Mayıs Mahallesi",
+  "Şişli/Bozkurt Mahallesi",
+  "Şişli/Cumhuriyet Mahallesi",
+  "Şişli/Duatepe Mahallesi",
+  "Şişli/Eskişehir Mahallesi",
+  "Şişli/Feriköy Mahallesi",
+  "Şişli/Halide Edip Adıvar Mahallesi",
+  "Şişli/Halil Rıfat Paşa Mahallesi",
+  "Şişli/Kaptanpaşa Mahallesi",
+  "Şişli/Mahmut Şevket Paşa Mahallesi",
+  "Şişli/Merkez Mahallesi",
+  "Şişli/Paşa Mahallesi",
+  "Şişli/Yayla Mahallesi",
+  "Şişli/İzzetpaşa Mahallesi"
+ ],
+ "center": [
+  41.058,
+  28.985
+ ],
+ "about": {
+  "tr": "Cumbalı eski apartmanlar, camdan yeni kuleler, bira fabrikasından bozma avlu. Pazar sabahı Feriköy’de antikacı, akşamı Bomonti’de masa.",
+  "en": "Old flats with bay windows, new glass towers and a yard made from a brewery. Sunday morning at the Feriköy antiques, the evening at a table in Bomonti."
+ },
+ "style": {
+  "facades": {
+   "apartment": 8,
+   "levantine": 1,
+   "office": 1,
+   "industrial": 0.6,
+   "glass-tower": 0.25
+  },
+  "palette": [
+   "#dccbb0",
+   "#c9b59a",
+   "#d9a890",
+   "#b8c2b0",
+   "#c3c6c9",
+   "#e6ddc9",
+   "#b5785c",
+   "#a9b7bd"
+  ],
+  "roofs": {
+   "flat": 7,
+   "hipped": 2
+  },
+  "floors": {
+   "min": 4,
+   "max": 9,
+   "typical": 6
+  },
+  "shopfronts": 0.75,
+  "streets": "asphalt",
+  "wear": 0.42,
+  "greenery": 0.18
+ },
+ "life": {
+  "pedestrians": 1.5,
+  "traffic": 1.1,
+  "parkedCars": 1.5,
+  "people": {
+   "local-man": 4,
+   "local-woman": 3,
+   "office-worker": 2,
+   "shopkeeper": 2,
+   "elder-man": 2,
+   "student": 2
+  },
+  "vehicles": {
+   "taxi": 4,
+   "dolmus": 1
+  },
+  "animals": {
+   "cats": 20,
+   "dogs": 7,
+   "pigeons": 20
+  }
+ },
+ "landmarks": [
+  {
+   "id": "sisli-camii",
+   "name": {
+    "tr": "Şişli Camii",
+    "en": "Şişli Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/sisli-camii",
+   "at": [
+    41.061422,
+    28.987756
+   ],
+   "headingDeg": 334.8,
+   "height": 36.9,
+   "radius": 30,
+   "clear": {
+    "osm": [
+     "w265741308"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.061422,
+       28.987756
+      ],
+      "radius": 26
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ],
+   "about": {
+    "tr": "1949’da bitti: Cumhuriyet İstanbul’unda klasik üslupta yapılan ilk büyük cami. Kavşağın ortasında saat gibi durur, herkes burada buluşur.",
+    "en": "Finished in 1949, the first large mosque in classical style of republican Istanbul. It is where everybody in Şişli meets."
+   }
+  },
+  {
+   "id": "bomonti-bira",
+   "name": {
+    "tr": "Bomonti Bira Fabrikası",
+    "en": "Bomonti Brewery"
+   },
+   "kind": "other",
+   "file": "landmarks/bomonti-bira",
+   "at": [
+    41.057357,
+    28.98101
+   ],
+   "headingDeg": 13,
+   "height": 37,
+   "radius": 45,
+   "clear": {
+    "osm": [
+     "w664820106",
+     "w664469925"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.057357,
+       28.98101
+      ],
+      "radius": 44
+     },
+     "y": "average",
+     "blend": 8
+    }
+   ],
+   "about": {
+    "tr": "İstanbul’un ilk büyük bira fabrikası, 1890’dan. Bacası yerinde; avlusunda şimdi masa, sahne ve uzun akşamlar var.",
+    "en": "The first large brewery of Istanbul, from 1890. The chimney is still there; the yard now holds tables, a stage and long evenings."
+   }
+  },
+  {
+   "id": "abide-i-hurriyet",
+   "name": {
+    "tr": "Abide-i Hürriyet",
+    "en": "Monument of Liberty"
+   },
+   "kind": "monument",
+   "file": "landmarks/abide-i-hurriyet",
+   "at": [
+    41.0672,
+    28.9813
+   ],
+   "headingDeg": 180,
+   "height": 13.9,
+   "radius": 16,
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.0672,
+       28.9813
+      ],
+      "radius": 15
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ],
+   "about": {
+    "tr": "1909’da meşrutiyeti korurken ölenler için dikildi. Göğe bakan bir top namlusu.",
+    "en": "Raised for those who died in 1909 defending the constitution: a gun barrel aimed at the sky."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "sisli-meydan",
+   "name": {
+    "tr": "Şişli Camii Önü",
+    "en": "Outside Şişli Mosque"
+   },
+   "type": "square",
+   "at": [
+    41.061638,
+    28.987518
+   ]
+  },
+  {
+   "id": "ferikoy-antika",
+   "name": {
+    "tr": "Feriköy Antika Pazarı",
+    "en": "Feriköy Antiques Market"
+   },
+   "type": "square",
+   "at": [
+    41.055547,
+    28.981185
+   ]
+  },
+  {
+   "id": "bomonti-meyhane",
+   "name": {
+    "tr": "Baca Meyhanesi",
+    "en": "Chimney Meyhane"
+   },
+   "type": "food",
+   "shop": "meyhane",
+   "at": [
+    41.057852,
+    28.98141
+   ],
+   "headingDeg": 193
+  },
+  {
+   "id": "bomonti-kahve",
+   "name": {
+    "tr": "Maya Kahve",
+    "en": "Yeast Coffee"
+   },
+   "type": "cafe",
+   "shop": "coffee-house",
+   "at": [
+    41.056905,
+    28.981337
+   ],
+   "headingDeg": 198
+  },
+  {
+   "id": "bomonti-lokanta",
+   "name": {
+    "tr": "Usta’nın Lokantası",
+    "en": "The Master’s Canteen"
+   },
+   "type": "food",
+   "shop": "eatery",
+   "at": [
+    41.059028,
+    28.983079
+   ],
+   "headingDeg": 287
+  },
+  {
+   "id": "sisli-pastane",
+   "name": {
+    "tr": "Yaldız Pastanesi",
+    "en": "Gilt Patisserie"
+   },
+   "type": "cafe",
+   "shop": "patisserie",
+   "at": [
+    41.060489,
+    28.987757
+   ],
+   "headingDeg": 294
+  },
+  {
+   "id": "sisli-giyim",
+   "name": {
+    "tr": "Halaskar Tekstil",
+    "en": "Halaskar Clothes"
+   },
+   "type": "shop",
+   "shop": "clothes",
+   "at": [
+    41.05992,
+    28.987214
+   ],
+   "headingDeg": 104
+  },
+  {
+   "id": "ferikoy-bakkal",
+   "name": {
+    "tr": "Pazar Bakkalı",
+    "en": "Sunday Grocery"
+   },
+   "type": "shop",
+   "shop": "corner-shop",
+   "at": [
+    41.055185,
+    28.981969
+   ],
+   "headingDeg": 102
+  }
+ ],
+ "props": [
+  {
+   "prop": "copper-table",
+   "at": [
+    41.055547,
+    28.981185
+   ],
+   "headingDeg": 100,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "bookseller-table",
+   "at": [
+    41.055546,
+    28.9812
+   ],
+   "headingDeg": 100,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "crate-stack",
+   "at": [
+    41.055586,
+    28.981347
+   ],
+   "headingDeg": 100
+  },
+  {
+   "prop": "clothes-rack",
+   "at": [
+    41.055556,
+    28.981127
+   ],
+   "headingDeg": 100,
+   "row": {
+    "count": 2,
+    "spacing": 2
+   }
+  },
+  {
+   "prop": "folding-chair",
+   "at": [
+    41.05563,
+    28.98136
+   ],
+   "headingDeg": 280,
+   "row": {
+    "count": 2,
+    "spacing": 1.5
+   }
+  },
+  {
+   "prop": "postcard-rack",
+   "at": [
+    41.055636,
+    28.981343
+   ],
+   "headingDeg": 100
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.061548,
+    28.98747
+   ],
+   "headingDeg": 90,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    41.061656,
+    28.987494
+   ],
+   "headingDeg": 330
+  },
+  {
+   "prop": "cafe-set-2",
+   "at": [
+    41.0568,
+    28.98135
+   ],
+   "headingDeg": 13,
+   "row": {
+    "count": 3,
+    "spacing": 2.2
+   }
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.061584,
+    28.987446
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "flower-bucket",
+   "at": [
+    41.061674,
+    28.987542
+   ],
+   "headingDeg": 330,
+   "row": {
+    "count": 4,
+    "spacing": 0.7
+   }
+  }
+ ],
+ "people": [
+  {
+   "archetype": "shopkeeper",
+   "activity": "sell",
+   "at": [
+    41.055548,
+    28.98118
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "sit-tea",
+   "at": [
+    41.055632,
+    28.981361
+   ],
+   "headingDeg": 200
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "talk",
+   "at": [
+    41.055542,
+    28.981213
+   ],
+   "headingDeg": 0
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "idle",
+   "at": [
+    41.055551,
+    28.981158
+   ],
+   "headingDeg": 0
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.061665,
+    28.987506
+   ],
+   "headingDeg": 330
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit",
+   "at": [
+    41.061548,
+    28.98747
+   ],
+   "headingDeg": 90
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "pray",
+   "at": [
+    41.061593,
+    28.987566
+   ],
+   "headingDeg": 135,
+   "hours": [
+    12,
+    14
+   ]
+  },
+  {
+   "archetype": "waiter",
+   "activity": "idle",
+   "at": [
+    41.05682,
+    28.9814
+   ],
+   "headingDeg": 13,
+   "hours": [
+    17,
+    24
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "talk",
+   "at": [
+    41.057194,
+    28.980943
+   ],
+   "headingDeg": 90,
+   "hours": [
+    17,
+    24
+   ]
+  },
+  {
+   "archetype": "musician",
+   "activity": "play-saz",
+   "at": [
+    41.05742,
+    28.981307
+   ],
+   "headingDeg": 13,
+   "hours": [
+    19,
+    24
+   ]
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.061674,
+    28.987399
+   ],
+   "headingDeg": 330,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "dolmus",
+   "at": [
+    41.061746,
+    28.987304
+   ],
+   "headingDeg": 330,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "panel-van",
+   "at": [
+    41.055528,
+    28.981414
+   ],
+   "headingDeg": 100,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "anatol-s16",
+   "at": [
+    41.05551,
+    28.981057
+   ],
+   "headingDeg": 100,
+   "chance": 0.8
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.057449,
+    28.981315
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Bacanın dibinde; boyun tutulmasın, yere bak.",
+    "en": "At the foot of the chimney; spare your neck and look down."
+   }
+  },
+  {
+   "at": [
+    41.067119,
+    28.9813
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Namlunun gölgesinde bir şey parlıyor.",
+    "en": "Something shines in the shadow of the barrel."
+   }
+  },
+  {
+   "at": [
+    41.055662,
+    28.981369
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Pazarlıksız, bedava. Sandıkların arkasında.",
+    "en": "Free, no haggling. Behind the crates."
+   }
+  }
+ ],
+ "buildings": {
+  "w268876124": {
+   "facade": "glass-tower",
+   "roof": "flat",
+   "color": "#6f8796"
+  },
+  "w148461656": {
+   "floors": 4,
+   "facade": "civic",
+   "roof": "hipped",
+   "color": "#d9c49c"
+  },
+  "w1455454984": {
+   "floors": 7,
+   "facade": "office",
+   "color": "#b7a58c"
+  }
+ }
+}
