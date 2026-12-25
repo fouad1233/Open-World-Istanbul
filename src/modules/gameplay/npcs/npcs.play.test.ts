@@ -38,7 +38,7 @@ describe.skipIf(!mapExists)('people on the real map', () => {
   it('fill the street, walk, and keep out of walls and off the road', () => {
     const f = observe(city, 40);
     expect(f.people).toBeGreaterThan(110);
-    expect(f.inWalls).toBeLessThan(0.002);
+    expect(f.inWalls, f.examples.join('\n')).toBeLessThan(0.002);
     expect(f.onRoadWithoutCrossing).toBeLessThan(0.02);
     expect(f.stuck).toBeLessThan(0.02);
     expect(f.moving).toBeGreaterThan(0.45);

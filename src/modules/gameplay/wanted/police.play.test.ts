@@ -45,6 +45,8 @@ describe.skipIf(!mapExists)('police in the real streets', () => {
     const { events } = city.kernel.context, log: string[] = [], { x, y, z } = me.position, clock = city.kernel.context.time;
     const start = clock.elapsed, note = (text: string) => log.push(`${(clock.elapsed - start).toFixed(0)} s ${text}`);
     const offs = [events.on('wanted:reported', ({ kind, by }) => note(`${kind} by ${by?.tags.has('police') ? 'officer' : 'passer-by'}`)), events.on('wanted:changed', ({ level }) => note(`${level} stars`)), events.on('wanted:phase', ({ phase }) => note(phase)), events.on('player:arrested', ({ level }) => note(`arrested with ${level}`))];
+    // The street has its own patrols by now; one of them would see the blow at once and nobody would have to telephone.
+    for (const p of officers()) npcs.despawn(p as never);
     expect(npcs.witnesses!({ x, z }, 28).length).toBeGreaterThan(3);
     wanted.crime('assault', { x, y, z });
     wanted.crime('theft', { x, y, z });

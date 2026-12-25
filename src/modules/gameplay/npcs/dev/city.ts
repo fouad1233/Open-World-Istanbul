@@ -88,6 +88,8 @@ export async function openCity(lat: number, lon: number, modules: readonly strin
       return p;
     },
   };
+  // The police and others look at the clothes of the player from the first frame on.
+  player.character = characters.create(characters.randomLook('local-man', 3));
   const stub: ModuleSource = {
     manifest: { id: 'stub', layer: 'engine', title: { tr: 'Sahne', en: 'Stage' }, summary: 'Stands in for everything with a picture.', provides: ['jobs', 'environment', 'player', 'characters'] },
     load: () => Promise.resolve({ default: { init(ctx) {

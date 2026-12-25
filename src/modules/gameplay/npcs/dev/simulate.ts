@@ -43,7 +43,8 @@ export function observe(city: RunningCity, seconds: number, dt = 1 / 30): Findin
       out.tasks[id] = (out.tasks[id] ?? 0) + 1;
       out.kinds[p.archetype] = (out.kinds[p.archetype] ?? 0) + 1;
       if (p.moving) out.moving++;
-      if ((c & 7) === CELL.blocked && map.sheet(p.position.x, p.position.z)) {
+      // Waiters and musicians of an arcade stand where the map only knows a building; a district puts them there on purpose.
+      if (id !== 'station' && (c & 7) === CELL.blocked && map.sheet(p.position.x, p.position.z)) {
         out.inWalls++;
         if (out.examples.length < 12) out.examples.push(`wall ${p.archetype} ${id} ${p.position.x.toFixed(1)},${p.position.z.toFixed(1)}`);
       }
