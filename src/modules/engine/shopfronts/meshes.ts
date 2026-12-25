@@ -3,6 +3,7 @@ import {
 } from 'three/webgpu';
 import type { JobMap } from '@contracts';
 import type { SolidArrays } from '@contracts/ext/buildings.ts';
+import { uploadOnce } from '@kit/render/upload-once.ts';
 import { TILE_SIZE } from '@kit/world/index.ts';
 import { FRONT_STRIDE } from './build/fronts.ts';
 
@@ -62,6 +63,6 @@ export function pictureTexture({ width, height, layers, data }: JobMap['shopfron
   t.minFilter = LinearMipmapLinearFilter;
   t.generateMipmaps = true;
   t.anisotropy = 4;
-  t.needsUpdate = true;
+  uploadOnce(t).needsUpdate = true;
   return t;
 }

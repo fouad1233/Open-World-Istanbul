@@ -1,5 +1,6 @@
 import { DataTexture, DepthTexture, FloatType, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, RGBAFormat, UnsignedByteType, UnsignedIntType, Vector3, Vector4, type Node } from 'three/webgpu';
 import { Fn, mix, screenUV, uniform, uniformArray, vec2, vec3, vec4, viewportDepthTexture } from 'three/tsl';
+import { uploadOnce } from '@kit/render/upload-once.ts';
 import { COLUMNS, ROWS } from '../atlas/cells.ts';
 import type { Sheet } from '../atlas/paint.ts';
 import { encodeStyles, STYLE_ROWS } from './styles.ts';
@@ -64,7 +65,7 @@ function fill(t: DataTexture, data: Uint8Array<ArrayBuffer>, width: number, heig
   t.magFilter = LinearFilter;
   t.minFilter = LinearMipmapLinearFilter;
   t.generateMipmaps = true;
-  t.needsUpdate = true;
+  uploadOnce(t).needsUpdate = true;
 }
 
 /** Sheet coordinates of a point 0..1 inside a cell. */
