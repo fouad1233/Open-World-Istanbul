@@ -1,0 +1,550 @@
+{
+ "id": "haydarpasa",
+ "name": {
+  "tr": "Haydarpaşa ve Yeldeğirmeni",
+  "en": "Haydarpaşa and Yeldeğirmeni"
+ },
+ "municipality": "Kadıköy",
+ "side": "asia",
+ "neighbourhoods": [
+  "Kadıköy/Rasimpaşa Mahallesi"
+ ],
+ "center": [
+  40.9965,
+  29.0195
+ ],
+ "about": {
+  "tr": "Gar, martı, karabatak; arkasında Yeldeğirmeni’nin duvar resimli sokakları, atölyeleri ve kahveleri.",
+  "en": "The terminal, gulls and cormorants; behind it Yeldeğirmeni with painted walls, studios and coffee houses."
+ },
+ "style": {
+  "facades": {
+   "levantine": 5,
+   "rowhouse": 3,
+   "apartment": 4
+  },
+  "palette": [
+   "#d9a47e",
+   "#e6d5ae",
+   "#a9bfc0",
+   "#c87d68",
+   "#efe6d4",
+   "#b8b48e",
+   "#8f9fb5"
+  ],
+  "roofs": {
+   "hipped": 4,
+   "flat": 4,
+   "gabled": 1
+  },
+  "floors": {
+   "min": 3,
+   "max": 6,
+   "typical": 5
+  },
+  "shopfronts": 0.7,
+  "streets": "cobble",
+  "wear": 0.55,
+  "greenery": 0.18
+ },
+ "life": {
+  "pedestrians": 1.5,
+  "traffic": 0.4,
+  "parkedCars": 0.9,
+  "people": {
+   "student": 4,
+   "local-woman": 2,
+   "local-man": 2,
+   "elder-woman": 1,
+   "shopkeeper": 1,
+   "musician": 1
+  },
+  "vehicles": {
+   "taxi": 1
+  },
+  "animals": {
+   "cats": 24,
+   "dogs": 4,
+   "gulls": 30,
+   "pigeons": 18
+  }
+ },
+ "landmarks": [
+  {
+   "id": "haydarpasa-gari",
+   "name": {
+    "tr": "Haydarpaşa Garı",
+    "en": "Haydarpaşa Station"
+   },
+   "kind": "station",
+   "file": "landmarks/haydarpasa-gari",
+   "at": [
+    40.996114,
+    29.018531
+   ],
+   "headingDeg": 233.5,
+   "height": 40,
+   "radius": 75,
+   "y": 2.2,
+   "clear": {
+    "osm": [
+     "w473151877"
+    ]
+   },
+   "about": {
+    "tr": "Anadolu’dan gelenin İstanbul’u ilk gördüğü kapı. 1908’de binlerce ahşap kazığın üstüne oturtuldu.",
+    "en": "The door where arrivals from Anatolia first saw Istanbul. Built in 1908 on thousands of timber piles."
+   }
+  },
+  {
+   "id": "haydarpasa-iskelesi",
+   "name": {
+    "tr": "Haydarpaşa İskelesi",
+    "en": "Haydarpaşa Ferry House"
+   },
+   "kind": "pier",
+   "file": "landmarks/haydarpasa-iskelesi",
+   "at": [
+    40.996185,
+    29.017987
+   ],
+   "headingDeg": 233.5,
+   "height": 8.9,
+   "radius": 13,
+   "y": 1.8,
+   "clear": {
+    "osm": [
+     "w45850308"
+    ]
+   },
+   "about": {
+    "tr": "Vedat Tek’in küçücük, çinili iskelesi. Vapurdan inip gara bakanların hepsi bir an burada durur.",
+    "en": "Vedat Tek’s tiny tiled ferry house. Everyone stepping off the boat stops here to look up at the station."
+   }
+  },
+  {
+   "id": "mendirek-aniti",
+   "name": {
+    "tr": "Mendirek Anıtı",
+    "en": "Breakwater Memorial"
+   },
+   "kind": "monument",
+   "file": "landmarks/mendirek-aniti",
+   "at": [
+    40.99425,
+    29.018462
+   ],
+   "headingDeg": 233.5,
+   "height": 14,
+   "radius": 10,
+   "y": 1.2,
+   "about": {
+    "tr": "Mendireğin ucu karabatakların. Vapur geçerken kanatlarını kurutup hiç oralı olmazlar.",
+    "en": "The end of the breakwater belongs to the cormorants. They dry their wings and ignore the ferries."
+   }
+  },
+  {
+   "id": "yeldegirmeni-duvar-resmi",
+   "name": {
+    "tr": "Yeldeğirmeni Duvar Resmi",
+    "en": "Yeldeğirmeni Mural"
+   },
+   "kind": "house",
+   "file": "landmarks/yeldegirmeni-duvar-resmi",
+   "at": [
+    40.994598,
+    29.025302
+   ],
+   "headingDeg": 175,
+   "height": 18,
+   "radius": 11,
+   "clear": {
+    "osm": [
+     "w695665175"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       40.994598,
+       29.025302
+      ],
+      "radius": 10
+     },
+     "y": "average",
+     "blend": 3
+    }
+   ],
+   "about": {
+    "tr": "2012’den beri mahallenin kör duvarları tuvale döndü. Sokağa bakan teyzeler de eleştirmen.",
+    "en": "Since 2012 the blank walls here have turned into canvases, with aunties at the windows as critics."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "haydarpasa-riht",
+   "name": {
+    "tr": "Haydarpaşa Rıhtımı",
+    "en": "Haydarpaşa Quay"
+   },
+   "type": "viewpoint",
+   "at": [
+    40.99586,
+    29.01822
+   ]
+  },
+  {
+   "id": "yeldegirmeni-kahve",
+   "name": {
+    "tr": "Karabatak Kahvesi",
+    "en": "Cormorant Coffee"
+   },
+   "type": "cafe",
+   "at": [
+    40.994418,
+    29.026033
+   ],
+   "shop": "coffee-house",
+   "headingDeg": 0
+  },
+  {
+   "id": "yeldegirmeni-firin",
+   "name": {
+    "tr": "Değirmen Fırını",
+    "en": "Windmill Bakery"
+   },
+   "type": "shop",
+   "at": [
+    40.99449,
+    29.02614
+   ],
+   "shop": "bakery",
+   "headingDeg": 180
+  },
+  {
+   "id": "yeldegirmeni-kitap",
+   "name": {
+    "tr": "Ray Kitabevi",
+    "en": "Rail Books"
+   },
+   "type": "shop",
+   "at": [
+    40.994184,
+    29.026362
+   ],
+   "shop": "bookshop",
+   "headingDeg": 270
+  },
+  {
+   "id": "yeldegirmeni-meyhane",
+   "name": {
+    "tr": "Mendirek Meyhanesi",
+    "en": "Breakwater Meyhane"
+   },
+   "type": "food",
+   "at": [
+    40.994113,
+    29.026152
+   ],
+   "shop": "meyhane",
+   "headingDeg": 180
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-shore",
+   "at": [
+    40.99578,
+    29.01838
+   ],
+   "headingDeg": 233,
+   "row": {
+    "count": 4,
+    "spacing": 5
+   }
+  },
+  {
+   "prop": "lamp-promenade",
+   "at": [
+    40.99598,
+    29.01808
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 8
+   }
+  },
+  {
+   "prop": "luggage-trolley",
+   "at": [
+    40.99603,
+    29.01833
+   ],
+   "headingDeg": 140
+  },
+  {
+   "prop": "bistro-table",
+   "at": [
+    40.994428,
+    29.02596
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 2,
+    "spacing": 2
+   }
+  },
+  {
+   "prop": "low-stool",
+   "at": [
+    40.994432,
+    29.02596
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 3,
+    "spacing": 1
+   }
+  },
+  {
+   "prop": "flower-pots",
+   "at": [
+    40.994437,
+    29.02609
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 2,
+    "spacing": 1.2
+   }
+  },
+  {
+   "prop": "book-table",
+   "at": [
+    40.99418,
+    29.02634
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "clothes-rack",
+   "at": [
+    40.99444,
+    29.02632
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    40.99443,
+    29.02575
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "crate-stack",
+   "at": [
+    40.9941,
+    29.0264
+   ],
+   "headingDeg": 40
+  }
+ ],
+ "people": [
+  {
+   "archetype": "student",
+   "activity": "sit-tea",
+   "at": [
+    40.994429,
+    29.025975
+   ],
+   "headingDeg": 90,
+   "hours": [
+    9,
+    23
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "talk",
+   "at": [
+    40.994431,
+    29.02599
+   ],
+   "headingDeg": 270,
+   "hours": [
+    9,
+    23
+   ]
+  },
+  {
+   "archetype": "musician",
+   "activity": "play-saz",
+   "at": [
+    40.99444,
+    29.02566
+   ],
+   "headingDeg": 90,
+   "hours": [
+    16,
+    23
+   ]
+  },
+  {
+   "archetype": "gardener",
+   "activity": "sweep",
+   "at": [
+    40.99444,
+    29.02619
+   ],
+   "headingDeg": 0
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "lean",
+   "at": [
+    40.99419,
+    29.026345
+   ],
+   "headingDeg": 270,
+   "hours": [
+    10,
+    20
+   ]
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "pet",
+   "at": [
+    40.99443,
+    29.02541
+   ],
+   "headingDeg": 90
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    40.99445,
+    29.02522
+   ],
+   "headingDeg": 90,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    40.99592,
+    29.0178
+   ],
+   "headingDeg": 233
+  },
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    40.99582,
+    29.01793
+   ],
+   "headingDeg": 233
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    40.99588,
+    29.01822
+   ],
+   "headingDeg": 233,
+   "hours": [
+    7,
+    19
+   ]
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "taxi",
+   "at": [
+    40.99571,
+    29.0187
+   ],
+   "headingDeg": 140,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "ferry-classic",
+   "at": [
+    40.99668,
+    29.01735
+   ],
+   "headingDeg": 325,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "commuter-125",
+   "at": [
+    40.99444,
+    29.02638
+   ],
+   "headingDeg": 90,
+   "chance": 0.8
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    40.99577,
+    29.01865
+   ],
+   "y": 0.6,
+   "hint": {
+    "tr": "Gar merdivenlerinin ucunda, valizini denize düşürmeden önceki son basamak.",
+    "en": "At the end of the station steps, the last one before your suitcase gets wet."
+   }
+  },
+  {
+   "at": [
+    40.99425,
+    29.01852
+   ],
+   "y": 3,
+   "hint": {
+    "tr": "Karabataklar nöbette; boncuk anıtın dibinde.",
+    "en": "The cormorants stand guard at the foot of the memorial."
+   }
+  },
+  {
+   "at": [
+    40.99461,
+    29.02519
+   ],
+   "y": 0.5,
+   "hint": {
+    "tr": "Boyalı kuşun gagasının gösterdiği yerde.",
+    "en": "Where the painted bird points its beak."
+   }
+  }
+ ],
+ "buildings": {
+  "w695627910": {
+   "floors": 2,
+   "facade": "civic",
+   "roof": "hipped",
+   "color": "#e8dcc0"
+  },
+  "w421026100": {
+   "facade": "church",
+   "roof": "gabled",
+   "color": "#d8b99a"
+  }
+ }
+}
