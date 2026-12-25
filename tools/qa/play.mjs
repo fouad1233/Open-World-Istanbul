@@ -6,7 +6,7 @@
  *   npm run -s play -- --url http://127.0.0.1:8099/index.html        a finished build
  *   npm run -s play -- --steps start,walk,drive --at 41.0369,28.985 -o shots/play
  *
- *   npm run -s play -- --steps start,body                            groups: body, cars, craft, race
+ *   npm run -s play -- --steps start,body                            groups: body, cars, craft, race, taxi
  *   npm run -s play -- --steps start --stay 180 -o /tmp/x            stays open 180 s after the last step; `echo jump,swim > /tmp/x.next` plays more
  *
  * One line per step: ok or FAIL, what was measured, seconds. Pictures are saved as <out>-<state>.png.
@@ -143,9 +143,9 @@ const STEPS = {
 /** The steps of the three files, fresh from the disk, in the order of play. */
 async function load() {
   Object.setPrototypeOf(g, (await import(`./play/session.mjs?${Date.now()}`)).Session.prototype);
-  const parts = await Promise.all(['body', 'cars', 'craft', 'race'].map(async (name) => [name, (await import(`./play/${name}.mjs?${Date.now()}`))[name]]));
+  const parts = await Promise.all(['body', 'cars', 'craft', 'race', 'taxi'].map(async (name) => [name, (await import(`./play/${name}.mjs?${Date.now()}`))[name]]));
   const { start, tutorial, walk, ...rest } = STEPS, groups = Object.fromEntries(parts);
-  return { steps: { start, tutorial, walk, ...groups.body, ...groups.cars, ...groups.craft, ...groups.race, ...rest }, groups };
+  return { steps: { start, tutorial, walk, ...groups.body, ...groups.cars, ...groups.craft, ...groups.race, ...groups.taxi, ...rest }, groups };
 }
 
 let failed = 0;
@@ -155,7 +155,7 @@ async function perform(names) {
   const wanted = names.length ? names.flatMap((name) => (groups[name] ? Object.keys(groups[name]) : name)) : Object.keys(steps);
   // A new game asks whether the player wants to be shown around and waits for the answer.
   if (wanted.includes('start') && wanted.length > 1 && !wanted.includes('tutorial')) wanted.splice(wanted.indexOf('start') + 1, 0, 'tutorial');
-  for (const name of wanted) if (!steps[name]) console.log(`No step "${name}"; there are ${Object.keys(steps).join(', ')}, and the groups body, cars, craft, race`);
+  for (const name of wanted) if (!steps[name]) console.log(`No step "${name}"; there are ${Object.keys(steps).join(', ')}, and the groups body, cars, craft, race, taxi`);
   for (const name of wanted) {
     const t = performance.now();
     let ok = false, text = 'unknown';
