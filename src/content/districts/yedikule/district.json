@@ -1,0 +1,495 @@
+{
+ "id": "yedikule",
+ "name": {
+  "tr": "Yedikule",
+  "en": "Yedikule"
+ },
+ "municipality": "Fatih",
+ "side": "europe",
+ "neighbourhoods": [
+  "Fatih/Yedikule Mahallesi"
+ ],
+ "center": [
+  40.9935,
+  28.924
+ ],
+ "about": {
+  "tr": "Zindanın gölgesinde alçak evler, küçük atölyeler; surun dibinde marul tarhları.",
+  "en": "Low houses and small workshops under the dungeon towers, lettuce beds below the walls."
+ },
+ "style": {
+  "facades": {
+   "rowhouse": 5,
+   "apartment": 3,
+   "timber": 1,
+   "informal": 1,
+   "industrial": 1
+  },
+  "palette": [
+   "#d9b99a",
+   "#e4d6bd",
+   "#b9c4ae",
+   "#c98f73",
+   "#cfc9bd",
+   "#9fb1bb"
+  ],
+  "roofs": {
+   "hipped": 4,
+   "flat": 2
+  },
+  "floors": {
+   "min": 2,
+   "max": 4,
+   "typical": 3
+  },
+  "shopfronts": 0.35,
+  "streets": "cobble",
+  "wear": 0.65,
+  "greenery": 0.45
+ },
+ "life": {
+  "pedestrians": 0.8,
+  "traffic": 0.5,
+  "parkedCars": 0.6,
+  "people": {
+   "local-man": 3,
+   "local-woman": 3,
+   "elder-man": 3,
+   "elder-woman": 2,
+   "child": 2,
+   "worker": 2
+  },
+  "vehicles": {
+   "taxi": 2,
+   "panel-van": 2,
+   "triporter": 2
+  },
+  "animals": {
+   "cats": 14,
+   "dogs": 5,
+   "gulls": 6,
+   "pigeons": 12
+  }
+ },
+ "landmarks": [
+  {
+   "id": "yedikule-hisari",
+   "name": {
+    "tr": "Yedikule Hisarı",
+    "en": "Yedikule Fortress"
+   },
+   "kind": "fortress",
+   "file": "landmarks/yedikule-hisari",
+   "at": [
+    40.993031,
+    28.923341
+   ],
+   "headingDeg": 0,
+   "height": 42.7,
+   "radius": 179,
+   "clear": {
+    "polygon": [
+     [
+      40.994292,
+      28.921974
+     ],
+     [
+      40.993931,
+      28.922984
+     ],
+     [
+      40.994076,
+      28.923412
+     ],
+     [
+      40.993679,
+      28.92384
+     ],
+     [
+      40.993355,
+      28.924316
+     ],
+     [
+      40.992986,
+      28.924126
+     ],
+     [
+      40.992419,
+      28.924054
+     ],
+     [
+      40.992329,
+      28.923389
+     ],
+     [
+      40.992022,
+      28.922485
+     ],
+     [
+      40.992131,
+      28.922152
+     ]
+    ],
+    "what": [
+     "buildings",
+     "props",
+     "trees"
+    ]
+   },
+   "about": {
+    "tr": "Altın Kapı imparatorların zafer kapısıydı; Osmanlı onu yedi kuleli bir hazine ve zindan yaptı.",
+    "en": "The Golden Gate was the triumphal arch of emperors; the Ottomans made it a treasury and prison of seven towers."
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       40.993031,
+       28.923341
+      ],
+      "radius": 135
+     },
+     "y": "average",
+     "blend": 14
+    }
+   ]
+  },
+  {
+   "id": "imrahor-manastiri",
+   "name": {
+    "tr": "İmrahor İlyas Bey Camii",
+    "en": "Studios Monastery"
+   },
+   "kind": "ruin",
+   "file": "landmarks/imrahor-manastiri",
+   "at": [
+    40.996128,
+    28.928685
+   ],
+   "headingDeg": 270,
+   "height": 8.9,
+   "radius": 16,
+   "clear": {
+    "osm": [
+     "w531426146"
+    ]
+   },
+   "about": {
+    "tr": "İstanbul’un ayakta kalan en eski kilisesi; bin beş yüz yıllık sütunlar artık açık gökyüzüne bakıyor.",
+    "en": "The oldest church still standing in the city; its columns now look up at open sky."
+   }
+  },
+  {
+   "id": "mermer-kule",
+   "name": {
+    "tr": "Mermer Kule",
+    "en": "Marble Tower"
+   },
+   "kind": "tower",
+   "file": "landmarks/mermer-kule",
+   "at": [
+    40.988582,
+    28.92086
+   ],
+   "headingDeg": 270,
+   "height": 26,
+   "radius": 20,
+   "clear": {
+    "osm": [
+     "w23261483"
+    ],
+    "what": [
+     "buildings",
+     "props"
+    ]
+   },
+   "about": {
+    "tr": "Kara surlarıyla deniz surları burada buluşur; alt yarısı hâlâ mermer kaplı.",
+    "en": "Land walls and sea walls meet here; its lower half is still cased in marble."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "altin-kapi",
+   "name": {
+    "tr": "Altın Kapı",
+    "en": "Golden Gate"
+   },
+   "type": "viewpoint",
+   "at": [
+    40.992464,
+    28.922212
+   ]
+  },
+  {
+   "id": "hisar-onu",
+   "name": {
+    "tr": "Yedikule Meydanı",
+    "en": "Yedikule Square"
+   },
+   "type": "square",
+   "at": [
+    40.993661,
+    28.924126
+   ]
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-iron",
+   "at": [
+    40.993715,
+    28.924197
+   ],
+   "headingDeg": 225,
+   "row": {
+    "count": 3,
+    "spacing": 2.5
+   }
+  },
+  {
+   "prop": "chestnut-corn-cart",
+   "at": [
+    40.993733,
+    28.924067
+   ],
+   "headingDeg": 45
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    40.993679,
+    28.924269
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "flower-pots",
+   "at": [
+    40.993778,
+    28.92545
+   ],
+   "headingDeg": 90,
+   "row": {
+    "count": 2,
+    "spacing": 2.5
+   }
+  },
+  {
+   "prop": "greengrocer-stand",
+   "at": [
+    40.993796,
+    28.925545
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "crate-stack",
+   "at": [
+    40.9962,
+    28.9218
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "crate-empty",
+   "at": [
+    40.996191,
+    28.921824
+   ],
+   "headingDeg": 40
+  },
+  {
+   "prop": "folding-chair",
+   "at": [
+    40.996182,
+    28.921776
+   ],
+   "headingDeg": 200
+  },
+  {
+   "prop": "gas-bottle-large",
+   "at": [
+    40.993861,
+    28.925295
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "chess-table",
+   "at": [
+    40.993751,
+    28.924316
+   ],
+   "headingDeg": 0
+  }
+ ],
+ "people": [
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    40.992437,
+    28.922164
+   ],
+   "headingDeg": 90,
+   "hours": [
+    9,
+    19
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "gardener",
+   "activity": "sweep",
+   "at": [
+    40.996218,
+    28.921812
+   ],
+   "headingDeg": 90,
+   "hours": [
+    6,
+    18
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "gardener",
+   "activity": "talk",
+   "at": [
+    40.9962,
+    28.921788
+   ],
+   "headingDeg": 200,
+   "hours": [
+    6,
+    18
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit-tea",
+   "at": [
+    40.99376,
+    28.924316
+   ],
+   "headingDeg": 180,
+   "hours": [
+    9,
+    22
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "talk",
+   "at": [
+    40.993742,
+    28.924328
+   ],
+   "headingDeg": 0,
+   "hours": [
+    9,
+    22
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    40.993724,
+    28.92409
+   ],
+   "headingDeg": 45,
+   "hours": [
+    7,
+    19
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "sell",
+   "at": [
+    40.993787,
+    28.925557
+   ],
+   "headingDeg": 180,
+   "hours": [
+    8,
+    20
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "talk",
+   "at": [
+    40.993814,
+    28.925521
+   ],
+   "headingDeg": 30,
+   "hours": [
+    9,
+    19
+   ],
+   "chance": 0.8
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "triporter",
+   "at": [
+    40.996164,
+    28.921848
+   ],
+   "headingDeg": 20,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "panel-van",
+   "at": [
+    40.99385,
+    28.925284
+   ],
+   "headingDeg": 70,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "anatol-s16",
+   "at": [
+    40.993826,
+    28.925747
+   ],
+   "headingDeg": 250,
+   "chance": 0.7
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    40.992671,
+    28.922176
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "İmparatorların geçtiği kemerin dışında, otların arasına bak.",
+    "en": "Outside the arch the emperors rode through, look among the weeds."
+   }
+  },
+  {
+   "at": [
+    40.993256,
+    28.923103
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Zindanın avlusunda yalnız kalan minareye sor.",
+    "en": "Ask the lonely minaret in the dungeon yard."
+   }
+  }
+ ]
+}

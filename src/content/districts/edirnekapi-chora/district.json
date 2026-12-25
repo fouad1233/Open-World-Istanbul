@@ -1,0 +1,560 @@
+{
+ "id": "edirnekapi-chora",
+ "name": {
+  "tr": "Edirnekapı ve Ayvansaray",
+  "en": "Edirnekapı and Ayvansaray"
+ },
+ "municipality": "Fatih",
+ "side": "europe",
+ "neighbourhoods": [
+  "Fatih/Ayvansaray Mahallesi",
+  "Fatih/Karagümrük Mahallesi"
+ ],
+ "center": [
+  41.033,
+  28.94
+ ],
+ "about": {
+  "tr": "Koca surların dibinde mahalle hayatı: renkli küçük evler, arnavut kaldırımı, kapı önünde çay.",
+  "en": "Village life under huge walls: small coloured houses, cobbles, tea on the doorstep."
+ },
+ "style": {
+  "facades": {
+   "rowhouse": 5,
+   "apartment": 4,
+   "timber": 2,
+   "informal": 1
+  },
+  "palette": [
+   "#e2b48f",
+   "#ecdcb4",
+   "#a9c0b4",
+   "#d28a74",
+   "#b7c3d6",
+   "#e8e2d4",
+   "#c9a46f"
+  ],
+  "roofs": {
+   "hipped": 6,
+   "flat": 1
+  },
+  "floors": {
+   "min": 2,
+   "max": 5,
+   "typical": 3
+  },
+  "shopfronts": 0.4,
+  "streets": "cobble",
+  "wear": 0.6,
+  "greenery": 0.3
+ },
+ "life": {
+  "pedestrians": 1.1,
+  "traffic": 0.5,
+  "parkedCars": 0.6,
+  "people": {
+   "local-man": 3,
+   "local-woman": 3,
+   "elder-man": 3,
+   "elder-woman": 2,
+   "child": 3,
+   "tourist": 2
+  },
+  "vehicles": {
+   "taxi": 2,
+   "minibus-blue": 1,
+   "panel-van": 1,
+   "triporter": 1
+  },
+  "animals": {
+   "cats": 14,
+   "dogs": 5,
+   "gulls": 6,
+   "pigeons": 12
+  }
+ },
+ "landmarks": [
+  {
+   "id": "kariye",
+   "name": {
+    "tr": "Kariye Camii",
+    "en": "Chora Church"
+   },
+   "kind": "church",
+   "file": "landmarks/kariye",
+   "at": [
+    41.031195,
+    28.939058
+   ],
+   "headingDeg": 285,
+   "height": 28.9,
+   "radius": 24,
+   "clear": {
+    "osm": [
+     "r7614527"
+    ]
+   },
+   "about": {
+    "tr": "Mozaikleriyle dünyaca ünlü Khora. İçeri gir, başını kaldır.",
+    "en": "The Chora, world famous for its mosaics. Go in and look up."
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.031195,
+       28.939058
+      ],
+      "radius": 26
+     },
+     "y": "average",
+     "blend": 8
+    }
+   ]
+  },
+  {
+   "id": "mihrimah-sultan-camii",
+   "name": {
+    "tr": "Mihrimah Sultan Camii",
+    "en": "Mihrimah Sultan Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/mihrimah-sultan-camii",
+   "at": [
+    41.029187,
+    28.935888
+   ],
+   "headingDeg": 318,
+   "height": 42.5,
+   "radius": 37,
+   "clear": {
+    "osm": [
+     "r7318379"
+    ]
+   },
+   "about": {
+    "tr": "Sinan’ın ışık dolu camisi. Yedinci tepenin değil, altıncı tepenin en yükseğinde durur.",
+    "en": "Sinan’s mosque full of light, on the highest point of the sixth hill."
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.029334,
+       28.935713
+      ],
+      "radius": 62
+     },
+     "y": "average",
+     "blend": 10
+    }
+   ]
+  },
+  {
+   "id": "tekfur-sarayi",
+   "name": {
+    "tr": "Tekfur Sarayı",
+    "en": "Palace of the Porphyrogenitus"
+   },
+   "kind": "palace",
+   "file": "landmarks/tekfur-sarayi",
+   "at": [
+    41.034144,
+    28.940463
+   ],
+   "headingDeg": 95,
+   "height": 16.4,
+   "radius": 15,
+   "clear": {
+    "osm": [
+     "r21597522"
+    ]
+   },
+   "about": {
+    "tr": "Bizans sarayından ayakta kalan tek cephe. Sonra çini atölyesi, hatta şişehane olmuş.",
+    "en": "The one Byzantine palace front still standing; later a tile works and a glass factory."
+   }
+  },
+  {
+   "id": "blahernai-surlari",
+   "name": {
+    "tr": "Ayvansaray Surları",
+    "en": "Blachernae Walls"
+   },
+   "kind": "wall",
+   "file": "landmarks/blahernai-surlari",
+   "at": [
+    41.035559,
+    28.939206
+   ],
+   "headingDeg": 0,
+   "height": 66,
+   "radius": 284,
+   "about": {
+    "tr": "Saray semtini koruyan tek kat ama dev sur. Eğrikapı buradadır.",
+    "en": "A single but giant wall guarding the palace quarter, with the Crooked Gate."
+   },
+   "y": 15
+  },
+  {
+   "id": "anemas-zindanlari",
+   "name": {
+    "tr": "Anemas Zindanları",
+    "en": "Anemas Dungeons"
+   },
+   "kind": "fortress",
+   "file": "landmarks/anemas-zindanlari",
+   "at": [
+    41.038571,
+    28.940796
+   ],
+   "headingDeg": 0,
+   "height": 32.2,
+   "radius": 173,
+   "about": {
+    "tr": "Tahtından indirilen imparatorların kapatıldığı söylenen karanlık kuleler.",
+    "en": "Dark towers where deposed emperors are said to have been locked away."
+   },
+   "y": 4
+  }
+ ],
+ "places": [
+  {
+   "id": "kariye-meydani",
+   "name": {
+    "tr": "Kariye Meydanı",
+    "en": "Chora Square"
+   },
+   "type": "square",
+   "at": [
+    41.031249,
+    28.938749
+   ]
+  },
+  {
+   "id": "kariye-kahvesi",
+   "name": {
+    "tr": "Sur Gölgesi Kahvesi",
+    "en": "Wall Shade Coffee House"
+   },
+   "type": "cafe",
+   "shop": "tea-garden",
+   "at": [
+    41.031033,
+    28.938701
+   ],
+   "headingDeg": 90
+  },
+  {
+   "id": "egrikapi",
+   "name": {
+    "tr": "Eğrikapı",
+    "en": "Crooked Gate"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.034612,
+    28.939726
+   ]
+  }
+ ],
+ "props": [
+  {
+   "prop": "cafe-set-2",
+   "at": [
+    41.031087,
+    28.938749
+   ],
+   "headingDeg": 90,
+   "row": {
+    "count": 3,
+    "spacing": 2.5
+   }
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.031303,
+    28.938737
+   ],
+   "headingDeg": 90,
+   "row": {
+    "count": 2,
+    "spacing": 2.5
+   }
+  },
+  {
+   "prop": "chestnut-corn-cart",
+   "at": [
+    41.031231,
+    28.938701
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "flower-pots",
+   "at": [
+    41.031141,
+    28.938654
+   ],
+   "headingDeg": 90,
+   "row": {
+    "count": 3,
+    "spacing": 2.5
+   }
+  },
+  {
+   "prop": "cat-house",
+   "at": [
+    41.031069,
+    28.93869
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "direction-sights",
+   "at": [
+    41.031375,
+    28.938773
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "greengrocer-stand",
+   "at": [
+    41.0372,
+    28.9435
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "crate-stack",
+   "at": [
+    41.037191,
+    28.943536
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.029641,
+    28.935341
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.029589,
+    28.935282
+   ],
+   "headingDeg": 320,
+   "row": {
+    "count": 3,
+    "spacing": 2.5
+   }
+  }
+ ],
+ "people": [
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.03133,
+    28.938761
+   ],
+   "headingDeg": 110,
+   "hours": [
+    9,
+    18
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "tourist",
+   "activity": "talk",
+   "at": [
+    41.031312,
+    28.938773
+   ],
+   "headingDeg": 250,
+   "hours": [
+    9,
+    18
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit-tea",
+   "at": [
+    41.031078,
+    28.938749
+   ],
+   "headingDeg": 90,
+   "hours": [
+    8,
+    23
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "talk",
+   "at": [
+    41.03106,
+    28.938749
+   ],
+   "headingDeg": 0,
+   "hours": [
+    8,
+    23
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "elder-woman",
+   "activity": "sit",
+   "at": [
+    41.031141,
+    28.938654
+   ],
+   "headingDeg": 90,
+   "hours": [
+    10,
+    19
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "child",
+   "activity": "idle",
+   "at": [
+    41.031096,
+    28.938618
+   ],
+   "headingDeg": 40,
+   "hours": [
+    11,
+    20
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.031213,
+    28.938701
+   ],
+   "headingDeg": 90,
+   "hours": [
+    7,
+    19
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "musician",
+   "activity": "play-saz",
+   "at": [
+    41.029602,
+    28.935282
+   ],
+   "headingDeg": 320,
+   "hours": [
+    16,
+    23
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "sell",
+   "at": [
+    41.037191,
+    28.943512
+   ],
+   "headingDeg": 180,
+   "hours": [
+    8,
+    21
+   ],
+   "chance": 0.8
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "triporter",
+   "at": [
+    41.037191,
+    28.943405
+   ],
+   "headingDeg": 80,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.02943,
+    28.93509
+   ],
+   "headingDeg": 40,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "anatol-s16",
+   "at": [
+    41.031251,
+    28.938595
+   ],
+   "headingDeg": 10,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "panel-van",
+   "at": [
+    41.037285,
+    28.94369
+   ],
+   "headingDeg": 300,
+   "chance": 0.7
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.031087,
+    28.939343
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Kariye’nin apsisleri güneşin doğduğu yere bakar; dibine de sen bak.",
+    "en": "The apses of the Chora face the sunrise; you look at their foot."
+   }
+  },
+  {
+   "at": [
+    41.03418,
+    28.940653
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Sarayın kemerleri altında, damalı kuşağın hizasında.",
+    "en": "Under the palace arches, below the chequered band."
+   }
+  },
+  {
+   "at": [
+    41.038571,
+    28.940606
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Zindan kulelerinin dışında biri bir şey düşürmüş.",
+    "en": "Outside the dungeon towers somebody dropped something."
+   }
+  }
+ ]
+}
