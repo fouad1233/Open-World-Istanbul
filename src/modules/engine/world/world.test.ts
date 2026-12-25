@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { DistrictManifest, GameContext, TileData, TileKey, TileLevel, WorldPack } from '@contracts';
+import type { DistrictManifest, GameContext, JobService, TileData, TileKey, TileLevel, WorldPack } from '@contracts';
 import { Kernel, tileKey } from '@core';
 import { GROUND, groundIndex, HEIGHT_ROW, patchHeight, sampleHeight, TILE_SIZE } from '@kit/world/index.ts';
 import pack from '../../../../worlds/istanbul/world.json' with { type: 'json' };
@@ -209,6 +209,31 @@ function inAnyHouse(t: TileData, x: number, z: number): boolean {
   }
   return false;
 }
+
+it('frees what a fast traveller leaves behind although no frame ever has time to spare', async () => {
+  const ctx = new Kernel([]).context, inner = localJobs(), files = new SyntheticFiles(PACK, inner), here = { x: -6000, y: 600, z: -6000 };
+  // A main thread that always has something to build: tasks of low priority never get their turn.
+  const jobs: JobService = { ...inner, main: (task, o) => ((o?.priority ?? 0) < 0 ? new Promise(() => {}) : inner.main(task, o)) };
+  ctx.services.provide('jobs', jobs);
+  const far = await inner.run('world/far', await files.far());
+  let alive = 0, most = 0, left = 0;
+  const map = new WorldMap({ ctx, pack: PACK, files, index: await files.index(), far, manifests: [], rings: { near: 200, mid: 700 }, focus: () => here });
+  map.addLayer({ id: 'things', levels: ['near', 'mid'], order: 0, required: true, build: (view) => {
+    most = Math.max(most, ++alive);
+    view.onDispose(() => {
+      alive--;
+      left++;
+    });
+  } });
+  for (let k = 0; k < 300; k++) {
+    here.x += 24;
+    map.update(0.1);
+    await wait(4);
+  }
+  expect(left).toBeGreaterThan(20);
+  expect(most).toBeLessThan(60);
+  map.dispose();
+}, 40000);
 
 describe('averages', () => {
   it('takes the centre when a shape is smaller than the grid', () => {
