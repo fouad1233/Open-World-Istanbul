@@ -1,500 +1,432 @@
 {
- "id": "zincirlikuyu",
- "name": {
-  "tr": "Zincirlikuyu ve Gayrettepe",
-  "en": "Zincirlikuyu and Gayrettepe"
- },
- "municipality": "Beşiktaş",
- "side": "europe",
- "neighbourhoods": [
-  "Beşiktaş/Balmumcu Mahallesi",
-  "Beşiktaş/Dikilitaş Mahallesi",
-  "Beşiktaş/Gayrettepe Mahallesi",
-  "Beşiktaş/Levazım Mahallesi",
-  "Şişli/Esentepe Mahallesi"
- ],
- "center": [
-  41.0665,
-  29.015
- ],
- "about": {
-  "tr": "Köprüden önceki son düğüm: metrobüs, viyadük, plaza, korna. Ortasında İstanbul'un en sessiz bahçesi, mezarlık.",
-  "en": "The last knot before the bridge: metrobus, ramps, office blocks, horns. In the middle lies the city's quietest garden, the cemetery."
- },
- "style": {
-  "facades": {
-   "office": 4,
-   "apartment": 5,
-   "glass-tower": 2,
-   "estate": 1
+  "id": "zincirlikuyu",
+  "name": {
+    "tr": "Zincirlikuyu ve Gayrettepe",
+    "en": "Zincirlikuyu and Gayrettepe"
   },
-  "palette": [
-   "#c9ccd0",
-   "#e4e0d8",
-   "#a9b4bf",
-   "#d8c9ae",
-   "#8f9aa6",
-   "#b9a793"
+  "municipality": "Beşiktaş",
+  "side": "europe",
+  "neighbourhoods": [
+    "Beşiktaş/Balmumcu Mahallesi",
+    "Beşiktaş/Dikilitaş Mahallesi",
+    "Beşiktaş/Gayrettepe Mahallesi",
+    "Beşiktaş/Levazım Mahallesi",
+    "Şişli/Esentepe Mahallesi"
   ],
-  "roofs": {
-   "flat": 8,
-   "hipped": 1
+  "center": [
+    41.0665,
+    29.015
+  ],
+  "about": {
+    "tr": "Köprüden önceki son düğüm: metrobüs, viyadük, plaza, korna. Ortasında İstanbul'un en sessiz bahçesi, mezarlık.",
+    "en": "The last knot before the bridge: metrobus, ramps, office blocks, horns. In the middle lies the city's quietest garden, the cemetery."
   },
-  "floors": {
-   "min": 4,
-   "max": 12,
-   "typical": 7
+  "style": {
+    "facades": {
+      "office": 4,
+      "apartment": 5,
+      "glass-tower": 2,
+      "estate": 1
+    },
+    "palette": [
+      "#c9ccd0",
+      "#e4e0d8",
+      "#a9b4bf",
+      "#d8c9ae",
+      "#8f9aa6",
+      "#b9a793"
+    ],
+    "roofs": {
+      "flat": 8,
+      "hipped": 1
+    },
+    "floors": {
+      "min": 4,
+      "max": 12,
+      "typical": 7
+    },
+    "shopfronts": 0.4,
+    "streets": "asphalt",
+    "wear": 0.3,
+    "greenery": 0.25
   },
-  "shopfronts": 0.4,
-  "streets": "asphalt",
-  "wear": 0.3,
-  "greenery": 0.25
- },
- "life": {
-  "pedestrians": 1.2,
-  "traffic": 1.8,
-  "parkedCars": 0.9,
-  "people": {
-   "office-worker": 6,
-   "businessman": 2,
-   "student": 1,
-   "worker": 1,
-   "simit-seller": 0.5,
-   "police": 0.5
-  },
-  "vehicles": {
-   "taxi": 4,
-   "kompakt-suv": 3,
-   "city-bus": 1,
-   "scooter-courier": 2,
-   "panel-van": 1,
-   "minibus-blue": 1
-  },
-  "animals": {
-   "cats": 10,
-   "dogs": 3,
-   "pigeons": 18
-  }
- },
- "landmarks": [
-  {
-   "id": "zorlu-center",
-   "name": {
-    "tr": "Zorlu Center",
-    "en": "Zorlu Center"
-   },
-   "kind": "skyscraper",
-   "file": "landmarks/zorlu-center",
-   "at": [
-    41.067,
-    29.017
-   ],
-   "headingDeg": 0,
-   "height": 98,
-   "radius": 135,
-   "clear": {
-    "osm": [
-     "w1251363333",
-     "w1251363335",
-     "w1251363336",
-     "w1251363337",
-     "w1251363338",
-     "w1251363339",
-     "w1251733110",
-     "w1251733111",
-     "w1251733112",
-     "w1251733113"
-    ]
-   },
-   "terrain": [
-    {
-     "shape": {
-      "circle": [
-       41.067,
-       29.017
-      ],
-      "radius": 125
-     },
-     "y": "average",
-     "blend": 12
+  "life": {
+    "pedestrians": 1.2,
+    "traffic": 1.8,
+    "parkedCars": 0.9,
+    "people": {
+      "office-worker": 6,
+      "businessman": 2,
+      "student": 1,
+      "worker": 1,
+      "simit-seller": 0.5,
+      "police": 0.5
+    },
+    "vehicles": {
+      "taxi": 4,
+      "kompakt-suv": 3,
+      "city-bus": 1,
+      "scooter-courier": 2,
+      "panel-van": 1,
+      "minibus-blue": 1
+    },
+    "animals": {
+      "cats": 10,
+      "dogs": 3,
+      "pigeons": 18
     }
-   ],
-   "about": {
-    "tr": "Köprü yolunun dibinde yeşil teraslarla kaplı bir at nalı ve dört cam kule. İçinde alışveriş de var, tiyatro da.",
-    "en": "A horseshoe covered in green terraces with four glass towers, right by the bridge road. Shopping inside, and a theatre too."
-   }
   },
-  {
-   "id": "mezarlik-kapisi",
-   "name": {
-    "tr": "Zincirlikuyu Mezarlığı Kapısı",
-    "en": "Zincirlikuyu Cemetery Gate"
-   },
-   "kind": "monument",
-   "file": "landmarks/mezarlik-kapisi",
-   "at": [
-    41.075614,
-    29.011582
-   ],
-   "headingDeg": 0,
-   "height": 11,
-   "radius": 13,
-   "about": {
-    "tr": "Kapının üstündeki 'Her canlı ölümü tadacaktır' yazısını trafikte bekleyen herkes ezbere bilir.",
-    "en": "Everyone stuck in traffic knows the line over this gate by heart: every living soul shall taste death."
-   }
-  }
- ],
- "places": [
-  {
-   "id": "zincirlikuyu-metrobus",
-   "name": {
-    "tr": "Zincirlikuyu Metrobüs Durağı",
-    "en": "Zincirlikuyu Metrobus Stop"
-   },
-   "type": "station",
-   "at": [
-    41.0662,
-    29.0131
-   ]
-  },
-  {
-   "id": "zorlu-avlusu",
-   "name": {
-    "tr": "Zorlu Meydanı",
-    "en": "Zorlu Square"
-   },
-   "type": "square",
-   "at": [
-    41.066625,
-    29.017394
-   ]
-  },
-  {
-   "id": "plaza-kahvesi",
-   "name": {
-    "tr": "Mesai Kahve",
-    "en": "Overtime Coffee"
-   },
-   "type": "cafe",
-   "at": [
-    41.066207,
-    29.017267
-   ],
-   "shop": "coffee-house",
-   "headingDeg": 90
-  },
-  {
-   "id": "kuyu-buffet",
-   "name": {
-    "tr": "Düğüm Büfe",
-    "en": "Knot Snack Bar"
-   },
-   "type": "food",
-   "at": [
-    41.066207,
-    29.017819
-   ],
-   "shop": "snack-bar",
-   "headingDeg": 270
-  }
- ],
- "props": [
-  {
-   "prop": "bench-plaza",
-   "at": [
-    41.066721,
-    29.017224
-   ],
-   "headingDeg": 90,
-   "row": {
-    "count": 4,
-    "spacing": 4
-   }
-  },
-  {
-   "prop": "lamp-boulevard",
-   "at": [
-    41.066979,
-    29.017097
-   ],
-   "headingDeg": 90,
-   "row": {
-    "count": 5,
-    "spacing": 14
-   }
-  },
-  {
-   "prop": "cafe-set-umbrella",
-   "at": [
-    41.066303,
-    29.017352
-   ],
-   "headingDeg": 90,
-   "row": {
-    "count": 4,
-    "spacing": 3
-   }
-  },
-  {
-   "prop": "tree-grate",
-   "at": [
-    41.066657,
-    29.017691
-   ],
-   "headingDeg": 270,
-   "row": {
-    "count": 4,
-    "spacing": 6
-   }
-  },
-  {
-   "prop": "bin-square",
-   "at": [
-    41.066528,
-    29.017241
-   ],
-   "headingDeg": 90
-  },
-  {
-   "prop": "simit-cart",
-   "at": [
-    41.066786,
-    29.017564
-   ],
-   "headingDeg": 0
-  },
-  {
-   "prop": "bike-stand-used",
-   "at": [
-    41.066078,
-    29.017182
-   ],
-   "headingDeg": 90
-  },
-  {
-   "prop": "advert-column",
-   "at": [
-    41.066979,
-    29.017522
-   ],
-   "headingDeg": 0
-  },
-  {
-   "prop": "flower-bed",
-   "at": [
-    41.066464,
-    29.017479
-   ],
-   "headingDeg": 0,
-   "row": {
-    "count": 2,
-    "spacing": 6
-   }
-  },
-  {
-   "prop": "flower-bucket",
-   "at": [
-    41.07558,
-    29.01166
-   ],
-   "headingDeg": 0,
-   "row": {
-    "count": 3,
-    "spacing": 1.2
-   }
-  },
-  {
-   "prop": "bench-stone",
-   "at": [
-    41.07552,
-    29.0114
-   ],
-   "headingDeg": 0,
-   "row": {
-    "count": 2,
-    "spacing": 3
-   }
-  }
- ],
- "people": [
-  {
-   "archetype": "office-worker",
-   "activity": "phone",
-   "at": [
-    41.066721,
-    29.017394
-   ],
-   "headingDeg": 0,
-   "hours": [
-    8,
-    19
-   ]
-  },
-  {
-   "archetype": "office-worker",
-   "activity": "talk",
-   "at": [
-    41.066561,
-    29.017437
-   ],
-   "headingDeg": 90,
-   "hours": [
-    12,
-    15
-   ]
-  },
-  {
-   "archetype": "businessman",
-   "activity": "listen",
-   "at": [
-    41.066561,
-    29.017479
-   ],
-   "headingDeg": 270,
-   "hours": [
-    12,
-    15
-   ]
-  },
-  {
-   "archetype": "simit-seller",
-   "activity": "sell",
-   "at": [
-    41.066811,
-    29.017581
-   ],
-   "headingDeg": 180,
-   "hours": [
-    6,
-    19
-   ]
-  },
-  {
-   "archetype": "office-worker",
-   "activity": "sit",
-   "at": [
-    41.066715,
-    29.017233
-   ],
-   "headingDeg": 90
-  },
-  {
-   "archetype": "student",
-   "activity": "selfie",
-   "at": [
-    41.066335,
-    29.017606
-   ],
-   "headingDeg": 0
-  },
-  {
-   "archetype": "shopkeeper",
-   "activity": "sell",
-   "at": [
-    41.07559,
-    29.01168
-   ],
-   "headingDeg": 0,
-   "hours": [
-    8,
-    18
-   ]
-  },
-  {
-   "archetype": "elder-woman",
-   "activity": "pray",
-   "at": [
-    41.0755,
-    29.0116
-   ],
-   "headingDeg": 180,
-   "hours": [
-    8,
-    18
-   ]
-  },
-  {
-   "archetype": "police",
-   "activity": "idle",
-   "at": [
-    41.07561,
-    29.01146
-   ],
-   "headingDeg": 0
-  }
- ],
- "vehicles": [
-  {
-   "vehicle": "scooter-courier",
-   "at": [
-    41.066464,
-    29.017819
-   ],
-   "headingDeg": 200,
-   "chance": 0.7
-  },
-  {
-   "vehicle": "taxi",
-   "at": [
-    41.07572,
-    29.0114
-   ],
-   "headingDeg": 90,
-   "chance": 0.7
-  },
-  {
-   "vehicle": "taxi",
-   "at": [
-    41.07573,
-    29.0118
-   ],
-   "headingDeg": 90,
-   "chance": 0.7
-  },
-  {
-   "vehicle": "vip-van",
-   "at": [
-    41.0757,
-    29.01215
-   ],
-   "headingDeg": 90,
-   "chance": 0.5
-  }
- ],
- "beads": [
-  {
-   "at": [
-    41.07553,
-    29.0117
-   ],
-   "y": 1.0,
-   "hint": {
-    "tr": "Kapıda çiçek satan teyzenin kovalarının arasında.",
-    "en": "Among the buckets of the flower seller at the gate."
-   }
-  },
-  {
-   "at": [
-    41.066953,
-    29.017539
-   ],
-   "y": 1.0,
-   "hint": {
-    "tr": "Reklam kulesinin arkasında; kimse reklamın arkasına bakmaz.",
-    "en": "Behind the advert column; nobody ever looks behind an advert."
-   }
-  },
-  {
-   "at": [
-    41.066078,
-    29.017055
-   ],
-   "y": 1.0,
-   "hint": {
-    "tr": "Bisikletlerin arasında; trafiğin ortasında bisiklete binen bulur.",
-    "en": "Among the bicycles; only one who cycles in this traffic will find it."
-   }
-  }
- ]
+  "landmarks": [],
+  "places": [
+    {
+      "id": "zincirlikuyu-metrobus",
+      "name": {
+        "tr": "Zincirlikuyu Metrobüs Durağı",
+        "en": "Zincirlikuyu Metrobus Stop"
+      },
+      "type": "station",
+      "at": [
+        41.0662,
+        29.0131
+      ]
+    },
+    {
+      "id": "zorlu-avlusu",
+      "name": {
+        "tr": "Zorlu Meydanı",
+        "en": "Zorlu Square"
+      },
+      "type": "square",
+      "at": [
+        41.066625,
+        29.017394
+      ]
+    },
+    {
+      "id": "plaza-kahvesi",
+      "name": {
+        "tr": "Mesai Kahve",
+        "en": "Overtime Coffee"
+      },
+      "type": "cafe",
+      "at": [
+        41.066207,
+        29.017267
+      ],
+      "shop": "coffee-house",
+      "headingDeg": 90
+    },
+    {
+      "id": "kuyu-buffet",
+      "name": {
+        "tr": "Düğüm Büfe",
+        "en": "Knot Snack Bar"
+      },
+      "type": "food",
+      "at": [
+        41.066207,
+        29.017819
+      ],
+      "shop": "snack-bar",
+      "headingDeg": 270
+    }
+  ],
+  "props": [
+    {
+      "prop": "bench-plaza",
+      "at": [
+        41.066721,
+        29.017224
+      ],
+      "headingDeg": 90,
+      "row": {
+        "count": 4,
+        "spacing": 4
+      }
+    },
+    {
+      "prop": "lamp-boulevard",
+      "at": [
+        41.066979,
+        29.017097
+      ],
+      "headingDeg": 90,
+      "row": {
+        "count": 5,
+        "spacing": 14
+      }
+    },
+    {
+      "prop": "cafe-set-umbrella",
+      "at": [
+        41.066303,
+        29.017352
+      ],
+      "headingDeg": 90,
+      "row": {
+        "count": 4,
+        "spacing": 3
+      }
+    },
+    {
+      "prop": "tree-grate",
+      "at": [
+        41.066657,
+        29.017691
+      ],
+      "headingDeg": 270,
+      "row": {
+        "count": 4,
+        "spacing": 6
+      }
+    },
+    {
+      "prop": "bin-square",
+      "at": [
+        41.066528,
+        29.017241
+      ],
+      "headingDeg": 90
+    },
+    {
+      "prop": "simit-cart",
+      "at": [
+        41.066786,
+        29.017564
+      ],
+      "headingDeg": 0
+    },
+    {
+      "prop": "bike-stand-used",
+      "at": [
+        41.066078,
+        29.017182
+      ],
+      "headingDeg": 90
+    },
+    {
+      "prop": "advert-column",
+      "at": [
+        41.066979,
+        29.017522
+      ],
+      "headingDeg": 0
+    },
+    {
+      "prop": "flower-bed",
+      "at": [
+        41.066464,
+        29.017479
+      ],
+      "headingDeg": 0,
+      "row": {
+        "count": 2,
+        "spacing": 6
+      }
+    },
+    {
+      "prop": "flower-bucket",
+      "at": [
+        41.07558,
+        29.01166
+      ],
+      "headingDeg": 0,
+      "row": {
+        "count": 3,
+        "spacing": 1.2
+      }
+    },
+    {
+      "prop": "bench-stone",
+      "at": [
+        41.07552,
+        29.0114
+      ],
+      "headingDeg": 0,
+      "row": {
+        "count": 2,
+        "spacing": 3
+      }
+    }
+  ],
+  "people": [
+    {
+      "archetype": "office-worker",
+      "activity": "phone",
+      "at": [
+        41.066721,
+        29.017394
+      ],
+      "headingDeg": 0,
+      "hours": [
+        8,
+        19
+      ]
+    },
+    {
+      "archetype": "office-worker",
+      "activity": "talk",
+      "at": [
+        41.066561,
+        29.017437
+      ],
+      "headingDeg": 90,
+      "hours": [
+        12,
+        15
+      ]
+    },
+    {
+      "archetype": "businessman",
+      "activity": "listen",
+      "at": [
+        41.066561,
+        29.017479
+      ],
+      "headingDeg": 270,
+      "hours": [
+        12,
+        15
+      ]
+    },
+    {
+      "archetype": "simit-seller",
+      "activity": "sell",
+      "at": [
+        41.066811,
+        29.017581
+      ],
+      "headingDeg": 180,
+      "hours": [
+        6,
+        19
+      ]
+    },
+    {
+      "archetype": "office-worker",
+      "activity": "sit",
+      "at": [
+        41.066715,
+        29.017233
+      ],
+      "headingDeg": 90
+    },
+    {
+      "archetype": "student",
+      "activity": "selfie",
+      "at": [
+        41.066335,
+        29.017606
+      ],
+      "headingDeg": 0
+    },
+    {
+      "archetype": "shopkeeper",
+      "activity": "sell",
+      "at": [
+        41.07559,
+        29.01168
+      ],
+      "headingDeg": 0,
+      "hours": [
+        8,
+        18
+      ]
+    },
+    {
+      "archetype": "elder-woman",
+      "activity": "pray",
+      "at": [
+        41.0755,
+        29.0116
+      ],
+      "headingDeg": 180,
+      "hours": [
+        8,
+        18
+      ]
+    },
+    {
+      "archetype": "police",
+      "activity": "idle",
+      "at": [
+        41.07561,
+        29.01146
+      ],
+      "headingDeg": 0
+    }
+  ],
+  "vehicles": [
+    {
+      "vehicle": "scooter-courier",
+      "at": [
+        41.066464,
+        29.017819
+      ],
+      "headingDeg": 200,
+      "chance": 0.7
+    },
+    {
+      "vehicle": "taxi",
+      "at": [
+        41.07572,
+        29.0114
+      ],
+      "headingDeg": 90,
+      "chance": 0.7
+    },
+    {
+      "vehicle": "taxi",
+      "at": [
+        41.07573,
+        29.0118
+      ],
+      "headingDeg": 90,
+      "chance": 0.7
+    },
+    {
+      "vehicle": "vip-van",
+      "at": [
+        41.0757,
+        29.01215
+      ],
+      "headingDeg": 90,
+      "chance": 0.5
+    }
+  ],
+  "beads": [
+    {
+      "at": [
+        41.07553,
+        29.0117
+      ],
+      "y": 1.0,
+      "hint": {
+        "tr": "Kapıda çiçek satan teyzenin kovalarının arasında.",
+        "en": "Among the buckets of the flower seller at the gate."
+      }
+    },
+    {
+      "at": [
+        41.066953,
+        29.017539
+      ],
+      "y": 1.0,
+      "hint": {
+        "tr": "Reklam kulesinin arkasında; kimse reklamın arkasına bakmaz.",
+        "en": "Behind the advert column; nobody ever looks behind an advert."
+      }
+    },
+    {
+      "at": [
+        41.066078,
+        29.017055
+      ],
+      "y": 1.0,
+      "hint": {
+        "tr": "Bisikletlerin arasında; trafiğin ortasında bisiklete binen bulur.",
+        "en": "Among the bicycles; only one who cycles in this traffic will find it."
+      }
+    }
+  ]
 }
