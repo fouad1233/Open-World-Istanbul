@@ -1,0 +1,663 @@
+{
+ "id": "balat",
+ "name": {
+  "tr": "Balat",
+  "en": "Balat"
+ },
+ "municipality": "Fatih",
+ "side": "europe",
+ "neighbourhoods": [
+  "Fatih/Balat Mahallesi"
+ ],
+ "center": [
+  41.031,
+  28.947
+ ],
+ "about": {
+  "tr": "Rengârenk cumbalı evler, iki pencere arasına gerilmiş çamaşırlar, köşede kahve, ötede mezatçı. Fotoğraf çeken de çok, yaşayan da.",
+  "en": "Coloured bay-windowed houses, washing strung between windows, coffee on the corner and an auctioneer further on."
+ },
+ "style": {
+  "facades": {
+   "rowhouse": 9,
+   "levantine": 2,
+   "apartment": 2,
+   "timber": 1
+  },
+  "palette": [
+   "#c9533f",
+   "#e3a13a",
+   "#3f7f8f",
+   "#8aa66b",
+   "#d88a8a",
+   "#ecdcaa",
+   "#7b628f",
+   "#b5623b",
+   "#5f8fc0",
+   "#e7e0cf"
+  ],
+  "roofs": {
+   "flat": 5,
+   "hipped": 4,
+   "gabled": 1
+  },
+  "floors": {
+   "min": 2,
+   "max": 4,
+   "typical": 3
+  },
+  "shopfronts": 0.55,
+  "streets": "cobble",
+  "wear": 0.55,
+  "greenery": 0.12
+ },
+ "life": {
+  "pedestrians": 1.5,
+  "traffic": 0.3,
+  "parkedCars": 0.7,
+  "people": {
+   "local-woman": 3,
+   "local-man": 2,
+   "tourist": 5,
+   "child": 3,
+   "elder-man": 2,
+   "shopkeeper": 2,
+   "student": 2
+  },
+  "vehicles": {
+   "haci-124": 4,
+   "anatol-s16": 3,
+   "toroslu-12": 3,
+   "triporter": 1,
+   "taxi": 1
+  },
+  "animals": {
+   "cats": 22,
+   "dogs": 4,
+   "gulls": 8,
+   "pigeons": 14
+  }
+ },
+ "landmarks": [
+  {
+   "id": "balat-renkli-evler",
+   "name": {
+    "tr": "Balat'ın Renkli Evleri",
+    "en": "Coloured Houses of Balat"
+   },
+   "kind": "house",
+   "file": "landmarks/balat-renkli-evler",
+   "at": [
+    41.031426,
+    28.946405
+   ],
+   "headingDeg": 295,
+   "height": 16.5,
+   "radius": 16,
+   "about": {
+    "tr": "Merdivenli Yokuş'un yan yana dizilmiş boyalı evleri. Her biri ayrı renk, çünkü komşunun rengini almak ayıp sayılır.",
+    "en": "The painted row of Merdivenli Yokuş. No two neighbours share a colour."
+   },
+   "clear": {
+    "osm": [
+     "w527365787",
+     "w527365788",
+     "w527365789",
+     "w527365790",
+     "w527365791",
+     "w527365792",
+     "w527365793",
+     "w527365794"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.031426,
+       28.946405
+      ],
+      "radius": 15
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ]
+  },
+  {
+   "id": "balat-sveti-stefan",
+   "name": {
+    "tr": "Sveti Stefan Bulgar Kilisesi",
+    "en": "Bulgarian St Stephen Church"
+   },
+   "kind": "church",
+   "file": "landmarks/balat-sveti-stefan",
+   "at": [
+    41.031786,
+    28.949698
+   ],
+   "headingDeg": 227,
+   "height": 40.2,
+   "radius": 22,
+   "about": {
+    "tr": "Demir kilise: parçaları 1890'larda Viyana'da dökülmüş, Tuna'dan gemiyle getirilip burada cıvatalanmış.",
+    "en": "The iron church: cast in Vienna in the 1890s, shipped down the Danube and bolted together here."
+   },
+   "clear": {
+    "osm": [
+     "w175519383"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.031786,
+       28.949698
+      ],
+      "radius": 18
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ]
+  },
+  {
+   "id": "balat-ahrida",
+   "name": {
+    "tr": "Ahrida Sinagogu",
+    "en": "Ahrida Synagogue"
+   },
+   "kind": "synagogue",
+   "file": "landmarks/balat-ahrida",
+   "at": [
+    41.032912,
+    28.945519
+   ],
+   "headingDeg": 115,
+   "height": 9.8,
+   "radius": 17,
+   "about": {
+    "tr": "İstanbul'un en eski sinagoglarından; Balkanlar'daki Ohri'den gelen Yahudiler kurdu. Kürsüsü gemi pruvasına benzer.",
+    "en": "One of the oldest synagogues of the city, founded by Jews from Ohrid. Its pulpit is shaped like the prow of a ship."
+   },
+   "clear": {
+    "osm": [
+     "w175520628"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.032912,
+       28.945519
+      ],
+      "radius": 17
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ]
+  },
+  {
+   "id": "balat-ferruh-kethuda",
+   "name": {
+    "tr": "Ferruh Kethüda Camii",
+    "en": "Ferruh Kethüda Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/balat-ferruh-kethuda",
+   "at": [
+    41.034454,
+    28.945747
+   ],
+   "headingDeg": 318,
+   "height": 20.7,
+   "radius": 18,
+   "about": {
+    "tr": "Sinan'ın 1562'de yaptığı sade cami. Avlusunda bir zamanlar mahalle mahkemesi kurulurmuş.",
+    "en": "A plain mosque by Sinan from 1562. The neighbourhood court once sat in its yard."
+   },
+   "clear": {
+    "osm": [
+     "w498785039"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.034454,
+       28.945747
+      ],
+      "radius": 20
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ]
+  },
+  {
+   "id": "balat-iskele",
+   "name": {
+    "tr": "Balat İskelesi",
+    "en": "Balat Pier"
+   },
+   "kind": "pier",
+   "file": "landmarks/balat-iskele",
+   "at": [
+    41.03305,
+    28.94995
+   ],
+   "headingDeg": 52,
+   "height": 4.2,
+   "radius": 10,
+   "about": {
+    "tr": "Haliç vapuru burada yanaşır. Eyüp'e de Eminönü'ne de en keyifli yol sudan.",
+    "en": "The Golden Horn ferry calls here. The nicest way to Eyüp or Eminönü is over the water."
+   },
+   "y": 0
+  }
+ ],
+ "places": [
+  {
+   "id": "balat-mezat",
+   "name": {
+    "tr": "Balat Mezat Sokağı",
+    "en": "Balat Auction Street"
+   },
+   "type": "square",
+   "at": [
+    41.031577,
+    28.948694
+   ]
+  },
+  {
+   "id": "balat-kahve",
+   "name": {
+    "tr": "Cumba Altı Kahvesi",
+    "en": "Under the Bay Café"
+   },
+   "type": "cafe",
+   "at": [
+    41.031998,
+    28.948329
+   ],
+   "shop": "coffee-house",
+   "headingDeg": 225
+  },
+  {
+   "id": "balat-eskici",
+   "name": {
+    "tr": "Sandık Lekesi Antika",
+    "en": "Old Trunk Antiques"
+   },
+   "type": "shop",
+   "at": [
+    41.031118,
+    28.949188
+   ],
+   "shop": "carpets-souvenirs",
+   "headingDeg": 225
+  },
+  {
+   "id": "balat-firin",
+   "name": {
+    "tr": "Yokuş Fırını",
+    "en": "Slope Bakery"
+   },
+   "type": "shop",
+   "at": [
+    41.030738,
+    28.949547
+   ],
+   "shop": "bakery",
+   "headingDeg": 45
+  },
+  {
+   "id": "balat-foto",
+   "name": {
+    "tr": "Renkli Evler",
+    "en": "The Coloured Houses"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.031429,
+    28.946275
+   ]
+  }
+ ],
+ "props": [
+  {
+   "prop": "chalk-board",
+   "at": [
+    41.031998,
+    28.948329
+   ],
+   "headingDeg": 225
+  },
+  {
+   "prop": "cafe-set-2",
+   "at": [
+    41.03158,
+    28.948698
+   ],
+   "headingDeg": 225,
+   "row": {
+    "count": 3,
+    "spacing": 2.2
+   }
+  },
+  {
+   "prop": "bookseller-table",
+   "at": [
+    41.031118,
+    28.949188
+   ],
+   "headingDeg": 225
+  },
+  {
+   "prop": "copper-table",
+   "at": [
+    41.031098,
+    28.949215
+   ],
+   "headingDeg": 225
+  },
+  {
+   "prop": "carpet-hung",
+   "at": [
+    41.031138,
+    28.949161
+   ],
+   "headingDeg": 225
+  },
+  {
+   "prop": "clothes-rail",
+   "at": [
+    41.031527,
+    28.948723
+   ],
+   "headingDeg": 45
+  },
+  {
+   "prop": "tea-stool",
+   "at": [
+    41.031563,
+    28.948675
+   ],
+   "headingDeg": 45,
+   "row": {
+    "count": 4,
+    "spacing": 0.9
+   }
+  },
+  {
+   "prop": "tub-wood",
+   "at": [
+    41.031443,
+    28.946311
+   ],
+   "headingDeg": 295,
+   "row": {
+    "count": 3,
+    "spacing": 2.5
+   }
+  },
+  {
+   "prop": "food-bowls",
+   "at": [
+    41.031176,
+    28.946156
+   ],
+   "headingDeg": 295
+  },
+  {
+   "prop": "cat-house",
+   "at": [
+    41.031679,
+    28.946487
+   ],
+   "headingDeg": 295
+  },
+  {
+   "prop": "flag-string",
+   "at": [
+    41.031104,
+    28.949169
+   ],
+   "headingDeg": 45
+  },
+  {
+   "prop": "bulb-string-coloured",
+   "at": [
+    41.031577,
+    28.948694
+   ],
+   "headingDeg": 45
+  },
+  {
+   "prop": "chalk-board",
+   "at": [
+    41.030604,
+    28.948053
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "laundry-rack",
+   "at": [
+    41.029834,
+    28.947761
+   ],
+   "headingDeg": 270
+  }
+ ],
+ "people": [
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.031429,
+    28.946276
+   ],
+   "headingDeg": 115,
+   "chance": 0.85
+  },
+  {
+   "archetype": "tourist",
+   "activity": "phone",
+   "at": [
+    41.031402,
+    28.946254
+   ],
+   "headingDeg": 115,
+   "chance": 0.85
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "talk",
+   "at": [
+    41.031666,
+    28.946454
+   ],
+   "headingDeg": 200,
+   "chance": 0.85
+  },
+  {
+   "archetype": "elder-woman",
+   "activity": "sit",
+   "at": [
+    41.031189,
+    28.946142
+   ],
+   "headingDeg": 295,
+   "chance": 0.85
+  },
+  {
+   "archetype": "child",
+   "activity": "clap",
+   "at": [
+    41.031207,
+    28.946125
+   ],
+   "headingDeg": 20,
+   "chance": 0.7,
+   "hours": [
+    10,
+    20
+   ]
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "sit-tea",
+   "at": [
+    41.031998,
+    28.948329
+   ],
+   "headingDeg": 225,
+   "chance": 0.85
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "sweep",
+   "at": [
+    41.031118,
+    28.949188
+   ],
+   "headingDeg": 225,
+   "chance": 0.6,
+   "hours": [
+    8,
+    12
+   ]
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit-tea",
+   "at": [
+    41.031563,
+    28.948675
+   ],
+   "headingDeg": 45,
+   "chance": 0.85
+  },
+  {
+   "archetype": "musician",
+   "activity": "play-saz",
+   "at": [
+    41.030761,
+    28.949578
+   ],
+   "headingDeg": 225,
+   "chance": 0.6,
+   "hours": [
+    15,
+    22
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "talk",
+   "at": [
+    41.031572,
+    28.948704
+   ],
+   "headingDeg": 45,
+   "chance": 0.85
+  },
+  {
+   "archetype": "local-man",
+   "activity": "lean",
+   "at": [
+    41.030604,
+    28.948055
+   ],
+   "headingDeg": 270,
+   "chance": 0.85
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "haci-124",
+   "at": [
+    41.029834,
+    28.947749
+   ],
+   "headingDeg": 8,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "anatol-s16",
+   "at": [
+    41.029022,
+    28.947552
+   ],
+   "headingDeg": 10,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "toroslu-12",
+   "at": [
+    41.03109,
+    28.946101
+   ],
+   "headingDeg": 25,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "triporter",
+   "at": [
+    41.030741,
+    28.949552
+   ],
+   "headingDeg": 135,
+   "chance": 0.5
+  },
+  {
+   "vehicle": "haci-124",
+   "at": [
+    41.030604,
+    28.948043
+   ],
+   "headingDeg": 15,
+   "chance": 0.5
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.031675,
+    28.946492
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "En renkli kapının eşiğine bak; kedi oturuyorsa kaldırma, yanından al.",
+    "en": "Look at the step of the brightest door; go round the cat."
+   }
+  },
+  {
+   "at": [
+    41.031118,
+    28.949198
+   ],
+   "y": 1.1,
+   "hint": {
+    "tr": "Mezatta satılmayan tek şey, masanın arkasında.",
+    "en": "The one thing nobody bid on is behind the table."
+   }
+  },
+  {
+   "at": [
+    41.031786,
+    28.94992
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Demirden kilisenin arkasında; mıknatısın yetmez, gözün yetsin.",
+    "en": "Behind the iron church. A magnet will not help."
+   }
+  }
+ ]
+}

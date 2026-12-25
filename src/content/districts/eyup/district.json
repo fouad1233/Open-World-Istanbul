@@ -1,0 +1,747 @@
+{
+ "id": "eyup",
+ "name": {
+  "tr": "Eyüp Sultan",
+  "en": "Eyüp Sultan"
+ },
+ "municipality": "Eyüpsultan",
+ "side": "europe",
+ "neighbourhoods": [
+  "Eyüpsultan/Defterdar Mahallesi",
+  "Eyüpsultan/Düğmeciler Mahallesi",
+  "Eyüpsultan/Merkez Mahallesi",
+  "Eyüpsultan/Nişancı Mahallesi",
+  "Eyüpsultan/İslambey Mahallesi"
+ ],
+ "center": [
+  41.0478,
+  28.9337
+ ],
+ "about": {
+  "tr": "İstanbul'un duası. Sünnet kıyafetli çocuklar, güvercin yemi satan teyzeler, ulu çınarın altında sıra bekleyenler.",
+  "en": "Where the city comes to pray: boys in circumcision white, women selling pigeon feed, queues under the great plane tree."
+ },
+ "style": {
+  "facades": {
+   "apartment": 5,
+   "rowhouse": 2,
+   "ottoman": 2,
+   "timber": 1,
+   "civic": 1
+  },
+  "palette": [
+   "#e8e0cc",
+   "#cfd8c8",
+   "#d9c7a3",
+   "#c9b8a6",
+   "#b9c6cc",
+   "#efe9dc",
+   "#c7a58a"
+  ],
+  "roofs": {
+   "hipped": 6,
+   "flat": 3,
+   "gabled": 1
+  },
+  "floors": {
+   "min": 2,
+   "max": 5,
+   "typical": 3
+  },
+  "shopfronts": 0.65,
+  "streets": "mixed",
+  "wear": 0.35,
+  "greenery": 0.45
+ },
+ "life": {
+  "pedestrians": 1.8,
+  "traffic": 0.5,
+  "parkedCars": 0.45,
+  "people": {
+   "local-woman": 5,
+   "elder-woman": 3,
+   "local-man": 4,
+   "elder-man": 3,
+   "child": 4,
+   "tourist": 2,
+   "simit-seller": 1,
+   "shopkeeper": 1
+  },
+  "vehicles": {
+   "taxi": 3,
+   "minibus-blue": 2,
+   "city-bus": 1,
+   "toroslu-12": 1
+  },
+  "animals": {
+   "cats": 14,
+   "dogs": 4,
+   "gulls": 14,
+   "pigeons": 90
+  }
+ },
+ "landmarks": [
+  {
+   "id": "eyup-sultan-camii",
+   "name": {
+    "tr": "Eyüp Sultan Camii ve Türbesi",
+    "en": "Eyüp Sultan Mosque and Tomb"
+   },
+   "kind": "mosque",
+   "file": "landmarks/eyup-sultan-camii",
+   "at": [
+    41.047963,
+    28.93379
+   ],
+   "headingDeg": 326.3,
+   "height": 45.4,
+   "radius": 49,
+   "about": {
+    "tr": "Peygamber'in sancaktarı Ebu Eyyub el-Ensari burada yatıyor. Osmanlı padişahları tahta çıkınca kılıcı bu çınarın altında kuşanırdı.",
+    "en": "The Prophet's standard bearer lies here. Ottoman sultans were girded with the sword under this plane tree."
+   },
+   "clear": {
+    "osm": [
+     "w261821356",
+     "w398595655",
+     "w398599981",
+     "w398595656",
+     "w1068175222"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.047963,
+       28.93379
+      ],
+      "radius": 50
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ]
+  },
+  {
+   "id": "eyup-mezarlik",
+   "name": {
+    "tr": "Eyüp Mezarlığı",
+    "en": "Eyüp Cemetery"
+   },
+   "kind": "monument",
+   "file": "landmarks/eyup-mezarlik",
+   "at": [
+    41.0506,
+    28.93338
+   ],
+   "headingDeg": 0,
+   "height": 55.2,
+   "radius": 96,
+   "about": {
+    "tr": "Selviler arasında yokuş yukarı beş yüz yıllık mezar taşları. Kavuklu taş erkeğin, çiçekli taş kadının.",
+    "en": "Five centuries of gravestones climbing between cypresses: turbans for men, flowers for women."
+   },
+   "y": 7
+  },
+  {
+   "id": "eyup-pierre-loti",
+   "name": {
+    "tr": "Pierre Loti Kahvesi",
+    "en": "Pierre Loti Café"
+   },
+   "kind": "house",
+   "file": "landmarks/eyup-pierre-loti",
+   "at": [
+    41.053306,
+    28.933378
+   ],
+   "headingDeg": 70,
+   "height": 10.6,
+   "radius": 14,
+   "about": {
+    "tr": "Fransız yazar Loti'nin Haliç'i seyrettiği tepe. Çay hâlâ ince belli bardakta, manzara hâlâ bedava.",
+    "en": "The hill where the French writer Loti watched the Golden Horn. Tea still in tulip glasses, the view still free."
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.053306,
+       28.933378
+      ],
+      "radius": 18
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ]
+  },
+  {
+   "id": "eyup-teleferik",
+   "name": {
+    "tr": "Eyüp Teleferiği",
+    "en": "Eyüp Cable Car"
+   },
+   "kind": "station",
+   "file": "landmarks/eyup-teleferik",
+   "at": [
+    41.04915,
+    28.9353
+   ],
+   "headingDeg": 0,
+   "height": 60.2,
+   "radius": 498,
+   "about": {
+    "tr": "Kıyıdan Pierre Loti tepesine üç dakikada çıkarır. Altından mezarlık, karşıdan Haliç geçer.",
+    "en": "Three minutes from the shore to Pierre Loti, over the cemetery with the Golden Horn opposite."
+   },
+   "y": 1.5
+  },
+  {
+   "id": "eyup-feshane",
+   "name": {
+    "tr": "Feshane",
+    "en": "Feshane"
+   },
+   "kind": "other",
+   "file": "landmarks/eyup-feshane",
+   "at": [
+    41.044065,
+    28.93753
+   ],
+   "headingDeg": 66.3,
+   "height": 12.2,
+   "radius": 72,
+   "about": {
+    "tr": "Bir zamanlar ordunun feslerini dokuyan fabrika. Şimdi sergi ve kültür sarayı.",
+    "en": "The factory that once wove the army's fezzes, now an exhibition hall."
+   },
+   "clear": {
+    "osm": [
+     "w240079129"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.044065,
+       28.93753
+      ],
+      "radius": 75
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ]
+  },
+  {
+   "id": "eyup-zal-mahmut",
+   "name": {
+    "tr": "Zal Mahmut Paşa Camii",
+    "en": "Zal Mahmut Pasha Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/eyup-zal-mahmut",
+   "at": [
+    41.044653,
+    28.935832
+   ],
+   "headingDeg": 315,
+   "height": 40.5,
+   "radius": 18,
+   "about": {
+    "tr": "Sinan'ın iki katlı medresesiyle yokuşa yerleştirdiği cami. Kalabalığın hemen yanında, sessiz.",
+    "en": "Sinan set it on the slope with a two-level madrasa. Quiet, right beside the crowds."
+   },
+   "clear": {
+    "osm": [
+     "w331247663"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.044653,
+       28.935832
+      ],
+      "radius": 22
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ]
+  },
+  {
+   "id": "eyup-iskele",
+   "name": {
+    "tr": "Eyüp İskelesi",
+    "en": "Eyüp Pier"
+   },
+   "kind": "pier",
+   "file": "landmarks/eyup-iskele",
+   "at": [
+    41.04737,
+    28.93812
+   ],
+   "headingDeg": 60,
+   "height": 4.2,
+   "radius": 10,
+   "about": {
+    "tr": "Haliç vapurunun son duraklarından. Türbeye gelen çoğu kişi buradan iner.",
+    "en": "Near the end of the Golden Horn line; many pilgrims step off here."
+   },
+   "y": 0
+  }
+ ],
+ "places": [
+  {
+   "id": "eyup-meydani",
+   "name": {
+    "tr": "Eyüp Sultan Meydanı",
+    "en": "Eyüp Sultan Square"
+   },
+   "type": "square",
+   "at": [
+    41.047492,
+    28.933818
+   ]
+  },
+  {
+   "id": "eyup-oyuncakci",
+   "name": {
+    "tr": "Kaynana Zırıltısı Oyuncakçı",
+    "en": "Rattle Toy Shop"
+   },
+   "type": "shop",
+   "at": [
+    41.047319,
+    28.935609
+   ],
+   "shop": "corner-shop",
+   "headingDeg": 270
+  },
+  {
+   "id": "eyup-lokumcu",
+   "name": {
+    "tr": "Sancak Lokumcusu",
+    "en": "Banner Delight Shop"
+   },
+   "type": "shop",
+   "at": [
+    41.047193,
+    28.935609
+   ],
+   "shop": "lokum-shop",
+   "headingDeg": 270
+  },
+  {
+   "id": "eyup-kofteci",
+   "name": {
+    "tr": "Avlu Kebapçısı",
+    "en": "Courtyard Kebab"
+   },
+   "type": "food",
+   "at": [
+    41.046813,
+    28.935692
+   ],
+   "shop": "kebab-house",
+   "headingDeg": 270
+  },
+  {
+   "id": "eyup-mihrisah",
+   "name": {
+    "tr": "Mihrişah Valide Sultan İmareti",
+    "en": "Mihrişah Sultan Soup Kitchen"
+   },
+   "type": "monument",
+   "at": [
+    41.04722,
+    28.93462
+   ]
+  },
+  {
+   "id": "eyup-loti-manzara",
+   "name": {
+    "tr": "Pierre Loti Tepesi",
+    "en": "Pierre Loti Hill"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.05338,
+    28.93372
+   ]
+  },
+  {
+   "id": "eyup-loti-cay",
+   "name": {
+    "tr": "Loti Çay Bahçesi",
+    "en": "Loti Tea Garden"
+   },
+   "type": "cafe",
+   "at": [
+    41.05322,
+    28.9335
+   ],
+   "shop": "tea-garden",
+   "headingDeg": 70
+  }
+ ],
+ "props": [
+  {
+   "prop": "toy-stand",
+   "at": [
+    41.047346,
+    28.935597
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "toy-stand",
+   "at": [
+    41.047292,
+    28.935597
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "souvenir-stand",
+   "at": [
+    41.047238,
+    28.935597
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "toy-stand",
+   "at": [
+    41.046885,
+    28.93568
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "balloon-bunch",
+   "at": [
+    41.047528,
+    28.933913
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "cotton-candy-pole",
+   "at": [
+    41.047465,
+    28.933961
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "macun-stand",
+   "at": [
+    41.047438,
+    28.933866
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    41.047519,
+    28.933699
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "feeding-tower",
+   "at": [
+    41.047564,
+    28.933747
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "pigeon-loft",
+   "at": [
+    41.047582,
+    28.933651
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "bench-iron-green",
+   "at": [
+    41.047402,
+    28.933747
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 4,
+    "spacing": 3.2
+   }
+  },
+  {
+   "prop": "tap-row",
+   "at": [
+    41.0476,
+    28.933604
+   ],
+   "headingDeg": 56
+  },
+  {
+   "prop": "flower-bucket",
+   "at": [
+    41.047546,
+    28.933985
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 0.8
+   }
+  },
+  {
+   "prop": "tea-house-tray-table",
+   "at": [
+    41.0533,
+    28.93362
+   ],
+   "headingDeg": 70,
+   "row": {
+    "count": 4,
+    "spacing": 2.4
+   }
+  },
+  {
+   "prop": "tea-stool",
+   "at": [
+    41.05324,
+    28.9336
+   ],
+   "headingDeg": 70,
+   "row": {
+    "count": 5,
+    "spacing": 1.1
+   }
+  },
+  {
+   "prop": "bench-painted",
+   "at": [
+    41.05345,
+    28.9337
+   ],
+   "headingDeg": 70,
+   "row": {
+    "count": 2,
+    "spacing": 3
+   }
+  }
+ ],
+ "people": [
+  {
+   "archetype": "child",
+   "activity": "clap",
+   "at": [
+    41.047546,
+    28.933866
+   ],
+   "headingDeg": 300,
+   "chance": 0.9,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "local-man",
+   "activity": "selfie",
+   "at": [
+    41.047537,
+    28.933883
+   ],
+   "headingDeg": 120,
+   "chance": 0.8,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "pray",
+   "at": [
+    41.0476,
+    28.933794
+   ],
+   "headingDeg": 146,
+   "chance": 0.85
+  },
+  {
+   "archetype": "elder-woman",
+   "activity": "sell",
+   "at": [
+    41.047555,
+    28.933735
+   ],
+   "headingDeg": 90,
+   "chance": 0.85
+  },
+  {
+   "archetype": "child",
+   "activity": "talk",
+   "at": [
+    41.04751,
+    28.933842
+   ],
+   "headingDeg": 0,
+   "chance": 0.8
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "pray",
+   "at": [
+    41.0476,
+    28.93377
+   ],
+   "headingDeg": 146,
+   "chance": 0.85
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "sell",
+   "at": [
+    41.047346,
+    28.935609
+   ],
+   "headingDeg": 270,
+   "chance": 0.85
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.047519,
+    28.933681
+   ],
+   "headingDeg": 90,
+   "chance": 0.85
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "sit",
+   "at": [
+    41.047402,
+    28.933747
+   ],
+   "headingDeg": 0,
+   "chance": 0.85
+  },
+  {
+   "archetype": "tourist",
+   "activity": "phone",
+   "at": [
+    41.05336,
+    28.93374
+   ],
+   "headingDeg": 70,
+   "chance": 0.85
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit-tea",
+   "at": [
+    41.05324,
+    28.9336
+   ],
+   "headingDeg": 70,
+   "chance": 0.85
+  },
+  {
+   "archetype": "local-man",
+   "activity": "sit-tea",
+   "at": [
+    41.05324,
+    28.93366
+   ],
+   "headingDeg": 250,
+   "chance": 0.85
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "selfie",
+   "at": [
+    41.0534,
+    28.93376
+   ],
+   "headingDeg": 250,
+   "chance": 0.85
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.046215,
+    28.935699
+   ],
+   "headingDeg": 345,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "minibus-blue",
+   "at": [
+    41.046107,
+    28.935675
+   ],
+   "headingDeg": 345,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.046323,
+    28.935699
+   ],
+   "headingDeg": 345,
+   "chance": 0.5
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.047573,
+    28.933663
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Güvercinlerin yemini kim veriyorsa, onun arkasına bak.",
+    "en": "Look behind whoever feeds the pigeons."
+   }
+  },
+  {
+   "at": [
+    41.05346,
+    28.93366
+   ],
+   "y": 0.9,
+   "hint": {
+    "tr": "Manzaraya en yakın iskemlenin altında; çayını bitirmeden kalkma.",
+    "en": "Under the stool closest to the view. Finish your tea first."
+   }
+  },
+  {
+   "at": [
+    41.051,
+    28.93335
+   ],
+   "y": 1.0,
+   "hint": {
+    "tr": "Selvilerin ortasında, kavuklu taşların sırdaşı.",
+    "en": "Among the cypresses, keeper of the turbaned stones."
+   }
+  }
+ ]
+}
