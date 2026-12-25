@@ -1,0 +1,683 @@
+{
+ "id": "fenerbahce",
+ "name": {
+  "tr": "Fenerbahçe ve Kalamış",
+  "en": "Fenerbahçe and Kalamış"
+ },
+ "municipality": "Kadıköy",
+ "side": "asia",
+ "neighbourhoods": [
+  "Kadıköy/Fenerbahçe Mahallesi",
+  "Kadıköy/Feneryolu Mahallesi",
+  "Kadıköy/Zühtüpaşa Mahallesi"
+ ],
+ "center": [
+  40.975,
+  29.04
+ ],
+ "about": {
+  "tr": "Sarı lacivertin mahallesi: maç günü Kurbağalıdere kıyısı dolar, öbür günler Kalamış'ta yat direkleri şıkırdar, parkta asırlık ağaçların altında yürünür.",
+  "en": "Yellow and navy country: the creek side fills on match day; other days the masts clink at Kalamış and people walk under the old trees of the park."
+ },
+ "style": {
+  "facades": {
+   "apartment": 7,
+   "estate": 2,
+   "villa": 1.5,
+   "office": 0.3
+  },
+  "palette": [
+   "#f2efe8",
+   "#e6dccb",
+   "#cfd3d6",
+   "#d8c3a5",
+   "#b9a794",
+   "#e9e2d0",
+   "#9fb0c2",
+   "#d29a72"
+  ],
+  "roofs": {
+   "flat": 5,
+   "hipped": 4
+  },
+  "floors": {
+   "min": 4,
+   "max": 14,
+   "typical": 8
+  },
+  "shopfronts": 0.25,
+  "streets": "asphalt",
+  "wear": 0.12,
+  "greenery": 0.75
+ },
+ "life": {
+  "pedestrians": 0.9,
+  "traffic": 0.8,
+  "parkedCars": 0.9,
+  "people": {
+   "local-woman": 3,
+   "local-man": 3,
+   "fan": 3,
+   "jogger": 3,
+   "elder-man": 2,
+   "elder-woman": 2,
+   "child": 1
+  },
+  "vehicles": {
+   "taxi": 3,
+   "school-service": 1
+  },
+  "animals": {
+   "cats": 12,
+   "dogs": 14,
+   "gulls": 22,
+   "pigeons": 8
+  }
+ },
+ "landmarks": [
+  {
+   "id": "kadikoy-stadyumu",
+   "name": {
+    "tr": "Kadıköy Stadyumu",
+    "en": "Kadıköy Stadium"
+   },
+   "kind": "stadium",
+   "file": "landmarks/kadikoy-stadyumu",
+   "at": [
+    40.987631,
+    29.036946
+   ],
+   "headingDeg": 244.5,
+   "height": 38.2,
+   "radius": 130,
+   "clear": {
+    "osm": [
+     "r1735806"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        40.986482,
+        29.036577
+       ],
+       [
+        40.987125,
+        29.038358
+       ],
+       [
+        40.988779,
+        29.037316
+       ],
+       [
+        40.988136,
+        29.035535
+       ]
+      ]
+     },
+     "y": "average",
+     "blend": 10
+    }
+   ],
+   "about": {
+    "tr": "Sarı lacivertlilerin evi; tribünler sahaya burun buruna. Maç günü Bağdat Caddesi'nden Kurbağalıdere'ye her yer forma olur.",
+    "en": "Home of the yellow and navy, the stands right on the pitch. On match day everything from Bağdat Avenue to the creek wears the shirt."
+   }
+  },
+  {
+   "id": "fenerbahce-feneri",
+   "name": {
+    "tr": "Fenerbahçe Feneri",
+    "en": "Fenerbahçe Lighthouse"
+   },
+   "kind": "tower",
+   "file": "landmarks/fenerbahce-feneri",
+   "at": [
+    40.96809,
+    29.03178
+   ],
+   "headingDeg": 225,
+   "height": 22.5,
+   "radius": 10,
+   "clear": {
+    "circle": {
+     "at": [
+      40.96809,
+      29.03178
+     ],
+     "radius": 8
+    },
+    "what": [
+     "props",
+     "trees"
+    ]
+   },
+   "y": 1.2,
+   "about": {
+    "tr": "Burnun ucundaki beyaz fener semte adını verdi: Fenerbahçe, \"fenerin bahçesi\". Gemiler 1857'den beri ona bakarak döner.",
+    "en": "The white lighthouse on the point gave the quarter its name, \"garden of the lantern\". Ships have steered by it since 1857."
+   }
+  },
+  {
+   "id": "kalamis-marina",
+   "name": {
+    "tr": "Kalamış Marina",
+    "en": "Kalamış Marina"
+   },
+   "kind": "pier",
+   "file": "landmarks/kalamis-marina",
+   "at": [
+    40.976,
+    29.0375
+   ],
+   "headingDeg": 0,
+   "height": 15.2,
+   "radius": 300,
+   "y": 0,
+   "about": {
+    "tr": "Şehrin en kalabalık yat limanlarından biri. Akşam rüzgârında direklerin tellerinden çıkan ses bütün koyu doldurur.",
+    "en": "One of the busiest yacht harbours of the city. In the evening wind the rigging sings across the whole bay."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "stadyum-onu",
+   "name": {
+    "tr": "Stadyum Meydanı",
+    "en": "Stadium Forecourt"
+   },
+   "type": "stadium",
+   "at": [
+    40.987226,
+    29.035458
+   ]
+  },
+  {
+   "id": "kalamis-yat-limani",
+   "name": {
+    "tr": "Kalamış Yat Limanı",
+    "en": "Kalamış Yacht Harbour"
+   },
+   "type": "marina",
+   "at": [
+    40.976075,
+    29.03998
+   ]
+  },
+  {
+   "id": "kalamis-cayi",
+   "name": {
+    "tr": "Direkli Çay Bahçesi",
+    "en": "Masts Tea Garden"
+   },
+   "type": "cafe",
+   "at": [
+    40.9793,
+    29.0373
+   ],
+   "shop": "tea-garden",
+   "headingDeg": 270
+  },
+  {
+   "id": "fenerbahce-parki",
+   "name": {
+    "tr": "Fenerbahçe Parkı",
+    "en": "Fenerbahçe Park"
+   },
+   "type": "park",
+   "at": [
+    40.9685,
+    29.0342
+   ]
+  },
+  {
+   "id": "fener-seyri",
+   "name": {
+    "tr": "Fener Burnu",
+    "en": "Lighthouse Point"
+   },
+   "type": "viewpoint",
+   "at": [
+    40.968144,
+    29.031875
+   ],
+   "headingDeg": 250
+  },
+  {
+   "id": "burun-plaji",
+   "name": {
+    "tr": "Burun Plajı",
+    "en": "Point Beach"
+   },
+   "type": "viewpoint",
+   "at": [
+    40.969,
+    29.037
+   ],
+   "headingDeg": 100
+  }
+ ],
+ "props": [
+  {
+   "prop": "flag-pole-giant",
+   "at": [
+    40.987072,
+    29.035422
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "scarf-rack",
+   "at": [
+    40.987361,
+    29.035541
+   ],
+   "headingDeg": 90,
+   "row": {
+    "count": 3,
+    "spacing": 2
+   }
+  },
+  {
+   "prop": "barrier-crowd",
+   "at": [
+    40.987163,
+    29.035494
+   ],
+   "headingDeg": 60,
+   "row": {
+    "count": 5,
+    "spacing": 2.2
+   }
+  },
+  {
+   "prop": "corn-cart",
+   "at": [
+    40.987406,
+    29.035422
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "rice-cart",
+   "at": [
+    40.987271,
+    29.035375
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "bench-iron-green",
+   "at": [
+    40.968464,
+    29.034081
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "bench-iron-green",
+   "at": [
+    40.96859,
+    29.03439
+   ],
+   "headingDeg": 90,
+   "row": {
+    "count": 3,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "lamp-park",
+   "at": [
+    40.968428,
+    29.033962
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 5,
+    "spacing": 12
+   }
+  },
+  {
+   "prop": "tea-table",
+   "at": [
+    40.968392,
+    29.034271
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 2.4
+   }
+  },
+  {
+   "prop": "samovar",
+   "at": [
+    40.968356,
+    29.034224
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    40.968464,
+    29.034486
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "bench-shore",
+   "at": [
+    40.968216,
+    29.031947
+   ],
+   "headingDeg": 270,
+   "row": {
+    "count": 3,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "binoculars",
+   "at": [
+    40.96818,
+    29.031851
+   ],
+   "headingDeg": 250
+  },
+  {
+   "prop": "life-ring",
+   "at": [
+    40.976375,
+    29.039893
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "life-ring",
+   "at": [
+    40.975827,
+    29.03983
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "bench-shore",
+   "at": [
+    40.975287,
+    29.039583
+   ],
+   "headingDeg": 320,
+   "row": {
+    "count": 4,
+    "spacing": 5
+   }
+  },
+  {
+   "prop": "lamp-promenade",
+   "at": [
+    40.975174,
+    29.039385
+   ],
+   "headingDeg": 340,
+   "row": {
+    "count": 5,
+    "spacing": 14
+   }
+  },
+  {
+   "prop": "folding-chair",
+   "at": [
+    40.969,
+    29.037
+   ],
+   "headingDeg": 100,
+   "row": {
+    "count": 4,
+    "spacing": 2
+   }
+  },
+  {
+   "prop": "umbrella-stand",
+   "at": [
+    40.968964,
+    29.036952
+   ],
+   "headingDeg": 0
+  }
+ ],
+ "people": [
+  {
+   "archetype": "fan",
+   "activity": "clap",
+   "at": [
+    40.987307,
+    29.035517
+   ],
+   "headingDeg": 90,
+   "hours": [
+    15,
+    23
+   ]
+  },
+  {
+   "archetype": "fan",
+   "activity": "clap",
+   "at": [
+    40.987289,
+    29.035506
+   ],
+   "headingDeg": 60,
+   "hours": [
+    15,
+    23
+   ]
+  },
+  {
+   "archetype": "fan",
+   "activity": "selfie",
+   "at": [
+    40.987136,
+    29.03547
+   ],
+   "headingDeg": 120
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "sell",
+   "at": [
+    40.987379,
+    29.035541
+   ],
+   "headingDeg": 270
+  },
+  {
+   "archetype": "local-man",
+   "activity": "talk",
+   "at": [
+    40.968482,
+    29.034129
+   ],
+   "headingDeg": 90
+  },
+  {
+   "archetype": "elder-woman",
+   "activity": "sit-tea",
+   "at": [
+    40.968392,
+    29.034295
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "jogger",
+   "activity": "talk",
+   "at": [
+    40.968536,
+    29.034367
+   ],
+   "headingDeg": 270
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "pet",
+   "at": [
+    40.968419,
+    29.034033
+   ],
+   "headingDeg": 0
+  },
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    40.968054,
+    29.031709
+   ],
+   "headingDeg": 250,
+   "hours": [
+    6,
+    20
+   ]
+  },
+  {
+   "archetype": "local-man",
+   "activity": "lean",
+   "at": [
+    40.97615,
+    29.039663
+   ],
+   "headingDeg": 270
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    40.975474,
+    29.039583
+   ],
+   "headingDeg": 300
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "sit",
+   "at": [
+    40.969,
+    29.037024
+   ],
+   "headingDeg": 100,
+   "hours": [
+    9,
+    19
+   ]
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "sailing-yacht",
+   "at": [
+    40.976225,
+    29.03631
+   ],
+   "headingDeg": 165
+  },
+  {
+   "vehicle": "speedboat",
+   "at": [
+    40.974574,
+    29.036706
+   ],
+   "headingDeg": 30
+  },
+  {
+   "vehicle": "rowing-boat",
+   "at": [
+    40.96836,
+    29.031423
+   ],
+   "headingDeg": 40
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    40.975625,
+    29.040575
+   ],
+   "headingDeg": 0
+  },
+  {
+   "vehicle": "school-service",
+   "at": [
+    40.98691,
+    29.03522
+   ],
+   "headingDeg": 150,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "city-bike",
+   "at": [
+    40.968446,
+    29.034533
+   ],
+   "headingDeg": 0
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    40.968063,
+    29.031816
+   ],
+   "y": 0.5,
+   "hint": {
+    "tr": "Semte adını veren şeyin dibine bak.",
+    "en": "Look at the foot of what gave the quarter its name."
+   }
+  },
+  {
+   "at": [
+    40.975948,
+    29.037977
+   ],
+   "y": 0.5,
+   "hint": {
+    "tr": "Rıhtımda, direk ormanının ortasında.",
+    "en": "On the quay, in the middle of the forest of masts."
+   }
+  },
+  {
+   "at": [
+    40.987072,
+    29.035434
+   ],
+   "y": 0.5,
+   "hint": {
+    "tr": "Sarı lacivert bayrağın direğine sarıl.",
+    "en": "Hug the pole of the yellow and navy flag."
+   }
+  }
+ ],
+ "buildings": {
+  "w169365535": {
+   "floors": 3,
+   "facade": "civic",
+   "roof": "hipped",
+   "color": "#efe9da"
+  },
+  "w169365533": {
+   "floors": 8,
+   "facade": "estate",
+   "roof": "flat",
+   "color": "#e9e4d8"
+  }
+ }
+}

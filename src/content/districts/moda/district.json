@@ -1,0 +1,745 @@
+{
+ "id": "moda",
+ "name": {
+  "tr": "Moda",
+  "en": "Moda"
+ },
+ "municipality": "Kadıköy",
+ "side": "asia",
+ "neighbourhoods": [
+  "Kadıköy/Caferağa Mahallesi"
+ ],
+ "center": [
+  40.982,
+  29.026
+ ],
+ "about": {
+  "tr": "Herkesin bir köpeği, bir de çimlerde oturacak yeri var. Akşamüstü güneş karşıda tarihi yarımadanın arkasına inerken sahil dolar.",
+  "en": "Everybody has a dog and a spot on the lawn. In the evening, as the sun sinks behind the old city across the water, the shore fills up."
+ },
+ "style": {
+  "facades": {
+   "apartment": 6,
+   "levantine": 2,
+   "rowhouse": 2,
+   "villa": 0.5
+  },
+  "palette": [
+   "#efe6d2",
+   "#f3efe6",
+   "#e8c4a8",
+   "#b9c9b0",
+   "#b8cbd6",
+   "#d9b98a",
+   "#e7ddd0",
+   "#c98d74"
+  ],
+  "roofs": {
+   "flat": 5,
+   "hipped": 4
+  },
+  "floors": {
+   "min": 3,
+   "max": 6,
+   "typical": 5
+  },
+  "shopfronts": 0.45,
+  "streets": "mixed",
+  "wear": 0.25,
+  "greenery": 0.65
+ },
+ "life": {
+  "pedestrians": 1.6,
+  "traffic": 0.4,
+  "parkedCars": 0.7,
+  "people": {
+   "student": 4,
+   "local-woman": 3,
+   "local-man": 2,
+   "elder-woman": 1,
+   "elder-man": 1,
+   "jogger": 2,
+   "child": 1
+  },
+  "vehicles": {
+   "taxi": 2
+  },
+  "animals": {
+   "cats": 24,
+   "dogs": 22,
+   "gulls": 18,
+   "pigeons": 8
+  }
+ },
+ "landmarks": [
+  {
+   "id": "moda-iskelesi",
+   "name": {
+    "tr": "Moda İskelesi",
+    "en": "Moda Pier"
+   },
+   "kind": "pier",
+   "file": "landmarks/moda-iskelesi",
+   "at": [
+    40.97899,
+    29.025104
+   ],
+   "headingDeg": 225,
+   "height": 7.4,
+   "radius": 17,
+   "clear": {
+    "osm": [
+     "w132474437"
+    ]
+   },
+   "y": 0,
+   "about": {
+    "tr": "1917'den kalma, Kütahya çinili küçük iskele. Vedat Tek'in elinden çıktı; içinde kitap okunup çay içiliyor.",
+    "en": "A little pier of 1917 with Kütahya tiles, drawn by Vedat Tek. People now read and drink tea inside."
+   }
+  },
+  {
+   "id": "moda-cay-bahcesi",
+   "name": {
+    "tr": "Moda Çay Bahçesi",
+    "en": "Moda Tea Garden"
+   },
+   "kind": "park",
+   "file": "landmarks/moda-cay-bahcesi",
+   "at": [
+    40.98012,
+    29.02575
+   ],
+   "headingDeg": 180,
+   "height": 14.5,
+   "radius": 24,
+   "clear": {
+    "circle": {
+     "at": [
+      40.98012,
+      29.02575
+     ],
+     "radius": 18
+    },
+    "what": [
+     "props",
+     "trees"
+    ]
+   },
+   "about": {
+    "tr": "Çınarların altında ince belli bardakla çay, karşıda adalar ve gün batımı. Modalılar masayı kolay kolay bırakmaz.",
+    "en": "Tea in tulip glasses under the plane trees, the islands and the sunset ahead. Locals do not give up their table easily."
+   }
+  },
+  {
+   "id": "moda-sahili",
+   "name": {
+    "tr": "Moda Sahili Kayalıkları",
+    "en": "Moda Shore Rocks"
+   },
+   "kind": "park",
+   "file": "landmarks/moda-sahili",
+   "at": [
+    40.97981,
+    29.0266
+   ],
+   "headingDeg": 180,
+   "height": 1.4,
+   "radius": 52,
+   "y": 0,
+   "about": {
+    "tr": "Kayaların üstü ayrı, çimler ayrı dolar. Herkes yüzünü batıya döner, güneş Sultanahmet'in arkasına inene kadar kalkmaz.",
+    "en": "The rocks fill up and so do the lawns. Everybody faces west and stays until the sun has gone down behind Sultanahmet."
+   }
+  },
+  {
+   "id": "all-saints-moda",
+   "name": {
+    "tr": "All Saints Kilisesi",
+    "en": "All Saints Church"
+   },
+   "kind": "church",
+   "file": "landmarks/all-saints-moda",
+   "at": [
+    40.982087,
+    29.025217
+   ],
+   "headingDeg": 279,
+   "height": 10.5,
+   "radius": 10,
+   "clear": {
+    "osm": [
+     "w235271665"
+    ]
+   },
+   "about": {
+    "tr": "Moda'ya yerleşen İngiliz aileleri için 1878'de yapılmış küçük taş kilise.",
+    "en": "A small stone church of 1878, built for the English families who settled in Moda."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "moda-cayi",
+   "name": {
+    "tr": "Moda Sahil Çayı",
+    "en": "Moda Shore Tea"
+   },
+   "type": "cafe",
+   "at": [
+    40.980237,
+    29.02575
+   ],
+   "shop": "tea-garden",
+   "headingDeg": 180
+  },
+  {
+   "id": "moda-iskele-seyri",
+   "name": {
+    "tr": "İskeleden Gün Batımı",
+    "en": "Sunset from the Pier"
+   },
+   "type": "viewpoint",
+   "at": [
+    40.978945,
+    29.025021
+   ],
+   "headingDeg": 280
+  },
+  {
+   "id": "cimler",
+   "name": {
+    "tr": "Moda Çimleri",
+    "en": "Moda Lawns"
+   },
+   "type": "park",
+   "at": [
+    40.980008,
+    29.0266
+   ]
+  },
+  {
+   "id": "baris-manco-evi",
+   "name": {
+    "tr": "Barış Manço Evi",
+    "en": "Barış Manço House"
+   },
+   "type": "museum",
+   "at": [
+    40.981679,
+    29.024869
+   ],
+   "headingDeg": 270
+  },
+  {
+   "id": "kadife-sokak",
+   "name": {
+    "tr": "Barlar Sokağı",
+    "en": "Bar Street"
+   },
+   "type": "square",
+   "at": [
+    40.987868,
+    29.027242
+   ]
+  },
+  {
+   "id": "kadife-meyhanesi",
+   "name": {
+    "tr": "Kadife Meyhane",
+    "en": "Velvet Meyhane"
+   },
+   "type": "food",
+   "at": [
+    40.987882,
+    29.027283
+   ],
+   "shop": "meyhane",
+   "headingDeg": 270
+  },
+  {
+   "id": "moda-dondurmacisi",
+   "name": {
+    "tr": "Köşe Dondurmacısı",
+    "en": "Corner Ice Cream"
+   },
+   "type": "shop",
+   "at": [
+    40.9829,
+    29.026
+   ],
+   "shop": "ice-cream",
+   "headingDeg": 270
+  },
+  {
+   "id": "yogurtcu-parki",
+   "name": {
+    "tr": "Yoğurtçu Parkı",
+    "en": "Yoğurtçu Park"
+   },
+   "type": "park",
+   "at": [
+    40.985,
+    29.0325
+   ]
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-shore",
+   "at": [
+    40.979891,
+    29.026243
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 4,
+    "spacing": 5
+   }
+  },
+  {
+   "prop": "bench-shore",
+   "at": [
+    40.979891,
+    29.02679
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 4,
+    "spacing": 5
+   }
+  },
+  {
+   "prop": "lamp-promenade",
+   "at": [
+    40.979918,
+    29.026124
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 6,
+    "spacing": 15
+   }
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    40.9799,
+    29.026457
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    40.9799,
+    29.026957
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "drinking-fountain",
+   "at": [
+    40.979936,
+    29.026624
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "picnic-table",
+   "at": [
+    40.980008,
+    29.026362
+   ],
+   "headingDeg": 20
+  },
+  {
+   "prop": "cotton-candy-pole",
+   "at": [
+    40.979954,
+    29.026719
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "corn-cart",
+   "at": [
+    40.979945,
+    29.026076
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "ice-cream-stand",
+   "at": [
+    40.98012,
+    29.025464
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "food-bowls",
+   "at": [
+    40.980174,
+    29.026012
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "cat-house",
+   "at": [
+    40.980192,
+    29.026024
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "table-high",
+   "at": [
+    40.987973,
+    29.027084
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 1.8
+   }
+  },
+  {
+   "prop": "table-high",
+   "at": [
+    40.987828,
+    29.027224
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 1.8
+   }
+  },
+  {
+   "prop": "sandwich-board",
+   "at": [
+    40.988027,
+    29.027249
+   ],
+   "headingDeg": 270
+  },
+  {
+   "prop": "bulb-string-coloured",
+   "at": [
+    40.987868,
+    29.027242
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "bulb-string-coloured",
+   "at": [
+    40.987774,
+    29.0272
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "flower-bed",
+   "at": [
+    40.985,
+    29.03244
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "bench-iron-green",
+   "at": [
+    40.984964,
+    29.032548
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "seesaw",
+   "at": [
+    40.98488,
+    29.032611
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "slide",
+   "at": [
+    40.984882,
+    29.032399
+   ],
+   "headingDeg": 0
+  }
+ ],
+ "people": [
+  {
+   "archetype": "student",
+   "activity": "sit",
+   "at": [
+    40.979864,
+    29.026433
+   ],
+   "headingDeg": 200,
+   "hours": [
+    14,
+    23
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "talk",
+   "at": [
+    40.979864,
+    29.026451
+   ],
+   "headingDeg": 260,
+   "hours": [
+    14,
+    23
+   ]
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "pet",
+   "at": [
+    40.979927,
+    29.026552
+   ],
+   "headingDeg": 90
+  },
+  {
+   "archetype": "local-man",
+   "activity": "phone",
+   "at": [
+    40.979882,
+    29.026695
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "student",
+   "activity": "play-saz",
+   "at": [
+    40.979927,
+    29.026838
+   ],
+   "headingDeg": 180,
+   "hours": [
+    16,
+    23
+   ]
+  },
+  {
+   "archetype": "student",
+   "activity": "clap",
+   "at": [
+    40.979918,
+    29.026862
+   ],
+   "headingDeg": 250,
+   "hours": [
+    16,
+    23
+   ]
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit",
+   "at": [
+    40.979891,
+    29.026243
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    40.978936,
+    29.024997
+   ],
+   "headingDeg": 250,
+   "hours": [
+    6,
+    20
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    40.978945,
+    29.025199
+   ],
+   "headingDeg": 0
+  },
+  {
+   "archetype": "tea-seller",
+   "activity": "sell",
+   "at": [
+    40.980201,
+    29.025655
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "child",
+   "activity": "play-saz",
+   "at": [
+    40.984982,
+    29.032595
+   ],
+   "headingDeg": 0,
+   "hours": [
+    10,
+    19
+   ],
+   "chance": 0.3
+  },
+  {
+   "archetype": "student",
+   "activity": "talk",
+   "at": [
+    40.987966,
+    29.027085
+   ],
+   "headingDeg": 90,
+   "hours": [
+    18,
+    24
+   ]
+  },
+  {
+   "archetype": "local-man",
+   "activity": "listen",
+   "at": [
+    40.987867,
+    29.027264
+   ],
+   "headingDeg": 270,
+   "hours": [
+    18,
+    24
+   ]
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "vespina",
+   "at": [
+    40.981679,
+    29.024857
+   ],
+   "headingDeg": 0
+  },
+  {
+   "vehicle": "city-bike",
+   "at": [
+    40.979918,
+    29.026195
+   ],
+   "headingDeg": 90
+  },
+  {
+   "vehicle": "city-bike",
+   "at": [
+    40.980102,
+    29.026048
+   ],
+   "headingDeg": 0
+  },
+  {
+   "vehicle": "rowing-boat",
+   "at": [
+    40.986392,
+    29.035194
+   ],
+   "headingDeg": 30
+  },
+  {
+   "vehicle": "rowing-boat",
+   "at": [
+    40.986013,
+    29.034983
+   ],
+   "headingDeg": 210
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    40.981979,
+    29.025098
+   ],
+   "headingDeg": 0,
+   "chance": 0.7
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    40.979855,
+    29.026314
+   ],
+   "y": 0.5,
+   "hint": {
+    "tr": "Kayaların arasında, güneşe en yakın olanında.",
+    "en": "Among the rocks, on the one nearest the sunset."
+   }
+  },
+  {
+   "at": [
+    40.979017,
+    29.025009
+   ],
+   "y": 0.5,
+   "hint": {
+    "tr": "Çinilerin dibinde, deniz tarafında.",
+    "en": "At the foot of the tiles, on the sea side."
+   }
+  },
+  {
+   "at": [
+    40.981678,
+    29.024871
+   ],
+   "y": 0.5,
+   "hint": {
+    "tr": "Uzun saçlı, bol yüzüklü bir abinin kapısında.",
+    "en": "At the door of a long-haired man with many rings."
+   }
+  }
+ ],
+ "buildings": {
+  "w235271667": {
+   "floors": 3,
+   "facade": "levantine",
+   "roof": "hipped",
+   "color": "#f0e2c4"
+  },
+  "w1290088010": {
+   "floors": 3,
+   "facade": "school",
+   "roof": "hipped",
+   "color": "#dcc9a8"
+  },
+  "w1290088009": {
+   "floors": 4,
+   "facade": "school",
+   "roof": "hipped",
+   "color": "#dcc9a8"
+  },
+  "w66939028": {
+   "floors": 3,
+   "facade": "school",
+   "roof": "hipped",
+   "color": "#c9775a"
+  }
+ }
+}
