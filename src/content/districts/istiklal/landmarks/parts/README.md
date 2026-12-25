@@ -9,3 +9,5 @@ flowchart LR
 `palazzo(site, { plan, fronts, axes, storeys, ... })` draws a house of the Grande Rue de Péra on any plan and returns the height of its roof line; call it inside `onSite`.
 `plan` starts at the left end of the front, seen from outside. `attic` is the curved gable in the middle of a roof line.
 The CPU views show no painted signs; look at a `shot` for those.
+
+`antuan-front.ts` is the west front of St Anthony (wheel windows, arched friezes, portals, turrets) and holds the brick and stone colours that its court shares.

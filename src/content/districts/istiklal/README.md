@@ -6,7 +6,7 @@ three embassies. Aya Triada and the square belong to `taksim`, the Tünel end an
 ```mermaid
 flowchart LR
   J[district.json] --> W[world module<br/>style, terrain patches, clear zones] & M[landmarks module<br/>place, heading, size] & P[people, stalls, tables, beads]
-  L[landmarks/*.ts<br/>15 landmarks] --> M
+  L[landmarks/*.ts<br/>16 landmarks] --> M
   K[kit/houses, kit/church, kit/ottoman] --> L
   T[landmarks.test.ts] -. checks .-> J & L
   R[content/rail/t2.json<br/>red tram] -. runs through .-> W
@@ -21,9 +21,9 @@ flowchart LR
 ## Sources of the measurements
 
 - Plans, positions, headings: OpenStreetMap footprints, including the round court of Çiçek Pasajı and the transept of St Anthony. Ground heights: the game terrain.
-- St Anthony: nave 20 m wide, red brick, 1906-1912 (encyclopaedic). Building years and architects: encyclopaedic, from general knowledge.
-- Heights of all other houses are number of storeys times storey height, not measured. No photograph could be fetched (Wikimedia limited the search),
-  so ornament and colours come from general knowledge.
+- St Anthony: nave 20 m wide, 1906-1912 (encyclopaedic); front (friezes, wheel windows, portals, turrets, brick colour) drawn after two photographs of Wikimedia Commons, its height estimated from them. Building years and architects: encyclopaedic, from general knowledge.
+- Heights of all other houses are number of storeys times storey height, not measured. For all but St Anthony no photograph could be fetched (Wikimedia limited the search),
+  so their ornament and colours come from general knowledge.
 
 ## Traps
 
@@ -34,6 +34,7 @@ flowchart LR
 
 ## Known gaps
 
-- Halep, Rumeli, Hazzopulo and Avrupa passages are ordinary map houses; Grand Pera has no interior.
+- Avrupa Pasajı is not on the map: it fills the gap between the houses, so its arcade is 3 m wide and 39 m long, less than the real one.
+- Halep, Rumeli and Hazzopulo passages are ordinary map houses; Grand Pera has no interior.
 - Aznavur Pasajı: the exact plot is not named on the map; it stands on the most likely one, and its arcade is much shorter than the real one.
 - Whether Ağa Camii shows a dome or a hipped roof to the street was not checked.
