@@ -166,7 +166,9 @@ export class Sit implements Task {
       p.fixed = true;
       const seat = activityOf(this.#activity).seat ?? 0;
       p.position.x = x;
-      p.position.y = y - seat;
+      // On stairs the next step is closer than the floor below a chair: half of that goes to the feet, half to the seat.
+      const feet = s.ground(x - Math.sin(yaw) * 0.55, z - Math.cos(yaw) * 0.55, y);
+      p.position.y = y - seat + Math.min(0.15, Math.max(0, feet - y + seat) / 2);
       p.position.z = z;
       p.velocity.x = p.velocity.z = 0;
       p.facing = yaw;
