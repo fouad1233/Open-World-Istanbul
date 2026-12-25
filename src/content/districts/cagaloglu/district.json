@@ -1,0 +1,621 @@
+{
+ "id": "cagaloglu",
+ "name": {
+  "tr": "Cağaloğlu",
+  "en": "Cağaloğlu"
+ },
+ "municipality": "Fatih",
+ "side": "europe",
+ "neighbourhoods": [
+  "Fatih/Alemdar Mahallesi",
+  "Fatih/Molla Fenari Mahallesi"
+ ],
+ "center": [
+  41.0098,
+  28.9745
+ ],
+ "about": {
+  "tr": "Eskiden gazetenin mürekkebi burada kururdu. Matbaacılar gitti; halıcılar, kuyumcular ve turistler geldi, yokuş aynı yokuş.",
+  "en": "Newspaper ink used to dry here. The printers left, carpet dealers, jewellers and visitors came; the slope is the same."
+ },
+ "style": {
+  "facades": {
+   "levantine": 5,
+   "apartment": 3,
+   "office": 2,
+   "ottoman": 1,
+   "rowhouse": 1
+  },
+  "palette": [
+   "#e3d3b0",
+   "#cfa77c",
+   "#b9785a",
+   "#d9d2c4",
+   "#a9b3a6",
+   "#c9bda8",
+   "#e8e0cc"
+  ],
+  "roofs": {
+   "hipped": 4,
+   "flat": 5,
+   "gabled": 1
+  },
+  "floors": {
+   "min": 3,
+   "max": 6,
+   "typical": 4
+  },
+  "shopfronts": 0.8,
+  "streets": "cobble",
+  "wear": 0.35,
+  "greenery": 0.25
+ },
+ "life": {
+  "pedestrians": 1.8,
+  "traffic": 0.45,
+  "parkedCars": 0.45,
+  "people": {
+   "tourist": 6,
+   "shopkeeper": 3,
+   "office-worker": 3,
+   "carpet-dealer": 2,
+   "local-man": 2,
+   "simit-seller": 1
+  },
+  "vehicles": {
+   "taxi": 4,
+   "transit-van": 1
+  },
+  "animals": {
+   "cats": 16,
+   "dogs": 2,
+   "pigeons": 30,
+   "gulls": 8
+  }
+ },
+ "landmarks": [
+  {
+   "id": "nuruosmaniye-camii",
+   "name": {
+    "tr": "Nuruosmaniye Camii",
+    "en": "Nuruosmaniye Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/nuruosmaniye-camii",
+   "at": [
+    41.01026,
+    28.970473
+   ],
+   "headingDeg": 314,
+   "height": 61,
+   "radius": 67,
+   "about": {
+    "tr": "Osmanlı'nın ilk barok selatin camisi. Avlusu at nalı biçiminde; Kapalıçarşı'nın kapısı hemen yanında.",
+    "en": "The first baroque imperial mosque. Its court is shaped like a horseshoe; a gate of the Grand Bazaar is right beside it."
+   },
+   "clear": {
+    "osm": [
+     "r18161438"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.01026,
+       28.970473
+      ],
+      "radius": 48
+     },
+     "y": "average",
+     "blend": 8
+    }
+   ]
+  },
+  {
+   "id": "cemberlitas",
+   "name": {
+    "tr": "Çemberlitaş",
+    "en": "Column of Constantine"
+   },
+   "kind": "monument",
+   "file": "landmarks/cemberlitas",
+   "at": [
+    41.008586,
+    28.971243
+   ],
+   "headingDeg": 320,
+   "height": 37.2,
+   "radius": 5,
+   "about": {
+    "tr": "330 yılında şehir yeni başkent ilan edilirken dikildi. Çemberler sonradan, dağılmasın diye.",
+    "en": "Raised in 330 when the city became the new capital. The hoops came later, to hold it together."
+   }
+  },
+  {
+   "id": "cagaloglu-hamami",
+   "name": {
+    "tr": "Cağaloğlu Hamamı",
+    "en": "Cağaloğlu Bath"
+   },
+   "kind": "other",
+   "file": "landmarks/cagaloglu-hamami",
+   "at": [
+    41.010674,
+    28.975706
+   ],
+   "headingDeg": 222,
+   "height": 24.4,
+   "radius": 32,
+   "about": {
+    "tr": "1741'den beri su kaynıyor. Kadınlar bir kapıdan, erkekler öbüründen.",
+    "en": "The water has been hot since 1741. Women by one door, men by the other."
+   },
+   "clear": {
+    "osm": [
+     "w311662190"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.010674,
+       28.975706
+      ],
+      "radius": 32
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ]
+  },
+  {
+   "id": "babiali-kapisi",
+   "name": {
+    "tr": "Bâb-ı Âli Kapısı",
+    "en": "The Sublime Porte"
+   },
+   "kind": "monument",
+   "file": "landmarks/babiali-kapisi",
+   "at": [
+    41.01115,
+    28.97793
+   ],
+   "headingDeg": 80,
+   "height": 12,
+   "radius": 11,
+   "about": {
+    "tr": "Avrupa Osmanlı hükümetine bu kapının adıyla seslenirdi: Babıali.",
+    "en": "Europe called the Ottoman government by the name of this gate: the Sublime Porte."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "nuruosmaniye-avlusu",
+   "name": {
+    "tr": "Nuruosmaniye Avlusu",
+    "en": "Nuruosmaniye Courtyard"
+   },
+   "type": "monument",
+   "at": [
+    41.01062,
+    28.96998
+   ]
+  },
+  {
+   "id": "cemberlitas-meydani",
+   "name": {
+    "tr": "Çemberlitaş Meydanı",
+    "en": "Çemberlitaş Square"
+   },
+   "type": "square",
+   "at": [
+    41.00848,
+    28.97124
+   ]
+  },
+  {
+   "id": "babiali-yokusu-seyri",
+   "name": {
+    "tr": "Babıali Yokuşu",
+    "en": "The Sublime Porte Slope"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.01045,
+    28.97552
+   ],
+   "headingDeg": 20
+  },
+  {
+   "id": "mansset-kahvesi",
+   "name": {
+    "tr": "Manşet Kahvesi",
+    "en": "Headline Coffee House"
+   },
+   "type": "cafe",
+   "at": [
+    41.010054,
+    28.974445
+   ],
+   "shop": "coffee-house",
+   "headingDeg": 321
+  },
+  {
+   "id": "murettip-kitabevi",
+   "name": {
+    "tr": "Mürettip Kitabevi",
+    "en": "The Typesetter Bookshop"
+   },
+   "type": "shop",
+   "at": [
+    41.010181,
+    28.974714
+   ],
+   "shop": "bookshop",
+   "headingDeg": 87
+  },
+  {
+   "id": "mercan-kuyumcu",
+   "name": {
+    "tr": "Mercan Kuyumcu",
+    "en": "Coral Jewellers"
+   },
+   "type": "shop",
+   "at": [
+    41.009925,
+    28.97185
+   ],
+   "shop": "jeweller",
+   "headingDeg": 178
+  },
+  {
+   "id": "ilmek-halicilik",
+   "name": {
+    "tr": "İlmek Halıcılık",
+    "en": "Knot Carpets"
+   },
+   "type": "shop",
+   "at": [
+    41.009959,
+    28.972155
+   ],
+   "shop": "carpets-souvenirs",
+   "headingDeg": 269
+  },
+  {
+   "id": "divanyolu-kofte",
+   "name": {
+    "tr": "Divanyolu Köftecisi",
+    "en": "Divanyolu Meatballs"
+   },
+   "type": "food",
+   "at": [
+    41.008389,
+    28.972601
+   ],
+   "shop": "meatball-shop",
+   "headingDeg": 187
+  },
+  {
+   "id": "cemberlitas-hamami",
+   "name": {
+    "tr": "Çemberlitaş Hamamı",
+    "en": "Çemberlitaş Bath"
+   },
+   "type": "monument",
+   "at": [
+    41.00856,
+    28.97088
+   ]
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.00846,
+    28.97138
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 2.6
+   }
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    41.00845,
+    28.97108
+   ],
+   "headingDeg": 40
+  },
+  {
+   "prop": "chestnut-cart",
+   "at": [
+    41.008615,
+    28.971471
+   ],
+   "headingDeg": 250
+  },
+  {
+   "prop": "carpet-rolls",
+   "at": [
+    41.009989,
+    28.972147
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 3,
+    "spacing": 1.1
+   }
+  },
+  {
+   "prop": "carpet-pile",
+   "at": [
+    41.00999,
+    28.97248
+   ],
+   "headingDeg": 180
+  },
+  {
+   "prop": "book-table",
+   "at": [
+    41.010158,
+    28.974847
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 3,
+    "spacing": 2
+   }
+  },
+  {
+   "prop": "tea-table",
+   "at": [
+    41.010058,
+    28.974453
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 1.8
+   }
+  },
+  {
+   "prop": "newspaper-stand",
+   "at": [
+    41.0105,
+    28.97558
+   ],
+   "headingDeg": 200
+  },
+  {
+   "prop": "flower-pots",
+   "at": [
+    41.010487,
+    28.975358
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 3,
+    "spacing": 1
+   }
+  },
+  {
+   "prop": "flower-pots",
+   "at": [
+    41.01098,
+    28.97798
+   ],
+   "headingDeg": 80,
+   "row": {
+    "count": 2,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "ornament-shelf",
+   "at": [
+    41.00995,
+    28.972166
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 2,
+    "spacing": 1.4
+   }
+  }
+ ],
+ "people": [
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.0085,
+    28.9711
+   ],
+   "headingDeg": 20
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.00848,
+    28.97132
+   ],
+   "headingDeg": 340
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.00844,
+    28.9711
+   ],
+   "headingDeg": 40
+  },
+  {
+   "archetype": "carpet-dealer",
+   "activity": "talk",
+   "at": [
+    41.009977,
+    28.972455
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "local-man",
+   "activity": "sit-tea",
+   "at": [
+    41.009982,
+    28.974505
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "office-worker",
+   "activity": "phone",
+   "at": [
+    41.0105,
+    28.97548
+   ],
+   "headingDeg": 90
+  },
+  {
+   "archetype": "police",
+   "activity": "idle",
+   "at": [
+    41.01108,
+    28.97797
+   ],
+   "headingDeg": 80
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "talk",
+   "at": [
+    41.010169,
+    28.974704
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "sweep",
+   "at": [
+    41.00992,
+    28.97192
+   ],
+   "headingDeg": 180
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.00837,
+    28.9718
+   ],
+   "headingDeg": 95,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.01075,
+    28.97565
+   ],
+   "headingDeg": 10,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "transit-van",
+   "at": [
+    41.009568,
+    28.973388
+   ],
+   "headingDeg": 100,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "police-sedan",
+   "at": [
+    41.01128,
+    28.97803
+   ],
+   "headingDeg": 0,
+   "chance": 0.7
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.008617,
+    28.971285
+   ],
+   "y": 1.6,
+   "hint": {
+    "tr": "Çemberlerin en altında, taşın dibinde.",
+    "en": "At the foot of the hooped stone."
+   }
+  },
+  {
+   "at": [
+    41.01115,
+    28.977915
+   ],
+   "y": 1.4,
+   "hint": {
+    "tr": "Koca saçağın gölgesinden içeri bak.",
+    "en": "Look in from under the great eaves."
+   }
+  },
+  {
+   "at": [
+    41.010054,
+    28.974533
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Manşeti kaçıran, sandalyenin altına baksın.",
+    "en": "Missed the headline? Look under the chair."
+   }
+  }
+ ],
+ "buildings": {
+  "w330527304": {
+   "floors": 4,
+   "facade": "civic",
+   "roof": "hipped",
+   "color": "#e3c58b"
+  },
+  "w264995657": {
+   "floors": 3,
+   "facade": "civic",
+   "roof": "hipped",
+   "color": "#e7d3a6"
+  },
+  "w264240140": {
+   "floors": 3,
+   "facade": "civic",
+   "roof": "hipped",
+   "color": "#dfc9a0"
+  },
+  "w111002508": {
+   "floors": 2,
+   "facade": "mosque",
+   "roof": "dome",
+   "color": "#c9b894"
+  },
+  "r1564031": {
+   "floors": 2,
+   "facade": "ottoman",
+   "roof": "dome",
+   "color": "#cbbb9c"
+  }
+ }
+}

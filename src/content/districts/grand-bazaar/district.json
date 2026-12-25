@@ -361,11 +361,11 @@
    },
    "type": "cafe",
    "at": [
-    41.01306,
-    28.97045
+    41.013065,
+    28.970514
    ],
    "shop": "tea-house",
-   "headingDeg": 270
+   "headingDeg": 264
   },
   {
    "id": "zincirli-lokumcu",
@@ -375,11 +375,11 @@
    },
    "type": "shop",
    "at": [
-    41.01255,
-    28.970632
+    41.012551,
+    28.970688
    ],
    "shop": "lokum-shop",
-   "headingDeg": 270
+   "headingDeg": 269
   },
   {
    "id": "yokus-kofte",
@@ -389,11 +389,11 @@
    },
    "type": "food",
    "at": [
-    41.01184,
+    41.011852,
     28.970665
    ],
    "shop": "meatball-shop",
-   "headingDeg": 270
+   "headingDeg": 2
   },
   {
    "id": "kalpakci-kuyumcu",
@@ -403,11 +403,11 @@
    },
    "type": "shop",
    "at": [
-    41.010061,
-    28.96953
+    41.01003,
+    28.969518
    ],
    "shop": "jeweller",
-   "headingDeg": 350
+   "headingDeg": 17
   }
  ],
  "props": [
@@ -470,8 +470,8 @@
   {
    "prop": "carpet-rolls",
    "at": [
-    41.01064,
-    28.96639
+    41.010631,
+    28.9664
    ],
    "headingDeg": 169
   },
@@ -848,10 +848,10 @@
   },
   {
    "at": [
-    41.01313,
-    28.97001
+    41.013158,
+    28.970064
    ],
-   "y": 1.0,
+   "y": 1,
    "hint": {
     "tr": "Kürkçüler gitti; avlunun ortasında bir şey unutmuşlar.",
     "en": "The furriers left something in the middle of their yard."

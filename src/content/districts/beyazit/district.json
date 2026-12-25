@@ -1,0 +1,711 @@
+{
+ "id": "beyazit",
+ "name": {
+  "tr": "Beyazıt ve Laleli",
+  "en": "Beyazıt and Laleli"
+ },
+ "municipality": "Fatih",
+ "side": "europe",
+ "neighbourhoods": [
+  "Fatih/Balabanağa Mahallesi",
+  "Fatih/Emin Sinan Mahallesi",
+  "Fatih/Kemalpaşa Mahallesi",
+  "Fatih/Mesihpaşa Mahallesi",
+  "Fatih/Mimar Hayrettin Mahallesi",
+  "Fatih/Mimar Kemalettin Mahallesi",
+  "Fatih/Saraç İshak Mahallesi"
+ ],
+ "center": [
+  41.0106,
+  28.964
+ ],
+ "about": {
+  "tr": "Meydanda güvercinle öğrenci, aşağıda Laleli'de koliler, valizler ve otel tabelaları. Kule de hepsine tepeden bakıyor.",
+  "en": "Pigeons and students on the square, bales, suitcases and hotel signs down in Laleli. The tower watches it all from above."
+ },
+ "style": {
+  "facades": {
+   "apartment": 7,
+   "levantine": 2,
+   "office": 1,
+   "rowhouse": 1
+  },
+  "palette": [
+   "#d8d0bf",
+   "#c9b79a",
+   "#b9a58c",
+   "#a9b0b0",
+   "#d9c3a4",
+   "#b98d72",
+   "#e4ded0",
+   "#9aa3a8"
+  ],
+  "roofs": {
+   "flat": 7,
+   "hipped": 2
+  },
+  "floors": {
+   "min": 4,
+   "max": 7,
+   "typical": 5
+  },
+  "shopfronts": 0.95,
+  "streets": "asphalt",
+  "wear": 0.55,
+  "greenery": 0.15
+ },
+ "life": {
+  "pedestrians": 2.2,
+  "traffic": 0.8,
+  "parkedCars": 0.7,
+  "people": {
+   "student": 6,
+   "shopkeeper": 2,
+   "worker": 2,
+   "tourist": 3,
+   "local-man": 3,
+   "local-woman": 2,
+   "simit-seller": 1
+  },
+  "vehicles": {
+   "taxi": 4,
+   "transit-van": 3,
+   "triporter": 1
+  },
+  "animals": {
+   "cats": 14,
+   "dogs": 3,
+   "pigeons": 90,
+   "gulls": 8
+  }
+ },
+ "landmarks": [
+  {
+   "id": "beyazit-camii",
+   "name": {
+    "tr": "Beyazıt Camii",
+    "en": "Beyazıt Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/beyazit-camii",
+   "at": [
+    41.010128,
+    28.96543
+   ],
+   "headingDeg": 320.5,
+   "height": 50.8,
+   "radius": 80,
+   "about": {
+    "tr": "II. Bayezid yaptırdı; İstanbul'da ilk halinden bugüne kalan en eski selatin camisi. İki minaresinin arası seksen metre.",
+    "en": "Built for Bayezid II, the oldest imperial mosque in the city still in its first form. Its two minarets stand eighty metres apart."
+   },
+   "clear": {
+    "osm": [
+     "r12342892"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.010128,
+       28.96543
+      ],
+      "radius": 68
+     },
+     "y": "average",
+     "blend": 8
+    }
+   ]
+  },
+  {
+   "id": "beyazit-kulesi",
+   "name": {
+    "tr": "Beyazıt Kulesi",
+    "en": "Beyazıt Tower"
+   },
+   "kind": "tower",
+   "file": "landmarks/beyazit-kulesi",
+   "at": [
+    41.012786,
+    28.964896
+   ],
+   "headingDeg": 171.8,
+   "height": 84.9,
+   "radius": 10,
+   "about": {
+    "tr": "Yangın gözcüleri buradan bağırırdı. Geceleri ışığının rengi yarının havasını söyler.",
+    "en": "Fire watchers shouted from up here. At night the colour of its lamp tells tomorrow's weather."
+   },
+   "clear": {
+    "osm": [
+     "w639302102"
+    ]
+   }
+  },
+  {
+   "id": "universite-kapisi",
+   "name": {
+    "tr": "İstanbul Üniversitesi Kapısı",
+    "en": "İstanbul University Gate"
+   },
+   "kind": "monument",
+   "file": "landmarks/universite-kapisi",
+   "at": [
+    41.010987,
+    28.964228
+   ],
+   "headingDeg": 170,
+   "height": 22.6,
+   "radius": 60,
+   "about": {
+    "tr": "Osmanlı'nın Harbiye Nezareti'ydi; şimdi öğrencilerin buluşma yeri. “Beyazıt'taki kapının önü” deyince herkes burayı anlar.",
+    "en": "It was the Ottoman Ministry of War; now it is where students meet."
+   },
+   "clear": {
+    "osm": [
+     "w110016998",
+     "w110016988",
+     "w110017005"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "polygon": [
+       [
+        41.01105,
+        28.96358
+       ],
+       [
+        41.0113,
+        28.96486
+       ],
+       [
+        41.01086,
+        28.96494
+       ],
+       [
+        41.01064,
+        28.96368
+       ]
+      ]
+     },
+     "y": "average",
+     "blend": 8
+    }
+   ]
+  },
+  {
+   "id": "laleli-camii",
+   "name": {
+    "tr": "Laleli Camii",
+    "en": "Laleli Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/laleli-camii",
+   "at": [
+    41.009998,
+    28.956667
+   ],
+   "headingDeg": 314.5,
+   "height": 41.9,
+   "radius": 18,
+   "about": {
+    "tr": "III. Mustafa'nın barok camisi. Altı çarşı, üstü cami.",
+    "en": "Mustafa III's baroque mosque: a bazaar below, the mosque above."
+   },
+   "clear": {
+    "osm": [
+     "r7328116"
+    ]
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.009998,
+       28.956667
+      ],
+      "radius": 20
+     },
+     "y": "average",
+     "blend": 6
+    }
+   ]
+  },
+  {
+   "id": "theodosius-takinti",
+   "name": {
+    "tr": "Theodosius Takı Kalıntıları",
+    "en": "Remains of the Arch of Theodosius"
+   },
+   "kind": "monument",
+   "file": "landmarks/theodosius-takinti",
+   "at": [
+    41.00962,
+    28.9632
+   ],
+   "headingDeg": 350,
+   "height": 3.4,
+   "radius": 6,
+   "about": {
+    "tr": "Burası Roma'nın en büyük meydanıydı. Sütunlardaki damla damla desen o günden kalma.",
+    "en": "This was the largest forum of Constantinople. The teardrop pattern on the columns is from those days."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "beyazit-meydani",
+   "name": {
+    "tr": "Beyazıt Meydanı",
+    "en": "Beyazıt Square"
+   },
+   "type": "square",
+   "at": [
+    41.01063,
+    28.96418
+   ]
+  },
+  {
+   "id": "kapi-onu-seyri",
+   "name": {
+    "tr": "Meydandan Üniversite Kapısı",
+    "en": "The Gate from the Square"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.01045,
+    28.96424
+   ],
+   "headingDeg": 355
+  },
+  {
+   "id": "cinaralti",
+   "name": {
+    "tr": "Çınaraltı Çay Bahçesi",
+    "en": "Under the Plane Tree Tea Garden"
+   },
+   "type": "cafe",
+   "at": [
+    41.010537,
+    28.965938
+   ],
+   "shop": "tea-garden",
+   "headingDeg": 218
+  },
+  {
+   "id": "talebe-lokantasi",
+   "name": {
+    "tr": "Talebe Lokantası",
+    "en": "The Students' Canteen"
+   },
+   "type": "food",
+   "at": [
+    41.009183,
+    28.963721
+   ],
+   "shop": "eatery",
+   "headingDeg": 3
+  },
+  {
+   "id": "ders-kitabi",
+   "name": {
+    "tr": "Amfi Kitabevi",
+    "en": "Lecture Hall Books"
+   },
+   "type": "shop",
+   "at": [
+    41.009139,
+    28.964139
+   ],
+   "shop": "bookshop",
+   "headingDeg": 54
+  },
+  {
+   "id": "laleli-toptan",
+   "name": {
+    "tr": "Valiz Toptan Giyim",
+    "en": "Suitcase Wholesale Fashion"
+   },
+   "type": "shop",
+   "at": [
+    41.009351,
+    28.957554
+   ],
+   "shop": "clothes",
+   "headingDeg": 248
+  },
+  {
+   "id": "laleli-otel",
+   "name": {
+    "tr": "Otel Kervan Yıldızı",
+    "en": "Hotel Caravan Star"
+   },
+   "type": "shop",
+   "at": [
+    41.009389,
+    28.9589
+   ],
+   "shop": "hotel",
+   "headingDeg": 181
+  },
+  {
+   "id": "laleli-borek",
+   "name": {
+    "tr": "Sabah Börekçisi",
+    "en": "Morning Börek"
+   },
+   "type": "food",
+   "at": [
+    41.009324,
+    28.957221
+   ],
+   "shop": "borek-shop",
+   "headingDeg": 336
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.01052,
+    28.96398
+   ],
+   "headingDeg": 140,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.01085,
+    28.96448
+   ],
+   "headingDeg": 200,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    41.01058,
+    28.96452
+   ],
+   "headingDeg": 230
+  },
+  {
+   "prop": "chestnut-cart",
+   "at": [
+    41.01083,
+    28.96405
+   ],
+   "headingDeg": 170
+  },
+  {
+   "prop": "book-table",
+   "at": [
+    41.01043,
+    28.96568
+   ],
+   "headingDeg": 260,
+   "row": {
+    "count": 4,
+    "spacing": 2.2
+   }
+  },
+  {
+   "prop": "tea-table",
+   "at": [
+    41.01036,
+    28.96582
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 2
+   }
+  },
+  {
+   "prop": "clothes-rack",
+   "at": [
+    41.009384,
+    28.957578
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 5,
+    "spacing": 2.4
+   }
+  },
+  {
+   "prop": "mannequin-woman",
+   "at": [
+    41.009372,
+    28.958022
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 1.2
+   }
+  },
+  {
+   "prop": "clothes-table",
+   "at": [
+    41.00936,
+    28.9595
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 2.5
+   }
+  },
+  {
+   "prop": "mannequin-man",
+   "at": [
+    41.00936,
+    28.9609
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 2,
+    "spacing": 1.2
+   }
+  },
+  {
+   "prop": "open-sack",
+   "at": [
+    41.01064,
+    28.96455
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 0.8
+   }
+  }
+ ],
+ "people": [
+  {
+   "archetype": "student",
+   "activity": "talk",
+   "at": [
+    41.01094,
+    28.96419
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "student",
+   "activity": "talk",
+   "at": [
+    41.010932,
+    28.964205
+   ],
+   "headingDeg": 0
+  },
+  {
+   "archetype": "student",
+   "activity": "phone",
+   "at": [
+    41.01092,
+    28.96437
+   ],
+   "headingDeg": 170
+  },
+  {
+   "archetype": "student",
+   "activity": "selfie",
+   "at": [
+    41.0107,
+    28.9642
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "pet",
+   "at": [
+    41.01064,
+    28.96446
+   ],
+   "headingDeg": 300
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.01061,
+    28.96455
+   ],
+   "headingDeg": 230
+  },
+  {
+   "archetype": "local-man",
+   "activity": "sit-tea",
+   "at": [
+    41.01035,
+    28.96585
+   ],
+   "headingDeg": 250
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "talk",
+   "at": [
+    41.009417,
+    28.957629
+   ],
+   "headingDeg": 0
+  },
+  {
+   "archetype": "worker",
+   "activity": "idle",
+   "at": [
+    41.00936,
+    28.9589
+   ],
+   "headingDeg": 60
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.01049,
+    28.96505
+   ],
+   "headingDeg": 130
+  },
+  {
+   "archetype": "police",
+   "activity": "idle",
+   "at": [
+    41.010955,
+    28.96412
+   ],
+   "headingDeg": 180
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.00952,
+    28.96215
+   ],
+   "headingDeg": 90,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "taxi",
+   "at": [
+    41.00952,
+    28.96222
+   ],
+   "headingDeg": 90,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "transit-van",
+   "at": [
+    41.0095,
+    28.9573
+   ],
+   "headingDeg": 90,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "transit-van",
+   "at": [
+    41.0095,
+    28.9598
+   ],
+   "headingDeg": 90,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "police-sedan",
+   "at": [
+    41.01097,
+    28.9637
+   ],
+   "headingDeg": 100,
+   "chance": 0.7
+  },
+  {
+   "vehicle": "triporter",
+   "at": [
+    41.00938,
+    28.958254
+   ],
+   "headingDeg": 80,
+   "chance": 0.8
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.010962,
+    28.964228
+   ],
+   "y": 1.6,
+   "hint": {
+    "tr": "Fetih yılının altından geç.",
+    "en": "Walk under the year of the conquest."
+   }
+  },
+  {
+   "at": [
+    41.009625,
+    28.9632
+   ],
+   "y": 4,
+   "hint": {
+    "tr": "Gözyaşlarının en tepesine bak.",
+    "en": "Look on top of the tallest tears."
+   }
+  },
+  {
+   "at": [
+    41.010445,
+    28.965245
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Güvercinler yemi nerede bulacağını bilir.",
+    "en": "The pigeons know where to look."
+   }
+  }
+ ],
+ "buildings": {
+  "w110016991": {
+   "floors": 4,
+   "facade": "civic",
+   "roof": "hipped",
+   "color": "#e6d5b2"
+  },
+  "w331671217": {
+   "floors": 2,
+   "facade": "ottoman",
+   "roof": "dome",
+   "color": "#cdbfa3"
+  },
+  "w110234151": {
+   "floors": 1,
+   "facade": "ottoman",
+   "color": "#c7b393"
+  },
+  "w110234148": {
+   "floors": 2,
+   "facade": "ottoman",
+   "color": "#d3c3a0"
+  }
+ }
+}

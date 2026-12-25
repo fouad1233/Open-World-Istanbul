@@ -154,7 +154,7 @@ function bazaar(b: ModelBuilderApi, id: QuarterId): void {
   let bay = 0, lamps = 0;
   for (const s of mine(id)) {
     const ry = Math.atan2(s.ux, s.uz), yAt = (at: number): number => s.y0 + ((s.y1 - s.y0) * at) / s.len - base;
-    const place = (at: number, y: number, fn: () => void): void => b.at({ x: s.x0 + s.ux * at - cx, y, z: s.z0 + s.uz * at - cz, ry }, fn);
+    const place = (at: number, y: number, fn: () => void): void => { b.at({ x: s.x0 + s.ux * at - cx, y, z: s.z0 + s.uz * at - cz, ry }, fn); };
     if (lod === 2) {
       if (s.len >= 6) place(s.len / 2, 0, () => void b.mat('roof-tile-old', '#94543f').box(s.half * 2 + 4, yAt(s.len / 2) + SPRING + s.half * 0.78 + 0.6, s.len, { skip: 'b' }));
       continue;

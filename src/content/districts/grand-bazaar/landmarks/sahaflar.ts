@@ -36,7 +36,7 @@ export default {
     }
     b.solid(() => b.mat('marble').box(1.2, 1.9, 1.2));
     b.mat('metal-painted', '#41473f').cylinder(0.34, 0.6, { y: 1.9, top: 0.22, segments: 10 }).sphere(0.24, { y: 2.45 });
-    if (b.lod < 2) for (const z of [-20, 16]) {
+    for (const z of [-20, 16]) {
       b.mat('wood-weathered', '#8d8272').cylinder(0.3, 5, { x: 2.6, z, segments: 8 });
       for (const [dx, y, dz, r] of [[0, 6.2, 0, 2.4], [1.2, 5.4, 1, 1.6], [-1.3, 5.6, -0.8, 1.7]] as const) b.mat('fabric', '#557a36').sphere(r, { x: 2.6 + dx, y: y - r, z: z + dz });
     }
