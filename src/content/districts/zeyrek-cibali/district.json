@@ -1,0 +1,494 @@
+{
+ "id": "zeyrek-cibali",
+ "name": {
+  "tr": "Zeyrek ve Cibali",
+  "en": "Zeyrek and Cibali"
+ },
+ "municipality": "Fatih",
+ "side": "europe",
+ "neighbourhoods": [
+  "Fatih/Cibali Mahallesi",
+  "Fatih/Zeyrek Mahallesi"
+ ],
+ "center": [
+  41.0197,
+  28.9572
+ ],
+ "about": {
+  "tr": "Haliç'e bakan yokuşta rengi ağarmış ahşap evler, pencereden pencereye çamaşır. Tepede Bizans'tan kalma Zeyrek Camii, aşağıda tütün fabrikasından olma üniversite.",
+  "en": "Weathered timber houses on the slope over the Golden Horn, washing from window to window. On top the Byzantine mosque of Zeyrek, below a university in an old tobacco works."
+ },
+ "style": {
+  "facades": {
+   "timber": 8,
+   "rowhouse": 3,
+   "apartment": 3,
+   "ottoman": 1
+  },
+  "palette": [
+   "#8f877c",
+   "#6f665e",
+   "#a59a8a",
+   "#7d7468",
+   "#b3a894",
+   "#9a6b55",
+   "#c2b8a2",
+   "#5f6466"
+  ],
+  "roofs": {
+   "gabled": 5,
+   "hipped": 4,
+   "flat": 1
+  },
+  "floors": {
+   "min": 2,
+   "max": 4,
+   "typical": 3
+  },
+  "shopfronts": 0.35,
+  "streets": "cobble",
+  "wear": 0.72,
+  "greenery": 0.25
+ },
+ "life": {
+  "pedestrians": 1.0,
+  "traffic": 0.25,
+  "parkedCars": 0.45,
+  "people": {
+   "local-woman": 4,
+   "local-man": 3,
+   "child": 4,
+   "elder-man": 2,
+   "elder-woman": 2,
+   "student": 3,
+   "tourist": 2
+  },
+  "vehicles": {
+   "triporter": 1,
+   "panel-van": 1,
+   "taxi": 1
+  },
+  "animals": {
+   "cats": 26,
+   "dogs": 4,
+   "pigeons": 14,
+   "gulls": 8
+  }
+ },
+ "landmarks": [
+  {
+   "id": "molla-zeyrek-camii",
+   "name": {
+    "tr": "Zeyrek Camii",
+    "en": "Molla Zeyrek Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/molla-zeyrek-camii",
+   "at": [
+    41.019671,
+    28.957191
+   ],
+   "headingDeg": 293.5,
+   "height": 23,
+   "radius": 38,
+   "clear": {
+    "osm": [
+     "w137519649"
+    ]
+   },
+   "about": {
+    "tr": "Bizans'ta Pantokrator Manastırı'nın üç kilisesiydi. İmparator ailesi buraya gömülürdü; fetihten sonra ilk medreselerden biri oldu.",
+    "en": "Once the three churches of the Pantokrator monastery, burial place of emperors. After the conquest it became one of the first madrasas."
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.019671,
+       28.957191
+      ],
+      "radius": 36
+     },
+     "y": "average",
+     "blend": 8
+    }
+   ]
+  },
+  {
+   "id": "cibali-tutun-fabrikasi",
+   "name": {
+    "tr": "Cibali Tütün Fabrikası",
+    "en": "Cibali Tobacco Factory"
+   },
+   "kind": "other",
+   "file": "landmarks/cibali-tutun-fabrikasi",
+   "at": [
+    41.025071,
+    28.958691
+   ],
+   "headingDeg": 66,
+   "height": 15.5,
+   "radius": 43,
+   "clear": {
+    "osm": [
+     "w525963921",
+     "w525964010",
+     "w525964009",
+     "w525964011"
+    ]
+   },
+   "about": {
+    "tr": "Yüz yıl boyunca mahallenin yarısı burada tütün sardı. Şimdi Kadir Has Üniversitesi; bacaların yerinde amfiler var.",
+    "en": "For a century half the quarter rolled tobacco here. Now it is Kadir Has University, with lecture halls where the machines stood."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "zeyrek-manzara",
+   "name": {
+    "tr": "Zeyrek Seyir Yeri",
+    "en": "Zeyrek Lookout"
+   },
+   "type": "viewpoint",
+   "at": [
+    41.019761,
+    28.957501
+   ]
+  },
+  {
+   "id": "cinili-hamam",
+   "name": {
+    "tr": "Zeyrek Çinili Hamam",
+    "en": "Zeyrek Çinili Bath"
+   },
+   "type": "monument",
+   "at": [
+    41.01775,
+    28.95655
+   ]
+  },
+  {
+   "id": "zeyrek-bakkal",
+   "name": {
+    "tr": "Yokuş Bakkal",
+    "en": "Slope Grocer"
+   },
+   "type": "shop",
+   "at": [
+    41.0193,
+    28.9563
+   ],
+   "shop": "corner-shop",
+   "headingDeg": 90
+  },
+  {
+   "id": "zeyrek-kahve",
+   "name": {
+    "tr": "Ahşap Kahve",
+    "en": "Timber Coffee House"
+   },
+   "type": "cafe",
+   "at": [
+    41.0202,
+    28.95665
+   ],
+   "shop": "tea-house",
+   "headingDeg": 90
+  },
+  {
+   "id": "cibali-firin",
+   "name": {
+    "tr": "Cibali Fırını",
+    "en": "Cibali Bakery"
+   },
+   "type": "shop",
+   "at": [
+    41.0241,
+    28.959
+   ],
+   "shop": "bakery",
+   "headingDeg": 45
+  },
+  {
+   "id": "cibali-bufe",
+   "name": {
+    "tr": "Amfi Büfe",
+    "en": "Lecture Hall Snacks"
+   },
+   "type": "food",
+   "at": [
+    41.025341,
+    28.959143
+   ],
+   "shop": "snack-bar",
+   "headingDeg": 66
+  }
+ ],
+ "props": [
+  {
+   "prop": "low-stool",
+   "at": [
+    41.019743,
+    28.956858
+   ],
+   "headingDeg": 100,
+   "row": {
+    "count": 3,
+    "spacing": 0.8
+   }
+  },
+  {
+   "prop": "tea-table",
+   "at": [
+    41.019757,
+    28.956858
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "laundry-rack",
+   "at": [
+    41.019509,
+    28.95681
+   ],
+   "headingDeg": 110
+  },
+  {
+   "prop": "flower-pots",
+   "at": [
+    41.019815,
+    28.956893
+   ],
+   "headingDeg": 110,
+   "row": {
+    "count": 3,
+    "spacing": 0.7
+   }
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.019779,
+    28.957453
+   ],
+   "headingDeg": 60,
+   "row": {
+    "count": 3,
+    "spacing": 3.2
+   }
+  },
+  {
+   "prop": "waste-container",
+   "at": [
+    41.019455,
+    28.956834
+   ],
+   "headingDeg": 110
+  },
+  {
+   "prop": "cat-house",
+   "at": [
+    41.019851,
+    28.956929
+   ],
+   "headingDeg": 110
+  },
+  {
+   "prop": "bench-painted",
+   "at": [
+    41.025269,
+    28.959096
+   ],
+   "headingDeg": 66,
+   "row": {
+    "count": 3,
+    "spacing": 3.5
+   }
+  },
+  {
+   "prop": "bike-stand",
+   "at": [
+    41.025179,
+    28.95912
+   ],
+   "headingDeg": 66
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    41.025287,
+    28.959167
+   ],
+   "headingDeg": 66
+  }
+ ],
+ "people": [
+  {
+   "archetype": "elder-woman",
+   "activity": "sit",
+   "at": [
+    41.019743,
+    28.956858
+   ],
+   "headingDeg": 300
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "talk",
+   "at": [
+    41.019761,
+    28.95687
+   ],
+   "headingDeg": 180
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit-tea",
+   "at": [
+    41.019743,
+    28.956848
+   ],
+   "headingDeg": 60
+  },
+  {
+   "archetype": "child",
+   "activity": "pet",
+   "at": [
+    41.019842,
+    28.956929
+   ],
+   "headingDeg": 20
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    41.019761,
+    28.957477
+   ],
+   "headingDeg": 240
+  },
+  {
+   "archetype": "student",
+   "activity": "sit",
+   "at": [
+    41.025269,
+    28.959096
+   ],
+   "headingDeg": 66
+  },
+  {
+   "archetype": "student",
+   "activity": "talk",
+   "at": [
+    41.025251,
+    28.95912
+   ],
+   "headingDeg": 250
+  },
+  {
+   "archetype": "student",
+   "activity": "phone",
+   "at": [
+    41.025233,
+    28.959108
+   ],
+   "headingDeg": 20
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.025296,
+    28.959167
+   ],
+   "headingDeg": 66
+  },
+  {
+   "archetype": "local-man",
+   "activity": "sweep",
+   "at": [
+    41.019491,
+    28.956953
+   ],
+   "headingDeg": 0
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "triporter",
+   "at": [
+    41.01915,
+    28.95655
+   ],
+   "headingDeg": 20,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "panel-van",
+   "at": [
+    41.0205,
+    28.9565
+   ],
+   "headingDeg": 200,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "city-bike",
+   "at": [
+    41.02517,
+    28.959131
+   ],
+   "headingDeg": 66,
+   "chance": 0.8
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.019743,
+    28.957524
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Haliç'i en güzel gören bankın yanı.",
+    "en": "Next to the bench with the finest view of the Golden Horn."
+   }
+  },
+  {
+   "at": [
+    41.01986,
+    28.956917
+   ],
+   "y": 0.5,
+   "hint": {
+    "tr": "Kedinin evi varsa boncuğu da vardır.",
+    "en": "A cat with a house has a bead too."
+   }
+  },
+  {
+   "at": [
+    41.025341,
+    28.95912
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Tiryaki bilir: fabrikanın kapısında.",
+    "en": "A smoker knows: at the factory door."
+   }
+  }
+ ],
+ "buildings": {
+  "w520568808": {
+   "facade": "ottoman",
+   "color": "#b9ae9c"
+  },
+  "w389494215": {
+   "floors": 3,
+   "facade": "civic",
+   "roof": "hipped",
+   "color": "#c9b48f"
+  }
+ }
+}

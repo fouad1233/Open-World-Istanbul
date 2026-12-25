@@ -1,0 +1,525 @@
+{
+ "id": "gaziosmanpasa-rami",
+ "name": {
+  "tr": "Gaziosmanpaşa ve Rami",
+  "en": "Gaziosmanpaşa and Rami"
+ },
+ "municipality": "Gaziosmanpaşa",
+ "side": "europe",
+ "neighbourhoods": [
+  "Eyüpsultan/Rami Cuma Mahallesi",
+  "Eyüpsultan/Rami Yeni Mahallesi",
+  "Eyüpsultan/Topçular Mahallesi",
+  "Gaziosmanpaşa/Barbaros Hayrettin Paşa Mahallesi",
+  "Gaziosmanpaşa/Bağlarbaşı Mahallesi",
+  "Gaziosmanpaşa/Fevzi Çakmak Mahallesi",
+  "Gaziosmanpaşa/Hürriyet Mahallesi",
+  "Gaziosmanpaşa/Karlıtepe Mahallesi",
+  "Gaziosmanpaşa/Merkez Mahallesi",
+  "Gaziosmanpaşa/Pazariçi Mahallesi",
+  "Gaziosmanpaşa/Sarıgöl Mahallesi",
+  "Gaziosmanpaşa/Yeni Mahalle Mahallesi",
+  "Gaziosmanpaşa/Yenidoğan Mahallesi",
+  "Gaziosmanpaşa/Yıldıztabya Mahallesi",
+  "Gaziosmanpaşa/Şemsipaşa Mahallesi"
+ ],
+ "center": [
+  41.055,
+  28.915
+ ],
+ "about": {
+  "tr": "Tepeden tepeye apartman, altı dükkân. Rami'nin eski kışlası şimdi şehrin en büyük kütüphanesi; akşamüstü Gaziosmanpaşa meydanı iğne atsan yere düşmez.",
+  "en": "Flats on every hill with shops below. The old barracks of Rami is now the largest library of the city, and Gaziosmanpaşa square is packed at dusk."
+ },
+ "style": {
+  "facades": {
+   "apartment": 10,
+   "informal": 4,
+   "industrial": 1,
+   "estate": 1
+  },
+  "palette": [
+   "#d9c2a6",
+   "#c98f7a",
+   "#e3d3b0",
+   "#b9c2ab",
+   "#c4bdb4",
+   "#d7a98c",
+   "#e8e2d4",
+   "#a9b6c2",
+   "#cf9c94"
+  ],
+  "roofs": {
+   "flat": 6,
+   "hipped": 4
+  },
+  "floors": {
+   "min": 3,
+   "max": 8,
+   "typical": 5
+  },
+  "shopfronts": 0.8,
+  "streets": "asphalt",
+  "wear": 0.62,
+  "greenery": 0.1
+ },
+ "life": {
+  "pedestrians": 1.6,
+  "traffic": 0.7,
+  "parkedCars": 0.9,
+  "people": {
+   "worker": 4,
+   "shopkeeper": 3,
+   "local-woman": 4,
+   "local-man": 4,
+   "child": 3,
+   "student": 2,
+   "simit-seller": 1
+  },
+  "vehicles": {
+   "dolmus": 3,
+   "minibus-blue": 3,
+   "transit-van": 2,
+   "panel-van": 2,
+   "triporter": 1
+  },
+  "animals": {
+   "cats": 14,
+   "dogs": 5,
+   "pigeons": 18,
+   "gulls": 3
+  }
+ },
+ "landmarks": [
+  {
+   "id": "rami-kislasi",
+   "name": {
+    "tr": "Rami Kütüphanesi",
+    "en": "Rami Library"
+   },
+   "kind": "other",
+   "file": "landmarks/rami-kislasi",
+   "at": [
+    41.048956,
+    28.915893
+   ],
+   "headingDeg": 224,
+   "height": 14.5,
+   "radius": 142,
+   "clear": {
+    "osm": [
+     "w1341105346",
+     "w1341105345",
+     "w1341105347",
+     "w1341105344",
+     "w1341105350",
+     "w1341105341",
+     "w1313004422",
+     "w1341105361",
+     "w1341105368",
+     "w1341105352",
+     "w1341105370",
+     "w1341105364",
+     "w1341105365"
+    ]
+   },
+   "about": {
+    "tr": "On sekizinci yüzyılda asker için yapıldı, yıllarca kuru gıda hali oldu. Şimdi avlusunda ders çalışan gençler var.",
+    "en": "Built for soldiers in the 18th century, for years a wholesale food market. Now students revise in its courtyard."
+   },
+   "terrain": [
+    {
+     "shape": {
+      "circle": [
+       41.048956,
+       28.915893
+      ],
+      "radius": 150
+     },
+     "y": "average",
+     "blend": 30
+    }
+   ]
+  }
+ ],
+ "places": [
+  {
+   "id": "rami-kutuphane-kapisi",
+   "name": {
+    "tr": "Kütüphane Kapısı",
+    "en": "Library Gate"
+   },
+   "type": "museum",
+   "at": [
+    41.0483,
+    28.91507
+   ]
+  },
+  {
+   "id": "gop-meydani",
+   "name": {
+    "tr": "Gaziosmanpaşa Meydanı",
+    "en": "Gaziosmanpaşa Square"
+   },
+   "type": "square",
+   "at": [
+    41.058,
+    28.91185
+   ]
+  },
+  {
+   "id": "rami-cay-bahcesi",
+   "name": {
+    "tr": "Avlu Çay Bahçesi",
+    "en": "Courtyard Tea Garden"
+   },
+   "type": "cafe",
+   "at": [
+    41.049046,
+    28.915536
+   ],
+   "shop": "tea-garden",
+   "headingDeg": 90
+  },
+  {
+   "id": "gop-lahmacuncu",
+   "name": {
+    "tr": "Meydan Lahmacun",
+    "en": "Square Lahmacun"
+   },
+   "type": "food",
+   "at": [
+    41.058108,
+    28.912064
+   ],
+   "shop": "lahmacun-pide",
+   "headingDeg": 220
+  },
+  {
+   "id": "gop-kuruyemis",
+   "name": {
+    "tr": "Karadeniz Kuruyemiş",
+    "en": "Black Sea Nuts"
+   },
+   "type": "shop",
+   "at": [
+    41.058126,
+    28.91166
+   ],
+   "shop": "dried-fruit-spices",
+   "headingDeg": 150
+  },
+  {
+   "id": "gop-firin",
+   "name": {
+    "tr": "Tepe Fırını",
+    "en": "Hill Bakery"
+   },
+   "type": "shop",
+   "at": [
+    41.057946,
+    28.912183
+   ],
+   "shop": "bakery",
+   "headingDeg": 270
+  },
+  {
+   "id": "rami-nalbur",
+   "name": {
+    "tr": "Toptancı Nalbur",
+    "en": "Wholesale Hardware"
+   },
+   "type": "shop",
+   "at": [
+    41.04812,
+    28.914594
+   ],
+   "shop": "hardware",
+   "headingDeg": 45
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-plaza",
+   "at": [
+    41.048902,
+    28.915655
+   ],
+   "headingDeg": 90,
+   "row": {
+    "count": 4,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    41.048992,
+    28.916131
+   ],
+   "headingDeg": 270,
+   "row": {
+    "count": 4,
+    "spacing": 4
+   }
+  },
+  {
+   "prop": "tea-house-set",
+   "at": [
+    41.049082,
+    28.915583
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "tea-house-set",
+   "at": [
+    41.049109,
+    28.915619
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "bench-tree",
+   "at": [
+    41.049226,
+    28.915988
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "bin-litter",
+   "at": [
+    41.048866,
+    28.915703
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "flag-pole-giant",
+   "at": [
+    41.048498,
+    28.915284
+   ],
+   "headingDeg": 224
+  },
+  {
+   "prop": "stall-fruit",
+   "at": [
+    41.058036,
+    28.911779
+   ],
+   "headingDeg": 130,
+   "row": {
+    "count": 3,
+    "spacing": 2.6
+   }
+  },
+  {
+   "prop": "stall-vegetables",
+   "at": [
+    41.057946,
+    28.911921
+   ],
+   "headingDeg": 310,
+   "row": {
+    "count": 3,
+    "spacing": 2.6
+   }
+  },
+  {
+   "prop": "simit-cart",
+   "at": [
+    41.058072,
+    28.911874
+   ],
+   "headingDeg": 200
+  },
+  {
+   "prop": "chestnut-corn-cart",
+   "at": [
+    41.057964,
+    28.911731
+   ],
+   "headingDeg": 40
+  },
+  {
+   "prop": "bench-flat",
+   "at": [
+    41.058144,
+    28.91185
+   ],
+   "headingDeg": 180,
+   "row": {
+    "count": 3,
+    "spacing": 3.4
+   }
+  }
+ ],
+ "people": [
+  {
+   "archetype": "student",
+   "activity": "sit",
+   "at": [
+    41.048902,
+    28.915655
+   ],
+   "headingDeg": 90
+  },
+  {
+   "archetype": "student",
+   "activity": "phone",
+   "at": [
+    41.048866,
+    28.915655
+   ],
+   "headingDeg": 90
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit-tea",
+   "at": [
+    41.049082,
+    28.915583
+   ],
+   "headingDeg": 40
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "talk",
+   "at": [
+    41.049096,
+    28.915595
+   ],
+   "headingDeg": 220
+  },
+  {
+   "archetype": "waiter",
+   "activity": "idle",
+   "at": [
+    41.049064,
+    28.915631
+   ],
+   "headingDeg": 270
+  },
+  {
+   "archetype": "child",
+   "activity": "clap",
+   "at": [
+    41.048848,
+    28.916012
+   ],
+   "headingDeg": 0
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "talk",
+   "at": [
+    41.058018,
+    28.911802
+   ],
+   "headingDeg": 130
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "sell",
+   "at": [
+    41.058027,
+    28.911767
+   ],
+   "headingDeg": 310
+  },
+  {
+   "archetype": "simit-seller",
+   "activity": "sell",
+   "at": [
+    41.058063,
+    28.911886
+   ],
+   "headingDeg": 200
+  },
+  {
+   "archetype": "local-man",
+   "activity": "listen",
+   "at": [
+    41.057973,
+    28.911898
+   ],
+   "headingDeg": 0
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "panel-van",
+   "at": [
+    41.04803,
+    28.914713
+   ],
+   "headingDeg": 316,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "triporter",
+   "at": [
+    41.05791,
+    28.911993
+   ],
+   "headingDeg": 60,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "dolmus",
+   "at": [
+    41.058036,
+    28.912088
+   ],
+   "headingDeg": 60,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "transit-van",
+   "at": [
+    41.048228,
+    28.914546
+   ],
+   "headingDeg": 136,
+   "chance": 0.8
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    41.049208,
+    28.916036
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Avluda ağacın altı en iyi ders yeri; yere de bak.",
+    "en": "Under the tree in the courtyard is the best study spot; look down too."
+   }
+  },
+  {
+   "at": [
+    41.058126,
+    28.91185
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Meydanda bankta oturanın arkasında ne var?",
+    "en": "What is behind the man on the bench in the square?"
+   }
+  },
+  {
+   "at": [
+    41.048264,
+    28.915141
+   ],
+   "y": 1.2,
+   "hint": {
+    "tr": "Kışlaya nöbetçisiz girilmez. Kapıya bak.",
+    "en": "No entering barracks past the guard. Check the gate."
+   }
+  }
+ ],
+ "buildings": {}
+}
