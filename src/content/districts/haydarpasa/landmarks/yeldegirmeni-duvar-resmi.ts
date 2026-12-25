@@ -5,7 +5,7 @@ import type { LandmarkBuilder, ModelBuilderApi } from '@contracts';
 const W = 12.6, D = 13, H = 15.4;
 
 function mural(b: ModelBuilderApi): void {
-  const paint = (c: string, pts: ReadonlyArray<readonly [number, number]>, z: number): void => { b.mat('paint', c).polygon(pts.map(([x, y]) => [x, y, z] as const).reverse()); };
+  const paint = (c: string, pts: ReadonlyArray<readonly [number, number]>, z: number): void => { b.mat('plastic', c).polygon(pts.map(([x, y]) => [x, y, z] as const).reverse()); };
   const disc = (c: string, x: number, y: number, r: number, z: number): void => paint(c, Array.from({ length: 18 }, (_, i) => [x + Math.cos((i / 18) * 6.283) * r, y + Math.sin((i / 18) * 6.283) * r] as const), z);
   paint('#2f8f9d', [[-6, 0.4], [6, 0.4], [6, 15], [-6, 15]], -0.02);
   disc('#e8573c', 2.4, 11.4, 2.6, -0.04);

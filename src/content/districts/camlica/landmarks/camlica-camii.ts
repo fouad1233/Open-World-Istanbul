@@ -33,7 +33,7 @@ export default {
     for (const s of [-1, 1]) for (let i = 0; i < 5; i++) {
       const z = -132 + i * 5.5;
       b.mat('grass').box(5, 0.4, 3.4, { x: s * 16, y: 0, z });
-      for (let k = 0; k < 6; k++) b.mat('paint', i % 2 ? '#c8323c' : '#e8c13a').sphere(0.14, { x: s * 16 - 2 + (k % 3) * 2, y: 0.6, z: z - 0.7 + Math.floor(k / 3) * 1.4, segments: 5 });
+      for (let k = 0; k < 6; k++) b.mat('plastic', i % 2 ? '#c8323c' : '#e8c13a').sphere(0.14, { x: s * 16 - 2 + (k % 3) * 2, y: 0.6, z: z - 0.7 + Math.floor(k / 3) * 1.4, segments: 5 });
     }
   },
 } satisfies LandmarkBuilder;

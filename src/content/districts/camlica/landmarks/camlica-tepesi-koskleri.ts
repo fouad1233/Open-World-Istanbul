@@ -32,7 +32,7 @@ export default {
     for (let bed = 0; bed < 4; bed++) {
       const x = -13.5 + bed * 9;
       b.mat('grass').box(6, 0.35, 2.2, { x, z: -13.8 });
-      for (let i = 0; i < 24; i++) b.mat('paint', colours[bed]!).sphere(0.13, { x: x - 2.7 + (i % 12) * 0.49, y: 0.55, z: -14.3 + Math.floor(i / 12) * 1, segments: 5 });
+      for (let i = 0; i < 24; i++) b.mat('plastic', colours[bed]!).sphere(0.13, { x: x - 2.7 + (i % 12) * 0.49, y: 0.55, z: -14.3 + Math.floor(i / 12) * 1, segments: 5 });
     }
     for (const x of [-18, -9, 9, 18]) drawProp(b, 'bench-iron', { x, y: 0.1, z: -11, ry: 0 });
     b.anchor('photo.1', [0, 0.1, -15.4], 0);

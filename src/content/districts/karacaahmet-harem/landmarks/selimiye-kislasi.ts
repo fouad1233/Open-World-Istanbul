@@ -58,7 +58,7 @@ export default {
       for (const x of [-13, -8, -4, 4, 8, 13]) c.box(0.9, H + 1.6, 0.6, { x, z: -1.45 });
       for (const x of [-10.5, -6, 6, 10.5]) for (const y of [2, 8, 13.4]) c.mat('glass-dark').box(1.6, 2.8, 0.1, { x, y, z: -1.33 });
       c.mat('iron-black').box(0.2, 11, 0.2, { y: H + 6 });
-      c.mat('paint', '#e30a17').box(4.4, 2.8, 0.06, { x: 2.3, y: H + 14 });
+      c.mat('plastic', '#e30a17').box(4.4, 2.8, 0.06, { x: 2.3, y: H + 14 });
     });
     b.anchor('photo.1', [0, 0, -D / 2 - 60], Math.PI);
   },

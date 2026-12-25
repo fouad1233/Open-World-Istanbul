@@ -3,10 +3,10 @@ import type { LandmarkBuilder, ModelBuilderApi } from '@contracts';
 /** The head of the Haydarpaşa breakwater: a stone memorial with a harbour light and the cormorants that live on the rocks.
  *  Origin: middle of the round breakwater head. Free rendering, not measured. */
 function cormorant(b: ModelBuilderApi, wings: boolean): void {
-  b.mat('paint', '#1c1d1f').sphere(0.28, { y: 0, segments: 7, squash: 1.2 });
+  b.mat('plastic', '#1c1d1f').sphere(0.28, { y: 0, segments: 7, squash: 1.2 });
   b.tube([[0, 0.55, -0.1], [0, 0.95, -0.2], [0, 1.0, -0.42]], 0.07, { segments: 5 });
-  b.mat('paint', '#c9a24a').box(0.05, 0.05, 0.22, { y: 0.98, z: -0.52 });
-  if (wings) for (const s of [-1, 1]) b.mat('paint', '#25262a').box(0.6, 0.45, 0.04, { x: s * 0.45, y: 0.05 });
+  b.mat('plastic', '#c9a24a').box(0.05, 0.05, 0.22, { y: 0.98, z: -0.52 });
+  if (wings) for (const s of [-1, 1]) b.mat('plastic', '#25262a').box(0.6, 0.45, 0.04, { x: s * 0.45, y: 0.05 });
 }
 
 export default {
