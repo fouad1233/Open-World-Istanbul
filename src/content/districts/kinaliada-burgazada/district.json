@@ -1,0 +1,641 @@
+{
+ "id": "kinaliada-burgazada",
+ "name": {
+  "tr": "Kınalıada ve Burgazada",
+  "en": "Kınalıada and Burgazada"
+ },
+ "municipality": "Adalar",
+ "side": "islands",
+ "neighbourhoods": [
+  "Adalar/Burgazada Mahallesi",
+  "Adalar/Kınalıada Mahallesi"
+ ],
+ "center": [
+  40.9085,
+  29.052
+ ],
+ "about": {
+  "tr": "Şehre en yakın iki ada. Biri kızıl toprağı ve antenleriyle, öteki kubbesi ve Sait Faik'iyle tanınır.",
+  "en": "The two islands closest to the city. One is known by its red earth and antennas, the other by its dome and Sait Faik."
+ },
+ "style": {
+  "facades": {
+   "villa": 4,
+   "timber": 3,
+   "apartment": 3,
+   "rowhouse": 2
+  },
+  "palette": [
+   "#f3efe6",
+   "#e9d49c",
+   "#e8c0a8",
+   "#c5d6dc",
+   "#ffffff",
+   "#d29a74",
+   "#d5dcc0"
+  ],
+  "roofs": {
+   "hipped": 5,
+   "gabled": 2,
+   "flat": 3
+  },
+  "floors": {
+   "min": 2,
+   "max": 4,
+   "typical": 3
+  },
+  "shopfronts": 0.35,
+  "streets": "cobble",
+  "wear": 0.3,
+  "greenery": 0.65
+ },
+ "life": {
+  "pedestrians": 1.1,
+  "traffic": 0.05,
+  "parkedCars": 0,
+  "people": {
+   "local-man": 3,
+   "local-woman": 3,
+   "elder-man": 2,
+   "elder-woman": 2,
+   "child": 2,
+   "tourist": 2
+  },
+  "vehicles": {
+   "ada-electric": 5,
+   "city-bike": 5
+  },
+  "animals": {
+   "cats": 20,
+   "dogs": 3,
+   "gulls": 22,
+   "pigeons": 5
+  }
+ },
+ "landmarks": [
+  {
+   "id": "kinaliada-iskelesi",
+   "name": {
+    "tr": "Kınalıada İskelesi",
+    "en": "Kınalıada Pier"
+   },
+   "kind": "pier",
+   "file": "landmarks/kinaliada-iskelesi",
+   "at": [
+    40.910585,
+    29.055665
+   ],
+   "headingDeg": 78,
+   "height": 9.0,
+   "radius": 19,
+   "clear": {
+    "osm": [
+     "w401651883"
+    ]
+   },
+   "y": 1.3,
+   "about": {
+    "tr": "İstanbul'dan gelen vapurun ilk durağı. İner inmez mayo giymiş birini görürsün.",
+    "en": "The first stop of the ferry from the city. The first person you see is already in swimwear."
+   }
+  },
+  {
+   "id": "kinaliada-camii",
+   "name": {
+    "tr": "Kınalıada Camii",
+    "en": "Kınalıada Mosque"
+   },
+   "kind": "mosque",
+   "file": "landmarks/kinaliada-camii",
+   "at": [
+    40.908563,
+    29.055339
+   ],
+   "headingDeg": 349.5,
+   "height": 26,
+   "radius": 17,
+   "clear": {
+    "osm": [
+     "w1052168108"
+    ]
+   },
+   "about": {
+    "tr": "1964 yapımı, sivri çatılı modern cami. Vapurdan yelkenli sanan çok olur.",
+    "en": "A modern mosque with a pointed roof from 1964. Many on the ferry take it for a sailing boat."
+   }
+  },
+  {
+   "id": "surp-krikor-kilisesi",
+   "name": {
+    "tr": "Surp Krikor Lusavoriç Ermeni Kilisesi",
+    "en": "Armenian Church of St Gregory"
+   },
+   "kind": "church",
+   "file": "landmarks/surp-krikor-kilisesi",
+   "at": [
+    40.909236,
+    29.052977
+   ],
+   "headingDeg": 260.3,
+   "height": 15.5,
+   "radius": 16,
+   "clear": {
+    "osm": [
+     "w595300242"
+    ]
+   },
+   "about": {
+    "tr": "Kınalıada'nın Ermeni cemaatinin 1857'den beri buluştuğu yer.",
+    "en": "Where the Armenians of Kınalıada have met since 1857."
+   }
+  },
+  {
+   "id": "radyo-direkleri",
+   "name": {
+    "tr": "Radyo Verici Direkleri",
+    "en": "Transmitter Masts"
+   },
+   "kind": "tower",
+   "file": "landmarks/radyo-direkleri",
+   "at": [
+    40.9079,
+    29.048
+   ],
+   "headingDeg": 0,
+   "height": 42.9,
+   "radius": 42,
+   "about": {
+    "tr": "Tepedeki direkler sayesinde Kınalıada karanlıkta bile tanınır.",
+    "en": "Thanks to the masts on the hill you know Kınalıada even in the dark."
+   }
+  },
+  {
+   "id": "aya-yani-kilisesi",
+   "name": {
+    "tr": "Aya Yani Rum Ortodoks Kilisesi",
+    "en": "Church of St John"
+   },
+   "kind": "church",
+   "file": "landmarks/aya-yani-kilisesi",
+   "at": [
+    40.880889,
+    29.068179
+   ],
+   "headingDeg": 274.3,
+   "height": 32.6,
+   "radius": 21,
+   "clear": {
+    "osm": [
+     "w1052315334",
+     "w1052315349"
+    ]
+   },
+   "about": {
+    "tr": "Burgazada'ya yaklaşırken önce bu kubbe karşılar seni.",
+    "en": "Coming in to Burgazada, this dome greets you first."
+   }
+  },
+  {
+   "id": "sait-faik-evi",
+   "name": {
+    "tr": "Sait Faik Abasıyanık Müzesi",
+    "en": "Sait Faik Museum"
+   },
+   "kind": "museum",
+   "file": "landmarks/sait-faik-evi",
+   "at": [
+    40.881175,
+    29.066023
+   ],
+   "headingDeg": 106,
+   "height": 19.3,
+   "radius": 13,
+   "clear": {
+    "osm": [
+     "w1052315099"
+    ]
+   },
+   "about": {
+    "tr": "Sait Faik adanın balıkçılarını bu evden çıkıp yazdı.",
+    "en": "Sait Faik stepped out of this house to write about the island's fishermen."
+   }
+  },
+  {
+   "id": "kalpazankaya",
+   "name": {
+    "tr": "Kalpazankaya",
+    "en": "Kalpazankaya"
+   },
+   "kind": "other",
+   "file": "landmarks/kalpazankaya",
+   "at": [
+    40.8771,
+    29.0569
+   ],
+   "headingDeg": 270,
+   "height": 15.0,
+   "radius": 14,
+   "about": {
+    "tr": "Güneş Sivriada'nın arkasından batarken masa bulan şanslıdır.",
+    "en": "Lucky is whoever has a table when the sun sets behind Sivriada."
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "kinaliada-meydani",
+   "name": {
+    "tr": "Kınalıada İskele Meydanı",
+    "en": "Kınalıada Pier Square"
+   },
+   "type": "square",
+   "at": [
+    40.91048,
+    29.05515
+   ]
+  },
+  {
+   "id": "kinaliada-dondurmacisi",
+   "name": {
+    "tr": "Mimoza Dondurma",
+    "en": "Mimosa Ice Cream"
+   },
+   "type": "food",
+   "at": [
+    40.90918,
+    29.05553
+   ],
+   "shop": "ice-cream",
+   "headingDeg": 90
+  },
+  {
+   "id": "burgazada-meyhanesi",
+   "name": {
+    "tr": "Martı Balık",
+    "en": "Seagull Fish"
+   },
+   "type": "food",
+   "at": [
+    40.88118,
+    29.06905
+   ],
+   "shop": "fish-restaurant",
+   "headingDeg": 80
+  },
+  {
+   "id": "burgazada-cay",
+   "name": {
+    "tr": "Vapur Çay Bahçesi",
+    "en": "Ferry Tea Garden"
+   },
+   "type": "cafe",
+   "at": [
+    40.88152,
+    29.06895
+   ],
+   "shop": "tea-garden",
+   "headingDeg": 80
+  },
+  {
+   "id": "kalpazankaya-gunbatimi",
+   "name": {
+    "tr": "Kalpazankaya Gün Batımı",
+    "en": "Sunset at Kalpazankaya"
+   },
+   "type": "viewpoint",
+   "at": [
+    40.87706,
+    29.05672
+   ]
+  },
+  {
+   "id": "kinaliada-tepe",
+   "name": {
+    "tr": "Teşvikiye Tepesi",
+    "en": "Teşvikiye Hill"
+   },
+   "type": "viewpoint",
+   "at": [
+    40.90765,
+    29.04845
+   ]
+  }
+ ],
+ "props": [
+  {
+   "prop": "bench-shore",
+   "at": [
+    40.9095,
+    29.05572
+   ],
+   "headingDeg": 78,
+   "row": {
+    "count": 3,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "lamp-promenade",
+   "at": [
+    40.9091,
+    29.05573
+   ],
+   "headingDeg": 78,
+   "row": {
+    "count": 4,
+    "spacing": 10
+   }
+  },
+  {
+   "prop": "ice-cream-stand",
+   "at": [
+    40.90925,
+    29.05567
+   ],
+   "headingDeg": 90
+  },
+  {
+   "prop": "bike-stand-used",
+   "at": [
+    40.91035,
+    29.05518
+   ],
+   "headingDeg": 90,
+   "row": {
+    "count": 4,
+    "spacing": 1.6
+   }
+  },
+  {
+   "prop": "cafe-set-umbrella",
+   "at": [
+    40.9088,
+    29.05572
+   ],
+   "headingDeg": 90,
+   "row": {
+    "count": 3,
+    "spacing": 3.5
+   }
+  },
+  {
+   "prop": "life-ring",
+   "at": [
+    40.90965,
+    29.05578
+   ],
+   "headingDeg": 78
+  },
+  {
+   "prop": "flower-pots",
+   "at": [
+    40.90862,
+    29.05512
+   ],
+   "headingDeg": 0,
+   "row": {
+    "count": 3,
+    "spacing": 1.5
+   }
+  },
+  {
+   "prop": "bench-iron",
+   "at": [
+    40.88102,
+    29.06846
+   ],
+   "headingDeg": 90,
+   "row": {
+    "count": 2,
+    "spacing": 3
+   }
+  },
+  {
+   "prop": "fish-box",
+   "at": [
+    40.88132,
+    29.06935
+   ],
+   "headingDeg": 80,
+   "row": {
+    "count": 3,
+    "spacing": 1
+   }
+  },
+  {
+   "prop": "lamp-park",
+   "at": [
+    40.87712,
+    29.0571
+   ],
+   "headingDeg": 0
+  },
+  {
+   "prop": "fishing-rod",
+   "at": [
+    40.90985,
+    29.05578
+   ],
+   "headingDeg": 78
+  }
+ ],
+ "people": [
+  {
+   "archetype": "fisherman",
+   "activity": "fish",
+   "at": [
+    40.90985,
+    29.05576
+   ],
+   "headingDeg": 78,
+   "hours": [
+    6,
+    12
+   ],
+   "chance": 0.8
+  },
+  {
+   "archetype": "local-woman",
+   "activity": "sit",
+   "at": [
+    40.9095,
+    29.05572
+   ],
+   "headingDeg": 78,
+   "hours": [
+    9,
+    21
+   ]
+  },
+  {
+   "archetype": "elder-man",
+   "activity": "sit",
+   "at": [
+    40.90953,
+    29.05572
+   ],
+   "headingDeg": 78,
+   "hours": [
+    9,
+    20
+   ]
+  },
+  {
+   "archetype": "shopkeeper",
+   "activity": "sell",
+   "at": [
+    40.90927,
+    29.05564
+   ],
+   "headingDeg": 90,
+   "hours": [
+    11,
+    23
+   ]
+  },
+  {
+   "archetype": "child",
+   "activity": "talk",
+   "at": [
+    40.90922,
+    29.0557
+   ],
+   "headingDeg": 270,
+   "hours": [
+    11,
+    22
+   ],
+   "chance": 0.7
+  },
+  {
+   "archetype": "elder-woman",
+   "activity": "talk",
+   "at": [
+    40.88104,
+    29.06846
+   ],
+   "headingDeg": 90,
+   "hours": [
+    9,
+    19
+   ]
+  },
+  {
+   "archetype": "tourist",
+   "activity": "selfie",
+   "at": [
+    40.8771,
+    29.05668
+   ],
+   "headingDeg": 270,
+   "hours": [
+    17,
+    21
+   ]
+  },
+  {
+   "archetype": "waiter",
+   "activity": "idle",
+   "at": [
+    40.8813,
+    29.06905
+   ],
+   "headingDeg": 80,
+   "hours": [
+    12,
+    24
+   ]
+  }
+ ],
+ "vehicles": [
+  {
+   "vehicle": "ada-electric",
+   "at": [
+    40.91032,
+    29.05535
+   ],
+   "headingDeg": 170,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "ada-electric",
+   "at": [
+    40.9102,
+    29.05537
+   ],
+   "headingDeg": 170,
+   "chance": 0.6
+  },
+  {
+   "vehicle": "city-bike",
+   "at": [
+    40.91038,
+    29.05508
+   ],
+   "headingDeg": 60,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "ferry-classic",
+   "at": [
+    40.91095,
+    29.0561
+   ],
+   "headingDeg": 78,
+   "chance": 0.5
+  },
+  {
+   "vehicle": "fishing-boat",
+   "at": [
+    40.8815,
+    29.0697
+   ],
+   "headingDeg": 0,
+   "chance": 0.8
+  },
+  {
+   "vehicle": "rowing-boat",
+   "at": [
+    40.9099,
+    29.05605
+   ],
+   "headingDeg": 160,
+   "chance": 0.8
+  }
+ ],
+ "beads": [
+  {
+   "at": [
+    40.90825,
+    29.0556
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Caminin çatısı nereyi gösteriyorsa oraya değil, dibine bak.",
+    "en": "Don't look where the mosque roof points, look at its foot."
+   }
+  },
+  {
+   "at": [
+    40.9078,
+    29.04815
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Antenlerin dibinde, çekim gücü tam.",
+    "en": "At the foot of the masts, full signal."
+   }
+  },
+  {
+   "at": [
+    40.87705,
+    29.05685
+   ],
+   "y": 1,
+   "hint": {
+    "tr": "Gün batımını beklerken masanın yanına bak.",
+    "en": "While waiting for sunset, look beside the table."
+   }
+  }
+ ]
+}
