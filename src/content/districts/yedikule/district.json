@@ -149,10 +149,11 @@
       ],
       "radius": 135
      },
-     "y": "average",
+     "y": 15,
      "blend": 14
     }
-   ]
+   ],
+   "y": 15
   },
   {
    "id": "imrahor-manastiri",
