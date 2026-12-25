@@ -21,7 +21,7 @@ One step per vehicle: read body → pedals and gearbox → rays → springs → 
 | File | What |
 | --- | --- |
 | `spec.ts` | Numbers derived from the definition. The final drive is chosen so that best power falls on `topSpeedKmh`, the drag so that this speed is reached |
-| `drivetrain.ts` | Torque curves by engine character, automatic gearbox, stepless drives for electric cars, scooters and legs |
+| `drivetrain.ts` | Torque curves by engine character, automatic gearbox (0.12 to 0.28 s without drive at a change), stepless drives for electric cars, scooters and legs |
 | `tyre.ts` | One wheel for one step, solved implicitly: it can neither overshoot nor tremble at a standstill |
 | `wheel.ts` | Suspension ray, a second one ahead that rolls the wheel over kerbs, bump stop, holding on slopes |
 | `controller.ts` | What all have in common, with traction help, hidden ABS and handbrake |

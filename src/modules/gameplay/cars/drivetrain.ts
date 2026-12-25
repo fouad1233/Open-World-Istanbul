@@ -2,6 +2,8 @@ import { approach, clamp, damp } from '@core';
 import { torqueAt, type CarSpec } from './spec.ts';
 
 const RPM = 30 / Math.PI;
+/** Seconds without drive for a change up; down is quicker. Long enough to be felt and heard. */
+const SHIFT = { sport: 0.15, petrol: 0.22, diesel: 0.28 }, SHORTEST = 0.12;
 
 /** Engine, clutch and automatic gearbox. Give it the pedals and the speed of the driven wheels, get torque at the wheels. */
 export class Drivetrain {
@@ -69,7 +71,8 @@ export class Drivetrain {
     // The clutch slips until the wheels are fast enough.
     const launch = s.idle + throttle * p.redlineRpm * (character === 'diesel' ? 0.25 : 0.33);
     const target = this.#shifting > 0 ? Math.max(s.idle, wheelRpm) : Math.max(launch, wheelRpm);
-    this.rpm = approach(damp(this.rpm, target, 18, dt), target, p.redlineRpm * dt * 0.3);
+    // With the clutch open the flywheel needs a moment to fall to the next gear.
+    this.rpm = approach(damp(this.rpm, target, this.#shifting > 0 ? 11 : 18, dt), target, p.redlineRpm * dt * 0.3);
     if (this.#shifting > 0) {
       this.load = damp(this.load, 0, 20, dt);
       return 0;
@@ -132,7 +135,7 @@ export class Drivetrain {
     const { character } = this.#spec, up = gear > this.gear;
     this.gear = gear;
     this.#sinceShift = 0;
-    this.#shifting = character === 'sport' ? 0.07 : character === 'diesel' ? 0.28 : 0.16;
-    if (!up) this.#shifting *= 0.7;
+    this.#shifting = SHIFT[character as keyof typeof SHIFT] * (up ? 1 : 0.7);
+    this.#shifting = Math.max(this.#shifting, SHORTEST);
   }
 }

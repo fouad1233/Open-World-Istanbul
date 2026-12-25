@@ -4,18 +4,20 @@ import { clamp } from '@core/math/scalar.ts';
 import type { Ear } from '../mix/hearing.ts';
 import type { PlayOptions } from '../mix/sound.ts';
 import { drive, type Drive } from './drivetrain.ts';
+import { gearboxOf, isTuned, Lift, LOUDER, Shift, wander, type Gearbox } from './gearbox.ts';
 
 /** Beyond this distance a vehicle has no sound objects at all; aircraft and ships are heard from further away. */
 const RANGE = 220, FAR_RANGE = 2500;
 const FAR = new Set(['plane', 'helicopter', 'boat', 'rail']);
 const HEAVY = new Set(['bus', 'truck', 'minibus', 'van', 'service', 'emergency']);
-const SPORTY = new Set(['sports', 'super', 'race', 'rally', 'coupe']);
 /** Metro cars are trains with their own voice. */
 const METRO = new Set(['metro', 'funicular']);
 const WATER = SURFACE_SOUND_ORDER.indexOf('water');
 const turn: Drive = { rpm: 0, load: 0 };
+/** What the gearbox does to the engine in this frame; shared, filled anew for every vehicle. */
+const play = { load: 1, revs: 1, blip: 0 };
 
-export interface VehicleWorld { world?: WorldService; environment?: EnvironmentService; /** The vehicle the player sits in. */ own: Vehicle | null }
+export interface VehicleWorld { world?: WorldService; environment?: EnvironmentService; /** The vehicle the player sits in. */ own: Vehicle | null; /** The ears are inside the player's vehicle, not behind it. */ cabin?: boolean }
 
 /** All sounds of one vehicle. */
 class VehicleVoice {
@@ -27,7 +29,11 @@ class VehicleVoice {
   #load = 0;
   #rpm = 0;
   #slip = 0;
-  #gear = 0;
+  readonly #box: Gearbox;
+  readonly #shift: Shift;
+  readonly #lift: Lift | null;
+  readonly #loud: number;
+  #time = 0;
   #acceleration = 0;
   #surface = 0;
   #surfaceIn = 0;
@@ -40,7 +46,10 @@ class VehicleVoice {
     this.#v = v;
     this.#audio = audio;
     this.#speed = v.speed;
-    this.#gear = v.gear;
+    this.#box = gearboxOf(v.def);
+    this.#shift = new Shift(this.#box, v.gear);
+    this.#lift = isTuned(v.def) ? new Lift() : null;
+    this.#loud = LOUDER[v.def.class] ?? 0;
     // Parked cars have no voice, so a car that gets one with the player inside has just been started.
     this.#engine = v.engineOn && !own;
   }
@@ -55,15 +64,16 @@ class VehicleVoice {
     this.#acceleration += ((speed - Math.abs(this.#speed)) / dt - this.#acceleration) * Math.min(1, dt * 4);
     this.#speed = v.speed;
     drive(v, Math.max(0, this.#acceleration), turn);
-    const before = this.#load;
     this.#load += (turn.load - this.#load) * Math.min(1, dt * 12);
     this.#rpm = this.#rpm > 0 ? this.#rpm + (turn.rpm - this.#rpm) * Math.min(1, dt * 14) : turn.rpm;
 
+    this.#gears(dt);
+
     const engine = METRO.has(v.def.class) ? 'engine.metro' : s.engine === 'none' ? '' : `engine.${s.engine}`;
-    if (engine) this.#loop('engine', engine, v.engineOn, { rpm: this.#rpm, load: this.#load, speed });
+    if (engine) this.#loop('engine', engine, v.engineOn, { rpm: this.#rpm * play.revs, load: Math.min(1, this.#load * play.load + play.blip), speed, loud: this.#loud, cabin: own && w.cabin ? 1 : 0 });
     if (own && v.engineOn && !this.#engine && s.engine !== 'electric' && type === 'car') this.#once('vehicle.starter');
     this.#engine = v.engineOn;
-    if (type === 'car' || type === 'bike' || type === 'bicycle' || type === 'tracked') this.#wheels(dt, w, speed, before);
+    if (type === 'car' || type === 'bike' || type === 'bicycle' || type === 'tracked') this.#wheels(dt, w, speed);
     // The bow wave: the same rush as a tyre in deep water.
     if (type === 'boat') this.#loop('tyres', 'tyre.roll', speed > 1.2, { speed, surface: WATER });
     this.#loop('wind', 'wind.speed', own && speed > 9 && type !== 'rail', { speed: speed * (v.def.kind === 'bike' ? 1.25 : 1) });
@@ -73,7 +83,7 @@ class VehicleVoice {
     this.#loop('siren', `siren.${s.siren}`, v.siren && !!s.siren);
   }
 
-  #wheels(dt: number, w: VehicleWorld, speed: number, before: number): void {
+  #wheels(dt: number, w: VehicleWorld, speed: number): void {
     const v = this.#v, p = v.position, vel = v.velocity;
     if ((this.#surfaceIn -= dt) <= 0) {
       this.#surfaceIn = 0.15;
@@ -103,14 +113,24 @@ class VehicleVoice {
         this.#once('vehicle.air-brake');
       }
     }
-    if (v.gear !== this.#gear) {
-      if (this.#own && v.gear > 0 && this.#gear > 0) this.#once('vehicle.gear');
-      this.#gear = v.gear;
-    }
-    // The driver lifts the foot at high revs: unburnt fuel bangs in the hot exhaust.
-    if (SPORTY.has(v.def.class) && before > 0.7 && this.#load <= 0.7 && turn.load < 0.2) {
-      const r = v.def.physics.type === 'car' ? v.rpm / v.def.physics.redlineRpm : 0;
-      if (r > 0.72) this.#once(v.def.sound.engine === 'i4' || v.def.sound.engine === 'i3' ? 'vehicle.blowoff' : 'vehicle.backfire');
+  }
+
+  /** Gear changes, the breath of a steady engine, the crackle when the foot leaves the pedal. */
+  #gears(dt: number): void {
+    const v = this.#v, box = this.#box;
+    this.#time += dt;
+    const cue = this.#shift.step(dt, v.gear, play);
+    // Other people's gear levers stay inside their cars; the air of a truck does not.
+    if (cue && v.engineOn && (this.#own || box === 'heavy')) this.#once(cue, v.def.kind === 'bike' ? 0.7 : 1);
+    if (box === 'none') return;
+    this.#loop('reverse', 'vehicle.reverse-whine', this.#own && v.gear < 0 && v.engineOn && v.speed < -0.3, { speed: Math.abs(v.speed) });
+    const breath = wander(this.#time, v.id);
+    play.revs *= 1 + 0.006 * breath;
+    play.load *= 1 + 0.12 * wander(this.#time * 0.83, v.id + 7);
+    if (!this.#lift || v.def.physics.type !== 'car') return;
+    const pedal = Math.max(Math.abs(v.controls.throttle), v.controls.boost);
+    if (this.#lift.step(dt, pedal, v.rpm / v.def.physics.redlineRpm, Math.random)) {
+      this.#once(v.def.sound.engine === 'i4' || v.def.sound.engine === 'i3' ? 'vehicle.blowoff' : 'vehicle.backfire');
     }
   }
 

@@ -54,9 +54,14 @@ export class Surroundings {
 
   muffle(s: SurroundingServices): Muffle | null {
     if (s.interiors?.current) return INDOORS;
+    return this.inCar(s) ? IN_CAR : null;
+  }
+
+  /** The ears are inside a closed vehicle. */
+  inCar(s: SurroundingServices): boolean {
     const v = s.player?.vehicle, mode = s.camera?.mode;
-    const closed = v && v.def.class !== 'cabrio' && (v.def.kind === 'car' || v.def.kind === 'helicopter' || v.def.kind === 'plane' || v.def.kind === 'rail');
-    return closed && (mode === 'first-person' || mode === 'vehicle-hood') ? IN_CAR : null;
+    const closed = !!v && v.def.class !== 'cabrio' && (v.def.kind === 'car' || v.def.kind === 'helicopter' || v.def.kind === 'plane' || v.def.kind === 'rail');
+    return closed && (mode === 'first-person' || mode === 'vehicle-hood');
   }
 
   #look(ear: Ear, world: WorldService): void {

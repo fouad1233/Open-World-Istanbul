@@ -1,6 +1,7 @@
 import type { SoundId } from '@contracts/ext/audio.ts';
 import { combustion } from './combustion.ts';
 import { ENGINES, type CombustionId } from './engine-specs.ts';
+import { reverseWhine } from './gears.ts';
 import { horn, HORN_IDS } from './horns.ts';
 import { electric, jet, rotor } from './motors.ts';
 import { rail } from './rail.ts';
@@ -17,6 +18,7 @@ export const live: Partial<Record<SoundId, LiveFactory>> = {
   'engine.tram': rail('tram'),
   'engine.metro': rail('metro'),
   'engine.train': rail('train'),
+  'vehicle.reverse-whine': reverseWhine,
   'tyre.roll': roll,
   'tyre.skid': skid,
   'wind.speed': windSpeed,
