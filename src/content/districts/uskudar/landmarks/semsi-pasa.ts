@@ -22,8 +22,8 @@ export default {
       b.collideBox(4.6, 5, 7, { x: 8, z: 0.5 });
     });
     // west wing looks east into the yard, south wing looks north
-    b.at(-24, 0, 5.7, () => b.at({ ry: -Math.PI / 2 }, () => wing(b, 32, 7.6)));
-    b.at(-10.5, 0, 17, () => wing(b, 19, 9));
+    b.at(-26, 0, 6.2, () => b.at({ ry: -Math.PI / 2 }, () => wing(b, 32, 7.6)));
+    b.at(-12, 0, 17.6, () => wing(b, 20, 9));
     b.at(-11, 0, -11.5, () => courtyardWall(b, { length: 16, h: 2.6, windows: 5 }));
     b.anchor('sit.1', [-4, 0.45, -12], 0).anchor('sit.2', [2, 0.45, -13], 0).anchor('photo.1', [6, 0, -18], Math.PI * 0.8);
   },

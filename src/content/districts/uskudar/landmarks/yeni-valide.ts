@@ -1,6 +1,6 @@
 import type { LandmarkBuilder, ModelBuilderApi } from '@contracts';
 import { imperialMosque } from '@kit/ottoman/index.ts';
-import { column, leadDome, sebil } from '@kit/ottoman/index.ts';
+import { column, sebil } from '@kit/ottoman/index.ts';
 
 /**
  * Yeni Valide Camii, 1708–1710, for Gülnuş Emetullah Sultan. Origin in the middle of the map footprint (57 × 30 m),
@@ -10,14 +10,14 @@ import { column, leadDome, sebil } from '@kit/ottoman/index.ts';
 export default {
   build(b) {
     b.at(0, 0, 15, () => imperialMosque(b, {
-      dome: { diameter: 10.5, height: 22, windows: 16 }, hall: { width: 23, depth: 21 },
+      dome: { diameter: 10.5, height: 23, windows: 16 }, hall: { width: 23, depth: 21, wall: 10 },
       semiDomes: { front: 1, left: 1, back: 1, right: 1 }, cornerDomes: true, towers: { r: 1, rise: 0.5 },
       court: { depth: 24, width: 27, bays: [7, 6] },
       minarets: [{ at: 'front', side: 'both', height: 36, radius: 1.05, balconies: 2, style: 'classical' }],
       platform: 1.2,
     }));
     b.at(19.5, 0, -19, () => openTomb(b));
-    b.at(19, 0, -8, () => sebil(b, { r: 2.6, h: 5 }));
+    if (b.lod < 2) b.at(19, 0, -8, () => sebil(b, { r: 2.6, h: 5 }));
   },
 } satisfies LandmarkBuilder;
 
@@ -35,5 +35,4 @@ function openTomb(b: ModelBuilderApi): void {
   if (b.lod < 2) b.mat('iron-black').torus(r * 0.62, 0.06, { y: top + r * 0.8 * 0.78 }).torus(r * 0.92, 0.06, { y: top + r * 0.8 * 0.39 });
   b.mat('gold').sphere(0.25, { y: top + r * 0.8 });
   if (b.detail) b.mat('marble').box(1.2, 0.8, 2.6, { y: 1.1, bevel: 0.1 });
-  b.at(0, 0, 0, () => { if (b.lod === 2) leadDome(b, { r: 1, rise: 0.8, alem: 0 }); });
 }
