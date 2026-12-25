@@ -92,6 +92,21 @@ describe('on foot', () => {
     expect(s.player.position.y).toBeCloseTo(1.2, 1);
   });
 
+  it('waits for the street below when it stands on it, but not in a room high above the city', async () => {
+    s.streets = false;
+    s.press('move-y+');
+    s.run(1);
+    expect(s.player.position.z).toBeCloseTo(0, 2);
+    s.release();
+    // The homes float 600 m up; the streets below are given up some seconds after the door has closed.
+    s.test.box([0, 599.5, 0], [40, 1, 40]);
+    await s.at(0, 600, 0);
+    s.press('move-y+');
+    s.run(1);
+    expect(s.player.position.z).toBeLessThan(-3);
+    expect(s.player.position.y).toBeCloseTo(600, 1);
+  });
+
   it('stands still while locked', () => {
     const free = s.player.lock('test');
     s.press('move-y+');

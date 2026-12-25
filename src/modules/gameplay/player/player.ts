@@ -20,6 +20,8 @@ const STROLL = 1.6, RUN = 4.1, SPRINT = 7, TIRED = 5.4, CROUCH = 1.4, AIMING = 2
 const CLIMB_FROM_GROUND = 1.55, CLIMB_IN_AIR = 1.35, CLIMB_FROM_WATER = FLOAT + 2.2;
 const LYING = 1.1, GETTING_UP = 0.85, DEAD_FOR = 5.5;
 const PERSON_MASS = 80;
+/** Metres above the ground. No bridge and no roof is as high, every room of a home is. */
+const ABOVE_THE_CITY = 300;
 
 interface Activity { id: string; animation: AnimationId; end(): void }
 
@@ -392,10 +394,13 @@ export class Player implements PlayerService, Person {
     this.#presence.snap();
   }
 
-  /** False while the tile below is still on its way; the player then hangs in the air instead of falling through. */
+  /**
+   * False while the tile below is still on its way; the player then hangs in the air instead of falling through. The rooms float high above
+   * the city, where the streets below are given up after a while: nobody up there needs them.
+   */
   #groundLoaded(): boolean {
     const p = this.#walker.position, world = this.#world;
-    return !world || world.isReady(p.x, p.z, 4);
+    return !world || world.isReady(p.x, p.z, 4) || p.y > world.groundHeight(p.x, p.z) + ABOVE_THE_CITY;
   }
 
   /* ---------------------------------------------------------------- water */
