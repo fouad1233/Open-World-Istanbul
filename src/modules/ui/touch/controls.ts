@@ -73,7 +73,7 @@ export const BUTTONS: Readonly<Record<Situation, readonly Button[]>> = {
 
 /** What the other hand does. */
 export const STEERING: Readonly<Record<Situation, 'stick' | 'wheel' | 'none'>> = {
-  foot: 'stick', armed: 'stick', swim: 'stick', air: 'stick', seated: 'none', car: 'wheel', boat: 'wheel', rail: 'none', plane: 'stick', helicopter: 'stick', passenger: 'none',
+  foot: 'stick', armed: 'stick', swim: 'stick', air: 'stick', seated: 'stick', car: 'wheel', boat: 'wheel', rail: 'none', plane: 'stick', helicopter: 'stick', passenger: 'none',
 };
 
 /** The arrows for those who like neither wheel nor tilt. */
