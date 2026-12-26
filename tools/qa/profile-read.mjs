@@ -117,9 +117,9 @@ export function readProfile(profile, dist, { long = 8 } = {}) {
     if (!task) return;
     task.ms += ms;
     add(task.who, node.collector ? '(garbage collector)' : node.owner ? partOf(node.owner) : node.at ? partOf(node.at.file) : node.name, ms);
-    // The outermost functions of the module say best what it was about.
+    // The outermost functions of the module say best what it was about, but the queue of `jobs` only runs what others asked for.
     let inner = node;
-    for (let n = node; n; n = n.above) if (n.at && /^src\/(modules|content)\//.test(n.at.file)) inner = n;
+    for (let n = node; n; n = n.above) if (n.at && /^src\/(modules|content)\/(?!engine\/jobs\/)/.test(n.at.file)) inner = n;
     add(task.what, inner.key, ms);
   });
   close();
