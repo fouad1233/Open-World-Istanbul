@@ -2,10 +2,11 @@
 import type { DataTexture, MeshStandardNodeMaterial, Node, Texture } from 'three/webgpu';
 import { cameraPosition, clamp, color, dFdx, dFdy, dot, float, ivec2, max, mix, select, smoothstep, step, texture, textureLoad, transformNormalToView, vec2, vec3, vec4 } from 'three/tsl';
 import { material } from '@kit/index.ts';
-import { globals, surfaceArrays, textureLayer } from '@kit/render/index.ts';
+import { globals, sampleSurface, textureLayer } from '@kit/render/index.ts';
 import { LOOKS } from './ground-look.ts';
 import { flatTexture, TABLE } from './textures.ts';
 
+const WIDE = 0.21;
 /** Linear colour of trodden earth. */
 const SOIL = [0.15, 0.115, 0.075] as const;
 
@@ -68,16 +69,18 @@ export interface Detail { ratio: V3; roughness: F; normal: V2; ao: F; height: F 
  * are explicit: neighbouring pixels may belong to classes with other repeats.
  */
 export function detail(row: V4, local: V2, origin: V2): Detail {
-  const arrays = surfaceArrays(), layer = row.x.add(0.5).toInt(), scale = row.y;
+  const layer = row.x.add(0.5).toInt(), scale = row.y;
   // Tile-local position plus the phase of the tile corner: world positions would lose texels to rounding.
   const uv = local.mul(scale).add(origin.mul(scale).fract()) as V2;
   const dx = dFdx(local).mul(scale), dy = dFdy(local).mul(scale);
-  const read = (map: Texture, k: number): V4 => texture(map, uv.mul(k)).depth(layer).grad(dx.mul(k), dy.mul(k)) as unknown as V4;
-  const c = read(arrays.color, 1), wide = read(arrays.color, 0.21), d = read(arrays.detail, 1);
-  const mean = max((texture(arrays.color, uv).depth(layer).level(float(12)) as unknown as V4).rgb, vec3(0.04)) as V3;
-  // The second, wider layer breaks the repetition and carries the pattern where the first one is too fine to see.
-  const ratio = mix(c.rgb, wide.rgb, 0.4).div(mean) as V3;
-  return { ratio, roughness: c.a as F, normal: d.xy.mul(2).sub(1).mul(row.w) as V2, ao: d.z as F, height: d.w as F };
+  const s = sampleSurface(layer, uv, [dx as V2, dy as V2]);
+  return { ratio: s.color, roughness: s.roughness, normal: s.normal.xy.mul(row.w) as V2, ao: s.ao, height: s.height };
+}
+
+/** The same layer five times as wide: breaks the repetition and carries the pattern where the first one is too fine to see. */
+export function wide(row: V4, local: V2, origin: V2): V3 {
+  const scale = row.y.mul(WIDE), layer = row.x.add(0.5).toInt();
+  return sampleSurface(layer, local.mul(scale).add(origin.mul(scale).fract()) as V2, [dFdx(local).mul(scale) as V2, dFdy(local).mul(scale) as V2]).color;
 }
 
 export interface Noises {

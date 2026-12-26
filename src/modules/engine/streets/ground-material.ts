@@ -1,6 +1,7 @@
 import { Color, DataTexture, FloatType, MeshStandardNodeMaterial, NearestFilter, RGBAFormat, type Node } from 'three/webgpu';
-import { attribute, float, fwidth, ivec2, mix, normalMap, positionGeometry, select, smoothstep, textureLoad, uv, varying, vec3 } from 'three/tsl';
+import { attribute, dFdx, dFdy, float, fwidth, ivec2, mix, normalMap, positionGeometry, select, smoothstep, step, textureLoad, uv, varying, vec2, vec3 } from 'three/tsl';
 import { sampleSurface, textureLayer, weather } from '@kit/render/index.ts';
+import { hash2 } from '@kit/render/noise.ts';
 import { LOOKS } from './looks.ts';
 import { cloud, wear } from './noise.ts';
 
@@ -11,6 +12,8 @@ type V4 = Node<'vec4'>;
 
 /** Length of a kerbstone. */
 const STONE = 0.8;
+/** Where the road was dug up for pipes: at most one repair per field of this size, metres along and across the street. */
+const DUG = [11, 5.5] as const;
 
 function lookTable(): DataTexture {
   const n = LOOKS.length, data = new Float32Array(n * 3 * 4), c = new Color();
@@ -37,12 +40,23 @@ export function groundMaterial(): MeshStandardNodeMaterial {
   const broad = cloud(ground, 128), near = cloud(ground.add(seed.mul(77)) as V2, 32), fine = cloud(ground, 8);
   // Old asphalt with its net of cracks shows in patches; other paving keeps one surface.
   const share = smoothstep(0.46, 0.54, near.r.mul(0.7).add(fine.g.mul(0.3)).add(worn.mul(wear).sub(0.5))).mul(smoothstep(0, 0.05, worn)) as F;
-  const one = sampleSurface(a.w.add(0.5).toInt() as Node<'int'>, at.mul(b.x) as V2), two = sampleSurface(c.x.add(0.5).toInt() as Node<'int'>, at.mul(c.y) as V2);
-  const grain = mix(one.color, two.color, share) as V3, relief = mix(one.height, two.height, share) as F, hollow = mix(one.ao, two.ao, share) as F;
+  // One of the two surfaces per pixel: a mix would read four textures and show both half.
+  const old = share.greaterThan(0.5), layer = select(old, c.x, a.w).add(0.5).toInt() as Node<'int'>, scale = select(old, c.y, b.x) as F;
+  const skin = sampleSurface(layer, at.mul(scale) as V2, [dFdx(at).mul(scale) as V2, dFdy(at).mul(scale) as V2]);
+  const grain = skin.color, relief = skin.height, hollow = skin.ao;
+
+  // Repairs: a rectangle of other asphalt, its cut edge closed with bitumen.
+  const size = vec2(...DUG), field = at.div(size).floor() as V2, chance = hash2(field.add(seed.mul(255).round().mul(3)) as V2), other = hash2(field.add(41.3) as V2);
+  const half = vec2(other.mul(3.2).add(0.7), chance.mul(23).fract().mul(1.5).add(0.45)), off = at.sub(field.add(0.5).mul(size)).abs().sub(half) as V2;
+  const rim = off.x.max(off.y).add(fine.g.sub(0.5).mul(0.12)) as F, pixel = fwidth(at.x).add(fwidth(at.y)).max(0.002) as F, asphalt = step(0.01, worn).mul(step(0.62, chance)) as F;
+  const repair = smoothstep(pixel, pixel.negate(), rim).mul(asphalt) as F, cut = smoothstep(pixel.add(0.035), float(0.012), rim.abs() as F).mul(smoothstep(0.12, 0.03, pixel)).mul(asphalt) as F;
 
   // Large shades: sections laid in different years, dust, damp corners.
   const tone = broad.r.sub(0.5).mul(0.34).add(near.g.sub(0.5).mul(0.3)).add(fine.b.sub(0.5).mul(0.12)).mul(patches).add(1).add(seed.sub(0.5).mul(0.1)) as F;
   let color = a.rgb.mul(grain).mul(tone).mul(mix(1, hollow, 0.35)).mul(mix(0.55, 1, light)) as V3;
+  color = color.mul(mix(1, other.mul(0.45).add(0.66), repair)).mul(cut.mul(0.6).oneMinus()) as V3;
+  // Dust and moss gather where nobody walks: at the foot of walls and steps.
+  color = mix(color.mul(vec3(0.74, 0.7, 0.6)), color, smoothstep(0.55, 0.95, light.add(fine.a.sub(0.5).mul(0.3)))) as V3;
   color = mix(color, color.mul(vec3(1.07, 1, 0.9)), smoothstep(0.5, 0.8, near.b).mul(patches).mul(0.7)) as V3;
 
   // Kerbstones: joints, and stripes where the municipality painted them.
@@ -54,9 +68,8 @@ export function groundMaterial(): MeshStandardNodeMaterial {
   const kept = smoothstep(0.3, 0.62, fine.r.mul(0.6).add(relief.mul(0.5)).add(0.12)).mul(smoothstep(0.4, 0.6, paint)).mul(0.92) as F;
   color = mix(color, stripes, kept).mul(joint.mul(0.45).oneMinus()) as V3;
 
-  const normal = mix(one.normal, two.normal, share) as V3;
   const s = weather({
-    color, roughness: b.y.mul(mix(one.roughness, two.roughness, share)) as F, metalness: float(0), normal: vec3(normal.xy.mul(b.z), normal.z) as V3,
+    color, roughness: b.y.mul(skin.roughness).mul(cut.mul(0.35).oneMinus()) as F, metalness: float(0), normal: vec3(skin.normal.xy.mul(b.z), skin.normal.z) as V3,
   }, { height: relief, open: light });
   m.colorNode = s.color;
   m.roughnessNode = s.roughness;

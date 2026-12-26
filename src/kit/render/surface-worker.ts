@@ -1,75 +1,92 @@
 /**
- * Decodes the texture sheets of `public/textures` away from the main thread.
+ * Decodes the texture sheets of `public/textures` away from the main thread and packs them for the graphics card.
+ * What has been packed once stays in the browser's cache, so the next start only reads it.
  * The sheet layout is written down in `tools/textures/pack.py`.
  */
-export interface SurfaceRequest {
-  /** One URL per layer; null keeps the placeholder. */
-  urls: Array<string | null>;
+import { encodeBlocks, type BlockFormat } from './block-encoder.ts';
+import { double, half, unpack, type Pair } from './surface-pixels.ts';
+
+export interface SurfaceJob {
+  layer: number;
+  url: string;
+  /** Texels along one side of a layer in the file. */
+  source: number;
+  /** The same in the texture array. */
   size: number;
-  /** Layers whose height is an opacity mask: height is the sharp plane there, normal y the coarse one. */
-  masks: boolean[];
-  colorTexel: readonly number[];
-  detailTexel: readonly number[];
+  /** null: plain RGBA8 for cards that read neither format. */
+  format: BlockFormat | null;
+  /** Height is an opacity mask: height is the sharp plane there, normal y the coarse one. */
+  mask: boolean;
+  /** Cache of finished layers. */
+  store: string;
 }
 
 export interface SurfaceReply {
-  color: Uint8Array<ArrayBuffer>;
-  detail: Uint8Array<ArrayBuffer>;
-  failed: string[];
+  layer: number;
+  /** Colour array, then detail array, each with all its levels from large to small (plain RGBA8: only the first). */
+  data?: Uint8Array<ArrayBuffer>;
+  failed?: string;
 }
 
-const scope = self as unknown as { onmessage: ((e: MessageEvent<SurfaceRequest>) => void) | null; postMessage(m: SurfaceReply, transfer: Transferable[]): void };
+const scope = self as unknown as { onmessage: ((e: MessageEvent<SurfaceJob | null>) => void) | null; postMessage(m: SurfaceReply, transfer: Transferable[]): void; close(): void };
+const saving: Array<Promise<unknown>> = [];
 
-scope.onmessage = async ({ data: q }) => {
-  const n = q.size, plane = n * n * 4;
-  const reply: SurfaceReply = { color: new Uint8Array(plane * q.urls.length), detail: new Uint8Array(plane * q.urls.length), failed: [] };
-  for (let i = 0; i < reply.color.length; i++) {
-    reply.color[i] = q.colorTexel[i & 3]!;
-    reply.detail[i] = q.detailTexel[i & 3]!;
+scope.onmessage = async ({ data: job }) => {
+  if (!job) {
+    await Promise.allSettled(saving);
+    scope.close();
+    return;
   }
-  const canvas = new OffscreenCanvas(n * 2, n * 2);
-  const ctx = canvas.getContext('2d', { willReadFrequently: true, alpha: false })!;
-  await Promise.all(q.urls.map(async (url, layer) => {
-    if (!url) return;
-    try {
-      const res = await fetch(url);
-      if (!res.ok || !(res.headers.get('content-type') ?? 'image').includes('image')) throw new Error(`HTTP ${res.status}`);
-      const bitmap = await createImageBitmap(await res.blob(), { colorSpaceConversion: 'none' });
-      // From here to the end nothing awaits, so the shared canvas is safe.
-      ctx.drawImage(bitmap, 0, 0, n * 2, n * 2);
-      bitmap.close();
-      unpack(ctx.getImageData(0, 0, n * 2, n * 2).data, n, q.masks[layer]!, reply, plane * layer);
-    } catch (e) {
-      reply.failed.push(`${url}: ${e instanceof Error ? e.message : String(e)}`);
+  try {
+    const store = typeof caches === 'undefined' ? null : await caches.open(job.store).catch(() => null);
+    const key = `${job.url}?${job.format ?? 'plain'}-${job.size}`;
+    let data = await store?.match(key).then(async (r) => (r ? new Uint8Array(await r.arrayBuffer()) : null)).catch(() => null);
+    if (!data) {
+      data = pack(await decode(job), job);
+      // A full disk is no reason to stop.
+      if (store) saving.push(store.put(key, new Response(new Blob([data]))).catch(() => undefined));
     }
-  }));
-  scope.postMessage(reply, [reply.color.buffer, reply.detail.buffer]);
+    scope.postMessage({ layer: job.layer, data }, [data.buffer]);
+  } catch (e) {
+    scope.postMessage({ layer: job.layer, failed: `${job.url}: ${e instanceof Error ? e.message : String(e)}` }, []);
+  }
 };
 
-/** Picture rows run downwards, texture rows upwards (v = 0 is the bottom edge). */
-function unpack(src: Uint8ClampedArray, n: number, mask: boolean, out: SurfaceReply, offset: number): void {
-  const w = n * 2, half = n / 2;
-  const at = (x: number, y: number): number => src[(y * w + x) * 4]!;
-  /** Half-size plane read at full size; it wraps like the texture does. */
-  const coarse = (x0: number, y0: number, x: number, y: number): number => {
-    const fx = x / 2 - 0.25, fy = y / 2 - 0.25;
-    const ix = Math.floor(fx), iy = Math.floor(fy), tx = fx - ix, ty = fy - iy;
-    const xa = x0 + ((ix + half) % half), xb = x0 + ((ix + 1) % half), ya = y0 + ((iy + half) % half), yb = y0 + ((iy + 1) % half);
-    return (at(xa, ya) * (1 - tx) + at(xb, ya) * tx) * (1 - ty) + (at(xa, yb) * (1 - tx) + at(xb, yb) * tx) * ty;
-  };
-  for (let y = 0; y < n; y++) {
-    let o = offset + (n - 1 - y) * n * 4;
-    for (let x = 0; x < n; x++, o += 4) {
-      const p = (y * w + x) * 4;
-      out.color[o] = src[p]!;
-      out.color[o + 1] = src[p + 1]!;
-      out.color[o + 2] = src[p + 2]!;
-      out.color[o + 3] = coarse(n, n, x, y);
-      const fine = at(x, n + y), rest = coarse(n, n + half, x, y);
-      out.detail[o] = at(n + x, y);
-      out.detail[o + 1] = mask ? rest : fine;
-      out.detail[o + 2] = coarse(n + half, n, x, y);
-      out.detail[o + 3] = mask ? fine : rest;
-    }
+async function decode({ url, source, mask }: SurfaceJob): Promise<Pair> {
+  const res = await fetch(url);
+  if (!res.ok || !(res.headers.get('content-type') ?? 'image').includes('image')) throw new Error(`HTTP ${res.status}`);
+  const bitmap = await createImageBitmap(await res.blob(), { colorSpaceConversion: 'none' });
+  const w = source * 2, ctx = new OffscreenCanvas(w, w).getContext('2d', { willReadFrequently: true, alpha: false })!;
+  ctx.drawImage(bitmap, 0, 0, w, w);
+  bitmap.close();
+  return unpack(ctx.getImageData(0, 0, w, w).data, source, mask);
+}
+
+function pack(pair: Pair, { source, size, format }: SurfaceJob): Uint8Array<ArrayBuffer> {
+  const levels = [pair];
+  let n = source;
+  if (size > n) {
+    levels.unshift({ color: double(pair.color, n), detail: double(pair.detail, n) });
+    n = size;
   }
+  const all = (): Pair => {
+    const last = levels[levels.length - 1]!, from = size >> (levels.length - 1);
+    return { color: half(last.color, from, true), detail: half(last.detail, from, false) };
+  };
+  if (!format) {
+    while (n > size) {
+      const p = levels[0]!;
+      levels[0] = { color: half(p.color, n, true), detail: half(p.detail, n, false) };
+      n >>= 1;
+    }
+    const out = new Uint8Array(n * n * 8);
+    out.set(levels[0]!.color);
+    out.set(levels[0]!.detail, n * n * 4);
+    return out;
+  }
+  while (size >> levels.length > 0) levels.push(all());
+  const bytes = levels.reduce((s, _, i) => s + Math.max(1, (size >> i) >> 2) ** 2 * 16, 0), out = new Uint8Array(bytes * 2);
+  let at = 0;
+  for (const what of ['color', 'detail'] as const) levels.forEach((l, i) => (at += encodeBlocks(l[what], size >> i, format, what === 'detail', out, at)));
+  return out;
 }

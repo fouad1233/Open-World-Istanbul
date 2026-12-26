@@ -19,7 +19,7 @@ import numpy as np
 from PIL import Image
 
 from fetch import to_srgb
-from process import SIZE, Layer, fit
+from process import Layer, fit
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'public' / 'textures'
@@ -40,11 +40,12 @@ def sheet(layer: Layer, size: int, mask: bool) -> Image.Image:
     return Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8))
 
 
-def write(name: str, layer: Layer, mask: bool, quality: int) -> int:
+def write(name: str, layer: Layer, mask: bool, sharp: bool) -> int:
+    """512 px for phones and for what nobody looks at closely, 1024 px on top for `sharp` layers. Returns the bytes."""
     total = 0
-    for size in (SIZE, SIZE // 2):
+    for size, quality in ((512, 38), (1024, 50))[:2 if sharp else 1]:
         path = OUT / str(size) / f'{name}.webp'
         path.parent.mkdir(parents=True, exist_ok=True)
         sheet(layer, size, mask).save(path, 'WEBP', quality=quality, method=6)
-        total += path.stat().st_size if size == SIZE else 0
+        total += path.stat().st_size
     return total
