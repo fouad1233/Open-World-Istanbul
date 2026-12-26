@@ -12,9 +12,9 @@ flowchart TB
   H --> Q[quick-draw.ts<br/>what has not changed is not asked again]
   R[bookkeeping.ts<br/>the records of what has left are closed] --> P
   S[render-system.ts<br/>RenderService] --> M[matrices.ts<br/>one matrix pass per frame] --> P
-  subgraph P[post-chain.ts, one RenderPipeline]
+  subgraph P[post-chain.ts]
     direction LR
-    A[scene pass<br/>HDR + depth] --> AO[ambient-occlusion.ts<br/>GTAO, half size] --> T[TRAA<br/>ultra only] --> B[bloom] --> L[look.ts<br/>film curve, grade] --> F[FXAA or SMAA] --> X[enlarging along the edges<br/>FSR 1] --> E[vignette, dither]
+    Z[occluders.ts<br/>walls first, ground last] --> A[scene pass<br/>HDR + depth] --> AO[ambient-occlusion.ts<br/>GTAO, half size] --> T[TRAA<br/>ultra only] --> B[bloom<br/>quarter size] --> L[look.ts<br/>film curve, grade, 8 bit] --> F[edges.ts<br/>smooth outlines, sharp surfaces] --> X[enlarge.ts<br/>along the edges, vignette, noise]
   end
   P --> C[(canvas in #game)]
   A -. 32×18 picture, 5 times a second .-> X[exposure-meter.ts] -. exposure .-> L
@@ -33,6 +33,9 @@ flowchart TB
 | `quick-draw.ts` | three.js asks every value, texture and buffer of every thing in every picture. Here each kind of thing (shader, material, pass) is looked at once, a single thing sends only what is new about it; 90 % of the things take this short way. `owi.services.get('render').renderer.quickDraw.on = false` switches it off to compare |
 | `governor.ts` | render scale first, then preset; every failed attempt doubles the wait, so it does not swing |
 | `post-chain.ts` | builds the effects of a preset; a new quality builds a new chain |
+| `edges.ts` | FXAA 3.11 and the sharpening of FSR in one pass, in the size of the scene |
+| `enlarge.ts` | the enlarging of FSR in the last pass, straight onto the canvas; calm places cost four reads. Left out when the scene has at least 96 % of the canvas |
+| `occluders.ts` | order of drawing: a depth-only twin of the house walls first, then people, the city, paving, terrain, sky. Not on Apple cards, which find hidden surfaces themselves |
 | `ambient-occlusion.ts` | GTAO from depth only, blur along surfaces, upscale without halos, fades out by 1.8 km |
 | `look.ts` | AgX, shadow lift, print contrast, vignette |
 | `exposure-meter.ts` | 1 by day, 2.6 at night, corrected by half of what the meter reads |
@@ -44,9 +47,10 @@ flowchart TB
 | | low | medium | high | ultra |
 | --- | --- | --- | --- | --- |
 | Most pixels | 0.95 M | 2.1 M | 3.7 M | 8.3 M |
+| The same on a screen with ratio 1.5 or more | 0.76 M | 1.7 M | 3.0 M | 8.3 M |
 | Shadows (map, cascades, metres) | 1024, 1, 90 | 1536, 2, 160 | 2048, 3, 260 | 3072, 4, 400 |
 | Occlusion / bloom | no / no | no / yes | yes / yes | yes / yes |
-| Antialiasing | FXAA | FXAA | SMAA | TRAA |
+| Antialiasing | edges.ts | edges.ts | edges.ts | TRAA |
 
 Shadows switched off in the settings: `shadowCascades`, `shadowMapSize` and `shadowDistance` are 0; the module that owns the sun turns `castShadow` off.
 `auto` starts with a guess, measures while you play and remembers the level per graphics card. A fixed level never changes by itself.
@@ -87,3 +91,35 @@ A device gets hot when it does more than anybody sees. So:
 - a paused game whose camera stands still is drawn four times a second;
 - the preset is the richest one with which the card works 60 % of the time or less (`calibration.ts`), not the richest one that just fits;
 - *Hız raporu* in the settings (`showFps`) prints one line to photograph: frame rate, longest frame, processor and card in milliseconds, preset, pixels of the scene → of the canvas, draw calls, triangles.
+
+## What a picture costs the card
+
+Measured by counting: occlusion queries give the pixels every drawing really paints, the generated WGSL gives operations and texture reads per pixel
+(both branches of a condition count in materials; in `edges.ts` and `enlarge.ts` they are weighted with the share of calm pixels in the pictures).
+Preset `medium` on a Retina screen, canvas 3.69 M pixels. *Before* = one 2.10 M scene and three.js' own effects, *now* = 1.68 M. The new passes were counted with 2.10 M pixels too, and the numbers *now* are scaled from that.
+
+| Pass | Pixels before | per pixel: operations / reads | Pixels now | per pixel: operations / reads |
+| --- | --- | --- | --- | --- |
+| Shadow maps, 2 × 1536² | every picture / every second | 14 / 0 | at most 30 / 15 times a second | 14 / 0 |
+| Scene, painted pixels: Taksim / Galata at night / İstiklal | 2.8 / 4.3 / 5.7 M | 1330 to 1530 / 21 to 29 | 1.9 / 2.4 / 2.7 M | 1290 to 1560 / 21 to 27 |
+| Depth of the walls | – | – | 0.8 / 1.4 / 1.1 M | 6 / 0 |
+| Glow | 2.4 M in 12 passes, from half size | 26 / 4 | 0.5 M in 12 passes, from a quarter | 38 / 5 |
+| Film curve, grade | 2.1 M, 8 bytes | 121 / 2 | 1.7 M, 4 bytes | 130 / 2 |
+| Edges (and sharpening) | 2.1 M, 8 bytes | 150 / 13 | 1.7 M, 4 bytes | 130 / 10 |
+| Enlarging | 3.7 M, 8 bytes | 552 / 12 | 3.7 M, on the canvas | 110 to 250 / 5 to 8 |
+| Sharpening | 3.7 M, 8 bytes | 87 / 5 | in *edges* | |
+| Vignette, noise | 3.7 M, canvas with depth | 26 / 1 | in *enlarging* | |
+
+| Sum, billions of operations | before | now | |
+| --- | --- | --- | --- |
+| Taksim, 14 h | 6.8 | 3.8 | −44 % |
+| Galata, 22 h | 9.2 | 4.3 | −54 % |
+| İstiklal, 15 h | 11.9 | 5.6 | −53 % |
+
+- With all 2.10 M pixels the savings would be 33, 43 and 44 %; the rest is the smaller scene of dense screens.
+- Apple cards never painted hidden surfaces, so they gain only the effects and the smaller scene.
+- A phone (0.75 M → 2.1 M) saves about 60 % of the effects by the same shaders; there is no glow and one shadow map. This is calculated from the numbers above.
+- `high`: SMAA (three passes) became `edges.ts` as well, and nine comparisons per shadow are left only in the sharpest map. Not counted.
+- 4 × MSAA was not taken: three.js keeps the four samples of 8 bytes in memory instead of only in the tile, the depth that particles and occlusion read
+  would need a copy of its own, and leaves cut out by alpha as well as bright lamps would still have steps.
+- Per pixel the scene spends about 900 operations on light, air and lamps, 1000 more in walls, 500 in paving, terrain and people. That is now the largest item by far.

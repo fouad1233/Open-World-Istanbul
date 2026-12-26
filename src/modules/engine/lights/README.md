@@ -7,12 +7,13 @@ flowchart LR
   A[lights.add] --> R[lamp.ts<br/>position, colour, switch-on moment]
   R --> S[selection.ts<br/>score: strength, distance, view<br/>loyalty to lamps already lit] --> P[light-system.ts<br/>pool of SpotLights, fading]
   N[environment.night] --> S
-  P --> C[three: ClusteredLighting<br/>WebGL2: DynamicLighting] --> M[every material]
+  P --> C[clusters.ts<br/>three: ClusteredLighting<br/>WebGL2: DynamicLighting] --> M[every material]
   R --> G[glow.ts<br/>one halo per lamp, one draw call]
 ```
 
 | File | Job |
 | --- | --- |
+| `clusters.ts` | three's clustered lighting; by day, when no lamp burns, its lists are not written again |
 | `light-system.ts` | the service; a quarter of all lamps is judged per frame, active ones follow their owner every frame |
 | `selection.ts` | score, hysteresis, fading with distance, the best N of a list |
 | `lamp.ts` | the handle: `position`, `color`, `intensity`, `visible`, `remove()` |
