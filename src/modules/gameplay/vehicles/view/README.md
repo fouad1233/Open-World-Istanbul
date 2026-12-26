@@ -13,7 +13,7 @@ flowchart LR
 
 | File | What |
 | --- | --- |
-| `stage.ts` | Chooses the level for every vehicle, writes the transforms, reacts to blows and explosions |
+| `stage.ts` | Chooses the level for every vehicle, writes the transforms, reacts to blows and explosions; lamps beyond 40 m blink 15 times a second |
 | `near.ts` | One detailed vehicle. Its geometry is shared until it is damaged; then positions and normals become its own |
 | `far.ts` | Instanced copies with paint colour and lamp state per copy |
 | `lamp-material.ts` | Lamps are a mesh of their own; attribute `kind` picks the state, no material per car |

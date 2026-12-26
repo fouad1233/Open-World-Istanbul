@@ -16,7 +16,7 @@ flowchart LR
 | File | Job |
 | --- | --- |
 | `agent.ts` | State of one driver, temperament, the intelligent driver model |
-| `traffic-sim.ts` | The step: looks along the way, brakes for the worst, moves, claims junctions |
+| `traffic-sim.ts` | The step: looks along the way, brakes for the worst, moves, claims junctions; a driver decides in every second picture, the car moves in all of them |
 | `crossing.ts` | Right of way: bigger road, roundabout, straight before left, right before left; patience runs out |
 | `choice.ts` | Where a wanderer goes, which lane is worth it |
 | `passing.ts` | Double-parked cars, wrecks, alleys too narrow for two |
