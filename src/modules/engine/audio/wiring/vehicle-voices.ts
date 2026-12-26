@@ -166,8 +166,8 @@ class VehicleVoice {
 
 /** Beyond this distance a vehicle is looked at every fourth frame only. */
 const DETAIL = 45;
-/** So many vehicles sound at once, the nearest; sirens, ships and aircraft count as nearer than they are. */
-const MOST = 12, CHOOSE_EVERY = 0.3;
+/** So many vehicles sound next to the own one, the nearest; sirens, ships and aircraft count as nearer than they are. */
+const MOST = 11, CHOOSE_EVERY = 0.3;
 /** Neighbours honk one at a time, and only this near. The horns of ships and trains reach further. */
 const HONK_RANGE = 25;
 
@@ -202,7 +202,7 @@ export class VehicleVoices {
       if (far > DETAIL * DETAIL && (this.#frame + v.id) % 4 && !own) continue;
       const near = own || (audible(v) && far / reach(v) ** 2 <= this.#limit);
       let voice = this.#voices.get(v);
-      if (near && !voice && this.#voices.size < MOST + (own ? 1 : 0)) this.#voices.set(v, (voice = new VehicleVoice(v, this.#audio, own)));
+      if (near && !voice && (own || this.#voices.size - (w.own && this.#voices.has(w.own) ? 1 : 0) < MOST)) this.#voices.set(v, (voice = new VehicleVoice(v, this.#audio, own)));
       if (!voice) continue;
       if (!near) {
         this.drop(v);
