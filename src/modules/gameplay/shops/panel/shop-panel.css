@@ -151,6 +151,7 @@
     .shop-portrait { display: none; }
     .shop-about { flex: 1; min-height: 0; align-self: stretch; align-content: start; overflow-y: auto; touch-action: pan-y; }
     .shop-actions { flex: none; }
+    .shop-actions .ui-button { flex-grow: 1; }
     .shop-haggle { grid-area: 2 / 1 / 4 / 3; }
   }
   #ui[data-device='touch'] .shop[data-haggling] .shop-sign { grid-column: 1 / 3; margin-right: -.9em; }

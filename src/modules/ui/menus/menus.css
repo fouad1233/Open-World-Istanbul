@@ -144,8 +144,9 @@
     .menu-start:not(:has(.menu-stage:not([hidden]))) { grid-template-columns: minmax(0, 26em); }
     .menu-start:has(.menu-stage:not([hidden])) .menu-head { display: none; }
     .menu-start:not(:has(.menu-stage:not([hidden]))) .menu-list { display: grid; grid-template-columns: 1fr 1fr; gap: .35em; mask-image: none; padding: 0; }
-    .menu-start:not(:has(.menu-stage:not([hidden]))) .menu-item { background: rgb(12 18 25 / .5); }
-    .menu-start:not(:has(.menu-stage:not([hidden]))) .menu-item:first-child { grid-column: 1 / -1; min-height: 52px; background: var(--ui-text); color: var(--ui-ink); }
+    .menu-start:not(:has(.menu-stage:not([hidden]))) .menu-item:not(:focus, :active) { background: rgb(12 18 25 / .5); }
+    .menu-start:not(:has(.menu-stage:not([hidden]))) .menu-item:first-child { grid-column: 1 / -1; min-height: 52px; }
+    .menu-start:not(:has(.menu-stage:not([hidden]))) .menu-item:first-child:not(:focus, :active) { background: var(--ui-text); color: var(--ui-ink); }
     .menu-head { margin-bottom: .5em; }
     .menu-place { font-size: 1.2em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .menu-stage-head { padding: .35em 1em .25em; }

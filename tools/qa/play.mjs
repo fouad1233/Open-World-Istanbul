@@ -177,7 +177,7 @@ let failed = 0;
 /** False when it makes no sense to go on. */
 async function perform(names) {
   const { steps, groups } = await load();
-  const wanted = names.length ? names.flatMap((name) => (groups[name] ? Object.keys(groups[name]) : name)) : Object.keys(steps).filter((name) => !Object.values(groups).some((group) => group.fingers && name in group));
+  const wanted = names.length ? names.flatMap((name) => (groups[name] ? Object.keys(groups[name]) : name)) : Object.keys(steps).filter((name) => o.phone || !/^(s|touch)-/.test(name));
   // A new game asks whether the player wants to be shown around and waits for the answer.
   if (wanted.includes('start') && wanted.length > 1 && !wanted.includes('tutorial')) wanted.splice(wanted.indexOf('start') + 1, 0, 'tutorial');
   for (const name of wanted) if (!steps[name]) console.log(`No step "${name}"; there are ${Object.keys(steps).join(', ')}, and the groups ${Object.keys(groups).join(', ')}`);

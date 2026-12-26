@@ -49,3 +49,6 @@
     .ui-docks:has(~ .banner) .ui-dock[data-dock='bottom'] .hud-subtitle, .ui-docks:has(~ .banner) :is(.pn-banner, .note:nth-of-type(n + 3)), .ui-column:has(.pn-banner) .note:nth-of-type(n + 3) { display: none; }
   }
 }
+@media (max-height: 335px) and (min-aspect-ratio: 4 / 3) {
+  #ui[data-device='touch'] .ui-docks:has(~ .banner) .note { display: none; }
+}

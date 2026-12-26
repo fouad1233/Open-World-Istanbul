@@ -153,6 +153,8 @@ export const screens = {
       window.owi.services.tryGet('economy')?.add?.(250, { tr: 'Deneme', en: 'Test' });
     });
     await g.run(1);
+    await glass(g, 780, 360);
+    await g.picture('hud-gallery');
     const wrong = await look(g, 'hud');
     await g.eval(() => window.owi.events.emit('ui:title', { text: { tr: 'Görev tamamlandı', en: 'Mission passed' }, subtitle: { tr: 'Kedi eve döndü', en: 'The cat is home' }, style: 'success', seconds: 20 }));
     await g.run(1);
@@ -230,7 +232,9 @@ export const screens = {
     return verdict(wrong);
   },
   async 's-photo'(g) {
-    await touch(g, '.tc-small[data-id=photo]');
+    await touch(g, '.tc-small[data-id=phone]');
+    if (!await g.eval(() => !!document.querySelector('.pn-page.home'))) await touch(g, '.pn-bar');
+    await touch(g, '.pn-app', 'Kamera');
     await g.run(0.5);
     const wrong = await look(g, 'photo');
     await touch(g, '.ph-close').catch(() => wrong.push('no way out of the photo mode'));

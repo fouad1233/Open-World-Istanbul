@@ -127,5 +127,10 @@
     .hud-radio { padding: .3em .8em .35em .6em; }
     /* Money and speed fill the column at the wheel: the street plate waits for the walk. */
     .ui-dock:has(.hud-fold:not(.hud-off) .hud-drive) .hud-fold:has(.hud-plate) { display: none; }
+    .ui-dock:has(.hud-fold:not(.hud-off) .hud-drive) :is(.hud-card-small, .hud-card-name::after) { display: none; }
+    .ui-dock:has(.hud-fold:not(.hud-off) .hud-drive) .hud-card-name { font-size: 1.1em; white-space: nowrap; }
   }
+}
+@media (max-height: 335px) and (min-aspect-ratio: 4 / 3) {
+  #ui[data-device='touch'] .ui-dock:has(.hud-fold:not(.hud-off) .hud-drive) .hud-fold:has(.hud-card) { display: none; }
 }
