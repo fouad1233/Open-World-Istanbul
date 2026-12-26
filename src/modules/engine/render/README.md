@@ -23,7 +23,8 @@ flowchart TB
 | File | Job |
 | --- | --- |
 | `gpu.ts` | asks for the limits a city needs, reversed depth buffer, falls back to WebGL2 |
-| `quality.ts` | the four presets, first guess from card, memory and screen, pixel budget per level; phones by the name of their chip, because Chrome keeps WebGPU from some of the strongest (Samsung Xclipse) |
+| `card-clock.ts` | how long the card works on a picture: by its own clock, otherwise by the time until everything is done |
+| `quality.ts` | the four presets, first guess from card, memory and screen, pixel budget per level; phones by the name of their chip, because Chrome keeps WebGPU from some of the strongest (Samsung Xclipse). Above `low` a phone gets half the pixels and one shadow map |
 | `calibration.ts` | first start with a graphics card: measures behind the loading screen and picks the preset, so that it need not change in play |
 | `post-chain.ts`, size of the picture | the scene has as many pixels as the preset and the governor allow (never under 0.65 million), the canvas has more (`canvasPixels`), and FSR 1 enlarges the one to the other; a canvas that is too small would be smeared by the browser, which is what a Retina screen shows as fog. Off with temporal antialiasing and without a graphics card; `?fsr` shows it there too |
 | `bookkeeping.ts` | repairs of three.js 0.188: the record of a thing ends with its geometry (otherwise about 40 MB stay behind per quarter), shared buffers are not destroyed under everybody's feet, shaders stay for whoever comes back; with WebGL2 the exposure meter is read between two frames, otherwise the page waits for a whole frame each time |
@@ -75,3 +76,12 @@ Shadows switched off in the settings: `shadowCascades`, `shadowMapSize` and `sha
 A thing with a new kind of material appears as soon as its shader is built, usually a few frames later. `render.compiling` counts what is missing, `render.busy` also covers the search
 for the right preset; the loading screen stays until neither is left. Pictures that a module draws once into a texture (`renderer.render` outside the frame) wait for their shaders as usual.
 A change of preset builds every shader anew: the player sees the loading cover for a moment, and in play the governor only goes down; a better preset is remembered for the next start.
+
+## Staying cool
+
+A device gets hot when it does more than anybody sees. So:
+
+- at most about 60 pictures a second, half of that behind the start menu, 11 in a window nobody is working in (`src/app/pace.ts`, setting *Kare hızı*);
+- a paused game whose camera stands still is drawn four times a second;
+- the preset is the richest one with which the card works 60 % of the time or less (`calibration.ts`), not the richest one that just fits;
+- *Hız raporu* in the settings (`showFps`) prints one line to photograph: frame rate, longest frame, processor and card in milliseconds, preset, pixels of the scene → of the canvas, draw calls, triangles.

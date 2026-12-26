@@ -6,6 +6,8 @@ declare module '../render.ts' {
     readonly compiling: number;
     /** The picture is not fit to be shown: shaders are being built, or the right quality for this machine is still being looked for. */
     readonly busy: boolean;
+    /** Pixels in which the scene is drawn before it is enlarged to the canvas. */
+    readonly sceneSize?: readonly [width: number, height: number];
   }
 }
 

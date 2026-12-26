@@ -33,9 +33,20 @@ export const PRESETS: PresetTable = {
 
 export const LEVELS: readonly QualityLevel[] = ['low', 'medium', 'high', 'ultra'];
 
+/**
+ * What a phone leaves out of everything above `low`. Its screen is small and it has no fan: fewer pixels under the same sharp enlargement
+ * and one shadow map are the difference between warm and hot.
+ */
+const HANDHELD = {
+  maxPixels: 0.75e6, canvasPixels: 2.1e6, shadowMapSize: 1024, shadowDistance: 100, shadowCascades: 1, nearRadius: 260, midRadius: 1100, farRadius: 16000,
+  density: 0.45, maxLights: 8, ambientOcclusion: false, bloom: false, antialias: 'fxaa', reflections: 'sky', maxVehicles: 30, maxPedestrians: 32,
+} as const;
+
+const preset = (level: QualityLevel, handheld: boolean): PresetTable[QualityLevel] => (handheld && level !== 'low' ? { ...PRESETS[level], ...HANDHELD } : PRESETS[level]);
+
 /** The preset with the player's own settings on top. Shadows off means zero cascades. */
-export function presetFor(level: QualityLevel, settings: Pick<GameSettings, 'viewDistance' | 'shadows'>): QualityPreset {
-  const { maxPixels: _scene, canvasPixels: _canvas, ...p } = PRESETS[level];
+export function presetFor(level: QualityLevel, settings: Pick<GameSettings, 'viewDistance' | 'shadows'>, handheld = false): QualityPreset {
+  const { maxPixels: _scene, canvasPixels: _canvas, ...p } = preset(level, handheld);
   const v = settings.viewDistance;
   return {
     ...p, nearRadius: p.nearRadius * v, midRadius: p.midRadius * v, farRadius: p.farRadius * v,
@@ -77,13 +88,13 @@ export function guessLevel({ gpu, mobile, memory, cores }: Machine): { level: Qu
 }
 
 /** Pixels of the scene per CSS pixel: sharp, but never more than the level can shade, and never so few that the picture is lost. */
-export function pixelRatio(level: QualityLevel, width: number, height: number, deviceRatio: number, scale: number): number {
-  const p = PRESETS[level], area = Math.max(1, width * height), native = Math.min(deviceRatio, 2);
+export function pixelRatio(level: QualityLevel, width: number, height: number, deviceRatio: number, scale: number, handheld = false): number {
+  const p = preset(level, handheld), area = Math.max(1, width * height), native = Math.min(deviceRatio, 2);
   const wanted = Math.min(native * p.renderScale, Math.sqrt(p.maxPixels / area)) * scale;
   return Math.max(wanted, Math.min(native, Math.sqrt(LEAST_PIXELS / area)));
 }
 
 /** Pixels of the canvas per CSS pixel. The scene is enlarged to it; a canvas smaller than the screen is only stretched by the browser. Phones have 3. */
-export function canvasRatio(level: QualityLevel, width: number, height: number, deviceRatio: number): number {
-  return Math.min(deviceRatio, 3, Math.sqrt(PRESETS[level].canvasPixels / Math.max(1, width * height)));
+export function canvasRatio(level: QualityLevel, width: number, height: number, deviceRatio: number, handheld = false): number {
+  return Math.min(deviceRatio, 3, Math.sqrt(preset(level, handheld).canvasPixels / Math.max(1, width * height)));
 }
