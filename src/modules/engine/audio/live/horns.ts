@@ -13,16 +13,16 @@ interface HornSpec {
   /** Pitch at the start, relative: air horns begin flat. */
   sag: number;
   breath: number;
-  /** Volume of one horn in dB, chosen so that a car horn measures -15 dB. */
+  /** Volume of one horn in dB, chosen so that a car horn measures -24 dB: clearly above the engine, below the pain. */
   level: number;
 }
 
 const HORNS: Record<string, HornSpec> = {
   // Two electric discs, a major third.
-  car: { notes: [[415, 0], [522, 0]], bell: [[1250, 1.2, 5], [2700, 1.6, 11]], bright: 6000, attack: 0.012, release: 0.03, sag: 0.985, breath: 0, level: -6 },
-  truck: { notes: [[185, 0], [233, 0.015], [311, 0.02]], bell: [[620, 1, 7], [1500, 1.4, 8]], bright: 3800, attack: 0.05, release: 0.1, sag: 0.95, breath: 0.05, level: -3 },
-  bus: { notes: [[294, 0], [370, 0]], bell: [[900, 1.2, 7], [2100, 1.5, 8]], bright: 4300, attack: 0.02, release: 0.05, sag: 0.97, breath: 0.01, level: -5 },
-  scooter: { notes: [[438, 0]], bell: [[1750, 2, 9], [3500, 2.2, 13]], bright: 7000, attack: 0.008, release: 0.02, sag: 0.98, breath: 0, level: -7 },
+  car: { notes: [[415, 0], [522, 0]], bell: [[1100, 1, 5], [2300, 1.2, 3]], bright: 3200, attack: 0.02, release: 0.05, sag: 0.985, breath: 0, level: -13 },
+  truck: { notes: [[185, 0], [233, 0.015], [311, 0.02]], bell: [[620, 1, 6], [1400, 1.2, 4]], bright: 2600, attack: 0.05, release: 0.1, sag: 0.95, breath: 0.04, level: -11 },
+  bus: { notes: [[294, 0], [370, 0]], bell: [[850, 1, 6], [1900, 1.2, 3]], bright: 2800, attack: 0.03, release: 0.06, sag: 0.97, breath: 0.01, level: -12 },
+  scooter: { notes: [[438, 0]], bell: [[1500, 1.4, 6], [2800, 1.4, 4]], bright: 3800, attack: 0.012, release: 0.03, sag: 0.98, breath: 0, level: -14 },
   boat: { notes: [[262, 0], [330, 0]], bell: [[720, 1.2, 7], [1700, 1.5, 7]], bright: 3600, attack: 0.03, release: 0.09, sag: 0.96, breath: 0.03, level: -5 },
   // The Bosphorus ferry: a deep note, then the second one joins.
   ferry: { notes: [[98, 0], [147, 0.32]], bell: [[290, 1, 6], [690, 1.3, 7]], bright: 1900, attack: 0.22, release: 0.55, sag: 0.93, breath: 0.12, level: -1 },

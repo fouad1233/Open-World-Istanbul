@@ -6,6 +6,8 @@ export const BUSES: readonly AudioBus[] = ['sfx', 'engine', 'ambience', 'music',
 /** Everything that belongs to the world: silent in the pause menu, dull under water. */
 const WORLD = new Set<AudioBus>(['sfx', 'engine', 'ambience', 'voice']);
 const LIMIT_DB = -7, RATIO = 20;
+/** Engines, exhausts, tyres and the wind around the car run for hours: they stay in the background, whatever else plays. */
+const QUIET: Partial<Record<AudioBus, number>> = { engine: 0.5 };
 /** The compressor of Web Audio adds this much by itself (specification: `(1 / full range gain) ^ 0.6`). */
 const MAKEUP = 10 ** ((-LIMIT_DB * (1 - 1 / RATIO) * 0.6) / 20);
 
@@ -102,7 +104,7 @@ export class Desk {
     // Sliders follow the ear: half way down is half as loud, not half the voltage.
     const loud = (v: number): number => v ** 1.6;
     this.#master.gain.setTargetAtTime(loud(master) * 1.9, t, 0.03);
-    for (const [bus, s] of this.#strips) s.volume.gain.setTargetAtTime(s.user * loud(bus === 'music' ? music : sfx), t, 0.03);
+    for (const [bus, s] of this.#strips) s.volume.gain.setTargetAtTime(s.user * (QUIET[bus] ?? 1) * loud(bus === 'music' ? music : sfx), t, 0.03);
   }
 
   #gain(value: number, to: AudioNode): GainNode {

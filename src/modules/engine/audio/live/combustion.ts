@@ -6,7 +6,7 @@ import { ENGINES, type CombustionId } from './engine-specs.ts';
 import { cached, Rig, type LiveFactory } from './rig.ts';
 
 /** Cut in the band that tires the ear, 1.5 to 4 kHz, dB. */
-const HARSH = -6;
+const HARSH = -11;
 /** Brightness without load, as share of `open[0]`. */
 const SHUT = 0.8;
 const refRpm = new Map<string, number>();
