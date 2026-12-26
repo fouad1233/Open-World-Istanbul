@@ -49,9 +49,11 @@ function helpers() {
       let done = false, value, failure;
       promise.then((v) => (done = true, value = v), (e) => (done = true, failure = e));
       const real = performance.now();
-      while (!done) {
+      for (let n = 1; !done; n++) {
         window.owi.step(1 / 60);
         await new Promise((r) => setTimeout(r, 2));
+        // Rooms write their shaders while pictures are drawn, as they do for a player.
+        if (n % 20 === 0 && !done) await qa.draw(1);
         if (performance.now() - real > limit * 1000) throw new Error('waited too long for the world');
       }
       if (failure) throw failure;
