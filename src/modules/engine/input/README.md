@@ -7,6 +7,7 @@ flowchart LR
   B[browser.ts<br/>DOM events, pointer lock, focus] -->|"keyDown · mouseMove"| S[input-system.ts<br/>one state per key, one poll per frame]
   G[gamepad.ts<br/>dead zones] --> S
   I["inject(source, state)<br/>touch, tests"] --> S
+  V["turn(x, y)<br/>a finger turns the view"] --> S
   T[bindings.ts<br/>context × action → keys] --> S
   C["settings.keys"] <--> T
   S --> A["axis · down · pressed · released · look"]
@@ -49,6 +50,6 @@ Gamepad: left stick moves, right stick looks, A jump/handbrake, L3 sprint, B cro
 | `bindings.ts` | table of keys per context, changes of the player |
 | `browser.ts` | everything that touches the DOM |
 | `gamepad.ts` | standard gamepad → keys |
-| `labels.ts` | names of keys, letters without marks |
+| `labels.ts` | names of keys, letters without marks, what is written on the buttons of the `touch` module |
 
 Debugging: F3 → *Input* shows context, device and movement.

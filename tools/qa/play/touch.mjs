@@ -220,7 +220,10 @@ export const touch = {
     const deep = await g.eval(me);
     await hold(g, 'jump', () => g.run(4));
     const up = await g.eval(me);
-    await spawn(g, 'speedboat', { ahead: 0, right: 3.2, up: 0.2, mode: 'dynamic' });
+    await g.eval(async () => {
+      const { player: p } = window.__qa, c = Math.cos(p.yaw), s = Math.sin(p.yaw);
+      await window.__qa.car('speedboat', { at: [p.position.x + 4 * c, 0.2, p.position.z - 4 * s], mode: 'dynamic' });
+    });
     await g.run(1);
     await board(g);
     const run = await hold(g, 'gas', () => g.watch(5, now)), bend = await hold(g, 'gas', () => wheel(g, 60, () => g.watch(2, now)));
@@ -328,9 +331,18 @@ export const touch = {
     if (radar) await g.fingers.tap(radar.x, radar.y);
     await g.run(1);
     const map = await g.eval(context);
-    await g.eval(() => window.__qa.service('menus').close());
-    await g.run(0.5);
-    text.push(`pause opens ${paused}, phone ${phone}, radar ${radar ? map : 'is covered'}`);
+    const closer = await g.eval(() => {
+      const e = [...document.querySelectorAll('#ui button')].find((b) => /^(Kapat|Haritayı kapat|Geri)/.test(b.ariaLabel || b.textContent) && b.getBoundingClientRect().width), r = e?.getBoundingClientRect();
+      return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
+    });
+    if (closer) await g.fingers.tap(closer.x, closer.y);
+    await g.run(0.8);
+    const closed = await g.eval(context) === 'foot';
+    if (!closed) await g.eval(() => void window.__qa.service('input').inject('qa', { actions: { cancel: true } }));
+    await g.run(0.2);
+    await g.eval(() => window.__qa.service('input').inject('qa', null));
+    await g.run(0.6);
+    text.push(`pause opens ${paused}, phone ${phone}, radar ${radar ? map : 'is covered'}, ${closed ? 'closed with a finger' : `the map cannot be closed with ${closer ? 'its button' : 'a finger'}`}`);
     let used = false;
     await g.eval(() => {
       window.__used = null;
@@ -348,7 +360,7 @@ export const touch = {
       used = await g.eval(() => !!window.__used || window.__qa.service('input').context !== 'foot' || window.__qa.player.mode !== 'foot');
     }
     text.push(`prompt ${at ? `${n(at.w)} x ${n(at.h)} px, ${used ? 'works' : 'does nothing'}` : 'not there'}`);
-    return [!!paused && phone !== 'foot' && map === 'map' && !!at && used, text.join('; ')];
+    return [!!paused && phone !== 'foot' && map === 'map' && closed && !!at && used, text.join('; ')];
   },
 };
 

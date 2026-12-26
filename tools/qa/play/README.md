@@ -5,6 +5,7 @@ flowchart LR
   play[../play.mjs<br/>start, menus, map, city] --> S[session.mjs<br/>keys, game time, pictures]
   play --> body[body.mjs<br/>on two legs] & cars[cars.mjs<br/>doors, driving, crashes, a bike] & craft[craft.mjs<br/>boat, helicopter, plane, parachute]
   body & cars & craft --> S
+  play --> touch[touch.mjs<br/>all of it with real fingers] --> S
   S -- "keyboard" --> G[(the game)]
   S -- "kernel.step(1/30), nothing drawn" --> G
   G -- "numbers, a few drawn frames" --> S
@@ -17,6 +18,7 @@ After the start the frame loop of the game is halted. `run(seconds)` steps the k
 | `body.mjs` | `gaits`, `jump`, `crouch`, `stairs`, `slope`, `swim`, `fall`, `death`, `cameras`, `pause` |
 | `cars.mjs` | `doors`, `steal`, `seats`, `dashboard`, `track`, `handling`, `crash`, `roof`, `bike`, `views` |
 | `craft.mjs` | `boat`, `helicopter`, `plane`, `bail`, `parachute` |
+| `touch.mjs` | with `--phone`, fingers only: `touch-walk`, `-moves`, `-car`, `-bike`, `-water`, `-helicopter`, `-plane`, `-parachute`, `-weapon`, `-use` |
 
 ```bash
 npm run -s play -- --steps start,body                  # a whole group

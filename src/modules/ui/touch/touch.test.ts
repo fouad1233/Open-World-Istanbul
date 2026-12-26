@@ -52,7 +52,7 @@ describe('motion', () => {
   it('wheel: follows the finger round, stops at the lock, runs back', () => {
     const w = new Wheel();
     w.grab(-0.9, -0.1);
-    w.drag(0, -0.9);
+    for (let a = Math.PI; a <= Math.PI * 1.5; a += 0.1) w.drag(0.9 * Math.cos(a), 0.9 * Math.sin(a));
     expect(w.angle).toBeGreaterThan(1.3);
     expect(w.steer).toBeGreaterThan(0.5);
     w.drag(0.9, -0.1);

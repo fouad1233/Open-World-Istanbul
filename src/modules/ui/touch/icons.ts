@@ -28,7 +28,6 @@ export const ICONS = {
   pause: '<path d="M8.500 5v14M15.500 5v14"/>',
   phone: '<rect x="7" y="2.500" width="10" height="19" rx="2.200"/><path d="M10.800 18.500h2.400"/>',
   bag: '<path d="M6 9.500a6 6 0 0 1 12 0V20.500H6zM9.500 6V4.500a2.500 2.500 0 0 1 5 0V6M9 13.500h6v3.500H9z"/>',
-  photo: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.200"/>',
 } as const;
 
 export function icon(name: keyof typeof ICONS): SVGSVGElement {

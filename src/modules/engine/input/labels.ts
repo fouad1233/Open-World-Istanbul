@@ -21,7 +21,7 @@ const TAP: LocalText = { tr: 'Dokun', en: 'Tap' };
 const GLASS: Partial<Record<ActionId, LocalText>> = {
   jump: { tr: 'Zıpla', en: 'Jump' }, sprint: { tr: 'Koş', en: 'Run' }, crouch: { tr: 'Eğil', en: 'Crouch' }, attack: { tr: 'Vur', en: 'Hit' }, aim: { tr: 'Nişan', en: 'Aim' }, reload: { tr: 'Doldur', en: 'Reload' }, holster: { tr: 'Silah', en: 'Weapon' },
   handbrake: { tr: 'El freni', en: 'Handbrake' }, horn: { tr: 'Korna', en: 'Horn' }, siren: { tr: 'Siren', en: 'Siren' }, 'radio-next': { tr: 'Radyo', en: 'Radio' }, camera: { tr: 'Görüş', en: 'View' }, gear: { tr: 'Teker', en: 'Wheels' }, flaps: { tr: 'Flap', en: 'Flaps' },
-  map: { tr: 'Radar', en: 'Radar' }, phone: { tr: 'Telefon', en: 'Phone' }, inventory: { tr: 'Çanta', en: 'Backpack' }, pause: { tr: 'Duraklat', en: 'Pause' }, photo: { tr: 'Fotoğraf', en: 'Photo' }, cancel: { tr: 'Kalk', en: 'Get up' },
+  map: { tr: 'Radar', en: 'Radar' }, phone: { tr: 'Telefon', en: 'Phone' }, inventory: { tr: 'Çanta', en: 'Backpack' }, pause: { tr: 'Duraklat', en: 'Pause' }, cancel: { tr: 'Kalk', en: 'Get up' },
 };
 
 /** Name of an action on a touch screen; what has no button of its own is a prompt to tap. */

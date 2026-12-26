@@ -48,8 +48,9 @@ export class Fingers {
     return f;
   }
 
-  #send(type) {
-    return this.#cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [...this.#down].map(([id, [x, y]]) => ({ id, x, y })) });
+  /** The browser wants all fingers for a start and a move, and for an end only the one that goes. */
+  #send(type, fingers = this.#down) {
+    return this.#cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [...fingers].map(([id, [x, y]]) => ({ id, x, y })) });
   }
 
   down(id, x, y) {
@@ -63,8 +64,9 @@ export class Fingers {
   }
 
   up(id) {
+    const at = this.#down.get(id);
     this.#down.delete(id);
-    return this.#send('touchEnd');
+    return this.#send('touchEnd', this.#down.size ? [[id, at]] : []);
   }
 
   async tap(x, y) {

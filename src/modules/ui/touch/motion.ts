@@ -14,35 +14,34 @@ export function stick(dx: number, dy: number, radius: number): { x: number; y: n
   return { x: dx * f, y: -dy * f, d };
 }
 
-/** Shortest way from one angle to another. */
-const turn = (a: number, b: number): number => Math.atan2(Math.sin(b - a), Math.cos(b - a));
-
 /** A steering wheel that is turned by a finger on it and runs back by itself. */
 export class Wheel {
   /** Radians, + = right. */
   angle = 0;
   held = false;
-  #last = 0;
   #x = 0;
+  #y = 0;
 
   static readonly LOCK = (115 * Math.PI) / 180;
 
   /** Place of the finger from the middle of the wheel in radii, y down. */
   grab(x: number, y: number): void {
     this.held = true;
-    this.#last = Math.atan2(y, x);
     this.#x = x;
+    this.#y = y;
   }
 
+  /**
+   * To the right turns right wherever the thumb lies, also at the hub and on the lower half, where a real wheel would go the other way;
+   * at the sides of the rim up and down count as well, so that going round with the finger works too.
+   */
   drag(x: number, y: number): void {
     if (!this.held) return;
-    // On the upper half the rim goes round with the finger. Below and at the hub, where a thumb likes to lie, a real wheel would turn
-    // the wrong way or jump: there the way to the side counts.
-    const now = Math.atan2(y, x), aside = Math.min(1, Math.max(0, y * 4, 1.4 - Math.hypot(x, y) / 0.4));
-    this.angle += turn(this.#last, now) * (1 - aside) + ((x - this.#x) / 0.6) * aside;
+    const r = Math.hypot(x, y), rim = Math.min(1, Math.max(0, r - 0.35) / 0.35);
+    this.angle += (x - this.#x) / 0.65 + ((x * (y - this.#y)) / Math.max(0.1, r * r)) * rim;
     this.angle = Math.min(Wheel.LOCK, Math.max(-Wheel.LOCK, this.angle));
-    this.#last = now;
     this.#x = x;
+    this.#y = y;
   }
 
   release(): void {

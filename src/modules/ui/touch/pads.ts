@@ -13,9 +13,10 @@ const AIMED = 0.5;
 const PRESS = 6, LIFT = 14;
 /** Downwards, m/s. A jump from a roof of ten metres ends with less. */
 const FALLING = 14;
+/** The radar opens the map, the phone has the camera. */
 const SYSTEM: ReadonlyArray<{ action: ActionId; icon: keyof typeof ICONS; name: { tr: string; en: string } }> = [
   { action: 'pause', icon: 'pause', name: { tr: 'Duraklat', en: 'Pause' } }, { action: 'phone', icon: 'phone', name: { tr: 'Telefon', en: 'Phone' } },
-  { action: 'inventory', icon: 'bag', name: { tr: 'Çanta', en: 'Backpack' } }, { action: 'photo', icon: 'photo', name: { tr: 'Fotoğraf', en: 'Photo' } },
+  { action: 'inventory', icon: 'bag', name: { tr: 'Çanta', en: 'Backpack' } },
 ];
 
 const div = (name: string, ...children: Node[]): HTMLDivElement => {

@@ -57,13 +57,14 @@ export const BUTTONS: Readonly<Record<Situation, readonly Button[]>> = {
   car: [GAS, BRAKE, HAND, HORN, EXIT, VIEW, RADIO, { id: 'siren', action: 'siren', icon: 'siren', label: t('Siren', 'Siren'), x: 3.9, y: 2.17, w: 1.1, when: 'siren' }],
   boat: [GAS, { ...BRAKE, label: t('Geri', 'Back') }, { ...HAND, icon: 'anchor', label: t('Demir', 'Anchor') }, HORN, EXIT, VIEW, RADIO],
   rail: [GAS, BRAKE, HORN, EXIT, VIEW],
+  // The instruments of the aircraft fill the upper corner: nothing above the levers.
   plane: [
     { ...GAS, label: t('Güç', 'Power') }, LEFT, RIGHT, { ...BRAKE, icon: 'down', label: t('Kıs', 'Less'), x: 2.4, y: 2.12, w: 1.12, h: 1.12 }, { id: 'gear', action: 'gear', icon: 'wheels', label: t('Teker', 'Wheels'), x: 3.72, y: 2.12, w: 1.1, when: 'gear' },
-    { id: 'flaps', action: 'flaps', icon: 'flaps', label: t('Flap', 'Flaps'), x: 3.2, y: 3.44, w: 1.1 }, EXIT, { ...VIEW, x: 2, y: 4.12 },
+    { id: 'flaps', action: 'flaps', icon: 'flaps', label: t('Flap', 'Flaps'), x: 5.02, y: 0.8, w: 1.1 }, { ...EXIT, x: 5.36, y: 3.4 }, { ...VIEW, x: 5.02, y: 2.12 },
   ],
   helicopter: [
     { id: 'climb', axis: ['collective', 1], icon: 'up', label: t('Yüksel', 'Climb'), x: 0.98, y: 2.38, w: 1.5, main: true }, { id: 'sink', axis: ['collective', -1], icon: 'down', label: t('Alçal', 'Sink'), x: 0.9, y: 0.82, w: 1.2 },
-    LEFT, RIGHT, { ...EXIT, y: 3.9 }, { ...VIEW, x: 2.2, y: 3.4 },
+    LEFT, RIGHT, { ...EXIT, x: 3.85, y: 2.12 }, { ...VIEW, x: 2.55, y: 2.12 },
   ],
   passenger: [{ ...EXIT, x: 0.98, y: 0.98, w: 1.3 }, { ...VIEW, x: 2.5, y: 0.85 }, { ...RADIO, x: 0.9, y: 2.4 }],
 };
