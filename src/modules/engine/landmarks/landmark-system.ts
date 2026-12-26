@@ -12,6 +12,8 @@ import { Stand, type Rest, type StandDeps } from './scene/stand.ts';
 const SOLID = 130;
 const SOLID_HOLD = 60;
 const PLAN_SECONDS = 0.2;
+/** New vertices of the skyline per picture; a millisecond or two. */
+const SKYLINE_WRITE = 12_000;
 /** While nobody changes places with a model the skyline is only checked this often. */
 const SKYLINE_SECONDS = 1;
 const BATCH = 6;
@@ -298,7 +300,16 @@ export class LandmarkSystem {
     const reach = Math.min(HORIZON, this.#deps.render.quality.farRadius);
     const list = this.#all.filter((l) => l.far && !l.stand && l.distance < reach);
     const choice = chooseSkyline(list.map((l) => ({ size: this.#size(l), isFull: this.#drawn.has(l.far!.full), ...l.far!.triangles })), SKYLINE_BUDGET[this.level]);
-    const shapes = list.flatMap((l, i) => (choice[i] ? [l.far![choice[i]]] : []));
+    const wanted = list.flatMap((l, i) => (choice[i] ? [{ shape: l.far![choice[i]], size: this.#size(l) }] : []));
+    // Writing a silhouette costs time: the largest of the new ones now, the others in the next pictures.
+    let room = SKYLINE_WRITE;
+    const late = new Set<SkylineShape>();
+    for (const { shape } of wanted.filter((w) => !this.#drawn.has(w.shape)).sort((a, b) => b.size - a.size)) {
+      if (room <= 0) late.add(shape);
+      for (const m of Object.values(shape.meshes)) room -= m.materials.length;
+    }
+    if (late.size) this.#skylineAge = SKYLINE_SECONDS;
+    const shapes = wanted.flatMap(({ shape }) => (late.has(shape) ? [] : [shape]));
     // Most plans change nothing.
     if (shapes.length === this.#drawn.size && shapes.every((s) => this.#drawn.has(s))) return;
     this.#drawn = new Set(shapes);

@@ -64,9 +64,10 @@ export class Clips {
 
   async #bake(id: string, variant: number, priority: number): Promise<Baked> {
     if (isRecorded(id)) {
-      const cut = await cutTake(this.#ctx, id, variant);
-      normalise(cut.channels, cut.sampleRate, recipes[id as SoundId]!.level, false);
-      return cut;
+      const { channels, sampleRate } = await cutTake(this.#ctx, id, variant), { level } = recipes[id as SoundId]!;
+      if (this.#jobs) return { sampleRate, channels: await this.#jobs.run('audio/level', { channels, sampleRate, level }, { priority, transfer: channels.map((c) => c.buffer) }) };
+      normalise(channels, sampleRate, level, false);
+      return { channels, sampleRate };
     }
     if (this.#jobs) return this.#jobs.run('audio/bake', { id, variant }, { priority });
     return (await import('./bake.ts')).bake(id, variant);
