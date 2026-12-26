@@ -1,5 +1,6 @@
 /** The texture layers of people: faces, hair strands, garments. RGBA = normal x, normal y, brightness x 0.8, mask of the second colour. */
 import { DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, RGBAFormat, UnsignedByteType } from 'three/webgpu';
+import { uploadOnce } from '../render/upload-once.ts';
 import { SIZE } from './layer-file.ts';
 
 /** Pictures `people-<n>.webp`, written by `tools/human/pack.py`. */
@@ -26,5 +27,5 @@ export async function loadLayers(base: URL, read: (url: string) => Promise<Uint8
   // A texture cannot grow on the graphics card: free the small one, the next draw makes the real one.
   personLayers.dispose();
   personLayers.image = { data, width: SIZE, height: SIZE, depth: LAYERS };
-  personLayers.needsUpdate = true;
+  uploadOnce(personLayers).needsUpdate = true;
 }
