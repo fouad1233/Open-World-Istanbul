@@ -7,14 +7,15 @@ type Draws = Parameters<QuickDraw['draw']>;
 /** A renderer that only counts: one shader with one plain value `glow`, all things share it. */
 function setup() {
   const material = new MeshBasicMaterial(), context = {}, other = {}, buffers = new Set<object>(), lights = {}, glow = { value: 1 }, counts = { long: 0, short: 0, sent: 0, arrays: 0 };
-  const texture = { id: 1, version: 1 }, state = { updateNodes: [], updateBeforeNodes: [], updateAfterNodes: [] };
-  const frame = { renderId: 1, frameId: 1, object: null, camera: null, updateNode: () => {}, updateBeforeNode: () => {} };
+  const texture = { id: 1, version: 1 }, lamps = { key: 7, asked: 0 };
+  const before = { getUpdateBeforeType: () => 'frame' }, state = { updateNodes: [], updateBeforeNodes: [before], updateAfterNodes: [] };
+  const frame = { renderId: 1, frameId: 1, object: null, camera: null, updateNode: () => {}, updateBeforeNode: () => lamps.asked++ };
   const inside = {
     backend: { draw: () => counts.short++, updateBinding: (b: object) => {
       counts.sent++;
       if ('camera' in b) buffers.add(b);
     } }, _currentRenderContext: context,
-    _nodes: { nodeFrame: frame, getNodeFrameForRender: () => frame, getCacheKey: () => 7, updateGroup: () => true },
+    _nodes: { nodeFrame: frame, getNodeFrameForRender: () => frame, getCacheKey: () => lamps.key, updateGroup: () => true },
     _pipelines: { isReady: () => true }, _geometries: { updateForRender: () => counts.arrays++ },
     _textures: { get: () => ({ generation: 1 }) }, _attributes: { disposeVersion: 0, get: () => ({}) },
   };
@@ -69,7 +70,7 @@ function setup() {
     inside._currentRenderContext = here;
     return cost;
   };
-  return { thing, picture, elsewhere, buffers, glass, record, glow, texture, material };
+  return { thing, lamps, picture, elsewhere, buffers, glass, record, glow, texture, material };
 }
 
 it('takes the long way once, then the short one', () => {
@@ -129,4 +130,15 @@ it('every pass has shared buffers of its own, and new ones after the last thing 
   picture(a, b);
   expect(buffers.size).toBe(1);
   expect(used()).not.toBe(first);
+});
+
+it('asks nothing of the old shader once the lights are others', () => {
+  const { thing, picture, lamps } = setup(), a = thing(), b = thing();
+  picture(a, b);
+  picture(a, b);
+  expect(lamps.asked).toBe(1);
+  lamps.key = 8;
+  expect(picture(a, b)).toMatchObject({ long: 2 });
+  expect(lamps.asked).toBe(1);
+  expect(picture(a, b)).toMatchObject({ long: 0 });
 });

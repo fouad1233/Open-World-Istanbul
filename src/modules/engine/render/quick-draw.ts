@@ -120,6 +120,8 @@ class Kind {
   readonly #uniforms: Uniform[] = [];
   readonly #textures: Binding[] = [];
   readonly #buffers: Once<Versioned>[] = [];
+  /** What decides whether the shader itself is still the right one. */
+  readonly #shader = new Numbers();
   readonly #looks = new Numbers();
   readonly #values = new Numbers();
 
@@ -163,6 +165,8 @@ class Kind {
   /** The first of the kind in a render call: brings everything they share up to date. False = this one must take the long way. */
   refresh(object: RenderObject, inside: Insides): boolean {
     const nodes = inside._nodes!, { renderId, frameId } = nodes.nodeFrame!;
+    // First of all: the nodes of an old shader may belong to lights that are gone.
+    if (this.#outdated(object, inside)) return false;
     // These may draw other pictures, shadow maps for example.
     for (const node of this.#before) nodes.getNodeFrameForRender!(object).updateBeforeNode(node);
     for (const { what, done } of this.#buffers) if (what.version !== done) return false;
@@ -191,10 +195,9 @@ class Kind {
   /** True = something changed that every one of them has to learn the long way. */
   look(object: RenderObject, inside: Insides): boolean {
     this.render = inside._nodes!.nodeFrame!.renderId;
-    const m = this.source ?? this.material, o = this.material, looks = this.#looks, values = this.#values, { _textures: textures, _attributes: attributes, contextNode } = inside;
+    const m = this.source ?? this.material, o = this.material, looks = this.#looks, values = this.#values, { _textures: textures, _attributes: attributes } = inside;
+    this.#outdated(object, inside);
     looks.begin();
-    looks.see(m.version);
-    looks.see(o.version);
     looks.see(m.side);
     looks.see(o.side);
     looks.see(m.blending);
@@ -202,8 +205,6 @@ class Kind {
     looks.see(m.polygonOffsetFactor);
     looks.see(m.polygonOffsetUnits);
     looks.see((m.transparent ? 1 : 0) | (m.depthWrite ? 2 : 0) | (m.depthTest ? 4 : 0) | (m.colorWrite ? 8 : 0) | (m.polygonOffset ? 16 : 0) | (m.alphaToCoverage ? 32 : 0));
-    looks.see(inside._nodes!.getCacheKey!(object.scene, object.lightsNode));
-    looks.see(contextNode ? contextNode.id + contextNode.version / 4096 : 0);
     for (const { textureNode, texture } of this.#textures) {
       const t = (textureNode?.value ?? texture)!;
       looks.see(t.id);
@@ -216,6 +217,17 @@ class Kind {
     if (looks.changed) this.age++;
     if (values.changed) this.numbers++;
     return looks.changed;
+  }
+
+  #outdated(object: RenderObject, { _nodes: nodes, contextNode }: Insides): boolean {
+    const s = this.#shader;
+    s.begin();
+    s.see((this.source ?? this.material).version);
+    s.see(this.material.version);
+    s.see(nodes!.getCacheKey!(object.scene, object.lightsNode));
+    s.see(contextNode ? contextNode.id + contextNode.version / 4096 : 0);
+    if (s.changed) this.age++;
+    return s.changed;
   }
 
   /** After the long way the card has all buffers. */
@@ -330,7 +342,7 @@ export class QuickDraw {
   /** Draws it the short way if that is right; false = it must take the long one. */
   draw(object: Object3D, material: Look, camera: unknown, lights: unknown, group: unknown, pass: string | undefined): boolean {
     const inside = this.#inside, known = this.on && !inside._currentRenderBundle ? this.#find(object, material, lights, pass) : undefined;
-    if (!known || !this.#bring(known, object)) {
+    if (!known || !this.#tries(known, object)) {
       this.#ready = undefined;
       this.#long++;
       return false;
@@ -381,12 +393,25 @@ export class QuickDraw {
     return undefined;
   }
 
+  /** Should it ever go wrong, the pictures after this one are drawn the long way: slower, but there. */
+  #tries(known: Known, object: Object3D): boolean {
+    try {
+      return this.#bring(known, object);
+    } catch (error) {
+      this.on = false;
+      throw error;
+    }
+  }
+
   /** Sends what is new about this thing; false = that is too much for the short way. */
   #bring(known: Known, object: Object3D): boolean {
     const { kind, place } = known, inside = this.#inside, o = known.object;
     if (known.gone || kind.restless || known.disposals !== inside._attributes!.disposeVersion || known.receive !== object.receiveShadow) return false;
     if (o.geometry !== (object as Object3D & { geometry: BufferGeometry }).geometry || !known.same()) return false;
+    // Another of its kind has already found that the shader is an old one.
+    if (known.age !== kind.age) return false;
     if (kind.render !== inside._nodes!.nodeFrame!.renderId && !kind.refresh(o, inside)) return false;
+    // Shadow maps are drawn in between, and anything may happen there.
     if (known.gone || known.age !== kind.age) return false;
     const { elements } = object.matrixWorld;
     let moved = known.numbers !== kind.numbers;
