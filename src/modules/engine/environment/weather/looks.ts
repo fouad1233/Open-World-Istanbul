@@ -39,7 +39,7 @@ const FAIR: WeatherLook = {
 export const LOOKS: Record<WeatherId, WeatherLook> = {
   clear: FAIR,
   'few-clouds': { ...FAIR, cover: 0.47, cloudDepth: 1300, cirrus: 0.5, haze: 1.15e-4, wind: 5 },
-  overcast: { ...FAIR, cover: 0.97, blanket: 0.8, cloudBase: 1100, cloudDepth: 900, cirrus: 0, overcast: 0.93, greyness: 1.15, haze: 1.3e-4, mist: 5e-5, wind: 6, gust: 0.35 },
+  overcast: { ...FAIR, cover: 0.97, blanket: 0.8, cloudBase: 1100, cloudDepth: 900, cirrus: 0, overcast: 0.93, greyness: 1.28, haze: 1.3e-4, mist: 5e-5, wind: 6, gust: 0.35 },
   rain: { ...FAIR, cover: 1, blanket: 0.9, cloudBase: 800, cloudDepth: 1100, cirrus: 0, overcast: 0.98, greyness: 0.85, haze: 1.3e-4, mist: 4.2e-4, mistHeight: 380, wind: 8, gust: 0.45, rain: 0.65 },
   storm: { ...FAIR, cover: 1, blanket: 0.55, cloudBase: 700, cloudDepth: 2200, cirrus: 0, overcast: 1, greyness: 0.42, haze: 1.3e-4, mist: 6e-4, mistHeight: 330, wind: 15, windTo: 205, gust: 0.9, rain: 1, strikes: 7 },
   // Sea fog lies in the strait; bridges, towers and minarets stick out of it.
