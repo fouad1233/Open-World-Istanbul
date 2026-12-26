@@ -8,7 +8,7 @@ const STOPS_MIN = -14, STOPS_MAX = 6;
 const INTERVAL = 0.2;
 
 /**
- * Exposure as a photographer sets it. The base follows the hour: 1 by day, 2.9 at night so streets stay readable while the
+ * Exposure as a photographer sets it. The base follows the hour: 1 by day, 2.4 at night so streets stay readable while the
  * night still looks like night. A small metering picture then corrects it for tunnels, rooms, snow and low sun.
  */
 export class ExposureMeter {
@@ -89,7 +89,7 @@ export function meanBrightness(pixels: Uint8Array): number {
 
 /** Exposure for a measured mean brightness (0 = unknown). Follows the light only half way: bright places stay bright, dark ones dark. */
 export function exposureFor(measured: number, night: number): number {
-  const base = 1 + 1.9 * night;
+  const base = 1 + 1.4 * night;
   if (measured <= 0) return base;
   const key = 0.19 * (1 - night) + 0.045 * night;
   const correction = (key / (measured * base)) ** 0.5;

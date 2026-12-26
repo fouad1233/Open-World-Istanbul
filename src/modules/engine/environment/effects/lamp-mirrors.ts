@@ -7,7 +7,7 @@ const MOST = 32;
 const REACH = 60, LOOK_EVERY = 120;
 const LIFT = 0.03;
 /** Radiance of the streak for a lamp of one candela at a flat angle. */
-const SHINE = 0.05;
+const SHINE = 0.04;
 
 export interface Streak {
   /** Shares of the way from the eye to the lamp where the streak begins, is brightest and ends. */
@@ -85,7 +85,8 @@ export class LampMirrors {
       along.set(x0 - x1, y0 - y1, z0 - z1).multiplyScalar(0.5);
       side.set(along.z, 0, -along.x).setLength(s.width);
       this.#at.makeBasis(side, this.#up.set(0, 1, 0), along).setPosition((x0 + x1) / 2, (y0 + y1) / 2 + LIFT, (z0 + z1) / 2).toArray(mesh.instanceMatrix.array, n * 16);
-      const light = intensity * s.mirror * strength * SHINE;
+      // Headlights would burn a hole into the street.
+      const light = Math.min(0.45, intensity * s.mirror * strength * SHINE);
       this.#tint.setXYZ(n++, color.r * light, color.g * light, color.b * light);
     }
     mesh.count = n;

@@ -13,6 +13,10 @@ export default {
     ctx.events.on('render:quality', ({ quality }) => (system.maxLights = quality.maxLights));
     ctx.debug.value('Lights', 'real / registered', () => `${system.active} / ${system.count}`);
   },
+  start(ctx) {
+    // `environment` may be ready after this module: without it no street lamp would ever become a real light.
+    environment ??= ctx.services.tryGet('environment');
+  },
   lateUpdate(dt) {
     system.update(dt, environment?.night ?? 0);
   },

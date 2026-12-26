@@ -12,7 +12,7 @@ describe('exposure', () => {
     // Tunnel by day, snow field by day, a dark forest at night.
     expect(exposureFor(0.001, 0)).toBeCloseTo(2.2);
     expect(exposureFor(5, 0)).toBeCloseTo(0.7);
-    expect(exposureFor(1e-5, 1)).toBeLessThan(5.6);
+    expect(exposureFor(1e-5, 1)).toBeLessThan(5);
     expect(exposureFor(0, 0)).toBe(1);
   });
 
