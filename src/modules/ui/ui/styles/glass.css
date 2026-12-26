@@ -29,6 +29,8 @@
   }
   /* The instruments of boats and aircraft are wider than the speed of a car. */
   #ui[data-device='touch']:has(:is(.helm, .cockpit):not([hidden])) .ui-docks { grid-template-columns: 13em 112px minmax(0, 1fr) 15.5em; }
+  /* Stars of the police push them down to the buttons, unless they shrink to the two numbers and the dial. */
+  #ui[data-device='touch'] .ui-dock:has(.hud-fold:not(.hud-off) .hud-stars) :is(.helm-tape, .helm-foot, .cockpit-tape, .cockpit-foot) { display: none; }
   #ui[data-device='touch'] .ui-column { display: flex; flex-direction: column; gap: .4em; min-width: 0; }
   #ui[data-device='touch'] .ui-column:nth-child(1) { grid-column: 1; grid-row: 1; }
   #ui[data-device='touch'] .ui-column:nth-child(2) { grid-column: 3; grid-row: 1; }
