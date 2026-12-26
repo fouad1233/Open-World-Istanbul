@@ -6,7 +6,7 @@ import { recipes } from './index.ts';
 
 const mean = (x: Float32Array): number => x.reduce((a, b) => a + b, 0) / x.length;
 
-describe.each(Object.entries(recipes))('%s', (id, recipe) => {
+describe.each(Object.entries(recipes).filter(([, r]) => r.draw))('%s', (id, recipe) => {
   it('is clean, loud as planned and closes without a click', () => {
     const { channels, sampleRate } = bake(id as SoundId, 0);
     expect(channels.every((c) => c.every(Number.isFinite))).toBe(true);

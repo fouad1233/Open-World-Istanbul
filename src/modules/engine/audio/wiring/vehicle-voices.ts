@@ -7,7 +7,7 @@ import { drive, type Drive } from './drivetrain.ts';
 import { gearboxOf, isTuned, Lift, LOUDER, Shift, wander, type Gearbox } from './gearbox.ts';
 
 /** Beyond this distance a vehicle has no sound objects at all; aircraft and ships are heard from further away. */
-const RANGE = 220, FAR_RANGE = 2500;
+const RANGE = 140, FAR_RANGE = 2500;
 const FAR = new Set(['plane', 'helicopter', 'boat', 'rail']);
 const HEAVY = new Set(['bus', 'truck', 'minibus', 'van', 'service', 'emergency']);
 /** Metro cars are trains with their own voice. */
@@ -38,7 +38,6 @@ class VehicleVoice {
   #surface = 0;
   #surfaceIn = 0;
   #pressure = 0;
-  #clock = 0;
   #wet = false;
   #engine = false;
 
@@ -54,7 +53,11 @@ class VehicleVoice {
     this.#engine = v.engineOn && !own;
   }
 
-  update(dt: number, w: VehicleWorld): void {
+  get wantsHorn(): boolean {
+    return this.#v.controls.horn && this.#v.def.sound.horn !== 'none';
+  }
+
+  update(dt: number, w: VehicleWorld, mayHonk: boolean): void {
     const v = this.#v, own = w.own === v, s = v.def.sound, speed = Math.abs(v.speed), type = v.def.physics.type;
     if (own !== this.#own) {
       // The voices of the own vehicle are played without walls between: start them again.
@@ -77,9 +80,8 @@ class VehicleVoice {
     // The bow wave: the same rush as a tyre in deep water.
     if (type === 'boat') this.#loop('tyres', 'tyre.roll', speed > 1.2, { speed, surface: WATER });
     this.#loop('wind', 'wind.speed', own && speed > 9 && type !== 'rail', { speed: speed * (v.def.kind === 'bike' ? 1.25 : 1) });
-    // The alarm is the horn, half a second on, half a second off.
-    this.#clock += dt;
-    this.#loop('horn', `horn.${s.horn}`, s.horn !== 'none' && (v.controls.horn || (!!v.alarm && this.#clock % 1 < 0.5)));
+    this.#loop('horn', `horn.${s.horn}`, mayHonk && this.wantsHorn);
+    this.#loop('alarm', 'vehicle.alarm', !!v.alarm);
     this.#loop('siren', `siren.${s.siren}`, v.siren && !!s.siren);
   }
 
@@ -164,11 +166,23 @@ class VehicleVoice {
 
 /** Beyond this distance a vehicle is looked at every fourth frame only. */
 const DETAIL = 45;
+/** So many vehicles sound at once, the nearest; sirens, ships and aircraft count as nearer than they are. */
+const MOST = 12, CHOOSE_EVERY = 0.3;
+/** Neighbours honk one at a time, and only this near. The horns of ships and trains reach further. */
+const HONK_RANGE = 25;
+
+const audible = (v: Vehicle): boolean => v.mode !== 'parked' || v.engineOn || !!v.alarm;
+const reach = (v: Vehicle): number => (FAR.has(v.def.kind) ? FAR_RANGE : v.siren ? 1200 : RANGE);
 
 /** Gives every vehicle near the listener its voices and takes them away when it leaves. */
 export class VehicleVoices {
   readonly #audio: AudioService;
   readonly #voices = new Map<Vehicle, VehicleVoice>();
+  /** Squared distances of the nearest vehicles, sorted. */
+  readonly #near = new Float64Array(MOST);
+  #limit = Infinity;
+  #chooseIn = 0;
+  #honking: Vehicle | null = null;
   #frame = 0;
 
   constructor(audio: AudioService) {
@@ -181,16 +195,40 @@ export class VehicleVoices {
 
   update(dt: number, all: Iterable<Vehicle>, ear: Ear, w: VehicleWorld): void {
     this.#frame++;
+    if ((this.#chooseIn -= dt) <= 0) this.#choose(all, ear, w);
+    if (this.#honking && (!this.#voices.get(this.#honking)?.wantsHorn)) this.#honking = null;
     for (const v of all) {
-      const p: Readonly<Point3> = v.position, far = (p.x - ear.x) ** 2 + (p.z - ear.z) ** 2, range = FAR.has(v.def.kind) ? FAR_RANGE : v.siren ? 1200 : RANGE;
-      if (far > DETAIL * DETAIL && (this.#frame + v.id) % 4 && w.own !== v) continue;
-      const near = far < range * range && (v.mode !== 'parked' || v.engineOn);
+      const p: Readonly<Point3> = v.position, far = (p.x - ear.x) ** 2 + (p.z - ear.z) ** 2, own = w.own === v;
+      if (far > DETAIL * DETAIL && (this.#frame + v.id) % 4 && !own) continue;
+      const near = own || (audible(v) && far / reach(v) ** 2 <= this.#limit);
       let voice = this.#voices.get(v);
-      if (near && !voice) this.#voices.set(v, (voice = new VehicleVoice(v, this.#audio, w.own === v)));
+      if (near && !voice && this.#voices.size < MOST + (own ? 1 : 0)) this.#voices.set(v, (voice = new VehicleVoice(v, this.#audio, own)));
       if (!voice) continue;
-      if (near) voice.update(far > DETAIL * DETAIL && w.own !== v ? dt * 4 : dt, w);
-      else this.drop(v);
+      if (!near) {
+        this.drop(v);
+        continue;
+      }
+      const big = FAR.has(v.def.kind);
+      if (!own && !big && !this.#honking && voice.wantsHorn && far < HONK_RANGE * HONK_RANGE) this.#honking = v;
+      voice.update(far > DETAIL * DETAIL && !own ? dt * 4 : dt, w, own || big || this.#honking === v);
     }
+  }
+
+  /** Sets the distance (as a share of each vehicle's reach, squared) up to which vehicles get a voice. */
+  #choose(all: Iterable<Vehicle>, ear: Ear, w: VehicleWorld): void {
+    this.#chooseIn = CHOOSE_EVERY;
+    const near = this.#near;
+    near.fill(Infinity);
+    for (const v of all) {
+      if (v === w.own || !audible(v)) continue;
+      const far = ((v.position.x - ear.x) ** 2 + (v.position.z - ear.z) ** 2) / reach(v) ** 2;
+      if (far > 1 || far >= near[MOST - 1]!) continue;
+      let i = MOST - 1;
+      for (; i > 0 && near[i - 1]! > far; i--) near[i]! = near[i - 1]!;
+      near[i]! = far;
+    }
+    // A little slack, so that two cars side by side do not take turns.
+    this.#limit = Math.min(1, near[MOST - 1]! * 1.05);
   }
 
   drop(v: Vehicle): void {

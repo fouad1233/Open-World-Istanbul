@@ -32,7 +32,7 @@ const RULES: ReadonlyArray<readonly [prefix: string, rule: Rule]> = [
   ['engine.jet', { ref: 60 }], ['engine.rotor', { ref: 40 }], ['engine.propeller', { ref: 25 }], ['engine.marine-diesel', { ref: 18 }],
   ['engine.f1', { ref: 18 }], ['engine.v1', { ref: 11 }], ['engine.v8', { ref: 10 }], ['engine.truck', { ref: 10 }], ['engine.bus', { ref: 9 }],
   ['engine.tram', { ref: 9 }], ['engine.train', { ref: 16 }], ['engine.metro', { ref: 12 }], ['engine.electric', { ref: 4 }],
-  ['horn.', { ref: 16, weight: 2, wet: 0.7 }], ['horn.ferry', { ref: 90, weight: 3 }], ['horn.train', { ref: 45 }], ['horn.truck', { ref: 24 }],
+  ['horn.', { ref: 10, weight: 2, wet: 0.7 }], ['horn.ferry', { ref: 90, weight: 3 }], ['horn.train', { ref: 45 }], ['horn.truck', { ref: 24 }],
   ['siren.', { ref: 28, weight: 2, wet: 0.7 }],
   ['tyre.', { bus: 'engine', ref: 6, weight: 0.8, wet: 0.3 }], ['tyre.skid', { ref: 11, weight: 1.6, wet: 0.5 }],
   ['wind.', { bus: 'engine', wet: 0 }],

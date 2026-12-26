@@ -12,7 +12,8 @@ export interface Recipe {
   rate?: 24000 | 32000 | 48000;
   /** Different takes; repeated sounds need at least three. Default 1. */
   variants?: number;
-  draw(s: Sketch, variant: number): void;
+  /** Missing for recordings: those are cut out of a file (`samples/`) instead of drawn. */
+  draw?(s: Sketch, variant: number): void;
 }
 
 export type RecipeBook = Partial<Record<SoundId, Recipe>>;

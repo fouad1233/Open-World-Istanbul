@@ -6,8 +6,9 @@ export const BUSES: readonly AudioBus[] = ['sfx', 'engine', 'ambience', 'music',
 /** Everything that belongs to the world: silent in the pause menu, dull under water. */
 const WORLD = new Set<AudioBus>(['sfx', 'engine', 'ambience', 'voice']);
 const LIMIT_DB = -7, RATIO = 20;
-/** Engines, exhausts, tyres and the wind around the car run for hours: they stay in the background, whatever else plays. */
-const QUIET: Partial<Record<AudioBus, number>> = { engine: 0.5 };
+/** Engines, exhausts, tyres and the wind around the car run for hours: they stay in the background, whatever else plays.
+ * So does the murmur of the city. */
+const QUIET: Partial<Record<AudioBus, number>> = { engine: 0.5, ambience: 0.55 };
 /** The compressor of Web Audio adds this much by itself (specification: `(1 / full range gain) ^ 0.6`). */
 const MAKEUP = 10 ** ((-LIMIT_DB * (1 - 1 / RATIO) * 0.6) / 20);
 

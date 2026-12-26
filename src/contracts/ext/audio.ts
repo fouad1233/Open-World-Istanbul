@@ -31,7 +31,7 @@ export type VehicleSoundId =
   /** loop; `speed` m/s of the two surfaces. */
   | 'crash.scrape'
   /** loop */
-  | 'vehicle.reverse-beep' | 'vehicle.indicator'
+  | 'vehicle.reverse-beep' | 'vehicle.indicator' | 'vehicle.alarm'
   /** loop; the straight-cut gear, `speed` m/s. */
   | 'vehicle.reverse-whine'
   | 'vehicle.starter' | 'vehicle.door-open' | 'vehicle.door-close' | 'vehicle.door-heavy' | 'vehicle.bus-door' | 'vehicle.air-brake'

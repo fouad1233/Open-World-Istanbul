@@ -58,7 +58,7 @@ export class Stage implements AudioService {
       if (this.#ctx.state !== 'running' && !document.hidden) void this.#ctx.resume();
       return;
     }
-    this.#ctx = new AudioContext({ latencyHint: 'interactive' });
+    this.#ctx = new AudioContext({ latencyHint: 'balanced' });
     void this.#ctx.resume();
     this.#desk = new Desk(this.#ctx);
     this.#clips = new Clips(this.#ctx, this.#jobs);

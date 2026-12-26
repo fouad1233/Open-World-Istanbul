@@ -18,7 +18,7 @@ const RAYS = 16, STEPS = [6, 11, 17, 24] as const;
 /** Metres at which every direction is probed for a shore. */
 const SHORE = [5, 12, 24, 42] as const;
 const BIG_ROOMS = /mosque|church|station|metro|hall|terminal|museum|stadium|bazaar|cistern/;
-const IN_CAR: Muffle = { gain: 0.55, ambience: 0.55, cutoff: 1900, near: 0 };
+const IN_CAR: Muffle = { gain: 0.4, ambience: 0.4, cutoff: 1400, near: 0 };
 // The interiors module turns the ambience bus down itself: it knows whether the door is open.
 const INDOORS: Muffle = { gain: 0.3, ambience: 1, cutoff: 700, near: 16 };
 

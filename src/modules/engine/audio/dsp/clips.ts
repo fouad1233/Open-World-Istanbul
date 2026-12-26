@@ -1,7 +1,9 @@
 import type { JobService } from '@contracts';
 import type { SoundId } from '@contracts/ext/audio.ts';
 import { recipes } from '../recipes/index.ts';
+import { cutTake, isRecorded } from '../samples/library.ts';
 import type { Baked } from './bake.ts';
+import { normalise } from './level.ts';
 
 /** Drawn loops that nobody plays are thrown away above this size; one-shots stay. */
 const KEEP_BYTES = 40e6;
@@ -61,6 +63,11 @@ export class Clips {
   }
 
   async #bake(id: string, variant: number, priority: number): Promise<Baked> {
+    if (isRecorded(id)) {
+      const cut = await cutTake(this.#ctx, id, variant);
+      normalise(cut.channels, cut.sampleRate, recipes[id as SoundId]!.level, false);
+      return cut;
+    }
     if (this.#jobs) return this.#jobs.run('audio/bake', { id, variant }, { priority });
     return (await import('./bake.ts')).bake(id, variant);
   }
