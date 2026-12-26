@@ -23,3 +23,14 @@ it('a half sky lights a flat roof fully, a wall by half and a ceiling hardly', (
   expect(h.irradiance(1, 0, 0, [])[0]).toBeCloseTo(0.5, 1);
   expect(h.irradiance(0, -1, 0, [])[0]).toBeLessThan(0.05);
 });
+
+it('packs into seven vectors with the same answer', () => {
+  const h = new Harmonics(), p = new Float32Array(28);
+  h.add(0.6, 0.64, 0.48, [3, 2, 1], 1.5);
+  h.add(-0.8, 0.6, 0, [0.4, 0.5, 0.9], 2);
+  h.pack(p);
+  for (const [x, y, z] of [[0, 1, 0], [0.6, 0, 0.8], [0.48, 0.6, 0.64]] as const) h.irradiance(x, y, z, []).forEach((want, c) => {
+    const dot = (at: number, v: readonly number[]): number => v.reduce((sum, k, i) => sum + k * p[at + i]!, 0);
+    expect(dot(c * 4, [x, y, z, 1]) + dot(12 + c * 4, [x * y, y * z, x * z, z * z]) + p[24 + c]! * (x * x - y * y)).toBeCloseTo(want, 4);
+  });
+});

@@ -24,4 +24,18 @@ export class Harmonics {
     }
     return out;
   }
+
+  /**
+   * The same as seven vectors, so that the shader needs seven dot products: three for (x, y, z, 1), three for (xy, yz, xz, zz),
+   * and the colour of xx - yy.
+   */
+  pack(out: Float32Array): Float32Array {
+    for (let c = 0; c < 3; c++) {
+      const v = (i: number): number => this.values[i * 3 + c]! / Math.PI;
+      out.set([1.023328 * v(3), 1.023328 * v(1), 1.023328 * v(2), 0.886227 * v(0) - 0.247708 * v(6)], c * 4);
+      out.set([0.858086 * v(4), 0.858086 * v(5), 0.858086 * v(7), 0.743125 * v(6)], 12 + c * 4);
+      out[24 + c] = 0.429043 * v(8);
+    }
+    return out;
+  }
 }

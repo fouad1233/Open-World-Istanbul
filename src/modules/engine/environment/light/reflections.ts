@@ -1,4 +1,4 @@
-import { BackSide, BoxGeometry, CubeCamera, CubeRenderTarget, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Mesh, Node as BaseNode, NodeMaterial, RGBAFormat, Vector3, type Node, type NodeBuilder, type PerspectiveCamera, type Scene, type Texture, type WebGPURenderer } from 'three/webgpu';
+import { BackSide, BoxGeometry, CubeCamera, CubeRenderTarget, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Mesh, Node as BaseNode, NodeMaterial, RGBAFormat, Vector3, Vector4, type Node, type NodeBuilder, type PerspectiveCamera, type Scene, type Texture, type WebGPURenderer } from 'three/webgpu';
 import { atan, cubeTexture, float, Fn, mix, normalize, positionGeometry, positionWorld, renderGroup, smoothstep, texture3D, uniform, uniformArray, varying, vec3, vec4 } from 'three/tsl';
 import { fadeOut, type Air } from '../sky/air.ts';
 import type { Dome } from '../sky/dome.ts';
@@ -10,20 +10,21 @@ const SIZE = 128;
 const PERIOD = 4;
 
 /**
- * Light and mirror image of the sky for all materials (`scene.environmentNode`). Matt light comes from nine uniform
- * colours and is always up to date; shiny surfaces read a small cube map with sky, clouds and an invented skyline,
+ * Light and mirror image of the sky for all materials (`scene.environmentNode`). Matt light comes from nine
+ * colours in seven uniforms and is always up to date; shiny surfaces read a small cube map with sky, clouds and an invented skyline,
  * repainted one face per frame. No pre-filtering pass, so there is no hitch.
  */
 export class Reflections {
   readonly node: Node;
   readonly #target: CubeRenderTarget;
-  readonly #coefficients = uniformArray(Array.from({ length: 9 }, () => new Vector3()), 'vec3').setGroup(renderGroup);
+  readonly #coefficients = uniformArray(Array.from({ length: 7 }, () => new Vector4()), 'vec4').setGroup(renderGroup);
   /** Correction since the last picture, so mirrors brighten smoothly at sunrise. */
   readonly #tint = uniform(new Vector3(1, 1, 1)).setGroup(renderGroup);
   readonly ground = uniform(new Vector3());
   readonly city = uniform(new Vector3());
   readonly #mesh: Mesh;
   readonly #camera: CubeCamera;
+  readonly #packed = new Float32Array(28);
   readonly #taken = [1, 1, 1];
   readonly #now = [1, 1, 1];
   #face = 6;
@@ -61,8 +62,9 @@ export class Reflections {
 
   /** New light on matt surfaces. */
   setLight(light: Harmonics): void {
-    const v = light.values, array = (this.#coefficients as unknown as { array: Vector3[] }).array;
-    for (let i = 0; i < 9; i++) array[i]!.set(v[i * 3]!, v[i * 3 + 1]!, v[i * 3 + 2]!);
+    const v = light.values, array = (this.#coefficients as unknown as { array: Vector4[] }).array;
+    light.pack(this.#packed);
+    array.forEach((a, i) => a.fromArray(this.#packed, i * 4));
     for (let c = 0; c < 3; c++) this.#now[c] = v[c]! + 1e-5;
   }
 
@@ -109,7 +111,7 @@ class SkyEnvironmentNode extends BaseNode {
   }
 
   readonly target: CubeRenderTarget;
-  readonly coefficients: { element(i: number): Node<'vec3'> };
+  readonly coefficients: { element(i: number): Node<'vec4'> };
   readonly tint: Node<'vec3'>;
   readonly flash: Node<'vec3'>;
 
@@ -134,11 +136,10 @@ class SkyEnvironmentNode extends BaseNode {
   }
 
   #matt(n: Node<'vec3'>): Node<'vec3'> {
-    const v = (i: number): Node<'vec3'> => this.coefficients.element(i);
+    const v = (i: number): Node<'vec4'> => this.coefficients.element(i), a = vec4(n, 1).toConst(), b = vec4(n.x.mul(n.y), n.y.mul(n.z), n.x.mul(n.z), n.z.mul(n.z)).toConst();
+    const three = (i: number, w: Node<'vec4'>): Node<'vec3'> => vec3(v(i).dot(w), v(i + 1).dot(w), v(i + 2).dot(w)) as Node<'vec3'>;
     // A lightning flash comes from the whole sky.
-    const flash = this.flash.mul(n.y.mul(0.35).add(0.65)).mul(Math.PI);
-    return v(0).mul(0.886227).add(v(1).mul(n.y).add(v(2).mul(n.z)).add(v(3).mul(n.x)).mul(1.023328))
-      .add(v(4).mul(n.x.mul(n.y)).add(v(5).mul(n.y.mul(n.z))).add(v(7).mul(n.x.mul(n.z))).mul(0.858086))
-      .add(v(6).mul(n.z.mul(n.z).mul(0.743125).sub(0.247708))).add(v(8).mul(n.x.mul(n.x).sub(n.y.mul(n.y)).mul(0.429043))).max(0).add(flash).div(Math.PI);
+    const flash = this.flash.mul(n.y.mul(0.35).add(0.65));
+    return three(0, a as unknown as Node<'vec4'>).add(three(3, b as unknown as Node<'vec4'>)).add(v(6).xyz.mul(n.x.mul(n.x).sub(n.y.mul(n.y)))).max(0).add(flash) as unknown as Node<'vec3'>;
   }
 }

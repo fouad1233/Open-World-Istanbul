@@ -11,6 +11,7 @@ import { ExposureMeter } from './exposure-meter.ts';
 import { Governor } from './governor.ts';
 import { createRenderer, type GpuInfo } from './gpu.ts';
 import { updateMatrices } from './matrices.ts';
+import { Occluders } from './occluders.ts';
 import { PostChain, type Effects } from './post-chain.ts';
 import { canvasRatio, guessLevel, LEVELS, pixelRatio, presetFor } from './quality.ts';
 import { ShaderGate } from './shader-gate.ts';
@@ -27,6 +28,8 @@ const CITY = 180;
 const SLOW = 200, PEEK = 2000;
 /** Pictures in a row without a missing shader, and the longest wait for them in seconds. */
 const CALM = 3, PATIENCE = 20;
+/** From this share of the canvas on the scene is drawn in full size. */
+const WHOLE = 0.96;
 const FITTING: LocalText = { tr: 'Görüntü bilgisayarına göre ayarlanıyor', en: 'Fitting the picture to your computer' };
 
 /** The render service: renderer, scene, camera, quality and the picture of every frame. */
@@ -49,6 +52,7 @@ export class RenderSystem implements RenderService {
   readonly #host: HTMLElement;
   readonly #observer: ResizeObserver;
   readonly #gate: ShaderGate;
+  readonly #occluders: Occluders | undefined;
   #governor: Governor;
   /** Only on the first start with this graphics card. */
   #calibration: Calibration | undefined;
@@ -96,6 +100,7 @@ export class RenderSystem implements RenderService {
     // Before the first material: a weak machine and every phone load 3 MB of surfaces instead of 10 and keep a quarter of them in memory.
     if (this.#quality.level === 'low' || PHONE.test(navigator.userAgent)) setSurfaceResolution(256);
     keepBooks(renderer);
+    if (!/apple/i.test(gpu.name)) this.#occluders = new Occluders(this.scene);
     readBetweenFrames(renderer);
     this.#gate = new ShaderGate(renderer);
     this.#gate.covered = () => !!ctx.services.tryGet('loading')?.visible;
@@ -180,6 +185,7 @@ export class RenderSystem implements RenderService {
 
     renderer.updateFrame(dt);
     updateMatrices(this.scene);
+    this.#occluders?.update(renderer.info.memory.geometries);
     const timed = !this.#still && (this.#frame++ % TIMER_EVERY === 0 || !!this.#calibration);
     if (timed) this.#clock.begin();
     // A test picture wants everything at once, and a software renderer pays dearly for every unfinished picture in between.
@@ -247,6 +253,7 @@ export class RenderSystem implements RenderService {
     this.#observer.disconnect();
     this.#chain?.dispose();
     this.meter.dispose();
+    this.#occluders?.dispose();
     this.canvas.remove();
     this.renderer.dispose();
   }
@@ -326,7 +333,7 @@ export class RenderSystem implements RenderService {
     this.#chainStale = false;
     this.#chain?.dispose();
     const { ambientOcclusion, bloom, antialias } = this.#quality;
-    this.#chain = new PostChain(this.renderer, this.scene, this.camera, { ambientOcclusion, bloom, antialias, enlarge: this.#enlarges, ...this.#effects });
+    this.#chain = new PostChain(this.renderer, this.scene, this.camera, { ambientOcclusion, bloom, antialias, ...this.#effects });
     this.#chain.scale = this.#sceneScale;
     this.meter.source = this.#chain.scenePass.renderTarget.texture;
   }
@@ -334,15 +341,17 @@ export class RenderSystem implements RenderService {
   /** Temporal antialiasing has its own way to full size, and without a graphics card the enlarging costs more than the scene. `?fsr` shows it anyway. */
   get #enlarges(): boolean {
     const antialias = this.#effects.antialias ?? this.#quality.antialias;
-    return (antialias === 'fxaa' || antialias === 'smaa') && (!this.gpu.software || this.#ctx.params.has('fsr'));
+    return antialias !== 'none' && antialias !== 'traa' && (!this.gpu.software || this.#ctx.params.has('fsr'));
   }
 
   #resize(): void {
     this.#resized = false;
     const width = Math.max(1, this.#host.clientWidth), height = Math.max(1, this.#host.clientHeight);
     const scale = this.#ctx.settings.get('renderScale') * (this.#auto() && !this.#still ? this.#governor.scale : 1);
-    const { level } = this.#quality, scene = pixelRatio(level, width, height, devicePixelRatio, scale, this.#handheld);
-    const canvas = this.#enlarges ? Math.max(scene, canvasRatio(level, width, height, devicePixelRatio, this.#handheld)) : scene;
+    const { level } = this.#quality, wanted = pixelRatio(level, width, height, devicePixelRatio, scale, this.#handheld);
+    const canvas = this.#enlarges ? Math.max(wanted, canvasRatio(level, width, height, devicePixelRatio, this.#handheld)) : wanted;
+    // Nearly the same size: the few pixels more cost less than a pass that enlarges them.
+    const scene = wanted > canvas * WHOLE ? canvas : wanted;
     // Another scale of the scene leaves the canvas alone: resizing it would make the picture blink.
     if (canvas !== this.renderer.getPixelRatio() || width !== this.size.width || height !== this.size.height) {
       this.renderer.setPixelRatio(canvas);
@@ -367,7 +376,7 @@ export class RenderSystem implements RenderService {
         this.#chainStale = true;
       },
     });
-    const AA = ['none', 'fxaa', 'smaa', 'traa'] as const;
+    const AA = ['none', 'fxaa', 'traa'] as const;
     this.#off.push(
       debug.value('Render', 'backend', () => `${this.backend} ${this.gpu.name}`),
       debug.value('Render', 'quality', () => `${this.#quality.level}${this.#auto() ? ' (auto)' : ''}, ${renderer.domElement.width}×${renderer.domElement.height} from ${Math.round(this.#sceneScale * 100)} %`),
@@ -381,8 +390,8 @@ export class RenderSystem implements RenderService {
       debug.action('Render', 'auto quality', () => settings.set('quality', 'auto')),
       debug.toggle('Render', 'ambient occlusion', flag('ambientOcclusion')),
       debug.toggle('Render', 'bloom', flag('bloom')),
-      debug.slider('Render', 'antialias (none, FXAA, SMAA, TRAA)', {
-        min: 0, max: 3, step: 1, get: () => AA.indexOf(this.#effects.antialias ?? this.#quality.antialias),
+      debug.slider('Render', 'antialias (none, edges, TRAA)', {
+        min: 0, max: 2, step: 1, get: () => AA.indexOf((this.#effects.antialias ?? this.#quality.antialias) as (typeof AA)[number]),
         set: (v) => {
           this.#effects.antialias = AA[v]!;
           this.#chainStale = true;

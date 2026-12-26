@@ -1,6 +1,7 @@
-import { Group, Object3D, Scene } from 'three/webgpu';
+import { BoxGeometry, Group, Mesh, MeshStandardNodeMaterial, Object3D, Scene } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
 import { exposureFor, meanBrightness } from './exposure-meter.ts';
+import { Occluders, turnOf } from './occluders.ts';
 import { updateMatrices } from './matrices.ts';
 
 describe('exposure', () => {
@@ -39,5 +40,26 @@ describe('updateMatrices', () => {
     updateMatrices(scene);
     expect(wheel.matrixWorld.elements[12]).toBe(11);
     expect(visits).toBe(0);
+  });
+});
+
+describe('drawing order', () => {
+  it('ground after houses, people before them', () => {
+    expect(turnOf('people')).toBeLessThan(turnOf('walls'));
+    expect(turnOf('walls')).toBeLessThan(turnOf('streets ground'));
+    expect(turnOf('streets ground')).toBeLessThan(turnOf('terrain-tiles'));
+  });
+
+  it('gives every wall one twin that writes depth only, and leaves with it', () => {
+    const scene = new Scene(), tile = new Group(), wall = new Mesh(new BoxGeometry(), new MeshStandardNodeMaterial()), order = new Occluders(scene);
+    wall.name = 'walls';
+    scene.add(tile.add(wall));
+    order.update(1);
+    order.update(2);
+    expect(wall.children).toHaveLength(1);
+    const twin = wall.children[0] as Mesh;
+    expect(twin.geometry).toBe(wall.geometry);
+    expect(twin.matrixWorld).toBe(wall.matrixWorld);
+    expect((twin.material as MeshStandardNodeMaterial).colorWrite).toBe(false);
   });
 });

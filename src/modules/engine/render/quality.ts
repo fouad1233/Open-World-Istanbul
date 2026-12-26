@@ -22,7 +22,7 @@ export const PRESETS: PresetTable = {
   high: {
     level: 'high', renderScale: 1, maxPixels: 3.7e6, canvasPixels: 5.2e6, shadowMapSize: 2048, shadowDistance: 260, shadowCascades: 3,
     nearRadius: 450, midRadius: 2200, farRadius: 45000, density: 1, maxLights: 32,
-    ambientOcclusion: true, bloom: true, antialias: 'smaa', reflections: 'sky', maxVehicles: 70, maxPedestrians: 90,
+    ambientOcclusion: true, bloom: true, antialias: 'fxaa', reflections: 'sky', maxVehicles: 70, maxPedestrians: 90,
   },
   ultra: {
     level: 'ultra', renderScale: 1, maxPixels: 8.3e6, canvasPixels: 8.3e6, shadowMapSize: 3072, shadowDistance: 400, shadowCascades: 4,
