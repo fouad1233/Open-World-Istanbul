@@ -62,7 +62,7 @@ export function crowdMaterial(tables: Tables, shadow = false): MeshStandardNodeM
   const tone = vec4(byte(v.w, 0), byte(v.w, 1), byte(v.w, 2), byte(v.w, 3)).div(255) as V4;
   // sRGB is close enough to a square here; these are small things far away.
   const own = vec4(vec3(byte(v.z, 0), byte(v.z, 1), byte(v.z, 2)).div(255).pow(2.2), byte(v.z, 3).div(255)) as V4;
-  const m = personMaterial({ row: turn.z as F, position: shadow ? (vec3(0) as V3) : (place() as unknown as V3), vertex: { tone, uv: vec2(wide(v.z, false), wide(v.z, true)) as V2, own } });
+  const m = personMaterial({ row: turn.z as F, position: shadow ? (vec3(0) as V3) : (place() as unknown as V3), bind: { position: vec3(wide(v.x, false), wide(v.x, true), wide(v.y, false)) as V3, bone: byte(skin.x as unknown as U, 0) }, vertex: { tone, uv: vec2(wide(v.z, false), wide(v.z, true)) as V2, own } });
   m.name = shadow ? 'people-shadow' : 'people';
   if (shadow) {
     (m as unknown as { castShadowPositionNode: Node }).castShadowPositionNode = place() as unknown as Node;

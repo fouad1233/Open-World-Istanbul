@@ -1,12 +1,13 @@
 /**
  * Shows people: `npm run -s shot -- page src/kit/person/dev/people.html --query "rows=street|faces;close;pick=0,1,2,3" --size 1800x900`.
- * A row = a list of `looks.ts` and options: `pick=0,3`; `turn` = degrees; `lod=0|1|2`; `near=0.8` = metres in the picture, from the crown down; `pose=stand|canonical|bind|sit|arms|reach|run` or a moment of a clip like `walk@0.25`; `close` = portraits;
+ * A row = a list of `looks.ts` and options: `pick=0,3`; `turn` = degrees; `lod=0|1|2`; `near=0.8` = metres in the picture, from the crown down; `pose=stand|canonical|bind|sit|arms|reach|run` or a moment of a clip like `walk@0.25`; `close` = portraits; `fine` = the level of the player;
  * `light=day|evening|shade`. `wet=0..1` for the whole page. The report holds build times and triangles.
  */
 import * as THREE from 'three/webgpu';
 import { buildPerson, createPerson, loadPersonAssets, boneIndex, BONES, type BoneName, type PersonLod, type PersonMesh } from '../index.ts';
 import { globals } from '../../render/globals.ts';
 import { SETS } from './looks.ts';
+import { dressHero, heroPerson, loadHero } from './hero.ts';
 import { matricesOf, POSES as CLIPS, poseName } from './layering.ts';
 
 const q = new URLSearchParams(location.search);
@@ -80,10 +81,10 @@ function tiles(report: { buildMs: number[]; triangles: number[] }): Tile[] {
     const w = innerWidth / looks.length, h = (innerHeight * tall[r]!) / sum, top = y;
     y += h;
     return looks.map((look, i) => {
-      const t = performance.now(), shape = buildPerson(look, Number(option.get('lod') ?? 0) as PersonLod);
+      const t = performance.now(), fine = option.has('fine'), shape = fine ? null : buildPerson(look, Number(option.get('lod') ?? 0) as PersonLod), person = shape ? createPerson(look, shape) : heroPerson(look);
       report.buildMs.push(+(performance.now() - t).toFixed(1));
-      report.triangles.push(shape.triangles);
-      return { person: createPerson(look, shape), turn: Number(option.get('turn') ?? 0) * RAD, pose: option.get('pose') ?? 'stand', close: option.has('close'), light: option.get('light') ?? 'day', x: i * w, y: top, w, h };
+      report.triangles.push(person.shape.triangles);
+      return { person, turn: Number(option.get('turn') ?? 0) * RAD, pose: option.get('pose') ?? 'stand', close: option.has('close'), light: option.get('light') ?? 'day', x: i * w, y: top, w, h };
     });
   });
 }
@@ -96,6 +97,10 @@ async function main(): Promise<void> {
   renderer.shadowMap.enabled = true;
   document.body.append(renderer.domElement);
   await Promise.all([renderer.init(), loadPersonAssets()]);
+  if ((q.get('rows') ?? '').includes('fine')) {
+    await loadHero();
+    for (const look of Object.values(SETS).flatMap((set) => set())) await dressHero(look);
+  }
   const report = { buildMs: [], triangles: [] }, all = tiles(report), scene = new THREE.Scene();
   const skies = new Map([...new Set(all.map((t) => t.light))].map((name) => [name, sky(renderer, ...LIGHTS[name]!.sky, LIGHTS[name]!.fill)]));
   globals.wetness.value = Number(q.get('wet') ?? 0);

@@ -92,6 +92,54 @@ def strands() -> np.ndarray:
     return np.round(np.stack([nx * 0.5 + 0.5, np.full((n, n), 0.5), np.clip(shade * 0.8, 0, 1), height], -1) * 255).astype(np.uint8)
 
 
+def entry(body: Body, p: Part, o: np.ndarray, m: np.ndarray, b: np.ndarray, uv: np.ndarray, layer: int, over: list[stack.Cover]) -> dict:
+    """One part in the file. o: order of the vertices, m: mean of all bodies, b: (components, n, 3) what the bodies add."""
+    n = len(o)
+    inverse = np.full(len(p.source), -1)
+    inverse[o] = np.arange(n)
+    scale = np.abs(b).reshape(COMPONENTS, -1).max(1) / 16383 + 1e-12
+    uv_scale = np.abs(uv).max() / 16383 + 1e-12
+    w = p.data['w'][o]
+    joints = np.argsort(-w, axis=1, kind='stable')[:, :4]
+    k = np.take_along_axis(w, joints, 1)
+    k /= k.sum(1, keepdims=True)
+    q = np.floor(k * 255).astype(int)
+    q[:, 0] += 255 - q.sum(1)
+    joints = np.where(q > 0, joints, 0)
+    weld = inverse[p.weld[o]]
+    # The first vertex of a place may have been dropped with its triangles.
+    bad = weld < 0
+    if bad.any():
+        groups: dict[int, int] = {}
+        for i in np.nonzero(bad)[0]:
+            weld[i] = groups.setdefault(int(p.weld[o[i]]), int(i))
+    out = {'n': n, 'layer': layer, 'position': body.add(np.round(m / POSITION), 2), 'shift': body.add(np.round(b / scale[:, None, None]).transpose(1, 0, 2).reshape(n, -1), 2), 'shiftScale': scale.tolist(),
+             'uv': body.add(np.round(uv / uv_scale), 2), 'uvScale': float(uv_scale), 'weld': body.add(weld, 2), 'joint': body.add(joints, 1 if joints.max() * 2 < 256 else 2), 'weight': body.add(q, 2),
+             'tone': body.add(np.round(np.stack([np.clip(p.data['shade'][o] * 0.8, 0, 1) * 255, np.clip(p.data['blush'][o], 0, 1) * 255, p.slot[o]], 1)), 2), 'level': []}
+    for t, z in zip(p.levels, p.zones):
+        zones = [[int(k) & 15, int(k) >> 4, int((z == k).sum())] for k in np.unique(z)] if len(z) else []
+        out['level'].append({'index': body.add(inverse[t].reshape(-1, 1), 2) if len(t) else None, 'zones': zones})
+    if 'morph' in p.data:
+        out['morph'] = []
+        for i in range(len(MORPHS)):
+            a = p.data['morph'][o, i]
+            top = np.abs(a).max()
+            if top > 0.0004:
+                out['morph'].append([i, float(top / 127), body.add(np.round(a / top * 127), 2)])
+    out['under'] = []
+    for cover in over:
+        a = cover.shift[o]
+        top = np.abs(a).max()
+        out['under'].append([cover.outer, float(top / 127), body.add(np.round(a / top * 127), 2) if top > 0.0005 else None])
+    return out
+
+
+def container(head: dict, body: Body) -> bytes:
+    text = json.dumps(head, separators=(',', ':')).encode()
+    text += b' ' * (-len(text) % 4)
+    return gzip.compress(b'OWIP' + len(text).to_bytes(4, 'little') + text + bytes(body.data), 9, mtime=0)
+
+
 def write(garments: dict[str, tuple[Part, np.ndarray | None]], skins: tuple[dict[str, Part], tuple[np.ndarray, ...]]) -> None:
     os.makedirs(OUT, exist_ok=True)
     skin_parts, faces = skins
@@ -127,11 +175,8 @@ def write(garments: dict[str, tuple[Part, np.ndarray | None]], skins: tuple[dict
     for name, (p, picture) in parts.items():
         o = order[name]
         n = len(o)
-        inverse = np.full(len(p.source), -1)
-        inverse[o] = np.arange(n)
         m, b = mean[at:at + n], basis[:, at:at + n]
         at += n
-        scale = np.abs(b).reshape(COMPONENTS, -1).max(1) / 16383 + 1e-12
         uv = p.uv[o].copy()
         layer = PLAIN
         if name in place:
@@ -141,51 +186,16 @@ def write(garments: dict[str, tuple[Part, np.ndarray | None]], skins: tuple[dict
             layer = 0
         elif p.slot[0] in (SLOTS.index('hair'), SLOTS.index('brow')):
             layer = STRANDS
-        uv_scale = np.abs(uv).max() / 16383 + 1e-12
-        w = p.data['w'][o]
-        joints = np.argsort(-w, axis=1, kind='stable')[:, :4]
-        k = np.take_along_axis(w, joints, 1)
-        k /= k.sum(1, keepdims=True)
-        q = np.floor(k * 255).astype(int)
-        q[:, 0] += 255 - q.sum(1)
-        joints = np.where(q > 0, joints, 0)
-        weld = inverse[p.weld[o]]
-        # The first vertex of a place may have been dropped with its triangles.
-        bad = weld < 0
-        if bad.any():
-            groups: dict[int, int] = {}
-            for i in np.nonzero(bad)[0]:
-                weld[i] = groups.setdefault(int(p.weld[o[i]]), int(i))
-        entry = {'n': n, 'layer': layer, 'position': body.add(np.round(m / POSITION), 2), 'shift': body.add(np.round(b / scale[:, None, None]).transpose(1, 0, 2).reshape(n, -1), 2), 'shiftScale': scale.tolist(),
-                 'uv': body.add(np.round(uv / uv_scale), 2), 'uvScale': float(uv_scale), 'weld': body.add(weld, 2), 'joint': body.add(joints, 1 if joints.max() * 2 < 256 else 2), 'weight': body.add(q, 2),
-                 'tone': body.add(np.round(np.stack([np.clip(p.data['shade'][o] * 0.8, 0, 1) * 255, np.clip(p.data['blush'][o], 0, 1) * 255, p.slot[o]], 1)), 2), 'level': []}
-        for i, (t, z) in enumerate(zip(p.levels, p.zones)):
-            zones = [[int(k) & 15, int(k) >> 4, int((z == k).sum())] for k in np.unique(z)] if len(z) else []
-            entry['level'].append({'index': body.add(inverse[t].reshape(-1, 1), 2) if len(t) else None, 'zones': zones})
-            total[i] += len(t)
-        if 'morph' in p.data:
-            entry['morph'] = []
-            for i in range(len(MORPHS)):
-                a = p.data['morph'][o, i]
-                top = np.abs(a).max()
-                if top > 0.0004:
-                    entry['morph'].append([i, float(top / 127), body.add(np.round(a / top * 127), 2)])
-        entry['under'] = []
-        for cover in over.get(name, []):
-            a = cover.shift[o]
-            top = np.abs(a).max()
-            entry['under'].append([cover.outer, float(top / 127), body.add(np.round(a / top * 127), 2) if top > 0.0005 else None])
-        table[name] = entry
+        table[name] = entry(body, p, o, m, b, uv, layer, over.get(name, []))
+        total += [len(t) for t in p.levels]
     head = {'position': POSITION, 'components': COMPONENTS, 'shapes': ['/'.join(s) for s in shapes.SHAPES], 'coefficients': np.round(c, 7).tolist(), 'joints': np.round(shapes.all_shapes()[1], 5).reshape(18, -1).tolist(),
             'bind': [np.round(shapes.BIND[b], 7).ravel().tolist() for b, _ in shapes.BONES], 'morphs': list(MORPHS), 'layers': len(layers), 'strands': STRANDS, 'plain': PLAIN, 'parts': table}
-    text = json.dumps(head, separators=(',', ':')).encode()
-    text += b' ' * (-len(text) % 4)
-    raw = b'OWIP' + len(text).to_bytes(4, 'little') + text + bytes(body.data)
+    data = container(head, body)
     path = os.path.join(OUT, 'people.bin.gz')
     with open(path, 'wb') as f:
-        f.write(gzip.compress(raw, 9, mtime=0))
+        f.write(data)
     size = os.path.getsize(path)
-    print(f'{at} vertices, triangles per level {total.tolist()}, {len(raw) / 1e6:.2f} MB raw, {size / 1e6:.2f} MB packed')
+    print(f'{at} vertices, triangles per level {total.tolist()}, {size / 1e6:.2f} MB packed')
     for old in os.listdir(OUT):
         if old.startswith('people-') and old.endswith('.webp'):
             os.remove(os.path.join(OUT, old))

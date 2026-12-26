@@ -2,6 +2,7 @@
 import { BufferAttribute, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, type PerspectiveCamera } from 'three/webgpu';
 import { crowdMaterial } from './crowd-material.ts';
 import { layout, PIECE } from './format.ts';
+import type { HeroFigure } from './hero-figure.ts';
 import type { Person } from './person.ts';
 import type { Room, Tables } from './tables.ts';
 import { ViewCone } from './view-cone.ts';
@@ -79,12 +80,15 @@ export class Picture {
   readonly #shadows: Pieces;
   readonly #cone = new ViewCone();
 
-  constructor(tables: Tables, most: number) {
+  readonly #hero: HeroFigure;
+
+  constructor(tables: Tables, most: number, hero: HeroFigure) {
     this.#tables = tables;
+    this.#hero = hero;
     this.root.name = 'characters';
     this.#bodies = new Pieces('people', most, tables, false);
     this.#shadows = new Pieces('people-shadow', most, tables, true);
-    this.root.add(this.#bodies.mesh, this.#shadows.mesh);
+    this.root.add(this.#bodies.mesh, this.#shadows.mesh, hero.root);
   }
 
   get triangles(): number {
@@ -103,6 +107,7 @@ export class Picture {
     this.root.position.set(ax, 0, az);
     bodies.begin();
     shade.begin();
+    this.#hero.begin();
     this.seen = this.shaded = 0;
     let line = 0;
     for (const p of people) {
@@ -127,7 +132,8 @@ export class Picture {
         const old = p.old?.room;
         // 1 = all of it; both halves of the pattern together cover every pixel once.
         const share = old ? p.blend : p.appear < 1 ? p.appear : 1.5;
-        bodies.add(room, p.shape!.triangles, line, share);
+        // The player close by has a fine body of their own; the shadow stays the common one.
+        if (!(p.hero && live && far < REACH.near && this.#hero.show(p, live, at.x - ax, at.y + p.lift, at.z - az))) bodies.add(room, p.shape!.triangles, line, share);
         if (old) bodies.add(old, p.old!.triangles, line, -Math.max(p.blend, 1e-3));
         for (const i of [0, 1] as const) {
           const thing = p.things[i]?.far;
@@ -151,6 +157,7 @@ export class Picture {
 
   dispose(): void {
     this.root.removeFromParent();
+    this.#hero.dispose();
     this.#bodies.dispose();
     this.#shadows.dispose();
   }

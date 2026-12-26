@@ -7,10 +7,10 @@ import { SLOTS, SLOT_COUNT, type Slot } from './slots.ts';
 export const PALETTE_WIDTH = SLOT_COUNT * 2;
 const ROWS = 2048;
 
-/** roughness, metalness, velvet (bright rim of fluffy cloth), weave (0 smooth, 1 woven, 2 knitted, 3 denim). */
+/** roughness, metalness, velvet (bright rim of fluffy cloth), cloth (0 nothing, 1 canvas, 2 knit, 3 denim, 4 leather, 5 wool, 6 smooth; tiles of `detail.ts`). */
 type Surface = readonly [number, number, number, number];
-const COTTON: Surface = [0.86, 0, 0.25, 1], KNIT: Surface = [0.94, 0, 0.6, 2], WOOL: Surface = [0.92, 0, 0.5, 1], DENIM: Surface = [0.84, 0, 0.15, 3], SATIN: Surface = [0.55, 0, 0.2, 0];
-const LEATHER: Surface = [0.48, 0, 0, 0], RUBBER: Surface = [0.75, 0, 0, 0], METAL: Surface = [0.35, 1, 0, 0], PLASTIC: Surface = [0.32, 0, 0, 0], HAIR: Surface = [0.5, 0, 0.1, 0];
+const COTTON: Surface = [0.86, 0, 0.25, 1], KNIT: Surface = [0.94, 0, 0.6, 2], WOOL: Surface = [0.92, 0, 0.5, 5], DENIM: Surface = [0.84, 0, 0.15, 3], SATIN: Surface = [0.55, 0, 0.2, 6];
+const LEATHER: Surface = [0.5, 0, 0, 4], RUBBER: Surface = [0.82, 0, 0, 4], METAL: Surface = [0.35, 1, 0, 0], PLASTIC: Surface = [0.32, 0, 0, 0], HAIR: Surface = [0.66, 0, 0.1, 0];
 
 const IRISES = ['#3a2415', '#4a2e18', '#2e1c12', '#5b3b20', '#3f2a18', '#6b5630', '#5a6340', '#4f6b7a', '#6d8494'];
 /** Mostly brown, sometimes hazel, green or blue. */
@@ -40,7 +40,7 @@ export function paletteOf(look: CharacterLook): { color: Record<Slot, string>; s
       skin: [0.52, look.hair.style === 'buzz' ? 0.75 : look.hair.style === 'bald-ring' ? 0.12 : 0, elder, look.sex === 'female' && look.age !== 'child' ? 0.35 + luck(36) * 0.65 : 0.12],
       hair: scarf ? [0.8, 0, 0.3, 1] : HAIR, top, accent: style === 'suit' ? SATIN : style === 'apron' ? COTTON : top, bottom: look.bottom.style === 'jeans' ? DENIM : look.bottom.style === 'trousers' ? WOOL : COTTON,
       shoes: LEATHER, hat: look.hat?.style === 'hard-hat' || look.hat?.style === 'helmet' ? PLASTIC : look.hat?.style === 'beanie' ? KNIT : WOOL, pack: [0.7, 0, 0.1, 1], inner: COTTON, leather: LEATHER, metal: METAL,
-      iris: [0.07, 0, 0, 0], sole: RUBBER, frame: PLASTIC, reflective: [0.42, 0, 0, 0], brow: HAIR,
+      iris: [0.07, 0, 0, 0], sole: RUBBER, frame: PLASTIC, reflective: [0.42, 0, 0, 0], brow: [0.72, 0, 0, 0],
     },
     spare: { skin: look.beard === 'stubble' ? 0.75 : look.beard === 'full' ? 0.9 : look.beard === 'moustache' ? 0.35 : look.sex === 'male' && look.age !== 'child' ? 0.14 + 0.16 * luck(37) : 0 },
   };

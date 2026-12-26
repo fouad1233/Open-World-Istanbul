@@ -4,6 +4,7 @@ import { hash32, SeededRng } from '@core';
 import { citizen } from '@kit/person/index.ts';
 import type { ClipId } from '@kit/person/motion/index.ts';
 import { layout } from './format.ts';
+import { HeroFigure } from './hero-figure.ts';
 import { Motions } from './motions.ts';
 import { Person, type Company } from './person.ts';
 import { Picture } from './picture.ts';
@@ -15,6 +16,8 @@ import { Things } from './things.ts';
 const LIVE: Readonly<Record<QualityLevel, number>> = { low: 8, medium: 12, high: 16, ultra: 24 };
 /** Layers of the tables: room for the bodies of 200 and of 400 different people. A graphics card need not have more than 256 layers. */
 const SMALL: Sizes = { vertices: 56, pieces: 72, rows: 176 }, LARGE: Sizes = { vertices: 96, pieces: 128, rows: 256 };
+/** Phones and tablets: a small screen shows half of the texels. */
+const HAND = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 /** Nobody further away needs a gaze and soft changes. */
 const LIVE_REACH = 14;
 /** Movements the player needs at once; baked while the game loads. */
@@ -47,7 +50,7 @@ export class Characters implements CharacterService {
     this.shapes = new Shapes(this.tables, jobs, logger);
     this.motions = new Motions(this.tables, jobs, logger);
     this.#things = new Things(this.tables, jobs, logger);
-    this.picture = new Picture(this.tables, 12000);
+    this.picture = new Picture(this.tables, 12000, new HeroFigure(this.tables, jobs, logger, level === 'low' || level === 'medium' || HAND ? 512 : 1024));
     render.scene.add(this.picture.root);
     const world = services.tryGet('world');
     this.#company = {
