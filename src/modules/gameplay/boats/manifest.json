@@ -7,5 +7,5 @@
   "requires": ["vehicles"],
   "optional": ["water", "world", "environment", "physics", "vfx", "player", "camera", "input", "ui"],
   "emits": ["ui:help"],
-  "listens": ["vehicle:entered", "vehicle:spawned", "vehicle:despawned"]
+  "listens": ["vehicle:crash", "vehicle:entered", "vehicle:spawned", "vehicle:despawned"]
 }

@@ -50,6 +50,9 @@ export default {
         controllers.delete(vehicle);
         parts.delete(vehicle);
       }),
+      ctx.events.on('vehicle:crash', ({ vehicle, other }) => {
+        if (!other && vehicle.def.kind === 'boat') berths.pushed(vehicle);
+      }),
       ctx.events.on('vehicle:entered', ({ vehicle, who, seat }) => {
         if (who.kind === 'player' && vehicle.def.kind === 'boat' && isHelm(vehicle, seat)) explain();
       }),

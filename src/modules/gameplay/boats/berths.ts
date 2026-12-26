@@ -48,6 +48,13 @@ export class Berths {
     this.#solid = solid;
   }
 
+  /** A moored boat was pushed by something that never moves, although it lay still: the quay was not there yet when it woke up. Back to sleep, for good. */
+  pushed(boat: Vehicle): void {
+    if (boat.driver || boat.mode !== 'dynamic' || Math.hypot(boat.velocity.x, boat.velocity.z) > 1) return;
+    this.#stuck.add(boat);
+    boat.mode = 'parked';
+  }
+
   /** `boats` = every boat of the game. */
   update(dt: number, boats: Iterable<Vehicle>, eye: Readonly<Point3>): void {
     this.#next -= dt;
