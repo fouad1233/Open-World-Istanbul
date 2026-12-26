@@ -3,7 +3,7 @@ import type { GameContext, LocalText, QualityLevel, QualityPreset, RenderService
 import '@contracts/ext/loading.ts';
 import '@contracts/ext/render.ts';
 import { setSurfaceResolution } from '@kit/render/surface-textures.ts';
-import { keepBooks } from './bookkeeping.ts';
+import { keepBooks, readBetweenFrames } from './bookkeeping.ts';
 import { Calibration } from './calibration.ts';
 import { showDeviceLoss } from './device-loss.ts';
 import { ExposureMeter } from './exposure-meter.ts';
@@ -91,6 +91,7 @@ export class RenderSystem implements RenderService {
     // Before the first material: a weak machine and every phone load 3 MB of surfaces instead of 10 and keep a quarter of them in memory.
     if (this.#quality.level === 'low' || PHONE.test(navigator.userAgent)) setSurfaceResolution(256);
     keepBooks(renderer);
+    readBetweenFrames(renderer);
     this.#gate = new ShaderGate(renderer);
     this.#gate.covered = () => !!ctx.services.tryGet('loading')?.visible;
 

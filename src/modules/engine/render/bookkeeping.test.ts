@@ -1,6 +1,6 @@
 import { BufferGeometry, type WebGPURenderer } from 'three/webgpu';
-import { expect, it } from 'vitest';
-import { keepBooks } from './bookkeeping.ts';
+import { expect, it, vi } from 'vitest';
+import { keepBooks, readBetweenFrames } from './bookkeeping.ts';
 
 interface Entry { name: string; geometry: BufferGeometry; onGeometryDispose(): void; dispose(): void }
 
@@ -61,4 +61,26 @@ it('counts one user more for every shader, once', () => {
     (inside._pipelines.getForRender as (e: Entry) => unknown)(e);
   }
   expect([shader.usedTimes, pipeline.usedTimes, vertexProgram.usedTimes]).toEqual([4, 1, 1]);
+});
+
+it('asks for a picture between two frames and only once it is there', async () => {
+  vi.useFakeTimers();
+  const answers = [1, 1, 2], sync = {}, gl = { TIMEOUT_EXPIRED: 1, CONDITION_SATISFIED: 2, WAIT_FAILED: 3, SYNC_GPU_COMMANDS_COMPLETE: 4, fenceSync: () => sync, flush() {}, clientWaitSync: vi.fn(() => answers.shift() ?? 3), deleteSync: vi.fn() };
+  const utils = { _clientWaitAsync: () => Promise.resolve() };
+  readBetweenFrames({ backend: { gl, utils } } as unknown as WebGPURenderer);
+  let there = false;
+  const picture = utils._clientWaitAsync().then(() => (there = true));
+  // Not in the task that has just ordered the frame.
+  expect(gl.clientWaitSync).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(9);
+  expect(there).toBe(false);
+  await vi.advanceTimersByTimeAsync(4);
+  await picture;
+  expect(there).toBe(true);
+  expect(gl.deleteSync).toHaveBeenCalledWith(sync);
+  // Lost card: the reading fails instead of waiting for ever.
+  const lost = expect(utils._clientWaitAsync()).rejects.toThrow();
+  await vi.advanceTimersByTimeAsync(5);
+  await lost;
+  vi.useRealTimers();
 });
