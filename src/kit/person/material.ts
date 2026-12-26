@@ -2,7 +2,7 @@
 import { DoubleSide, MeshStandardNodeMaterial, type Node, type PhysicalLightingModel } from 'three/webgpu';
 import { attribute, float, int, interleavedGradientNoise, ivec2, mix, normalView, positionGeometry, positionView, positionViewDirection, screenCoordinate, select, smoothstep, texture, textureLoad, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { globals } from '../render/globals.ts';
-import { detailAt, hanging, raised, tileOf, tilted } from './detail.ts';
+import { detailAt, hanging, metresOf, raised, tileOf, tilted } from './detail.ts';
 import { creases, heroPicture, type HeroLook } from './hero-look.ts';
 import { personLayers } from './layers.ts';
 import { SkinLighting, StrandLighting } from './lighting.ts';
@@ -54,17 +54,17 @@ export function personMaterial({ row, position, vertex, bind, hero }: PersonMate
   const first = varying(of(entry(slot, 0), vertex && (vec4(vertex.own.rgb, 0) as V4))) as V4, surface = varying(of(entry(slot, 1), vertex && (vec4(vertex.own.w, tone.y, 0, 0) as V4))) as V4, second = varying(entry(partner, 0).rgb) as V3;
   const kind = varying(vec3(select(isSlot('skin'), 1, 0), select(isSlot('iris'), 1, 0), select(isSlot('accent'), 1, 0))) as V3;
   // Few and full: a shader may hand over 16 values, and the engine needs some.
-  const more = varying(vec4(tone.x.div(0.8), tone.y, tone.z.mul(255), tileOf(select(foreign, 0, entry(slot, 1).w) as F, isSlot('skin')))) as V4;
-  const skin = kind.x, eye = kind.y, brightness = more.x as F, blush = more.y.mul(skin) as F, layer = more.z as F;
+  const more = varying(vec4(tone.x.div(0.8), tone.y, tone.z.mul(255), metresOf(tileOf(entry(slot, 1).w as F, select(isSlot('skin'), 1, 0) as F)))) as V4;
+  const skin = kind.x, eye = kind.y, brightness = more.x as F, blush = more.y.mul(skin) as F, layer = more.z as F, tile = tileOf(surface.w as F, skin as F);
   const at = vertex ? (varying(vertex.uv) as Node<'vec2'>) : uv(), plain = layer.greaterThan(200) as Node<'bool'>, elder = skin.mul(surface.z);
   const face = skin.mul(select(plain, 0, 1) as F);
   const ordinary = texture(personLayers, at).depth(int(select(plain, 0, layer.add(0.5).add(face.mul(elder.round()))) as F)) as unknown as V4;
   const own = hero && heroPicture(hero, at, layer), picture = own ? (select(own.mine, own.picture, ordinary) as V4) : ordinary;
   const paint = select(plain, vec4(0.5, 0.5, 0.8, 0), picture) as V4;
-  const rest = varying(hanging(bind?.position ?? (positionGeometry as V3), bind?.bone ?? (float((attribute('skinIndex', 'uvec4') as unknown as V4).x) as F))) as V3, fabric = detailAt(rest, more.w as F);
+  const rest = varying(hanging(bind?.position ?? (positionGeometry as V3), bind?.bone ?? (float((attribute('skinIndex', 'uvec4') as unknown as V4).x) as F))) as V3, fabric = detailAt(rest, tile, more.w as F);
   const fine = fabric.value;
   // The player is always in the picture: cloth that was worn and washed is not the same colour everywhere.
-  const washed = hero ? (detailAt(rest, float(4) as F, 11).value.z.mul(0.7).mul(more.w.lessThan(5.5).and(more.w.greaterThan(-0.5)).select(1, 0)) as F) : null;
+  const washed = hero ? (detailAt(rest, select(tile.greaterThan(5.5), -1, tile.min(0).mul(5).add(4)) as F, float(0.66) as F).value.z.mul(0.7) as F) : null;
   // Beard shadow, lips, redness, scalp.
   const masks = texture(personLayers, at).depth(int(2)).mul(face) as unknown as V4;
 
@@ -97,8 +97,8 @@ export function personMaterial({ row, position, vertex, bind, hero }: PersonMate
   const glossy = surface.x.sub(face.mul(masks.z.mul(0.1).add(masks.y.mul(0.14)))).add(fine.w) as F;
   const rough = mix(mix(glossy, float(0.4), paint.w.mul(kind.z)), glossy.mul(0.55), wet) as F;
   const flat = paint.xy.mul(2).sub(1).mul(hero ? face.mul(-0.45).add(1) : 1) as Node<'vec2'>;
-  const relief = select(plain, normalView, tilted(normalView as V3, flat, flat.dot(flat).oneMinus().max(0.04).sqrt() as F, positionView as V3, at.dFdx() as Node<'vec2'>, at.dFdy() as Node<'vec2'>)) as V3;
-  let normal = tilted(relief, fine.xy as Node<'vec2'>, 1, positionView as V3, fabric.dx, fabric.dy), color = dry.mul(wet.mul(0.4).oneMinus()) as V3;
+  const relief = { slope: select(plain, vec2(0), flat) as Node<'vec2'>, dx: at.dFdx() as Node<'vec2'>, dy: at.dFdy() as Node<'vec2'> }, left = select(plain, 1, flat.dot(flat).oneMinus().max(0.04).sqrt()) as F;
+  let normal = tilted(normalView as V3, left, positionView as V3, [relief, { slope: fine.xy as Node<'vec2'>, dx: fabric.dx, dy: fabric.dy }]), color = dry.mul(wet.mul(0.4).oneMinus()) as V3;
   if (hero && tip) {
     if (hero.fold) {
       const fold = creases(hero.fold);
@@ -113,7 +113,8 @@ export function personMaterial({ row, position, vertex, bind, hero }: PersonMate
     normal = normal.add(vec3(at.x, at.y, 0).mul(bulge)).normalize() as V3;
   }
   m.colorNode = color;
-  m.roughnessNode = rough.clamp(0.05, 1);
+  // Strands have a shine of their own (`StrandLighting`); a mirror of the sky on top would turn them grey.
+  m.roughnessNode = hero ? select(strands, 1, rough.clamp(0.05, 1)) : rough.clamp(0.05, 1);
   m.metalnessNode = surface.y.mul(skin.oneMinus());
   m.normalNode = normal;
   if (position) m.positionNode = position;

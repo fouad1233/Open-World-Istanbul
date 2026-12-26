@@ -112,8 +112,8 @@ def short(sex: str) -> Piece:
 
 
 def crop(sex: str) -> Piece:
-    """Textured crop, combed to the forehead."""
-    return _cut(sex, 0.032, 0.014, 1.0, 9)
+    """Textured crop, combed to the forehead and a little to the side."""
+    return _cut(sex, 0.034, 0.016, 0.62, 9)
 
 
 def lashes(sex: str) -> Piece:

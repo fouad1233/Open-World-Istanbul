@@ -1,6 +1,6 @@
 /** Close-up detail that everybody shares: threads, stitches, leather, pores. Seven small tiles, laid on by the place of a point in the bind pose, so no body needs coordinates for them. */
 import { DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, RGBAFormat, UnsignedByteType, type Node } from 'three/webgpu';
-import { cross, float, int, select, texture, vec3 } from 'three/tsl';
+import { cross, float, Fn, If, int, select, smoothstep, texture, vec3, vec4 } from 'three/tsl';
 import { uploadOnce } from '../render/upload-once.ts';
 
 type B = Node<'bool'>;
@@ -26,7 +26,6 @@ export const fabrics: DataArrayTexture = ((): DataArrayTexture => {
   t.magFilter = LinearFilter;
   t.minFilter = LinearMipmapLinearFilter;
   t.generateMipmaps = true;
-  t.anisotropy = 4;
   t.needsUpdate = true;
   return t;
 })();
@@ -59,26 +58,41 @@ export interface Detail {
   readonly dy: V2;
 }
 
-/** Number of the tile for a cloth of the palette (0 = none), for the vertex stage; -1 = nothing. */
-export const tileOf = (cloth: F, skin: Node<'bool'>): F => select(skin, SKIN, cloth.sub(1)) as F;
+/** Number of the tile for a cloth of the palette (0 = none); -1 = nothing. */
+export const tileOf = (cloth: F, skin: F): F => select(skin.greaterThan(0.5), SKIN, cloth.sub(1)) as F;
 
-/** `at`: what `hanging` said, handed over to the pixel; `tile`: what `tileOf` said, the same all over a triangle; `zoom` > 1 = a larger tile. */
-export function detailAt(at: V3, tile: F, zoom = 1): Detail {
-  const layer = tile.max(0).add(0.5).floor() as F, some = select(tile.lessThan(-0.5), 0, 1) as F;
-  const metres = METRES.reduceRight<F>((other, m, i) => (i === SKIN ? other : select(layer.lessThan(i + 0.5), m, other)) as F, float(METRES[SKIN]) as F).mul(zoom).toVar() as F;
-  const px = at.dFdx() as V3, py = at.dFdy() as V3, facing = cross(px, py).abs() as V3;
+/** Metres of a tile, for the vertex stage. */
+export const metresOf = (tile: F): F => METRES.reduceRight<F>((other, m, i) => (i === SKIN ? other : select(tile.lessThan(i + 0.5), m, other)) as F, float(METRES[SKIN]) as F);
+
+/** `at`: what `hanging` said, handed over to the pixel; `zoom` > 1 = a larger tile. Where a pixel is wider than a thread nothing is read: that is nearly everybody in a crowd. */
+export function detailAt(at: V3, tile: F, metres: F, zoom = 1): Detail {
+  const px = at.dFdx().toVar() as V3, py = at.dFdy().toVar() as V3, facing = cross(px, py).abs().toVar() as V3;
   // The tile lies on the side of a box that the triangle faces most.
   const top = facing.y.greaterThan(facing.x.max(facing.z).mul(1.3)) as B, flank = facing.x.greaterThan(facing.z) as B;
-  const on = (v: V3): V2 => select(top, v.xz, select(flank, v.zy, v.xy)).div(metres) as V2, dx = on(px).toVar() as V2, dy = on(py).toVar() as V2;
-  const picture = texture(fabrics, on(at)).depth(int(layer)).grad(dx, dy) as unknown as V4;
-  return { value: picture.sub(128 / 255).mul(2).mul(some) as V4, dx, dy };
+  const on = (v: V3): V2 => select(top, v.xz, select(flank, v.zy, v.xy)).div(metres.mul(zoom)) as V2, dx = on(px).toVar() as V2, dy = on(py).toVar() as V2;
+  const wide = px.dot(px).max(py.dot(py)) as F, most = (0.0045 * zoom) ** 2;
+  const value = Fn(() => {
+    const v = vec4(0).toVar();
+    If(tile.greaterThan(-0.5).and(wide.lessThan(most)), () => {
+      v.assign((texture(fabrics, on(at)).depth(int(tile.add(0.5))).grad(dx, dy) as unknown as V4).sub(128 / 255).mul(2).mul(smoothstep(most, most * 0.5, wide)));
+    });
+    return v;
+  })().toVar() as unknown as V4;
+  return { value, dx, dy };
 }
 
-/** Tilts a normal of view space by the slopes of a picture whose coordinates change by `dx`, `dy` per pixel. */
-export function tilted(normal: V3, slope: V2, height: F | number, position: V3, dx: V2, dy: V2): V3 {
+/** Slopes of a picture whose coordinates change by `dx`, `dy` per pixel. */
+export interface Slope { readonly slope: V2; readonly dx: V2; readonly dy: V2 }
+
+/** Tilts a normal of view space by several pictures at once; `height` = what is left of the normal. */
+export function tilted(normal: V3, height: F, position: V3, slopes: readonly Slope[]): V3 {
   const px = position.dFdx(), py = position.dFdy(), a = cross(py, normal), b = cross(normal, px);
-  const t = a.mul(dx.x).add(b.mul(dy.x)).toVar(), s = a.mul(dx.y).add(b.mul(dy.y)).toVar(), size = t.dot(t).max(s.dot(s)).max(1e-20).inverseSqrt();
-  return t.mul(slope.x.mul(size)).add(s.mul(slope.y.mul(size))).add(normal.mul(height)).normalize() as V3;
+  let out = normal.mul(height) as V3;
+  for (const { slope, dx, dy } of slopes) {
+    const t = a.mul(dx.x).add(b.mul(dy.x)), s = a.mul(dx.y).add(b.mul(dy.y)), size = t.dot(t).max(s.dot(s)).max(1e-20).inverseSqrt();
+    out = out.add(t.mul(slope.x).add(s.mul(slope.y)).mul(size)) as V3;
+  }
+  return out.normalize() as V3;
 }
 
 /** The same for a height in metres that was computed in the shader. */

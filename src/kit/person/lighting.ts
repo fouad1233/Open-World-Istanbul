@@ -49,7 +49,7 @@ export class StrandLighting extends SkinLighting {
       const c = this.#along.add(normalView.mul(this.#shift.add(shift))).normalize().dot(half);
       return c.mul(c).oneMinus().max(0).pow(power / 2) as F;
     };
-    const shine = vec3(0.03).mul(lobe(-0.08, 90)).add(diffuseColor.rgb.mul(0.4).mul(lobe(0.12, 20)));
+    const shine = vec3(0.018).mul(lobe(-0.08, 90)).add(diffuseColor.rgb.mul(0.3).mul(lobe(0.12, 20)));
     reflectedLight.directSpecular.addAssign(shine.mul(lightColor).mul(lit).mul(this.#hair));
   }
 }
