@@ -7,6 +7,7 @@
  *   npm run -s play -- --steps start,walk,drive --at 41.0369,28.985 -o shots/play
  *
  *   npm run -s play -- --steps start,body                            groups: body, cars, craft, race, taxi
+ *   npm run -s play -- --phone --steps start,walk                     a strong phone: its screen, touches, limits of its graphics card
  *   npm run -s play -- --steps start --stay 180 -o /tmp/x            stays open 180 s after the last step; `echo jump,swim > /tmp/x.next` plays more
  *
  * One line per step: ok or FAIL, what was measured, seconds. Pictures are saved as <out>-<state>.png.
@@ -20,13 +21,14 @@ import { parseArgs } from 'node:util';
 import { launchBrowser } from '../lib/browser.mjs';
 import { browserSlot, devServer } from '../lib/dev-server.mjs';
 import { patiently } from '../lib/patience.mjs';
+import { Fingers, PHONE, phoneGraphics } from '../lib/phone.mjs';
 import { Session } from './play/session.mjs';
 
 await patiently(fileURLToPath(import.meta.url), process.argv.slice(2), 'npm run -s play --');
 
 const { values: o } = parseArgs({
   options: {
-    url: { type: 'string' }, steps: { type: 'string' }, at: { type: 'string' }, out: { type: 'string', short: 'o', default: 'shots/play' },
+    phone: { type: 'boolean', default: false }, url: { type: 'string' }, steps: { type: 'string' }, at: { type: 'string' }, out: { type: 'string', short: 'o', default: 'shots/play' },
     size: { type: 'string', default: '854x480' }, quality: { type: 'string', default: 'low' }, query: { type: 'string', default: '' }, limit: { type: 'string', default: '1500' }, stay: { type: 'string', default: '0' },
   },
 });
@@ -43,9 +45,11 @@ try {
 const base = o.url ?? `${await devServer()}/index.html`;
 const release = await browserSlot('heavy');
 const browser = await launchBrowser(playwright);
-const tab = await browser.newPage({ viewport: { width, height } });
+const tab = await browser.newPage(o.phone ? PHONE : { viewport: { width, height } });
+if (o.phone) await tab.addInitScript(phoneGraphics);
 const deadline = performance.now() + Number(o.limit) * 1000, g = new Session(tab, out, deadline);
 await g.prepare();
+if (o.phone) g.fingers = await Fingers.on(tab);
 const complaints = new Map();
 const complain = (text) => complaints.set(text.slice(0, 300), (complaints.get(text.slice(0, 300)) ?? 0) + 1);
 tab.on('console', (m) => m.type() === 'error' && complain(m.text()));
