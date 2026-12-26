@@ -102,7 +102,7 @@ export class VehicleSystem implements VehicleService, Yard {
     };
     const jobs = services.tryGet('jobs');
     if (!jobs) return create();
-    const done = await services.tryGet('models')?.prepare?.(VehicleModels.key(id, 0, at.livery), model.data);
+    const done = await services.tryGet('models')?.prepare?.(VehicleModels.key(id, 0, at.livery), model.data, { priority: at.mode === 'dynamic' ? 2 : 0 });
     try {
       return await jobs.main(create, { priority: at.mode === 'dynamic' ? 2 : 0 });
     } finally {

@@ -41,17 +41,17 @@ export class ModelSystem implements ModelService {
     return { assets: this.#assets.size, idle, megabytes: bytes / 2 ** 20, instances: this.#instances.size, sets: this.#sets.size };
   }
 
-  async prepare(key: string, data: ModelData, moving = true): Promise<Unsubscribe> {
-    const jobs = this.#jobs(), id = idOf(key, moving), painted: ModelData['signs'][number][] = [];
+  async prepare(key: string, data: ModelData, { moving = true, priority = 0 }: { moving?: boolean; priority?: number } = {}): Promise<Unsubscribe> {
+    const turn = { priority }, jobs = this.#jobs(), id = idOf(key, moving), painted: ModelData['signs'][number][] = [];
     let fresh: ModelAsset | undefined;
     if (jobs && !this.#assets.has(id)) {
       for (const s of data.signs) {
         if (painted.some((p) => p.text === s.text && p.font === s.font)) continue;
         painted.push(s);
-        await jobs.main(() => signAtlas().acquire(s.text, s.font));
+        await jobs.main(() => signAtlas().acquire(s.text, s.font), turn);
       }
-      const asset = (fresh = await jobs.main(() => new ModelAsset(data, moving, true)));
-      while (await jobs.main(() => asset.advance()));
+      const asset = (fresh = await jobs.main(() => new ModelAsset(data, moving, true), turn));
+      while (await jobs.main(() => asset.advance(), turn));
     }
     // Somebody may have been faster meanwhile.
     if (fresh && this.#assets.has(id)) fresh.dispose();
