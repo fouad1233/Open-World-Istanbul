@@ -9,6 +9,7 @@ flowchart TB
   K[calibration.ts<br/>right preset, behind the first loading screen] --> S
   V[governor.ts<br/>holds 60 frames in auto] <--> S
   H[shader-gate.ts<br/>new shaders in the background] --> P
+  H --> Q[quick-draw.ts<br/>what has not changed is not asked again]
   R[bookkeeping.ts<br/>the records of what has left are closed] --> P
   S[render-system.ts<br/>RenderService] --> M[matrices.ts<br/>one matrix pass per frame] --> P
   subgraph P[post-chain.ts, one RenderPipeline]
@@ -29,6 +30,7 @@ flowchart TB
 | `post-chain.ts`, size of the picture | the scene has as many pixels as the preset and the governor allow (never under 0.65 million), the canvas has more (`canvasPixels`), and FSR 1 enlarges the one to the other; a canvas that is too small would be smeared by the browser, which is what a Retina screen shows as fog. Off with temporal antialiasing and without a graphics card; `?fsr` shows it there too |
 | `bookkeeping.ts` | repairs of three.js 0.188: the record of a thing ends with its geometry (otherwise about 40 MB stay behind per quarter), shared buffers are not destroyed under everybody's feet, shaders stay for whoever comes back; with WebGL2 the exposure meter is read between two frames, otherwise the page waits for a whole frame each time |
 | `shader-gate.ts` | builds new shaders in the background and leaves out of the picture what has none yet; without it a hundred new shaders freeze the browser for seconds |
+| `quick-draw.ts` | three.js asks every value, texture and buffer of every thing in every picture. Here each kind of thing (shader, material, pass) is looked at once, a single thing sends only what is new about it; 90 % of the things take this short way. `owi.services.get('render').renderer.quickDraw.on = false` switches it off to compare |
 | `governor.ts` | render scale first, then preset; every failed attempt doubles the wait, so it does not swing |
 | `post-chain.ts` | builds the effects of a preset; a new quality builds a new chain |
 | `ambient-occlusion.ts` | GTAO from depth only, blur along surfaces, upscale without halos, fades out by 1.8 km |

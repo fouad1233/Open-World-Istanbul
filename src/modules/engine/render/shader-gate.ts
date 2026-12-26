@@ -1,4 +1,5 @@
 import type { Scene, WebGPURenderer } from 'three/webgpu';
+import { QuickDraw, type Insides as DrawInsides } from './quick-draw.ts';
 
 interface RenderObject { readonly scene: Scene }
 type Draw = (object: unknown, material: unknown, scene: unknown, camera: unknown, lights: unknown, group: unknown, clipping: unknown, pass?: string) => void;
@@ -38,7 +39,6 @@ export class ShaderGate {
   /** Things left out for lack of time, in this frame and in the last one. */
   #skipped = 0;
   #left = 0;
-
   constructor(renderer: WebGPURenderer) {
     const inside = renderer as unknown as Insides, { _pipelines: pipelines, _nodes: nodes, _objects: objects } = inside;
     const draw = inside._renderObjectDirect;
@@ -65,7 +65,12 @@ export class ShaderGate {
       return state;
     };
 
+    const quick = QuickDraw.of(renderer as unknown as DrawInsides);
+    // Tools switch it off there to compare.
+    Object.assign(renderer, { quickDraw: quick });
+    type Of<N extends 'draw' | 'drawn'> = Parameters<QuickDraw[N]>;
     const gated: Draw = (object, material, scene, camera, lights, group, clipping, pass) => {
+      if (quick?.draw(object as Of<'draw'>[0], material as Of<'draw'>[1], camera, lights, group, pass)) return;
       // The look-up costs time, so it is made only in frames that have already built something.
       if (this.#open && this.#spent >= this.#budget) {
         const o = objects.get(object, material, scene, camera, lights, inside._currentRenderContext, clipping, pass);
@@ -75,6 +80,7 @@ export class ShaderGate {
         }
       }
       draw.call(renderer, object, material, scene, camera, lights, group, clipping, pass);
+      quick?.drawn(object as Of<'drawn'>[0], material as Of<'drawn'>[1], lights, pass);
     };
     inside._renderObjectDirect = inside._handleObjectFunction = gated;
   }
