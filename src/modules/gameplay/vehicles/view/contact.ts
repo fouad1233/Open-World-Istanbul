@@ -22,7 +22,7 @@ export class ContactShadows {
     m.polygonOffsetFactor = m.polygonOffsetUnits = -2;
     const size = varying(attribute<'vec2'>('size', 'vec2')), p = uv().sub(0.5).abs().mul(size), d = p.sub(size.mul(0.5).sub(SOFT * 2)).max(vec2(0)).length();
     m.colorNode = vec3(0);
-    m.opacityNode = smoothstep(SOFT * 2, 0, d).mul(0.72);
+    m.opacityNode = smoothstep(SOFT * 2, 0, d).mul(0.86);
     geometry.setAttribute('size', this.#size);
     this.mesh = new InstancedMesh(geometry, m, MOST);
     this.mesh.name = 'vehicle contact shadows';

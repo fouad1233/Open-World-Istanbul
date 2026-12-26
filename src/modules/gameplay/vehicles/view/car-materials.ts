@@ -4,7 +4,6 @@ import type { RenderClass } from '@contracts';
 import { material } from '@kit/materials/table.ts';
 import { classMaterial, type PaintPair } from '@kit/render/index.ts';
 import { globals } from '@kit/render/globals.ts';
-import { glow } from '@kit/render/glow.ts';
 import { vertexSurface, type VertexSurface } from '@kit/render/material-table.ts';
 import { blotches, hash2 } from '@kit/render/noise.ts';
 import { sampleSurface } from '@kit/render/surface-textures.ts';
@@ -43,8 +42,8 @@ const wear = (): Node<'vec2'> => uniform(new Vector2(0.3, 0.5)).onObjectUpdate((
 /** `vertexSurface` in fewer variables between the stages: together with skin, shadows and height the browser's limit of 16 is near. */
 function packed(): VertexSurface & { height: F } {
   const raw = attribute<'float'>('material', 'float'), color = attribute<'vec4'>('color', 'vec4');
-  const look = varying(vec4(sRGBTransferEOTF(color.rgb) as V3, color.a)), rest = varying(vec3(raw.floor(), raw.fract(), positionLocal.y));
-  return { ...vertexSurface(), tint: look.rgb as V3, ao: look.a as F, index: rest.x as F, seed: rest.y as F, height: rest.z as F };
+  const look = varying(vec4(sRGBTransferEOTF(color.rgb) as V3, color.a)), rest = varying(vec2(raw.floor(), positionLocal.y));
+  return { ...vertexSurface(), tint: look.rgb as V3, ao: look.a as F, index: rest.x as F, height: rest.y as F };
 }
 
 /** Road dirt: thick at the sills, thin at the belt, in uneven patches. */
@@ -106,9 +105,11 @@ function trim(): NodeMaterial {
   const m = new MeshStandardNodeMaterial(), s = packed(), t = sampleSurface(s.layer, s.repeat), w = wear();
   const tyre = step(s.index.sub(material('rubber').index).abs(), 0.5);
   // Rubber is grey with dust and worn unevenly; it has no highlight of its own.
-  const dusty = blotches(0.35, 7).mul(0.6).add(0.25).mul(w.x.add(0.35)), soil = mix(dirt(w, s.height).mul(0.7), dusty, tyre).mul(smoothstep(0.2, 0.6, s.ao)).clamp();
+  const dusty = blotches(0.35, 7).mul(0.6).add(0.2).mul(w.x.add(0.12)), soil = mix(dirt(w, s.height).mul(0.7), dusty, tyre).mul(smoothstep(0.2, 0.6, s.ao)).clamp();
+  // Lamps and screens shine and reflect little. No window lots as in houses: they would cost three more variables between the stages.
+  const shade = mix(1, 0.3, smoothstep(0.15, 0.4, s.emissive));
   const wet = weather({
-    color: mix(s.tint.mul(s.shade).mul(t.color).mul(mix(1, 1.35, tyre)), DUST, soil.mul(mix(0.6, 0.5, tyre))) as V3,
+    color: mix(s.tint.mul(shade).mul(t.color).mul(mix(1, 1.35, tyre)), DUST, soil.mul(mix(0.6, 0.5, tyre))) as V3,
     roughness: mix(s.roughness.mul(t.roughness), 0.85, soil) as F, metalness: s.metalness.mul(soil.oneMinus()) as F,
     normal: vec3(t.normal.xy.mul(s.bump), t.normal.z) as V3,
   }, { height: t.height, open: s.ao });
@@ -117,7 +118,7 @@ function trim(): NodeMaterial {
   m.metalnessNode = wet.metalness;
   m.normalNode = normalMap(wet.normal.mul(0.5).add(0.5));
   m.aoNode = s.ao.mul(t.ao);
-  m.emissiveNode = glow(s, t.height).mul(t.color).mul(wet.snow.oneMinus());
+  m.emissiveNode = s.tint.mul(s.emissive).mul(mix(1, globals.night, s.nightOnly)).mul(step(0.999, s.lit)).mul(1.8);
   return m;
 }
 
