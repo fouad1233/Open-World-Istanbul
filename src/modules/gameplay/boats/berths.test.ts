@@ -1,0 +1,24 @@
+import type { Vehicle } from '@contracts';
+import { expect, it } from 'vitest';
+import { Berths, entangled } from './berths.ts';
+
+const boat = (x: number, z: number, yaw: number, length = 40, width = 10, mode: Vehicle['mode'] = 'parked') =>
+  ({ position: { x, y: 0, z }, velocity: { x: 0, y: 0, z: 0 }, yaw, mode, driver: null, def: { dimensions: { length, width, height: 5 } } }) as unknown as Vehicle;
+
+it('knows hulls inside each other from hulls side by side', () => {
+  expect(entangled(boat(0, 0, 0), boat(2, 1, 0.1))).toBe(true);
+  // Bow to the north: 40 m along z, 10 m along x.
+  expect(entangled(boat(0, 0, 0), boat(10, 0, 0))).toBe(false);
+  expect(entangled(boat(0, 0, 0), boat(8, 0, 0))).toBe(true);
+  expect(entangled(boat(0, 0, 0), boat(0, 41, 0))).toBe(false);
+  // Across the bow, and past a corner that only the bounding boxes share.
+  expect(entangled(boat(0, 0, 0), boat(0, 22, Math.PI / 2))).toBe(true);
+  expect(entangled(boat(0, 0, 0), boat(0, 26, Math.PI / 2))).toBe(false);
+  expect(entangled(boat(0, 0, Math.PI / 4), boat(20, 0, Math.PI / 4))).toBe(false);
+});
+
+it('leaves a boat asleep that lies in the ship of a ferry line', () => {
+  const line = boat(0, 0, 0, 40, 10, 'kinematic'), inside = boat(2, 0, 0.05), beside = boat(14, 0, 0);
+  new Berths().update(1, [line, inside, beside], { x: 0, y: 0, z: 30 });
+  expect([line.mode, inside.mode, beside.mode]).toEqual(['kinematic', 'parked', 'dynamic']);
+});

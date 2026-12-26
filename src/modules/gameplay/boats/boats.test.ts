@@ -214,7 +214,7 @@ describe('mooring', () => {
 });
 
 describe('berths', () => {
-  const boat = (x: number, mode: Vehicle['mode'], driver = false) => ({ position: { x, y: 0, z: 0 }, velocity: { x: 0, y: 0, z: 0 }, mode, driver: driver ? DRIVER : null }) as unknown as Vehicle;
+  const boat = (x: number, mode: Vehicle['mode'], driver = false) => ({ position: { x, y: 0, z: 0 }, velocity: { x: 0, y: 0, z: 0 }, yaw: 0, mode, driver: driver ? DRIVER : null, def: { dimensions: { length: 6, width: 2, height: 1 } } }) as unknown as Vehicle;
 
   it('wakes the nearest moored boats, sends the far ones to sleep and leaves the others alone', () => {
     const near = Array.from({ length: 14 }, (_, i) => boat(130 - i * 5, 'parked')), far = boat(400, 'dynamic'), traffic = boat(20, 'kinematic'), sailing = boat(600, 'dynamic', true);
