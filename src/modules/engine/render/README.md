@@ -15,7 +15,7 @@ flowchart TB
   S[render-system.ts<br/>RenderService] --> M[matrices.ts<br/>one matrix pass per frame] --> P
   subgraph P[post-chain.ts]
     direction LR
-    Z[occluders.ts<br/>walls first, ground last] --> A[scene pass<br/>HDR + depth] --> AO[ambient-occlusion.ts<br/>GTAO, half size] --> T[TRAA<br/>ultra only] --> B[bloom<br/>quarter size] --> L[look.ts<br/>film curve, grade, 8 bit] --> F[edges.ts<br/>smooth outlines, sharp surfaces] --> X[enlarge.ts<br/>along the edges, vignette, noise]
+    Z[occluders.ts<br/>walls first, ground last] --> A[scene pass<br/>HDR + depth] --> AO[ambient-occlusion.ts<br/>GTAO, half size] --> B[bloom<br/>quarter size] --> L[look.ts<br/>film curve, grade, 8 bit] --> F[edges.ts<br/>smooth outlines, sharp surfaces] --> X[enlarge.ts<br/>along the edges, vignette, noise]
   end
   P --> C[(canvas in #game)]
   A -. 32×18 picture, 5 times a second .-> X[exposure-meter.ts] -. exposure .-> L
@@ -28,7 +28,7 @@ flowchart TB
 | `card-clock.ts` | how long the card works on a picture: by its own clock, otherwise by the time until everything is done |
 | `quality.ts` | the four presets, first guess from card, memory and screen, pixel budget per level; phones by the name of their chip, because Chrome keeps WebGPU from some of the strongest (Samsung Xclipse). Above `low` a phone gets half the pixels and one shadow map |
 | `calibration.ts` | first start with a graphics card: measures behind the loading screen and picks the preset, so that it need not change in play |
-| `post-chain.ts`, size of the picture | the scene has as many pixels as the preset and the governor allow (never under 0.65 million), the canvas has more (`canvasPixels`), and FSR 1 enlarges the one to the other; a canvas that is too small would be smeared by the browser, which is what a Retina screen shows as fog. Off with temporal antialiasing and without a graphics card; `?fsr` shows it there too |
+| `post-chain.ts`, size of the picture | the scene has as many pixels as the preset and the governor allow (never under 0.65 million), the canvas has more (`canvasPixels`), and FSR 1 enlarges the one to the other; a canvas that is too small would be smeared by the browser, which is what a Retina screen shows as fog. Off without a graphics card; `?fsr` shows it there too |
 | `bookkeeping.ts` | repairs of three.js 0.188: the record of a thing ends with its geometry (otherwise about 40 MB stay behind per quarter), shared buffers are not destroyed under everybody's feet, shaders stay for whoever comes back; with WebGL2 the exposure meter is read between two frames, otherwise the page waits for a whole frame each time |
 | `shader-gate.ts` | builds new shaders in the background and leaves out of the picture what has none yet; without it a hundred new shaders freeze the browser for seconds |
 | `rehearsal.ts` | puts a stand-in of every kind of mesh in the scene, hidden or not, through all passes without drawing it: behind the loading screen and the menus several at once, while playing one every 6 pictures |
@@ -53,7 +53,7 @@ flowchart TB
 | The same on a screen with ratio 1.5 or more | 0.76 M | 1.7 M | 3.0 M | 8.3 M |
 | Shadows (map, cascades, metres) | 1024, 1, 90 | 1536, 2, 160 | 2048, 3, 260 | 3072, 4, 400 |
 | Occlusion / bloom | no / no | no / yes | yes / yes | yes / yes |
-| Antialiasing | edges.ts | edges.ts | edges.ts | TRAA |
+| Antialiasing | edges.ts | edges.ts | edges.ts | edges.ts |
 
 Shadows switched off in the settings: `shadowCascades`, `shadowMapSize` and `shadowDistance` are 0; the module that owns the sun turns `castShadow` off.
 `auto` starts with a guess, measures while you play and remembers the level per graphics card. A fixed level never changes by itself.
@@ -78,7 +78,6 @@ Shadows switched off in the settings: `shadowCascades`, `shadowMapSize` and `sha
 - WebGPU GPU times need the `timestamp-query` feature; `gpuMs` is 0 without it.
 - A triangle with a corner exactly in the plane of the camera gets wrong shadows in the software renderer. Move the camera a little before you look for a bug.
 - Processor time measured on the build server (thread time, tiny canvas, 1270 to 1290 draw calls): `low` 11.1 ms, `high` 14.5 ms, with WebGL2 10.4 and 11.7 ms. That is about 9 to 11 µs per draw call, and the profile shows it inside three.js and the browser, not in this module. Fewer draw calls are the only real saving.
-- TRAA: a moving object leaves at most a few faint pixels at its outline, gone after 5 frames (`depthThreshold` in `post-chain.ts`).
 
 ## New shaders
 

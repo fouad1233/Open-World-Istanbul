@@ -323,10 +323,10 @@ export class RenderSystem implements RenderService {
     this.meter.source = this.#chain.scenePass.renderTarget.texture;
   }
 
-  /** Temporal antialiasing has its own way to full size, and without a graphics card the enlarging costs more than the scene. `?fsr` shows it anyway. */
+  /** Without a graphics card the enlarging costs more than the scene. `?fsr` shows it anyway. */
   get #enlarges(): boolean {
     const antialias = this.#effects.antialias ?? this.#quality.antialias;
-    return antialias !== 'none' && antialias !== 'traa' && (!this.gpu.software || this.#ctx.params.has('fsr'));
+    return antialias !== 'none' && (!this.gpu.software || this.#ctx.params.has('fsr'));
   }
 
   #resize(): void {
@@ -361,7 +361,7 @@ export class RenderSystem implements RenderService {
         this.#chainStale = true;
       },
     });
-    const AA = ['none', 'fxaa', 'traa'] as const;
+    const AA = ['none', 'fxaa'] as const;
     this.#off.push(
       debug.value('Render', 'backend', () => `${this.backend} ${this.gpu.name}`),
       debug.value('Render', 'quality', () => `${this.#quality.level}${this.#auto() ? ' (auto)' : ''}, ${renderer.domElement.width}×${renderer.domElement.height} from ${Math.round(this.#sceneScale * 100)} %`),
@@ -375,8 +375,8 @@ export class RenderSystem implements RenderService {
       debug.action('Render', 'auto quality', () => settings.set('quality', 'auto')),
       debug.toggle('Render', 'ambient occlusion', flag('ambientOcclusion')),
       debug.toggle('Render', 'bloom', flag('bloom')),
-      debug.slider('Render', 'antialias (none, edges, TRAA)', {
-        min: 0, max: 2, step: 1, get: () => AA.indexOf((this.#effects.antialias ?? this.#quality.antialias) as (typeof AA)[number]),
+      debug.slider('Render', 'antialias (none, edges)', {
+        min: 0, max: 1, step: 1, get: () => AA.indexOf((this.#effects.antialias ?? this.#quality.antialias) as (typeof AA)[number]),
         set: (v) => {
           this.#effects.antialias = AA[v]!;
           this.#chainStale = true;

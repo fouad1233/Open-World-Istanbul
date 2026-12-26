@@ -29,7 +29,7 @@ export const PRESETS: PresetTable = {
   ultra: {
     level: 'ultra', renderScale: 1, maxPixels: 8.3e6, canvasPixels: 8.3e6, shadowMapSize: 3072, shadowDistance: 400, shadowCascades: 4,
     nearRadius: 650, midRadius: 3200, farRadius: 60000, density: 1, maxLights: 32,
-    ambientOcclusion: true, bloom: true, antialias: 'traa', reflections: 'ssr', maxVehicles: 100, maxPedestrians: 140,
+    ambientOcclusion: true, bloom: true, antialias: 'fxaa', reflections: 'ssr', maxVehicles: 100, maxPedestrians: 140,
   },
 };
 
@@ -92,7 +92,7 @@ export function guessLevel({ gpu, mobile, memory, cores }: Machine): { level: Qu
 /** Pixels of the scene per CSS pixel: sharp, but never more than the level can shade, and never so few that the picture is lost. */
 export function pixelRatio(level: QualityLevel, width: number, height: number, deviceRatio: number, scale: number, handheld = false): number {
   const p = preset(level, handheld), area = Math.max(1, width * height), native = Math.min(deviceRatio, 2);
-  const enlarged = !handheld && p.antialias !== 'traa' && deviceRatio >= DENSE_FROM, most = p.maxPixels * (enlarged ? DENSE : 1);
+  const enlarged = !handheld && deviceRatio >= DENSE_FROM, most = p.maxPixels * (enlarged ? DENSE : 1);
   const wanted = Math.min(native * p.renderScale, Math.sqrt(most / area)) * scale;
   return Math.max(wanted, Math.min(native, Math.sqrt(LEAST_PIXELS / area)));
 }

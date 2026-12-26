@@ -41,8 +41,8 @@ export class Lens {
   /** The view or the world has changed. */
   reset(): void {
     this.#count = 0;
-    // Two frames for temporal antialiasing to forget the old view.
-    this.#waiting = 3;
+    // The new view has to be drawn once before it is exposed.
+    this.#waiting = 1;
     this.canvas.hidden = true;
   }
 

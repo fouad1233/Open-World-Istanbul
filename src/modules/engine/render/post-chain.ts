@@ -1,7 +1,6 @@
 import { RenderPipeline, UnsignedByteType, type Node, type PassNode, type PerspectiveCamera, type Scene, type TextureNode, type UniformNode, type WebGPURenderer } from 'three/webgpu';
-import { float, Fn, interleavedGradientNoise, luminance, min, mix, mrt, output, pass, rtt, screenCoordinate, smoothstep, textureSize, uniform, uv, vec2, vec3, vec4, velocity } from 'three/tsl';
+import { float, Fn, interleavedGradientNoise, luminance, min, mix, pass, rtt, screenCoordinate, smoothstep, textureSize, uniform, uv, vec2, vec3, vec4 } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
-import { traa } from 'three/addons/tsl/display/TRAANode.js';
 import type { QualityPreset } from '@contracts';
 import { ambientOcclusion } from './ambient-occlusion.ts';
 import { edges } from './edges.ts';
@@ -29,7 +28,7 @@ const lights = (scene: TextureNode): Node<'vec4'> => Fn(() => {
 })() as unknown as Node<'vec4'>;
 
 /**
- * scene → occlusion → (temporal antialiasing) → glow, film and grade → smooth edges, sharp surfaces → enlarging, vignette → canvas.
+ * scene → occlusion → glow, film and grade → smooth edges, sharp surfaces → enlarging, vignette → canvas.
  * A scene in full size skips the enlarging: its edge filter paints the canvas itself.
  */
 export class PostChain {
@@ -48,11 +47,9 @@ export class PostChain {
     this.scenePass = pass(scene, camera, { samples: 0 });
     this.#owned.push(this.scenePass);
     this.#sized.push((s) => this.scenePass.setResolutionScale(s));
-    const temporal = effects.antialias === 'traa';
-    if (temporal) this.scenePass.setMRT(mrt({ output, velocity }));
 
     /** The scene as a texture, for effects that read it in several places. */
-    let source = this.scenePass.getTextureNode('output') as unknown as TextureNode;
+    const source = this.scenePass.getTextureNode('output') as unknown as TextureNode;
     let light = source as unknown as Node<'vec4'>;
     if (effects.ambientOcclusion) {
       const ao = ambientOcclusion(this.scenePass, camera, this.occlusion);
@@ -66,18 +63,8 @@ export class PostChain {
         return vec4(before.rgb.mul(mix(left, 1, sunlit.mul(0.6))), before.a);
       })() as unknown as Node<'vec4'>;
     }
-    if (temporal) {
-      const node = traa(light, this.scenePass.getTextureNode('depth') as TextureNode, this.scenePass.getTextureNode('velocity') as TextureNode, camera);
-      // three.js trusts the old picture at every silhouette, which leaves traces of moving objects there. Old and new depth decide
-      // everywhere instead; the closest of 3 × 3 texels makes that safe against the jitter. 0.00006 is 1.5 m at 50 m.
-      node.edgeDepthDiff = 2;
-      node.depthThreshold = 0.00006;
-      this.#owned.push(node);
-      light = node as unknown as Node<'vec4'>;
-      source = (node as unknown as { getTextureNode(): TextureNode }).getTextureNode();
-    }
     if (effects.bloom) {
-      const glow = bloom(lights(source as TextureNode), 1, 0.1, -1);
+      const glow = bloom(lights(source), 1, 0.1, -1);
       glow.smoothWidth.value = 0.01;
       // three.js blurs a half-size picture; here every blur is twice as wide, so the narrow ones take over from the wide ones.
       GLOW_RINGS.forEach((share, i) => glow.bloomTintColors[i]!.setScalar(share));
@@ -88,7 +75,7 @@ export class PostChain {
     }
 
     const picture = develop(light.rgb as Node<'vec3'>);
-    if (temporal || effects.antialias === 'none') {
+    if (effects.antialias === 'none') {
       this.#whole = this.#print(renderer, picture);
       return;
     }
