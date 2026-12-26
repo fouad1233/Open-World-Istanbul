@@ -72,7 +72,8 @@ export function nearMaterial(pool: TilePool, noise: Texture, table: Texture): Me
   const share = d.add(lift).div(mix(float(0.24), float(0.9), soft)).add(0.5).clamp(0, 1) as F;
 
   const natural = mix(a0.w, b0.w, share) as F, patches = mix(a1.w, b1.w, share) as F;
-  const flat = mix(a0.rgb, b0.rgb, share) as V3, ratio = mix(mix(da.ratio, db.ratio, share), wide(select(share.greaterThan(0.5), b2, a2) as V4, p.local, p.origin), 0.4) as V3;
+  // Laid stones betray a copy five times their size, grass and soil do not.
+  const flat = mix(a0.rgb, b0.rgb, share) as V3, ratio = mix(mix(da.ratio, db.ratio, share), wide(select(share.greaterThan(0.5), b2, a2) as V4, p.local, p.origin), mix(float(0.15), float(0.4), natural)) as V3;
   // Fine grain of soil and grass; pavements carry less of it.
   const grain = n.tuft.w.sub(0.5).mul(mix(float(0.12), float(0.34), natural)).add(1);
   const blur = smoothstep(0.5, 1.6, pixelSize(p.local)) as F;

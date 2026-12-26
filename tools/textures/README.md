@@ -1,7 +1,7 @@
 # tools/textures
 
 Builds the texture layers of the whole city from CC0 photographs and from code. The result is committed in
-[`public/textures`](../../public/textures/README.md) (512 px and 256 px WebP sheets), so players and most developers never run this.
+[`public/textures`](../../public/textures/README.md) (512 px WebP sheets, and 1024 px ones for `SHARP` layers), so players and most developers never run this.
 
 ```mermaid
 flowchart LR
@@ -10,7 +10,7 @@ flowchart LR
   F[fetch.py<br/>download, cache, open] --> L
   P[process.py<br/>make tintable, flatten, resize] --> L
   G[synth.py: masonry, lead, glazing<br/>ornament.py: tiles, mosaic, kilim, carpet<br/>leaves.py: leaf cards] --> L
-  B --> K[pack.py<br/>sheet layout] --> O[(public/textures/512 and 256)]
+  B --> K[pack.py<br/>sheet layout] --> O[(public/textures/512 and 1024)]
   B --> R[public/textures/README.md<br/>sources and licences]
 ```
 

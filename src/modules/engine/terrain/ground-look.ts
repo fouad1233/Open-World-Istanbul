@@ -34,6 +34,8 @@ const PATCHES: Partial<Record<GroundId, number>> = {
   grass: 0.7, park: 0.55, garden: 0.9, forest: 0.9, scrub: 1, cemetery: 0.8, farmland: 0.9, dirt: 0.8, track: 0.6, 'pitch-grass': 0.2, yard: 0.45, building: 0.6, sand: 0.3, rock: 0.5, rail: 0.4, industrial: 0.6, sea: 0.4, water: 0.4,
 };
 const GREEN: ReadonlySet<GroundId> = new Set<GroundId>(['grass', 'park', 'garden', 'forest', 'scrub', 'cemetery', 'farmland', 'pitch-grass']);
+/** What shows of a building plot around the walls is the yard, not the floor of the house. */
+const YARD = 'paving-interlock';
 /** What lies under water when the water module draws the surface. */
 const BED = srgb('#8d8468');
 
@@ -47,7 +49,7 @@ export const LOOKS: readonly GroundLook[] = GROUND.map((g): GroundLook => {
   const far = GREEN.has(g.id) ? muted(srgb(g.color)) : srgb(g.color), wet = g.surface === 'water';
   // Below trees the ground is leaf litter, not the green of the canopy.
   const near = wet ? BED : g.id === 'forest' ? mix(far, srgb(material(g.mat).tint), 0.55) : far;
-  return { near, far: wet ? BED : far, material: wet ? 'sand' : g.mat, natural: NATURAL[g.id] ?? 0, patches: PATCHES[g.id] ?? 0.25 };
+  return { near, far: wet ? BED : far, material: wet ? 'sand' : g.id === 'building' ? YARD : g.mat, natural: NATURAL[g.id] ?? 0, patches: PATCHES[g.id] ?? 0.25 };
 });
 
 /** Linear 0..1 to an sRGB byte. */
