@@ -1,7 +1,8 @@
 /** The whole game with real fingers on the glass of a phone; needs `--phone`. Numbers say what the thumbs achieved. */
 import { ALONG, RUNWAY } from './cars.mjs';
 
-const SQUARE = [41.03715, 28.98545], QUAY = [41.02215, 28.97665], VIEW = { x: 560, y: 60 };
+export const SQUARE = [41.03715, 28.98545];
+const QUAY = [41.02215, 28.97665], VIEW = { x: 560, y: 60 };
 
 const inside = () => window.__qa.player.vehicle === window.__qa.v;
 const me = () => {
@@ -16,33 +17,33 @@ const way = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const degrees = (a, b) => (Math.atan2(Math.sin(b.yaw - a.yaw), Math.cos(b.yaw - a.yaw)) * 180) / Math.PI;
 const n = (v, digits = 0) => v.toFixed(digits);
 
-async function go(g, place, heading) {
+export async function go(g, place, heading) {
   await g.go(place, heading);
   // The step `tutorial` presses a key, and with keys there are no buttons on the glass.
   await g.fingers.tap(VIEW.x, VIEW.y);
   await g.run(0.2);
 }
 /** Middle of a button on the glass, or null when it cannot be pressed: not there, or something else lies on top of it. */
-const find = (g, id) => g.eval((name) => {
+export const find = (g, id) => g.eval((name) => {
   const e = document.querySelector(name.startsWith('.') ? name : `.tc-front [data-id="${name}"]`), r = e?.getBoundingClientRect();
   if (!r?.width) return null;
   const x = r.left + r.width / 2, y = r.top + r.height / 2, top = document.elementFromPoint(x, y);
   return e === top || e.contains(top) ? { x, y, w: r.width, h: r.height } : null;
 }, id);
-async function press(g, id, finger) {
+export async function press(g, id, finger) {
   const at = await find(g, id);
   if (!at) throw new Error(`no button "${id}" under the thumb; there are ${await g.eval(() => [...document.querySelectorAll('.tc-front [data-id]')].filter((e) => e.getBoundingClientRect().width).map((e) => e.dataset.id).join(' ') || 'none')}`);
   await g.fingers.down(finger, at.x, at.y);
   return at;
 }
-async function tap(g, id, seconds = 0.1) {
+export async function tap(g, id, seconds = 0.1) {
   await press(g, id, 8);
   await g.run(seconds);
   await g.fingers.up(8);
   await g.run(0.1);
 }
 /** Fingers on these buttons while `work` runs. */
-async function hold(g, ids, work) {
+export async function hold(g, ids, work) {
   const fingers = [ids].flat().map((id, i) => [id, 20 + i]);
   for (const [id, finger] of fingers) await press(g, id, finger);
   try {
@@ -53,7 +54,7 @@ async function hold(g, ids, work) {
   }
 }
 /** Left thumb on the stick, pushed `x`, `y` pixels away from where it lands. */
-async function stick(g, x, y, work) {
+export async function stick(g, x, y, work) {
   await g.fingers.down(1, 100, 260);
   await g.fingers.move(1, 100 + x / 2, 260 + y / 2);
   await g.fingers.move(1, 100 + x, 260 + y);

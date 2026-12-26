@@ -74,10 +74,12 @@ async function touch(g, selector, words) {
 
 /** The window of the test browser only changes its size outside of the full screen. */
 async function glass(g, width, height) {
-  await g.eval(() => document.fullscreenElement && document.exitFullscreen()).catch(() => {});
+  // Whoever is thrown out of the full screen while playing finds the game paused.
+  const played = await g.eval(() => !!document.fullscreenElement && document.exitFullscreen().then(() => !window.owi.services.get('ui').menuOpen)).catch(() => false);
   await g.tab.waitForTimeout(250);
   await g.tab.setViewportSize({ width, height });
   await g.tab.waitForTimeout(350);
+  if (played) await g.eval(() => window.owi.services.tryGet('menus')?.close());
 }
 
 /** A key of an earlier step has switched the controls for fingers off; the first touch brings them back. */
