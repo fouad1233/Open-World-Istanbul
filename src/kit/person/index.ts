@@ -18,6 +18,7 @@ export const peopleUrl = (): string => new URL('people.bin.gz', folder()).href;
 
 /** The fine level of the player: `hero.ts`. */
 export const heroUrl = (): string => new URL('hero.bin.gz', folder()).href;
+export const heroSkinUrl = (): string => new URL('hero-skin.webp', folder()).href;
 export const heroPictureUrl = (part: string): string => new URL(`hero-${part}.webp`, folder()).href;
 
 /** Only the pictures, for those who build bodies in a worker (`mixer.ts`). `read`: how to get one layer, a job for example. */
@@ -49,6 +50,7 @@ export const forgetPerson = (shape: PersonShape): void => ready().forget(shape);
 
 export { personMaterial, type PersonMaterialOptions } from './material.ts';
 export { creases, heroPictures, type HeroLook } from './hero-look.ts';
+export { heroSkinTextures, type HeroSkinTextures } from './hero-skin.ts';
 export { palettes, paletteOf } from './palette.ts';
 export { createPerson, type PersonMesh } from './person-mesh.ts';
 export { SLOTS, SLOT_COUNT, OWN_COLOR, type Slot } from './slots.ts';

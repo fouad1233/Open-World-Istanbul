@@ -36,6 +36,13 @@ def _strands(q: np.ndarray, angle: np.ndarray, pitch: float, seed: int) -> np.nd
     return 0.5 + 0.5 * np.clip(noise(p, pitch, seed) * 1.6, -1, 1)
 
 
+def beard_zone(side: np.ndarray, y: np.ndarray, z: np.ndarray) -> np.ndarray:
+    """Where a beard grows, 0..1: cheeks, chin, jaw, upper lip, throat. Metres from the middle of the eyes."""
+    cheek = np.interp(side, [0, 0.012, 0.03, 0.046, 0.058, 0.07], [-0.044, -0.044, -0.05, -0.043, -0.02, 0.005]) - y
+    back = np.interp(y, [-0.16, -0.09, -0.05, 0], [0.075, 0.066, 0.074, 0.08]) - z
+    return smoothstep(-0.002, 0.012, cheek) * smoothstep(-0.002, 0.012, back) * smoothstep(-0.175, -0.125, y)
+
+
 def layers(part: Part, s: Piece, eyes: Piece) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Three RGBA pictures: young relief + brow, old relief + brow, masks (beard shadow, lips, redness, scalp)."""
     h = skull('male')
@@ -77,9 +84,7 @@ def layers(part: Part, s: Piece, eyes: Piece) -> tuple[np.ndarray, np.ndarray, n
     upper_lid = lid * smoothstep(-0.002, 0.003, y)
 
     # Beard shadow with soft borders, seen on cheeks, chin, jaw, upper lip and throat.
-    cheek = np.interp(side, [0, 0.012, 0.03, 0.046, 0.058, 0.07], [-0.044, -0.044, -0.05, -0.043, -0.02, 0.005]) - y
-    back = np.interp(y, [-0.16, -0.09, -0.05, 0], [0.075, 0.066, 0.074, 0.08]) - z
-    beard = smoothstep(-0.002, 0.012, cheek) * smoothstep(-0.002, 0.012, back) * smoothstep(-0.175, -0.125, y) * (1 - lips)
+    beard = beard_zone(side, y, z) * (1 - lips)
     beard *= 0.82 + 0.18 * np.clip(noise(tx.x, 0.0016, 8) * 1.8, -1, 1)
     beard *= 1 - 0.5 * _bump(np.hypot(side - 0.012, y + 0.082), 0.007)
 

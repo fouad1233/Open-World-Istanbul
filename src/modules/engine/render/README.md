@@ -40,8 +40,8 @@ flowchart TB
 | `enlarge.ts` | the enlarging of FSR in the last pass, straight onto the canvas; calm places cost four reads. Left out when the scene has at least 96 % of the canvas |
 | `occluders.ts` | order of drawing: a depth-only twin of the house walls first, then people, the city, paving, terrain, sky. Not on Apple cards, which find hidden surfaces themselves |
 | `ambient-occlusion.ts` | GTAO from depth only, blur along surfaces, upscale without halos, fades out by 1.8 km |
-| `look.ts` | AgX, shadow lift, print contrast, vignette |
-| `exposure-meter.ts` | 1 by day, 2.6 at night, corrected by half of what the meter reads |
+| `look.ts` | film curve with real blacks and soft highlights (no logarithm, no power), white balance by day and by lamplight, vignette |
+| `exposure-meter.ts` | 1 by day, 2.4 at night, corrected by half of what the meter reads |
 | `default-light.ts` | midday light when there is no `environment` |
 | `bench.ts` | test street, only with `?bench` |
 

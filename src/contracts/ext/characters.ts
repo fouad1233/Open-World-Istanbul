@@ -64,6 +64,8 @@ declare module '../jobs.ts' {
     'characters/hero': { in: { look: CharacterLook; people: string; fine: string }; out: HeroBody };
     /** Addresses of top, bottom and small things; the texels of both layers. */
     'characters/hero-picture': { in: { urls: (string | null)[]; size: number }; out: Uint8Array };
+    /** Head and hands of the player as texels: see `readHeroSkin` in `@kit/person`. */
+    'characters/hero-skin': { in: { url: string; scale: number }; out: Uint8Array };
     /** A picture of faces or cloth as texels. */
     'characters/layer': { in: { url: string }; out: Uint8Array };
     /** `near` = the full model, `far` = the same thing for the right and the left hand of a crowd. */

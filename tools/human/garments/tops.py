@@ -307,8 +307,7 @@ def sweater(sex: str) -> Piece:
 
 def hood(d: Dummy, s: Piece) -> Piece:
     """A hood that lies folded on the back: a soft roll around the neck that grows into a pouch behind the nape."""
-    a = np.linspace(-2.9, 2.9, 53)
-    a = np.append(a, np.pi)
+    a = np.linspace(-np.pi, np.pi, 73)[1:]
     around = np.linspace(0, 2 * np.pi, 15)[:-1]
     back = smoothstep(0.7, 2.9, np.abs(a))[:, None]
     axis = d.j[B['neck']] + np.array([0, 0, -0.014])
@@ -318,15 +317,19 @@ def hood(d: Dummy, s: Piece) -> Piece:
     path = axis + r * (0.082 + 0.012 * back) + up * (-0.036 + 0.006 * np.cos(2 * a)[:, None] - 0.05 * back)
     path = s.rest_on(path, thick[:, 0] * 0.7)
     n = path - s.rest_on(path, 0.0)
+    # Even turns: where the shirt has a fold the roll would cross itself.
+    for _ in range(12):
+        n = 0.5 * n + 0.25 * (np.roll(n, 1, 0) + np.roll(n, -1, 0))
     n /= np.linalg.norm(n, axis=1, keepdims=True)
     along = np.roll(path, -1, 0) - np.roll(path, 1, 0)
     along /= np.linalg.norm(along, axis=1, keepdims=True)
     high = np.cross(along, n)
-    high *= np.sign(high[:, 1:2])
+    # One sign for the whole ring; at the nape `high` lies nearly flat and would flip from row to row.
+    high *= np.sign(high[:, 1].sum())
     c, q = np.cos(around)[None, :, None], np.sin(around)[None, :, None]
     # The free edge of the hood falls outwards, the pouch hangs in a soft point.
     x = path[:, None] + n[:, None] * thick[:, None] * (c + 0.35 * back[:, None] * q) + high[:, None] * tall[:, None] * (q - 0.55 * back[:, None] * (0.5 - 0.5 * q))
-    x = x + n[:, None] * (0.004 * back[:, None] * np.sin(a[:, None, None] * 7 + around[None, :, None] * 2))
+    x = x + n[:, None] * (0.004 * back[:, None] * np.cos(a[:, None, None] * 6) * np.sin(around[None, :, None] * 2))
     rows, cols = x.shape[:2]
     x = x.reshape(-1, 3)
     t = np.concatenate([mesh.grid(rows, cols, True), mesh.grid(2, cols, True) + 0])

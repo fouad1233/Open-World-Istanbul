@@ -2,11 +2,12 @@ import { BoxGeometry, Group, Mesh, MeshStandardNodeMaterial, Object3D, Scene } f
 import { describe, expect, it } from 'vitest';
 import { exposureFor, meanBrightness } from './exposure-meter.ts';
 import { Occluders, turnOf } from './occluders.ts';
+import { filmOf } from './look.ts';
 import { updateMatrices } from './matrices.ts';
 
 describe('exposure', () => {
   it('is about 1 by day, brighter at night, and stays inside its limits', () => {
-    expect(exposureFor(0.22, 0)).toBeCloseTo(1);
+    expect(exposureFor(0.19, 0)).toBeCloseTo(1);
     expect(exposureFor(0.02, 1)).toBeGreaterThan(2);
     // Tunnel by day, snow field by day, a dark forest at night.
     expect(exposureFor(0.001, 0)).toBeCloseTo(2.2);
@@ -18,6 +19,16 @@ describe('exposure', () => {
   it('reads the logarithmic picture back', () => {
     const grey = Math.round(((Math.log2(0.18) + 14) / 20) * 255);
     expect(meanBrightness(new Uint8Array(32 * 18 * 4).fill(grey))).toBeCloseTo(0.18, 1);
+  });
+});
+
+describe('film', () => {
+  it('has real blacks, a middle and a soft shoulder', () => {
+    expect(filmOf(0)).toBe(0);
+    expect(filmOf(0.02)).toBeLessThan(0.14);
+    expect(filmOf(0.18)).toBeCloseTo(0.52, 1);
+    expect(filmOf(1.2)).toBeLessThan(0.93);
+    for (let x = 0.001; x < 4; x *= 1.2) expect(filmOf(x * 1.2)).toBeGreaterThan(filmOf(x));
   });
 });
 

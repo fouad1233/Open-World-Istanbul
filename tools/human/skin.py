@@ -66,6 +66,7 @@ def head() -> Piece:
     p.v['uv'] = uv
     p = p.clip(field[ids])
     uv = p.v['uv']
+    p.v['source uv'] = uv
     p.v['uv'] = (uv - uv.min(0)) / (uv.max(0) - uv.min(0)).max() * 0.98 + 0.01
     c = p.centers() - eye
     p.f['zone'][(h.scalp_field(p.centers()) > 0.022) & (np.abs(c[:, 0]) < 0.2)] = 1
@@ -155,6 +156,23 @@ def hands() -> Piece:
     v, _, _ = _body()
     red = 0.25 + 0.6 * smoothstep(2.62, 2.95, k)
     return _limb(np.minimum((k - 1.9) * 0.27, on - 0.5), red)
+
+
+def fine_hands() -> Piece:
+    """The hands of the player: with the unwrapping of the source (`source uv`), and `arm` = the way along the arm."""
+    k, on = _arm()
+    v, _, _ = _body()
+    t, ids, uv = _unfolded(mh.base().groups['body'], mh.base().groups_uv['body'])
+    field = np.minimum((k - 1.9) * 0.27, on - 0.5)
+    t, _, ids, uv = mesh.compact(t[(field[ids][t] > -0.02).any(1)], ids, uv)
+    shape = shapes.all_shapes()[0]
+    p = Piece.make(t, shape[REF][ids], shapes.weights()[ids], slot='skin')
+    p.v['all'] = shape[:, ids].transpose(1, 0, 2).reshape(len(ids), -1)
+    p.v['uv'] = p.v['source uv'] = uv
+    p.v['arm'] = k[ids]
+    p.v['blush'] = 0.3 * smoothstep(2.62, 2.95, k)[ids]
+    p.v['shade'] = 0.45 + 0.55 * visibility(v[ids], mesh.normals(v, mesh.triangles(mh.base().groups['body']))[ids], [(v, mesh.triangles(mh.base().groups['body']))], 72, 900, 0.003)
+    return p.clip(field[ids])
 
 
 def legs() -> Piece:

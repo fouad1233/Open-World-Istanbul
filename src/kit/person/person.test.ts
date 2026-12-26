@@ -1,3 +1,4 @@
+import { HERO_FACE } from './hero-face.ts';
 import { readFileSync } from 'node:fs';
 import { joinTiles } from './layer-file.ts';
 import { gunzipSync } from 'node:zlib';
@@ -161,14 +162,21 @@ describe('pictures', () => {
 });
 
 describe('the player', () => {
+  it('has a face on axes that exist, within their reach', () => {
+    for (const [axis, value] of Object.entries(HERO_FACE)) {
+      expect(asset.morphs, axis).toContain(axis);
+      expect(Math.abs(value), axis).toBeLessThanOrEqual(1);
+    }
+  });
+
   const file = (name: string): Uint8Array => new Uint8Array(gunzipSync(readFileSync(new URL(`../../../public/characters/${name}`, import.meta.url))));
 
-  it('wears 20,000 to 32,000 triangles in everything the wardrobe has, at the size of the ordinary body', () => {
+  it('wears 20,000 to 38,000 triangles in everything the wardrobe has, at the size of the ordinary body', () => {
     const hero = new HeroMixer(asset, parsePeople(file('hero.bin.gz'))), plain = new BodyMixer(asset);
     for (const look of SETS.player!()) {
       const fine = hero.mix(look), coarse = plain.mix(look, 0);
       expect(fine.index.length / 3).toBeGreaterThan(20000);
-      expect(fine.index.length / 3).toBeLessThan(32000);
+      expect(fine.index.length / 3).toBeLessThan(38000);
       expect(Math.max(...fine.index)).toBeLessThan(fine.position.length / 3);
       // Both files must come from the same bodies, or the skeleton of one does not fit the other.
       expect(Math.abs(fine.height - coarse.height)).toBeLessThan(0.004);

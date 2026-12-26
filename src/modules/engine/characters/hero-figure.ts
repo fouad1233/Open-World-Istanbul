@@ -4,7 +4,7 @@ import type { CharacterLook, JobService, Logger } from '@contracts';
 import '@contracts/ext/characters.ts';
 import { heroPictures } from '@kit/person/hero-look.ts';
 import { scalpOf } from '@kit/person/hero.ts';
-import { heroPictureUrl, heroUrl, peopleUrl } from '@kit/person/index.ts';
+import { heroPictureUrl, heroSkinTextures, heroSkinUrl, heroUrl, peopleUrl, type HeroSkinTextures } from '@kit/person/index.ts';
 import type { BodyClass } from './body-class.ts';
 import { ROW } from './format.ts';
 import { heroMaterial, HeroUniforms } from './hero-material.ts';
@@ -25,6 +25,7 @@ export class HeroFigure {
   readonly #u = new HeroUniforms();
   #mesh: Mesh | null = null;
   #pictures: DataArrayTexture | null = null;
+  #skin: HeroSkinTextures | null = null;
   #names = '';
   /** Who wears the body, and the look it was made for. */
   #owner: Person | null = null;
@@ -95,6 +96,7 @@ export class HeroFigure {
     try {
       const body = await this.#jobs.run('characters/hero', { look: structuredClone(look), people: peopleUrl(), fine: heroUrl() }, { priority: 30 }), names = body.pictures.join();
       const texels = names === this.#names ? null : await this.#jobs.run('characters/hero-picture', { urls: [...body.pictures, 'small'].map((n) => n && heroPictureUrl(n)), size: this.#size }, { priority: 30 });
+      const scale = this.#size < 1024 ? 0.5 : 1, skin = this.#skin ? null : await this.#jobs.run('characters/hero-skin', { url: heroSkinUrl(), scale }, { priority: 30 });
       await this.#jobs.main(() => {
         // Somebody who changes clothes quickly is ahead of us.
         if (this.#closed || this.#wish !== look) return;
@@ -111,7 +113,8 @@ export class HeroFigure {
           this.#pictures = heroPictures(texels, this.#size);
           this.#names = names;
         }
-        const old = this.#mesh, material = texels || !old ? heroMaterial(this.#tables, this.#u, this.#pictures!) : old.material;
+        if (skin) this.#skin ??= heroSkinTextures(skin, scale);
+        const old = this.#mesh, material = texels || !old ? heroMaterial(this.#tables, this.#u, this.#pictures!, this.#skin!) : old.material;
         this.#drop(material !== old?.material);
         this.#mesh = new Mesh(g, material);
         this.#mesh.name = 'hero';
@@ -139,5 +142,7 @@ export class HeroFigure {
     this.#closed = true;
     this.#drop(true);
     this.#pictures?.dispose();
+    this.#skin?.detail.dispose();
+    this.#skin?.soft.dispose();
   }
 }
