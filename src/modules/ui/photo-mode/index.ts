@@ -41,7 +41,8 @@ export default {
           return;
         }
         if ((wanted || (input?.pressed('photo') && input.context !== 'free')) && !ui.menuOpen && !ctx.time.paused && services.tryGet('player')?.mode !== 'dead') s.studio = new Studio(ctx, eye(), album, best, () => s.close());
-        wanted &&= ui.menuOpen;
+        // The studio opens a menu of its own: without the first half the camera would come back after every goodbye.
+        wanted &&= !s.studio && ui.menuOpen;
       },
     };
     services.provide('photos', service);

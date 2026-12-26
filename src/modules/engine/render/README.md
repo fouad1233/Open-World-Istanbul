@@ -23,10 +23,10 @@ flowchart TB
 | File | Job |
 | --- | --- |
 | `gpu.ts` | asks for the limits a city needs, reversed depth buffer, falls back to WebGL2 |
-| `quality.ts` | the four presets, first guess from card, memory and screen, pixel budget per level |
+| `quality.ts` | the four presets, first guess from card, memory and screen, pixel budget per level; phones by the name of their chip, because Chrome keeps WebGPU from some of the strongest (Samsung Xclipse) |
 | `calibration.ts` | first start with a graphics card: measures behind the loading screen and picks the preset, so that it need not change in play |
 | `post-chain.ts`, size of the picture | the scene has as many pixels as the preset and the governor allow (never under 0.65 million), the canvas has more (`canvasPixels`), and FSR 1 enlarges the one to the other; a canvas that is too small would be smeared by the browser, which is what a Retina screen shows as fog. Off with temporal antialiasing and without a graphics card; `?fsr` shows it there too |
-| `bookkeeping.ts` | repairs of three.js 0.188: the record of a thing ends with its geometry (otherwise about 40 MB stay behind per quarter), shared buffers are not destroyed under everybody's feet, shaders stay for whoever comes back |
+| `bookkeeping.ts` | repairs of three.js 0.188: the record of a thing ends with its geometry (otherwise about 40 MB stay behind per quarter), shared buffers are not destroyed under everybody's feet, shaders stay for whoever comes back; with WebGL2 the exposure meter is read between two frames, otherwise the page waits for a whole frame each time |
 | `shader-gate.ts` | builds new shaders in the background and leaves out of the picture what has none yet; without it a hundred new shaders freeze the browser for seconds |
 | `governor.ts` | render scale first, then preset; every failed attempt doubles the wait, so it does not swing |
 | `post-chain.ts` | builds the effects of a preset; a new quality builds a new chain |

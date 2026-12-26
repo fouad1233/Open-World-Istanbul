@@ -62,3 +62,30 @@ function keep<T extends Counted>(shared: T): T {
   }
   return shared;
 }
+
+/** Milliseconds between two looks at whether the graphics card is done. */
+const LOOK_AGAIN = 4;
+
+/**
+ * WebGL2, which is what phones with Samsung's own graphics chip get: a picture is handed over only when the graphics process has worked through
+ * everything it was told so far, and the page stands still until then. three.js asks right after it has ordered a whole new frame, the worst
+ * moment of all. Between two frames there is nothing left to wait for.
+ */
+export function readBetweenFrames(renderer: WebGPURenderer): void {
+  const { gl, utils } = renderer.backend as unknown as { gl?: WebGL2RenderingContext; utils?: { _clientWaitAsync?(): Promise<void> } };
+  if (!gl || !utils?._clientWaitAsync) return;
+  utils._clientWaitAsync = () => {
+    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    return new Promise((done, fail) => {
+      const look = (): void => {
+        const state = sync ? gl.clientWaitSync(sync, 0, 0) : gl.WAIT_FAILED;
+        if (state === gl.TIMEOUT_EXPIRED) return void setTimeout(look, LOOK_AGAIN);
+        gl.deleteSync(sync);
+        if (state === gl.WAIT_FAILED) fail(new Error('The graphics card is lost'));
+        else done();
+      };
+      setTimeout(look, LOOK_AGAIN);
+    });
+  };
+}

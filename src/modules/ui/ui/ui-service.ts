@@ -1,11 +1,13 @@
 import type { GameContext, InputService, LocalText, UiLayer, UiService, Unsubscribe } from '@contracts';
 import type { UiDock } from '@contracts/ext/ui.ts';
 import { FocusNav } from './focus-nav.ts';
+import { Glass } from './glass.ts';
 import { MenuStack } from './menu-stack.ts';
 import { formatMoney, parseText, pickText, type Language } from './text.ts';
 
 const LAYERS: readonly UiLayer[] = ['world', 'hud', 'prompt', 'menu', 'modal', 'loading', 'debug'];
-const DOCKS: readonly UiDock[] = ['top-left', 'top', 'top-right', 'bottom-left', 'bottom', 'bottom-right'];
+/** Docks that stand in one column on a phone; elsewhere the column box has no layout of its own. */
+const COLUMNS: ReadonlyArray<readonly UiDock[]> = [['bottom-left'], ['top-left', 'top'], ['top-right', 'bottom-right'], ['bottom']];
 
 /** Layers, corners, texts and menus over the canvas. State the CSS needs sits as `data-*` on the root element. */
 export class Ui implements UiService {
@@ -13,6 +15,9 @@ export class Ui implements UiService {
   readonly #ctx: GameContext;
   readonly #layers = new Map<UiLayer, HTMLElement>();
   readonly #docks = new Map<UiDock, HTMLElement>();
+  readonly #glass: Glass;
+  /** Frames until the pause button that nobody holds is let go. */
+  #pressing = 0;
   readonly #texts = new WeakMap<Element, LocalText>();
   readonly #stack: MenuStack;
   readonly #nav: FocusNav;
@@ -35,12 +40,17 @@ export class Ui implements UiService {
     }
     const docks = document.createElement('div');
     docks.className = 'ui-docks';
-    for (const id of DOCKS) {
-      const dock = document.createElement('div');
-      dock.className = 'ui-dock';
-      dock.dataset.dock = id;
-      this.#docks.set(id, dock);
-      docks.append(dock);
+    for (const ids of COLUMNS) {
+      const column = document.createElement('div');
+      column.className = 'ui-column';
+      for (const id of ids) {
+        const dock = document.createElement('div');
+        dock.className = 'ui-dock';
+        dock.dataset.dock = id;
+        this.#docks.set(id, dock);
+        column.append(dock);
+      }
+      docks.append(column);
     }
     this.#layers.get('hud')!.append(docks);
     document.body.append(this.root);
@@ -56,6 +66,8 @@ export class Ui implements UiService {
     this.#device = matchMedia('(pointer: coarse)').matches ? 'touch' : 'keyboard';
     this.#showDevice();
     this.#applySettings();
+    this.#glass = new Glass(ctx, this, () => this.#back());
+    this.#off.push(() => this.#glass.dispose());
     this.#off.push(ctx.events.on('settings:changed', ({ key }) => {
       if (key === 'language' || key === 'uiScale') this.#applySettings();
     }));
@@ -123,7 +135,15 @@ export class Ui implements UiService {
       this.#showDevice();
       this.#rewrite();
     }
+    if (this.#pressing && --this.#pressing === 0) this.#input?.inject('touch-back', null);
     if (this.menuOpen) this.#nav.update(dt);
+  }
+
+  /** What Escape does: closes what is open, otherwise pauses. */
+  #back(): void {
+    if (this.menuOpen) return this.#nav.back();
+    this.#input?.inject('touch-back', { actions: { pause: true } });
+    this.#pressing = 2;
   }
 
   dispose(): void {
@@ -135,6 +155,7 @@ export class Ui implements UiService {
   #menusChanged(): void {
     const { time } = this.#ctx, stack = this.#stack;
     this.root.toggleAttribute('data-menu-pause', stack.pausing);
+    void this.#glass.awake(!stack.pausing);
     if (stack.size && !this.#menu) {
       this.#menu = { release: this.#input?.push('menu'), hadPointerLock: document.pointerLockElement !== null };
       this.#input?.releasePointerLock();

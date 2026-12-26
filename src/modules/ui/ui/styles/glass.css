@@ -1,0 +1,45 @@
+/* Phones: what a finger needs, and a place of its own for everything that speaks. */
+.ui-column { display: contents; }
+
+#ui[data-device='touch'] .ui-hit :is(button, [role='button'], input[type='search'], input[type='text'], summary, select):not([class^='tc-']) { min-width: 44px; min-height: 44px; }
+#ui[data-device='touch'] :is(small, code):not(.ui-wordmark small) { font-size: 13px; }
+#ui[data-device='touch'] .ui-hit input[type='range'] { height: 44px; }
+#ui[data-device='touch'] button { touch-action: manipulation; }
+
+.ui-fill { appearance: none; font: inherit; position: absolute; display: grid; place-content: center; width: 44px; height: 44px; padding: 0; color: var(--ui-text); background: rgb(12 18 25 / .5); border: 0; border-radius: .8em; top: calc(max(.9em, env(safe-area-inset-top)) + 120px); left: calc(max(.9em, env(safe-area-inset-left)) + 13.6em); }
+.ui-fill svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.ui-fill:active { color: var(--ui-ink); background: var(--ui-text); }
+
+.ui-upright { position: absolute; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 1em; padding: 2em max(1.6em, env(safe-area-inset-right)) 2em max(1.6em, env(safe-area-inset-left)); text-align: center; background: linear-gradient(#0d1b2a, #27435b 60%, #a8704f); }
+.ui-upright svg { width: 9em; height: 9em; fill: rgb(247 241 230 / .1); stroke: var(--ui-text); stroke-width: 3; stroke-linecap: round; animation: ui-turn 2.6s infinite var(--ui-ease); }
+.ui-upright h2 { font-size: 1.9em; }
+.ui-upright p { max-width: 20em; font-size: 1.1em; text-wrap: balance; }
+@keyframes ui-turn { 0%, 25% { rotate: 0deg; } 55%, 100% { rotate: -90deg; } }
+
+/*
+ * A phone on its side. Left: radar, below it the thumb of the stick. Then the column of the touch module. Middle: tasks and
+ * messages above, subtitles and the prompt below. Right: money and speed above, the thumb of the buttons below.
+ */
+@media (max-height: 480px) and (min-aspect-ratio: 4 / 3) {
+  #ui[data-device='touch'] .ui-docks {
+    display: grid;
+    grid-template: none / 13em 112px minmax(0, 1fr) minmax(0, 11.5em);
+    align-items: start;
+    gap: 0 .6em;
+  }
+  /* The instruments of boats and aircraft are wider than the speed of a car. */
+  #ui[data-device='touch']:has(:is(.helm, .cockpit):not([hidden])) .ui-docks { grid-template-columns: 13em 112px minmax(0, 1fr) 15.5em; }
+  /* Stars of the police push them down to the buttons, unless they shrink to the two numbers and the dial. */
+  #ui[data-device='touch'] .ui-dock:has(.hud-fold:not(.hud-off) .hud-stars) :is(.helm-tape, .helm-foot, .cockpit-tape, .cockpit-foot) { display: none; }
+  #ui[data-device='touch'] .ui-column { display: flex; flex-direction: column; gap: .4em; min-width: 0; }
+  #ui[data-device='touch'] .ui-column:nth-child(1) { grid-column: 1; grid-row: 1; }
+  #ui[data-device='touch'] .ui-column:nth-child(2) { grid-column: 3; grid-row: 1; }
+  #ui[data-device='touch'] .ui-column:nth-child(3) { grid-column: 4; grid-row: 1; }
+  #ui[data-device='touch'] .ui-column .ui-dock { align-self: stretch; gap: .4em; }
+  #ui[data-device='touch'] .ui-column > *, #ui[data-device='touch'] .ui-dock > * { flex-shrink: 0; }
+  /* Between the thumbs: a stick of 2.3 units on one side, up to 4.2 units of buttons on the other. */
+  #ui[data-device='touch'] .ui-dock[data-dock='bottom'] {
+    position: absolute; left: 50%; bottom: max(.7em, env(safe-area-inset-bottom)); translate: -50% 0;
+    width: max-content; max-width: calc(100% - 440px);
+  }
+}

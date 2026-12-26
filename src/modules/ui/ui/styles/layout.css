@@ -79,6 +79,6 @@
       '. .' 1fr
       'bottom bottom' auto / minmax(0, 1fr) minmax(0, 1fr);
     /* Above stick and buttons. */
-    padding-bottom: 27vh;
+    padding-bottom: 27dvh;
   }
 }

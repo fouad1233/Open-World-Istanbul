@@ -1,7 +1,7 @@
 import type { GameContext, LocalText, UiService, Unsubscribe } from '@contracts';
 import '@contracts/ext/menus.ts';
 import type { MenuPage } from '@contracts/ext/menus.ts';
-import { el, icon, say } from './dom.ts';
+import { byTouch, el, icon, say } from './dom.ts';
 
 export interface MenuEntry {
   id: string;
@@ -10,6 +10,8 @@ export interface MenuEntry {
   order: number;
   /** Quiet second line. */
   note?: LocalText;
+  /** The game goes on from here: phones go to full screen with this tap. */
+  plays?: boolean;
   /** Opens a page on the stage... */
   page?: MenuPage;
   /** ...or does something. The button is passed so that it can show what happened. */
@@ -57,6 +59,7 @@ export class MenuScreen {
     const words = el('span', 'menu-item-words', say(this.#ui, 'span', 'menu-item-title', entry.title));
     if (entry.note) words.append(say(this.#ui, 'span', 'menu-item-note', entry.note));
     const button = el('button', 'menu-item', icon(entry.icon), words);
+    if (entry.plays) button.dataset.fullscreen = '';
     button.addEventListener('click', () => {
       if (entry.page) this.show(entry.id, true);
       else entry.run?.(button);
@@ -85,7 +88,8 @@ export class MenuScreen {
     }
     if (enter) {
       this.root.dataset.entered = '';
-      this.#body.querySelector<HTMLElement>('[aria-current="true"], button:not(:disabled), input, [tabindex="0"]')?.focus({ preventScroll: true });
+      // On a phone the focus of a search field would open the keyboard over half of the screen.
+      if (!byTouch()) this.#body.querySelector<HTMLElement>('[aria-current="true"], button:not(:disabled), input, [tabindex="0"]')?.focus({ preventScroll: true });
     }
   }
 

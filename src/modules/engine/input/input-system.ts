@@ -1,8 +1,9 @@
 import type { ActionId, AxisId, GameContext, InputContext, InputService, Unsubscribe } from '@contracts';
+import '@contracts/ext/touch.ts';
 import { clamp } from '@core';
 import { BindingTable, parseKey, type BindingId } from './bindings.ts';
 import { readGamepad } from './gamepad.ts';
-import { KeyNames, TAP } from './labels.ts';
+import { glassName, KeyNames } from './labels.ts';
 
 type Injected = NonNullable<Parameters<InputService['inject']>[1]>;
 
@@ -48,6 +49,8 @@ export class InputSystem implements InputService {
   #context: InputContext = 'foot';
   #mouseX = 0;
   #mouseY = 0;
+  #turnX = 0;
+  #turnY = 0;
   /** -1 = the player wants the flight stick the other way round. */
   #flight = 1;
   #mouseRateX = 0;
@@ -169,7 +172,7 @@ export class InputSystem implements InputService {
   /* ---------------------------------------------------------------- names */
 
   label(id: ActionId): string {
-    if (this.device === 'touch') return TAP[this.#ctx.settings.get('language')];
+    if (this.device === 'touch') return glassName(id, this.#context)[this.#ctx.settings.get('language')];
     const pad = this.device === 'gamepad', here = this.#table.active(this.#context).get(id) ?? [], all = this.#table.keys(id);
     const fits = (k: string): boolean => parseKey(k).key.startsWith('Pad') === pad;
     const key = here.find(fits) ?? all.find(fits) ?? here[0] ?? all[0];
@@ -218,10 +221,15 @@ export class InputSystem implements InputService {
     this.#mouseY += dy;
   }
 
+  turn(x: number, y: number): void {
+    this.#turnX += x;
+    this.#turnY += y;
+  }
+
   /** The window lost the focus: key-up events will never come. */
   releaseAll(): void {
     for (const [name, key] of this.#keys) if (name[0] !== '@') key.held = false;
-    this.#mouseX = this.#mouseY = 0;
+    this.#mouseX = this.#mouseY = this.#turnX = this.#turnY = 0;
   }
 
   letter(letter: string): void {
@@ -268,8 +276,8 @@ export class InputSystem implements InputService {
 
     const { settings } = this.#ctx, sensitivity = settings.get('mouseSensitivity') * MOUSE, invert = settings.get('invertY') ? -1 : 1;
     this.#flight = settings.get('invertFlight') ? -1 : 1;
-    const mx = this.#mouseX * sensitivity, my = -this.#mouseY * sensitivity;
-    this.#mouseX = this.#mouseY = 0;
+    const mx = this.#mouseX * sensitivity + this.#turnX, my = -this.#mouseY * sensitivity + this.#turnY;
+    this.#mouseX = this.#mouseY = this.#turnX = this.#turnY = 0;
     this.#mouseRateX = this.#mouseRateY = 0;
     // Fine near the middle, fast at the rim.
     const sx = this.axis('look-x'), sy = this.axis('look-y'), curve = Math.hypot(sx, sy) ** 0.8;

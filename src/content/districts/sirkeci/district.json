@@ -610,15 +610,6 @@
    "chance": 0.6
   },
   {
-   "vehicle": "car-ferry",
-   "at": [
-    41.017252,
-    28.976958
-   ],
-   "headingDeg": 25,
-   "chance": 0.9
-  },
-  {
    "vehicle": "atmaca-sedan",
    "at": [
     41.016713,

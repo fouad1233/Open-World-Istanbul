@@ -14,6 +14,7 @@ export const ICONS = {
   gas: '<path d="M8.500 3.500h7l1.500 14H7zM6 20.500h12M10 7.500h4M9.700 11h4.600M9.400 14.500h5.200"/>',
   brake: '<path d="M5 6.500h14l-1 8H6zM12 14.500v6M8.500 9.200h7M8.300 11.800h7.400"/>',
   handbrake: '<circle cx="12" cy="12" r="6"/><path d="M12 8.800v3.800M12 14.900v.1M4.300 6.500a9.800 9.800 0 0 0 0 11M19.700 6.500a9.800 9.800 0 0 1 0 11"/>',
+  anchor: '<circle cx="12" cy="5" r="2.200"/><path d="M12 7.200V20.500M8 10.500h8M4.500 13.500c.500 4 3.500 7 7.500 7s7-3 7.500-7"/>',
   horn: '<path d="M4 10v4h3.500l6 4.500V5.500l-6 4.500zM16.500 9.500a3.600 3.600 0 0 1 0 5M18.800 7a7 7 0 0 1 0 10"/>',
   siren: '<path d="M7 17v-4a5 5 0 0 1 10 0v4M5 17h14v3H5zM12 2.500v2.500M4.500 6l1.700 1.700M19.500 6l-1.700 1.700"/>',
   up: '<path d="M12 20V5M5.500 11.500 12 5l6.500 6.500"/>',
@@ -27,7 +28,6 @@ export const ICONS = {
   pause: '<path d="M8.500 5v14M15.500 5v14"/>',
   phone: '<rect x="7" y="2.500" width="10" height="19" rx="2.200"/><path d="M10.800 18.500h2.400"/>',
   bag: '<path d="M6 9.500a6 6 0 0 1 12 0V20.500H6zM9.500 6V4.500a2.500 2.500 0 0 1 5 0V6M9 13.500h6v3.500H9z"/>',
-  photo: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.200"/>',
 } as const;
 
 export function icon(name: keyof typeof ICONS): SVGSVGElement {

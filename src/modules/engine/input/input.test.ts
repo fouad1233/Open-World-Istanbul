@@ -207,7 +207,9 @@ describe('labels', () => {
     frame([pad({ 2: 1 })]);
     expect(input.label('jump')).toBe('A');
     input.device = 'touch';
-    expect(input.label('jump')).toBe('Tap');
+    expect([input.label('jump'), input.label('interact'), input.label('enter-exit')]).toEqual(['Jump', 'Tap', 'Get in']);
+    input.push('car');
+    expect(input.label('enter-exit')).toBe('Get out');
   });
 
   it('show the letter of the real keyboard', () => {

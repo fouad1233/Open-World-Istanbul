@@ -17,6 +17,20 @@ const manifests = import.meta.glob<ModuleManifest>('/src/modules/gameplay/{traff
 const code = import.meta.glob<{ default: GameModule }>('/src/modules/gameplay/{traffic,combat,wanted,aircraft}/index.ts');
 const cars = import.meta.glob<VehicleManifest>('/src/content/vehicles/*/vehicle.json', { eager: true, import: 'default' }), carCode = import.meta.glob<{ default: VehicleDef }>('/src/content/vehicles/*/index.ts');
 
+/**
+ * The chase runs in simulated time, but code loads and models are built in real time. One after the other, and nobody drives on before all
+ * of them are here: a slow machine sees the same chase as a fast one.
+ */
+let queue: Promise<unknown> = Promise.resolve();
+const inTurn = Object.fromEntries(Object.entries(carCode).map(([path, load]) => [path, () => (queue = queue.then(load)) as ReturnType<typeof load>]));
+const coming = new Set<Promise<unknown>>();
+async function arrived(): Promise<void> {
+  do {
+    await Promise.allSettled(coming);
+    await new Promise((r) => setTimeout(r));
+  } while (coming.size);
+}
+
 describe.skipIf(!bench.hasMap)('a chase with real cars', () => {
   let yard: Yard, wanted: Wanted, roads: RoadGraphService;
   const here = bench.toLocal(40.9906, 29.0263), clock = { now: () => 0 };
@@ -37,7 +51,14 @@ describe.skipIf(!bench.hasMap)('a chase with real cars', () => {
       } } satisfies GameModule }),
     };
     const more = Object.entries(manifests).map(([path, manifest]): ModuleSource => ({ manifest, load: code[path.replace('manifest.json', 'index.ts')]! }));
-    yard = await openYard({ ground: [{ shape: 'box', center: [here.x, -1, here.z], halfExtents: [4000, 1, 4000] }], more: [map, ...more], catalogue: new Catalogue(cars, carCode, () => {}) });
+    yard = await openYard({ ground: [{ shape: 'box', center: [here.x, -1, here.z], halfExtents: [4000, 1, 4000] }], more: [map, ...more], catalogue: new Catalogue(cars, inTurn, () => {}) });
+    const { vehicles } = yard, spawn = vehicles.spawn.bind(vehicles);
+    vehicles.spawn = (id, at) => {
+      const here = spawn(id, at), gone = (): void => void coming.delete(here);
+      coming.add(here);
+      here.then(gone, gone);
+      return here;
+    };
     wanted = yard.ctx.services.get('wanted') as unknown as Wanted;
     yard.ctx.settings.set('trafficDensity', 0.25);
   }, 120_000);
@@ -61,7 +82,7 @@ describe.skipIf(!bench.hasMap)('a chase with real cars', () => {
       }, 30);
       cpu += process.cpuUsage(c).user / 1000;
       steps += 7.5;
-      await new Promise((r) => setTimeout(r));
+      await arrived();
       const hunters = [...yard.vehicles.all].filter((v) => v.tags.has('pursuit')), gap = (v: Vehicle): number => Math.hypot(v.position.x - car.position.x, v.position.z - car.position.z);
       for (const v of hunters) seen.add(v.def.id);
       const close = hunters.filter((v) => v.def.kind !== 'helicopter' && gap(v) < 30 && v.mode !== 'parked');
@@ -87,7 +108,10 @@ describe.skipIf(!bench.hasMap)('a chase with real cars', () => {
     for (const level of [1, 2, 3, 4, 5]) table[level] = await chase(level, 60, 17);
     for (const [level, row] of Object.entries(table)) console.log(level, JSON.stringify(row));
     expect(Object.values(table).filter((row) => parseFloat(String(row['first car near'])) > 0).length).toBeGreaterThanOrEqual(1);
-    expect(parseFloat(String(table[4]!.helicopter))).toBeLessThan(70);
+    // Two of the chases have one. While the police only search, it circles over the place where the suspect was last seen, not over the suspect.
+    const over = Object.values(table).map((row) => parseFloat(String(row.helicopter))).filter(Number.isFinite);
+    expect(over).toHaveLength(2);
+    expect(Math.min(...over)).toBeLessThan(70);
   }, 200_000);
 
   it('a road block stands across the road ahead, and its spikes take the air out of the tyres', async () => {

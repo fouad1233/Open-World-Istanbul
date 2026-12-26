@@ -23,7 +23,8 @@ export function connectBrowser(input: InputSystem): Unsubscribe {
   /* keyboard ------------------------------------------------------- */
 
   window.addEventListener('keydown', (e) => {
-    if (e.isComposing || (isTextField(document.activeElement) && e.code !== 'Escape')) return;
+    // Keyboards on the glass report no code; they do not mean that somebody plays with keys.
+    if (!e.code || e.isComposing || (isTextField(document.activeElement) && e.code !== 'Escape')) return;
     const command = e.metaKey || (e.ctrlKey && e.code !== 'ControlLeft' && e.code !== 'ControlRight');
     if (e.metaKey || (command && BROWSER_KEYS.has(e.code)) || (e.ctrlKey && e.shiftKey && e.code === 'KeyI')) return;
     // Escape also ends the pointer lock, and that has already been reported as a press.
@@ -74,7 +75,7 @@ export function connectBrowser(input: InputSystem): Unsubscribe {
     if ((locked() || onPicture(e.target)) && e.deltaY) input.tap(e.deltaY < 0 ? 'WheelUp' : 'WheelDown');
   }, { ...on, passive: true });
   window.addEventListener('contextmenu', (e) => {
-    if (locked() || onPicture(e.target)) e.preventDefault();
+    if (locked() || onPicture(e.target) || (input.device === 'touch' && !isTextField(e.target as Element))) e.preventDefault();
   }, on);
   window.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'touch') return;

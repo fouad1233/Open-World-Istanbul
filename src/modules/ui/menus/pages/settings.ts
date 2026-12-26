@@ -1,6 +1,6 @@
 import type { GameContext, GameSettings, UiService } from '@contracts';
 import type { MenuPage } from '@contracts/ext/menus.ts';
-import { el, say } from '../dom.ts';
+import { byTouch, el, say } from '../dom.ts';
 import { choiceRow, confirmPress, sliderRow, toggleRow, type Row } from '../rows.ts';
 import { formatSetting, SETTING_GROUPS, type SettingRow } from '../settings-spec.ts';
 
@@ -37,7 +37,7 @@ export function settingsPage(ctx: GameContext): MenuPage {
       const show = (id: string): void => {
         lastGroup = id;
         const group = SETTING_GROUPS.find((g) => g.id === id) ?? SETTING_GROUPS[0]!;
-        rows = group.rows.map((r) => build(ctx, ui, r));
+        rows = group.rows.filter((r) => !r.on || (r.on === 'touch') === byTouch()).filter((r) => r.kind !== 'fullscreen' || document.fullscreenEnabled).map((r) => build(ctx, ui, r));
         list.replaceChildren(...rows.map((r) => r.root));
         for (const tab of tabs.children) tab.setAttribute('aria-current', String((tab as HTMLElement).dataset.id === group.id));
       };

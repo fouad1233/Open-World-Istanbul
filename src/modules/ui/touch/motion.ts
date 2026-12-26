@@ -14,30 +14,34 @@ export function stick(dx: number, dy: number, radius: number): { x: number; y: n
   return { x: dx * f, y: -dy * f, d };
 }
 
-/** Shortest way from one angle to another. */
-const turn = (a: number, b: number): number => Math.atan2(Math.sin(b - a), Math.cos(b - a));
-
 /** A steering wheel that is turned by a finger on it and runs back by itself. */
 export class Wheel {
   /** Radians, + = right. */
   angle = 0;
   held = false;
-  #last = 0;
+  #x = 0;
+  #y = 0;
 
   static readonly LOCK = (115 * Math.PI) / 180;
 
+  /** Place of the finger from the middle of the wheel in radii, y down. */
   grab(x: number, y: number): void {
     this.held = true;
-    this.#last = Math.atan2(y, x);
+    this.#x = x;
+    this.#y = y;
   }
 
-  /** Place of the finger from the middle of the wheel, y down. */
+  /**
+   * To the right turns right wherever the thumb lies, also at the hub and on the lower half, where a real wheel would go the other way;
+   * at the sides of the rim up and down count as well, so that going round with the finger works too.
+   */
   drag(x: number, y: number): void {
     if (!this.held) return;
-    const now = Math.atan2(y, x);
-    // Close to the hub the angle jumps: sideways movement counts there instead.
-    this.angle = Math.min(Wheel.LOCK, Math.max(-Wheel.LOCK, this.angle + turn(this.#last, now)));
-    this.#last = now;
+    const r = Math.hypot(x, y), rim = Math.min(1, Math.max(0, r - 0.35) / 0.35);
+    this.angle += (x - this.#x) / 0.65 + ((x * (y - this.#y)) / Math.max(0.1, r * r)) * rim;
+    this.angle = Math.min(Wheel.LOCK, Math.max(-Wheel.LOCK, this.angle));
+    this.#x = x;
+    this.#y = y;
   }
 
   release(): void {
@@ -54,8 +58,8 @@ export class Wheel {
 
   /** -1..1 */
   get steer(): number {
-    const v = this.angle / Wheel.LOCK;
-    return Math.sign(v) * Math.abs(v) ** 1.15;
+    const v = Math.max(0, Math.abs(this.angle) / Wheel.LOCK - 0.04) / 0.96;
+    return Math.sign(this.angle) * v ** 1.3;
   }
 }
 
@@ -68,38 +72,4 @@ export function tilt(beta: number, gamma: number, screen: number): number {
   const lean = (Math.asin(Math.min(1, Math.max(-1, x * Math.cos(s) - y * Math.sin(s)))) / r);
   const v = Math.max(0, Math.abs(lean) - 2) / 24;
   return Math.sign(lean) * Math.min(1, v);
-}
-
-/** What the input module makes of a full stick, rad/s, and of the way to it; see `input-system.ts`. */
-const RATE_X = 3.4, RATE_Y = 2.2, CURVE = 1.8;
-
-/** Collects the way of the finger and hands it on as stick positions that turn the view by exactly that angle. */
-export class LookDrag {
-  #x = 0;
-  #y = 0;
-
-  /** Radians, + = right and up. */
-  add(x: number, y: number): void {
-    this.#x += x;
-    this.#y += y;
-  }
-
-  clear(): void {
-    this.#x = this.#y = 0;
-  }
-
-  /** For the next frame of `dt` seconds. What is too fast for one frame follows in the next ones. */
-  take(dt: number, out: { x: number; y: number }): { x: number; y: number } {
-    const x = this.#x / (RATE_X * dt), y = this.#y / (RATE_Y * dt), m = Math.hypot(x, y);
-    if (m < 1e-4) {
-      out.x = out.y = 0;
-      return out;
-    }
-    const share = Math.min(1, 1 / m), k = (m * share) ** (1 / CURVE) / m;
-    out.x = x * k;
-    out.y = y * k;
-    this.#x *= 1 - share;
-    this.#y *= 1 - share;
-    return out;
-  }
 }

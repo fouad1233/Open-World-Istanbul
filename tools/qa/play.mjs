@@ -7,26 +7,28 @@
  *   npm run -s play -- --steps start,walk,drive --at 41.0369,28.985 -o shots/play
  *
  *   npm run -s play -- --steps start,body                            groups: body, cars, craft, race, taxi
+ *   npm run -s play -- --phone --steps start,walk                     a strong phone: its screen, touches, limits of its graphics card
  *   npm run -s play -- --steps start --stay 180 -o /tmp/x            stays open 180 s after the last step; `echo jump,swim > /tmp/x.next` plays more
  *
  * One line per step: ok or FAIL, what was measured, seconds. Pictures are saved as <out>-<state>.png.
  * After the start the clock is stepped by hand and only pictures are drawn (play/session.mjs): the answer is the same on every machine.
  */
 import { createRequire } from 'node:module';
-import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { launchBrowser } from '../lib/browser.mjs';
 import { browserSlot, devServer } from '../lib/dev-server.mjs';
 import { patiently } from '../lib/patience.mjs';
+import { Fingers, PHONE, phoneGraphics } from '../lib/phone.mjs';
 import { Session } from './play/session.mjs';
 
 await patiently(fileURLToPath(import.meta.url), process.argv.slice(2), 'npm run -s play --');
 
 const { values: o } = parseArgs({
   options: {
-    url: { type: 'string' }, steps: { type: 'string' }, at: { type: 'string' }, out: { type: 'string', short: 'o', default: 'shots/play' },
+    phone: { type: 'boolean', default: false }, 'no-webgpu': { type: 'boolean', default: false }, url: { type: 'string' }, steps: { type: 'string' }, at: { type: 'string' }, out: { type: 'string', short: 'o', default: 'shots/play' },
     size: { type: 'string', default: '854x480' }, quality: { type: 'string', default: 'low' }, query: { type: 'string', default: '' }, limit: { type: 'string', default: '1500' }, stay: { type: 'string', default: '0' },
   },
 });
@@ -43,9 +45,11 @@ try {
 const base = o.url ?? `${await devServer()}/index.html`;
 const release = await browserSlot('heavy');
 const browser = await launchBrowser(playwright);
-const tab = await browser.newPage({ viewport: { width, height } });
+const tab = await browser.newPage(o.phone ? PHONE : { viewport: { width, height } });
+if (o.phone) await tab.addInitScript(phoneGraphics, !o['no-webgpu']);
 const deadline = performance.now() + Number(o.limit) * 1000, g = new Session(tab, out, deadline);
 await g.prepare();
+if (o.phone) g.fingers = await Fingers.on(tab);
 const complaints = new Map();
 const complain = (text) => complaints.set(text.slice(0, 300), (complaints.get(text.slice(0, 300)) ?? 0) + 1);
 tab.on('console', (m) => m.type() === 'error' && complain(m.text()));
@@ -160,22 +164,23 @@ const STEPS = {
   },
 };
 
-/** The steps of the three files, fresh from the disk, in the order of play. */
+/** The steps of all files in play/, fresh from the disk. Without --steps only those for the keyboard are played. */
 async function load() {
   Object.setPrototypeOf(g, (await import(`./play/session.mjs?${Date.now()}`)).Session.prototype);
-  const parts = await Promise.all(['body', 'cars', 'craft', 'race', 'taxi'].map(async (name) => [name, (await import(`./play/${name}.mjs?${Date.now()}`))[name]]));
-  const { start, tutorial, walk, ...rest } = STEPS, groups = Object.fromEntries(parts);
-  return { steps: { start, tutorial, walk, ...groups.body, ...groups.cars, ...groups.craft, ...groups.race, ...groups.taxi, ...rest }, groups };
+  const files = readdirSync(new URL('./play/', import.meta.url)).map((f) => f.replace(/\.mjs$/, '')).filter((f, i, all) => f !== 'session' && f !== 'README.md' && all.indexOf(f) === i);
+  const parts = await Promise.all(files.map(async (name) => [name, (await import(`./play/${name}.mjs?${Date.now()}`))[name]]));
+  const { start, tutorial, walk, ...rest } = STEPS, groups = Object.fromEntries(parts.filter(([, steps]) => steps));
+  return { steps: Object.assign({ start, tutorial, walk }, ...Object.values(groups), rest), groups };
 }
 
 let failed = 0;
 /** False when it makes no sense to go on. */
 async function perform(names) {
   const { steps, groups } = await load();
-  const wanted = names.length ? names.flatMap((name) => (groups[name] ? Object.keys(groups[name]) : name)) : Object.keys(steps);
+  const wanted = names.length ? names.flatMap((name) => (groups[name] ? Object.keys(groups[name]) : name)) : Object.keys(steps).filter((name) => o.phone || !/^(s|touch)-/.test(name));
   // A new game asks whether the player wants to be shown around and waits for the answer.
   if (wanted.includes('start') && wanted.length > 1 && !wanted.includes('tutorial')) wanted.splice(wanted.indexOf('start') + 1, 0, 'tutorial');
-  for (const name of wanted) if (!steps[name]) console.log(`No step "${name}"; there are ${Object.keys(steps).join(', ')}, and the groups body, cars, craft, race, taxi`);
+  for (const name of wanted) if (!steps[name]) console.log(`No step "${name}"; there are ${Object.keys(steps).join(', ')}, and the groups ${Object.keys(groups).join(', ')}`);
   for (const name of wanted) {
     const t = performance.now();
     let ok = false, text = 'unknown';

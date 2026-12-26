@@ -3,7 +3,7 @@ import type { GameContext, LocalText, QualityLevel, QualityPreset, RenderService
 import '@contracts/ext/loading.ts';
 import '@contracts/ext/render.ts';
 import { setSurfaceResolution } from '@kit/render/surface-textures.ts';
-import { keepBooks } from './bookkeeping.ts';
+import { keepBooks, readBetweenFrames } from './bookkeeping.ts';
 import { Calibration } from './calibration.ts';
 import { showDeviceLoss } from './device-loss.ts';
 import { ExposureMeter } from './exposure-meter.ts';
@@ -15,6 +15,7 @@ import { canvasRatio, guessLevel, LEVELS, pixelRatio, presetFor } from './qualit
 import { ShaderGate } from './shader-gate.ts';
 
 const MEMORY_KEY = 'owi.render.auto';
+const PHONE = /Android|iPhone|iPad|Mobile/i;
 /** Frames between two GPU time measurements; each one costs a small readback. */
 const TIMER_EVERY = 20;
 /** Metres around the camera that must stand before the machine is measured. */
@@ -81,15 +82,16 @@ export class RenderSystem implements RenderService {
     this.#forced = LEVELS.find((l) => l === ctx.params.get('quality'));
     const guess = guessLevel({
       gpu, cores: navigator.hardwareConcurrency || 4, memory: (navigator as { deviceMemory?: number }).deviceMemory ?? 8,
-      mobile: /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)),
+      mobile: PHONE.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)),
     });
     const known = remembered(gpu.name, guess.max);
     this.#governor = new Governor(known ?? guess.level, guess.max);
     if (!known && !gpu.software && this.#auto() && !this.#still) this.#calibration = new Calibration(guess.level, guess.max);
     this.#quality = presetFor(this.#level(), ctx.settings.all());
-    // Before the first material: a weak machine loads 3 MB of surfaces instead of 10 and keeps a quarter of them in memory.
-    if (this.#quality.level === 'low') setSurfaceResolution(256);
+    // Before the first material: a weak machine and every phone load 3 MB of surfaces instead of 10 and keep a quarter of them in memory.
+    if (this.#quality.level === 'low' || PHONE.test(navigator.userAgent)) setSurfaceResolution(256);
     keepBooks(renderer);
+    readBetweenFrames(renderer);
     this.#gate = new ShaderGate(renderer);
     this.#gate.covered = () => !!ctx.services.tryGet('loading')?.visible;
 

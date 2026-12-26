@@ -4,7 +4,7 @@
   border-radius: var(--ui-radius);
 }
 .ui-name { font-weight: 750; font-stretch: 112%; line-height: 1.08; letter-spacing: -.012em; }
-.ui-caps { font-size: .74em; font-weight: 640; font-stretch: 104%; letter-spacing: .085em; text-transform: uppercase; }
+.ui-caps { font-size: max(var(--ui-least), .74em); font-weight: 640; font-stretch: 104%; letter-spacing: .085em; text-transform: uppercase; }
 .ui-number { font-weight: 680; font-stretch: 88%; font-feature-settings: 'tnum'; }
 /* Text directly on the picture. The outline is drawn first, so the letters keep their weight. */
 .ui-bare { word-spacing: .12em; letter-spacing: .012em; text-shadow: var(--ui-halo); -webkit-text-stroke: .17em rgb(6 10 14 / .62); paint-order: stroke fill; }
@@ -18,7 +18,7 @@
   padding: 0 .42em;
   margin: -.2em .12em;
   vertical-align: baseline;
-  font: 700 .84em/1 var(--ui-font);
+  font: 700 max(var(--ui-least), .84em)/1 var(--ui-font);
   color: var(--ui-ink);
   background: var(--ui-text);
   border-radius: .32em;

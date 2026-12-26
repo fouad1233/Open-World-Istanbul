@@ -13,6 +13,8 @@
   --ui-size: calc(clamp(13.5px, 6px + 1.1vmin, 40px) * var(--ui-scale, 1));
 
   /* Night over the Marmara, paper, and erguvan: the Judas tree that turns the Bosphorus slopes pink each April. */
+  --ui-least: 0px;
+
   --ui-ink: #0c1219;
   --ui-ink-2: #151d27;
   --ui-glass: rgb(12 18 25 / .84);
@@ -38,3 +40,6 @@
   /* Text on the bare picture: a tight dark edge plus a soft shade reads on snow and at night. */
   --ui-halo: 0 0 .08em rgb(6 10 14), 0 0 .16em rgb(6 10 14 / .9), 0 .05em .3em rgb(6 10 14 / .85), 0 0 1em rgb(6 10 14 / .55);
 }
+
+/* A phone is held at arm's length: nothing smaller than 13 px, and a finger needs 44 px. */
+#ui[data-device='touch'] { --ui-least: 13px; --ui-size: calc(clamp(14px, 6px + 1.1vmin, 40px) * var(--ui-scale, 1)); }

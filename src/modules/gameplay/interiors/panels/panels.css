@@ -25,8 +25,8 @@
 
 .home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.4em, 1fr)); gap: .35em; }
 .home-tile { appearance: none; display: grid; justify-items: center; align-content: start; gap: .25em; padding: .7em .4em .6em; font: inherit; color: inherit; text-align: center; background: var(--ui-raise); border: 0; border-radius: .5em; cursor: pointer; }
-.home-tile b { font-size: .88em; line-height: 1.2; font-weight: 600; text-wrap: balance; }
-.home-tile small { font-size: .82em; color: var(--ui-soft); }
+.home-tile b { font-size: max(var(--ui-least), .88em); line-height: 1.2; font-weight: 600; text-wrap: balance; }
+.home-tile small { font-size: max(var(--ui-least), .82em); color: var(--ui-soft); }
 .home-tile:disabled { opacity: .42; cursor: default; }
 .home-tile:is(:hover, :focus-visible):not(:disabled), #ui[data-device='gamepad'] .home-tile:focus { color: var(--ui-ink); background: var(--ui-text); outline: none; }
 .home-tile:is(:hover, :focus-visible):not(:disabled) small, #ui[data-device='gamepad'] .home-tile:focus small { color: inherit; }
@@ -68,3 +68,12 @@
 /* Garage */
 .home-meter { height: .5em; border-radius: .25em; background: var(--ui-raise); overflow: hidden; }
 .home-meter i { display: block; height: 100%; background: var(--ui-health); }
+
+/* A phone on its side: the whole height, close to the edge. */
+@media (max-height: 480px) and (min-aspect-ratio: 4 / 3) {
+  #ui[data-device='touch'] .home-panel { top: .5em; right: max(.5em, env(safe-area-inset-right)); max-height: calc(100% - 1em); padding: .5em 1em .8em; background: rgb(12 18 25 / .97); }
+  #ui[data-device='touch'] .home-head { margin-bottom: .3em; }
+  #ui[data-device='touch'] .home-head h1 { font-size: 1.4em; }
+  #ui[data-device='touch'] .home-close { margin: 0 -.4em 0 0; }
+  #ui[data-device='touch'] .home-body { touch-action: pan-y; }
+}

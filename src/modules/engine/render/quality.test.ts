@@ -17,8 +17,21 @@ describe('quality', () => {
     expect(guessLevel({ gpu: card('apple metal-3'), ...desk }).level).toBe('high');
     expect(guessLevel({ gpu: card('intel gen-12lp'), ...desk })).toEqual({ level: 'medium', max: 'high' });
     expect(guessLevel({ gpu: card('SwiftShader', { software: true }), ...desk })).toEqual({ level: 'low', max: 'low' });
-    expect(guessLevel({ gpu: card('qualcomm adreno-7xx'), mobile: true, memory: 8, cores: 8 })).toEqual({ level: 'low', max: 'medium' });
+    expect(guessLevel({ gpu: card('qualcomm adreno-7xx'), mobile: true, memory: 8, cores: 8 })).toEqual({ level: 'medium', max: 'medium' });
+    expect(guessLevel({ gpu: card('qualcomm adreno-6xx'), mobile: true, memory: 6, cores: 8 })).toEqual({ level: 'low', max: 'medium' });
     expect(guessLevel({ gpu: card('ANGLE (Mali-G57)', { backend: 'webgl2' }), mobile: true, memory: 4, cores: 8 })).toEqual({ level: 'low', max: 'low' });
+  });
+
+  it('knows a strong phone by the name of its chip where Chrome has no WebGPU for it', () => {
+    const level = (name: string) => guessLevel({ gpu: card(name, { backend: 'webgl2' }), mobile: true, memory: 8, cores: 10 }).level;
+    for (const strong of ['ANGLE (Samsung, ANGLE (Samsung Xclipse 960) on Vulkan 1.4.317, OpenGL ES 3.2)', 'Samsung Xclipse 940', 'Adreno (TM) 840', 'Adreno (TM) 750', 'Mali-G715-Immortalis MC11', 'Immortalis-G925']) expect(level(strong), strong).toBe('medium');
+    for (const weak of ['Samsung Xclipse 920', 'Adreno (TM) 660', 'Mali-G78 MP14', 'Mali-G610 MC6', 'PowerVR D-Series', '']) expect(level(weak), weak).toBe('low');
+  });
+
+  it('fills the screen of a phone to its last pixel', () => {
+    // Galaxy S26 on its side: 2340 x 1080.
+    expect(canvasRatio('medium', 780, 360, 3)).toBe(3);
+    expect(pixelRatio('medium', 780, 360, 3, 1)).toBe(2);
   });
 
   it('never shades more pixels than the level allows', () => {

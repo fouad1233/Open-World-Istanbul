@@ -86,7 +86,7 @@
     29.055665
    ],
    "headingDeg": 78,
-   "height": 9.0,
+   "height": 9,
    "radius": 19,
    "clear": {
     "osm": [
@@ -163,7 +163,7 @@
    ],
    "headingDeg": 0,
    "height": 42.9,
-   "radius": 42,
+   "radius": 41,
    "about": {
     "tr": "Tepedeki direkler sayesinde Kınalıada karanlıkta bile tanınır.",
     "en": "Thanks to the masts on the hill you know Kınalıada even in the dark."
@@ -233,7 +233,7 @@
     29.0569
    ],
    "headingDeg": 270,
-   "height": 15.0,
+   "height": 15,
    "radius": 14,
    "about": {
     "tr": "Güneş Sivriada'nın arkasından batarken masa bulan şanslıdır.",
@@ -591,15 +591,6 @@
     29.0697
    ],
    "headingDeg": 0,
-   "chance": 0.8
-  },
-  {
-   "vehicle": "rowing-boat",
-   "at": [
-    40.9099,
-    29.05605
-   ],
-   "headingDeg": 160,
    "chance": 0.8
   }
  ],

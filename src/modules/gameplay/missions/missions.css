@@ -3,8 +3,8 @@
 .mission-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15em, 1fr)); gap: .7em; }
 .mission-card { display: flex; flex-direction: column; gap: .35em; padding: .8em .9em; border-radius: .5em; background: rgb(255 255 255 / .07); border-left: .2em solid rgb(255 255 255 / .25); }
 .mission-card.done { border-left-color: #63d67a; }
-.mission-card p { margin: 0; font-size: .85em; opacity: .8; line-height: 1.35; }
-.mission-foot { display: flex; align-items: center; gap: .7em; margin-top: auto; font-size: .85em; font-variant-numeric: tabular-nums; }
+.mission-card p { margin: 0; font-size: max(var(--ui-least), .85em); opacity: .8; line-height: 1.35; }
+.mission-foot { display: flex; align-items: center; gap: .7em; margin-top: auto; font-size: max(var(--ui-least), .85em); font-variant-numeric: tabular-nums; }
 .mission-medal { padding: .1em .55em; border-radius: 1em; color: #221a08; font-weight: 700; }
 .mission-medal.gold { background: #f4c542; }
 .mission-medal.silver { background: #cfd6dc; }

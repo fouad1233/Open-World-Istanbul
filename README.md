@@ -37,6 +37,12 @@ Every picture is taken inside the game. Buildings, vehicles, clothes, sounds and
 
 A gamepad works too. Best in a current Chrome or Edge on a computer with a graphics card.
 
+### On a phone
+
+![Driving on a phone, with wheel and pedals under the thumbs](docs/pictures/phone.jpg)
+
+Open the link in Chrome, turn the phone sideways and tap *Yeni oyun*: the game fills the screen, and everything has a button under a thumb. Cheats are tapped in the list of the pause menu. The first start loads about 35 MB. It takes a strong phone (Galaxy S24, Snapdragon 8 Gen 2 or later); where the browser has no WebGPU for the graphics chip, as on Samsung's Exynos, the game draws with WebGL2 by itself. On an iPhone, *Share → Add to Home Screen* gives the full screen.
+
 ## Run it
 
 ```bash
@@ -50,7 +56,7 @@ npm run dev        # http://localhost:5173
 | `npm test` | unit tests |
 | `npm run typecheck` | type check |
 | `npm run shot -- model <file>` | picture of one model |
-| `npm run play` | plays the game with real keys and says what does not work |
+| `npm run play` | plays the game with real keys, or with `--phone` with real fingers, and says what does not work |
 
 The finished map is in the repository (`public/worlds/istanbul`); you need the map compiler only to change it: [`tools/geo`](tools/geo/README.md).
 

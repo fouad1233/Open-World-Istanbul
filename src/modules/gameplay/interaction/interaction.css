@@ -32,13 +32,9 @@
 .ix-prompt-key .ui-icon { display: none; }
 .ix-prompt-words { display: grid; line-height: 1.2; }
 .ix-prompt-text { font-size: 1.06em; font-weight: 620; text-wrap: balance; }
-.ix-prompt-detail { font-size: .8em; color: var(--ui-soft); }
+.ix-prompt-detail { font-size: max(var(--ui-least), .8em); color: var(--ui-soft); }
 
 #ui[data-device='touch'] .ix-prompt { min-height: 3.4em; padding: .55em 1.3em .55em .7em; border-radius: 2em; }
-/* On a low screen a full left column pushes the lower row, and with it the button, off the screen: this dock leaves the grid. */
-@media (max-height: 500px) and (orientation: landscape) {
-  #ui[data-device='touch'] .ui-dock[data-dock='bottom']:has(.ix-prompt) { position: absolute; grid-area: auto; inset: auto 0 max(.9em, env(safe-area-inset-bottom)); margin-inline: auto; width: fit-content; }
-}
 #ui[data-device='touch'] .ix-prompt:active { background: var(--ui-ink-2); }
 #ui[data-device='touch'] .ix-prompt-key .ui-key { display: none; }
 #ui[data-device='touch'] .ix-prompt-key .ui-icon { display: block; width: 1.2em; height: 1.2em; margin: .4em; }
@@ -74,7 +70,7 @@
 .ix-dialog {
   position: absolute;
   left: 50%;
-  bottom: max(9vh, env(safe-area-inset-bottom));
+  bottom: max(9dvh, env(safe-area-inset-bottom));
   translate: -50% 0;
   width: min(39em, 100% - 2em);
   max-height: calc(100% - 2em);
@@ -109,7 +105,7 @@
   place-content: center;
   width: 1.7em;
   height: 1.7em;
-  font-size: .88em;
+  font-size: max(var(--ui-least), .88em);
   color: var(--ui-soft);
   border: 1px solid var(--ui-line);
   border-radius: .3em;

@@ -51,10 +51,23 @@ export interface Machine {
   cores: number;
 }
 
+/**
+ * Chrome keeps WebGPU from Samsung's own chips (Galaxy S26 in Europe and Turkey) however strong they are, so with WebGL2 only the name tells:
+ * Xclipse from the Galaxy S24 on, Adreno from the S22 on, Mali and Immortalis from 2022 on.
+ */
+function strongChip(name: string): boolean {
+  const from: readonly (readonly [RegExp, number])[] = [[/xclipse\D*(\d+)/i, 940], [/adreno\D*(\d+)/i, 730], [/(?:mali|immortalis)-g(\d+)/i, 710]];
+  return from.some(([chip, least]) => Number(chip.exec(name)?.[1] ?? 0) >= least);
+}
+
 /** First guess before anything was measured, and the highest level the measurement may climb to. */
 export function guessLevel({ gpu, mobile, memory, cores }: Machine): { level: QualityLevel; max: QualityLevel } {
   if (gpu.software) return { level: 'low', max: 'low' };
-  if (mobile) return { level: 'low', max: gpu.backend === 'webgpu' && memory >= 6 && cores >= 8 ? 'medium' : 'low' };
+  if (mobile) {
+    // The best phones of the last years draw as much as a desktop card of the middle class; 8 is the most a browser admits to.
+    const strong = cores >= 8 && (gpu.backend === 'webgpu' ? gpu.maxTextureSize >= 8192 : strongChip(gpu.name));
+    return { level: strong && memory >= 8 ? 'medium' : 'low', max: strong && memory >= 6 ? 'medium' : 'low' };
+  }
   if (memory <= 4 || cores <= 2 || gpu.maxTextureSize < 8192) return { level: 'low', max: 'medium' };
   const n = gpu.name.toLowerCase();
   const strong = /nvidia|geforce|rtx|radeon (rx|pro)|rdna|arc|xe-?2?-?hpg|apple|metal/.test(n);
@@ -70,7 +83,7 @@ export function pixelRatio(level: QualityLevel, width: number, height: number, d
   return Math.max(wanted, Math.min(native, Math.sqrt(LEAST_PIXELS / area)));
 }
 
-/** Pixels of the canvas per CSS pixel. The scene is enlarged to it; a canvas smaller than the screen is only stretched by the browser. */
+/** Pixels of the canvas per CSS pixel. The scene is enlarged to it; a canvas smaller than the screen is only stretched by the browser. Phones have 3. */
 export function canvasRatio(level: QualityLevel, width: number, height: number, deviceRatio: number): number {
-  return Math.min(deviceRatio, 2, Math.sqrt(PRESETS[level].canvasPixels / Math.max(1, width * height)));
+  return Math.min(deviceRatio, 3, Math.sqrt(PRESETS[level].canvasPixels / Math.max(1, width * height)));
 }

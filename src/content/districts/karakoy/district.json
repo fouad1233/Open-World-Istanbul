@@ -762,15 +762,6 @@
    "chance": 0.9
   },
   {
-   "vehicle": "ferry-classic",
-   "at": [
-    41.02103,
-    28.97683
-   ],
-   "headingDeg": 80,
-   "chance": 0.8
-  },
-  {
    "vehicle": "taxi",
    "at": [
     41.02306,

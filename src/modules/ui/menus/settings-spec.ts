@@ -2,11 +2,13 @@ import type { GameSettings, LocalText } from '@contracts';
 import '@contracts/ext/ui.ts';
 import '@contracts/ext/hud.ts';
 import '@contracts/ext/input.ts';
+import '@contracts/ext/touch.ts';
 
 type KeysOf<T> = { [K in keyof GameSettings]-?: NonNullable<GameSettings[K]> extends T ? K : never }[keyof GameSettings];
 
 /** What the settings pages show, as data. `fallback` stands in for optional settings that were never changed. */
-export type SettingRow = { name: LocalText; hint?: LocalText } & (
+/** `on` = only for this kind of hand; absent = for both. */
+export type SettingRow = { name: LocalText; hint?: LocalText; on?: 'touch' | 'keys' } & (
   | { kind: 'toggle'; key: KeysOf<boolean>; fallback?: boolean }
   | { kind: 'choice'; key: KeysOf<string>; fallback?: string; options: ReadonlyArray<{ value: string; name: LocalText }> }
   | { kind: 'slider'; key: KeysOf<number>; fallback?: number; min: number; max: number; step: number; unit: 'percent' | 'degrees' | 'times' }
@@ -25,8 +27,9 @@ export const SETTING_GROUPS: readonly SettingGroup[] = [
   {
     id: 'picture', title: { tr: 'Görüntü', en: 'Picture' }, rows: [
       { kind: 'fullscreen', name: { tr: 'Tam ekran', en: 'Full screen' } },
+      { kind: 'toggle', key: 'autoFullscreen', fallback: true, on: 'touch', name: { tr: 'Oyun tam ekran açılsın', en: 'Play in full screen' } },
       {
-        kind: 'choice', key: 'quality', name: { tr: 'Kalite', en: 'Quality' }, hint: { tr: 'Otomatik, bilgisayarının hızına göre seçer.', en: 'Automatic follows the speed of your computer.' },
+        kind: 'choice', key: 'quality', name: { tr: 'Kalite', en: 'Quality' }, hint: { tr: 'Otomatik, cihazının hızına göre seçer.', en: 'Automatic follows the speed of your device.' },
         options: [
           { value: 'auto', name: { tr: 'Otomatik', en: 'Automatic' } }, { value: 'low', name: { tr: 'Düşük', en: 'Low' } }, { value: 'medium', name: { tr: 'Orta', en: 'Medium' } },
           { value: 'high', name: { tr: 'Yüksek', en: 'High' } }, { value: 'ultra', name: { tr: 'Çok yüksek', en: 'Very high' } },
@@ -50,7 +53,16 @@ export const SETTING_GROUPS: readonly SettingGroup[] = [
   },
   {
     id: 'mouse', title: { tr: 'Kontrol', en: 'Controls' }, rows: [
-      { kind: 'slider', key: 'mouseSensitivity', name: { tr: 'Bakış hızı', en: 'Look speed' }, min: 0.2, max: 3, step: 0.1, unit: 'times' },
+      {
+        kind: 'choice', key: 'touchSteer', fallback: 'wheel', on: 'touch', name: { tr: 'Direksiyon', en: 'Steering' }, options: [
+          { value: 'wheel', name: { tr: 'Direksiyon', en: 'Wheel' } }, { value: 'arrows', name: { tr: 'Oklar', en: 'Arrows' } }, { value: 'tilt', name: { tr: 'Telefonu eğ', en: 'Tilt' } },
+        ],
+      },
+      { kind: 'slider', key: 'touchLook', fallback: 1, on: 'touch', name: { tr: 'Bakış hızı', en: 'Look speed' }, min: 0.4, max: 2.5, step: 0.1, unit: 'times' },
+      { kind: 'slider', key: 'touchSize', fallback: 1, on: 'touch', name: { tr: 'Düğme boyu', en: 'Button size' }, min: 0.8, max: 1.3, step: 0.05, unit: 'percent' },
+      { kind: 'toggle', key: 'touchLeftHanded', fallback: false, on: 'touch', name: { tr: 'Solak düzeni', en: 'Left-handed' } },
+      { kind: 'toggle', key: 'touchHaptics', fallback: true, on: 'touch', name: { tr: 'Titreşim', en: 'Vibration' } },
+      { kind: 'slider', key: 'mouseSensitivity', on: 'keys', name: { tr: 'Bakış hızı', en: 'Look speed' }, min: 0.2, max: 3, step: 0.1, unit: 'times' },
       { kind: 'toggle', key: 'invertY', name: { tr: 'Dikey bakışı ters çevir', en: 'Invert vertical look' } },
       { kind: 'toggle', key: 'invertFlight', fallback: false, name: { tr: 'Uçuş kolunu ters çevir', en: 'Invert flight stick' }, hint: { tr: 'Kapalıyken kolu çekmek burnu kaldırır.', en: 'When off, pulling back lifts the nose.' } },
     ],
