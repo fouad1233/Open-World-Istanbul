@@ -4,6 +4,6 @@
   "title": { "tr": "Modeller", "en": "Models" },
   "summary": "Turns model data into scene objects: shared geometry by key, moving parts without extra draw calls, instanced copies, paint, signs and lights.",
   "provides": ["models"],
-  "optional": ["lights"],
+  "optional": ["lights", "jobs"],
   "order": 6
 }

@@ -1,6 +1,7 @@
 import { Color, DetachedBindMode, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, Object3D, SkinnedMesh, type BufferGeometry } from 'three/webgpu';
-import type { LightHandle, LightService, ModelData, ModelInstance, ModelService, RenderClass, Unsubscribe } from '@contracts';
+import type { JobService, LightHandle, LightService, ModelData, ModelInstance, ModelService, RenderClass, Unsubscribe } from '@contracts';
 import { classMaterial, type PaintPair } from '@kit/render/index.ts';
+import { signAtlas } from '@kit/render/sign-atlas.ts';
 import { ModelAsset } from './asset.ts';
 import { addStaticLights, FollowingLights } from './model-lights.ts';
 import { RigidPose } from './rigid-pose.ts';
@@ -24,8 +25,11 @@ export class ModelSystem implements ModelService {
   readonly #fresh = new Map<StaticSet, (handles: LightHandle[]) => void>();
   readonly #sets = new Set<Unsubscribe>();
 
-  constructor(lights: () => LightService | undefined) {
+  readonly #jobs: () => JobService | undefined;
+
+  constructor(lights: () => LightService | undefined, jobs: () => JobService | undefined = () => undefined) {
     this.#lights = lights;
+    this.#jobs = jobs;
   }
 
   get stats(): { assets: number; idle: number; megabytes: number; instances: number; sets: number } {
@@ -35,6 +39,19 @@ export class ModelSystem implements ModelService {
       if (!a.users) idle++;
     }
     return { assets: this.#assets.size, idle, megabytes: bytes / 2 ** 20, instances: this.#instances.size, sets: this.#sets.size };
+  }
+
+  async prepare(key: string, data: ModelData): Promise<Unsubscribe> {
+    const jobs = this.#jobs(), painted: ModelData['signs'][number][] = [];
+    if (jobs && !this.#assets.has(`moving:${key}`)) for (const s of data.signs) {
+      if (painted.some((p) => p.text === s.text && p.font === s.font)) continue;
+      painted.push(s);
+      await jobs.main(() => signAtlas().acquire(s.text, s.font));
+    }
+    const make = (): ModelAsset => this.#acquire(key, data, true), asset = jobs ? await jobs.main(make) : make();
+    // The asset holds its texts itself now.
+    for (const s of painted) signAtlas().release(s.text, s.font);
+    return () => this.#release(asset);
   }
 
   instantiate(key: string, data: ModelData | (() => ModelData)): ModelInstance {

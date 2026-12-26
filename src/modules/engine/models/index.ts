@@ -7,7 +7,7 @@ export default {
   runsWhilePaused: true,
 
   init(ctx) {
-    models = new ModelSystem(() => ctx.services.tryGet('lights'));
+    models = new ModelSystem(() => ctx.services.tryGet('lights'), () => ctx.services.tryGet('jobs'));
     ctx.services.provide('models', models);
     ctx.debug.value('Models', 'geometries (idle)', () => `${models.stats.assets} (${models.stats.idle})`);
     ctx.debug.value('Models', 'memory', () => `${models.stats.megabytes.toFixed(1)} MB`);
