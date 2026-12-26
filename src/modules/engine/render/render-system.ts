@@ -231,6 +231,8 @@ export class RenderSystem implements RenderService {
 
   /** The picture as the player sees it, without the interface. */
   capture(): Promise<Blob> {
+    // A canvas can only be read right after it was painted, also while the game waits.
+    this.#drawn = -Infinity;
     this.render(0);
     return new Promise((done, fail) => this.canvas.toBlob((blob) => (blob ? done(blob) : fail(new Error('The picture is empty'))), 'image/png'));
   }
