@@ -592,15 +592,6 @@
    ],
    "headingDeg": 0,
    "chance": 0.8
-  },
-  {
-   "vehicle": "rowing-boat",
-   "at": [
-    40.9099,
-    29.05605
-   ],
-   "headingDeg": 160,
-   "chance": 0.8
   }
  ],
  "beads": [
