@@ -4,7 +4,7 @@ Surface textures of the whole city, one file per layer. Written by [`tools/textu
 
 ```mermaid
 flowchart LR
-  S[ambientCG, Poly Haven<br/>CC0] --> B[tools/textures/build.py] --> F["512/*.webp (5.4 MB: every layer, all a phone loads)<br/>1024/*.webp (10.5 MB: feet and eye height, computers)"]
+  S[ambientCG, Poly Haven<br/>CC0] --> B[tools/textures/build.py] --> F["512/*.webp (4.9 MB: every layer, all a phone loads)<br/>1024/*.webp (10.5 MB: feet and eye height, computers)"]
   G[generators] --> B
   F --> W[surface-worker.ts<br/>BC7 or ASTC, kept in the browser cache] --> A[(two texture arrays)]
 ```

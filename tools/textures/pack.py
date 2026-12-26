@@ -43,7 +43,7 @@ def sheet(layer: Layer, size: int, mask: bool) -> Image.Image:
 def write(name: str, layer: Layer, mask: bool, sharp: bool) -> int:
     """512 px for phones and for what nobody looks at closely, 1024 px on top for `sharp` layers. Returns the bytes."""
     total = 0
-    for size, quality in ((512, 38), (1024, 50))[:2 if sharp else 1]:
+    for size, quality in ((512, 32), (1024, 50))[:2 if sharp else 1]:
         path = OUT / str(size) / f'{name}.webp'
         path.parent.mkdir(parents=True, exist_ok=True)
         sheet(layer, size, mask).save(path, 'WEBP', quality=quality, method=6)
