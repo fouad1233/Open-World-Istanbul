@@ -1,4 +1,5 @@
 import type { Scene, WebGPURenderer } from 'three/webgpu';
+import type { Part } from './rehearsal.ts';
 import { QuickDraw, type Insides as DrawInsides } from './quick-draw.ts';
 
 interface RenderObject { readonly scene: Scene }
@@ -14,13 +15,15 @@ interface Insides {
     getForRenderCacheKey?(object: RenderObject): unknown;
   };
   _objects?: { get(object: unknown, material: unknown, scene: unknown, camera: unknown, lights: unknown, context: unknown, clipping: unknown, pass?: string): RenderObject };
+  backend: { draw(...about: unknown[]): void };
   _currentRenderContext: unknown;
   _renderObjectDirect?: Draw;
   _handleObjectFunction?: Draw;
 }
 
 /** Milliseconds of shader building per frame while somebody plays, and behind a cover. One shader takes 5 to 40 ms and cannot be split. */
-const PLAYING = 4, COVERED = 40;
+const PLAYING = 4, COVERED = 40, PAUSED = 14;
+const nothing = (): void => {};
 
 /**
  * New shaders without a standstill. The renderer builds a shader the moment it first draws a thing, and the browser waits for the graphics
@@ -31,6 +34,8 @@ const PLAYING = 4, COVERED = 40;
 export class ShaderGate {
   /** A cover hides the picture: more work per frame is welcome. */
   covered: () => boolean = () => false;
+  /** Things that go through the passes only for their shaders, see `rehearsal.ts`. */
+  rehearsed: Map<object, Part> = new Map();
   #open = false;
   #budget = PLAYING;
   #spent = 0;
@@ -70,14 +75,27 @@ export class ShaderGate {
     Object.assign(renderer, { quickDraw: quick });
     type Of<N extends 'draw' | 'drawn'> = Parameters<QuickDraw[N]>;
     const gated: Draw = (object, material, scene, camera, lights, group, clipping, pass) => {
-      if (quick?.draw(object as Of<'draw'>[0], material as Of<'draw'>[1], camera, lights, group, pass)) return;
+      const part = this.rehearsed.size ? this.rehearsed.get(object as object) : undefined;
+      if (!part && quick?.draw(object as Of<'draw'>[0], material as Of<'draw'>[1], camera, lights, group, pass)) return;
       // The look-up costs time, so it is made only in frames that have already built something.
       if (this.#open && this.#spent >= this.#budget) {
         const o = objects.get(object, material, scene, camera, lights, inside._currentRenderContext, clipping, pass);
         if (nodes.get(o).nodeBuilderState === undefined && !nodes.nodeBuilderCache!.has(nodes.getForRenderCacheKey!(o))) {
-          this.#skipped++;
+          if (!part) this.#skipped++;
           return;
         }
+      }
+      if (part) {
+        const { backend } = inside, real = backend.draw;
+        backend.draw = nothing;
+        try {
+          draw.call(renderer, object, material, scene, camera, lights, group, clipping, pass);
+        } finally {
+          backend.draw = real;
+        }
+        if ((scene as Scene).overrideMaterial) part.shadow = false;
+        else part.picture = false;
+        return;
       }
       draw.call(renderer, object, material, scene, camera, lights, group, clipping, pass);
       quick?.drawn(object as Of<'drawn'>[0], material as Of<'drawn'>[1], lights, pass);
@@ -95,9 +113,14 @@ export class ShaderGate {
     return this.#pending + this.#left;
   }
 
-  open(): void {
+  /** The picture had to wait for new shaders. */
+  get built(): boolean {
+    return this.#spent > 1;
+  }
+
+  open(paused = false): void {
     this.#open = true;
-    this.#budget = this.covered() ? COVERED : PLAYING;
+    this.#budget = this.covered() ? COVERED : paused ? PAUSED : PLAYING;
     this.#spent = this.#skipped = 0;
   }
 

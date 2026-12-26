@@ -65,7 +65,7 @@ Shadows switched off in the settings: `shadowCascades`, `shadowMapSize` and `sha
 - Hide whole groups (`visible = false`) instead of many children: three.js still walks through every visible object once per pass (picture + each shadow cascade).
 - Brightness: a sunlit white wall is about 1. Glow starts at 1.6 **after** exposure, so by day a lamp needs `emissive` 2 or more, at night about 0.7.
 - Draw into your own texture in `update` or `lateUpdate`, with `renderer.setRenderTarget(...)` and back to `null`.
-- `await render.precompile(object)` before the first `scene.add` avoids the hitch of building shaders.
+- Every mesh that hangs in the scene, hidden or not, gets its shaders ahead of time (`rehearsal.ts`): create pools at the start, not at first use. `await render.precompile(object)` does the same for a thing that is not in the scene yet, all passes included.
 - Never touch `renderer.toneMappingExposure`; the meter writes it every frame.
 
 ## Looking and measuring

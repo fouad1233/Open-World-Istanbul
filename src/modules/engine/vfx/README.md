@@ -39,8 +39,8 @@ in WebGPU and in WebGL2 without compute shaders, and any moment can be shown at 
 Smoke must be drawn from far to near. The `soft` pool measures up to 1500 distances per frame and sorts by counting; more
 particles take a few frames. Colour is stored multiplied by its cover, so flames (only add light) and smoke (hides) share one draw call.
 
-`start()` waits for nothing. The sheet is painted in a worker; once it has arrived and the game runs, `update()` builds one of the
-five pipelines every six frames (F3 → `warm-up ms`). An effect that comes earlier builds its own pipeline and costs one slow frame.
+`start()` waits for nothing. The sheet is painted in a worker; the shaders of the
+five meshes are written behind the loading screen by the rehearsal of the `render` module, like those of every hidden mesh in the scene.
 
 | File | Job |
 | --- | --- |

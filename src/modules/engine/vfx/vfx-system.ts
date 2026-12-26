@@ -1,4 +1,4 @@
-import { Vector3, type Mesh, type Node, type PerspectiveCamera } from 'three/webgpu';
+import { Vector3, type Node, type PerspectiveCamera } from 'three/webgpu';
 import { luminance, mix, vec3 } from 'three/tsl';
 import type { AmbientVfxId } from '@contracts/ext/vfx.ts';
 import type { GameContext, LightService, Point3, RenderService, VfxHandle, VfxId, VfxService } from '@contracts';
@@ -24,12 +24,10 @@ const DECALS = 256;
 const SKID_SEGMENTS = 3000;
 const LIGHTS = 8;
 const CELL_SIZE = 256;
-/** Frames between two pipelines. */
-const WARM_GAP = 6;
 
 /** All effects of the game in at most five draw calls. */
 export class VfxSystem implements VfxService {
-  readonly stats = { particles: 0, emitters: 0, cpuMs: 0, drawCalls: 0, warmUpMs: 0 };
+  readonly stats = { particles: 0, emitters: 0, cpuMs: 0, drawCalls: 0 };
   readonly effects: Effects;
   readonly fireworksShow: Fireworks;
   readonly view = new View();
@@ -47,11 +45,6 @@ export class VfxSystem implements VfxService {
   readonly #off: Array<() => void> = [];
   /** Seconds on the clock when the shader time was 0: keeps the numbers in the shaders small and exact. */
   #epoch = 0;
-  /** Meshes whose pipelines are not built yet. */
-  readonly #cold: Mesh[];
-  #compiling = false;
-  #nextWarm = 0;
-  #loaded = false;
   #gone = false;
 
   constructor(ctx: GameContext, render: RenderService) {
@@ -82,8 +75,7 @@ export class VfxSystem implements VfxService {
     this.#glow = new GlowLights(services.tryGet('lights') as LightService | undefined, LIGHTS);
     this.#decals = new Decals(shading, DECALS, () => rng.next());
     this.#skids = new Skids(shading, SKID_SEGMENTS);
-    this.#cold = [this.#meshes[1]!, this.#meshes[2]!, this.#skids.mesh, this.#decals.mesh, this.#meshes[0]!];
-    render.scene.add(...this.#cold);
+    render.scene.add(...this.#meshes, this.#skids.mesh, this.#decals.mesh);
 
     this.effects = new Effects({
       spawner: this.#spawner, view: this.view, probe: this.#probe, glow: this.#glow, sun: this.#sun, random: () => rng.next(),
@@ -102,23 +94,6 @@ export class VfxSystem implements VfxService {
     const sheet = jobs ? await jobs.run('vfx/atlas', { cell: CELL_SIZE }, { priority: 5 }) : paintSheet(CELL_SIZE);
     if (this.#gone) return;
     this.#shading.load(sheet);
-    this.#loaded = true;
-  }
-
-  /**
-   * Builds one pipeline every few frames, so that the first explosion finds them. Building takes up to 0.2 s of main thread
-   * each: this runs behind the last seconds of the loading screen. An effect that comes earlier builds its own.
-   */
-  #warmUp(): void {
-    if (!this.#loaded || this.#compiling || !this.#cold.length || this.#ctx.time.frame < this.#nextWarm) return;
-    const mesh = this.#cold.shift()!;
-    this.#compiling = true;
-    const started = performance.now(), built = this.#ctx.services.get('render').precompile(mesh);
-    this.stats.warmUpMs += performance.now() - started;
-    built.catch((error: unknown) => this.#ctx.log('vfx').warn(`${mesh.name}: precompile failed`, error)).finally(() => {
-      this.#compiling = false;
-      this.#nextWarm = this.#ctx.time.frame + WARM_GAP;
-    });
   }
 
   burst(id: VfxId, position: Point3, opts?: EffectOptions): void {
@@ -163,7 +138,6 @@ export class VfxSystem implements VfxService {
   }
 
   update(dt: number): void {
-    this.#warmUp();
     const started = performance.now(), shading = this.#shading;
     if (this.#ctx.time.elapsed - this.#epoch > 7200 && this.stats.particles === 0 && !this.fireworksShow.running) this.clear();
     const now = this.#now, { night, sunDirection, sunColor, wind } = globals;
@@ -237,7 +211,6 @@ export class VfxSystem implements VfxService {
       debug.value(group, 'emitters', () => stats.emitters),
       debug.value(group, 'draw calls', () => stats.drawCalls),
       debug.value(group, 'ms per frame', () => stats.cpuMs.toFixed(2)),
-      debug.value(group, 'warm-up ms, meshes left', () => `${stats.warmUpMs.toFixed(0)}, ${this.#cold.length}`),
       debug.value(group, 'decals / skid segments', () => `${this.#decals.count} / ${this.#skids.count}`),
       debug.action(group, 'fireworks', () => this.fireworks(ahead(260), { seconds: 60 })),
       debug.action(group, 'explosion', () => this.burst('explosion', ahead(18))),
