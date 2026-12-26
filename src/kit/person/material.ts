@@ -113,7 +113,7 @@ export function personMaterial({ row, position, vertex, bind, hero }: PersonMate
       color = color.mul(fold.shade) as V3;
     }
     // Dark at the root, bleached by the sun at the tip, and no hair like the next.
-    color = select(strands, color.mul(1.35).add(vec3(0.005, 0.0028, 0.0016)).mul(mix(vec3(0.75), vec3(1.35, 1.15, 1), tip)), color) as V3;
+    color = select(strands, color.mul(1.12).add(vec3(0.005, 0.0028, 0.0016)).mul(mix(vec3(0.75), vec3(1.22, 1.1, 1), tip)), color) as V3;
     // Both sides of a card belong to the same round head.
     normal = select(strands, normal.mul(faceDirection), normal) as V3;
     // Between the strands one sees through, more and more towards their tips.

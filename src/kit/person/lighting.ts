@@ -48,7 +48,7 @@ export class StrandLighting extends SkinLighting {
     super.direct(light, builder);
     const { lightDirection, lightColor, reflectedLight } = light as unknown as { lightDirection: V3; lightColor: V3; reflectedLight: { directDiffuse: V3; directSpecular: V3 } };
     const facing = normalView.dot(lightDirection), across = facing.negate().clamp().mul(0.75).add(0.25).mul(this.#thin).mul(this.#flesh);
-    reflectedLight.directDiffuse.addAssign(lightColor.mul(diffuseColor.rgb).mul(vec3(0.55, 0.13, 0.06)).mul(across.mul(0.55 / Math.PI)));
+    reflectedLight.directDiffuse.addAssign(lightColor.mul(diffuseColor.rgb).mul(vec3(0.38, 0.1, 0.05)).mul(across.mul(0.55 / Math.PI)));
     const half = lightDirection.add(positionViewDirection).normalize(), lit = facing.add(0.35).div(1.35).clamp();
     const lobe = (shift: number, power: number): F => {
       const c = this.#along.add(normalView.mul(this.#shift.add(shift))).normalize().dot(half);
@@ -57,7 +57,7 @@ export class StrandLighting extends SkinLighting {
     // Under the sharp shine of the surface lies a broad one of the oil in the pores.
     const broad = normalView.dot(half).clamp().pow(9).mul(facing.clamp()).mul(0.028 * 11 / (8 * Math.PI));
     reflectedLight.directSpecular.addAssign(lightColor.mul(broad.mul(this.#flesh)));
-    const shine = vec3(0.013, 0.0115, 0.01).mul(lobe(-0.08, 90)).add(diffuseColor.rgb.mul(0.3).mul(lobe(0.12, 20)));
+    const shine = vec3(0.013, 0.0115, 0.01).mul(lobe(-0.08, 90)).add(diffuseColor.rgb.mul(0.2).mul(lobe(0.12, 20)));
     reflectedLight.directSpecular.addAssign(shine.mul(lightColor).mul(lit).mul(this.#hair));
   }
 }

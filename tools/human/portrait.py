@@ -176,7 +176,7 @@ def bake(folder: str, head: tuple[Part, Piece], hands: tuple[Part, Piece], eyes:
     oily = 0.95 * _bump(np.hypot(side * 0.6, y - 0.048), 0.026) + _bump(np.linalg.norm(m - [0, -0.03, -0.045], axis=1), 0.021) + 0.55 * _bump(np.hypot(side, y + 0.098), 0.012) + 0.35 * _bump(np.hypot(side - 0.043, y + 0.02), 0.014)
     rough = 0.54 - 0.11 * np.clip(oily, 0, 1) * front + 0.05 * beard + 0.1 * scalp - 0.3 * lid * smoothstep(0.002, -0.003, y)
     rough = sheet(rough + 0.03 * noise(tx.x, 0.01, 5)) - 0.13 * lips
-    thin = sheet(np.clip(ear * smoothstep(0.02, 0.05, z) + 0.6 * _bump(np.linalg.norm(m - [0.0145, -0.041, -0.026], axis=1), 0.008), 0, 1))
+    thin = sheet(np.clip(ear * smoothstep(0.02, 0.05, z) + 0.2 * _bump(np.linalg.norm(m - [0.0145, -0.041, -0.026], axis=1), 0.008), 0, 1))
     cover = np.maximum(np.maximum(cover, brows), sheet(upper) * 0.92)
 
     # Hands: the photograph as it is, and at the wrist the plain skin of the arm.
