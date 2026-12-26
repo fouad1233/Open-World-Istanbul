@@ -40,6 +40,8 @@ describe.skipIf(!bench.hasMap)('a chase with real cars', () => {
     yard = await openYard({ ground: [{ shape: 'box', center: [here.x, -1, here.z], halfExtents: [4000, 1, 4000] }], more: [map, ...more], catalogue: new Catalogue(cars, carCode, () => {}) });
     wanted = yard.ctx.services.get('wanted') as unknown as Wanted;
     yard.ctx.settings.set('trafficDensity', 0.25);
+    // The chase runs in simulated time, but code loads in real time: on a slow machine the helicopter would take off half a minute late.
+    await Promise.all(Object.values(cars).filter((c) => /police|water-cannon/.test(c.id)).map((c) => yard.vehicles.load(c.id)));
   }, 120_000);
   afterAll(() => yard?.kernel.dispose());
 
@@ -87,7 +89,10 @@ describe.skipIf(!bench.hasMap)('a chase with real cars', () => {
     for (const level of [1, 2, 3, 4, 5]) table[level] = await chase(level, 60, 17);
     for (const [level, row] of Object.entries(table)) console.log(level, JSON.stringify(row));
     expect(Object.values(table).filter((row) => parseFloat(String(row['first car near'])) > 0).length).toBeGreaterThanOrEqual(1);
-    expect(parseFloat(String(table[4]!.helicopter))).toBeLessThan(70);
+    // Two of the chases have one. While the police only search, it circles over the place where the suspect was last seen, not over the suspect.
+    const over = Object.values(table).map((row) => parseFloat(String(row.helicopter))).filter(Number.isFinite);
+    expect(over).toHaveLength(2);
+    expect(Math.min(...over)).toBeLessThan(70);
   }, 200_000);
 
   it('a road block stands across the road ahead, and its spikes take the air out of the tyres', async () => {
