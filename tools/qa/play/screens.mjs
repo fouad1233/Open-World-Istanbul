@@ -189,6 +189,27 @@ export const screens = {
   's-cheats': page('Hile defteri'),
   's-missions': page('Görevler'),
   's-saves': page('Kayıt'),
+  async 's-back'(g) {
+    // The back gesture of Android: pauses, closes what is open, and never leaves the page.
+    await g.go([41.03715, 28.98545], 0);
+    await g.fingers.tap(560, 60);
+    await g.run(0.3);
+    const now = () => g.eval(() => ({ menu: window.owi.services.get('menus').current, paused: window.owi.time.paused, light: !!navigator.wakeLock })), back = async () => {
+      await g.eval(() => history.back());
+      await g.tab.waitForTimeout(400);
+      await g.run(0.3);
+      return now();
+    };
+    const first = await back();
+    // The browser counts a step back only after a touch; the headline does nothing.
+    await g.fingers.tap(90, 30);
+    await g.run(0.3);
+    const second = await back();
+    await g.fingers.tap(560, 60);
+    await g.run(0.3);
+    await done(g);
+    return [first.menu === 'pause' && first.paused && second.menu === null && !second.paused, `the first gesture opens "${first.menu}" (stands still: ${first.paused}), the next one closes it: ${second.menu === null}`];
+  },
   async 's-map'(g) {
     await touch(g, '.hud-radar canvas');
     await g.run(0.6);

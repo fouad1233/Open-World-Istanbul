@@ -81,7 +81,7 @@ export const street = {
   async 'touch-bench'(g) {
     await go(g, SQUARE, 0);
     const at = await g.eval(() => {
-      const qa = window.__qa, p = qa.player.position, s = qa.service('spots').nearestFree(p.x, p.z, 200, (o) => o.kind === 'bench' || o.kind === 'seat');
+      const qa = window.__qa, p = qa.player.position, s = qa.service('spots').nearestFree(p.x, p.z, 200, (o) => o.kind === 'seat' && !o.on && !!o.tags?.includes('bench'));
       return s && { kind: s.kind, from: { x: s.position.x - Math.sin(s.yaw) * 0.9, y: s.position.y + 0.1, z: s.position.z - Math.cos(s.yaw) * 0.9 }, to: { ...s.position } };
     });
     if (!at) return [false, 'no free bench within 200 m'];
