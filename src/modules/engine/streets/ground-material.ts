@@ -12,8 +12,8 @@ type V4 = Node<'vec4'>;
 
 /** Length of a kerbstone. */
 const STONE = 0.8;
-/** Where the road was dug up for pipes: at most one repair per field of this size, metres along and across the street. */
-const DUG = [11, 5.5] as const;
+/** Where the road was dug up for pipes: at most one repair per field of this size, metres east and south (asphalt keeps one direction across tile borders). */
+const DUG = [8, 4.5] as const;
 
 function lookTable(): DataTexture {
   const n = LOOKS.length, data = new Float32Array(n * 3 * 4), c = new Color();
@@ -47,14 +47,14 @@ export function groundMaterial(): MeshStandardNodeMaterial {
 
   // Repairs: a rectangle of other asphalt, its cut edge closed with bitumen.
   const size = vec2(...DUG), field = at.div(size).floor() as V2, chance = hash2(field.add(seed.mul(255).round().mul(3)) as V2), other = hash2(field.add(41.3) as V2);
-  const half = vec2(other.mul(3.2).add(0.7), chance.mul(23).fract().mul(1.5).add(0.45)), off = at.sub(field.add(0.5).mul(size)).abs().sub(half) as V2;
-  const rim = off.x.max(off.y).add(fine.g.sub(0.5).mul(0.12)) as F, pixel = fwidth(at.x).add(fwidth(at.y)).max(0.002) as F, asphalt = step(0.01, worn).mul(step(0.62, chance)) as F;
+  const half = vec2(other.mul(1.9).add(0.5), chance.mul(23).fract().mul(1.1).add(0.4)), off = at.sub(field.add(0.5).mul(size)).abs().sub(half) as V2;
+  const rim = off.x.max(off.y).add(fine.g.sub(0.5).mul(0.12)) as F, pixel = fwidth(at.x).add(fwidth(at.y)).max(0.002) as F, asphalt = step(0.01, worn).mul(step(0.5, chance)) as F;
   const repair = smoothstep(pixel, pixel.negate(), rim).mul(asphalt) as F, cut = smoothstep(pixel.add(0.035), float(0.012), rim.abs() as F).mul(smoothstep(0.12, 0.03, pixel)).mul(asphalt) as F;
 
   // Large shades: sections laid in different years, dust, damp corners.
   const tone = broad.r.sub(0.5).mul(0.34).add(near.g.sub(0.5).mul(0.3)).add(fine.b.sub(0.5).mul(0.12)).mul(patches).add(1).add(seed.sub(0.5).mul(0.1)) as F;
   let color = a.rgb.mul(grain).mul(tone).mul(mix(1, hollow, 0.35)).mul(mix(0.55, 1, light)) as V3;
-  color = color.mul(mix(1, other.mul(0.45).add(0.66), repair)).mul(cut.mul(0.6).oneMinus()) as V3;
+  color = color.mul(mix(1, other.mul(0.5).add(0.6), repair)).mul(cut.mul(0.6).oneMinus()) as V3;
   // Dust and moss gather where nobody walks: at the foot of walls and steps.
   color = mix(color.mul(vec3(0.74, 0.7, 0.6)), color, smoothstep(0.55, 0.95, light.add(fine.a.sub(0.5).mul(0.3)))) as V3;
   color = mix(color, color.mul(vec3(1.07, 1, 0.9)), smoothstep(0.5, 0.8, near.b).mul(patches).mul(0.7)) as V3;

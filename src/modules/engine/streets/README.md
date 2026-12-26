@@ -29,7 +29,7 @@ flowchart LR
 | File | Job |
 | --- | --- |
 | `looks.ts` | how every kind of paving looks: colour, texture, repeat, wear. **Change streets here** |
-| `ground-material.ts` | paving, asphalt with worn patches, kerb joints and painted kerbs |
+| `ground-material.ts` | paving, asphalt with worn patches and repairs (one surface per pixel: two texture reads), kerb joints and painted kerbs |
 | `marks-material.ts` | everything flat on top: paint, tram rails, covers, drains, trenches, oil, studs for the blind |
 | `screens-material.ts` | bars, wire mesh and ironwork on flat sheets |
 | `noise.ts` | seamless clouds for all three, and the dial for wear |
