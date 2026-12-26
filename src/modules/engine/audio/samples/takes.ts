@@ -3,12 +3,12 @@ import type { Take } from './takes-types.ts';
 
 /** File in `public/sounds` -> its engine loops, slowest first. */
 export const ENGINE_TAKES: Record<string, readonly Take[]> = {
-  i3: [{ rpm: 850, at: 0.12, length: 2.7615 }, { rpm: 1428, at: 3.1715, length: 2.772719 }, { rpm: 2878, at: 6.23422, length: 1.72325 }, { rpm: 3876, at: 8.24747, length: 0.825531 }, { rpm: 6144, at: 9.363, length: 0.6575 }],
-  i4: [{ rpm: 800, at: 0.12, length: 2.558562 }, { rpm: 1392, at: 2.96856, length: 2.197625 }, { rpm: 2159, at: 5.45619, length: 1.72325 }, { rpm: 2907, at: 7.46944, length: 0.825531 }, { rpm: 4608, at: 8.58497, length: 0.6575 }],
-  i6: [{ rpm: 771, at: 0.12, length: 2.70025 }, { rpm: 2064, at: 3.11025, length: 1.346844 }, { rpm: 3409, at: 4.74709, length: 2.998281 }, { rpm: 5036, at: 8.03538, length: 0.981 }, { rpm: 7479, at: 9.30637, length: 0.815562 }],
-  v6: [{ rpm: 750, at: 0.12, length: 2.429688 }, { rpm: 1454, at: 2.83969, length: 1.936625 }, { rpm: 2064, at: 5.06631, length: 1.346844 }, { rpm: 3438, at: 6.70316, length: 1.34 }, { rpm: 5036, at: 8.33316, length: 0.981 }, { rpm: 7479, at: 9.60416, length: 0.815562 }],
-  v8: [{ rpm: 680, at: 0.12, length: 2.507406 }, { rpm: 1322, at: 2.91741, length: 1.936625 }, { rpm: 1938, at: 5.14403, length: 1.651 }, { rpm: 3034, at: 7.08503, length: 1.34 }, { rpm: 4280, at: 8.71503, length: 0.981 }, { rpm: 5984, at: 9.98603, length: 0.815562 }],
-  v10: [{ rpm: 901, at: 0.12, length: 2.70025 }, { rpm: 2427, at: 3.11025, length: 1.34 }, { rpm: 3273, at: 4.74025, length: 0.981 }, { rpm: 4862, at: 6.01125, length: 0.815562 }],
+  i3: [{ rpm: 850, at: 0.12, length: 2.7615 }, { rpm: 1428, at: 3.1715, length: 2.772719 }, { rpm: 2878, at: 6.23422, length: 1.72325 }, { rpm: 3960, at: 8.24747, length: 0.72725 }, { rpm: 6070, at: 9.26472, length: 0.441531 }],
+  i4: [{ rpm: 800, at: 0.12, length: 2.558562 }, { rpm: 1392, at: 2.96856, length: 2.197625 }, { rpm: 2159, at: 5.45619, length: 1.72325 }, { rpm: 2970, at: 7.46944, length: 0.72725 }, { rpm: 4552, at: 8.48669, length: 0.441531 }],
+  i6: [{ rpm: 771, at: 0.12, length: 2.70025 }, { rpm: 2224, at: 3.11025, length: 1.007156 }, { rpm: 3409, at: 4.40741, length: 2.998281 }, { rpm: 5036, at: 7.69569, length: 0.981 }, { rpm: 7479, at: 8.96669, length: 0.815562 }],
+  v6: [{ rpm: 750, at: 0.12, length: 2.429688 }, { rpm: 1454, at: 2.83969, length: 1.936625 }, { rpm: 2224, at: 5.06631, length: 1.007156 }, { rpm: 3438, at: 6.36347, length: 1.166969 }, { rpm: 5036, at: 7.82044, length: 0.981 }, { rpm: 7479, at: 9.09144, length: 0.815562 }],
+  v8: [{ rpm: 680, at: 0.12, length: 2.507406 }, { rpm: 1322, at: 2.91741, length: 1.936625 }, { rpm: 1938, at: 5.14403, length: 1.651 }, { rpm: 3033, at: 7.08503, length: 1.166969 }, { rpm: 4280, at: 8.542, length: 0.981 }, { rpm: 5984, at: 9.813, length: 0.815562 }],
+  v10: [{ rpm: 901, at: 0.12, length: 2.70025 }, { rpm: 2427, at: 3.11025, length: 1.166969 }, { rpm: 3273, at: 4.56722, length: 0.981 }, { rpm: 4862, at: 5.83822, length: 0.815562 }],
   diesel: [{ rpm: 835, at: 0.12, length: 2.146438 }, { rpm: 1799, at: 2.55644, length: 1.667563 }, { rpm: 2355, at: 4.514, length: 1.68175 }, { rpm: 3109, at: 6.48575, length: 1.042188 }],
   truck: [{ rpm: 586, at: 0.12, length: 2.557313 }, { rpm: 1091, at: 2.96731, length: 1.358219 }],
   bus: [{ rpm: 630, at: 0.12, length: 2.915344 }, { rpm: 1296, at: 3.32534, length: 1.681188 }],

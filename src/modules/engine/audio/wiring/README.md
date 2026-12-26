@@ -24,3 +24,5 @@ flowchart LR
 - Thunder comes with `env:thunder`; the environment has already waited for the sound to travel.
 - Waves (`water.quay`) sound when water lies within 42 m of the ears, from the side where the water is.
 - Animals and people are not placed here: their own modules do that.
+- At most 12 vehicles sound at once, the nearest (measured as a share of their reach); the own one always. One neighbour honks at a time, within 25 m.
+- `vehicle.alarm` chirps; it is no longer the horn.

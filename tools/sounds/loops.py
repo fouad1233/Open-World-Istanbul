@@ -4,7 +4,7 @@ from scipy.ndimage import gaussian_filter1d, median_filter
 from scipy.signal import butter, resample_poly, sosfiltfilt, stft
 
 
-def ridge(x: np.ndarray, rate: int, hint: float) -> tuple[np.ndarray, float, float]:
+def ridge(x: np.ndarray, rate: int, hint: float, agile: float = 0.02) -> tuple[np.ndarray, float, float]:
     """Phase (in periods, per sample) of the spectral line that starts near `hint` Hz; also its lowest and highest frequency."""
     down = max(1, rate // 2000)
     y, r = resample_poly(x, 1, down), rate / down
@@ -16,7 +16,7 @@ def ridge(x: np.ndarray, rate: int, hint: float) -> tuple[np.ndarray, float, flo
     line, at = np.zeros(s.shape[1]), hint
     # The first look may be wrong by a tenth, later steps move slowly.
     for j in range(s.shape[1]):
-        width = 0.1 if j == 0 else 0.012
+        width = 0.1 if j == 0 else agile
         i0, i1 = np.searchsorted(f, [at * (1 - width), at * (1 + width)])
         line[j] = at = f[i0 + int(np.argmax(s[i0:i1 + 1, j]))]
     line = gaussian_filter1d(median_filter(line, 7, mode="nearest"), 4, mode="nearest")
