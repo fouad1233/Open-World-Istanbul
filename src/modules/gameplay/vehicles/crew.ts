@@ -6,8 +6,8 @@ import { exitSpot, seatOf, seatPoint } from './seats.ts';
 import { pitchOf, rollOf } from './quat.ts';
 import { Sitter } from './sitter.ts';
 
-/** Seconds a car alarm howls. */
-const ALARM = 14;
+/** Seconds a car alarm howls, and how long it does so once the thief has started the engine: a chirp, not a headache. */
+const ALARM = 7, SILENCED = 1.2;
 /** Seconds after which nobody is the victim of a theft any more. */
 const VICTIM = 6;
 
@@ -165,6 +165,7 @@ export class Crew {
   #steal(v: VehicleActor): void {
     if (v.stolen || v.tags.has('owned')) return;
     v.stolen = true;
+    v.alarmFor = Math.min(v.alarmFor, SILENCED);
     const victim = this.#victims.get(v), fresh = victim && this.#ctx.time.elapsed - victim.at < VICTIM;
     this.#victims.delete(v);
     this.#ctx.events.emit('vehicle:stolen', { vehicle: v, from: fresh ? victim.who : null });

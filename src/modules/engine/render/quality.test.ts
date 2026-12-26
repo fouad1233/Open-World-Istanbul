@@ -56,6 +56,17 @@ describe('quality', () => {
     }
   });
 
+  it('asks half the work of a phone, under a picture as sharp as before', () => {
+    // Galaxy S26 on its side.
+    const [w, h, d] = [780, 360, 3], area = w * h;
+    expect(area * pixelRatio('medium', w, h, d, 1, true) ** 2).toBeLessThan(0.76e6);
+    expect(canvasRatio('medium', w, h, d, true)).toBeGreaterThan(2.6);
+    const phone = presetFor('medium', { shadows: true, viewDistance: 1 }, true);
+    expect(phone).toMatchObject({ level: 'medium', shadowCascades: 1, bloom: false });
+    expect(phone.nearRadius).toBeGreaterThan(PRESETS.low.nearRadius);
+    expect(presetFor('low', { shadows: true, viewDistance: 1 }, true)).toEqual(presetFor('low', { shadows: true, viewDistance: 1 }));
+  });
+
   it('applies the settings of the player', () => {
     const p = presetFor('high', { shadows: false, viewDistance: 0.5 });
     expect(p).toMatchObject({ shadowCascades: 0, shadowMapSize: 0, nearRadius: PRESETS.high.nearRadius / 2 });

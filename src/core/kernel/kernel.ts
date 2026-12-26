@@ -18,8 +18,8 @@ export interface KernelOptions extends PlanOptions {
   seed?: string;
   /** Upper limit of simulated time per frame; slower machines get slow motion instead of a spiral. */
   maxFrameDt?: number;
-  /** The next picture comes at the earliest this many milliseconds after the last one. */
-  minFrameMs?: number;
+  /** The next picture comes at the earliest this many milliseconds after the last one. Asked before every picture. */
+  minFrameMs?: () => number;
 }
 
 export interface ModuleReport {
@@ -228,7 +228,7 @@ export class Kernel {
     this.#last = performance.now();
     const loop = (now: number): void => {
       this.#raf = requestAnimationFrame(loop);
-      if (now - this.#last < (this.#opts.minFrameMs ?? 0)) return;
+      if (now - this.#last < (this.#opts.minFrameMs?.() ?? 0)) return;
       const dt = Math.max(0, (now - this.#last) / 1000);
       this.#last = now;
       this.step(dt);

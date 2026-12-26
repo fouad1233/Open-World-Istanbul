@@ -1,6 +1,9 @@
 import type { GameModule, ModuleManifest } from '@contracts';
 import { Kernel, type LogLevel, type ModuleSource } from '@core';
+import '@contracts/ext/loading.ts';
+import '@contracts/ext/menus.ts';
 import { bootScreen } from './app/boot-screen.ts';
+import { shortestFrame } from './app/pace.ts';
 
 // The folders are the plug-in list: every src/modules/<layer>/<id>/ with a manifest.json takes part.
 const manifests = import.meta.glob<ModuleManifest>('./modules/*/*/manifest.json', { eager: true, import: 'default' });
@@ -18,8 +21,12 @@ const kernel = new Kernel(sources, {
   only: list('only'),
   disable: list('disable'),
   logLevel: (params.get('log') as LogLevel | null) ?? (import.meta.env.DEV ? 'info' : 'warn'),
-  // The screens of new phones run at 120 pictures per second; half of them keep the hand cool and the battery full.
-  minFrameMs: matchMedia('(pointer: coarse)').matches ? 14 : 0,
+  minFrameMs: () => shortestFrame({
+    limit: kernel.settings.get('fpsLimit'),
+    menu: kernel.services.tryGet('menus')?.current === 'start',
+    // Whoever waits for the loading screen may do something else meanwhile.
+    focused: document.hasFocus() || kernel.services.tryGet('loading')?.visible === true,
+  }),
 });
 /** Console access: `owi.services.get('player')`, `owi.reports`. */
 Object.assign(window, { owi: kernel });

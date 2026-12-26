@@ -20,7 +20,7 @@ export function gearboxOf(def: Pick<VehicleDef, 'class' | 'tags' | 'sound' | 'ph
 }
 
 /** dB that the engine gains at full throttle over an ordinary car. */
-export const LOUDER: Partial<Record<VehicleClass, number>> = { race: 4, super: 4, rally: 3, sports: 2 };
+export const LOUDER: Partial<Record<VehicleClass, number>> = { race: 2, super: 2, rally: 1.5, sports: 1 };
 
 /** Cars whose exhaust may crackle when the driver lifts the foot. */
 export const isTuned = (def: Pick<VehicleDef, 'class' | 'tags'>): boolean =>

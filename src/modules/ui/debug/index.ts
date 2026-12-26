@@ -1,6 +1,6 @@
 import type { GameContext, GameModule, Unsubscribe } from '@contracts';
 import './debug.css';
-import { el, ItemList, LogList, ModuleTable } from './sections.ts';
+import { el, ItemList, kernel, LogList, ModuleTable } from './sections.ts';
 import { TeleportBox } from './teleport.ts';
 
 const REFRESH = 0.2;
@@ -89,7 +89,9 @@ class DebugPanel {
     this.#last = now;
     const time = now - this.#since;
     if (time < 500) return;
-    this.#fps.textContent = `${Math.round((this.#frames * 1000) / time)} fps · ${this.#slowest.toFixed(0)} ms`;
+    const r = this.#ctx.services.tryGet('render'), all = [...(kernel()?.reports?.values() ?? [])].reduce((sum, m) => sum + m.frameMs, 0), pictures = Math.round((this.#frames * 1000) / time), n = (v: number): string => v.toFixed(1);
+    // What somebody can photograph and send who has no F3 key: load of processor and card, size of the scene and of the picture, amount of work.
+    this.#fps.textContent = `${pictures} fps · ${this.#slowest.toFixed(0)} ms${r ? ` · CPU ${n(all)} · GPU ${n(r.stats.gpuMs)} · ${r.quality.level} ${r.sceneSize?.join('×') ?? ''} → ${r.renderer.domElement.width}×${r.renderer.domElement.height} · ${r.stats.drawCalls} · ${n(r.stats.triangles / 1e6)} M · ${r.backend}` : ''}`;
     this.#frames = this.#slowest = 0;
     this.#since = now;
   }

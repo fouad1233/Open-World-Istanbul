@@ -3,10 +3,13 @@ import { LEVELS } from './quality.ts';
 
 /** Frames without a word after a change (they still carry the old load), and frames that are measured. */
 const REST = 6, WINDOW = 16;
-/** Milliseconds the card may need for one picture. A better preset costs about twice as much. */
-const ROOM = 6.5, FULL = 15.5;
+/**
+ * Milliseconds the card may need for one picture. A better preset costs about twice as much. At 60 pictures a second 10 ms keep it busy for
+ * 60 % of the time; more is possible, but then every laptop gets loud and every phone hot.
+ */
+const ROOM = 4, FULL = 10;
 /** Milliseconds between two pictures where the card cannot be asked. */
-const TOO_SLOW = 30;
+const TOO_SLOW = 19;
 
 /**
  * Finds the right preset behind the loading screen, once for every graphics card. A change of preset builds all shaders anew;

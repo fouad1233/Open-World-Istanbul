@@ -1,4 +1,4 @@
-import { AgXToneMapping, GPUTimer, PCFShadowMap, PerspectiveCamera, Scene, type Object3D, type WebGPURenderer } from 'three/webgpu';
+import { AgXToneMapping, PCFShadowMap, PerspectiveCamera, Quaternion, Scene, Vector3, type Object3D, type WebGPURenderer } from 'three/webgpu';
 import type { GameContext, LocalText, QualityLevel, QualityPreset, RenderService } from '@contracts';
 import '@contracts/ext/loading.ts';
 import '@contracts/ext/render.ts';
@@ -6,6 +6,7 @@ import { setSurfaceResolution } from '@kit/render/surface-textures.ts';
 import { keepBooks, readBetweenFrames } from './bookkeeping.ts';
 import { Calibration } from './calibration.ts';
 import { showDeviceLoss } from './device-loss.ts';
+import { CardClock } from './card-clock.ts';
 import { ExposureMeter } from './exposure-meter.ts';
 import { Governor } from './governor.ts';
 import { createRenderer, type GpuInfo } from './gpu.ts';
@@ -14,7 +15,9 @@ import { PostChain, type Effects } from './post-chain.ts';
 import { canvasRatio, guessLevel, LEVELS, pixelRatio, presetFor } from './quality.ts';
 import { ShaderGate } from './shader-gate.ts';
 
-const MEMORY_KEY = 'owi.render.auto';
+const MEMORY_KEY = 'owi.render.cool';
+/** Milliseconds between two pictures of a scene that stands still. */
+const STANDS = 250;
 const PHONE = /Android|iPhone|iPad|Mobile/i;
 /** Frames between two GPU time measurements; each one costs a small readback. */
 const TIMER_EVERY = 20;
@@ -49,7 +52,7 @@ export class RenderSystem implements RenderService {
   #governor: Governor;
   /** Only on the first start with this graphics card. */
   #calibration: Calibration | undefined;
-  readonly #timer: GPUTimer;
+  readonly #clock: CardClock;
   readonly #off: Array<() => void> = [];
   /** Developer switches on top of the preset. */
   readonly #effects: Partial<Effects> = {};
@@ -71,6 +74,8 @@ export class RenderSystem implements RenderService {
   /** When the last picture was drawn and how long the one before it took, in milliseconds. */
   #drawn = 0;
   #took = 0;
+  readonly #seen = { p: new Vector3(), q: new Quaternion(), fov: 0 };
+  readonly #handheld: boolean;
   #night: () => number = () => 0;
 
   private constructor(ctx: GameContext, renderer: WebGPURenderer, gpu: GpuInfo) {
@@ -80,14 +85,14 @@ export class RenderSystem implements RenderService {
     this.backend = gpu.backend;
     this.#still = ctx.params.has('shot');
     this.#forced = LEVELS.find((l) => l === ctx.params.get('quality'));
+    this.#handheld = PHONE.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
     const guess = guessLevel({
-      gpu, cores: navigator.hardwareConcurrency || 4, memory: (navigator as { deviceMemory?: number }).deviceMemory ?? 8,
-      mobile: PHONE.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)),
+      gpu, cores: navigator.hardwareConcurrency || 4, memory: (navigator as { deviceMemory?: number }).deviceMemory ?? 8, mobile: this.#handheld,
     });
     const known = remembered(gpu.name, guess.max);
     this.#governor = new Governor(known ?? guess.level, guess.max);
     if (!known && !gpu.software && this.#auto() && !this.#still) this.#calibration = new Calibration(guess.level, guess.max);
-    this.#quality = presetFor(this.#level(), ctx.settings.all());
+    this.#quality = presetFor(this.#level(), ctx.settings.all(), this.#handheld);
     // Before the first material: a weak machine and every phone load 3 MB of surfaces instead of 10 and keep a quarter of them in memory.
     if (this.#quality.level === 'low' || PHONE.test(navigator.userAgent)) setSurfaceResolution(256);
     keepBooks(renderer);
@@ -106,7 +111,7 @@ export class RenderSystem implements RenderService {
     // The kernel owns the loop: one kernel frame is one renderer frame.
     renderer.frameAutoUpdate = false;
     this.meter = new ExposureMeter(renderer);
-    this.#timer = new GPUTimer(renderer);
+    this.#clock = new CardClock(renderer);
 
     this.#host = document.getElementById('game') ?? document.body;
     this.#host.append(renderer.domElement);
@@ -146,6 +151,11 @@ export class RenderSystem implements RenderService {
     return !this.#still && (this.#calm < CALM || !!this.#calibration);
   }
 
+  get sceneSize(): readonly [number, number] {
+    const { width, height } = this.renderer.domElement;
+    return [Math.round(width * this.#sceneScale), Math.round(height * this.#sceneScale)];
+  }
+
   get canvas(): HTMLCanvasElement {
     return this.renderer.domElement as HTMLCanvasElement;
   }
@@ -162,6 +172,7 @@ export class RenderSystem implements RenderService {
     stats.drawCalls = renderer.info.render.drawCalls;
     stats.triangles = Math.round(renderer.info.render.triangles);
     this.#govern(started);
+    if (this.#stands(started)) return;
     // Unfinished pictures that nobody sees would only keep a slow machine from finishing its shaders.
     if (this.#gate.pending && this.#took > SLOW && started - this.#drawn < PEEK && this.#gate.covered()) return;
     if (this.#resized) this.#resize();
@@ -170,7 +181,7 @@ export class RenderSystem implements RenderService {
     renderer.updateFrame(dt);
     updateMatrices(this.scene);
     const timed = !this.#still && (this.#frame++ % TIMER_EVERY === 0 || !!this.#calibration);
-    if (timed) this.#timer.begin();
+    if (timed) this.#clock.begin();
     // A test picture wants everything at once, and a software renderer pays dearly for every unfinished picture in between.
     if (!this.#still) this.#gate.open();
     try {
@@ -181,9 +192,21 @@ export class RenderSystem implements RenderService {
     this.#calm = this.#gate.compiling ? 0 : this.#calm + 1;
     this.#drawn = performance.now();
     this.#took = this.#drawn - started;
-    if (timed) void this.#timer.end().then((r) => (stats.gpuMs = r ? r.delta : 0));
+    if (timed) void this.#clock.end().then((ms) => (stats.gpuMs = ms), () => (stats.gpuMs = 0));
     this.meter.update(dt, this.#night(), this.#still);
     stats.frameMs += (performance.now() - started - stats.frameMs) * 0.08;
+  }
+
+  /** The game waits and so does the camera: the picture on the screen is still right. Drawing it 60 times a second would only heat the room. */
+  #stands(now: number): boolean {
+    const { time, services } = this.#ctx, { position: p, quaternion: q, fov } = this.camera, seen = this.#seen, turn = Math.abs(seen.q.dot(q));
+    const same = seen.p.distanceToSquared(p) < 1e-10 && turn > 1 - 1e-9 && seen.fov === fov;
+    seen.p.copy(p);
+    seen.q.copy(q);
+    seen.fov = fov;
+    if (!time.paused || !same || this.#still || this.#resized || this.#chainStale || this.#gate.pending || services.tryGet('photos')?.active || services.tryGet('loading')?.visible) return false;
+    // Now and then all the same: tiles and shaders may have arrived.
+    return now - this.#drawn < STANDS;
   }
 
   async precompile(object: Object3D): Promise<void> {
@@ -240,7 +263,7 @@ export class RenderSystem implements RenderService {
   }
 
   #applyQuality(): void {
-    this.#quality = presetFor(this.#level(), this.#ctx.settings.all());
+    this.#quality = presetFor(this.#level(), this.#ctx.settings.all(), this.#handheld);
     this.#chainStale = this.#resized = true;
     this.#governor.restart();
     this.#calm = 0;
@@ -262,9 +285,9 @@ export class RenderSystem implements RenderService {
   #govern(now: number): void {
     const interval = now - this.#last;
     this.#last = now;
-    if (this.#still || !this.#auto() || interval > 1e5) return;
+    if (this.#still || !this.#auto() || interval > 1e5 || this.#rests()) return;
     if (this.#calibration) return this.#calibrate(this.#calibration, interval);
-    const change = this.#governor.frame(interval, this.stats.gpuMs);
+    const limit = this.#ctx.settings.get('fpsLimit'), change = this.#governor.frame(limit === '30' || limit === '40' ? interval / 2 : interval, this.stats.gpuMs);
     if (change === 'scale') this.#resized = true;
     if (change === 'better') {
       this.#ctx.log('render').info(`quality ${this.#governor.better} from the next start on`);
@@ -275,6 +298,12 @@ export class RenderSystem implements RenderService {
       remember(this.gpu.name, this.#governor.level);
       this.#applyQuality();
     }
+  }
+
+  /** The pictures come slowly on purpose, see `app/pace.ts`: that says nothing about the machine. */
+  #rests(): boolean {
+    const { time, services } = this.#ctx;
+    return !services.tryGet('loading')?.visible && (time.paused || !document.hasFocus() || services.tryGet('menus')?.current === 'start');
   }
 
   /** Behind the first loading screen: measures as soon as the streets around stand and all shaders are there. */
@@ -312,8 +341,8 @@ export class RenderSystem implements RenderService {
     this.#resized = false;
     const width = Math.max(1, this.#host.clientWidth), height = Math.max(1, this.#host.clientHeight);
     const scale = this.#ctx.settings.get('renderScale') * (this.#auto() && !this.#still ? this.#governor.scale : 1);
-    const { level } = this.#quality, scene = pixelRatio(level, width, height, devicePixelRatio, scale);
-    const canvas = this.#enlarges ? Math.max(scene, canvasRatio(level, width, height, devicePixelRatio)) : scene;
+    const { level } = this.#quality, scene = pixelRatio(level, width, height, devicePixelRatio, scale, this.#handheld);
+    const canvas = this.#enlarges ? Math.max(scene, canvasRatio(level, width, height, devicePixelRatio, this.#handheld)) : scene;
     // Another scale of the scene leaves the canvas alone: resizing it would make the picture blink.
     if (canvas !== this.renderer.getPixelRatio() || width !== this.size.width || height !== this.size.height) {
       this.renderer.setPixelRatio(canvas);

@@ -5,7 +5,7 @@
   "summary": "Everything that floats: buoyancy, planing, propeller and rudder, mooring, wakes and spray, the current of the Bosphorus and the helm display.",
   "provides": ["currents"],
   "requires": ["vehicles"],
-  "optional": ["water", "world", "environment", "vfx", "player", "camera", "input", "ui"],
+  "optional": ["water", "world", "environment", "physics", "vfx", "player", "camera", "input", "ui"],
   "emits": ["ui:help"],
   "listens": ["vehicle:entered", "vehicle:spawned", "vehicle:despawned"]
 }

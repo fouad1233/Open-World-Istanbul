@@ -26,9 +26,27 @@ export function entangled(a: Hull, b: Hull): boolean {
   });
 }
 
+/** Does a hull lie in a quay or on a beach? `solid` = something that never moves within `radius` metres of a point. Looks along three lines of the hull. */
+export function wedged({ position: p, yaw, def: { dimensions: d } }: Hull, solid: (at: Point3, radius: number) => boolean): boolean {
+  const radius = Math.min(1, d.width * 0.3), s = Math.sin(yaw), c = Math.cos(yaw), half = d.length / 2 - radius, side = d.width / 2 - radius, steps = Math.max(2, Math.ceil(half));
+  for (let i = -steps; i <= steps; i++) for (const w of [-0.8, 0, 0.8]) {
+    // Narrower towards bow and stern.
+    const along = (i / steps) * half, across = w * side * (1 - (i / steps) ** 2 * 0.6);
+    if (solid({ x: p.x - s * along + c * across, y: p.y + 0.5, z: p.z - c * along - s * across }, radius)) return true;
+  }
+  return false;
+}
+
 /** Moored boats sleep (`parked`) until somebody is near enough to see that they do not move. */
 export class Berths {
+  readonly #solid: (at: Point3, radius: number) => boolean;
+  /** Boats that lie in a quay: pushed out of it they would fly. They stay where the district has put them. */
+  readonly #stuck = new WeakSet<Vehicle>();
   #next = 0;
+
+  constructor(solid: (at: Point3, radius: number) => boolean = () => false) {
+    this.#solid = solid;
+  }
 
   /** `boats` = every boat of the game. */
   update(dt: number, boats: Iterable<Vehicle>, eye: Readonly<Point3>): void {
@@ -48,7 +66,11 @@ export class Berths {
     sleeping.sort((a, b) => a.away - b.away);
     for (const { boat } of sleeping) {
       if (awake >= MOST) break;
-      if (all.some((other) => other !== boat && entangled(boat, other))) continue;
+      if (this.#stuck.has(boat) || all.some((other) => other !== boat && entangled(boat, other))) continue;
+      if (wedged(boat, this.#solid)) {
+        this.#stuck.add(boat);
+        continue;
+      }
       boat.mode = 'dynamic';
       awake++;
     }

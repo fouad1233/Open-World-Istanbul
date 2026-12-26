@@ -8,6 +8,8 @@ const SCALES = [0.55, 0.65, 0.75, 0.85, 0.92, 1] as const;
 const SLOW = 18.6;
 const STEADY = 17.4;
 const VERY_SLOW = 27;
+/** Milliseconds of the card per picture: up to COOL the picture may get sharper again, below PLENTY a richer preset would stay cool as well. */
+const COOL = 10, PLENTY = 4;
 
 /** `better`: a richer preset would run well, see `better`; it is for the next start, because a change builds all shaders anew. */
 export type Change = 'none' | 'scale' | 'level' | 'better';
@@ -126,14 +128,14 @@ export class Governor {
     if (this.#clock < this.#upAfter) return 'none';
     if (this.#step < SCALES.length - 1) {
       const next = SCALES[this.#step + 1]!, now = this.scale;
-      if (gpuMs > 0 && gpuMs * (next / now) ** 2 > 13) return 'none';
+      if (gpuMs > 0 && gpuMs * (next / now) ** 2 > COOL) return 'none';
       this.#step++;
       this.#upAfter = this.#clock + 3;
       return 'scale';
     }
     // Only with proof of plenty of room, and never one that failed. Said once.
     const up = LEVELS[LEVELS.indexOf(this.level) + 1];
-    if (up && !this.better && LEVELS.indexOf(up) <= LEVELS.indexOf(this.max) && !this.#failed.has(up) && gpuMs > 0 && gpuMs < 6.5 && this.#clock - this.#steadySince > 8) {
+    if (up && !this.better && LEVELS.indexOf(up) <= LEVELS.indexOf(this.max) && !this.#failed.has(up) && gpuMs > 0 && gpuMs < PLENTY && this.#clock - this.#steadySince > 8) {
       this.better = up;
       return 'better';
     }

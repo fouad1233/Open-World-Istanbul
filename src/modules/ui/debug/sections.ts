@@ -9,7 +9,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = ''
 }
 
 /** `main.ts` puts the kernel on the window; module reports and the log are not part of the game context. */
-const kernel = (): Partial<Kernel> | undefined => (window as { owi?: Partial<Kernel> }).owi;
+export const kernel = (): Partial<Kernel> | undefined => (window as { owi?: Partial<Kernel> }).owi;
 
 const show = (v: string | number | boolean): string => (typeof v === 'number' ? (Number.isInteger(v) ? String(v) : v.toFixed(Math.abs(v) < 10 ? 2 : 1)) : typeof v === 'boolean' ? (v ? 'yes' : 'no') : v);
 
