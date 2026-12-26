@@ -37,6 +37,8 @@ function helpers() {
         window.owi.step(dt);
         const r = each?.(arg, i * dt);
         if (r) return r;
+        // Rooms write their shaders while pictures are drawn, and their guest stands still until they are ready.
+        if (i % 40 === 39 && qa.service('render').compiling) await qa.draw(1);
         // The workers live in real time: at speed they get time to lay out the road ahead, or a busy machine drives into the void.
         const { pending } = qa.service('jobs');
         if (pending.worker + pending.main > 0 && qa.fast(qa.player.velocity) > 6) await new Promise((r) => setTimeout(r, 12));

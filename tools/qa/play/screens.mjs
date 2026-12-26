@@ -24,7 +24,8 @@ function measure() {
   const walk = document.createTreeWalker(ui, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     const e = n.parentElement, words = n.textContent.trim();
-    if (!words || layer(e) === 'debug' || e.closest('option, style, svg, [aria-hidden=true], .ph-tags')) continue;
+    // What people in the street say floats above their heads and may meet.
+    if (!words || layer(e) === 'debug' || e.closest('[class*=bubble]') || e.closest('option, style, svg, [aria-hidden=true], .ph-tags')) continue;
     const range = document.createRange();
     range.selectNodeContents(n);
     const r = clipped(e, range.getBoundingClientRect());
