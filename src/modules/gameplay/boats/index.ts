@@ -30,7 +30,8 @@ export default {
     ctx = context;
     explained = false;
     sea = new SeaView();
-    berths = new Berths();
+    const physics = ctx.services.tryGet('physics');
+    berths = new Berths((at, radius) => (physics?.overlapSphere(at, radius, ['static', 'terrain']).length ?? 0) > 0);
     const geo = new GeoFrame({ ...istanbul, origin: [istanbul.origin[0]!, istanbul.origin[1]!] });
     sea.currents = new BosphorusCurrent((at) => geo.toLocal(at), () => sea.wind);
     ctx.services.provide('currents', sea.currents);
