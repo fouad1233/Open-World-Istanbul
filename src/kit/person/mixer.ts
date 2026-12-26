@@ -13,6 +13,9 @@ const SOLE = 0.02;
 /** Metres that a layer keeps from those below it, per level: big triangles cut corners, and the shirt would come through the waistcoat. */
 export const AIR: Readonly<Record<PersonLod, number>> = { 0: 0, 1: 0.004, 2: 0.012 };
 
+/** Metres that a part lies above what is worn below it, on every level: a safety vest is stiff. */
+const STIFF: Readonly<Record<string, number>> = { safety_vest: 0.01 };
+
 /** Vertices of one part that a level uses, and its triangles counted in them. */
 export interface Pick {
   readonly vertices: Uint16Array;
@@ -87,7 +90,7 @@ export class BodyMixer {
     for (const { worn: w, part, pick } of picks) {
       const whole = moved(part, mix, face);
       for (const { outer, shift } of part.under) if (shift && names.has(outer)) for (let i = 0; i < shift.length; i++) whole[i] = whole[i]! + shift[i]!;
-      const smooth = normals(part, pick, whole), n = pick.vertices.length, air = picks.some((p) => p.part.under.some((u) => u.outer === part.name)) ? AIR[lod] : 0;
+      const smooth = normals(part, pick, whole), n = pick.vertices.length, air = picks.some((p) => p.part.under.some((u) => u.outer === part.name)) ? Math.max(AIR[lod], STIFF[part.name] ?? 0) : 0;
       const slots = w.as && SLOTS.map((s, i) => { const to = w.as![s]; return to ? SLOTS.indexOf(to) : i; });
       for (let i = 0; i < n; i++) {
         const v = pick.vertices[i]!, o = base + i, m = part.weld[v]! * 3;

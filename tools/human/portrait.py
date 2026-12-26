@@ -30,7 +30,7 @@ LOW = 4
 CHARTS = [
     (lambda u, v: (u > 0.6) & (v > 0.09) & (v < 0.9), 0.63, 0.135, 2985, 0, 0, True),
     (lambda u, v: (u > 0.2) & (u < 0.56) & (v > 0.7), 0.223, 0.753, 1390, 0, 1100, False),
-    (lambda u, v: (u > 0.35) & (u < 0.755) & (v < 0.21), 0.357, 0.009, 1590, 434, 1100, False),
+    (lambda u, v: (u > 0.35) & (u < 0.77) & (v < 0.21), 0.357, 0.009, 1590, 434, 1100, False),
     (lambda u, v: (u < 0.17) & (v > 0.5) & (v < 0.66), 0.006, 0.535, 1950, 1096, 1100, False),
     (lambda u, v: (u < 0.05) & (v > 0.76), 0.004, 0.785, 1350, 1096, 1302, False),
     (lambda u, v: (u > 0.7) & (u < 0.79) & (v > 0.76), 0.72, 0.785, 1350, 1160, 1302, False),
@@ -40,11 +40,11 @@ EYE = (1408, 1104, 300)
 SOURCES = {'head': skin.head, 'hands': skin.fine_hands}
 
 
-def place(uv: np.ndarray) -> np.ndarray:
-    """Coordinates of the base mesh -> texels of the sheet."""
+def place(uv: np.ndarray, hands: bool) -> np.ndarray:
+    """Coordinates of the base mesh -> texels of the sheet. The charts of head and hands reach into each other."""
     out, done = np.zeros_like(uv), np.zeros(len(uv), bool)
-    for inside, u0, v0, scale, x, y, turned in reversed(CHARTS):
-        k = inside(uv[:, 0], uv[:, 1])
+    for inside, u0, v0, scale, x, y, turned in [c for i, c in enumerate(CHARTS) if (i in (2, 4, 5)) == hands]:
+        k = ~done & inside(uv[:, 0], uv[:, 1])
         a, b = (uv[k, 0] - u0) * scale, (uv[k, 1] - v0) * scale
         out[k] = np.stack([b + x, a + y] if turned else [a + x, b + y], 1)
         done |= k
@@ -76,8 +76,8 @@ def _brows(folder: str, q: np.ndarray, front: np.ndarray) -> np.ndarray:
     ink = gaussian_filter(a[..., 3] * (1 - a[..., :3].mean(2) * 0.5), 1.1)
     side, y = np.abs(q[:, 0]), q[:, 1]
     x = 16 + (side - 0.0105) * 9400
-    # The face bends back at the temple: seen from the front the picture is foreshortened there.
-    row = 437 - (y - 0.0205 + 0.0026 * smoothstep(0.03, 0.058, side)) * 8500
+    # The inner end lies low: raised it looks worried.
+    row = 437 - (y - 0.0205 + 0.0014 * smoothstep(0.026, 0.01, side) + 0.0008 * smoothstep(0.03, 0.058, side)) * 8800
     out = map_coordinates(ink, [np.clip(row, 372, 500), np.clip(x, 2, 509)], order=1)
     return np.clip(out * 1.5, 0, 1) * (0.35 + 0.65 * smoothstep(0.0095, 0.0175, side)) * front * (row > 373) * (row < 499) * (side > 0.009)
 
@@ -139,13 +139,13 @@ def bake(folder: str, head: tuple[Part, Piece], hands: tuple[Part, Piece], eyes:
     beard = beard_zone(side, y, z)
     scalp = smoothstep(-0.004, 0.012, h.scalp_field(tx.x))
     # Clipped close at the neck and round the ears, longer above: a fade.
-    clipped = 0.2 + 0.8 * smoothstep(-0.05, 0.022, y)
+    clipped = 0.2 + 0.8 * smoothstep(-0.05, 0.016, y + 0.35 * np.maximum(z - 0.1, 0))
     down = np.stack([0 * y, -1 + 0 * y, 0.25 * smoothstep(0, 0.06, z)], 1)
     short = np.maximum(_hairs(tx, beard + 1e-5, down, 15000, 0.0013, 0.8, rng)[:H], 0.55 * _hairs(tx, scalp + 1e-5, down, 60000, 0.0022, 0.95, rng)[:H])
     zone = {'beard': sheet(beard), 'scalp': sheet(scalp), 'clipped': sheet(clipped)}
     cover = np.clip(hair * 0.72 + short * 0.6, 0, 1) * np.maximum(zone['beard'], zone['scalp'] * zone['clipped'])
     # Below the cards there is hair as well, not a bald head.
-    cover = np.maximum(cover, zone['scalp'] * np.clip((zone['clipped'] - 0.22) * 1.35, 0, 1) * (0.82 + 0.3 * short))
+    cover = np.maximum(cover, zone['scalp'] * np.clip((zone['clipped'] - 0.22) * 1.3, 0, 1) * (0.82 + 0.3 * short))
     red, blue = (a + (1 - a) * 0.8 * zone['scalp'] for a in (red, blue))
     # Under the lower lip and in the dimples it grows thin.
     cover *= 1 - 0.55 * sheet(_bump(np.hypot(side - 0.014, y + 0.083), 0.006) * front)
@@ -159,6 +159,7 @@ def bake(folder: str, head: tuple[Part, Piece], hands: tuple[Part, Piece], eyes:
     red_part = np.clip((red - 1.02) / 0.22, 0, 1) * (light < 1.0)
     lips = sheet(np.clip(red_part[tx.at] * 1.6, 0, 1) * front * (side < 0.03) * (y > -0.088) * (y < -0.058))
     lips = gaussian_filter(lips, 2)
+    cover *= 1 - np.clip(lips * 1.6, 0, 0.97)
     brows = sheet(_brows(folder, q, front))
     near = np.full(len(y), 1.0)
     for sign in (-1, 1):
@@ -195,8 +196,7 @@ def bake(folder: str, head: tuple[Part, Piece], hands: tuple[Part, Piece], eyes:
     for name in zone:
         zone[name] = np.where(hand, 0, zone[name])
 
-    k = smoothstep(0.05, 0.25, cover)
-    detail = (0.5 + (np.clip(light, 0.5, 1.5) - 0.5) * 0.5) * (1 - k) + 0.5 * (1 - cover) * k
+    detail = (0.5 + (np.clip(light, 0.5, 1.5) - 0.5) * 0.5) * (1 - cover)
     iris = np.asarray(Image.open(f'{folder}/eyes/materials/brown_eye.png').convert('RGB'), np.float32) / 255
     colour = gaussian_filter(iris[..., 0] - iris[..., 2], 3)
     colour[:, :560] = 0

@@ -86,7 +86,7 @@ export function personMaterial({ row, position, vertex, bind, hero }: PersonMate
   flesh = flesh.mul(vec3(shade.pow(0.72), shade, shade.pow(1.12))) as V3;
 
   // Head and hands of the player come from photographs.
-  const portrait = hero && heroSkin(hero.skin, at, { skin: base as V3, hair: second.mul(1.25).add(0.004) as V3 }, { beard: smoothstep(0.28, 0.7, first.w).max(0.1) as F, scalp: surface.y.max(hero.scalp) as F, red: surface.w as F, brightness });
+  const portrait = hero && heroSkin(hero.skin, at, { skin: first.rgb.mul(vec3(0.85, 0.785, 0.735)) as V3, hair: second.mul(1.25).add(0.004) as V3 }, { beard: smoothstep(0.28, 0.7, first.w).max(0.1) as F, scalp: surface.y.max(hero.scalp) as F, red: surface.w as F, brightness });
   const photographed = layer.round().equal(HERO_LAYER.skin) as Node<'bool'>;
   if (portrait) flesh = select(photographed, portrait.color.mul(fine.z.mul(0.6).add(1)), flesh) as V3;
 

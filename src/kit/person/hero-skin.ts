@@ -47,7 +47,7 @@ export function heroSkin(s: HeroSkinTextures, at: V2, colors: { skin: V3; hair: 
   const [a, b] = [0, 1].map((i) => texture(s.soft, at).depth(int(i)) as unknown as V4) as [V4, V4];
   const beard = b.y, scalp = b.z, lips = b.w;
   const bare = beard.mul(amount.beard.oneMinus()).max(scalp.mul(amount.scalp.oneMinus())) as F;
-  const hair = value.sub(0.5).mul(-2).clamp().mul(bare.oneMinus()) as F, light = mix(value.sub(0.5).max(0).mul(2).add(0.5), float(1), bare.max(hair.mul(6).clamp())) as F;
+  const hair = value.sub(0.5).mul(-2).clamp().mul(bare.oneMinus()) as F, light = mix(value.sub(0.5).max(0).mul(2).add(0.5), float(1), bare) as F;
   const red = a.x.mul(2), blue = a.y.mul(2), green = float(1).sub(red.mul(0.2126)).sub(blue.mul(0.0722)).div(0.7152);
   let color = colors.skin.mul(vec3(red, green, blue)).mul(light) as V3;
   color = mix(color, color.mul(vec3(0.95, 0.5, 0.5)), lips.mul(amount.red)) as V3;

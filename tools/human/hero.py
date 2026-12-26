@@ -47,7 +47,7 @@ def make(name: str) -> tuple[levels.Part, np.ndarray | None]:
         p = _one(levels.make(name, s, (SKIN[name], 0, 0), 0))
         k = p.source
         if name in portrait.SOURCES:
-            p.uv = portrait.place(s.v['source uv'][k]) / [portrait.W, portrait.H]
+            p.uv = portrait.place(s.v['source uv'][k], name == 'hands') / [portrait.W, portrait.H]
         p.data = {'x': s.v['all'][k].reshape(len(k), 18, 3).transpose(1, 0, 2), 'w': s.v['w'][k], 'blush': s.v['blush'][k], 'shade': np.ones(len(k)) if name == 'head' else s.v['shade'][k]}
         if name in ('head', 'eyes', 'mouth'):
             p.data['morph'] = s.v['morph'][k].reshape(len(k), -1, 3)
