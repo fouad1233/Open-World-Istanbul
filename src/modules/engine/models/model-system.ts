@@ -41,14 +41,22 @@ export class ModelSystem implements ModelService {
     return { assets: this.#assets.size, idle, megabytes: bytes / 2 ** 20, instances: this.#instances.size, sets: this.#sets.size };
   }
 
-  async prepare(key: string, data: ModelData): Promise<Unsubscribe> {
-    const jobs = this.#jobs(), painted: ModelData['signs'][number][] = [];
-    if (jobs && !this.#assets.has(`moving:${key}`)) for (const s of data.signs) {
-      if (painted.some((p) => p.text === s.text && p.font === s.font)) continue;
-      painted.push(s);
-      await jobs.main(() => signAtlas().acquire(s.text, s.font));
+  async prepare(key: string, data: ModelData, moving = true): Promise<Unsubscribe> {
+    const jobs = this.#jobs(), id = idOf(key, moving), painted: ModelData['signs'][number][] = [];
+    let fresh: ModelAsset | undefined;
+    if (jobs && !this.#assets.has(id)) {
+      for (const s of data.signs) {
+        if (painted.some((p) => p.text === s.text && p.font === s.font)) continue;
+        painted.push(s);
+        await jobs.main(() => signAtlas().acquire(s.text, s.font));
+      }
+      const asset = (fresh = await jobs.main(() => new ModelAsset(data, moving, true)));
+      while (await jobs.main(() => asset.advance()));
     }
-    const make = (): ModelAsset => this.#acquire(key, data, true), asset = jobs ? await jobs.main(make) : make();
+    // Somebody may have been faster meanwhile.
+    if (fresh && this.#assets.has(id)) fresh.dispose();
+    else if (fresh) this.#assets.set(id, fresh);
+    const asset = this.#acquire(key, data, moving);
     // The asset holds its texts itself now.
     for (const s of painted) signAtlas().release(s.text, s.font);
     return () => this.#release(asset);
@@ -171,7 +179,7 @@ export class ModelSystem implements ModelService {
 
   /** The moving and the frozen version of a model are different geometry. */
   #acquire(key: string, data: ModelData | (() => ModelData), moving: boolean): ModelAsset {
-    const id = `${moving ? 'moving' : 'static'}:${key}`;
+    const id = idOf(key, moving);
     let asset = this.#assets.get(id);
     if (!asset) asset = new ModelAsset(typeof data === 'function' ? data() : data, moving);
     // Back to the end of the map: the front holds what was used longest ago.
@@ -194,6 +202,8 @@ export class ModelSystem implements ModelService {
     }
   }
 }
+
+const idOf = (key: string, moving: boolean): string => `${moving ? 'moving' : 'static'}:${key}`;
 
 /** Shadow flags; the meshes themselves never move inside their model. */
 function dress(mesh: Mesh, cls: RenderClass): void {

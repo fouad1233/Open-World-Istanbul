@@ -30,22 +30,35 @@ export class ModelAsset {
   readonly parts: Part[] = [];
   readonly repeats: Repeat[] = [];
   /** All texts of the model; null without signs or without a page. */
-  readonly signs: BufferGeometry | null;
+  signs: BufferGeometry | null = null;
   /** Whole model with some room for open doors. */
   readonly bounds: Sphere;
-  readonly bytes: number;
+  bytes = 0;
   /** True when nodes can turn: the parts are skinned meshes then. */
   readonly moving: boolean;
   users = 0;
+  readonly #work: Generator<undefined, void>;
 
-  constructor(data: ModelData, moving: boolean) {
+  /** `piecemeal` = somebody will call `advance` until everything is there; a landmark takes too long for one picture. */
+  constructor(data: ModelData, moving: boolean, piecemeal = false) {
     this.moving = moving && data.nodes.length > 1;
     this.nodes = data.nodes.map(({ name, parent, position, rotation }) => ({ name, parent, position, rotation }));
     this.anchors = new Map(data.anchors.map((a) => [a.name, a]));
     this.lights = data.lights;
-
     const { min, max } = data.bounds, lo = new Vector3(...min), hi = new Vector3(...max), reach = hi.distanceTo(lo) / 2;
+    this.bounds = new Sphere(lo.clone().add(hi).multiplyScalar(0.5), reach * (this.moving ? 1.25 : 1) + 0.05);
+    this.#work = this.#build(data, reach);
+    if (!piecemeal) while (this.advance());
+  }
+
+  /** The next piece of the geometry; false = all of it is there. */
+  advance(): boolean {
+    return !this.#work.next().done;
+  }
+
+  *#build(data: ModelData, reach: number): Generator<undefined, void> {
     const { meshes, repeats } = mergeModel(data, this.moving);
+    yield;
     for (const [cls, { data: mesh, bones }] of meshes) {
       const geometry = meshGeometry(mesh);
       if (bones) {
@@ -58,8 +71,11 @@ export class ModelAsset {
         geometry.setAttribute('skinIndex', new BufferAttribute(index, 4));
         geometry.setAttribute('skinWeight', new BufferAttribute(weight, 4, true));
       }
-      if (!this.moving && reach > WIDE && mesh.indices.length > HEAVY * 3) for (const block of blocksOf(geometry, Math.max(BLOCK, reach / 3))) this.parts.push({ cls, geometry: block });
-      else this.parts.push({ cls, geometry });
+      if (!this.moving && reach > WIDE && mesh.indices.length > HEAVY * 3) {
+        yield;
+        for (const block of blocksOf(geometry, Math.max(BLOCK, reach / 3))) this.parts.push({ cls, geometry: block });
+      } else this.parts.push({ cls, geometry });
+      yield;
     }
     const rest = this.moving ? null : restMatrices(data.nodes);
     for (const { node, matrices } of repeats) {
@@ -69,21 +85,19 @@ export class ModelAsset {
       this.repeats.push({ parent, matrices: own, parts: Object.entries(node.meshes).map(([cls, mesh]) => ({ cls: cls as RenderClass, geometry: meshGeometry(mesh) })) });
     }
     this.signs = signGeometry(data.signs);
+    yield;
 
-    this.bounds = new Sphere(lo.clone().add(hi).multiplyScalar(0.5), reach * (this.moving ? 1.25 : 1) + 0.05);
-    let bytes = 0;
     const counted = new Set<unknown>();
     for (const { geometry } of this.allParts()) {
       // Blocks know their own.
       geometry.boundingSphere ??= this.bounds.clone();
       for (const a of Object.values(geometry.attributes)) if (!counted.has(a)) {
         counted.add(a);
-        bytes += a.array.byteLength;
+        this.bytes += a.array.byteLength;
       }
-      bytes += geometry.index?.array.byteLength ?? 0;
+      this.bytes += geometry.index?.array.byteLength ?? 0;
     }
     for (const r of this.repeats) for (const p of r.parts) p.geometry.computeBoundingSphere();
-    this.bytes = bytes;
   }
 
   *allParts(): Generator<Part> {

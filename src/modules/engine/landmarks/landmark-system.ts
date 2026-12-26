@@ -165,7 +165,8 @@ export class LandmarkSystem {
       if (!l.far && !l.broken.has(2)) await this.#silhouettes([l], priority);
       const { model, live } = await jobs.run('landmarks/build', { file, id, lod }, { priority, signal });
       const rest: Rest = { colliders: model.colliders, anchors: model.anchors, bounds: model.bounds, live: live && lod === 0, moving: model.nodes.length > 1 };
-      const stand = await jobs.main(() => new Stand(this.#deps, l.site, lod, this.#ground(l), rest, model), { priority, signal });
+      const prepared = await this.#deps.models.prepare?.(Stand.key(l.site, lod), model, rest.moving);
+      const stand = await jobs.main(() => new Stand(this.#deps, l.site, lod, this.#ground(l), rest, model), { priority, signal }).finally(prepared);
       if (l.stand && this.#isSolid(l)) await stand.solid(true);
       if (signal.aborted) stand.dispose();
       else this.#swap(l, stand);
