@@ -366,6 +366,8 @@ export const touch = {
       await g.run(0.3);
       used = await g.eval(() => !!window.__used || window.__qa.service('input').context !== 'foot' || window.__qa.player.mode !== 'foot');
     }
+    // Whoever plays next must find the prompts of the city.
+    await g.eval(() => window.__off?.());
     text.push(`prompt ${at ? `${n(at.w)} x ${n(at.h)} px, ${used ? 'works' : 'does nothing'}` : 'not there'}`);
     return [!!paused && phone !== 'foot' && map === 'map' && closed && !!at && used, text.join('; ')];
   },

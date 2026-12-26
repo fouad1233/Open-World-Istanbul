@@ -54,10 +54,10 @@ function measure() {
   return [...new Set(bad)];
 }
 
-/** Taps the first visible match in its middle; `words` = part of its text. */
+/** Taps the first visible match in its middle; `words` = part of its text. Menus fade in by the clock on the wall, not by the time of the game: wait for them. */
 async function touch(g, selector, words) {
   await wake(g);
-  const at = await g.eval(([s, w]) => {
+  const search = () => g.eval(([s, w]) => {
     for (const e of document.querySelectorAll(s)) {
       if (w && !e.textContent.includes(w)) continue;
       if (!e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
@@ -67,7 +67,18 @@ async function touch(g, selector, words) {
     }
     return null;
   }, [selector, words ?? null]);
-  if (!at) throw new Error(`nothing to tap: ${selector} ${words ?? ''}`);
+  let at = await search();
+  for (let i = 0; !at && i < 20; i++) {
+    await g.tab.waitForTimeout(100);
+    at = await search();
+  }
+  if (!at) {
+    const there = await g.eval((s) => {
+      const { services: o, time } = window.owi, seen = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+      return `menu ${o.tryGet('menus')?.current}, ${o.tryGet('ui')?.menuOpen ? 'something is open' : 'nothing is open'}, ${o.tryGet('input')?.device} in "${o.tryGet('input')?.context}", paused ${time.paused}, loading ${o.tryGet('loading')?.visible}; ${[...document.querySelectorAll(s)].map((e) => `${e.textContent.trim().slice(0, 16)}${seen(e) ? '' : ' (hidden)'}`).join(', ') || 'none of these'}`;
+    }, selector);
+    throw new Error(`nothing to tap: ${selector} ${words ?? ''}: ${there}`);
+  }
   await g.fingers.tap(...at);
   await g.run(0.5);
 }
