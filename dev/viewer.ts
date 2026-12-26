@@ -44,7 +44,7 @@ async function main(): Promise<void> {
   document.body.prepend(renderer.domElement);
   await renderer.init();
 
-  if (q.get('textures') === '256') setSurfaceResolution(256);
+  setSurfaceResolution(q.has('textures') ? 512 : 1024, renderer);
   const scene = new THREE.Scene();
   const src = q.get('src');
   if (!src) throw new Error('?src= is missing');
