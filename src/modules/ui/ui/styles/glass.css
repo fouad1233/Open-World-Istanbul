@@ -2,10 +2,11 @@
 .ui-column { display: contents; }
 
 #ui[data-device='touch'] .ui-hit :is(button, [role='button'], input[type='search'], input[type='text'], summary, select):not([class^='tc-']) { min-width: 44px; min-height: 44px; }
+#ui[data-device='touch'] :is(small, code):not(.ui-wordmark small) { font-size: 13px; }
 #ui[data-device='touch'] .ui-hit input[type='range'] { height: 44px; }
 #ui[data-device='touch'] button { touch-action: manipulation; }
 
-.ui-fill { appearance: none; position: absolute; display: grid; place-content: center; width: 44px; height: 44px; padding: 0; color: var(--ui-text); background: rgb(12 18 25 / .5); border: 0; border-radius: .8em; top: calc(max(.9em, env(safe-area-inset-top)) + 120px); left: calc(max(.9em, env(safe-area-inset-left)) + 13.6em); }
+.ui-fill { appearance: none; font: inherit; position: absolute; display: grid; place-content: center; width: 44px; height: 44px; padding: 0; color: var(--ui-text); background: rgb(12 18 25 / .5); border: 0; border-radius: .8em; top: calc(max(.9em, env(safe-area-inset-top)) + 120px); left: calc(max(.9em, env(safe-area-inset-left)) + 13.6em); }
 .ui-fill svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .ui-fill:active { color: var(--ui-ink); background: var(--ui-text); }
 
@@ -31,6 +32,7 @@
   #ui[data-device='touch'] .ui-column:nth-child(2) { grid-column: 3; grid-row: 1; }
   #ui[data-device='touch'] .ui-column:nth-child(3) { grid-column: 4; grid-row: 1; }
   #ui[data-device='touch'] .ui-column .ui-dock { align-self: stretch; gap: .4em; }
+  #ui[data-device='touch'] .ui-column > *, #ui[data-device='touch'] .ui-dock > * { flex-shrink: 0; }
   /* Between the thumbs: a stick of 2.3 units on one side, up to 4.2 units of buttons on the other. */
   #ui[data-device='touch'] .ui-dock[data-dock='bottom'] {
     position: absolute; left: 50%; bottom: max(.7em, env(safe-area-inset-bottom)); translate: -50% 0;

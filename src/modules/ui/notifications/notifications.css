@@ -46,6 +46,6 @@
     .banner-text { font-size: 1.6em; }
     .banner:is(.banner-success, .banner-failure) .banner-text { font-size: 1.9em; }
     .banner-small { font-size: 1em; }
-    .ui-docks:has(~ .banner) .ui-dock[data-dock='bottom'] .hud-subtitle, .ui-docks:has(~ .banner) .note:nth-of-type(n + 3) { display: none; }
+    .ui-docks:has(~ .banner) .ui-dock[data-dock='bottom'] .hud-subtitle, .ui-docks:has(~ .banner) :is(.pn-banner, .note:nth-of-type(n + 3)), .ui-column:has(.pn-banner) .note:nth-of-type(n + 3) { display: none; }
   }
 }

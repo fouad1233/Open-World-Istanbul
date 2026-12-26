@@ -132,3 +132,26 @@
   .shop-detail { grid-template-columns: 1fr; }
   .shop-haggle-thing { display: none; }
 }
+
+/* A phone on its side: goods on the left, the chosen thing and its buttons on the right, both with the whole height. */
+@media (max-height: 480px) and (min-aspect-ratio: 4 / 3) {
+  #ui[data-device='touch'] .shop {
+    inset: .5em max(.5em, env(safe-area-inset-right)) max(.5em, env(safe-area-inset-bottom)) max(.5em, env(safe-area-inset-left));
+    width: auto; max-height: none; padding: 0 .9em .7em;
+    display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 1em;
+
+    .shop-sign { grid-area: 1 / 1; align-self: stretch; display: grid; align-content: center; margin: 0 0 .5em -.9em; padding: .4em 1.8em; }
+    .shop-sign h1 { font-size: 1.35em; }
+    .shop-sign p { margin: .1em 0 0; }
+    .shop-words { grid-area: 1 / 2; margin: .5em 0; gap: .6em; }
+    .shop-status { grid-area: 2 / 1; }
+    .shop-grid { grid-area: 3 / 1; touch-action: pan-y; }
+    .shop-detail { grid-area: 2 / 2 / 4 / 3; min-height: 0; display: flex; flex-direction: column; gap: .5em; padding: .5em 0 0; }
+    .shop-detail[hidden] { display: none; }
+    .shop-portrait { display: none; }
+    .shop-about { flex: 1; min-height: 0; align-self: stretch; align-content: start; overflow-y: auto; touch-action: pan-y; }
+    .shop-actions { flex: none; }
+    .shop-haggle { grid-area: 2 / 1 / 4 / 3; }
+  }
+  #ui[data-device='touch'] .shop[data-haggling] .shop-sign { grid-column: 1 / 3; margin-right: -.9em; }
+}

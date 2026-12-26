@@ -51,16 +51,21 @@
 
 /* ---- real phones: the glass in the hand is the phone ---- */
 @media (max-height: 520px) and (orientation: landscape) {
-  .pn-root { top: .5em; bottom: .5em; height: auto; right: max(.5em, env(safe-area-inset-right)); width: 23.5em; }
+  .pn-root { top: .5em; bottom: .5em; height: auto; right: max(.5em, env(safe-area-inset-right)); width: 27em; }
   .pn-body { padding: .28em; border-radius: 1.7em; }
   .pn-screen { border-radius: 1.45em; }
   .pn-status { height: 1.9em; }
-  .pn-clock { display: flex; align-items: baseline; justify-content: center; gap: .8em; padding: .2em 0 .7em; }
-  .pn-clock b { font-size: 2em; }
-  .pn-grid { gap: .55em .2em; }
-  .pn-app-icon { width: 3.4em; height: 3.4em; }
-  .pn-dock { padding: .5em .35em .4em; }
-  .pn-bar { height: 1.5em; }
+  /* The time stands in the status line; the height belongs to the apps. */
+  .pn-clock { display: none; }
+  .pn-page.home { overflow-y: auto; touch-action: pan-y; scrollbar-width: none; }
+  .pn-grid { grid-template-columns: repeat(5, 1fr); gap: .5em .1em; padding: .5em .5em 0; }
+  .pn-app { gap: .15em; }
+  .pn-app-icon { width: 3.3em; height: 3.3em; }
+  .pn-dock { padding: .4em .35em .3em; margin-top: .5em; margin-bottom: 26px; }
+  .pn-head { padding: 0 .8em .15em .3em; }
+  .pn-host { padding-bottom: 2.6em; }
+  /* The home bar is as high as a finger and lies over the end of the list. */
+  .pn-bar, .pn-root:not([data-app='']) .pn-bar { height: 44px; margin-top: -44px; place-items: end center; padding-bottom: 8px; background: none; z-index: 2; }
 }
 @media (max-width: 600px) and (orientation: portrait) {
   .pn-root { inset: auto 0 0; width: auto; height: min(80dvh, 46em); font-size: 1.12em; animation-name: ui-rise; }

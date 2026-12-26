@@ -147,6 +147,7 @@
     .menu-start:not(:has(.menu-stage:not([hidden]))) .menu-item { background: rgb(12 18 25 / .5); }
     .menu-start:not(:has(.menu-stage:not([hidden]))) .menu-item:first-child { grid-column: 1 / -1; min-height: 52px; background: var(--ui-text); color: var(--ui-ink); }
     .menu-head { margin-bottom: .5em; }
+    .menu-place { font-size: 1.2em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .menu-stage-head { padding: .35em 1em .25em; }
     .menu-stage-head h2 { font-size: 1.35em; }
     .menu-stage.bleed .menu-stage-head { padding-bottom: .3em; }
@@ -163,5 +164,12 @@
     .menu-pause .menu-credit { display: none; }
     .menu-facts { gap: .8em 1em; padding: .4em 0 .8em; }
     .menu-fact .ui-name { font-size: 1.35em; }
+  }
+}
+@media (max-height: 335px) and (min-aspect-ratio: 4 / 3) {
+  #ui[data-device='touch'] .menu-start {
+    .menu-claim { display: none; }
+    .ui-wordmark small { font-size: 1.1em; margin-bottom: .2em; }
+    .ui-wordmark b { font-size: 3.2em; }
   }
 }

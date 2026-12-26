@@ -68,3 +68,12 @@
 /* Garage */
 .home-meter { height: .5em; border-radius: .25em; background: var(--ui-raise); overflow: hidden; }
 .home-meter i { display: block; height: 100%; background: var(--ui-health); }
+
+/* A phone on its side: the whole height, close to the edge. */
+@media (max-height: 480px) and (min-aspect-ratio: 4 / 3) {
+  #ui[data-device='touch'] .home-panel { top: .5em; right: max(.5em, env(safe-area-inset-right)); max-height: calc(100% - 1em); padding: .5em 1em .8em; background: rgb(12 18 25 / .97); }
+  #ui[data-device='touch'] .home-head { margin-bottom: .3em; }
+  #ui[data-device='touch'] .home-head h1 { font-size: 1.4em; }
+  #ui[data-device='touch'] .home-close { margin: 0 -.4em 0 0; }
+  #ui[data-device='touch'] .home-body { touch-action: pan-y; }
+}

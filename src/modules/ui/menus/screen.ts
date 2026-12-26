@@ -1,7 +1,7 @@
 import type { GameContext, LocalText, UiService, Unsubscribe } from '@contracts';
 import '@contracts/ext/menus.ts';
 import type { MenuPage } from '@contracts/ext/menus.ts';
-import { el, icon, say } from './dom.ts';
+import { byTouch, el, icon, say } from './dom.ts';
 
 export interface MenuEntry {
   id: string;
@@ -88,7 +88,8 @@ export class MenuScreen {
     }
     if (enter) {
       this.root.dataset.entered = '';
-      this.#body.querySelector<HTMLElement>('[aria-current="true"], button:not(:disabled), input, [tabindex="0"]')?.focus({ preventScroll: true });
+      // On a phone the focus of a search field would open the keyboard over half of the screen.
+      if (!byTouch()) this.#body.querySelector<HTMLElement>('[aria-current="true"], button:not(:disabled), input, [tabindex="0"]')?.focus({ preventScroll: true });
     }
   }
 

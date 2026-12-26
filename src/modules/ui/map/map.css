@@ -95,6 +95,9 @@
 }
 @container (max-height: 30em) {
   .map-about { display: none; }
+  .map-here { top: auto; bottom: .7em; }
+  .map-page:not(:has(.map-close)) .map-here { display: none; }
+  .map-page:has(.map-card:not([hidden])) .map-here { display: none; }
   .map-card { padding: .8em 1em; gap: .45em; }
 }
 #ui[data-device='touch'] .map-keys { display: none; }
