@@ -69,10 +69,12 @@ export class Grass {
       // Quarter of the picture: lawn, clover, tall grass, flowers.
       const column = select(flower, 0.5, select(high, 0, select(r(8).lessThan(0.3), 0.5, 0))), row = select(flower.or(high), 0.5, 0);
       uv.assign(vec2(float(side).add(0.5).mul(0.496).add(0.002).add(column), float(up).mul(0.49).add(row).add(0.002)) as V2);
+      // Few tufts on a bare ground must not stand out from it.
+      const quiet = mix(0.72, 1, this.#density);
       const base = colors.element(int(here.w)) as unknown as V3, own = r(10);
       const green = base.mul(mix(vec3(0.86, 0.84, 0.7), vec3(1.14, 1.02, 0.9), own)).mul(mix(vec3(0.9, 1.02, 0.86), vec3(1.42, 1.16, 0.9), dry.mul(dry)));
       const bloom = select(own.lessThan(0.55), vec3(0.62, 0.61, 0.56), select(own.lessThan(0.82), vec3(0.62, 0.46, 0.05), select(own.lessThan(0.92), vec3(0.5, 0.05, 0.03), vec3(0.3, 0.22, 0.5))));
-      tint.assign(select(flower.and(float(up).greaterThan(0.5)), bloom, green.mul(mix(0.92, 1.1, float(up)))) as V3);
+      tint.assign(select(flower.and(float(up).greaterThan(0.5)), bloom, green.mul(mix(0.92, 1.1, float(up)).mul(quiet))) as V3);
       look.assign(vec2(0, up) as V2);
       (normalLocal as unknown as Out<V3>).assign(vec3(bend.x, 1, bend.y).normalize() as unknown as V3);
       return vec3(at.x.add(cos(a).mul(side).mul(width)).add(bend.x), y.add(float(up).mul(tall)).sub(0.01), at.y.add(sin(a).mul(side).mul(width)).add(bend.y));
