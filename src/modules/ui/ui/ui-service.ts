@@ -16,6 +16,8 @@ export class Ui implements UiService {
   readonly #layers = new Map<UiLayer, HTMLElement>();
   readonly #docks = new Map<UiDock, HTMLElement>();
   readonly #glass: Glass;
+  /** Frames until the pause button that nobody holds is let go. */
+  #pressing = 0;
   readonly #texts = new WeakMap<Element, LocalText>();
   readonly #stack: MenuStack;
   readonly #nav: FocusNav;
@@ -64,7 +66,7 @@ export class Ui implements UiService {
     this.#device = matchMedia('(pointer: coarse)').matches ? 'touch' : 'keyboard';
     this.#showDevice();
     this.#applySettings();
-    this.#glass = new Glass(ctx, this, () => (this.menuOpen ? this.#nav.back() : ctx.services.tryGet('menus')?.open()));
+    this.#glass = new Glass(ctx, this, () => this.#back());
     this.#off.push(() => this.#glass.dispose());
     this.#off.push(ctx.events.on('settings:changed', ({ key }) => {
       if (key === 'language' || key === 'uiScale') this.#applySettings();
@@ -133,7 +135,15 @@ export class Ui implements UiService {
       this.#showDevice();
       this.#rewrite();
     }
+    if (this.#pressing && --this.#pressing === 0) this.#input?.inject('touch-back', null);
     if (this.menuOpen) this.#nav.update(dt);
+  }
+
+  /** What Escape does: closes what is open, otherwise pauses. */
+  #back(): void {
+    if (this.menuOpen) return this.#nav.back();
+    this.#input?.inject('touch-back', { actions: { pause: true } });
+    this.#pressing = 2;
   }
 
   dispose(): void {
