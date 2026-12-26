@@ -100,3 +100,17 @@ describe('Kernel', () => {
     expect(menu).toHaveBeenCalledOnce();
   });
 });
+
+it('skips screen refreshes that come too soon after the last picture', () => {
+  let next: (now: number) => void = () => {};
+  vi.stubGlobal('requestAnimationFrame', (f: (now: number) => void) => ((next = f), 1));
+  vi.stubGlobal('cancelAnimationFrame', () => {});
+  const kernel = new Kernel([], { ...quiet, minFrameMs: 14 }), step = vi.spyOn(kernel, 'step').mockImplementation(() => {}), start = performance.now();
+  kernel.run();
+  // A display with 120 pictures per second.
+  for (let k = 1; k <= 24; k++) next(start + (k * 1000) / 120);
+  expect(step).toHaveBeenCalledTimes(12);
+  expect(step.mock.calls[3]![0]).toBeCloseTo(1 / 60, 4);
+  kernel.halt();
+  vi.unstubAllGlobals();
+});

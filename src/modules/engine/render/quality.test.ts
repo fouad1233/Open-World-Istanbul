@@ -17,7 +17,8 @@ describe('quality', () => {
     expect(guessLevel({ gpu: card('apple metal-3'), ...desk }).level).toBe('high');
     expect(guessLevel({ gpu: card('intel gen-12lp'), ...desk })).toEqual({ level: 'medium', max: 'high' });
     expect(guessLevel({ gpu: card('SwiftShader', { software: true }), ...desk })).toEqual({ level: 'low', max: 'low' });
-    expect(guessLevel({ gpu: card('qualcomm adreno-7xx'), mobile: true, memory: 8, cores: 8 })).toEqual({ level: 'low', max: 'medium' });
+    expect(guessLevel({ gpu: card('qualcomm adreno-7xx'), mobile: true, memory: 8, cores: 8 })).toEqual({ level: 'medium', max: 'medium' });
+    expect(guessLevel({ gpu: card('qualcomm adreno-6xx'), mobile: true, memory: 6, cores: 8 })).toEqual({ level: 'low', max: 'medium' });
     expect(guessLevel({ gpu: card('ANGLE (Mali-G57)', { backend: 'webgl2' }), mobile: true, memory: 4, cores: 8 })).toEqual({ level: 'low', max: 'low' });
   });
 

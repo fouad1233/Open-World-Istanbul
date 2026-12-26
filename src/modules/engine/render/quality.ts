@@ -54,7 +54,11 @@ export interface Machine {
 /** First guess before anything was measured, and the highest level the measurement may climb to. */
 export function guessLevel({ gpu, mobile, memory, cores }: Machine): { level: QualityLevel; max: QualityLevel } {
   if (gpu.software) return { level: 'low', max: 'low' };
-  if (mobile) return { level: 'low', max: gpu.backend === 'webgpu' && memory >= 6 && cores >= 8 ? 'medium' : 'low' };
+  if (mobile) {
+    // The best phones of the last years draw as much as a desktop card of the middle class; 8 is the most a browser admits to.
+    const strong = gpu.backend === 'webgpu' && cores >= 8 && gpu.maxTextureSize >= 8192;
+    return { level: strong && memory >= 8 ? 'medium' : 'low', max: strong && memory >= 6 ? 'medium' : 'low' };
+  }
   if (memory <= 4 || cores <= 2 || gpu.maxTextureSize < 8192) return { level: 'low', max: 'medium' };
   const n = gpu.name.toLowerCase();
   const strong = /nvidia|geforce|rtx|radeon (rx|pro)|rdna|arc|xe-?2?-?hpg|apple|metal/.test(n);

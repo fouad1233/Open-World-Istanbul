@@ -18,6 +18,8 @@ const kernel = new Kernel(sources, {
   only: list('only'),
   disable: list('disable'),
   logLevel: (params.get('log') as LogLevel | null) ?? (import.meta.env.DEV ? 'info' : 'warn'),
+  // The screens of new phones run at 120 pictures per second; half of them keep the hand cool and the battery full.
+  minFrameMs: matchMedia('(pointer: coarse)').matches ? 14 : 0,
 });
 /** Console access: `owi.services.get('player')`, `owi.reports`. */
 Object.assign(window, { owi: kernel });
