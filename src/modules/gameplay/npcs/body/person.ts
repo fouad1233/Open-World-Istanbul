@@ -76,6 +76,8 @@ export class Person implements Npc {
   steerIn = 0;
   sinceThought = 0;
   sinceSteer = 0;
+  /** Seconds the body has not moved yet. */
+  owed = 0;
   born = 0;
   readonly #voice: Voice;
   #animation: AnimationId | '' = '';

@@ -1,15 +1,17 @@
-import type { Object3D } from 'three/webgpu';
+import { Object3D } from 'three/webgpu';
+
+/** Place, turn and size from which the matrix of a thing was made last. */
+interface Placed extends Object3D { placed?: Float64Array }
 
 /**
- * World matrices, once per frame. three.js visits every object of the scene for this, moving or not. Here a group in the first two
- * levels under the scene with `matrixWorldAutoUpdate = false` is skipped with everything below it: streamed, static tiles cost nothing.
+ * World matrices, once per frame. three.js makes the matrices of every object of the scene anew for this, moving or not. Here only what has
+ * another place than last time gets a new one, and a group in the first two levels under the scene with `matrixWorldAutoUpdate = false`
+ * is skipped with everything below it.
  */
 export function updateMatrices(root: Object3D, depth = 0, force = false): void {
-  if (depth === 2) {
-    if (root.matrixWorldAutoUpdate) root.updateMatrixWorld(force);
-    return;
-  }
-  if (root.matrixAutoUpdate) root.updateMatrix();
+  // Bones, cameras and skins have a way of their own.
+  if (depth && root.updateMatrixWorld !== Object3D.prototype.updateMatrixWorld) return root.updateMatrixWorld(force);
+  if (root.matrixAutoUpdate && moved(root)) root.updateMatrix();
   if (root.matrixWorldNeedsUpdate || force) {
     if (root.parent) root.matrixWorld.multiplyMatrices(root.parent.matrixWorld, root.matrix);
     else root.matrixWorld.copy(root.matrix);
@@ -21,4 +23,28 @@ export function updateMatrices(root: Object3D, depth = 0, force = false): void {
     const child = children[i]!;
     if (child.matrixWorldAutoUpdate) updateMatrices(child, depth + 1, force);
   }
+}
+
+function moved(o: Placed): boolean {
+  const { position: p, quaternion: q, scale: s } = o;
+  let k = o.placed;
+  if (k) {
+    // Somebody may have written the matrix itself since: its place then differs from ours.
+    const { elements: e } = o.matrix;
+    if (k[0] === p.x && k[1] === p.y && k[2] === p.z && k[3] === q.x && k[4] === q.y && k[5] === q.z && k[6] === q.w && k[7] === s.x && k[8] === s.y && k[9] === s.z
+      && e[12] === p.x && e[13] === p.y && e[14] === p.z && e[0] === k[10]) return false;
+  } else k = o.placed = new Float64Array(11);
+  k[0] = p.x;
+  k[1] = p.y;
+  k[2] = p.z;
+  k[3] = q.x;
+  k[4] = q.y;
+  k[5] = q.z;
+  k[6] = q.w;
+  k[7] = s.x;
+  k[8] = s.y;
+  k[9] = s.z;
+  // First number of the matrix, as `compose` writes it.
+  k[10] = (1 - (q.y * (q.y + q.y) + q.z * (q.z + q.z))) * s.x;
+  return true;
 }

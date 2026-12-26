@@ -38,6 +38,8 @@ interface Prop {
   before: Point3;
   size: number;
   moved: boolean;
+  /** Names of the simpler forms. */
+  keys: string[];
 }
 
 /** Everything one sees of the vehicles: which level of detail, lamps, fumes, dents, loose parts. */
@@ -70,7 +72,7 @@ export class Stage {
     v.model.root.visible = true;
     this.#props.set(v, {
       view: model ? new NearView(v, model) : null, fumes: new Fumes(v), beams: null, level: 3, power: new Float32Array(LAMP_COUNT), lamps: lampState(), color: new Color(), colorOf: '',
-      before: { x: 0, y: 0, z: 0 }, size: Math.max(0.75, v.def.dimensions.length / 4.5) ** 0.7, moved: true,
+      before: { x: 0, y: 0, z: 0 }, size: Math.max(0.75, v.def.dimensions.length / 4.5) ** 0.7, moved: true, keys: [],
     });
   }
 
@@ -89,6 +91,7 @@ export class Stage {
     const { camera, quality } = this.#render, { services, time } = this.#ctx, eye = camera.position, vfx = services.tryGet('vfx'), lights = services.tryGet('lights'), night = services.tryGet('environment')?.night ?? 0;
     // A telephoto lens sees details from further away.
     const zoom = Math.max(1, NORMAL_VIEW / Math.tan((camera.fov / 2) * (Math.PI / 180))), end = Math.min(SILHOUETTE, quality.farRadius);
+    let turn = 0;
     this.counts.fill(0);
     for (const b of this.#batches.values()) b.begin();
     for (const v of all) {
@@ -99,7 +102,8 @@ export class Stage {
       this.counts[level]++;
       const moved = this.#moved(v, p);
 
-      shine(v, time.elapsed, v.salt, power(v, time.elapsed), p.power);
+      // Lamps of far cars blink just as well 15 times a second.
+      if (d < 40 || dt > 0.03 || !((time.frame + turn++) & 3)) shine(v, time.elapsed, v.salt, power(v, time.elapsed), p.power);
       if (d < LAMPS && lights) (p.beams ??= new Beams(lights, this.#models.peek(v.def, 0, v.livery)?.lamps ?? [])).update(at, v.turn, p.power, v.lights === 'high', night, moved);
       else if (p.beams) {
         p.beams.dispose();
@@ -125,7 +129,7 @@ export class Stage {
     const past = (border: number, now: Level): boolean => seen > border * (p.level <= now ? STICKY : 1);
     let level: Level = !past(DETAILED, 0) ? 0 : !past(SIMPLE, 1) ? 1 : !past(end, 2) ? 2 : 3;
     // Until the simpler form is built the detailed one stands in; that is short.
-    if ((level === 1 || level === 2) && !this.#models.peek(v.def, level, v.livery)) {
+    if ((level === 1 || level === 2) && level !== p.level && !this.#models.peek(v.def, level, v.livery)) {
       this.#ask(v, level);
       level = level === 2 && this.#models.peek(v.def, 1, v.livery) ? 1 : seen < SIMPLE * 1.5 ? 0 : 3;
     }
@@ -167,7 +171,7 @@ export class Stage {
   }
 
   #far(v: VehicleActor, p: Prop, level: 1 | 2): void {
-    const key = VehicleModels.key(v.def.id, level, v.livery);
+    const key = (p.keys[level] ??= VehicleModels.key(v.def.id, level, v.livery));
     let batch = this.#batches.get(key);
     if (!batch) this.#batches.set(key, (batch = new FarBatch(key, this.#models.peek(v.def, level, v.livery)!, level === 1)));
     const paint = v.wreck >= 0 ? '' : v.colors[0];

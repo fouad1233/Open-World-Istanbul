@@ -87,6 +87,8 @@ export class Creature implements Animal {
   voiced = -99;
   /** Metres to the player, refreshed with every thought. */
   distance = 0;
+  /** Seconds not lived yet: far animals catch up a few times a second. */
+  owed = 0;
   #photo: number;
   readonly #harm: (c: Creature, info: DamageInfo) => void;
 

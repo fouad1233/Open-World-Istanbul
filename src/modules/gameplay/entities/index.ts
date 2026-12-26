@@ -5,6 +5,8 @@ const KINDS: readonly EntityKind[] = ['player', 'npc', 'animal', 'vehicle', 'tra
 
 let registry: EntityRegistry;
 
+let steps = 0;
+
 export default {
   runsWhilePaused: true,
 
@@ -20,12 +22,9 @@ export default {
     }
   },
 
-  // Before the forces of a step, and after the last step of a frame.
+  // The search looks 4 m further than asked. Nothing drives that far in three steps, so the grid may be that old.
   fixedUpdate() {
-    registry.refresh();
-  },
-  update() {
-    registry.refresh();
+    if (++steps % 3 === 0) registry.refresh();
   },
 
   dispose() {

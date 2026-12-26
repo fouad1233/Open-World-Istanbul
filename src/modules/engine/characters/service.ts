@@ -103,6 +103,8 @@ export class Characters implements CharacterService {
     }
   }
 
+  #turn = 0;
+
   /** `dt` = 0 while the game is paused; `real` goes on, so that new clothes show up in the wardrobe. */
   update(dt: number, real: number): void {
     const t = performance.now();
@@ -112,7 +114,15 @@ export class Characters implements CharacterService {
       this.#choose();
       this.#warm();
     }
-    for (const p of this.people) p.tick(dt);
+    this.#turn++;
+    let i = 0;
+    for (const p of this.people) {
+      // Beyond 30 m legs move 30 times a second, beyond 80 m 15 times; long pictures are not put off any further.
+      p.owed += dt;
+      if (!p.live && (this.#turn + i++) & (dt > 0.03 || p.distance < 30 ? 0 : p.distance < 80 ? 1 : 3)) continue;
+      p.tick(p.owed);
+      p.owed = 0;
+    }
     const { camera, quality } = this.#render;
     this.picture.draw(this.people, camera, real, quality.shadowDistance);
     for (const p of this.people) if (p.live || p.models[0] || p.models[1]) p.carry(p.visible && p.distance < 8);

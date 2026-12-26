@@ -89,6 +89,8 @@ export interface Agent {
   panic: number;
   /** Seconds until lanes are thought about again. */
   think: number;
+  /** Seconds since the last decision. */
+  owed: number;
   /** Light of the last step, to notice green. */
   light: 'green' | 'yellow' | 'red' | 'none';
   /** Road at whose end it runs the red light; -1 = none. */
