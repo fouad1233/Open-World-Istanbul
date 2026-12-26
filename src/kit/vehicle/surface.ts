@@ -134,9 +134,13 @@ export function bead(b: ModelBuilderApi, s: Surface, path: readonly Vec2[], prof
       const q = [point(i, profile[k]!), point(j, profile[k]!), point(j, profile[k + 1]!), point(i, profile[k + 1]!)] as const;
       pos.push(...q[0], ...q[1], ...q[2], ...q[3]);
       if (opts.facing) {
-        const face = normalize(cross([q[1][0] - q[0][0], q[1][1] - q[0][1], q[1][2] - q[0][2]], [q[2][0] - q[0][0], q[2][1] - q[0][1], q[2][2] - q[0][2]]));
-        // A share of the true direction keeps the normal on the outer side of a steep face.
-        for (const at of [i, j, j, i]) normals.push(...normalize([nor[at]![0] + face[0] * 0.3, nor[at]![1] + face[1] * 0.3, nor[at]![2] + face[2] * 0.3]));
+        const to = (k: 1 | 2 | 3): Vec3 => [q[k][0] - q[0][0], q[k][1] - q[0][1], q[k][2] - q[0][2]], one = cross(to(1), to(2)), two = cross(to(2), to(3));
+        const face = normalize([one[0] + two[0], one[1] + two[1], one[2] + two[2]]), halves = [one, two].map((f) => (Math.hypot(...f) > 1e-12 ? normalize(f) : face));
+        for (const at of [i, j, j, i]) {
+          // A share of the true direction, as much as it takes to keep the normal on the outer side of a steep face.
+          const m = nor[at]!, share = Math.max(0.3, 0.1 - Math.min(...halves.map((f) => m[0] * f[0] + m[1] * f[1] + m[2] * f[2])));
+          normals.push(...normalize([m[0] + face[0] * share, m[1] + face[1] * share, m[2] + face[2] * share]));
+        }
       }
       idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
     }
