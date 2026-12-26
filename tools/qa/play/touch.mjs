@@ -16,6 +16,12 @@ const way = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const degrees = (a, b) => (Math.atan2(Math.sin(b.yaw - a.yaw), Math.cos(b.yaw - a.yaw)) * 180) / Math.PI;
 const n = (v, digits = 0) => v.toFixed(digits);
 
+async function go(g, place, heading) {
+  await g.go(place, heading);
+  // The step `tutorial` presses a key, and with keys there are no buttons on the glass.
+  await g.fingers.tap(VIEW.x, VIEW.y);
+  await g.run(0.2);
+}
 /** Middle of a button on the glass, or null when it cannot be pressed: not there, or something else lies on top of it. */
 const find = (g, id) => g.eval((name) => {
   const e = document.querySelector(name.startsWith('.') ? name : `.tc-front [data-id="${name}"]`), r = e?.getBoundingClientRect();
@@ -107,7 +113,7 @@ const shore = (g) => g.eval(async () => {
 
 export const touch = {
   async 'touch-walk'(g) {
-    await g.go(SQUARE, 0);
+    await go(g, SQUARE, 0);
     const a = await g.eval(me);
     await stick(g, 0, -50, () => g.run(2));
     const b = await g.eval(me);
@@ -133,7 +139,7 @@ export const touch = {
     return [way(a, b) > 2 && way(b, c) > way(a, b) * 1.4 && Math.abs(degrees(c, d)) > 30 && e.still > 1 && Math.abs(e.turned) > 30 && jumped && rest < 1, `walks ${n(way(a, b), 1)} m, runs ${n(way(b, c), 1)} m in 2 s; 120 px turn ${n(degrees(c, d))}°, while walking ${n(e.turned)}°; third finger ${jumped ? 'jumps' : 'does NOT jump'}, still walks ${n(e.still, 1)} m; let go: ${n(rest, 1)} m`];
   },
   async 'touch-moves'(g) {
-    await g.go(SQUARE, 0);
+    await go(g, SQUARE, 0);
     await tap(g, 'crouch');
     await g.run(0.4);
     const low = await g.eval(me);
@@ -159,7 +165,7 @@ export const touch = {
     return [low.crouch && !high.crouch && run > 6 && off && stuck < 0.3, `crouches ${low.crouch}, up again ${!high.crouch}; run button ${n(run, 1)} m in 2 s, off afterwards ${off}; after a call ${n(stuck, 2)} m; fist: ${punch.clip}`];
   },
   async 'touch-car'(g) {
-    await g.go(RUNWAY, ALONG);
+    await go(g, RUNWAY, ALONG);
     await spawn(g, 'taxi', { ahead: 0, right: 3 });
     await board(g);
     const a = await g.eval(now);
@@ -187,7 +193,7 @@ export const touch = {
       return g.eval(() => window.__qa.v.controls.horn);
     });
     const hand = await hold(g, 'hand', async () => {
-      await g.run(1.5);
+      await g.run(4, () => Math.abs(window.__qa.v.speed) < 0.5);
       return g.eval(now);
     });
     await tap(g, 'view');
@@ -196,7 +202,7 @@ export const touch = {
     return [fast.at(-1).v > 8 && Math.abs(degrees(fast.at(-1), steered.at(-1))) > 10 && Math.abs(straight.at(-1).controls.steer) < 0.05 && stop > 0 && back.v < -0.5 && hornOn && Math.abs(hand.v) < 1 && out && !left.throttle, `${n(fast.at(-1).kmh)} km/h in 5 s, ${n(way(a, fast.at(-1)))} m; 50 px on the wheel: ${n(degrees(fast.at(-1), steered.at(-1)))}° in 1.5 s at steer ${n(steered.at(-1).controls.steer, 2)}, then ${n(straight.at(-1).controls.steer, 2)}; gas to brake: ${stop > 0 ? `stands after ${n(stop / 30, 1)} s` : 'does NOT stop'}, back ${n(back.kmh)} km/h; horn ${hornOn}, handbrake ${n(hand.kmh, 1)} km/h, radio ${before} -> ${station}; out ${out}`];
   },
   async 'touch-bike'(g) {
-    await g.go(RUNWAY, ALONG);
+    await go(g, RUNWAY, ALONG);
     await spawn(g, 'commuter-125', { ahead: 0, right: 2 });
     await board(g);
     const run = await hold(g, 'gas', () => g.watch(5, now)), bend = await hold(g, 'gas', () => wheel(g, -40, () => g.watch(1.5, now)));
@@ -205,7 +211,7 @@ export const touch = {
     return [run.at(-1).v > 6 && degrees(run.at(-1), bend.at(-1)) > 8 && health > 95 && out, `${n(run.at(-1).kmh)} km/h in 5 s, 40 px to the left: ${n(degrees(run.at(-1), bend.at(-1)))}° in 1.5 s, health ${n(health)}, off ${out}`];
   },
   async 'touch-water'(g) {
-    await g.go(QUAY, 0);
+    await go(g, QUAY, 0);
     const at = await shore(g);
     if (!at) return [false, 'no water near the quay'];
     await g.eval(async ({ x, z, yaw }) => {
@@ -233,7 +239,7 @@ export const touch = {
     return [a.mode === 'swim' && way(a, b) > 2 && deep.y < b.y - 0.6 && up.y > deep.y + 0.5 && run.at(-1).v > 4 && Math.abs(degrees(run.at(-1), bend.at(-1))) > 8 && out, `${a.mode}: ${n(way(a, b), 1)} m in 3 s, dives ${n(b.y - deep.y, 1)} m, up ${n(up.y - deep.y, 1)} m; boat ${n(run.at(-1).kmh)} km/h in 5 s, turns ${n(degrees(run.at(-1), bend.at(-1)))}° in 2 s, out ${out}`];
   },
   async 'touch-helicopter'(g) {
-    await g.go(RUNWAY, ALONG);
+    await go(g, RUNWAY, ALONG);
     await spawn(g, 'helicopter-news', { ahead: 0, right: 5 });
     await board(g);
     const up = await hold(g, 'climb', () => g.watch(14, now));
@@ -247,7 +253,7 @@ export const touch = {
     return [up.at(-1).above > 12 && a.air > 6 && degrees(a, side.at(-1)) > 15 && landed > 0 && out, `${n(up.at(-1).above)} m up in 14 s, ${n(a.air * 3.6)} km/h ahead, turns ${n(degrees(a, side.at(-1)))}° in 2 s, hovers at ${n(hover.air * 3.6)} km/h, ${landed > 0 ? `lands after ${n(landed / 30)} s` : 'does NOT land'}, out ${out}`];
   },
   async 'touch-plane'(g) {
-    await g.go(RUNWAY, ALONG);
+    await go(g, RUNWAY, ALONG);
     await spawn(g, 'trainer-plane', { ahead: 0, right: 4 });
     await board(g);
     const roll = await hold(g, 'gas', () => g.watch(12, now));
@@ -257,7 +263,7 @@ export const touch = {
     return [climb.at(-1).above > 10 && Math.abs(bank.at(-1).roll) > 0.15, `${n(roll.at(-1).air * 3.6)} km/h after 12 s, ${n(climb.at(-1).above)} m high after 12 more, leans ${n((bank.at(-1).roll * 180) / Math.PI)}° in 2 s`];
   },
   async 'touch-parachute'(g) {
-    await g.go(RUNWAY, ALONG);
+    await go(g, RUNWAY, ALONG);
     await g.eval(async () => {
       const qa = window.__qa, { x, y, z } = qa.player.position;
       await qa.wait(qa.player.teleport([x, y + 220, z]));
@@ -275,7 +281,7 @@ export const touch = {
     return [!!open && way(a, b) > 15 && !!down && end.health > 90, `${open ? 'opens' : 'does NOT open'}, flies ${n(way(a, b))} m in 5 s, lands with ${n(end.health)} health`];
   },
   async 'touch-weapon'(g) {
-    await g.go(RUNWAY, ALONG);
+    await go(g, RUNWAY, ALONG);
     const ids = await g.eval(() => {
       const c = window.__qa.service('combat');
       for (const id of ['kirlangic', 'esekarisi']) c.give(id, 60);
@@ -314,7 +320,7 @@ export const touch = {
   },
   async 'touch-use'(g) {
     // The nearest thing that can be used, with the prompt as the button.
-    await g.go(SQUARE, 0);
+    await go(g, SQUARE, 0);
     const menu = () => window.__qa.service('menus')?.current ?? null, context = () => window.__qa.service('input').context, text = [];
     await tap(g, 'pause');
     await g.run(0.5);

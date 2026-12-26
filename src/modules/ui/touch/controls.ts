@@ -55,9 +55,11 @@ export const BUTTONS: Readonly<Record<Situation, readonly Button[]>> = {
   air: [{ ...JUMP, icon: 'parachute', label: t('Paraşüt', 'Parachute') }],
   seated: [{ id: 'up', action: 'cancel', icon: 'up', label: t('Kalk', 'Get up'), x: 0.98, y: 0.98, w: 1.3, main: true }, { ...VIEW, x: 2.5, y: 0.85 }],
   car: [GAS, BRAKE, HAND, HORN, EXIT, VIEW, RADIO, { id: 'siren', action: 'siren', icon: 'siren', label: t('Siren', 'Siren'), x: 3.9, y: 2.17, w: 1.1, when: 'siren' }],
-  boat: [GAS, { ...BRAKE, label: t('Geri', 'Back') }, { ...HAND, icon: 'anchor', label: t('Demir', 'Anchor') }, HORN, EXIT, VIEW, RADIO],
+  // The instruments of boats and aircraft fill the upper corner: nothing reaches up to them.
+  boat: [
+    { ...GAS, y: 1.1, h: 1.7 }, { ...BRAKE, label: t('Geri', 'Back') }, { ...HAND, icon: 'anchor', label: t('Demir', 'Anchor') }, { ...EXIT, y: 2.7 }, { ...HORN, x: 2.15 }, { ...VIEW, x: 3.45, y: 2.7 },
+  ],
   rail: [GAS, BRAKE, HORN, EXIT, VIEW],
-  // The instruments of the aircraft fill the upper corner: nothing above the levers.
   plane: [
     { ...GAS, label: t('Güç', 'Power') }, LEFT, RIGHT, { ...BRAKE, icon: 'down', label: t('Kıs', 'Less'), x: 2.4, y: 2.12, w: 1.12, h: 1.12 }, { id: 'gear', action: 'gear', icon: 'wheels', label: t('Teker', 'Wheels'), x: 3.72, y: 2.12, w: 1.1, when: 'gear' },
     { id: 'flaps', action: 'flaps', icon: 'flaps', label: t('Flap', 'Flaps'), x: 5.02, y: 0.8, w: 1.1 }, { ...EXIT, x: 5.36, y: 3.4 }, { ...VIEW, x: 5.02, y: 2.12 },
