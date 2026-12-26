@@ -18,7 +18,7 @@ async function fill(): Promise<void> {
 
 /**
  * The glass of a phone: full screen and sideways as soon as the player starts (any button with `data-fullscreen`), a button that
- * brings it back, and a screen that waits while the phone is upright.
+ * brings it back, a screen that waits while the phone is upright, a back gesture that does not throw anybody out, and a light that stays on.
  */
 export class Glass {
   readonly #ctx: GameContext;
@@ -29,8 +29,11 @@ export class Glass {
   readonly #off: Unsubscribe[] = [];
   #wait: Unsubscribe | null = null;
   #ready = false;
+  #playing = false;
+  #light: WakeLockSentinel | null = null;
 
-  constructor(ctx: GameContext, ui: UiService & { root: HTMLElement }) {
+  /** `back` = what Escape does: closes what is open, otherwise pauses. */
+  constructor(ctx: GameContext, ui: UiService & { root: HTMLElement }, back: () => void) {
     this.#ctx = ctx;
     this.#ui = ui;
     const on = (target: EventTarget, type: string, run: (e: Event) => void, capture = false): void => {
@@ -47,7 +50,25 @@ export class Glass {
     on(ui.root, 'click', (e) => {
       if (this.#wanted && (e.target as Element).closest('[data-fullscreen]')) void fill();
     }, true);
-    on(document, 'fullscreenchange', () => this.#show());
+    on(document, 'fullscreenchange', () => {
+      this.#show();
+      // Thrown out by a gesture: the game waits, and the button that goes on fills the screen again.
+      if (this.#wanted && !document.fullscreenElement && !ui.menuOpen) back();
+    });
+    // The back gesture of Android begins at the edge, where the left thumb lies. The first one is caught, a second one right after it leaves.
+    // Browsers only count a step of the history that was made by a touch.
+    let caught = true;
+    on(window, 'pointerup', (e) => {
+      if (!caught || (e as PointerEvent).pointerType !== 'touch') return;
+      caught = false;
+      history.pushState(null, '');
+    }, true);
+    on(window, 'popstate', () => {
+      caught = true;
+      back();
+    });
+    // The browser takes the light away when the page is hidden.
+    on(document, 'visibilitychange', () => void (!document.hidden && this.awake(this.#playing)));
     on(this.#upright, 'change', () => this.#hold());
     this.#off.push(ctx.events.once('kernel:ready', () => {
       this.#ready = true;
@@ -91,7 +112,20 @@ export class Glass {
     }
   }
 
+  /** The screen stays on while somebody plays, also with a pad in the hands. While the game waits it may go dark. */
+  async awake(playing: boolean): Promise<void> {
+    this.#playing = playing;
+    if (!playing) {
+      void this.#light?.release();
+      this.#light = null;
+    } else if (!this.#light || this.#light.released) {
+      this.#light = await navigator.wakeLock?.request('screen').catch(() => null) ?? null;
+      if (!this.#playing) void this.awake(false);
+    }
+  }
+
   dispose(): void {
+    void this.awake(false);
     this.#wait?.();
     for (const off of this.#off) off();
   }

@@ -15,6 +15,7 @@ export class Ui implements UiService {
   readonly #ctx: GameContext;
   readonly #layers = new Map<UiLayer, HTMLElement>();
   readonly #docks = new Map<UiDock, HTMLElement>();
+  readonly #glass: Glass;
   readonly #texts = new WeakMap<Element, LocalText>();
   readonly #stack: MenuStack;
   readonly #nav: FocusNav;
@@ -63,8 +64,8 @@ export class Ui implements UiService {
     this.#device = matchMedia('(pointer: coarse)').matches ? 'touch' : 'keyboard';
     this.#showDevice();
     this.#applySettings();
-    const glass = new Glass(ctx, this);
-    this.#off.push(() => glass.dispose());
+    this.#glass = new Glass(ctx, this, () => (this.menuOpen ? this.#nav.back() : ctx.services.tryGet('menus')?.open()));
+    this.#off.push(() => this.#glass.dispose());
     this.#off.push(ctx.events.on('settings:changed', ({ key }) => {
       if (key === 'language' || key === 'uiScale') this.#applySettings();
     }));
@@ -144,6 +145,7 @@ export class Ui implements UiService {
   #menusChanged(): void {
     const { time } = this.#ctx, stack = this.#stack;
     this.root.toggleAttribute('data-menu-pause', stack.pausing);
+    void this.#glass.awake(!stack.pausing);
     if (stack.size && !this.#menu) {
       this.#menu = { release: this.#input?.push('menu'), hadPointerLock: document.pointerLockElement !== null };
       this.#input?.releasePointerLock();

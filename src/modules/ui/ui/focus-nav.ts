@@ -52,7 +52,7 @@ export class FocusNav {
     if (e.defaultPrevented || document.querySelector('[data-capture-keys]')) return;
     if (e.code === 'Escape' || (e.code === 'Backspace' && !isTextField(document.activeElement))) {
       e.preventDefault();
-      if (performance.now() - this.#openedAt > 250) this.#cancel();
+      if (performance.now() - this.#openedAt > 250) this.back();
       return;
     }
     if (['Enter', 'NumpadEnter', 'Space'].includes(e.code) && document.activeElement === document.body) this.move('down');
@@ -69,7 +69,7 @@ export class FocusNav {
     const input = this.#input();
     if (input?.device !== 'gamepad') return;
     if (input.pressed('confirm')) this.#activate();
-    if (input.pressed('cancel')) this.#cancel();
+    if (input.pressed('cancel')) this.back();
     const now = DIRECTIONS.find((d) => input.down(d satisfies ActionId)) ?? null;
     if (now !== this.#held) {
       this.#held = now;
@@ -113,7 +113,8 @@ export class FocusNav {
     else if (scope) this.#focus(scope.items[0]!);
   }
 
-  #cancel(): void {
+  /** Closes the topmost menu, or goes one page back in it. */
+  back(): void {
     const scope = this.#scope();
     if (!scope) return;
     const target = scope.root.contains(document.activeElement) ? document.activeElement! : scope.root;
