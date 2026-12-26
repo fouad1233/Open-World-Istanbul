@@ -1,7 +1,10 @@
 import { Vector3, type PerspectiveCamera, type Scene } from 'three/webgpu';
 import type { GameContext, QualityPreset } from '@contracts';
+import { globals } from '@kit/render/globals.ts';
 import type { Air } from '../sky/air.ts';
 import type { WeatherLook } from '../weather/looks.ts';
+import { Feet } from './feet.ts';
+import { LampMirrors } from './lamp-mirrors.ts';
 import { Lightning } from './lightning.ts';
 import { Precipitation } from './precipitation.ts';
 import { Splashes } from './splashes.ts';
@@ -20,6 +23,8 @@ export class Effects {
   readonly #snow: Precipitation;
   readonly #splashes: Splashes;
   readonly #lightning: Lightning;
+  readonly #feet: Feet;
+  readonly #mirrors: LampMirrors;
   #wait = 0;
   #roof = 0;
 
@@ -29,6 +34,8 @@ export class Effects {
     this.#snow = new Precipitation('snow', FLAKES[level], air, ctx.rng('snow'));
     this.#splashes = new Splashes(air, ctx.rng('splashes'));
     this.#lightning = new Lightning(ctx, air, ctx.rng('lightning'));
+    this.#feet = new Feet(ctx, scene);
+    this.#mirrors = new LampMirrors(scene, air);
     scene.add(this.#rain.mesh, this.#snow.mesh, this.#splashes.mesh, this.#lightning.mesh);
   }
 
@@ -37,6 +44,8 @@ export class Effects {
     this.#rain.update(dt, look.rain, wind, camera);
     this.#snow.update(dt, look.snow, wind, camera);
     this.#splashes.update(dt, look.rain, this.#roof > 0, camera, this.#ground);
+    this.#feet.update(camera, this.#ground);
+    this.#mirrors.update(globals.wetness.value * (1 - globals.snow.value), globals.night.value, camera, this.#ground);
     this.#lightning.update(dt, look.strikes, look.cloudBase, camera);
   }
 
@@ -57,6 +66,6 @@ export class Effects {
   }
 
   dispose(): void {
-    for (const part of [this.#rain, this.#snow, this.#splashes, this.#lightning]) part.dispose();
+    for (const part of [this.#rain, this.#snow, this.#splashes, this.#lightning, this.#feet, this.#mirrors]) part.dispose();
   }
 }

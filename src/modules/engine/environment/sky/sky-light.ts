@@ -15,7 +15,7 @@ const MAX_EXPOSURE = 14000;
 const MOON_COLOR = [0.62, 0.78, 1.08] as const;
 const NIGHT_SKY = [0.0022, 0.0045, 0.0124] as const;
 /** Street lamps of a city of sixteen million on the haze above it. */
-const CITY_GLOW = [0.06, 0.0345, 0.0165] as const;
+const CITY_GLOW = [0.058, 0.0385, 0.0205] as const;
 const GROUND = [0.15, 0.142, 0.13] as const;
 
 const DIRECTIONS = Array.from({ length: 64 }, (_, i) => {
@@ -90,7 +90,7 @@ export class SkyLight {
       cityGlow[i] = CITY_GLOW[i]! * lamps;
       // Everything the sun sends down, spread evenly by the clouds; at night the lamps light them from below.
       const down = this.#power * (direct[i]! * Math.max(0, sun.y) + Math.PI * bright * [0.86, 1, 1.12][i]!);
-      const sheet = (0.33 * down * look.greyness * [0.91, 1, 1.1][i]!) / Math.PI + CITY_GLOW[i]! * night * 0.4 + nightColor[i]! * 0.3;
+      const sheet = (0.33 * down * look.greyness * [0.91, 1, 1.1][i]!) / Math.PI + CITY_GLOW[i]! * night * 0.24 + nightColor[i]! * 0.3;
       c.grey.setComponent(i, sheet);
     }
     this.atmosphere.begin({

@@ -238,7 +238,7 @@ export class Clouds {
     if (detail) {
       const fine = texture3D(this.noise, vec3(q.x.div(1150), rise.div(1000).sub(this.#drift.y.mul(2)), q.y.div(1150))).level(float(0));
       const erosion = fine.g.mul(0.65).add(fine.b.mul(0.35)).oneMinus();
-      density = clamp(density.sub(erosion.mul(0.42).mul(density.oneMinus())).div(0.82), 0, 1);
+      density = clamp(density.sub(erosion.mul(0.36).add(0.1).mul(density.oneMinus())).div(0.8), 0, 1);
     }
     return density;
   }

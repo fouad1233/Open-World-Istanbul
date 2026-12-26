@@ -8,6 +8,7 @@ import { Calibration } from './calibration.ts';
 import { showDeviceLoss } from './device-loss.ts';
 import { CardClock } from './card-clock.ts';
 import { ExposureMeter } from './exposure-meter.ts';
+import { balanceFor } from './look.ts';
 import { Governor } from './governor.ts';
 import { createRenderer, type GpuInfo } from './gpu.ts';
 import { updateMatrices } from './matrices.ts';
@@ -206,7 +207,9 @@ export class RenderSystem implements RenderService {
     this.#drawn = performance.now();
     this.#took = this.#drawn - started;
     if (timed) void this.#clock.end().then((ms) => (stats.gpuMs = ms), () => (stats.gpuMs = 0));
-    this.meter.update(dt, this.#night(), this.#still);
+    const night = this.#night();
+    balanceFor(night);
+    this.meter.update(dt, night, this.#still);
     stats.frameMs += (performance.now() - started - stats.frameMs) * 0.08;
   }
 

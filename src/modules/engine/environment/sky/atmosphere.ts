@@ -19,7 +19,7 @@ const HAZE_ALBEDO = 0.92;
 /** Haze scatters blue slightly more than red. */
 const HAZE_TINT = [0.94, 1, 1.05] as const;
 /** A little more red absorption than in the literature: with only three colours twilight would turn purple instead of blue. */
-const OZONE = [1.15e-6, 1.75e-6, 0.09e-6] as const;
+const OZONE = [1.95e-6, 1.75e-6, 0.09e-6] as const;
 /** Three colours cannot show how pure the blue of the sky is; a little extra saturation comes closer to a photograph. */
 const VIVID = 1.22;
 
