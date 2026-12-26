@@ -4,7 +4,7 @@ import type { QualityPreset } from '@contracts';
 import { fadeOut } from '../sky/air.ts';
 import { TURN } from './caster-math.ts';
 import { Casters, layerOf, type CasterMap } from './casters.ts';
-import { CASCADE_INTERVALS, cascadeSplits, sliceSphere } from './cascade-math.ts';
+import { CASCADE_INTERVALS, cascadeSplits, longestDue, sliceSphere } from './cascade-math.ts';
 
 /** Room around each slice, so a picture that is a few frames old still covers what the camera sees. */
 const MARGIN = 1.12;
@@ -31,19 +31,19 @@ interface Cascade extends CasterMap {
   centre: number;
   radius: number;
   extent: number;
-  interval: number;
   at: Vector3;
   direction: Vector3;
   /** Where the camera looked when the map was drawn. */
   look: Vector3;
-  age: number;
+  /** When the map was drawn, seconds. */
+  drawn: number;
 }
 
 const createMatrix = () => uniform(new Matrix4()).setGroup(renderGroup);
 
 /**
  * Sun shadows in several maps, sharp near the camera and coarse far away. Compared to three's `CSMShadowNode`:
- * spheres instead of boxes (no swimming), far maps are redrawn only every few frames (saves draw calls), and a pixel
+ * spheres instead of boxes (no swimming), maps are redrawn only as often as somebody sees it (saves draw calls), and a pixel
  * takes the sharpest map that covers it, with a soft change between maps.
  */
 export class SunShadow extends ShadowBaseNode {
@@ -54,6 +54,7 @@ export class SunShadow extends ShadowBaseNode {
   readonly #cascades: Cascade[];
   readonly #camera: PerspectiveCamera;
   readonly #splits: number[];
+  readonly #intervals: number[];
   readonly #casters = new Casters();
   readonly #sun = new Vector3(0, 1, 0);
   readonly #right = new Vector3();
@@ -68,15 +69,17 @@ export class SunShadow extends ShadowBaseNode {
     super(light);
     this.#camera = camera;
     this.#splits = cascadeSplits(quality.shadowCascades, quality.shadowDistance);
+    this.#intervals = this.#splits.map((_, i) => CASCADE_INTERVALS[Math.min(i, CASCADE_INTERVALS.length - 1)]!);
     const wide = quality.level === 'high' || quality.level === 'ultra';
     this.#cascades = this.#splits.map((_, i) => {
       const proxy = createProxy(quality.shadowMapSize);
-      proxy.shadow.filterNode = wide ? SOFT : PLAIN;
+      // Nine comparisons only where the edge of a shadow is wide enough on the screen to see them.
+      proxy.shadow.filterNode = wide && i === 0 ? SOFT : PLAIN;
       proxy.shadow.camera.layers.mask = layerOf(i);
       return {
         light: proxy, node: shadow(proxy, proxy.shadow) as unknown as Node<'float'>, matrix: createMatrix(),
-        centre: 0, radius: 1, extent: 1, texel: 1, interval: CASCADE_INTERVALS[Math.min(i, CASCADE_INTERVALS.length - 1)]!,
-        at: new Vector3(), direction: new Vector3(), look: new Vector3(), age: Infinity, due: true,
+        centre: 0, radius: 1, extent: 1, texel: 1,
+        at: new Vector3(), direction: new Vector3(), look: new Vector3(), drawn: -Infinity, due: true,
         // Nearer than this the sharper map covers everything.
         near: i ? this.#splits[i - 1]! * 0.95 : 0,
       };
@@ -113,7 +116,7 @@ export class SunShadow extends ShadowBaseNode {
         c.light.shadow.camera.updateProjectionMatrix();
         c.light.shadow.normalBias = c.texel * 1.4 + 0.012;
         c.light.shadow.bias = (camera as { reversedDepth?: boolean }).reversedDepth ? 0.00003 : -0.00003;
-        c.age = Infinity;
+        c.drawn = -Infinity;
       });
     }
     const light = this.light as DirectionalLight;
@@ -126,17 +129,17 @@ export class SunShadow extends ShadowBaseNode {
     camera.getWorldDirection(this.#forward);
 
     let any = false;
-    for (const c of this.#cascades) {
-      c.age++;
+    const now = performance.now() / 1000, turn = longestDue(this.#cascades.map((c) => now - c.drawn), this.#intervals);
+    for (const [i, c] of this.#cascades.entries()) {
       this.#centre.copy(camera.position).addScaledVector(this.#forward, c.centre);
       const moved = this.#centre.distanceTo(c.at) > c.radius * (MARGIN - 1) * 0.8;
       const turned = c.direction.distanceTo(this.#sun) > 1e-6;
       const looked = c.look.dot(this.#forward) < Math.cos(TURN);
-      c.due = this.#force || moved || looked || c.age >= c.interval || (turned && c.age > 0);
+      c.due = this.#force || moved || looked || turned || i === turn || c.drawn === -Infinity;
       if (!c.due) continue;
       any = true;
       c.look.copy(this.#forward);
-      c.age = 0;
+      c.drawn = now;
       c.at.copy(this.#centre);
       c.direction.copy(this.#sun);
       // Whole texels only: the grid of the map stands still in the world.

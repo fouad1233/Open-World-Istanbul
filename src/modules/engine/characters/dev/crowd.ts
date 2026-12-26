@@ -155,6 +155,16 @@ async function present(stage: Stage): Promise<Record<string, unknown>> {
   const { drawCalls, triangles } = stage.renderer.info.render;
   await (stage.renderer.backend as unknown as { device?: GPUDevice }).device?.queue.onSubmittedWorkDone();
   const { picture } = service;
+  if (q.has('bench')) {
+    const { device } = stage.renderer.backend as unknown as { device: GPUDevice }, times: number[] = [];
+    for (let i = 0; i < 14; i++) {
+      const t = performance.now();
+      stage.renderer.render(stage.scene, camera);
+      await device.queue.onSubmittedWorkDone();
+      times.push(performance.now() - t);
+    }
+    report.card = +times.sort((a, b) => a - b)[3]!.toFixed(1);
+  }
   if (q.has('shader')) Object.assign(window, { shader: await stage.renderer.debug.getShaderAsync(stage.scene, camera, picture.root.children[0]!) });
   return {
     ...report, ms: { best: +cost[0]!.toFixed(2), middle: +cost[60]!.toFixed(2), slow: +cost[114]!.toFixed(2) }, drawCalls, triangles, people: service.people.size, seen: picture.seen, shaded: picture.shaded,

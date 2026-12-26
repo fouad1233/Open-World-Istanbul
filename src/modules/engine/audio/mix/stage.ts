@@ -7,7 +7,9 @@ import { live } from '../live/index.ts';
 import { recipes } from '../recipes/index.ts';
 import { Desk } from './desk.ts';
 import { electVoices, SPEED_OF_SOUND, VOICE_LIMIT, type Ear } from './hearing.ts';
-import type { Space } from './impulse.ts';
+import { noiseBuffer } from '../live/rig.ts';
+import { impulseResponse, SPACES, type Space } from './impulse.ts';
+import type { DrawEcho } from './reverb.ts';
 import { free, Sound, type Chain, type Muffle, type PlayOptions } from './sound.ts';
 
 /** A drawn one-shot that is not ready in time is dropped: a late footstep is worse than none. */
@@ -37,6 +39,8 @@ export class Stage implements AudioService {
   #paused = false;
   #pausedAt = 0;
   #election = 0;
+  /** The short sounds are being drawn ahead. */
+  #warm = false;
 
   constructor(log: Logger, jobs?: JobService) {
     this.#log = log;
@@ -52,18 +56,24 @@ export class Stage implements AudioService {
     return { voices, sounds: this.#sounds.size, megabytes: this.#clips?.megabytes ?? 0, space: this.#desk?.reverb.space ?? 'open' };
   }
 
-  /** Browsers allow sound only after a gesture: call this from the first one. */
-  unlock(): void {
-    if (this.#ctx) {
-      if (this.#ctx.state !== 'running' && !document.hidden) void this.#ctx.resume();
-      return;
-    }
-    this.#ctx = new AudioContext({ latencyHint: 'interactive' });
-    void this.#ctx.resume();
-    this.#desk = new Desk(this.#ctx);
+  /** Everything that takes time and makes no sound yet: behind the loading screen, so that the first click does not have to wait for it. */
+  prepare(): void {
+    if (this.#ctx) return;
+    this.#ctx = new AudioContext({ latencyHint: 'balanced' });
+    this.#desk = new Desk(this.#ctx, this.#echo);
     this.#clips = new Clips(this.#ctx, this.#jobs);
     for (const f of this.#early.splice(0)) f(this.#desk);
-    void this.#warmUp(this.#clips);
+    noiseBuffer(this.#ctx, 'white');
+    noiseBuffer(this.#ctx, 'pink');
+  }
+
+  /** Browsers allow sound only after a gesture: call this from the first one. */
+  unlock(): void {
+    this.prepare();
+    if (this.#ctx!.state !== 'running' && !document.hidden) void this.#ctx!.resume();
+    if (this.#warm) return;
+    this.#warm = true;
+    void this.#warmUp(this.#clips!);
   }
 
   play(id: string, opts: SoundOptions = {}): SoundHandle {
@@ -162,6 +172,8 @@ export class Stage implements AudioService {
     this.#desk = null;
   }
 
+  readonly #echo: DrawEcho = async (space, rate) => this.#jobs?.run('audio/echo', { space, rate }, { priority: 2 }) ?? impulseResponse(SPACES[space], rate, space);
+
   get #wet(): number {
     return !this.#desk || this.#desk.reverb.space === 'open' ? 0 : 1;
   }
@@ -240,6 +252,7 @@ export class Stage implements AudioService {
   }
 
   async #warmUp(clips: Clips): Promise<void> {
+    for (const space of ['street', 'water', 'room'] as const) void this.#desk?.reverb.prepare(space).catch(() => {});
     const ids = Object.keys(recipes).filter((id) => !recipes[id as SoundId]!.loop);
     const order = SOON.flatMap((p) => ids.filter((id) => id.startsWith(p)));
     for (const id of new Set(order)) {

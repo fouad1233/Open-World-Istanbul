@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, Mesh, type Object3D, type SkinnedMesh } from 'three/webgpu';
+import { BufferAttribute, BufferGeometry, Mesh, Vector2, type Object3D, type SkinnedMesh } from 'three/webgpu';
 import type { Point3 } from '@contracts';
 import type { VehicleModel } from '@contracts/ext/vehicles.ts';
 import type { Mat } from '@kit/model/matrix.ts';
@@ -7,6 +7,7 @@ import type { VehicleActor } from '../actor.ts';
 import { twoWheeled } from '../body.ts';
 import type { Dent } from '../crashes.ts';
 import { restMatrices } from '../model-parts.ts';
+import { carMaterial } from './car-materials.ts';
 import { bend, blacken, blowOf, type Blow } from './dents.ts';
 import { lampGeometry, lampMaterial, lampState, type LampState } from './lamp-material.ts';
 import { RidingLamps } from './riding-lamps.ts';
@@ -45,6 +46,8 @@ export class NearView {
   readonly #bent: Bent[] = [];
   readonly #hidden = new Set<Object3D>();
   #frames: Map<string, Mat> | null = null;
+  readonly #painted: Mesh[] = [];
+  #fine = false;
 
   constructor(v: VehicleActor, model: VehicleModel) {
     this.#v = v;
@@ -62,12 +65,13 @@ export class NearView {
       this.#steering = v.model.node('steering');
       this.#crank = v.model.node('crank');
     }
+    this.#dress();
     for (const part of v.doors.parts) {
       const node = v.model.node(part);
       if (node) this.#rest.set(part, { x: node.rotation.x, y: node.rotation.y, z: node.rotation.z });
     }
     if (model.lampMesh) {
-      const mesh = new Mesh(lampGeometry(new BufferGeometry(), model.lampMesh), lampMaterial(false));
+      const mesh = new Mesh(lampGeometry(new BufferGeometry(), model.lampMesh), lampMaterial());
       mesh.name = 'lamps';
       mesh.userData.lamps = this.lamps;
       mesh.matrixAutoUpdate = false;
@@ -79,6 +83,30 @@ export class NearView {
         this.#riding = new RidingLamps(model, v.model.root, (name) => v.model.node(name), this.#restFrames(), own);
       }
     }
+  }
+
+  /** The surfaces of a vehicle instead of those of the city. Repeated parts keep theirs. */
+  #dress(): void {
+    const { def, salt } = this.#v, wear = new Vector2(def.kind === 'car' || def.kind === 'bike' ? 0.18 + salt * salt * 0.5 : 0.12, salt);
+    const from = { solid: classMaterial('solid'), paint: classMaterial('paint'), glass: classMaterial('glass') };
+    this.#v.model.root.traverse((o) => {
+      const mesh = o as Mesh;
+      if (!mesh.isMesh || (mesh as { isInstancedMesh?: boolean }).isInstancedMesh) return;
+      mesh.userData.wear = wear;
+      if (mesh.material === from.solid) mesh.material = carMaterial('trim');
+      else if (mesh.material === from.glass) mesh.material = carMaterial('glass');
+      else if (mesh.material === from.paint) {
+        mesh.material = carMaterial('plain');
+        this.#painted.push(mesh);
+      }
+    });
+  }
+
+  /** Lacquer over flakes costs twice as much light work: only for vehicles within arm's reach of the eye. */
+  refine(fine: boolean): void {
+    if (fine === this.#fine) return;
+    this.#fine = fine;
+    for (const m of this.#painted) m.material = carMaterial(fine ? 'fine' : 'plain');
   }
 
   /** Wheels, steering wheel and doors. `across` and `surge` = acceleration in the frame of the vehicle. */
@@ -212,7 +240,7 @@ export class NearView {
   /** Copies of the geometries, made at the first damage. Glass stays shared: it breaks as a whole. */
   #own(): readonly Bent[] {
     if (this.#bent.length) return this.#bent;
-    const frames = this.#restFrames(), glass = classMaterial('glass');
+    const frames = this.#restFrames(), glass = carMaterial('glass');
     this.#v.model.root.traverse((o) => {
       const mesh = o as SkinnedMesh;
       if (!mesh.isMesh || mesh === this.#lampMesh || mesh.material === glass || (mesh as { isInstancedMesh?: boolean }).isInstancedMesh) return;

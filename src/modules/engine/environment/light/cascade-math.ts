@@ -19,5 +19,17 @@ export function sliceSphere(near: number, far: number, fovY: number, aspect: num
   return { centre, radius };
 }
 
-/** How many frames a cascade may keep its picture: far shadows move slowly on the screen. */
-export const CASCADE_INTERVALS = [1, 2, 3, 5] as const;
+/** Seconds a cascade may keep its picture: what moves far away moves slowly on the screen, and nobody sees a shadow lag by one picture. */
+export const CASCADE_INTERVALS = [1 / 30, 1 / 15, 1 / 10, 1 / 6] as const;
+/** Pictures do not come evenly; a map that is due in this many seconds is due now. */
+const EARLY = 0.004;
+
+/** Of all maps that are merely old, the one that waits longest gets its turn; -1 = none. So two maps rarely fall into one picture. */
+export function longestDue(ages: readonly number[], intervals: readonly number[]): number {
+  let best = -1, most = 1;
+  ages.forEach((age, i) => {
+    const share = (age + EARLY) / intervals[i]!;
+    if (share >= most) [best, most] = [i, share];
+  });
+  return best;
+}

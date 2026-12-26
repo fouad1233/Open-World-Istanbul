@@ -1,6 +1,6 @@
 import type { GameModule, JobMap, PhysicsService, QualityPreset, RenderService, Unsubscribe, WorldService } from '@contracts';
 import { surfaceArrays } from '@kit/render/index.ts';
-import { Grass } from './grass.ts';
+import { Grass, TUFTS } from './grass.ts';
 import { GroundWindow } from './ground-window.ts';
 import { takePictures, type PictureAtlas } from './picture-atlas.ts';
 import { PlantField } from './plant-field.ts';
@@ -58,7 +58,7 @@ export default {
       events.on('render:quality', ({ quality: q }) => configure(q)),
       debug.value('Vegetation', 'plants', () => `${pool.plants} in ${pool.used} of ${pool.capacity} blocks${pool.lost ? `, no room for ${pool.lost}` : ''}`),
       debug.value('Vegetation', 'drawn (leaves / few / pictures)', () => field?.counts ?? '-'),
-      debug.value('Vegetation', 'draw calls, triangles', () => (field ? `${field.drawCalls + (grass?.mesh.visible ? 1 : 0)}, ${Math.round((field.triangles + (grass?.patches ?? 0) * 368) / 1000)} K` : '-')),
+      debug.value('Vegetation', 'draw calls, triangles', () => (field ? `${field.drawCalls + (grass?.mesh.visible ? 1 : 0)}, ${Math.round((field.triangles + (grass?.patches ?? 0) * TUFTS * 2) / 1000)} K` : '-')),
       debug.value('Vegetation', 'list ms', () => ms.toFixed(2)),
       debug.value('Vegetation', 'trunk blocks', () => trunks?.blocks ?? 0),
     ];

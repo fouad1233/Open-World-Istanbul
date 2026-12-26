@@ -31,7 +31,7 @@ export type VehicleSoundId =
   /** loop; `speed` m/s of the two surfaces. */
   | 'crash.scrape'
   /** loop */
-  | 'vehicle.reverse-beep' | 'vehicle.indicator'
+  | 'vehicle.reverse-beep' | 'vehicle.indicator' | 'vehicle.alarm'
   /** loop; the straight-cut gear, `speed` m/s. */
   | 'vehicle.reverse-whine'
   | 'vehicle.starter' | 'vehicle.door-open' | 'vehicle.door-close' | 'vehicle.door-heavy' | 'vehicle.bus-door' | 'vehicle.air-brake'
@@ -82,5 +82,9 @@ declare module '../jobs.ts' {
   interface JobMap {
     /** Renders one variant of a sound recipe. */
     'audio/bake': { in: { id: string; variant: number }; out: { channels: Float32Array[]; sampleRate: number } };
+    /** Brings a piece of a recording to the loudness of its recipe. */
+    'audio/level': { in: { channels: Float32Array[]; sampleRate: number; level: number }; out: Float32Array[] };
+    /** The echo of a kind of space, left and right. */
+    'audio/echo': { in: { space: 'water' | 'street' | 'tunnel' | 'room' | 'hall'; rate: number }; out: [Float32Array, Float32Array] };
   }
 }

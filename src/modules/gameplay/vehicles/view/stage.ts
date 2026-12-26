@@ -7,6 +7,7 @@ import { glassOf, type Pane } from '../model-parts.ts';
 import { VehicleModels } from '../models.ts';
 import { turn, unturn } from '../quat.ts';
 import { Beams } from './beams.ts';
+import { ContactShadows } from './contact.ts';
 import { Debris } from './debris.ts';
 import { FarBatch } from './far.ts';
 import { Fumes } from './fumes.ts';
@@ -14,7 +15,9 @@ import { lampState, type LampState } from './lamp-material.ts';
 import { NearView } from './near.ts';
 
 /** Metres up to which a car of 4.5 m is drawn with all details, in simple form, and as a silhouette. Longer vehicles reach further. */
-const DETAILED = 42, SIMPLE = 190, SILHOUETTE = 1400;
+const DETAILED = 25, SIMPLE = 190, SILHOUETTE = 1400;
+/** Metres up to which paint has a clear coat of its own. */
+const LACQUER = 15;
 /** A level is only left when the distance is this much beyond its border. */
 const STICKY = 1.12;
 /** Metres up to which lamps are registered as lights, and up to which smoke rises. */
@@ -38,6 +41,10 @@ interface Prop {
   before: Point3;
   size: number;
   moved: boolean;
+  /** Close enough for the clear coat. */
+  fine: boolean;
+  /** Names of the simpler forms. */
+  keys: string[];
 }
 
 /** Everything one sees of the vehicles: which level of detail, lamps, fumes, dents, loose parts. */
@@ -52,6 +59,7 @@ export class Stage {
   /** Levels that are being built, so that they are asked for once. */
   readonly #asked = new Set<string>();
   readonly #debris: Debris;
+  readonly #contact: ContactShadows;
   readonly #m = new Matrix4();
   readonly #q = new Quaternion();
   readonly #p = new Vector3();
@@ -63,6 +71,7 @@ export class Stage {
     this.#render = render;
     this.#models = models;
     this.#debris = new Debris(render.scene, physics);
+    this.#contact = new ContactShadows(render.scene);
   }
 
   add(v: VehicleActor): void {
@@ -70,7 +79,7 @@ export class Stage {
     v.model.root.visible = true;
     this.#props.set(v, {
       view: model ? new NearView(v, model) : null, fumes: new Fumes(v), beams: null, level: 3, power: new Float32Array(LAMP_COUNT), lamps: lampState(), color: new Color(), colorOf: '',
-      before: { x: 0, y: 0, z: 0 }, size: Math.max(0.75, v.def.dimensions.length / 4.5) ** 0.7, moved: true,
+      before: { x: 0, y: 0, z: 0 }, size: Math.max(0.75, v.def.dimensions.length / 4.5) ** 0.7, moved: true, fine: false, keys: [],
     });
   }
 
@@ -89,8 +98,10 @@ export class Stage {
     const { camera, quality } = this.#render, { services, time } = this.#ctx, eye = camera.position, vfx = services.tryGet('vfx'), lights = services.tryGet('lights'), night = services.tryGet('environment')?.night ?? 0;
     // A telephoto lens sees details from further away.
     const zoom = Math.max(1, NORMAL_VIEW / Math.tan((camera.fov / 2) * (Math.PI / 180))), end = Math.min(SILHOUETTE, quality.farRadius);
+    let turn = 0;
     this.counts.fill(0);
     for (const b of this.#batches.values()) b.begin();
+    this.#contact.begin();
     for (const v of all) {
       const p = this.#props.get(v);
       if (!p) continue;
@@ -99,15 +110,20 @@ export class Stage {
       this.counts[level]++;
       const moved = this.#moved(v, p);
 
-      shine(v, time.elapsed, v.salt, power(v, time.elapsed), p.power);
+      // Lamps of far cars blink just as well 15 times a second.
+      if (d < 40 || dt > 0.03 || !((time.frame + turn++) & 3)) shine(v, time.elapsed, v.salt, power(v, time.elapsed), p.power);
       if (d < LAMPS && lights) (p.beams ??= new Beams(lights, this.#models.peek(v.def, 0, v.livery)?.lamps ?? [])).update(at, v.turn, p.power, v.lights === 'high', night, moved);
       else if (p.beams) {
         p.beams.dispose();
         p.beams = null;
       }
       p.fumes.update(vfx, d < SMOKE);
-      if (level === 0) this.#near(v, p, dt, moved);
-      else if (level < 3) this.#far(v, p, level as 1 | 2);
+      if (level < 3) {
+        const q = v.turn, m = this.#m.compose(this.#p.set(at.x, at.y, at.z), this.#q.set(q.x, q.y, q.z, q.w), this.#one);
+        this.#contact.add(v, m, d);
+        if (level === 0) this.#near(v, p, dt, moved, seen < LACQUER * (p.fine ? STICKY : 1));
+        else this.#far(v, p, level as 1 | 2, m);
+      }
       v.motion.rolled = 0;
     }
     for (const [key, b] of this.#batches) {
@@ -118,6 +134,7 @@ export class Stage {
         this.#batches.delete(key);
       }
     }
+    this.#contact.end();
     this.#debris.update(dt);
   }
 
@@ -125,7 +142,7 @@ export class Stage {
     const past = (border: number, now: Level): boolean => seen > border * (p.level <= now ? STICKY : 1);
     let level: Level = !past(DETAILED, 0) ? 0 : !past(SIMPLE, 1) ? 1 : !past(end, 2) ? 2 : 3;
     // Until the simpler form is built the detailed one stands in; that is short.
-    if ((level === 1 || level === 2) && !this.#models.peek(v.def, level, v.livery)) {
+    if ((level === 1 || level === 2) && level !== p.level && !this.#models.peek(v.def, level, v.livery)) {
       this.#ask(v, level);
       level = level === 2 && this.#models.peek(v.def, 1, v.livery) ? 1 : seen < SIMPLE * 1.5 ? 0 : 3;
     }
@@ -151,13 +168,14 @@ export class Stage {
     return was || p.moved;
   }
 
-  #near(v: VehicleActor, p: Prop, dt: number, moved: boolean): void {
+  #near(v: VehicleActor, p: Prop, dt: number, moved: boolean, fine: boolean): void {
     const { root } = v.model, at = v.position, q = v.turn;
     if (moved) {
       root.position.set(at.x, at.y, at.z);
       root.quaternion.set(q.x, q.y, q.z, q.w);
     }
     if (!p.view) return;
+    p.view.refine((p.fine = fine));
     copyLamps(p.power, p.view.lamps);
     const a = this.#a, u = v.velocity, b = p.before;
     if (v.mode === 'parked' || dt <= 0) a.x = a.y = a.z = 0;
@@ -166,8 +184,8 @@ export class Stage {
     p.view.update(dt, a.x, -a.z);
   }
 
-  #far(v: VehicleActor, p: Prop, level: 1 | 2): void {
-    const key = VehicleModels.key(v.def.id, level, v.livery);
+  #far(v: VehicleActor, p: Prop, level: 1 | 2, at: Matrix4): void {
+    const key = (p.keys[level] ??= VehicleModels.key(v.def.id, level, v.livery));
     let batch = this.#batches.get(key);
     if (!batch) this.#batches.set(key, (batch = new FarBatch(key, this.#models.peek(v.def, level, v.livery)!, level === 1)));
     const paint = v.wreck >= 0 ? '' : v.colors[0];
@@ -177,8 +195,7 @@ export class Stage {
       else p.color.copy(SOOT);
     }
     copyLamps(p.power, p.lamps);
-    const at = v.position, q = v.turn;
-    batch.add(this.#m.compose(this.#p.set(at.x, at.y, at.z), this.#q.set(q.x, q.y, q.z, q.w), this.#one), p.color, p.lamps);
+    batch.add(at, p.color, p.lamps);
   }
 
   /* ---------------------------------------------------------------- damage */
@@ -263,6 +280,7 @@ export class Stage {
     for (const b of this.#batches.values()) b.dispose();
     this.#batches.clear();
     this.#debris.dispose();
+    this.#contact.dispose();
   }
 }
 

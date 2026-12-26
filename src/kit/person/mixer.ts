@@ -30,7 +30,12 @@ export class BodyMixer {
   }
 
   mix(look: CharacterLook, lod: PersonLod): PersonArrays {
-    const worn = outfitOf(look).filter((w) => this.#part(w.part).levels[lod]!.index.length > 0);
+    return this.wear(look, outfitOf(look), lod);
+  }
+
+  /** The body of a look in other parts than usual. */
+  wear(look: CharacterLook, outfit: readonly Worn[], lod: PersonLod): PersonArrays {
+    const worn = outfit.filter((w) => this.#part(w.part).levels[lod]!.index.length > 0);
     return this.#make(look, bodyOf(look), worn, lod);
   }
 

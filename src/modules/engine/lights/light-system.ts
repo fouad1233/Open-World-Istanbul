@@ -1,7 +1,7 @@
 import { SpotLight, Vector3, type WebGPURenderer } from 'three/webgpu';
-import { ClusteredLighting } from 'three/addons/lighting/ClusteredLighting.js';
 import { DynamicLighting } from 'three/addons/lighting/DynamicLighting.js';
 import type { EnvironmentService, LightHandle, LightService, RenderService } from '@contracts';
+import { LampClusters } from './clusters.ts';
 import { Glow } from './glow.ts';
 import { Lamp, type LampRequest } from './lamp.ts';
 import { BestOf, distanceFade, lampReach, lampScore, type Eye } from './selection.ts';
@@ -46,7 +46,7 @@ export class LightSystem implements LightService {
     const { renderer, scene } = render, pool = 32 + SPARE;
     (renderer as WebGPURenderer & { lighting: unknown }).lighting = render.backend === 'webgpu'
       // The last number is how many lamps one screen tile can hold: all of them, or tiles with more show hard square edges.
-      ? new ClusteredLighting(pool, 48, 20, Math.ceil(pool / 4) * 4)
+      ? new LampClusters(pool, 48, 20, Math.ceil(pool / 4) * 4)
       : new DynamicLighting({ maxDirectionalLights: 2, maxPointLights: 4, maxSpotLights: pool, maxHemisphereLights: 1 });
     this.#glow = new Glow(environment?.airTransmittance ? (p) => environment.airTransmittance!(p) : undefined);
     scene.add(this.#glow.mesh);

@@ -117,9 +117,9 @@ export function readProfile(profile, dist, { long = 8 } = {}) {
     if (!task) return;
     task.ms += ms;
     add(task.who, node.collector ? '(garbage collector)' : node.owner ? partOf(node.owner) : node.at ? partOf(node.at.file) : node.name, ms);
-    // The outermost functions of the module say best what it was about.
+    // The outermost functions of the module say best what it was about, but the queue of `jobs` only runs what others asked for.
     let inner = node;
-    for (let n = node; n; n = n.above) if (n.at && /^src\/(modules|content)\//.test(n.at.file)) inner = n;
+    for (let n = node; n; n = n.above) if (n.at && /^src\/(modules|content)\/(?!engine\/jobs\/)/.test(n.at.file)) inner = n;
     add(task.what, inner.key, ms);
   });
   close();
@@ -135,6 +135,22 @@ export function readProfile(profile, dist, { long = 8 } = {}) {
     }
   }
   return { total, driver, self, asked, inclusive, jobs, tasks, busy, from: profile.startTime / 1000, to: profile.endTime / 1000 };
+}
+
+/** Megabytes that were asked for, thrown away again or not, by the function that asked and by the outermost function of the module. */
+export function readHeap({ head }, dist) {
+  const self = new Map(), asked = new Map();
+  const visit = (node, owner) => {
+    const { callFrame: f } = node, at = f.url ? place(dist, f) : undefined, key = at ? `${f.functionName || '(anonymous)'} ${at.file}:${at.line}` : f.functionName;
+    const mine = owner ?? (at && /^src\/(modules|content)\//.test(at.file) ? key : undefined);
+    if (node.selfSize) {
+      add(self, key, node.selfSize / 1e6);
+      add(asked, mine ?? '-', node.selfSize / 1e6);
+    }
+    for (const c of node.children) visit(c, mine);
+  };
+  visit(head);
+  return { self, asked };
 }
 
 /** Milliseconds in which none of the threads did anything: waiting for files, timers and for each other. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cascadeSplits, sliceSphere } from './cascade-math.ts';
+import { cascadeSplits, longestDue, sliceSphere } from './cascade-math.ts';
 
 describe('cascades', () => {
   it('cuts the view into growing slices that end at the shadow distance', () => {
@@ -16,5 +16,12 @@ describe('cascades', () => {
         expect(Math.hypot(x, y, d - centre)).toBeLessThanOrEqual(radius + 1e-6);
       }
     }
+  });
+
+  it('gives one old map at a time its turn, the most overdue first', () => {
+    const intervals = [1 / 30, 1 / 15];
+    expect(longestDue([1 / 60, 1 / 60], intervals)).toBe(-1);
+    expect(longestDue([1 / 30, 1 / 30], intervals)).toBe(0);
+    expect(longestDue([1 / 30, 1 / 10], intervals)).toBe(1);
   });
 });

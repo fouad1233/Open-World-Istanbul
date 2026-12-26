@@ -13,16 +13,13 @@ interface HornSpec {
   /** Pitch at the start, relative: air horns begin flat. */
   sag: number;
   breath: number;
-  /** Volume of one horn in dB, chosen so that a car horn measures -24 dB: clearly above the engine, below the pain. */
+  /** Volume of one horn in dB. */
   level: number;
 }
 
 const HORNS: Record<string, HornSpec> = {
-  // Two electric discs, a major third.
-  car: { notes: [[415, 0], [522, 0]], bell: [[1100, 1, 5], [2300, 1.2, 3]], bright: 3200, attack: 0.02, release: 0.05, sag: 0.985, breath: 0, level: -13 },
-  truck: { notes: [[185, 0], [233, 0.015], [311, 0.02]], bell: [[620, 1, 6], [1400, 1.2, 4]], bright: 2600, attack: 0.05, release: 0.1, sag: 0.95, breath: 0.04, level: -11 },
-  bus: { notes: [[294, 0], [370, 0]], bell: [[850, 1, 6], [1900, 1.2, 3]], bright: 2800, attack: 0.03, release: 0.06, sag: 0.97, breath: 0.01, level: -12 },
-  scooter: { notes: [[438, 0]], bell: [[1500, 1.4, 6], [2800, 1.4, 4]], bright: 3800, attack: 0.012, release: 0.03, sag: 0.98, breath: 0, level: -14 },
+  truck: { notes: [[185, 0], [233, 0.015], [311, 0.02]], bell: [[620, 1, 6], [1400, 1.2, 4]], bright: 2600, attack: 0.05, release: 0.1, sag: 0.95, breath: 0.04, level: -14 },
+  bus: { notes: [[294, 0], [370, 0]], bell: [[850, 1, 6], [1900, 1.2, 3]], bright: 2800, attack: 0.03, release: 0.06, sag: 0.97, breath: 0.01, level: -15 },
   boat: { notes: [[262, 0], [330, 0]], bell: [[720, 1.2, 7], [1700, 1.5, 7]], bright: 3600, attack: 0.03, release: 0.09, sag: 0.96, breath: 0.03, level: -5 },
   // The Bosphorus ferry: a deep note, then the second one joins.
   ferry: { notes: [[98, 0], [147, 0.32]], bell: [[290, 1, 6], [690, 1.3, 7]], bright: 1900, attack: 0.22, release: 0.55, sag: 0.93, breath: 0.12, level: -1 },
@@ -30,7 +27,19 @@ const HORNS: Record<string, HornSpec> = {
   train: { notes: [[277, 0], [330, 0.02], [415, 0.03]], bell: [[830, 1, 7], [1900, 1.4, 7]], bright: 4200, attack: 0.09, release: 0.3, sag: 0.94, breath: 0.07, level: -3.5 },
 };
 
-export function horn(id: keyof typeof HORNS): LiveFactory {
+/** A real horn (a small British car), blown for as long as the button is held. The scooter's is smaller, so it sounds higher. */
+const RECORDED: Record<string, { rate: number; level: number; bright: number }> = {
+  car: { rate: 1, level: -13.2, bright: 2400 },
+  scooter: { rate: 1.19, level: -15.2, bright: 2800 },
+};
+const recorded = (id: string): LiveFactory => (ctx, output) => {
+  const h = RECORDED[id]!, rig = new Rig(ctx, output), level = rig.gain(0, rig.filter('lowpass', h.bright, 0.5));
+  rig.take('horn.car', 0, h.rate, level, () => rig.glide(level.gain, fromDb(h.level), 0.012));
+  return rig.voice(undefined, 0.05);
+};
+
+export function horn(id: string): LiveFactory {
+  if (id in RECORDED) return recorded(id);
   const h = HORNS[id]!;
   return (ctx, output) => {
     const rig = new Rig(ctx, output), t = ctx.currentTime, low = rig.filter('lowpass', h.bright, 0.7);
@@ -54,4 +63,4 @@ export function horn(id: keyof typeof HORNS): LiveFactory {
   };
 }
 
-export const HORN_IDS = Object.keys(HORNS);
+export const HORN_IDS = [...Object.keys(HORNS), ...Object.keys(RECORDED)];

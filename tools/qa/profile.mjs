@@ -4,6 +4,8 @@
  *
  *   npm run -s profile                                  build, open, wait for the start menu
  *   npm run -s profile -- --walk 300                    then walk 300 m along Istiklal Street with real keys
+ *   npm run -s profile -- --drive 2000 --fly 2000       then Barbaros Boulevard at 80 km/h, then over the Bosphorus at 200 km/h
+ *   npm run -s profile -- --walk 100 --heap             also: who asks for memory while moving, the food of the garbage collector
  *   npm run -s profile -- --dist /tmp/x                 keep the build there; an existing one is used again (--build makes a new one)
  *   npm run -s profile -- --json before.json            save the numbers; --against before.json prints both
  *   npm run -s profile -- --dist /tmp/new --versus /tmp/old --rounds 2     two builds in turn, the only fair comparison on a shared machine
@@ -24,13 +26,14 @@ import { parseArgs } from 'node:util';
 import { launchBrowser } from '../lib/browser.mjs';
 import { browserSlot, ROOT } from '../lib/dev-server.mjs';
 import { patiently } from '../lib/patience.mjs';
-import { readProfile, sorted, waiting } from './profile-read.mjs';
+import { answerQuestions, followTrack, travel, watchShaders } from './profile-moves.mjs';
+import { readHeap, readProfile, sorted, waiting } from './profile-read.mjs';
 
 await patiently(fileURLToPath(import.meta.url), process.argv.slice(2), 'npm run -s profile --');
 
 const { values: o } = parseArgs({
   options: {
-    dist: { type: 'string', default: join(tmpdir(), 'owi-profile-dist') }, build: { type: 'boolean' }, walk: { type: 'string' }, json: { type: 'string' }, against: { type: 'string' },
+    dist: { type: 'string', default: join(tmpdir(), 'owi-profile-dist') }, build: { type: 'boolean' }, walk: { type: 'string' }, drive: { type: 'string' }, fly: { type: 'string' }, heap: { type: 'boolean' }, json: { type: 'string' }, against: { type: 'string' },
     quality: { type: 'string', default: 'high' }, query: { type: 'string', default: '' }, mbit: { type: 'string' }, ping: { type: 'string', default: '0' }, card: { type: 'boolean' },
     versus: { type: 'string' }, rounds: { type: 'string', default: '2' }, top: { type: 'string', default: '25' }, limit: { type: 'string', default: '200' },
     line: { type: 'string', default: 't2' }, triangles: { type: 'boolean' }, presets: { type: 'string', default: 'low,medium,high' }, places: { type: 'string' },
@@ -179,7 +182,17 @@ async function visit(folder) {
       return undefined;
     }
   }
-  async function record(work) {
+  /**
+   * Every task of the main thread with the processor time it really took, from the browser's own trace: unlike the profiler this does not
+   * count the time in which other programs had the processor.
+   */
+  const events = [];
+  let traced;
+  system.on('Tracing.dataCollected', ({ value }) => value.forEach((e) => e.name === 'RunTask' && e.dur > 8000 && events.push(e)));
+  system.on('Tracing.tracingComplete', () => traced?.());
+  async function record(work, exact = false) {
+    events.length = 0;
+    if (exact) await system.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['disabled-by-default-devtools.timeline', 'devtools.timeline'], excludedCategories: ['*'] } });
     const from = await processorTime();
     await cdp.send('Profiler.start');
     for (const id of workers.keys()) void tell(id, 'Profiler.start');
@@ -191,6 +204,17 @@ async function visit(folder) {
       if (answer?.profile) inWorkers.push(readProfile(answer.profile, folder));
     }
     const main = readProfile(profile, folder);
+    if (exact) {
+      const done = new Promise((r) => (traced = r));
+      await system.send('Tracing.end');
+      await Promise.race([done, sleep(8000)]);
+      // The thread of the game is the one whose tasks coincide with ours.
+      const hits = new Map(), long = main.tasks.map((t) => ({ ...t, from: main.from + t.at }));
+      const inside = (e) => long.filter((t) => t.from >= e.ts / 1000 - 1 && t.from < (e.ts + e.dur) / 1000);
+      for (const e of events) hits.set(`${e.pid}/${e.tid}`, (hits.get(`${e.pid}/${e.tid}`) ?? 0) + inside(e).length);
+      const thread = [...hits].sort((a, b) => b[1] - a[1])[0]?.[0];
+      main.real = events.filter((e) => `${e.pid}/${e.tid}` === thread).map((e) => ({ ms: e.tdur / 1000, share: e.tdur / e.dur, at: e.ts / 1000 - main.from, parts: inside(e) }));
+    }
     return { note, main, inWorkers, cpu };
   }
   async function until(fn, seconds) {
@@ -217,7 +241,7 @@ async function visit(folder) {
   };
 
   result.list = before.map((f) => [f.path, f.size, Math.round(f.from), Math.round(f.to)]);
-  return { context, tab, record, until, started, marks, reports, asked, before, result };
+  return { context, tab, cdp, record, until, started, marks, reports, asked, before, result };
 }
 const merge = (list, key) => {
   const all = new Map();
@@ -238,7 +262,7 @@ for (let i = 0; i < (o.versus ? Number(o.rounds) : 1); i++) {
   if (o.versus) console.log(`round ${i + 1}: start menu after ${[others.at(-1), visits.at(-1)].map((v) => ((v.result.marks['start menu'] ?? NaN) / 1000).toFixed(1)).join(' s before, ')} s now`);
   if (i + 1 < Number(o.rounds) && o.versus) await visits.at(-1).context.close();
 }
-const { tab, record, until, started, marks, reports, asked, before } = visits.at(-1), result = { ...mean(visits.map((v) => ({ ...v.result, list: 0 }))), list: visits.at(-1).result.list };
+const { tab, cdp, record, until, started, marks, reports, asked, before } = visits.at(-1), result = { ...mean(visits.map((v) => ({ ...v.result, list: 0 }))), list: visits.at(-1).result.list };
 
 const n = (value, width = 7) => (Number.isFinite(value) ? value.toFixed(0) : '-').padStart(width);
 const ours = (map) => [...map].filter(([k]) => / src\//.test(k));
@@ -271,82 +295,70 @@ const row = ([name, f]) => `${(f.size / 1e6).toFixed(2).padStart(7)} MB ${n(f.fr
 console.log(`== files before the menu, by kind\n${[...kinds].sort((a, b) => b[1].size - a[1].size).map(row).join('\n')}`);
 console.log(`== the biggest\n${before.sort((a, b) => b.size - a.size).slice(0, top).map((f) => row([f.path, f])).join('\n')}`);
 
-// --- the walk
-if (o.walk && started.note) {
-  const walked = await record(async () => {
-    await tab.getByText('Yeni oyun').first().click({ timeout: 20000 });
-    await until(() => !window.owi.services.get('menus').current && !window.owi.services.tryGet('loading')?.visible, 60);
-    await tab.evaluate(async (line) => {
-      const s = window.owi.services;
-      // Every shader program that is written now should have been written behind the loading screen (`render.precompile`).
-      const nodes = s.get('render').renderer._nodes, build = nodes._createNodeBuilder, shaders = (window.__shaders = []), since = performance.now();
-      nodes._createNodeBuilder = function (thing, material) {
-        const builder = build.call(this, thing, material), write = builder.build;
-        builder.build = function (...rest) {
-          const t = performance.now(), path = [];
-          for (let o = thing.object; o; o = o.parent) if (o.name) path.push(o.name);
-          try {
-            return write.apply(this, rest);
-          } finally {
-            shaders.push({ ms: performance.now() - t, at: t - since, what: `${path.slice(0, 3).join(' < ') || '?'}  [${material.name || material.type}]${thing.scene?.overrideMaterial || /shadow/i.test(thing.passId ?? '') ? ' shadow' : ''}` });
-          }
-        };
-        return builder;
-      };
-      const player = s.get('player'), camera = s.get('camera'), rails = s.get('rails'), end = rails.ways.get(line).length;
-      const d = (at) => Math.hypot(rails.sample(line, at).x - player.position.x, rails.sample(line, at).z - player.position.z), sign = d(0) < d(end) ? 1 : -1;
-      // Two and a half metres beside the track, out of the way of the tram.
-      const place = (way) => {
-        const p = rails.sample(line, sign > 0 ? way : end - way);
-        return { x: p.x + Math.cos(p.yaw) * 2.5, z: p.z - Math.sin(p.yaw) * 2.5 };
-      };
-      await player.teleport(place(60));
-      const w = (window.__walk = { way: 0, jumps: 0 });
-      let x = player.position.x, z = player.position.z, stuck = 0, along = 60;
-      setInterval(() => {
-        const p = player.position, step = Math.hypot(p.x - x, p.z - z);
-        if (step < 6) w.way += step;
-        [x, z] = [p.x, p.z];
-        while (Math.hypot(place(along).x - x, place(along).z - z) < 8) along += 2;
-        const goal = place(along);
-        stuck = step < 0.1 && !window.owi.time.paused ? stuck + 1 : 0;
-        if (stuck > 25) {
-          // Something stands in the way that a person would walk around.
-          stuck = 0;
-          w.jumps++;
-          void player.teleport(place(along + 4));
-        }
-        camera.lookTo?.(Math.atan2(-(goal.x - x), -(goal.z - z)) + (stuck > 8 ? 0.9 : 0));
-      }, 200);
-    }, o.line);
-    await tab.keyboard.down('ShiftLeft');
-    await tab.keyboard.down('KeyW');
-    let way = 0, frame = 0;
-    const first = await tab.evaluate(() => window.owi.time.frame);
-    while (way < Number(o.walk) && performance.now() < deadline) {
-      await sleep(1000);
-      ({ way, frame } = await tab.evaluate(() => ({ way: window.__walk.way, frame: window.owi.time.frame })));
-    }
-    await tab.keyboard.up('KeyW');
-    await tab.keyboard.up('ShiftLeft');
-    return { way, frames: frame - first, jumps: await tab.evaluate(() => window.__walk.jumps) };
-  });
-  const { way, frames, jumps } = walked.note, { tasks } = walked.main, by = new Map();
+// --- moving about: on foot, by car and by helicopter
+/** Records `move` and says what stopped the pictures meanwhile. */
+async function journey(name, metres, move) {
+  const moved = await record(async () => {
+    const first = await tab.evaluate(() => ((window.__shaders.length = 0), window.owi.time.frame)), t = performance.now();
+    if (o.heap) await cdp.send('HeapProfiler.startSampling', { samplingInterval: 65536, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true });
+    const { way, jumps } = await move(metres), heap = o.heap && readHeap((await cdp.send('HeapProfiler.stopSampling')).profile, dist);
+    return { way, jumps, heap, seconds: (performance.now() - t) / 1000, frames: (await tab.evaluate(() => window.owi.time.frame)) - first };
+  }, true);
+  const { way, frames, jumps, seconds } = moved.note, { tasks } = moved.main, by = new Map(), { real } = moved.main, over = (ms) => real.filter((t) => t.ms > ms).length;
+  const usual = real.map((t) => t.ms).sort((a, b) => a - b)[real.length >> 1] ?? 0;
   for (const t of tasks) for (const [who, ms] of t.who) {
     const b = by.get(who) ?? { count: 0, ms: 0, worst: 0 };
     by.set(who, { count: b.count + (ms > 4 ? 1 : 0), ms: b.ms + ms, worst: Math.max(b.worst, ms) });
   }
-  console.log(`== the walk: ${way.toFixed(0)} m${jumps ? `, ${jumps} times stuck` : ''}, ${frames} frames, ${(walked.main.total / frames).toFixed(1)} ms of our code per frame, real processor time of the main thread ${(walked.cpu.main / frames).toFixed(1)} ms; ${tasks.length} tasks over 8 ms`);
+  console.log(`\n== the ${name}: ${way.toFixed(0)} m in ${seconds.toFixed(0)} s${jumps ? `, ${jumps} times stuck` : ''}, ${frames} frames, ${(moved.main.total / frames).toFixed(1)} ms of our code per frame, real processor time of the main thread ${(moved.cpu.main / frames).toFixed(1)} ms`);
+  console.log(`tasks of the main thread by real processor time: over 16 ms: ${over(16)}, over 25 ms: ${over(25)}, over 50 ms: ${over(50)}; usual ${usual.toFixed(1)} ms, twice that and more: ${over(usual * 2)}`);
   console.log('module: tasks it kept busy for more than 4 ms, longest stretch in one task, time in all long tasks');
   for (const [who, b] of [...by].sort((a, b) => b[1].ms - a[1].ms).slice(0, top)) console.log(`${who.padEnd(24)} ${String(b.count).padStart(4)} x ${n(b.worst)} ms ${n(b.ms)} ms`);
   console.log('the longest tasks');
-  for (const t of tasks.sort((a, b) => b.ms - a.ms).slice(0, top)) console.log(`${n(t.ms, 5)} ms at ${(t.at / 1000).toFixed(1)} s  ${sorted(t.what, 4).map(([k, ms]) => `${k} ${ms.toFixed(0)}`).join(' | ')}`);
+  for (const t of real.sort((a, b) => b.ms - a.ms).slice(0, top)) {
+    const what = new Map();
+    for (const p of t.parts) for (const [k, ms] of p.what) what.set(k, (what.get(k) ?? 0) + ms * t.share);
+    console.log(`${n(t.ms, 5)} ms at ${(t.at / 1000).toFixed(1)} s  ${sorted(what, 5).map(([k, ms]) => `${k.replace('src/modules/', '')} ${ms.toFixed(0)}`).join(' | ')}`);
+  }
   const shaders = await tab.evaluate(() => window.__shaders);
-  console.log(`== shader programs written during the walk: ${shaders.length}, ${n(shaders.reduce((sum, x) => sum + x.ms, 0))} ms`);
+  console.log(`shader programs written: ${shaders.length}, ${n(shaders.reduce((sum, x) => sum + x.ms, 0))} ms`);
   for (const { ms, at, what } of shaders.sort((a, b) => b.ms - a.ms).slice(0, top)) console.log(`${n(ms, 5)} ms at ${(at / 1000).toFixed(1)} s  ${what}`);
-  console.log(`main thread, who asked for it\n${list(walked.main.asked, top)}`);
-  console.log(`our functions with all they call\n${list(ours(walked.main.inclusive), top * 2)}`);
-  result.walk = { way, frames, perFrame: walked.main.total / frames, cpu: walked.cpu.main / frames, long: tasks.length, modules: Object.fromEntries([...by]) };
+  const posts = Object.entries(await tab.evaluate(() => window.__posts)).sort((a, b) => b[1].ms - a[1].ms).slice(0, 8);
+  console.log(`messages to workers since the menu: ${posts.map(([k, p]) => `${k} ${p.count} x, ${p.ms.toFixed(0)} ms, worst ${p.worst.toFixed(0)}`).join(' | ')}`);
+  if (moved.note.heap) for (const [what, map] of [['functions alone', moved.note.heap.self], ['asked for by', moved.note.heap.asked]]) {
+    console.log(`memory per picture, ${what}\n${sorted(map, top).map(([k, mb]) => `${((mb * 1000) / frames).toFixed(1).padStart(7)} KB  ${k}`).join('\n')}`);
+  }
+  console.log(`main thread, who asked for it\n${list(moved.main.asked, top)}`);
+  console.log(`our functions with all they call\n${list(ours(moved.main.inclusive), top)}`);
+  result[name] = { way, frames, perFrame: moved.main.total / frames, cpu: moved.cpu.main / frames, over16: over(16), over25: over(25), over50: over(50), usual, twice: over(usual * 2), shaders: shaders.length, modules: Object.fromEntries([...by]) };
+}
+
+if ((o.walk || o.drive || o.fly) && started.note) {
+  await tab.evaluate(watchShaders);
+  await journey('beginning', 0, async () => {
+    await tab.getByText('Yeni oyun').first().click({ timeout: 20000 });
+    await until(() => !window.owi.services.get('menus').current && !window.owi.services.tryGet('loading')?.visible, 60);
+    await answerQuestions(tab, sleep);
+    // The first ten seconds belong to the arrival.
+    await sleep(8000);
+    return { way: 0, jumps: 0 };
+  });
+  if (o.walk) await journey('walk', Number(o.walk), async (metres) => {
+    await tab.evaluate(followTrack, o.line);
+    await tab.keyboard.down('ShiftLeft');
+    await tab.keyboard.down('KeyW');
+    let way = 0, jumps = 0;
+    while (way < metres && performance.now() < deadline) {
+      await sleep(1000);
+      ({ way, jumps } = await tab.evaluate(() => window.__walk));
+    }
+    await tab.keyboard.up('KeyW');
+    await tab.keyboard.up('ShiftLeft');
+    await tab.evaluate(() => window.__walk.end());
+    return { way, jumps };
+  });
+  if (o.drive) await journey('drive', Number(o.drive), (metres) => tab.evaluate(travel, { id: 'taxi', from: [41.0668, 29.0075], to: [41.0430, 29.0075], kmh: 80, height: 0, metres, seconds: (deadline - performance.now()) / 1000 }));
+  if (o.fly) await journey('flight', Number(o.fly), (metres) => tab.evaluate(travel, { id: 'helicopter-news', from: [41.0430, 29.0075], to: [41.0260, 28.9740], kmh: 200, height: 90, metres, seconds: (deadline - performance.now()) / 1000 }));
 }
 if (o.json) writeFileSync(resolve(process.cwd(), o.json), JSON.stringify(result, null, 1));
 for (const [text, count] of errors) console.log(`ERROR ${count} x ${text}`);

@@ -21,6 +21,7 @@ export class TrafficSim implements Crowd {
   readonly net: Net;
   readonly agents = new Set<Agent>();
   time = 0;
+  #turn = 0;
   /** Asked about five times a second per driver: what else is on the road ahead? Set by the game. */
   look: ((a: Agent, reach: number) => Obstacle | null) | null = null;
   /** Counted for tests and for the debug panel. */
@@ -53,7 +54,7 @@ export class TrafficSim implements Crowd {
   add({ arc: id, lane, s, v, body, temper, top, u: exact, yaw }: NewAgent): Agent {
     const arc = this.net.arc(id), u = exact ?? this.net.laneAt(arc, lane);
     const a: Agent = {
-      id: this.#serial++, body, temper, arc, lane, s, u, v, a: 0, turn: null, p: 0, drift: 0, plan: [], routed: false, goal: null, arrived: false, claims: [], dodge: null, halt: null, reason: 'free',
+      id: this.#serial++, body, temper, arc, lane, s, u, v, a: 0, owed: 0, turn: null, p: 0, drift: 0, plan: [], routed: false, goal: null, arrived: false, claims: [], dodge: null, halt: null, reason: 'free',
       still: 0, stuck: 0, calm: false, waited: 0, aside: 0, panic: 0, think: 0, light: 'none', ran: -1, honkAt: 0, honkUntil: 0, obstacle: null, fx: 0, fz: 0, rx: 0, rz: 0, y: 0, yaw: 0, top,
     };
     this.agents.add(a);
@@ -97,8 +98,15 @@ export class TrafficSim implements Crowd {
   step(dt: number): void {
     this.time += dt;
     for (const list of this.#on.values()) sort(list);
+    this.#turn++;
+    let i = 0;
     for (const a of this.agents) {
-      this.#decide(a, dt);
+      // A driver decides 30 times a second; the car moves in every picture.
+      a.owed += dt;
+      if (dt > 0.03 || (this.#turn + i++) & 1) {
+        this.#decide(a, a.owed);
+        a.owed = 0;
+      }
       this.#move(a, dt);
     }
   }

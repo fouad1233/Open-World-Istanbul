@@ -15,7 +15,7 @@ flowchart LR
 | File | Job |
 | --- | --- |
 | `sun-light.ts` | sun or moon; the colour is multiplied by the cloud shadow at each point |
-| `cascades.ts` | several shadow maps, sharp near and coarse far; far ones are redrawn less often |
+| `cascades.ts` | several shadow maps, sharp near and coarse far; redrawn 30 to 6 times a second by the clock, one at a time; nine comparisons only in the nearest one of `high` and `ultra` |
 | `cascade-math.ts` | how the view is sliced; spheres keep their size when the camera turns, so edges stand still |
 | `casters.ts`, `caster-math.ts` | which mesh each map draws: its shadow must fall into the view, and it must be thicker than two texels |
 | `harmonics.ts` | light from all sides on matt surfaces as nine colours |

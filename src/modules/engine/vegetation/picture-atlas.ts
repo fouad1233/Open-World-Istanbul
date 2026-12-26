@@ -3,10 +3,11 @@ import {
   BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, LinearMipmapLinearFilter, Mesh, NoBlending, NodeMaterial, OrthographicCamera, QuadMesh, RenderTarget, Scene, UnsignedByteType, DoubleSide,
   type Texture, type WebGPURenderer,
 } from 'three/webgpu';
-import { attribute, cos, Discard, Fn, fwidth, int, sin, texture, uv as quadUv, varyingProperty, vec2, vec3, vec4, vertexIndex } from 'three/tsl';
+import { attribute, cos, Discard, Fn, int, sin, texture, uv as quadUv, varyingProperty, vec2, vec3, vec4, vertexIndex } from 'three/tsl';
 import { SHAPES } from '@kit/plants/index.ts';
+import { LEAF_CUT } from '@kit/render/foliage.ts';
 import { sampleSurface } from '@kit/render/index.ts';
-import { inRim, leafCut, readVertex, rimOf, type F, type I, type PlantScene, type V2, type V3, type V4 } from './plant-nodes.ts';
+import { readVertex, type F, type I, type PlantScene, type V2, type V3, type V4 } from './plant-nodes.ts';
 import { quadIndex } from './quad-geometry.ts';
 import { QUADS, STRIDE } from './shapes.ts';
 
@@ -28,7 +29,7 @@ function cameraMaterial(scene: PlantScene, what: 'color' | 'normal', reversed: b
   const m = new NodeMaterial();
   m.side = DoubleSide;
   m.blending = NoBlending;
-  const uv = pass<V2>('vec2', 'vBakeUv'), look = pass<V3>('vec3', 'vBakeLook'), tone = pass<V3>('vec3', 'vBakeTone'), rim = pass<V2>('vec2', 'vBakeRim');
+  const uv = pass<V2>('vec2', 'vBakeUv'), look = pass<V3>('vec3', 'vBakeLook'), tone = pass<V3>('vec3', 'vBakeTone');
   m.vertexNode = Fn(() => {
     // shape, direction, height above the ground in radians, row of heights
     const f = attribute<'vec4'>('frame', 'vec4'), shape = scene.shape(f.x.toInt() as I).toVar();
@@ -37,7 +38,6 @@ function cameraMaterial(scene: PlantScene, what: 'color' | 'normal', reversed: b
     const p = vec3(v.p.x, v.p.y.max(0).sub(shape.x.mul(0.5)), v.p.z), halfHeight = shape.x.mul(ce).mul(0.5).add(shape.y.mul(se));
     const x = p.dot(right).div(shape.y.mul(FRAME)), y = p.dot(up).div(halfHeight.mul(FRAME)), z = p.dot(to).div(shape.x.add(shape.y)).mul(0.5).add(0.5);
     uv.assign(v.uv);
-    rim.assign(rimOf(v.layer));
     look.assign(vec3(v.layer, v.leaf, v.ao) as V3);
     tone.assign((what === 'color' ? v.tint : v.normal) as V3);
     const column = f.x.mod(COLUMNS).mul(AROUND).add(f.y), cx = column.add(x.mul(0.5).add(0.5)).div(COLUMNS * AROUND), cy = f.w.add(y.mul(-0.5).add(0.5)).div(ELEVATIONS.length);
@@ -45,7 +45,7 @@ function cameraMaterial(scene: PlantScene, what: 'color' | 'normal', reversed: b
   })();
   m.fragmentNode = Fn(() => {
     const t = sampleSurface(look.x.add(0.5).toInt() as Node_int, uv);
-    Discard(look.y.greaterThan(0.5).and(t.height.lessThan(leafCut(fwidth(uv).length().mul(512) as F)).or(inRim(rim, t.color).not())));
+    Discard(look.y.greaterThan(0.5).and(t.height.lessThan(LEAF_CUT)));
     if (what === 'color') return vec4(tone.mul(t.color).clamp().sqrt(), 1);
     const n = tone.normalize();
     return vec4(n.x.mul(0.5).add(0.5), look.z.mul(t.ao), n.z.mul(0.5).add(0.5), 1);

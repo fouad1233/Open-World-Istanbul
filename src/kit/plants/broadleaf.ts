@@ -33,12 +33,12 @@ export function linden(b: ModelBuilderApi, o: PlantOptions = {}): void {
 /** Erguvan. Two weeks in April the hills of the Bosphorus turn this colour. */
 export function judas(b: ModelBuilderApi, o: PlantOptions = {}): void {
   const s = pick([
-    { seed: 53, bottom: 1.4, top: 6.6, radius: 3.4, clouds: 13, sprays: 1060, spray: 0.78, share: 0.08, stems: 3 },
-    { seed: 59, bottom: 1.1, top: 5.2, radius: 2.8, clouds: 11, sprays: 1060, spray: 0.66, share: 0.2, stems: 2 },
-    { seed: 61, bottom: 1.8, top: 8, radius: 3.7, clouds: 14, sprays: 1060, spray: 0.88, share: 0.05, stems: 1 },
+    { seed: 53, bottom: 1.4, top: 6.6, radius: 3.4, clouds: 13, sprays: 1060, spray: 0.78, share: 0.16, stems: 3 },
+    { seed: 59, bottom: 1.1, top: 5.2, radius: 2.8, clouds: 11, sprays: 1060, spray: 0.66, share: 0.28, stems: 2 },
+    { seed: 61, bottom: 1.8, top: 8, radius: 3.7, clouds: 14, sprays: 1060, spray: 0.88, share: 0.12, stems: 1 },
   ], o);
   crown(b, {
-    ...s, profile: vase, cloud: 0.36, leaves: { mat: 'leaves-judas', tints: ['#c2578f', '#d06fa3', '#b34a82', '#cf62a6'] }, accent: { mat: 'leaves', tints: ['#86a04c', '#9a8a5a'], share: s.share },
+    ...s, profile: vase, cloud: 0.36, leaves: { mat: 'leaves-judas', tints: ['#b9628f', '#c67ba2', '#a95783', '#c270a0'] }, accent: { mat: 'leaves', tints: ['#86a04c', '#9a8a5a'], share: s.share },
     droop: 0.05, wood: { mat: 'bark', tint: '#4d4038', r: 0.15, fork: 1.2, boughs: 7, stems: s.stems },
   });
 }
@@ -67,9 +67,9 @@ export function streetTree(b: ModelBuilderApi, o: PlantOptions = {}): void {
 /** Laurel, flowering oleander and low clipped green. */
 export function shrub(b: ModelBuilderApi, o: PlantOptions = {}): void {
   const s = pick([
-    { seed: 103, bottom: 0.02, top: 1.7, radius: 1.05, clouds: 9, cloud: 0.5, sprays: 420, spray: 0.36, tints: ['#48692f', '#557838', '#3e5c2a'] },
-    { seed: 107, bottom: 0.1, top: 2.3, radius: 1.3, clouds: 10, cloud: 0.42, sprays: 460, spray: 0.42, tints: ['#5f7b45', '#6f8a52', '#526e3c'], accent: { mat: 'leaves-judas', tints: ['#e07aa0', '#f0a5bd', '#d45c86'], share: 0.24 } },
-    { seed: 109, bottom: 0, top: 0.85, radius: 1.15, clouds: 11, cloud: 0.42, sprays: 420, spray: 0.3, tints: ['#5a7a34', '#688a3d', '#4d6b2e'] },
+    { seed: 103, bottom: 0.02, top: 1.7, radius: 1.05, clouds: 9, cloud: 0.5, sprays: 900, spray: 0.29, tints: ['#48692f', '#557838', '#3e5c2a'] },
+    { seed: 107, bottom: 0.1, top: 2.3, radius: 1.3, clouds: 10, cloud: 0.42, sprays: 1000, spray: 0.36, tints: ['#5f7b45', '#6f8a52', '#526e3c'], accent: { mat: 'leaves-judas', tints: ['#e07aa0', '#f0a5bd', '#d45c86'], share: 0.24 } },
+    { seed: 109, bottom: 0, top: 0.85, radius: 1.15, clouds: 11, cloud: 0.42, sprays: 900, spray: 0.23, tints: ['#5a7a34', '#688a3d', '#4d6b2e'] },
   ], o);
   crown(b, { ...s, profile: ball, leaves: { mat: 'leaves', tints: s.tints }, droop: -0.1 });
 }

@@ -19,8 +19,11 @@ flowchart LR
   L --> ST[stack.py<br/>what is worn over what]
   B & C & L & ST --> O[pack.py]
   O --> P[(public/characters)]
+  D & K --> HE[hero.py<br/>the player: one fine level, hair of cards] --> P
+  FA[fabric.py<br/>threads, leather, pores] --> P
   P --> SE[settle.ts<br/>outfits on moving bodies]
   SE --> P
+  P --> SM[seams.py<br/>no black slits] --> P
 ```
 
 | File | Job |
@@ -41,6 +44,9 @@ flowchart LR
 | `face.py` | Young face, old face and their masks |
 | `stack.py` | For every pair of layers: hidden triangles and how far the inner one gives way, cached per pair |
 | `settle.ts` | After packing: moves every pair of layers through the poses a player sees, pulls the lower one in, leaves out what nobody sees |
+| `hero.py` | The fine level of the player: same pieces, four times the triangles, a picture of 1024 texels per garment. Writes `hero.bin.gz` and `hero-<part>.webp`; run it again after `build.py --pack`, the bodies of both files must agree |
+| `fabric.py` | `fabric.webp`: close-up tiles of cloth, leather and skin from ambientCG scans (CC0) and drawn weaves |
+| `seams.py` | After `settle.ts`: closes small holes of the coarse levels and calms triangles that reach across a seam of the texture |
 | `parts.py` | Table of all parts: triangles per level, tile size, fit |
 | `pack.py` | The file format; `src/kit/person/asset.ts` reads it |
 
@@ -49,7 +55,10 @@ python -m venv ~/.venv-human && ~/.venv-human/bin/pip install -r requirements.tx
 python build.py --list                 # names of all parts
 python build.py --model suit --no-pack # model and finish one part again (about 1 minute)
 python build.py --pack                 # write public/characters from the cache
+python hero.py --only jacket,short     # make parts of the player again and pack (about 10 s per part)
+python fabric.py <folder>              # unpacked ambientCG materials Fabric019, Leather026
 cd ../.. && node --experimental-strip-types tools/human/settle.ts   # always after --pack, once, about 8 minutes; --only jacket,coat for some outer clothes
+cd tools/human && python seams.py      # then this, once
 ```
 
 Source folder: `OWI_HUMAN_SOURCE` (the `data` folder of the MakeHuman core assets), cache: `OWI_HUMAN_CACHE`.

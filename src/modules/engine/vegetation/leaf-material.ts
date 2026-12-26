@@ -1,9 +1,9 @@
 /** Plants made of leaves: levels 0 and 1 in front of the camera, and level 1 as shadow. */
 import { type Node } from 'three/webgpu';
-import { attribute, cross, dFdx, dFdy, Fn, float, fwidth, int, mix, normalLocal, normalViewGeometry, positionView, positionViewDirection, smoothstep, varyingProperty, vec2, vec3, vec4, vertexIndex } from 'three/tsl';
-import { sampleSurface, weather } from '@kit/render/index.ts';
-import { LeafMaterial } from './leaf-light.ts';
-import { cosSin, grain, inRim, leafCut, ownColor, readCode, readVertex, rimOf, sway, turn, type F, type I, type PlantScene, type V2, type V3, type V4 } from './plant-nodes.ts';
+import { attribute, cross, dFdx, dFdy, Fn, float, int, mix, normalLocal, normalViewGeometry, positionView, positionViewDirection, positionWorld, smoothstep, varyingProperty, vec2, vec3, vec4, vertexIndex } from 'three/tsl';
+import { LEAF_CUT, LeafMaterial } from '@kit/render/foliage.ts';
+import { globals, sampleSurface, weather } from '@kit/render/index.ts';
+import { cosSin, grain, ownColor, readCode, readVertex, sway, turn, type F, type I, type PlantScene, type V2, type V3, type V4 } from './plant-nodes.ts';
 import { BLEND, TO_LOD1, TO_PICTURE } from './reach.ts';
 import { QUADS, STRIDE } from './shapes.ts';
 
@@ -12,8 +12,8 @@ const out = <T>(type: string, name: string): Out<T> => varyingProperty(type as '
 
 /** `shadow`: drawn only into shadow maps; in the picture all its corners fall into one point. */
 export function leafMaterial(scene: PlantScene, lod: 0 | 1, shadow = false): LeafMaterial {
-  const uv = out<V2>('vec2', 'vPlantUv'), look = out<V4>('vec4', 'vPlantLook'), tint = out<V3>('vec3', 'vPlantTint'), level = out<V2>('vec2', 'vPlantLevel'), rim = out<V2>('vec2', 'vPlantRim');
-  const leaf = look.y, m = new LeafMaterial(leaf);
+  const uv = out<V2>('vec2', 'vPlantUv'), look = out<V4>('vec4', 'vPlantLook'), tint = out<V3>('vec3', 'vPlantTint'), level = out<V2>('vec2', 'vPlantLevel');
+  const leaf = look.y, m = new LeafMaterial(leaf.mul(look.z) as F);
 
   const place = Fn(() => {
     const plant = attribute<'vec4'>('plant', 'vec4'), code = readCode(plant.w), shape = scene.shape(code.shape).toVar();
@@ -25,14 +25,12 @@ export function leafMaterial(scene: PlantScene, lod: 0 | 1, shadow = false): Lea
     const far = scene.eye.sub(vec3(plant.x, plant.y.add(shape.x.mul(code.scale).mul(0.4)), plant.z)).length().div(shape.w);
     level.assign(vec2(smoothstep(TO_LOD1 * (1 - BLEND), TO_LOD1, far), smoothstep(TO_PICTURE * (1 - BLEND), TO_PICTURE, far)) as V2);
     uv.assign(v.uv);
-    rim.assign(rimOf(v.layer));
-    look.assign(vec4(v.layer, v.leaf, v.ao, 0) as V4);
+    look.assign(vec4(v.layer, v.leaf, v.ao, v.leaf.mul(shape.y).mul(code.scale).mul(0.3)) as V4);
     tint.assign(v.tint.mul(mix(vec3(1), ownColor(seed, code.rank), v.leaf)) as V3);
     return p.add(plant.xyz);
   });
 
-  const t = sampleSurface(look.x.add(0.5).toInt() as Node<'int'>, uv), wood = leaf.lessThan(0.5);
-  const whole = inRim(rim, t.color), solid = wood.or(whole.and(t.height.greaterThan(leafCut(fwidth(uv).length().mul(512) as F))));
+  const t = sampleSurface(look.x.add(0.5).toInt() as Node<'int'>, uv), wood = leaf.lessThan(0.5), solid = wood.or(t.height.greaterThan(LEAF_CUT));
   if (shadow) {
     m.positionNode = vec3(0, 0, 0);
     (m as unknown as { castShadowPositionNode: Node }).castShadowPositionNode = place();
@@ -44,14 +42,16 @@ export function leafMaterial(scene: PlantScene, lod: 0 | 1, shadow = false): Lea
   // A card seen from its edge is only a bundle of lines; it thins out before that.
   const face = cross(dFdx(positionView), dFdy(positionView)).normalize(), edgeOn = smoothstep(0.24, 0.06, face.dot(positionViewDirection).abs());
   const g = grain(), here = lod === 0 ? g.greaterThanEqual(level.x) : g.lessThan(level.x).and(g.greaterThanEqual(level.y));
-  m.maskNode = here.and(wood.or(whole.and(t.height.greaterThan(mix(leafCut(fwidth(uv).length().mul(512) as F), 1, edgeOn)))));
+  m.maskNode = here.and(wood.or(t.height.greaterThan(mix(LEAF_CUT, 1, edgeOn))));
   const w = weather({
-    color: tint.mul(t.color) as V3, roughness: mix(0.95, 0.76, leaf).mul(t.roughness) as F, metalness: float(0), normal: vec3(t.normal.xy.mul(0.8), t.normal.z) as V3,
+    color: tint.mul(t.color) as V3, roughness: mix(0.95, 0.76, leaf).mul(t.roughness) as F, metalness: float(0), normal: vec3(t.normal.xy.mul(1.2), t.normal.z) as V3,
   }, { height: t.ao, open: look.z });
   m.colorNode = w.color;
   m.roughnessNode = w.roughness;
   m.metalnessNode = w.metalness;
   m.normalNode = normalViewGeometry.add(vec3(w.normal.xy, 0)).normalize();
   m.aoNode = look.z.mul(t.ao);
+  // The first leaves in the light do not darken those right behind them: they let it through.
+  (m as unknown as { receivedShadowPositionNode: Node }).receivedShadowPositionNode = positionWorld.add(globals.sunDirection.mul(look.w));
   return m;
 }

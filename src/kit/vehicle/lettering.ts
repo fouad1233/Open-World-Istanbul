@@ -83,8 +83,15 @@ export function numberPlate(b: ModelBuilderApi, text: string, opts: { twoLines?:
   const two = opts.twoLines ?? false, k = opts.scale ?? 1;
   const w = (two ? 0.3 : 0.52) * k, h = (two ? 0.2 : 0.112) * k;
   b.mat('white').box(w, h, 0.008, { skip: 'k', bevel: 0.002 });
-  if (!b.detail) return;
-  b.at({ z: -0.0052 }, (c) => {
+  if (!b.detail) {
+    // Three dark groups where the characters are.
+    if (!two) b.mat('metal-painted', '#4a4c50').at({ y: 0.028 * k, z: -0.011 }, (c) => {
+      for (const [x, wide] of [[0.165, 0.075], [0.025, 0.13], [-0.145, 0.13]] as const) c.box(wide * k, 0.052 * k, 0.001, { x: x * k, skip: 'ktblr' });
+    });
+    return;
+  }
+  // Letters closer to the plate than 3 mm flicker from fifteen metres on.
+  b.at({ z: -0.0075 }, (c) => {
     c.mat('plastic', '#1f3f9c').box(0.04 * k, two ? h * 0.48 : h * 0.94, 0.001, { x: w / 2 - 0.022 * k, y: two ? h * 0.49 : h * 0.03, skip: 'ktblr' });
     c.at({ x: w / 2 - 0.022 * k, y: (two ? h * 0.52 : 0.01 * k), z: -0.0012 }, (d) => {
       d.mat('white');

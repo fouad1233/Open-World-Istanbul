@@ -101,7 +101,13 @@ export class VehicleSystem implements VehicleService, Yard {
       return this.#admit(v, at);
     };
     const jobs = services.tryGet('jobs');
-    return jobs ? jobs.main(create, { priority: at.mode === 'dynamic' ? 2 : 0 }) : create();
+    if (!jobs) return create();
+    const done = await services.tryGet('models')?.prepare?.(VehicleModels.key(id, 0, at.livery), model.data, { priority: at.mode === 'dynamic' ? 2 : 0 });
+    try {
+      return await jobs.main(create, { priority: at.mode === 'dynamic' ? 2 : 0 });
+    } finally {
+      done?.();
+    }
   }
 
   #admit(v: VehicleActor, at: VehicleSpawn): VehicleActor {

@@ -20,6 +20,18 @@ export interface PackedBody extends PackedShape {
   height: number;
 }
 
+export interface HeroBody {
+  position: Float32Array;
+  normal: Int8Array;
+  uv: Float32Array;
+  color: Uint8Array;
+  joint: Uint8Array;
+  weight: Uint8Array;
+  index: Uint16Array;
+  height: number;
+  pictures: [top: string | null, bottom: string | null];
+}
+
 /** A clip, or two of them at once (`walk+phone`), as rows of bone matrices in half floats. */
 export interface PackedClip {
   rows: Uint16Array;
@@ -48,6 +60,10 @@ declare module '../jobs.ts' {
     'characters/body': { in: { look: CharacterLook; lod: 0 | 1 | 2; url: string }; out: PackedBody };
     /** `clip` = a `Clip` of `@kit/person/motion` for people close by. */
     'characters/clip': { in: { id: string; joints: Float32Array; inverseBind: Float32Array; near: boolean }; out: { packed: PackedClip | null; clip: unknown } };
+    /** The player in the fine level: attributes as in `PersonShape`, and the names of the pictures of top and bottom. */
+    'characters/hero': { in: { look: CharacterLook; people: string; fine: string }; out: HeroBody };
+    /** Addresses of top, bottom and small things; the texels of both layers. */
+    'characters/hero-picture': { in: { urls: (string | null)[]; size: number }; out: Uint8Array };
     /** A picture of faces or cloth as texels. */
     'characters/layer': { in: { url: string }; out: Uint8Array };
     /** `near` = the full model, `far` = the same thing for the right and the left hand of a crowd. */

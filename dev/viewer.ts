@@ -2,7 +2,7 @@
  * Shows one model by itself: `dev/viewer.html?src=/src/content/vehicles/x/index.ts`.
  * `tools/qa/shot.mjs model` drives this page. Without `shot` you can orbit with the mouse.
  * Weather: `&wet=1`, `&snow=1`, `&wind=12`, `&time=3` (through `shot -- model ... --query "wet=1"`).
- * `&textures=256` loads the small textures of weak devices.
+ * `&textures=512` loads the smaller surfaces of phones and weak machines.
  * Free camera: `&eye=x,y,z&focus=x,y,z`. A script that needs several pictures of one model calls
  * `await __shot.show({ night: '1', wet: '1', eye: '2,1.7,-9' })` between screenshots instead of loading the page again.
  */
@@ -44,7 +44,7 @@ async function main(): Promise<void> {
   document.body.prepend(renderer.domElement);
   await renderer.init();
 
-  if (q.get('textures') === '256') setSurfaceResolution(256);
+  setSurfaceResolution(q.has('textures') ? 512 : 1024, renderer);
   const scene = new THREE.Scene();
   const src = q.get('src');
   if (!src) throw new Error('?src= is missing');

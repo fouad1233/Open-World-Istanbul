@@ -2,7 +2,7 @@
   "id": "audio",
   "layer": "engine",
   "title": { "tr": "Ses", "en": "Sound" },
-  "summary": "Synthesises every sound of the game in code, places it in space and mixes it: engines, weather, steps, crashes, animals, interface.",
+  "summary": "Plays recorded vehicles and synthesises all other sounds, places them in space and mixes them: engines, weather, steps, crashes, animals, interface.",
   "provides": ["audio"],
   "optional": ["jobs", "render", "camera", "world", "roads", "water", "environment", "interiors", "player", "vehicles"],
   "listens": [

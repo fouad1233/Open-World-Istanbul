@@ -1,8 +1,8 @@
 /** TSL that all plant shaders share: reading shapes and instances, levels, wind. */
 import { DataTexture, NearestFilter, RGBAIntegerFormat, UnsignedIntType, Vector3, Vector4, type Node } from 'three/webgpu';
-import { Fn, cos, float, fract, int, ivec2, mix, sRGBTransferEOTF, screenCoordinate, sin, smoothstep, textureLoad, uint, uniform, uniformArray, vec2, vec3, vertexIndex } from 'three/tsl';
+import { Fn, cos, float, fract, int, ivec2, mix, sRGBTransferEOTF, screenCoordinate, sin, smoothstep, textureLoad, uint, uniform, uniformArray, vec2, vec3 } from 'three/tsl';
 import { PLANTS, SHAPES } from '@kit/plants/index.ts';
-import { globals, textureLayer } from '@kit/render/index.ts';
+import { globals } from '@kit/render/index.ts';
 import { RANKS, SCALE_MIN, SCALE_STEP, YAW_STEPS } from './instance.ts';
 import { sizeFactor, THIN } from './reach.ts';
 import { ROW } from './shapes.ts';
@@ -78,13 +78,15 @@ export function readCode(code: F): PlantCode {
 /** Turns about +Y like `rotation.y`. */
 export const turn = (p: V3, c: F, s: F): V3 => vec3(p.x.mul(c).add(p.z.mul(s)), p.y, p.z.mul(c).sub(p.x.mul(s))) as V3;
 
-/** Lean and tremble in the wind; the same rhythm as `foliageMaterial` in kit/render, but steady per plant. */
+/** The plant leans, its boughs swing against each other, its leaves tremble. */
 export function sway(p: V3, seed: F, leaf: F, give: F): V3 {
   const { time, wind } = globals, phase = seed.mul(17);
   const gust = sin(time.mul(0.9).add(phase)).mul(0.5).add(sin(time.mul(2.3).add(phase.mul(3.1))).mul(0.25)).mul(wind.w.mul(0.8).add(0.3)).add(0.6);
   const lean = wind.xz.mul(0.016).mul(smoothstep(0, 9, p.y)).mul(gust).mul(give);
+  // Neighbouring leaves share the phase of their bough; the outside of the crown moves most.
+  const bough = sin(time.mul(1.7).add(p.x.mul(0.7)).add(p.z.mul(0.9)).add(p.y.mul(0.5)).add(phase)).mul(wind.xz.length().mul(0.0045)).mul(p.xz.length().mul(0.3).min(1.5)).mul(leaf).mul(give).toVar();
   const flutter = sin(time.mul(7.1).add(p.x.mul(5.3)).add(p.y.mul(4.1)).add(p.z.mul(6.7)).add(phase)).mul(wind.xz.length().mul(0.0035).min(0.04)).mul(leaf).mul(smoothstep(0, 0.5, p.y));
-  return vec3(p.x.add(lean.x).add(flutter), p.y.add(flutter.mul(0.5)), p.z.add(lean.y).sub(flutter)) as V3;
+  return vec3(p.x.add(lean.x).add(flutter).add(bough.mul(0.5)), p.y.add(flutter.mul(0.5)).add(bough), p.z.add(lean.y).sub(flutter).add(bough.mul(0.4))) as V3;
 }
 
 /** Colour of a single plant, around 1: no two trees of a wood are the same green. */
@@ -102,18 +104,5 @@ export function standing(distance: F, rank: F, full: F, factor: F): F {
   const end = full.mul(rank.pow(-1 / THIN)).mul(factor);
   return smoothstep(0.86, 1, distance.div(end)).oneMinus() as F;
 }
-
-/**
- * A spray is a kite with straight sides (corners foot, side, tip, side). `rimOf` runs from its foot and its tip to the other corners, so
- * the smaller of the two numbers is 0 on the outline; there `inRim` drops whole leaves, the dark ones first. Palm fronds are no kites.
- */
-export const rimOf = (layer: F): V2 => {
-  const k = int(vertexIndex).mod(int(4));
-  return layer.equal(float(textureLayer('leaf-palm'))).select(vec2(1, 1), vec2(k.equal(int(0)).select(float(1), float(0)), k.equal(int(2)).select(float(1), float(0)))) as unknown as V2;
-};
-export const inRim = (rim: V2, color: V3): Node<'bool'> => rim.x.min(rim.y).mul(3.2).add(color.g.clamp(0, 1.4).mul(0.72)).greaterThan(0.72) as Node<'bool'>;
-
-/** Mask value from which a leaf is solid: lower when the picture shrinks, so crowns stay dense far away. */
-export const leafCut = (texels: F): F => mix(0.5, 0.22, texels.max(1).log2().sub(1).div(4.5).clamp()) as F;
 
 export const cosSin = (a: F): [F, F] => [cos(a).toVar() as F, sin(a).toVar() as F];

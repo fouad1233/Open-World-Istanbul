@@ -1,6 +1,8 @@
 import type { SynthFactory } from '@contracts';
 import { filter } from '../dsp/biquad.ts';
 import { SeededRng } from '@core/math/rng.ts';
+import { withRecording } from '../samples/library.ts';
+import { OTHER_TAKES } from '../samples/takes.ts';
 
 export type Voice = ReturnType<SynthFactory>;
 /** Live voices also run in an `OfflineAudioContext`, for measuring. */
@@ -55,6 +57,7 @@ export class Rig {
   readonly #nodes: AudioNode[] = [];
   readonly #start: number;
   #rate = 1;
+  #over = false;
 
   constructor(ctx: BaseAudioContext, output: AudioNode) {
     this.ctx = ctx;
@@ -97,6 +100,20 @@ export class Rig {
     node.buffer = buffer;
     node.loop = true;
     return this.#run(node, rate, to, offset * buffer.duration);
+  }
+
+  /** Endless piece of a recording. The file may arrive late: `ready` gets the source then, unless the voice is over. */
+  take(id: string, variant: number, rate: number, to: AudioNode, ready?: (source: Source<AudioBufferSourceNode>) => void): void {
+    const { file, takes } = OTHER_TAKES[id]!, take = takes[variant % takes.length]!;
+    withRecording(this.ctx, file, (buffer) => {
+      if (this.#over) return;
+      const node = this.ctx.createBufferSource();
+      node.buffer = buffer;
+      node.loop = true;
+      node.loopStart = take.at;
+      node.loopEnd = take.at + take.length;
+      ready?.(this.#run(node, rate, to, take.at));
+    });
   }
 
   noise(colour: 'white' | 'pink', to: AudioNode, offset = 0): Source<AudioBufferSourceNode> {
@@ -142,6 +159,7 @@ export class Rig {
   }
 
   stop(when: number, release: number): void {
+    this.#over = true;
     const t = Math.max(when, this.ctx.currentTime);
     this.out.gain.setTargetAtTime(0, t, release / 3);
     const end = t + release * 2;

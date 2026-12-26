@@ -1,12 +1,13 @@
 # audio — all sound of the game
 
-No recordings: every sound is computed, so it is ours, small, and can follow the game exactly.
+Engines, horn, skid, doors, gear lever, starter and handbrake are recordings (CC0, [`public/sounds`](../../../../public/sounds/README.md)); everything else is computed.
 The ids that other modules may play are typed in [`src/contracts/ext/audio.ts`](../../../contracts/ext/audio.ts).
 
 ```mermaid
 flowchart LR
   subgraph makes[How a sound is made]
     R[recipes<br/>150 ms - 14 s drawn into memory] --> D[dsp: sketch, bake<br/>in a worker] --> C[clips.ts<br/>AudioBuffers]
+    F[samples<br/>recordings, cut into loops] --> L & C
     L[live<br/>engines, wheels, wind, horns<br/>native nodes that follow rpm, load, speed]
   end
   subgraph who[Who asks]
@@ -24,6 +25,7 @@ flowchart LR
 | `catalogue.ts` | bus, range, importance and echo of every sound |
 | [`recipes`](recipes/README.md) | sounds that are drawn once: steps, animals, crashes, weapons, weather, kitchen, interface |
 | [`live`](live/README.md) | sounds with parameters: 22 drive units, tyres, skid, wind, horns, scrape |
+| [`samples`](samples/README.md) | recordings of vehicles: files, takes, loading |
 | [`dsp`](dsp/README.md) | filters, noise, strings, throats, loudness, the store of drawn sounds |
 | [`mix`](mix/README.md) | voices, space, reverb, buses, limiter |
 | [`wiring`](wiring/README.md) | which event and which service makes which sound |
@@ -48,4 +50,4 @@ audio?.register('fun.kazoo', (ac, out) => { /* build nodes into out */ return { 
 ## Debugging
 
 `dev/audio.html` plays everything with sliders, a spectrum and a car that drives past. F3 → *Audio* shows voices, place and memory.
-`window.__audio.wav(id, { params, seconds, score })` on that page returns a WAV rendered offline; that is how the levels were measured.
+`window.__audio.wav(id, { params, seconds, score })` on that page returns a WAV rendered offline; `tools/sounds` renders a whole drive through the real mixing desk and measures it.

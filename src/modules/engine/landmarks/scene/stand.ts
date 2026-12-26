@@ -35,13 +35,17 @@ export class Stand {
   #life: { update?(dt: number): void; dispose(): void } | null = null;
   #gone = false;
 
+  static key(site: Site, lod: 0 | 1): string {
+    return `landmark/${site.id}/lod${lod}`;
+  }
+
   constructor(deps: StandDeps, site: Site, lod: 0 | 1, y: number, rest: Rest, model: ModelData | (() => ModelData)) {
     this.#deps = deps;
     this.#site = site;
     this.lod = lod;
     this.y = y;
     this.rest = rest;
-    const key = `landmark/${site.id}/lod${lod}`;
+    const key = Stand.key(site, lod);
     this.#model = rest.moving ? deps.models.instantiate(key, model) : deps.models.instanced(key, model, ONE);
     const { root } = this.#model;
     root.position.set(site.x, y, site.z);

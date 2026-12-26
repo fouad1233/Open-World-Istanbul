@@ -4,46 +4,44 @@ Built from native Web Audio nodes, so they cost little and glide without steps.
 
 ```mermaid
 flowchart LR
-  subgraph combustion.ts
-    P[crank.ts<br/>one second of cylinder pulses<br/>soft, hard, noise envelope] -->|"playbackRate = rpm / refRpm"| M[mix by load] --> DR[a little saturation] --> F[pipe resonances] --> LP[brightness] --> G[level]
-    N[noise] -->|gated by the pulses| F
+  subgraph engine.ts
+    A[loop below] & B[loop above] -->|"crossfade.ts: rate = rpm / recorded rpm"| T[low-pass<br/>opens with the throttle] --> G[level]
   end
-  S[engine-specs.ts<br/>firing order, pipes, noise] --> P & F
-  LV[engine-levels.ts<br/>measured] --> G
-  RIG[rig.ts<br/>nodes, glides, Doppler, clean stop] --- combustion.ts
+  S[engine-specs.ts<br/>rev range, level, brightness] --> T & G
+  R[../samples] --> A & B
+  RIG[rig.ts<br/>nodes, glides, Doppler, clean stop] --- O[road, horns, rail, gears, motors]
 ```
 
 | File | Voices |
 | --- | --- |
-| `combustion.ts` | 16 engines from the scooter single to the V12, truck, bus, ferry diesel, propeller plane |
-| `motors.ts` | electric car, jet, helicopter |
+| `engine.ts`, `crossfade.ts` | 16 piston engines and the helicopter from recordings: one or two buffer sources, one filter |
+| `engine-specs.ts` | rev range, measured level and brightness of each engine |
+| `motors.ts` | electric car (a soft whine), jet |
 | `rail.ts` | tram, metro, train: rolling, rail joints at the true axle distances, stepping inverter |
-| `road.ts` | tyres on 11 surfaces, skid, wind, metal scrape |
+| `road.ts` | tyres on 11 surfaces, skid (recorded rubber, computed gravel), wind, metal scrape |
 | `gears.ts` | whine of the straight-cut reverse gear |
-| `horns.ts` | electric and air horns, the two-tone ferry |
+| `horns.ts` | car and scooter recorded; air horns and the two-tone ferry computed |
 | `clip-voice.ts` | plays a drawn sound |
 
-- Pitch: firing frequency = cylinders x rpm / 120 for a four-stroke. It is exact because the whole engine is one buffer source.
-- Character comes from the firing order: the V8 has uneven pulses per bank, the twin fires at 270 and 450 degrees.
 - `rpm` of `engine.jet` is 0..10000 (hundredths of a percent of fan speed), of `engine.rotor` the main rotor, about 390.
-- `load` opens the low pass, `rpm` hardly does; `loud` adds dB at full load (race and super cars 4), `cabin` 1 is the engine from the driver's seat.
-- After a change in `engine-specs.ts` the numbers in `engine-levels.ts` are no longer true; measure them again.
+- `load` opens the low-pass, `rpm` hardly does; `loud` adds dB at full load (sports cars 4), `cabin` 1 is the engine from the driver's seat.
+- The playback rate stays above 0.6. Above the last recording it is free: 1.0 to 1.4 for ordinary engines, up to 2 for V10 and V12, 3 to 4 for the Formula 1 car.
 
 ## Loudness
 
-The owner found the exhaust much too strong, so everything that drives was measured again: offline render in Chromium, mean over 1.4 s after K weighting, dB at the
-input of the bus. On the same scale the radio lies at **-22** with the default sliders (stations -16 LUFS, music 0.7, effects 0.9). Nobody has listened to it here:
-these are numbers, not ears.
+Integrated loudness (LUFS) at the loudspeaker with the default sliders, own vehicle, `tools/sounds`. Nobody has listened to it here: these are numbers, not ears.
 
-| Family car (`i4`) | idle | 50 km/h | 90 km/h | full throttle |
-| --- | --- | --- | --- | --- |
-| before | -33 | -27 | -24 | -18 |
-| **now, follow camera** | **-35** | **-35** | **-32** | **-27** |
-| below the radio | 13 | 13 | 10 | 5 |
-| 1.5 to 4 kHz, before | -62 | -47 | -41 | -28 |
-| 1.5 to 4 kHz, now | -74 | -64 | -57 | -38 |
-| tyres on asphalt, before / now | | -28 / -35 | -21 / -30 | |
-| wind, before / now | | -39 / -45 | -29 / -35 | |
+| | before | now | goal |
+| --- | --- | --- | --- |
+| idle (`i4`) | -38.1 | -46.0 | -46 |
+| 80 km/h, light throttle, with tyres and wind | -29.9 | -37.4 | -38 |
+| full throttle, 5200 rpm (`i4`) | -29.2 | -30.8 | -32 |
+| full throttle, V8 sports car | -28.7 | -28.0 | -28 |
+| horn | -22.6 | -30.0 | -30 |
+| skid | -19.7 | -34.2 | -34 |
+| full braking in the test drive | -21.6 | -35.6 | |
+| steps on asphalt | | -41.5 | -42 |
 
-At full throttle: V8 -17 / -26, diesel -19 / -27, truck -17 / -25, motorcycle -17 / -26, V12 -17 / -26 and Formula 1 -14 / -24, plus 4 dB in race and super cars.
-Electric car at 50 and 90 km/h: -33 / -41 and -27 / -35. Inside (first person, bonnet camera) the engine is 2 dB quieter and its low pass sits an octave lower.
+The engine alone at full throttle: all cars -32, truck -30, bus -31, motorcycle -30.5, ferry -31, outboard -30.5, propeller -28, helicopter -33.5; electric car -40.
+Nothing between 2 and 5 kHz stands more than 4.5 dB over the smooth curve, except the skid (5.9 dB at 2 kHz) and the two pure tones of the alarm chirp.
+The radio and speech were not measured with this meter.

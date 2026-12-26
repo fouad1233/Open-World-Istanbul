@@ -1,6 +1,7 @@
 import { Color, DetachedBindMode, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, Object3D, SkinnedMesh, type BufferGeometry } from 'three/webgpu';
-import type { LightHandle, LightService, ModelData, ModelInstance, ModelService, RenderClass, Unsubscribe } from '@contracts';
+import type { JobService, LightHandle, LightService, ModelData, ModelInstance, ModelService, RenderClass, Unsubscribe } from '@contracts';
 import { classMaterial, type PaintPair } from '@kit/render/index.ts';
+import { signAtlas } from '@kit/render/sign-atlas.ts';
 import { ModelAsset } from './asset.ts';
 import { addStaticLights, FollowingLights } from './model-lights.ts';
 import { RigidPose } from './rigid-pose.ts';
@@ -24,8 +25,11 @@ export class ModelSystem implements ModelService {
   readonly #fresh = new Map<StaticSet, (handles: LightHandle[]) => void>();
   readonly #sets = new Set<Unsubscribe>();
 
-  constructor(lights: () => LightService | undefined) {
+  readonly #jobs: () => JobService | undefined;
+
+  constructor(lights: () => LightService | undefined, jobs: () => JobService | undefined = () => undefined) {
     this.#lights = lights;
+    this.#jobs = jobs;
   }
 
   get stats(): { assets: number; idle: number; megabytes: number; instances: number; sets: number } {
@@ -35,6 +39,27 @@ export class ModelSystem implements ModelService {
       if (!a.users) idle++;
     }
     return { assets: this.#assets.size, idle, megabytes: bytes / 2 ** 20, instances: this.#instances.size, sets: this.#sets.size };
+  }
+
+  async prepare(key: string, data: ModelData, { moving = true, priority = 0 }: { moving?: boolean; priority?: number } = {}): Promise<Unsubscribe> {
+    const turn = { priority }, jobs = this.#jobs(), id = idOf(key, moving), painted: ModelData['signs'][number][] = [];
+    let fresh: ModelAsset | undefined;
+    if (jobs && !this.#assets.has(id)) {
+      for (const s of data.signs) {
+        if (painted.some((p) => p.text === s.text && p.font === s.font)) continue;
+        painted.push(s);
+        await jobs.main(() => signAtlas().acquire(s.text, s.font), turn);
+      }
+      const asset = (fresh = await jobs.main(() => new ModelAsset(data, moving, true), turn));
+      while (await jobs.main(() => asset.advance(), turn));
+    }
+    // Somebody may have been faster meanwhile.
+    if (fresh && this.#assets.has(id)) fresh.dispose();
+    else if (fresh) this.#assets.set(id, fresh);
+    const asset = this.#acquire(key, data, moving);
+    // The asset holds its texts itself now.
+    for (const s of painted) signAtlas().release(s.text, s.font);
+    return () => this.#release(asset);
   }
 
   instantiate(key: string, data: ModelData | (() => ModelData)): ModelInstance {
@@ -154,7 +179,7 @@ export class ModelSystem implements ModelService {
 
   /** The moving and the frozen version of a model are different geometry. */
   #acquire(key: string, data: ModelData | (() => ModelData), moving: boolean): ModelAsset {
-    const id = `${moving ? 'moving' : 'static'}:${key}`;
+    const id = idOf(key, moving);
     let asset = this.#assets.get(id);
     if (!asset) asset = new ModelAsset(typeof data === 'function' ? data() : data, moving);
     // Back to the end of the map: the front holds what was used longest ago.
@@ -177,6 +202,8 @@ export class ModelSystem implements ModelService {
     }
   }
 }
+
+const idOf = (key: string, moving: boolean): string => `${moving ? 'moving' : 'static'}:${key}`;
 
 /** Shadow flags; the meshes themselves never move inside their model. */
 function dress(mesh: Mesh, cls: RenderClass): void {

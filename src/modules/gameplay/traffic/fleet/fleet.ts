@@ -144,7 +144,10 @@ export class Fleet {
       ride.vehicle = v;
       this.#byVehicle.set(v, ride);
       this.#place(ride);
-      this.people.seat(v);
+      // The driver gets a turn of the queue for himself: the vehicle alone fills one.
+      const sit = (): void => void (this.rides.get(agent) === ride && ride.vehicle === v && this.people.seat(v)), jobs = this.#ctx.services.tryGet('jobs');
+      if (jobs) void jobs.main(sit);
+      else sit();
     }, (error: unknown) => {
       this.#building--;
       this.#forget(ride);

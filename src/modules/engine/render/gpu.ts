@@ -25,7 +25,8 @@ const WANTED: Record<string, number> = {
 
 /** Creates and initialises the renderer: WebGPU when the browser has it, WebGL2 otherwise or when forced. */
 export async function createRenderer(forceWebGL: boolean, log: Logger): Promise<{ renderer: WebGPURenderer; gpu: GpuInfo }> {
-  const base = { antialias: false, alpha: false, reversedDepthBuffer: true, powerPreference: 'high-performance' as const };
+  // Every picture is drawn into textures first; the canvas needs no depth buffer of its own.
+  const base = { antialias: false, alpha: false, depth: false, reversedDepthBuffer: true, powerPreference: 'high-performance' as const };
   if (!forceWebGL && navigator.gpu) {
     try {
       const options: GPURequestAdapterOptions & { featureLevel: string } = { powerPreference: 'high-performance', featureLevel: 'compatibility' };

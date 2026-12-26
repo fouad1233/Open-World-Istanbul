@@ -1,12 +1,14 @@
 /**
  * Shows people: `npm run -s shot -- page src/kit/person/dev/people.html --query "rows=street|faces;close;pick=0,1,2,3" --size 1800x900`.
- * A row = a list of `looks.ts` and options: `pick=0,3`; `turn` = degrees; `lod=0|1|2`; `near=0.8` = metres in the picture, from the crown down; `pose=stand|canonical|bind|sit|arms|reach|run` or a moment of a clip like `walk@0.25`; `close` = portraits;
+ * A row = a list of `looks.ts` and options: `pick=0,3`; `turn` = degrees; `lod=0|1|2`; `near=0.8` = metres in the picture, from the crown down; `pose=stand|canonical|bind|sit|arms|reach|run` or a moment of a clip like `walk@0.25`; `close` = portraits; `fine` = the level of the player;
  * `light=day|evening|shade`. `wet=0..1` for the whole page. The report holds build times and triangles.
  */
 import * as THREE from 'three/webgpu';
 import { buildPerson, createPerson, loadPersonAssets, boneIndex, BONES, type BoneName, type PersonLod, type PersonMesh } from '../index.ts';
 import { globals } from '../../render/globals.ts';
+import type { CharacterLook } from '@contracts';
 import { SETS } from './looks.ts';
+import { dressHero, heroPerson, loadHero } from './hero.ts';
 import { matricesOf, POSES as CLIPS, poseName } from './layering.ts';
 
 const q = new URLSearchParams(location.search);
@@ -66,13 +68,15 @@ const LIGHTS: Record<string, Light> = {
 
 interface Tile { person: PersonMesh; turn: number; pose: string; close: boolean; light: string; x: number; y: number; w: number; h: number }
 
+/** What the rows of the query ask for. */
+const rowsOf = (): { option: Map<string, string>; looks: CharacterLook[] }[] => (q.get('rows') ?? 'street').split('|').map((row) => {
+  const [set, ...rest] = row.split(';'), option = new Map(rest.map((r) => [r.split('=')[0]!, r.split('=')[1] ?? '1'])), all = SETS[set!]!();
+  return { option, looks: (option.get('pick')?.split(',').map(Number) ?? all.map((_, i) => i)).map((i) => all[i]!) };
+});
+
 /** `street;turn=30;pose=run|faces;close;pick=0,4,7` = two rows; keys without a value count as 1. */
 function tiles(report: { buildMs: number[]; triangles: number[] }): Tile[] {
-  const rows = (q.get('rows') ?? 'street').split('|').map((row) => {
-    const [set, ...rest] = row.split(';'), option = new Map(rest.map((r) => [r.split('=')[0]!, r.split('=')[1] ?? '1']));
-    const all = SETS[set!]!(), picks = option.get('pick')?.split(',').map(Number) ?? all.map((_, i) => i);
-    return { option, looks: picks.map((i) => all[i]!) };
-  });
+  const rows = rowsOf();
   // Rows share the height by the shape of their tiles: a portrait is as high as it is wide.
   const tall = rows.map(({ option, looks }) => (option.has('close') ? 1.12 : option.get('pose') === 'run' || option.get('pose') === 'arms' ? 1.6 : 2.1) / looks.length), sum = tall.reduce((a, b) => a + b);
   let y = 0;
@@ -80,10 +84,10 @@ function tiles(report: { buildMs: number[]; triangles: number[] }): Tile[] {
     const w = innerWidth / looks.length, h = (innerHeight * tall[r]!) / sum, top = y;
     y += h;
     return looks.map((look, i) => {
-      const t = performance.now(), shape = buildPerson(look, Number(option.get('lod') ?? 0) as PersonLod);
+      const t = performance.now(), fine = option.has('fine'), shape = fine ? null : buildPerson(look, Number(option.get('lod') ?? 0) as PersonLod), person = shape ? createPerson(look, shape) : heroPerson(look);
       report.buildMs.push(+(performance.now() - t).toFixed(1));
-      report.triangles.push(shape.triangles);
-      return { person: createPerson(look, shape), turn: Number(option.get('turn') ?? 0) * RAD, pose: option.get('pose') ?? 'stand', close: option.has('close'), light: option.get('light') ?? 'day', x: i * w, y: top, w, h };
+      report.triangles.push(person.shape.triangles);
+      return { person, turn: Number(option.get('turn') ?? 0) * RAD, pose: option.get('pose') ?? 'stand', close: option.has('close'), light: option.get('light') ?? 'day', x: i * w, y: top, w, h };
     });
   });
 }
@@ -96,6 +100,10 @@ async function main(): Promise<void> {
   renderer.shadowMap.enabled = true;
   document.body.append(renderer.domElement);
   await Promise.all([renderer.init(), loadPersonAssets()]);
+  if ((q.get('rows') ?? '').includes('fine')) {
+    await loadHero();
+    for (const look of rowsOf().flatMap((r) => r.looks)) await dressHero(look);
+  }
   const report = { buildMs: [], triangles: [] }, all = tiles(report), scene = new THREE.Scene();
   const skies = new Map([...new Set(all.map((t) => t.light))].map((name) => [name, sky(renderer, ...LIGHTS[name]!.sky, LIGHTS[name]!.fill)]));
   globals.wetness.value = Number(q.get('wet') ?? 0);

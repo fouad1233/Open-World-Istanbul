@@ -128,7 +128,7 @@ The material of strips, stripes, rails, spoilers and text can carry its tint: `'
 - Nodes: `wheel.*`, `door.fl/fr/rl/rr` (bus: `door.1.a`), `bonnet`, `boot`, `steering`. Rest rotation stays; a leaf hinged at its rear edge hangs on a node turned by `rx = π`.
 - `headlight` in front = headlamp, `headlight` behind the middle = **reversing light**; `taillight`; `indicator` by its side; `led-blue`, `led-red` flash when `sound.siren` is set.
 - LOD 1 has no cabin, no openings and no small parts; LOD 2 is a silhouette. `b.detail` is true only at LOD 0.
-- Draw calls close by: 3 for the body (solid, paint, glass) and one per wheel, 7 for a car. LOD 1 and 2: 2.
+- Draw calls close by: 3 for the body (solid, paint, glass) and one per wheel, 7 for a car. LOD 1 and 2: 1.
 - Triangles at LOD 0: a plain five-door costs 22 K with its cabin. A closed `cabin: null` saves 4 K, `rim: 'cover'` instead of `'multi'` 2 K.
 
 ## Files
@@ -149,5 +149,5 @@ The material of strips, stripes, rails, spoilers and text can carry its tint: `'
 ## Debugging
 
 `npm run -s shot -- model dev/samples/vehicle.ts` draws the catalogue; its named exports (`bodies`, `cars`, `bikes`, `lorries`, `machines`, `parts`) draw one group.
-Panel gaps (`gapEdge`, `rolledEdge`, `seam`) are a darker shade of the paint, flat and 3 mm deep: a black or deep gap is thinner than a pixel from ten metres on and breaks up into dots.
+Panel gaps (`gapEdge`, `rolledEdge`, `seam`) are a darker shade of the paint, 3 mm deep, lit like the panel and marked by baked shade; the game (`vehicles/view/car-materials.ts`) darkens them close up and fades them out before they get thinner than a pixel, where they would break up into dots.
 A dark hole in a panel: an outline crosses itself or two openings touch. A lamp on the wrong side of the corner: `a` runs around the corner, not along x. A part that shimmers: it lies less than 2 mm off the skin.

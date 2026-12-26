@@ -13,7 +13,7 @@ flowchart LR
 ```
 
 - Every service is optional; what is missing makes no sound.
-- A vehicle gets voices within 220 m (aircraft, ships and trains 2.5 km). The player's own vehicle is played without position.
+- A vehicle gets voices within 140 m (aircraft, ships and trains 2.5 km). The player's own vehicle is played without position.
 - **Which gearbox** (`gearboxOf`, first rule that fits): electric or one gear: none · class race or rally: sequential · truck or bus engine: compressed air ·
   classic: by hand · super car, 7 gears or more, or a luxury tag: automatic · everything else: by hand.
 - A shift starts when `vehicle.gear` changes; the drivetrain lets go for 0.12 to 0.28 s, the voice drops its load, swings when the clutch bites and gets a
@@ -24,3 +24,5 @@ flowchart LR
 - Thunder comes with `env:thunder`; the environment has already waited for the sound to travel.
 - Waves (`water.quay`) sound when water lies within 42 m of the ears, from the side where the water is.
 - Animals and people are not placed here: their own modules do that.
+- At most 12 vehicles sound at once: the own one and the 11 nearest (measured as a share of their reach). One neighbour honks at a time, within 25 m.
+- `vehicle.alarm` chirps; it is no longer the horn.

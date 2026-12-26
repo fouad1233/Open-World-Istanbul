@@ -12,6 +12,8 @@ import { Stand, type Rest, type StandDeps } from './scene/stand.ts';
 const SOLID = 130;
 const SOLID_HOLD = 60;
 const PLAN_SECONDS = 0.2;
+/** New vertices of the skyline per picture; a millisecond or two. */
+const SKYLINE_WRITE = 12_000;
 /** While nobody changes places with a model the skyline is only checked this often. */
 const SKYLINE_SECONDS = 1;
 const BATCH = 6;
@@ -163,7 +165,8 @@ export class LandmarkSystem {
       if (!l.far && !l.broken.has(2)) await this.#silhouettes([l], priority);
       const { model, live } = await jobs.run('landmarks/build', { file, id, lod }, { priority, signal });
       const rest: Rest = { colliders: model.colliders, anchors: model.anchors, bounds: model.bounds, live: live && lod === 0, moving: model.nodes.length > 1 };
-      const stand = await jobs.main(() => new Stand(this.#deps, l.site, lod, this.#ground(l), rest, model), { priority, signal });
+      const prepared = await this.#deps.models.prepare?.(Stand.key(l.site, lod), model, { moving: rest.moving, priority });
+      const stand = await jobs.main(() => new Stand(this.#deps, l.site, lod, this.#ground(l), rest, model), { priority, signal }).finally(prepared);
       if (l.stand && this.#isSolid(l)) await stand.solid(true);
       if (signal.aborted) stand.dispose();
       else this.#swap(l, stand);
@@ -298,7 +301,16 @@ export class LandmarkSystem {
     const reach = Math.min(HORIZON, this.#deps.render.quality.farRadius);
     const list = this.#all.filter((l) => l.far && !l.stand && l.distance < reach);
     const choice = chooseSkyline(list.map((l) => ({ size: this.#size(l), isFull: this.#drawn.has(l.far!.full), ...l.far!.triangles })), SKYLINE_BUDGET[this.level]);
-    const shapes = list.flatMap((l, i) => (choice[i] ? [l.far![choice[i]]] : []));
+    const wanted = list.flatMap((l, i) => (choice[i] ? [{ shape: l.far![choice[i]], size: this.#size(l) }] : []));
+    // Writing a silhouette costs time: the largest of the new ones now, the others in the next pictures.
+    let room = SKYLINE_WRITE;
+    const late = new Set<SkylineShape>();
+    for (const { shape } of wanted.filter((w) => !this.#drawn.has(w.shape)).sort((a, b) => b.size - a.size)) {
+      if (room <= 0) late.add(shape);
+      for (const m of Object.values(shape.meshes)) room -= m.materials.length;
+    }
+    if (late.size) this.#skylineAge = SKYLINE_SECONDS;
+    const shapes = wanted.flatMap(({ shape }) => (late.has(shape) ? [] : [shape]));
     // Most plans change nothing.
     if (shapes.length === this.#drawn.size && shapes.every((s) => this.#drawn.has(s))) return;
     this.#drawn = new Set(shapes);

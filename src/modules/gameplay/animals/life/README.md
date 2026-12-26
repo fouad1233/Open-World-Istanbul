@@ -13,7 +13,7 @@ flowchart TD
 | `surroundings.ts`, `senses.ts` | what animals can perceive, and how it is read from the game |
 | `moving.ts` | walking with gaits, leaping, flying with banking, finding an escape |
 | `population.ts`, `settlers.ts` | who lives where; appearing out of sight, leaving when far |
-| `roster.ts` | the `animals` service, flocks and pods |
+| `roster.ts` | the `animals` service, flocks and pods; beyond 35 m an animal lives every second picture, beyond 90 m every fourth |
 | `petting.ts`, `food.ts`, `outrage.ts` | the player: stroke, feed, harm |
 | `picture.ts` | frustum, level of detail, instances |
 

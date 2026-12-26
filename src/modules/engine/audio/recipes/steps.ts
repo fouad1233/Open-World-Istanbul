@@ -8,7 +8,9 @@ const roll = (s: Sketch, draw: (at: number, strength: number) => void): void => 
   draw(0.004, 1);
   draw(0.004 + s.rng.range(0.055, 0.085), s.rng.range(0.45, 0.7));
 };
-const step = (level: number, seconds: number, draw: Recipe['draw']): Recipe => ({ level, seconds, variants: TAKES, draw });
+/** Steps are heard all day long: this many dB below what the numbers in the table say. */
+const QUIETER = 7;
+const step = (level: number, seconds: number, draw: Recipe['draw']): Recipe => ({ level: level - QUIETER, seconds, variants: TAKES, draw });
 
 /** Many tiny stones or crystals breaking under the sole. */
 function crunch(s: Sketch, at: number, len: number, count: number, hz: [number, number], gain: number): void {

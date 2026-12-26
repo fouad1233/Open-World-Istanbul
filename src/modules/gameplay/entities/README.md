@@ -19,7 +19,7 @@ flowchart LR
 
 | File | Purpose |
 | --- | --- |
-| `entity-registry.ts` | the service: ids, grid, queries |
+| `entity-registry.ts` | the service: ids, grid, queries; sorted again every third step, the search looks 4 m further |
 | `entity-registry.test.ts` | compared with brute force while 900 things move; speed |
 
 Debugging: F3 → *Entities* shows how many of each kind exist; `owi.services.get('entities').near(...)` in the console.

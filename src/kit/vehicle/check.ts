@@ -39,7 +39,8 @@ export function checkVehicle(def: VehicleDef, opts: { triangles?: readonly [numb
     if (m.bounds.min[1]! < -0.02) problems.push(`LOD ${lod} reaches ${(-m.bounds.min[1]!).toFixed(2)} m into the ground`);
   });
   for (const warning of near.warnings ?? []) problems.push(warning);
-  const report = checkModel(near, { kind: 'vehicle', triangles: Infinity, loose: Infinity });
+  // The edges of panel gaps are lit like the panel on purpose, and the lining of a lid is smooth around its folds: together up to 0.6 %.
+  const report = checkModel(near, { kind: 'vehicle', triangles: Infinity, loose: Infinity, against: 0.007 });
   problems.push(...report.problems);
 
   const frames = nodeFrames(near.nodes);

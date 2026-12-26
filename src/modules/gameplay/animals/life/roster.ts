@@ -18,6 +18,7 @@ const GONE = 7;
 export class Roster implements AnimalService {
   readonly #all = new Set<Creature>();
   readonly #entities: EntityService | undefined;
+  #turn = 0;
   readonly #world: Surroundings;
   readonly #harmed: (c: Creature, info: DamageInfo) => void;
   readonly #flocks = new Map<Creature, Flock>();
@@ -172,14 +173,19 @@ export class Roster implements AnimalService {
     this.#harmed(c, info);
   }
 
-  update(dt: number): void {
+  update(frame: number): void {
     const w = this.#world;
-    for (const f of this.#groups) f.update(dt, w);
-    for (const p of this.#podList) steerPod(p, dt, w);
+    this.#turn++;
+    for (const f of this.#groups) f.update(frame, w);
+    for (const p of this.#podList) steerPod(p, frame, w);
     const player = w.player?.position;
     for (let i = 0; i < this.list.length; i++) {
       const c = this.list[i]!;
       if (player) c.distance = Math.hypot(c.position.x - player.x, c.position.z - player.z);
+      // Beyond 35 m every second picture is enough, beyond 90 m every fourth; long pictures are not put off any further.
+      const rest = frame > 0.03 || c.distance < 35 ? 0 : c.distance < 90 ? 1 : 3, dt = (c.owed += frame);
+      if ((this.#turn + i) & rest) continue;
+      c.owed = 0;
       switch (c.species) {
         case 'cat': catBrain(c, dt, w); break;
         case 'dog': dogBrain(c, dt, w); break;
@@ -195,8 +201,8 @@ export class Roster implements AnimalService {
       c.advance(dt);
     }
     for (const [c, left] of this.#dying) {
-      if (left - dt <= 0) this.despawn(c);
-      else this.#dying.set(c, left - dt);
+      if (left - frame <= 0) this.despawn(c);
+      else this.#dying.set(c, left - frame);
     }
   }
 

@@ -9,6 +9,11 @@ declare module '../render.ts' {
     setLights?(on: boolean): void;
   }
   interface ModelService {
+    /**
+     * Makes everything `instantiate(key, ...)` needs, or `instanced(key, ...)` with `moving: false`, in small pieces, one per turn of the main queue:
+     * every text on a sign and every big mesh takes several milliseconds. The answer gives it back; call it once the instance is there.
+     */
+    prepare?(key: string, data: ModelData, opts?: { moving?: boolean; /** In the main queue. */ priority?: number }): Promise<Unsubscribe>;
     /** With one paint colour per copy: a street full of parked cars of one type in one set of draw calls. */
     instanced(key: string, data: ModelData | (() => ModelData), matrices: Float32Array, opts?: { colors?: readonly string[] }): { root: Group; dispose: Unsubscribe };
   }

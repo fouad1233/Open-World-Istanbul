@@ -11,8 +11,10 @@ import { ExposureMeter } from './exposure-meter.ts';
 import { Governor } from './governor.ts';
 import { createRenderer, type GpuInfo } from './gpu.ts';
 import { updateMatrices } from './matrices.ts';
+import { Occluders } from './occluders.ts';
 import { PostChain, type Effects } from './post-chain.ts';
 import { canvasRatio, guessLevel, LEVELS, pixelRatio, presetFor } from './quality.ts';
+import { Rehearsal, type Audience } from './rehearsal.ts';
 import { ShaderGate } from './shader-gate.ts';
 
 const MEMORY_KEY = 'owi.render.cool';
@@ -27,6 +29,8 @@ const CITY = 180;
 const SLOW = 200, PEEK = 2000;
 /** Pictures in a row without a missing shader, and the longest wait for them in seconds. */
 const CALM = 3, PATIENCE = 20;
+/** From this share of the canvas on the scene is drawn in full size. */
+const WHOLE = 0.96;
 const FITTING: LocalText = { tr: 'Görüntü bilgisayarına göre ayarlanıyor', en: 'Fitting the picture to your computer' };
 
 /** The render service: renderer, scene, camera, quality and the picture of every frame. */
@@ -49,6 +53,7 @@ export class RenderSystem implements RenderService {
   readonly #host: HTMLElement;
   readonly #observer: ResizeObserver;
   readonly #gate: ShaderGate;
+  readonly #occluders: Occluders | undefined;
   #governor: Governor;
   /** Only on the first start with this graphics card. */
   #calibration: Calibration | undefined;
@@ -75,6 +80,7 @@ export class RenderSystem implements RenderService {
   #drawn = 0;
   #took = 0;
   readonly #seen = { p: new Vector3(), q: new Quaternion(), fov: 0 };
+  readonly #rehearsal: Rehearsal;
   readonly #handheld: boolean;
   #night: () => number = () => 0;
 
@@ -93,12 +99,15 @@ export class RenderSystem implements RenderService {
     this.#governor = new Governor(known ?? guess.level, guess.max);
     if (!known && !gpu.software && this.#auto() && !this.#still) this.#calibration = new Calibration(guess.level, guess.max);
     this.#quality = presetFor(this.#level(), ctx.settings.all(), this.#handheld);
-    // Before the first material: a weak machine and every phone load 3 MB of surfaces instead of 10 and keep a quarter of them in memory.
-    if (this.#quality.level === 'low' || PHONE.test(navigator.userAgent)) setSurfaceResolution(256);
+    // Before the first material: a weak machine and every phone load 5 MB of surfaces instead of 13 and keep a quarter of them in memory.
+    setSurfaceResolution(this.#quality.level === 'low' || this.#handheld ? 512 : 1024, renderer);
     keepBooks(renderer);
+    if (!/apple/i.test(gpu.name)) this.#occluders = new Occluders(this.scene);
     readBetweenFrames(renderer);
     this.#gate = new ShaderGate(renderer);
     this.#gate.covered = () => !!ctx.services.tryGet('loading')?.visible;
+    this.#rehearsal = new Rehearsal(this.scene);
+    this.#gate.rehearsed = this.#rehearsal.parts;
 
     // Without a reversed depth buffer 0.1 m would make far walls flicker.
     this.camera = new PerspectiveCamera(ctx.settings.get('fov'), 1, renderer.reversedDepthBuffer ? 0.1 : 0.3, 60000);
@@ -180,13 +189,17 @@ export class RenderSystem implements RenderService {
 
     renderer.updateFrame(dt);
     updateMatrices(this.scene);
+    this.#occluders?.update(renderer.info.memory.geometries);
     const timed = !this.#still && (this.#frame++ % TIMER_EVERY === 0 || !!this.#calibration);
     if (timed) this.#clock.begin();
     // A test picture wants everything at once, and a software renderer pays dearly for every unfinished picture in between.
-    if (!this.#still) this.#gate.open();
+    const { paused } = this.#ctx.time, audience: Audience = this.#gate.covered() ? 'covered' : paused ? 'paused' : 'playing';
+    if (!this.#still) this.#gate.open(paused);
+    this.#rehearsal.open(audience, !this.#still);
     try {
       this.#chain!.render();
     } finally {
+      this.#rehearsal.close(this.#gate.built);
       this.#gate.close();
     }
     this.#calm = this.#gate.compiling ? 0 : this.#calm + 1;
@@ -204,36 +217,13 @@ export class RenderSystem implements RenderService {
     seen.p.copy(p);
     seen.q.copy(q);
     seen.fov = fov;
-    if (!time.paused || !same || this.#still || this.#resized || this.#chainStale || this.#gate.pending || services.tryGet('photos')?.active || services.tryGet('loading')?.visible) return false;
+    if (!time.paused || !same || this.#still || this.#resized || this.#chainStale || this.#gate.pending || this.#rehearsal.left || services.tryGet('photos')?.active || services.tryGet('loading')?.visible) return false;
     // Now and then all the same: tiles and shaders may have arrived.
     return now - this.#drawn < STANDS;
   }
 
-  async precompile(object: Object3D): Promise<void> {
-    if (this.#lost) return;
-    if (this.#chainStale) this.#rebuild();
-    const { renderer } = this, pass = this.#chain!.scenePass;
-    // Compiling looks only at what is visible from the camera; for this moment everything is.
-    const hidden: Object3D[] = [], culled: Object3D[] = [];
-    object.traverse((o) => {
-      if (!o.visible) hidden.push(o);
-      if (o.frustumCulled) culled.push(o);
-    });
-    for (const o of hidden) o.visible = true;
-    for (const o of culled) o.frustumCulled = false;
-    const target = renderer.getRenderTarget(), mrt = renderer.getMRT();
-    renderer.setRenderTarget(pass.renderTarget);
-    renderer.setMRT(pass.getMRT());
-    let done: Promise<void>;
-    try {
-      done = renderer.compileAsync(object, this.camera, this.scene);
-    } finally {
-      renderer.setRenderTarget(target);
-      renderer.setMRT(mrt);
-      for (const o of hidden) o.visible = false;
-      for (const o of culled) o.frustumCulled = true;
-    }
-    await done;
+  precompile(object: Object3D): Promise<void> {
+    return this.#lost ? Promise.resolve() : this.#rehearsal.ask(object);
   }
 
   /** The picture as the player sees it, without the interface. */
@@ -247,6 +237,7 @@ export class RenderSystem implements RenderService {
     this.#observer.disconnect();
     this.#chain?.dispose();
     this.meter.dispose();
+    this.#occluders?.dispose();
     this.canvas.remove();
     this.renderer.dispose();
   }
@@ -324,25 +315,28 @@ export class RenderSystem implements RenderService {
 
   #rebuild(): void {
     this.#chainStale = false;
+    this.#rehearsal.again();
     this.#chain?.dispose();
     const { ambientOcclusion, bloom, antialias } = this.#quality;
-    this.#chain = new PostChain(this.renderer, this.scene, this.camera, { ambientOcclusion, bloom, antialias, enlarge: this.#enlarges, ...this.#effects });
+    this.#chain = new PostChain(this.renderer, this.scene, this.camera, { ambientOcclusion, bloom, antialias, ...this.#effects });
     this.#chain.scale = this.#sceneScale;
     this.meter.source = this.#chain.scenePass.renderTarget.texture;
   }
 
-  /** Temporal antialiasing has its own way to full size, and without a graphics card the enlarging costs more than the scene. `?fsr` shows it anyway. */
+  /** Without a graphics card the enlarging costs more than the scene. `?fsr` shows it anyway. */
   get #enlarges(): boolean {
     const antialias = this.#effects.antialias ?? this.#quality.antialias;
-    return (antialias === 'fxaa' || antialias === 'smaa') && (!this.gpu.software || this.#ctx.params.has('fsr'));
+    return antialias !== 'none' && (!this.gpu.software || this.#ctx.params.has('fsr'));
   }
 
   #resize(): void {
     this.#resized = false;
     const width = Math.max(1, this.#host.clientWidth), height = Math.max(1, this.#host.clientHeight);
     const scale = this.#ctx.settings.get('renderScale') * (this.#auto() && !this.#still ? this.#governor.scale : 1);
-    const { level } = this.#quality, scene = pixelRatio(level, width, height, devicePixelRatio, scale, this.#handheld);
-    const canvas = this.#enlarges ? Math.max(scene, canvasRatio(level, width, height, devicePixelRatio, this.#handheld)) : scene;
+    const { level } = this.#quality, wanted = pixelRatio(level, width, height, devicePixelRatio, scale, this.#handheld);
+    const canvas = this.#enlarges ? Math.max(wanted, canvasRatio(level, width, height, devicePixelRatio, this.#handheld)) : wanted;
+    // Nearly the same size: the few pixels more cost less than a pass that enlarges them.
+    const scene = wanted > canvas * WHOLE ? canvas : wanted;
     // Another scale of the scene leaves the canvas alone: resizing it would make the picture blink.
     if (canvas !== this.renderer.getPixelRatio() || width !== this.size.width || height !== this.size.height) {
       this.renderer.setPixelRatio(canvas);
@@ -367,22 +361,22 @@ export class RenderSystem implements RenderService {
         this.#chainStale = true;
       },
     });
-    const AA = ['none', 'fxaa', 'smaa', 'traa'] as const;
+    const AA = ['none', 'fxaa'] as const;
     this.#off.push(
       debug.value('Render', 'backend', () => `${this.backend} ${this.gpu.name}`),
       debug.value('Render', 'quality', () => `${this.#quality.level}${this.#auto() ? ' (auto)' : ''}, ${renderer.domElement.width}×${renderer.domElement.height} from ${Math.round(this.#sceneScale * 100)} %`),
       debug.value('Render', 'draw calls', () => stats.drawCalls),
       debug.value('Render', 'triangles', () => `${(stats.triangles / 1e6).toFixed(2)} M`),
       debug.value('Render', 'CPU / GPU ms', () => `${stats.frameMs.toFixed(1)} / ${stats.gpuMs ? stats.gpuMs.toFixed(1) : '?'}`),
-      debug.value('Render', 'shaders being built', () => this.compiling),
+      debug.value('Render', 'shaders being built / rehearsed', () => `${this.compiling} / ${this.#rehearsal.left}`),
       debug.value('Render', 'GPU memory', () => `${Math.round(renderer.info.memory.total / 2 ** 20)} MB, ${renderer.info.memory.geometries} geometries, ${renderer.info.memory.textures} textures`),
       debug.value('Render', 'exposure', () => `${renderer.toneMappingExposure.toFixed(2)} (scene ${meter.measured.toFixed(3)})`),
       debug.action('Render', 'next quality', () => settings.set('quality', LEVELS[(LEVELS.indexOf(this.#quality.level) + 1) % LEVELS.length]!)),
       debug.action('Render', 'auto quality', () => settings.set('quality', 'auto')),
       debug.toggle('Render', 'ambient occlusion', flag('ambientOcclusion')),
       debug.toggle('Render', 'bloom', flag('bloom')),
-      debug.slider('Render', 'antialias (none, FXAA, SMAA, TRAA)', {
-        min: 0, max: 3, step: 1, get: () => AA.indexOf(this.#effects.antialias ?? this.#quality.antialias),
+      debug.slider('Render', 'antialias (none, edges)', {
+        min: 0, max: 1, step: 1, get: () => AA.indexOf((this.#effects.antialias ?? this.#quality.antialias) as (typeof AA)[number]),
         set: (v) => {
           this.#effects.antialias = AA[v]!;
           this.#chainStale = true;

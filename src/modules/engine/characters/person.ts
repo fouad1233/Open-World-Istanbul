@@ -53,6 +53,8 @@ export class Person implements CharacterHandle {
   readonly crowd: CrowdBody;
   /** Metres from the camera; set by the picture. */
   distance = Infinity;
+  /** Seconds the movement is behind. */
+  owed = 0;
   /** Size of this person / size of the shape. */
   scale = 1;
   /** Metres the figure is moved up so that short and tall people touch the seat. */

@@ -20,6 +20,7 @@ export class Crowd implements NpcService, Voice {
   readonly hash = new CrowdHash();
   readonly #ctx: GameContext;
   readonly #cast: Cast;
+  #turn = 0;
   readonly #gone: Person[] = [];
   /** Alarms that spread: sound takes a moment, courage too. */
   readonly #alarms: Array<{ p: Person; at: Vec3; strength: number; about: 'weapon' | 'assault' | 'panic'; in: number }> = [];
@@ -164,6 +165,7 @@ export class Crowd implements NpcService, Voice {
 
   update(dt: number, eye: Readonly<Point3>): void {
     const s = this.street, list = this.list;
+    this.#turn++;
     this.hash.build(list);
     for (let i = this.#alarms.length - 1; i >= 0; i--) {
       const a = this.#alarms[i]!;
@@ -190,11 +192,15 @@ export class Crowd implements NpcService, Voice {
         else if (p.task.think(p, s, gap) && this.all.has(p)) carryOn(p, s);
       }
       if ((p.steerIn -= dt) <= 0) {
-        p.steerIn = p.distance < 22 ? 0 : p.distance < 60 ? 0.07 : 0.2;
+        p.steerIn = p.distance < 8 ? 0 : p.distance < 22 ? 0.03 : p.distance < 60 ? 0.07 : 0.2;
         steer(p, s, Math.min(0.3, p.sinceSteer));
         p.sinceSteer = 0;
       }
-      advance(p, s, dt);
+      // Beyond 45 m every second picture is enough, beyond 90 m every fourth; long pictures are not put off any further.
+      p.owed += dt;
+      if ((this.#turn + i) & (dt > 0.03 || p.distance < 45 ? 0 : p.distance < 90 ? 1 : 3)) continue;
+      advance(p, s, p.owed);
+      p.owed = 0;
     }
     for (const p of this.#gone) this.despawn(p);
     this.#gone.length = 0;

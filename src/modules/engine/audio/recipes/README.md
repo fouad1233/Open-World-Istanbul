@@ -14,7 +14,7 @@ flowchart LR
 | `body.ts` | cloth, jump, landing, fall, punch, splash, swimming, parachute |
 | `nature.ts` | rain, wind, thunder, waves at a quay, fountain, under water, gulls, pigeons, sparrows, crows, cats, dogs, crickets, cicadas |
 | `people.ts` | speech without words (Turkish vowels), crowd, market, tea house, building site |
-| `vehicle.ts` | crashes, glass, doors, starter, gears, brakes, bells, chimes |
+| `vehicle.ts` | crashes, glass, doors, gears, beeps, bells, chimes; entries without `draw` are recordings |
 | `signals.ts` | sirens and the melody horn: tones whose pitch curve closes with the loop |
 | `weapons.ts` | shots, reloading, explosion, bullets passing and hitting |
 | `home.ts` | frying, boiling, tap, oven bell, rubbish bag, tea glass, television, eating |

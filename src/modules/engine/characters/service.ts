@@ -4,6 +4,7 @@ import { hash32, SeededRng } from '@core';
 import { citizen } from '@kit/person/index.ts';
 import type { ClipId } from '@kit/person/motion/index.ts';
 import { layout } from './format.ts';
+import { HeroFigure } from './hero-figure.ts';
 import { Motions } from './motions.ts';
 import { Person, type Company } from './person.ts';
 import { Picture } from './picture.ts';
@@ -15,6 +16,8 @@ import { Things } from './things.ts';
 const LIVE: Readonly<Record<QualityLevel, number>> = { low: 8, medium: 12, high: 16, ultra: 24 };
 /** Layers of the tables: room for the bodies of 200 and of 400 different people. A graphics card need not have more than 256 layers. */
 const SMALL: Sizes = { vertices: 56, pieces: 72, rows: 176 }, LARGE: Sizes = { vertices: 96, pieces: 128, rows: 256 };
+/** Phones and tablets: a small screen shows half of the texels. */
+const HAND = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 /** Nobody further away needs a gaze and soft changes. */
 const LIVE_REACH = 14;
 /** Movements the player needs at once; baked while the game loads. */
@@ -47,7 +50,7 @@ export class Characters implements CharacterService {
     this.shapes = new Shapes(this.tables, jobs, logger);
     this.motions = new Motions(this.tables, jobs, logger);
     this.#things = new Things(this.tables, jobs, logger);
-    this.picture = new Picture(this.tables, 12000);
+    this.picture = new Picture(this.tables, 12000, new HeroFigure(this.tables, jobs, logger, level === 'low' || level === 'medium' || HAND ? 512 : 1024));
     render.scene.add(this.picture.root);
     const world = services.tryGet('world');
     this.#company = {
@@ -100,6 +103,8 @@ export class Characters implements CharacterService {
     }
   }
 
+  #turn = 0;
+
   /** `dt` = 0 while the game is paused; `real` goes on, so that new clothes show up in the wardrobe. */
   update(dt: number, real: number): void {
     const t = performance.now();
@@ -109,7 +114,15 @@ export class Characters implements CharacterService {
       this.#choose();
       this.#warm();
     }
-    for (const p of this.people) p.tick(dt);
+    this.#turn++;
+    let i = 0;
+    for (const p of this.people) {
+      // Beyond 30 m legs move 30 times a second, beyond 80 m 15 times; long pictures are not put off any further.
+      p.owed += dt;
+      if (!p.live && (this.#turn + i++) & (dt > 0.03 || p.distance < 30 ? 0 : p.distance < 80 ? 1 : 3)) continue;
+      p.tick(p.owed);
+      p.owed = 0;
+    }
     const { camera, quality } = this.#render;
     this.picture.draw(this.people, camera, real, quality.shadowDistance);
     for (const p of this.people) if (p.live || p.models[0] || p.models[1]) p.carry(p.visible && p.distance < 8);

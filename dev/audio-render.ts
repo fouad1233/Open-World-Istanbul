@@ -3,7 +3,7 @@ import type { SoundId } from '@contracts/ext/audio.ts';
 import { soundInfo } from '@modules/engine/audio/catalogue.ts';
 import { Clips } from '@modules/engine/audio/dsp/clips.ts';
 import { clipVoice } from '@modules/engine/audio/live/clip-voice.ts';
-import { live } from '@modules/engine/audio/live/index.ts';
+import { live, prepare } from '@modules/engine/audio/live/index.ts';
 
 export interface RenderOptions {
   /** Default: the length of the sound, 3 s for endless ones. */
@@ -19,6 +19,7 @@ export async function renderSound(id: string, o: RenderOptions = {}): Promise<Au
   const info = soundInfo(id), rate = o.sampleRate ?? 48000;
   const ctx = new OfflineAudioContext(2, Math.round((o.seconds ?? (info.seconds || 3)) * rate), rate);
   const make = live[id as SoundId];
+  await prepare(ctx, id);
   const voice = make ? make(ctx, ctx.destination) : clipVoice(ctx, ctx.destination, await new Clips(ctx).load(id, o.variant ?? 0), info.loop, 1);
   for (const [name, value] of Object.entries(o.params ?? {})) voice.setParam?.(name, value);
   const moments = new Map<number, Array<readonly [number, string, number]>>();

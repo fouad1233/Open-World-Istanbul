@@ -25,6 +25,17 @@ it('leaves a boat asleep whose hull reaches into the quay', () => {
   expect([inside.mode, free.mode, across.mode]).toEqual(['parked', 'dynamic', 'parked']);
 });
 
+it('sends a boat back to sleep that is pushed by a quay which came later, but not one that ran into it', () => {
+  const berths = new Berths(), still = boat(0, 0, 0), fast = boat(60, 0, 0);
+  berths.update(1, [still, fast], { x: 0, y: 0, z: 0 });
+  expect([still.mode, fast.mode]).toEqual(['dynamic', 'dynamic']);
+  Object.assign(fast.velocity, { x: 6 });
+  berths.pushed(still);
+  berths.pushed(fast);
+  berths.update(1, [still, fast], { x: 0, y: 0, z: 0 });
+  expect([still.mode, fast.mode]).toEqual(['parked', 'dynamic']);
+});
+
 it('leaves a boat asleep that lies in the ship of a ferry line', () => {
   const line = boat(0, 0, 0, 40, 10, 'kinematic'), inside = boat(2, 0, 0.05), beside = boat(14, 0, 0);
   new Berths().update(1, [line, inside, beside], { x: 0, y: 0, z: 30 });

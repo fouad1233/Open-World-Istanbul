@@ -1,5 +1,5 @@
 import { Color, DoubleSide, MeshPhysicalNodeMaterial, MeshStandardNodeMaterial, type Node, type NodeMaterial, type Object3D } from 'three/webgpu';
-import { cos, float, fwidth, mix, normalMap, normalView, positionViewDirection, sin, smoothstep, step, uniform, uv, vec2, vec3 } from 'three/tsl';
+import { cos, dFdx, dFdy, float, fwidth, mix, normalMap, normalView, positionViewDirection, sin, smoothstep, step, uniform, uv, vec2, vec3 } from 'three/tsl';
 import type { RenderClass } from '@contracts';
 import { material } from '../materials/table.ts';
 import { foliageMaterial } from './foliage.ts';
@@ -26,25 +26,22 @@ export function classMaterial(cls: RenderClass): NodeMaterial {
 const TURN = 1.13, SECOND_SCALE = 0.79;
 
 /**
- * Layers without joints mix in a turned copy of themselves, patch by patch, so no feature returns at a regular step.
- * For the others both samples are the same texels, which the texture cache answers.
+ * Layers without joints show a turned copy of themselves in patches, so no feature returns at a regular step. The two are not mixed:
+ * a ragged border hides better than a blur, and one read of each array is enough.
  */
 function sampleWithoutRepeats(s: VertexSurface): SurfaceSample {
   const [c, k] = [Math.cos(TURN), Math.sin(TURN)];
   const p = s.repeat;
   const turned = vec2(p.x.mul(c).sub(p.y.mul(k)), p.x.mul(k).add(p.y.mul(c))).mul(SECOND_SCALE).add(0.37);
-  const amount = smoothstep(0.42, 0.58, blotches(2.7, 1)).mul(s.loose);
-  const a = sampleSurface(s.layer, p), b = sampleSurface(s.layer, mix(p, turned, s.loose) as Node<'vec2'>);
+  // A few centimetres of white noise tear the border open.
+  const torn = blotches(2.7, 1).add(hash2(p.mul(90).floor() as Node<'vec2'>).sub(0.5).mul(0.16));
+  const other = step(0.5, torn).mul(s.loose);
+  const at = (v: Node<'vec2'>, w: Node<'vec2'>): Node<'vec2'> => mix(v, w, other) as Node<'vec2'>;
+  const t = sampleSurface(s.layer, at(p, turned as Node<'vec2'>), [at(dFdx(p), dFdx(turned)), at(dFdy(p), dFdy(turned))]);
   // The normal of the turned copy points in turned directions.
-  const n = b.normal;
+  const n = t.normal;
   const back = vec3(n.x.mul(c).add(n.y.mul(k)), n.y.mul(c).sub(n.x.mul(k)), n.z);
-  return {
-    color: mix(a.color, b.color, amount) as Node<'vec3'>,
-    roughness: mix(a.roughness, b.roughness, amount) as Node<'float'>,
-    normal: mix(a.normal, mix(n, back, s.loose), amount) as Node<'vec3'>,
-    ao: mix(a.ao, b.ao, amount) as Node<'float'>,
-    height: mix(a.height, b.height, amount) as Node<'float'>,
-  };
+  return { ...t, normal: mix(n, back, other) as Node<'vec3'> };
 }
 
 function solid(): NodeMaterial {
