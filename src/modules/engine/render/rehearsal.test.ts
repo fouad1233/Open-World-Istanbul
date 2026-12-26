@@ -57,6 +57,6 @@ describe('rehearsal', () => {
       r.close(true);
     }
     expect(most).toBe(1);
-    expect(frames).toBeGreaterThan(40);
+    expect(frames).toBeGreaterThan(25);
   });
 });

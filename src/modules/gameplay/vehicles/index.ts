@@ -2,6 +2,7 @@ import type { GameModule, VehicleManifest } from '@contracts';
 import { bring } from './bring.ts';
 import { Catalogue, type CodeLoader } from './catalogue.ts';
 import { VehicleSystem } from './system.ts';
+import { rehearse } from './view/samples.ts';
 import { Stage } from './view/stage.ts';
 
 const manifests = import.meta.glob<VehicleManifest>('/src/content/vehicles/*/vehicle.json', { eager: true, import: 'default' });
@@ -39,6 +40,12 @@ export default {
     for (const v of system.catalogue.values()) {
       if (v.kind !== 'rail') debug.action('Vehicles', `bring: ${v.id}`, () => void bring(ctx, system, v).then((ok) => ok || log.warn(`no place for ${v.id} near the player`)));
     }
+  },
+
+  start(ctx) {
+    const render = ctx.services.tryGet('render'), models = ctx.services.tryGet('models');
+    // Not awaited, and not for test pictures: they build what they show.
+    if (render && models && !ctx.params.has('shot')) void rehearse(render, models, system).catch((error: unknown) => ctx.log('vehicles').warn('no rehearsal', error));
   },
 
   fixedUpdate: (dt) => system.fixedUpdate(dt),

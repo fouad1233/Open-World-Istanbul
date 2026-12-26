@@ -8,7 +8,7 @@ interface Waiting { mesh: Mesh; done: (() => void) | undefined }
 /** Things at once behind a cover, behind a menu and while somebody plays. */
 const TOGETHER = { covered: 30, paused: 12, playing: 1 } as const;
 /** Pictures between two things while somebody plays, after new shaders and after none, and between two looks through the scene. */
-const REST = 12, SHORT_REST = 2, LOOK = { covered: 15, paused: 20, playing: 120 } as const;
+const REST = 6, SHORT_REST = 2, LOOK = { covered: 15, paused: 20, playing: 120 } as const;
 /** Pictures after which a thing leaves the stage in any case: its shadow may be switched off, or no map is due. */
 const LONGEST = 40;
 
@@ -65,7 +65,7 @@ export class Rehearsal {
   ask(object: Object3D): Promise<void> {
     const found: Mesh[] = [];
     object.traverse((o) => {
-      if (this.#isNew(o)) found.push(o);
+      if (this.#isKind(o)) found.push(o);
     });
     return Promise.all(found.map((mesh) => new Promise<void>((done) => this.#waiting.unshift({ mesh, done })))).then(() => {});
   }
@@ -115,6 +115,11 @@ export class Rehearsal {
   #isNew(o: Object3D): o is Mesh {
     if (this.#seen.has(o)) return false;
     this.#seen.add(o);
+    return this.#isKind(o);
+  }
+
+  /** A mesh of a kind that has not been on the stage yet. */
+  #isKind(o: Object3D): o is Mesh {
     const mesh = o as Mesh, material = mesh.material as Material | Material[] | undefined;
     if (!mesh.isMesh || !mesh.geometry || !material) return false;
     const key = signature(mesh);
