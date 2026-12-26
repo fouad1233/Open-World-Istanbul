@@ -134,6 +134,8 @@ export class PlantField {
         if (d > TO_LOD1 * (1 - BLEND) - 1) write(mid, px - ax, py, pz - az, code);
       }
     }
+    nearFirst(near, x - ax, z - az, TO_LOD1 * LARGEST);
+    nearFirst(mid, x - ax, z - az, leafEnd);
     show(near);
     show(mid);
     show(leafShadow);
@@ -171,6 +173,21 @@ function write(b: Batch, x: number, y: number, z: number, code: number): void {
   d[o + 1] = y;
   d[o + 2] = z;
   d[o + 3] = code;
+}
+
+const STEPS = 24, starts = new Uint32Array(STEPS + 1), spare = new Float32Array(2600 * 4), step = new Uint8Array(2600);
+
+/** Plants near the camera first, in rings: what they hide costs the graphics card nothing. */
+function nearFirst(b: Batch, x: number, z: number, end: number): void {
+  const d = b.data, n = b.n;
+  starts.fill(0);
+  for (let i = 0; i < n; i++) starts[(step[i] = Math.min(STEPS - 1, (Math.hypot(d[i * 4]! - x, d[i * 4 + 2]! - z) / end) * STEPS)) + 1]!++;
+  for (let i = 0; i < STEPS; i++) starts[i + 1]! += starts[i]!;
+  spare.set(d.subarray(0, n * 4));
+  for (let i = 0; i < n; i++) {
+    const to = starts[step[i]!]!++ * 4;
+    for (let k = 0; k < 4; k++) d[to + k] = spare[i * 4 + k]!;
+  }
 }
 
 function show(b: Batch): void {

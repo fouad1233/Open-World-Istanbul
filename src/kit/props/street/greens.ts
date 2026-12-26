@@ -23,7 +23,7 @@ export function planting(b: ModelBuilderApi, kind: Planting, w: number, d: numbe
   b.mat(kind === 'grass' ? 'grass-blades' : 'leaves', kind === 'grass' ? '#8a9a5a' : undefined);
   const spots = Array.from({ length: n }, () => [b.random(-w / 2 + 0.08, w / 2 - 0.08), b.random(-d / 2 + 0.08, d / 2 - 0.08), b.random(0.8, 1.2)] as const);
   const h = kind === 'grass' ? 0.55 : 0.24;
-  for (const [x, z, s] of spots) b.card(b.detail ? 0.36 : 0.7, h * s, { x, z, ry: x * 9, cross: b.detail ? 2 : 1, soft: 0.7 });
+  for (const [x, z, s] of spots) b.card(b.detail ? 0.36 : 0.7, h * s, { x, z, ry: x * 9, cross: b.detail ? 2 : 1, soft: 0.7, ...(kind === 'grass' ? { uv: [0, 0.5, 0.5, 1] as [number, number, number, number] } : {}) });
   if (kind !== 'flowers' || b.lod === 2) return;
   spots.forEach(([x, z, s], i) => {
     b.mat('plastic', pick(BLOOMS, seed + (i % 3 === 0 ? 1 : 0)));

@@ -15,13 +15,12 @@ export function cypress(b: ModelBuilderApi, o: PlantOptions = {}): void {
   // Bundles of upright shoots: the outline is slightly lumpy, wide below the middle, and ends in one tip.
   const width = (t: number, a: number): number => s.r * Math.min(1, (t + 0.03) * 7) * Math.max(0, 1 - t ** 2.1) ** 0.75 * (0.9 + 0.13 * Math.sin(a * 3 + t * 9 + s.seed) + 0.07 * Math.sin(a * 5 - t * 23));
   const count = lod === 0 ? 1100 : lod === 1 ? 170 : 7, l0 = lod === 0 ? s.h * 0.075 : lod === 1 ? s.h * 0.17 : s.h * 0.52, base = 0.5;
-  b.mat('leaves-cypress');
   for (let i = 0; i < count; i++) {
     const t = lod === 2 ? 0.05 + (i % 3) * 0.24 : ((i + rng.next()) / count) ** 1.08, l = l0 * rng.range(0.7, 1.2) * (1 - t * 0.35), y = base + t * (s.h - base - l * 0.88);
     const a = i * 2.39996 + rng.range(-0.4, 0.4), k = rng.range(0.7, 1), r = width((y + l * 0.45 - base) / (s.h - base), a) * k, d: Vec3 = [Math.cos(a), 0, Math.sin(a)];
     const to = unit([d[0] * 0.2 * (1 - t * t) + rng.range(-0.1, 0.1), 1, d[2] * 0.2 * (1 - t * t) + rng.range(-0.1, 0.1)]);
     spray(b, rng, {
-      at: [d[0] * r * (lod === 2 ? 0.2 : 0.92), y - l * 0.12, d[2] * r * (lod === 2 ? 0.2 : 0.92)], to, face: unit([d[0] + rng.range(-0.5, 0.5), 0.1, d[2] + rng.range(-0.5, 0.5)]), length: l, width: lod === 2 ? s.r * 1.7 : l * rng.range(0.42, 0.6),
+      mat: 'leaves-cypress', bough: lod > 0, at: [d[0] * r * (lod === 2 ? 0.2 : 0.92), y - l * 0.12, d[2] * r * (lod === 2 ? 0.2 : 0.92)], to, face: unit([d[0] + rng.range(-0.5, 0.5), 0.1, d[2] + rng.range(-0.5, 0.5)]), length: l, width: lod === 2 ? s.r * 1.7 : l * rng.range(0.42, 0.6),
       normal: [d[0], 0.28, d[2]], ao: 0.42 + 0.58 * ((k - 0.7) / 0.3) ** 1.2 * (0.75 + 0.25 * t), tint: shade(rng.pick(['#3d5a35', '#35502f', '#476540', '#2f482b']), rng.range(0.88, 1.12)),
     });
   }
@@ -32,7 +31,7 @@ export function cypress(b: ModelBuilderApi, o: PlantOptions = {}): void {
 export function stonePine(b: ModelBuilderApi, o: PlantOptions = {}): void {
   const s = at([{ h: 14, r: 5.6, thick: 3.7, seed: 121 }, { h: 11, r: 4.6, thick: 3.3, seed: 127 }, { h: 17, r: 6.6, thick: 4.2, seed: 131 }], o);
   crown(b, {
-    seed: s.seed, bottom: s.h - s.thick, top: s.h, radius: s.r, clouds: 19, cloud: 0.31, squash: 0.62, profile: (t) => 1 - 0.55 * t * t, leaves: { mat: 'leaves-pine', tints: ['#55763f', '#486838', '#64844a', '#3d5a31'] },
+    seed: s.seed, bottom: s.h - s.thick, top: s.h, radius: s.r, clouds: 19, cloud: 0.31, squash: 0.62, profile: (t) => 1 - 0.55 * t * t, leaves: { mat: 'leaves-pine', tints: ['#5f8147', '#527340', '#6d8d52', '#486638'] },
     sprays: 1010, spray: s.r * 0.2, droop: -0.42, lean: [s.r * 0.1, -s.r * 0.06], wood: { mat: 'bark', tint: '#8d6a50', r: s.h * 0.019, fork: s.h - s.thick - 1.6, boughs: 9 },
   });
 }
@@ -41,7 +40,7 @@ export function stonePine(b: ModelBuilderApi, o: PlantOptions = {}): void {
 export function pine(b: ModelBuilderApi, o: PlantOptions = {}): void {
   const s = at([{ h: 15, r: 3.9, low: 4.2, seed: 137, cone: 0.8 }, { h: 12, r: 3.4, low: 2.6, seed: 139, cone: 0.9 }, { h: 19, r: 4.6, low: 7, seed: 149, cone: 0.66 }], o);
   crown(b, {
-    seed: s.seed, bottom: s.low, top: s.h, radius: s.r, clouds: 20, cloud: 0.36, taper: 0.55, squash: 0.55, profile: (t) => (1 - s.cone * t) * (0.82 + 0.18 * Math.cos(t * 26)), leaves: { mat: 'leaves-pine', tints: ['#48683a', '#3b5832', '#557545', '#5f7a48'] },
+    seed: s.seed, bottom: s.low, top: s.h, radius: s.r, clouds: 20, cloud: 0.36, taper: 0.55, squash: 0.55, profile: (t) => (1 - s.cone * t) * (0.82 + 0.18 * Math.cos(t * 26)), leaves: { mat: 'leaves-pine', tints: ['#527243', '#456339', '#5f7f4e', '#698452'] },
     sprays: 1030, spray: s.r * 0.27, droop: -0.18, lean: [rngLean(s.seed), 0.3], wood: { mat: 'bark', tint: '#7d5a45', r: s.h * 0.0165, fork: s.low, boughs: 8 },
   });
 }

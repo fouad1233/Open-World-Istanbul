@@ -128,28 +128,86 @@ def strokes(size: tuple[int, int], lines: list[tuple[float, float, float, float,
     return painted(shade, normal, alpha, tone)
 
 
+#: Half a twig in pixels: eight of them, standing on their foot, fill the seamless card like the squares of a turned chessboard.
+HALF = N // 4
+TWIGS = [(x, y) for i in range(2) for j in range(2) for x, y in ((HALF + i * 2 * HALF, HALF + j * 2 * HALF), (i * 2 * HALF, j * 2 * HALF))]
+
+
+def line(c: Card, x0: float, y0: float, x1: float, y1: float, width: float, bright: float, tone: tuple[float, float, float], level: float) -> None:
+    """One tapered stroke in pixels of the card, y down, with wrap-around."""
+    m = int(width) + 3
+    left, top = int(np.floor(min(x0, x1))) - m, int(np.floor(min(y0, y1))) - m
+    w, h = int(abs(x1 - x0)) + 2 * m + 2, int(abs(y1 - y0)) + 2 * m + 2
+    s = strokes((h, w), [(x0 - left, y0 - top, x1 - left, y1 - top, width, bright)], tone)
+    where = np.ix_((np.arange(h) + top) % N, (np.arange(w) + left) % N)
+    a = np.clip(s.alpha * 1.6 - 0.3, 0, 1)[..., None]
+    c.color[where] = c.color[where] * (1 - a) + s.color * a
+    c.normal[where] = c.normal[where] * (1 - a) + s.normal * a
+    c.depth[where] = c.depth[where] * (1 - a[..., 0]) + level * a[..., 0]
+    c.alpha[where] = np.maximum(c.alpha[where], s.alpha)
+
+
+def inside(dx: float, dy: float, room: float = 0.97) -> bool:
+    """Whether a point, relative to the middle of a twig, lies in its diamond."""
+    return abs(dx) + abs(dy) < HALF * room
+
+
+def twigs(c: Card, sprites: list[Sprite], count: int, length: tuple[float, float], spread: float, wood: tuple[float, float, float], limbs: int = 7) -> None:
+    """
+    Draws the eight twigs: a stem with side shoots and leaves that hang on them. No leaf crosses the edge of its diamond, so a
+    kite of two triangles shows a whole twig with the outline of its leaves and wastes no pixels on empty corners.
+    """
+    rng = c.rng
+    for cx, cy in TWIGS:
+        shoots = [(0.0, HALF * 0.98, rng.normal(0, 0.05), HALF * 1.7)]
+        for k in range(limbs):
+            t, side = (k + 0.6) / limbs, 1 if k % 2 else -1
+            y = HALF * (0.8 - 1.45 * t)
+            a, n = -side * rng.uniform(0.65, 1.05), (HALF - abs(y)) * rng.uniform(0.85, 1.1)
+            while not inside(np.sin(a) * n, y - np.cos(a) * n, 0.84):
+                n *= 0.94
+            shoots.append((0.0, y, a, n))
+        for x, y, a, n in shoots:
+            line(c, cx + x, cy + y, cx + x - np.sin(a) * n, cy + y - np.cos(a) * n, 7 if n > HALF else 4.5, 0.55, wood, 0.25)
+        weights = np.array([s[3] for s in shoots])
+        weights[0] *= 0.6
+        weights /= weights.sum()
+        for i in range(count):
+            for _ in range(40):
+                x, y, a, n = shoots[rng.choice(len(shoots), p=weights)]
+                t = rng.uniform(0.12, 1) ** 0.75 * n
+                turn, size = a + rng.choice([-1, 1]) * rng.uniform(0.1, spread), rng.uniform(*length)
+                fx, fy = x - np.sin(a) * t, y - np.cos(a) * t
+                tx, ty = fx - np.sin(turn) * size, fy - np.cos(turn) * size
+                # The flanks of the leaf must stay inside as well.
+                wide = size * 0.3
+                if inside(tx, ty) and inside((fx + tx) / 2 + np.cos(turn) * wide, (fy + ty) / 2 - np.sin(turn) * wide) and inside((fx + tx) / 2 - np.cos(turn) * wide, (fy + ty) / 2 + np.sin(turn) * wide):
+                    c.stamp(sprites[rng.integers(len(sprites))], cx + (fx + tx) / 2, cy + (fy + ty) / 2, size, turn, i / count, rng.uniform(0.84, 1.14))
+                    break
+
+
 def broad() -> Layer:
     c = Card(1)
-    c.scatter(cut('acg:LeafSet024'), 760, (46, 74), clump=0.55)
+    twigs(c, cut('acg:LeafSet024'), 150, (44, 70), 1.0, (0.3, 0.3, 0.1))
     return c.layer()
 
 
 def plane_tree() -> Layer:
     c = Card(2)
-    c.scatter(cut('acg:LeafSet010'), 290, (80, 140), clump=0.6)
+    twigs(c, cut('acg:LeafSet010'), 74, (66, 112), 1.1, (0.36, 0.36, 0.1), limbs=6)
     return c.layer(chroma=0.5)
 
 
 def ivy() -> Layer:
     c = Card(3)
-    c.scatter(cut('acg:LeafSet017'), 620, (62, 100), tilt=1.0)
+    twigs(c, cut('acg:LeafSet017'), 105, (50, 84), 1.2, (0.3, 0.3, 0.12))
     return c.layer(chroma=0.5, rough=0.8)
 
 
 def cypress() -> Layer:
     c = Card(4)
     # The scan shows the sprays lying down; they grow upwards.
-    c.scatter(cut('acg:LeafSet019', turn=3), 190, (190, 330), tilt=0.45)
+    twigs(c, cut('acg:LeafSet019', turn=3), 46, (110, 200), 0.4, (0.26, 0.28, 0.1), limbs=6)
     return c.layer(chroma=0.5)
 
 
@@ -160,18 +218,17 @@ def hedge() -> Layer:
 
 
 def pine() -> Layer:
+    """Brushes of long needles at the ends of short shoots."""
     rng = np.random.default_rng(6)
     tufts = []
-    for _ in range(6):
-        lines = [(100, 235, 100, 70, 7, 0.55)]
-        for k in range(110):
-            y = rng.uniform(60, 225)
-            a = rng.uniform(-1.15, 1.15)
-            n = rng.uniform(60, 95)
-            lines.append((100, y, 100 + np.sin(a) * n, y - np.cos(a) * n, 2.7, rng.uniform(0.7, 1.3)))
-        tufts.append(strokes((240, 200), lines, (0.8, 1.0, 0.62)))
+    for _ in range(8):
+        lines = [(75, 148, 75, 80, 6, 0.5)]
+        for _ in range(64):
+            a, n, y = rng.normal(0, 0.62), rng.uniform(52, 80), rng.uniform(78, 128)
+            lines.append((75, y, 75 + np.sin(a) * n, y - np.cos(a) * n, 2.7, rng.uniform(0.65, 1.35)))
+        tufts.append(strokes((150, 150), lines, (0.8, 1.0, 0.62)))
     c = Card(6)
-    c.scatter(tufts, 150, (190, 260), tilt=0.9, clump=0.8)
+    twigs(c, tufts, 60, (92, 140), 0.8, (0.55, 0.4, 0.28), limbs=6)
     return c.layer(chroma=0.6)
 
 
@@ -188,14 +245,8 @@ def blossom() -> Layer:
         shade = 0.7 + 0.5 * np.clip(r / lobe, 0, 1) - 0.35 * np.exp(-(r / 0.16) ** 2)
         normal = np.stack([xx, -yy], -1) * 0.7
         flowers.append(painted(shade, normal, alpha, (1.0, rng.uniform(0.86, 1.0), rng.uniform(0.95, 1.05))))
-    twig = strokes((300, 60), [(30, 298, 30 + d * 0.6, 4, 7, 0.32) for d in (-14, 10)], (0.6, 0.5, 0.5))
     c = Card(8)
-    for _ in range(58):
-        x, y, a = *(c.rng.random(2) * N), c.rng.uniform(-0.9, 0.9)
-        c.stamp(twig, x, y, 300, a, 0.35)
-        for _ in range(34):
-            t = c.rng.uniform(-0.5, 0.5) * 290
-            c.stamp(flowers[c.rng.integers(8)], x - np.sin(a) * t + c.rng.normal(0, 17), y - np.cos(a) * t + c.rng.normal(0, 17), c.rng.uniform(24, 38), c.rng.random() * 6, c.rng.uniform(0.4, 1), c.rng.uniform(0.85, 1.1))
+    twigs(c, flowers, 430, (17, 31), 1.5, (0.5, 0.4, 0.4), limbs=9)
     return c.layer(chroma=0.9)
 
 
@@ -217,26 +268,51 @@ def palm() -> Layer:
 
 
 def grass_blades() -> Layer:
-    """Tuft of grass that stands on the lower edge; the upper edge stays empty."""
+    """
+    Four tufts, each on the lower edge of its quarter and thinner towards the sides, so nothing ever ends in a straight cut.
+    Lower row: lawn, lawn with clover. Upper row: tall grass with ears, meadow flowers whose heads stand in the upper 40 %.
+    """
     rng = np.random.default_rng(10)
     c = Card(10)
-    for i in range(210):
-        x, h = rng.random() * N, rng.uniform(0.35, 0.93) * N * (1 - 0.45 * (i / 210) ** 2)
-        bend = rng.normal(0, 0.22) * h
-        w = rng.uniform(13, 22)
-        side = int(abs(bend) + w * 2 + 8)
-        x0 = side - w if bend < 0 else w
-        mid = (x0 + bend * 0.32, h * 0.42)
-        s = strokes((int(h), side), [(x0, h, *mid, w, 0.75), (mid[0], mid[1] + 6, x0 + bend, 3, w * 0.95, 1.1)], (rng.uniform(0.75, 1.1), 1.0, rng.uniform(0.4, 0.6)))
-        rows = np.arange(int(h)) + N - int(h)
-        cols = (np.arange(side) + int(x)) % N
-        where = np.ix_(rows, cols)
-        a = np.clip(s.alpha * 1.6 - 0.3, 0, 1)[..., None]
-        foot = np.linspace(1.05, 0.42, int(h))[:, None, None]
-        c.color[where] = c.color[where] * (1 - a) + s.color * foot * a * rng.uniform(0.85, 1.15)
-        c.normal[where] = c.normal[where] * (1 - a) + s.normal * a
-        c.alpha[where] = np.maximum(c.alpha[where], s.alpha)
-        c.depth[where] = c.depth[where] * (1 - a[..., 0]) + (0.55 + 0.45 * i / 210) * a[..., 0]
-    # Nothing may wrap from the top to the ground.
-    c.alpha[:24] = 0
+    half = N // 2
+    lean = lambda: rng.normal(0, 0.2)
+
+    def blade(x: float, foot: float, h: float, bend: float, w: float, level: float, tone: tuple[float, float, float]) -> tuple[float, float]:
+        mid = (x + bend * h * 0.3, foot - h * 0.52)
+        tip = (x + bend * h, foot - h * (1 - 0.22 * abs(bend)))
+        line(c, x, foot, *mid, w, 0.6, tone, level)
+        line(c, mid[0], mid[1] + w * 0.5, *tip, w * 0.92, 1.05, tone, level)
+        return tip
+
+    for column, row in ((0, 1), (1, 1), (0, 0), (1, 0)):
+        x0, foot = column * half + half / 2, (row + 1) * half - 1
+        tall, flower = row == 0 and column == 0, row == 0 and column == 1
+        n = 44 if tall else 30 if flower else 78
+        for i in range(n):
+            u = float(np.clip(rng.normal(0, 0.4), -1, 1))
+            top = (0.9 if tall else 0.5 if flower else 0.86) * (1 - 0.5 * u * u) * rng.uniform(0.55, 1) * (1 - 0.35 * (i / n) ** 2)
+            tone = (rng.uniform(0.72, 1.15), 1.0, rng.uniform(0.4, 0.62))
+            tip = blade(x0 + u * half * 0.3, foot, half * top, u * 0.42 + lean(), rng.uniform(7, 12), 0.4 + 0.6 * i / n, tone)
+            if tall and i % 4 == 0:
+                for k in range(7):
+                    line(c, tip[0] + (k % 2 * 2 - 1) * 4, tip[1] + 6 + k * 7, tip[0] + (k % 2 * 2 - 1) * 9, tip[1] - 6 + k * 7, 8, 1.25, (1.25, 1.05, 0.62), 1)
+        if column == 1 and row == 1:
+            # Three round leaves on every stalk.
+            for _ in range(17):
+                x, y, r = x0 + rng.normal(0, 0.17) * half, foot - rng.uniform(0.12, 0.5) * half, rng.uniform(13, 19)
+                line(c, x, foot, x, y, 4, 0.6, (0.8, 1.0, 0.55), 0.7)
+                for k in range(3):
+                    a = k * 2.094 + rng.uniform(-0.3, 0.3)
+                    q = np.array([np.cos(a), np.sin(a)]) * r * 0.8
+                    line(c, x + q[0] * 0.35, y + q[1] * 0.35, x + q[0] * 1.2, y + q[1] * 1.2, r * 1.5, rng.uniform(0.85, 1.15), (0.72, 1.0, 0.6), 1)
+        if flower:
+            for _ in range(9):
+                x, y, r = x0 + rng.normal(0, 0.2) * half, foot - rng.uniform(0.66, 0.88) * half, rng.uniform(17, 24)
+                line(c, x0 + (x - x0) * 0.4, foot, x, y, 5, 0.7, (0.8, 1.0, 0.5), 0.8)
+                for k in range(8):
+                    a = k * np.pi / 4
+                    line(c, x, y, x + np.cos(a) * r, y + np.sin(a) * r * 0.62, 11, 1.6, (1, 1, 1), 1)
+                line(c, x - 5, y, x + 5, y - 1, 11, 0.9, (1.2, 0.95, 0.3), 1)
+        # Nothing may wrap to the ground of the tuft above.
+        c.alpha[row * half:row * half + 14, column * half:(column + 1) * half] = 0
     return c.layer(chroma=0.7, rough=0.85)

@@ -1,6 +1,6 @@
 import { DoubleSide, MeshStandardNodeMaterial, PhysicalLightingModel, type Node, type NodeMaterial } from 'three/webgpu';
 import {
-  cross, dFdx, dFdy, diffuseColor, fwidth, mix, modelWorldMatrix, modelWorldMatrixInverse, normalView, normalViewGeometry, positionGeometry, positionLocal, positionView, positionViewDirection, sin, smoothstep, vec3, vec4,
+  cross, dFdx, dFdy, diffuseColor, mix, modelWorldMatrix, modelWorldMatrixInverse, normalView, normalViewGeometry, positionGeometry, positionLocal, positionView, positionViewDirection, sin, smoothstep, vec3, vec4,
 } from 'three/tsl';
 import { globals } from './globals.ts';
 import { vertexSurface } from './material-table.ts';
@@ -9,19 +9,41 @@ import { weather } from './weather.ts';
 
 type DirectLight = Parameters<InstanceType<typeof PhysicalLightingModel>['direct']>[0];
 
-/** Leaves let a part of the light through: the shaded side of a crown glows when the sun stands behind it. */
+/** Mask value from which a leaf is solid. The mask keeps its coverage at this value in all smaller sizes of the leaf pictures, so crowns neither thin out nor swell. */
+export const LEAF_CUT = 0.46;
+
+/**
+ * Leaves let a part of the light through: the shaded side of a crown glows, most of all when one looks against the sun.
+ * `leaf` is 0 on wood and lower inside the crown, where little light arrives.
+ */
 class LeafLight extends PhysicalLightingModel {
+  readonly #leaf: Node<'float'>;
+
+  constructor(leaf: Node<'float'>) {
+    super();
+    this.#leaf = leaf;
+  }
+
   override direct(light: DirectLight, builder: Parameters<InstanceType<typeof PhysicalLightingModel>['direct']>[1]): void {
     super.direct(light, builder);
     const { lightDirection, lightColor, reflectedLight } = light as unknown as { lightDirection: Node<'vec3'>; lightColor: Node<'vec3'>; reflectedLight: { directDiffuse: { addAssign(n: unknown): void } } };
-    const behind = normalView.dot(lightDirection).negate().mul(0.75).add(0.25).clamp();
-    reflectedLight.directDiffuse.addAssign(lightColor.mul(diffuseColor.rgb).mul(vec3(1.15, 1.1, 0.5)).mul(behind).mul(0.55 / Math.PI));
+    const behind = normalView.dot(lightDirection).negate().mul(0.7).add(0.3).clamp(), against = positionViewDirection.dot(lightDirection).negate().clamp();
+    const through = behind.mul(against.mul(against).mul(1.1).add(0.6));
+    reflectedLight.directDiffuse.addAssign(lightColor.mul(diffuseColor.rgb).mul(vec3(1.2, 1.12, 0.42)).mul(through).mul(this.#leaf).mul(0.62 / Math.PI));
   }
 }
 
-class LeafMaterial extends MeshStandardNodeMaterial {
+/** Two-sided surface with light shining through where `leaf` is above 0. */
+export class LeafMaterial extends MeshStandardNodeMaterial {
+  leaf: Node<'float'>;
+
+  constructor(leaf: Node<'float'>) {
+    super({ side: DoubleSide });
+    this.leaf = leaf;
+  }
+
   override setupLightingModel(): PhysicalLightingModel {
-    return new LeafLight();
+    return new LeafLight(this.leaf);
   }
 }
 
@@ -39,15 +61,12 @@ function sway(): Node<'vec3'> {
 
 /** Two-sided cards. The height channel of a leaf layer cuts out the leaves. */
 export function foliageMaterial(): NodeMaterial {
-  const m = new LeafMaterial({ side: DoubleSide });
-  const s = vertexSurface();
+  const s = vertexSurface(), m = new LeafMaterial(s.ao as Node<'float'>);
   const t = sampleSurface(s.layer, s.repeat);
-  // Small leaves melt together in the distance; a lower threshold keeps the crown as dense as it is up close.
-  const texels = fwidth(s.repeat).length().mul(512).max(1).log2();
   // A card seen from its edge is only a bundle of lines; it thins out before that.
   const face = cross(dFdx(positionView), dFdy(positionView)).normalize();
   const edgeOn = smoothstep(0.24, 0.06, face.dot(positionViewDirection).abs());
-  m.maskNode = t.height.greaterThan(mix(mix(0.5, 0.22, texels.sub(1).div(4.5).clamp()), 1, edgeOn));
+  m.maskNode = t.height.greaterThan(mix(LEAF_CUT, 1, edgeOn));
   m.positionNode = sway();
   const w = weather({
     color: s.tint.mul(t.color) as Node<'vec3'>,

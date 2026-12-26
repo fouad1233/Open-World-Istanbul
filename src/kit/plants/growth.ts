@@ -1,5 +1,6 @@
 /** The two things every plant is made of: tapered wood and sprays of leaves. */
 import type { ModelBuilderApi, Rng, Vec3 } from '@contracts';
+import { material } from '../materials/table.ts';
 
 export const add = (a: Vec3, b: Vec3, k = 1): Vec3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 export const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -20,6 +21,8 @@ export function shade(color: string, k: number): string {
 }
 
 export interface Spray {
+  /** One of the leaf materials. */
+  mat: string;
   /** Where it grows from, and the unit vector to its tip. */
   at: Vec3;
   to: Vec3;
@@ -34,22 +37,23 @@ export interface Spray {
   ao: number;
   /** How far the sides hang behind the middle, part of the width. Default 0.25. */
   fold?: number;
-  /** Reads the texture 0..1 from foot to tip instead of a random cut in metres. */
-  whole?: number;
+  /** A bough of four twigs instead of one twig: coarse levels, so the leaves stay about as small as up close. */
+  bough?: boolean;
 }
 
 /**
- * A twig full of leaves: one folded kite of two triangles, so its outline is a tip and never a rectangle.
- * The leaf pictures are seamless; every spray cuts out another piece. The material must be set before.
+ * A twig full of leaves: one folded kite of two triangles. The leaf pictures hold eight twigs that stand like the squares of a turned
+ * chessboard (`tools/textures/leaves.py`), and the kite is cut to one of them: its outline is made of leaves and it wastes few pixels.
  */
 export function spray(b: ModelBuilderApi, rng: Rng, s: Spray): void {
   const side = unit(cross(s.to, s.face)), out = unit(cross(side, s.to)), n = unit(s.normal);
   const mid = add(s.at, s.to, s.length * rng.range(0.42, 0.56)), back = -s.width * (s.fold ?? 0.25);
   const right = add(add(mid, side, s.width / 2), out, back), left = add(add(mid, side, -s.width / 2), out, back), tip = add(s.at, s.to, s.length);
-  const u = rng.next() * 4, v = rng.next() * 4, half = s.width / 2, h = s.length;
-  const uvs = s.whole ? [s.whole / 2, 0, s.whole, s.whole * 0.45, s.whole / 2, s.whole, 0, s.whole * 0.45] : [u, v, u + half, v + h * 0.5, u, v + h, u - half, v + h * 0.5];
+  const { metres } = material(s.mat), pick = Math.floor(rng.next() * 16), i = (pick & 1) / 2, j = ((pick >> 1) & 1) / 2, odd = pick & 4 ? 0.25 : 0;
+  const [u, v] = s.bough ? [(i + odd) * metres, (j + 0.25 - odd) * metres] : [(i + odd) * metres, (j + odd) * metres], h = (s.bough ? 0.5 : 0.25) * metres, w = pick & 8 ? h : -h;
+  const uvs = [u, v - h, u + w, v, u, v + h, u - w, v];
   const nr = unit(add(n, side, 0.35)), nl = unit(add(n, side, -0.35)), nt = unit(add(n, s.to, 0.3));
-  b.tint(s.tint).ao(s.ao);
+  b.mat(s.mat, s.tint).ao(s.ao);
   b.mesh([...s.at, ...right, ...tip, ...left], [0, 1, 2, 0, 2, 3], { normals: [...n, ...nr, ...nt, ...nl], uvs });
 }
 

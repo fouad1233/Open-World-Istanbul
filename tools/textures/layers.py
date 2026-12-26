@@ -32,6 +32,7 @@ def drawn(build: Callable[[], Layer], note: str, *sources: str, mask: bool = Fal
 SHARP = (
     'plaster', 'plaster-worn', 'concrete', 'limestone', 'ashlar-rough', 'brick-red', 'brick-byzantine', 'brick-old', 'wood-siding', 'wood-dark', 'wood-deck',
     'asphalt', 'asphalt-worn', 'cobble', 'paving-slab', 'paving-interlock', 'granite-slab', 'grass', 'dirt', 'gravel', 'sand', 'rubble', 'travertine', 'facade-mosaic',
+    'leaf-broad', 'leaf-plane', 'grass-blades',
 )
 
 RECIPES: dict[str, Recipe] = {
@@ -83,12 +84,12 @@ RECIPES: dict[str, Recipe] = {
     'stained-glass': drawn(ornament.stained_glass, 'coloured glass in plaster tracery (revzen)'),
     'kilim': drawn(ornament.kilim, 'flat-woven rug'),
     'hedge': drawn(leaves.hedge, 'clipped hedge', 'acg:LeafSet024', 'acg:LeafSet001'),
-    'leaf-broad': drawn(leaves.broad, 'broad-leaved crown', 'acg:LeafSet024', mask=True),
-    'leaf-plane': drawn(leaves.plane_tree, 'lobed leaves (plane, maple)', 'acg:LeafSet010', mask=True),
-    'leaf-cypress': drawn(leaves.cypress, 'cypress sprays', 'acg:LeafSet019', mask=True),
-    'leaf-ivy': drawn(leaves.ivy, 'ivy', 'acg:LeafSet017', mask=True),
-    'leaf-pine': drawn(leaves.pine, 'pine needles', mask=True),
-    'leaf-blossom': drawn(leaves.blossom, 'blossoming twigs', mask=True),
+    'leaf-broad': drawn(leaves.broad, 'eight twigs of a broad-leaved tree', 'acg:LeafSet024', mask=True),
+    'leaf-plane': drawn(leaves.plane_tree, 'eight twigs with lobed leaves (plane, maple)', 'acg:LeafSet010', mask=True),
+    'leaf-cypress': drawn(leaves.cypress, 'eight cypress sprays', 'acg:LeafSet019', mask=True),
+    'leaf-ivy': drawn(leaves.ivy, 'eight shoots of ivy', 'acg:LeafSet017', mask=True),
+    'leaf-pine': drawn(leaves.pine, 'eight pine twigs', mask=True),
+    'leaf-blossom': drawn(leaves.blossom, 'eight blossoming twigs', mask=True),
     'leaf-palm': drawn(leaves.palm, 'palm frond', mask=True),
-    'grass-blades': drawn(leaves.grass_blades, 'tuft of grass', mask=True),
+    'grass-blades': drawn(leaves.grass_blades, 'lawn, clover, tall grass and meadow flowers', mask=True),
 }

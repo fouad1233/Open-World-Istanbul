@@ -82,6 +82,6 @@ export function crestPlants(b: ModelBuilderApi, o: { path: readonly Vec3[]; clos
   for (const s of line.spread(step)) {
     const at = s + b.random(-0.4, 0.4) * step, [x, y, z] = line.point(at, o.y(at), o.out + b.random(-0.5, 0.5) * o.spread);
     if (b.random() < (o.bushes ?? 0.18)) b.at(x, y, z, () => bush(b, { r: b.random(0.5, 1.2) }));
-    else if (b.detail) b.mat('grass-blades', DRY[Math.floor(b.random(0, 3))]).at({ x, y: y - 0.04, z, ry: b.random(0, 3) }, () => void b.card(b.random(0.5, 0.8), b.random(0.4, 0.7), { cross: 3, soft: 0.6, uv: [0, 0.01, 0.75, 0.58] }));
+    else if (b.detail) b.mat('grass-blades', DRY[Math.floor(b.random(0, 3))]).at({ x, y: y - 0.04, z, ry: b.random(0, 3) }, () => void b.card(b.random(0.5, 0.8), b.random(0.4, 0.7), { cross: 3, soft: 0.6, uv: [0, 0.5, 0.5, 1] }));
   }
 }

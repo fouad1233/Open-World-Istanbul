@@ -10,12 +10,11 @@ const TULIPS = ['#d3202f', '#f2c21c', '#f4efe6', '#c92f7a', '#ef7d1f', '#6d2a63'
 export function tulipBed(b: ModelBuilderApi, o: { w?: number; d?: number; colors?: readonly string[]; seed?: number } = {}): void {
   const { w = 4, d = 1.6, colors = TULIPS } = o, rng = new SeededRng(o.seed ?? 5), lod = b.lod;
   b.mat('dirt', '#6b5238').ao(0.9).box(w, 0.07, d, { skip: 'b' });
-  b.mat('leaves', '#5f8a45');
   // Leaves first, as one low green carpet, then the heads.
   const carpet = lod === 0 ? 170 : lod === 1 ? 44 : 5;
   for (let i = 0; i < carpet; i++) {
     const k = lod === 0 ? 0.3 : lod === 1 ? 0.42 : 1.5, to = unit([rng.range(-0.5, 0.5), 1, rng.range(-0.5, 0.5)]);
-    spray(b, rng, { at: [rng.range(-0.48, 0.48) * w, 0.03, rng.range(-0.46, 0.46) * d], to, face: anyDirection(rng), length: lod === 2 ? 0.4 : k * rng.range(0.8, 1.15), width: k * 0.7, normal: [to[0], 1, to[2]], ao: 0.75, tint: shade(rng.pick(['#5f8a45', '#729a55', '#507a3b']), rng.range(0.9, 1.1)), fold: 0.1 });
+    spray(b, rng, { mat: 'leaves', at: [rng.range(-0.48, 0.48) * w, 0.03, rng.range(-0.46, 0.46) * d], to, face: anyDirection(rng), length: lod === 2 ? 0.4 : k * rng.range(0.8, 1.15), width: k * 0.7, normal: [to[0], 1, to[2]], ao: 0.75, tint: shade(rng.pick(['#5f8a45', '#729a55', '#507a3b']), rng.range(0.9, 1.1)), fold: 0.1 });
   }
   if (lod === 2) return;
   const n = Math.round(w * d * (lod === 0 ? 26 : 4.5)), across = Math.max(1, Math.round(Math.sqrt((n * d) / w))), along = Math.ceil(n / across), size = lod === 0 ? 1 : 1.9;
@@ -52,14 +51,13 @@ export function potPlant(b: ModelBuilderApi, kind: PotPlant = 'geranium', o: { s
 /** Ivy on a wall that looks to -Z: the face at z = 0, foot at y = 0. It thins out towards the top and the sides. */
 export function ivy(b: ModelBuilderApi, o: { w: number; h: number; seed?: number; tints?: readonly string[] }): void {
   const { w, h, tints = ['#4d6b33', '#5b7d3b', '#41602c', '#6d8a45'] } = o, rng = new SeededRng(o.seed ?? 7), lod = b.lod;
-  const k = lod === 0 ? 0.3 : lod === 1 ? 0.7 : 2, n = Math.min(lod === 0 ? 1100 : lod === 1 ? 180 : 8, Math.ceil((w * h * 3) / (k * k)));
+  const k = lod === 0 ? 0.3 : lod === 1 ? 0.7 : 2, n = Math.min(lod === 0 ? 1100 : lod === 1 ? 180 : 8, Math.ceil((w * h * 4.5) / (k * k)));
   const wave = [rng.range(0, 6), rng.range(0, 6), rng.range(0, 6)];
   const edge = (x: number): number => h * (0.62 + 0.22 * Math.sin(x * 1.3 + wave[0]!) + 0.12 * Math.sin(x * 3.1 + wave[1]!) + 0.07 * Math.sin(x * 7.3 + wave[2]!));
-  b.mat('leaves-ivy');
   for (let i = 0; i < n; i++) {
     const x = rng.range(-0.5, 0.5) * w, top = Math.max(0.15, edge(x) * Math.min(1, (w / 2 - Math.abs(x)) * 2.2 + 0.15)), y = rng.next() ** 0.85 * top, out = rng.range(0.03, 0.16), l = k * rng.range(0.7, 1.25);
     const to = unit([rng.range(-0.7, 0.7), rng.range(-1, 0.25), -0.12]);
-    spray(b, rng, { at: [x - to[0] * l * 0.4, Math.max(0.02, y - to[1] * l * 0.4), -out], to, face: unit([rng.range(-0.35, 0.35), rng.range(0, 0.4), -1]), length: l, width: l * 0.9, normal: [to[0] * 0.3, 0.35, -1], ao: 0.5 + 3 * out, tint: shade(rng.pick(tints), rng.range(0.88, 1.12)), fold: 0.12 });
+    spray(b, rng, { mat: 'leaves-ivy', bough: lod > 0, at: [x - to[0] * l * 0.4, Math.max(0.02, y - to[1] * l * 0.4), -out], to, face: unit([rng.range(-0.35, 0.35), rng.range(0, 0.4), -1]), length: l, width: l * 0.9, normal: [to[0] * 0.3, 0.35, -1], ao: 0.5 + 3 * out, tint: shade(rng.pick(tints), rng.range(0.88, 1.12)), fold: 0.12 });
   }
   if (b.detail) {
     b.mat('bark', '#6d5c4a');
@@ -89,17 +87,15 @@ export function wisteria(b: ModelBuilderApi, o: { w?: number; h?: number; d?: nu
   };
   const k = lod === 0 ? 1 : lod === 1 ? 2.1 : 5;
   const leaves = lod === 0 ? 210 : lod === 1 ? 50 : 3;
-  b.mat('leaves');
   for (let i = 0; i < leaves; i++) {
     const p = roof(1), to = unit([rng.range(-1, 1), rng.range(-0.6, 0.35), rng.range(-1, 1)]), l = 0.42 * Math.min(k, 2.6) * rng.range(0.7, 1.2);
-    spray(b, rng, { at: add(p, to, -l * 0.4), to, face: unit([rng.range(-0.5, 0.5), 1, rng.range(-0.5, 0.5)]), length: l, width: l * 0.75, normal: [p[0] * 0.4, 1, p[2] * 0.6], ao: rng.range(0.7, 1), tint: shade(rng.pick(['#7d9a4c', '#8fab5a', '#6d8a40']), rng.range(0.9, 1.1)) });
+    spray(b, rng, { mat: 'leaves', bough: lod > 0, at: add(p, to, -l * 0.4), to, face: unit([rng.range(-0.5, 0.5), 1, rng.range(-0.5, 0.5)]), length: l, width: l * 0.75, normal: [p[0] * 0.4, 1, p[2] * 0.6], ao: rng.range(0.7, 1), tint: shade(rng.pick(['#7d9a4c', '#8fab5a', '#6d8a40']), rng.range(0.9, 1.1)) });
   }
   // The flowers hang in long grapes, dark at the tip.
   const grapes = lod === 0 ? 190 : lod === 1 ? 56 : 4;
-  b.mat('leaves-judas');
   for (let i = 0; i < grapes; i++) {
     const p = roof(0.2), l = rng.range(0.32, 0.62) * (lod ? 1.35 : 1), a = rng.range(0, 3.14), tint = shade(rng.pick(['#9b84d4', '#8a73c4', '#b09ae0', '#a78bd0']), rng.range(0.9, 1.1));
-    for (let c = 0; c < (lod ? 1 : 2); c++) spray(b, rng, { at: [p[0], h + 0.12, p[2]], to: [0, -1, 0], face: [Math.cos(a + c * 1.57), 0, Math.sin(a + c * 1.57)], length: l, width: l * 0.42 * Math.min(k, 2), normal: [Math.cos(a) * 0.5, 0.4, Math.sin(a) * 0.5], ao: 0.95, tint, fold: 0.05 });
+    for (let c = 0; c < (lod ? 1 : 2); c++) spray(b, rng, { mat: 'leaves-judas', at: [p[0], h + 0.12, p[2]], to: [0, -1, 0], face: [Math.cos(a + c * 1.57), 0, Math.sin(a + c * 1.57)], length: l, width: l * 0.42 * Math.min(k, 2), normal: [Math.cos(a) * 0.5, 0.4, Math.sin(a) * 0.5], ao: 0.95, tint, fold: 0.05 });
   }
   b.ao(1);
 }

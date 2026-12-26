@@ -7,7 +7,7 @@ import { farWoods } from './far-woods.ts';
 import { GroundWindow, WINDOW } from './ground-window.ts';
 import { BLOCK, pack, scaleOf, shapeOf, toBlocks, type Plant } from './instance.ts';
 import { PlantPool } from './plant-pool.ts';
-import { BASE_RANK, fullWood, reach } from './reach.ts';
+import { BASE_RANK, fullWood, grassShare, reach } from './reach.ts';
 import { distanceTo, plantTile } from './scatter.ts';
 import { quads, QUADS } from './shapes.ts';
 
@@ -124,4 +124,13 @@ it('far woods stand only on wooded ground, tile by tile', () => {
   expect(far.count).toBeLessThan(900);
   for (let i = 0; i < far.data.length; i += 4) if (far.data[i + 3]! >= 0) expect(far.data[i]).toBeLessThan(800);
   expect(far.tiles.length).toBe((far.bounds.length / 5) * 2);
+});
+
+describe('grass', () => {
+  it('thins out with distance and ends at its radius', () => {
+    const shares = [0, 5, 10, 20, 30, 42].map((d) => grassShare(d, 42));
+    expect(shares[0]).toBe(1);
+    expect(shares.at(-1)).toBe(0);
+    for (let i = 1; i < shares.length; i++) expect(shares[i]!).toBeLessThan(shares[i - 1]!);
+  });
 });

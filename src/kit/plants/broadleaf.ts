@@ -33,12 +33,12 @@ export function linden(b: ModelBuilderApi, o: PlantOptions = {}): void {
 /** Erguvan. Two weeks in April the hills of the Bosphorus turn this colour. */
 export function judas(b: ModelBuilderApi, o: PlantOptions = {}): void {
   const s = pick([
-    { seed: 53, bottom: 1.4, top: 6.6, radius: 3.4, clouds: 13, sprays: 1060, spray: 0.78, share: 0.08, stems: 3 },
-    { seed: 59, bottom: 1.1, top: 5.2, radius: 2.8, clouds: 11, sprays: 1060, spray: 0.66, share: 0.2, stems: 2 },
-    { seed: 61, bottom: 1.8, top: 8, radius: 3.7, clouds: 14, sprays: 1060, spray: 0.88, share: 0.05, stems: 1 },
+    { seed: 53, bottom: 1.4, top: 6.6, radius: 3.4, clouds: 13, sprays: 1060, spray: 0.78, share: 0.16, stems: 3 },
+    { seed: 59, bottom: 1.1, top: 5.2, radius: 2.8, clouds: 11, sprays: 1060, spray: 0.66, share: 0.28, stems: 2 },
+    { seed: 61, bottom: 1.8, top: 8, radius: 3.7, clouds: 14, sprays: 1060, spray: 0.88, share: 0.12, stems: 1 },
   ], o);
   crown(b, {
-    ...s, profile: vase, cloud: 0.36, leaves: { mat: 'leaves-judas', tints: ['#c2578f', '#d06fa3', '#b34a82', '#cf62a6'] }, accent: { mat: 'leaves', tints: ['#86a04c', '#9a8a5a'], share: s.share },
+    ...s, profile: vase, cloud: 0.36, leaves: { mat: 'leaves-judas', tints: ['#b9628f', '#c67ba2', '#a95783', '#c270a0'] }, accent: { mat: 'leaves', tints: ['#86a04c', '#9a8a5a'], share: s.share },
     droop: 0.05, wood: { mat: 'bark', tint: '#4d4038', r: 0.15, fork: 1.2, boughs: 7, stems: s.stems },
   });
 }
