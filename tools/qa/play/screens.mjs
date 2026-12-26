@@ -293,6 +293,7 @@ export const screens = {
     return verdict(wrong);
   },
   async 's-home'(g) {
+    await wake(g);
     await g.eval(() => {
       const s = window.owi.services.get('interaction'), add = s.add;
       window.__items = [];
