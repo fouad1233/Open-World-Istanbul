@@ -104,6 +104,10 @@ class Kind {
   readonly source: Look | null;
   /** Glass is drawn twice, first its back; the record does not say which one it is. */
   readonly pass: string | null;
+  /** Every pass has shared buffers of its own. */
+  readonly context: unknown;
+  /** Records that belong to it. With the last one the renderer throws the shared buffers away, so the kind must go too. */
+  users = 0;
   /** Values of the shader that depend on the thing itself, beyond its place. */
   readonly asks: ShaderNode[] = [];
   /** All values that are asked with a thing or a material in hand. */
@@ -124,6 +128,7 @@ class Kind {
     this.material = object.material;
     this.source = source;
     this.pass = pass;
+    this.context = object.context;
     this.#before = state.updateBeforeNodes;
     this.restless = state.updateAfterNodes.length > 0 || state.updateBeforeNodes.some((n) => n.getUpdateBeforeType(frame) === 'object');
     for (const node of state.updateNodes) {
@@ -240,7 +245,8 @@ class Known {
   readonly instances: unknown;
   readonly colors: unknown;
 
-  constructor(object: RenderObject, kind: Kind) {
+  constructor(object: RenderObject, kind: Kind, unused: () => void) {
+    kind.users++;
     this.object = object;
     this.kind = kind;
     this.groups = object.getBindings().flatMap(({ bindings }) => bindings.filter((b) => b.isNodeUniformsGroup && !b.groupNode?.shared));
@@ -256,6 +262,7 @@ class Known {
     this.colors = thing.instanceColor;
     const { dispose } = object;
     object.dispose = () => {
+      if (!this.gone && --kind.users === 0) unused();
       this.gone = true;
       dispose.call(object);
     };
@@ -347,7 +354,8 @@ export class QuickDraw {
       const list = this.#known.get(object) ?? [], frame = getNodeFrameForRender!.call(inside._nodes, ready);
       // Records of passes and materials that are gone go with them.
       const rest = list.filter((k) => k !== known && !k.gone);
-      known = new Known(ready, this.#kind(ready, pass ?? null, frame));
+      const kind = this.#kind(ready, pass ?? null, frame), kinds = this.#kinds.get(ready.getNodeBuilderState())!;
+      known = new Known(ready, kind, () => kinds.splice(kinds.indexOf(kind), 1));
       rest.push(known);
       this.#known.set(object, rest);
     }
@@ -432,7 +440,7 @@ export class QuickDraw {
     const state = object.getNodeBuilderState(), source = this.#inside._currentSourceMaterial ?? null;
     let list = this.#kinds.get(state);
     if (!list) this.#kinds.set(state, (list = []));
-    let kind = list.find((k) => k.material === object.material && k.source === source && k.pass === pass);
+    let kind = list.find((k) => k.material === object.material && k.source === source && k.pass === pass && k.context === object.context);
     if (!kind) list.push((kind = new Kind(object, source, pass, frame, this.#once)));
     return kind;
   }

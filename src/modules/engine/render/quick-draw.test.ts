@@ -6,26 +6,33 @@ type Draws = Parameters<QuickDraw['draw']>;
 
 /** A renderer that only counts: one shader with one plain value `glow`, all things share it. */
 function setup() {
-  const material = new MeshBasicMaterial(), context = {}, lights = {}, glow = { value: 1 }, counts = { long: 0, short: 0, sent: 0, arrays: 0 };
+  const material = new MeshBasicMaterial(), context = {}, other = {}, buffers = new Set<object>(), lights = {}, glow = { value: 1 }, counts = { long: 0, short: 0, sent: 0, arrays: 0 };
   const texture = { id: 1, version: 1 }, state = { updateNodes: [], updateBeforeNodes: [], updateAfterNodes: [] };
   const frame = { renderId: 1, frameId: 1, object: null, camera: null, updateNode: () => {}, updateBeforeNode: () => {} };
   const inside = {
-    backend: { draw: () => counts.short++, updateBinding: () => counts.sent++ }, _currentRenderContext: context,
-    _nodes: { nodeFrame: frame, getNodeFrameForRender: () => frame, getCacheKey: () => 7, updateGroup: () => false },
+    backend: { draw: () => counts.short++, updateBinding: (b: object) => {
+      counts.sent++;
+      if ('camera' in b) buffers.add(b);
+    } }, _currentRenderContext: context,
+    _nodes: { nodeFrame: frame, getNodeFrameForRender: () => frame, getCacheKey: () => 7, updateGroup: () => true },
     _pipelines: { isReady: () => true }, _geometries: { updateForRender: () => counts.arrays++ },
     _textures: { get: () => ({ generation: 1 }) }, _attributes: { disposeVersion: 0, get: () => ({}) },
   };
+  /** Lives as long as somebody uses it. */
+  const shared = new Map<unknown, object>();
   const quick = QuickDraw.of(inside as unknown as Insides)!, records = new Map<string, RenderObject>();
   const thing = (): Mesh => new Mesh(new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(9), 3)), material);
   const record = (o: Mesh, pass = ''): RenderObject => {
-    let r = records.get(o.uuid + pass);
+    const context = inside._currentRenderContext, key = o.uuid + pass + (context === other);
+    let r = records.get(key);
     if (!r) {
-      const groups = [{ bindings: [{ isSampledTexture: true, texture }, { isNodeUniformsGroup: true, groupNode: { shared: false }, uniforms: [{ getValue: () => glow.value }], update: () => true }] }];
+      if (![...records.values()].some((r) => r.context === context)) shared.set(context, { isNodeUniformsGroup: true, groupNode: { shared: true }, camera: 1, update: () => true });
+      const groups = [{ bindings: [shared.get(context)!, { isSampledTexture: true, texture }, { isNodeUniformsGroup: true, groupNode: { shared: false }, uniforms: [{ getValue: () => glow.value }], update: () => true }] }];
       r = {
         object: o, material, scene: {}, lightsNode: lights, context, geometry: o.geometry, camera: null, group: null, drawRange: null,
-        getNodeBuilderState: () => state, getBindings: () => groups, getAttributes: () => Object.values(o.geometry.attributes), dispose: () => records.delete(o.uuid + pass),
+        getNodeBuilderState: () => state, getBindings: () => groups, getAttributes: () => Object.values(o.geometry.attributes), dispose: () => records.delete(key),
       } as unknown as RenderObject;
-      records.set(o.uuid + pass, r);
+      records.set(key, r);
     }
     return r;
   };
@@ -39,8 +46,9 @@ function setup() {
   const picture = (...things: Mesh[]): typeof counts => {
     frame.renderId++;
     Object.assign(counts, { long: 0, short: 0, sent: 0, arrays: 0 });
+    buffers.clear();
     for (const o of things) draw(o);
-    return { ...counts };
+    return { ...counts, sent: counts.sent - buffers.size };
   };
   /** Glass: the back, then the front. */
   const glass = (o: Mesh): typeof counts => {
@@ -53,7 +61,15 @@ function setup() {
     material.side = DoubleSide;
     return { ...counts };
   };
-  return { thing, picture, glass, record, glow, texture, material };
+  /** The same things in another pass, a shadow map for example. */
+  const elsewhere = (...things: Mesh[]): typeof counts => {
+    const here = inside._currentRenderContext;
+    inside._currentRenderContext = other;
+    const cost = picture(...things);
+    inside._currentRenderContext = here;
+    return cost;
+  };
+  return { thing, picture, elsewhere, buffers, glass, record, glow, texture, material };
 }
 
 it('takes the long way once, then the short one', () => {
@@ -97,4 +113,20 @@ it('keeps the back and the front of glass apart', () => {
   const { thing, glass } = setup(), a = thing();
   expect(glass(a)).toMatchObject({ long: 2 });
   expect(glass(a)).toMatchObject({ long: 0, short: 2 });
+});
+
+it('every pass has shared buffers of its own, and new ones after the last thing has gone', () => {
+  const { thing, picture, elsewhere, buffers, record } = setup(), a = thing(), b = thing(), used = (): unknown => [...buffers][0];
+  picture(a, b);
+  picture(a, b);
+  const first = used();
+  elsewhere(a, b);
+  elsewhere(a, b);
+  expect(used()).not.toBe(first);
+  record(a).dispose();
+  record(b).dispose();
+  picture(a, b);
+  picture(a, b);
+  expect(buffers.size).toBe(1);
+  expect(used()).not.toBe(first);
 });
