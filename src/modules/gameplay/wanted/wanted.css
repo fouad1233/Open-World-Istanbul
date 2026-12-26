@@ -1,4 +1,4 @@
-.wanted-line { display: grid; justify-items: end; gap: .28em; font-size: .82em; font-weight: 600; color: var(--ui-text); }
+.wanted-line { display: grid; justify-items: end; gap: .28em; font-size: max(var(--ui-least, 0px), .82em); font-weight: 600; color: var(--ui-text); }
 .wanted-line[hidden] { display: none; }
 .wanted-line i { display: block; width: 8.4em; height: .26em; border-radius: .13em; background: linear-gradient(90deg, transparent calc(100% * (1 - var(--part, 1))), var(--ui-text) 0) rgb(12 18 25 / .55); }
 .wanted-line[data-what='grab'] { color: var(--ui-danger); }
