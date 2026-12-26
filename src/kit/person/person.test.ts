@@ -7,6 +7,7 @@ import { parsePeople, type PeopleAsset } from './asset.ts';
 import { BodyBuilder } from './body.ts';
 import { FOLDED, matricesOf, poseName, pokes, POSES } from './dev/layering.ts';
 import { SETS, person } from './dev/looks.ts';
+import { HeroMixer, scalpOf } from './hero.ts';
 import { BodyMixer } from './mixer.ts';
 import { outfitOf } from './outfit.ts';
 import { PaletteTexture } from './palette.ts';
@@ -156,5 +157,29 @@ describe('pictures', () => {
     // 2 x 2 texels per tile, so the picture is 4 x 4; every pixel holds its own number.
     const tiles = Array.from({ length: 16 }, (_, i) => [i, i, i, 255]).flat();
     expect([...joinTiles(tiles, 2)]).toEqual([0, 2, 8, 10, 1, 3, 9, 11, 4, 6, 12, 14, 5, 7, 13, 15]);
+  });
+});
+
+describe('the player', () => {
+  const file = (name: string): Uint8Array => new Uint8Array(gunzipSync(readFileSync(new URL(`../../../public/characters/${name}`, import.meta.url))));
+
+  it('wears 20,000 to 32,000 triangles in everything the wardrobe has, at the size of the ordinary body', () => {
+    const hero = new HeroMixer(asset, parsePeople(file('hero.bin.gz'))), plain = new BodyMixer(asset);
+    for (const look of SETS.player!()) {
+      const fine = hero.mix(look), coarse = plain.mix(look, 0);
+      expect(fine.index.length / 3).toBeGreaterThan(20000);
+      expect(fine.index.length / 3).toBeLessThan(32000);
+      expect(Math.max(...fine.index)).toBeLessThan(fine.position.length / 3);
+      // Both files must come from the same bodies, or the skeleton of one does not fit the other.
+      expect(Math.abs(fine.height - coarse.height)).toBeLessThan(0.004);
+      expect(fine.joints).toEqual(coarse.joints);
+      expect(hero.pictures(look)).toEqual([look.top.style, look.bottom.style]);
+    }
+  });
+
+  it('shows the scalp only between hairs of cards', () => {
+    expect(scalpOf(person({ hair: ['short', '#222222'] }))).toBe(1);
+    expect(scalpOf(person({ hair: ['none', '#222222'] }))).toBe(0);
+    expect(scalpOf(person({ sex: 'female', hair: ['long', '#222222'] }))).toBe(0);
   });
 });

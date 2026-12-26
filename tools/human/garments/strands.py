@@ -97,7 +97,7 @@ def _cut(sex: str, top: float, volume: float, forward: float, seed: int) -> Piec
     for pick, steps in ((tiny, 1), (~tiny, 2)):
         k, m = tall[pick], vary[pick]
         parts.append(cards(h, skin, short[pick], flow, (0.0095 + 0.019 * k ** 1.2) * m, 0.0036 + 0.005 * k, (0.0008 + 0.0095 * k ** 1.7) * rng.uniform(0.35, 1.1, len(k)), steps, 0.18, seed + steps))
-    long = _scatter(scalp, smoothstep(0.055, 0.08, q[:, 1]) * smoothstep(-0.001, 0.004, edge) * (1 + near_whorl) + 1e-4, 430, rng)
+    long = _scatter(scalp, smoothstep(0.055, 0.08, q[:, 1]) * smoothstep(-0.001, 0.004, edge) * (1 + near_whorl + 1.6 * smoothstep(0.006, -0.02, q[:, 2])) + 1e-4, 470, rng)
     l = h.local(long)
     front = smoothstep(0.03, -0.03, l[:, 2])
     size = top * (0.85 + 0.3 * front) * rng.uniform(0.7, 1.2, len(long))

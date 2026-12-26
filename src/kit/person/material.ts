@@ -61,12 +61,14 @@ export function personMaterial({ row, position, vertex, bind, hero }: PersonMate
   const ordinary = texture(personLayers, at).depth(int(select(plain, 0, layer.add(0.5).add(face.mul(elder.round()))) as F)) as unknown as V4;
   const own = hero && heroPicture(hero, at, layer), picture = own ? (select(own.mine, own.picture, ordinary) as V4) : ordinary;
   const paint = select(plain, vec4(0.5, 0.5, 0.8, 0), picture) as V4;
-  const fabric = detailAt(hanging(bind?.position ?? (positionGeometry as V3), bind?.bone ?? (float((attribute('skinIndex', 'uvec4') as unknown as V4).x) as F)), more.w as F);
+  const rest = varying(hanging(bind?.position ?? (positionGeometry as V3), bind?.bone ?? (float((attribute('skinIndex', 'uvec4') as unknown as V4).x) as F))) as V3, fabric = detailAt(rest, more.w as F);
   const fine = fabric.value;
+  // The player is always in the picture: cloth that was worn and washed is not the same colour everywhere.
+  const washed = hero ? (detailAt(rest, float(4) as F, 11).value.z.mul(0.7).mul(more.w.lessThan(5.5).and(more.w.greaterThan(-0.5)).select(1, 0)) as F) : null;
   // Beard shadow, lips, redness, scalp.
   const masks = texture(personLayers, at).depth(int(2)).mul(face) as unknown as V4;
 
-  const shade = brightness.mul(paint.z.div(0.8)).mul(fine.z.add(1)) as F;
+  const shade = brightness.mul(paint.z.div(0.8)).mul(fine.z.add(washed ? washed.add(1) : 1)) as F;
   const redness = masks.z.add(blush).clamp() as F;
   // Looks name the skin as it appears in daylight; what it reflects is less, and warmer.
   const base = first.rgb.mul(vec3(0.84, 0.76, 0.7));
@@ -74,7 +76,7 @@ export function personMaterial({ row, position, vertex, bind, hero }: PersonMate
   flesh = mix(flesh, flesh.mul(vec3(0.93, 0.56, 0.55)), masks.y.mul(surface.w).add(masks.y.mul(0.35)).clamp()) as V3;
   // A shaved beard is a cool shadow, not hair.
   const stubble = masks.x.mul(first.w), cropped = masks.w.mul(hero ? surface.y.max(hero.scalp) : surface.y);
-  flesh = mix(flesh, mix(second, flesh.mul(vec3(0.62, 0.66, 0.72)), 0.45), stubble.mul(0.8).clamp()) as V3;
+  flesh = mix(flesh, mix(second, flesh.mul(vec3(0.62, 0.66, 0.72)), 0.45), stubble.mul(0.64)) as V3;
   // Clipped hair: the scalp hardly shows.
   flesh = mix(flesh, mix(second, flesh.mul(vec3(0.5, 0.52, 0.56)), 0.1), cropped.mul(1.2).clamp(0, 0.92)) as V3;
   flesh = mix(flesh, second, paint.w.mul(face).mul(0.9)) as V3;

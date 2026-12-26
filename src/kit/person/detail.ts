@@ -1,6 +1,6 @@
 /** Close-up detail that everybody shares: threads, stitches, leather, pores. Seven small tiles, laid on by the place of a point in the bind pose, so no body needs coordinates for them. */
 import { DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, RGBAFormat, UnsignedByteType, type Node } from 'three/webgpu';
-import { cross, float, int, select, texture, varying, vec3 } from 'three/tsl';
+import { cross, float, int, select, texture, vec3 } from 'three/tsl';
 import { uploadOnce } from '../render/upload-once.ts';
 
 type B = Node<'bool'>;
@@ -62,10 +62,10 @@ export interface Detail {
 /** Number of the tile for a cloth of the palette (0 = none), for the vertex stage; -1 = nothing. */
 export const tileOf = (cloth: F, skin: Node<'bool'>): F => select(skin, SKIN, cloth.sub(1)) as F;
 
-/** `rest`: per vertex, see `hanging`; `tile`: what `tileOf` said, the same all over a triangle. */
-export function detailAt(rest: V3, tile: F): Detail {
-  const at = varying(rest) as V3, layer = tile.max(0).add(0.5).floor() as F, some = select(tile.lessThan(-0.5), 0, 1) as F;
-  const metres = METRES.reduceRight<F>((other, m, i) => (i === SKIN ? other : select(layer.lessThan(i + 0.5), m, other)) as F, float(METRES[SKIN]) as F).toVar() as F;
+/** `at`: what `hanging` said, handed over to the pixel; `tile`: what `tileOf` said, the same all over a triangle; `zoom` > 1 = a larger tile. */
+export function detailAt(at: V3, tile: F, zoom = 1): Detail {
+  const layer = tile.max(0).add(0.5).floor() as F, some = select(tile.lessThan(-0.5), 0, 1) as F;
+  const metres = METRES.reduceRight<F>((other, m, i) => (i === SKIN ? other : select(layer.lessThan(i + 0.5), m, other)) as F, float(METRES[SKIN]) as F).mul(zoom).toVar() as F;
   const px = at.dFdx() as V3, py = at.dFdy() as V3, facing = cross(px, py).abs() as V3;
   // The tile lies on the side of a box that the triangle faces most.
   const top = facing.y.greaterThan(facing.x.max(facing.z).mul(1.3)) as B, flank = facing.x.greaterThan(facing.z) as B;

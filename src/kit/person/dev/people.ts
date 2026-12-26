@@ -6,6 +6,7 @@
 import * as THREE from 'three/webgpu';
 import { buildPerson, createPerson, loadPersonAssets, boneIndex, BONES, type BoneName, type PersonLod, type PersonMesh } from '../index.ts';
 import { globals } from '../../render/globals.ts';
+import type { CharacterLook } from '@contracts';
 import { SETS } from './looks.ts';
 import { dressHero, heroPerson, loadHero } from './hero.ts';
 import { matricesOf, POSES as CLIPS, poseName } from './layering.ts';
@@ -67,13 +68,15 @@ const LIGHTS: Record<string, Light> = {
 
 interface Tile { person: PersonMesh; turn: number; pose: string; close: boolean; light: string; x: number; y: number; w: number; h: number }
 
+/** What the rows of the query ask for. */
+const rowsOf = (): { option: Map<string, string>; looks: CharacterLook[] }[] => (q.get('rows') ?? 'street').split('|').map((row) => {
+  const [set, ...rest] = row.split(';'), option = new Map(rest.map((r) => [r.split('=')[0]!, r.split('=')[1] ?? '1'])), all = SETS[set!]!();
+  return { option, looks: (option.get('pick')?.split(',').map(Number) ?? all.map((_, i) => i)).map((i) => all[i]!) };
+});
+
 /** `street;turn=30;pose=run|faces;close;pick=0,4,7` = two rows; keys without a value count as 1. */
 function tiles(report: { buildMs: number[]; triangles: number[] }): Tile[] {
-  const rows = (q.get('rows') ?? 'street').split('|').map((row) => {
-    const [set, ...rest] = row.split(';'), option = new Map(rest.map((r) => [r.split('=')[0]!, r.split('=')[1] ?? '1']));
-    const all = SETS[set!]!(), picks = option.get('pick')?.split(',').map(Number) ?? all.map((_, i) => i);
-    return { option, looks: picks.map((i) => all[i]!) };
-  });
+  const rows = rowsOf();
   // Rows share the height by the shape of their tiles: a portrait is as high as it is wide.
   const tall = rows.map(({ option, looks }) => (option.has('close') ? 1.12 : option.get('pose') === 'run' || option.get('pose') === 'arms' ? 1.6 : 2.1) / looks.length), sum = tall.reduce((a, b) => a + b);
   let y = 0;
@@ -99,7 +102,7 @@ async function main(): Promise<void> {
   await Promise.all([renderer.init(), loadPersonAssets()]);
   if ((q.get('rows') ?? '').includes('fine')) {
     await loadHero();
-    for (const look of Object.values(SETS).flatMap((set) => set())) await dressHero(look);
+    for (const look of rowsOf().flatMap((r) => r.looks)) await dressHero(look);
   }
   const report = { buildMs: [], triangles: [] }, all = tiles(report), scene = new THREE.Scene();
   const skies = new Map([...new Set(all.map((t) => t.light))].map((name) => [name, sky(renderer, ...LIGHTS[name]!.sky, LIGHTS[name]!.fill)]));

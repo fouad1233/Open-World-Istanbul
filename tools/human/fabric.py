@@ -1,7 +1,7 @@
 """python fabric.py <folder with unpacked ambientCG materials>: `public/characters/fabric.webp`, the shared close-up detail of cloth, leather and skin.
 
 Seven tiles of 256 texels, one below the other, as four grey pictures side by side: normal x, normal y, brightness (128 = unchanged), roughness (128 = unchanged).
-Knit: Fabric019, leather: Leather026, smooth woven cloth: Fabric060 (ambientCG, CC0). Denim, canvas, wool and skin are drawn here.
+Knit: Fabric019, leather: Leather026 (ambientCG, CC0). Canvas, denim, wool, smooth cloth and skin are drawn here.
 """
 from __future__ import annotations
 
@@ -17,13 +17,13 @@ N = 256
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../public/characters/fabric.webp')
 
 
-def scan(folder: str, name: str, part: float = 1.0) -> np.ndarray:
+def scan(folder: str, name: str, steep: float = 1.0) -> np.ndarray:
     """Maps of a scanned material: (n, n, 4) nx, ny, brightness, roughness, all around 0."""
     def read(kind: str) -> np.ndarray:
         a = Image.open(glob.glob(f'{folder}/{name}/*_{kind}.jpg')[0]).convert('RGB')
         return np.asarray(a.resize((N, N), Image.LANCZOS), float) / 255
     n, c, r = read('NormalGL'), read('Color').mean(2), read('Roughness')[..., 0]
-    return np.stack([n[..., 0] * 2 - 1, n[..., 1] * 2 - 1, c / c.mean() - 1, r - r.mean()], -1) * [part, part, 1, 1]
+    return np.stack([n[..., 0] * 2 - 1, n[..., 1] * 2 - 1, c / c.mean() - 1, r - r.mean()], -1) * [steep, steep, 1, 1]
 
 
 def relief(h: np.ndarray, deep: float, light: np.ndarray, rough: np.ndarray | None = None) -> np.ndarray:

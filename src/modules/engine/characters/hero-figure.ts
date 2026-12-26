@@ -33,6 +33,8 @@ export class HeroFigure {
   #wish: CharacterLook | null = null;
   #body: BodyClass | null = null;
   #height = 1.75;
+  /** Pictures since somebody was shown. */
+  #alone = 0;
   #closed = false;
 
   /** `size` = edge of the pictures in texels. */
@@ -45,6 +47,9 @@ export class HeroFigure {
   }
 
   begin(): void {
+    // Whoever is gone for a while leaves the body to the next one.
+    if (this.root.visible) this.#alone = 0;
+    else if (++this.#alone > 60) this.#owner = null;
     this.root.visible = false;
   }
 

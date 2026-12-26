@@ -12,6 +12,9 @@ flowchart LR
   AS & O & TR --> X[mixer.ts<br/>arrays, no three.js] --> B[body.ts<br/>one geometry per shape and outfit]
   X -->|in a worker| C
   P & AS --> M[material.ts<br/>skin, hair, cloth, eyes]
+  D[detail.ts<br/>threads, leather, pores] & LI[lighting.ts<br/>skin, strands] --> M
+  H[hero.ts, hero-look.ts<br/>the player: fine parts, pictures, creases] --> M
+  A --> H --> X
   S[skeleton.ts<br/>26 bones, canonical pose] --> B & MO[motion/<br/>clips, blending, IK]
   B & M & MO --> C[modules/engine/characters<br/>heroes and crowds]
   B & M --> PM[person-mesh.ts<br/>one SkinnedMesh]
@@ -38,7 +41,11 @@ const { mesh, bones } = createPerson(look, shape);     // or: a ready SkinnedMes
 | `slots.ts` | Numbers of the colours a vertex may ask for |
 | `wardrobe.ts` | Skin, hair and cloth colours of Istanbul, `citizen(rng, wish)` = one believable person |
 | `palette.ts` | A row of 16 slots with colour and surface per person |
-| `material.ts` | The shading: soft skin, strands, cloth rim, weave, procedural eyes, rain |
+| `material.ts` | The shading: soft skin, strands, cloth rim, weave, close-up detail, procedural eyes, rain |
+| `detail.ts` | Seven small tiles of close-up detail for everybody, laid on by the place in the bind pose; tools to tilt normals |
+| `lighting.ts` | Light that goes through skin; the two highlights of hair strands (player only) |
+| `hero.ts` | The fine level of the player: `hero.bin.gz` over `people.bin.gz`, its outfit and pictures; runs in a worker |
+| `hero-look.ts` | What only the player's shader does: own pictures, creases at bent elbows and knees |
 | `person-mesh.ts` | One person as `SkinnedMesh` |
 | `dev/` | Preview page |
 
@@ -48,6 +55,9 @@ const { mesh, bones } = createPerson(look, shape);     // or: a ready SkinnedMes
 - **Height.** A shape has the natural height of its body (`shape.height`). Scale the figure by `look.height / shape.height`; two people of different height share a geometry.
 - **Colours never change geometry.** Clothes of another colour = another palette row, same shape. In a crowd `row` is an instanced attribute.
 - **What is covered is not drawn, and gives way.** Every part knows what may be worn over it (`PartAsset.under`): triangles that nobody sees are left out, and the rest moves inwards, a skirt below a coat by up to 8 cm. `tools/human/stack.py` finds both for one pose, `tools/human/settle.ts` corrects them for moving people. A new pair of layers needs an entry in its table `UNDER`.
+- **The player** (`HeroMixer`) wears about 30,000 triangles: parts of `hero.bin.gz` replace those of the same name, anything missing there is worn as it is. Short hair is made of cards; `blush` of a card is the way from root to tip, and the head keeps its scalp below them.
+- **The fourth number of a surface** in `palette.ts` names the cloth: its tile in `detail.ts` + 1.
+- **At most 16 values** go from vertex to pixel and the engine needs some: put new numbers into `more` in `material.ts`.
 - **Level 2** has one face per sex and age, no glasses and no moustache.
 - `forgetPerson(shape)` frees a shape. The builder itself never forgets.
 
@@ -58,6 +68,6 @@ npm run -s shot -- page src/kit/person/dev/people.html --query "rows=layers;pose
 npm run -s shot -- page src/kit/person/dev/people.html --query "rows=faces;close;light=evening" --size 1800x1200 -o /tmp/faces.png
 ```
 
-`rows=layers` shows outer over inner clothes; `person.test.ts` measures them in 15 poses and names the place (`dev/layering.ts`). `pose=walk@0.25` or `sit-drive@0.3` = a moment of a real movement.
+`rows=player;fine` shows the level of the player in all clothes that have one. `rows=layers` shows outer over inner clothes; `person.test.ts` measures them in 15 poses and names the place (`dev/layering.ts`). `pose=walk@0.25` or `sit-drive@0.3` = a moment of a real movement.
 
 Skin or an inner layer that shines through cloth: fix the garment (`fit.py`) or the pair (`stack.py`) in `tools/human`, not here. A person in one flat colour: the pictures of `layers.ts` did not load.
