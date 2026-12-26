@@ -1,19 +1,15 @@
-import { Color, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Sphere, Vector3, type BufferGeometry } from 'three/webgpu';
+import { DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Sphere, Vector3, type BufferGeometry, type Color } from 'three/webgpu';
 import type { VehicleModel } from '@contracts/ext/vehicles.ts';
-import type { MeshData, RenderClass } from '@contracts';
-import { classMaterial, meshGeometry } from '@kit/render/index.ts';
-import { copiesOf, lampGeometry, lampMaterial, type LampState } from './lamp-material.ts';
+import { farGeometry, farMaterial } from './far-material.ts';
+import { copiesOf, type LampState } from './lamp-material.ts';
 
-const WHITE = new Color('#ffffff');
-
-/** All distant copies of one vehicle at one level: one draw call per surface class, and one for the lamps. */
+/** All distant copies of one vehicle at one level: one draw call. */
 export class FarBatch {
   readonly root = new Group();
   readonly #model: VehicleModel;
   readonly #shadow: boolean;
-  readonly #geometries: Array<{ cls: RenderClass; geometry: BufferGeometry }>;
-  readonly #lamps: BufferGeometry | null;
-  #meshes: InstancedMesh[] = [];
+  readonly #geometry: BufferGeometry;
+  #mesh: InstancedMesh | null = null;
   #capacity = 0;
   #count = 0;
   #matrices = new InstancedBufferAttribute(new Float32Array(0), 16);
@@ -29,9 +25,7 @@ export class FarBatch {
     this.#model = model;
     this.#shadow = shadow;
     this.root.name = `${key} far`;
-    this.#geometries = Object.entries(model.data.nodes[0]!.meshes).map(([cls, mesh]) => ({ cls: cls as RenderClass, geometry: meshGeometry(mesh as MeshData) }));
-    this.#lamps = model.lampMesh ? lampGeometry(meshGeometry(model.lampMesh), model.lampMesh) : null;
-    this.#lamps?.deleteAttribute('material');
+    this.#geometry = farGeometry(model.data.nodes[0]!.meshes, model.lampMesh);
     this.#grow(4);
   }
 
@@ -51,7 +45,7 @@ export class FarBatch {
 
   /** False = nobody uses it now. */
   end(): boolean {
-    for (const m of this.#meshes) m.count = this.#count;
+    this.#mesh!.count = this.#count;
     this.root.visible = this.#count > 0;
     if (this.#moved) this.#matrices.needsUpdate = true;
     if (this.#tinted) this.#colors.needsUpdate = true;
@@ -77,48 +71,33 @@ export class FarBatch {
     this.#capacity = capacity;
     this.#moved = this.#tinted = this.#switched = true;
     this.#release();
-    const everywhere = new Sphere(new Vector3(), Infinity);
-    const add = (mesh: InstancedMesh, shadow: boolean): void => {
-      mesh.instanceMatrix = this.#matrices;
-      mesh.count = this.#count;
-      mesh.frustumCulled = false;
-      mesh.boundingSphere = everywhere;
-      mesh.matrixAutoUpdate = false;
-      mesh.castShadow = shadow;
-      mesh.receiveShadow = shadow;
-      this.root.add(mesh);
-      this.#meshes.push(mesh);
-    };
-    for (const { cls, geometry } of this.#geometries) {
-      const mesh = new InstancedMesh(geometry, classMaterial(cls), 0);
-      if (cls === 'paint') {
-        mesh.instanceColor = this.#colors;
-        mesh.userData.paint = [WHITE, new Color('#1b1c1e')];
-      }
-      add(mesh, this.#shadow && cls !== 'glass');
-    }
-    if (!this.#lamps) return;
-    // A buffer that grows is a new buffer: the geometry of the lamps belongs to this batch alone.
-    const geometry = this.#lamps.clone();
+    // A buffer that grows is a new buffer: the geometry belongs to this batch alone.
+    const geometry = this.#geometry.clone();
+    geometry.setAttribute('paint', this.#colors);
     geometry.setAttribute('lampA', this.#lampA);
     geometry.setAttribute('lampB', this.#lampB);
-    add(new InstancedMesh(geometry, lampMaterial(true), 0), false);
+    const mesh = new InstancedMesh(geometry, farMaterial(), 0);
+    mesh.instanceMatrix = this.#matrices;
+    mesh.count = this.#count;
+    mesh.frustumCulled = false;
+    mesh.boundingSphere = new Sphere(new Vector3(), Infinity);
+    mesh.matrixAutoUpdate = false;
+    mesh.castShadow = mesh.receiveShadow = this.#shadow;
+    this.root.add(mesh);
+    this.#mesh = mesh;
   }
 
   #release(): void {
-    for (const m of this.#meshes) {
-      m.removeFromParent();
-      m.dispose();
-      if (m.geometry.hasAttribute('lampA')) m.geometry.dispose();
-    }
-    this.#meshes = [];
+    this.#mesh?.removeFromParent();
+    this.#mesh?.dispose();
+    this.#mesh?.geometry.dispose();
+    this.#mesh = null;
   }
 
   dispose(): void {
     this.root.removeFromParent();
     this.#release();
-    for (const g of this.#geometries) g.geometry.dispose();
-    this.#lamps?.dispose();
+    this.#geometry.dispose();
   }
 }
 

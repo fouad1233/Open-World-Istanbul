@@ -2,10 +2,11 @@ import type RAPIER from '@dimforge/rapier3d-compat';
 import { Color, Group, Mesh, type BufferGeometry, type Scene } from 'three/webgpu';
 import type { MeshData, PhysicsService, Point3, RenderClass } from '@contracts';
 import type { VehicleModel } from '@contracts/ext/vehicles.ts';
-import { classMaterial, meshGeometry } from '@kit/render/index.ts';
+import { meshGeometry } from '@kit/render/index.ts';
 import type { VehicleActor } from '../actor.ts';
 import { glassOf, restMatrices } from '../model-parts.ts';
 import { turn } from '../quat.ts';
+import { carMaterialFor } from './car-materials.ts';
 
 /** Seconds a torn-off part lies around, and how many may at once. */
 const LIES = 30, MOST = 16;
@@ -30,7 +31,7 @@ export class Debris {
     const root = new Group(), geometries: BufferGeometry[] = [], paint = v.colors.map((c) => new Color(c)), black = v.wreck >= 0;
     const [lo, hi] = [[1e9, 1e9, 1e9], [-1e9, -1e9, -1e9]] as [number[], number[]];
     const add = (cls: RenderClass, mesh: MeshData): void => {
-      const geometry = meshGeometry(mesh), o = new Mesh(geometry, classMaterial(cls));
+      const geometry = meshGeometry(mesh), o = new Mesh(geometry, carMaterialFor(cls, false));
       o.userData.paint = black ? [new Color('#0c0b0a'), new Color('#0c0b0a')] : paint;
       o.castShadow = o.receiveShadow = cls !== 'glass';
       geometries.push(geometry);

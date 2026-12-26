@@ -35,6 +35,8 @@ function wheelFlat(b: ModelBuilderApi, { radius: R, width: w }: WheelSize, look:
   }
   if (b.lod === 1) {
     b.mat('rubber').lathe([[R * 0.9, -h], [R, -h * 0.8], [R, h * 0.8], [r, h * 0.98]], { segments: 20, caps: false });
+    // Dark gaps between five spokes.
+    if (look.rim !== 'dish') b.mat('black').ring(5, 0, (c) => c.tri([-r * 0.24, h * 0.86, -r * 0.8], [0, h * 0.86, -r * 0.3], [r * 0.24, h * 0.86, -r * 0.8]));
     b.mat('metal-painted', color).lathe([[r, h * 0.98], [r * 0.9, h * 0.6], [0, h * 0.75]], { segments: 20, caps: false });
     return;
   }

@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { InstancedMesh, SkinnedMesh, Vector3, type Mesh, type Object3D } from 'three/webgpu';
-import { classMaterial } from '@kit/render/index.ts';
 import type { VehicleActor } from '../actor.ts';
 import { openYard, type TestYard } from '../yard.ts';
+import { carMaterial } from './car-materials.ts';
 
-const bodyOf = (a: VehicleActor): SkinnedMesh => drawn(a.model.root).find((m) => m.name !== 'lamps' && m.material !== classMaterial('glass')) as SkinnedMesh;
+const bodyOf = (a: VehicleActor): SkinnedMesh => drawn(a.model.root).find((m) => m.name !== 'lamps' && m.material !== carMaterial('glass')) as SkinnedMesh;
 const points = (m: Mesh): Float32Array => (m.geometry.getAttribute('position').array as Float32Array).slice();
 const difference = (a: Float32Array, b: Float32Array): number => a.reduce((most, x, i) => Math.max(most, Math.abs(x - b[i]!)), 0);
 
@@ -29,7 +29,8 @@ describe('stage', () => {
     expect(yard.stage!.counts).toEqual([1, 0, 0, 0]);
     const meshes = drawn(yard.scene);
     expect(meshes.length).toBeGreaterThan(1);
-    expect(meshes.length).toBeLessThanOrEqual(6);
+    // Contact shadow included.
+    expect(meshes.length).toBeLessThanOrEqual(7);
     expect(meshes.some((m) => m instanceof SkinnedMesh)).toBe(true);
     for (const m of meshes) expect(new Vector3().setFromMatrixPosition(m.matrixWorld).length()).toBeLessThan(0.1);
   });
@@ -41,7 +42,8 @@ describe('stage', () => {
     yard.run(0.2);
     expect(yard.stage!.counts).toEqual([0, 1, 0, 0]);
     const far = drawn(yard.scene);
-    expect(far.length).toBeGreaterThan(0);
+    // The car and, once near enough, its contact shadow: nothing else.
+    expect(far).toHaveLength(1);
     for (const m of far) expect((m as InstancedMesh).count ?? 1).toBe(1);
     yard.camera.position.set(0, 2, 5000);
     yard.run(0.2);

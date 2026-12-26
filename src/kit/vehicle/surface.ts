@@ -96,6 +96,8 @@ export interface BeadOptions {
   offset?: number;
   /** Leaves out the segments for which this is true (two ends in surface coordinates). */
   skip?: (a: Vec2, b: Vec2) => boolean;
+  /** Lit almost like the surface it lies on, whatever way its faces are turned. */
+  facing?: boolean;
 }
 
 /**
@@ -123,17 +125,23 @@ export function bead(b: ModelBuilderApi, s: Surface, path: readonly Vec2[], prof
     const [o, c, m] = [p[i]!, across[i]!, nor[i]!];
     return [o[0] + c[0] * x + m[0] * (y + lift), o[1] + c[1] * x + m[1] * (y + lift), o[2] + c[2] * x + m[2] * (y + lift)];
   };
-  const pos: number[] = [], idx: number[] = [];
+  const pos: number[] = [], normals: number[] = [], idx: number[] = [];
   for (let i = 0; i < (closed ? n : n - 1); i++) {
     const j = (i + 1) % n;
     if (opts.skip?.(line[i]!, line[j]!)) continue;
     for (let k = 0; k < profile.length - 1; k++) {
       const base = pos.length / 3;
-      pos.push(...point(i, profile[k]!), ...point(j, profile[k]!), ...point(j, profile[k + 1]!), ...point(i, profile[k + 1]!));
+      const q = [point(i, profile[k]!), point(j, profile[k]!), point(j, profile[k + 1]!), point(i, profile[k + 1]!)] as const;
+      pos.push(...q[0], ...q[1], ...q[2], ...q[3]);
+      if (opts.facing) {
+        const face = normalize(cross([q[1][0] - q[0][0], q[1][1] - q[0][1], q[1][2] - q[0][2]], [q[2][0] - q[0][0], q[2][1] - q[0][1], q[2][2] - q[0][2]]));
+        // A share of the true direction keeps the normal on the outer side of a steep face.
+        for (const at of [i, j, j, i]) normals.push(...normalize([nor[at]![0] + face[0] * 0.3, nor[at]![1] + face[1] * 0.3, nor[at]![2] + face[2] * 0.3]));
+      }
       idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
     }
   }
-  if (idx.length) b.mesh(pos, idx);
+  if (idx.length) b.mesh(pos, idx, opts.facing ? { normals } : {});
 }
 
 /** The turned-in edge of an opening: what gives sheet metal its thickness. `seal` adds the ledge a door closes against. */
@@ -160,22 +168,23 @@ export const GROOVE = '#a6a6a6';
 /**
  * Colours of a panel gap: rolled edge and bottom. A gap is thinner than a pixel from ten metres on, so it is a darker shade
  * of the paint instead of a black line, which would break up into dots. For the same reason its bottom lies only 3 mm deep and
- * faces outwards: deep or steep it would lie in shadow and be black again.
+ * all of it is lit like the panel: deep it would lie in shadow, and a steep edge mirrors the dark ground. The baked shade (`ao`)
+ * tells the paint of the game that this is a gap: it makes it dark close up and lets it fade before it gets thinner than a pixel.
  */
 const shades = (material: string): readonly [readonly [string, string?], readonly [string, string?]] => (/^paint/.test(material) ? [[material, '#dadada'], [material, GROOVE]] : [['black'], ['black']]);
 
 /** Edge of an opening in the body beside a loose panel, with the slanted ledge (`seal` metres wide, down to `depth` below the skin) the panel closes against. */
 export function gapEdge(b: ModelBuilderApi, s: Surface, loop: readonly Vec2[], depth: number, seal: number, material: string, opts: BeadOptions = {}): void {
   if (!b.detail) return;
-  bead(b.mat(...shades(material)[1]).ao(0.85), s, loop, [[0, 0], [GAP - ROLL + 0.001, -0.0025], [seal, -depth]], opts);
+  bead(b.mat(...shades(material)[1]).ao(0.85), s, loop, [[0, 0], [GAP - ROLL + 0.001, -0.0025], [seal, -depth]], { ...opts, facing: true });
 }
 
 /** Rolled edge of a loose panel. */
 export function rolledEdge(b: ModelBuilderApi, s: Surface, loop: readonly Vec2[], depth: number, material: string, opts: BeadOptions = {}): void {
   if (!b.detail) return;
   const [roll, bottom] = shades(material);
-  bead(b.mat(...bottom).ao(0.85), s, loop, [[-ROLL, -depth], [-ROLL, -0.002]], opts);
-  bead(b.mat(...roll).ao(0.8), s, loop, [[-ROLL, -0.002], [0, 0]], opts);
+  bead(b.mat(...bottom).ao(0.85), s, loop, [[-ROLL, -depth], [-ROLL, -0.002]], { ...opts, facing: true });
+  bead(b.mat(...roll).ao(0.8), s, loop, [[-ROLL, -0.002], [0, 0]], { ...opts, facing: true });
 }
 
 /** Adds the points where an open line crosses a crease; a chord across it would dive under the skin. */
@@ -193,8 +202,8 @@ export function seam(b: ModelBuilderApi, s: Surface, path: readonly Vec2[], opts
   if (!b.detail) return;
   const w = (opts.width ?? 0.009) / 2, line = atCreases(densify(path, 0.12, opts.closed ?? false), s.creases?.v ?? []), [soft, dark] = shades(opts.material ?? 'paint');
   b.at({}, (c) => {
-    bead(c.mat(...soft).ao(0.8), s, line, [[-w, 0], [0, 0]], { closed: false, offset: 0.0014, ...opts });
-    bead(c.mat(...dark).ao(0.85), s, line, [[0, 0], [w, 0]], { closed: false, offset: 0.0014, ...opts });
+    bead(c.mat(...soft).ao(0.8), s, line, [[-w, 0], [0, 0]], { closed: false, offset: 0.003, facing: true, ...opts });
+    bead(c.mat(...dark).ao(0.85), s, line, [[0, 0], [w, 0]], { closed: false, offset: 0.003, facing: true, ...opts });
   });
 }
 
