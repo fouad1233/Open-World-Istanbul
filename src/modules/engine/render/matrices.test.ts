@@ -24,3 +24,21 @@ it('makes new matrices only for what has moved, and for everything below it', ()
   expect(house.matrix.elements[14]).toBe(5);
   made.mockRestore();
 });
+
+it('notices a matrix written by hand and a thing that now hangs on another', () => {
+  const scene = new Group(), left = new Group(), right = new Group(), sign = new Object3D();
+  scene.add(left, right);
+  left.position.x = -10;
+  right.position.x = 10;
+  left.add(sign);
+  sign.matrixAutoUpdate = false;
+  sign.matrix.makeTranslation(1, 0, 0);
+  updateMatrices(scene);
+  expect(sign.matrixWorld.elements[12]).toBe(-9);
+  sign.matrix.makeTranslation(2, 0, 0);
+  updateMatrices(scene);
+  expect(sign.matrixWorld.elements[12]).toBe(-8);
+  right.add(sign);
+  updateMatrices(scene);
+  expect(sign.matrixWorld.elements[12]).toBe(12);
+});

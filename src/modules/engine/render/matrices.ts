@@ -1,7 +1,7 @@
 import { Object3D } from 'three/webgpu';
 
-/** Place, turn and size from which the matrix of a thing was made last. */
-interface Placed extends Object3D { placed?: Float64Array }
+/** Place, turn and size from which the matrix of a thing was made last, or the matrix itself if somebody else makes it, and what it hung on. */
+interface Placed extends Object3D { placed?: Float64Array; placedIn?: Object3D | null }
 
 /**
  * World matrices, once per frame. three.js makes the matrices of every object of the scene anew for this, moving or not. Here only what has
@@ -11,7 +11,14 @@ interface Placed extends Object3D { placed?: Float64Array }
 export function updateMatrices(root: Object3D, depth = 0, force = false): void {
   // Bones, cameras and skins have a way of their own.
   if (depth && root.updateMatrixWorld !== Object3D.prototype.updateMatrixWorld) return root.updateMatrixWorld(force);
-  if (root.matrixAutoUpdate && moved(root)) root.updateMatrix();
+  if (root.matrixAutoUpdate) {
+    if (moved(root)) root.updateMatrix();
+  } else if (written(root)) root.matrixWorldNeedsUpdate = true;
+  // Hung on something else, or new in the scene: three.js does not say so.
+  if ((root as Placed).placedIn !== root.parent) {
+    (root as Placed).placedIn = root.parent;
+    root.matrixWorldNeedsUpdate = true;
+  }
   if (root.matrixWorldNeedsUpdate || force) {
     if (root.parent) root.matrixWorld.multiplyMatrices(root.parent.matrixWorld, root.matrix);
     else root.matrixWorld.copy(root.matrix);
@@ -46,5 +53,18 @@ function moved(o: Placed): boolean {
   k[9] = s.z;
   // First number of the matrix, as `compose` writes it.
   k[10] = (1 - (q.y * (q.y + q.y) + q.z * (q.z + q.z))) * s.x;
+  return true;
+}
+
+/** A matrix written by hand, without a word to anybody. Every turn shows in at least two of the three numbers on the diagonal. */
+function written(o: Placed): boolean {
+  const { elements: e } = o.matrix, k = (o.placed ??= new Float64Array(11).fill(NaN));
+  if (k[0] === e[12] && k[1] === e[13] && k[2] === e[14] && k[3] === e[0] && k[4] === e[5] && k[5] === e[10]) return false;
+  k[0] = e[12]!;
+  k[1] = e[13]!;
+  k[2] = e[14]!;
+  k[3] = e[0]!;
+  k[4] = e[5]!;
+  k[5] = e[10]!;
   return true;
 }
