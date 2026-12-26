@@ -12,7 +12,7 @@ export const LEAF_SHADOW = 42;
 export const THIN = 1.2;
 
 /** Small plants change earlier: what counts is the size on the screen. */
-export const sizeFactor = (height: number): number => Math.min(1.5, Math.max(0.16, (height / 12) ** 0.75));
+export const sizeFactor = (height: number): number => Math.min(1.5, Math.max(0.3, (height / 12) ** 0.75));
 
 /** Where a plant of this rank disappears; `full` = distance up to which all of them stand. */
 export const reach = (rank: number, full: number): number => full * Math.max(rank, 0.5 / 32) ** (-1 / THIN);

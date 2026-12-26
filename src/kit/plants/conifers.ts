@@ -32,7 +32,7 @@ export function stonePine(b: ModelBuilderApi, o: PlantOptions = {}): void {
   const s = at([{ h: 14, r: 5.6, thick: 3.7, seed: 121 }, { h: 11, r: 4.6, thick: 3.3, seed: 127 }, { h: 17, r: 6.6, thick: 4.2, seed: 131 }], o);
   crown(b, {
     seed: s.seed, bottom: s.h - s.thick, top: s.h, radius: s.r, clouds: 19, cloud: 0.31, squash: 0.62, profile: (t) => 1 - 0.55 * t * t, leaves: { mat: 'leaves-pine', tints: ['#5f8147', '#527340', '#6d8d52', '#486638'] },
-    sprays: 1010, spray: s.r * 0.2, droop: -0.42, lean: [s.r * 0.1, -s.r * 0.06], wood: { mat: 'bark', tint: '#8d6a50', r: s.h * 0.019, fork: s.h - s.thick - 1.6, boughs: 9 },
+    sprays: 1010, spray: s.r * 0.23, droop: -0.42, lean: [s.r * 0.1, -s.r * 0.06], wood: { mat: 'bark', tint: '#8a7060', r: s.h * 0.019, fork: s.h - s.thick - 1.6, boughs: 9 },
   });
 }
 
@@ -41,7 +41,7 @@ export function pine(b: ModelBuilderApi, o: PlantOptions = {}): void {
   const s = at([{ h: 15, r: 3.9, low: 4.2, seed: 137, cone: 0.8 }, { h: 12, r: 3.4, low: 2.6, seed: 139, cone: 0.9 }, { h: 19, r: 4.6, low: 7, seed: 149, cone: 0.66 }], o);
   crown(b, {
     seed: s.seed, bottom: s.low, top: s.h, radius: s.r, clouds: 20, cloud: 0.36, taper: 0.55, squash: 0.55, profile: (t) => (1 - s.cone * t) * (0.82 + 0.18 * Math.cos(t * 26)), leaves: { mat: 'leaves-pine', tints: ['#527243', '#456339', '#5f7f4e', '#698452'] },
-    sprays: 1030, spray: s.r * 0.27, droop: -0.18, lean: [rngLean(s.seed), 0.3], wood: { mat: 'bark', tint: '#7d5a45', r: s.h * 0.0165, fork: s.low, boughs: 8 },
+    sprays: 1030, spray: s.r * 0.27, droop: -0.18, lean: [rngLean(s.seed), 0.3], wood: { mat: 'bark', tint: '#7a6354', r: s.h * 0.0165, fork: s.low, boughs: 8 },
   });
 }
 

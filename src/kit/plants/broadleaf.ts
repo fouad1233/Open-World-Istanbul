@@ -67,9 +67,9 @@ export function streetTree(b: ModelBuilderApi, o: PlantOptions = {}): void {
 /** Laurel, flowering oleander and low clipped green. */
 export function shrub(b: ModelBuilderApi, o: PlantOptions = {}): void {
   const s = pick([
-    { seed: 103, bottom: 0.02, top: 1.7, radius: 1.05, clouds: 9, cloud: 0.5, sprays: 420, spray: 0.36, tints: ['#48692f', '#557838', '#3e5c2a'] },
-    { seed: 107, bottom: 0.1, top: 2.3, radius: 1.3, clouds: 10, cloud: 0.42, sprays: 460, spray: 0.42, tints: ['#5f7b45', '#6f8a52', '#526e3c'], accent: { mat: 'leaves-judas', tints: ['#e07aa0', '#f0a5bd', '#d45c86'], share: 0.24 } },
-    { seed: 109, bottom: 0, top: 0.85, radius: 1.15, clouds: 11, cloud: 0.42, sprays: 420, spray: 0.3, tints: ['#5a7a34', '#688a3d', '#4d6b2e'] },
+    { seed: 103, bottom: 0.02, top: 1.7, radius: 1.05, clouds: 9, cloud: 0.5, sprays: 900, spray: 0.29, tints: ['#48692f', '#557838', '#3e5c2a'] },
+    { seed: 107, bottom: 0.1, top: 2.3, radius: 1.3, clouds: 10, cloud: 0.42, sprays: 1000, spray: 0.36, tints: ['#5f7b45', '#6f8a52', '#526e3c'], accent: { mat: 'leaves-judas', tints: ['#e07aa0', '#f0a5bd', '#d45c86'], share: 0.24 } },
+    { seed: 109, bottom: 0, top: 0.85, radius: 1.15, clouds: 11, cloud: 0.42, sprays: 900, spray: 0.23, tints: ['#5a7a34', '#688a3d', '#4d6b2e'] },
   ], o);
   crown(b, { ...s, profile: ball, leaves: { mat: 'leaves', tints: s.tints }, droop: -0.1 });
 }

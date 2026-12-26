@@ -12,7 +12,7 @@ import type { ViewCone } from './view-cone.ts';
 
 const PATCH = 4;
 /** Tufts per patch and pass, one card each. */
-export const TUFTS = 160;
+export const TUFTS = 200;
 
 type Out<T> = T & { assign(v: T): void };
 const out = <T>(type: string, name: string): Out<T> => varyingProperty(type as 'float', name) as unknown as Out<T>;
@@ -44,7 +44,7 @@ export class Grass {
   }
 
   #material(scene: PlantScene, ground: DataTexture): LeafMaterial {
-    const uv = out<V2>('vec2', 'vGrassUv'), tint = out<V3>('vec3', 'vGrassTint'), look = out<V3>('vec3', 'vGrassLook'), m = new LeafMaterial(look.y);
+    const uv = out<V2>('vec2', 'vGrassUv'), tint = out<V3>('vec3', 'vGrassTint'), look = out<V2>('vec2', 'vGrassLook'), m = new LeafMaterial(look.y.mul(0.35) as F);
     const colors = uniformArray(GROUND.map((g) => new Color(g.color)), 'color');
     m.positionNode = Fn(() => {
       const plot = attribute<'vec3'>('plot', 'vec3'), patch = plot.xy, v = int(vertexIndex), k = v.mod(int(4)), tuft = v.div(int(4)).add(int(plot.z).mul(int(TUFTS))).toVar();
@@ -62,7 +62,7 @@ export class Grass {
       // The last tufts sink into the ground; the few that stand far away are wider.
       const grow = smoothstep(0, 0.07, left.sub(order.mul(0.98))).toVar(), size = r(4).mul(0.7).add(0.65).mul(grow).toVar();
       const flower = r(3).mul(float(tuft).lessThan(TUFTS).select(1, 9)).lessThan(here.w.fract().mul(2)).toVar(), high = here.z.greaterThan(0.2).toVar();
-      const width = here.z.mul(0.8).add(0.24).mul(eye.div(26).add(1)).mul(size), tall = here.z.mul(1.3).mul(worn.mul(-0.4).add(1)).add(select(flower, 0.13, 0)).mul(size).toVar();
+      const width = here.z.mul(0.8).add(0.17).mul(eye.div(40).add(1)).mul(size), tall = here.z.mul(1.55).mul(worn.mul(-0.4).add(1)).add(select(flower, 0.13, 0)).mul(size).toVar();
       const a = r(5).mul(Math.PI * 2), side = select(k.equal(int(0)).or(k.equal(int(3))), -0.5, 0.5), up = select(k.lessThan(int(2)), 0, 1);
       const gust = sin(globals.time.mul(1.9).add(at.x.mul(0.35)).add(at.y.mul(0.27))).mul(0.5).add(sin(globals.time.mul(4.7).add(at.x.mul(1.9)).sub(at.y.mul(1.3))).mul(0.22)).add(0.6);
       const bend = globals.wind.xz.mul(0.012).mul(gust).add(vec2(r(6), r(7)).sub(0.5).mul(0.7)).mul(up).mul(tall).toVar();
@@ -70,10 +70,10 @@ export class Grass {
       const column = select(flower, 0.5, select(high, 0, select(r(8).lessThan(0.3), 0.5, 0))), row = select(flower.or(high), 0.5, 0);
       uv.assign(vec2(float(side).add(0.5).mul(0.496).add(0.002).add(column), float(up).mul(0.49).add(row).add(0.002)) as V2);
       const base = colors.element(int(here.w)) as unknown as V3, own = r(10);
-      const green = base.mul(mix(vec3(0.86, 0.95, 0.72), vec3(1.16, 1.1, 0.92), own)).mul(mix(vec3(0.9, 1.02, 0.86), vec3(1.42, 1.16, 0.9), dry.mul(dry)));
+      const green = base.mul(mix(vec3(0.86, 0.84, 0.7), vec3(1.14, 1.02, 0.9), own)).mul(mix(vec3(0.9, 1.02, 0.86), vec3(1.42, 1.16, 0.9), dry.mul(dry)));
       const bloom = select(own.lessThan(0.55), vec3(0.62, 0.61, 0.56), select(own.lessThan(0.82), vec3(0.62, 0.46, 0.05), select(own.lessThan(0.92), vec3(0.5, 0.05, 0.03), vec3(0.3, 0.22, 0.5))));
-      tint.assign(select(flower.and(float(up).greaterThan(0.5)), bloom, green.mul(mix(0.72, 1.12, float(up)))) as V3);
-      look.assign(vec3(0, up, 0) as V3);
+      tint.assign(select(flower.and(float(up).greaterThan(0.5)), bloom, green.mul(mix(0.92, 1.1, float(up)))) as V3);
+      look.assign(vec2(0, up) as V2);
       (normalLocal as unknown as Out<V3>).assign(vec3(bend.x, 1, bend.y).normalize() as unknown as V3);
       return vec3(at.x.add(cos(a).mul(side).mul(width)).add(bend.x), y.add(float(up).mul(tall)).sub(0.01), at.y.add(sin(a).mul(side).mul(width)).add(bend.y));
     })();
@@ -84,7 +84,7 @@ export class Grass {
     m.roughnessNode = w.roughness;
     m.metalnessNode = float(0);
     m.normalNode = normalViewGeometry;
-    m.aoNode = look.y.mul(0.4).add(0.6);
+    m.aoNode = look.y.mul(0.2).add(0.8);
     return m;
   }
 

@@ -13,17 +13,17 @@ export function tulipBed(b: ModelBuilderApi, o: { w?: number; d?: number; colors
   // Leaves first, as one low green carpet, then the heads.
   const carpet = lod === 0 ? 170 : lod === 1 ? 44 : 5;
   for (let i = 0; i < carpet; i++) {
-    const k = lod === 0 ? 0.3 : lod === 1 ? 0.42 : 1.5, to = unit([rng.range(-0.5, 0.5), 1, rng.range(-0.5, 0.5)]);
+    const k = lod === 0 ? 0.3 : lod === 1 ? 0.5 : 1.5, to = unit([rng.range(-0.5, 0.5), 1, rng.range(-0.5, 0.5)]);
     spray(b, rng, { mat: 'leaves', at: [rng.range(-0.48, 0.48) * w, 0.03, rng.range(-0.46, 0.46) * d], to, face: anyDirection(rng), length: lod === 2 ? 0.4 : k * rng.range(0.8, 1.15), width: k * 0.7, normal: [to[0], 1, to[2]], ao: 0.75, tint: shade(rng.pick(['#5f8a45', '#729a55', '#507a3b']), rng.range(0.9, 1.1)), fold: 0.1 });
   }
   if (lod === 2) return;
-  const n = Math.round(w * d * (lod === 0 ? 26 : 4.5)), across = Math.max(1, Math.round(Math.sqrt((n * d) / w))), along = Math.ceil(n / across), size = lod === 0 ? 1 : 1.9;
+  const n = Math.round(w * d * (lod === 0 ? 26 : 8.5)), across = Math.max(1, Math.round(Math.sqrt((n * d) / w))), along = Math.ceil(n / across), size = lod === 0 ? 1 : 1.35;
   for (let j = 0; j < across; j++) for (let i = 0; i < along; i++) {
     const x = ((i + 0.5 + rng.range(-0.3, 0.3)) / along - 0.5) * w * 0.94, z = ((j + 0.5 + rng.range(-0.3, 0.3)) / across - 0.5) * d * 0.9, h = rng.range(0.34, 0.44), band = Math.floor((x / w + 0.5 + 0.16 * Math.sin((z / d) * 5)) * 3.999);
     const color = shade(colors[((band % colors.length) + colors.length) % colors.length]!, rng.range(0.9, 1.08)), r = 0.034 * size, H = 0.085 * size, a = rng.range(0, 1.57);
     const ring: Vec3[] = [0, 1, 2, 3].map((q) => [x + Math.cos(a + q * 1.571) * r, h + H * 0.5, z + Math.sin(a + q * 1.571) * r]), foot: Vec3 = [x, h, z], top: Vec3 = [x, h + H * 1.05, z];
     b.mat('plastic', color).ao(1);
-    b.mesh([...foot, ...ring.flat(), ...top], [1, 2, 0, 1, 5, 2, 2, 3, 0, 2, 5, 3, 3, 4, 0, 3, 5, 4, 4, 1, 0, 4, 5, 1], { normals: [0, -0.3, 1, ...ring.flatMap((p) => unit([p[0] - x, 0.02, p[2] - z])), 0, 1, 0], uvs: new Array(12).fill(0) });
+    b.mesh([...foot, ...ring.flat(), ...top], lod === 0 ? [1, 2, 0, 1, 5, 2, 2, 3, 0, 2, 5, 3, 3, 4, 0, 3, 5, 4, 4, 1, 0, 4, 5, 1] : [1, 5, 2, 2, 5, 3, 3, 5, 4, 4, 5, 1], { normals: [0, -0.3, 1, ...ring.flatMap((p) => unit([p[0] - x, 0.02, p[2] - z])), 0, 1, 0], uvs: new Array(12).fill(0) });
     if (lod === 0) b.mat('leaves', '#7fa35c').mesh([x - 0.006, 0.05, z, x + 0.006, 0.05, z, x + 0.006, h + 0.01, z, x - 0.006, h + 0.01, z], [0, 1, 2, 0, 2, 3], { normals: [0, 0.5, 1, 0, 0.5, 1, 0, 0.5, 1, 0, 0.5, 1], uvs: [0.3, 0.3, 0.31, 0.3, 0.31, 0.4, 0.3, 0.4] });
   }
   b.ao(1);

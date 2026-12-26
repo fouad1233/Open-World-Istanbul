@@ -72,11 +72,11 @@ function foliage(b: ModelBuilderApi, s: CrownSpec, set: readonly Cloud[], count:
       const out = unit([(p[0] - middle[0]) / s.radius, ((p[1] - middle[1]) / h) * 1.7, (p[2] - middle[2]) / s.radius]);
       const depth = Math.min(1, Math.hypot((p[0] - middle[0]) / s.radius, ((p[1] - middle[1]) / h) * 1.8, (p[2] - middle[2]) / s.radius));
       const wild = anyDirection(rng), to = unit([d[0] * 0.75 + wild[0] * 0.75, d[1] * 0.55 + wild[1] * 0.5 - (s.droop ?? 0.25), d[2] * 0.75 + wild[2] * 0.75]);
-      const l = length * rng.range(0.75, 1.25), low = add(p, to, -l * 0.5);
+      const l = length * rng.range(0.75, 1.25) * (accent && b.lod === 0 ? 0.72 : 1), low = add(p, to, -l * 0.5);
       // Large sprays of the coarse levels must not make the plant taller.
       const foot: Vec3 = [low[0], low[1] - Math.max(0, Math.max(low[1], low[1] + to[1] * l) - s.top), low[2]];
       spray(b, rng, {
-        mat: leaves.mat, bough: b.lod > 0, at: foot, to, face: unit(add(d, anyDirection(rng), 0.55)), length: l, width: l * rng.range(0.72, 0.95),
+        mat: leaves.mat, bough: b.lod > 0 || length > 1.2, at: foot, to, face: unit(add(d, anyDirection(rng), 0.55)), length: l, width: l * rng.range(0.72, 0.95),
         normal: [d[0] * 0.5 + out[0] * 0.7, d[1] * 0.5 + out[1] * 0.7 + 0.2, d[2] * 0.5 + out[2] * 0.7],
         // Low, inner and downward leaves stand in the shade of the rest; this is what gives a crown its volume.
         ao: Math.min(1, (0.34 + 0.66 * depth ** 1.4) * (0.8 + 0.2 * d[1]) * (0.82 + 0.25 * Math.max(0, (p[1] - s.bottom) / h))),

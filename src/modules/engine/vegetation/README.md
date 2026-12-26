@@ -28,14 +28,18 @@ flowchart TB
 | `instance.ts` | A plant in four numbers: x, y, z, and shape + turn + size + rank in one integer |
 | `shapes.ts` | Models to quads in one integer texture; the shader reads corner n of shape s |
 | `plant-field.ts` | Which plants and blocks are drawn; seven meshes |
-| `leaf-material.ts`, `picture-material.ts`, `leaf-light.ts` | Leaves, pictures, light through leaves |
-| `grass.ts`, `ground-window.ts` | Tufts and wild flowers that the vertex shader plants itself |
+| `leaf-material.ts`, `picture-material.ts` | Leaves, pictures; the light through leaves is `LeafMaterial` of `kit/render/foliage.ts` |
+| `grass.ts`, `ground-window.ts` | Tufts, clover and wild flowers that the vertex shader plants itself |
 
 ## How it works
 
 - **One draw call per level, whatever the species.** All shapes have the same number of corners and lie in one texture; an instance only says which shape.
-- **Levels** (12 m tree): leaves to 34 m, fewer leaves to 112 m, then one picture that turns to the camera. Small plants change earlier, by `sizeFactor`. Two levels share the pixels by a noise while they change, so nothing pops.
+- **Levels** (12 m tree): leaves to 28 m, fewer leaves to 100 m, then one picture that turns to the camera. Small plants change earlier, by `sizeFactor`. Two levels share the pixels by a noise while they change, so nothing pops.
 - **Rank.** Every plant has a fixed random rank. In a closed wood the high ranks shrink away with distance and the others grow wider. Ranks above 0.6 exist only in near tiles.
+- **Coverage.** The masks keep their share of solid pixels in every mip when they are cut at `LEAF_CUT`, so crowns neither thin out nor swell far away and no shader corrects it.
+- **Overdraw.** Twigs are cut to their outline, and the lists run from near to far in rings: what stands behind a crown fails the depth test.
+- **Light.** Normals follow the crown, not the card. Leaves look for shadows a part of the crown radius nearer to the sun, so the lit side is not speckled by its own twigs, and they glow when one looks against the sun.
+- **Grass.** One card per tuft with one of four pictures. Patches near the feet are drawn up to four times with other tufts, farther out once (`grassShare`). Dry and trodden places come from waves that fit into the 512 m steps of the anchor.
 - **Shadows.** Up to 42 m level 1 throws the shadow, beyond that the picture of the tree turned to the sun. Both meshes are in the scene all the time; in the picture their corners fall into one point.
 - **Clear zones** of districts with `trees` or `buildings` keep planted trees away; mapped trees are removed by `openTile`.
 - **Planting is fixed in the world**: the same place gives the same plant in every session and across tile borders.

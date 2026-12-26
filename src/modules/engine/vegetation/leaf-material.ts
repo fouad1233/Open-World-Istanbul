@@ -44,7 +44,7 @@ export function leafMaterial(scene: PlantScene, lod: 0 | 1, shadow = false): Lea
   const g = grain(), here = lod === 0 ? g.greaterThanEqual(level.x) : g.lessThan(level.x).and(g.greaterThanEqual(level.y));
   m.maskNode = here.and(wood.or(t.height.greaterThan(mix(LEAF_CUT, 1, edgeOn))));
   const w = weather({
-    color: tint.mul(t.color) as V3, roughness: mix(0.95, 0.76, leaf).mul(t.roughness) as F, metalness: float(0), normal: vec3(t.normal.xy.mul(0.8), t.normal.z) as V3,
+    color: tint.mul(t.color) as V3, roughness: mix(0.95, 0.76, leaf).mul(t.roughness) as F, metalness: float(0), normal: vec3(t.normal.xy.mul(1.2), t.normal.z) as V3,
   }, { height: t.ao, open: look.z });
   m.colorNode = w.color;
   m.roughnessNode = w.roughness;

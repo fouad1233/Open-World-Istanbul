@@ -59,7 +59,7 @@ class Card:
         a = pick(ndimage.gaussian_filter(s.alpha, soft) if soft else s.alpha)
         color = np.stack([pick(ndimage.gaussian_filter(s.color[..., i], soft) if soft else s.color[..., i]) for i in range(3)], -1)
         nx, ny = pick(s.normal[..., 0]), pick(s.normal[..., 1])
-        lean = self.rng.normal(0, 0.22, 2)
+        lean = self.rng.normal(0, 0.34, 2)
         normal = np.stack([nx * c - ny * q + lean[0], nx * q + ny * c + lean[1]], -1)
         rows, cols = (np.arange(side) + int(y - side / 2)) % N, (np.arange(side) + int(x - side / 2)) % N
         where = np.ix_(rows, cols)
@@ -90,7 +90,7 @@ class Card:
         ratio = self.color / np.maximum(mean, 1e-4)
         grey = (ratio @ LUMA)[..., None]
         ratio = grey + (ratio - grey) * chroma
-        inner = 0.45 + 0.65 * self.depth
+        inner = 0.36 + 0.78 * self.depth
         ratio = ratio * inner[..., None]
         ratio /= ratio[solid].mean(0)
         # What lies under the holes shows in the small mips: keep it leaf-coloured.
@@ -152,7 +152,7 @@ def inside(dx: float, dy: float, room: float = 0.97) -> bool:
     return abs(dx) + abs(dy) < HALF * room
 
 
-def twigs(c: Card, sprites: list[Sprite], count: int, length: tuple[float, float], spread: float, wood: tuple[float, float, float], limbs: int = 7) -> None:
+def twigs(c: Card, sprites: list[Sprite], count: int, length: tuple[float, float], spread: float, wood: tuple[float, float, float], limbs: int = 8) -> None:
     """
     Draws the eight twigs: a stem with side shoots and leaves that hang on them. No leaf crosses the edge of its diamond, so a
     kite of two triangles shows a whole twig with the outline of its leaves and wastes no pixels on empty corners.
@@ -173,28 +173,34 @@ def twigs(c: Card, sprites: list[Sprite], count: int, length: tuple[float, float
         weights[0] *= 0.6
         weights /= weights.sum()
         for i in range(count):
-            for _ in range(40):
+            # Of a few places the emptiest: leaves hang beside each other and turn to the light, they do not pile up.
+            best, choice = 2.0, None
+            for _ in range(7):
                 x, y, a, n = shoots[rng.choice(len(shoots), p=weights)]
-                t = rng.uniform(0.12, 1) ** 0.75 * n
+                t = rng.uniform(0.2, 1) ** 0.6 * n
                 turn, size = a + rng.choice([-1, 1]) * rng.uniform(0.1, spread), rng.uniform(*length)
                 fx, fy = x - np.sin(a) * t, y - np.cos(a) * t
                 tx, ty = fx - np.sin(turn) * size, fy - np.cos(turn) * size
                 # The flanks of the leaf must stay inside as well.
                 wide = size * 0.3
                 if inside(tx, ty) and inside((fx + tx) / 2 + np.cos(turn) * wide, (fy + ty) / 2 - np.sin(turn) * wide) and inside((fx + tx) / 2 - np.cos(turn) * wide, (fy + ty) / 2 + np.sin(turn) * wide):
-                    c.stamp(sprites[rng.integers(len(sprites))], cx + (fx + tx) / 2, cy + (fy + ty) / 2, size, turn, i / count, rng.uniform(0.84, 1.14))
-                    break
+                    px, py, r = int(cx + (fx + tx) / 2), int(cy + (fy + ty) / 2), max(2, int(size * 0.3))
+                    full = c.alpha[np.ix_(np.arange(py - r, py + r + 1, 3) % N, np.arange(px - r, px + r + 1, 3) % N)].mean()
+                    if full < best:
+                        best, choice = full, (cx + (fx + tx) / 2, cy + (fy + ty) / 2, size, turn)
+            if choice:
+                c.stamp(sprites[rng.integers(len(sprites))], *choice, i / count, rng.uniform(0.72, 1.24))
 
 
 def broad() -> Layer:
     c = Card(1)
-    twigs(c, cut('acg:LeafSet024'), 150, (44, 70), 1.0, (0.3, 0.3, 0.1))
+    twigs(c, cut('acg:LeafSet024'), 112, (30, 52), 0.95, (0.3, 0.3, 0.1))
     return c.layer()
 
 
 def plane_tree() -> Layer:
     c = Card(2)
-    twigs(c, cut('acg:LeafSet010'), 74, (66, 112), 1.1, (0.36, 0.36, 0.1), limbs=6)
+    twigs(c, cut('acg:LeafSet010'), 60, (48, 86), 1.0, (0.36, 0.36, 0.1), limbs=6)
     return c.layer(chroma=0.5)
 
 
@@ -207,7 +213,7 @@ def ivy() -> Layer:
 def cypress() -> Layer:
     c = Card(4)
     # The scan shows the sprays lying down; they grow upwards.
-    twigs(c, cut('acg:LeafSet019', turn=3), 46, (110, 200), 0.4, (0.26, 0.28, 0.1), limbs=6)
+    twigs(c, cut('acg:LeafSet019', turn=3), 52, (90, 170), 0.45, (0.26, 0.28, 0.1), limbs=6)
     return c.layer(chroma=0.5)
 
 
@@ -228,7 +234,7 @@ def pine() -> Layer:
             lines.append((75, y, 75 + np.sin(a) * n, y - np.cos(a) * n, 2.7, rng.uniform(0.65, 1.35)))
         tufts.append(strokes((150, 150), lines, (0.8, 1.0, 0.62)))
     c = Card(6)
-    twigs(c, tufts, 60, (92, 140), 0.8, (0.55, 0.4, 0.28), limbs=6)
+    twigs(c, tufts, 66, (84, 128), 0.85, (0.55, 0.4, 0.28), limbs=6)
     return c.layer(chroma=0.6)
 
 
@@ -246,7 +252,7 @@ def blossom() -> Layer:
         normal = np.stack([xx, -yy], -1) * 0.7
         flowers.append(painted(shade, normal, alpha, (1.0, rng.uniform(0.86, 1.0), rng.uniform(0.95, 1.05))))
     c = Card(8)
-    twigs(c, flowers, 430, (17, 31), 1.5, (0.5, 0.4, 0.4), limbs=9)
+    twigs(c, flowers, 300, (17, 31), 1.4, (0.5, 0.4, 0.4), limbs=9)
     return c.layer(chroma=0.9)
 
 

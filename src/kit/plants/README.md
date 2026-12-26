@@ -1,6 +1,7 @@
 # kit/plants — trees and garden green of Istanbul
 
-Drawn with `ModelBuilder` from two things only: tapered wood (`limb`) and folded kites full of leaves (`spray`). No balls, no single leaves.
+Drawn with `ModelBuilder` from two things only: tapered wood (`limb`) and twigs (`spray`): a folded kite of two triangles, cut to the outline of one of the
+eight twigs in a leaf picture ([`tools/textures/leaves.py`](../../../tools/textures/leaves.py)). No balls, no single leaves, no empty corners.
 
 ```mermaid
 flowchart LR
@@ -30,7 +31,8 @@ potPlant(b, 'laurel');                                      // geranium, laurel,
 | `streetTree` | 10 round, 13 upright, 9 wide and light, 5.2 clipped ball |
 | `shrub` | laurel 1.7, oleander 2.3, low green 0.85 |
 
-- **Levels.** LOD 0 up to 2500 triangles, LOD 1 up to 400, LOD 2 up to 20. All levels use the same clouds, so the outline stays; far levels have fewer, larger sprays.
+- **Levels.** LOD 0 up to 2500 triangles, LOD 1 up to 400, LOD 2 up to 20. All levels use the same clouds, so the outline stays; far levels have fewer, larger sprays
+  with four twigs each (`bough`), so the leaves stay small.
 - **Light.** The normals of a spray follow the outside of the crown, `ao` darkens what lies inside and below. This makes the volume; do not flatten it.
 - A model with one of these trees spends its own triangle budget. Trees that only decorate the map belong into the map data or the ground classes: the `vegetation` module draws them for almost nothing.
 - Add a plant: a function in one of the files, a line in `PLANTS` with the measured size. The list may hold 32 shapes. The map stores numbers of `SHAPES` nowhere, so the order is free.

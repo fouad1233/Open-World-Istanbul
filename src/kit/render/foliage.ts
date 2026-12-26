@@ -28,8 +28,10 @@ class LeafLight extends PhysicalLightingModel {
     super.direct(light, builder);
     const { lightDirection, lightColor, reflectedLight } = light as unknown as { lightDirection: Node<'vec3'>; lightColor: Node<'vec3'>; reflectedLight: { directDiffuse: { addAssign(n: unknown): void } } };
     const behind = normalView.dot(lightDirection).negate().mul(0.7).add(0.3).clamp(), against = positionViewDirection.dot(lightDirection).negate().clamp();
+    // Green leaves shine yellow, petals keep their colour.
+    const petal = diffuseColor.r.sub(diffuseColor.g).mul(8).clamp();
     const through = behind.mul(against.mul(against).mul(1.1).add(0.6));
-    reflectedLight.directDiffuse.addAssign(lightColor.mul(diffuseColor.rgb).mul(vec3(1.2, 1.12, 0.42)).mul(through).mul(this.#leaf).mul(0.62 / Math.PI));
+    reflectedLight.directDiffuse.addAssign(lightColor.mul(diffuseColor.rgb).mul(vec3(1.2, 1.12, mix(0.42, 1.1, petal))).mul(through).mul(this.#leaf).mul(0.62 / Math.PI));
   }
 }
 

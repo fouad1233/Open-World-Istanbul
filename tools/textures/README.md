@@ -28,3 +28,4 @@ Rules every layer keeps:
 - It covers one seamless square; its real size is the `metres` column of the material table.
 - **Tintable**: the mean albedo is 1 after decoding, so the tint of the table is the average colour of the wall. Stored times 0.7 to leave room for highlights.
 - `rough` is a factor for the table's roughness, `normal` is OpenGL style (green up), `height` 1 is the highest point. Leaf layers use height as opacity mask.
+- Leaf layers hold eight twigs in diamonds (`TWIGS` in `leaves.py`); no leaf may cross the edge of its diamond, `spray` in `kit/plants` cuts there. `grass-blades` holds four tufts, one per quarter.
