@@ -20,10 +20,11 @@ function measure() {
     return x - l > 2 && b - t > 2 ? { left: l, top: t, right: x, bottom: b, cut: b - t < r.height - 3 || x - l < r.width - 3 } : null;
   };
   const layer = (e) => e.closest('.ui-layer')?.dataset.layer, top = ['modal', 'menu'].find((l) => ui.querySelector(`[data-layer="${l}"] > *`));
+  // The tags of the photo mode hang on the landmarks and go behind its instruments.
   const walk = document.createTreeWalker(ui, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     const e = n.parentElement, words = n.textContent.trim();
-    if (!words || layer(e) === 'debug' || e.closest('option, style, svg, [aria-hidden=true]')) continue;
+    if (!words || layer(e) === 'debug' || e.closest('option, style, svg, [aria-hidden=true], .ph-tags')) continue;
     const range = document.createRange();
     range.selectNodeContents(n);
     const r = clipped(e, range.getBoundingClientRect());
@@ -237,7 +238,8 @@ export const screens = {
     await touch(g, '.pn-app', 'Kamera');
     await g.run(0.5);
     const wrong = await look(g, 'photo');
-    await touch(g, '.ph-close').catch(() => wrong.push('no way out of the photo mode'));
+    await touch(g, '.ph-close').catch(() => {});
+    if (await g.eval(() => window.owi.services.get('photos').active)) wrong.push('no way out of the photo mode');
     return verdict(wrong);
   },
   async 's-shop'(g) {
