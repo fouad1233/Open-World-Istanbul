@@ -50,5 +50,5 @@
   }
 }
 @media (max-height: 335px) and (min-aspect-ratio: 4 / 3) {
-  #ui[data-device='touch'] .ui-docks:has(~ .banner) .note { display: none; }
+  #ui[data-device='touch'] .ui-docks:has(~ .banner) :is(.note, .hud-radio) { display: none; }
 }
