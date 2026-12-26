@@ -1,10 +1,11 @@
 /** What the city itself offers, used with a finger (`--phone`): a car at the kerb, the door of the flat, a cat, a bench, a shop. */
 import { find, go, hold, SQUARE, stick, tap } from './touch.mjs';
 
-/** Puts the player at `from`, looking at `to`. */
+/** Puts the player at `from`, looking at `to`; both `[x, y, z]`. */
 const stand = (g, from, to) => g.eval(async ([a, b]) => {
-  const qa = window.__qa, yaw = Math.atan2(a.x - b.x, a.z - b.z);
-  await qa.wait(qa.player.teleport([a.x, a.y, a.z], yaw));
+  const qa = window.__qa, yaw = Math.atan2(a[0] - b[0], a[2] - b[2]);
+  if (![...a, yaw].every(Number.isFinite)) throw new Error(`nowhere to stand: ${a}`);
+  await qa.wait(qa.player.teleport(a, yaw));
   qa.service('camera').lookTo(yaw);
 }, [from, to]);
 /** The prompt is the button. Returns what it says, or null when a thumb cannot press it. */
@@ -29,7 +30,7 @@ export const street = {
     if (!stands) return [false, 'no standing car within 400 m in 40 s'];
     const at = await g.eval(() => {
       const { v } = window.__qa, door = window.__qa.service('vehicles').doorOf(v, 'driver');
-      return { id: `${v.def.id}${v.driver ? ' with its driver' : ''}`, from: door.position, to: { ...v.position } };
+      return { id: `${v.def.id}${v.driver ? ' with its driver' : ''}`, from: [...door.position], to: [v.position.x, v.position.y, v.position.z] };
     });
     await stand(g, at.from, at.to);
     await g.run(0.6);
@@ -82,7 +83,9 @@ export const street = {
     await go(g, SQUARE, 0);
     const at = await g.eval(() => {
       const qa = window.__qa, p = qa.player.position, s = qa.service('spots').nearestFree(p.x, p.z, 200, (o) => o.kind === 'seat' && !o.on && !!o.tags?.includes('bench'));
-      return s && { kind: s.kind, from: { x: s.position.x - Math.sin(s.yaw) * 0.9, y: s.position.y + 0.1, z: s.position.z - Math.cos(s.yaw) * 0.9 }, to: { ...s.position } };
+      if (!s) return null;
+      const [x, y, z] = s.position;
+      return { from: [x - Math.sin(s.yaw) * 0.9, y + 0.1, z - Math.cos(s.yaw) * 0.9], to: [x, y, z] };
     });
     if (!at) return [false, 'no free bench within 200 m'];
     await stand(g, at.from, at.to);
@@ -100,7 +103,9 @@ export const street = {
     await g.run(3);
     const at = await g.eval(() => {
       const s = window.__qa.service('shops'), p = window.__qa.player.position, site = s.nearest(p, 600, (x) => s.isOpen(x.type));
-      return site && { name: site.name?.tr ?? site.name ?? site.id, from: { x: site.position.x - Math.sin(site.yaw) * 1.1, y: site.position.y, z: site.position.z - Math.cos(site.yaw) * 1.1 }, to: { ...site.position } };
+      if (!site) return null;
+      const [x, y, z] = site.position;
+      return { name: site.name?.tr ?? site.name ?? site.id, from: [x - Math.sin(site.yaw) * 1.1, y, z - Math.cos(site.yaw) * 1.1], to: [x, y, z] };
     });
     if (!at) return [false, 'no open shop within 600 m'];
     await stand(g, at.from, at.to);
