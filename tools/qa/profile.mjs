@@ -5,6 +5,7 @@
  *   npm run -s profile                                  build, open, wait for the start menu
  *   npm run -s profile -- --walk 300                    then walk 300 m along Istiklal Street with real keys
  *   npm run -s profile -- --drive 2000 --fly 2000       then Barbaros Boulevard at 80 km/h, then over the Bosphorus at 200 km/h
+ *   npm run -s profile -- --walk 100 --heap             also: who asks for memory while moving, the food of the garbage collector
  *   npm run -s profile -- --dist /tmp/x                 keep the build there; an existing one is used again (--build makes a new one)
  *   npm run -s profile -- --json before.json            save the numbers; --against before.json prints both
  *   npm run -s profile -- --dist /tmp/new --versus /tmp/old --rounds 2     two builds in turn, the only fair comparison on a shared machine
@@ -26,13 +27,13 @@ import { launchBrowser } from '../lib/browser.mjs';
 import { browserSlot, ROOT } from '../lib/dev-server.mjs';
 import { patiently } from '../lib/patience.mjs';
 import { answerQuestions, followTrack, travel, watchShaders } from './profile-moves.mjs';
-import { readProfile, sorted, waiting } from './profile-read.mjs';
+import { readHeap, readProfile, sorted, waiting } from './profile-read.mjs';
 
 await patiently(fileURLToPath(import.meta.url), process.argv.slice(2), 'npm run -s profile --');
 
 const { values: o } = parseArgs({
   options: {
-    dist: { type: 'string', default: join(tmpdir(), 'owi-profile-dist') }, build: { type: 'boolean' }, walk: { type: 'string' }, drive: { type: 'string' }, fly: { type: 'string' }, json: { type: 'string' }, against: { type: 'string' },
+    dist: { type: 'string', default: join(tmpdir(), 'owi-profile-dist') }, build: { type: 'boolean' }, walk: { type: 'string' }, drive: { type: 'string' }, fly: { type: 'string' }, heap: { type: 'boolean' }, json: { type: 'string' }, against: { type: 'string' },
     quality: { type: 'string', default: 'high' }, query: { type: 'string', default: '' }, mbit: { type: 'string' }, ping: { type: 'string', default: '0' }, card: { type: 'boolean' },
     versus: { type: 'string' }, rounds: { type: 'string', default: '2' }, top: { type: 'string', default: '25' }, limit: { type: 'string', default: '200' },
     line: { type: 'string', default: 't2' }, triangles: { type: 'boolean' }, presets: { type: 'string', default: 'low,medium,high' }, places: { type: 'string' },
@@ -240,7 +241,7 @@ async function visit(folder) {
   };
 
   result.list = before.map((f) => [f.path, f.size, Math.round(f.from), Math.round(f.to)]);
-  return { context, tab, record, until, started, marks, reports, asked, before, result };
+  return { context, tab, cdp, record, until, started, marks, reports, asked, before, result };
 }
 const merge = (list, key) => {
   const all = new Map();
@@ -261,7 +262,7 @@ for (let i = 0; i < (o.versus ? Number(o.rounds) : 1); i++) {
   if (o.versus) console.log(`round ${i + 1}: start menu after ${[others.at(-1), visits.at(-1)].map((v) => ((v.result.marks['start menu'] ?? NaN) / 1000).toFixed(1)).join(' s before, ')} s now`);
   if (i + 1 < Number(o.rounds) && o.versus) await visits.at(-1).context.close();
 }
-const { tab, record, until, started, marks, reports, asked, before } = visits.at(-1), result = { ...mean(visits.map((v) => ({ ...v.result, list: 0 }))), list: visits.at(-1).result.list };
+const { tab, cdp, record, until, started, marks, reports, asked, before } = visits.at(-1), result = { ...mean(visits.map((v) => ({ ...v.result, list: 0 }))), list: visits.at(-1).result.list };
 
 const n = (value, width = 7) => (Number.isFinite(value) ? value.toFixed(0) : '-').padStart(width);
 const ours = (map) => [...map].filter(([k]) => / src\//.test(k));
@@ -299,8 +300,9 @@ console.log(`== the biggest\n${before.sort((a, b) => b.size - a.size).slice(0, t
 async function journey(name, metres, move) {
   const moved = await record(async () => {
     const first = await tab.evaluate(() => ((window.__shaders.length = 0), window.owi.time.frame)), t = performance.now();
-    const { way, jumps } = await move(metres);
-    return { way, jumps, seconds: (performance.now() - t) / 1000, frames: (await tab.evaluate(() => window.owi.time.frame)) - first };
+    if (o.heap) await cdp.send('HeapProfiler.startSampling', { samplingInterval: 65536, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true });
+    const { way, jumps } = await move(metres), heap = o.heap && readHeap((await cdp.send('HeapProfiler.stopSampling')).profile, dist);
+    return { way, jumps, heap, seconds: (performance.now() - t) / 1000, frames: (await tab.evaluate(() => window.owi.time.frame)) - first };
   }, true);
   const { way, frames, jumps, seconds } = moved.note, { tasks } = moved.main, by = new Map(), { real } = moved.main, over = (ms) => real.filter((t) => t.ms > ms).length;
   const usual = real.map((t) => t.ms).sort((a, b) => a - b)[real.length >> 1] ?? 0;
@@ -323,6 +325,9 @@ async function journey(name, metres, move) {
   for (const { ms, at, what } of shaders.sort((a, b) => b.ms - a.ms).slice(0, top)) console.log(`${n(ms, 5)} ms at ${(at / 1000).toFixed(1)} s  ${what}`);
   const posts = Object.entries(await tab.evaluate(() => window.__posts)).sort((a, b) => b[1].ms - a[1].ms).slice(0, 8);
   console.log(`messages to workers since the menu: ${posts.map(([k, p]) => `${k} ${p.count} x, ${p.ms.toFixed(0)} ms, worst ${p.worst.toFixed(0)}`).join(' | ')}`);
+  if (moved.note.heap) for (const [what, map] of [['functions alone', moved.note.heap.self], ['asked for by', moved.note.heap.asked]]) {
+    console.log(`memory per picture, ${what}\n${sorted(map, top).map(([k, mb]) => `${((mb * 1000) / frames).toFixed(1).padStart(7)} KB  ${k}`).join('\n')}`);
+  }
   console.log(`main thread, who asked for it\n${list(moved.main.asked, top)}`);
   console.log(`our functions with all they call\n${list(ours(moved.main.inclusive), top)}`);
   result[name] = { way, frames, perFrame: moved.main.total / frames, cpu: moved.cpu.main / frames, over16: over(16), over25: over(25), over50: over(50), usual, twice: over(usual * 2), shaders: shaders.length, modules: Object.fromEntries([...by]) };

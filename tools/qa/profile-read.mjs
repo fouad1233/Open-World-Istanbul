@@ -137,6 +137,22 @@ export function readProfile(profile, dist, { long = 8 } = {}) {
   return { total, driver, self, asked, inclusive, jobs, tasks, busy, from: profile.startTime / 1000, to: profile.endTime / 1000 };
 }
 
+/** Megabytes that were asked for, thrown away again or not, by the function that asked and by the outermost function of the module. */
+export function readHeap({ head }, dist) {
+  const self = new Map(), asked = new Map();
+  const visit = (node, owner) => {
+    const { callFrame: f } = node, at = f.url ? place(dist, f) : undefined, key = at ? `${f.functionName || '(anonymous)'} ${at.file}:${at.line}` : f.functionName;
+    const mine = owner ?? (at && /^src\/(modules|content)\//.test(at.file) ? key : undefined);
+    if (node.selfSize) {
+      add(self, key, node.selfSize / 1e6);
+      add(asked, mine ?? '-', node.selfSize / 1e6);
+    }
+    for (const c of node.children) visit(c, mine);
+  };
+  visit(head);
+  return { self, asked };
+}
+
 /** Milliseconds in which none of the threads did anything: waiting for files, timers and for each other. */
 export function waiting(main, workers) {
   let free = 0, at = main.from;
