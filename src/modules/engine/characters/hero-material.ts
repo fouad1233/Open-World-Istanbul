@@ -2,6 +2,7 @@
 import { Vector3, Vector4, type DataArrayTexture, type MeshStandardNodeMaterial, type Node } from 'three/webgpu';
 import { attribute, float, Fn, int, interleavedGradientNoise, ivec2, mat3, normalGeometry, normalLocal, positionGeometry, screenCoordinate, select, textureLoad, uniform, vec3, vec4 } from 'three/tsl';
 import { hanging } from '@kit/person/detail.ts';
+import type { HeroSkinTextures } from '@kit/person/hero-skin.ts';
 import { personMaterial } from '@kit/person/material.ts';
 import type { Tables } from './tables.ts';
 
@@ -22,7 +23,7 @@ export class HeroUniforms {
   readonly scalp = uniform(0);
 }
 
-export function heroMaterial(tables: Tables, u: HeroUniforms, pictures: DataArrayTexture): MeshStandardNodeMaterial {
+export function heroMaterial(tables: Tables, u: HeroUniforms, pictures: DataArrayTexture, skin: HeroSkinTextures): MeshStandardNodeMaterial {
   const bones = attribute('skinIndex', 'uvec4') as unknown as V4, weights = attribute('skinWeight', 'vec4') as unknown as V4, first = float(bones.x) as F;
   const place = Fn(() => {
     const rows = [0, 1, 2].map(() => vec4(0).toVar()), line = int(u.turn.w.add(0.5)).toVar();
@@ -39,7 +40,7 @@ export function heroMaterial(tables: Tables, u: HeroUniforms, pictures: DataArra
   const [el, er, kl, kr] = u.joints as unknown as [V3, V3, V3, V3], { bend } = u;
   const arm = (joint: V3, k: F): V4 => vec4(rest.sub(joint), k) as V4, leg = (joint: V3, k: F): V4 => vec4(rest.sub(joint).mul(vec3(1, 1, -1)), k) as V4;
   const fold = select(of(7), arm(el, bend.x as F), select(of(13), arm(er, bend.y as F), select(of(18), leg(kl, bend.z as F), select(of(22), leg(kr, bend.w as F), vec4(1, 1, 1, 0))))) as V4;
-  const m = personMaterial({ row: u.turn.z as F, position: place() as unknown as V3, hero: { pictures, scalp: u.scalp as unknown as F, fold } });
+  const m = personMaterial({ row: u.turn.z as F, position: place() as unknown as V3, hero: { pictures, skin, scalp: u.scalp as unknown as F, fold } });
   m.name = 'hero';
   m.maskNode = (m.maskNode as Node<'bool'>).and(u.share.greaterThan(interleavedGradientNoise(screenCoordinate.xy)));
   return m;

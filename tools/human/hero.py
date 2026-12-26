@@ -23,13 +23,14 @@ import bake
 import fit
 import levels
 import stack
+import portrait
 from garments import strands
 from occlusion import visibility
 
 SIZE = 1024
 CLOTH = {'jacket': 6400, 'tshirt': 5200, 'shirt': 6400, 'hoodie': 6600, 'sweater': 6200, 'coat': 7000, 'suit': 7000, 'jeans': 3900, 'trousers': 3900, 'undershirt': 600, 'sneakers': 2000, 'dress_shoes': 2000}
 PICTURE = {'sneakers': 0, 'dress_shoes': 0, 'undershirt': 0}
-SKIN = {'head': 6000, 'eyes': 200, 'mouth': 50, 'hands': 3200, 'arms': 1200}
+SKIN = {'head': 9000, 'eyes': 200, 'mouth': 50, 'hands': 3600, 'arms': 1200}
 BOTTOMS = ('jeans', 'trousers')
 HAIR = ('short', 'crop', 'lashes')
 OUT = pack.OUT
@@ -42,9 +43,11 @@ def _one(p: levels.Part) -> levels.Part:
 
 def make(name: str) -> tuple[levels.Part, np.ndarray | None]:
     if name in SKIN:
-        s = getattr(parts.skin, name)()
+        s = portrait.SOURCES.get(name, getattr(parts.skin, name))()
         p = _one(levels.make(name, s, (SKIN[name], 0, 0), 0))
         k = p.source
+        if name in portrait.SOURCES:
+            p.uv = portrait.place(s.v['source uv'][k]) / [portrait.W, portrait.H]
         p.data = {'x': s.v['all'][k].reshape(len(k), 18, 3).transpose(1, 0, 2), 'w': s.v['w'][k], 'blush': s.v['blush'][k], 'shade': np.ones(len(k)) if name == 'head' else s.v['shade'][k]}
         if name in ('head', 'eyes', 'mouth'):
             p.data['morph'] = s.v['morph'][k].reshape(len(k), -1, 3)
@@ -114,8 +117,8 @@ def write(done: dict[str, tuple[levels.Part, np.ndarray | None]], fresh: set[str
             layer = 102 if name in place else 101 if name in BOTTOMS else 100
             if name in place:
                 uv = uv * place[name][2] + place[name][:2]
-        elif name == 'head':
-            layer = 0
+        elif name in portrait.SOURCES:
+            layer = 103
         elif name in HAIR:
             layer = pack.STRANDS
         table[name] = pack.entry(body, p, order, mean, basis, uv, layer, over.get(name, []))

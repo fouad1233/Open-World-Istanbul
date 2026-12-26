@@ -3,6 +3,7 @@ import { DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, RGBAFormat, U
 import { float, int, select, texture, varying, vec2 } from 'three/tsl';
 import { uploadOnce } from '../render/upload-once.ts';
 import { HERO_LAYER, HERO_LAYERS } from './hero.ts';
+import type { HeroSkinTextures } from './hero-skin.ts';
 
 type F = Node<'float'>;
 type V2 = Node<'vec2'>;
@@ -10,6 +11,7 @@ type V4 = Node<'vec4'>;
 
 export interface HeroLook {
   readonly pictures: DataArrayTexture;
+  readonly skin: HeroSkinTextures;
   /** How dark the scalp is between the hairs, 0..1. */
   readonly scalp: F;
   /** Per vertex: place seen from the nearest elbow or knee in the bind pose (y along the limb, -z = the side that folds), and how far that joint is bent, 0..1. */
@@ -30,7 +32,7 @@ export function heroPictures(data: Uint8Array, size: number): DataArrayTexture {
 }
 
 export function heroPicture({ pictures }: HeroLook, at: V2, layer: F): { mine: Node<'bool'>; picture: V4 } {
-  const n = layer.round(), bottom = n.equal(HERO_LAYER.bottom), small = n.equal(HERO_LAYER.small), mine = n.greaterThanEqual(HERO_LAYER.top).and(n.lessThan(200)) as Node<'bool'>;
+  const n = layer.round(), bottom = n.equal(HERO_LAYER.bottom), small = n.equal(HERO_LAYER.small), mine = n.greaterThanEqual(HERO_LAYER.top).and(n.lessThan(HERO_LAYER.skin)) as Node<'bool'>;
   const place = at.mul(vec2(1, select(bottom, 0.5, 1))).add(vec2(0, select(small, 0.5, 0))) as V2;
   return { mine, picture: texture(pictures, place).depth(int(select(n.equal(HERO_LAYER.top), 0, 1))) as unknown as V4 };
 }

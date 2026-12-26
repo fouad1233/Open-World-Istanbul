@@ -1,9 +1,11 @@
 /** One material for skin, hair, cloth and eyes: every vertex knows its palette slot, every person has a row of colours. */
 import { DoubleSide, MeshStandardNodeMaterial, type Node, type PhysicalLightingModel } from 'three/webgpu';
-import { attribute, float, int, interleavedGradientNoise, ivec2, mix, normalView, positionGeometry, positionView, positionViewDirection, screenCoordinate, select, smoothstep, texture, textureLoad, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
+import { attribute, faceDirection, float, int, interleavedGradientNoise, ivec2, mix, normalView, positionGeometry, positionView, positionViewDirection, screenCoordinate, select, smoothstep, texture, textureLoad, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { globals } from '../render/globals.ts';
 import { detailAt, hanging, metresOf, raised, tileOf, tilted } from './detail.ts';
 import { creases, heroPicture, type HeroLook } from './hero-look.ts';
+import { heroEye, heroSkin } from './hero-skin.ts';
+import { HERO_LAYER } from './hero.ts';
 import { personLayers } from './layers.ts';
 import { SkinLighting, StrandLighting } from './lighting.ts';
 import { palettes } from './palette.ts';
@@ -56,7 +58,7 @@ export function personMaterial({ row, position, vertex, bind, hero }: PersonMate
   // Few and full: a shader may hand over 16 values, and the engine needs some.
   const more = varying(vec4(tone.x.div(0.8), tone.y, tone.z.mul(255), metresOf(tileOf(entry(slot, 1).w as F, select(isSlot('skin'), 1, 0) as F)))) as V4;
   const skin = kind.x, eye = kind.y, brightness = more.x as F, blush = more.y.mul(skin) as F, layer = more.z as F, tile = tileOf(surface.w as F, skin as F);
-  const at = vertex ? (varying(vertex.uv) as Node<'vec2'>) : uv(), plain = layer.greaterThan(200) as Node<'bool'>, elder = skin.mul(surface.z);
+  const at = vertex ? (varying(vertex.uv) as Node<'vec2'>) : uv(), plain = layer.greaterThan(hero ? HERO_LAYER.skin - 0.5 : 200) as Node<'bool'>, elder = skin.mul(surface.z);
   const face = skin.mul(select(plain, 0, 1) as F);
   const ordinary = texture(personLayers, at).depth(int(select(plain, 0, layer.add(0.5).add(face.mul(elder.round()))) as F)) as unknown as V4;
   const own = hero && heroPicture(hero, at, layer), picture = own ? (select(own.mine, own.picture, ordinary) as V4) : ordinary;
@@ -83,30 +85,39 @@ export function personMaterial({ row, position, vertex, bind, hero }: PersonMate
   // Folds of skin are red inside, not grey.
   flesh = flesh.mul(vec3(shade.pow(0.72), shade, shade.pow(1.12))) as V3;
 
+  // Head and hands of the player come from photographs.
+  const portrait = hero && heroSkin(hero.skin, at, { skin: base as V3, hair: second.mul(1.25).add(0.004) as V3 }, { beard: smoothstep(0.28, 0.7, first.w).max(0.1) as F, scalp: surface.y.max(hero.scalp) as F, red: surface.w as F, brightness });
+  const photographed = layer.round().equal(HERO_LAYER.skin) as Node<'bool'>;
+  if (portrait) flesh = select(photographed, portrait.color.mul(fine.z.mul(0.6).add(1)), flesh) as V3;
+
   const cloth = mix(first.rgb, second, paint.w.mul(select(layer.round().equal(STRANDS), 0, 1)).mul(skin.oneMinus())).mul(shade) as V3;
-  const iris = eyeball(at, first.rgb).mul(brightness) as V3;
+  const iris = (hero ? heroEye(hero.skin.detail, at, first.rgb) : eyeball(at, first.rgb)).mul(brightness) as V3;
   const rim = normalView.dot(positionViewDirection).clamp().oneMinus().pow(3).mul(surface.z).mul(skin.oneMinus()) as F;
   const dry = mix(mix(cloth.add(cloth.mul(0.9).add(0.02).mul(rim)), flesh, skin), iris, eye) as V3;
   const wet = globals.wetness.mul(skin.add(eye).oneMinus()) as F;
 
   const tip = hero && (more.y.mul(skin.oneMinus()) as F), strands = layer.round().equal(STRANDS) as Node<'bool'>;
-  const m = new PersonMaterial(() => (tip ? new StrandLighting(skin, select(strands.and(surface.x.lessThan(0.7)), 1, 0) as F, at, picture.w) : new SkinLighting(skin)));
+  const m = new PersonMaterial(() => (tip ? new StrandLighting(skin, select(strands.and(surface.x.lessThan(0.7)), 1, 0) as F, at, picture.w, select(photographed, portrait!.thin, 0) as F) : new SkinLighting(skin)));
   m.name = 'person';
   m.side = DoubleSide;
   // Bands and badges: the mask of a vest switches to glass beads.
-  const glossy = surface.x.sub(face.mul(masks.z.mul(0.1).add(masks.y.mul(0.14)))).add(fine.w) as F;
+  const glossy = (portrait ? select(photographed, portrait.rough, surface.x) : surface.x).sub(face.mul(masks.z.mul(0.1).add(masks.y.mul(0.14)))).add(fine.w) as F;
   const rough = mix(mix(glossy, float(0.4), paint.w.mul(kind.z)), glossy.mul(0.55), wet) as F;
   const flat = paint.xy.mul(2).sub(1).mul(hero ? face.mul(-0.45).add(1) : 1) as Node<'vec2'>;
   const relief = { slope: select(plain, vec2(0), flat) as Node<'vec2'>, dx: at.dFdx() as Node<'vec2'>, dy: at.dFdy() as Node<'vec2'> }, left = select(plain, 1, flat.dot(flat).oneMinus().max(0.04).sqrt()) as F;
-  let normal = tilted(normalView as V3, left, positionView as V3, [relief, { slope: fine.xy as Node<'vec2'>, dx: fabric.dx, dy: fabric.dy }]), color = dry.mul(wet.mul(0.4).oneMinus()) as V3;
+  let normal = tilted(normalView as V3, left, positionView as V3, [relief, ...(portrait ? [{ ...portrait.relief, slope: select(photographed, portrait.relief.slope, vec2(0)) as Node<'vec2'> }] : []), { slope: fine.xy as Node<'vec2'>, dx: fabric.dx, dy: fabric.dy }]), color = dry.mul(wet.mul(0.4).oneMinus()) as V3;
   if (hero && tip) {
     if (hero.fold) {
       const fold = creases(hero.fold);
       normal = raised(normal, fold.height, positionView as V3);
       color = color.mul(fold.shade) as V3;
     }
+    // Dark at the root, bleached by the sun at the tip, and no hair like the next.
+    color = select(strands, color.mul(1.12).add(vec3(0.005, 0.0028, 0.0016)).mul(mix(vec3(0.75), vec3(1.35, 1.15, 1), tip)), color) as V3;
+    // Both sides of a card belong to the same round head.
+    normal = select(strands, normal.mul(faceDirection), normal) as V3;
     // Between the strands one sees through, more and more towards their tips.
-    const thin = tip.mul(0.5), soft = picture.w.fwidth().add(0.12), there = smoothstep(thin.sub(soft), thin.add(soft), picture.w).max(select(tip.lessThan(0.004), 1, 0)) as F;
+    const thin = smoothstep(0.16, 0, tip).mul(0.5).add(tip.mul(tip).mul(0.68)).add(0.1), soft = picture.w.fwidth().mul(0.7).add(0.04), there = smoothstep(thin.sub(soft), thin.add(soft), picture.w).max(select(tip.lessThan(0.004), 1, 0)) as F;
     m.maskNode = strands.not().or(there.greaterThan(interleavedGradientNoise(screenCoordinate.xy)));
     // The cornea bulges, so the light in the eye is a small sharp point.
     const bulge = smoothstep(0.62, 0.3, at.length()).mul(eye).mul(0.35) as F;

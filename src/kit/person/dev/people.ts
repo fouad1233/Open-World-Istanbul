@@ -1,7 +1,7 @@
 /**
  * Shows people: `npm run -s shot -- page src/kit/person/dev/people.html --query "rows=street|faces;close;pick=0,1,2,3" --size 1800x900`.
  * A row = a list of `looks.ts` and options: `pick=0,3`; `turn` = degrees; `lod=0|1|2`; `near=0.8` = metres in the picture, from the crown down; `pose=stand|canonical|bind|sit|arms|reach|run` or a moment of a clip like `walk@0.25`; `close` = portraits; `fine` = the level of the player;
- * `light=day|evening|shade`. `wet=0..1` for the whole page. The report holds build times and triangles.
+ * `light=day|evening|shade|night`; `zoom=1.6` = nearer. `turn` and `light` may be lists, one value per person: `player;fine;close;pick=0,0;turn=0,90`. `wet=0..1` for the whole page. The report holds build times and triangles.
  */
 import * as THREE from 'three/webgpu';
 import { buildPerson, createPerson, loadPersonAssets, boneIndex, BONES, type BoneName, type PersonLod, type PersonMesh } from '../index.ts';
@@ -64,9 +64,11 @@ const LIGHTS: Record<string, Light> = {
   day: { sun: '#fff1dc', power: 3.2, from: [-0.55, 0.95, -0.75], sky: ['#6f9bd0', '#c8d6e2', '#8d877c'], fill: 0.85, back: '#b9c4cc', night: 0 },
   evening: { sun: '#ffb070', power: 2.6, from: [-0.95, 0.24, -0.5], sky: ['#4a5f8c', '#e0a988', '#5a5148'], fill: 0.5, back: '#a48f88', night: 0.4 },
   shade: { sun: '#ffffff', power: 0, from: [0, 1, -0.2], sky: ['#8fb0d8', '#c8d2da', '#7d786e'], fill: 1.0, back: '#a9b2b8', night: 0 },
+  /** Below a street lamp. */
+  night: { sun: '#ffc98a', power: 2.2, from: [0.5, 1.3, -0.55], sky: ['#0b1020', '#2a2622', '#14110e'], fill: 0.6, back: '#1a1a20', night: 1 },
 };
 
-interface Tile { person: PersonMesh; turn: number; pose: string; close: boolean; light: string; x: number; y: number; w: number; h: number }
+interface Tile { person: PersonMesh; turn: number; pose: string; close: boolean; light: string; zoom: number; x: number; y: number; w: number; h: number }
 
 /** What the rows of the query ask for. */
 const rowsOf = (): { option: Map<string, string>; looks: CharacterLook[] }[] => (q.get('rows') ?? 'street').split('|').map((row) => {
@@ -83,11 +85,12 @@ function tiles(report: { buildMs: number[]; triangles: number[] }): Tile[] {
   return rows.flatMap(({ option, looks }, r) => {
     const w = innerWidth / looks.length, h = (innerHeight * tall[r]!) / sum, top = y;
     y += h;
+    const nth = (key: string, i: number): string | undefined => { const all = option.get(key)?.split(','); return all?.[i % all.length]; };
     return looks.map((look, i) => {
       const t = performance.now(), fine = option.has('fine'), shape = fine ? null : buildPerson(look, Number(option.get('lod') ?? 0) as PersonLod), person = shape ? createPerson(look, shape) : heroPerson(look);
       report.buildMs.push(+(performance.now() - t).toFixed(1));
       report.triangles.push(person.shape.triangles);
-      return { person, turn: Number(option.get('turn') ?? 0) * RAD, pose: option.get('pose') ?? 'stand', close: option.has('close'), light: option.get('light') ?? 'day', x: i * w, y: top, w, h };
+      return { person, turn: Number(nth('turn', i) ?? 0) * RAD, pose: option.get('pose') ?? 'stand', close: option.has('close'), light: nth('light', i) ?? 'day', zoom: Number(option.get('zoom') ?? 1), x: i * w, y: top, w, h };
     });
   });
 }
@@ -121,7 +124,7 @@ async function main(): Promise<void> {
   renderer.setScissorTest(true);
   renderer.setClearColor(LIGHTS.day!.back);
   renderer.clear();
-  for (const { person: p, turn, pose, close, light: name, x, y, w, h } of all) {
+  for (const { person: p, turn, pose, close, light: name, zoom, x, y, w, h } of all) {
     const light = LIGHTS[name]!, height = p.shape.height * p.mesh.scale.y, sitting = pose === 'sit' || pose.startsWith('sit-') ? 0.24 * height : 0;
     bend(p, pose);
     p.mesh.rotation.y = turn;
@@ -132,6 +135,8 @@ async function main(): Promise<void> {
     const tall = Math.max(close ? 0.4 : pose === 'arms' ? 2.35 : 1.95, (close ? 0.36 : pose === 'run' || pose === 'arms' ? 1.35 : 0.8) / camera.aspect), middle = new THREE.Vector3(0, close ? height - 0.135 - sitting : tall / 2 - 0.05, 0);
     camera.position.copy(middle).add(new THREE.Vector3(0, close ? 0.02 : 0.25, -tall / 2 / Math.tan((camera.fov * RAD) / 2)));
     camera.lookAt(middle);
+    camera.zoom = zoom;
+    camera.updateProjectionMatrix();
     const reach = close ? 0.45 : 1.3;
     Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 0.1, far: 12 });
     sun.shadow.camera.updateProjectionMatrix();

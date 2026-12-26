@@ -34,9 +34,10 @@ export class BodyMixer {
   }
 
   /** The body of a look in other parts than usual. */
-  wear(look: CharacterLook, outfit: readonly Worn[], lod: PersonLod): PersonArrays {
+  wear(look: CharacterLook, outfit: readonly Worn[], lod: PersonLod, face?: Float32Array): PersonArrays {
     const worn = outfit.filter((w) => this.#part(w.part).levels[lod]!.index.length > 0);
-    return this.#make(look, bodyOf(look), worn, lod);
+    const body = bodyOf(look);
+    return this.#make(body, worn, lod, face ?? (lod === 2 ? null : faceOf(this.#asset.morphs, look, body.face)));
   }
 
   #part(name: string): PartAsset {
@@ -66,14 +67,13 @@ export class BodyMixer {
     return pick;
   }
 
-  #make(look: CharacterLook, body: Body, worn: readonly Worn[], lod: PersonLod): PersonArrays {
+  #make(body: Body, worn: readonly Worn[], lod: PersonLod, face: Float32Array | null): PersonArrays {
     const asset = this.#asset, mix = new Float32Array(asset.components), bind = new Float32Array(BONE_COUNT * 3);
     for (const [name, weight] of body.shapes) {
       const s = this.#shapeNumber.get(name)!;
       asset.coefficients[s]!.forEach((c, i) => (mix[i] = mix[i]! + c * weight));
       asset.joints[s]!.forEach((c, i) => (bind[i] = bind[i]! + c * weight));
     }
-    const face = lod === 2 ? null : faceOf(asset.morphs, look, body.face);
     const names = new Set(worn.map((w) => w.part));
     const picks = worn.map((w) => {
       const part = this.#part(w.part), covers = part.under.reduce((bits, u, i) => (names.has(u.outer) ? bits | (1 << i) : bits), 0);

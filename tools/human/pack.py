@@ -68,28 +68,39 @@ def _reorder(p: Part) -> np.ndarray:
 
 
 def strands() -> np.ndarray:
-    """Hair, tiling in both directions: u across, v along the strands."""
+    """Hair, tiling in both directions: u across, v along the strands. The last channel says which strand lies on top; it is spread evenly over 0..1, so a threshold of 0.3 leaves 70 % of the hair."""
     n = LAYER
     rng = np.random.default_rng(12)
     v, u = np.mgrid[0:n, 0:n] / n
     bend = lambda k: sum(rng.uniform(-1, 1) * np.sin(2 * np.pi * (v * f + rng.uniform())) / f for f in (1, 2, 3)) * k
-    height = np.zeros((n, n))
-    for count, weight, sway in ((26, 1.0, 0.012), (90, 0.75, 0.007), (260, 0.5, 0.003)):
-        offsets, level = rng.uniform(-0.35, 0.35, count), rng.uniform(0.35, 1, count)
+    height, tint = np.zeros((n, n)), np.zeros((n, n))
+    # Locks, bundles, single hairs. Each family wanders in its own way, so hairs cross.
+    for count, weight, sway in ((22, 0.55, 0.016), (70, 0.6, 0.012), (190, 0.8, 0.008), (330, 0.9, 0.005), (330, 0.7, 0.011)):
+        offsets, level, tone = rng.uniform(-0.4, 0.4, count), rng.uniform(0.2, 1, count), rng.uniform(-1, 1, count)
         x = (u + bend(sway)) % 1 * count
         i = np.floor(x).astype(int)
-        best = np.zeros((n, n))
+        best, colour = np.zeros((n, n)), np.zeros((n, n))
         for step in (-1, 0, 1):
             j = (i + step) % count
             c = i + step + 0.5 + offsets[j]
-            fade = 0.75 + 0.25 * np.sin(2 * np.pi * (v + offsets[j] * 7))
-            best = np.maximum(best, np.clip(1 - np.abs(x - c) / 0.8, 0, 1) ** 0.7 * level[j] * fade)
+            fade = 0.7 + 0.3 * np.sin(2 * np.pi * (v * rng.integers(1, 3) + offsets[j] * 7))
+            here = np.clip(1 - np.abs(x - c) / 0.75, 0, 1) ** 0.6 * level[j] * fade
+            colour = np.where(here > best, tone[j], colour)
+            best = np.maximum(best, here)
         height += weight * best
-    height /= height.max()
-    slope = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) * 3.2
+        tint += 0.5 * weight * colour * (best > 0.1)
+    height = np.argsort(np.argsort(height.ravel())).reshape(n, n) / (n * n - 1)
+    slope = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) * 1.1
     nx = -slope / np.sqrt(1 + slope ** 2)
-    shade = 0.55 + 0.6 * height
+    shade = (0.62 + 0.5 * height) * (1 + 0.12 * tint)
     return np.round(np.stack([nx * 0.5 + 0.5, np.full((n, n), 0.5), np.clip(shade * 0.8, 0, 1), height], -1) * 255).astype(np.uint8)
+
+
+def save_layer(a: np.ndarray, i: int) -> int:
+    """Writes `people-<i>.webp`; returns its size in bytes."""
+    path = os.path.join(OUT, f'people-{i}.webp')
+    Image.fromarray(np.concatenate([np.concatenate([a[..., 0], a[..., 1]], 1), np.concatenate([a[..., 2], a[..., 3]], 1)], 0)).save(path, quality=84 if i < FIRST_TILE else 80, method=5)
+    return os.path.getsize(path)
 
 
 def entry(body: Body, p: Part, o: np.ndarray, m: np.ndarray, b: np.ndarray, uv: np.ndarray, layer: int, over: list[stack.Cover]) -> dict:
@@ -201,8 +212,5 @@ def write(garments: dict[str, tuple[Part, np.ndarray | None]], skins: tuple[dict
             os.remove(os.path.join(OUT, old))
     pictures = 0
     for i, a in enumerate(layers):
-        sheet = np.concatenate([np.concatenate([a[..., 0], a[..., 1]], 1), np.concatenate([a[..., 2], a[..., 3]], 1)], 0)
-        path = os.path.join(OUT, f'people-{i}.webp')
-        Image.fromarray(sheet).save(path, quality=84 if i < FIRST_TILE else 80, method=5)
-        pictures += os.path.getsize(path)
+        pictures += save_layer(a, i)
     print(f'{len(layers)} layers, {pictures / 1e6:.2f} MB pictures, {(size + pictures) / 1e6:.2f} MB in all')
