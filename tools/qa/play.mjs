@@ -28,7 +28,7 @@ await patiently(fileURLToPath(import.meta.url), process.argv.slice(2), 'npm run 
 
 const { values: o } = parseArgs({
   options: {
-    phone: { type: 'boolean', default: false }, url: { type: 'string' }, steps: { type: 'string' }, at: { type: 'string' }, out: { type: 'string', short: 'o', default: 'shots/play' },
+    phone: { type: 'boolean', default: false }, 'no-webgpu': { type: 'boolean', default: false }, url: { type: 'string' }, steps: { type: 'string' }, at: { type: 'string' }, out: { type: 'string', short: 'o', default: 'shots/play' },
     size: { type: 'string', default: '854x480' }, quality: { type: 'string', default: 'low' }, query: { type: 'string', default: '' }, limit: { type: 'string', default: '1500' }, stay: { type: 'string', default: '0' },
   },
 });
@@ -46,7 +46,7 @@ const base = o.url ?? `${await devServer()}/index.html`;
 const release = await browserSlot('heavy');
 const browser = await launchBrowser(playwright);
 const tab = await browser.newPage(o.phone ? PHONE : { viewport: { width, height } });
-if (o.phone) await tab.addInitScript(phoneGraphics);
+if (o.phone) await tab.addInitScript(phoneGraphics, !o['no-webgpu']);
 const deadline = performance.now() + Number(o.limit) * 1000, g = new Session(tab, out, deadline);
 await g.prepare();
 if (o.phone) g.fingers = await Fingers.on(tab);

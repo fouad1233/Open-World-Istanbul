@@ -9,9 +9,35 @@ export const PHONE = {
   userAgent: 'Mozilla/5.0 (Linux; Android 16; SM-S942B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36',
 };
 
-/** Runs in the page before the game: the limits every WebGPU device keeps, and no extra features. */
-export function phoneGraphics() {
+/**
+ * Runs in the page before the game: the limits every phone keeps, and no extra features. `webgpu` false = a Galaxy S26 with Samsung's
+ * own chip (Exynos, sold in Europe and Turkey): Chrome gives no WebGPU to its graphics card, so everything is drawn with WebGL2.
+ */
+export function phoneGraphics(webgpu = true) {
   const { gpu } = navigator;
+  Object.defineProperty(navigator, 'deviceMemory', { value: 8 });
+  Object.defineProperty(navigator, 'hardwareConcurrency', { value: 8 });
+  if (!webgpu) {
+    if (gpu) gpu.requestAdapter = async () => null;
+    const gl = WebGL2RenderingContext.prototype, { getExtension, getParameter, getSupportedExtensions, shaderSource } = gl;
+    // What some phones lack. Without EXT_clip_control depth cannot run backwards, and far away it is coarse.
+    const MISSING = new Set(['EXT_clip_control', 'OES_texture_float_linear', 'EXT_texture_norm16', 'WEBGL_compressed_texture_s3tc', 'WEBGL_compressed_texture_s3tc_srgb', 'EXT_texture_compression_bptc', 'EXT_texture_compression_rgtc', 'WEBGL_polygon_mode']);
+    gl.getExtension = function (name) { return MISSING.has(name) ? null : getExtension.call(this, name); };
+    gl.getSupportedExtensions = function () { return getSupportedExtensions.call(this).filter((e) => !MISSING.has(e)); };
+    const LEAST = { MAX_TEXTURE_IMAGE_UNITS: 16, MAX_VERTEX_TEXTURE_IMAGE_UNITS: 16, MAX_COMBINED_TEXTURE_IMAGE_UNITS: 32, MAX_UNIFORM_BLOCK_SIZE: 65536, MAX_TEXTURE_SIZE: 8192, MAX_ARRAY_TEXTURE_LAYERS: 256, MAX_SAMPLES: 4 };
+    const least = new Map(Object.entries(LEAST).map(([k, v]) => [gl[k], v]));
+    gl.getParameter = function (id) { const v = getParameter.call(this, id); return least.has(id) ? Math.min(least.get(id), v) : v; };
+    // This browser links shaders that a phone refuses, so count here what the fragment shader really reads.
+    gl.shaderSource = function (shader, source) {
+      const used = (kind) => [...source.matchAll(kind)].filter(([, name]) => source.split(new RegExp(`\\b${name}\\b`)).length > 2).length;
+      const textures = used(/uniform\s+(?:highp|mediump|lowp)?\s*[iu]?sampler\w+\s+(\w+)/g), blocks = [...source.matchAll(/uniform\s+\w+\s*\{/g)].length, ways = used(/^\s*(?:flat\s+)?in\s+(?:highp|mediump|lowp)?\s*\w+\s+(\w+)\s*;/gm);
+      const most = (globalThis.__shaders ??= { textures: 0, blocks: 0, ways: 0, count: 0 });
+      Object.assign(most, { textures: Math.max(most.textures, textures), blocks: Math.max(most.blocks, blocks), ways: Math.max(most.ways, ways), count: most.count + 1 });
+      if (textures > 16 || blocks > 12) console.error(`a phone refuses this shader: ${textures} textures (16), ${blocks} uniform blocks (12)`);
+      return shaderSource.call(this, shader, source);
+    };
+    return;
+  }
   if (!gpu) return;
   const LEAST = {
     maxTextureDimension1D: 8192, maxTextureDimension2D: 8192, maxTextureDimension3D: 2048, maxTextureArrayLayers: 256, maxSampledTexturesPerShaderStage: 16, maxSamplersPerShaderStage: 16,
@@ -33,8 +59,6 @@ export function phoneGraphics() {
     adapter.requestDevice = (d = {}) => give({ ...d, requiredFeatures: [...(d.requiredFeatures ?? [])].filter((f) => features.has(f)), requiredLimits: Object.fromEntries(Object.entries(d.requiredLimits ?? {}).map(([k, v]) => [k, k in LEAST ? Math.min(v, LEAST[k]) : v])) });
     return adapter;
   };
-  Object.defineProperty(navigator, 'deviceMemory', { value: 8 });
-  Object.defineProperty(navigator, 'hardwareConcurrency', { value: 8 });
 }
 
 /** Real touches through the browser, several fingers at once. Coordinates in CSS pixels. */
