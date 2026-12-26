@@ -2,6 +2,7 @@ import type { GameSettings, LocalText } from '@contracts';
 import '@contracts/ext/ui.ts';
 import '@contracts/ext/hud.ts';
 import '@contracts/ext/input.ts';
+import '@contracts/ext/pace.ts';
 import '@contracts/ext/touch.ts';
 
 type KeysOf<T> = { [K in keyof GameSettings]-?: NonNullable<GameSettings[K]> extends T ? K : never }[keyof GameSettings];
@@ -35,12 +36,16 @@ export const SETTING_GROUPS: readonly SettingGroup[] = [
           { value: 'high', name: { tr: 'Yüksek', en: 'High' } }, { value: 'ultra', name: { tr: 'Çok yüksek', en: 'Very high' } },
         ],
       },
+      {
+        kind: 'choice', key: 'fpsLimit', fallback: '60', name: { tr: 'Kare hızı', en: 'Frame rate' }, hint: { tr: 'Az kare, serin cihaz, uzun pil.', en: 'Fewer frames keep the device cool.' },
+        options: [{ value: '30', name: same('30') }, { value: '40', name: same('40') }, { value: '60', name: same('60') }, { value: 'screen', name: { tr: 'Ekran kadar', en: 'As the screen' } }],
+      },
       { kind: 'slider', key: 'renderScale', name: { tr: 'Çözünürlük', en: 'Resolution' }, min: 0.5, max: 1, step: 0.05, unit: 'percent' },
       { kind: 'slider', key: 'viewDistance', name: { tr: 'Görüş uzaklığı', en: 'View distance' }, min: 0.5, max: 2, step: 0.1, unit: 'times' },
       { kind: 'toggle', key: 'shadows', name: { tr: 'Gölgeler', en: 'Shadows' } },
       { kind: 'slider', key: 'fov', name: { tr: 'Görüş açısı', en: 'Field of view' }, min: 50, max: 95, step: 1, unit: 'degrees' },
       { kind: 'slider', key: 'uiScale', fallback: 1, name: { tr: 'Yazı ve gösterge boyu', en: 'Size of text and display' }, min: 0.8, max: 1.4, step: 0.05, unit: 'percent' },
-      { kind: 'toggle', key: 'showFps', name: { tr: 'Kare sayısını göster', en: 'Show frame rate' } },
+      { kind: 'toggle', key: 'showFps', name: { tr: 'Hız raporunu göster', en: 'Show performance' } },
     ],
   },
   {
