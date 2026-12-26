@@ -97,7 +97,7 @@ def _cut(sex: str, top: float, volume: float, forward: float, seed: int) -> Piec
         return 0.0022 + upper(l) * (volume * (0.62 + 0.55 * smoothstep(0.05, -0.02, l[:, 2])) * (1 - 0.55 * smoothstep(0.09, 0.15, l[:, 2])))
 
     parts, long = [], upper(q)
-    inside = smoothstep(0.003, 0.012, edge)
+    inside = smoothstep(0.005, 0.016, edge)
     # From below: the closed layer, the hair one sees, single locks on top. Count, width, height, share of the length, sheer, tone.
     for i, (count, wide, high, far, sheer, tone) in enumerate(((330, 0.0135, 0.42, 0.85, 0.0, 0.78), (380, 0.0095, 0.74, 1.0, 0.08, 0.96), (260, 0.0052, 1.0, 1.1, 0.28, 1.08))):
         x = _scatter(scalp, long * inside, count, rng)
@@ -112,7 +112,7 @@ def _cut(sex: str, top: float, volume: float, forward: float, seed: int) -> Piec
     # The hairline: thin locks that begin where the skin ends.
     x = _scatter(scalp, smoothstep(0.0, 0.0015, edge) * smoothstep(0.008, 0.004, edge) * smoothstep(0.03, 0.06, q[:, 1]) * (q[:, 2] < 0.05), 260, rng)
     l = h.local(x)
-    parts.append(cards(h, skin, x, flow, 0.024 * rng.uniform(0.7, 1.2, len(x)), rng.uniform(0.0035, 0.006, len(x)), lift(l) * rng.uniform(0.3, 0.55, len(x)), 3, 0.12, seed + 5, sheer=0.75, tone=0.9))
+    parts.append(cards(h, skin, x, flow, 0.026 * rng.uniform(0.6, 1.3, len(x)), rng.uniform(0.003, 0.0055, len(x)), lift(l) * rng.uniform(0.3, 0.55, len(x)), 3, 0.12, seed + 5, sheer=0.92, tone=0.95))
     # Sides and back: short, flat, thinner towards the skin.
     x = _scatter(scalp, (1 - long) * smoothstep(0.01, 0.028, q[:, 1] + 0.35 * np.maximum(q[:, 2] - 0.1, 0)) * smoothstep(0.0, 0.004, edge) * (1 + long), 700, rng)
     l = h.local(x)

@@ -58,7 +58,7 @@ flowchart TB
 | `pack.ts`, `clip-rows.ts`, `half.ts` | bodies, things and clips as numbers for the tables |
 | `body-class.ts` | skeleton of one sex and age: matrices, fists, clip library |
 | `tables.ts` | the textures, ranges inside their layers |
-| `hero-figure.ts`, `hero-material.ts` | the player close by: a mesh of its own with 30,000 triangles, one draw call; bones, shadow and everything else as for the others |
+| `hero-figure.ts`, `hero-material.ts` | the player close by: a mesh of its own with 36,000 triangles, one draw call, head and hands from photographs (`jobs/hero-skin.ts`); bones, shadow and everything else as for the others |
 | `view-cone.ts` | what the camera sees |
 | `dev/` | the module on an empty plane, see its README |
 
