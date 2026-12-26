@@ -59,6 +59,10 @@ export default {
     ];
   },
 
+  start() {
+    stage.prepare();
+  },
+
   lateUpdate(dt) {
     if (!stage.context) return;
     if (!game.time.paused) follow(dt);

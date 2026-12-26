@@ -1,6 +1,6 @@
 import type { AudioBus } from '@contracts';
 import { clamp } from '@core/math/scalar.ts';
-import { Reverb } from './reverb.ts';
+import { Reverb, type DrawEcho } from './reverb.ts';
 
 export const BUSES: readonly AudioBus[] = ['sfx', 'engine', 'ambience', 'music', 'voice', 'ui'];
 /** Everything that belongs to the world: silent in the pause menu, dull under water. */
@@ -28,7 +28,7 @@ export class Desk {
   readonly #end: AudioNode;
   readonly #settings = { master: 0.8, music: 0.7, sfx: 0.9 };
 
-  constructor(ctx: BaseAudioContext) {
+  constructor(ctx: BaseAudioContext, echo: DrawEcho) {
     this.#ctx = ctx;
     const clip = ctx.createWaveShaper(), curve = new Float32Array(2049);
     // Straight up to 0.8, then a soft shoulder: what the limiter is too slow for never leaves the range.
@@ -52,7 +52,7 @@ export class Desk {
     this.#water.connect(this.#master);
     this.#world = this.#gain(1, this.#water);
     this.#music = this.#gain(1, this.#master);
-    this.reverb = new Reverb(ctx, this.#world);
+    this.reverb = new Reverb(ctx, this.#world, echo);
     for (const bus of BUSES) {
       const volume = this.#gain(1, WORLD.has(bus) ? this.#world : bus === 'music' ? this.#music : this.#master), duck = this.#gain(1, volume);
       this.#strips.set(bus, { input: this.#gain(1, duck), duck, volume, user: 1 });

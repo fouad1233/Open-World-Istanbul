@@ -82,5 +82,7 @@ declare module '../jobs.ts' {
   interface JobMap {
     /** Renders one variant of a sound recipe. */
     'audio/bake': { in: { id: string; variant: number }; out: { channels: Float32Array[]; sampleRate: number } };
+    /** The echo of a kind of space, left and right. */
+    'audio/echo': { in: { space: 'water' | 'street' | 'tunnel' | 'room' | 'hall'; rate: number }; out: [Float32Array, Float32Array] };
   }
 }
