@@ -61,7 +61,10 @@ export class Crashes {
       this.#runOver(v, other, impulse / 80, point);
       return;
     }
-    const dv = Math.min(60, impulse / v.def.physics.mass);
+    // No blow changes a speed by more than twice the speed at which two things meet. What the solver reports beyond that comes from bodies that
+    // were put inside each other, and nobody's car may explode because of that.
+    const u = other?.velocity, closing = Math.hypot(v.velocity.x - (u?.x ?? 0), v.velocity.y - (u?.y ?? 0), v.velocity.z - (u?.z ?? 0));
+    const dv = Math.min(60, impulse / v.def.physics.mass, 2 * closing + 1);
     const vfx = this.#ctx.services.tryGet('vfx'), speed = Math.hypot(v.velocity.x, v.velocity.z), fresh = now - (this.#reported.get(v.id) ?? -1) > 0.12;
     if (fresh && vfx && speed > 4) vfx.burst('sparks', this.#at(point), { scale: Math.min(1.6, 0.4 + dv * 0.1) });
     if (dv < 0.8) return;
