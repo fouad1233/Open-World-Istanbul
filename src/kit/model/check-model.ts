@@ -18,6 +18,8 @@ export interface ModelLimits {
   tolerance?: number;
   /** Parts that may hang in the air, touching nothing. Counted at LOD 0; further away thin supports are left out on purpose. */
   loose?: number;
+  /** Share of triangles whose normals may look away from their face, 0.005 when absent. */
+  against?: number;
   /** A gap up to this width still counts as touching. */
   gap?: number;
 }
@@ -87,7 +89,7 @@ export function checkModel(data: ModelData, limits: ModelLimits = {}): ModelRepo
     }
   }
   const share = judged ? inverted / judged : 0, empty = total ? degenerate / total : 0;
-  if (share > 0.005) problems.push(`${(share * 100).toFixed(1)} % of the triangles look against their normals, most in ${worst!.where}`);
+  if (share > (limits.against ?? 0.005)) problems.push(`${(share * 100).toFixed(1)} % of the triangles look against their normals, most in ${worst!.where}`);
   if (empty > 0.05) problems.push(`${(empty * 100).toFixed(1)} % of the triangles have no area`);
 
   const loose = !finite || allowed === Infinity ? [] : looseParts(pieces.map(({ mesh, frames: copies }) => ({ mesh, copies })), data.bounds, limits.gap ?? 0.03);
