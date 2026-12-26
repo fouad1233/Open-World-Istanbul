@@ -1,14 +1,14 @@
 /* The device. Its screen is paper by day: dark glass belongs to the display of the game, this is a thing in the world. */
 .pn-root {
   --pn-paper: #f4eee2; --pn-card: #fffaf0; --pn-ink: #1b2129; --pn-soft: #69655d; --pn-line: rgb(27 33 41 / .12); --pn-accent: #b92f6d; --app: #59636f;
-  position: absolute; right: max(1.6em, env(safe-area-inset-right)); bottom: max(1.4em, env(safe-area-inset-bottom)); width: 20.5em; height: min(42em, calc(100vh - 2.6em)); animation: pn-up .32s var(--ui-ease) both;
+  position: absolute; right: max(1.6em, env(safe-area-inset-right)); bottom: max(1.4em, env(safe-area-inset-bottom)); width: 20.5em; height: min(42em, calc(100dvh - 2.6em)); animation: pn-up .32s var(--ui-ease) both;
 }
 @keyframes pn-up { from { transform: translateY(6em) rotate(3deg); opacity: 0; } }
 .pn-body { width: 100%; height: 100%; padding: .5em; border-radius: 2.9em; background: #14171b; box-shadow: inset 0 0 0 .12em #4b525b, inset 0 0 0 .3em #0b0d10, 0 1.4em 3.4em rgb(6 10 14 / .55); transition: translate .15s; }
 .pn-screen { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; border-radius: 2.45em; background: var(--pn-paper); color: var(--pn-ink); isolation: isolate; }
 .pn-paper { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
-.pn-status { flex: none; display: flex; align-items: center; gap: .5em; height: 2.5em; padding: .3em 1.7em 0; font-size: .86em; font-weight: 680; color: #fff; touch-action: none; }
-.pn-net { margin-left: auto; font-size: .78em; letter-spacing: .06em; opacity: .85; }
+.pn-status { flex: none; display: flex; align-items: center; gap: .5em; height: 2.5em; padding: .3em 1.7em 0; font-size: max(var(--ui-least), .86em); font-weight: 680; color: #fff; touch-action: none; }
+.pn-net { margin-left: auto; font-size: max(var(--ui-least), .78em); letter-spacing: .06em; opacity: .85; }
 .pn-battery { width: 1.7em; height: .85em; border: .1em solid currentColor; border-radius: .25em; background: linear-gradient(90deg, currentColor 76%, transparent 0) content-box; padding: .1em; }
 .pn-bar { flex: none; display: grid; place-items: center; width: 100%; height: 1.9em; padding: 0; background: none; border: 0; cursor: pointer; touch-action: none; }
 .pn-bar i { width: 7.6em; height: .3em; border-radius: .2em; background: #fff; }
@@ -31,9 +31,9 @@
 .pn-app:active .pn-app-icon { scale: .92; }
 .pn-app:focus-visible { outline: 0 !important; }
 .pn-app:focus-visible .pn-app-icon { outline: .18em solid #fff; outline-offset: .14em; }
-.pn-app-name { max-width: 100%; overflow: hidden; font-size: .74em; font-weight: 620; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 0 .35em rgb(10 16 40 / .75); }
+.pn-app-name { max-width: 100%; overflow: hidden; font-size: max(var(--ui-least), .74em); font-weight: 620; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 0 .35em rgb(10 16 40 / .75); }
 .pn-dock .pn-app-name { text-shadow: none; }
-.pn-badge { display: inline-grid; place-content: center; min-width: 1.6em; height: 1.6em; padding: 0 .4em; font-size: .82em; color: #fff; background: #d6293f; border-radius: .8em; }
+.pn-badge { display: inline-grid; place-content: center; min-width: 1.6em; height: 1.6em; padding: 0 .4em; font-size: max(var(--ui-least), .82em); color: #fff; background: #d6293f; border-radius: .8em; }
 .pn-app-icon .pn-badge { position: absolute; right: -.45em; top: -.45em; }
 
 .pn-head { flex: none; display: flex; align-items: center; gap: .2em; padding: .1em 1em .7em .5em; color: #fff; background: var(--app); }
@@ -43,7 +43,7 @@
 .pn-host { flex: 1; min-height: 0; position: relative; padding: .9em .9em 1.2em; overflow: hidden auto; background: var(--pn-paper); overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; animation: ui-fade .16s; }
 
 /* A message arrives while the phone is in the pocket. */
-.pn-banner { display: flex; align-items: center; gap: .8em; width: 21em; max-width: 60vw; padding: .7em 1.1em .7em .75em; color: #1b2129; background: #f4eee2; border-radius: 1.4em; animation: ui-rise .35s var(--ui-ease); }
+.pn-banner { display: flex; align-items: center; gap: .8em; width: 21em; max-width: min(60vw, 100%); padding: .7em 1.1em .7em .75em; color: #1b2129; background: #f4eee2; border-radius: 1.4em; animation: ui-rise .35s var(--ui-ease); }
 .pn-banner .pn-app-icon { width: 2.7em; height: 2.7em; border-radius: .8em; flex: none; }
 .pn-banner .pn-app-icon .pn-icon { width: 1.6em; height: 1.6em; }
 .pn-banner small { -webkit-line-clamp: 2 !important; }
@@ -63,7 +63,7 @@
   .pn-bar { height: 1.5em; }
 }
 @media (max-width: 600px) and (orientation: portrait) {
-  .pn-root { inset: auto 0 0; width: auto; height: min(80vh, 46em); font-size: 1.12em; animation-name: ui-rise; }
+  .pn-root { inset: auto 0 0; width: auto; height: min(80dvh, 46em); font-size: 1.12em; animation-name: ui-rise; }
   .pn-body { padding: 0; border-radius: 1.8em 1.8em 0 0; box-shadow: 0 -.6em 2em rgb(6 10 14 / .5); }
   .pn-screen { border-radius: inherit; padding-bottom: env(safe-area-inset-bottom); }
   .pn-clock { padding: .6em 0 1.2em; }

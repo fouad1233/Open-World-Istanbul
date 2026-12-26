@@ -25,8 +25,8 @@
 
 .home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.4em, 1fr)); gap: .35em; }
 .home-tile { appearance: none; display: grid; justify-items: center; align-content: start; gap: .25em; padding: .7em .4em .6em; font: inherit; color: inherit; text-align: center; background: var(--ui-raise); border: 0; border-radius: .5em; cursor: pointer; }
-.home-tile b { font-size: .88em; line-height: 1.2; font-weight: 600; text-wrap: balance; }
-.home-tile small { font-size: .82em; color: var(--ui-soft); }
+.home-tile b { font-size: max(var(--ui-least), .88em); line-height: 1.2; font-weight: 600; text-wrap: balance; }
+.home-tile small { font-size: max(var(--ui-least), .82em); color: var(--ui-soft); }
 .home-tile:disabled { opacity: .42; cursor: default; }
 .home-tile:is(:hover, :focus-visible):not(:disabled), #ui[data-device='gamepad'] .home-tile:focus { color: var(--ui-ink); background: var(--ui-text); outline: none; }
 .home-tile:is(:hover, :focus-visible):not(:disabled) small, #ui[data-device='gamepad'] .home-tile:focus small { color: inherit; }

@@ -11,7 +11,7 @@ export async function startEntries(ctx: GameContext, leave: (fresh: boolean) => 
   const entries: MenuEntry[] = [];
   if (save && newest) {
     entries.push({
-      id: 'continue', icon: 'play', order: 10, title: { tr: 'Devam et', en: 'Continue' }, note: describe(newest),
+      id: 'continue', plays: true, icon: 'play', order: 10, title: { tr: 'Devam et', en: 'Continue' }, note: describe(newest),
       run() {
         const work = save.load(newest.slot);
         const loading = ctx.services.tryGet('loading');
@@ -20,7 +20,7 @@ export async function startEntries(ctx: GameContext, leave: (fresh: boolean) => 
       },
     });
   }
-  entries.push({ id: 'new', icon: newest ? 'flag' : 'play', order: 20, title: { tr: 'Yeni oyun', en: 'New game' }, run: () => leave(true) });
+  entries.push({ id: 'new', plays: true, icon: newest ? 'flag' : 'play', order: 20, title: { tr: 'Yeni oyun', en: 'New game' }, run: () => leave(true) });
   return entries;
 }
 

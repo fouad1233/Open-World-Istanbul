@@ -23,5 +23,7 @@ declare module '../kernel.ts' {
   interface GameSettings {
     /** Size of all screen furniture, 0.8..1.4; absent = 1. */
     uiScale?: number;
+    /** Phones and tablets: starting or resuming the game goes to full screen, sideways. Absent = on. */
+    autoFullscreen?: boolean;
   }
 }

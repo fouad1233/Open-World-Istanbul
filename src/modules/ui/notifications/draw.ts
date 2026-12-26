@@ -38,7 +38,8 @@ export function drawToast(ui: UiService, text: LocalText, icon?: string): Box {
   ui.write(line, text);
   const box = el('div', 'note ui-panel', ...(icon ? [sign(icon)] : []), line, times);
   box.setAttribute('role', 'status');
-  ui.dock('bottom-left', box, 50);
+  // On a phone the thumb of the stick lies below the radar.
+  ui.dock(document.querySelector('#ui[data-device="touch"]') ? 'top-left' : 'bottom-left', box, 50);
   return {
     repeat(n) {
       times.textContent = `×${n}`;

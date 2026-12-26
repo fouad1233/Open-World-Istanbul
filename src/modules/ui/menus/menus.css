@@ -24,7 +24,7 @@
 .menu-item .ui-icon { opacity: .75; }
 .menu-item-words { display: grid; min-width: 0; }
 .menu-item-title { font-size: 1.22em; font-weight: 660; font-stretch: 106%; line-height: 1.2; }
-.menu-item-note { font-size: .84em; color: var(--ui-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-item-note { font-size: max(var(--ui-least), .84em); color: var(--ui-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu-item[aria-current]::before { content: ''; position: absolute; left: 0; top: .55em; bottom: .55em; width: .2em; background: var(--ui-accent); }
 .menu .menu-item:focus { background: var(--ui-text); color: var(--ui-ink); outline: none; }
 .menu-item:focus .ui-icon { opacity: 1; }
@@ -32,9 +32,9 @@
 .menu .menu-item:active { background: var(--ui-accent); color: var(--ui-on-accent); }
 .menu-rail-foot { margin-top: auto; padding: 1.2em 0 0 .9em; display: grid; gap: .5em; }
 .menu-languages { display: flex; gap: .3em; margin-left: -.6em; }
-.menu-language { appearance: none; font: inherit; font-size: .92em; font-weight: 600; color: var(--ui-soft); background: none; border: 0; padding: .45em .6em; min-height: 2.4em; border-radius: var(--ui-radius); cursor: pointer; }
+.menu-language { appearance: none; font: inherit; font-size: max(var(--ui-least), .92em); font-weight: 600; color: var(--ui-soft); background: none; border: 0; padding: .45em .6em; min-height: 2.4em; border-radius: var(--ui-radius); cursor: pointer; }
 .menu-language[aria-current='true'] { color: var(--ui-text); text-decoration: underline; text-decoration-color: var(--ui-accent); text-decoration-thickness: .14em; text-underline-offset: .35em; }
-.menu-credit { font-size: .76em; color: var(--ui-soft); }
+.menu-credit { font-size: max(var(--ui-least), .76em); color: var(--ui-soft); }
 
 /* ---- stage ---- */
 .menu-stage { display: flex; flex-direction: column; align-self: start; min-height: 0; max-height: 100%; max-width: 56em; overflow: hidden; animation: ui-rise .3s var(--ui-ease); }
@@ -46,7 +46,7 @@
 .menu-stage.bleed .menu-body { position: relative; overflow: hidden; padding: 0; }
 .menu-stage.bleed .menu-stage-head { padding-bottom: 1em; }
 .menu-text { max-width: 46em; margin-bottom: 1.1em; color: var(--ui-soft); text-wrap: pretty; }
-.menu-note { font-size: .92em; }
+.menu-note { font-size: max(var(--ui-least), .92em); }
 .menu-foot { margin-top: 1.3em; }
 
 .menu-tabs { display: flex; flex-wrap: wrap; gap: .2em; margin: 0 0 1em -.2em; border-bottom: 1px solid var(--ui-line); }
@@ -63,7 +63,7 @@
 .menu-row:disabled { cursor: default; }
 .menu .menu-row:is(:focus, :focus-within) { background: rgb(247 241 230 / .11); outline: none; box-shadow: inset .2em 0 var(--ui-accent); }
 .menu-row-words { display: grid; font-weight: 560; }
-.menu-row-hint { font-size: .86em; font-weight: 440; color: var(--ui-soft); }
+.menu-row-hint { font-size: max(var(--ui-least), .86em); font-weight: 440; color: var(--ui-soft); }
 
 .menu-switch { position: relative; width: 2.9em; height: 1.55em; border-radius: 1em; background: rgb(247 241 230 / .2); transition: background .15s; }
 .menu-switch i { position: absolute; top: .2em; left: .2em; width: 1.15em; height: 1.15em; border-radius: 50%; background: var(--ui-text); transition: translate .18s var(--ui-ease); }
@@ -116,7 +116,7 @@
   .menu-row:has(.menu-slider) { grid-template-columns: minmax(0, 1fr); gap: .1em; padding-block: .6em .3em; }
   .menu-slider input { flex: 1; min-width: 0; }
   .menu-key-cells { grid-template-columns: 7em 5.4em; }
-  .menu-key-cells .ui-key { font-size: .82em; }
+  .menu-key-cells .ui-key { font-size: max(var(--ui-least), .82em); }
   .menu-choice-value { min-width: 5.6em; }
 }
 /* Phones on their side: little height. */
@@ -130,4 +130,38 @@
   /* The list may be longer than the screen: its end fades, and scrolled down the padding brings the last entry out of the fade. */
   .menu-list { padding-bottom: 1.3em; mask-image: linear-gradient(#000 calc(100% - 1.8em), transparent); }
   .menu-rail-foot { padding-top: .4em; grid-auto-flow: column; align-items: center; justify-content: start; }
+}
+.menu-group { margin: .9em 0 .2em .55em; font-size: 1.15em; }
+.menu-group:first-child { margin-top: 0; }
+.menu-gesture { grid-template-columns: 1.25fr 1fr; cursor: default; }
+.menu-gesture dt { color: var(--ui-soft); }
+.menu-gesture dd { margin: 0; font-weight: 600; }
+
+/* ---- a phone on its side: the first entry wide, the others in two columns; every one as high as a finger ---- */
+@media (max-height: 480px) and (min-aspect-ratio: 4 / 3) {
+  #ui[data-device='touch'] {
+    .menu { grid-template-columns: minmax(0, 17em) minmax(0, 1fr); gap: 1em; padding: max(.8em, env(safe-area-inset-top)) max(1em, env(safe-area-inset-right)) max(.7em, env(safe-area-inset-bottom)) max(1em, env(safe-area-inset-left)); }
+    .menu-start:not(:has(.menu-stage:not([hidden]))) { grid-template-columns: minmax(0, 26em); }
+    .menu-start:has(.menu-stage:not([hidden])) .menu-head { display: none; }
+    .menu-start:not(:has(.menu-stage:not([hidden]))) .menu-list { display: grid; grid-template-columns: 1fr 1fr; gap: .35em; mask-image: none; padding: 0; }
+    .menu-start:not(:has(.menu-stage:not([hidden]))) .menu-item { background: rgb(12 18 25 / .5); }
+    .menu-start:not(:has(.menu-stage:not([hidden]))) .menu-item:first-child { grid-column: 1 / -1; min-height: 52px; background: var(--ui-text); color: var(--ui-ink); }
+    .menu-head { margin-bottom: .5em; }
+    .menu-stage-head { padding: .35em 1em .25em; }
+    .menu-stage-head h2 { font-size: 1.35em; }
+    .menu-stage.bleed .menu-stage-head { padding-bottom: .3em; }
+    .menu-body { padding: .3em 1em 1em; touch-action: pan-y; }
+    .menu-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-bottom: .4em; touch-action: pan-x; }
+    .menu-tab { flex: none; }
+    .menu-row { padding-inline: .6em; gap: .8em; }
+    .menu-slider input { width: 9.5em; }
+    .menu-choice-value { min-width: 6em; }
+    .menu-choice .ui-icon { width: 2.4em; }
+    .menu-list { touch-action: pan-y; }
+    .menu-rail-foot { padding-top: .3em; }
+    .menu-credit { max-width: 14em; line-height: 1.2; }
+    .menu-pause .menu-credit { display: none; }
+    .menu-facts { gap: .8em 1em; padding: .4em 0 .8em; }
+    .menu-fact .ui-name { font-size: 1.35em; }
+  }
 }

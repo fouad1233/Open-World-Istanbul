@@ -14,7 +14,7 @@
  * After the start the clock is stepped by hand and only pictures are drawn (play/session.mjs): the answer is the same on every machine.
  */
 import { createRequire } from 'node:module';
-import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -164,22 +164,23 @@ const STEPS = {
   },
 };
 
-/** The steps of the three files, fresh from the disk, in the order of play. */
+/** The steps of all files in play/, fresh from the disk. Without --steps only those for the keyboard are played. */
 async function load() {
   Object.setPrototypeOf(g, (await import(`./play/session.mjs?${Date.now()}`)).Session.prototype);
-  const parts = await Promise.all(['body', 'cars', 'craft', 'race', 'taxi'].map(async (name) => [name, (await import(`./play/${name}.mjs?${Date.now()}`))[name]]));
-  const { start, tutorial, walk, ...rest } = STEPS, groups = Object.fromEntries(parts);
-  return { steps: { start, tutorial, walk, ...groups.body, ...groups.cars, ...groups.craft, ...groups.race, ...groups.taxi, ...rest }, groups };
+  const files = readdirSync(new URL('./play/', import.meta.url)).map((f) => f.replace(/\.mjs$/, '')).filter((f, i, all) => f !== 'session' && f !== 'README.md' && all.indexOf(f) === i);
+  const parts = await Promise.all(files.map(async (name) => [name, (await import(`./play/${name}.mjs?${Date.now()}`))[name]]));
+  const { start, tutorial, walk, ...rest } = STEPS, groups = Object.fromEntries(parts.filter(([, steps]) => steps));
+  return { steps: Object.assign({ start, tutorial, walk }, ...Object.values(groups), rest), groups };
 }
 
 let failed = 0;
 /** False when it makes no sense to go on. */
 async function perform(names) {
   const { steps, groups } = await load();
-  const wanted = names.length ? names.flatMap((name) => (groups[name] ? Object.keys(groups[name]) : name)) : Object.keys(steps);
+  const wanted = names.length ? names.flatMap((name) => (groups[name] ? Object.keys(groups[name]) : name)) : Object.keys(steps).filter((name) => !Object.values(groups).some((group) => group.fingers && name in group));
   // A new game asks whether the player wants to be shown around and waits for the answer.
   if (wanted.includes('start') && wanted.length > 1 && !wanted.includes('tutorial')) wanted.splice(wanted.indexOf('start') + 1, 0, 'tutorial');
-  for (const name of wanted) if (!steps[name]) console.log(`No step "${name}"; there are ${Object.keys(steps).join(', ')}, and the groups body, cars, craft, race, taxi`);
+  for (const name of wanted) if (!steps[name]) console.log(`No step "${name}"; there are ${Object.keys(steps).join(', ')}, and the groups ${Object.keys(groups).join(', ')}`);
   for (const name of wanted) {
     const t = performance.now();
     let ok = false, text = 'unknown';

@@ -1,7 +1,7 @@
 import type { GameContext, GameModule, LocalText, Unsubscribe } from '@contracts';
 import type { MenuPage, MenuService } from '@contracts/ext/menus.ts';
 import './menus.css';
-import { el } from './dom.ts';
+import { byTouch, el } from './dom.ts';
 import { cheatsPage, SeenCheats } from './pages/cheats.ts';
 import { controlsPage } from './pages/controls.ts';
 import { creditsPage } from './pages/credits.ts';
@@ -55,7 +55,10 @@ class Menus implements MenuService {
       [50, statusPage(ctx)], [200, settingsPage(ctx)], [300, controlsPage(ctx)], [400, cheatsPage(ctx, this.#seen, kind === 'pause', () => this.close())], [500, creditsPage(ctx)],
     ];
     const added = [...this.#extra].map((p) => [p.order ?? 100, p] as const);
+    // Fingers have no letters to type: they get the book of codes of the `cheats` module instead.
+    const typed = !byTouch();
     return [...own, ...added]
+      .filter(([, p]) => p.id !== 'cheats' || typed)
       .filter(([, p]) => (p.where ?? 'pause') === 'both' || (p.where ?? 'pause') === kind)
       .map(([order, page]) => ({ id: page.id, title: page.title, icon: PAGE_ICONS[page.id] ?? 'next', order: page.id === 'map' ? 40 : order, page }));
   }

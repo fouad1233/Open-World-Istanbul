@@ -8,7 +8,7 @@ import type { MenuEntry } from './screen.ts';
 export function pauseEntries(ctx: GameContext, close: () => void): MenuEntry[] {
   const { services } = ctx;
   const ui = services.get('ui'), save = services.tryGet('save'), missions = services.tryGet('missions');
-  const entries: MenuEntry[] = [{ id: 'resume', icon: 'play', order: 10, title: { tr: 'Devam et', en: 'Resume' }, run: close }];
+  const entries: MenuEntry[] = [{ id: 'resume', plays: true, icon: 'play', order: 10, title: { tr: 'Devam et', en: 'Resume' }, run: close }];
   if (missions?.active?.skippable) {
     entries.push({
       id: 'skip', icon: 'next', order: 60, title: { tr: 'Görevi geç', en: 'Skip mission' }, note: missions.active.name,

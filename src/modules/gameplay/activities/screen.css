@@ -7,7 +7,7 @@
   background: var(--ui-glass); border-radius: var(--ui-radius); border-top: .2em solid var(--ui-accent); pointer-events: none;
 }
 .act-title { font-size: 1.12em; }
-.act-hint { color: var(--ui-soft); font-size: .92em; text-wrap: balance; }
+.act-hint { color: var(--ui-soft); font-size: max(var(--ui-least), .92em); text-wrap: balance; }
 .act-line { white-space: pre-wrap; margin-top: .2em; font-size: 1.12em; color: var(--ui-stamina); }
 .act-foot {
   position: absolute; left: 50%; bottom: max(1em, env(safe-area-inset-bottom)); transform: translateX(-50%);
@@ -27,7 +27,7 @@
 #ui[data-device='touch'] .act-button { min-height: 3.3em; min-width: 8em; }
 /* A finger needs no key caps. */
 #ui[data-device='touch'] .act-button .ui-key { display: none; }
-@media (max-width: 560px) { .act-hint { font-size: .86em; } .act-toast { font-size: 1.5em; } }
+@media (max-width: 560px) { .act-hint { font-size: max(var(--ui-least), .86em); } .act-toast { font-size: 1.5em; } }
 /* A phone on its side is low: title to the left, buttons to the right, the whole height for the picture. */
 @media (max-height: 480px) and (min-aspect-ratio: 3 / 2) {
   .act .act-head { left: max(.7em, env(safe-area-inset-left)); transform: none; width: 21vw; max-width: none; padding: .5em .7em; }

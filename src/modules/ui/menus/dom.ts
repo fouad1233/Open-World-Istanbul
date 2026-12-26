@@ -20,3 +20,6 @@ export function say<K extends keyof HTMLElementTagNameMap>(ui: UiService, tag: K
   ui.write(e, text);
   return e;
 }
+
+/** The player holds a phone or tablet: `ui` keeps the device of the last input on its root. */
+export const byTouch = (): boolean => document.querySelector('#ui[data-device="touch"]') !== null;

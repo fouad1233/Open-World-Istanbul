@@ -38,7 +38,7 @@
 
 .bag-tabs { display: flex; gap: .1em; margin: 1.1em 0 .7em; border-bottom: 1px solid var(--ui-line); }
 .bag-tab { appearance: none; display: flex; align-items: baseline; gap: .4em; min-height: 2.6em; padding: .5em .8em; font: inherit; font-weight: 640; color: var(--ui-soft); background: none; border: 0; border-radius: var(--ui-radius) var(--ui-radius) 0 0; cursor: pointer; }
-.bag-tab small { font-size: .84em; opacity: .75; }
+.bag-tab small { font-size: max(var(--ui-least), .84em); opacity: .75; }
 .bag-tab[aria-current='true'] { color: var(--ui-text); box-shadow: inset 0 -.17em var(--ui-accent); }
 .bag-tab:focus { color: var(--ui-text); background: rgb(247 241 230 / .14); }
 
@@ -46,8 +46,8 @@
 .bag-item { appearance: none; position: relative; display: grid; justify-items: center; align-content: start; gap: .2em; padding: .55em .35em .4em; font: inherit; color: var(--ui-text); background: none; border: 0; border-radius: .5em; cursor: pointer; }
 .bag-icon { width: 4.5em; height: 4.5em; transition: transform .16s var(--ui-ease); }
 .bag-icon svg, .bag-portrait svg, .bag-dish-icon svg { display: block; width: 100%; height: 100%; }
-.bag-name { font-size: .86em; line-height: 1.2; min-height: 2.4em; font-weight: 560; text-align: center; text-wrap: balance; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.bag-count { position: absolute; top: .45em; right: .6em; font-size: .92em; }
+.bag-name { font-size: max(var(--ui-least), .86em); line-height: 1.2; min-height: 2.4em; font-weight: 560; text-align: center; text-wrap: balance; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.bag-count { position: absolute; top: .45em; right: .6em; font-size: max(var(--ui-least), .92em); }
 .bag-item[data-equipped]::after { content: ''; position: absolute; top: .6em; left: .7em; width: .62em; height: .62em; border-radius: 50%; background: var(--ui-accent); }
 .bag-item[aria-current] { background: rgb(247 241 230 / .12); }
 .ui-layer .bag-item:focus { background: var(--ui-text); color: var(--ui-ink); outline: none; }
@@ -70,7 +70,7 @@
 #ui:not([data-device='keyboard']) .bag-actions .ui-key { display: none; }
 
 @media (max-width: 760px) and (max-aspect-ratio: 1 / 1), (max-width: 560px) {
-  .bag { --bag-tile: 6em; top: auto; left: 0; right: 0; bottom: 0; width: auto; height: min(82vh, 56em); padding: 1.2em 1.1em max(1.2em, env(safe-area-inset-bottom)); border-width: 1px 0 0; border-radius: .9em .9em 0 0; animation-name: bag-up; }
+  .bag { --bag-tile: 6em; top: auto; left: 0; right: 0; bottom: 0; width: auto; height: min(82dvh, 56em); padding: 1.2em 1.1em max(1.2em, env(safe-area-inset-bottom)); border-width: 1px 0 0; border-radius: .9em .9em 0 0; animation-name: bag-up; }
   .bag-meters { gap: .8em; }
   .bag-tabs { overflow-x: auto; scrollbar-width: none; margin-inline: -.4em; }
   .bag-tab { flex: none; padding-inline: .6em; min-height: 3em; }

@@ -10,6 +10,8 @@ export interface MenuEntry {
   order: number;
   /** Quiet second line. */
   note?: LocalText;
+  /** The game goes on from here: phones go to full screen with this tap. */
+  plays?: boolean;
   /** Opens a page on the stage... */
   page?: MenuPage;
   /** ...or does something. The button is passed so that it can show what happened. */
@@ -57,6 +59,7 @@ export class MenuScreen {
     const words = el('span', 'menu-item-words', say(this.#ui, 'span', 'menu-item-title', entry.title));
     if (entry.note) words.append(say(this.#ui, 'span', 'menu-item-note', entry.note));
     const button = el('button', 'menu-item', icon(entry.icon), words);
+    if (entry.plays) button.dataset.fullscreen = '';
     button.addEventListener('click', () => {
       if (entry.page) this.show(entry.id, true);
       else entry.run?.(button);

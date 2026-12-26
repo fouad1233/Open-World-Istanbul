@@ -36,3 +36,16 @@
   .banner { top: 34%; background: linear-gradient(90deg, rgb(9 13 18 / .55), rgb(9 13 18 / .84) 18% 82%, rgb(9 13 18 / .55)); }
   .banner::before, .banner::after { left: 6%; right: 6%; }
 }
+
+/* A phone on its side: messages in the middle column, the band below them and above the subtitles. */
+@media (max-height: 480px) and (min-aspect-ratio: 4 / 3) {
+  #ui[data-device='touch'] {
+    .note { max-width: 100%; padding: .4em .8em; line-height: 1.25; }
+    .note-help { max-width: 100%; padding: .55em .8em .6em; line-height: 1.35; }
+    .banner { top: 40%; gap: .15em; padding: .6em 13em .7em; }
+    .banner-text { font-size: 1.6em; }
+    .banner:is(.banner-success, .banner-failure) .banner-text { font-size: 1.9em; }
+    .banner-small { font-size: 1em; }
+    .ui-docks:has(~ .banner) .ui-dock[data-dock='bottom'] .hud-subtitle, .ui-docks:has(~ .banner) .note:nth-of-type(n + 3) { display: none; }
+  }
+}

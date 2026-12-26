@@ -1,7 +1,8 @@
 import type { GameContext, UiService } from '@contracts';
 import type { MenuPage } from '@contracts/ext/menus.ts';
 import '@contracts/ext/input.ts';
-import { el, icon, say } from '../dom.ts';
+import { byTouch, el, icon, say } from '../dom.ts';
+import { gestureList } from './gestures.ts';
 import { changeKey, KEY_GROUPS, keysOf, type KeyRow } from '../keys.ts';
 import { confirmPress } from '../rows.ts';
 
@@ -10,7 +11,7 @@ let lastGroup = KEY_GROUPS[0]!.id;
 /** What each key does; choosing a line waits for a new key. */
 export function controlsPage(ctx: GameContext): MenuPage {
   const ui = ctx.services.get('ui');
-  return { id: 'controls', title: { tr: 'Tuşlar', en: 'Controls' }, where: 'both', open: (host) => fill(host, ctx, ui) };
+  return { id: 'controls', title: byTouch() ? { tr: 'Kontroller', en: 'Controls' } : { tr: 'Tuşlar', en: 'Controls' }, where: 'both', open: (host) => (byTouch() ? gestureList(host, ui) : fill(host, ctx, ui)) };
 }
 
 function fill(host: HTMLElement, ctx: GameContext, ui: UiService): () => void {

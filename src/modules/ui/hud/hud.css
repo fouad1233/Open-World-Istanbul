@@ -39,7 +39,7 @@
 .hud-stars .ui-icon.on { background: var(--ui-text); }
 .hud-stars { filter: drop-shadow(0 0 .08em rgb(6 10 14 / .9)) drop-shadow(0 .05em .2em rgb(6 10 14 / .5)); }
 .hud-money { text-align: end; font-size: 1.85em; line-height: 1.1; white-space: nowrap; }
-.hud-delta { font-size: .6em; color: var(--ui-success); }
+.hud-delta { font-size: max(var(--ui-least), .6em); color: var(--ui-success); }
 .hud-delta.loss { color: var(--ui-danger); }
 .hud-delta:empty { display: none; }
 .hud-weapon { display: flex; align-items: baseline; justify-content: flex-end; gap: .6em; white-space: nowrap; }
@@ -63,7 +63,7 @@
 
 .hud-card { display: grid; justify-items: end; gap: .16em; text-align: end; }
 .hud-card-name { font-size: 2.1em; text-wrap: balance; }
-.hud-card-small { font-size: .78em; }
+.hud-card-small { font-size: max(var(--ui-least), .78em); }
 .hud-card-district .hud-card-name::after { content: ''; display: block; height: .09em; margin-top: .16em; margin-left: auto; width: 1.7em; background: var(--ui-accent); box-shadow: 0 0 .1em rgb(6 10 14 / .8); }
 .hud-card-vehicle .hud-card-name { font-size: 1.45em; }
 
@@ -75,7 +75,7 @@
 .hud-radio { display: flex; align-items: center; gap: .8em; padding: .55em 1.1em .6em .8em; border-left: .28em solid var(--station); }
 .hud-radio .ui-icon { color: var(--station); width: 1.7em; height: 1.7em; }
 .hud-radio-station { font-size: 1.05em; }
-.hud-radio-song { font-size: .86em; color: var(--ui-soft); font-feature-settings: 'tnum'; }
+.hud-radio-song { font-size: max(var(--ui-least), .86em); color: var(--ui-soft); font-feature-settings: 'tnum'; }
 
 /* ---- lines ---- */
 .hud-objective { position: relative; max-width: 25em; padding-left: 1.15em; font-weight: 600; text-wrap: pretty; }
@@ -110,3 +110,22 @@
 
 /* Boats and aircraft bring their own instruments (docked by those modules, only while the player steers); passengers see the plain speed. */
 .ui-dock:has(> :is(.helm, .cockpit):not([hidden])) .hud-drive { display: none; }
+
+/* A phone on its side: flat radar, one line for money, small speed; the places are in ui/styles/glass.css. */
+@media (max-height: 480px) and (min-aspect-ratio: 4 / 3) {
+  #ui[data-device='touch'] {
+    .hud-radar { aspect-ratio: 2 / 1; }
+    .hud-money { font-size: 1.4em; }
+    .hud-stars { font-size: 1.05em; }
+    .hud-speed { font-size: 2.5em; }
+    .hud-drive { gap: .2em; }
+    .hud-card { gap: .1em; }
+    .hud-card-name { font-size: 1.5em; }
+    .hud-card-vehicle .hud-card-name { font-size: 1.2em; }
+    .hud-objective { max-width: none; }
+    .hud-subtitle { font-size: 1.1em; line-height: 1.28; }
+    .hud-radio { padding: .3em .8em .35em .6em; }
+    /* Money and speed fill the column at the wheel: the street plate waits for the walk. */
+    .ui-dock:has(.hud-fold:not(.hud-off) .hud-drive) .hud-fold:has(.hud-plate) { display: none; }
+  }
+}
