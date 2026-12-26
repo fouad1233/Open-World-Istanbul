@@ -1,12 +1,18 @@
 import type { ActionId, AxisId, GameContext, InputService, UiService, Unsubscribe } from '@contracts';
 import '@contracts/ext/touch.ts';
-import { ARROWS, BUTTONS, place, situation, STEERING, unitFor, type Button, type Situation } from './controls.ts';
+import { ARROWS, BUTTONS, ON_LEGS, pedal, place, situation, STEERING, unitFor, type Button, type Situation } from './controls.ts';
 import { icon, type ICONS } from './icons.ts';
-import { LookDrag, RUN_AT, stick, tilt, Wheel } from './motion.ts';
+import { RUN_AT, stick, tilt, Wheel } from './motion.ts';
 
 const SOURCE = 'touch';
 /** Radians for a finger that crosses the shorter side of the screen. */
-const SWEEP = 3.1;
+const SWEEP = 3;
+/** The view turns slower while aiming. */
+const AIMED = 0.5;
+/** Axis buttons reach their value with this many units per second, down and up. */
+const PRESS = 6, LIFT = 14;
+/** Downwards, m/s. A jump from a roof of ten metres ends with less. */
+const FALLING = 14;
 const SYSTEM: ReadonlyArray<{ action: ActionId; icon: keyof typeof ICONS; name: { tr: string; en: string } }> = [
   { action: 'pause', icon: 'pause', name: { tr: 'Duraklat', en: 'Pause' } }, { action: 'phone', icon: 'phone', name: { tr: 'Telefon', en: 'Phone' } },
   { action: 'inventory', icon: 'bag', name: { tr: 'Çanta', en: 'Backpack' } }, { action: 'photo', icon: 'photo', name: { tr: 'Fotoğraf', en: 'Photo' } },
@@ -19,7 +25,17 @@ const div = (name: string, ...children: Node[]): HTMLDivElement => {
   return e;
 };
 
-interface Shown { button: Button; root: HTMLElement; on: boolean }
+interface Shown {
+  button: Button;
+  readonly root: HTMLElement;
+  readonly name: HTMLElement;
+  on: boolean;
+  /** The finger on it. */
+  finger: number | null;
+  /** 0..1, where the finger wants an axis to be and where it is. */
+  wish: number;
+  value: number;
+}
 
 /** Everything the thumbs can touch while playing. Hidden with another device, in menus and in the photo mode. */
 export class Pads {
@@ -33,22 +49,23 @@ export class Pads {
   readonly #stickBase = div('tc-stick', div('tc-knob'));
   readonly #wheel = div('tc-wheel ui-hit');
   readonly #wheelState = new Wheel();
-  readonly #look = new LookDrag();
   readonly #off: Unsubscribe[] = [];
   readonly #axes: Partial<Record<AxisId, number>> = {};
   readonly #actions: Partial<Record<ActionId, boolean>> = {};
   readonly #taps = new Set<ActionId>();
-  readonly #turn = { x: 0, y: 0 };
   readonly #probe = div('tc-safe');
+  /** Every button that was needed so far, by id: a finger keeps its button when the situation changes around it. */
+  readonly #pool = new Map<string, Shown>();
+  /** Fingers that turn the view. */
+  readonly #views = new Map<number, { x: number; y: number }>();
   #shown: Shown[] = [];
   #now: Situation | null = null;
   #unit = 50;
   #sent = '';
   #scan = 0;
   #near = false;
+  #weapons = false;
   #tilt = 0;
-  #dragging: number | null = null;
-  #dragAt = { x: 0, y: 0 };
   #thumb: { id: number; x: number; y: number } | null = null;
   #move = { x: 0, y: 0 };
   #sprint = false;
@@ -78,12 +95,21 @@ export class Pads {
     this.#off.push(ui.mount('world', this.#ground), ui.mount('hud', this.#front), ctx.events.on('settings:changed', ({ key }) => {
       if (!String(key).startsWith('touch') && key !== 'uiScale') return;
       this.#listenTilt();
+      this.#choose();
       this.#layout();
     }));
     this.#fingers();
-    const resize = (): void => this.#layout();
-    addEventListener('resize', resize);
-    this.#off.push(() => removeEventListener('resize', resize));
+    const off = new AbortController(), on = { signal: off.signal };
+    addEventListener('resize', () => this.#layout(), on);
+    // A call, another tab, the notification shade: the fingers go without a word.
+    for (const type of ['blur', 'pagehide'] as const) addEventListener(type, () => this.#releaseAll(), on);
+    document.addEventListener('visibilitychange', () => document.hidden && this.#releaseAll(), on);
+    for (const e of [this.#ground, this.#front]) {
+      e.addEventListener('contextmenu', (event) => event.preventDefault());
+      // Without the mouse events that browsers invent after a touch there is no zoom by double tap and no text selection either.
+      e.addEventListener('touchstart', (event) => event.cancelable && event.preventDefault(), { passive: false });
+    }
+    this.#off.push(() => off.abort());
     this.#listenTilt();
     this.#show(null);
   }
@@ -105,41 +131,40 @@ export class Pads {
         this.#thumb = { id: e.pointerId, x: e.clientX, y: e.clientY };
         this.#stickBase.classList.add('held');
         this.#knob(e.clientX, e.clientY);
-      } else if (this.#dragging === null) {
-        this.#dragging = e.pointerId;
-        this.#dragAt = { x: e.clientX, y: e.clientY };
-      }
+      } else this.#views.set(e.pointerId, { x: e.clientX, y: e.clientY });
     });
     ground.addEventListener('pointermove', (e) => {
       if (e.pointerId === this.#thumb?.id) this.#knob(e.clientX, e.clientY);
-      else if (e.pointerId === this.#dragging) this.#drag(e);
+      else this.#drag(e);
     });
     const up = (e: PointerEvent): void => {
       if (e.pointerId === this.#thumb?.id) this.#letGo();
-      else if (e.pointerId === this.#dragging) this.#dragging = null;
+      else this.#views.delete(e.pointerId);
     };
-    ground.addEventListener('pointerup', up);
-    ground.addEventListener('pointercancel', up);
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) ground.addEventListener(type, up);
 
     const at = (e: PointerEvent): [number, number] => {
       const r = wheel.getBoundingClientRect();
-      return [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2];
+      return [((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1];
     };
     wheel.addEventListener('pointerdown', (e) => {
       e.preventDefault();
+      if (this.#wheelState.held) return;
       wheel.setPointerCapture(e.pointerId);
       this.#wheelState.grab(...at(e));
       this.#buzz();
     });
     wheel.addEventListener('pointermove', (e) => wheel.hasPointerCapture(e.pointerId) && this.#wheelState.drag(...at(e)));
-    for (const type of ['pointerup', 'pointercancel'] as const) wheel.addEventListener(type, () => this.#wheelState.release());
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) wheel.addEventListener(type, () => this.#wheelState.release());
   }
 
   #drag(e: PointerEvent): void {
-    const k = (SWEEP / Math.min(innerWidth, innerHeight)) * (this.#ctx.settings.get('touchLook') ?? 1);
-    this.#look.add((e.clientX - this.#dragAt.x) * k, -(e.clientY - this.#dragAt.y) * k * 0.8);
-    this.#dragAt.x = e.clientX;
-    this.#dragAt.y = e.clientY;
+    const at = this.#views.get(e.pointerId);
+    if (!at) return;
+    const aimed = this.#shown.some((s) => s.button.id === 'aim' && s.on), k = (SWEEP / Math.min(innerWidth, innerHeight)) * (this.#ctx.settings.get('touchLook') ?? 1) * (aimed ? AIMED : 1);
+    this.#input.turn?.((e.clientX - at.x) * k, -(e.clientY - at.y) * k * 0.8);
+    at.x = e.clientX;
+    at.y = e.clientY;
   }
 
   #knob(x: number, y: number): void {
@@ -170,15 +195,52 @@ export class Pads {
     this.#stickBase.classList.remove('held', 'running');
     (this.#stickBase.firstElementChild as HTMLElement).style.translate = '';
     this.#restStick();
+    // Whoever stops walking stops running.
+    const run = this.#pool.get('run');
+    if (run) this.#set(run, false);
   }
 
-  #press(s: Shown, down: boolean): void {
-    if (s.button.latch) {
-      if (!down) return;
-      s.on = !s.on;
-    } else s.on = down;
-    s.root.classList.toggle('on', s.on);
-    if (down) this.#buzz();
+  #releaseAll(): void {
+    this.#letGo();
+    this.#views.clear();
+    this.#taps.clear();
+    this.#wheelState.release();
+    for (const s of this.#pool.values()) this.#lift(s);
+  }
+
+  #set(s: Shown, on: boolean): void {
+    s.on = on;
+    s.root.classList.toggle('on', on);
+  }
+
+  /** Off, whatever the finger does. */
+  #lift(s: Shown): void {
+    s.finger = null;
+    s.wish = 0;
+    this.#set(s, false);
+  }
+
+  #press(s: Shown, e: PointerEvent): void {
+    const { button } = s;
+    s.finger = e.pointerId;
+    this.#set(s, button.latch ? !s.on : true);
+    // A tap can be shorter than a frame.
+    if (button.action && s.on) this.#taps.add(button.action);
+    this.#reach(s, e);
+    this.#buzz();
+  }
+
+  /** How far a pedal is down, or which of its neighbours the thumb has slid to. */
+  #reach(s: Shown, e: PointerEvent): void {
+    if (!s.button.axis) return;
+    const box = s.root.getBoundingClientRect();
+    s.wish = s.button.h ? pedal((box.bottom - e.clientY) / box.height) : 1;
+    if (e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom) return;
+    const next = this.#shown.find((o) => o !== s && o.button.axis && o.finger === null && !o.root.hidden && document.elementsFromPoint(e.clientX, e.clientY).includes(o.root));
+    if (!next) return;
+    this.#lift(s);
+    next.root.setPointerCapture(e.pointerId);
+    this.#press(next, e);
   }
 
   #buzz(): void {
@@ -202,54 +264,72 @@ export class Pads {
   /* ---------------------------------------------------------------- what is shown */
 
   #show(now: Situation | null): void {
+    const legs = ON_LEGS.has(this.#now) && ON_LEGS.has(now);
     this.#now = now;
     this.#ground.hidden = this.#front.hidden = now === null;
-    this.#letGo();
-    this.#dragging = null;
-    this.#look.clear();
-    this.#wheelState.release();
+    if (!legs) this.#releaseAll();
+    this.#choose();
     this.#layout();
   }
 
+  /** Takes the buttons of the situation out of the pool. */
+  #choose(): void {
+    const now = this.#now, arrows = now !== null && STEERING[now] === 'wheel' && this.#ctx.settings.get('touchSteer') === 'arrows';
+    const list = now ? [...BUTTONS[now], ...(arrows ? ARROWS : [])] : [];
+    this.#shown = list.map((button) => {
+      const s = this.#pool.get(button.id) ?? this.#create(button);
+      s.button = button;
+      s.root.className = `tc-button ui-hit${button.main ? ' main' : ''}${button.h ? ' pedal' : ''}${s.on ? ' on' : ''}`;
+      s.root.firstElementChild!.replaceWith(icon(button.icon));
+      this.#ui.write(s.name, button.label);
+      return s;
+    });
+    for (const s of this.#pool.values()) {
+      s.root.hidden = !this.#shown.includes(s);
+      if (s.root.hidden) this.#lift(s);
+    }
+  }
+
+  #create(button: Button): Shown {
+    const name = document.createElement('span'), root = div('', icon(button.icon), name), s: Shown = { button, root, name, on: false, finger: null, wish: 0, value: 0 };
+    root.dataset.id = button.id;
+    root.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (s.finger !== null) return;
+      root.setPointerCapture(e.pointerId);
+      this.#press(s, e);
+      // The thumb on the trigger still aims.
+      if (!s.button.axis) this.#views.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    });
+    root.addEventListener('pointermove', (e) => (s.finger === e.pointerId ? this.#reach(s, e) : undefined, this.#drag(e)));
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) root.addEventListener(type, (e) => {
+      this.#views.delete(e.pointerId);
+      if (s.finger !== e.pointerId) return;
+      if (s.button.latch) s.finger = null;
+      else this.#lift(s);
+    });
+    this.#buttons.append(root);
+    this.#pool.set(button.id, s);
+    return s;
+  }
+
+  /** Puts everything in its place. Fingers stay on their buttons: the bars of the browser come and go while somebody drives. */
   #layout(): void {
     const now = this.#now, { settings } = this.#ctx;
-    this.#buttons.replaceChildren();
-    this.#shown = [];
     if (!now) return;
-    const left = settings.get('touchLeftHanded') === true, { innerWidth: w, innerHeight: h } = window, steer = settings.get('touchSteer') ?? 'wheel';
+    const left = settings.get('touchLeftHanded') === true, { innerWidth: w, innerHeight: h } = window;
     const unit = (this.#unit = unitFor(w, h) * (settings.get('touchSize') ?? 1));
     const safe = getComputedStyle(this.#probe), px = (v: string): number => Number.parseFloat(v) || 0, inset = { left: px(safe.paddingLeft), right: px(safe.paddingRight), bottom: px(safe.paddingBottom) };
     this.#front.style.setProperty('--u', `${unit}px`);
-    const wheel = STEERING[now] === 'wheel', list = [...BUTTONS[now], ...(wheel && steer === 'arrows' ? ARROWS : [])];
-    for (const button of list) {
-      const root = div(`tc-button ui-hit${button.main ? ' main' : ''}${button.h ? ' pedal' : ''}`, icon(button.icon)), name = document.createElement('span'), at = place(button, unit, w, h, left, inset), s: Shown = { button, root, on: false };
-      this.#ui.write(name, button.label);
-      root.append(name);
-      root.dataset.id = button.id;
-      Object.assign(root.style, { left: `${at.x}px`, top: `${at.y}px`, width: `${at.w}px`, height: `${at.h}px` });
-      root.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        root.setPointerCapture(e.pointerId);
-        this.#press(s, true);
-        // The thumb on the trigger still aims.
-        if (this.#dragging === null && !button.axis) {
-          this.#dragging = e.pointerId;
-          this.#dragAt = { x: e.clientX, y: e.clientY };
-        }
-      });
-      root.addEventListener('pointermove', (e) => e.pointerId === this.#dragging && this.#drag(e));
-      for (const type of ['pointerup', 'pointercancel'] as const) root.addEventListener(type, (e) => {
-        if (e.pointerId === this.#dragging) this.#dragging = null;
-        this.#press(s, false);
-      });
-      this.#buttons.append(root);
-      this.#shown.push(s);
+    for (const s of this.#shown) {
+      const at = place(s.button, unit, w, h, left, inset);
+      Object.assign(s.root.style, { left: `${at.x}px`, top: `${at.y}px`, width: `${at.w}px`, height: `${at.h}px` });
     }
-    this.#wheel.hidden = !wheel || steer !== 'wheel';
+    this.#wheel.hidden = STEERING[now] !== 'wheel' || (settings.get('touchSteer') ?? 'wheel') !== 'wheel';
     this.#stickBase.hidden = STEERING[now] !== 'stick';
     const size = unit * 3.3, x = unit * 1.86, y = unit * 1.86;
     Object.assign(this.#wheel.style, { width: `${size}px`, height: `${size}px`, left: `${left ? w - inset.right - x - size / 2 : inset.left + x - size / 2}px`, top: `${h - inset.bottom - y - size / 2}px` });
-    this.#restStick();
+    if (!this.#thumb) this.#restStick();
     this.#visible();
   }
 
@@ -263,7 +343,8 @@ export class Pads {
     const vehicle = this.#ctx.services.tryGet('player')?.vehicle;
     for (const s of this.#shown) {
       const { when } = s.button;
-      if (when) s.root.hidden = when === 'vehicle-near' ? !this.#near : when === 'siren' ? !vehicle?.def.sound.siren : false;
+      if (when) s.root.hidden = when === 'vehicle-near' ? !this.#near : when === 'weapons' ? !this.#weapons : when === 'siren' ? !vehicle?.def.sound.siren : !vehicle?.def.tags?.includes('retractable');
+      if (s.root.hidden && s.on) this.#lift(s);
     }
   }
 
@@ -273,15 +354,18 @@ export class Pads {
     const { services } = this.#ctx, player = services.tryGet('player'), input = this.#input;
     const active = input.device === 'touch' && !this.#ui.menuOpen;
     const vehicle = player?.vehicle ?? null;
-    const now = active ? situation({ context: input.context, mode: player?.mode ?? 'foot', passenger: vehicle !== null && vehicle.driver !== player, gun: (services.tryGet('combat')?.current?.def.kind ?? 'melee') !== 'melee' }) : null;
+    const now = active ? situation({ context: input.context, mode: player?.mode ?? 'foot', passenger: vehicle !== null && vehicle.driver !== player, gun: (services.tryGet('combat')?.current?.def.kind ?? 'melee') !== 'melee', falling: player?.grounded === false && player.velocity.y < -FALLING }) : null;
     if (now !== this.#now) this.#show(now);
     if (!now) return this.#silence();
     if ((this.#scan -= dt) < 0) {
       this.#scan = 0.25;
       const p = player?.position;
       this.#near = !vehicle && p !== undefined && services.tryGet('vehicles')?.nearest(p.x, p.z, 5.5) != null;
+      this.#weapons = (services.tryGet('combat')?.owned?.size ?? 0) > 0;
       this.#visible();
     }
+    // The game may stand the player up by itself.
+    this.#pool.get('crouch')?.root.classList.toggle('on', player?.crouching === true);
     this.#collect(dt, now);
     this.#send();
   }
@@ -290,10 +374,12 @@ export class Pads {
     const a = this.#axes, b = this.#actions;
     for (const id in a) a[id as AxisId] = 0;
     for (const id in b) b[id as ActionId] = false;
-    for (const { button, on, root } of this.#shown) {
-      if (!on || root.hidden) continue;
-      if (button.action) b[button.action] = true;
-      if (button.axis) a[button.axis[0]] = (a[button.axis[0]] ?? 0) + button.axis[1];
+    for (const s of this.#shown) {
+      const { action, axis } = s.button;
+      if (s.on && action) b[action] = true;
+      if (!axis) continue;
+      s.value = s.value < s.wish ? Math.min(s.wish, s.value + PRESS * dt) : Math.max(s.wish, s.value - LIFT * dt);
+      a[axis[0]] = (a[axis[0]] ?? 0) + axis[1] * s.value;
     }
     if (this.#sprint) b.sprint = true;
     for (const id of this.#taps) b[id] = true;
@@ -315,9 +401,6 @@ export class Pads {
         this.#wheel.style.setProperty('--turn', `${this.#wheelState.angle.toFixed(3)}rad`);
       } else if (mode === 'tilt') a.steer = this.#tilt;
     }
-    this.#look.take(Math.max(dt, 1 / 240), this.#turn);
-    a['look-x'] = this.#turn.x;
-    a['look-y'] = this.#turn.y;
   }
 
   #send(): void {

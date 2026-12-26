@@ -1,5 +1,5 @@
 /** Names of keys as they are printed on the keyboard or the gamepad of the player. */
-import type { GameSettings, LocalText } from '@contracts';
+import type { ActionId, GameSettings, InputContext, LocalText } from '@contracts';
 
 const NAMES: Record<string, LocalText | string> = {
   Space: { tr: 'Boşluk', en: 'Space' }, Escape: 'Esc', Enter: 'Enter', Tab: 'Tab', Backspace: '⌫', Delete: 'Del', CapsLock: 'Caps',
@@ -16,7 +16,20 @@ const NAMES: Record<string, LocalText | string> = {
   PadLX: { tr: 'Sol çubuk ↔', en: 'Left stick ↔' }, PadLY: { tr: 'Sol çubuk ↕', en: 'Left stick ↕' }, PadRX: { tr: 'Sağ çubuk ↔', en: 'Right stick ↔' }, PadRY: { tr: 'Sağ çubuk ↕', en: 'Right stick ↕' },
 };
 
-export const TAP: LocalText = { tr: 'Dokun', en: 'Tap' };
+const TAP: LocalText = { tr: 'Dokun', en: 'Tap' };
+/** What is written on the buttons of the `touch` module. */
+const GLASS: Partial<Record<ActionId, LocalText>> = {
+  jump: { tr: 'Zıpla', en: 'Jump' }, sprint: { tr: 'Koş', en: 'Run' }, crouch: { tr: 'Eğil', en: 'Crouch' }, attack: { tr: 'Vur', en: 'Hit' }, aim: { tr: 'Nişan', en: 'Aim' }, reload: { tr: 'Doldur', en: 'Reload' }, holster: { tr: 'Silah', en: 'Weapon' },
+  handbrake: { tr: 'El freni', en: 'Handbrake' }, horn: { tr: 'Korna', en: 'Horn' }, siren: { tr: 'Siren', en: 'Siren' }, 'radio-next': { tr: 'Radyo', en: 'Radio' }, camera: { tr: 'Görüş', en: 'View' }, gear: { tr: 'Teker', en: 'Wheels' }, flaps: { tr: 'Flap', en: 'Flaps' },
+  map: { tr: 'Radar', en: 'Radar' }, phone: { tr: 'Telefon', en: 'Phone' }, inventory: { tr: 'Çanta', en: 'Backpack' }, pause: { tr: 'Duraklat', en: 'Pause' }, photo: { tr: 'Fotoğraf', en: 'Photo' }, cancel: { tr: 'Kalk', en: 'Get up' },
+};
+
+/** Name of an action on a touch screen; what has no button of its own is a prompt to tap. */
+export function glassName(id: ActionId, context: InputContext): LocalText {
+  if (id === 'enter-exit') return context === 'foot' || context === 'menu' ? { tr: 'Bin', en: 'Get in' } : { tr: 'İn', en: 'Get out' };
+  if (id === 'handbrake' && context === 'boat') return { tr: 'Demir', en: 'Anchor' };
+  return GLASS[id] ?? TAP;
+}
 
 /**
  * `code` names a place on the keyboard, so `KeyW` is a `Z` on a French board and a `G` on a Turkish F board. The real

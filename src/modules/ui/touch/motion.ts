@@ -23,21 +23,26 @@ export class Wheel {
   angle = 0;
   held = false;
   #last = 0;
+  #x = 0;
 
   static readonly LOCK = (115 * Math.PI) / 180;
 
+  /** Place of the finger from the middle of the wheel in radii, y down. */
   grab(x: number, y: number): void {
     this.held = true;
     this.#last = Math.atan2(y, x);
+    this.#x = x;
   }
 
-  /** Place of the finger from the middle of the wheel, y down. */
   drag(x: number, y: number): void {
     if (!this.held) return;
-    const now = Math.atan2(y, x);
-    // Close to the hub the angle jumps: sideways movement counts there instead.
-    this.angle = Math.min(Wheel.LOCK, Math.max(-Wheel.LOCK, this.angle + turn(this.#last, now)));
+    // On the upper half the rim goes round with the finger. Below and at the hub, where a thumb likes to lie, a real wheel would turn
+    // the wrong way or jump: there the way to the side counts.
+    const now = Math.atan2(y, x), aside = Math.min(1, Math.max(0, y * 4, 1.4 - Math.hypot(x, y) / 0.4));
+    this.angle += turn(this.#last, now) * (1 - aside) + ((x - this.#x) / 0.6) * aside;
+    this.angle = Math.min(Wheel.LOCK, Math.max(-Wheel.LOCK, this.angle));
     this.#last = now;
+    this.#x = x;
   }
 
   release(): void {
@@ -54,8 +59,8 @@ export class Wheel {
 
   /** -1..1 */
   get steer(): number {
-    const v = this.angle / Wheel.LOCK;
-    return Math.sign(v) * Math.abs(v) ** 1.15;
+    const v = Math.max(0, Math.abs(this.angle) / Wheel.LOCK - 0.04) / 0.96;
+    return Math.sign(this.angle) * v ** 1.3;
   }
 }
 
@@ -68,38 +73,4 @@ export function tilt(beta: number, gamma: number, screen: number): number {
   const lean = (Math.asin(Math.min(1, Math.max(-1, x * Math.cos(s) - y * Math.sin(s)))) / r);
   const v = Math.max(0, Math.abs(lean) - 2) / 24;
   return Math.sign(lean) * Math.min(1, v);
-}
-
-/** What the input module makes of a full stick, rad/s, and of the way to it; see `input-system.ts`. */
-const RATE_X = 3.4, RATE_Y = 2.2, CURVE = 1.8;
-
-/** Collects the way of the finger and hands it on as stick positions that turn the view by exactly that angle. */
-export class LookDrag {
-  #x = 0;
-  #y = 0;
-
-  /** Radians, + = right and up. */
-  add(x: number, y: number): void {
-    this.#x += x;
-    this.#y += y;
-  }
-
-  clear(): void {
-    this.#x = this.#y = 0;
-  }
-
-  /** For the next frame of `dt` seconds. What is too fast for one frame follows in the next ones. */
-  take(dt: number, out: { x: number; y: number }): { x: number; y: number } {
-    const x = this.#x / (RATE_X * dt), y = this.#y / (RATE_Y * dt), m = Math.hypot(x, y);
-    if (m < 1e-4) {
-      out.x = out.y = 0;
-      return out;
-    }
-    const share = Math.min(1, 1 / m), k = (m * share) ** (1 / CURVE) / m;
-    out.x = x * k;
-    out.y = y * k;
-    this.#x *= 1 - share;
-    this.#y *= 1 - share;
-    return out;
-  }
 }

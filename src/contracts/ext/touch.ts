@@ -14,4 +14,11 @@ declare module '../kernel.ts' {
   }
 }
 
+declare module '../player.ts' {
+  interface InputService {
+    /** Turns the view by exactly this angle in the next frame, radians, + = right and up: a finger on the glass. */
+    turn?(x: number, y: number): void;
+  }
+}
+
 export {};
