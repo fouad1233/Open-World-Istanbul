@@ -10,13 +10,15 @@
  *   npm run -s play -- --phone --steps start,walk                     a strong phone: its screen, touches, limits of its graphics card
  *   npm run -s play -- --steps start --stay 180 -o /tmp/x            stays open 180 s after the last step; `echo jump,swim > /tmp/x.next` plays more
  *
+ *   npm run -s play -- --more /tmp/mine.mjs --steps start,film-mine   steps of your own: `export const more = { async 'film-mine'(g) { ... } }`
+ *
  * One line per step: ok or FAIL, what was measured, seconds. Pictures are saved as <out>-<state>.png.
  * After the start the clock is stepped by hand and only pictures are drawn (play/session.mjs): the answer is the same on every machine.
  */
 import { createRequire } from 'node:module';
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { launchBrowser } from '../lib/browser.mjs';
 import { browserSlot, devServer } from '../lib/dev-server.mjs';
@@ -29,7 +31,7 @@ await patiently(fileURLToPath(import.meta.url), process.argv.slice(2), 'npm run 
 const { values: o } = parseArgs({
   options: {
     phone: { type: 'boolean', default: false }, 'no-webgpu': { type: 'boolean', default: false }, url: { type: 'string' }, steps: { type: 'string' }, at: { type: 'string' }, out: { type: 'string', short: 'o', default: 'shots/play' },
-    size: { type: 'string', default: '854x480' }, quality: { type: 'string', default: 'low' }, query: { type: 'string', default: '' }, limit: { type: 'string', default: '1500' }, stay: { type: 'string', default: '0' },
+    size: { type: 'string', default: '854x480' }, quality: { type: 'string', default: 'low' }, query: { type: 'string', default: '' }, limit: { type: 'string', default: '1500' }, stay: { type: 'string', default: '0' }, more: { type: 'string' },
   },
 });
 const out = resolve(process.cwd(), o.out);
@@ -169,6 +171,7 @@ async function load() {
   Object.setPrototypeOf(g, (await import(`./play/session.mjs?${Date.now()}`)).Session.prototype);
   const files = readdirSync(new URL('./play/', import.meta.url)).map((f) => f.replace(/\.mjs$/, '')).filter((f, i, all) => f !== 'session' && f !== 'README.md' && all.indexOf(f) === i);
   const parts = await Promise.all(files.map(async (name) => [name, (await import(`./play/${name}.mjs?${Date.now()}`))[name]]));
+  if (o.more) parts.push(['more', (await import(`${pathToFileURL(resolve(process.cwd(), o.more)).href}?${Date.now()}`)).more]);
   const { start, tutorial, walk, ...rest } = STEPS, groups = Object.fromEntries(parts.filter(([, steps]) => steps));
   return { steps: Object.assign({ start, tutorial, walk }, ...Object.values(groups), rest), groups };
 }

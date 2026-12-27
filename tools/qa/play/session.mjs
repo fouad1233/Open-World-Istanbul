@@ -1,6 +1,7 @@
 /** One running game as a player and a tester see it: real keys in, numbers and pictures out. */
 import { dirname } from 'node:path';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { machine } from './machine.mjs';
 
 /**
  * Lives in the page. The game is stepped by hand, thirty pictures per second of game time and nothing drawn, so a minute of play
@@ -73,18 +74,19 @@ function helpers() {
       draw = window.owi.hold('render');
     },
     /**
-     * `n` steps of a sixtieth of a second, the last one drawn; `each(arg, t)` steers before every step. Returns what changed on the stage since
+     * `n` steps of `ms` milliseconds, the last one drawn; `each(arg, t)` steers before every step. Returns what changed on the stage since
      * the last picture and what stands wrong, for `Session.film`.
      */
-    async frame(n, code, arg, t) {
+    async frame(n, code, arg, t, ms) {
       const steer = code && (0, eval)(`(${code})`);
       for (let i = 1; i <= n; i++) {
-        steer?.(arg, t + (i - 1) / 60);
+        await window.__machine.tick(ms);
+        steer?.(arg, t + ((i - 1) * ms) / 1000);
         if (i === n) {
           draw?.();
           await new Promise((r) => requestAnimationFrame(r));
         }
-        window.owi.step(1 / 60);
+        window.owi.step(ms / 1000);
         if (i < n) await breathe();
       }
       draw = window.owi.hold('render');
@@ -152,8 +154,9 @@ export class Session {
     mkdirSync(dirname(out), { recursive: true });
   }
 
-  prepare() {
-    return this.tab.addInitScript(helpers);
+  async prepare() {
+    await this.tab.addInitScript(machine);
+    await this.tab.addInitScript(helpers);
   }
 
   /** Runs in the page; `__qa` has the helpers. */
@@ -244,23 +247,81 @@ export class Session {
 
   /**
    * A film in even game time, whatever the machine needs for a picture: `fps` pictures a second into `<out>-<name>/0000.jpg`... and `log.json`.
-   * `each(arg, t)` runs in the page before every step of a sixtieth of a second. `python tools/qa/film/analyse.py <folder>` makes the rest.
+   * `each(arg, t)` runs in the page before every step of `ms` milliseconds (a list = one after the other, for a machine that is not steady).
+   * `lag`, `net`: see machine.mjs. `python tools/qa/film/analyse.py <folder>` makes the rest.
    */
-  async film(name, seconds, { fps = 10, each, arg, ui = false } = {}) {
+  async film(name, seconds, { fps = 10, each, arg, ui = false, ms = 1000 / 60, lag = 1, net = 80 } = {}) {
     const folder = `${this.out}-${name}`, log = [];
     rmSync(folder, { recursive: true, force: true });
     mkdirSync(folder, { recursive: true });
-    await this.eval((show) => {
+    await this.eval(([show, machine]) => {
       window.__qa.stage = null;
+      window.__machine.start(machine);
       document.getElementById('ui').style.display = show ? '' : 'none';
-    }, ui);
+    }, [ui, { lag, net }]);
     for (let i = 0; i < seconds * fps; i++) {
-      log.push(await this.eval(([n, code, a, t]) => window.__qa.frame(n, code, a, t), [Math.round(60 / fps), each?.toString() ?? null, arg ?? null, i / fps]));
+      const step = [ms].flat(), long = step[i % step.length];
+      log.push(await this.eval(([n, code, a, t, m]) => window.__qa.frame(n, code, a, t, m), [Math.round(1000 / fps / long) || 1, each?.toString() ?? null, arg ?? null, i / fps, long]));
       await this.tab.screenshot({ path: `${folder}/${String(i).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 90, timeout: 120000 });
     }
-    await this.eval(() => void (document.getElementById('ui').style.display = ''));
+    await this.eval(() => {
+      document.getElementById('ui').style.display = '';
+      window.__machine.stop();
+    });
     writeFileSync(`${folder}/log.json`, JSON.stringify({ name, fps, log }));
     return folder;
+  }
+
+  /**
+   * Watches everybody for `seconds` of the game without drawing, many times faster than a film: who does not stand on the ground, who comes or goes
+   * before the eyes of the player, who jumps. `each(arg, t)` runs before every step. Returns the worst cases, one line each.
+   */
+  async patrol(seconds, { each, arg, lag = 1, net = 80 } = {}) {
+    return this.eval(async ([s, code, a, machine]) => {
+      const qa = window.__qa, o = window.owi, steer = code && (0, eval)(`(${code})`), { camera } = qa.service('render'), world = qa.service('world'), entities = o.services.get('entities');
+      const seen = new Map(), cases = new Map(), round = (v) => Number(v.toFixed(1)), way = camera.position.clone();
+      const report = (what, e, text, size) => {
+        const key = `${what} ${e.def?.id ?? e.kind}#${e.id}`, old = cases.get(key);
+        if (!old || size > old.size) cases.set(key, { size, text, times: (old?.times ?? 0) + 1 });
+        else old.times++;
+      };
+      window.__machine.start(machine);
+      try {
+        for (let i = 0; i < s * 30; i++) {
+          await window.__machine.tick(1000 / 30);
+          steer?.(a, i / 30);
+          o.step(1 / 30);
+          if (i % 6) continue;
+          const c = camera.position, t = (i / 30).toFixed(1), now = new Set();
+          camera.getWorldDirection(way);
+          for (const e of entities.near(c, 160, ['vehicle', 'npc', 'animal'])) {
+            if (e === qa.player.vehicle || e.gone) continue;
+            const p = e.position, dx = p.x - c.x, dy = p.y - c.y, dz = p.z - c.z, far = Math.hypot(dx, dz), ahead = dx * way.x + dz * way.z > far * 0.75, last = seen.get(e.id);
+            now.add(e.id);
+            const flies = /boat|plane|helicopter|rail/.test(e.def?.kind ?? '') || e.kind === 'animal', gap = flies ? 0 : p.y - world.surfaceHeight(p.x, p.z, p.y + 1.2), place = `at ${round(p.x)},${round(p.y)},${round(p.z)}, ${far.toFixed(0)} m away, ${t} s`;
+            if (gap > 0.3) report('IN THE AIR', e, `${gap.toFixed(2)} m, ${e.mode ?? e.state ?? ''} ${place}`, gap);
+            if (last) {
+              const jump = Math.hypot(p.x - last.x, p.z - last.z) - (Math.hypot(e.velocity?.x ?? 0, e.velocity?.z ?? 0) * 0.2 + 1.2), up = Math.abs(p.y - last.y);
+              if (ahead && jump > 1.5) report('JUMPS', e, `${round(jump)} m too far, ${place}`, jump);
+              if (ahead && !flies && up > 0.7) report('UP OR DOWN', e, `${round(p.y - last.y)} m in 0.2 s, ${place}`, up);
+            } else if (i && ahead && far < 90 && Math.abs(dy) < 30) report('APPEARS', e, place, 90 - far);
+            seen.set(e.id, { x: p.x, y: p.y, z: p.z, far, ahead, e, t });
+          }
+          for (const [id, l] of seen) if (!now.has(id)) {
+            if (l.ahead && l.far < 90) report('VANISHES', l.e, `at ${round(l.x)},${round(l.y)},${round(l.z)}, ${l.far.toFixed(0)} m away, ${l.t} s`, 90 - l.far);
+            seen.delete(id);
+          }
+        }
+      } finally {
+        window.__machine.stop();
+      }
+      const order = [...cases].sort((x, y) => x[0].localeCompare(y[0]) || y[1].size - x[1].size), kinds = Map.groupBy(order, ([k]) => k.split(/ (?=[a-z])/)[0]), lines = [];
+      for (const [kind, list] of kinds) {
+        lines.push(`${kind}: ${list.length}`);
+        for (const [k, v] of list.sort((x, y) => y[1].size - x[1].size).slice(0, 12)) lines.push(`   ${k.slice(kind.length + 1)}: ${v.text} (${v.times} times)`);
+      }
+      return lines.join('\n');
+    }, [seconds, each?.toString() ?? null, arg ?? null, { lag, net }]);
   }
 
   /**

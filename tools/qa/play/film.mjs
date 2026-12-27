@@ -72,6 +72,11 @@ export const film = {
     await fly(g, [41.0225, 28.9745], 20, 170, 45);
     return said(await g.film('air', 16, { each: flying }));
   },
+  async 'film-patrol'(g) {
+    // No picture: who floats, jumps, appears or vanishes during a drive of a minute.
+    await ride(g, [41.0437, 29.0072], 0, 'egeli-sedan', { topSpeed: 19 });
+    return [true, await g.patrol(60)];
+  },
   async 'film-night'(g) {
     await ride(g, [41.0437, 29.0072], 0, 'taxi', { topSpeed: 15 });
     await g.eval(async () => (window.owi.services.get('environment').setTime(22), window.__qa.run(4)));
