@@ -1,7 +1,7 @@
-import { MeshStandardNodeMaterial, type Node, type Texture, type UniformNode } from 'three/webgpu';
+import { MeshStandardNodeMaterial, type DataTexture, type Node, type Texture, type UniformNode } from 'three/webgpu';
 import { attribute, float, Fn, ivec2, max, mix, positionPrevious, select, smoothstep, texture, textureLoad, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { HEIGHT_ROW, TILE_SIZE } from '@kit/world/index.ts';
-import { detail, distanceTo, finish, fourCells, look, noises, pixelSize, twoClasses, varied, wide } from './ground-shading.ts';
+import { detail, distanceTo, finish, fourCells, lookRows, noises, pixelSize, twoClasses, varied, wide } from './ground-shading.ts';
 import type { TilePool } from './tile-pool.ts';
 
 type F = Node<'float'>;
@@ -33,9 +33,10 @@ function place(pool: TilePool): Placed {
   };
 }
 
-function relief(pool: TilePool, p: Placed): V3 {
-  const uv = p.local.div(CELL).add(0.5).div(NODES);
-  const n = (texture(pool.normals, uv).depth(p.slot) as unknown as V4).xy;
+/** `corner`: read at the corners of the grid. The squares of the near ground are as large as those of the picture, so nothing is lost and the fragment stage has one texture less. */
+function relief(pool: TilePool, p: Placed, corner = false): V3 {
+  const uv = p.local.div(CELL).add(0.5).div(NODES), node = attribute<'vec3'>('position', 'vec3');
+  const n = corner ? (varying((textureLoad(pool.normals, ivec2(node.xz.add(0.5))).depth(attribute<'vec4'>('square', 'vec4').z.add(0.5).toInt()) as unknown as V4).xy) as V2) : (texture(pool.normals, uv).depth(p.slot) as unknown as V4).xy as V2;
   return vec3(n.x, n.dot(n).oneMinus().max(0.01).sqrt(), n.y) as V3;
 }
 
@@ -62,11 +63,11 @@ export function midMaterial(pool: TilePool, noise: Texture, borders: Borders): M
   return m;
 }
 
-/** Ground around the player: two classes per pixel from the 1 m raster, each with its own surface texture. Reads 16 textures, shadow maps included: not one more fits. */
-export function nearMaterial(pool: TilePool, noise: Texture, table: Texture, borders: Borders): MeshStandardNodeMaterial {
+/** Ground around the player: two classes per pixel from the 1 m raster, each with its own surface texture. A phone allows 16 textures, and shadow maps and mirrors are among them: this one is close to the limit. */
+export function nearMaterial(pool: TilePool, noise: Texture, table: DataTexture, borders: Borders): MeshStandardNodeMaterial {
   const m = new MeshStandardNodeMaterial(), p = place(pool);
   m.positionNode = p.position;
-  const n = noises(noise, p.world.xz as V2), base = relief(pool, p), distance = distanceTo(p.world);
+  const n = noises(noise, p.world.xz as V2), base = relief(pool, p, true), distance = distanceTo(p.world);
   const tint = texture(pool.tints, p.local.div(TILE_SIZE)).depth(p.slot) as unknown as V4;
 
   // Between two kinds of growth the border wanders; along pavement the 2 m picture is half paved, and only the blades reach over.
@@ -74,7 +75,8 @@ export function nearMaterial(pool: TilePool, noise: Texture, table: Texture, bor
   const wander = vec2(n.tuft.x.sub(0.5).mul(1.1).add(n.patch.x.sub(0.5).mul(1.6)), n.tuft.z.sub(0.5).mul(1.1).add(n.patch.y.sub(0.5).mul(1.6))).mul(free) as V2;
   const cells = fourCells((c) => (textureLoad(pool.classes, c).depth(p.near) as unknown as V4).x as F, p.local.add(wander).sub(0.5) as V2, vec2(TILE_SIZE) as V2);
   const two = twoClasses(cells.ids, cells.weights);
-  const a0 = look(table, two.a, 0), b0 = look(table, two.b, 0), a1 = look(table, two.a, 1), b1 = look(table, two.b, 1), a2 = look(table, two.a, 2), b2 = look(table, two.b, 2);
+  const row = lookRows(table);
+  const a0 = row(two.a, 0), b0 = row(two.b, 0), a1 = row(two.a, 1), b1 = row(two.b, 1), a2 = row(two.a, 2), b2 = row(two.b, 2);
   const da = detail(a2, p.local, p.origin), db = detail(b2, p.local, p.origin);
   // Grass grows out of the joints: the higher texture wins inside a soft border.
   const soft = a0.w.mul(b0.w) as F, d = two.share.mul(2).sub(1) as F;

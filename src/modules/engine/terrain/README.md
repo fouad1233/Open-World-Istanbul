@@ -37,7 +37,7 @@ flowchart TB
 
 - **Same surface everywhere.** The near grid has exactly the triangles of `gridIndices`, so wheels, feet, `groundHeight` and the picture agree.
 - **No gaps.** A tile and its piece of the far city are exchanged in the frame of `world:tile`. Skirts hide the cracks between grids with different squares.
-- **No visible change.** Between half and 85 % of the near radius the near ground turns into the plain look of the middle ring, and between half and 90 % of the middle radius that one takes the averaged picture of the far city. When a tile changes its ring both sides look the same already. The near material reads 16 textures, the limit: put nothing more into it.
+- **No visible change.** Between half and 85 % of the near radius the near ground turns into the plain look of the middle ring, and between half and 90 % of the middle radius that one takes the averaged picture of the far city. When a tile changes its ring both sides look the same already. The near material is close to the limit of 16 textures per shader (shadow maps and mirrors count): it reads the normals at its corners and the looks from uniforms. Put no texture into it.
 - **Strips between two carriageways** that the map calls grass are painted as paving (`slivers` of `kit/world`).
 - **Edges.** The shader reads the four nearest cells of the 1 m raster. Between two kinds of growth a noise shifts the reading position and the higher texture wins; along pavement the edge follows the raster.
 - **Far coast.** Within 64 m of the sea the height of a far node is its distance to the coast in the 8 m raster, so squares of any size cut the water where the shore really is. Water narrower than that is lost in the far city.

@@ -1,6 +1,6 @@
 /** TSL pieces that all ground materials share, so near, mid and far ground match where they meet. */
-import type { DataTexture, MeshStandardNodeMaterial, Node, Texture } from 'three/webgpu';
-import { cameraPosition, clamp, color, dFdx, dFdy, dot, float, ivec2, max, mix, select, smoothstep, step, texture, textureLoad, transformNormalToView, vec2, vec3, vec4 } from 'three/tsl';
+import { Vector4, type DataTexture, type MeshStandardNodeMaterial, type Node, type Texture } from 'three/webgpu';
+import { cameraPosition, clamp, color, dFdx, dFdy, dot, float, ivec2, max, mix, select, smoothstep, step, texture, textureLoad, transformNormalToView, uniformArray, vec2, vec3, vec4 } from 'three/tsl';
 import { material } from '@kit/index.ts';
 import { globals, sampleSurface, textureLayer } from '@kit/render/index.ts';
 import { LOOKS } from './ground-look.ts';
@@ -39,6 +39,12 @@ export function lookTable(): DataTexture {
 }
 
 export const look = (table: Texture, id: F, row: 0 | 1 | 2): V4 => textureLoad(table, ivec2(id.toInt(), row)) as unknown as V4;
+
+/** The same table as uniforms, for a material that has no room for another texture. */
+export function lookRows(table: DataTexture): (id: F, row: 0 | 1 | 2) => V4 {
+  const data = table.image.data as unknown as Float32Array, n = LOOKS.length, rows = uniformArray(Array.from({ length: n * 3 }, (_, i) => new Vector4().fromArray(data, i * 4)), 'vec4');
+  return (id, row) => rows.element(id.toInt().add(row * n)) as unknown as V4;
+}
 
 /** Class numbers of the four cells around a point and how much each one counts. `q` = position in cells minus one half. */
 export function fourCells(load: (cell: Node<'ivec2'>) => F, q: V2, size: V2): { ids: V4; weights: V4 } {
