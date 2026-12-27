@@ -3,6 +3,7 @@
 ```mermaid
 flowchart LR
   play[play.mjs<br/>plays with real keys: walk, drive, fly, swim, cheat, map] --> steps[play/<br/>the steps] --> said[ok or FAIL per step]
+  play --> film[play/film.mjs, film/analyse.py<br/>films rides and flights, finds what pops, blinks, floats]
   shot[shot.mjs] --> model[model: one model] & game[game: a place in the game] & page[page: any page] --> png[(PNG + JSON)]
   prof --> tri[profile-triangles.mjs<br/>triangles and draw calls by pass and module]
   prof[profile.mjs<br/>build, start, walk, drive, fly] --> moves[profile-moves.mjs<br/>moves the player, counts shaders and messages]
@@ -20,6 +21,7 @@ npm run -s shot -- game --tour views.txt --draft -o shots/walk.png        # seve
 npm run -s shot -- game --vehicles taxi,city-bus --at 41.00655,28.97560 --heading 110      # these vehicles side by side, boats on the nearest water
 npm run -s shot -- game --eval "owi.services.get('player').health"
 npm run -s play -- --steps start,body,cars,craft -o /tmp/play    # before a release: everything the body of the player does, see play/README.md
+npm run -s play -- --quality medium --steps start,film-drive -o /tmp/f/a && python tools/qa/film/analyse.py /tmp/f/a-drive      # a film in even game time, and what is wrong in it
 npm run -s profile -- --walk 300 --json before.json            # where the start and the frames spend their time; later --against before.json
 npm run -s typecheck -- src/modules/engine/sky
 npm run -s check -- src/modules/engine/sky

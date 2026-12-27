@@ -1,6 +1,6 @@
 /** One running game as a player and a tester see it: real keys in, numbers and pictures out. */
 import { dirname } from 'node:path';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 
 /**
  * Lives in the page. The game is stepped by hand, thirty pictures per second of game time and nothing drawn, so a minute of play
@@ -71,6 +71,46 @@ function helpers() {
         window.owi.step(1 / 240);
       }
       draw = window.owi.hold('render');
+    },
+    /**
+     * `n` steps of a sixtieth of a second, the last one drawn; `each(arg, t)` steers before every step. Returns what changed on the stage since
+     * the last picture and what stands wrong, for `Session.film`.
+     */
+    async frame(n, code, arg, t) {
+      const steer = code && (0, eval)(`(${code})`);
+      for (let i = 1; i <= n; i++) {
+        steer?.(arg, t + (i - 1) / 60);
+        if (i === n) {
+          draw?.();
+          await new Promise((r) => requestAnimationFrame(r));
+        }
+        window.owi.step(1 / 60);
+        if (i < n) await breathe();
+      }
+      draw = window.owi.hold('render');
+      const o = window.owi, s = o.services, r = s.get('render'), { camera } = r, world = s.get('world'), now = new Map(), changed = [];
+      r.scene.traverseVisible((m) => {
+        if (!m.isMesh && !m.isSprite && !m.isLine) return;
+        const names = [];
+        for (let p = m; p && p !== r.scene; p = p.parent) if (p.name) names.push(p.name);
+        const key = names.slice(0, 3).join(' < ') || m.type, many = m.isInstancedMesh || m.isBatchedMesh ? m.count ?? 1 : Number.isFinite(m.geometry?.instanceCount) ? m.geometry.instanceCount : 1;
+        now.set(key, (now.get(key) ?? 0) + many);
+      });
+      const before = qa.stage ?? now;
+      for (const key of new Set([...before.keys(), ...now.keys()])) if ((before.get(key) ?? 0) !== (now.get(key) ?? 0)) changed.push([key, before.get(key) ?? 0, now.get(key) ?? 0]);
+      qa.stage = now;
+      const c = camera.position, wrong = [], p = qa.player, round = (v) => Number(v.toFixed(2));
+      for (const v of s.get('vehicles').all) {
+        const d = Math.hypot(v.position.x - c.x, v.position.z - c.z);
+        if (d > 350 || /boat|plane|helicopter|rail/.test(v.def.kind) || v === p.vehicle) continue;
+        const gap = v.position.y - world.surfaceHeight(v.position.x, v.position.z, v.position.y + 2.5);
+        if (Math.abs(gap) > 0.3) wrong.push([v.def.id, v.id, v.mode, Math.round(d), round(gap), world.isReady?.(v.position.x, v.position.z, 5) ?? null]);
+      }
+      const way = camera.getWorldDirection(camera.position.clone());
+      return {
+        t: round(t), at: [round(p.position.x), round(p.position.y), round(p.position.z)], v: round(qa.fast(p.vehicle?.velocity ?? p.velocity)), eye: [round(c.x), round(c.y), round(c.z)], look: [round(way.x), round(way.y), round(way.z)],
+        level: r.quality.level, scene: r.sceneSize, exposure: round(r.renderer.toneMappingExposure), draws: r.stats.drawCalls, triangles: r.stats.triangles, compiling: r.compiling, jobs: s.get('jobs').pending, changed, floating: wrong,
+      };
     },
     /** Spawns a vehicle that the next step throws away. `right`, `ahead` = metres from the player. */
     async car(id, { right = 0, ahead = 5, turn = 0, up = 0.3, mode = 'parked', tags = ['owned'], at } = {}) {
@@ -200,6 +240,27 @@ export class Session {
       camera.lookTo(yaw, -0.1);
       await qa.run(0.8);
     }, [to, heading]);
+  }
+
+  /**
+   * A film in even game time, whatever the machine needs for a picture: `fps` pictures a second into `<out>-<name>/0000.jpg`... and `log.json`.
+   * `each(arg, t)` runs in the page before every step of a sixtieth of a second. `python tools/qa/film/analyse.py <folder>` makes the rest.
+   */
+  async film(name, seconds, { fps = 10, each, arg, ui = false } = {}) {
+    const folder = `${this.out}-${name}`, log = [];
+    rmSync(folder, { recursive: true, force: true });
+    mkdirSync(folder, { recursive: true });
+    await this.eval((show) => {
+      window.__qa.stage = null;
+      document.getElementById('ui').style.display = show ? '' : 'none';
+    }, ui);
+    for (let i = 0; i < seconds * fps; i++) {
+      log.push(await this.eval(([n, code, a, t]) => window.__qa.frame(n, code, a, t), [Math.round(60 / fps), each?.toString() ?? null, arg ?? null, i / fps]));
+      await this.tab.screenshot({ path: `${folder}/${String(i).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 90, timeout: 120000 });
+    }
+    await this.eval(() => void (document.getElementById('ui').style.display = ''));
+    writeFileSync(`${folder}/log.json`, JSON.stringify({ name, fps, log }));
+    return folder;
   }
 
   /**
