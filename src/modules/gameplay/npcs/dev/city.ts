@@ -120,10 +120,12 @@ export async function openCity(lat: number, lon: number, modules: readonly strin
       const world = services.get('world'), { x, z } = world.toLocal([la, lo]);
       world.setFocus(() => player.position);
       Object.assign(player.position, { x, z, y: world.groundHeight(x, z) });
-      for (let i = 0; i < 400; i++) {
+      // Until they really are there, however slow the machine is, and a little longer for the layers that nobody waits for.
+      for (let left = 40, since = performance.now(); left > 0; ) {
+        if (world.isReady(x, z, 150)) left--;
+        else if (performance.now() - since > 120000) throw new Error(`the tiles around ${la}, ${lo} did not arrive in two minutes`);
         kernel.step(1 / 30);
         await new Promise((r) => setTimeout(r, 1));
-        if (i > 20 && world.isReady(x, z, 150)) break;
       }
       player.position.y = world.surfaceHeight(x, z);
     },
