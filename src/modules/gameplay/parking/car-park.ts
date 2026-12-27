@@ -26,6 +26,9 @@ export class CarPark {
   readonly #empty = new Set<string>();
   readonly #real = new Set<Parked>();
   readonly #lost = new Set<Vehicle>();
+  /** Real cars that are drawn until their picture has taken over, and seconds they wait for it. */
+  readonly #leaving: Vehicle[] = [];
+  #patience = 0;
   #x = Infinity;
   #z = Infinity;
   #left = 0;
@@ -75,12 +78,16 @@ export class CarPark {
   }
 
   forget(vehicle: Vehicle): void {
+    const i = this.#leaving.indexOf(vehicle);
+    if (i >= 0) this.#leaving.splice(i, 1);
     this.touched(vehicle);
     this.#lost.delete(vehicle);
   }
 
   update(dt: number, at: { x: number; y: number; z: number }, speed: number, range: number): void {
     this.copies.work();
+    // The picture is there: the real one may go.
+    if (this.#leaving.length && ((this.#patience -= dt) <= 0 || this.copies.ready)) for (const v of this.#leaving.splice(0)) this.#ctx.services.get('vehicles').despawn(v);
     this.#left -= dt;
     const moved = Math.hypot(at.x - this.#x, at.z - this.#z);
     if (this.#left > 0 && moved < WALK + speed * 0.2) return;
@@ -114,7 +121,7 @@ export class CarPark {
       if (wanted && p.state === 'copy') this.#makeReal(p);
       else if (p.state === 'real' && d > real + 12) this.#giveBack(p);
       if (p.state === 'real' || copies.length >= MOST_COPIES) continue;
-      copies.push({ id: p.car.id, color: p.color, lod: (d < FINE ? 1 : 2) as Lod, x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch, roll: p.roll });
+      copies.push({ id: p.car.id, color: p.color, lod: (d < FINE ? 1 : 2) as Lod, x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch, roll: p.roll, width: p.car.dimensions.width, length: p.car.dimensions.length });
     }
     this.shown = copies.length + this.#real.size;
     this.copies.show(copies);
@@ -143,7 +150,9 @@ export class CarPark {
     this.#real.delete(p);
     p.state = 'copy';
     p.vehicle = null;
-    if (vehicle) this.#ctx.services.get('vehicles').despawn(vehicle);
+    if (!vehicle) return;
+    this.#leaving.push(vehicle);
+    this.#patience = 2;
   }
 
   /** Cars that were moved stay where they are until nobody can miss them. */
@@ -157,6 +166,7 @@ export class CarPark {
 
   dispose(): void {
     for (const p of [...this.#real]) this.#giveBack(p);
+    for (const v of this.#leaving.splice(0)) this.#ctx.services.get('vehicles').despawn(v);
     this.#tiles.clear();
     this.copies.dispose();
   }

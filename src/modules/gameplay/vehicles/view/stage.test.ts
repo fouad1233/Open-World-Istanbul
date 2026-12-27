@@ -42,8 +42,8 @@ describe('stage', () => {
     yard.run(0.2);
     expect(yard.stage!.counts).toEqual([0, 1, 0, 0]);
     const far = drawn(yard.scene);
-    // The car and, once near enough, its contact shadow: nothing else.
-    expect(far).toHaveLength(1);
+    // The car and its contact shadow: nothing else.
+    expect(far).toHaveLength(2);
     for (const m of far) expect((m as InstancedMesh).count ?? 1).toBe(1);
     yard.camera.position.set(0, 2, 5000);
     yard.run(0.2);

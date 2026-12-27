@@ -4,6 +4,7 @@ import type {
   VehicleManifest, VehicleMode, VehicleService, VehicleSpawn,
 } from '@contracts';
 import { hash32 } from '@core';
+import { standOn, type Standing } from '@kit/vehicle/stand.ts';
 import { VehicleActor, type Yard } from './actor.ts';
 import { createBody, onWheels, settle } from './body.ts';
 import type { Catalogue } from './catalogue.ts';
@@ -13,7 +14,7 @@ import { burn, BURNS, FULL } from './damage.ts';
 import { bareModel } from './bare-model.ts';
 import { VehicleModels } from './models.ts';
 import { aboutToHit } from './takeover.ts';
-import { upright } from './quat.ts';
+import { setTurn, upright, type Quat } from './quat.ts';
 import type { Stage } from './view/stage.ts';
 
 /** Vehicles heavier than this (kg) and everything on rails push others aside and stay on their line. */
@@ -112,7 +113,7 @@ export class VehicleSystem implements VehicleService, Yard {
 
   #admit(v: VehicleActor, at: VehicleSpawn): VehicleActor {
     const mode = at.mode ?? 'dynamic', p: Point3 = { x: at.position[0], y: at.position[1], z: at.position[2] }, turn = { x: 0, y: 0, z: 0, w: 1 };
-    settle(this.#physics, v.def, p, at.yaw, turn);
+    if (!settle(this.#physics, v.def, p, at.yaw, turn)) this.#lay(v, p, at.yaw, turn);
     v.modeIs(mode);
     v.engineOn = mode === 'kinematic';
     v.body = createBody(this.#physics, v.def, v, p, turn, mode);
@@ -210,11 +211,11 @@ export class VehicleSystem implements VehicleService, Yard {
     if (v.removed) return;
     const { time } = this.#ctx;
     if (v.mode === 'kinematic') {
-      v.motion.lead(v.body, position, yaw, velocity, this.#stepping ? time.fixedDt : Math.max(time.dt, 1e-3), this.#stepping);
+      v.motion.lead(v.body, position, yaw, velocity, this.#stepping ? time.fixedDt : Math.max(time.dt, 1e-3), this.#stepping, this.#bed(v, position[0], position[1], position[2], yaw));
       return;
     }
     const p: Point3 = { x: position[0], y: position[1], z: position[2] }, turn = { x: 0, y: 0, z: 0, w: 1 }, { body } = v;
-    settle(this.#physics, v.def, p, yaw, turn, body);
+    if (!settle(this.#physics, v.def, p, yaw, turn, body)) this.#lay(v, p, yaw, turn);
     body.setTranslation(p as RAPIER.Vector, true);
     body.setRotation(turn, true);
     body.setLinvel(velocity ? { x: velocity[0], y: velocity[1], z: velocity[2] } : ZERO, true);
@@ -222,6 +223,23 @@ export class VehicleSystem implements VehicleService, Yard {
     v.motion.jump(body);
     if (v.mode === 'parked') body.sleep();
     else v.controller?.reset?.();
+  }
+
+  /** How the wheels stand on what is drawn under them; null = nothing there that could be meant, or the driver knows better. */
+  #bed(v: VehicleActor, x: number, y: number, z: number, yaw: number): Standing | null {
+    const world = this.#ctx.services.tryGet('world');
+    if (!world || !v.onGround || !v.flood) return null;
+    const { front, rear, side } = v.motion.track;
+    standOn((px, pz) => world.surfaceHeight(px, pz, y + ABOVE), x, z, yaw, front, rear, side, BED);
+    return BED.y - y > ABOVE || y - BED.y > BELOW || Math.abs(BED.pitch) > STEEP || Math.abs(BED.roll) > STEEP ? null : BED;
+  }
+
+  /** Where physics has no ground yet, the map has. */
+  #lay(v: VehicleActor, at: Point3, yaw: number, turn: Quat): void {
+    const bed = this.#bed(v, at.x, at.y, at.z, yaw);
+    if (!bed) return;
+    at.y = bed.y;
+    setTurn(turn, yaw, bed.pitch, bed.roll);
   }
 
   /* ---------------------------------------------------------------- people */
@@ -400,6 +418,11 @@ export class VehicleSystem implements VehicleService, Yard {
 }
 
 const ZERO = { x: 0, y: 0, z: 0 };
+/** A line on the road is never further off the ground than this (m): what lies higher is another storey, what lies lower is below a bridge. */
+const ABOVE = 1.2, BELOW = 1.6;
+/** Radians; more is the edge of a wall, not a street. */
+const STEEP = 0.5;
+const BED: Standing = { y: 0, pitch: 0, roll: 0 };
 const ONLY_VEHICLES = ['vehicle'] as const, PEOPLE = ['npc', 'animal'] as const;
 const WAKE: VehicleActor[] = [];
 const GONE: VehicleActor[] = [];

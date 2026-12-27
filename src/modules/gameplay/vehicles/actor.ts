@@ -50,6 +50,7 @@ export class VehicleActor implements Vehicle {
   siren = false;
   locked: boolean;
   indicators: Indicators = 'off';
+  onGround = true;
   /** `[primary, secondary]` as last painted. */
   colors: [string, string];
   /** Seconds the alarm still howls. */
@@ -82,7 +83,7 @@ export class VehicleActor implements Vehicle {
     this.salt = hash2(opts.seed, def.id.length * 7 + 1);
     this.colors = [opts.color, '#1b1c1e'];
     const zs = def.wheels.map((w) => w.position[2]), { length, width, height } = def.dimensions;
-    this.motion = new Motion(zs.length ? Math.max(1, Math.max(...zs) - Math.min(...zs)) : length * 0.6, twoWheeled(def), height);
+    this.motion = new Motion(zs.length ? { front: Math.min(...zs), rear: Math.max(...zs), side: Math.max(0.15, ...def.wheels.map((w) => Math.abs(w.position[0]))) } : { front: -length * 0.3, rear: length * 0.3, side: width * 0.4 }, twoWheeled(def), height);
     this.radius = Math.hypot(length, width) / 2;
     this.doors = new Doors(parts.filter((p) => HINGED.test(p)));
     this.flood = onWheels(def) ? new Flood(def) : null;

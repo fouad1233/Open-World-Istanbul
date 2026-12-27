@@ -107,14 +107,14 @@ export function nearestStation(world: WorldService, from: { x: number; z: number
   return best;
 }
 
-/** Ground under a free place near a point: no wall, no water. */
+/** Ground under a free place near a point: no wall, no water, not on the bridge above it. */
 export function openPlace(world: WorldService, x: number, z: number, reach = 60): Vec3 {
   for (let r = 0; r <= reach; r += 3) {
     const n = Math.max(1, Math.round(r * 1.2));
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + r, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r;
-      if (!world.isInsideBuilding(px, pz) && !world.isWater(px, pz)) return [px, world.surfaceHeight(px, pz), pz];
+      if (!world.isInsideBuilding(px, pz) && !world.isWater(px, pz)) return [px, world.surfaceHeight(px, pz, world.groundHeight(px, pz) + 2), pz];
     }
   }
-  return [x, world.surfaceHeight(x, z), z];
+  return [x, world.surfaceHeight(x, z, world.groundHeight(x, z) + 2), z];
 }

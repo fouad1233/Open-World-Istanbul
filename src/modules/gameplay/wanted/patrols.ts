@@ -93,7 +93,7 @@ export class Patrols {
       const x = k.x + fx * 1.5 - fz * 0.55 * side, z = k.z + fz * 1.5 + fx * 0.55 * side;
       if (world.isInsideBuilding(x, z) || world.isWater(x, z)) continue;
       // They look at each other over the glass.
-      const p = npcs.spawn({ archetype: 'police', position: [x, world.surfaceHeight(x, z), z], yaw: Math.atan2(-fz * side, fx * side), persistent: true });
+      const p = npcs.spawn({ archetype: 'police', position: [x, world.surfaceHeight(x, z, world.groundHeight(x, z) + 2), z], yaw: Math.atan2(-fz * side, fx * side), persistent: true });
       p.command({ type: 'animate', animation: 'drink' });
       p.handle.hold('tea', 'right');
       people.push(p);

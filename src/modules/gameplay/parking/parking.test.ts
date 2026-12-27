@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { GroundId, RoadGraphService, TileData, VehicleManifest } from '@contracts';
 import '@contracts/ext/roads.ts';
 import type { RoadArrays } from '@contracts/ext/roads.ts';
-import { openRoads, openTile, type RoadData } from '@kit/world/index.ts';
+import { openRoads, openTile, sampleHeight, type RoadData } from '@kit/world/index.ts';
 import { choose, makePalette } from './palette.ts';
 import { baySlots, kerbSlots, rankSlots, type Ground, type Slot } from './slots.ts';
 import grounds from '../../../../worlds/ground.json' with { type: 'json' };
@@ -30,7 +30,7 @@ describe.skipIf(!existsSync(ROADS) || !existsSync(TILE))('parked cars in KadÄ±kÃ
         const i = Math.floor(x - tile.x), k = Math.floor(z - tile.z);
         return (i < 0 || k < 0 || i > 511 || k > 511 ? 'sea' : grounds[tile.ground[k * 512 + i]].id) as GroundId;
       },
-      height: () => 5,
+      height: (x, z) => sampleHeight(tile.heights, x - tile.x, z - tile.z) + (grounds[tile.ground[Math.min(511, Math.max(0, Math.floor(z - tile.z))) * 512 + Math.min(511, Math.max(0, Math.floor(x - tile.x)))]].raised ?? 0),
     };
     for (const id of roads.edgesNear(tile.x + 256, tile.z + 256, 370)) if (roads.allows(id, 'car')) kerbSlots(roads, roads.edge(id), ground, 1, [], slots);
   }, 60_000);
@@ -38,7 +38,7 @@ describe.skipIf(!existsSync(ROADS) || !existsSync(TILE))('parked cars in KadÄ±kÃ
   it('finds a few hundred places at the kerb and some in car parks', () => {
     const bays: Slot[] = [];
     baySlots(tile.marks, tile.x, tile.z, ground, 1, bays);
-    const pavement = slots.filter((s) => s.roll !== 0).length;
+    const pavement = slots.filter((s) => Math.abs(s.roll) > 0.05).length;
     console.log(`${slots.length} at the kerb (${pavement} with two wheels on the pavement), ${bays.length} in bays`);
     expect(slots.length).toBeGreaterThan(120);
     expect(bays.length).toBeGreaterThan(20);

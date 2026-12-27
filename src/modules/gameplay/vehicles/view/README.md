@@ -6,7 +6,7 @@ flowchart LR
   S -->|"1: to 190 m, 2: to the horizon"| F[far.ts<br/>one batch per vehicle and level]
   N & F --> L[lamp-material.ts<br/>seven lamp kinds, switched by numbers]
   F --> M[far-material.ts<br/>whole car = one draw call]
-  S --> K[contact.ts<br/>dark strip under every car]
+  S --> K[kit/vehicle/contact.ts<br/>dark strip under every car]
   S --> B[beams.ts<br/>lamps → lights service]
   S --> U[fumes.ts<br/>smoke, fire]
   N --> D[dents.ts<br/>bends vertices]
@@ -22,7 +22,6 @@ flowchart LR
 | `far.ts` | Instanced copies with paint colour and lamp state per copy, one draw call for each model and level |
 | `far-material.ts` | Joins body, panes and lamps of a level into one geometry; the material reads no texture, every choice is made per vertex |
 | `car-materials.ts` | `fine` (up to 15 m: lacquer over flakes, orange peel, beads of rain), `plain` (one glossy layer), `trim` (tyres, chrome, seats), `glass`. All mirror the one sky cube of `environment` |
-| `contact.ts` | Contact shadow of all vehicles up to 70 m, one draw call; none under a car that has left the ground |
 | `samples.ts` | Has the shaders of all surfaces written behind the loading screen, with a taxi as the model |
 | `lamp-material.ts` | Lamps are a mesh of their own; attribute `kind` picks the state, no material per car |
 | `riding-lamps.ts` | Carries lamps along that sit on a handlebar or a boot lid |

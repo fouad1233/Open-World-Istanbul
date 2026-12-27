@@ -28,12 +28,12 @@ export function findSite(ctx: GameContext, event: CityEvent, forced: boolean, ra
       yaw = Math.atan2(-dx, -dz);
       for (let step = 0; step < 150 && !world.isWater(x + dx * 5, z + dz * 5); step++) [x, z] = [x + dx * 2, z + dz * 2];
     }
-    const at: Vec3 = [x, world.surfaceHeight(x, z), z];
+    const at: Vec3 = [x, world.surfaceHeight(x, z, world.groundHeight(x, z) + 2), z];
     return forced || fits(at) ? { at, yaw } : null;
   }
   const ahead = (d: number): Site => {
     const x = eye.x - Math.sin(look) * d, z = eye.z - Math.cos(look) * d;
-    return { at: [x, world.surfaceHeight(x, z), z], yaw: look };
+    return { at: [x, world.surfaceHeight(x, z, eye.y + 1), z], yaw: look };
   };
   // Asked for by hand: right in front of whoever asks.
   if (forced && event.site === 'walk') return ahead(11);
@@ -60,7 +60,7 @@ function shore(ctx: GameContext, x: number, z: number): Site | null {
   const world = ctx.services.get('world');
   if (world.isWater(x, z) || world.isInsideBuilding(x, z)) return null;
   const yaw = yawToWater(ctx, x, z);
-  return yaw === null ? null : { at: [x, world.surfaceHeight(x, z), z], yaw };
+  return yaw === null ? null : { at: [x, world.surfaceHeight(x, z, world.groundHeight(x, z) + 2), z], yaw };
 }
 
 /** `road`: on the lane, forward along it. `walk`: beside the road, forward towards it. */
@@ -74,5 +74,5 @@ function street(ctx: GameContext, kind: 'road' | 'walk', x: number, z: number): 
   const rx = Math.cos(lane.yaw), rz = -Math.sin(lane.yaw), out = hit.edge.width / 2 + 2.4;
   const px = hit.point[0] + rx * out, pz = hit.point[2] + rz * out;
   if (world.isWater(px, pz) || world.isInsideBuilding(px, pz)) return null;
-  return { at: [px, world.surfaceHeight(px, pz), pz], yaw: Math.atan2(rx, rz) };
+  return { at: [px, world.surfaceHeight(px, pz, hit.point[1] + 1.2), pz], yaw: Math.atan2(rx, rz) };
 }

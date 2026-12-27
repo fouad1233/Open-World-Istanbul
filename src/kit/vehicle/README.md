@@ -143,6 +143,8 @@ The material of strips, stripes, rails, spoilers and text can carry its tint: `'
 | `box.ts`, `bus.ts`, `lorry.ts`, `loads.ts` | one-box bodies and what is built from them |
 | `lamps.ts`, `face.ts`, `details.ts`, `race.ts`, `livery.ts`, `glass-decor.ts`, `service.ts`, `lettering.ts`, `wheels.ts`, `forms.ts` | parts |
 | `hinge.ts` | doors on a slanted axis |
+| `stand.ts` | height, pitch and roll of four wheels on uneven ground, for led and parked cars |
+| `contact.ts` | dark strip under many vehicles, one draw call |
 | `bikes.ts`, `two-wheelers.ts`, `machines.ts` | parts and types on two wheels; tractors, tracks |
 | `define.ts`, `check.ts` | data and its inspection |
 

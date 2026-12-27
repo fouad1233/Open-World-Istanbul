@@ -229,6 +229,7 @@ export class Fleet {
     drive[0] = -Math.sin(a.yaw) * a.v;
     drive[1] = 0;
     drive[2] = -Math.cos(a.yaw) * a.v;
+    vehicle!.onGround = !a.arc.edge.tunnel && !(a.turn && this.#net.arc(a.turn.to).edge.tunnel);
     vehicle!.place(seat, a.yaw, drive);
   }
 

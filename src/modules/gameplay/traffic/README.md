@@ -27,6 +27,7 @@ Two ways to move: undisturbed cars are led along the lanes (cheap, never leave t
 | `index.ts` | Wiring: what the player sees, events, F3 panel |
 | `bench.ts` | The real map in Node with a player who stands still |
 | `traffic.city.test.ts` | Taksim, Levent, Kadıköy: flow, contacts, red lights. `TRAFFIC_HOUR=1` = one hour each |
+| `ground.city.test.ts` | Twelve steep or many-storeyed places: lanes against the drawn ground, and how well four wheels stand there |
 | `traffic.game.test.ts` | Real vehicles and physics: blocked road, ramming, a taxi ride, a chase |
 
 ## Measured (evening rush, one simulated hour each, 60 vehicles)
