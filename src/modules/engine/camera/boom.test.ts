@@ -111,3 +111,21 @@ describe('boom', () => {
     expect(shoulder.x).toBeLessThanOrEqual(0.5 - boom.radius + 0.01);
   });
 });
+
+describe('chase view', () => {
+  it('rises over a car that queues behind instead of sitting inside it', () => {
+    const car = { kind: 'vehicle', radius: 2.4 } as EntityRef, at = { x: HEAD.x + BACK.x * 6, y: HEAD.y + 0.6, z: HEAD.z + BACK.z * 6 };
+    expect(boom.over(HEAD, at)).toBe(0);
+    box(at.x, HEAD.y, at.z, 2, 2, 4, car);
+    const lift = boom.over(HEAD, at);
+    expect(at.y + lift).toBeGreaterThan(HEAD.y + 1.3);
+    expect(lift).toBeLessThan(3);
+  });
+
+  it('comes in at a limited speed when something counts again', () => {
+    boom.around(null, null, false, 9, 30);
+    settle(8);
+    box(0, HEAD.y, HEAD.z + BACK.z * 2, 10, 6, 0.4);
+    expect(8 - boom.solve(HEAD, BACK, 8, DT)).toBeLessThanOrEqual(30 * DT + 1e-6);
+  });
+});

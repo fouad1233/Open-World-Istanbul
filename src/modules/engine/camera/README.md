@@ -34,6 +34,8 @@ Runs in `lateUpdate`, when player and vehicles have their final place for this f
 
 ## Rules of the boom
 
+- In a vehicle the camera looks over cars, buses and lorries (`Boom.over` casts down at its place) and only ships and trains (`HUGE`) pull it in; it never comes closer faster than 30 m/s, so a slim thing that suddenly counts cannot throw it 5 m in one step.
+
 1. Head → shoulder → camera are swept one after the other, so none of the three can be behind a wall.
 2. The ball is as large as the corners of the near plane.
 3. Shorter at once, longer after 0.22 s and slowly. A wider ball starts the movement before a wall is reached.
