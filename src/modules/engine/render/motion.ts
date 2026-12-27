@@ -11,7 +11,7 @@ const START = 50 / 3.6, FULL = 130 / 3.6;
 const SHUTTER = { off: 0, light: 1 / 240, strong: 1 / 120 } as const;
 /** Longest way as a share of the width of the picture. */
 const LONGEST = 0.02;
-const READS = 7;
+const READS = 6;
 /** Boxes: the own vehicle and those nearby that move. */
 export const BOXES = 13;
 /** Vec4s per box: three rows into the box, its own way, its place in the picture. */

@@ -15,7 +15,7 @@ flowchart TB
   S[render-system.ts<br/>RenderService] --> M[matrices.ts<br/>one matrix pass per frame] --> P
   subgraph P[post-chain.ts]
     direction LR
-    Z[occluders.ts<br/>walls first, ground last] --> A[scene pass<br/>HDR + depth] --> AO[ambient-occlusion.ts<br/>GTAO, half size<br/>contact.ts on medium] --> PE[small-picture.ts<br/>effects of other modules:<br/>light shafts] --> B[bloom<br/>quarter size] --> L[look.ts<br/>film curve, grade, 8 bit] --> F[edges.ts<br/>smooth outlines, sharp surfaces] --> X[enlarge.ts<br/>along the edges, vignette, noise]
+    Z[occluders.ts<br/>walls first, ground last] --> A[scene pass<br/>HDR + depth] --> MB[motion.ts<br/>blur of fast travel] --> AO[ambient-occlusion.ts<br/>GTAO, half size<br/>contact.ts on medium] --> PE[small-picture.ts<br/>effects of other modules:<br/>light shafts] --> B[bloom<br/>quarter size] --> L[look.ts, grade.ts<br/>film curve, colours of the hour, 8 bit] --> F[edges.ts<br/>smooth outlines, sharp surfaces] --> X[enlarge.ts<br/>along the edges, vignette, noise]
   end
   P --> C[(canvas in #game)]
   P --> MI[mirror.ts<br/>the city below the water, every 2nd or 3rd picture] --> MK[(kit/render/mirror.ts<br/>sheet, smeared)]
@@ -47,6 +47,8 @@ flowchart TB
 | `contact.ts` | occlusion of `medium`: seven looks in a third of the size, for a sixth of the price of GTAO |
 | `small-picture.ts` | paints an effect in a part of the size, blurs it along surfaces, enlarges it along the depth; one read where the surface goes on |
 | `look.ts` | film curve with real blacks and soft highlights (no logarithm, no power), white balance by day and by lamplight, vignette |
+| `grade.ts` | colours that follow the sun, the clock, rain, fog and snow: see *Colours* |
+| `motion.ts` | blur of fast travel; what rides along stays sharp: see *Motion blur* |
 | `exposure-meter.ts` | 1 by day, 2.4 at night, corrected by half of what the meter reads |
 | `default-light.ts` | midday light when there is no `environment` |
 | `bench.ts` | test street, only with `?bench` |
@@ -127,7 +129,38 @@ A device gets hot when it does more than anybody sees. So:
 - the preset is the richest one with which the card works 60 % of the time or less (`calibration.ts`), not the richest one that just fits;
 - *Hız raporu* in the settings (`showFps`) prints one line to photograph: frame rate, longest frame, processor and card in milliseconds, preset, pixels of the scene → of the canvas, draw calls, triangles.
 
+## Motion blur
+
+```mermaid
+flowchart LR
+  V[speed of the own vehicle<br/>50 km/h nothing, 130 all] --> W[way in 1/240 s]
+  B[boxes: own vehicle, 12 nearby that move<br/>place in the picture, turn, way] --> P
+  W --> P[pixel: depth → place, 1/240 s ago → place<br/>under 0.75 pixel: done] --> R[6 reads between the two<br/>at most 2 % of the width] --> F[film curve]
+```
+
+- Only the way of the vehicle counts, read from its speed and not from the camera: looking around, shaking and changing the view blur nothing.
+- A pixel in the box of a vehicle goes the way of that vehicle: none in the own one, twice as long for oncoming cars.
+- Reads that land in the box beside the pixel, or clearly nearer than it, do not count: nothing sharp bleeds into the road. Glass and particles have no depth and go with what is behind them.
+- Off on foot, in public transport without a vehicle of one's own, in the photo mode, on phones and with `prefers-reduced-motion`. It is a branch of the pass with the film curve: no pass, no target, no shader of its own.
+- Trap: a new kind of vehicle on which people stand or sit in the open needs its space in `roomOf`.
+
+## Colours
+
+A look has lift, gamma, gain, contrast about the middle grey and saturation. `toneOf` mixes seven of them by height of the sun, clock, wetness, rain, view and snow;
+the processor turns the result into one cubic per colour channel, so a pixel pays three multiplications and no power. Warm pixels (skin, wood, lamps) follow the saturation only by a third.
+`natural` leaves the branch out and shows the bare film curve. The filters of the photo mode lie on top of the finished picture and stay as they are.
+
 ## What a picture costs the card
+
+Added later, counted by hand from the source, scalar operations; `medium`, 1.68 M pixels, sum of a picture 3.8 to 5.6 billion:
+
+| Pass | per pixel: operations / reads | per picture |
+| --- | --- | --- |
+| Grade | 40 / 0 | 0.07 billion, 1.2 to 1.8 % |
+| Motion blur, below 50 km/h or off | 1 / 0 | nothing |
+| Motion blur, pixels that hardly move (sky, distance, middle) | 45 to 70 / 1 | |
+| Motion blur, pixels that move | 175 / 13, beside a vehicle 290 / 13 | with 35 % of such pixels 0.16 billion, 3 to 4 % |
+
 
 Measured by counting: occlusion queries give the pixels every drawing really paints, the generated WGSL gives operations and texture reads per pixel
 (both branches of a condition count in materials; in `edges.ts` and `enlarge.ts` they are weighted with the share of calm pixels in the pictures).
