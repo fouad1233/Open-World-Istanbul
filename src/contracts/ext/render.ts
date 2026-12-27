@@ -20,6 +20,24 @@ export interface PostEffect {
   blend(light: Node<'vec3'>, layer: Node<'vec3'>): Node<'vec3'>;
 }
 
+export type MotionBlur = 'off' | 'light' | 'strong';
+/** `natural` = the film curve alone, `cinema` = follows hour and weather, `vivid` = the same with more colour. */
+export type GradeLook = 'natural' | 'cinema' | 'vivid';
+
+/** What counts while the player has not chosen: none on phones and for people who asked their system for less motion. */
+export function usualMotionBlur(): MotionBlur {
+  return /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)) || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'light';
+}
+
+declare module '../kernel.ts' {
+  interface GameSettings {
+    /** Blur of fast travel; absent = `usualMotionBlur()`. */
+    motionBlur?: MotionBlur;
+    /** Colours of the finished picture; absent = cinema. */
+    grade?: GradeLook;
+  }
+}
+
 declare module '../render.ts' {
   interface RenderService {
     /** Shaders of visible things that are not built yet. Such a thing is left out of the picture until its shader is there. */

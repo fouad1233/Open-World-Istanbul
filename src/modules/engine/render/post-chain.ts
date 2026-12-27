@@ -7,7 +7,9 @@ import { ambientOcclusion } from './ambient-occlusion.ts';
 import { contact } from './contact.ts';
 import { edges } from './edges.ts';
 import { enlarge } from './enlarge.ts';
+import { grade } from './grade.ts';
 import { develop, exposure, finish } from './look.ts';
+import type { MotionBlur } from './motion.ts';
 import { SmallPicture } from './small-picture.ts';
 
 export type Effects = Pick<QualityPreset, 'level' | 'ambientOcclusion' | 'bloom' | 'antialias'>;
@@ -34,7 +36,7 @@ const lights = (scene: TextureNode): Node<'vec4'> => Fn(() => {
 })() as unknown as Node<'vec4'>;
 
 /**
- * scene → occlusion → effects of other modules → glow, film and grade → smooth edges, sharp surfaces → enlarging, vignette → canvas.
+ * scene → motion blur → occlusion → effects of other modules → glow, film and grade → smooth edges, sharp surfaces → enlarging, vignette → canvas.
  * A scene in full size skips the enlarging: its edge filter paints the canvas itself.
  */
 export class PostChain {
@@ -55,14 +57,14 @@ export class PostChain {
   readonly #added: Array<{ effect: PostEffect; picture: SmallPicture }> = [];
   #warm = 0;
 
-  constructor(renderer: WebGPURenderer, scene: Scene, camera: PerspectiveCamera, effects: Effects, added: readonly PostEffect[] = []) {
+  constructor(renderer: WebGPURenderer, scene: Scene, camera: PerspectiveCamera, effects: Effects, motion: MotionBlur, added: readonly PostEffect[] = []) {
     this.scenePass = pass(scene, camera, { samples: 0 });
     this.#owned.push(this.scenePass);
     this.#sized.push((s) => this.scenePass.setResolutionScale(s));
 
     /** The scene as a texture, for effects that read it in several places. */
     const source = this.scenePass.getTextureNode('output') as unknown as TextureNode;
-    let light = source as unknown as Node<'vec4'>;
+    let light = motion.blur(source, this.scenePass);
     if (effects.ambientOcclusion) {
       const thorough = effects.level === 'high' || effects.level === 'ultra';
       const ao = (thorough ? ambientOcclusion : contact)(this.scenePass, camera, this.occlusion);
@@ -94,7 +96,7 @@ export class PostChain {
       light = vec4(before.rgb.add((glow as unknown as Node<'vec4'>).rgb.mul(this.glow).div(exposure)), before.a) as unknown as Node<'vec4'>;
     }
 
-    const picture = develop(light.rgb as Node<'vec3'>);
+    const picture = grade(develop(light.rgb as Node<'vec3'>)).toConst() as unknown as Node<'vec3'>;
     if (effects.antialias === 'none') {
       this.#whole = this.#print(renderer, picture);
       return;
