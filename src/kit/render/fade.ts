@@ -1,5 +1,8 @@
 /** One way for everything that arrives or leaves: a screen door that opens pixel by pixel. */
-import { EventDispatcher, Vector3, type Material, type Mesh, type Node, type NodeMaterial, type Object3D } from 'three/webgpu';
+import {
+  EventDispatcher, LineBasicNodeMaterial, MeshBasicNodeMaterial, MeshLambertNodeMaterial, MeshMatcapNodeMaterial, MeshNormalNodeMaterial, MeshPhongNodeMaterial, MeshPhysicalNodeMaterial, MeshStandardNodeMaterial,
+  MeshToonNodeMaterial, NodeMaterial, Vector3, type Material, type Mesh, type Node, type Object3D,
+} from 'three/webgpu';
 import { attribute, bool, Fn, fract, mix, positionLocal, screenCoordinate, smoothstep, uniform } from 'three/tsl';
 
 /** Seconds from nothing to everything. */
@@ -29,8 +32,20 @@ const NOWHERE: Way = { value: 1 };
 const twins = new WeakMap<Material, NodeMaterial>(), shrinking = new WeakMap<Material, NodeMaterial>(), sources = new WeakMap<Material, Material>();
 let ids = 1e9;
 
+/** The materials that come with three.js; `twin` copies them field by field. */
+const PLAIN: ReadonlySet<object> = new Set([
+  NodeMaterial, MeshBasicNodeMaterial, MeshStandardNodeMaterial, MeshPhysicalNodeMaterial, MeshLambertNodeMaterial, MeshPhongNodeMaterial, MeshToonNodeMaterial, MeshMatcapNodeMaterial, MeshNormalNodeMaterial, LineBasicNodeMaterial,
+].map((c) => c.prototype));
+
+/**
+ * Has this material a twin? A class of our own may keep `#private` fields, which no copy gets: water, sparks, people. Such a thing
+ * arrives at once. A class without them says so with `twinnable = true`.
+ */
+export const canFade = (m: Material): m is NodeMaterial => PLAIN.has(Object.getPrototypeOf(m) as object) || (m as { twinnable?: boolean }).twinnable === true;
+
 /** A second material that shares all nodes with the first, so uniforms and textures stay in step, and leaves with it. */
 function twin(source: Material, name: string, changes: Partial<NodeMaterial>): NodeMaterial {
+  if (!canFade(source)) throw new Error(`No twin for ${source.constructor.name}: see canFade`);
   const own = { ...Object.getOwnPropertyDescriptors(source), id: { value: ids++ } };
   const t = Object.create(Object.getPrototypeOf(source) as object, own) as NodeMaterial;
   Object.assign(t, { uuid: crypto.randomUUID(), _listeners: undefined, userData: {}, name: `${source.name} ${name}` }, changes);
@@ -127,7 +142,7 @@ export class Fades {
     const out: Swap[] = [];
     root.traverse((o) => {
       const mesh = o as Mesh, now = mesh.material as Material | undefined, plain = (now && sources.get(now)) ?? now;
-      if (!mesh.isMesh || !plain || Array.isArray(plain) || !(plain as NodeMaterial).isNodeMaterial) return;
+      if (!mesh.isMesh || !plain || Array.isArray(plain) || !canFade(plain)) return;
       const key = signature(mesh, plain), ready = this.#ready.get(key);
       if (ready === undefined) this.#prepare(key, mesh, fadingMaterial(plain));
       else if (ready) out.push({ mesh, plain });

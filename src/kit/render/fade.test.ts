@@ -1,7 +1,7 @@
 import { BoxGeometry, Group, Mesh, MeshBasicNodeMaterial, MeshStandardNodeMaterial } from 'three/webgpu';
 import { float } from 'three/tsl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FADE_SECONDS, fadingMaterial, Fades } from './fade.ts';
+import { canFade, FADE_SECONDS, fadingMaterial, Fades } from './fade.ts';
 
 const thing = (material = new MeshStandardNodeMaterial()): { root: Group; mesh: Mesh } => {
   const root = new Group(), mesh = new Mesh(new BoxGeometry(), material);
@@ -52,5 +52,29 @@ describe('fades', () => {
     vi.advanceTimersByTime(FADE_SECONDS * 600);
     fades.update();
     expect([a.mesh.material, b.mesh.material, fades.running]).toEqual([material, material, 0]);
+  });
+
+  it('lets a material with private fields arrive at once instead of copying it', () => {
+    class Secret extends MeshStandardNodeMaterial {
+      readonly #px = 1;
+      override setupVariants(): void {
+        if (this.#px !== 1) throw new Error();
+      }
+    }
+    const fades = new Fades(), a = thing(new Secret()), asked = vi.fn(() => Promise.resolve());
+    fades.precompile = asked;
+    fades.update();
+    fades.run(a.root, null);
+    expect([asked.mock.calls.length, canFade(a.mesh.material as Secret), fades.running]).toEqual([0, false, 0]);
+    expect(() => fadingMaterial(new Secret())).toThrow('Secret');
+  });
+
+  it('every material class of the game either keeps no secrets or has no twin', () => {
+    const files = import.meta.glob<string>('/src/**/*.ts', { query: '?raw', import: 'default', eager: true }), found: string[] = [];
+    for (const [file, text] of Object.entries(files)) for (const m of file.endsWith('.test.ts') ? [] : text.matchAll(/class (\w+) extends (\w*Material)\b[^]*?\n}/g)) {
+      found.push(m[1]!);
+      if (m[0].includes('twinnable')) expect(m[0], `${m[1]} in ${file} says it has a twin`).not.toMatch(/#[a-z]/i);
+    }
+    expect(found).toEqual(expect.arrayContaining(['WaterMaterial', 'SpriteMaterial', 'PersonMaterial', 'LeafMaterial']));
   });
 });
