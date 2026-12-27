@@ -1,6 +1,7 @@
 /** What stands on a bridge deck. Everything runs along a `Deck`; `x` is measured to the right of the way. */
 import type { ModelBuilderApi, Vec2 } from '@contracts';
 import type { Deck, Place, Stretch } from './deck.ts';
+import { thread } from './thread.ts';
 import { bar, slab } from './shapes.ts';
 
 /** Long thin collision boxes that follow the deck at the offset `x`. */
@@ -46,19 +47,21 @@ export function railing(b: ModelBuilderApi, deck: Deck, opts: RailingOptions): v
   const { style = 'rails', color = '#8e979c', from = 0, to = deck.length, gaps = [] } = opts;
   const h = opts.h ?? (style === 'fence' ? 2.4 : 1.15), post = opts.post ?? (style === 'fence' ? 3 : 2), parts = [opts.x].flat().flatMap((x: number) => stretches(from, to, gaps).map((p) => ({ ...p, x })));
   if (opts.collide !== false) for (const p of parts) wallCollider(b, deck, { h, ...p });
-  if (b.lod === 2 || !parts.length) return;
+  if (!parts.length) return;
   b.mat('metal-painted', color);
+  const line = (r: number, y: number): void => { for (const p of parts) thread(b, deck.path({ from: p.from, to: p.to, x: p.x, y, step: [60, 160, Infinity][b.lod], tolerance: [0.03, 0.25, 1.2][b.lod] }), r); };
+  if (b.lod === 2) return line(0.07, h - 0.05);
   const repeat = (places: readonly Place[], draw: () => unknown): void => { if (opts.merged) for (const p of places) b.at(p, () => void draw()); else b.instances(places, () => void draw()); };
   const rail = (r: number, y0: number, y1: number): void => { for (const p of parts) deck.sweep(b, slab(p.x - r, y0, p.x + r, y1), p); };
   if (b.lod === 1) {
     // From far away a railing is a rail over a gap.
-    rail(0.05, h - 0.12, h);
-    rail(0.03, h * 0.35, h * 0.35 + 0.15);
+    line(0.06, h - 0.06);
+    line(0.04, h * 0.4);
     return;
   }
   rail(0.06, h - 0.07, h);
   const levels = style === 'rails' ? [0.18, 0.4, 0.62, 0.84] : style === 'fence' ? [0.05, 0.5] : [0.1];
-  for (const k of levels) rail(0.025, h * k - 0.025, h * k + 0.025);
+  for (const k of levels) line(0.025, h * k);
   repeat(parts.flatMap((p) => deck.places(post, p)), () => b.box(0.08, h - 0.07, 0.1, { skip: 'tb' }));
   if (style === 'rails') return;
   // All stretches share one field, hence one draw call; the fields overlap a little to fill each stretch.
@@ -155,8 +158,12 @@ export function lampMasts(b: ModelBuilderApi, deck: Deck, opts: LampOptions = {}
   const places = deck.places(step, { from, to, x, ends: false });
   if (b.lod === 2) {
     // The chain of lights is what remains of a road at night.
-    b.mat('lamp', '#ffd9a0');
-    places.forEach((p, i) => { if (i % 2 === 0) b.at(p, () => b.quad([0, h, 0.6], [0, h, -0.6], [0, h + 0.7, -0.6], [0, h + 0.7, 0.6]).quad([0, h, -0.6], [0, h, 0.6], [0, h + 0.7, 0.6], [0, h + 0.7, -0.6])); });
+    for (const p of places.filter((_, i) => i % 2 === 0)) {
+      b.mat('metal-painted', color);
+      thread(b, [[p.x, p.y, p.z], [p.x, p.y + h, p.z]], 0.09);
+      b.mat('lamp', '#ffd9a0');
+      thread(b, [[p.x, p.y + h, p.z], [p.x, p.y + h + 0.6, p.z]], 0.2);
+    }
     return;
   }
   const sides = arms === 'both' ? [-1, 1] : arms === 'left' ? [-1] : [1];

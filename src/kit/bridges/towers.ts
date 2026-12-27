@@ -1,4 +1,5 @@
 import type { ModelBuilderApi, Vec2 } from '@contracts';
+import { thread } from './thread.ts';
 import { stack, type Ring } from './shapes.ts';
 
 export interface SuspensionTowerOptions {
@@ -46,7 +47,10 @@ export function suspensionTower(b: ModelBuilderApi, o: SuspensionTowerOptions): 
   for (const beam of beams) {
     const x = centre(beam.y), leg = legAt(beam.y), w = x * 2 - leg.w + 0.4;
     b.mat('metal-painted', color).box(w, beam.h, leg.d * 0.82, { y: beam.y - beam.h / 2, bevel: 0.25 });
-    if (b.lod === 2) continue;
+    if (b.lod === 2) {
+      thread(b, [[-w / 2, beam.y, 0], [w / 2, beam.y, 0]], beam.h / 2);
+      continue;
+    }
     // Haunches in the corners between beam and leg.
     b.mirrorX(() => {
       for (const up of [-1, 1]) {

@@ -6,6 +6,7 @@ import { GlowLines } from './glow-lines.ts';
 import { blend } from './light-colors.ts';
 import { type PierKind, piers } from './piers.ts';
 import { bar, slab } from './shapes.ts';
+import { thread } from './thread.ts';
 import { type SuspensionTowerOptions, suspensionTower } from './towers.ts';
 
 export interface SuspensionBridgeOptions {
@@ -103,6 +104,8 @@ export function suspensionBridge(b: ModelBuilderApi, deck: Deck, o: SuspensionBr
 
   // The girder of the main span hangs; behind the towers it stands on piers or on the hillside.
   girder(b, deck, { kind: 'aero', depth, width: gw, from: ends[0], to: ends[1] });
+  // Seen from the side the girder is a line too: this one lies inside and shows where the girder is thinner than a pixel.
+  if (b.lod === 2) thread(b, deck.path({ from: ends[0], to: ends[1], y: -0.14 - depth / 2, tolerance: 0.4 }), depth / 2);
   drawCables(b, o, { cable, s0, s1, anchors });
   const stations = drawHangers(b, deck, o, { cable, s0, s1, bottom: Math.min(x, gw / 2 - 0.4) });
   anchorBlocks(b, deck, { anchors, entry, x, ground, width: gw });
@@ -124,18 +127,18 @@ interface CableFrame { cable: SuspensionLayout['cable']; s0: number; s1: number 
 
 function drawCables(b: ModelBuilderApi, o: SuspensionBridgeOptions, c: CableFrame & { anchors: Vec2 }): void {
   const r = o.cableRadius ?? 0.3;
-  // Far away the cables get thicker, or they would break up into dots.
-  const radius = [r, Math.max(r, 0.65), 1.2][b.lod]!, main = [60, 30, 12][b.lod]!, back = [6, 4, 2][b.lod]!;
+  const main = [60, 30, 24][b.lod]!, back = [6, 4, 3][b.lod]!;
   const run = (from: number, to: number, n: number): number[] => Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n);
   const stations = [...run(c.anchors[0], c.s0, back), ...run(c.s0, c.s1, main).slice(1), ...run(c.s1, c.anchors[1], back).slice(1)];
   for (const k of [-1, 1] as const) {
-    b.mat('metal-painted', '#a8aba9').tube(stations.map((s) => c.cable(k, s)), radius, { segments: 8 });
+    b.mat('metal-painted', '#a8aba9');
+    thread(b, stations.map((s) => c.cable(k, s)), r, 8);
     if (!b.detail) continue;
     for (const d of [-0.55, 0.55]) {
-      b.tube(stations.map((s): Vec3 => {
+      thread(b, stations.map((s): Vec3 => {
         const p = c.cable(k, s), q = c.cable(k, s + 0.5), dx = q[0] - p[0], dz = q[2] - p[2], l = Math.hypot(dx, dz) || 1;
         return [p[0] - (dz / l) * d, p[1] + 1.25, p[2] + (dx / l) * d];
-      }), 0.022, { segments: 3 });
+      }), 0.022, 3);
     }
   }
 }
@@ -150,23 +153,18 @@ function drawHangers(b: ModelBuilderApi, deck: Deck, o: SuspensionBridgeOptions,
     if (kind === 'vertical') pairs.push([s, s]);
     else pairs.push([s - f / 2, s], [s + f / 2, s]);
   }
-  const drawn = b.lod === 2 ? pairs.filter((_, i) => i % (kind === 'vertical' ? 2 : 3) === 0) : pairs;
   const foot = (k: number, s: number): Vec3 => deck.at(s, k * c.bottom, -0.3);
   for (const k of [-1, 1] as const) {
     b.mat('metal-painted', '#b4b7b5');
-    for (const [below, above] of drawn) {
+    for (const [below, above] of pairs) {
       const p = foot(k, below), q = c.cable(k, above);
       if (q[1] - p[1] < 0.8) continue;
-      if (b.lod === 2) {
-        const t = deck.at(below + 0.4, k * c.bottom, -0.3), e: Vec3 = [t[0] - p[0], 0, t[2] - p[2]];
-        const a: Vec3 = [p[0] + e[0], p[1], p[2] + e[2]], d: Vec3 = [q[0] + e[0], q[1], q[2] + e[2]];
-        b.quad(p, a, d, q).quad(a, p, q, d);
-      } else if (b.lod === 1 || kind === 'inclined') b.tube([p, q], b.lod ? 0.2 : 0.05, { segments: 5 });
+      if (b.lod || kind === 'inclined') thread(b, [p, q], b.lod ? 0.07 : 0.05);
       else {
         // Two ropes side by side.
         for (const w of [-0.16, 0.16]) {
           const e = deck.at(below + w, k * c.bottom, -0.3);
-          b.tube([e, [q[0] + e[0] - p[0], q[1], q[2] + e[2] - p[2]]], 0.034, { segments: 4 });
+          thread(b, [e, [q[0] + e[0] - p[0], q[1], q[2] + e[2] - p[2]]], 0.034, 4);
         }
       }
     }
@@ -184,7 +182,7 @@ function drawHangers(b: ModelBuilderApi, deck: Deck, o: SuspensionBridgeOptions,
       return { x: p[0], y: p[1], z: p[2], ry: deck.yaw(s) };
     }), () => b.box(0.45, 1.3, 0.75, { taper: [0.5, 0.7] }));
   }
-  return drawn;
+  return pairs;
 }
 
 function anchorBlocks(b: ModelBuilderApi, deck: Deck, o: { anchors: Vec2; entry: Vec2; x: number; ground: Ground; width: number }): void {
@@ -250,21 +248,19 @@ function traveller(b: ModelBuilderApi, deck: Deck, s: number, width: number, y: 
 function lightStrips(b: ModelBuilderApi, deck: Deck, o: SuspensionBridgeOptions, c: CableFrame & { stations: readonly Vec2[]; edge: number }): void {
   const lines = new GlowLines(), colors = o.glow!, y0 = deck.at((c.s0 + c.s1) / 2)[1];
   const color = (s: number): string => blend(colors, (s - c.s0) / o.span);
-  /** Direction of the deck: the strips are broad when seen from the water. */
-  const way = (s: number): Vec3 => [-Math.sin(deck.yaw(s)), 0, -Math.cos(deck.yaw(s))];
-  const thin = [0.03, 0.3, 0.7][b.lod]!;
+  const thin = 0.03;
   for (const k of [-1, 1] as const) {
     for (const [below, above] of c.stations) {
       const p = deck.at(below, k * (o.cables / 2 + 0.12), 0.6), q = c.cable(k, above);
-      if (q[1] - p[1] > 1.5) lines.add([p, [q[0], q[1] - 0.5, q[2]]], color(above), thin, [below, above], [p[1] - y0, q[1] - y0], way(below));
+      if (q[1] - p[1] > 1.5) lines.add([p, [q[0], q[1] - 0.5, q[2]]], color(above), thin, [below, above], [p[1] - y0, q[1] - y0]);
     }
-    const n = [40, 20, 8][b.lod]!;
+    const n = [40, 20, 20][b.lod]!;
     for (let i = 0; i < n; i++) {
       const s = [0, 1].map((j) => c.s0 + (o.span * (i + j)) / n), p = s.map((v): Vec3 => {
         const [px, py, pz] = c.cable(k, v);
         return [px, py - (o.cableRadius ?? 0.3) - 0.05, pz];
       });
-      lines.add(p, color((s[0]! + s[1]!) / 2), thin * 1.2, s, p.map((v) => v[1] - y0), [0, 1, 0]);
+      lines.add(p, color((s[0]! + s[1]!) / 2), thin * 1.2, s, p.map((v) => v[1] - y0));
     }
   }
   // Corners of the tower legs.
@@ -276,7 +272,7 @@ function lightStrips(b: ModelBuilderApi, deck: Deck, o: SuspensionBridgeOptions,
         return [p[0], foot + y, p[2]];
       };
       const p = [at(2, o.tower.foot, o.tower.spread[0]), at(h - 1, o.tower.head, o.tower.spread[1])];
-      lines.add(p, colors[0]!, thin * 1.3, [s, s], p.map((v) => v[1] - y0), way(s));
+      lines.add(p, colors[0]!, thin * 1.3, [s, s], p.map((v) => v[1] - y0));
     }
   }
   lines.flush(b, o.glowName);

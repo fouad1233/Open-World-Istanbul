@@ -17,6 +17,8 @@ flowchart TB
   T -->|"jobs/floor: collision + terrain"| W3[worker: floor/<br/>where can people stand?]
   W3 --> F2[(service floors)] --> Q[world.surfaceHeight,<br/>world.isInsideBuilding, npcs]
   S -->|which shapes| K
+  S -->|"everything slender, at every level"| TH[scene/threads.ts<br/>one draw call of lines]
+  W1 -->|middle lines| TH
   X[clear-far.ts] -->|height 0| B[(world.far.buildings)]
   L[world layer 'landmarks'] -->|near tile waits| S
 ```
@@ -35,6 +37,15 @@ Distances count from the edge of the landmark (`radius`), altitude included, and
 *Size* = √(radius² + (height / 2)²). A new model is built hidden, gets its collision, and appears in the frame in which the old one goes; silhouette and
 model never show together. The skyline costs one draw call per render class (nearly always one) and at most 110 000 triangles: if more
 landmarks are in sight, the ones that look smallest are left out.
+
+## Thin things
+
+Cables, hangers, rails, masts, tower legs, minarets: whatever gets thinner than about two pixels would break into dots.
+
+1. `bake/threads.ts` finds them in LOD 2: bars drawn with `thread` of the bridge kit are marked (`u` ≤ −1000 holds the radius), other bodies count when they are four times as long as wide.
+2. `scene/threads.ts` draws their middle lines for all landmarks in one draw call: never narrower than 1.2 pixels, paler instead, with a soft edge. Hangers that stand closer than a pixel add up to a veil.
+3. The bar itself shrinks to nothing in the vertex shader where the line stands in (`scene/thin.ts`), at LOD 0 and 1 as well: a bridge is LOD 0 as a whole although its far end is a kilometre away.
+4. At night light strips are lines of their own with a wider glow. While `live` of LOD 0 runs its programs they are left out.
 
 ## Good to know
 

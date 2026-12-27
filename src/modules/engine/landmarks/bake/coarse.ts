@@ -70,7 +70,7 @@ export function coarsen(mesh: MeshData): MeshData {
 }
 
 /** Number of the connected body of every vertex; vertices at the same place belong together. */
-function bodies(p: Float32Array, indices: Uint32Array): Int32Array {
+export function bodies(p: Float32Array, indices: Uint32Array): Int32Array {
   const parent = new Int32Array(p.length / 3).map((_, i) => i), places = new Map<string, number>();
   const root = (i: number): number => {
     while (parent[i] !== i) i = parent[i] = parent[parent[i]!]!;

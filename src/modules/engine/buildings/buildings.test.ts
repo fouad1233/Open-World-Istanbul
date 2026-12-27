@@ -1,3 +1,4 @@
+import { HEADROOM } from './shell/headroom.ts';
 import { describe, expect, it } from 'vitest';
 import type { FarData } from '@contracts';
 import { defaultDistrictStyle, styleBook } from '@kit/facade/index.ts';
@@ -40,6 +41,17 @@ describe('a tile', () => {
       if (Math.hypot(x, y, z) > 1e-3 && x * n[a] + y * n[a + 1] + z * n[a + 2] < 0) wrong++;
     }
     expect(wrong / (k.length / 3)).toBeLessThan(0.002);
+  });
+
+  it('hangs no bay window lower than somebody walking below', () => {
+    let bays = 0;
+    for (let i = 0; i < tile.buildings.count; i++) for (const r of planOf(tile, i, styles, {})?.runs ?? []) {
+      if (r.role !== 'front') continue;
+      const earth = (u: number): number => r.ga + (r.gb - r.ga) * Math.min(1, u / (r.bays * r.bayW));
+      expect(r.y0 - Math.max(earth(r.u0), earth(r.u0 + r.length))).toBeGreaterThan(HEADROOM - 1e-6);
+      bays++;
+    }
+    expect(bays).toBeGreaterThan(20);
   });
 
   it('makes relief for a street', () => {

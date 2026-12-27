@@ -1,3 +1,4 @@
+export { thread } from './thread.ts';
 export * from './deck.ts';
 export * from './furniture.ts';
 export * from './girders.ts';

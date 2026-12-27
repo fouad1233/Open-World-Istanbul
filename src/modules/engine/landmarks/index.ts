@@ -32,6 +32,7 @@ export default {
       debug.value('Landmarks', 'LOD 0 / LOD 1', () => system.stats.models.join(' / ')),
       debug.value('Landmarks', 'silhouettes built / all', () => `${system.stats.silhouettes} / ${sites.length}`),
       debug.value('Landmarks', 'skyline triangles, draw calls', () => `${system.stats.triangles}, ${system.stats.drawCalls}`),
+      debug.value('Landmarks', 'threads', () => system.stats.threads),
       debug.value('Landmarks', 'floors, memory', () => `${floors.patches.size}, ${(floors.bytes / 1024).toFixed(0)} KB`),
       debug.value('Landmarks', 'broken', () => system.stats.broken.join(', ') || 'none'),
     ];

@@ -81,9 +81,11 @@ import { lightShow } from '@kit/bridges/light-show.ts';
 live: (ctx, site) => lightShow(site.node('glow')!, 'flag'),     // calm, rainbow, flag, pulse, plain
 ```
 
-It also keeps every strip about one pixel wide at any distance, resolution and zoom. By day the strips take the grey of the cables, so cables and
-hangers stay whole lines from the shore instead of breaking up into dots: use it on every bridge with cables. `live` runs only while LOD 0 is shown; LOD 1
-and LOD 2 have thicker cables and shine in the still colours of `glow`.
+It also keeps every strip about one pixel wide at night at any distance, resolution and zoom. `live` runs only while LOD 0 is shown; LOD 1 and LOD 2 shine in
+the still colours of `glow`.
+
+**Thin bars:** draw everything thinner than about 20 cm with `thread(b, path, radius)` and its true radius. The `landmarks` module turns such bars into even
+lines where they are thinner than a pixel; at LOD 2 only these lines are left, one triangle per piece carries them.
 
 ## On the map of Istanbul
 
@@ -101,6 +103,7 @@ the girder as well.
 | File | Purpose |
 | --- | --- |
 | `deck.ts` | the line along which everything is built, thinned for each level of detail |
+| `thread.ts` | cables, hangers, rails, masts that never break up |
 | `shapes.ts` | columns through cross-sections, bars, sweep profiles |
 | `furniture.ts`, `girders.ts`, `piers.ts` | parts on, in and below a deck |
 | `suspension.ts`, `towers.ts` | suspension bridges, presets of both Bosphorus bridges |

@@ -4,6 +4,7 @@ import { buildingSpec, planBuilding, recordOf, type BuildingPlan } from '@kit/fa
 import { osmKey, TILE_SIZE } from '@kit/world/index.ts';
 import { buildSpecial } from '../special/index.ts';
 import { buildCanopy } from './canopy.ts';
+import { liftBays } from './headroom.ts';
 import { buildRoof } from './roof.ts';
 import { Numbers, Soup, Triangles } from './soup.ts';
 import { writeWall } from './wall-rows.ts';
@@ -18,7 +19,7 @@ export function cellOf(tile: TileData, i: number): number {
 
 export function planOf(tile: TileData, i: number, styles: Readonly<Record<number, DistrictStyle>>, overrides: TileSource['overrides']): BuildingPlan | null {
   const b = tile.buildings, style = styles[b.neighbourhood[i]];
-  return style ? planBuilding(tile, i, buildingSpec(recordOf(b, i), style, overrides[osmKey(b.osm[i])]), style.shopfronts) : null;
+  return style ? liftBays(planBuilding(tile, i, buildingSpec(recordOf(b, i), style, overrides[osmKey(b.osm[i])]), style.shopfronts)) : null;
 }
 
 /** Walls and roofs of a whole tile, with colliders for the near level. */

@@ -58,13 +58,20 @@ export function farMaterial(boxes: DataTexture): MeshStandardNodeMaterial {
   const dice = hash2(cell.add(vec2(seed.mul(977).floor(), 3)) as V2) as F, away = positionWorld.sub(cameraPosition).length() as F;
   // Net curtains and dark rooms, and their average where they are too small to tell apart.
   const glass = mix(mix(vec3(0.07, 0.08, 0.09), vec3(0.3, 0.29, 0.26), step(0.45, dice)), vec3(...PANE), smoothstep(0.3, 0.8, blur)) as V3;
+  // Where single windows are gone, what is left of them: balconies stand in columns, storeys in pairs, no two walls are evenly dark.
+  const block = grid.div(vec2(3, 2)) as V2, tooFine = fwidth(block.x).max(fwidth(block.y)) as F;
+  const uneven = hash2(floor(block).add(seed.mul(853).floor()) as V2).sub(0.5).mul(0.34).mul(smoothstep(0.35, 0.8, blur)).mul(smoothstep(1.1, 0.5, tooFine)).mul(blank.oneMinus()) as F;
+  // And as far as the horizon: every house a little lighter or darker than its neighbour.
+  const own = seed.sub(0.5).mul(0.16).mul(smoothstep(0.4, 1, tooFine)) as F;
   const mottled = hash2(floor(positionWorld.xz.div(2.3))).mul(0.16).add(0.9) as F;
   // A flat roof has a pale parapet with its shadow, the hut of the stairs and a scatter of tanks and dishes.
   const edge = roofAt.z as F, px = fwidth(edge).max(0.05) as F, level = roofAt.w as F, spot = floor(roofAt.xy.div(1.7)), thing = hash2(spot.add(seed.mul(499).floor()) as V2) as F;
   const rim = smoothstep(px.negate(), px, edge.sub(0.3)).oneMinus() as F, gutter = smoothstep(px.negate(), px, edge.sub(1.1)).oneMinus().mul(rim.oneMinus()) as F, clear = smoothstep(1.2, 1.6, edge).mul(smoothstep(1.6, 0.5, px)) as F;
   const flatRoof = mix(tile.mul(gutter.mul(-0.4).add(1)).mul(step(0.86, thing).mul(clear).mul(-0.5).add(1)), paint.mul(0.95), rim.max(step(thing, 0.07).mul(clear))) as V3;
-  const covered = mix(flatRoof, tile.mul(mix(mottled, float(0.98), smoothstep(400, 2600, away))), smoothstep(0.02, 0.05, level)) as V3;
-  m.colorNode = mix(mix(paint, mix(glass, paint.mul(1.5), glassy.mul(0.8)), window).mul(streetShade(wallUv.y as F)), covered, roof) as V3;
+  // Tanks and huts too small to tell apart: patches of 4 m.
+  const clutter = hash2(floor(roofAt.xy.div(4)).add(seed.mul(277).floor()) as V2).sub(0.5).mul(0.3).mul(smoothstep(0.8, 1.6, px)).mul(smoothstep(5, 2.5, px)) as F;
+  const covered = mix(flatRoof.mul(clutter.add(1)), tile.mul(mix(mottled, float(0.98), smoothstep(400, 2600, away))), smoothstep(0.02, 0.05, level)) as V3;
+  m.colorNode = mix(mix(paint, mix(glass, paint.mul(1.5), glassy.mul(0.8)), window).mul(streetShade(wallUv.y as F)).mul(uneven.add(own).add(1)), covered, roof) as V3;
   m.roughnessNode = mix(mix(float(0.92), float(0.3), window.mul(glassy.mul(0.7).add(0.3))), float(0.9), roof) as F;
   m.metalnessNode = glassy.mul(window).mul(0.35) as F;
 

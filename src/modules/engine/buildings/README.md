@@ -36,7 +36,9 @@ flowchart TB
 - **Beyond 175 m** balconies, air conditioners and window bars are part of the picture; closer they are real and the picture shows only the door behind them.
 - **Evenings**: `litShares` says how many homes, offices and shops have light at an hour; `evening` changes at noon, so other windows are lit every day.
 - **Far** buildings know their neighbours' rules: same colours, floors and roofs. Per tile they are sorted by size, so small ones can be dropped with distance (`STEPS` in `far/pack.ts`). The shader sinks each house into the ground before its tile drops it, so nothing pops; the ground below has the average colour of the roofs.
-- **Windows smaller than a pixel** become the average window (`PANE`), first across and then up, so storeys stay visible as stripes. Beyond the shadow map walls darken towards the street (`streetShade`); the far ground does the same in `terrain/ground-look.ts`.
+- **Flat roofs from 320 m on** keep a pale rim and the two largest things that stand on them near by (`shell/roof-spots.ts` is one list for both).
+- **On a slope** nothing hangs lower than 2.4 m above the street: bay windows start a storey higher (`shell/headroom.ts`), balconies become a railing in the door frame.
+- **Windows smaller than a pixel** become the average window (`PANE`), first across and then up, so storeys stay visible as stripes. Then blocks of 3 by 2 windows and single houses differ a little in brightness, so a far wall is no plain box. Beyond the shadow map walls darken towards the street (`streetShade`); the far ground does the same in `terrain/ground-look.ts`.
 - Mosques turn their back wall to Mecca (151.6° from north); the entrance side of the footprint follows.
 
 ## Debugging

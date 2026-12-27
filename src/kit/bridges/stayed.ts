@@ -1,6 +1,7 @@
 import type { ModelBuilderApi, Vec3 } from '@contracts';
 import { type Deck, type Ground, groundAt, type Stretch } from './deck.ts';
 import { girder } from './girders.ts';
+import { thread } from './thread.ts';
 import { GlowLines } from './glow-lines.ts';
 import { blend } from './light-colors.ts';
 import { bar, between, slab, stack, type Ring } from './shapes.ts';
@@ -112,13 +113,14 @@ export function stayedBridge(b: ModelBuilderApi, deck: Deck, o: StayedBridgeOpti
       const v = o.pylon.h * (heights[0] + ((heights[1] - heights[0]) * c) / Math.max(1, count - 1)), leg = legAt(spec, v);
       const low = deck.at(below, k * edge, -0.1), high = deck.at(s - leg.z! + way * leg.d * 0.3, k * leg.x!);
       const top: Vec3 = [high[0], y + leg.y, high[2]];
-      b.mat('metal-painted', color).tube([low, top], [0.09, 0.13, 0.22][b.lod]!, { segments: 6 });
+      b.mat('metal-painted', color);
+      thread(b, [low, top], 0.09, 6);
       if (bracket && b.lod < 2) {
         b.mat('metal-painted', o.girder?.color ?? '#9aa3a8');
         bar(b, deck.at(below, k * (deck.width / 2 - 1), -0.7), deck.at(below, k * (edge + 0.3), -0.45), 0.5, 0.7);
       }
       if (b.detail) b.mat('metal-painted', '#8d9599').tube([low, between(low, top, 0.05)], 0.16, { segments: 6 });
-      if (glow.length && k !== 0) lines.add([low, between(low, top, 0.97)].map(([a, e, f]): Vec3 => [a, e - 0.14, f]), blend(glow, j / shown), [0.03, 0.09, 0.3][b.lod]!, [below, s], [0, v], [0, 1, 0]);
+      if (glow.length && k !== 0) lines.add([low, between(low, top, 0.97)].map(([a, e, f]): Vec3 => [a, e - 0.14, f]), blend(glow, j / shown), 0.03, [below, s], [0, v]);
     }
     if (b.lod < 2) for (const k of [-1, 1]) b.light(deck.at(s, k * (deck.width / 2 + 5), 0.5), { color: '#dfe8ff', intensity: 500, range: 70, direction: [-k * 0.08, 1, 0], angle: 0.4 });
   });
