@@ -9,6 +9,7 @@
  *
  * Several places in one session (start-up counts once): --tour <file>, one view per line:
  *   square  at=41.0054,28.9768 heading=20 height=1.7 time=18
+ *   square-off  at=41.0054,28.9768 heading=20 height=1.7 time=18 set=ambient_occlusion:0;bloom:0      the same view with switches of the F3 panel changed
  * The pictures are saved as <out>-<name>.png.
  *
  * `--draft` draws small and in low quality, about five times faster: use it while you work, the full picture at the end.
@@ -125,13 +126,24 @@ async function picture(playwright) {
     if (o.eval) console.log('eval:', JSON.stringify(await tab.evaluate(o.eval)));
     for (const line of views) {
       const [name, ...rest] = line.split(/\s+/), t = performance.now(), file = out.replace(/(\.png)?$/, `-${name}.png`);
-      const report = await tab.evaluate(async (q) => {
+      const wishes = rest.find((r) => r.startsWith('set='))?.slice(4) ?? '';
+      const report = await tab.evaluate(async ([q, wanted]) => {
+        // Switches of the F3 panel by their label, `_` for spaces; what the last view changed goes back first.
+        const items = window.owi.context.debug.items.filter((i) => i.set), label = (i) => i.label.replaceAll(' ', '_'), changed = (window.__changed ??= new Map());
+        for (const [item, value] of changed) item.set(value);
+        changed.clear();
+        for (const wish of wanted.split(';').filter(Boolean)) {
+          const [what, value] = wish.split(':'), item = items.find((i) => label(i) === what);
+          if (!item) throw new Error(`no switch "${what}" on the F3 panel, only ${items.map(label).join(' ')}`);
+          changed.set(item, item.get());
+          item.set(item.kind === 'toggle' ? value !== '0' : Number(value));
+        }
         window.owi.halt();
         window.owi.run();
         const r = await window.__view(q);
         window.owi.halt();
         return r;
-      }, rest.join('&'));
+      }, [rest.filter((r) => !r.startsWith('set=')).join('&'), wishes]);
       await tab.screenshot({ path: file, timeout: 120000 });
       console.log(`${file}  (${clock(t)} s) ${JSON.stringify({ drawCalls: report.drawCalls, triangles: report.triangles, loading: report.loading, settled: report.settled })}`);
     }

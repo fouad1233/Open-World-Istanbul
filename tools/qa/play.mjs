@@ -68,7 +68,7 @@ const STEPS = {
     await tab.getByText('Yeni oyun').first().click({ timeout: 60000 });
     // A second question ("are you sure?") only comes up when there is a save, which a fresh browser does not have.
     const started = await g.until(() => window.__started === true, null, 60);
-    const drawn = await g.until((n) => window.owi.time.frame > n, await g.eval(() => window.owi.time.frame + 6), 60);
+    const drawn = await g.until((n) => window.owi.time.frame > n, await g.eval(() => window.owi.time.frame + 6), 240);
     const seconds = await g.eval(() => performance.now() / 1000);
     // From here on the clock belongs to the steps.
     await g.eval(() => window.__qa.freeze());
