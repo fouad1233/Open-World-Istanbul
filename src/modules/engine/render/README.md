@@ -112,6 +112,7 @@ picture fits; `renderer.render` runs outside the pass node, so the records of th
   | Copies | 0.01 | 0.01 |
   | Reading it, per pixel about 250 / 10 on water (instead of 140 / 6 of the skyline), 320 / 21 on ground | 0.8 M: 0.09 | 0.6 M: 0.19 |
   | Sum, billions of operations per picture | 0.14, about 4 % | 0.34, about 7 % |
+- Open: with `?webgl` the sea is mirrored but a wet street was not (probably the occlusion query never says that the sea is hidden); the processor time and a ride with a fast camera are not measured yet.
 - F3 *mirror*. Off: no pass, targets of one pixel, one comparison per pixel of water.
 
 ## New shaders
