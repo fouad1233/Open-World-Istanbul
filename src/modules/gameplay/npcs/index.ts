@@ -50,6 +50,7 @@ export default {
     crowd.street = city;
     city.map.floors = services.tryGet('floors') ?? null;
     population = new Population(ctx, city, crowd, cast);
+    city.giveUp = (p) => population.hidden(p.position.x, p.position.y, p.position.z) && crowd.vanish(p);
     scenes = new Scenes(ctx, city, crowd, cast, population);
     stations = new Stations(ctx, city, crowd, population);
     talk = new Conversation(ctx, city, crowd, book);

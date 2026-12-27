@@ -3,7 +3,7 @@ import { GROUND } from '@kit/world/index.ts';
 import type { MeshWriter } from './buffers.ts';
 import { mitres, stations } from './line.ts';
 import { MARK } from './mark-kinds.ts';
-import { BEYOND, isBuilding, LIFT, PAINT_LIFT, type Plan } from './plan.ts';
+import { BEYOND, isAsphalt, isBuilding, LIFT, PAINT_LIFT, type Plan } from './plan.ts';
 import type { Region } from './region.ts';
 
 /** Metres that the dust reaches over the asphalt and away from it. */
@@ -36,7 +36,9 @@ export function buildVerges(plan: Plan, region: Region, out: MeshWriter): void {
       };
       for (let c = 0; c + 1 < cuts.length; c++) {
         const m = (cuts[c] + cuts[c + 1]) / 2, x = ax + dx * m, z = az + dz * m, g = plan.at(x + nx * BEYOND, z + nz * BEYOND);
-        const bare = x > 0.05 && z > 0.05 && x < 511.95 && z < 511.95 && (g >= 0 ? NATURAL[g] : !isBuilding(plan.ground(x + nx * 0.8, z + nz * 0.8)));
+        // The dust of two lanes would meet in a strip between them and look like sand; the terrain paves such strips.
+        const strip = [1.2, 2, 2.8].some((d) => isAsphalt(plan.at(x + nx * d, z + nz * d)));
+        const bare = !strip && x > 0.05 && z > 0.05 && x < 511.95 && z < 511.95 && (g >= 0 ? NATURAL[g] : !isBuilding(plan.ground(x + nx * 0.8, z + nz * 0.8)));
         if (!bare) {
           last = -1;
           continue;

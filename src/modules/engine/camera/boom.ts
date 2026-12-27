@@ -9,6 +9,10 @@ const UPRIGHT = { x: 0, y: 0, z: 0, w: 1 };
 const BIG = 4.5;
 /** A pole, a trunk, a street lamp: nothing within this distance beside the ball. */
 const SLIM = 0.34;
+/** Ships and trains: in the chase view only they pull the camera in; over everything smaller it looks. Metres of radius. */
+export const HUGE = 9;
+/** Metres kept between the line of sight and a roof below it, and the height from which roofs are looked for. */
+const HEADROOM = 0.35, FROM = 5;
 /** Seconds the view waits before it moves out again. */
 const PATIENCE = 0.22;
 const OUT = 4.5, IN = 11;
@@ -34,6 +38,8 @@ export class Boom {
   #groups = 0;
   #calm = 0;
   #fresh = true;
+  #big = BIG;
+  #glide = Infinity;
 
   constructor(physics: PhysicsService, world: () => WorldService | undefined) {
     this.#physics = physics;
@@ -58,7 +64,9 @@ export class Boom {
    * What counts as a wall. `ignore`: the body looked at. `carrier`: the ferry or train the player stands in, whose walls do count.
    * `underground`: in a tunnel the terrain is overhead and must not.
    */
-  around(ignore: EntityRef | null, carrier: EntityRef | null, underground: boolean): void {
+  around(ignore: EntityRef | null, carrier: EntityRef | null, underground: boolean, big = BIG, glide = Infinity): void {
+    this.#big = big;
+    this.#glide = glide;
     this.#ignore = ignore;
     this.#carrier = carrier;
     let mask = 0;
@@ -70,7 +78,7 @@ export class Boom {
     const owner = this.#physics.ownerOf(c);
     if (!owner) return true;
     if (owner === this.#ignore) return false;
-    return owner === this.#carrier || (owner.kind === 'vehicle' && owner.radius > BIG);
+    return owner === this.#carrier || (owner.kind === 'vehicle' && owner.radius > this.#big);
   };
 
   /** Free share 0..1 of the way from a along (dx, dy, dz). */
@@ -116,6 +124,7 @@ export class Boom {
 
   /** Length of the stick from `pivot` along the unit vector `back`, at most `wish`. */
   solve(pivot: Readonly<Point3>, back: Readonly<Point3>, wish: number, dt: number): number {
+    const before = this.reach, fresh = this.#fresh;
     const hard = this.#free(this.#ball, pivot, back, wish);
     // A wider ball sees the wall coming, so the view starts to move in before it has to.
     const target = hard < wish ? hard : Math.max(wish * 0.72, this.#free(this.#wide, pivot, back, wish));
@@ -124,8 +133,31 @@ export class Boom {
     else if (target < this.reach) this.reach = damp(this.reach, target, IN, dt);
     else if (this.#calm > PATIENCE) this.reach = damp(this.reach, target, OUT, dt);
     this.#fresh = false;
-    return (this.reach = Math.min(this.reach, hard));
+    // With a `glide` the view never jumps in: a slim thing that was passed a moment ago may count again the next.
+    const short = Math.min(this.reach, hard);
+    return (this.reach = fresh ? short : Math.max(short, before - this.#glide * dt));
   }
+
+  /** Metres the camera at `at` has to rise so that the roofs of vehicles behind the pivot stay below its view. */
+  over(pivot: Readonly<Point3>, at: Readonly<Point3>): number {
+    return Math.max(this.#roof(pivot, at, 1), this.#roof(pivot, at, 0.75), this.#roof(pivot, at, 0.5));
+  }
+
+  #roof(pivot: Readonly<Point3>, at: Readonly<Point3>, t: number): number {
+    const { origin, dir } = this.#ray, sight = pivot.y + (at.y - pivot.y) * t;
+    origin.x = pivot.x + (at.x - pivot.x) * t;
+    origin.y = sight + FROM;
+    origin.z = pivot.z + (at.z - pivot.z) * t;
+    dir.x = dir.z = 0;
+    dir.y = -1;
+    const h = this.#physics.world.castRay(this.#ray, FROM + HEADROOM, true, this.#physics.rapier.QueryFilterFlags.EXCLUDE_SENSORS, this.#groups, undefined, undefined, this.#roofs);
+    return h ? (FROM + HEADROOM - h.timeOfImpact) / t : 0;
+  }
+
+  readonly #roofs = (c: RAPIER.Collider): boolean => {
+    const owner = this.#physics.ownerOf(c);
+    return owner !== null && owner !== this.#ignore && owner.kind === 'vehicle' && owner.radius <= this.#big;
+  };
 
   /** After a cut: no memory. */
   reset(): void {

@@ -1,6 +1,6 @@
-import { smallestBox, type BuildingPlan } from '@kit/facade/index.ts';
+import type { BuildingPlan } from '@kit/facade/index.ts';
 import { roll, shade } from '@kit/facade/dice.ts';
-import { hutOf } from '../shell/roof.ts';
+import { roofSpots } from '../shell/roof-spots.ts';
 import { SIDE, type Frame } from '../shell/soup.ts';
 import type { ReliefOut } from './walls.ts';
 import { airConditioner, chimney, dish, laundry, solarHeater, waterTank } from './things.ts';
@@ -9,19 +9,9 @@ import { airConditioner, chimney, dish, laundry, solarHeater, waterTank } from '
 export function roofRelief(o: ReliefOut, plan: BuildingPlan): void {
   const { spec, rings, eaves } = plan, ring = rings[0];
   if (!ring || spec.style === 'glass-tower') return;
-  const xz = ring.x.flatMap((x, i) => [x, ring.z[i]]), box = smallestBox(xz, 0, ring.x.length), seed = spec.seed, homes = !['industrial', 'mall', 'office', 'ottoman'].includes(spec.style);
-  if (box.depth < 4) return;
-  const f: Frame = { x: box.cx, y: eaves, z: box.cz, tx: box.ux, tz: box.uz, nx: -box.uz, nz: box.ux }, at = (u: number, d: number): [number, number] => [f.x + f.tx * u + f.nx * d, f.z + f.tz * u + f.nz * d];
-  /** Metres from the nearest edge, negative outside. */
-  const inside = (x: number, z: number): number => {
-    let near = Infinity, odd = false;
-    for (let i = 0, n = ring.x.length; i < n; i++) {
-      const j = (i + 1) % n, ax = ring.x[i], az = ring.z[i], dx = ring.x[j] - ax, dz = ring.z[j] - az, k = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
-      near = Math.min(near, Math.hypot(x - ax - dx * k, z - az - dz * k));
-      if (az > z !== az + dz > z && x < ax + (dx * (z - az)) / dz) odd = !odd;
-    }
-    return odd && !rings.slice(1).some((r) => Math.abs(r.x[0] - x) + Math.abs(r.z[0] - z) < 6) ? near : -near;
-  };
+  const { homes, frame: f, box, inside, spots, hut } = roofSpots(plan), seed = spec.seed;
+  if (!box) return;
+  const at = (u: number, d: number): [number, number] => [f.x + f.tx * u + f.nx * d, f.z + f.tz * u + f.nz * d];
 
   if (spec.roof.pitch > 0) {
     const n = homes ? 1 + Math.floor(roll(seed, 70) * 2.4) : 0;
@@ -38,22 +28,8 @@ export function roofRelief(o: ReliefOut, plan: BuildingPlan): void {
     return;
   }
 
-  // A flat roof: tanks, collectors, dishes, washing. Everything keeps clear of the edge, of the stair hut and of each other.
-  const hut = hutOf(plan), taken: Array<[number, number, number]> = hut ? [[hut.x, hut.z, Math.hypot(hut.w, hut.d) / 2 + 0.2]] : [];
-  const place = (k: number, r: number): [number, number] | null => {
-    for (let t = 0; t < 4; t++) {
-      const [x, z] = at((roll(seed, 400 + k * 8 + t) - 0.5) * box.width, (roll(seed, 700 + k * 8 + t) - 0.5) * box.depth);
-      if (inside(x, z) < r + 0.35 || taken.some(([a, b, q]) => Math.hypot(a - x, b - z) < q + r)) continue;
-      taken.push([x, z, r]);
-      return [x, z];
-    }
-    return null;
-  };
-  const area = box.width * box.depth, count = Math.min(9, Math.floor(area / 34) + 1);
-  for (let k = 0; k < count; k++) {
-    const r = roll(seed, 500 + k), spot = place(k, r < 0.62 ? 1.1 : 0.6);
-    if (!spot) continue;
-    const [x, z] = spot, g: Frame = { ...f, x, z };
+  for (const { x, z, k, kind: r } of spots) {
+    const g: Frame = { ...f, x, z };
     if (homes && r < 0.24) waterTank(o.main, g, 0, 0, seed + k);
     else if (homes && r < 0.44) solarHeater(o.main, x, eaves, z);
     else if (homes && r < 0.62) dish(o.main, x, eaves + 0.75, z, 0.45, seed + k);

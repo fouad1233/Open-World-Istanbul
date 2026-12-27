@@ -39,12 +39,13 @@ function dataTexture(data: Float32Array<ArrayBuffer>, width: number, height: num
  * streaks of the city lights at night. Costs a few hundred additions per frame and no render pass.
  */
 export class Horizon {
-  readonly #skyline = new Float32Array(SKYLINE_BINS * 2 * 4);
-  readonly #lights = new Float32Array(LIGHT_BINS * 3 * 4);
+  /** One texture for everything, because water reads nearly as many as a shader may: the first row holds both rows of the skyline side by side, three rows of lights follow. */
+  readonly #sheet = new Float32Array(LIGHT_BINS * 4 * 4);
+  readonly #skyline = this.#sheet.subarray(0, SKYLINE_BINS * 2 * 4);
+  readonly #lights = this.#sheet.subarray(LIGHT_BINS * 4);
   readonly #sharp = new Float64Array(LIGHT_BINS * 4);
   readonly #score = new Float32Array(SKYLINE_BINS);
-  readonly #skylineTexture = dataTexture(this.#skyline, SKYLINE_BINS, 2);
-  readonly #lightTexture = dataTexture(this.#lights, LIGHT_BINS, 3);
+  readonly #texture = dataTexture(this.#sheet, LIGHT_BINS, 4);
   readonly #glow = uniform(0);
   #coast: Float32Array = new Float32Array(0);
   /** x, z, r, g, b per lamp; lamps of point i are 3i to 3i + 2. */
@@ -89,10 +90,8 @@ export class Horizon {
       const list = this.#buckets.get(`${i}_${j}`);
       if (list) for (const p of list) this.#add(p, x, z, dark);
     }
-    this.#skylineTexture.needsUpdate = true;
-    if (!dark) return;
-    this.#soften();
-    this.#lightTexture.needsUpdate = true;
+    if (dark) this.#soften();
+    this.#texture.needsUpdate = true;
   }
 
   #add(point: number, x: number, z: number, dark: boolean): void {
@@ -175,7 +174,7 @@ export class Horizon {
   }
 
   #skylineTexel(bin: F, row: number): V4 {
-    return textureLoad(this.#skylineTexture, ivec2(int(bin.floor()).add(SKYLINE_BINS).mod(SKYLINE_BINS), row)) as unknown as V4;
+    return textureLoad(this.#texture, ivec2(int(bin.floor()).add(SKYLINE_BINS).mod(SKYLINE_BINS).add(row * SKYLINE_BINS), 0)) as unknown as V4;
   }
 
   #cover(bin: F, away: F, rise: F, blur: F): V4 {
@@ -220,11 +219,13 @@ export class Horizon {
     // Truly the square of the distance; one power less makes up for the narrow range of a screen.
     const falloff = float(1).div(reach.mul(120));
     const cut = smoothstep(0, 10, far.sub(away));
-    return light.mul(facing).mul(falloff).mul(reflectance).div(down.mul(spread).mul(4)).mul(cut).mul(this.#glow).mul(LAMP_POWER) as unknown as V3;
+    // At flat angles the waves hide each other; without this the water below a far shore is one white blaze.
+    const hidden = sigma.mul(0.35).toConst(), open = max(down, hidden).mul(max(spread, hidden));
+    return light.mul(facing).mul(falloff).mul(reflectance).div(open.mul(4)).mul(cut).mul(this.#glow).mul(LAMP_POWER) as unknown as V3;
   }
 
   #lightTexel(bin: F, row: number): V4 {
-    return textureLoad(this.#lightTexture, ivec2(int(bin.floor()).add(LIGHT_BINS).mod(LIGHT_BINS), row)) as unknown as V4;
+    return textureLoad(this.#texture, ivec2(int(bin.floor()).add(LIGHT_BINS).mod(LIGHT_BINS), row + 1)) as unknown as V4;
   }
 
   #lightPair(at: F, row: number): V3 {
@@ -232,8 +233,7 @@ export class Horizon {
   }
 
   dispose(): void {
-    this.#skylineTexture.dispose();
-    this.#lightTexture.dispose();
+    this.#texture.dispose();
   }
 }
 

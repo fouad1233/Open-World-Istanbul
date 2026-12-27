@@ -91,6 +91,10 @@ export class Ordered implements Task {
         s.vanish(p);
         return true;
       }
+      case 'animate':
+        // Whoever was walking comes to a stand first.
+        if (!p.moving) p.pose(c.animation);
+        return this.#left <= 0;
       default:
         return this.#left <= 0;
     }

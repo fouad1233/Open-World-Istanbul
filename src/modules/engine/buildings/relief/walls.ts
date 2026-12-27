@@ -2,6 +2,7 @@ import { BAY, bayKind, GROUND_BAY, rowBase, type BuildingPlan, type WallRun } fr
 import { roll, shade } from '@kit/facade/dice.ts';
 import { EDGE } from '@kit/world/index.ts';
 import { SIDE, type Frame, type Soup } from '../shell/soup.ts';
+import { HEADROOM } from '../shell/headroom.ts';
 import type { RailKind, RailSoup } from './rails.ts';
 import { airConditioner, dish, laundry, plants } from './things.ts';
 
@@ -66,6 +67,9 @@ function mouldings(s: Soup, stone: boolean, trim: number, f: Frame, u: number, b
   s.box(u - w - 0.12, u + w + 0.12, base + high, base + high + 0.1, 0, stone ? 0.24 : 0.14, front | top | bottom | left | right);
 }
 
+/** Height of the street in front of the wall, `u` metres along the piece. */
+const earthAt = (run: WallRun, u: number): number => run.ga + (run.gb - run.ga) * Math.min(1, Math.max(0, (u + run.u0) / (run.bays * run.bayW || run.length)));
+
 /** True when bay `i` of the same wall has a balcony too and no bay window stands between. */
 function joins(plan: BuildingPlan, run: WallRun, i: number): boolean {
   return i >= 0 && i < run.bays && bayKind(run.upper, i) === BAY.balcony && !plan.runs.some((r) => r.role === 'front' && r.edge === run.edge && r.ring === run.ring);
@@ -79,6 +83,12 @@ function balcony(o: ReliefOut, plan: BuildingPlan, run: WallRun, f: Frame, u: nu
   // Neighbouring balconies grow together.
   const joinL = !lev && joins(plan, run, i - 1), joinR = !lev && joins(plan, run, i + 1), u0 = joinL ? u - run.bayW / 2 : u - half, u1 = joinR ? u + run.bayW / 2 : u + half, ends = (joinL ? 0 : left) | (joinR ? 0 : right);
   if (base + 2 > run.y1) return;
+  // On a slope the first floor may lie at the height of somebody's head: there the door only gets a railing in its frame.
+  const lowest = base - (lev ? 0.68 : 0.16);
+  if (lowest - Math.max(earthAt(run, u0), earthAt(run, u1)) < HEADROOM) {
+    o.rails.panel(f, u - Math.min(half, 0.8), 0.06, u + Math.min(half, 0.8), 0.06, base + 0.1, base + H, 'bars', 0x2b2b2a);
+    return;
+  }
   const m = o.main.paint(lev ? 'limestone-smooth' : 'plaster', lev ? spec.trim : shade(spec.trim, 0.96)).frame(f);
   m.box(u0, u1, base - 0.16, base + 0.02, 0, d, front | ends | top);
   o.main.paint('plaster', shade(spec.trim, 0.82), 0.55).box(u0, u1, base - 0.16, base + 0.02, 0, d, bottom);

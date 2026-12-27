@@ -3,7 +3,7 @@ import { attribute, clamp, float, Fn, ivec2, max, mix, positionPrevious, smooths
 import type { GroundId } from '@contracts';
 import { groundIndex, TILE_SIZE } from '@kit/world/index.ts';
 import { LOOKS, type GroundLook } from './ground-look.ts';
-import { finish, fourCells, look, noises, pixelSize, varied } from './ground-shading.ts';
+import { distanceTo, finish, fourCells, look, noises, pixelSize, varied } from './ground-shading.ts';
 
 type F = Node<'float'>;
 type V2 = Node<'vec2'>;
@@ -32,6 +32,8 @@ export interface FarPictures {
 const FADE_OUT = 2500;
 
 const lookOf = (id: GroundId): GroundLook => LOOKS[groundIndex(id)];
+/** Average of roofs, walls and streets in shade, linear. */
+const TOWN = [0.17, 0.14, 0.122] as const;
 const WOODS = lookOf('forest').far, FIELDS = lookOf('farmland').far;
 
 /** The city on the horizon. `square` = tile x, tile z, side in tiles; every square has `cells` x `cells` squares. */
@@ -68,10 +70,12 @@ export function farMaterial(t: FarPictures, cells: number): MeshStandardNodeMate
   const crisp = pick(four.ids.x, w.x).add(pick(four.ids.y, w.y)).add(pick(four.ids.z, w.z)).add(pick(four.ids.w, w.w)) as V4;
   const seen = mix(crisp, averaged, smoothstep(r.cell * 0.35, r.cell * 1.3, pixelSize(flat))) as V4;
   const natural = max(seen.a, invented) as F;
+  // Farther out ever more small houses are left out: built-up ground takes on the colour of roofs and shaded walls instead.
+  const town = smoothstep(2200, 6500, distanceTo(world)).mul(seen.a.oneMinus()).mul(0.75) as F;
   // Large quiet shapes: this land only has to close the horizon.
   const wide = texture(t.noise, flat.div(14000)) as unknown as V4;
   const fields = smoothstep(0.3, 0.8, wide.y.mul(0.65).add(n.region.x.mul(0.35))) as F;
-  const wild = mix(seen.rgb, mix(vec3(...WOODS), vec3(...FIELDS), fields.mul(0.45)), invented) as V3;
+  const wild = mix(mix(seen.rgb, vec3(...TOWN), town), mix(vec3(...WOODS), vec3(...FIELDS), fields.mul(0.45)), invented) as V3;
   finish(m, { color: varied(wild, n, mix(float(0.35), float(0.9), natural) as F, natural), roughness: float(0.96) as F, normal, ao: float(1) as F, natural }, world, n);
   return m;
 }

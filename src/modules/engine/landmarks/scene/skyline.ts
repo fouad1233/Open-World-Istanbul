@@ -7,6 +7,8 @@ import { skylineMaterial } from './floodlight.ts';
 /** One silhouette at its place. The object itself is the identity: the same one is written to the graphics card only once. */
 export interface SkylineShape {
   meshes: SilhouetteMeshes;
+  /** See `Silhouette.thin`; belongs to the walls. */
+  thin: Int16Array | null;
   x: number;
   y: number;
   z: number;
@@ -15,7 +17,7 @@ export interface SkylineShape {
   floodlight: string | null;
 }
 
-const LAYOUT = [['position', Float32Array, 3, false], ['normal', Float32Array, 3, false], ['uv', Float32Array, 2, false], ['color', Uint8Array, 4, true], ['material', Float32Array, 1, false], ['flood', Uint8Array, 4, true]] as const;
+const LAYOUT = [['position', Float32Array, 3, false], ['normal', Float32Array, 3, false], ['uv', Float32Array, 2, false], ['color', Uint8Array, 4, true], ['material', Float32Array, 1, false], ['flood', Uint8Array, 4, true], ['thin', Int16Array, 4, true]] as const;
 
 /** All silhouettes of the city, one mesh and one draw call per render class. */
 export class Skyline {
@@ -150,7 +152,7 @@ class Pool {
 
   #write(s: SkylineShape, m: MeshData): void {
     const g = this.mesh.geometry, at = this.#claim(s, m), n = m.materials.length, c = Math.cos(s.yaw), k = Math.sin(s.yaw), { positions, normals } = m;
-    const data = (name: string): Float32Array | Uint8Array => (g.getAttribute(name) as BufferAttribute).array as Float32Array | Uint8Array;
+    const data = (name: string): Float32Array | Uint8Array | Int16Array => (g.getAttribute(name) as BufferAttribute).array as Float32Array | Uint8Array | Int16Array;
     const position = data('position'), normal = data('normal'), flood = data('flood'), lamp = new Color(s.floodlight ?? 0);
     for (let v = 0, i = 0, o = at * 3, f = at * 4; v < n; v++, i += 3, o += 3, f += 4) {
       const x = positions[i]!, y = positions[i + 1]!, z = positions[i + 2]!, nx = normals[i]!, nz = normals[i + 2]!;
@@ -164,6 +166,14 @@ class Pool {
       flood[f + 1] = lamp.g * 255;
       flood[f + 2] = lamp.b * 255;
       flood[f + 3] = Math.min(1, Math.max(0, y / s.height)) * 255;
+    }
+    const thin = data('thin'), slim = this.#cls === 'solid' ? s.thin : null;
+    if (!slim) thin.fill(0, at * 4, (at + n) * 4);
+    else for (let i = 0, o = at * 4; i < n * 4; i += 4, o += 4) {
+      thin[o] = slim[i]! * c + slim[i + 2]! * k;
+      thin[o + 1] = slim[i + 1]!;
+      thin[o + 2] = slim[i + 2]! * c - slim[i]! * k;
+      thin[o + 3] = slim[i + 3]!;
     }
     data('uv').set(m.uvs, at * 2);
     data('color').set(m.colors, at * 4);

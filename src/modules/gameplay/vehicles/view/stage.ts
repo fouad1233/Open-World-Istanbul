@@ -7,12 +7,12 @@ import { glassOf, type Pane } from '../model-parts.ts';
 import { VehicleModels } from '../models.ts';
 import { turn, unturn } from '../quat.ts';
 import { Beams } from './beams.ts';
-import { ContactShadows } from './contact.ts';
 import { Debris } from './debris.ts';
 import { FarBatch } from './far.ts';
 import { Fumes } from './fumes.ts';
 import { lampState, type LampState } from './lamp-material.ts';
 import { NearView } from './near.ts';
+import { ContactShade } from '@kit/vehicle/contact.ts';
 
 /** Metres up to which a car of 4.5 m is drawn with all details, in simple form, and as a silhouette. Longer vehicles reach further. */
 const DETAILED = 25, SIMPLE = 190, SILHOUETTE = 1400;
@@ -46,6 +46,8 @@ interface Prop {
   /** Names of the simpler forms. */
   keys: string[];
 }
+/** Dark strips under vehicles: how many, and metres up to which they are drawn. */
+const SHADES = 160, SHADED = 200;
 
 /** Everything one sees of the vehicles: which level of detail, lamps, fumes, dents, loose parts. */
 export class Stage {
@@ -59,7 +61,7 @@ export class Stage {
   /** Levels that are being built, so that they are asked for once. */
   readonly #asked = new Set<string>();
   readonly #debris: Debris;
-  readonly #contact: ContactShadows;
+  readonly #contact: ContactShade;
   readonly #m = new Matrix4();
   readonly #q = new Quaternion();
   readonly #p = new Vector3();
@@ -71,7 +73,7 @@ export class Stage {
     this.#render = render;
     this.#models = models;
     this.#debris = new Debris(render.scene, physics);
-    this.#contact = new ContactShadows(render.scene);
+    this.#contact = new ContactShade(render.scene, SHADES, SHADED);
   }
 
   add(v: VehicleActor): void {
@@ -120,7 +122,8 @@ export class Stage {
       p.fumes.update(vfx, d < SMOKE);
       if (level < 3) {
         const q = v.turn, m = this.#m.compose(this.#p.set(at.x, at.y, at.z), this.#q.set(q.x, q.y, q.z, q.w), this.#one);
-        this.#contact.add(v, m, d);
+        // None under a car that has left the ground, a boat or an aircraft.
+        if (d < SHADED && v.flood && !(v.wheels && !v.wheels.some(touches))) this.#contact.add(m, v.def.dimensions.width, v.def.dimensions.length);
         if (level === 0) this.#near(v, p, dt, moved, seen < LACQUER * (p.fine ? STICKY : 1));
         else this.#far(v, p, level as 1 | 2, m);
       }
@@ -295,3 +298,5 @@ function copyLamps(from: Float32Array, [a, b]: LampState): void {
   a.set(from[0]!, from[1]!, from[2]!, from[3]!);
   b.set(from[4]!, from[5]!, from[6]!, 0);
 }
+
+const touches = (w: { grounded: boolean }): boolean => w.grounded;

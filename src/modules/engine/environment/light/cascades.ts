@@ -1,18 +1,22 @@
-import { DirectionalLight, Matrix4, ShadowBaseNode, Vector3, type LightShadow, type Node, type NodeBuilder, type NodeFrame, type PerspectiveCamera, type Scene } from 'three/webgpu';
-import { float, Fn, If, reference, renderGroup, shadow, shadowPositionWorld, texture, uniform, vec2, vec4 } from 'three/tsl';
+import {
+  DepthTexture, DirectionalLight, GreaterEqualCompare, LessEqualCompare, LinearFilter, Matrix3, Matrix4, RenderTarget, ShadowBaseNode, Vector3, type Node, type NodeBuilder, type NodeFrame, type PerspectiveCamera,
+  type Scene, type WebGPURenderer,
+} from 'three/webgpu';
+import { float, Fn, If, renderGroup, shadow, shadowPositionWorld, texture, uniform, vec2, vec4 } from 'three/tsl';
 import type { QualityPreset } from '@contracts';
 import { fadeOut } from '../sky/air.ts';
 import { TURN } from './caster-math.ts';
 import { Casters, layerOf, type CasterMap } from './casters.ts';
-import { CASCADE_INTERVALS, cascadeSplits, longestDue, sliceSphere } from './cascade-math.ts';
+import { CASCADE_INTERVALS, cascadeSplits, longestDue, RIDING, RIDING_INTERVALS, sliceSphere, wholeTexels } from './cascade-math.ts';
+import { boxFilter, softEdge } from './soft-edge.ts';
 
 /** Room around each slice, so a picture that is a few frames old still covers what the camera sees. */
 const MARGIN = 1.12;
 /** Casters this far towards the sun still throw their shadow into the view: a 250 m tower at a low sun. */
 const REACH_TO_SUN = 1600;
 const DEPTH = 3200;
-/** The light of the shadows turns in small steps (radians); turning it every frame would make all edges shimmer. */
-const LIGHT_STEP = 0.0022;
+/** Metres the camera makes at most between two pictures; more is a cut or a teleport and no speed. */
+const LEAP = 8;
 
 /** Never part of the scene: the shadow node only needs its position, target and shadow. */
 function createProxy(size: number): DirectionalLight {
@@ -24,7 +28,23 @@ function createProxy(size: number): DirectionalLight {
   return light;
 }
 
+/** Looks for what stands in the light, and comparisons over the width of a soft edge. */
+const SOFTNESS = { low: [6, 9], medium: [6, 9], high: [9, 12], ultra: [9, 16] } as const;
+
+/** The map belongs to the cascade and not to the shader of the first material, so that light in the air can read it as well. */
+function createMap(renderer: WebGPURenderer, size: number): RenderTarget {
+  const depthTexture = new DepthTexture(size, size);
+  depthTexture.name = 'sun shadow';
+  depthTexture.compareFunction = renderer.reversedDepthBuffer ? GreaterEqualCompare : LessEqualCompare;
+  depthTexture.minFilter = depthTexture.magFilter = LinearFilter;
+  const map = new RenderTarget(size, size, { count: 0 });
+  map.depthTexture = depthTexture;
+  renderer.initRenderTarget(map);
+  return map;
+}
+
 interface Cascade extends CasterMap {
+  map: RenderTarget;
   light: DirectionalLight;
   node: Node<'float'>;
   matrix: ReturnType<typeof createMatrix>;
@@ -32,7 +52,8 @@ interface Cascade extends CasterMap {
   radius: number;
   extent: number;
   at: Vector3;
-  direction: Vector3;
+  /** A corner of the grid of texels near `at`, in the world. */
+  grid: Vector3;
   /** Where the camera looked when the map was drawn. */
   look: Vector3;
   /** When the map was drawn, seconds. */
@@ -54,36 +75,86 @@ export class SunShadow extends ShadowBaseNode {
   readonly #cascades: Cascade[];
   readonly #camera: PerspectiveCamera;
   readonly #splits: number[];
-  readonly #intervals: number[];
   readonly #casters = new Casters();
   readonly #sun = new Vector3(0, 1, 0);
   readonly #right = new Vector3();
   readonly #up = new Vector3();
   readonly #forward = new Vector3();
   readonly #centre = new Vector3();
+  readonly #offset = new Vector3();
+  readonly #eye = new Vector3();
+  /** Metres per second of the camera, smoothed. */
+  #speed = 0;
+  /** The nearest map as the soft edges see it. */
+  readonly #rows = new Matrix3();
+  readonly #eyeAxes = new Matrix3();
+  readonly #axes = uniform(new Matrix3()).setGroup(renderGroup);
+  readonly #metres = uniform(1).setGroup(renderGroup);
+  readonly #soft = uniform(0).setGroup(renderGroup);
+  #last = 0;
   #shape = '';
   #frame = -1;
   #force = true;
 
-  constructor(light: DirectionalLight, camera: PerspectiveCamera, quality: QualityPreset) {
+  constructor(light: DirectionalLight, camera: PerspectiveCamera, renderer: WebGPURenderer, quality: QualityPreset) {
     super(light);
     this.#camera = camera;
     this.#splits = cascadeSplits(quality.shadowCascades, quality.shadowDistance);
-    this.#intervals = this.#splits.map((_, i) => CASCADE_INTERVALS[Math.min(i, CASCADE_INTERVALS.length - 1)]!);
     const wide = quality.level === 'high' || quality.level === 'ultra';
+    const [looks, reads] = SOFTNESS[quality.level];
+    // WebGL2 cannot read the depth of a map that it compares with.
+    const near = (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend && quality.shadowCascades > 1
+      ? softEdge({ axes: this.#axes, metres: this.#metres, depth: DEPTH - 1, size: quality.shadowMapSize, reversed: renderer.reversedDepthBuffer, on: this.#soft }, looks, reads, wide ? SOFT : PLAIN)
+      : wide ? SOFT : PLAIN;
     this.#cascades = this.#splits.map((_, i) => {
       const proxy = createProxy(quality.shadowMapSize);
       // Nine comparisons only where the edge of a shadow is wide enough on the screen to see them.
-      proxy.shadow.filterNode = wide && i === 0 ? SOFT : PLAIN;
+      proxy.shadow.filterNode = i === 0 ? near : PLAIN;
       proxy.shadow.camera.layers.mask = layerOf(i);
+      const node = shadow(proxy, proxy.shadow), map = createMap(renderer, quality.shadowMapSize);
+      Object.assign(node, { setupRenderTarget: () => ({ shadowMap: map, depthTexture: map.depthTexture }) });
       return {
-        light: proxy, node: shadow(proxy, proxy.shadow) as unknown as Node<'float'>, matrix: createMatrix(),
+        map, light: proxy, node: node as unknown as Node<'float'>, matrix: createMatrix(),
         centre: 0, radius: 1, extent: 1, texel: 1,
-        at: new Vector3(), direction: new Vector3(), look: new Vector3(), drawn: -Infinity, due: true,
+        at: new Vector3(), grid: new Vector3(), look: new Vector3(), drawn: -Infinity, due: true,
         // Nearer than this the sharper map covers everything.
         near: i ? this.#splits[i - 1]! * 0.95 : 0,
       };
     });
+  }
+
+  /** Edges that grow softer with the distance to what throws the shadow; otherwise they all have the same width. */
+  set soft(on: boolean) {
+    this.#soft.value = on ? 1 : 0;
+  }
+
+  /** Metres from the eye up to which there are maps. */
+  get reach(): number {
+    return this.#splits.at(-1)!;
+  }
+
+  /** TSL for light in the air: `t` metres from the eye along `direction` the sun shines (1) or not (0). Straight lines stay straight in every map. */
+  ray(direction: Node<'vec3'>): (t: Node<'float'>) => Node<'float'> {
+    const maps = this.#cascades.map((c) => {
+      const fromEye = uniform(new Matrix4()).onRenderUpdate((_: unknown, self: { value: Matrix4 }) => {
+        const { x, y, z } = this.#camera.position;
+        self.value.makeTranslation(x, y, z).premultiply(c.matrix.value);
+      }) as unknown as Node<'mat4'>;
+      return { texture: c.map.depthTexture!, from: fromEye.mul(vec4(0, 0, 0, 1)).xyz.toConst(), way: fromEye.mul(vec4(direction, 0)).xyz.toConst() };
+    });
+    return (t) => {
+      const lit = float(1).toVar();
+      const look = (i: number): void => {
+        const m = maps[i];
+        if (!m) return;
+        const p = m.from.add(m.way.mul(t)).toConst(), off = p.xy.sub(0.5).abs().toConst();
+        If(off.x.max(off.y).lessThan(0.49), () => {
+          lit.assign((texture(m.texture, vec2(p.x, p.y.oneMinus())) as unknown as { compare(z: Node<'float'>): Node<'float'> }).compare(p.z as Node<'float'>));
+        }).Else(() => look(i + 1));
+      };
+      look(0);
+      return lit;
+    };
   }
 
   /** Redraws all maps in the next picture: after a jump in time or a teleport. */
@@ -97,6 +168,7 @@ export class SunShadow extends ShadowBaseNode {
     if (frameId === this.#frame) return undefined;
     this.#frame = frameId;
     if (this.#fit()) this.#casters.choose(scene, this.#camera, this.#sun, this.#cascades);
+    this.#axes.value.multiplyMatrices(this.#rows, this.#eyeAxes.setFromMatrix4(this.#camera.matrixWorld));
     return undefined;
   }
 
@@ -120,8 +192,8 @@ export class SunShadow extends ShadowBaseNode {
       });
     }
     const light = this.light as DirectionalLight;
-    this.#forward.subVectors(light.position, light.target.position).normalize();
-    if (this.#forward.distanceTo(this.#sun) > LIGHT_STEP || this.#force) this.#sun.copy(this.#forward);
+    // Every map takes the light as it is when it is drawn. In steps, however small, all shadows of the city would twitch together.
+    this.#sun.subVectors(light.position, light.target.position).normalize();
     this.#right.set(this.#sun.z, 0, -this.#sun.x);
     if (this.#right.lengthSq() < 1e-6) this.#right.set(1, 0, 0);
     this.#right.normalize();
@@ -129,32 +201,45 @@ export class SunShadow extends ShadowBaseNode {
     camera.getWorldDirection(this.#forward);
 
     let any = false;
-    const now = performance.now() / 1000, turn = longestDue(this.#cascades.map((c) => now - c.drawn), this.#intervals);
+    const now = performance.now() / 1000, intervals = this.#pace(now) ? RIDING_INTERVALS : CASCADE_INTERVALS, turn = longestDue(this.#cascades.map((c) => now - c.drawn), intervals);
     for (const [i, c] of this.#cascades.entries()) {
       this.#centre.copy(camera.position).addScaledVector(this.#forward, c.centre);
       const moved = this.#centre.distanceTo(c.at) > c.radius * (MARGIN - 1) * 0.8;
-      const turned = c.direction.distanceTo(this.#sun) > 1e-6;
       const looked = c.look.dot(this.#forward) < Math.cos(TURN);
-      c.due = this.#force || moved || looked || turned || i === turn || c.drawn === -Infinity;
+      c.due = this.#force || moved || looked || i === turn || intervals[i] === 0 || c.drawn === -Infinity;
       if (!c.due) continue;
       any = true;
+      // Whole texels only: the grid of the map stands still in the world. It is counted from its last place, not from the middle of the
+      // world: seen from there the smallest turn of the sun would shift it by metres and draw every edge anew.
+      if (c.drawn === -Infinity) c.grid.copy(this.#centre);
+      const way = this.#offset.subVectors(this.#centre, c.grid), x = way.dot(this.#right), y = way.dot(this.#up), z = way.dot(this.#sun);
+      c.grid.addScaledVector(this.#right, wholeTexels(x, c.texel)).addScaledVector(this.#up, wholeTexels(y, c.texel)).addScaledVector(this.#sun, z);
       c.look.copy(this.#forward);
       c.drawn = now;
       c.at.copy(this.#centre);
-      c.direction.copy(this.#sun);
-      // Whole texels only: the grid of the map stands still in the world.
-      const x = Math.round(this.#centre.dot(this.#right) / c.texel) * c.texel, y = Math.round(this.#centre.dot(this.#up) / c.texel) * c.texel;
-      const z = this.#centre.dot(this.#sun) + REACH_TO_SUN;
-      c.light.position.set(0, 0, 0).addScaledVector(this.#right, x).addScaledVector(this.#up, y).addScaledVector(this.#sun, z);
+      c.light.position.copy(c.grid).addScaledVector(this.#sun, REACH_TO_SUN);
       c.light.target.position.copy(c.light.position).sub(this.#sun);
       c.light.updateMatrixWorld(true);
       c.light.target.updateMatrixWorld(true);
       c.light.shadow.needsUpdate = true;
       c.light.shadow.updateMatrices(c.light);
       c.matrix.value.copy(c.light.shadow.matrix);
+      if (i > 0) continue;
+      const r = this.#right, u = this.#up, s = this.#sun;
+      this.#rows.set(r.x, r.y, r.z, u.x, u.y, u.z, s.x, s.y, s.z);
+      this.#metres.value = 2 * c.extent;
     }
     this.#force = false;
     return any;
+  }
+
+  /** Does the camera ride? */
+  #pace(now: number): boolean {
+    const { position } = this.#camera, way = this.#eye.distanceTo(position), dt = now - this.#last;
+    if (dt > 0 && way < LEAP) this.#speed += (way / dt - this.#speed) * Math.min(1, dt * 6);
+    this.#eye.copy(position);
+    this.#last = now;
+    return this.#speed > RIDING;
   }
 
   override build(builder: NodeBuilder, output?: string | Node | null): string | Node | null {
@@ -183,27 +268,13 @@ export class SunShadow extends ShadowBaseNode {
   }
 
   override dispose(): void {
-    for (const c of this.#cascades) (c.node as unknown as { dispose(): void }).dispose();
+    for (const c of this.#cascades) {
+      (c.node as unknown as { dispose(): void }).dispose();
+      c.map.dispose();
+    }
     super.dispose();
   }
 }
 
-type FilterInput = { depthTexture: Parameters<typeof texture>[0]; shadowCoord: Node<'vec3'>; shadow: LightShadow };
-
-/** Even square of compared samples; the hardware blends inside each one, so edges are smooth without noise. */
-function boxFilter(side: number, spread: number) {
-  return Fn(({ depthTexture, shadowCoord, shadow: s }: FilterInput) => {
-    const size = (reference('mapSize', 'vec2', s) as unknown as Node<'vec2'> & { setGroup(g: unknown): Node<'vec2'> }).setGroup(renderGroup);
-    const texel = vec2(spread).div(size);
-    let sum: Node<'float'> = float(0), total = 0;
-    for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) {
-      const dx = x - (side - 1) / 2, dy = y - (side - 1) / 2, w = Math.exp(-(dx * dx + dy * dy) / side);
-      total += w;
-      const read = texture(depthTexture, shadowCoord.xy.add(texel.mul(vec2(dx, dy)))) as unknown as { compare(z: Node<'float'>): Node<'float'> };
-      sum = sum.add(read.compare(shadowCoord.z).mul(w));
-    }
-    return sum.div(total);
-  }) as unknown as () => Node<'float'>;
-}
 const SOFT = boxFilter(3, 1.15);
 const PLAIN = boxFilter(2, 1.1);

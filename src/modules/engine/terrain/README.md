@@ -17,6 +17,7 @@ flowchart TB
   F --> FM[far-material.ts] --> FG
   FP[far-patches.ts<br/>quadtree] --> FG
   GS[ground-shading.ts<br/>variation, rain, snow, sea bed] --> TM & FM
+  WV[waves.ts<br/>where the noise is read] --> GS & ME[meadow.ts<br/>service for the vegetation]
   GL[ground-look.ts<br/>colour, material, edges per class] --> T & F & GS
   G[grid-geometry.ts<br/>flat grid + skirt] --> TG & FG
 ```
@@ -25,6 +26,7 @@ flowchart TB
 | --- | --- |
 | `ground-look.ts` | How every ground class looks: change colours, softness of edges and patchiness **here** |
 | `ground-shading.ts` | TSL shared by all three materials, so near, mid and far ground match where they meet |
+| `waves.ts`, `meadow.ts` | Straw, soil and brightness: numbers for shader and processor, and the service `terrain` that tells them to what grows there |
 | `tile-materials.ts`, `far-material.ts` | The three materials |
 | `tile-pool.ts`, `slots.ts`, `textures.ts` | GPU memory; a tile that is mid and near at the same time is stored once |
 | `tile-ground.ts` | Lists the visible tiles every frame: near 4 m squares, mid 8 m, beyond 1.1 km 16 m |
@@ -35,6 +37,8 @@ flowchart TB
 
 - **Same surface everywhere.** The near grid has exactly the triangles of `gridIndices`, so wheels, feet, `groundHeight` and the picture agree.
 - **No gaps.** A tile and its piece of the far city are exchanged in the frame of `world:tile`. Skirts hide the cracks between grids with different squares.
+- **No visible change.** Between half and 85 % of the near radius the near ground turns into the plain look of the middle ring, and between half and 90 % of the middle radius that one takes the averaged picture of the far city. When a tile changes its ring both sides look the same already. The near material is close to the limit of 16 textures per shader (shadow maps and mirrors count): it reads the normals at its corners and the looks from uniforms. Put no texture into it.
+- **Strips between two carriageways** that the map calls grass are painted as asphalt (`slivers` of `kit/world`).
 - **Edges.** The shader reads the four nearest cells of the 1 m raster. Between two kinds of growth a noise shifts the reading position and the higher texture wins; along pavement the edge follows the raster.
 - **Far coast.** Within 64 m of the sea the height of a far node is its distance to the coast in the 8 m raster, so squares of any size cut the water where the shore really is. Water narrower than that is lost in the far city.
 - **Distance.** Surface textures fade into the 2 m colour picture as soon as a pixel covers more than half a metre.

@@ -3,6 +3,7 @@ import { Fn, vec4 } from 'three/tsl';
 import type { EnvironmentService, GameContext, RenderService, WeatherId } from '@contracts';
 import { globals } from '@kit/render/globals.ts';
 import { Effects } from './effects/effects.ts';
+import { LightShafts } from './effects/light-shafts.ts';
 import { Harmonics } from './light/harmonics.ts';
 import { Reflections } from './light/reflections.ts';
 import { SunLight } from './light/sun-light.ts';
@@ -43,6 +44,7 @@ export class EnvironmentSystem implements EnvironmentService {
   readonly #reflections: Reflections;
   readonly #sun: SunLight;
   readonly #effects: Effects;
+  readonly #shafts: LightShafts;
   readonly #off: Array<() => void> = [];
   readonly #drift = new Vector2();
   readonly #slope = new Vector2();
@@ -73,10 +75,13 @@ export class EnvironmentSystem implements EnvironmentService {
     this.#dome = new Dome(this.#air, this.#clouds, renderer.reversedDepthBuffer);
     this.#stars = new Stars(this.#air, this.#clouds, this.#dome, renderer.reversedDepthBuffer, ctx.rng('stars'));
     this.#reflections = new Reflections(this.#dome, this.#clouds, this.#air);
-    this.#sun = new SunLight(scene, camera, (p) => this.#clouds.shadow(p) as Node<'float'>);
+    this.#sun = new SunLight(scene, camera, renderer, (p) => this.#clouds.shadow(p) as Node<'float'>);
     this.#sun.configure(quality, ctx.settings.get('shadows'));
 
     this.#effects = new Effects(ctx, scene, this.#air, quality.level);
+
+    this.#shafts = new LightShafts(render, this.#air, this.#sun, (p) => this.#clouds.shadow(p) as Node<'float'>);
+    this.#shafts.configure(quality);
 
     scene.background = null;
     scene.fog = null;
@@ -85,7 +90,10 @@ export class EnvironmentSystem implements EnvironmentService {
     scene.add(this.#dome.mesh, this.#stars.mesh);
 
     this.#off.push(
-      ctx.events.on('render:quality', ({ quality: q }) => this.#sun.configure(q, ctx.settings.get('shadows'))),
+      ctx.events.on('render:quality', ({ quality: q }) => {
+        this.#sun.configure(q, ctx.settings.get('shadows'));
+        this.#shafts.configure(q);
+      }),
       ctx.events.on('settings:changed', ({ key }) => {
         if (key === 'shadows') this.#sun.configure(render.quality, ctx.settings.get('shadows'));
       }),
@@ -243,13 +251,14 @@ export class EnvironmentSystem implements EnvironmentService {
   paint(dt: number): void {
     this.#effects.update(dt, this.#weather.look, this.wind, this.#render.camera);
     const { renderer, camera } = this.#render, { look } = this.#weather, key = this.#light.keyDirection;
+    this.#shafts.update(look, key, this.#light.colors.key, this.#light.night);
     this.#slope.set(key.x / key.y, key.z / key.y);
     this.#centre.set(camera.position.x, camera.position.z);
     this.#clouds.configure(look, look.haze, this.#drift, this.#seconds * 0.0011, camera.position.y);
     // A blanket already dims the sun as a whole; low light has no sharp cloud shadows.
     const strength = (1 - look.blanket) * 0.85 * Math.min(1, key.y * 4);
     this.#clouds.render(renderer, dt, this.#drift, this.#slope, strength, this.#centre, this.#paintAll);
-    this.#reflections.render(renderer, dt, this.#paintAll);
+    this.#reflections.render(renderer, dt, this.#paintAll, camera.position, this.#ctx.services.tryGet('world'));
     this.#paintAll = false;
   }
 
@@ -305,6 +314,8 @@ export class EnvironmentSystem implements EnvironmentService {
       debug.slider(group, 'time of day', { min: 0, max: 24, get: () => this.#hours, set: (v) => this.setTime(v) }),
       debug.slider(group, 'game minutes per second', { min: 0, max: 20, get: () => this.timeScale, set: (v) => (this.timeScale = v) }),
       debug.toggle(group, 'automatic weather', { get: () => this.autoWeather, set: (v) => (this.autoWeather = v) }),
+      debug.toggle(group, 'light shafts', { get: () => this.#shafts.on, set: (v) => (this.#shafts.on = v) }),
+      debug.toggle(group, 'soft shadows', { get: () => this.#sun.soft, set: (v) => (this.#sun.soft = v) }),
       debug.action(group, 'lightning', () => this.#effects.strike(this.#weather.look, this.#render.camera)),
       ...(['clear', 'few-clouds', 'overcast', 'rain', 'storm', 'fog', 'snow', 'lodos'] as const).map((id) => debug.action(group, `weather: ${id}`, () => this.setWeather(id, 6))),
     );
@@ -316,6 +327,7 @@ export class EnvironmentSystem implements EnvironmentService {
     (scene as typeof scene & { fogNode: Node | null; environmentNode: Node | null }).fogNode = null;
     (scene as typeof scene & { environmentNode: Node | null }).environmentNode = null;
     this.#effects.dispose();
+    this.#shafts.dispose();
     this.#sun.dispose();
     this.#stars.dispose();
     this.#dome.dispose();

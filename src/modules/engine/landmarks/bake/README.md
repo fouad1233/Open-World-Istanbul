@@ -1,5 +1,7 @@
 # landmarks/bake — model data made ready for the main thread
 
+`threads.ts` takes the slender things out of a silhouette: middle lines for `scene/threads.ts`, and for every vertex the way to its middle line.
+
 Pure functions on `ModelData`; they run in the worker and in tests.
 
 ```mermaid

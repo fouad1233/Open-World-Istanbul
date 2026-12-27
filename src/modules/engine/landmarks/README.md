@@ -17,6 +17,8 @@ flowchart TB
   T -->|"jobs/floor: collision + terrain"| W3[worker: floor/<br/>where can people stand?]
   W3 --> F2[(service floors)] --> Q[world.surfaceHeight,<br/>world.isInsideBuilding, npcs]
   S -->|which shapes| K
+  S -->|"everything slender, at every level"| TH[scene/threads.ts<br/>one draw call of lines]
+  W1 -->|middle lines| TH
   X[clear-far.ts] -->|height 0| B[(world.far.buildings)]
   L[world layer 'landmarks'] -->|near tile waits| S
 ```
@@ -36,6 +38,15 @@ Distances count from the edge of the landmark (`radius`), altitude included, and
 model never show together. The skyline costs one draw call per render class (nearly always one) and at most 110 000 triangles: if more
 landmarks are in sight, the ones that look smallest are left out.
 
+## Thin things
+
+Cables, hangers, rails, masts, tower legs, minarets: whatever gets thinner than about two pixels would break into dots.
+
+1. `bake/threads.ts` finds them in LOD 2: bars drawn with `thread` of the bridge kit are marked (`u` ≤ −1000 holds the radius), other bodies count when they are four times as long as wide.
+2. `scene/threads.ts` draws their middle lines for all landmarks in one draw call: never narrower than 1.2 pixels, paler instead, with a soft edge. Hangers that stand closer than a pixel add up to a veil.
+3. The bar itself shrinks to nothing in the vertex shader where the line stands in (`scene/thin.ts`), at LOD 0 and 1 as well: a bridge is LOD 0 as a whole although its far end is a kilometre away.
+4. At night light strips are lines of their own with a wider glow. While `live` of LOD 0 runs its programs they are left out.
+
 ## Good to know
 
 | Question | Answer |
@@ -43,7 +54,7 @@ landmarks are in sight, the ones that look smallest are left out.
 | Base height | `y` of the entry, else the lowest ground (never below the sea) along the edges where the model touches y = 0. Coarse ground at first; when the exact tile arrives everything moves onto it |
 | Collision | exists while the tile of the landmark is near (like that of ordinary buildings) or the viewer is within 130 m; big meshes are added in pieces |
 | Ground for people, animals, things | [`floor/`](floor/README.md): exists as long as the collision, made again when the model or the terrain below changes |
-| Loading screen, teleport | a near tile is ready when its landmarks stand and can be walked on |
+| Loading screen, teleport | a near tile is ready when its landmarks stand and can be walked on; `arrive` builds what is within 150 m of the target in full detail while the viewer is still elsewhere |
 | Clear zones | loaded tiles: `world`. Boxes of the far city: here, before other modules read them (`order` 5); a removed box has **height 0** |
 | `world:landmark` | sent by the `world` module (`neighbourhood-watch.ts`), not here |
 | Night | the material of the walls gets the light of floodlights (`scene/floodlight.ts`), on models and silhouettes alike. `floodlight` in the entry: colour or `false` |

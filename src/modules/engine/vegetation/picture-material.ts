@@ -17,7 +17,7 @@ export function pictureMaterial(scene: PlantScene, atlas: PictureAtlas, blocks: 
   const m = new LeafMaterial(float(0.7));
 
   const place = Fn(() => {
-    const block = attribute<'float'>('block', 'float').toInt(), v = int(vertexIndex), k = v.mod(int(4)).toVar();
+    const number = attribute<'float'>('block', 'float'), coming = number.lessThan(0), block = coming.select(number.add(1).negate(), number).toInt(), v = int(vertexIndex), k = v.mod(int(4)).toVar();
     const plant = (textureLoad(blocks, ivec2(v.div(int(4)), block.mod(int(BLOCK)))).depth(block.div(int(BLOCK))) as unknown as V4).toVar();
     const code = readCode(plant.w.max(0) as F), shape = scene.shape(code.shape).toVar(), seed = code.yaw.add(code.scale.mul(9.7)).toVar();
     const foot = plant.xyz.sub(scene.anchor).toVar(), height = shape.x.mul(code.scale).toVar();
@@ -41,7 +41,7 @@ export function pictureMaterial(scene: PlantScene, atlas: PictureAtlas, blocks: 
     const around = fract(atan(local.x, local.z).div(Math.PI * 2).add(1)).mul(AROUND), [e0, e1, e2] = ELEVATIONS;
     const row = select(elevation.lessThan(e1), elevation.sub(e0).div(e1 - e0), elevation.sub(e1).div(e2 - e1).add(1)).clamp(0, 2);
     corner.assign(vec2(cx, cy) as V2);
-    view.assign(vec4(around, row, code.shape, level) as V4);
+    view.assign(vec4(around, row, code.shape, level.mul(coming.select(scene.coming, 1))) as V4);
     spin.assign(vec4(c, s, radius, height) as V4);
     tint.assign(ownColor(seed, code.rank));
     (normalLocal as unknown as Out<V3>).assign(vec3(flat.x.mul(0.5), 0.8, flat.z.mul(0.5)).normalize() as unknown as V3);

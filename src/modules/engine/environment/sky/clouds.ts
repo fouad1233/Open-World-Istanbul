@@ -154,7 +154,10 @@ export class Clouds {
     this.#fade.value = this.#next / (TILES * TILES);
     this.#shiftA.value.copy(drift).sub(this.#driftAt[this.#older]!);
     this.#shiftB.value.copy(drift).sub(this.#driftAt[1]!);
-    this.#shadowShift.value.copy(drift).sub(this.#shadowDriftAt);
+    // The map was painted for the sun of that moment. Until the next one its shadows move on with the sun, otherwise they would leap by
+    // fifty metres every time.
+    const height = this.#base.value + this.#depth.value / 2;
+    this.#shadowShift.value.copy(this.#paintSlope.value).sub(sunFlatSlope).multiplyScalar(height).add(drift).sub(this.#shadowDriftAt);
     this.#shadowStrength.value = strength;
     this.#slope.value.copy(sunFlatSlope);
   }

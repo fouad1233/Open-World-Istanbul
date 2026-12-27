@@ -1,5 +1,6 @@
 import type { JobService, Logger, TileKey, TileLayer, TileLevel, Unsubscribe } from '@contracts';
 import { tileKey } from '@core';
+import { Fades } from '@kit/render/fade.ts';
 import { reach, ringOf, tileDistance, type Focus, type Rings } from './rings.ts';
 import type { LoadedTile, LoadTile } from './tile-loader.ts';
 import { TileStage, type StageDeps } from './tile-stage.ts';
@@ -15,6 +16,8 @@ const LOST_SECONDS = 45;
 const PIN_SECONDS = 10;
 /** So many stages out of sight may wait for a quiet frame; the next ones are freed before anything is built. */
 const RETIRED = 8;
+/** What lies behind the camera waits as if it were so much farther away, metres. */
+const BEHIND = { near: 120, mid: 700 };
 
 interface Tile {
   readonly key: TileKey;
@@ -31,11 +34,13 @@ interface Tile {
   loading: AbortController | null;
   shown: TileStage | null;
   next: TileStage | null;
+  /** What is shown has all its parts. */
+  whole: boolean;
   failures: number;
   retryAt: number;
 }
 
-interface Pin { x: number; z: number; radius: number; until: number; ready(): void }
+interface Pin { x: number; z: number; radius: number; until: number; /** Milliseconds to wait for lamps and shop windows once the tiles stand, and when that ends. */ patience: number; latest: number; ready(): void }
 
 export interface StreamerDeps extends StageDeps {
   jobs: JobService;
@@ -44,6 +49,8 @@ export interface StreamerDeps extends StageDeps {
   exists(tx: number, tz: number): boolean;
   onData(tile: LoadedTile | null, tx: number, tz: number): void;
   onLevel(key: TileKey, level: TileLevel): void;
+  /** Direction of the camera; what nobody sees comes later. */
+  look?(): { readonly x: number; readonly z: number } | null;
 }
 
 /** Keeps the tiles around the focus loaded and built: decides, downloads, builds, swaps, unloads. */
@@ -51,6 +58,7 @@ export class TileStreamer {
   rings: Rings;
   /** False while modules still register their layers: tiles are only downloaded and decoded. */
   building = true;
+  readonly fades = new Fades();
   readonly #deps: StreamerDeps;
   readonly #focus: Focus;
   readonly #layers: TileLayer[] = [];
@@ -67,7 +75,7 @@ export class TileStreamer {
   #closed = false;
 
   constructor(deps: StreamerDeps, focus: Focus, rings: Rings) {
-    this.#deps = deps;
+    this.#deps = { ...deps, late: (group) => this.fades.run(group, null) };
     this.#focus = focus;
     this.rings = rings;
   }
@@ -118,9 +126,10 @@ export class TileStreamer {
     return all ? ready / all : 1;
   }
 
-  prepare(x: number, z: number, radius: number): Promise<void> {
+  /** Resolves when the near tiles stand and, `patience` milliseconds later at the latest, everything that belongs to them. */
+  prepare(x: number, z: number, radius: number, patience = 2500): Promise<void> {
     return new Promise((ready) => {
-      this.#pins.push({ x, z, radius, until: Infinity, ready });
+      this.#pins.push({ x, z, radius, until: Infinity, patience, latest: Infinity, ready });
       this.plan();
     });
   }
@@ -160,13 +169,16 @@ export class TileStreamer {
       });
     }
     this.#order = [];
+    const look = this.#deps.look?.() ?? null;
     for (const t of this.#tiles.values()) {
       if (t.plan !== plan) {
         this.#drop(t);
         continue;
       }
       // Near tiles first, then by distance; stays above 0, the default priority of other jobs.
-      t.priority = t.want === 'near' ? 100 - t.distance / 100 : 60 - t.distance / 100;
+      const half = TILE_SIZE / 2, behind = look && (t.tx * TILE_SIZE + half - x) * look.x + (t.tz * TILE_SIZE + half - z) * look.z < -half;
+      if (t.want === 'near') t.priority = 100 - (t.distance + (behind ? BEHIND.near : 0)) / 100;
+      else t.priority = 60 - (t.distance + (behind ? BEHIND.mid : 0)) / 100;
       this.#order.push(t);
     }
     this.#order.sort((a, b) => b.priority - a.priority);
@@ -174,7 +186,7 @@ export class TileStreamer {
   }
 
   #create(key: TileKey, tx: number, tz: number): Tile {
-    const t: Tile = { key, tx, tz, want: 'far', plan: 0, level: 'far', distance: 0, priority: 0, loaded: null, loading: null, shown: null, next: null, failures: 0, retryAt: 0 };
+    const t: Tile = { key, tx, tz, want: 'far', plan: 0, level: 'far', distance: 0, priority: 0, loaded: null, loading: null, shown: null, next: null, whole: false, failures: 0, retryAt: 0 };
     this.#tiles.set(key, t);
     return t;
   }
@@ -190,7 +202,7 @@ export class TileStreamer {
         if (t.loading) continue;
         if (t.retryAt > now) wake = Math.min(wake, t.retryAt);
         else if (this.#loads < LOADS) void this.#load(t);
-      } else if (this.building && !t.next && t.level !== t.want && this.#stages < STAGES) void this.#stage(t, t.loaded);
+      } else if (this.building && !t.next && (t.shown?.level ?? 'far') !== t.want && this.#stages < STAGES) void this.#stage(t, t.loaded);
     }
     clearTimeout(this.#timer);
     if (wake < Infinity) this.#timer = setTimeout(() => this.#pump(), wake - now + 5);
@@ -199,6 +211,16 @@ export class TileStreamer {
 
   #checkPins(now: number): void {
     for (const pin of this.#pins) if (pin.until === Infinity && this.readiness(pin.x, pin.z, pin.radius) >= 1) {
+      let whole = true;
+      this.#around(pin.x, pin.z, pin.radius, (tx, tz) => (whole &&= this.#tiles.get(tileKey(tx, tz))?.whole ?? true));
+      if (!whole && now < pin.latest) {
+        if (pin.latest < Infinity) continue;
+        pin.latest = now + pin.patience;
+        if (pin.patience > 0) {
+          setTimeout(() => this.#pump(), pin.patience + 5);
+          continue;
+        }
+      }
       pin.until = now + PIN_SECONDS * 1000;
       pin.ready();
     }
@@ -232,14 +254,21 @@ export class TileStreamer {
     if (await stage.ready) {
       const old = t.shown;
       t.shown = stage;
+      t.whole = false;
       t.next = null;
       stage.show();
-      if (old) this.#retire(old);
-      this.#setLevel(t, stage.level);
+      // The far city stands until the first version of a tile is complete; between two versions of a tile everybody else changes with the first pixel.
+      const over = !old && stage.level === 'mid';
+      if (!over) this.#setLevel(t, stage.level);
+      this.fades.run(stage.root, old?.root ?? null, () => {
+        if (old) this.#retire(old);
+        if (over && t.shown === stage) this.#setLevel(t, stage.level);
+      });
     }
     // The slot stays taken until the optional layers are done too: nearer tiles go first.
     void stage.complete.finally(() => {
       this.#stages--;
+      if (t.shown === stage) t.whole = true;
       this.#pump();
     });
     this.#checkPins(performance.now());
@@ -270,7 +299,8 @@ export class TileStreamer {
   #drop(t: Tile): void {
     t.loading?.abort();
     this.#abandon(t);
-    if (t.shown) this.#retire(t.shown);
+    const { shown } = t;
+    if (shown) this.fades.run(null, shown.root, () => this.#retire(shown));
     t.shown = null;
     if (t.loaded) this.#deps.onData(null, t.tx, t.tz);
     t.loaded = null;
@@ -281,6 +311,7 @@ export class TileStreamer {
   dispose(): void {
     this.#closed = true;
     clearTimeout(this.#timer);
+    this.fades.finish();
     for (const t of this.#tiles.values()) {
       t.loading?.abort();
       t.next?.dispose();

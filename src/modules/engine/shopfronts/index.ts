@@ -36,7 +36,7 @@ function inputOf({ data, source }: TileView): ShopfrontInput {
 }
 
 async function build(view: TileView): Promise<void> {
-  const input = inputOf(view), { signal } = view, { fronts: rows, low, high } = await jobs.run('shopfronts/tile', input, { priority: 25, signal });
+  const input = inputOf(view), { signal, priority = 25 } = view, { fronts: rows, low, high } = await jobs.run('shopfronts/tile', input, { priority, signal });
   if (!rows.length || signal.aborted) return;
   await jobs.main(() => {
     const [mesh, light] = frontMeshes(rows, low, high, fronts, spill), n = rows.length / 24;
@@ -52,7 +52,7 @@ async function build(view: TileView): Promise<void> {
       carpets.delete(light);
       mesh.geometry.dispose();
     });
-  }, { priority: 25, signal });
+  }, { priority, signal });
   ring.add(view, input);
 }
 

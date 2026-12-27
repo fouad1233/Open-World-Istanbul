@@ -5,16 +5,20 @@ import { turnAt, type Turn } from '../net/turn.ts';
 import { follow, nose, rear, type Agent, type Body, type Obstacle, type Temper } from './agent.ts';
 import { chooseLane, planAhead } from './choice.ts';
 import { mayGo, progress, type Crowd } from './crossing.ts';
-import { passing } from './passing.ts';
+import { givesWay, passing, TIRED } from './passing.ts';
 
 export interface NewAgent { arc: number; lane: number; s: number; v: number; body: Body; temper: Temper; top: number; /** Exact place of a car that was somewhere already. */ u?: number; yaw?: number }
 
 /** Something to brake for: metres to it, its speed, what it is, and who. */
-type Heed = (gap: number, speed: number, reason: Agent['reason'], other?: Agent) => void;
+type Heed = (gap: number, speed: number, reason: Agent['reason'], other?: { readonly calm: boolean }) => void;
 
 const NOBODY: ReadonlySet<Agent> = new Set();
 const EMPTY: readonly Agent[] = [];
 const at = point();
+/** Seconds of standing after which nobody waits any longer for a car that only looks as if it were in the way. */
+const PATIENT = 7;
+/** Seconds at a junction after which the others keep it free for somebody. */
+const STARVES = 12, ELSEWHERE = 16;
 
 /** All drivers on the lanes. Pure logic: knows the road net and the lights, nothing of models, physics or players. */
 export class TrafficSim implements Crowd {
@@ -29,6 +33,7 @@ export class TrafficSim implements Crowd {
   readonly #rng: Rng;
   readonly #on = new Map<number, Agent[]>();
   readonly #inside = new Map<number, Set<Agent>>();
+  readonly #starved = new Map<number, Agent>();
   #serial = 1;
 
   constructor(net: Net, rng: Rng) {
@@ -44,6 +49,14 @@ export class TrafficSim implements Crowd {
     return this.#inside.get(node) ?? NOBODY;
   }
 
+  starved(node: number): Agent | null {
+    const a = this.#starved.get(node);
+    if (!a) return null;
+    if (this.agents.has(a) && !a.turn && a.arc.to === node && a.waited > STARVES && !a.behind && !a.claims.length) return a;
+    this.#starved.delete(node);
+    return null;
+  }
+
   /** The curve an agent takes at the end of its road. */
   turnOf(a: Agent): Turn | null {
     if (a.plan.length === 0) return null;
@@ -54,7 +67,7 @@ export class TrafficSim implements Crowd {
   add({ arc: id, lane, s, v, body, temper, top, u: exact, yaw }: NewAgent): Agent {
     const arc = this.net.arc(id), u = exact ?? this.net.laneAt(arc, lane);
     const a: Agent = {
-      id: this.#serial++, body, temper, arc, lane, s, u, v, a: 0, owed: 0, turn: null, p: 0, drift: 0, plan: [], routed: false, goal: null, arrived: false, claims: [], dodge: null, halt: null, reason: 'free',
+      id: this.#serial++, body, temper, arc, lane, s, u, v, a: 0, owed: 0, turn: null, p: 0, drift: 0, plan: [], routed: false, goal: null, arrived: false, claims: [], dodge: null, asks: null, behind: null, halt: null, reason: 'free',
       still: 0, stuck: 0, calm: false, waited: 0, aside: 0, panic: 0, think: 0, light: 'none', ran: -1, honkAt: 0, honkUntil: 0, obstacle: null, fx: 0, fz: 0, rx: 0, rz: 0, y: 0, yaw: 0, top,
     };
     this.agents.add(a);
@@ -130,9 +143,14 @@ export class TrafficSim implements Crowd {
     if (seen) {
       seen.gap -= (a.v - seen.speed) * dt;
       if (a.panic > 0 && seen.polite) a.obstacle = null;
-      else if (Math.abs(seen.u - a.u) < seen.half + a.body.width / 2 + (seen.alive ? 0.35 : 0.12)) heed(seen.gap, Math.max(0, seen.speed), 'obstacle');
+      else if (Math.abs(seen.u - a.u) < seen.half + a.body.width / 2 + (seen.alive && a.still < TIRED ? 0.35 : 0.12)) heed(seen.gap + (a.dodge && !seen.alive ? a.temper.space - 0.5 : 0), Math.max(0, seen.speed), 'obstacle');
     }
     this.#ahead(a, wish, heed);
+    if (!a.turn) {
+      const guest = givesWay(this, this.net, a);
+      if (guest) heed(guest.gap, 0, 'way', guest.to);
+    }
+    if (a.stuck < PATIENT && (a.turn || a.s < arc.cutIn + 8 || arc.length - arc.cutOut - a.s < 9 + a.v)) this.#brush(a, heed);
     a.a = clamp(acc, -8.5, temper.pull);
     a.reason = why;
     const standing = a.v < 0.25;
@@ -140,6 +158,9 @@ export class TrafficSim implements Crowd {
     a.calm = calm;
     a.stuck = standing && !calm && !a.halt && !a.arrived ? a.stuck + dt : Math.max(0, a.stuck - dt * 4);
     a.waited = standing && why === 'way' ? a.waited + dt : a.v > 2 ? 0 : a.waited;
+    // It cannot go on: the junction is free for others.
+    if (a.still > 4 && acc < 0.05 && a.claims.length && !a.turn) this.#unclaim(a, 0);
+    if (a.waited > STARVES && !a.behind && !a.turn && a.arc.length - a.arc.cutOut - a.s < 4 && !this.starved(a.arc.to)) this.#starved.set(a.arc.to, a);
     a.aside = Math.max(0, a.aside - dt);
     a.panic = Math.max(0, a.panic - dt);
   }
@@ -173,7 +194,7 @@ export class TrafficSim implements Crowd {
         return;
       }
       if (line > reach) return;
-      if (this.#light(a, arc, before, line, index, heed)) return;
+      if (this.#light(a, arc, before, line, index, heed)) return this.#tail(a, arc, arc.to, line, u, heed);
       const to = net.arc(next), turn = a.claims[index]?.turn ?? net.turn(arc, lane, to, net.laneInto(arc, lane, to));
       // Slow enough for the curve when it begins.
       if (a.v > turn.pace) {
@@ -182,8 +203,12 @@ export class TrafficSim implements Crowd {
       }
       if (index >= a.claims.length) {
         const brake = (a.v * a.v) / (2 * a.temper.brake) + 4 + a.v * 0.4;
-        if (index > a.claims.length || line > brake) return heed(Math.max(0.05, line + a.temper.space), 0, 'way');
-        if (!net.isJoint(turn.node) && !mayGo(net, this, a, turn, line)) return heed(Math.max(0.05, line + a.temper.space - 0.6), 0, 'way');
+        // Far enough to stop in comfort: no reason to be slow yet.
+        if (line > brake) return;
+        if (!net.isJoint(turn.node) && !mayGo(net, this, a, turn, line)) {
+          this.#tail(a, arc, turn.node, line, u, heed);
+          return heed(Math.max(0.05, line + a.temper.space - 0.6), 0, 'way', a.behind ?? undefined);
+        }
         this.#claim(a, turn);
       }
       this.#within(a, turn, line, heed);
@@ -204,13 +229,32 @@ export class TrafficSim implements Crowd {
     return false;
   }
 
+  /** Somebody of my road has begun to turn and its tail still stands in front of the line. */
+  #tail(a: Agent, arc: Arc, node: number, line: number, u: number, heed: Heed): void {
+    for (const o of this.inside(node)) {
+      if (o === a || o.arc !== arc || !o.turn || o.p > rear(o)) continue;
+      if (Math.abs(this.net.laneAt(arc, o.turn.fromLane) + o.drift - u) < (o.body.width + a.body.width) / 2 + 0.2) heed(Math.max(0.05, line + o.p - rear(o)), o.v, 'leader', o);
+    }
+  }
+
+  /** Bodies in the way that no lane and no junction knows of: junctions of several nodes a few metres apart. Of two that see each other the older one goes. */
+  #brush(a: Agent, heed: Heed): void {
+    for (const o of this.agents) {
+      if (o === a || Math.abs(o.fx - a.fx) + Math.abs(o.fz - a.fz) > 30 || Math.abs(o.y - a.y) > 3 || (o.arc === a.arc && !o.turn && !a.turn)) continue;
+      const gap = inWay(a, o);
+      if (gap !== null && !(a.id < o.id && inWay(o, a) !== null)) heed(Math.max(0.05, gap), Math.max(0, o.v * Math.cos(o.yaw - a.yaw)), 'way', o);
+    }
+  }
+
   /** Others inside the junction. `start` = metres from my bumper to the start of the curve. */
   #within(a: Agent, turn: Turn, start: number, heed: Heed): void {
     for (const o of this.inside(turn.node)) {
       if (o === a) continue;
       const claim = o.claims.find((c) => c.turn.node === turn.node);
       if (!claim) continue;
-      const theirs = claim.turn, at = progress(o, theirs);
+      // Two who wait for each other: there is room, so one goes.
+      if (a.stuck > PATIENT && o.v < 0.3 && inWay(a, o) === null) continue;
+      const theirs = claim.turn, at = progress(this.net, o, theirs);
       if (theirs.from === turn.from && theirs.fromLane === turn.fromLane) {
         // Out of the same lane: it is ahead until it has turned off.
         if (!o.turn || at <= -start - nose(a)) continue;
@@ -285,9 +329,18 @@ export class TrafficSim implements Crowd {
         a.dodge = null;
       } else if (!a.routed && a.reason !== 'free' && a.arc.length - a.s < 45 && a.plan.length) this.#rethink(a);
     }
+    // No room there for a long time, perhaps because everybody waits for everybody round a block: another street will do.
+    if (!a.routed && !a.calm && a.waited > ELSEWHERE && !a.claims.length && this.#rng.chance(0.1)) this.#elsewhere(a);
     a.dodge = passing(this.net, this, a, list);
     if (a.reason === 'leader' && a.still > 5 && a.light !== 'red' && this.#rng.chance(0.01 + a.temper.rude * 0.02)) this.honk(a, 0.3 + this.#rng.next());
     if (a.reason === 'obstacle' && a.still > 1.2 && this.#rng.chance(0.05 + a.temper.rude * 0.12)) this.honk(a, 0.3 + this.#rng.next() * 1.2);
+  }
+
+  #elsewhere(a: Agent): void {
+    const others = this.net.next(a.arc).filter((id) => id !== a.plan[0] && this.net.arc(id).rank > 1);
+    if (!others.length) return;
+    a.plan = [this.#rng.pick(others)];
+    planAhead(this.net, a, this.#rng);
   }
 
   /** In the wrong lane for the way it wanted: take one that fits. */
@@ -310,7 +363,9 @@ export class TrafficSim implements Crowd {
       if (a.halt.seconds <= 0 && gapBehind(this.on(a.arc.id), a)) a.halt = null;
       return;
     }
-    if (ds < 1e-5) return;
+    // Wheels turned, foot on and off the brake: that is how one gets out from behind a parked car.
+    const squeezes = a.dodge !== null && a.still > 1.5 && !a.turn;
+    if (ds < 1e-5 && !squeezes) return;
     if (a.turn) {
       a.p += ds;
       a.drift = approach(a.drift, 0, ds * 0.12);
@@ -318,7 +373,7 @@ export class TrafficSim implements Crowd {
     } else {
       a.s += ds;
       const { arc } = a, right = arc.half - a.body.width / 2 - 0.15, want = a.aside > 0 || a.halt ? right : this.net.laneAt(arc, a.lane) + (a.dodge?.u ?? this.#between(a));
-      a.u = approach(a.u, want, ds * (a.body.slim ? 0.3 : 0.16));
+      a.u = approach(a.u, want, ds * (a.dodge && v < 4 ? 0.5 : a.body.slim ? 0.3 : 0.16) + (squeezes ? 0.2 * dt : 0));
       if (a.goal && a.goal.arc === arc.id && a.plan.length === 0 && !a.halt && !a.arrived) a.halt = { arc: arc.id, s: Math.min(a.goal.s, arc.length - arc.cutOut - nose(a)), seconds: Infinity, kind: 'goal', reached: false };
       if (a.goal && a.halt?.kind === 'goal' && a.s >= a.halt.s - 1.5) a.arrived = true;
       if (a.dodge && (a.dodge.arc !== arc.id || a.s > a.dodge.until)) a.dodge = null;
@@ -390,6 +445,15 @@ export class TrafficSim implements Crowd {
     if (i >= 0) list!.splice(i, 1);
     if (list && !list.length) this.#on.delete(arc.id);
   }
+}
+
+/** Metres from my bumper to a car that stands across the way straight ahead, or null. Whoever comes towards me is met in the lane, not here. */
+function inWay(a: Agent, o: Agent): number | null {
+  const s = Math.sin(a.yaw), c = Math.cos(a.yaw), dx = (o.fx + o.rx) / 2 - a.fx, dz = (o.fz + o.rz) / 2 - a.fz, along = -dx * s - dz * c, cos = Math.cos(o.yaw - a.yaw), sin = Math.abs(Math.sin(o.yaw - a.yaw));
+  if (along < 0 || cos < -0.7) return null;
+  const { length, width } = o.body, deep = (Math.abs(cos) * length + sin * width) / 2, gap = along - deep - nose(a);
+  if (gap > 2 + a.v || gap < -1.2 || Math.abs(dx * c - dz * s) > (sin * length + Math.abs(cos) * width + a.body.width) / 2 + 0.1) return null;
+  return gap;
 }
 
 function gapBehind(list: readonly Agent[], me: Agent): boolean {

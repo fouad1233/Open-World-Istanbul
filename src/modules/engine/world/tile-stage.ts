@@ -7,6 +7,8 @@ export interface StageDeps {
   /** Null without a renderer; layers are built all the same. */
   scene: Object3D | null;
   log: Logger;
+  /** A part that comes after its tile was shown. */
+  late?(group: Group): void;
 }
 
 interface Part {
@@ -71,6 +73,8 @@ export class TileStage {
     const part: Part = { group: new Group(), controller: new AbortController(), cleanup: [] };
     this.#parts.set(layer, part);
     part.group.name = layer.id;
+    // Half-built parts would come piece by piece.
+    part.group.visible = isEssential(layer);
     this.root.add(part.group);
     const { signal } = part.controller;
     const priority = this.#priority - layer.order / 1000 - (isEssential(layer) ? 0 : LATER);
@@ -86,6 +90,9 @@ export class TileStage {
     } catch (error) {
       if (!signal.aborted) this.#deps.log.error(`layer "${layer.id}" failed on tile ${view.key} (${this.level}):`, error);
     }
+    if (part.group.visible || signal.aborted) return;
+    part.group.visible = true;
+    if (this.root.visible) this.#deps.late?.(part.group);
   }
 
   show(): void {

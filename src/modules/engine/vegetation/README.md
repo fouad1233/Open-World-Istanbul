@@ -17,7 +17,8 @@ flowchart TB
   SC --> LM[leaf-material.ts]
   PO --> PF[plant-field.ts<br/>lists when the camera moves] --> LM & PM
   PO --> TR[trunks.ts<br/>colliders near the player]
-  GW[ground-window.ts<br/>128 m of ground round the camera] --> GR[grass.ts]
+  TI -->|paved cells| GW[ground-window.ts<br/>128 m of ground round the camera] --> GR[grass.ts]
+  TE[service terrain: meadow] -->|brightness, straw, soil| GW
 ```
 
 | File | Job |
@@ -28,6 +29,7 @@ flowchart TB
 | `instance.ts` | A plant in four numbers: x, y, z, and shape + turn + size + rank in one integer |
 | `shapes.ts` | Models to quads in one integer texture; the shader reads corner n of shape s |
 | `plant-field.ts` | Which plants and blocks are drawn; seven meshes |
+| `plant-pool.ts` | All plants in blocks on the graphics card. New blocks fade in by waves (`arrive`): their number in the lists is negative meanwhile, `PlantScene.coming` says how far they are |
 | `near-first.ts` | Sorts a list by distance, near plants first |
 | `leaf-material.ts`, `picture-material.ts` | Leaves, pictures; the light through leaves is `LeafMaterial` of `kit/render/foliage.ts` |
 | `grass.ts`, `ground-window.ts` | Tufts, clover and wild flowers that the vertex shader plants itself |
@@ -40,7 +42,9 @@ flowchart TB
 - **Coverage.** The masks keep their share of solid pixels in every mip when they are cut at `LEAF_CUT`, so crowns neither thin out nor swell far away and no shader corrects it.
 - **Overdraw.** Twigs are cut to their outline, and the lists run from near to far in rings: what stands behind a crown fails the depth test.
 - **Light.** Normals follow the crown, not the card. Leaves look for shadows a part of the crown radius nearer to the sun, so the lit side is not speckled by its own twigs, and they glow when one looks against the sun.
-- **Grass.** One card per tuft with one of four pictures. Patches near the feet are drawn up to four times with other tufts, farther out once (`grassShare`). Dry and trodden places come from waves that fit into the 512 m steps of the anchor.
+- **Paving.** The class raster says what covers most of a square metre, so asphalt reaches into cells that it calls grass. `pavedCells` of `kit/world` marks every cell that the crisp polygons of the streets touch. Nothing planted stands there, a bush keeps its whole crown away from it, tufts end before it. Strips between two carriageways (`slivers`) stay bare. Mapped trees stay where the map has them. `city.test.ts` counts it on the real map: `OWI_EVERY=1` for all tiles.
+- **Inside a crown** (climbing, chase camera) its twigs make room, otherwise they hang in the air as shreds.
+- **Grass.** One card per tuft with one of four pictures. Patches near the feet are drawn up to four times with other tufts, farther out once (`grassShare`) and wider. How bright, dry or trodden a place is comes from the terrain and is packed into the window, so straw stands on straw and no tuft on bare soil.
 - **Shadows.** Up to 42 m level 1 throws the shadow, beyond that the picture of the tree turned to the sun. Both meshes are in the scene all the time; in the picture their corners fall into one point.
 - **Clear zones** of districts with `trees` or `buildings` keep planted trees away; mapped trees are removed by `openTile`.
 - **Planting is fixed in the world**: the same place gives the same plant in every session and across tile borders.
@@ -50,4 +54,4 @@ flowchart TB
 F3 → Vegetation: plants and blocks in the pool, what is drawn per level, draw calls and triangles, time for the lists.
 `no room for …` means the pool is full (`PlantPool` in `index.ts`: 64 blocks per layer).
 Without the surface textures the pictures are taken from plain cards: they wait for `surfaceArrays().ready`.
-A tree on a road: look at the ground class first (F3 → World), `scatter.ts` only follows the 1 m raster.
+A tree on a road: mapped trees are allowed there; anything else is a fault, see `city.test.ts`.

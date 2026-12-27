@@ -1,5 +1,5 @@
 import type {
-  DistrictManifest, FarData, GameContext, GroundDef, LatLon, PoiRecord, Point3, SurfaceType, TileData, TileKey, TileLayer, TileLevel, Unsubscribe, WorldIndex, WorldPack, WorldService,
+  DistrictManifest, FarData, GameContext, GroundDef, LatLon, PoiRecord, Point3, SurfaceType, TileData, TileKey, TileLayer, TileLevel, Unsubscribe, WorldIndex, WorldPack, WorldService, Logger,
 } from '@contracts';
 import type { FloorSource } from '@contracts/ext/world.ts';
 import { GeoFrame, parseTileKey } from '@core';
@@ -30,6 +30,8 @@ export interface WorldMapInit {
 /** Seconds between two plans when nothing special happens, and the walk that asks for one earlier. */
 const PLAN_SECONDS = 0.25;
 const PLAN_METRES = 24;
+/** Seconds for which a loading screen waits for what is promised by `onArrival`, once the tiles stand. */
+const ARRIVAL_SECONDS = 5;
 
 /** The world service: a thin front of the classes that do the work. */
 export class WorldMap implements WorldService {
@@ -40,10 +42,12 @@ export class WorldMap implements WorldService {
   readonly streamer: TileStreamer;
   readonly focus: FocusTracker;
   readonly #frame: GeoFrame;
+  readonly #log: Logger;
   readonly #ground: GroundQueries;
   readonly #districts: DistrictMap;
   readonly #watch: NeighbourhoodWatch;
   readonly #floors: FloorSource[] = [];
+  readonly #arrivals = new Set<(x: number, z: number) => Promise<void>>();
   #clock = 0;
   #plannedX = Infinity;
   #plannedZ = Infinity;
@@ -54,6 +58,7 @@ export class WorldMap implements WorldService {
     this.far = far;
     this.#frame = new GeoFrame(pack);
     const grid = new FarGrid(far), log = ctx.log('world'), jobs = ctx.services.get('jobs');
+    this.#log = log;
     const keys = Object.keys(index.tiles) as TileKey[];
     this.#ground = new GroundQueries(grid, keys.map(parseTileKey));
     this.#districts = new DistrictMap(manifests, index.neighbourhoods, grid);
@@ -70,10 +75,15 @@ export class WorldMap implements WorldService {
       exists: (tx, tz) => this.#ground.has(tx, tz),
       onData: (tile, tx, tz) => (tile ? this.#ground.add(tile) : this.#ground.remove(tx, tz)),
       onLevel: (key, level) => ctx.events.emit('world:tile', { key, level }),
+      look: () => {
+        const e = ctx.services.tryGet('render')?.camera.matrixWorld.elements;
+        return e ? { x: -e[8], z: -e[10] } : null;
+      },
     }, this.focus, rings);
   }
 
   update(dt: number): void {
+    this.streamer.fades.update();
     this.focus.update(dt);
     this.#watch.update(dt, this.focus);
     this.#clock += dt;
@@ -106,7 +116,16 @@ export class WorldMap implements WorldService {
   }
 
   prepare(x: number, z: number, radius = 250): Promise<void> {
-    return this.streamer.prepare(x, z, radius);
+    const calls = [...this.#arrivals].map((f) => f(x, z).catch((error: unknown) => this.#log.error('something at the place of arrival is missing:', error)));
+    return this.streamer.prepare(x, z, radius).then(() => new Promise((done) => {
+      setTimeout(done, ARRIVAL_SECONDS * 1000);
+      void Promise.all(calls).then(() => done());
+    }));
+  }
+
+  onArrival(prepare: (x: number, z: number) => Promise<void>): Unsubscribe {
+    this.#arrivals.add(prepare);
+    return () => void this.#arrivals.delete(prepare);
   }
 
   toLocal(latLon: LatLon): { x: number; z: number } {

@@ -10,6 +10,8 @@ flowchart LR
   S --> D[one class = one material = few draw calls]
 ```
 
+`thin` is the part of the sunlight that comes out on the other side: 0.6 for `canvas-awning`, 0.35 for `fabric`, which covers flags and sails too. Lamps do not shine through.
+
 Often used: plaster `plaster plaster-worn stucco-white concrete` · stone `limestone ashlar-rough marble granite basalt rubble-wall travertine terrazzo` · facade tiles `facade-mosaic` (the BTB of the 1970s) ·
 brick `brick brick-byzantine brick-old` · roof `roof-tile roof-tile-old roof-tile-marseille lead copper-green roof-felt` · metal `steel chrome brass gold iron-black metal-painted rust corrugated metal-plate` ·
 wood `wood-painted wood-weathered wood-dark wood-light wood-deck` · ground `asphalt cobble paving-slab plaza-stone kerb grass dirt gravel sand rock` ·

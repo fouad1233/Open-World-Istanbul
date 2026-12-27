@@ -3,6 +3,9 @@ import type { PlantBlocks } from '@contracts/ext/vegetation.ts';
 import { BLOCK } from './instance.ts';
 import { reach } from './reach.ts';
 
+/** States of a block besides 0 = empty or hidden and 1 = stands: it fades in, it is next to do so. */
+export const COMES = 2, WAITS = 3;
+
 const LAYER = BLOCK * BLOCK * 4;
 
 /** One layer holds 64 blocks of 64 plants; a block is one row of it. */
@@ -24,7 +27,7 @@ export class PlantPool {
   readonly data: Float32Array;
   /** Middle x, y, z and radius as in `PlantBlocks.bounds`, then `reach` of the lowest rank for a distance of 1. */
   readonly bounds: Float32Array;
-  /** 0 = empty or hidden. */
+  /** 0 = empty or hidden, 1 = stands, `COMES`, `WAITS`. */
   readonly shown: Uint8Array;
   /** Every block in use lies below this number. */
   end = 0;
@@ -33,6 +36,9 @@ export class PlantPool {
   plants = 0;
   /** Blocks that found no room. */
   lost = 0;
+  #wave = 0;
+  #waits = false;
+  #seen = -Infinity;
   readonly #free: number[];
   #used = 0;
 
@@ -71,8 +77,32 @@ export class PlantPool {
   }
 
   show(list: readonly number[], on: boolean): void {
-    for (const b of list) this.shown[b] = on ? 1 : 0;
+    for (const b of list) {
+      if (!on) this.shown[b] = 0;
+      else if (this.shown[b] === 0) {
+        this.shown[b] = WAITS;
+        this.#waits = true;
+      }
+    }
     this.version++;
+  }
+
+  /** Every frame: new blocks fade in together, those that come meanwhile are the next wave. Returns how far the wave is, 0..1. */
+  arrive(now: number, ms: number): number {
+    const watched = now - this.#seen < 300;
+    this.#seen = now;
+    if (this.#wave && watched && now - this.#wave < ms) return (now - this.#wave) / ms;
+    if (!this.#wave && !this.#waits) return 1;
+    // Behind a cover or at the start nobody watches: everything stands at once.
+    const { shown } = this;
+    for (let b = 0; b < this.end; b++) {
+      if (shown[b] === COMES) shown[b] = 1;
+      else if (shown[b] === WAITS) shown[b] = watched ? COMES : 1;
+    }
+    this.#wave = watched && this.#waits ? now : 0;
+    this.#waits = false;
+    this.version++;
+    return this.#wave ? 0 : 1;
   }
 
   /** The numbers stay in memory until the place is used again; nobody draws them. */

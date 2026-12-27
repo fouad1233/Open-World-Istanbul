@@ -1,17 +1,23 @@
 import { AgXToneMapping, PCFShadowMap, PerspectiveCamera, Quaternion, Scene, Vector3, type Object3D, type WebGPURenderer } from 'three/webgpu';
 import type { GameContext, LocalText, QualityLevel, QualityPreset, RenderService } from '@contracts';
+import type { PostEffect } from '@contracts/ext/render.ts';
 import '@contracts/ext/loading.ts';
-import '@contracts/ext/render.ts';
+import '@contracts/ext/environment.ts';
+import { usualMotionBlur } from '@contracts/ext/render.ts';
+import { globals } from '@kit/render/globals.ts';
 import { setSurfaceResolution } from '@kit/render/surface-textures.ts';
 import { keepBooks, readBetweenFrames } from './bookkeeping.ts';
 import { Calibration } from './calibration.ts';
 import { showDeviceLoss } from './device-loss.ts';
 import { CardClock } from './card-clock.ts';
 import { ExposureMeter } from './exposure-meter.ts';
+import { setGrade } from './grade.ts';
 import { balanceFor } from './look.ts';
+import { MotionBlur } from './motion.ts';
 import { Governor } from './governor.ts';
 import { createRenderer, type GpuInfo } from './gpu.ts';
 import { updateMatrices } from './matrices.ts';
+import { Mirror } from './mirror.ts';
 import { Occluders } from './occluders.ts';
 import { PostChain, type Effects } from './post-chain.ts';
 import { canvasRatio, guessLevel, LEVELS, pixelRatio, presetFor } from './quality.ts';
@@ -34,6 +40,8 @@ const CALM = 3, PATIENCE = 20;
 const WHOLE = 0.96;
 const FITTING: LocalText = { tr: 'Görüntü bilgisayarına göre ayarlanıyor', en: 'Fitting the picture to your computer' };
 
+const usual = usualMotionBlur();
+
 /** The render service: renderer, scene, camera, quality and the picture of every frame. */
 export class RenderSystem implements RenderService {
   static async create(ctx: GameContext): Promise<RenderSystem> {
@@ -55,6 +63,10 @@ export class RenderSystem implements RenderService {
   readonly #observer: ResizeObserver;
   readonly #gate: ShaderGate;
   readonly #occluders: Occluders | undefined;
+  readonly #mirror: Mirror;
+  readonly #motion: MotionBlur;
+  /** Switch of the F3 panel. */
+  #graded = true;
   #governor: Governor;
   /** Only on the first start with this graphics card. */
   #calibration: Calibration | undefined;
@@ -69,6 +81,8 @@ export class RenderSystem implements RenderService {
   #quality: QualityPreset;
   #chain: PostChain | undefined;
   #chainStale = true;
+  /** What other modules paint over the scene. */
+  readonly #added: PostEffect[] = [];
   #resized = true;
   /** Pixels of the scene per pixel of the canvas, along one side. */
   #sceneScale = 1;
@@ -114,6 +128,8 @@ export class RenderSystem implements RenderService {
     this.camera = new PerspectiveCamera(ctx.settings.get('fov'), 1, renderer.reversedDepthBuffer ? 0.1 : 0.3, 60000);
     this.camera.name = 'player-camera';
     this.scene.name = 'world';
+    this.#mirror = new Mirror(renderer, this.scene, this.camera);
+    this.#motion = new MotionBlur(this.camera);
     this.scene.matrixWorldAutoUpdate = false;
     renderer.toneMapping = AgXToneMapping;
     renderer.shadowMap.enabled = true;
@@ -170,6 +186,17 @@ export class RenderSystem implements RenderService {
     return this.renderer.domElement as HTMLCanvasElement;
   }
 
+  addPostEffect(effect: PostEffect): () => void {
+    this.#added.push(effect);
+    this.#chainStale = true;
+    return () => {
+      const at = this.#added.indexOf(effect);
+      if (at < 0) return;
+      this.#added.splice(at, 1);
+      this.#chainStale = true;
+    };
+  }
+
   /** Where the meter learns how dark the hour is. */
   followNight(night: () => number): void {
     this.#night = night;
@@ -197,8 +224,10 @@ export class RenderSystem implements RenderService {
     const { paused } = this.#ctx.time, audience: Audience = this.#gate.covered() ? 'covered' : paused ? 'paused' : 'playing';
     if (!this.#still) this.#gate.open(paused);
     this.#rehearsal.open(audience, !this.#still);
+    this.#film();
     try {
-      this.#chain!.render();
+      this.#chain!.render(this.#calm > 0);
+      this.#mirror.update(dt, this.#handheld ? 'low' : this.#quality.level, this.sceneSize, this.#ctx.services.tryGet('world'), this.#still);
     } finally {
       this.#rehearsal.close(this.#gate.built);
       this.#gate.close();
@@ -211,6 +240,18 @@ export class RenderSystem implements RenderService {
     balanceFor(night);
     this.meter.update(dt, night, this.#still);
     stats.frameMs += (performance.now() - started - stats.frameMs) * 0.08;
+  }
+
+  /** Blur of the way and colours of the hour for this picture. */
+  #film(): void {
+    const { services, settings } = this.#ctx, environment = services.tryGet('environment'), photo = services.tryGet('photos')?.active;
+    this.#motion.strength = photo ? 'off' : settings.get('motionBlur') ?? usual;
+    this.#motion.update(services.tryGet('player')?.vehicle ?? null, services.tryGet('vehicles')?.all ?? [], this.sceneSize[0]);
+    const { wetness, snow, sunDirection } = globals;
+    setGrade(this.#graded ? settings.get('grade') ?? 'cinema' : 'natural', {
+      sun: Math.asin((environment?.sunDirection ?? sunDirection.value).y) * (180 / Math.PI), time: environment?.timeOfDay ?? 12, night: this.#night(), wetness: wetness.value, snow: snow.value,
+      rain: environment?.rain ?? 0, visibility: environment?.visibility ?? 40000,
+    });
   }
 
   /** The game waits and so does the camera: the picture on the screen is still right. Drawing it 60 times a second would only heat the room. */
@@ -243,6 +284,7 @@ export class RenderSystem implements RenderService {
     this.#chain?.dispose();
     this.meter.dispose();
     this.#occluders?.dispose();
+    this.#mirror.dispose();
     this.canvas.remove();
     this.renderer.dispose();
   }
@@ -322,8 +364,8 @@ export class RenderSystem implements RenderService {
     this.#chainStale = false;
     this.#rehearsal.again();
     this.#chain?.dispose();
-    const { ambientOcclusion, bloom, antialias } = this.#quality;
-    this.#chain = new PostChain(this.renderer, this.scene, this.camera, { ambientOcclusion, bloom, antialias, ...this.#effects });
+    const { level, ambientOcclusion, bloom, antialias } = this.#quality;
+    this.#chain = new PostChain(this.renderer, this.scene, this.camera, { level, ambientOcclusion, bloom, antialias, ...this.#effects }, this.#motion, this.#added);
     this.#chain.scale = this.#sceneScale;
     this.meter.source = this.#chain.scenePass.renderTarget.texture;
   }
@@ -380,6 +422,11 @@ export class RenderSystem implements RenderService {
       debug.action('Render', 'auto quality', () => settings.set('quality', 'auto')),
       debug.toggle('Render', 'ambient occlusion', flag('ambientOcclusion')),
       debug.toggle('Render', 'bloom', flag('bloom')),
+      debug.toggle('Render', 'motion blur', { get: () => this.#motion.on, set: (v) => (this.#motion.on = v) }),
+      debug.value('Render', 'travel', () => this.#motion.state),
+      debug.toggle('Render', 'grade', { get: () => this.#graded, set: (v) => (this.#graded = v) }),
+      debug.toggle('Render', 'mirror', { get: () => this.#mirror.on, set: (v) => (this.#mirror.on = v) }),
+      debug.value('Render', 'things in the mirror', () => `${this.#mirror.things.count} of ${this.#mirror.things.found}`),
       debug.slider('Render', 'antialias (none, edges)', {
         min: 0, max: 1, step: 1, get: () => AA.indexOf((this.#effects.antialias ?? this.#quality.antialias) as (typeof AA)[number]),
         set: (v) => {

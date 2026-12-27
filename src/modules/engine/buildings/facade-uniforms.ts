@@ -10,6 +10,8 @@ export const facadeUniforms = {
   evening: uniform(0),
   /** Metres within which balconies, air conditioners and window bars are real. */
   relief: uniform(170),
+  /** Share of the distances in `far/pack.ts` at which houses are left out. */
+  farReach: uniform(1),
 };
 
 /** Lit rooms over the day, `hour` 0..24. */

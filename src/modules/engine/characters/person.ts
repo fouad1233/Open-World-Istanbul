@@ -6,7 +6,7 @@ import { palettes, type PersonLod } from '@kit/person/index.ts';
 import { luckOf } from '@kit/person/traits.ts';
 import { boneIndex } from '@kit/person/skeleton.ts';
 import { CLIPS, type ClipId } from '@kit/person/motion/index.ts';
-import { actOf, bringsTo, carryOf, standing, stepsOf, styleOf, upperOf, type Act, type PlayWish, type Steps } from './acts.ts';
+import { actOf, carryOf, handsOf, standing, stepsOf, styleOf, upperOf, type Act, type PlayWish, type Steps } from './acts.ts';
 import type { BodyClass } from './body-class.ts';
 import { CrowdBody } from './crowd-body.ts';
 import { GRIP_L, GRIP_R, ROW } from './format.ts';
@@ -140,8 +140,9 @@ export class Person implements CharacterHandle {
 
   /** The things that belong into the hands now. */
   #fill(): void {
+    const wanted = handsOf(this.#held[0], this.#held[1], this.#act, this.#upper?.clip ?? null);
     for (const i of [0, 1] as const) {
-      const id = this.#held[i] ?? bringsTo(i, this.#act, this.#upper?.clip ?? null);
+      const id = wanted[i];
       if ((this.things[i]?.id ?? null) === id) continue;
       this.#dropModel(i);
       this.things[i] = id ? this.#all.things.get(id) : null;

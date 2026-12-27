@@ -4,7 +4,7 @@ import type { EnvironmentService, LightHandle, LightService, RenderService } fro
 import { LampClusters } from './clusters.ts';
 import { Glow } from './glow.ts';
 import { Lamp, type LampRequest } from './lamp.ts';
-import { BestOf, distanceFade, lampReach, lampScore, type Eye } from './selection.ts';
+import { BestOf, distanceFade, falloff, lampReach, lampScore, type Eye } from './selection.ts';
 
 /** All lamps are judged once in this many frames. */
 const SWEEP = 4;
@@ -125,7 +125,9 @@ export class LightSystem implements LightService {
       light.position.copy(p);
       light.color.copy(lamp.color);
       light.distance = lamp.range;
-      light.intensity = lamp.intensity * lamp.burning(night) * slot.fade * distanceFade(distance, reach);
+      const { decay, gain } = falloff(lamp.direction, lamp.range);
+      light.decay = decay;
+      light.intensity = gain * lamp.intensity * lamp.burning(night) * slot.fade * distanceFade(distance, reach);
       if (lamp.direction) light.target.position.copy(p).add(lamp.direction);
     }
 

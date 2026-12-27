@@ -12,16 +12,21 @@ type V2 = Node<'vec2'>;
 type V3 = Node<'vec3'>;
 type V4 = Node<'vec4'>;
 
-const CAPACITY = 4096;
+const CAPACITY = 2048;
 const COLUMNS = 20;
+/** Steps along a piece. A piece is up to 6 m long; with its two ends only, the waves of the sea came through its middle as straight bars. */
+const ROWS = 4;
 
 /** Half of a Kelvin wake opens with about 19.5 degrees. */
 const OPENING = 0.34;
 
 function strip(trails: WakeTrails): InstancedBufferGeometry {
-  const positions = new Float32Array((COLUMNS + 1) * 2 * 3), index = new Uint16Array(COLUMNS * 6);
-  for (let i = 0; i <= COLUMNS; i++) for (let e = 0; e < 2; e++) positions.set([(i / COLUMNS) * 2 - 1, 0, e], (i * 2 + e) * 3);
-  for (let i = 0; i < COLUMNS; i++) index.set([i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3], i * 6);
+  const across = COLUMNS + 1, positions = new Float32Array(across * (ROWS + 1) * 3), index = new Uint16Array(COLUMNS * ROWS * 6);
+  for (let e = 0; e <= ROWS; e++) for (let i = 0; i < across; i++) positions.set([(i / COLUMNS) * 2 - 1, 0, e / ROWS], (e * across + i) * 3);
+  for (let e = 0; e < ROWS; e++) for (let i = 0; i < COLUMNS; i++) {
+    const a = e * across + i, b = a + across;
+    index.set([a, a + 1, b, b, a + 1, b + 1], (e * COLUMNS + i) * 6);
+  }
   const g = new InstancedBufferGeometry();
   g.setAttribute('position', new BufferAttribute(positions, 3));
   g.setIndex(new BufferAttribute(index, 1));

@@ -38,6 +38,7 @@ export class City implements Street {
   suspect: EntityRef | null = null;
   remarked = -1e9;
   vanish: (p: Person) => void = () => {};
+  giveUp: (p: Person) => void = () => {};
   searched = 0;
   readonly #ctx: GameContext;
   readonly #hash: CrowdHash;

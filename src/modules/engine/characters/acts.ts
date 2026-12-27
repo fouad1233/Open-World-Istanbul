@@ -96,3 +96,13 @@ export function bringsTo(hand: 0 | 1, act: Act, upper: ClipId | null): string | 
   const thing = BRINGS[(upper ?? act.clip).split('.')[0]!];
   return thing && thing[0] === hand ? thing[1] : null;
 }
+
+/**
+ * What the two hands show (right, left). Bags go to the left hand while it is free: waving, drinking and phoning are
+ * right-handed, and a shopping bag swung over the head is what that looked like.
+ */
+export function handsOf(right: string | null, left: string | null, act: Act, upper: ClipId | null): [string | null, string | null] {
+  const l = left ?? bringsTo(1, act, upper);
+  if (right && !l && styleOf(right) === 'hang') return [bringsTo(0, act, upper), right];
+  return [right ?? bringsTo(0, act, upper), l];
+}

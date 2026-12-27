@@ -4,6 +4,7 @@ import '@contracts/ext/hud.ts';
 import '@contracts/ext/input.ts';
 import '@contracts/ext/pace.ts';
 import '@contracts/ext/touch.ts';
+import { usualMotionBlur } from '@contracts/ext/render.ts';
 
 type KeysOf<T> = { [K in keyof GameSettings]-?: NonNullable<GameSettings[K]> extends T ? K : never }[keyof GameSettings];
 
@@ -43,6 +44,14 @@ export const SETTING_GROUPS: readonly SettingGroup[] = [
       { kind: 'slider', key: 'renderScale', name: { tr: 'Çözünürlük', en: 'Resolution' }, min: 0.5, max: 1, step: 0.05, unit: 'percent' },
       { kind: 'slider', key: 'viewDistance', name: { tr: 'Görüş uzaklığı', en: 'View distance' }, min: 0.5, max: 2, step: 0.1, unit: 'times' },
       { kind: 'toggle', key: 'shadows', name: { tr: 'Gölgeler', en: 'Shadows' } },
+      {
+        kind: 'choice', key: 'motionBlur', fallback: typeof navigator === 'object' && typeof matchMedia === 'function' ? usualMotionBlur() : 'light', name: { tr: 'Hareket bulanıklığı', en: 'Motion blur' }, hint: { tr: 'Yalnızca hızlı giderken; kendi aracın net kalır.', en: 'Only at speed; your own vehicle stays sharp.' },
+        options: [{ value: 'off', name: { tr: 'Kapalı', en: 'Off' } }, { value: 'light', name: { tr: 'Hafif', en: 'Light' } }, { value: 'strong', name: { tr: 'Güçlü', en: 'Strong' } }],
+      },
+      {
+        kind: 'choice', key: 'grade', fallback: 'cinema', name: { tr: 'Renk havası', en: 'Colour mood' }, hint: { tr: 'Sinema, saate ve havaya göre değişir.', en: 'Cinema follows the hour and the weather.' },
+        options: [{ value: 'natural', name: { tr: 'Doğal', en: 'Natural' } }, { value: 'cinema', name: { tr: 'Sinema', en: 'Cinema' } }, { value: 'vivid', name: { tr: 'Canlı', en: 'Vivid' } }],
+      },
       { kind: 'slider', key: 'fov', name: { tr: 'Görüş açısı', en: 'Field of view' }, min: 50, max: 95, step: 1, unit: 'degrees' },
       { kind: 'slider', key: 'uiScale', fallback: 1, name: { tr: 'Yazı ve gösterge boyu', en: 'Size of text and display' }, min: 0.8, max: 1.4, step: 0.05, unit: 'percent' },
       { kind: 'toggle', key: 'showFps', name: { tr: 'Hız raporunu göster', en: 'Show performance' } },

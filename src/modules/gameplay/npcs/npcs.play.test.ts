@@ -188,4 +188,15 @@ describe.skipIf(!mapExists)('people on the real map', () => {
     expect(f.inWalls).toBeLessThan(0.01);
     expect(f.stuck).toBeLessThan(0.02);
   }, 60000);
+
+  it('stop in the middle of a walk to play a movement', () => {
+    const p = spawn(4, 2), { routes, rng } = npcs.street, to = routes.ahead(routes.join(p.position.x, p.position.z, rng)!, 40, rng)!;
+    p.command({ type: 'goto', to: [to.x, 0, to.z] });
+    run(3);
+    expect(p.moving).toBe(true);
+    p.command({ type: 'animate', animation: 'dance', seconds: 3 });
+    run(1.5);
+    expect((p.handle as { animation: string }).animation).toBe('dance');
+    npcs.despawn(p);
+  });
 });

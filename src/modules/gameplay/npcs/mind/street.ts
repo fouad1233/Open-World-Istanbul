@@ -66,4 +66,6 @@ export interface Street {
   door(x: number, z: number, radius: number, rng: Rng): { x: number; z: number; yaw: number } | null;
   /** Leaves the world: went into a shop, boarded a bus. */
   vanish(p: Person): void;
+  /** Has lost the way: leaves the world as soon as nobody can see it. */
+  giveUp(p: Person): void;
 }

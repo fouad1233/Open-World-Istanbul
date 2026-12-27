@@ -74,8 +74,14 @@ export class Crashes {
     }
     if (dv > 2.5) this.#bend(v, point, dv);
     if (v.wreck >= 0) return;
-    v.health -= crashLoss(dv);
+    v.health = Math.max(v.health - crashLoss(dv), this.#mercy(v, other) ? Math.min(v.health, BURNS + 60) : -Infinity);
     this.#shake(v, dv, other);
+  }
+
+  /** Traffic never burns from its own bumps, and nobody's standing car because traffic ran into it: only the player at speed breaks things for good. */
+  #mercy(v: VehicleActor, other: EntityRef | null): boolean {
+    const o = other?.kind === 'vehicle' ? (other as VehicleActor) : null, fault = (c: VehicleActor | null): boolean => c?.driver?.kind === 'player' && Math.hypot(c.velocity.x, c.velocity.z) > 3;
+    return (v.tags.has('traffic') || !!o?.tags.has('traffic')) && !fault(v) && !fault(o);
   }
 
   /** What the blow does to the people inside. */

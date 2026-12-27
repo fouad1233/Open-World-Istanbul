@@ -48,6 +48,18 @@ flowchart LR
 Bodies stand on the terrain where the paving is flat, and on meshes of this module on sidewalks, stairs and decks. Grass, sand and gravel polygons are
 not drawn here: the terrain shows them with edges that grow over.
 
+## Wear and light on asphalt
+
+- **Tyre tracks**: the band beside a lane line (`MARK.lane`, `dashedLane`) knows the lane, so it draws two dark, smooth tracks with the grain of the
+  stones and a faint line of oil between them. Against a low sun and under lamps the tracks shine and the crown does not. A street without lane lines gets
+  polished patches from the clouds instead. The band ends 2.25 m beside its line (`OIL_REACH`), so the tracks stand 0.76 and 1.90 m from it, a little narrower
+  than a real car; the lane left of the first line has none.
+- **Repairs**: rounded, ragged, each with an age. Old ones have a wide soft border and no seam.
+- **Drying**: `kit/render/weather.ts` dries level ground from its high places; hollows stay dark, puddles go last. The gutter strip stays wet longest.
+- **Slider `street wear`** at 0 shows a new street: no tracks, oil or polish. `set=street_wear:0` in a tour gives the picture *without*.
+- **Cost**, estimated by hand from the source and not measured, `medium`: ground about 70 operations more on 0.5 M pixels, marks 60 on 0.15 M, weather 6 on
+  1.9 M, light through cloth 22 on 0.9 M. Together 75 M operations, 1.3 to 2 % of a picture. One texture read more (the ragged border of trenches), no new texture.
+
 ## Good to know
 
 - Paint and sidewalks on bridges: paint comes from `deckMarks` of the tile; without them lanes follow the road graph (`roads`), as the sidewalks always do.

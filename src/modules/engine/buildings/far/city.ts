@@ -2,6 +2,7 @@ import { BufferAttribute, DataTexture, FloatType, Frustum, Group, InstancedBuffe
 import type { FarData, JobMap, QualityLevel, TileKey } from '@contracts';
 import { parseTileKey } from '@core';
 import { TILE_SIZE } from '@kit/world/index.ts';
+import { facadeUniforms as live } from '../facade-uniforms.ts';
 import { CELL, CELLS, Horizon, ROOFS } from './horizon.ts';
 import { farMaterial, FAR_ROW } from './material.ts';
 import { mosqueGeometry, mosqueMaterial, MOSQUE_STRIDE } from './mosques.ts';
@@ -10,7 +11,7 @@ import { STEPS } from './pack.ts';
 /** Boxes one frame can draw: 14 triangles each. */
 const CAPACITY = 100_000;
 /** Houses are left out at this share of the distances in `STEPS`, and mosques beyond these metres. */
-const DETAIL: Record<QualityLevel, { steps: number; mosques: number }> = { low: { steps: 0.4, mosques: 4500 }, medium: { steps: 0.6, mosques: 7000 }, high: { steps: 0.85, mosques: 10_000 }, ultra: { steps: 1, mosques: 16_000 } };
+const DETAIL: Record<QualityLevel, { steps: number; mosques: number }> = { low: { steps: 0.45, mosques: 4500 }, medium: { steps: 0.72, mosques: 7000 }, high: { steps: 0.85, mosques: 10_000 }, ultra: { steps: 1, mosques: 16_000 } };
 /** Metres from the foot to the tip of a common minaret. */
 const MINARET = 32;
 /** Nearer tiles are always drawn: a straight street may show them. */
@@ -146,6 +147,7 @@ export class FarCity {
       this.#sorted.sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z));
     }
     const changed = this.#hide(camera.position), detail = DETAIL[this.level];
+    live.farReach.value = detail.steps;
     const ids = this.#ids.array as Float32Array, sites = this.#mosques.array as Float32Array, { order, steps, mosques } = this.#data;
     let n = 0, m = 0;
     for (const row of this.#sorted) {

@@ -18,7 +18,7 @@ export interface StandDeps {
 }
 
 /** What stays of a model after its geometry went to the graphics card. */
-export type Rest = Pick<ModelData, 'colliders' | 'anchors' | 'bounds'> & { live: boolean; moving: boolean };
+export type Rest = Pick<ModelData, 'colliders' | 'anchors' | 'bounds'> & { live: boolean; moving: boolean; /** Has bars that are drawn as lines from afar. */ thin: boolean };
 
 const ONE = Float32Array.of(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
 
@@ -53,7 +53,7 @@ export class Stand {
     root.visible = false;
     root.updateMatrix();
     root.matrixAutoUpdate = false;
-    if (site.floodlight) floodlit(root, site.floodlight, y, site.entry.height);
+    if (site.floodlight || rest.thin) floodlit(root, site.floodlight, y, site.entry.height);
     deps.render.scene.add(root);
   }
 

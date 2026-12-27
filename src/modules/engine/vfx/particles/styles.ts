@@ -10,6 +10,8 @@ export type Ground = 'ignore' | 'die' | 'rest' | number;
 /** How one kind of particle moves and looks; every particle of the kind shares it. Colours are sRGB, sizes are diameters in metres. */
 export interface Style {
   pool: Pool;
+  /** How the size follows the scale of an effect, as an exponent (1 = with it). Drops of a big splash are no bigger drops. */
+  grain?: number;
   /** First cell of the sprite sheet and number of variants. */
   sprite: readonly [first: number, count: number];
   /** 1/s: how fast the start speed is lost. */
@@ -71,8 +73,8 @@ export const STYLES = {
   tire: { ...SMOKE, drag: 1.5, gravity: -0.22, turbulence: 0.35, size: [0.35, 2.5], fade: [0.07, 0.12], opacity: 0.5, soft: 0.4, color: ['#d8dadd', '#eceef0'] },
   steam: { ...VEIL, drag: 1.4, gravity: -0.8, turbulence: 0.22, size: [0.14, 0.95], fade: [0.18, 0.25], opacity: 0.6, soft: 0.25, erode: 0.75, churn: 0.12, color: ['#f4f7fa', '#f4f7fa'] },
   haze: { ...VEIL, drag: 0.9, gravity: 0.5, turbulence: 0.2, wind: 0.8, size: [0.5, 2.2], fade: [0.08, 0.12], opacity: 0.4, color: ['#eef4f7', '#eef4f7'] },
-  splash: { ...SMOKE, sprite: [CELL.splash, CELL.splashCount], drag: 0.6, gravity: 9, wind: 0.05, size: [0.8, 2.3], growth: 0.45, spin: 0, fade: [0.02, 0.45], opacity: 1, erode: 0.35, churn: 0, soft: 0.1, upright: true, color: ['#e4eef2', '#f2f7f9'] },
-  drops: { ...SMOKE, sprite: [CELL.droplets, 1], drag: 0.35, gravity: 9.4, wind: 0.1, size: [0.5, 1.6], spin: 0.8, fade: [0.02, 0.5], opacity: 1, erode: 0.1, churn: 0, soft: 0.1, color: ['#e4eef2', '#eef5f8'] },
+  splash: { ...SMOKE, sprite: [CELL.splash, CELL.splashCount], drag: 0.6, gravity: 9, wind: 0.05, size: [0.8, 2.3], growth: 0.45, spin: 0, fade: [0.02, 0.45], opacity: 0.8, erode: 0.5, churn: 0, soft: 0.1, upright: true, color: ['#e4eef2', '#f2f7f9'] },
+  drops: { ...SMOKE, sprite: [CELL.droplets, 1], drag: 0.35, gravity: 9.4, wind: 0.1, size: [0.5, 1.6], spin: 0.8, fade: [0.02, 0.5], opacity: 0.7, grain: 0.6, erode: 0, churn: 0, soft: 0.1, color: ['#e4eef2', '#eef5f8'] },
   bloodmist: { ...VEIL, drag: 5, gravity: 2.5, turbulence: 0.04, size: [0.09, 0.42], fade: [0.02, 0.1], opacity: 0.55, soft: 0.15, color: ['#5e0d0c', '#6d1614'] },
   gunsmoke: { ...VEIL, drag: 5, gravity: -0.5, turbulence: 0.08, size: [0.06, 0.6], fade: [0.03, 0.05], opacity: 0.3, soft: 0.2, color: ['#c4c6c9', '#d5d7da'] },
 
@@ -88,7 +90,11 @@ export const STYLES = {
   spark: { pool: 'streak', sprite: [CELL.streak, 1], drag: 0.9, gravity: 9.8, size: [0.026, 0.014], fade: [0, 0.6], opacity: 1, body: 0, color: ['#ffd890', '#ff7a26'], glow: 34, cooling: 1.1, fire: true, ground: 0.42, exposure: 0.028, twinkle: 0.25 },
   ember: { pool: 'streak', sprite: [CELL.dot, 1], drag: 1, gravity: -1.3, wind: 0.7, turbulence: 0.7, size: [0.035, 0.018], fade: [0.03, 0.6], opacity: 1, body: 0, color: ['#ffb050', '#ff5a18'], glow: 14, cooling: 0.8, fire: true, exposure: 0.02, twinkle: 0.6 },
   comet: { pool: 'streak', sprite: [CELL.dot, 1], drag: 0.35, gravity: 9.8, size: [0.6, 0.25], fade: [0, 0.5], opacity: 1, body: 0, color: ['#ffd9a0', '#ff7a30'], glow: 16, cooling: 1, fire: true, exposure: 0.04, twinkle: 0.4 },
-  drop: { ...WATER, drag: 0.25, gravity: 9.8, wind: 0.05, size: [0.05, 0.035], fade: [0, 0.8], opacity: 0.8, exposure: 0.02 },
+  drop: { ...WATER, drag: 0.25, gravity: 9.8, wind: 0.05, size: [0.028, 0.02], grain: 0.3, fade: [0, 0.8], opacity: 0.55, exposure: 0.03 },
+  /** Water a tyre tears off a wet road. */
+  roadmist: { ...VEIL, drag: 2.2, gravity: -0.1, turbulence: 0.25, wind: 0.6, size: [0.3, 1.8], fade: [0.06, 0.15], opacity: 0.28, soft: 0.35, color: ['#c3cad1', '#d3d9de'] },
+  /** Pollen and dust that one sees only against a low sun. */
+  mote: { pool: 'streak', sprite: [CELL.dot, 1], drag: 0.8, gravity: 0.02, wind: 0.12, turbulence: 0.45, size: [0.016, 0.016], fade: [0.25, 0.7], opacity: 0.85, body: 0, color: ['#ffe4b0', '#ffd690'], glow: 2.2, cooling: 0, exposure: 0.02, twinkle: 0.12 },
   blooddrop: { ...WATER, drag: 0.4, gravity: 9.8, size: [0.022, 0.018], fade: [0, 0.8], opacity: 0.95, body: 1, color: ['#4a0605', '#4a0605'], exposure: 0.014 },
   rocket: { pool: 'streak', sprite: [CELL.dot, 1], drag: 0, gravity: 0, size: [0.7, 0.6], fade: [0, 0.9], opacity: 1, body: 0, color: ['#ffdf9e', '#ffb45e'], glow: 26, cooling: 0, exposure: 0.05, twinkle: 0.5 },
   trail: { pool: 'streak', sprite: [CELL.dot, 1], drag: 1.6, gravity: 2.5, wind: 0.8, turbulence: 0.6, size: [0.32, 0.1], fade: [0, 0.2], opacity: 0.8, body: 0, color: ['#ffc070', '#c4502a'], glow: 7, cooling: 1.4, exposure: 0.04, twinkle: 0.7 },

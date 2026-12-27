@@ -77,6 +77,8 @@ declare module '../vehicles.ts' {
     setDoor?(node: string | null, open: number): void;
     /** Seat in the world: feet of the character and where it looks. */
     seatAt?(seat: string): { position: Vec3; yaw: number } | null;
+    /** `place` puts the wheels of a kinematic car on the ground it finds near the given height. False = the given height counts, as in a tunnel. Default true. */
+    onGround?: boolean;
   }
 
   interface VehicleService {

@@ -38,6 +38,8 @@ class LeafLight extends PhysicalLightingModel {
 /** Two-sided surface with light shining through where `leaf` is above 0. */
 export class LeafMaterial extends MeshStandardNodeMaterial {
   leaf: Node<'float'>;
+  /** No private fields: `fade.ts` may copy it. */
+  readonly twinnable = true;
 
   constructor(leaf: Node<'float'>) {
     super({ side: DoubleSide });

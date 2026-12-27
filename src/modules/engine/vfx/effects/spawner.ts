@@ -108,7 +108,7 @@ export class Spawner {
     place.z = birth.position.z + Math.sin(b) * ring * out;
     if (layer.style === 'firefly') place.y += r.next() * 1.8;
 
-    this.#write(pool, o, layer.style, birth, place, speed, time, this.#range(layer.life) * (0.6 + 0.4 * Math.min(root, 2.5)), this.#range(layer.size) * scale * grow);
+    this.#write(pool, o, layer.style, birth, place, speed, time, this.#range(layer.life) * (0.6 + 0.4 * Math.min(root, 2.5)), this.#range(layer.size) * scale ** ((STYLES[layer.style] as { grain?: number }).grain ?? 1) * grow);
     const color = layer.tinted ? birth.color ?? layer.colors?.[Math.floor(r.next() * layer.colors.length)] : undefined;
     if (color) pool.data[o + F.color] = this.#packed(color);
     pool.commit();

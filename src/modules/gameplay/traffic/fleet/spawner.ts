@@ -30,7 +30,7 @@ export interface Scene {
   taken?(x: number, y: number, z: number): boolean;
 }
 
-export interface Place { arc: number; lane: number; s: number; x: number; y: number; z: number }
+export interface Place { arc: number; lane: number; s: number; /** Speed that fits those ahead, m/s. */ v: number; x: number; y: number; z: number }
 
 /** A stretch of one direction of a road. */
 interface Piece { arc: number; from: number; to: number; d: number; /** Vehicles that belong here. */ n: number }
@@ -100,11 +100,28 @@ export class Spawner {
       const d = Math.hypot(at.x - scene.x, at.z - scene.z);
       if (d > this.radius + SEAM * 0.6 || d < (anywhere ? 14 : BACK)) continue;
       if (!anywhere && scene.sees(at.x, at.y, at.z) && d < Math.min(230, this.radius * 0.85)) continue;
-      if (this.#sim.on(id).some((o) => Math.abs(o.s - s) < (o.body.length + length) * 0.75 + 6 && Math.abs(o.lane - lane) < 1.5)) continue;
-      if (scene.taken?.(at.x, at.y, at.z)) continue;
-      return { arc: id, lane, s, x: at.x, y: at.y, z: at.z };
+      // A car that appears has room to brake, and so have those behind it. The player may stand in the lane.
+      const v = this.#pace(id, s, length, arc.limit * 0.7, Math.sqrt(5 * Math.max(0, d - 14)));
+      if (v === null || scene.taken?.(at.x, at.y, at.z)) continue;
+      return { arc: id, lane, s, v, x: at.x, y: at.y, z: at.z };
     }
     return null;
+  }
+
+  /** Speed at `at` with everybody around in mind; null = too close to somebody. */
+  #pace(arc: number, s: number, length: number, wish: number, most: number): number | null {
+    let v = Math.min(wish, most);
+    const { x, y, z, tx, tz } = at;
+    for (const o of this.#sim.agents) {
+      const dx = o.fx - x, dz = o.fz - z, d = Math.hypot(dx, dz);
+      if (d > 70 || Math.abs(o.y - y) > 4) continue;
+      const along = dx * tx + dz * tz, gap = Math.abs(along) - (o.body.length + length) / 2, same = o.arc.id === arc ? o.s > s : along > 0, beside = Math.abs(dx * tz - dz * tx) > 5;
+      if (d < (o.body.length + length) * 0.75 + 5) return null;
+      if (beside) continue;
+      if (same) v = Math.min(v, Math.sqrt(o.v * o.v + 4 * Math.max(0, gap - 3)));
+      else if (gap < 5 + o.v * 1.2) return null;
+    }
+    return v;
   }
 
   /** Too far away, or not needed any more and out of sight. */

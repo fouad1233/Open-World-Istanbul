@@ -2,6 +2,7 @@ import { Group, Vector3, type PerspectiveCamera } from 'three/webgpu';
 import type { JobService, TileKey } from '@contracts';
 import type { PlacedProps } from '@contracts/ext/street-props.ts';
 import { parseTileKey } from '@core';
+import { FADE_SECONDS, shrinkEye } from '@kit/render/index.ts';
 import { TILE_SIZE } from '@kit/world/index.ts';
 import { LIT } from '../shapes/kinds.ts';
 import { ShapePool } from './shape-pool.ts';
@@ -25,6 +26,8 @@ export interface LiveTile {
   readonly hidden: Uint8Array;
   /** Added to the kind: state of a traffic light. */
   readonly state: Uint8Array;
+  /** `performance.now()` when it came: its props grow out of the ground. */
+  readonly born: number;
 }
 
 /** `@light:red` and its two brothers. */
@@ -71,7 +74,7 @@ export class PropField {
   }
 
   add(key: TileKey, props: PlacedProps): LiveTile {
-    const { tx, tz } = parseTileKey(key), tile: LiveTile = { key, x: tx * TILE_SIZE, z: tz * TILE_SIZE, props, hidden: new Uint8Array(props.count), state: new Uint8Array(props.count) };
+    const { tx, tz } = parseTileKey(key), tile: LiveTile = { key, x: tx * TILE_SIZE, z: tz * TILE_SIZE, props, hidden: new Uint8Array(props.count), state: new Uint8Array(props.count), born: performance.now() };
     this.tiles.set(key, tile);
     this.#dirty = true;
     return tile;
@@ -88,7 +91,8 @@ export class PropField {
   }
 
   update(camera: PerspectiveCamera): void {
-    const eye = camera.position, look = camera.getWorldDirection(this.#look);
+    const eye = camera.position, look = camera.getWorldDirection(this.#look), { position } = this.root;
+    shrinkEye.value.set(eye.x - position.x, eye.y, eye.z - position.z);
     if (!this.#dirty && eye.distanceToSquared(this.#at) < STEP * STEP && look.dot(this.#looked) > TURN) return;
     const t = performance.now();
     this.#dirty = false;
@@ -108,12 +112,15 @@ export class PropField {
       p.clear();
       pools.push(p);
     }
-    let drawn = 0;
+    shrinkEye.value.set(eye.x - ox, eye.y, eye.z - oz);
+    const now = performance.now();
+    let drawn = 0, growing = false;
     ShapePool.allowance = NEW_LEVELS;
     const horizon = HORIZON * this.stretch;
     for (const tile of this.tiles.values()) {
       if (Math.max(tile.x - eye.x, eye.x - tile.x - TILE_SIZE, tile.z - eye.z, eye.z - tile.z - TILE_SIZE) > horizon) continue;
-      const { cells, kind, kinds, place } = tile.props, own = kinds.map((k) => this.#pools.get(k) ?? null);
+      const { cells, kind, kinds, place } = tile.props, own = kinds.map((k) => this.#pools.get(k) ?? null), size = Math.min(1, (now - tile.born) / (FADE_SECONDS * 1000) + 0.02);
+      growing ||= size < 1;
       for (let c = 0; c < 64; c++) {
         if (cells[c] === cells[c + 1]) continue;
         const cx = tile.x + ((c & 7) + 0.5) * SQUARE - eye.x, cz = tile.z + ((c >> 3) + 0.5) * SQUARE - eye.z, far = Math.hypot(cx, cz);
@@ -125,14 +132,14 @@ export class PropField {
           if (d > horizon || (!all && d > 40 && x * dx + z * dz < d * CONE)) continue;
           const pool = tile.state[i] ? this.pool(tile, i) : own[kind[i]!];
           if (!pool || d > pool.reach[2] * this.stretch) continue;
-          pool.add(d, this.stretch, place[o]! - ox, place[o + 1]!, place[o + 2]! - oz, place[o + 3]!, place[o + 4]!);
+          pool.add(d, this.stretch, place[o]! - ox, place[o + 1]!, place[o + 2]! - oz, place[o + 3]!, place[o + 4]! * size);
           drawn++;
         }
       }
     }
     for (const p of pools) p.send(eye.x - ox, eye.y, eye.z - oz, this.stretch);
     this.drawn = drawn;
-    this.#dirty = ShapePool.allowance < 0;
+    this.#dirty = growing || ShapePool.allowance < 0;
   }
 
   get stats(): string {

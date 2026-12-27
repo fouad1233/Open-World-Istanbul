@@ -9,8 +9,8 @@ import { globals } from '../render/globals.ts';
 /** `calm` two slow colours, `rainbow` all colours running along, `flag` red with a white wave, `pulse` breathing from the middle, `plain` warm white. */
 export type LightProgram = 'calm' | 'rainbow' | 'flag' | 'pulse' | 'plain';
 
-/** Least radius of a strip in pixels. By day it stands in for the cable next to it, which is much thinner than a pixel from the shore. */
-const NIGHT = 0.65, DAY = 0.5;
+/** Least radius of a strip at night, in pixels. */
+const NIGHT = 0.65;
 
 /** Colour at the place `s` (metres along the bridge) and `y` (metres above the road) at the time `t`. */
 function program(name: LightProgram, s: Node<'float'>, y: Node<'float'>, t: Node<'float'>): Node<'vec3'> {
@@ -34,10 +34,10 @@ export function lightShow(glow: Object3D, name: LightProgram = 'calm', opts: { b
   const s = uv().x, y = uv().y;
   const on = smoothstep(0.1, 0.5, globals.night);
   material.emissiveNode = program(name, s, y, float(globals.time)).mul(on).mul(2.4 * (opts.brightness ?? 1));
-  // Never thinner than about one pixel at any resolution and zoom.
+  // Never thinner than about one pixel at any resolution and zoom; by day the thin tube is left to the cable next to it.
   const distance = modelWorldMatrix.mul(vec4(positionGeometry, 1)).xyz.distance(cameraPosition);
   const pixel = distance.mul(2).div(cameraProjectionMatrix.mul(vec4(0, 1, 0, 0)).y.mul(screenSize.y));
-  material.positionNode = positionLocal.add(normalLocal.mul(pixel.mul(mix(DAY, NIGHT, on)).min(6)));
+  material.positionNode = positionLocal.add(normalLocal.mul(mix(smoothstep(0.02, 0.05, pixel).mul(-0.03), pixel.mul(NIGHT).min(6), on)));
   const before = new Map<Mesh, Material | Material[]>();
   glow.traverse((o) => {
     if (!(o instanceof Mesh)) return;

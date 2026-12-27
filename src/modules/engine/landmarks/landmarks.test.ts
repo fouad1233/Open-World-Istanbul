@@ -131,7 +131,7 @@ describe('LandmarkSystem', () => {
         return (input as Array<{ id: string }>).map(({ id }) => {
           try {
             const { meshes } = one({ id, lod: 2 }).nodes[0]!;
-            return { full: meshes, coarse: { solid: coarsen(meshes.solid!) }, feet: feetOf(meshes) };
+            return { full: meshes, coarse: { solid: coarsen(meshes.solid!) }, threads: new Float32Array(0), thin: { full: null, coarse: null }, feet: feetOf(meshes) };
           } catch (error) {
             return { error: (error as Error).message };
           }

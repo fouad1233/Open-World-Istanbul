@@ -1,4 +1,5 @@
 import { Group, type Material, type Mesh, type Object3D, type Scene } from 'three/webgpu';
+import { signature } from '@kit/render/fade.ts';
 
 /** What still has to be seen of a thing on the stage before its shaders are there. */
 export interface Part { picture: boolean; shadow: boolean; age: number }
@@ -13,20 +14,6 @@ const REST = 6, SHORT_REST = 2, LOOK = { covered: 15, paused: 20, playing: 120 }
 const LONGEST = 40;
 
 export type Audience = keyof typeof TOGETHER;
-
-/**
- * Two meshes with the same signature share their shaders. Materials count one by one, although some of them would share too:
- * finding that out costs more than a rehearsal that turns out to be unnecessary.
- */
-export function signature(mesh: Mesh): string {
-  const { geometry, material } = mesh, kind = mesh as unknown as { isInstancedMesh?: boolean; isSkinnedMesh?: boolean; isBatchedMesh?: boolean; instanceColor?: unknown };
-  let key = Array.isArray(material) ? material.map((m) => m.id).join('+') : String(material.id);
-  for (const name in geometry.attributes) {
-    const a = geometry.attributes[name]!;
-    key += `,${name}${a.itemSize}${a.array.constructor.name[0]}${a.array.BYTES_PER_ELEMENT}${a.normalized ? 'n' : ''}`;
-  }
-  return `${key}|${kind.isInstancedMesh ? 'i' : ''}${kind.instanceColor ? 'c' : ''}${kind.isSkinnedMesh ? 's' : ''}${kind.isBatchedMesh ? 'b' : ''}${mesh.receiveShadow ? 'r' : ''}${mesh.castShadow ? 'd' : ''}`;
-}
 
 /**
  * Has shaders written before the player meets the thing. One of every kind that hangs in the scene, hidden or behind the camera,

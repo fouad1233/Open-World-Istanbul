@@ -45,7 +45,8 @@ stateDiagram-v2
 | `catalogue.ts` | Folder scan, checks a definition before it can do harm, list of broken ones |
 | `models.ts`, `model-parts.ts`, `jobs/` | Builds levels in a worker; takes the lamps out, splits the glass off, melts far levels into one piece |
 | `body.ts` | Collider, mass, putting wheels on sloping ground |
-| `motion.ts`, `quat.ts` | Interpolation, and plausible movement for vehicles that are led |
+| `motion.ts`, `quat.ts` | Interpolation, and plausible movement for vehicles that are led. Their wheels stand on the ground of `world` near the given height (`onGround`), whatever the line of the driver says: a lane knows only the height of the middle of its road |
+| `bed.ts` | The ground under four wheels, on the right storey |
 | `takeover.ts` | Is this led car about to be hit? |
 | `crew.ts`, `seats.ts` | Who sits where, free place to get out, theft, broken window, alarm |
 | `seat-room.ts` | In the worker: height of the roof, floor, dashboard, doors and steering wheel round every seat, measured in the finished model |
@@ -73,3 +74,5 @@ Main thread for 25 led, 6 driven and 29 parked vehicles: 0.35–0.8 ms in the me
 ## Debugging
 
 F3 → *Vehicles*: how many in which mode, milliseconds, levels of detail, broken definitions; buttons to repair, burn and blow up the nearest one. A vehicle that does not appear is listed under "out of order" with a warning in the console. One that stands still although it should drive has no controller: is the module of its kind loaded (`?only=`)?
+
+**What traffic may not do.** A led car becomes a real one only for the player or a hit above 2.5 m/s, and only with ground under it in physics; a parked one that is merely brushed stays asleep; without the player at speed no bump takes a car below the point where it burns. A real car whose tile is not loaded waits in its place.

@@ -155,7 +155,7 @@ function listen(): void {
     events.on('vehicle:mode', ({ vehicle, mode, previous }) => {
       if (mode !== 'dynamic' || previous !== 'kinematic') return;
       const ride = fleet.of(vehicle);
-      if (!ride || vehicle.driver?.kind === 'player') return;
+      if (!ride || (!ride.hired && vehicle.driver?.kind === 'player')) return;
       if (ride.hired && drivers.shaken(vehicle)) return;
       fleet.release(ride);
       aftermath.open(vehicle);

@@ -3,7 +3,7 @@ import type { JobService, TileKey, TileLevel, TileView } from '@contracts';
 import { parseTileKey } from '@core';
 import { HEIGHT_ROW, TILE_SIZE } from '@kit/world/index.ts';
 import { gridGeometry } from './grid-geometry.ts';
-import { midMaterial, nearMaterial, SKIRT } from './tile-materials.ts';
+import { midMaterial, nearMaterial, SKIRT, type Borders } from './tile-materials.ts';
 import { TilePool, type TilePicture } from './tile-pool.ts';
 
 const CELLS = HEIGHT_ROW - 3;
@@ -28,6 +28,7 @@ export class TileGround {
   readonly root = new Group();
   readonly #noise: DataTexture;
   readonly #table: DataTexture;
+  readonly #borders: Borders;
   readonly #tiles = new Map<TileKey, Placed>();
   readonly #center = new Vector3();
   #pool: TilePool;
@@ -35,7 +36,8 @@ export class TileGround {
   /** Three writers, one per grid, reused every frame. */
   readonly #counts = [0, 0, 0];
 
-  constructor(size: PoolSize, noise: DataTexture, table: DataTexture) {
+  constructor(size: PoolSize, noise: DataTexture, table: DataTexture, borders: Borders) {
+    this.#borders = borders;
     this.root.name = 'terrain-tiles';
     this.#noise = noise;
     this.#table = table;
@@ -56,7 +58,7 @@ export class TileGround {
   }
 
   #build(): void {
-    const near = nearMaterial(this.#pool, this.#noise, this.#table), mid = midMaterial(this.#pool, this.#noise);
+    const near = nearMaterial(this.#pool, this.#noise, this.#table, this.#borders), mid = midMaterial(this.#pool, this.#noise, this.#borders);
     const add = (cells: number, material: MeshStandardNodeMaterial, capacity: number, name: string): Mesh => {
       const mesh = new Mesh(gridGeometry(cells, CELLS / cells, capacity), material);
       mesh.name = name;

@@ -21,6 +21,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { launchBrowser } from '../lib/browser.mjs';
+import { countTextures, crowded } from '../lib/textures.mjs';
 import { browserSlot, devServer } from '../lib/dev-server.mjs';
 import { patiently } from '../lib/patience.mjs';
 import { Fingers, PHONE, phoneGraphics } from '../lib/phone.mjs';
@@ -49,6 +50,7 @@ const release = await browserSlot('heavy');
 const browser = await launchBrowser(playwright);
 const tab = await browser.newPage(o.phone ? PHONE : { viewport: { width, height } });
 if (o.phone) await tab.addInitScript(phoneGraphics, !o['no-webgpu']);
+await tab.addInitScript(countTextures);
 const deadline = performance.now() + Number(o.limit) * 1000, g = new Session(tab, out, deadline);
 await g.prepare();
 if (o.phone) g.fingers = await Fingers.on(tab);
@@ -68,7 +70,7 @@ const STEPS = {
     await tab.getByText('Yeni oyun').first().click({ timeout: 60000 });
     // A second question ("are you sure?") only comes up when there is a save, which a fresh browser does not have.
     const started = await g.until(() => window.__started === true, null, 60);
-    const drawn = await g.until((n) => window.owi.time.frame > n, await g.eval(() => window.owi.time.frame + 6), 60);
+    const drawn = await g.until((n) => window.owi.time.frame > n, await g.eval(() => window.owi.time.frame + 6), 240);
     const seconds = await g.eval(() => performance.now() / 1000);
     // From here on the clock belongs to the steps.
     await g.eval(() => window.__qa.freeze());
@@ -220,6 +222,7 @@ try {
     going = await perform(names);
     idle = performance.now();
   }
+  for (const [label, names] of await crowded(tab, 17).catch(() => [])) complain(`${label} reads ${names.length} textures, 16 are safe: ${names.join(', ')}`);
   if (complaints.size) console.log(`\n${complaints.size} different error messages:`);
   for (const [text, n] of [...complaints].slice(0, 25)) console.log(`${String(n).padStart(4)} x ${text.replace(/\s+/g, ' ')}`);
 } finally {

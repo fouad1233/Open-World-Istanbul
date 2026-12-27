@@ -5,6 +5,7 @@ import { apparentSize, chooseSkyline, DETAIL, HORIZON, levelFor, SKYLINE_BUDGET,
 import type { Floors } from './floor/floors.ts';
 import { groundUnder } from './floor/ground-under.ts';
 import { Skyline, type SkylineShape } from './scene/skyline.ts';
+import { Threads } from './scene/threads.ts';
 import { stepsOf } from './scene/spots.ts';
 import { Stand, type Rest, type StandDeps } from './scene/stand.ts';
 
@@ -12,6 +13,8 @@ import { Stand, type Rest, type StandDeps } from './scene/stand.ts';
 const SOLID = 130;
 const SOLID_HOLD = 60;
 const PLAN_SECONDS = 0.2;
+/** Metres around a place of arrival within which everything stands in full detail, and how long the place counts. */
+const ARRIVAL_REACH = 150, ARRIVAL_SECONDS = 12;
 /** New vertices of the skyline per picture; a millisecond or two. */
 const SKYLINE_WRITE = 12_000;
 /** While nobody changes places with a model the skyline is only checked this often. */
@@ -47,11 +50,16 @@ export class LandmarkSystem {
   readonly #byTile = new Map<TileKey, Landmark[]>();
   readonly #byHome = new Map<TileKey, Landmark[]>();
   readonly #skyline = new Skyline();
+  readonly #threads = new Threads();
+  /** What the lines were made from. */
+  #strung = '';
   /** Silhouettes on their way. */
   readonly #waiting = new Map<Landmark, Promise<void>>();
   #drawn: ReadonlySet<SkylineShape> = new Set();
   #farJobs = 0;
   #clock = Infinity;
+  /** Where somebody is about to arrive, `performance.now()` until which that counts. */
+  #arrival: { x: number; z: number; until: number } | null = null;
   #skylineAge = Infinity;
   level: QualityLevel;
 
@@ -66,16 +74,30 @@ export class LandmarkSystem {
       put(this.#byHome, l.site.tile, l);
       for (const key of l.site.tiles) put(this.#byTile, key, l);
     }
-    deps.render.scene.add(this.#skyline.root);
+    deps.render.scene.add(this.#skyline.root, this.#threads.mesh);
   }
 
-  get stats(): { models: [number, number]; silhouettes: number; triangles: number; drawCalls: number; broken: string[] } {
+  get stats(): { models: [number, number]; silhouettes: number; triangles: number; drawCalls: number; threads: number; broken: string[] } {
     const models: [number, number] = [0, 0];
     for (const l of this.#all) if (l.stand) models[l.stand.lod]++;
     return {
-      models, silhouettes: this.#all.filter((l) => l.far).length, triangles: this.#skyline.triangles, drawCalls: this.#skyline.drawCalls,
+      models, silhouettes: this.#all.filter((l) => l.far).length, triangles: this.#skyline.triangles, drawCalls: this.#skyline.drawCalls, threads: this.#threads.count,
       broken: this.#all.filter((l) => l.broken.size).map((l) => `${l.site.name} (LOD ${[...l.broken].join(', ')})`),
     };
+  }
+
+  /** Somebody will stand here in a moment: what is close to the place is built as if he were there already. */
+  async arrive(x: number, z: number): Promise<void> {
+    const arrival = (this.#arrival = { x, z, until: performance.now() + ARRIVAL_SECONDS * 1000 }), scale = DETAIL[this.level];
+    this.#clock = Infinity;
+    await Promise.all(this.#all.map(async (l) => {
+      const { site } = l, distance = Math.max(0, Math.hypot(site.x - x, site.z - z) - site.entry.radius);
+      if (distance > ARRIVAL_REACH || this.#available(l, levelFor(distance, site, l.stand?.lod ?? 2, scale)) !== 0) return;
+      l.distance = distance;
+      // The coarse model may be on its way already.
+      for (let i = 0; i < 3 && l.stand?.lod !== 0 && !l.broken.has(0) && this.#arrival === arrival; i++) await this.#raise(l, 0);
+      await Promise.all([l.stand?.solid(true), this.#walk(l)]);
+    }));
   }
 
   /** Loading screens and teleports wait until the landmarks of a near tile stand and can be walked on. */
@@ -115,15 +137,18 @@ export class LandmarkSystem {
       l.stand = null;
     }
     this.#skyline.dispose();
+    this.#threads.dispose();
   }
 
   #plan(): void {
     const eye = this.#deps.render.camera.position, scale = DETAIL[this.level];
+    if (this.#arrival && performance.now() > this.#arrival.until) this.#arrival = null;
     const wanted: Array<{ l: Landmark; lod: 0 | 1 }> = [];
     let running = 0;
     for (const l of this.#all) {
       const { site } = l, { radius, height } = site.entry, above = eye.y - (l.stand?.y ?? l.far?.full.y ?? 0) - height;
       l.distance = Math.hypot(Math.max(0, Math.hypot(site.x - eye.x, site.z - eye.z) - radius), Math.max(0, above));
+      if (this.#arrival) l.distance = Math.min(l.distance, Math.max(0, Math.hypot(site.x - this.#arrival.x, site.z - this.#arrival.z) - radius));
       const lod = this.#available(l, levelFor(l.distance, site, l.stand?.lod ?? 2, scale));
       // A LOD 1 on its way is welcome even when LOD 0 is wanted: something stands there sooner.
       if (l.loading && (lod === 2 || l.loading.lod < lod)) l.loading.stop.abort();
@@ -164,7 +189,7 @@ export class LandmarkSystem {
       // First the silhouette: it knows where the building touches the ground, and stands in when this model leaves again.
       if (!l.far && !l.broken.has(2)) await this.#silhouettes([l], priority);
       const { model, live } = await jobs.run('landmarks/build', { file, id, lod }, { priority, signal });
-      const rest: Rest = { colliders: model.colliders, anchors: model.anchors, bounds: model.bounds, live: live && lod === 0, moving: model.nodes.length > 1 };
+      const rest: Rest = { colliders: model.colliders, anchors: model.anchors, bounds: model.bounds, live: live && lod === 0, moving: model.nodes.length > 1, thin: !!l.far?.source.threads.length };
       const prepared = await this.#deps.models.prepare?.(Stand.key(l.site, lod), model, { moving: rest.moving, priority });
       const stand = await jobs.main(() => new Stand(this.#deps, l.site, lod, this.#ground(l), rest, model), { priority, signal }).finally(prepared);
       if (l.stand && this.#isSolid(l)) await stand.solid(true);
@@ -257,8 +282,8 @@ export class LandmarkSystem {
   #place(l: Landmark, source: Silhouette): void {
     const { site: { x, z, yaw, entry, floodlight } } = l;
     const count = (m: Silhouette['full']): number => Object.values(m).reduce((n, { indices }) => n + indices.length / 3, 0);
-    const shape = (meshes: Silhouette['full'], y: number): SkylineShape => ({ meshes, x, y, z, yaw, height: entry.height, floodlight });
-    l.far = { source, full: shape(source.full, 0), coarse: shape(source.coarse, 0), triangles: { full: count(source.full), coarse: count(source.coarse) } };
+    const shape = (level: 'full' | 'coarse', y: number): SkylineShape => ({ meshes: source[level], thin: source.thin[level], x, y, z, yaw, height: entry.height, floodlight });
+    l.far = { source, full: shape('full', 0), coarse: shape('coarse', 0), triangles: { full: count(source.full), coarse: count(source.coarse) } };
     const y = this.#ground(l);
     l.far.full.y = l.far.coarse.y = y;
     this.#skylineAge = Infinity;
@@ -296,9 +321,23 @@ export class LandmarkSystem {
     return apparentSize(l.distance, l.site.entry.radius, l.site.entry.height);
   }
 
+  /** Lines of everything slender in sight, whatever its level: they fade where the model itself is thick enough. */
+  #string(reach: number): void {
+    const list = this.#all.filter((l) => l.far?.source.threads.length && l.distance < reach && this.#size(l) >= VISIBLE);
+    const dark = (l: Landmark): boolean => l.stand?.lod === 0 && l.stand.rest.live;
+    const key = list.map((l) => `${l.site.id} ${l.far!.full.y} ${dark(l)}`).join();
+    if (key === this.#strung) return;
+    this.#strung = key;
+    this.#threads.show(list.map((l) => {
+      const { x, y, z, yaw, floodlight } = l.far!.full;
+      return { threads: l.far!.source.threads, x, y, z, yaw, floodlight, dark: dark(l) };
+    }));
+  }
+
   #drawSkyline(): void {
     this.#skylineAge = 0;
     const reach = Math.min(HORIZON, this.#deps.render.quality.farRadius);
+    this.#string(reach);
     const list = this.#all.filter((l) => l.far && !l.stand && l.distance < reach);
     const choice = chooseSkyline(list.map((l) => ({ size: this.#size(l), isFull: this.#drawn.has(l.far!.full), ...l.far!.triangles })), SKYLINE_BUDGET[this.level]);
     const wanted = list.flatMap((l, i) => (choice[i] ? [{ shape: l.far![choice[i]], size: this.#size(l) }] : []));

@@ -1,5 +1,5 @@
 import { BufferAttribute, InstancedBufferGeometry, MeshStandardNodeMaterial, type Node } from 'three/webgpu';
-import { attribute, cos, float, Fn, mix, positionPrevious, select, sin, transformNormalToView, varying, vec2, vec3 } from 'three/tsl';
+import { attribute, cameraProjectionMatrix, cameraViewMatrix, cos, float, Fn, mix, positionPrevious, screenSize, select, sin, smoothstep, transformNormalToView, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { globals } from '@kit/render/index.ts';
 
 type F = Node<'float'>;
@@ -59,9 +59,11 @@ export function mosqueGeometry(): InstancedBufferGeometry {
 
 export function mosqueMaterial(): MeshStandardNodeMaterial {
   const m = new MeshStandardNodeMaterial(), site = attribute<'vec4'>('site', 'vec4') as V4, size = attribute<'vec4'>('size', 'vec4') as V4, p = attribute<'vec3'>('position', 'vec3'), n = attribute<'vec3'>('normal', 'vec3'), part = attribute<'float'>('part', 'float');
-  const w = size.x as F, d = size.y as F, small = w.min(d) as F, tall = small.mul(0.62).add(5) as F, thin = small.mul(0.035).add(0.55) as F, tower = part.greaterThan(1.5);
+  // A minaret never gets narrower than a pixel. It cannot become paler like a thread, so it sinks before it is only a dash.
+  const pixel = cameraProjectionMatrix.mul(cameraViewMatrix.mul(vec4(site.xyz, 1))).w.max(0.1).mul(2).div(cameraProjectionMatrix.mul(vec4(0, 1, 0, 0)).y.mul(screenSize.y)) as F;
+  const w = size.x as F, d = size.y as F, small = w.min(d) as F, tall = small.mul(0.62).add(5) as F, real = small.mul(0.035).add(0.55) as F, tower = part.greaterThan(1.5), thin = real.max(pixel.mul(0.5)) as F, left = smoothstep(0.1, 0.25, real.div(pixel)) as F;
   const hall = p.xz.mul(vec2(w, d)) as V2, spire = vec2(p.x.sub(10).mul(thin).add(w.mul(0.45)), p.z.mul(thin).sub(d.mul(0.22))) as V2, local = select(tower, spire, hall) as V2;
-  const c = cos(site.w), s = sin(site.w), turn = (v: V2): V2 => vec2(v.x.mul(c).add(v.y.mul(s)), v.y.mul(c).sub(v.x.mul(s))) as V2, xz = turn(local).add(site.xz) as V2, at = vec3(xz.x, site.y.add(p.y.mul(tall)), xz.y) as V3;
+  const c = cos(site.w), s = sin(site.w), turn = (v: V2): V2 => vec2(v.x.mul(c).add(v.y.mul(s)), v.y.mul(c).sub(v.x.mul(s))) as V2, xz = turn(local).add(site.xz) as V2, at = vec3(xz.x, site.y.add(p.y.mul(tall).mul(select(tower, left, float(1)))), xz.y) as V3;
   m.positionNode = Fn(() => {
     positionPrevious.assign(at);
     return at;

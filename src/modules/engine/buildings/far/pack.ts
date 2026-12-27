@@ -9,7 +9,9 @@ export const BOX_STRIDE = 8;
 /** A box is drawn as long as it is larger than about two pixels: metres at which each step begins. */
 export const STEPS = [0, 1800, 3000, 4600, 7000, 11000, 17000] as const;
 /** Smallest size in metres that is still drawn from that distance on. */
-const SMALLEST = [0, 3.5, 6, 9, 13.5, 21, 34];
+export const SMALLEST = [0, 3.5, 6, 9, 13.5, 21, 34];
+/** The same as a slope, metres of house per metre of distance: the shader sinks every house before its tile leaves it out. */
+export const LEAST = 0.00202;
 
 /**
  * Describes every building of the city in 32 bytes, with the same colours, floors and roofs as from close by.

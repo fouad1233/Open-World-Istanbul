@@ -4,6 +4,8 @@ import { CLASSES, SIDES } from './names.ts';
 import { el, Fader, icon, type HudPart, type HudWorld } from './part.ts';
 
 const SHOW = 5;
+/** Metres in one picture that nothing drives: somebody was put somewhere else. */
+const JUMP = 60;
 const both = (text: string): LocalText => ({ tr: text, en: text });
 const joined = (a: LocalText, b: LocalText): LocalText => ({ tr: `${a.tr} · ${b.tr}`, en: `${a.en} · ${b.en}` });
 
@@ -30,6 +32,12 @@ class NameCard {
     if (small) this.#world.ui.write(this.#small, small);
     this.fader.show(seconds);
   }
+
+  /** The name is no longer true. */
+  clear(): void {
+    this.#last = '';
+    this.fader.hide();
+  }
 }
 
 /** Where am I and what am I driving: district, vehicle, and the street on its enamel plate. */
@@ -43,6 +51,9 @@ export class NameCards implements HudPart {
   #poll = 0;
   #candidate = '';
   #shownStreet = '';
+  #x = NaN;
+  #z = NaN;
+  readonly #announce: (d: DistrictManifest) => void;
 
   constructor(world: HudWorld) {
     this.#world = world;
@@ -51,7 +62,7 @@ export class NameCards implements HudPart {
     this.#district = new NameCard(world, 'district', 30);
     this.#vehicle = new NameCard(world, 'vehicle', 40);
     const { events } = world.ctx;
-    const announce = (d: DistrictManifest): void => {
+    const announce = this.#announce = (d: DistrictManifest): void => {
       const side = SIDES[d.side];
       this.#district.show(d.name, d.municipality === d.name.tr ? side : joined(both(d.municipality), side));
     };
@@ -72,7 +83,24 @@ export class NameCards implements HudPart {
     ];
   }
 
+  /** After a teleport the old names go at once and the new place is said, without waiting for the world to settle. */
+  #watchJump(): void {
+    const at = this.#world.player?.position;
+    if (!at) return;
+    const jumped = Math.hypot(at.x - this.#x, at.z - this.#z) > JUMP;
+    this.#x = at.x;
+    this.#z = at.z;
+    if (!jumped) return;
+    this.#district.clear();
+    this.#street.hide();
+    this.#candidate = this.#shownStreet = '';
+    this.#poll = 0;
+    const district = this.#world.ctx.services.tryGet('world')?.districtAt(at.x, at.z);
+    if (district) this.#announce(district);
+  }
+
   update(dt: number): void {
+    this.#watchJump();
     if ((this.#poll += dt) > 0.6) {
       this.#poll = 0;
       this.#lookForStreet();

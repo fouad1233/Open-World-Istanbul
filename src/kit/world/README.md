@@ -7,6 +7,7 @@ flowchart LR
   N[names.ts: publicPlaceName] --> D
   B[(.owt)] --> D[decode-tile.ts<br/>paint.ts: polygons into the class raster] --> P[zones.ts: terrain patches] --> C[clear zones] --> T[TileData]
   S[TileSource<br/>can be copied to a worker] --> O["openTile(source)"] --> B
+  T --> PV["paving.ts: which cells the streets touch,<br/>strips between carriageways"]
   T --> H["heights.ts: sampleHeight, nodeNormal, gridIndices"]
   F[(far.owc)] --> FD[decode-far.ts] --> U[FarData]
   R[(roads.owc)] --> RD["decode-roads.ts: openRoads"] --> RT[RoadData]

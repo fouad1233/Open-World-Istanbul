@@ -1,11 +1,14 @@
 import type { Vec2 } from '@contracts';
 import { shifted, sweepRoof, type BuildingPlan, type Front, type Ring } from '@kit/facade/index.ts';
-import { roll, shade } from '@kit/facade/dice.ts';
+import { shade } from '@kit/facade/dice.ts';
 import { triangulate } from '@kit/model/index.ts';
 import { EDGE } from '@kit/world/index.ts';
+import { hutOf, roofSpots } from './roof-spots.ts';
 import type { Soup } from './soup.ts';
 
 const BOARD = 0.16, COPING = 0.2;
+/** From 320 m on the wall round a flat roof is a pale rim of this width, and the largest things on it are plain boxes. */
+const FAR_COPING = 0.45, FAR_THINGS = 2;
 
 /** Roof of one building. `near` adds what only shows from close by: eaves boards, soffits, inner sides of parapets. */
 export function buildRoof(s: Soup, plan: BuildingPlan, near: boolean): void {
@@ -15,9 +18,12 @@ export function buildRoof(s: Soup, plan: BuildingPlan, near: boolean): void {
   else {
     const y = near ? eaves : eaves + spec.parapet - 0.12;
     s.paint(spec.roof.mat, spec.roof.color, near ? 0.9 : 1);
-    lid(s, rings, y);
+    const rims = near || spec.parapet <= 0 ? [] : rings.map((r) => shifted(r, new Array<number>(r.x.length).fill(r.hole ? -FAR_COPING : FAR_COPING))), rimmed = rims.length > 0 && rims.every(Boolean);
+    lid(s, rimmed ? (rims as Ring[]) : rings, y);
+    if (rimmed) rings.forEach((r, i) => rim(s, plan, r, rims[i]!, y));
     if (near && spec.parapet > 0) for (const r of rings) parapet(s, plan, r);
     stairHut(s, plan, y);
+    if (!near) farThings(s, plan, y);
   }
   // Bellies and lids of bay windows.
   for (const p of plan.plates) {
@@ -105,6 +111,26 @@ function pitched(s: Soup, plan: BuildingPlan, near: boolean, gables = plan.spec.
   });
 }
 
+/** Top of the parapet from far away. */
+function rim(s: Soup, plan: BuildingPlan, r: Ring, inner: Pick<Ring, 'x' | 'z'>, y: number): void {
+  s.paint('concrete', shade(plan.spec.trim, 0.92));
+  for (let e = 0, n = r.x.length; e < n; e++) {
+    const f = (e + 1) % n;
+    s.quad([r.x[e], y, r.z[e], r.x[f], y, r.z[f], inner.x[f], y, inner.z[f], inner.x[e], y, inner.z[e]], 0, 1, 0);
+  }
+}
+
+/** The tanks and collectors of `relief/roofs.ts`, at the same places, as boxes. */
+function farThings(s: Soup, plan: BuildingPlan, y: number): void {
+  const { homes, frame, spots } = roofSpots(plan);
+  let left = FAR_THINGS;
+  for (const { x, z, kind } of spots) {
+    const look = !homes ? ([1, 0.7, 1.3, 0xb5b8b6] as const) : kind < 0.24 ? ([0.6, 0.6, 1.3, 0xc4c8c8] as const) : kind < 0.44 ? ([1, 0.7, 1, 0x3a4450] as const) : null;
+    if (!look || left-- <= 0) continue;
+    s.paint('metal-painted', look[3]).frame({ ...frame, x, y, z }).box(-look[0], look[0], 0, look[2], -look[1], look[1], 31);
+  }
+}
+
 function parapet(s: Soup, plan: BuildingPlan, r: Ring): void {
   const { spec, eaves } = plan, n = r.x.length, top = eaves + spec.parapet, inner = shifted(r, new Array(n).fill(COPING)), outer = shifted(r, new Array(n).fill(-0.05));
   if (!inner || !outer) return;
@@ -115,35 +141,6 @@ function parapet(s: Soup, plan: BuildingPlan, r: Ring): void {
     s.quad([outer.x[e], top + 0.05, outer.z[e], outer.x[f], top + 0.05, outer.z[f], inner.x[f], top + 0.05, inner.z[f], inner.x[e], top + 0.05, inner.z[e]], 0, 1, 0);
     s.quad([outer.x[e], top - 0.04, outer.z[e], outer.x[f], top - 0.04, outer.z[f], outer.x[f], top + 0.05, outer.z[f], outer.x[e], top + 0.05, outer.z[e]], nx, 0, nz);
   }
-}
-
-/** Where the stairs come out onto a flat roof; null when the roof is too small. */
-export function hutOf(plan: BuildingPlan): { x: number; z: number; ux: number; uz: number; w: number; d: number; h: number } | null {
-  const { spec, rings } = plan, r = rings[0];
-  if (spec.roof.pitch > 0 || spec.floors < 3 || rings.length > 1 || r.x.length > 8 || roll(spec.seed, 90) < 0.15) return null;
-  let cx = 0, cz = 0;
-  for (let i = 0; i < r.x.length; i++) {
-    cx += r.x[i] / r.x.length;
-    cz += r.z[i] / r.x.length;
-  }
-  let e = 0, long = 0;
-  for (let i = 0; i < r.x.length; i++) {
-    const j = (i + 1) % r.x.length, l = Math.hypot(r.x[j] - r.x[i], r.z[j] - r.z[i]);
-    if (l > long) {
-      long = l;
-      e = i;
-    }
-  }
-  const j = (e + 1) % r.x.length, ux = (r.x[j] - r.x[e]) / long, uz = (r.z[j] - r.z[e]) / long;
-  // Distance from the middle to the nearest wall limits the size.
-  let near = Infinity;
-  for (let i = 0; i < r.x.length; i++) {
-    const k = (i + 1) % r.x.length, dx = r.x[k] - r.x[i], dz = r.z[k] - r.z[i];
-    near = Math.min(near, Math.abs(((cx - r.x[i]) * dz - (cz - r.z[i]) * dx) / (Math.hypot(dx, dz) || 1)));
-  }
-  if (near < 3) return null;
-  const tall = spec.floors > 9 ? 3.4 : 2.5, w = Math.min(near * 1.1, spec.floors > 9 ? 8 : 4.2), side = (roll(spec.seed, 91) - 0.5) * near * 0.5;
-  return { x: cx + ux * side, z: cz + uz * side, ux, uz, w, d: Math.min(near, 3.2), h: tall };
 }
 
 function stairHut(s: Soup, plan: BuildingPlan, y: number): void {

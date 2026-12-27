@@ -8,8 +8,8 @@ export type GroundAt = (x: number, z: number, out: Ground) => boolean;
 
 const flat = (): Ground => ({ y: 0, nx: 0, ny: 1, nz: 0 });
 const foot = new Float64Array(6), probe = flat(), ahead = flat();
-/** Steps higher than this are walls, metres. */
-const HIGHEST = 0.5;
+/** Steps higher than this are walls, benches or planters, metres: two stairs still fit. */
+const HIGHEST = 0.36;
 
 /** One instance per person. */
 export class Footing {

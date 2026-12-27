@@ -15,9 +15,11 @@ flowchart TB
   S[render-system.ts<br/>RenderService] --> M[matrices.ts<br/>one matrix pass per frame] --> P
   subgraph P[post-chain.ts]
     direction LR
-    Z[occluders.ts<br/>walls first, ground last] --> A[scene pass<br/>HDR + depth] --> AO[ambient-occlusion.ts<br/>GTAO, half size] --> B[bloom<br/>quarter size] --> L[look.ts<br/>film curve, grade, 8 bit] --> F[edges.ts<br/>smooth outlines, sharp surfaces] --> X[enlarge.ts<br/>along the edges, vignette, noise]
+    Z[occluders.ts<br/>walls first, ground last] --> A[scene pass<br/>HDR + depth] --> MB[motion.ts<br/>blur of fast travel] --> AO[ambient-occlusion.ts<br/>GTAO, half size<br/>contact.ts on medium] --> PE[small-picture.ts<br/>effects of other modules:<br/>light shafts] --> B[bloom<br/>quarter size] --> L[look.ts, grade.ts<br/>film curve, colours of the hour, 8 bit] --> F[edges.ts<br/>smooth outlines, sharp surfaces] --> X[enlarge.ts<br/>along the edges, vignette, noise]
   end
   P --> C[(canvas in #game)]
+  P --> MI[mirror.ts<br/>the city below the water, every 2nd or 3rd picture] --> MK[(kit/render/mirror.ts<br/>sheet, smeared)]
+  MT[mirror-things.ts<br/>the largest 150] --> MI
   A -. 32×18 picture, 5 times a second .-> X[exposure-meter.ts] -. exposure .-> L
   S --> D[device-loss.ts<br/>message + reload]
 ```
@@ -34,13 +36,19 @@ flowchart TB
 | `rehearsal.ts` | puts a stand-in of every kind of mesh in the scene, hidden or not, through all passes without drawing it: behind the loading screen and the menus several at once, while playing one every 6 pictures |
 | `matrices.ts` | one matrix pass per frame; only what moved, hangs elsewhere or was written by hand gets a new world matrix |
 | `quick-draw.ts` | three.js asks every value, texture and buffer of every thing in every picture. Here each kind of thing (shader, material, pass) is looked at once, a single thing sends only what is new about it; 90 % of the things take this short way. `owi.services.get('render').renderer.quickDraw.on = false` switches it off to compare |
-| `governor.ts` | render scale first, then preset; every failed attempt doubles the wait, so it does not swing |
-| `post-chain.ts` | builds the effects of a preset; a new quality builds a new chain |
+| `governor.ts` | render scale first, in steps of 5 to 10 %, after two slow decisions in a row; then, below 42 frames, the preset. A step up that failed is taken back alone and every failed attempt doubles the wait, so it does not swing |
+| `post-chain.ts` | builds the effects of a preset; a new quality builds a new chain. When the scene gets smaller or larger than the canvas another last pass takes over; the old one paints on until its shader is there, otherwise the canvas would be black for a few pictures |
 | `edges.ts` | FXAA 3.11 and the sharpening of FSR in one pass, in the size of the scene |
 | `enlarge.ts` | the enlarging of FSR in the last pass, straight onto the canvas; calm places cost four reads. Left out when the scene has at least 96 % of the canvas |
 | `occluders.ts` | order of drawing: a depth-only twin of the house walls first, then people, the city, paving, terrain, sky. Not on Apple cards, which find hidden surfaces themselves |
+| `mirror.ts` | the world upside down below the sea, or below a wet street: see *Mirror* |
+| `mirror-math.ts`, `mirror-things.ts` | camera in the mirror, near plane laid into the water for all three ways of counting depth; what gets the layer of the mirror |
 | `ambient-occlusion.ts` | GTAO from depth only, blur along surfaces, upscale without halos, fades out by 1.8 km |
+| `contact.ts` | occlusion of `medium`: seven looks in a third of the size, for a sixth of the price of GTAO |
+| `small-picture.ts` | paints an effect in a part of the size, blurs it along surfaces, enlarges it along the depth; one read where the surface goes on |
 | `look.ts` | film curve with real blacks and soft highlights (no logarithm, no power), white balance by day and by lamplight, vignette |
+| `grade.ts` | colours that follow the sun, the clock, rain, fog and snow: see *Colours* |
+| `motion.ts` | blur of fast travel; what rides along stays sharp: see *Motion blur* |
 | `exposure-meter.ts` | 1 by day, 2.4 at night, corrected by half of what the meter reads |
 | `default-light.ts` | midday light when there is no `environment` |
 | `bench.ts` | test street, only with `?bench` |
@@ -52,7 +60,7 @@ flowchart TB
 | Most pixels | 0.95 M | 2.1 M | 3.7 M | 8.3 M |
 | The same on a screen with ratio 1.5 or more | 0.76 M | 1.7 M | 3.0 M | 8.3 M |
 | Shadows (map, cascades, metres) | 1024, 1, 90 | 1536, 2, 160 | 2048, 3, 260 | 3072, 4, 400 |
-| Occlusion / bloom | no / no | no / yes | yes / yes | yes / yes |
+| Occlusion / bloom | no / no | contact, GTAO from high on / yes | yes / yes | yes / yes |
 | Antialiasing | edges.ts | edges.ts | edges.ts | edges.ts |
 
 Shadows switched off in the settings: `shadowCascades`, `shadowMapSize` and `shadowDistance` are 0; the module that owns the sun turns `castShadow` off.
@@ -68,6 +76,12 @@ Shadows switched off in the settings: `shadowCascades`, `shadowMapSize` and `sha
 - Every mesh that hangs in the scene, hidden or not, gets its shaders ahead of time (`rehearsal.ts`): create pools at the start, not at first use. `await render.precompile(object)` does the same for a thing that is not in the scene yet, all passes included.
 - Never touch `renderer.toneMappingExposure`; the meter writes it every frame.
 
+## Effects of other modules
+
+`render.addPostEffect(effect)` (`contracts/ext/render.ts`) puts a small picture on the light of the scene, before glow and film; what it returns takes the effect away again. The module writes only `paint`
+(one pixel, black = nothing) and `blend`; size, blur, enlarging and life time are the business of `post-chain.ts`. While `active` is false no pass runs and nothing is read. The first eight pictures are painted
+in any case, so the shaders are there before the fog comes. The name of a texture becomes an identifier in the shader: a space in it breaks the pipeline.
+
 ## Looking and measuring
 
 - `?quality=low|medium|high|ultra` for one run. `?shot` uses `high`, no governor, and exposure without delay.
@@ -78,6 +92,28 @@ Shadows switched off in the settings: `shadowCascades`, `shadowMapSize` and `sha
 - WebGPU GPU times need the `timestamp-query` feature; `gpuMs` is 0 without it.
 - A triangle with a corner exactly in the plane of the camera gets wrong shadows in the software renderer. Move the camera a little before you look for a bug.
 - Processor time measured on the build server (thread time, tiny canvas, 1270 to 1290 draw calls): `low` 11.1 ms, `high` 14.5 ms, with WebGL2 10.4 and 11.7 ms. That is about 9 to 11 µs per draw call, and the profile shows it inside three.js and the browser, not in this module. Fewer draw calls are the only real saving.
+
+## Mirror
+
+After the picture the scene is drawn once more for a camera reflected in a plane: y = 0 while the card has painted a pixel of the sea (occlusion query of the sea mesh, `mirror.seaInSight`),
+otherwise the wet street 7 to 14 m ahead (three heights give its slope). The reflected camera is mirrored a second time from left to right, so front faces stay front faces and every shader and pipeline of the
+picture fits; `renderer.render` runs outside the pass node, so the records of the mirror are its own and the occlusion query is not disturbed.
+
+- Size: a third of the scene along each side on `medium`, every third picture; half and every second on `high` and `ultra`. Not on `low`, not on phones: they keep `water/horizon.ts`.
+- Surfaces read copies in `@kit/render/mirror.ts`, never the drawing itself: a wet street is in the drawing too. One `sheet` holds the image, 1 / distance and two smeared copies, because
+  paving and terrain have room for one more texture (16 at most on many devices) and for no sampler; water reads `smeared`, which has coarser copies.
+- With the distance a reader finds the place of a thing in an image that is up to three pictures old, so nothing swims.
+- No depth pass of the walls, no sky, no small things. Shadow maps are drawn once per frame anyway and only read here.
+- Cost on `medium` (1.68 M pixels), estimated from the size of the passes and from reading the shaders, not counted like the table below; painted share and overdraw are assumptions:
+
+  | | sea in sight | wet street |
+  | --- | --- | --- |
+  | Drawing, 0.19 M pixels, a third of the pictures | 35 % painted, 1.4 times: 0.04 | all painted, 1.6 times: 0.14 |
+  | Copies | 0.01 | 0.01 |
+  | Reading it, per pixel about 250 / 10 on water (instead of 140 / 6 of the skyline), 320 / 21 on ground | 0.8 M: 0.09 | 0.6 M: 0.19 |
+  | Sum, billions of operations per picture | 0.14, about 4 % | 0.34, about 7 % |
+- Open: with `?webgl` the sea is mirrored but a wet street was not (probably the occlusion query never says that the sea is hidden); the processor time and a ride with a fast camera are not measured yet.
+- F3 *mirror*. Off: no pass, targets of one pixel, one comparison per pixel of water.
 
 ## New shaders
 
@@ -94,7 +130,38 @@ A device gets hot when it does more than anybody sees. So:
 - the preset is the richest one with which the card works 60 % of the time or less (`calibration.ts`), not the richest one that just fits;
 - *Hız raporu* in the settings (`showFps`) prints one line to photograph: frame rate, longest frame, processor and card in milliseconds, preset, pixels of the scene → of the canvas, draw calls, triangles.
 
+## Motion blur
+
+```mermaid
+flowchart LR
+  V[speed of the own vehicle<br/>50 km/h nothing, 130 all] --> W[way in 1/240 s]
+  B[boxes: own vehicle, 12 nearby that move<br/>place in the picture, turn, way] --> P
+  W --> P[pixel: depth → place, 1/240 s ago → place<br/>under 0.75 pixel: done] --> R[6 reads between the two<br/>at most 2 % of the width] --> F[film curve]
+```
+
+- Only the way of the vehicle counts, read from its speed and not from the camera: looking around, shaking and changing the view blur nothing.
+- A pixel in the box of a vehicle goes the way of that vehicle: none in the own one, twice as long for oncoming cars.
+- Reads that land in the box beside the pixel, or clearly nearer than it, do not count: nothing sharp bleeds into the road. Glass and particles have no depth and go with what is behind them.
+- Off on foot, in public transport without a vehicle of one's own, in the photo mode, on phones and with `prefers-reduced-motion`. It is a branch of the pass with the film curve: no pass, no target, no shader of its own.
+- Trap: a new kind of vehicle on which people stand or sit in the open needs its space in `roomOf`.
+
+## Colours
+
+A look has lift, gamma, gain, contrast about the middle grey and saturation. `toneOf` mixes seven of them by height of the sun, clock, wetness, rain, view and snow;
+the processor turns the result into one cubic per colour channel, so a pixel pays three multiplications and no power. Warm pixels (skin, wood, lamps) follow the saturation only by a third.
+`natural` leaves the branch out and shows the bare film curve. The filters of the photo mode lie on top of the finished picture and stay as they are.
+
 ## What a picture costs the card
+
+Added later, counted by hand from the source, scalar operations; `medium`, 1.68 M pixels, sum of a picture 3.8 to 5.6 billion:
+
+| Pass | per pixel: operations / reads | per picture |
+| --- | --- | --- |
+| Grade | 40 / 0 | 0.07 billion, 1.2 to 1.8 % |
+| Motion blur, below 50 km/h or off | 1 / 0 | nothing |
+| Motion blur, pixels that hardly move (sky, distance, middle) | 45 to 70 / 1 | |
+| Motion blur, pixels that move | 175 / 13, beside a vehicle 290 / 13 | with 35 % of such pixels 0.16 billion, 3 to 4 % |
+
 
 Measured by counting: occlusion queries give the pixels every drawing really paints, the generated WGSL gives operations and texture reads per pixel
 (both branches of a condition count in materials; in `edges.ts` and `enlarge.ts` they are weighted with the share of calm pixels in the pictures).
@@ -125,3 +192,16 @@ Preset `medium` on a Retina screen, canvas 3.69 M pixels. *Before* = one 2.10 M 
 - 4 × MSAA was not taken: three.js keeps the four samples of 8 bytes in memory instead of only in the tile, the depth that particles and occlusion read
   would need a copy of its own, and leaves cut out by alpha as well as bright lamps would still have steps.
 - Per pixel the scene spends about 900 operations on light, air and lamps, 1000 more in walls, 500 in paving, terrain and people. That is now the largest item by far.
+
+### Air, contact and soft shadows
+
+Estimated from the shader code, not measured, for `medium` with 1.68 M pixels of the scene; the share is that of 3.8 to 5.6 billion operations. All three together: 7 to 10 %.
+
+| Effect | Pixels | per pixel: operations / reads | Sum | Share |
+| --- | --- | --- | --- | --- |
+| Light shafts by day: walk, two blurs, enlarging | 0.105 M, twice 0.105 M, 1.68 M | 630 / 10, 96 / 5, 25 / 2 | 0.13 G | 2.3 to 3.4 % |
+| The same by night, 8 lamps, half of them in reach | as above | 550 / 1, 96 / 5, 25 / 2 | 0.12 G | 2.8 % |
+| Contact occlusion: looks, two blurs, enlarging | 0.187 M, twice 0.187 M, 1.68 M | 430 / 12, 96 / 5, 25 / 2 | 0.16 G | 2.8 to 4.1 % |
+| Soft shadows: looks; width of the edge | 1.0 M in the nearest map; a tenth of them | +75 / +3; +100 / +8 | 0.09 G | 1.5 to 2.2 % |
+
+At noon in clear air and on `low` and phones the shafts cost nothing.

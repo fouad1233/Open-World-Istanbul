@@ -1,6 +1,6 @@
 import { MeshStandardNodeMaterial, type Node } from 'three/webgpu';
-import { attribute, float, fwidth, int, max, min, mix, positionGeometry, select, smoothstep, uv, varying, vec2, vec3 } from 'three/tsl';
-import { sampleSurface, textureLayer, weather } from '@kit/render/index.ts';
+import { attribute, float, fwidth, int, max, min, mix, normalMap, positionGeometry, select, smoothstep, uv, varying, vec2, vec3 } from 'three/tsl';
+import { globals, sampleSurface, textureLayer, weather } from '@kit/render/index.ts';
 import { MARK, type Mark } from './build/mark-kinds.ts';
 import { cloud, wear } from './noise.ts';
 
@@ -8,6 +8,9 @@ type F = Node<'float'>;
 type V2 = Node<'vec2'>;
 type V3 = Node<'vec3'>;
 type V4 = Node<'vec4'>;
+
+/** Metres from a lane line to the middle of the lane on its right and from there to the tyres. The band painted beside a line ends at 2.25 m, so both are a little small. */
+const LANE = 1.33, TYRE = 0.57, TRACK = 0.36;
 
 /** What one kind of mark looks like at a pixel. */
 interface Coat { color: V3; alpha: F; roughness: F; metalness: F }
@@ -36,16 +39,24 @@ export function marksMaterial(): MeshStandardNodeMaterial {
   const holes = asphalt.height.mul(0.45).add(small.r.mul(0.5)).add(wide.g.mul(0.55)).add(seed.mul(0.18)) as F;
   const kept = smoothstep(wear.mul(0.42), wear.mul(0.42).add(0.24), holes).mul(0.92) as F;
   const white = grey(0.7).mul(vec3(1, 0.985, 0.94)).mul(small.b.mul(0.22).add(wide.b.mul(0.2)).add(0.72)) as V3;
-  const paint = (shape: F): Coat => ({ color: white, alpha: shape.mul(kept) as F, roughness: float(0.62) as F, metalness: float(0) as F });
+  // Glass beads in the paint send the light of lamps back: brighter at night, with fine smooth points.
+  const beads = smoothstep(0.55, 0.8, small.a).mul(smoothstep(0.03, 0.01, fr)) as F, coat = white.mul(globals.night.mul(beads.mul(0.5).add(0.25)).add(1)) as V3, gloss = beads.mul(-0.3).add(0.62) as F;
+  const paint = (shape: F): Coat => ({ color: coat, alpha: shape.mul(kept) as F, roughness: gloss, metalness: float(0) as F });
 
   const line = band(v, half, fv), dashes = band(wave(u, long.max(0.5) as F), 1.5, fu);
   // Oil in the middle of the lane, darker where cars wait.
-  const off = v.sub(1.65).div(0.6) as F, oil = off.mul(off).oneMinus().max(0).pow(2).mul(drift.r.mul(0.5).add(wide.r.mul(0.5))).mul(0.55) as F;
+  const bump = (at: number, wide: number): F => { const d = v.sub(at).div(wide); return d.mul(d).oneMinus().max(0).pow(2) as F; };
+  const oil = bump(LANE, 0.45).mul(drift.r.mul(0.5).add(wide.r.mul(0.5))).mul(0.4) as F;
+  // Tyres press the stones down and rub them dark and smooth. Against a low sun and under lamps these two bands shine, the crown between them does not.
+  const track = bump(LANE - TYRE, TRACK).add(bump(LANE + TYRE, TRACK)).mul(drift.b.mul(0.6).add(wide.a.mul(0.7)).add(0.1).min(1)).mul(wear.min(1)) as F;
+  // Before a track gets thinner than two pixels it becomes an even shade.
+  const dark = max(oil, mix(track.mul(0.62), wear.min(1).mul(0.16), smoothstep(0.12, 0.3, fv))) as F;
   const lane = (shape: F): Coat => {
-    const p = paint(shape), alpha = max(p.alpha, oil) as F;
-    return { ...p, color: mix(grey(0.022), white, p.alpha.div(alpha.max(1e-3))) as V3, alpha, roughness: mix(0.55, 0.62, p.alpha) as F };
+    const p = paint(shape), alpha = max(p.alpha, dark) as F, bare = mix(vec3(0.05, 0.049, 0.047).mul(asphalt.color), grey(0.022), oil.div(dark.max(1e-3)).mul(0.7).clamp());
+    return { ...p, color: mix(bare, coat, p.alpha.div(alpha.max(1e-3))) as V3, alpha, roughness: mix(asphalt.height.mul(-0.12).add(0.68), gloss, p.alpha) as F };
   };
 
+  const seep = smoothstep(0.04, 0.3, globals.wetness) as F;
   const inside = band(u, long, fu).mul(band(v, half, fv)) as F, toEdge = min(long.sub(u.abs()), half.sub(v.abs())) as F;
   const coats: Partial<Record<Mark, Coat>> = {
     [MARK.solid]: paint(line),
@@ -54,8 +65,9 @@ export function marksMaterial(): MeshStandardNodeMaterial {
     [MARK.zebra]: paint(bands(u.add(seed) as F, 1, 0.25, fu).mul(line) as F),
     [MARK.gutter]: {
       // Kerb at v = 0: dust, leaves and black water collect here.
-      color: mix(vec3(0.05, 0.045, 0.038), vec3(0.12, 0.1, 0.07), small.g) as V3,
-      alpha: v.div(half).oneMinus().clamp().pow(1.6).mul(wide.r.mul(0.6).add(small.r.mul(0.7))).mul(0.85) as F, roughness: float(0.95) as F, metalness: float(0) as F,
+      // Pale grit lies on it. After rain this strip stays wet when the crown of the road is dry again.
+      color: mix(mix(vec3(0.05, 0.045, 0.038), vec3(0.12, 0.1, 0.07), small.g), vec3(0.3, 0.27, 0.22), smoothstep(0.6, 0.78, small.a)).mul(mix(1, 0.35, seep)) as V3,
+      alpha: v.div(half).oneMinus().clamp().pow(1.6).mul(wide.r.mul(0.6).add(small.r.mul(0.7)).add(seep.mul(0.5))).mul(0.85).min(1) as F, roughness: mix(0.95, 0.3, seep) as F, metalness: float(0) as F,
     },
     [MARK.verge]: {
       // Edge of the asphalt at v = 0, the ground beside it at v > 0.
@@ -65,7 +77,7 @@ export function marksMaterial(): MeshStandardNodeMaterial {
     },
     [MARK.stain]: { color: grey(0.018), alpha: smoothstep(1, 0.1, r.div(half).add(small.r.sub(0.5).mul(1.1))).mul(0.5) as F, roughness: float(0.45) as F, metalness: float(0) as F },
     [MARK.seal]: {
-      color: grey(0.02), alpha: band(v.sub(drift.g.sub(0.5).mul(0.5)) as F, 0.028, fv).mul(band(u, long, fu)).mul(0.85) as F, roughness: float(0.5) as F, metalness: float(0) as F,
+      color: grey(0.02), alpha: band(v.sub(drift.g.sub(0.5).mul(0.5)) as F, 0.028, fv).mul(band(u, long, fu)).mul(0.85) as F, roughness: float(0.36) as F, metalness: float(0) as F,
     },
   };
   // Rail: running head, groove, guard, and the joint sealed with bitumen on both sides.
@@ -84,10 +96,10 @@ export function marksMaterial(): MeshStandardNodeMaterial {
   const slots = bands(u, 0.075, 0.019, fu).mul(band(v, 0.16, fv)) as F;
   coats[MARK.drain] = { color: mix(grey(0.085).mul(small.r.mul(0.7).add(0.7)), grey(0.004), slots) as V3, alpha: inside, roughness: float(0.55) as F, metalness: slots.oneMinus().mul(0.5) as F };
   // Closed trench: fresh dark, old pale, or concrete; a seam of tar around it.
-  const fresh = select(seed.lessThan(0.55), grey(0.04), select(seed.lessThan(0.86), grey(0.115), vec3(0.3, 0.29, 0.27))) as V3, ragged = toEdge.add(small.g.sub(0.5).mul(0.05)) as F;
+  const fresh = select(seed.lessThan(0.55), grey(0.04), select(seed.lessThan(0.86), grey(0.115), vec3(0.3, 0.29, 0.27))) as V3, ragged = toEdge.sub(0.1).add(small.g.sub(0.5).mul(0.08)).add(cloud(ground, 8).a.sub(0.5).mul(0.36)) as F;
   const seam = smoothstep(0.05, 0.02, ragged).mul(smoothstep(0.75, 0.5, seed)) as F;
   coats[MARK.patch] = {
-    color: mix(fresh.mul(asphalt.color).mul(wide.b.mul(0.3).add(0.85)), grey(0.018), seam.mul(0.8)) as V3, alpha: smoothstep(0, fr.add(0.012), ragged).mul(0.94) as F, roughness: float(0.9) as F, metalness: float(0) as F,
+    color: mix(fresh.mul(asphalt.color).mul(wide.b.mul(0.3).add(0.85)), grey(0.018), seam.mul(0.8)) as V3, alpha: smoothstep(0, fr.add(seed.mul(0.16)).add(0.012), ragged).mul(mix(0.9, 0.55, seed)) as F, roughness: float(0.74) as F, metalness: float(0) as F,
   };
   // Yellow slabs with studs that guide the blind.
   const stud = smoothstep(0.02, 0.012, vec2(wave(u, 0.06), wave(v, 0.06)).length()) as F, gap = bands(u, 0.3, 0.004, fu).add(bands(v.add(0.15) as F, 0.3, 0.004, fv)).clamp() as F;
@@ -97,10 +109,11 @@ export function marksMaterial(): MeshStandardNodeMaterial {
   coats[MARK.joint] = { color: mix(grey(0.02), vec3(0.3, 0.3, 0.31), edges) as V3, alpha: inside, roughness: mix(0.8, 0.42, edges) as F, metalness: edges.mul(0.8) as F };
 
   const pick = <T extends F | V3>(of: (c: Coat) => T): T => Object.entries(coats).reduce((rest, [k, coat]) => select(kind.equal(Number(k)), of(coat), rest) as unknown as T, of(coats[MARK.solid]!));
-  const s = weather({ color: pick((c) => c.color), roughness: pick((c) => c.roughness), metalness: pick((c) => c.metalness), normal: vec3(0, 0, 1) as V3 }, { height: asphalt.height, open: float(1) });
+  const s = weather({ color: pick((c) => c.color), roughness: pick((c) => c.roughness), metalness: pick((c) => c.metalness), normal: vec3(asphalt.normal.xy.mul(0.45), asphalt.normal.z) as V3 }, { height: asphalt.height, open: float(1) });
   m.colorNode = s.color;
   m.roughnessNode = s.roughness;
   m.metalnessNode = s.metalness;
+  m.normalNode = normalMap(s.normal.mul(0.5).add(0.5));
   m.opacityNode = pick((c) => c.alpha).mul(s.snow.oneMinus());
   return m;
 }

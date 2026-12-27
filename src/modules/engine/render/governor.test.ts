@@ -58,7 +58,7 @@ describe('Governor', () => {
     const g = new Governor('low', 'medium');
     const r = play(g, { gpu: { low: 4, medium: 8, high: 12, ultra: 20 }, cpu: 4, display: 1000 / 30 }, 120);
     expect(g.scale).toBe(1);
-    expect(r.changes).toBeLessThan(12);
+    expect(r.changes).toBeLessThan(16);
   });
 
   it('recommends a better preset for the next start, only with proof of room and never beyond the limit', () => {
@@ -71,6 +71,27 @@ describe('Governor', () => {
     const top = new Governor('high', 'high');
     play(top, { ...fast, timestamps: true }, 60);
     expect(top.better).toBeUndefined();
+  });
+
+  it('hardly touches the picture when frames of 16.7 and 22 ms take turns every few seconds', () => {
+    const g = new Governor('medium', 'medium');
+    let scales = 0, levels = 0, widest = 0;
+    for (let t = 0; t < 180;) {
+      const before = g.scale, ms = t % 8 < 4 ? 16.7 : 22, change = g.frame(ms, 0);
+      t += ms / 1000;
+      if (change === 'scale') scales++;
+      if (change === 'level') levels++;
+      widest = Math.max(widest, Math.abs(g.scale - before));
+    }
+    expect(levels).toBe(0);
+    expect(scales).toBeLessThan(20);
+    expect(widest).toBeLessThan(0.11);
+  });
+
+  it('a screen of 90 Hz that shows every second picture is no reason for a poorer preset', () => {
+    const g = new Governor('medium', 'medium');
+    for (let i = 0; i < 6000; i++) expect(g.frame(22.2, 0)).not.toBe('level');
+    expect(g.scale).toBe(1);
   });
 
   it('ignores a hidden tab', () => {

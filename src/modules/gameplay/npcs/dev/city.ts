@@ -14,15 +14,21 @@ const MAP = join(process.cwd(), 'public/worlds/istanbul');
 
 export const mapExists = existsSync(join(MAP, 'index.json'));
 
-/** Workers do not exist here: a job runs at once. */
+/** Workers do not exist here: a job runs at once. `pending` counts those that have not answered. */
 function jobs(): JobService {
+  const pending = { worker: 0, main: 0 };
   return {
-    pending: { worker: 0, main: 0 },
+    pending,
     async run(name: string, input: unknown) {
       const [module, job] = name.split('/'), path = Object.keys(jobFiles).find((p) => p.endsWith(`/${module}/jobs/${job}.ts`));
       if (!path) throw new Error(`no job ${name}`);
-      const result = (await ((await jobFiles[path]!()).default as unknown as { (i: unknown): unknown })(input)) as { output: unknown };
-      return result.output as never;
+      pending.worker++;
+      try {
+        const result = (await ((await jobFiles[path]!()).default as unknown as { (i: unknown): unknown })(input)) as { output: unknown };
+        return result.output as never;
+      } finally {
+        pending.worker--;
+      }
     },
     main: (task) => Promise.resolve(task()),
   } as JobService;
@@ -120,10 +126,15 @@ export async function openCity(lat: number, lon: number, modules: readonly strin
       const world = services.get('world'), { x, z } = world.toLocal([la, lo]);
       world.setFocus(() => player.position);
       Object.assign(player.position, { x, z, y: world.groundHeight(x, z) });
-      for (let i = 0; i < 400; i++) {
+      // Between two steps everything arrives that is on its way: the same city on a fast machine and on a busy one.
+      const { pending } = services.get('jobs'), late = performance.now() + 120000;
+      for (let i = 0; i < 24; i++) {
         kernel.step(1 / 30);
-        await new Promise((r) => setTimeout(r, 1));
-        if (i > 20 && world.isReady(x, z, 150)) break;
+        for (let calm = 0; calm < 5; ) {
+          if (performance.now() > late) throw new Error(`the tiles around ${la}, ${lo} did not arrive in two minutes`);
+          await new Promise((r) => setTimeout(r, 1));
+          calm = pending.worker === 0 && (i < 2 || world.isReady(x, z, 150)) ? calm + 1 : 0;
+        }
       }
       player.position.y = world.surfaceHeight(x, z);
     },

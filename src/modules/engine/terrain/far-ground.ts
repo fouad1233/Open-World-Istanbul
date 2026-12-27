@@ -16,6 +16,8 @@ const MARGIN = 24;
 /** The city beyond the loaded tiles in one draw call. Whole tiles are left out as soon as they draw their own ground. */
 export class FarGround {
   readonly mesh: Mesh;
+  /** Averaged colours of the city, where they begin and how many metres they cover. */
+  readonly picture: { tint: Texture; x: number; z: number; width: number; depth: number };
   readonly #textures: Texture[];
   readonly #geometry: InstancedBufferGeometry;
   readonly #area: { x0: number; z0: number; x1: number; z1: number };
@@ -32,6 +34,7 @@ export class FarGround {
     const g = far.ground;
     const heights = flatTexture(s.heights, s.width, s.height, HEIGHTS, 'far-heights'), normals = flatTexture(s.normals, s.width, s.height, NORMALS, 'far-normals');
     const tint = flatTexture(s.tint, s.tintWidth, s.tintHeight, TINTS, 'far-tint'), classes = flatTexture(g.data, g.width, g.height, CLASSES, 'far-classes');
+    this.picture = { tint, x: g.x, z: g.z, width: g.width * g.cell, depth: g.height * g.cell };
     this.#textures = [heights, normals, tint, classes];
     const material = farMaterial({ ...s, heights, normals, tint, classes, noise, table, raster: g }, CELLS);
     this.#geometry = gridGeometry(CELLS, 1, CAPACITY);

@@ -28,6 +28,7 @@ flowchart LR
 - **Hunger** is a simit: it gets eaten clockwise as the player gets hungry.
 - **Street names** appear on the blue enamel plate; a name must be the nearest street twice in a row (0.6 s apart).
 - `ui:title` with the style `district` or `vehicle` is shown here, all other styles by `notifications`.
+- A jump of more than 60 m in one picture is a teleport: district card and street plate go at once and the new district is announced.
 - `ui:objective` (`@contracts/ext/hud.ts`) sets the task line, `{ text: null }` removes it.
 - The interact prompt is not here: the `interaction` module draws it in the dock `bottom`, below the subtitles.
 - Debugging: scenes `foot`, `drive`, `boat`, `plane`, `hurt` of `src/modules/ui/ui/preview`.

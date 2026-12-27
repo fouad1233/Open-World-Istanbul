@@ -1,7 +1,7 @@
-import { DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Sphere, type BufferGeometry, type Group } from 'three/webgpu';
+import { BufferGeometry, DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Sphere, type Group } from 'three/webgpu';
 import type { RenderClass } from '@contracts';
 import type { PropShape } from '@contracts/ext/street-props.ts';
-import { classMaterial, meshGeometry, signGeometry } from '@kit/render/index.ts';
+import { classMaterial, meshGeometry, shrinkingMaterial, signGeometry } from '@kit/render/index.ts';
 import { slotOf } from '../shapes/kinds.ts';
 
 export interface Part { cls: RenderClass; geometry: BufferGeometry }
@@ -12,6 +12,9 @@ class Copies {
   #parts: Part[];
   #meshes: InstancedMesh[] = [];
   #matrices = new Float32Array(16 * 16);
+  /** Where each copy stands and how far it is drawn, see `shrinkingMaterial`. */
+  #feet = new Float32Array(16 * 4);
+  #foot: InstancedBufferAttribute | null = null;
   #changed = 0;
   readonly #root: Group;
   readonly #shadow: number;
@@ -23,7 +26,7 @@ class Copies {
     this.#shadow = shadow;
   }
 
-  add(x: number, y: number, z: number, yaw: number, scale: number): void {
+  add(x: number, y: number, z: number, yaw: number, scale: number, end: number): void {
     const o = this.count++ * 16;
     if (o >= this.#matrices.length) this.#grow();
     const m = this.#matrices, c = Math.cos(yaw) * scale, s = Math.sin(yaw) * scale;
@@ -36,6 +39,11 @@ class Copies {
     m[o + 13] = y;
     m[o + 14] = z;
     m[o + 15] = 1;
+    const f = this.#feet, q = o / 4;
+    f[q] = x;
+    f[q + 1] = y;
+    f[q + 2] = z;
+    f[q + 3] = end;
   }
 
   /** `radius` around the camera holds all copies. */
@@ -52,6 +60,9 @@ class Copies {
       matrix.clearUpdateRanges();
       matrix.addUpdateRange(0, Math.max(1, this.count) * 16);
       matrix.needsUpdate = true;
+      this.#foot!.clearUpdateRanges();
+      this.#foot!.addUpdateRange(0, Math.max(1, this.count) * 4);
+      this.#foot!.needsUpdate = true;
     }
     this.#changed = this.count;
   }
@@ -60,13 +71,22 @@ class Copies {
     const next = new Float32Array(this.#matrices.length * 2);
     next.set(this.#matrices);
     this.#matrices = next;
+    const feet = new Float32Array(next.length / 4);
+    feet.set(this.#feet);
+    this.#feet = feet;
   }
 
   #create(): void {
     this.#drop();
     const matrix = new InstancedBufferAttribute(this.#matrices, 16).setUsage(DynamicDrawUsage) as InstancedBufferAttribute;
-    this.#meshes = this.#parts.map(({ cls, geometry }) => {
-      const mesh = new InstancedMesh(geometry, classMaterial(cls), 0);
+    this.#foot = new InstancedBufferAttribute(this.#feet, 4).setUsage(DynamicDrawUsage) as InstancedBufferAttribute;
+    this.#meshes = this.#parts.map(({ cls, geometry: shape }) => {
+      // An own set of attributes: three.js cannot exchange one of a geometry it has drawn already.
+      const geometry = new BufferGeometry();
+      for (const [name, a] of Object.entries(shape.attributes)) geometry.setAttribute(name, a);
+      geometry.setIndex(shape.index);
+      geometry.setAttribute('foot', this.#foot!);
+      const mesh = new InstancedMesh(geometry, shrinkingMaterial(classMaterial(cls)), 0);
       mesh.instanceMatrix = matrix;
       mesh.boundingSphere = new Sphere();
       mesh.castShadow = this.#shadow > 0 && cls !== 'glass' && cls !== 'sign';
@@ -81,6 +101,7 @@ class Copies {
   #drop(): void {
     for (const m of this.#meshes) {
       m.removeFromParent();
+      m.geometry.dispose();
       m.dispose();
     }
     this.#meshes = [];
@@ -116,7 +137,7 @@ export class ShapePool {
     const { min, max } = shape, size = Math.max(max[1] - Math.min(0, min[1]), (max[0] - min[0]) * 0.8, (max[2] - min[2]) * 0.8), end = Math.min(420, 34 + size * 40);
     // Even a thin post is seen in the second shadow map.
     this.#thick = Math.max(0.25, Math.min(max[0] - min[0], max[2] - min[2]));
-    const near = Math.min(46, 12 + size * 5), middle = Math.min(end, 34 + size * 16);
+    const near = Math.min(90, 20 + size * 9), middle = Math.min(end, 40 + size * 24);
     // A small thing is gone before its box would be all that is left.
     this.reach = [near, size < 1.2 ? end : middle, end, Math.min(75, 22 + size * 12)];
   }
@@ -137,14 +158,14 @@ export class ShapePool {
     let copies = this.#levels[level];
     if (!copies && ShapePool.allowance-- <= 0) return;
     if (!copies) this.#levels[level] = copies = new Copies(this.#root, this.parts(level), level < 2 && this.shape.max[1] > 0.6 ? this.#thick : 0);
-    copies.add(x, y, z, yaw, scale);
+    copies.add(x, y, z, yaw, scale, end * stretch);
     if (d > text || this.#signs === null) return;
     if (this.#signs === undefined) {
       const geometry = signGeometry(this.shape.signs.filter((s) => slotOf(s.text) < 0));
       this.#signs = geometry ? new Copies(this.#root, [{ cls: 'sign', geometry }], 0) : null;
       if (!this.#signs) return;
     }
-    this.#signs.add(x, y, z, yaw, scale);
+    this.#signs.add(x, y, z, yaw, scale, text * stretch);
   }
 
   send(x: number, y: number, z: number, stretch: number): void {

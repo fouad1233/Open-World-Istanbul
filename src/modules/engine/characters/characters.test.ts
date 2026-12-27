@@ -1,3 +1,4 @@
+import { handsOf, standing } from './acts.ts';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
@@ -149,5 +150,13 @@ describe('looks', () => {
     expect(share((l) => l.hair.style === 'headscarf')).toBeGreaterThan(0.08);
     expect(share((l) => l.hair.style === 'headscarf')).toBeLessThan(0.28);
     expect(share((l) => l.sex === 'female' && (l.beard ?? 'none') !== 'none')).toBe(0);
+  });
+});
+
+describe('hands', () => {
+  it('carry a bag on the left, so a wave of the right arm does not swing it', () => {
+    expect(handsOf('shopping-bag', null, standing(), 'wave')).toEqual([null, 'shopping-bag']);
+    expect(handsOf('tea', null, standing(), null)).toEqual(['tea', null]);
+    expect(handsOf('handbag', 'simit', standing(), null)).toEqual(['handbag', 'simit']);
   });
 });

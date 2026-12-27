@@ -75,6 +75,10 @@ export interface Agent {
   claims: Array<{ turn: Turn }>;
   /** Metres to the left or right of the lane, to pass something; ends `until` metres along `arc`. */
   dodge: { u: number; arc: number; until: number } | null;
+  /** Way round something that others keep it from taking: where it would like to drive, and how far. They let it in. */
+  asks: { u: number; until: number } | null;
+  /** Who or what fills the road behind the junction it waits for. */
+  behind: { readonly calm: boolean } | null;
   halt: Halt | null;
   reason: Reason;
   /** Seconds without moving, and without moving for no good reason. */

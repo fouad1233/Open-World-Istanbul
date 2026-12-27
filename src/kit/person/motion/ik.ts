@@ -117,8 +117,8 @@ function solveBelow(pose: Pose, rig: Rig, bone: number): void {
   for (let i = 0; i < 3; i++) P[c + i] = P[bone * 3 + i]! + v[i]!;
 }
 
-/** Height the pelvis has to change so that both legs reach: the lower ground, at most 45 cm down. */
-export const pelvisDrop = (left: number, right: number): number => clamp(Math.min(left, right), -0.45, 0.45);
+/** Height the pelvis has to change so that both legs reach: the lower ground, at most 30 cm, or a walker squats. */
+export const pelvisDrop = (left: number, right: number): number => clamp(Math.min(left, right), -0.3, 0.3);
 
 /**
  * Brings the grip point of a hand to a place in model space: steering wheels, handlebars, railings, door handles.

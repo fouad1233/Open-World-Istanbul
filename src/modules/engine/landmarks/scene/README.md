@@ -1,5 +1,7 @@
 # landmarks/scene — landmarks as three.js objects
 
+`threads.ts` draws everything slender as even lines, `thin.ts` says when a bar gives way to its line.
+
 ```mermaid
 flowchart LR
   SYS[landmark-system.ts] --> ST[stand.ts<br/>one landmark at LOD 0 or 1]

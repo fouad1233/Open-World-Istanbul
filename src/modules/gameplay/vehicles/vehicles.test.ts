@@ -159,6 +159,22 @@ describe('in the yard', () => {
     expect(car.health).toBeLessThan(900);
   });
 
+  it('a led car that brushes a parked one leaves it where it is; a bump of traffic never burns it', async () => {
+    const parked = await yard.vehicles.spawn('sedan', { position: [60, 0, 60], yaw: 0, mode: 'parked' }), led = await yard.vehicles.spawn('sedan', { position: [61.7, 0, 70], yaw: 0, mode: 'kinematic', tags: ['traffic'] });
+    let z = 70;
+    yard.run(4, () => led.place([61.7, 0, (z -= 5 / 60)], 0, [0, 0, -5]));
+    expect(parked.mode).toBe('parked');
+    expect(Math.hypot(parked.position.x - 60, parked.position.z - 60)).toBeLessThan(0.05);
+    led.health = 260;
+    led.mode = 'dynamic';
+    led.body.setLinvel({ x: 0, y: 0, z: -30 }, true);
+    const other = await yard.vehicles.spawn('sedan', { position: [61.7, 0, led.position.z - 7], yaw: 0, mode: 'dynamic', tags: ['traffic'] });
+    yard.run(1);
+    expect(Math.abs(other.velocity.z)).toBeGreaterThan(2);
+    expect(led.burning || other.burning).toBe(false);
+    for (const v of [parked, led, other]) yard.vehicles.despawn(v);
+  });
+
   it('getting in starts the engine, getting out finds a free place', async () => {
     const v = await spawn('sedan', [0, 0, 0], { mode: 'parked' }), me = yard.person('player', [-2, 0, 0]), stolen: Array<EntityRef | null> = [];
     yard.ctx.events.on('vehicle:stolen', ({ from }) => stolen.push(from));

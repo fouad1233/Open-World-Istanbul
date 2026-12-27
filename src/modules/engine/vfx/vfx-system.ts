@@ -7,9 +7,10 @@ import { paintSheet } from './atlas/paint.ts';
 import { Effects, type EffectOptions } from './effects/effects.ts';
 import { Fireworks } from './effects/fireworks.ts';
 import { GlowLights, LightProbe } from './effects/lamps.ts';
-import { BURSTS, WAVE } from './effects/recipes.ts';
+import { BURSTS, MOTES, ROAD_SPRAY, WAVE } from './effects/recipes.ts';
 import { Spawner } from './effects/spawner.ts';
 import { View } from './effects/view.ts';
+import { coldness, moteRate, PARKS } from './effects/weather.ts';
 import { Decals, type DecalKind } from './marks/decals.ts';
 import { Skids } from './marks/skids.ts';
 import { chunkMaterial } from './particles/chunk-material.ts';
@@ -46,6 +47,13 @@ export class VfxSystem implements VfxService {
   /** Seconds on the clock when the shader time was 0: keeps the numbers in the shaders small and exact. */
   #epoch = 0;
   #gone = false;
+  #shown = true;
+  /** Pollen in front of the eye; made when first wanted. */
+  #motes: VfxHandle | null = null;
+  readonly #ahead: Point3 = { x: 0, y: 0, z: 0 };
+  /** 0..1: how much of a breath of exhaust one can see. */
+  #cold = 0;
+  readonly #breaths = new Set<{ handle: VfxHandle; rate: number }>();
 
   constructor(ctx: GameContext, render: RenderService) {
     this.#ctx = ctx;
@@ -101,11 +109,59 @@ export class VfxSystem implements VfxService {
   }
 
   emitter(id: VfxId, position: Point3, opts?: { rate?: number; scale?: number; color?: string }): VfxHandle {
-    return this.effects.emitter(id, position, opts);
+    // Water behind a wheel on land looks different from water thrown by a bow.
+    if (id === 'spray' && this.#onLand(position)) return this.effects.emitter(ROAD_SPRAY, position, opts);
+    const handle = this.effects.emitter(id, position, opts);
+    // A rate up to 1 is an engine's breath, seen only in the cold; more is a jet.
+    return id === 'exhaust' && (opts?.rate ?? 1) <= 1 ? this.#breath(handle, opts?.rate ?? 1) : handle;
   }
 
   ambient(id: AmbientVfxId, position: Point3, opts?: { rate?: number; scale?: number; color?: string }): VfxHandle {
     return this.effects.emitter(id, position, opts);
+  }
+
+  #onLand(p: Point3): boolean {
+    const world = this.#ctx.services.tryGet('world');
+    return !!world && (world.surfaceHeight(p.x, p.z, p.y + 0.5) > 0.5 || !world.isWater(p.x, p.z));
+  }
+
+  #breath(handle: VfxHandle, rate: number): VfxHandle {
+    const breath = { handle, rate };
+    this.#breaths.add(breath);
+    handle.setRate(rate * this.#cold);
+    return {
+      move: (p) => handle.move(p),
+      setRate: (r) => handle.setRate((breath.rate = r) * this.#cold),
+      stop: () => {
+        this.#breaths.delete(breath);
+        handle.stop();
+      },
+    };
+  }
+
+  /** Cold air for exhaust, and pollen where a low sun stands behind it in a park. */
+  #weather(): void {
+    const environment = this.#ctx.services.tryGet('environment'), world = this.#ctx.services.tryGet('world');
+    if (!environment) return;
+    const cold = coldness(environment.date?.month ?? 5, environment.night, environment.snow);
+    if (Math.abs(cold - this.#cold) > 0.02) {
+      this.#cold = cold;
+      for (const b of this.#breaths) b.handle.setRate(b.rate * cold);
+    }
+    if (!world) return;
+    const { eye, forward } = this.view, at = this.#ahead;
+    at.x = eye.x + forward.x * 5;
+    at.z = eye.z + forward.z * 5;
+    let rate = moteRate(environment.sunDirection, forward, environment.rain ?? 0, environment.snow);
+    if (rate > 0) {
+      const ground = world.surfaceHeight(at.x, at.z, eye.y);
+      at.y = Math.max(eye.y, ground + 1.2);
+      if (eye.y - ground > 8 || !PARKS.has(world.groundAt(at.x, at.z).id)) rate = 0;
+    } else at.y = eye.y;
+    if (rate === 0 && !this.#motes) return;
+    this.#motes ??= this.effects.emitter(MOTES, at, { rate });
+    this.#motes.move(at);
+    this.#motes.setRate(rate);
   }
 
   /** A wave breaks against a quay. */
@@ -138,6 +194,7 @@ export class VfxSystem implements VfxService {
   }
 
   update(dt: number): void {
+    if (!this.#shown) return;
     const started = performance.now(), shading = this.#shading;
     if (this.#ctx.time.elapsed - this.#epoch > 7200 && this.stats.particles === 0 && !this.fireworksShow.running) this.clear();
     const now = this.#now, { night, sunDirection, sunColor, wind } = globals;
@@ -154,6 +211,7 @@ export class VfxSystem implements VfxService {
 
     this.view.update(this.#camera);
     this.#probe.update(now);
+    this.#weather();
     this.effects.update(now, dt);
     this.fireworksShow.update(now);
     const { stats } = this;
@@ -192,6 +250,19 @@ export class VfxSystem implements VfxService {
     this.#shading.dispose();
   }
 
+  /** Off: nothing of the module is drawn or computed. */
+  #show(on: boolean): void {
+    this.#shown = on;
+    if (on) {
+      // The pools show themselves again; the marks only do so when one is added.
+      this.#skids.mesh.visible = this.#skids.count > 0;
+      this.#decals.mesh.visible = this.#decals.count > 0;
+      return;
+    }
+    for (const m of [...this.#meshes, this.#skids.mesh, this.#decals.mesh]) m.visible = false;
+    this.stats.drawCalls = 0;
+  }
+
   #mark(kind: 'scorch' | 'blood', at: Point3, size: number): void {
     const world = this.#ctx.services.tryGet('world'), y = this.groundBelow(at.x, at.y, at.z);
     if (at.y - y > size * 0.6 || world?.isWater(at.x, at.z)) return;
@@ -207,7 +278,8 @@ export class VfxSystem implements VfxService {
       return { x, y: this.groundBelow(x, eye.y, z), z };
     };
     this.#off.push(
-      debug.value(group, 'particles', () => stats.particles),
+      debug.toggle(group, 'particles', { get: () => this.#shown, set: (on) => this.#show(on) }),
+      debug.value(group, 'live particles', () => stats.particles),
       debug.value(group, 'emitters', () => stats.emitters),
       debug.value(group, 'draw calls', () => stats.drawCalls),
       debug.value(group, 'ms per frame', () => stats.cpuMs.toFixed(2)),

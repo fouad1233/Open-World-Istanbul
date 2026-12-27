@@ -15,6 +15,8 @@ const NERVE: Record<DrivingStyle, number> = { calm: 0.1, normal: 0.3, hurried: 0
 const SPEED: Record<DrivingStyle, number> = { calm: 13, normal: 16, hurried: 23, race: 80, chase: 48, flee: 42 };
 /** Seconds between two looks at the map in a pursuit. */
 const REPLAN = 1.4;
+/** Seconds in front of something that will not move before it is passed on the pavement, and seconds that takes. */
+const BLOCKED = 14, DETOUR = 5;
 
 export interface Shared { ctx: GameContext; net: Net; sim: TrafficSim; fleet: Fleet }
 
@@ -81,6 +83,10 @@ class Handle implements DriverHandle {
   #target: Vec3 | null = null;
   #replan = 0;
   #dazed = 0;
+  /** Seconds left of going round something with pedals and wheel. */
+  #detour = 0;
+  /** The player sits at the wheel and lets it drive: that is no reason to stop. */
+  #chauffeur = false;
   #arrived = false;
   /** The lanes do not lead to this goal. */
   #lost = false;
@@ -116,6 +122,7 @@ class Handle implements DriverHandle {
     if (this.#over) return;
     this.#task = task;
     this.#style = task.style ?? 'normal';
+    this.#chauffeur = this.vehicle.driver?.kind === 'player';
     this.#arrived = this.#lost = false;
     this.#line = task.path ? new Line(task.path, task.loop) : null;
     this.#target = task.to ?? null;
@@ -181,11 +188,18 @@ class Handle implements DriverHandle {
   }
 
   step(dt: number): void {
-    if (this.vehicle.mode === 'kinematic' && this.#ride) return;
+    if (this.vehicle.mode === 'kinematic' && this.#ride) {
+      const { agent } = this.#ride;
+      if (agent.reason !== 'obstacle' || agent.stuck < BLOCKED || !agent.obstacle || agent.obstacle.alive) return;
+      this.#detour = DETOUR;
+      this.#replan = 0;
+      this.#toWheels();
+    }
     const { driver } = this.vehicle;
-    if (!this.vehicle.alive || driver?.kind === 'player') return this.release();
+    if (!this.vehicle.alive || (driver?.kind === 'player' && !this.#chauffeur)) return this.release();
     this.#dazed -= dt;
     this.#replan -= dt;
+    this.#detour -= dt;
     if (this.#skipper) return this.#sail(dt, this.#skipper);
     const pilot = this.#pilot;
     if (!pilot) return;
@@ -193,7 +207,7 @@ class Handle implements DriverHandle {
     const calm = NERVE[this.#style] < 0.6 && !this.#task.follow && !this.#task.path && !this.#lost;
     if (this.#replan <= 0) {
       this.#replan = REPLAN;
-      if (calm && this.#toLanes()) return;
+      if (calm && this.#detour <= 0 && this.#toLanes()) return;
       this.#plan(calm);
     }
     if (!this.#line) return pilot.hold();
@@ -205,6 +219,7 @@ class Handle implements DriverHandle {
 
   #speed(): number {
     const { follow, topSpeed } = this.#task, most = topSpeed ?? SPEED[this.#style];
+    if (this.#detour > 0) return Math.min(most, 4);
     if (!follow || this.#style === 'chase') return most;
     const gap = distance(this.vehicle, follow) - this.vehicle.def.dimensions.length - 4, theirs = Math.hypot(follow.velocity.x, follow.velocity.z);
     return clamp(theirs + (gap - 6) * 0.5, 0, most);

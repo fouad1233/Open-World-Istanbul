@@ -5,6 +5,8 @@ interface Entry {
   transfer: Transferable[];
   priority: number;
   signal?: AbortSignal;
+  /** Its worker broke once; the second time the job fails. */
+  again?: boolean;
   resolve(value: unknown): void;
   reject(reason: unknown): void;
 }
@@ -91,11 +93,14 @@ export class WorkerPool {
       else if ('error' in data) e.reject(new Error(`${e.request.name}: ${data.error}`));
       else e.resolve(data.output);
     });
-    // The worker script itself broke or hangs: replace the worker, fail the job.
+    // The worker script itself broke or hangs: replace the worker. The job gets a second chance, for a tile without houses stays that way; what it handed over is gone, though.
     slot.worker.onerror = (event) => {
       slot.worker.terminate();
       this.#workers.splice(this.#workers.indexOf(slot), 1);
-      finish((e) => e.reject(new Error(`${e.request.name}: worker crashed: ${event.message}`)));
+      finish((e) => {
+        if (!e.again && !e.transfer.length) return void this.#queue.push(Object.assign(e, { again: true }));
+        e.reject(new Error(`${e.request.name}: worker crashed: ${event.message}`));
+      });
     };
     this.#workers.push(slot);
     return slot;

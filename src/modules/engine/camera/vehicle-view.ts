@@ -1,6 +1,7 @@
 import { Quaternion, Vector3 } from 'three/webgpu';
 import type { Vehicle } from '@contracts';
 import { angleDelta, clamp, damp, dampAngle } from '@core';
+import { HUGE } from './boom.ts';
 import { isUnderground } from './foot-view.ts';
 import { orient, viewDirection, type Pose } from './pose.ts';
 import type { View, ViewContext } from './views.ts';
@@ -11,6 +12,9 @@ export interface Chase {
   height: number;
   pitch: number;
 }
+
+/** Metres a second at most that the chase camera moves towards the car. */
+const GLIDE = 30;
 
 /** From a bicycle to a ferry: how far away the camera flies. */
 export function chaseFor(v: Pick<Vehicle, 'def'>, close: boolean): Chase {
@@ -41,6 +45,7 @@ export class ChaseView implements View {
   #height = 0;
   #roll = 0;
   #slope = 0;
+  #lift = 0;
 
   reset(): void {
     this.#vehicle = null;
@@ -57,7 +62,7 @@ export class ChaseView implements View {
       this.#yaw = vehicle.yaw;
       this.#speed = speed;
       this.#height = p.y;
-      this.#roll = this.#slope = 0;
+      this.#roll = this.#slope = this.#lift = 0;
     }
     // A view turned by hand stays where it is, seen from the driver.
     angles.yaw += angleDelta(this.#yaw, vehicle.yaw);
@@ -82,12 +87,16 @@ export class ChaseView implements View {
     this.#height = Math.abs(this.#height - p.y) > 6 ? p.y : damp(this.#height, p.y, kind === 'boat' ? 2.5 : 14, dt);
     this.#root.set(p.x, p.y + dimensions.height * 0.6, p.z);
     this.#pivot.set(p.x, this.#height + chase.height, p.z);
-    boom.around(vehicle, null, isUnderground(v));
+    boom.around(vehicle, null, isUnderground(v), HUGE, GLIDE);
     boom.pull(this.#root, this.#pivot);
     const reach = boom.solve(this.#pivot, back, chase.distance * this.zoom * (1 + 0.16 * fast), dt);
     out.position.copy(this.#pivot).addScaledVector(back, reach);
+    // Somebody queues where the camera is: it rises and looks over them, quickly up and slowly down again.
+    const need = isUnderground(v) || air ? 0 : boom.over(this.#pivot, out.position);
+    this.#lift = damp(this.#lift, need, need > this.#lift ? 6 : 1.4, dt);
+    out.position.y += this.#lift;
     this.#roll = damp(this.#roll, air ? clamp(Math.asin(clamp(side.y, -1, 1)), -0.9, 0.9) * 0.3 : 0, 3, dt);
-    orient(yaw, pitch, this.#roll, out.quaternion);
+    orient(yaw, pitch - Math.atan2(this.#lift, reach + 2), this.#roll, out.quaternion);
     out.fov = v.fov + 13 * Math.min(1, fast);
     return true;
   }

@@ -4,7 +4,7 @@ import { attribute, cos, float, floor, Fn, hash, int, ivec2, mix, normalLocal, n
 import { LeafMaterial } from '@kit/render/foliage.ts';
 import { globals, sampleSurface, textureLayer, weather } from '@kit/render/index.ts';
 import { GROUND } from '@kit/world/index.ts';
-import { WINDOW } from './ground-window.ts';
+import { TONES, WINDOW } from './ground-window.ts';
 import type { F, I, PlantScene, V2, V3, V4 } from './plant-nodes.ts';
 import { numberedQuads, send } from './quad-geometry.ts';
 import { GRASS_PASSES, grassShare } from './reach.ts';
@@ -54,27 +54,28 @@ export class Grass {
       const at = patch.add(vec2(r(0), r(1))).mul(PATCH).toVar(), cell = floor(at).toVar(), f = at.sub(cell).toVar();
       const read = (dx: number, dz: number): V4 => textureLoad(ground, ivec2(cell.add(vec2(dx, dz)).add(WINDOW * 64)).mod(int(WINDOW))) as unknown as V4;
       const here = read(0, 0).toVar(), y = mix(mix(here.x, read(1, 0).x, f.x), mix(read(0, 1).x, read(1, 1).x, f.x), f.y);
-      // Lush, dry and trodden places. The waves fit into the 512 m by which the anchor moves.
-      const wave = (kx: number, kz: number): F => sin(at.x.mul((kx * Math.PI * 2) / 512).add(at.y.mul((kz * Math.PI * 2) / 512))) as F;
-      const dry = wave(17, 9).add(wave(-8, 21)).add(wave(47, -31).mul(0.7)).add(wave(26, 63).mul(0.6)).mul(0.3).add(0.42).clamp().toVar(), worn = smoothstep(0.72, 1, dry).toVar();
+      // Brightness and straw of the ground below: `ground-window.ts` packs them above the length.
+      const packed = here.z.floor().toVar(), long = here.z.fract().toVar(), tone = packed.mod(TONES).div(TONES - 1).sub(0.5).mul(1.1).add(1), straw = floor(packed.div(TONES)).div(TONES - 1).mul(0.8).toVar();
       const eye = at.sub(scene.eye.xz).length().toVar(), order = float(tuft).add(0.5).div(TUFTS * GRASS_PASSES), far = eye.div(this.#radius);
-      const left = far.mul(far).mul(far).mul(far).oneMinus().max(0).div(eye.div(9).mul(eye.div(9)).add(1)).mul(here.y).mul(this.#density).mul(worn.mul(-0.6).add(1));
+      const left = far.mul(far).mul(far).mul(far).oneMinus().max(0).div(eye.div(9).mul(eye.div(9)).add(1)).mul(here.y).mul(this.#density);
       // The last tufts sink into the ground; the few that stand far away are wider.
       const grow = smoothstep(0, 0.07, left.sub(order.mul(0.98))).toVar(), size = r(4).mul(0.7).add(0.65).mul(grow).toVar();
-      const flower = r(3).mul(float(tuft).lessThan(TUFTS).select(1, 9)).lessThan(here.w.fract().mul(2)).toVar(), high = here.z.greaterThan(0.2).toVar();
-      const width = here.z.mul(0.8).add(0.17).mul(eye.div(40).add(1)).mul(size), tall = here.z.mul(1.55).mul(worn.mul(-0.4).add(1)).add(select(flower, 0.13, 0)).mul(size).toVar();
+      const flower = r(3).mul(float(tuft).lessThan(TUFTS).select(1, 9)).lessThan(here.w.fract().mul(2)).toVar(), high = long.greaterThan(0.2).toVar();
+      const width = long.mul(0.8).add(0.17).mul(eye.div(22).add(1)).mul(size), tall = long.mul(1.55).add(select(flower, 0.13, 0)).mul(size).toVar();
       const a = r(5).mul(Math.PI * 2), side = select(k.equal(int(0)).or(k.equal(int(3))), -0.5, 0.5), up = select(k.lessThan(int(2)), 0, 1);
       const gust = sin(globals.time.mul(1.9).add(at.x.mul(0.35)).add(at.y.mul(0.27))).mul(0.5).add(sin(globals.time.mul(4.7).add(at.x.mul(1.9)).sub(at.y.mul(1.3))).mul(0.22)).add(0.6);
       const bend = globals.wind.xz.mul(0.012).mul(gust).add(vec2(r(6), r(7)).sub(0.5).mul(0.7)).mul(up).mul(tall).toVar();
       // Quarter of the picture: lawn, clover, tall grass, flowers.
       const column = select(flower, 0.5, select(high, 0, select(r(8).lessThan(0.3), 0.5, 0))), row = select(flower.or(high), 0.5, 0);
       uv.assign(vec2(float(side).add(0.5).mul(0.496).add(0.002).add(column), float(up).mul(0.49).add(row).add(0.002)) as V2);
-      // Few tufts on a bare ground must not stand out from it.
-      const quiet = this.#density.mul(0.28).add(0.72);
+      // Blades look up into the sun and shine more than the soil: darker, and darker still where they stand alone.
+      const quiet = this.#density.mul(0.26).add(0.6);
       const base = colors.element(int(here.w)) as unknown as V3, own = r(10);
-      const green = base.mul(mix(vec3(0.86, 0.84, 0.7), vec3(1.14, 1.02, 0.9), own)).mul(mix(vec3(0.9, 1.02, 0.86), vec3(1.42, 1.16, 0.9), dry.mul(dry)));
+      const fresh = base.mul(mix(vec3(0.86, 0.84, 0.7), vec3(1.08, 0.98, 0.86), own)).mul(vec3(0.94, 1.02, 0.86));
+      // A tuft comes out of the ground in the colour of the ground and turns green on the way to the eye.
+      const green = mix(fresh, base.mul(vec3(1.1, 0.98, 0.84)), smoothstep(0.25, 0.8, far));
       const bloom = select(own.lessThan(0.55), vec3(0.62, 0.61, 0.56), select(own.lessThan(0.82), vec3(0.62, 0.46, 0.05), select(own.lessThan(0.92), vec3(0.5, 0.05, 0.03), vec3(0.3, 0.22, 0.5))));
-      tint.assign(select(flower.and(float(up).greaterThan(0.5)), bloom, green.mul(mix(0.92, 1.1, float(up)).mul(quiet))) as V3);
+      tint.assign(select(flower.and(float(up).greaterThan(0.5)), bloom, green.mul(mix(vec3(1), vec3(1.5, 1.08, 0.7), straw)).mul(tone).mul(mix(0.92, 1.04, float(up)).mul(quiet))) as V3);
       look.assign(vec2(0, up) as V2);
       (normalLocal as unknown as Out<V3>).assign(vec3(bend.x, 1, bend.y).normalize() as unknown as V3);
       return vec3(at.x.add(cos(a).mul(side).mul(width)).add(bend.x), y.add(float(up).mul(tall)).sub(0.01), at.y.add(sin(a).mul(side).mul(width)).add(bend.y));

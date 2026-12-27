@@ -3,9 +3,10 @@ import {
   type Node, type NodeBuilder, type NodeMaterialParameters,
 } from 'three/webgpu';
 import {
-  cameraViewMatrix, cameraWorldMatrix, context, dot, exp, float, fwidth, If, max, min, mix, normalize, positionView, property, reflect, roughness, select,
+  cameraViewMatrix, cameraWorldMatrix, context, dot, exp, float, fwidth, If, max, min, mix, normalize, positionView, positionWorld, property, reflect, roughness, select,
   smoothstep, sqrt, vec2, vec3, vec4,
 } from 'three/tsl';
+import { inMirror, mirror, mirrored } from '@kit/render/mirror.ts';
 import { EXTINCTION, fade, fresnel, plainSky, POND, roughFresnel, waterColour } from './optics.ts';
 import { rainRings } from './rain-rings.ts';
 import { SeaMap } from './sea-map.ts';
@@ -63,6 +64,11 @@ interface DirectLight {
 /** Metres per tile; they fit into `ORIGIN_STEP` a whole number of times, so moving the origin does not move the foam. */
 const FOAM_NET = ORIGIN_STEP / 140;
 const FOAM_BUBBLES = ORIGIN_STEP / 488;
+/**
+ * Share of the slope of the waves that moves the picture of the shore. With all of it the image is torn to pieces that only an eye that sees
+ * the water move puts together again; painters and photographs of a quiet moment show it like this.
+ */
+const WAVER = 0.34;
 /** Spread of a point light in slope units: the size of the sun disc, and enough to keep single pixels from flashing. */
 const GLINT = 0.00035;
 
@@ -125,9 +131,22 @@ class WaterLighting extends LightingModel {
     }
     const bare = px.foam.oneMinus().toConst();
     if (this.#open) {
-      const shore = shared.horizon.skyline(px.from, px.ray, px.sigma.mul(0.9).add(0.01) as unknown as F).toConst();
-      // Three tenths of the picture of the shore is haze, which has the colour of the sky right above it.
-      sky.assign(sky.mul(shore.a.mul(0.7).oneMinus()).add(shore.rgb.mul(px.light).mul((0.7 * 0.55) / Math.PI)));
+      // How much of the sky is left, and what stands in its place.
+      const left = float(1).toVar(), there = vec3(0).toVar(), at = vec3(positionWorld.x, 0, positionWorld.z).toConst() as unknown as V3, known = float(0).toVar();
+      If(mirror.sea.greaterThan(0.002), () => {
+        known.assign(inMirror(at).mul(mirror.sea));
+        const level = vec3(px.view.x.negate(), max(px.view.y, 0.012), px.view.z.negate()), ray = normalize(mix(level, px.ray, WAVER)) as unknown as V3;
+        const seen = mirrored(at, ray, px.sigma.mul(WAVER) as unknown as F, 'water').toConst();
+        left.assign(mix(1, seen.a.oneMinus(), known));
+        there.assign(seen.rgb.mul(known));
+      });
+      If(known.lessThan(0.998), () => {
+        const shore = shared.horizon.skyline(px.from, px.ray, px.sigma.mul(0.9).add(0.01) as unknown as F).toConst(), guess = known.oneMinus();
+        // Three tenths of the picture of the shore is haze, which has the colour of the sky right above it.
+        left.mulAssign(shore.a.mul(0.7).mul(guess).oneMinus());
+        there.addAssign(shore.rgb.mul(px.light).mul((0.7 * 0.55) / Math.PI).mul(guess));
+      });
+      sky.assign(sky.mul(left).add(there));
       reflectedLight.indirectSpecular.addAssign(shared.horizon.streaks(px.from, px.view, px.slope, px.sigma.max(0.035) as unknown as F, px.mirror).mul(bare));
     }
     reflectedLight.indirectSpecular.addAssign(sky.mul(px.mirror).mul(bare));

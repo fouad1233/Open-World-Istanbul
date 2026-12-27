@@ -1,8 +1,9 @@
-import { Color, DoubleSide, MeshPhysicalNodeMaterial, MeshStandardNodeMaterial, type Node, type NodeMaterial, type Object3D } from 'three/webgpu';
-import { cos, dFdx, dFdy, float, fwidth, mix, normalMap, normalView, positionViewDirection, sin, smoothstep, step, uniform, uv, vec2, vec3 } from 'three/tsl';
+import { Color, DoubleSide, MeshPhysicalNodeMaterial, MeshStandardNodeMaterial, PhysicalLightingModel, type Node, type NodeMaterial, type Object3D } from 'three/webgpu';
+import { cos, dFdx, dFdy, diffuseColor, float, fwidth, mix, normalMap, normalView, positionViewDirection, positionWorld, sin, smoothstep, step, uniform, uv, vec2, vec3 } from 'three/tsl';
 import type { RenderClass } from '@contracts';
 import { material } from '../materials/table.ts';
 import { foliageMaterial } from './foliage.ts';
+import { globals } from './globals.ts';
 import { glow } from './glow.ts';
 import { vertexSurface, type VertexSurface } from './material-table.ts';
 import { blotches, hash2 } from './noise.ts';
@@ -44,9 +45,37 @@ function sampleWithoutRepeats(s: VertexSurface): SurfaceSample {
   return { ...t, normal: mix(n, back, other) as Node<'vec3'> };
 }
 
+type Direct = InstanceType<typeof PhysicalLightingModel>['direct'];
+
+/** Cloth against the sun: what falls on its far side comes through, brightest when one looks towards the light. Lamps stay as they are. */
+class ClothLight extends PhysicalLightingModel {
+  readonly #thin: Node<'float'>;
+
+  constructor(thin: Node<'float'>) {
+    super();
+    this.#thin = thin;
+  }
+
+  override direct(light: Parameters<Direct>[0], builder: Parameters<Direct>[1]): void {
+    super.direct(light, builder);
+    const { lightNode, lightDirection, lightColor, reflectedLight } = light as unknown as {
+      lightNode?: { light?: { isDirectionalLight?: boolean } }; lightDirection: Node<'vec3'>; lightColor: Node<'vec3'>; reflectedLight: { directDiffuse: { addAssign(n: unknown): void } };
+    };
+    if (!lightNode?.light?.isDirectionalLight) return;
+    const behind = normalView.dot(lightDirection).negate().max(0), against = positionViewDirection.dot(lightDirection).negate().max(0);
+    reflectedLight.directDiffuse.addAssign(lightColor.mul(diffuseColor.rgb).mul(behind.mul(against.mul(against).add(0.7)).mul(this.#thin).mul(1 / Math.PI)));
+  }
+}
+
+/** Metres towards the sun at which cloth asks for its shadow: beyond its own thickness, so the far side does not lie in the shadow of the near one. */
+const CLEAR = 0.45;
+
 function solid(): NodeMaterial {
   const m = new MeshStandardNodeMaterial();
   const s = vertexSurface();
+  // Set on the material and not in a class of its own, so that `fade.ts` can copy it.
+  m.setupLightingModel = () => new ClothLight(s.thin);
+  m.receivedShadowPositionNode = positionWorld.add(globals.sunDirection.mul(s.thin.sign().mul(CLEAR)));
   const t = sampleWithoutRepeats(s);
   // Broad uneven fading of old surfaces. Smooth and metallic things stay clean.
   const old = smoothstep(0.5, 0.9, s.roughness);

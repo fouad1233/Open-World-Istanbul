@@ -133,9 +133,9 @@ function flame(k: number): Painter {
 
 /** Sheet of water that tears into drops at its upper edge. */
 function splash(k: number): Painter {
-  const beads = scatter(`splash ${k}`, 90, (rng) => {
+  const beads = scatter(`splash ${k}`, 260, (rng) => {
     const a = rng.range(-1.05, 1.05), d = rng.range(0.55, 1.75);
-    return [Math.sin(a) * d * 0.8, -0.9 + Math.cos(a) * d, rng.range(0.012, 0.05)];
+    return [Math.sin(a) * d * 0.8, -0.9 + Math.cos(a) * d, rng.range(0.006, 0.02)];
   });
   return (x, y, out) => {
     const dx = x, dy = y + 1, r = Math.hypot(dx, dy) / 1.8, a = Math.atan2(dx, dy);
@@ -154,13 +154,16 @@ function splash(k: number): Painter {
 
 /** Loose drops of all sizes. */
 function droplets(): Painter {
-  const beads = scatter('droplets', 70, (rng) => {
+  const beads = scatter('droplets', 260, (rng) => {
     const a = rng.next() * TAU, d = Math.sqrt(rng.next()) * 0.85;
-    return [Math.cos(a) * d, Math.sin(a) * d, rng.range(0.01, 0.045)];
+    return [Math.cos(a) * d, Math.sin(a) * d, rng.range(0.005, 0.017)];
   });
   return (x, y, out) => {
-    out[0] = bead(beads, x, y, out);
+    out[0] = bead(beads, x, y, out) * 0.8;
     out[1] = 1;
+    // Nearly flat: shaded as balls, water looks like plaster.
+    out[2] *= 0.3;
+    out[3] *= 0.3;
   };
 }
 

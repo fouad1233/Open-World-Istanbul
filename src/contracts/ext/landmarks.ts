@@ -16,6 +16,10 @@ export interface Silhouette {
   full: SilhouetteMeshes;
   /** A few hundred triangles for places where the whole landmark is smaller than some 60 pixels. */
   coarse: SilhouetteMeshes;
+  /** Middle lines of everything slender, 12 numbers each: see `bake/threads.ts`. */
+  threads: Float32Array;
+  /** Per vertex of `full.solid` and `coarse.solid`: way from the middle line of a slender body and its half width; `null` = no such body. */
+  thin: { full: Int16Array | null; coarse: Int16Array | null };
   /** x, z pairs in the frame of the model where it touches the ground. */
   feet: Float32Array;
 }

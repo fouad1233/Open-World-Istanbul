@@ -1,10 +1,11 @@
 /** TSL pieces that all ground materials share, so near, mid and far ground match where they meet. */
-import type { DataTexture, MeshStandardNodeMaterial, Node, Texture } from 'three/webgpu';
-import { cameraPosition, clamp, color, dFdx, dFdy, dot, float, ivec2, max, mix, select, smoothstep, step, texture, textureLoad, transformNormalToView, vec2, vec3, vec4 } from 'three/tsl';
+import { Vector4, type DataTexture, type MeshStandardNodeMaterial, type Node, type Texture } from 'three/webgpu';
+import { cameraPosition, clamp, color, dFdx, dFdy, dot, float, ivec2, max, mix, select, smoothstep, step, texture, textureLoad, transformNormalToView, uniformArray, vec2, vec3, vec4 } from 'three/tsl';
 import { material } from '@kit/index.ts';
 import { globals, sampleSurface, textureLayer } from '@kit/render/index.ts';
 import { LOOKS } from './ground-look.ts';
 import { flatTexture, TABLE } from './textures.ts';
+import { PATCH, WAVES } from './waves.ts';
 
 const WIDE = 0.21;
 /** Linear colour of trodden earth. */
@@ -38,6 +39,12 @@ export function lookTable(): DataTexture {
 }
 
 export const look = (table: Texture, id: F, row: 0 | 1 | 2): V4 => textureLoad(table, ivec2(id.toInt(), row)) as unknown as V4;
+
+/** The same table as uniforms, for a material that has no room for another texture. */
+export function lookRows(table: DataTexture): (id: F, row: 0 | 1 | 2) => V4 {
+  const data = table.image.data as unknown as Float32Array, n = LOOKS.length, rows = uniformArray(Array.from({ length: n * 3 }, (_, i) => new Vector4().fromArray(data, i * 4)), 'vec4');
+  return (id, row) => rows.element(id.toInt().add(row * n)) as unknown as V4;
+}
 
 /** Class numbers of the four cells around a point and how much each one counts. `q` = position in cells minus one half. */
 export function fourCells(load: (cell: Node<'ivec2'>) => F, q: V2, size: V2): { ids: V4; weights: V4 } {
@@ -84,7 +91,7 @@ export function wide(row: V4, local: V2, origin: V2): V3 {
 }
 
 export interface Noises {
-  /** Fields 600 m, slopes 60 m, patches 8 m, tufts 1.2 m; every channel 0..1. */
+  /** See `waves.ts`; every channel 0..1. */
   region: V4;
   field: V4;
   patch: V4;
@@ -92,17 +99,17 @@ export interface Noises {
 }
 
 export function noises(map: Texture, xz: V2): Noises {
-  const at = (metres: number, turn: number): V4 => texture(map, vec2(xz.x.add(xz.y.mul(turn)), xz.y.sub(xz.x.mul(turn))).div(metres)) as unknown as V4;
-  return { region: at(2600, 0.1), field: at(270, 0.35), patch: at(34, 0.6), tuft: at(4.9, 0.85) };
+  const at = ([metres, turn]: readonly [number, number]): V4 => texture(map, vec2(xz.x.add(xz.y.mul(turn)), xz.y.sub(xz.x.mul(turn))).div(metres)) as unknown as V4;
+  return { region: at(WAVES.region), field: at(WAVES.field), patch: at(WAVES.patch), tuft: at(WAVES.tuft) };
 }
 
 /** Lush and dry, dark and pale, worn down to the soil: keeps large areas of one class from looking like one flat colour. */
 export function varied(base: V3, n: Noises, patches: F, natural: F): V3 {
-  const tone = n.region.x.mul(0.25).add(n.field.x.mul(0.35)).add(n.patch.x.mul(0.4)).sub(0.5) as F, grown = patches.mul(natural) as F;
+  const tone = n.region.x.mul(PATCH.tone[0]).add(n.field.x.mul(PATCH.tone[1])).add(n.patch.x.mul(PATCH.tone[2])).sub(0.5) as F, grown = patches.mul(natural) as F;
   const lit = base.mul(tone.mul(patches).mul(1.1).add(1)) as V3;
-  const dry = smoothstep(0.48, 0.78, n.region.y.mul(0.25).add(n.field.y.mul(0.4)).add(n.patch.z.mul(0.35))) as F;
+  const dry = smoothstep(...PATCH.dryFrom, n.region.y.mul(PATCH.dry[0]).add(n.field.y.mul(PATCH.dry[1])).add(n.patch.z.mul(PATCH.dry[2]))) as F;
   const straw = mix(lit, lit.mul(vec3(1.5, 1.08, 0.7)), dry.mul(grown).mul(0.8)) as V3;
-  const worn = smoothstep(0.66, 0.84, n.patch.w.mul(0.6).add(n.tuft.z.mul(0.4))) as F;
+  const worn = smoothstep(...PATCH.wornFrom, n.patch.w.mul(PATCH.worn[0]).add(n.tuft.z.mul(PATCH.worn[1]))) as F;
   return mix(straw, vec3(...SOIL), worn.mul(grown).mul(0.6)) as V3;
 }
 

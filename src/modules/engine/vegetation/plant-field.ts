@@ -8,7 +8,7 @@ import { pictureMaterial } from './picture-material.ts';
 import type { PictureAtlas } from './picture-atlas.ts';
 import type { PlantScene } from './plant-nodes.ts';
 import { nearFirst } from './near-first.ts';
-import { blockTexture, type PlantPool } from './plant-pool.ts';
+import { blockTexture, COMES, WAITS, type PlantPool } from './plant-pool.ts';
 import { numberedQuads, send } from './quad-geometry.ts';
 import { BLEND, LEAF_SHADOW, sizeFactor, TO_LOD1, TO_PICTURE } from './reach.ts';
 import { QUADS } from './shapes.ts';
@@ -115,11 +115,12 @@ export class PlantField {
     const full = this.#scene.full.value * LARGEST, x = cone.x, y = cone.y, z = cone.z, ax = this.#anchorX, az = this.#anchorZ, leafEnd = TO_PICTURE * LARGEST, leafShadowEnd = LEAF_SHADOW * LARGEST;
     near.n = mid.n = leafShadow.n = pictures.n = pictureShadow.n = 0;
     for (let b = 0, o = 0; b < pool.end; b++, o += 5) {
-      if (shown[b] === 0) continue;
+      const state = shown[b]!;
+      if (state === 0 || state === WAITS) continue;
       const cx = bounds[o]!, cy = bounds[o + 1]!, cz = bounds[o + 2]!, r = bounds[o + 3]!, dx = cx - x, dy = cy - y, dz = cz - z, gap = Math.sqrt(dx * dx + dy * dy + dz * dz) - r;
       if (gap > bounds[o + 4]! * full) continue;
       const seen = cone.sees(cx, cy, cz, r);
-      if (seen) pictures.data[pictures.n++] = b;
+      if (seen) pictures.data[pictures.n++] = state === COMES ? -b - 1 : b;
       if (gap < shadowReach && pictureShadow.n < pictureShadow.capacity) pictureShadow.data[pictureShadow.n++] = b;
       if (gap > leafEnd || (!seen && gap > leafShadowEnd)) continue;
       for (let i = b * BLOCK * 4, e = i + BLOCK * 4; i < e; i += 4) {
@@ -128,11 +129,11 @@ export class PlantField {
         const shape = shapeOf(code), h = TALL[shape]! * scaleOf(code), f = FACTOR[shape]!, px = data[i]!, py = data[i + 1]!, pz = data[i + 2]!, ex = px - x, ey = py + h * 0.4 - y, ez = pz - z;
         const far = ex * ex + ey * ey + ez * ez, end = (TO_PICTURE + 2) * f;
         if (far > end * end) continue;
-        const d = Math.sqrt(far) / f;
+        const d = Math.sqrt(far) / f, drawn = state === COMES ? -code - 1 : code;
         if (d < LEAF_SHADOW && shadowReach > 0) write(leafShadow, px - ax, py, pz - az, code);
         if (!seen || !cone.sees(px, py + h * 0.5, pz, h * 0.75)) continue;
-        if (d < TO_LOD1 + 1) write(near, px - ax, py, pz - az, code);
-        if (d > TO_LOD1 * (1 - BLEND) - 1) write(mid, px - ax, py, pz - az, code);
+        if (d < TO_LOD1 + 1) write(near, px - ax, py, pz - az, drawn);
+        if (d > TO_LOD1 * (1 - BLEND) - 1) write(mid, px - ax, py, pz - az, drawn);
       }
     }
     nearFirst(near.data, near.n, x - ax, z - az, TO_LOD1 * LARGEST);
