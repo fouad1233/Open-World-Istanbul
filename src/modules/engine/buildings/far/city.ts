@@ -11,7 +11,7 @@ import { STEPS } from './pack.ts';
 /** Boxes one frame can draw: 14 triangles each. */
 const CAPACITY = 100_000;
 /** Houses are left out at this share of the distances in `STEPS`, and mosques beyond these metres. */
-const DETAIL: Record<QualityLevel, { steps: number; mosques: number }> = { low: { steps: 0.45, mosques: 4500 }, medium: { steps: 0.8, mosques: 7000 }, high: { steps: 0.85, mosques: 10_000 }, ultra: { steps: 1, mosques: 16_000 } };
+const DETAIL: Record<QualityLevel, { steps: number; mosques: number }> = { low: { steps: 0.45, mosques: 4500 }, medium: { steps: 0.72, mosques: 7000 }, high: { steps: 0.85, mosques: 10_000 }, ultra: { steps: 1, mosques: 16_000 } };
 /** Metres from the foot to the tip of a common minaret. */
 const MINARET = 32;
 /** Nearer tiles are always drawn: a straight street may show them. */
