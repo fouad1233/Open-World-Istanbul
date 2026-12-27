@@ -22,23 +22,28 @@ flowchart LR
 | `passing.ts` | Double-parked cars, wrecks, alleys too narrow for two |
 | `way.ts` | A route to an address |
 
-**No grid-lock.** A driver *claims* the curve through a junction before entering and only when there is room behind it. Inside, whoever is nearer to the meeting point goes first, so nobody can wait in a circle. After some seconds of waiting gaps get smaller; what still stands after 30 s disappears when nobody looks.
+**No grid-lock.** A driver *claims* the curve through a junction before entering and only when there is room behind it. Inside, whoever is nearer to the meeting point goes first. What dissolves the rest:
+
+- somebody who has waited 12 s at a junction is *starved*: nobody else may enter before them; a claim of somebody who stands is given back after 4 s;
+- two that wait for each other although there is room: after 7 s one goes; after 16 s without room a wanderer takes another street;
+- behind a parked car a driver asks for a gap (`asks`), others let it in (`givesWay`), it squeezes out with the wheels turned, and after 9 s it takes the kerb;
+- a person who only stands at the edge of the lane is passed closely after 5 s;
+- what still stands after 30 s disappears when nobody looks.
 
 **Temperament.** One number, `rude`, moves speed, distance, gaps, horn and politeness at zebras together. Couriers ride between the lanes (`slim`).
 
-## One simulated hour
+## Measured: ten simulated minutes, 60 vehicles, a parked car at every kerb
 
-`TRAFFIC_HOUR=1 npx vitest run src/modules/gameplay/traffic/traffic.city.test.ts --silent=false`, 18:00, 60 vehicles, player stands still:
+`TRAFFIC_LONG=1 npx vitest run src/modules/gameplay/traffic/flow.city.test.ts --silent=false`. Share of time that cars have stood longer than 20 s without a red light, at 18:12 (at 1:00), before and after the repair of grid-lock:
 
-| | Taksim | Levent | Kadıköy |
-| --- | --- | --- | --- |
-| driven km, mean km/h | 1229, 21 | 1288, 22 | 1100, 19 |
-| mean km/h primary / secondary / tertiary / residential | 26 / 18 / 28 / 19 | 26 / 22 / 9 / 25 | 21 / – / – / 18 |
-| pairs that ever touched, longer than 2 s | 172, 48 | 207, 15 | 28, 2 |
-| longest wait without a red light | 44 s | 80 s | 30 s |
-| red lights run (of all junctions passed) | 0 | 46 (0.16 %) | 19 (0.07 %) |
-| CPU per frame | 0.05 ms | 0.05 ms | 0.04 ms |
+| | before | now | | before | now |
+| --- | --- | --- | --- | --- | --- |
+| Barbaros | 6.8 (2.2) % | 0.4 (0.8) % | Taksim | 18.5 (0.9) % | 0.4 (0.9) % |
+| coast road | 11.3 (1.7) % | 0.0 (0.0) % | Üsküdar | 19.3 (0.5) % | 1.9 (0.3) % |
+| Karaköy | 27.1 (0.6) % | 0.5 (0.1) % | Kadıköy | 1.1 (0.4) % | 0.0 (0.1) % |
+| coast road north | 5.3 (0.6) % | 0.2 (0.2) % | second bridge | 0.7 (0.9) % | 0.5 (0.2) % |
+| Fatih | 13.0 (2.8) % | 0.0 (0.1) % | E-5 | 0.6 (1.1) % | 0.6 (0.0) % |
 
-Taksim's waits nearly all come from one queue in Tak-ı Zafer Caddesi: one lane, three junctions within 70 m.
+Motorways run at 79 to 99 % of the limit (before 67 to 92 %). A test without parked cars says little: they were the main cause.
 
-Contacts are rectangles that overlap by more than 10 cm, mostly in junctions made of several nodes a few metres apart. Led cars pass through each other then; nobody is hurt.
+Contacts are rectangles that overlap by more than 10 cm, mostly in streets narrower than two cars and in junctions made of several nodes. Led cars pass through each other then; nobody is hurt.

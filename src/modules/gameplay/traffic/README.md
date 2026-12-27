@@ -27,6 +27,7 @@ Two ways to move: undisturbed cars are led along the lanes (cheap, never leave t
 | `index.ts` | Wiring: what the player sees, events, F3 panel |
 | `bench.ts` | The real map in Node with a player who stands still |
 | `traffic.city.test.ts` | Taksim, Levent, Kadıköy: flow, contacts, red lights. `TRAFFIC_HOUR=1` = one hour each |
+| `flow.city.test.ts` | Twelve places by day and by night, with parked cars: who stands and why (`TRAFFIC_LONG=1` = ten minutes each) |
 | `ground.city.test.ts` | Twelve steep or many-storeyed places: lanes against the drawn ground, and how well four wheels stand there |
 | `traffic.game.test.ts` | Real vehicles and physics: blocked road, ramming, a taxi ride, a chase |
 
@@ -39,5 +40,7 @@ See the table in [`sim/README.md`](sim/README.md). Simulation 0.1 ms per frame, 
 - `drivers.drive(vehicle, { to, style: 'normal' })` takes over a car of the ambient traffic just as well as a parked one. `calm`, `normal`, `hurried` keep to the lanes; `race`, `chase`, `flee`, `path` and `follow` always use physics.
 - A driver is a figure without a brain (`fleet/motorist.ts`, tag `driver`). Pulled out, it becomes a real `npcs` person that attacks or flees.
 - Density: setting `trafficDensity` × `life.traffic` of the district × `fleet/demand.ts`; never more than 86 % of `quality.maxVehicles`.
+
+- Traffic never burns from its own bumps, and a led car stays led while there is no ground under it in physics (`vehicles/system.ts`).
 
 **Debugging:** F3 → *Traffic*. Cars that stand for no reason: run `traffic.city.test.ts --silent=false`, it lists what they wait for (`way` = junction, `leader`, `obstacle`, `end` = the map has no way out).
