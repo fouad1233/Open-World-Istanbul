@@ -7,8 +7,8 @@ const BIT = 1 << MIRROR_LAYER;
 const MOST = 150;
 /** Smaller than this many pixels of the mirror it would only be noise; what is in it already may shrink a little before it leaves. */
 const SMALL = 5, KEEP = 0.75;
-/** Never mirrored, with everything below it: the sky (water knows it exactly), the water itself, tricks for the eye of the camera, tiny things. */
-const NEVER = /^(sky|stars|sun|sea|wakes|ponds|underwater|vfx|rehearsal|occluder|grass|litter|relief|fine relief|goods|splashes|lightning|shades under feet|lamps on wet ground|street names|shopfronts-texts|missions|held|interior|precipitation|environment|exposure|rails detail|rails wires)/;
+/** Never mirrored, with everything below it: the sky (water knows it exactly), the far lamps (they are the streaks of `horizon.ts`), the water itself, tricks for the eye of the camera, tiny things. */
+const NEVER = /^(sky$|city lights|stars|sun|sea|wakes|ponds|underwater|vfx|rehearsal|occluder|grass|litter|relief|fine relief|goods|splashes|lightning|shades under feet|lamps on wet ground|street names|shopfronts-texts|missions|held|interior|precipitation|environment|exposure|rails detail|rails wires)/;
 /** Too small for the sea, but right in front of whoever looks into a puddle. */
 const NEAR_ONLY = /^(people|hero|characters|animals|street props|shop signs|boards|parked cars|lamp glow)/;
 

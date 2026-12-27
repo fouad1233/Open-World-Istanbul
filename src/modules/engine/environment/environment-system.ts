@@ -258,7 +258,7 @@ export class EnvironmentSystem implements EnvironmentService {
     // A blanket already dims the sun as a whole; low light has no sharp cloud shadows.
     const strength = (1 - look.blanket) * 0.85 * Math.min(1, key.y * 4);
     this.#clouds.render(renderer, dt, this.#drift, this.#slope, strength, this.#centre, this.#paintAll);
-    this.#reflections.render(renderer, dt, this.#paintAll);
+    this.#reflections.render(renderer, dt, this.#paintAll, camera.position, this.#ctx.services.tryGet('world'));
     this.#paintAll = false;
   }
 

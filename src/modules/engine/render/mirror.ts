@@ -21,7 +21,7 @@ const FADE = 0.35;
 /** From this wetness on streets mirror; metres between the heights that give the plane of a street. */
 const WET = 0.3, REACH = 7;
 /** Brighter than this a single pixel would flash in the waves. */
-const BRIGHTEST = 24;
+const BRIGHTEST = 10;
 
 /** The world upside down below the sea or a wet street, drawn after the picture for the next ones. Off = no pass, no picture, no shader reads. */
 export class Mirror {
