@@ -55,7 +55,10 @@ export const street = {
     await g.eval(() => window.__qa.wait(window.__qa.service('interiors').leave()));
     await g.fingers.tap(560, 60);
     await g.run(2);
+    await g.eval(() => void (window.__entered = new Promise((done) => window.owi.events.once('interior:entered', done))));
     const says = await usePrompt(g), inside = await g.run(12, () => window.__qa.service('interiors').current === 'home-cihangir');
+    // The guest stands still until the shaders of the room are written, and that happens while pictures are drawn.
+    if (inside) await g.eval(() => window.__qa.wait(window.__entered));
     await g.run(1.5);
     const a = await g.eval(() => ({ x: window.__qa.player.position.x, z: window.__qa.player.position.z }));
     await stick(g, 0, -50, () => g.run(1.5));

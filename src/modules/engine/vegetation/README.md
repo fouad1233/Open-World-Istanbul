@@ -28,6 +28,7 @@ flowchart TB
 | `instance.ts` | A plant in four numbers: x, y, z, and shape + turn + size + rank in one integer |
 | `shapes.ts` | Models to quads in one integer texture; the shader reads corner n of shape s |
 | `plant-field.ts` | Which plants and blocks are drawn; seven meshes |
+| `near-first.ts` | Sorts a list by distance, near plants first |
 | `leaf-material.ts`, `picture-material.ts` | Leaves, pictures; the light through leaves is `LeafMaterial` of `kit/render/foliage.ts` |
 | `grass.ts`, `ground-window.ts` | Tufts, clover and wild flowers that the vertex shader plants itself |
 
