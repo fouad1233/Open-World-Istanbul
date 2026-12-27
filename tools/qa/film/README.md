@@ -11,3 +11,10 @@ What a film cannot show is how fast a real machine loads: the workers have all t
 
 `analyse.py` moves every block of a picture over the one before and keeps what still differs: motion disappears, things that pop up stay.
 Vehicles far below the ground at Taksim are in the tunnel.
+
+## With and without
+
+`compare.py without.png with.png out.jpg --title "Hacimsel ışık" --number 10 [--zoom x,y,w,h]` puts two pictures of one camera
+one below the other (1280 wide, labels "KAPALI" and "AÇIK"), for reading on a phone.
+The pictures come from one tour of `shot`: two lines with the same place, one with `set=` (a switch of the F3 panel off) or
+`strip=` (`../strip.mjs` takes a technique out that has no switch: `noise,normal,roughness,ao,sky,sss,shadows`).

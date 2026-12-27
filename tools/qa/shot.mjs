@@ -11,6 +11,7 @@
  *   square  at=41.0054,28.9768 heading=20 height=1.7 time=18
  *   square-off  at=41.0054,28.9768 heading=20 height=1.7 time=18 set=ambient_occlusion:0;bloom:0      the same view with switches of the F3 panel changed
  * The pictures are saved as <out>-<name>.png.
+ * `strip=normal` next to `set=` takes a technique out of the picture for that view alone (noise, normal, roughness, ao, sky, sss, shadows; strip.mjs).
  *
  * `--textures 12` also lists the materials that read 12 or more textures; more than 16 is always reported, such things are not drawn on many cards.
  *
@@ -131,7 +132,8 @@ async function picture(playwright) {
     for (const line of views) {
       const [name, ...rest] = line.split(/\s+/), t = performance.now(), file = out.replace(/(\.png)?$/, `-${name}.png`);
       const wishes = rest.find((r) => r.startsWith('set='))?.slice(4) ?? '';
-      const report = await tab.evaluate(async ([q, wanted]) => {
+      const stripped = rest.find((r) => r.startsWith('strip='))?.slice(6).split(',') ?? [];
+      const report = await tab.evaluate(async ([q, wanted, without]) => {
         // Switches of the F3 panel by their label, `_` for spaces; what the last view changed goes back first.
         const items = window.owi.context.debug.items.filter((i) => i.set), label = (i) => i.label.replaceAll(' ', '_'), changed = (window.__changed ??= new Map());
         for (const [item, value] of changed) item.set(value);
@@ -142,14 +144,31 @@ async function picture(playwright) {
           changed.set(item, item.get());
           item.set(item.kind === 'toggle' ? value !== '0' : Number(value));
         }
+        window.__stripped?.restore();
+        window.__stripped = null;
         window.owi.halt();
         window.owi.run();
-        const r = await window.__view(q);
+        let r = await window.__view(q);
+        if (without.length) {
+          const { strip } = await import('/tools/qa/strip.mjs');
+          window.__stripped = await strip(without);
+        }
+        // New shaders are built over the next pictures; the sky paints again with the second look at the place.
+        const built = async () => {
+          const render = window.owi.context.services.get('render');
+          for (let calm = 0, tries = 0; calm < 8 && tries < 1500; tries++) {
+            await new Promise((done) => setTimeout(done, 120));
+            calm = render.compiling ? 0 : calm + 1;
+          }
+        };
+        await built();
+        r = await window.__view(q);
+        await built();
         window.owi.halt();
-        return r;
-      }, [rest.filter((r) => !r.startsWith('set=')).join('&'), wishes]);
+        return { ...r, stripped: window.__stripped?.touched };
+      }, [rest.filter((r) => !/^(set|strip)=/.test(r)).join('&'), wishes, stripped]);
       await tab.screenshot({ path: file, timeout: 120000 });
-      console.log(`${file}  (${clock(t)} s) ${JSON.stringify({ drawCalls: report.drawCalls, triangles: report.triangles, loading: report.loading, settled: report.settled })}`);
+      console.log(`${file}  (${clock(t)} s) ${JSON.stringify({ drawCalls: report.drawCalls, triangles: report.triangles, loading: report.loading, settled: report.settled, stripped: report.stripped })}`);
     }
     for (const [label, names] of await crowded(tab, Number(o.textures))) console.error(`${label} reads ${names.length} textures (16 are safe): ${names.join(', ')}`);
     if (views.length) return !failed;
