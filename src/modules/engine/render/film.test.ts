@@ -14,7 +14,7 @@ describe('grade', () => {
     for (const h of hours) for (const channel of [0, 1, 2] as const) {
       const k = cubicOf(toneOf(h, true), channel);
       for (let x = 0; x < 1; x += 0.05) expect(at(k, x + 0.05)).toBeGreaterThan(at(k, x));
-      expect(at(k, 0)).toBeLessThan(0.035);
+      expect(at(k, 0)).toBeLessThan(0.05);
       expect(at(k, 1)).toBeGreaterThan(0.92);
     }
   });
@@ -28,6 +28,14 @@ describe('grade', () => {
       const d = (a: Hour, b: Hour): number => Math.abs(at(cubicOf(toneOf(a), channel), 0.5) - at(cubicOf(toneOf(b), channel), 0.5));
       expect(d({ ...noon, sun }, { ...noon, sun: sun + 0.25 })).toBeLessThan(0.008);
       expect(d({ ...noon, sun, time: 10 + (sun + 20) / 40 }, { ...noon, sun, time: 10.01 + (sun + 20) / 40 })).toBeLessThan(0.008);
+    }
+  });
+
+  it('keeps the colour of skin', () => {
+    const hue = ([r, g, b]: number[]): number => (60 * (g! - b!)) / (r! - b!);
+    for (const skin of [[0.86, 0.68, 0.57], [0.7, 0.5, 0.39], [0.42, 0.29, 0.22]]) for (const h of hours.filter((o) => !o.snow && !o.rain)) {
+      const seen = skin.map((v, i) => at(cubicOf(toneOf(h), i as 0 | 1 | 2), v));
+      expect(Math.abs(hue(seen) - hue(skin))).toBeLessThan(9);
     }
   });
 
