@@ -1,12 +1,19 @@
-import { ClampToEdgeWrapping, DataTexture, HalfFloatType, LinearFilter, RGBAFormat, UnsignedByteType, Vector4, type Node } from 'three/webgpu';
-import { float, texture, uniform } from 'three/tsl';
+import { ClampToEdgeWrapping, DataTexture, HalfFloatType, LinearFilter, RGBAFormat, Vector3, Vector4, type Node } from 'three/webgpu';
+import { float, texture, uniform, vec2 } from 'three/tsl';
 import type { SeaMapData } from '@contracts/ext/water.ts';
 import { clamp } from '@core/math/index.ts';
 import { DEPTH_SCALE, encodeRoot, SHORE_SCALE } from './sea-grid.ts';
 import { half16 } from './half-float.ts';
 
-function dataTexture(data: Uint8Array<ArrayBuffer> | Uint16Array<ArrayBuffer>, width: number, height: number): DataTexture {
-  const t = new DataTexture(data, width, height, RGBAFormat, data instanceof Uint16Array ? HalfFloatType : UnsignedByteType);
+/** 0..255 as halves of 0..1. */
+const HALVES = Uint16Array.from({ length: 256 }, (_, i) => half16(i / 255));
+
+/** Both maps in one texture, the current below the sea: water reads nearly as many textures as a shader may. */
+function sheet({ sea, width, height, current, currentWidth, currentHeight }: SeaMapData): DataTexture {
+  const data = new Uint16Array(width * (height + currentHeight) * 4);
+  for (let i = 0; i < width * height * 4; i++) data[i] = HALVES[sea[i]!]!;
+  for (let j = 0; j < currentHeight; j++) data.set(current.subarray(j * currentWidth * 4, (j + 1) * currentWidth * 4), (height + j) * width * 4);
+  const t = new DataTexture(data, width, height + currentHeight, RGBAFormat, HalfFloatType);
   t.magFilter = t.minFilter = LinearFilter;
   t.wrapS = t.wrapT = ClampToEdgeWrapping;
   t.generateMipmaps = false;
@@ -25,24 +32,23 @@ export function openSea(exposure = 0.5, current = 0): SeaMapData {
 }
 
 /**
- * The sea of the whole city in two small textures. The processor reads the exposure from the same bytes with the same
+ * The sea of the whole city in one small texture. The processor reads the exposure from the same bytes with the same
  * bilinear weights as the shader, so boats float on the waves that are drawn.
  */
 export class SeaMap {
   data: SeaMapData = openSea();
-  readonly #sea = texture(dataTexture(this.data.sea, 1, 1));
-  readonly #current = texture(dataTexture(this.data.current, 1, 1));
-  /** uv = (p + xy) * zw, for a position relative to the local origin. */
-  readonly #seaFrame = uniform(new Vector4());
-  readonly #currentFrame = uniform(new Vector4());
+  readonly #sheet = texture(sheet(this.data));
+  /** (p + xy) * z = texels of the sea map, for a position relative to the local origin. */
+  readonly #frame = uniform(new Vector3());
+  /** Width and height of the sea map, width and height of the current. */
+  readonly #size = uniform(new Vector4(1, 1, 1, 1));
   readonly #origin = { x: 0, z: 0 };
 
   set(data: SeaMapData): void {
-    this.#sea.value.dispose();
-    this.#current.value.dispose();
+    this.#sheet.value.dispose();
     this.data = data;
-    this.#sea.value = dataTexture(data.sea, data.width, data.height);
-    this.#current.value = dataTexture(data.current, data.currentWidth, data.currentHeight);
+    this.#sheet.value = sheet(data);
+    this.#size.value.set(data.width, data.height, data.currentWidth, data.currentHeight);
     this.setOrigin(this.#origin.x, this.#origin.z);
   }
 
@@ -50,19 +56,25 @@ export class SeaMap {
     const { data } = this, c = data.cell;
     this.#origin.x = x;
     this.#origin.z = z;
-    this.#seaFrame.value.set(x - data.x + c / 2, z - data.z + c / 2, 1 / (c * data.width), 1 / (c * data.height));
-    // Current cell (i, j) covers the nodes 2i, 2i+1: its middle lies half a fine cell further.
-    this.#currentFrame.value.set(x - data.x + c / 2, z - data.z + c / 2, 1 / (2 * c * data.currentWidth), 1 / (2 * c * data.currentHeight));
+    this.#frame.value.set(x - data.x + c / 2, z - data.z + c / 2, 1 / c);
   }
 
-  /** Exposure, depth root, shore root, green. `level(0)`: also allowed in the vertex stage. */
+  /** Half a texel stays free at the border of each map, so that nothing of the other one is mixed in. */
+  #read(texels: Node<'vec2'>, size: Node<'vec2'>, top: Node<'float'>): Node<'vec4'> {
+    const all = this.#size, at = texels.clamp(vec2(0.5), size.sub(0.5)).add(vec2(0, top));
+    // `level(0)`: also allowed in the vertex stage.
+    return this.#sheet.sample(at.div(vec2(all.x, all.y.add(all.w)))).level(float(0)) as unknown as Node<'vec4'>;
+  }
+
+  /** Exposure, depth root, shore root, green. */
   seaNode(p: Node<'vec2'>): Node<'vec4'> {
-    return this.#sea.sample(p.add(this.#seaFrame.xy).mul(this.#seaFrame.zw)).level(float(0)) as unknown as Node<'vec4'>;
+    return this.#read(p.add(this.#frame.xy).mul(this.#frame.z), this.#size.xy, float(0));
   }
 
   /** Stream function, 0, current x, current z. */
   currentNode(p: Node<'vec2'>): Node<'vec4'> {
-    return this.#current.sample(p.add(this.#currentFrame.xy).mul(this.#currentFrame.zw)).level(float(0)) as unknown as Node<'vec4'>;
+    // Its cell (i, j) covers the nodes 2i, 2i+1 of the sea map: its middle lies half a fine cell further.
+    return this.#read(p.add(this.#frame.xy).mul(this.#frame.z.mul(0.5)), this.#size.zw, this.#size.y);
   }
 
   static depth(root: Node<'float'>): Node<'float'> {
@@ -83,7 +95,6 @@ export class SeaMap {
   }
 
   dispose(): void {
-    this.#sea.value.dispose();
-    this.#current.value.dispose();
+    this.#sheet.value.dispose();
   }
 }

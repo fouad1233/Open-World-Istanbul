@@ -12,6 +12,8 @@
  *   square-off  at=41.0054,28.9768 heading=20 height=1.7 time=18 set=ambient_occlusion:0;bloom:0      the same view with switches of the F3 panel changed
  * The pictures are saved as <out>-<name>.png.
  *
+ * `--textures 12` also lists the materials that read 12 or more textures; more than 16 is always reported, such things are not drawn on many cards.
+ *
  * `--draft` draws small and in low quality, about five times faster: use it while you work, the full picture at the end.
  * A tour with more than three views is a draft unless you say `--final`.
  * Waits for `window.__shot.done` or `window.__shot.error`. Prints the page's report as one line of JSON.
@@ -23,6 +25,7 @@ import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { launchBrowser } from '../lib/browser.mjs';
+import { countTextures, crowded } from '../lib/textures.mjs';
 import { browserSlot, devServer, ROOT } from '../lib/dev-server.mjs';
 import { patiently } from '../lib/patience.mjs';
 
@@ -36,7 +39,7 @@ const { values: o, positionals } = parseArgs({
     paint: { type: 'string' }, livery: { type: 'string' }, nodes: { type: 'string' }, zoom: { type: 'string' }, focus: { type: 'string' }, nohuman: { type: 'boolean' },
     at: { type: 'string' }, heading: { type: 'string' }, pitch: { type: 'string' }, height: { type: 'string' }, time: { type: 'string' }, weather: { type: 'string' },
     only: { type: 'string' }, disable: { type: 'string' }, query: { type: 'string' }, webgl: { type: 'boolean' }, timeout: { type: 'string', default: '180' }, eval: { type: 'string' }, quiet: { type: 'boolean' },
-    draft: { type: 'boolean' }, final: { type: 'boolean' }, tour: { type: 'string' }, vehicles: { type: 'string' }, help: { type: 'boolean', short: 'h' },
+    draft: { type: 'boolean' }, final: { type: 'boolean' }, tour: { type: 'string' }, textures: { type: 'string', default: '17' }, vehicles: { type: 'string' }, help: { type: 'boolean', short: 'h' },
   },
 });
 const [mode, target] = positionals;
@@ -92,6 +95,7 @@ async function picture(playwright) {
   try {
     browser = await launchBrowser(playwright);
     const tab = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: Number(o.dpr) });
+    await tab.addInitScript(countTextures);
     const seen = new Set();
     let give = () => {};
     const unloadable = new Promise((_, reject) => {
@@ -147,6 +151,7 @@ async function picture(playwright) {
       await tab.screenshot({ path: file, timeout: 120000 });
       console.log(`${file}  (${clock(t)} s) ${JSON.stringify({ drawCalls: report.drawCalls, triangles: report.triangles, loading: report.loading, settled: report.settled })}`);
     }
+    for (const [label, names] of await crowded(tab, Number(o.textures))) console.error(`${label} reads ${names.length} textures (16 are safe): ${names.join(', ')}`);
     if (views.length) return !failed;
     const state = await tab.evaluate('window.__shot ?? {}');
     if (state.error) {
