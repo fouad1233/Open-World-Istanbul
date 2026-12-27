@@ -33,6 +33,6 @@ Under a roof (physics ray upwards, 18 m) drops stay away from the camera in a ra
 The fog of the materials adds sunlight as if nothing stood in its way. In a quarter of the size `light-shafts.ts` walks from the eye to the surface (8 steps on `medium`, 14 on `high`, 16 on `ultra`,
 up to the end of the shadow maps) and asks the maps of the sun at every step. What lies in the shadow is taken away again; where a ray crosses both light and shadow a little is added for dust, most in the
 low sun, nothing at noon. A place that lies in the sun as a whole gets no veil. By night the nearest 8 or 16 real lamps shine into the air: along a ray the light of a lamp is spread evenly over the angle
-seen from the lamp, four looks at even angles take care of its cone. Nearer than 0.7 m to the lamp its halo (`lights/glow.ts`) shines instead.
+seen from the lamp, three or four looks at even angles take care of its cone. Nearer than 0.7 m to the lamp its halo (`lights/glow.ts`) shines instead.
 
 Nothing is painted while the strongest ray would stay under 1.2 % of a white wall and no lamp burns. Off on `low` and on phones.

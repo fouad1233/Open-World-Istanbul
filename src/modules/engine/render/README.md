@@ -15,7 +15,7 @@ flowchart TB
   S[render-system.ts<br/>RenderService] --> M[matrices.ts<br/>one matrix pass per frame] --> P
   subgraph P[post-chain.ts]
     direction LR
-    Z[occluders.ts<br/>walls first, ground last] --> A[scene pass<br/>HDR + depth] --> AO[ambient-occlusion.ts<br/>GTAO, half size] --> B[bloom<br/>quarter size] --> L[look.ts<br/>film curve, grade, 8 bit] --> F[edges.ts<br/>smooth outlines, sharp surfaces] --> X[enlarge.ts<br/>along the edges, vignette, noise]
+    Z[occluders.ts<br/>walls first, ground last] --> A[scene pass<br/>HDR + depth] --> AO[ambient-occlusion.ts<br/>GTAO, half size<br/>contact.ts on medium] --> PE[small-picture.ts<br/>effects of other modules:<br/>light shafts] --> B[bloom<br/>quarter size] --> L[look.ts<br/>film curve, grade, 8 bit] --> F[edges.ts<br/>smooth outlines, sharp surfaces] --> X[enlarge.ts<br/>along the edges, vignette, noise]
   end
   P --> C[(canvas in #game)]
   P --> MI[mirror.ts<br/>the city below the water, every 2nd or 3rd picture] --> MK[(kit/render/mirror.ts<br/>sheet, smeared)]
@@ -44,6 +44,8 @@ flowchart TB
 | `mirror.ts` | the world upside down below the sea, or below a wet street: see *Mirror* |
 | `mirror-math.ts`, `mirror-things.ts` | camera in the mirror, near plane laid into the water for all three ways of counting depth; what gets the layer of the mirror |
 | `ambient-occlusion.ts` | GTAO from depth only, blur along surfaces, upscale without halos, fades out by 1.8 km |
+| `contact.ts` | occlusion of `medium`: seven looks in a third of the size, for a sixth of the price of GTAO |
+| `small-picture.ts` | paints an effect in a part of the size, blurs it along surfaces, enlarges it along the depth; one read where the surface goes on |
 | `look.ts` | film curve with real blacks and soft highlights (no logarithm, no power), white balance by day and by lamplight, vignette |
 | `exposure-meter.ts` | 1 by day, 2.4 at night, corrected by half of what the meter reads |
 | `default-light.ts` | midday light when there is no `environment` |
@@ -56,7 +58,7 @@ flowchart TB
 | Most pixels | 0.95 M | 2.1 M | 3.7 M | 8.3 M |
 | The same on a screen with ratio 1.5 or more | 0.76 M | 1.7 M | 3.0 M | 8.3 M |
 | Shadows (map, cascades, metres) | 1024, 1, 90 | 1536, 2, 160 | 2048, 3, 260 | 3072, 4, 400 |
-| Occlusion / bloom | no / no | no / yes | yes / yes | yes / yes |
+| Occlusion / bloom | no / no | contact, GTAO from high on / yes | yes / yes | yes / yes |
 | Antialiasing | edges.ts | edges.ts | edges.ts | edges.ts |
 
 Shadows switched off in the settings: `shadowCascades`, `shadowMapSize` and `shadowDistance` are 0; the module that owns the sun turns `castShadow` off.
@@ -71,6 +73,12 @@ Shadows switched off in the settings: `shadowCascades`, `shadowMapSize` and `sha
 - Draw into your own texture in `update` or `lateUpdate`, with `renderer.setRenderTarget(...)` and back to `null`.
 - Every mesh that hangs in the scene, hidden or not, gets its shaders ahead of time (`rehearsal.ts`): create pools at the start, not at first use. `await render.precompile(object)` does the same for a thing that is not in the scene yet, all passes included.
 - Never touch `renderer.toneMappingExposure`; the meter writes it every frame.
+
+## Effects of other modules
+
+`render.addPostEffect(effect)` (`contracts/ext/render.ts`) puts a small picture on the light of the scene, before glow and film; what it returns takes the effect away again. The module writes only `paint`
+(one pixel, black = nothing) and `blend`; size, blur, enlarging and life time are the business of `post-chain.ts`. While `active` is false no pass runs and nothing is read. The first eight pictures are painted
+in any case, so the shaders are there before the fog comes. The name of a texture becomes an identifier in the shader: a space in it breaks the pipeline.
 
 ## Looking and measuring
 
@@ -94,6 +102,14 @@ picture fits; `renderer.render` runs outside the pass node, so the records of th
   paving and terrain have room for one more texture (16 at most on many devices) and for no sampler; water reads `smeared`, which has coarser copies.
 - With the distance a reader finds the place of a thing in an image that is up to three pictures old, so nothing swims.
 - No depth pass of the walls, no sky, no small things. Shadow maps are drawn once per frame anyway and only read here.
+- Cost on `medium` (1.68 M pixels), estimated from the size of the passes and from reading the shaders, not counted like the table below; painted share and overdraw are assumptions:
+
+  | | sea in sight | wet street |
+  | --- | --- | --- |
+  | Drawing, 0.19 M pixels, a third of the pictures | 35 % painted, 1.4 times: 0.04 | all painted, 1.6 times: 0.14 |
+  | Copies | 0.01 | 0.01 |
+  | Reading it, per pixel about 250 / 10 on water (instead of 140 / 6 of the skyline), 320 / 21 on ground | 0.8 M: 0.09 | 0.6 M: 0.19 |
+  | Sum, billions of operations per picture | 0.14, about 4 % | 0.34, about 7 % |
 - F3 *mirror*. Off: no pass, targets of one pixel, one comparison per pixel of water.
 
 ## New shaders
@@ -142,3 +158,16 @@ Preset `medium` on a Retina screen, canvas 3.69 M pixels. *Before* = one 2.10 M 
 - 4 × MSAA was not taken: three.js keeps the four samples of 8 bytes in memory instead of only in the tile, the depth that particles and occlusion read
   would need a copy of its own, and leaves cut out by alpha as well as bright lamps would still have steps.
 - Per pixel the scene spends about 900 operations on light, air and lamps, 1000 more in walls, 500 in paving, terrain and people. That is now the largest item by far.
+
+### Air, contact and soft shadows
+
+Estimated from the shader code, not measured, for `medium` with 1.68 M pixels of the scene; the share is that of 3.8 to 5.6 billion operations. All three together: 7 to 10 %.
+
+| Effect | Pixels | per pixel: operations / reads | Sum | Share |
+| --- | --- | --- | --- | --- |
+| Light shafts by day: walk, two blurs, enlarging | 0.105 M, twice 0.105 M, 1.68 M | 630 / 10, 96 / 5, 25 / 2 | 0.13 G | 2.3 to 3.4 % |
+| The same by night, 8 lamps, half of them in reach | as above | 550 / 1, 96 / 5, 25 / 2 | 0.12 G | 2.8 % |
+| Contact occlusion: looks, two blurs, enlarging | 0.187 M, twice 0.187 M, 1.68 M | 430 / 12, 96 / 5, 25 / 2 | 0.16 G | 2.8 to 4.1 % |
+| Soft shadows: looks; width of the edge | 1.0 M in the nearest map; a tenth of them | +75 / +3; +100 / +8 | 0.09 G | 1.5 to 2.2 % |
+
+At noon in clear air and on `low` and phones the shafts cost nothing.

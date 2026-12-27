@@ -12,7 +12,7 @@ const STEPS: Record<QualityLevel, number> = { low: 0, medium: 8, high: 14, ultra
 const LAMPS: Record<QualityLevel, number> = { low: 0, medium: 8, high: 16, ultra: 16 };
 const MOST_LAMPS = 16;
 /** Looks into the cone of a lamp. */
-const LAMP_LOOKS = 4;
+const LAMP_LOOKS: Record<QualityLevel, number> = { low: 0, medium: 3, high: 4, ultra: 4 };
 /** Metres: how far lamps glow in the air. */
 const LAMP_REACH = 140;
 /** Nearer than this to the lamp its halo (`lights/glow.ts`) shines, not the air. */
@@ -161,7 +161,7 @@ export class LightShafts implements PostEffect {
 
   /** Lamp in even fog: along the ray its light is spread evenly over the angle seen from the lamp, so a few looks at even angles are exact but for the edge of the cone. */
   #lamplight(direction: Node<'vec3'>, distance: Node<'float'>, noise: Node<'float'>): Node<'vec3'> {
-    const place = uniformArray(this.#place, 'vec4'), color = uniformArray(this.#color, 'vec4'), aim = uniformArray(this.#aim, 'vec4');
+    const place = uniformArray(this.#place, 'vec4'), color = uniformArray(this.#color, 'vec4'), aim = uniformArray(this.#aim, 'vec4'), looks = LAMP_LOOKS[this.#level];
     return Fn(() => {
       const sum = vec3(0).toVar();
       Loop({ start: int(0), end: this.#count as unknown as Node<'int'>, type: 'int' }, ({ i }: { i: Node<'int'> }) => {
@@ -170,13 +170,13 @@ export class LightShafts implements PostEffect {
         If(h2.lessThan(p.w.mul(p.w)), () => {
           const h = sqrt(h2.max(LAMP_CORE * LAMP_CORE)).toConst(), from = atan(middle.negate().div(h)).toConst(), to = atan(distance.sub(middle).div(h)).toConst();
           const seen = float(0).toVar();
-          for (let k = 0; k < LAMP_LOOKS; k++) {
-            const t = middle.add(h.mul(tan(mix(from, to, noise.add(k).div(LAMP_LOOKS)))));
+          for (let k = 0; k < looks; k++) {
+            const t = middle.add(h.mul(tan(mix(from, to, noise.add(k).div(looks)))));
             const q = direction.mul(t).sub(p.xyz).toConst(), d2 = dot(q, q).max(0.01).toConst();
             const fade = d2.div(p.w.mul(p.w)).toConst();
             seen.addAssign(smoothstep(a.w, c.w, dot(q, a.xyz).div(sqrt(d2))).mul(fade.mul(fade).oneMinus().max(0)));
           }
-          sum.addAssign(c.rgb.mul(seen.mul(to.sub(from)).div(h.mul(LAMP_LOOKS))));
+          sum.addAssign(c.rgb.mul(seen.mul(to.sub(from)).div(h.mul(looks))));
         });
       });
       return sum;
