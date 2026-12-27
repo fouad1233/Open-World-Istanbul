@@ -25,6 +25,11 @@ const NEXT_BLAST = 0.22;
 /** Seconds a wreck stays at least, and metres nobody may be near when it goes. */
 const WRECK_STAYS = 90, WRECK_AWAY = 120;
 
+/** Slower than this (m/s) two cars only lean on each other: no reason for a led one to become a real one, unless the player pushes. */
+const NUDGE = 2.5;
+/** Metres from the wheels down to what counts as the ground they stand on. */
+const STANDS = 2;
+
 type Create = (vehicle: Vehicle) => VehicleController;
 
 /** The `vehicles` service: owns every vehicle from `spawn` to `despawn` and runs it in all three modes. */
@@ -41,6 +46,8 @@ export class VehicleSystem implements VehicleService, Yard {
   readonly models: VehicleModels;
   readonly #controllers = new Map<VehicleKind, Create>();
   readonly #offs: Unsubscribe[];
+  /** Real cars whose ground is not there yet: they wait in their place instead of falling through the city. */
+  readonly #waiting = new Set<VehicleActor>();
   #stage: Stage | null = null;
   #stepping = false;
   #blastAt = 0;
@@ -124,6 +131,7 @@ export class VehicleSystem implements VehicleService, Yard {
     this.all.add(v);
     this.#stage?.add(v);
     this.#control(v);
+    if (mode === 'dynamic') this.#wait(v);
     this.#ctx.events.emit('vehicle:spawned', { vehicle: v });
     return v;
   }
@@ -131,6 +139,7 @@ export class VehicleSystem implements VehicleService, Yard {
   despawn(vehicle: Vehicle): void {
     const v = vehicle as VehicleActor;
     if (!this.all.delete(v)) return;
+    this.#waiting.delete(v);
     this.crew.clear(v);
     v.removed = true;
     this.#ctx.events.emit('vehicle:despawned', { vehicle: v });
@@ -204,6 +213,7 @@ export class VehicleSystem implements VehicleService, Yard {
       const known = v.controller !== null;
       this.#control(v);
       if (known) v.controller?.reset?.();
+      if (moving) this.#wait(v);
     }
     this.#ctx.events.emit('vehicle:mode', { vehicle: v, mode, previous });
   }
@@ -224,6 +234,33 @@ export class VehicleSystem implements VehicleService, Yard {
     v.motion.jump(body);
     if (v.mode === 'parked') body.sleep();
     else v.controller?.reset?.();
+  }
+
+  /** Is there ground for the wheels in physics? `strict` = right below them; otherwise also deeper, if the map agrees that nothing is missing above it. */
+  #grounded(v: VehicleActor, strict: boolean): boolean {
+    const { x, y, z } = v.position, hit = this.#physics.raycast({ x, y: y + 1.2, z }, DOWN, strict ? 1.2 + STANDS : 400, { layers: ['terrain', 'static', 'tunnel'], ignore: v.body });
+    if (!hit) return false;
+    const world = this.#ctx.services.tryGet('world');
+    return y - hit.point[1] < STANDS || !world || Math.abs(world.surfaceHeight(x, z, y + 1.2) - hit.point[1]) < 1;
+  }
+
+  #wait(v: VehicleActor): void {
+    if (!onWheels(v.def) || v.wreck >= 0 || this.#grounded(v, false)) return;
+    this.#waiting.add(v);
+    v.body.setGravityScale(0, true);
+  }
+
+  /** Still no ground: true. Once it is there the car stands on it. */
+  #waits(v: VehicleActor): boolean {
+    if (!this.#waiting.has(v)) return false;
+    const { body } = v, ready = this.#grounded(v, false);
+    body.setLinvel(ZERO, true);
+    body.setAngvel(ZERO, true);
+    if (!ready) return true;
+    this.#waiting.delete(v);
+    body.setGravityScale(1, true);
+    if (this.#grounded(v, true)) this.place(v, [v.position.x, v.position.y, v.position.z], v.yaw);
+    return false;
   }
 
   /** How the wheels stand on what is drawn under them; null = the driver knows better. */
@@ -307,6 +344,7 @@ export class VehicleSystem implements VehicleService, Yard {
         if (!v.body.isSleeping()) v.mode = 'dynamic';
         else continue;
       }
+      if (this.#waiting.size && this.#waits(v)) continue;
       this.#lookAhead(v);
       v.controller?.fixedUpdate(dt);
       if (!v.flood || v.position.y > 3) continue;
@@ -340,6 +378,9 @@ export class VehicleSystem implements VehicleService, Yard {
     for (const e of this.#entities.near(v.position, v.radius + 7 + Math.sqrt(speed2) * 0.05, ONLY_VEHICLES)) {
       const o = e as VehicleActor;
       if (o === v || o.mode !== 'kinematic' || o.def.kind === 'rail' || o.def.physics.mass > UNSTOPPABLE || !aboutToHit(v, o)) continue;
+      if (v.driver?.kind !== 'player' && Math.hypot(u.x - o.velocity.x, u.z - o.velocity.z) < NUDGE) continue;
+      // Over a hole in the world it stays on its line.
+      if (onWheels(o.def) && !this.#grounded(o, true)) continue;
       WAKE.push(o);
     }
     for (const o of WAKE) o.mode = 'dynamic';
@@ -415,7 +456,7 @@ export class VehicleSystem implements VehicleService, Yard {
   }
 }
 
-const ZERO = { x: 0, y: 0, z: 0 };
+const ZERO = { x: 0, y: 0, z: 0 }, DOWN = { x: 0, y: -1, z: 0 };
 const ONLY_VEHICLES = ['vehicle'] as const, PEOPLE = ['npc', 'animal'] as const;
 const WAKE: VehicleActor[] = [];
 const GONE: VehicleActor[] = [];

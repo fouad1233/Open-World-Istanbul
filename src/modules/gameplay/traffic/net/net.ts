@@ -36,6 +36,7 @@ export interface Arc {
 /** arc = edge * 2, + 1 against the points. */
 export const arcId = (edge: number, direction: 1 | -1): number => edge * 2 + (direction === 1 ? 0 : 1);
 
+const FAST = new Set<RoadClass>(['motorway', 'trunk']);
 const FOOT_ONLY = new Set<RoadClass>(['footway', 'steps', 'cycleway', 'pedestrian', 'track']);
 
 /** The road graph as drivers see it: lanes with a sideways coordinate, curves through junctions, who crosses whom. */
@@ -66,6 +67,8 @@ export class Net {
 
   /** Metres to the right of the centreline of the middle of a lane, seen in the direction of travel. */
   laneAt(arc: Arc, lane: number): number {
+    // Two cars meet in a narrow street: both keep to its edge, not to the middle of a lane that is slimmer than they are.
+    if (arc.oncoming && arc.lanes === 1 && arc.laneWidth < 2.3 && arc.half > 1.6) return Math.max(arc.laneWidth / 2, 1.12);
     return ((arc.oncoming - arc.lanes) / 2 + clamp(lane, 0, arc.lanes - 1) + 0.5) * arc.laneWidth;
   }
 
@@ -201,13 +204,14 @@ export class Net {
   /** How far the junction at `node` reaches into the edge. */
   #cut(edge: RoadEdge, node: number): number {
     const most = edge.length * 0.42, mine = away(edge, node), others = this.#touching(node).filter((id) => id >> 1 !== edge.id);
-    let cut = Math.min(3, most);
+    // Fast roads bend gently from one lane into the next.
+    let cut = Math.min(FAST.has(edge.class) ? 10 : 3, most);
     for (const id of others) {
       const other = this.roads.edge(id >> 1), way = away(other, node), dot = mine[0] * way[0] + mine[1] * way[1], sin = Math.abs(mine[0] * way[1] - mine[1] * way[0]);
       if (dot < -0.88) continue;
       // Two roads that join at a sharp angle touch long before their middles meet.
       const beside = dot > 0.8;
-      cut = Math.max(cut, Math.min(beside ? 32 : 17, (other.width / 2 + (edge.width / 2) * Math.max(0, dot)) / Math.max(sin, beside ? 0.16 : 0.45) + 1.2));
+      cut = Math.max(cut, Math.min(beside ? 32 : 17, (other.width / 2 + (edge.width / 2) * Math.max(0, dot)) / Math.max(sin, beside ? 0.16 : 0.45) + 2));
     }
     return Math.min(cut, most);
   }

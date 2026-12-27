@@ -119,7 +119,7 @@ export class Fleet {
   }
 
   #admit(manifest: VehicleManifest, place: Place, vehicle: Vehicle | null): Ride {
-    const agent = this.#sim.add({ ...place, v: this.#net.arc(place.arc).limit * 0.55, body: bodyOf(manifest), temper: temperFor(manifest, this.#rng), top: 60 });
+    const agent = this.#sim.add({ ...place, body: bodyOf(manifest), temper: temperFor(manifest, this.#rng), top: 60 });
     return this.#register(agent, manifest, vehicle);
   }
 

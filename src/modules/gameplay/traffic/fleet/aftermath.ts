@@ -22,6 +22,8 @@ interface Case {
   enemy: EntityRef | null;
   pilot: WheelPilot | null;
   line: Line | null;
+  /** How often it has tried to drive on. */
+  tries: number;
 }
 
 /** What happens after a crash: fright, shouting, driving on, revenge, or a wreck with its hazard lights on. */
@@ -49,7 +51,7 @@ export class Aftermath {
 
   open(vehicle: Vehicle): void {
     vehicle.indicators = 'hazard';
-    this.#cases.set(vehicle, { vehicle, state: 'shock', left: SHOCK, force: 0, enemy: null, pilot: null, line: null });
+    this.#cases.set(vehicle, { vehicle, state: 'shock', left: SHOCK, force: 0, enemy: null, pilot: null, line: null, tries: 0 });
   }
 
   /** `vehicle:crash`, once for each side. */
@@ -114,7 +116,7 @@ export class Aftermath {
     const player = this.#ctx.services.tryGet('player');
     for (const v of this.#orphans) {
       const { x, y, z } = v.position, d = Math.hypot(x - scene.x, z - scene.z);
-      if (v.tags.has('mission') || v.tags.has('owned') || player?.vehicle === v || d < 90 || (d < 320 && scene.sees(x, y, z))) continue;
+      if (v.tags.has('mission') || v.tags.has('owned') || player?.vehicle === v || d < 60 || (d < 240 && scene.sees(x, y, z))) continue;
       this.#orphans.delete(v);
       this.#fleet.clear(v);
     }
@@ -122,7 +124,7 @@ export class Aftermath {
 
   #next(c: Case): void {
     const { vehicle: v } = c, who = this.#fleet.people.of(v);
-    if (c.state === 'wreck') return void this.orphan(v);
+    if (c.state === 'wreck') return who && v.alive && v.health > 250 && c.force <= WRECK && c.tries++ < 3 ? this.#home(c) : this.orphan(v);
     if (c.state === 'chase') {
       this.#drivers.driverOf(v)?.release();
       return this.#home(c);
@@ -169,6 +171,12 @@ export class Aftermath {
     const { vehicle: v } = c, { x, y, z } = v.position, hit = this.#net.roads.nearest(x, z, { mode: 'car', y, maxDistance: 40 });
     v.controls.horn = false;
     if (!hit || c.state === 'return') return this.#give(c);
+    // Only a bump, and it still stands in its lane.
+    if (Math.abs(v.speed) < 8 && !this.#touching(v) && this.#fleet.adopt(v)) {
+      v.indicators = 'off';
+      this.#cases.delete(v);
+      return;
+    }
     c.state = 'return';
     c.left = RETURN;
     c.force = 0;

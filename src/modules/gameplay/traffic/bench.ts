@@ -94,7 +94,7 @@ export class StreetCorner {
     const place = this.spawner.find(this.scene, 4.5, anywhere), arc = place && this.net.arc(place.arc), v = arc && pickVehicle(catalogue, arc, this.#ground, this.#rng);
     if (!place || !arc || !v) return;
     const { length, width } = v.dimensions, slim = v.kind === 'bike';
-    const a = this.sim.add({ ...place, v: arc.limit * 0.5, top: 60, body: { length, width, wheelbase: length * 0.6, slim }, temper: temperOf(this.#rng, slim ? 'courier' : v.class === 'taxi' ? 'taxi' : length > 7 ? 'heavy' : 'car') });
+    const a = this.sim.add({ ...place, top: 60, body: { length, width, wheelbase: length * 0.6, slim }, temper: temperOf(this.#rng, slim ? 'courier' : v.class === 'taxi' ? 'taxi' : length > 7 ? 'heavy' : 'car') });
     this.ids.set(a, v);
   }
 
