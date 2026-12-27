@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cascadeSplits, longestDue, sliceSphere } from './cascade-math.ts';
+import { cascadeSplits, longestDue, RIDING_INTERVALS, sliceSphere } from './cascade-math.ts';
 
 describe('cascades', () => {
   it('cuts the view into growing slices that end at the shadow distance', () => {
@@ -23,5 +23,10 @@ describe('cascades', () => {
     expect(longestDue([1 / 60, 1 / 60], intervals)).toBe(-1);
     expect(longestDue([1 / 30, 1 / 30], intervals)).toBe(0);
     expect(longestDue([1 / 30, 1 / 10], intervals)).toBe(1);
+  });
+
+  it('a map that is new in every picture takes no turn away from the others', () => {
+    expect(longestDue([1 / 60, 1 / 30], RIDING_INTERVALS)).toBe(1);
+    expect(longestDue([1, 1 / 60], RIDING_INTERVALS)).toBe(-1);
   });
 });

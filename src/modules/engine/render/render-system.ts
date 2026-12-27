@@ -198,7 +198,7 @@ export class RenderSystem implements RenderService {
     if (!this.#still) this.#gate.open(paused);
     this.#rehearsal.open(audience, !this.#still);
     try {
-      this.#chain!.render();
+      this.#chain!.render(this.#calm > 0);
     } finally {
       this.#rehearsal.close(this.#gate.built);
       this.#gate.close();

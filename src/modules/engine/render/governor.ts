@@ -3,11 +3,14 @@ import { LEVELS } from './quality.ts';
 
 /** Frames per decision. The median ignores single hitches from streaming or shader builds. */
 const WINDOW = 40;
-const SCALES = [0.55, 0.65, 0.75, 0.85, 0.92, 1] as const;
+/** Steps too small to be seen one by one. Down two at a time, otherwise the gain drowns in the noise; up again one by one. */
+const SCALES = [0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1] as const;
 /** Milliseconds: 60 Hz is 16.7; slower than SLOW needs help, faster than STEADY holds the display rate. */
 const SLOW = 18.6;
 const STEADY = 17.4;
 const VERY_SLOW = 27;
+/** Below about 42 frames a second another preset is worth the cover that hides its change; a screen of 90 Hz shows every second picture in 22.2. */
+const POOR = 24;
 /** Milliseconds of the card per picture: up to COOL the picture may get sharper again, below PLENTY a richer preset would stay cool as well. */
 const COOL = 10, PLENTY = 4;
 
@@ -32,7 +35,11 @@ export class Governor {
   #upAfter = 0;
   #backoff = 6;
   #slowSince = -1;
+  /** Decisions in a row that found the frames too slow. */
+  #slows = 0;
   #steadySince = -1;
+  /** The step that held 60 frames last; -1 = none yet. */
+  #good = -1;
   /** The last step down and the frame time before it, to see whether it helped. */
   #trial: { median: number; level: QualityLevel } | undefined;
   #useless = 0;
@@ -68,13 +75,15 @@ export class Governor {
 
   /** After a resize or a new preset the old numbers mean nothing. */
   restart(): void {
-    this.#count = 0;
+    this.#count = this.#slows = 0;
     this.#slowSince = this.#steadySince = -1;
   }
 
   #slow(median: number, gpuMs: number): Change {
     this.#steadySince = -1;
     if (this.#slowSince < 0) this.#slowSince = this.#clock;
+    // One bad moment, a new quarter or a crowd, is no reason to touch the picture.
+    if (++this.#slows < 2 && median < VERY_SLOW) return 'none';
     const trial = this.#trial;
     this.#trial = undefined;
     const helped = !trial || median < trial.median * 0.96;
@@ -93,12 +102,14 @@ export class Governor {
     if (!elsewhere && this.#step > 0) {
       this.#wait();
       this.#trial = { median, level: this.level };
-      this.#step = Math.max(0, this.#step - (median > VERY_SLOW ? 2 : 1));
+      // One step too many is taken back alone.
+      this.#step = this.#good >= 0 && this.#good < this.#step ? this.#good : Math.max(0, this.#step - (median > VERY_SLOW ? 4 : 2));
+      this.#good = -1;
       return 'scale';
     }
     // Fewer objects help the processor; the smaller steps had a few seconds to prove themselves first.
     const i = LEVELS.indexOf(this.level);
-    if (i > 0 && this.#clock - this.#slowSince > 4 && (!elsewhere || median > 21) && this.#clock > this.#levelAfter) {
+    if (i > 0 && this.#clock - this.#slowSince > 4 && median > POOR && this.#clock > this.#levelAfter) {
       this.#failed.add(this.level);
       this.#trial = { median, level: this.level };
       this.level = LEVELS[i - 1]!;
@@ -109,8 +120,8 @@ export class Governor {
       return 'level';
     }
     if (elsewhere && this.#step < top) {
-      this.#step = top;
-      this.#accept(median, 90);
+      this.#step = Math.min(top, this.#step + 2);
+      if (!accepted) this.#accept(median, 90);
       return 'scale';
     }
     return 'none';
@@ -123,14 +134,16 @@ export class Governor {
 
   #steady(gpuMs: number): Change {
     this.#slowSince = -1;
+    this.#slows = 0;
     this.#trial = undefined;
     if (this.#steadySince < 0) this.#steadySince = this.#clock;
+    this.#good = this.#step;
     if (this.#clock < this.#upAfter) return 'none';
     if (this.#step < SCALES.length - 1) {
       const next = SCALES[this.#step + 1]!, now = this.scale;
       if (gpuMs > 0 && gpuMs * (next / now) ** 2 > COOL) return 'none';
       this.#step++;
-      this.#upAfter = this.#clock + 3;
+      this.#upAfter = this.#clock + 4;
       return 'scale';
     }
     // Only with proof of plenty of room, and never one that failed. Said once.

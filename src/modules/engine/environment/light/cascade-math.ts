@@ -21,6 +21,16 @@ export function sliceSphere(near: number, far: number, fovY: number, aspect: num
 
 /** Seconds a cascade may keep its picture: what moves far away moves slowly on the screen, and nobody sees a shadow lag by one picture. */
 export const CASCADE_INTERVALS = [1 / 30, 1 / 15, 1 / 10, 1 / 6] as const;
+/**
+ * The same while the camera rides along. There a map that is one picture old shows: the own car leaves its shadow behind by half a metre
+ * and catches it again in the next picture, so the shadow trembles and the car seems to float. Hence the nearest map is new in every picture.
+ */
+export const RIDING_INTERVALS = [0, 1 / 30, 1 / 15, 1 / 8] as const;
+/** Metres per second from which the camera rides: faster than a runner. */
+export const RIDING = 6;
+
+/** Moves `offset` metres from a corner of the grid to the nearest corner. */
+export const wholeTexels = (offset: number, texel: number): number => Math.round(offset / texel) * texel;
 /** Pictures do not come evenly; a map that is due in this many seconds is due now. */
 const EARLY = 0.004;
 
@@ -28,7 +38,8 @@ const EARLY = 0.004;
 export function longestDue(ages: readonly number[], intervals: readonly number[]): number {
   let best = -1, most = 1;
   ages.forEach((age, i) => {
-    const share = (age + EARLY) / intervals[i]!;
+    // A map that is new in every picture needs no turn.
+    const share = intervals[i]! > 0 ? (age + EARLY) / intervals[i]! : 0;
     if (share >= most) [best, most] = [i, share];
   });
   return best;

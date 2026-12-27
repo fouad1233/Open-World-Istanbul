@@ -38,6 +38,9 @@ export class PostChain {
   readonly #whole: RenderPipeline;
   /** The scene has fewer pixels than the canvas and is enlarged along its edges, not smeared by the browser. */
   readonly #enlarged: RenderPipeline | undefined;
+  /** The one of the two that paints the canvas, and one whose shader is on its way. */
+  #shown: RenderPipeline | undefined;
+  #coming: RenderPipeline | undefined;
   #scale = 1;
   readonly #owned: Array<{ dispose(): void }> = [];
   /** Everything before the enlarging works in the size of the scene. */
@@ -104,8 +107,23 @@ export class PostChain {
     for (const size of this.#sized) size(scale);
   }
 
-  render(): void {
-    (this.#scale < 1 && this.#enlarged ? this.#enlarged : this.#whole).render();
+  /** `built` = no shader was missing in the last picture. */
+  render(built: boolean): void {
+    const wanted = this.#scale < 1 && this.#enlarged ? this.#enlarged : this.#whole;
+    this.#shown ??= wanted;
+    if (wanted !== this.#shown) {
+      wanted.render();
+      // Its shader is built in the background, and until then it paints nothing: the canvas would be black. So the other one paints over it.
+      if (built && this.#coming === wanted) {
+        this.#shown = wanted;
+        this.#coming = undefined;
+      } else {
+        this.#coming = wanted;
+        this.#shown.render();
+      }
+      return;
+    }
+    wanted.render();
   }
 
   dispose(): void {

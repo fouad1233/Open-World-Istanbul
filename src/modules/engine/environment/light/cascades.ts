@@ -4,15 +4,15 @@ import type { QualityPreset } from '@contracts';
 import { fadeOut } from '../sky/air.ts';
 import { TURN } from './caster-math.ts';
 import { Casters, layerOf, type CasterMap } from './casters.ts';
-import { CASCADE_INTERVALS, cascadeSplits, longestDue, sliceSphere } from './cascade-math.ts';
+import { CASCADE_INTERVALS, cascadeSplits, longestDue, RIDING, RIDING_INTERVALS, sliceSphere, wholeTexels } from './cascade-math.ts';
 
 /** Room around each slice, so a picture that is a few frames old still covers what the camera sees. */
 const MARGIN = 1.12;
 /** Casters this far towards the sun still throw their shadow into the view: a 250 m tower at a low sun. */
 const REACH_TO_SUN = 1600;
 const DEPTH = 3200;
-/** The light of the shadows turns in small steps (radians); turning it every frame would make all edges shimmer. */
-const LIGHT_STEP = 0.0022;
+/** Metres the camera makes at most between two pictures; more is a cut or a teleport and no speed. */
+const LEAP = 8;
 
 /** Never part of the scene: the shadow node only needs its position, target and shadow. */
 function createProxy(size: number): DirectionalLight {
@@ -32,7 +32,8 @@ interface Cascade extends CasterMap {
   radius: number;
   extent: number;
   at: Vector3;
-  direction: Vector3;
+  /** A corner of the grid of texels near `at`, in the world. */
+  grid: Vector3;
   /** Where the camera looked when the map was drawn. */
   look: Vector3;
   /** When the map was drawn, seconds. */
@@ -54,13 +55,17 @@ export class SunShadow extends ShadowBaseNode {
   readonly #cascades: Cascade[];
   readonly #camera: PerspectiveCamera;
   readonly #splits: number[];
-  readonly #intervals: number[];
   readonly #casters = new Casters();
   readonly #sun = new Vector3(0, 1, 0);
   readonly #right = new Vector3();
   readonly #up = new Vector3();
   readonly #forward = new Vector3();
   readonly #centre = new Vector3();
+  readonly #offset = new Vector3();
+  readonly #eye = new Vector3();
+  /** Metres per second of the camera, smoothed. */
+  #speed = 0;
+  #last = 0;
   #shape = '';
   #frame = -1;
   #force = true;
@@ -69,7 +74,6 @@ export class SunShadow extends ShadowBaseNode {
     super(light);
     this.#camera = camera;
     this.#splits = cascadeSplits(quality.shadowCascades, quality.shadowDistance);
-    this.#intervals = this.#splits.map((_, i) => CASCADE_INTERVALS[Math.min(i, CASCADE_INTERVALS.length - 1)]!);
     const wide = quality.level === 'high' || quality.level === 'ultra';
     this.#cascades = this.#splits.map((_, i) => {
       const proxy = createProxy(quality.shadowMapSize);
@@ -79,7 +83,7 @@ export class SunShadow extends ShadowBaseNode {
       return {
         light: proxy, node: shadow(proxy, proxy.shadow) as unknown as Node<'float'>, matrix: createMatrix(),
         centre: 0, radius: 1, extent: 1, texel: 1,
-        at: new Vector3(), direction: new Vector3(), look: new Vector3(), drawn: -Infinity, due: true,
+        at: new Vector3(), grid: new Vector3(), look: new Vector3(), drawn: -Infinity, due: true,
         // Nearer than this the sharper map covers everything.
         near: i ? this.#splits[i - 1]! * 0.95 : 0,
       };
@@ -120,8 +124,8 @@ export class SunShadow extends ShadowBaseNode {
       });
     }
     const light = this.light as DirectionalLight;
-    this.#forward.subVectors(light.position, light.target.position).normalize();
-    if (this.#forward.distanceTo(this.#sun) > LIGHT_STEP || this.#force) this.#sun.copy(this.#forward);
+    // Every map takes the light as it is when it is drawn. In steps, however small, all shadows of the city would twitch together.
+    this.#sun.subVectors(light.position, light.target.position).normalize();
     this.#right.set(this.#sun.z, 0, -this.#sun.x);
     if (this.#right.lengthSq() < 1e-6) this.#right.set(1, 0, 0);
     this.#right.normalize();
@@ -129,23 +133,23 @@ export class SunShadow extends ShadowBaseNode {
     camera.getWorldDirection(this.#forward);
 
     let any = false;
-    const now = performance.now() / 1000, turn = longestDue(this.#cascades.map((c) => now - c.drawn), this.#intervals);
+    const now = performance.now() / 1000, intervals = this.#pace(now) ? RIDING_INTERVALS : CASCADE_INTERVALS, turn = longestDue(this.#cascades.map((c) => now - c.drawn), intervals);
     for (const [i, c] of this.#cascades.entries()) {
       this.#centre.copy(camera.position).addScaledVector(this.#forward, c.centre);
       const moved = this.#centre.distanceTo(c.at) > c.radius * (MARGIN - 1) * 0.8;
-      const turned = c.direction.distanceTo(this.#sun) > 1e-6;
       const looked = c.look.dot(this.#forward) < Math.cos(TURN);
-      c.due = this.#force || moved || looked || turned || i === turn || c.drawn === -Infinity;
+      c.due = this.#force || moved || looked || i === turn || intervals[i] === 0 || c.drawn === -Infinity;
       if (!c.due) continue;
       any = true;
+      // Whole texels only: the grid of the map stands still in the world. It is counted from its last place, not from the middle of the
+      // world: seen from there the smallest turn of the sun would shift it by metres and draw every edge anew.
+      if (c.drawn === -Infinity) c.grid.copy(this.#centre);
+      const way = this.#offset.subVectors(this.#centre, c.grid), x = way.dot(this.#right), y = way.dot(this.#up), z = way.dot(this.#sun);
+      c.grid.addScaledVector(this.#right, wholeTexels(x, c.texel)).addScaledVector(this.#up, wholeTexels(y, c.texel)).addScaledVector(this.#sun, z);
       c.look.copy(this.#forward);
       c.drawn = now;
       c.at.copy(this.#centre);
-      c.direction.copy(this.#sun);
-      // Whole texels only: the grid of the map stands still in the world.
-      const x = Math.round(this.#centre.dot(this.#right) / c.texel) * c.texel, y = Math.round(this.#centre.dot(this.#up) / c.texel) * c.texel;
-      const z = this.#centre.dot(this.#sun) + REACH_TO_SUN;
-      c.light.position.set(0, 0, 0).addScaledVector(this.#right, x).addScaledVector(this.#up, y).addScaledVector(this.#sun, z);
+      c.light.position.copy(c.grid).addScaledVector(this.#sun, REACH_TO_SUN);
       c.light.target.position.copy(c.light.position).sub(this.#sun);
       c.light.updateMatrixWorld(true);
       c.light.target.updateMatrixWorld(true);
@@ -155,6 +159,15 @@ export class SunShadow extends ShadowBaseNode {
     }
     this.#force = false;
     return any;
+  }
+
+  /** Does the camera ride? */
+  #pace(now: number): boolean {
+    const { position } = this.#camera, way = this.#eye.distanceTo(position), dt = now - this.#last;
+    if (dt > 0 && way < LEAP) this.#speed += (way / dt - this.#speed) * Math.min(1, dt * 6);
+    this.#eye.copy(position);
+    this.#last = now;
+    return this.#speed > RIDING;
   }
 
   override build(builder: NodeBuilder, output?: string | Node | null): string | Node | null {

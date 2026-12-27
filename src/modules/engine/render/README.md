@@ -34,8 +34,8 @@ flowchart TB
 | `rehearsal.ts` | puts a stand-in of every kind of mesh in the scene, hidden or not, through all passes without drawing it: behind the loading screen and the menus several at once, while playing one every 6 pictures |
 | `matrices.ts` | one matrix pass per frame; only what moved, hangs elsewhere or was written by hand gets a new world matrix |
 | `quick-draw.ts` | three.js asks every value, texture and buffer of every thing in every picture. Here each kind of thing (shader, material, pass) is looked at once, a single thing sends only what is new about it; 90 % of the things take this short way. `owi.services.get('render').renderer.quickDraw.on = false` switches it off to compare |
-| `governor.ts` | render scale first, then preset; every failed attempt doubles the wait, so it does not swing |
-| `post-chain.ts` | builds the effects of a preset; a new quality builds a new chain |
+| `governor.ts` | render scale first, in steps of 5 to 10 %, after two slow decisions in a row; then, below 42 frames, the preset. A step up that failed is taken back alone and every failed attempt doubles the wait, so it does not swing |
+| `post-chain.ts` | builds the effects of a preset; a new quality builds a new chain. When the scene gets smaller or larger than the canvas another last pass takes over; the old one paints on until its shader is there, otherwise the canvas would be black for a few pictures |
 | `edges.ts` | FXAA 3.11 and the sharpening of FSR in one pass, in the size of the scene |
 | `enlarge.ts` | the enlarging of FSR in the last pass, straight onto the canvas; calm places cost four reads. Left out when the scene has at least 96 % of the canvas |
 | `occluders.ts` | order of drawing: a depth-only twin of the house walls first, then people, the city, paving, terrain, sky. Not on Apple cards, which find hidden surfaces themselves |
