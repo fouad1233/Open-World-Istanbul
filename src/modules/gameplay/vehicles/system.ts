@@ -342,8 +342,8 @@ export class VehicleSystem implements VehicleService, Yard {
       if (v.mode === 'kinematic') continue;
       if (v.mode === 'parked') {
         // Something pushed it: from here on it needs its springs.
-        if (!v.body.isSleeping()) v.mode = 'dynamic';
-        else continue;
+        if (v.body.isSleeping() || this.#brushed(v)) continue;
+        v.mode = 'dynamic';
       }
       if (this.#waiting.size && this.#waits(v)) continue;
       this.#lookAhead(v);
@@ -370,6 +370,25 @@ export class VehicleSystem implements VehicleService, Yard {
       if (!v.driver && !v.submerged && v.body.isSleeping() && (onWheels(v.def) || v.rests(dt))) v.mode = 'parked';
     }
     this.#stepMs += performance.now() - t;
+  }
+
+  /** A led car squeezed past in a narrow street and touched it: a parked one stays where it is, or whole rows would roll downhill. True = it sleeps again. */
+  #brushed(v: VehicleActor): boolean {
+    let led = false;
+    for (const e of this.#entities.near(v.position, v.radius + 7, ONLY_VEHICLES)) {
+      const o = e as VehicleActor;
+      if (o === v || o.mode === 'parked' || !aboutToHit(v, o)) continue;
+      if (o.mode === 'dynamic') return false;
+      led = true;
+    }
+    if (!led) return false;
+    const { at, turn } = v.motion.shown;
+    v.body.setTranslation(at as RAPIER.Vector, false);
+    v.body.setRotation(turn, false);
+    v.body.setLinvel(ZERO, false);
+    v.body.setAngvel(ZERO, false);
+    v.body.sleep();
+    return true;
   }
 
   /** Cars led along a line weigh nothing or everything. Just before somebody hits one, it becomes a real car. */

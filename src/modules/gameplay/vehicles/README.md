@@ -74,3 +74,5 @@ Main thread for 25 led, 6 driven and 29 parked vehicles: 0.35–0.8 ms in the me
 ## Debugging
 
 F3 → *Vehicles*: how many in which mode, milliseconds, levels of detail, broken definitions; buttons to repair, burn and blow up the nearest one. A vehicle that does not appear is listed under "out of order" with a warning in the console. One that stands still although it should drive has no controller: is the module of its kind loaded (`?only=`)?
+
+**What traffic may not do.** A led car becomes a real one only for the player or a hit above 2.5 m/s, and only with ground under it in physics; a parked one that is merely brushed stays asleep; without the player at speed no bump takes a car below the point where it burns. A real car whose tile is not loaded waits in its place.
