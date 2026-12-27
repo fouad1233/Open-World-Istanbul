@@ -1,4 +1,4 @@
-import { DirectionalLight, Vector3, type Node, type PerspectiveCamera, type Scene } from 'three/webgpu';
+import { DirectionalLight, Vector3, type Node, type PerspectiveCamera, type Scene, type WebGPURenderer } from 'three/webgpu';
 import { positionWorld, renderGroup, uniform } from 'three/tsl';
 import type { QualityPreset } from '@contracts';
 import { SunShadow } from './cascades.ts';
@@ -7,15 +7,20 @@ import { SunShadow } from './cascades.ts';
 export class SunLight {
   readonly #scene: Scene;
   readonly #camera: PerspectiveCamera;
+  readonly #renderer: WebGPURenderer;
   readonly #cloudShadow: (position: Node<'vec3'>) => Node<'float'>;
   readonly #color = uniform(new Vector3()).setGroup(renderGroup);
   readonly #direction = new Vector3(0, 1, 0);
   #light: DirectionalLight | null = null;
   #shadow: SunShadow | null = null;
+  /** The switch of the F3 panel; until it is touched the level decides. */
+  #soft: boolean | undefined;
+  #softByLevel = false;
 
-  constructor(scene: Scene, camera: PerspectiveCamera, cloudShadow: (position: Node<'vec3'>) => Node<'float'>) {
+  constructor(scene: Scene, camera: PerspectiveCamera, renderer: WebGPURenderer, cloudShadow: (position: Node<'vec3'>) => Node<'float'>) {
     this.#scene = scene;
     this.#camera = camera;
+    this.#renderer = renderer;
     this.#cloudShadow = cloudShadow;
   }
 
@@ -28,12 +33,28 @@ export class SunLight {
     (light as DirectionalLight & { colorNode?: Node }).colorNode = this.#color.mul(this.#cloudShadow(positionWorld as Node<'vec3'>)) as unknown as Node;
     if (shadows && quality.shadowCascades > 0) {
       light.castShadow = true;
-      this.#shadow = new SunShadow(light, this.#camera, quality);
+      this.#shadow = new SunShadow(light, this.#camera, this.#renderer, quality);
+      this.#softByLevel = quality.level !== 'low';
+      this.#shadow.soft = this.soft;
       (light.shadow as typeof light.shadow & { shadowNode: Node | null }).shadowNode = this.#shadow;
     }
     this.#light = light;
     this.#scene.add(light, light.target);
     this.#place();
+  }
+
+  /** The maps of the sun, for light in the air. */
+  get shadow(): SunShadow | null {
+    return this.#shadow;
+  }
+
+  get soft(): boolean {
+    return this.#soft ?? this.#softByLevel;
+  }
+
+  set soft(on: boolean) {
+    this.#soft = on;
+    if (this.#shadow) this.#shadow.soft = on;
   }
 
   set(direction: Vector3, irradiance: Vector3): void {

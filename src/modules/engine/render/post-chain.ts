@@ -2,12 +2,18 @@ import { RenderPipeline, UnsignedByteType, type Node, type PassNode, type Perspe
 import { float, Fn, interleavedGradientNoise, luminance, min, mix, pass, rtt, screenCoordinate, smoothstep, textureSize, uniform, uv, vec2, vec3, vec4 } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import type { QualityPreset } from '@contracts';
+import type { PostEffect } from '@contracts/ext/render.ts';
 import { ambientOcclusion } from './ambient-occlusion.ts';
+import { contact } from './contact.ts';
 import { edges } from './edges.ts';
 import { enlarge } from './enlarge.ts';
 import { develop, exposure, finish } from './look.ts';
+import { SmallPicture } from './small-picture.ts';
 
-export type Effects = Pick<QualityPreset, 'ambientOcclusion' | 'bloom' | 'antialias'>;
+export type Effects = Pick<QualityPreset, 'level' | 'ambientOcclusion' | 'bloom' | 'antialias'>;
+
+/** Pictures in which an effect is painted although there is nothing to see: its shaders are written now and not when the fog comes. */
+const WARM_UP = 8;
 
 /** Exposed brightness where glow starts. A sunlit white wall reaches about 1. */
 const GLOW_START = 1.6;
@@ -28,7 +34,7 @@ const lights = (scene: TextureNode): Node<'vec4'> => Fn(() => {
 })() as unknown as Node<'vec4'>;
 
 /**
- * scene → occlusion → glow, film and grade → smooth edges, sharp surfaces → enlarging, vignette → canvas.
+ * scene → occlusion → effects of other modules → glow, film and grade → smooth edges, sharp surfaces → enlarging, vignette → canvas.
  * A scene in full size skips the enlarging: its edge filter paints the canvas itself.
  */
 export class PostChain {
@@ -46,7 +52,10 @@ export class PostChain {
   /** Everything before the enlarging works in the size of the scene. */
   readonly #sized: Array<(scale: number) => void> = [];
 
-  constructor(renderer: WebGPURenderer, scene: Scene, camera: PerspectiveCamera, effects: Effects) {
+  readonly #added: Array<{ effect: PostEffect; picture: SmallPicture }> = [];
+  #warm = 0;
+
+  constructor(renderer: WebGPURenderer, scene: Scene, camera: PerspectiveCamera, effects: Effects, added: readonly PostEffect[] = []) {
     this.scenePass = pass(scene, camera, { samples: 0 });
     this.#owned.push(this.scenePass);
     this.#sized.push((s) => this.scenePass.setResolutionScale(s));
@@ -55,7 +64,8 @@ export class PostChain {
     const source = this.scenePass.getTextureNode('output') as unknown as TextureNode;
     let light = source as unknown as Node<'vec4'>;
     if (effects.ambientOcclusion) {
-      const ao = ambientOcclusion(this.scenePass, camera, this.occlusion);
+      const thorough = effects.level === 'high' || effects.level === 'ultra';
+      const ao = (thorough ? ambientOcclusion : contact)(this.scenePass, camera, this.occlusion);
       this.#owned.push(ao);
       this.#sized.push((s) => ao.setScale(s));
       const before = light;
@@ -65,6 +75,13 @@ export class PostChain {
         const left = mix(float(0.22), 1, ao.node);
         return vec4(before.rgb.mul(mix(left, 1, sunlit.mul(0.6))), before.a);
       })() as unknown as Node<'vec4'>;
+    }
+    for (const effect of added) {
+      const picture = new SmallPicture(this.scenePass, camera, effect);
+      this.#owned.push(picture);
+      this.#sized.push((s) => picture.setScale(s));
+      this.#added.push({ effect, picture });
+      light = vec4(effect.blend(light.rgb as Node<'vec3'>, picture.node), light.a) as unknown as Node<'vec4'>;
     }
     if (effects.bloom) {
       const glow = bloom(lights(source), 1, 0.1, -1);
@@ -109,6 +126,8 @@ export class PostChain {
 
   /** `built` = no shader was missing in the last picture. */
   render(built: boolean): void {
+    if (built && this.#warm < WARM_UP) this.#warm++;
+    for (const { effect, picture } of this.#added) picture.running = effect.active || this.#warm < WARM_UP;
     const wanted = this.#scale < 1 && this.#enlarged ? this.#enlarged : this.#whole;
     this.#shown ??= wanted;
     if (wanted !== this.#shown) {
