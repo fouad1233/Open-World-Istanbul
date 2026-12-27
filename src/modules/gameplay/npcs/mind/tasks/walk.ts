@@ -54,12 +54,12 @@ export class Stroll implements Task {
 
   think(p: Person, s: Street, dt: number): boolean {
     this.#break -= dt;
-    if (p.jams > 4) s.vanish(p);
+    if (p.jams > 4) s.giveUp(p);
     // The next leg is planned while the last steps of this one are walked: nobody stops at every corner.
     if (p.arrived || (p.next === p.path.length - 1 && p.far(p.path[p.next]!.x, p.path[p.next]!.z) < 1.6 && !p.path[p.next]!.cross)) {
       if (this.#break <= 0 && !this.#driven && p.arrived) return this.#rest(p, s);
       this.#leg(p, s);
-      if (this.#failed > 5) s.vanish(p);
+      if (this.#failed > 5) s.giveUp(p);
     } else if (this.#break < -20 && !this.#driven && !p.path[p.next]?.cross) return this.#rest(p, s);
     return false;
   }
