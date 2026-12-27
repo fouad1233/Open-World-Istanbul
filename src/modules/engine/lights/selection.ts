@@ -96,3 +96,15 @@ export class BestOf<T> {
     [s[a], s[b]] = [s[b]!, s[a]!];
   }
 }
+
+/** Metres at which a headlight gives what its candela say, and how fast it fades. A real beam is shaped by its reflector. */
+const BEAM_AT = 16, BEAM_DECAY = 0.9;
+
+/**
+ * A long, nearly level spot is a headlight. With the square law the car in front would get forty times the light of the
+ * road ahead and burn out to white, so it fades much more slowly and matches the square law at `BEAM_AT` metres.
+ */
+export function falloff(direction: Readonly<{ y: number }> | null, range: number): { decay: number; gain: number } {
+  return direction && Math.abs(direction.y) < 0.2 && range >= 40 ? BEAM : SQUARE;
+}
+const SQUARE = { decay: 2, gain: 1 }, BEAM = { decay: BEAM_DECAY, gain: BEAM_AT ** (BEAM_DECAY - 2) };

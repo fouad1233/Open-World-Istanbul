@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BestOf, distanceFade, lampReach, lampScore, type Candidate, type Eye } from './selection.ts';
+import { BestOf, distanceFade, lampReach, lampScore, type Candidate, type Eye, falloff } from './selection.ts';
 
 const eye: Eye = { x: 0, y: 1.7, z: 0, dx: 0, dy: 0, dz: -1 };
 const lamp = (z: number, extra: Partial<Candidate> = {}): Candidate => ({ position: { x: 3, y: 8, z }, intensity: 150, range: 25, slot: -1, burning: () => 1, ...extra });
@@ -38,5 +38,15 @@ describe('lamp selection', () => {
     const reach = lampReach(lamp(0));
     expect(distanceFade(reach, reach)).toBe(0);
     expect(distanceFade(reach * 0.5, reach)).toBe(1);
+  });
+});
+
+describe('falloff', () => {
+  it('softens headlights only, with the same light at 16 m', () => {
+    expect(falloff({ y: -1 }, 62).decay).toBe(2);
+    expect(falloff(null, 62).decay).toBe(2);
+    const beam = falloff({ y: -0.05 }, 62), at = (d: number): number => (210 * beam.gain) / d ** beam.decay;
+    expect(at(16)).toBeCloseTo(210 / 256, 5);
+    expect(at(4)).toBeLessThan(210 / 16 / 4);
   });
 });
