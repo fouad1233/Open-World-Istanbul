@@ -57,10 +57,10 @@ export function kerbSlots(roads: RoadGraphService, edge: RoadEdge, ground: Groun
   for (const side of [1, -1] as const) {
     // In an alley only one side can be parked on.
     if ((narrow || (f + b === 1 && edge.width < 5)) && side !== quiet) continue;
-    const middle = (b - f) / 2, outer = side === 1 ? (f ? middle + f - 0.5 : 0) : b ? middle - b + 0.5 : middle + 0.5, inner = narrow ? 1.45 : Math.abs(outer * lane) + 1.2;
+    const middle = (b - f) / 2, outer = side === 1 ? (f ? middle + f - 0.5 : 0) : b ? middle - b + 0.5 : middle + 0.5, inner = narrow ? Math.max(1.45, edge.width / 2 - 0.08) : Math.abs(outer * lane) + 1.2;
     const right = side * (Math.max(inner, edge.width / 2 - 2 * HALF - 0.05) + HALF), away = Math.abs(right) + HALF - edge.width / 2;
     // More than a pavement's width off the road: no room here.
-    if (away > 1.75) continue;
+    if (away > 1.8) continue;
     for (let s = CORNER + hash2(edge.id, side, 3) * 3; s < edge.length - CORNER - PITCH_KERB; s += PITCH_KERB + hash2(edge.id, s, 9) * 0.5) {
       const p = line(s + PITCH_KERB / 2), x = p.x - p.tz * right, z = p.z + p.tx * right, dice = hash2(x, z, 11);
       // Gaps come in groups: garage doors, shop fronts.

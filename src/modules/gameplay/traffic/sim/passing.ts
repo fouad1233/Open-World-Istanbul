@@ -6,6 +6,8 @@ import type { Crowd } from './crossing.ts';
 const AIR = 0.3;
 /** Seconds of standing after which others are asked for a gap, and after which two wheels go up the kerb. */
 const ASKS = 2.5, UP = 9;
+/** Seconds after which somebody who just stands at the edge of the lane is passed closely. */
+export const TIRED = 5;
 
 /** Something that will not move by itself, on the road ahead: its middle, half its width, where it ends. */
 interface Block { u: number; half: number; until: number; gap: number; alive: boolean }
@@ -15,14 +17,15 @@ export function passing(net: Net, crowd: Crowd, a: Agent, list: readonly Agent[]
   a.asks = null;
   if (a.halt || a.aside > 0) return null;
   const { arc } = a, middle = net.laneAt(arc, a.lane), half = a.body.width / 2;
+  let usual: Agent['dodge'] = null;
   // A lane too narrow for the car: it keeps to the edge; in an alley everybody drives in the middle and makes room when somebody comes.
   if (arc.oncoming && arc.laneWidth < a.body.width + 0.5) {
-    const meets = arc.half > 1.6 || nearestOncoming(crowd, a, 26 + a.v * 3), side = Math.max(0.15, Math.min(arc.half - 0.25, half + 0.2));
-    return { u: (meets ? side : Math.min(middle, 0.35)) - middle, arc: arc.id, until: arc.length };
+    const meets = arc.half > 1.6 || nearestOncoming(crowd, a, 26 + a.v * 3), side = Math.max(0.15, Math.min(arc.half - 0.25, half + 0.05));
+    usual = { u: (meets ? side : Math.min(middle, 0.35)) - middle, arc: arc.id, until: arc.length };
   }
   const block = blockAhead(a, list);
-  if (!block) return a.dodge && a.s < a.dodge.until ? a.dodge : null;
-  const kerb = a.still > UP ? 1.1 : 0, need = block.half + half + AIR + (block.alive ? 0.5 : 0), low = -arc.half + half + (arc.oncoming ? 0.1 : -0.1 - kerb), high = arc.half - half + 0.25 + kerb, until = block.until + rear(a) + 1;
+  if (!block) return a.dodge && a.dodge.until < arc.length && a.s < a.dodge.until ? a.dodge : usual;
+  const kerb = a.still > UP ? 1.1 : 0, need = block.half + half + AIR + (block.alive && a.still < TIRED ? 0.5 : 0), low = -arc.half + half + (arc.oncoming ? 0.1 : -0.1 - kerb), high = arc.half - half + 0.25 + kerb, until = block.until + rear(a) + 1;
   let best: number | null = null;
   for (const u of [block.u - need, block.u + need]) {
     if (u < low || u > high) continue;
@@ -33,9 +36,9 @@ export function passing(net: Net, crowd: Crowd, a: Agent, list: readonly Agent[]
     }
     if (best === null || Math.abs(u - a.u) < Math.abs(best - a.u)) best = u;
   }
-  if (best === null) return null;
+  if (best === null) return usual;
   a.asks = null;
-  return { u: best - middle, arc: arc.id, until };
+  return { u: best - middle, arc: arc.id, until: Math.min(until, arc.length - 0.01) };
 }
 
 /** Lets in whoever is stuck behind something and wants to go round it through my lane: metres to where I wait for it, or null. */
@@ -48,7 +51,7 @@ export function givesWay(crowd: Crowd, net: Net, a: Agent): { gap: number; to: A
   }
   if (!arc.oncoming) return null;
   for (const o of crowd.on(arc.id ^ 1)) {
-    const u = o.asks?.u ?? (o.dodge && o.arc.laneWidth >= o.body.width + 0.5 ? o.dodge.u + net.laneAt(o.arc, o.lane) : null);
+    const u = o.asks?.u ?? (o.dodge && o.dodge.until < arc.length ? o.dodge.u + net.laneAt(o.arc, o.lane) : null);
     if (u === null || u - o.body.width / 2 > -0.1 || a.u - a.body.width / 2 > o.body.width / 2 - u + 0.2) continue;
     const gap = arc.length - (o.asks ?? o.dodge)!.until - a.s - nose(a) - 1;
     if (able(gap)) return { gap, to: o };

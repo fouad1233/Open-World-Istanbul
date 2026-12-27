@@ -68,7 +68,7 @@ export class Net {
   /** Metres to the right of the centreline of the middle of a lane, seen in the direction of travel. */
   laneAt(arc: Arc, lane: number): number {
     // Two cars meet in a narrow street: both keep to its edge, not to the middle of a lane that is slimmer than they are.
-    if (arc.oncoming && arc.lanes === 1 && arc.laneWidth < 2.3 && arc.half > 1.6) return Math.max(arc.laneWidth / 2, 1.12);
+    if (arc.oncoming && arc.lanes === 1 && arc.laneWidth < 2.3 && arc.half > 1.6) return Math.max(arc.laneWidth / 2, 0.95);
     return ((arc.oncoming - arc.lanes) / 2 + clamp(lane, 0, arc.lanes - 1) + 0.5) * arc.laneWidth;
   }
 

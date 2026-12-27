@@ -2,6 +2,7 @@ import type { EntityRef, EntityService, Vehicle } from '@contracts';
 import { point, type Net } from '../net/net.ts';
 import { turnAt } from '../net/turn.ts';
 import { nose, type Agent, type Obstacle } from '../sim/agent.ts';
+import { TIRED } from '../sim/passing.ts';
 import type { StreetMarks } from './street-marks.ts';
 
 /** Metres between two looks along the way. */
@@ -91,7 +92,7 @@ export class Lookout {
     const { x, z } = e.position, now = this.#project(x, z, n);
     if (!now || now.along < nose(a) - 0.5) return null;
     // Where will it be when I get there?
-    const t = Math.min(1.4, now.along / Math.max(a.v, 3)), then = this.#project(x + e.velocity.x * t, z + e.velocity.z * t, n), reach = a.body.width / 2 + e.radius + 0.35;
+    const t = Math.min(1.4, now.along / Math.max(a.v, 3)), then = this.#project(x + e.velocity.x * t, z + e.velocity.z * t, n), reach = a.body.width / 2 + (a.still < TIRED ? e.radius + 0.35 : e.radius * 0.7);
     const inside = Math.abs(now.side) < reach;
     if (!inside && !(then && (Math.abs(then.side) < reach || (now.side > 0) !== (then.side > 0)))) return null;
     return { gap: now.along - nose(a) - e.radius - 0.4, speed: 0, u: a.u + (inside ? now.side : 0), half: e.radius, length: e.radius * 2, alive: true, polite: false };

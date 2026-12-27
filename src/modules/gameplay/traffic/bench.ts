@@ -1,6 +1,6 @@
 /** For tests in Node: the real road net of the city and a player who stands still while traffic runs around him. */
 import { existsSync, readFileSync } from 'node:fs';
-import type { RoadGraphService, VehicleManifest } from '@contracts';
+import type { RoadEdge, RoadGraphService, VehicleManifest } from '@contracts';
 import type { RoadArrays, SignalService } from '@contracts/ext/roads.ts';
 import { SeededRng } from '@core';
 import type { RoadData } from '@kit/world/index.ts';
@@ -8,13 +8,15 @@ import { openRoads } from '@kit/world/index.ts';
 import { pickVehicle, type Ground } from './fleet/mix.ts';
 import { Spawner, type Scene } from './fleet/spawner.ts';
 import { Net } from './net/net.ts';
-import { temperOf, type Agent } from './sim/agent.ts';
+import { nose, temperOf, type Agent, type Obstacle } from './sim/agent.ts';
 import { TrafficSim } from './sim/traffic-sim.ts';
 import pack from '../../../../worlds/istanbul/world.json' with { type: 'json' };
 
 type RoadsModule = { Roads: new (data: RoadArrays, now: () => number) => RoadGraphService & { signals: SignalService } };
 const roadModule = import.meta.glob<RoadsModule>('/src/modules/engine/roads/index.ts'), building = import.meta.glob<{ buildGraph(d: RoadData, lights?: unknown): RoadArrays }>('/src/modules/engine/roads/graph/build.ts');
 const lights = import.meta.glob<{ default: unknown }>('/src/modules/engine/roads/data/lights.json');
+type SlotModule = { kerbSlots(roads: RoadGraphService, edge: RoadEdge, ground: { at(x: number, z: number): string; height(x: number, z: number, top: number): number }, share: number, avoid: [], out: Array<{ x: number; z: number }>): void };
+const slotModule = import.meta.glob<SlotModule>('/src/modules/gameplay/parking/slots.ts');
 export const catalogue = Object.values(import.meta.glob<VehicleManifest>('/src/content/vehicles/*/vehicle.json', { eager: true, import: 'default' }));
 
 export const FILE = 'public/worlds/istanbul/roads.owc';
@@ -46,6 +48,7 @@ export class StreetCorner {
   readonly #rng: SeededRng;
   readonly #ground: Ground;
   #survey = 0;
+  readonly #parked = new Map<number, Array<{ s: number; u: number }>>();
 
   constructor(roads: RoadGraphService & { signals: SignalService }, at: { x: number; z: number }, hour: number, seed = 1, cap = 60) {
     this.#rng = new SeededRng(seed);
@@ -54,6 +57,41 @@ export class StreetCorner {
     this.spawner = new Spawner(this.net, this.sim, this.#rng);
     this.scene = { ...at, vx: 0, vz: 0, hour, setting: 1, cap, life: () => 1.2, sees: (x, _, z) => z < at.z && Math.hypot(x - at.x, z - at.z) < 180 };
     this.#ground = { wealth: 0, industry: false, hour };
+  }
+
+  /** Cars at every kerb where one could stand, more than there are in the game; ground and pavement are not looked at. */
+  async park(share: number): Promise<number> {
+    const { kerbSlots } = await first(slotModule), { roads } = this.net, at = { x: 0, y: 0, z: 0, tx: 0, tz: 0, slope: 0 };
+    let n = 0;
+    for (const id of roads.edgesNear(this.scene.x, this.scene.z, 500)) {
+      if (!roads.allows(id, 'car')) continue;
+      const edge = roads.edge(id), slots: Array<{ x: number; z: number }> = [];
+      kerbSlots(roads, edge, { at: () => 'sidewalk', height: (_x, _z, top) => top - 1.2 }, share, [], slots);
+      for (const arc of [this.net.arc(id * 2), this.net.arc(id * 2 + 1)]) {
+        const list = slots.map(({ x, z }) => {
+          let best = { s: 0, u: 0 }, least = Infinity;
+          for (let s = 0; s < arc.length; s += 0.5) {
+            this.net.at(arc, s, 0, at);
+            const d = Math.hypot(x - at.x, z - at.z);
+            if (d < least) [best, least] = [{ s, u: -(x - at.x) * at.tz + (z - at.z) * at.tx }, d];
+          }
+          return best;
+        });
+        if (list.length) this.#parked.set(arc.id, list);
+      }
+      n += slots.length;
+    }
+    this.sim.look = (a, reach) => {
+      let seen: Obstacle | null = null;
+      if (a.turn) return null;
+      for (const { s, u } of this.#parked.get(a.arc.id) ?? []) {
+        const gap = s - 2.2 - a.s - nose(a);
+        if (gap > reach || s + 2.2 < a.s || Math.abs(u - a.u) > a.body.width / 2 + 0.98 || (seen && seen.gap < gap)) continue;
+        seen = { gap, speed: 0, u, half: 0.88, length: 4.4, alive: false, polite: false };
+      }
+      return seen;
+    };
+    return n;
   }
 
   /** `each` runs after every step, the clock is `sim.time`. */

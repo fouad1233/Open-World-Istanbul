@@ -5,7 +5,7 @@ import { turnAt, type Turn } from '../net/turn.ts';
 import { follow, nose, rear, type Agent, type Body, type Obstacle, type Temper } from './agent.ts';
 import { chooseLane, planAhead } from './choice.ts';
 import { mayGo, progress, type Crowd } from './crossing.ts';
-import { givesWay, passing } from './passing.ts';
+import { givesWay, passing, TIRED } from './passing.ts';
 
 export interface NewAgent { arc: number; lane: number; s: number; v: number; body: Body; temper: Temper; top: number; /** Exact place of a car that was somewhere already. */ u?: number; yaw?: number }
 
@@ -143,7 +143,7 @@ export class TrafficSim implements Crowd {
     if (seen) {
       seen.gap -= (a.v - seen.speed) * dt;
       if (a.panic > 0 && seen.polite) a.obstacle = null;
-      else if (Math.abs(seen.u - a.u) < seen.half + a.body.width / 2 + (seen.alive ? 0.35 : 0.12)) heed(seen.gap, Math.max(0, seen.speed), 'obstacle');
+      else if (Math.abs(seen.u - a.u) < seen.half + a.body.width / 2 + (seen.alive && a.still < TIRED ? 0.35 : 0.12)) heed(seen.gap + (a.dodge && !seen.alive ? a.temper.space - 0.5 : 0), Math.max(0, seen.speed), 'obstacle');
     }
     this.#ahead(a, wish, heed);
     if (!a.turn) {
@@ -363,7 +363,9 @@ export class TrafficSim implements Crowd {
       if (a.halt.seconds <= 0 && gapBehind(this.on(a.arc.id), a)) a.halt = null;
       return;
     }
-    if (ds < 1e-5) return;
+    // Wheels turned, foot on and off the brake: that is how one gets out from behind a parked car.
+    const squeezes = a.dodge !== null && a.still > 1.5 && !a.turn;
+    if (ds < 1e-5 && !squeezes) return;
     if (a.turn) {
       a.p += ds;
       a.drift = approach(a.drift, 0, ds * 0.12);
@@ -371,7 +373,7 @@ export class TrafficSim implements Crowd {
     } else {
       a.s += ds;
       const { arc } = a, right = arc.half - a.body.width / 2 - 0.15, want = a.aside > 0 || a.halt ? right : this.net.laneAt(arc, a.lane) + (a.dodge?.u ?? this.#between(a));
-      a.u = approach(a.u, want, ds * (a.body.slim ? 0.3 : 0.16));
+      a.u = approach(a.u, want, ds * (a.dodge && v < 4 ? 0.5 : a.body.slim ? 0.3 : 0.16) + (squeezes ? 0.2 * dt : 0));
       if (a.goal && a.goal.arc === arc.id && a.plan.length === 0 && !a.halt && !a.arrived) a.halt = { arc: arc.id, s: Math.min(a.goal.s, arc.length - arc.cutOut - nose(a)), seconds: Infinity, kind: 'goal', reached: false };
       if (a.goal && a.halt?.kind === 'goal' && a.s >= a.halt.s - 1.5) a.arrived = true;
       if (a.dodge && (a.dodge.arc !== arc.id || a.s > a.dodge.until)) a.dodge = null;

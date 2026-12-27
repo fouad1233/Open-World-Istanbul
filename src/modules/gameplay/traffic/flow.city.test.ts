@@ -30,9 +30,10 @@ describe.skipIf(!hasMap)('traffic flows', () => {
   let roads: Awaited<ReturnType<typeof openCity>>, clock = { time: 0 };
   beforeAll(async () => void (roads = await openCity(() => clock.time)), 60_000);
 
-  it.each(Object.entries(PLACES).flatMap(([name, at]) => [[name, 18.2, at], [name, 1, at]] as const))('around %s at %s', (name, hour, [lat, lon]) => {
+  it.each(Object.entries(PLACES).flatMap(([name, at]) => [[name, 18.2, at], [name, 1, at]] as const))('around %s at %s', async (name, hour, [lat, lon]) => {
     clock = { time: 0 };
     const corner = new StreetCorner(roads, toLocal(lat, lon), hour, 7), { sim, report, touching } = corner, heads = new Map<string, number>();
+    const parked = await corner.park(1);
     let cars = 0, stands = 0, big = 0, bigStands = 0, metres = 0, limit = 0, steps = 0;
     corner.run(SECONDS, 1 / 30, () => {
       clock.time = sim.time;
@@ -53,7 +54,7 @@ describe.skipIf(!hasMap)('traffic flows', () => {
       }
     });
     const all = [...corner.speeds.values()], mean = (3.6 * all.reduce((s, v) => s + v.metres, 0)) / all.reduce((s, v) => s + v.seconds, 0), share = stands / cars, flow = limit ? metres / limit : 1;
-    console.log(`${name} ${hour}h ${sim.agents.size} cars | standing >20s ${(100 * share).toFixed(1)}% longest ${report.longest.toFixed(0)}s | mean ${mean.toFixed(0)} km/h, motorway ${(100 * flow).toFixed(0)}% of limit, standing ${big ? ((100 * bigStands) / big).toFixed(1) : '-'}% (${big}) | touch ${touching.size} (${[...touching.values()].filter((s) => s > 2).length} long) in ${report.km.toFixed(0)} km | out ${report.removedStuck} | cpu ${((report.cpu / report.seconds) / 60).toFixed(3)} | ${[...heads].sort((p, q) => q[1] - p[1]).slice(0, 4).map(([k, v]) => `${k} ${v.toFixed(0)}`).join('; ')}`);
+    console.log(`${name} ${hour}h ${sim.agents.size} cars, ${parked} parked | standing >20s ${(100 * share).toFixed(1)}% longest ${report.longest.toFixed(0)}s | mean ${mean.toFixed(0)} km/h, motorway ${(100 * flow).toFixed(0)}% of limit, standing ${big ? ((100 * bigStands) / big).toFixed(1) : '-'}% (${big}) | touch ${touching.size} (${[...touching.values()].filter((s) => s > 2).length} long) in ${report.km.toFixed(0)} km | out ${report.removedStuck} | cpu ${((report.cpu / report.seconds) / 60).toFixed(3)} | ${[...heads].sort((p, q) => q[1] - p[1]).slice(0, 4).map(([k, v]) => `${k} ${v.toFixed(0)}`).join('; ')}`);
     expect(share).toBeLessThan(0.05);
   }, 240_000);
 });

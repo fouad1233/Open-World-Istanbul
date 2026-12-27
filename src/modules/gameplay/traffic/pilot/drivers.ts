@@ -219,6 +219,7 @@ class Handle implements DriverHandle {
 
   #speed(): number {
     const { follow, topSpeed } = this.#task, most = topSpeed ?? SPEED[this.#style];
+    if (this.#detour > 0) return Math.min(most, 4);
     if (!follow || this.#style === 'chase') return most;
     const gap = distance(this.vehicle, follow) - this.vehicle.def.dimensions.length - 4, theirs = Math.hypot(follow.velocity.x, follow.velocity.z);
     return clamp(theirs + (gap - 6) * 0.5, 0, most);
