@@ -2,7 +2,7 @@ import { PerspectiveCamera, Vector3 } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
 import type { Vehicle } from '@contracts';
 import { cubicOf, curveOf, toneOf, type Hour } from './grade.ts';
-import { MotionBlur, roomOf, shareOf, Travel } from './motion.ts';
+import { MotionBlur, roomOf, shareOf } from './motion.ts';
 
 const noon: Hour = { sun: 60, time: 13, night: 0, wetness: 0, snow: 0, rain: 0, visibility: 40000 };
 const hours: Hour[] = [];
@@ -44,39 +44,21 @@ describe('motion blur', () => {
     expect([49, 90, 131].map((v) => shareOf(v / 3.6))).toEqual([0, expect.closeTo(0.5), 1]);
   });
 
-  it('measures the way of the vehicle at any frame rate, without teleports and pauses', () => {
-    for (const fps of [30, 60, 144]) {
-      const t = new Travel(), p = { x: 0, y: 0, z: 0 };
-      for (let i = 0; i < fps; i++) t.update('car', ((p.z -= 30 / fps), p), 1 / fps);
-      expect(t.velocity.z).toBeCloseTo(-30, 1);
-      t.update('car', p, 0);
-      expect(t.velocity.z).toBeCloseTo(-30, 1);
-      t.update('car', { ...p, x: (p.x += 5000) }, 1 / fps);
-      expect(t.velocity.length()).toBeLessThan(31);
-      t.update(null, undefined, 1 / fps);
-      expect(t.velocity.length()).toBe(0);
-    }
-  });
-
   it('gives a rider the space above the motorcycle', () => {
     expect(roomOf({ kind: 'bike', dimensions: { length: 2, width: 0.7, height: 1.1 } }, new Vector3()).y * 2).toBeGreaterThan(1.9);
   });
 
   it('runs only above the speed and takes the nearest vehicles that move', () => {
     const car = (x: number, z: number, speed: number): Vehicle => ({ position: new Vector3(x, 0, z), yaw: 0, speed, def: { kind: 'car', dimensions: { length: 4, width: 1.8, height: 1.5 } } }) as unknown as Vehicle;
-    const blur = new MotionBlur(new PerspectiveCamera(60, 1.7, 0.1, 1000)), mine = car(0, 0, 36), others = [car(3, -10, 20), car(3, -20, 0), car(3, -30, -20), car(3, -300, 20)];
-    const drive = (v: number): void => {
-      for (let i = 0; i < 60; i++) {
-        (mine.position as Vector3).z -= v / 60;
-        blur.update(1 / 60, mine, others.map((o) => Object.assign(o, { position: new Vector3(3, 0, mine.position.z - 10) })), 1280);
-      }
-    };
-    drive(10);
+    const blur = new MotionBlur(new PerspectiveCamera(60, 1.7, 0.1, 1000)), others = [car(3, -10, 20), car(3, -20, 0), car(3, -30, -20), car(3, -300, 20)];
+    blur.update(car(0, 0, 10), others, 1280);
     expect(blur.running).toBe(false);
-    drive(36);
-    expect(blur.state).toBe('130 km/h, 4 boxes');
+    blur.update(car(0, 0, 36.1), others, 1280);
+    expect(blur.state).toBe('130 km/h, 3 boxes');
     blur.on = false;
-    drive(36);
+    blur.update(car(0, 0, 36.1), others, 1280);
+    expect(blur.running).toBe(false);
+    blur.update(null, others, 1280);
     expect(blur.running).toBe(false);
   });
 });

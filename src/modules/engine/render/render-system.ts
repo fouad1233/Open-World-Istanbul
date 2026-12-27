@@ -224,7 +224,7 @@ export class RenderSystem implements RenderService {
     const { paused } = this.#ctx.time, audience: Audience = this.#gate.covered() ? 'covered' : paused ? 'paused' : 'playing';
     if (!this.#still) this.#gate.open(paused);
     this.#rehearsal.open(audience, !this.#still);
-    this.#film(paused ? 0 : dt);
+    this.#film();
     try {
       this.#chain!.render(this.#calm > 0);
       this.#mirror.update(dt, this.#handheld ? 'low' : this.#quality.level, this.sceneSize, this.#ctx.services.tryGet('world'), this.#still);
@@ -243,10 +243,10 @@ export class RenderSystem implements RenderService {
   }
 
   /** Blur of the way and colours of the hour for this picture. */
-  #film(dt: number): void {
+  #film(): void {
     const { services, settings } = this.#ctx, environment = services.tryGet('environment'), photo = services.tryGet('photos')?.active;
     this.#motion.strength = photo ? 'off' : settings.get('motionBlur') ?? usual;
-    this.#motion.update(dt, services.tryGet('player')?.vehicle ?? null, services.tryGet('vehicles')?.all ?? [], this.sceneSize[0]);
+    this.#motion.update(services.tryGet('player')?.vehicle ?? null, services.tryGet('vehicles')?.all ?? [], this.sceneSize[0]);
     const { wetness, snow, sunDirection } = globals;
     setGrade(this.#graded ? settings.get('grade') ?? 'cinema' : 'natural', {
       sun: Math.asin((environment?.sunDirection ?? sunDirection.value).y) * (180 / Math.PI), time: environment?.timeOfDay ?? 12, night: this.#night(), wetness: wetness.value, snow: snow.value,

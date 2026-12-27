@@ -18,37 +18,8 @@ export const BOXES = 13;
 const ROWS = 5;
 /** Metres: further away the way of a vehicle is shorter than a pixel. Metres per second: slower ones count as standing. */
 const NEAR = 60, MOVES = 2;
-/** A jump of this many m/s between two pictures is a cut. After so many in a row it is the truth. */
-const CUT = 40, CUTS = 3;
-/** Seconds in which the measured speed follows. */
-const CALM = 0.12;
 
 export const shareOf = (speed: number): number => Math.min(1, Math.max(0, (speed - START) / (FULL - START)));
-
-/** Speed of what one rides in, from its places. Teleports, respawns and slow pictures do not show in it. */
-export class Travel {
-  readonly velocity = new Vector3();
-  readonly #last = new Vector3();
-  readonly #now = new Vector3();
-  #of: unknown;
-  #cuts = 0;
-
-  /** `dt` 0 = the game waits, and the speed is kept. */
-  update(of: unknown, at: { x: number; y: number; z: number } | undefined, dt: number): Vector3 {
-    if (!at || of !== this.#of) {
-      this.#of = of;
-      this.velocity.set(0, 0, 0);
-      if (at) this.#last.set(at.x, at.y, at.z);
-      return this.velocity;
-    }
-    if (dt <= 0) return this.velocity;
-    const now = this.#now.set(at.x, at.y, at.z).sub(this.#last).divideScalar(dt);
-    this.#last.set(at.x, at.y, at.z);
-    if (now.distanceTo(this.velocity) > CUT && ++this.#cuts < CUTS) return this.velocity;
-    this.#cuts = 0;
-    return this.velocity.lerp(now, 1 - Math.exp(-dt / CALM));
-  }
-}
 
 /** Half sizes of the space that belongs to a vehicle, with mirrors and with the people on it. Metres. */
 export function roomOf({ kind, dimensions: { length: l, width: w, height: h } }: Pick<Vehicle['def'], 'kind' | 'dimensions'>, out: Vector3): Vector3 {
@@ -67,7 +38,6 @@ export class MotionBlur {
   strength: Strength = 'light';
   /** Switch of the F3 panel. */
   on = true;
-  readonly travel = new Travel();
   readonly #camera: PerspectiveCamera;
   /** 0 = the branch is not taken. */
   readonly #running = uniform(0);
@@ -77,6 +47,8 @@ export class MotionBlur {
   /** Ways under three quarters of a pixel are not worth a read. */
   readonly #least = uniform(0.001);
   readonly #count = uniform(0);
+  /** Metres per second. */
+  #speed = 0;
   readonly #rows = Array.from({ length: BOXES * ROWS }, () => new Vector4());
   readonly #others: (Vehicle | null)[] = Array.from({ length: BOXES - 1 }, () => null);
   readonly #far = new Float64Array(BOXES - 1);
@@ -91,19 +63,22 @@ export class MotionBlur {
 
   /** km/h, share, boxes. */
   get state(): string {
-    return `${Math.round(this.travel.velocity.length() * 3.6)} km/h, ${this.running ? `${this.#count.value} boxes` : 'off'}`;
+    return `${Math.round(this.#speed * 3.6)} km/h, ${this.running ? `${this.#count.value} boxes` : 'off'}`;
   }
 
   /** After everything has moved, before the picture. `width` = pixels of the scene. */
-  update(dt: number, mine: Vehicle | null, all: Iterable<Vehicle>, width: number): void {
-    const v = this.travel.update(mine, mine?.position, dt), share = this.on ? shareOf(v.length()) * SHUTTER[this.strength] : 0;
+  update(mine: Vehicle | null, all: Iterable<Vehicle>, width: number): void {
+    // The speed of the vehicle and not of the camera: that one swings around it when somebody looks about.
+    this.#speed = Math.abs(mine?.speed ?? 0);
+    const share = this.on ? shareOf(this.#speed) * SHUTTER[this.strength] : 0;
     this.#running.value = share > 0 ? 1 : 0;
     if (!share || !mine) return;
     const { projectionMatrix: { elements: e }, position: eye, quaternion } = this.#camera;
     this.#lens.value.set(1 / e[0]!, 1 / e[5]!);
     this.#least.value = 0.75 / width;
     inView.copy(quaternion).invert();
-    this.#way.value.copy(v).multiplyScalar(share).applyQuaternion(inView);
+    facing(mine);
+    this.#way.value.set(0, 0, -mine.speed * share).applyQuaternion(turn).applyQuaternion(inView);
     this.#box(0, mine, own.set(0, 0, 0));
     const found = this.#nearest(mine, all, eye);
     for (let i = 0; i < found; i++) {
