@@ -25,6 +25,8 @@ export interface MaterialDef {
   lit: number;
   /** Part of the tint that reflects light. A lit pane is dark glass by day: its tint is the colour of the lamp behind it. */
   shade: number;
+  /** 0..1 part of the sunlight that comes out on the other side: cloth. */
+  thin: number;
 }
 
 /** Layers of the texture array, in order. The array is built from CC0 sources by `tools/textures`. */
@@ -48,7 +50,7 @@ export const LOOSE_TEXTURES: ReadonlySet<TextureId> = new Set<TextureId>(['plast
 /** Panes per texture repeat (u, v) of layers that show whole rows of windows; each pane lights up by itself. */
 export const TEXTURE_PANES: Partial<Record<TextureId, readonly [number, number]>> = { 'curtain-wall': [4, 2] };
 
-type Row = [id: string, texture: TextureId, metres: number, tint: string, roughness: number, metalness: number, bump: number, extra?: { cls?: RenderClass; emissive?: number; glow?: 'always' | 'night'; lit?: number; shade?: number }];
+type Row = [id: string, texture: TextureId, metres: number, tint: string, roughness: number, metalness: number, bump: number, extra?: { cls?: RenderClass; emissive?: number; glow?: 'always' | 'night'; lit?: number; shade?: number; thin?: number }];
 
 const ROWS: Row[] = [
   // plaster, concrete
@@ -115,8 +117,8 @@ const ROWS: Row[] = [
   // decoration
   ['iznik', 'iznik', 1, '#ffffff', 0.25, 0, 0.3],
   ['mosaic', 'mosaic', 1, '#ffffff', 0.4, 0, 0.5],
-  ['fabric', 'fabric', 1, '#c94f3d', 0.95, 0, 0.6],
-  ['canvas-awning', 'fabric', 1.5, '#b23a2e', 0.9, 0, 0.4],
+  ['fabric', 'fabric', 1, '#c94f3d', 0.95, 0, 0.6, { thin: 0.35 }],
+  ['canvas-awning', 'fabric', 1.5, '#b23a2e', 0.9, 0, 0.4, { thin: 0.6 }],
   ['leather', 'leather', 1, '#5b3a29', 0.55, 0, 0.6],
   ['carpet', 'carpet', 2, '#a03028', 0.98, 0, 0.7],
   ['kilim', 'kilim', 1.6, '#ffffff', 0.98, 0, 0.6],
@@ -169,7 +171,7 @@ const ROWS: Row[] = [
 
 export const MATERIALS: readonly MaterialDef[] = ROWS.map(([id, texture, metres, tint, roughness, metalness, bump, extra], index) => ({
   id, index, texture, metres, tint, roughness, metalness, bump,
-  renderClass: extra?.cls ?? 'solid', emissive: extra?.emissive ?? 0, glow: extra?.glow ?? 'always', lit: extra?.lit ?? 1, shade: extra?.shade ?? 1,
+  renderClass: extra?.cls ?? 'solid', emissive: extra?.emissive ?? 0, glow: extra?.glow ?? 'always', lit: extra?.lit ?? 1, shade: extra?.shade ?? 1, thin: extra?.thin ?? 0,
 }));
 
 const BY_ID = new Map(MATERIALS.map((m) => [m.id, m]));

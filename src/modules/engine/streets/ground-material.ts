@@ -12,6 +12,8 @@ type V4 = Node<'vec4'>;
 
 /** Length of a kerbstone. */
 const STONE = 0.8;
+/** Metres of rounding at the corners of a repair. */
+const CORNER = 0.35;
 /** Where the road was dug up for pipes: at most one repair per field of this size, metres east and south (asphalt keeps one direction across tile borders). */
 const DUG = [8, 4.5] as const;
 
@@ -47,14 +49,23 @@ export function groundMaterial(): MeshStandardNodeMaterial {
 
   // Repairs: a rectangle of other asphalt, its cut edge closed with bitumen.
   const size = vec2(...DUG), field = at.div(size).floor() as V2, chance = hash2(field.add(seed.mul(255).round().mul(3)) as V2), other = hash2(field.add(41.3) as V2);
-  const half = vec2(other.mul(1.9).add(0.5), chance.mul(23).fract().mul(1.1).add(0.4)), off = at.sub(field.add(0.5).mul(size)).abs().sub(half) as V2;
-  const rim = off.x.max(off.y).add(fine.g.sub(0.5).mul(0.12)) as F, pixel = fwidth(at.x).add(fwidth(at.y)).max(0.002) as F, asphalt = step(0.01, worn).mul(step(0.5, chance)) as F;
-  const repair = smoothstep(pixel, pixel.negate(), rim).mul(asphalt) as F, cut = smoothstep(pixel.add(0.035), float(0.012), rim.abs() as F).mul(smoothstep(0.12, 0.03, pixel)).mul(asphalt) as F;
+  const half = vec2(other.mul(1.9).add(0.5), chance.mul(23).fract().mul(1.1).add(0.4)), off = at.sub(field.add(0.5).mul(size)).abs().sub(half).add(CORNER) as V2;
+  const rim = off.max(0).length().add(off.x.max(off.y).min(0)).sub(CORNER).add(near.a.sub(0.5).mul(0.9)).add(fine.g.sub(0.5).mul(0.3)) as F, pixel = fwidth(at.x).add(fwidth(at.y)).max(0.002) as F, asphalt = step(0.01, worn).mul(step(0.5, chance)) as F;
+  // The older a repair, the wider its border has worn away; only fresh ones still show the seam.
+  const age = chance.mul(57).fract() as F, soft = age.mul(0.3).add(pixel) as F;
+  const repair = smoothstep(soft, soft.negate(), rim).mul(asphalt).mul(age.mul(-0.7).add(1)) as F;
+  const cut = smoothstep(pixel.add(0.035), float(0.012), rim.abs() as F).mul(smoothstep(0.12, 0.03, pixel)).mul(asphalt).mul(smoothstep(0.45, 0.25, age)) as F;
+
+  // Tyres and years polish asphalt in long patches; between them it is grey and rough. Drops of oil lie where cars stand.
+  const tar = step(0.01, worn) as F, polish = smoothstep(0.36, 0.7, broad.b.mul(0.55).add(near.b.mul(0.45))).mul(tar).mul(wear) as F;
+  const spot = at.mul(1.7), drop = spot.floor() as V2, luck = hash2(drop.add(7.7) as V2), place = vec2(luck.mul(13).fract(), luck.mul(31).fract()).mul(0.5).add(0.25);
+  const oil = smoothstep(luck.mul(0.16).add(0.06), 0.02, spot.fract().sub(place).length()).mul(step(luck, worn.mul(0.9).sub(0.1))).mul(smoothstep(0.42, 0.62, near.g))
+    .mul(smoothstep(0.1, 0.03, pixel)).mul(tar).mul(wear) as F;
 
   // Large shades: sections laid in different years, dust, damp corners.
   const tone = broad.r.sub(0.5).mul(0.34).add(near.g.sub(0.5).mul(0.3)).add(fine.b.sub(0.5).mul(0.12)).mul(patches).add(1).add(seed.sub(0.5).mul(0.1)) as F;
   let color = a.rgb.mul(grain).mul(tone).mul(mix(1, hollow, 0.35)).mul(mix(0.55, 1, light)) as V3;
-  color = color.mul(mix(1, other.mul(0.5).add(0.6), repair)).mul(cut.mul(0.6).oneMinus()) as V3;
+  color = color.mul(mix(1, other.mul(0.5).add(0.6), repair)).mul(cut.mul(0.6).oneMinus()).mul(oil.mul(0.6).oneMinus()).mul(mix(tar.mul(wear).mul(0.1).add(1), 0.86, polish)) as V3;
   // Dust and moss gather where nobody walks: at the foot of walls and steps.
   color = mix(color.mul(vec3(0.74, 0.7, 0.6)), color, smoothstep(0.55, 0.95, light.add(fine.a.sub(0.5).mul(0.3)))) as V3;
   color = mix(color, color.mul(vec3(1.07, 1, 0.9)), smoothstep(0.5, 0.8, near.b).mul(patches).mul(0.7)) as V3;
@@ -68,8 +79,10 @@ export function groundMaterial(): MeshStandardNodeMaterial {
   const kept = smoothstep(0.3, 0.62, fine.r.mul(0.6).add(relief.mul(0.5)).add(0.12)).mul(smoothstep(0.4, 0.6, paint)).mul(0.92) as F;
   color = mix(color, stripes, kept).mul(joint.mul(0.45).oneMinus()) as V3;
 
+  // Feet and wheels polish stone where it stands out, dust keeps the joints dull.
+  const foot = mix(1, mix(1.08, 0.8, smoothstep(0.35, 0.75, relief.mul(0.5).add(near.r.mul(0.5)))), tar.oneMinus().mul(wear.min(1)));
   const s = weather({
-    color, roughness: b.y.mul(skin.roughness).mul(cut.mul(0.35).oneMinus()) as F, metalness: float(0), normal: vec3(skin.normal.xy.mul(b.z), skin.normal.z) as V3,
+    color, roughness: b.y.mul(skin.roughness).mul(cut.mul(0.35).oneMinus()).mul(oil.mul(0.4).oneMinus()).mul(polish.mul(0.24).oneMinus()).mul(foot) as F, metalness: float(0), normal: vec3(skin.normal.xy.mul(b.z), skin.normal.z) as V3,
   }, { height: relief, open: light });
   m.colorNode = s.color;
   m.roughnessNode = s.roughness;
