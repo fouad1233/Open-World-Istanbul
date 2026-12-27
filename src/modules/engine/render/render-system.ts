@@ -1,5 +1,6 @@
 import { AgXToneMapping, PCFShadowMap, PerspectiveCamera, Quaternion, Scene, Vector3, type Object3D, type WebGPURenderer } from 'three/webgpu';
 import type { GameContext, LocalText, QualityLevel, QualityPreset, RenderService } from '@contracts';
+import type { PostEffect } from '@contracts/ext/render.ts';
 import '@contracts/ext/loading.ts';
 import '@contracts/ext/render.ts';
 import { setSurfaceResolution } from '@kit/render/surface-textures.ts';
@@ -12,6 +13,7 @@ import { balanceFor } from './look.ts';
 import { Governor } from './governor.ts';
 import { createRenderer, type GpuInfo } from './gpu.ts';
 import { updateMatrices } from './matrices.ts';
+import { Mirror } from './mirror.ts';
 import { Occluders } from './occluders.ts';
 import { PostChain, type Effects } from './post-chain.ts';
 import { canvasRatio, guessLevel, LEVELS, pixelRatio, presetFor } from './quality.ts';
@@ -55,6 +57,7 @@ export class RenderSystem implements RenderService {
   readonly #observer: ResizeObserver;
   readonly #gate: ShaderGate;
   readonly #occluders: Occluders | undefined;
+  readonly #mirror: Mirror;
   #governor: Governor;
   /** Only on the first start with this graphics card. */
   #calibration: Calibration | undefined;
@@ -69,6 +72,8 @@ export class RenderSystem implements RenderService {
   #quality: QualityPreset;
   #chain: PostChain | undefined;
   #chainStale = true;
+  /** What other modules paint over the scene. */
+  readonly #added: PostEffect[] = [];
   #resized = true;
   /** Pixels of the scene per pixel of the canvas, along one side. */
   #sceneScale = 1;
@@ -114,6 +119,7 @@ export class RenderSystem implements RenderService {
     this.camera = new PerspectiveCamera(ctx.settings.get('fov'), 1, renderer.reversedDepthBuffer ? 0.1 : 0.3, 60000);
     this.camera.name = 'player-camera';
     this.scene.name = 'world';
+    this.#mirror = new Mirror(renderer, this.scene, this.camera);
     this.scene.matrixWorldAutoUpdate = false;
     renderer.toneMapping = AgXToneMapping;
     renderer.shadowMap.enabled = true;
@@ -170,6 +176,17 @@ export class RenderSystem implements RenderService {
     return this.renderer.domElement as HTMLCanvasElement;
   }
 
+  addPostEffect(effect: PostEffect): () => void {
+    this.#added.push(effect);
+    this.#chainStale = true;
+    return () => {
+      const at = this.#added.indexOf(effect);
+      if (at < 0) return;
+      this.#added.splice(at, 1);
+      this.#chainStale = true;
+    };
+  }
+
   /** Where the meter learns how dark the hour is. */
   followNight(night: () => number): void {
     this.#night = night;
@@ -199,6 +216,7 @@ export class RenderSystem implements RenderService {
     this.#rehearsal.open(audience, !this.#still);
     try {
       this.#chain!.render(this.#calm > 0);
+      this.#mirror.update(dt, this.#handheld ? 'low' : this.#quality.level, this.sceneSize, this.#ctx.services.tryGet('world'), this.#still);
     } finally {
       this.#rehearsal.close(this.#gate.built);
       this.#gate.close();
@@ -243,6 +261,7 @@ export class RenderSystem implements RenderService {
     this.#chain?.dispose();
     this.meter.dispose();
     this.#occluders?.dispose();
+    this.#mirror.dispose();
     this.canvas.remove();
     this.renderer.dispose();
   }
@@ -322,8 +341,8 @@ export class RenderSystem implements RenderService {
     this.#chainStale = false;
     this.#rehearsal.again();
     this.#chain?.dispose();
-    const { ambientOcclusion, bloom, antialias } = this.#quality;
-    this.#chain = new PostChain(this.renderer, this.scene, this.camera, { ambientOcclusion, bloom, antialias, ...this.#effects });
+    const { level, ambientOcclusion, bloom, antialias } = this.#quality;
+    this.#chain = new PostChain(this.renderer, this.scene, this.camera, { level, ambientOcclusion, bloom, antialias, ...this.#effects }, this.#added);
     this.#chain.scale = this.#sceneScale;
     this.meter.source = this.#chain.scenePass.renderTarget.texture;
   }
@@ -380,6 +399,8 @@ export class RenderSystem implements RenderService {
       debug.action('Render', 'auto quality', () => settings.set('quality', 'auto')),
       debug.toggle('Render', 'ambient occlusion', flag('ambientOcclusion')),
       debug.toggle('Render', 'bloom', flag('bloom')),
+      debug.toggle('Render', 'mirror', { get: () => this.#mirror.on, set: (v) => (this.#mirror.on = v) }),
+      debug.value('Render', 'things in the mirror', () => `${this.#mirror.things.count} of ${this.#mirror.things.found}`),
       debug.slider('Render', 'antialias (none, edges)', {
         min: 0, max: 1, step: 1, get: () => AA.indexOf((this.#effects.antialias ?? this.#quality.antialias) as (typeof AA)[number]),
         set: (v) => {

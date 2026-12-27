@@ -18,6 +18,8 @@ flowchart TB
     Z[occluders.ts<br/>walls first, ground last] --> A[scene pass<br/>HDR + depth] --> AO[ambient-occlusion.ts<br/>GTAO, half size] --> B[bloom<br/>quarter size] --> L[look.ts<br/>film curve, grade, 8 bit] --> F[edges.ts<br/>smooth outlines, sharp surfaces] --> X[enlarge.ts<br/>along the edges, vignette, noise]
   end
   P --> C[(canvas in #game)]
+  P --> MI[mirror.ts<br/>the city below the water, every 2nd or 3rd picture] --> MK[(kit/render/mirror.ts<br/>picture, smeared, near)]
+  MT[mirror-things.ts<br/>the largest 150] --> MI
   A -. 32×18 picture, 5 times a second .-> X[exposure-meter.ts] -. exposure .-> L
   S --> D[device-loss.ts<br/>message + reload]
 ```
@@ -39,6 +41,8 @@ flowchart TB
 | `edges.ts` | FXAA 3.11 and the sharpening of FSR in one pass, in the size of the scene |
 | `enlarge.ts` | the enlarging of FSR in the last pass, straight onto the canvas; calm places cost four reads. Left out when the scene has at least 96 % of the canvas |
 | `occluders.ts` | order of drawing: a depth-only twin of the house walls first, then people, the city, paving, terrain, sky. Not on Apple cards, which find hidden surfaces themselves |
+| `mirror.ts` | the world upside down below the sea, or below a wet street: see *Mirror* |
+| `mirror-math.ts`, `mirror-things.ts` | camera in the mirror, near plane laid into the water for all three ways of counting depth; what gets the layer of the mirror |
 | `ambient-occlusion.ts` | GTAO from depth only, blur along surfaces, upscale without halos, fades out by 1.8 km |
 | `look.ts` | film curve with real blacks and soft highlights (no logarithm, no power), white balance by day and by lamplight, vignette |
 | `exposure-meter.ts` | 1 by day, 2.4 at night, corrected by half of what the meter reads |
@@ -78,6 +82,18 @@ Shadows switched off in the settings: `shadowCascades`, `shadowMapSize` and `sha
 - WebGPU GPU times need the `timestamp-query` feature; `gpuMs` is 0 without it.
 - A triangle with a corner exactly in the plane of the camera gets wrong shadows in the software renderer. Move the camera a little before you look for a bug.
 - Processor time measured on the build server (thread time, tiny canvas, 1270 to 1290 draw calls): `low` 11.1 ms, `high` 14.5 ms, with WebGL2 10.4 and 11.7 ms. That is about 9 to 11 µs per draw call, and the profile shows it inside three.js and the browser, not in this module. Fewer draw calls are the only real saving.
+
+## Mirror
+
+After the picture the scene is drawn once more for a camera reflected in a plane: y = 0 while the card has painted a pixel of the sea (occlusion query of the sea mesh, `mirror.seaInSight`),
+otherwise the wet street 7 to 14 m ahead (three heights give its slope). The reflected camera is mirrored a second time from left to right, so front faces stay front faces and every shader and pipeline of the
+picture fits; `renderer.render` runs outside the pass node, so the records of the mirror are its own and the occlusion query is not disturbed.
+
+- Size: a third of the scene along each side on `medium`, every third picture; half and every second on `high` and `ultra`. Not on `low`, not on phones: they keep `water/horizon.ts`.
+- Surfaces read three copies in `@kit/render/mirror.ts`, never the drawing itself: a wet street is in the drawing too. `smeared` has one row for 8 rows and coarser copies, `near` holds 1 / distance.
+- With the distance a reader finds the place of a thing in an image that is up to three pictures old, so nothing swims.
+- No depth pass of the walls, no sky, no small things. Shadow maps are drawn once per frame anyway and only read here.
+- F3 *mirror*. Off: no pass, targets of one pixel, one comparison per pixel of water.
 
 ## New shaders
 

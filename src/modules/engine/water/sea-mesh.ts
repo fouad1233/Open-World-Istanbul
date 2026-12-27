@@ -1,5 +1,6 @@
-import { BufferAttribute, BufferGeometry, Mesh, Vector3, type Node } from 'three/webgpu';
+import { BufferAttribute, BufferGeometry, Mesh, Vector3, type Node, type WebGPURenderer } from 'three/webgpu';
 import { attribute, Fn, log, PI2, positionPrevious, pow, smoothstep, uniform, varyingProperty, vec3 } from 'three/tsl';
+import { mirror } from '@kit/render/mirror.ts';
 import { WaterMaterial } from './water-material.ts';
 import type { WaterShared } from './water-shared.ts';
 import { WaveNodes } from './wave-nodes.ts';
@@ -72,6 +73,9 @@ export class SeaMesh {
     // First of all transparent things: wakes, glass and spray are drawn over it.
     this.mesh.renderOrder = -20;
     this.mesh.receiveShadow = true;
+    // The card counts the pixels of the sea; where a street hides it all, nobody needs a mirror image.
+    this.mesh.occlusionTest = true;
+    this.mesh.onBeforeRender = (renderer) => void (mirror.seaInSight = !(renderer as unknown as WebGPURenderer).isOccluded(this.mesh));
   }
 
   update(originX: number, originZ: number, cameraHeight: number, far: number): void {
@@ -81,6 +85,7 @@ export class SeaMesh {
   }
 
   dispose(): void {
+    mirror.seaInSight = false;
     this.mesh.removeFromParent();
     this.mesh.geometry.dispose();
     (this.mesh.material as WaterMaterial).dispose();

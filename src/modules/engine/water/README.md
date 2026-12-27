@@ -18,6 +18,7 @@ flowchart LR
   shore --> mat
   map --> horizon[horizon<br/>shoreline and city lights by direction]
   horizon --> mat
+  mirror["@kit/render/mirror.ts<br/>the real shore upside down"] --> mat
   rip[ripples<br/>4 layers, one on the current] --> mat
   nodes --> mat[water-material]
   env[environment<br/>sky, rain, sun, fog] --> mat
@@ -40,6 +41,12 @@ flowchart LR
 | `optics.ts`, `water-material.ts` | Fresnel, water colour, glitter, foam |
 | `wake-trails.ts`, `wakes.ts` | ring buffer of ribbon pieces (pure logic) and its mesh, all boats in one draw call |
 | `ponds.ts`, `underwater.ts` | lakes above sea level (tile layer); veils around a camera below the surface |
+
+## What the water mirrors
+
+The sky is exact (`environment.skyColor`). What stands in front of it comes from the mirror image of `render/mirror.ts` wherever that has a picture, otherwise (`low`, phones, edges of the screen, F3 *mirror* off) from
+the invented skyline in `horizon.ts`. The image is moved by a third of the slope of the waves (`WAVER`): with all of it the city would be torn beyond recognition in anything but a calm.
+The lamps at night stay the long streaks of `horizon.ts`.
 
 ## Using it
 
