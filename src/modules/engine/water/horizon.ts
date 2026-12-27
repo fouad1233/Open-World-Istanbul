@@ -219,7 +219,9 @@ export class Horizon {
     // Truly the square of the distance; one power less makes up for the narrow range of a screen.
     const falloff = float(1).div(reach.mul(120));
     const cut = smoothstep(0, 10, far.sub(away));
-    return light.mul(facing).mul(falloff).mul(reflectance).div(down.mul(spread).mul(4)).mul(cut).mul(this.#glow).mul(LAMP_POWER) as unknown as V3;
+    // At flat angles the waves hide each other; without this the water below a far shore is one white blaze.
+    const hidden = sigma.mul(0.35).toConst(), open = max(down, hidden).mul(max(spread, hidden));
+    return light.mul(facing).mul(falloff).mul(reflectance).div(open.mul(4)).mul(cut).mul(this.#glow).mul(LAMP_POWER) as unknown as V3;
   }
 
   #lightTexel(bin: F, row: number): V4 {
