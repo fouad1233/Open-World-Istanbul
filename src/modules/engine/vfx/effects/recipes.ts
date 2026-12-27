@@ -99,7 +99,7 @@ export const BURSTS: Record<VfxId, Recipe> = {
     layers: [
       { style: 'splash', count: 13, life: [0.5, 0.95], size: [0.8, 1.35], speed: [1.6, 3.4], spread: 0.3, radius: 0.3, flat: true },
       { style: 'drops', count: 9, life: [0.6, 1.05], size: [0.6, 1.1], speed: [2.4, 4.8], spread: 0.35, radius: 0.2, flat: true },
-      { style: 'drop', count: 46, life: [1.4, 1.9], size: [0.5, 1.5], speed: [2, 6.2], spread: 0.36, radius: 0.25, flat: true },
+      { style: 'drop', count: 90, life: [1.4, 1.9], size: [0.5, 1.5], speed: [2, 6.2], spread: 0.36, radius: 0.25, flat: true },
       { style: 'haze', count: 7, life: [0.9, 1.9], size: [0.5, 0.9], speed: [0.7, 2], spread: 0.6, radius: 0.35, above: 0.2 },
     ],
   },
@@ -156,6 +156,21 @@ export const WAVE: Recipe = {
     { style: 'haze', count: 7, life: [1.2, 2.6], size: [0.9, 1.6], speed: [2.5, 5], spread: 0.2, radius: 1 },
     { style: 'drop', count: 34, life: [1.2, 2.2], size: [0.7, 1.8], speed: [3, 8], spread: 0.2, radius: 1 },
   ],
+};
+
+/** Behind one wheel on a wet road: 'spray' over land. It stays where it was born, so the car draws it out into a trail. */
+export const ROAD_SPRAY: Recipe = {
+  reach: 120,
+  layers: [
+    { style: 'roadmist', count: 11, life: [0.4, 0.9], size: [0.7, 1.2], speed: [0.4, 1.6], spread: 0.7, lift: [0.2, 0.9], radius: 0.18, flat: true, above: 0.1 },
+    { style: 'drop', count: 45, life: [0.3, 0.6], size: [0.5, 1], speed: [1.2, 3.2], spread: 0.55, lift: [0.4, 1.8], radius: 0.15, flat: true, above: 0.05 },
+  ],
+};
+
+/** In the air of a park, against the evening or morning sun. */
+export const MOTES: Recipe = {
+  reach: 30,
+  layers: [{ style: 'mote', count: 40, life: [3, 6], size: [0.6, 1.6], speed: [0.02, 0.15], spread: 1, radius: 4.5 }],
 };
 
 type Lasting = VfxId | AmbientVfxId;

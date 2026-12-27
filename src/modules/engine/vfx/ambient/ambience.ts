@@ -1,3 +1,4 @@
+import { PARKS } from '../effects/weather.ts';
 import type { EnvironmentService, GameContext, Point3, Rng, WorldService } from '@contracts';
 import { hash2 } from '@core';
 import type { VfxSystem } from '../vfx-system.ts';
@@ -14,7 +15,6 @@ interface Group {
 
 /** One group of places is looked at per interval, so the work never falls into one frame. */
 const INTERVAL = 0.2;
-const PARKS = new Set(['park', 'garden', 'forest', 'grass', 'cemetery']);
 /** Shows above the water: off Ortaköy, at the Maiden's Tower, at the mouth of the Golden Horn. */
 const STAGES = [[41.0462, 29.0312], [41.0222, 29.0021], [41.0215, 28.9805]] as const;
 const CLUBS = [['#ffb300', '#c8102e'], ['#ffd400', '#123a8c'], ['#ffffff', '#9aa0a6'], ['#7a1f2b', '#4aa3df']] as const;

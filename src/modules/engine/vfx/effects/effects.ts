@@ -83,8 +83,8 @@ export class Effects {
     if (this.#view.sees(position, radiusOf(recipe, scale))) this.#play(w);
   }
 
-  emitter(id: VfxId | AmbientVfxId, position: Point3, opts: { rate?: number; scale?: number; color?: string; direction?: Point3 } = {}): VfxHandle {
-    const e = new Emitter(lasting(id), position, opts, (gone) => {
+  emitter(id: VfxId | AmbientVfxId | Recipe, position: Point3, opts: { rate?: number; scale?: number; color?: string; direction?: Point3 } = {}): VfxHandle {
+    const e = new Emitter(typeof id === 'string' ? lasting(id) : id, position, opts, (gone) => {
       const i = this.#emitters.indexOf(gone);
       if (i >= 0) this.#emitters.splice(i, 1);
       this.#glow.release(gone);
