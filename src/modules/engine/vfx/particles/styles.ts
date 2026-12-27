@@ -90,7 +90,7 @@ export const STYLES = {
   spark: { pool: 'streak', sprite: [CELL.streak, 1], drag: 0.9, gravity: 9.8, size: [0.026, 0.014], fade: [0, 0.6], opacity: 1, body: 0, color: ['#ffd890', '#ff7a26'], glow: 34, cooling: 1.1, fire: true, ground: 0.42, exposure: 0.028, twinkle: 0.25 },
   ember: { pool: 'streak', sprite: [CELL.dot, 1], drag: 1, gravity: -1.3, wind: 0.7, turbulence: 0.7, size: [0.035, 0.018], fade: [0.03, 0.6], opacity: 1, body: 0, color: ['#ffb050', '#ff5a18'], glow: 14, cooling: 0.8, fire: true, exposure: 0.02, twinkle: 0.6 },
   comet: { pool: 'streak', sprite: [CELL.dot, 1], drag: 0.35, gravity: 9.8, size: [0.6, 0.25], fade: [0, 0.5], opacity: 1, body: 0, color: ['#ffd9a0', '#ff7a30'], glow: 16, cooling: 1, fire: true, exposure: 0.04, twinkle: 0.4 },
-  drop: { ...WATER, drag: 0.25, gravity: 9.8, wind: 0.05, size: [0.028, 0.02], grain: 0.3, fade: [0, 0.8], opacity: 0.55, exposure: 0.045 },
+  drop: { ...WATER, drag: 0.25, gravity: 9.8, wind: 0.05, size: [0.028, 0.02], grain: 0.3, fade: [0, 0.8], opacity: 0.55, exposure: 0.03 },
   /** Water a tyre tears off a wet road. */
   roadmist: { ...VEIL, drag: 2.2, gravity: -0.1, turbulence: 0.25, wind: 0.6, size: [0.3, 1.8], fade: [0.06, 0.15], opacity: 0.28, soft: 0.35, color: ['#c3cad1', '#d3d9de'] },
   /** Pollen and dust that one sees only against a low sun. */

@@ -30,6 +30,19 @@ vfx?.ambient?.('fountain', basin, { scale: 1.5 });
 - Emitters may exist by the hundred: out of sight or out of reach they cost one distance test. When they come into view their
   older particles are created with a birth in the past, so a burning car never "starts" to burn.
 
+## Weather, road and the switch
+
+- `spray` over land (a car on a wet road) takes `ROAD_SPRAY`; over the sea it is bow water. Callers need not know.
+- `exhaust` with a rate up to 1 is an engine's breath: scaled by `coldness()` (winter, night, snow), nothing in summer. A rate above 1 is a jet.
+- Pollen and dust (`MOTES`) hang in parks while one looks towards a low sun (`effects/weather.ts`).
+- F3 → Effects → `particles`: off hides all five meshes and skips the update.
+
+## Cost
+
+Counted at medium, about 2 MP, sprite fragment about 60 operations. Road spray of one car at full speed: 4 wheels x 11 mist puffs/s
+x 0.65 s = 29 sprites of 0.5 to 2 m; seen from the chase camera about 0.6 screens of overdraw in the worst case (7·10^7 operations,
+1.5 % of the 4.7·10^9 of a picture), drops under 0.05 screens. Motes: about 180 points of a few pixels. No new pass, shader or draw call.
+
 ## How it works
 
 A particle is never simulated. Its path is a formula of its age (`particles/motion.ts`, the same in `motion-nodes.ts` for the
