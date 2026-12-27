@@ -34,9 +34,9 @@ export function weather(s: Weathered, { height, open }: WeatherOptions): Weather
   const puddleNoise = blotches(3.1).mul(0.66).add(blotches(0.9, 2).mul(0.26)).add(height.mul(0.14));
   const level = smoothstep(0.985, 0.998, up).mul(sky);
   // Damp: walls soak less than the ground. A street dries from its high places; the hollows stay dark, and what still stands there shines last.
-  const hollows = smoothstep(puddleNoise.mul(0.85).sub(0.06), puddleNoise.mul(0.85).add(0.16), wet);
-  const damp = mix(wet, wet.sqrt().mul(hollows), level).mul(up.clamp().mul(0.5).add(0.5));
-  const depth = wet.mul(0.42).add(wet.mul(12).min(1).mul(0.05)).sub(puddleNoise);
+  const dryAt = puddleNoise.mul(1.3).sub(0.36), hollows = smoothstep(dryAt, dryAt.add(0.2), wet);
+  const damp = mix(wet, wet.mul(2.5).min(1).mul(hollows), level).mul(up.clamp().mul(0.5).add(0.5));
+  const depth = wet.sqrt().mul(0.47).sub(puddleNoise);
   const puddle = smoothstep(0, 0.17, depth).mul(level);
   // The ground around a puddle dries last: a dark seam before the mirror begins.
   const shore = smoothstep(-0.12, 0, depth).mul(puddle.oneMinus()).mul(level).mul(wet);

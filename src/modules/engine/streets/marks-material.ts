@@ -49,7 +49,8 @@ export function marksMaterial(): MeshStandardNodeMaterial {
   const oil = bump(LANE, 0.45).mul(drift.r.mul(0.5).add(wide.r.mul(0.5))).mul(0.4) as F;
   // Tyres press the stones down and rub them dark and smooth. Against a low sun and under lamps these two bands shine, the crown between them does not.
   const track = bump(LANE - TYRE, TRACK).add(bump(LANE + TYRE, TRACK)).mul(drift.b.mul(0.6).add(wide.a.mul(0.7)).add(0.1).min(1)).mul(wear.min(1)) as F;
-  const dark = max(oil, track.mul(0.62)) as F;
+  // Before a track gets thinner than two pixels it becomes an even shade.
+  const dark = max(oil, mix(track.mul(0.62), wear.min(1).mul(0.16), smoothstep(0.12, 0.3, fv))) as F;
   const lane = (shape: F): Coat => {
     const p = paint(shape), alpha = max(p.alpha, dark) as F, bare = mix(vec3(0.05, 0.049, 0.047).mul(asphalt.color), grey(0.022), oil.div(dark.max(1e-3)).mul(0.7).clamp());
     return { ...p, color: mix(bare, coat, p.alpha.div(alpha.max(1e-3))) as V3, alpha, roughness: mix(asphalt.height.mul(-0.12).add(0.68), gloss, p.alpha) as F };

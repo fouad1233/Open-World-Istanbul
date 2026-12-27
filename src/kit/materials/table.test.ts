@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SHARP_LAYERS } from '../render/surface-files.ts';
-import { MASK_TEXTURES, MATERIALS, TEXTURE_IDS, material } from './table.ts';
+import { LOOSE_TEXTURES, MASK_TEXTURES, MATERIALS, TEXTURE_IDS, material } from './table.ts';
 
 const file = (size: number, id: string): URL => new URL(`../../../public/textures/${size}/${id}.webp`, import.meta.url);
 
@@ -14,6 +14,12 @@ describe('material table', () => {
 
   it('uses cut-out layers only for foliage, and foliage only with cut-out layers', () => {
     for (const m of MATERIALS) expect([m.id, m.renderClass === 'foliage']).toEqual([m.id, MASK_TEXTURES.has(m.texture)]);
+  });
+
+  it('lets light through solid cloth only, and never through a loose layer: both share one number on the card', () => {
+    const thin = MATERIALS.filter((m) => m.thin > 0);
+    expect(thin.map((m) => m.id)).toContain('canvas-awning');
+    for (const m of thin) expect([m.id, m.renderClass, LOOSE_TEXTURES.has(m.texture)]).toEqual([m.id, 'solid', false]);
   });
 
   it('knows every name once and helps with a wrong one', () => {

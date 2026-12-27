@@ -58,9 +58,7 @@ export function groundMaterial(): MeshStandardNodeMaterial {
 
   // Tyres and years polish asphalt in long patches; between them it is grey and rough. Drops of oil lie where cars stand.
   const tar = step(0.01, worn) as F, polish = smoothstep(0.36, 0.7, broad.b.mul(0.55).add(near.b.mul(0.45))).mul(tar).mul(wear) as F;
-  const spot = at.mul(1.7), drop = spot.floor() as V2, luck = hash2(drop.add(7.7) as V2), place = vec2(luck.mul(13).fract(), luck.mul(31).fract()).mul(0.5).add(0.25);
-  const oil = smoothstep(luck.mul(0.16).add(0.06), 0.02, spot.fract().sub(place).length()).mul(step(luck, worn.mul(0.9).sub(0.1))).mul(smoothstep(0.42, 0.62, near.g))
-    .mul(smoothstep(0.1, 0.03, pixel)).mul(tar).mul(wear) as F;
+  const oil = smoothstep(0.66, 0.8, fine.b).mul(near.g.sub(0.4).mul(5).clamp()).mul(worn.mul(1.8).min(1)).mul(wear.min(1)) as F;
 
   // Large shades: sections laid in different years, dust, damp corners.
   const tone = broad.r.sub(0.5).mul(0.34).add(near.g.sub(0.5).mul(0.3)).add(fine.b.sub(0.5).mul(0.12)).mul(patches).add(1).add(seed.sub(0.5).mul(0.1)) as F;
