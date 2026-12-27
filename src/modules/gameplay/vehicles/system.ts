@@ -121,7 +121,8 @@ export class VehicleSystem implements VehicleService, Yard {
 
   #admit(v: VehicleActor, at: VehicleSpawn): VehicleActor {
     const mode = at.mode ?? 'dynamic', p: Point3 = { x: at.position[0], y: at.position[1], z: at.position[2] }, turn = { x: 0, y: 0, z: 0, w: 1 };
-    if (!settle(this.#physics, v.def, p, at.yaw, turn)) this.#lay(v, p, at.yaw, turn);
+    const stands = settle(this.#physics, v.def, p, at.yaw, turn);
+    if (!stands) this.#lay(v, p, at.yaw, turn);
     v.modeIs(mode);
     v.engineOn = mode === 'kinematic';
     v.body = createBody(this.#physics, v.def, v, p, turn, mode);
@@ -131,7 +132,7 @@ export class VehicleSystem implements VehicleService, Yard {
     this.all.add(v);
     this.#stage?.add(v);
     this.#control(v);
-    if (mode === 'dynamic') this.#wait(v);
+    if (mode === 'dynamic' && !stands) this.#wait(v);
     this.#ctx.events.emit('vehicle:spawned', { vehicle: v });
     return v;
   }
