@@ -14,8 +14,8 @@ const BEAM: Record<number, { color: string; intensity: number; range: number; an
   [SIREN_A]: { color: '#2a63ff', intensity: 260, range: 26 },
   [SIREN_B]: { color: '#ff2a18', intensity: 260, range: 26 },
 };
-/** Share of the light on the road that is left by day, when the sun outshines it. */
-const BY_DAY = 0.3;
+/** Share of the light on the road that is left by day: the sun is a thousand times stronger, the lamp itself still shines. */
+const BY_DAY = 0.01;
 /** Headlights point this far below the horizon (radians, as a slope). */
 const DIP = 0.055, HIGH_DIP = 0.012;
 
