@@ -45,8 +45,10 @@ export function midMaterial(pool: TilePool, noise: Texture): MeshStandardNodeMat
   m.positionNode = p.position;
   const n = noises(noise, p.world.xz as V2);
   const tint = texture(pool.tints, p.local.div(TILE_SIZE)).depth(p.slot) as unknown as V4, natural = tint.a as F;
+  // No shadows reach this far, so the streets between the houses darken towards the look of the far city.
+  const shade = smoothstep(200, 900, distanceTo(p.world)).mul(natural.oneMinus()).mul(-0.27).add(1) as F;
   finish(m, {
-    color: varied(tint.rgb as V3, n, mix(float(0.3), float(0.85), natural) as F, natural),
+    color: varied(tint.rgb.mul(shade) as V3, n, mix(float(0.3), float(0.85), natural) as F, natural),
     roughness: float(0.95) as F, normal: relief(pool, p), ao: float(1) as F, natural,
   }, p.world, n);
   return m;

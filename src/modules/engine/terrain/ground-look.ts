@@ -39,6 +39,12 @@ const YARD = 'paving-interlock';
 /** What lies under water when the water module draws the surface. */
 const BED = srgb('#8d8468');
 
+/**
+ * Built-up ground from far away. Where small houses are left out the plot keeps the average colour of their roofs, and the
+ * ground between the houses lies in shade, which no shadow map draws at that distance.
+ */
+const FROM_AFAR: Partial<Record<GroundId, Rgb>> = { building: srgb('#8a7465'), yard: srgb('#7f7a72'), sidewalk: srgb('#878078'), industrial: srgb('#7e7b75'), parking: srgb('#5c5b5e') };
+
 /** The map colours of plants are meant for a map: real leaves are darker and greyer. */
 const muted = (c: Rgb): Rgb => {
   const grey = c[0] * 0.21 + c[1] * 0.72 + c[2] * 0.07;
@@ -49,7 +55,7 @@ export const LOOKS: readonly GroundLook[] = GROUND.map((g): GroundLook => {
   const far = GREEN.has(g.id) ? muted(srgb(g.color)) : srgb(g.color), wet = g.surface === 'water';
   // Below trees the ground is leaf litter, not the green of the canopy.
   const near = wet ? BED : g.id === 'forest' ? mix(far, srgb(material(g.mat).tint), 0.55) : far;
-  return { near, far: wet ? BED : far, material: wet ? 'sand' : g.id === 'building' ? YARD : g.mat, natural: NATURAL[g.id] ?? 0, patches: PATCHES[g.id] ?? 0.25 };
+  return { near, far: wet ? BED : FROM_AFAR[g.id] ?? far, material: wet ? 'sand' : g.id === 'building' ? YARD : g.mat, natural: NATURAL[g.id] ?? 0, patches: PATCHES[g.id] ?? 0.25 };
 });
 
 /** Linear 0..1 to an sRGB byte. */

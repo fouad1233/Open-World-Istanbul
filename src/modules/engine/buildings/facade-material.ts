@@ -10,6 +10,7 @@ import { HEIGHT_MIN, HEIGHT_SPAN, STYLES, TABLE_WIDTH } from '@kit/facade/index.
 import { globals, sampleSurface, textureLayer } from '@kit/render/index.ts';
 import { hash2 } from '@kit/render/noise.ts';
 import { roomBehind } from './facade-room.ts';
+import { PANE, streetShade } from './distance.ts';
 import type { FacadeTextures } from './facade-textures.ts';
 import { facadeUniforms as live } from './facade-uniforms.ts';
 import { WALL_FLAG } from './shell/wall-rows.ts';
@@ -105,17 +106,19 @@ export function facadeMaterial(tex: FacadeTextures): MeshPhysicalNodeMaterial {
 
   const pane = hash2(vec2(col.add(seed.mul(83).floor()), row.add(seed.mul(311).floor()))) as F;
   const room = roomBehind({ at: vec2(cx, cy).add(ray.mul(depth)) as V2, ray, width: bayW, height: rowH, life: b.y as F, pane, seed, cell: vec2(col, row) as V2, away });
-  const inside = mix(room.color, plain.mul(1.6), tower.mul(0.75)).mul(glass) as V3;
+  // A room smaller than a pixel would flicker from frame to frame: show the average of all.
+  const tiny = smoothstep(0.35, 0.9, max(pu.div(bayW), px.div(rowH))) as F;
+  const inside = mix(mix(room.color, vec3(...PANE), tiny), plain.mul(1.6), tower.mul(0.75)).mul(glass) as V3;
 
   const wet = globals.wetness.mul(0.5) as F;
-  m.colorNode = mass.mul(light).mul(mix(float(1), float(0.72), wet.mul(wall.add(trim)))).add(inside) as V3;
+  m.colorNode = mass.mul(light).mul(mix(float(1), float(0.72), wet.mul(wall.add(trim)))).add(inside).mul(mix(float(1), streetShade(above), smoothstep(120, 420, away))) as V3;
   m.emissiveNode = room.light.mul(glass) as V3;
   m.roughnessNode = mix(mix(facts.y.mul(skin.roughness), float(0.5), joinery), mix(float(0.07), float(0.16), tower), glass).mul(mix(float(1), float(0.7), wet)).clamp(0.04, 1) as F;
   m.metalnessNode = glass.mul(tower).mul(0.25).add(facts.z.mul(wall).mul(0.6)) as F;
   m.iorNode = mix(float(1.5), float(1.85), glass) as F;
   m.aoNode = shape.z.mul(mix(float(1), skin.ao, wall)).mul(shelter).mul(porch) as F;
   // Panes never lie quite in one plane: each mirrors another piece of sky.
-  const lean = vec2(pane.sub(0.5), pane.mul(7.7).fract().sub(0.5)).mul(0.035).mul(glass) as V2;
+  const lean = vec2(pane.sub(0.5), pane.mul(7.7).fract().sub(0.5)).mul(0.035).mul(glass).mul(tiny.oneMinus()) as V2;
   const close = smoothstep(260, 60, away) as F, bump = shape.xy.mul(2).sub(1).mul(close.mul(0.8).add(0.2)).mul(glass.oneMinus()).add(skin.normal.xy.mul(facts.w.mul(wall).mul(close).mul(worn).mul(0.6))).add(lean) as V2;
   m.normalNode = transformNormalToView(tangent.mul(bump.x).add(vec3(0, bump.y, 0)).add(normal).normalize()) as V3;
   m.name = 'buildings / walls';

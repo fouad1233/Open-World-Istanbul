@@ -4,7 +4,7 @@ import { defaultDistrictStyle, styleBook } from '@kit/facade/index.ts';
 import { sampleTile } from '@kit/facade/sample-tile.ts';
 import { litShares } from './facade-uniforms.ts';
 import { closedRoofs, Horizon } from './far/horizon.ts';
-import { BOX_STRIDE, packFar, STEPS } from './far/pack.ts';
+import { BOX_STRIDE, LEAST, SMALLEST, STEPS, packFar } from './far/pack.ts';
 import { RailSoup } from './relief/rails.ts';
 import { roofRelief } from './relief/roofs.ts';
 import { wallRelief } from './relief/walls.ts';
@@ -109,5 +109,11 @@ describe('horizon', () => {
     expect(roofs.slice(1).filter((r) => r > 0)).toEqual([22]);
     expect(roofs[1 + 2 + 2 * 4]).toBe(22);
     expect(closedRoofs(tile(10), 0, 0, 0).every((r) => r === -Infinity)).toBe(true);
+  });
+});
+
+describe('houses that are left out far away', () => {
+  it('have sunk into the ground before their tile drops them', () => {
+    STEPS.forEach((metres, i) => expect(SMALLEST[i]!).toBeLessThanOrEqual(metres * LEAST));
   });
 });

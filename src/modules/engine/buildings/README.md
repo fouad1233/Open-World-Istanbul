@@ -22,6 +22,7 @@ flowchart TB
 | Folder / file | Job |
 | --- | --- |
 | `facade-material.ts`, `facade-room.ts` | The wall shader: storey and bay per pixel, glass behind the wall face, rooms with curtains behind the glass |
+| `distance.ts` | What near walls and far boxes share: average window, darkness of the street |
 | `shell/` | Walls (one instance per piece), roofs, collision triangles |
 | `relief/` | What stands out from walls and roofs near the player |
 | `far/` | Boxes with hipped roofs beyond the loaded tiles, mosque silhouettes |
@@ -34,7 +35,8 @@ flowchart TB
 - **Depth** comes from reading the painted bay twice: at the wall face, and where the look would hit the glass. If that second point lies outside the opening one sees the cheek of the opening.
 - **Beyond 175 m** balconies, air conditioners and window bars are part of the picture; closer they are real and the picture shows only the door behind them.
 - **Evenings**: `litShares` says how many homes, offices and shops have light at an hour; `evening` changes at noon, so other windows are lit every day.
-- **Far** buildings know their neighbours' rules: same colours, floors and roofs. Per tile they are sorted by size, so small ones can be dropped with distance (`STEPS` in `far/pack.ts`).
+- **Far** buildings know their neighbours' rules: same colours, floors and roofs. Per tile they are sorted by size, so small ones can be dropped with distance (`STEPS` in `far/pack.ts`). The shader sinks each house into the ground before its tile drops it, so nothing pops; the ground below has the average colour of the roofs.
+- **Windows smaller than a pixel** become the average window (`PANE`), first across and then up, so storeys stay visible as stripes. Beyond the shadow map walls darken towards the street (`streetShade`); the far ground does the same in `terrain/ground-look.ts`.
 - Mosques turn their back wall to Mecca (151.6° from north); the entrance side of the footprint follows.
 
 ## Debugging
