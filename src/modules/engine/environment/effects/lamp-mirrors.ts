@@ -1,5 +1,6 @@
 import { AdditiveBlending, DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Matrix4, MeshBasicNodeMaterial, PlaneGeometry, Vector3, type PerspectiveCamera, type Scene, type SpotLight } from 'three/webgpu';
 import { attribute, exp, positionWorld, sin, smoothstep, uv, varying } from 'three/tsl';
+import { mirror } from '@kit/render/mirror.ts';
 import type { Air } from '../sky/air.ts';
 
 const MOST = 32;
@@ -66,7 +67,8 @@ export class LampMirrors {
   }
 
   update(wet: number, night: number, camera: PerspectiveCamera, ground: (x: number, z: number) => number): void {
-    const { mesh } = this, strength = Math.max(0, wet - 0.25) * night;
+    // The mirror image of the street has the lanterns in it; the strips only fill slopes and what is too small for it.
+    const { mesh } = this, strength = Math.max(0, wet - 0.25) * night * (1 - 0.75 * mirror.ground.value);
     mesh.visible = strength > 0.02;
     if (!mesh.visible) return void (this.#wait = 0);
     if (this.#wait-- <= 0) {

@@ -14,6 +14,7 @@ flowchart LR
   X[sign-atlas.ts<br/>distance-field.ts, shelf-packer.ts<br/>all texts of the city in one texture] --> Y[sign-material.ts<br/>signGeometry] --> C & M
   C --> FD[fade.ts<br/>twins of a material: screen door, shrinking] --> O
   ENV[environment module] -->|writes every frame| G
+  RM[render/mirror.ts] -->|paints| MI[mirror.ts<br/>the world below the sea or a wet street] --> WG[water, wet ground]
 ```
 
 | Class | Used for |
