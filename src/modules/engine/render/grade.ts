@@ -38,8 +38,9 @@ const MIDDLE = 0.52;
 const NOON: Tone = { lift: [-0.004, 0, 0.012], gamma: [1.07, 1.05, 1.045], gain: [1.012, 1.005, 0.99], contrast: 0.26, saturation: 1.03 };
 const MORNING: Tone = { lift: [0, 0.004, 0.018], gamma: [1.06, 1.06, 1.08], gain: [1.012, 1.006, 0.995], contrast: 0.22, saturation: 1.04 };
 const GOLDEN: Tone = { lift: [-0.006, 0.006, 0.044], gamma: [1.1, 1, 0.93], gain: [1.02, 0.995, 0.93], contrast: 0.2, saturation: 1.08 };
-const BLUE: Tone = { lift: [-0.004, 0.006, 0.024], gamma: [1, 1.03, 1.05], gain: [1.02, 1, 0.985], contrast: 0.18, saturation: 0.96 };
-const NIGHT: Tone = { lift: [-0.012, 0.004, 0.014], gamma: [1, 1.05, 1.06], gain: [1.02, 1, 0.96], contrast: 0.2, saturation: 1.05 };
+const BLUE: Tone = { lift: [-0.004, 0.006, 0.024], gamma: [1.07, 1.09, 1.1], gain: [1.02, 1, 0.985], contrast: 0.15, saturation: 0.96 };
+// Streets without a lamp are nearly black already: their shadows stay as light as the film curve leaves them.
+const NIGHT: Tone = { lift: [-0.004, 0.006, 0.014], gamma: [1.1, 1.12, 1.13], gain: [1.02, 1, 0.97], contrast: 0.14, saturation: 1.05 };
 const GREY: Tone = { lift: [0, 0.006, 0.014], gamma: [0.97, 1.02, 1.08], gain: [0.98, 1, 1.02], contrast: 0.16, saturation: 0.76 };
 const SNOW: Tone = { lift: [0, 0.004, 0.014], gamma: [1.14, 1.17, 1.24], gain: [1.03, 1.04, 1.06], contrast: 0.2, saturation: 0.95 };
 
