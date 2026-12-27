@@ -34,6 +34,8 @@ declare module '../world.ts' {
   interface WorldService {
     /** From now on `surfaceHeight` and `isInsideBuilding` know this ground too. */
     addFloor(source: FloorSource): Unsubscribe;
+    /** Asked by `prepare`: somebody will stand at this place in a moment. The curtain waits a few seconds for what the answer promises. */
+    onArrival(prepare: (x: number, z: number) => Promise<void>): Unsubscribe;
   }
 }
 declare module '../tile.ts' {

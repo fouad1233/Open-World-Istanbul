@@ -39,7 +39,7 @@ Night and wind come from `globals`.
 
 ## Coming and going
 
-Nothing may pop up before the eyes. `fade.ts` has the three ways to avoid it; all share `grain`, so two versions of a thing fit together pixel by pixel.
+Nothing may pop up before the eyes. `fade.ts` has the three ways to avoid it; all share `grain`, so two versions of a thing fit together pixel by pixel. Copied are only the materials of three.js: a class of our own may keep `#private` fields that no copy has, so its things arrive at once unless it says `twinnable = true` (see `canFade`).
 
 | | For | Cost |
 | --- | --- | --- |

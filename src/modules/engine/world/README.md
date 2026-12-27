@@ -44,6 +44,7 @@ flowchart TB
 | No file for a tile | open sea: `sea` ground, the bed of the far city, never waits |
 | Download fails | tried again after 0.8, 1.6, 3.2 s; after the 4th failure it counts as sea for 45 s |
 | `surfaceHeight` | terrain **plus the kerb** of sidewalks and islands, or a bridge deck, a lid or a pier not above `yMax` |
+| `onArrival` | `prepare` was called: build what stands around this place as if somebody were there. The curtain waits up to 5 s for it (`landmarks`: full models within 150 m) |
 | `addFloor` | another module knows ground that is not in the tiles: stairs, courts and walls of `landmarks`. `surfaceHeight` and `isInsideBuilding` ask it too |
 | `isInsideBuilding` | walls only: open canopies and parts more than 2 m above the door do not count |
 | `poisNear(…, ['shop'])` | a type or a whole family: `shop.bakery` or `shop` |

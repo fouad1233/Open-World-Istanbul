@@ -12,6 +12,8 @@ import { Stand, type Rest, type StandDeps } from './scene/stand.ts';
 const SOLID = 130;
 const SOLID_HOLD = 60;
 const PLAN_SECONDS = 0.2;
+/** Metres around a place of arrival within which everything stands in full detail, and how long the place counts. */
+const ARRIVAL_REACH = 150, ARRIVAL_SECONDS = 12;
 /** New vertices of the skyline per picture; a millisecond or two. */
 const SKYLINE_WRITE = 12_000;
 /** While nobody changes places with a model the skyline is only checked this often. */
@@ -52,6 +54,8 @@ export class LandmarkSystem {
   #drawn: ReadonlySet<SkylineShape> = new Set();
   #farJobs = 0;
   #clock = Infinity;
+  /** Where somebody is about to arrive, `performance.now()` until which that counts. */
+  #arrival: { x: number; z: number; until: number } | null = null;
   #skylineAge = Infinity;
   level: QualityLevel;
 
@@ -76,6 +80,20 @@ export class LandmarkSystem {
       models, silhouettes: this.#all.filter((l) => l.far).length, triangles: this.#skyline.triangles, drawCalls: this.#skyline.drawCalls,
       broken: this.#all.filter((l) => l.broken.size).map((l) => `${l.site.name} (LOD ${[...l.broken].join(', ')})`),
     };
+  }
+
+  /** Somebody will stand here in a moment: what is close to the place is built as if he were there already. */
+  async arrive(x: number, z: number): Promise<void> {
+    const arrival = (this.#arrival = { x, z, until: performance.now() + ARRIVAL_SECONDS * 1000 }), scale = DETAIL[this.level];
+    this.#clock = Infinity;
+    await Promise.all(this.#all.map(async (l) => {
+      const { site } = l, distance = Math.max(0, Math.hypot(site.x - x, site.z - z) - site.entry.radius);
+      if (distance > ARRIVAL_REACH || this.#available(l, levelFor(distance, site, l.stand?.lod ?? 2, scale)) !== 0) return;
+      l.distance = distance;
+      // The coarse model may be on its way already.
+      for (let i = 0; i < 3 && l.stand?.lod !== 0 && !l.broken.has(0) && this.#arrival === arrival; i++) await this.#raise(l, 0);
+      await Promise.all([l.stand?.solid(true), this.#walk(l)]);
+    }));
   }
 
   /** Loading screens and teleports wait until the landmarks of a near tile stand and can be walked on. */
@@ -119,11 +137,13 @@ export class LandmarkSystem {
 
   #plan(): void {
     const eye = this.#deps.render.camera.position, scale = DETAIL[this.level];
+    if (this.#arrival && performance.now() > this.#arrival.until) this.#arrival = null;
     const wanted: Array<{ l: Landmark; lod: 0 | 1 }> = [];
     let running = 0;
     for (const l of this.#all) {
       const { site } = l, { radius, height } = site.entry, above = eye.y - (l.stand?.y ?? l.far?.full.y ?? 0) - height;
       l.distance = Math.hypot(Math.max(0, Math.hypot(site.x - eye.x, site.z - eye.z) - radius), Math.max(0, above));
+      if (this.#arrival) l.distance = Math.min(l.distance, Math.max(0, Math.hypot(site.x - this.#arrival.x, site.z - this.#arrival.z) - radius));
       const lod = this.#available(l, levelFor(l.distance, site, l.stand?.lod ?? 2, scale));
       // A LOD 1 on its way is welcome even when LOD 0 is wanted: something stands there sooner.
       if (l.loading && (lod === 2 || l.loading.lod < lod)) l.loading.stop.abort();

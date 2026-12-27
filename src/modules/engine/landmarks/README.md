@@ -43,7 +43,7 @@ landmarks are in sight, the ones that look smallest are left out.
 | Base height | `y` of the entry, else the lowest ground (never below the sea) along the edges where the model touches y = 0. Coarse ground at first; when the exact tile arrives everything moves onto it |
 | Collision | exists while the tile of the landmark is near (like that of ordinary buildings) or the viewer is within 130 m; big meshes are added in pieces |
 | Ground for people, animals, things | [`floor/`](floor/README.md): exists as long as the collision, made again when the model or the terrain below changes |
-| Loading screen, teleport | a near tile is ready when its landmarks stand and can be walked on |
+| Loading screen, teleport | a near tile is ready when its landmarks stand and can be walked on; `arrive` builds what is within 150 m of the target in full detail while the viewer is still elsewhere |
 | Clear zones | loaded tiles: `world`. Boxes of the far city: here, before other modules read them (`order` 5); a removed box has **height 0** |
 | `world:landmark` | sent by the `world` module (`neighbourhood-watch.ts`), not here |
 | Night | the material of the walls gets the light of floodlights (`scene/floodlight.ts`), on models and silhouettes alike. `floodlight` in the entry: colour or `false` |

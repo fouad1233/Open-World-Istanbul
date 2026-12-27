@@ -1,12 +1,14 @@
+import { uniform } from 'three/tsl';
 import { describe, expect, it } from 'vitest';
 import type { FarData, JobService, TileLevel, TileView } from '@contracts';
-import { gridIndices, groundIndex, HEIGHT_ROW, TILE_SIZE } from '@kit/world/index.ts';
+import { GROUND, gridIndices, groundIndex, HEIGHT_ROW, TILE_SIZE } from '@kit/world/index.ts';
 import { choosePatches } from './far-patches.ts';
 import { farSurface } from './far-surface.ts';
 import { gridGeometry } from './grid-geometry.ts';
 import { gridNormals, paintTile, TINT_SIZE, toHalf } from './paint.ts';
 import { noiseImage, NOISE_SIZE } from './noise-image.ts';
 import { lookTable } from './ground-shading.ts';
+import { Meadow } from './meadow.ts';
 import { Slots } from './slots.ts';
 import { flatTexture, NOISE } from './textures.ts';
 import { TileGround } from './tile-ground.ts';
@@ -145,6 +147,17 @@ describe('far surface', () => {
   });
 });
 
+describe('meadow', () => {
+  it('tells what grows where the ground is brown, and leaves paving alone', () => {
+    const m = new Meadow(noiseImage()), out = new Float32Array(3), at = (id: string, i: number): number[] => (m.meadow(GROUND.findIndex((g) => g.id === id), i * 7.3, i * -3.1, out), [...out]);
+    const straw = Array.from({ length: 2000 }, (_, i) => at('scrub', i));
+    expect(straw.every((v) => v.every((n) => n >= 0 && n <= 1))).toBe(true);
+    expect(straw.filter((v) => v[1]! > 0.5).length).toBeGreaterThan(200);
+    expect(straw.filter((v) => v[1]! < 0.05).length).toBeGreaterThan(200);
+    expect(at('road', 5).slice(1)).toEqual([0, 0]);
+  });
+});
+
 describe('slots', () => {
   it('shares, reuses and survives growing', () => {
     const a = new Slots<string>(2);
@@ -169,10 +182,10 @@ describe('tile ground', () => {
     const heights = new Float32Array(HEIGHT_ROW ** 2).fill(7), ground = new Uint8Array(TILE_SIZE ** 2);
     let painted = 0;
     const jobs = {
-      run: () => Promise.resolve({ normals: new Uint16Array(129 * 129 * 2), tint: paintTile(ground), low: 7, high: 7, count: painted++ }),
+      run: () => Promise.resolve({ normals: new Uint16Array(129 * 129 * 2), tint: paintTile(ground), low: 7, high: 7, slivers: Uint32Array.of(5), count: painted++ }),
       main: (fn: () => void) => Promise.resolve(fn()),
     } as unknown as JobService;
-    const terrain = new TileGround({ tiles: 2, near: 1 }, flatTexture(noiseImage(), NOISE_SIZE, NOISE_SIZE, NOISE, 'noise'), lookTable());
+    const terrain = new TileGround({ tiles: 2, near: 1 }, flatTexture(noiseImage(), NOISE_SIZE, NOISE_SIZE, NOISE, 'noise'), lookTable(), { near: uniform(450), mid: uniform(2200), far: { tint: lookTable(), x: 0, z: 0, width: 1, depth: 1 } });
     const view = (level: TileLevel): { view: TileView; drop: () => void } => {
       const off: Array<() => void> = [];
       return { view: { key: '3_4', level, data: { heights, ground }, onDispose: (fn: () => void) => off.push(fn) } as unknown as TileView, drop: () => off.forEach((fn) => fn()) };

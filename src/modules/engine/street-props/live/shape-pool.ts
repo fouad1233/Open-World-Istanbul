@@ -137,7 +137,7 @@ export class ShapePool {
     const { min, max } = shape, size = Math.max(max[1] - Math.min(0, min[1]), (max[0] - min[0]) * 0.8, (max[2] - min[2]) * 0.8), end = Math.min(420, 34 + size * 40);
     // Even a thin post is seen in the second shadow map.
     this.#thick = Math.max(0.25, Math.min(max[0] - min[0], max[2] - min[2]));
-    const near = Math.min(46, 12 + size * 5), middle = Math.min(end, 34 + size * 16);
+    const near = Math.min(90, 20 + size * 9), middle = Math.min(end, 40 + size * 24);
     // A small thing is gone before its box would be all that is left.
     this.reach = [near, size < 1.2 ? end : middle, end, Math.min(75, 22 + size * 12)];
   }

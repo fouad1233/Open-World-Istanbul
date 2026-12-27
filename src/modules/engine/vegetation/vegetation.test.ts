@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { TileData } from '@contracts';
+import type { TileData, TileSource } from '@contracts';
 import { buildModel } from '@kit/model/index.ts';
 import { firstShape, PLANTS, SHAPES } from '@kit/plants/index.ts';
-import { GROUND, groundIndex, HEIGHT_ROW, TILE_SIZE } from '@kit/world/index.ts';
+import { distanceTo, GROUND, groundIndex, HEIGHT_ROW, pavedCells, slivers, TILE_SIZE } from '@kit/world/index.ts';
 import { farWoods } from './far-woods.ts';
 import { GroundWindow, WINDOW } from './ground-window.ts';
 import { BLOCK, pack, scaleOf, shapeOf, toBlocks, type Plant } from './instance.ts';
 import { PlantPool } from './plant-pool.ts';
 import { BASE_RANK, fullWood, grassShare, reach } from './reach.ts';
-import { distanceTo, plantTile } from './scatter.ts';
+import { plantTile as plant } from './scatter.ts';
 import { quads, QUADS } from './shapes.ts';
 
 /** A tile of one class with a road across and a house in the middle. */
@@ -16,8 +16,9 @@ function tile(ground: string, extra: Partial<TileData> = {}): TileData {
   const cells = new Uint8Array(TILE_SIZE ** 2).fill(groundIndex(ground as never));
   for (let x = 0; x < TILE_SIZE; x++) for (let z = 100; z < 108; z++) cells[z * TILE_SIZE + x] = groundIndex('road');
   for (let x = 240; x < 260; x++) for (let z = 240; z < 260; z++) cells[z * TILE_SIZE + x] = groundIndex('building');
-  return { key: '1_0', tx: 1, tz: 0, x: 512, z: 0, ground: cells, heights: new Float32Array(HEIGHT_ROW ** 2).fill(20), decks: [], trees: { count: 0, xz: new Float32Array(), kind: new Uint8Array(), height: new Float32Array() }, ...extra } as unknown as TileData;
+  return { key: '1_0', tx: 1, tz: 0, x: 512, z: 0, ground: cells, heights: new Float32Array(HEIGHT_ROW ** 2).fill(20), decks: [], surfaces: { count: 0 }, trees: { count: 0, xz: new Float32Array(), kind: new Uint8Array(), height: new Float32Array() }, ...extra } as unknown as TileData;
 }
+const plantTile = (t: TileData, source: Pick<TileSource, 'clears'>, density: number): Plant[] => plant(t, source, density, pavedCells(t));
 const species = (p: Plant): string => PLANTS[SHAPES[p.shape]!.plant]!.id;
 
 describe('planting', () => {
@@ -49,6 +50,15 @@ describe('planting', () => {
     const out = plantTile(tile('plaza', { trees }), none, 1);
     expect(out.map((p) => [p.x, p.z, species(p)])).toEqual([[562, 60, 'cypress'], [592, 90, 'plane']]);
     expect(SHAPES[out[0]!.shape]!.height * out[0]!.scale).toBeCloseTo(12, 0);
+  });
+
+  it('finds the strips between two carriageways, not the lawn beside them', () => {
+    const t = tile('grass'), road = groundIndex('road');
+    for (let x = 0; x < TILE_SIZE; x++) for (let z = 110; z < 116; z++) t.ground[z * TILE_SIZE + x] = road;
+    const found = [...slivers(t)].map((c) => Math.floor(c / TILE_SIZE));
+    expect(found.length).toBeGreaterThan(1000);
+    expect(found.every((z) => z === 108 || z === 109)).toBe(true);
+    expect(plantTile(t, none, 1).some((p) => p.z > 100 && p.z < 116)).toBe(false);
   });
 
   it('measures distances', () => {
@@ -114,6 +124,14 @@ it('the grass window follows the camera without reading everything again', () =>
   w.follow(708, 300);
   expect(asked).toBeLessThan(200);
   expect(at(770, 300)).toBe(1);
+  // Paving that came later takes the tufts away.
+  const paved = new Uint8Array(TILE_SIZE ** 2).fill(1), known = new Map([['1_0', paved]]), v = new GroundWindow(() => t, (key) => known.get(key));
+  v.follow(700, 300);
+  known.set('1_0', new Uint8Array(TILE_SIZE ** 2));
+  const share = (): number => (v.texture.image.data as Float32Array)[((300 % WINDOW) * WINDOW + (700 % WINDOW)) * 4 + 1]!;
+  expect(share()).toBe(0);
+  v.refresh('1_0');
+  expect(share()).toBe(1);
 });
 
 it('far woods stand only on wooded ground, tile by tile', () => {

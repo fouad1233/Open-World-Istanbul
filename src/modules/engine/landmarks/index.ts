@@ -25,6 +25,7 @@ export default {
     }, world, sites, floors);
     off = [
       world.addFloor(floors),
+      world.onArrival((x, z) => system.arrive(x, z)),
       world.addLayer({ id: 'landmarks', levels: ['near'], order: 30, required: true, build: (view) => system.buildTile(view) }),
       events.on('world:tile', ({ key, level }) => system.tileChanged(key, level)),
       events.on('render:quality', ({ quality }) => (system.level = quality.level)),

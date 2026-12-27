@@ -48,7 +48,9 @@ export default {
     ]);
     // `start` reports a failure.
     drawings.catch(() => undefined);
-    ground = new GroundWindow((key) => world.tile(key));
+    const terrain = services.tryGet('terrain');
+    ground = new GroundWindow((key) => world.tile(key), (key) => planting.paved.get(key), terrain?.meadow.bind(terrain));
+    planting.onPaved = (key) => ground.refresh(key);
     off = [
       world.addLayer({ id: 'vegetation', levels: ['near', 'mid'], order: 40, build: (view) => planting.build(view, 0.4 + 0.6 * render.quality.density) }),
       events.on('world:tile', ({ key, level }) => {
@@ -57,7 +59,7 @@ export default {
         covers.delete(key);
         if (level === 'far') field?.cover(key, false);
         else covers.set(key, performance.now() + FADE_SECONDS * 2000);
-        ground.forget();
+        ground.refresh(key);
         version = -1;
       }),
       events.on('render:quality', ({ quality: q }) => configure(q)),

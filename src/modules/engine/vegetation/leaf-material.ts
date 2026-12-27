@@ -23,7 +23,10 @@ export function leafMaterial(scene: PlantScene, lod: 0 | 1, shadow = false): Lea
     (normalLocal as unknown as Out<V3>).assign(n as unknown as V3);
     const p = sway(turn(v.p.mul(code.scale) as V3, c, s), seed, v.leaf, shape.z).toVar();
     const far = scene.eye.sub(vec3(plant.x, plant.y.add(shape.x.mul(code.scale).mul(0.4)), plant.z)).length().div(shape.w);
-    level.assign(vec3(smoothstep(TO_LOD1 * (1 - BLEND), TO_LOD1, far), smoothstep(TO_PICTURE * (1 - BLEND), TO_PICTURE, far), coming.select(scene.coming, 1)) as V3);
+    // Whoever is inside a crown would see its twigs as shreds in the air: they make room, the wood stays.
+    const crown = scene.eye.sub(vec3(plant.x, plant.y.add(shape.x.mul(code.scale).mul(0.62)), plant.z)).length().div(shape.y.max(1).mul(code.scale));
+    const inside = mix(float(1), smoothstep(0.55, 1, crown), v.leaf);
+    level.assign(vec3(smoothstep(TO_LOD1 * (1 - BLEND), TO_LOD1, far), smoothstep(TO_PICTURE * (1 - BLEND), TO_PICTURE, far), coming.select(scene.coming, 1).mul(inside)) as V3);
     uv.assign(v.uv);
     look.assign(vec4(v.layer, v.leaf, v.ao, v.leaf.mul(shape.y).mul(code.scale).mul(0.3)) as V4);
     tint.assign(v.tint.mul(mix(vec3(1), ownColor(seed, code.rank), v.leaf)) as V3);

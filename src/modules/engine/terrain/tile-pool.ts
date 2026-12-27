@@ -1,10 +1,12 @@
 import type { DataArrayTexture } from 'three/webgpu';
 import type { TileKey } from '@contracts';
-import { HEIGHT_ROW, TILE_SIZE } from '@kit/world/index.ts';
+import { groundIndex, HEIGHT_ROW, TILE_SIZE } from '@kit/world/index.ts';
 import { TINT_SIZE } from './paint.ts';
 import { Slots } from './slots.ts';
 import { CLASSES, HEIGHTS, layerTexture, NORMALS, TINTS } from './textures.ts';
 
+/** What a strip between two carriageways looks like. */
+const ISLAND = groundIndex('island');
 const NORMAL_SIZE = HEIGHT_ROW - 2;
 
 export interface TilePicture {
@@ -13,6 +15,8 @@ export interface TilePicture {
   /** Lowest and highest point of the tile. */
   low: number;
   high: number;
+  /** Cells that are paved although the map calls them grass. */
+  slivers: Uint32Array;
 }
 
 /**
@@ -26,6 +30,8 @@ export class TilePool {
   readonly classes: DataArrayTexture;
   /** Lowest and highest point per layer, as pairs. */
   readonly #range: Float32Array;
+  /** Per layer. */
+  readonly #slivers: Uint32Array[];
   readonly #base: Slots<TileKey>;
   readonly #near: Slots<TileKey>;
 
@@ -35,6 +41,7 @@ export class TilePool {
     this.#near = new Slots(near, old && old.#near);
     this.#range = new Float32Array(tiles * 2);
     if (old) this.#range.set(old.#range);
+    this.#slivers = old ? [...old.#slivers] : [];
     const grow = <T extends Float32Array | Uint16Array | Uint8Array>(to: T, from?: DataArrayTexture): T => {
       if (from) to.set(from.image.data as unknown as T);
       return to;
@@ -88,6 +95,7 @@ export class TilePool {
       fill(this.heights, slot, heights);
       fill(this.normals, slot, picture!.normals);
       fill(this.tints, slot, picture!.tint);
+      this.#slivers[slot] = picture!.slivers;
       this.#range.set([picture!.low, picture!.high], slot * 2);
     }
     return true;
@@ -95,7 +103,11 @@ export class TilePool {
 
   holdClasses(key: TileKey, ground: Uint8Array): boolean {
     const { slot, fresh } = this.#near.hold(key);
-    if (fresh) fill(this.classes, slot, ground);
+    if (fresh) {
+      fill(this.classes, slot, ground);
+      const own = this.classes.image.data as unknown as Uint8Array;
+      for (const c of this.#slivers[this.#base.get(key)] ?? []) own[slot * ground.length + c] = ISLAND;
+    }
     return slot >= 0;
   }
 

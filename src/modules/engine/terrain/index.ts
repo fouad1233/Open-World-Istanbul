@@ -1,8 +1,10 @@
 import type { DataTexture } from 'three/webgpu';
+import { uniform } from 'three/tsl';
 import type { GameModule, PhysicsService, QualityPreset, RenderService, TileView, Unsubscribe, WorldService } from '@contracts';
 import { HEIGHT_ROW, innerHeights, TILE_SIZE } from '@kit/world/index.ts';
 import { FarGround } from './far-ground.ts';
 import { lookTable } from './ground-shading.ts';
+import { Meadow } from './meadow.ts';
 import { NOISE_SIZE } from './noise-image.ts';
 import { flatTexture, NOISE } from './textures.ts';
 import { TileGround, type PoolSize } from './tile-ground.ts';
@@ -38,13 +40,18 @@ export default {
     const picture = await jobs.run('terrain/far', { heights: world.far.heights, ground: world.far.ground }, { priority: 200 });
     const noise = flatTexture(picture.noise, NOISE_SIZE, NOISE_SIZE, NOISE, 'noise'), table = lookTable();
     shared = [noise, table];
-    tiles = new TileGround(poolSize(render.quality), noise, table);
     far = new FarGround(picture, world.far, noise, table);
+    const near = uniform(render.quality.nearRadius), mid = uniform(render.quality.midRadius);
+    tiles = new TileGround(poolSize(render.quality), noise, table, { near, mid, far: far.picture });
+    services.provide('terrain', new Meadow(picture.noise));
     render.scene.add(tiles.root, far.mesh);
     off = [
       world.addLayer({ id: 'terrain', levels: ['near', 'mid'], order: 0, required: true, build: (view) => tiles.add(view, jobs) }),
       events.on('world:tile', ({ key, level }) => far.cut(key, tiles.setLevel(key, level))),
-      events.on('render:quality', ({ quality }) => tiles.reserve(poolSize(quality))),
+      events.on('render:quality', ({ quality }) => {
+        [near.value, mid.value] = [quality.nearRadius, quality.midRadius];
+        tiles.reserve(poolSize(quality));
+      }),
       debug.value('World', 'terrain pool', () => tiles.usage),
       debug.value('World', 'far patches', () => far.patches),
     ];

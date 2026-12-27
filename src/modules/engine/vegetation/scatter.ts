@@ -1,7 +1,7 @@
 /** Which plant grows where: the rules of the map, without any drawing. Runs in a worker. */
 import type { GroundId, LocalClear, TileData, TileSource } from '@contracts';
 import { firstShape, SHAPES, variants, type PlantId } from '@kit/plants/index.ts';
-import { GROUND, groundIndex, inZone, sampleHeight, TILE_SIZE, TREE_KINDS } from '@kit/world/index.ts';
+import { distanceTo, GROUND, groundIndex, inZone, sampleHeight, TILE_SIZE, TREE_KINDS } from '@kit/world/index.ts';
 import { dice, type Plant } from './instance.ts';
 
 const N = TILE_SIZE;
@@ -31,35 +31,13 @@ const GROWTH: Partial<Record<GroundId, Growth>> = {
 const COVER: Partial<Record<GroundId, number>> = { yard: 0.075, grass: 0.07, dirt: 0.01 };
 
 const growth = GROUND.map((g) => GROWTH[g.id]), cover = GROUND.map((g) => (GROWTH[g.id] ? (g.trees ?? COVER[g.id] ?? 0) : 0));
-const BUILDING = groundIndex('building'), PATH = groundIndex('path'), PARK = groundIndex('park');
+const BUILDING = groundIndex('building'), PATH = groundIndex('path'), PARK = groundIndex('park'), YARD = groundIndex('yard');
 
 /** Smooth noise 0..1 with hills about `size` metres wide, the same across tile borders. */
 export function drift(x: number, z: number, size: number, salt: number): number {
   const gx = x / size, gz = z / size, i = Math.floor(gx), j = Math.floor(gz), s = (t: number): number => t * t * (3 - 2 * t), fx = s(gx - i), fz = s(gz - j);
   const at = (a: number, c: number): number => dice(a / 8, c / 8, salt);
   return (at(i, j) * (1 - fx) + at(i + 1, j) * fx) * (1 - fz) + (at(i, j + 1) * (1 - fx) + at(i + 1, j + 1) * fx) * fz;
-}
-
-/** Distance in metres from every 1 m cell to the nearest blocked one, up to 60; two sweeps, 4 % too long at most. */
-export function distanceTo(blocked: (cell: number) => boolean): Float32Array {
-  const d = new Float32Array(N * N), D = Math.SQRT2;
-  for (let c = 0; c < d.length; c++) d[c] = blocked(c) ? 0 : 60;
-  const relax = (c: number, from: number, step: number): void => {
-    if (d[from]! + step < d[c]!) d[c] = d[from]! + step;
-  };
-  for (let j = 0, c = 0; j < N; j++) for (let i = 0; i < N; i++, c++) {
-    if (i) relax(c, c - 1, 1);
-    if (j) relax(c, c - N, 1);
-    if (i && j) relax(c, c - N - 1, D);
-    if (j && i < N - 1) relax(c, c - N + 1, D);
-  }
-  for (let j = N - 1, c = N * N - 1; j >= 0; j--) for (let i = N - 1; i >= 0; i--, c--) {
-    if (i < N - 1) relax(c, c + 1, 1);
-    if (j < N - 1) relax(c, c + N, 1);
-    if (i < N - 1 && j < N - 1) relax(c, c + N + 1, D);
-    if (i && j < N - 1) relax(c, c + N - 1, D);
-  }
-  return d;
 }
 
 /** Cells under bridges and viaducts: a crown would grow through the road. */
@@ -105,11 +83,11 @@ function mappedSpecies(kind: string, x: number, z: number, height: number, groun
   return street > 0.6 ? 'plane' : street < 0.36 ? 'linden' : height > 15 ? 'plane' : 'street-tree';
 }
 
-/** All plants of a tile. `density` 0..1 thins out what the map does not name. */
-export function plantTile(tile: TileData, source: Pick<TileSource, 'clears'>, density: number): Plant[] {
+/** All plants of a tile. `density` 0..1 thins out what the map does not name; `paved` = `pavedCells(tile)`. */
+export function plantTile(tile: TileData, source: Pick<TileSource, 'clears'>, density: number, paved: Uint8Array): Plant[] {
   const { ground, heights } = tile, out: Plant[] = [], covered = underDecks(tile);
   const zones: LocalClear[] = source.clears.filter((c) => (c.circle || c.polygon) && (c.what.includes('trees') || c.what.includes('buildings')));
-  const free = (c: number): boolean => growth[ground[c]!] !== undefined && !covered[c];
+  const free = (c: number): boolean => growth[ground[c]!] !== undefined && !covered[c] && !paved[c];
   const edge = distanceTo((c) => !free(c)), wall = distanceTo((c) => ground[c] === BUILDING || covered[c] === 1), taken = new Uint8Array(N * N);
   const occupy = (x: number, z: number, r: number): void => {
     for (let j = Math.max(0, Math.floor(z - r)); j <= Math.min(N - 1, z + r); j++) for (let i = Math.max(0, Math.floor(x - r)); i <= Math.min(N - 1, x + r); i++) if (Math.hypot(i + 0.5 - x, j + 0.5 - z) <= r) taken[j * N + i] = 1;
@@ -118,6 +96,9 @@ export function plantTile(tile: TileData, source: Pick<TileSource, 'clears'>, de
     out.push({ x: tile.x + x, y: sampleHeight(heights, x, z), z: tile.z + z, shape, yaw, scale, rank });
   };
   const cell = (x: number, z: number): number => Math.min(N - 1, Math.max(0, Math.floor(z))) * N + Math.min(N - 1, Math.max(0, Math.floor(x)));
+
+  /** Metres from a place to paving at least; what lies beyond the border of the tile nobody knows here. A cell and its neighbour may face each other with their corners. */
+  const roomAt = (x: number, z: number, c: number): number => Math.min(edge[c]! * 0.96 - 1.2, x, z, N - x, N - z);
 
   const t = tile.trees;
   for (let i = 0; i < t.count; i++) {
@@ -143,7 +124,7 @@ export function plantTile(tile: TileData, source: Pick<TileSource, 'clears'>, de
     const wx = tile.x + x, wz = tile.z + z, g = growth[ground[c]!]!, k = cover[ground[c]!]!;
     // Clearings and thickets: open classes gather their trees in groups.
     const group = drift(wx, wz, 26, 31), share = Math.min(1, k * (k < 1 ? 0.35 + 1.3 * group : 0.86 + 0.2 * group));
-    if (dice(wx, wz, 41) >= share * density || edge[c]! < 1.2) return;
+    if (dice(wx, wz, 41) >= share * density || roomAt(x, z, c) < 0.8) return;
     const stand = g.other && drift(wx, wz, 90, 51) > 0.52 ? g.other : g.trees, id = choose(stand, dice(wx, wz, 61));
     const first = firstShape(id), any = first + Math.floor(dice(wx, wz, 71) * variants(id)), size = 0.72 + 0.5 * dice(wx, wz, 81);
     const room = (wall[c]! + 0.6) / SHAPES[any]!.radius;
@@ -154,15 +135,19 @@ export function plantTile(tile: TileData, source: Pick<TileSource, 'clears'>, de
 
   sow(3.1, 121, (x, z, c) => {
     const wx = tile.x + x, wz = tile.z + z, g = growth[ground[c]!]!, thick = drift(wx, wz, 14, 131), rim = edge[c]! < 4 ? 1.7 : 1;
-    if (dice(wx, wz, 141) >= g.shrubs * 0.096 * 2.2 * thick * rim * density || edge[c]! < 0.8 || wall[c]! < 0.9) return;
-    put(x, z, firstShape('shrub') + Math.floor(dice(wx, wz, 151) * variants('shrub')), 0.65 + 0.7 * dice(wx, wz, 161), 0.6 + 0.4 * dice(wx, wz, 1));
+    if (dice(wx, wz, 141) >= g.shrubs * 0.096 * 2.2 * thick * rim * density || wall[c]! < 0.9) return;
+    // The ground of a yard is paved too: there a bush stands at a wall, not in the way.
+    if (ground[c] === YARD && (wall[c]! > 2.4 || edge[c]! < 3)) return;
+    const shape = firstShape('shrub') + Math.floor(dice(wx, wz, 151) * variants('shrub')), scale = Math.min(0.65 + 0.7 * dice(wx, wz, 161), roomAt(x, z, c) / SHAPES[shape]!.radius);
+    if (scale < 0.5) return;
+    put(x, z, shape, scale, 0.6 + 0.4 * dice(wx, wz, 1));
     occupy(x, z, 0.7);
   });
 
   // Tulip beds follow the paths of the parks.
   sow(9, 221, (x, z, c) => {
     const wx = tile.x + x, wz = tile.z + z, i = Math.floor(x), j = Math.floor(z);
-    if (ground[c] !== PARK || edge[c]! < 1.6 || edge[c]! > 4.5 || i < 6 || j < 6 || i > N - 7 || j > N - 7 || drift(wx, wz, 120, 231) < 0.45) return;
+    if (ground[c] !== PARK || roomAt(x, z, c) < SHAPES[firstShape('tulips')]!.radius || edge[c]! > 5.5 || i < 6 || j < 6 || i > N - 7 || j > N - 7 || drift(wx, wz, 120, 231) < 0.45) return;
     const dx = edge[c + 2]! - edge[c - 2]!, dz = edge[c + 2 * N]! - edge[c - 2 * N]!, l = Math.hypot(dx, dz);
     if (l < 1) return;
     const onPath = ground[cell(x - (dx / l) * (edge[c]! + 0.6), z - (dz / l) * (edge[c]! + 0.6))] === PATH;
