@@ -4,8 +4,9 @@ import type {
   VehicleManifest, VehicleMode, VehicleService, VehicleSpawn,
 } from '@contracts';
 import { hash32 } from '@core';
-import { standOn, type Standing } from '@kit/vehicle/stand.ts';
+import type { Standing } from '@kit/vehicle/stand.ts';
 import { VehicleActor, type Yard } from './actor.ts';
+import { bedUnder } from './bed.ts';
 import { createBody, onWheels, settle } from './body.ts';
 import type { Catalogue } from './catalogue.ts';
 import { Crashes } from './crashes.ts';
@@ -225,13 +226,10 @@ export class VehicleSystem implements VehicleService, Yard {
     else v.controller?.reset?.();
   }
 
-  /** How the wheels stand on what is drawn under them; null = nothing there that could be meant, or the driver knows better. */
+  /** How the wheels stand on what is drawn under them; null = the driver knows better. */
   #bed(v: VehicleActor, x: number, y: number, z: number, yaw: number): Standing | null {
     const world = this.#ctx.services.tryGet('world');
-    if (!world || !v.onGround || !v.flood) return null;
-    const { front, rear, side } = v.motion.track;
-    standOn((px, pz) => world.surfaceHeight(px, pz, y + ABOVE), x, z, yaw, front, rear, side, BED);
-    return BED.y - y > ABOVE || y - BED.y > BELOW || Math.abs(BED.pitch) > STEEP || Math.abs(BED.roll) > STEEP ? null : BED;
+    return world && v.onGround && v.flood ? bedUnder(world, v.motion.track, x, y, z, yaw) : null;
   }
 
   /** Where physics has no ground yet, the map has. */
@@ -418,11 +416,6 @@ export class VehicleSystem implements VehicleService, Yard {
 }
 
 const ZERO = { x: 0, y: 0, z: 0 };
-/** A line on the road is never further off the ground than this (m): what lies higher is another storey, what lies lower is below a bridge. */
-const ABOVE = 1.2, BELOW = 1.6;
-/** Radians; more is the edge of a wall, not a street. */
-const STEEP = 0.5;
-const BED: Standing = { y: 0, pitch: 0, roll: 0 };
 const ONLY_VEHICLES = ['vehicle'] as const, PEOPLE = ['npc', 'animal'] as const;
 const WAKE: VehicleActor[] = [];
 const GONE: VehicleActor[] = [];

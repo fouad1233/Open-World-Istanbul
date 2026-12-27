@@ -45,7 +45,7 @@ export class Motion {
   /** Axles (z in the model) and half the track, metres. */
   readonly track: { front: number; rear: number; side: number };
   readonly #wheelbase: number;
-  /** Radians of roll per m/s² sideways; two-wheelers lean into the curve instead. */
+  /** Radians of roll per m/s² sideways. The wheels lean with the body, so it stays small: more lifts them off the road. Two-wheelers lean into the curve instead. */
   readonly #sway: number;
   readonly #leans: boolean;
 
@@ -53,7 +53,7 @@ export class Motion {
     this.track = track;
     this.#wheelbase = Math.max(1, track.rear - track.front);
     this.#leans = leans;
-    this.#sway = 0.003 + 0.0025 * Math.min(height, 3);
+    this.#sway = 0.0015 + 0.0015 * Math.min(height, 3);
   }
 
   /** From here on, without a path in between. */
@@ -124,7 +124,7 @@ export class Motion {
     this.#speed = speed;
     this.steer = damp(this.steer, Math.abs(speed) > 0.3 ? clamp(Math.atan((this.#wheelbase * turning) / speed), -0.6, 0.6) : this.steer, 8, dt);
     this.#roll = damp(this.#roll, this.#leans ? Math.atan(across / G) : -across * this.#sway, 5, dt);
-    this.#dive = damp(this.#dive, surge * 0.0035, 6, dt);
+    this.#dive = damp(this.#dive, surge * 0.0018, 6, dt);
 
     copy(this.#before, now);
     now.at.x = to[0];

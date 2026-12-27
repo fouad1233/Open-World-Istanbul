@@ -46,6 +46,7 @@ stateDiagram-v2
 | `models.ts`, `model-parts.ts`, `jobs/` | Builds levels in a worker; takes the lamps out, splits the glass off, melts far levels into one piece |
 | `body.ts` | Collider, mass, putting wheels on sloping ground |
 | `motion.ts`, `quat.ts` | Interpolation, and plausible movement for vehicles that are led. Their wheels stand on the ground of `world` near the given height (`onGround`), whatever the line of the driver says: a lane knows only the height of the middle of its road |
+| `bed.ts` | The ground under four wheels, on the right storey |
 | `takeover.ts` | Is this led car about to be hit? |
 | `crew.ts`, `seats.ts` | Who sits where, free place to get out, theft, broken window, alarm |
 | `seat-room.ts` | In the worker: height of the roof, floor, dashboard, doors and steering wheel round every seat, measured in the finished model |
