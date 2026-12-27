@@ -18,7 +18,7 @@ flowchart TB
     Z[occluders.ts<br/>walls first, ground last] --> A[scene pass<br/>HDR + depth] --> AO[ambient-occlusion.ts<br/>GTAO, half size] --> B[bloom<br/>quarter size] --> L[look.ts<br/>film curve, grade, 8 bit] --> F[edges.ts<br/>smooth outlines, sharp surfaces] --> X[enlarge.ts<br/>along the edges, vignette, noise]
   end
   P --> C[(canvas in #game)]
-  P --> MI[mirror.ts<br/>the city below the water, every 2nd or 3rd picture] --> MK[(kit/render/mirror.ts<br/>picture, smeared, near)]
+  P --> MI[mirror.ts<br/>the city below the water, every 2nd or 3rd picture] --> MK[(kit/render/mirror.ts<br/>sheet, smeared)]
   MT[mirror-things.ts<br/>the largest 150] --> MI
   A -. 32×18 picture, 5 times a second .-> X[exposure-meter.ts] -. exposure .-> L
   S --> D[device-loss.ts<br/>message + reload]
@@ -90,7 +90,8 @@ otherwise the wet street 7 to 14 m ahead (three heights give its slope). The ref
 picture fits; `renderer.render` runs outside the pass node, so the records of the mirror are its own and the occlusion query is not disturbed.
 
 - Size: a third of the scene along each side on `medium`, every third picture; half and every second on `high` and `ultra`. Not on `low`, not on phones: they keep `water/horizon.ts`.
-- Surfaces read three copies in `@kit/render/mirror.ts`, never the drawing itself: a wet street is in the drawing too. `smeared` has one row for 8 rows and coarser copies, `near` holds 1 / distance.
+- Surfaces read copies in `@kit/render/mirror.ts`, never the drawing itself: a wet street is in the drawing too. One `sheet` holds the image, 1 / distance and two smeared copies, because
+  paving and terrain have room for one more texture (16 at most on many devices) and for no sampler; water reads `smeared`, which has coarser copies.
 - With the distance a reader finds the place of a thing in an image that is up to three pictures old, so nothing swims.
 - No depth pass of the walls, no sky, no small things. Shadow maps are drawn once per frame anyway and only read here.
 - F3 *mirror*. Off: no pass, targets of one pixel, one comparison per pixel of water.

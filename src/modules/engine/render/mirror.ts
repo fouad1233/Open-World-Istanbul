@@ -1,5 +1,5 @@
 import { Color, DepthTexture, HalfFloatType, Matrix4, NodeMaterial, PerspectiveCamera, QuadMesh, RenderTarget, Vector3, Vector4, WebGPUCoordinateSystem, type Node, type Scene, type WebGPURenderer } from 'three/webgpu';
-import { Fn, max, min, step, texture, uniform, uv, vec2, vec4 } from 'three/tsl';
+import { Fn, If, int, max, min, step, texture, uniform, uv, vec2, vec4 } from 'three/tsl';
 import type { QualityLevel, WorldService } from '@contracts';
 import { mirror, SMEAR } from '@kit/render/mirror.ts';
 import { globals } from '@kit/render/globals.ts';
@@ -33,8 +33,6 @@ export class Mirror {
   readonly #camera = new PerspectiveCamera();
   readonly #target: RenderTarget;
   readonly #inverse = uniform(new Matrix4());
-  /** Height of one row of the drawing, 0..1. */
-  readonly #row = uniform(1);
   readonly #copies: ReadonlyArray<readonly [QuadMesh, RenderTarget]>;
   readonly #plane = new Vector4(0, 1, 0, 0);
   readonly #ahead = new Vector3();
@@ -57,8 +55,22 @@ export class Mirror {
     (depth as { isRenderTargetTexture: boolean }).isRenderTargetTexture = true;
     this.#target = new RenderTarget(1, 1, { type: HalfFloatType, depthTexture: depth });
     this.#target.texture.name = 'mirror / drawing';
-    const drawing = texture(this.#target.texture), depths = texture(depth);
-    const safe = (c: Node<'vec4'>): Node<'vec4'> => min(max(c, 0), vec4(BRIGHTEST, BRIGHTEST, BRIGHTEST, 1)) as unknown as Node<'vec4'>;
+    const drawing = texture(this.#target.texture), depths = texture(depth), size = mirror.size;
+    const safe = (at: Node<'vec2'>): Node<'vec4'> => min(max(drawing.sample(at), 0), vec4(BRIGHTEST, BRIGHTEST, BRIGHTEST, 1)) as unknown as Node<'vec4'>;
+    /** Mean of `rows` rows and `columns` columns around a place. */
+    const mean = (at: Node<'vec2'>, columns: number, rows: number): Node<'vec4'> => {
+      let sum: Node<'vec4'> = vec4(0) as unknown as Node<'vec4'>;
+      const across = Math.max(1, columns / 2), down = rows / 2;
+      // One read between two rows sees both.
+      for (let x = 0; x < across; x++) for (let y = 0; y < down; y++) sum = sum.add(safe(at.add(vec2((x + 0.5) * 2 - across, (y + 0.5) * 2 - down).div(size)) as unknown as Node<'vec2'>)) as unknown as Node<'vec4'>;
+      return sum.div(across * down) as unknown as Node<'vec4'>;
+    };
+    const far = renderer.reversedDepthBuffer ? 0 : 1;
+    const nearness = (at: Node<'vec2'>): Node<'vec4'> => {
+      const z = depths.sample(at).level(int(0)).x.toConst(), onScreen = vec2(at.x, at.y.oneMinus()).mul(2).sub(1);
+      const view = this.#inverse.mul(vec4(onScreen, renderer.coordinateSystem === WebGPUCoordinateSystem ? z : z.mul(2).sub(1), 1)).toConst();
+      return vec4(view.w.div(view.xyz.length()).abs().mul(step(1e-9, z.sub(far).abs())), 0, 0, 1) as unknown as Node<'vec4'>;
+    };
     const copy = (name: string, node: Node<'vec4'>, to: RenderTarget): readonly [QuadMesh, RenderTarget] => {
       const m = new NodeMaterial();
       m.name = `render / mirror ${name}`;
@@ -66,20 +78,23 @@ export class Mirror {
       m.depthTest = m.depthWrite = m.fog = m.lights = false;
       return [new QuadMesh(m), to];
     };
-    const far = renderer.reversedDepthBuffer ? 0 : 1;
     this.#copies = [
       // Surfaces read copies: a wet street in the drawing itself must not read what is being drawn.
-      copy('picture', Fn(() => safe(drawing.sample(uv()) as unknown as Node<'vec4'>))() as unknown as Node<'vec4'>, mirror.picture),
-      copy('smeared', Fn(() => {
-        const sum = vec4(0).toVar();
-        for (let i = 0; i < SMEAR / 2; i++) sum.addAssign(safe(drawing.sample(uv().add(vec2(0, this.#row.mul(i * 2 + 1 - SMEAR / 2)))) as unknown as Node<'vec4'>));
-        return sum.div(SMEAR / 2);
-      })() as unknown as Node<'vec4'>, mirror.smeared),
-      copy('near', Fn(() => {
-        const z = depths.sample(uv()).x.toConst(), at = vec2(uv().x, uv().y.oneMinus()).mul(2).sub(1).toConst();
-        const view = this.#inverse.mul(vec4(at, renderer.coordinateSystem === WebGPUCoordinateSystem ? z : z.mul(2).sub(1), 1)).toConst();
-        return vec4(view.w.div(view.xyz.length()).abs().mul(step(1e-9, z.sub(far).abs())), 0, 0, 1);
-      })() as unknown as Node<'vec4'>, mirror.near),
+      copy('sheet', Fn(() => {
+        const at = uv().mul(vec2(1, 1.5)).toConst(), low = at.sub(vec2(0, 1)).toConst(), right = low.sub(vec2(0.5, 0)).toConst(), out = vec4(0).toVar();
+        const v2 = (n: unknown): Node<'vec2'> => n as Node<'vec2'>;
+        If(low.y.lessThan(0), () => {
+          out.assign(safe(v2(at)));
+        }).ElseIf(right.x.lessThan(0), () => {
+          out.assign(nearness(v2(low.mul(2))));
+        }).ElseIf(right.y.lessThan(1 / 8), () => {
+          out.assign(mean(v2(right.mul(vec2(2, 8))), 2, 8));
+        }).ElseIf(right.x.lessThan(0.25).and(right.y.lessThan(1 / 8 + 1 / 32)), () => {
+          out.assign(mean(v2(right.sub(vec2(0, 1 / 8)).mul(vec2(4, 32))), 4, 32));
+        });
+        return out;
+      })() as unknown as Node<'vec4'>, mirror.sheet),
+      copy('smeared', Fn(() => mean(uv() as unknown as Node<'vec2'>, 1, SMEAR))() as unknown as Node<'vec4'>, mirror.smeared),
     ];
     this.#leave();
   }
@@ -97,7 +112,7 @@ export class Mirror {
     if (!wish) return;
     if (this.#shows && --this.#wait > 0) return void this.#fade(wish, dt, still);
     this.#wait = rules.every;
-    this.#draw(Math.max(64, Math.round(scene[0] * rules.share)), Math.max(36, Math.round(scene[1] * rules.share)), wish === 'ground');
+    this.#draw(whole(scene[0] * rules.share, 4), whole(scene[1] * rules.share, 32), wish === 'ground');
     this.#shows = wish;
     this.#fade(wish, dt, still);
   }
@@ -129,10 +144,9 @@ export class Mirror {
     const { matrixWorld, fov, aspect, near, far, coordinateSystem } = this.#eye, camera = this.#camera, plane = this.#plane, renderer = this.#renderer;
     this.#empty = false;
     this.#target.setSize(width, height);
-    mirror.picture.setSize(width, height);
-    mirror.smeared.setSize(width, Math.ceil(height / SMEAR));
-    mirror.near.setSize(Math.ceil(width / 2), Math.ceil(height / 2));
-    this.#row.value = 1 / height;
+    mirror.sheet.setSize(width, height * 1.5);
+    mirror.smeared.setSize(width, height / SMEAR);
+    mirror.size.value.set(width, height);
 
     mirrorCamera(matrixWorld, plane, camera.matrixWorld);
     camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
@@ -182,7 +196,7 @@ export class Mirror {
     this.#shows = null;
     mirror.sea.value = mirror.ground.value = 0;
     this.things.count = this.things.found = 0;
-    for (const t of [this.#target, mirror.picture, mirror.smeared, mirror.near]) t.setSize(1, 1);
+    for (const t of [this.#target, mirror.sheet, mirror.smeared]) t.setSize(1, 1);
   }
 
   dispose(): void {
@@ -192,3 +206,5 @@ export class Mirror {
   }
 }
 const view = new Vector4();
+/** The sheet of `kit/render/mirror.ts` divides the height by 32. */
+const whole = (x: number, by: number): number => Math.max(2, Math.round(x / by)) * by;

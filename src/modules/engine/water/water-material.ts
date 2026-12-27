@@ -136,7 +136,7 @@ class WaterLighting extends LightingModel {
       If(mirror.sea.greaterThan(0.002), () => {
         known.assign(inMirror(at).mul(mirror.sea));
         const level = vec3(px.view.x.negate(), max(px.view.y, 0.012), px.view.z.negate()), ray = normalize(mix(level, px.ray, WAVER)) as unknown as V3;
-        const seen = mirrored(at, ray, px.sigma.mul(WAVER) as unknown as F).toConst();
+        const seen = mirrored(at, ray, px.sigma.mul(WAVER) as unknown as F, 'water').toConst();
         left.assign(mix(1, seen.a.oneMinus(), known));
         there.assign(seen.rgb.mul(known));
       });

@@ -109,7 +109,7 @@ const wetGround = (sky: Node<'vec3'>, direction: Node<'vec3'>, roughness: Node<'
   If(wetMirror.ground.greaterThan(0.002), () => {
     const off = positionWorld.dot(wetMirror.plane.xyz).sub(wetMirror.plane.w).div(OFF_PLANE), share = exp(off.mul(off).negate()).mul(smoothstep(0.9, 0.97, normalWorldGeometry.y)).mul(smoothstep(0.62, 0.2, roughness)).mul(wetMirror.ground).toConst();
     If(share.greaterThan(0.01), () => {
-      const at = positionWorld as unknown as Node<'vec3'>, there = mirrored(at, direction, roughness.mul(roughness).mul(0.6) as unknown as Node<'float'>).toConst(), known = share.mul(inMirror(at));
+      const at = positionWorld as unknown as Node<'vec3'>, there = mirrored(at, direction, roughness.mul(roughness).mul(0.6) as unknown as Node<'float'>, 'ground').toConst(), known = share.mul(inMirror(at));
       seen.assign(seen.mul(there.a.mul(known).oneMinus()).add(there.rgb.mul(known)));
     });
   });
