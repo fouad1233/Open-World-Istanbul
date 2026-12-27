@@ -9,7 +9,7 @@ export const THREAD_STRIDE = 12;
 /** Bytes of `thin` count parts of this many metres. */
 export const THIN_SPAN = 8;
 /** A body counts as thin when it is this many times as long as wide, and its half width in metres is less than `WIDEST`. */
-const SLENDER = 4, WIDEST = 6, SHORTEST = 4;
+const SLENDER = 4, WIDEST = 6, SHORTEST = 4, UPRIGHT = 0.4;
 
 type P = [number, number, number];
 const linear = (v: number): number => (v / 255) ** 2.2;
@@ -72,7 +72,7 @@ function compact(m: MeshData, faces: readonly number[]): MeshData {
 }
 
 /**
- * Finds the slender bodies of a mesh: minarets, masts, tower legs, chimneys. Result: for every vertex the way from the middle line of its body
+ * Finds the slender bodies of a mesh: minarets, masts, tower legs. Only what stands up. Result: for every vertex the way from the middle line of its body
  * (x, y, z) and the half width of the body, in parts of `THIN_SPAN` metres; zeros for everything that is not slender. `out` gets the middle lines.
  */
 export function slender(mesh: MeshData, out?: number[]): Int16Array | null {
@@ -116,6 +116,8 @@ function middleLine(p: Float32Array, list: readonly number[]): { at: P; d: P; fr
     const l = Math.hypot(e[0], e[1], e[2]) || 1;
     d = [e[0] / l, e[1] / l, e[2] / l];
   }
+  // Cornices and ridges lie on a wall or a roof, which stands behind them anyway.
+  if (Math.abs(d[1]) < UPRIGHT) return null;
   let from = Infinity, to = -Infinity, widest = 0;
   const near: number[] = [], far: number[] = [];
   for (const v of list) {

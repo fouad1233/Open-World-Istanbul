@@ -15,11 +15,13 @@ const STRIDE = 16, NAMES = ['threadStart', 'threadEnd', 'threadPaint', 'threadSh
 /** Half width of a line in pixels; a softened edge comes on top. */
 const WIDTH = 0.6;
 /** A line of true contrast (exponent 1) vanishes for the eye long before the real thing does. */
-const CONTRAST = 0.55;
+const CONTRAST = 0.45;
 /** Seen against the sky a round bar is darker than its paint. */
-const SHADED = 0.5;
+const SHADED = 0.35;
+/** Brightness of a light strip, relative to white paper in the sun. */
+const GLOW = 1.4;
 /** Light strips look this many metres thick at night, whatever they really are. */
-const HALO = 0.45;
+const HALO = 0.16;
 
 /**
  * Cables, hangers, masts and distant minarets of all landmarks: one draw call of quads that face the viewer. A line never gets narrower than about
@@ -52,18 +54,20 @@ export class Threads {
       for (let i = 0; i < t.length; i += THREAD_STRIDE) {
         const shines = t[i + 11]!;
         if (dark && shines) continue;
-        for (const e of [0, 4]) {
+        for (let e = 0; e < 8; e += 4) {
           const px = t[i + e]!, pz = t[i + e + 2]!;
           to[o + e] = x + px * c + pz * k;
           to[o + e + 1] = y + t[i + e + 1]!;
           to[o + e + 2] = z + pz * c - px * k;
           to[o + e + 3] = t[i + e + 3]!;
         }
-        for (const [j, l] of [lamp.r, lamp.g, lamp.b].entries()) {
-          const paint = t[i + 8 + j]!;
-          to[o + 8 + j] = paint * SHADED;
-          to[o + 12 + j] = shines ? paint * 2 : paint * l * 0.4;
-        }
+        const r = t[i + 8]!, g = t[i + 9]!, b = t[i + 10]!;
+        to[o + 8] = r * SHADED;
+        to[o + 9] = g * SHADED;
+        to[o + 10] = b * SHADED;
+        to[o + 12] = r * (shines ? GLOW : lamp.r * 0.4);
+        to[o + 13] = g * (shines ? GLOW : lamp.g * 0.4);
+        to[o + 14] = b * (shines ? GLOW : lamp.b * 0.4);
         to[o + 11] = 1;
         to[o + 15] = shines;
         o += STRIDE;
