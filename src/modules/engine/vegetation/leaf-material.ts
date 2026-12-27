@@ -12,18 +12,18 @@ const out = <T>(type: string, name: string): Out<T> => varyingProperty(type as '
 
 /** `shadow`: drawn only into shadow maps; in the picture all its corners fall into one point. */
 export function leafMaterial(scene: PlantScene, lod: 0 | 1, shadow = false): LeafMaterial {
-  const uv = out<V2>('vec2', 'vPlantUv'), look = out<V4>('vec4', 'vPlantLook'), tint = out<V3>('vec3', 'vPlantTint'), level = out<V2>('vec2', 'vPlantLevel');
+  const uv = out<V2>('vec2', 'vPlantUv'), look = out<V4>('vec4', 'vPlantLook'), tint = out<V3>('vec3', 'vPlantTint'), level = out<V3>('vec3', 'vPlantLevel');
   const leaf = look.y, m = new LeafMaterial(leaf.mul(look.z) as F);
 
   const place = Fn(() => {
-    const plant = attribute<'vec4'>('plant', 'vec4'), code = readCode(plant.w), shape = scene.shape(code.shape).toVar();
+    const plant = attribute<'vec4'>('plant', 'vec4'), coming = plant.w.lessThan(0), code = readCode(coming.select(plant.w.add(1).negate(), plant.w) as F), shape = scene.shape(code.shape).toVar();
     const v = readVertex(scene.vertices, code.shape.mul(int(STRIDE)).add(int(lod * QUADS[0] * 4)).add(int(vertexIndex)) as I);
     const [c, s] = cosSin(code.yaw), seed = code.yaw.add(code.scale.mul(9.7)).toVar();
     const n = turn(v.normal, c, s).toVar();
     (normalLocal as unknown as Out<V3>).assign(n as unknown as V3);
     const p = sway(turn(v.p.mul(code.scale) as V3, c, s), seed, v.leaf, shape.z).toVar();
     const far = scene.eye.sub(vec3(plant.x, plant.y.add(shape.x.mul(code.scale).mul(0.4)), plant.z)).length().div(shape.w);
-    level.assign(vec2(smoothstep(TO_LOD1 * (1 - BLEND), TO_LOD1, far), smoothstep(TO_PICTURE * (1 - BLEND), TO_PICTURE, far)) as V2);
+    level.assign(vec3(smoothstep(TO_LOD1 * (1 - BLEND), TO_LOD1, far), smoothstep(TO_PICTURE * (1 - BLEND), TO_PICTURE, far), coming.select(scene.coming, 1)) as V3);
     uv.assign(v.uv);
     look.assign(vec4(v.layer, v.leaf, v.ao, v.leaf.mul(shape.y).mul(code.scale).mul(0.3)) as V4);
     tint.assign(v.tint.mul(mix(vec3(1), ownColor(seed, code.rank), v.leaf)) as V3);
@@ -42,7 +42,7 @@ export function leafMaterial(scene: PlantScene, lod: 0 | 1, shadow = false): Lea
   // A card seen from its edge is only a bundle of lines; it thins out before that.
   const face = cross(dFdx(positionView), dFdy(positionView)).normalize(), edgeOn = smoothstep(0.24, 0.06, face.dot(positionViewDirection).abs());
   const g = grain(), here = lod === 0 ? g.greaterThanEqual(level.x) : g.lessThan(level.x).and(g.greaterThanEqual(level.y));
-  m.maskNode = here.and(wood.or(t.height.greaterThan(mix(LEAF_CUT, 1, edgeOn))));
+  m.maskNode = here.and(g.lessThan(level.z)).and(wood.or(t.height.greaterThan(mix(LEAF_CUT, 1, edgeOn))));
   const w = weather({
     color: tint.mul(t.color) as V3, roughness: mix(0.95, 0.76, leaf).mul(t.roughness) as F, metalness: float(0), normal: vec3(t.normal.xy.mul(1.2), t.normal.z) as V3,
   }, { height: t.ao, open: look.z });

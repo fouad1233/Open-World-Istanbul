@@ -72,9 +72,11 @@ export class Grass {
       // Few tufts on a bare ground must not stand out from it.
       const quiet = this.#density.mul(0.28).add(0.72);
       const base = colors.element(int(here.w)) as unknown as V3, own = r(10);
-      const green = base.mul(mix(vec3(0.86, 0.84, 0.7), vec3(1.14, 1.02, 0.9), own)).mul(mix(vec3(0.9, 1.02, 0.86), vec3(1.42, 1.16, 0.9), dry.mul(dry)));
+      const fresh = base.mul(mix(vec3(0.86, 0.84, 0.7), vec3(1.08, 0.98, 0.86), own)).mul(mix(vec3(0.9, 1.02, 0.86), vec3(1.26, 1.06, 0.84), dry.mul(dry)));
+      // A tuft comes out of the ground in the colour of the ground and turns green on the way to the eye.
+      const green = mix(fresh, base.mul(vec3(1.1, 0.98, 0.84)), smoothstep(0.25, 0.8, far));
       const bloom = select(own.lessThan(0.55), vec3(0.62, 0.61, 0.56), select(own.lessThan(0.82), vec3(0.62, 0.46, 0.05), select(own.lessThan(0.92), vec3(0.5, 0.05, 0.03), vec3(0.3, 0.22, 0.5))));
-      tint.assign(select(flower.and(float(up).greaterThan(0.5)), bloom, green.mul(mix(0.92, 1.1, float(up)).mul(quiet))) as V3);
+      tint.assign(select(flower.and(float(up).greaterThan(0.5)), bloom, green.mul(mix(0.92, 1.04, float(up)).mul(quiet))) as V3);
       look.assign(vec2(0, up) as V2);
       (normalLocal as unknown as Out<V3>).assign(vec3(bend.x, 1, bend.y).normalize() as unknown as V3);
       return vec3(at.x.add(cos(a).mul(side).mul(width)).add(bend.x), y.add(float(up).mul(tall)).sub(0.01), at.y.add(sin(a).mul(side).mul(width)).add(bend.y));

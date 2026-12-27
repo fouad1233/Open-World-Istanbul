@@ -2,7 +2,7 @@
 import { DataTexture, NearestFilter, RGBAIntegerFormat, UnsignedIntType, Vector3, Vector4, type Node } from 'three/webgpu';
 import { Fn, cos, float, fract, int, ivec2, mix, sRGBTransferEOTF, screenCoordinate, sin, smoothstep, textureLoad, uint, uniform, uniformArray, vec2, vec3 } from 'three/tsl';
 import { PLANTS, SHAPES } from '@kit/plants/index.ts';
-import { globals } from '@kit/render/index.ts';
+import { globals, grain } from '@kit/render/index.ts';
 import { RANKS, SCALE_MIN, SCALE_STEP, YAW_STEPS } from './instance.ts';
 import { sizeFactor, THIN } from './reach.ts';
 import { ROW } from './shapes.ts';
@@ -27,6 +27,8 @@ export class PlantScene {
   /** Up to here every tree of a wood stands. */
   readonly full = uniform(300);
   readonly shadowReach = uniform(200);
+  /** 0..1: how far the plants with a negative number have come, see `PlantPool.arrive`. */
+  readonly coming = uniform(0);
   /** The same for the woods on the horizon, and where they end. */
   readonly fullFar = uniform(2600);
   readonly farEnd = uniform(10000);
@@ -95,8 +97,8 @@ export function ownColor(seed: F, rank: F): V3 {
   return mix(vec3(0.8, 0.84, 0.82), vec3(1.16, 1.12, 0.98), a).mul(mix(vec3(1.05, 1, 0.94), vec3(0.94, 1, 1.02), b)) as unknown as V3;
 }
 
-/** Even noise per pixel for blending without transparency. Two levels that use the same number fit together without holes. */
-export const grain = Fn(() => fract(fract(screenCoordinate.x.mul(0.06711056).add(screenCoordinate.y.mul(0.00583715))).mul(52.9829189)));
+export { grain };
+/** A second one that has nothing to do with the first. */
 export const grain2 = Fn(() => fract(fract(screenCoordinate.x.mul(0.00583715).add(screenCoordinate.y.mul(0.06711056)).add(0.37)).mul(52.9829189)));
 
 /** 1 while a plant of this rank stands, shrinking to 0 at the end of its reach. */

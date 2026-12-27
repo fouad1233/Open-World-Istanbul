@@ -1,6 +1,7 @@
 import { BoxGeometry, Group, InstancedMesh, Mesh, MeshStandardNodeMaterial, Scene } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
-import { Rehearsal, signature } from './rehearsal.ts';
+import { Fades, signature } from '@kit/render/fade.ts';
+import { Rehearsal } from './rehearsal.ts';
 
 const box = new BoxGeometry(), material = new MeshStandardNodeMaterial();
 
@@ -59,4 +60,20 @@ describe('rehearsal', () => {
     expect(most).toBe(1);
     expect(frames).toBeGreaterThan(25);
   });
+});
+
+it('writes the fading shader of a thing whose plain one is known already', async () => {
+  const scene = new Scene(), rehearsal = new Rehearsal(scene), fades = new Fades(), mesh = new Mesh(box, material);
+  scene.add(mesh);
+  fades.precompile = (o) => rehearsal.ask(o);
+  fades.run(mesh, null);
+  fades.update();
+  fades.run(mesh, null);
+  rehearsal.open('covered');
+  expect([...rehearsal.parts.keys()].map((p) => (p as Mesh).material !== material)).toContain(true);
+  for (const part of rehearsal.parts.values()) part.picture = part.shadow = false;
+  rehearsal.close();
+  await new Promise((done) => setTimeout(done));
+  fades.run(mesh, null);
+  expect(mesh.material).not.toBe(material);
 });

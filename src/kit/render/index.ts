@@ -1,3 +1,4 @@
+export { FADE_SECONDS, Fades, grain, shrinkEye, shrinkingMaterial, signature } from './fade.ts';
 export { globals } from './globals.ts';
 export { classMaterial, type PaintPair } from './materials.ts';
 export { createModel, meshGeometry, ModelAsset } from './model-mesh.ts';

@@ -59,19 +59,23 @@ export default {
 
     debug.value('World', 'tiles near / mid', () => `${world.streamer.counts.near} / ${world.streamer.counts.mid}`);
     debug.value('World', 'loading / building', () => `${world.streamer.counts.loading} / ${world.streamer.counts.building}`);
+    debug.value('World', 'fading', () => world.streamer.fades.running);
     debug.value('World', 'position', () => world.toLatLon(world.focus.x, world.focus.z).map((v) => v.toFixed(5)).join(', '));
     debug.value('World', 'ground', () => world.groundAt(world.focus.x, world.focus.z).id);
     debug.value('World', 'district', () => world.districtAt(world.focus.x, world.focus.z)?.name.tr ?? '-');
   },
 
-  async start({ events }) {
+  async start({ events, services }) {
     world.streamer.building = true;
+    const render = services.tryGet('render');
+    if (render?.precompile) world.streamer.fades.precompile = (o) => render.precompile!(o);
     const { x, z } = world.focus, radius = 200;
     const timer = setInterval(() => {
       const percent = Math.round(world.streamer.readiness(x, z, radius) * 100);
       events.emit('kernel:progress', { label: { tr: `İstanbul kuruluyor: %${percent}`, en: `Building Istanbul: ${percent}%` }, ratio: bar });
     }, 200);
-    await world.prepare(x, z, radius).finally(() => clearInterval(timer));
+    // Some parts wait for modules that start later.
+    await world.streamer.prepare(x, z, radius, 0).finally(() => clearInterval(timer));
   },
 
   update(dt) {

@@ -27,8 +27,11 @@ flowchart TB
 - Add objects to `view.group`. It is hidden until the **essential** layers of the tile are done: those with `required`, and those that serve both levels (the other level shows them already). Everything else may appear later.
 - Essential layers of all near tiles come before the other layers of any tile; `view.priority` says so to the workers too.
 - From `init` of this module on tiles are downloaded and decoded; layers are built once all modules have registered theirs (`streamer.building`).
-- Going from `mid` to `near` builds a new view first and drops the old one afterwards, so the same tile can exist twice for a moment.
-- `world:tile` fires in the frame in which the picture changes. `level: 'far'` means: only the coarse city is left here.
+- Going from `mid` to `near` builds a new view first and drops the old one afterwards, so the same tile can exist twice for a moment. For 0.45 s one fades into the other (`Fades` of `kit/render`): both groups are in the scene, their meshes wear a twin of their material and get the plain one back.
+- `prepare` waits up to 2.5 s longer for the optional layers of its near tiles, so the curtain opens on a complete picture.
+- A part that comes after its tile (optional layer) is hidden until its `build` has ended, then it fades in as a whole.
+- What lies behind the camera is built later: `BEHIND` in `tile-streamer.ts`.
+- `world:tile` fires in the frame in which the picture changes; when the first version of a middle tile comes, it fires after its fade, so the far city stands until then. `level: 'far'` means: only the coarse city is left here.
 - `onDispose` runs when the frame has time, a little after the tile became invisible.
 - A layer that throws is logged and skipped; the tile is shown without it.
 

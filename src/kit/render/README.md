@@ -12,6 +12,7 @@ flowchart LR
   W & L --> C --> M
   B[blocks.ts<br/>one large mesh in squares] --> O
   X[sign-atlas.ts<br/>distance-field.ts, shelf-packer.ts<br/>all texts of the city in one texture] --> Y[sign-material.ts<br/>signGeometry] --> C & M
+  C --> FD[fade.ts<br/>twins of a material: screen door, shrinking] --> O
   ENV[environment module] -->|writes every frame| G
 ```
 
@@ -35,6 +36,19 @@ material.colorNode = w.color; material.roughnessNode = w.roughness; material.nor
 
 `weather` gives your surface the same rain, puddles and snow as the rest of the city; `w.snow` (0..1) tells where markings and glow are covered.
 Night and wind come from `globals`.
+
+## Coming and going
+
+Nothing may pop up before the eyes. `fade.ts` has the three ways to avoid it; all share `grain`, so two versions of a thing fit together pixel by pixel.
+
+| | For | Cost |
+| --- | --- | --- |
+| `Fades.run(arrive, leave, done)` | groups of meshes: a tile, a new level | for 0.45 s both are drawn with a twin of their material that leaves pixels out; afterwards nothing |
+| `shrinkingMaterial(m)` + attribute `foot` | many copies with a longest distance: lamps, benches | a few steps per corner; no pixel, no draw call |
+| `grain()` in a `maskNode` | materials that are cut out anyway: plants | one comparison |
+
+A twin shares all nodes with its source. The first mesh of a kind has its fading shader written by `precompile` and changes at once meanwhile.
+A mask in a steady material would switch off the early depth test of the whole city: never put one into `classMaterial`.
 
 ## Signs
 

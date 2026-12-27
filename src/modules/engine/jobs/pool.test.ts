@@ -39,8 +39,10 @@ it('replaces a worker that hangs and goes on with the queue; waiting does not co
   await vi.advanceTimersByTimeAsync(119000);
   expect(made).toHaveLength(1);
   await vi.advanceTimersByTimeAsync(2000);
-  expect(await hanging).toMatch(/hang: worker crashed: no answer in 120 s/);
+  // The others go on, the broken one gets one more chance.
   expect(await next).toBe(2);
+  await vi.advanceTimersByTimeAsync(120000);
+  expect(await hanging).toMatch(/hang: worker crashed: no answer in 120 s/);
   expect(made).toHaveLength(2);
   expect(made[0]!.ended).toBe(true);
   expect(pool.pending).toBe(0);

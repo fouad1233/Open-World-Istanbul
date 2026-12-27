@@ -1,5 +1,5 @@
-import type { GameModule, JobMap, PhysicsService, QualityPreset, RenderService, Unsubscribe, WorldService } from '@contracts';
-import { surfaceArrays } from '@kit/render/index.ts';
+import type { TileKey, GameModule, JobMap, PhysicsService, QualityPreset, RenderService, Unsubscribe, WorldService } from '@contracts';
+import { FADE_SECONDS, surfaceArrays } from '@kit/render/index.ts';
 import { Grass, TUFTS } from './grass.ts';
 import { GroundWindow } from './ground-window.ts';
 import { takePictures, type PictureAtlas } from './picture-atlas.ts';
@@ -14,6 +14,8 @@ import { ViewCone } from './view-cone.ts';
 let render: RenderService, world: WorldService;
 let pool: PlantPool, planting: Planting, ground: GroundWindow;
 let scene: PlantScene | null = null, field: PlantField | null = null, grass: Grass | null = null, atlas: PictureAtlas | null = null, trunks: Trunks | null = null;
+/** Tiles whose own trees are on their way, and when they stand. */
+const covers = new Map<TileKey, number>();
 let off: Unsubscribe[] = [];
 const cone = new ViewCone();
 /** Shapes and the woods on the horizon; workers begin while the other modules still start. */
@@ -51,7 +53,10 @@ export default {
       world.addLayer({ id: 'vegetation', levels: ['near', 'mid'], order: 40, build: (view) => planting.build(view, 0.4 + 0.6 * render.quality.density) }),
       events.on('world:tile', ({ key, level }) => {
         planting.setLevel(key, level);
-        field?.cover(key, level !== 'far');
+        // The woods of the far city stay until the trees of the tile have come.
+        covers.delete(key);
+        if (level === 'far') field?.cover(key, false);
+        else covers.set(key, performance.now() + FADE_SECONDS * 2000);
         ground.forget();
         version = -1;
       }),
@@ -87,6 +92,13 @@ export default {
     camera.updateMatrixWorld();
     field.look(camera);
     ground.follow(x, z);
+    const now = performance.now();
+    scene!.coming.value = pool.arrive(now, FADE_SECONDS * 1000);
+    for (const [key, at] of covers) if (at < now) {
+      covers.delete(key);
+      field.cover(key, true);
+      farList = true;
+    }
     if (version !== pool.version || cone.moved(camera)) {
       const t = performance.now();
       version = pool.version;
@@ -109,6 +121,7 @@ export default {
   dispose() {
     for (const fn of off) fn();
     off = [];
+    covers.clear();
     trunks?.dispose();
     grass?.dispose();
     field?.dispose();

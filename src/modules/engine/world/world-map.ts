@@ -70,10 +70,15 @@ export class WorldMap implements WorldService {
       exists: (tx, tz) => this.#ground.has(tx, tz),
       onData: (tile, tx, tz) => (tile ? this.#ground.add(tile) : this.#ground.remove(tx, tz)),
       onLevel: (key, level) => ctx.events.emit('world:tile', { key, level }),
+      look: () => {
+        const e = ctx.services.tryGet('render')?.camera.matrixWorld.elements;
+        return e ? { x: -e[8], z: -e[10] } : null;
+      },
     }, this.focus, rings);
   }
 
   update(dt: number): void {
+    this.streamer.fades.update();
     this.focus.update(dt);
     this.#watch.update(dt, this.focus);
     this.#clock += dt;
