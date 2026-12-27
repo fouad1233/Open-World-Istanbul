@@ -133,6 +133,8 @@ export class Lookout {
         const onRoad = Math.abs(side) < arc.half - 0.2;
         // Across already and walking away.
         if (onRoad && Math.abs(side - a.u) > a.body.width / 2 + 0.6 && towards < -0.1) continue;
+        // Somebody who just stands there does not want to cross.
+        if (a.still > TIRED && Math.hypot(e.velocity.x, e.velocity.z) < 0.3) continue;
         // Istanbul: about half of them stop for somebody who only waits.
         if (!onRoad && (towards < 0.2 || a.temper.rude > 0.55)) continue;
         return { gap: Math.max(0.1, ahead), speed: 0, u: a.u, half: 1, length: 3, alive: true, polite: true };
