@@ -1,9 +1,11 @@
 import { BackSide, BoxGeometry, CubeCamera, CubeRenderTarget, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Mesh, Node as BaseNode, NodeMaterial, RGBAFormat, Vector3, Vector4, type Node, type NodeBuilder, type PerspectiveCamera, type Scene, type Texture, type WebGPURenderer } from 'three/webgpu';
-import { atan, cubeTexture, exp, float, Fn, If, mix, normalize, normalWorldGeometry, positionGeometry, positionWorld, renderGroup, smoothstep, texture3D, uniform, uniformArray, varying, vec3, vec4 } from 'three/tsl';
+import { atan, cubeTexture, exp, float, Fn, If, int, mix, normalize, normalWorldGeometry, positionGeometry, positionWorld, renderGroup, smoothstep, texture3D, uniform, uniformArray, varying, vec3, vec4 } from 'three/tsl';
+import type { Point3, WorldService } from '@contracts';
 import { inMirror, mirror as wetMirror, mirrored } from '@kit/render/mirror.ts';
 import { fadeOut, type Air } from '../sky/air.ts';
 import type { Dome } from '../sky/dome.ts';
 import type { Clouds } from '../sky/clouds.ts';
+import { DIRECTIONS, StreetWalls } from './street-walls.ts';
 import type { Harmonics } from './harmonics.ts';
 
 const SIZE = 128;
@@ -14,7 +16,7 @@ const OFF_PLANE = 0.3;
 
 /**
  * Light and mirror image of the sky for all materials (`scene.environmentNode`). Matt light comes from nine
- * colours in seven uniforms and is always up to date; shiny surfaces read a small cube map with sky, clouds and an invented skyline,
+ * colours in seven uniforms and is always up to date; shiny surfaces read a small cube map with sky, clouds and the houses around the camera,
  * repainted one face per frame. No pre-filtering pass, so there is no hitch.
  */
 export class Reflections {
@@ -25,6 +27,9 @@ export class Reflections {
   readonly #tint = uniform(new Vector3(1, 1, 1)).setGroup(renderGroup);
   readonly ground = uniform(new Vector3());
   readonly city = uniform(new Vector3());
+  /** x = sine of the angle up to the roofs, y = how light the wall is. */
+  readonly #walls = uniformArray(Array.from({ length: DIRECTIONS }, () => new Vector4(0, 1, 0, 0)), 'vec4');
+  #street: StreetWalls | undefined;
   readonly #mesh: Mesh;
   readonly #camera: CubeCamera;
   readonly #packed = new Float32Array(28);
@@ -46,11 +51,14 @@ export class Reflections {
     material.fragmentNode = Fn(() => {
       const d = normalize(direction).toVar();
       const sky = dome.color(vec3(d.x, d.y.max(0.001), d.z), false);
-      // Blocks of houses along the horizon: glass and paint need something dark and jagged to mirror.
-      const around = atan(d.x, d.z).div(Math.PI * 2);
-      const blocks = texture3D(clouds.noise, vec3(around.mul(9).mul(32).floor().div(32), float(0.2), float(0.6))).level(float(0)).a;
-      const roofs = blocks.mul(0.16).add(texture3D(clouds.noise, vec3(around.mul(3), float(0.7), float(0.1))).level(float(0)).a.mul(0.1)).sub(0.05).max(0.015);
-      const wall = mix(this.ground.mul(1.25).add(this.city), sky, 0.25);
+      // The houses that really stand around the camera, their roofs a little jagged.
+      const around = atan(d.x, d.z).div(Math.PI * 2).add(1).mul(DIRECTIONS).toConst(), bin = around.add(0.5).floor().toConst(), beside = around.sub(bin).toConst();
+      const house = (n: Node<'float'>): Node<'vec4'> => (this.#walls as unknown as { element(i: unknown): Node<'vec4'> }).element(int(n).mod(DIRECTIONS));
+      const here = house(bin as unknown as Node<'float'>).toConst(), next = house(bin.add(beside.sign()) as unknown as Node<'float'>).toConst();
+      const share = smoothstep(0.3, 0.5, beside.abs()).mul(0.5), blocks = texture3D(clouds.noise, vec3(around.mul(9 / DIRECTIONS).mul(32).floor().div(32), float(0.2), float(0.6))).level(float(0)).a;
+      const roofs = mix(here.x, next.x, share).mul(blocks.mul(0.16).add(0.92)).max(0.015).toConst(), tone = mix(here.y, next.y, share);
+      // Low in a deep street less light arrives.
+      const wall = mix(this.ground.mul(1.25).mul(tone).mul(mix(1, smoothstep(-0.1, 1, d.y).mul(0.6).add(0.4), smoothstep(0.2, 0.7, roofs))).add(this.city), sky, 0.12);
       return vec4(mix(mix(sky, wall, fadeOut(-0.012, 0.012, d.y.sub(roofs))), this.ground, fadeOut(-0.09, 0.01, d.y)), 1);
     })();
     this.#mesh = new Mesh(new BoxGeometry(2, 2, 2), material);
@@ -71,7 +79,7 @@ export class Reflections {
     for (let c = 0; c < 3; c++) this.#now[c] = v[c]! + 1e-5;
   }
 
-  render(renderer: WebGPURenderer, dt: number, all: boolean): void {
+  render(renderer: WebGPURenderer, dt: number, all: boolean, eye?: Point3, world?: WorldService): void {
     this.#wait -= dt;
     if (all) this.#face = 0;
     else if (this.#face > 5 && this.#wait <= 0) this.#face = 0;
@@ -80,6 +88,7 @@ export class Reflections {
       return;
     }
     this.#wait = PERIOD;
+    if (this.#face === 0 && eye && world) this.#lookAround(eye, world);
     if (this.#camera.coordinateSystem !== renderer.coordinateSystem) {
       this.#camera.coordinateSystem = renderer.coordinateSystem;
       this.#camera.updateCoordinateSystem();
@@ -93,6 +102,13 @@ export class Reflections {
     } while (all && this.#face < 6);
     renderer.setRenderTarget(old, oldFace);
     if (this.#face > 5) for (let c = 0; c < 3; c++) this.#taken[c] = this.#now[c]!;
+  }
+
+  /** Before a new picture. 48 directions, some hundred houses: well under a millisecond every four seconds. */
+  #lookAround({ x, y, z }: Point3, world: WorldService): void {
+    const street = (this.#street ??= new StreetWalls(world.far.buildings, world.pack.tileSize)), array = (this.#walls as unknown as { array: Vector4[] }).array;
+    street.look(x, y, z);
+    array.forEach((a, i) => a.set(street.values[i * 2]!, street.values[i * 2 + 1]!, 0, 0));
   }
 
   dispose(): void {

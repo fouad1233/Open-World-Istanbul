@@ -111,7 +111,7 @@ export class LightShafts implements PostEffect {
     const { count } = best, clear = look.haze * 2.5;
     for (let i = 0; i < count; i++) {
       const s = best.items[i]!, d = s.position.distanceTo(eye), mist = look.mist * Math.exp(-Math.max(0, s.position.y) / look.mistHeight);
-      const strength = s.intensity * (clear + mist) * Math.exp(-(look.haze + mist) * d) * Math.min(1, (1 - d / LAMP_REACH) * 3) * best.share(i) * (1 / (4 * Math.PI));
+      const strength = s.intensity * (clear + mist) * Math.exp(-(look.haze + mist) * d) * Math.min(1, (1 - d / LAMP_REACH) * 3) * best.share(i) * (0.6 / (4 * Math.PI));
       this.#place[i]!.set(s.position.x - eye.x, s.position.y - eye.y, s.position.z - eye.z, s.distance);
       const inner = Math.cos(s.angle * (1 - s.penumbra)), outer = s.angle > 3 ? -3 : Math.cos(s.angle), { r, g, b } = s.color;
       this.#color[i]!.set(r * strength, g * strength, b * strength, s.angle > 3 ? -2 : inner);

@@ -1,5 +1,5 @@
 import type { LightShadow, Matrix3, Node, UniformNode } from 'three/webgpu';
-import { float, Fn, If, ivec2, normalFlat, cameraViewMatrix, reference, renderGroup, texture, textureLoad, vec2, vec4 } from 'three/tsl';
+import { float, Fn, If, ivec2, normalFlat, reference, renderGroup, texture, textureLoad, vec2 } from 'three/tsl';
 
 type FilterInput = { depthTexture: Parameters<typeof texture>[0]; shadowCoord: Node<'vec3'>; shadow: LightShadow };
 type Compared = { compare(z: Node<'float'>): Node<'float'> };
@@ -21,10 +21,10 @@ export function boxFilter(side: number, spread: number): ShadowFilter {
   }) as unknown as ShadowFilter;
 }
 
-/** Half the width of an edge per metre between the thing and its shadow: a sun of 1.2 degrees. The real one has 0.53, too little to notice. */
-export const SUN_SPREAD = Math.tan((0.6 * Math.PI) / 180);
+/** Half the width of an edge per metre between the thing and its shadow: a sun of two degrees. The real one has 0.53, too little to notice. */
+export const SUN_SPREAD = Math.tan((1 * Math.PI) / 180);
 /** Metres around a point in which things are looked for that stand in the light, and the widest half edge. */
-export const SEARCH = 0.36, WIDEST = 0.3;
+export const SEARCH = 0.33, WIDEST = 0.3;
 /** Metres a thing must stand nearer to the sun than the surface to count. More than the bias of the map. */
 const CLEAR_OF = 0.16;
 
@@ -36,8 +36,18 @@ export function sunflower(count: number): Array<[number, number]> {
   });
 }
 
+/**
+ * Points in a square of which no two share a row or a column. A pole stands upright in the map: seen across it the looks lie close
+ * together like a comb, and none slips through that is thicker than their distance.
+ */
+export function comb(count: number): Array<[number, number]> {
+  // The rows follow the order of the golden section, which never puts neighbours side by side.
+  const order = Array.from({ length: count }, (_, i) => (i * 0.61803399) % 1), rank = (v: number): number => order.filter((o) => o < v).length;
+  return order.map((v, i) => [((i + 0.5) / count) * 2 - 1, ((rank(v) + 0.5) / count) * 2 - 1]);
+}
+
 export interface SunFrame {
-  /** Rows: right, up and forward of the map in the world, as they were when it was drawn. */
+  /** Turns directions of the camera into right, up and towards the light, as they were when the map was drawn. */
   axes: UniformNode<'mat3', Matrix3>;
   /** Metres across the map, metres of its depth, texels along a side. */
   metres: UniformNode<'float', number>;
@@ -60,28 +70,28 @@ export function softEdge(frame: SunFrame, looks: number, reads: number, fixed: S
     const { depthTexture, shadowCoord: at, shadow } = input;
     const result = float(1).toVar();
     If(frame.on.greaterThan(0.5), () => {
-      const n = frame.axes.mul(vec4(normalFlat, 0).mul(cameraViewMatrix).xyz).toConst();
-      // Depth of the plane through this point per metre to the right and up; steeper than this the surface lies in the light and is dark anyway.
-      const steep = n.z.abs().max(0.05).mul(n.z.lessThan(0).select(-1, 1)).toConst();
-      const plane = n.xy.div(steep).negate().mul(toLight / frame.depth).toConst();
-      const perMetre = vec2(1, -1).div(frame.metres).toConst();
-      const sum = float(0).toVar(), found = float(0).toVar();
-      for (const [x, y] of sunflower(looks)) {
-        const offset = vec2(x * SEARCH, y * SEARCH);
-        const texel = at.xy.add(offset.mul(perMetre)).mul(frame.size);
-        const there = textureLoad(depthTexture, ivec2(texel.clamp(0, frame.size - 1))).r as Node<'float'>;
-        const gap = there.sub(at.z).sub(plane.dot(offset)).mul(toLight * frame.depth).toConst();
-        const hit = gap.greaterThan(CLEAR_OF).select(float(1), float(0)).toConst();
-        sum.addAssign(gap.mul(hit));
-        found.addAssign(hit);
-      }
+      const n = frame.axes.mul(normalFlat).toConst();
+      const perMetre = vec2(1, -1).div(frame.metres).toConst(), found = float(0).toVar(), sum = float(0).toVar();
+      // Depth of the plane through this point per metre to the right and up.
+      const plane = n.xy.div(n.z.max(0.05)).mul(-toLight / frame.depth).toConst();
+      // What is turned away from the sun is dark anyway.
+      If(n.z.greaterThan(0), () => {
+        const middle = at.xy.mul(frame.size).toConst(), scale = perMetre.mul(frame.size * SEARCH).toConst(), slope = plane.mul(SEARCH).toConst();
+        for (const [x, y] of comb(looks)) {
+          const texel = middle.add(scale.mul(vec2(x, y))).clamp(0, frame.size - 1);
+          const there = textureLoad(depthTexture, ivec2(texel)).r as Node<'float'>;
+          const gap = there.sub(at.z).sub(slope.dot(vec2(x, y))).mul(toLight * frame.depth).toConst();
+          const hit = gap.greaterThan(CLEAR_OF).select(float(1), float(0)).toConst();
+          sum.addAssign(gap.mul(hit));
+          found.addAssign(hit);
+        }
+      });
       If(found.greaterThan(0.5).and(found.lessThan(looks - 0.5)), () => {
         const half = sum.div(found).mul(SUN_SPREAD).clamp(frame.metres.mul(1.15 / frame.size), WIDEST).toConst();
-        const lit = float(0).toVar();
+        const lit = float(0).toVar(), scale = perMetre.mul(half).toConst(), slope = plane.mul(half).toConst();
         for (const [x, y] of sunflower(reads)) {
-          const offset = vec2(x, y).mul(half);
-          const read = texture(depthTexture, at.xy.add(offset.mul(perMetre))) as unknown as Compared;
-          lit.addAssign(read.compare(at.z.add(plane.dot(offset)) as Node<'float'>));
+          const read = texture(depthTexture, at.xy.add(scale.mul(vec2(x, y)))) as unknown as Compared;
+          lit.addAssign(read.compare(at.z.add(slope.dot(vec2(x, y))) as Node<'float'>));
         }
         result.assign(lit.div(reads));
       }).Else(() => {

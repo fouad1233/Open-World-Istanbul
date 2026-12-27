@@ -29,7 +29,7 @@ function createProxy(size: number): DirectionalLight {
 }
 
 /** Looks for what stands in the light, and comparisons over the width of a soft edge. */
-const SOFTNESS = { low: [5, 9], medium: [5, 9], high: [9, 12], ultra: [9, 16] } as const;
+const SOFTNESS = { low: [6, 9], medium: [6, 9], high: [9, 12], ultra: [9, 16] } as const;
 
 /** The map belongs to the cascade and not to the shader of the first material, so that light in the air can read it as well. */
 function createMap(renderer: WebGPURenderer, size: number): RenderTarget {
@@ -86,6 +86,8 @@ export class SunShadow extends ShadowBaseNode {
   /** Metres per second of the camera, smoothed. */
   #speed = 0;
   /** The nearest map as the soft edges see it. */
+  readonly #rows = new Matrix3();
+  readonly #eyeAxes = new Matrix3();
   readonly #axes = uniform(new Matrix3()).setGroup(renderGroup);
   readonly #metres = uniform(1).setGroup(renderGroup);
   readonly #soft = uniform(0).setGroup(renderGroup);
@@ -166,6 +168,7 @@ export class SunShadow extends ShadowBaseNode {
     if (frameId === this.#frame) return undefined;
     this.#frame = frameId;
     if (this.#fit()) this.#casters.choose(scene, this.#camera, this.#sun, this.#cascades);
+    this.#axes.value.multiplyMatrices(this.#rows, this.#eyeAxes.setFromMatrix4(this.#camera.matrixWorld));
     return undefined;
   }
 
@@ -223,7 +226,7 @@ export class SunShadow extends ShadowBaseNode {
       c.matrix.value.copy(c.light.shadow.matrix);
       if (i > 0) continue;
       const r = this.#right, u = this.#up, s = this.#sun;
-      this.#axes.value.set(r.x, r.y, r.z, u.x, u.y, u.z, s.x, s.y, s.z);
+      this.#rows.set(r.x, r.y, r.z, u.x, u.y, u.z, s.x, s.y, s.z);
       this.#metres.value = 2 * c.extent;
     }
     this.#force = false;

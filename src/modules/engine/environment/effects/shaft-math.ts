@@ -11,7 +11,7 @@ const smoothstep = (a: number, b: number, x: number): number => {
  * the air over the streets is full of it, at noon there is none.
  */
 export function dustOf(haze: number, mist: number, height: number): number {
-  return haze * 11 * (1 - smoothstep(0.22, 0.72, height)) + Math.min(mist, 2e-3) * 0.4;
+  return haze * 26 * (1 - smoothstep(0.22, 0.72, height)) + Math.min(mist, 2e-3) * 0.4;
 }
 
 /** The brightest a ray can get, compared to a white wall in the sun: below a hundredth nobody sees it and nothing is painted. */

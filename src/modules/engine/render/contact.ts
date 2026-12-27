@@ -24,12 +24,17 @@ export function contact(scenePass: PassNode, camera: PerspectiveCamera, strength
 
   const picture = new SmallPicture(scenePass, camera, {
     name: 'contact', share: 1 / 3,
-    paint: ({ uv: here, metres: z }) => {
+    paint: ({ uv: here }) => {
+      const size = vec2(textureSize(depth as unknown as Node<'float'>, 0)).toConst();
       const place = (at: Node<'vec2'>, far: Node<'float'>): Node<'vec3'> => vec3(at.mul(2).sub(1).mul(vec2(1, -1)).mul(lens).mul(far), far.negate()) as Node<'vec3'>;
-      const look = (at: Node<'vec2'>): Node<'vec3'> => place(at, metres(depth.sample(at).r as Node<'float'>)).toConst() as Node<'vec3'>;
-      const p = place(here, z).toConst();
+      // The place of the texel that is really read: half a texel beside it, every slanted surface would shade itself.
+      const look = (wish: Node<'vec2'>): Node<'vec3'> => {
+        const at = wish.mul(size).floor().add(0.5).div(size).toConst() as Node<'vec2'>;
+        return place(at, metres(depth.sample(at).r as Node<'float'>)).toConst() as Node<'vec3'>;
+      };
+      const p = look(here).toConst(), z = p.z.negate().toConst();
       // Of the two neighbours along each axis the one on the same surface tells how it lies.
-      const texel = vec2(1.5).div(vec2(textureSize(depth as unknown as Node<'float'>, 0))).toConst();
+      const texel = vec2(2).div(size).toConst();
       const side = (offset: Node<'vec2'>): Node<'vec3'> => {
         const a = look(here.add(offset)).sub(p).toConst(), b = p.sub(look(here.sub(offset))).toConst();
         return abs(a.z).lessThan(abs(b.z)).select(a, b).toConst() as unknown as Node<'vec3'>;
@@ -44,7 +49,7 @@ export function contact(scenePass: PassNode, camera: PerspectiveCamera, strength
         const angle = start.add(i * TURN), r = noise.mul(0.7).add(i + 0.3).div(SAMPLES);
         const v = look(here.add(vec2(cos(angle), sin(angle)).mul(reach).mul(r.mul(sqrt(r))))).sub(p).toConst();
         const d2 = dot(v, v).add(1e-4).toConst();
-        sum.addAssign(dot(v, normal).mul(inverseSqrt(d2)).sub(0.14).max(0).mul(d2.mul(limit).add(1).max(0)));
+        sum.addAssign(dot(v, normal).mul(inverseSqrt(d2)).sub(0.1).max(0).mul(d2.mul(limit).add(1).max(0)));
       }
       const faded = smoothstep(FADE_START, FADE_END, z).oneMinus();
       return vec3(sum.mul(2.6 / SAMPLES).min(1).mul(faded)) as Node<'vec3'>;
