@@ -11,14 +11,14 @@ const smoothstep = (a: number, b: number, x: number): number => {
  * the air over the streets is full of it, at noon there is none.
  */
 export function dustOf(haze: number, mist: number, height: number): number {
-  return haze * 26 * (1 - smoothstep(0.22, 0.72, height)) + Math.min(mist, 2e-3) * 0.4;
+  return haze * 75 * (1 - smoothstep(0.22, 0.72, height)) + Math.min(mist, 2e-3);
 }
 
 /** The brightest a ray can get, compared to a white wall in the sun: below a hundredth nobody sees it and nothing is painted. */
 export function strengthOf(light: number, haze: number, mist: number, dust: number, height: number): number {
   // Nobody plays with the nose in the air: the view goes up to 30 degrees above the horizon.
   const cosine = Math.cos(Math.max(0, Math.asin(Math.min(1, height)) - 0.52));
-  return light * hazePhase(Math.min(0.97, cosine)) * (dust * 60 + 1 - Math.exp(-(haze + mist * 0.3) * 120));
+  return light * hazePhase(Math.min(0.97, cosine)) * (dust * 25 + 1 - Math.exp(-(haze + mist * 0.3) * 120));
 }
 
 /** The best `size` of what is offered, without a new object per picture. The last places fade, so a lamp that loses its place does not blink. */

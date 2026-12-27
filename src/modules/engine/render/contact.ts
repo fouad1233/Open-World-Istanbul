@@ -4,7 +4,7 @@ import { metresOf, SmallPicture } from './small-picture.ts';
 
 const SAMPLES = 7;
 /** Metres around a point that can take its light, near the camera and per metre of distance. */
-const RADIUS_NEAR = 1.1, RADIUS_PER_METRE = 0.03, RADIUS_MAX = 9;
+const RADIUS_NEAR = 1.4, RADIUS_PER_METRE = 0.045, RADIUS_MAX = 9;
 /** Beyond this the haze of the air owns the picture. */
 const FADE_START = 250, FADE_END = 700;
 /** Golden angle: any number of samples spreads evenly. */
@@ -52,7 +52,7 @@ export function contact(scenePass: PassNode, camera: PerspectiveCamera, strength
         sum.addAssign(dot(v, normal).mul(inverseSqrt(d2)).sub(0.1).max(0).mul(d2.mul(limit).add(1).max(0)));
       }
       const faded = smoothstep(FADE_START, FADE_END, z).oneMinus();
-      return vec3(sum.mul(2.6 / SAMPLES).min(1).mul(faded)) as Node<'vec3'>;
+      return vec3(sum.mul(6 / SAMPLES).min(1).mul(faded)) as Node<'vec3'>;
     },
   });
   return {

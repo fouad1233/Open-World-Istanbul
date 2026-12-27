@@ -17,6 +17,8 @@ const LAMP_LOOKS = 4;
 const LAMP_REACH = 140;
 /** Nearer than this to the lamp its halo (`lights/glow.ts`) shines, not the air. */
 const LAMP_CORE = 0.7;
+/** Metres in which the dust of the rays thins out: near rays stand clear, far ones do not add up to milk. */
+const DUST_REACH = 40;
 /** Mist throws less light forward than the sun gives it, as in `SkyLight.finish`. */
 const MIST_SHARE = 0.3;
 /** Below this share of white nothing is painted. */
@@ -138,7 +140,7 @@ export class LightShafts implements PostEffect {
   #sunlight(eye: Node<'vec3'>, direction: Node<'vec3'>, distance: Node<'float'>, noise: Node<'float'>): Node<'vec3'> {
     const { haze, mist, mistHeight } = this.#air, steps = STEPS[this.#level], shadow = this.#sun.shadow;
     const reach = distance.min(shadow?.reach ?? 1).toConst(), lit = shadow?.ray(direction) ?? ((): Node<'float'> => float(1));
-    const depth = float(0).toVar(), all = float(0).toVar(), bright = float(0).toVar(), open = float(0).toVar();
+    const depth = float(0).toVar(), all = float(0).toVar(), bright = float(0).toVar(), open = float(0).toVar(), dusty = float(0).toVar();
     Loop({ start: 0, end: steps, type: 'int' }, ({ i }: { i: Node<'int'> }) => {
       // Short steps near the eye, long ones far away.
       const x = float(i).add(noise).div(steps).toConst(), t = reach.mul(x).mul(x.mul(0.6).add(0.4)).toConst(), long = reach.mul(x.mul(1.2).add(0.4)).div(steps).toConst();
@@ -148,10 +150,11 @@ export class LightShafts implements PostEffect {
       all.addAssign(given);
       bright.addAssign(given.mul(sun));
       open.addAssign(long.mul(sun));
+      dusty.addAssign(long.mul(sun).mul(exp(t.div(-DUST_REACH))));
     });
     // Rays are seen beside shadows. A place that lies in the sun as a whole gets no veil.
     const between = open.div(reach.max(0.1)).oneMinus().mul(2.2).clamp(0, 1);
-    const extra = this.#dust.mul(open).mul(exp(depth.negate())).mul(between);
+    const extra = this.#dust.mul(dusty).mul(between);
     const phase = hazePhaseNode(dot(direction, this.#toSun).min(0.965));
     return this.#key.mul(phase).mul(bright.sub(all).add(extra)).mul(this.#clouds(eye.add(direction.mul(reach.mul(0.5))) as Node<'vec3'>)) as unknown as Node<'vec3'>;
   }
