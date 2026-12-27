@@ -112,7 +112,7 @@ export class Motion {
 
     const flat = Math.hypot(dx, dz);
     // Kerbs and joints in the road are taken by the springs, within half a metre at any speed.
-    const ease = far || this.#fresh ? Infinity : 9 + Math.abs(speed) * 2;
+    const ease = far || this.#fresh ? Infinity : 12 + Math.abs(speed) * 2.5;
     this.#lift = settleTo(this.#lift, bed ? bed.y - to[1] : 0, ease, dt);
     this.#camber = settleTo(this.#camber, bed ? bed.roll : 0, ease, dt);
     if (bed) this.#pitch = settleTo(this.#pitch, bed.pitch, ease, dt);
