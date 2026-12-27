@@ -4,7 +4,7 @@ import { gridNormals, paintTile } from '../paint.ts';
 
 export default defineJob<'terrain/tile'>(async (source) => {
   const tile = await openTile(source), { heights } = tile, ground = tile.ground.slice(), strips = slivers(tile);
-  for (const c of strips) ground[c] = groundIndex('island');
+  for (const c of strips) ground[c] = groundIndex('road');
   const normals = gridNormals(heights, HEIGHT_ROW, HEIGHT_ROW, 4, 1), tint = paintTile(ground);
   let low = Infinity, high = -Infinity;
   for (const y of heights) {

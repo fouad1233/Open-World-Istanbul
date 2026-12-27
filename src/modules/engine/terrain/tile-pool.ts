@@ -6,7 +6,7 @@ import { Slots } from './slots.ts';
 import { CLASSES, HEIGHTS, layerTexture, NORMALS, TINTS } from './textures.ts';
 
 /** What a strip between two carriageways looks like. */
-const ISLAND = groundIndex('island');
+const ASPHALT = groundIndex('road');
 const NORMAL_SIZE = HEIGHT_ROW - 2;
 
 export interface TilePicture {
@@ -106,7 +106,7 @@ export class TilePool {
     if (fresh) {
       fill(this.classes, slot, ground);
       const own = this.classes.image.data as unknown as Uint8Array;
-      for (const c of this.#slivers[this.#base.get(key)] ?? []) own[slot * ground.length + c] = ISLAND;
+      for (const c of this.#slivers[this.#base.get(key)] ?? []) own[slot * ground.length + c] = ASPHALT;
     }
     return slot >= 0;
   }
