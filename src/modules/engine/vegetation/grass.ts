@@ -69,8 +69,8 @@ export class Grass {
       // Quarter of the picture: lawn, clover, tall grass, flowers.
       const column = select(flower, 0.5, select(high, 0, select(r(8).lessThan(0.3), 0.5, 0))), row = select(flower.or(high), 0.5, 0);
       uv.assign(vec2(float(side).add(0.5).mul(0.496).add(0.002).add(column), float(up).mul(0.49).add(row).add(0.002)) as V2);
-      // Few tufts on a bare ground must not stand out from it.
-      const quiet = this.#density.mul(0.28).add(0.72);
+      // Blades look up into the sun and shine more than the soil: darker, and darker still where they stand alone.
+      const quiet = this.#density.mul(0.26).add(0.6);
       const base = colors.element(int(here.w)) as unknown as V3, own = r(10);
       const fresh = base.mul(mix(vec3(0.86, 0.84, 0.7), vec3(1.08, 0.98, 0.86), own)).mul(mix(vec3(0.9, 1.02, 0.86), vec3(1.26, 1.06, 0.84), dry.mul(dry)));
       // A tuft comes out of the ground in the colour of the ground and turns green on the way to the eye.
