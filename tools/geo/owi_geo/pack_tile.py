@@ -173,7 +173,7 @@ def pack_tile(world: World, tx: int, tz: int) -> Packed | None:
     surf = pickle.loads((CACHE / "surfaces" / f"{tx}_{tz}.pkl").read_bytes())
     path = CACHE / "buildings" / f"{tx}_{tz}.pkl"
     built = pickle.loads(path.read_bytes()) if path.exists() else {"buildings": [], "places": []}
-    buildings, places, cells = built["buildings"], built["places"], surf["ground"]
+    buildings, places, cells = built["buildings"], built["places"], surf.get("open", surf["ground"])
     for b in buildings:
         b["neighbourhood"] = int(world.hood_number[b["neighbourhood"]])
     decks, tracks = world.decks.get((tx, tz), []), world.tracks.get((tx, tz), [])

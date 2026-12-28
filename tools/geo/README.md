@@ -74,7 +74,7 @@ OWI_WORLD=istanbul $PY pack.py       # a new version of the first frame goes to 
 How the two meet: the frame of a part reaches two columns of tiles over the border. Inside the base every height of the ground, of roads and of rails is known and
 fixed, the new ones go on from there; a part takes over the shared height nodes of the border tiles bit by bit. Roads get a point exactly on the border, `join.py` ties
 the two ends of one OSM way together and prints what it found (166 roads, heights at most 4 cm apart before they are tied). Nodes, edges and boxes of the base keep their
-numbers. A part goes on with the lists of neighbourhoods and place types of the finished map, so join one part before you pack the next.
+numbers; the parts among themselves come in the order in which they were joined last. A part goes on with the lists of neighbourhoods and place types of the finished map, so join one part before you pack the next.
 
 ## Files between the steps (`.cache/istanbul/`)
 
@@ -88,7 +88,7 @@ The steps talk only through these files; rewriting one step changes no other. Po
 | `decks.pkl` | terrain | list of decks: `tile` (tx,tz), kind, osm, ground, thickness, positions (n,3), indices (m,3), parapets (k,2), piers (p,5: x,z,y,yaw,width). **Cut at the tile borders** |
 | `rail_profiles.pkl` | terrain | track way id → (n,3) x,y,z |
 | `water.pkl` | terrain | inland water: list of dicts, one per lake, pond or stretch of river, with its polygon and level |
-| `surfaces/<tx>_<tz>.pkl` | surfaces | `surfaces` [(ground index, polygon)], `marks` [(kind index, width, (n,2))], `ground` uint8 [512,512], `ponds` [polygon], `trees` [(x, z, kind, height)], `barriers` [(kind, height, (n,2))] |
+| `surfaces/<tx>_<tz>.pkl` | surfaces | `open` uint8 [512,512]: `ground` with rough land, only with `openLand` · `surfaces` [(ground index, polygon)], `marks` [(kind index, width, (n,2))], `ground` uint8 [512,512], `ponds` [polygon], `trees` [(x, z, kind, height)], `barriers` [(kind, height, (n,2))] |
 | `buildings/<tx>_<tz>.pkl` | buildings | building records sorted by OSM id: edge flags, estimated height, neighbourhood, colours, places moved onto the fronts |
 | `neighbourhoods.pkl` | buildings | list of `{municipality, name}`; entry 0 = open water |
 
@@ -105,6 +105,7 @@ Road class, lanes and widths always come from `owi_geo/roads.py`; the order of g
 | `owi_geo/pack_thin.py` | points of lines and kerbs that carry no shape, rounding noise of the heights |
 | `owi_geo/pack_boxes.py` `pack_far.py` | rectangles and coarse grids of the far city, also of two maps joined |
 | `owi_geo/farland.py` | ground classes of land without tiles |
+| `owi_geo/surf_open.py` | part of `surfaces.py`, for worlds with `openLand` in world.json: ground the map does not describe is paved only near houses (12-17 m, factory halls 25-34 m) and in the pockets between them, the rest is grass, scrub and bare earth. `except` = OSM areas that keep their ground (the campus of Gebze). Coast, trees and heights go by the raster from before, so nothing else moves |
 | `owi_geo/seam.py` `parts.py` | a part next to its base: known heights, border tiles, roads cut at the last tile and tied together |
 | `owi_geo/pack_roads.py` `pack_rails.py` | road graph; rail lines from OSM relations, cable car ropes, ferries |
 | `owi_geo/pack_check.py` `pack_view.py` | checks and top view for `validate.py` |

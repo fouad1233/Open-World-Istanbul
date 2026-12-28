@@ -7,5 +7,6 @@
   "tileSize": 512,
   "terrainCells": 128,
   "bounds": { "west": 29.33, "south": 40.75, "east": 29.4, "north": 40.775 },
+  "openLand": {},
   "spawn": { "at": [40.762, 29.385], "headingDeg": 180 }
 }

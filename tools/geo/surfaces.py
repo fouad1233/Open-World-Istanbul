@@ -21,6 +21,7 @@ import numpy as np
 from owi_geo.config import CACHE, TILE, owned, to_local
 from owi_geo.surf_ground import Ground
 from owi_geo.surf_land import POND
+from owi_geo.surf_open import OPEN_LAND, open_land
 from owi_geo.surf_raster import ground_cells
 from owi_geo.surf_scene import Scene
 
@@ -44,6 +45,8 @@ def tile(at: tuple[int, int]) -> None:
     cells = ground_cells(g, surfaces, TILE)
     marks, deck_marks = SCENE.paint.tile(g, surfaces)
     out = dict(surfaces=surfaces, marks=marks, deck_marks=deck_marks, ground=cells, ponds=list(g.mask.get(POND, [])), trees=SCENE.plants.tile_trees(g, surfaces, cells), barriers=SCENE.plants.tile_barriers(g))
+    if OPEN_LAND is not None:
+        out["open"] = open_land(g, cells, TILE)
     path = OUT / f"{at[0]}_{at[1]}.pkl"
     part = path.with_suffix(f".{os.getpid()}")
     with open(part, "wb") as f:

@@ -8,5 +8,6 @@
   "terrainCells": 128,
   "bounds": { "west": 29.182, "south": 41.002, "east": 29.4, "north": 41.13 },
   "outline": [],
+  "openLand": {},
   "spawn": { "at": [41.06, 29.3], "headingDeg": 0 }
 }
