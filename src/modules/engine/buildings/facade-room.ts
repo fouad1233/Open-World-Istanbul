@@ -2,7 +2,7 @@ import type { Node } from 'three/webgpu';
 import { cos, exp, float, floor, fract, max, min, mix, select, sin, smoothstep, step, vec2, vec3 } from 'three/tsl';
 import { globals } from '@kit/render/index.ts';
 import { hash2 } from '@kit/render/noise.ts';
-import { shelves } from './facade-shelves.ts';
+import { SHELF_TOP, shelves } from './facade-shelves.ts';
 import { facadeUniforms as live } from './facade-uniforms.ts';
 
 type F = Node<'float'>;
@@ -50,11 +50,12 @@ export function roomBehind({ at, ray, width, height, life, pane, seed, cell, awa
   const slot = floor(across.mul(1.15).add(pane.mul(40))), piece = hash2(vec2(slot, floor(pane.mul(977)))) as F;
   const things = step(hy, piece.mul(piece).mul(2.2).add(0.2)).mul(lying.oneMinus()) as F;
   const picture = step(0.72, piece).mul(step(1.35, hy)).mul(step(hy, 1.95)).mul(step(0.2, fract(across.mul(1.15).add(pane.mul(40)))).mul(lying.oneMinus())) as F;
-  // Shelves full of goods. Every shop has its own colour.
+  // Shelves full of goods in two of three shops. Every shop has its own colour.
+  const stocked = shop.mul(step(0.35, lot(37.3))).mul(lying.oneMinus()).mul(step(hy, SHELF_TOP)) as F;
   const hue = cos(vec3(0, 2.1, 4.2).add(lot(3.7).mul(6.28))).mul(0.32).add(0.42) as V3;
-  const shelf = shelves({ shop, across, hy, t, look: vec3(rx, ry, 1) as V3, away, blur, lot, seed, walls, hue });
+  const shelf = shelves({ stocked, across, hy, t, look: vec3(rx, ry, 1) as V3, away, blur, lot, seed, walls, hue });
   const dressed = mix(mix(walls, board, things), vec3(0.3, 0.33, 0.36), picture) as V3;
-  const room = mix(mix(dressed, shelf, shop.mul(step(0.35, lot(37.3))).mul(lying.oneMinus()).mul(step(hy, 2.3))), select(ry.greaterThan(0), vec3(0.75), board), lying) as V3;
+  const room = mix(mix(dressed, shelf, stocked), select(ry.greaterThan(0), vec3(0.75), board), lying) as V3;
 
   // Curtains hang a hand behind the glass.
   const c = at.add(ray.mul(CURTAIN)) as V2, soft = blur.mul(16).clamp(0, 1) as F;
