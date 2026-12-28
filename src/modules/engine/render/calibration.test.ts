@@ -40,6 +40,12 @@ describe('Calibration', () => {
     expect(settle('medium', 'medium', { low: 1, medium: 2, high: 4, ultra: 8 }).level).toBe('medium');
   });
 
+  it('does not take the even pace of a 90 Hz screen for a slow machine', () => {
+    const c = new Calibration('medium', 'medium');
+    for (let i = 0; i < 100; i++) c.frame(22.2, 0, 1000 / 45);
+    expect(c).toMatchObject({ level: 'medium', done: true });
+  });
+
   it('ignores a tab that was hidden', () => {
     const c = new Calibration('high', 'ultra');
     for (let i = 0; i < 100; i++) c.frame(5000, 0);
