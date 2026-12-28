@@ -4,6 +4,8 @@
 flowchart LR
   D["downloads: <freesound id>.mp3"] --> C[cut.py] -->|loops.py| L[follow the pitch, iron it flat,<br/>find the seam] --> P[public/sounds/*.mp3] & T[audio/samples/takes.ts]
   RC[recipes] --> PK[pack.mjs] --> P
+  RE[recordings/<br/>steps, city, animals, weapons ...] -->|--real| PK
+  RE --> CR[credits.mjs<br/>who made them]
   P & T --> G[the audio module] --> S[scene.ts in a browser<br/>drive.mjs] --> W[WAV] --> M[meter.py<br/>LUFS, spectrum, crest, swing]
   M -->|levels| G
 ```
@@ -14,6 +16,8 @@ flowchart LR
 | `loops.py` | pitch tracking, straightening, search for the best seam |
 | `scene.ts`, `drive.mjs <folder> '<json>'` | render the real mixing desk and vehicle voices offline: a whole drive or one held state |
 | `pack.mjs [--real <folder>] [--dry]` | draws all computed sounds of the game into `public/sounds/pack-*.mp3` and writes both `pack.ts`; run it after every change of a recipe. `--real`: see below |
+| [`recordings`](recordings/README.md) | where the recordings of the city come from and how they are cut |
+| `credits.mjs <folder>` | writes the names of their authors into `docs/LICENSES.md` and `public/sounds/README.md` |
 | `stand.mjs <folder> <name> ['block=1&backlog=300&only=drive']`, `stand.ts`, `stand-line.mjs`, `stand.html`, `stand-probe.ts`, `stand-tap.js` | three minutes of game in real time without a picture: real modules, pretended city; records the loudspeaker and counts. All switches are listed at the top of `stand.ts`: a hanging game, a slow line, a phone, a meter on every bus |
 | `stand.py <folder> <name> ... [--picture out.png]` | what the stand recorded, scene by scene: gaps, clicks, loudness, voices, late and lost sounds, time of the audio threads |
 | `meter.py <files> [--from s --to s] [--picture out.png]` | integrated loudness (BS.1770), crest, highest peak between 2 and 5 kHz over the smooth spectrum, slow swing, spectrograms |
@@ -28,7 +32,8 @@ python tools/sounds/meter.py /tmp/x/*.wav --picture /tmp/x/all.png
 ## A recording instead of a computed sound
 
 `node tools/sounds/pack.mjs --real <folder>`: every file `<id>-<n>.wav` in the folder becomes take `n` of the sound `<id>` and the computed sound of that id is left out. The game needs no other change: number and length of the takes are read from `pack.ts`.
-Whether it is a loop and how loud it is still comes from the recipe of that id, so a new id needs a recipe (without `draw`) and an entry in the contract first. The folder must hold all recordings at once; without `--real` those of the last time stay.
+Whether it is a loop and how loud it is still comes from the recipe of that id, so a new id needs a recipe (without `draw`) and an entry in the contract first.
+`sources.json` in the folder may say more per file: `level` (a take stays as much louder or softer than its family) and `encode` (`{ rate, kbps }`; another quality than usual gives a file of its own, such as `real-wide-32k56.mp3`). The folder must hold all recordings at once; without `--real` those of the last time stay.
 
 ## Reading the stand
 

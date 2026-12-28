@@ -3,7 +3,7 @@
  * time. `stand.mjs` opens this page, plays the three minutes of `SCENES` and stores what leaves the loudspeaker and how it came about.
  *   ?block=1   the main thread is busy for 60 of every 100 ms and now and then for 400 ms, as in a game
  *   ?backlog=n so many jobs of the map wait in the workers when the game starts
- *   ?only=name plays one scene
+ *   ?only=name plays one scene or several (`taksim,pier`); `market`, a market street on foot, is only played when it is named here
  *   ?stall=ms  the game hangs twice for so long during the drive; ?radio=0 leaves the radio off, ?record=60 = a recorded song is on the air 60 s after the start
  *   ?line=n    all files come over one line of n Mbit/s while 22 MB of map load (see `stand-line.mjs`)
  *   ?buses=1   a meter on every bus; ?bare=1 no recorder and no meters at all, only what the browser counts
@@ -40,6 +40,7 @@ const TOWNS: Record<string, Town> = {
   istiklal: { people: 1, traffic: 0.3, shops: 16, cafes: 6, market: false, street: 'living', walls: true, sea: false, cars: 0, tram: 15 },
   pier: { people: 0.9, traffic: 0.8, shops: 3, cafes: 3, market: true, street: 'primary', walls: false, sea: true, cars: 5, tram: Infinity },
   road: { people: 0.4, traffic: 1, shops: 3, cafes: 0, market: false, street: 'primary', walls: true, sea: false, cars: 12, tram: Infinity },
+  market: { people: 1, traffic: 0.2, shops: 14, cafes: 2, market: true, street: 'living', walls: true, sea: false, cars: 0, tram: Infinity },
   quiet: { people: 0.3, traffic: 0.3, shops: 0, cafes: 0, market: false, street: 'residential', walls: true, sea: false, cars: 1, tram: Infinity },
 };
 let town = TOWNS.taksim!;
@@ -125,11 +126,11 @@ function streetCars(n: number, engines = ['i4', 'i3', 'diesel', 'bus', 'electric
   }
 }
 let steps = 0, driven = 0;
-function walk(dt: number, speed = 1.5): void {
+function walk(dt: number, speed = 1.5, surface = 'concrete'): void {
   me.position.z -= speed * dt;
   if ((steps += dt * speed) > 0.75) {
     steps = 0;
-    events.emit('player:footstep', { surface: 'concrete', position: [me.position.x, 0, me.position.z], running: speed > 3 } as never);
+    events.emit('player:footstep', { surface, position: [me.position.x, 0, me.position.z], running: speed > 3 } as never);
   }
 }
 /** Accelerates the own car towards `target` m/s through its gears. */
@@ -265,6 +266,7 @@ const DIAL: Scene = { name: 'dial', seconds: 80, begin: () => {
   every(Number(q.get('dial')), () => services.get('radio' as never as 'radio').next(1));
 } };
 if (q.has('dial')) SCENES.push(DIAL);
+if (q.get('only')?.split(',').includes('market')) SCENES.push({ name: 'market', seconds: 14, begin: () => { alight(); place('market', 8000, -2000); env.timeOfDay = 12; streetCars(0); }, step: (dt) => walk(dt, 1.4, 'cobble') });
 
 /* ------------------------------------------------------------------ the frames */
 const modules = [jobs!, audioModule!, ambience!, radio!], seconds: Array<Second & { scene: string; /** Longest time between two frames, ms. */ wait: number; state: string; wall: number }> = [], cost: number[] = [];

@@ -1,12 +1,14 @@
 # audio — all sound of the game
 
-Engines, horn, skid, doors, gear lever, starter and handbrake are recordings (CC0, [`public/sounds`](../../../../public/sounds/README.md)); everything else is computed once by [`tools/sounds/pack.mjs`](../../../../tools/sounds/README.md) and read from small files: no device draws sounds while the city loads.
+Almost everything is a recording ([who made them](../../../../public/sounds/README.md)): engines, steps, streets, sea, animals, weather, crashes, weapons, homes. Computed are the interface, sirens, tram bell, under water, some gears and air horns.
+Everything that is not steered while it plays lies ready in small files written by [`tools/sounds/pack.mjs`](../../../../tools/sounds/README.md): no device draws sounds while the city loads.
 The ids that other modules may play are typed in [`src/contracts/ext/audio.ts`](../../../contracts/ext/audio.ts).
 
 ```mermaid
 flowchart LR
   subgraph makes[How a sound is made]
-    R[recipes + dsp<br/>150 ms - 14 s] -->|tools/sounds/pack.mjs, once| P[public/sounds/pack-*.mp3] --> C[clips.ts<br/>pieces of AudioBuffers]
+    REC[recordings] -->|tools/sounds/recordings| P
+    R[recipes + dsp<br/>150 ms - 14 s] -->|tools/sounds/pack.mjs, once| P[public/sounds/real-*.mp3, pack-*.mp3] --> C[clips.ts<br/>pieces of AudioBuffers]
     R -.->|file missing: in a worker| C
     F[samples<br/>recordings, cut into loops] --> L
     L[live<br/>engines, wheels, wind, horns<br/>native nodes that follow rpm, load, speed]
@@ -24,7 +26,7 @@ flowchart LR
 | --- | --- |
 | `index.ts` | starts at the first gesture, moves the ears every frame, connects settings and pause |
 | `catalogue.ts` | bus, range, importance and echo of every sound |
-| [`recipes`](recipes/README.md) | sounds that are drawn once: steps, animals, crashes, weapons, weather, kitchen, interface |
+| [`recipes`](recipes/README.md) | loudness, length and loop of every stored sound, and how it is drawn where there is no recording |
 | [`live`](live/README.md) | sounds with parameters: 22 drive units, tyres, skid, wind, horns, scrape |
 | [`samples`](samples/README.md) | recordings of vehicles: files, takes, loading |
 | [`dsp`](dsp/README.md) | filters, noise, strings, throats, loudness, the store of drawn sounds |
@@ -40,7 +42,7 @@ flowchart LR
 4. **The radio**; the city steps back a little.
 5. **The city**: one calm bed. In a closed car it is dull and far away.
 
-A one-shot that cannot start within 0.3 s is dropped, the same noise never sounds twice within 80 ms, of ten equal engines three sound ([`mix/manners.ts`](mix/manners.ts), [`mix/hearing.ts`](mix/hearing.ts)).
+A one-shot that cannot start within 0.3 s is dropped, every id has a shortest pause between two starts (`gap` in `catalogue.ts`, 50 ms for shots, 1.5 s for thunder), never the same take twice in a row, of ten equal engines three sound ([`mix/manners.ts`](mix/manners.ts), [`mix/hearing.ts`](mix/hearing.ts)).
 
 While somebody speaks, radio and city go down by 8 dB and the player's own things by 4, within 0.1 to 0.2 s, and come back in about 0.6 s. An explosion nearby pushes everything else down for a second. The pause menu silences the world.
 
@@ -88,6 +90,7 @@ audio?.register('fun.kazoo', (ac, out) => { /* build nodes into out */ return { 
 - A registered factory is a loop unless `play` gets `loop: false`.
 - A loop that nobody can hear has no nodes; its handle stays valid and the sound comes back when the player does.
 - Before the first gesture loops wait, one-shots are dropped. In the pause menu only the `ui` bus sounds.
+- Steps: `step.<ground>`, for a run `step.<ground>.run` where there are such takes. In a room the floor of the room decides (`interiors.underfoot`): wood, tiles, carpet.
 - Radio stations register a factory and play it on the `music` bus: that bus never loses its voice.
 
 ## Debugging

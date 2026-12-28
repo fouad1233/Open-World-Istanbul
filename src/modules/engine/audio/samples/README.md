@@ -3,7 +3,7 @@
 ```mermaid
 flowchart LR
   T[takes.ts<br/>written by tools/sounds/cut.py] --> L[library.ts<br/>fetch once, decode off the main thread]
-  F[public/sounds/*.mp3] --> L
+  F[public/sounds/*.mp3<br/>real-*, pack-*, engines] --> L
   L -->|loops| E[live/engine.ts, horns.ts, road.ts]
   PK[pack.ts<br/>written by tools/sounds/pack.mjs] --> C[dsp/clips.ts]
   L -->|one-shots and beds| C

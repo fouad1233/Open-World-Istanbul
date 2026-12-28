@@ -29,7 +29,7 @@ export const nature: RecipeBook = {
     s.bed({ filters: [['band', 1700, 2.2]], gain: 0.06, mod: (t) => gust(t + 0.4) ** 4 * 1.6 });
   } },
   // Bosphorus against stone: a wave slaps, runs up, gurgles back out of the joints.
-  'water.quay': { seconds: 12, level: -28, loop: true, stereo: true, rate: 32000, draw(s) {
+  'water.quay': { seconds: 12, level: -29, loop: true, stereo: true, rate: 32000, draw(s) {
     s.bed({ colour: 'pink', filters: [['band', 420, 0.5]], gain: 0.14, mod: (t) => 0.7 + 0.3 * Math.sin((TAU * 3 * t) / 12) });
     s.bed({ filters: [['band', 3000, 0.5]], gain: 0.02 });
     for (let i = 0; i < 5; i++) {
