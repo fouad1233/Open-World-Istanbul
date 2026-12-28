@@ -8,6 +8,7 @@ flowchart TD
   player --> body[body/<br/>Walker, Climb, Swimmer, Glider]
   body --> physics[(physics)]
   player --> rider[Rider<br/>which car, which door] --> boarding[Boarding<br/>walk, steal, get in] --> vehicles[(vehicles)]
+  rider --> crossing[Crossing<br/>through the door of a tram, train, ferry] --> transit[(transit.passage)]
   rider --> driving[Driving<br/>axes → controls]
   player --> vitals[Vitals<br/>health, armour, breath, stamina, hunger]
   vitals -- 0 --> hospital[nearestHospital] --> world[(world.prepare)]
@@ -20,7 +21,7 @@ flowchart TD
 | File | Job |
 | --- | --- |
 | `player.ts` | The service: modes, jumping, water, parachute, harm, death, teleport, activities |
-| `rider.ts` | From the pavement to the seat and back; `boarding.ts` the way to the door, `driving.ts` the controls |
+| `rider.ts` | From the pavement to the seat and back; `boarding.ts` the way to the door, `driving.ts` the controls; `crossing.ts` on and off what runs by a timetable |
 | `intent.ts` | What the player wants: direction, sprint, crouch (tap = switch, long press = hold), remembered jump |
 | `vitals.ts` | All numbers of the body; no engine |
 | `gait.ts` | Which clip at which rate, length of a step |

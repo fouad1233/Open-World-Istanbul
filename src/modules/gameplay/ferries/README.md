@@ -15,7 +15,8 @@ flowchart LR
 - **Clock.** Every ship is a few numbers (`Voyage`) that move in the whole city; within 2.6 km it becomes a kinematic vehicle, big ships within 4.2 km.
 - **Rules of the road.** `sea/traffic.ts`: everybody looks 105 s ahead along the known courses; the lower rank goes to starboard or takes off way. The player's boat outranks all.
 - **At the pier.** Gangway and ropes are built when a ship has landed: outwards from the gate until there is ground. Horn 9 s before departure.
-- **The wheel.** `F` on deck: the ship becomes dynamic and `boats` moves it. The line gets a new ship when the thief is 1.5 km away or after ten minutes.
+- **On and off.** `F` at the gangway, on the quay as on deck: `vessel/gangway.ts` gives the player the way, and the ship waits for whoever is on it. Without a gangway `F` only says where the ship calls next.
+- **The wheel.** `Hold E` in the wheelhouse: the ship becomes dynamic and `boats` moves it. The line gets a new ship when the thief is 1.5 km away or after ten minutes.
 - Ships without a vehicle pack (car ferry, sea bus, tanker, container ship) are drawn from `@kit/boat` by the job `ferries/ship`: one can walk on them but not steer. When a pack `car-ferry` or `sea-bus` appears it is used by itself (`FLEET` in `vessel/vessel.ts`).
 
-**Debugging:** F3 → *Ferries*. `npx vitest run src/modules/gameplay/ferries`: six hours at sea with all ships, and a crossing with the real player. In a whole simulated day the boxes round two hulls overlap for 185 ship seconds, nearly all beside moored ships at Eminönü, Üsküdar and Beşiktaş.
+**Debugging:** F3 → *Ferries*. `npx vitest run src/modules/gameplay/ferries`: six hours at sea with all ships, `F` at every berth of every line (`boarding.test.ts`), and a crossing with the real player. In a whole simulated day the boxes round two hulls overlap for 185 ship seconds, nearly all beside moored ships at Eminönü, Üsküdar and Beşiktaş.

@@ -128,7 +128,8 @@ export class Fleet implements TransitProvider {
   }
 
   destination(t: Train): LocalText {
-    const to = t.line.destination(t.run.leg);
+    // Standing at the end of the line it already belongs to the way back.
+    const { stops, legs } = t.line.circuit, to = t.line.destination(stops[t.run.stop]?.terminal ? (t.run.leg + 1) % legs.length : t.run.leg);
     return { tr: to, en: to };
   }
 

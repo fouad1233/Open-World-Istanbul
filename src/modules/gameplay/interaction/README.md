@@ -29,6 +29,7 @@ const off = interaction.add({ id: 'simit-cart', position, radius: 1.6, facing: t
 ```
 
 - Reach is horizontal; the thing may lie from 1.5 m below to 2.5 m above the feet. `position` may be a live object that moves.
+- `key: 'enter-exit'`: the prompt shows (and on a touch screen presses) another key, which the owner of the thing handles by itself.
 - Seated or driving players get no offers unless the item lists the mode: `modes: ['activity']`, `['vehicle']`.
 - While the promise of `use` is open the thing is not offered again. `hold: 0.8` asks for a held key.
 - `spots.place(spot, out)` gives the position in the world now, also on a moving deck. Claims of the dead and the despawned end by themselves.
