@@ -2,10 +2,11 @@
 import type { GameContext, LandmarkSite, ModelBuilderApi, Unsubscribe } from '@contracts';
 import { buildModel } from '@kit/model/index.ts';
 
-export interface NearSpot { kind: string; x: number; y: number; z: number; ry: number }
+/** `up`: unit vector out of a floor that climbs; straight up when absent. */
+export interface NearSpot { kind: string; x: number; y: number; z: number; ry: number; up?: readonly [number, number, number] }
 
 /** A piece of street in the frame of the landmark; `spots` is asked once, when somebody comes near. */
-export interface NearPiece { x0: number; z0: number; x1: number; z1: number; y: number; spots(): readonly NearSpot[] }
+export interface NearPiece { x0: number; z0: number; x1: number; z1: number; y: number; spots(): readonly NearSpot[]; /** False where a wall hides the goods from a camera at (x, z). */ seen?(x: number, z: number): boolean }
 
 /** Metres from the piece at which its goods appear and go, and at which the kinds are built one by one in advance. */
 const SHOW = 17, HIDE = 21, READY = 60;
@@ -17,12 +18,14 @@ export function distanceTo(p: NearPiece, x: number, y: number, z: number): numbe
   return Math.hypot(x - p.x0 - dx * t, z - p.z0 - dz * t, Math.max(0, Math.abs(y - p.y) - 4));
 }
 
-/** Column-major matrices: moved to each spot and turned about y. */
+/** Column-major matrices: turned about y, leaned with the floor, moved to the spot. */
 export function placements(spots: readonly NearSpot[]): Float32Array {
   const m = new Float32Array(spots.length * 16);
-  spots.forEach(({ x, y, z, ry }, i) => {
-    const c = Math.cos(ry), s = Math.sin(ry);
-    m.set([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, x, y, z, 1], i * 16);
+  spots.forEach(({ x, y, z, ry, up: [a, b, c] = [0, 1, 0] }, i) => {
+    const cos = Math.cos(ry), sin = Math.sin(ry), k = 1 / (1 + b);
+    // The shortest turn from (0, 1, 0) to `up`, applied to a level axis (p, 0, q).
+    const lean = (p: number, q: number): [number, number, number] => [p - a * k * (a * p + c * q), -(a * p + c * q), q - c * k * (a * p + c * q)];
+    m.set([...lean(cos, -sin), 0, a, b, c, 0, ...lean(sin, cos), 0, x, y, z, 1], i * 16);
   });
   return m;
 }
@@ -73,7 +76,7 @@ export function nearGoods(ctx: GameContext, site: LandmarkSite, name: string, dr
       const { x, y, z } = render.camera.position, dx = x - px, dz = z - pz, lx = dx * cos - dz * sin, lz = dx * sin + dz * cos;
       let nearest = Infinity;
       for (let i = 0; i < pieces.length; i++) {
-        const d = distanceTo(pieces[i]!, lx, y - py, lz);
+        const p = pieces[i]!, d = p.seen?.(lx, lz) === false ? Infinity : distanceTo(p, lx, y - py, lz);
         nearest = Math.min(nearest, d);
         if (d < SHOW && !wanted.has(i)) {
           wanted.add(i);

@@ -56,6 +56,11 @@ export default {
     ];
   },
 
+  start() {
+    // A station waits 2.5 s for its recorded notes and plays computed ones instead, which sound worse: they should lie in the cache by then.
+    fetch(new URL(`${import.meta.env.BASE_URL}music/bank.bin`, document.baseURI), { priority: 'low' }).then((a) => a.arrayBuffer()).catch(() => {});
+  },
+
   update(dt) {
     const input = game.services.tryGet('input');
     const vehicle = game.services.tryGet('player')?.vehicle;

@@ -29,6 +29,28 @@ export function drawnHeights(heights: Float32Array, edge: ShoreEdge | null): Flo
   return out;
 }
 
+/** Cells of the sea beside a wall that look like stone, not like sand: in a few tight corners the ground still leans against the wall there. */
+export function stoneCells(ground: Uint8Array, edge: ShoreEdge, sea: number): Set<number> {
+  const out = new Set<number>(), size = (NODES - 1) * CELL;
+  edge.node.forEach((n, k) => {
+    if (edge.y[k]! < 0) return;
+    const x = ((n % HEIGHT_ROW) - 1) * CELL, z = (Math.floor(n / HEIGHT_ROW) - 1) * CELL;
+    for (let j = Math.max(0, z - 6); j < Math.min(size, z + 6); j++) for (let i = Math.max(0, x - 6); i < Math.min(size, x + 6); i++) if (ground[j * size + i] === sea) out.add(j * size + i);
+  });
+  return out;
+}
+
+/** The step from the level of the quay down to the sea bed is a wall, not a slope: the bed in front of it is lit like level ground. Pairs of half floats, 0 = upright. */
+export function calmBed(normals: Uint16Array, heights: Float32Array, edge: ShoreEdge): void {
+  edge.node.forEach((n, k) => {
+    if (edge.y[k]! >= 0) return;
+    const i = (n % HEIGHT_ROW) - 1, j = Math.floor(n / HEIGHT_ROW) - 1;
+    for (let b = Math.max(0, j - 1); b <= Math.min(NODES - 1, j + 1); b++) for (let a = Math.max(0, i - 1); a <= Math.min(NODES - 1, i + 1); a++) {
+      if ((a === i && b === j) || heights[(b + 1) * HEIGHT_ROW + a + 1]! < 0) normals.fill(0, (b * NODES + a) * 2, (b * NODES + a) * 2 + 2);
+    }
+  });
+}
+
 export interface ShoreBody { heights: Float32Array; positions: Float32Array; indices: Uint32Array }
 
 /** What bodies stand on at a quay: a height field that dives away before the wall, and the cells of the wall as triangles. */

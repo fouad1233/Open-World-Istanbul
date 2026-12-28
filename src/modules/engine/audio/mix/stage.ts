@@ -5,14 +5,15 @@ import { Clips } from '../dsp/clips.ts';
 import { clipVoice } from '../live/clip-voice.ts';
 import { live } from '../live/index.ts';
 import { recipes } from '../recipes/index.ts';
-import { Desk } from './desk.ts';
-import { COMPUTER, electVoices, INAUDIBLE, PHONE, SPEED_OF_SOUND, type Ear, type Limits } from './hearing.ts';
+import { Desk, LOUD } from './desk.ts';
+import { COMPUTER, electVoices, INAUDIBLE, PHONE, SPEED_OF_SOUND, type Ear } from './hearing.ts';
 import { prepare } from '../live/index.ts';
 import { noiseBuffer, pace } from '../live/rig.ts';
 import { ENGINE_TAKES } from '../samples/takes.ts';
 import { recording } from '../samples/library.ts';
 import { impulseResponse, SPACES, type Space } from './impulse.ts';
 import { Doubles, Manners, tooLate } from './manners.ts';
+import { Relief } from './relief.ts';
 import type { DrawEcho } from './reverb.ts';
 import { free, Sound, type Chain, type Muffle, type PlayOptions } from './sound.ts';
 
@@ -23,8 +24,8 @@ const FAR = 120;
 const FLOCK = 4;
 /** From this volume at the ear on, a horn, siren or shot makes the city and the radio step back. */
 const ALARMING = 0.25;
-/** Seconds of buffer: a phone gives the audio thread its turn late when it is hot. */
-const LATENCY = { computer: 0.04, phone: 0.08 };
+/** From this volume at the ear on an explosion takes the breath away. */
+const BLAST = 0.5;
 /** Milliseconds: how often a stopped loudspeaker is woken, how long its clock may stand while pictures go on. */
 const WAKE = 1000, STUCK = 2500;
 
@@ -41,7 +42,7 @@ export class Stage implements AudioService {
   readonly #doubles = new Doubles();
   readonly #manners = new Manners();
   readonly #phone: boolean;
-  readonly #limits: Limits;
+  readonly #relief: Relief;
   readonly #early: Array<(d: Desk) => void> = [];
   readonly ear: Ear = { x: 0, y: 0, z: 0, rightX: 1, rightZ: 0, vx: 0, vy: 0, vz: 0 };
   muffle: Muffle | null = null;
@@ -51,12 +52,15 @@ export class Stage implements AudioService {
   #paused = false;
   #pausedAt = 0;
   #election = 0;
+  /** Seconds until the breaks are counted again. */
+  #count = 1;
   /** Seconds of the game, for speeds. */
   #clock = 0;
   #step = 1 / 30;
   /** The player has touched the page. */
   #unlocked = false;
   #speaking = false;
+  #blast = false;
   #hidden = false;
   #woken = 0;
   #seen = { clock: -1, wall: 0 };
@@ -64,7 +68,7 @@ export class Stage implements AudioService {
   /** `phone`: half the voices, no echo, a longer buffer. */
   constructor(log: Logger, jobs?: JobService, phone = false) {
     this.#phone = phone;
-    this.#limits = phone ? PHONE : COMPUTER;
+    this.#relief = new Relief(phone ? PHONE : COMPUTER);
     this.#log = log;
     this.#jobs = jobs;
   }
@@ -72,17 +76,22 @@ export class Stage implements AudioService {
   get context(): AudioContext | null {
     return this.#ctx;
   }
-  get stats(): { voices: number; sounds: number; megabytes: number; space: Space } {
+  get stats(): { voices: number; /** So many may sound at the moment. */ most: number; sounds: number; megabytes: number; space: Space; /** What the browser itself counts: how often and how long the loudspeaker had nothing to play. */ breaks: string } {
     let voices = 0;
     for (const s of this.#sounds) if (s.sounding) voices++;
-    return { voices, sounds: this.#sounds.size, megabytes: this.#clips?.megabytes ?? 0, space: this.#desk?.reverb.space ?? 'open' };
+    const played = this.#played;
+    return { voices, most: this.#relief.limits.voices, sounds: this.#sounds.size, megabytes: this.#clips?.megabytes ?? 0, space: this.#desk?.reverb.space ?? 'open', breaks: played ? `${played.underrunEvents}, ${played.underrunDuration.toFixed(2)} s` : 'unknown' };
+  }
+  /** Id and volume at the ear of what is heard most. */
+  loudest(n: number): string {
+    return [...this.#sounds].filter((s) => s.sounding).sort((a, b) => b.gain - a.gain).slice(0, n).map((s) => `${s.id} ${s.gain.toFixed(2)}`).join(', ');
   }
 
   /** Everything that takes time and makes no sound yet: behind the loading screen, so that the first click finds all sounds ready. */
   prepare(): void {
     if (this.#ctx) return;
-    this.#ctx = new AudioContext({ latencyHint: this.#phone ? LATENCY.phone : LATENCY.computer });
-    this.#desk = new Desk(this.#ctx, this.#phone ? null : this.#echo);
+    this.#ctx = new AudioContext({ latencyHint: 'balanced' });
+    this.#desk = new Desk(this.#ctx, this.#phone ? null : this.#echo, this.#phone ? LOUD.phone : LOUD.computer);
     this.#clips = new Clips(this.#ctx, this.#jobs);
     for (const f of this.#early.splice(0)) f(this.#desk);
     noiseBuffer(this.#ctx, 'white');
@@ -183,6 +192,10 @@ export class Stage implements AudioService {
     const ctx = this.#ctx;
     if (!ctx || dt <= 0 || !this.#awake(ctx)) return;
     this.#clock += dt;
+    if ((this.#count -= dt) <= 0) {
+      this.#count = 1;
+      if (this.#played) this.#relief.step(this.#played.underrunDuration);
+    }
     // Between two late pictures a short glide would arrive and wait: that is heard as steps.
     this.#step += (dt - this.#step) * 0.2;
     pace.tau = Math.min(0.12, Math.max(0.035, 1.2 * this.#step));
@@ -214,7 +227,9 @@ export class Stage implements AudioService {
       this.#elect(ctx);
       this.#desk!.reverb.sweep();
     }
-    this.#desk!.focus(this.#manners.update(now, { speech: this.#speech(), alarm, radio }));
+    this.#desk!.focus(this.#manners.update(now, { speech: this.#speech(), alarm, blast: this.#blast, radio }));
+    this.#blast = false;
+    this.#desk!.steered();
   }
 
   dispose(): void {
@@ -226,6 +241,11 @@ export class Stage implements AudioService {
   }
 
   readonly #echo: DrawEcho = async (space, rate) => this.#jobs?.run('audio/echo', { space, rate }, { priority: 2 }) ?? impulseResponse(SPACES[space], rate, space);
+
+  /** Chrome counts what the loudspeaker missed. */
+  get #played(): { underrunEvents: number; underrunDuration: number } | undefined {
+    return (this.#ctx as { playbackStats?: { underrunEvents: number; underrunDuration: number } } | null)?.playbackStats;
+  }
 
   get #wet(): number {
     return !this.#desk || this.#desk.reverb.space === 'open' ? 0 : 1;
@@ -262,7 +282,7 @@ export class Stage implements AudioService {
       if (other.id === s.id) same++;
       if (!weakest || other.score < weakest.score) weakest = other;
     }
-    const full = voices >= this.#limits.voices;
+    const full = voices >= this.#relief.limits.voices;
     if (s.score < INAUDIBLE || same >= FLOCK || (full && weakest!.score >= s.score)) return this.#stop(s);
     if (full) this.#silence(weakest!, ctx.currentTime);
     this.#start(s, ctx);
@@ -292,6 +312,7 @@ export class Stage implements AudioService {
       s.begin(ctx, this.#desk!, (out) => clipVoice(ctx, out, cut, s.loop, s.startRate));
     }
     s.mix(this.ear, this.muffle, this.#wet, ctx.currentTime);
+    if (s.id === 'weapon.explosion' && s.gain > BLAST) this.#blast = true;
   }
 
   #elect(ctx: AudioContext): void {
@@ -301,7 +322,7 @@ export class Stage implements AudioService {
       if (now > this.#pausedAt + 0.25) for (const s of this.#sounds) if (s.world && s.sounding) this.#silence(s, now);
       return;
     }
-    const best = electVoices(this.#sounds, this.#best, this.#limits);
+    const best = electVoices(this.#sounds, this.#best, this.#relief.limits);
     for (const s of this.#sounds) if (s.sounding && s.loop && !best.includes(s)) this.#silence(s, now);
     for (const s of best) if (s.state === 'waiting' && s.loop) this.#start(s, ctx);
   }

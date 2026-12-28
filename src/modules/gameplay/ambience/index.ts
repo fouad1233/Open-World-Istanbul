@@ -17,6 +17,8 @@ let since = Infinity;
 let hour = -1;
 let praying = 0;
 let cost = 0;
+/** Gain of all beds and calls: a busy square comes to -26 LUFS with it, see the README of the `audio` module. */
+const LEVEL = 1.6;
 /** Voices that keep their direction while the listener walks. */
 const placed = new Set<Placed>();
 
@@ -44,10 +46,10 @@ export default {
         if (!audio.has(id)) return null;
         const offset = sense.where(source, random), ears = sense.ears;
         const world = offset && { x: ears.x + offset.x, y: ears.y + offset.y, z: ears.z + offset.z };
-        const handle = audio.play(id, { bus: 'ambience', volume, loop, position: world, refDistance: offset ? Math.max(10, Math.hypot(offset.x, offset.z)) : undefined, rate: loop ? 1 : 0.94 + random() * 0.12 });
+        const handle = audio.play(id, { bus: 'ambience', volume: volume * LEVEL, loop, position: world, refDistance: offset ? Math.max(10, Math.hypot(offset.x, offset.z)) : undefined, rate: loop ? 1 : 0.94 + random() * 0.12 });
         const entry = offset && world && loop ? { handle, offset, world } : null;
         if (entry) placed.add(entry);
-        return { setVolume: (v) => handle.setVolume(v), stop: (fade) => { if (entry) placed.delete(entry); handle.stop(fade); } };
+        return { setVolume: (v) => handle.setVolume(v * LEVEL), stop: (fade) => { if (entry) placed.delete(entry); handle.stop(fade); } };
       },
     }, random);
     mixer = desk;

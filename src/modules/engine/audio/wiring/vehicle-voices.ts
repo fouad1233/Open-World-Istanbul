@@ -13,6 +13,8 @@ const HEAVY = new Set(['bus', 'truck', 'minibus', 'van', 'service', 'emergency']
 /** Metro cars are trains with their own voice. */
 const METRO = new Set(['metro', 'funicular']);
 const WATER = SURFACE_SOUND_ORDER.indexOf('water');
+/** The own engine is held back because it runs for hours; a car that drives past somebody on foot must be heard as a car. */
+const PASSING = 1.6, ROLLS = new Set(['engine', 'tyres']);
 const turn: Drive = { rpm: 0, load: 0 };
 /** What the gearbox does to the engine in this frame; shared, filled anew for every vehicle. */
 const play = { load: 1, revs: 1, blip: 0 };
@@ -153,7 +155,7 @@ class VehicleVoice {
       }
       return;
     }
-    if (!h) this.#loops.set(slot, (h = this.#audio.play(id, this.#options())));
+    if (!h) this.#loops.set(slot, (h = this.#audio.play(id, ROLLS.has(slot) && !this.#own ? { ...this.#options(), volume: PASSING } : this.#options())));
     if (!this.#own) h.setPosition(this.#v.position);
     for (const name in params) h.setParam(name, params[name]!);
   }

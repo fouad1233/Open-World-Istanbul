@@ -7,8 +7,8 @@ import { vertexSurface } from '@kit/render/material-table.ts';
 import { THIN_SPAN } from '../bake/threads.ts';
 import { thickness } from './thin.ts';
 
-/** Light on the walls, relative to white paper in the evening. */
-const STRENGTH = 0.55;
+/** Light on the walls, relative to white paper in the evening. The exposure follows the dark around them: with more than this pale stone is white and loses its drawing. */
+const STRENGTH = 0.36;
 const DARK = { color: new Color(0), span: new Vector2(0, 1) };
 
 /**

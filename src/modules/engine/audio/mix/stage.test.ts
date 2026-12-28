@@ -1,15 +1,31 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AudioService, Logger } from '@contracts';
+import { HANG } from './desk.ts';
 import { COMPUTER, PHONE } from './hearing.ts';
 import { Stage } from './stage.ts';
 
 /** Enough of Web Audio to count with; the clock is moved by hand. */
 class Param {
+  static all: Param[] = [];
   value = 0;
   automationRate = 'a-rate';
-  setTargetAtTime(): void {}
+  events: Array<{ to: number; at: number; tau: number }> = [];
+  constructor() {
+    Param.all.push(this);
+  }
+  setTargetAtTime(to: number, at: number, tau: number): void {
+    this.events.push({ to, at, tau });
+  }
   setValueAtTime(): void {}
-  cancelScheduledValues(): void {}
+  cancelScheduledValues(at: number): void {
+    this.events = this.events.filter((e) => e.at < at);
+  }
+  /** What the audio thread makes of the events, from 1 on. */
+  at(time: number): number {
+    let v = 1;
+    this.events.forEach((e, i) => (v = time < e.at ? v : e.to + (v - e.to) * Math.exp(-(Math.min(time, this.events[i + 1]?.at ?? Infinity) - e.at) / e.tau)));
+    return v;
+  }
 }
 class Node {
   static sources = 0;
@@ -71,6 +87,7 @@ function setup(phone = false): { stage: Stage; ctx: Context; run(ms: number, fra
 
 beforeEach(() => {
   Node.sources = 0;
+  Param.all = [];
   const file = new Promise<void>((r) => (arrive = r));
   vi.stubGlobal('AudioContext', Context);
   vi.stubGlobal('AudioParam', Param);
@@ -130,8 +147,9 @@ describe('Stage', () => {
     const h = stage.play('x.car', { position: at }), speed = 33;
     let real = 1;
     for (let i = 0; i < 400; i++) {
-      const dt = [0.012, 0.045, 0.017, 0.033][i % 4]!;
-      real += dt;
+      // Now and then a picture is late by 400 ms. The game never moves by more than 100 at once.
+      const late = i % 60 === 59 ? 0.4 : [0.012, 0.045, 0.017, 0.033][i % 4]!, dt = Math.min(0.1, late);
+      real += late;
       ctx.currentTime = Math.floor(real / 0.0427) * 0.0427;
       at.z -= speed * dt;
       stage.ear.z -= speed * dt;
@@ -140,7 +158,18 @@ describe('Stage', () => {
       stage.update(dt);
     }
     // The first second is the start: the car seems to jump from standing to full speed.
-    for (const r of rates.slice(-20)) expect(Math.abs(r - 1)).toBeLessThan(0.003);
+    for (const r of rates.filter((_, i) => i > rates.length / 2)) expect(Math.abs(r - 1)).toBeLessThan(0.003);
+  });
+
+  // A game that hangs used to leave the engine on one tone and short loops running round and round.
+  it('lets the world sink when no picture comes, and brings it back with the next one', () => {
+    const { ctx, run } = setup();
+    for (const ms of [12, 45, 33, 100, 250]) run(ms, 20);
+    const hand = Param.all.find((p) => p.events.some((e) => e.to === HANG.left))!, now = ctx.currentTime;
+    expect(hand.at(now + 0.4)).toBeGreaterThan(0.98);
+    expect(hand.at(now + 1.5)).toBeLessThan(0.15);
+    run(1500);
+    expect(hand.at(ctx.currentTime + 0.15)).toBeGreaterThan(0.9);
   });
 
   it('wakes a loudspeaker that somebody else has stopped, but not in the background', () => {

@@ -32,31 +32,38 @@ export interface Scene {
   speech: boolean;
   /** Something near is loud and important. */
   alarm: boolean;
+  /** An explosion nearby has just begun. */
+  blast: boolean;
   /** The player's own radio plays. */
   radio: boolean;
 }
 
 type Gains = Record<AudioBus, number>;
 const FREE: Gains = { voice: 1, ui: 1, sfx: 1, engine: 1, music: 1, ambience: 1 };
-const FOR_SPEECH: Partial<Gains> = { sfx: 0.5, engine: 0.5, music: 0.3, ambience: 0.35 };
+/** Radio and city by 8 dB, the player's own things by 4. */
+const FOR_SPEECH: Partial<Gains> = { sfx: 0.63, engine: 0.63, music: 0.4, ambience: 0.4 };
+/** Ears need a moment after a blast. */
+const FOR_BLAST: Partial<Gains> = { engine: 0.4, music: 0.3, ambience: 0.25 };
 const FOR_ALARM: Partial<Gains> = { music: 0.6, ambience: 0.5 };
 const FOR_RADIO: Partial<Gains> = { ambience: 0.6 };
 
 /** Seconds everybody stays back after the last word or bang: between two shots of a burst the city must not pump. */
-const HOLD = { speech: 0.5, alarm: 1.2 };
+const HOLD = { speech: 0.3, alarm: 1.2, blast: 1 };
 
 export class Manners {
   readonly gains: Gains = { ...FREE };
   #speech = -Infinity;
   #alarm = -Infinity;
+  #blast = -Infinity;
 
   /** How loud each bus may be now; the same object every time. */
   update(now: number, s: Scene): Readonly<Gains> {
     if (s.speech) this.#speech = now;
     if (s.alarm) this.#alarm = now;
-    const speech = now - this.#speech <= HOLD.speech, alarm = now - this.#alarm <= HOLD.alarm;
+    if (s.blast) this.#blast = now;
+    const speech = now - this.#speech <= HOLD.speech, alarm = now - this.#alarm <= HOLD.alarm, blast = now - this.#blast <= HOLD.blast;
     for (const bus of Object.keys(FREE) as AudioBus[]) {
-      this.gains[bus] = Math.min(speech ? FOR_SPEECH[bus] ?? 1 : 1, alarm ? FOR_ALARM[bus] ?? 1 : 1, s.radio ? FOR_RADIO[bus] ?? 1 : 1);
+      this.gains[bus] = Math.min(speech ? FOR_SPEECH[bus] ?? 1 : 1, alarm ? FOR_ALARM[bus] ?? 1 : 1, blast ? FOR_BLAST[bus] ?? 1 : 1, s.radio ? FOR_RADIO[bus] ?? 1 : 1);
     }
     return this.gains;
   }

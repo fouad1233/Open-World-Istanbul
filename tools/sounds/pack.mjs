@@ -1,15 +1,21 @@
 /**
  * Draws every computed sound of the game once and stores the takes one behind the other in a few small MP3 files, so that no device
  * has to calculate them while the city loads.
- *   node tools/sounds/pack.mjs [--dry]
+ *   node tools/sounds/pack.mjs [--real <folder>] [--dry]
  * Writes `public/sounds/pack-*.mp3` and the lists of places in them (`pack.ts` of the audio and of the ambience module).
+ *
+ * A RECORDING TAKES THE PLACE OF A COMPUTED SOUND: `<folder>` holds files `<id>-<n>.wav` (also flac, mp3, ogg), for example
+ * `step.asphalt-1.wav` to `step.asphalt-6.wav`; as many as there are become the takes of that id. They are written to
+ * `public/sounds/real-*.mp3`, the computed sound of the same id is left out, and nothing else in the game has to change. The folder must hold
+ * all recordings that shall be used; without `--real` those of the last time stay as they are.
  */
 import { spawnSync } from 'node:child_process';
-import { statSync, writeFileSync } from 'node:fs';
+import { readdirSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 
-const ROOT = fileURLToPath(new URL('../..', import.meta.url)), dry = process.argv.includes('--dry');
+const ROOT = fileURLToPath(new URL('../..', import.meta.url)), dry = process.argv.includes('--dry'), at = process.argv.indexOf('--real'), folder = at < 0 ? null : process.argv[at + 1];
 /** Silence around a shot: an MP3 decoder that does not know the delay of the encoder starts 25 ms late. A loop gets its own ends instead. */
 const PAD = 0.06;
 /** Name -> what goes in, in Hz and kbit/s. The first match wins; `near` is loaded first. */
@@ -25,7 +31,18 @@ const vite = await createServer({ root: ROOT, server: { middlewareMode: true, wa
 const load = (path) => vite.ssrLoadModule(path);
 const { recipes } = await load('/src/modules/engine/audio/recipes/index.ts'), { bake } = await load('/src/modules/engine/audio/dsp/bake.ts');
 const { normalise } = await load('/src/modules/engine/audio/dsp/level.ts'), { OTHER_TAKES } = await load('/src/modules/engine/audio/samples/takes.ts');
-const ambience = await load('/src/modules/gameplay/ambience/sounds/recipes.ts');
+const ambience = await load('/src/modules/gameplay/ambience/sounds/recipes.ts'), { level } = await load('/src/modules/gameplay/ambience/sounds/dsp.ts');
+const TABLES = { audio: '/src/modules/engine/audio/samples/pack.ts', ambience: '/src/modules/gameplay/ambience/sounds/pack.ts' };
+
+/** Id -> its recordings, in the order of their numbers. */
+const real = new Map(), kept = { audio: {}, ambience: {} };
+if (folder) {
+  const names = readdirSync(folder).map((name) => /^(.+)-(\d+)\.(wav|flac|mp3|ogg)$/.exec(name)).filter(Boolean).sort((a, b) => a[2] - b[2]);
+  for (const [name, id] of names) real.set(id, [...(real.get(id) ?? []), join(folder, name)]);
+  const strange = [...real.keys()].filter((id) => !(id in recipes) && !(id in ambience.RECIPES));
+  if (strange.length) console.log(`no recipe (it says loop, level, length), left out: ${strange.join(', ')}`);
+} else for (const [module, path] of Object.entries(TABLES)) for (const [id, place] of Object.entries((await load(path)).PACK)) if (place.file.startsWith('real-')) kept[module][id] = place;
+const isReal = (module, id) => real.has(id) || id in kept[module];
 
 function ffmpeg(args, input) {
   const r = spawnSync('ffmpeg', ['-v', 'error', ...args], { input, maxBuffer: 1e9 });
@@ -43,6 +60,12 @@ function recorded(id, variant, level) {
   normalise(channels, rate, level, false);
   return { channels, sampleRate: rate };
 }
+/** Both channels of a file at 48 kHz. */
+function decode(path) {
+  const both = floats(ffmpeg(['-i', path, '-f', 'f32le', '-ac', '2', '-ar', '48000', '-'])), out = [new Float32Array(both.length / 2), new Float32Array(both.length / 2)];
+  for (let i = 0; i < both.length; i++) out[i & 1][i >> 1] = both[i];
+  return out;
+}
 /** Other sample rate. A loop is wrapped around itself first, so its ends meet at every rate. */
 function convert(channel, from, to, loop) {
   const pad = loop ? Math.round(PAD * from) : 0, n = channel.length, wide = new Float32Array(n + 2 * pad);
@@ -52,7 +75,7 @@ function convert(channel, from, to, loop) {
 
 class Bundle {
   constructor(o) {
-    Object.assign(this, { ...o, parts: [], seconds: 0, places: {} });
+    Object.assign(this, { file: `pack-${o.name}`, ...o, parts: [], seconds: 0, places: {} });
   }
   add(id, { channels, sampleRate }, loop) {
     const stereo = this.stereo ? [channels[0], channels[1] ?? channels[0]] : [channels.length > 1 ? channels[0].map((x, i) => (x + channels[1][i]) / 2) : channels[0]];
@@ -72,27 +95,40 @@ class Bundle {
       i += p.length;
     }
     for (const x of all) peak = Math.max(peak, Math.abs(x));
-    const path = `${ROOT}public/sounds/pack-${this.name}.mp3`;
+    if (!this.parts.length) return;
+    const path = `${ROOT}public/sounds/${this.file}.mp3`;
     if (!dry) ffmpeg(['-y', '-f', 'f32le', '-ar', String(this.rate), '-ac', this.stereo ? '2' : '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', `${this.kbps}k`, '-map_metadata', '-1', path], bytes(all));
-    console.log(`${this.name.padEnd(9)} ${Object.keys(this.places).length} sounds ${this.seconds.toFixed(0)} s, peak ${peak.toFixed(2)}, ${dry ? Math.round(this.seconds * this.kbps / 8) : Math.round(statSync(path).size / 1000)} kB`);
+    console.log(`${this.file.padEnd(13)} ${Object.keys(this.places).length} sounds ${this.seconds.toFixed(0)} s, peak ${peak.toFixed(2)}, ${dry ? Math.round(this.seconds * this.kbps / 8) : Math.round(statSync(path).size / 1000)} kB`);
   }
 }
-const table = (bundles, note) => `// Written by tools/sounds/pack.mjs: do not edit by hand.\n\n/** ${note} */\nexport const PACK: Record<string, { file: string; rate: number; takes: ReadonlyArray<readonly [at: number, length: number]> }> = {\n${bundles
-  .flatMap((b) => Object.entries(b.places).map(([id, takes]) => `  '${id}': { file: 'pack-${b.name}', rate: ${b.rate}, takes: ${JSON.stringify(takes).replaceAll(',', ', ')} },`)).join('\n')}\n};\n`;
+const table = (bundles, old, note) => `// Written by tools/sounds/pack.mjs: do not edit by hand.\n\n/** ${note} */\nexport const PACK: Record<string, { file: string; rate: number; takes: ReadonlyArray<readonly [at: number, length: number]> }> = {\n${bundles
+  .flatMap((b) => Object.entries(b.places).map(([id, takes]) => [id, { file: b.file, rate: b.rate, takes }])).concat(Object.entries(old)).map(([id, p]) => `  '${id}': { file: '${p.file}', rate: ${p.rate}, takes: ${JSON.stringify(p.takes).replaceAll(',', ', ')} },`).join('\n')}\n};\n`;
 
-const bundles = BUNDLES.map((b) => new Bundle(b));
+const bundles = BUNDLES.map((b) => new Bundle(b)), recordings = BUNDLES.map((b) => new Bundle({ ...b, file: `real-${b.name}` }));
 for (const [id, r] of Object.entries(recipes)) {
+  if (real.has(id)) for (const path of real.get(id)) {
+    const channels = decode(path);
+    normalise(channels, 48000, r.level, !!r.loop);
+    recordings.find((x) => x.take(r, id)).add(id, { channels, sampleRate: 48000 }, !!r.loop);
+  }
+  if (isReal('audio', id)) continue;
   const b = bundles.find((x) => x.take(r, id));
   for (let v = 0; v < (r.variants ?? 1); v++) b.add(id, r.draw ? bake(id, v) : recorded(id, v, r.level), !!r.loop);
 }
-const air = new Bundle({ name: 'ambience', rate: 24000, kbps: 40 });
-for (const [id, r] of Object.entries(ambience.RECIPES)) for (let v = 0; v < (ambience.VARIANTS[id] ?? 1); v++) {
-  const w = ambience.render(id, v);
-  air.add(id, { channels: [w.samples], sampleRate: w.rate }, r.loop);
+const air = new Bundle({ name: 'ambience', rate: 24000, kbps: 40 }), street = new Bundle({ name: 'ambience', file: 'real-ambience', rate: 32000, kbps: 48 });
+for (const [id, r] of Object.entries(ambience.RECIPES)) {
+  for (const path of real.get(id) ?? []) {
+    const [l, right] = decode(path);
+    street.add(id, { channels: [level(l.map((x, i) => (x + right[i]) / 2), r.db)], sampleRate: 48000 }, r.loop);
+  }
+  for (let v = 0; v < (ambience.VARIANTS[id] ?? 1) && !isReal('ambience', id); v++) {
+    const w = ambience.render(id, v);
+    air.add(id, { channels: [w.samples], sampleRate: w.rate }, r.loop);
+  }
 }
-for (const b of [...bundles, air]) b.write();
+for (const b of [...bundles, ...recordings, air, street]) b.write();
 if (!dry) {
-  writeFileSync(`${ROOT}src/modules/engine/audio/samples/pack.ts`, table(bundles, 'Sound id -> file in `public/sounds` and its takes in seconds.'));
-  writeFileSync(`${ROOT}src/modules/gameplay/ambience/sounds/pack.ts`, table([air], 'Sound id -> file in `public/sounds` and its takes in seconds.'));
+  writeFileSync(ROOT + TABLES.audio.slice(1), table([...bundles, ...recordings], kept.audio, 'Sound id -> file in `public/sounds` and its takes in seconds.'));
+  writeFileSync(ROOT + TABLES.ambience.slice(1), table([air, street], kept.ambience, 'Sound id -> file in `public/sounds` and its takes in seconds.'));
 }
 await vite.close();

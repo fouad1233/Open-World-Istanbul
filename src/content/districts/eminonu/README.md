@@ -15,6 +15,7 @@ flowchart LR
 | --- | --- |
 | `district.json` | style of the houses, life, places, props, people, beads, heights of known buildings |
 | [`landmarks/`](landmarks/README.md) | the buildings |
+| `stall-goods.test.ts` | the fine goods of the outer stalls: size, budget |
 | `landmarks.test.ts` | every landmark at all three levels: triangles, size, loose parts |
 
 ## Sources

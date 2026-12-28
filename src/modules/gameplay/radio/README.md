@@ -22,6 +22,7 @@ flowchart LR
 
 - One foreign radio at a time, and none while the player sits in a vehicle. It is kept until it is out of reach.
 - While a song still loads the dial goes on searching; when it breaks off the radio hisses softly; after 12 s the station composes something instead.
+- `start` puts the recorded notes (`music/bank.bin`) into the cache: a station that waits longer than 2.5 s for them plays computed ones.
 - The rest is turned down only while the browser really speaks, not for a subtitle.
 - Recordings are part of a station's signal, so the dial, the static and the filters for cars and shops act on them too.
 - `radio.wheel()` gives the entries for a station wheel; `radio.speaker(station, position, 'open')` puts a radio into a beach bar.

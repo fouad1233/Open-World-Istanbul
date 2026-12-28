@@ -64,7 +64,7 @@ export const recessOf = (depth: number): number => (depth >= 0.95 ? 0.6 : 0.3);
 /** Width of the pier between two windows. */
 export const PIER = 0.36;
 /** Width of one set of goods; `wares.ts` draws them a little narrower. */
-const SET = 1.2;
+export const SET = 1.2;
 
 export interface Spot { kind: string; x: number; y: number; z: number; ry: number }
 
