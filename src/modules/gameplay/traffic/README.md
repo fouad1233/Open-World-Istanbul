@@ -26,6 +26,7 @@ Two ways to move: undisturbed cars are led along the lanes (cheap, never leave t
 | [`pilot/`](pilot/README.md) | Physics driving, boats, the `drivers` service |
 | `index.ts` | Wiring: what the player sees, events, F3 panel |
 | `bench.ts` | The real map in Node with a player who stands still |
+| `yard.ts` | The same roads with real vehicles and physics on a flat yard, for `*.game.test.ts` |
 | `traffic.city.test.ts` | Taksim, Levent, Kadıköy: flow, contacts, red lights. `TRAFFIC_HOUR=1` = one hour each |
 | `flow.city.test.ts` | Twelve places by day and by night, with parked cars: who stands and why (`TRAFFIC_LONG=1` = ten minutes each) |
 | `ground.city.test.ts` | Twelve steep or many-storeyed places: lanes against the drawn ground, and how well four wheels stand there |
