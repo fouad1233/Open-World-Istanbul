@@ -112,7 +112,7 @@ def tube(d: Dummy, top: np.ndarray, end: float, flare: float, rows: int, pleats:
         y = y0 + (end - y0) * q
         # Support function of both legs together: a skirt spans the gap between them.
         near = legs[np.abs(legs[:, 1] - y.mean()) < 0.035]
-        support = ((near - c) @ u.T).max(0) + 0.012
+        support = ((near - c) @ u.T).max(0) + 0.022
         reach = np.maximum(reach * 1.0, support)
         r = np.maximum(start + flare * q ** 0.85, reach if q < 0.5 else support)
         if pleats:
@@ -122,12 +122,15 @@ def tube(d: Dummy, top: np.ndarray, end: float, flare: float, rows: int, pleats:
 
 
 def hang(d: Dummy, piece: Piece, rows: list[np.ndarray], ids: list[np.ndarray]) -> None:
-    """Weights and body points of skirt rows: hips above, shared by both thighs below, and the shins take over under the knee."""
+    """Weights and body points of skirt rows: hips above, thighs below, shins from the knee on.
+    Below the knee nearly everything hangs on the shins: shared half and half with the thighs the hem folded up into itself as soon as somebody sat down.
+    Each side also follows the other leg a little, the more the lower, so a step does not tear the cloth in two."""
     for x, i in zip(rows, ids):
-        side = smoothstep(-0.13, 0.13, x[:, 0])
         y = x[:, 1]
-        thigh = smoothstep(d.hip + 0.03, d.hip - 0.16, y) * 0.92
-        shin = smoothstep(d.knee + 0.05, d.knee - 0.2, y) * 0.55
+        below = smoothstep(d.knee + 0.05, d.knee - 0.22, y)
+        side = 0.5 + (smoothstep(-0.14, 0.14, x[:, 0]) - 0.5) * (1 - 0.35 * below)
+        thigh = smoothstep(d.hip + 0.03, d.hip - 0.16, y) * 0.97
+        shin = smoothstep(d.knee + 0.07, d.knee - 0.09, y) * 0.94
         w = np.zeros((len(x), 26))
         w[:, B['hips']] = 1 - thigh
         for s, k in (('l', 1 - side), ('r', side)):
@@ -153,8 +156,8 @@ def _skirt(sex: str, end: float, flare: float, pleats: int, depth: float, bend: 
     y = s.x[:, 1]
     d.drape(s, rest=s.x * [1 + slack, 1.02, 1 + slack], bend=bend, pinned=y > y.max() - 0.03, seconds=1.4)
     settle(s, 2)
-    for l in s.loops():
-        s = s.hem(l, deep=0.03)
+    # Only the waist is folded: a fold along the pleats of the hem cost half of the triangles and came out in shreds.
+    s = s.hem(max(s.loops(), key=lambda l: s.x[l, 1].mean()), deep=0.03)
     return waisted(d, s.set(slice(None), slot='bottom'))
 
 
@@ -165,4 +168,4 @@ def skirt(sex: str) -> Piece:
 
 def long_skirt(sex: str) -> Piece:
     d = dummy(sex)
-    return _skirt(sex, 0.075, 0.13, 13, 0.018, 1e-6, 0.05)
+    return _skirt(sex, 0.1, 0.15, 13, 0.016, 1e-6, 0.03)

@@ -108,7 +108,8 @@ function special(key: TileKey, ground: Ground, out: Parked[]): void {
   for (const { vehicles } of world.districts.values()) {
     for (const v of vehicles ?? []) {
       const { x, z } = world.toLocal(v.at), car = catalogue.get(v.vehicle);
-      if (!car || Math.floor(x / 512) !== tx || Math.floor(z / 512) !== tz || hash2(x, z, 31) > (v.chance ?? 1)) continue;
+      // Trams on the rails of a line run by the timetable, see `trains`: a parked one would stand in their way.
+      if (!car || car.kind === 'rail' || Math.floor(x / 512) !== tx || Math.floor(z / 512) !== tz || hash2(x, z, 31) > (v.chance ?? 1)) continue;
       const base = ground.height(x, z, 1e4), slot: Slot = { x, y: car.kind === 'boat' ? 0 : base + (v.y ?? 0), z, yaw: (-v.headingDeg * Math.PI) / 180, pitch: 0, roll: 0, room: 99, kind: 'spot', dice: hash2(x, z, 17) };
       out.push({ ...parked(slot, car), ...(v.color ? { color: v.color } : {}) });
     }

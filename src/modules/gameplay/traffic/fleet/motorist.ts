@@ -113,12 +113,6 @@ export class Motorists {
     if (!who) return;
     const { handle } = who;
     handle.visible = distance < (vehicle.def.kind === 'bike' ? 220 : 80);
-    if (!handle.visible) return;
-    // `vehicles` seats people after `characters` has drawn them, one frame late: at 60 km/h the driver would sit in the boot.
-    const wheel = vehicle.def.seats.find(isWheel), at = wheel && vehicle.seatAt?.(wheel.id);
-    if (!at) return;
-    [handle.position.x, handle.position.y, handle.position.z] = at.position;
-    handle.yaw = at.yaw;
   }
 
   dispose(): void {

@@ -1,8 +1,9 @@
 /** Plants made of leaves: levels 0 and 1 in front of the camera, and level 1 as shadow. */
 import { type Node } from 'three/webgpu';
 import { attribute, cross, dFdx, dFdy, Fn, float, int, mix, normalLocal, normalViewGeometry, positionView, positionViewDirection, positionWorld, smoothstep, varyingProperty, vec2, vec3, vec4, vertexIndex } from 'three/tsl';
-import { LEAF_CUT, LeafMaterial } from '@kit/render/foliage.ts';
+import { LEAF_CUT } from '@kit/render/foliage.ts';
 import { globals, sampleSurface, weather } from '@kit/render/index.ts';
+import { PlantMaterial } from './lamp-shade.ts';
 import { cosSin, grain, ownColor, readCode, readVertex, sway, turn, type F, type I, type PlantScene, type V2, type V3, type V4 } from './plant-nodes.ts';
 import { BLEND, TO_LOD1, TO_PICTURE } from './reach.ts';
 import { QUADS, STRIDE } from './shapes.ts';
@@ -11,9 +12,9 @@ type Out<T> = T & { assign(v: T): void };
 const out = <T>(type: string, name: string): Out<T> => varyingProperty(type as 'float', name) as unknown as Out<T>;
 
 /** `shadow`: drawn only into shadow maps; in the picture all its corners fall into one point. */
-export function leafMaterial(scene: PlantScene, lod: 0 | 1, shadow = false): LeafMaterial {
+export function leafMaterial(scene: PlantScene, lod: 0 | 1, shadow = false): PlantMaterial {
   const uv = out<V2>('vec2', 'vPlantUv'), look = out<V4>('vec4', 'vPlantLook'), tint = out<V3>('vec3', 'vPlantTint'), level = out<V3>('vec3', 'vPlantLevel');
-  const leaf = look.y, m = new LeafMaterial(leaf.mul(look.z) as F);
+  const leaf = look.y, m = new PlantMaterial(leaf.mul(look.z) as F);
 
   const place = Fn(() => {
     const plant = attribute<'vec4'>('plant', 'vec4'), coming = plant.w.lessThan(0), code = readCode(coming.select(plant.w.add(1).negate(), plant.w) as F), shape = scene.shape(code.shape).toVar();

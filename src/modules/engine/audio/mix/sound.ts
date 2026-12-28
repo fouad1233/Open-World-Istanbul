@@ -2,6 +2,7 @@ import type { Point3, SoundHandle, SoundOptions, SynthFactory } from '@contracts
 import { clamp } from '@core/math/scalar.ts';
 import type { SoundInfo } from '../catalogue.ts';
 import { fromDb } from '../dsp/level.ts';
+import { biquad, slide } from '../live/rig.ts';
 import type { Desk } from './desk.ts';
 import { hear, type Candidate, type Ear, type Heard } from './hearing.ts';
 
@@ -16,8 +17,7 @@ export interface Muffle { gain: number; /** Gain of the ambience bus. */ ambienc
 type Voice = ReturnType<SynthFactory>;
 interface Chain { level: GainNode; tone: BiquadFilterNode | null; pan: StereoPannerNode | null; send: GainNode | null; voice: Voice; freeAt: number }
 
-/** Fast enough for a passing car, slow enough that the steps between frames cannot be heard. */
-const SMOOTH = 0.04;
+const OWN = 8, CITY = 0.5;
 const heard: Heard = { gain: 1, pan: 0, cutoff: 20000, rate: 1, distance: 0 };
 const SOUND_OF_THE_WORLD = new Set(['sfx', 'engine', 'ambience', 'voice']);
 
@@ -34,11 +34,14 @@ export class Sound implements SoundHandle, Candidate {
   readonly world: boolean;
   readonly inside: boolean;
   readonly ref: number;
+  readonly most: number;
   /** Take of a drawn sound. */
   readonly variant: number;
   /** Context time at which the sound arrives; one-shots wait for it. */
   due = 0;
   score = 0;
+  /** Volume at the ear, before the importance and the trim. */
+  gain = 0;
   state: 'waiting' | 'sounding' | 'done' = 'waiting';
   readonly #params = new Map<string, number>();
   readonly #at: Point3 | null;
@@ -46,6 +49,8 @@ export class Sound implements SoundHandle, Candidate {
   readonly #velocity: Point3 = { x: 0, y: 0, z: 0 };
   readonly #loudness: number;
   readonly #vary: number;
+  /** Gain of the mixer; no two steps are equally loud. */
+  readonly #trim: number;
   #volume: number;
   #rate: number;
   #chain: Chain | null = null;
@@ -60,6 +65,7 @@ export class Sound implements SoundHandle, Candidate {
     this.variant = variant;
     this.inside = o.inside ?? false;
     this.ref = o.refDistance ?? info.ref;
+    this.most = loop ? info.most : Infinity;
     this.heavy = info.bus === 'engine';
     this.world = SOUND_OF_THE_WORLD.has(o.bus ?? info.bus);
     this.bus = o.bus ?? info.bus;
@@ -68,6 +74,7 @@ export class Sound implements SoundHandle, Candidate {
     this.#volume = o.volume ?? 1;
     this.#rate = o.rate ?? 1;
     this.#vary = 1 + (Math.random() * 2 - 1) * info.vary;
+    this.#trim = fromDb(info.trim + (loop || !info.vary ? 0 : Math.random() * 3 - 1.5));
     this.#loudness = fromDb(info.level) * info.weight * 4;
   }
 
@@ -104,7 +111,10 @@ export class Sound implements SoundHandle, Candidate {
     return this.#at ? Math.hypot(this.#at.x - ear.x, this.#at.y - ear.y, this.#at.z - ear.z) : 0;
   }
 
-  /** Speed from the positions the caller gave; far things are moved every few frames only. */
+  /**
+   * Speed from the positions the caller gave; far things are moved every few frames only. `now` is the time of the game: the clock of the
+   * loudspeaker runs in leaps of its own, and dividing the way of a frame by a leap made every passing car warble.
+   */
   track(now: number): void {
     if (!this.#at) return;
     const v = this.#velocity, b = this.#before, a = this.#at, dt = now - this.#movedAt;
@@ -140,12 +150,13 @@ export class Sound implements SoundHandle, Candidate {
       heard.gain *= this.bus === 'ambience' ? muffle.ambience : muffle.gain;
       heard.cutoff = Math.min(heard.cutoff, muffle.cutoff);
     }
-    const gain = heard.gain * this.#volume;
-    this.score = this.world ? gain * this.#loudness : this.#volume > 0 ? 1000 : 0;
+    const gain = (this.gain = heard.gain * this.#volume);
+    // The order of hearing also says who loses its voice: the city first, what the player does himself last.
+    this.score = this.world ? gain * this.#loudness * (this.inside ? OWN : this.bus === 'ambience' ? CITY : 1) : this.#volume > 0 ? 1000 : 0;
     const c = this.#chain;
     if (!c) return;
     const s = this.#set, first = s.gain < 0;
-    if (changed(s.gain, gain, 0.01)) glide(c.level.gain, (s.gain = gain), now, first && !this.loop);
+    if (changed(s.gain, gain, 0.01)) glide(c.level.gain, (s.gain = gain) * this.#trim, now, first && !this.loop);
     if (c.tone && changed(s.cutoff, heard.cutoff, 0.02)) glide(c.tone.frequency, (s.cutoff = heard.cutoff), now, first);
     if (c.pan && Math.abs(s.pan - heard.pan) > 0.01) glide(c.pan.pan, (s.pan = heard.pan), now, first);
     // The echo hardly gets weaker with the distance, the direct sound does: far sounds swim.
@@ -163,10 +174,17 @@ export class Sound implements SoundHandle, Candidate {
     level.gain.value = 0;
     let last: AudioNode = level, tone: BiquadFilterNode | null = null, pan: StereoPannerNode | null = null, send: GainNode | null = null;
     if (this.world) {
-      tone = ctx.createBiquadFilter();
-      tone.Q.value = 0.5;
-      last = last.connect(tone);
-      if (this.#at) last = last.connect((pan = ctx.createStereoPanner()));
+      // What the player does or drives is never dulled by air or walls.
+      if (this.#at || !this.inside) {
+        tone = biquad(ctx);
+        tone.Q.value = 0.5;
+        last = last.connect(tone);
+      }
+      if (this.#at) {
+        pan = ctx.createStereoPanner();
+        pan.pan.automationRate = 'k-rate';
+        last = last.connect(pan);
+      }
       if (this.info.wet > 0) {
         send = ctx.createGain();
         send.gain.value = 0;
@@ -231,5 +249,5 @@ export function free(c: Chain): void {
 const changed = (a: number, b: number, share: number): boolean => Math.abs(a - b) > share * Math.max(Math.abs(a), 1e-4);
 function glide(p: AudioParam, value: number, now: number, jump: boolean): void {
   if (jump) p.setValueAtTime(value, now);
-  else p.setTargetAtTime(value, now, SMOOTH);
+  else slide(p, value, now);
 }

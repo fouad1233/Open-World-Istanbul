@@ -4,7 +4,7 @@
  *
  * `show` = `walk` (n people walk about), `sheet` (kind=<archetype>, 24 of them), `hero` (sitting, running, driving, tea, simit ...),
  * `levels` (the same person as near, middle and far body), `leak` (makes and removes 1000 people).
- * `eye` = height of the camera, `sun=evening`, `webgl`. The report holds draw calls, triangles and milliseconds. `debug=color|normal` shows what
+ * `eye` = height of the camera, `aim` = height it looks at and `pose` = what they do, `wear=headscarf,long-skirt` = only people with these (`sheet`, `close`), `shadows` = metres around the middle that the shadow map covers (read once at the start), `sun=evening`, `webgl`. The report holds draw calls, triangles and milliseconds. `debug=color|normal|relief` shows what
  * the light works with. Several pictures in one session: `--tour views.txt`, one line each: `name show=walk n=200`.
  */
 import { BoxGeometry, Mesh, MeshStandardNodeMaterial, type MeshStandardNodeMaterial as Material } from 'three/webgpu';
@@ -77,7 +77,7 @@ const POSES: [AnimationId, string | null, boolean?][] = [
 /** What the light works with, without the light. */
 function debug(service: Characters, what: string | null): void {
   const m = (service.picture.root.children[0] as Mesh).material as Material;
-  m.fragmentNode = what === 'color' ? vec4(m.colorNode as never, 1) : what === 'normal' ? vec4(normalView.mul(0.5).add(0.5), 1) : null;
+  m.fragmentNode = what === 'color' ? vec4(m.colorNode as never, 1) : what === 'normal' ? vec4(normalView.mul(0.5).add(0.5), 1) : what === 'relief' ? vec4((m.normalNode as never as typeof normalView).mul(0.5).add(0.5), 1) : null;
   m.needsUpdate = true;
 }
 
@@ -108,9 +108,20 @@ async function present(stage: Stage): Promise<Record<string, unknown>> {
     each = walkers(service, num('n', 200));
   } else if (show === 'sheet' || show === 'close') {
     const n = num('n', show === 'close' ? 10 : 24), per = Math.ceil(n / (show === 'close' ? 1 : 2)), kinds = q.get('kind')?.split(',') ?? KINDS;
-    for (let i = 0; i < n; i++) make(service, kinds[i % kinds.length]!, num('seed', 0) + i, ((i % per) - (per - 1) / 2) * 0.78, -Math.floor(i / per) * 1.3, Math.PI + num('turn', 0));
+    const words = q.get('wear')?.split(',') ?? [], worn = (kind: string, seed: number): boolean => words.every((w) => JSON.stringify(service.randomLook(kind, seed)).includes(`"${w}"`));
+    for (let i = 0, seed = num('seed', 0); i < n; i++, seed++) {
+      const kind = kinds[i % kinds.length]!;
+      for (let tries = 0; tries < 500 && !worn(kind, seed); tries++) seed++;
+      make(service, kind, seed, ((i % per) - (per - 1) / 2) * 0.78, -Math.floor(i / per) * 1.3, Math.PI + num('turn', 0));
+    }
+    const poses = q.get('pose')?.split(',') as AnimationId[] | undefined;
+    if (poses) for (const [i, p] of [...service.people].entries()) {
+      const pose = poses[i % poses.length]!;
+      p.play(pose);
+      if (pose.startsWith('sit')) stool(stage, p.position.x, p.position.z, 0.43);
+    }
     camera.position.set(0, num('eye', show === 'close' ? 1.5 : 1.9), num('z', show === 'close' ? 3.4 : 7));
-    camera.lookAt(0, show === 'close' ? 1.35 : 0.95, -0.6);
+    camera.lookAt(0, num('aim', show === 'close' ? 1.35 : 0.95), -0.6);
   } else if (show === 'hero') {
     const pick = q.get('pick')?.split(',').map(Number) ?? POSES.map((_, i) => i), per = Math.ceil(pick.length / 2);
     pick.forEach((k, i) => {
@@ -173,12 +184,12 @@ async function present(stage: Stage): Promise<Record<string, unknown>> {
 }
 
 async function main(): Promise<void> {
-  const stage = await makeStage(q.has('webgl'), q.get('sun') === 'evening');
+  const stage = await makeStage(q.has('webgl'), q.get('sun') === 'evening', num('shadows', (q.get('show') ?? 'walk') === 'walk' ? 30 : 8));
   void crowd.init!(stage.ctx);
   await crowd.start!(stage.ctx);
   await loadPersonLayers();
   Object.assign(window, {
-    owi: { halt() {}, run() {} },
+    owi: { halt() {}, run() {}, context: { debug: { items: [] }, services: { get: () => ({ compiling: false }) } } },
     __view: async (query: string) => {
       q = new URLSearchParams(query);
       const report = await present(stage);

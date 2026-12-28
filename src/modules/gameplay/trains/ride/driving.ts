@@ -64,7 +64,7 @@ export class Cab {
     run.v = Math.max(0, run.v + this.#a * dt);
     if (run.v === 0) this.#a = Math.min(0, this.#a) * 0.5;
     if (before > 0.3) this.#jolt = Math.max(this.#jolt, -(run.v - before) / dt);
-    const { circuit } = line, end = circuit.legs[run.leg]!, room = end.u1 - run.u;
+    const { circuit } = line, end = circuit.legs[run.leg]!, room = end.u1 - run.along;
     // The buffers at the end of the line.
     if (!circuit.loop && !end.leaves && run.v > 0 && room < run.v * dt + 0.05 && room >= 0 && !this.#served) run.v = 0;
     if (run.v > 0) run.move(run.v * dt);

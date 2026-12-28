@@ -51,6 +51,11 @@ export class Passage {
         id: `buffet-${v.sailor.voyage.name}`, position: live(v, place), radius: 2.6, prompt: { tr: `Büfeden çay al (${TEA} ₺)`, en: `Buy tea at the buffet (₺${TEA})` },
         use: () => this.#tea(),
       }));
+      const wheel = v.vehicle?.def.seats.find((s) => s.role === 'driver');
+      if (interaction && wheel) offs.push(interaction.add({
+        id: `wheel-${v.sailor.voyage.name}`, position: live(v, [wheel.position[0], wheel.position[1] - 0.5, wheel.position[2]]), radius: 2.4, hold: 0.7, prompt: { tr: 'Dümene geç', en: 'Take the wheel' },
+        use: () => void services.tryGet('player')?.enterVehicle(v.vehicle!, 'driver'),
+      }));
       this.#seats.set(v, () => offs.forEach((off) => off()));
     }
     for (const v of [...this.#seats.keys()]) if (!near.includes(v) && v !== this.#ship) this.#port.onGone?.(v);

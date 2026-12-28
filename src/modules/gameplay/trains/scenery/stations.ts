@@ -37,7 +37,9 @@ export function platformsOf(line: Line): Platform[] {
   return circuit.stops.map((s, i): Platform => {
     const leg = circuit.legs[s.leg]!, at = circuit.at(s.u, s.leg, P), other = leg.beside?.at(leg.s0 + s.u - leg.u0) ?? Number.NaN, apart = Math.abs(other), under = circuit.inTunnel(s.u);
     // Two tracks far apart have one platform between them; close together, or alone, every track has its own at the outside.
-    const island = (kind === 'metro' || kind === 'rail') && apart > 7.5 && apart < 20, side: 1 | -1 = island ? (other > 0 ? 1 : -1) : other > SINGLE ? -1 : 1;
+    const island = (kind === 'metro' || kind === 'rail') && apart > 7.5 && apart < 20, 
+      // A cabin has one door, on its right.
+      side: 1 | -1 = kind === 'cable-car' ? 1 : island ? (other > 0 ? 1 : -1) : other > SINGLE ? -1 : 1;
     const edge = height < 0.5 ? EDGE.tram : EDGE.hall, width = island ? apart / 2 - edge : height < 0.5 ? 2.5 : under ? 5 : 3.6, off = (edge + Math.min(width / 2, 2)) * side;
     return {
       line, stop: i, name: s.name, u: s.u, leg: s.leg, under, side, height, width, open: island, yaw: at.yaw, id: `${line.id}:${i}`,

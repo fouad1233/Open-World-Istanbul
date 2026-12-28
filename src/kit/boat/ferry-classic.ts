@@ -86,6 +86,10 @@ function mainDeck(b: ModelBuilderApi, form: HullForm, white: Paint, band: Paint)
     dip(b, white);
     for (let z = -21; z <= 21; z += 3.5) b.mirrorX((m) => m.cylinder(0.06, RISE - 0.15, { x: form.half(z, MAIN) - 0.16, y: MAIN, z, segments: 6, caps: false }));
   }
+  if (b.lod === 2) {
+    dip(b, white);
+    for (let z = -21; z <= 21; z += 7) b.mirrorX((m) => m.cylinder(0.09, RISE - 0.15, { x: form.half(z, MAIN) - 0.16, y: MAIN, z, segments: 3, caps: false }));
+  }
   for (const s of STAIRS) b.at({ x: s.x, y: MAIN, z: s.z, ry: s.ry }, (m) => companionway(m, { w: 1.15, h: RISE, paint: '#6f7a78' }));
   b.mirrorX((m, k) => {
     for (const z of [-14.3, 14.3]) m.at({ x: form.half(z, MAIN) - 0.02, y: MAIN, z, ry: -Math.PI / 2 }, (g) => gangway(g, `gangway.${k > 0 ? 'right' : 'left'}.${z < 0 ? 'front' : 'back'}`, { length: 1.7, w: 1.9 }));

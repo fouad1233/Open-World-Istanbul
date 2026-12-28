@@ -1,6 +1,6 @@
 # parking — cars that stand about
 
-Every tile gets its parked cars: at the kerb, half on the pavement where the street is narrow, in the painted bays of car parks, at taxi ranks, and where a district manifest (`vehicles`) wants one. The same place always holds the same car.
+Every tile gets its parked cars: at the kerb, half on the pavement where the street is narrow, in the painted bays of car parks, at taxi ranks, and where a district manifest (`vehicles`) wants one (nothing on rails: trams stand at their terminus by the timetable of `trains`). The same place always holds the same car.
 
 ```mermaid
 flowchart LR

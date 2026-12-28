@@ -17,6 +17,7 @@ import { type DeckTop, MarkWriter } from './marks.ts';
 import { buildPaint, OIL_REACH } from './paint.ts';
 import { isAsphalt, layAngle, LIFT, middleOf, Plan, RAISED } from './plan.ts';
 import { polygonOf, type Region, regionArea } from './region.ts';
+import { buildQuay } from './quay.ts';
 import { Relief } from './relief.ts';
 import { buildStairs } from './stairs.ts';
 import { buildVerges } from './verges.ts';
@@ -25,7 +26,7 @@ import { buildVerges } from './verges.ts';
 const CORNER = 0.03;
 
 /** All geometry of one tile. Pure: the same tile gives the same result, in a worker or in a test. */
-export function buildStreets(tile: TileData, ways: readonly BridgeWay[] = []): StreetTile {
+export function buildStreets(tile: TileData, ways: readonly BridgeWay[] = [], walls: readonly Float32Array[] = []): StreetTile {
   const started = performance.now(), relief = new Relief(tile.heights), plan = new Plan(tile, relief);
   const ground = new MeshWriter(), markMesh = new MeshWriter(), solid = new SolidWriter(), screens = new MeshWriter(), boxes = new Boxes(), marks = new MarkWriter(markMesh, plan);
   const { surfaces } = tile, polygons = Array.from({ length: surfaces.count }, (_, p) => ({ region: polygonOf(surfaces, p).map((r) => simplify(r, CORNER, true)).filter((r) => r.length >= 6), ground: surfaces.ground[p] })).filter((p) => p.region.length > 0);
@@ -52,6 +53,7 @@ export function buildStreets(tile: TileData, ways: readonly BridgeWay[] = []): S
   else paintWays(plan, ways, decks, marks);
   for (const p of polygons) if (isAsphalt(p.ground)) buildVerges(plan, p.region, markMesh);
   buildBarriers(plan, solid, screens, boxes);
+  buildQuay(plan, walls, solid);
 
   // Detail that is drawn near the camera only comes last.
   const groundBase = ground.triangles, markBase = markMesh.triangles;

@@ -48,6 +48,9 @@ flowchart TB
 - **Sitting:** the origin is on the floor under the hips, 0.45 m below a chair and 0.30 m below a car seat. Short and tall people are moved so that all of them touch the seat.
 - `playClip('sit-ride.motorcycle')` plays clips that have no name in the contract; `speechPoint(out)` is the place for a bubble.
 - `detail: 'hero'` = always a skeleton of their own and exact feet on slopes: the player and people in a conversation. Everybody else gets one when they come close.
+- **On something that moves:** `ride(place)`. `characters` belongs to the engine and draws in its `lateUpdate` *before* any `lateUpdate` of the gameplay: whoever moves a
+  figure there is one picture late, half a metre at 30 m/s, and with uneven pictures the driver swings back and forth through the boot. `place` is called when everything
+  has moved (all `update` hooks are over), for every picture, also when the movement of the figure is worked out less often.
 - Always `dispose()`: colours, lines and bodies are counted.
 
 ## Files

@@ -61,8 +61,6 @@ export function listen(ctx: GameContext, audio: AudioService, ear: Readonly<Poin
     events.on('vehicle:exploded', ({ vehicle }) => {
       const p = vehicle.position;
       audio.play('weapon.explosion', { position: { x: p.x, y: p.y, z: p.z } });
-      // Ears need a moment after a blast.
-      if (Math.hypot(ear.x - p.x, ear.z - p.z) < 40) for (const bus of ['ambience', 'music', 'engine'] as const) audio.duck(bus, 0.75, 1.2);
     }),
     events.on('vehicle:entered', ({ vehicle }) => audio.play(door(vehicle.def.class), { position: vehicle.position })),
     events.on('vehicle:left', ({ vehicle }) => audio.play(door(vehicle.def.class), { position: vehicle.position })),

@@ -24,6 +24,11 @@ export class Train {
   doors = 0;
   doorSide: 1 | -1 = 1;
   doorsWanted = false;
+  /** Seconds of game time until which it waits for somebody at the door, and until which its bell rings. */
+  held = 0;
+  ring = 0;
+  /** It belongs to no line: somebody brought it here. */
+  guest = false;
   decks: Deck[] = [];
   readonly velocity: Point3 = { x: 0, y: 0, z: 0 };
   readonly #time: GameClock;
@@ -48,9 +53,14 @@ export class Train {
     this.#shown = this.coaches.map(carPose);
     this.#leg = run.leg;
     // The straight hull of the whole train would cut corners; the decks replace it.
-    for (let i = 0; i < vehicle.body.numColliders(); i++) vehicle.body.collider(i).setEnabled(false);
+    this.hull(false);
     this.step(1 / 60);
     this.step(1 / 60);
+  }
+
+  hull(on: boolean): void {
+    const { body } = this.vehicle;
+    for (let i = 0; i < body.numColliders(); i++) body.collider(i).setEnabled(on);
   }
 
   /** Metres of the circuit at the first point of the train in the direction of travel. */
@@ -67,9 +77,7 @@ export class Train {
       if (!from.leaves && !rope) this.sense = this.sense > 0 ? -1 : 1;
       else this.#fresh = true;
     }
-    const k = this.sense, u = run.u, end = circuit.legs[this.#leg]!;
-    // At the seam of the circuit `u` starts again at 0 while the train still stands on the end of its leg.
-    const base = !circuit.loop && this.#leg === circuit.legs.length - 1 && u < 1 && end.u1 - u > 1 ? u + circuit.length : u;
+    const k = this.sense, base = run.along;
     for (const [i, c] of this.coaches.entries()) {
       const z = c.car.z;
       circuit.at(base - k * (z + c.front), this.#leg, A);

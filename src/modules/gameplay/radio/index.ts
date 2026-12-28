@@ -31,7 +31,7 @@ export default {
     const speakers = new Speakers(audio, broadcast);
     tuner = new Tuner(ctx, stations.values(), receiver, speakers);
     street = new Street(speakers);
-    presenter = new Presenter(ctx, (on) => receiver.speechDuck(on));
+    presenter = new Presenter(ctx, (on) => audio.speaking?.(on));
     ctx.services.provide('radio', tuner);
 
     const isPlayer = (who: { kind: string }): boolean => who.kind === 'player';
@@ -54,6 +54,11 @@ export default {
       ctx.debug.value('Radio', 'running / street', () => `${broadcast.running.length} / ${street.count}`),
       ctx.debug.action('Radio', 'next station', () => tuner.next()),
     ];
+  },
+
+  start() {
+    // A station waits 2.5 s for its recorded notes and plays computed ones instead, which sound worse: they should lie in the cache by then.
+    fetch(new URL(`${import.meta.env.BASE_URL}music/bank.bin`, document.baseURI), { priority: 'low' }).then((a) => a.arrayBuffer()).catch(() => {});
   },
 
   update(dt) {

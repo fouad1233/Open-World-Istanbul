@@ -14,8 +14,10 @@ declare module '../services.ts' {
 }
 declare module '../jobs.ts' {
   interface JobMap {
-    /** Shading data of one tile: 129 x 129 normals (half floats), 256 x 256 colours, lowest and highest point, and the cells that are paved although the map calls them grass (`slivers`). */
-    'terrain/tile': { in: TileSource; out: { normals: Uint16Array; tint: Uint8Array; low: number; high: number; slivers: Uint32Array } };
+    /** Shading data of one tile: 131 x 131 pairs of height and moves at the edge of the sea (`terrain/shore.ts`), 129 x 129 normals (half floats), 256 x 256 colours, lowest and highest point, and the cells that are paved although the map calls them grass (`slivers`). */
+    'terrain/tile': { in: TileSource; out: { heights: Float32Array; normals: Uint16Array; tint: Uint8Array; low: number; high: number; slivers: Uint32Array } };
+    /** Ground for bodies at a quay: 129 x 129 heights without the cells at the wall, and those cells as triangles. */
+    'terrain/shore': { in: TileSource; out: { heights: Float32Array; positions: Float32Array; indices: Uint32Array } | null };
     /** Terrain of the whole city plus the noise texture that all ground shaders share. */
     'terrain/far': {
       in: Pick<FarData, 'heights' | 'ground'>;

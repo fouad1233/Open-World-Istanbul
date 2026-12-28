@@ -85,7 +85,7 @@ export class TileGround {
     const { key, level, data, priority, signal } = view;
     const near = level === 'near';
     const hold = (picture: TilePicture | null): void => {
-      if (!this.#pool.hold(key, data.heights, picture)) return;
+      if (!this.#pool.hold(key, picture)) return;
       view.onDispose(() => this.#pool.release(key));
       if (near && this.#pool.holdClasses(key, data.ground)) view.onDispose(() => this.#pool.releaseClasses(key));
     };

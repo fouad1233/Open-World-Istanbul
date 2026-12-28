@@ -1,6 +1,7 @@
 import type { GameContext, Interactable, LocalText, UiService, Unsubscribe } from '@contracts';
 import '@contracts/ext/ui.ts';
 import '@contracts/ext/interaction.ts';
+import '@contracts/ext/boarding.ts';
 
 /** Texts may carry live numbers (a price, a countdown): asked again this often. */
 const REREAD_SECONDS = 0.25;
@@ -15,6 +16,7 @@ export class PromptView {
   readonly #ui: UiService;
   readonly #root = document.createElement('div');
   readonly #key = document.createElement('span');
+  readonly #cap = document.createElement('span');
   readonly #text = document.createElement('span');
   readonly #detail = document.createElement('span');
   readonly #off: Unsubscribe[] = [];
@@ -28,12 +30,11 @@ export class PromptView {
     this.#ui = ui;
     this.#root.className = 'ix-prompt ui-hit';
     this.#key.className = 'ix-prompt-key';
-    const cap = document.createElement('span'), words = document.createElement('span');
-    ui.write(cap, { tr: '{interact}', en: '{interact}' });
+    const words = document.createElement('span');
     const tap = document.createElement('i');
     tap.className = 'ui-icon';
     tap.dataset.icon = 'tap';
-    this.#key.append(cap, tap);
+    this.#key.append(this.#cap, tap);
     words.className = 'ix-prompt-words';
     this.#text.className = 'ix-prompt-text';
     this.#detail.className = 'ix-prompt-detail';
@@ -45,7 +46,7 @@ export class PromptView {
     const press = (down: boolean) => (e: Event) => {
       if (down && !this.#item) return;
       e.preventDefault();
-      ctx.services.tryGet('input')?.inject('interaction', down ? { actions: { interact: true } } : null);
+      ctx.services.tryGet('input')?.inject('interaction', down ? { actions: { [this.#item?.key ?? 'interact']: true } } : null);
     };
     this.#root.addEventListener('pointerdown', press(true));
     for (const type of ['pointerup', 'pointercancel', 'pointerleave']) this.#root.addEventListener(type, press(false));
@@ -73,10 +74,11 @@ export class PromptView {
 
   #write(item: Interactable): void {
     const text = read(item.prompt), detail = item.detail ? read(item.detail) : item.hold ? HOLD_HINT : null;
-    const key = `${text.tr}\n${text.en}\n${detail?.tr}\n${detail?.en}`;
+    const cap = `{${item.key ?? 'interact'}}`, key = `${cap}\n${text.tr}\n${text.en}\n${detail?.tr}\n${detail?.en}`;
     this.#root.toggleAttribute('data-hold', (item.hold ?? 0) > 0);
     if (key === this.#shown) return;
     this.#shown = key;
+    this.#ui.write(this.#cap, { tr: cap, en: cap });
     this.#ui.write(this.#text, text);
     this.#detail.hidden = !detail;
     if (detail) this.#ui.write(this.#detail, detail);

@@ -53,8 +53,12 @@ export class Shading {
   }
 }
 
+/** Filtered like the sheet that follows: three writes a shader for the filters it finds, and one built for "nearest" fails or stays blocky. */
 function blank(): DataTexture {
   const t = new DataTexture(new Uint8Array(4), 1, 1, RGBAFormat, UnsignedByteType);
+  t.magFilter = LinearFilter;
+  t.minFilter = LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
   t.needsUpdate = true;
   return t;
 }
@@ -62,9 +66,6 @@ function blank(): DataTexture {
 function fill(t: DataTexture, data: Uint8Array<ArrayBuffer>, width: number, height: number): void {
   t.dispose();
   t.image = { data, width, height };
-  t.magFilter = LinearFilter;
-  t.minFilter = LinearMipmapLinearFilter;
-  t.generateMipmaps = true;
   uploadOnce(t).needsUpdate = true;
 }
 

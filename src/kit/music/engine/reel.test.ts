@@ -3,7 +3,7 @@ import type { ItemInfo } from './protocol.ts';
 import { Reel } from './reel.ts';
 
 class FakeAudio {
-  src = ''; preload = ''; paused = true; ended = false; readyState = 4; currentTime = 0;
+  src = ''; preload = ''; paused = true; ended = false; readyState = 4; currentTime = 0; seeking = false;
   refuse = false;
   on = new Map<string, () => void>();
   addEventListener(t: string, f: () => void): void { this.on.set(t, f); }
@@ -59,6 +59,21 @@ describe('Reel', () => {
     expect(audio.paused).toBe(true);
     press();
     expect(audio.paused).toBe(false);
+  });
+
+  it('says that a song is still loading, and gives up a line that brings nothing', async () => {
+    const { audio, reel, lost } = setup();
+    audio.readyState = 0;
+    reel.update([item], 110);
+    expect(reel.ready).toBe(false);
+    reel.update([item], 116);
+    audio.readyState = 4;
+    reel.update([item], 117);
+    expect(reel.ready).toBe(true);
+    audio.readyState = 1;
+    for (let t = 118; t < 135 && !lost.length; t++) reel.update([item], t);
+    expect(lost).toEqual([item]);
+    expect(reel.ready).toBe(true);
   });
 
   it('reports a file that cannot be played', () => {

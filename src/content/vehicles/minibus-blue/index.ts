@@ -22,7 +22,7 @@ const GRILLES: GrilleShape[] = [
 
 const rows = (from: number, count: number, left: 0 | 1 | 2, right: 0 | 1 | 2): BusRow[] => Array.from({ length: count }, (_, i) => ({ z: from + i * 0.72, floor: FLOOR, left, right }));
 const cabin: BusCabin = {
-  floor: [[-3.0, FLOOR]], driver: [-0.62, 1.34, -2.2], rail: 2.38, poles: [-1.75, 2.3],
+  floor: [[-3.0, FLOOR]], driver: [-0.5, 1.34, -1.95], rail: 2.38, poles: [-1.75, 2.3],
   rows: [...rows(-1.25, 4, 2, 1), ...rows(2.0, 1, 2, 1), { z: 2.9, floor: FLOOR, left: 2, right: 2 }],
   seat: '#7c2f3a', seatShell: '#4f545c',
 };
@@ -43,12 +43,13 @@ function minibus(b: ModelBuilderApi, seed: number): void {
   const { wall } = box, [from, to] = LINES[Math.abs(seed) % LINES.length]!;
   boxBody(b, box, {
     windows: [
-      { z: [-1.86, 3.1], y: [1.45, 2.22], panes: 5, side: 'l' },
-      { z: [-1.82, 3.1], y: [1.45, 2.22], panes: 5, side: 'r' },
+      { z: [-1.73, 3.1], y: [1.45, 2.22], panes: 5, side: 'l' },
+      { z: [-1.73, 3.1], y: [1.45, 2.22], panes: 5, side: 'r' },
     ],
+    // The nose leans back half a metre: a door that starts further forward runs into the windscreen.
     doors: [
-      { name: 'door.1', z: [-3.08, -2.0], y: [0.45, 2.3], side: 'r', leaves: 2 },
-      { name: 'door.fl', z: [-3.0, -2.0], y: [0.72, 2.28], side: 'l', glassFrom: 1.42 },
+      { name: 'door.1', z: [-2.71, -1.86], y: [0.45, 2.3], side: 'r', leaves: 2 },
+      { name: 'door.fl', z: [-2.71, -1.86], y: [0.72, 2.28], side: 'l', glassFrom: 1.42 },
     ],
     screens: [box.screen('nose', 1.06, 1.42, 2.36, 0.14, 0.98), box.screen('tail', 0.82, 1.55, 2.25, 0.14)],
     openings: [wrapLoop(box, 'nose', HEAD.shape, HEAD.round), wrapLoop(box, 'tail', TAIL.shape, TAIL.round), ...GRILLES.map((g) => grilleLoop(box, g))],
@@ -74,7 +75,7 @@ function minibus(b: ModelBuilderApi, seed: number): void {
     const run = (z0: number, z1: number): void => {
       for (const [y0, y1] of [[1.24, 1.34], [1.15, 1.18]] as const) decal(c, box, [wall.side(z0, y0), wall.side(z0, y1), wall.side(z1, y1), wall.side(z1, y0)], 'metal-painted', '#14467f', 0.004);
     };
-    run(-1.92, 3.3);
+    run(-1.78, 3.3);
   });
   b.mirrorX((c, side) => wallText(c, box, wall.side(0.9, 0.92), `${from} - ${to}`, 0.17, 'white', { side, weight: 0.17 }));
   // Route cards: low in the windscreen on the kerb side, in the side window and at the back.
@@ -91,7 +92,7 @@ const def: VehicleDef = {
   ...m,
   physics: carPhysics('minibus', { ...m.dimensions, wheelbaseMid: 0.08 }, { mass: 4200, power: 110, topSpeedKmh: 120 }),
   wheels: boxWheels(box),
-  seats: busSeats(box, cabin, 'door.1.a', -2.5, 16),
+  seats: busSeats(box, cabin, 'door.1.a', -2.28, 16),
   sound: { engine: 'diesel', horn: 'melody' },
   colliders: boxColliders(box),
   build: (b, { seed }) => minibus(b, seed),

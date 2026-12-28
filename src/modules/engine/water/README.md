@@ -37,7 +37,7 @@ flowchart LR
 | `sea-map.ts` | that map as textures and for `exposureAt` |
 | `shore-field.ts`, `shore-window.ts` | exact shoreline within 512 m of the camera: foam, shallow water, bridge piers |
 | `ripples.ts`, `textures.ts`, `rain-rings.ts` | everything too small for the mesh |
-| `horizon.ts` | what stands on the shore in every direction: mirrored houses by day, columns of light at night |
+| `horizon.ts` | what stands on the shore in every direction: mirrored houses by day, columns of light at night; a direction with dozens of lamps is dimmed as a whole and its strongest lamps stand out, so the streaks stay apart |
 | `optics.ts`, `water-material.ts` | Fresnel, water colour, glitter, foam |
 | `wake-trails.ts`, `wakes.ts` | ring buffer of ribbon pieces (pure logic) and its mesh, all boats in one draw call |
 | `ponds.ts`, `underwater.ts` | lakes above sea level (tile layer); veils around a camera below the surface |

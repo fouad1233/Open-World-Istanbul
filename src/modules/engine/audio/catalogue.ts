@@ -2,6 +2,7 @@ import type { AudioBus } from '@contracts';
 import type { SoundId } from '@contracts/ext/audio.ts';
 import { live } from './live/index.ts';
 import { recipes } from './recipes/index.ts';
+import { PACK } from './samples/pack.ts';
 
 /** How the mixer treats a sound. How it is made: `recipes/` (drawn into memory) or `live/` (follows the game). */
 export interface SoundInfo {
@@ -21,22 +22,26 @@ export interface SoundInfo {
   vary: number;
   /** Share sent to the reverb. */
   wet: number;
+  /** Loops of the same id that may sound together. */
+  most: number;
+  /** dB the mixer adds. What frightens is loud already: it keeps its level while everything else was brought nearer to it. */
+  trim: number;
 }
 
 type Rule = Partial<Omit<SoundInfo, 'loop' | 'variants' | 'seconds' | 'level'>>;
-const BASE: Rule = { bus: 'sfx', ref: 4, weight: 1, vary: 0, wet: 0.5 };
+const BASE: Rule = { bus: 'sfx', ref: 4, weight: 1, vary: 0, wet: 0.5, most: 2, trim: 0 };
 
 /** The longest matching beginning wins; later fields override earlier ones. */
 const RULES: ReadonlyArray<readonly [prefix: string, rule: Rule]> = [
-  ['engine.', { bus: 'engine', ref: 7, weight: 1, wet: 0.35 }],
+  ['engine.', { bus: 'engine', ref: 7, weight: 1, wet: 0.35, most: 3 }],
   ['engine.jet', { ref: 60 }], ['engine.rotor', { ref: 40 }], ['engine.propeller', { ref: 25 }], ['engine.marine-diesel', { ref: 18 }],
   ['engine.f1', { ref: 18 }], ['engine.v1', { ref: 11 }], ['engine.v8', { ref: 10 }], ['engine.truck', { ref: 10 }], ['engine.bus', { ref: 9 }],
   ['engine.tram', { ref: 9 }], ['engine.train', { ref: 16 }], ['engine.metro', { ref: 12 }], ['engine.electric', { ref: 4 }],
-  ['horn.', { ref: 10, weight: 2, wet: 0.7 }], ['horn.ferry', { ref: 90, weight: 3 }], ['horn.train', { ref: 45 }], ['horn.truck', { ref: 24 }],
-  ['siren.', { ref: 28, weight: 2, wet: 0.7 }],
-  ['tyre.', { bus: 'engine', ref: 6, weight: 0.8, wet: 0.3 }], ['tyre.skid', { ref: 11, weight: 1.6, wet: 0.5 }],
+  ['horn.', { ref: 10, weight: 2, wet: 0.7, trim: -6 }], ['horn.ferry', { ref: 90, weight: 3 }], ['horn.train', { ref: 45 }], ['horn.truck', { ref: 24 }],
+  ['siren.', { ref: 28, weight: 2, wet: 0.7, trim: -6 }], ['vehicle.alarm', { trim: -6 }],
+  ['tyre.', { bus: 'engine', ref: 6, weight: 0.8, wet: 0.3, most: 4 }], ['tyre.skid', { ref: 11, weight: 1.6, wet: 0.5 }],
   ['wind.', { bus: 'engine', wet: 0 }],
-  ['crash.', { ref: 14, weight: 2.5, vary: 0.08, wet: 0.7 }],
+  ['crash.', { ref: 14, weight: 2.5, vary: 0.08, wet: 0.7, trim: -5 }],
   ['vehicle.', { ref: 4, vary: 0.03 }], ['vehicle.gear', { ref: 3, weight: 1.5 }], ['vehicle.gear-air', { ref: 6 }], ['vehicle.backfire', { ref: 10, weight: 1.5 }], ['vehicle.reverse-beep', { ref: 9, vary: 0 }],
   ['vehicle.indicator', { ref: 1, vary: 0, wet: 0 }], ['vehicle.bicycle-bell', { ref: 7 }],
   ['rail.', { ref: 12, weight: 1.5 }],
@@ -47,9 +52,9 @@ const RULES: ReadonlyArray<readonly [prefix: string, rule: Rule]> = [
   ['animal.', { bus: 'ambience', ref: 6, vary: 0.08, wet: 0.5 }], ['animal.gull', { ref: 14 }], ['animal.crow', { ref: 12 }], ['animal.dog', { ref: 13 }],
   ['animal.cat-purr', { ref: 0.8, vary: 0, wet: 0 }], ['animal.crickets', { vary: 0.02 }], ['animal.cicadas', { ref: 10, vary: 0.02 }],
   ['people.', { bus: 'ambience', ref: 7, wet: 0.5 }], ['people.construction', { ref: 22 }],
-  ['weapon.', { ref: 25, weight: 3, vary: 0.04, wet: 1 }], ['weapon.explosion', { ref: 70, weight: 5, vary: 0.08 }],
+  ['weapon.', { ref: 25, weight: 3, vary: 0.04, wet: 1, trim: -6 }], ['weapon.explosion', { ref: 70, weight: 5, vary: 0.08, trim: -10 }],
   ['weapon.reload', { ref: 2, wet: 0.3 }], ['weapon.empty', { ref: 2, wet: 0.3 }], ['weapon.melee', { ref: 2, wet: 0.2 }], ['weapon.thrown', { ref: 2, wet: 0.2 }], ['weapon.whizz', { ref: 3, wet: 0.2 }],
-  ['impact.', { ref: 5, weight: 1.2, vary: 0.1 }],
+  ['impact.', { ref: 5, weight: 1.2, vary: 0.1, trim: -4 }],
   ['ui.', { bus: 'ui', weight: 10, wet: 0 }],
   ['home.', { ref: 2, vary: 0.03, wet: 0.4 }],
 ];
@@ -59,8 +64,9 @@ export function soundInfo(id: string): SoundInfo {
   let info = infos.get(id);
   if (!info) {
     const rule = Object.assign({}, BASE, ...RULES.filter(([p]) => id.startsWith(p)).sort((a, b) => a[0].length - b[0].length).map(([, r]) => r)) as Required<Rule>;
-    const r = recipes[id as SoundId];
-    infos.set(id, (info = { ...rule, loop: r ? !!r.loop : id in live, seconds: r && !r.loop ? r.seconds : 0, variants: r?.variants ?? 1, level: r?.level ?? -20 }));
+    // A recording that takes the place of a computed sound has its own number of takes and its own length.
+    const r = recipes[id as SoundId], takes = PACK[id]?.takes, seconds = takes ? Math.max(...takes.map(([, length]) => length)) : (r?.seconds ?? 0);
+    infos.set(id, (info = { ...rule, loop: r ? !!r.loop : id in live, seconds: r && !r.loop ? seconds : 0, variants: takes?.length ?? r?.variants ?? 1, level: r?.level ?? -20 }));
   }
   return info;
 }

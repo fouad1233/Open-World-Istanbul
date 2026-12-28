@@ -61,6 +61,7 @@ export class Crew {
     if (handle?.playClip && !('mount' in handle) && twoWheeled(v.def) && seat.pose !== 'stand') handle.playClip(v.def.kind === 'bike' ? 'sit-ride.motorcycle' : 'sit-ride.bicycle');
     else handle?.play(this.#pose(v, id));
     this.#seat(place, handle);
+    if (handle) handle.ride?.(() => this.#seat(place, handle));
     this.#ctx.events.emit('vehicle:entered', { vehicle: v, who, seat: id });
     return true;
   }
@@ -99,10 +100,11 @@ export class Crew {
     return best;
   }
 
-  /** Every frame, after everything has moved. */
+  /** Every frame, after everything has moved. `characters` has drawn its people by then and asks for the seat itself; this is for simpler figures. */
   update(): void {
     for (const [who, place] of this.#inside) {
-      this.#seat(place, handleOf(who));
+      const handle = handleOf(who);
+      if (!handle?.ride) this.#seat(place, handle);
       if (place.vehicle.def.kind === 'bicycle') this.#pedal(who, place);
     }
   }
@@ -139,6 +141,7 @@ export class Crew {
     this.#inside.delete(who);
     v.occupants.delete(seat);
     const handle = handleOf(who);
+    handle?.ride?.(null);
     if (handle?.mount) handle.mount = null;
     if (handle?.tilt) handle.tilt.pitch = handle.tilt.roll = 0;
     if (seatOf(v, seat)!.role === 'driver') {

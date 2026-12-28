@@ -14,7 +14,7 @@ export interface Stage {
   draw(): void;
 }
 
-export async function makeStage(webgl: boolean, evening: boolean): Promise<Stage> {
+export async function makeStage(webgl: boolean, evening: boolean, reach: number): Promise<Stage> {
   const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: webgl }), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 900);
   renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = THREE.AgXToneMapping;
@@ -29,8 +29,9 @@ export async function makeStage(webgl: boolean, evening: boolean): Promise<Stage
   sun.position.set(-26, evening ? 13 : 38, 22);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 120 });
-  sun.shadow.normalBias = 0.02;
+  Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 120 });
+  // As in the cascades of the game: with less, every shirt carries wavy bands of its own shadow.
+  sun.shadow.normalBias = ((reach * 2) / 2048) * 1.4 + 0.012;
   scene.add(sun, sun.target);
   const plane = new THREE.Mesh(new THREE.PlaneGeometry(600, 600, 40, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardNodeMaterial({ color: '#9b958a', roughness: 0.95 }));
   plane.receiveShadow = true;

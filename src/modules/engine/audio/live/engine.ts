@@ -4,9 +4,9 @@ import { withRecording } from '../samples/library.ts';
 import { ENGINE_TAKES } from '../samples/takes.ts';
 import { blend, rateOf, type Blend } from './crossfade.ts';
 import type { EngineSpec } from './engine-specs.ts';
-import type { LiveFactory } from './rig.ts';
+import { biquad, pace, slide, type LiveFactory } from './rig.ts';
 
-const GLIDE = 0.04, FADE = 0.12;
+const FADE = 0.12;
 interface Slot { take: number; source: AudioBufferSourceNode; gain: GainNode; level: number }
 const now: Blend = { index: 0, mix: 0 };
 
@@ -16,7 +16,7 @@ const now: Blend = { index: 0, mix: 0 };
  */
 export const engine = (spec: EngineSpec): LiveFactory => (ctx, output) => {
   const takes = ENGINE_TAKES[spec.takes]!, speeds = takes.map((t) => t.rpm!);
-  const tone = ctx.createBiquadFilter(), master = ctx.createGain(), born = ctx.currentTime;
+  const tone = biquad(ctx), master = ctx.createGain(), born = ctx.currentTime;
   tone.type = 'lowpass';
   tone.Q.value = 0.4;
   master.gain.value = 0;
@@ -25,9 +25,9 @@ export const engine = (spec: EngineSpec): LiveFactory => (ctx, output) => {
   const slots: [Slot | null, Slot | null] = [null, null];
   let buffer: AudioBuffer | null = null, over = false, rpm = spec.idle, load = 0, loud = 0, cabin = 0, doppler = 1;
 
-  const glide = (p: AudioParam, value: number, tau = GLIDE): void => {
+  const glide = (p: AudioParam, value: number, tau = pace.tau): void => {
     if (ctx.currentTime <= born) p.value = value;
-    else p.setTargetAtTime(value, ctx.currentTime, tau);
+    else slide(p, value, ctx.currentTime, tau);
   };
   const drop = (i: 0 | 1): void => {
     const s = slots[i];

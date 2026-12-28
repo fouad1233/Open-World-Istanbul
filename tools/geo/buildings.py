@@ -108,6 +108,7 @@ def compile_buildings(window: tuple[float, float, float] | None, processes: int,
     kind = np.array([facts.kind_of(b) for b in records])
     mapped = np.array([facts.heights_of(b, k) for b, k in zip(records, kind)])
     log["heights ignored: one template on 10,000 houses"] = sum(facts.is_stamp(b) for b in records)
+    log["heights ignored: from sea level, without storeys"] = facts.same_import(records, mapped)
     known = np.maximum(mapped[:, 0], mapped[:, 1] * facts.FLOOR_M)
     centre = shapely.get_coordinates(shapely.centroid(np.where(shapely.is_empty(polys), shapely.Point(X0 - 1, Z0 - 1), polys)))
     keep, outline = clean.select(records, polys, kind, known, log)

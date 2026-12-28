@@ -28,9 +28,10 @@ export class Dome {
     material.lights = false;
     material.depthWrite = false;
     const direction = varying(positionGeometry);
-    // Exactly on the far plane: no size to choose, nothing is ever behind it.
+    // On the far plane: no size to choose, nothing is ever behind it. Without reversed depth it stays a few steps in front of it (100 km):
+    // rounding put single triangles of the box behind the plane, and a pale wedge of nothing stood in the sky.
     const clip = cameraProjectionMatrix.mul(cameraViewMatrix).mul(vec4(positionGeometry.add(cameraPosition), 1)).toVar();
-    material.vertexNode = vec4(clip.xy, reversedDepth ? float(0) : clip.w.mul(0.9999999), clip.w);
+    material.vertexNode = vec4(clip.xy, reversedDepth ? float(0) : clip.w.mul(0.999998), clip.w);
     material.fragmentNode = Fn(() => {
       const d = normalize(direction).toVar();
       const color = this.color(d, true).toVar();

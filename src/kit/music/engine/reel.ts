@@ -7,6 +7,8 @@ const EARLY = 7;
 const DRIFT = 1.2;
 /** Seconds between two jumps, so that a slow line can fill its buffer. */
 const PATIENCE = 6;
+/** Seconds without a sound after which the station stops waiting for the file and composes something instead. */
+const GIVE_UP = 12;
 
 export class Reel {
   private readonly folder: string;
@@ -19,6 +21,9 @@ export class Reel {
   private asked = false;
   private jumped = -Infinity;
   private waiting = false;
+  /** Programme time since which the recording should be heard but is not. */
+  private silent = NaN;
+  private now = -Infinity;
 
   /** `failed` is called when a file cannot be played; the station then composes something in its place. */
   constructor(ctx: AudioContext, output: AudioNode, folder: string, failed: (item: ItemInfo) => void) {
@@ -29,18 +34,33 @@ export class Reel {
     ctx.addEventListener('statechange', this.follow);
   }
 
+  /** False while a recording is on the air but cannot be heard yet. */
+  get ready(): boolean {
+    const { element, item } = this;
+    return !item || this.now < item.start || !element || element.ended || (!element.paused && !element.seeking && element.readyState >= 3);
+  }
+
   update(items: readonly ItemInfo[], time: number): void {
+    this.now = time;
     const next = items.find((i) => i.file && time > i.start - EARLY && time < i.start + i.seconds) ?? null;
     if (next?.start !== this.item?.start) this.load(next);
     const { element, item } = this;
     if (!element || !item || element.ended || this.ctx.state !== 'running') return;
     const at = time - item.start;
-    if (at < 0 || element.readyState < 1) return;
+    if (at < 0) return;
+    if (element.readyState < 1) {
+      if (Number.isNaN(this.silent)) this.silent = time;
+      else if (time - this.silent > GIVE_UP) this.lose(item);
+      return;
+    }
     if (Math.abs(element.currentTime - at) > DRIFT && time - this.jumped > PATIENCE) {
       this.jumped = time;
       // The jump itself takes a moment.
       element.currentTime = Math.min(item.seconds, at + 0.15);
     }
+    if (this.ready || this.waiting) this.silent = NaN;
+    else if (Number.isNaN(this.silent)) this.silent = time;
+    else if (time - this.silent > GIVE_UP) return this.lose(item);
     if (element.paused && !this.asked && !this.waiting) this.play(element);
   }
 
@@ -52,7 +72,13 @@ export class Reel {
     this.element = null;
   }
 
+  private lose(item: ItemInfo): void {
+    this.load(null);
+    this.failed(item);
+  }
+
   private load(item: ItemInfo | null): void {
+    this.silent = NaN;
     this.item = item;
     this.jumped = -Infinity;
     this.asked = false;
@@ -68,9 +94,7 @@ export class Reel {
       this.element.preload = 'auto';
       this.element.addEventListener('error', () => {
         const lost = this.item;
-        if (!lost || !this.element?.getAttribute('src')) return;
-        this.load(null);
-        this.failed(lost);
+        if (lost && this.element?.getAttribute('src')) this.lose(lost);
       });
       this.source = this.ctx.createMediaElementSource(this.element);
       this.source.connect(this.output);

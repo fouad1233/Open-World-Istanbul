@@ -41,6 +41,9 @@ def test_facts() -> None:
     assert kind(shop="bakery") == "retail" and kind(kind="apartments", shop="bakery") == "apartments" and kind(name="Atatürk İlkokulu") == "school"
     assert bld_facts.colour_of("#A1634F") == 0x1A1634F and bld_facts.colour_of("Light grey") == 0x1D3D3D3 and bld_facts.colour_of("Turuncu") and not bld_facts.colour_of("many")
     assert bld_facts.heights_of(building("w1", None, height=275, levels=35), 0)[:2] == (0.0, 35)
+    towers = [building("w1", shapely.box(0, 0, 30, 30), height=275, levels=35), building("w2", shapely.box(60, 0, 72, 12), height=272), building("w3", shapely.box(900, 0, 912, 12), height=272)]
+    facts_of = np.array([bld_facts.heights_of(b, 0) for b in towers])
+    assert bld_facts.same_import(towers, facts_of) == 1 and facts_of[:, 0].tolist() == [0, 0, 272]
     mapped = [[60.0, 0, 0.0, 0.0], [60.0, 0, 0.0, 0.0], [9.0, 0, 0.0, 0.0]]
     assert bld_facts.lower_podiums(mapped, {0: [1, 2]}, [0, 0, 0]) == 1 and mapped[0][:2] == (0.0, 3)
 

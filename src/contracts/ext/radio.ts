@@ -24,6 +24,8 @@ export interface StationVoice {
   stop(): void;
   nowPlaying(): { title: string; artist: string };
   onAir?(): OnAir | null;
+  /** False while the item on the air cannot be heard yet because its file is on the way. */
+  ready?(): boolean;
 }
 
 export interface WheelEntry {

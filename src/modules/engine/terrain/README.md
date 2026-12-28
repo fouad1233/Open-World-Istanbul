@@ -11,6 +11,8 @@ flowchart TB
   end
   W[world: addLayer] -->|near, mid| T --> P[tile-pool.ts<br/>texture arrays, one layer per tile]
   W -->|near| C[heightfield collider<br/>only with physics]
+  ED["@kit/waterfront/edge.ts<br/>exact edge of the sea"] --> SH[shore.ts] --> T
+  SH -->|jobs/shore.ts: cells at the wall as triangles| C
   E[world:tile] --> TG[tile-ground.ts<br/>which tile, which grid, frustum]
   E --> FG[far-ground.ts<br/>cuts loaded tiles out]
   P --> TM[tile-materials.ts<br/>near: two classes per pixel<br/>mid: colour picture] --> TG
@@ -24,6 +26,7 @@ flowchart TB
 
 | File | Job |
 | --- | --- |
+| `shore.ts` | Quays: which nodes move onto the coastline, and the ground for bodies there |
 | `ground-look.ts` | How every ground class looks: change colours, softness of edges and patchiness **here** |
 | `ground-shading.ts` | TSL shared by all three materials, so near, mid and far ground match where they meet |
 | `waves.ts`, `meadow.ts` | Straw, soil and brightness: numbers for shader and processor, and the service `terrain` that tells them to what grows there |
@@ -36,6 +39,7 @@ flowchart TB
 ## How it works
 
 - **Same surface everywhere.** The near grid has exactly the triangles of `gridIndices`, so wheels, feet, `groundHeight` and the picture agree.
+- **Quays.** Beside every height stand three packed bytes: metres sideways (x, z) and metres up for the coarse squares. At a quay one row of near nodes moves to the top of the wall and the next one to its foot, both exactly on the coastline, with no extra triangle or texture read. The wall itself is drawn by `streets`. Districts with their own ground keep it (`yieldTo` in `edge.ts`).
 - **No gaps.** A tile and its piece of the far city are exchanged in the frame of `world:tile`. Skirts hide the cracks between grids with different squares.
 - **No visible change.** Between half and 85 % of the near radius the near ground turns into the plain look of the middle ring, and between half and 90 % of the middle radius that one takes the averaged picture of the far city. When a tile changes its ring both sides look the same already. The near material is close to the limit of 16 textures per shader (shadow maps and mirrors count): it reads the normals at its corners and the looks from uniforms. Put no texture into it.
 - **Strips between two carriageways** that the map calls grass are painted as asphalt (`slivers` of `kit/world`).

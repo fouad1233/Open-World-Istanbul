@@ -1,5 +1,6 @@
-import { AdditiveBlending, DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Matrix4, MeshBasicNodeMaterial, PlaneGeometry, Vector3, type PerspectiveCamera, type Scene, type SpotLight } from 'three/webgpu';
-import { attribute, exp, positionWorld, sin, smoothstep, uv, varying } from 'three/tsl';
+import { AdditiveBlending, DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Matrix4, MeshBasicNodeMaterial, PlaneGeometry, Vector3, type PerspectiveCamera, type Scene, type SpotLight, type Node } from 'three/webgpu';
+import { attribute, exp, floor, fract, mix, positionWorld, smoothstep, uv, varying, vec2 } from 'three/tsl';
+import { hash2 } from '@kit/render/noise.ts';
 import { mirror } from '@kit/render/mirror.ts';
 import type { Air } from '../sky/air.ts';
 
@@ -31,6 +32,12 @@ export function streakOf(way: number, eye: number, lamp: number): Streak | null 
   return { near: middle * 0.5, middle, far: middle + (1 - middle) * 0.42, distance, width: 0.14 + distance * 0.035, mirror: mirror * (1 - distance / REACH) };
 }
 
+/** Irregular patches, 0..1, one unit wide. Sines would show their weave in a strip this narrow. */
+function patches(p: Node<'vec2'>): Node<'float'> {
+  const cell = floor(p).toConst(), f = fract(p).toConst(), s = f.mul(f).mul(f.mul(-2).add(3)).toConst(), at = (x: number, y: number): Node<'float'> => hash2(cell.add(vec2(x, y)) as unknown as Node<'vec2'>);
+  return mix(mix(at(0, 0), at(1, 0), s.x), mix(at(0, 1), at(1, 1), s.x), s.y) as unknown as Node<'float'>;
+}
+
 /** Long reflections of the burning lamps on wet streets: flat strips on the ground, one draw call, only at night in the wet. */
 export class LampMirrors {
   readonly mesh: InstancedMesh;
@@ -52,8 +59,8 @@ export class LampMirrors {
     const p = uv().sub(0.5).mul(2).toVar(), tint = varying(attribute<'vec3'>('tint', 'vec3'));
     const line = exp(p.x.mul(p.x).mul(-5)).mul(exp(p.y.mul(p.y).mul(-3.2))).mul(smoothstep(1, 0.7, p.y.abs())).mul(smoothstep(1, 0.7, p.x.abs()));
     // Puddles mirror, stones between them only shimmer.
-    const at = positionWorld.xz, ripple = sin(at.x.mul(3.1).add(sin(at.y.mul(2.3)).mul(1.4))).mul(sin(at.y.mul(3.7).add(sin(at.x.mul(1.9)).mul(1.7))));
-    const water = smoothstep(-0.45, 0.35, ripple).mul(0.75).add(0.25);
+    const at = positionWorld.xz.toConst() as unknown as Node<'vec2'>, puddles = patches(at.div(1.9) as unknown as Node<'vec2'>).mul(0.7).add(patches(at.div(0.55).add(17.3) as unknown as Node<'vec2'>).mul(0.3));
+    const water = smoothstep(0.42, 0.6, puddles).mul(0.8).add(0.2);
     m.colorNode = tint.mul(line).mul(water).mul(varying(air.transmittance(positionWorld).a));
     const geometry = new PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
     geometry.setAttribute('tint', this.#tint);

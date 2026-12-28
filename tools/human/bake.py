@@ -10,7 +10,7 @@ from scipy.spatial import cKDTree
 
 import mesh
 from levels import Part
-from piece import Piece
+from piece import SLOT, Piece
 from raster import fill, interpolate
 
 
@@ -88,9 +88,12 @@ def tile(part: Part, s: Piece, seen: np.ndarray, size: int, paint=None) -> np.nd
     normal = tx.tangent((k[..., None] * fine[i]).sum(1))
     take = lambda a: (k.reshape(*k.shape, *[1] * (a.ndim - 1)) * a[i]).sum(1)
     shade = take(s.v['shade']) * (0.35 + 0.65 * take(seen))
-    mask = np.zeros(len(shade))
+    mask, slot = np.zeros(len(shade)), np.asarray(part.slot)[t[tx.ids, 0]]
+    # A sole has so few points that its neighbours in the upper gave it stripes and spots like dirt.
+    rubber = slot == SLOT['sole']
+    normal[rubber], shade[rubber] = [0, 0, 1], 0.9
     if paint:
-        relief, bright, mask = paint(tx, {'p': take(s.v['p']), 'x': tx.x, 'n': tx.n, 'w': take(s.v['w']), 'slot': np.asarray(part.slot)[t[tx.ids, 0]]})
+        relief, bright, mask = paint(tx, {'p': take(s.v['p']), 'x': tx.x, 'n': tx.n, 'w': take(s.v['w']), 'slot': slot})
         normal[:, :2] += tx.slope(relief)
         shade = shade * bright
     return encode(tx, normal, shade, mask)

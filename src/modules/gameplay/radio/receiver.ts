@@ -6,6 +6,8 @@ import { StaticNoise } from './static-noise.ts';
 
 /** Shortest time between two stations: the ear needs the static to believe in a dial. */
 const SEEK = 0.32;
+/** Seconds of silence after which the radio hisses. */
+const STALLED = 0.4;
 
 interface Rig {
   ctx: AudioContext;
@@ -26,6 +28,8 @@ export class Receiver {
   /** Context time since which the dial has been moving. */
   private since = 0;
   private found = false;
+  /** Context time since which a found station has been silent; 0 = it plays. */
+  private silent = 0;
 
   constructor(audio: AudioService, broadcast: Broadcast) {
     this.audio = audio;
@@ -52,12 +56,6 @@ export class Receiver {
     return this.playing && this.found ? this.broadcast.onAir(this.playing.id) : null;
   }
 
-  /** Turns the music down while somebody speaks. */
-  speechDuck(on: boolean): void {
-    const { rig } = this;
-    rig?.volume.gain.setTargetAtTime(on ? 0.42 : 1, rig.ctx.currentTime, on ? 0.12 : 0.4);
-  }
-
   update(): void {
     const rig = this.power();
     if (!rig) return;
@@ -75,15 +73,16 @@ export class Receiver {
       node.connect(rig.music);
       this.playing = { id: this.wanted, node };
     }
-    if (!this.found && now - this.since > SEEK && this.broadcast.onAir(this.wanted)) {
+    if (!this.found && now - this.since > SEEK && this.broadcast.onAir(this.wanted) && this.broadcast.ready(this.wanted)) {
       this.found = true;
+      this.silent = 0;
       rig.hiss.settle(0.35);
       rig.music.gain.setTargetAtTime(1, now, 0.12);
       // A station that is not quite tuned in sounds thin, then opens up.
       rig.tone.frequency.cancelScheduledValues(now);
       rig.tone.frequency.setValueAtTime(1600, now);
       rig.tone.frequency.exponentialRampToValueAtTime(18000, now + 0.7);
-    }
+    } else if (this.found) this.listen(rig, now, this.broadcast.ready(this.wanted));
   }
 
   dispose(): void {
@@ -91,6 +90,20 @@ export class Receiver {
     this.handle?.stop(0);
     this.rig?.hiss.dispose();
     this.rig?.volume.disconnect();
+  }
+
+  /** The line is slow: a soft hiss says that the radio is on and the song on its way. */
+  private listen(rig: Rig, now: number, ready: boolean): void {
+    if (!ready) {
+      if (!this.silent) this.silent = now;
+      else if (this.silent > 0 && now - this.silent > STALLED) {
+        this.silent = -1;
+        rig.hiss.wait();
+      }
+    } else if (this.silent) {
+      if (this.silent < 0) rig.hiss.settle(0.35);
+      this.silent = 0;
+    }
   }
 
   private unplug(now: number): void {

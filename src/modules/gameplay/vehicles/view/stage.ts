@@ -67,6 +67,7 @@ export class Stage {
   readonly #p = new Vector3();
   readonly #one = new Vector3(1, 1, 1);
   readonly #a: Point3 = { x: 0, y: 0, z: 0 };
+  #night = 0;
 
   constructor(ctx: GameContext, render: RenderService, physics: PhysicsService, models: VehicleModels) {
     this.#ctx = ctx;
@@ -95,9 +96,15 @@ export class Stage {
     v.model.root.removeFromParent();
   }
 
+  /** The lamps go along as soon as a vehicle has its place for the picture: `lights` looks at them before `update` below, which would be one picture late. */
+  carry(v: VehicleActor): void {
+    const p = this.#props.get(v);
+    p?.beams?.update(v.position, v.turn, p.power, v.lights === 'high', this.#night, true);
+  }
+
   /** Once per frame, after everything has moved. */
   update(dt: number, all: Iterable<VehicleActor>): void {
-    const { camera, quality } = this.#render, { services, time } = this.#ctx, eye = camera.position, vfx = services.tryGet('vfx'), lights = services.tryGet('lights'), night = services.tryGet('environment')?.night ?? 0;
+    const { camera, quality } = this.#render, { services, time } = this.#ctx, eye = camera.position, vfx = services.tryGet('vfx'), lights = services.tryGet('lights'), night = (this.#night = services.tryGet('environment')?.night ?? 0);
     // A telephoto lens sees details from further away.
     const zoom = Math.max(1, NORMAL_VIEW / Math.tan((camera.fov / 2) * (Math.PI / 180))), end = Math.min(SILHOUETTE, quality.farRadius);
     let turn = 0;
@@ -114,7 +121,7 @@ export class Stage {
 
       // Lamps of far cars blink just as well 15 times a second.
       if (d < 40 || dt > 0.03 || !((time.frame + turn++) & 3)) shine(v, time.elapsed, v.salt, power(v, time.elapsed), p.power);
-      if (d < LAMPS && lights) (p.beams ??= new Beams(lights, this.#models.peek(v.def, 0, v.livery)?.lamps ?? [])).update(at, v.turn, p.power, v.lights === 'high', night, moved);
+      if (d < LAMPS && lights) (p.beams ??= new Beams(lights, this.#models.peek(v.def, 0, v.livery)?.lamps ?? [])).update(at, v.turn, p.power, v.lights === 'high', night, moved && v.mode === 'parked');
       else if (p.beams) {
         p.beams.dispose();
         p.beams = null;

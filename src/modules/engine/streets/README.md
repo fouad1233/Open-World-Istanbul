@@ -16,6 +16,7 @@ flowchart LR
     T --> P[paint.ts] --> M
     T --> B[barriers.ts] --> SO & SC[screens]
     D --> SC
+    Q[quay.ts<br/>wall at the sea] --> SO
     G & SO --> C[cells.ts<br/>colliders per 128 m]
   end
   R[roads service<br/>lanes on bridges] -.-> D

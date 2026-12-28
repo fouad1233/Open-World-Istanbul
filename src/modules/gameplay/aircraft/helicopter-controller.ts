@@ -124,7 +124,11 @@ export class HelicopterController implements VehicleController {
     this.#speed = -(f.velocity.x * f.back.x + f.velocity.y * f.back.y + f.velocity.z * f.back.z);
     if (vehicle.health > this.#seen) this.#mend();
     this.#seen = vehicle.health;
-    if (vehicle.mode !== 'dynamic') return;
+    if (vehicle.mode !== 'dynamic') {
+      // Held by a script or a cutscene: the instruments still have to know how high it hangs.
+      if (vehicle.driver) this.height = this.#measure();
+      return;
+    }
 
     const manned = vehicle.driver !== null, running = vehicle.engineOn && !this.engine.failed;
     this.engine.step(1, 0, vehicle.engineOn, vehicle.health, dt);

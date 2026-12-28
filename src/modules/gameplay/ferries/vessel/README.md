@@ -4,6 +4,7 @@
 flowchart LR
   S[Sailor] --> V["vessel.ts<br/>vehicle, or body and model of our own"] --> D[deck to stand on]
   V --> L["landing.ts<br/>gangway, ropes"]
+  L --> G["gangway.ts<br/>the way on and off for F"]
   V --> P["passengers.ts<br/>figures, seats"]
   J[ships.ts in a worker] --> V
 ```

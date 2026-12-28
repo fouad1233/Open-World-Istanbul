@@ -34,6 +34,9 @@ export interface Wish {
  * The body of the player on its feet. A capsule that hangs a step height above the ground does the bumping, a ball that is
  * lowered from it finds the ground: kerbs and stairs need no special case. Velocity is relative to what the player stands on.
  */
+/** m/s: faster than any deck. */
+const PUT = 120;
+
 export class Walker {
   /** Feet, after the last fixed step. */
   readonly position: Point3 = { x: 0, y: 0, z: 0 };
@@ -63,6 +66,8 @@ export class Walker {
   readonly #short: RAPIER.Shape;
   /** The ball that finds the ground. */
   readonly foot: RAPIER.Ball;
+  /** Everything a swimmer could get hold of. */
+  readonly arms: RAPIER.Cuboid;
   readonly radius = BODY.radius;
   readonly #upTall: number;
   readonly #upShort: number;
@@ -73,10 +78,11 @@ export class Walker {
 
   constructor(physics: PhysicsService, body: RAPIER.RigidBody) {
     this.probe = new Probe(physics, body);
-    const { Capsule, Ball } = physics.rapier, half = (h: number): number => (h - STEP_UP) / 2;
+    const { Capsule, Ball, Cuboid } = physics.rapier, half = (h: number): number => (h - STEP_UP) / 2;
     this.#tall = new Capsule(half(BODY.height) - BODY.radius, BODY.radius);
     this.#short = new Capsule(Math.max(0.01, half(BODY.crouched) - BODY.radius), BODY.radius);
     this.foot = new Ball(FOOT_RADIUS);
+    this.arms = new Cuboid(1, 2, 1);
     this.#upTall = STEP_UP + half(BODY.height);
     this.#upShort = STEP_UP + half(BODY.crouched);
   }
@@ -102,6 +108,8 @@ export class Walker {
     this.airTime = this.landed = 0;
     this.sliding = this.loose = this.#jumped = false;
     this.#touchGround(STEP_DOWN);
+    // On a deck: without this the body would be taken to the middle of the ship with the next step.
+    this.remember();
   }
 
   /** False when there is no room to stand up. */
@@ -189,6 +197,8 @@ export class Walker {
     this.carried.x = (p.x - x) / dt;
     this.carried.y = (p.y - y) / dt;
     this.carried.z = (p.z - z) / dt;
+    // Nothing drives so fast: the deck was put somewhere else, and nobody is thrown off by that.
+    if (Math.hypot(this.carried.x, this.carried.y, this.carried.z) > PUT) Object.assign(this.carried, { x: 0, y: 0, z: 0 });
     this.carriedYaw = yawOf(q) - yawOf(old);
     if (this.carriedYaw > Math.PI) this.carriedYaw -= 2 * Math.PI;
     else if (this.carriedYaw < -Math.PI) this.carriedYaw += 2 * Math.PI;
@@ -402,6 +412,7 @@ export class Walker {
     // From now on speeds count relative to the new deck.
     this.carrier = moving;
     const v = moving.velocityAtPoint(this.position);
+    if (Math.hypot(v.x, v.z) > PUT) return;
     this.velocity.x -= v.x;
     this.velocity.z -= v.z;
   }

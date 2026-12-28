@@ -74,6 +74,7 @@ export class Person implements CharacterHandle {
   #body: BodyClass | null = null;
   #target: Point3 | null = null;
   #layer: PoseLayer | null = null;
+  #carrier: (() => void) | null = null;
   /** What the game has put into the hands; `things` also holds what a movement brings along. */
   readonly #held: [right: string | null, left: string | null] = [null, null];
   readonly #model = { x: 0, y: 0, z: 0 };
@@ -128,6 +129,15 @@ export class Person implements CharacterHandle {
 
   adjust(layer: PoseLayer | null): void {
     this.#layer = layer;
+  }
+
+  ride(place: (() => void) | null): void {
+    this.#carrier = place;
+  }
+
+  /** Every picture, also when the movement itself waits: the seat has gone on. */
+  follow(): void {
+    this.#carrier?.();
   }
 
   hold(prop: string | null, hand: 'left' | 'right' = 'right'): void {
@@ -428,6 +438,7 @@ export class Person implements CharacterHandle {
   dispose(): void {
     if (this.#disposed) return;
     this.#disposed = true;
+    this.#carrier = null;
     this.#dropModel(0);
     this.#dropModel(1);
     if (this.live) this.#all.lines.push(this.live.line);

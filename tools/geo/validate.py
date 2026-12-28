@@ -26,7 +26,7 @@ from owi_geo.pack_ground import ROW
 from owi_geo.pack_view import view
 
 BRIDGE, TUNNEL, CARS = 1, 2, 16
-LIMITS = dict(total=90e6, tile=250e3, far=9e6)
+LIMITS = dict(total=92e6, tile=250e3, far=9e6)
 ROAD_FIT = 0.25  # metres between road points and terrain
 _folder: Path | None = None
 _index: dict = {}
@@ -147,7 +147,10 @@ def check_far(report: Report, tiles: dict[str, dict]) -> None:
     for key, t in tiles.items():
         tx, tz = map(int, key.split("_"))
         i, j = (tx * TILE - X0) // h["cell"], (tz * TILE - Z0) // h["cell"]
-        worst = max(worst, np.abs(far[j:j + 17, i] - t["edges"][0][1:-1:8, 1]).max())
+        a, b = far[j:j + 17, i], t["edges"][0][1:-1:8, 1]
+        # In the water before a quay the tile holds the level of the pavement, the far city shows the sea bed.
+        held = (a < -1.4) & (b > 1)
+        worst = max(worst, np.where(held, 0, np.abs(a - b)).max())
     report("  heights agree with the tiles", f"worst {worst:.3f} m", worst < 0.04)
 
 

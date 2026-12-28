@@ -23,12 +23,15 @@ BOTTOMS = ['jeans', 'trousers', 'shorts', 'shalwar', 'skirt', 'long_skirt']
 UNDER = {
     'tshirt': [*BOTTOMS, 'arms', 'head'], 'jersey': [*BOTTOMS, 'arms', 'head'], 'dress': ['legs', 'arms', 'head'],
     'shirt': [*BOTTOMS, 'head'], 'sweater': [*BOTTOMS, 'head'], 'hoodie': [*BOTTOMS, 'head'], 'tucked_shirt': ['head'], 'undershirt': ['head'], 'dickey': ['head'],
-    'jacket': ['undershirt', *BOTTOMS, 'head'], 'coat': ['undershirt', *BOTTOMS, 'head'], 'suit': ['dickey', *BOTTOMS, 'head'], 'robe': ['trousers', 'head'],
+    'jacket': ['undershirt', *BOTTOMS, 'headscarf', 'head'], 'coat': ['undershirt', *BOTTOMS, 'headscarf', 'head'], 'suit': ['dickey', *BOTTOMS, 'headscarf', 'head'], 'robe': ['trousers', 'head'],
     'knit_vest': ['shirt', *BOTTOMS], 'apron': ['shirt', *BOTTOMS], 'safety_vest': ['tucked_shirt', 'belt', *BOTTOMS],
     'jeans': ['tucked_shirt', 'legs'], 'trousers': ['tucked_shirt', 'legs'], 'shorts': ['tucked_shirt', 'legs'], 'shalwar': ['tucked_shirt', 'legs'], 'skirt': ['tucked_shirt', 'legs'], 'long_skirt': ['tucked_shirt', 'legs'],
-    'headscarf': ['tshirt', 'jersey', 'shirt', 'sweater', 'hoodie', 'jacket', 'coat', 'suit', 'knit_vest', 'apron', 'tucked_shirt', 'safety_vest', 'dress', 'robe', 'undershirt', 'dickey'],
+    # The scarf goes below a coat, a jacket and a suit, as it is worn here in winter; its end lies on everything else.
+    'headscarf': ['tshirt', 'jersey', 'shirt', 'sweater', 'hoodie', 'knit_vest', 'apron', 'tucked_shirt', 'safety_vest', 'dress', 'robe', 'undershirt', 'dickey'],
 }
 WIDE = ('skirt', 'long_skirt', 'shalwar')
+# These hang around both legs: skin and trousers below begin this far above the lowest edge, however far away the cloth is. A lap came through a robe before.
+TENTS, HEM = {'skirt': 'legs', 'long_skirt': 'legs', 'dress': 'legs', 'robe': 'trousers'}, 0.09
 SKIN = ('head', 'arms', 'legs')
 # Corners that differ most: both sexes, all ages, slim and heavy.
 BODIES = [0, 2, 4, 6, 8, 9, 11, 15, 17]
@@ -153,11 +156,14 @@ def _cover(name: str, outer: Part, inner: Part) -> Cover:
         if step == 2 or not (need > 0).any():
             break
         move, fixed = -way * need[:, None], need > 0
-        # What hangs out below gives way too, so there is no step at the edge.
-        fade = 0.985 if wide else 0.75
+        # What hangs out below gives way too, so there is no step at the edge; not down to the knee, where a skirt was pulled through the leg.
+        fade = 0.95 if wide else 0.75
         for _ in range(70 if wide else 8):
             move = np.where(fixed[:, None], move, fade * (layer.mean @ move))
         shift += move
+    if TENTS.get(name) == inner.name:
+        for k, t in enumerate(inner.levels):
+            hidden[k] = np.all([inner.data['x'][b][t][:, :, 1].min(1) > outer.data['x'][b][outer.levels[0]][:, :, 1].min() + HEM for b in WOMEN], 0)
     print(f'  {name} over {inner.name}: gives way {np.linalg.norm(shift, axis=1).max() * 1000:.0f} mm, left {max(left - gap, 0) * 1000:.1f} mm, hides {hidden[0].mean():.0%}', flush=True)
     return Cover(name, shift[inner.weld], hidden)
 

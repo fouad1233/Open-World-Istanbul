@@ -14,6 +14,10 @@ interface Slot {
 
 const SEA = groundIndex('sea');
 const WATER = groundIndex('water');
+/** Sea bed at the foot of a quay. */
+const QUAY_FOOT = -1.8;
+/** Metres between two terrain nodes. */
+const NODE = 4;
 const RAISED = Float32Array.from(GROUND, (g) => g.raised ?? 0);
 
 /** Loaded tiles in a flat array, so a question costs one lookup and no string key. Falls back to the far picture. */
@@ -81,7 +85,9 @@ export class GroundQueries {
 
   groundHeight(x: number, z: number): number {
     const s = this.#slot(x, z);
-    return s ? sampleHeight(s.data.heights, x - s.data.x, z - s.data.z) : this.#far.height(x, z);
+    if (!s) return this.#far.height(x, z);
+    const lx = x - s.data.x, lz = z - s.data.z, y = sampleHeight(s.data.heights, lx, lz);
+    return y > QUAY_FOOT && s.data.ground[cell(lz) * TILE_SIZE + cell(lx)] === SEA ? seaBed(s.data.heights, lx, lz, y) : y;
   }
 
   /** Row number of `worlds/ground.json`. */
@@ -150,6 +156,18 @@ export class GroundQueries {
     }
     return out;
   }
+}
+
+/**
+ * The height field holds the level of a quay up to one node out over the water, while the wall ends exactly where the sea begins.
+ * Beside such a node the lowest corner of the terrain cell is the bed.
+ */
+function seaBed(heights: Float32Array, x: number, z: number, y: number): number {
+  const i = Math.floor(x / NODE) * NODE, j = Math.floor(z / NODE) * NODE;
+  const nw = sampleHeight(heights, i, j), ne = sampleHeight(heights, i + NODE, j), sw = sampleHeight(heights, i, j + NODE), se = sampleHeight(heights, i + NODE, j + NODE);
+  if (Math.max(nw, ne, sw, se) < 0.9) return y;
+  const low = Math.min(nw, ne, sw, se);
+  return low > 0 ? QUAY_FOOT : low;
 }
 
 const cell = (metres: number): number => Math.min(TILE_SIZE - 1, Math.max(0, Math.floor(metres)));

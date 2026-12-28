@@ -20,6 +20,8 @@ interface TopRule {
   sleeves: 'short' | 'long';
   /** The throat is open down to the chest. */
   open?: boolean;
+  /** A headscarf goes below it, so the collar stays. */
+  over?: boolean;
 }
 
 const TOPS: Readonly<Record<TopStyle, TopRule>> = {
@@ -28,9 +30,9 @@ const TOPS: Readonly<Record<TopStyle, TopRule>> = {
   shirt: { wear: [{ part: 'shirt' }], sleeves: 'long', open: true },
   sweater: { wear: [{ part: 'sweater' }], sleeves: 'long' },
   hoodie: { wear: [{ part: 'hoodie' }], sleeves: 'long' },
-  jacket: { wear: [{ part: 'jacket' }, { part: 'undershirt' }], sleeves: 'long' },
-  coat: { wear: [{ part: 'coat' }, { part: 'undershirt' }], sleeves: 'long' },
-  suit: { wear: [{ part: 'suit' }, { part: 'dickey' }], sleeves: 'long' },
+  jacket: { wear: [{ part: 'jacket' }, { part: 'undershirt' }], sleeves: 'long', over: true },
+  coat: { wear: [{ part: 'coat' }, { part: 'undershirt' }], sleeves: 'long', over: true },
+  suit: { wear: [{ part: 'suit' }, { part: 'dickey' }], sleeves: 'long', over: true },
   vest: { wear: [{ part: 'shirt', without: [1, 2], as: { top: 'inner' } }, { part: 'knit_vest' }], sleeves: 'long', open: true },
   apron: { wear: [{ part: 'shirt', without: [2] }, { part: 'apron' }], sleeves: 'long', open: true },
   uniform: { wear: [{ part: 'tucked_shirt', without: [1, 2] }, { part: 'safety_vest' }, { part: 'belt' }], sleeves: 'long', open: true },
@@ -56,7 +58,7 @@ export function outfitOf(look: CharacterLook): Worn[] {
     { part: 'head', without: [...(hair && hair !== 'bald_ring' ? [1] : []), ...(top.open && !scarf ? [] : [2])] },
     { part: 'eyes' }, { part: 'mouth' }, { part: 'hands' },
     // A scarf lies where the collar would be.
-    ...top.wear.map((w) => (scarf ? { ...w, without: [...(w.without ?? []), 3] } : w)),
+    ...top.wear.map((w) => (scarf && !top.over ? { ...w, without: [...(w.without ?? []), 3] } : w)),
   ];
   if (top.sleeves === 'short') out.push({ part: 'arms' });
   // A dress brings its own skirt; the robe hides everything down to the shoes.

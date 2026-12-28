@@ -5,20 +5,31 @@ import { Clips } from '../dsp/clips.ts';
 import { clipVoice } from '../live/clip-voice.ts';
 import { live } from '../live/index.ts';
 import { recipes } from '../recipes/index.ts';
-import { Desk } from './desk.ts';
-import { electVoices, SPEED_OF_SOUND, VOICE_LIMIT, type Ear } from './hearing.ts';
-import { noiseBuffer } from '../live/rig.ts';
+import { Desk, LOUD } from './desk.ts';
+import { COMPUTER, electVoices, INAUDIBLE, PHONE, SPEED_OF_SOUND, type Ear } from './hearing.ts';
+import { prepare } from '../live/index.ts';
+import { noiseBuffer, pace } from '../live/rig.ts';
+import { ENGINE_TAKES } from '../samples/takes.ts';
+import { recording } from '../samples/library.ts';
 import { impulseResponse, SPACES, type Space } from './impulse.ts';
+import { Doubles, Manners, tooLate } from './manners.ts';
+import { Relief } from './relief.ts';
 import type { DrawEcho } from './reverb.ts';
 import { free, Sound, type Chain, type Muffle, type PlayOptions } from './sound.ts';
 
-/** A drawn one-shot that is not ready in time is dropped: a late footstep is worse than none. */
-const PATIENCE = 0.25;
 const SILENT: SoundHandle = { playing: false, setPosition() {}, setVolume() {}, setRate() {}, setParam() {}, stop() {} };
-/** Drawn as soon as the player has touched the page, most urgent first. Everything else is drawn on first use. */
-const SOON = ['ui.', 'step.asphalt', 'step.concrete', 'vehicle.door', 'vehicle.starter', 'body.', 'step.', 'crash.', 'vehicle.', 'weapon.', 'impact.'];
+/** Sound that comes from closer than this is not delayed by the air: up to here the ear does not notice, a crash next to the car would. */
+const FAR = 120;
+/** One-shots of one kind at the same time: a flock of forty pigeons sounds like four pairs of wings. */
+const FLOCK = 4;
+/** From this volume at the ear on, a horn, siren or shot makes the city and the radio step back. */
+const ALARMING = 0.25;
+/** From this volume at the ear on an explosion takes the breath away. */
+const BLAST = 0.5;
+/** Milliseconds: how often a stopped loudspeaker is woken, how long its clock may stand while pictures go on. */
+const WAKE = 1000, STUCK = 2500;
 
-/** Plays sounds: keeps every request, gives the best `VOICE_LIMIT` of them a voice and moves the knobs every frame. */
+/** Plays sounds: keeps every request, gives the best of them a voice and moves the knobs every frame. */
 export class Stage implements AudioService {
   readonly #log: Logger;
   readonly #jobs: JobService | undefined;
@@ -28,8 +39,10 @@ export class Stage implements AudioService {
   readonly #leaving: Chain[] = [];
   readonly #best: Sound[] = [];
   readonly #last = new Map<string, number>();
-  /** Start of the latest interface sound of each kind. */
-  readonly #clicked = new Map<string, number>();
+  readonly #doubles = new Doubles();
+  readonly #manners = new Manners();
+  readonly #phone: boolean;
+  readonly #relief: Relief;
   readonly #early: Array<(d: Desk) => void> = [];
   readonly ear: Ear = { x: 0, y: 0, z: 0, rightX: 1, rightZ: 0, vx: 0, vy: 0, vz: 0 };
   muffle: Muffle | null = null;
@@ -39,10 +52,23 @@ export class Stage implements AudioService {
   #paused = false;
   #pausedAt = 0;
   #election = 0;
-  /** The short sounds are being drawn ahead. */
-  #warm = false;
+  /** Seconds until the breaks are counted again. */
+  #count = 1;
+  /** Seconds of the game, for speeds. */
+  #clock = 0;
+  #step = 1 / 30;
+  /** The player has touched the page. */
+  #unlocked = false;
+  #speaking = false;
+  #blast = false;
+  #hidden = false;
+  #woken = 0;
+  #seen = { clock: -1, wall: 0 };
 
-  constructor(log: Logger, jobs?: JobService) {
+  /** `phone`: half the voices, no echo, a longer buffer. */
+  constructor(log: Logger, jobs?: JobService, phone = false) {
+    this.#phone = phone;
+    this.#relief = new Relief(phone ? PHONE : COMPUTER);
     this.#log = log;
     this.#jobs = jobs;
   }
@@ -50,30 +76,54 @@ export class Stage implements AudioService {
   get context(): AudioContext | null {
     return this.#ctx;
   }
-  get stats(): { voices: number; sounds: number; megabytes: number; space: Space } {
+  get stats(): { voices: number; /** So many may sound at the moment. */ most: number; sounds: number; megabytes: number; space: Space; /** What the browser itself counts: how often and how long the loudspeaker had nothing to play. */ breaks: string } {
     let voices = 0;
     for (const s of this.#sounds) if (s.sounding) voices++;
-    return { voices, sounds: this.#sounds.size, megabytes: this.#clips?.megabytes ?? 0, space: this.#desk?.reverb.space ?? 'open' };
+    const played = this.#played;
+    return { voices, most: this.#relief.limits.voices, sounds: this.#sounds.size, megabytes: this.#clips?.megabytes ?? 0, space: this.#desk?.reverb.space ?? 'open', breaks: played ? `${played.underrunEvents}, ${played.underrunDuration.toFixed(2)} s` : 'unknown' };
+  }
+  /** Id and volume at the ear of what is heard most. */
+  loudest(n: number): string {
+    return [...this.#sounds].filter((s) => s.sounding).sort((a, b) => b.gain - a.gain).slice(0, n).map((s) => `${s.id} ${s.gain.toFixed(2)}`).join(', ');
   }
 
-  /** Everything that takes time and makes no sound yet: behind the loading screen, so that the first click does not have to wait for it. */
+  /** Everything that takes time and makes no sound yet: behind the loading screen, so that the first click finds all sounds ready. */
   prepare(): void {
     if (this.#ctx) return;
     this.#ctx = new AudioContext({ latencyHint: 'balanced' });
-    this.#desk = new Desk(this.#ctx, this.#echo);
+    this.#desk = new Desk(this.#ctx, this.#phone ? null : this.#echo, this.#phone ? LOUD.phone : LOUD.computer);
     this.#clips = new Clips(this.#ctx, this.#jobs);
     for (const f of this.#early.splice(0)) f(this.#desk);
     noiseBuffer(this.#ctx, 'white');
     noiseBuffer(this.#ctx, 'pink');
+    void this.#load(this.#ctx, this.#clips);
   }
 
   /** Browsers allow sound only after a gesture: call this from the first one. */
   unlock(): void {
     this.prepare();
-    if (this.#ctx!.state !== 'running' && !document.hidden) void this.#ctx!.resume();
-    if (this.#warm) return;
-    this.#warm = true;
-    void this.#warmUp(this.#clips!);
+    this.#unlocked = true;
+    if (this.#ctx!.state !== 'running' && !this.#hidden) void this.#ctx!.resume();
+  }
+
+  /** The page went into the background or came back: fades, then stops the clock. */
+  sleep(hidden: boolean): void {
+    this.#hidden = hidden;
+    const ctx = this.#ctx;
+    if (!ctx) return;
+    this.#desk!.asleep(hidden);
+    if (hidden) setTimeout(() => void (this.#hidden && ctx.state === 'running' && ctx.suspend()), 80);
+    else if (this.#unlocked) void ctx.resume();
+  }
+
+  /** Speech that does not run through this desk, such as the voice of the browser. */
+  speaking(on: boolean): void {
+    this.#speaking = on;
+  }
+
+  /** Fetches the recordings of a sound before it is wanted. */
+  fetch(id: string): void {
+    if (this.#ctx) void prepare(this.#ctx, id).catch(() => {});
   }
 
   play(id: string, opts: SoundOptions = {}): SoundHandle {
@@ -85,19 +135,21 @@ export class Stage implements AudioService {
     const info = soundInfo(id), loop = (id in live && !this.#factories.has(id)) || (opts.loop ?? (this.#factories.has(id) || info.loop));
     const ctx = this.#ctx, waiting = !ctx || ctx.state !== 'running' || (this.#paused && (opts.bus ?? info.bus) !== 'ui');
     if (waiting && !loop) return SILENT;
-    if (!loop && ctx && (opts.bus ?? info.bus) === 'ui') {
-      // Two modules that react to the same event would only double the volume.
-      if (ctx.currentTime - (this.#clicked.get(id) ?? -1) < 0.05) return SILENT;
-      this.#clicked.set(id, ctx.currentTime);
-    }
+    // One voice at a time: a second speaker is not understood and makes the first one unintelligible.
+    if (!loop && (opts.bus ?? info.bus) === 'voice' && this.#speech()) return SILENT;
     const sound = new Sound(id, info, opts as PlayOptions, loop, this.#take(id, info.variants));
     sound.onStop = this.#stop;
     this.#sounds.add(sound);
     if (!ctx) return sound;
     sound.mix(this.ear, this.muffle, this.#wet, ctx.currentTime);
+    // Two modules that react to the same event, or two pistols in the same frame, would only double the volume.
+    if (!loop && this.#doubles.again(id, ctx.currentTime, sound.gain)) {
+      this.#sounds.delete(sound);
+      return SILENT;
+    }
     const away = sound.distanceTo(this.ear);
-    // Light is faster: thunder, explosions and horns arrive late.
-    sound.due = ctx.currentTime + (!loop && info.weight >= 2 && away > 30 ? Math.min(6, away / SPEED_OF_SOUND) : 0);
+    // Light is faster: thunder and far explosions arrive late.
+    sound.due = ctx.currentTime + (!loop && info.weight >= 2 && away > FAR ? Math.min(6, away / SPEED_OF_SOUND) : 0);
     if (!loop) this.#admit(sound, ctx);
     else this.#election = 0;
     return sound;
@@ -138,7 +190,16 @@ export class Stage implements AudioService {
 
   update(dt: number): void {
     const ctx = this.#ctx;
-    if (!ctx || ctx.state !== 'running' || dt <= 0) return;
+    if (!ctx || dt <= 0 || !this.#awake(ctx)) return;
+    this.#clock += dt;
+    if ((this.#count -= dt) <= 0) {
+      this.#count = 1;
+      if (this.#played) this.#relief.step(this.#played.underrunDuration);
+    }
+    // Between two late pictures a short glide would arrive and wait: that is heard as steps.
+    this.#step += (dt - this.#step) * 0.2;
+    pace.tau = Math.min(0.12, Math.max(0.035, 1.2 * this.#step));
+    let alarm = false, radio = false;
     const now = ctx.currentTime, wet = this.#wet, election = (this.#election -= dt) <= 0;
     for (const s of this.#sounds) {
       if (s.finished(now)) {
@@ -148,8 +209,12 @@ export class Stage implements AudioService {
       }
       // A loop without a voice only has to know its score at the next election.
       if (s.loop && !s.sounding && !election) continue;
-      s.track(now);
+      s.track(this.#clock);
       s.mix(this.ear, this.muffle, wet, now);
+      if (s.sounding) {
+        if (s.bus === 'music') radio = true;
+        else if (s.bus === 'sfx' && s.gain > ALARMING && s.info.weight >= 2 && s.info.ref >= 10) alarm = true;
+      }
       if (s.state === 'waiting' && !s.loop) this.#start(s, ctx);
     }
     for (let i = this.#leaving.length - 1; i >= 0; i--) {
@@ -162,6 +227,9 @@ export class Stage implements AudioService {
       this.#elect(ctx);
       this.#desk!.reverb.sweep();
     }
+    this.#desk!.focus(this.#manners.update(now, { speech: this.#speech(), alarm, blast: this.#blast, radio }));
+    this.#blast = false;
+    this.#desk!.steered();
   }
 
   dispose(): void {
@@ -173,6 +241,11 @@ export class Stage implements AudioService {
   }
 
   readonly #echo: DrawEcho = async (space, rate) => this.#jobs?.run('audio/echo', { space, rate }, { priority: 2 }) ?? impulseResponse(SPACES[space], rate, space);
+
+  /** Chrome counts what the loudspeaker missed. */
+  get #played(): { underrunEvents: number; underrunDuration: number } | undefined {
+    return (this.#ctx as { playbackStats?: { underrunEvents: number; underrunDuration: number } } | null)?.playbackStats;
+  }
 
   get #wet(): number {
     return !this.#desk || this.#desk.reverb.space === 'open' ? 0 : 1;
@@ -202,20 +275,22 @@ export class Stage implements AudioService {
 
   /** A new one-shot takes a free voice or the one of the weakest sound, if that is weaker. */
   #admit(s: Sound, ctx: AudioContext): void {
-    let voices = 0, weakest: Sound | null = null;
+    let voices = 0, same = 0, weakest: Sound | null = null;
     for (const other of this.#sounds) {
       if (!other.sounding) continue;
       voices++;
+      if (other.id === s.id) same++;
       if (!weakest || other.score < weakest.score) weakest = other;
     }
-    if (s.score < 0.0008 || (voices >= VOICE_LIMIT && weakest!.score >= s.score)) return this.#stop(s);
-    if (voices >= VOICE_LIMIT) this.#silence(weakest!, ctx.currentTime);
+    const full = voices >= this.#relief.limits.voices;
+    if (s.score < INAUDIBLE || same >= FLOCK || (full && weakest!.score >= s.score)) return this.#stop(s);
+    if (full) this.#silence(weakest!, ctx.currentTime);
     this.#start(s, ctx);
   }
 
   /** Takes the voice away; a loop may come back, a one-shot is over. */
   #silence(s: Sound, now: number): void {
-    const chain = s.end(now, s.loop ? 'waiting' : 'done', 0.08);
+    const chain = s.end(now, s.loop ? 'waiting' : 'done', s.loop ? 0.35 : 0.1);
     if (chain) this.#leaving.push(chain);
     if (!s.loop) this.#sounds.delete(s);
   }
@@ -229,14 +304,15 @@ export class Stage implements AudioService {
     if (factory) s.begin(ctx, this.#desk!, (out) => factory(ctx, out, { rate: s.startRate, loop: s.loop, bus: s.bus }));
     else if (synth) s.begin(ctx, this.#desk!, (out) => synth(ctx, out));
     else {
-      const buffer = this.#clips!.peek(s.id, s.variant);
-      if (!buffer) {
-        if (!s.loop && ctx.currentTime > s.due + PATIENCE) this.#stop(s);
+      const cut = this.#clips!.peek(s.id, s.variant);
+      if (!cut || (!s.loop && tooLate(ctx.currentTime, s.due))) {
+        if (!s.loop && tooLate(ctx.currentTime, s.due)) this.#stop(s);
         return;
       }
-      s.begin(ctx, this.#desk!, (out) => clipVoice(ctx, out, buffer, s.loop, s.startRate));
+      s.begin(ctx, this.#desk!, (out) => clipVoice(ctx, out, cut, s.loop, s.startRate));
     }
     s.mix(this.ear, this.muffle, this.#wet, ctx.currentTime);
+    if (s.id === 'weapon.explosion' && s.gain > BLAST) this.#blast = true;
   }
 
   #elect(ctx: AudioContext): void {
@@ -246,20 +322,46 @@ export class Stage implements AudioService {
       if (now > this.#pausedAt + 0.25) for (const s of this.#sounds) if (s.world && s.sounding) this.#silence(s, now);
       return;
     }
-    const best = electVoices(this.#sounds, this.#best);
+    const best = electVoices(this.#sounds, this.#best, this.#relief.limits);
     for (const s of this.#sounds) if (s.sounding && s.loop && !best.includes(s)) this.#silence(s, now);
     for (const s of best) if (s.state === 'waiting' && s.loop) this.#start(s, ctx);
   }
 
-  async #warmUp(clips: Clips): Promise<void> {
-    for (const space of ['street', 'water', 'room'] as const) void this.#desk?.reverb.prepare(space).catch(() => {});
-    const ids = Object.keys(recipes).filter((id) => !recipes[id as SoundId]!.loop);
-    const order = SOON.flatMap((p) => ids.filter((id) => id.startsWith(p)));
-    for (const id of new Set(order)) {
-      for (let v = 0; v < soundInfo(id).variants; v++) {
-        if (this.#ctx === null) return;
-        await clips.load(id, v, 1).catch((e: unknown) => this.#log.warn(`could not draw "${id}"`, e));
-      }
+  #speech(): boolean {
+    if (this.#speaking) return true;
+    for (const s of this.#sounds) if (s.bus === 'voice' && s.sounding) return true;
+    return false;
+  }
+
+  /**
+   * True while the loudspeaker runs. A phone call, a locked screen or unplugged headphones stop the clock, and nobody tells the page when it
+   * may go on; some devices even say "running" and stand still.
+   */
+  #awake(ctx: AudioContext): boolean {
+    const wall = performance.now(), seen = this.#seen, stopped = ctx.state !== 'running';
+    if (!stopped && ctx.currentTime !== seen.clock) {
+      seen.clock = ctx.currentTime;
+      seen.wall = wall;
+      return true;
     }
+    if (!this.#unlocked || this.#hidden || wall - this.#woken < WAKE) return !stopped;
+    if (stopped) {
+      this.#woken = wall;
+      ctx.resume().catch(() => {});
+    } else if (wall - seen.wall > STUCK) {
+      this.#woken = seen.wall = wall;
+      this.#log.warn('the clock of the loudspeaker stands still: starting it again');
+      void ctx.suspend().then(() => ctx.resume());
+    }
+    return !stopped;
+  }
+
+  /** What the first minute needs comes first; a phone keeps only what it plays. */
+  async #load(ctx: AudioContext, clips: Clips): Promise<void> {
+    const quiet = (p: Promise<unknown>): Promise<unknown> => p.catch((e: unknown) => this.#log.warn('a recording is missing', e));
+    await Promise.all([quiet(clips.warm()), quiet(recording(ctx, 'i4')), quiet(recording(ctx, 'street'))]);
+    if (this.#phone) return;
+    for (const space of ['street', 'water', 'room'] as const) await quiet(this.#desk?.reverb.prepare(space) ?? Promise.resolve());
+    for (const file of Object.keys(ENGINE_TAKES)) if (this.#ctx) await quiet(recording(ctx, file));
   }
 }

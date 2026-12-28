@@ -87,5 +87,11 @@ declare module '../characters.ts' {
      * `@kit/person/motion`. Called only for people close to the camera; null = no layer.
      */
     adjust?(layer: ((pose: Float32Array, rig: unknown, frame: PoseFrame) => void) | null): void;
+    /**
+     * Hangs the figure on something that moves, a seat for example. `place` writes `position` and `yaw`; it is called once for every picture, after
+     * everything has moved and right before the figure is worked out. Whoever writes them in `lateUpdate` instead is one picture late: half a
+     * metre at 30 m/s. null = the figure stands for itself again.
+     */
+    ride?(place: (() => void) | null): void;
   }
 }

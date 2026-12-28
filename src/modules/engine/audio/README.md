@@ -1,22 +1,23 @@
 # audio — all sound of the game
 
-Engines, horn, skid, doors, gear lever, starter and handbrake are recordings (CC0, [`public/sounds`](../../../../public/sounds/README.md)); everything else is computed.
+Engines, horn, skid, doors, gear lever, starter and handbrake are recordings (CC0, [`public/sounds`](../../../../public/sounds/README.md)); everything else is computed once by [`tools/sounds/pack.mjs`](../../../../tools/sounds/README.md) and read from small files: no device draws sounds while the city loads.
 The ids that other modules may play are typed in [`src/contracts/ext/audio.ts`](../../../contracts/ext/audio.ts).
 
 ```mermaid
 flowchart LR
   subgraph makes[How a sound is made]
-    R[recipes<br/>150 ms - 14 s drawn into memory] --> D[dsp: sketch, bake<br/>in a worker] --> C[clips.ts<br/>AudioBuffers]
-    F[samples<br/>recordings, cut into loops] --> L & C
+    R[recipes + dsp<br/>150 ms - 14 s] -->|tools/sounds/pack.mjs, once| P[public/sounds/pack-*.mp3] --> C[clips.ts<br/>pieces of AudioBuffers]
+    R -.->|file missing: in a worker| C
+    F[samples<br/>recordings, cut into loops] --> L
     L[live<br/>engines, wheels, wind, horns<br/>native nodes that follow rpm, load, speed]
   end
   subgraph who[Who asks]
     W[wiring<br/>vehicles, weather, place, events]
     O["other modules<br/>audio.play(id, opts)"]
   end
-  W & O --> S[mix/stage.ts<br/>best 48 voices]
+  W & O --> S[mix/stage.ts<br/>best 28 voices, 14 on a phone]
   C & L --> S
-  S --> V[mix/sound.ts<br/>volume, air, left-right, Doppler] --> K[mix/desk.ts<br/>buses, reverb, limiter] --> E[loudspeaker]
+  S --> V[mix/sound.ts<br/>volume, air, left-right, Doppler] --> K[mix/desk.ts<br/>buses, order of hearing, reverb, limiter] --> E[loudspeaker]
 ```
 
 | File | Job |
@@ -30,6 +31,48 @@ flowchart LR
 | [`mix`](mix/README.md) | voices, space, reverb, buses, limiter |
 | [`wiring`](wiring/README.md) | which event and which service makes which sound |
 | [`jobs`](jobs/README.md) | drawing in a worker |
+
+## The order of hearing
+
+1. **Speech** (`voice` bus, the voice of the browser through `audio.speaking(true)`): one voice at a time, everything else at a third to a half while it lasts.
+2. **What the player does or drives**: never dulled by distance or walls.
+3. **What is near and matters** (horn, siren, shot, crash): the radio and the city step back for 1.2 s.
+4. **The radio**; the city steps back a little.
+5. **The city**: one calm bed. In a closed car it is dull and far away.
+
+A one-shot that cannot start within 0.3 s is dropped, the same noise never sounds twice within 80 ms, of ten equal engines three sound ([`mix/manners.ts`](mix/manners.ts), [`mix/hearing.ts`](mix/hearing.ts)).
+
+While somebody speaks, radio and city go down by 8 dB and the player's own things by 4, within 0.1 to 0.2 s, and come back in about 0.6 s. An explosion nearby pushes everything else down for a second. The pause menu silences the world.
+
+## Levels
+
+One gain at the desk (`LOUD` in [`mix/desk.ts`](mix/desk.ts)) and one for the beds and calls of the city (`LEVEL` in the `ambience` module); what frightens keeps its level through `trim` in [`catalogue.ts`](catalogue.ts).
+Integrated loudness in LUFS with the default sliders, measured with `ffmpeg -af ebur128` on the scenes of `tools/sounds/stand.mjs`:
+
+| | version 0.8 | now | goal |
+| --- | --- | --- | --- |
+| busy square (Taksim by day) | -36 | -27.4 | -27 to -25 |
+| ferry pier | -33 | -24.8 | -27 to -25 |
+| quiet street at night | -36 | -30.4 | -32 to -30 |
+| in the car, radio on | -19.6 | -23.8 | -24 |
+| engine at full throttle: four cylinders, V8 sports car | -29, -28 | -28, -26.5 | below the radio |
+| police chase with shots | -20.0 | -21.3 | -20 |
+| highest true peak, dB | -4.7 | -5.0 | below -1 |
+
+A phone gets 5 dB more in front of the limiter. The voice of the browser does not run through the desk, its level was never measured.
+
+## What must never come back
+
+- **Sounds that a device calculates at the start.** They waited behind the jobs of the map: in the first scene every step was lost and the crowd came after 25 s. Everything is read from files now.
+- **Voices that nobody steers.** When the main thread hangs, an engine stays on one tone and short loops run round and round. `Desk.steered()` is called for every picture; without it the world sinks after half a second and is back within 50 ms.
+- **More voices than the device can render.** Chrome counts how often the loudspeaker had nothing to play. [`mix/relief.ts`](mix/relief.ts) gives up voices as long as that number grows.
+- **Speeds measured with the clock of the loudspeaker.** It leaps; every hitch bent the pitch of everything outside.
+- **A new song at every shop door.** One foreign radio at a time, and it stays until it is out of reach.
+
+## What the audio thread may cost
+
+Measured with 28 noises through one moving low-pass each: 17 % of a core with the default filter, 7 % with `automationRate = 'k-rate'`, 4 % standing still. So build filters with `biquad()` and move knobs with `slide()` of `live/rig.ts`.
+`tools/sounds/stand.mjs` plays three minutes of game in real time and counts voices, late sounds, breaks and the time of the audio thread: 12 % of a core on average, 21 % at most.
 
 ## For other modules
 
@@ -49,5 +92,5 @@ audio?.register('fun.kazoo', (ac, out) => { /* build nodes into out */ return { 
 
 ## Debugging
 
-`dev/audio.html` plays everything with sliders, a spectrum and a car that drives past. F3 → *Audio* shows voices, place and memory.
+`dev/audio.html` plays everything with sliders, a spectrum and a car that drives past. F3 → *Audio* shows voices, how many may sound, the six loudest by id, the space, the memory, and **breaks in the sound**: how often and how long the loudspeaker had nothing to play on this device. When somebody says that the sound freezes, ask for that number.
 `window.__audio.wav(id, { params, seconds, score })` on that page returns a WAV rendered offline; `tools/sounds` renders a whole drive through the real mixing desk and measures it.

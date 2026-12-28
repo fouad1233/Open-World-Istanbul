@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SOUND_IDS, soundInfo } from '../catalogue.ts';
-import { distanceGain, electVoices, hear, HEAVY_LIMIT, VOICE_LIMIT, type Candidate, type Ear, type Heard } from './hearing.ts';
+import { COMPUTER, distanceGain, electVoices, hear, type Candidate, type Ear, type Heard } from './hearing.ts';
 import { impulseResponse, SPACES } from './impulse.ts';
 
 const ear: Ear = { x: 0, y: 0, z: 0, rightX: 1, rightZ: 0, vx: 0, vy: 0, vz: 0 };
@@ -26,17 +26,22 @@ describe('hearing', () => {
 });
 
 describe('election', () => {
-  const make = (n: number, o: Partial<Candidate>): Candidate[] => Array.from({ length: n }, (_, i) => ({ score: 0.1 + i / 1000, sounding: false, heavy: false, ...o }));
+  const make = (n: number, o: Partial<Candidate>): Candidate[] => Array.from({ length: n }, (_, i) => ({ score: 0.1 + i / 1000, sounding: false, heavy: false, most: Infinity, id: `${i}`, ...o }));
   it('keeps the limits and prefers the loudest', () => {
     const all = [...make(100, {}), ...make(50, { heavy: true, score: 1 })];
     const best = electVoices(all, []);
-    expect(best).toHaveLength(VOICE_LIMIT);
-    expect(best.filter((c) => c.heavy)).toHaveLength(HEAVY_LIMIT);
+    expect(best).toHaveLength(COMPUTER.voices);
+    expect(best.filter((c) => c.heavy)).toHaveLength(COMPUTER.heavy);
+  });
+  it('takes only so many of a kind', () => {
+    const best = electVoices([...make(8, { id: 'engine.diesel', most: 3 }), ...make(2, { id: 'horn' })], []);
+    expect(best.filter((c) => c.id === 'engine.diesel').map((c) => Math.round(c.score * 1000))).toEqual([107, 106, 105]);
+    expect(best).toHaveLength(5);
   });
   it('leaves out what nobody can hear, and does not swap equals', () => {
     expect(electVoices(make(5, { score: 0.0001 }), [])).toHaveLength(0);
-    const old = { score: 0.1, sounding: true, heavy: false }, rival = { score: 0.12, sounding: false, heavy: false };
-    expect(electVoices([rival, old], [], 1)).toEqual([old]);
+    const old = { score: 0.1, sounding: true, heavy: false, most: 9, id: 'a' }, rival = { score: 0.12, sounding: false, heavy: false, most: 9, id: 'b' };
+    expect(electVoices([rival, old], [], { voices: 1, heavy: 1 })).toEqual([old]);
   });
 });
 

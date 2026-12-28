@@ -55,33 +55,43 @@ export function hear(ear: Ear, x: number, y: number, z: number, vx: number, vy: 
 }
 
 export interface Candidate {
+  id: string;
   /** Loudness at the ear times importance. */
   score: number;
   sounding: boolean;
-  /** Built from many nodes (engines, wheels): only `HEAVY_LIMIT` of these sound together. */
+  /** Built from many nodes (engines, wheels). */
   heavy: boolean;
+  /** So many of the same kind at once are enough: ten diesels are no more than three. */
+  most: number;
 }
 
-export const VOICE_LIMIT = 48;
-export const HEAVY_LIMIT = 18;
+/** Voices at the same time, and how many of them may be engines and wheels. Everybody else is silent and costs nothing. */
+export interface Limits { voices: number; heavy: number }
+export const COMPUTER: Limits = { voices: 28, heavy: 10 };
+export const PHONE: Limits = { voices: 14, heavy: 5 };
 /** Below this score nobody would notice the sound: about -62 dB. */
 export const INAUDIBLE = 0.0008;
 
 const strength = (c: Candidate): number => c.score * (c.sounding ? 1.4 : 1);
 const byStrength = (a: Candidate, b: Candidate): number => strength(b) - strength(a);
+const same = new Map<string, number>();
 
 /**
  * Chooses the voices that may sound. A sounding voice keeps its place until a rival is clearly louder,
  * so two equal sounds do not take turns. Fills and returns `out`.
  */
-export function electVoices<T extends Candidate>(all: Iterable<T>, out: T[], limit = VOICE_LIMIT, heavyLimit = HEAVY_LIMIT): T[] {
+export function electVoices<T extends Candidate>(all: Iterable<T>, out: T[], limits: Limits = COMPUTER): T[] {
   out.length = 0;
   for (const c of all) if (c.score > INAUDIBLE * (c.sounding ? 0.6 : 1)) out.push(c);
   out.sort(byStrength);
+  same.clear();
   let n = 0, heavy = 0;
   for (const c of out) {
-    if (n === limit) break;
-    if (c.heavy && ++heavy > heavyLimit) continue;
+    if (n === limits.voices) break;
+    const k = same.get(c.id) ?? 0;
+    if (k >= c.most || (c.heavy && heavy >= limits.heavy)) continue;
+    same.set(c.id, k + 1);
+    if (c.heavy) heavy++;
     out[n++] = c;
   }
   out.length = n;

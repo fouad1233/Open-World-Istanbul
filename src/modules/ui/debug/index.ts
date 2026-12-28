@@ -1,4 +1,5 @@
 import type { GameContext, GameModule, Unsubscribe } from '@contracts';
+import { PACE } from '@contracts/ext/pace.ts';
 import './debug.css';
 import { el, ItemList, kernel, LogList, ModuleTable } from './sections.ts';
 import { TeleportBox } from './teleport.ts';
@@ -91,7 +92,7 @@ class DebugPanel {
     if (time < 500) return;
     const r = this.#ctx.services.tryGet('render'), all = [...(kernel()?.reports?.values() ?? [])].reduce((sum, m) => sum + m.frameMs, 0), pictures = Math.round((this.#frames * 1000) / time), n = (v: number): string => v.toFixed(1);
     // What somebody can photograph and send who has no F3 key: load of processor and card, size of the scene and of the picture, amount of work.
-    this.#fps.textContent = `${pictures} fps · ${this.#slowest.toFixed(0)} ms${r ? ` · CPU ${n(all)} · GPU ${n(r.stats.gpuMs)} · ${r.quality.level} ${r.sceneSize?.join('×') ?? ''} → ${r.renderer.domElement.width}×${r.renderer.domElement.height} · ${r.stats.drawCalls} · ${n(r.stats.triangles / 1e6)} M · ${r.backend}` : ''}`;
+    this.#fps.textContent = `${pictures} fps, ${this.#ctx.services.get('ui').t({ tr: 'hedef', en: 'target' })} ${Math.round(PACE.target)} · ${this.#slowest.toFixed(0)} ms${r ? ` · CPU ${n(all)} · GPU ${n(r.stats.gpuMs)} · ${r.quality.level} ${r.sceneSize?.join('×') ?? ''} → ${r.renderer.domElement.width}×${r.renderer.domElement.height} · ${r.stats.drawCalls} · ${n(r.stats.triangles / 1e6)} M · ${r.backend === 'webgpu' ? 'WebGPU' : 'WebGL2'}` : ''}`;
     this.#frames = this.#slowest = 0;
     this.#since = now;
   }

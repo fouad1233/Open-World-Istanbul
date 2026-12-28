@@ -18,10 +18,9 @@ let weather: WeatherVoices;
 let off: Unsubscribe[] = [];
 
 const unlock = (): void => stage.unlock();
-const visibility = (): void => {
-  const c = stage.context;
-  if (c) void (document.hidden ? c.suspend() : c.resume());
-};
+const visibility = (): void => stage.sleep(document.hidden);
+/** Fingers instead of a mouse: half the voices and no echo. */
+const isPhone = (): boolean => matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
 
 export default {
   /** The menu has sounds too; the world is silenced by the mixing desk. */
@@ -29,10 +28,10 @@ export default {
 
   init(ctx) {
     game = ctx;
-    stage = new Stage(ctx.log('audio'), ctx.services.tryGet('jobs'));
+    stage = new Stage(ctx.log('audio'), ctx.services.tryGet('jobs'), isPhone());
     listener = new Listener(stage.ear);
     surroundings = new Surroundings();
-    vehicles = new VehicleVoices(stage);
+    vehicles = new VehicleVoices(stage, (id) => stage.fetch(id));
     weather = new WeatherVoices(stage);
     ctx.services.provide('audio', stage);
 
@@ -49,9 +48,11 @@ export default {
       ctx.events.on('game:paused', ({ paused }) => stage.pause(paused)),
       ctx.events.on('vehicle:despawned', ({ vehicle }) => vehicles.drop(vehicle)),
       listen(ctx, stage, stage.ear),
-      ctx.debug.value('Audio', 'voices / sounds', () => `${stage.stats.voices} / ${stage.stats.sounds}`),
+      ctx.debug.value('Audio', 'voices / most / sounds', () => `${stage.stats.voices} / ${stage.stats.most} / ${stage.stats.sounds}`),
+      ctx.debug.value('Audio', 'breaks in the sound', () => stage.stats.breaks),
+      ctx.debug.value('Audio', 'loudest', () => stage.loudest(6)),
       ctx.debug.value('Audio', 'space', () => `${stage.stats.space}${surroundings.underWater ? ', under water' : ''}`),
-      ctx.debug.value('Audio', 'drawn sounds (MB)', () => stage.stats.megabytes.toFixed(1)),
+      ctx.debug.value('Audio', 'stored sounds (MB)', () => stage.stats.megabytes.toFixed(1)),
       ctx.debug.action('Audio', 'play a random sound', () => {
         const sound = stage.play(SOUND_IDS[Math.floor(Math.random() * SOUND_IDS.length)]!);
         setTimeout(() => sound.stop(0.3), 4000);

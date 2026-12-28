@@ -112,9 +112,10 @@ def neck_loop(s: Piece) -> np.ndarray:
     return max(s.loops(), key=lambda l: s.x[l, 1].mean())
 
 
-def hems(s: Piece, thick: float = 0.004, deep: float = 0.02) -> Piece:
+def hems(s: Piece, thick: float = 0.004, deep: float = 0.02, above: float = 0.0) -> Piece:
+    """Folds every open edge. `above`: pleated edges lower than this stay single; their fold cost half of the triangles and came out in shreds."""
     for l in s.loops():
-        if s.v['mark'][l].min() < 0.5:
+        if s.v['mark'][l].min() < 0.5 and s.x[l, 1].mean() > above:
             s = s.hem(l, thick=thick, deep=deep)
     return s
 
@@ -414,7 +415,7 @@ def dress(sex: str) -> Piece:
     d.drape(s, rest=rest, bend=1e-6, gap=0.008, pinned=fixed, seconds=1.4)
     settle(s, 2).smooth('w', 2)
     s = crew(d, s, 0.006, 0.002)
-    return hems(s, thick=0.003, deep=0.03)
+    return hems(s, thick=0.003, deep=0.03, above=d.knee + 0.1)
 
 
 def robe(sex: str) -> Piece:
@@ -427,4 +428,4 @@ def robe(sex: str) -> Piece:
     s = lengthen(d, s, 0.10, 0.12, 0.017, 11, 0.012)
     s = sew(d, s, length=0.01, girth=0.03, arm=0.03, bend=4e-7, gap=0.02, rounds=2, seconds=1.4)
     s = band_collar(d, s, gap=0.42, tall=0.028, lean=0.004, thick=0.003)
-    return hems(s, thick=0.004, deep=0.03)
+    return hems(s, thick=0.004, deep=0.03, above=d.knee)

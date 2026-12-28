@@ -15,6 +15,8 @@ from .pack_ground import HEIGHT_SCALE, STEP, DeckTops, Heights
 from .pack_raster import between, paint_all, runs
 from .pack_thin import STEP as KERB_STEP
 from .pack_thin import thin_rings
+from .shore import Edge, Shore
+from .steep import soften
 
 GROUND = [g["id"] for g in json.loads((REPO / "worlds" / "ground.json").read_text("utf-8"))]
 SEA, WATER, BUILDING = (GROUND.index(g) for g in ("sea", "water", "building"))
@@ -35,6 +37,7 @@ class World:
     tracks: dict[tuple[int, int], list[tuple[int, int, np.ndarray]]]  # kind, flags, (n, 3) x y z
     waters: list[dict]
     poi_types: dict[str, int]
+    shore: Shore
     water_tree: shapely.STRtree = field(init=False)
 
     def __post_init__(self) -> None:
@@ -153,6 +156,17 @@ def _add_places(w: ColumnWriter, places: list[dict], types: dict[str, int], cent
     w.add("poi.building", [p["building"] for p in places], "i32")
 
 
+def _add_shore(w: ColumnWriter, e: Edge, centre) -> None:
+    w.add("e.node", e.node, "u16", delta=1)
+    w.add("e.move", e.move, "i8", scale=0.05)
+    w.add("e.y", e.y, "i16", scale=HEIGHT_SCALE, delta=1)
+    w.add("v.node", e.far_node, "u16", delta=1)
+    w.add("v.y", np.clip(e.far_y, -12, 12), "i8", scale=0.1)
+    size, xz = _lines(e.walls)
+    w.add("q.size", size, "u16")
+    w.add("q.xz", xz - centre, "i16", scale=PLAN, delta=2)
+
+
 def pack_tile(world: World, tx: int, tz: int) -> Packed | None:
     """None = open sea with nothing in it."""
     surf = pickle.loads((CACHE / "surfaces" / f"{tx}_{tz}.pkl").read_bytes())
@@ -168,6 +182,7 @@ def pack_tile(world: World, tx: int, tz: int) -> Packed | None:
     name = lambda text: names.setdefault(text, len(names)) if text else -1
     centre = ((tx + 0.5) * TILE, (tz + 0.5) * TILE)
     h = world.heights.tile(tx, tz)
+    surf["surfaces"], cells = soften(surf["surfaces"], cells, h, (tx * TILE, tz * TILE), GROUND)
     base, door = standing(buildings, world.heights, decks)
     w = ColumnWriter(v=1, tx=tx, tz=tz, names=[], decks=[{k: round(float(d[k]), 2) if k == "thickness" else int(d[k]) for k in ("kind", "osm", "ground", "thickness")} for d in decks])
     w.add("height", h, "i16", scale=HEIGHT_SCALE, grid=h.shape[1])
@@ -214,6 +229,9 @@ def pack_tile(world: World, tx: int, tz: int) -> Packed | None:
     w.add("p.xz", ponds[2] - centre, "i16", scale=PLAN, delta=2)
     level = [world.waters[k]["level"] for k in world.water_tree.nearest([p.representative_point() for p in surf["ponds"]])] if surf["ponds"] else []
     w.add("p.level", level, "i16", scale=HEIGHT_SCALE)
+    edge = world.shore.edge(tx, tz)
+    if edge:
+        _add_shore(w, edge, centre)
     _add_places(w, places, world.poi_types, centre, name)
     w.meta["names"] = list(names)
 

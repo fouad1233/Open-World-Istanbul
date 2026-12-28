@@ -21,8 +21,8 @@ const raw = new Uint8Array(gunzipSync(readFileSync(options.file))), asset = pars
 const BOTTOMS = ['jeans', 'trousers', 'shorts', 'shalwar', 'skirt', 'long_skirt'], LONG = ['robe', 'coat', 'dress'], WIDE = ['shalwar', 'skirt', 'long_skirt'];
 /** Clear space below the upper layer, and the most that a vertex may move here, metres. */
 const GAP = 0.003, MOST = 0.045;
-/** Parts that stay as `stack.py` left them: skin (a face is finer than the pictures here, a neck soon gets too thin), and shirts that lie on it. */
-const CLOSE = ['head', 'arms', 'shirt', 'tucked_shirt', 'dickey', 'belt'];
+/** Parts that stay as `stack.py` left them: skin (a face is finer than the pictures here, neck and shins soon get too thin), and what lies on it. */
+const CLOSE = ['head', 'arms', 'legs', 'headscarf', 'shirt', 'tucked_shirt', 'dickey', 'belt'];
 /** The neckband of a shirt lies on the skin. */
 const THROAT = 0.003;
 /** A coat is open so far that the chest would show through a shirt that moves more. */

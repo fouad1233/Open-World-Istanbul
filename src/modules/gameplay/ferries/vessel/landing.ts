@@ -5,10 +5,19 @@ import type { Vessel } from './vessel.ts';
 /** Metres of gangway at most; a berth is found so that less is enough. */
 const LONGEST = 9;
 
+export interface Landing {
+  undo: Unsubscribe;
+  /** Where one walks on and off, in the frame of the ship. */
+  outer: Vec3;
+  inner: Vec3;
+  /** Where one stands once aboard: clear of the gangway, which is taken in. */
+  inside: Vec3 | null;
+}
+
 /** Gangway and mooring ropes between a ship at its berth and the quay. Everything here stands still while the ship lies there. */
-export function land(ctx: GameContext, vessel: Vessel): Unsubscribe {
+export function land(ctx: GameContext, vessel: Vessel): Landing {
   const { services } = ctx, world = services.tryGet('world'), { line, voyage: v, beam, length } = vessel.sailor, offs: Unsubscribe[] = [];
-  if (!line) return () => {};
+  if (!line) return { undo: () => {}, outer: [0, 0, 0], inner: [0, 0, 0], inside: null };
   const berth = line.berthOf(v.leg), { gate } = line.size, { x, z, yaw } = v.at, cos = Math.cos(yaw), sin = Math.sin(yaw);
   const at = (u: number, w: number): { x: number; z: number } => ({ x: x + cos * u + sin * w, z: z - sin * u + cos * w });
   const dry = (u: number, w: number): number | null => {
@@ -46,7 +55,22 @@ export function land(ctx: GameContext, vessel: Vessel): Unsubscribe {
     });
   }
   offs.push(services.get('physics').addStatic(data.colliders, { position: [x, 0, z], yaw }));
-  return () => offs.forEach((off) => off());
+  // A car ferry lays its own ramp far onto the quay.
+  const far = half + reach + (bow ? 5 : 1.5), near = half - inner - 0.4;
+  return { undo: () => offs.forEach((off) => off()), outer: bow ? [0, ground, along * far] : [side * far, ground, gate], inner: bow ? [0, vessel.deck, along * near] : [side * near, vessel.deck, gate], inside: null };
+}
+
+/** Free deck near the gangway, where nobody ends up in a bench or on the roof of a car. Asked when the ship lies still. */
+export function roomAboard(ctx: GameContext, vessel: Vessel, l: Landing): Vec3 {
+  if (l.inside) return l.inside;
+  const physics = ctx.services.get('physics'), [ix, iy, iz] = l.inner, dx = Math.sign(ix - l.outer[0]) * (Math.abs(ix - l.outer[0]) > 0.1 ? 1 : 0), dz = dx ? 0 : Math.sign(iz - l.outer[2]);
+  for (const deep of [0.9, 1.3, 1.7, 2.2, 2.8, 0.5]) for (const aside of [0, 0.7, -0.7, 1.4, -1.4]) {
+    const x = ix + dx * deep + (dx ? 0 : aside), z = iz + dz * deep + (dx ? aside : 0), at = vessel.toWorld(x, iy, z, { x: 0, y: 0, z: 0 }), hit = physics.raycast({ x: at.x, y: at.y + 1.2, z: at.z }, { x: 0, y: -1, z: 0 }, 2, { layers: ['vehicle'] });
+    if (!hit || Math.abs(hit.point[1] - at.y) > 0.35) continue;
+    const free = [0.55, 1, 1.5].every((up) => !physics.overlapSphere({ x: at.x, y: hit.point[1] + up, z: at.z }, 0.38, ['vehicle', 'static']).length);
+    if (free) return (l.inside = [x, iy + hit.point[1] - at.y + 0.02, z]);
+  }
+  return (l.inside = l.inner);
 }
 
 interface Plan { side: number; bow: boolean; along: number; edge: number; gate: number; deck: number; plank: number; pitch: number; width: number; ropes: Array<[Vec3, Vec3]> }
