@@ -7,7 +7,9 @@ flowchart TB
   G[gpu.ts<br/>WebGPU device, WebGL2 fallback] --> S
   Q[quality.ts<br/>presets, first guess] --> S
   K[calibration.ts<br/>right preset, behind the first loading screen] --> S
-  V[governor.ts<br/>holds 60 frames in auto] <--> S
+  V[governor.ts<br/>holds the wanted pace in auto] <--> S
+  A[app/pace.ts<br/>Hz, target, battery, load] -->|PACE| V
+  H[governor-heat.ts<br/>does the device throttle?] --> V
   R2[rehearsal.ts<br/>one of every kind of thing, before it is met] --> H
   H[shader-gate.ts<br/>new shaders in the background] --> P
   H --> Q[quick-draw.ts<br/>what has not changed is not asked again]
@@ -36,7 +38,8 @@ flowchart TB
 | `rehearsal.ts` | puts a stand-in of every kind of mesh in the scene, hidden or not, through all passes without drawing it: behind the loading screen and the menus several at once, while playing one every 6 pictures |
 | `matrices.ts` | one matrix pass per frame; only what moved, hangs elsewhere or was written by hand gets a new world matrix |
 | `quick-draw.ts` | three.js asks every value, texture and buffer of every thing in every picture. Here each kind of thing (shader, material, pass) is looked at once, a single thing sends only what is new about it; 90 % of the things take this short way. `owi.services.get('render').renderer.quickDraw.on = false` switches it off to compare |
-| `governor.ts` | render scale first, in steps of 5 to 10 %, after two slow decisions in a row; then, below 42 frames, the preset. A step up that failed is taken back alone and every failed attempt doubles the wait, so it does not swing |
+| `governor.ts` | holds the pace the player wants (`PACE.target`, at most 60): render scale first, in steps of 5 to 10 %, after two slow decisions in a row (under 90 % of the wanted pictures); then, below 70 %, the preset. A step up that failed is taken back alone and every failed attempt doubles the wait, so it does not swing |
+| `governor-heat.ts` | tells a device that throttles from a scene that is heavier, see *Staying cool* |
 | `post-chain.ts` | builds the effects of a preset; a new quality builds a new chain. When the scene gets smaller or larger than the canvas another last pass takes over; the old one paints on until its shader is there, otherwise the canvas would be black for a few pictures |
 | `edges.ts` | FXAA 3.11 and the sharpening of FSR in one pass, in the size of the scene |
 | `enlarge.ts` | the enlarging of FSR in the last pass, straight onto the canvas; calm places cost four reads. Left out when the scene has at least 96 % of the canvas |
@@ -125,10 +128,15 @@ A change of preset builds every shader anew: the player sees the loading cover f
 
 A device gets hot when it does more than anybody sees. So:
 
-- at most about 60 pictures a second, half of that behind the start menu, 11 in a window nobody is working in (`src/app/pace.ts`, setting *Kare hızı*);
+- *Otomatik* draws 40 pictures a second on phones and on a battery, 60 at the socket, always a whole number of refreshes (`src/app/pace.ts`, setting *Kare hızı*); 30 behind the start menu, 11 in a window nobody is working in;
+- the governor lets the picture get sharper only while the card needs less than 10 ms, whatever the pace: the rest that a limit gives is what cools;
 - a paused game whose camera stands still is drawn four times a second;
 - the preset is the richest one with which the card works 60 % of the time or less (`calibration.ts`), not the richest one that just fits;
-- *Hız raporu* in the settings (`showFps`) prints one line to photograph: frame rate, longest frame, processor and card in milliseconds, preset, pixels of the scene → of the canvas, draw calls, triangles.
+- **heat**: `governor-heat.ts` compares the time of the card per million pixels in the last minute (its cheapest quarter) with the dearer end of the first two minutes in the same kind of light. A quarter more, while
+  the card is busy for 65 % of the picture = the device throttles. Without a clock of the card (most WebGL2) it counts pictures that come late: 7 % more than usual, a minute long. Then one small step: 5 % fewer pixels per side, at most
+  three, a minute apart; if the picture is already at its smallest, and only in *Otomatik*, one refresh more per picture (`PACE.slower`, 40 → 30). After two and a half cool minutes one step comes back;
+- F3 *pace*: target, Hz, heat, battery, load. *Isı testi* in the settings (`src/modules/ui/heat-test`) writes all of it down for ten minutes;
+- *Hız raporu* in the settings (`showFps`) prints one line to photograph: frame rate and target, longest frame, processor and card in milliseconds, preset, pixels of the scene → of the canvas, draw calls, triangles, WebGPU or WebGL2.
 
 ## Motion blur
 
