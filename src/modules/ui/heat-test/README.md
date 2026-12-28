@@ -18,7 +18,7 @@ flowchart LR
 | File | Job |
 | --- | --- |
 | `heat-test.ts` | order of events, wake lock, what is read from the game |
-| `ride.ts` | Beşiktaş, Ortaköy, shore, Eminönü, Sultanahmet, Taksim, Harbiye and round again; a car that stands for 40 s goes on at the next stop |
+| `ride.ts` | Beşiktaş, Ortaköy, shore, Eminönü, Sultanahmet, Taksim, Harbiye and round again (ten minutes reach about Eminönü); a car that is stuck or stands for 40 s goes on at the next stop |
 | `readings.ts` | mean, slowest twentieth, card and processor per row (tested) |
 | `story.ts` | first quarter = the cool device; three rows in a row must agree before something is called a change (tested) |
 | `report.ts` | version, browser, system, chip, screen, settings, rows (tested) |
