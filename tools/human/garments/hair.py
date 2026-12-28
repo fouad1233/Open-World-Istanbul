@@ -77,6 +77,9 @@ def _cap(h: Head, thickness, line: np.ndarray = HAIRLINE, soft: float = 0.014, w
     if extra is not None:
         field = np.minimum(field, extra(h.local(s.x)))
     s = s.clip(field)
+    # Crumbs that the irregular edge leaves around the ears would hover there.
+    part = mesh.components(s.t, len(s.x))[s.t[:, 0]]
+    s = s.keep(np.bincount(part)[part] > 0.1 * len(part))
     q = h.local(s.x)
     edge = np.clip(h.scalp_field(s.x, line), 0, None)
     if extra is not None:
@@ -140,9 +143,10 @@ def curly(sex: str) -> Piece:
     s = _cap(h, lambda q: (0.027 if woman else 0.022) + (0.007 if woman else 0.003) * smoothstep(0.0, 0.08, q[:, 1]), line, soft=0.02, clump=0)
     n = mesh.smooth(s.normals(), s.t, 6)
     tall = smoothstep(0.0, 0.02, np.clip(h.scalp_field(s.v['p'], line), 0, None))
-    curls = 0.6 * noise(s.x, 0.014, 11) + 0.4 * noise(s.x, 0.008, 12)
-    s.x = s.x + n * ((0.011 if woman else 0.008) * curls * tall)[:, None]
-    s.v['shade'] = np.clip(0.85 + 0.45 * curls, 0.35, 1.25) * (0.7 + 0.3 * tall)
+    # Curls no smaller than the triangles can draw: finer ones folded over and stood out as black splinters.
+    curls = 0.7 * noise(s.x, 0.02, 11) + 0.3 * noise(s.x, 0.013, 12)
+    s.x = mesh.smooth(s.x + n * ((0.011 if woman else 0.0085) * curls * tall ** 2)[:, None], s.t, 2, 0.4)
+    s.v['shade'] = np.clip(0.88 + 0.35 * curls, 0.55, 1.2) * (0.7 + 0.3 * tall)
     return _crown_zone(h, s)
 
 
@@ -340,7 +344,7 @@ def moustache(sex: str) -> Piece:
 
 
 def headscarf(sex: str) -> Piece:
-    """A square scarf that covers hair, ears and neck and falls over the shoulders to a point on the chest."""
+    """A square scarf that covers hair, ears and neck; its end lies on the chest, narrower than the shoulders, and a shorter one on the back."""
     h = head(sex)
     d = h.d
     columns = 120
@@ -355,7 +359,7 @@ def headscarf(sex: str) -> Piece:
         rows.append(h.cast(np.tile(c, (columns, 1)), dirs, 0.011 + knot))
     front = np.minimum(az, 2 * np.pi - az)
     neck = d.j[B['neck']]
-    hem = np.interp(front, [0, 0.5, 1.1, 1.7, 2.4, np.pi], [-0.17, -0.13, -0.06, -0.045, -0.075, -0.13])
+    hem = np.interp(front, [0, 0.5, 1.1, 1.7, 2.4, np.pi], [-0.19, -0.15, -0.075, -0.055, -0.085, -0.15])
     last = rows[-1]
     for k in np.linspace(0, 1, 22)[1:]:
         y = last[:, 1] + (neck[1] + hem - last[:, 1]) * k
@@ -393,8 +397,28 @@ def headscarf(sex: str) -> Piece:
     near = np.zeros(len(s.x), bool)
     near[face_edge] = True
     near |= (q[:, 1] > 0.03) | (away < 0.012)
-    s.x = cloth.drape(s.x, s.t, d.field, rest=rest, bend=4e-7, gap=np.where(q[:, 1] < -0.13, 0.024, 0.009), pinned=near, seconds=1.0)
+    s.x = cloth.drape(s.x, s.t, d.field, rest=rest, bend=4e-7, gap=np.where(q[:, 1] < -0.13, 0.012 + 0.012 * smoothstep(0.12, 0.06, np.abs(q[:, 0])), 0.009), pinned=near, seconds=1.0)
     s.x = mesh.smooth(s.x, s.t, 1, 0.4)
+    # Cloth that reached the arms stood on them like a plate: beside the neck it ends where the shoulder begins to slope.
+    low, front = neck[1] - 0.03 - s.x[:, 1], smoothstep(neck[2] + 0.02, neck[2] - 0.05, s.x[:, 2])
+    side = np.abs(s.x[:, 0] - 0.02 * front * smoothstep(0, 0.12, low)) / (0.088 + 0.012 * front)
+    s = s.clip((1 - side ** (2.4 - 0.8 * front) - (np.maximum(low, 0) / (0.105 + 0.065 * front)) ** 1.5) * 0.04)
+    s = s.keep(np.isin(mesh.components(s.t, len(s.x))[s.t[:, 0]], np.argmax(np.bincount(mesh.components(s.t, len(s.x))[s.t[:, 0]]))))
+    # Folds: hollows that hang from ear to ear below the chin, one end laid over the other, long ones from the back of the head to the nape.
+    q, low = h.local(s.x), neck[1] - s.x[:, 1]
+    front, rear = smoothstep(neck[2] + 0.01, neck[2] - 0.05, s.x[:, 2]), smoothstep(neck[2] - 0.01, neck[2] + 0.05, s.x[:, 2])
+    calm = smoothstep(0.004, 0.035, cKDTree(s.x[np.concatenate(s.loops())]).query(s.x)[0])
+    wave = lambda c: (0.5 + 0.5 * np.cos(2 * np.pi * c)) ** 1.4 * calm
+    hang = low - 4.5 * (s.x[:, 0] - 0.015) ** 2
+    deep = 0.008 * wave(hang / 0.05 + 0.9 * noise(s.x, 0.09, 3)) * (0.65 + 0.5 * noise(s.x, 0.07, 8)) * front * smoothstep(-0.05, -0.02, low)
+    deep += 0.007 * wave(s.x[:, 0] / 0.045 + 0.8 * noise(s.x * [1, 0.3, 1], 0.05, 5)) * (0.65 + 0.5 * noise(s.x, 0.07, 9)) * rear * smoothstep(0.02, -0.06, q[:, 1])
+    over = (s.x[:, 0] - 0.045) * 0.8 + (low + 0.045) * 0.42
+    deep += 0.007 * smoothstep(-0.005, 0.005, over) * calm * front * smoothstep(-0.055, -0.03, low)
+    s.x = s.x + s.normals() * deep[:, None]
+    # It hangs from head, neck and chest: a lifted arm does not take it along.
+    arms = [B[f'{n}.{k}'] for k in 'lr' for n in ('shoulder', 'upperarm', 'forearm')]
+    s.v['w'][:, B['chest']] += s.v['w'][:, arms].sum(1)
+    s.v['w'][:, arms] = 0
     s.smooth('w', 8)
     for l in s.loops():
         s = s.hem(l, thick=0.003, deep=0.012)

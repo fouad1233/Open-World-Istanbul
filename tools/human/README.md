@@ -70,3 +70,12 @@ Source folder: `OWI_HUMAN_SOURCE` (the `data` folder of the MakeHuman core asset
 Only `data/3dobjs`, `data/targets`, `data/rigs` are read. The program code of MakeHuman is not used.
 Modelling is cached per part, so a change to the shared code needs `--model` for the parts that shall see it.
 Check the triangles of a part after a change (`build.py` prints them): copies of a vertex at one place cannot be simplified. They once ate three quarters of the jacket, and its big flat shoulders cut into the shirt.
+
+How clothes hang, learned from pictures:
+
+- **Headscarf** (`hair.py`): narrower than the shoulders and bound to head, neck and chest only; wide and bound to the arms it stood there like a plate. It lies on a sweater or a robe and goes *below* coat, jacket and suit (`UNDER` in `stack.py`, `over` in `src/kit/person/outfit.ts`).
+- **Skirts** (`hang` in `bottoms.py`): below the knee on the shins, or the hem folds up when somebody sits. The lower edge is a single layer: a folded hem along pleats comes out in shreds.
+- **Legs below skirts and trousers below a robe** end 9 cm above the hem (`TENTS` in `stack.py`).
+- **Tie**: 11 mm above the shirt, and there is no shirt behind its middle.
+- `stack.py` compares file dates: after a change that concerns few pairs, `touch` the others in `$OWI_HUMAN_CACHE/cover` and delete only those, or all 120 are made again (10 minutes).
+- Wavy bands on light cloth were the shadow map of a test page (3 cm per texel), not cloth: look with `debug=relief` first.

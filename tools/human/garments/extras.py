@@ -46,10 +46,11 @@ def _shoe(d: Dummy, kind: str) -> Piece:
         toe_up = 0.006 * smoothstep(-0.13, -0.19, o[:, 2] - foot[2])
         if low:
             bottom = -0.02 + 0.0 * heel + 0.013 * (1 - heel) * 0.0 + toe_up
-            levels = [(bottom, -0.002), (bottom + 0.008, 0.001), (np.full(36, 0.0) + toe_up * 0.4, 0.002), (np.full(36, 0.005), -0.002), (np.full(36, 0.008), -0.008)]
+            levels = [(bottom, 0.0), (np.full(36, 0.0) + toe_up * 0.4, 0.002), (np.full(36, 0.005), -0.002), (np.full(36, 0.008), -0.008)]
         else:
             bottom = -0.02 + toe_up
-            levels = [(bottom, -0.003), (bottom + 0.004, 0.002), (np.full(36, 0.006) + toe_up * 0.3 + 0.004 * heel, 0.004), (np.full(36, 0.012) + 0.004 * heel, 0.001), (np.full(36, 0.012) + 0.004 * heel, -0.008)]
+            # No bevel at the ground: with few triangles it became a row of teeth.
+            levels = [(bottom, 0.001), (np.full(36, 0.006) + toe_up * 0.3 + 0.004 * heel, 0.004), (np.full(36, 0.012) + 0.004 * heel, 0.001), (np.full(36, 0.012) + 0.004 * heel, -0.008)]
         rows = []
         for y, out_by in levels:
             r = mid + u * (radius + out_by)[:, None]
@@ -57,7 +58,7 @@ def _shoe(d: Dummy, kind: str) -> Piece:
             rows.append(r)
         v = np.concatenate([*rows, rows[0].mean(0, keepdims=True)])
         i = np.arange(36)
-        t = np.concatenate([mesh.grid(5, 36, True), np.stack([i, (i + 1) % 36, np.full(36, len(v) - 1)], 1)])
+        t = np.concatenate([mesh.grid(len(levels), 36, True), np.stack([i, (i + 1) % 36, np.full(36, len(v) - 1)], 1)])
         t = outward(v, t, mid + [0, -0.005, 0])
         toe_w = smoothstep(-0.095, -0.14, v[:, 2] - foot[2])
         side = 'l' if sign < 0 else 'r'

@@ -29,15 +29,19 @@ def dickey(sex: str) -> Piece:
     top = shirt.x[loop][np.argmin(shirt.x[loop][:, 2])] + np.array([0, 0.012, 0])
     y = np.concatenate([[top[1] + 0.006, top[1] - 0.004, top[1] - 0.018, top[1] - 0.034, top[1] - 0.038], np.linspace(top[1] - 0.05, d.waist - 0.03, 14)])
     half = np.concatenate([[0.017, 0.021, 0.018, 0.0125, 0.0135], np.linspace(0.015, 0.041, 14)])
-    lift = np.concatenate([[0.008, 0.012, 0.0125, 0.011, 0.006], np.full(14, 0.005)])
+    lift = np.concatenate([[0.009, 0.014, 0.0155, 0.014, 0.011], np.full(14, 0.011)])
     u = np.linspace(-1, 1, 7)
     x = np.stack([(half[:, None] * u).ravel(), np.repeat(y, 7), np.full(len(y) * 7, top[2] - 0.02)], 1)
-    x = shirt.rest_on(x, (lift[:, None] * (1 - 0.75 * np.abs(u) ** 3)).ravel())
+    x = shirt.rest_on(x, (lift[:, None] * (1 - 0.6 * np.abs(u) ** 3)).ravel())
     t = mesh.grid(len(y), 7, False)
     if mesh.normals(x, t)[:, 2].mean() > 0:
         t = t[:, ::-1]
     near = np.array([np.argmin(((shirt.x - q) ** 2).sum(1)) for q in x])
     tie = Piece.make(t, x, shirt.v['w'][near], shirt.v['p'][near], slot='accent').subdivide()
+    # No shirt below the middle of the blade: simplified and carried to other bodies it came through the silk.
+    c = s.centers()
+    inside = np.interp(-c[:, 1], -y[5:], half[5:], left=0, right=0) - 0.007
+    s = s.keep(~((np.abs(c[:, 0]) < inside) & (c[:, 2] < d.j[B['neck']][2])))
     return s.add(tie)
 
 

@@ -4,7 +4,7 @@
  *
  * `show` = `walk` (n people walk about), `sheet` (kind=<archetype>, 24 of them), `hero` (sitting, running, driving, tea, simit ...),
  * `levels` (the same person as near, middle and far body), `leak` (makes and removes 1000 people).
- * `eye` = height of the camera, `shadows` = metres around the middle that the shadow map covers (read once at the start), `sun=evening`, `webgl`. The report holds draw calls, triangles and milliseconds. `debug=color|normal|relief` shows what
+ * `eye` = height of the camera, `aim` = height it looks at and `pose` = what all do (`sheet`, `close`), `shadows` = metres around the middle that the shadow map covers (read once at the start), `sun=evening`, `webgl`. The report holds draw calls, triangles and milliseconds. `debug=color|normal|relief` shows what
  * the light works with. Several pictures in one session: `--tour views.txt`, one line each: `name show=walk n=200`.
  */
 import { BoxGeometry, Mesh, MeshStandardNodeMaterial, type MeshStandardNodeMaterial as Material } from 'three/webgpu';
@@ -109,8 +109,13 @@ async function present(stage: Stage): Promise<Record<string, unknown>> {
   } else if (show === 'sheet' || show === 'close') {
     const n = num('n', show === 'close' ? 10 : 24), per = Math.ceil(n / (show === 'close' ? 1 : 2)), kinds = q.get('kind')?.split(',') ?? KINDS;
     for (let i = 0; i < n; i++) make(service, kinds[i % kinds.length]!, num('seed', 0) + i, ((i % per) - (per - 1) / 2) * 0.78, -Math.floor(i / per) * 1.3, Math.PI + num('turn', 0));
+    const pose = q.get('pose') as AnimationId | null;
+    if (pose) for (const p of service.people) {
+      p.play(pose);
+      if (pose.startsWith('sit')) stool(stage, p.position.x, p.position.z, 0.43);
+    }
     camera.position.set(0, num('eye', show === 'close' ? 1.5 : 1.9), num('z', show === 'close' ? 3.4 : 7));
-    camera.lookAt(0, show === 'close' ? 1.35 : 0.95, -0.6);
+    camera.lookAt(0, num('aim', show === 'close' ? 1.35 : 0.95), -0.6);
   } else if (show === 'hero') {
     const pick = q.get('pick')?.split(',').map(Number) ?? POSES.map((_, i) => i), per = Math.ceil(pick.length / 2);
     pick.forEach((k, i) => {
