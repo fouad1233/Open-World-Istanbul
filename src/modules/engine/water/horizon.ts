@@ -132,7 +132,11 @@ export class Horizon {
     }
   }
 
-  /** Two wider copies by running sums. Channel 3 becomes the distance of the light in the bin. */
+  /**
+   * Two wider copies by running sums. Channel 3 becomes the distance of the light in the bin. Then the eye gets used to a
+   * bright shore: where dozens of lamps share one direction all of them are dimmed together, so the brightest still
+   * stand out as single streaks, more so the denser the crowd, and the row does not become one white slab.
+   */
   #soften(): void {
     const { length: total } = this.#sharp, out = this.#lights, sharp = this.#sharp;
     for (let k = 0; k < total; k += 4) {
@@ -152,6 +156,15 @@ export class Horizon {
         for (let c = 0; c < 4; c++) sum[c]! += sharp[((k + (reach + 1) * 4) % total) + c]! - sharp[((k - reach * 4 + total) % total) + c]!;
       }
     });
+    for (let k = 0, soft = total, wide = total * 2; k < total; k += 4, soft += 4, wide += 4) {
+      const mean = brightness(out, wide), gain = crowdGain(mean), own = brightness(out, k);
+      const single = own > 0 ? gain * Math.min(3, own / mean) ** (1 - gain) : 0;
+      for (let c = 0; c < 3; c++) {
+        out[k + c]! *= single;
+        out[soft + c]! *= gain;
+        out[wide + c]! *= gain;
+      }
+    }
   }
 
   /**
@@ -236,6 +249,15 @@ export class Horizon {
     this.#texture.dispose();
   }
 }
+
+/** Light per bin and metre from which a shore counts as crowded. */
+const CROWD = 1e-4;
+
+/** Share of the light that is left in a direction: 1 for scattered lamps, and the sum never passes `CROWD`. */
+export const crowdGain = (light: number): number => 1 / Math.hypot(1, light / CROWD);
+
+/** What a bin sends to the eye: the strongest channel over its distance. */
+const brightness = (row: Float32Array, at: number): number => (row[at + 3]! > 0 ? Math.max(row[at]!, row[at + 1]!, row[at + 2]!) / row[at + 3]! : 0);
 
 /** Brightness of one lamp per radian of the horizon, tuned by eye. */
 const LAMP_POWER = 420;

@@ -213,6 +213,8 @@ export class WaterMaterial extends NodeMaterial {
     px.from.assign(from);
     const outward = from.div(max(from.length(), 0.01)).toConst();
 
+    const gust = pond ? float(0.5) as unknown as F : ripples.gust(p).toConst() as unknown as F;
+
     /* ---- what the map says ---- */
     let depth: F, edge: F, beach: F, green: F, exposure: F, current = vec2(0) as unknown as V2, streak = float(0.5) as unknown as F, flowing = float(0) as unknown as F;
     if (pond) {
@@ -231,13 +233,13 @@ export class WaterMaterial extends NodeMaterial {
       edge.lessThan(-3.5).and(near.w.greaterThan(0.5)).discard();
       current = flow.zw as unknown as V2;
       flowing = smoothstep(0.12, 0.9, current.length()).toConst() as unknown as F;
-      // Threads of the current: constant along the path of the water, so they show where it goes.
-      const thread = vec2(flow.x.mul(2.2), p.x.add(p.y).add(u.wander).div(5200)) as unknown as V2;
-      streak = ripples.foam.sample(thread).a.toConst() as unknown as F;
+      // Threads of the current: constant along the path of the water, so they show where it goes. Gusts bend them.
+      const thread = vec2(flow.x.mul(2.2).add(gust.mul(0.35)), p.x.add(p.y).add(u.wander).div(5200)) as unknown as V2;
+      // From the air the lines round a headland would be the rings of a target; what is left of them is a breath.
+      streak = mix(0.5, ripples.foam.sample(thread).a, fade(60, 380, u.cameraHeight).mul(0.88).add(0.12)).toConst() as unknown as F;
     }
 
     /* ---- slope of the surface ---- */
-    const gust = pond ? float(0.5) as unknown as F : ripples.gust(p).toConst() as unknown as F;
     const patch = mix(0.45, 1.35, smoothstep(0.1, 0.9, gust)).mul(mix(1, mix(0.3, 1.35, streak), flowing.mul(0.75)));
     // Sheltered water is not only lower but smoother.
     let amount = patch.mul(mix(0.5, 1.05, smoothstep(0, 0.5, exposure))) as unknown as F;
