@@ -80,7 +80,7 @@ const nuts: Draw = (b) => {
 /** Clay pot with a bushy plant; `bloom` = colour of the flowers. */
 function pot(b: ModelBuilderApi, i: number, bloom: string | undefined): void {
   b.mat('food', pick(['#b5694a', '#a85f42', '#c07a56'], i)).lathe([[0.115, 0], [0.15, 0.17], [0.168, 0.175], [0.17, 0.215], [0.145, 0.215], [0.14, 0.18]], { segments: 13, caps: false }).mat('dirt', '#3a2a1c').cylinder(0.142, 0.01, { y: 0.18, segments: 10 });
-  b.mat(DRY, '#2a4a1c').at({ y: 0.2 }, () => lump(b, 0.27, 0.19, 0.27, { rough: 0.12, seg: 8, rings: 3 }));
+  b.mat('hedge', '#3a5a28').at({ y: 0.2 }, () => lump(b, 0.23, 0.17, 0.23, { rough: 0.12, seg: 8, rings: 3 }));
   // Leaves stand off the dark middle in three greens.
   for (const c of pick([['#3f7a2c', '#5a9a3c', '#86b454'], ['#35703a', '#4f8f4c', '#7aae6a'], ['#4a7a24', '#6d9c34', '#9cc04e']], i)) { b.mat(DRY, c); flakes(b, 46, 0.066, (k) => { const f = k * 2.4 + b.random(), a = b.random(0.05, 1.5), q = b.random(0.13, 0.175); return [q * Math.sin(a) * Math.cos(f), 0.22 + Math.cos(a) * q * 1.2, q * Math.sin(a) * Math.sin(f), Math.sin(a) * Math.cos(f), 0.8, Math.sin(a) * Math.sin(f)]; }, { slim: 0.5, tilt: 0.6 }); }
   if (!bloom) return;

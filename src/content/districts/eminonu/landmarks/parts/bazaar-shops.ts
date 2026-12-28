@@ -101,8 +101,8 @@ export function outerShop(b: ModelBuilderApi, w: number, kind: number): void {
     b.mat('wood-light', '#9c7244').box(open - 0.05, 0.05, 0.46, { y: y - 0.05, z, skip: 'k' }).mat('wood-dark').box(open - 0.05, r ? 0.32 : y - 0.05, 0.03, { y: r ? STEPS[0]![0] : 0, z: z - 0.18, skip: 'tbklr' });
     for (let i = 0; i < n * 3; i++) {
       const x = ((i % 3) - 1) * 0.385 + (Math.floor(i / 3) - (n - 1) / 2) * (open / n);
-      if (kind % 3 === 2) b.mat('fabric', pick(CLOTH, i + r)).box(0.3, 0.26, 0.26, { x, y, z, skip: 'bk' });
-      else b.mat(kind % 3 ? 'food' : 'fabric', kind % 3 ? '#b5694a' : '#c4ad80').lathe([[0.13, 0], [0.155, 0.2]], { x, y, z, segments: 5, caps: false }).mat(kind % 3 ? 'hedge' : 'sand', kind % 3 ? '#4a7a34' : pick(SPICES, i + r * 2)).lathe([[0.15, 0.2], [0, 0.4]], { x, y, z, segments: 5, caps: false });
+      if (kind % 3 === 2) b.mat('fabric', pick(CLOTH, i + r)).box(0.2, 0.22, 0.18, { x, y, z, skip: 'bk' });
+      else b.mat(kind % 3 ? 'food' : 'fabric', kind % 3 ? '#b5694a' : '#c4ad80').lathe([[0.1, 0], [0.125, 0.19]], { x, y, z, segments: 5, caps: false }).mat(kind % 3 ? 'hedge' : 'sand', kind % 3 ? '#4a7a34' : pick(SPICES, i + r * 2)).lathe([[0.13, 0.19], [0, 0.38]], { x, y, z, segments: 5, caps: false });
     }
   }
 }
