@@ -85,7 +85,7 @@ Many copies of one thing are instanced. Do not create arrays or objects every fr
 
 ## 8. Licences and privacy
 
-- The game may be sold one day: only CC0 assets, our own work and OSM/Copernicus data go in. Sources: [`docs/LICENSES.md`](docs/LICENSES.md).
+- The game may be sold one day: only CC0 assets, assets that ask for nothing but their author's name (CC BY), our own work and OSM/Copernicus data go in. Nothing with NC, ND or SA, nothing that forbids passing the file on. Every CC BY asset names author, licence and source in [`docs/LICENSES.md`](docs/LICENSES.md) and in the credits of the game.
 - Photographs from the internet are **only for looking**: no file, crop or texture of them enters the repository. Take no measurements or models from Google Maps or Street View imagery; use Wikimedia Commons, municipal, architectural and encyclopaedic sources.
 - No brands, logos or slogans: invented names, as in GTA. Names of real places and monuments are fine. Real private persons do not appear in the game.
 - Never print, use or store environment variables. Send no project or user information to outside services.

@@ -5,7 +5,7 @@ import '@contracts/ext/loading.ts';
 import '@contracts/ext/environment.ts';
 import { usualMotionBlur } from '@contracts/ext/render.ts';
 import { globals } from '@kit/render/globals.ts';
-import { setSurfaceResolution } from '@kit/render/surface-textures.ts';
+import { normalMaps, setSurfaceResolution } from '@kit/render/surface-textures.ts';
 import { keepBooks, readBetweenFrames } from './bookkeeping.ts';
 import { Calibration } from './calibration.ts';
 import { showDeviceLoss } from './device-loss.ts';
@@ -422,6 +422,7 @@ export class RenderSystem implements RenderService {
       debug.action('Render', 'auto quality', () => settings.set('quality', 'auto')),
       debug.toggle('Render', 'ambient occlusion', flag('ambientOcclusion')),
       debug.toggle('Render', 'bloom', flag('bloom')),
+      debug.toggle('Render', 'normal maps', { get: () => normalMaps.value > 0, set: (v) => void (normalMaps.value = v ? 1 : 0) }),
       debug.toggle('Render', 'motion blur', { get: () => this.#motion.on, set: (v) => (this.#motion.on = v) }),
       debug.value('Render', 'travel', () => this.#motion.state),
       debug.toggle('Render', 'grade', { get: () => this.#graded, set: (v) => (this.#graded = v) }),

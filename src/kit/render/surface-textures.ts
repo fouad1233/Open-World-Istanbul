@@ -1,7 +1,7 @@
 import {
   CompressedArrayTexture, DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, RGBA_ASTC_4x4_Format, RGBA_BPTC_Format, RGBAFormat, SRGBColorSpace, UnsignedByteType, type Node,
 } from 'three/webgpu';
-import { float, texture, vec2, vec3 } from 'three/tsl';
+import { float, texture, uniform, vec2, vec3 } from 'three/tsl';
 import { MASK_TEXTURES, TEXTURE_IDS, type TextureId } from '../materials/table.ts';
 import { encodeBlocks, type BlockFormat } from './block-encoder.ts';
 import { SHARP_LAYERS, SURFACE_VERSION } from './surface-files.ts';
@@ -156,6 +156,9 @@ function replace(t: SurfaceTexture, levels: Level[]): void {
   uploadOnce(t).needsUpdate = true;
 }
 
+/** Strength of the normal maps of all surfaces: 1, or 0 to see what they do (F3 panel). */
+export const normalMaps = uniform(1);
+
 export interface SurfaceSample {
   /** Relative to the mean for tintable layers: multiply with the material's tint. */
   color: Node<'vec3'>;
@@ -179,7 +182,7 @@ export function sampleSurface(layer: Node<'int'>, uv: Node<'vec2'>, slopes?: rea
     return (slopes ? t.grad(...slopes) : t) as unknown as Node<'vec4'>;
   };
   const c = read(color), d = read(detail);
-  const xy = d.xy.mul(2).sub(1);
+  const xy = d.xy.mul(2).sub(1).mul(normalMaps);
   return {
     color: c.rgb.mul(float(1 / ALBEDO_SCALE)) as Node<'vec3'>,
     roughness: c.a as Node<'float'>,
