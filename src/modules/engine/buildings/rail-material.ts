@@ -1,5 +1,5 @@
 import { DoubleSide, MeshStandardNodeMaterial, type Node } from 'three/webgpu';
-import { attribute, float, fract, fwidth, max, mix, normalView, select, smoothstep, step, uv, varying, vec3 } from 'three/tsl';
+import { attribute, float, fract, frontFacing, fwidth, max, mix, normalView, select, smoothstep, step, uv, varying, vec3 } from 'three/tsl';
 import { RAIL } from './relief/rails.ts';
 
 type F = Node<'float'>;
@@ -26,7 +26,8 @@ export function railMaterial(): MeshStandardNodeMaterial {
   const metal = plain.mul(is('bars')).add(belly.mul(is('belly'))).add(grille.mul(is('grille'))).add(frame.mul(is('glazing'))) as F, glass = is('glass').mul(0.3).add(is('glazing').mul(0.42)).mul(metal.oneMinus()) as F;
   const color = varying(data.rgb.pow(2.2)) as V3;
   m.colorNode = mix(vec3(0.16, 0.2, 0.21), color, select(glass.greaterThan(0.01), float(0), float(1))) as V3;
-  m.opacityNode = metal.add(glass).clamp(0, 1) as F;
+  // A grille is flat on its wall and the wall has no back: seen from inside the house it would hang in the air.
+  m.opacityNode = metal.add(glass).clamp(0, 1).mul(select(frontFacing, float(1), is('grille').oneMinus())) as F;
   m.roughnessNode = mix(float(0.55), float(0.06), is('glass').add(is('glazing')).mul(metal.oneMinus())) as F;
   m.metalnessNode = float(0);
   m.normalNode = normalView as unknown as V3;
