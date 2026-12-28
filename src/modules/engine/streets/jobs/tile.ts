@@ -1,10 +1,12 @@
 import type { StreetTile } from '@contracts/ext/streets.ts';
 import { defineJob } from '@core/jobs/index.ts';
-import { openTile } from '@kit/world/index.ts';
+import { openShore } from '@kit/waterfront/edge.ts';
+import { groundIndex, openTile } from '@kit/world/index.ts';
 import { buildStreets } from '../build/build.ts';
 
 export default defineJob<'streets/tile'>(async ({ source, bridges }) => {
-  const output = buildStreets(await openTile(source), bridges);
+  const tile = await openTile(source), shore = tile.ground.includes(groundIndex('sea')) ? await openShore(source) : null;
+  const output = buildStreets(tile, bridges, shore?.walls);
   return { output, transfer: buffers(output) };
 });
 

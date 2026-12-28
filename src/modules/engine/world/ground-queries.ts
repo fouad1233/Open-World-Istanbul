@@ -14,6 +14,8 @@ interface Slot {
 
 const SEA = groundIndex('sea');
 const WATER = groundIndex('water');
+/** Sea bed at the foot of a quay. */
+const QUAY_FOOT = -1.8;
 const RAISED = Float32Array.from(GROUND, (g) => g.raised ?? 0);
 
 /** Loaded tiles in a flat array, so a question costs one lookup and no string key. Falls back to the far picture. */
@@ -81,7 +83,10 @@ export class GroundQueries {
 
   groundHeight(x: number, z: number): number {
     const s = this.#slot(x, z);
-    return s ? sampleHeight(s.data.heights, x - s.data.x, z - s.data.z) : this.#far.height(x, z);
+    if (!s) return this.#far.height(x, z);
+    const y = sampleHeight(s.data.heights, x - s.data.x, z - s.data.z);
+    // The height field holds the level of a quay a few metres out over the water; its wall ends exactly where the sea begins.
+    return y > 0.4 && s.data.ground[cell(z - s.data.z) * TILE_SIZE + cell(x - s.data.x)] === SEA ? QUAY_FOOT : y;
   }
 
   /** Row number of `worlds/ground.json`. */

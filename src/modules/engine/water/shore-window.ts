@@ -14,6 +14,9 @@ const SLACK = 160;
 
 type ShoreTile = ShoreInput['tiles'][number] & { piers: number[] };
 
+/** Depth at the foot of a quay, where the height field still holds the level of the pavement. */
+const AT_WALL = 1.8;
+
 /** Shared by all tiles without sea. */
 const DRY = new Uint8Array(TILE_CELLS * TILE_CELLS);
 
@@ -28,7 +31,10 @@ export function shoreTile(tile: TileData): ShoreTile {
     const n = +(ground[a] === seaId) + +(ground[a + 1] === seaId) + +(ground[a + 512] === seaId) + +(ground[a + 513] === seaId);
     sea[k] = Math.round((n / 4) * 255);
     if (beach && ground[a] === sandId) beach[k] = 1;
-    if (n) depth[k] = Math.round(Math.min(DEPTH_MAX, Math.max(0, -sampleHeight(tile.heights, i * 2 + 1, j * 2 + 1))) * 10);
+    if (!n) continue;
+    const x = i * 2 + 1, z = j * 2 + 1, y = -sampleHeight(tile.heights, x, z), held = (dx: number, dz: number): boolean => ground[Math.min(511, Math.max(0, z + dz)) * 512 + Math.min(511, Math.max(0, x + dx))] === seaId && sampleHeight(tile.heights, x + dx, z + dz) > 0.5;
+    const wall = y < AT_WALL && (y < -0.5 || held(4, 0) || held(-4, 0) || held(0, 4) || held(0, -4) || held(3, 3) || held(-3, 3) || held(3, -3) || held(-3, -3));
+    depth[k] = Math.round(Math.min(DEPTH_MAX, Math.max(wall ? AT_WALL : 0, y)) * 10);
   }
   const piers: number[] = [];
   for (const deck of tile.decks) for (let p = 0; p < deck.piers.length; p += 5) {

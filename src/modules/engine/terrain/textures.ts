@@ -14,6 +14,8 @@ export interface TextureLook {
 
 /** All pictures the terrain uses, by kind. */
 export const HEIGHTS: TextureLook = { format: RedFormat, type: FloatType, filter: 'nearest' };
+/** Heights of the tiles with their moves at the edge of the sea. */
+export const EDGED_HEIGHTS: TextureLook = { ...HEIGHTS, format: RGFormat };
 export const NORMALS: TextureLook = { format: RGFormat, type: HalfFloatType, filter: 'linear' };
 export const TINTS: TextureLook = { format: RGBAFormat, type: UnsignedByteType, filter: 'mip', srgb: true };
 export const CLASSES: TextureLook = { format: RedFormat, type: UnsignedByteType, filter: 'nearest' };

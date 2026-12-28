@@ -3,13 +3,15 @@ import type { TileKey } from '@contracts';
 import { groundIndex, HEIGHT_ROW, TILE_SIZE } from '@kit/world/index.ts';
 import { TINT_SIZE } from './paint.ts';
 import { Slots } from './slots.ts';
-import { CLASSES, HEIGHTS, layerTexture, NORMALS, TINTS } from './textures.ts';
+import { CLASSES, EDGED_HEIGHTS, layerTexture, NORMALS, TINTS } from './textures.ts';
 
 /** What a strip between two carriageways looks like. */
 const ASPHALT = groundIndex('road');
 const NORMAL_SIZE = HEIGHT_ROW - 2;
 
 export interface TilePicture {
+  /** Pairs per node: height and packed moves, see `shore.ts`. */
+  heights: Float32Array;
   normals: Uint16Array;
   tint: Uint8Array;
   /** Lowest and highest point of the tile. */
@@ -46,7 +48,7 @@ export class TilePool {
       if (from) to.set(from.image.data as unknown as T);
       return to;
     };
-    this.heights = layerTexture(grow(new Float32Array(HEIGHT_ROW ** 2 * tiles), old?.heights), HEIGHT_ROW, tiles, HEIGHTS, 'heights');
+    this.heights = layerTexture(grow(new Float32Array(HEIGHT_ROW ** 2 * 2 * tiles), old?.heights), HEIGHT_ROW, tiles, EDGED_HEIGHTS, 'heights');
     this.normals = layerTexture(grow(new Uint16Array(NORMAL_SIZE ** 2 * 2 * tiles), old?.normals), NORMAL_SIZE, tiles, NORMALS, 'normals');
     this.tints = layerTexture(grow(new Uint8Array(TINT_SIZE ** 2 * 4 * tiles), old?.tints), TINT_SIZE, tiles, TINTS, 'tints');
     this.classes = layerTexture(grow(new Uint8Array(TILE_SIZE ** 2 * near), old?.classes), TILE_SIZE, near, CLASSES, 'classes');
@@ -88,11 +90,11 @@ export class TilePool {
   }
 
   /** False when the pool is full. */
-  hold(key: TileKey, heights: Float32Array, picture: TilePicture | null): boolean {
+  hold(key: TileKey, picture: TilePicture | null): boolean {
     const { slot, fresh } = this.#base.hold(key);
     if (slot < 0) return false;
     if (fresh) {
-      fill(this.heights, slot, heights);
+      fill(this.heights, slot, picture!.heights);
       fill(this.normals, slot, picture!.normals);
       fill(this.tints, slot, picture!.tint);
       this.#slivers[slot] = picture!.slivers;

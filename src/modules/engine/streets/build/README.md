@@ -14,6 +14,7 @@ flowchart TB
   B & K & ST & DE --> W[buffers.ts] --> C[cells.ts]
 ```
 
+- **Quay wall** (`quay.ts`): stands on the coastline of the tile (`q.*`), wet and green up to 0.3 m, with a coping that is 5 cm proud of the paving. Bodies meet the wall of `terrain`.
 - **Cutting** (`split`): a corner exactly on the line counts as above it, so there are no special cases; crossings are sorted along the line and joined in
   pairs. Halving a tile again and again touches every corner about 14 times, much cheaper than cutting each of 16 384 cells out of the polygon.
 - **Even ground** becomes one piece up to 32 m. File heights are rounded to 2 cm, so the limits in `relief.ts` are chosen just above that noise.

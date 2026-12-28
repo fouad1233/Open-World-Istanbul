@@ -1,6 +1,7 @@
 import { MeshStandardNodeMaterial, type DataTexture, type Node, type Texture, type UniformNode } from 'three/webgpu';
 import { attribute, float, Fn, ivec2, max, mix, positionPrevious, select, smoothstep, texture, textureLoad, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { HEIGHT_ROW, TILE_SIZE } from '@kit/world/index.ts';
+import { FAR_STEP, MOVE_STEP } from './shore.ts';
 import { detail, distanceTo, finish, fourCells, lookRows, noises, pixelSize, twoClasses, varied, wide } from './ground-shading.ts';
 import type { TilePool } from './tile-pool.ts';
 
@@ -16,11 +17,16 @@ export const SKIRT = 9;
 
 interface Placed { local: V2; origin: V2; world: V3; slot: Node<'int'>; near: Node<'int'>; position: V3 }
 
-/** Vertex side: `square` = tile x, tile z, layer in the shared arrays, layer in the class array. */
-function place(pool: TilePool): Placed {
-  const patch = attribute<'vec4'>('square', 'vec4'), node = attribute<'vec3'>('position', 'vec3');
+/**
+ * Vertex side: `square` = tile x, tile z, layer in the shared arrays, layer in the class array. At a quay the near nodes
+ * move sideways onto the coastline, the coarse squares of the middle ring take another height instead.
+ */
+function place(pool: TilePool, near: boolean): Placed {
+  const patch = attribute<'vec4'>('square', 'vec4'), flat = attribute<'vec3'>('position', 'vec3');
   const corner = patch.xy.mul(TILE_SIZE) as V2, slot = patch.z.add(0.5).toInt();
-  const y = (textureLoad(pool.heights, ivec2(node.xz.add(1.5))).depth(slot) as unknown as V4).x.sub(node.y.mul(SKIRT));
+  const texel = (textureLoad(pool.heights, ivec2(flat.xz.add(1.5))).depth(slot) as unknown as V4).toVar(), up = texel.y.div(65536).floor(), rest = texel.y.sub(up.mul(65536)), south = rest.div(256).floor();
+  const move = near ? vec2(rest.sub(south.mul(256)), south).sub(128).mul(MOVE_STEP / CELL) : vec2(0), node = vec3(flat.x.add(move.x), flat.y, flat.z.add(move.y));
+  const y = texel.x.add(near ? float(0) : up.sub(128).mul(FAR_STEP)).sub(flat.y.mul(SKIRT));
   const at = vec3(corner.x.add(node.x.mul(CELL)), y, corner.y.add(node.z.mul(CELL))) as V3;
   return {
     local: varying(node.xz.mul(CELL)) as V2, origin: varying(corner) as V2, world: varying(at) as V3,
@@ -50,7 +56,7 @@ const plainPatches = (natural: F): F => mix(float(0.3), float(0.85), natural) as
 
 /** Ground beyond the near ring: the 2 m colour picture with large-scale variation. */
 export function midMaterial(pool: TilePool, noise: Texture, borders: Borders): MeshStandardNodeMaterial {
-  const m = new MeshStandardNodeMaterial(), p = place(pool);
+  const m = new MeshStandardNodeMaterial(), p = place(pool, false);
   m.positionNode = p.position;
   const n = noises(noise, p.world.xz as V2);
   const tint = texture(pool.tints, p.local.div(TILE_SIZE)).depth(p.slot) as unknown as V4, distance = distanceTo(p.world), { far } = borders;
@@ -65,7 +71,7 @@ export function midMaterial(pool: TilePool, noise: Texture, borders: Borders): M
 
 /** Ground around the player: two classes per pixel from the 1 m raster, each with its own surface texture. A phone allows 16 textures, and shadow maps and mirrors are among them: this one is close to the limit. */
 export function nearMaterial(pool: TilePool, noise: Texture, table: DataTexture, borders: Borders): MeshStandardNodeMaterial {
-  const m = new MeshStandardNodeMaterial(), p = place(pool);
+  const m = new MeshStandardNodeMaterial(), p = place(pool, true);
   m.positionNode = p.position;
   const n = noises(noise, p.world.xz as V2), base = relief(pool, p, true), distance = distanceTo(p.world);
   const tint = texture(pool.tints, p.local.div(TILE_SIZE)).depth(p.slot) as unknown as V4;

@@ -7,6 +7,8 @@ from __future__ import annotations
 import math
 import re
 
+import numpy as np
+import shapely
 from PIL import ImageColor
 
 # Order = BUILDING_KINDS and ROOF_SHAPES in src/kit/world/tables.ts.
@@ -162,6 +164,25 @@ def heights_of(b: dict, kind: int) -> tuple[float, int, float, float]:
     if bottom < 0 or (height and bottom >= height):
         bottom = 0.0
     return float(height), levels, float(bottom), float(max(roof, 0.0))
+
+
+def same_import(records: list[dict], mapped: np.ndarray, reach: float = 250.0) -> int:
+    """
+    Heights measured from sea level give themselves away by the storeys beside them. Parts of the same import that have no
+    storeys pass that test, so they go when a rejected height nearly as large stands within `reach` metres. Changes `mapped`.
+    """
+    given = np.array([b["height"] or 0.0 for b in records])
+    tall = given > 60
+    wrong = np.flatnonzero(tall & (mapped[:, 0] == 0) & (mapped[:, 1] > 0))
+    alone = np.flatnonzero(tall & (mapped[:, 0] > 0) & (mapped[:, 1] == 0))
+    if not len(wrong) or not len(alone):
+        return 0
+    middle = lambda k: shapely.get_coordinates(shapely.centroid(np.array([records[i]["poly"] for i in k])))
+    a, b = middle(alone), middle(wrong)
+    near = np.hypot(*(a[:, None] - b[None]).transpose(2, 0, 1)) < reach
+    gone = alone[(near & (np.abs(given[alone][:, None] - given[wrong][None]) < 8)).any(1)]
+    mapped[gone, 0] = mapped[gone, 3] = 0
+    return len(gone)
 
 
 def lower_podiums(mapped, parts_of: dict[int, list[int]], kinds) -> int:

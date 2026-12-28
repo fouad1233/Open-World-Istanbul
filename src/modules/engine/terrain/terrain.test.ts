@@ -182,7 +182,7 @@ describe('tile ground', () => {
     const heights = new Float32Array(HEIGHT_ROW ** 2).fill(7), ground = new Uint8Array(TILE_SIZE ** 2);
     let painted = 0;
     const jobs = {
-      run: () => Promise.resolve({ normals: new Uint16Array(129 * 129 * 2), tint: paintTile(ground), low: 7, high: 7, slivers: Uint32Array.of(5), count: painted++ }),
+      run: () => Promise.resolve({ heights: new Float32Array(HEIGHT_ROW ** 2 * 2).fill(7), normals: new Uint16Array(129 * 129 * 2), tint: paintTile(ground), low: 7, high: 7, slivers: Uint32Array.of(5), count: painted++ }),
       main: (fn: () => void) => Promise.resolve(fn()),
     } as unknown as JobService;
     const terrain = new TileGround({ tiles: 2, near: 1 }, flatTexture(noiseImage(), NOISE_SIZE, NOISE_SIZE, NOISE, 'noise'), lookTable(), { near: uniform(450), mid: uniform(2200), far: { tint: lookTable(), x: 0, z: 0, width: 1, depth: 1 } });

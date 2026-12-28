@@ -76,6 +76,10 @@ Rings are not closed (last point = first point is not written). Outer rings run 
 | `p.rings` `p.ringSize` `p.xz` `p.level` | u8 u16 plan i16 ×0.02 | pond | waters above sea level |
 | `poi.xz` `poi.type` `poi.yaw` `poi.name` `poi.building` | plan u16 i16 ×π/32768 i32 i32 | place | index into `poiTypes`; places in a building sit on its front, `yaw` looks outwards |
 
+| `e.node` `e.move` `e.y` | u16 delta 1, i8 ×0.05 pairs, i16 ×0.02 | node | only tiles with a quay. Nodes of the 131² grid that stand at the wall: how far they move sideways (x z) and their height there. `height` itself holds the level of the pavement up to one cell out over the sea; a node with `e.y` < 0 is the foot of the wall or sea bed |
+| `v.node` `v.y` | u16 delta 1, i8 ×0.1 | node | height of nodes of the 8 m grid when seen from afar, so that coarse squares cross the water on the coastline |
+| `q.size` `q.xz` | u16 plan | line | quay walls, water on the right |
+
 The diagonal of a terrain cell must be **the same** in the picture, in `sampleHeight` and in the collision surface; see `src/kit/world/README.md`.
 
 ## Far city: `far.owc`

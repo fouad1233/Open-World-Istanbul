@@ -11,6 +11,23 @@ flowchart LR
 `to_local(lon, lat)` → (x east, z south) in metres. `save/load(name)` are only for cache files written by this pipeline.
 `roads.py` is the only source for road facts, so that terrain, surfaces and graph can never disagree about a width or a lane.
 
+## Edge of the sea (`shore.py`, part of `pack.py`)
+
+```mermaid
+flowchart LR
+  C[coastline] --> K[pieces of 4 m<br/>quay, sand, rock, bank]
+  R[1 m classes of surfaces.py] --> K
+  K -->|quay| H[hold the level of the land<br/>under every cell it touches] --> M[two rows of nodes move onto the line<br/>top and foot of the wall]
+  K -->|sand, rock, bank| N[slope that crosses zero on the line]
+  K -->|quay thinner than 6 m| D[deck]
+  M & H & N & D --> T[tiles: height, e.*, v.*, q.*, deck.*]
+  N --> F[far city: bed without held nodes]
+```
+
+A coast is a quay unless the map shows sand, rock or water behind it, or green land with hardly anything built within 50 m. `heights.npy` stays
+as `terrain.py` wrote it. In inner corners of a harbour one end of every ground edge that would cross the water moves into the corner; about 190
+such edges in the whole city find no place and stay as small wedges (the log of `pack.py` counts them). Test: `python -m owi_geo.shore_test`.
+
 ## Terrain step (`terrain.py`)
 
 ```mermaid

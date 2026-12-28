@@ -62,6 +62,7 @@ Road class, lanes and widths always come from `owi_geo/roads.py`; the order of g
 
 | File | Job |
 | --- | --- |
+| `owi_geo/shore.py`, `owi_geo/steep.py` | part of `pack.py`: the exact edge of the sea, and grass where paving would be steeper than 20° |
 | `pack.py` | command line, workers, `index.json` |
 | `owi_geo/pack_tile.py` | columns of a tile; ground under walls and doors |
 | `owi_geo/pack_raster.py` | class raster without what the polygons already say (same arithmetic as `src/kit/world/paint.ts`) |

@@ -15,6 +15,8 @@ flowchart LR
   CR[cruise.ts]
 ```
 
+`edge.ts` is no model: `openShore(source)` reads the exact edge of the sea of one map tile (walls, moved nodes) for `terrain` and `streets`; `yieldTo` takes away what a district does itself.
+
 ## Frame
 
 - **The sea is at −Z, the land at +Z; the quay edge is z = 0 and its top y = 0.** `sea` = height of the quay above the water (default 1.4 m).

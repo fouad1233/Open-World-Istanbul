@@ -27,6 +27,7 @@ from owi_geo.pack_far import GROUND_CELL, coarse_ground, pack_far
 from owi_geo.pack_ground import HEIGHT_SCALE, Heights
 from owi_geo.pack_rails import Rails, ferries
 from owi_geo.pack_roads import pack_roads
+from owi_geo import shore
 from owi_geo.pack_tile import GROUND, SEA, World, pack_tile
 
 ATTRIBUTION = "Map data © OpenStreetMap contributors (ODbL). Elevation: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA."
@@ -89,7 +90,9 @@ def main() -> None:
     ap.add_argument("--jobs", type=int, default=2)
     args = ap.parse_args()
     _out = args.out
-    heights = Heights(np.load(CACHE / "heights.npy"))
+    table = json.loads((config.REPO / "worlds" / "ground.json").read_text("utf-8"))
+    coast = shore.shape(np.load(CACHE / "heights.npy"), GROUND, table, say)
+    heights = Heights(coast.heights)
     say("heights ready")
     routes = load("routes")
     rails = Rails(load("rails"), routes, load("rail_profiles"), load("pois"), heights)
@@ -109,10 +112,10 @@ def main() -> None:
     if missing:
         raise SystemExit(f"surfaces.py has not written these tiles: {' '.join(missing[:20])}")
     decks = defaultdict(list)
-    for d in load("decks"):
+    for d in [*load("decks"), *coast.decks]:
         decks[tuple(d["tile"])].append(d)
     types = place_types()
-    _world = World(heights, dict(decks), rails.tile_tracks(), load("water"), {t: i for i, t in enumerate(types)})
+    _world = World(heights, dict(decks), rails.tile_tracks(), load("water"), {t: i for i, t in enumerate(types)}, coast)
     say(f"{len(tiles)} tiles to pack, {len(types)} types of places")
 
     with multiprocessing.get_context("fork").Pool(args.jobs) as pool:
@@ -127,7 +130,7 @@ def main() -> None:
             ground[(tz - TZ0) * n:(tz - TZ0 + 1) * n, (tx - TX0) * n:(tx - TX0 + 1) * n] = cells
     size = [e["bytes"] for e in index.values()]
     say(f"{len(index)} tiles, {sum(size) / 1e6:.1f} MB, largest {max(size) / 1e3:.0f} KB; {len(tiles) - len(index)} of open sea left out")
-    data = pack_far(heights.steps * HEIGHT_SCALE, ground, load("neighbourhood_areas"), SEA, list(index), boxes)
+    data = pack_far(Heights(coast.bed).steps * HEIGHT_SCALE, ground, load("neighbourhood_areas"), SEA, list(index), boxes)
     say(f"far.owc {write(_out / 'far.owc', data) / 1e6:.2f} MB, {sum(len(b['osm']) for b in boxes):,} boxes")
     write(_out / "index.json", compact(dict(version=1, id=config.WORLD_ID, built=datetime.date.today().isoformat(), tiles=index, neighbourhoods=load("neighbourhoods"), poiTypes=types, attribution=ATTRIBUTION)))
     for old in (_out / "tiles").glob("*.owt*"):

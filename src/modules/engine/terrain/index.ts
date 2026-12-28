@@ -1,7 +1,7 @@
 import type { DataTexture } from 'three/webgpu';
 import { uniform } from 'three/tsl';
-import type { GameModule, PhysicsService, QualityPreset, RenderService, TileView, Unsubscribe, WorldService } from '@contracts';
-import { HEIGHT_ROW, innerHeights, TILE_SIZE } from '@kit/world/index.ts';
+import type { GameModule, JobService, PhysicsService, QualityPreset, RenderService, TileView, Unsubscribe, WorldService } from '@contracts';
+import { groundIndex, HEIGHT_ROW, innerHeights, TILE_SIZE } from '@kit/world/index.ts';
 import { FarGround } from './far-ground.ts';
 import { lookTable } from './ground-shading.ts';
 import { Meadow } from './meadow.ts';
@@ -23,9 +23,12 @@ function poolSize(q: QualityPreset): PoolSize {
   };
 }
 
-function collider(physics: PhysicsService, view: TileView): void {
+async function collider(physics: PhysicsService, jobs: JobService, view: TileView): Promise<void> {
+  const { signal, priority } = view, shore = view.data.ground.includes(groundIndex('sea')) ? await jobs.run('terrain/shore', view.source, { signal, priority }) : null;
+  if (signal.aborted) return;
+  const field = { shape: 'heightfield', cells: HEIGHT_ROW - 3, size: TILE_SIZE, heights: shore?.heights ?? innerHeights(view.data.heights) } as const;
   view.onDispose(physics.addStatic(
-    [{ shape: 'heightfield', cells: HEIGHT_ROW - 3, size: TILE_SIZE, heights: innerHeights(view.data.heights) }],
+    shore ? [field, { shape: 'mesh', positions: shore.positions, indices: shore.indices }] : [field],
     { position: [view.data.x, 0, view.data.z], yaw: 0 }, 'terrain',
   ));
 }
@@ -56,7 +59,7 @@ export default {
       debug.value('World', 'far patches', () => far.patches),
     ];
     const physics = services.tryGet('physics');
-    if (physics) off.push(world.addLayer({ id: 'terrain-collider', levels: ['near'], order: 1, required: true, build: (view) => collider(physics, view) }));
+    if (physics) off.push(world.addLayer({ id: 'terrain-collider', levels: ['near'], order: 1, required: true, build: (view) => collider(physics, jobs, view) }));
   },
 
   lateUpdate() {
