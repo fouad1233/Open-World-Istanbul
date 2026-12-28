@@ -1,7 +1,7 @@
 import { BoxGeometry, Group, Mesh, MeshStandardNodeMaterial, Object3D, Scene } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
 import { exposureFor, meanBrightness } from './exposure-meter.ts';
-import { Occluders, turnOf } from './occluders.ts';
+import { drawsInTiles, Occluders, turnOf } from './occluders.ts';
 import { filmOf } from './look.ts';
 import { updateMatrices } from './matrices.ts';
 
@@ -56,6 +56,8 @@ describe('updateMatrices', () => {
 
 describe('drawing order', () => {
   it('ground after houses, people before them', () => {
+    expect(turnOf('vegetation')).toBe(0);
+    expect(turnOf('vegetation', true)).toBeGreaterThan(turnOf('terrain-tiles', true));
     expect(turnOf('people')).toBeLessThan(turnOf('walls'));
     expect(turnOf('walls')).toBeLessThan(turnOf('streets ground'));
     expect(turnOf('streets ground')).toBeLessThan(turnOf('terrain-tiles'));
@@ -73,4 +75,9 @@ describe('drawing order', () => {
     expect(twin.matrixWorld).toBe(wall.matrixWorld);
     expect((twin.material as MeshStandardNodeMaterial).colorWrite).toBe(false);
   });
+});
+
+it('only cards that draw in tiles go without the depth of the walls', () => {
+  for (const name of ['apple metal-3', 'ANGLE (ARM, Mali-G720, OpenGL ES 3.2)', 'arm valhall', 'Adreno (TM) 830']) expect(drawsInTiles(name)).toBe(true);
+  for (const name of ['nvidia lovelace', 'ANGLE (Samsung Electronics Co., Ltd., ANGLE (Samsung Xclipse 960))', 'amd rdna-3', '']) expect(drawsInTiles(name)).toBe(false);
 });

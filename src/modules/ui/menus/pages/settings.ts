@@ -1,12 +1,12 @@
 import type { GameContext, GameSettings, UiService } from '@contracts';
 import type { MenuPage } from '@contracts/ext/menus.ts';
 import { byTouch, el, say } from '../dom.ts';
-import { choiceRow, confirmPress, sliderRow, toggleRow, type Row } from '../rows.ts';
+import { actionRow, choiceRow, confirmPress, sliderRow, toggleRow, type Row } from '../rows.ts';
 import { formatSetting, SETTING_GROUPS, type SettingRow } from '../settings-spec.ts';
 
 let lastGroup = SETTING_GROUPS[0]!.id;
 
-function build(ctx: GameContext, ui: UiService, spec: SettingRow): Row {
+function build(ctx: GameContext, ui: UiService, spec: SettingRow, test: () => void): Row {
   const { settings } = ctx;
   const set = (key: keyof GameSettings, value: unknown): void => settings.set(key, value as never);
   switch (spec.kind) {
@@ -15,6 +15,8 @@ function build(ctx: GameContext, ui: UiService, spec: SettingRow): Row {
         name: spec.name, get: () => document.fullscreenElement !== null,
         set: (on) => void (on ? document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }) : document.exitFullscreen?.())?.catch(() => {}),
       });
+    case 'action':
+      return actionRow(ui, { ...spec, run: test });
     case 'toggle':
       return toggleRow(ui, { ...spec, get: () => settings.get(spec.key) ?? spec.fallback ?? false, set: (v) => set(spec.key, v) });
     case 'choice':
@@ -25,7 +27,8 @@ function build(ctx: GameContext, ui: UiService, spec: SettingRow): Row {
 }
 
 /** Picture, sound, controls, gameplay as tabs. Everything takes effect at once. */
-export function settingsPage(ctx: GameContext): MenuPage {
+/** `test` leaves the menu and starts the heat test. */
+export function settingsPage(ctx: GameContext, test: () => void): MenuPage {
   const ui = ctx.services.get('ui');
   const title = { tr: 'Ayarlar', en: 'Settings' };
   return {
@@ -37,7 +40,7 @@ export function settingsPage(ctx: GameContext): MenuPage {
       const show = (id: string): void => {
         lastGroup = id;
         const group = SETTING_GROUPS.find((g) => g.id === id) ?? SETTING_GROUPS[0]!;
-        rows = group.rows.filter((r) => !r.on || (r.on === 'touch') === byTouch()).filter((r) => r.kind !== 'fullscreen' || document.fullscreenEnabled).map((r) => build(ctx, ui, r));
+        rows = group.rows.filter((r) => !r.on || (r.on === 'touch') === byTouch()).filter((r) => r.kind !== 'fullscreen' || document.fullscreenEnabled).filter((r) => r.kind !== 'action' || ctx.services.tryGet('heatTest')).map((r) => build(ctx, ui, r, test));
         list.replaceChildren(...rows.map((r) => r.root));
         for (const tab of tabs.children) tab.setAttribute('aria-current', String((tab as HTMLElement).dataset.id === group.id));
       };

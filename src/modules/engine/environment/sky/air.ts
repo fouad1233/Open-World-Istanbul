@@ -1,8 +1,12 @@
 import { ClampToEdgeWrapping, DataTexture, DataUtils, HalfFloatType, LinearFilter, RGBAFormat, Vector2, Vector3, type Node } from 'three/webgpu';
-import { abs, cameraPosition, dot, exp, float, Fn, mix, output, positionWorld, renderGroup, select, smoothstep, texture, uniform, vec2, vec3, vec4 } from 'three/tsl';
-import { HAZE_HEIGHT, HAZE_LOBES, SKY_H, SKY_W, type Atmosphere } from './atmosphere.ts';
+import { abs, cameraPosition, dot, exp, float, Fn, If, mix, output, positionWorld, renderGroup, select, smoothstep, texture, uniform, vec2, vec3, vec4 } from 'three/tsl';
+import { HAZE_HEIGHT, HAZE_LOBES, hazePhase, SKY_H, SKY_W, type Atmosphere } from './atmosphere.ts';
 
 const RAYLEIGH_HEIGHT = 8000;
+/** Columns of the ready-made air light. They are even in the angle around the zenith near the sun, where the haze glows. */
+const FOG_W = 64;
+/** The picture of the table: air light, haze glow without its phase function, and both together as distance paints them; side by side. */
+const TABLE_W = SKY_W * 2 + FOG_W;
 
 /** `renderGroup` uploads a uniform once per picture instead of once per object. */
 const shared = {
@@ -43,21 +47,30 @@ export class Air {
   /** Added everywhere in the sky for the moment of a lightning flash. */
   readonly flash = shared.vec3();
 
-  readonly #half = new Uint16Array(SKY_W * SKY_H * 2 * 4);
+  readonly #half = new Uint16Array(TABLE_W * SKY_H * 4);
 
   constructor() {
-    // Lower half of the image: air light. Upper half: haze glow without its phase function.
-    this.table = new DataTexture(this.#half, SKY_W, SKY_H * 2, RGBAFormat, HalfFloatType);
+    this.table = new DataTexture(this.#half, TABLE_W, SKY_H, RGBAFormat, HalfFloatType);
     this.table.minFilter = this.table.magFilter = LinearFilter;
     this.table.wrapS = this.table.wrapT = ClampToEdgeWrapping;
     this.table.name = 'environment / sky table';
   }
 
   upload(atmosphere: Atmosphere): void {
-    const n = SKY_W * SKY_H * 4;
-    for (let i = 0; i < n; i++) {
-      this.#half[i] = DataUtils.toHalfFloat(atmosphere.base[i]!);
-      this.#half[n + i] = DataUtils.toHalfFloat(atmosphere.glow[i]!);
+    const half = this.#half, { base, glow, sunY } = atmosphere, across = Math.sqrt(1 - sunY * sunY);
+    for (let j = 0; j < SKY_H; j++) {
+      const row = j * TABLE_W * 4, from = j * SKY_W * 4, y = (j / (SKY_H - 1)) ** 2, flat = Math.sqrt(1 - y * y);
+      for (let i = 0; i < SKY_W * 4; i++) {
+        half[row + i] = DataUtils.toHalfFloat(base[from + i]!);
+        half[row + SKY_W * 4 + i] = DataUtils.toHalfFloat(glow[from + i]!);
+      }
+      for (let i = 0; i < FOG_W; i++) {
+        const u = (i / (FOG_W - 1)) ** 2, at = u * (SKY_W - 1), k = Math.min(SKY_W - 2, Math.floor(at)), f = at - k, phase = hazePhase((1 - 2 * u) * flat * across + y * sunY);
+        for (let c = 0; c < 3; c++) {
+          const a = from + k * 4 + c, b = a + 4;
+          half[row + (SKY_W * 2 + i) * 4 + c] = DataUtils.toHalfFloat(base[a]! + (base[b]! - base[a]!) * f + (glow[a]! + (glow[b]! - glow[a]!) * f) * phase);
+        }
+      }
     }
     this.table.needsUpdate = true;
   }
@@ -67,10 +80,10 @@ export class Air {
     const y = direction.y.max(0);
     const flat = direction.xz.length().max(1e-5);
     const cosAzimuth = dot(direction.xz, this.sunFlat).div(flat);
-    const u = cosAzimuth.mul(-0.5).add(0.5).mul((SKY_W - 1) / SKY_W).add(0.5 / SKY_W);
-    const v = y.sqrt().mul((SKY_H - 1) / (SKY_H * 2)).add(0.5 / (SKY_H * 2));
+    const u = cosAzimuth.mul(-0.5).add(0.5).mul((SKY_W - 1) / TABLE_W).add(0.5 / TABLE_W);
+    const v = y.sqrt().mul((SKY_H - 1) / SKY_H).add(0.5 / SKY_H);
     const base = texture(this.table, vec2(u, v)).level(float(0)).rgb;
-    const glow = texture(this.table, vec2(u, v.add(0.5))).level(float(0)).rgb;
+    const glow = texture(this.table, vec2(u.add(SKY_W / TABLE_W), v)).level(float(0)).rgb;
     const cosSun = dot(vec3(direction.x, y, direction.z).normalize(), this.sun);
     return base.add(glow.mul(hazePhaseNode(cosSun)));
   });
@@ -101,10 +114,19 @@ export class Air {
 
   /** `scene.fogNode`: every material of the game goes through this. */
   readonly fog = Fn(() => {
-    const through = this.transmittance(positionWorld).toVar();
-    const direction = positionWorld.sub(cameraPosition).normalize().toVar();
-    const hazed = mix(this.light(direction), output.rgb, through.rgb);
-    return vec4(mix(this.mistLight(direction), hazed, through.a), output.a);
+    const way = positionWorld.sub(cameraPosition).toConst(), distance = way.length().toConst(), from = cameraPosition.y.max(0), to = positionWorld.y.max(0), middle = from.add(to).mul(0.5).toConst();
+    // Air of the height half way, exact to one percent up to four kilometres; haze thins out faster and gets the next two terms of the row sinh(x) / x.
+    const x = to.sub(from).div(HAZE_HEIGHT).toConst(), xx = x.mul(x).toConst(), density = exp(middle.div(RAYLEIGH_HEIGHT).negate()), haze = exp(middle.div(HAZE_HEIGHT).negate()).mul(xx.mul(xx.div(1920).add(1 / 24)).add(1));
+    const through = exp(this.rayleigh.mul(density).add(this.haze.mul(haze)).mul(distance.negate()));
+    // The table has the haze already in it: one read, and no power of 1.5.
+    const flat = way.xz.length().max(1e-5), aside = dot(way.xz, this.sunFlat).div(flat).mul(-0.5).add(0.5).clamp().sqrt(), up = way.y.div(distance.max(1e-5)).clamp().sqrt();
+    const light = texture(this.table, vec2(aside.mul((FOG_W - 1) / TABLE_W).add((SKY_W * 2 + 0.5) / TABLE_W), up.mul((SKY_H - 1) / SKY_H).add(0.5 / SKY_H))).level(float(0)).rgb;
+    const seen = mix(light, output.rgb, through).toVar();
+    If(this.mist.greaterThan(0), () => {
+      const share = exp(this.mist.mul(this.#column(positionWorld as Node<'vec3'>, distance as Node<'float'>, this.mistHeight)).negate());
+      seen.assign(mix(this.mistLight(way.div(distance.max(1e-5))), seen, share));
+    });
+    return vec4(seen, output.a);
   })();
 
   dispose(): void {

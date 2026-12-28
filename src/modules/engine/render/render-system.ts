@@ -3,6 +3,8 @@ import type { GameContext, LocalText, QualityLevel, QualityPreset, RenderService
 import type { PostEffect } from '@contracts/ext/render.ts';
 import '@contracts/ext/loading.ts';
 import '@contracts/ext/environment.ts';
+import '@contracts/ext/heat-test.ts';
+import { isHandheld, PACE } from '@contracts/ext/pace.ts';
 import { usualMotionBlur } from '@contracts/ext/render.ts';
 import { globals } from '@kit/render/globals.ts';
 import { normalMaps, setSurfaceResolution } from '@kit/render/surface-textures.ts';
@@ -18,7 +20,7 @@ import { Governor } from './governor.ts';
 import { createRenderer, type GpuInfo } from './gpu.ts';
 import { updateMatrices } from './matrices.ts';
 import { Mirror } from './mirror.ts';
-import { Occluders } from './occluders.ts';
+import { drawsInTiles, Occluders } from './occluders.ts';
 import { PostChain, type Effects } from './post-chain.ts';
 import { canvasRatio, guessLevel, LEVELS, pixelRatio, presetFor } from './quality.ts';
 import { Rehearsal, type Audience } from './rehearsal.ts';
@@ -27,9 +29,10 @@ import { ShaderGate } from './shader-gate.ts';
 const MEMORY_KEY = 'owi.render.cool';
 /** Milliseconds between two pictures of a scene that stands still. */
 const STANDS = 250;
-const PHONE = /Android|iPhone|iPad|Mobile/i;
 /** Frames between two GPU time measurements; each one costs a small readback. */
 const TIMER_EVERY = 20;
+/** What a triangle costs the card, in pixels. About a tenth of its work are corners and shadows, not pixels. */
+const TRIANGLE = 0.1;
 /** Metres around the camera that must stand before the machine is measured. */
 const CITY = 180;
 /** Milliseconds: a machine that needs longer for a picture draws none behind a cover while shaders are being built, but one in every PEEK. */
@@ -106,18 +109,19 @@ export class RenderSystem implements RenderService {
     this.backend = gpu.backend;
     this.#still = ctx.params.has('shot');
     this.#forced = LEVELS.find((l) => l === ctx.params.get('quality'));
-    this.#handheld = PHONE.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+    this.#handheld = isHandheld();
     const guess = guessLevel({
       gpu, cores: navigator.hardwareConcurrency || 4, memory: (navigator as { deviceMemory?: number }).deviceMemory ?? 8, mobile: this.#handheld,
     });
     const known = remembered(gpu.name, guess.max);
     this.#governor = new Governor(known ?? guess.level, guess.max);
     if (!known && !gpu.software && this.#auto() && !this.#still) this.#calibration = new Calibration(guess.level, guess.max);
+    PACE.measuring = !!this.#calibration;
     this.#quality = presetFor(this.#level(), ctx.settings.all(), this.#handheld);
     // Before the first material: a weak machine and every phone load 5 MB of surfaces instead of 13 and keep a quarter of them in memory.
     setSurfaceResolution(this.#quality.level === 'low' || this.#handheld ? 512 : 1024, renderer);
     keepBooks(renderer);
-    if (!/apple/i.test(gpu.name)) this.#occluders = new Occluders(this.scene);
+    this.#occluders = new Occluders(this.scene, drawsInTiles(gpu.name));
     readBetweenFrames(renderer);
     this.#gate = new ShaderGate(renderer);
     this.#gate.covered = () => !!ctx.services.tryGet('loading')?.visible;
@@ -152,6 +156,7 @@ export class RenderSystem implements RenderService {
     this.#off.push(ctx.events.on('settings:changed', ({ key }) => {
       if (key === 'quality' || key === 'shadows' || key === 'viewDistance') {
         this.#calibration = undefined;
+        PACE.measuring = false;
         this.#applyQuality();
       }
       if (key === 'renderScale') this.#resized = true;
@@ -180,6 +185,15 @@ export class RenderSystem implements RenderService {
   get sceneSize(): readonly [number, number] {
     const { width, height } = this.renderer.domElement;
     return [Math.round(width * this.#sceneScale), Math.round(height * this.#sceneScale)];
+  }
+
+  /** Steps taken because the device throttles, for reports. */
+  get heat(): string {
+    return this.#governor.heat;
+  }
+
+  get exactClock(): boolean {
+    return this.#clock.exact;
   }
 
   get canvas(): HTMLCanvasElement {
@@ -303,7 +317,7 @@ export class RenderSystem implements RenderService {
   #applyQuality(): void {
     this.#quality = presetFor(this.#level(), this.#ctx.settings.all(), this.#handheld);
     this.#chainStale = this.#resized = true;
-    this.#governor.restart();
+    this.#governor.renew();
     this.#calm = 0;
     this.#ctx.events.emit('render:quality', { quality: this.#quality });
     this.#cover();
@@ -325,7 +339,11 @@ export class RenderSystem implements RenderService {
     this.#last = now;
     if (this.#still || !this.#auto() || interval > 1e5 || this.#rests()) return;
     if (this.#calibration) return this.#calibrate(this.#calibration, interval);
-    const limit = this.#ctx.settings.get('fpsLimit'), change = this.#governor.frame(limit === '30' || limit === '40' ? interval / 2 : interval, this.stats.gpuMs);
+    const { gpuMs, triangles } = this.stats, [width, height] = this.sceneSize;
+    const change = this.#governor.frame(interval, gpuMs, {
+      goalMs: 1000 / PACE.target, cardMs: this.#clock.exact ? gpuMs : 0, work: (width * height + triangles * TRIANGLE) / 1e6,
+      scene: Math.round(this.#night() * 2) * 2 + (globals.wetness.value > 0.3 ? 1 : 0), pressed: PACE.pressure === 'serious' || PACE.pressure === 'critical',
+    });
     if (change === 'scale') this.#resized = true;
     if (change === 'better') {
       this.#ctx.log('render').info(`quality ${this.#governor.better} from the next start on`);
@@ -349,12 +367,13 @@ export class RenderSystem implements RenderService {
     const { services } = this.#ctx, world = services.tryGet('world'), { x, z } = this.camera.position;
     // Whoever plays already must not be interrupted by a change of preset.
     if (this.#frame > 60 && !this.#gate.covered()) c.done = true;
-    else if (this.#calm >= CALM && (!world || world.isReady(x, z, CITY)) && c.frame(interval, this.stats.gpuMs)) {
+    else if (this.#calm >= CALM && (!world || world.isReady(x, z, CITY)) && c.frame(interval, this.stats.gpuMs, 1000 / PACE.target)) {
       this.#governor.level = c.level;
       this.#applyQuality();
     }
     if (!c.done) return;
     this.#calibration = undefined;
+    PACE.measuring = false;
     this.#governor = new Governor(c.level, this.#governor.max);
     remember(this.gpu.name, c.level);
     this.#ctx.log('render').info(`measured ${this.stats.gpuMs.toFixed(1)} ms per picture, quality ${c.level}`);
@@ -412,6 +431,7 @@ export class RenderSystem implements RenderService {
     this.#off.push(
       debug.value('Render', 'backend', () => `${this.backend} ${this.gpu.name}`),
       debug.value('Render', 'quality', () => `${this.#quality.level}${this.#auto() ? ' (auto)' : ''}, ${renderer.domElement.width}×${renderer.domElement.height} from ${Math.round(this.#sceneScale * 100)} %`),
+      debug.value('Render', 'pace', () => `${PACE.target.toFixed(1)} of ${PACE.hertz} Hz, ${this.heat}${PACE.battery ? `, battery ${Math.round(PACE.battery.level * 100)} %${PACE.battery.charging ? ' charging' : ''}` : ''}${PACE.pressure ? `, ${PACE.pressure}` : ''}`),
       debug.value('Render', 'draw calls', () => stats.drawCalls),
       debug.value('Render', 'triangles', () => `${(stats.triangles / 1e6).toFixed(2)} M`),
       debug.value('Render', 'CPU / GPU ms', () => `${stats.frameMs.toFixed(1)} / ${stats.gpuMs ? stats.gpuMs.toFixed(1) : '?'}`),

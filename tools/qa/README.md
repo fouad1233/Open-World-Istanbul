@@ -5,6 +5,7 @@ flowchart LR
   play[play.mjs<br/>plays with real keys: walk, drive, fly, swim, cheat, map] --> steps[play/<br/>the steps] --> said[ok or FAIL per step]
   play --> film[play/film.mjs, film/analyse.py<br/>films rides and flights, finds what pops, blinks, floats]
   shot[shot.mjs] --> model[model: one model] & game[game: a place in the game] & page[page: any page] --> png[(PNG + JSON)]
+  prof --> card[profile-card.mjs, profile-wgsl.mjs<br/>operations and texture reads by material]
   prof --> tri[profile-triangles.mjs<br/>triangles and draw calls by pass and module]
   prof[profile.mjs<br/>build, start, walk, drive, fly] --> moves[profile-moves.mjs<br/>moves the player, counts shaders and messages]
   prof --> read[profile-read.mjs<br/>source maps, modules, jobs, long tasks] --> times[times per module<br/>before -> now]
@@ -34,6 +35,6 @@ A picture of the complete game costs about a minute on a software renderer. `--o
 
 `profile --triangles` counts what the renderer hands to the card at ten places and three presets, by pass and module (`--json`, `--against` as above; results in [`docs/performance.md`](../../docs/performance.md)).
 
-`profile` builds the game without minifying and opens it with processor profilers on the page and in every worker. The graphics card is left out (`--card` brings the software one back), so only our own code and three.js count. The profiler counts wall time while a thread is busy: on a shared machine only the lines called "real processor time" can be compared between two runs, or two builds in turn: `--dist new --versus old`. The walk (`--walk 300`) follows the red tram through Istiklal Street with real keys, the drive (`--drive 2000`) leads a taxi along Barbaros Boulevard at 80 km/h, the flight (`--fly 2000`) a helicopter over the Bosphorus at 200 km/h. Their long tasks are listed with the processor time from the browser's own trace, so other programs on the machine do not count; what they consist of comes from the profiler and is scaled to it. `--mbit 50 --ping 30` slows all files down together.
+`profile` builds the game without minifying and opens it with processor profilers on the page and in every worker. The graphics card is left out (`--draw` brings the software one back), so only our own code and three.js count. The profiler counts wall time while a thread is busy: on a shared machine only the lines called "real processor time" can be compared between two runs, or two builds in turn: `--dist new --versus old`. The walk (`--walk 300`) follows the red tram through Istiklal Street with real keys, the drive (`--drive 2000`) leads a taxi along Barbaros Boulevard at 80 km/h, the flight (`--fly 2000`) a helicopter over the Bosphorus at 200 km/h. Their long tasks are listed with the processor time from the browser's own trace, so other programs on the machine do not count; what they consist of comes from the profiler and is scaled to it. `--mbit 50 --ping 30` slows all files down together.
 
 Borders in `check.mjs`: `contracts` imports nothing, `core` only `contracts`, `kit` only `contracts` and `core`; module and content folders only these three.

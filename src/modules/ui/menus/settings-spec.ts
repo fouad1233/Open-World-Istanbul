@@ -15,6 +15,8 @@ export type SettingRow = { name: LocalText; hint?: LocalText; on?: 'touch' | 'ke
   | { kind: 'choice'; key: KeysOf<string>; fallback?: string; options: ReadonlyArray<{ value: string; name: LocalText }> }
   | { kind: 'slider'; key: KeysOf<number>; fallback?: number; min: number; max: number; step: number; unit: 'percent' | 'degrees' | 'times' }
   | { kind: 'fullscreen' }
+  /** Something that starts and leaves the menu; hidden while its service is missing. */
+  | { kind: 'action'; id: 'heat-test' }
 );
 
 export interface SettingGroup {
@@ -38,8 +40,9 @@ export const SETTING_GROUPS: readonly SettingGroup[] = [
         ],
       },
       {
-        kind: 'choice', key: 'fpsLimit', fallback: '60', name: { tr: 'Kare hızı', en: 'Frame rate' }, hint: { tr: 'Az kare, serin cihaz, uzun pil.', en: 'Fewer frames keep the device cool.' },
-        options: [{ value: '30', name: same('30') }, { value: '40', name: same('40') }, { value: '60', name: same('60') }, { value: 'screen', name: { tr: 'Ekran kadar', en: 'As the screen' } }],
+        kind: 'choice', key: 'fpsLimit', fallback: '30', name: { tr: 'Kare hızı', en: 'Frame rate' },
+        hint: { tr: '30 kare cihazı serin tutar ve pili korur. 60 daha akıcıdır ama daha çok ısıtır.', en: '30 keeps the device cool and saves battery. 60 is smoother but warmer.' },
+        options: [{ value: '20', name: same('20') }, { value: '30', name: same('30') }, { value: '40', name: same('40') }, { value: '60', name: same('60') }, { value: 'screen', name: { tr: 'Ekran kadar', en: 'As the screen' } }],
       },
       { kind: 'slider', key: 'renderScale', name: { tr: 'Çözünürlük', en: 'Resolution' }, min: 0.5, max: 1, step: 0.05, unit: 'percent' },
       { kind: 'slider', key: 'viewDistance', name: { tr: 'Görüş uzaklığı', en: 'View distance' }, min: 0.5, max: 2, step: 0.1, unit: 'times' },
@@ -55,6 +58,10 @@ export const SETTING_GROUPS: readonly SettingGroup[] = [
       { kind: 'slider', key: 'fov', name: { tr: 'Görüş açısı', en: 'Field of view' }, min: 50, max: 95, step: 1, unit: 'degrees' },
       { kind: 'slider', key: 'uiScale', fallback: 1, name: { tr: 'Yazı ve gösterge boyu', en: 'Size of text and display' }, min: 0.8, max: 1.4, step: 0.05, unit: 'percent' },
       { kind: 'toggle', key: 'showFps', name: { tr: 'Hız raporunu göster', en: 'Show performance' } },
+      {
+        kind: 'action', id: 'heat-test', name: { tr: 'Isı testi (10 dakika)', en: 'Heat test (10 minutes)' },
+        hint: { tr: 'Oyun şehri kendi kendine gezer ve cihazın ne zaman ısınıp yavaşladığını ölçer.', en: 'The game rides through the city by itself and finds out when your device gets hot and slow.' },
+      },
     ],
   },
   {

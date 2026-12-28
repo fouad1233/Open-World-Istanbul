@@ -8,8 +8,8 @@ const REST = 6, WINDOW = 16;
  * 60 % of the time; more is possible, but then every laptop gets loud and every phone hot.
  */
 const ROOM = 4, FULL = 10;
-/** Milliseconds between two pictures where the card cannot be asked. */
-const TOO_SLOW = 19;
+/** Where the card cannot be asked: time between two pictures as a multiple of the time one has at the measured pace. */
+const TOO_SLOW = 1.14;
 
 /**
  * Finds the right preset behind the loading screen, once for every graphics card. A change of preset builds all shaders anew;
@@ -29,8 +29,8 @@ export class Calibration {
     this.#max = max;
   }
 
-  /** One finished picture with all shaders in place. `gpuMs` is 0 when the card cannot measure itself. True when `level` has changed. */
-  frame(intervalMs: number, gpuMs: number): boolean {
+  /** One finished picture with all shaders in place. `gpuMs` is 0 when the card cannot measure itself, `goalMs` the time a picture has on this screen: 22.2 at 90 Hz. True when `level` has changed. */
+  frame(intervalMs: number, gpuMs: number, goalMs = 1000 / 60): boolean {
     if (this.done || intervalMs > 400) return false;
     if (this.#rest > 0) {
       this.#rest--;
@@ -40,7 +40,7 @@ export class Calibration {
     if (this.#times.length < WINDOW) return false;
     const median = this.#times.sort((a, b) => a - b)[WINDOW >> 1]!, i = LEVELS.indexOf(this.level);
     this.#times.length = 0;
-    if (median > (gpuMs ? FULL : TOO_SLOW) && i > 0) {
+    if (median > (gpuMs ? FULL : goalMs * TOO_SLOW) && i > 0) {
       this.#ceiling = i;
       return this.#go(i - 1);
     }

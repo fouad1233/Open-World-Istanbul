@@ -30,6 +30,17 @@ describe('settled', () => {
     expect([true, false, false, true, false, false, false].map((busy) => s.step(0.1, busy))).toEqual([false, false, false, false, false, false, true]);
     expect(new Settled(3, 10).step(11, true)).toBe(true);
   });
+  it('waits longer for a slow card while its shaders still arrive, and opens when nothing comes any more', () => {
+    const opens = (missing: (t: number) => number): number => {
+      const s = new Settled(3, 60);
+      for (let t = 1; t < 400; t++) if (s.step(1, missing(t) > 0, missing(t))) return t;
+      return Infinity;
+    };
+    // Ground and sky come last, after 90 and 110 seconds.
+    expect(opens((t) => (t < 50 ? 60 - t : t < 90 ? 2 : t < 110 ? 1 : 0))).toBe(110);
+    expect(opens(() => 5)).toBe(60);
+    expect(opens((t) => 1000 - t)).toBe(240);
+  });
 });
 
 describe('the way on the map', () => {

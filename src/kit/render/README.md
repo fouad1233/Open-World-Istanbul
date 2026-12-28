@@ -84,3 +84,7 @@ A block is one line through its colours; in the detail array red (normal x) gets
 choose one per pixel and hand over `slopes` instead of reading and mixing both.
 
 **Debugging:** `npm run -s shot -- model dev/samples/materials.ts` shows every material with its name; `--query "wet=1"` and `--query "snow=1"` change the weather.
+
+## Branches
+
+`when(condition, yes, no)` in `branch.ts` calculates `yes()` only where it is needed: noise of puddles on dry days, the glow of what does not glow. Slopes (`dFdx`, `fwidth`) and plain texture reads stay outside of it; `sampleSurface(layer, uv, slopes, only)` reads inside. `npm run -s profile -- --card` shows what it saves.
