@@ -99,7 +99,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 const loaded = async (): Promise<void> => {
   arrive();
-  for (let i = 0; i < 20; i++) await Promise.resolve();
+  for (let i = 0; i < 80; i++) await Promise.resolve();
 };
 
 describe('Stage', () => {
@@ -134,6 +134,35 @@ describe('Stage', () => {
     await loaded();
     for (let i = 0; i < 12; i++) stage.play('animal.pigeon-wings', { position: { x: 2, y: 0, z: 0 } }), run(100);
     expect(stage.stats.voices).toBe(4);
+  });
+
+  // The echo used to go past the sliders: with the effects at zero the street still answered.
+  it('turns a bus down together with its echo, and the city by a slider of its own', () => {
+    const { stage } = setup(), silent = (): number => Param.all.filter((p) => p.events.at(-1)?.to === 0).length;
+    expect(silent()).toBe(0);
+    stage.setting('city', 0);
+    expect(silent()).toBe(2);
+    stage.setting('sfx', 0);
+    // Effects, engines, voices and interface, each with its echo.
+    expect(silent()).toBe(2 + 8);
+    stage.setting('city', 0.7);
+    expect(silent()).toBe(8);
+  });
+
+  it('lets no single sound of the city jump out of its murmur, but every warning', async () => {
+    const { stage, run } = setup(), at = { x: 0.5, y: 0, z: 0 }, gain = (h: object): number => (h as { gain: number }).gain;
+    await loaded();
+    const lone = stage.play('animal.gull', { position: at });
+    run(33, 2);
+    const alone = gain(lone);
+    expect(alone).toBeLessThan(0.3);
+    stage.register('ambience.murmur', () => ({ stop() {} }));
+    stage.play('ambience.murmur', { bus: 'ambience', loop: true, volume: 1 });
+    run(33, 20);
+    const gull = stage.play('animal.gull', { position: at }), horn = stage.play('horn.car', { position: at });
+    run(33, 2);
+    expect(gain(gull)).toBeGreaterThan(alone * 3);
+    expect(gain(horn)).toBeGreaterThan(0.9);
   });
 
   it('lets one voice speak at a time', async () => {

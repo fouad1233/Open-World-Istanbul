@@ -36,8 +36,8 @@ export function creditsPage(ctx: GameContext): MenuPage {
   return {
     id: 'credits', title: { tr: 'Künye', en: 'Credits' }, where: 'both',
     open(host) {
-      const list = el('dl', 'menu-licences');
-      host.append(say(ui, 'p', 'menu-text', THANKS), list);
+      const list = el('dl', 'menu-licences'), recordings = el('dl', 'menu-licences');
+      host.append(say(ui, 'p', 'menu-text', THANKS), list, say(ui, 'p', 'menu-text', RECORDINGS), recordings);
       // Lets the pad and the arrow keys scroll: every entry can take the focus.
       const both = (text: string): LocalText => ({ tr: TURKISH[text] ?? text, en: text });
       // Paths in brackets are for developers.

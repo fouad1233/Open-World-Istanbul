@@ -1,7 +1,6 @@
 import type { GameModule } from '@contracts';
 import { globals } from '@kit/render/globals.ts';
 import { addDefaultLight } from './default-light.ts';
-import { leanLight } from './light-math.ts';
 import { RenderSystem } from './render-system.ts';
 
 let system: RenderSystem;
@@ -9,7 +8,6 @@ let system: RenderSystem;
 export default {
   runsWhilePaused: true,
   async init(ctx) {
-    leanLight();
     system = await RenderSystem.create(ctx);
     ctx.services.provide('render', system);
   },

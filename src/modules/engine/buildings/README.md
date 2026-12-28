@@ -21,7 +21,7 @@ flowchart TB
 
 | Folder / file | Job |
 | --- | --- |
-| `facade-material.ts`, `facade-room.ts` | The wall shader: storey and bay per pixel, glass behind the wall face, rooms with curtains behind the glass |
+| `facade-material.ts`, `facade-room.ts`, `facade-shelves.ts` | The wall shader: storey and bay per pixel, glass behind the wall face, rooms with curtains behind the glass, shops with shelves of bottles, boxes and cloth |
 | `distance.ts` | What near walls and far boxes share: average window, darkness of the street |
 | `shell/` | Walls (one instance per piece), roofs, collision triangles |
 | `relief/` | What stands out from walls and roofs near the player |

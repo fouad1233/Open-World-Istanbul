@@ -29,7 +29,7 @@ export const nature: RecipeBook = {
     s.bed({ filters: [['band', 1700, 2.2]], gain: 0.06, mod: (t) => gust(t + 0.4) ** 4 * 1.6 });
   } },
   // Bosphorus against stone: a wave slaps, runs up, gurgles back out of the joints.
-  'water.quay': { seconds: 12, level: -28, loop: true, stereo: true, rate: 32000, draw(s) {
+  'water.quay': { seconds: 12, level: -29, loop: true, stereo: true, rate: 32000, draw(s) {
     s.bed({ colour: 'pink', filters: [['band', 420, 0.5]], gain: 0.14, mod: (t) => 0.7 + 0.3 * Math.sin((TAU * 3 * t) / 12) });
     s.bed({ filters: [['band', 3000, 0.5]], gain: 0.02 });
     for (let i = 0; i < 5; i++) {
@@ -143,7 +143,10 @@ export const nature: RecipeBook = {
     }
   } },
   // Field cricket: chirps of four pulses near 4.6 kHz, three animals.
-  'animal.crickets': { seconds: 6, level: -34, loop: true, stereo: true, draw(s) {
+  // Only recorded.
+  'animal.dove': { seconds: 1.4, level: -27 },
+  'animal.dog-far': { seconds: 5.2, level: -26 },
+  'animal.crickets': { seconds: 6, level: -36, loop: true, stereo: true, draw(s) {
     for (const [f, chirps, gain, pan, shift] of [[4550, 15, 1, -0.5, 0], [4820, 13, 0.55, 0.6, 0.17], [4310, 16, 0.3, 0.1, 0.09]] as const) {
       for (let i = 0; i < chirps; i++) {
         for (let k = 0; k < 4; k++) {

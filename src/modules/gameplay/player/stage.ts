@@ -1,6 +1,6 @@
 /** The player in an empty test world with real Rapier: fake keys, a flat map with an optional sea, simple vehicles. For tests only. */
 import type RAPIER from '@dimforge/rapier3d-compat';
-import type { EntityRef, GameContext, GameEventMap, InputService, PhysicsService, Vec3, Vehicle } from '@contracts';
+import type { EntityRef, GameContext, GameEventMap, InputService, PhysicsService, Vec3, Vehicle, WorldService } from '@contracts';
 import { GameEventBus, LogHub, SeededRng, Services } from '@core';
 import { DT, TestWorld } from './body/testing.ts';
 import { FIRST_LOOK, Ghost } from './look/figure.ts';
@@ -33,7 +33,8 @@ export class Stage {
     return new Stage(await TestWorld.create());
   }
 
-  constructor(test: TestWorld) {
+  /** With `world` the player walks on a real map instead of the flat one. */
+  constructor(test: TestWorld, world?: WorldService) {
     this.test = test;
     const hub = new LogHub('error'), log = (scope: string) => hub.scope(scope);
     this.services = new Services();
@@ -63,9 +64,9 @@ export class Stage {
     } as unknown as InputService;
     const sea = (x: number): boolean => x > this.shore;
     const provide = this.services.provide.bind(this.services) as (name: string, s: unknown) => void;
-    provide('world', {
+    provide('world', world ?? {
       isReady: () => this.streets, prepare: async () => void this.prepared++, isWater: sea, waterDepth: (x: number) => (sea(x) ? this.bed : 0),
-      groundHeight: (x: number) => (sea(x) ? -this.bed : 0), surfaceHeight: (x: number) => (sea(x) ? -this.bed : 0), surfaceType: () => 'asphalt',
+      groundHeight: (x: number) => (sea(x) ? -this.bed : 0), surfaceHeight: (x: number) => (sea(x) ? -this.bed : 0), surfaceType: () => 'asphalt', groundAt: (x: number) => ({ id: sea(x) ? 'sea' : 'road' }),
       isInsideBuilding: () => false, toLocal: ([lat, lon]: [number, number]) => ({ x: (lon - 28.97) * 84000, z: (41 - lat) * 111000 }), poisNear: () => [],
     });
     provide('water', { heightAt: () => 0 });

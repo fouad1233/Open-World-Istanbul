@@ -68,7 +68,8 @@ export const SETTING_GROUPS: readonly SettingGroup[] = [
     id: 'sound', title: { tr: 'Ses', en: 'Sound' }, rows: [
       { kind: 'slider', key: 'masterVolume', name: { tr: 'Genel ses', en: 'Overall volume' }, min: 0, max: 1, step: 0.05, unit: 'percent' },
       { kind: 'slider', key: 'musicVolume', name: { tr: 'Radyo ve müzik', en: 'Radio and music' }, min: 0, max: 1, step: 0.05, unit: 'percent' },
-      { kind: 'slider', key: 'sfxVolume', name: { tr: 'Şehir ve efektler', en: 'City and effects' }, min: 0, max: 1, step: 0.05, unit: 'percent' },
+      { kind: 'slider', key: 'cityVolume', fallback: 0.7, name: { tr: 'Şehir sesi', en: 'City sound' }, min: 0, max: 1, step: 0.05, unit: 'percent' },
+      { kind: 'slider', key: 'sfxVolume', name: { tr: 'Efektler', en: 'Effects' }, min: 0, max: 1, step: 0.05, unit: 'percent' },
       { kind: 'toggle', key: 'subtitles', name: { tr: 'Altyazı', en: 'Subtitles' } },
     ],
   },

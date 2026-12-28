@@ -3,9 +3,9 @@
  * bedestens with their lead domes and the stone gates. Model frame: +X east, +Z south (heading 0), y = 0 at the lowest street of the quarter.
  */
 import type { LandmarkBuilder, ModelBuilderApi } from '@contracts';
+import { nearCopies } from '@kit/near/index.ts';
 import { bazaarRoof } from '@kit/ottoman/index.ts';
 import { baysOf, baseOf, hasShop, PIER, QUARTERS, quarterOf, recessOf, segmentsOf, setsOf, type Bay, type QuarterId, type Seg } from './bays.ts';
-import { nearGoods } from './near.ts';
 import { GATES } from './streets.ts';
 import { farGoods, SILL, WARES } from './wares.ts';
 
@@ -167,7 +167,7 @@ export const bazaarQuarter = (id: QuarterId): LandmarkBuilder => ({
   build: (b) => bazaar(b, id),
   live(ctx, site) {
     const [cx, cz] = QUARTERS[id], base = baseOf(id);
-    return nearGoods(ctx, site, 'grand-bazaar', WARES, segmentsOf(id).map((s) => ({
+    return nearCopies(ctx, site, 'grand-bazaar', WARES, segmentsOf(id).map((s) => ({
       x0: s.x0 - cx, z0: s.z0 - cz, x1: s.x0 + s.ux * s.len - cx, z1: s.z0 + s.uz * s.len - cz, y: (s.y0 + s.y1) / 2 - base,
       // Both quarters of a street that crosses the border draw their own pieces, so nothing stands twice.
       spots: () => setsOf(s, id, baysOf(s, base)),

@@ -4,9 +4,10 @@
 flowchart LR
   EV[events<br/>steps, crashes, money, missions] --> GE[game-events.ts]
   VE[vehicles service] --> VV[vehicle-voices.ts] --- GB[gearbox.ts<br/>which box, what a shift does,<br/>crackle, breath]
+  VV --- IG[ignition.ts<br/>belt, starter, engine, one after the other]
   VV --- DT[drivetrain.ts<br/>rpm and load for traffic without physics]
   EN[environment, water] --> WV[weather-voices.ts]
-  WO[world, roads, interiors] --> SU[surroundings.ts<br/>street, tunnel, room, water]
+  WO[world, roads, interiors] --> SU[surroundings.ts<br/>street, tunnel, room, water,<br/>inside a car, on a motorbike]
   CA[camera] --> LI[listener.ts]
   GE & VV & WV --> ST[mix/stage.ts]
   SU & LI --> ST

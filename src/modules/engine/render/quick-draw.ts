@@ -41,6 +41,16 @@ export interface Insides {
   _currentRenderBundle?: unknown;
 }
 
+/**
+ * Which stretch of which render call this is. Shadow maps are drawn while the picture is at work, and afterwards the values that both use belong to
+ * the sun: what was brought up to date before them has to be asked again. So the calls in between count, next to the number of the picture itself;
+ * either number alone is the same before and after, or the same as that of the last map.
+ */
+const stretchOf = (inside: Insides): number => {
+  const { renderId } = inside._nodes!.nodeFrame!, calls = (inside.info as { calls?: number } | undefined)?.calls ?? renderId;
+  return renderId * 2 ** 20 + Math.max(0, calls - renderId);
+};
+
 /** Something many kinds share, and when it was done last. */
 class Once<T> {
   done = -1;
@@ -164,15 +174,16 @@ class Kind {
 
   /** The first of the kind in a render call: brings everything they share up to date. False = this one must take the long way. */
   refresh(object: RenderObject, inside: Insides): boolean {
-    const nodes = inside._nodes!, { renderId, frameId } = nodes.nodeFrame!;
+    const nodes = inside._nodes!, { frameId } = nodes.nodeFrame!;
     // First of all: the nodes of an old shader may belong to lights that are gone.
     if (this.#outdated(object, inside)) return false;
     // These may draw other pictures, shadow maps for example.
     for (const node of this.#before) nodes.getNodeFrameForRender!(object).updateBeforeNode(node);
+    const stretch = stretchOf(inside);
     for (const { what, done } of this.#buffers) if (what.version !== done) return false;
     const frame = nodes.getNodeFrameForRender!(object);
     for (const { node, frame: perFrame } of this.#once) {
-      const now = perFrame ? frameId : renderId;
+      const now = perFrame ? frameId : stretch;
       if (node.done === now) continue;
       node.done = now;
       frame.updateNode(node.what);
@@ -182,8 +193,8 @@ class Kind {
       node.update(frame);
     }
     for (const group of this.#groups) {
-      if (group.done === renderId) continue;
-      group.done = renderId;
+      if (group.done === stretch) continue;
+      group.done = stretch;
       const b = group.what;
       if (!nodes.updateGroup!(b)) continue;
       if (b.update()) inside.backend!.updateBinding!(b);
@@ -194,7 +205,7 @@ class Kind {
 
   /** True = something changed that every one of them has to learn the long way. */
   look(object: RenderObject, inside: Insides): boolean {
-    this.render = inside._nodes!.nodeFrame!.renderId;
+    this.render = stretchOf(inside);
     const m = this.source ?? this.material, o = this.material, looks = this.#looks, values = this.#values, { _textures: textures, _attributes: attributes } = inside;
     this.#outdated(object, inside);
     looks.begin();
@@ -358,7 +369,7 @@ export class QuickDraw {
 
   /** After the long way: remember what it is like now. */
   drawn(object: Object3D, material: Look, lights: unknown, pass: string | undefined): void {
-    const ready = this.#ready, inside = this.#inside, { nodeFrame, getNodeFrameForRender } = inside._nodes!;
+    const ready = this.#ready, inside = this.#inside, { getNodeFrameForRender } = inside._nodes!;
     this.#ready = undefined;
     if (!this.on || !ready || ready.object !== object || (object as { isSkinnedMesh?: boolean }).isSkinnedMesh || (object as { isBatchedMesh?: boolean }).isBatchedMesh || (object as { morphTargetInfluences?: unknown }).morphTargetInfluences) return;
     let known = this.#find(object, material, lights, pass);
@@ -374,7 +385,7 @@ export class QuickDraw {
     const { kind } = known;
     if (kind.restless) return;
     kind.sent();
-    if (kind.render !== nodeFrame!.renderId) kind.look(ready, inside);
+    if (kind.render !== stretchOf(inside)) kind.look(ready, inside);
     known.age = kind.age;
     known.numbers = kind.numbers;
     known.disposals = inside._attributes!.disposeVersion!;
@@ -410,7 +421,7 @@ export class QuickDraw {
     if (o.geometry !== (object as Object3D & { geometry: BufferGeometry }).geometry || !known.same()) return false;
     // Another of its kind has already found that the shader is an old one.
     if (known.age !== kind.age) return false;
-    if (kind.render !== inside._nodes!.nodeFrame!.renderId && !kind.refresh(o, inside)) return false;
+    if (kind.render !== stretchOf(inside) && !kind.refresh(o, inside)) return false;
     // Shadow maps are drawn in between, and anything may happen there.
     if (known.gone || known.age !== kind.age) return false;
     const { elements } = object.matrixWorld;

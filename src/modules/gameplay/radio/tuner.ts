@@ -65,7 +65,7 @@ export class Tuner implements RadioService {
   enter(vehicle: number): void {
     this.vehicle = vehicle;
     if (!this.memory.has(vehicle)) this.memory.set(vehicle, defaultStation(vehicle, this.ids));
-    this.set(this.memory.get(vehicle)!);
+    this.set(this.memory.get(vehicle)!, true);
   }
 
   leave(): void {
@@ -81,11 +81,11 @@ export class Tuner implements RadioService {
     return this.memory.get(vehicle);
   }
 
-  private set(id: string | null): void {
+  private set(id: string | null, calm = false): void {
     if (id === this.station) return;
     const up = this.ids.indexOf(id ?? '') >= this.ids.indexOf(this.station ?? '');
     this.station = id;
-    this.receiver.tune(id, up);
+    this.receiver.tune(id, up, calm);
     this.ctx.events.emit('radio:changed', { station: id });
     for (const h of this.handlers) h(id);
   }

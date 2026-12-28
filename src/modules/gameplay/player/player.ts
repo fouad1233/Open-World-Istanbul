@@ -3,6 +3,7 @@ import type {
   AnimationId, CharacterHandle, DamageInfo, EntityRef, GameContext, InputService, PhysicsService, PlayerMode, PlayerService, Point3, Unsubscribe, Vec3, Vehicle, WorldService,
 } from '@contracts';
 import { dampAngle } from '@core';
+import { Ashore } from './ashore.ts';
 import { diveDamage, fallDamage, HUNGRY, STARVING, Vitals } from './vitals.ts';
 import type { Place } from './boarding.ts';
 import { nearestHospital, openPlace } from './hospitals.ts';
@@ -17,7 +18,7 @@ import type { Motion } from './gait.ts';
 
 const STROLL = 1.6, RUN = 4.1, SPRINT = 7, TIRED = 5.4, CROUCH = 1.4, AIMING = 2.4;
 /** Walls up to this height are climbed from the ground; in a jump the hands reach a little less. */
-const CLIMB_FROM_GROUND = 1.55, CLIMB_IN_AIR = 1.35, CLIMB_FROM_WATER = FLOAT + 2.2;
+const CLIMB_FROM_GROUND = 1.55, CLIMB_IN_AIR = 1.35;
 const LYING = 1.1, GETTING_UP = 0.85, DEAD_FOR = 5.5;
 const PERSON_MASS = 80;
 /** Metres above the ground. No bridge and no roof is as high, every room of a home is. */
@@ -49,6 +50,7 @@ export class Player implements PlayerService, Person {
   readonly #swimmer: Swimmer;
   readonly #intent: Intent;
   readonly #rider: Rider;
+  readonly #ashore: Ashore;
   readonly #locks = new Set<object>();
   readonly #wish = { x: 0, z: 0, speed: 0 };
   readonly #swim = { x: 0, y: 0, z: 0, fast: false };
@@ -85,6 +87,7 @@ export class Player implements PlayerService, Person {
     this.#presence = new Presence(ctx, physics, this.#walker);
     this.#swimmer = new Swimmer(this.#walker);
     this.#intent = new Intent(ctx, input);
+    this.#ashore = new Ashore(ctx, input, this.#walker, this.#intent);
     this.#rider = new Rider(ctx, input, this, this.#walker, this.#presence, this.#intent);
   }
 
@@ -300,6 +303,8 @@ export class Player implements PlayerService, Person {
     } else if (this.#rider.boarding) Object.assign(wish, this.#rider.boarding.wish);
     else {
       this.#walkWish();
+      // Wading in front of a wall: from here the land is as high as for a swimmer.
+      if (!w.carrier && this.#ashore.depth > 0.2 && this.#climbsOut(dt, Math.hypot(i.right, i.forward), this.#ashore.surface)) return;
       this.#jumps();
       if (this.#climb) return;
       if (i.takeBoard()) this.#rider.boardNearest();
@@ -308,7 +313,7 @@ export class Player implements PlayerService, Person {
     w.step(dt, wish);
     if (w.landed) this.#touchDown(w.landed);
     if (this.#mode !== 'foot') return;
-    const depth = this.#depth();
+    const depth = this.#ashore.depth;
     if (depth > SWIM_FROM && !w.carrier) this.#enterWater(w.landed || -w.velocity.y);
     else if (!w.grounded && w.airTime > 1.1) this.#offerParachute();
     this.#rescue();
@@ -405,27 +410,16 @@ export class Player implements PlayerService, Person {
 
   /* ---------------------------------------------------------------- water */
 
-  #surface(): number {
-    const { x, z } = this.#walker.position;
-    return this.#ctx.services.tryGet('water')?.heightAt(x, z) ?? 0;
-  }
-
-  /** Water above the feet; negative = dry. */
-  #depth(): number {
-    const p = this.#walker.position, world = this.#world;
-    if (!world?.isWater(p.x, p.z) || p.y > 3 || this.#physics.isUnderground(this.body)) return -1;
-    return this.#surface() - p.y;
-  }
-
   #enterWater(speed: number): void {
     const { x, y, z } = this.#walker.position;
     this.#swimmer.enter();
     this.#intent.crouch = false;
     this.#rider.cancel();
     this.#hintedParachute = false;
+    this.#ashore.begin();
     this.setMode('swim');
     this.#ctx.events.emit('player:water', { inside: true, position: [x, y + FLOAT, z], speed: Math.max(0, speed) });
-    this.#ctx.services.tryGet('vfx')?.burst('splash', { x, y: this.#surface(), z }, { scale: Math.min(2.5, 0.4 + speed / 8) });
+    this.#ctx.services.tryGet('vfx')?.burst('splash', { x, y: this.#ashore.surface, z }, { scale: Math.min(2.5, 0.4 + speed / 8) });
     const amount = diveDamage(speed);
     if (amount) this.damage({ amount, type: 'fall' });
   }
@@ -438,29 +432,31 @@ export class Player implements PlayerService, Person {
   }
 
   #swimming(dt: number): void {
-    const w = this.#walker, i = this.#intent, s = this.#swim, world = this.#world, push = Math.hypot(i.right, i.forward), surface = this.#surface();
+    const w = this.#walker, i = this.#intent, s = this.#swim, push = Math.hypot(i.right, i.forward), surface = this.#ashore.surface;
     const under = this.#swimmer.under, tilt = under ? (this.#intent.camera?.pitch ?? 0) : 0;
     s.x = i.x * Math.cos(tilt);
     s.z = i.z * Math.cos(tilt);
-    // Under water one swims where one looks.
-    s.y = i.diveHeld ? -1 : i.jumpHeld ? 1 : under && Math.abs(i.forward) > 0.3 ? Math.sin(tilt) * i.forward : 0;
+    s.y = this.#swimmer.steer(i.diveHeld, i.jumpHeld, tilt, i.forward);
     s.fast = this.#sprints;
-    const { x, z } = w.position;
-    this.#swimmer.step(dt, s, surface, world ? -world.waterDepth(x, z) : -Infinity);
+    this.#swimmer.step(dt, s, surface, this.#ashore.bed);
     i.crouch = false;
     if (i.takeBoard()) this.#rider.boardNearest();
     if (this.#mode !== 'swim') return;
-    if (push > 0.3 && !under) {
-      const ledge = findLedge(w, i.x / push, i.z / push, CLIMB_FROM_WATER);
-      if (ledge) {
-        this.#climb = new Climb(w, ledge);
-        this.yaw = Math.atan2(-ledge.x, -ledge.z);
-        return this.#leaveWater();
-      }
-    }
+    if (!under && this.#climbsOut(dt, push, surface)) return;
     if (surface - w.position.y < SWIM_TO + 0.25 && w.settle(0.25) && surface - w.position.y < SWIM_TO) this.#leaveWater();
     else w.grounded = false;
-    if (!world?.isWater(x, z) && this.#mode === 'swim') this.#leaveWater();
+    if (this.#mode !== 'swim') return;
+    if (!this.#ashore.atSea) this.#leaveWater();
+    else if (!this.#swimmer.under) this.#ashore.tell(dt, this.yaw, surface);
+  }
+
+  #climbsOut(dt: number, push: number, surface: number): boolean {
+    const ledge = this.#ashore.find(dt, this.yaw, push, surface);
+    if (!ledge) return false;
+    this.#climb = new Climb(this.#walker, ledge);
+    this.yaw = Math.atan2(-ledge.x, -ledge.z);
+    if (this.#mode === 'swim') this.#leaveWater();
+    return true;
   }
 
   /* ---------------------------------------------------------------- parachute */
@@ -487,7 +483,7 @@ export class Player implements PlayerService, Person {
 
   #gliding(dt: number): void {
     const i = this.#intent, g = this.glider!, landed = g.step(dt, i.right, i.forward, this.#ctx.services.tryGet('environment')?.wind ?? null);
-    const wet = this.#depth() > 0.6, cut = i.takeBoard();
+    const wet = this.#ashore.depth > 0.6, cut = i.takeBoard();
     if (!landed && !wet && !cut) return;
     this.glider = null;
     this.setMode('foot');
@@ -629,7 +625,7 @@ export class Player implements PlayerService, Person {
     const w = this.#walker, wish = this.#wish;
     wish.x = wish.z = 0;
     if (!this.vehicle && this.#groundLoaded()) {
-      if (this.#depth() > 0.7) this.#swimmer.step(dt, Object.assign(this.#swim, { x: 0, y: -0.25, z: 0, fast: false }), this.#surface(), -(this.#world?.waterDepth(w.position.x, w.position.z) ?? 0));
+      if (this.#ashore.depth > 0.7) this.#swimmer.step(dt, Object.assign(this.#swim, { x: 0, y: -0.25, z: 0, fast: false }), this.#ashore.surface, this.#ashore.bed);
       else w.step(dt, wish);
     }
     this.#deadFor += dt;

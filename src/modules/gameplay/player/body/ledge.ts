@@ -7,6 +7,10 @@ export interface Ledge {
   /** Feet after the climb. */
   to: Point3;
   height: number;
+  /** Highest point of the way above the feet: a railing is higher than the pavement behind it. */
+  over: number;
+  /** Up a bank in one line instead of up a wall and then forward. */
+  steep?: boolean;
   /** Towards the wall. */
   x: number;
   z: number;
@@ -36,8 +40,11 @@ export function findLedge(w: Walker, x: number, z: number, reach: number): Ledge
   const roof = probe.cast(body, p.x, p.y + up, p.z, 0, height + 0.03, 0, 0);
   if (roof && roof.ny < -0.3) return null;
   if (!probe.isFree(body, tx, y + up + 0.03, tz)) return null;
-  return { to: { x: tx, y: y + 0.01, z: tz }, height, x, z };
+  return { to: { x: tx, y: y + 0.01, z: tz }, height, over: height, x, z };
 }
+
+/** Above this many metres every further one takes longer: no longer one pull, but hand over hand. */
+const ONE_PULL = 3.9;
 
 /** Hands on the edge, body up, then forward onto it. */
 export class Climb {
@@ -51,7 +58,7 @@ export class Climb {
     this.#walker = walker;
     this.ledge = ledge;
     this.#from = { ...walker.position };
-    this.seconds = 0.24 + 0.26 * ledge.height;
+    this.seconds = ledge.steep ? 0.6 + 0.3 * Math.hypot(ledge.to.x - this.#from.x, ledge.to.y - this.#from.y, ledge.to.z - this.#from.z) : 0.24 + 0.26 * Math.min(ledge.over, ONE_PULL) + 0.4 * Math.max(0, ledge.over - ONE_PULL);
     walker.leaveCarrier(false);
     walker.velocity.x = walker.velocity.y = walker.velocity.z = 0;
     walker.grounded = false;
@@ -65,9 +72,10 @@ export class Climb {
   /** True at the end; the body then stands on the edge and goes on forward. */
   step(dt: number): boolean {
     this.#time += dt;
-    const t = this.progress, up = smoothstep(0, 0.78, t), on = smoothstep(0.55, 1, t), a = this.#from, b = this.ledge.to, p = this.#walker.position;
+    const t = this.progress, { steep } = this.ledge, up = steep ? t : smoothstep(0, 0.78, t), on = steep ? t : smoothstep(0.55, 1, t), a = this.#from, b = this.ledge.to, p = this.#walker.position, top = a.y + this.ledge.over;
     p.x = a.x + (b.x - a.x) * on;
-    p.y = a.y + (b.y - a.y) * up;
+    // Down again behind a railing, once the body is above it.
+    p.y = a.y + (top - a.y) * up - (top - b.y) * smoothstep(0.82, 1, t);
     p.z = a.z + (b.z - a.z) * on;
     if (t < 1) return false;
     this.#walker.settle(0.2);

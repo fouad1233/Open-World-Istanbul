@@ -1,7 +1,7 @@
 export { when } from './branch.ts';
 export { FADE_SECONDS, Fades, grain, shrinkEye, shrinkingMaterial, signature } from './fade.ts';
 export { globals } from './globals.ts';
-export { classMaterial, letsLightThrough, type PaintPair } from './materials.ts';
+export { classMaterial, type PaintPair } from './materials.ts';
 export { createModel, meshGeometry, ModelAsset } from './model-mesh.ts';
 export { signAtlas } from './sign-atlas.ts';
 export { signGeometry } from './sign-material.ts';

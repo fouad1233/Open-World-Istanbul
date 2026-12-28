@@ -66,6 +66,8 @@ export class Walker {
   readonly #short: RAPIER.Shape;
   /** The ball that finds the ground. */
   readonly foot: RAPIER.Ball;
+  /** Everything a swimmer could get hold of. */
+  readonly arms: RAPIER.Cuboid;
   readonly radius = BODY.radius;
   readonly #upTall: number;
   readonly #upShort: number;
@@ -76,10 +78,11 @@ export class Walker {
 
   constructor(physics: PhysicsService, body: RAPIER.RigidBody) {
     this.probe = new Probe(physics, body);
-    const { Capsule, Ball } = physics.rapier, half = (h: number): number => (h - STEP_UP) / 2;
+    const { Capsule, Ball, Cuboid } = physics.rapier, half = (h: number): number => (h - STEP_UP) / 2;
     this.#tall = new Capsule(half(BODY.height) - BODY.radius, BODY.radius);
     this.#short = new Capsule(Math.max(0.01, half(BODY.crouched) - BODY.radius), BODY.radius);
     this.foot = new Ball(FOOT_RADIUS);
+    this.arms = new Cuboid(1, 2, 1);
     this.#upTall = STEP_UP + half(BODY.height);
     this.#upShort = STEP_UP + half(BODY.crouched);
   }

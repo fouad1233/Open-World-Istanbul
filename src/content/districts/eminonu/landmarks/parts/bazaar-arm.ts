@@ -1,8 +1,8 @@
 import type { ModelBuilderApi, Vec3 } from '@contracts';
+import type { NearSpot } from '@kit/near/index.ts';
 import { Parts } from '@kit/ottoman/index.ts';
 import { face } from './faces.ts';
 import { COLUMN, innerShop, outerShop, type Trade, TRADES } from './bazaar-shops.ts';
-import type { NearSpot } from './near.ts';
 import { INNER, SETS } from './stall-goods.ts';
 
 /** Cross-section of the Spice Bazaar in metres: half width of the street, back of the shops, outside of the small shops, springing and crown of the vault. */

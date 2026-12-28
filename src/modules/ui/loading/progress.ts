@@ -25,7 +25,7 @@ export class Progress {
 }
 
 /** Seconds: so long the cover may wait for one more shader, and for all of them. */
-const NEXT = 45, LIMIT = 240;
+const NEXT = 90, LIMIT = 240;
 
 /**
  * Is the city around the player ready to be seen? Calm for some frames in a row, or the patience is over. A slow card needs longest for

@@ -29,8 +29,8 @@ async function fetchBuffer(name: string, rate: number): Promise<AudioBuffer> {
 }
 
 /** Calls `use` at once if the file is there, otherwise when it arrives. Without the file the sound stays silent. */
-export function withRecording(ctx: BaseAudioContext, name: string, use: (buffer: AudioBuffer) => void): void {
+export function withRecording(ctx: BaseAudioContext, name: string, use: (buffer: AudioBuffer) => void, rate = RATE): void {
   const there = ready(ctx, name);
   if (there) use(there);
-  else recording(ctx, name).then(use, () => {});
+  else recording(ctx, name, rate).then(use, () => {});
 }

@@ -1,8 +1,8 @@
 import type { LandmarkBuilder } from '@contracts';
+import { nearCopies, type NearPiece } from '@kit/near/index.ts';
 import { Parts } from '@kit/ottoman/index.ts';
 import { type ArmOptions, bazaarArm, innerSets, outerSets, SECTION } from './parts/bazaar-arm.ts';
 import { crossing, gateBlock } from './parts/bazaar-gate.ts';
-import { nearGoods, type NearPiece } from './parts/near.ts';
 import { STALL_GOODS } from './parts/stall-goods.ts';
 
 /** Axes of the two streets, their crossing on the floor (1 m in 20 up from the sea), and where the shops of each arm begin and end. */
@@ -58,7 +58,7 @@ export default {
     b.anchor('photo.1', [AXIS_X, 0, FRONT - 14], Math.PI);
   },
   live(ctx, site) {
-    return nearGoods(ctx, site, 'spice-bazaar', STALL_GOODS, [
+    return nearCopies(ctx, site, 'spice-bazaar', STALL_GOODS, [
       ...stalls(SHORT, [AXIS_X, START, FRONT + HEAD], CROSS - START, 0),
       ...stalls(LONG, [AXIS_X + SECTION.core, CROSS, AXIS_Z], FAR_FLOOR - CROSS, Math.PI / 2),
     ]);

@@ -10,8 +10,8 @@ export interface Cut { buffer: AudioBuffer; at: number; length: number }
 /** Above everything of the map (up to 90): a sound that is asked for now is wanted now. */
 const URGENT = 150;
 const RATES = new Map(Object.values(PACK).map((p) => [p.file, p.rate]));
-/** Files are called `pack-<group>` (computed) and `real-<group>` (recorded). What the first minute needs comes first. */
-const GROUPS = ['near', 'city', 'wide', 'fight', 'home'], group = (file: string): number => GROUPS.indexOf(file.slice(5));
+/** Files are called `pack-<group>` (computed) and `real-<group>[-<quality>]` (recorded). What the first minute needs comes first. */
+const GROUPS = ['near', 'city', 'wide', 'fight', 'home'], group = (file: string): number => GROUPS.indexOf(file.split('-')[1]!);
 const ORDER = [...RATES.keys()].sort((a, b) => group(a) - group(b));
 
 /**

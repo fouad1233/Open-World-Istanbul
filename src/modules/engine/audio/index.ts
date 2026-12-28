@@ -3,7 +3,7 @@ import { SOUND_IDS } from './catalogue.ts';
 import { Listener } from './wiring/listener.ts';
 import { Stage } from './mix/stage.ts';
 import { listen } from './wiring/game-events.ts';
-import { Surroundings } from './wiring/surroundings.ts';
+import { isClosedCar, Surroundings } from './wiring/surroundings.ts';
 import { VehicleVoices } from './wiring/vehicle-voices.ts';
 import { WeatherVoices } from './wiring/weather-voices.ts';
 
@@ -39,6 +39,7 @@ export default {
       stage.setting('master', ctx.settings.get('masterVolume'));
       stage.setting('music', ctx.settings.get('musicVolume'));
       stage.setting('sfx', ctx.settings.get('sfxVolume'));
+      stage.setting('city', ctx.settings.get('cityVolume') ?? 0.7);
     };
     volumes();
     for (const g of GESTURES) addEventListener(g, unlock, { capture: true, passive: true });
@@ -89,9 +90,9 @@ function follow(dt: number): void {
   surroundings.update(ear, around);
   stage.setSpace(surroundings.space);
   stage.underWater(surroundings.underWater);
-  stage.muffle = surroundings.muffle(around);
+  stage.muffle = surroundings.muffle(dt, around, stage.radio);
   const own = player?.vehicle ?? null;
-  vehicles.update(dt, get.tryGet('vehicles')?.all ?? [], ear, { world, environment, own, cabin: surroundings.inCar(around) });
-  const roof = own !== null && own.def.kind === 'car' && own.def.class !== 'cabrio';
+  vehicles.update(dt, get.tryGet('vehicles')?.all ?? [], ear, { world, environment, own, closed: isClosedCar(own) });
+  const roof = isClosedCar(own);
   weather.update(dt, environment, { roof, indoors, underWater: surroundings.underWater, height: world ? ear.y - world.groundHeight(ear.x, ear.z) : 2, shore: surroundings.shore });
 }
