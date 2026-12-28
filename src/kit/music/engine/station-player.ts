@@ -138,6 +138,10 @@ export class StationPlayer {
     return item ? { ...item, elapsed: now - item.start } : null;
   }
 
+  ready(): boolean {
+    return this.reel?.ready ?? true;
+  }
+
   nowPlaying(): { title: string; artist: string } {
     const item = this.onAir();
     return { title: item?.title ?? '', artist: item?.artist ?? '' };

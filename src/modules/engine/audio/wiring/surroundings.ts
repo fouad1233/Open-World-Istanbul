@@ -1,4 +1,4 @@
-import type { CameraService, EnvironmentService, InteriorService, PlayerService, Point3, RoadGraphService, WaterService, WorldService } from '@contracts';
+import type { CameraService, EnvironmentService, InteriorService, PlayerService, Point3, RoadGraphService, Vehicle, WaterService, WorldService } from '@contracts';
 import type { Ear } from '../mix/hearing.ts';
 import type { Space } from '../mix/impulse.ts';
 import type { Muffle } from '../mix/sound.ts';
@@ -18,9 +18,14 @@ const RAYS = 16, STEPS = [6, 11, 17, 24] as const;
 /** Metres at which every direction is probed for a shore. */
 const SHORE = [5, 12, 24, 42] as const;
 const BIG_ROOMS = /mosque|church|station|metro|hall|terminal|museum|stadium|bazaar|cistern/;
-const IN_CAR: Muffle = { gain: 0.4, ambience: 0.4, cutoff: 1400, near: 0 };
+const IN_CAR: Muffle = { gain: 0.35, ambience: 0.35, cutoff: 1200, near: 0 };
+/** The camera hangs behind the car, but the player sits in it with the windows up. */
+const BEHIND_CAR: Muffle = { gain: 0.65, ambience: 0.5, cutoff: 3000, near: 0 };
 // The interiors module turns the ambience bus down itself: it knows whether the door is open.
 const INDOORS: Muffle = { gain: 0.3, ambience: 1, cutoff: 700, near: 16 };
+
+const CLOSED = new Set(['car', 'helicopter', 'plane', 'rail']);
+const closed = (v: Vehicle | null | undefined): boolean => !!v && v.def.class !== 'cabrio' && CLOSED.has(v.def.kind);
 
 /** Looks around the listener and says what the place does to sound. */
 export class Surroundings {
@@ -54,14 +59,13 @@ export class Surroundings {
 
   muffle(s: SurroundingServices): Muffle | null {
     if (s.interiors?.current) return INDOORS;
-    return this.inCar(s) ? IN_CAR : null;
+    return this.inCar(s) ? IN_CAR : closed(s.player?.vehicle) ? BEHIND_CAR : null;
   }
 
   /** The ears are inside a closed vehicle. */
   inCar(s: SurroundingServices): boolean {
-    const v = s.player?.vehicle, mode = s.camera?.mode;
-    const closed = !!v && v.def.class !== 'cabrio' && (v.def.kind === 'car' || v.def.kind === 'helicopter' || v.def.kind === 'plane' || v.def.kind === 'rail');
-    return closed && (mode === 'first-person' || mode === 'vehicle-hood');
+    const mode = s.camera?.mode;
+    return closed(s.player?.vehicle) && (mode === 'first-person' || mode === 'vehicle-hood');
   }
 
   #look(ear: Ear, world: WorldService): void {

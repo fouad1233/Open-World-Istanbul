@@ -8,8 +8,27 @@ export type Voice = ReturnType<SynthFactory>;
 /** Live voices also run in an `OfflineAudioContext`, for measuring. */
 export type LiveFactory = (ctx: BaseAudioContext, output: AudioNode) => Voice;
 
-/** Time constant of parameter changes: fast enough to feel direct, slow enough to hide the frame steps. */
-const GLIDE = 0.035;
+/**
+ * Time constant of all changes that follow the game: fast enough to feel direct, slow enough to hide the steps between two pictures.
+ * `Stage` stretches it when pictures come slowly.
+ */
+export const pace = { tau: 0.035 };
+
+const targets = new WeakMap<AudioParam, number>();
+/** Slides a parameter to `value`; does nothing while it is on its way there already, because every entry in its time line costs time. */
+export function slide(p: AudioParam, value: number, now: number, tau = pace.tau): void {
+  const old = targets.get(p);
+  if (old !== undefined && Math.abs(value - old) <= 0.003 * Math.abs(old) + 1e-6) return;
+  targets.set(p, value);
+  p.setTargetAtTime(value, now, Math.max(tau, pace.tau));
+}
+
+/** A filter whose knobs are read once per block. With the default a moving knob costs a sine, a cosine and a division for every sample. */
+export function biquad(ctx: BaseAudioContext): BiquadFilterNode {
+  const f = ctx.createBiquadFilter();
+  for (const p of [f.frequency, f.Q, f.gain, f.detune]) p.automationRate = 'k-rate';
+  return f;
+}
 
 const buffers = new WeakMap<BaseAudioContext, Map<string, AudioBuffer>>();
 /** Buffers shared by all voices of one context. */
@@ -72,7 +91,7 @@ export class Rig {
   }
 
   filter(type: BiquadFilterType, hz: number, q: number, to: AudioNode = this.out, gainDb = 0): BiquadFilterNode {
-    const f = this.ctx.createBiquadFilter();
+    const f = biquad(this.ctx);
     f.type = type;
     f.frequency.value = Math.min(hz, this.ctx.sampleRate * 0.45);
     f.Q.value = q;
@@ -126,14 +145,14 @@ export class Rig {
     return s;
   }
 
-  glide(param: AudioParam, value: number, tau = GLIDE): void {
+  glide(param: AudioParam, value: number, tau = pace.tau): void {
     // Before the first block has been rendered a glide would be heard as a sweep from the default value.
     if (this.ctx.currentTime <= this.#start) param.value = value;
-    else param.setTargetAtTime(value, this.ctx.currentTime, tau);
+    else slide(param, value, this.ctx.currentTime, tau);
   }
 
   /** New frequency or playback rate, still multiplied by the Doppler rate. */
-  tune(source: Source, base: number, tau = GLIDE): void {
+  tune(source: Source, base: number, tau = pace.tau): void {
     source.base = base;
     this.glide(paramOf(source.node), base * this.#rate, tau);
   }

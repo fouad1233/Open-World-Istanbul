@@ -1,4 +1,7 @@
-/** Looks around a few times per second and switches on the radios of the nearest loud cars and shops. */
+/**
+ * Looks around a few times per second and switches on the nearest radio of a loud car or a shop. One at a time, and none while the player
+ * sits in a vehicle: two songs at once are not twice the city, they are a noise in which neither is understood.
+ */
 import type { PoiRecord, Point3, Vehicle } from '@contracts';
 import type { RadioSpeaker } from '@contracts/ext/radio.ts';
 import { defaultStation, hasRadio, playsLoud, SHOP_TYPES, shopPlays } from './choice.ts';
@@ -6,7 +9,6 @@ import type { Speakers } from './speakers.ts';
 
 const CAR_RANGE = 45;
 const SHOP_RANGE = 22;
-const MOST_CARS = 2;
 /** Shop doors are at chest height. */
 const DOOR = 1.6;
 
@@ -64,9 +66,10 @@ export class Street {
 
   private choose(a: Surroundings): Map<string, () => Source> {
     const out = new Map<string, () => Source>();
+    if (a.own) return out;
     const cars: Array<{ v: Vehicle; station: string; d: number }> = [];
     for (const v of a.vehicles) {
-      if (v === a.own || !v.engineOn || !hasRadio(v)) continue;
+      if (!v.engineOn || !hasRadio(v)) continue;
       const d = Math.hypot(v.position.x - a.ear.x, v.position.z - a.ear.z);
       // A sounding car keeps its place a little beyond the limit, so it does not flicker.
       if (d > CAR_RANGE * (this.sources.has(`car${v.id}`) ? 1.2 : 1)) continue;
@@ -75,11 +78,12 @@ export class Street {
       const station = known === undefined ? defaultStation(v.id, a.stations) : known;
       if (station) cars.push({ v, station, d });
     }
-    cars.sort((x, y) => x.d - y.d);
-    for (const { v, station } of cars.slice(0, a.own ? 1 : MOST_CARS)) {
+    const nearest = cars.sort((x, y) => x.d - y.d)[0];
+    if (nearest) {
+      const { v, station } = nearest;
       out.set(`car${v.id}`, () => ({ vehicle: v, speaker: this.speakers.play(this.speakers.affordable(station), v.position, 'car') }));
     }
-    if (!a.own) {
+    else {
       const shop = a.pois(a.ear.x, a.ear.z, SHOP_RANGE, SHOP_TYPES).filter((p) => shopPlays(p.id, a.hour))
         .sort((p, q) => Math.hypot(p.x - a.ear.x, p.z - a.ear.z) - Math.hypot(q.x - a.ear.x, q.z - a.ear.z))[0];
       const station = shop && (defaultStation(shop.id, a.stations) ?? a.stations[0]!);

@@ -66,20 +66,6 @@ export const RECIPES: Readonly<Record<string, Recipe>> = {
       add(w, between(r, 0, 9), len, (t) => fx(r() * 2 - 1) * 0.45 * hann(t, len), true);
     }
   } },
-  // A radio somewhere inside a shop: saz-like plucks and a soft drum, thin and muffled.
-  'ambience.shop-music': { seconds: 9.6, rate: 16000, db: -31, loop: true, draw(w, r) {
-    tune(w, r, 62, 0.3, (m, at, long) => {
-      note(w, at, m, long + 0.25, 0.3, 0.6, 5);
-      if (long > 0.3) note(w, at + 0.15, m, 0.3, 0.18, 0.6, 9);
-    });
-    for (let at = 0; at < 9.6; at += 1.2) {
-      hit(w, r, at, 90, 0.22, 0.45, 0.2);
-      hit(w, r, at + 0.6, 180, 0.1, 0.22, 0.9);
-      hit(w, r, at + 0.9, 180, 0.08, 0.15, 0.9);
-    }
-    const wall = filter(w.rate, 'low', 1700, 0.7), thin = filter(w.rate, 'high', 220, 0.7);
-    w.samples.forEach((s, i) => (w.samples[i] = wall(thin(s))));
-  } },
   'ambience.tower-wind': { seconds: 11, rate: 16000, db: -27, loop: true, draw(w, r) {
     const gust = (t: number): number => 0.6 + 0.25 * Math.sin((TAU * t) / 11) + 0.15 * Math.sin((TAU * t * 3) / 11 + 2);
     noise(w, r, 'low', 320, 0.8, 0.9, gust);
@@ -170,6 +156,9 @@ export const RECIPES: Readonly<Record<string, Recipe>> = {
     for (let at = 0; at < 3; at += 1 / 25) hit(w, r, at, 75, 0.05, between(r, 0.6, 1), 0.5);
   } },
 };
+
+/** Calls that must not sound the same twice in a row. */
+export const VARIANTS: Readonly<Record<string, number>> = { 'ambience.market-cry': 5, 'ambience.children': 3 };
 
 export function render(name: string, variant: number): Wave {
   const recipe = RECIPES[name];

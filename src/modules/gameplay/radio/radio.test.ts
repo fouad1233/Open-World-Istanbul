@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { AudioService, GameContext, PoiRecord, RadioStation, Vehicle } from '@contracts';
 import type { OnAir } from '@contracts/ext/radio.ts';
 import { Broadcast, MOST_STATIONS } from './broadcast.ts';
@@ -121,13 +121,28 @@ describe('Tuner', () => {
 describe('Presenter', () => {
   const link = (elapsed: number): OnAir => ({ kind: 'link', title: '', artist: '', seconds: 12, elapsed, lines: [{ at: 1, text: { tr: 'Merhaba', en: 'Hello' } }, { at: 6, text: { tr: 'Trafik', en: 'Traffic' } }] });
 
+  it('turns the rest down only while a voice is really heard', () => {
+    const { ctx } = game(), ducks: boolean[] = [], said: Array<{ onstart(): void; onend(): void }> = [];
+    vi.stubGlobal('SpeechSynthesisUtterance', class {});
+    vi.stubGlobal('speechSynthesis', { getVoices: () => [{ lang: 'tr-TR', localService: true }], speak: (u: never) => said.push(u), cancel() {}, pending: false });
+    const p = new Presenter(ctx, (on) => ducks.push(on));
+    p.update('a', text, link(0), 0.1);
+    p.update('a', text, link(1.1), 0.1);
+    expect(ducks).toEqual([]);
+    said[0]!.onstart();
+    expect(ducks).toEqual([true]);
+    said[0]!.onend();
+    expect(ducks).toEqual([true, false]);
+    vi.unstubAllGlobals();
+  });
+
   it('says every line once, and skips what was said before tuning in', () => {
     const { ctx, events } = game();
     const ducks: boolean[] = [];
     const p = new Presenter(ctx, (on) => ducks.push(on));
     for (let t = 0; t < 12; t += 0.5) p.update('a', text, link(t), 0.5);
     expect(events.map(([, e]) => (e as { text: { tr: string } }).text.tr)).toEqual(['Merhaba', 'Trafik']);
-    expect(ducks.at(-1)).toBe(false);
+    expect(ducks, 'a subtitle without a voice').toEqual([]);
     const late = game();
     new Presenter(late.ctx, () => {}).update('a', text, link(4), 0.5);
     expect(late.events).toEqual([]);
@@ -149,13 +164,13 @@ describe('Street', () => {
   }
   const loud = Array.from({ length: 300 }, (_, i) => i + 1).filter((i) => playsLoud(i) && defaultStation(i, IDS));
 
-  it('plays the nearest loud cars only, and lets them go when they are far', () => {
+  it('plays only the nearest loud car, none beside the own radio, and lets them go when they are far', () => {
     const { street, playing, around } = setup();
     const cars = loud.slice(0, 6).map((id, i) => car(id, 5 + i * 5));
     street.update(1, () => ({ ...around, vehicles: cars }));
-    expect(street.count).toBe(2);
-    street.update(1, () => ({ ...around, vehicles: cars, own: cars[0]! }));
     expect(street.count).toBe(1);
+    street.update(1, () => ({ ...around, vehicles: cars, own: cars[0]! }));
+    expect(street.count).toBe(0);
     street.update(1, () => ({ ...around, vehicles: [car(loud[1]!, 90)] }));
     expect(street.count).toBe(0);
     expect(playing.size).toBe(0);
@@ -172,7 +187,7 @@ describe('Street', () => {
 
   it('does not start more stations than the machine can afford', () => {
     const b = new Broadcast(new Map([...stations(), ['d', stations().get('a')!]]), 1);
-    for (const id of IDS) b.open(context, id);
+    for (const id of IDS.slice(0, MOST_STATIONS)) b.open(context, id);
     expect(b.running.length).toBe(MOST_STATIONS);
     expect(IDS).toContain(new Speakers({} as AudioService, b).affordable('d'));
   });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { adhanDue } from './adhan.ts';
-import { MAX_VOICES, Mixer, type VoiceSink } from './mixer.ts';
+import { MOST_BEDS, MOST_SHOTS, Mixer, type VoiceSink } from './mixer.ts';
 import { between, daily, emptyPlace } from './place.ts';
 import { RULES, type Rule } from './rules.ts';
 
@@ -28,11 +28,22 @@ describe('mixer', () => {
 
   it('keeps the budget and prefers what matters', () => {
     const rules: Rule[] = Array.from({ length: 40 }, (_, i) => ({ kind: 'bed', id: `b${i}`, source: 'head', priority: i, gain: 1, level: () => 1 }));
-    const m = new Mixer(rules, sink(), random);
+    const s = sink(), m = new Mixer(rules, s, random);
     run(m);
-    expect(m.voices).toBe(MAX_VOICES);
+    expect(m.voices).toBe(MOST_BEDS);
+    expect(s.calls.length, 'beds must not take turns').toBeLessThan(MOST_BEDS * 14);
     expect(m.playing().some((v) => v.id === 'b39')).toBe(true);
     expect(m.playing().some((v) => v.id === 'b0')).toBe(false);
+  });
+
+  it('calls one after the other, never on top of each other', () => {
+    const at: number[] = [], rules: Rule[] = Array.from({ length: 12 }, (_, i) => ({ kind: 'shot', id: `s${i}`, source: 'far', priority: 1, gain: 1, every: 2, seconds: 3, level: () => 1 }));
+    let t = 0, most = 0;
+    const m = new Mixer(rules, { start: () => (at.push(t), { setVolume() {}, stop() {} }) }, random);
+    for (; t < 60; t += 0.033) m.update(0.033, emptyPlace()), (most = Math.max(most, m.voices));
+    expect(at.length).toBeGreaterThan(10);
+    for (let i = 1; i < at.length; i++) expect(at[i]! - at[i - 1]!).toBeGreaterThan(1.4);
+    expect(most).toBe(MOST_SHOTS);
   });
 
   it('is nearly silent on an empty night hillside and stops everything on dispose', () => {

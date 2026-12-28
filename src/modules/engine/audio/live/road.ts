@@ -47,13 +47,22 @@ function gravel(ctx: BaseAudioContext): AudioBuffer {
 
 export const roll: LiveFactory = (ctx, output) => {
   const rig = new Rig(ctx, output), master = rig.gain(0);
+  // One noise feeds both filters. The other parts exist only where the ground asks for them: most cars drive on dry asphalt.
   const rumble = rig.gain(0, rig.filter('lowpass', 190, 0.7, master)), hum = rig.gain(0, master), humBand = rig.filter('bandpass', 850, 0.75, hum);
-  rig.noise('pink', rumble);
-  rig.noise('pink', humBand, 0.3);
-  const bump = rig.gain(0, master), bumpDepth = rig.gain(0, bump.gain), grit = rig.gain(0, rig.filter('bandpass', 2600, 0.5, master)), wet = rig.gain(0, rig.filter('highpass', 2400, 0.5, master));
-  rig.noise('pink', rig.filter('bandpass', 260, 0.8, bump), 0.6);
-  const stone = rig.loop(stones(ctx), 1, bumpDepth), pebbles = rig.loop(gravel(ctx), 1, grit);
-  rig.noise('white', wet, 0.8);
+  rig.noise('pink', rumble).node.connect(humBand);
+  let bumps: { depth: GainNode; stone: Source } | null = null, loose: { grit: GainNode; pebbles: Source } | null = null, wet: GainNode | null = null;
+  const pave = (s: Rolling): void => {
+    if (s.bumps && !bumps) {
+      const bump = rig.gain(0, master), depth = rig.gain(0, bump.gain);
+      rig.noise('pink', rig.filter('bandpass', 260, 0.8, bump), 0.6);
+      bumps = { depth, stone: rig.loop(stones(ctx), 1, depth) };
+    }
+    if (s.grit && !loose) {
+      const grit = rig.gain(0, rig.filter('bandpass', 2600, 0.5, master));
+      loose = { grit, pebbles: rig.loop(gravel(ctx), 1, grit) };
+    }
+    if (soaked > 0 && !wet) rig.noise('white', (wet = rig.gain(0, rig.filter('highpass', 2400, 0.5, master))), 0.8);
+  };
   let speed = 0, surface: SurfaceType = 'asphalt', soaked = 0;
   const update = (): void => {
     const s = ROLLING[surface], v = Math.abs(speed), x = clamp(v / 30, 0, 2);
@@ -62,11 +71,16 @@ export const roll: LiveFactory = (ctx, output) => {
     rig.glide(rumble.gain, 1.3 * s.rumble, 0.1);
     rig.glide(hum.gain, 1.9 * s.hum, 0.1);
     rig.glide(humBand.frequency, s.humHz * (0.75 + 0.35 * Math.min(x, 1.5)), 0.1);
-    rig.glide(bumpDepth.gain, 7 * s.bumps, 0.1);
-    rig.tune(stone, clamp((v / s.stone) * STONE, 0.001, 6), 0.08);
-    rig.glide(grit.gain, 4 * s.grit, 0.1);
-    rig.tune(pebbles, 0.55 + 0.6 * Math.min(x, 1.5), 0.1);
-    rig.glide(wet.gain, LOOSE.has(surface) ? 0 : 0.5 * soaked, 0.2);
+    pave(s);
+    if (bumps) {
+      rig.glide(bumps.depth.gain, 7 * s.bumps, 0.1);
+      rig.tune(bumps.stone, clamp((v / s.stone) * STONE, 0.001, 6), 0.08);
+    }
+    if (loose) {
+      rig.glide(loose.grit.gain, 4 * s.grit, 0.1);
+      rig.tune(loose.pebbles, 0.55 + 0.6 * Math.min(x, 1.5), 0.1);
+    }
+    if (wet) rig.glide(wet.gain, LOOSE.has(surface) ? 0 : 0.5 * soaked, 0.2);
   };
   update();
   return rig.voice((name, value) => {

@@ -1,43 +1,55 @@
 import type { AudioService, JobService, SynthFactory } from '@contracts';
 import '@contracts/ext/ambience.ts';
-import type { Wave } from './dsp.ts';
-import { RECIPES, type Recipe } from './recipes.ts';
+import { PACK } from './pack.ts';
+import { RECIPES, VARIANTS } from './recipes.ts';
 
-/** Calls that must not sound the same twice in a row. */
-const VARIANTS: Readonly<Record<string, number>> = { 'ambience.market-cry': 5, 'ambience.children': 3 };
+/** A piece of a buffer, in seconds. */
+interface Cut { buffer: AudioBuffer; at: number; length: number }
 
-function factory(recipe: Recipe, waves: readonly Wave[]): SynthFactory {
-  const buffers = new WeakMap<Wave, AudioBuffer>();
+function factory(loop: boolean, cuts: readonly Cut[]): SynthFactory {
   let next = 0;
   return (ac, out, opts) => {
-    const wave = waves[next++ % waves.length]!;
-    let buffer = buffers.get(wave);
-    if (!buffer) {
-      buffer = ac.createBuffer(1, wave.samples.length, wave.rate);
-      buffer.copyToChannel(wave.samples, 0);
-      buffers.set(wave, buffer);
-    }
-    const source = ac.createBufferSource(), gain = ac.createGain();
+    const { buffer, at, length } = cuts[next++ % cuts.length]!, source = ac.createBufferSource(), gain = ac.createGain(), rate = opts.rate ?? 1;
     source.buffer = buffer;
-    source.loop = recipe.loop && opts.loop !== false;
-    source.playbackRate.value = opts.rate ?? 1;
+    source.loop = loop && opts.loop !== false;
+    source.playbackRate.value = rate;
     source.connect(gain).connect(out);
-    source.start(0, source.loop ? Math.random() * buffer.duration : 0);
+    if (source.loop) {
+      source.loopStart = at;
+      source.loopEnd = at + length;
+      source.start(0, at + Math.random() * length);
+    } else source.start(0, at, length);
     return {
-      duration: source.loop ? undefined : buffer.duration,
+      duration: source.loop ? undefined : length / rate,
       setParam: (name, value) => { if (name === 'intensity') gain.gain.setTargetAtTime(value, ac.currentTime, 0.2); },
-      setRate: (rate) => source.playbackRate.setTargetAtTime(rate, ac.currentTime, 0.1),
+      setRate: (r) => source.playbackRate.setTargetAtTime(rate * r, ac.currentTime, 0.1),
       stop: (when) => source.stop(when),
     };
   };
 }
 
-/** Bakes every recipe in a worker, one after the other, and hands it to `audio` when it is ready. */
+/** The file made by `tools/sounds/pack.mjs`: all sounds of the module at once. */
+async function fetchPack(): Promise<Map<string, Cut[]>> {
+  const { file, rate } = Object.values(PACK)[0]!, answer = await fetch(new URL(`${import.meta.env.BASE_URL}sounds/${file}.mp3`, document.baseURI));
+  if (!answer.ok) throw new Error(`sounds/${file}.mp3: ${answer.status}`);
+  const buffer = await new OfflineAudioContext(1, 1, rate).decodeAudioData(await answer.arrayBuffer());
+  return new Map(Object.entries(PACK).map(([id, p]) => [id, p.takes.map(([at, length]) => ({ buffer, at, length }))]));
+}
+
+/** Hands every sound to `audio`. Only without the file a worker draws them, one after the other. */
 export async function registerSounds(audio: AudioService, jobs: JobService, alive: () => boolean): Promise<void> {
+  const pack = await fetchPack().catch(() => null);
   for (const [name, recipe] of Object.entries(RECIPES)) {
-    const waves: Wave[] = [];
-    for (let variant = 0; variant < (VARIANTS[name] ?? 1) && alive(); variant++) waves.push(await jobs.run('ambience/bake', { name, variant }, { priority: -1 }));
+    let cuts = pack?.get(name);
+    if (!cuts) {
+      cuts = [];
+      for (let variant = 0; variant < (VARIANTS[name] ?? 1) && alive(); variant++) {
+        const { samples, rate } = await jobs.run('ambience/bake', { name, variant }, { priority: -1 }), buffer = new AudioBuffer({ length: samples.length, sampleRate: rate });
+        buffer.copyToChannel(samples, 0);
+        cuts.push({ buffer, at: 0, length: buffer.duration });
+      }
+    }
     if (!alive()) return;
-    audio.register(name, factory(recipe, waves));
+    audio.register(name, factory(recipe.loop, cuts));
   }
 }

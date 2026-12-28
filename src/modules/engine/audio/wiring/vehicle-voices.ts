@@ -168,6 +168,8 @@ class VehicleVoice {
 const DETAIL = 45;
 /** So many vehicles sound next to the own one, the nearest; sirens, ships and aircraft count as nearer than they are. */
 const MOST = 11, CHOOSE_EVERY = 0.3;
+/** Metres to a vehicle, also a parked one, from which the player may get in soon. */
+const STEP_IN = 15;
 /** Neighbours honk one at a time, and only this near. The horns of ships and trains reach further. */
 const HONK_RANGE = 25;
 
@@ -177,6 +179,8 @@ const reach = (v: Vehicle): number => (FAR.has(v.def.kind) ? FAR_RANGE : v.siren
 /** Gives every vehicle near the listener its voices and takes them away when it leaves. */
 export class VehicleVoices {
   readonly #audio: AudioService;
+  readonly #fetch: (id: string) => void;
+  readonly #fetched = new Set<string>();
   readonly #voices = new Map<Vehicle, VehicleVoice>();
   /** Squared distances of the nearest vehicles, sorted. */
   readonly #near = new Float64Array(MOST);
@@ -185,8 +189,10 @@ export class VehicleVoices {
   #honking: Vehicle | null = null;
   #frame = 0;
 
-  constructor(audio: AudioService) {
+  /** `fetch` gets the recordings of an engine ready before it runs. */
+  constructor(audio: AudioService, fetch: (id: string) => void = () => {}) {
     this.#audio = audio;
+    this.#fetch = fetch;
   }
 
   get count(): number {
@@ -220,8 +226,13 @@ export class VehicleVoices {
     const near = this.#near;
     near.fill(Infinity);
     for (const v of all) {
+      const metres = (v.position.x - ear.x) ** 2 + (v.position.z - ear.z) ** 2, { engine } = v.def.sound;
+      if (metres < STEP_IN * STEP_IN && engine !== 'none' && !this.#fetched.has(engine)) {
+        this.#fetched.add(engine);
+        this.#fetch(`engine.${engine}`);
+      }
       if (v === w.own || !audible(v)) continue;
-      const far = ((v.position.x - ear.x) ** 2 + (v.position.z - ear.z) ** 2) / reach(v) ** 2;
+      const far = metres / reach(v) ** 2;
       if (far > 1 || far >= near[MOST - 1]!) continue;
       let i = MOST - 1;
       for (; i > 0 && near[i - 1]! > far; i--) near[i]! = near[i - 1]!;

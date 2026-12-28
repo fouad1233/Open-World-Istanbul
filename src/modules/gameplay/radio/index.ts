@@ -31,7 +31,7 @@ export default {
     const speakers = new Speakers(audio, broadcast);
     tuner = new Tuner(ctx, stations.values(), receiver, speakers);
     street = new Street(speakers);
-    presenter = new Presenter(ctx, (on) => receiver.speechDuck(on));
+    presenter = new Presenter(ctx, (on) => audio.speaking?.(on));
     ctx.services.provide('radio', tuner);
 
     const isPlayer = (who: { kind: string }): boolean => who.kind === 'player';

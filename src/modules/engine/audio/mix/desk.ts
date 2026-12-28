@@ -7,12 +7,12 @@ export const BUSES: readonly AudioBus[] = ['sfx', 'engine', 'ambience', 'music',
 const WORLD = new Set<AudioBus>(['sfx', 'engine', 'ambience', 'voice']);
 const LIMIT_DB = -7, RATIO = 20;
 /** Engines, exhausts, tyres and the wind around the car run for hours: they stay in the background, whatever else plays.
- * So does the murmur of the city. */
-const QUIET: Partial<Record<AudioBus, number>> = { engine: 0.5, ambience: 0.55 };
+ * So does the murmur of the city. Music is mastered far louder than anything of the world: untamed, a radio is 17 dB above the street. */
+const QUIET: Partial<Record<AudioBus, number>> = { engine: 0.5, ambience: 0.72, music: 0.62 };
 /** The compressor of Web Audio adds this much by itself (specification: `(1 / full range gain) ^ 0.6`). */
 const MAKEUP = 10 ** ((-LIMIT_DB * (1 - 1 / RATIO) * 0.6) / 20);
 
-interface Strip { input: GainNode; duck: GainNode; volume: GainNode; user: number }
+interface Strip { input: GainNode; duck: GainNode; focus: GainNode; volume: GainNode; user: number; /** Target of `focus`. */ now: number }
 
 /**
  * The mixing desk: `voice -> bus -> (world filter) -> master -> limiter -> loudspeaker`, with a reverb next to the world buses.
@@ -26,9 +26,10 @@ export class Desk {
   readonly #music: GainNode;
   readonly #master: GainNode;
   readonly #end: AudioNode;
+  readonly #sleep: GainNode;
   readonly #settings = { master: 0.8, music: 0.7, sfx: 0.9 };
 
-  constructor(ctx: BaseAudioContext, echo: DrawEcho) {
+  constructor(ctx: BaseAudioContext, echo: DrawEcho | null) {
     this.#ctx = ctx;
     const clip = ctx.createWaveShaper(), curve = new Float32Array(2049);
     // Straight up to 0.8, then a soft shoulder: what the limiter is too slow for never leaves the range.
@@ -46,7 +47,8 @@ export class Desk {
     limiter.attack.value = 0.002;
     limiter.release.value = 0.18;
     limiter.connect(trim);
-    this.#master = this.#gain(this.#settings.master, limiter);
+    this.#sleep = this.#gain(1, limiter);
+    this.#master = this.#gain(this.#settings.master, this.#sleep);
     this.#water = ctx.createBiquadFilter();
     this.#water.frequency.value = 20000;
     this.#water.connect(this.#master);
@@ -54,8 +56,8 @@ export class Desk {
     this.#music = this.#gain(1, this.#master);
     this.reverb = new Reverb(ctx, this.#world, echo);
     for (const bus of BUSES) {
-      const volume = this.#gain(1, WORLD.has(bus) ? this.#world : bus === 'music' ? this.#music : this.#master), duck = this.#gain(1, volume);
-      this.#strips.set(bus, { input: this.#gain(1, duck), duck, volume, user: 1 });
+      const volume = this.#gain(1, WORLD.has(bus) ? this.#world : bus === 'music' ? this.#music : this.#master), focus = this.#gain(1, volume), duck = this.#gain(1, focus);
+      this.#strips.set(bus, { input: this.#gain(1, duck), duck, focus, volume, user: 1, now: 1 });
     }
     this.#apply();
   }
@@ -88,6 +90,21 @@ export class Desk {
     g.cancelScheduledValues(t);
     g.setTargetAtTime(1 - clamp(amount, 0, 1), t, 0.03);
     g.setTargetAtTime(1, t + seconds, 0.35);
+  }
+
+  /** Who may speak now, see `manners.ts`: steps back fast, comes back slowly. */
+  focus(gains: Readonly<Record<AudioBus, number>>): void {
+    for (const [bus, s] of this.#strips) {
+      const to = gains[bus];
+      if (to === s.now) continue;
+      s.focus.gain.setTargetAtTime(to, this.#ctx.currentTime, to < s.now ? 0.07 : 0.45);
+      s.now = to;
+    }
+  }
+
+  /** Down before the browser stops the clock, up again after it: cut in the middle of a wave the loudspeaker cracks. */
+  asleep(asleep: boolean): void {
+    this.#sleep.gain.setTargetAtTime(asleep ? 0 : 1, this.#ctx.currentTime, asleep ? 0.012 : 0.05);
   }
 
   underWater(inside: boolean): void {

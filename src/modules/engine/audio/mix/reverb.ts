@@ -8,18 +8,18 @@ const CROSSFADE = 0.5;
 
 interface Hall { space: Space; convolver: ConvolverNode; level: GainNode; until: number }
 
-/** One convolver per audible space, at most two while they cross over. Outdoors in the open there is none at all. */
+/** Without `draw` (phones) there is no echo and no convolver at all. One convolver per audible space, at most two while they cross over. Outdoors in the open there is none at all. */
 export class Reverb {
   readonly input: GainNode;
   readonly #ctx: BaseAudioContext;
   readonly #out: AudioNode;
-  readonly #draw: DrawEcho;
+  readonly #draw: DrawEcho | null;
   readonly #responses = new Map<Space, AudioBuffer>();
   readonly #coming = new Set<Space>();
   #halls: Hall[] = [];
   #space: Space = 'open';
 
-  constructor(ctx: BaseAudioContext, output: AudioNode, draw: DrawEcho) {
+  constructor(ctx: BaseAudioContext, output: AudioNode, draw: DrawEcho | null) {
     this.#draw = draw;
     this.#ctx = ctx;
     this.#out = output;
@@ -31,7 +31,7 @@ export class Reverb {
   }
 
   set(space: Space): void {
-    if (space === this.#space) return;
+    if (space === this.#space || !this.#draw) return;
     this.#space = space;
     const now = this.#ctx.currentTime;
     for (const h of this.#halls) {
@@ -53,7 +53,7 @@ export class Reverb {
 
   /** Draws the echo of a space ahead of time. */
   async prepare(space: Exclude<Space, 'open'>): Promise<void> {
-    if (this.#responses.has(space) || this.#coming.has(space)) return;
+    if (!this.#draw || this.#responses.has(space) || this.#coming.has(space)) return;
     this.#coming.add(space);
     try {
       const [l, r] = await this.#draw(space, this.#ctx.sampleRate), b = this.#ctx.createBuffer(2, l.length, this.#ctx.sampleRate);

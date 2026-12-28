@@ -82,9 +82,14 @@ declare module '../jobs.ts' {
   interface JobMap {
     /** Renders one variant of a sound recipe. */
     'audio/bake': { in: { id: string; variant: number }; out: { channels: Float32Array[]; sampleRate: number } };
-    /** Brings a piece of a recording to the loudness of its recipe. */
-    'audio/level': { in: { channels: Float32Array[]; sampleRate: number; level: number }; out: Float32Array[] };
     /** The echo of a kind of space, left and right. */
     'audio/echo': { in: { space: 'water' | 'street' | 'tunnel' | 'room' | 'hall'; rate: number }; out: [Float32Array, Float32Array] };
+  }
+}
+
+declare module '../audio.ts' {
+  interface AudioService {
+    /** Somebody speaks outside of Web Audio (the voice of the browser): everything else steps back until `false`. */
+    speaking?(on: boolean): void;
   }
 }

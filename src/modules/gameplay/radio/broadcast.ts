@@ -7,7 +7,7 @@ const LINGER = 25;
 /** ... but only so many wait like that while somebody turns the dial through all of them. */
 const MOST_IDLE = 2;
 /** Each one costs a worker about 2 to 4 % of a core. */
-export const MOST_STATIONS = 3;
+export const MOST_STATIONS = 2;
 
 interface Live {
   voice: StationVoice;
@@ -57,6 +57,11 @@ export class Broadcast {
     if (!voice) return null;
     if (voice.onAir) return voice.onAir();
     return { kind: 'song', ...voice.nowPlaying(), seconds: 0, elapsed: 0, lines: [] };
+  }
+
+  /** False while a station is on the air but its recording still loads. */
+  ready(id: string): boolean {
+    return this.live.get(id)?.voice.ready?.() ?? true;
   }
 
   update(now: number): void {

@@ -61,6 +61,13 @@ export class StaticNoise {
     this.band.frequency.linearRampToValueAtTime(1900, t + 0.4);
   }
 
+  /** Nothing comes from the station, but it will. */
+  wait(): void {
+    const t = this.ctx.currentTime;
+    this.output.gain.cancelScheduledValues(t);
+    this.output.gain.setTargetAtTime(0.1, t, 0.15);
+  }
+
   /** The station has been found; the hiss sinks under it. */
   settle(seconds: number): void {
     const t = this.ctx.currentTime;
