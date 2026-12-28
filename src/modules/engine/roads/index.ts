@@ -1,5 +1,6 @@
 import type { GameModule, RoadGraphService, RouteOptions, Vec2 } from '@contracts';
 import type { RoadArrays } from '@contracts/ext/roads.ts';
+import pack from '../../../../worlds/istanbul/world.json' with { type: 'json' };
 import { buildGraph } from './graph/build.ts';
 import { RoadGraph } from './graph/road-graph.ts';
 import { Router } from './routing/router.ts';
@@ -38,10 +39,12 @@ export class Roads extends RoadGraph implements RoadGraphService {
 let roads: Roads;
 
 export default {
-  async init({ services, time, debug, log }) {
-    const jobs = services.get('jobs'), { pack } = services.get('world'), print = log('roads');
+  async init({ services, time, debug, log, params }) {
+    const jobs = services.get('jobs'), print = log('roads');
     let data: RoadArrays;
     try {
+      // Nothing here waits for the `world` module: the two largest files of the map arrive and are opened side by side.
+      if (params.has('synthetic')) throw new Error('asked for the invented city');
       const answer = await fetch(new URL(`worlds/${pack.id}/roads.owc`, document.baseURI).href);
       if (!answer.ok) throw new Error(`HTTP ${answer.status}`);
       const bytes = await answer.arrayBuffer();

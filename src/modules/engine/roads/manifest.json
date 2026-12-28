@@ -4,6 +4,6 @@
   "title": { "tr": "Yol ağı", "en": "Road network" },
   "summary": "The road graph of the city: lanes, nearest road, routes, traffic lights.",
   "provides": ["roads", "signals"],
-  "requires": ["jobs", "world"],
+  "requires": ["jobs"],
   "order": 11
 }
