@@ -78,8 +78,15 @@ jobs:
       - name: Play
         timeout-minutes: 30
         run: |
-          mkdir try
+          mkdir try smoke
           if [ "$RUNNER_OS" = macOS ]; then ditto -x -k dist/*.zip try; else 7z x -bso0 -bsp0 -otry dist/*.zip; fi
+          # For the first runs only: the screen and the icon as somebody in front of the machine sees them.
+          if [ "$RUNNER_OS" = macOS ]; then
+            osascript -l JavaScript -e 'ObjC.import("AppKit"); const i = $.NSWorkspace.sharedWorkspace.iconForFile($(ObjC.unwrap($.NSFileManager.defaultManager.currentDirectoryPath) + "/try/Open World Istanbul 0.8/Open World Istanbul.app")); i.setSize({ width: 256, height: 256 }); $.NSBitmapImageRep.imageRepWithData(i.TIFFRepresentation).representationUsingTypeProperties($.NSBitmapImageFileTypePNG, $()).writeToFileAtomically($("smoke/icon.png"), true)' || true
+            (for i in 1 2 3 4 5 6; do sleep 20; screencapture -x "smoke/screen-$i.png"; done) &
+          else
+            (for i in 1 2 3 4 5 6; do sleep 45; powershell -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; [Drawing.Icon]::ExtractAssociatedIcon((Resolve-Path 'try/Open World Istanbul 0.8/Open World Istanbul.exe').Path).ToBitmap().Save('smoke/icon.png'); \$b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; \$i=New-Object Drawing.Bitmap \$b.Width,\$b.Height; [Drawing.Graphics]::FromImage(\$i).CopyFromScreen(0,0,0,0,\$i.Size); \$i.Save('smoke/screen-$i.png')"; done) &
+          fi
           try/*/"${{ matrix.program }}" --smoke=smoke ${{ matrix.flags }}
       - name: What it saw
         if: always()

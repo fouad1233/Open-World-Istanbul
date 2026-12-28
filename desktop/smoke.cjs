@@ -13,7 +13,10 @@ const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 async function smoke(win, target, load) {
   const page = win.webContents, folder = resolve(target), born = process.getCreationTime() ?? Date.now(), errors = new Map();
-  const log = { version: app.getVersion(), system: `${process.platform} ${process.getSystemVersion()} ${process.arch}`, electron: process.versions.electron, chromium: process.versions.chrome };
+  const log = {
+    version: app.getVersion(), system: `${process.platform} ${process.getSystemVersion()} ${process.arch}`,
+    electron: process.versions.electron, chromium: process.versions.chrome,
+  };
   const seconds = () => Number(((Date.now() - born) / 1000).toFixed(1));
   const note = (text) => errors.set(text, (errors.get(text) ?? 0) + 1);
   /** Runs a function in the page. */
@@ -45,6 +48,8 @@ async function smoke(win, target, load) {
     page.debugger.attach();
     await page.debugger.sendCommand('Emulation.setFocusEmulationEnabled', { enabled: true });
     log.card = await askCard(page);
+    const { webgpu, webgl2, gpu_compositing: windows } = app.getGPUFeatureStatus();
+    log.chromiumSays = { webgpu, webgl2, windows };
     if (log.card?.software) win.setContentSize(854, 480);
 
     await until(() => window.owi?.services.tryGet('menus')?.current === 'start');
@@ -65,6 +70,14 @@ async function smoke(win, target, load) {
     Object.assign(log, await ask(count, COUNT));
     if (isSheet(await picture('3-later'))) throw new Error('the picture is empty');
     if (log.notRunning.length) throw new Error('modules do not run');
+    win.setFullScreen(true);
+    // A Mac takes its time to slide the window over.
+    await sleep(4000);
+    log.fullScreen = win.isFullScreen() && (await ask(() => document.fullscreenElement !== null));
+    await picture('4-full-screen');
+    page.debugger.detach();
+    page.setBackgroundThrottling(true);
+    await ask(() => document.addEventListener('visibilitychange', () => console.log('smoke: out of sight')));
   };
 
   try {
@@ -73,10 +86,20 @@ async function smoke(win, target, load) {
     log.trouble = error.message;
     await Promise.race([picture('end').catch(() => {}), sleep(30000)]);
   }
-  log.errors = Object.fromEntries(errors);
-  writeFileSync(join(folder, 'log.json'), JSON.stringify(log, null, 2));
-  console.log(JSON.stringify(log, null, 2));
-  app.exit(log.trouble ? 1 : 0);
+  // Leaves as a player does, by closing the window. The game must hear of it while it can still save.
+  log.toldBeforeClosing = false;
+  page.on('console-message', ({ message }) => (log.toldBeforeClosing ||= message === 'smoke: out of sight'));
+  const end = () => {
+    log.errors = Object.fromEntries(errors);
+    writeFileSync(join(folder, 'log.json'), JSON.stringify(log, null, 2));
+    app.exit(log.trouble ? 1 : 0);
+  };
+  app.on('will-quit', end);
+  setTimeout(() => {
+    log.trouble ??= 'the window does not close';
+    end();
+  }, 20000);
+  win.close();
 }
 
 /** Runs in the page: pictures the game draws in so many seconds, and what it draws them with. */
