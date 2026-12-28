@@ -25,8 +25,8 @@ flowchart LR
 ```
 
 A coast is a quay unless the map shows sand, rock or water behind it, or green land with hardly anything built within 50 m. `heights.npy` stays
-as `terrain.py` wrote it. In inner corners of a harbour one end of every ground edge that would cross the water moves into the corner; about 190
-such edges in the whole city find no place and stay as small wedges (the log of `pack.py` counts them). Test: `python -m owi_geo.shore_test`.
+as `terrain.py` wrote it. In inner corners of a harbour one end of every ground edge that would cross the water moves into the corner; or onto
+the other end; the log of `pack.py` counts the few that find no place and stay as small wedges. Test: `python -m owi_geo.shore_test`.
 
 ## Terrain step (`terrain.py`)
 

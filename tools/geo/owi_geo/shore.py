@@ -175,14 +175,16 @@ def shape(h: np.ndarray, classes: list[str], ground_table: list[dict], say=lambd
     j, i, dist, k, of = j[keep], i[keep], dist[keep], k[keep], of[keep]
     under, now = wet[j, i], out[j, i]
     raster = _Raster()
-    here = raster.at(np.column_stack([grid.x0 + i * STEP, grid.z0 + j * STEP]).astype(float), classes.index("sea"))
-    firm = np.isin(here, [classes.index(n) for n in ("building", "road", "road-cobble", "sidewalk", "plaza", "parking", "rail", "tram", "steps", "yard")])
+    # Roads and houses keep their ground, and so do the nodes around them.
+    p = np.column_stack([grid.x0 + i * STEP, grid.z0 + j * STEP]).astype(float)
+    solid = [classes.index(n) for n in ("building", "road", "road-cobble", "sidewalk", "plaza", "parking", "rail", "tram", "steps", "yard", "path", "track")]
+    firm = np.any([np.isin(raster.at(p + (dx, dz), classes.index("sea")), solid) for dx in (-3.5, 0, 3.5) for dz in (-3.5, 0, 3.5)], axis=0)
     wild = 1 + (of >= 2) * 0.5 * np.sin(j * 1.9 + i * 0.7) * np.sin(i * 2.3 - j * 1.1)
     rise = _SLOPE[of, 0] * np.where((of > 1) & (now > 0.8 * dist + 3), 2.2, 1.0) * wild
     land = np.minimum(now, 0.08 + rise * dist)
     t = np.clip((dist - 12) / (SOFT_REACH - 12), 0, 1)
     fall = np.maximum(-(0.08 + _SLOPE[of, 1] * wild * dist), now)
-    out[j, i] = np.where(under, fall * (1 - t) + now * t, np.where(firm & (dist > 3), now, land))
+    out[j, i] = np.where(under, fall * (1 - t) + now * t, np.where(firm, now, land))
 
     # Quays: hold the level of the land under every cell that the land touches.
     j, i = np.nonzero(edge | binary_dilation(edge, ring3))
@@ -267,9 +269,11 @@ def _into_corners(j: np.ndarray, i: np.ndarray, c: np.ndarray, p: np.ndarray, to
     pairs = pairs[top[pairs].any(1)]
     corners, bends = shapely.STRtree(shapely.points(corner)), shapely.STRtree(shapely.points(vertex))
     start = None
-    for turn in range(14):
+    for turn in range(10):
         off = np.flatnonzero(over_water(c[pairs].mean(1)))
         start = len(off) if start is None else start
+        if not len(off):
+            break
         ends = pairs[off]
         node = ends.ravel()
         # First the corner next to an end, then whatever bend of the wall is nearest to the middle of the edge.
@@ -284,7 +288,20 @@ def _into_corners(j: np.ndarray, i: np.ndarray, c: np.ndarray, p: np.ndarray, to
         pick = np.arange(len(ends)) * 2 + far.reshape(-1, 2).argmin(1)
         pick = pick[np.isfinite(far[pick])]
         c[node[pick]] = goal[aim[pick]]
-    say(f"inner corners: {start} edges over the water, {len(off)} left")
+    # What is left are triangles with a corner on each wall: two of their nodes go to one place, one above the other.
+    tris = np.array([(at[q], at[r], at[o]) for (a, b) in at for q, r, o in (((a, b), (a + 1, b), (a, b + 1)), ((a, b + 1), (a + 1, b), (a + 1, b + 1))) if q in at and r in at and o in at])
+    tris = tris[top[tris].any(1)]
+    span = lambda t: np.hypot(*(c[t] - c[np.roll(t, 1, 1)]).transpose(2, 0, 1)).min(1) > 0.05
+    for turn in range(12):
+        bad = tris[over_water(c[tris].mean(1)) & span(tris)]
+        if not len(bad):
+            break
+        for t in bad:
+            options = [(np.hypot(*(c[x] - c[y])), x, y) for x in t for y in t if x != y and top[y] and np.abs(c[y] - p[x]).max() < FAR_MOVE]
+            options.sort(key=lambda q: q[0] + 2 * bool(top[q[1]]) + (turn > 5) * ((q[1] * 7 + turn) % 5))
+            if options:
+                c[options[0][1]] = c[options[0][2]]
+    say(f"inner corners: {start} edges over the water, {len(bad)} triangles left")
 
 
 def _runs(piece: np.ndarray, kind: np.ndarray, line: np.ndarray) -> list[np.ndarray]:
