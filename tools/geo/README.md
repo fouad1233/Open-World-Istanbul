@@ -38,7 +38,7 @@ $PY pack.py --lines                                              # only roads, r
 $PY validate.py --picture 41.0068,28.9775,420 /tmp/view.png      # top view: does everything line up?
 ```
 
-A new city: add `worlds/<id>/world.json` and change `WORLD_ID` in `owi_geo/config.py`.
+A new city, or a small test world inside the same frame: add `worlds/<id>/world.json` and set the environment variable `OWI_WORLD=<id>` for every step (default `istanbul`).
 
 ## Files between the steps (`.cache/istanbul/`)
 

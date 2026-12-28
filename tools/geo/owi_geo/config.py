@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 import json
+import os
 import pickle
 from pathlib import Path
 
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[3]
-WORLD_ID = "istanbul"
+WORLD_ID = os.environ.get("OWI_WORLD", "istanbul")
 PACK = json.loads((REPO / "worlds" / WORLD_ID / "world.json").read_text("utf-8"))
 CACHE = REPO / "tools" / "geo" / ".cache" / WORLD_ID
 OUT = REPO / "public" / "worlds" / WORLD_ID
