@@ -12,7 +12,7 @@ const now: Blend = { index: 0, mix: 0 };
 
 /**
  * A recorded engine: loops taken at different speeds, one or two of them at a time, pitched to the crank speed, behind one low-pass
- * that opens with the throttle. Parameters: `rpm`, `load`, `loud` (dB more at full load), `cabin` (1 = heard from inside).
+ * that opens with the throttle. Parameters: `rpm`, `load`, `loud` (dB more at full load).
  */
 export const engine = (spec: EngineSpec): LiveFactory => (ctx, output) => {
   const takes = ENGINE_TAKES[spec.takes]!, speeds = takes.map((t) => t.rpm!);
@@ -23,7 +23,7 @@ export const engine = (spec: EngineSpec): LiveFactory => (ctx, output) => {
   tone.connect(master).connect(output);
   /** Neighbouring loops lie in different slots, so a loop keeps playing when the pair moves on. */
   const slots: [Slot | null, Slot | null] = [null, null];
-  let buffer: AudioBuffer | null = null, over = false, rpm = spec.idle, load = 0, loud = 0, cabin = 0, doppler = 1;
+  let buffer: AudioBuffer | null = null, over = false, rpm = spec.idle, load = 0, loud = 0, doppler = 1;
 
   const glide = (p: AudioParam, value: number, tau = pace.tau): void => {
     if (ctx.currentTime <= born) p.value = value;
@@ -68,9 +68,9 @@ export const engine = (spec: EngineSpec): LiveFactory => (ctx, output) => {
     if (speeds.length > 1) feed(index + 1, Math.sin((mix * Math.PI) / 2));
     // The throttle opens the sound, the revs hardly do: a car that rolls along at a constant speed stays dull.
     const open = spec.open[0] * (spec.open[1] / spec.open[0]) ** clamp(0.7 * load + 0.3 * x, 0, 1);
-    glide(tone.frequency, open * (1 - 0.35 * cabin));
+    glide(tone.frequency, open);
     const running = clamp((rpm / spec.idle - 0.25) / 0.4, 0, 1);
-    glide(master.gain, running * fromDb(spec.level + spec.revs * Math.sqrt(x) + (spec.load + loud) * load - 2 * cabin));
+    glide(master.gain, running * fromDb(spec.level + spec.revs * Math.sqrt(x) + (spec.load + loud) * load));
   };
   withRecording(ctx, spec.takes, (b) => {
     buffer = b;
@@ -81,7 +81,6 @@ export const engine = (spec: EngineSpec): LiveFactory => (ctx, output) => {
       if (name === 'rpm') rpm = Math.max(0, value);
       else if (name === 'load') load = clamp(value, 0, 1);
       else if (name === 'loud') loud = value;
-      else if (name === 'cabin') cabin = value;
       else return;
       update();
     },

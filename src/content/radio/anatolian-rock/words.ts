@@ -1,29 +1,18 @@
-import type { Lexicon } from '@kit/music/index.ts';
+/** What the presenter says. The musicians are real: their names and titles are said, jokes are about others. */
 import type { LocalText } from '@contracts';
 
-export const lexicon: Lexicon = {
-  nouns: ['dağ', 'toprak', 'yol', 'turna', 'bozkır', 'kervan', 'taş', 'duman', 'ırmak', 'kartal', 'dervişler', 'gölge', 'yıldız', 'çoban', 'değirmen', 'kilim', 'at', 'gurbet', 'bulut', 'köprü'],
-  places: ['yayla', 'Toros', 'han', 'ova', 'harman', 'Kapadokya', 'çeşme', 'pınar', 'dağ', 'köy'],
-  adjectives: ['boz', 'mor', 'uzun', 'dumanlı', 'yanık', 'kayıp', 'dönen', 'suskun', 'paslı', 'eski', 'yaman'],
-  phrases: ['Kır Atın Rüyası', 'Bize de Uğra', 'Ha Gayret', 'Elektrikli Harman', 'Ay Buluta Girdi', 'Dünya Bir Han', 'Tozlu Yolun Sonu', 'Yel Beni Götür', 'Uçan Kilim', 'Dokuz Dağın Ardı', 'Söyle Turnam', 'Mor Koyunlar'],
-  artists: {
-    first: ['Cemşit', 'Hasret', 'Dursun', 'Aytekin', 'Zöhre', 'Kamber', 'Sultan', 'Yavuz', 'Ferhat'],
-    last: ['Toroslu', 'Bozkırlı', 'Taşdelen', 'Kervancı', 'Karaduman', 'Yelesen', 'Çağlayan', 'Kilimci', 'Obalı'],
-    groups: ['Dönen Dervişler', 'Uçan Kilimler', 'Mor Bozkır', 'Üç Turnalar', 'Elektro Kervan', 'Grup Toprakaltı', 'Kara Değirmen', 'Yedi Yel', 'Peribacaları'],
-  },
-};
-
 export const slogans: readonly LocalText[] = [
-  { tr: 'Radyo Bozkır, 102 nokta 7. Bağlamanın fişi takılı.', en: 'Radio Steppe, 102 point 7. The saz is plugged in.' },
-  { tr: 'Plak cızırdar, kalp cızlar. Radyo Bozkır.', en: 'The record crackles, the heart sizzles. Radio Steppe.' },
-  { tr: 'Paçalar bol, tellerde yankı. 102 nokta 7!', en: 'Wide trousers, echo on the strings. 102 point 7!' },
+  { tr: 'Radyo Bozkır, 102 nokta 7. Amfi ısındı, yol açıldı.', en: 'Radio Steppe, 102 point 7. The amp is warm, the road is open.' },
   { tr: 'Radyo Bozkır: şehrin ortasında bin dönüm boşluk.', en: 'Radio Steppe: a thousand acres of nothing, right in the city.' },
+  { tr: 'Toz bizden, gitar bizden, benzin sizden. 102 nokta 7.', en: 'We bring the dust and the guitars, you bring the petrol. 102 point 7.' },
+  { tr: 'Konya Ovası’ndan Arizona’ya hep aynı rüzgâr. Radyo Bozkır.', en: 'The same wind blows from the Konya plain to Arizona. Radio Steppe.' },
 ];
 
 export const links: readonly LocalText[] = [
-  { tr: 'Dinlediğiniz {artist} idi, “{title}”. Amfinin lambaları hâlâ sıcak. Sırada {nextArtist}.', en: 'That was {artist}, “{title}”. The valves are still warm. Next, {nextArtist}.' },
-  { tr: 'Ben Cemşit Abi. Bu plağı 74’te bir minibüsün arkasında buldum. “{nextTitle}”, buyurun.', en: 'Cemşit here. I found this record in the back of a minibus in ’74. “{nextTitle}”, enjoy.' },
-  { tr: 'Dokuz sekizlik sayamayan direksiyona vursun, o da olur. Geliyor: {nextArtist}.', en: 'If you cannot count nine-eight, just hit the steering wheel. Coming up: {nextArtist}.' },
-  { tr: 'Annem “kıs şunu” derdi, kısmadım, radyocu oldum. “{nextTitle}”.', en: 'My mother used to say “turn that down”. I did not, and became a radio man. “{nextTitle}”.' },
-  { tr: 'Köprüden geçerken camı aç, boğaz da duysun. {nextArtist} çalıyor.', en: 'Open the window on the bridge and let the strait hear it. Here is {nextArtist}.' },
+  { tr: '“{title}” dinlediniz, çalan {artist}. Amfinin lambaları hâlâ sıcak.', en: 'That was “{title}” by {artist}. The valves are still warm.' },
+  { tr: 'Ben Cemşit Abi. Bozkırın ortasında benzin bitti, müzik bitmedi. Sırada “{nextTitle}”.', en: 'Cemşit here. We ran out of petrol in the middle of the steppe, but not out of music. Next, “{nextTitle}”.' },
+  { tr: 'Kovboy filmi sandılar, hâlbuki Haymana Ovası. Şimdi {nextArtist} çalıyor.', en: 'They thought it was a cowboy film; it was the Haymana plain. Now playing: {nextArtist}.' },
+  { tr: 'Annem “kıs şunu” derdi, kısmadım, radyocu oldum. Geliyor: “{nextTitle}”.', en: 'My mother used to say “turn that down”. I did not, and became a radio man. Here comes “{nextTitle}”.' },
+  { tr: 'Köprüden geçerken camı aç, boğaz da duysun. Sırada {nextArtist}.', en: 'Open the window on the bridge and let the strait hear it. Next, {nextArtist}.' },
+  { tr: 'Gitarın bir teli koptu, kalanıyla idare ediyoruz; bozkırda herkes öyle yapar. “{nextTitle}”, buyurun.', en: 'A guitar string broke and we make do with the rest; on the steppe everybody does. “{nextTitle}”, enjoy.' },
 ];

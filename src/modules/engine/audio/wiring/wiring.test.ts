@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Vehicle } from '@contracts';
+import { recipes } from '../recipes/index.ts';
+import { PACK } from '../samples/pack.ts';
 import { drive, geared } from './drivetrain.ts';
+import { stepSound } from './game-events.ts';
 import { classify, Surroundings } from './surroundings.ts';
 
 const car = (o: { rpm?: number; speed?: number; throttle?: number; engine?: string; redline?: number }): Vehicle =>
@@ -57,5 +60,18 @@ describe('shore', () => {
     expect(Math.hypot(look(() => true)!.x, look(() => true)!.z)).toBeLessThan(0.1);
     expect(look(() => false)).toBeNull();
     expect(look((x) => x > 10, 60)).toBeNull();
+  });
+});
+
+describe('steps', () => {
+  const has = (id: string): boolean => id in recipes;
+  it('takes a run where one was recorded, else the walk, and asphalt where nobody knows', () => {
+    expect(stepSound('grass', false, has)).toBe('step.grass');
+    expect(stepSound('grass', true, has)).toBe('step.grass.run');
+    expect(stepSound('sand', true, has)).toBe('step.sand');
+    expect(stepSound('lava', true, has)).toBe('step.asphalt.run');
+  });
+  it('has at least five takes of every ground', () => {
+    for (const id of Object.keys(recipes).filter((x) => x.startsWith('step.'))) expect(PACK[id]?.takes.length, id).toBeGreaterThanOrEqual(5);
   });
 });

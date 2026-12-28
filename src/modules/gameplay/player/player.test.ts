@@ -192,6 +192,104 @@ describe('water', () => {
     expect(s.player.position.y).toBeCloseTo(0, 1);
   });
 
+  it('comes up by himself after a fall, with a key held and the camera looking down', async () => {
+    s = await Stage.create();
+    s.shore = -100;
+    s.bed = 20;
+    s.camera.pitch = -0.4;
+    await s.at(0, 7, 0);
+    s.press('move-y+');
+    let deep = 0;
+    s.run(6, () => void (deep = Math.min(deep, s.player.position.y)));
+    expect(deep).toBeLessThan(-2.2);
+    expect(s.player.position.y).toBeGreaterThan(-1.6);
+    // Who dives swims where he looks, and comes up when he looks ahead.
+    s.press('crouch');
+    s.run(1.5);
+    s.release('crouch');
+    const y = s.player.position.y;
+    s.run(1.5);
+    expect(s.player.position.y).toBeLessThan(y - 0.2);
+    s.camera.pitch = -0.12;
+    s.run(12);
+    expect(s.player.position.y).toBeGreaterThan(-1.6);
+  });
+
+  it('swims up to the wall where the map, in squares of a metre, already shows land', async () => {
+    s = await Stage.create();
+    s.shore = 5.6;
+    s.test.box([-45, -4, 0], [100, 10.6, 100]);
+    await s.at(7, -1.4, 0, Math.PI / 2);
+    s.camera.yaw = Math.PI / 2;
+    s.press('move-y+');
+    let lowest = 0;
+    s.run(4, () => {
+      lowest = Math.min(lowest, s.player.place.y);
+      return s.player.grounded && s.player.place.y > 1;
+    });
+    expect(lowest).toBeGreaterThan(-1.7);
+    expect(s.player.place.y).toBeCloseTo(1.3, 1);
+  });
+
+  it('climbs out with the button alone, and is told so beside a quay, not out at sea', async () => {
+    s = await Stage.create();
+    s.shore = 5;
+    s.test.box([-45, -4, 0], [100, 10.6, 100]);
+    await s.at(20, -1.4, 0);
+    s.run(4);
+    expect(s.heard).not.toContain('ui:help');
+    // The wall is on the left of somebody who looks along it.
+    await s.at(5.6, -1.4, 0);
+    s.run(3);
+    expect(s.heard.filter((n) => n === 'ui:help').length).toBe(1);
+    expect(s.player.mode).toBe('swim');
+    s.tap('jump');
+    s.run(1.5);
+    expect(s.player.mode).toBe('foot');
+    expect(s.player.position.y).toBeCloseTo(1.3, 1);
+  });
+
+  it('leaves a boat onto the quay it lies at, and into the water where there is none', async () => {
+    for (const [height, mode] of [[1.6, 'foot'], [-3, 'swim']] as const) {
+      s = await Stage.create();
+      s.shore = 0;
+      s.test.box([-50, height - 5, 0], [100, 10, 100]);
+      const boat = s.vehicle([1.4, -0.4, 0], { kind: 'boat' });
+      await s.at(mode === 'foot' ? -1.5 : 4, mode === 'foot' ? height : -1.4, 0);
+      expect(s.player.enterVehicle(boat, 'driver')).toBe(true);
+      s.run(3, () => s.player.vehicle === boat);
+      expect(s.player.vehicle).toBe(boat);
+      s.tap('enter-exit');
+      s.run(3);
+      expect(s.player.mode).toBe(mode);
+      if (mode === 'foot') expect(s.player.position.y).toBeCloseTo(height, 1);
+    }
+  });
+
+  it('jumps from the deck of a boat onto a high quay', async () => {
+    s = await Stage.create();
+    s.shore = 0;
+    s.test.box([-50, -2.7, 0], [100, 10, 100]);
+    s.test.platform([2.4, 0.4, 6], [1.8, 0.6, 0]);
+    await s.at(2, 0.65, 0, Math.PI / 2);
+    s.camera.yaw = Math.PI / 2;
+    s.press('move-y+', 'jump');
+    s.run(2.5, () => s.player.grounded && s.player.position.y > 2);
+    expect(s.player.position.y).toBeCloseTo(2.3, 1);
+  });
+
+  it('climbs no wall on land that is higher than before', async () => {
+    s.test.box([0, 1, -3], [20, 2, 2]);
+    await s.at(0, 0, 0);
+    for (let k = 0; k < 6; k++) {
+      s.press('move-y+', 'jump');
+      s.run(0.5);
+      s.release('jump');
+      s.run(0.5);
+    }
+    expect(s.player.position.y).toBeLessThan(1);
+  });
+
   it('drowns slowly under water', async () => {
     s = await Stage.create();
     s.shore = -100;

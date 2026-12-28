@@ -49,13 +49,13 @@ function cup(s: Sketch, at: number, gain: number, pan: number): void {
 }
 
 export const people: RecipeBook = {
-  'people.crowd': { seconds: 11, level: -30, loop: true, stereo: true, rate: 24000, draw(s) {
+  'people.crowd': { seconds: 11, level: -32, loop: true, stereo: true, rate: 24000, draw(s) {
     crowd(s, 15, 0.4);
     s.bed({ colour: 'pink', filters: [['band', 480, 0.7]], gain: 0.07 });
     s.scatter(3.2, (at) => s.noise({ at, len: 0.06, env: strike(0.002, 0.045), filters: [['band', s.rng.range(500, 1500), 1]], gain: s.rng.range(0.05, 0.2), pan: s.rng.range(-1, 1) }));
   } },
   // Calls of sellers over the murmur, boxes, coins.
-  'people.market': { seconds: 14, level: -28, loop: true, stereo: true, rate: 24000, draw(s) {
+  'people.market': { seconds: 14, level: -31, loop: true, stereo: true, rate: 24000, draw(s) {
     crowd(s, 11, 0.32);
     for (const [at, pitch, pan] of [[0.6, 205, -0.6], [4.3, 172, 0.7], [7.4, 215, -0.5], [10.6, 180, 0.6]] as const) {
       const cry = (t: number, len: number, up: number, vowel: number): void => {
@@ -75,7 +75,7 @@ export const people: RecipeBook = {
     });
     s.scatter(0.5, (at) => s.modes({ at, hz: [4900, 6700, 9100], decay: 0.13, gain: 0.07, pan: s.rng.range(-1, 1) }));
   } },
-  'people.cafe': { seconds: 13, level: -31, loop: true, stereo: true, rate: 48000, draw(s) {
+  'people.cafe': { seconds: 13, level: -33, loop: true, stereo: true, rate: 48000, draw(s) {
     crowd(s, 7, 0.36);
     s.bed({ colour: 'pink', filters: [['band', 340, 0.6]], gain: 0.05 });
     for (let i = 0; i < 4; i++) teaSpoon(s, 0.8 + i * 3.2 + s.rng.range(-0.5, 0.5), s.rng.range(0.1, 0.22), s.rng.range(-0.8, 0.8));

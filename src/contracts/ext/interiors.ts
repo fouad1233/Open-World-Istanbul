@@ -57,6 +57,9 @@ export interface PlanWall {
   openings?: readonly PlanOpening[];
 }
 
+/** What one walks on in a room: the sound of the steps. */
+export type RoomGround = 'wood' | 'tile' | 'carpet' | 'concrete' | 'cobble';
+
 export interface PlanFloor {
   /** Corners x, z. */
   min: Vec2;
@@ -107,7 +110,13 @@ export interface InteriorPainting {
 }
 
 declare module '../life.ts' {
+  interface InteriorService {
+    /** What is underfoot at a point of the world while a room is open; null outside. */
+    underfoot?(x: number, y: number, z: number): RoomGround | null;
+  }
   interface InteriorDef {
+    /** For rooms without a `plan`, whose floor nobody could know otherwise. */
+    ground?: RoomGround;
     view?: InteriorView;
     /** Drawn before `build`. */
     plan?: RoomPlan;

@@ -3,22 +3,26 @@
  * time. `stand.mjs` opens this page, plays the three minutes of `SCENES` and stores what leaves the loudspeaker and how it came about.
  *   ?block=1   the main thread is busy for 60 of every 100 ms and now and then for 400 ms, as in a game
  *   ?backlog=n so many jobs of the map wait in the workers when the game starts
- *   ?only=name plays one scene
- *   ?stall=ms  the game hangs twice for so long during the drive; ?radio=0 leaves the radio off, ?record=60 = a recorded song is on the air 60 s after the start
+ *   ?stall=ms  the game hangs twice for so long during the drive; ?radio=0 leaves the radio off, ?radio=own as the car was left (it rises after the engine)
+ *   ?only=name plays one scene or several (`taksim,pier`); `market`, a market street on foot, is only played when it is named here
  *   ?line=n    all files come over one line of n Mbit/s while 22 MB of map load (see `stand-line.mjs`)
  *   ?buses=1   a meter on every bus; ?bare=1 no recorder and no meters at all, only what the browser counts
  *   ?phone=1   as on a phone: fingers only
- *   ?dial=n    one more scene, `dial`: another station every n seconds; ?profile=1 also stores what the main thread does and waits for
+ *   ?offline=s takes `s` seconds of the scene `only` apart, faster than real time (see `stems.ts`), ?foot=1 into bed, single sounds, vehicles and player; ?song=file&from=s plays that song in the car
+ *   ?only=cruise&v=30,70&engine=i4&kind=bike: a car that goes from 30 to 70 km/h, its engine, or a motorbike; load=1 = with the pedal down, horn=1 = a neighbour honks at 5 s
+ *   ?dial=n    one more scene, `dial`: another station every n seconds, `tuned` in the result = ms until each was heard; ?profile=1 also stores what the main thread does and waits for
  */
 import type { GameModule, SoundHandle, SoundOptions, Vehicle as GameVehicle } from '@contracts';
 import '@contracts/ext/audio.ts';
 import { GameEventBus } from '@core/kernel/event-bus.ts';
 import { Services } from '@core/kernel/service-registry.ts';
 import { SeededRng } from '@core/math/rng.ts';
+import { loadSong, render, takeApart } from './stems.ts';
 import { buses, drain, meterBuses, probe, recordedFrom, second, slow, watchLimiter, type Second } from './stand-probe.ts';
 
-const q = new URLSearchParams(location.search);
-probe(!q.has('bare'));
+const q = new URLSearchParams(location.search), OFFLINE = Number(q.get('offline') ?? 0);
+if (OFFLINE) takeApart(OFFLINE, q.has('foot'));
+else probe(!q.has('bare'));
 const FRAME = Number(q.get('frame') ?? 33);
 const [jobs, audioModule, ambience, radio] = (await Promise.all([
   import('@modules/engine/jobs/index.ts'), import('@modules/engine/audio/index.ts'), import('@modules/gameplay/ambience/index.ts'), import('@modules/gameplay/radio/index.ts'),
@@ -40,6 +44,7 @@ const TOWNS: Record<string, Town> = {
   istiklal: { people: 1, traffic: 0.3, shops: 16, cafes: 6, market: false, street: 'living', walls: true, sea: false, cars: 0, tram: 15 },
   pier: { people: 0.9, traffic: 0.8, shops: 3, cafes: 3, market: true, street: 'primary', walls: false, sea: true, cars: 5, tram: Infinity },
   road: { people: 0.4, traffic: 1, shops: 3, cafes: 0, market: false, street: 'primary', walls: true, sea: false, cars: 12, tram: Infinity },
+  market: { people: 1, traffic: 0.2, shops: 14, cafes: 2, market: true, street: 'living', walls: true, sea: false, cars: 0, tram: Infinity },
   quiet: { people: 0.3, traffic: 0.3, shops: 0, cafes: 0, market: false, street: 'residential', walls: true, sea: false, cars: 1, tram: Infinity },
 };
 let town = TOWNS.taksim!;
@@ -125,11 +130,11 @@ function streetCars(n: number, engines = ['i4', 'i3', 'diesel', 'bus', 'electric
   }
 }
 let steps = 0, driven = 0;
-function walk(dt: number, speed = 1.5): void {
+function walk(dt: number, speed = 1.5, surface = 'concrete'): void {
   me.position.z -= speed * dt;
   if ((steps += dt * speed) > 0.75) {
     steps = 0;
-    events.emit('player:footstep', { surface: 'concrete', position: [me.position.x, 0, me.position.z], running: speed > 3 } as never);
+    events.emit('player:footstep', { surface, position: [me.position.x, 0, me.position.z], running: speed > 3 } as never);
   }
 }
 /** Accelerates the own car towards `target` m/s through its gears. */
@@ -198,7 +203,7 @@ const SCENES: Scene[] = [
     place('road', 0, -3000);
     streetCars(10);
     board(mine);
-    services.get('radio' as never as 'radio').tune(q.get('radio') === '0' ? null : 'bosphorus-pop');
+    if (q.get('radio') !== 'own') services.get('radio' as never as 'radio').tune(q.get('radio') === '0' ? null : 'bosphorus-pop');
   }, step: (dt, t, at) => {
     drive(dt, t < 3 ? 0 : t < 26 ? 33.4 : t < 33 ? 16 : 0);
     at(28, () => (mine.controls.horn = true));
@@ -255,6 +260,9 @@ const SCENES: Scene[] = [
   { name: 'quiet', seconds: 14, begin: () => { place('quiet', 5000, 5000); env.timeOfDay = 23; streetCars(1); }, step: (dt) => walk(dt) },
 ];
 
+/** Station and ms from the turn of the dial until it was heard. */
+const tuned: Array<[station: string, ms: number]> = [];
+let turned = 0;
 /** Not part of the three minutes: somebody turns the dial through all stations again and again. */
 const DIAL: Scene = { name: 'dial', seconds: 80, begin: () => {
   place('road', 0, -3000);
@@ -262,29 +270,48 @@ const DIAL: Scene = { name: 'dial', seconds: 80, begin: () => {
   board(mine);
 }, step: (dt, _t, _at, every) => {
   drive(dt, 14);
-  every(Number(q.get('dial')), () => services.get('radio' as never as 'radio').next(1));
+  const set = services.get('radio' as never as 'radio');
+  if (turned && set.nowPlaying()) {
+    tuned.push([set.current!, Math.round(performance.now() - turned)]);
+    turned = 0;
+  }
+  every(Number(q.get('dial')), () => {
+    set.next(1);
+    turned = set.current ? performance.now() : 0;
+  });
 } };
 if (q.has('dial')) SCENES.push(DIAL);
+/** Quiet driving in traffic: 3 s at the first speed, then up to the second one in 8 s with one gear change, then on at that speed. */
+const [SLOW = 0, FAST = 0] = (q.get('v') ?? '50,50').split(',').map((v) => Number(v) / 3.6), BIKE = q.get('kind') === 'bike';
+const cruiser = car({ engine: q.get('engine') ?? 'i4', kind: BIKE ? 'bike' : 'car', class: q.get('class') ?? (BIKE ? 'motorcycle' : 'sedan') });
+const CRUISE: Scene = { name: 'cruise', seconds: 60, begin: () => {
+  place('road', 0, -3000);
+  streetCars(10);
+  Object.assign(cruiser, { engineOn: true, speed: SLOW, gear: 2 });
+  board(cruiser);
+  if (q.has('song') || !OFFLINE) services.get('radio' as never as 'radio').tune('bosphorus-pop');
+}, step: (dt, t) => {
+  if (q.has('horn')) {
+    const nearest = cars.filter((c) => c !== cruiser).sort((a, b) => Math.abs(a.position.z - me.position.z) - Math.abs(b.position.z - me.position.z))[0]!;
+    for (const c of cars) c.controls.horn = c === nearest && t > 5 && t < 5.7;
+  }
+  const v = cruiser, up = t > 3 && v.speed < FAST;
+  if (up) v.speed = Math.min(FAST, v.speed + ((FAST - SLOW) / 8) * dt);
+  v.gear = v.speed > 13 ? 3 : 2;
+  v.load = v.controls.throttle = up ? Number(q.get('load') ?? 0.55) : 0.3;
+  v.rpm = Math.max(900, (v.speed / 0.31) * [3.6, 2.1, 1.4][v.gear - 1]! * 4.1 * (30 / Math.PI));
+  v.velocity.z = -v.speed;
+  v.position.z -= v.speed * dt;
+  Object.assign(me.position, { x: v.position.x, y: 0, z: v.position.z });
+} };
+if (q.get('only') === 'cruise') SCENES.push(CRUISE);
+if (q.get('only')?.split(',').includes('market')) SCENES.push({ name: 'market', seconds: 14, begin: () => { alight(); place('market', 8000, -2000); env.timeOfDay = 12; streetCars(0); }, step: (dt) => walk(dt, 1.4, 'cobble') });
 
 /* ------------------------------------------------------------------ the frames */
-const modules = [jobs!, audioModule!, ambience!, radio!], seconds: Array<Second & { scene: string; /** Longest time between two frames, ms. */ wait: number; state: string; wall: number }> = [], cost: number[] = [];
+const modules = OFFLINE ? [jobs!, audioModule!, ambience!] : [jobs!, audioModule!, ambience!, radio!], seconds: Array<Second & { scene: string; /** Longest time between two frames, ms. */ wait: number; state: string; wall: number }> = [], cost: number[] = [];
 const starts: Record<string, number> = {}, stalls: Array<[at: number, seconds: number]> = [];
-/** A seed with which the station is in the middle of a recorded song when the car starts. */
-async function songSeed(): Promise<number> {
-  const { program } = await import('@content/radio/bosphorus-pop/program.ts'), { Programme } = await import('@kit/music/engine/programme.ts'), { programmeOffset } = await import('@kit/music/engine/protocol.ts');
-  for (let seed = 1; ; seed++) {
-    const at = programmeOffset('bosphorus-pop', seed) + Number(q.get('record')), item = new Programme(program, seed).at(at);
-    if (item.file && at - item.start > 20 && item.start + item.seconds - at > 60) return seed;
-  }
-}
 if (q.has('phone')) window.matchMedia = ((query: string) => ({ matches: query.includes('coarse') })) as never;
-const { now } = Date;
-if (q.has('record')) {
-  const seed = await songSeed();
-  Date.now = () => seed;
-}
 for (const m of modules) await m.init?.(ctx);
-Date.now = now;
 const service = services.get('jobs' as never) as unknown as { run(name: string, input: object, o: object): Promise<unknown> };
 /** Seconds between the start of the modules and the first click of the player, as behind a loading screen. */
 const LOADING = 5;
@@ -376,5 +403,31 @@ export async function run(): Promise<void> {
   }
 }
 const decibels = (power: number[]): number[] => power.map((p) => Math.round(100 * Math.log10(p + 1e-10) - 7));
-const report = (): object => ({ requests, seconds, starts, stalls, slow, played: (services.get('audio' as never) as unknown as { context: { playbackStats?: { toJSON(): object } } }).context.playbackStats?.toJSON() ?? null, first: recordedFrom(), buses: Object.fromEntries(Object.entries(buses).map(([bus, b]) => [bus, { from: b.from, level: decibels(b.power) }])), rate: (services.get('audio' as never) as unknown as { context: AudioContext }).context.sampleRate, cost: cost.reduce((a, b) => a + b, 0) / cost.length });
-Object.assign(window, { stand: { run, drain, report, done: false } });
+/** Takes one scene apart. */
+async function apart(): ReturnType<typeof render> {
+  const audio = services.get('audio' as never) as unknown as { context: AudioContext; stats: { megabytes: number }; register(id: string, f: unknown): void; play(id: string, o: object): SoundHandle };
+  const s = SCENES.find((x) => x.name === q.get('only'))!, done = new Set<number>(), beat = new Map<number, number>();
+  let song: SoundHandle | null = null;
+  const sing = q.has('song') ? await loadSong(q.get('song')!, Number(q.get('from') ?? 0)) : null;
+  provide('radio', { tune: (id: string | null) => {
+    song?.stop(0.1);
+    song = id && sing ? audio.play('radio.receiver', { bus: 'music', loop: true }) : null;
+  } });
+  if (sing) audio.register('radio.receiver', sing);
+  for (const m of modules) await m.start?.(ctx);
+  dispatchEvent(new Event('pointerdown'));
+  return render(30, async () => {
+    // All files arrive while the clock stands still.
+    for (let mb = -1; audio.stats.megabytes !== mb || mb < 60; await new Promise((r) => setTimeout(r, 1500))) mb = audio.stats.megabytes;
+    s.begin();
+  }, (dt, t) => {
+    s.step(dt, t, (when, f) => void (t >= when && !done.has(when) && (done.add(when), f())), (gap, f) => {
+      if (t < (beat.get(gap) ?? 0)) return;
+      beat.set(gap, t + gap);
+      f();
+    });
+    frame(dt);
+  });
+}
+const report = (): object => ({ requests, seconds, starts, stalls, tuned, slow, played: (services.get('audio' as never) as unknown as { context: { playbackStats?: { toJSON(): object } } }).context.playbackStats?.toJSON() ?? null, first: recordedFrom(), buses: Object.fromEntries(Object.entries(buses).map(([bus, b]) => [bus, { from: b.from, level: decibels(b.power) }])), rate: (services.get('audio' as never) as unknown as { context: AudioContext }).context.sampleRate, cost: cost.reduce((a, b) => a + b, 0) / cost.length });
+Object.assign(window, { stand: { run, drain, report, apart, done: false } });

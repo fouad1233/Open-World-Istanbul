@@ -26,6 +26,9 @@ const steady = (): number => 1;
 const sweep = (x: number, rise: number): number => (x < rise ? 0.5 - 0.5 * Math.cos((Math.PI * x) / rise) : 0.5 + 0.5 * Math.cos((Math.PI * (x - rise)) / (1 - rise)));
 
 export const signals: RecipeBook = {
+  // Only recorded; `live/horns.ts` blows them for as long as somebody wants.
+  'horn.ferry': { seconds: 5.8, level: -12, loop: true },
+  'horn.bus': { seconds: 2.5, level: -15, loop: true },
   // Two wails of 4 s, then 3 s of yelp.
   'siren.police': { seconds: 11, level: -15, loop: true, rate: 32000, draw(s) {
     closedTone(s, (t) => (t < 8 ? 640 + 860 * sweep((t % 4) / 4, 0.3) : 640 + 860 * sweep(((t - 8) * 3) % 1, 0.4)), DRIVER, steady, 1);

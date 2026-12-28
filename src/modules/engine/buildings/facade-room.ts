@@ -1,7 +1,8 @@
 import type { Node } from 'three/webgpu';
-import { cos, exp, float, floor, fract, max, min, mix, select, sin, smoothstep, step, vec2, vec3 } from 'three/tsl';
+import { cos, exp, float, floor, fract, fwidth, max, min, mix, select, sin, smoothstep, step, vec2, vec3 } from 'three/tsl';
 import { globals } from '@kit/render/index.ts';
 import { hash2 } from '@kit/render/noise.ts';
+import { SHELF_TOP, shelves } from './facade-shelves.ts';
 import { facadeUniforms as live } from './facade-uniforms.ts';
 
 type F = Node<'float'>;
@@ -22,12 +23,7 @@ interface RoomView {
   seed: F;
   cell: V2;
   away: F;
-  /** Metres along the curtain that one pixel covers; a slope, so it is taken outside of the branch that asks for the room. */
-  blur: F;
 }
-
-/** Metres from the glass to the curtain. */
-export const CURTAIN = 0.1;
 
 const is = (life: F, k: number): F => step(life.sub(k).abs(), 0.5) as F;
 
@@ -35,7 +31,7 @@ const is = (life: F, k: number): F => step(life.sub(k).abs(), 0.5) as F;
  * What one sees through a window: a box-shaped room with furniture, and in front of it the net curtains, drapes and
  * blinds without which no flat in Istanbul is complete. `light` is what the lamps of the room give off at night.
  */
-export function roomBehind({ at, ray, width, height, life, pane, seed, cell, away, blur }: RoomView): { color: V3; light: V3 } {
+export function roomBehind({ at, ray, width, height, life, pane, seed, cell, away }: RoomView): { color: V3; light: V3 } {
   const lot = (k: number): F => pane.mul(k).fract() as F, home = is(life, 0), work = is(life, 1), shop = is(life, 2);
   const half = width.mul(0.5) as F, top = height.sub(0.25) as F, deep = mix(float(3).add(lot(3.3).mul(2)), float(6.5), shop) as F;
   const rx = select(ray.x.abs().lessThan(0.002), float(0.002), ray.x) as F, ry = select(ray.y.abs().lessThan(0.002), float(0.002), ray.y) as F;
@@ -49,16 +45,17 @@ export function roomBehind({ at, ray, width, height, life, pane, seed, cell, awa
   const slot = floor(across.mul(1.15).add(pane.mul(40))), piece = hash2(vec2(slot, floor(pane.mul(977)))) as F;
   const things = step(hy, piece.mul(piece).mul(2.2).add(0.2)).mul(lying.oneMinus()) as F;
   const picture = step(0.72, piece).mul(step(1.35, hy)).mul(step(hy, 1.95)).mul(step(0.2, fract(across.mul(1.15).add(pane.mul(40)))).mul(lying.oneMinus())) as F;
-  // Shelves full of goods.
-  const fine = mix(float(3.1), float(8.7), lot(13.9)) as F, tier = mix(float(1.7), float(3.3), lot(19.1)) as F, goods = hash2(vec2(floor(across.mul(fine)), floor(hy.mul(tier)).add(seed.mul(91).floor()))) as F;
-  // Every shop has its own colour, most of its goods are pale.
-  const hue = cos(vec3(0, 2.1, 4.2).add(lot(3.7).mul(6.28))).mul(0.32).add(0.42) as V3, ware = mix(hue, vec3(0.7, 0.66, 0.58), step(0.4, goods.mul(5).fract())) as V3;
-  const shelf = mix(walls.mul(0.45), ware.mul(goods.mul(0.5).add(0.4)), step(0.1, fract(hy.mul(tier))).mul(step(fract(hy.mul(tier)), goods.mul(7).fract().mul(0.5).add(0.45)))) as V3;
+  // Shelves full of goods in two of three shops. Every shop has its own colour.
+  const stocked = shop.mul(step(0.35, lot(37.3))).mul(lying.oneMinus()).mul(step(hy, SHELF_TOP)) as F;
+  const hue = cos(vec3(0, 2.1, 4.2).add(lot(3.7).mul(6.28))).mul(0.32).add(0.42) as V3;
+  // Metres along the curtain that one pixel covers; a slope, so it is taken before the shelves branch.
+  const c = at.add(ray.mul(0.1)) as V2, blur = fwidth(c.x) as F;
+  const shelf = shelves({ stocked, across, hy, t, look: vec3(rx, ry, 1) as V3, away, blur, lot, seed, walls, hue });
   const dressed = mix(mix(walls, board, things), vec3(0.3, 0.33, 0.36), picture) as V3;
-  const room = mix(mix(dressed, shelf, shop.mul(step(0.35, lot(37.3))).mul(lying.oneMinus()).mul(step(hy, 2.3))), select(ry.greaterThan(0), vec3(0.75), board), lying) as V3;
+  const room = mix(mix(dressed, shelf, stocked), select(ry.greaterThan(0), vec3(0.75), board), lying) as V3;
 
   // Curtains hang a hand behind the glass.
-  const c = at.add(ray.mul(CURTAIN)) as V2, soft = blur.mul(16).clamp(0, 1) as F;
+  const soft = blur.mul(16).clamp(0, 1) as F;
   const fold = mix(sin(c.x.mul(41).add(sin(c.x.mul(6.3).add(pane.mul(50))).mul(2.6))).mul(0.5).add(0.5), float(0.5), soft) as F;
   const kind = lot(21.7), net = step(kind, 0.62) as F, reach = c.x.div(half).mul(select(lot(33.1).greaterThan(0.5), float(1), float(-1))) as F;
   const drawn = step(0.62, kind).mul(step(kind, 0.8)).mul(step(reach, lot(41.9).mul(1.2).sub(0.7))) as F, drapes = step(lot(17.3), 0.4).mul(step(0.36, c.x.abs().div(half))) as F;

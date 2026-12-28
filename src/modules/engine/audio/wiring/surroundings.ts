@@ -1,7 +1,7 @@
 import type { CameraService, EnvironmentService, InteriorService, PlayerService, Point3, RoadGraphService, Vehicle, WaterService, WorldService } from '@contracts';
 import type { Ear } from '../mix/hearing.ts';
 import type { Space } from '../mix/impulse.ts';
-import type { Muffle } from '../mix/sound.ts';
+import { Cabin, OpenRide, type Left, type Muffle } from '../mix/cabin.ts';
 
 export interface SurroundingServices {
   world?: WorldService;
@@ -18,14 +18,14 @@ const RAYS = 16, STEPS = [6, 11, 17, 24] as const;
 /** Metres at which every direction is probed for a shore. */
 const SHORE = [5, 12, 24, 42] as const;
 const BIG_ROOMS = /mosque|church|station|metro|hall|terminal|museum|stadium|bazaar|cistern/;
-const IN_CAR: Muffle = { gain: 0.35, ambience: 0.35, cutoff: 1200, near: 0 };
-/** The camera hangs behind the car, but the player sits in it with the windows up. */
-const BEHIND_CAR: Muffle = { gain: 0.65, ambience: 0.5, cutoff: 3000, near: 0 };
+const wall = (outside: Left, near: number, ambience = outside): Muffle => ({ near, left: (_id, own, bus) => (own ? null : bus === 'ambience' ? ambience : outside) });
+/** A tram, a helicopter, a plane: from the seat, and with the camera behind it. */
+const IN_CRAFT = wall({ gain: 0.35, cutoff: 1200 }, 0), BEHIND_CRAFT = wall({ gain: 0.6, cutoff: 3000 }, 0), CRAFT = new Set(['helicopter', 'plane', 'rail']);
 // The interiors module turns the ambience bus down itself: it knows whether the door is open.
-const INDOORS: Muffle = { gain: 0.3, ambience: 1, cutoff: 700, near: 16 };
-
-const CLOSED = new Set(['car', 'helicopter', 'plane', 'rail']);
-const closed = (v: Vehicle | null | undefined): boolean => !!v && v.def.class !== 'cabrio' && CLOSED.has(v.def.kind);
+const INDOORS = wall({ gain: 0.3, cutoff: 700 }, 16, { gain: 1, cutoff: 700 });
+/** Has windows, and they are up. A formula car has none. */
+export const isClosedCar = (v: Vehicle | null | undefined): boolean => v?.def.kind === 'car' && v.def.class !== 'cabrio' && v.def.sound.engine !== 'f1';
+const OPEN = new Set(['car', 'bike', 'bicycle']);
 
 /** Looks around the listener and says what the place does to sound. */
 export class Surroundings {
@@ -40,6 +40,9 @@ export class Surroundings {
   shore: Point3 | null = null;
   space: Space = 'open';
   underWater = false;
+  readonly #cabin = new Cabin();
+  readonly #open = new OpenRide();
+  #sat = false;
 
   update(ear: Ear, s: SurroundingServices): void {
     const { world, water } = s;
@@ -57,15 +60,22 @@ export class Surroundings {
     this.space = road?.edge.tunnel ? 'tunnel' : classify(this.#walls, this.#sea);
   }
 
-  muffle(s: SurroundingServices): Muffle | null {
+  /** `radio`: the player's own radio plays. In a car the camera makes no difference: whoever drives sits inside. */
+  muffle(dt: number, s: SurroundingServices, radio: boolean): Muffle | null {
+    const v = s.player?.vehicle, sits = isClosedCar(v), mode = s.camera?.mode;
+    if (sits && !this.#sat) this.#cabin.opened();
+    this.#sat = sits;
     if (s.interiors?.current) return INDOORS;
-    return this.inCar(s) ? IN_CAR : closed(s.player?.vehicle) ? BEHIND_CAR : null;
-  }
-
-  /** The ears are inside a closed vehicle. */
-  inCar(s: SurroundingServices): boolean {
-    const mode = s.camera?.mode;
-    return closed(s.player?.vehicle) && (mode === 'first-person' || mode === 'vehicle-hood');
+    if (sits) {
+      this.#cabin.update(dt, radio);
+      return this.#cabin;
+    }
+    if (v && OPEN.has(v.def.kind)) {
+      this.#open.update(Math.abs(v.speed));
+      return this.#open;
+    }
+    if (!v || !CRAFT.has(v.def.kind)) return null;
+    return mode === 'first-person' || mode === 'vehicle-hood' ? IN_CRAFT : BEHIND_CRAFT;
   }
 
   #look(ear: Ear, world: WorldService): void {

@@ -31,7 +31,14 @@ function hard(s: Sketch, o: { thump: number; click: FilterSpec; clickGain: numbe
   crunch(s, 0.01, 0.12, Math.round(8 * o.grit), [2200, 6500], 0.16 * o.grit);
 }
 
+/** Grounds with recorded takes of a run. */
+const RUNS = ['asphalt', 'cobble', 'concrete', 'grass', 'dirt', 'rail', 'wood', 'metal', 'snow', 'tile'] as const;
+/** Only recorded, never drawn: `tools/sounds/pack.mjs --real`. */
+const recorded = (level: number): Recipe => ({ level: level - QUIETER, seconds: 0.35 });
+
 export const steps: RecipeBook = {
+  'step.tile': recorded(-30),
+  'step.carpet': recorded(-35),
   'step.asphalt': step(-31, 0.26, (s) => hard(s, { thump: 88, click: ['band', 1500, 0.8], clickGain: 0.7, grit: 1.1 })),
   'step.concrete': step(-30, 0.26, (s) => hard(s, { thump: 98, click: ['band', 2100, 0.9], clickGain: 0.85, ring: 640, grit: 0.5 })),
   'step.cobble': step(-29, 0.28, (s) => hard(s, { thump: 118, click: ['band', 2500, 0.9], clickGain: 0.9, ring: 910, grit: 1.4 })),
@@ -105,3 +112,4 @@ export function bubbles(s: Sketch, at: number, len: number, count: number, gain:
     s.tone({ at: at + s.rng.next() * len, len: life, hz: (t) => f * (1 + 6 * t), env: strike(0.002, life), gain: gain * s.rng.range(0.2, 1) * (hz[0] / f) ** 0.3, pan: s.rng.range(-0.8, 0.8) });
   }
 }
+for (const ground of RUNS) steps[`step.${ground}.run`] = { ...recorded(0), level: steps[`step.${ground}`]!.level };

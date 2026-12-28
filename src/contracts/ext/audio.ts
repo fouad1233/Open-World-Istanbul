@@ -13,13 +13,14 @@
 import type { SurfaceType } from '../world.ts';
 import type { VehicleSound } from '../vehicles.ts';
 
-/** loop; parameters `rpm` (crank, rotor or shaft), `load` 0..1, `speed` m/s; `loud` = dB more at full load, `cabin` 1 = heard from inside. */
+/** loop; parameters `rpm` (crank, rotor or shaft), `load` 0..1, `speed` m/s; `loud` = dB more at full load. */
 export type EngineSoundId = `engine.${Exclude<VehicleSound['engine'], 'none'> | 'metro'}`;
 /** loop: sounds as long as the button is held. */
 export type HornSoundId = `horn.${Exclude<VehicleSound['horn'], 'none'>}`;
 /** loop */
 export type SirenSoundId = `siren.${NonNullable<VehicleSound['siren']>}`;
-export type StepSoundId = `step.${SurfaceType | 'snow'}`;
+/** `tile` and `carpet` are floors of rooms. `.run` = takes of a run; not every ground has some, ask `has`. */
+export type StepSoundId = `step.${SurfaceType | 'snow' | 'tile' | 'carpet'}` | `step.${SurfaceType | 'snow' | 'tile' | 'carpet'}.run`;
 
 export type VehicleSoundId =
   /** loop; `speed` m/s, `surface` = index in `SURFACE_SOUND_ORDER`, `wet` 0..1. */
@@ -51,6 +52,8 @@ export type NatureSoundId =
   | 'water.splash' | 'water.drip'
   /** `animal.crickets`, `animal.cicadas` and `animal.cat-purr` are loops. */
   | 'animal.gull' | 'animal.gull-laugh' | 'animal.pigeon' | 'animal.pigeon-wings' | 'animal.sparrow' | 'animal.crow'
+  /** `animal.dove`: the small laughing dove of the courtyards. `animal.dog-far`: some seconds of several dogs, streets away. */
+  | 'animal.dove' | 'animal.dog-far'
   | 'animal.cat' | 'animal.cat-purr' | 'animal.dog' | 'animal.crickets' | 'animal.cicadas';
 
 /** loop */
@@ -91,5 +94,12 @@ declare module '../audio.ts' {
   interface AudioService {
     /** Somebody speaks outside of Web Audio (the voice of the browser): everything else steps back until `false`. */
     speaking?(on: boolean): void;
+  }
+}
+
+declare module '../kernel.ts' {
+  interface GameSettings {
+    /** Murmur of the city: traffic, people, sea, weather and animals. Default 0.7. */
+    cityVolume?: number;
   }
 }

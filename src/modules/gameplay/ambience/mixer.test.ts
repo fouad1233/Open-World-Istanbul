@@ -36,6 +36,19 @@ describe('mixer', () => {
     expect(m.playing().some((v) => v.id === 'b0')).toBe(false);
   });
 
+  it('puts one bed in front and lets it stay there', () => {
+    const volumes = new Map<string, number>(), rules: Rule[] = ['a', 'b', 'c'].map((id, i) => ({ kind: 'bed', id, source: 'head', priority: 5, gain: 1, level: (p) => (id === 'a' ? p.people : 0.8 - i * 0.05) }));
+    const m = new Mixer(rules, { start: (id) => ({ setVolume: (v) => void volumes.set(id, v), stop() {} }) }, random);
+    run(m, { ...emptyPlace(), people: 0.85 });
+    expect(volumes.get('a')).toBeGreaterThan(0.8);
+    for (const id of ['b', 'c']) expect(volumes.get(id)).toBeLessThan(0.45);
+    // A little more of another one is no reason to change places.
+    run(m, { ...emptyPlace(), people: 0.7 });
+    expect(volumes.get('b')).toBeLessThan(0.45);
+    run(m, { ...emptyPlace(), people: 0.3 });
+    expect(volumes.get('b')).toBeGreaterThan(0.7);
+    expect(volumes.get('a')).toBeLessThan(0.2);
+  });
   it('calls one after the other, never on top of each other', () => {
     const at: number[] = [], rules: Rule[] = Array.from({ length: 12 }, (_, i) => ({ kind: 'shot', id: `s${i}`, source: 'far', priority: 1, gain: 1, every: 2, seconds: 3, level: () => 1 }));
     let t = 0, most = 0;
@@ -51,7 +64,7 @@ describe('mixer', () => {
     run(m, { ...emptyPlace(), hour: 3, season: 'winter' }, 120);
     expect(m.playing()).toEqual([]);
     run(m, { ...emptyPlace(), market: 1, shops: 1, people: 1, water: 1 });
-    expect(s.calls).toContain('ambience.market-cry');
+    expect(s.calls).toContain('people.market');
     expect(s.calls).toContain('animal.gull');
     m.dispose();
     expect(m.voices).toBe(0);

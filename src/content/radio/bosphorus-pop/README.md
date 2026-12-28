@@ -1,12 +1,9 @@
 # Simit FM 95.8 (bosphorus-pop)
 
-Turkish dance pop. Presenter: Pelin Susam.
+Light pop for the coast road, most of it without words. There is no Turkish pop under a free licence. Presenter: Pelin Susam.
 
 ```mermaid
 flowchart LR
-  I[index.ts<br/>name, colour, frequency] --> R[radio module]
-  W[worker.ts] --> P[program.ts] --> S[styles] & J[jingle.ts] & X[words.ts<br/>titles, artists, presenter]
-
+  P[tools/music/pieces.json] -->|build.py| E[records.ts<br/>recordings, sign] --> I[index.ts<br/>name, colour, frequency] --> R[radio module]
+  X[words.ts<br/>slogans, presenter] --> I
 ```
-
-The lead sings vowels without words. Chord songs are in equal temperament; the clarinet and bağlama solos keep their makam intervals.

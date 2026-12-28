@@ -3,6 +3,7 @@ import { clamp } from '@core/math/scalar.ts';
 import type { SoundInfo } from '../catalogue.ts';
 import { fromDb } from '../dsp/level.ts';
 import { biquad, slide } from '../live/rig.ts';
+import type { Muffle } from './cabin.ts';
 import type { Desk } from './desk.ts';
 import { hear, type Candidate, type Ear, type Heard } from './hearing.ts';
 
@@ -11,13 +12,12 @@ export interface PlayOptions extends SoundOptions {
   inside?: boolean;
 }
 
-/** What walls or a car body do to sounds from outside. */
-export interface Muffle { gain: number; /** Gain of the ambience bus. */ ambience: number; cutoff: number; /** Metres around the listener that are inside. */ near: number }
-
 type Voice = ReturnType<SynthFactory>;
 interface Chain { level: GainNode; tone: BiquadFilterNode | null; pan: StereoPannerNode | null; send: GainNode | null; voice: Voice; freeAt: number }
 
 const OWN = 8, CITY = 0.5;
+/** What must be heard over everything, and what other people do. */
+const BOLD = /^(horn|siren|crash|weapon|weather\.thunder|ambience\.adhan)/, OTHERS = /^(vehicle|rail|home|body|step)\./;
 const heard: Heard = { gain: 1, pan: 0, cutoff: 20000, rate: 1, distance: 0 };
 const SOUND_OF_THE_WORLD = new Set(['sfx', 'engine', 'ambience', 'voice']);
 
@@ -51,6 +51,10 @@ export class Sound implements SoundHandle, Candidate {
   readonly #vary: number;
   /** Gain of the mixer; no two steps are equally loud. */
   readonly #trim: number;
+  /** Loudness of its loudest 100 ms at arm's length, linear. */
+  readonly level: number;
+  /** A single sound of the city: it may be an event, never a fright. */
+  readonly #mild: boolean;
   #volume: number;
   #rate: number;
   #chain: Chain | null = null;
@@ -75,7 +79,14 @@ export class Sound implements SoundHandle, Candidate {
     this.#rate = o.rate ?? 1;
     this.#vary = 1 + (Math.random() * 2 - 1) * info.vary;
     this.#trim = fromDb(info.trim + (loop || !info.vary ? 0 : Math.random() * 3 - 1.5));
+    this.level = fromDb(info.level) * this.#trim;
+    this.#mild = !loop && this.world && !this.inside && !BOLD.test(id) && (this.bus === 'ambience' || OTHERS.test(id));
     this.#loudness = fromDb(info.level) * info.weight * 4;
+  }
+
+  /** Loudness at the ear, linear: drizzle is quieter than a downpour. */
+  get loudness(): number {
+    return this.gain * this.level * (this.#params.get('intensity') ?? 1) ** 1.5;
   }
 
   get playing(): boolean {
@@ -137,8 +148,8 @@ export class Sound implements SoundHandle, Candidate {
     this.#movedAt = now;
   }
 
-  /** Works out how loud the sound is at the ear and moves the knobs of its nodes there. */
-  mix(ear: Ear, muffle: Muffle | null, wet: number, now: number): void {
+  /** Works out how loud the sound is at the ear and moves the knobs of its nodes there. `most`: so loud a single sound of the city may be there. */
+  mix(ear: Ear, muffle: Muffle | null, wet: number, now: number, most = Infinity): void {
     const v = this.#velocity;
     if (this.#at) hear(ear, this.#at.x, this.#at.y, this.#at.z, v.x, v.y, v.z, this.ref, heard);
     else {
@@ -146,11 +157,16 @@ export class Sound implements SoundHandle, Candidate {
       heard.pan = heard.distance = 0;
       heard.cutoff = 20000;
     }
-    if (muffle && this.world && !this.inside && (!this.#at || heard.distance > muffle.near)) {
-      heard.gain *= this.bus === 'ambience' ? muffle.ambience : muffle.gain;
-      heard.cutoff = Math.min(heard.cutoff, muffle.cutoff);
+    const left = muffle && this.world && (this.inside || !this.#at || heard.distance > muffle.near) ? muffle.left(this.id, this.inside, this.bus) : null;
+    if (left) {
+      heard.gain *= left.gain;
+      heard.cutoff = Math.min(heard.cutoff, left.cutoff);
     }
-    const gain = (this.gain = heard.gain * this.#volume);
+    let gain = heard.gain * this.#volume;
+    // The bus of the effects is a little louder than the one of the city.
+    const ceiling = this.bus === 'ambience' ? most : most * 0.72;
+    if (this.#mild && gain * this.level > ceiling) gain = ceiling / this.level;
+    this.gain = gain;
     // The order of hearing also says who loses its voice: the city first, what the player does himself last.
     this.score = this.world ? gain * this.#loudness * (this.inside ? OWN : this.bus === 'ambience' ? CITY : 1) : this.#volume > 0 ? 1000 : 0;
     const c = this.#chain;
@@ -174,12 +190,9 @@ export class Sound implements SoundHandle, Candidate {
     level.gain.value = 0;
     let last: AudioNode = level, tone: BiquadFilterNode | null = null, pan: StereoPannerNode | null = null, send: GainNode | null = null;
     if (this.world) {
-      // What the player does or drives is never dulled by air or walls.
-      if (this.#at || !this.inside) {
-        tone = biquad(ctx);
-        tone.Q.value = 0.5;
-        last = last.connect(tone);
-      }
+      tone = biquad(ctx);
+      tone.Q.value = 0.5;
+      last = last.connect(tone);
       if (this.#at) {
         pan = ctx.createStereoPanner();
         pan.pan.automationRate = 'k-rate';
@@ -188,7 +201,7 @@ export class Sound implements SoundHandle, Candidate {
       if (this.info.wet > 0) {
         send = ctx.createGain();
         send.gain.value = 0;
-        last.connect(send).connect(desk.reverb.input);
+        last.connect(send).connect(desk.send(this.bus));
       }
     }
     last.connect(out);
