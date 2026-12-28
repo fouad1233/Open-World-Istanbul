@@ -31,9 +31,7 @@ function live(g: Governor, d: Device, minutes: number): { rows: Array<{ minute: 
   const refresh = 1000 / d.hertz, rows: Array<{ minute: number; scale: number; late: number }> = [];
   let t = 0, noise = 7, late = 0, pictures = 0, firstStep = -1, firstLate = -1;
   while (t < minutes * 60000) {
-    const minute = t / 60000, full = 1000 / d.goal;
-    // The device follows the wish for fewer pictures like `app/pace.ts`: one refresh more.
-    const goalMs = full + (g.slower ? refresh : 0);
+    const minute = t / 60000, goalMs = 1000 / d.goal;
     noise = (noise * 16807) % 2147483647;
     const work = Math.max(d.least ?? 0, d.pixels * g.scale ** 2), card = (d.perMillion * work * (d.scenery?.(minute) ?? 1) * (0.93 + (noise / 2147483647) * 0.14)) / (d.speed?.(minute) ?? 1);
     const interval = Math.max(goalMs, Math.ceil(card / refresh - 1e-6) * refresh);
@@ -53,7 +51,7 @@ function live(g: Governor, d: Device, minutes: number): { rows: Array<{ minute: 
 describe('Governor with a wanted pace', () => {
   it('a strong Mac at 40 draws at full size for half an hour and is left alone', () => {
     const g = new Governor('high', 'high'), { rows, firstStep } = live(g, { perMillion: 2.5, pixels: 3.7, hertz: 120, goal: 40, clock: true }, 30);
-    expect([firstStep, g.scale, g.slower, Math.max(...rows.map((r) => r.late))]).toEqual([-1, 1, false, 0]);
+    expect([firstStep, g.scale, Math.max(...rows.map((r) => r.late))]).toEqual([-1, 1, 0]);
   });
 
   it('a weak Mac gets fewer pixels as soon as 40 are missed, not only below 27', () => {
@@ -104,20 +102,19 @@ describe('Governor and heat', () => {
     expect(rows.at(-1)!.late).toBeLessThan(0.1);
   });
 
-  it('draws fewer pictures when fewer pixels are not enough, and takes everything back slowly when the device is cool again', () => {
+  it('stops where fewer pixels would not help, and takes everything back slowly when the device is cool again', () => {
     const g = new Governor('medium', 'medium'), hot = (m: number): number => (m < 6 ? 1 : m < 22 ? 0.65 : 1), d = { perMillion: 21, pixels: 0.75, least: 0.65, hertz: 120, goal: 40, clock: true };
-    let slower = false;
     const steps: number[] = [];
-    let minute = 0, last = g.scale;
+    let minute = 0, last = g.scale, least = 1;
     // In small portions, to see what happens on the way.
     for (; minute < 60; minute++) {
       live(g, { ...d, speed: () => hot(minute) }, 1);
-      slower ||= g.slower;
+      least = Math.min(least, g.scale);
       if (minute > 22 && g.scale !== last) steps.push(minute);
       last = g.scale;
     }
-    expect(slower).toBe(true);
-    expect([g.slower, g.heat]).toEqual([false, 'cool']);
+    expect(least).toBeGreaterThan(0.8);
+    expect(g.heat).toBe('cool');
     expect(steps[0]).toBeGreaterThan(23);
   });
 

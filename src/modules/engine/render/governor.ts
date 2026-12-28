@@ -16,7 +16,7 @@ const POOR = 1.44;
 const FASTEST = 1000 / 60;
 /**
  * Milliseconds of the card per picture: up to COOL the picture may get sharper again, below PLENTY a richer preset would stay cool as well.
- * The same for every pace: with 40 pictures the card rests longer between two of them, and that rest is what keeps the device cool.
+ * The same for every pace: with 30 pictures the card rests longer between two of them, and that rest is what keeps the device cool.
  */
 const COOL = 10, PLENTY = 4;
 /** Steps down for heat alone, seconds between two of them, and seconds of cool before one is given back. */
@@ -65,8 +65,6 @@ export class Governor {
   readonly #heat = new HeatWatch();
   /** Steps given up for heat; the best scale is so much lower. */
   #warm = 0;
-  /** Fewer pixels did not help enough, so fewer pictures should. */
-  #slower = false;
   #heatAfter = 0;
   /** Million pixels before the last step for heat. */
   #workBefore = 0;
@@ -80,13 +78,8 @@ export class Governor {
     return SCALES[this.#step]!;
   }
 
-  /** The device throttles and the pace itself should go down, see `Pace.slower`. */
-  get slower(): boolean {
-    return this.#slower;
-  }
-
   get heat(): string {
-    return this.#warm || this.#slower ? `warm ${this.#warm}${this.#slower ? ', slower' : ''}` : 'cool';
+    return this.#warm ? `warm ${this.#warm}` : 'cool';
   }
 
   /** The best step that heat allows. */
@@ -123,10 +116,7 @@ export class Governor {
     this.#heatAfter = this.#clock + HEAT_WAIT;
     // The picture has a smallest size: when the last step took no pixels away, the next one would not either.
     const useless = this.#warm > 0 && work > 0 && work > this.#workBefore * 0.96;
-    if (this.#warm >= HEAT_STEPS || this.#step === 0 || useless) {
-      this.#slower = true;
-      return false;
-    }
+    if (this.#warm >= HEAT_STEPS || this.#step === 0 || useless) return false;
     this.#workBefore = work;
     this.#warm++;
     this.#step = Math.max(0, Math.min(this.#step, this.#top + 1) - 1);
@@ -135,14 +125,10 @@ export class Governor {
     return true;
   }
 
-  /** Cool for a while: the pace first, then the pixels, one step at a time. */
+  /** Cool for a while: one step comes back. */
   #recover(): boolean {
-    if ((!this.#warm && !this.#slower) || this.#clock < this.#heatAfter + HEAT_REST - HEAT_WAIT) return false;
+    if (!this.#warm || this.#clock < this.#heatAfter + HEAT_REST - HEAT_WAIT) return false;
     this.#heatAfter = this.#clock + HEAT_WAIT;
-    if (this.#slower) {
-      this.#slower = false;
-      return false;
-    }
     this.#warm--;
     // Heat took this step, not the pace: it comes back without asking for proof of room.
     this.#step = Math.min(this.#top, this.#step + 1);

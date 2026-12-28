@@ -1,14 +1,14 @@
 import type { GameSettings } from '@contracts';
-import { isHandheld, PACE, type Pace } from '@contracts/ext/pace.ts';
+import { PACE, type Pace } from '@contracts/ext/pace.ts';
 
-/** Pictures per second in "automatic": without a socket the device stays cool and the battery lasts, with one the picture is smoother. */
-const ON_BATTERY = 40, AT_SOCKET = 60;
+/** Pictures per second while the right preset is looked for: the answer must not depend on what the player has chosen. */
+const MEASURED = 60;
 /** The city behind the start menu. */
 const MENU = 30;
+/** A little too many are better than as much too few: 75 Hz with "30" gives 37.5 and not 25. */
+const TOO_FEW = 1.3;
 /** Milliseconds between two pictures in a window beside the one in which somebody works. */
 const ASIDE = 90;
-/** A throttling device may draw fewer pictures, but never fewer than this, and never lose more than this share at once. */
-const LEAST = 28, SMALL_STEP = 0.65;
 const RATES = [30, 50, 60, 75, 90, 100, 120, 144, 165, 180, 240];
 /** Refreshes per measurement; so many quick ones in a row prove a faster screen even while every refresh is drawn. */
 const WINDOW = 30, PROOF = 20;
@@ -28,13 +28,12 @@ export interface Moment {
  */
 export function refreshesPerPicture(wish: number, hertz: number): number {
   const low = Math.max(1, Math.floor(hertz / wish)), off = (n: number): number => Math.abs(Math.log(hertz / n / wish));
-  return off(low + 1) < off(low) ? low + 1 : low;
+  return off(low + 1) * TOO_FEW < off(low) ? low + 1 : low;
 }
 
 /** Finds out the refresh rate and says when the next picture may come. One call per refresh, before the picture. */
 export class Pacemaker {
   readonly #pace: Pace;
-  readonly #handheld: boolean;
   #last = -1;
   #drawn = -Infinity;
   /** The refresh before this one had no picture, so nothing can have delayed this one. */
@@ -42,19 +41,16 @@ export class Pacemaker {
   readonly #spans: number[] = [];
   #quick = 0;
 
-  constructor(pace: Pace, handheld: boolean) {
+  constructor(pace: Pace) {
     this.#pace = pace;
-    this.#handheld = handheld;
   }
 
   /** Shortest time since the last picture in milliseconds. `now` = time stamp of the refresh. */
-  next({ limit = 'auto', menu, focused }: Moment, now: number): number {
+  next({ limit = '30', menu, focused }: Moment, now: number): number {
     this.#listen(now);
     const pace = this.#pace, { hertz } = pace;
-    pace.automatic = limit === 'auto';
-    const wish = pace.measuring ? AT_SOCKET : limit === 'screen' ? hertz : limit === 'auto' ? this.#usual() : Number(limit);
+    const wish = pace.measuring ? MEASURED : limit === 'screen' ? hertz : Number(limit);
     let every = refreshesPerPicture(wish, hertz);
-    if (pace.automatic && pace.slower && every / (every + 1) >= SMALL_STEP && hertz / (every + 1) >= LEAST) every++;
     pace.target = hertz / every;
     if (menu) every = Math.max(every, refreshesPerPicture(MENU, hertz));
     // Half a refresh early: time stamps tremble, and the screen waits for its refresh anyway.
@@ -62,12 +58,6 @@ export class Pacemaker {
     this.#idle = now - this.#drawn < shortest;
     if (!this.#idle) this.#drawn = now;
     return shortest;
-  }
-
-  #usual(): number {
-    const { battery } = this.#pace;
-    // Safari and Firefox keep the battery to themselves; a computer counts as plugged in there.
-    return this.#handheld || (battery && !battery.charging) ? ON_BATTERY : AT_SOCKET;
   }
 
   #listen(now: number): void {
@@ -90,7 +80,7 @@ export class Pacemaker {
 interface Battery extends EventTarget { charging: boolean; level: number }
 interface Pressure { observe(source: 'cpu', options: { sampleInterval: number }): Promise<void> }
 
-/** Battery and load, where the browser tells. Everything works without them. */
+/** Battery and load for the heat test and the governor, where the browser tells. Everything works without them. */
 function watchDevice(pace: Pace): void {
   const { getBattery } = navigator as Navigator & { getBattery?(): Promise<Battery> };
   getBattery?.call(navigator).then((b) => {
@@ -113,7 +103,7 @@ let maker: Pacemaker | undefined;
 /** Everything above what the eye needs only heats the device and empties the battery. Asked by the kernel at every refresh. */
 export function shortestFrame(moment: Moment): number {
   if (!maker) {
-    maker = new Pacemaker(PACE, isHandheld());
+    maker = new Pacemaker(PACE);
     watchDevice(PACE);
   }
   return maker.next(moment, Number(document.timeline?.currentTime ?? performance.now()));

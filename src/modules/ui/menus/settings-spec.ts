@@ -40,9 +40,9 @@ export const SETTING_GROUPS: readonly SettingGroup[] = [
         ],
       },
       {
-        kind: 'choice', key: 'fpsLimit', fallback: 'auto', name: { tr: 'Kare hızı', en: 'Frame rate' },
-        hint: { tr: 'Otomatik, telefonda ve pilde daha az, prizde daha çok kare çizer. Az kare cihazı serin tutar.', en: 'Automatic draws fewer on phones and on battery, more when plugged in. Fewer frames keep the device cool.' },
-        options: [{ value: 'auto', name: { tr: 'Otomatik', en: 'Automatic' } }, { value: '20', name: same('20') }, { value: '30', name: same('30') }, { value: '40', name: same('40') }, { value: '60', name: same('60') }, { value: 'screen', name: { tr: 'Ekran kadar', en: 'As the screen' } }],
+        kind: 'choice', key: 'fpsLimit', fallback: '30', name: { tr: 'Kare hızı', en: 'Frame rate' },
+        hint: { tr: '30 kare cihazı serin tutar ve pili korur. 60 daha akıcıdır ama daha çok ısıtır.', en: '30 keeps the device cool and saves battery. 60 is smoother but warmer.' },
+        options: [{ value: '20', name: same('20') }, { value: '30', name: same('30') }, { value: '40', name: same('40') }, { value: '60', name: same('60') }, { value: 'screen', name: { tr: 'Ekran kadar', en: 'As the screen' } }],
       },
       { kind: 'slider', key: 'renderScale', name: { tr: 'Çözünürlük', en: 'Resolution' }, min: 0.5, max: 1, step: 0.05, unit: 'percent' },
       { kind: 'slider', key: 'viewDistance', name: { tr: 'Görüş uzaklığı', en: 'View distance' }, min: 0.5, max: 2, step: 0.1, unit: 'times' },

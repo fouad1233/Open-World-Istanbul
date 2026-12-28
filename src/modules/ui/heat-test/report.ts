@@ -20,7 +20,7 @@ export function writeReport(facts: Facts, rows: readonly Row[]): string {
   const clock = (s: number): string => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, n = (v: number): string => (v ? v.toFixed(1) : '-');
   const lines = rows.map((r) => [
     clock(r.at), n(r.fps), n(r.worst), n(r.card), n(r.cpu), r.pixels.join('x'), r.level, Math.round(r.target), r.calls,
-    r.battery === undefined ? '-' : `${Math.round(r.battery)}${r.charging ? '+' : ''}`, r.pressure ?? '-', r.heat.replaceAll(', ', '+').replaceAll(' ', ''),
+    r.battery === undefined ? '-' : `${Math.round(r.battery)}${r.charging ? '+' : ''}`, r.pressure ?? '-', r.heat.replaceAll(' ', ''),
   ].join(' '));
   return ['OPEN WORLD ISTANBUL heat test 1', ...Object.entries(facts).map(([k, v]) => `${k}: ${v}`), COLUMNS, ...lines, 'end'].join('\n');
 }

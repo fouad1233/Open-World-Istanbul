@@ -344,7 +344,6 @@ export class RenderSystem implements RenderService {
       goalMs: 1000 / PACE.target, cardMs: this.#clock.exact ? gpuMs : 0, work: (width * height + triangles * TRIANGLE) / 1e6,
       scene: Math.round(this.#night() * 2) * 2 + (globals.wetness.value > 0.3 ? 1 : 0), pressed: PACE.pressure === 'serious' || PACE.pressure === 'critical',
     });
-    PACE.slower = this.#governor.slower;
     if (change === 'scale') this.#resized = true;
     if (change === 'better') {
       this.#ctx.log('render').info(`quality ${this.#governor.better} from the next start on`);

@@ -128,13 +128,13 @@ A change of preset builds every shader anew: the player sees the loading cover f
 
 A device gets hot when it does more than anybody sees. So:
 
-- *Otomatik* draws 40 pictures a second on phones and on a battery, 60 at the socket, always a whole number of refreshes (`src/app/pace.ts`, setting *Kare hızı*); 30 behind the start menu, 11 in a window nobody is working in;
+- 30 pictures a second on every device until the player chooses another number, always a whole number of refreshes (`src/app/pace.ts`, setting *Kare hızı*); never more than 30 behind the start menu, 11 in a window nobody is working in;
 - the governor lets the picture get sharper only while the card needs less than 10 ms, whatever the pace: the rest that a limit gives is what cools;
 - a paused game whose camera stands still is drawn four times a second;
 - the preset is the richest one with which the card works 60 % of the time or less (`calibration.ts`), not the richest one that just fits;
 - **heat**: `governor-heat.ts` compares the time of the card per million pixels in the last minute (its cheapest quarter) with the dearer end of the first two minutes in the same kind of light. A quarter more, while
   the card is busy for 65 % of the picture = the device throttles. Without a clock of the card (most WebGL2) it counts pictures that come late: 7 % more than usual, a minute long. Then one small step: 5 % fewer pixels per side, at most
-  three, a minute apart; if the picture is already at its smallest, and only in *Otomatik*, one refresh more per picture (`PACE.slower`, 40 → 30). After two and a half cool minutes one step comes back;
+  three, a minute apart. After two and a half cool minutes one step comes back;
 - F3 *pace*: target, Hz, heat, battery, load. *Isı testi* in the settings (`src/modules/ui/heat-test`) writes all of it down for ten minutes;
 - *Hız raporu* in the settings (`showFps`) prints one line to photograph: frame rate and target, longest frame, processor and card in milliseconds, preset, pixels of the scene → of the canvas, draw calls, triangles, WebGPU or WebGL2.
 

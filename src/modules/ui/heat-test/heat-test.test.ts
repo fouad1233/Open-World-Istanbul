@@ -54,9 +54,9 @@ describe('story', () => {
 });
 
 it('the report is one block of plain lines', () => {
-  const text = writeReport({ version: 'v', browser: 'b', system: 's', chip: 'c', api: 'WebGL2', screen: '1x1', settings: 'q', length: '600 of 600 s' }, ride(() => ({ heat: 'warm 1, slower' }), 2)), lines = text.split('\n');
+  const text = writeReport({ version: 'v', browser: 'b', system: 's', chip: 'c', api: 'WebGL2', screen: '1x1', settings: 'q', length: '600 of 600 s' }, ride(() => ({ heat: 'warm 1' }), 2)), lines = text.split('\n');
   expect(lines).toHaveLength(13);
-  expect(lines[11]).toBe('0:20 40.0 36.0 9.0 4.0 1200x540 medium 40 300 90 - warm1+slower');
+  expect(lines[11]).toBe('0:20 40.0 36.0 9.0 4.0 1200x540 medium 40 300 90 - warm1');
   expect(text.length * 5).toBeLessThan(8000);
 });
 
