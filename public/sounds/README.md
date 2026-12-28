@@ -1,4 +1,8 @@
-# Recorded sounds of the vehicles
+# Sounds
+
+`pack-*.mp3` (3 MB) are our own work: all computed sounds of the `audio` and the `ambience` module, drawn once by [`tools/sounds/pack.mjs`](../../tools/sounds/README.md) (`near` also holds the takes of doors, gears, starter and handbrake from `cabin`). The other files are:
+
+## Recorded sounds of the vehicles
 
 Cut from real recordings by [`tools/sounds/cut.py`](../../tools/sounds/README.md); where every take lies is written in `src/modules/engine/audio/samples/takes.ts`.
 MP3, mono, 32 kHz, 80 kbit/s, 1.3 MB together. A file is loaded when its first vehicle comes near.

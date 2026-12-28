@@ -5,7 +5,8 @@ flowchart LR
   T[takes.ts<br/>written by tools/sounds/cut.py] --> L[library.ts<br/>fetch once, decode off the main thread]
   F[public/sounds/*.mp3] --> L
   L -->|loops| E[live/engine.ts, horns.ts, road.ts]
-  L -->|one-shots| C[dsp/clips.ts]
+  PK[pack.ts<br/>written by tools/sounds/pack.mjs] --> C[dsp/clips.ts]
+  L -->|one-shots and beds| C
 ```
 
 - Loops play inside the whole file with `loopStart` and `loopEnd`. Every loop has a margin of itself around it, so the delay that MP3 decoders add does no harm.

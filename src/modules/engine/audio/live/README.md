@@ -21,7 +21,7 @@ flowchart LR
 | `road.ts` | tyres on 11 surfaces, skid (recorded rubber, computed gravel), wind, metal scrape |
 | `gears.ts` | whine of the straight-cut reverse gear |
 | `horns.ts` | car and scooter recorded; air horns and the two-tone ferry computed |
-| `clip-voice.ts` | plays a drawn sound |
+| `clip-voice.ts` | plays a piece of a stored file |
 
 - `rpm` of `engine.jet` is 0..10000 (hundredths of a percent of fan speed), of `engine.rotor` the main rotor, about 390.
 - `load` opens the low-pass, `rpm` hardly does; `loud` adds dB at full load (sports cars 4), `cabin` 1 is the engine from the driver's seat.

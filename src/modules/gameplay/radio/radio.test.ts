@@ -176,6 +176,18 @@ describe('Street', () => {
     expect(playing.size).toBe(0);
   });
 
+  it('keeps the song while somebody walks along a row of shops', () => {
+    const { street, playing, around } = setup();
+    const ids = Array.from({ length: 200 }, (_, i) => i).filter((i) => shopPlays(i, 12)).slice(0, 6), changes: string[] = [];
+    const row = ids.map((id, i) => ({ id, x: i * 6, z: 4 }) as PoiRecord);
+    for (let x = 0; x < 26; x += 0.5) {
+      street.update(1, () => ({ ...around, ear: { x, y: 0, z: 0 }, pois: () => row }));
+      const now = [...playing].join();
+      if (now !== changes.at(-1)) changes.push(now);
+    }
+    expect(changes).toHaveLength(1);
+  });
+
   it('hears a shop from the pavement, not from inside a building', () => {
     const { street, around } = setup();
     const shop = { id: Array.from({ length: 50 }, (_, i) => i).find((i) => shopPlays(i, 12))!, x: 6, z: 0 } as PoiRecord;
