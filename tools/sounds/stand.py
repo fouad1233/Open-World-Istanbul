@@ -150,8 +150,8 @@ def picture(path, items):
         f, _, s = spectrogram(mono, rate, nperseg=2048, noverlap=0, scaling='spectrum')
         db = 10 * np.log10(s + 1e-12)
         w = 1800
-        cols = np.array_split(np.arange(db.shape[1]), w)
-        small = np.stack([db[:, c].max(axis=1) if len(c) else db[:, 0] for c in cols], axis=1)
+        edge = np.linspace(0, db.shape[1], w + 1).astype(int)
+        small = np.stack([db[:, a:max(b, a + 1)].max(axis=1) for a, b in zip(edge[:-1], edge[1:])], axis=1)
         ys = np.geomspace(40, 16000, 230)
         img = small[[int(np.argmin(np.abs(f - y))) for y in ys[::-1]]]
         v = np.clip((img + 95) / 65, 0, 1)

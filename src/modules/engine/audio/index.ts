@@ -19,8 +19,8 @@ let off: Unsubscribe[] = [];
 
 const unlock = (): void => stage.unlock();
 const visibility = (): void => stage.sleep(document.hidden);
-/** Fingers instead of a mouse: half the voices and no echo. */
-const isPhone = (): boolean => matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
+/** Fingers first, also with a pen in the case: half the voices, no echo, louder. */
+const isPhone = (): boolean => matchMedia('(pointer: coarse)').matches;
 
 export default {
   /** The menu has sounds too; the world is silenced by the mixing desk. */
