@@ -146,7 +146,7 @@ export class Stage implements AudioService {
     if (!ctx) return sound;
     sound.mix(this.ear, this.muffle, this.#wet, ctx.currentTime);
     // Two modules that react to the same event, or two pistols in the same frame, would only double the volume.
-    if (!loop && this.#doubles.again(id, ctx.currentTime, sound.gain)) {
+    if (!loop && this.#doubles.again(id, ctx.currentTime, sound.gain, info.gap)) {
       this.#sounds.delete(sound);
       return SILENT;
     }

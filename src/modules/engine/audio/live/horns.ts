@@ -19,10 +19,7 @@ interface HornSpec {
 
 const HORNS: Record<string, HornSpec> = {
   truck: { notes: [[185, 0], [233, 0.015], [311, 0.02]], bell: [[620, 1, 6], [1400, 1.2, 4]], bright: 2600, attack: 0.05, release: 0.1, sag: 0.95, breath: 0.04, level: -14 },
-  bus: { notes: [[294, 0], [370, 0]], bell: [[850, 1, 6], [1900, 1.2, 3]], bright: 2800, attack: 0.03, release: 0.06, sag: 0.97, breath: 0.01, level: -15 },
   boat: { notes: [[262, 0], [330, 0]], bell: [[720, 1.2, 7], [1700, 1.5, 7]], bright: 3600, attack: 0.03, release: 0.09, sag: 0.96, breath: 0.03, level: -5 },
-  // The Bosphorus ferry: a deep note, then the second one joins.
-  ferry: { notes: [[98, 0], [147, 0.32]], bell: [[290, 1, 6], [690, 1.3, 7]], bright: 1900, attack: 0.22, release: 0.55, sag: 0.93, breath: 0.12, level: -1 },
   tram: { notes: [[330, 0], [392, 0]], bell: [[1000, 1.4, 7], [2300, 1.6, 6]], bright: 4000, attack: 0.02, release: 0.08, sag: 0.98, breath: 0.01, level: -5 },
   train: { notes: [[277, 0], [330, 0.02], [415, 0.03]], bell: [[830, 1, 7], [1900, 1.4, 7]], bright: 4200, attack: 0.09, release: 0.3, sag: 0.94, breath: 0.07, level: -3.5 },
 };
@@ -32,6 +29,16 @@ const RECORDED: Record<string, { rate: number; level: number; bright: number }> 
   car: { rate: 1, level: -13.2, bright: 2400 },
   scooter: { rate: 1.19, level: -15.2, bright: 2800 },
 };
+/** Whole blasts out of the packs: the tongue, then the steady part between the two seconds of `hold` until the button is let go, then `release`. */
+const BLASTS: Record<string, { hold: readonly [number, number]; release: number }> = {
+  ferry: { hold: [1.2, 4.17665], release: 0.7 },
+  bus: { hold: [0.6, 1.72875], release: 0.08 },
+};
+const blast = (id: string): LiveFactory => (ctx, output) => {
+  const rig = new Rig(ctx, output), { hold, release } = BLASTS[id]!;
+  rig.keep(`horn.${id}`, 1, rig.out, hold);
+  return rig.voice(undefined, release);
+};
 const recorded = (id: string): LiveFactory => (ctx, output) => {
   const h = RECORDED[id]!, rig = new Rig(ctx, output), level = rig.gain(0, rig.filter('lowpass', h.bright, 0.5));
   rig.take('horn.car', 0, h.rate, level, () => rig.glide(level.gain, fromDb(h.level), 0.012));
@@ -40,6 +47,7 @@ const recorded = (id: string): LiveFactory => (ctx, output) => {
 
 export function horn(id: string): LiveFactory {
   if (id in RECORDED) return recorded(id);
+  if (id in BLASTS) return blast(id);
   const h = HORNS[id]!;
   return (ctx, output) => {
     const rig = new Rig(ctx, output), t = ctx.currentTime, low = rig.filter('lowpass', h.bright, 0.7);
@@ -63,4 +71,4 @@ export function horn(id: string): LiveFactory {
   };
 }
 
-export const HORN_IDS = [...Object.keys(HORNS), ...Object.keys(RECORDED)];
+export const HORN_IDS = [...Object.keys(HORNS), ...Object.keys(RECORDED), ...Object.keys(BLASTS)];

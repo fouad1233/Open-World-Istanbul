@@ -99,7 +99,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 const loaded = async (): Promise<void> => {
   arrive();
-  for (let i = 0; i < 20; i++) await Promise.resolve();
+  for (let i = 0; i < 80; i++) await Promise.resolve();
 };
 
 describe('Stage', () => {

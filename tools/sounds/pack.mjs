@@ -8,9 +8,11 @@
  * `step.asphalt-1.wav` to `step.asphalt-6.wav`; as many as there are become the takes of that id. They are written to
  * `public/sounds/real-*.mp3`, the computed sound of the same id is left out, and nothing else in the game has to change. The folder must hold
  * all recordings that shall be used; without `--real` those of the last time stay as they are.
+ * `sources.json` in the same folder is optional, one entry per file: `level` (dB; a take stays as much louder or softer than its family as it
+ * says) and `encode` (`{ rate, kbps }`; ids that want another quality than their group get a file of their own).
  */
 import { spawnSync } from 'node:child_process';
-import { readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
@@ -35,13 +37,18 @@ const ambience = await load('/src/modules/gameplay/ambience/sounds/recipes.ts'),
 const TABLES = { audio: '/src/modules/engine/audio/samples/pack.ts', ambience: '/src/modules/gameplay/ambience/sounds/pack.ts' };
 
 /** Id -> its recordings, in the order of their numbers. */
-const real = new Map(), kept = { audio: {}, ambience: {} };
+const real = new Map(), kept = { audio: {}, ambience: {} }, notes = folder && existsSync(join(folder, 'sources.json')) ? JSON.parse(readFileSync(join(folder, 'sources.json'), 'utf8')) : [];
 if (folder) {
   const names = readdirSync(folder).map((name) => /^(.+)-(\d+)\.(wav|flac|mp3|ogg)$/.exec(name)).filter(Boolean).sort((a, b) => a[2] - b[2]);
   for (const [name, id] of names) real.set(id, [...(real.get(id) ?? []), join(folder, name)]);
   const strange = [...real.keys()].filter((id) => !(id in recipes) && !(id in ambience.RECIPES));
   if (strange.length) console.log(`no recipe (it says loop, level, length), left out: ${strange.join(', ')}`);
 } else for (const [module, path] of Object.entries(TABLES)) for (const [id, place] of Object.entries((await load(path)).PACK)) if (place.file.startsWith('real-')) kept[module][id] = place;
+/** How many dB a take is off the middle of its family. */
+function shade(id, path) {
+  const family = notes.filter((n) => n.id === id && Number.isFinite(n.level)), own = family.find((n) => path.endsWith(`/${n.file}`));
+  return own ? own.level - family.reduce((a, n) => a + n.level, 0) / family.length : 0;
+}
 const isReal = (module, id) => real.has(id) || id in kept[module];
 
 function ffmpeg(args, input) {
@@ -95,7 +102,6 @@ class Bundle {
       i += p.length;
     }
     for (const x of all) peak = Math.max(peak, Math.abs(x));
-    if (!this.parts.length) return;
     const path = `${ROOT}public/sounds/${this.file}.mp3`;
     if (!dry) ffmpeg(['-y', '-f', 'f32le', '-ar', String(this.rate), '-ac', this.stereo ? '2' : '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', `${this.kbps}k`, '-map_metadata', '-1', path], bytes(all));
     console.log(`${this.file.padEnd(13)} ${Object.keys(this.places).length} sounds ${this.seconds.toFixed(0)} s, peak ${peak.toFixed(2)}, ${dry ? Math.round(this.seconds * this.kbps / 8) : Math.round(statSync(path).size / 1000)} kB`);
@@ -104,31 +110,43 @@ class Bundle {
 const table = (bundles, old, note) => `// Written by tools/sounds/pack.mjs: do not edit by hand.\n\n/** ${note} */\nexport const PACK: Record<string, { file: string; rate: number; takes: ReadonlyArray<readonly [at: number, length: number]> }> = {\n${bundles
   .flatMap((b) => Object.entries(b.places).map(([id, takes]) => [id, { file: b.file, rate: b.rate, takes }])).concat(Object.entries(old)).map(([id, p]) => `  '${id}': { file: '${p.file}', rate: ${p.rate}, takes: ${JSON.stringify(p.takes).replaceAll(',', ', ')} },`).join('\n')}\n};\n`;
 
-const bundles = BUNDLES.map((b) => new Bundle(b)), recordings = BUNDLES.map((b) => new Bundle({ ...b, file: `real-${b.name}` }));
+const bundles = BUNDLES.map((b) => new Bundle(b)), recordings = { audio: new Map(), ambience: new Map() };
+/** The file a recording goes into. */
+function shelf(module, group, id) {
+  const { rate, kbps } = { ...group, ...notes.find((n) => n.id === id)?.encode }, usual = rate === group.rate && kbps === group.kbps;
+  const file = `real-${group.name}${usual ? '' : `-${rate / 1000}k${kbps}`}`, shelves = recordings[module];
+  if (!shelves.has(file)) shelves.set(file, new Bundle({ ...group, file, rate, kbps }));
+  return shelves.get(file);
+}
 for (const [id, r] of Object.entries(recipes)) {
   if (real.has(id)) for (const path of real.get(id)) {
     const channels = decode(path);
-    normalise(channels, 48000, r.level, !!r.loop);
-    recordings.find((x) => x.take(r, id)).add(id, { channels, sampleRate: 48000 }, !!r.loop);
+    normalise(channels, 48000, r.level + shade(id, path), !!r.loop);
+    shelf('audio', BUNDLES.find((x) => x.take(r, id)), id).add(id, { channels, sampleRate: 48000 }, !!r.loop);
   }
   if (isReal('audio', id)) continue;
   const b = bundles.find((x) => x.take(r, id));
-  for (let v = 0; v < (r.variants ?? 1); v++) b.add(id, r.draw ? bake(id, v) : recorded(id, v, r.level), !!r.loop);
+  if (r.draw || id in OTHER_TAKES) for (let v = 0; v < (r.variants ?? 1); v++) b.add(id, r.draw ? bake(id, v) : recorded(id, v, r.level), !!r.loop);
 }
-const air = new Bundle({ name: 'ambience', rate: 24000, kbps: 40 }), street = new Bundle({ name: 'ambience', file: 'real-ambience', rate: 32000, kbps: 48 });
+const AIR = { name: 'ambience', rate: 24000, kbps: 40 }, air = new Bundle(AIR);
 for (const [id, r] of Object.entries(ambience.RECIPES)) {
   for (const path of real.get(id) ?? []) {
     const [l, right] = decode(path);
-    street.add(id, { channels: [level(l.map((x, i) => (x + right[i]) / 2), r.db)], sampleRate: 48000 }, r.loop);
+    shelf('ambience', AIR, id).add(id, { channels: [level(l.map((x, i) => (x + right[i]) / 2), r.db + shade(id, path))], sampleRate: 48000 }, r.loop);
   }
   for (let v = 0; v < (ambience.VARIANTS[id] ?? 1) && !isReal('ambience', id); v++) {
     const w = ambience.render(id, v);
     air.add(id, { channels: [w.samples], sampleRate: w.rate }, r.loop);
   }
 }
-for (const b of [...bundles, ...recordings, air, street]) b.write();
+const shelves = [...bundles, ...recordings.audio.values(), air, ...recordings.ambience.values()].filter((b) => b.parts.length);
+for (const b of shelves) b.write();
+if (!dry) for (const old of readdirSync(`${ROOT}public/sounds`)) {
+  const file = old.slice(0, -4), needed = shelves.some((b) => b.file === file) || Object.values(kept).some((k) => Object.values(k).some((p) => p.file === file));
+  if (/^(pack|real)-.*\.mp3$/.test(old) && !needed) rmSync(`${ROOT}public/sounds/${old}`);
+}
 if (!dry) {
-  writeFileSync(ROOT + TABLES.audio.slice(1), table([...bundles, ...recordings], kept.audio, 'Sound id -> file in `public/sounds` and its takes in seconds.'));
-  writeFileSync(ROOT + TABLES.ambience.slice(1), table([air, street], kept.ambience, 'Sound id -> file in `public/sounds` and its takes in seconds.'));
+  writeFileSync(ROOT + TABLES.audio.slice(1), table([...bundles, ...recordings.audio.values()], kept.audio, 'Sound id -> file in `public/sounds` and its takes in seconds.'));
+  writeFileSync(ROOT + TABLES.ambience.slice(1), table([air, ...recordings.ambience.values()], kept.ambience, 'Sound id -> file in `public/sounds` and its takes in seconds.'));
 }
 await vite.close();

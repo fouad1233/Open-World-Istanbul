@@ -144,19 +144,19 @@ export const windSpeed: LiveFactory = (ctx, output) => {
   }, 0.15);
 };
 
-/** Bodywork along a wall. */
+/** Bodywork along a wall: metal dragged over concrete, faster and higher with the speed. */
 export const scrape: LiveFactory = (ctx, output) => {
-  const rig = new Rig(ctx, output), master = rig.gain(0), rough = rig.gain(0.35, master), depth = rig.gain(2.4, rough.gain);
-  const teeth = rig.loop(stones(ctx), 1, depth), modes = [610, 1430, 2380, 3720, 5600].map((hz) => rig.filter('bandpass', hz, 9, rig.gain(1, rough)));
-  for (const m of modes) rig.noise('white', m, m.frequency.value / 6000);
-  rig.noise('pink', rig.filter('bandpass', 900, 0.5, rig.gain(0.4, rough)));
-  let speed = 5;
+  const rig = new Rig(ctx, output), level = rig.gain(0);
+  let speed = 5, source: Source | null = null;
   const update = (): void => {
     const x = clamp(speed / 20, 0, 1.3);
-    rig.tune(teeth, 0.25 + 1.5 * x, 0.05);
-    modes.forEach((m, i) => rig.glide(m.frequency, [610, 1430, 2380, 3720, 5600][i]! * (0.85 + 0.25 * x), 0.05));
-    rig.glide(master.gain, 0.7 * x ** 0.6, 0.04);
+    if (source) rig.tune(source, 0.75 + 0.45 * x, 0.05);
+    rig.glide(level.gain, 1.4 * x ** 0.6, 0.04);
   };
+  rig.keep('crash.scrape', 1, level, undefined, (s) => {
+    source = s;
+    update();
+  });
   update();
   return rig.voice((name, value) => {
     if (name !== 'speed') return;

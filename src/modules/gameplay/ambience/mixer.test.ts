@@ -51,7 +51,7 @@ describe('mixer', () => {
     run(m, { ...emptyPlace(), hour: 3, season: 'winter' }, 120);
     expect(m.playing()).toEqual([]);
     run(m, { ...emptyPlace(), market: 1, shops: 1, people: 1, water: 1 });
-    expect(s.calls).toContain('ambience.market-cry');
+    expect(s.calls).toContain('people.market');
     expect(s.calls).toContain('animal.gull');
     m.dispose();
     expect(m.voices).toBe(0);
