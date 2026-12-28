@@ -37,6 +37,9 @@ export class Roads extends RoadGraph implements RoadGraphService {
 }
 
 let roads: Roads;
+/** Seconds between the moment when all modules run and the tables of the route search: by then the start menu is open. */
+const TABLES_AFTER = 12;
+let timer: ReturnType<typeof setTimeout> | undefined;
 
 export default {
   async init({ services, time, debug, log, params }) {
@@ -60,11 +63,17 @@ export default {
     debug.value('World', 'last route', () => `${roads.router.settled} steps, ${(roads.router.cost / 60).toFixed(1)} min`);
   },
 
-  start({ services, log }) {
+  start({ services, events, log }) {
     if (!roads.edgeCount) return;
-    // Some seconds of work for one worker, so only now that the city stands. The search works without these tables, only slower.
-    const { nodes, edges, length, ends, touch, touchStart, reach } = roads.data;
-    void services.get('jobs').run('roads/landmarks', { nodes, edges, length, ends, touch, touchStart, reach }, { priority: -10 })
-      .then((tables) => (roads.router.tables = tables), (e: unknown) => log('roads').warn('no landmark tables:', e));
+    // Some seconds of work for one worker, which the first tiles need more. The search works without these tables, only slower.
+    events.once('kernel:ready', () => (timer = setTimeout(() => {
+      const { nodes, edges, length, ends, touch, touchStart, reach } = roads.data;
+      void services.get('jobs').run('roads/landmarks', { nodes, edges, length, ends, touch, touchStart, reach }, { priority: -10 })
+        .then((tables) => (roads.router.tables = tables), (e: unknown) => log('roads').warn('no landmark tables:', e));
+    }, TABLES_AFTER * 1000)));
+  },
+
+  dispose() {
+    clearTimeout(timer);
   },
 } satisfies GameModule;
