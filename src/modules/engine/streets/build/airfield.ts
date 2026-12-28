@@ -100,6 +100,23 @@ export function buildAirfield(plan: Plan, out: MarkWriter, fields: readonly Airf
     for (const t of field.taxiways) if (near(plan, t.line, 30)) taxiway(paint, t);
     for (const s of field.stands) if (near(plan, s, 10)) stand(paint, field, s);
     for (const h of field.holds) if (near(plan, h, 30)) hold(paint, field, h);
+    if (near(plan, field.taxiways.flatMap((t) => t.line), 100)) apronEdges(paint);
+  }
+}
+
+/** Yellow line along every edge of a concrete apron; the cuts at the border of the tile get none. */
+function apronEdges(paint: Painter): void {
+  const { surfaces: s, x, z } = paint.plan.tile;
+  const onBorder = (a: number, b: number): boolean => Math.abs(a - b) < 0.1 && (a < 0.1 || a > TILE_SIZE - 0.1);
+  for (let p = 0; p < s.count; p++) {
+    if (s.ground[p] !== APRON) continue;
+    for (let r = s.polyStart[p]; r < s.polyStart[p + 1]; r++) {
+      const from = s.ringStart[r], n = s.ringStart[r + 1] - from;
+      for (let i = 0; i < n; i++) {
+        const a = (from + i) * 2, b = (from + ((i + 1) % n)) * 2, ax = s.xz[a], az = s.xz[a + 1], bx = s.xz[b], bz = s.xz[b + 1];
+        if (!onBorder(ax, bx) && !onBorder(az, bz) && Math.hypot(bx - ax, bz - az) > 2) paint.band([x + ax, z + az], [x + bx, z + bz], 0.6, MARK.yellow);
+      }
+    }
   }
 }
 
