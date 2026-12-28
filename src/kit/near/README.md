@@ -24,7 +24,7 @@ live(ctx, site) {
 | File | |
 | --- | --- |
 | `near-copies.ts` | `nearCopies`: builds the kinds, shows the copies of a piece and gives them back; everything goes through `jobs.main` |
-| `places.ts` | `NearSpot`, `NearPiece`, `distanceTo`, `placements`; no scene, no services |
+| `places.ts` | `NearSpot`, `NearPiece`; how far away a piece is and the matrices of its copies; no scene, no services |
 
 - All positions are in the frame of the landmark. A drawing has its front to −Z and its foot at y = 0; `ry` turns it, `up` leans it with a floor that climbs.
 - **What it costs.** Every kind of a piece is one draw call per class of material, without a shadow. Pieces of about 12 m, three to five kinds in each, at most 6,000 triangles a kind.

@@ -1,7 +1,8 @@
 import { Group, Mesh, Object3D } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
 import type { GameContext, LandmarkSite, ModelBuilderApi } from '@contracts';
-import { distanceTo, HIDE, LOOK, nearCopies, type NearPiece, placements, SHOW } from './index.ts';
+import { HIDE, LOOK, nearCopies, SHOW } from './near-copies.ts';
+import { distanceTo, type NearPiece, placements } from './places.ts';
 
 describe('places', () => {
   it('measures the way to a piece, height only beyond 4 m', () => {
