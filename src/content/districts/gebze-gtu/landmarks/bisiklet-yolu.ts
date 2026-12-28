@@ -10,8 +10,9 @@ const HALF = 0.75, LIFT = 0.035;
 export default {
   build(b) {
     for (const flat of LANES as readonly (readonly number[])[]) {
-      const p: Vec3[] = [];
-      for (let i = 0; i < flat.length; i += 3) p.push([flat[i]! / 100, flat[i + 1]! / 100 + LIFT, flat[i + 2]! / 100]);
+      // On the horizon every third point is enough, a little higher so that the ground does not swallow the longer pieces.
+      const p: Vec3[] = [], step = b.lod === 2 ? 9 : 3, up = b.lod === 2 ? 0.2 : LIFT;
+      for (let i = 0; i < flat.length; i += i + step < flat.length || i === flat.length - 3 ? step : flat.length - 3 - i) p.push([flat[i]! / 100, flat[i + 1]! / 100 + up, flat[i + 2]! / 100]);
       if (p.length > 1) lane(b, p);
     }
   },
