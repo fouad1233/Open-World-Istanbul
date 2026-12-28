@@ -10,9 +10,10 @@
  *   npm run -s profile -- --json before.json            save the numbers; --against before.json prints both
  *   npm run -s profile -- --dist /tmp/new --versus /tmp/old --rounds 2     two builds in turn, the only fair comparison on a shared machine
  *   npm run -s profile -- --triangles [--presets low,high] [--places taksim,levent] [--json f] [--against f]     what is drawn, by pass and module
+ *   npm run -s profile -- --card [--screens medium,phone] [--places taksim,galata,istiklal] [--pictures 10] [--webgl] [--live] [--json f] [--against f]     what a picture costs the card, by material; --live = of the development server
  *   npm run -s profile -- --mbit 50 --ping 30           a slower line, shared by all files
  *
- * The graphics card is left out: WebGPU calls that draw, upload or compile do nothing (`--card` lets the software card work).
+ * The graphics card is left out: WebGPU calls that draw, upload or compile do nothing (`--draw` lets the software card work).
  * So the times are those of our own code and of three.js. Processor time counts; wall time depends on who else uses the machine.
  */
 import { createRequire } from 'node:module';
@@ -24,7 +25,7 @@ import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { launchBrowser } from '../lib/browser.mjs';
-import { browserSlot, ROOT } from '../lib/dev-server.mjs';
+import { browserSlot, devServer, ROOT } from '../lib/dev-server.mjs';
 import { patiently } from '../lib/patience.mjs';
 import { answerQuestions, followTrack, travel, watchShaders } from './profile-moves.mjs';
 import { readHeap, readProfile, sorted, waiting } from './profile-read.mjs';
@@ -34,14 +35,14 @@ await patiently(fileURLToPath(import.meta.url), process.argv.slice(2), 'npm run 
 const { values: o } = parseArgs({
   options: {
     dist: { type: 'string', default: join(tmpdir(), 'owi-profile-dist') }, build: { type: 'boolean' }, walk: { type: 'string' }, drive: { type: 'string' }, fly: { type: 'string' }, heap: { type: 'boolean' }, json: { type: 'string' }, against: { type: 'string' },
-    quality: { type: 'string', default: 'high' }, query: { type: 'string', default: '' }, mbit: { type: 'string' }, ping: { type: 'string', default: '0' }, card: { type: 'boolean' },
+    quality: { type: 'string', default: 'high' }, query: { type: 'string', default: '' }, mbit: { type: 'string' }, ping: { type: 'string', default: '0' }, draw: { type: 'boolean' }, card: { type: 'boolean' }, live: { type: 'boolean' }, webgl: { type: 'boolean' }, screens: { type: 'string', default: 'medium,phone' }, pictures: { type: 'string', default: '10' },
     versus: { type: 'string' }, rounds: { type: 'string', default: '2' }, top: { type: 'string', default: '25' }, limit: { type: 'string', default: '200' },
     line: { type: 'string', default: 't2' }, triangles: { type: 'boolean' }, presets: { type: 'string', default: 'low,medium,high' }, places: { type: 'string' },
   },
 });
 const dist = resolve(process.cwd(), o.dist), top = Number(o.top), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-if (o.build || !existsSync(join(dist, 'index.html'))) {
+if (!o.live && (o.build || !existsSync(join(dist, 'index.html')))) {
   const { build } = await import('vite');
   await build({ root: ROOT, logLevel: 'error', build: { outDir: dist, emptyOutDir: true, minify: false, sourcemap: 'hidden', copyPublicDir: false } });
 }
@@ -116,11 +117,17 @@ try {
 } catch {
   playwright = createRequire(`${process.execPath}/../../lib/node_modules/`)('playwright');
 }
-const release = await browserSlot('heavy'), browser = await launchBrowser(playwright), deadline = performance.now() + Number(o.limit) * 1000;
-if (o.triangles) {
-  const { triangles, PLACES } = await import('./profile-triangles.mjs'), file = (name) => name && resolve(process.cwd(), name);
+const live = o.live && `${await devServer()}/index.html`, release = await browserSlot('heavy'), browser = await launchBrowser(playwright), deadline = performance.now() + Number(o.limit) * 1000;
+if (o.triangles || o.card) {
+  const file = (name) => name && resolve(process.cwd(), name), json = file(o.json), against = file(o.against), places = o.places?.split(',');
   try {
-    await triangles({ browser, base, prepare, levels: o.presets.split(','), places: o.places?.split(',') ?? Object.keys(PLACES), json: file(o.json), against: file(o.against), query: o.query });
+    if (o.card) {
+      const { card, PLACES } = await import('./profile-card.mjs');
+      await card({ browser, base: live || base, screens: o.screens.split(','), places: places ?? Object.keys(PLACES), json, against, query: o.query, pictures: Number(o.pictures), webgl: o.webgl });
+    } else {
+      const { triangles, PLACES } = await import('./profile-triangles.mjs');
+      await triangles({ browser, base: live || base, prepare, levels: o.presets.split(','), places: places ?? Object.keys(PLACES), json, against, query: o.query });
+    }
   } finally {
     await browser.close().catch(() => {});
     release();
@@ -138,7 +145,7 @@ async function visit(folder) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 } }), tab = await context.newPage();
   tab.on('console', (m) => m.type() === 'error' && complain(m.text()));
   tab.on('pageerror', (e) => complain(`uncaught: ${e.message}`));
-  await tab.addInitScript(prepare, o.card);
+  await tab.addInitScript(prepare, o.draw);
 
   // --- profilers: one on the page, one in every worker
   const system = await browser.newBrowserCDPSession(), cdp = await tab.context().newCDPSession(tab), workers = new Map(), answers = new Map();
@@ -270,7 +277,7 @@ const list = (map, count) => sorted(map, count).map(([k, v]) => `${n(v)} ms  ${k
 const old = o.versus ? mean(others.map((v) => ({ ...v.result, list: 0 }))) : o.against && JSON.parse(readFileSync(resolve(process.cwd(), o.against), 'utf8'));
 const both = (value, was, width = 8) => (old ? `${n(was ?? NaN, width)} ->` : '') + n(value, width);
 if (!started.note) console.log('NO START MENU within the time.');
-console.log(`== the start, quality ${o.quality}, ${o.card ? 'software graphics card' : 'without a graphics card'}${old ? ', before -> now' : ''}`);
+console.log(`== the start, quality ${o.quality}, ${o.draw ? 'software graphics card' : 'without a graphics card'}${old ? ', before -> now' : ''}`);
 for (const [name] of marks) console.log(`${both(result.marks[name], old?.marks[name])} ms  ${name}`);
 for (const [key, name] of [['waiting', 'nobody worked: waiting for files and timers'], ['main', 'main thread, our code and three.js'], ['workers', `workers, together (${started.inWorkers.length})`]]) console.log(`${both(result[key], old?.[key])} ms  ${name}`);
 console.log(`${both(result.bytes / 1e6, old && old.bytes / 1e6)} MB  in ${result.files.toFixed(0)} files; asked for again, from the browser's cache on a real server: ${[...new Set(asked.filter((f) => f.again).map((f) => f.path))].join(', ') || 'nothing'}`);
