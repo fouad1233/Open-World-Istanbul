@@ -6,7 +6,7 @@ red tiles and pines in the north, faculties of glass, brick and white stone arou
 ```mermaid
 flowchart LR
   O[OpenStreetMap<br/>115 ground plans] --> J[district.json<br/>places, people, props, 85 corrected buildings]
-  F[photographs, drawings,<br/>official campus map] --> L[landmarks/*.ts<br/>36 landmarks]
+  F[photographs, drawings,<br/>official campus map] --> L[landmarks/*.ts<br/>37 landmarks]
   P[landmarks/parts<br/>walls, facades, bodies, roofs] --> L
   J --> W[world, landmarks, npcs, street-props]
   L --> W
@@ -42,4 +42,8 @@ and the result in the place of `public/worlds/istanbul` of a private tree. Lines
   faces follow the drawn campus map and may differ in detail. The north side of the congress centre is taken to be like its south side.
 - The place of the Hünkâr fountain is a guess: the literature names 2257. Sokak in Çayırova, the map does not show it.
 - The emblem of the university, a butterfly, is left out everywhere. Shops on the campus have invented names.
-- Nothing can be entered yet.
+- The blue cycle lanes lie on heights baked from the compiled map (`landmarks/parts/make-lanes.mjs`): run the script again when the map or a `terrain` patch changes,
+  otherwise they float or sink by the difference. A ground class for cycle lanes in the map compiler would make them unnecessary.
+- The refectory opens the common `eatery` room; library, faculties and mosque cannot be entered yet.
+- Seen in the game: library, main gate, computer engineering, rectorate, congress centre, aerospace hall, station, café, pond, one view from the air, the library at night.
+  The other landmarks were checked as models only (form, budget, collision mesh), not walked through.

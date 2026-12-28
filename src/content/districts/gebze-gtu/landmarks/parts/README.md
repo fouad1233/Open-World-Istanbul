@@ -30,6 +30,7 @@ solar(b, 30, 12, { y: roof, z: -13 });
 | `hall.ts` | steel hall with open gables: the two aerospace halls |
 | `brick-block.ts` | the two dark brick institutes and their screen of branches |
 | `carport.ts`, `signpost.ts` | solar car parks, direction signs |
+| `make-lanes.mjs` → `lanes.json` | lays the cycle ways of the map on the ground, terrain patches of the district included |
 
 **Levels:** LOD 0 has real recesses and bars, LOD 1 flat glass on a closed wall, LOD 2 one strip of glass per storey. A dress decides by `f.b.lod`.
 **Trap:** walls reach 1.2 m into the ground, so a model on a slope shows no gap; level the ground with `terrain` all the same.
