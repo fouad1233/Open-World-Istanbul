@@ -1,6 +1,8 @@
 import type { CharacterHandle, EntityRef, GameContext, InputService, PlayerMode, Vec3, Vehicle } from '@contracts';
+import type { TransitPassage } from '@contracts/ext/boarding.ts';
 import { angleDelta } from '@core';
 import { Boarding, distanceTo, doorAtHand, wayOut, LONG, type Boarder } from './boarding.ts';
+import { Crossing } from './crossing.ts';
 import { Driving } from './driving.ts';
 import type { Intent } from './intent.ts';
 import type { Presence } from './look/presence.ts';
@@ -12,6 +14,9 @@ const BOARD_WITHIN = 5.5;
 const BAIL_SPEED = 6;
 /** Metres of air below the door from which getting out is a jump. */
 const HIGH = 4;
+
+/** A car so near (m) is meant, also when a tram stands behind it. */
+const AT_HAND = 1.6;
 
 /** What the rider needs from the person it moves. */
 export interface Person extends Boarder, EntityRef {
@@ -34,6 +39,8 @@ export class Rider {
   readonly #walker: Walker;
   readonly #presence: Presence;
   readonly #intent: Intent;
+  /** On the way through the door of something that runs by a timetable. */
+  #crossing: Crossing | null = null;
   #driving: Driving | null = null;
   #exit: { way: ReturnType<typeof wayOut>; time: number; close: () => void } | null = null;
 
@@ -53,25 +60,26 @@ export class Rider {
 
   /** The hands on the door or the legs already inside: no other animation. */
   get atDoor(): boolean {
-    return this.#exit !== null || (this.boarding !== null && this.boarding.phase !== 'walk');
+    return this.#exit !== null || this.#crossing !== null || (this.boarding !== null && this.boarding.phase !== 'walk');
   }
 
   /** Forgets a door that was not reached. */
   cancel(): void {
     if (this.atDoor) this.#walker.probe.body.setEnabled(true);
     this.boarding?.close();
-    this.boarding = null;
+    this.boarding = this.#crossing = null;
     this.#exit?.close();
     this.#exit = null;
   }
 
   boardNearest(): void {
-    const vehicles = this.#ctx.services.tryGet('vehicles');
+    const vehicles = this.#ctx.services.tryGet('vehicles'), transit = this.#ctx.services.tryGet('transit'), way = transit?.passage?.(this.#me) ?? null;
     if (!vehicles) return;
     const { x, y, z } = this.#walker.position, deck = this.#presence.carrier, yaw = this.#me.place.yaw;
     let best: Vehicle | null = null, least = Infinity;
     for (const v of vehicles.all) {
-      if (!v.alive || Math.abs(v.position.y - y) > 5 || Math.abs(v.position.x - x) + Math.abs(v.position.z - z) > 160) continue;
+      // Trams and ferries of a line are boarded as a passenger, through their doors.
+      if (!v.alive || (transit?.passage && v.tags.has('transit')) || Math.abs(v.position.y - y) > 5 || Math.abs(v.position.x - x) + Math.abs(v.position.z - z) > 160) continue;
       if (v === deck) {
         best = v;
         break;
@@ -81,7 +89,26 @@ export class Rider {
       const d = distanceTo(v, x, z), score = d + Math.abs(angleDelta(yaw, Math.atan2(x - v.position.x, z - v.position.z))) * 1.1;
       if (d < BOARD_WITHIN && score < least) [best, least] = [v, score];
     }
+    if (way && !(best && distanceTo(best, x, z) < AT_HAND)) return this.#cross(way);
     if (best) this.enter(best);
+  }
+
+  #cross(way: TransitPassage): void {
+    if (way.refusal) return void this.#ctx.events.emit('ui:toast', { text: way.refusal });
+    this.#intent.crouch = false;
+    this.#walker.crouch(false);
+    this.#crossing = new Crossing(way);
+    this.#walker.leaveCarrier(false);
+    this.#walker.probe.body.setEnabled(false);
+  }
+
+  #through(dt: number, c: Crossing): void {
+    const state = c.step(dt, (at, clip) => this.#me.hold(at, clip));
+    if (state === 'going' || (state === 'wait' && !this.#intent.moved)) return;
+    const { x, y, z } = this.#walker.position;
+    this.cancel();
+    this.#walker.place(x, y, z);
+    this.#presence.snap();
   }
 
   enter(vehicle: Vehicle, seat?: string): boolean {
@@ -89,7 +116,7 @@ export class Rider {
     if (seated && vehicle === this.vehicle) return true;
     if (!vehicles || !vehicle.alive || (mode !== 'foot' && mode !== 'swim' && mode !== 'activity' && !seated)) return false;
     // A race or a job does not wait until the player has climbed out of the car he came in.
-    if (this.#exit) this.cancel();
+    if (this.#exit || this.#crossing) this.cancel();
     const { x, y, z } = this.#walker.position, id = seat ?? this.#chooseSeat(vehicle, [x, y, z]);
     if (!id) return false;
     this.#me.endActivity();
@@ -122,6 +149,11 @@ export class Rider {
       // A second press while climbing out does not send the body straight back in.
       this.#intent.takeBoard();
       return this.#climbOut(dt);
+    }
+    if (this.#crossing) {
+      this.#intent.takeBoard();
+      this.#through(dt, this.#crossing);
+      return true;
     }
     const b = this.boarding;
     if (!b) return false;

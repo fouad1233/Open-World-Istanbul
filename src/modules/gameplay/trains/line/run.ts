@@ -39,6 +39,11 @@ export class Run {
   get u(): number {
     return this.table.circuit.wrap(this.#u);
   }
+  /** The same on its leg: at the seam `u` starts again at 0 while the train still stands on the end of the last leg. */
+  get along(): number {
+    const { circuit } = this.table, { u } = this, { length } = circuit.legs, end = circuit.legs[this.leg]!;
+    return !circuit.loop && this.leg === length - 1 && u < 1 && end.u1 - u > 1 ? u + circuit.length : u;
+  }
   get leg(): number {
     const { circuit } = this.table;
     // Standing at the very end of a leg the train still belongs to it.

@@ -1,9 +1,11 @@
-import type { EntityRef, GameContext, Point3, Unsubscribe, Vehicle } from '@contracts';
+import type { EntityRef, GameContext, LocalText, Point3, Vehicle } from '@contracts';
 import type { TransitArrival, TransitProvider, TransitStop } from '@contracts/ext/transit.ts';
 import type { RouteFile } from './sea/course.ts';
 import { Harbour, type Sailor } from './sea/harbour.ts';
 import { EVERY, type Mover } from './sea/traffic.ts';
-import { land } from './vessel/landing.ts';
+import type { TransitPassage, Traveller } from '@contracts/ext/boarding.ts';
+import { gangwayOf } from './vessel/gangway.ts';
+import { land, roomAboard, type Landing } from './vessel/landing.ts';
 import { Vessel } from './vessel/vessel.ts';
 
 /** Metres at which a ship appears: ferries, and the big ones that are seen from far. */
@@ -28,7 +30,7 @@ export class Port implements TransitProvider {
   readonly #ctx: GameContext;
   readonly #names: Record<string, string>;
   readonly #asked = new Set<Sailor>();
-  readonly #landings = new Map<Vessel, Unsubscribe>();
+  readonly #landings = new Map<Vessel, Landing>();
   readonly #blown = new Set<Vessel>();
   readonly #stolen: Array<{ sailor: Sailor; vehicle: Vehicle; since: number }> = [];
   #disposed = false;
@@ -53,6 +55,23 @@ export class Port implements TransitProvider {
   #vesselOf(voyage: Sailor['voyage']): Vessel | null {
     for (const [s, v] of this.vessels) if (s.voyage === voyage) return v;
     return null;
+  }
+
+  passage(who: Traveller): TransitPassage | null {
+    return gangwayOf(this, who);
+  }
+  /** The way between ship and quay, while there is one. */
+  gangway(v: Vessel): Landing | null {
+    return this.#landings.get(v) ?? null;
+  }
+  /** Where one stands once aboard, in the frame of the ship. */
+  room(v: Vessel): Landing['inner'] {
+    return roomAboard(this.#ctx, v, this.#landings.get(v)!);
+  }
+  /** Where a ship goes, as a line under the prompt or as the reason why nobody gets off now. */
+  bound(v: Vessel, whole = false): LocalText {
+    const { line, voyage } = v.sailor, next = line ? this.pier(line.berthOf((voyage.leg + 1) % line.data.berths.length).pier) : '';
+    return whole ? { tr: `Vapur yolda. ${next} İskelesi’nde inersin.`, en: `The ferry is under way. Get off at ${next} pier.` } : { tr: `${next} yönü`, en: `towards ${next}` };
   }
 
   carrying(who: EntityRef): Vehicle | null {
@@ -81,7 +100,7 @@ export class Port implements TransitProvider {
       v.blow(line.data.ship === 'vapur' || line.data.ship === 'car-ferry' ? 2.2 : 0.9);
     } else if (voyage.wait === 0) this.#blown.delete(v);
     if (!lies && has) {
-      has();
+      has.undo();
       this.#landings.delete(v);
     }
     if (lies && !has && this.#eye && Math.hypot(v.position.x - this.#eye.x, v.position.z - this.#eye.z) < LANDING) {
@@ -124,7 +143,7 @@ export class Port implements TransitProvider {
   }
 
   #drop(s: Sailor, v: Vessel): void {
-    this.#landings.get(v)?.();
+    this.#landings.get(v)?.undo();
     this.#landings.delete(v);
     this.vessels.delete(s);
     this.onGone?.(v);
@@ -137,7 +156,7 @@ export class Port implements TransitProvider {
     for (const [sailor, v] of this.vessels) {
       if (v.vehicle !== vehicle || sailor.voyage.taken) continue;
       sailor.voyage.taken = true;
-      this.#landings.get(v)?.();
+      this.#landings.get(v)?.undo();
       this.#landings.delete(v);
       this.#stolen.push({ sailor, vehicle, since: this.#ctx.time.elapsed });
       this.#ctx.events.emit('ui:subtitle', { speaker: 'Kaptan', text: { tr: 'Evladım, o dümen oyuncak değil… Bari iskeleye çarpma!', en: 'Son, that wheel is no toy… At least do not hit the pier!' }, seconds: 5 });

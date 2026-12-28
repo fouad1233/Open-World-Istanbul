@@ -85,7 +85,7 @@ export default {
     current = best && busy.has(best) ? null : best;
     searchMs += (performance.now() - t - searchMs) * 0.05;
     const target = current;
-    const used = input ? press.update(dt, target, target?.hold ?? 0, input.down('interact'), input.pressed('interact')) : false;
+    const used = input && !target?.key ? press.update(dt, target, target?.hold ?? 0, input.down('interact'), input.pressed('interact')) : false;
     prompt?.update(dt, target, press.progress);
     if (used && target) void use(target);
   },

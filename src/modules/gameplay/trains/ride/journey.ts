@@ -74,7 +74,7 @@ export class Journey {
     const world = services.tryGet('world'), physics = services.get('physics');
     this.#below = this.#where(now, player);
     fleet.below = this.#below;
-    const p = player.position, dark = this.#below !== null && (now ? now.line.circuit.inTunnel(now.run.u) || (world ? world.groundHeight(p.x, p.z) > p.y + 2 : false) : true);
+    const p = player.position, dark = this.#below !== null && (now ? now.line.circuit.inTunnel(now.run.along) || (world ? world.groundHeight(p.x, p.z) > p.y + 2 : false) : true);
     if (player.body && (dark || this.#dark)) physics.setUnderground(player.body, dark);
     this.#dark = dark;
     if (this.station && this.#below === null && !now) this.station = null;
@@ -84,7 +84,7 @@ export class Journey {
   /** The line under the ground around the player, if there is reason to build it. */
   #where(now: Train | null, player: PlayerService): Below | null {
     if (now) {
-      const { circuit } = now.line, { run } = now, u = run.u, leg = circuit.legs[run.leg]!;
+      const { circuit } = now.line, { run } = now, u = run.along, leg = circuit.legs[run.leg]!;
       for (const d of [0, 120, 240, -120]) {
         const x = u + d;
         if (x > leg.u0 && x < leg.u1 && circuit.inTunnel(x)) return { line: now.line, leg: run.leg, u };
@@ -122,6 +122,10 @@ export class Journey {
     this.#said = '';
     if (!now) return;
     events.emit('transit:boarded', { line: now.line.id, stop: stop(now) });
+    if (!this.#fleet.cab) {
+      this.#fleet.depart(now);
+      events.emit('ui:help', { text: { tr: 'Durakta {enter-exit} ile inersin, boş koltuğa {interact} ile oturursun.', en: 'Get off at a stop with {enter-exit}, take a free seat with {interact}.' }, seconds: 6 });
+    }
     if (this.#fleet.cab || this.station?.line === now.line) return;
     const paid = services.tryGet('economy')?.spend(FARE, 'transit') ?? true, to = this.#fleet.destination(now);
     services.tryGet('audio')?.play(paid ? 'ui.money' : 'ui.error');

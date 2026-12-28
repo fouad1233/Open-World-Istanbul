@@ -102,6 +102,7 @@ export function doorAtHand(vehicles: VehicleService, v: Vehicle, seat: string, f
 
 /** What the boarding needs from the player. */
 export interface Boarder extends EntityRef {
+  readonly carrier: EntityRef | null;
   readonly place: Place;
   /** Puts the body somewhere without physics. `cut` = the clip begins where the last one stood, no soft change. */
   hold(at: Place, animation: AnimationId, rate?: number, cut?: boolean): void;

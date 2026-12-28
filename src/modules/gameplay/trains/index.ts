@@ -2,6 +2,7 @@ import type { GameContext, GameModule, RailLineDef, Unsubscribe } from '@contrac
 import '@contracts/ext/economy.ts';
 import { Fleet } from './fleet.ts';
 import { Crowd } from './ride/crowd.ts';
+import { DoorPrompt } from './ride/prompt.ts';
 import { Journey } from './ride/journey.ts';
 import { near2 } from './scenery/stations.ts';
 import { Surroundings } from './scenery/surroundings.ts';
@@ -12,7 +13,7 @@ const defs = import.meta.glob<RailLineDef>('/src/content/rail/*.json', { eager: 
 const PEOPLE = 85;
 
 let ctx: GameContext;
-let fleet: Fleet, around: Surroundings, journey: Journey;
+let fleet: Fleet, around: Surroundings, journey: Journey, prompt: DoorPrompt;
 let crowd: Crowd | null = null;
 let offs: Unsubscribe[] = [];
 let wait = 0, cost = 0;
@@ -34,6 +35,7 @@ export default {
     transit.register(fleet);
     around = new Surroundings(ctx, fleet.platforms);
     journey = new Journey(ctx, fleet, around);
+    prompt = new DoorPrompt(ctx);
     services.get('vehicles').registerController('rail', (v) => fleet.control(v));
     offs = [
       events.on('vehicle:entered', ({ vehicle, who, seat }) => {
@@ -56,6 +58,7 @@ export default {
   start() {
     const people = ctx.services.tryGet('characters');
     if (people?.archetypes.size) crowd = new Crowd(people);
+    fleet.gates.taken = (t, car, place) => crowd?.has(t, car, place) ?? false;
   },
 
   fixedUpdate(dt) {
@@ -66,7 +69,10 @@ export default {
 
   update(dt) {
     const t = performance.now(), { services } = ctx, player = services.tryGet('player'), at = player?.position ?? services.tryGet('render')?.camera.position;
-    if (player) journey.update(dt, player);
+    if (player) {
+      journey.update(dt, player);
+      prompt.update(dt, player);
+    }
     if (at && (wait -= dt) <= 0) {
       wait = 0.25;
       fleet.gather(at);
@@ -85,6 +91,7 @@ export default {
   dispose() {
     for (const off of offs) off();
     crowd?.dispose();
+    prompt.dispose();
     journey.dispose();
     around.dispose();
     fleet.dispose();

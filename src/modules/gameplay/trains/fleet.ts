@@ -1,10 +1,12 @@
 import type { EntityRef, GameContext, LocalText, PhysicsService, Point3, RailLineDef, Vehicle, VehicleController, VehicleService } from '@contracts';
 import type { TransitArrival, TransitProvider, TransitStop } from '@contracts/ext/transit.ts';
+import type { TransitPassage, Traveller } from '@contracts/ext/boarding.ts';
 import { project } from './line/circuit.ts';
 import { Lights, onTheTrack } from './line/hazards.ts';
 import { Line } from './line/line.ts';
 import { Run } from './line/run.ts';
 import { Cab } from './ride/driving.ts';
+import { Gates } from './ride/gates.ts';
 import { near2, platformsOf, stopsOf, type Platform } from './scenery/stations.ts';
 import type { Below } from './scenery/surroundings.ts';
 import type { Deck } from './vehicle/deck.ts';
@@ -20,6 +22,10 @@ const MOST = 9;
 const LAZY = 30;
 /** Seconds a tram waits for a car on the rails before it pushes past; for the player it waits for ever. */
 const PATIENCE = 25;
+/** Seconds the old tram waits at its terminus for somebody who comes there, and until it leaves once the player is in. */
+const WELCOME = 120, OFF_WE_GO = 14;
+/** Metres from which nothing the player has just left goes away. */
+const LEFT = 80;
 
 interface Hold { /** Circuit metre where the nose must stop, NaN = nothing ahead. */ at: number; hard: boolean; since: number; ignore: number }
 
@@ -34,6 +40,12 @@ export class Fleet implements TransitProvider {
   below: Below | null = null;
   /** The train that carries the player never disappears. */
   aboard: Train | null = null;
+  readonly gates: Gates;
+  /** The train the player got off last. */
+  #last: Train | null = null;
+  /** The old tram that waits for the player at a terminus. */
+  #waits: { run: Run; until: number } | null = null;
+  readonly #welcomed = new Set<Platform>();
   readonly #ctx: GameContext;
   readonly #vehicles: VehicleService;
   readonly #physics: PhysicsService;
@@ -47,6 +59,7 @@ export class Fleet implements TransitProvider {
 
   constructor(ctx: GameContext, defs: readonly RailLineDef[]) {
     this.#ctx = ctx;
+    this.gates = new Gates(ctx, this);
     const rails = ctx.services.get('rails'), print = ctx.log('trains');
     this.#vehicles = ctx.services.get('vehicles');
     this.#physics = ctx.services.get('physics');
@@ -81,6 +94,24 @@ export class Fleet implements TransitProvider {
     return who.kind === 'player' ? (this.aboard?.vehicle ?? null) : null;
   }
 
+  passage(who: Traveller): TransitPassage | null {
+    return this.gates.passage(who);
+  }
+
+  /** Somebody is on the way through a door: the train stands still and opens. True when one fits through. */
+  hold(t: Train): boolean {
+    t.held = this.#ctx.time.elapsed + 0.5;
+    return t.doors > 0.6;
+  }
+
+  /** The player got in at a terminus: off we go. The whole line moves its clock, so this is only done when nobody sees the others. */
+  depart(t: Train): void {
+    const { run, line } = t, wait = run.leavesIn - OFF_WE_GO;
+    this.#waits = null;
+    if (wait <= 0 || !line.circuit.stops[run.stop]?.terminal || [...this.trains.values()].some((o) => o.line === line && o !== t)) return;
+    for (const r of line.runs) r.skip(wait);
+  }
+
   trainOf(vehicle: Vehicle): Train | null {
     for (const t of this.trains.values()) if (t.vehicle === vehicle) return t;
     return null;
@@ -108,6 +139,8 @@ export class Fleet implements TransitProvider {
     this.cab?.step(dt);
     for (const [i, line] of this.lines.entries()) {
       const near = [...this.trains.values()].some((t) => t.line === line);
+      // What held a train up a moment ago is asked again; one that nobody sees is never held.
+      for (const r of line.runs) r.free = Infinity;
       if (!near) {
         if (tick % LAZY === i % LAZY) line.step(dt * LAZY);
         continue;
@@ -118,6 +151,9 @@ export class Fleet implements TransitProvider {
         const h = this.#holds.get(t.run), { circuit } = line;
         t.run.hard = h?.hard ?? false;
         t.run.free = h && !Number.isNaN(h.at) ? Math.max(0, signed(circuit.wrap(h.at - t.nose), circuit.length)) : Infinity;
+        // Nobody leaves with open doors, without the one who is getting in, or before the guest of honour.
+        const stays = t.run.stop >= 0 && ((t.doors > 0.02 && t.run.leavesIn < 1) || (this.#waits?.run === t.run && this.#waits.until > this.#ctx.time.elapsed));
+        if (stays || t.held > this.#ctx.time.elapsed) t.run.free = 0;
       }
       line.step(dt);
     }
@@ -131,7 +167,7 @@ export class Fleet implements TransitProvider {
   /** Doors open at the platform and close with a chime. */
   #serve(t: Train): void {
     const { run, line } = t, i = run.stop, stands = i >= 0 && run.t - line.table.times[i]!.arrives > 0.7;
-    const want = stands && run.leavesIn > 3.2;
+    const want = stands && (run.leavesIn > 3.2 || t.held > this.#ctx.time.elapsed);
     if (want === t.doorsWanted) {
       // While it stands at the terminal the driver changes ends.
       if (stands && t.sense < 0 && this.aboard !== t && run.leavesIn > 5) t.turnRound();
@@ -139,6 +175,8 @@ export class Fleet implements TransitProvider {
     }
     if (want) t.doorSide = this.#platformsOf.get(line)![i]!.side;
     t.doorsWanted = want;
+    // The driver of a tram rings before he starts.
+    if (!want && t.line.info.kind.endsWith('tram')) t.ring = this.#ctx.time.elapsed + 0.9;
     const p = this.#ctx.services.tryGet('player');
     if (line.info.kind === 'nostalgic-tram' || !p || near2(p.position, t.vehicle.position.x, t.vehicle.position.z) > 90 ** 2) return;
     this.#ctx.services.tryGet('audio')?.play(want ? 'vehicle.bus-door' : 'rail.door-chime', { position: t.vehicle.position });
@@ -169,7 +207,7 @@ export class Fleet implements TransitProvider {
       } else h.since = 0;
     }
     // A bell for trams, a horn for trains: short, again and again.
-    t.vehicle.controls.horn = bell && Math.floor(time.elapsed * 1.6) % 2 === 0;
+    t.vehicle.controls.horn = t.ring > time.elapsed || (bell && Math.floor(time.elapsed * 1.6) % 2 === 0);
   }
 
   lights(line: Line): Lights | null {
@@ -184,10 +222,12 @@ export class Fleet implements TransitProvider {
 
   /** A few times per second: trains come and go. */
   gather(at: Readonly<Point3>): void {
+    this.#welcome(at);
+    if (this.aboard) this.#last = this.aboard;
     const { below } = this, p = this.#p, wanted: Array<{ line: Line; run: Run; d: number }> = [];
     for (const line of this.lines) for (const run of line.runs) {
       if (run.away && !this.trains.has(run)) continue;
-      const { circuit } = line, u = run.u;
+      const { circuit } = line, u = run.along;
       circuit.at(u, run.leg, p);
       const d = Math.sqrt(near2(at, p.x, p.z)), mine = this.trains.get(run), far = d > (below ? APPEAR_BELOW : APPEAR) * (mine ? STAY : 1) + circuit.half;
       if (far) continue;
@@ -198,13 +238,44 @@ export class Fleet implements TransitProvider {
     }
     wanted.sort((a, b) => a.d - b.d);
     const keep = new Set(wanted.slice(0, MOST).map((w) => w.run));
-    for (const [run, t] of this.trains) if (!keep.has(run) && t !== this.aboard && t !== this.cab?.train) this.#drop(run, t);
+    for (const [run, t] of this.trains) {
+      if (t.guest) {
+        if (!t.vehicle.driver) this.#release(run, t);
+      } else if (!keep.has(run) && t !== this.aboard && t !== this.cab?.train && !(t === this.#last && near2(at, t.vehicle.position.x, t.vehicle.position.z) < LEFT ** 2)) this.#drop(run, t);
+    }
     for (const { line, run } of wanted.slice(0, MOST)) if (!this.trains.has(run) && !this.#asked.has(run)) void this.#spawn(line, run);
     for (const t of this.trains.values()) {
       const { position: v, def } = t.vehicle, near = near2(at, v.x, v.z) < (SOLID + def.dimensions.length / 2) ** 2;
       if (near || t === this.aboard || near2(at, v.x, v.z) > (SOLID * 1.4 + def.dimensions.length / 2) ** 2) if (t.solid(this.#physics, near || t === this.aboard)) this.onDecks?.(t);
     }
   }
+  /** The old tram stands at its terminus when the player comes there: its line sets its clock while nobody sees any of its trams. */
+  #welcome(at: Readonly<Point3>): void {
+    for (const p of this.platforms) {
+      const { line, stop } = p;
+      if (line.info.kind !== 'nostalgic-tram' || line.circuit.loop || !line.circuit.stops[stop]!.terminal) continue;
+      const near = near2(at, p.position[0], p.position[2]) < APPEAR ** 2;
+      if (!near && this.#welcomed.delete(p)) this.#waits = null;
+      if (!near || this.#welcomed.has(p)) continue;
+      this.#welcomed.add(p);
+      if ([...this.trains.values()].some((t) => t.line === line)) continue;
+      const { run, in: seconds } = line.arrivals(stop, 1)[0]!;
+      if (seconds > 0) for (const r of line.runs) r.skip(seconds + 1.5);
+      this.#waits = { run, until: this.#ctx.time.elapsed + WELCOME };
+    }
+  }
+
+  /** A train that somebody brought here belongs to them: it stays where it was left. */
+  #release(run: Run, t: Train): void {
+    this.trains.delete(run);
+    this.#holds.delete(run);
+    t.solid(this.#physics, false);
+    this.onDecks?.(t);
+    t.dispose();
+    t.hull(true);
+    t.vehicle.mode = 'parked';
+  }
+
   /** Decks of a train appeared or are gone. */
   onDecks: ((t: Train) => void) | null = null;
 
@@ -212,7 +283,7 @@ export class Fleet implements TransitProvider {
     this.#asked.add(run);
     try {
       // Every line has one colour, only the old trams of Moda are a mixed lot.
-      const p = line.circuit.at(run.u, run.leg, this.#p), vehicle = await this.#vehicles.spawn(line.def.vehicle, { position: [p.x, p.y, p.z], yaw: p.yaw, mode: 'kinematic', color: line.id === 't3' ? undefined : this.#ctx.services.get('vehicles').catalogue.get(line.def.vehicle)?.colors[0], tags: ['mission', 'transit'] });
+      const p = line.circuit.at(run.along, run.leg, this.#p), vehicle = await this.#vehicles.spawn(line.def.vehicle, { position: [p.x, p.y, p.z], yaw: p.yaw, mode: 'kinematic', color: line.id === 't3' ? undefined : this.#ctx.services.get('vehicles').catalogue.get(line.def.vehicle)?.colors[0], tags: ['mission', 'transit'] });
       if (this.#disposed || run.manual) return void this.#vehicles.despawn(vehicle);
       const t = new Train(line, run, vehicle, this.#ctx.time);
       this.trains.set(run, t);
@@ -225,6 +296,7 @@ export class Fleet implements TransitProvider {
   }
 
   #drop(run: Run, t: Train): void {
+    if (t === this.#last) this.#last = null;
     this.trains.delete(run);
     this.#holds.delete(run);
     t.solid(this.#physics, false);
@@ -252,8 +324,11 @@ export class Fleet implements TransitProvider {
 
   /** For the `vehicles` module: somebody took the controls. A train that belongs to no line looks for the nearest rails. */
   control(vehicle: Vehicle): VehicleController {
-    let t = this.trainOf(vehicle);
-    if (!t && !vehicle.tags.has('transit')) t = this.#adopt(vehicle);
+    // Only with somebody in the cab: a train that is merely touched stays what it is.
+    const find = (): void => {
+      if (vehicle.driver && !vehicle.tags.has('transit') && !this.trainOf(vehicle)) this.#adopt(vehicle);
+    }, train = (): Train | null => this.trainOf(vehicle);
+    find();
     const { RigidBodyType } = this.#physics.rapier;
     let set = false;
     return {
@@ -261,17 +336,17 @@ export class Fleet implements TransitProvider {
         // On rails nothing pushes a train: its body stays led, also while physics asks for its place.
         if (!set && vehicle.mode === 'dynamic') vehicle.body.setBodyType(RigidBodyType.KinematicPositionBased, true), (set = true);
       },
-      get speed() { return t ? t.run.v * t.sense : 0; },
-      get rpm() { return 700 + 1200 * Math.min(1, (t?.run.v ?? 0) / 20); },
+      get speed() { const t = train(); return t ? t.run.v * t.sense : 0; },
+      get rpm() { return 700 + 1200 * Math.min(1, (train()?.run.v ?? 0) / 20); },
       get gear() { return 1; },
       get load() { return Math.abs(vehicle.controls.throttle) * 0.8 + 0.1; },
       get braking() { return vehicle.controls.brake > 0.05; },
-      reset: () => { set = false; },
+      reset: () => { set = false; find(); },
       dispose() {},
     };
   }
 
-  #adopt(vehicle: Vehicle): Train | null {
+  #adopt(vehicle: Vehicle): void {
     const rails = this.#ctx.services.get('rails'), { x, z } = vehicle.position;
     let best: { line: Line; leg: number; s: number } | null = null, least = 150;
     for (const line of this.lines) for (const [leg, l] of line.circuit.legs.entries()) {
@@ -282,14 +357,14 @@ export class Fleet implements TransitProvider {
     }
     if (!best) {
       this.#ctx.events.emit('ui:toast', { text: { tr: 'Raysız tren gitmez. Bir hat bulmak lazım.', en: 'A train without rails goes nowhere. It needs a track.' } });
-      return null;
+      return;
     }
     const l = best.line.circuit.legs[best.leg]!, run = new Run(best.line.table, 0, best.line.table.time(best.line.circuit.wrap(l.u0 + best.s - l.s0)));
     run.v = 0;
     run.manual = true;
     const t = new Train(best.line, run, vehicle, this.#ctx.time);
+    t.guest = true;
     this.trains.set(run, t);
-    return t;
   }
 
   take(vehicle: Vehicle): void {

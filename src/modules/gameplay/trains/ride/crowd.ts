@@ -34,6 +34,11 @@ export class Crowd {
     return n;
   }
 
+  /** Is this place in the train taken by somebody? */
+  has(t: Train, car: number, place: Place): boolean {
+    return this.#trains.get(t)?.riders.some((r) => r.car === car && r.place === place) ?? false;
+  }
+
   #person(seed: number): CharacterHandle {
     return this.#people.create(this.#people.randomLook(this.#kinds[seed % this.#kinds.length]!, seed), { detail: 'crowd' });
   }
