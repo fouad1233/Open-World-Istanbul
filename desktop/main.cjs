@@ -22,8 +22,6 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.commandLine.appendSwitch('force_high_performance_gpu');
 protocol.registerSchemesAsPrivileged([SCHEME]);
 
-/** Closes an open message: on a Mac it hangs on the window and would keep the program alive. */
-const messages = new AbortController();
 let win, leaving = false;
 
 function open() {
@@ -37,19 +35,13 @@ function open() {
   });
   if (maximized) win.maximize();
   if (fullScreen) win.setFullScreen(true);
-  const goodbye = () => {
-    if (leaving) return;
-    leaving = true;
-    messages.abort();
-    remember(memory, win);
-    void leave();
-  };
   win.on('close', (event) => {
     event.preventDefault();
-    goodbye();
+    if (leaving) return;
+    leaving = true;
+    remember(memory, win);
+    void leave();
   });
-  // Steam and the shutdown of Linux end a program this way; it still has a game to save.
-  process.on('SIGTERM', goodbye);
   connectFullScreen();
   stayInside(win.webContents);
   if (test) return smoke(win, test, () => win.loadURL(ADDRESS));
@@ -98,14 +90,13 @@ function stayInside(page) {
 
 async function checkCard() {
   if (await askCard(win.webContents)) return;
-  await dialog.showMessageBox(win, { type: 'error', signal: messages.signal, ...NO_CARD });
+  await dialog.showMessageBox(win, { type: 'error', ...NO_CARD });
   app.quit();
 }
 
 /** The page died, mostly for want of memory; without a word the player would look at an empty window. */
 async function restart() {
-  const { response } = await dialog.showMessageBox(win, { type: 'error', signal: messages.signal, ...DEAD });
-  if (leaving) return;
+  const { response } = await dialog.showMessageBox(win, { type: 'error', ...DEAD });
   if (response === 0) win.webContents.reload();
   else app.quit();
 }
@@ -116,5 +107,7 @@ if (app.requestSingleInstanceLock()) {
     win?.focus();
   });
   app.on('window-all-closed', () => app.quit());
+  // Steam and the shutdown of Linux end a program this way; it still has a game to save.
+  process.on('SIGTERM', () => app.quit());
   void app.whenReady().then(open);
 } else app.quit();
