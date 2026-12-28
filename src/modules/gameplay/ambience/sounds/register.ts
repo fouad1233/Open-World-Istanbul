@@ -1,5 +1,6 @@
 import type { AudioService, JobService, SynthFactory } from '@contracts';
 import '@contracts/ext/ambience.ts';
+import { ADHAN_FILE, ADHAN_ID } from '../adhan.ts';
 import { PACK } from './pack.ts';
 import { RECIPES, VARIANTS } from './recipes.ts';
 
@@ -53,4 +54,7 @@ export async function registerSounds(audio: AudioService, jobs: JobService, aliv
     if (!alive()) return;
     audio.register(name, factory(recipe.loop, cuts));
   }
+  if (!ADHAN_FILE) return;
+  const buffer = await fetchFile(ADHAN_FILE, 16000);
+  if (alive()) audio.register(ADHAN_ID, factory(false, [{ buffer, at: 0, length: buffer.duration }]));
 }

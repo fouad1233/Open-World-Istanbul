@@ -26,10 +26,12 @@ export interface SoundInfo {
   most: number;
   /** dB the mixer adds. What frightens is loud already: it keeps its level while everything else was brought nearer to it. */
   trim: number;
+  /** Shortest pause between two starts in seconds: closer together they are heard as one, only louder and hollow. */
+  gap: number;
 }
 
 type Rule = Partial<Omit<SoundInfo, 'loop' | 'variants' | 'seconds' | 'level'>>;
-const BASE: Rule = { bus: 'sfx', ref: 4, weight: 1, vary: 0, wet: 0.5, most: 2, trim: 0 };
+const BASE: Rule = { bus: 'sfx', ref: 4, weight: 1, vary: 0, wet: 0.5, most: 2, trim: 0, gap: 0.08 };
 
 /** The longest matching beginning wins; later fields override earlier ones. */
 const RULES: ReadonlyArray<readonly [prefix: string, rule: Rule]> = [
@@ -41,22 +43,22 @@ const RULES: ReadonlyArray<readonly [prefix: string, rule: Rule]> = [
   ['siren.', { ref: 28, weight: 2, wet: 0.7, trim: -6 }], ['vehicle.alarm', { trim: -6 }],
   ['tyre.', { bus: 'engine', ref: 6, weight: 0.8, wet: 0.3, most: 4 }], ['tyre.skid', { ref: 11, weight: 1.6, wet: 0.5 }],
   ['wind.', { bus: 'engine', wet: 0 }],
-  ['crash.', { ref: 14, weight: 2.5, vary: 0.08, wet: 0.7, trim: -5 }],
+  ['crash.', { ref: 14, weight: 2.5, vary: 0.08, wet: 0.7, trim: -5, gap: 0.12 }],
   ['vehicle.', { ref: 4, vary: 0.03 }], ['vehicle.gear', { ref: 3, weight: 1.5 }], ['vehicle.gear-air', { ref: 6 }], ['vehicle.backfire', { ref: 10, weight: 1.5 }], ['vehicle.reverse-beep', { ref: 9, vary: 0 }],
   ['vehicle.indicator', { ref: 1, vary: 0, wet: 0 }], ['vehicle.bicycle-bell', { ref: 7 }],
   ['rail.', { ref: 12, weight: 1.5 }],
-  ['step.', { ref: 3, weight: 0.8, vary: 0.07 }],
-  ['body.', { ref: 3, vary: 0.06 }], ['body.splash', { ref: 7 }],
-  ['weather.', { bus: 'ambience', ref: 30, weight: 2, wet: 0.1 }], ['weather.thunder', { ref: 900, weight: 4, vary: 0.1, wet: 0.5 }], ['weather.rain-roof', { wet: 0 }],
+  ['step.', { ref: 3, weight: 0.8, vary: 0.05, gap: 0.14 }],
+  ['body.', { ref: 3, vary: 0.06, gap: 0.2 }], ['body.splash', { ref: 7 }],
+  ['weather.', { bus: 'ambience', ref: 30, weight: 2, wet: 0.1 }], ['weather.thunder', { ref: 900, weight: 4, vary: 0.1, wet: 0.5, gap: 1.5 }], ['weather.rain-roof', { wet: 0 }],
   ['water.', { bus: 'ambience', ref: 8, wet: 0.2 }], ['water.under', { wet: 0, weight: 3 }], ['water.splash', { ref: 5, vary: 0.08 }], ['water.drip', { ref: 5, vary: 0.15, wet: 1 }],
-  ['animal.', { bus: 'ambience', ref: 6, vary: 0.08, wet: 0.5 }], ['animal.gull', { ref: 14 }], ['animal.crow', { ref: 12 }], ['animal.dog', { ref: 13 }],
+  ['animal.', { bus: 'ambience', ref: 6, vary: 0.05, wet: 0.5, gap: 0.2 }], ['animal.gull', { ref: 14 }], ['animal.crow', { ref: 12 }], ['animal.dog', { ref: 13 }], ['animal.dog-far', { ref: 60, gap: 4 }],
   ['animal.cat-purr', { ref: 0.8, vary: 0, wet: 0 }], ['animal.crickets', { vary: 0.02 }], ['animal.cicadas', { ref: 10, vary: 0.02 }],
   ['people.', { bus: 'ambience', ref: 7, wet: 0.5 }], ['people.construction', { ref: 22 }],
-  ['weapon.', { ref: 25, weight: 3, vary: 0.04, wet: 1, trim: -6 }], ['weapon.explosion', { ref: 70, weight: 5, vary: 0.08, trim: -10 }],
+  ['weapon.', { ref: 25, weight: 3, vary: 0.04, wet: 1, trim: -6, gap: 0.05 }], ['weapon.explosion', { ref: 70, weight: 5, vary: 0.08, trim: -10 }],
   ['weapon.reload', { ref: 2, wet: 0.3 }], ['weapon.empty', { ref: 2, wet: 0.3 }], ['weapon.melee', { ref: 2, wet: 0.2 }], ['weapon.thrown', { ref: 2, wet: 0.2 }], ['weapon.whizz', { ref: 3, wet: 0.2 }],
-  ['impact.', { ref: 5, weight: 1.2, vary: 0.1, trim: -4 }],
-  ['ui.', { bus: 'ui', weight: 10, wet: 0 }],
-  ['home.', { ref: 2, vary: 0.03, wet: 0.4 }],
+  ['impact.', { ref: 5, weight: 1.2, vary: 0.1, trim: -4, gap: 0.05 }],
+  ['ui.', { bus: 'ui', weight: 10, wet: 0, gap: 0.05 }],
+  ['home.', { ref: 2, vary: 0.03, wet: 0.4, gap: 0.12 }],
 ];
 
 const infos = new Map<string, SoundInfo>();

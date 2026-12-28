@@ -8,24 +8,36 @@ const CRASH = { light: 400, medium: 4000, heavy: 14000 };
 /** Seconds between two crash sounds of one vehicle: a car that slides along a wall hits it every frame. */
 const CRASH_GAP = 0.18;
 
+/** The step for a ground: takes of a run where there are some, asphalt where the ground is unknown. */
+export function stepSound(ground: string, running: boolean, has: (id: string) => boolean): string {
+  const id = has(`step.${ground}`) ? `step.${ground}` : 'step.asphalt';
+  return running && has(`${id}.run`) ? `${id}.run` : id;
+}
+
 /** Turns what happens in the game into sounds. */
 export function listen(ctx: GameContext, audio: AudioService, ear: Readonly<Point3>): Unsubscribe {
   const crashed = new Map<number, number>();
   const ui = (id: string, volume = 1): void => void audio.play(id, { volume });
-  const { events } = ctx;
+  const { events } = ctx, has = (id: string): boolean => audio.has(id);
+  /** In a room the floor of the room counts, outside deep snow lies on everything but water. */
+  const ground = (surface: string, [x, y, z]: Vec3): string => {
+    const rooms = ctx.services.tryGet('interiors');
+    if (rooms?.current) return rooms.underfoot?.(x, y, z) ?? surface;
+    return surface !== 'water' && (ctx.services.tryGet('environment')?.snow ?? 0) > 0.35 ? 'snow' : surface;
+  };
   const off = [
     events.on('player:footstep', ({ surface, position, running }) => {
-      const snow = (ctx.services.tryGet('environment')?.snow ?? 0) > 0.35 && surface !== 'water' && !ctx.services.tryGet('interiors')?.current;
-      const id = snow ? 'step.snow' : `step.${surface}`, opts: PlayOptions = { position: point(position), volume: running ? 1.5 : 0.85, rate: running ? 1.06 : 1, inside: true };
-      audio.play(audio.has(id) ? id : 'step.asphalt', opts);
+      const id = stepSound(ground(surface, position), running, has), opts: PlayOptions = { position: point(position), inside: true };
+      // Whoever runs treads harder; a walked take on a ground without a run is played a little faster instead.
+      audio.play(id, { ...opts, volume: running ? 1.5 : 0.85, rate: running && !id.endsWith('.run') ? 1.06 : 1 });
       if (running) audio.play('body.cloth', { ...opts, volume: 0.8 });
     }),
     events.on('player:jumped', ({ position }) => audio.play('body.jump', { position: point(position) })),
     events.on('player:landed', ({ position, speed, surface }) => {
       if (speed < 2) return;
-      const at = point(position), volume = clamp(speed / 6, 0.4, 1.6), id = `step.${surface}`;
+      const at = point(position), volume = clamp(speed / 6, 0.4, 1.6);
       audio.play('body.land', { position: at, volume });
-      if (audio.has(id)) audio.play(id, { position: at, volume: volume * 1.4 });
+      audio.play(stepSound(ground(surface, position), true, has), { position: at, volume: volume * 1.4 });
     }),
     events.on('player:water', ({ inside, position, speed }) => {
       if (inside) audio.play('body.splash', { position: point(position), volume: clamp(Math.abs(speed) / 7, 0.25, 1.4) });

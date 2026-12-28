@@ -2,6 +2,7 @@ import type { SynthFactory } from '@contracts';
 import { filter } from '../dsp/biquad.ts';
 import { SeededRng } from '@core/math/rng.ts';
 import { withRecording } from '../samples/library.ts';
+import { PACK } from '../samples/pack.ts';
 import { OTHER_TAKES } from '../samples/takes.ts';
 
 export type Voice = ReturnType<SynthFactory>;
@@ -123,16 +124,29 @@ export class Rig {
 
   /** Endless piece of a recording. The file may arrive late: `ready` gets the source then, unless the voice is over. */
   take(id: string, variant: number, rate: number, to: AudioNode, ready?: (source: Source<AudioBufferSourceNode>) => void): void {
-    const { file, takes } = OTHER_TAKES[id]!, take = takes[variant % takes.length]!;
+    const { file, takes } = OTHER_TAKES[id]!, { at, length } = takes[variant % takes.length]!;
+    this.#turn(file, undefined, at, at, at + length, rate, to, ready);
+  }
+
+  /** Stored sound of `pack.mjs`: begins at its beginning, then the stretch `hold` (seconds from there, default all of it) goes round and round. */
+  keep(id: string, rate: number, to: AudioNode, hold?: readonly [number, number], ready?: (source: Source<AudioBufferSourceNode>) => void): void {
+    const p = PACK[id];
+    if (!p) return;
+    const [at, length] = p.takes[0]!;
+    this.#turn(p.file, p.rate, at, at + (hold?.[0] ?? 0), at + (hold?.[1] ?? length), rate, to, ready);
+  }
+
+  #turn(file: string, stored: number | undefined, at: number, from: number, until: number, rate: number, to: AudioNode, ready?: (source: Source<AudioBufferSourceNode>) => void): void {
     withRecording(this.ctx, file, (buffer) => {
       if (this.#over) return;
       const node = this.ctx.createBufferSource();
       node.buffer = buffer;
       node.loop = true;
-      node.loopStart = take.at;
-      node.loopEnd = take.at + take.length;
-      ready?.(this.#run(node, rate, to, take.at));
-    });
+      node.loopStart = from;
+      node.loopEnd = until;
+      const source = this.#run(node, rate, to, at);
+      ready?.(source);
+    }, stored);
   }
 
   noise(colour: 'white' | 'pink', to: AudioNode, offset = 0): Source<AudioBufferSourceNode> {

@@ -9,16 +9,14 @@ import type { AudioBus } from '@contracts';
 export const PATIENCE = 0.3;
 export const tooLate = (now: number, due: number): boolean => now > due + PATIENCE;
 
-/** Two of the same noise closer together than this are heard as one, only twice as loud and hollow. */
-const TWICE = 0.08;
-
 /** Refuses the second of two equal noises, unless it is clearly louder than the first. */
 export class Doubles {
   readonly #last = new Map<string, { at: number; gain: number }>();
 
-  again(id: string, now: number, gain: number): boolean {
+  /** `gap` = shortest pause between two of this kind, see `catalogue.ts`. */
+  again(id: string, now: number, gain: number, gap: number): boolean {
     const last = this.#last.get(id);
-    if (last && now - last.at < TWICE && gain < last.gain * 2) return true;
+    if (last && now - last.at < gap && gain < last.gain * 2) return true;
     if (last) {
       last.at = now;
       last.gain = gain;

@@ -94,14 +94,6 @@ export const RECIPES: Readonly<Record<string, Recipe>> = {
     noise(w, r, 'low', 160, 0.7, 1);
     add(w, 0, 5, (t) => 0.02 * Math.sin(TAU * 100 * t));
   } },
-  // A seller's call: two short syllables and a long rising one. Vowels only.
-  'ambience.market-cry': { seconds: 2.2, rate: 16000, db: -22, loop: false, draw(w, r) {
-    const pitch = between(r, 170, 240), a = vowel(r), b = vowel(r), c = vowel(r);
-    voice(w, 0.05, 0.2, () => pitch, a, 1);
-    voice(w, 0.29, 0.18, () => pitch * 1.06, b, 1);
-    voice(w, 0.52, 0.85, (t) => pitch * (1.33 + 0.02 * Math.sin(34 * t)), c, 1);
-    voice(w, 1.45, 0.55, (t) => pitch * (1.15 - 0.15 * t), a, 0.8);
-  } },
   'ambience.children': { seconds: 3, rate: 16000, db: -26, loop: false, draw(w, r) {
     for (let i = 0; i < 9; i++) {
       const f = between(r, 330, 520), up = between(r, -0.2, 0.5), len = between(r, 0.12, 0.45);
@@ -158,7 +150,7 @@ export const RECIPES: Readonly<Record<string, Recipe>> = {
 };
 
 /** Calls that must not sound the same twice in a row. */
-export const VARIANTS: Readonly<Record<string, number>> = { 'ambience.market-cry': 5, 'ambience.children': 3 };
+export const VARIANTS: Readonly<Record<string, number>> = { 'ambience.children': 3 };
 
 export function render(name: string, variant: number): Wave {
   const recipe = RECIPES[name];

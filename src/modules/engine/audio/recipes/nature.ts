@@ -143,6 +143,9 @@ export const nature: RecipeBook = {
     }
   } },
   // Field cricket: chirps of four pulses near 4.6 kHz, three animals.
+  // Only recorded.
+  'animal.dove': { seconds: 1.4, level: -27 },
+  'animal.dog-far': { seconds: 5.2, level: -26 },
   'animal.crickets': { seconds: 6, level: -34, loop: true, stereo: true, draw(s) {
     for (const [f, chirps, gain, pan, shift] of [[4550, 15, 1, -0.5, 0], [4820, 13, 0.55, 0.6, 0.17], [4310, 16, 0.3, 0.1, 0.09]] as const) {
       for (let i = 0; i < chirps; i++) {
