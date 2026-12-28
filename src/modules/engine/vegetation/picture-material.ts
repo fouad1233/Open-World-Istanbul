@@ -1,8 +1,8 @@
 /** Plants as pictures that turn to the camera, 64 to an instance; and the same pictures turned to the sun as shadows. */
 import type { DataArrayTexture, Node } from 'three/webgpu';
 import { asin, atan, attribute, cos, dFdx, dFdy, float, floor, Fn, fract, int, ivec2, mix, normalLocal, positionWorld, select, sin, smoothstep, texture, textureLoad, transformNormalToView, varyingProperty, vec2, vec3, vec4, vertexIndex } from 'three/tsl';
-import { LeafMaterial } from '@kit/render/foliage.ts';
 import { globals, weather } from '@kit/render/index.ts';
+import { PlantMaterial } from './lamp-shade.ts';
 import { BLOCK } from './instance.ts';
 import { AROUND, COLUMNS, ELEVATIONS, FRAME, ROWS, type PictureAtlas } from './picture-atlas.ts';
 import { cosSin, grain, grain2, ownColor, readCode, standing, turn, type F, type I, type PlantScene, type V2, type V3, type V4 } from './plant-nodes.ts';
@@ -12,9 +12,9 @@ type Out<T> = T & { assign(v: T): void };
 const out = <T>(type: string, name: string): Out<T> => varyingProperty(type as 'float', name) as unknown as Out<T>;
 
 /** `blocks` holds 64 plants per row; `lonely` = the plants never exist as leaves (woods on the horizon). */
-export function pictureMaterial(scene: PlantScene, atlas: PictureAtlas, blocks: DataArrayTexture, o: { shadow?: boolean; lonely?: boolean } = {}): LeafMaterial {
+export function pictureMaterial(scene: PlantScene, atlas: PictureAtlas, blocks: DataArrayTexture, o: { shadow?: boolean; lonely?: boolean } = {}): PlantMaterial {
   const corner = out<V2>('vec2', 'vPicCorner'), view = out<V4>('vec4', 'vPicView'), spin = out<V4>('vec4', 'vPicSpin'), tint = out<V3>('vec3', 'vPicTint');
-  const m = new LeafMaterial(float(0.7));
+  const m = new PlantMaterial(float(0.7));
 
   const place = Fn(() => {
     const number = attribute<'float'>('block', 'float'), coming = number.lessThan(0), block = coming.select(number.add(1).negate(), number).toInt(), v = int(vertexIndex), k = v.mod(int(4)).toVar();

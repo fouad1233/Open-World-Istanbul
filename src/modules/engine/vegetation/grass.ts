@@ -1,8 +1,8 @@
 /** Grass and wild flowers round the camera: patches of 4 x 4 m that the shader plants itself. */
 import { Color, Mesh, type InstancedBufferAttribute, type InstancedBufferGeometry, type DataTexture } from 'three/webgpu';
 import { attribute, cos, float, floor, Fn, hash, int, ivec2, mix, normalLocal, normalViewGeometry, select, sin, smoothstep, textureLoad, uint, uniform, uniformArray, varyingProperty, vec2, vec3, vertexIndex } from 'three/tsl';
-import { LeafMaterial } from '@kit/render/foliage.ts';
 import { globals, sampleSurface, textureLayer, weather } from '@kit/render/index.ts';
+import { PlantMaterial } from './lamp-shade.ts';
 import { GROUND } from '@kit/world/index.ts';
 import { TONES, WINDOW } from './ground-window.ts';
 import type { F, I, PlantScene, V2, V3, V4 } from './plant-nodes.ts';
@@ -43,8 +43,8 @@ export class Grass {
     this.#density.value = density;
   }
 
-  #material(scene: PlantScene, ground: DataTexture): LeafMaterial {
-    const uv = out<V2>('vec2', 'vGrassUv'), tint = out<V3>('vec3', 'vGrassTint'), look = out<V2>('vec2', 'vGrassLook'), m = new LeafMaterial(look.y.mul(0.35) as F);
+  #material(scene: PlantScene, ground: DataTexture): PlantMaterial {
+    const uv = out<V2>('vec2', 'vGrassUv'), tint = out<V3>('vec3', 'vGrassTint'), look = out<V2>('vec2', 'vGrassLook'), m = new PlantMaterial(look.y.mul(0.35) as F);
     const colors = uniformArray(GROUND.map((g) => new Color(g.color)), 'color');
     m.positionNode = Fn(() => {
       const plot = attribute<'vec3'>('plot', 'vec3'), patch = plot.xy, v = int(vertexIndex), k = v.mod(int(4)), tuft = v.div(int(4)).add(int(plot.z).mul(int(TUFTS))).toVar();
@@ -115,6 +115,6 @@ export class Grass {
   dispose(): void {
     this.mesh.removeFromParent();
     this.mesh.geometry.dispose();
-    (this.mesh.material as LeafMaterial).dispose();
+    (this.mesh.material as PlantMaterial).dispose();
   }
 }

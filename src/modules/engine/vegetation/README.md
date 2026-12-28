@@ -15,6 +15,7 @@ flowchart TB
   SH --> SC[plant-nodes.ts<br/>PlantScene, shared TSL]
   SC --> AT[picture-atlas.ts<br/>24 pictures of every plant, once] --> PM[picture-material.ts]
   SC --> LM[leaf-material.ts]
+  LS[lamp-shade.ts<br/>lamps in the crowns] --> LM
   PO --> PF[plant-field.ts<br/>lists when the camera moves] --> LM & PM
   PO --> TR[trunks.ts<br/>colliders near the player]
   TI -->|paved cells| GW[ground-window.ts<br/>128 m of ground round the camera] --> GR[grass.ts]
@@ -32,6 +33,7 @@ flowchart TB
 | `plant-pool.ts` | All plants in blocks on the graphics card. New blocks fade in by waves (`arrive`): their number in the lists is negative meanwhile, `PlantScene.coming` says how far they are |
 | `near-first.ts` | Sorts a list by distance, near plants first |
 | `leaf-material.ts`, `picture-material.ts` | Leaves, pictures; the light through leaves is `LeafMaterial` of `kit/render/foliage.ts` |
+| `lamp-shade.ts` | holds back the light of lamps that hang in the crowns: at night a leaf never gets more than a few lux, so it stays green |
 | `grass.ts`, `ground-window.ts` | Tufts, clover and wild flowers that the vertex shader plants itself |
 
 ## How it works

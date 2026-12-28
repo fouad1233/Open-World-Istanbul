@@ -49,4 +49,11 @@ describe('falloff', () => {
     expect(at(16)).toBeCloseTo(210 / 256, 5);
     expect(at(4)).toBeLessThan(210 / 16 / 4);
   });
+
+  it('spreads the light of a floodlight up the wall', () => {
+    const flood = falloff({ y: 0.8 }, 40), at = (d: number): number => (400 * flood.gain) / d ** flood.decay;
+    expect(at(16)).toBeCloseTo(400 / 256, 5);
+    expect(at(3)).toBeLessThan(400 / 9 / 4);
+    expect(at(24)).toBeGreaterThan(400 / 576);
+  });
 });

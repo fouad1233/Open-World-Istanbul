@@ -30,6 +30,7 @@ export class LightSystem implements LightService {
   readonly #render: RenderService;
   readonly #lamps: Lamp[] = [];
   readonly #slots: Slot[] = [];
+  readonly #falloff = { decay: 2, gain: 1 };
   readonly #glow: Glow;
   readonly #best: BestOf<Lamp>;
   readonly #eye: Eye = { x: 0, y: 0, z: 0, dx: 0, dy: 0, dz: -1 };
@@ -125,7 +126,7 @@ export class LightSystem implements LightService {
       light.position.copy(p);
       light.color.copy(lamp.color);
       light.distance = lamp.range;
-      const { decay, gain } = falloff(lamp.direction, lamp.range);
+      const { decay, gain } = falloff(lamp.direction, lamp.range, this.#falloff);
       light.decay = decay;
       light.intensity = gain * lamp.intensity * lamp.burning(night) * slot.fade * distanceFade(distance, reach);
       if (lamp.direction) light.target.position.copy(p).add(lamp.direction);

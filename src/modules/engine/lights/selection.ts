@@ -99,12 +99,29 @@ export class BestOf<T> {
 
 /** Metres at which a headlight gives what its candela say, and how fast it fades. A real beam is shaped by its reflector. */
 const BEAM_AT = 16, BEAM_DECAY = 0.9;
+/** The same for a floodlight that shines up a wall, as a share of its range. */
+const FLOOD_AT = 0.4, FLOOD_DECAY = 1;
+
+export interface Falloff {
+  decay: number;
+  gain: number;
+}
 
 /**
- * A long, nearly level spot is a headlight. With the square law the car in front would get forty times the light of the
- * road ahead and burn out to white, so it fades much more slowly and matches the square law at `BEAM_AT` metres.
+ * Lamps with a reflector do not follow the square law from their glass on.
+ * A long, nearly level spot is a headlight: the car in front would get forty times the light of the road ahead and burn
+ * out to white. A spot that looks up is a floodlight: its reflector throws most of the light to the top of the wall, or
+ * the stone at its foot would be white and the cornice dark. Both match the square law at one distance.
  */
-export function falloff(direction: Readonly<{ y: number }> | null, range: number): { decay: number; gain: number } {
-  return direction && Math.abs(direction.y) < 0.2 && range >= 40 ? BEAM : SQUARE;
+export function falloff(direction: Readonly<{ y: number }> | null, range: number, into: Falloff = { decay: 2, gain: 1 }): Falloff {
+  into.decay = 2;
+  into.gain = 1;
+  if (direction && direction.y > 0.35) {
+    into.decay = FLOOD_DECAY;
+    into.gain = (range * FLOOD_AT) ** (FLOOD_DECAY - 2);
+  } else if (direction && Math.abs(direction.y) < 0.2 && range >= 40) {
+    into.decay = BEAM_DECAY;
+    into.gain = BEAM_AT ** (BEAM_DECAY - 2);
+  }
+  return into;
 }
-const SQUARE = { decay: 2, gain: 1 }, BEAM = { decay: BEAM_DECAY, gain: BEAM_AT ** (BEAM_DECAY - 2) };
