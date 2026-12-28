@@ -61,6 +61,12 @@ export class Ashore {
     return !!world && atSea(world, this.#walker.position);
   }
 
+  /** Lowest place for the feet, where the map knows it; beside a wall and under a pier only the bodies there do. */
+  get bed(): number {
+    const { x, z } = this.#walker.position, world = this.#ctx.services.tryGet('world');
+    return world?.isWater(x, z) ? -world.waterDepth(x, z) : -Infinity;
+  }
+
   /** Water above the feet; negative = dry. */
   get depth(): number {
     const { position: p, probe } = this.#walker;

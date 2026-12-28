@@ -26,7 +26,7 @@ const GAPS = [0, 0.5, 1, 1.5];
 const ASIDE = [0, 0.45, -0.45, 0.9, -0.9];
 const ROUND = 16;
 
-/** Where to look in fixed step `n` for somebody who swims towards `yaw`: one direction per step is enough and costs a fifth of a millisecond at most. */
+/** Where to look in fixed step `n` for somebody who swims towards `yaw`: one direction per step is enough. */
 export const besides = (yaw: number, n: number): number => yaw + ASIDE[n % ASIDE.length]!;
 /** The same for somebody who only presses the button: all round within a quarter of a second, from the front to the back. */
 export const around = (yaw: number, n: number): number => yaw + (n % 2 ? 1 : -1) * Math.ceil((n % ROUND) / 2) * ((2 * Math.PI) / ROUND);

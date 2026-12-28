@@ -432,14 +432,13 @@ export class Player implements PlayerService, Person {
   }
 
   #swimming(dt: number): void {
-    const w = this.#walker, i = this.#intent, s = this.#swim, world = this.#world, push = Math.hypot(i.right, i.forward), surface = this.#ashore.surface;
+    const w = this.#walker, i = this.#intent, s = this.#swim, push = Math.hypot(i.right, i.forward), surface = this.#ashore.surface;
     const under = this.#swimmer.under, tilt = under ? (this.#intent.camera?.pitch ?? 0) : 0;
     s.x = i.x * Math.cos(tilt);
     s.z = i.z * Math.cos(tilt);
     s.y = this.#swimmer.steer(i.diveHeld, i.jumpHeld, tilt, i.forward);
     s.fast = this.#sprints;
-    const { x, z } = w.position;
-    this.#swimmer.step(dt, s, surface, world?.isWater(x, z) ? -world.waterDepth(x, z) : -Infinity);
+    this.#swimmer.step(dt, s, surface, this.#ashore.bed);
     i.crouch = false;
     if (i.takeBoard()) this.#rider.boardNearest();
     if (this.#mode !== 'swim') return;
@@ -626,7 +625,7 @@ export class Player implements PlayerService, Person {
     const w = this.#walker, wish = this.#wish;
     wish.x = wish.z = 0;
     if (!this.vehicle && this.#groundLoaded()) {
-      if (this.#ashore.depth > 0.7) this.#swimmer.step(dt, Object.assign(this.#swim, { x: 0, y: -0.25, z: 0, fast: false }), this.#ashore.surface, -(this.#world?.waterDepth(w.position.x, w.position.z) ?? 0));
+      if (this.#ashore.depth > 0.7) this.#swimmer.step(dt, Object.assign(this.#swim, { x: 0, y: -0.25, z: 0, fast: false }), this.#ashore.surface, this.#ashore.bed);
       else w.step(dt, wish);
     }
     this.#deadFor += dt;
