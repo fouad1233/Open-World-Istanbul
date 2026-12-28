@@ -4,6 +4,7 @@ Step 2: bare earth, road and rail profiles, carved height grid, bridge decks.
   python tools/geo/terrain.py                              the whole world -> heights.npy graph.pkl decks.pkl rail_profiles.pkl water.pkl
   python tools/geo/terrain.py --window 41.0086,28.9797,900  only the tiles around a place -> .cache/<world>/window/
   python tools/geo/terrain.py --fresh                      do not reuse the cached bare earth
+  python tools/geo/terrain.py --bare                       only the ground without roads: for a part that is seen only from afar
   python tools/geo/terrain.py --view 41.0086,28.9797,900   picture of the finished files (needs --out)
 """
 from __future__ import annotations
@@ -27,7 +28,8 @@ from owi_geo import dem_land as land
 from owi_geo import dem_water as water
 from owi_geo import profile_cross, profile_export, profile_net
 from owi_geo import roads as R
-from owi_geo.config import CACHE, REPO, load, to_local
+from owi_geo import seam
+from owi_geo.config import BASE_ID, CACHE, REPO, load, to_local
 from owi_geo.dem import Grid, bare_earth, bridge_polygons, forest_polygons, read_dem, resample, to_benchmarks, world_grid
 from owi_geo.dem_carve import Strips, carve, press
 from owi_geo.decks_mesh import split_by_tile
@@ -70,6 +72,8 @@ def ground_before_roads(grid: Grid, fresh: bool) -> tuple[np.ndarray, np.ndarray
     else:
         roads = [r for r in load("roads") if r["bridge"]]
         bare, facts = bare_earth(native, load("buildings"), forest_polygons(areas), bridge_polygons(roads, load("rails"), areas), sea)
+        if BASE_ID:
+            bare = seam.join_bare(native, bare)
         np.save(path, bare)
         say(f"bare earth, share of the building height in the DEM {facts['share']:.2f}")
     h = resample(native, bare, grid)
@@ -104,7 +108,7 @@ def strips(net: Net, pick: np.ndarray, rank: float, blend: float = 15.0, ground:
     return Strips(net.pts[k], net.pts[k + 1], y[k], y[k + 1], half, np.full(len(k), rank), wide, cut)
 
 
-def settle_walks(net: Net, solver: Solver, h: np.ndarray, grid: Grid, drive: np.ndarray, parts: list[D.Ribbon]) -> None:
+def settle_walks(net: Net, solver: Solver, h: np.ndarray, grid: Grid, drive: np.ndarray, parts: list[D.Ribbon], known: np.ndarray) -> None:
     """Second round: footways, stairs and paths on top of the finished streets."""
     solver.ground = grid.sample(h, net.pts[:, 0], net.pts[:, 1])
     # Footways on the side of a road bridge lie on its deck.
@@ -121,7 +125,7 @@ def settle_walks(net: Net, solver: Solver, h: np.ndarray, grid: Grid, drive: np.
             if len(own):
                 solver.ground[own] = D.ribbon_level([parts[part]], net.pts[own])
                 solver.tight[own] = True
-    fixed = np.zeros(net.count, bool)
+    fixed = known.copy()
     fixed[net.var[np.repeat(drive, np.diff(net.start))]] = True
     moved = solver.solve(~drive, fixed, rounds=14)
     say("footways solved, changes " + " ".join(f"{m:.1f}" for m in moved))
@@ -236,6 +240,7 @@ def main() -> None:
     ap.add_argument("--window", help="lat,lon,radius in metres")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--fresh", action="store_true")
+    ap.add_argument("--bare", action="store_true")
     ap.add_argument("--view", help="lat,lon,radius: draw the finished files instead of computing")
     args = ap.parse_args()
     spot = args.window or args.view
@@ -250,21 +255,35 @@ def main() -> None:
 
     grid = world_grid(window)
     h0, wet, inland = ground_before_roads(grid, args.fresh)
-    net = profile_net.build(load("roads"), load("rails"), load("signals"), grid)
+    if args.bare:
+        with _replaced(out / "heights.npy") as f:
+            np.save(f, h0)
+        return say(f"written to {out}, without roads")
+    net = profile_net.build(load("roads"), load("rails"), load("signals"), grid, seam.frame() if BASE_ID else None)
     crossings = profile_cross.find(net)
     say(f"{len(net.edges)} edges, {len(net.pts)} points, {len(crossings.gap)} crossings")
     drive = net.of("drive")
     solver = Solver(net, grid.sample(h0, net.pts[:, 0], net.pts[:, 1]), crossings, profile_cross.ties(net))
-    moved = solver.solve(drive, np.zeros(net.count, bool))
+    known = seam.hold(net) if BASE_ID else np.zeros(net.count, bool)
+    if BASE_ID:
+        say(f"{known.sum():,} heights of roads and rails taken from {BASE_ID}")
+    moved = solver.solve(drive, known)
     say("streets and rails solved, changes " + " ".join(f"{m:.1f}" for m in moved))
     flags = net.of("flags")
     h1 = carve(h0, grid, strips(net, drive[net.seg_edge] & ((flags[net.seg_edge] & (BRIDGE | TUNNEL)) == 0), 1.0, ground=(grid, h0)))
-    settle_walks(net, solver, h1, grid, drive, D.ribbons(net, D.bridge_edges(net, drive), 0.5))
+    settle_walks(net, solver, h1, grid, drive, D.ribbons(net, D.bridge_edges(net, drive), 0.5), known)
     h, top = shape_ground(h0, wet, net, grid, h1, drive)
     del h1
     say("streets worked into the ground")
+    if BASE_ID:
+        lift, step = seam.settle(h, grid)
+        h, top = h + lift, top + lift
+        seam.follow(net, lift, grid)
+        say(f"border to {BASE_ID}: the ground differed by {np.median(np.abs(step)):.2f} m in the middle, 95 % below {np.percentile(np.abs(step), 95):.2f} m, at most {np.abs(step).max():.2f} m")
     table = json.loads((REPO / "worlds" / "ground.json").read_text("utf-8"))
     h, decks, whole = make_decks(net, crossings, load("areas"), h, top, grid, table)
+    if BASE_ID:
+        seam.keep(h, grid)
     with _replaced(out / "heights.npy") as f:
         np.save(f, h.astype(np.float32))
     for name, value in (("graph", profile_export.road_graph(net)), ("decks", decks), ("rail_profiles", profile_export.rail_profiles(net)), ("water", inland)):

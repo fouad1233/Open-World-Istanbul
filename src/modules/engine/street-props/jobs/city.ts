@@ -1,25 +1,29 @@
-import type { CityStreets, TileStreets } from '@contracts/ext/street-props.ts';
+import type { CitySquares, CityStreets, TileStreets } from '@contracts/ext/street-props.ts';
 import { hash2 } from '@core';
 import { defineJob } from '@core/jobs/index.ts';
-import { NODE_FLAGS, openRoads, TILE_SIZE, type RoadData } from '@kit/world/index.ts';
+import { NODE_FLAGS, TILE_SIZE, type RoadData } from '@kit/world/index.ts';
 import { lampPlaces } from '../plan/lines.ts';
 
-export default defineJob<'street-props/city'>(async (bytes) => {
-  const output = sortCity(await openRoads(bytes)), buffers = new Set<ArrayBuffer>();
-  for (const o of [output, output.streets]) for (const a of Object.values(o)) if (ArrayBuffer.isView(a)) buffers.add(a.buffer as ArrayBuffer);
-  return { output, transfer: [...buffers] };
+export default defineJob<'street-props/city'>(async (roads) => {
+  const output = sortCity(roads);
+  return { output, transfer: Object.values(output).flatMap((a) => (ArrayBuffer.isView(a) ? [a.buffer as ArrayBuffer] : [])) };
 });
 
 /** Metres around a tile whose roads still matter: signs and lamps stand beside the road. */
 const MARGIN = 14;
 
-export function sortCity({ nodes, edges, points, names }: RoadData): CityStreets {
-  const { count } = edges, signals = new Uint8Array(count);
-  for (let e = 0; e < count; e++) signals[e] = (nodes.flags[edges.from[e]!]! & NODE_FLAGS.signals ? 1 : 0) | (nodes.flags[edges.to[e]!]! & NODE_FLAGS.signals ? 2 : 0);
-  const streets: TileStreets = {
-    id: Uint32Array.from({ length: count }, (_, e) => e), from: edges.from, to: edges.to, class: edges.class, lanesForward: edges.lanesForward, lanesBackward: edges.lanesBackward,
+/** The road graph as this module reads it: the same arrays, nothing copied. */
+export function streetsFrom({ edges, points }: Pick<RoadData, 'edges' | 'points'>, names: readonly string[], signals: Uint8Array): TileStreets {
+  return {
+    id: Uint32Array.from({ length: edges.count }, (_, e) => e), from: edges.from, to: edges.to, class: edges.class, lanesForward: edges.lanesForward, lanesBackward: edges.lanesBackward,
     width: edges.width, flags: edges.flags, signals, names: Array.from(edges.name, (n) => names[n] ?? ''), start: edges.start, xz: points.xz, y: points.y,
   };
+}
+
+export function sortCity({ nodes, edges, points }: Pick<RoadData, 'nodes' | 'edges' | 'points'>): CitySquares {
+  const { count } = edges, signals = new Uint8Array(count);
+  for (let e = 0; e < count; e++) signals[e] = (nodes.flags[edges.from[e]!]! & NODE_FLAGS.signals ? 1 : 0) | (nodes.flags[edges.to[e]!]! & NODE_FLAGS.signals ? 2 : 0);
+  const streets = streetsFrom({ edges, points }, [], signals);
   const byTile = new Map<string, { edges: number[]; lamps: number[] }>();
   const tile = (tx: number, tz: number): { edges: number[]; lamps: number[] } => {
     const key = `${tx}_${tz}`;
@@ -51,7 +55,7 @@ export function sortCity({ nodes, edges, points, names }: RoadData): CityStreets
     const n = t.lamps.length / 4, order = Array.from({ length: n }, (_, l) => l).sort((a, b) => hash2(a, k, 7) - hash2(b, k, 7));
     order.forEach((l, to) => lamps.set(t.lamps.slice(l * 4, l * 4 + 4), (lampStart[k]! + to) * 4));
   });
-  return { streets, tiles: [...byTile.keys()], edgeStart, edges: Uint32Array.from(all.flatMap((t) => t.edges)), lampStart, lamps };
+  return { signals, tiles: [...byTile.keys()], edgeStart, edges: Uint32Array.from(all.flatMap((t) => t.edges)), lampStart, lamps };
 }
 
 /** The roads of one tile, small enough to send to a worker. */

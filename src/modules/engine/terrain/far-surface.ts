@@ -28,10 +28,9 @@ export function farSurface(far: Pick<FarData, 'heights' | 'ground'>): FarSurface
   // Tiles are cut out of this terrain, so its nodes must lie on tile corners.
   const x = Math.floor(h.x / TILE_SIZE) * TILE_SIZE, z = Math.floor(h.z / TILE_SIZE) * TILE_SIZE;
   const width = Math.ceil((h.x + (h.width - 1) * cell - x) / TILE_SIZE) * (TILE_SIZE / cell) + 1, height = Math.ceil((h.z + (h.height - 1) * cell - z) / TILE_SIZE) * (TILE_SIZE / cell) + 1;
-  const heights = new Float32Array(width * height), sea = groundIndex('sea');
+  const heights = new Float32Array(width * height), share = landShares(g, groundIndex('sea'), { x, z, cell, width, height });
   for (let j = 0, k = 0; j < height; j++) for (let i = 0; i < width; i++, k++) {
-    const wx = x + i * cell, wz = z + j * cell;
-    const y = bilinear(h, wx, wz), land = landShare(g, sea, wx, wz);
+    const y = bilinear(h, x + i * cell, z + j * cell), land = share[k]!;
     // Along the coast the height is the distance to it: the zero line of a coarse square then runs where the fine raster has it.
     // The real height comes back only where no neighbour lies on the other side.
     const side = land * 2 - 1, own = Math.max(0, Math.abs(side) * 2 - 1) ** 2;
@@ -43,17 +42,39 @@ export function farSurface(far: Pick<FarData, 'heights' | 'ground'>): FarSurface
   };
 }
 
-/** Share of land in a square of 2 x REACH metres, 0..1. */
-function landShare(g: FarData['ground'], sea: number, x: number, z: number): number {
-  let all = 0, land = 0;
-  for (let dz = STEP / 2 - REACH; dz < REACH; dz += STEP) {
-    const row = Math.min(g.height - 1, Math.max(0, Math.floor((z + dz - g.z) / g.cell))) * g.width;
-    for (let dx = STEP / 2 - REACH; dx < REACH; dx += STEP) {
-      all++;
-      if (g.data[row + Math.min(g.width - 1, Math.max(0, Math.floor((x + dx - g.x) / g.cell)))] !== sea) land++;
+/**
+ * Share of land in a square of 2 x REACH metres around every node, 0..1. First along the rows, then down the columns: the 64 samples
+ * of a square are the sum of 8 sums, which its neighbours use as well.
+ */
+export function landShares(g: FarData['ground'], sea: number, nodes: { x: number; z: number; cell: number; width: number; height: number }): Float32Array {
+  const { width, height } = nodes, side = (2 * REACH) / STEP;
+  const cells = (from: number, count: number, corner: number, size: number): Int32Array => {
+    const out = new Int32Array(count * side);
+    for (let i = 0; i < count; i++) for (let s = 0; s < side; s++) out[i * side + s] = Math.min(size - 1, Math.max(0, Math.floor((from + i * nodes.cell + STEP / 2 - REACH + s * STEP - corner) / g.cell)));
+    return out;
+  };
+  const columns = cells(nodes.x, width, g.x, g.width), rows = cells(nodes.z, height, g.z, g.height);
+  const sums = new Map<number, Uint8Array>(), out = new Float32Array(width * height);
+  for (let j = 0; j < height; j++) {
+    const own: Uint8Array[] = [];
+    for (let s = 0; s < side; s++) {
+      const row = rows[j * side + s]!;
+      let line = sums.get(row);
+      if (!line) {
+        sums.set(row, (line = new Uint8Array(width)));
+        for (let i = 0, k = 0; i < width; i++) for (let t = 0; t < side; t++, k++) if (g.data[row * g.width + columns[k]!] !== sea) line[i]!++;
+      }
+      own.push(line);
+    }
+    // Rows above the square of this node are not asked for again.
+    for (const row of sums.keys()) if (row < rows[j * side]!) sums.delete(row);
+    for (let i = 0; i < width; i++) {
+      let land = 0;
+      for (let s = 0; s < side; s++) land += own[s]![i]!;
+      out[j * width + i] = land / (side * side);
     }
   }
-  return land / all;
+  return out;
 }
 
 function bilinear(g: FarData['heights'], x: number, z: number): number {

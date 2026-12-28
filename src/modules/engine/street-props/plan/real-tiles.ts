@@ -4,7 +4,7 @@ import type { TileData, TileKey, WorldIndex } from '@contracts';
 import type { CityStreets, PlacedProps } from '@contracts/ext/street-props.ts';
 import { parseTileKey } from '@core';
 import { insideRing, openRoads, openTile, GROUND, BUILDING_KINDS } from '@kit/world/index.ts';
-import { sortCity, streetsOf } from '../jobs/city.ts';
+import { sortCity, streetsFrom, streetsOf } from '../jobs/city.ts';
 import { footOf } from '../shapes/build.ts';
 import { planTile } from './plan.ts';
 
@@ -16,7 +16,10 @@ const read = (file: string): ArrayBuffer => {
 
 export const hasMap = existsSync(new URL('roads.owc', ROOT));
 export const index = (): WorldIndex => JSON.parse(readFileSync(new URL('index.json', ROOT), 'utf8')) as WorldIndex;
-export const city = async (): Promise<CityStreets> => sortCity(await openRoads(read('roads.owc')));
+export async function city(): Promise<CityStreets> {
+  const roads = await openRoads(read('roads.owc')), squares = sortCity(roads);
+  return { ...squares, streets: streetsFrom(roads, roads.names, squares.signals) };
+}
 
 export async function planReal(key: TileKey, world: WorldIndex, streets: CityStreets): Promise<{ tile: TileData; props: PlacedProps }> {
   const source = { key, ...parseTileKey(key), bytes: read(`tiles/${key}.owt`), poiTypes: world.poiTypes, patches: [], clears: [], districts: {}, overrides: {} }, tile = await openTile(source);

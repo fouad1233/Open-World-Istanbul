@@ -11,6 +11,7 @@ flowchart TB
   end
   W[world: addLayer] -->|near, mid| T --> P[tile-pool.ts<br/>texture arrays, one layer per tile]
   W -->|near| C[heightfield collider<br/>only with physics]
+  W -->|no tile, but land| EG[edge-ground.ts<br/>coarse collider]
   ED["@kit/waterfront/edge.ts<br/>exact edge of the sea"] --> SH[shore.ts] --> T
   SH -->|jobs/shore.ts: cells at the wall as triangles| C
   E[world:tile] --> TG[tile-ground.ts<br/>which tile, which grid, frustum]
@@ -34,6 +35,7 @@ flowchart TB
 | `tile-pool.ts`, `slots.ts`, `textures.ts` | GPU memory; a tile that is mid and near at the same time is stored once |
 | `tile-ground.ts` | Lists the visible tiles every frame: near 4 m squares, mid 8 m, beyond 1.1 km 16 m |
 | `far-ground.ts`, `far-patches.ts`, `far-surface.ts` | The city on the horizon and 12 km of plain land and sea around the map |
+| `edge-ground.ts` | Past the last street the map has no tiles: here the coarse land carries whoever walks or drives on, so nobody falls out of the world |
 | `grid-geometry.ts` | One flat grid for all tiles; the vertex shader looks the height up |
 
 ## How it works

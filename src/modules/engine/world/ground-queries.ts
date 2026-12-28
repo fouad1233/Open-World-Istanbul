@@ -23,7 +23,7 @@ const RAISED = Float32Array.from(GROUND, (g) => g.raised ?? 0);
 /** Loaded tiles in a flat array, so a question costs one lookup and no string key. Falls back to the far picture. */
 export class GroundQueries {
   readonly #far: FarGrid;
-  /** Tiles that have no file are open sea. */
+  /** Which tiles have a file. The others are open sea, or land that is seen only from afar. */
   readonly #exists: Uint8Array;
   readonly #slots: Array<Slot | null>;
   readonly #tx: number;
@@ -92,12 +92,9 @@ export class GroundQueries {
 
   /** Row number of `worlds/ground.json`. */
   groundIndexAt(x: number, z: number): number {
-    const at = this.#at(Math.floor(x / TILE_SIZE), Math.floor(z / TILE_SIZE));
-    if (at < 0) return this.#far.ground(x, z);
-    const s = this.#slots[at];
+    const s = this.#slot(x, z);
     // A hair before the border the division above rounds into the next tile, and the difference is negative.
-    if (s) return s.data.ground[cell(z - s.data.z) * TILE_SIZE + cell(x - s.data.x)];
-    return this.#exists[at] ? this.#far.ground(x, z) : SEA;
+    return s ? s.data.ground[cell(z - s.data.z) * TILE_SIZE + cell(x - s.data.x)] : this.#far.ground(x, z);
   }
 
   groundAt(x: number, z: number): GroundDef {

@@ -1,6 +1,7 @@
 import { Mesh, type DataTexture, type InstancedBufferAttribute, type InstancedBufferGeometry, type MeshStandardNodeMaterial, type Texture } from 'three/webgpu';
 import type { FarData, JobMap, TileKey } from '@contracts';
 import { parseTileKey } from '@core';
+import { uploadOnce } from '@kit/render/upload-once.ts';
 import { TILE_SIZE } from '@kit/world/index.ts';
 import { farMaterial } from './far-material.ts';
 import { choosePatches, ROOT, type FarView } from './far-patches.ts';
@@ -35,6 +36,8 @@ export class FarGround {
     const heights = flatTexture(s.heights, s.width, s.height, HEIGHTS, 'far-heights'), normals = flatTexture(s.normals, s.width, s.height, NORMALS, 'far-normals');
     const tint = flatTexture(s.tint, s.tintWidth, s.tintHeight, TINTS, 'far-tint'), classes = flatTexture(g.data, g.width, g.height, CLASSES, 'far-classes');
     this.picture = { tint, x: g.x, z: g.z, width: g.width * g.cell, depth: g.height * g.cell };
+    // The classes belong to the world, which reads them all the time; the others are of no more use here.
+    for (const t of [heights, normals, tint]) uploadOnce(t);
     this.#textures = [heights, normals, tint, classes];
     const material = farMaterial({ ...s, heights, normals, tint, classes, noise, table, raster: g }, CELLS);
     this.#geometry = gridGeometry(CELLS, 1, CAPACITY);

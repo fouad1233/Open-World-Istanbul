@@ -10,6 +10,7 @@ import numpy as np
 import shapely
 
 from .bld_facts import KIND
+from .config import TILE
 
 GRID = 64
 MIN_AREA = 6.0
@@ -166,3 +167,31 @@ def select(records: list[dict], polys: np.ndarray, kinds: np.ndarray, known: np.
     gone[np.where(richer, big, small)] = True
     drop(gone & ~part, "inside a bigger building or drawn twice")
     return keep, {p: o for p, o in outline.items() if keep[p]}
+
+
+def cut_wide(records: list[dict], reach: float = 505.0) -> list[dict]:
+    """
+    A tile stores positions up to 512 m from its middle. A building that reaches further from the tile of its centre (an airport
+    terminal) is cut at the tile borders; the pieces keep the id, count on in `n` and meet in a party wall.
+    """
+    out = []
+    for b in records:
+        x0, z0, x1, z1 = b["poly"].bounds
+        if max(x1 - x0, z1 - z0) < reach * 2 - TILE or _reach(b["poly"]) < reach:
+            out.append(b)
+            continue
+        cells = [shapely.box(x * TILE, z * TILE, (x + 1) * TILE, (z + 1) * TILE) for x in range(int(x0 // TILE), int(x1 // TILE) + 1) for z in range(int(z0 // TILE), int(z1 // TILE) + 1)]
+        # Only across its longer side, if that is enough.
+        for lines in (cells if x1 - x0 < z1 - z0 else [], [shapely.union_all([c for c in cells if c.bounds[0] == x]) for x in {c.bounds[0] for c in cells}], cells):
+            pieces = [p for c in lines for p in shapely.get_parts(shapely.intersection(b["poly"], c)) if p.geom_type == "Polygon" and p.area > 1]
+            if pieces and max(map(_reach, pieces)) < reach:
+                break
+        out += [b | dict(poly=p, n=b["n"] * 8 + i, cut=True) for i, p in enumerate(sorted(pieces, key=lambda p: p.bounds))]
+    return out
+
+
+def _reach(p: shapely.Polygon) -> float:
+    """How far a footprint reaches from the middle of the tile of its centre."""
+    x0, z0, x1, z1 = p.bounds
+    mx, mz = ((v // TILE + 0.5) * TILE for v in (p.centroid.x, p.centroid.y))
+    return max(mx - x0, x1 - mx, mz - z0, z1 - mz)

@@ -11,6 +11,18 @@ flowchart LR
 `to_local(lon, lat)` → (x east, z south) in metres. `save/load(name)` are only for cache files written by this pipeline.
 `roads.py` is the only source for road facts, so that terrain, surfaces and graph can never disagree about a width or a lane.
 
+## A part and the world it continues
+
+| File | Job |
+| --- | --- |
+| `config.py` | `frame` and `bounds`, `partOf`; `owned()` = the tiles a world makes, `in_base()` = the ones its base has |
+| `seam.py` | for `terrain.py`: one bare earth, heights of roads and rails known inside the base, the finished ground without a step behind the border; for `pack.py`: height nodes and quay nodes of the border tiles, bit by bit |
+| `parts.py` | lists of names that go on, a road graph cut at the last tile, two graphs tied together by OSM way and place |
+| `farland.py` | ground classes of land that gets no tiles |
+| `pack_far.py` `pack_rails.py` | `join_far`, `join_profiles`, `open_lines`: two far cities, tracks over the border, finished lines |
+
+Test: `python -m unittest owi_geo.parts_test`.
+
 ## Edge of the sea (`shore.py`, part of `pack.py`)
 
 ```mermaid

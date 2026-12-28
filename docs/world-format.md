@@ -20,6 +20,7 @@ flowchart LR
 ```
 
 Place: `public/worlds/<world>/`. World definition: `worlds/<world>/world.json`. Ground classes: `worlds/ground.json`.
+The map may be compiled in parts (`partOf`, see [`tools/geo`](../tools/geo/README.md)); the finished files know nothing of it: one index, one far city, one road graph.
 
 ## Axes
 
@@ -85,6 +86,7 @@ The diagonal of a terrain cell must be **the same** in the picture, in `sampleHe
 ## Far city: `far.owc`
 
 `meta = { v, x, z, heights: {cell: 32, width, height}, ground: {cell: 8, ...}, neighbourhood: {cell: 64, ...}, tiles: ["tx_tz", ...] }` (x, z = north-west corner of the world)
+The grids are one rectangle around all tiles, 106 x 83 of them today. Where nothing was compiled they hold open sea; land without tiles (the woods of Ömerli) has heights and ground but no boxes.
 
 | Column | Type | Content |
 | --- | --- | --- |
@@ -121,4 +123,4 @@ Track i is line i on the way out; the tracks of the way back follow, `back.track
 
 ## `index.json`, `ferries.json`
 
-`index.json` = `WorldIndex` (`src/contracts/tile.ts`). `tiles[key]`: `bytes` of the file, number of `buildings`, `land` = share of the tile that is not sea, `top` = highest building or ground in metres above the sea. Tiles that are nothing but open sea are not listed and have no file. `ferries.json` = `[{ name, points: [[x, z], ...] }]`.
+`index.json` = `WorldIndex` (`src/contracts/tile.ts`). `tiles[key]`: `bytes` of the file, number of `buildings`, `land` = share of the tile that is not sea, `top` = highest building or ground in metres above the sea. Tiles that are nothing but open sea, or land that is seen only from afar, are not listed and have no file: the far city says which of the two it is. `ferries.json` = `[{ name, points: [[x, z], ...] }]`.

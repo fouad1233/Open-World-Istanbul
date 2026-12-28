@@ -89,6 +89,7 @@ class Solver:
         self.limit, self.wave = _rule(net)
         self.flags = net.of("flags")
         self.rail = net.of("rail")
+        self.drive = net.of("drive")
         self.tight = np.zeros(len(net.pts), bool)  # bridge points that must follow `ground` after all
 
     def solve(self, active: np.ndarray, fixed: np.ndarray, rounds: int = 12) -> list[float]:
@@ -153,7 +154,7 @@ class Solver:
         on = (active[eu] | active[el]) & solved[net.var[x.upper]] & solved[net.var[x.lower]] & solved[net.var[x.upper + 1]] & solved[net.var[x.lower + 1]]
         gap_m, gap_s = matrix([net.var[x.upper[on]], net.var[x.upper[on] + 1], net.var[x.lower[on]], net.var[x.lower[on] + 1]], [1 - x.u[on], x.u[on], x.v[on] - 1, -x.v[on]])
         gap, firm = x.gap[on], x.firm[on]
-        if fixed.any():  # a footbridge gets steep stairs rather than hang in the traffic
+        if not active[self.drive].any():  # a footbridge gets steep stairs rather than hang in the traffic
             firm = firm * 40
 
         # Bridges side by side keep one level.

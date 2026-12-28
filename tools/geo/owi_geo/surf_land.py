@@ -70,7 +70,7 @@ class Areas:
 
 def sort_areas(records: list[dict], side: dict, road_ids: set[str]) -> tuple[Areas, Areas, Areas]:
     """(land use, crisp areas, ponds). Closed ways that are only a loop of road are not areas."""
-    land, crisp, ponds = ([], []), ([], [], [], []), ([], [], [])
+    land, crisp, ponds = ([], [], []), ([], [], [], []), ([], [], [])
     for a in records:
         key, tags, poly = (a["key"], a["value"]), a["tags"], a["poly"]
         layer = float(tags.get("layer", "0").split(";")[0] or 0) if tags.get("layer", "0").lstrip("-").split(";")[0].replace(".", "").isdigit() else 0
@@ -93,10 +93,12 @@ def sort_areas(records: list[dict], side: dict, road_ids: set[str]) -> tuple[Are
             if poly.area > 4:
                 land[0].append(poly)
                 land[1].append(G[LAND[key]])
+                land[2].append(a["id"])
             continue
         elif key in PAVED:
             land[0].append(poly)
             land[1].append(G["yard"])
+            land[2].append(a["id"])
             continue
         elif key[0] in ("highway", "area:highway") and key[1] not in ("elevator", "construction", "proposed", "corridor", "services", "yes", "platform"):
             cls = "road"

@@ -177,6 +177,18 @@ class Scene:
         t = (self.net.half[way] + gap / 2) / np.maximum(self.net.half[way] + self.net.half[other] + gap, 1e-6)
         return dict(mid0=(p0 + (q0 - p0) * t[:, None])[m], mid1=(p1 + (q1 - p1) * t[:, None])[m], way=way[m], other=other[m], gap=gap[m], against=against[m], s0=s0[m])
 
+    def houses_in(self, x0: float, z0: float, x1: float, z1: float) -> np.ndarray:
+        """Numbers of the houses that touch a rectangle."""
+        return np.sort(self.house_tree.query(shapely.box(x0, z0, x1, z1)))
+
+    def streets_in(self, x0: float, z0: float, x1: float, z1: float) -> np.ndarray:
+        """Streets on the ground with their pavements, roughly: enough to know what they enclose."""
+        net = self.net
+        w = np.sort(self.road_tree.query(shapely.box(x0, z0, x1, z1), predicate="intersects"))
+        w = w[net.ground[w] & net.street[w]]
+        lines = shapely.clip_by_rect(net.lines.geoms[w], x0 - 20, z0 - 20, x1 + 20, z1 + 20)
+        return safe.buffer(lines, net.half[w] + 2.0, quad_segs=2)
+
     def _sea(self, sea: np.ndarray) -> None:
         self.sea_blocks = {}
         wx0, wz0, wx1, wz1 = self.window

@@ -17,6 +17,8 @@ describe('offers', () => {
     expect(offerOf(seat())?.prompt.tr).toBe('Otur');
     expect(offerOf(seat({ kind: 'bin' }))).toBeNull();
     expect(tableOf(seat({ tags: ['bench', 'park'] }))).toBeNull();
+    for (const tags of [['transit', 'rail'], ['transit', 'metro'], ['bench', 'transit-stop'], ['seat', 'park']]) expect(offerOf(seat({ tags }))?.prompt.tr).toBe('Otur');
+    expect(tableOf(seat({ tags: ['cafe', 'seat', 'historic'] }))).toBe('cafe');
     expect(tableOf(seat({ tags: ['chair', 'cafe', 'cinaralti'] }))).toBe('cinaralti');
     expect(tableOf(seat({ tags: ['stool', 'tea-house'] }))).toBe('tea-house');
     expect(tableOf(seat({ pose: 'sit-tea' }))).toBe('cafe');

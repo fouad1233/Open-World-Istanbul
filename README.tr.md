@@ -20,10 +20,12 @@ Bu sayfadaki her görüntü oyunun içinden. Binalar, araçlar ve hayvanlar kodl
 | Galata Kulesi ve Haliç | Akşam dokuz buçukta köprü |
 | ![Karaköy'de sarı bir taksinin direksiyonunda: solda tramvay, sağda açık dükkânlar, ekranda hız ve harita](docs/pictures/karakoy-taxi.jpg) | ![Vapur hatları, yapılar, dükkânlar ve işlerle oyunun haritası](docs/pictures/map.jpg) |
 | Taksiyle Karaköy'den geçerken | Harita: şehir gibi bire bir |
+| ![Ağaçların arasında Gebze Teknik Üniversitesi kampüsü, arkada İzmit Körfezi](docs/pictures/gebze-campus.jpg) | ![Pendik'te D-100: taksiler, minibüsler, otobüsler](docs/pictures/d100-pendik.jpg) |
+| Gebze Teknik Üniversitesi kampüsü | Pendik'te D-100 |
 
 ## Oyunda neler var
 
-- **Nereye istersen git.** Gerçek haritadan 463.565 bina ve 15.700 km yol; iki yaka da var, Adalar da. 357 yapı kendi yerinde ve kendi biçiminde duruyor.
+- **Nereye istersen git.** Gerçek haritadan 584.659 bina ve 21.580 km yol; iki yaka da var, Adalar da, doğuda Gebze'ye kadar gidiyor. 396 yapı kendi yerinde ve kendi biçiminde duruyor.
 - **Hangi araca istersen bin.** 123 çeşit: sürülen ya da çalınan arabalar, dolmuş, otobüs, motosiklet, tekne, vapur, helikopter, uçak. Tramvay, metro ve trenler gerçek 16 hatta çalışıyor.
 - **İçinde yaşa.** 43 çeşit dükkân, yemek, banklar, sevilmek isteyen kediler, mutfağı çalışan bir ev, balık tutmaktan tavlaya 23 uğraş.
 - **Çalış.** Taksi, dolmuş, kurye, çekici, ambulans, düğün konvoyu; karada, denizde ve havada yarışlar.
@@ -121,7 +123,7 @@ Koda mı bakacaksın? Önce [`AGENTS.md`](AGENTS.md); plan [`docs/PLAN.md`](docs
 
 ## Ne durumda
 
-Sürüm 0.8: oynanıyor, yapımı sürüyor. 100 parçadan 65'i sokak sokak elden geçti, kalanı haritanın verdiği gibi duruyor. Hikâye bilerek sona bırakıldı: görev motoru hazır, bölümler sonra gelecek.
+Sürüm 0.10: oynanıyor, yapımı sürüyor. 109 parçadan 67'si sokak sokak elden geçti, kalanı haritanın verdiği gibi duruyor. Hikâye bilerek sona bırakıldı: görev motoru hazır, bölümler sonra gelecek.
 
 ## Veri ve lisanslar
 

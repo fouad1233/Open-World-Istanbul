@@ -3,7 +3,7 @@ import type { FarData } from '@contracts';
 import type { SeaMapData } from '@contracts/ext/water.ts';
 import { clamp, smoothstep } from '@core/math/index.ts';
 import { coastPoints } from './coast.ts';
-import { solveCurrent } from './current.ts';
+import { solveCurrent, type CurrentField } from './current.ts';
 import { distanceField } from './distance-field.ts';
 import { half16 } from './half-float.ts';
 
@@ -11,6 +11,8 @@ import { half16 } from './half-float.ts';
 const BED = -0.2;
 /** Waves have grown as high as they get after this much open water. */
 const FETCH_FULL = 7000;
+/** World metres up to which the current of the Bosphorus is worked out. East and south of here the Marmara lies still. */
+const CURRENT_EAST = 17_408, CURRENT_SOUTH = 20_480;
 /** Scales of the byte channels; the shader and `SeaMap` undo them. */
 export const DEPTH_SCALE = 64;
 export const SHORE_SCALE = 1024;
@@ -71,6 +73,26 @@ function smooth(grid: Float32Array, known: Uint8Array, w: number, h: number, rou
   }
 }
 
+/** The current in its own waters, still water in the rest of the map. */
+function currentOf({ sea, w, h }: { sea: Uint8Array; w: number; h: number }, x: number, z: number, cell: number): CurrentField {
+  const cw = Math.min(w, Math.max(1, Math.floor((CURRENT_EAST - x) / cell))), ch = Math.min(h, Math.max(1, Math.floor((CURRENT_SOUTH - z) / cell)));
+  if (cw === w && ch === h) return solveCurrent(sea, w, h, cell);
+  const part = new Uint8Array(cw * ch);
+  for (let j = 0; j < ch; j++) part.set(sea.subarray(j * w, j * w + cw), j * cw);
+  const near = solveCurrent(part, cw, ch, cell), out: CurrentField = { u: new Float32Array(w * h), v: new Float32Array(w * h), stream: new Float32Array(w * h) };
+  for (let j = 0; j < h; j++) {
+    const row = Math.min(j, ch - 1) * cw;
+    if (j < ch) {
+      out.u.set(near.u.subarray(row, row + cw), j * w);
+      out.v.set(near.v.subarray(row, row + cw), j * w);
+    }
+    // No jump at the border: the stream function keeps its last value.
+    out.stream.set(near.stream.subarray(row, row + cw), j * w);
+    out.stream.fill(near.stream[row + cw - 1]!, j * w + cw, (j + 1) * w);
+  }
+  return out;
+}
+
 export function buildSeaMap(heights: FarData['heights'], buildings: Pick<FarData['buildings'], 'xz' | 'y' | 'height'>): SeaMapData {
   const { width: w, height: h, cell, x, z, data } = heights;
   const sea = new Uint8Array(w * h), land = new Uint8Array(w * h);
@@ -94,12 +116,22 @@ export function buildSeaMap(heights: FarData['heights'], buildings: Pick<FarData
     }
   }
   smooth(fetch, known, quarter.w, quarter.h, 3);
-  const current = solveCurrent(half.sea, half.w, half.h, cell * 2);
+  const current = currentOf(half, x, z, cell * 2);
   const speed = Float32Array.from(current.u, (u, k) => Math.hypot(u, current.v[k]!));
 
-  const out = new Uint8Array(w * h * 4);
+  // Quarter cells with water in or beside them; the land between the others has nothing to say.
+  const wet = Uint8Array.from(known);
+  for (let j = 0; j < quarter.h; j++) for (let i = 0; i < quarter.w; i++) if (known[j * quarter.w + i]) {
+    for (let b = Math.max(0, j - 1); b <= Math.min(quarter.h - 1, j + 1); b++) for (let a = Math.max(0, i - 1); a <= Math.min(quarter.w - 1, i + 1); a++) wet[b * quarter.w + a] = 1;
+  }
+  const out = new Uint8Array(w * h * 4), still = Math.round(0.5 * 255);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const k = j * w + i;
+    if (!sea[k] && !wet[Math.min(j >> 2, quarter.h - 1) * quarter.w + Math.min(i >> 2, quarter.w - 1)]) {
+      out[k * 4 + 1] = encodeRoot(-data[k]!, DEPTH_SCALE);
+      out[k * 4 + 3] = still;
+      continue;
+    }
     const open = clamp(read(fetch, quarter.w, quarter.h, (i - 1.5) / 4, (j - 1.5) / 4) / FETCH_FULL, 0, 1) ** 0.5;
     // Quay walls and beaches calm the last metres.
     const metres = Math.max(0, shore[k]! - 0.5) * cell;
