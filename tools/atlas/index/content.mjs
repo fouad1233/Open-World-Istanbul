@@ -84,8 +84,8 @@ async function pack(path) {
   if (path.endsWith('.json')) return { kind, folder: path, entries: [readJson(path)] };
   const json = `${path}/${kind}.json`;
   if (existsSync(join(ROOT, json))) return { kind, folder: path, entries: [readJson(json)] };
-  const mod = (await load(`${path}/index.ts`)).default, entries = Array.isArray(mod) ? mod : Array.isArray(mod?.cheats) ? mod.cheats : [mod];
-  return { kind, folder: path, entries: entries.filter(Boolean).map((e) => ({ id: e.id ?? e.code ?? name, ...plain(e) })) };
+  const mod = (await load(`${path}/index.ts`)).default, entries = Array.isArray(mod) ? mod : Array.isArray(mod?.cheats) ? mod.cheats : [mod], row = (e) => ({ id: e.id ?? e.code ?? name, ...plain(e) });
+  return { kind, folder: path, entries: entries.filter(Boolean).map(row), ...(kind === 'shop' && mod.goods && { goods: mod.goods.map(row) }) };
 }
 
 const NOTE = {
@@ -188,7 +188,9 @@ export function write(db) {
     put('content', { type: 'prop', ref: p.id, label: p.id, note: p.about, words: `${p.about} ${(p.tags ?? []).join(' ')}`, weight: 5 });
   }
   const row = into('content', 7), link = into('content_link', 5);
-  for (const { kind, folder, entries } of packs.filter((p) => p.kind !== 'district')) for (const e of entries) {
+  // What only one kind of shop sells are items too: `modules/gameplay/shops` puts them into the inventory beside those of `content/items`.
+  const goods = packs.filter((p) => p.goods).map((p) => ({ kind: 'item', folder: p.folder, entries: p.goods }));
+  for (const { kind, folder, entries } of [...packs.filter((p) => p.kind !== 'district'), ...goods]) for (const e of entries) {
     const n = kind === 'vehicle' ? name(`${e.make} ${e.model}`) : name(e.name), note = (NOTE[kind]?.(e) ?? []).filter(Boolean).join(', ');
     row.run(kind, e.id, n.tr, n.en, folder, note, JSON.stringify(e));
     for (const l of links(kind, e)) link.run(kind, e.id, ...l);
