@@ -21,6 +21,8 @@ const FOLDER = 'public/worlds/istanbul/';
 const PLACES = {
   Beyoglu: [41.0275, 28.9745], Barbaros: [41.0480, 29.0100], 'first bridge': [41.0475, 29.0290], 'second bridge': [41.0905, 29.0560], Cevahir: [41.0635, 28.992], Karakoy: [41.0232, 28.976], Uskudar: [41.0262, 29.0155],
   Kadikoy: [40.9905, 29.025], Taksim: [41.037, 28.985], Zincirlikuyu: [41.068, 29.013], Fener: [41.029, 28.949], Heybeliada: [40.876, 29.091],
+  // On both sides of the line where the second part of the map begins, on a hill and on the D-100, and far behind it.
+  'border at Yakacik': [40.9045, 29.182], 'border on the D-100': [40.9165, 29.182], Pendik: [40.8785, 29.234], 'campus gate': [40.8091, 29.365],
 } as const;
 
 /** The nine tiles around a place. */

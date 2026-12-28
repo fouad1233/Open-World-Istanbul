@@ -33,7 +33,7 @@ flowchart LR
 - `signal(edge, direction)` is the light at the far end. `signals.approach` also says where the stop line is and how long the colour lasts. `signals.crossing(x, z)` is the light for somebody who stands at a zebra.
 - `signals.postsNear(x, z, r)` lists the posts, `signals.car(post)` and `signals.walk(post)` their colours. `yaw` fits the models of `kit/props/street/signals.ts`.
 
-Measured on the compiled map (Node, shared machine): opening 0.33 s + tables 0.6 s in the worker, lights 0.1–0.2 s on the main thread, 41 MB, landmark tables 22 MB after about 5 s of worker time.
+Measured on the map from Küçükçekmece to Gebze (357,000 edges; Node, shared machine): opening 0.25 s + tables 0.75 s in the worker, side by side with the far city, 56 MB. The landmark tables, 35 MB and about 7 s of worker time, start 12 s after all modules run: in the first seconds the tiles need every worker.
 A route across the city takes 4 ms of CPU (median), 10 ms (90 %), 20 ms at worst.
 
 **Debugging:** F3 → World → roads, last route. `npx vitest run src/modules/engine/roads` checks the real file: lanes, nearest road, routes against Dijkstra, lights.

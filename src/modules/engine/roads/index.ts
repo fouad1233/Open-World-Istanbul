@@ -1,5 +1,6 @@
 import type { GameModule, RoadGraphService, RouteOptions, Vec2 } from '@contracts';
 import type { RoadArrays } from '@contracts/ext/roads.ts';
+import pack from '../../../../worlds/istanbul/world.json' with { type: 'json' };
 import { buildGraph } from './graph/build.ts';
 import { RoadGraph } from './graph/road-graph.ts';
 import { Router } from './routing/router.ts';
@@ -36,12 +37,17 @@ export class Roads extends RoadGraph implements RoadGraphService {
 }
 
 let roads: Roads;
+/** Seconds between the moment when all modules run and the tables of the route search: by then the start menu is open. */
+const TABLES_AFTER = 12;
+let timer: ReturnType<typeof setTimeout> | undefined;
 
 export default {
-  async init({ services, time, debug, log }) {
-    const jobs = services.get('jobs'), { pack } = services.get('world'), print = log('roads');
+  async init({ services, time, debug, log, params }) {
+    const jobs = services.get('jobs'), print = log('roads');
     let data: RoadArrays;
     try {
+      // Nothing here waits for the `world` module: the two largest files of the map arrive and are opened side by side.
+      if (params.has('synthetic')) throw new Error('asked for the invented city');
       const answer = await fetch(new URL(`worlds/${pack.id}/roads.owc`, document.baseURI).href);
       if (!answer.ok) throw new Error(`HTTP ${answer.status}`);
       const bytes = await answer.arrayBuffer();
@@ -57,11 +63,17 @@ export default {
     debug.value('World', 'last route', () => `${roads.router.settled} steps, ${(roads.router.cost / 60).toFixed(1)} min`);
   },
 
-  start({ services, log }) {
+  start({ services, events, log }) {
     if (!roads.edgeCount) return;
-    // Some seconds of work for one worker, so only now that the city stands. The search works without these tables, only slower.
-    const { nodes, edges, length, ends, touch, touchStart, reach } = roads.data;
-    void services.get('jobs').run('roads/landmarks', { nodes, edges, length, ends, touch, touchStart, reach }, { priority: -10 })
-      .then((tables) => (roads.router.tables = tables), (e: unknown) => log('roads').warn('no landmark tables:', e));
+    // Some seconds of work for one worker, which the first tiles need more. The search works without these tables, only slower.
+    events.once('kernel:ready', () => (timer = setTimeout(() => {
+      const { nodes, edges, length, ends, touch, touchStart, reach } = roads.data;
+      void services.get('jobs').run('roads/landmarks', { nodes, edges, length, ends, touch, touchStart, reach }, { priority: -10 })
+        .then((tables) => (roads.router.tables = tables), (e: unknown) => log('roads').warn('no landmark tables:', e));
+    }, TABLES_AFTER * 1000)));
+  },
+
+  dispose() {
+    clearTimeout(timer);
   },
 } satisfies GameModule;

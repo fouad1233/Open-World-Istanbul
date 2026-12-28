@@ -121,7 +121,7 @@ Working on the code? Start with [`AGENTS.md`](AGENTS.md); the plan is in [`docs/
 
 ## Status
 
-Version 0.8, playable and under construction. 65 of 100 districts have been worked on street by street, the others stand as the map gives them. The story is left for last on purpose: the mission engine is there, the chapters come later.
+Version 0.8, playable and under construction. 66 of 109 districts have been worked on street by street, the others stand as the map gives them. The story is left for last on purpose: the mission engine is there, the chapters come later.
 
 ## Data and licences
 

@@ -119,6 +119,8 @@ export class RoadGraph {
    * `accept` leaves edges out.
    */
   near(x: number, z: number, opts: { mode?: Mode; maxDistance?: number; y?: number; accept?: (edge: number) => boolean } = {}): Near | null {
+    // The place of a thing whose physics broke is NaN: the search below would go round for ever and the page with it.
+    if (!Number.isFinite(x + z)) return null;
     const { grid: g, edges, points: { xz, y }, along } = this.data, { mode, maxDistance = 400, y: level, accept } = opts;
     const cx = Math.floor((x - g.x) / g.cell), cz = Math.floor((z - g.z) / g.cell), seen = this.#seen, visit = ++this.#visit;
     const inset = Math.min(x - g.x - cx * g.cell, z - g.z - cz * g.cell, (cx + 1) * g.cell - (x - g.x), (cz + 1) * g.cell - (z - g.z));

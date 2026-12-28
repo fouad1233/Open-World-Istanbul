@@ -1,4 +1,4 @@
-# buildings — the 466 000 houses of the city
+# buildings — the 583 000 houses of the city
 
 ```mermaid
 flowchart TB

@@ -1,6 +1,6 @@
 # District guide
 
-For everybody who builds one of the 100 pieces of Istanbul in [`worlds/istanbul/pieces.json`](../worlds/istanbul/pieces.json). Read `AGENTS.md`, then this file; nothing else is needed to start.
+For everybody who builds one of the 109 pieces of Istanbul in [`worlds/istanbul/pieces.json`](../worlds/istanbul/pieces.json). Read `AGENTS.md`, then this file; nothing else is needed to start.
 A finished sample: [`src/content/districts/sultanahmet`](../src/content/districts/sultanahmet/README.md).
 
 ```mermaid

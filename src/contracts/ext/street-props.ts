@@ -3,6 +3,7 @@ import type { ColliderShape, MeshData, ModelLight, ModelSign, RenderClass } from
 import type { AnimationId } from '../characters.ts';
 import type { Vec3 } from '../common.ts';
 import type { TileSource } from '../tile.ts';
+import type { RoadArrays } from './roads.ts';
 
 /** The roads that touch one tile. Column store; world metres. */
 export interface TileStreets {
@@ -84,9 +85,10 @@ export interface PropShape {
   mass: number;
 }
 
-export interface CityStreets {
-  /** The whole road graph, flags of the nodes folded into the edges. */
-  streets: TileStreets;
+/** What the worker finds out about the road graph of the whole city. */
+export interface CitySquares {
+  /** `TileStreets.signals` of every edge. */
+  signals: Uint8Array;
   /** `tx_tz` of every tile with roads; tile t owns edges `edges[edgeStart[t]]` to `edges[edgeStart[t + 1]]`. */
   tiles: string[];
   edgeStart: Uint32Array;
@@ -96,10 +98,15 @@ export interface CityStreets {
   lamps: Float32Array<ArrayBuffer>;
 }
 
+export interface CityStreets extends CitySquares {
+  /** The whole road graph, flags of the nodes folded into the edges. Its arrays are those of the `roads` module. */
+  streets: TileStreets;
+}
+
 declare module '../jobs.ts' {
   interface JobMap {
-    /** `roads.owc` sorted by tile. */
-    'street-props/city': { in: ArrayBuffer; out: CityStreets };
+    /** The road graph sorted by tile. */
+    'street-props/city': { in: Pick<RoadArrays, 'nodes' | 'edges' | 'points'>; out: CitySquares };
     'street-props/tile': { in: StreetPropsInput; out: PlacedProps };
     'street-props/shapes': { in: string[]; out: PropShape[] };
   }

@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart LR
-  A[roads.owc] --> B[city.ts: once] --> C[roads per tile, lamps of the city]
+  A[arrays of the roads module] --> B[city.ts: once] --> C[roads per tile, lamps of the city]
   C --> D[tile.ts: per near tile] --> E[PlacedProps]
   F[kinds] --> G[shapes.ts: once per kind, eight at a time] --> H[PropShape]
 ```

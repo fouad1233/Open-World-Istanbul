@@ -4,7 +4,7 @@ The sea around the whole city, the ponds in its parks, the wakes behind boats an
 
 - **One formula, two readers.** `wave-formula.ts` is written over an abstract algebra: the shader runs it with TSL nodes, `heightAt` with numbers. Boats float on exactly the waves that are drawn.
 - **One disc to the horizon.** `sea-mesh.ts` is a polar grid around the camera whose triangles grow with distance: no levels, no seams, one draw call.
-- **The map decides the mood.** Fetch (how far the wind can blow over water) gives each place an exposure 0..1: glassy in the Golden Horn, rough in the Marmara. The current of the Bosphorus is solved once as a potential flow and carries ripples, streaks and scum.
+- **The map decides the mood.** Fetch (how far the wind can blow over water) gives each place an exposure 0..1: glassy in the Golden Horn, rough in the Marmara. The current of the Bosphorus is solved once as a potential flow and carries ripples, streaks and scum; east of Kartal and 20 km south of the city the Marmara lies still.
 
 ```mermaid
 flowchart LR

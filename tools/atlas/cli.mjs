@@ -18,7 +18,7 @@ map
   road <name> [position]       length, width, lanes, ends
   map <position> [radius] [-o file.png] [--ids] [--size 1200]     picture from above, open it with Read
 plan and content
-  piece [id]                   plan of one of the 100 pieces: wishes, borders, big buildings, streets, typical floors
+  piece [id]                   plan of one of the 109 pieces: wishes, borders, big buildings, streets, typical floors
   district [id]                what a district folder has and what is still missing
 code
   module [id] | service [name] | event [name] | kit [package or export] | prop [text] | who <file or folder>

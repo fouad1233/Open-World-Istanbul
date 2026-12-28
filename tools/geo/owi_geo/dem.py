@@ -67,6 +67,10 @@ def world_grid(window: tuple[float, float, float] | None = None) -> Grid:
         x, z, r = window
         x0, z0 = max(X0, np.floor((x - r) / TILE) * TILE), max(Z0, np.floor((z - r) / TILE) * TILE)
         x1, z1 = min(X1, np.ceil((x + r) / TILE) * TILE), min(Z1, np.ceil((z + r) / TILE) * TILE)
+    return grid_over(x0, z0, x1, z1)
+
+
+def grid_over(x0: float, z0: float, x1: float, z1: float) -> Grid:
     return Grid(x0 - STEP, z0 - STEP, int(round((x1 - x0) / STEP)) + 3, int(round((z1 - z0) / STEP)) + 3)
 
 

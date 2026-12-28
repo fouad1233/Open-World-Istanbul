@@ -57,6 +57,7 @@ describe('small crossroads', () => {
     expect(roads.nearest(-100, 5)!.lane).toEqual({ edge: 4, direction: 1, lane: 1, s: 100 });
     expect(roads.nearest(-100, -4)!.lane).toEqual({ edge: 0, direction: -1, lane: 1, s: 100 });
     expect(roads.nearest(0, 900, { maxDistance: 50 })).toBeNull();
+    expect([roads.nearest(NaN, 0), roads.route([0, 0], [NaN, NaN])]).toEqual([null, null]);
   });
 
   it('gives the two roads green one after the other', () => {

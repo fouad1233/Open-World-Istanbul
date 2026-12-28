@@ -99,6 +99,7 @@ def compile_buildings(window: tuple[float, float, float] | None, processes: int,
         records = within(records, (cx, cz), reach, lambda r: r["poly"].bounds[0], lambda r: r["poly"].bounds[1])
         roads = [r for r in roads if (np.hypot(*(r["pts"] - (cx, cz)).T) < reach + 300).any()]
         pois = within(pois, (cx, cz), reach, lambda r: r["x"], lambda r: r["z"])
+    records = clean.cut_wide(records)
     records.sort(key=lambda b: (number(b["id"]), b["n"]))
     log["on the map"] = len(records)
     clock("load")
@@ -169,6 +170,10 @@ def compile_buildings(window: tuple[float, float, float] | None, processes: int,
         hold_out(setting, mapped, np.array([h["municipality"] for h in hoods])[hood])
         return
     estimate = heights.estimate(setting, mapped, np.array([number(b["id"]) * 32 + b["n"] for b in records]), log)
+    pieces = {b["id"] for b in records if b.get("cut")}
+    for one in pieces:  # a building cut at a tile border has one roof
+        k = [i for i, b in enumerate(records) if b["id"] == one]
+        estimate[k] = estimate[k].max()
     party = edges.party_edges(e, touch, estimate, mapped[:, 2])
     clock("heights")
 
