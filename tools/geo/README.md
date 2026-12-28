@@ -10,7 +10,8 @@ flowchart LR
   S1 --> S4[4 buildings.py<br/>heights, fronts, doors, places]
   S2 & S3 & S4 --> S5[5 pack.py<br/>tiles, far city, road graph, rail and ferry lines]
   R[src/content/rail/*.json] --> S5
-  S5 --> O[(public/worlds/istanbul)]
+  S5 -- one piece --> O[(public/worlds/istanbul)]
+  S5 -- a part --> S6[6 join.py<br/>puts it into the finished map] --> O
   O --> V[validate.py<br/>checks, top view]
   C[(.cache/istanbul/*.pkl)] --- S1 & S2 & S3 & S4 & S5
 ```
@@ -34,11 +35,44 @@ All steps of the world run over the whole city. Shortcuts while you work on one 
 ```bash
 $PY surfaces.py --window 41.0369,28.9851,400                     # only the tiles around a place
 $PY pack.py --window 41.0369,28.9851,400 --out /tmp/w            # the same, into another folder
-$PY pack.py --lines                                              # only roads, rails and ferries
+$PY pack.py --lines                                              # only roads, rails and ferries, into .cache/istanbul/packed
 $PY validate.py --picture 41.0068,28.9775,420 /tmp/view.png      # top view: does everything line up?
 ```
 
 A new city, or a small test world inside the same frame: add `worlds/<id>/world.json` and set the environment variable `OWI_WORLD=<id>` for every step (default `istanbul`).
+
+## A map in parts
+
+Istanbul was compiled up to 29.18° E first. The rest came later as a part of its own, so that not one byte of the 2,646 old tiles changed.
+
+| World | `world.json` | What it makes |
+| --- | --- | --- |
+| `istanbul` | `bounds` = the whole map of the game, `frame` = what is compiled under this name, `parts` | 28.76–29.18° E, 40.84–41.13° N |
+| `istanbul-east` | `partOf: "istanbul"`, `outline` = the land that gets tiles | Kartal to Gebze; north of 40.94° only along the motorway O-4 |
+| `istanbul-north-east` | `partOf`, empty `outline` | the woods of Ömerli, only for the far city |
+
+```mermaid
+flowchart LR
+  B[(finished map<br/>+ .cache/istanbul)] -->|bare earth, heights of roads and rails| T["terrain.py (seam.py)"]
+  B -->|heights of the border tiles, lists of names| P["pack.py (parts.py)"]
+  T --> P --> K[(.cache/istanbul-east/packed)] --> J[join.py]
+  B --> J --> N[(finished map)]
+```
+
+```bash
+export OWI_WORLD=istanbul-east       # needs .cache/istanbul: dem_bare.npy heights.npy graph.pkl rail_profiles.pkl rails.pkl routes.pkl pois.pkl world.osm.pbf
+$PY fetch.py; $PY extract.py; $PY terrain.py; $PY surfaces.py; $PY buildings.py; $PY pack.py   # 1.6 + 3 + 1 + 2.5 min, the slow ones
+$PY join.py                          # half a minute; doing it twice changes nothing
+$PY join.py --rails m7               # after a change in src/content/rail/m7.json
+OWI_WORLD=istanbul $PY validate.py
+OWI_WORLD=istanbul-north-east: fetch.py, extract.py, terrain.py --bare, pack.py, join.py
+OWI_WORLD=istanbul $PY pack.py       # a new version of the first frame goes to .cache/istanbul/packed: join.py --base puts it under the parts
+```
+
+How the two meet: the frame of a part reaches two columns of tiles over the border. Inside the base every height of the ground, of roads and of rails is known and
+fixed, the new ones go on from there; a part takes over the shared height nodes of the border tiles bit by bit. Roads get a point exactly on the border, `join.py` ties
+the two ends of one OSM way together and prints what it found (166 roads, heights at most 4 cm apart before they are tied). Nodes, edges and boxes of the base keep their
+numbers. A part goes on with the lists of neighbourhoods and place types of the finished map, so join one part before you pack the next.
 
 ## Files between the steps (`.cache/istanbul/`)
 
@@ -67,9 +101,12 @@ Road class, lanes and widths always come from `owi_geo/roads.py`; the order of g
 | `owi_geo/pack_tile.py` | columns of a tile; ground under walls and doors |
 | `owi_geo/pack_raster.py` | class raster without what the polygons already say (same arithmetic as `src/kit/world/paint.ts`) |
 | `owi_geo/pack_thin.py` | points of lines and kerbs that carry no shape, rounding noise of the heights |
-| `owi_geo/pack_boxes.py` `pack_far.py` | rectangles and coarse grids of the far city |
+| `owi_geo/pack_boxes.py` `pack_far.py` | rectangles and coarse grids of the far city, also of two maps joined |
+| `owi_geo/farland.py` | ground classes of land without tiles |
+| `owi_geo/seam.py` `parts.py` | a part next to its base: known heights, border tiles, roads cut at the last tile and tied together |
 | `owi_geo/pack_roads.py` `pack_rails.py` | road graph; rail lines from OSM relations, cable car ropes, ferries |
 | `owi_geo/pack_check.py` `pack_view.py` | checks and top view for `validate.py` |
 
 What keeps the city small: the raster stores only the land between polygons (−10 KB per tile), a height node may move by 2 cm to match the prediction (−2 KB), kerbs lose points that are within 4 cm of the line (−1 KB), and the compressor starts a new code table where the kind of data changes (−7 %).
+A building longer than a tile can hold (the terminal of Sabiha Gökçen) is cut at the tile borders; the pieces keep its id and meet in a party wall.
 A building that stands on water takes the level of its pier, of the quay behind it, or 1.2 m.
