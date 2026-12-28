@@ -58,10 +58,15 @@ export class Deck {
     return this.#element.currentTime;
   }
 
+  /** Second up to which the piece has arrived. */
+  get arrived(): number {
+    const { buffered } = this.#element;
+    return buffered.length ? buffered.end(buffered.length - 1) : 0;
+  }
+
   /** The rest of the piece is in the buffer: the line is free for the next one. */
   get complete(): boolean {
-    const { buffered, duration } = this.#element;
-    return buffered.length > 0 && buffered.end(buffered.length - 1) > duration - 1;
+    return this.arrived > this.#element.duration - 1;
   }
 
   /** Volume from `after` seconds from now on. */

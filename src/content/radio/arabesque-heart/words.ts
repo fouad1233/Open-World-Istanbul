@@ -10,7 +10,7 @@ export const slogans: readonly LocalText[] = [
 
 export const links: readonly LocalText[] = [
   { tr: '“{title}” bitti. Ben de iki dakika dışarı çıkıp geldim, gözüme bir şey kaçmış.', en: '“{title}” is over. I stepped out for two minutes. Something got in my eye.' },
-  { tr: 'Ben Efkârlı Cevat. Şarkı çalıyorduk, sözler çok dokundu; kemanlarla devam ediyoruz. Sırada “{nextTitle}”.', en: 'Cevat the Gloomy here. We used to play songs, but the words hurt too much; we carry on with the violins. Next, “{nextTitle}”.' },
+  { tr: 'Ben Efkârlı Cevat. Arabesk çalıyorduk, bana fazla geldi; kemanla, türküyle devam ediyoruz. Sırada “{nextTitle}”.', en: 'Cevat the Gloomy here. We used to play arabesk, but it was too much for me; we carry on with violins and folk songs. Next, “{nextTitle}”.' },
   { tr: 'Telefonda bir dinleyicimiz: “Abi neşeli bir şey çal.” Kapattım. Geliyor: “{nextTitle}”.', en: 'A listener rang: “Play something cheerful.” I hung up. Here comes “{nextTitle}”.' },
   { tr: 'Bu parçayı, üç yıldır mesajıma bakmayan birine armağan ediyorum. “{nextTitle}”.', en: 'This one goes to someone who has not read my message in three years. “{nextTitle}”.' },
   { tr: 'Köprü trafiği kırk dakika. Ağlamak için gayet yeterli. Sırada {nextArtist}.', en: 'Forty minutes on the bridge. Plenty of time to cry. Next, {nextArtist}.' },

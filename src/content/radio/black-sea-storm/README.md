@@ -1,6 +1,6 @@
 # Fırtına FM 104.6 (black-sea-storm)
 
-From Trabzon out to sea. One song of the Black Sea, and the fiddles and pipes of other rainy coasts, the relatives of kemençe and tulum. Presenter: Kaptan Temel.
+From Trabzon out to sea. One song of the Black Sea, and the fiddles and pipes of other rainy coasts, the relatives of kemençe and tulum; a klezmer tune stands for Odessa. Presenter: Kaptan Temel.
 
 ```mermaid
 flowchart LR

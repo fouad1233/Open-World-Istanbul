@@ -5,7 +5,7 @@ import { Deck } from './deck.ts';
 import { breath, Programme, programmeOffset, speakingTime, type ProgrammeItem, type Recording, type StationProgram } from './programme.ts';
 import { Shelf } from './shelf.ts';
 
-/** Seconds without a sound after which a piece is given up. */
+/** Seconds without a sound and without new data after which a piece is given up. */
 const GIVE_UP = 9;
 /** The next song is fetched when the line is free, at the latest so many seconds before the end; not for a car that only passes by. */
 const AHEAD = 75, PASSING = 25;
@@ -29,8 +29,9 @@ export class StationPlayer implements StationVoice {
   #first = NaN;
   /** Between two pieces. */
   #resting = false;
-  /** Context time since which something should be heard but is not. */
+  /** Context time since which something should be heard but is not, though nothing more arrives. */
   #silent: number;
+  #arrived = 0;
 
   constructor(ctx: AudioContext, output: AudioNode, program: StationProgram, seed: number, hour?: () => number | null) {
     this.#ctx = ctx;
@@ -82,6 +83,7 @@ export class StationPlayer implements StationVoice {
     this.#item = item;
     this.#resting = false;
     this.#silent = this.#ctx.currentTime;
+    this.#arrived = 0;
     this.#deck.load(this.#shelf.take(item.file), at);
   }
 
@@ -123,8 +125,11 @@ export class StationPlayer implements StationVoice {
   }
 
   #watch(): void {
-    if (this.#ctx.state !== 'running' || this.ready()) this.#silent = this.#ctx.currentTime;
+    const { arrived } = this.#deck;
+    // A slow line may take its time as long as something comes.
+    if (this.#ctx.state !== 'running' || this.ready() || arrived > this.#arrived) this.#silent = this.#ctx.currentTime;
     else if (this.#ctx.currentTime - this.#silent > GIVE_UP) return this.#lost();
+    this.#arrived = arrived;
     const free = this.#deck.complete && this.#ctx.currentTime - this.#first > PASSING;
     if (!this.#started || this.#item.kind !== 'song' || (!free && this.#item.seconds - this.#deck.time > AHEAD)) return;
     const { sign } = this.#program, next = this.#song(this.#item.index + 1);

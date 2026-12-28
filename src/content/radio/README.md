@@ -10,7 +10,7 @@ flowchart LR
 | --- | --- | --- |
 | `classical-istanbul` Radyo Dersaadet | 88.2 | romantic orchestra that looks to the East, a song of Üsküdar; from 23 to 1 o'clock shellac of 1916 to 1919 |
 | `night-ferry` Gece Vapuru | 89.9 | quiet beats and guitars |
-| `arabesque-heart` Radyo Efkâr | 91.4 | strings and sad songs |
+| `arabesque-heart` Radyo Efkâr | 91.4 | violins and sad folk songs |
 | `news-34` Haber 34 | 92.7 | talk over quiet music |
 | `rap-kule` Kule FM | 93.6 | beats without words |
 | `bosphorus-pop` Simit FM | 95.8 | cheerful pop, mostly without words |

@@ -28,5 +28,5 @@ A folder in `src/content/radio` with `index.ts` (`createStation({ id, name, freq
 - One audio element per station: two pieces can never sound at once. `sign` is the music between two songs; it goes down to 0.4 under the presenter, and the desk takes off another 8 dB while the browser really speaks.
 - `level` lowers all songs of a talk station, `special: { from, to, records, links }` gives some hours their own records.
 - The musicians are real people: the presenter says their names and titles and makes no jokes about them.
-- **Slow line.** The next song is fetched into memory as soon as the rest of the current one is buffered, at the latest 75 s before its end. A piece that is not heard within 9 s is replaced by one that lies in memory, else by the next one; meanwhile `ready()` is false and the radio hisses softly.
+- **Slow line.** The next song is fetched into memory as soon as the rest of the current one is buffered, at the latest 75 s before its end. A piece that is not heard and of which nothing new arrives for 9 s is replaced by one that lies in memory, else by the next one; meanwhile `ready()` is false and the radio hisses softly.
 - Debugging: F3 → Radio shows what is on. No sound at all: the browser waits for a first click.

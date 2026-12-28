@@ -17,7 +17,7 @@ flowchart LR
 | `desk.ts` | Wraps the station player; each new stretch of music gets the next segment: headlines, traffic, weather, callers |
 | `news.ts` | Pure: one segment from scene and dice, lines about ten seconds apart |
 | `pool.ts` | All sentences: headlines, adverts, traffic per time of day, sky per weather, callers |
-| `records.ts` | Quiet recordings under the talk, played at 0.3 of their loudness, and the ident; written by `tools/music/build.py` |
+| `records.ts` | Quiet recordings under the talk, played at half their loudness (another 8 dB less while a voice speaks), and the ident; written by `tools/music/build.py` |
 
 The `watchScene` hook is declared in [`src/contracts/ext/radio-scene.ts`](../../../contracts/ext/radio-scene.ts) and called once by the `radio` module.
 Without an `environment` service the bulletins leave out the time and assume a few clouds.

@@ -18,7 +18,7 @@ const bed = createStation({
   sign,
   slogans,
   links,
-  level: 0.3,
+  level: 0.5,
 });
 
 let scene: () => RadioScene | null = () => null;

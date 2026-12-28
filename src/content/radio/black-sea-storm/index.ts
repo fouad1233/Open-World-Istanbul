@@ -1,4 +1,4 @@
-/** Fırtına FM: from Trabzon out to sea. One song of the Black Sea, and the fiddles and pipes of other rainy coasts, the relatives of kemençe and tulum. */
+/** Fırtına FM: from Trabzon out to sea. One song of the Black Sea, and the fiddles and pipes of other rainy coasts, the relatives of kemençe and tulum; a klezmer tune stands for Odessa. */
 import { createStation } from '@kit/music/index.ts';
 import { records, sign } from './records.ts';
 import { links, slogans } from './words.ts';
