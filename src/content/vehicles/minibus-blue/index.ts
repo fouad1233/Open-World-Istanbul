@@ -22,7 +22,7 @@ const GRILLES: GrilleShape[] = [
 
 const rows = (from: number, count: number, left: 0 | 1 | 2, right: 0 | 1 | 2): BusRow[] => Array.from({ length: count }, (_, i) => ({ z: from + i * 0.72, floor: FLOOR, left, right }));
 const cabin: BusCabin = {
-  floor: [[-3.0, FLOOR]], driver: [-0.62, 1.34, -2.2], rail: 2.38, poles: [-1.75, 2.3],
+  floor: [[-3.0, FLOOR]], driver: [-0.5, 1.34, -1.95], rail: 2.38, poles: [-1.75, 2.3],
   rows: [...rows(-1.25, 4, 2, 1), ...rows(2.0, 1, 2, 1), { z: 2.9, floor: FLOOR, left: 2, right: 2 }],
   seat: '#7c2f3a', seatShell: '#4f545c',
 };
