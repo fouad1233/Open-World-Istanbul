@@ -1,0 +1,91 @@
+name: desktop
+
+# Builds the game as a program for Windows and Mac, starts each one, plays to the first street and keeps the pictures.
+# Start: push a commit to a branch release/desktop-*, or by hand. What comes out: desktop/README.md.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['release/desktop-*']
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx vite build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web
+          path: dist
+          retention-days: 1
+
+  program:
+    needs: web
+    name: ${{ matrix.name }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # No graphics card there: Windows draws with the processor (WARP), WebGPU over Direct3D 12 as on a real computer.
+          - { name: Windows, os: windows-latest, platform: win32, arch: x64, flags: --enable-unsafe-webgpu --ignore-gpu-blocklist, program: Open World Istanbul.exe }
+          # A virtual Metal card.
+          - { name: Mac Apple chip, os: macos-latest, platform: darwin, arch: arm64, flags: '', program: Open World Istanbul.app/Contents/MacOS/Open World Istanbul }
+          - { name: Mac Intel, os: macos-26-intel, platform: darwin, arch: x64, flags: --enable-unsafe-webgpu --ignore-gpu-blocklist, program: Open World Istanbul.app/Contents/MacOS/Open World Istanbul }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            desktop
+            public/icons
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: actions/download-artifact@v8
+        with:
+          name: web
+          path: dist
+      - run: npm ci
+      - run: npm test
+      - run: node pack.mjs --platform ${{ matrix.platform }} --arch ${{ matrix.arch }} --zip
+      # One file, not packed a second time.
+      - uses: actions/upload-artifact@v7
+        with:
+          path: desktop/dist/*.zip
+          archive: false
+          if-no-files-found: error
+      # The same file the player gets: unpacked, started, played.
+      - name: Play
+        timeout-minutes: 30
+        run: |
+          mkdir try
+          if [ "$RUNNER_OS" = macOS ]; then ditto -x -k dist/*.zip try; else 7z x -bso0 -bsp0 -otry dist/*.zip; fi
+          try/*/"${{ matrix.program }}" --smoke=smoke ${{ matrix.flags }}
+      - name: What it saw
+        if: always()
+        run: cat smoke/log.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures ${{ matrix.name }}
+          path: desktop/smoke

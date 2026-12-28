@@ -1,0 +1,33 @@
+OPEN WORLD İSTANBUL
+
+Bu programın ücretli bir imzası yok. Bu yüzden Windows ve Mac ilk açılışta uyarır; sonraki açılışlarda sormaz.
+
+Windows
+  1. Zip dosyasına sağ tıkla, "Tümünü ayıkla"yı seç. Oyun zip'in içinden açılmaz.
+  2. Çıkan klasörde "Open World Istanbul"a çift tıkla.
+  3. "Windows kişisel bilgisayarınızı korudu" yazısı gelirse "Ek bilgi"ye, sonra "Yine de çalıştır"a bas.
+
+Mac
+  1. "Open World Istanbul"a çift tıkla. "Açılmadı" uyarısını "Bitti" ile kapat; çöp sepetine taşıma.
+  2. Sistem Ayarları > Gizlilik ve Güvenlik'i aç, aşağıdaki Güvenlik bölümünde "Yine de Aç"a bas ve parolanı gir.
+     Bu düğme, oyunu açmayı denedikten sonra yaklaşık bir saat durur.
+
+Tam ekran: F11, Mac'te ayrıca Control + Command + F.
+
+
+This program has no paid signature, so Windows and Mac warn you the first time you open it, and only then.
+
+Windows
+  1. Right-click the zip file and choose "Extract All". The game does not start from inside the zip.
+  2. Double-click "Open World Istanbul" in the new folder.
+  3. If "Windows protected your PC" appears, click "More info", then "Run anyway".
+
+Mac
+  1. Double-click "Open World Istanbul". Close the "Not Opened" warning with "Done"; do not move the game to the Trash.
+  2. Open System Settings > Privacy & Security, scroll down to Security, click "Open Anyway" and enter your password.
+     The button stays for about an hour after you tried to open the game.
+
+Full screen: F11, on a Mac also Control + Command + F.
+
+
+Harita / Map: © OpenStreetMap katkıda bulunanlar / contributors, ODbL.

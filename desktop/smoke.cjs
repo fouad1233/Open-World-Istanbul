@@ -1,0 +1,103 @@
+/**
+ * Started with --smoke=<folder> the program plays its own first minute and writes pictures and log.json into the folder.
+ * This is how we see it on machines we do not have. Ends with 0 when the city stood and was to be seen, otherwise with 1.
+ */
+const { app } = require('electron');
+const { mkdirSync, writeFileSync } = require('node:fs');
+const { join, resolve } = require('node:path');
+const { askCard } = require('./card.cjs');
+
+/** Seconds: the longest wait for the city (without a graphics card it takes many minutes), and how long the pictures are counted. */
+const LIMIT = 1500, COUNT = 10;
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+
+async function smoke(win, target, load) {
+  const page = win.webContents, folder = resolve(target), born = process.getCreationTime() ?? Date.now(), errors = new Map();
+  const log = { version: app.getVersion(), system: `${process.platform} ${process.getSystemVersion()} ${process.arch}`, electron: process.versions.electron, chromium: process.versions.chrome };
+  const seconds = () => Number(((Date.now() - born) / 1000).toFixed(1));
+  const note = (text) => errors.set(text, (errors.get(text) ?? 0) + 1);
+  /** Runs a function in the page. */
+  const ask = (what, ...values) => page.executeJavaScript(`(${what})(...${JSON.stringify(values)})`, true);
+  const until = async (what) => {
+    while (!(await ask(what))) await sleep(500);
+  };
+  const picture = async (name) => {
+    const image = await page.capturePage();
+    writeFileSync(join(folder, `${name}.png`), image.toPNG());
+    return image;
+  };
+  mkdirSync(folder, { recursive: true });
+
+  const trouble = new Promise((_done, fail) => {
+    setTimeout(() => fail(new Error(`no city after ${LIMIT} s`)), LIMIT * 1000);
+    page.on('render-process-gone', (_event, { reason }) => fail(new Error(`the page died: ${reason}`)));
+  });
+  app.on('child-process-gone', (_event, { type, reason }) => reason !== 'clean-exit' && note(`${type} process: ${reason}`));
+  page.on('console-message', ({ level, message }) => level === 'error' && note(message.slice(0, 400)));
+
+  const play = async () => {
+    // Nobody sits at a test machine: the game must not take the window for hidden or forgotten and slow down.
+    win.setAlwaysOnTop(true);
+    app.focus({ steal: true });
+    page.setBackgroundThrottling(false);
+    await load();
+    // Only a loaded page answers the debugger.
+    page.debugger.attach();
+    await page.debugger.sendCommand('Emulation.setFocusEmulationEnabled', { enabled: true });
+    log.card = await askCard(page);
+    if (log.card?.software) win.setContentSize(854, 480);
+
+    await until(() => window.owi?.services.tryGet('menus')?.current === 'start');
+    log.secondsToStart = seconds();
+    await picture('1-start');
+    log.notRunning = await ask(() => [...window.owi.reports.values()].filter((r) => r.state !== 'running').map((r) => `${r.id} ${r.state}: ${r.reason ?? ''}`));
+    await ask(() => {
+      window.owi.events.on('game:started', () => (window.startedAt = window.owi.time.frame));
+      [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Yeni oyun')).click();
+    });
+    // The game has begun, no cover lies over it, the ground is there, and it has been drawn a few times.
+    await until(() => {
+      const { services, time } = window.owi, { x, z } = services.get('player').position;
+      return time.frame > window.startedAt + 6 && !services.tryGet('loading')?.visible && services.get('world').isReady(x, z, 100);
+    });
+    log.secondsToCity = seconds();
+    await picture('2-city');
+    Object.assign(log, await ask(count, COUNT));
+    if (isSheet(await picture('3-later'))) throw new Error('the picture is empty');
+    if (log.notRunning.length) throw new Error('modules do not run');
+  };
+
+  try {
+    await Promise.race([trouble, play()]);
+  } catch (error) {
+    log.trouble = error.message;
+    await Promise.race([picture('end').catch(() => {}), sleep(30000)]);
+  }
+  log.errors = Object.fromEntries(errors);
+  writeFileSync(join(folder, 'log.json'), JSON.stringify(log, null, 2));
+  console.log(JSON.stringify(log, null, 2));
+  app.exit(log.trouble ? 1 : 0);
+}
+
+/** Runs in the page: pictures the game draws in so many seconds, and what it draws them with. */
+function count(seconds) {
+  const { services, time } = window.owi, render = services.get('render'), first = time.frame, begin = performance.now();
+  return new Promise((done) => setTimeout(() => done({
+    framesPerSecond: Number((((time.frame - first) * 1000) / (performance.now() - begin)).toFixed(1)),
+    game: { ...render.gpu, quality: render.quality.level, size: render.size, ...render.stats },
+  }), seconds * 1000));
+}
+
+/** One colour where the city should be: in the middle of the picture, away from the texts at the edges. */
+function isSheet(image) {
+  const { width, height } = image.getSize(), third = (n) => Math.round(n / 3);
+  const pixels = image.crop({ x: third(width), y: third(height), width: third(width), height: third(height) }).toBitmap();
+  let low = 255, high = 0;
+  for (let i = 1; i < pixels.length; i += 4) {
+    low = Math.min(low, pixels[i]);
+    high = Math.max(high, pixels[i]);
+  }
+  return high - low < 30;
+}
+
+module.exports = { smoke };
