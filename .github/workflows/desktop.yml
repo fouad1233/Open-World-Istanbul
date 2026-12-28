@@ -44,8 +44,8 @@ jobs:
           - { name: Windows, os: windows-latest, platform: win32, arch: x64, flags: --enable-unsafe-webgpu --ignore-gpu-blocklist, program: Open World Istanbul.exe }
           # A virtual Metal card.
           - { name: Mac Apple chip, os: macos-latest, platform: darwin, arch: arm64, flags: '', program: Open World Istanbul.app/Contents/MacOS/Open World Istanbul }
-          # No card at all, and macOS draws nothing without one: SwiftShader, which travels inside Electron.
-          - { name: Mac Intel, os: macos-26-intel, platform: darwin, arch: x64, flags: --enable-unsafe-webgpu --enable-unsafe-swiftshader --use-webgpu-adapter=swiftshader --use-angle=swiftshader --ignore-gpu-blocklist, program: Open World Istanbul.app/Contents/MacOS/Open World Istanbul }
+          # The Intel machines of GitHub have no card at all. Here the program runs through Rosetta and has the same one as above.
+          - { name: Mac Intel, os: macos-latest, platform: darwin, arch: x64, flags: '', program: Open World Istanbul.app/Contents/MacOS/Open World Istanbul }
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -76,6 +76,7 @@ jobs:
         run: |
           mkdir try smoke
           if [ "$RUNNER_OS" = macOS ]; then ditto -x -k dist/*.zip try; else 7z x -bso0 -bsp0 -otry dist/*.zip; fi
+          if [ "${{ matrix.name }}" = 'Mac Intel' ]; then arch -x86_64 /usr/bin/true || softwareupdate --install-rosetta --agree-to-license; fi
           try/*/"${{ matrix.program }}" --smoke=smoke ${{ matrix.flags }}
       # For the first runs only: what the systems say to a program that comes from the internet and is signed by nobody, and a plain double click.
       - name: First start on a Mac
@@ -85,22 +86,18 @@ jobs:
         run: |
           app="try/Open World Istanbul 0.8/Open World Istanbul.app"
           look() { screencapture -x "smoke/first-start-$1.png" & sleep 4; }
-          xattr -wr com.apple.quarantine "0083;$(printf %x "$(date +%s)");Safari;$(uuidgen)" "$app"
-          for language in en-US tr-TR; do
-            defaults write -g AppleLanguages -array "$language"
-            killall CoreServicesUIAgent "System Settings" 2>/dev/null || true
-            open "$app" &
-            sleep 15; look "$language-warning"
-            killall CoreServicesUIAgent 2>/dev/null || true
-            open "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security" &
-            sleep 15; look "$language-settings"
-          done
-          killall "System Settings" 2>/dev/null || true
-          xattr -dr com.apple.quarantine "$app"
+          key() { osascript -e "tell application \"System Events\" to key code $1" & sleep 3; }
           open "$app" &
-          sleep 25; look double-click
-          ls -la "$HOME/Library/Application Support/Open World Istanbul" | head -20
+          sleep 45; look double-click
           pkill -f "Open World Istanbul.app" || true
+          sleep 5
+          ls "$HOME/Library/Application Support/Open World Istanbul" | head -20
+          xattr -wr com.apple.quarantine "0083;$(printf %x "$(date +%s)");Safari;$(uuidgen)" "$app"
+          open "$app" &
+          sleep 15; look warning
+          key 53
+          open "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security" &
+          sleep 15; look settings
       - name: First start on Windows
         if: always() && matrix.name == 'Windows'
         continue-on-error: true
