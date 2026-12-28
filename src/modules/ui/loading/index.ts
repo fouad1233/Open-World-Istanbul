@@ -86,7 +86,7 @@ class Loading implements LoadingService {
     screen.progress(this.#progress.step(dt, !this.#source));
     screen.update(dt);
     // The clock of the game runs slower than a slow machine; patience counts in real seconds.
-    if (this.#settled?.step(real, this.#cityBusy())) {
+    if (this.#settled?.step(real, this.#cityBusy(), this.#ctx.services.tryGet('render')?.compiling)) {
       this.#settled = null;
       this.#booting = false;
       if (!this.#waiting) this.#close();

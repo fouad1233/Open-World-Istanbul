@@ -24,10 +24,18 @@ export class Progress {
   }
 }
 
-/** Is the city around the player ready to be seen? Calm for some frames in a row, or the patience is over. */
+/** Seconds: so long the cover may wait for one more shader, and for all of them. */
+const NEXT = 45, LIMIT = 240;
+
+/**
+ * Is the city around the player ready to be seen? Calm for some frames in a row, or the patience is over. A slow card needs longest for
+ * the ground and the sky: while shaders are missing and still arrive one by one, the cover stays, for without them the city stands in black.
+ */
 export class Settled {
   #quiet = 0;
   #age = 0;
+  #least = Infinity;
+  #arrived = 0;
   readonly #frames: number;
   readonly #patience: number;
 
@@ -36,10 +44,16 @@ export class Settled {
     this.#patience = patience;
   }
 
-  step(dt: number, busy: boolean): boolean {
+  /** `missing` = things that are not in the picture because their shader is not ready. */
+  step(dt: number, busy: boolean, missing = 0): boolean {
     this.#age += dt;
     this.#quiet = busy ? 0 : this.#quiet + 1;
-    return this.#quiet >= this.#frames || this.#age >= this.#patience;
+    if (missing < this.#least) {
+      this.#least = missing;
+      this.#arrived = this.#age;
+    }
+    if (this.#quiet >= this.#frames) return true;
+    return this.#age >= (missing > 0 ? Math.min(Math.max(this.#patience, this.#arrived + NEXT), LIMIT) : this.#patience);
   }
 }
 
