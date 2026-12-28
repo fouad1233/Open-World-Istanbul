@@ -90,7 +90,8 @@ jobs:
           screencapture -x smoke/double-click.png || echo 'This machine has no screen to take a picture of.'
           pkill -f "$game"
           sleep 15
-          if pgrep -fl "$game"; then exit 1; fi
+          # Still there: where does it hang?
+          if pgrep -fl "$game"; then sample "$(pgrep -f "$game" | head -1)" 2 -mayDie -f smoke/hangs.txt; sed -n '/Call graph/,$p' smoke/hangs.txt | cut -c1-200 | head -120; exit 1; fi
           cat "$HOME/Library/Application Support/Open World Istanbul/window.json"
       - name: Double click (Windows)
         if: ${{ !cancelled() && runner.os == 'Windows' }}
