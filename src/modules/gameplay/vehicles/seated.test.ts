@@ -133,10 +133,10 @@ function sitsStill({ range, step }: Shake, clip = 0): void {
 /** Millimetres in 45 ms. */
 const CALM = 9;
 
-/** Bodies and movements are there, which takes real time, and the figure has slipped into its seat. */
-async function settled(v: VehicleActor, who: CharacterHandle, away?: number): Promise<void> {
+/** Bodies and movements are there, which takes real time, and the figure has slipped into its seat. `part` = what comes last. */
+async function settled(v: VehicleActor, who: CharacterHandle, away?: number, part = away && away > 14 ? 'feet' : 'hips'): Promise<void> {
   const { live } = who as unknown as Drawn, end = performance.now() + 20000;
-  if (!live) while (performance.now() < end && !(await ride(v, who, 0.2, undefined, away)).range[away && away > 14 ? 'feet' : 'hips']) await new Promise((r) => setTimeout(r, 20));
+  if (!live) while (performance.now() < end && !(await ride(v, who, 0.2, undefined, away)).range[part]) await new Promise((r) => setTimeout(r, 20));
   await ride(v, who, 1.2, undefined, away);
 }
 
@@ -221,7 +221,8 @@ describe('somebody else in a led car', () => {
     handle.hold('tea');
     yard.vehicles.enter(driver, v, v.def.seats.find((s) => s.role === role)!.id);
     lead = follow(v, 20);
-    await settled(v, handle, away);
+    // The glass is loaded for itself and may arrive after the body.
+    await settled(v, handle, away, role === 'passenger' ? 'thing' : undefined);
     const { range, step } = await ride(v, handle, 2, undefined, away);
     // Far away the figure is stiff: the lean of the car is left out.
     if (away > 14) expect(range.feet).toBeLessThan(12);
