@@ -20,7 +20,7 @@ export default ((kit) => ({
       }
       return el('div', 'pn-setting', say(ui, 'span', '', name), group);
     };
-    const range = (key: 'masterVolume' | 'musicVolume' | 'sfxVolume' | 'touchSize' | 'touchLook' | 'mouseSensitivity', name: LocalText, min: number, max: number, usual: number): HTMLElement => {
+    const range = (key: 'masterVolume' | 'musicVolume' | 'cityVolume' | 'touchSize' | 'touchLook' | 'mouseSensitivity', name: LocalText, min: number, max: number, usual: number): HTMLElement => {
       const input = el('input'), paint = (): void => input.style.setProperty('--at', String((Number(input.value) - min) / (max - min)));
       Object.assign(input, { type: 'range', min: String(min), max: String(max), step: '0.05' });
       input.value = String(settings.get(key) ?? usual);
@@ -32,7 +32,7 @@ export default ((kit) => ({
       return el('label', 'pn-setting', say(ui, 'span', '', name), input);
     };
     const yes = text('Açık', 'On'), no = text('Kapalı', 'Off');
-    host.append(choice('language', text('Dil', 'Language'), 'tr', ['tr', text('Türkçe', 'Türkçe')], ['en', text('English', 'English')]), range('masterVolume', text('Ses', 'Volume'), 0, 1, 1), range('musicVolume', text('Müzik', 'Music'), 0, 1, 1));
+    host.append(choice('language', text('Dil', 'Language'), 'tr', ['tr', text('Türkçe', 'Türkçe')], ['en', text('English', 'English')]), range('masterVolume', text('Ses', 'Volume'), 0, 1, 1), range('musicVolume', text('Müzik', 'Music'), 0, 1, 1), range('cityVolume', text('Şehir sesi', 'City sound'), 0, 1, 0.7));
     if (ctx.services.tryGet('input')?.device === 'touch' || matchMedia('(pointer: coarse)').matches) host.append(
       say(ui, 'h3', 'pn-title', text('Dokunmatik', 'Touch controls')),
       choice('touchSteer', text('Direksiyon', 'Steering'), 'wheel', ['wheel', text('Direksiyon', 'Wheel')], ['arrows', text('Oklar', 'Arrows')], ['tilt', text('Eğerek', 'Tilt')]),

@@ -48,15 +48,15 @@ While somebody speaks, radio and city go down by 8 dB and the player's own thing
 
 ## Levels
 
-One gain at the desk (`LOUD` in [`mix/desk.ts`](mix/desk.ts)) and one for the beds and calls of the city (`LEVEL` in the `ambience` module); what frightens keeps its level through `trim` in [`catalogue.ts`](catalogue.ts).
+One gain at the desk (`LOUD` in [`mix/desk.ts`](mix/desk.ts)) and two for the city (`BEDS` and `CALLS` in the `ambience` module); what frightens keeps its level through `trim` in [`catalogue.ts`](catalogue.ts).
 Integrated loudness in LUFS with the default sliders, measured with `ffmpeg -af ebur128` on the scenes of `tools/sounds/stand.mjs`:
 
 | | version 0.8 | now | goal |
 | --- | --- | --- | --- |
-| busy square (Taksim by day) | -36 | -26.0 | -27 to -25 |
-| ferry pier | -33 | -26.7 | -27 to -25 |
+| busy square (Taksim by day) | -36 | -31 | -31 to -29 |
+| ferry pier | -33 | -30 | -31 to -29 |
 | market street on foot | | -25.2 | -27 to -25 |
-| quiet street at night | -36 | -31.6; -29 while a car with a radio passes | -32 to -30 |
+| quiet street at night | -36 | -39 | really quiet |
 | in the car, radio on | -19.6 | -23.7 | -24 |
 | in the car, radio off, 30 to 70 km/h | | -33 | |
 | engine at full throttle from outside: four cylinders, V8 sports car | -29, -28 | -28, -26.5 | |
@@ -64,6 +64,23 @@ Integrated loudness in LUFS with the default sliders, measured with `ffmpeg -af 
 | highest true peak, dB | -4.7 | -5.2 | below -3 |
 
 A phone gets 6.5 dB more in front of the limiter (goal: -18 on average). The voice of the browser does not run through the desk, its level was never measured.
+
+## A city that does not tire the ear
+
+With the first recordings in it a busy square had -26 LUFS and the owner found it a little noisy. What disturbs is not the loudness but what is there all the time: the hiss of streets, waves and microphones. Its level between 2 and 12 kHz in the quietest tenth of the time (`tools/sounds/city.py`):
+
+| | before | now | on a phone |
+| --- | --- | --- | --- |
+| Taksim | -47 | -54 | -47 |
+| ferry pier | -40 | -50 | -44 |
+| market street | -46 | -55 | -48 |
+| quiet street at night | -52 | -57 | |
+
+- The recordings are cleaned by [`recordings/soften.py`](../../../../tools/sounds/recordings/README.md): 5 to 9 dB less hiss, no rumble, loud moments of a bed by half.
+- The bus of the city falls by 5 dB above 4 kHz and ends at 60 Hz (`CITY` in [`mix/desk.ts`](mix/desk.ts)). A small loudspeaker has little treble by itself: on a phone it is 2.5 dB and 130 Hz.
+- One bed stands in front, the others 7 dB behind it.
+- A single sound of the city (gull, plate, brakes of a bus) rises at most about 12 dB above the murmur around it (`ABOVE` in [`mix/stage.ts`](mix/stage.ts)). Horns, sirens, crashes, shots, thunder and what the player does are free.
+- The player has a slider for all of it: *Şehir sesi* (`cityVolume`). Echoes follow the slider of their bus.
 
 ## In a car
 

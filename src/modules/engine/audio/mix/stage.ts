@@ -25,6 +25,11 @@ const FAR = 120;
 const FLOCK = 4;
 /** From this volume at the ear on, a horn, siren or shot makes the city and the radio step back. */
 const ALARMING = 0.25;
+/**
+ * A gull, a plate or the brakes of a bus rise at most about 12 dB above the murmur around them (their loudest moment is compared with the
+ * loudest of the beds, which lies 4 dB over the middle), and in a silent street above this level.
+ */
+const ABOVE = 2, SILENCE = 0.007;
 /** From this volume at the ear on an explosion takes the breath away. */
 const BLAST = 0.5;
 /** Milliseconds: how often a stopped loudspeaker is woken, how long its clock may stand while pictures go on. */
@@ -64,6 +69,8 @@ export class Stage implements AudioService {
   #unlocked = false;
   #speaking = false;
   #blast = false;
+  /** Loudness a single sound of the city may have at the ear. */
+  #most = SILENCE * ABOVE;
   #hidden = false;
   #woken = 0;
   #seen = { clock: -1, wall: 0 };
@@ -144,7 +151,7 @@ export class Stage implements AudioService {
     sound.onStop = this.#stop;
     this.#sounds.add(sound);
     if (!ctx) return sound;
-    sound.mix(this.ear, this.muffle, this.#wet, ctx.currentTime);
+    sound.mix(this.ear, this.muffle, this.#wet, ctx.currentTime, this.#most);
     // Two modules that react to the same event, or two pistols in the same frame, would only double the volume.
     if (!loop && this.#doubles.again(id, ctx.currentTime, sound.gain, info.gap)) {
       this.#sounds.delete(sound);
@@ -170,7 +177,7 @@ export class Stage implements AudioService {
   setBusVolume(bus: AudioBus, volume: number): void {
     this.#withDesk((d) => d.setBus(bus, volume));
   }
-  setting(key: 'master' | 'music' | 'sfx', value: number): void {
+  setting(key: 'master' | 'music' | 'sfx' | 'city', value: number): void {
     this.#withDesk((d) => d.setting(key, value));
   }
   setSpace(space: Space): void {
@@ -202,7 +209,7 @@ export class Stage implements AudioService {
     // Between two late pictures a short glide would arrive and wait: that is heard as steps.
     this.#step += (dt - this.#step) * 0.2;
     pace.tau = Math.min(0.12, Math.max(0.035, 1.2 * this.#step));
-    let alarm = false, radio = false;
+    let alarm = false, radio = false, bed = 0;
     const now = ctx.currentTime, wet = this.#wet, election = (this.#election -= dt) <= 0;
     for (const s of this.#sounds) {
       if (s.finished(now)) {
@@ -213,8 +220,9 @@ export class Stage implements AudioService {
       // A loop without a voice only has to know its score at the next election.
       if (s.loop && !s.sounding && !election) continue;
       s.track(this.#clock);
-      s.mix(this.ear, this.muffle, wet, now);
+      s.mix(this.ear, this.muffle, wet, now, this.#most);
       if (s.sounding) {
+        if (s.loop && s.bus === 'ambience') bed += s.loudness ** 2;
         if (s.bus === 'music') radio = true;
         else if (s.bus === 'sfx' && s.gain > ALARMING && s.info.weight >= 2 && s.info.ref >= 10) alarm = true;
       }
@@ -232,6 +240,7 @@ export class Stage implements AudioService {
     }
     this.#desk!.focus(this.#manners.update(now, { speech: this.#speech(), alarm, blast: this.#blast, radio }));
     this.radio = radio;
+    this.#most = Math.max(SILENCE, Math.sqrt(bed)) * ABOVE;
     this.#blast = false;
     this.#desk!.steered();
   }
@@ -315,7 +324,7 @@ export class Stage implements AudioService {
       }
       s.begin(ctx, this.#desk!, (out) => clipVoice(ctx, out, cut, s.loop, s.startRate));
     }
-    s.mix(this.ear, this.muffle, this.#wet, ctx.currentTime);
+    s.mix(this.ear, this.muffle, this.#wet, ctx.currentTime, this.#most);
     if (s.id === 'weapon.explosion' && s.gain > BLAST) this.#blast = true;
   }
 

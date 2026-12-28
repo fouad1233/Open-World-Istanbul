@@ -96,3 +96,10 @@ declare module '../audio.ts' {
     speaking?(on: boolean): void;
   }
 }
+
+declare module '../kernel.ts' {
+  interface GameSettings {
+    /** Murmur of the city: traffic, people, sea, weather and animals. Default 0.7. */
+    cityVolume?: number;
+  }
+}

@@ -23,6 +23,6 @@ flowchart LR
 Call to prayer: deliberately not synthesised, and switched off until the owner of the game has decided. See the comment in `adhan.ts`.
 The market has no single cries any more: the recorded market lane has its own.
 
-All gains of `rules.ts` are multiplied by `LEVEL` in `index.ts`: with it a busy square comes to -27 LUFS, see the [`audio`](../../engine/audio/README.md) module.
+The bed that belongs here most stands in front, the others step back by 7 dB within a few seconds. All gains of `rules.ts` are multiplied by `BEDS` or `CALLS` in `index.ts`: with them a busy square comes to -31 LUFS, see the [`audio`](../../engine/audio/README.md) module.
 
 Debugging: F3, group *ambience*, shows the voices and the six loudest.

@@ -39,6 +39,7 @@ export default {
       stage.setting('master', ctx.settings.get('masterVolume'));
       stage.setting('music', ctx.settings.get('musicVolume'));
       stage.setting('sfx', ctx.settings.get('sfxVolume'));
+      stage.setting('city', ctx.settings.get('cityVolume') ?? 0.7);
     };
     volumes();
     for (const g of GESTURES) addEventListener(g, unlock, { capture: true, passive: true });

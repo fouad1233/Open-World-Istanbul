@@ -8,7 +8,7 @@
  *   ?line=n    all files come over one line of n Mbit/s while 22 MB of map load (see `stand-line.mjs`)
  *   ?buses=1   a meter on every bus; ?bare=1 no recorder and no meters at all, only what the browser counts
  *   ?phone=1   as on a phone: fingers only
- *   ?offline=s takes `s` seconds of the scene `only` apart, faster than real time (see `stems.ts`); ?song=file&from=s plays that song in the car
+ *   ?offline=s takes `s` seconds of the scene `only` apart, faster than real time (see `stems.ts`), ?foot=1 into bed, single sounds, vehicles and player; ?song=file&from=s plays that song in the car
  *   ?only=cruise&v=30,70&engine=i4&kind=bike: a car that goes from 30 to 70 km/h, its engine, or a motorbike; load=1 = with the pedal down, horn=1 = a neighbour honks at 5 s
  *   ?dial=n    one more scene, `dial`: another station every n seconds; ?profile=1 also stores what the main thread does and waits for
  */
@@ -21,7 +21,7 @@ import { loadSong, render, takeApart } from './stems.ts';
 import { buses, drain, meterBuses, probe, recordedFrom, second, slow, watchLimiter, type Second } from './stand-probe.ts';
 
 const q = new URLSearchParams(location.search), OFFLINE = Number(q.get('offline') ?? 0);
-if (OFFLINE) takeApart(OFFLINE);
+if (OFFLINE) takeApart(OFFLINE, q.has('foot'));
 else probe(!q.has('bare'));
 const FRAME = Number(q.get('frame') ?? 33);
 const [jobs, audioModule, ambience, radio] = (await Promise.all([
@@ -407,7 +407,7 @@ export async function run(): Promise<void> {
 }
 const decibels = (power: number[]): number[] => power.map((p) => Math.round(100 * Math.log10(p + 1e-10) - 7));
 /** Takes one scene apart. */
-async function apart(): Promise<string> {
+async function apart(): ReturnType<typeof render> {
   const audio = services.get('audio' as never) as unknown as { context: AudioContext; stats: { megabytes: number }; register(id: string, f: unknown): void; play(id: string, o: object): SoundHandle };
   const s = SCENES.find((x) => x.name === q.get('only'))!, done = new Set<number>(), beat = new Map<number, number>();
   let song: SoundHandle | null = null;

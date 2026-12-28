@@ -11,6 +11,15 @@ import { impulseResponse, SPACES } from '@modules/engine/audio/mix/impulse.ts';
 export const GROUPS = ['music', 'motor', 'road', 'outside'] as const;
 const RATE = 48000;
 
+/** On foot: the beds of the city; its single sounds; vehicles; what the player does. */
+function placeOf(s: Sound): number {
+  if (s.inside) return 3;
+  if (/^(engine|tyre|horn|siren|vehicle|rail)\./.test(s.id)) return 2;
+  return s.loop && s.bus === 'ambience' ? 0 : 1;
+}
+/** What sounds, and once a second the beds with their gain at the ear. */
+const sounding = new Set<Sound>(), diary: Array<[second: number, beds: string[]]> = [];
+
 /** Own engine with starter and gear lever; own tyres and the air around the car; everything else. */
 function groupOf(s: Sound): number {
   if (s.bus === 'music') return 0;
@@ -37,8 +46,8 @@ class Offline extends OfflineAudioContext {
   }
 }
 
-/** Call before the first context is made. */
-export function takeApart(seconds: number): void {
+/** Call before the first context is made. `onFoot`: the groups of `placeOf`. */
+export function takeApart(seconds: number, onFoot: boolean): void {
   Offline.seconds = seconds;
   globalThis.AudioContext = Offline as unknown as typeof AudioContext;
   const rng = new SeededRng('stems');
@@ -67,10 +76,15 @@ export function takeApart(seconds: number): void {
   };
   mirror(Desk.prototype, ['setting', 'setBus', 'duck', 'focus', 'steered', 'underWater', 'paused'], (d) => (d === desks[0] ? desks.slice(1) : []));
   mirror(Reverb.prototype, ['set', 'sweep', 'prepare'], (r) => (r === desks[0]?.reverb ? desks.slice(1).map((d) => d.reverb) : []));
-  const { begin } = Sound.prototype;
+  const { begin, end } = Sound.prototype;
+  Sound.prototype.end = function (...a) {
+    sounding.delete(this);
+    return end.apply(this, a);
+  };
   Sound.prototype.begin = function (ctx, desk, make) {
     if (!desks.length) desks.push(desk, ...GROUPS.slice(1).map(() => new Desk(ctx, async (space, rate) => impulseResponse(SPACES[space], rate, space))));
-    begin.call(this, ctx, desks[groupOf(this)]!, make);
+    sounding.add(this);
+    begin.call(this, ctx, desks[(onFoot ? placeOf : groupOf)(this)]!, make);
   };
 }
 
@@ -86,13 +100,14 @@ export async function loadSong(name: string, from: number): Promise<(ctx: AudioC
   };
 }
 
-/** Calls `tick` for every picture while the clock stands still; `ready` once before the first. Returns all stems as 16 bit, base64. */
-export async function render(fps: number, ready: () => Promise<void>, tick: (dt: number, t: number) => void): Promise<string> {
+/** Calls `tick` for every picture while the clock stands still; `ready` once before the first. Returns all stems as 16 bit, base64, and the diary. */
+export async function render(fps: number, ready: () => Promise<void>, tick: (dt: number, t: number) => void): Promise<{ pcm: string; diary: typeof diary }> {
   const ctx = Offline.last, step = 1 / fps;
   for (let k = 0; k * step < Offline.seconds - 0.05; k++) {
     void OfflineAudioContext.prototype.suspend.call(ctx, k * step).then(async () => {
       if (!k) await ready();
       tick(step, k * step);
+      if (k % fps === 0) diary.push([k / fps, [...sounding].filter((s) => s.loop && s.bus === 'ambience').map((s) => `${s.id} ${s.gain.toFixed(2)}`)]);
       if (k % 30 === 0) await new Promise((r) => setTimeout(r));
       await OfflineAudioContext.prototype.resume.call(ctx);
     });
@@ -102,5 +117,5 @@ export async function render(fps: number, ready: () => Promise<void>, tick: (dt:
   const bytes = new Uint8Array(out.buffer);
   let s = '';
   for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768));
-  return btoa(s);
+  return { pcm: btoa(s), diary };
 }

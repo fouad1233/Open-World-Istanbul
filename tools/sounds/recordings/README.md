@@ -9,14 +9,16 @@ flowchart LR
   C[cuts.py<br/>words for cutting] --> L
   H[shape.py<br/>noise, events, seams, layers] --> C
   M[measure.py<br/>loudness, pictures] --> H
-  L --> B[build.py] --> R["work/ready + sources.json"] --> P[pack.mjs --real] & N[credits.mjs]
+  L --> B[build.py] --> R["work/ready + sources.json"] --> SO[soften.py<br/>less hiss, rounder edges] --> P[pack.mjs --real]
+  R --> N[credits.mjs]
   B --> A["work/aside<br/>waits for a decision"] & T["work/sheet.png"]
 ```
 
 ```bash
 python fetch.py /tmp/rec            # once, 1 GB, slowly
 python build.py /tmp/rec            # everything; or only what changed: python build.py /tmp/rec weapon home
-node tools/sounds/pack.mjs --real /tmp/rec/ready
+python soften.py /tmp/rec/ready /tmp/rec/soft   # prints the noise floor of every bed; `gurgle` above 2 = too much
+node tools/sounds/pack.mjs --real /tmp/rec/soft
 node tools/sounds/credits.mjs /tmp/rec/ready
 ```
 

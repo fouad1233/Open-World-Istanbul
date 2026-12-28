@@ -21,6 +21,7 @@ flowchart LR
 | `stand.mjs <folder> <name> ['block=1&backlog=300&only=drive']`, `stand.ts`, `stand-line.mjs`, `stand.html`, `stand-probe.ts`, `stand-tap.js` | three minutes of game in real time without a picture: real modules, pretended city; records the loudspeaker and counts. All switches are listed at the top of `stand.ts`: a hanging game, a slow line, a phone, a meter on every bus |
 | `stems.mjs <folder> '<json: { name: query }>'`, `stems.ts` | takes a scene of the stand apart, faster than real time and always the same: music, own engine, own tyres and wind, everything else, each through a desk of its own; together they are the mix |
 | `stems.py <folder> <name> ... [--from s --to s] [--gear] [--mp3 <folder> <words>]` | loudness of every stem, level per octave, how much of the music is covered; writes the stems as MP3 |
+| `city.py <folder> <name> ...`, `--clips <files>`, `--files <folder>` | how calm a place sounds: hiss while nothing happens, rumble, sharpness, what rises above the bed; for scenes taken apart with `foot=1`, finished clips or single recordings |
 | `stand.py <folder> <name> ... [--picture out.png]` | what the stand recorded, scene by scene: gaps, clicks, loudness, voices, late and lost sounds, time of the audio threads |
 | `meter.py <files> [--from s --to s] [--picture out.png]` | integrated loudness (BS.1770), crest, highest peak between 2 and 5 kHz over the smooth spectrum, slow swing, spectrograms |
 

@@ -25,7 +25,7 @@ export class WeatherVoices {
     const w = env?.wind, speed = w ? Math.hypot(w.x, w.z) : 1.5;
     // Wind grows with the height above the roofs.
     const blow = clamp((speed * (1 + 0.5 * Math.log1p(Math.max(0, at.height) / 15)) - 1) / 14, 0, 1);
-    this.#set('weather.wind', at.underWater || at.indoors ? 0 : Math.max(0.12, blow), { inside: false });
+    this.#set('weather.wind', at.underWater || at.indoors ? 0 : Math.max(0.05, blow), { inside: false });
     this.#set('water.under', at.underWater ? 1 : 0, { inside: true });
     const shore = at.underWater || at.indoors ? null : at.shore, waves = this.#waves;
     if (shore) {
@@ -33,7 +33,7 @@ export class WeatherVoices {
       waves.x += (shore.x - waves.x) * k;
       waves.z += (shore.z - waves.z) * k;
     }
-    this.#set('water.quay', shore ? 1 : 0, { position: waves });
+    this.#set('water.quay', shore ? 0.7 : 0, { position: waves });
     this.#loops.get('water.quay')?.setPosition(waves);
   }
 

@@ -30,7 +30,8 @@ export interface SoundInfo {
   gap: number;
 }
 
-type Rule = Partial<Omit<SoundInfo, 'loop' | 'variants' | 'seconds' | 'level'>>;
+/** `level`: only for sounds that other modules bring along; the others have it from their recipe. */
+type Rule = Partial<Omit<SoundInfo, 'loop' | 'variants' | 'seconds'>>;
 const BASE: Rule = { bus: 'sfx', ref: 4, weight: 1, vary: 0, wet: 0.5, most: 2, trim: 0, gap: 0.08 };
 
 /** The longest matching beginning wins; later fields override earlier ones. */
@@ -46,9 +47,10 @@ const RULES: ReadonlyArray<readonly [prefix: string, rule: Rule]> = [
   ['crash.', { ref: 14, weight: 2.5, vary: 0.08, wet: 0.7, trim: -6.5, gap: 0.12 }],
   ['vehicle.', { ref: 4, vary: 0.03 }], ['vehicle.gear', { ref: 3, weight: 1.5 }], ['vehicle.gear-air', { ref: 6 }], ['vehicle.backfire', { ref: 10, weight: 1.5 }], ['vehicle.reverse-beep', { ref: 9, vary: 0 }],
   ['vehicle.indicator', { ref: 1, vary: 0, wet: 0 }], ['vehicle.bicycle-bell', { ref: 7 }],
-  ['rail.', { ref: 12, weight: 1.5 }],
+  ['rail.', { ref: 12, weight: 1.5 }], ['rail.tram-bell', { trim: -9 }],
   ['step.', { ref: 3, weight: 0.8, vary: 0.05, gap: 0.1 }],
   ['body.', { ref: 3, vary: 0.06, gap: 0.2 }], ['body.cloth', { gap: 0.1 }], ['body.splash', { ref: 7 }],
+  ['ambience.', { level: -25 }], ['ambience.market-cry', { level: -17 }], ['ambience.church-bell', { level: -19 }], ['radio.', { level: -27 }],
   ['weather.', { bus: 'ambience', ref: 30, weight: 2, wet: 0.1 }], ['weather.thunder', { ref: 900, weight: 4, vary: 0.1, wet: 0.5, gap: 1.5 }], ['weather.rain-roof', { wet: 0 }],
   ['water.', { bus: 'ambience', ref: 8, wet: 0.2 }], ['water.under', { wet: 0, weight: 3 }], ['water.splash', { ref: 5, vary: 0.08 }], ['water.drip', { ref: 5, vary: 0.15, wet: 1 }],
   ['animal.', { bus: 'ambience', ref: 6, vary: 0.05, wet: 0.5, gap: 0.2 }], ['animal.gull', { ref: 14 }], ['animal.crow', { ref: 12 }], ['animal.dog', { ref: 13 }], ['animal.dog-far', { ref: 60, gap: 4 }],
@@ -68,7 +70,7 @@ export function soundInfo(id: string): SoundInfo {
     const rule = Object.assign({}, BASE, ...RULES.filter(([p]) => id.startsWith(p)).sort((a, b) => a[0].length - b[0].length).map(([, r]) => r)) as Required<Rule>;
     // A recording that takes the place of a computed sound has its own number of takes and its own length.
     const r = recipes[id as SoundId], takes = PACK[id]?.takes, seconds = takes ? Math.max(...takes.map(([, length]) => length)) : (r?.seconds ?? 0);
-    infos.set(id, (info = { ...rule, loop: r ? !!r.loop : id in live, seconds: r && !r.loop ? seconds : 0, variants: takes?.length ?? r?.variants ?? 1, level: r?.level ?? -20 }));
+    infos.set(id, (info = { ...rule, loop: r ? !!r.loop : id in live, seconds: r && !r.loop ? seconds : 0, variants: takes?.length ?? r?.variants ?? 1, level: r?.level ?? rule.level ?? -20 }));
   }
   return info;
 }

@@ -15,11 +15,17 @@ export const LOUD = { computer: 3.8, phone: 8 };
 export const HANG = { after: 0.5, tau: 0.25, left: 0.1 };
 /** Engines, exhausts, tyres and the wind around the car run for hours: they stay in the background, whatever else plays.
  * So does the murmur of the city. All stations are mastered at -16 LUFS, far louder than anything of the world. */
-const QUIET: Partial<Record<AudioBus, number>> = { engine: 0.36, ambience: 0.72, music: 0.3, ui: 0.55 };
+const QUIET: Partial<Record<AudioBus, number>> = { engine: 0.36, ambience: 1.08, music: 0.3, ui: 0.55 };
+/**
+ * The murmur of the city runs for hours. Its treble is the hiss of streets, waves and microphones, its bass only shakes the loudspeaker: both
+ * are taken back on its bus. A phone gives little treble and no bass by itself, so there it keeps more of the one and loses the other.
+ */
+export const CITY = { computer: { bass: 60, treble: -5 }, phone: { bass: 130, treble: -2.5 } };
+const TREBLE_FROM = 4000;
 /** The compressor of Web Audio adds this much by itself (specification: `(1 / full range gain) ^ 0.6`). */
 const MAKEUP = 10 ** ((-LIMIT_DB * (1 - 1 / RATIO) * 0.6) / 20);
 
-interface Strip { input: GainNode; duck: GainNode; focus: GainNode; volume: GainNode; user: number; /** Target of `focus`. */ now: number }
+interface Strip { input: GainNode; duck: GainNode; focus: GainNode; volume: GainNode; /** What goes into the echo; it follows the volume. */ send: GainNode; user: number; level: number; /** Target of `focus`. */ now: number }
 
 /**
  * The mixing desk: `voice -> bus -> (world filter) -> master -> limiter -> loudspeaker`, with a reverb next to the world buses.
@@ -36,7 +42,7 @@ export class Desk {
   readonly #master: GainNode;
   readonly #end: AudioNode;
   readonly #sleep: GainNode;
-  readonly #settings = { master: 0.8, music: 0.7, sfx: 0.9 };
+  readonly #settings = { master: 0.8, music: 0.7, sfx: 0.9, city: 0.7 };
 
   constructor(ctx: BaseAudioContext, echo: DrawEcho | null, loud = LOUD.computer) {
     this.#ctx = ctx;
@@ -67,8 +73,8 @@ export class Desk {
     this.#music = this.#gain(1, this.#master);
     this.reverb = new Reverb(ctx, this.#world, echo);
     for (const bus of BUSES) {
-      const volume = this.#gain(1, WORLD.has(bus) ? this.#world : bus === 'music' ? this.#music : this.#master), focus = this.#gain(1, volume), duck = this.#gain(1, focus);
-      this.#strips.set(bus, { input: this.#gain(1, duck), duck, focus, volume, user: 1, now: 1 });
+      const volume = this.#gain(1, bus === 'ambience' ? this.#city(loud === LOUD.phone ? CITY.phone : CITY.computer) : WORLD.has(bus) ? this.#world : bus === 'music' ? this.#music : this.#master), focus = this.#gain(1, volume), duck = this.#gain(1, focus);
+      this.#strips.set(bus, { input: this.#gain(1, duck), duck, focus, volume, send: this.#gain(1, this.reverb.input), user: 1, level: 1, now: 1 });
     }
     this.#apply();
   }
@@ -84,8 +90,13 @@ export class Desk {
     return this.#strips.get(bus)!.input;
   }
 
+  /** Where the echo of a sound of this bus begins. */
+  send(bus: AudioBus): AudioNode {
+    return this.#strips.get(bus)!.send;
+  }
+
   /** From the player's settings. */
-  setting(key: 'master' | 'music' | 'sfx', value: number): void {
+  setting(key: 'master' | 'music' | 'sfx' | 'city', value: number): void {
     this.#settings[key] = clamp(value, 0, 1);
     this.#apply();
   }
@@ -108,7 +119,7 @@ export class Desk {
     for (const [bus, s] of this.#strips) {
       const to = gains[bus];
       if (to === s.now) continue;
-      s.focus.gain.setTargetAtTime(to, this.#ctx.currentTime, to < s.now ? 0.04 : 0.25);
+      for (const [g, value] of [[s.focus, to], [s.send, s.level * to]] as const) g.gain.setTargetAtTime(value, this.#ctx.currentTime, to < s.now ? 0.04 : 0.25);
       s.now = to;
     }
   }
@@ -140,11 +151,26 @@ export class Desk {
   }
 
   #apply(): void {
-    const t = this.#ctx.currentTime, { master, music, sfx } = this.#settings;
+    const t = this.#ctx.currentTime, { master, music, sfx, city } = this.#settings;
     // Sliders follow the ear: half way down is half as loud, not half the voltage.
     const loud = (v: number): number => v ** 1.6;
     this.#master.gain.setTargetAtTime(loud(master) * this.#loud, t, 0.03);
-    for (const [bus, s] of this.#strips) s.volume.gain.setTargetAtTime(s.user * (QUIET[bus] ?? 1) * loud(bus === 'music' ? music : sfx), t, 0.03);
+    for (const [bus, s] of this.#strips) {
+      s.level = s.user * (QUIET[bus] ?? 1) * loud(bus === 'music' ? music : bus === 'ambience' ? city : sfx);
+      s.volume.gain.setTargetAtTime(s.level, t, 0.03);
+      s.send.gain.setTargetAtTime(s.level * s.now, t, 0.03);
+    }
+  }
+
+  #city({ bass, treble }: { bass: number; treble: number }): AudioNode {
+    const low = this.#ctx.createBiquadFilter(), high = this.#ctx.createBiquadFilter();
+    low.type = 'highpass';
+    low.frequency.value = bass;
+    high.type = 'highshelf';
+    high.frequency.value = TREBLE_FROM;
+    high.gain.value = treble;
+    low.connect(high).connect(this.#world);
+    return low;
   }
 
   #gain(value: number, to: AudioNode): GainNode {

@@ -1,6 +1,7 @@
 /**
  * Takes scenes of the stand apart: node tools/sounds/stems.mjs <folder> '<json: { name: query }>'
- * Every query is one of `stand.ts` with `offline=<seconds>`. Writes <name>.stems.wav with eight channels: music, own engine, own tyres and wind, everything else.
+ * Every query is one of `stand.ts` with `offline=<seconds>`. Writes <name>.stems.wav with eight channels: music, own engine, own tyres and wind, everything else;
+ * with `foot=1` the beds of the city, its single sounds, vehicles, the player. <name>.diary.json: the beds of every second.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -24,7 +25,8 @@ try {
     page.on('console', (m) => ['warning', 'error'].includes(m.type()) && console.error(name, m.text()));
     await page.goto(new URL(`tools/sounds/stand.html?${query}`, base).href);
     await page.waitForFunction(() => window.stand, null, { timeout: 60000 });
-    const pcm = Buffer.from(await page.evaluate(() => window.stand.apart()), 'base64'), head = Buffer.alloc(44);
+    const made = await page.evaluate(() => window.stand.apart()), pcm = Buffer.from(made.pcm, 'base64'), head = Buffer.alloc(44);
+    writeFileSync(join(folder, `${name}.diary.json`), JSON.stringify(made.diary));
     await page.close();
     head.write('RIFF', 0);
     head.writeUInt32LE(36 + pcm.length, 4);
