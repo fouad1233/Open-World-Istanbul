@@ -7,6 +7,8 @@ import { Shelf } from './shelf.ts';
 
 /** Seconds without a sound and without new data after which a piece is given up. */
 const GIVE_UP = 9;
+/** Seconds before another piece is tried when a file fails at once: offline the station would run through its whole programme otherwise. */
+const RETRY = 1.5;
 /** The next song is fetched when the line is free, at the latest so many seconds before the end; not for a car that only passes by. */
 const AHEAD = 75, PASSING = 25;
 /** Who tunes in shortly before the end of a song hears the next one from its beginning. */
@@ -38,7 +40,7 @@ export class StationPlayer implements StationVoice {
     this.#program = program;
     this.#programme = new Programme(program, seed, hour);
     this.#shelf = new Shelf(new URL(`${import.meta.env.BASE_URL}music/`, document.baseURI).href);
-    this.#deck = new Deck(ctx, output, { begin: () => this.#begin(), end: () => this.#end(), fail: () => this.#lost() });
+    this.#deck = new Deck(ctx, output, { begin: () => this.#begin(), end: () => this.#end(), fail: () => this.#failed() });
     this.#silent = ctx.currentTime;
     const time = ctx.currentTime + programmeOffset(program.id, seed), now = this.#programme.at(time), at = time - now.start;
     this.#item = now;
@@ -115,6 +117,11 @@ export class StationPlayer implements StationVoice {
     this.#resting = true;
     const next = this.#programme.item(this.#item.index + 1);
     this.#timer = setTimeout(() => this.#play(next, 0), breath(this.#item) * 1000);
+  }
+
+  #failed(): void {
+    clearTimeout(this.#timer);
+    this.#timer = setTimeout(() => this.#lost(), RETRY * 1000);
   }
 
   /** A piece does not come: another one out of memory, or the next of the programme. */

@@ -6,6 +6,8 @@ import { StationPlayer } from './station-player.ts';
 class FakeAudio {
   static line = true;
   static refuse = false;
+  /** Without a line every file fails at once, as in a browser that is offline. */
+  static offline = false;
   static last: FakeAudio;
   preload = ''; paused = true; seeking = false; duration = 60; currentTime = 0;
   loads: string[] = [];
@@ -36,6 +38,10 @@ class FakeAudio {
   }
   fire(type: string): void { for (const f of this.#on.get(type) ?? []) f(); }
   tick(dt: number): void {
+    if (FakeAudio.offline && this.#src && !this.here && !this.started.has(`x${this.loads.length}`)) {
+      this.started.add(`x${this.loads.length}`);
+      this.fire('error');
+    }
     if (this.paused || !this.#src || !this.here) return;
     if (this.currentTime === 0 || !this.started.has(this.#src + this.loads.length)) {
       this.started.add(this.#src + this.loads.length);
@@ -77,6 +83,7 @@ describe('StationPlayer', () => {
     vi.useFakeTimers();
     FakeAudio.line = true;
     FakeAudio.refuse = false;
+    FakeAudio.offline = false;
     gains = [];
     keys = new Set();
     fetched = [];
@@ -148,6 +155,20 @@ describe('StationPlayer', () => {
     expect(player.onAir()!.title).toMatch(/^[ABC]$/);
     FakeAudio.line = true;
     await run(30);
+    expect(player.ready()).toBe(true);
+    player.stop();
+  });
+
+  it('does not run through its programme when every file fails at once', async () => {
+    FakeAudio.line = false;
+    FakeAudio.offline = true;
+    const { player, run } = start();
+    await run(30);
+    expect(player.onAir()).toBeNull();
+    expect(FakeAudio.last.loads.length).toBeGreaterThan(5);
+    expect(FakeAudio.last.loads.length).toBeLessThan(25);
+    FakeAudio.line = true;
+    await run(3);
     expect(player.ready()).toBe(true);
     player.stop();
   });
