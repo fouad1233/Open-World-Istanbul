@@ -68,6 +68,8 @@ npm run -s shot -- game --tour views.txt --draft -o out.png    # several places 
 npm run -s check -- <your folder>            # architecture rules
 ```
 
+**Issues and branches.** A fault you find gets an issue: what one sees, where, the cause if you know it, a label. Its repair lives on a branch of its own, `fix/<number>-<slug>` (new things: `feature/<number>-<slug>`), and goes into `develop` by a pull request that says `Fixes #<number>`. Whoever merges it closes the issue with the commit and the version it comes with. Obvious one-line repairs need no issue.
+
 Write → look → fix; nothing is beautiful at the first attempt. A **small commit** at every meaningful step, only your own paths. Never touch other people's work with `git add -A`, `stash`, `reset` or `checkout`.
 
 The machine is shared (4 cores): split commands that take over 60 seconds, leave no process behind, close the browser when you are done.
