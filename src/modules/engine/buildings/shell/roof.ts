@@ -35,8 +35,8 @@ export function buildRoof(s: Soup, plan: BuildingPlan, near: boolean): void {
   }
 }
 
-/** Level polygon over all rings. */
-function lid(s: Soup, rings: ReadonlyArray<Pick<Ring, 'x' | 'z'>>, y: number): void {
+/** Level polygon over all rings, seen from above or (`face` -1) from below. */
+export function lid(s: Soup, rings: ReadonlyArray<Pick<Ring, 'x' | 'z'>>, y: number, face: 1 | -1 = 1): void {
   // Outlines run clockwise in x, z as seen by the triangulation, so z is turned over.
   const flat = rings.map((r) => r.x.map((x, i): Vec2 => [x, -r.z[i]]));
   let tris: number[];
@@ -46,8 +46,8 @@ function lid(s: Soup, rings: ReadonlyArray<Pick<Ring, 'x' | 'z'>>, y: number): v
     return;
   }
   const base = s.vertices;
-  for (const r of rings) r.x.forEach((x, i) => s.vertex(x, y, r.z[i], 0, 1, 0, x, r.z[i]));
-  for (let i = 0; i < tris.length; i += 3) s.tri(base + tris[i], base + tris[i + 1], base + tris[i + 2]);
+  for (const r of rings) r.x.forEach((x, i) => s.vertex(x, y, r.z[i], 0, face, 0, x, r.z[i]));
+  for (let i = 0; i < tris.length; i += 3) s.tri(base + tris[i], base + tris[i + (face > 0 ? 1 : 2)], base + tris[i + (face > 0 ? 2 : 1)]);
 }
 
 function speedsOf(ring: Ring, gabled: boolean): number[] {
