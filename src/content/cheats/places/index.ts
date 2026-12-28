@@ -27,6 +27,8 @@ const PLACES: ReadonlyArray<readonly [code: string, alias: string, tr: string, e
   ['BEBEK', 'GOODMORNINGBABY', 'Bebek Sahili', 'Bebek shore', 41.07655, 29.04425, 60],
   ['HAYDARPASA', 'BAGDADRAILWAY', 'Haydarpaşa Garı', 'Haydarpaşa Station', 40.99735, 29.01915, 330],
   ['SULEYMANIYE', 'MASTERSINAN', 'Süleymaniye', 'Süleymaniye', 41.01585, 28.96265, 60],
+  ['GTUKAMPUS', 'ENGINEERSGATE', 'Gebze Teknik Üniversitesi', 'Gebze Technical University', 40.80905, 29.3656, 272],
+  ['SABIHAGOKCEN', 'FIRSTWOMANPILOT', 'Sabiha Gökçen Havalimanı pisti', 'Runway of Sabiha Gökçen Airport', 40.89287, 29.29385, 64],
 ];
 
 const RAD = Math.PI / 180;
