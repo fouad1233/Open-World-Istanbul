@@ -6,6 +6,8 @@ import { StaticNoise } from './static-noise.ts';
 
 /** Shortest time between two stations: the ear needs the static to believe in a dial. */
 const SEEK = 0.32;
+/** Somebody gets in: door, belt, starter and engine come first, then the radio rises in a second. */
+const PATIENT = 2.6, RISE = 1;
 /** Seconds of silence after which the radio hisses. */
 const STALLED = 0.4;
 
@@ -28,6 +30,8 @@ export class Receiver {
   /** Context time since which the dial has been moving. */
   private since = 0;
   private found = false;
+  /** The set was switched on by getting in: no dial noise, it waits its turn. */
+  private calm = false;
   /** Context time since which a found station has been silent; 0 = it plays. */
   private silent = 0;
 
@@ -37,17 +41,18 @@ export class Receiver {
   }
 
   /** `null` switches off. Works before the browser allows sound; the station then starts with the first click. */
-  tune(id: string | null, up = true): void {
+  tune(id: string | null, up = true, calm = false): void {
     if (id === this.wanted) return;
     this.wanted = id;
     this.found = false;
+    this.calm = calm;
     const rig = this.power();
     if (!rig) return;
     const now = rig.ctx.currentTime;
     this.since = now;
     rig.music.gain.cancelScheduledValues(now);
     rig.music.gain.setTargetAtTime(0, now, 0.03);
-    if (id) rig.hiss.sweep(up);
+    if (id && !calm) rig.hiss.sweep(up);
     else rig.hiss.settle(0.2);
   }
 
@@ -73,7 +78,17 @@ export class Receiver {
       node.connect(rig.music);
       this.playing = { id: this.wanted, node };
     }
-    if (!this.found && now - this.since > SEEK && this.broadcast.onAir(this.wanted) && this.broadcast.ready(this.wanted)) {
+    const here = !this.found && this.broadcast.onAir(this.wanted) && this.broadcast.ready(this.wanted);
+    if (here && this.calm && now - this.since > PATIENT) {
+      this.found = true;
+      this.silent = 0;
+      rig.tone.frequency.setValueAtTime(18000, now);
+      rig.music.gain.setTargetAtTime(1, now, RISE / 3);
+    } else if (this.calm && !this.found && now - this.since > PATIENT + RISE) {
+      // The song is still on its way: now the dial may be heard.
+      this.calm = false;
+      rig.hiss.sweep(true);
+    } else if (here && !this.calm && now - this.since > SEEK) {
       this.found = true;
       this.silent = 0;
       rig.hiss.settle(0.35);
@@ -127,7 +142,7 @@ export class Receiver {
       music.gain.value = 0;
       music.connect(tone).connect(volume);
       this.rig = { ctx, music, tone, volume, hiss: new StaticNoise(ctx, volume) };
-      if (this.wanted) this.rig.hiss.sweep(true);
+      if (this.wanted && !this.calm) this.rig.hiss.sweep(true);
       this.since = ctx.currentTime;
       this.audio.register('radio.receiver', (_ctx, output) => {
         volume.connect(output);

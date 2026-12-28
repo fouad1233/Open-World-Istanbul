@@ -15,7 +15,7 @@ export const LOUD = { computer: 3.8, phone: 8 };
 export const HANG = { after: 0.5, tau: 0.25, left: 0.1 };
 /** Engines, exhausts, tyres and the wind around the car run for hours: they stay in the background, whatever else plays.
  * So does the murmur of the city. All stations are mastered at -16 LUFS, far louder than anything of the world. */
-const QUIET: Partial<Record<AudioBus, number>> = { engine: 0.36, ambience: 0.72, music: 0.27, ui: 0.55 };
+const QUIET: Partial<Record<AudioBus, number>> = { engine: 0.36, ambience: 0.72, music: 0.3, ui: 0.55 };
 /** The compressor of Web Audio adds this much by itself (specification: `(1 / full range gain) ^ 0.6`). */
 const MAKEUP = 10 ** ((-LIMIT_DB * (1 - 1 / RATIO) * 0.6) / 20);
 

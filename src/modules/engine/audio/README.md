@@ -54,12 +54,28 @@ Integrated loudness in LUFS with the default sliders, measured with `ffmpeg -af 
 | busy square (Taksim by day) | -36 | -27.4 | -27 to -25 |
 | ferry pier | -33 | -24.8 | -27 to -25 |
 | quiet street at night | -36 | -30.4 | -32 to -30 |
-| in the car, radio on | -19.6 | -23.8 | -24 |
-| engine at full throttle: four cylinders, V8 sports car | -29, -28 | -28, -26.5 | below the radio |
+| in the car, radio on | -19.6 | -23.7 | -24 |
+| in the car, radio off, 30 to 70 km/h | | -33 | |
+| engine at full throttle from outside: four cylinders, V8 sports car | -29, -28 | -28, -26.5 | |
 | police chase with shots | -20.0 | -21.3 | -20 |
 | highest true peak, dB | -4.7 | -5.0 | below -1 |
 
 A phone gets 6.5 dB more in front of the limiter (goal: -18 on average). The voice of the browser does not run through the desk, its level was never measured.
+
+## In a car
+
+Whoever sits in a car sits inside, wherever the camera hangs. [`mix/cabin.ts`](mix/cabin.ts) says for every sound what the closed windows leave of it. A song has its melody and its voices between 300 and 3000 Hz, so there the car keeps silent.
+Decibels below the radio, taken apart with `tools/sounds/stems.mjs` (recorded song, average of the scene):
+
+| | steady 50 to 90 km/h | hard acceleration | goal |
+| --- | --- | --- | --- |
+| own engine, tyres and wind together, six kinds of engine | 14 to 19 | 8 to 13 | 12, 8 |
+| the street outside | 23 | 23 | 18 |
+| share of the melody range that is covered | 1 % | 1 % | |
+
+Before that everything else together was 1.9 dB below the music and covered 88 % of the melody range: nobody could tell what he heard.
+Horns, sirens and crashes come through; people, steps, birds, doors and foreign radios do not. With the radio off the car comes about 6 dB closer. On a motorbike, in a cabrio and in a formula car nothing is muffled, but the wind of the own speed blows the murmur of the city away.
+Getting in is calm ([`wiring/ignition.ts`](wiring/ignition.ts)): door, belt after 0.5 s, starter after 1.3 s, engine after 2.1 s, and after 2.6 s the radio rises in a second. Whoever steps on the gas gets the starter at once.
 
 ## What must never come back
 

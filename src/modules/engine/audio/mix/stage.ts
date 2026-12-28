@@ -15,7 +15,8 @@ import { impulseResponse, SPACES, type Space } from './impulse.ts';
 import { Doubles, Manners, tooLate } from './manners.ts';
 import { Relief } from './relief.ts';
 import type { DrawEcho } from './reverb.ts';
-import { free, Sound, type Chain, type Muffle, type PlayOptions } from './sound.ts';
+import type { Muffle } from './cabin.ts';
+import { free, Sound, type Chain, type PlayOptions } from './sound.ts';
 
 const SILENT: SoundHandle = { playing: false, setPosition() {}, setVolume() {}, setRate() {}, setParam() {}, stop() {} };
 /** Sound that comes from closer than this is not delayed by the air: up to here the ear does not notice, a crash next to the car would. */
@@ -46,6 +47,8 @@ export class Stage implements AudioService {
   readonly #early: Array<(d: Desk) => void> = [];
   readonly ear: Ear = { x: 0, y: 0, z: 0, rightX: 1, rightZ: 0, vx: 0, vy: 0, vz: 0 };
   muffle: Muffle | null = null;
+  /** Music plays that belongs to the player: his radio. */
+  radio = false;
   #ctx: AudioContext | null = null;
   #desk: Desk | null = null;
   #clips: Clips | null = null;
@@ -228,6 +231,7 @@ export class Stage implements AudioService {
       this.#desk!.reverb.sweep();
     }
     this.#desk!.focus(this.#manners.update(now, { speech: this.#speech(), alarm, blast: this.#blast, radio }));
+    this.radio = radio;
     this.#blast = false;
     this.#desk!.steered();
   }

@@ -13,7 +13,7 @@
 import type { SurfaceType } from '../world.ts';
 import type { VehicleSound } from '../vehicles.ts';
 
-/** loop; parameters `rpm` (crank, rotor or shaft), `load` 0..1, `speed` m/s; `loud` = dB more at full load, `cabin` 1 = heard from inside. */
+/** loop; parameters `rpm` (crank, rotor or shaft), `load` 0..1, `speed` m/s; `loud` = dB more at full load. */
 export type EngineSoundId = `engine.${Exclude<VehicleSound['engine'], 'none'> | 'metro'}`;
 /** loop: sounds as long as the button is held. */
 export type HornSoundId = `horn.${Exclude<VehicleSound['horn'], 'none'>}`;

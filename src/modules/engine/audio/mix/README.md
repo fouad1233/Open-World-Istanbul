@@ -6,6 +6,7 @@ flowchart LR
   H[hearing.ts<br/>distance, air, pan, Doppler, election] --> ST
   M[manners.ts<br/>who steps back for whom, doubles, lateness] --> ST
   RE[relief.ts<br/>fewer voices while the sound is torn] --> ST
+  CA[cabin.ts<br/>closed windows, the wind of an open ride] --> SO
   ST --> SO["sound.ts<br/>source - level - treble - left/right"]
   SO --> BUS[bus: sfx, engine, ambience, voice] --> WO[world: pause, hang, under water] --> MA
   SO -->|send| RV[reverb.ts + impulse.ts<br/>street, tunnel, room, hall, water] --> WO

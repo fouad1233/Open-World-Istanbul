@@ -3,6 +3,7 @@ import { clamp } from '@core/math/scalar.ts';
 import type { SoundInfo } from '../catalogue.ts';
 import { fromDb } from '../dsp/level.ts';
 import { biquad, slide } from '../live/rig.ts';
+import type { Muffle } from './cabin.ts';
 import type { Desk } from './desk.ts';
 import { hear, type Candidate, type Ear, type Heard } from './hearing.ts';
 
@@ -10,9 +11,6 @@ export interface PlayOptions extends SoundOptions {
   /** Belongs to the room or the vehicle the listener sits in: walls do not muffle it. */
   inside?: boolean;
 }
-
-/** What walls or a car body do to sounds from outside. */
-export interface Muffle { gain: number; /** Gain of the ambience bus. */ ambience: number; cutoff: number; /** Metres around the listener that are inside. */ near: number }
 
 type Voice = ReturnType<SynthFactory>;
 interface Chain { level: GainNode; tone: BiquadFilterNode | null; pan: StereoPannerNode | null; send: GainNode | null; voice: Voice; freeAt: number }
@@ -146,9 +144,10 @@ export class Sound implements SoundHandle, Candidate {
       heard.pan = heard.distance = 0;
       heard.cutoff = 20000;
     }
-    if (muffle && this.world && !this.inside && (!this.#at || heard.distance > muffle.near)) {
-      heard.gain *= this.bus === 'ambience' ? muffle.ambience : muffle.gain;
-      heard.cutoff = Math.min(heard.cutoff, muffle.cutoff);
+    const left = muffle && this.world && (this.inside || !this.#at || heard.distance > muffle.near) ? muffle.left(this.id, this.inside, this.bus) : null;
+    if (left) {
+      heard.gain *= left.gain;
+      heard.cutoff = Math.min(heard.cutoff, left.cutoff);
     }
     const gain = (this.gain = heard.gain * this.#volume);
     // The order of hearing also says who loses its voice: the city first, what the player does himself last.
@@ -174,12 +173,9 @@ export class Sound implements SoundHandle, Candidate {
     level.gain.value = 0;
     let last: AudioNode = level, tone: BiquadFilterNode | null = null, pan: StereoPannerNode | null = null, send: GainNode | null = null;
     if (this.world) {
-      // What the player does or drives is never dulled by air or walls.
-      if (this.#at || !this.inside) {
-        tone = biquad(ctx);
-        tone.Q.value = 0.5;
-        last = last.connect(tone);
-      }
+      tone = biquad(ctx);
+      tone.Q.value = 0.5;
+      last = last.connect(tone);
       if (this.#at) {
         pan = ctx.createStereoPanner();
         pan.pan.automationRate = 'k-rate';

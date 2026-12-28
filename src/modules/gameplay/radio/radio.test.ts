@@ -4,7 +4,7 @@ import type { OnAir } from '@contracts/ext/radio.ts';
 import { Broadcast, MOST_STATIONS } from './broadcast.ts';
 import { defaultStation, hasRadio, playsLoud, shopPlays, step } from './choice.ts';
 import { Presenter } from './presenter.ts';
-import type { Receiver } from './receiver.ts';
+import { Receiver } from './receiver.ts';
 import { Speakers } from './speakers.ts';
 import { Street, type Surroundings } from './street.ts';
 import { Tuner } from './tuner.ts';
@@ -84,6 +84,41 @@ describe('Broadcast, turning the dial', () => {
     expect(b.running).toEqual(['b', 'c']);
     b.open(context, 'b');
     expect(log).toEqual(['+a', '+b', '-a', '+c']);
+  });
+});
+
+describe('Receiver', () => {
+  /** Every target of every gain: `[second, gain number in the order of creation, target]`. */
+  function setup(): { gains: Array<[number, number, number]>; receiver: Receiver; run(seconds: number): void } {
+    const gains: Array<[number, number, number]> = [];
+    let n = 0;
+    const param = (id: number): object => ({ value: 0, setValueAtTime() {}, cancelScheduledValues() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime: (to: number) => gains.push([ctx.currentTime, id, to]) });
+    const part = (id = -1): object => { const p = { gain: param(id), frequency: param(-1), Q: param(-1), connect: (to: object) => to, disconnect() {}, start() {}, stop() {} }; return p; };
+    const ctx = { currentTime: 0, sampleRate: 100, createGain: () => part(n++), createBiquadFilter: () => part(), createOscillator: () => part(), createBufferSource: () => part(), createBuffer: () => ({ getChannelData: () => new Float32Array(170) }) };
+    const audio = { context: ctx, register() {}, play: () => ({ stop() {} }) } as unknown as AudioService, receiver = new Receiver(audio, new Broadcast(stations(), 1));
+    return { gains, receiver, run: (seconds) => { for (let t = 0; t < seconds; t += 0.033) (ctx.currentTime += 0.033), receiver.update(); } };
+  }
+  const MUSIC = 1, HISS = 2;
+
+  it('waits for door, belt and engine when somebody gets in, without the noise of the dial', () => {
+    const { gains, receiver, run } = setup();
+    receiver.tune('a', true, true);
+    run(2.5);
+    expect(receiver.onAir).toBeNull();
+    expect(gains.filter(([, id, to]) => id === MUSIC && to > 0)).toEqual([]);
+    run(0.3);
+    expect(receiver.onAir).not.toBeNull();
+    expect(gains.filter(([, id, to]) => id === MUSIC && to === 1)).toHaveLength(1);
+    expect(gains.filter(([, id, to]) => id === HISS && to > 0)).toEqual([]);
+  });
+  it('turns the dial at once when the player does', () => {
+    const { gains, receiver, run } = setup();
+    receiver.tune('a', true, true);
+    run(4);
+    receiver.tune('b');
+    run(0.5);
+    expect(gains.some(([, id, to]) => id === HISS && to > 0.4)).toBe(true);
+    expect(receiver.onAir).not.toBeNull();
   });
 });
 
