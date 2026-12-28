@@ -35,13 +35,18 @@ function open() {
   });
   if (maximized) win.maximize();
   if (fullScreen) win.setFullScreen(true);
-  win.on('close', (event) => {
-    event.preventDefault();
+  const goodbye = () => {
     if (leaving) return;
     leaving = true;
     remember(memory, win);
     void leave();
+  };
+  win.on('close', (event) => {
+    event.preventDefault();
+    goodbye();
   });
+  // Steam and the shutdown of Linux end a program this way; it still has a game to save. `app.quit()` would wait for a message that is open on a Mac.
+  process.on('SIGTERM', goodbye);
   connectFullScreen();
   stayInside(win.webContents);
   if (test) return smoke(win, test, () => win.loadURL(ADDRESS));
@@ -107,7 +112,5 @@ if (app.requestSingleInstanceLock()) {
     win?.focus();
   });
   app.on('window-all-closed', () => app.quit());
-  // Steam and the shutdown of Linux end a program this way; it still has a game to save.
-  process.on('SIGTERM', () => app.quit());
   void app.whenReady().then(open);
 } else app.quit();
