@@ -61,8 +61,8 @@ describe('planting', () => {
     expect([!!at(low, 206, 300), !!at(low, 217.5, 200), !!at(low, 330, 60)]).toEqual([false, true, true]);
     const beside = at(low, 217.5, 200)!;
     expect(SHAPES[beside.shape]!.radius * beside.scale).toBeLessThan(5.5);
-    // Below a high viaduct there is room for the same tree in its full size.
-    expect(at(high, 206, 300)!.scale).toBeGreaterThan(0.6);
+    // Below a high viaduct stands the same tree as under the open sky.
+    expect(at(high, 206, 300)!.scale).toBe(at(plantTile(tile('sidewalk', { trees: planted }), { clears: [] }, 1), 206, 300)!.scale);
     for (const p of plantTile(tile('park', { decks: [deck(6)] }), { clears: [] }, 1)) if (!['shrub', 'tulips'].includes(species(p))) expect(Math.abs(p.x - 512 - 206) - SHAPES[p.shape]!.radius * p.scale).toBeGreaterThan(6);
   });
 
