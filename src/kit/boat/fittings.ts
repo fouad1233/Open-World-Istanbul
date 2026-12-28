@@ -33,7 +33,11 @@ export function railing(b: ModelBuilderApi, path: readonly Vec3[], o: RailOption
   }
   dip(b, o.hand ?? o.paint ?? PALETTE.white).tube(lift(h), o.hand ? 0.032 : 0.024, { segments: b.detail ? 6 : 3 });
   dip(b, o.paint ?? PALETTE.white);
-  if (!b.detail) return;
+  // A hand rail alone is a line in the air: the middle distance keeps every third post.
+  if (!b.detail) {
+    for (const { at } of spaced(path, (o.spacing ?? 1.3) * 3)) b.tube([at, [at[0], at[1] + h, at[2]]], 0.03, { segments: 3 });
+    return;
+  }
   if (!o.panel) for (let i = 1; i <= bars; i++) b.tube(lift((h * i) / (bars + 1)), 0.013, { segments: 4 });
   for (const { at } of spaced(path, o.spacing ?? 1.3)) b.tube([at, [at[0], at[1] + h, at[2]]], 0.0195, { segments: 4 });
 }
@@ -116,7 +120,8 @@ export function bollards(b: ModelBuilderApi, o: { size?: number; paint?: Paint }
 export function ensign(b: ModelBuilderApi, o: { h?: number; w?: number; staff?: number; rake?: number } = {}): void {
   const w = o.w ?? 1.2, h = o.h ?? w * 0.667, staff = o.staff ?? h * 2.2;
   b.at({ rx: o.rake ?? 0.25 }, (m) => {
-    dip(m, PALETTE.white).tube([[0, 0, 0], [0, staff, 0]], 0.022, { segments: 5 });
+    // Far levels draw the staff thicker than life, or the flag flies on its own.
+    dip(m, PALETTE.white).tube([[0, 0, 0], [0, staff, 0]], [0.03, 0.055, 0.09][m.lod]!, { segments: m.lod === 0 ? 5 : 3 });
     const n = m.lod === 0 ? 8 : 3;
     const wave = (t: number): number => Math.sin(t * 5.2) * 0.09 * w * Math.min(1, t * 2.5);
     const at = (z: number, y: number, side: number): Vec3 => [wave(z / w) + side, staff - 0.04 - h + y - (z / w) * h * 0.08, z + 0.02];
