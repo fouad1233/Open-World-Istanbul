@@ -89,10 +89,11 @@ jobs:
           sleep 45
           screencapture -x smoke/double-click.png || echo 'This machine has no screen to take a picture of.'
           pkill -f "$game"
-          # The Intel machine has no graphics card and takes long to clear away a program that has already ended.
-          for t in $(seq 90); do pgrep -f "$game" > /dev/null || break; sleep 1; done
-          if pgrep -fl "$game"; then sample "$(pgrep -f "$game" | head -1)" 2 -mayDie -f smoke/hangs.txt; exit 1; fi
-          echo "gone after $t s"
+          # The Intel machine has no graphics card: a program that has ended may stay in its list for minutes, marked E (exiting) or Z.
+          running() { for p in $(pgrep -f "$game"); do case "$(ps -o stat= -p "$p")" in *[EZ]*) ;; *) echo "$p" ;; esac; done; }
+          for t in $(seq 60); do [ -z "$(running)" ] && break; sleep 1; done
+          if [ -n "$(running)" ]; then ps -o pid,stat,etime,command -p "$(running | head -1)"; sample "$(running | head -1)" 2 -mayDie -f smoke/hangs.txt; exit 1; fi
+          echo "ended after $t s"
           cat "$HOME/Library/Application Support/Open World Istanbul/window.json"
       - name: Double click (Windows)
         if: ${{ !cancelled() && runner.os == 'Windows' }}
