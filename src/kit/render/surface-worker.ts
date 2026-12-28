@@ -39,7 +39,8 @@ scope.onmessage = async ({ data: job }) => {
   }
   try {
     const store = typeof caches === 'undefined' ? null : await caches.open(job.store).catch(() => null);
-    const key = `${job.url}?${job.format ?? 'plain'}-${job.size}`;
+    // The cache takes only web addresses as keys, and in the desktop program the game has another kind (`owi://`).
+    const key = `${job.url.replace(/^\w+:/, 'https:')}?${job.format ?? 'plain'}-${job.size}`;
     let data = await store?.match(key).then(async (r) => (r ? new Uint8Array(await r.arrayBuffer()) : null)).catch(() => null);
     if (!data) {
       data = pack(await decode(job), job);
