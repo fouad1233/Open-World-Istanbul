@@ -31,7 +31,7 @@ Bu sayfadaki her görüntü oyunun içinden. Binalar, araçlar ve hayvanlar kodl
 - **Çalış.** Taksi, dolmuş, kurye, çekici, ambulans, düğün konvoyu; karada, denizde ve havada yarışlar.
 - **Başını belaya sok.** Polis beş yıldıza kadar çıkar, yolu keser, helikopter kaldırır. İzini kaybettirmek yine de mümkün.
 - **Radyoyu aç.** Müziği, sunucusu ve haberleri kendine ait 12 istasyon.
-- **Hile yap.** Oynarken yazılan 152 şifre: `PARABABASI` para verir, `UCANARABA` arabaları uçurur, `KEDIISTILASI` sokağı kediyle doldurur.
+- **Hile yap.** Oynarken yazılan 154 şifre: `PARABABASI` para verir, `UCANARABA` arabaları uçurur, `KEDIISTILASI` sokağı kediyle doldurur.
 
 Gece gündüz, yağmur, sis, kar ve lodos kendiliğinden gelir gider. Oyun Türkçe açılır, istersen İngilizceye geçersin.
 

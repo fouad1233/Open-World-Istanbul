@@ -31,7 +31,7 @@ Every picture on this page is taken in the game. Buildings, vehicles and animals
 - **Work.** Taxi, dolmuş, courier, tow truck, ambulance, wedding convoy; races on the road, on the water and in the air.
 - **Get into trouble.** The police have five stars, road blocks and a helicopter, and can be shaken off.
 - **Turn on the radio.** 12 stations with their own music, presenters and news.
-- **Cheat.** 152 codes, typed while playing: `PARABABASI` is money, `UCANARABA` makes cars fly, `KEDIISTILASI` fills the street with cats.
+- **Cheat.** 154 codes, typed while playing: `PARABABASI` is money, `UCANARABA` makes cars fly, `KEDIISTILASI` fills the street with cats.
 
 Day and night, rain, fog, snow and the *lodos* storm come and go by themselves. The game speaks Turkish and, on request, English.
 
