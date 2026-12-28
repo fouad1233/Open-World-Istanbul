@@ -224,6 +224,7 @@ export class VehicleSystem implements VehicleService, Yard {
     const { time } = this.#ctx;
     if (v.mode === 'kinematic') {
       v.motion.lead(v.body, position, yaw, velocity, this.#stepping ? time.fixedDt : Math.max(time.dt, 1e-3), this.#stepping, this.#bed(v, position[0], position[1], position[2], yaw));
+      if (!this.#stepping) this.#stage?.carry(v);
       return;
     }
     const p: Point3 = { x: position[0], y: position[1], z: position[2] }, turn = { x: 0, y: 0, z: 0, w: 1 }, { body } = v;
@@ -420,7 +421,7 @@ export class VehicleSystem implements VehicleService, Yard {
     this.#stepping = false;
     const env = services.tryGet('environment'), dark = env !== undefined && (env.night > 0.3 || env.weather === 'fog' || env.weather === 'storm');
     for (const v of this.all) {
-      if (v.mode !== 'parked') v.motion.show(time.alpha);
+      if (v.mode !== 'parked' && v.motion.show(time.alpha)) this.#stage?.carry(v);
       if (v.mode === 'dynamic') v.controller?.update?.(dt);
       v.switchLights(dark);
       if (v.alarmFor > 0 && (v.alarmFor -= dt) <= 0) this.#ctx.events.emit('vehicle:alarm', { vehicle: v, active: false });

@@ -1,8 +1,9 @@
 /** A small world for tests in Node: the real kernel, physics, entities and cars, two test vehicles, a flat ground. */
 import { PerspectiveCamera, Scene } from 'three/webgpu';
-import type { ColliderShape, EntityRef, GameContext, GameModule, InputService, ModuleManifest, RenderService, VehicleDef, VehicleManifest } from '@contracts';
+import type { ColliderShape, EntityRef, GameContext, GameModule, InputService, JobHandler, JobService, ModuleManifest, RenderService, VehicleDef, VehicleManifest } from '@contracts';
 import { Kernel, type ModuleSource } from '@core';
 import { Catalogue } from './catalogue.ts';
+import { buildVehicle } from './model-parts.ts';
 import { VehicleSystem } from './system.ts';
 import { Stage } from './view/stage.ts';
 
@@ -62,8 +63,12 @@ const defs: Record<string, VehicleDef> = {
 // `Kernel.dispose` stops a frame loop that Node does not have.
 globalThis.cancelAnimationFrame ??= () => {};
 
-// By its name in a constant: this module does not provide the real one.
-const INPUT = 'input';
+// By their names in constants: this module does not provide the real ones.
+const INPUT = 'input', RENDER = 'render', JOBS = 'jobs';
+
+/** The real `characters` module; a glob, because modules do not import each other. */
+const people = import.meta.glob<unknown>('/src/modules/engine/characters/{manifest.json,index.ts}', { import: 'default' });
+const peopleJobs = import.meta.glob<JobHandler<unknown, unknown>>('/src/modules/engine/characters/jobs/{body,clip,prop}.ts', { import: 'default' });
 
 /** Held axes; `tap` presses an action for one frame. */
 export class Keys {
@@ -105,15 +110,17 @@ interface YardOptions {
   /** With the real player; needs an `input` module among `more`. */
   player?: boolean;
   more?: readonly ModuleSource[];
+  /** With the real people: `pictures`, and their bodies and movements as the graphics card gets them. The file of the bodies comes through `fetch`. */
+  people?: boolean;
   /** Another collection than the test vehicles. */
   catalogue?: Catalogue;
 }
 
 const FLAT: readonly ColliderShape[] = [{ shape: 'box', center: [0, -1, 0], halfExtents: [3000, 1, 3000] }];
 
-export async function openYard({ ground = FLAT, pictures = false, player = false, more = [], catalogue }: YardOptions = {}): Promise<TestYard> {
+export async function openYard({ ground = FLAT, people: crowd = false, pictures = crowd, player = false, more = [], catalogue }: YardOptions = {}): Promise<TestYard> {
   let vehicles!: VehicleSystem, stage: Stage | null = null;
-  const scene = new Scene(), camera = new PerspectiveCamera(55);
+  const scene = new Scene(), camera = new PerspectiveCamera(55), render = { scene, camera, quality: { level: 'high', shadowDistance: 200, farRadius: 5000 } } as unknown as RenderService;
   const mine: ModuleSource = {
     manifest: { id: 'vehicles', layer: 'gameplay', title: { tr: '', en: '' }, summary: '', provides: ['vehicles'], requires: ['physics', 'entities'], optional: ['models'], order: 40 },
     load: async () => ({
@@ -122,7 +129,7 @@ export async function openYard({ ground = FLAT, pictures = false, player = false
           const list = Object.fromEntries(Object.keys(defs).map((id) => [`/v/${id}/vehicle.json`, defs[id] as VehicleManifest]));
           vehicles = new VehicleSystem(ctx, catalogue ?? new Catalogue(list, Object.fromEntries(Object.keys(defs).map((id) => [`/v/${id}/index.ts`, async () => ({ default: defs[id]! })])), () => {}));
           ctx.services.provide('vehicles', vehicles);
-          if (pictures) vehicles.stage = stage = new Stage(ctx, { scene, camera, quality: { farRadius: 5000 } } as unknown as RenderService, ctx.services.get('physics'), vehicles.models);
+          if (pictures) vehicles.stage = stage = new Stage(ctx, render, ctx.services.get('physics'), vehicles.models);
           ctx.services.get('physics').addStatic(ground, { position: [0, 0, 0], yaw: 0 });
         },
         fixedUpdate: (dt) => vehicles.fixedUpdate(dt),
@@ -133,6 +140,7 @@ export async function openYard({ ground = FLAT, pictures = false, player = false
       } satisfies GameModule,
     }),
   };
+  if (crowd) more = [...more, ...await crowded(render, () => vehicles)];
   const wanted = Object.entries(manifests).filter(([path]) => (pictures || !path.includes('/models/')) && (player || !path.includes('/player/')));
   const kernel = new Kernel([mine, ...more, ...wanted.map(([path, manifest]) => ({ manifest, load: code[path.replace('manifest.json', 'index.ts')]! }))], { logLevel: 'error' });
   await kernel.boot();
@@ -153,4 +161,23 @@ export async function openYard({ ground = FLAT, pictures = false, player = false
       return ctx.services.get('entities').add(who);
     },
   };
+}
+
+/** People need a scene and workers: here the jobs run at once; pictures of skin and cloth and the fine body never come. */
+async function crowded(render: RenderService, vehicles: () => VehicleSystem): Promise<ModuleSource[]> {
+  const text = { tr: '', en: '' }, jobs = {
+    run: async (name: string, input: { id: string; lod: 0 | 1 | 2; livery?: string }): Promise<unknown> => {
+      if (name === 'vehicles/model') return buildVehicle(await vehicles().load(input.id), input.lod, input.livery);
+      const load = peopleJobs[`/src/modules/engine/${name.replace('/', '/jobs/')}.ts`];
+      return load ? (await (await load())(structuredClone(input))).output : new Promise(() => {});
+    },
+    main: async (task: () => unknown) => task(),
+  };
+  const manifest = await people['/src/modules/engine/characters/manifest.json']!() as ModuleManifest;
+  return [
+    { manifest: { id: 'jobs', layer: 'engine', title: text, summary: '', provides: [JOBS], order: 0 }, load: async () => ({ default: { init: (ctx) => ctx.services.provide(JOBS, jobs as unknown as JobService) } }) },
+    // First in its phase, like the real one: whatever moves later is not in this picture.
+    { manifest: { id: 'render', layer: 'engine', title: text, summary: '', provides: [RENDER], order: 1 }, load: async () => ({ default: { init: (ctx) => ctx.services.provide(RENDER, render), render: () => render.scene.updateMatrixWorld() } }) },
+    { manifest, load: async () => ({ default: await people['/src/modules/engine/characters/index.ts']!() as GameModule }) },
+  ];
 }

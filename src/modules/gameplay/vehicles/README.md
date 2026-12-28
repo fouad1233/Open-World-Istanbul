@@ -55,7 +55,7 @@ stateDiagram-v2
 | `crashes.ts`, `damage.ts` | Contacts to damage, running people over, thrown riders, explosion |
 | `doors.ts`, `lamps.ts`, `water.ts` | Hinges, which lamp shines, floating and sinking |
 | `view/` | Everything drawn, see its README |
-| `yard.ts` | Test world with the real physics and cars; `boarding.test.ts` sends the real player through both doors of every vehicle of the game |
+| `yard.ts` | Test world with the real physics and cars; `boarding.test.ts` sends the real player through both doors of every vehicle of the game; `people: true` adds the real people |
 
 ## Numbers
 
@@ -65,6 +65,8 @@ Main thread for 25 led, 6 driven and 29 parked vehicles: 0.35–0.8 ms in the me
 
 ## Traps
 
+- Everything that hangs on a vehicle needs its place *of this picture*, and the engine modules (`characters`, `lights`) take theirs before our `lateUpdate`. So people on seats go through
+  `handle.ride` (`crew.ts`), for player, drivers and passengers alike, and lamps through `Stage.carry`. `seated.test.ts` measures both with uneven pictures in what the graphics card gets: hips stay within 3 mm.
 - `characters` has no `CharacterHandle.tilt`. Close by `sitter.ts` leans the figure with `adjust`; a figure of the crowd (over 14 m away) stays upright, `seatPoint(..., stiff)` keeps its hips on the seat and `drop` its head under the roof.
 - A new vehicle needs no numbers for its people: `seats.test.ts` puts 1.92 m and 1.76 m with a cap on every seat and measures against the triangles. `SEAT_TABLE=/tmp/seats.txt npx vitest run src/modules/gameplay/vehicles/seats.test.ts` writes the table, worst first; `dev/driver.ts` shows vehicles with their driver.
 - The sea has a level but no shore: `water.ts` only works where `world.isWater` says so and never for a body that is `underground`, or cars in the Bosphorus tunnel would drown.

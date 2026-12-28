@@ -109,6 +109,7 @@ export class Characters implements CharacterService {
   update(dt: number, real: number): void {
     const t = performance.now();
     this.motions.now += real;
+    for (const p of this.people) p.follow();
     if ((this.#wait -= real) <= 0) {
       this.#wait = 0.12;
       this.#choose();

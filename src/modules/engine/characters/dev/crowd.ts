@@ -4,7 +4,7 @@
  *
  * `show` = `walk` (n people walk about), `sheet` (kind=<archetype>, 24 of them), `hero` (sitting, running, driving, tea, simit ...),
  * `levels` (the same person as near, middle and far body), `leak` (makes and removes 1000 people).
- * `eye` = height of the camera, `sun=evening`, `webgl`. The report holds draw calls, triangles and milliseconds. `debug=color|normal` shows what
+ * `eye` = height of the camera, `shadows` = metres around the middle that the shadow map covers (read once at the start), `sun=evening`, `webgl`. The report holds draw calls, triangles and milliseconds. `debug=color|normal|relief` shows what
  * the light works with. Several pictures in one session: `--tour views.txt`, one line each: `name show=walk n=200`.
  */
 import { BoxGeometry, Mesh, MeshStandardNodeMaterial, type MeshStandardNodeMaterial as Material } from 'three/webgpu';
@@ -77,7 +77,7 @@ const POSES: [AnimationId, string | null, boolean?][] = [
 /** What the light works with, without the light. */
 function debug(service: Characters, what: string | null): void {
   const m = (service.picture.root.children[0] as Mesh).material as Material;
-  m.fragmentNode = what === 'color' ? vec4(m.colorNode as never, 1) : what === 'normal' ? vec4(normalView.mul(0.5).add(0.5), 1) : null;
+  m.fragmentNode = what === 'color' ? vec4(m.colorNode as never, 1) : what === 'normal' ? vec4(normalView.mul(0.5).add(0.5), 1) : what === 'relief' ? vec4((m.normalNode as never as typeof normalView).mul(0.5).add(0.5), 1) : null;
   m.needsUpdate = true;
 }
 
@@ -173,12 +173,12 @@ async function present(stage: Stage): Promise<Record<string, unknown>> {
 }
 
 async function main(): Promise<void> {
-  const stage = await makeStage(q.has('webgl'), q.get('sun') === 'evening');
+  const stage = await makeStage(q.has('webgl'), q.get('sun') === 'evening', num('shadows', (q.get('show') ?? 'walk') === 'walk' ? 30 : 8));
   void crowd.init!(stage.ctx);
   await crowd.start!(stage.ctx);
   await loadPersonLayers();
   Object.assign(window, {
-    owi: { halt() {}, run() {} },
+    owi: { halt() {}, run() {}, context: { debug: { items: [] }, services: { get: () => ({ compiling: false }) } } },
     __view: async (query: string) => {
       q = new URLSearchParams(query);
       const report = await present(stage);
