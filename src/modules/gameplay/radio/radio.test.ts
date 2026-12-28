@@ -89,26 +89,28 @@ describe('Broadcast, turning the dial', () => {
 
 describe('Receiver', () => {
   /** Every target of every gain: `[second, gain number in the order of creation, target]`. */
-  function setup(): { gains: Array<[number, number, number]>; receiver: Receiver; run(seconds: number): void } {
+  function setup(): { gains: Array<[number, number, number]>; heard: number[]; receiver: Receiver; run(seconds: number): void } {
     const gains: Array<[number, number, number]> = [];
     let n = 0;
     const param = (id: number): object => ({ value: 0, setValueAtTime() {}, cancelScheduledValues() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime: (to: number) => gains.push([ctx.currentTime, id, to]) });
     const part = (id = -1): object => { const p = { gain: param(id), frequency: param(-1), Q: param(-1), connect: (to: object) => to, disconnect() {}, start() {}, stop() {} }; return p; };
     const ctx = { currentTime: 0, sampleRate: 100, createGain: () => part(n++), createBiquadFilter: () => part(), createOscillator: () => part(), createBufferSource: () => part(), createBuffer: () => ({ getChannelData: () => new Float32Array(170) }) };
-    const audio = { context: ctx, register() {}, play: () => ({ stop() {} }) } as unknown as AudioService, receiver = new Receiver(audio, new Broadcast(stations(), 1));
-    return { gains, receiver, run: (seconds) => { for (let t = 0; t < seconds; t += 0.033) (ctx.currentTime += 0.033), receiver.update(); } };
+    const heard: number[] = [], audio = { context: ctx, register() {}, play: () => (heard.push(ctx.currentTime), { stop() {} }) } as unknown as AudioService, receiver = new Receiver(audio, new Broadcast(stations(), 1));
+    return { gains, heard, receiver, run: (seconds) => { for (let t = 0; t < seconds; t += 0.033) (ctx.currentTime += 0.033), receiver.update(); } };
   }
   const MUSIC = 1, HISS = 2;
 
   it('waits for door, belt and engine when somebody gets in, without the noise of the dial', () => {
-    const { gains, receiver, run } = setup();
+    const { gains, heard, receiver, run } = setup();
     receiver.tune('a', true, true);
     run(2.5);
+    expect(heard).toEqual([]);
     expect(receiver.onAir).toBeNull();
     expect(gains.filter(([, id, to]) => id === MUSIC && to > 0)).toEqual([]);
     run(0.3);
     expect(receiver.onAir).not.toBeNull();
     expect(gains.filter(([, id, to]) => id === MUSIC && to === 1)).toHaveLength(1);
+    expect(heard).toHaveLength(1);
     expect(gains.filter(([, id, to]) => id === HISS && to > 0)).toEqual([]);
   });
   it('turns the dial at once when the player does', () => {
@@ -120,6 +122,14 @@ describe('Receiver', () => {
     expect(gains.some(([, id, to]) => id === HISS && to > 0.4)).toBe(true);
     expect(receiver.onAir).not.toBeNull();
   });
+});
+
+it('a radio that is left before it has played lets its station go', () => {
+  const b = new Broadcast(stations(), 1), ctx = { currentTime: 0, sampleRate: 100 } as unknown as AudioContext;
+  b.open({ ...ctx, createGain: () => node } as never, 'a');
+  b.close('a', 0);
+  b.update(60);
+  expect(b.running).toEqual([]);
 });
 
 describe('Tuner', () => {

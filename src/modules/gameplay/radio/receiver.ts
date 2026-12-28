@@ -130,7 +130,7 @@ export class Receiver {
 
   /** Builds the circuit once there is something to hear and connects it to the desk. */
   private power(): Rig | null {
-    if (!this.wanted && !this.handle) return null;
+    if (!this.wanted && !this.handle && !this.playing) return null;
     const ctx = this.audio.context;
     if (!ctx) return null;
     if (this.rig?.ctx !== ctx) {
@@ -150,7 +150,8 @@ export class Receiver {
         return { stop: () => setTimeout(() => volume.disconnect(output), 200) };
       });
     }
-    this.handle ??= this.audio.play('radio.receiver', { bus: 'music', loop: true });
+    // A set that still waits is not heard: the desk must not make room for it yet.
+    if (!this.calm || this.found) this.handle ??= this.audio.play('radio.receiver', { bus: 'music', loop: true });
     return this.rig;
   }
 }
