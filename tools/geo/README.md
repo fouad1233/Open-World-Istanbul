@@ -74,7 +74,7 @@ OWI_WORLD=istanbul $PY pack.py       # a new version of the first frame goes to 
 How the two meet: the frame of a part reaches two columns of tiles over the border. Inside the base every height of the ground, of roads and of rails is known and
 fixed, the new ones go on from there; a part takes over the shared height nodes of the border tiles bit by bit. Roads get a point exactly on the border, `join.py` ties
 the two ends of one OSM way together and prints what it found (166 roads, heights at most 4 cm apart before they are tied). Nodes, edges and boxes of the base keep their
-numbers; the parts among themselves come in the order in which they were joined last. A part goes on with the lists of neighbourhoods and place types of the finished map, so join one part before you pack the next.
+numbers; the parts among themselves come in the order in which they were joined last. Join them in the order of `parts`: on a row of far heights that two parts share the last one wins. A part goes on with the lists of neighbourhoods and place types of the finished map, so join one part before you pack the next.
 
 ## Files between the steps (`.cache/istanbul/`)
 
