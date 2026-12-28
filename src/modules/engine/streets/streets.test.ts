@@ -1,3 +1,4 @@
+import { AIRFIELDS, clipToTile } from './build/airfield.ts';
 import { describe, expect, it } from 'vitest';
 import type { TileData } from '@contracts';
 import { groundIndex, HEIGHT_ROW, MARK_KINDS, sampleHeight } from '@kit/world/index.ts';
@@ -178,4 +179,16 @@ it('a slanted traffic island keeps its kerb all around', () => {
 
 it('every look has its own number', () => {
   expect(new Set(LOOKS.map((l) => l.id)).size).toBe(LOOKS.length);
+});
+
+describe('airfield', () => {
+  it('clips a ring to the tile', () => {
+    expect(clipToTile([-10, 10, 10, 10, 10, 20, -10, 20])).toHaveLength(8);
+    expect(Math.min(...clipToTile([-10, 10, 10, 10, 10, 20, -10, 20]))).toBe(0);
+    expect(clipToTile([-30, 0, -20, 0, -20, 5])).toEqual([]);
+  });
+  it('comes with the runway 05/23 of Atatürk Airport', () => {
+    const [runway] = AIRFIELDS.flatMap((f) => f.runways);
+    expect(runway.ends.map((e) => e.name)).toEqual(['05', '23']);
+  });
 });

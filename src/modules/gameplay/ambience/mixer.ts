@@ -12,7 +12,10 @@ export interface VoiceSink {
   start(id: string, source: Source, volume: number, loop: boolean): Voice | null;
 }
 
-interface Running { rule: Rule; voice: Voice; level: number; /** Where the level is going: a bed that has just begun is still silent. */ target: number; left: number; sent: number }
+/** Only one bed stands in front, the others step back within a few seconds: three murmurs of the same loudness are heard as noise. */
+const BEHIND = 0.45, STEP_BACK = 2;
+
+interface Running { rule: Rule; voice: Voice; level: number; /** 1 = in front. */ place: number; /** Where the level is going: a bed that has just begun is still silent. */ target: number; left: number; sent: number }
 
 /**
  * The murmur of a city is one calm bed, not thirty single things: so many loops and calls at once, and a breath of silence after every call.
@@ -34,6 +37,8 @@ export class Mixer {
   readonly #shots: Running[] = [];
   /** Seconds until the next call of a shot rule. */
   readonly #wait = new Map<Rule, number>();
+  /** The bed that belongs here most. */
+  #front: Rule | null = null;
   /** Seconds until the next call of any kind. */
   #breath = 0;
   /** 0..1 over everything: the adhan and cut scenes pull it down. */
@@ -58,6 +63,7 @@ export class Mixer {
     for (let i = this.#shots.length - 1; i >= 0; i--) if ((this.#shots[i]!.left -= dt) <= 0) this.#shots.splice(i, 1);
     const open = 1 - this.hush;
     this.#breath -= dt;
+    this.#front = this.#leader();
     for (const rule of this.#rules) {
       const target = Math.max(0, Math.min(1, rule.level(place))) * open;
       if (rule.kind === 'bed') this.#bed(rule, target, dt);
@@ -70,7 +76,7 @@ export class Mixer {
     if (!run) {
       if (target < SILENT * 2 || !this.#room(rule, target)) return;
       const voice = this.#sink.start(rule.id, rule.source, 0, true);
-      if (voice) this.#beds.set(rule, { rule, voice, target, level: SILENT, left: Infinity, sent: 0 });
+      if (voice) this.#beds.set(rule, { rule, voice, target, place: this.#front ? BEHIND : 1, level: SILENT, left: Infinity, sent: 0 });
       return;
     }
     run.target = target;
@@ -78,10 +84,20 @@ export class Mixer {
     if (run.level < SILENT && target < SILENT) {
       run.voice.stop(0.5);
       this.#beds.delete(rule);
-    } else if (Math.abs(run.level - run.sent) > 0.01) {
-      run.sent = run.level;
-      run.voice.setVolume(run.level * rule.gain);
+      return;
     }
+    run.place += ((rule === this.#front ? 1 : BEHIND) - run.place) * (1 - Math.exp(-dt / STEP_BACK));
+    const now = run.level * run.place;
+    if (Math.abs(now - run.sent) > 0.01) run.voice.setVolume((run.sent = now) * rule.gain);
+  }
+
+  #leader(): Rule | null {
+    let front: Rule | null = null, best = 0;
+    for (const { rule, target } of this.#beds.values()) {
+      const w = worth(rule, target) * (rule === this.#front ? LOYAL : 1);
+      if (w > best) [front, best] = [rule, w];
+    }
+    return front;
   }
 
   #shot(rule: Rule & { kind: 'shot' }, target: number, dt: number): void {
@@ -99,7 +115,7 @@ export class Mixer {
         this.#breath = BREATH;
         const level = target * (0.6 + 0.4 * this.#random());
         const voice = this.#sink.start(rule.id, rule.source, level * rule.gain, false);
-        if (voice) this.#shots.push({ rule, voice, target, level, left: rule.seconds, sent: level });
+        if (voice) this.#shots.push({ rule, voice, target, place: 1, level, left: rule.seconds, sent: level });
       }
     }
     this.#wait.set(rule, wait);

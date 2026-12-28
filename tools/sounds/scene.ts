@@ -3,6 +3,7 @@
  * It runs the real stage and the real vehicle voices of the audio module in an `OfflineAudioContext`; `drive.mjs` calls it in a browser.
  */
 import type { Vehicle } from '@contracts';
+import { Cabin } from '@modules/engine/audio/mix/cabin.ts';
 import { Stage } from '@modules/engine/audio/mix/stage.ts';
 import { VehicleVoices } from '@modules/engine/audio/wiring/vehicle-voices.ts';
 import { toWav } from '../../dev/audio-render.ts';
@@ -11,7 +12,7 @@ import { toWav } from '../../dev/audio-render.ts';
 export const PARTS = { idle: [4, 14], full: [14.5, 24], cruise: [26, 36], brake: [36, 39], horn: [41, 42], end: [44, 46] } as const;
 const STEP = 1 / 30, TOP = 25, GEARS = [3.6, 2.1, 1.4, 1.05, 0.82], WHEEL = 0.31, FINAL = 4.1;
 
-export interface Drive { engine: string; class?: string; kind?: string; redline?: number; idle?: number; /** Ears inside the car. */ cabin?: boolean; /** Play this sound every so many seconds instead. */ play?: string; every?: number; /** Hold one state for this many seconds instead of the whole drive. */ hold?: { seconds: number; speed: number; rpm: number; load: number; horn?: boolean; skid?: number } }
+export interface Drive { engine: string; class?: string; kind?: string; redline?: number; idle?: number; /** The windows are up. */ cabin?: boolean; /** Play this sound every so many seconds instead. */ play?: string; every?: number; /** Hold one state for this many seconds instead of the whole drive. */ hold?: { seconds: number; speed: number; rpm: number; load: number; horn?: boolean; skid?: number } }
 
 /** An `OfflineAudioContext` that tells the stage it is running. */
 class Offline extends OfflineAudioContext {
@@ -75,7 +76,8 @@ export async function render(o: Drive): Promise<string> {
       if (t > 43) v.engineOn = false;
       if (t > 44) once('out', () => stage.play('vehicle.door-close', { position: v.position }));
     }
-    voices.update(STEP, [v as unknown as Vehicle], stage.ear, { own: v as unknown as Vehicle, cabin: o.cabin });
+    voices.update(STEP, [v as unknown as Vehicle], stage.ear, { own: v as unknown as Vehicle, closed: o.cabin });
+    if (o.cabin) (stage.muffle ??= new Cabin()), (stage.muffle as Cabin).update(STEP, false);
     stage.update(STEP);
   };
   for (let t = 0; t < Offline.seconds - 0.05; t += STEP) {

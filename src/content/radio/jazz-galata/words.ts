@@ -1,17 +1,5 @@
-import type { Lexicon } from '@kit/music/index.ts';
+/** What the presenter says. The musicians are real: their names and titles are said, jokes are about others. */
 import type { LocalText } from '@contracts';
-
-export const lexicon: Lexicon = {
-  nouns: ['kule', 'kadeh', 'sis', 'martı', 'merdiven', 'kedi', 'yağmur', 'pencere', 'plak', 'gece', 'tünel', 'fener', 'duman', 'boğaz', 'nota'],
-  places: ['Galata', 'Tünel', 'Kuledibi', 'rıhtım', 'pasaj', 'mahzen', 'köprü', 'Pera', 'balkon'],
-  adjectives: ['mavi', 'geç', 'sisli', 'yalnız', 'buğulu', 'eski', 'aheste', 'dolambaçlı', 'loş'],
-  phrases: ['Tünel Kapandı', 'Dokuzda Buluşalım', 'Hesap Lütfen', 'Kuledibi Blues', 'Yedi Sekizlik Yokuş', 'Kedi Piyanoda', 'Bir Kahve Daha', 'Pazartesi Caizdir', 'Aksak Vals Değil', 'Son Füniküler'],
-  artists: {
-    first: ['Nejat', 'Sevim', 'Orhan', 'Lerzan', 'Mithat', 'Füsun', 'Vedat', 'Canan'],
-    last: ['Perdesiz', 'Tınılı', 'Kuledibili', 'Senkop', 'Kontrbasçı', 'Mırıldanır', 'Aksakoğlu'],
-    groups: ['Galata Beşlisi', 'Tünel Üçlüsü', 'Mahzen Dörtlüsü', 'Lerzan Perdesiz Kuarteti', 'Aksak Ayak Topluluğu'],
-  },
-};
 
 export const slogans: readonly LocalText[] = [
   { tr: 'Galata Caz, 106 nokta 2. Yavaş konuşuruz, güzel çalarız.', en: 'Galata Caz, 106 point 2. We talk slowly and play nicely.' },
@@ -21,10 +9,10 @@ export const slogans: readonly LocalText[] = [
 ];
 
 export const links: readonly LocalText[] = [
-  { tr: 'Feridun ben… {artist} dinlediniz. Basçıyı uyandırmayın, güzel uyuyor.', en: 'Feridun here… that was {artist}. Do not wake the bassist, he is sleeping nicely.' },
-  { tr: '“{title}”. Dokuz sekizlik sayıyordum, onda kayboldum. Neyse.', en: '“{title}”. I was counting in nine and got lost at ten. Never mind.' },
-  { tr: 'Sırada {nextArtist}. Davulcu süpürgeleri evden getirmiş, annesi arıyor.', en: 'Next, {nextArtist}. The drummer brought the brushes from home and his mother is calling.' },
+  { tr: 'Feridun ben… “{title}” dinlediniz, çalan {artist}. Alkışı içinizden yapabilirsiniz.', en: 'Feridun here… that was “{title}” by {artist}. You may clap inwardly.' },
+  { tr: '“{title}” bitti, ayağım hâlâ tempo tutuyor. Neyse.', en: '“{title}” is over and my foot is still keeping time. Never mind.' },
   { tr: 'Az sonra “{nextTitle}”. Alkışı solodan sonra yapıyoruz, ortasında değil Nevzat Bey.', en: 'Coming: “{nextTitle}”. We clap after the solo, not during it, Nevzat Bey.' },
   { tr: 'Kedi yine piyanonun üstüne çıktı. İtiraf edeyim, akoru bizimkinden iyi.', en: 'The cat is on the piano again. I admit its chord beats ours.' },
   { tr: 'Hesabı getiren garson da dinlemeye kaldı. Onun için “{nextTitle}”.', en: 'The waiter who brought the bill stayed to listen. For him: “{nextTitle}”.' },
+  { tr: 'Kuleden son turist de indi, geriye müzik kaldı. Sırada {nextArtist}.', en: 'The last tourist has come down from the tower; what remains is the music. Next, {nextArtist}.' },
 ];

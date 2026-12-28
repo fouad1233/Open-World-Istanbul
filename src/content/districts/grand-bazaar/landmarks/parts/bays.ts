@@ -1,5 +1,6 @@
 /** Where the shops of the Grand Bazaar stand: street pieces, quarters and the bays along them. No drawing. */
 import { hash2 } from '@core/math/rng.ts';
+import type { NearSpot } from '@kit/near/index.ts';
 import { GATES, STREETS } from './streets.ts';
 
 export interface Seg { kind: number; half: number; x0: number; z0: number; y0: number; ux: number; uz: number; len: number; y1: number }
@@ -66,11 +67,9 @@ export const PIER = 0.36;
 /** Width of one set of goods; `wares.ts` draws them a little narrower. */
 export const SET = 1.2;
 
-export interface Spot { kind: string; x: number; y: number; z: number; ry: number }
-
 /** The sets of fine goods in the windows of some bays, in the frame of the model. */
-export function setsOf(s: Seg, id: QuarterId, bays: readonly Bay[]): Spot[] {
-  const [cx, cz] = QUARTERS[id], turn = Math.atan2(s.ux, s.uz), out: Spot[] = [];
+export function setsOf(s: Seg, id: QuarterId, bays: readonly Bay[]): NearSpot[] {
+  const [cx, cz] = QUARTERS[id], turn = Math.atan2(s.ux, s.uz), out: NearSpot[] = [];
   for (const bay of bays) for (const [k, side] of [[0, 1], [1, -1]] as const) {
     if (!hasShop(bay, k) || recessOf(bay.depths[k]) < 0.5) continue;
     const open = bay.long - PIER, n = Math.floor(open / SET), off = side * s.half;

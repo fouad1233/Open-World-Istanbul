@@ -100,7 +100,7 @@ export class BestOf<T> {
 /** Metres at which a headlight gives what its candela say, and how fast it fades. A real beam is shaped by its reflector. */
 const BEAM_AT = 16, BEAM_DECAY = 0.9;
 /** The same for a floodlight that shines up a wall, as a share of its range. */
-const FLOOD_AT = 0.4, FLOOD_DECAY = 1;
+const FLOOD_AT = 1.2, FLOOD_DECAY = 1;
 
 export interface Falloff {
   decay: number;

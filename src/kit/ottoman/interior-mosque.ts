@@ -83,7 +83,7 @@ export function mosque(s: MosqueSpec): InteriorDef {
   const place = (i: number, row: number): Vec3 => { const a = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.86 + 0.3, r = s.rowZ - row * 1.3; return [a * Math.cos(skew), 0.02, r + a * Math.sin(skew)]; };
   const people = ['elder-man', 'local-man', 'elder-man', 'local-man', 'local-man', 'elder-man', 'local-man'];
   return {
-    id: s.id, name: s.name, size: { x: x * 2 + 1.2, y: h, z: z1 - z0 + 1.2 },
+    id: s.id, name: s.name, ground: 'carpet', size: { x: x * 2 + 1.2, y: h, z: z1 - z0 + 1.2 },
     spawn: { position: [0, 0.03, spawnZ], yaw: PI },
     view: { scene: 'none', height: 0, headingDeg: s.headingDeg },
     blip: 'landmark',

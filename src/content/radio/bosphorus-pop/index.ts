@@ -1,11 +1,17 @@
-import { createStation } from '@kit/music/engine/station-player.ts';
+/** Simit FM: light pop for the coast road, most of it without words. There is no Turkish pop under a free licence. */
+import { createStation } from '@kit/music/index.ts';
+import { records, sign } from './records.ts';
+import { links, slogans } from './words.ts';
 
 export default createStation({
   id: 'bosphorus-pop',
   name: 'Simit FM',
   frequency: '95.8',
-  genre: { tr: 'Türkçe pop', en: 'Turkish pop' },
+  genre: { tr: 'Neşeli pop', en: 'Cheerful pop' },
   dj: { tr: 'Pelin Susam', en: 'Pelin Susam' },
   color: '#ff4f8b',
-  worker: () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
+  records,
+  sign,
+  slogans,
+  links,
 });

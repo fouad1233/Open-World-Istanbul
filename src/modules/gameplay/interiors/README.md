@@ -46,5 +46,6 @@ Glass with the tint `#ffffff` gets the rain, `#faf5ea` is net curtain, every oth
 | `workshop.ts` | builds in a worker, keeps the last room ready |
 | `room-builder.ts` | plan + furniture + build + fixtures -> `ModelData` |
 | `saved.ts`, `catalogue.ts` | save format; folder scan |
+| `room/underfoot.ts` | what one walks on, for the sound of the steps: a rug, the floor of the plan, or `ground` of a room without a plan |
 
 Debugging: `?interior=home-cihangir` starts inside, `&room=x,y,z,yaw,pitch` (local metres, degrees) holds the camera there. F3 has buttons to enter every room and to leave. `OWI_PAINT=1 npx vitest run src/modules/gameplay/interiors/rooms.test.ts --disable-console-intercept` prints the floor plan of every room with the part one can walk in.

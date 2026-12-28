@@ -32,7 +32,7 @@ flowchart TB
 | Vehicles | `content/vehicles/<id>` | ~70: city cars, classics, super and race cars, dolmuş, buses, boats, ferries, planes, trains |
 | People | `content/characters/<id>` | ~40 types |
 | Shops, items, interiors | `content/{shops,items,interiors}/<id>` | ~30 kinds of shop, homes, hotels, stations |
-| Radio | `content/radio/<id>` | ~10 stations with original generative music |
+| Radio | `content/radio/<id>` | 12 stations with free recordings and presenters |
 | Cheats | `content/cheats/<pack>` | money, health, food, vehicles, boats, planes, weather, police... |
 | Missions | `content/missions/<id>` | skippable tutorial, taxi, courier, races; the story later |
 | Rail lines | `content/rail/<id>.json` | trams, metros, Marmaray, funiculars |

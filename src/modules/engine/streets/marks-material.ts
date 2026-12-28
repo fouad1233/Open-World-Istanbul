@@ -1,5 +1,5 @@
 import { MeshStandardNodeMaterial, type Node } from 'three/webgpu';
-import { attribute, float, fwidth, int, max, min, mix, normalMap, positionGeometry, select, smoothstep, uv, varying, vec2, vec3 } from 'three/tsl';
+import { attribute, cameraPosition, cameraViewMatrix, float, fwidth, int, max, min, mix, modelWorldMatrix, normalMap, positionGeometry, positionLocal, select, smoothstep, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { globals, sampleSurface, textureLayer, weather } from '@kit/render/index.ts';
 import { MARK, type Mark } from './build/mark-kinds.ts';
 import { cloud, wear } from './noise.ts';
@@ -26,6 +26,18 @@ export const bands = (x: F, p: F | number, h: number, f: F): F => {
 };
 
 const grey = (v: number): V3 => vec3(v, v, v) as V3;
+
+/**
+ * The four corners of a lamp open towards the camera. By day it is a small fitting; at night the point of light keeps
+ * a size on the picture, as a real lamp does far beyond its own size.
+ */
+function lampPosition(): V3 {
+  const data = attribute<'vec4'>('data', 'vec4'), corner = uv();
+  const axis = (x: number, y: number): V3 => cameraViewMatrix.transpose().mul(vec4(x, y, 0, 0)).xyz as V3;
+  const size = mix(float(0.14), cameraPosition.distance(modelWorldMatrix.mul(vec4(positionGeometry, 1)).xyz).mul(0.0024).max(0.24), globals.night);
+  const open = positionLocal.add(axis(1, 0).mul(corner.x.mul(size))).add(axis(0, 1).mul(corner.y.mul(size))).add(vec3(0, size.mul(0.6), 0));
+  return select(data.x.mul(255).add(0.5).toInt().equal(MARK.lamp), open, positionLocal) as unknown as V3;
+}
 
 /** Paint, rails, covers and stains, blended over the paving. Vertex data: kind, half width · 50, seed, half length / 25 m. */
 export function marksMaterial(): MeshStandardNodeMaterial {
@@ -80,6 +92,17 @@ export function marksMaterial(): MeshStandardNodeMaterial {
       color: grey(0.02), alpha: band(v.sub(drift.g.sub(0.5).mul(0.5)) as F, 0.028, fv).mul(band(u, long, fu)).mul(0.85) as F, roughness: float(0.36) as F, metalness: float(0) as F,
     },
   };
+  // Airfield.
+  coats[MARK.yellow] = { ...paint(line), color: vec3(0.72, 0.45, 0.03).mul(small.b.mul(0.3).add(0.75)) as V3 };
+  // Streaks along the runway, fading at the sides and at both ends of a piece of 50 m.
+  const streaks = cloud(vec2(u.div(9), v) as V2, 4).r.mul(cloud(vec2(u.div(30).add(seed.mul(7)), v.div(3)) as V2, 8).g.add(0.4));
+  coats[MARK.rubber] = {
+    color: grey(0.012), alpha: smoothstep(0.1, 0.55, streaks).mul(seed).mul(smoothstep(half, half.mul(0.25), v.abs())).mul(smoothstep(25, 10, u.abs())).mul(0.85) as F,
+    roughness: float(0.6) as F, metalness: float(0) as F,
+  };
+  coats[MARK.slabJoint] = { color: grey(0.035), alpha: line.mul(0.7) as F, roughness: float(0.7) as F, metalness: float(0) as F };
+  const hue = select(seed.lessThan(0.1), vec3(1, 0.92, 0.75), select(seed.lessThan(0.35), vec3(0.01, 1, 0.22), select(seed.lessThan(0.6), vec3(1, 0.04, 0.02), vec3(0.04, 0.18, 1)))) as V3;
+  coats[MARK.lamp] = { color: hue.mul(mix(0.45, 0.05, globals.night)) as V3, alpha: smoothstep(1, 0.55, r) as F, roughness: float(0.3) as F, metalness: float(0) as F };
   // Rail: running head, groove, guard, and the joint sealed with bitumen on both sides.
   const head = band(v.add(0.004) as F, 0.032, fv), groove = band(v.sub(0.049) as F, 0.021, fv), guard = band(v.sub(0.078) as F, 0.009, fv), steel = head.add(guard).clamp() as F;
   coats[MARK.rail] = {
@@ -114,6 +137,9 @@ export function marksMaterial(): MeshStandardNodeMaterial {
   m.roughnessNode = s.roughness;
   m.metalnessNode = s.metalness;
   m.normalNode = normalMap(s.normal.mul(0.5).add(0.5));
-  m.opacityNode = pick((c) => c.alpha).mul(s.snow.oneMinus());
+  const isLamp = kind.equal(MARK.lamp);
+  m.opacityNode = pick((c) => c.alpha).mul(select(isLamp, float(1), s.snow.oneMinus()));
+  m.emissiveNode = select(isLamp, hue.mul(globals.night.mul(1.6)), vec3(0, 0, 0));
+  m.positionNode = lampPosition();
   return m;
 }

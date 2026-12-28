@@ -51,6 +51,8 @@ export const vehicle: RecipeBook = {
     // A hubcap or a bumper keeps rolling.
     for (let i = 0, at = 0.9; i < 9; i++, at += 0.17 * 0.86 ** i) s.modes({ at, hz: [760, 1240, 2130, 3350], decay: 0.16, gain: 0.24 * 0.84 ** i });
   } },
+  // Only recorded; `live/road.ts` plays it as fast as the car slides.
+  'crash.scrape': { seconds: 3.2, level: -18, loop: true },
   'crash.glass': { seconds: 1.6, level: -17, variants: 3, draw: (s) => shatter(s, 0.002, 1.2, 110, 1) },
 
   'vehicle.door-open': { seconds: 0.45, level: -36, variants: 2, draw(s) {

@@ -4,5 +4,9 @@ export const MARK = {
   /** Line with the dark band of oil that engines leave in the middle of the lane to its right. */
   lane: 13, dashedLane: 14,
   /** Dust and gravel where asphalt ends without a kerb. */
-  verge: 15 } as const;
+  verge: 15,
+  /** Airfield: yellow lines, rubber of tyres, joints of concrete slabs, and lamps that turn to the camera. */
+  yellow: 16, rubber: 17, slabJoint: 18, lamp: 19 } as const;
+/** Colour of a lamp, given to the shader as its seed. */
+export const LAMP = { white: 0, green: 0.25, red: 0.5, blue: 0.75 } as const;
 export type Mark = (typeof MARK)[keyof typeof MARK];

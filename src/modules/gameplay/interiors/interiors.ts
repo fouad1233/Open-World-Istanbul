@@ -1,6 +1,7 @@
 import type { CharacterLook, GameContext, InteriorDef, InteriorService, LocalText, Vec3 } from '@contracts';
 import '@contracts/ext/economy.ts';
 import '@contracts/ext/player.ts';
+import type { RoomGround } from '@contracts/ext/interiors.ts';
 import '@contracts/ext/save.ts';
 import { interiorIds, loadInterior } from './catalogue.ts';
 import { Doors } from './doors/doors.ts';
@@ -10,6 +11,7 @@ import { fade, removeFade } from './panels/fade.ts';
 import { Atmosphere } from './room/atmosphere.ts';
 import { Frame } from './room/frame.ts';
 import { Room } from './room/room.ts';
+import { underfoot } from './room/underfoot.ts';
 import { calendarDay, newSave, readSaved, type Exit, type Saved } from './saved.ts';
 import { Workshop } from './workshop.ts';
 
@@ -66,6 +68,12 @@ export class Interiors implements InteriorService {
 
   get current(): string | null {
     return this.#room?.id ?? null;
+  }
+
+  underfoot(x: number, y: number, z: number): RoomGround | null {
+    if (!this.#room) return null;
+    const at = this.#room.frame.toLocal([x, y, z]);
+    return underfoot(this.#room.def, at[0], at[2]);
   }
 
   /** The open room, for tests and the developer panel. */

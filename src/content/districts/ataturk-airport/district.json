@@ -1,0 +1,117 @@
+{
+ "id": "ataturk-airport",
+ "name": {
+  "tr": "Atatürk Havalimanı",
+  "en": "Atatürk Airport"
+ },
+ "municipality": "Bakırköy",
+ "side": "europe",
+ "neighbourhoods": [],
+ "center": [
+  40.97921,
+  28.81739
+ ],
+ "about": {
+  "tr": "Yeşilköy'ün eski havalimanı: tarifeli uçuşlar taşındı, uzun pist hâlâ yerinde. Uçmaya buradan başlanır.",
+  "en": "The old airport of Yeşilköy: the airlines have moved, the long runway is still there. Flying starts here."
+ },
+ "style": {
+  "facades": {
+   "apartment": 1
+  },
+  "palette": [
+   "#d9d3c8"
+  ],
+  "roofs": {
+   "flat": 1
+  },
+  "floors": {
+   "min": 2,
+   "max": 4,
+   "typical": 3
+  },
+  "shopfronts": 0,
+  "streets": "asphalt",
+  "wear": 0.3,
+  "greenery": 0
+ },
+ "life": {
+  "pedestrians": 0,
+  "traffic": 0,
+  "parkedCars": 0,
+  "people": {
+   "worker": 1
+  },
+  "vehicles": {},
+  "animals": {
+   "cats": 0,
+   "dogs": 0,
+   "gulls": 10,
+   "pigeons": 0
+  }
+ },
+ "landmarks": [
+  {
+   "id": "ataturk-ruzgar-tulumu",
+   "name": {
+    "tr": "Rüzgâr Tulumu",
+    "en": "Wind Sock"
+   },
+   "kind": "airport",
+   "file": "landmarks/ruzgar-tulumu",
+   "at": [
+    40.968253,
+    28.813887
+   ],
+   "headingDeg": 0,
+   "height": 6.1,
+   "radius": 4,
+   "about": {
+    "tr": "Pilot inişten önce rüzgârı bu turuncu beyaz tulumdan okur.",
+    "en": "Before landing the pilot reads the wind from this orange and white sock."
+   }
+  }
+ ],
+ "clear": [
+  {
+   "polygon": [
+    [
+     40.998902,
+     28.802505
+    ],
+    [
+     40.99849,
+     28.801437
+    ],
+    [
+     40.99303,
+     28.800046
+    ],
+    [
+     40.964908,
+     28.808526
+    ],
+    [
+     40.964223,
+     28.812229
+    ],
+    [
+     40.964801,
+     28.833362
+    ],
+    [
+     40.978391,
+     28.837434
+    ],
+    [
+     40.996651,
+     28.810748
+    ]
+   ],
+   "what": [
+    "trees",
+    "props"
+   ]
+  }
+ ]
+}

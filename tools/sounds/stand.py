@@ -150,8 +150,8 @@ def picture(path, items):
         f, _, s = spectrogram(mono, rate, nperseg=2048, noverlap=0, scaling='spectrum')
         db = 10 * np.log10(s + 1e-12)
         w = 1800
-        cols = np.array_split(np.arange(db.shape[1]), w)
-        small = np.stack([db[:, c].max(axis=1) if len(c) else db[:, 0] for c in cols], axis=1)
+        edge = np.linspace(0, db.shape[1], w + 1).astype(int)
+        small = np.stack([db[:, a:max(b, a + 1)].max(axis=1) for a, b in zip(edge[:-1], edge[1:])], axis=1)
         ys = np.geomspace(40, 16000, 230)
         img = small[[int(np.argmin(np.abs(f - y))) for y in ys[::-1]]]
         v = np.clip((img + 95) / 65, 0, 1)
@@ -180,6 +180,9 @@ if __name__ == '__main__':
     items = []
     for name in args[1:]:
         rate, x, r = load(args[0], name)
+        if r['first'] < 0:
+            print(f'== {name}, without a recorder: the machine waited {r["starved"]:.1f} s for memory; breaks {r["played"]["underrunEvents"]}, {r["played"]["underrunDuration"]:.2f} s of {r["played"]["totalDuration"]:.0f} s; audio thread {np.mean([sum(u.values()) for u in r["usage"][1:-1]]):.2f} of a core')
+            continue
         table(name, r, measure(rate, x, r))
         levels(args[0], name, rate, x, r)
         print('main thread kept by one call:', r.get('slow', [])[:20], '; frames later than 700 ms:', [(s['t'], s['wait']) for s in r['seconds'] if s.get('wait', 0) > 700])

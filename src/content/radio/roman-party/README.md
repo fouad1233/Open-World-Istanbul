@@ -1,16 +1,9 @@
 # Dokuz Sekiz FM 97.9 (roman-party)
 
-A wedding that never ends. Presenter: Takıcı Necati, who pins the money on.
+A wedding that never ends. Clarinet, violin, accordion and davul from Thrace, the Balkans and the klezmer bands. Presenter: Takıcı Necati.
 
 ```mermaid
 flowchart LR
-  I[index.ts<br/>name, colour, frequency] --> R[radio module]
-  W[worker.ts] --> P[program.ts] --> S[styles] & J[jingle.ts] & X[words.ts<br/>titles, artists, presenter]
+  P[tools/music/pieces.json] -->|build.py| E[records.ts<br/>recordings, sign] --> I[index.ts<br/>name, colour, frequency] --> R[radio module]
+  X[words.ts<br/>slogans, presenter] --> I
 ```
-
-| File | Task |
-| --- | --- |
-| `oyun.ts` | Oyun havası in 9/8 (2+2+2+3): riff, climbing clarinet solos, darbuka break |
-| `ciftetelli.ts` | Clarinet taksim over a drone, then a slow four with kanun and violin |
-| `gelin.ts` | Two zurnas and davul fetch the bride, halay step |
-| `band.ts` | Claps, shouts of "hey!" and the four-bar riff repeater |

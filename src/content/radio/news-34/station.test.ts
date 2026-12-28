@@ -1,15 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { SeededRng } from '@core/math/rng.ts';
-import { composedStart, measureSound, planSong, renderExcerpt, SongBuilder } from '@kit/music/index.ts';
 import type { StationVoice } from '@contracts/ext/radio.ts';
 import { NewsDesk } from './desk.ts';
 import { bandOf, clock, segment, SEGMENTS } from './news.ts';
 import { SKIES } from './pool.ts';
-import { program } from './program.ts';
 
 const scene = { hour: 8.7, weather: 'fog' as const };
 
-describe(program.id, () => {
+describe('news-34', () => {
   it('tells the time and the weather of the game', () => {
     expect(clock(8.7)).toBe('08.40');
     expect(clock(23.999)).toBe('23.55');
@@ -51,16 +49,4 @@ describe(program.id, () => {
     item = { ...item, kind: 'jingle' };
     expect(desk.onAir()).toBe(item);
   });
-
-  it('plays three different beds as loud as the other stations', () => {
-    for (const style of program.styles) expect(style.arrange(new SongBuilder(planSong(`t:${style.id}`, style.plan))).tracks.length).toBeGreaterThan(2);
-    const start = composedStart(program, 9);
-    const { left, right } = renderExcerpt(program, 9, start + 30, 6);
-    const m = measureSound(left, right, 48000);
-    expect(m.finite).toBe(true);
-    expect(m.peak).toBeLessThanOrEqual(-1);
-    expect(m.loudness).toBeGreaterThan(-18);
-    expect(m.loudness).toBeLessThan(-12);
-    expect(m.silence).toBe(0);
-  }, 60000);
 });

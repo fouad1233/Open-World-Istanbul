@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { changeKey, KEY_GROUPS, keysOf, type KeyRow } from './keys.ts';
-import { demanded, parseLicences } from './licences.ts';
+import { demanded, parseLicences, parseRecordings } from './licences.ts';
+import licences from '/docs/LICENSES.md?raw';
 import { formatSetting, SETTING_GROUPS } from './settings-spec.ts';
 
 const row = (id: string, sign?: '+' | '-'): KeyRow => KEY_GROUPS.flatMap((g) => g.rows).find((r) => r.id === id && r.sign === sign)!;
@@ -60,5 +61,15 @@ describe('credits', () => {
   it('reads the table of the licence document', () => {
     const rows = parseLicences('# Title\n\n| What | Source | Licence | Obligation |\n| --- | --- | --- | --- |\n| Roads | [OSM](https://x.y) | ODbL | "©" in `docs` |\n| three.js | npm | MIT |  |\n\nText');
     expect(rows).toEqual([{ what: 'Roads', source: 'OSM', licence: 'ODbL', obligation: '"©" in docs' }, { what: 'three.js', source: 'npm', licence: 'MIT', obligation: '' }]);
+  });
+  it('names the artist, the licence and the address of every piece of music, and keeps them out of the first table', () => {
+    const music = parseRecordings(licences, 'Music');
+    expect(music.length).toBeGreaterThan(60);
+    for (const r of music) {
+      expect(r.title && r.author, r.address).toBeTruthy();
+      expect(r.licence, r.title).toMatch(/^(CC BY [34]\.0|CC0 1\.0|Public Domain Mark 1\.0)$/);
+      expect(r.address, r.title).toMatch(/^(freemusicarchive|archive)\.org\/|^incompetech\.com\//);
+    }
+    expect(parseLicences(licences).some((row) => row.what === music[0]!.title)).toBe(false);
   });
 });

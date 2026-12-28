@@ -18,7 +18,7 @@ function setup() {
     },
   } as unknown as AudioService;
   const ear = { x: 0, y: 0, z: 0, rightX: 1, rightZ: 0, vx: 0, vy: 0, vz: 0 }, voices = new VehicleVoices(audio);
-  return { playing, voices, run: (all: Vehicle[], own: Vehicle | null = null, frames = 40) => { for (let i = 0; i < frames; i++) voices.update(1 / 30, all, ear, { own }); } };
+  return { playing, voices, run: (all: Vehicle[], own: Vehicle | null = null, frames = 40, closed = false) => { for (let i = 0; i < frames; i++) voices.update(1 / 30, all, ear, { own, closed }); } };
 }
 const count = (list: string[], id: string): number => list.filter((x) => x === id).length;
 
@@ -28,12 +28,35 @@ describe('VehicleVoices', () => {
     run(all);
     expect(voices.count).toBe(11);
     all.push(car(99, 0));
-    run(all, all[40]);
+    run(all, all[40], 80);
     expect(voices.count).toBe(12);
     // Everybody drives away except the last ones: these get the voices.
     for (const v of all.slice(0, 20)) (v.position as { x: number }).x += 500;
     run(all, all[40], 60);
     expect(count(playing, 'engine.i4')).toBe(12);
+  });
+  it('starts calmly: belt, starter, engine, one after the other', () => {
+    const { playing, run } = setup(), own = car(1, 0);
+    run([own], own, 10);
+    expect(playing).toEqual([]);
+    run([own], own, 12);
+    expect(playing).toEqual(['body.cloth', 'home.switch']);
+    run([own], own, 22);
+    expect(playing.slice(2)).toEqual(['vehicle.starter']);
+    run([own], own, 30);
+    expect(playing.slice(3)).toEqual(['engine.i4']);
+  });
+  it('cuts the gear lever short behind closed windows only', () => {
+    for (const closed of [true, false]) {
+      const { playing, run } = setup(), own = car(1, 0);
+      (own as { speed: number }).speed = 10;
+      run([own], own, 60, closed);
+      (own as { gear: number }).gear = 2;
+      run([own], own, 2, closed);
+      expect(count(playing, 'vehicle.gear')).toBe(1);
+      run([own], own, 10, closed);
+      expect(count(playing, 'vehicle.gear')).toBe(closed ? 0 : 1);
+    }
   });
   it('lets one neighbour honk at a time, and only nearby', () => {
     const { playing, run } = setup(), all = [car(1, 10, true), car(2, 12, true), car(3, 60, true)];

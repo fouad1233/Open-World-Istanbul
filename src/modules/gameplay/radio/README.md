@@ -21,10 +21,11 @@ flowchart LR
 | `static-noise.ts` | Hiss, crackle and the whistle of the dial |
 
 - One foreign radio at a time, and none while the player sits in a vehicle. It is kept until it is out of reach.
-- While a song still loads the dial goes on searching; when it breaks off the radio hisses softly; after 12 s the station composes something instead.
-- `start` puts the recorded notes (`music/bank.bin`) into the cache: a station that waits longer than 2.5 s for them plays computed ones.
+- Getting in is calm: the radio waits 2.6 s for door, belt and engine and rises in a second, without the noise of the dial. The dial is heard when the player turns it, or when the song is still on its way then.
+- While a song still loads the dial goes on searching; when it breaks off the radio hisses softly; after 9 s the station plays something that lies in memory.
+- All stations play recordings only ([`kit/music`](../../../kit/music/README.md)); nothing of them is loaded before a radio is on.
 - The rest is turned down only while the browser really speaks, not for a subtitle.
-- Recordings are part of a station's signal, so the dial, the static and the filters for cars and shops act on them too.
+- The dial, the static and the filters for cars and shops act on the signal of the station.
 - `radio.wheel()` gives the entries for a station wheel; `radio.speaker(station, position, 'open')` puts a radio into a beach bar.
 - The radio of a car the player left goes on, muffled, while its engine runs.
 - Setting `radioVoice: false` keeps the presenter silent; the subtitles stay.

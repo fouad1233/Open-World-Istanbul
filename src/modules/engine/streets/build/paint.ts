@@ -77,7 +77,7 @@ function arrow(p: Float32Array, pieces: number[][], turn: number, style: Style, 
 }
 
 /** Turns a ring so that it faces up. */
-function outline(ring: number[]): Region {
+export function outline(ring: number[]): Region {
   let a = 0;
   for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) a += ring[j] * ring[i + 1] - ring[i] * ring[j + 1];
   if (a < 0) return [ring];
