@@ -70,6 +70,24 @@ describe('plan', () => {
   });
 });
 
+describe('content', () => {
+  it('counts what only one kind of shop sells as items', async () => {
+    const { COMMON, TABLES } = await use('./schema.mjs'), db = new DatabaseSync(':memory:'), folder = 'src/content/shops/jeweller';
+    const unit: { key: string; files: string[]; facts?: string; error?: string } = { key: `pack:${folder}`, files: [] };
+    await content.extract([unit], () => null);
+    expect(unit.error).toBeUndefined();
+    db.exec(COMMON);
+    db.exec(TABLES.content);
+    db.prepare("INSERT INTO source (key, domain, stamp, hash, facts, error) VALUES (?, 'content', '', '', ?, NULL)").run(unit.key, unit.facts!);
+    content.write(db);
+    const items = db.prepare("SELECT id, folder FROM content WHERE kind = 'item'").all() as Array<{ id: string; folder: string }>;
+    expect(items).toContainEqual({ id: 'gram-gold', folder });
+    // The bead against the evil eye comes from `content/items`, which is not loaded here; the rest is the jeweller's own.
+    const sold = db.prepare("SELECT to_id AS id FROM content_link WHERE kind = 'shop' AND rel = 'sells'").all() as Array<{ id: string }>;
+    expect(sold.map((s) => s.id).filter((id) => !items.some((i) => i.id === id))).toEqual(['nazar']);
+  });
+});
+
 describe('find', () => {
   it('ignores accents, completes words and forgives a typing error', async () => {
     const { COMMON } = await use('./schema.mjs'), { thingWriter } = await use('./index/things.mjs'), { search } = await use('./ask/find.mjs');
