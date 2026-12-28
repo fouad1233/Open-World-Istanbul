@@ -2,7 +2,6 @@ import { Color, DoubleSide, MeshPhysicalNodeMaterial, MeshStandardNodeMaterial, 
 import { cos, dFdx, dFdy, diffuseColor, float, fwidth, mix, normalMap, normalView, positionViewDirection, positionWorld, sin, smoothstep, step, uniform, uv, vec2, vec3 } from 'three/tsl';
 import type { RenderClass } from '@contracts';
 import { material } from '../materials/table.ts';
-import { when } from './branch.ts';
 import { foliageMaterial } from './foliage.ts';
 import { globals } from './globals.ts';
 import { glow } from './glow.ts';
@@ -16,9 +15,6 @@ import { weather } from './weather.ts';
 export type PaintPair = [Color, Color];
 
 const cache = new Map<RenderClass, NodeMaterial>();
-
-/** Materials whose far side is lit through them where this is above 0; all else that turns away from the sun needs no shadow. */
-export const letsLightThrough = new WeakMap<object, Node<'float'>>();
 
 /** One shared material per render class. */
 export function classMaterial(cls: RenderClass): NodeMaterial {
@@ -39,7 +35,8 @@ function sampleWithoutRepeats(s: VertexSurface): SurfaceSample {
   const p = s.repeat;
   const turned = vec2(p.x.mul(c).sub(p.y.mul(k)), p.x.mul(k).add(p.y.mul(c))).mul(SECOND_SCALE).add(0.37);
   // A few centimetres of white noise tear the border open.
-  const other = when(s.loose.greaterThan(0), () => step(0.5, blotches(2.7, 1).add(hash2(p.mul(90).floor() as Node<'vec2'>).sub(0.5).mul(0.16))).mul(s.loose) as Node<'float'>, float(0) as Node<'float'>);
+  const torn = blotches(2.7, 1).add(hash2(p.mul(90).floor() as Node<'vec2'>).sub(0.5).mul(0.16));
+  const other = step(0.5, torn).mul(s.loose);
   const at = (v: Node<'vec2'>, w: Node<'vec2'>): Node<'vec2'> => mix(v, w, other) as Node<'vec2'>;
   const t = sampleSurface(s.layer, at(p, turned as Node<'vec2'>), [at(dFdx(p), dFdx(turned)), at(dFdy(p), dFdy(turned))]);
   // The normal of the turned copy points in turned directions.
@@ -78,12 +75,11 @@ function solid(): NodeMaterial {
   const s = vertexSurface();
   // Set on the material and not in a class of its own, so that `fade.ts` can copy it.
   m.setupLightingModel = () => new ClothLight(s.thin);
-  letsLightThrough.set(m, s.thin);
   m.receivedShadowPositionNode = positionWorld.add(globals.sunDirection.mul(s.thin.sign().mul(CLEAR)));
   const t = sampleWithoutRepeats(s);
   // Broad uneven fading of old surfaces. Smooth and metallic things stay clean.
   const old = smoothstep(0.5, 0.9, s.roughness);
-  const fade = when(old.greaterThan(0), () => mix(1, blotches(6.5, 3).mul(0.22).add(0.89), old) as Node<'float'>, float(1) as Node<'float'>);
+  const fade = mix(1, blotches(6.5, 3).mul(0.22).add(0.89), old);
   // Occlusion only dims ambient light; a little of it in the colour keeps joints visible in the sun.
   const color = s.tint.mul(s.shade).mul(t.color).mul(fade).mul(mix(1, t.ao, 0.3));
   const w = weather({
@@ -98,7 +94,7 @@ function solid(): NodeMaterial {
   m.normalNode = normalMap(w.normal.mul(0.5).add(0.5));
   m.aoNode = s.ao.mul(t.ao);
   // Stained glass shines in the colours of its panes; plain layers are 1.
-  m.emissiveNode = when(s.emissive.greaterThan(0), () => glow(s, t.height).mul(t.color).mul(w.snow.oneMinus()) as Node<'vec3'>, vec3(0) as Node<'vec3'>);
+  m.emissiveNode = glow(s, t.height).mul(t.color).mul(w.snow.oneMinus());
   return m;
 }
 

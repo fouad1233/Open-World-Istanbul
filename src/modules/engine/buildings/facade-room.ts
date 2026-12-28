@@ -1,5 +1,5 @@
 import type { Node } from 'three/webgpu';
-import { cos, exp, float, floor, fract, max, min, mix, select, sin, smoothstep, step, vec2, vec3 } from 'three/tsl';
+import { cos, exp, float, floor, fract, fwidth, max, min, mix, select, sin, smoothstep, step, vec2, vec3 } from 'three/tsl';
 import { globals } from '@kit/render/index.ts';
 import { hash2 } from '@kit/render/noise.ts';
 import { facadeUniforms as live } from './facade-uniforms.ts';
@@ -22,12 +22,7 @@ interface RoomView {
   seed: F;
   cell: V2;
   away: F;
-  /** Metres along the curtain that one pixel covers; a slope, so it is taken outside of the branch that asks for the room. */
-  blur: F;
 }
-
-/** Metres from the glass to the curtain. */
-export const CURTAIN = 0.1;
 
 const is = (life: F, k: number): F => step(life.sub(k).abs(), 0.5) as F;
 
@@ -35,7 +30,7 @@ const is = (life: F, k: number): F => step(life.sub(k).abs(), 0.5) as F;
  * What one sees through a window: a box-shaped room with furniture, and in front of it the net curtains, drapes and
  * blinds without which no flat in Istanbul is complete. `light` is what the lamps of the room give off at night.
  */
-export function roomBehind({ at, ray, width, height, life, pane, seed, cell, away, blur }: RoomView): { color: V3; light: V3 } {
+export function roomBehind({ at, ray, width, height, life, pane, seed, cell, away }: RoomView): { color: V3; light: V3 } {
   const lot = (k: number): F => pane.mul(k).fract() as F, home = is(life, 0), work = is(life, 1), shop = is(life, 2);
   const half = width.mul(0.5) as F, top = height.sub(0.25) as F, deep = mix(float(3).add(lot(3.3).mul(2)), float(6.5), shop) as F;
   const rx = select(ray.x.abs().lessThan(0.002), float(0.002), ray.x) as F, ry = select(ray.y.abs().lessThan(0.002), float(0.002), ray.y) as F;
@@ -58,7 +53,7 @@ export function roomBehind({ at, ray, width, height, life, pane, seed, cell, awa
   const room = mix(mix(dressed, shelf, shop.mul(step(0.35, lot(37.3))).mul(lying.oneMinus()).mul(step(hy, 2.3))), select(ry.greaterThan(0), vec3(0.75), board), lying) as V3;
 
   // Curtains hang a hand behind the glass.
-  const c = at.add(ray.mul(CURTAIN)) as V2, soft = blur.mul(16).clamp(0, 1) as F;
+  const c = at.add(ray.mul(0.1)) as V2, soft = fwidth(c.x).mul(16).clamp(0, 1) as F;
   const fold = mix(sin(c.x.mul(41).add(sin(c.x.mul(6.3).add(pane.mul(50))).mul(2.6))).mul(0.5).add(0.5), float(0.5), soft) as F;
   const kind = lot(21.7), net = step(kind, 0.62) as F, reach = c.x.div(half).mul(select(lot(33.1).greaterThan(0.5), float(1), float(-1))) as F;
   const drawn = step(0.62, kind).mul(step(kind, 0.8)).mul(step(reach, lot(41.9).mul(1.2).sub(0.7))) as F, drapes = step(lot(17.3), 0.4).mul(step(0.36, c.x.abs().div(half))) as F;

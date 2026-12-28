@@ -83,8 +83,7 @@ export function nearMaterial(pool: TilePool, noise: Texture, table: DataTexture,
   const two = twoClasses(cells.ids, cells.weights);
   const row = lookRows(table);
   const a0 = row(two.a, 0), b0 = row(two.b, 0), a1 = row(two.a, 1), b1 = row(two.b, 1), a2 = row(two.a, 2), b2 = row(two.b, 2);
-  // Most ground is of one kind; then `share` is 0 and the second is not read.
-  const da = detail(a2, p.local, p.origin), db = detail(b2, p.local, p.origin, two.a.notEqual(two.b) as Node<'bool'>);
+  const da = detail(a2, p.local, p.origin), db = detail(b2, p.local, p.origin);
   // Grass grows out of the joints: the higher texture wins inside a soft border.
   const soft = a0.w.mul(b0.w) as F, d = two.share.mul(2).sub(1) as F;
   const lift = db.height.sub(da.height).add(n.tuft.y.sub(0.5).mul(0.5)).mul(soft).mul(d.abs().oneMinus());

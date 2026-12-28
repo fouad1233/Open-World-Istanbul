@@ -50,11 +50,6 @@ export interface AirParams {
 
 export class Atmosphere {
   /** RGBA rows, everything except the direct haze glow around the sun. */
-  /** Height of the sun in the table that is being made. */
-  get sunY(): number {
-    return this.#params.sunY;
-  }
-
   readonly base = new Float32Array(SKY_W * SKY_H * 4);
   /** RGBA rows, haze light without its phase function: the shader multiplies it, so the glow stays smooth. */
   readonly glow = new Float32Array(SKY_W * SKY_H * 4);
