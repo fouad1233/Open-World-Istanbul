@@ -52,7 +52,7 @@ export class Stars {
     const clip = cameraProjectionMatrix.mul(cameraViewMatrix).mul(vec4(direction.add(cameraPosition), 1)).toVar();
     const size = placeNode.w.mul(screenSize.y.div(1080).max(0.75));
     const corner = clip.xy.add(positionGeometry.xy.mul(size).mul(2).div(screenSize).mul(clip.w));
-    material.vertexNode = vec4(corner, reversedDepth ? float(0) : clip.w.mul(0.9999999), clip.w);
+    material.vertexNode = vec4(corner, reversedDepth ? float(0) : clip.w.mul(0.999998), clip.w);
     const height = direction.y.max(0.001);
     const twinkle = tintNode.w.add(this.#time.mul(tintNode.w.mul(0.11).add(5))).sin().mul(exp(height.mul(-3)).mul(0.5)).add(1);
     const seen = exp(float(-0.16).div(height.add(0.02))).mul(clouds.over(direction).a).mul(air.mistToSky(direction));

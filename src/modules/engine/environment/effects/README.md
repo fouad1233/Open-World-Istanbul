@@ -21,7 +21,7 @@ flowchart LR
 | `splashes.ts` | 320 little crowns on real ground (`world.surfaceHeight`), mostly in front of the camera |
 | `lightning.ts` | strikes, four strokes each, thunder after distance / 343 m/s |
 | `feet.ts` | dark spots under everybody within 28 m, one draw call without texture; vehicles bring their own |
-| `lamp-mirrors.ts` | long reflections of the burning real lights of the scene on wet ground: strips between the eye and the foot of the lamp, only at night in the wet |
+| `lamp-mirrors.ts` | long reflections of the burning real lights of the scene on wet ground: strips between the eye and the foot of the lamp, only at night in the wet; irregular noise breaks them like puddles do |
 | `light-shafts.ts` | rays between shadows, shade in haze and mist, lamps that shine into the mist; F3 *light shafts* |
 | `shaft-math.ts` | how much dust hangs in the air, when it is worth painting, which lamps count |
 | `bolt.ts` | midpoint displacement with branches |

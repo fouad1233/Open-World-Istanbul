@@ -14,5 +14,6 @@ describe('weather of the effects', () => {
     expect(moteRate(sun, { x: 0, y: 0, z: 1 }, 0, 0)).toBe(0);
     expect(moteRate({ x: 0, y: 0.9, z: -0.4 }, { x: 0, y: 0, z: -1 }, 0, 0)).toBe(0);
     expect(moteRate(sun, { x: 0, y: 0, z: -1 }, 1, 0)).toBe(0);
+    expect(moteRate(sun, { x: 0, y: 0, z: -1 }, 0, 0, 150)).toBe(0);
   });
 });

@@ -152,7 +152,7 @@ export class VfxSystem implements VfxService {
     const { eye, forward } = this.view, at = this.#ahead;
     at.x = eye.x + forward.x * 5;
     at.z = eye.z + forward.z * 5;
-    let rate = moteRate(environment.sunDirection, forward, environment.rain ?? 0, environment.snow);
+    let rate = moteRate(environment.sunDirection, forward, environment.rain ?? 0, environment.snow, environment.visibility);
     if (rate > 0) {
       const ground = world.surfaceHeight(at.x, at.z, eye.y);
       at.y = Math.max(eye.y, ground + 1.2);
