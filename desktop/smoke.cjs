@@ -50,6 +50,7 @@ async function smoke(win, target, load) {
     log.card = await askCard(page);
     const { webgpu, webgl2, gpu_compositing: windows } = app.getGPUFeatureStatus();
     log.chromiumSays = { webgpu, webgl2, windows };
+    if (!log.card) throw new Error('no graphics card: neither WebGPU nor WebGL2');
     await until(() => window.owi?.services.tryGet('menus')?.current === 'start');
     log.secondsToStart = seconds();
     // The loading cover fades slowly.
@@ -60,23 +61,32 @@ async function smoke(win, target, load) {
       window.owi.events.on('game:started', () => (window.startedAt = window.owi.time.frame));
       [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Yeni oyun')).click();
     });
-    // The game has begun, no cover lies over it, the ground is there, and it has been drawn a few times.
-    await until(() => {
-      const { services, time } = window.owi, { x, z } = services.get('player').position;
-      return time.frame > window.startedAt + 6 && !services.tryGet('loading')?.visible && services.get('world').isReady(x, z, 100);
-    });
+    await until(stands);
     log.secondsToCity = seconds();
     await picture('2-city');
-    Object.assign(log, await ask(count, COUNT));
     // The question of a new game covers half of the street.
     await ask(() => [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Eğitimi geç'))?.click());
-    await sleep(3000);
+    // The first click on the picture catches the mouse, so that it turns the view.
+    const [width, height] = win.getContentSize(), at = { x: width >> 1, y: height >> 1, button: 'left', clickCount: 1 };
+    await sleep(2000);
+    page.sendInputEvent({ type: 'mouseDown', ...at });
+    page.sendInputEvent({ type: 'mouseUp', ...at });
+    await sleep(2000);
+    log.mouseCaught = await ask(() => document.pointerLockElement !== null);
+    // On a weak card the game covers itself for a moment to change its preset; that is not a picture to count.
+    for (let tries = 0; tries < 5; tries++) {
+      await until(stands);
+      const { covered, ...seen } = await ask(count, COUNT);
+      Object.assign(log, seen);
+      if (!covered) break;
+    }
+    await until(stands);
     if (isSheet(await picture('3-later'))) throw new Error('the picture is empty');
     if (log.notRunning.length) throw new Error('modules do not run');
     win.setFullScreen(true);
     // A Mac takes its time to slide the window over, and a larger picture needs new shaders.
     await sleep(4000);
-    await Promise.race([until(() => window.owi.services.get('render').compiling === 0), sleep(60000)]);
+    await Promise.race([until(() => window.owi.services.get('render').compiling === 0).then(() => until(stands)), sleep(60000)]);
     log.fullScreen = win.isFullScreen() && (await ask(() => document.fullscreenElement !== null));
     await picture('4-full-screen');
     page.debugger.detach();
@@ -106,13 +116,24 @@ async function smoke(win, target, load) {
   win.close();
 }
 
+/** Runs in the page: the game has begun and has been drawn a few times, no cover lies over it, the ground is there. */
+function stands() {
+  const { services, time } = window.owi, { x, z } = services.get('player').position;
+  return time.frame > window.startedAt + 6 && !services.tryGet('loading')?.visible && services.get('world').isReady(x, z, 100);
+}
+
 /** Runs in the page: pictures the game draws in so many seconds, and what it draws them with. */
 function count(seconds) {
   const { services, time } = window.owi, render = services.get('render'), first = time.frame, begin = performance.now();
-  return new Promise((done) => setTimeout(() => done({
-    framesPerSecond: Number((((time.frame - first) * 1000) / (performance.now() - begin)).toFixed(1)),
-    game: { ...render.gpu, quality: render.quality.level, size: render.size, ...render.stats },
-  }), seconds * 1000));
+  let covered = false;
+  const watch = setInterval(() => (covered ||= services.tryGet('loading')?.visible === true), 200);
+  return new Promise((done) => setTimeout(() => {
+    clearInterval(watch);
+    done({
+      covered, framesPerSecond: Number((((time.frame - first) * 1000) / (performance.now() - begin)).toFixed(1)),
+      game: { ...render.gpu, quality: render.quality.level, size: render.size, ...render.stats },
+    });
+  }, seconds * 1000));
 }
 
 /** One colour where the city should be: in the middle of the picture, away from the texts at the edges. */
