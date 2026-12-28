@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ShoreEdge } from '@kit/waterfront/edge.ts';
 import { HEIGHT_ROW } from '@kit/world/index.ts';
-import { drawnHeights, FAR_STEP, MOVE_STEP, shoreBody } from './shore.ts';
+import { calmBed, drawnHeights, FAR_STEP, MOVE_STEP, shoreBody, stoneCells } from './shore.ts';
 
 /** Land west of x = 42 at 1.3 m, sea east of it: column 10 (x = 40) is the last on land, column 11 (x = 44) the first in the sea. */
 function quay(): { heights: Float32Array; edge: ShoreEdge } {
@@ -23,6 +23,15 @@ describe('edge of the sea in the ground', () => {
     expect((south - 128) * MOVE_STEP).toBe(0);
     expect(-1.5 + (up - 128) * FAR_STEP).toBeCloseTo(-0.6, 1);
     expect(out[1]).toBe(128 + 128 * 256 + 128 * 65536);
+  });
+
+  it('makes the ground in front of the wall stone and lights it like level ground', () => {
+    const { heights, edge } = quay(), ground = new Uint8Array(512 * 512).fill(9), normals = new Uint16Array(129 * 129 * 2).fill(1);
+    for (let k = 0; k < ground.length; k++) if (k % 512 >= 42) ground[k] = 1;
+    const cells = stoneCells(ground, edge, 1);
+    expect(cells.has(100 * 512 + 43) && !cells.has(100 * 512 + 41) && !cells.has(100 * 512 + 60)).toBe(true);
+    calmBed(normals, heights, edge);
+    expect([10, 11, 12, 13].map((i) => normals[(50 * 129 + i) * 2])).toEqual([1, 0, 0, 1]);
   });
 
   it('bodies find flat ground up to an upright wall, and nothing in the water before it', () => {
