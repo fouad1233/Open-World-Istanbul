@@ -26,7 +26,7 @@ from owi_geo.pack_ground import ROW
 from owi_geo.pack_view import view
 
 BRIDGE, TUNNEL, CARS = 1, 2, 16
-# From Küçükçekmece to Gebze: 3,794 tiles of 27 KB, and the coarse files that every visitor downloads before the first picture.
+# From Küçükçekmece to Gebze: 3,821 tiles of 27 KB, and the coarse files that every visitor downloads before the first picture.
 LIMITS = dict(total=126e6, tile=250e3, far=10.5e6)
 ROAD_FIT = 0.25  # metres between road points and terrain
 _folder: Path | None = None

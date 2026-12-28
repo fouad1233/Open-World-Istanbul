@@ -88,7 +88,7 @@ def write_rails(out: Path, rails: Rails, finished: dict | None = None) -> None:
 
 
 def write_index(out: Path, tiles: dict, hoods: list[dict], types: list[str]) -> None:
-    write(out / "index.json", compact(dict(version=1, id=BASE_ID or config.WORLD_ID, built=datetime.date.today().isoformat(), tiles=tiles, neighbourhoods=hoods, poiTypes=types, attribution=ATTRIBUTION)))
+    write(out / "index.json", compact(dict(version=1, id=config.ROOT_ID, built=datetime.date.today().isoformat(), tiles=tiles, neighbourhoods=hoods, poiTypes=types, attribution=ATTRIBUTION)))
 
 
 def names() -> tuple[list[dict], np.ndarray, list, list[str]]:

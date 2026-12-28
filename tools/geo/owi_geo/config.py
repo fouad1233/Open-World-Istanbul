@@ -18,10 +18,22 @@ def _pack(world: str) -> dict:
 
 PACK = _pack(WORLD_ID)
 CACHE = REPO / "tools" / "geo" / ".cache" / WORLD_ID
-# A world can grow: each later part is compiled on its own, with the origin and the grid of the first (`partOf`), and join.py puts it in.
+
+
+def cache_of(world: str) -> Path:
+    """Cache of another world: beside this one, or in the folder OWI_CACHES, for a second working tree."""
+    own = CACHE.with_name(world)
+    return own if own.exists() or "OWI_CACHES" not in os.environ else Path(os.environ["OWI_CACHES"]) / world
+
+
+# A world can grow: each later part is compiled on its own, with the origin and the grid of the first, and join.py puts it in.
+# `partOf` names the world or part it lies beside.
 BASE_ID: str | None = PACK.get("partOf")
-BASE_CACHE = Path(os.environ.get("OWI_BASE_CACHE") or CACHE.with_name(BASE_ID)) if BASE_ID else None
-PUBLIC = REPO / "public" / "worlds" / (BASE_ID or WORLD_ID)  # what the game reads
+BASE_CACHE = cache_of(BASE_ID) if BASE_ID else None
+ROOT_ID = WORLD_ID
+while "partOf" in _pack(ROOT_ID):
+    ROOT_ID = _pack(ROOT_ID)["partOf"]
+PUBLIC = REPO / "public" / "worlds" / ROOT_ID  # what the game reads
 OUT = CACHE / "packed" if BASE_ID or "frame" in PACK else PUBLIC  # where pack.py writes
 
 LAT0, LON0 = PACK["origin"]
@@ -50,7 +62,15 @@ def _tiles(west: float, south: float, east: float, north: float) -> tuple[int, i
 
 TX0, TX1, TZ0, TZ1 = _tiles(WEST, SOUTH, EAST, NORTH)
 X0, X1, Z0, Z1 = TX0 * TILE, (TX1 + 1) * TILE, TZ0 * TILE, (TZ1 + 1) * TILE
-BASE_TILES = _tiles(*(_pack(BASE_ID).get("frame", _pack(BASE_ID)["bounds"])[k] for k in _SIDES)) if BASE_ID else None
+
+
+def frame_of(world: str) -> tuple[int, int, int, int]:
+    """First and last column, first and last row of what is compiled under this name."""
+    pack = _pack(world)
+    return _tiles(*(pack.get("frame", pack["bounds"])[k] for k in _SIDES))
+
+
+BASE_TILES = frame_of(BASE_ID) if BASE_ID else None
 
 
 def in_base(tx: int, tz: int) -> bool:

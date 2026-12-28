@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from owi_geo import config, seam
-from owi_geo.config import BASE_CACHE, BASE_ID, CACHE, OUT, PUBLIC, TILE, TX0, TX1, TZ0, TZ1, X0, X1, Z0, Z1, load
+from owi_geo.config import BASE_ID, OUT, PUBLIC, TILE, TX0, TX1, TZ0, TZ1, load
 from owi_geo.pack_far import join_far, open_far, write_far
 from owi_geo.pack_rails import Rails, ferries, join_profiles, line_files, open_lines
 from owi_geo.pack_roads import open_roads, pack_roads
@@ -25,20 +25,24 @@ from owi_geo.parts import join_graphs, without
 from pack import compact, say, write, write_index, write_rails
 
 
+def every_part() -> list[str]:
+    """The first frame and all parts, in the order in which they speak where they overlap."""
+    return [config.ROOT_ID, *config._pack(config.ROOT_ID)["parts"]]
+
+
 def draw_rails(finished: Path, anew: tuple[str, ...] = ()) -> None:
     """Tracks, relations and stops come from the base and every part that has rails. A line no part touches stays as it is in the file."""
-    caches = [(BASE_CACHE, seam.frame())]
-    for part in config._pack(BASE_ID)["parts"]:
-        cache = BASE_CACHE.with_name(part) if part != config.WORLD_ID else CACHE
-        cache = cache if cache.exists() else CACHE.with_name(part)
-        if (cache / "rail_profiles.pkl").exists():
-            tx0, tx1, tz0, tz1 = config._tiles(*(config._pack(part)["bounds"][k] for k in config._SIDES))
-            caches.append((cache, (tx0 * TILE, tz0 * TILE, (tx1 + 1) * TILE, (tz1 + 1) * TILE)))
+    caches = []
+    for world in every_part():
+        if (config.cache_of(world) / "rail_profiles.pkl").exists():
+            tx0, tx1, tz0, tz1 = config.frame_of(world)
+            caches.append((config.cache_of(world), (tx0 * TILE, tz0 * TILE, (tx1 + 1) * TILE, (tz1 + 1) * TILE)))
     joined = lambda name: list({r["id"]: r for cache, _ in caches for r in load(name, cache)}.values())
     ways = joined("rails")
     profiles = join_profiles({w["id"]: w for w in ways}, [(load("rail_profiles", cache), box) for cache, box in caches])
     rails = Rails(ways, joined("routes"), profiles, joined("pois"), None, tuple(cache / "world.osm.pbf" for cache, _ in caches))
-    new = {osm for cache, _ in caches[1:] for osm, p in load("rail_profiles", cache).items() if (seam.outside(p[:, 0], p[:, 2]) > 1).any()}
+    x0, z0, x1, z1 = caches[0][1]
+    new = {osm for cache, _ in caches[1:] for osm, p in load("rail_profiles", cache).items() if ((p[:, 0] < x0 - 1) | (p[:, 0] > x1 + 1) | (p[:, 2] < z0 - 1) | (p[:, 2] > z1 + 1)).any()}
     old = open_lines(finished)
     keep = {d["id"]: old[d["id"]] for d in line_files() if d["id"] in old and d["id"] not in anew and not rails.reaches(d, new)}
     if any(d["kind"] == "cable-car" and d["id"] not in keep for d in line_files()):
@@ -83,13 +87,15 @@ def main() -> None:
         graph, facts = join_graphs(without(open_roads(args.base / "roads.owc"), frame), open_roads(OUT / "roads.owc"))
         data, size = pack_roads(graph)
         say(f"roads.owc {write(PUBLIC / 'roads.owc', data) / 1e6:.2f} MB: " + ", ".join(f"{v:,} {k}" for k, v in size.items()))
-        level, x1 = facts["level"], seam.frame()[2]
+        level = facts["level"]
         say(f"{facts['joined']} roads go on over the border; the two versions lay {facts['shift'].max():.2f} m apart at most, their heights {level.max():.3f} m, {np.count_nonzero(level > 0.05)} more than 5 cm")
-        for what, spots in (("new roads that end at the border", [a for a in facts["alone"] if a[0] == x1]), ("old roads that still end there", [tuple(graph["nodes"][n].round(1)) + (osm,) for n, osm in facts["open"] if graph["nodes"][n][0] == x1 and Z0 <= graph["nodes"][n][1] <= Z1])):
+        beside = {(tx, tz) for tx, tz in (map(int, k.split("_")) for k in own["tiles"]) if any(config.in_base(tx + a, tz + b) for a, b in ((-1, 0), (1, 0), (0, -1), (0, 1)))}
+        at_border = lambda x, z: any((int((x + a) // TILE), int((z + b) // TILE)) in beside and config.in_base(int((x - a) // TILE), int((z - b) // TILE)) for a, b in ((-1, 0), (1, 0), (0, -1), (0, 1)))
+        for what, spots in (("new roads that end at the border", [a for a in facts["alone"] if at_border(*a[:2])]), ("old roads that still end there", [tuple(graph["nodes"][n].round(1).tolist()) + (osm,) for n, osm in facts["open"] if at_border(*graph["nodes"][n])])):
             print(f"    {what}: {len(spots)} {spots[:8]}")
         draw_rails(args.base / "rails.owc")
         sheet = (far["x"], far["z"], far["x"] + far["ground"].shape[1] * 8, far["z"] + far["ground"].shape[0] * 8)
-        lines = ferries(list({r["id"]: r for cache in (BASE_CACHE, CACHE) for r in load("routes", cache)}.values()), sheet)
+        lines = ferries(list({r["id"]: r for world in every_part() if (config.cache_of(world) / "routes.pkl").exists() for r in load("routes", config.cache_of(world))}.values()), sheet)
         say(f"ferries.json {write(PUBLIC / 'ferries.json', compact(lines)) / 1e3:.0f} KB, {len(lines)} lines")
     write_index(PUBLIC, tiles, own["neighbourhoods"], own["poiTypes"])
     say("done")

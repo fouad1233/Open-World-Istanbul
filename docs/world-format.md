@@ -86,7 +86,7 @@ The diagonal of a terrain cell must be **the same** in the picture, in `sampleHe
 ## Far city: `far.owc`
 
 `meta = { v, x, z, heights: {cell: 32, width, height}, ground: {cell: 8, ...}, neighbourhood: {cell: 64, ...}, tiles: ["tx_tz", ...] }` (x, z = north-west corner of the world)
-The grids are one rectangle around all tiles, 106 x 79 of them today. Where nothing was compiled they hold open sea; land without tiles (the woods of Ömerli) has heights and ground but no boxes.
+The grids are one rectangle around all tiles, 106 x 83 of them today. Where nothing was compiled they hold open sea; land without tiles (the woods of Ömerli) has heights and ground but no boxes.
 
 | Column | Type | Content |
 | --- | --- | --- |

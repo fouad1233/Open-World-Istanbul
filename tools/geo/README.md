@@ -49,13 +49,14 @@ Istanbul was compiled up to 29.18° E first. The rest came later as a part of it
 | --- | --- | --- |
 | `istanbul` | `bounds` = the whole map of the game, `frame` = what is compiled under this name, `parts` | 28.76–29.18° E, 40.84–41.13° N |
 | `istanbul-east` | `partOf: "istanbul"`, `outline` = the land that gets tiles | Kartal to Gebze; north of 40.94° only along the motorway O-4 |
-| `istanbul-north-east` | `partOf`, empty `outline` | the woods of Ömerli, only for the far city |
+| `istanbul-north-east` | `partOf: "istanbul"`, empty `outline` | the woods of Ömerli, only for the far city |
+| `istanbul-darica` | `partOf: "istanbul-east"` | the last quarters of Darıca, so that the map ends at the sea in the south and not in a street |
 
 ```mermaid
 flowchart LR
-  B[(finished map<br/>+ .cache/istanbul)] -->|bare earth, heights of roads and rails| T["terrain.py (seam.py)"]
+  B[(finished map<br/>+ cache of the base)] -->|bare earth, heights of roads and rails| T["terrain.py (seam.py)"]
   B -->|heights of the border tiles, lists of names| P["pack.py (parts.py)"]
-  T --> P --> K[(.cache/istanbul-east/packed)] --> J[join.py]
+  T --> P --> K[(.cache/<part>/packed)] --> J[join.py]
   B --> J --> N[(finished map)]
 ```
 
@@ -65,7 +66,8 @@ $PY fetch.py; $PY extract.py; $PY terrain.py; $PY surfaces.py; $PY buildings.py;
 $PY join.py                          # half a minute; doing it twice changes nothing
 $PY join.py --rails m7               # after a change in src/content/rail/m7.json
 OWI_WORLD=istanbul $PY validate.py
-OWI_WORLD=istanbul-north-east: fetch.py, extract.py, terrain.py --bare, pack.py, join.py
+OWI_WORLD=istanbul-darica: the same steps, less than a minute · OWI_WORLD=istanbul-north-east: fetch.py, extract.py, terrain.py --bare, pack.py, join.py
+export OWI_CACHES=<other tree>/tools/geo/.cache      # where to look for the caches of the other parts when this tree has none
 OWI_WORLD=istanbul $PY pack.py       # a new version of the first frame goes to .cache/istanbul/packed: join.py --base puts it under the parts
 ```
 
