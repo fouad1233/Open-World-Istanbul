@@ -6,6 +6,7 @@
 import type { ModelBuilderApi } from '@contracts';
 import { ball, DRY, flakes, GLAZE, lump, pick, SATIN, sheet, TAU } from '@kit/props/market/shapes.ts';
 import { rug, scarf } from '@kit/props/market/goods.ts';
+import { SET } from './bays.ts';
 
 /** Height of the base below the window. */
 export const SILL = [0.85, 0.14, 0.5, 0.5, 0.5] as const;
@@ -29,23 +30,29 @@ function disc(b: ModelBuilderApi, r: number, x: number, y: number, z: number, n 
 }
 
 export function farGoods(b: ModelBuilderApi, kind: number, open: number, recess: number): void {
-  const sill = SILL[kind]!, z = recess - 0.05, rows = kind === 1 ? 1 : 4, step = (TOP - sill) / rows;
+  const sill = SILL[kind]!, z = recess - 0.05;
   // The wall behind takes up the light of the strip above.
   b.mat('led-white', BACK[kind]!);
   card(b, open, TOP - sill + 0.04, 0, sill, recess - 0.012);
-  if (kind === 1) {
-    const n = Math.max(1, Math.round(open / 1.3));
-    for (let i = 0; i < n; i++) { b.mat('kilim', pick(['#ffffff', '#e8c8b0', '#c8d0e8'], Math.floor(b.random() * 3))); card(b, open / n - 0.12, 2.35, (i - (n - 1) / 2) * (open / n), 0.3, z); }
-    return;
-  }
-  for (let r = 0; r < rows; r++) {
-    const y = sill + r * step, n = Math.max(2, Math.round(open / (kind === 2 || kind === 4 ? 0.5 : 0.62)));
-    if (r) b.mat('wood-light', '#8a623c').box(open, 0.025, 0.07, { y: y - 0.025, z: recess - 0.04, skip: 'klr' });
-    for (let i = 0; i < n; i++) {
-      const w = open / n - 0.06, x = (i - (n - 1) / 2) * (open / n), h = step * (0.55 + b.random() * 0.25);
-      if (kind === 0) { b.mat('fabric', pick(VELVET, i + r)); card(b, w, step * 0.8, x, y, z); b.mat(GLAZE, GOLD); card(b, w * 0.8, 0.05, x, y + step * 0.2, z - 0.02); card(b, w * 0.6, 0.04, x, y + step * 0.52, z - 0.02); }
-      else if (kind === 3) { b.mat(GLAZE, pick(['#1f5fae', '#f0ece0', '#1f8a8a', '#a8241c', '#d8a030'], Math.floor(b.random() * 5))); disc(b, h * 0.45, x, y + h * 0.5, z, 6); }
-      else { b.mat(kind === 4 ? 'leather' : 'fabric', pick(kind === 4 ? LEATHER : CLOTH, Math.floor(b.random() * 8))); card(b, w, h, x, y, z); }
+  // One group per set of fine goods and no wider, so that nothing coarse looks out between two sets.
+  const slots = Math.max(1, Math.floor(open / SET)), wide = Math.min(1.12, open);
+  for (let s = 0; s < slots; s++) {
+    const mid = (s - (slots - 1) / 2) * (open / slots);
+    if (kind === 1) {
+      b.mat('kilim', pick(['#ffffff', '#e8c8b0', '#c8d0e8'], Math.floor(b.random() * 3)));
+      card(b, wide, 2.35, mid, 0.3, z);
+      continue;
+    }
+    const n = kind === 2 || kind === 4 ? 3 : 2, step = (TOP - sill) / 4;
+    for (let r = 0; r < 4; r++) {
+      const y = sill + r * step;
+      if (r) b.mat('wood-light', '#8a623c').box(wide, 0.025, 0.07, { y: y - 0.025, x: mid, z: recess - 0.04, skip: 'klr' });
+      for (let i = 0; i < n; i++) {
+        const w = wide / n - 0.06, x = mid + (i - (n - 1) / 2) * (wide / n), h = step * (0.55 + b.random() * 0.25);
+        if (kind === 0) { b.mat('fabric', pick(VELVET, i + r)); card(b, w, step * 0.8, x, y, z); b.mat(GLAZE, GOLD); card(b, w * 0.8, 0.05, x, y + step * 0.2, z - 0.02); card(b, w * 0.6, 0.04, x, y + step * 0.52, z - 0.02); }
+        else if (kind === 3) { b.mat(GLAZE, pick(['#1f5fae', '#f0ece0', '#1f8a8a', '#a8241c', '#d8a030'], Math.floor(b.random() * 5))); disc(b, h * 0.45, x, y + h * 0.5, z, 6); }
+        else { b.mat(kind === 4 ? 'leather' : 'fabric', pick(kind === 4 ? LEATHER : CLOTH, Math.floor(b.random() * 8))); card(b, w, h, x, y, z); }
+      }
     }
   }
 }
