@@ -35,11 +35,11 @@ describe('Manners', () => {
 describe('one-shots', () => {
   it('never sound twice within 80 ms, unless the second is far louder', () => {
     const d = new Doubles();
-    expect(d.again('ui.click', 1, 1)).toBe(false);
-    expect(d.again('ui.click', 1.05, 1)).toBe(true);
-    expect(d.again('ui.back', 1.05, 1)).toBe(false);
-    expect(d.again('ui.click', 1.09, 1)).toBe(false);
-    expect(d.again('ui.click', 1.1, 3)).toBe(false);
+    expect(d.again('ui.click', 1, 1, 0.08)).toBe(false);
+    expect(d.again('ui.click', 1.05, 1, 0.08)).toBe(true);
+    expect(d.again('ui.back', 1.05, 1, 0.08)).toBe(false);
+    expect(d.again('ui.click', 1.09, 1, 0.08)).toBe(false);
+    expect(d.again('ui.click', 1.1, 3, 0.08)).toBe(false);
   });
   it('are given up when they are late', () => {
     expect(tooLate(5.2, 5)).toBe(false);

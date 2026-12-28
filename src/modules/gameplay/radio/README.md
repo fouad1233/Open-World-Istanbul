@@ -21,6 +21,7 @@ flowchart LR
 | `static-noise.ts` | Hiss, crackle and the whistle of the dial |
 
 - One foreign radio at a time, and none while the player sits in a vehicle. It is kept until it is out of reach.
+- Getting in is calm: the radio waits 2.6 s for door, belt and engine and rises in a second, without the noise of the dial. The dial is heard when the player turns it, or when the song is still on its way then.
 - While a song still loads the dial goes on searching; when it breaks off the radio hisses softly; after 12 s the station composes something instead.
 - `start` puts the recorded notes (`music/bank.bin`) into the cache: a station that waits longer than 2.5 s for them plays computed ones.
 - The rest is turned down only while the browser really speaks, not for a subtitle.
