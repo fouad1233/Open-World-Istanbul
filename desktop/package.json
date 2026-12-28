@@ -1,7 +1,7 @@
 {
   "name": "open-world-istanbul-desktop",
   "productName": "Open World Istanbul",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "private": true,
   "description": "Open World Istanbul as a program for Windows and Mac",
   "main": "main.cjs",
