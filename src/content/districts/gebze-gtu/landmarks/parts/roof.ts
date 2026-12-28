@@ -38,8 +38,8 @@ export function plant(b: ModelBuilderApi, at: { x: number; z: number; y: number 
   if (b.lod === 2) return;
   b.at(at.x, at.y, at.z, () => {
     for (let i = 0; i < handlers; i++) b.at(-1.6 - i * 3.4, 0, 0, () => {
-      b.mat('metal-painted', '#cfcabb').box(2.8, 0.95, 1.9, { y: 0.25 });
-      b.mat('metal-painted', '#ded8c6').at({ x: 1.4, y: 1.2, rz: Math.PI / 2 }, () => b.cylinder(0.95, 2.8, { segments: 12, start: 0, sweep: Math.PI }));
+      b.mat('metal-painted', '#cfcabb').box(2.8, 1.2, 1.9, { skip: 'b' });
+      b.mat('metal-painted', '#ded8c6').at({ x: 1.4, y: 1.2, rz: Math.PI / 2 }, () => b.cylinder(0.95, 2.8, { segments: 12, start: -Math.PI / 2, sweep: Math.PI }));
     });
     for (let i = 0; i < units; i++) b.at(1 + (i % 4) * 1.15, 0, i > 3 ? 1.3 : 0, () => (b.detail ? b.greeble('ac') : b.mat('metal-painted', '#d9d9d4').box(0.9, 0.8, 0.4)));
   });

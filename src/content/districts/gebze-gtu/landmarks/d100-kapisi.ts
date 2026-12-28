@@ -6,7 +6,7 @@ import { TILE_ROOF, WHITE_METAL } from './parts/skins.ts';
  * Protocol gate on the D-100: three brick pavilions with flat red tiled caps in a half circle, a white beam with the name runs from one to the next.
  * Origin: middle of the footprint; -Z looks north-east to the motorway. Plan: OpenStreetMap; faces after a photograph of the university.
  */
-const BRICK: Skin = ['brick', '#8f4c3b'], CREAM: Skin = ['plaster', '#e8dfc6'], PANEL: Skin = ['glass-dark', '#3b4043'];
+const BRICK: Skin = ['brick', '#84574a'], CREAM: Skin = ['plaster', '#e8dfc6'], PANEL: Skin = ['glass-dark', '#3b4043'];
 const H = 5.3;
 
 export default {

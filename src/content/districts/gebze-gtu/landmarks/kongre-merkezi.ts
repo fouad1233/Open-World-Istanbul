@@ -12,7 +12,7 @@ import { WHITE, WHITE_METAL } from './parts/skins.ts';
  * south to the campus. Plan: OpenStreetMap; the south front after a photograph by the owner of the game, the vault after the official campus map.
  */
 const PLAN: readonly Vec2[] = [[37.2, 15.5], [33.4, 15.5], [33.4, 35.1], [-37.2, 35.1], [-37.2, -26.5], [-28.2, -26.5], [-28.2, -35.2], [26.8, -35.2], [26.8, -27.1], [37.2, -27.1]];
-const STONE: Skin = ['travertine', '#d8c7a6'], BRICK: Skin = ['brick', '#6f4336'], JOINT: Skin = ['concrete', '#b5a482'], STEP: Skin = ['granite', '#b7a59e'];
+const STONE: Skin = ['limestone-smooth', '#dccdae'], BRICK: Skin = ['brick', '#5b4139'], JOINT: Skin = ['concrete', '#b5a482'], STEP: Skin = ['concrete', '#e3d8d1'];
 /** Level of the hall, foot of the cornice, edge of the roof. */
 const FLOOR = 2.1, CORNICE = 10.7, TOP = 12.1;
 
@@ -92,9 +92,16 @@ export default {
       const skin = (z: number): { z: number; outline: Vec2[] } => ({ z, outline: [...arc(19.5, 3, 3.75), ...arc(19.5, 2.7, 3.5).reverse()] });
       b.mat('metal-painted', '#a9695d').loft([skin(-21.8), skin(21.8)], { capStart: true, capEnd: true });
     });
-    b.solid(() => b.mat('roof-felt').box(38, 3.6, 42, { x: -1, y: roof, z: 2, skip: 'b' }));
+    b.collideBox(38, 5, 42, { x: -1, y: roof, z: 2 });
     for (const [x, z, w, d] of [[-28, 3, 13, 48], [28.5, -4, 13, 34], [-1, 28, 38, 7], [-1, -27, 38, 9]] as const) solar(b, w, d, { x, y: roof, z });
     hut(b, 5, 2.6, 5, { x: 28, z: 24, y: roof });
+    // Paved square before the steps: pale slabs with yellowish lines.
+    b.solid(() => b.mat('plaza-stone', '#c9c0b8').box(84, 0.12, 22, { x: -2, z: -53.5 }));
+    if (b.detail) {
+      b.mat('limestone-smooth', '#cdbd86');
+      for (let x = -40; x <= 36; x += 9.5) b.box(0.22, 0.012, 22, { x, y: 0.12, z: -53.5, skip: 'b' });
+      for (const z of [-46.5, -56, -63]) b.box(84, 0.014, 0.22, { x: -2, y: 0.12, z, skip: 'b' });
+    }
     flight(b, -30.5, 14, -35.2);
     b.at({ ry: Math.PI }, () => flight(b, -36, 12, -35.1));
   },

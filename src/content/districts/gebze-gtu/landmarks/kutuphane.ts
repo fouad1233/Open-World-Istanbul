@@ -1,5 +1,4 @@
 import type { LandmarkBuilder, ModelBuilderApi, Vec2 } from '@contracts';
-import { potPlant } from '@kit/plants/index.ts';
 import { body, rect } from './parts/body.ts';
 import { bays, fields, glaze, over, plain, type Dress } from './parts/dress.ts';
 import { doorway } from './parts/entrance.ts';
@@ -11,10 +10,10 @@ import { BEIGE, GRANITE, WHITE, WHITE_METAL } from './parts/skins.ts';
  * Prof. Dr. Nejat Göyünç Library: two wings with one huge dark window each, a higher corner block with a glass pyramid and an open porch on white
  * columns under it. Origin: middle of the footprint; -Z looks north. Plan: OpenStreetMap; faces after the drone survey of Sefercik et al. (2021).
  */
-const JOINT: Skin = ['concrete', '#8f8479'], RED: Skin = ['granite', '#7c3b30'];
+const JOINT: Skin = ['concrete', '#a59a8d'], RED: Skin = ['granite', '#7c3b30'];
 const LOW = 8.6, WING = 9.6, HIGH = 12.6;
 const lines = (h: number): (readonly [number, number, Skin])[] => Array.from({ length: Math.floor(h / 0.95) }, (_, i) => [0.95 * (i + 1), 0.03, JOINT] as const);
-const beige: Dress = plain(BEIGE, lines(9)), white: Dress = plain(['ashlar-rough', '#dddcd7']);
+const beige: Dress = plain(BEIGE, lines(9)), white: Dress = plain(['limestone', '#e6e4dd']);
 
 /** Framed upright window in the beige piers. */
 const slot: Dress = over(beige, (f) => {
@@ -48,7 +47,7 @@ const entry: Dress = bays({ wall: WHITE, every: 3.4, pier: 0, from: 0.25, to: 7.
 
 /** Forecourt round the open corner: concentric squares in pale and pink stone, seats round a stone ring. */
 function forecourt(b: ModelBuilderApi): void {
-  const pale: Skin = ['granite', '#cbbda2'], pink: Skin = ['granite', '#a3857a'], tile = 4.6, y = 0.1;
+  const pale: Skin = ['granite', '#cbbda2'], pink: Skin = ['granite', '#a2928b'], tile = 4.6, y = 0.1;
   // Two strips before the north and the east side of the corner.
   for (const [x, z, nx, nz] of [[31.8, -40, 5, 5], [37.1, -21.6, 3, 3]] as const) {
     b.solid(() => b.mat(...pink).box(nx * tile, y, nz * tile, { x, z }));
@@ -61,7 +60,7 @@ function forecourt(b: ModelBuilderApi): void {
   b.at(38, y, -44, () => {
     b.mat('granite', '#7f7873').lathe([[1.5, 0], [1.5, 0.45], [1.1, 0.45], [1.1, 0.15]], { segments: 24 });
     b.mat('dirt').cylinder(1.1, 0.3, { segments: 24 });
-    if (b.detail) b.at(0, 0.3, 0, () => potPlant(b, 'olive'));
+    b.mat('hedge').sphere(0.85, { y: 0.2, segments: 14 });
     b.collideCylinder(1.5, 0.45);
   });
   // Red tiled summer houses at the edge of the lawn.

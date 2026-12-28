@@ -26,7 +26,7 @@ function flight(b: ModelBuilderApi, x: number, z: number, dir: 1 | -1, low: numb
   b.at({ x, z, y: low, ry: dir > 0 ? -Math.PI / 2 : Math.PI / 2 }, () => {
     // The builder climbs towards +Z, so the foot of the flight lies far away from the deck.
     b.at({ z: -steps * run }, () => {
-      b.solid(() => b.mat(...P).stairs(2.6, rise, run, b.lod === 2 ? 4 : steps));
+      b.solid(() => b.mat(...P).stairs(2.6, rise, run, b.lod === 2 ? 4 : steps, { solid: false }));
       if (b.detail) for (const s of [-1, 1]) for (const h of [0.95, 0.5]) b.mat('steel').tube([[s * 1.25, h, 0], [s * 1.25, DECK - low + h, steps * run]], 0.03, { segments: 6 });
     });
   });

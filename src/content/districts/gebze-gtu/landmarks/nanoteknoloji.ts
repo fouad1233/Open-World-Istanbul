@@ -14,7 +14,7 @@ const windows: Dress = punched({ wall: ['plaster', '#d9d8d2'], size: [2.1, 1.5],
 
 export default {
   build(b) {
-    const roof = body(b, { plan: PLAN, storeys: [4.2], parapet: 0.6, wall: plain(['plaster', '#d9d8d2']), coping: WHITE, sides: { front: windows, back: windows, left: windows, right: windows }, edges: { 9: over(windows, (f) => doorway(f, { w: 2.6, h: 2.5, d: 0.08, steps: 1, main: true })) } });
+    const roof = body(b, { plan: PLAN, storeys: [4.2], parapet: 0.6, wall: plain(['plaster', '#d9d8d2']), coping: WHITE, sides: { front: windows, back: windows, left: windows, right: windows }, edges: { 9: over(windows, (f) => doorway(f, { w: 2.6, h: 2.5, d: 0.08, steps: 1, name: 'NANOTEKNOLOJİ ENSTİTÜSÜ', letters: [0.3, 3.35, 0.03], main: true })) } });
     body(b, { plan: [[8, -12.4], [31.6, -12.4], [31.6, -1.6], [8, -1.6]], y: roof, storeys: [3.4], parapet: 0.5, wall: windows, coping: WHITE });
     b.at(-3, roof, -1.4, () => {
       b.mat(...WHITE).cylinder(6.4, 1, { segments: 8, flat: true, start: Math.PI / 8, caps: false });
@@ -24,7 +24,6 @@ export default {
         b.mat(...WHITE_METAL).tube([0, 0.35, 0.7, 1.05, 1.4].map(at), 0.06, { segments: 4 });
       }
     });
-    if (b.detail) b.at(-3, 3.3, -10.6, () => b.mat('metal-painted', '#22314e').text('NANOTEKNOLOJİ ENSTİTÜSÜ', 0.34, { depth: 0.05 }));
     plant(b, { x: 20, z: 3, y: roof }, 8, 2);
     plant(b, { x: -18, z: 0, y: roof }, 6, 0);
   },

@@ -11,7 +11,7 @@ import { hut, plant, solar } from './parts/roof.ts';
 const PLAN: readonly Vec2[] = [[-24.9, -34.1], [30.2, -34.1], [30.2, 34.1], [-24.2, 34.1], [-24.2, 6.8], [-30.2, 6.8], [-30.2, -10.6], [-24.9, -10.6]];
 const COURT = rect(4, 0, 24, 15);
 
-const WHITE: Skin = ['limestone-smooth', '#dfe0dc'], RED: Skin = ['granite', '#6b3029'], JOINT: Skin = ['concrete', '#b3b4b0'];
+const WHITE: Skin = ['limestone-smooth', '#dfe0dc'], RED: Skin = ['granite', '#5d332d'], JOINT: Skin = ['concrete', '#b3b4b0'];
 const LEVELS = [1.7, 5.6, 9.5];
 
 /** White slabs with their joints on a red foot. */
