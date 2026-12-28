@@ -1,5 +1,6 @@
 /** Wedding convoy: flags, horns, the bride's car in front. */
 import '@contracts/ext/drivers.ts';
+import { placeMusic } from '@kit/music/index.ts';
 import { flag } from '../props.ts';
 import { fair, hours, type CityEvent } from '../types.ts';
 
@@ -33,7 +34,8 @@ export default {
         }, 0.5 + i * 0.4);
       }
     })();
-    // The drum and the reed travel with the last car's friends on the pavement.
-    stage.sound('ambience.davul-zurna', { loop: true, volume: 0.8, ref: 18 });
+    // The band stands on the pavement with those who did not fit into the cars.
+    const audio = stage.ctx.services.tryGet('audio');
+    if (audio) stage.sound(placeMusic(audio, 'wedding'), { loop: true, volume: 0.5, ref: 18 });
   },
 } satisfies CityEvent;

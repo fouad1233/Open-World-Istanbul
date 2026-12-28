@@ -1,6 +1,6 @@
 /**
- * The news desk sits on the main thread, between the music worker and the radio: whenever a new stretch of music
- * starts, it writes the next segment (news, traffic, weather, a caller) for the hour and weather of that moment.
+ * The news desk sits between the station player and the radio: whenever a new piece of quiet music starts,
+ * it writes the next segment (news, traffic, weather, a caller) for the hour and weather of that moment.
  */
 import { SeededRng } from '@core/math/rng.ts';
 import type { RadioScene } from '@contracts/ext/radio-scene.ts';
@@ -38,6 +38,10 @@ export class NewsDesk implements StationVoice {
   nowPlaying(): { title: string; artist: string } {
     const now = this.onAir();
     return { title: now?.title ?? '', artist: now?.artist ?? '' };
+  }
+
+  ready(): boolean {
+    return this.bed.ready?.() ?? true;
   }
 
   stop(): void {

@@ -1,9 +1,11 @@
-/** Haber 34: talk radio. The worker only plays the quiet music bed; the desk writes the words here, for this hour. */
-import { createStation } from '@kit/music/engine/station-player.ts';
+/** Haber 34: talk radio. Quiet recordings run under the talk; the desk writes the words here, for this hour. */
+import { createStation } from '@kit/music/index.ts';
 import type { RadioStation } from '@contracts';
 import type { RadioScene } from '@contracts/ext/radio-scene.ts';
 import type { StationVoice } from '@contracts/ext/radio.ts';
 import { NewsDesk } from './desk.ts';
+import { records, sign } from './records.ts';
+import { links, slogans } from './words.ts';
 
 const bed = createStation({
   id: 'news-34',
@@ -12,7 +14,11 @@ const bed = createStation({
   genre: { tr: 'Haber, trafik, hava', en: 'News, traffic, weather' },
   dj: { tr: 'Nevin Tokgöz', en: 'Nevin Tokgöz' },
   color: '#2f9fd8',
-  worker: () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
+  records,
+  sign,
+  slogans,
+  links,
+  level: 0.3,
 });
 
 let scene: () => RadioScene | null = () => null;

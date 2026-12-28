@@ -1,4 +1,7 @@
-import { createStation } from '@kit/music/engine/station-player.ts';
+/** Galata Caz: swing, bossa and late saxophones from a stone cellar under the tower. */
+import { createStation } from '@kit/music/index.ts';
+import { records, sign } from './records.ts';
+import { links, slogans } from './words.ts';
 
 export default createStation({
   id: 'jazz-galata',
@@ -7,5 +10,8 @@ export default createStation({
   genre: { tr: 'Caz', en: 'Jazz' },
   dj: { tr: 'Feridun Kısıkses', en: 'Feridun Kısıkses' },
   color: '#c9a23f',
-  worker: () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
+  records,
+  sign,
+  slogans,
+  links,
 });

@@ -1,4 +1,5 @@
 /** Three musicians and a small audience on the pavement. */
+import { placeMusic } from '@kit/music/index.ts';
 import { fair, hours, type CityEvent } from '../types.ts';
 
 export default {
@@ -11,6 +12,7 @@ export default {
     stage.person('musician', 0.1, 1, { anim: 'clap', hold: 'darbuka' });
     stage.person('musician', 1.2, 0.6, { anim: 'play-saz', hold: 'saz' });
     stage.crowd(8, 3.4, ['local-man', 'local-woman', 'student', 'tourist', 'elder-woman'], ['clap', 'listen', 'listen', 'selfie']);
-    stage.sound('ambience.street-band', { loop: true, ref: 10 });
+    const audio = stage.ctx.services.tryGet('audio');
+    if (audio) stage.sound(placeMusic(audio, 'street-band'), { loop: true, volume: 0.4, ref: 10 });
   },
 } satisfies CityEvent;

@@ -2,10 +2,13 @@
 import type { Recording } from '@kit/music/index.ts';
 
 export const records: readonly Recording[] = [
-  { file: 'carolina-shout', title: 'Carolina Shout', artist: 'James P. Johnson', seconds: 163.97 },
-  { file: 'harlem-strut', title: 'The Harlem Strut', artist: 'James P. Johnson', seconds: 151.69 },
-  { file: 'jazz-slower', title: 'Jazz, Slower', artist: 'Pro Sensory', seconds: 168.96 },
-  { file: 'one-step-at-a-time', title: 'One Step at a Time', artist: 'Pro Sensory', seconds: 153.16 },
-  { file: 'red-moon', title: 'Red Moon', artist: 'Pro Sensory', seconds: 132.36 },
-  { file: 'midnight-cruiser', title: 'Midnight Cruiser', artist: 'Zane Little Music', seconds: 144.46 },
+  { file: 'sailing-away', title: 'Sailing Away', artist: 'HoliznaCC0', seconds: 155.01 },
+  { file: 'swing-party', title: 'Swing Party', artist: 'Beat Mekanik (JMHBM)', seconds: 146.83 },
+  { file: 'the-urban-gentry', title: 'The Urban Gentry', artist: 'Beat Mekanik (JMHBM)', seconds: 164.13 },
+  { file: 'swingin-richards', title: 'Swingin\' Richards', artist: 'HoliznaCC0', seconds: 131.92 },
+  { file: 'night-on-the-docks', title: 'Night on the Docks - Sax', artist: 'Kevin MacLeod', seconds: 170.08 },
+  { file: 'oriental-bossa', title: 'Oriental Bossa', artist: 'John Bartmann', seconds: 117.89 },
+  { file: 'someone-elses-memories', title: 'Someone Else\'s Memories', artist: 'Revolution Void', seconds: 222.48 },
 ];
+
+export const sign: Recording = { file: 'sign-jazz-galata', title: 'George Street Shuffle', artist: 'Kevin MacLeod', seconds: 12.04 };
