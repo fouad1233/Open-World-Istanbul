@@ -77,7 +77,7 @@ The machines of GitHub have no real graphics card, so the seconds and pictures p
 | --- | --- | --- |
 | Windows Server 2025 | the processor (WARP): WebGPU over Direct3D 12, the same way as with a card | `--enable-unsafe-webgpu --ignore-gpu-blocklist` |
 | macOS 26, Apple chip | a virtual Metal card | none |
-| macOS 26, Intel | nothing: neither the machine nor SwiftShader can draw there. Only the double click is tried, and shows the message of the shell. Through Rosetta on an Apple chip the program had not reached the start of the game after twenty minutes | |
+| macOS 26, Intel | nothing: neither the machine nor SwiftShader can draw there. Only the double click is tried, and shows the message of the shell. Through Rosetta on an Apple chip the program had not reached the start screen after twenty minutes | |
 
 The switches stand in the workflow, not in the program: a player never gets them.
 

@@ -4,8 +4,8 @@ const NO_CARD = {
   title: 'Open World İstanbul',
   message: 'Ekran kartına ulaşılamadı\nThe graphics card cannot be reached',
   detail: [
-    'Şehri çizmek için WebGPU ya da WebGL2 gerekiyor; bu bilgisayarda ikisi de açılmadı. Ekran kartının sürücüsünü güncelleyip bilgisayarı yeniden başlatmak çoğu zaman yeter. Uzak masaüstünde ve sanal makinelerde oyun açılmayabilir.',
-    'The city is drawn with WebGPU or WebGL2, and neither starts on this computer. Updating the driver of the graphics card and restarting usually helps. The game may not open over remote desktop or in a virtual machine.',
+    "Şehri çizmek için WebGPU ya da WebGL2 gerekiyor; bu bilgisayarda ikisi de açılmadı. Çoğu zaman ekran kartının sürücüsünü, Mac'te macOS'i güncelleyip bilgisayarı yeniden başlatmak yeter. Uzak masaüstünde ve sanal makinelerde oyun açılmayabilir.",
+    'The city is drawn with WebGPU or WebGL2, and neither starts on this computer. It usually helps to update the driver of the graphics card, on a Mac macOS itself, and to restart. The game may not open over remote desktop or in a virtual machine.',
   ].join('\n\n'),
   buttons: ['Kapat / Close'],
 };
