@@ -56,11 +56,6 @@ jobs:
           sparse-checkout: |
             desktop
             public/icons
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: desktop/package-lock.json
       - uses: actions/download-artifact@v8
         with:
           name: web
@@ -80,14 +75,46 @@ jobs:
         run: |
           mkdir try smoke
           if [ "$RUNNER_OS" = macOS ]; then ditto -x -k dist/*.zip try; else 7z x -bso0 -bsp0 -otry dist/*.zip; fi
-          # For the first runs only: the screen and the icon as somebody in front of the machine sees them.
-          if [ "$RUNNER_OS" = macOS ]; then
-            osascript -l JavaScript -e 'ObjC.import("AppKit"); const i = $.NSWorkspace.sharedWorkspace.iconForFile($(ObjC.unwrap($.NSFileManager.defaultManager.currentDirectoryPath) + "/try/Open World Istanbul 0.8/Open World Istanbul.app")); i.setSize({ width: 256, height: 256 }); $.NSBitmapImageRep.imageRepWithData(i.TIFFRepresentation).representationUsingTypeProperties($.NSBitmapImageFileTypePNG, $()).writeToFileAtomically($("smoke/icon.png"), true)' || true
-            (for i in 1 2 3 4 5 6; do sleep 20; screencapture -x "smoke/screen-$i.png"; done) &
-          else
-            (for i in 1 2 3 4 5 6; do sleep 45; powershell -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; [Drawing.Icon]::ExtractAssociatedIcon((Resolve-Path 'try/Open World Istanbul 0.8/Open World Istanbul.exe').Path).ToBitmap().Save('smoke/icon.png'); \$b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; \$i=New-Object Drawing.Bitmap \$b.Width,\$b.Height; [Drawing.Graphics]::FromImage(\$i).CopyFromScreen(0,0,0,0,\$i.Size); \$i.Save('smoke/screen-$i.png')"; done) &
+          # For the first runs only: the screen as somebody in front of the machine sees it.
+          if [ "$RUNNER_OS" = Windows ]; then
+            powershell -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; foreach (\$n in 1..7) { Start-Sleep 20; \$b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; \$i=New-Object Drawing.Bitmap \$b.Width,\$b.Height; [Drawing.Graphics]::FromImage(\$i).CopyFromScreen(0,0,0,0,\$i.Size); \$i.Save((Join-Path (Get-Location) \"smoke/screen-\$n.png\")) }" &
           fi
           try/*/"${{ matrix.program }}" --smoke=smoke ${{ matrix.flags }}
+      # For the first runs only: what the systems say to a program that comes from the internet and is signed by nobody.
+      - name: First start on a Mac
+        if: always() && matrix.name == 'Mac Apple chip'
+        timeout-minutes: 4
+        run: |
+          app="try/Open World Istanbul 0.8/Open World Istanbul.app"
+          spctl --status || true
+          spctl -a -vvv "$app" || true
+          codesign -dvv "$app" 2>&1 | head -12
+          xattr -wr com.apple.quarantine "0083;$(printf %x "$(date +%s)");Safari;$(uuidgen)" "$app"
+          open "$app" || true
+          sleep 15
+          screencapture -x smoke/first-start-1.png
+          osascript -e 'tell application "System Events" to key code 53' || true
+          open "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security"
+          sleep 15
+          screencapture -x smoke/first-start-2.png
+      - name: First start on Windows
+        if: always() && matrix.name == 'Windows'
+        timeout-minutes: 4
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $exe = (Resolve-Path 'try/Open World Istanbul 0.8/Open World Istanbul.exe').Path
+          Set-Content -Path $exe -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3`r`nHostUrl=https://github.com/"
+          (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer').SmartScreenEnabled
+          (Get-AuthenticodeSignature $exe).Status
+          Start-Process explorer.exe -ArgumentList "`"$exe`""
+          foreach ($n in 1..2) {
+            Start-Sleep 12
+            $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $i = New-Object Drawing.Bitmap $b.Width, $b.Height
+            [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size)
+            $i.Save((Join-Path (Get-Location) "smoke/first-start-$n.png"))
+          }
       - name: What it saw
         if: always()
         run: cat smoke/log.json | tee -a "$GITHUB_STEP_SUMMARY"

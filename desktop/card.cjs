@@ -3,7 +3,7 @@ const askCard = (page) => page.executeJavaScript(`(${look})()`);
 
 /** Runs in the page. The same question as in src/modules/engine/render/gpu.ts. */
 async function look() {
-  const software = /swiftshader|llvmpipe|software|basic render/i;
+  const software = /swiftshader|llvmpipe|warp|software|basic render/i;
   const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance', featureLevel: 'compatibility' }).catch(() => null);
   if (adapter) {
     const { vendor, architecture, description, isFallbackAdapter } = adapter.info, name = [vendor, architecture, description].filter(Boolean).join(' ');

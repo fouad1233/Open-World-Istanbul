@@ -5,11 +5,11 @@
 const { app } = require('electron');
 const { mkdirSync, writeFileSync } = require('node:fs');
 const { join, resolve } = require('node:path');
+const { setTimeout: sleep } = require('node:timers/promises');
 const { askCard } = require('./card.cjs');
 
 /** Seconds: the longest wait for the city (without a graphics card it takes many minutes), and how long the pictures are counted. */
 const LIMIT = 1500, COUNT = 10;
-const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 async function smoke(win, target, load) {
   const page = win.webContents, folder = resolve(target), born = process.getCreationTime() ?? Date.now(), errors = new Map();
@@ -50,10 +50,10 @@ async function smoke(win, target, load) {
     log.card = await askCard(page);
     const { webgpu, webgl2, gpu_compositing: windows } = app.getGPUFeatureStatus();
     log.chromiumSays = { webgpu, webgl2, windows };
-    if (log.card?.software) win.setContentSize(854, 480);
-
     await until(() => window.owi?.services.tryGet('menus')?.current === 'start');
     log.secondsToStart = seconds();
+    // The loading cover fades slowly.
+    await sleep(3000);
     await picture('1-start');
     log.notRunning = await ask(() => [...window.owi.reports.values()].filter((r) => r.state !== 'running').map((r) => `${r.id} ${r.state}: ${r.reason ?? ''}`));
     await ask(() => {
@@ -68,11 +68,15 @@ async function smoke(win, target, load) {
     log.secondsToCity = seconds();
     await picture('2-city');
     Object.assign(log, await ask(count, COUNT));
+    // The question of a new game covers half of the street.
+    await ask(() => [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Eğitimi geç'))?.click());
+    await sleep(3000);
     if (isSheet(await picture('3-later'))) throw new Error('the picture is empty');
     if (log.notRunning.length) throw new Error('modules do not run');
     win.setFullScreen(true);
-    // A Mac takes its time to slide the window over.
+    // A Mac takes its time to slide the window over, and a larger picture needs new shaders.
     await sleep(4000);
+    await Promise.race([until(() => window.owi.services.get('render').compiling === 0), sleep(60000)]);
     log.fullScreen = win.isFullScreen() && (await ask(() => document.fullscreenElement !== null));
     await picture('4-full-screen');
     page.debugger.detach();

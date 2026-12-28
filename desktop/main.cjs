@@ -3,6 +3,7 @@ const { app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, screen, shell 
 const { mkdtempSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
+const { setTimeout: sleep } = require('node:timers/promises');
 const { pathToFileURL } = require('node:url');
 const { askCard } = require('./card.cjs');
 const { menu } = require('./menu.cjs');
@@ -35,19 +36,26 @@ function open() {
   if (maximized) win.maximize();
   if (fullScreen) win.setFullScreen(true);
   win.on('close', (event) => {
+    event.preventDefault();
     if (leaving) return;
     leaving = true;
-    event.preventDefault();
     remember(memory, win);
-    // The game saves when it is no longer seen. The player sees the window go at once; the save gets the time to reach the disk.
-    win.hide();
-    setTimeout(() => win.destroy(), 1000);
+    void leave();
   });
   connectFullScreen();
   stayInside(win.webContents);
   if (test) return smoke(win, test, () => win.loadURL(ADDRESS));
   win.webContents.on('render-process-gone', (_event, { reason }) => reason !== 'clean-exit' && restart());
   return win.loadURL(ADDRESS).then(checkCard);
+}
+
+/** The game saves when it is no longer seen. The player sees the window go at once; the save gets the time to reach the disk. */
+async function leave() {
+  win.hide();
+  // The answer comes when the page has heard of it. A dead page never answers.
+  await Promise.race([win.webContents.executeJavaScript('0').catch(() => {}), sleep(5000)]);
+  await sleep(500);
+  win.destroy();
 }
 
 /** The window fills the screen, not the page (see preload.cjs), so the page has to be told. */
