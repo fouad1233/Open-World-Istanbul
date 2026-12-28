@@ -14,6 +14,7 @@ flowchart LR
     T --> D[decks.ts] --> G & SO[solid]
     K --> F[fixtures.ts<br/>gutters, drains, covers, trenches] --> M[marks]
     T --> P[paint.ts] --> M
+    AF[airfield.json of a district] --> A[airfield.ts<br/>runway paint, lamps, slab joints] --> M
     T --> B[barriers.ts] --> SO & SC[screens]
     D --> SC
     Q[quay.ts<br/>wall at the sea] --> SO
@@ -69,3 +70,8 @@ not drawn here: the terrain shows them with edges that grow over.
 - Zebra ends, corners and trenches are chosen by `hash2` of the world position, so a tile always looks the same.
 
 **Debugging:** F3 → World: time and triangles of the last tile, and a slider for wear. `npm run -s shot -- game --at 41.0369,28.9851 --only render,world,terrain,streets`.
+
+## Airfields
+
+`build/airfield.ts` paints every `src/content/districts/*/airfield.json` onto near tiles, inside the marks mesh: no extra draw call. Slab joints are in the
+detail range. Lamps are one quad each (`MARK.lamp`) that the vertex shader turns to the camera; they give no light. Nothing of it shows where the near level of a tile is not loaded.

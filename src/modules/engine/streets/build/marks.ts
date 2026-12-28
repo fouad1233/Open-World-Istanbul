@@ -1,7 +1,7 @@
 import type { MeshWriter } from './buffers.ts';
 import { drape, type Sink } from './drape.ts';
 import { mitres, simplify } from './line.ts';
-import type { Mark } from './mark-kinds.ts';
+import { MARK, type Mark } from './mark-kinds.ts';
 import { LIFT, PAINT_LIFT, type Plan } from './plan.ts';
 import { fill, quad, type Region, split } from './region.ts';
 
@@ -63,6 +63,14 @@ export class MarkWriter implements Sink {
 
   triangle(a: number, b: number, c: number): void {
     this.#out.triangle(a, b, c);
+  }
+
+  /** A lamp 35 cm above the ground: four vertices in one point, the shader opens them towards the camera. */
+  lamp(x: number, z: number, colour: number): void {
+    const y = this.#plan.relief.height(x, z) + LIFT + 0.35;
+    const [a, b, c, d] = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => this.#out.vertex(x, y, z, 0, 1, 0, u, v, MARK.lamp, 0, colour * 255, 0));
+    this.#out.triangle(a, b, c);
+    this.#out.triangle(a, c, d);
   }
 
   /** Any area in the frame that starts at (x, z) and looks along (dx, dz). */

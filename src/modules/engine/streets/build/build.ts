@@ -3,6 +3,7 @@ import type { TileData } from '@contracts';
 import { hash2 } from '@core/math/index.ts';
 import { GROUND } from '@kit/world/index.ts';
 import { lookIndex, LOOKS, lookOf } from '../looks.ts';
+import { buildAirfield, buildSlabJoints } from './airfield.ts';
 import { buildBarriers } from './barriers.ts';
 import { Boxes } from './boxes.ts';
 import { MeshWriter, SolidWriter } from './buffers.ts';
@@ -51,6 +52,7 @@ export function buildStreets(tile: TileData, ways: readonly BridgeWay[] = [], wa
   buildPaint(plan, tile.marks, marks, () => undefined);
   if (tile.deckMarks) buildPaint(plan, tile.deckMarks, marks, (x, z) => deckAt(decks, x, z)?.built.top);
   else paintWays(plan, ways, decks, marks);
+  buildAirfield(plan, marks);
   for (const p of polygons) if (isAsphalt(p.ground)) buildVerges(plan, p.region, markMesh);
   buildBarriers(plan, solid, screens, boxes);
   buildQuay(plan, walls, solid);
@@ -60,6 +62,7 @@ export function buildStreets(tile: TileData, ways: readonly BridgeWay[] = [], wa
   kerbTops(kerbs, ground);
   buildGutters(plan, kerbs.lines, markMesh);
   buildFixtures(plan, kerbs.lines, marks);
+  buildSlabJoints(plan, marks);
 
   return { ground: ground.done(groundBase), marks: markMesh.done(markBase), solid: solid.done(), screens: screens.done(), firm: collisionCells(4, ground, deckTriangles, boxes.data), raised: collisionCells(8, ground, raised, []), ms: performance.now() - started };
 }
