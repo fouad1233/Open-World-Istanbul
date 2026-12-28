@@ -24,7 +24,8 @@ interface Row { key: TileKey; index: number; x: number; z: number; high: number;
 /** All buildings beyond the loaded tiles: one instanced draw call for houses, one for mosques. */
 export class FarCity {
   readonly root = new Group();
-  readonly #data: JobMap['buildings/far']['out'];
+  /** Without the boxes: those live in the texture. */
+  readonly #data: Omit<JobMap['buildings/far']['out'], 'boxes'>;
   readonly #start: Uint32Array;
   readonly #rows: Row[] = [];
   readonly #byKey = new Map<TileKey, Row>();
@@ -45,11 +46,11 @@ export class FarCity {
   readonly #eye = new Vector3(Infinity, 0, 0);
   level: QualityLevel = 'high';
 
-  constructor(data: JobMap['buildings/far']['out'], far: FarData) {
+  constructor({ boxes: packed, ...data }: JobMap['buildings/far']['out'], far: FarData) {
     this.#data = data;
     this.#start = far.buildings.start;
-    const texels = data.boxes.length / 4, height = Math.max(1, Math.ceil(texels / FAR_ROW)), full = new Float32Array(FAR_ROW * height * 4);
-    full.set(data.boxes);
+    const texels = packed.length / 4, height = Math.max(1, Math.ceil(texels / FAR_ROW)), full = new Float32Array(FAR_ROW * height * 4);
+    full.set(packed);
     const boxes = new DataTexture(full, FAR_ROW, height, RGBAFormat, FloatType);
     boxes.magFilter = boxes.minFilter = NearestFilter;
     boxes.name = 'buildings-far';

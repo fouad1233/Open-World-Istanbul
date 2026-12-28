@@ -29,12 +29,26 @@ export function gridNormals(heights: Float32Array, row: number, rows: number, ce
   return out;
 }
 
+function isPlain(classes: Uint8Array, at: number, width: number, scale: number, first: number): boolean {
+  for (let y = 0; y < scale; y++) for (let x = 0; x < scale; x++) if (classes[at + y * width + x] !== first) return false;
+  return true;
+}
+
 /** Averages `scale` x `scale` cells of a class raster into sRGB colours; alpha = how natural the ground is. */
 export function paintClasses(classes: Uint8Array, width: number, height: number, scale: number, pick: (look: GroundLook) => Rgb): Uint8Array {
   const w = Math.ceil(width / scale), h = Math.ceil(height / scale), out = new Uint8Array(w * h * 4);
   const table = new Float32Array(256 * 4);
   LOOKS.forEach((l, i) => table.set([...pick(l), l.natural], i * 4));
+  // Most squares are one class, open sea above all: their colour is worked out once.
+  const plain = Uint8Array.from(table, (v, i) => (i % 4 === 3 ? Math.round(v * 255) : toByte(v))), whole = new Uint32Array(plain.buffer), texels = new Uint32Array(out.buffer);
+  const right = width - scale, low = height - scale;
   for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const first = classes[j * scale * width + i * scale]!;
+    if (i * scale <= right && j * scale <= low && isPlain(classes, (j * width + i) * scale, width, scale, first)) {
+      texels[k >> 2] = whole[first]!;
+      k += 4;
+      continue;
+    }
     let r = 0, g = 0, b = 0, a = 0, n = 0;
     for (let y = j * scale; y < Math.min(height, (j + 1) * scale); y++) for (let x = i * scale; x < Math.min(width, (i + 1) * scale); x++, n++) {
       const t = classes[y * width + x] * 4;
