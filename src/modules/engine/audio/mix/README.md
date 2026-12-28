@@ -13,7 +13,7 @@ flowchart LR
 ```
 
 - Half volume at `refDistance`, then 6 dB per doubling, silent at 60 times that distance.
-- At most 28 voices, at most 10 of them engines and wheels; on a phone 14 and 5, and no reverb. Score = loudness at the ear x importance, what the player does himself 8 times, the city half; a sounding voice has a small advantage.
+- At most 28 voices, at most 10 of them engines and wheels and at most 21 of them loops; on a phone 14, 5 and 9, and no reverb. The places that loops leave free are for single sounds: a shot must not throw an engine out. Score = loudness at the ear x importance, what the player does himself 8 times, the city half; a sounding voice has a small advantage.
 - Loops without a voice keep their parameters and start again later; one-shots are dropped.
 - Important one-shots farther than 120 m arrive late, at 343 m/s.
 - Speeds for the Doppler effect are measured with the time of the game. The clock of the loudspeaker leaps by 20 ms and more: with it every car that kept up with the player warbled.

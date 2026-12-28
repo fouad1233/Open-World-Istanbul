@@ -8,9 +8,9 @@ const WORLD = new Set<AudioBus>(['sfx', 'engine', 'ambience', 'voice']);
 const LIMIT_DB = -7, RATIO = 20;
 /**
  * The one gain of the whole game, for the default sliders. Goals: a busy square -26 LUFS, a car with its radio -24, a chase -20, see the README.
- * The small loudspeaker of a phone gets 5 dB more.
+ * The small loudspeaker of a phone gets 6.5 dB more.
  */
-export const LOUD = { computer: 3.8, phone: 6.8 };
+export const LOUD = { computer: 3.8, phone: 8 };
 /** What the world does when no picture has come for `after` seconds: it sinks to `left`. */
 export const HANG = { after: 0.5, tau: 0.25, left: 0.1 };
 /** Engines, exhausts, tyres and the wind around the car run for hours: they stay in the background, whatever else plays.

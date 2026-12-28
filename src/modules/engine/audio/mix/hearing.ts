@@ -61,14 +61,18 @@ export interface Candidate {
   sounding: boolean;
   /** Built from many nodes (engines, wheels). */
   heavy: boolean;
+  loop: boolean;
   /** So many of the same kind at once are enough: ten diesels are no more than three. */
   most: number;
 }
 
-/** Voices at the same time, and how many of them may be engines and wheels. Everybody else is silent and costs nothing. */
-export interface Limits { voices: number; heavy: number }
-export const COMPUTER: Limits = { voices: 28, heavy: 10 };
-export const PHONE: Limits = { voices: 14, heavy: 5 };
+/**
+ * Voices at the same time, how many of them may be engines and wheels, and how many may be loops. The rest is kept free for single sounds:
+ * without it every shot throws an engine out, which comes back a moment later. Everybody else is silent and costs nothing.
+ */
+export interface Limits { voices: number; heavy: number; loops: number }
+export const COMPUTER: Limits = { voices: 28, heavy: 10, loops: 21 };
+export const PHONE: Limits = { voices: 14, heavy: 5, loops: 9 };
 /** Below this score nobody would notice the sound: about -62 dB. */
 export const INAUDIBLE = 0.0008;
 
@@ -85,13 +89,14 @@ export function electVoices<T extends Candidate>(all: Iterable<T>, out: T[], lim
   for (const c of all) if (c.score > INAUDIBLE * (c.sounding ? 0.6 : 1)) out.push(c);
   out.sort(byStrength);
   same.clear();
-  let n = 0, heavy = 0;
+  let n = 0, heavy = 0, loops = 0;
   for (const c of out) {
     if (n === limits.voices) break;
     const k = same.get(c.id) ?? 0;
-    if (k >= c.most || (c.heavy && heavy >= limits.heavy)) continue;
+    if (k >= c.most || (c.heavy && heavy >= limits.heavy) || (c.loop && loops >= limits.loops)) continue;
     same.set(c.id, k + 1);
     if (c.heavy) heavy++;
+    if (c.loop) loops++;
     out[n++] = c;
   }
   out.length = n;

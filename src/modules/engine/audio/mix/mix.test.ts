@@ -26,12 +26,17 @@ describe('hearing', () => {
 });
 
 describe('election', () => {
-  const make = (n: number, o: Partial<Candidate>): Candidate[] => Array.from({ length: n }, (_, i) => ({ score: 0.1 + i / 1000, sounding: false, heavy: false, most: Infinity, id: `${i}`, ...o }));
+  const make = (n: number, o: Partial<Candidate>): Candidate[] => Array.from({ length: n }, (_, i) => ({ score: 0.1 + i / 1000, sounding: false, heavy: false, loop: false, most: Infinity, id: `${i}`, ...o }));
   it('keeps the limits and prefers the loudest', () => {
     const all = [...make(100, {}), ...make(50, { heavy: true, score: 1 })];
     const best = electVoices(all, []);
     expect(best).toHaveLength(COMPUTER.voices);
     expect(best.filter((c) => c.heavy)).toHaveLength(COMPUTER.heavy);
+  });
+  it('keeps room for single sounds, so that a shot throws no engine out', () => {
+    const best = electVoices([...make(40, { loop: true, score: 1 }), ...make(5, { score: 0.01 })], []);
+    expect(best.filter((c) => c.loop)).toHaveLength(COMPUTER.loops);
+    expect(best.filter((c) => !c.loop)).toHaveLength(5);
   });
   it('takes only so many of a kind', () => {
     const best = electVoices([...make(8, { id: 'engine.diesel', most: 3 }), ...make(2, { id: 'horn' })], []);
@@ -40,8 +45,8 @@ describe('election', () => {
   });
   it('leaves out what nobody can hear, and does not swap equals', () => {
     expect(electVoices(make(5, { score: 0.0001 }), [])).toHaveLength(0);
-    const old = { score: 0.1, sounding: true, heavy: false, most: 9, id: 'a' }, rival = { score: 0.12, sounding: false, heavy: false, most: 9, id: 'b' };
-    expect(electVoices([rival, old], [], { voices: 1, heavy: 1 })).toEqual([old]);
+    const old = { score: 0.1, sounding: true, heavy: false, loop: true, most: 9, id: 'a' }, rival = { score: 0.12, sounding: false, heavy: false, loop: true, most: 9, id: 'b' };
+    expect(electVoices([rival, old], [], { voices: 1, heavy: 1, loops: 1 })).toEqual([old]);
   });
 });
 

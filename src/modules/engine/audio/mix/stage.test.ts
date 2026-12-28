@@ -107,8 +107,11 @@ describe('Stage', () => {
     const { stage, run } = setup(phone);
     const sounding = Array.from({ length: 80 }, (_, i) => stage.register(`x.${i}`, () => ({ stop() {} })) ?? stage.play(`x.${i}`, { position: { x: 1 + i, y: 0, z: 0 } }));
     run(33, 5);
-    expect(stage.stats.voices).toBe(limits.voices);
-    expect(sounding.map((h) => (h as unknown as { sounding: boolean }).sounding).indexOf(false)).toBe(limits.voices);
+    expect(stage.stats.voices).toBe(limits.loops);
+    expect(sounding.map((h) => (h as unknown as { sounding: boolean }).sounding).indexOf(false)).toBe(limits.loops);
+    // A burst of shots takes the places that are kept free; no loop loses its voice.
+    for (let i = 0; i < 20; i++) stage.register(`s.${i}`, () => ({ stop() {}, duration: 0.3 })), stage.play(`s.${i}`, { loop: false, position: { x: 1, y: 0, z: 0 } }), run(200);
+    expect(sounding.filter((h) => (h as unknown as { sounding: boolean }).sounding)).toHaveLength(limits.loops);
   });
 
   it('starts at once what is ready, and drops a one-shot whose file comes too late', async () => {

@@ -6,7 +6,7 @@ it('gives up voices while the sound is torn, and takes them back when it has bee
   const r = new Relief(COMPUTER);
   let lost = 0;
   for (let s = 0; s < 3; s++) r.step((lost += 0.2));
-  expect(r.limits).toEqual({ voices: 16, heavy: 6 });
+  expect(r.limits).toEqual({ voices: 16, heavy: 6, loops: 12 });
   for (let s = 0; s < 30; s++) r.step((lost += 0.2));
   expect(r.limits.voices).toBe(10);
   for (let s = 0; s < 200; s++) r.step(lost);

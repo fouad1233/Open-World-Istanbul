@@ -59,13 +59,13 @@ Integrated loudness in LUFS with the default sliders, measured with `ffmpeg -af 
 | police chase with shots | -20.0 | -21.3 | -20 |
 | highest true peak, dB | -4.7 | -5.0 | below -1 |
 
-A phone gets 5 dB more in front of the limiter. The voice of the browser does not run through the desk, its level was never measured.
+A phone gets 6.5 dB more in front of the limiter (goal: -18 on average). The voice of the browser does not run through the desk, its level was never measured.
 
 ## What must never come back
 
 - **Sounds that a device calculates at the start.** They waited behind the jobs of the map: in the first scene every step was lost and the crowd came after 25 s. Everything is read from files now.
 - **Voices that nobody steers.** When the main thread hangs, an engine stays on one tone and short loops run round and round. `Desk.steered()` is called for every picture; without it the world sinks after half a second and is back within 50 ms.
-- **More voices than the device can render.** Chrome counts how often the loudspeaker had nothing to play. [`mix/relief.ts`](mix/relief.ts) gives up voices as long as that number grows.
+- **More work than the audio thread gets time for.** Chrome counts how often the loudspeaker had nothing to play. In the first minute at Taksim and in the car version 0.8 had 1980 such breaks (20 s of 82 s) on a busy test machine, now there are 3. [`mix/relief.ts`](mix/relief.ts) gives up voices as long as that number grows.
 - **Speeds measured with the clock of the loudspeaker.** It leaps; every hitch bent the pitch of everything outside.
 - **A new song at every shop door.** One foreign radio at a time, and it stays until it is out of reach.
 

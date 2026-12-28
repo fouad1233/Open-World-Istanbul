@@ -6,7 +6,7 @@
  *   ?only=name plays one scene
  *   ?stall=ms  the game hangs twice for so long during the drive; ?radio=0 leaves the radio off, ?record=60 = a recorded song is on the air 60 s after the start
  *   ?line=n    all files come over one line of n Mbit/s while 22 MB of map load (see `stand-line.mjs`)
- *   ?buses=1   a meter on every bus
+ *   ?buses=1   a meter on every bus; ?bare=1 no recorder and no meters at all, only what the browser counts
  *   ?phone=1   as on a phone: fingers only
  *   ?dial=n    one more scene, `dial`: another station every n seconds; ?profile=1 also stores what the main thread does and waits for
  */
@@ -17,8 +17,9 @@ import { Services } from '@core/kernel/service-registry.ts';
 import { SeededRng } from '@core/math/rng.ts';
 import { buses, drain, meterBuses, probe, recordedFrom, second, slow, watchLimiter, type Second } from './stand-probe.ts';
 
-probe();
-const q = new URLSearchParams(location.search), FRAME = Number(q.get('frame') ?? 33);
+const q = new URLSearchParams(location.search);
+probe(!q.has('bare'));
+const FRAME = Number(q.get('frame') ?? 33);
 const [jobs, audioModule, ambience, radio] = (await Promise.all([
   import('@modules/engine/jobs/index.ts'), import('@modules/engine/audio/index.ts'), import('@modules/gameplay/ambience/index.ts'), import('@modules/gameplay/radio/index.ts'),
 ])).map((m) => m.default as GameModule);

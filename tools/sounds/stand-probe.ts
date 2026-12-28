@@ -34,7 +34,8 @@ function time(on: object, names: readonly string[]): void {
   }
 }
 
-export function probe(): void {
+/** `record`: also puts a recorder behind the last node. Its thread starts with a short break, so a count of breaks is made without it. */
+export function probe(record: boolean): void {
   const { connect, disconnect } = AudioNode.prototype;
   plain = connect as typeof plain;
   time(HTMLMediaElement.prototype, ['load', 'play', 'pause', 'currentTime', 'src', 'readyState', 'paused', 'ended']);
@@ -48,7 +49,7 @@ export function probe(): void {
     live.set(this, this.constructor.name.replace(/Node$/, ''));
     if (to instanceof AudioNode) next.set(this, to);
     if (this instanceof DynamicsCompressorNode && this.context instanceof AudioContext) limiter = this;
-    if (to === (this.context.destination as AudioNode) && this.context instanceof AudioContext) void tap(this.context, this);
+    if (record && to === (this.context.destination as AudioNode) && this.context instanceof AudioContext) void tap(this.context, this);
     return (connect as (...a: unknown[]) => never).call(this, to, ...rest);
   } as never;
   AudioNode.prototype.disconnect = function (this: AudioNode, ...a: unknown[]) {

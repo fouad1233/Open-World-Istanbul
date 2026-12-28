@@ -180,6 +180,9 @@ if __name__ == '__main__':
     items = []
     for name in args[1:]:
         rate, x, r = load(args[0], name)
+        if r['first'] < 0:
+            print(f'== {name}, without a recorder: the machine waited {r["starved"]:.1f} s for memory; breaks {r["played"]["underrunEvents"]}, {r["played"]["underrunDuration"]:.2f} s of {r["played"]["totalDuration"]:.0f} s; audio thread {np.mean([sum(u.values()) for u in r["usage"][1:-1]]):.2f} of a core')
+            continue
         table(name, r, measure(rate, x, r))
         levels(args[0], name, rate, x, r)
         print('main thread kept by one call:', r.get('slow', [])[:20], '; frames later than 700 ms:', [(s['t'], s['wait']) for s in r['seconds'] if s.get('wait', 0) > 700])
