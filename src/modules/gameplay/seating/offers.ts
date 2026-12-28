@@ -32,7 +32,8 @@ export function offerOf(spot: WorldSpot): Offer | null {
 }
 
 /** Tags that say what a seat looks like; every other tag of a seat with a table is the id of its shop. */
-const PLAIN = new Set(['bench', 'chair', 'stool', 'quay', 'wall', 'steps', 'edge', 'ferry', 'tram', 'bus', 'tram-stop', 'bus-stop', 'park', 'home', 'table', 'rail', 'sofa', 'deck', 'outdoor', 'indoor', 'interior', 'waiting']);
+const PLAIN = new Set(['seat', 'bench', 'chair', 'stool', 'quay', 'wall', 'steps', 'edge', 'ferry', 'tram', 'bus', 'tram-stop', 'bus-stop', 'park', 'home', 'table', 'rail', 'sofa', 'deck', 'outdoor', 'indoor', 'interior', 'waiting',
+  'transit', 'transit-stop', 'metro', 'funicular', 'cable-car', 'historic']);
 
 /** Rooms whose guests are served. Seats inside carry `interior` and the id of the room, at home and in the police station too. */
 const SERVES = /tea|cafe|eatery|restaurant|meyhane|nargile|patisserie/;
