@@ -5,7 +5,7 @@
   "summary": "The game rides a fixed route by itself for ten minutes, notes speed, card, pixels, battery and load, and shows when the device began to throttle. Result as text to copy; nothing is sent.",
   "provides": ["heatTest"],
   "requires": ["ui", "player", "vehicles", "world"],
-  "optional": ["render", "drivers", "roads", "environment", "loading", "interiors", "input"],
+  "optional": ["render", "drivers", "roads", "environment", "loading", "interiors", "input", "wanted"],
   "emits": [],
   "listens": [],
   "order": 32

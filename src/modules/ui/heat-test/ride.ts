@@ -28,13 +28,13 @@ export class Ride {
 
   /** Behind the loading screen: the first street, the car, the hour. */
   async prepare(): Promise<void> {
-    const { services } = this.#ctx, player = services.get('player'), environment = services.tryGet('environment'), interiors = services.tryGet('interiors');
+    const { services } = this.#ctx, player = services.get('player'), environment = services.tryGet('environment'), interiors = services.tryGet('interiors'), wanted = services.tryGet('wanted');
     if (interiors?.current) await interiors.leave();
     if (player.vehicle) {
       player.exitVehicle();
       await this.#until(() => !player.vehicle, 5);
     }
-    const { x, y, z } = player.position, { yaw, invincible } = player, hour = environment?.timeOfDay ?? HOUR, weather = environment?.weather, auto = environment?.autoWeather, pace = environment?.timeScale;
+    const { x, y, z } = player.position, { yaw, invincible } = player, immune = wanted?.immune ?? false, hour = environment?.timeOfDay ?? HOUR, weather = environment?.weather, auto = environment?.autoWeather, pace = environment?.timeScale;
     this.#restore = async () => {
       if (environment) {
         environment.timeScale = pace!;
@@ -44,8 +44,11 @@ export class Ride {
       }
       await player.teleport([x, y, z], yaw);
       player.invincible = invincible;
+      if (wanted) wanted.immune = immune;
     };
     player.invincible = true;
+    // A police chase would make another ride of it.
+    if (wanted) wanted.immune = true;
     if (environment) {
       environment.setTime(HOUR);
       environment.timeScale = 0;
@@ -54,7 +57,7 @@ export class Ride {
     }
     const at = this.#place(STOPS[0]!);
     await player.teleport({ x: at.x, z: at.z }, at.yaw);
-    this.#car = await services.get('vehicles').spawn(CAR, { position: [at.x, at.y + 0.2, at.z], yaw: at.yaw, mode: 'dynamic' });
+    this.#car = await services.get('vehicles').spawn(CAR, { position: [at.x, at.y + 0.2, at.z], yaw: at.yaw, mode: 'dynamic', tags: ['owned'] });
   }
 
   /** In front of the player: gets in and drives off. False when there is no way to drive. */

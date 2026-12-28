@@ -22,7 +22,7 @@ flowchart LR
 | `readings.ts` | mean, slowest twentieth, card and processor per row (tested) |
 | `story.ts` | first quarter = the cool device; three rows in a row must agree before something is called a change (tested) |
 | `report.ts` | version, browser, system, chip, screen, settings, rows (tested) |
-| `panel.ts`, `card.ts` | strip while driving, result with curve |
+| `panel.ts`, `card.ts` | strip at the bottom while driving (the top belongs to radio and districts), result with curve |
 
 - Time counts only while the window has the focus and the game does not wait. Escape, B and the button *Durdur* end the test; what was measured until then is shown.
 - The player's own settings stay as they are: that is what the test is about. The governor works as in play, column `heat` shows its steps.
