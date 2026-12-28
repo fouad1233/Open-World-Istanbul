@@ -8,6 +8,7 @@ import { fadeOut } from '../sky/air.ts';
 import { TURN } from './caster-math.ts';
 import { Casters, layerOf, type CasterMap } from './casters.ts';
 import { CASCADE_INTERVALS, cascadeSplits, longestDue, RIDING, RIDING_INTERVALS, sliceSphere, wholeTexels } from './cascade-math.ts';
+import { facesSun } from './facing.ts';
 import { boxFilter, softEdge } from './soft-edge.ts';
 
 /** Room around each slice, so a picture that is a few frames old still covers what the camera sees. */
@@ -91,6 +92,7 @@ export class SunShadow extends ShadowBaseNode {
   readonly #axes = uniform(new Matrix3()).setGroup(renderGroup);
   readonly #metres = uniform(1).setGroup(renderGroup);
   readonly #soft = uniform(0).setGroup(renderGroup);
+  readonly #toSun = uniform(new Vector3(0, 1, 0)).setGroup(renderGroup);
   #last = 0;
   #shape = '';
   #frame = -1;
@@ -194,6 +196,7 @@ export class SunShadow extends ShadowBaseNode {
     const light = this.light as DirectionalLight;
     // Every map takes the light as it is when it is drawn. In steps, however small, all shadows of the city would twitch together.
     this.#sun.subVectors(light.position, light.target.position).normalize();
+    this.#toSun.value.copy(this.#sun);
     this.#right.set(this.#sun.z, 0, -this.#sun.x);
     if (this.#right.lengthSq() < 1e-6) this.#right.set(1, 0, 0);
     this.#right.normalize();
@@ -251,19 +254,25 @@ export class SunShadow extends ShadowBaseNode {
   override setup(): Node {
     return Fn((_: unknown, builder: NodeBuilder) => {
       this.setupShadowPosition(builder);
-      const position = vec4(shadowPositionWorld as Node<'vec3'>, 1);
-      const light = float(0).toVar(), open = float(1).toVar();
-      this.#cascades.forEach((c, i) => {
-        If(open.greaterThan(0.002), () => {
-          const p = c.matrix.mul(position).xy.sub(0.5).abs().mul(2);
-          const share = fadeOut(i === this.#cascades.length - 1 ? 0.9 : 0.93, 1, p.x.max(p.y)).toVar();
-          If(share.greaterThan(0), () => {
-            light.addAssign(c.node.mul(share).mul(open));
-            open.mulAssign(share.oneMinus());
+      const faces = facesSun(builder, this.#toSun as unknown as Node<'vec3'>), lit = float(1).toVar();
+      const look = (): void => {
+        const position = vec4(shadowPositionWorld as Node<'vec3'>, 1);
+        const light = float(0).toVar(), open = float(1).toVar();
+        this.#cascades.forEach((c, i) => {
+          If(open.greaterThan(0.002), () => {
+            const p = c.matrix.mul(position).xy.sub(0.5).abs().mul(2);
+            const share = fadeOut(i === this.#cascades.length - 1 ? 0.9 : 0.93, 1, p.x.max(p.y)).toVar();
+            If(share.greaterThan(0), () => {
+              light.addAssign(c.node.mul(share).mul(open));
+              open.mulAssign(share.oneMinus());
+            });
           });
         });
-      });
-      return light.add(open);
+        lit.assign(light.add(open));
+      };
+      if (faces) If(faces, look);
+      else look();
+      return lit;
     })() as unknown as Node;
   }
 

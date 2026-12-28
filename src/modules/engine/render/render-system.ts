@@ -20,7 +20,7 @@ import { Governor } from './governor.ts';
 import { createRenderer, type GpuInfo } from './gpu.ts';
 import { updateMatrices } from './matrices.ts';
 import { Mirror } from './mirror.ts';
-import { Occluders } from './occluders.ts';
+import { drawsInTiles, Occluders } from './occluders.ts';
 import { PostChain, type Effects } from './post-chain.ts';
 import { canvasRatio, guessLevel, LEVELS, pixelRatio, presetFor } from './quality.ts';
 import { Rehearsal, type Audience } from './rehearsal.ts';
@@ -121,7 +121,7 @@ export class RenderSystem implements RenderService {
     // Before the first material: a weak machine and every phone load 5 MB of surfaces instead of 13 and keep a quarter of them in memory.
     setSurfaceResolution(this.#quality.level === 'low' || this.#handheld ? 512 : 1024, renderer);
     keepBooks(renderer);
-    if (!/apple/i.test(gpu.name)) this.#occluders = new Occluders(this.scene);
+    this.#occluders = new Occluders(this.scene, drawsInTiles(gpu.name));
     readBetweenFrames(renderer);
     this.#gate = new ShaderGate(renderer);
     this.#gate.covered = () => !!ctx.services.tryGet('loading')?.visible;

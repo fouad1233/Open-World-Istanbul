@@ -160,12 +160,17 @@ class SkyEnvironmentNode extends BaseNode {
     const context = builder.context as EnvironmentContext;
     const direction = context.getUV?.(this, builder) ?? (normalize(positionWorld) as Node<'vec3'>);
     const roughness = context.getTextureLevel?.(this) ?? (float(0) as Node<'float'>);
-    const matt = this.#matt(direction);
     // three asks for the light of a matt surface with the constant 1.
-    if ((roughness as { isConstNode?: boolean }).isConstNode) return matt as unknown as Node;
-    const lod = roughness.sqrt().mul(Math.log2(SIZE) - 1.5);
-    const mirror = cubeTexture(this.target.texture, direction).level(lod).rgb.mul(this.tint);
-    const sky = mix(mirror.add(this.flash.mul(0.7)), matt, smoothstep(0.45, 0.95, roughness)) as unknown as Node<'vec3'>;
+    if ((roughness as { isConstNode?: boolean }).isConstNode) return this.#matt(direction) as unknown as Node;
+    // Smooth surfaces need the cube only, rough ones the nine colours only.
+    const sky = Fn(() => {
+      const way = vec3(direction).toConst() as unknown as Node<'vec3'>, matt = smoothstep(0.45, 0.95, roughness).toConst(), out = vec3(0).toVar();
+      If(matt.lessThan(1), () => {
+        out.assign(cubeTexture(this.target.texture, way).level(roughness.sqrt().mul(Math.log2(SIZE) - 1.5)).rgb.mul(this.tint).add(this.flash.mul(0.7)).mul(matt.oneMinus()));
+      });
+      If(matt.greaterThan(0), () => void out.addAssign(this.#matt(way).mul(matt)));
+      return out;
+    })() as unknown as Node<'vec3'>;
     return wetGround(sky, direction, roughness) as unknown as Node;
   }
 

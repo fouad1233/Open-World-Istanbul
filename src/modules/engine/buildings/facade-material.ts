@@ -4,12 +4,12 @@
  */
 import { MeshPhysicalNodeMaterial, type Node } from 'three/webgpu';
 import {
-  attribute, cameraPosition, dFdx, dFdy, float, floor, Fn, fract, fwidth, int, ivec2, length, max, min, mix, positionPrevious, positionWorld, select, smoothstep, step, texture, textureLoad, transformNormalToView, varying, vec2, vec3,
+  attribute, cameraPosition, dFdx, dFdy, float, floor, Fn, fract, fwidth, If, int, ivec2, length, max, min, mix, positionPrevious, positionWorld, property, select, smoothstep, step, texture, textureLoad, transformNormalToView, varying, vec2, vec3, vec4,
 } from 'three/tsl';
 import { HEIGHT_MIN, HEIGHT_SPAN, STYLES, TABLE_WIDTH } from '@kit/facade/index.ts';
-import { globals, sampleSurface, textureLayer } from '@kit/render/index.ts';
+import { globals, sampleSurface, textureLayer, when } from '@kit/render/index.ts';
 import { hash2 } from '@kit/render/noise.ts';
-import { roomBehind } from './facade-room.ts';
+import { CURTAIN, roomBehind } from './facade-room.ts';
 import { PANE, streetShade } from './distance.ts';
 import type { FacadeTextures } from './facade-textures.ts';
 import { facadeUniforms as live } from './facade-uniforms.ts';
@@ -41,10 +41,12 @@ export function facadeMaterial(tex: FacadeTextures): MeshPhysicalNodeMaterial {
   })() as V3;
 
   const uv = varying(vec2(w[1].w.add(corner.x.mul(len)), at.y.sub(w[1].z))) as V2, u = uv.x as F, v = uv.y as F;
-  const grid = flat(w[2]), look = flat(w[3]), ground = flat(w[4]), paint = flat(w[5]), dir = flat(along.div(len)) as V2;
+  const grid = flat(w[2]), look = flat(w[3]), ground = flat(w[4]), dir = flat(along.div(len)) as V2;
   const bayW = grid.x as F, floorH = grid.y as F, groundH = grid.z as F, floors = grid.w as F, seed = look.w as F;
   const code = look.z.add(0.5).toInt() as I, style = code.bitAnd(15) as I, surface = code.shiftRight(4).bitAnd(63) as I, flags = code.shiftRight(10) as I;
   const flag = (bit: number): F => select(flags.bitAnd(bit).equal(0), float(0), float(1)) as F;
+  // Colours are unpacked at the corners: three powers for every pixel are dear. The fourth number is the wear.
+  const plainWear = flat(vec4(rgb(w[5].x as F), w[5].w) as V4), plain = plainWear.rgb as V3, edging = flat(rgb(w[5].y as F)), wood = flat(rgb(w[5].z as F));
   const tangent = vec3(dir.x, 0, dir.y) as V3, normal = vec3(dir.y.negate(), 0, dir.x) as V3;
 
   // Which storey, which bay.
@@ -63,11 +65,13 @@ export function facadeMaterial(tex: FacadeTextures): MeshPhysicalNodeMaterial {
   const eye = positionWorld.sub(cameraPosition) as V3, away = length(eye) as F, facing = eye.dot(normal).negate() as F;
   const ray = vec2(eye.dot(tangent), eye.y).div(max(facing, away.mul(0.13))) as V2;
   const layer = select(away.lessThan(live.relief), a.x, a.y).add(0.5).toInt() as I, size = a.zw as V2, depth = b.x.mul(smoothstep(150, 70, away)) as F;
-  const spot = vec2(cx.div(size.x).add(0.5), cy.div(size.y)) as V2, gx = vec2(dFdx(u), dFdx(v)).div(size) as V2, gy = vec2(dFdy(u), dFdy(v)).div(size) as V2;
+  const spot = vec2(cx.div(size.x).add(0.5), cy.div(size.y)) as V2, slopeX = vec2(dFdx(u), dFdx(v)) as V2, slopeY = vec2(dFdy(u), dFdy(v)) as V2, gx = slopeX.div(size) as V2, gy = slopeY.div(size) as V2;
   const read = (t: FacadeTextures['paint'], p: V2): V4 => texture(t, p.clamp(0.003, 0.997)).depth(layer).grad(gx, gy) as unknown as V4;
   const relief0 = read(tex.relief, spot), height0 = relief0.w.mul(HEIGHT_SPAN).add(HEIGHT_MIN) as F, hollow = smoothstep(-0.02, -0.05, height0) as F;
   const behind = spot.add(ray.mul(depth).div(size)) as V2;
-  const paint0 = read(tex.paint, spot), paint1 = read(tex.paint, behind), relief1 = read(tex.relief, behind), height1 = relief1.w.mul(HEIGHT_SPAN).add(HEIGHT_MIN) as F;
+  // Only an opening has something behind its face, and from afar both lie in one line.
+  const deep = hollow.greaterThan(0).and(depth.greaterThan(0));
+  const paint0 = read(tex.paint, spot), paint1 = when(deep, () => read(tex.paint, behind), paint0), relief1 = when(deep, () => read(tex.relief, behind), relief0), height1 = relief1.w.mul(HEIGHT_SPAN).add(HEIGHT_MIN) as F;
   // Looking sideways into the opening one sees its cheek instead of the glass.
   const cheek = hollow.mul(smoothstep(-0.055, -0.02, height1)) as F;
   const what = mix(paint0, paint1, hollow) as V4, shape = mix(relief0, relief1, hollow) as V4;
@@ -85,34 +89,48 @@ export function facadeMaterial(tex: FacadeTextures): MeshPhysicalNodeMaterial {
   // Plaster, brick, boards.
   const worn = select(surface.equal(textureLayer('plaster-worn')), float(0.45), select(surface.equal(textureLayer('ashlar-rough')), float(0.6), float(1))) as F;
   const facts = textureLoad(tex.table, ivec2(surface.bitAnd(TABLE_WIDTH - 1), surface.shiftRight(5).add(STYLES.length))) as unknown as V4;
-  const skin = sampleSurface(surface, vec2(u.add(seed.mul(61)), v).div(facts.x) as V2), noise = sampleSurface(int(textureLayer('plaster-worn')), vec2(u.mul(0.37).add(seed.mul(17)), v.mul(0.035)) as V2), blot = sampleSurface(int(textureLayer('concrete')), vec2(u.add(seed.mul(29)), v).div(9.3) as V2);
-  const above = v.sub(earth(u)) as F, wear = paint.w as F, top = ground.w.sub(v) as F;
+  const skin = sampleSurface(surface, vec2(u.add(seed.mul(61)), v).div(facts.x) as V2);
+  // Glass and wood stay clean.
+  const dull = wall.add(trim).greaterThan(0.004), streak = vec2(0.37, 0.035);
+  const noise = sampleSurface(int(textureLayer('plaster-worn')), vec2(u.mul(0.37).add(seed.mul(17)), v.mul(0.035)) as V2, [slopeX.mul(streak) as V2, slopeY.mul(streak) as V2], dull);
+  const blot = sampleSurface(int(textureLayer('concrete')), vec2(u.add(seed.mul(29)), v).div(9.3) as V2, [slopeX.div(9.3) as V2, slopeY.div(9.3) as V2], dull);
+  const above = v.sub(earth(u)) as F, wear = plainWear.w as F, top = ground.w.sub(v) as F;
   // Rain runs down from the sill and from the edge of the roof; the street splashes the foot of the wall.
   const run = smoothstep(0.42, 0.62, noise.height).mul(max(smoothstep(3.2, 0, top), smoothstep(1, 0.7, cx.abs()).mul(smoothstep(0.15, 0.85, cy)).mul(smoothstep(1.05, 0.85, cy)).mul(0.8)).mul(0.75).add(0.25)).mul(wear).mul(0.5) as F;
   const splash = smoothstep(0.9, 0.05, above).mul(0.32).mul(blot.height.mul(0.9).add(0.35)) as F;
   const patch = smoothstep(0.5, 0.75, blot.height).mul(wear).mul(0.16) as F;
   const socle = smoothstep(0.42, 0.4, above).mul(flag(WALL_FLAG.party).oneMinus()) as F, clad = flag(WALL_FLAG.clad).mul(edge(v, groundH.sub(0.05) as F, px)) as F;
-  const plain = rgb(paint.x as F), edging = rgb(paint.y as F), wood = rgb(paint.z as F);
   const tint = mix(mix(plain, edging.mul(0.74), clad), vec3(0.3, 0.29, 0.27), socle.mul(0.75)) as V3;
   const tower = select(style.equal(STYLES.indexOf('glass-tower')), float(1), float(0)) as F;
   // Under the eaves and under an overhang the sky does not reach.
   const shelter = smoothstep(0, 0.9, top).mul(0.3).add(0.7).max(flag(WALL_FLAG.parapet)) as F, porch = mix(float(1), smoothstep(groundH.add(0.4), groundH.sub(2.4), v).mul(0.5).add(0.5), flag(WALL_FLAG.sheltered)) as F;
   const underBand = smoothstep(0.22, 0.0, rowH.sub(0.2).sub(cy).abs()).mul(flag(WALL_FLAG.bands)).mul(band.oneMinus()).mul(0.3).oneMinus() as F;
 
-  const dirt = run.add(splash).add(patch).clamp(0, 0.75) as F;
+  const dirt = when(dull, () => run.add(splash).add(patch).clamp(0, 0.75) as F, float(0) as F);
   const grain = mix(vec3(1), skin.color, worn) as V3;
   const mass = tint.mul(grain).mul(wall).add(edging.mul(mix(vec3(1), grain, 0.5)).mul(trim)).mul(dirt.oneMinus()).mul(joint.mul(0.45).oneMinus()).add(wood.mul(joinery)) as V3;
   const light = what.w.mul(1.25).mul(mix(float(1), float(0.62), cheek)).mul(underBand) as F;
 
   const pane = hash2(vec2(col.add(seed.mul(83).floor()), row.add(seed.mul(311).floor()))) as F;
-  const room = roomBehind({ at: vec2(cx, cy).add(ray.mul(depth)) as V2, ray, width: bayW, height: rowH, life: b.y as F, pane, seed, cell: vec2(col, row) as V2, away });
   // A room smaller than a pixel would flicker from frame to frame: show the average of all.
   const tiny = smoothstep(0.35, 0.9, max(pu.div(bayW), px.div(rowH))) as F;
-  const inside = mix(mix(room.color, vec3(...PANE), tiny), plain.mul(1.6), tower.mul(0.75)).mul(glass) as V3;
+  const lamps = property('vec3', 'RoomLight') as unknown as V3 & { assign(v: V3): void };
+  const inside = Fn(() => {
+    const through = vec2(cx, cy).add(ray.mul(depth)).toConst() as unknown as V2, blur = fwidth(through.x.add(ray.x.mul(CURTAIN))).toConst() as unknown as F, color = vec3(...PANE).toVar();
+    lamps.assign(vec3(0) as V3);
+    // Shops have their lamps on by day.
+    If(glass.greaterThan(0.004).and(tiny.lessThan(1).or(globals.night.greaterThan(0)).or(b.y.sub(2).abs().lessThan(0.5))), () => {
+      const room = roomBehind({ at: through, ray, blur, width: bayW, height: rowH, life: b.y as F, pane, seed, cell: vec2(col, row) as V2, away });
+      color.assign(mix(room.color, color, tiny));
+      lamps.assign(room.light);
+    });
+    return mix(color, plain.mul(1.6), tower.mul(0.75)).mul(glass);
+  })() as unknown as V3;
 
   const wet = globals.wetness.mul(0.5) as F;
   m.colorNode = mass.mul(light).mul(mix(float(1), float(0.72), wet.mul(wall.add(trim)))).add(inside).mul(mix(float(1), streetShade(above), smoothstep(120, 420, away))) as V3;
-  m.emissiveNode = room.light.mul(glass) as V3;
+  // three.js asks for the colour first, so the lamps are known by now.
+  m.emissiveNode = lamps.mul(glass) as V3;
   m.roughnessNode = mix(mix(facts.y.mul(skin.roughness), float(0.5), joinery), mix(float(0.07), float(0.16), tower), glass).mul(mix(float(1), float(0.7), wet)).clamp(0.04, 1) as F;
   m.metalnessNode = glass.mul(tower).mul(0.25).add(facts.z.mul(wall).mul(0.6)) as F;
   m.iorNode = mix(float(1.5), float(1.85), glass) as F;
