@@ -22,4 +22,6 @@ flowchart LR
 
 Call to prayer: deliberately not synthesised. See the comment in `adhan.ts`.
 
+All gains of `rules.ts` are multiplied by `LEVEL` in `index.ts`: with it a busy square comes to -27 LUFS, see the [`audio`](../../engine/audio/README.md) module.
+
 Debugging: F3, group *ambience*, shows the voices and the six loudest.

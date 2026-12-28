@@ -42,10 +42,37 @@ flowchart LR
 
 A one-shot that cannot start within 0.3 s is dropped, the same noise never sounds twice within 80 ms, of ten equal engines three sound ([`mix/manners.ts`](mix/manners.ts), [`mix/hearing.ts`](mix/hearing.ts)).
 
+While somebody speaks, radio and city go down by 8 dB and the player's own things by 4, within 0.1 to 0.2 s, and come back in about 0.6 s. An explosion nearby pushes everything else down for a second. The pause menu silences the world.
+
+## Levels
+
+One gain at the desk (`LOUD` in [`mix/desk.ts`](mix/desk.ts)) and one for the beds and calls of the city (`LEVEL` in the `ambience` module); what frightens keeps its level through `trim` in [`catalogue.ts`](catalogue.ts).
+Integrated loudness in LUFS with the default sliders, measured with `ffmpeg -af ebur128` on the scenes of `tools/sounds/stand.mjs`:
+
+| | version 0.8 | now | goal |
+| --- | --- | --- | --- |
+| busy square (Taksim by day) | -36 | -27.4 | -27 to -25 |
+| ferry pier | -33 | -24.8 | -27 to -25 |
+| quiet street at night | -36 | -30.4 | -32 to -30 |
+| in the car, radio on | -19.6 | -23.8 | -24 |
+| engine at full throttle: four cylinders, V8 sports car | -29, -28 | -28, -26.5 | below the radio |
+| police chase with shots | -20.0 | -21.3 | -20 |
+| highest true peak, dB | -4.7 | -5.0 | below -1 |
+
+A phone gets 5 dB more in front of the limiter. The voice of the browser does not run through the desk, its level was never measured.
+
+## What must never come back
+
+- **Sounds that a device calculates at the start.** They waited behind the jobs of the map: in the first scene every step was lost and the crowd came after 25 s. Everything is read from files now.
+- **Voices that nobody steers.** When the main thread hangs, an engine stays on one tone and short loops run round and round. `Desk.steered()` is called for every picture; without it the world sinks after half a second and is back within 50 ms.
+- **More voices than the device can render.** Chrome counts how often the loudspeaker had nothing to play. [`mix/relief.ts`](mix/relief.ts) gives up voices as long as that number grows.
+- **Speeds measured with the clock of the loudspeaker.** It leaps; every hitch bent the pitch of everything outside.
+- **A new song at every shop door.** One foreign radio at a time, and it stays until it is out of reach.
+
 ## What the audio thread may cost
 
 Measured with 28 noises through one moving low-pass each: 17 % of a core with the default filter, 7 % with `automationRate = 'k-rate'`, 4 % standing still. So build filters with `biquad()` and move knobs with `slide()` of `live/rig.ts`.
-`tools/sounds/stand.mjs` plays three minutes of game in real time and counts voices, late sounds and the time of the audio thread.
+`tools/sounds/stand.mjs` plays three minutes of game in real time and counts voices, late sounds, breaks and the time of the audio thread: 12 % of a core on average, 21 % at most.
 
 ## For other modules
 
@@ -65,5 +92,5 @@ audio?.register('fun.kazoo', (ac, out) => { /* build nodes into out */ return { 
 
 ## Debugging
 
-`dev/audio.html` plays everything with sliders, a spectrum and a car that drives past. F3 → *Audio* shows voices, place and memory.
+`dev/audio.html` plays everything with sliders, a spectrum and a car that drives past. F3 → *Audio* shows voices, how many may sound, the six loudest by id, the space, the memory, and **breaks in the sound**: how often and how long the loudspeaker had nothing to play on this device. When somebody says that the sound freezes, ask for that number.
 `window.__audio.wav(id, { params, seconds, score })` on that page returns a WAV rendered offline; `tools/sounds` renders a whole drive through the real mixing desk and measures it.

@@ -1,6 +1,6 @@
 # Sounds
 
-`pack-*.mp3` (3 MB) are our own work: all computed sounds of the `audio` and the `ambience` module, drawn once by [`tools/sounds/pack.mjs`](../../tools/sounds/README.md) (`near` also holds the takes of doors, gears, starter and handbrake from `cabin`). The other files are:
+`pack-*.mp3` (3 MB) are our own work: all computed sounds of the `audio` and the `ambience` module, drawn once by [`tools/sounds/pack.mjs`](../../tools/sounds/README.md) (`near` also holds the takes of doors, gears, starter and handbrake from `cabin`). `real-*.mp3`, once there are any, hold recordings that took the place of a computed sound (`pack.mjs --real <folder>`); their sources belong into a table below. The other files are:
 
 ## Recorded sounds of the vehicles
 

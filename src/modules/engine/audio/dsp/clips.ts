@@ -9,12 +9,13 @@ export interface Cut { buffer: AudioBuffer; at: number; length: number }
 
 /** Above everything of the map (up to 90): a sound that is asked for now is wanted now. */
 const URGENT = 150;
-/** Order of loading: what the first minute needs comes first. */
-const ORDER = ['pack-near', 'pack-city', 'pack-wide', 'pack-fight', 'pack-home'];
 const RATES = new Map(Object.values(PACK).map((p) => [p.file, p.rate]));
+/** Files are called `pack-<group>` (computed) and `real-<group>` (recorded). What the first minute needs comes first. */
+const GROUPS = ['near', 'city', 'wide', 'fight', 'home'], group = (file: string): number => GROUPS.indexOf(file.slice(5));
+const ORDER = [...RATES.keys()].sort((a, b) => group(a) - group(b));
 
 /**
- * The computed sounds as pieces of a few files made by `tools/sounds/pack.mjs`. Only where a file is missing or cannot be read a worker
+ * The computed sounds as pieces of a few files made by `tools/sounds/pack.mjs`, where recordings take the place of computed sounds. Only where a file is missing or cannot be read a worker
  * draws the sound from its recipe.
  */
 export class Clips {

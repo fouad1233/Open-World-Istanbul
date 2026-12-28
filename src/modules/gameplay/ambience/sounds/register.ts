@@ -28,19 +28,20 @@ function factory(loop: boolean, cuts: readonly Cut[]): SynthFactory {
   };
 }
 
-/** The file made by `tools/sounds/pack.mjs`: all sounds of the module at once. */
-async function fetchPack(): Promise<Map<string, Cut[]>> {
-  const { file, rate } = Object.values(PACK)[0]!, answer = await fetch(new URL(`${import.meta.env.BASE_URL}sounds/${file}.mp3`, document.baseURI));
+/** One file made by `tools/sounds/pack.mjs`; it holds the takes of many sounds. */
+async function fetchFile(file: string, rate: number): Promise<AudioBuffer> {
+  const answer = await fetch(new URL(`${import.meta.env.BASE_URL}sounds/${file}.mp3`, document.baseURI), { priority: 'high' });
   if (!answer.ok) throw new Error(`sounds/${file}.mp3: ${answer.status}`);
-  const buffer = await new OfflineAudioContext(1, 1, rate).decodeAudioData(await answer.arrayBuffer());
-  return new Map(Object.entries(PACK).map(([id, p]) => [id, p.takes.map(([at, length]) => ({ buffer, at, length }))]));
+  return new OfflineAudioContext(1, 1, rate).decodeAudioData(await answer.arrayBuffer());
 }
 
-/** Hands every sound to `audio`. Only without the file a worker draws them, one after the other. */
+/** Hands every sound to `audio`. Only without its file a worker draws it. */
 export async function registerSounds(audio: AudioService, jobs: JobService, alive: () => boolean): Promise<void> {
-  const pack = await fetchPack().catch(() => null);
+  const files = new Map<string, Promise<AudioBuffer | null>>();
+  for (const { file, rate } of Object.values(PACK)) if (!files.has(file)) files.set(file, fetchFile(file, rate).catch(() => null));
   for (const [name, recipe] of Object.entries(RECIPES)) {
-    let cuts = pack?.get(name);
+    const place = PACK[name], buffer = place && (await files.get(place.file));
+    let cuts: Cut[] | null = buffer ? place.takes.map(([at, length]) => ({ buffer, at, length })) : null;
     if (!cuts) {
       cuts = [];
       for (let variant = 0; variant < (VARIANTS[name] ?? 1) && alive(); variant++) {

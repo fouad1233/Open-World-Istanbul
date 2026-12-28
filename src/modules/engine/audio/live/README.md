@@ -24,24 +24,22 @@ flowchart LR
 | `clip-voice.ts` | plays a piece of a stored file |
 
 - `rpm` of `engine.jet` is 0..10000 (hundredths of a percent of fan speed), of `engine.rotor` the main rotor, about 390.
-- `load` opens the low-pass, `rpm` hardly does; `loud` adds dB at full load (sports cars 4), `cabin` 1 is the engine from the driver's seat.
+- `load` opens the low-pass, `rpm` hardly does; `loud` adds dB at full load (sports cars 2.5), `cabin` 1 is the engine from the driver's seat.
 - The playback rate stays above 0.6. Above the last recording it is free: 1.0 to 1.4 for ordinary engines, up to 2 for V10 and V12, 3 to 4 for the Formula 1 car.
 
 ## Loudness
 
-Integrated loudness (LUFS) at the loudspeaker with the default sliders, own vehicle, `tools/sounds`. Nobody has listened to it here: these are numbers, not ears.
+Integrated loudness (LUFS) at the loudspeaker with the default sliders, own vehicle alone, `tools/sounds/drive.mjs`. Nobody has listened to it here: these are numbers, not ears. The radio is at -25.
 
-| | before | now | goal |
-| --- | --- | --- | --- |
-| idle (`i4`) | -38.1 | -46.0 | -46 |
-| 80 km/h, light throttle, with tyres and wind | -29.9 | -37.4 | -38 |
-| full throttle, 5200 rpm (`i4`) | -29.2 | -30.8 | -32 |
-| full throttle, V8 sports car | -28.7 | -28.0 | -28 |
-| horn | -22.6 | -30.0 | -30 |
-| skid | -19.7 | -34.2 | -34 |
-| full braking in the test drive | -21.6 | -35.6 | |
-| steps on asphalt | | -41.5 | -42 |
+| | |
+| --- | --- |
+| idle (`i4`) | -43 |
+| 80 km/h, light throttle, with tyres and wind | -35.5 |
+| full throttle, 5200 rpm (`i4`) | -28 |
+| full throttle, V8 sports car | -26.5 |
+| full throttle: bus, motorcycle, electric car | -31.6, -27, -39 |
+| horn | -30 |
+| full braking in the test drive | -32 |
+| steps on asphalt | -33 |
 
-The engine alone at full throttle: all cars -32, truck -30, bus -31, motorcycle -30.5, ferry -31, outboard -30.5, propeller -28, helicopter -33.5; electric car -40.
 Nothing between 2 and 5 kHz stands more than 4.5 dB over the smooth curve, except the skid (5.9 dB at 2 kHz) and the two pure tones of the alarm chirp.
-The radio and speech were not measured with this meter.
