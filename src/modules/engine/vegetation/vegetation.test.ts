@@ -52,6 +52,20 @@ describe('planting', () => {
     expect(SHAPES[out[0]!.shape]!.height * out[0]!.scale).toBeCloseTo(12, 0);
   });
 
+  it('lets no crown grow into a bridge', () => {
+    // A deck 12 m wide along z; its top lies `up` metres over the ground.
+    const deck = (up: number): TileData['decks'][number] => ({ kind: 'bridge', osm: 1, ground: groundIndex('road'), thickness: 1.2, positions: Float32Array.of(200, 20 + up, 0, 212, 20 + up, 0, 212, 20 + up, 512, 200, 20 + up, 512), indices: Uint32Array.of(0, 1, 2, 0, 2, 3), parapets: new Uint32Array(), piers: new Float32Array() });
+    const planted = { count: 3, xz: Float32Array.of(206, 300, 217.5, 200, 330, 60), kind: new Uint8Array(3).fill(1), height: Float32Array.of(9, 11, 11) } as unknown as TileData['trees'];
+    const at = (plants: Plant[], x: number, z: number): Plant | undefined => plants.find((p) => Math.abs(p.x - 512 - x) < 0.01 && Math.abs(p.z - z) < 0.01);
+    const low = plantTile(tile('sidewalk', { trees: planted, decks: [deck(6)] }), { clears: [] }, 1), high = plantTile(tile('sidewalk', { trees: planted, decks: [deck(26)] }), { clears: [] }, 1);
+    expect([!!at(low, 206, 300), !!at(low, 217.5, 200), !!at(low, 330, 60)]).toEqual([false, true, true]);
+    const beside = at(low, 217.5, 200)!;
+    expect(SHAPES[beside.shape]!.radius * beside.scale).toBeLessThan(5.5);
+    // Below a high viaduct there is room for the same tree in its full size.
+    expect(at(high, 206, 300)!.scale).toBeGreaterThan(0.6);
+    for (const p of plantTile(tile('park', { decks: [deck(6)] }), { clears: [] }, 1)) if (!['shrub', 'tulips'].includes(species(p))) expect(Math.abs(p.x - 512 - 206) - SHAPES[p.shape]!.radius * p.scale).toBeGreaterThan(6);
+  });
+
   it('finds the strips between two carriageways, not the lawn beside them', () => {
     const t = tile('grass'), road = groundIndex('road');
     for (let x = 0; x < TILE_SIZE; x++) for (let z = 110; z < 116; z++) t.ground[z * TILE_SIZE + x] = road;

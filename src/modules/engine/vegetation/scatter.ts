@@ -5,6 +5,8 @@ import { distanceTo, GROUND, groundIndex, inZone, sampleHeight, TILE_SIZE, TREE_
 import { dice, type Plant } from './instance.ts';
 
 const N = TILE_SIZE;
+/** Metres that stay free between a crown and a bridge. */
+const AIR = 0.4;
 /** Ground of one full-grown tree in a closed wood, m². */
 const CLOSED_WOOD = 34;
 
@@ -40,22 +42,38 @@ export function drift(x: number, z: number, size: number, salt: number): number 
   return (at(i, j) * (1 - fx) + at(i + 1, j) * fx) * (1 - fz) + (at(i, j + 1) * (1 - fx) + at(i + 1, j + 1) * fx) * fz;
 }
 
-/** Cells under bridges and viaducts: a crown would grow through the road. */
-function underDecks(tile: TileData): Uint8Array {
-  const out = new Uint8Array(N * N);
+/** Bridges and viaducts over the cells of a tile: level of the underside of the lowest deck and of the top of the highest, infinite where the sky is open. */
+interface Decks { under: Float32Array; top: Float32Array }
+
+function decksOver(tile: TileData): Decks | null {
+  if (!tile.decks.length) return null;
+  const under = new Float32Array(N * N).fill(Infinity), top = new Float32Array(N * N).fill(-Infinity);
   for (const deck of tile.decks) {
     const p = deck.positions, ix = deck.indices;
     for (let t = 0; t < ix.length; t += 3) {
-      const [ax, az, bx, bz, cx, cz] = [p[ix[t]! * 3]!, p[ix[t]! * 3 + 2]!, p[ix[t + 1]! * 3]!, p[ix[t + 1]! * 3 + 2]!, p[ix[t + 2]! * 3]!, p[ix[t + 2]! * 3 + 2]!];
+      const a = ix[t]! * 3, b = ix[t + 1]! * 3, c = ix[t + 2]! * 3, [ax, az, bx, bz, cx, cz] = [p[a]!, p[a + 2]!, p[b]!, p[b + 2]!, p[c]!, p[c + 2]!];
       const area = (bx - ax) * (cz - az) - (cx - ax) * (bz - az);
       if (Math.abs(area) < 0.01) continue;
       for (let j = Math.max(0, Math.floor(Math.min(az, bz, cz))); j <= Math.min(N - 1, Math.max(az, bz, cz)); j++) for (let i = Math.max(0, Math.floor(Math.min(ax, bx, cx))); i <= Math.min(N - 1, Math.max(ax, bx, cx)); i++) {
         const x = i + 0.5, z = j + 0.5, u = ((bx - ax) * (z - az) - (x - ax) * (bz - az)) / area, v = ((x - ax) * (cz - az) - (cx - ax) * (z - az)) / area;
-        if (u >= -0.1 && v >= -0.1 && u + v <= 1.1) out[j * N + i] = 1;
+        if (u < -0.1 || v < -0.1 || u + v > 1.1) continue;
+        const y = p[a + 1]! + (p[c + 1]! - p[a + 1]!) * u + (p[b + 1]! - p[a + 1]!) * v, k = j * N + i;
+        under[k] = Math.min(under[k]!, y - deck.thickness);
+        top[k] = Math.max(top[k]!, y);
       }
     }
   }
-  return out;
+  return { under, top };
+}
+
+/** Does a plant that stands at (x, y, z) grow into a deck? One far above its top does no harm, nor one below its foot. */
+function reachesDeck({ under, top }: Decks, x: number, y: number, z: number, radius: number, height: number): boolean {
+  const r = radius + AIR;
+  for (let j = Math.max(0, Math.floor(z - r)); j <= Math.min(N - 1, z + r); j++) for (let i = Math.max(0, Math.floor(x - r)); i <= Math.min(N - 1, x + r); i++) {
+    const k = j * N + i;
+    if (top[k]! > y + 0.6 && under[k]! < y + height + AIR && Math.hypot(Math.max(0, Math.abs(i + 0.5 - x) - 0.5), Math.max(0, Math.abs(j + 0.5 - z) - 0.5)) < r) return true;
+  }
+  return false;
 }
 
 function choose(mix: Mix, r: number): PlantId {
@@ -85,15 +103,21 @@ function mappedSpecies(kind: string, x: number, z: number, height: number, groun
 
 /** All plants of a tile. `density` 0..1 thins out what the map does not name; `paved` = `pavedCells(tile)`. */
 export function plantTile(tile: TileData, source: Pick<TileSource, 'clears'>, density: number, paved: Uint8Array): Plant[] {
-  const { ground, heights } = tile, out: Plant[] = [], covered = underDecks(tile);
+  const { ground, heights } = tile, out: Plant[] = [], decks = decksOver(tile), covered = (c: number): boolean => decks !== null && decks.under[c]! < Infinity;
   const zones: LocalClear[] = source.clears.filter((c) => (c.circle || c.polygon) && (c.what.includes('trees') || c.what.includes('buildings')));
-  const free = (c: number): boolean => growth[ground[c]!] !== undefined && !covered[c] && !paved[c];
-  const edge = distanceTo((c) => !free(c)), wall = distanceTo((c) => ground[c] === BUILDING || covered[c] === 1), taken = new Uint8Array(N * N);
+  const free = (c: number): boolean => growth[ground[c]!] !== undefined && !covered(c) && !paved[c];
+  const edge = distanceTo((c) => !free(c)), wall = distanceTo((c) => ground[c] === BUILDING || covered(c)), taken = new Uint8Array(N * N);
   const occupy = (x: number, z: number, r: number): void => {
     for (let j = Math.max(0, Math.floor(z - r)); j <= Math.min(N - 1, z + r); j++) for (let i = Math.max(0, Math.floor(x - r)); i <= Math.min(N - 1, x + r); i++) if (Math.hypot(i + 0.5 - x, j + 0.5 - z) <= r) taken[j * N + i] = 1;
   };
   const put = (x: number, z: number, shape: number, scale: number, rank: number, yaw = dice(tile.x + x, tile.z + z, 7) * Math.PI * 2): void => {
     out.push({ x: tile.x + x, y: sampleHeight(heights, x, z), z: tile.z + z, shape, yaw, scale, rank });
+  };
+  /** The largest scale up to `scale` at which the plant stays clear of every bridge; 0 = none that would still be a tree. */
+  const clear = (x: number, z: number, shape: number, scale: number, least: number): number => {
+    const { radius, height } = SHAPES[shape]!, y = decks ? sampleHeight(heights, x, z) : 0;
+    for (let s = scale; s >= least; s *= 0.88) if (!decks || !reachesDeck(decks, x, y, z, radius * s, height * s)) return s;
+    return 0;
   };
   const cell = (x: number, z: number): number => Math.min(N - 1, Math.max(0, Math.floor(z))) * N + Math.min(N - 1, Math.max(0, Math.floor(x)));
 
@@ -104,9 +128,11 @@ export function plantTile(tile: TileData, source: Pick<TileSource, 'clears'>, de
   for (let i = 0; i < t.count; i++) {
     const x = t.xz[i * 2]!, z = t.xz[i * 2 + 1]!, wx = tile.x + x, wz = tile.z + z, c = cell(x, z);
     const height = t.height[i]! > 1.5 ? t.height[i]! : 8 + 7 * dice(wx, wz, 3), id = mappedSpecies(TREE_KINDS[t.kind[i]!] ?? 'generic', wx, wz, height, ground[c]!), shape = shapeFor(id, height);
-    // Streets are narrow: the crown keeps clear of the walls.
-    const room = Math.max(0.45, Math.min(1, (wall[c]! + 1.2) / SHAPES[shape]!.radius));
-    put(x, z, shape, Math.min(1.6, Math.max(0.45, (height / SHAPES[shape]!.height) * room)), dice(wx, wz, 1) * 0.55);
+    // Streets are narrow: the crown keeps clear of the walls. Beside a bridge it is smaller, below a low one there is no tree.
+    const room = Math.max(0.45, Math.min(1, (wall[c]! + 1.2) / SHAPES[shape]!.radius)), wanted = Math.min(1.6, Math.max(0.45, (height / SHAPES[shape]!.height) * room));
+    const scale = clear(x, z, shape, wanted, covered(c) ? wanted : 0.45);
+    if (!scale) continue;
+    put(x, z, shape, scale, dice(wx, wz, 1) * 0.55);
     occupy(x, z, 3);
   }
 
@@ -129,7 +155,9 @@ export function plantTile(tile: TileData, source: Pick<TileSource, 'clears'>, de
     const first = firstShape(id), any = first + Math.floor(dice(wx, wz, 71) * variants(id)), size = 0.72 + 0.5 * dice(wx, wz, 81);
     const room = (wall[c]! + 0.6) / SHAPES[any]!.radius;
     if (room < 0.5) return;
-    put(x, z, any, Math.min(size, size * room), dice(wx, wz, 1));
+    const scale = clear(x, z, any, Math.min(size, size * room), 0.36);
+    if (!scale) return;
+    put(x, z, any, scale, dice(wx, wz, 1));
     occupy(x, z, id === 'cypress' ? 1.4 : 2.4);
   });
 

@@ -24,7 +24,7 @@ flowchart TB
 
 | File | Job |
 | --- | --- |
-| `scatter.ts` | **Change here what grows where**: `GROWTH` = species and bushes per ground class, `COVER`, mapped trees, tulip beds along park paths |
+| `scatter.ts` | **Change here what grows where**: `GROWTH` = species and bushes per ground class, `COVER`, mapped trees, tulip beds along park paths. No crown grows into a bridge: beside one a tree is smaller, below a low one there is none (`reachesDeck`; it knows the bridges of its own tile only) |
 | `far-woods.ts` | One stand-in per 28 m of wood for everything outside the loaded tiles |
 | `reach.ts` | All distances: levels, blending, thinning out. Shaders and lists use the same formulas |
 | `instance.ts` | A plant in four numbers: x, y, z, and shape + turn + size + rank in one integer |
