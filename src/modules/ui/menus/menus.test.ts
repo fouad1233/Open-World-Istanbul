@@ -62,14 +62,14 @@ describe('credits', () => {
     const rows = parseLicences('# Title\n\n| What | Source | Licence | Obligation |\n| --- | --- | --- | --- |\n| Roads | [OSM](https://x.y) | ODbL | "©" in `docs` |\n| three.js | npm | MIT |  |\n\nText');
     expect(rows).toEqual([{ what: 'Roads', source: 'OSM', licence: 'ODbL', obligation: '"©" in docs' }, { what: 'three.js', source: 'npm', licence: 'MIT', obligation: '' }]);
   });
-  it('names every recording under CC BY with author, licence and address, and keeps them out of the first table', () => {
-    const recordings = parseRecordings(licences);
-    expect(recordings.length).toBeGreaterThan(20);
-    for (const r of recordings) {
+  it('names the artist, the licence and the address of every piece of music, and keeps them out of the first table', () => {
+    const music = parseRecordings(licences, 'Music');
+    expect(music.length).toBeGreaterThan(60);
+    for (const r of music) {
       expect(r.title && r.author, r.address).toBeTruthy();
-      expect(r.licence).toMatch(/^CC BY [34]\.0$/);
-      expect(r.address).toMatch(/^(freesound|archive|inaturalist)\.org\//);
+      expect(r.licence, r.title).toMatch(/^(CC BY [34]\.0|CC0 1\.0|Public Domain Mark 1\.0)$/);
+      expect(r.address, r.title).toMatch(/^(freemusicarchive|archive)\.org\/|^incompetech\.com\//);
     }
-    expect(parseLicences(licences).some((row) => row.licence.startsWith('[') || row.what === recordings[0]!.title)).toBe(false);
+    expect(parseLicences(licences).some((row) => row.what === music[0]!.title)).toBe(false);
   });
 });

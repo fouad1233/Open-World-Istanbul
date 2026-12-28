@@ -1,11 +1,17 @@
-import { createStation } from '@kit/music/engine/station-player.ts';
+/** Dokuz Sekiz FM: a wedding that never ends. Clarinet, violin, accordion and davul from Thrace, the Balkans and the klezmer bands. */
+import { createStation } from '@kit/music/index.ts';
+import { records, sign } from './records.ts';
+import { links, slogans } from './words.ts';
 
 export default createStation({
   id: 'roman-party',
   name: 'Dokuz Sekiz FM',
   frequency: '97.9',
-  genre: { tr: 'Roman havası', en: 'Romani wedding music' },
+  genre: { tr: 'Roman havası ve Balkan', en: 'Romani and Balkan party music' },
   dj: { tr: 'Takıcı Necati', en: 'Takıcı Necati' },
   color: '#e23b3b',
-  worker: () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
+  records,
+  sign,
+  slogans,
+  links,
 });

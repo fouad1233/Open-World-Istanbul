@@ -15,7 +15,8 @@ describe('landmark jobs with real district files', () => {
     for (const s of output.slice(0, -1)) {
       if ('error' in s) throw new Error(s.error);
       expect(s.feet.length).toBeGreaterThan(0);
-      expect(s.coarse.solid!.indices.length).toBeLessThanOrEqual(s.full.solid!.indices.length);
+      // Something as thin as a wind sock may be gone at a distance.
+      expect(s.coarse.solid?.indices.length ?? 0).toBeLessThanOrEqual(s.full.solid!.indices.length);
       expect(transfer).toContain(s.full.solid!.positions.buffer);
     }
     // Every buffer moves once; a double would break the message to the main thread.

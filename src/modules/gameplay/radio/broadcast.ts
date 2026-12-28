@@ -6,7 +6,7 @@ import type { OnAir, StationVoice } from '@contracts/ext/radio.ts';
 const LINGER = 25;
 /** ... but only so many wait like that while somebody turns the dial through all of them. */
 const MOST_IDLE = 2;
-/** Each one costs a worker about 2 to 4 % of a core. */
+/** Each one is a stream of its own from the network. */
 export const MOST_STATIONS = 2;
 
 interface Live {

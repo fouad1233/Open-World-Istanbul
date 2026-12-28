@@ -1,8 +1,8 @@
-# kit/rooms/music — the band in the corner
+# kit/rooms/music: the band in the corner
 
 ```mermaid
 flowchart LR
-  F[fasil.ts<br/>clarinet, violin, kanun, darbuka] & O[oud.ts<br/>oud, ney, bendir] --> P[programs.ts<br/>fasil, oud, gramophone] --> W[*-worker.ts] --> N[index.ts<br/>playMusic: a positional sound]
+  P[(public/music<br/>recordings)] --> M[kit/music placeMusic] --> N[index.ts<br/>playMusic: a positional sound] --> A[audio service]
 ```
 
-Composed by `kit/music` in a worker, played through the `audio` service as `room-music.<kind>`. One small file per worker, because Vite needs the path written out. `music.test.ts` measures loudness, peaks and holes.
+`playMusic(ctx, room, 'fasil' | 'oud' | 'gramophone', at, volume)` streams recordings from one place of the room through the `audio` service as `place-music.<kind>`. Which pieces: `place:<kind>` in [`tools/music/pieces.json`](../../../../tools/music/README.md).

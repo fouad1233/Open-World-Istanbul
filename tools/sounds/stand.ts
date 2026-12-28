@@ -3,14 +3,14 @@
  * time. `stand.mjs` opens this page, plays the three minutes of `SCENES` and stores what leaves the loudspeaker and how it came about.
  *   ?block=1   the main thread is busy for 60 of every 100 ms and now and then for 400 ms, as in a game
  *   ?backlog=n so many jobs of the map wait in the workers when the game starts
- *   ?stall=ms  the game hangs twice for so long during the drive; ?radio=0 leaves the radio off, ?radio=own as the car was left (it rises after the engine), ?record=60 = a recorded song is on the air 60 s after the start
+ *   ?stall=ms  the game hangs twice for so long during the drive; ?radio=0 leaves the radio off, ?radio=own as the car was left (it rises after the engine)
  *   ?only=name plays one scene or several (`taksim,pier`); `market`, a market street on foot, is only played when it is named here
  *   ?line=n    all files come over one line of n Mbit/s while 22 MB of map load (see `stand-line.mjs`)
  *   ?buses=1   a meter on every bus; ?bare=1 no recorder and no meters at all, only what the browser counts
  *   ?phone=1   as on a phone: fingers only
  *   ?offline=s takes `s` seconds of the scene `only` apart, faster than real time (see `stems.ts`), ?foot=1 into bed, single sounds, vehicles and player; ?song=file&from=s plays that song in the car
  *   ?only=cruise&v=30,70&engine=i4&kind=bike: a car that goes from 30 to 70 km/h, its engine, or a motorbike; load=1 = with the pedal down, horn=1 = a neighbour honks at 5 s
- *   ?dial=n    one more scene, `dial`: another station every n seconds; ?profile=1 also stores what the main thread does and waits for
+ *   ?dial=n    one more scene, `dial`: another station every n seconds, `tuned` in the result = ms until each was heard; ?profile=1 also stores what the main thread does and waits for
  */
 import type { GameModule, SoundHandle, SoundOptions, Vehicle as GameVehicle } from '@contracts';
 import '@contracts/ext/audio.ts';
@@ -260,6 +260,9 @@ const SCENES: Scene[] = [
   { name: 'quiet', seconds: 14, begin: () => { place('quiet', 5000, 5000); env.timeOfDay = 23; streetCars(1); }, step: (dt) => walk(dt) },
 ];
 
+/** Station and ms from the turn of the dial until it was heard. */
+const tuned: Array<[station: string, ms: number]> = [];
+let turned = 0;
 /** Not part of the three minutes: somebody turns the dial through all stations again and again. */
 const DIAL: Scene = { name: 'dial', seconds: 80, begin: () => {
   place('road', 0, -3000);
@@ -267,7 +270,15 @@ const DIAL: Scene = { name: 'dial', seconds: 80, begin: () => {
   board(mine);
 }, step: (dt, _t, _at, every) => {
   drive(dt, 14);
-  every(Number(q.get('dial')), () => services.get('radio' as never as 'radio').next(1));
+  const set = services.get('radio' as never as 'radio');
+  if (turned && set.nowPlaying()) {
+    tuned.push([set.current!, Math.round(performance.now() - turned)]);
+    turned = 0;
+  }
+  every(Number(q.get('dial')), () => {
+    set.next(1);
+    turned = set.current ? performance.now() : 0;
+  });
 } };
 if (q.has('dial')) SCENES.push(DIAL);
 /** Quiet driving in traffic: 3 s at the first speed, then up to the second one in 8 s with one gear change, then on at that speed. */
@@ -299,22 +310,8 @@ if (q.get('only')?.split(',').includes('market')) SCENES.push({ name: 'market', 
 /* ------------------------------------------------------------------ the frames */
 const modules = OFFLINE ? [jobs!, audioModule!, ambience!] : [jobs!, audioModule!, ambience!, radio!], seconds: Array<Second & { scene: string; /** Longest time between two frames, ms. */ wait: number; state: string; wall: number }> = [], cost: number[] = [];
 const starts: Record<string, number> = {}, stalls: Array<[at: number, seconds: number]> = [];
-/** A seed with which the station is in the middle of a recorded song when the car starts. */
-async function songSeed(): Promise<number> {
-  const { program } = await import('@content/radio/bosphorus-pop/program.ts'), { Programme } = await import('@kit/music/engine/programme.ts'), { programmeOffset } = await import('@kit/music/engine/protocol.ts');
-  for (let seed = 1; ; seed++) {
-    const at = programmeOffset('bosphorus-pop', seed) + Number(q.get('record')), item = new Programme(program, seed).at(at);
-    if (item.file && at - item.start > 20 && item.start + item.seconds - at > 60) return seed;
-  }
-}
 if (q.has('phone')) window.matchMedia = ((query: string) => ({ matches: query.includes('coarse') })) as never;
-const { now } = Date;
-if (q.has('record')) {
-  const seed = await songSeed();
-  Date.now = () => seed;
-}
 for (const m of modules) await m.init?.(ctx);
-Date.now = now;
 const service = services.get('jobs' as never) as unknown as { run(name: string, input: object, o: object): Promise<unknown> };
 /** Seconds between the start of the modules and the first click of the player, as behind a loading screen. */
 const LOADING = 5;
@@ -432,5 +429,5 @@ async function apart(): ReturnType<typeof render> {
     frame(dt);
   });
 }
-const report = (): object => ({ requests, seconds, starts, stalls, slow, played: (services.get('audio' as never) as unknown as { context: { playbackStats?: { toJSON(): object } } }).context.playbackStats?.toJSON() ?? null, first: recordedFrom(), buses: Object.fromEntries(Object.entries(buses).map(([bus, b]) => [bus, { from: b.from, level: decibels(b.power) }])), rate: (services.get('audio' as never) as unknown as { context: AudioContext }).context.sampleRate, cost: cost.reduce((a, b) => a + b, 0) / cost.length });
+const report = (): object => ({ requests, seconds, starts, stalls, tuned, slow, played: (services.get('audio' as never) as unknown as { context: { playbackStats?: { toJSON(): object } } }).context.playbackStats?.toJSON() ?? null, first: recordedFrom(), buses: Object.fromEntries(Object.entries(buses).map(([bus, b]) => [bus, { from: b.from, level: decibels(b.power) }])), rate: (services.get('audio' as never) as unknown as { context: AudioContext }).context.sampleRate, cost: cost.reduce((a, b) => a + b, 0) / cost.length });
 Object.assign(window, { stand: { run, drain, report, apart, done: false } });

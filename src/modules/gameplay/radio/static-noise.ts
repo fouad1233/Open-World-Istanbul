@@ -1,5 +1,5 @@
 /** What lies between two stations: hiss, crackle and a heterodyne whistle that slides past. */
-import { Noise } from '@kit/music/dsp/noise.ts';
+import { SeededRng } from '@core/math/rng.ts';
 
 export class StaticNoise {
   readonly output: GainNode;
@@ -17,12 +17,12 @@ export class StaticNoise {
     const n = Math.round(ctx.sampleRate * 1.7);
     const buffer = ctx.createBuffer(1, n, ctx.sampleRate);
     const data = buffer.getChannelData(0);
-    const noise = new Noise(1923);
+    const rng = new SeededRng(1923), noise = (): number => rng.range(-1, 1);
     let burst = 0;
     for (let i = 0; i < n; i++) {
-      if (noise.next() > 0.9994) burst = 1;
+      if (noise() > 0.9994) burst = 1;
       burst *= 0.9985;
-      data[i] = noise.next() * (0.22 + 0.7 * burst);
+      data[i] = noise() * (0.22 + 0.7 * burst);
     }
     this.source = ctx.createBufferSource();
     this.source.buffer = buffer;

@@ -1,70 +1,62 @@
-"""Real recordings for the radio: checks the licence, downloads, cuts, levels, encodes and writes the lists.
+"""Recordings for the radio: checks the licence, downloads, cuts, levels, encodes and writes the lists.
 
     python -I tools/music/build.py <cache folder> [seconds per download]
 
-pieces.json is the only file edited by hand. Files that exist in the cache or in public/music are not made again.
+pieces.json is the only file edited by hand. What exists in the cache or in public/music is not made again; delete the MP3 file to cut a piece anew.
 """
 import concurrent.futures
 import datetime
-import html
 import json
 import pathlib
 import re
 import subprocess
 import sys
+import threading
+import time
 import urllib.parse
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / 'public/music'
-FREE = ('publicdomain/zero/1.0', 'publicdomain/mark/1.0')
-LONGEST = 235  # seconds; longer pieces fade out here
+AGENT = 'game-music-lookup/1.0'
+FREE = {'CC0 1.0': 'publicdomain/zero/1.0', 'Public Domain Mark 1.0': 'publicdomain/mark/1.0', 'CC BY 3.0': 'licenses/by/3.0', 'CC BY 4.0': 'licenses/by/4.0'}
+TEXTS = {k: f'https://creativecommons.org/{v}/' for k, v in FREE.items()}
+LONGEST = 270  # seconds; a longer piece needs a "to" in pieces.json
 LOUDNESS = -16.0
+WIDEST = 10.0  # LU; quieter passages of a wider piece drown in the noise of a car, so it is pressed gently
+PEAK = -1.5  # dB, true peak
 PATIENCE = sys.argv[2] if len(sys.argv) > 2 else '170'  # seconds per download; the next run goes on where this one stopped
 
 
-def get(url, timeout=60):
-    return urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'radio-build/1.0'}), timeout=timeout).read()
+def get(url):
+    return urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': AGENT}), timeout=60).read()
 
 
-def locate(p):
-    """-> page, licence, address of the sound file. Stops when the page does not say CC0 or Public Domain Mark."""
-    if 'archive' in p:
-        meta = json.loads(get('https://archive.org/metadata/' + urllib.parse.quote(p['archive'])))
-        licence = meta['metadata'].get('licenseurl', '')
-        files = [f for f in meta['files'] if re.search(p['match'], f['name'], re.I)]
-        best = sorted(files, key=lambda f: (f.get('source') != 'original', not f['name'].endswith(('flac', 'wav'))))[0]
-        source = 'https://archive.org/download/' + urllib.parse.quote(p['archive'] + '/' + best['name'])
-        page = 'https://archive.org/details/' + p['archive']
+def check(p):
+    """Stops when the page of the piece does not name the licence that pieces.json claims. -> day of the look."""
+    if 'archive.org/details/' in p['page']:
+        said = json.loads(get(p['page'].replace('/details/', '/metadata/')))['metadata'].get('licenseurl', '')
+    elif p['page'].startswith('https://incompetech.com/'):
+        said = next(x['license'] for x in json.loads(get('https://incompetech.com/music/royalty-free/pieces.json')) if x['title'] == p['title'])
     else:
-        page = 'https://opengameart.org/content/' + p['page']
-        text = get(page).decode()
-        names = re.findall(r"license-name'>([^<]+)", text)
-        licence = 'publicdomain/zero/1.0' if names == ['CC0'] else str(names)
-        source = next(u for u in re.findall(r'href="(https://opengameart.org/sites/default/files/[^"]+)"', text) if re.search(p['match'], u))
-        source = html.unescape(source)
-    kind = next((f for f in FREE if f in licence), None)
-    if not kind:
-        raise SystemExit(f"{p['file']}: licence is {licence!r}, not free")
-    return page, 'CC0 1.0' if 'zero' in kind else 'Public Domain Mark 1.0', source
+        said = ' '.join(re.findall(r'creativecommons\.org/[^"\'<> ]+', get(p['page']).decode(errors='replace')))
+    if FREE[p['licence']] not in said:
+        raise SystemExit(f"{p['file']}: the page says {said!r}, not {p['licence']}")
+    time.sleep(5)
+    return datetime.date.today().isoformat()
 
 
 def fetch(p, cache):
-    print(p['file'], flush=True)
-    note = cache / (p['file'] + '.json')
-    if not note.exists():
-        note.write_text(json.dumps(locate(p)))
-    page, licence, source = json.loads(note.read_text())
-    raw = cache / (p['file'] + pathlib.Path(urllib.parse.urlparse(source).path).suffix)
+    raw = cache / (p['file'] + pathlib.Path(urllib.parse.urlparse(p['source']).path).suffix)
     if not raw.exists():
         part = raw.with_suffix('.part')
         # Resumes where the last try ended.
-        r = subprocess.run(['curl', '-sSfL', '-C', '-', '--retry', '2', '-m', PATIENCE, '-o', str(part), source], capture_output=True, text=True)
+        r = subprocess.run(['curl', '-sSfL', '-A', AGENT, '-C', '-', '--retry', '2', '-m', PATIENCE, '-o', str(part), p['source']], capture_output=True, text=True)
         if r.returncode:
             print(p['file'], 'not complete:', r.stderr.strip()[-120:], flush=True)
             return None
         part.rename(raw)
-    return p, raw, page, licence
+    return raw
 
 
 def ffmpeg(*args):
@@ -84,76 +76,100 @@ def loudness(path):
 
 
 def encode(p, raw, out, work):
-    trim = 'silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0.05'
+    """`from`, `to` = seconds of the source; `fade` = seconds of the end when it is cut, `quiet` = begins or ends very softly, `ride` = orchestra: a slow hand on the fader, `old` = shellac."""
+    floor = -62 if p.get('quiet') else -46
+    trim = f'silenceremove=start_periods=1:start_threshold={floor}dB:start_silence=0.05'
     # Shellac: no music below 70 Hz or above 7 kHz, clicks and steady hiss go, the character stays.
     clean = 'highpass=70,adeclick,lowpass=7200,afftdn=nr=8:nf=-32,' if p.get('old') else ''
-    ffmpeg('-i', raw, '-vn', '-af', f'{clean}{trim},areverse,{trim},areverse', '-ar', 44100, '-ac', 1 if p.get('old') else 2, work)
-    length = min(seconds(work), LONGEST)
-    tail = 5 if length == LONGEST else 0.6
-    level = LOUDNESS - loudness(work)['I']
-    # The limiter leaves room for what the encoder adds to the peaks.
-    fades = f'afade=t=in:d=0.05,afade=t=out:st={length - tail:.2f}:d={tail}'
-    for _ in range(3):
-        ffmpeg('-i', work, '-t', length, '-af', f'{fades},volume={level:.2f}dB,aresample=176400,alimiter=limit=0.78:level=false:attack=3:release=80,aresample=44100',
-               '-map_metadata', -1, '-c:a', 'libmp3lame', '-b:a', '64k' if p.get('old') else '96k', out)
-        off = LOUDNESS - loudness(out)['I']
-        if abs(off) < 0.4:
+    ride = ',dynaudnorm=f=1000:g=31:p=0.6:m=6' if p.get('ride') else ''
+    span = [*(['-ss', p['from']] if 'from' in p else []), *(['-to', p['to']] if 'to' in p else [])]
+    ffmpeg(*span, '-i', raw, '-vn', '-af', f'{clean}{trim},areverse,{trim},areverse{ride}', '-ar', 44100, '-ac', 1 if p.get('old') else 2, work)
+    length, m = seconds(work), loudness(work)
+    if length > LONGEST:
+        raise SystemExit(f"{p['file']}: {length:.0f} s; choose a \"to\" in pieces.json")
+    press = f"acompressor=threshold={m['I'] - 9:.1f}dB:ratio={min(4, m['LRA'] / WIDEST * 1.6):.2f}:attack=120:release=1200:knee=6," if m['LRA'] > WIDEST else ''
+    tail = p.get('fade', 6 if 'to' in p else 0.6)
+    fades = f'afade=t=in:d=0.03,afade=t=out:st={length - tail:.2f}:d={tail}'
+    level, ceiling = LOUDNESS - m['I'], 0.78
+    for _ in range(5):
+        # The limiter leaves room for what the encoder adds to the peaks.
+        ffmpeg('-i', work, '-af', f'{press}{fades},volume={level:.2f}dB,aresample=176400,alimiter=limit={ceiling:.3f}:level=false:attack=3:release=80,aresample=44100',
+               '-map_metadata', -1, '-c:a', 'libmp3lame', '-joint_stereo', 1, '-b:a', '64k' if p.get('old') else '96k', out)
+        m = loudness(out)
+        if abs(LOUDNESS - m['I']) < 0.4 and m['Peak'] < PEAK:
             break
-        level += off
+        level += LOUDNESS - m['I']
+        ceiling *= 10 ** (min(0, PEAK - 0.2 - m['Peak']) / 20)
     work.unlink()
-
-
-def make(p, raw, page, licence, cache, known):
-    out = OUT / f"{p['file']}.mp3"
-    encode(p, raw, out, cache / 'work.wav')
-    m = loudness(out)
-    known[p['file']] = {'file': p['file'], 'station': p['station'], 'title': p['title'], 'artist': p['artist'], 'year': p.get('year', ''),
-                        'seconds': round(seconds(out), 2), 'loudness': m['I'], 'range': m['LRA'], 'peak': m['Peak'],
-                        'page': page, 'licence': licence, 'accessed': datetime.date.today().isoformat()}
-    print(p['file'], known[p['file']]['seconds'], m, flush=True)
+    return m
 
 
 def main():
     cache = pathlib.Path(sys.argv[1])
     cache.mkdir(parents=True, exist_ok=True)
-    OUT.mkdir(parents=True, exist_ok=True)
     pieces = json.loads((pathlib.Path(__file__).parent / 'pieces.json').read_text())
     record = OUT / 'pieces.json'
-    known = {k['file']: k for k in json.loads(record.read_text())} if record.exists() else {}
-    todo = []
-    for p in pieces:
-        if (OUT / f"{p['file']}.mp3").exists() and p['file'] in known:
-            known[p['file']] |= {k: p[k] for k in ('station', 'title', 'artist')}
-        else:
-            todo.append(p)
-    with concurrent.futures.ThreadPoolExecutor(5) as pool:
-        for found in pool.map(lambda p: fetch(p, cache), todo):
-            if found:
-                make(*found, cache, known)
-                record.write_text(json.dumps(list(known.values()), ensure_ascii=False, indent=1) + '\n')
-    wanted = {p['file'] for p in pieces}
-    rows = [known[p['file']] for p in pieces if p['file'] in known]
+    known = {k['file']: k for k in json.loads(record.read_text())}
+    one = threading.Lock()  # one look at a page at a time, one writer of the record
+
+    def make(p):
+        raw = fetch(p, cache)
+        if not raw:
+            return
+        old, out = known.get(p['file'], {}), OUT / f"{p['file']}.mp3"
+        with one:
+            day = old['accessed'] if old.get('page') == p['page'] else check(p)
+        m = encode(p, raw, out, cache / f"{p['file']}.work.wav")
+        with one:
+            known[p['file']] = {'page': p['page'], 'accessed': day, 'seconds': round(seconds(out), 2), 'loudness': m['I'], 'range': m['LRA'], 'peak': m['Peak']}
+            print(p['file'], known[p['file']], flush=True)
+            save(record, pieces, known)
+
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        list(pool.map(make, [p for p in pieces if p['file'] not in known or not (OUT / f"{p['file']}.mp3").exists()]))
     for f in OUT.glob('*.mp3'):
-        if f.stem not in wanted:
+        if f.stem not in {p['file'] for p in pieces}:
             f.unlink()
+    write_lists(save(record, pieces, known))
+
+
+def save(record, pieces, known):
+    facts = ('accessed', 'seconds', 'loudness', 'range', 'peak')
+    rows = [{k: p[k] for k in ('file', 'on', 'title', 'artist', 'year', 'page', 'licence') if k in p} | {k: known[p['file']][k] for k in facts} for p in pieces if p['file'] in known]
     record.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + '\n')
-    write_lists(rows)
+    return rows
+
+
+def between(path, name, text):
+    """Replaces what stands between the two comments `name` in a document."""
+    start, end = f'<!-- {name}: written by tools/music/build.py -->', f'<!-- end of {name} -->'
+    old = path.read_text()
+    path.write_text(old[:old.index(start)] + start + '\n\n' + text + '\n' + old[old.index(end):])
 
 
 def write_lists(rows):
     quote = lambda s: "'" + s.replace("'", "\\'") + "'"
-    for station in sorted({r['station'] for r in rows}):
-        lines = [f"  {{ file: {quote(r['file'])}, title: {quote(r['title'])}, artist: {quote(r['artist'])}, seconds: {r['seconds']} }}," for r in rows if r['station'] == station]
-        (ROOT / f'src/content/radio/{station}/records.ts').write_text(
-            "/** Written by tools/music/build.py; sources and licences: public/music/README.md. */\nimport type { Recording } from '@kit/music/index.ts';\n\n"
-            'export const records: readonly Recording[] = [\n' + '\n'.join(lines) + '\n];\n')
-    table = '\n'.join(f"| `{r['file']}.mp3` | {r['title']} | {r['artist']} | {r['year'] or '-'} | {r['page']} | {r['licence']} | {r['accessed']} |" for r in rows)
-    (OUT / 'README.md').write_text(
-        '# music — real recordings for the radio\n\nEvery piece is CC0 or carries the Public Domain Mark on its own page; the 1916-1921 records are also past the 100 years of US protection. '
-        'The files are streamed while a station plays them, never loaded at the start. `bank.bin` holds single notes of real instruments (see `tools/music`).\n\n'
-        '```mermaid\nflowchart LR\n  P[tools/music/pieces.json] --> B[tools/music/build.py<br/>licence, cut, -16 LUFS] --> M[*.mp3] --> S[station player<br/>one audio element]\n'
-        '  B --> R[content/radio/id/records.ts] --> S\n```\n\n'
-        f'| File | Title | Artist | Year | Source | Licence | Accessed |\n| --- | --- | --- | --- | --- | --- | --- |\n{table}\n')
+    entry = lambda r: f"{{ file: {quote(r['file'])}, title: {quote(r['title'])}, artist: {quote(r['artist'])}, seconds: {r['seconds']} }}"
+    head = "/** Written by tools/music/build.py; sources and licences: public/music/README.md. */\nimport type { Recording } from '@kit/music/index.ts';\n"
+    lists = {}
+    for r in rows:
+        for place in r['on']:
+            lists.setdefault(place, []).append(r)
+    block = lambda name, of: f'\nexport const {name}: readonly Recording[] = [\n' + ''.join(f'  {entry(r)},\n' for r in of) + '];\n'
+    for folder in (ROOT / 'src/content/radio').iterdir():
+        if folder.is_dir():
+            sign, night = (lists.get(f'{folder.name}:{part}', []) for part in ('sign', 'night'))
+            text = head + block('records', lists.get(folder.name, [])) + f'\nexport const sign: Recording = {entry(sign[0])};\n' + (block('night', night) if night else '')
+            (folder / 'records.ts').write_text(text)
+    places = {name[6:]: of for name, of in sorted(lists.items()) if name.startswith('place:')}
+    (ROOT / 'src/kit/music/place-records.ts').write_text(head.replace('@kit/music/index.ts', './programme.ts') + '\nexport const PLACE_RECORDS = {\n' + ''.join(
+        f"  {quote(n) if '-' in n else n}: [\n" + ''.join(f'    {entry(r)},\n' for r in of) + '  ],\n' for n, of in places.items()) + '} satisfies Record<string, readonly Recording[]>;\n')
+    table = '\n'.join(f"| `{r['file']}.mp3` | {r['title']} | {r['artist']} | {', '.join(r['on'])} | {r['page']} | {r['licence']} | {r['accessed']} |" for r in rows)
+    between(OUT / 'README.md', 'pieces', f'| File | Title | Artist | Plays on | Source | Licence | Looked at |\n| --- | --- | --- | --- | --- | --- | --- |\n{table}\n')
+    # One line per piece, whatever is cut from it.
+    works = {(r['title'], r['artist']): r for r in rows if 'year' not in r}
+    names = '\n'.join(f"| {r['title']} | {r['artist']} | {r['licence']} | [{re.sub(r'^https?://(www.)?', '', r['page']).rstrip('/')}]({r['page']}) |" for r in sorted(works.values(), key=lambda r: (r['artist'].lower(), r['title'].lower())))
+    between(ROOT / 'docs/LICENSES.md', 'music', f'| Title | Artist | Licence | Address |\n| --- | --- | --- | --- |\n{names}\n')
 
 
 main()

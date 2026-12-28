@@ -1,14 +1,4 @@
-import type { Lexicon } from '@kit/music/index.ts';
 import type { LocalText } from '@contracts';
-
-/** Only used for the programme's working titles; the desk names the segments itself. */
-export const lexicon: Lexicon = {
-  nouns: ['gündem', 'haber', 'bülten', 'yol', 'hava', 'şehir', 'sabah', 'akşam'],
-  places: ['köprü', 'iskele', 'meydan', 'sahil'],
-  adjectives: ['son', 'yeni', 'sıcak', 'güncel'],
-  phrases: ['Son Dakika', 'Şehir Konuşuyor'],
-  artists: { first: ['Nevin', 'Cengiz'], last: ['Tokgöz', 'Kavşak'], groups: ['Haber Merkezi'] },
-};
 
 export const slogans: readonly LocalText[] = [
   { tr: 'Haber 34, 92 nokta 7. Şehirde ne oluyorsa, biraz abartarak.', en: 'Haber 34, 92 point 7. Whatever happens in town, slightly exaggerated.' },

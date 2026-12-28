@@ -22,12 +22,13 @@ export function parseLicences(markdown: string): LicenceRow[] {
   });
 }
 
-/** Somebody's recording that may be used if the name stands beside it. */
+/** Somebody's recording, with the name beside it. */
 export interface Recording {
   title: string;
   author: string;
   licence: string;
   address: string;
 }
-export const parseRecordings = (markdown: string): Recording[] =>
-  table(markdown, 'Recordings under CC BY').map(([title = '', author = '', licence = '', address = '']) => ({ title, author, licence, address }));
+/** `title` = heading of the table: `Recordings under CC BY` for the sounds, `Music` for the radio. */
+export const parseRecordings = (markdown: string, title: 'Recordings under CC BY' | 'Music'): Recording[] =>
+  table(markdown, title).map(([title = '', author = '', licence = '', address = '']) => ({ title, author, licence, address }));

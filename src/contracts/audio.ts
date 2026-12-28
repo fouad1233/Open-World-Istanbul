@@ -52,7 +52,7 @@ export interface RadioStation {
   genre: LocalText;
   dj: LocalText;
   color: string;
-  /** Starts generative music into `output`; must sound continuous after a long time. */
+  /** Plays the station into `output`; must sound continuous after a long time. */
   start(ctx: AudioContext, output: AudioNode, seed: number): { stop(): void; nowPlaying(): { title: string; artist: string } };
 }
 
