@@ -88,13 +88,22 @@ export class PlaneController implements VehicleController {
     if (v > this.dynamics.frame.stallSpeed) this.engine.lever = this.engine.power = 0.65;
   }
 
+  #heightAbove(): number {
+    const { x, y, z } = this.frame.origin;
+    return y - this.#sky.surface(x, y + 1, z);
+  }
+
   fixedUpdate(dt: number): void {
     const { vehicle, frame: f, dynamics: d, engine, undercarriage } = this, { body, controls: c } = vehicle, sky = this.#sky;
     f.read(body);
     this.#speed = this.#forward();
     if (vehicle.health > this.#seen) this.#mend();
     this.#seen = vehicle.health;
-    if (vehicle.mode !== 'dynamic') return;
+    if (vehicle.mode !== 'dynamic') {
+      // Held by a script or a cutscene: the instruments still have to know how high it hangs.
+      if (vehicle.driver) this.height = this.#heightAbove();
+      return;
+    }
 
     const manned = vehicle.driver !== null, stick = this.#stick;
     engine.step(manned ? clamp(c.throttle, 0, 1) : 0, manned ? clamp(c.brake, 0, 1) : 1, vehicle.engineOn, vehicle.health, dt);
@@ -102,8 +111,7 @@ export class PlaneController implements VehicleController {
     stick.roll = manned ? clamp(c.roll, -1, 1) : 0;
     stick.yaw = manned ? clamp(c.yaw, -1, 1) : 0;
 
-    const { x, y, z } = f.origin;
-    this.height = y - sky.surface(x, y + 1, z);
+    this.height = this.#heightAbove();
     d.clearance = this.height + this.vehicle.def.dimensions.height * 0.6;
     if (this.retractable) d.gearOut = clamp(d.gearOut + (this.gearDown ? dt : -dt) / 4, 0, 1);
     d.sense(f, sky.wind);

@@ -481,3 +481,15 @@ describe('moving parts of the models from the kit', () => {
     expect(node('rotor.tail.blur').scale.x).toBe(HIDDEN_SCALE);
   });
 });
+
+describe('height above the ground', () => {
+  it.each([['plane', () => plane(TRAINER_DEF)], ['helicopter', () => helicopter()]] as const)('follows a %s that a script holds in the air', (_, make) => {
+    const b = make();
+    b.run(0.1);
+    b.vehicle.mode = 'kinematic';
+    b.vehicle.body.setTranslation({ x: 0, y: 190, z: 0 }, true);
+    b.world.step();
+    b.run(0.1);
+    expect((b.craft as { height: number }).height).toBeGreaterThan(180);
+  });
+});
