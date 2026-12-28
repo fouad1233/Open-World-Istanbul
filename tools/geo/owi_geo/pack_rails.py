@@ -10,12 +10,13 @@ import heapq
 import json
 import re
 from collections import Counter, defaultdict
+from pathlib import Path
 
 import numpy as np
 import osmium
 import shapely
 
-from .columns import ColumnWriter
+from .columns import ColumnWriter, read
 from .config import CACHE, REPO, TILE, X0, X1, Z0, Z1, to_local
 from .pack_ground import Heights
 
@@ -32,7 +33,8 @@ def line_files() -> list[dict]:
 
 
 class Rails:
-    def __init__(self, rails: list[dict], routes: list[dict], profiles: dict[int, np.ndarray], pois: list[dict], heights: Heights):
+    def __init__(self, rails: list[dict], routes: list[dict], profiles: dict[int, np.ndarray], pois: list[dict], heights: Heights | None, maps: tuple[Path, ...] = (CACHE / "world.osm.pbf",)):
+        """`heights` are needed by cable cars only, `maps` hold the stops."""
         self.ways = {w["id"]: w for w in rails}
         self.routes = {r["id"]: r for r in routes}
         self.profiles, self.heights = profiles, heights
@@ -44,13 +46,15 @@ class Rails:
             for a, b, size in zip(w["nodes"], w["nodes"][1:], np.hypot(*np.diff(w["pts"], axis=0).T).tolist()):
                 self.joints[a].append((b, w["id"], size))
                 self.joints[b].append((a, w["id"], size))
-        self.stops = self._stop_nodes()
+        self.stops: dict[int, tuple[float, float, str]] = {}
+        for path in maps:
+            self.stops |= self._stop_nodes(path)
 
-    def _stop_nodes(self) -> dict[int, tuple[float, float, str]]:
+    def _stop_nodes(self, path: Path) -> dict[int, tuple[float, float, str]]:
         """Position and name of every stop of every rail relation; many are not in `pois.pkl`."""
         want = {ref for r in self.routes.values() if r["type"] not in ("bus", "ferry") for t, ref, _ in r["members"] if t == "n"}
         out = {}
-        for n in osmium.FileProcessor(str(CACHE / "world.osm.pbf"), osmium.osm.NODE).with_filter(osmium.filter.IdFilter(want)):
+        for n in osmium.FileProcessor(str(path), osmium.osm.NODE).with_filter(osmium.filter.IdFilter(want)):
             x, z = to_local(n.location.lon, n.location.lat)
             out[n.id] = (float(x), float(z), n.tags.get("name") or "")
         return out
@@ -215,7 +219,7 @@ class Rails:
                     found.append((s, name))
         out: list[dict] = []
         for s, name in sorted(found):
-            name = re.sub(r"\s*-\s*", " - ", name) if re.search(r"\s-|-\s", name) else name
+            name = re.sub(r"\s*[-–—]\s*", " - ", name) if re.search(r"\s-|-\s|[–—]", name) else name
             if not name:
                 self.notes.append(f"{label}: stop without a name at {s:.0f} m")
             elif not any(o["name"] == name and abs(o["s"] - s) < 400 for o in out):
@@ -224,10 +228,15 @@ class Rails:
 
     # ------------------------------------------------------------- the files
 
-    def pack_lines(self) -> tuple[bytes, list[dict]]:
-        """`rails.owc` and a summary of every line."""
+    def pack_lines(self, finished: dict[str, tuple[dict, list]] | None = None) -> tuple[bytes, list[dict]]:
+        """`rails.owc` and a summary of every line. Lines in `finished` (see `open_lines`) are taken over as they are."""
         lines, tracks, summary = [], [], []
         for d in line_files():
+            if finished and d["id"] in finished:
+                entry, made = finished[d["id"]]
+                lines.append(entry | dict(name=d["name"], color=d["color"]))
+                tracks.append(made)
+                continue
             half = (len(d["osm"]) + 1) // 2
             made = []
             for ids in (d["osm"][:half], d["osm"][half:]) if len(d["osm"]) > 1 else (d["osm"],):
@@ -246,6 +255,8 @@ class Rails:
             if len(m) > 1:
                 entry["back"]["track"] = len(flat)
                 flat.append(m[1])
+            if finished and entry["id"] in finished:
+                continue
             step = [np.hypot(*np.diff(t[0][:, [0, 2]], axis=0).T) for t in m]
             grade = np.concatenate([np.abs(np.diff(t[0][:, 1])) / np.maximum(d, 0.01) for t, d in zip(m, step)])[np.concatenate(step) > 2]
             summary.append(dict(id=entry["id"], km=step[0].sum() / 1000, back=step[1].sum() / 1000 if len(m) > 1 else 0, gap=max(d.max() for d in step), grade=grade.max(),
@@ -258,9 +269,13 @@ class Rails:
         w.add("pt.flags", np.concatenate([t[1] for t in flat]), "u8")
         return w.tobytes(), summary
 
+    def reaches(self, line: dict, ways: set[int]) -> bool:
+        """Does a line file run over any of these ways?"""
+        return any(t == "w" and ref in ways for i in line["osm"] if i in self.routes for t, ref, _ in self.routes[i]["members"])
+
     def tile_tracks(self) -> dict[tuple[int, int], list[tuple[int, int, np.ndarray]]]:
         """Every mapped track, cut at the tile borders: (kind, flags, points x y z)."""
-        old = {ref for d in line_files() if d["kind"] == "nostalgic-tram" for i in d["osm"] for t, ref, _ in self.routes[i]["members"] if t == "w"}
+        old = {ref for d in line_files() if d["kind"] == "nostalgic-tram" for i in d["osm"] if i in self.routes for t, ref, _ in self.routes[i]["members"] if t == "w"}
         out = defaultdict(list)
         for osm, p in self.profiles.items():
             way = self.ways[osm]
@@ -277,10 +292,40 @@ class Rails:
         return dict(out)
 
 
-def ferries(routes: list[dict]) -> list[dict]:
-    """Ferry lines inside the world, with plain names: no companies."""
+def open_lines(path: Path) -> dict[str, tuple[dict, list]]:
+    """Finished lines by id: their entry, and points and flags of the track out and, if there is one, of the track back."""
+    meta, c = read(path)
+    xz = c["pt.xz"].reshape(-1, 2)
+    cut = np.cumsum(c["l.size"].astype(np.int64))[:-1]
+    tracks = list(zip(np.split(np.column_stack([xz[:, 0], c["pt.y"], xz[:, 1]]), cut), np.split(c["pt.flags"], cut)))
+    return {l["id"]: (l, [tracks[i]] + ([tracks[l["back"]["track"]]] if "back" in l else [])) for i, l in enumerate(meta["lines"])}
+
+
+def join_profiles(ways: dict[int, dict], parts: list[tuple[dict[int, np.ndarray], tuple[float, float, float, float]]]) -> dict[int, np.ndarray]:
+    """Height profiles of tracks that several parts know: each speaks for its own ground (x0, z0, x1, z1), the first one first."""
+    out: dict[int, np.ndarray] = {}
+    taken: list[tuple[float, float, float, float]] = []
+    for profiles, box in parts:
+        for osm, p in profiles.items():
+            free = np.ones(len(p), bool)
+            for x0, z0, x1, z1 in taken:
+                free &= ~((p[:, 0] >= x0) & (p[:, 0] <= x1) & (p[:, 2] >= z0) & (p[:, 2] <= z1))
+            if osm not in out:
+                if free.sum() > 1:
+                    out[osm] = p[free]
+            elif free.any() and osm in ways:
+                line, every = shapely.linestrings(ways[osm]["pts"]), np.vstack([out[osm], p[free]])
+                s = shapely.line_locate_point(line, shapely.points(every[:, [0, 2]]))
+                s, first = np.unique(np.round(s, 2), return_index=True)
+                out[osm] = every[first]
+        taken.append(box)
+    return out
+
+
+def ferries(routes: list[dict], sheet: tuple[float, float, float, float] = (X0, Z0, X1, Z1)) -> list[dict]:
+    """Ferry lines inside the world (x0, z0, x1, z1), with plain names: no companies."""
     known = {ref: r["name"] for r in routes if r["type"] == "ferry" and r["pts"] is None for t, ref, _ in r["members"] if t == "w" and r["name"]}
-    world = shapely.box(X0, Z0, X1, Z1)
+    world = shapely.box(*sheet)
     out = []
     for r in routes:
         if r["type"] != "ferry" or r["pts"] is None:

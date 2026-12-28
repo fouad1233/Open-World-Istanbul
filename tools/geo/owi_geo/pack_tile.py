@@ -38,6 +38,7 @@ class World:
     waters: list[dict]
     poi_types: dict[str, int]
     shore: Shore
+    hood_number: np.ndarray  # neighbourhood of the buildings step -> number in index.json
     water_tree: shapely.STRtree = field(init=False)
 
     def __post_init__(self) -> None:
@@ -173,6 +174,8 @@ def pack_tile(world: World, tx: int, tz: int) -> Packed | None:
     path = CACHE / "buildings" / f"{tx}_{tz}.pkl"
     built = pickle.loads(path.read_bytes()) if path.exists() else {"buildings": [], "places": []}
     buildings, places, cells = built["buildings"], built["places"], surf["ground"]
+    for b in buildings:
+        b["neighbourhood"] = int(world.hood_number[b["neighbourhood"]])
     decks, tracks = world.decks.get((tx, tz), []), world.tracks.get((tx, tz), [])
     land = float((cells != SEA).mean())
     if not (land or buildings or places or decks or tracks or surf["surfaces"] or surf["trees"]):

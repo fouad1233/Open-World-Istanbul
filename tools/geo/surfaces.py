@@ -18,7 +18,7 @@ import traceback
 
 import numpy as np
 
-from owi_geo.config import CACHE, TILE, TX0, TX1, TZ0, TZ1, to_local
+from owi_geo.config import CACHE, TILE, owned, to_local
 from owi_geo.surf_ground import Ground
 from owi_geo.surf_land import POND
 from owi_geo.surf_raster import ground_cells
@@ -58,7 +58,7 @@ def main() -> None:
     ap.add_argument("--jobs", type=int, default=2)
     args = ap.parse_args()
     started = time.time()
-    tiles = [(tx, tz) for tz in range(TZ0, TZ1 + 1) for tx in range(TX0, TX1 + 1)]
+    tiles = owned()
     window = None
     if args.window:
         lat, lon, r = map(float, args.window.split(","))

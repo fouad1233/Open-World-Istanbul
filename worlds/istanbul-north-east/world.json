@@ -1,0 +1,12 @@
+{
+  "id": "istanbul-north-east",
+  "name": { "tr": "İstanbul, Ömerli ormanları", "en": "Istanbul, the woods of Ömerli" },
+  "partOf": "istanbul",
+  "origin": [41.02, 28.975],
+  "metresPerDegree": { "lat": 111054.3, "lon": 84109.8 },
+  "tileSize": 512,
+  "terrainCells": 128,
+  "bounds": { "west": 29.182, "south": 41.002, "east": 29.4, "north": 41.13 },
+  "outline": [],
+  "spawn": { "at": [41.06, 29.3], "headingDeg": 0 }
+}

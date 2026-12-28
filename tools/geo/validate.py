@@ -20,13 +20,14 @@ from scipy.sparse.csgraph import connected_components
 
 from owi_geo import config
 from owi_geo.columns import TYPES, read
-from owi_geo.config import TILE, X0, Z0, to_local
+from owi_geo.config import TILE, to_local
 from owi_geo.pack_check import GROUND, Tile, faults
 from owi_geo.pack_ground import ROW
 from owi_geo.pack_view import view
 
 BRIDGE, TUNNEL, CARS = 1, 2, 16
-LIMITS = dict(total=92e6, tile=250e3, far=9e6)
+# From Küçükçekmece to Gebze: 3,794 tiles of 27 KB, and the coarse files that every visitor downloads before the first picture.
+LIMITS = dict(total=126e6, tile=250e3, far=10.5e6)
 ROAD_FIT = 0.25  # metres between road points and terrain
 _folder: Path | None = None
 _index: dict = {}
@@ -146,7 +147,7 @@ def check_far(report: Report, tiles: dict[str, dict]) -> None:
     worst = 0.0
     for key, t in tiles.items():
         tx, tz = map(int, key.split("_"))
-        i, j = (tx * TILE - X0) // h["cell"], (tz * TILE - Z0) // h["cell"]
+        i, j = (tx * TILE - meta["x"]) // h["cell"], (tz * TILE - meta["z"]) // h["cell"]
         a, b = far[j:j + 17, i], t["edges"][0][1:-1:8, 1]
         # In the water before a quay the tile holds the level of the pavement, the far city shows the sea bed.
         held = (a < -1.4) & (b > 1)
@@ -157,7 +158,7 @@ def check_far(report: Report, tiles: dict[str, dict]) -> None:
 def main() -> None:
     global _folder, _index
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--folder", type=Path, default=config.OUT)
+    ap.add_argument("--folder", type=Path, default=config.PUBLIC)
     ap.add_argument("--picture", nargs=2, metavar=("PLACE", "FILE"))
     ap.add_argument("--pixels", type=int, default=1600)
     ap.add_argument("--jobs", type=int, default=2)

@@ -125,7 +125,20 @@ def _rail_edge(r: dict) -> dict:
     return dict(rail=True, cls=-1, half=RAIL_HALF_WIDTH.get(r["kind"], 2.4), layer=layer, flags=flags, drive=True)
 
 
-def build(roads: list[dict], rails: list[dict], signals: dict, grid: Grid) -> Net:
+def _cross(pts: np.ndarray, owner: np.ndarray, box: tuple[float, float, float, float]) -> tuple[np.ndarray, np.ndarray]:
+    """The points of many lines with one more wherever a line runs over the edge of the box."""
+    for axis, value in ((0, box[0]), (0, box[2]), (1, box[1]), (1, box[3])):
+        a, b = pts[:-1], pts[1:]
+        k = np.flatnonzero((owner[:-1] == owner[1:]) & ((a[:, axis] - value) * (b[:, axis] - value) < 0))
+        at = a[k] + (b[k] - a[k]) * ((value - a[k, axis]) / (b[k, axis] - a[k, axis]))[:, None]
+        at[:, axis] = value
+        ok = (at[:, 1 - axis] >= box[1 - axis]) & (at[:, 1 - axis] <= box[3 - axis])
+        pts, owner = np.insert(pts, k[ok] + 1, at[ok], axis=0), np.insert(owner, k[ok] + 1, owner[k[ok]])
+    return pts, owner
+
+
+def build(roads: list[dict], rails: list[dict], signals: dict, grid: Grid, beside: tuple[float, float, float, float] | None = None) -> Net:
+    """`beside` = x0, z0, x1, z1 of a finished map next to this one: every line gets a point exactly on it."""
     x0, z0, x1, z1 = grid.bounds
     frame = (x0 + 4, z0 + 4, x1 - 4, z1 - 4)
     fresh = iter(range(-1, -10_000_000, -1))
@@ -182,6 +195,8 @@ def build(roads: list[dict], rails: list[dict], signals: dict, grid: Grid) -> Ne
     geo = shapely.linestrings(np.concatenate(lines), indices=np.repeat(np.arange(len(lines)), size))
     geo = shapely.segmentize(shapely.simplify(geo, TOLERANCE, preserve_topology=False), SPACING)
     pts, owner = shapely.get_coordinates(geo, return_index=True)
+    if beside:
+        pts, owner = _cross(pts, owner, beside)
     start = np.searchsorted(owner, np.arange(len(edges) + 1))
     var = np.empty(len(pts), np.int64)
     inner = np.ones(len(pts), bool)
