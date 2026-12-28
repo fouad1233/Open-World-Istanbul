@@ -20,10 +20,12 @@ Every picture on this page is taken in the game. Buildings, vehicles and animals
 | Galata Tower and the Golden Horn | The bridge at half past nine in the evening |
 | ![At the wheel of a yellow taxi in Karaköy: a tram on the left, open shops on the right, speed and map on the screen](docs/pictures/karakoy-taxi.jpg) | ![The map of the game with ferry lines, landmarks, shops and jobs](docs/pictures/map.jpg) |
 | Driving a taxi through Karaköy | The map: 1:1, like the city |
+| ![The campus of Gebze Technical University between trees, the Gulf of İzmit behind it](docs/pictures/gebze-campus.jpg) | ![The D-100 road in Pendik with taxis, minibuses and coaches](docs/pictures/d100-pendik.jpg) |
+| The campus of Gebze Technical University | The D-100 in Pendik |
 
 ## What you can do
 
-- **Go anywhere.** 463,565 buildings and 15,700 km of streets from the real map, on both sides of the Bosphorus and on the islands. 357 landmarks have their real shape.
+- **Go anywhere.** 584,659 buildings and 21,580 km of streets from the real map: both sides of the Bosphorus, the islands, and east as far as Gebze. 396 landmarks have their real shape.
 - **Take any vehicle.** 123 kinds: cars to drive or steal, dolmuş and buses, motorbikes, boats and ferries, helicopters and planes. Trams, metro and trains run on 16 real lines.
 - **Live in it.** 43 kinds of shops, food, benches, cats that want to be stroked, a flat with a working kitchen, 23 pastimes from fishing to backgammon.
 - **Work.** Taxi, dolmuş, courier, tow truck, ambulance, wedding convoy; races on the road, on the water and in the air.
@@ -121,7 +123,7 @@ Working on the code? Start with [`AGENTS.md`](AGENTS.md); the plan is in [`docs/
 
 ## Status
 
-Version 0.8, playable and under construction. 66 of 109 districts have been worked on street by street, the others stand as the map gives them. The story is left for last on purpose: the mission engine is there, the chapters come later.
+Version 0.10, playable and under construction. 67 of 109 districts have been worked on street by street, the others stand as the map gives them. The story is left for last on purpose: the mission engine is there, the chapters come later.
 
 ## Data and licences
 
