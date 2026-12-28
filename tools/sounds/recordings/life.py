@@ -73,5 +73,5 @@ def animals():
     d = lambda i, n, **o: E(i, n, 180, nr=10, gap=.42, maxlen=1.7, tail=.25, **o)
     add('animal.dog', d('411664', 2) + d('393828', 2) + d('344955', 1) + d('274471', 2), 'four dogs, near', where='middle', pause=1)
     add('animal.dog-far', [C('166489', 0, 5.2, 200, nr=8, b=.4, snap=False), C('166489', 7.2, 12.4, 200, nr=8, b=.4, snap=False), C('433697', 0, 5.5, 200, nr=10, b=.5, snap=False)], 'street dogs far away, two takes from Anatolia', where='far', pause=8, loud=-27)
-    add('animal.crickets', [bed2('i841552', 9, 17.5, 7.5, 1.2, lo=1600, k=.8, nr=6)], 'tree crickets on a summer night in Greece', where='middle', is_loop=True, pause=0)
+    add('animal.crickets', [bed2('i390969', 1, 2, 8, .3, j='i735905', lo=2000, k=.2, press=0, nr=10)], 'two field crickets', where='middle', is_loop=True, pause=0)
     add('animal.cicadas', [bed('aporee_37507_42951', 32, 9, 2, lo=1500, k=.8, nr=0)], 'cicadas by day in Çıralı', where='middle', is_loop=True, pause=0)

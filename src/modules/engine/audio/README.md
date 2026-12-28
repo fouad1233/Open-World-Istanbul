@@ -53,13 +53,14 @@ Integrated loudness in LUFS with the default sliders, measured with `ffmpeg -af 
 
 | | version 0.8 | now | goal |
 | --- | --- | --- | --- |
-| busy square (Taksim by day) | -36 | -27.4 | -27 to -25 |
-| ferry pier | -33 | -24.8 | -27 to -25 |
-| quiet street at night | -36 | -30.4 | -32 to -30 |
-| in the car, radio on | -19.6 | -23.8 | -24 |
+| busy square (Taksim by day) | -36 | -26.0 | -27 to -25 |
+| ferry pier | -33 | -26.7 | -27 to -25 |
+| market street on foot | | -25.2 | -27 to -25 |
+| quiet street at night | -36 | -31.6; -29 while a car with a radio passes | -32 to -30 |
+| in the car, radio on | -19.6 | -23.7 | -24 |
 | engine at full throttle: four cylinders, V8 sports car | -29, -28 | -28, -26.5 | below the radio |
-| police chase with shots | -20.0 | -21.3 | -20 |
-| highest true peak, dB | -4.7 | -5.0 | below -1 |
+| police chase with shots | -20.0 | -20.9 | -20 |
+| highest true peak, dB | -4.7 | -5.2 | below -3 |
 
 A phone gets 6.5 dB more in front of the limiter (goal: -18 on average). The voice of the browser does not run through the desk, its level was never measured.
 

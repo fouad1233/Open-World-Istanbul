@@ -27,6 +27,7 @@ Licence texts: https://creativecommons.org/licenses/by/3.0/ and https://creative
 | Title | Author | Licence | Address |
 | --- | --- | --- | --- |
 | Bus horn long.wav | arundasstp | CC BY 3.0 | [freesound.org/s/403981](https://freesound.org/s/403981/) |
+| Gryllus campestris (AT), sound 735905 | Brendan McIntyre | CC BY 4.0 | [inaturalist.org/observations/167030089](https://www.inaturalist.org/observations/167030089) |
 | Grassy thud | Coolshows101sound | CC BY 3.0 | [freesound.org/s/412125](https://freesound.org/s/412125/) |
 | Larus michahellis (ES), sound 342118 | Cristobal Jimenez | CC BY 4.0 | [inaturalist.org/observations/104092219](https://www.inaturalist.org/observations/104092219) |
 | Vintage Microwave Timer Bell Ring - 26 November 2011, 11:39:00 P.M. | crz1990 | CC BY 3.0 | [freesound.org/s/135873](https://freesound.org/s/135873/) |
@@ -43,8 +44,8 @@ Licence texts: https://creativecommons.org/licenses/by/3.0/ and https://creative
 | Barrelland2.wav | jobro | CC BY 3.0 | [freesound.org/s/52063](https://freesound.org/s/52063/) |
 | sw_MalibuOverheadLightSwitch.wav | jppi_Stu | CC BY 3.0 | [freesound.org/s/206007](https://freesound.org/s/206007/) |
 | Nearby explosion with debris.wav | juskiddink | CC BY 3.0 | [freesound.org/s/108641](https://freesound.org/s/108641/) |
+| Gryllus campestris (CH), sound 390969 | Matteo Marcandella | CC BY 4.0 | [inaturalist.org/observations/111177558](https://www.inaturalist.org/observations/111177558) |
 | Raindrops on asphalt.wav | Metzik | CC BY 3.0 | [freesound.org/s/243971](https://freesound.org/s/243971/) |
-| Oecanthus pellucens (GR), sound 841552 | Mike Kerry | CC BY 4.0 | [inaturalist.org/observations/190004657](https://www.inaturalist.org/observations/190004657) |
 | hand punch.aif | mredig | CC BY 3.0 | [freesound.org/s/120569](https://freesound.org/s/120569/) |
 | Footsteps_In_Sand 01.wav | n_audioman | CC BY 3.0 | [freesound.org/s/321841](https://freesound.org/s/321841/) |
 | Footsteps_In_Dirt 02.wav | n_audioman | CC BY 3.0 | [freesound.org/s/321848](https://freesound.org/s/321848/) |

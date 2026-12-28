@@ -48,7 +48,7 @@ const RULES: ReadonlyArray<readonly [prefix: string, rule: Rule]> = [
   ['vehicle.indicator', { ref: 1, vary: 0, wet: 0 }], ['vehicle.bicycle-bell', { ref: 7 }],
   ['rail.', { ref: 12, weight: 1.5 }],
   ['step.', { ref: 3, weight: 0.8, vary: 0.05, gap: 0.1 }],
-  ['body.', { ref: 3, vary: 0.06, gap: 0.2 }], ['body.splash', { ref: 7 }],
+  ['body.', { ref: 3, vary: 0.06, gap: 0.2 }], ['body.cloth', { gap: 0.1 }], ['body.splash', { ref: 7 }],
   ['weather.', { bus: 'ambience', ref: 30, weight: 2, wet: 0.1 }], ['weather.thunder', { ref: 900, weight: 4, vary: 0.1, wet: 0.5, gap: 1.5 }], ['weather.rain-roof', { wet: 0 }],
   ['water.', { bus: 'ambience', ref: 8, wet: 0.2 }], ['water.under', { wet: 0, weight: 3 }], ['water.splash', { ref: 5, vary: 0.08 }], ['water.drip', { ref: 5, vary: 0.15, wet: 1 }],
   ['animal.', { bus: 'ambience', ref: 6, vary: 0.05, wet: 0.5, gap: 0.2 }], ['animal.gull', { ref: 14 }], ['animal.crow', { ref: 12 }], ['animal.dog', { ref: 13 }], ['animal.dog-far', { ref: 60, gap: 4 }],

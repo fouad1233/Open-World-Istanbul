@@ -94,6 +94,7 @@ Only recordings whose author states **CC0**, **public domain** or **CC BY** are 
 | [freesound.org/s/129355](https://freesound.org/s/129355/) | paloma.wav | Bernardomatasoto | CC0 1.0 | `animal.pigeon-wings` |
 | [freesound.org/s/94122](https://freesound.org/s/94122/) | SingleBullet1.wav | BMacZero | CC0 1.0 | `weapon.empty` |
 | [archive.org/details/aporee_51715_59066](https://archive.org/details/aporee_51715_59066) | Unnamed Road, 5291 Miren, Slovenia - Pine forest in the wind | Bojan Marusic | Public Domain Mark 1.0 | `weather.wind` |
+| [inaturalist.org/observations/167030089](https://www.inaturalist.org/observations/167030089) | Gryllus campestris (AT), sound 735905 | Brendan McIntyre | CC BY 4.0 | `animal.crickets` |
 | [freesound.org/s/365478](https://freesound.org/s/365478/) | Backdoor open & close.mp3 | Caitlin_100 | CC0 1.0 | `home.door-open` |
 | [freesound.org/s/365657](https://freesound.org/s/365657/) | Shower running.mp3 | Caitlin_100 | CC0 1.0 | `home.shower` |
 | [freesound.org/s/431902](https://freesound.org/s/431902/) | Footsteps on concrete | callumgrgbrrgbrvb | CC0 1.0 | `step.concrete` |
@@ -186,12 +187,12 @@ Only recordings whose author states **CC0**, **public domain** or **CC BY** are 
 | [freesound.org/s/269010](https://freesound.org/s/269010/) | water splash 3.wav | lwdickens | CC0 1.0 | `body.splash`, `impact.water` |
 | [freesound.org/s/207824](https://freesound.org/s/207824/) | Thump.wav | Macif | CC0 1.0 | `body.land` |
 | [freesound.org/s/156969](https://freesound.org/s/156969/) | fountain | martats | CC0 1.0 | `water.fountain` |
+| [inaturalist.org/observations/111177558](https://www.inaturalist.org/observations/111177558) | Gryllus campestris (CH), sound 390969 | Matteo Marcandella | CC BY 4.0 | `animal.crickets` |
 | [freesound.org/s/231270](https://freesound.org/s/231270/) | (suddenly) flying pigeons in Istanbul.mp3 | melc91 | CC0 1.0 | `animal.pigeon-wings` |
 | [freesound.org/s/243971](https://freesound.org/s/243971/) | Raindrops on asphalt.wav | Metzik | CC BY 3.0 | `weather.rain` |
 | [freesound.org/s/340490](https://freesound.org/s/340490/) | Metal_Jar_Banging.wav | mickyman5000 | CC0 1.0 | `impact.metal` |
 | [freesound.org/s/340496](https://freesound.org/s/340496/) | Metallic_Barrel_Hits_Various.wav | mickyman5000 | CC0 1.0 | `impact.metal` |
 | [freesound.org/s/340533](https://freesound.org/s/340533/) | Metallic_Barrel_Hits_Various_2.wav | mickyman5000 | CC0 1.0 | `crash.light` |
-| [inaturalist.org/observations/190004657](https://www.inaturalist.org/observations/190004657) | Oecanthus pellucens (GR), sound 841552 | Mike Kerry | CC BY 4.0 | `animal.crickets` |
 | [freesound.org/s/400587](https://freesound.org/s/400587/) | Medium crowd cheering 01 | misjoc | CC0 1.0 | `ambience.cheer` |
 | [freesound.org/s/400590](https://freesound.org/s/400590/) | Small crowd cheering | misjoc | CC0 1.0 | `ambience.cheer` |
 | [freesound.org/s/353799](https://freesound.org/s/353799/) | Footsteps_6_Dirt_shoe.wav | monte32 | CC0 1.0 | `step.dirt` |
