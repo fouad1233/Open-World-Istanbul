@@ -121,7 +121,7 @@ Koda mı bakacaksın? Önce [`AGENTS.md`](AGENTS.md); plan [`docs/PLAN.md`](docs
 
 ## Ne durumda
 
-Sürüm 0.8: oynanıyor, yapımı sürüyor. 100 parçadan 65'i sokak sokak elden geçti, kalanı haritanın verdiği gibi duruyor. Hikâye bilerek sona bırakıldı: görev motoru hazır, bölümler sonra gelecek.
+Sürüm 0.8: oynanıyor, yapımı sürüyor. 109 parçadan 66'sı sokak sokak elden geçti, kalanı haritanın verdiği gibi duruyor. Hikâye bilerek sona bırakıldı: görev motoru hazır, bölümler sonra gelecek.
 
 ## Veri ve lisanslar
 

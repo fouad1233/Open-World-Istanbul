@@ -1,4 +1,4 @@
-/** Districts, the plan of the 100 pieces, props and every content pack. Packs written in code are imported and asked, not parsed. */
+/** Districts, the plan of the 109 pieces, props and every content pack. Packs written in code are imported and asked, not parsed. */
 import { existsSync, globSync, readdirSync } from 'node:fs';
 import { createRequire, registerHooks } from 'node:module';
 import { join } from 'node:path';
