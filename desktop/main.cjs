@@ -107,5 +107,7 @@ if (app.requestSingleInstanceLock()) {
     win?.focus();
   });
   app.on('window-all-closed', () => app.quit());
+  // Steam and the shutdown of Linux end a program this way; it still has a game to save.
+  process.on('SIGTERM', () => app.quit());
   void app.whenReady().then(open);
 } else app.quit();

@@ -44,8 +44,8 @@ jobs:
           - { name: Windows, os: windows-latest, platform: win32, arch: x64, flags: --enable-unsafe-webgpu --ignore-gpu-blocklist, program: Open World Istanbul.exe }
           # A virtual Metal card.
           - { name: Mac Apple chip, os: macos-latest, platform: darwin, arch: arm64, flags: '', program: Open World Istanbul.app/Contents/MacOS/Open World Istanbul }
-          # The Intel machines of GitHub have no card at all. Here the program runs through Rosetta and has the same one as above.
-          - { name: Mac Intel, os: macos-latest, platform: darwin, arch: x64, flags: '', program: Open World Istanbul.app/Contents/MacOS/Open World Istanbul }
+          # A real Intel Mac without any card: nothing can be drawn there, so only the start is tried, and the message that says so.
+          - { name: Mac Intel, os: macos-26-intel, platform: darwin, arch: x64 }
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -70,59 +70,46 @@ jobs:
           path: desktop/dist/*.zip
           archive: false
           if-no-files-found: error
-      # The same file the player gets: unpacked, started, played.
-      - name: Play
-        timeout-minutes: 30
+      # The same file the player gets.
+      - name: Unpack
         run: |
           mkdir try smoke
           if [ "$RUNNER_OS" = macOS ]; then ditto -x -k dist/*.zip try; else 7z x -bso0 -bsp0 -otry dist/*.zip; fi
-          if [ "${{ matrix.name }}" = 'Mac Intel' ]; then arch -x86_64 /usr/bin/true || softwareupdate --install-rosetta --agree-to-license; fi
-          try/*/"${{ matrix.program }}" --smoke=smoke ${{ matrix.flags }}
-      # For the first runs only: what the systems say to a program that comes from the internet and is signed by nobody, and a plain double click.
-      - name: First start on a Mac
-        if: always() && matrix.name == 'Mac Apple chip'
-        continue-on-error: true
+      - name: Play
+        if: matrix.program
+        timeout-minutes: 30
+        run: try/*/"${{ matrix.program }}" --smoke=smoke ${{ matrix.flags }}
+      # Without any switch, started and closed by the system itself. window.json is written when the window closes properly.
+      - name: Double click (Mac)
+        if: ${{ !cancelled() && runner.os == 'macOS' }}
         timeout-minutes: 5
         run: |
-          app="try/Open World Istanbul 0.8/Open World Istanbul.app"
-          look() { screencapture -x "smoke/first-start-$1.png" & sleep 4; }
-          key() { osascript -e "tell application \"System Events\" to key code $1" & sleep 3; }
-          open "$app" &
-          sleep 45; look double-click
-          pkill -f "Open World Istanbul.app" || true
-          sleep 5
-          ls "$HOME/Library/Application Support/Open World Istanbul" | head -20
-          xattr -wr com.apple.quarantine "0083;$(printf %x "$(date +%s)");Safari;$(uuidgen)" "$app"
-          open "$app" &
-          sleep 15; look warning
-          key 53
-          open "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security" &
-          sleep 15; look settings
-      - name: First start on Windows
-        if: always() && matrix.name == 'Windows'
-        continue-on-error: true
+          game="MacOS/Open World Istanbul$"
+          open try/*/"Open World Istanbul.app"
+          sleep 45
+          screencapture -x smoke/double-click.png
+          pkill -f "$game"
+          sleep 15
+          if pgrep -fl "$game"; then exit 1; fi
+          cat "$HOME/Library/Application Support/Open World Istanbul/window.json"
+      - name: Double click (Windows)
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
         timeout-minutes: 5
         shell: powershell
         run: |
-          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
-          function Look($name) {
-            $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
-            $i = New-Object Drawing.Bitmap $b.Width, $b.Height
-            [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size)
-            $i.Save((Join-Path (Get-Location) "smoke/first-start-$name.png"))
-          }
-          $exe = (Resolve-Path 'try/Open World Istanbul 0.8/Open World Istanbul.exe').Path
-          Start-Process explorer.exe -ArgumentList "`"$exe`""
-          Start-Sleep 25
-          Look 'double-click'
-          $game = Get-Process 'Open World Istanbul' | Where-Object MainWindowHandle -ne 0 | Select-Object -First 1
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          Start-Process explorer.exe -ArgumentList "`"$((Get-ChildItem 'try/*/Open World Istanbul.exe').FullName)`""
+          Start-Sleep 45
+          $area = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $picture = New-Object Drawing.Bitmap $area.Width, $area.Height
+          [Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
+          $picture.Save("$PWD/smoke/double-click.png")
+          $game = Get-Process 'Open World Istanbul' | Where-Object MainWindowHandle -ne 0
           $game.CloseMainWindow()
-          Start-Sleep 8
-          "still running: $((Get-Process 'Open World Istanbul' -ErrorAction SilentlyContinue | Measure-Object).Count)"
-          Get-ChildItem "$env:APPDATA/Open World Istanbul" | Select-Object -First 20 Name
+          if (-not $game.WaitForExit(20000)) { throw 'The window does not close' }
           Get-Content "$env:APPDATA/Open World Istanbul/window.json"
       - name: What it saw
-        if: always()
+        if: ${{ !cancelled() && matrix.program }}
         run: cat smoke/log.json | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()
