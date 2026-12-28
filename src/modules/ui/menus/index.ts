@@ -1,4 +1,5 @@
-import type { GameContext, GameModule, LocalText, Unsubscribe } from '@contracts';
+import type { CameraMode, GameContext, GameModule, LocalText, Unsubscribe } from '@contracts';
+import '@contracts/ext/heat-test.ts';
 import type { MenuPage, MenuService } from '@contracts/ext/menus.ts';
 import './menus.css';
 import { byTouch, el } from './dom.ts';
@@ -24,6 +25,8 @@ class Menus implements MenuService {
   #handle: Unsubscribe | null = null;
   #wasOpen = false;
   #startPending = false;
+  /** What the camera did before the start screen turned it round the city. */
+  #cameraBefore: CameraMode | undefined;
   current: 'start' | 'pause' | null = null;
 
   constructor(ctx: GameContext) {
@@ -52,7 +55,7 @@ class Menus implements MenuService {
   #pages(kind: 'start' | 'pause'): MenuEntry[] {
     const ctx = this.#ctx;
     const own: ReadonlyArray<readonly [number, MenuPage]> = [
-      [50, statusPage(ctx)], [200, settingsPage(ctx)], [300, controlsPage(ctx)], [400, cheatsPage(ctx, this.#seen, kind === 'pause', () => this.close())], [500, creditsPage(ctx)],
+      [50, statusPage(ctx)], [200, settingsPage(ctx, () => this.#heatTest())], [300, controlsPage(ctx)], [400, cheatsPage(ctx, this.#seen, kind === 'pause', () => this.close())], [500, creditsPage(ctx)],
     ];
     const added = [...this.#extra].map((p) => [p.order ?? 100, p] as const);
     // Fingers have no letters to type: they get the book of codes of the `cheats` module instead.
@@ -105,17 +108,31 @@ class Menus implements MenuService {
   async #openStart(): Promise<void> {
     const { services, events } = this.#ctx;
     const camera = services.tryGet('camera');
-    const before = camera?.mode;
+    this.#cameraBefore = camera?.mode;
     const leave = (fresh: boolean): void => {
-      this.close();
-      if (camera && before) camera.mode = before;
-      this.#ui.hudVisible = true;
+      this.#unveil();
       events.emit('game:started', { fresh });
     };
     const entries = await startEntries(this.#ctx, leave);
     if (this.current) return;
     if (camera) camera.mode = 'orbit';
     this.#show('start', entries, startHead(this.#ctx), () => {});
+  }
+
+  /** From the start screen into the city. */
+  #unveil(): void {
+    this.close();
+    const camera = this.#ctx.services.tryGet('camera');
+    if (camera && this.#cameraBefore) camera.mode = this.#cameraBefore;
+    this.#ui.hudVisible = true;
+  }
+
+  /** The test needs the city without a menu. Whoever came from the start screen finds it again afterwards: no game has begun. */
+  #heatTest(): void {
+    const fromStart = this.current === 'start';
+    if (fromStart) this.#unveil();
+    else this.close();
+    void this.#ctx.services.tryGet('heatTest')?.start().finally(() => fromStart && this.startSoon());
   }
 
   open(page?: string): void {

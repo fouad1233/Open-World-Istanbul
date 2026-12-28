@@ -3,6 +3,7 @@ import type { GameContext, LocalText, QualityLevel, QualityPreset, RenderService
 import type { PostEffect } from '@contracts/ext/render.ts';
 import '@contracts/ext/loading.ts';
 import '@contracts/ext/environment.ts';
+import '@contracts/ext/heat-test.ts';
 import { isHandheld, PACE } from '@contracts/ext/pace.ts';
 import { usualMotionBlur } from '@contracts/ext/render.ts';
 import { globals } from '@kit/render/globals.ts';
@@ -189,6 +190,10 @@ export class RenderSystem implements RenderService {
   /** Steps taken because the device throttles, for reports. */
   get heat(): string {
     return this.#governor.heat;
+  }
+
+  get exactClock(): boolean {
+    return this.#clock.exact;
   }
 
   get canvas(): HTMLCanvasElement {

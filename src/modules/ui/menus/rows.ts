@@ -35,6 +35,14 @@ export function toggleRow(ui: UiService, o: { name: LocalText; hint?: LocalText;
   return { root, refresh };
 }
 
+/** Starts something. Phones go to full screen with this tap, as with every entry that leads into the city. */
+export function actionRow(ui: UiService, o: { name: LocalText; hint?: LocalText; run(): void }): Row {
+  const root = el('button', 'menu-row', words(ui, o.name, o.hint), icon('play'));
+  root.dataset.fullscreen = '';
+  root.addEventListener('click', o.run);
+  return { root, refresh: () => {} };
+}
+
 export function choiceRow<T>(ui: UiService, o: { name: LocalText; hint?: LocalText; options: ReadonlyArray<{ value: T; name: LocalText }>; get(): T; set(v: T): void }): Row {
   const value = el('span', 'menu-choice-value');
   const before = icon('back'), after = icon('next');
