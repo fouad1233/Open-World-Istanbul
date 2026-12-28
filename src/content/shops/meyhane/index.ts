@@ -29,7 +29,7 @@ export default {
   ],
   goods: [
     { id: 'raki', name: { tr: 'Kadeh rakı', en: 'Glass of rakı' }, icon: 'salgam', kind: 'drink', price: 380, prop: 'water-glass', effect: { health: 3, stamina: -0.1 }, about: { tr: 'Suyunu sen koy, muhabbeti biz.', en: 'You add the water, we add the talk.' } },
-    { id: 'beer', name: { tr: 'Bardak bira', en: 'Glass of beer' }, icon: 'lemonade', kind: 'drink', price: 190, prop: 'water-glass', effect: { hunger: -0.04, stamina: -0.04 }, about: { tr: 'Köpüğü iki parmak.', en: 'Two fingers of foam.' } },
+    { id: 'beer', name: { tr: 'Bardak bira', en: 'Glass of beer' }, icon: 'lemonade', kind: 'drink', price: 190, prop: 'beer-glass', effect: { hunger: -0.04, stamina: -0.04 }, about: { tr: 'Köpüğü iki parmak.', en: 'Two fingers of foam.' } },
   ],
   drawings,
   interior: 'meyhane',
