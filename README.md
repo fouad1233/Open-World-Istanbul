@@ -18,15 +18,15 @@ Every picture on this page is taken in the game. Buildings, vehicles and animals
 | By helicopter over the old city | At the wheel of a boat on the Bosphorus |
 | ![Galata Tower from the air, Galata Bridge and the old city across the Golden Horn](docs/pictures/galata-from-the-air.jpg) | ![The lit Bosphorus Bridge at night, its colours in the water](docs/pictures/bridge-at-night.jpg) |
 | Galata Tower and the Golden Horn | The bridge at half past nine in the evening |
-| ![The map of the game with ferry lines, landmarks, shops and jobs](docs/pictures/map.jpg) | |
-| The map: 1:1, like the city | |
+| ![At the wheel of a yellow taxi in Karaköy: a tram on the left, open shops on the right, speed and map on the screen](docs/pictures/karakoy-taxi.jpg) | ![The map of the game with ferry lines, landmarks, shops and jobs](docs/pictures/map.jpg) |
+| Driving a taxi through Karaköy | The map: 1:1, like the city |
 
 ## What you can do
 
 - **Go anywhere.** 463,565 buildings and 15,700 km of streets from the real map, on both sides of the Bosphorus and on the islands. 357 landmarks have their real shape.
 - **Take any vehicle.** 123 kinds: cars to drive or steal, dolmuş and buses, motorbikes, boats and ferries, helicopters and planes. Trams, metro and trains run on 16 real lines.
 - **Live in it.** 43 kinds of shops, food, benches, cats that want to be stroked, a flat with a working kitchen, 23 pastimes from fishing to backgammon.
-- **Work.** Taxi, dolmuş, courier, tow truck, ambulance, wedding convoy; street races at night.
+- **Work.** Taxi, dolmuş, courier, tow truck, ambulance, wedding convoy; races on the road, on the water and in the air.
 - **Get into trouble.** The police have five stars, road blocks and a helicopter, and can be shaken off.
 - **Turn on the radio.** 12 stations with their own music, presenters and news.
 - **Cheat.** 152 codes, typed while playing: `PARABABASI` is money, `UCANARABA` makes cars fly, `KEDIISTILASI` fills the street with cats.
@@ -47,7 +47,7 @@ three.js draws everything live with WebGPU, or with WebGL2 where the browser has
 | HDR sky light | the sky of this minute lights the city, in the shade too |
 | Soft shadows | sharp at the foot of a thing, soft far from it |
 | Planar reflections | the city is drawn a second time, upside down, for the sea and for wet streets |
-| Light through leaves and skin | leaves glow against the sun, ears and fingers a little too |
+| Light through leaves and skin | leaves glow against the sun, skin turns warm where its shadow begins |
 | Particles | rain, snow, spray, smoke, dust, sparks |
 | Light shafts | sun between the trees, street lamps in the mist |
 | Motion blur | from 50 km/h on; your own vehicle stays sharp |

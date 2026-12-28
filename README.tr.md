@@ -18,15 +18,15 @@ Bu sayfadaki her görüntü oyunun içinden. Binalar, araçlar ve hayvanlar kodl
 | Helikopterle eski şehrin üstünde | Boğaz'da dümen sende |
 | ![Havadan Galata Kulesi, Haliç'in karşı yanında eski şehir](docs/pictures/galata-from-the-air.jpg) | ![Gece ışıklı Boğaz Köprüsü, renkleri suda](docs/pictures/bridge-at-night.jpg) |
 | Galata Kulesi ve Haliç | Akşam dokuz buçukta köprü |
-| ![Vapur hatları, yapılar, dükkânlar ve işlerle oyunun haritası](docs/pictures/map.jpg) | |
-| Harita: şehir gibi bire bir | |
+| ![Karaköy'de sarı bir taksinin direksiyonunda: solda tramvay, sağda açık dükkânlar, ekranda hız ve harita](docs/pictures/karakoy-taxi.jpg) | ![Vapur hatları, yapılar, dükkânlar ve işlerle oyunun haritası](docs/pictures/map.jpg) |
+| Taksiyle Karaköy'den geçerken | Harita: şehir gibi bire bir |
 
 ## Oyunda neler var
 
 - **Nereye istersen git.** Gerçek haritadan 463.565 bina ve 15.700 km yol; iki yaka da var, Adalar da. 357 yapı kendi yerinde ve kendi biçiminde duruyor.
 - **Hangi araca istersen bin.** 123 çeşit: sürülen ya da çalınan arabalar, dolmuş, otobüs, motosiklet, tekne, vapur, helikopter, uçak. Tramvay, metro ve trenler gerçek 16 hatta çalışıyor.
 - **İçinde yaşa.** 43 çeşit dükkân, yemek, banklar, sevilmek isteyen kediler, mutfağı çalışan bir ev, balık tutmaktan tavlaya 23 uğraş.
-- **Çalış.** Taksi, dolmuş, kurye, çekici, ambulans, düğün konvoyu; geceleri sokak yarışı.
+- **Çalış.** Taksi, dolmuş, kurye, çekici, ambulans, düğün konvoyu; karada, denizde ve havada yarışlar.
 - **Başını belaya sok.** Polis beş yıldıza kadar çıkar, yolu keser, helikopter kaldırır. İzini kaybettirmek yine de mümkün.
 - **Radyoyu aç.** Müziği, sunucusu ve haberleri kendine ait 12 istasyon.
 - **Hile yap.** Oynarken yazılan 152 şifre: `PARABABASI` para verir, `UCANARABA` arabaları uçurur, `KEDIISTILASI` sokağı kediyle doldurur.
@@ -47,7 +47,7 @@ Her şeyi three.js canlı çiziyor: WebGPU ile, tarayıcıda WebGPU yoksa WebGL2
 | HDR gökyüzü ışığı | o dakikanın göğü şehri aydınlatıyor, gölgede kalan yerleri de |
 | Yumuşak gölgeler | dibinde keskin, uzaklaştıkça yumuşak |
 | Düzlemsel yansıma | deniz ve ıslak sokak için şehir bir kez de baş aşağı çiziliyor |
-| Yapraktan ve tenden geçen ışık | güneşe karşı yapraklar parlıyor, kulaklar ve parmaklar da biraz |
+| Yapraktan ve tenden geçen ışık | güneşe karşı yapraklar parlıyor, tenin gölgeye döndüğü yer sıcak kalıyor |
 | Parçacıklar | yağmur, kar, serpinti, duman, toz, kıvılcım |
 | Işık huzmeleri | ağaçların arasından güneş, sisin içinde sokak lambası |
 | Hareket bulanıklığı | 50 km/sa'ten sonra; kendi aracın net kalıyor |
