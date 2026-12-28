@@ -107,6 +107,8 @@ export function plantTile(tile: TileData, source: Pick<TileSource, 'clears'>, de
   const zones: LocalClear[] = source.clears.filter((c) => (c.circle || c.polygon) && (c.what.includes('trees') || c.what.includes('buildings')));
   const free = (c: number): boolean => growth[ground[c]!] !== undefined && !covered(c) && !paved[c];
   const edge = distanceTo((c) => !free(c)), wall = distanceTo((c) => ground[c] === BUILDING || covered(c)), taken = new Uint8Array(N * N);
+  /** A bridge is no wall for the trees of the map: they are measured against its real height. */
+  const house = decks ? distanceTo((c) => ground[c] === BUILDING) : wall;
   const occupy = (x: number, z: number, r: number): void => {
     for (let j = Math.max(0, Math.floor(z - r)); j <= Math.min(N - 1, z + r); j++) for (let i = Math.max(0, Math.floor(x - r)); i <= Math.min(N - 1, x + r); i++) if (Math.hypot(i + 0.5 - x, j + 0.5 - z) <= r) taken[j * N + i] = 1;
   };
@@ -129,7 +131,7 @@ export function plantTile(tile: TileData, source: Pick<TileSource, 'clears'>, de
     const x = t.xz[i * 2]!, z = t.xz[i * 2 + 1]!, wx = tile.x + x, wz = tile.z + z, c = cell(x, z);
     const height = t.height[i]! > 1.5 ? t.height[i]! : 8 + 7 * dice(wx, wz, 3), id = mappedSpecies(TREE_KINDS[t.kind[i]!] ?? 'generic', wx, wz, height, ground[c]!), shape = shapeFor(id, height);
     // Streets are narrow: the crown keeps clear of the walls. Beside a bridge it is smaller, below a low one there is no tree.
-    const room = Math.max(0.45, Math.min(1, (wall[c]! + 1.2) / SHAPES[shape]!.radius)), wanted = Math.min(1.6, Math.max(0.45, (height / SHAPES[shape]!.height) * room));
+    const room = Math.max(0.45, Math.min(1, (house[c]! + 1.2) / SHAPES[shape]!.radius)), wanted = Math.min(1.6, Math.max(0.45, (height / SHAPES[shape]!.height) * room));
     const scale = clear(x, z, shape, wanted, covered(c) ? wanted : 0.45);
     if (!scale) continue;
     put(x, z, shape, scale, dice(wx, wz, 1) * 0.55);
