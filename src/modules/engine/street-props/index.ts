@@ -3,7 +3,7 @@ import type { SignalService } from '@contracts/ext/roads.ts';
 import type { AuthoredProp, CityStreets } from '@contracts/ext/street-props.ts';
 import { hash2 } from '@core';
 import { TILE_SIZE } from '@kit/world/index.ts';
-import { streetsOf } from './jobs/city.ts';
+import { streetsFrom, streetsOf } from './jobs/city.ts';
 import { CityLights } from './live/city-lights.ts';
 import { announce, authoredProps, readSignals, TileLights } from './live/furnish.ts';
 import { KnockOver } from './live/knock-over.ts';
@@ -20,14 +20,14 @@ let off: Unsubscribe[] = [];
 let planMs = 0, wait = 0, alive = false;
 
 async function loadCity(): Promise<CityStreets | null> {
-  const log = game.log('street-props');
+  const data = game.services.tryGet('roads')?.data;
+  if (!data?.edges.count) return null;
+  const { nodes, edges, points, names } = data;
   try {
-    const response = await fetch(new URL(`worlds/${world.pack.id}/roads.owc`, document.baseURI));
-    if (!response.ok || response.headers.get('content-type')?.includes('html')) throw new Error(`roads.owc: ${response.status}`);
-    const bytes = await response.arrayBuffer();
-    return await game.services.get('jobs').run('street-props/city', bytes, { priority: 95, transfer: [bytes] });
+    const squares = await game.services.get('jobs').run('street-props/city', { nodes, edges, points }, { priority: 95 });
+    return { ...squares, streets: streetsFrom(data, names, squares.signals) };
   } catch (error) {
-    log.warn('no roads, so no lamps and no furniture along them', error);
+    game.log('street-props').warn('no lamps and no furniture along the roads', error);
     return null;
   }
 }

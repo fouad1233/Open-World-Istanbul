@@ -79,6 +79,8 @@ export interface LandmarkTable {
 
 declare module '../world.ts' {
   interface RoadGraphService {
+    /** The arrays behind all answers, for modules that go through the whole city. Shared: read them, never write or transfer them. */
+    readonly data: RoadArrays;
     /** Only what this mode may use: cars never against a one-way street, people never on a motorway. Without a mode: everything that is legal by car, and paths. */
     exits(node: number, mode: 'car' | 'foot'): ReadonlyArray<{ edge: number; direction: 1 | -1 }>;
     /** Metres; the painted lanes have the same width. */
