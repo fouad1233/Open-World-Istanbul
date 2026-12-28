@@ -69,7 +69,7 @@ Decibels below the radio, taken apart with `tools/sounds/stems.mjs` (recorded so
 
 | | steady 50 to 90 km/h | hard acceleration | goal |
 | --- | --- | --- | --- |
-| own engine, tyres and wind together, six kinds of engine | 14 to 19 | 8 to 13 | 12, 8 |
+| own engine, tyres and wind together, six kinds of engine | 13.5 to 19 | 8 to 13 | 12, 8 |
 | the street outside | 23 | 23 | 18 |
 | share of the melody range that is covered | 1 % | 1 % | |
 

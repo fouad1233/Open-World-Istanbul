@@ -151,7 +151,7 @@ export class Receiver {
       });
     }
     // A set that still waits is not heard: the desk must not make room for it yet.
-    if (!this.calm || this.found) this.handle ??= this.audio.play('radio.receiver', { bus: 'music', loop: true });
+    if (this.wanted && (!this.calm || this.found)) this.handle ??= this.audio.play('radio.receiver', { bus: 'music', loop: true });
     return this.rig;
   }
 }
