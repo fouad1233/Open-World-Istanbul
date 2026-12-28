@@ -125,12 +125,19 @@ function stands() {
 /** Runs in the page: pictures the game draws in so many seconds, and what it draws them with. */
 function count(seconds) {
   const { services, time } = window.owi, render = services.get('render'), first = time.frame, begin = performance.now();
-  let covered = false;
+  let covered = false, refreshes = 0, counting = true;
+  requestAnimationFrame(function tick() {
+    refreshes++;
+    if (counting) requestAnimationFrame(tick);
+  });
   const watch = setInterval(() => (covered ||= services.tryGet('loading')?.visible === true), 200);
   return new Promise((done) => setTimeout(() => {
     clearInterval(watch);
+    counting = false;
+    // The game draws a picture at every second refresh of a screen of 60 Hz. The screens of the test machines have odd rates.
+    const each = (n) => Number(((n * 1000) / (performance.now() - begin)).toFixed(1));
     done({
-      covered, framesPerSecond: Number((((time.frame - first) * 1000) / (performance.now() - begin)).toFixed(1)),
+      covered, framesPerSecond: each(time.frame - first), refreshesPerSecond: each(refreshes),
       game: { ...render.gpu, quality: render.quality.level, size: render.size, ...render.stats },
     });
   }, seconds * 1000));
