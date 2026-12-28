@@ -18,18 +18,24 @@ def _front(d: Dummy, lift: float, low: float, wide: float, neck: tuple) -> Piece
     return s
 
 
+# Metres.
+DENT = 0.007
+
+
 def dickey(sex: str) -> Piece:
     """Shirt front with a closed collar and a tie."""
     d = dummy(sex)
     s = _front(d, 0.007, d.waist - 0.05, 0.125, (-0.05, 0.01, -0.024)).set(slice(None), slot='inner')
     shirt = s.copy()
     s = leaf(d, s, gap=0.16, stand=0.034, width=0.045, points=0.03, lift=0.006, slot='inner')
+    # This collar goes below the lapels; as a collar (zone 3) it would stay on top of them.
+    s.f['zone'][:] = 0
     # Tie: the knot, then the blade.
     loop = neck_loop(shirt)
     top = shirt.x[loop][np.argmin(shirt.x[loop][:, 2])] + np.array([0, 0.012, 0])
     y = np.concatenate([[top[1] + 0.006, top[1] - 0.004, top[1] - 0.018, top[1] - 0.034, top[1] - 0.038], np.linspace(top[1] - 0.05, d.waist - 0.03, 14)])
     half = np.concatenate([[0.017, 0.021, 0.018, 0.0125, 0.0135], np.linspace(0.015, 0.041, 14)])
-    lift = np.concatenate([[0.009, 0.014, 0.0155, 0.014, 0.011], np.full(14, 0.011)])
+    lift = np.concatenate([[0.008, 0.012, 0.0125, 0.011, 0.007], np.full(14, 0.006)])
     u = np.linspace(-1, 1, 7)
     x = np.stack([(half[:, None] * u).ravel(), np.repeat(y, 7), np.full(len(y) * 7, top[2] - 0.02)], 1)
     x = shirt.rest_on(x, (lift[:, None] * (1 - 0.6 * np.abs(u) ** 3)).ravel())
@@ -38,10 +44,9 @@ def dickey(sex: str) -> Piece:
         t = t[:, ::-1]
     near = np.array([np.argmin(((shirt.x - q) ** 2).sum(1)) for q in x])
     tie = Piece.make(t, x, shirt.v['w'][near], shirt.v['p'][near], slot='accent').subdivide()
-    # No shirt below the middle of the blade: simplified and carried to other bodies it came through the silk.
-    c = s.centers()
-    inside = np.interp(-c[:, 1], -y[5:], half[5:], left=0, right=0) - 0.007
-    s = s.keep(~((np.abs(c[:, 0]) < inside) & (c[:, 2] < d.j[B['neck']][2])))
+    # The shirt gives way below the blade: simplified and carried to other bodies it came through the silk.
+    inside = np.interp(-s.x[:, 1], -y[5:], half[5:], left=-1, right=-1) - np.abs(s.x[:, 0])
+    s.x = s.x - s.normals() * (DENT * smoothstep(-0.006, 0.006, inside) * (s.x[:, 2] < d.j[B['neck']][2]))[:, None]
     return s.add(tie)
 
 

@@ -76,6 +76,7 @@ How clothes hang, learned from pictures:
 - **Headscarf** (`hair.py`): narrower than the shoulders and bound to head, neck and chest only; wide and bound to the arms it stood there like a plate. It lies on a sweater or a robe and goes *below* coat, jacket and suit (`UNDER` in `stack.py`, `over` in `src/kit/person/outfit.ts`).
 - **Skirts** (`hang` in `bottoms.py`): below the knee on the shins, or the hem folds up when somebody sits. The lower edge is a single layer: a folded hem along pleats comes out in shreds.
 - **Legs below skirts and trousers below a robe** end 9 cm above the hem (`TENTS` in `stack.py`).
-- **Tie**: 11 mm above the shirt, and there is no shirt behind its middle.
+- **Tie**: the shirt gives way 7 mm behind it. `settle.ts` must not touch it: the silk sank into the shirt.
+- **Legs and scarf** are left alone by `settle.ts`: pulled in for every pose they became sticks and shreds.
 - `stack.py` compares file dates: after a change that concerns few pairs, `touch` the others in `$OWI_HUMAN_CACHE/cover` and delete only those, or all 120 are made again (10 minutes).
 - Wavy bands on light cloth were the shadow map of a test page (3 cm per texel), not cloth: look with `debug=relief` first.
