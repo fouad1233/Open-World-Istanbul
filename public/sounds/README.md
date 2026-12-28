@@ -268,6 +268,7 @@ Only recordings whose author states **CC0**, **public domain** or **CC BY** are 
 | [freesound.org/s/406717](https://freesound.org/s/406717/) | Tea Cups Clinking_medium.wav | tlcolbe | CC0 1.0 | `people.cafe` |
 | [freesound.org/s/406722](https://freesound.org/s/406722/) | Tea Cups Clinking_softer.wav | tlcolbe | CC0 1.0 | `people.cafe` |
 | [freesound.org/s/361414](https://freesound.org/s/361414/) | 160928_0049 wind.wav | toiletrolltube | CC0 1.0 | `ambience.tower-wind` |
+| [freesound.org/s/362433](https://freesound.org/s/362433/) | 161010_0108 hammering.wav | toiletrolltube | CC0 1.0 | `people.construction` |
 | [freesound.org/s/432163](https://freesound.org/s/432163/) | June Thunder 180601_1418 (2).wav | toiletrolltube | CC0 1.0 | `weather.thunder` |
 | [freesound.org/s/389658](https://freesound.org/s/389658/) | Footsteps; running; wood; sneakers; consistently close.wav | TylerAM | CC0 1.0 | `step.wood.run` |
 | [freesound.org/s/266151](https://freesound.org/s/266151/) | dooropenshut.wav | vacuumfan7072 | CC0 1.0 | `home.door-close`, `home.door-open` |
