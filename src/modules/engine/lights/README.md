@@ -13,7 +13,7 @@ flowchart LR
 
 | File | Job |
 | --- | --- |
-| `clusters.ts` | three's clustered lighting; by day, when no lamp burns, its lists are not written again |
+| `clusters.ts` | three's clustered lighting; by day, when no lamp burns, its lists are not written again and no pixel looks into them; by night distance and cone are asked first |
 | `light-system.ts` | the service; a quarter of all lamps is judged per frame, active ones follow their owner every frame |
 | `selection.ts` | score, hysteresis, fading with distance, the best N of a list |
 | `lamp.ts` | the handle: `position`, `color`, `intensity`, `visible`, `remove()` |

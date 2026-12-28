@@ -43,7 +43,8 @@ flowchart TB
 | `post-chain.ts` | builds the effects of a preset; a new quality builds a new chain. When the scene gets smaller or larger than the canvas another last pass takes over; the old one paints on until its shader is there, otherwise the canvas would be black for a few pictures |
 | `edges.ts` | FXAA 3.11 and the sharpening of FSR in one pass, in the size of the scene |
 | `enlarge.ts` | the enlarging of FSR in the last pass, straight onto the canvas; calm places cost four reads. Left out when the scene has at least 96 % of the canvas |
-| `occluders.ts` | order of drawing: a depth-only twin of the house walls first, then people, the city, paving, terrain, sky. Not on Apple cards, which find hidden surfaces themselves |
+| `occluders.ts` | order of drawing: a depth-only twin of the house walls first, then people, the city, paving, terrain, sky. Cards that draw in tiles (Apple, Mali, Adreno, PowerVR) go without the walls and get leaves last |
+| `light-math.ts` | three's light for glossy materials, same result with less work |
 | `mirror.ts` | the world upside down below the sea, or below a wet street: see *Mirror* |
 | `mirror-math.ts`, `mirror-things.ts` | camera in the mirror, near plane laid into the water for all three ways of counting depth; what gets the layer of the mirror |
 | `ambient-occlusion.ts` | GTAO from depth only, blur along surfaces, upscale without halos, fades out by 1.8 km |
@@ -200,6 +201,40 @@ Preset `medium` on a Retina screen, canvas 3.69 M pixels. *Before* = one 2.10 M 
 - 4 × MSAA was not taken: three.js keeps the four samples of 8 bytes in memory instead of only in the tile, the depth that particles and occlusion read
   would need a copy of its own, and leaves cut out by alpha as well as bright lamps would still have steps.
 - Per pixel the scene spends about 900 operations on light, air and lamps, 1000 more in walls, 500 in paving, terrain and people. That is now the largest item by far.
+
+### Counted by the machine: what is not seen is not calculated
+
+`npm run -s profile -- --card` draws every pass a second time with shaders that paint how much they have calculated (`tools/qa/profile-wgsl.mjs`), and adds up all pixels.
+A branch that is not taken costs nothing here, unlike in the tables above. It also prices some operations higher (a fade 7, a sine 4, a power 9), so compare its numbers only with each other.
+Billions of operations for one picture, version 0.8 → now. *Now* takes the pixels of the old picture, because people never stand in the same place twice.
+
+| Place | `medium`, 1.68 M pixels | phone, 0.75 M pixels |
+| --- | --- | --- |
+| Taksim, 14 h | 5.93 → 4.48, −24 % | 2.45 → 1.73, −29 % |
+| Galata, 22 h, an alley full of windows | 6.58 → 5.17, −21 % | not measured |
+| İstiklal, 15 h | 5.16 → 3.85, −25 % | 2.18 → 1.51, −31 % |
+
+| Material, mean of the three places | Pixels | operations / reads before | now | What was left out |
+| --- | --- | --- | --- | --- |
+| Walls | 2.17 M | 2760 / 21.6 | 1900 / 18.1 | rooms behind blank wall, colours unpacked per pixel, dirt on glass |
+| Landmarks | 1.34 M | 2169 / 10.8 | 1237 / 8.7 | noise for puddles and snow on dry days, glow of what does not glow |
+| Streets | 0.87 M | 2303 / 17.5 | 1592 / 17.0 | the same noise, repairs outside of asphalt, joints away from kerbs |
+| Ground | 0.46 M | 2130 / 26.1 | 1934 / 23.7 | the second kind of ground where there is only one |
+| People | 0.37 M | 1973 / 10.7 | 1657 / 10.0 | light and air only |
+| Things of the street | 0.14 M | 2239 / 10.7 | 1509 / 12.7 | as landmarks; other things were in sight |
+| Plants | 0.09 M | 1835 / 9.9 | 1440 / 11.5 | snow; other plants were in sight |
+| Sky | 0.86 M | 528 / 6.0 | 526 / 6.0 | – |
+| Sea | hardly in sight | – | – | not measured |
+| All passes after the scene | | 1.06 G per picture | the same | – |
+
+Light and air, all branches counted: haze and mist fell from 282 operations and 2 reads to 182 and 1, and the mist among them is left out in clear weather. Its glow around the sun is worked into the table of the sky (`environment/sky/air.ts`).
+Surfaces that turn away from the sun ask for no shadow, no cloud and no gloss (`environment/light/facing.ts`, `light-math.ts`), the sky is read from the cube *or* from nine colours, and no pixel looks for lamps while none burns.
+
+- **The second witness does not confirm the size of the saving.** Processor time of the software card per picture: Taksim 2.66 → 2.53 s, Galata 2.36 → 2.62 s, İstiklal 3.37 → 2.45 s, phone 1.44 → 1.41 and 1.36 → 1.31 s, with two to six pictures each on a busy machine.
+  It does skip branches (tried: 492 → 2 ms), but it also pays for vertices, uploads and above all texture reads, which fell by a tenth to a sixth. Real cards were not measured.
+- The picture is the same: twelve views on `medium`, mean difference 0.00 to 1.37 of 255 (largest in the park and in rain, where leaves and drops move). `high` was not compared.
+  A film of a drive (200 pictures) shows nothing new that pops or blinks except people, plants and signs one drives past; there is no film of 0.8 beside it.
+- Left to do: reads (walls and ground still need about 20), the passes after the scene, skin.
 
 ### Air, contact and soft shadows
 

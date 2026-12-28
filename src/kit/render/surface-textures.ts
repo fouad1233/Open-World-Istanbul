@@ -1,8 +1,9 @@
 import {
   CompressedArrayTexture, DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, RGBA_ASTC_4x4_Format, RGBA_BPTC_Format, RGBAFormat, SRGBColorSpace, UnsignedByteType, type Node,
 } from 'three/webgpu';
-import { float, texture, uniform, vec2, vec3 } from 'three/tsl';
+import { float, texture, uniform, vec2, vec3, vec4 } from 'three/tsl';
 import { MASK_TEXTURES, TEXTURE_IDS, type TextureId } from '../materials/table.ts';
+import { when } from './branch.ts';
 import { encodeBlocks, type BlockFormat } from './block-encoder.ts';
 import { SHARP_LAYERS, SURFACE_VERSION } from './surface-files.ts';
 import type { SurfaceJob, SurfaceReply } from './surface-worker.ts';
@@ -174,12 +175,14 @@ export interface SurfaceSample {
 /**
  * TSL: one layer of the arrays at `uv` (already divided by the size of one repeat). `layer` may be a node. Only what the material
  * uses of the result is read. `slopes`: the change of `uv` per pixel, needed where neighbouring pixels may show different layers.
+ * `only`: where it does not hold nothing is read and all is 0; needs `slopes`.
  */
-export function sampleSurface(layer: Node<'int'>, uv: Node<'vec2'>, slopes?: readonly [Node<'vec2'>, Node<'vec2'>]): SurfaceSample {
+export function sampleSurface(layer: Node<'int'>, uv: Node<'vec2'>, slopes?: readonly [Node<'vec2'>, Node<'vec2'>], only?: Node<'bool'>): SurfaceSample {
   const { color, detail } = surfaceArrays();
   const read = (map: SurfaceTexture): Node<'vec4'> => {
     const t = texture(map, uv).depth(layer);
-    return (slopes ? t.grad(...slopes) : t) as unknown as Node<'vec4'>;
+    const all = (slopes ? t.grad(...slopes) : t) as unknown as Node<'vec4'>;
+    return only ? when(only, () => all, vec4(0) as Node<'vec4'>) : all;
   };
   const c = read(color), d = read(detail);
   const xy = d.xy.mul(2).sub(1).mul(normalMaps);
