@@ -66,7 +66,7 @@ export function genoeseTower(b: ModelBuilderApi, o: GenoeseTowerOptions = {}): v
     }
     b.anchor('gallery', [0, deck, -r - 0.3]);
     if (lights) {
-      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + 0.3; b.light([Math.cos(a) * (r + 5), 0.6, Math.sin(a) * (r + 5)], { color: '#ffcf96', intensity: 900, range: 48, when: 'night' }); }
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + 0.3; b.light([Math.cos(a) * (r + 5), 0.6, Math.sin(a) * (r + 5)], { color: '#ffcf96', intensity: 900, range: 48, direction: [-Math.cos(a) * 0.3, 0.95, -Math.sin(a) * 0.3], angle: 0.8, when: 'night' }); }
       b.light([0, deck + 1.6, -r - 0.2], { color: '#ffd7a0', intensity: 160, range: 16, when: 'night' }).light([0, deck + 1.6, r + 0.2], { color: '#ffd7a0', intensity: 160, range: 16, when: 'night' });
     }
   });

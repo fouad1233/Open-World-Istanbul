@@ -177,11 +177,11 @@ function lodge(b: ModelBuilderApi, parts: Parts): void {
 function floodlights(b: ModelBuilderApi): void {
   const warm = '#ffd49c';
   for (const s of [1, -1]) {
-    b.light([s * 17, 0.6, 16], { color: warm, intensity: 140, range: 38, direction: [-s * 0.55, 0.83, -0.1], angle: 0.9, when: 'night' });
-    b.light([s * 17, 0.6, 5], { color: warm, intensity: 140, range: 38, direction: [-s * 0.55, 0.83, 0.1], angle: 0.9, when: 'night' });
-    b.light([s * 12.5, 0.6, -26], { color: warm, intensity: 120, range: 28, direction: [0, 0.7, 0.7], angle: 0.9, when: 'night' });
-    b.light([s * 7.5, FLOOR + LEVEL.roof + 0.6, HALL.z + 7.5], { color: '#ffe2b4', intensity: 110, range: 22, direction: [-s * 0.5, 0.75, -0.5], angle: 0.8, when: 'night' });
+    b.light([s * 17, 0.6, 16], { color: warm, intensity: 420, range: 38, direction: [-s * 0.55, 0.83, -0.1], angle: 0.9, when: 'night' });
+    b.light([s * 17, 0.6, 5], { color: warm, intensity: 420, range: 38, direction: [-s * 0.55, 0.83, 0.1], angle: 0.9, when: 'night' });
+    b.light([s * 12.5, 0.6, -26], { color: warm, intensity: 360, range: 28, direction: [0, 0.7, 0.7], angle: 0.9, when: 'night' });
+    b.light([s * 7.5, FLOOR + LEVEL.roof + 0.6, HALL.z + 7.5], { color: '#ffe2b4', intensity: 330, range: 22, direction: [-s * 0.5, 0.75, -0.5], angle: 0.8, when: 'night' });
   }
-  b.light([0, 0.6, 27], { color: warm, intensity: 140, range: 38, direction: [0, 0.83, -0.55], angle: 0.9, when: 'night' });
+  b.light([0, 0.6, 27], { color: warm, intensity: 420, range: 38, direction: [0, 0.83, -0.55], angle: 0.9, when: 'night' });
 }
 
