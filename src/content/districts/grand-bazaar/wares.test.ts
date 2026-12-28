@@ -33,5 +33,8 @@ describe('goods in the windows', () => {
     // The front (−Z) of a copy turned by +90 degrees looks to −X.
     expect([-m[8]!, -m[10]!].map(Math.round)).toEqual([-1, -0]);
     expect([m[12], m[13], m[14]]).toEqual([1, 2, 3]);
+    // On a slope the axes stay unit vectors at right angles.
+    const t = placements([{ kind: 'a', x: 0, y: 0, z: 0, ry: 1.1, up: [0.6, 0.8, 0] }]), dot = (i: number, j: number): number => t[i]! * t[j]! + t[i + 1]! * t[j + 1]! + t[i + 2]! * t[j + 2]!;
+    for (const [i, j, d] of [[0, 0, 1], [4, 4, 1], [8, 8, 1], [0, 4, 0], [0, 8, 0], [4, 8, 0]] as const) expect(dot(i, j)).toBeCloseTo(d, 5);
   });
 });

@@ -36,8 +36,8 @@ export function gateBlock(b: ModelBuilderApi, parts: Parts, { width, depth, rise
       b.collideBox(solid, top, depth - hall, { x, z: hall + (depth - hall) / 2 }).collideBox(1.5, 5, hall, { x: s * (W - 0.4), z: hall / 2 });
       // Shops at the back of the hall.
       for (let k = 0; k < (arches - 1) / 2; k++) b.at({ x: s * (k + 1) * bay, z: hall }, () => {
-        b.mat('wood-dark').box(bay - 1.8, 3.4, 0.12, { z: -0.06, skip: 'k' }).mat('glass-lit', '#f3d9a4').box(bay - 2.4, 1.6, 0.06, { y: 1.1, z: -0.12 }).mat('canvas-awning', k ? '#2f5f4a' : '#a3312a').box(bay - 1.4, 0.12, 1.1, { y: 3.4, z: -0.6 });
-        if (b.detail) for (let j = 0; j < 14; j++) b.mat('sand', ['#c8281e', '#e0a01c', '#5f6f2a', '#efe3c2', '#8b3a62', '#b5521b'][j % 6]!).cone(0.24, 0.3, { x: (j % 7 - 3) * 0.55, y: 0.75 - Math.floor(j / 7) * 0.3, z: -0.55 - Math.floor(j / 7) * 0.5, segments: 8 });
+        b.mat('wood-dark').box(bay - 1.8, 3.4, 0.12, { z: -0.06, skip: 'k' }).mat('led-white', '#6a5540').box(bay - 2.4, 1.6, 0.06, { y: 1.1, z: -0.12 }).mat('canvas-awning', k ? '#2f5f4a' : '#a3312a').box(bay - 1.4, 0.12, 1.1, { y: 3.4, z: -0.6 });
+        if (b.detail) for (let j = 0; j < 14; j++) b.mat('sand', ['#c8281e', '#e0a01c', '#5f6f2a', '#efe3c2', '#8b3a62', '#b5521b'][j % 6]!).lathe([[0.24, 0], [0, 0.3]], { x: (j % 7 - 3) * 0.55, y: 0.75 - Math.floor(j / 7) * 0.3, z: -0.55 - Math.floor(j / 7) * 0.5, segments: 9, caps: false });
         b.mat('wood-light', '#8f6238').box(bay - 2, 0.75, 0.6, { z: -0.5 }).box(bay - 2, 0.45, 0.5, { z: -1.05 });
       });
     }
@@ -82,7 +82,14 @@ export function crossing(b: ModelBuilderApi, parts: Parts, street: number, core:
     // Plastered inside, with a lit show window to each street.
     const ix = x0 > 0 ? x0 - 0.03 : x1 + 0.03, iz = z0 > 0 ? z0 - 0.03 : z1 + 0.03;
     b.mat('plaster', '#f1e7d2').box(0.06, wall, d, { x: ix, z: at.z }).box(w, wall, 0.06, { x: at.x, z: iz });
-    b.mat('glass-lit', '#f3d9a4').box(0.08, 2, d - 1.4, { x: ix, y: 0.9, z: at.z }).box(w - 1.4, 2, 0.08, { x: at.x, y: 0.9, z: iz });
+    b.mat('led-white', '#6a5540').box(0.08, 2, d - 1.4, { x: ix, y: 0.9, z: at.z }).box(w - 1.4, 2, 0.08, { x: at.x, y: 0.9, z: iz });
+    // Lokum boxes and tins on three shelves in each window.
+    for (const [x, z, ry, long] of [[ix, at.z, ix < at.x ? Math.PI / 2 : -Math.PI / 2, d - 1.4], [at.x, iz, iz < at.z ? 0 : Math.PI, w - 1.4]] as const) b.at({ x, z, ry }, () => {
+      for (let r = 0; r < 3; r++) {
+        b.mat('wood-light', '#8a623c').box(long, 0.03, 0.14, { y: 0.95 + r * 0.62, z: -0.1, skip: 'klr' });
+        for (let i = 0, n = Math.round(long / 0.3); i < n; i++) b.mat('plastic', ['#8a1f3a', '#d9b45c', '#2f5f4a', '#efe0c4', '#b5521b', '#3a5a8a'][(i * 5 + r * 2) % 6]!).box(0.2 + ((i + r) % 3) * 0.03, 0.24 + ((i * 3 + r) % 4) * 0.05, 0.1, { x: (i - (n - 1) / 2) * (long / n), y: 0.98 + r * 0.62, z: -0.1, skip: 'bktlr' });
+      }
+    });
     b.mat('wood-dark').box(0.12, 0.8, d - 1, { x: ix, z: at.z }).box(w - 1, 0.8, 0.12, { x: at.x, z: iz }).box(0.14, 0.2, d - 1, { x: ix, y: 2.9, z: at.z }).box(w - 1, 0.2, 0.14, { x: at.x, y: 2.9, z: iz });
   }
   const mid = (core - outside) / 2, size = core + outside, r = 4.6;

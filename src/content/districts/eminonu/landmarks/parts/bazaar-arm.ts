@@ -1,7 +1,9 @@
 import type { ModelBuilderApi, Vec3 } from '@contracts';
 import { Parts } from '@kit/ottoman/index.ts';
 import { face } from './faces.ts';
-import { innerShop, outerShop, TRADES } from './bazaar-shops.ts';
+import { COLUMN, innerShop, outerShop, type Trade, TRADES } from './bazaar-shops.ts';
+import type { NearSpot } from './near.ts';
+import { INNER, SETS } from './stall-goods.ts';
 
 /** Cross-section of the Spice Bazaar in metres: half width of the street, back of the shops, outside of the small shops, springing and crown of the vault. */
 export const SECTION = { street: 3.6, core: 7.7, outside: 12.4, spring: 7.4, crown: 9.6, eave: 8.3, ridge: 11.4, flat: 6.2 } as const;
@@ -23,6 +25,34 @@ export interface ArmOptions {
   shift?: number;
 }
 
+/** The sets of fine goods in front of the outer shops of an arm, in its own frame; same bays as `bazaarArm`. */
+export function outerSets({ length, bays, gates = [], corner, cornerFirst, shift = 0 }: ArmOptions): NearSpot[] {
+  const w = length / bays, open = w - 0.8, n = Math.floor(open / 1.2), out: NearSpot[] = [];
+  for (let i = 0; i < bays; i++) for (const s of [1, -1] as const) {
+    if (gates.some(([bay, side]) => bay === i && side === s) || (s === corner && i === (cornerFirst ? 0 : bays - 1))) continue;
+    const kind = (i * 2 + (s > 0 ? 1 : 0) + shift) % 3;
+    for (let k = 0; k < n; k++) out.push({ kind: SETS[kind]![(i + k) % 2]!, x: s * S.outside, y: 0, z: (i + 0.5) * w - s * (k - (n - 1) / 2) * (open / n), ry: (-s * Math.PI) / 2 });
+  }
+  return out;
+}
+
+/** The sets inside the shops along the vaulted street: on the counter, on the back wall and on both side walls. */
+export function innerSets({ length, bays, gates = [], shift = 0 }: ArmOptions): NearSpot[] {
+  const w = length / bays, open = w - 0.9, out: NearSpot[] = [];
+  for (let i = 0; i < bays; i++) for (const s of [1, -1] as const) {
+    if (gates.some(([bay, side]) => bay === i && side === s)) continue;
+    const { counter, wall } = INNER[tradeOf(i, s, shift)];
+    // `lx` along the front, `lz` into the shop.
+    const put = (kind: string, lx: number, lz: number, turn = 0): void => void out.push({ kind, x: s * (S.street + lz), y: 0, z: (i + 0.5) * w - s * lx, ry: (s * Math.PI) / 2 + turn });
+    for (let k = -1; k <= 1; k++) put(counter, 0.35 + k * COLUMN * 4, 0);
+    for (let k = 0; k < 4; k++) put(wall, (k - 1.5) * (open / 4), 3.58);
+    for (const side of [1, -1]) for (const z of [1.38, 2.72]) put(wall, side * (open / 2 - 0.1), z, (side * Math.PI) / 2);
+  }
+  return out;
+}
+
+const tradeOf = (i: number, s: number, shift: number): Trade => { const id = i * 2 + (s > 0 ? 1 : 0) + shift; return TRADES[(id * 3 + (i >> 1)) % TRADES.length]!; };
+
 /** Points of the pointed vault from the left springing to the right one. */
 export function vaultCurve(half: number, spring: number, crown: number, n: number): Array<readonly [x: number, y: number]> {
   return Array.from({ length: n * 2 + 1 }, (_, i) => {
@@ -42,7 +72,7 @@ export function bazaarArm(b: ModelBuilderApi, parts: Parts, { length, bays, gate
     if (gate(i, s)) { sideGate(b, s, z, w); continue; }
     if (s !== corner || i !== (cornerFirst ? 0 : bays - 1)) parts.add(`outer${id % 3}`, { x: s * S.outside, z, ry: -s * Math.PI / 2 }, (p) => outerShop(p, w, id % 3));
     if (!b.detail) continue;
-    const trade = TRADES[(id * 3 + (i >> 1)) % TRADES.length]!;
+    const trade = tradeOf(i, s, shift);
     parts.add(`inner-${trade}`, { x: s * S.street, z, ry: s * Math.PI / 2 }, (p) => innerShop(p, w, trade));
     b.at({ x: s * S.street, z, ry: s * Math.PI / 2 }, () => void b.sign(NAMES[(id * 5) % NAMES.length]!, 3.1, 0.5, { y: 3.5, z: -0.06, background: BOARDS[id % BOARDS.length]!, color: '#f2dfae', glow: 0.35 }));
   }
