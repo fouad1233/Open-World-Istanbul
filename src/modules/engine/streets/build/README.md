@@ -21,3 +21,5 @@ flowchart TB
 - **Right-hand rule:** outlines have the inside on the left, so the street is on the right of a kerb and the air on the right of a deck edge.
 - **Stairs:** the height along the stairs is cut into equal risers of about 16.5 cm; a tread is never below the ground. Stairs that turn follow the contour lines.
 - **Vertex data** (`data`, 4 bytes): ground = look, seed, kerb paint, light · marks = kind, half width · 50, seed, half length / 25 m · screens = kind · 64 + height / 8 cm, colour · solid = colour, light.
+
+- **Airfields** (`airfield.ts`): runway, taxiway, stand and apron paint and lamps from `airfield.json` of a district pack, clipped to the tile.

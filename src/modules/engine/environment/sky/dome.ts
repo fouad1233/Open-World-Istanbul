@@ -1,5 +1,5 @@
-import { BackSide, BoxGeometry, Mesh, NodeMaterial, type Node } from 'three/webgpu';
-import { cameraPosition, cameraProjectionMatrix, cameraViewMatrix, cross, dot, float, Fn, fract, normalize, positionGeometry, screenCoordinate, smoothstep, texture3D, varying, vec3, vec4 } from 'three/tsl';
+import { BufferGeometry, DoubleSide, Float32BufferAttribute, Mesh, NodeMaterial, type Node } from 'three/webgpu';
+import { cameraProjectionMatrix, cameraWorldMatrix, cross, dot, float, Fn, fract, normalize, positionGeometry, screenCoordinate, smoothstep, texture3D, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { fadeOut, hazePhaseNode, sharedUniform, type Air } from './air.ts';
 import type { Clouds } from './clouds.ts';
 
@@ -23,15 +23,16 @@ export class Dome {
     this.#clouds = clouds;
     const material = new NodeMaterial();
     material.name = 'environment / sky';
-    material.side = BackSide;
+    material.side = DoubleSide;
     material.fog = false;
     material.lights = false;
     material.depthWrite = false;
-    const direction = varying(positionGeometry);
-    // On the far plane: no size to choose, nothing is ever behind it. Without reversed depth it stays a few steps in front of it (100 km):
-    // rounding put single triangles of the box behind the plane, and a pale wedge of nothing stood in the sky.
-    const clip = cameraProjectionMatrix.mul(cameraViewMatrix).mul(vec4(positionGeometry.add(cameraPosition), 1)).toVar();
-    material.vertexNode = vec4(clip.xy, reversedDepth ? float(0) : clip.w.mul(0.999998), clip.w);
+    // One triangle over the whole picture, on the far plane: nothing is ever behind it. A box around the camera had corners behind the eye, and
+    // WebGL2 shaded one of its triangles wrongly: a pale wedge with hard edges stood in the sky.
+    const row = (i: number): Node<'vec4'> => (cameraProjectionMatrix as unknown as { element(i: number): Node<'vec4'> }).element(i), at = positionGeometry.xy;
+    const ray = vec3(at.add(row(2).xy).div(vec2(row(0).x, row(1).y)), -1);
+    const direction = varying(cameraWorldMatrix.mul(vec4(ray, 0)).xyz);
+    material.vertexNode = vec4(at, reversedDepth ? 0 : 0.999998, 1);
     material.fragmentNode = Fn(() => {
       const d = normalize(direction).toVar();
       const color = this.color(d, true).toVar();
@@ -39,7 +40,9 @@ export class Dome {
       const noise = fract(fract(dot(screenCoordinate, vec3(0.06711056, 0.00583715, 0).xy)).mul(52.9829189)).sub(0.5);
       return vec4(color.mul(noise.mul(0.022).add(1)).max(0), 1);
     })();
-    this.mesh = new Mesh(new BoxGeometry(2, 2, 2), material);
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+    this.mesh = new Mesh(geometry, material);
     this.mesh.name = 'sky';
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 1000;
