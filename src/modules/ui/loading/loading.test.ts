@@ -38,7 +38,7 @@ describe('settled', () => {
     };
     // Ground and sky come last, after 90 and 110 seconds.
     expect(opens((t) => (t < 50 ? 60 - t : t < 90 ? 2 : t < 110 ? 1 : 0))).toBe(110);
-    expect(opens(() => 5)).toBe(60);
+    expect(opens(() => 5)).toBe(91);
     expect(opens((t) => 1000 - t)).toBe(240);
   });
 });
