@@ -2,6 +2,7 @@ import { type DataArrayTexture, Group, type InstancedBufferAttribute, type Insta
 import type { TileKey } from '@contracts';
 import type { PlantBlocks } from '@contracts/ext/vegetation.ts';
 import { SHAPES } from '@kit/plants/index.ts';
+import { uploadOnce } from '@kit/render/upload-once.ts';
 import { BLOCK, scaleOf, shapeOf } from './instance.ts';
 import { leafMaterial } from './leaf-material.ts';
 import { pictureMaterial } from './picture-material.ts';
@@ -58,7 +59,7 @@ export class PlantField {
     if (!n) return;
     const layers = Math.ceil(n / BLOCK), data = new Float32Array(layers * BLOCK * BLOCK * 4).fill(-1);
     data.set(far.data);
-    this.#farTexture = blockTexture(data, layers, 'far-woods');
+    this.#farTexture = uploadOnce(blockTexture(data, layers, 'far-woods'));
     this.#far = this.#batch('far-woods', BLOCK, 'block', 1, n, pictureMaterial(scene, atlas, this.#farTexture, { lonely: true }));
     for (let i = 0; i < n; i++) {
       const key: TileKey = `${far.tiles[i * 2]!}_${far.tiles[i * 2 + 1]!}`, list = this.#farTiles.get(key);

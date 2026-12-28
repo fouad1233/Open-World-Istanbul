@@ -5,7 +5,7 @@ Outside the near tiles all 440,000 street lamps of the city are points of light.
 
 ```mermaid
 flowchart LR
-  R[(roads.owc)] --> C["jobs/city.ts<br/>roads and lamps by tile"]
+  R[("service roads<br/>RoadGraphService.data")] --> C["jobs/city.ts<br/>roads and lamps by tile"]
   subgraph worker
     C --> P["jobs/tile.ts → plan/<br/>what stands where"]
     M[TileData, district style,<br/>props of district files] --> P

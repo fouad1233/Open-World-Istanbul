@@ -1,6 +1,7 @@
 import { BufferAttribute, DataTexture, FloatType, Frustum, Group, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, Matrix4, Mesh, NearestFilter, RGBAFormat, Sphere, Vector3, type Material, type PerspectiveCamera, type Texture } from 'three/webgpu';
 import type { FarData, JobMap, QualityLevel, TileKey } from '@contracts';
 import { parseTileKey } from '@core';
+import { uploadOnce } from '@kit/render/upload-once.ts';
 import { TILE_SIZE } from '@kit/world/index.ts';
 import { facadeUniforms as live } from '../facade-uniforms.ts';
 import { CELL, CELLS, Horizon, ROOFS } from './horizon.ts';
@@ -54,7 +55,7 @@ export class FarCity {
     const boxes = new DataTexture(full, FAR_ROW, height, RGBAFormat, FloatType);
     boxes.magFilter = boxes.minFilter = NearestFilter;
     boxes.name = 'buildings-far';
-    boxes.needsUpdate = true;
+    uploadOnce(boxes).needsUpdate = true;
     this.#textures = [boxes];
 
     const g = new InstancedBufferGeometry();

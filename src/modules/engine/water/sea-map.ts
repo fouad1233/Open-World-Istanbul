@@ -2,6 +2,7 @@ import { ClampToEdgeWrapping, DataTexture, HalfFloatType, LinearFilter, RGBAForm
 import { float, texture, uniform, vec2 } from 'three/tsl';
 import type { SeaMapData } from '@contracts/ext/water.ts';
 import { clamp } from '@core/math/index.ts';
+import { uploadOnce } from '@kit/render/upload-once.ts';
 import { DEPTH_SCALE, encodeRoot, SHORE_SCALE } from './sea-grid.ts';
 import { half16 } from './half-float.ts';
 
@@ -17,7 +18,7 @@ function sheet({ sea, width, height, current, currentWidth, currentHeight }: Sea
   t.magFilter = t.minFilter = LinearFilter;
   t.wrapS = t.wrapT = ClampToEdgeWrapping;
   t.generateMipmaps = false;
-  t.needsUpdate = true;
+  uploadOnce(t).needsUpdate = true;
   return t;
 }
 
