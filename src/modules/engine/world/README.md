@@ -41,7 +41,7 @@ flowchart TB
 | --- | --- |
 | When is a tile near? | closer than `quality.nearRadius` to the way the player covers in the next 5 s; altitude above 150 m counts as distance |
 | Fast travel | the near ring stretches ahead up to 600 m, the mid ring moves ahead by up to 35 % of its radius |
-| No file for a tile | open sea: `sea` ground, the bed of the far city, never waits |
+| No file for a tile | open sea, or land beyond the last street: ground and height of the far city, never waits |
 | Download fails | tried again after 0.8, 1.6, 3.2 s; after the 4th failure it counts as sea for 45 s |
 | `surfaceHeight` | terrain **plus the kerb** of sidewalks and islands, or a bridge deck, a lid or a pier not above `yMax` |
 | `onArrival` | `prepare` was called: build what stands around this place as if somebody were there. The curtain waits up to 5 s for it (`landmarks`: full models within 150 m) |

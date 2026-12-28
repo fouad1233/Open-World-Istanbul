@@ -2,6 +2,7 @@ import type { DataTexture } from 'three/webgpu';
 import { uniform } from 'three/tsl';
 import type { GameModule, JobService, PhysicsService, QualityPreset, RenderService, TileView, Unsubscribe, WorldService } from '@contracts';
 import { groundIndex, HEIGHT_ROW, innerHeights, TILE_SIZE } from '@kit/world/index.ts';
+import { EdgeGround } from './edge-ground.ts';
 import { FarGround } from './far-ground.ts';
 import { lookTable } from './ground-shading.ts';
 import { Meadow } from './meadow.ts';
@@ -10,7 +11,7 @@ import { flatTexture, NOISE } from './textures.ts';
 import { TileGround, type PoolSize } from './tile-ground.ts';
 
 let render: RenderService, world: WorldService;
-let tiles: TileGround, far: FarGround;
+let tiles: TileGround, far: FarGround, edge: EdgeGround | null = null;
 let shared: DataTexture[] = [];
 let off: Unsubscribe[] = [];
 
@@ -57,8 +58,10 @@ export default {
       }),
       debug.value('World', 'terrain pool', () => tiles.usage),
       debug.value('World', 'far patches', () => far.patches),
+      debug.value('World', 'solid ground past the edge', () => edge?.count ?? 0),
     ];
     const physics = services.tryGet('physics');
+    if (physics) edge = new EdgeGround(world, physics);
     if (physics) off.push(world.addLayer({ id: 'terrain-collider', levels: ['near'], order: 1, required: true, build: (view) => collider(physics, jobs, view) }));
   },
 
@@ -66,6 +69,7 @@ export default {
     const { camera, quality } = render, { x, y, z } = camera.position;
     camera.updateMatrixWorld();
     tiles.update(camera);
+    edge?.update(x, z);
     // Seen from above, with room for hills and for turning: a wedge around the way the camera looks. Looking steeply down everything counts.
     const e = camera.matrixWorld.elements, flat = Math.hypot(e[8], e[10]), fx = -e[8] / (flat || 1), fz = -e[10] / (flat || 1), p = camera.projectionMatrix.elements;
     const wide = Math.atan(Math.hypot(1 / p[0], 1 / p[5])) + 0.15, cos = Math.cos(wide), sin = Math.sin(wide), all = flat < 0.8 || wide > 1.5;
@@ -78,6 +82,7 @@ export default {
 
   dispose() {
     for (const fn of off) fn();
+    edge?.dispose();
     tiles.dispose();
     far.dispose();
     for (const t of shared) t.dispose();
