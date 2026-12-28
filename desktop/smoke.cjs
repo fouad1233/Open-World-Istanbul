@@ -125,9 +125,12 @@ function stands() {
 /** Runs in the page: pictures the game draws in so many seconds, and what it draws them with. */
 function count(seconds) {
   const { services, time } = window.owi, render = services.get('render'), first = time.frame, begin = performance.now();
-  let covered = false, refreshes = 0, counting = true;
-  requestAnimationFrame(function tick() {
-    refreshes++;
+  let covered = false, refreshes = 0, counting = true, last = 0, drawn = time.frame;
+  // Milliseconds since the refresh before, `*` = with a picture. One picture at every second refresh of 60 Hz reads "16.7* 16.7 16.7* 16.7".
+  const rhythm = [];
+  requestAnimationFrame(function tick(now) {
+    if (refreshes++ && rhythm.length < 300) rhythm.push(`${(now - last).toFixed(1)}${time.frame > drawn ? '*' : ''}`);
+    last = now, drawn = time.frame;
     if (counting) requestAnimationFrame(tick);
   });
   const watch = setInterval(() => (covered ||= services.tryGet('loading')?.visible === true), 200);
@@ -137,7 +140,7 @@ function count(seconds) {
     // The game draws a picture at every second refresh of a screen of 60 Hz. The screens of the test machines have odd rates.
     const each = (n) => Number(((n * 1000) / (performance.now() - begin)).toFixed(1));
     done({
-      covered, framesPerSecond: each(time.frame - first), refreshesPerSecond: each(refreshes),
+      covered, framesPerSecond: each(time.frame - first), refreshesPerSecond: each(refreshes), rhythm: rhythm.join(' '),
       game: { ...render.gpu, quality: render.quality.level, size: render.size, ...render.stats },
     });
   }, seconds * 1000));
