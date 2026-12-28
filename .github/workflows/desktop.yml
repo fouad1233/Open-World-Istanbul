@@ -87,7 +87,7 @@ jobs:
           game="MacOS/Open World Istanbul$"
           open try/*/"Open World Istanbul.app"
           sleep 45
-          screencapture -x smoke/double-click.png
+          screencapture -x smoke/double-click.png || echo 'This machine has no screen to take a picture of.'
           pkill -f "$game"
           sleep 15
           if pgrep -fl "$game"; then exit 1; fi
