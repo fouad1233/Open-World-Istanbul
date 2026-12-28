@@ -3,39 +3,29 @@ import { vec4 } from 'three/tsl';
 
 /** People stand in front of everything; paving and the ground under it lie behind everything but the sky, which comes at 1000. */
 const TURNS: ReadonlyArray<readonly [RegExp, number]> = [[/^(people|hero)$/, -10], [/^streets ground$/, 500], [/^terrain-/, 800]];
-/** Leaves are full of holes: on a card that finds hidden surfaces by itself they come after everything solid, or it has to stop and look. */
-const LEAVES = /^vegetation$/, LAST = 900;
 /** House walls: few triangles, and most of the city stands behind them. */
 const WALLS = /^walls$/;
 /** Pictures between two searches for new tiles while nothing seems to have arrived. */
 const EVERY = 60;
 
 /** Turn of a thing in the picture, 0 = as three.js sorts it. */
-export const turnOf = (name: string, tiled = false): number => TURNS.find(([names]) => names.test(name))?.[1] ?? (tiled && LEAVES.test(name) ? LAST : 0);
-
-/**
- * Cards that cut the picture into tiles and find the hidden surfaces in each before they paint: Apple, Mali, PowerVR; Adreno does much of it with a coarse
- * depth picture. For them the depth of the walls is work for nothing, Arm advises against it. Samsung's Xclipse is an AMD card and not one of them.
- */
-export const drawsInTiles = (card: string): boolean => /apple|mali|immortalis|\barm\b|powervr|img-tec|adreno|qualcomm/i.test(card);
+export const turnOf = (name: string): number => TURNS.find(([names]) => names.test(name))?.[1] ?? 0;
 
 /**
  * Keeps the card from painting what is covered a moment later. Near things come first, the ground last. And it
  * draws the walls of the houses first, depth only. A tile is one mesh, so sorting by distance cannot keep the card from painting a
  * street and then covering it with a house; with the depth of the walls in place everything behind them costs nothing.
- * Two triangles per piece of wall and one draw call per tile. Cards that find hidden surfaces themselves (`tiled`) go without.
+ * Two triangles per piece of wall and one draw call per tile. Cards of Apple find hidden surfaces themselves and go without.
  */
 export class Occluders {
   readonly #scene: Object3D;
-  readonly #tiled: boolean;
   readonly #materials = new Map<Material, NodeMaterial>();
   readonly #seen = new WeakSet<Object3D>();
   #wait = 0;
   #known = -1;
 
-  constructor(scene: Object3D, tiled = false) {
+  constructor(scene: Object3D) {
     this.#scene = scene;
-    this.#tiled = tiled;
   }
 
   /** `geometries` = how many the card knows; another number means that a tile has come or gone. */
@@ -47,11 +37,10 @@ export class Occluders {
     this.#scene.traverseVisible((o) => {
       if (this.#seen.has(o)) return;
       this.#seen.add(o);
-      if (!this.#tiled && WALLS.test(o.name) && (o as Mesh).isMesh) found.push(o as Mesh);
-      let turn = 0;
-      for (let up: Object3D | null = o; up && !turn; up = up.parent) turn = turnOf(up.name, this.#tiled);
+      if (WALLS.test(o.name) && (o as Mesh).isMesh) found.push(o as Mesh);
+      const turn = turnOf(o.name);
       // The number of a group would put all of it before or after the rest of the city.
-      if (turn && (o as Mesh).isMesh) o.renderOrder ||= turn;
+      if (turn) o.traverse((part) => void ((part as Mesh).isMesh && (part.renderOrder ||= turn)));
     });
     for (const wall of found) this.#double(wall);
   }

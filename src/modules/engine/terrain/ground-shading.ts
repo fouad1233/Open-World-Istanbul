@@ -73,14 +73,14 @@ export interface Detail { ratio: V3; roughness: F; normal: V2; ao: F; height: F 
 
 /**
  * One layer of the shared surface textures as a multiplier around 1, so the class colour stays the average. Gradients
- * are explicit: neighbouring pixels may belong to classes with other repeats. Where `only` does not hold nothing is read.
+ * are explicit: neighbouring pixels may belong to classes with other repeats.
  */
-export function detail(row: V4, local: V2, origin: V2, only?: Node<'bool'>): Detail {
+export function detail(row: V4, local: V2, origin: V2): Detail {
   const layer = row.x.add(0.5).toInt(), scale = row.y;
   // Tile-local position plus the phase of the tile corner: world positions would lose texels to rounding.
   const uv = local.mul(scale).add(origin.mul(scale).fract()) as V2;
   const dx = dFdx(local).mul(scale), dy = dFdy(local).mul(scale);
-  const s = sampleSurface(layer, uv, [dx as V2, dy as V2], only);
+  const s = sampleSurface(layer, uv, [dx as V2, dy as V2]);
   return { ratio: s.color, roughness: s.roughness, normal: s.normal.xy.mul(row.w) as V2, ao: s.ao, height: s.height };
 }
 
