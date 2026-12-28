@@ -22,6 +22,8 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.commandLine.appendSwitch('force_high_performance_gpu');
 protocol.registerSchemesAsPrivileged([SCHEME]);
 
+/** Closes an open message: on a Mac it hangs on the window and would keep the program alive. */
+const messages = new AbortController();
 let win, leaving = false;
 
 function open() {
@@ -38,6 +40,7 @@ function open() {
   const goodbye = () => {
     if (leaving) return;
     leaving = true;
+    messages.abort();
     remember(memory, win);
     void leave();
   };
@@ -45,7 +48,7 @@ function open() {
     event.preventDefault();
     goodbye();
   });
-  // Steam and the shutdown of Linux end a program this way; it still has a game to save. `app.quit()` would wait for a message that is open on a Mac.
+  // Steam and the shutdown of Linux end a program this way; it still has a game to save.
   process.on('SIGTERM', goodbye);
   connectFullScreen();
   stayInside(win.webContents);
@@ -95,13 +98,14 @@ function stayInside(page) {
 
 async function checkCard() {
   if (await askCard(win.webContents)) return;
-  await dialog.showMessageBox(win, { type: 'error', ...NO_CARD });
+  await dialog.showMessageBox(win, { type: 'error', signal: messages.signal, ...NO_CARD });
   app.quit();
 }
 
 /** The page died, mostly for want of memory; without a word the player would look at an empty window. */
 async function restart() {
-  const { response } = await dialog.showMessageBox(win, { type: 'error', ...DEAD });
+  const { response } = await dialog.showMessageBox(win, { type: 'error', signal: messages.signal, ...DEAD });
+  if (leaving) return;
   if (response === 0) win.webContents.reload();
   else app.quit();
 }
