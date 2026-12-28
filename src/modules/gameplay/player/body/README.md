@@ -30,7 +30,7 @@ An own controller instead of Rapier's: that one loses speed on stairs, trembles 
 - A shape closer to a wall than `SKIN` gets a hit at once, even when it moves along the wall. So every touch pushes the body off by `OFF`, and a wall never counts as floor or ceiling.
 - Shape casts onto a box or triangle of hundreds of metres are up to 15 cm wrong. The height of the ground therefore comes from a ray. Keep walls and decks in pieces under about 300 m.
 
-- `findWayOut` answers for one direction. Ask for another one in every step (`besides`, `around`): against a wall without a way out each answer costs up to a fifth of a millisecond.
+- `findWayOut` answers for one direction. Ask for another one in every step (`besides`, `around`): each answer is up to a hundred questions to the physics.
 - It looks from the water upwards, so a canopy or a balcony above the pavement is never taken for the edge. Inside a mesh there is nothing to feel: the hand stays 12 cm behind the face.
 
 ## Debugging
