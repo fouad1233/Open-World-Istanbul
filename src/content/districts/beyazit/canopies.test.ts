@@ -17,6 +17,7 @@ const builders = import.meta.glob<LandmarkBuilder>('../*/landmarks/*.ts', { impo
 /** Looked at: these roofs belong there. */
 const KEPT = new Set<string>([
   'w1456939152', // on the ground under the high deck of the Ortaköy viaduct
+  'w1165228291', 'w1193594528', // shelters on the campus in Gebze: the cycle lanes are one model that spans it whole, none runs here
 ]);
 
 it('no map roof stands inside the model of a landmark', async () => {

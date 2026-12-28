@@ -1,51 +1,16 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { ColliderShape, EntityRef, GameContext, GameModule, Vec3, Vehicle, VehicleDef, VehicleService } from '@contracts';
+import type { EntityRef, Vec3, Vehicle } from '@contracts';
 import type { DriverService } from '@contracts/ext/drivers.ts';
-import type { ModuleSource } from '@core';
-import { hasMap, openCity, toLocal } from './bench.ts';
-import manifest from './manifest.json' with { type: 'json' };
-
-/** Test world of the `vehicles` module, loaded by path: modules do not import each other. */
-interface TestYard {
-  kernel: { dispose(): void };
-  ctx: GameContext;
-  vehicles: VehicleService;
-  run(seconds: number, each?: () => void): void;
-  person(kind: 'player' | 'npc', at?: Vec3): EntityRef;
-}
-interface YardModule { SEDAN: VehicleDef; MOTO: VehicleDef; openYard(o: { ground: readonly ColliderShape[]; more: readonly ModuleSource[] }): Promise<TestYard> }
-const yardModule = import.meta.glob<YardModule>('/src/modules/gameplay/vehicles/yard.ts');
+import { hasMap, toLocal } from './bench.ts';
+import { openTrafficYard, type TestYard, type TrafficYard } from './yard.ts';
 
 describe.skipIf(!hasMap)('traffic with real vehicles and physics', () => {
-  let yard: TestYard, me: ReturnType<TestYard['person']>, drivers: DriverService;
-  const here = toLocal(40.9906, 29.0263), clock = { now: () => 0 };
+  let yard: TestYard, me: EntityRef, drivers: DriverService, roads: TrafficYard['roads'];
+  const here = toLocal(40.9906, 29.0263);
   const byNear = (x: number, z: number, r: number): Vehicle[] => [...yard.vehicles.all].filter((v) => v.tags.has('traffic') && Math.hypot(v.position.x - x, v.position.z - z) < r);
-  let roads: Awaited<ReturnType<typeof openCity>>;
 
   beforeAll(async () => {
-    const { openYard, SEDAN, MOTO } = await Object.values(yardModule)[0]();
-    Object.assign(SEDAN, { traffic: 1 });
-    Object.assign(MOTO, { traffic: 0.15 });
-    roads = await openCity(() => clock.now());
-    // The test world is flat, so its streets are.
-    (roads as unknown as { data: { points: { y: Float32Array } } }).data.points.y.fill(0);
-    const map: ModuleSource = {
-      manifest: { id: 'roads', layer: 'engine', title: { tr: '', en: '' }, summary: '', provides: ['roads', 'signals', 'player', 'characters'], requires: ['entities'] },
-      load: async () => ({ default: { init(ctx) {
-        clock.now = () => ctx.time.elapsed;
-        ctx.services.provide('roads', roads);
-        ctx.services.provide('signals', roads.signals);
-        const spot = roads.nearest(here.x, here.z, { mode: 'car' })!.point;
-        const who = { id: 0, kind: 'player', position: { x: spot[0] + 9, y: spot[1], z: spot[2] + 9 }, velocity: { x: 0, y: 0, z: 0 }, yaw: 0, radius: 0.3, alive: true, tags: new Set(), vehicle: null, harm: 0, damage(i: { amount: number }) { this.harm += i.amount; } };
-        me = ctx.services.get('entities').add(who as never) as never;
-        ctx.services.provide('player', who as never);
-        const figure = (look: unknown): unknown => ({ look, position: { x: 0, y: 0, z: 0 }, yaw: 0, visible: true, animation: 'idle', play() {}, dispose() {} });
-        ctx.services.provide('characters', { archetypes: new Map([['local-man', {}]]), randomLook: () => ({}), create: figure } as never);
-      } } satisfies GameModule }),
-    };
-    const traffic = { manifest: manifest as ModuleSource['manifest'], load: () => import('./index.ts') };
-    yard = await openYard({ ground: [{ shape: 'box', center: [here.x, -1, here.z], halfExtents: [2500, 1, 2500] }], more: [map, traffic] });
-    drivers = yard.ctx.services.get('drivers');
+    ({ yard, me, drivers, roads } = await openTrafficYard(here));
     for (let i = 0; i < 40; i++) {
       yard.run(0.5);
       await new Promise((r) => setTimeout(r));
