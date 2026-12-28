@@ -36,7 +36,7 @@ describe('story', () => {
   it('names the minute in which the phone began to slow down', () => {
     const s = tell(ride((m) => (m >= 5.4 ? { fps: 31, card: 14 } : {})), 600, 'phone', true);
     expect([s.verdict, s.minute]).toEqual(['slowed', 6]);
-    expect(s.sentences.map((x) => x.tr)).toEqual(['Telefonun 6. dakikada yavaşlamaya başladı.', 'Saniyede ortalama 40 kareyle başladı, 31 kareyle bitirdi; hedef 40 kareydi.', 'Ekran kartı aynı iş için yüzde 56 daha uzun çalıştı; bu, ısındığını gösterir.']);
+    expect(s.sentences.map((x) => x.tr)).toEqual(['Telefonun 6. dakikada yavaşlamaya başladı.', 'Saniyede ortalama 40 kareyle başladı, 31 kareyle bitirdi; hedef 40 kareydi.', 'Ekran kartı aynı iş için yüzde 56 daha uzun çalıştı; bu, ısındığına işaret eder.']);
   });
   it('says so when nothing happened, and what the battery paid', () => {
     const s = tell(ride((m) => ({ battery: 90 - m * 0.5 })), 600, 'computer', false);

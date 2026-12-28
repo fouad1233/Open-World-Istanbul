@@ -18,6 +18,8 @@ export interface Story {
 const OWNER: Record<Device, LocalText> = { phone: { tr: 'Telefonun', en: 'Your phone' }, tablet: { tr: 'Tabletin', en: 'Your tablet' }, computer: { tr: 'Bilgisayarın', en: 'Your computer' } };
 /** Rows in a row that must agree: a single slow one is a crowd or a new quarter. */
 const AGREE = 3;
+/** Per cent. Streets differ by a fifth in what a pixel costs, so less proves nothing. */
+const HOTTER = 25;
 
 const mean = (rows: readonly Row[], of: (r: Row) => number): number => rows.reduce((sum, r) => sum + of(r), 0) / Math.max(1, rows.length);
 const area = (r: Row): number => r.pixels[0] * r.pixels[1];
@@ -47,7 +49,7 @@ export function tell(rows: readonly Row[], planned: number, device: Device, exac
     eased: { tr: `${tr} ${minute}. dakikada zorlandı; oyun yükünü biraz azalttı ve akıcı kaldı.`, en: `${en} struggled in minute ${minute}; the game drew a little less and stayed smooth.` },
     weak: { tr: `${tr} bu ayarlarda baştan beri zorlanıyor.`, en: `${en} struggles with these settings from the start.` },
   };
-  return { verdict, minute, sentences: [first[verdict], pace(start, end, target), rest(rows, cool, later.slice(-AGREE), exact)] };
+  return { verdict, minute, sentences: [first[verdict], pace(start, end, target), rest(rows, cool, later.filter((r) => r.at > seconds * 0.75), exact)] };
 }
 
 function pace(start: number, end: number, target: number): LocalText {
@@ -61,7 +63,7 @@ function rest(rows: readonly Row[], cool: readonly Row[], end: readonly Row[], e
   const first = rows[0]!, last = rows.at(-1)!, before = mean(cool, (r) => r.card), after = mean(end, (r) => r.card);
   if (exact && before > 0) {
     const longer = Math.round((after / mean(end, area) / (before / mean(cool, area)) - 1) * 100);
-    if (longer >= 15) return { tr: `Ekran kartı aynı iş için yüzde ${longer} daha uzun çalıştı; bu, ısındığını gösterir.`, en: `The graphics card needed ${longer}% longer for the same work, a sign of heat.` };
+    if (longer >= HOTTER) return { tr: `Ekran kartı aynı iş için yüzde ${longer} daha uzun çalıştı; bu, ısındığına işaret eder.`, en: `The graphics card needed ${longer}% longer for the same work, a sign of heat.` };
   }
   const used = first.battery !== undefined && last.battery !== undefined && !last.charging ? Math.round(first.battery - last.battery) : 0;
   if (used >= 1) return { tr: `Bu sürede pilin yüzde ${used} azaldı.`, en: `It used ${used}% of the battery.` };

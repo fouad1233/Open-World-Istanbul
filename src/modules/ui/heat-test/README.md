@@ -27,6 +27,7 @@ flowchart LR
 - Time counts only while the window has the focus and the game does not wait. Escape, B and the button *Durdur* end the test; what was measured until then is shown.
 - The player's own settings stay as they are: that is what the test is about. The governor works as in play, column `heat` shows its steps.
 - Afterwards player, hour, weather and pace of the clock are as before. A vehicle the player sat in stays where it was.
+- `cpu` is the processor time of the render module alone.
 - Traffic and people are not the same in two runs, so compare rows of several minutes, not single ones.
 - `gpu` in WebGL2 is mostly the time until a picture is done (line `api: … by waiting`): good for the trend, too long as a number.
 - Debugging: `?play&heat=60` starts a test of one minute, F3 *heat test, one minute*, or `owi.services.get('heatTest').start(60)`. There are always 60 rows, at least 0.1 s each.
