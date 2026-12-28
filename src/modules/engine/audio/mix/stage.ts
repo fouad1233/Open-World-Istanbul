@@ -19,6 +19,8 @@ import { free, Sound, type Chain, type Muffle, type PlayOptions } from './sound.
 const SILENT: SoundHandle = { playing: false, setPosition() {}, setVolume() {}, setRate() {}, setParam() {}, stop() {} };
 /** Sound that comes from closer than this is not delayed by the air: up to here the ear does not notice, a crash next to the car would. */
 const FAR = 120;
+/** One-shots of one kind at the same time: a flock of forty pigeons sounds like four pairs of wings. */
+const FLOCK = 4;
 /** From this volume at the ear on, a horn, siren or shot makes the city and the radio step back. */
 const ALARMING = 0.25;
 /** Seconds of buffer: a phone gives the audio thread its turn late when it is hot. */
@@ -253,14 +255,15 @@ export class Stage implements AudioService {
 
   /** A new one-shot takes a free voice or the one of the weakest sound, if that is weaker. */
   #admit(s: Sound, ctx: AudioContext): void {
-    let voices = 0, weakest: Sound | null = null;
+    let voices = 0, same = 0, weakest: Sound | null = null;
     for (const other of this.#sounds) {
       if (!other.sounding) continue;
       voices++;
+      if (other.id === s.id) same++;
       if (!weakest || other.score < weakest.score) weakest = other;
     }
     const full = voices >= this.#limits.voices;
-    if (s.score < INAUDIBLE || (full && weakest!.score >= s.score)) return this.#stop(s);
+    if (s.score < INAUDIBLE || same >= FLOCK || (full && weakest!.score >= s.score)) return this.#stop(s);
     if (full) this.#silence(weakest!, ctx.currentTime);
     this.#start(s, ctx);
   }

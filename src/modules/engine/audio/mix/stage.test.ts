@@ -109,6 +109,13 @@ describe('Stage', () => {
     expect(Node.sources, 'the same noise twice in one frame').toBe(2);
   });
 
+  it('makes no more than four of one kind, however large the flock', async () => {
+    const { stage, run } = setup();
+    await loaded();
+    for (let i = 0; i < 12; i++) stage.play('animal.pigeon-wings', { position: { x: 2, y: 0, z: 0 } }), run(100);
+    expect(stage.stats.voices).toBe(4);
+  });
+
   it('lets one voice speak at a time', async () => {
     const { stage } = setup();
     await loaded();
