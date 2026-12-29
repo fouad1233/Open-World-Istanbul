@@ -96,15 +96,15 @@ Room per picture: 10 ms at 60 pictures a second (60 % of the time), 16.7 at 30 (
 processor in between, and a card with little to do lowers its clock on top. In ten minutes on a MacBook with M1 (30 pictures a second, `low`, 0.65 M pixels) they followed the time of the
 processor: card = 10.2 + 1.4 × processor, r² = 0.91. Read were 15 to 20 ms; without pauses the same chip needs about 10. The version before took them at their word, chose `low` and never came back from the smallest scene.
 
-Measured on the M1 of a GitHub runner (virtual, shares its card with a neighbour, no clock of its own: milliseconds per picture when one follows the other without a pause; first the best quarter of a second, then the median of six rounds):
+Measured on the M1 of a GitHub runner (virtual, shares its card with a neighbour, no clock of its own: milliseconds per picture in six rounds at two places. *No pause*: one picture follows the other; *calm* = the best quarter of a second in the three calmest rounds. *30* and *60 a second*: from the first order until the page hears that it is done, which is what a clock in play sees too, plus the message and at 60 the queue):
 
-| 1440 × 900 × 2, noon | Pixels of the scene | ms, undisturbed | ms, median |
-| --- | --- | --- | --- |
-| `low` | 0.76 M | 9 to 10 | 11 |
-| `medium` at 80 % | 1.07 M | 15 to 16 | 21 |
-| `medium` | 1.68 M | 17 to 18 | 26 |
-| `high` at 80 % | 1.89 M | 20 to 21 | 25 |
-| `high` | 2.96 M | 26 to 29 | 36 |
+| 1440 × 900 × 2, noon | Pixels of the scene | no pause, calm | no pause, median | 30 a second | 60 a second |
+| --- | --- | --- | --- | --- | --- |
+| `low` | 0.76 M | 9 to 10 | 12 | 24 | 35 |
+| `medium` at 80 % | 1.07 M | 15 to 17 | 23 | 30 | 133 |
+| `medium` | 1.68 M | 17 to 18 | 26 | 59 | 166 |
+| `high` at 80 % | 1.89 M | 20 to 20 | 26 | 61 | 148 |
+| `high` | 2.96 M | 25 to 29 | 38 | 82 | 187 |
 
 Pixels are the smaller part of the price: `medium` with 0.6 M fewer of them saves two milliseconds, `low` saves seven, and `low` with 1.71 M needed 11 in one good series. A piece of work that always is the same
 took 4 to 9 % longer there with long pauses than without, so on that machine the clock hardly falls; how much of the difference on a real MacBook is clock and how much is waiting is not known. Ballast takes both out.
