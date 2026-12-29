@@ -3,6 +3,7 @@
  * building corrections, facade styles. The result travels inside `TileSource`.
  */
 import type { ClearZone, DistrictManifest, FarData, LatLon, LocalClear, LocalPatch, TerrainPatch, TileKey, TileSource } from '@contracts';
+import type { GatewayFile } from '@contracts/ext/gateways.ts';
 import { parseTileKey, type GeoFrame } from '@core';
 import { TILE_SIZE, circleOf, osmKey } from '@kit/world/index.ts';
 import type { DistrictMap } from './district-map.ts';
@@ -24,7 +25,7 @@ interface Clear {
   tiles: ReadonlySet<TileKey>;
 }
 
-export type TileEdits = Pick<TileSource, 'patches' | 'clears' | 'districts' | 'overrides'>;
+export type TileEdits = Pick<TileSource, 'patches' | 'clears' | 'districts' | 'overrides' | 'openings'>;
 /** Mean terrain height inside the shapes, from the tiles they cover. */
 export type AverageFn = (tiles: readonly TileKey[], shape: Shape) => Promise<number>;
 
@@ -43,8 +44,10 @@ export class Zones {
   readonly #districts: DistrictMap;
   readonly #average: AverageFn;
   readonly #boxes: ReadonlyMap<TileKey, number>;
+  readonly #openings: GatewayFile['tiles'] | undefined;
 
-  constructor(frame: GeoFrame, far: FarData, grid: FarGrid, districts: DistrictMap, average: AverageFn) {
+  constructor(frame: GeoFrame, far: FarData, grid: FarGrid, districts: DistrictMap, average: AverageFn, openings?: GatewayFile['tiles']) {
+    this.#openings = openings;
     this.#frame = frame;
     this.#far = far;
     this.#grid = grid;
@@ -81,9 +84,11 @@ export class Zones {
     // One node beyond the border belongs to the tile as well.
     const box: Box = { x0: tx * TILE_SIZE - 4, z0: tz * TILE_SIZE - 4, x1: (tx + 1) * TILE_SIZE + 4, z1: (tz + 1) * TILE_SIZE + 4 };
     const patches = await Promise.all(this.#patches.filter((p) => overlap(p, box, p.blend)).map(async (p): Promise<LocalPatch> => ({ ...p.shape, blend: p.blend, y: p.y === 'average' ? await this.#mean(p) : p.y })));
+    const openings = this.#openings?.[key], clears = this.#clears.filter((c) => c.tiles.has(key) || (c.box && overlap(c.box, box, 0))).map((c) => c.zone);
     return {
       patches,
-      clears: this.#clears.filter((c) => c.tiles.has(key) || (c.box && overlap(c.box, box, 0))).map((c) => c.zone),
+      clears: openings?.out.length ? [...clears, { osm: openings.out.map(osmKey), what: ['buildings'] }] : clears,
+      ...(openings && { openings }),
       overrides: this.#overrides.get(key) ?? {},
       districts: this.#styles(key, tx, tz),
     };

@@ -4,6 +4,7 @@ import { buildingSpec, planBuilding, recordOf, type BuildingPlan } from '@kit/fa
 import { osmKey, TILE_SIZE } from '@kit/world/index.ts';
 import { buildSpecial } from '../special/index.ts';
 import { buildCanopy } from './canopy.ts';
+import { buildGates } from './gateway.ts';
 import { liftBays } from './headroom.ts';
 import { buildRoof } from './roof.ts';
 import { Numbers, Soup, Triangles } from './soup.ts';
@@ -25,6 +26,7 @@ export function planOf(tile: TileData, i: number, styles: Readonly<Record<number
 /** Walls and roofs of a whole tile, with colliders for the near level. */
 export function buildShell(tile: TileData, styles: Readonly<Record<number, DistrictStyle>>, overrides: TileSource['overrides'], near: boolean): BuildingShell {
   const walls = new Numbers(new Float32Array(24 * 4096)), soup = new Soup(), solids = Array.from({ length: CELLS * CELLS }, () => new Triangles());
+  const lamps: number[] = [];
   let low = Infinity, high = -Infinity;
   for (let i = 0; i < tile.buildings.count; i++) {
     const plan = planOf(tile, i, styles, overrides);
@@ -42,9 +44,10 @@ export function buildShell(tile: TileData, styles: Readonly<Record<number, Distr
       writeWall(walls, plan, run);
       solid?.add([run.ax, run.y0, run.az, run.bx, run.y0, run.bz, run.bx, run.y1, run.bz, run.ax, run.y1, run.az], [0, 1, 2, 0, 2, 3]);
     }
+    if (plan.gates.length) buildGates(soup, plan, lamps);
     buildRoof(soup, plan, near);
     if (solid) soup.copyTo(solid, v, k);
   }
   const none = { positions: new Float32Array(0), normals: new Float32Array(0), uvs: new Float32Array(0), colors: new Uint8Array(0), materials: new Float32Array(0), indices: new Uint32Array(0) };
-  return { walls: walls.take(), roofs: soup.done() ?? none, low: Number.isFinite(low) ? low : 0, high: Number.isFinite(high) ? high : 1, colliders: near ? solids.map((s) => s.done()) : [] };
+  return { walls: walls.take(), roofs: soup.done() ?? none, low: Number.isFinite(low) ? low : 0, high: Number.isFinite(high) ? high : 1, colliders: near ? solids.map((s) => s.done()) : [], lamps: Float32Array.from(lamps) };
 }

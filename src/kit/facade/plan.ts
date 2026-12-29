@@ -3,6 +3,7 @@
  * colliders and the shop signs all read this one plan, so they cannot disagree.
  */
 import type { TileData } from '@contracts';
+import type { StreetGate } from '@contracts/ext/gateways.ts';
 import { sampleHeight } from '../world/heights.ts';
 import { EDGE } from '../world/tables.ts';
 import { between, roll } from './dice.ts';
@@ -44,6 +45,12 @@ export interface WallRun {
 /** Lid or belly of a part that stands out from the wall: four corners, counter-clockwise from above. */
 export interface Plate { x: readonly [number, number, number, number]; z: readonly [number, number, number, number]; y: number; up: boolean; /** Meets the roof: covered by eaves or parapet. */ top: boolean }
 
+/** A street through the house. Everything above `top` stands. */
+export interface PlanGate extends StreetGate {
+  /** Height of the ceiling, of the highest and of the lowest point of the street below it. */
+  top: number; road: number; low: number;
+}
+
 export interface BuildingPlan {
   spec: BuildingSpec;
   /** Level of the entrance. */
@@ -55,6 +62,7 @@ export interface BuildingPlan {
   rings: Ring[];
   runs: WallRun[];
   plates: Plate[];
+  gates: PlanGate[];
 }
 
 export const bayKind = (packed: number, i: number): number => (packed >> ((i & 7) * 3)) & 7;
@@ -70,9 +78,17 @@ export function rowBase(run: Pick<WallRun, 'level' | 'groundH'>, floorH: number,
   return run.level + (row <= 0 ? row * floorH : run.groundH + (row - 1) * floorH);
 }
 
-export function planBuilding(tile: TileData, i: number, spec: BuildingSpec, shopShare = 1): BuildingPlan {
+/** Metres a street needs under a house where there is room, and what ceiling and floor take above it. A low house gives what it has, 2.8 m at least (`tools/geo/gateways`). */
+const CLEAR = 4.5, SLAB = 0.4;
+/** Metres of plain wall between an opening and the first window above it. */
+const LINTEL = 0.3;
+
+export function planBuilding(tile: TileData, i: number, wanted: BuildingSpec, shopShare = 1): BuildingPlan {
+  const passages = tile.gates?.filter((g) => g.building === i) ?? [];
+  // Behind a street the ground floor stands under the upper ones, and no kit knows of streets.
+  const spec: BuildingSpec = passages.length ? { ...wanted, recess: 0, special: null } : wanted;
   const b = tile.buildings, rings = ringsOf(b, i), base = b.yDoor[i], lift = b.minHeight[i], eaves = base + Math.max(spec.height, lift + 0.4);
-  const foot = lift > 0 ? base + lift : Math.min(b.yBase[i], base) - 0.5, plan: BuildingPlan = { spec, base, foot, eaves, rings, runs: [], plates: [] };
+  const foot = lift > 0 ? base + lift : Math.min(b.yBase[i], base) - 0.5, plan: BuildingPlan = { spec, base, foot, eaves, rings: passages.length ? rings.map(withoutMouths) : rings, runs: [], plates: [], gates: passages.map((g) => ceilingOf(tile, g, eaves)) };
   if (!rings.length) return plan;
   const seed = spec.seed, top = eaves + spec.parapet, shops = lift <= 0 && spec.floors > 0 && roll(seed, 40) < shopShare && !['villa', 'industrial', 'school'].includes(spec.style);
 
@@ -87,6 +103,19 @@ export function planBuilding(tile: TileData, i: number, spec: BuildingSpec, shop
         const length = Math.hypot(bx - ax, bz - az) || 1e-3, tx = (bx - ax) / length, tz = (bz - az) / length;
         return { ax, az, bx, bz, length, tx, tz, nx: -tz, nz: tx, y0, y1, level: base, groundH: spec.groundH, floors: spec.floors, u0: 0, bays: 0, bayW: length, upper: 0, ground: 0, ga: ground[e], gb: ground[f], flags, role, ring: r, edge: e, seed: own };
       };
+      if (flags & EDGE.open && plan.gates.length) {
+        // Wall above an opening: a plain strip up to the next storey, then windows of its own.
+        const looks = [ring.flags[(e + n - 1) % n], ring.flags[f]].some((q) => (q & (EDGE.street | EDGE.open)) === EDGE.street) ? EDGE.street : 0, gate = gateAt(plan.gates, (ring.x[e] + ring.x[f]) / 2, (ring.z[e] + ring.z[f]) / 2), at = { level: base, groundH: spec.groundH };
+        let row = 1;
+        while (rowBase(at, spec.floorH, row) < gate.top + LINTEL) row++;
+        const over = rowBase(at, spec.floorH, row), whole = over > eaves - 1.4, strip = make(ring.x[e], ring.z[e], ring.x[f], ring.z[f], gate.top, whole ? top : over, 'whole');
+        plan.runs.push({ ...strip, bays: 1, flags: flags | looks });
+        if (whole) continue;
+        const high = { ...make(ring.x[e], ring.z[e], ring.x[f], ring.z[f], over, top, 'upper'), flags: flags | looks };
+        layUpperFloors(high, spec, party);
+        plan.runs.push(high);
+        continue;
+      }
       const trading = shops && !party && !ring.hole && (flags & EDGE.shops) !== 0;
       const back = inner !== null && (street[e] || street[(e + n - 1) % n] || street[f]), cut = first < eaves - 0.5 && foot < first;
       const uneven = Math.max(Math.abs(ground[e] - base), Math.abs(ground[f] - base)) > 0.3;
@@ -111,6 +140,48 @@ export function planBuilding(tile: TileData, i: number, spec: BuildingSpec, shop
     }
   });
   return plan;
+}
+
+function ceilingOf(tile: TileData, gate: StreetGate, eaves: number): PlanGate {
+  const { walls: w, area } = gate;
+  let road = -Infinity, low = Infinity;
+  const look = (x: number, z: number): void => {
+    const y = sampleHeight(tile.heights, x, z);
+    [road, low] = [Math.max(road, y), Math.min(low, y)];
+  };
+  for (const r of area) for (let i = 0; i < r.length; i += 2) look(r[i], r[i + 1]);
+  for (let i = 0; i < w.length; i += 4) for (let k = 0; k <= 8; k++) look(w[i] + ((w[i + 2] - w[i]) * k) / 8, w[i + 1] + ((w[i + 3] - w[i + 1]) * k) / 8);
+  return { area, walls: w, line: gate.line, road, low, top: Math.min(road + CLEAR, eaves - SLAB) };
+}
+
+/** The gate an opening in the wall belongs to: the one whose ground begins there. */
+function gateAt(gates: readonly PlanGate[], x: number, z: number): PlanGate {
+  let best = gates[0], least = Infinity;
+  if (gates.length > 1) for (const g of gates) for (const r of g.area) for (let i = 0; i < r.length; i += 2) {
+    const j = (i + 2) % r.length, dx = r[j] - r[i], dz = r[j + 1] - r[i + 1], t = Math.min(1, Math.max(0, ((x - r[i]) * dx + (z - r[i + 1]) * dz) / (dx * dx + dz * dz || 1))), d = Math.hypot(r[i] + dx * t - x, r[i + 1] + dz * t - z);
+    if (d < least) [best, least] = [g, d];
+  }
+  return best;
+}
+
+/** Corners that only mark the ends of an opening are none for the roof. */
+function withoutMouths(ring: Ring): Ring {
+  const n = ring.x.length, out: Ring = { x: [], z: [], flags: [], hole: ring.hole };
+  let solid = 0;
+  for (let i = 0; i < n; i++) {
+    const h = (i + n - 1) % n, j = (i + 1) % n, ax = ring.x[i] - ring.x[h], az = ring.z[i] - ring.z[h], bx = ring.x[j] - ring.x[i], bz = ring.z[j] - ring.z[i], bend = Math.abs(ax * bz - az * bx) / (Math.hypot(ax, az) * Math.hypot(bx, bz) || 1), last = out.x.length - 1;
+    if ((ring.flags[h] | ring.flags[i]) & EDGE.open && bend < 0.02 && ax * bx + az * bz > 0) {
+      if (last >= 0 && out.flags[last] & EDGE.open) out.flags[last] = ring.flags[i];
+      else if (last < 0) solid = ring.flags[i];
+      continue;
+    }
+    out.x.push(ring.x[i]);
+    out.z.push(ring.z[i]);
+    out.flags.push(ring.flags[i]);
+  }
+  const last = out.x.length - 1;
+  if (last >= 0 && out.flags[last] & EDGE.open && solid) out.flags[last] = solid;
+  return last > 1 ? out : ring;
 }
 
 const mixSeed = (seed: number, k: number): number => Math.floor(roll(seed, 900 + k) * 4294967295) >>> 0;

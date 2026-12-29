@@ -12,6 +12,7 @@ import { NeighbourhoodWatch } from './neighbourhood-watch.ts';
 import type { Rings } from './rings.ts';
 import { tileLoader } from './tile-loader.ts';
 import { TileStreamer } from './tile-streamer.ts';
+import type { GatewayFile } from '@contracts/ext/gateways.ts';
 import type { WorldFiles } from './world-files.ts';
 import { Zones } from './zones.ts';
 
@@ -19,6 +20,7 @@ export interface WorldMapInit {
   ctx: GameContext;
   pack: WorldPack;
   files: WorldFiles;
+  gateways?: GatewayFile | null;
   index: WorldIndex;
   far: FarData;
   manifests: readonly DistrictManifest[];
@@ -52,7 +54,7 @@ export class WorldMap implements WorldService {
   #plannedX = Infinity;
   #plannedZ = Infinity;
 
-  constructor({ ctx, pack, files, index, far, manifests, rings, focus }: WorldMapInit) {
+  constructor({ ctx, pack, files, gateways, index, far, manifests, rings, focus }: WorldMapInit) {
     this.pack = pack;
     this.index = index;
     this.far = far;
@@ -64,7 +66,7 @@ export class WorldMap implements WorldService {
     this.#districts = new DistrictMap(manifests, index.neighbourhoods, grid);
     this.districts = this.#districts.all;
     this.#watch = new NeighbourhoodWatch(ctx.events, this.#districts, this.#frame);
-    const zones = new Zones(this.#frame, far, grid, this.#districts, averageOf(files, jobs, index));
+    const zones = new Zones(this.#frame, far, grid, this.#districts, averageOf(files, jobs, index), gateways?.tiles);
     const strangers = [...this.#districts.unknown, ...zones.unknown];
     for (const b of zones.broken) log.error(`district manifest, left out: ${b}`);
     if (strangers.length) log.warn(`${strangers.length} names in district manifests are not on the map: ${strangers.slice(0, 12).join('; ')}`);

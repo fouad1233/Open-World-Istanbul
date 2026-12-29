@@ -1,4 +1,5 @@
 import type { TileKey, WorldIndex } from '@contracts';
+import type { GatewayFile } from '@contracts/ext/gateways.ts';
 
 /** Where the map comes from. The game downloads it; tests and early development use an invented city. */
 export interface WorldFiles {
@@ -7,6 +8,8 @@ export interface WorldFiles {
   /** `progress` gets 0..1. */
   far(progress: (ratio: number) => void): Promise<ArrayBuffer>;
   tile(key: TileKey, signal?: AbortSignal): Promise<ArrayBuffer>;
+  /** Streets through houses; null when nobody has made the list for this map. */
+  gateways?(): Promise<GatewayFile | null>;
 }
 
 /** Compressed tiles kept after they left the screen; turning around must not download again. */
@@ -32,6 +35,11 @@ export class HttpFiles implements WorldFiles {
     const response = await this.#get('index.json');
     if (!response.headers.get('content-type')?.includes('json')) throw new Error('index.json does not exist');
     return response.json() as Promise<WorldIndex>;
+  }
+
+  async gateways(): Promise<GatewayFile | null> {
+    const response = await fetch(new URL('gateways.json', this.#base));
+    return response.ok && response.headers.get('content-type')?.includes('json') ? (response.json() as Promise<GatewayFile>) : null;
   }
 
   async far(progress: (ratio: number) => void): Promise<ArrayBuffer> {
