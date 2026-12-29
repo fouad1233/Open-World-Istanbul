@@ -219,6 +219,16 @@ How calm it is, measured with `tools/qa/film/steady.mjs` at Çırağan Caddesi a
 | Own car | – | – | 2.72 (3.5) | 0.67 (3.6) |
 | Other cars, people | 0.63 (3.3) | 0.36 (3.5) | 10.70 (10.0) | 4.79 (7.4) |
 
+The same on a real Apple M1 (GitHub's Mac, WebGPU, `low`) with everything that belongs to version 0.10.2: smoothing, trees that keep their shape, shadow maps that keep their grid, before → now:
+
+| | standing | walking | 45 km/h | braking from 28 km/h |
+| --- | --- | --- | --- | --- |
+| Crowns | 1.35 → 0.23 | 4.54 → 0.40 | 7.73 → 2.39 | 6.47 → 0.73 |
+| Edges | 0.70 → 0.33 | 3.20 → 0.55 | 8.29 → 3.35 | 7.36 → 1.30 |
+| Road | 0.67 → 0.14 | 2.19 → 0.44 | 4.00 → 0.83 | 4.93 → 0.27 |
+
+One whole picture costs there 40 ms instead of 38 (order to end, no pauses, medians of 150 pictures, virtual machine; single runs differ by more than that).
+
 What the old picture owed its flicker to (one cause switched off at a time, crowns): standing 71 % to the wind on hard leaves, 17 % to the sharpening, nothing to leaf shadows and fades (but half of the flicker on the road is the shadow of moving leaves).
 Driving 14 % to the sharpening and the enlarging, 3 to 4 % each to wind, leaf shadows and fades: the rest is one sample per pixel and nothing else.
 

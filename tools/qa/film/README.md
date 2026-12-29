@@ -16,7 +16,7 @@ Vehicles far below the ground at Taksim are in the tunnel.
 
 ```mermaid
 flowchart LR
-  S["steady.mjs<br/>stand, walk, drive; 30 pictures a second,<br/>1440 x 900 at ratio 2, low, ?fsr"] --> P["steady-page.mjs<br/>canvas without loss, depth, camera,<br/>boxes of what moves"] --> F[(folder per film)] --> M["steady.py<br/>every spot followed through three pictures"] --> N["numbers by region,<br/>flicker.jpg, regions.jpg"]
+  S["steady.mjs<br/>stand, walk, drive, brake, cut; 30 pictures a second,<br/>1440 x 900 at ratio 2, low, ?fsr"] --> P["steady-page.mjs<br/>canvas without loss, depth, camera,<br/>boxes of what moves"] --> F[(folder per film)] --> M["steady.py<br/>every spot followed through three pictures"] --> N["numbers by region,<br/>flicker.jpg, regions.jpg"]
 ```
 
 `node tools/qa/film/steady.mjs -o /tmp/s/now` films the street of the recording of issue #75 as its owner sees it, `python3 tools/qa/film/steady.py /tmp/s/before-drive /tmp/s/now-drive` says how far each pixel is off the middle of the
