@@ -52,7 +52,11 @@ export class TilePool {
     this.normals = layerTexture(grow(new Uint16Array(NORMAL_SIZE ** 2 * 2 * tiles), old?.normals), NORMAL_SIZE, tiles, NORMALS, 'normals');
     this.tints = layerTexture(grow(new Uint8Array(TINT_SIZE ** 2 * 4 * tiles), old?.tints), TINT_SIZE, tiles, TINTS, 'tints');
     this.classes = layerTexture(grow(new Uint8Array(TILE_SIZE ** 2 * near), old?.classes), TILE_SIZE, near, CLASSES, 'classes');
-    old?.dispose();
+    if (!old) return;
+    // Whoever fills a layer before the next picture asks for that layer alone, and three.js sends nothing but what is asked for: the ground of all others would sink to zero.
+    for (const slot of this.#base.taken()) for (const t of [this.heights, this.normals, this.tints]) t.addLayerUpdate(slot);
+    for (const slot of this.#near.taken()) this.classes.addLayerUpdate(slot);
+    old.dispose();
   }
 
   get usage(): string {
