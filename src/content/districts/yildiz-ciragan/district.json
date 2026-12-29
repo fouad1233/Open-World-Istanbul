@@ -127,6 +127,32 @@
    ]
   },
   {
+   "id": "ciragan-gecidi",
+   "name": {
+    "tr": "Çırağan Sarayı Geçidi",
+    "en": "Çırağan Palace Bridge"
+   },
+   "kind": "bridge",
+   "file": "landmarks/ciragan-gecidi",
+   "at": [
+    41.04427,
+    29.015148
+   ],
+   "headingDeg": 241.6,
+   "height": 10.8,
+   "radius": 15,
+   "about": {
+    "tr": "Padişah saraydan koruya caddeye inmeden geçsin diye yapılmış taş köprü. Şimdi altından otobüsler geçiyor, kaldırımı da kemerlerin altında.",
+    "en": "The stone bridge that took the sultan from the palace to the grove without setting foot in the street. Buses run below it now."
+   },
+   "clear": {
+    "osm": [
+     "w895150392"
+    ]
+   },
+   "y": 8.3
+  },
+  {
    "id": "yildiz-hamidiye-camii",
    "name": {
     "tr": "Yıldız Hamidiye Camii",
