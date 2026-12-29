@@ -1,6 +1,7 @@
 import { Quaternion, Vector2, Vector3, Vector4, type Node, type PassNode, type PerspectiveCamera, type TextureNode } from 'three/webgpu';
-import { abs, Break, dot, float, Fn, If, int, interleavedGradientNoise, length, Loop, max, screenCoordinate, uniform, uniformArray, uv, vec2, vec3, vec4 } from 'three/tsl';
+import { abs, Break, dot, float, Fn, If, int, length, Loop, max, uniform, uniformArray, uv, vec2, vec3, vec4 } from 'three/tsl';
 import type { Vehicle } from '@contracts';
+import { grain } from '@kit/render/fade.ts';
 import '@contracts/ext/player.ts';
 import type { MotionBlur as Strength } from '@contracts/ext/render.ts';
 import { metresOf } from './small-picture.ts';
@@ -174,7 +175,7 @@ export class MotionBlur {
         const long = length(shift.mul(vec2(1, lens.y.div(lens.x)))).toConst();
         If(long.greaterThan(this.#least), () => {
           const step = shift.mul(float(LONGEST).div(long).min(1)).div(READS).toConst();
-          const start = here.add(step.mul(interleavedGradientNoise(screenCoordinate.xy).sub(0.5).mul(0.6).sub((READS - 1) / 2))).toConst();
+          const start = here.add(step.mul(grain().sub(0.5).mul(0.6).sub((READS - 1) / 2))).toConst();
           const sum = light.rgb.mul(0.5).toVar(), weight = float(0.5).toVar();
           // What stands clearly in front keeps its edge.
           const front = z.mul(0.88).sub(0.25).toConst();
