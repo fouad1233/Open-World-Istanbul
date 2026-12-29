@@ -73,7 +73,6 @@ async function smoke(win, target, load) {
     await ask(() => [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Eğitimi geç'))?.click());
     await sleep(3000);
     await until(stands);
-    log.gauge = await ask(gauge, 8);
     await ask(standIn);
     await ask(() => void (window.picture = (name) => new Promise((done) => ((window.pictureDone = done), console.log(`picture: ${name}`)))));
     log.searches = [];
@@ -81,8 +80,16 @@ async function smoke(win, target, load) {
       const { trace, ...found } = await ask(search, limit);
       log.searches.push({ place, ...found });
       traces.push({ place, limit, trace });
+      writeFileSync(join(folder, 'traces.json'), JSON.stringify(traces));
+      writeFileSync(join(folder, 'searches.json'), JSON.stringify(log.searches));
     };
-    for (const limit of ['30', '60', '30']) await look('taksim', limit);
+    // The first build of a preset takes this machine half a minute.
+    const warm = async () => {
+      for (const quality of ['medium', 'low', 'high']) await ask((q, ready) => (window.owi.settings.set('quality', q), new Function(`return (${ready})(90)`)()), quality, String(ready));
+    };
+    await ask((code) => void (window.ready = new Function(`return ${code}`)()), String(ready));
+    await warm();
+    for (const limit of ['30', '60']) await look('taksim', limit);
     await ask(async () => {
       const { services } = window.owi, yaw = (-60 * Math.PI) / 180, p = services.get('world').toLocal([41.0440, 29.0155]);
       await services.get('player').teleport({ x: p.x, z: p.z }, yaw);
@@ -91,7 +98,8 @@ async function smoke(win, target, load) {
       services.tryGet('environment')?.setWeather?.('clear', 0);
       await new Promise((d) => setTimeout(d, 4000));
     });
-    for (const limit of ['60', '30', '60', '30', '30']) {
+    await warm();
+    for (const limit of ['60', '30', '60', '30', '30', '60', '30']) {
       await look('ciragan', limit);
       await ask((name) => window.picture(name), `after-${limit}`);
     }
@@ -105,7 +113,6 @@ async function smoke(win, target, load) {
       await window.picture('before');
     });
     log.before = await ask(() => window.owi.services.get('render').sceneSize);
-    writeFileSync(join(folder, 'traces.json'), JSON.stringify(traces));
     page.debugger.detach();
 
   };
@@ -344,23 +351,27 @@ function standIn() {
     });
   };
 }
-/** Runs in the page: looks for the right picture anew, as after another wish in the settings, and tells how it went. */
+/** Runs in the page: waits until the picture is ready, at most so many seconds. */
+async function ready(seconds) {
+  const { services } = window.owi, r = services.get('render'), from = performance.now();
+  await new Promise((d) => setTimeout(d, 200));
+  while ((r.busy || services.get('loading').visible) && performance.now() - from < seconds * 1000) await new Promise((d) => setTimeout(d, 20));
+  return Math.round(performance.now() - from) / 1000;
+}
+/** Runs in the page: looks for the right picture anew and tells how it went. */
 async function search(limit) {
-  const { services, settings, time } = window.owi, r = services.get('render'), nap = (ms) => new Promise((d) => setTimeout(d, ms));
+  const { services, settings, time } = window.owi, r = services.get('render');
   time.paused = true;
-  settings.set('fpsLimit', limit === '30' ? '60' : '30');
-  while (r.busy || services.get('loading').visible) await nap(50);
+  settings.set('quality', 'high');
+  settings.set('fpsLimit', limit);
+  await ready(60);
   localStorage.removeItem('owi.render.fit1');
   window.trace.length = 0;
-  const from = performance.now();
-  settings.set('fpsLimit', limit);
-  await nap(100);
-  while (r.busy) await nap(20);
-  const seconds = (performance.now() - from) / 1000;
-  while (services.get('loading').visible) await nap(50);
+  settings.set('quality', 'auto');
+  const seconds = await ready(90);
   time.paused = false;
-  await nap(1500);
-  return { limit, seconds, fit: r.fit, scene: r.sceneSize, canvas: [r.renderer.domElement.width, r.renderer.domElement.height], quality: r.quality.level, trace: window.trace.slice(0, 700) };
+  await new Promise((d) => setTimeout(d, 1500));
+  return { limit, seconds, fit: r.fit, busy: r.busy, scene: r.sceneSize, canvas: [r.renderer.domElement.width, r.renderer.domElement.height], quality: r.quality.level, trace: window.trace.slice(0, 900) };
 }
 /** Runs in the page: the same small piece of work alone, thirty times a second and without a pause; `empty` = what the message itself takes. */
 async function gauge(layers) {
