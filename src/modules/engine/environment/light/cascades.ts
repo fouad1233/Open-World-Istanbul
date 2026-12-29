@@ -7,7 +7,7 @@ import type { QualityPreset } from '@contracts';
 import { fadeOut } from '../sky/air.ts';
 import { TURN } from './caster-math.ts';
 import { Casters, layerOf, type CasterMap } from './casters.ts';
-import { CASCADE_INTERVALS, cascadeSplits, longestDue, RIDING, RIDING_INTERVALS, sliceSphere, wholeTexels } from './cascade-math.ts';
+import { CASCADE_INTERVALS, cascadeSplits, longestDue, RIDING, RIDING_INTERVALS, roomyView, sliceSphere, wholeTexels } from './cascade-math.ts';
 import { boxFilter, softEdge } from './soft-edge.ts';
 
 /** Room around each slice, so a picture that is a few frames old still covers what the camera sees. */
@@ -92,6 +92,8 @@ export class SunShadow extends ShadowBaseNode {
   readonly #metres = uniform(1).setGroup(renderGroup);
   readonly #soft = uniform(0).setGroup(renderGroup);
   #last = 0;
+  /** Degrees of view the maps are made for. */
+  #view = 0;
   #shape = '';
   #frame = -1;
   #force = true;
@@ -174,11 +176,11 @@ export class SunShadow extends ShadowBaseNode {
 
   /** Places the maps that are due; false = none. */
   #fit(): boolean {
-    const camera = this.#camera, shape = `${camera.fov} ${camera.aspect}`;
+    const camera = this.#camera, view = (this.#view = roomyView(camera.fov, this.#view)), shape = `${view} ${camera.aspect}`;
     if (shape !== this.#shape) {
       this.#shape = shape;
       this.#cascades.forEach((c, i) => {
-        const { centre, radius } = sliceSphere(i ? this.#splits[i - 1]! : camera.near, this.#splits[i]!, (camera.fov * Math.PI) / 180, camera.aspect);
+        const { centre, radius } = sliceSphere(i ? this.#splits[i - 1]! : camera.near, this.#splits[i]!, (view * Math.PI) / 180, camera.aspect);
         const size = c.light.shadow.mapSize.width;
         c.centre = centre;
         c.radius = radius;
