@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { QualityLevel } from '@contracts';
-import { Calibration, roomFor, type Fit } from './calibration.ts';
+import { Calibration, Lull, roomFor, type Fit } from './calibration.ts';
 import { pixelRatio } from './quality.ts';
 
 /** A card in two numbers for every preset: milliseconds at full speed that do not depend on the pixels, and milliseconds per million of them. */
@@ -128,5 +128,13 @@ describe('Calibration without a clock', () => {
     const c = new Calibration('high', 'ultra');
     for (let i = 0; i < 100; i++) c.frame(5000, 0);
     expect(c).toMatchObject({ level: 'high', done: false });
+  });
+});
+
+describe('Lull', () => {
+  it('comes when next to nothing is left to do, or when it takes too long', () => {
+    const l = new Lull();
+    expect([40, 12, 2, 20, 0].map((jobs, i) => l.here(jobs, 1000 + i * 1000))).toEqual([false, false, true, false, true]);
+    expect([l.here(9, 15900), l.here(9, 16100)]).toEqual([false, true]);
   });
 });

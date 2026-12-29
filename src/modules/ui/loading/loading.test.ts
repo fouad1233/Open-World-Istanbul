@@ -41,6 +41,16 @@ describe('settled', () => {
     expect(opens(() => 5)).toBe(91);
     expect(opens((t) => 1000 - t)).toBe(240);
   });
+  it('stays while the card is measured, also when the shaders alone have used up its patience', () => {
+    const opens = (measured: number): number => {
+      const s = new Settled(3, 60);
+      for (let t = 1; t < 400; t++) if (s.step(1, t < measured, Math.max(0, 90 - t), t < measured)) return t;
+      return Infinity;
+    };
+    expect(opens(120)).toBe(120);
+    // A new preset builds its shaders meanwhile; 90 seconds after the last one of the first preset it is enough.
+    expect(opens(1000)).toBe(180);
+  });
 });
 
 describe('the way on the map', () => {

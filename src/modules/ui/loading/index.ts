@@ -1,5 +1,6 @@
 import type { GameContext, GameModule, LocalText, Unsubscribe } from '@contracts';
 import type { LoadingOptions, LoadingService } from '@contracts/ext/loading.ts';
+import { PACE } from '@contracts/ext/pace.ts';
 import '@contracts/ext/render.ts';
 import '@contracts/ext/ui.ts';
 import './loading.css';
@@ -86,7 +87,7 @@ class Loading implements LoadingService {
     screen.progress(this.#progress.step(dt, !this.#source));
     screen.update(dt);
     // The clock of the game runs slower than a slow machine; patience counts in real seconds.
-    if (this.#settled?.step(real, this.#cityBusy(), this.#ctx.services.tryGet('render')?.compiling)) {
+    if (this.#settled?.step(real, this.#cityBusy(), this.#ctx.services.tryGet('render')?.compiling, PACE.measuring)) {
       this.#settled = null;
       this.#booting = false;
       if (!this.#waiting) this.#close();
