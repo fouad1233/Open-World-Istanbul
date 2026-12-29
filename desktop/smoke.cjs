@@ -64,6 +64,9 @@ async function smoke(win, target, load) {
     await until(stands);
     log.secondsToCity = seconds();
     await picture('2-city');
+    await page.debugger.sendCommand('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 2, mobile: false });
+    log.smoothing = await ask(passes);
+    return;
     // The question of a new game covers half of the street.
     await ask(() => [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Eğitimi geç'))?.click());
     // The first click on the picture catches the mouse, so that it turns the view.
@@ -114,6 +117,52 @@ async function smoke(win, target, load) {
     end();
   }, 20000);
   win.close();
+}
+
+/** Runs in the page: every pass after the scene, drawn again and again until the card is done: milliseconds for one. */
+async function passes() {
+  const { settings, services, debug } = window.owi.context, render = services.get('render'), { renderer } = render, wait = (ms) => new Promise((r) => setTimeout(r, ms)), out = {};
+  settings.set('quality', 'low'); settings.set('renderScale', 0.925);
+  await wait(6000);
+  const slider = debug.items.find((i) => i.label.startsWith('antialias')), real = renderer.render, middle = (list) => list.toSorted((a, b) => a - b)[list.length >> 1];
+  for (const mode of [1, 2, 1, 2]) {
+    slider.set(mode);
+    await wait(2500);
+    for (let i = 0; i < 50 && render.compiling; i++) await wait(200);
+    await wait(2000);
+    // The last picture counts: what it wrote and what it read stay as they are from then on.
+    const seen = new Map();
+    renderer.render = function (scene, camera) {
+      if (scene.isQuadMesh || (scene.children?.length === 2 && scene.children[1].geometry?.isInstancedBufferGeometry)) seen.set(scene, { camera, target: renderer.getRenderTarget() });
+      return real.call(renderer, scene, camera);
+    };
+    for (const from = window.owi.time.frame; window.owi.time.frame < from + 4;) await wait(10);
+    window.owi.halt();
+    delete renderer.render;
+    await wait(300);
+    const kept = [renderer.toneMapping, renderer.outputColorSpace], list = [];
+    renderer.toneMapping = 0;
+    renderer.outputColorSpace = 'srgb-linear';
+    for (const [scene, { camera, target }] of seen) {
+      const times = [];
+      for (let k = 0; k < 12; k++) {
+        const begin = performance.now();
+        for (let i = 0; i < 80; i++) {
+          renderer.setRenderTarget(target);
+          if (scene.isQuadMesh) scene.render(renderer);
+          else real.call(renderer, scene, camera);
+        }
+        renderer.setRenderTarget(null);
+        await renderer.backend.device.queue.onSubmittedWorkDone();
+        if (k > 1) times.push((performance.now() - begin) / 80);
+      }
+      list.push({ name: `${scene.name}/${scene.material?.name ?? 'way'}`, into: target ? [target.texture.name, target.width, target.height] : 'canvas', ms: Number(middle(times).toFixed(3)), all: times.map((t) => Number(t.toFixed(3))) });
+    }
+    [renderer.toneMapping, renderer.outputColorSpace] = kept;
+    (out[mode] ??= []).push({ canvas: [render.canvas.width, render.canvas.height], scene: render.sceneSize, list });
+    window.owi.run();
+  }
+  return out;
 }
 
 /** Runs in the page: the game has begun and has been drawn a few times, no cover lies over it, the ground is there. */
