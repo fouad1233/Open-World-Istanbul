@@ -17,7 +17,8 @@ flowchart TB
   S[render-system.ts<br/>RenderService] --> M[matrices.ts<br/>one matrix pass per frame] --> P
   subgraph P[post-chain.ts]
     direction LR
-    Z[occluders.ts<br/>walls first, ground last] --> A[scene pass<br/>HDR + depth] --> MB[motion.ts<br/>blur of fast travel] --> AO[ambient-occlusion.ts<br/>GTAO, half size<br/>contact.ts on medium] --> PE[small-picture.ts<br/>effects of other modules:<br/>light shafts] --> B[bloom<br/>quarter size] --> L[look.ts, grade.ts<br/>film curve, colours of the hour, 8 bit] --> F[edges.ts<br/>smooth outlines, sharp surfaces] --> X[enlarge.ts<br/>along the edges, vignette, noise]
+    Z[occluders.ts<br/>walls first, ground last] --> A[scene pass<br/>HDR + depth] --> MB[motion.ts<br/>blur of fast travel] --> AO[ambient-occlusion.ts<br/>GTAO, half size<br/>contact.ts on medium] --> PE[small-picture.ts<br/>effects of other modules:<br/>light shafts] --> B[bloom<br/>quarter size] --> L[look.ts, grade.ts<br/>film curve, colours of the hour, 8 bit] --> F[steady.ts<br/>smoothing over time and enlarging,<br/>sharp surfaces, vignette, noise]
+    L -. antialias: fxaa .-> X[edges.ts, enlarge.ts<br/>smooth outlines in one picture, FSR 1]
   end
   P --> C[(canvas in #game)]
   P --> MI[mirror.ts<br/>the city below the water, every 2nd or 3rd picture] --> MK[(kit/render/mirror.ts<br/>sheet, smeared)]
@@ -32,7 +33,7 @@ flowchart TB
 | `card-clock.ts` | how long the card works on a picture: by its own clock, otherwise by the time until everything is done |
 | `quality.ts` | the four presets, first guess from card, memory and screen, pixel budget per level; phones by the name of their chip, because Chrome keeps WebGPU from some of the strongest (Samsung Xclipse). Above `low` a phone gets half the pixels and one shadow map |
 | `calibration.ts` | first start with a graphics card: measures behind the loading screen and picks the preset, so that it need not change in play |
-| `post-chain.ts`, size of the picture | the scene has as many pixels as the preset and the governor allow (never under 0.65 million), the canvas has more (`canvasPixels`), and FSR 1 enlarges the one to the other; a canvas that is too small would be smeared by the browser, which is what a Retina screen shows as fog. Off without a graphics card; `?fsr` shows it there too |
+| `post-chain.ts`, size of the picture | the scene has as many pixels as the preset and the governor allow (never under 0.65 million), the canvas has more (`canvasPixels`), and `steady.ts` (with fxaa: FSR 1) enlarges the one to the other; a canvas that is too small would be smeared by the browser, which is what a Retina screen shows as fog. Off without a graphics card; `?fsr` shows it there too |
 | `bookkeeping.ts` | repairs of three.js 0.188: the record of a thing ends with its geometry (otherwise about 40 MB stay behind per quarter), shared buffers are not destroyed under everybody's feet, shaders stay for whoever comes back; with WebGL2 the exposure meter is read between two frames, otherwise the page waits for a whole frame each time |
 | `shader-gate.ts` | builds new shaders in the background and leaves out of the picture what has none yet; without it a hundred new shaders freeze the browser for seconds |
 | `rehearsal.ts` | puts a stand-in of every kind of mesh in the scene, hidden or not, through all passes without drawing it: behind the loading screen and the menus several at once, while playing one every 6 pictures |
@@ -41,8 +42,13 @@ flowchart TB
 | `governor.ts` | holds the pace the player wants (`PACE.target`, at most 60): render scale first, in steps of 5 to 10 %, after two slow decisions in a row (under 90 % of the wanted pictures); then, below 70 %, the preset. A step up that failed is taken back alone and every failed attempt doubles the wait, so it does not swing |
 | `governor-heat.ts` | tells a device that throttles from a scene that is heavier, see *Staying cool* |
 | `post-chain.ts` | builds the effects of a preset; a new quality builds a new chain. When the scene gets smaller or larger than the canvas another last pass takes over; the old one paints on until its shader is there, otherwise the canvas would be black for a few pictures |
-| `edges.ts` | FXAA 3.11 and the sharpening of FSR in one pass, in the size of the scene |
-| `enlarge.ts` | the enlarging of FSR in the last pass, straight onto the canvas; calm places cost four reads. Left out when the scene has at least 96 % of the canvas |
+| `steady.ts` | smoothing over time and enlarging in one step: moves the camera by parts of a pixel, keeps the past, runs the passes, see *Smoothing over time* |
+| `steady-way.ts` | shader in the size of the scene: where the surface of every pixel was one picture ago, whether it was in sight, whether it is a thin line |
+| `steady-mix.ts` | shader in the size of the canvas: mixes the small picture into the past and pulls a past that does not fit towards what is there now |
+| `steady-math.ts` | places inside a pixel, what counts as a cut |
+| `movers.ts` | boxes around cars, trams, people and animals: what moves by itself takes its past from where its box was |
+| `edges.ts` | FXAA 3.11 and the sharpening of FSR in one pass, in the size of the scene; only with `antialias` fxaa. `steady.ts` borrows the sharpening |
+| `enlarge.ts` | only with fxaa: the enlarging of FSR in the last pass, straight onto the canvas; calm places cost four reads. Left out when the scene has at least 96 % of the canvas |
 | `occluders.ts` | order of drawing: a depth-only twin of the house walls first, then people, the city, paving, terrain, sky. Cards that draw in tiles (Apple, Mali, Adreno, PowerVR) go without the walls and get leaves last |
 | `light-math.ts` | three's light for glossy materials, same result with less work |
 | `mirror.ts` | the world upside down below the sea, or below a wet street: see *Mirror* |
@@ -65,7 +71,7 @@ flowchart TB
 | The same on a screen with ratio 1.5 or more | 0.76 M | 1.7 M | 3.0 M | 8.3 M |
 | Shadows (map, cascades, metres) | 1024, 1, 90 | 1536, 2, 160 | 2048, 3, 260 | 3072, 4, 400 |
 | Occlusion / bloom | no / no | contact, GTAO from high on / yes | yes / yes | yes / yes |
-| Antialiasing | edges.ts | edges.ts | edges.ts | edges.ts |
+| Antialiasing | over time | over time | over time | over time |
 
 Shadows switched off in the settings: `shadowCascades`, `shadowMapSize` and `shadowDistance` are 0; the module that owns the sun turns `castShadow` off.
 `auto` starts with a guess, measures while you play and remembers the level per graphics card. A fixed level never changes by itself.
@@ -118,6 +124,41 @@ picture fits; `renderer.render` runs outside the pass node, so the records of th
   | Sum, billions of operations per picture | 0.14, about 4 % | 0.34, about 7 % |
 - Open: with `?webgl` the sea is mirrored but a wet street was not (probably the occlusion query never says that the sea is hidden); the processor time and a ride with a fast camera are not measured yet.
 - F3 *mirror*. Off: no pass, targets of one pixel, one comparison per pixel of water.
+
+## Smoothing over time
+
+```mermaid
+flowchart LR
+  J[camera a part of a pixel aside,<br/>16 places in turn] --> S[small picture<br/>finished, 8 bit] --> M
+  D[depth, both cameras] --> W[way: nearest of 9 pixels,<br/>place one picture ago]
+  B[movers.ts<br/>boxes of what moves] --> W
+  W -->|hidden then: no past| M[mix, on the canvas<br/>9 pixels now + the past in 5 reads]
+  P[(past: colour,<br/>number of pictures)] <--> M --> R[sharpen, vignette, noise] --> C[(canvas)]
+```
+
+One picture of the scene has half as many pixels along each side as the canvas. Leaves are cut out hard and cover three to six of them, so the smallest movement switches whole pixels on and off, and FXAA
+inside one picture cannot help. Here each pixel of the canvas collects up to 20 pictures while it stands and 7 while it moves fast.
+
+- **What stands** needs no motion of its own: depth and the two cameras say where a surface was. **What moves** gets it from the box it lives in (`movers.ts`, the 48 largest in the picture, one draw call into the way), so no material
+  has to know about it and the scene keeps one colour target. Arms, legs, wheels, leaves in the wind and waves have no way; there the rule below has to do.
+- **No ghosts**: a past that lies outside of what the nine pixels show now (mean ± 1.4 to 1.6 times their spread) is pulled to its border and counts for less. A surface that was behind something nearer has no past.
+- **Thin lines** (wires, railings, glazing bars, leaves) are hit by one picture and missed by the next, which looks just like a ghost. A pixel that is brighter or darker than both its sides is marked for 20 pictures and its past may lie further off,
+  but only while it moves like its surroundings: a pole in front of the hills or a car that went by leaves nothing behind.
+- **First picture** after a cut: a soft reading of the nine pixels, nothing of the past. A cut is a jump of 3 m more than three times the last step, a turn of 40 degrees, another lens (`Eye`), a new size of the canvas, a new chain.
+- **Noise for transparency** (`grainStep` in `kit/render/fade.ts`): with every picture each pixel gets another threshold, and the mean is real transparency. Shaders with a noise of their own keep their pattern; they should use `grain`.
+- **Surfaces** are read as sharply as the canvas can show them (`surfaceDetail` in `kit/render/surface-textures.ts`), so standing still the picture is sharper than the enlarged one ever was.
+- Both numbers are 0 outside of the picture itself (mirror, portraits, pictures of other modules) and with `fxaa`.
+- Memory: 16 bytes per pixel of the canvas and 20 per pixel of the scene. Canvas 1833 × 1145 from 1020 × 637: 47 MB, before 5; `high` with 5.2 M from 3.7 M: 158 MB, before 30.
+- F3 *antialias* (0 none, 1 edges, 2 time) and *smoothing* (pictures collected, boxes). Presets say `fxaa` for "smooth edges"; `RenderSystem` makes `traa` of it.
+- `?shot` waits for eight pictures of the view (`render.settled`), a paused game for sixteen before it slows down.
+- Trap: whatever is drawn while the camera is aside sees the moved projection. Effects that turn depth into places are right only because they are drawn in the same moment.
+
+How calm it is, measured with `tools/qa/film/steady.mjs` at Çırağan Caddesi as on a laptop with Apple M1 (`low`). Mean distance of a pixel from the middle of the picture before and after, motion of the camera taken out, steps of 255; in brackets the sharpness (mean step between neighbours):
+
+<!-- numbers -->
+
+What the old picture owed its flicker to (one cause switched off at a time, crowns): standing 71 % to the wind on hard leaves, 17 % to the sharpening, nothing to leaf shadows and fades (but half of the flicker on the road is the shadow of moving leaves).
+Driving 14 % to the sharpening and the enlarging, 3 to 4 % each to wind, leaf shadows and fades: the rest is one sample per pixel and nothing else.
 
 ## New shaders
 

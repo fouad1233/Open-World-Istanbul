@@ -8,6 +8,7 @@
  *   node tools/qa/film/steady.mjs -o /tmp/s/now --films stand --without wind,leaf-shadows     one film without these causes
  *   python3 tools/qa/film/steady.py /tmp/s/now-stand /tmp/s/other-stand                   numbers side by side, and flicker.jpg in every folder
  *
+ * --films: stand, walk, drive; `walk@istiklal/15/rain` = at another place, hour and weather in the same session.
  * --without: wind, leaf-shadows (switched off in the running game), grain, sharpening (the source is changed on its way to the browser), smoothing (F3: antialias none).
  * --ways keeps what the smoothing over time works with: the small picture (8 bits, brightness in alpha) and for every pixel of it way (2), farthest metres around, thin line (-1 = no past), half floats.
  * --set "label:value;..." turns switches of the F3 panel, `_` for spaces. --place, --time, --weather, --query, --webgl, --seconds, --fps as they say.
@@ -32,10 +33,12 @@ const { values: o } = parseArgs({
 const PLACES = {
   /** Along the wall of Yıldız towards Ortaköy, under old plane trees. */
   ciragan: { at: [41.044, 29.0155], heading: 61, start: [41.0439, 29.01519] },
-  taksim: { at: [41.0369, 28.985], heading: 200 },
-  istiklal: { at: [41.0337, 28.978], heading: 40 },
+  taksim: { at: [41.03695, 28.98515], heading: 230 },
+  istiklal: { at: [41.03365, 28.97795], heading: 225 },
+  galata: { at: [41.0252, 28.97425], heading: 5 },
 };
-const without = new Set(o.without.split(',').filter(Boolean)), place = PLACES[o.place] ?? { at: o.place.split(',').slice(0, 2).map(Number), heading: Number(o.place.split(',')[2] ?? 0) };
+const without = new Set(o.without.split(',').filter(Boolean));
+let hour = Number(o.time), sky = o.weather, place = PLACES[o.place] ?? { at: o.place.split(',').slice(0, 2).map(Number), heading: Number(o.place.split(',')[2] ?? 0) };
 /** Changes of the source for causes that have no switch: file, what stands there, what comes instead. */
 const PATCHES = {
   grain: ['/src/kit/render/fade.ts', /(export const grain = Fn\(\(\) => ).*?\);\n/, '$1float(0.5));\n', "import { float } from 'three/tsl';\n"],
@@ -107,7 +110,7 @@ try {
       e.timeScale = 0;
       e.setWeather(weather, 0);
       await window.__qa.run(weather === 'clear' ? 0.5 : 6);
-    }, [Number(o.time), o.weather]);
+    }, [hour, sky]);
   };
   const FILMS = {
     stand: () => prepare(),
@@ -133,9 +136,14 @@ try {
       }, [place.heading, Number(o.speed)]));
     },
   };
-  for (const name of o.films.split(',')) {
+  for (const item of o.films.split(',')) {
+    const [name, where] = item.split('@');
+    if (where) {
+      const [spot, time, weather] = where.split('/');
+      [place, hour, sky] = [PLACES[spot], Number(time || o.time), weather || o.weather];
+    }
     await FILMS[name]();
-    const folder = `${out}-${name}`, log = [], fps = Number(o.fps), count = Math.round(Number(o.seconds) * fps), steps = Math.max(1, Math.round(60 / fps));
+    const folder = `${out}-${item.replace(/[@/]/g, '-')}`, log = [], fps = Number(o.fps), count = Math.round(Number(o.seconds) * fps), steps = Math.max(1, Math.round(60 / fps));
     rmSync(folder, { recursive: true, force: true });
     mkdirSync(folder, { recursive: true });
     await g.eval(async () => {

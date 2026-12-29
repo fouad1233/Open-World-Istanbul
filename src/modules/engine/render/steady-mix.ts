@@ -9,9 +9,9 @@ type I2 = Node<'ivec2'>;
 type Out<T> = T & { assign(v: unknown): void; addAssign(v: unknown): void };
 
 /** Pictures that share a pixel at most: standing, and at `FAST` pixels of the scene per picture. */
-const STANDING = 20, MOVING = 9, FAST = 6;
+const STANDING = 20, MOVING = 7, FAST = 8;
 /** How far the past may lie outside of what the nine pixels around show now, in their spread: standing, moving; and for thin lines in brightness. */
-const LOOSE = 1.6, TIGHT = 1.2, LINES = 0.3, LINES_MOVING = 0.08;
+const LOOSE = 1.6, TIGHT = 1.4, LINES = 0.3, LINES_MOVING = 0.08;
 /** A past that had to be corrected by this much counts for nothing. */
 const WRONG = 0.35;
 /**

@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-REGIONS = ('crowns', 'edges', 'walls', 'road', 'far', 'sky', 'own car')
+REGIONS = ('crowns', 'edges', 'walls', 'road', 'far', 'sky', 'own car', 'movers')
 STEP = 2  # every second pixel of the canvas along both sides is judged
 
 def picture(folder, i):
@@ -42,7 +42,7 @@ def cubic(img, x, y):
     return out
 
 def pose(car):
-    x, y, z, a, b, c, d = car; m = np.eye(4); m[:3, 3] = x, y, z
+    x, y, z, a, b, c, d = car[:7]; m = np.eye(4); m[:3, 3] = x, y, z
     m[:3, :3] = [[1 - 2 * (b * b + c * c), 2 * (a * b - c * d), 2 * (a * c + b * d)], [2 * (a * b + c * d), 1 - 2 * (a * a + c * c), 2 * (b * c - a * d)], [2 * (a * c - b * d), 2 * (b * c + a * d), 1 - 2 * (a * a + b * b)]]; return m
 
 class Film:
@@ -57,6 +57,10 @@ class Film:
         return self.cache[i]
 
     within = None
+
+    def boxes(self, i):
+        """Place, turn and half size of everything that moves by itself."""
+        camera = self.log[i]['camera']; return {**camera.get('movers', {}), **({'car': camera['car']} if len(camera.get('car', ())) > 7 else {})}
 
     def judge(self, i):
         """Flicker, change and region of every judged pixel of picture i; NaN where the spot was hidden before or after."""
@@ -79,20 +83,24 @@ class Film:
                 for dx in (-1, 0, 1): found |= np.abs(o['z'][np.clip(ky + dy, 0, h - 1), np.clip(kx + dx, 0, w - 1)] - far) < far * .04 + .1
             seen &= ok & found; read.append(cubic(o['l'], x * W - .5, y * H - .5))
         here, region = b['l'][::STEP, ::STEP], self.regions(i, z, world)
-        # The own car goes its own way: the same spot of it, one picture earlier and later.
-        own = region == 6
-        if own.any():
+        # Whatever goes its own way: the same spot of it, one picture earlier and later.
+        read = [r.copy() for r in read]
+        for key, now in self.boxes(i).items():
+            q = world @ np.linalg.inv(pose(now)).T; own = (np.abs(q[..., 0]) < now[7]) & (q[..., 1] > .06) & (q[..., 1] < now[8]) & (np.abs(q[..., 2]) < now[9])
+            if not own.any(): continue
+            region[own] = 6 if key == 'car' else 7; seen[own] = True
             for n, (o, k) in enumerate(((a, i - 1), (c, i + 1))):
-                q = world[own] @ (o['v'] @ pose(self.log[k]['camera']['car']) @ np.linalg.inv(pose(self.log[i]['camera']['car']))).T; clip = q @ o['p'].T; far = -q[:, 2]
-                read[n] = read[n].copy(); read[n][own] = cubic(o['l'], ((clip[:, 0] / far * .5 + .5) * W - .5)[None], ((.5 - clip[:, 1] / far * .5) * H - .5)[None])[0]
-            seen |= own
+                then = self.boxes(k).get(key)
+                if then is None: seen[own] = False; continue
+                p = world[own] @ (o['v'] @ pose(then) @ np.linalg.inv(pose(now))).T; clip = p @ o['p'].T; far = np.maximum(-p[:, 2], .05); x, y = clip[:, 0] / far * .5 + .5, .5 - clip[:, 1] / far * .5
+                read[n][own] = cubic(o['l'], (x * W - .5)[None], (y * H - .5)[None])[0]; seen[own] &= (x > 0) & (x < 1) & (y > 0) & (y < 1)
         if self.within:
             x, y, w, h = self.within; seen &= (xs >= x) & (xs < x + w) & (ys >= y) & (ys < y + h)
         off = np.where(seen, np.abs(here - (read[0] + read[1]) / 2), np.nan); change = np.where(seen, np.abs(here - read[0]), np.nan)
         return off, change, region
 
     def regions(self, i, z, world):
-        """0 crowns, 1 edges of houses, 2 the rest of them, 3 road, 4 far city, 5 sky, 6 own car."""
+        """0 crowns, 1 edges of houses, 2 the rest of them, 3 road, 4 far city, 5 sky, 6 own car, 7 other cars and people (`judge` adds these two)."""
         b = self.load(i); H, W = b['l'].shape; eye = np.linalg.inv(b['v'])[:3, 3]; ground = self.log[i]['at'][1]; driving = self.log[i]['v'] > 4
         soft = np.asarray(Image.fromarray(b['rgb'].astype(np.uint8)).resize((W // 12, H // 12), Image.BOX).resize((z.shape[1], z.shape[0]), Image.BILINEAR), np.float32); r, gr, bl = soft[..., 0], soft[..., 1], soft[..., 2]
         away = np.hypot(world[..., 0] - eye[0], world[..., 2] - eye[2]); up = world[..., 1] - ground; out = np.full(z.shape, 2)
@@ -102,14 +110,11 @@ class Film:
         out[(out == 2) & (steep > 30)] = 1
         out[(np.abs(up) < .5 + away * .045) & (z < 120) & (np.mgrid[0:z.shape[0], 0:z.shape[1]][0] > z.shape[0] * .45)] = 3
         green = (gr > r * 1.04) & (gr > bl * 1.12) & (gr > 24); out[green & (z < 260) & (up > 1.2)] = 0; out[green & (z > 30000)] = 0
-        if self.log[i]['camera'].get('car'):
-            # Inside the box of the car.
-            q = world @ np.linalg.inv(pose(self.log[i]['camera']['car'])).T; out[(np.abs(q[..., 0]) < 1.1) & (q[..., 1] > .06) & (q[..., 1] < 1.7) & (np.abs(q[..., 2]) < 2.6)] = 6
-        elif driving: out[(z < 9) & (np.abs(np.mgrid[0:z.shape[0], 0:z.shape[1]][1] / z.shape[1] - .5) < .17) & (up > .1) & (np.mgrid[0:z.shape[0], 0:z.shape[1]][0] > z.shape[0] * .4)] = 6
+        if driving and not self.log[i]['camera'].get('car'): out[(z < 9) & (np.abs(np.mgrid[0:z.shape[0], 0:z.shape[1]][1] / z.shape[1] - .5) < .17) & (up > .1) & (np.mgrid[0:z.shape[0], 0:z.shape[1]][0] > z.shape[0] * .4)] = 6
         return out
 
 def judge(folder):
-    f = Film(folder); sums = {k: [] for k in range(7)}; total = None; sharp = {k: [] for k in range(7)}
+    f = Film(folder); sums = {k: [] for k in range(8)}; total = None; sharp = {k: [] for k in range(8)}
     for i in range(1, f.n - 1):
         off, change, region = f.judge(i); l = grey(f.load(i)['rgb']); step = ((np.abs(np.roll(l, -1, 1) - l) + np.abs(np.roll(l, -1, 0) - l)) / 2)[::STEP, ::STEP]
         for k in sums:
@@ -118,7 +123,7 @@ def judge(folder):
                 x = off[m]; cut = np.partition(x, int(x.size * .95))[int(x.size * .95):]; sums[k].append((x.mean(), cut.mean(), (x > 12).mean() * 100, change[m].mean(), m.mean() * 100)); sharp[k].append(step[m].mean())
         total = np.nan_to_num(off) if total is None else total + np.nan_to_num(off)
         if i == f.n // 2:
-            colours = np.array([[60, 200, 60], [255, 80, 40], [150, 110, 90], [120, 120, 130], [90, 90, 220], [150, 200, 255], [240, 220, 60]], np.uint8)
+            colours = np.array([[60, 200, 60], [255, 80, 40], [150, 110, 90], [120, 120, 130], [90, 90, 220], [150, 200, 255], [240, 220, 60], [255, 60, 220]], np.uint8)
             Image.blend(Image.fromarray(colours[region]), Image.fromarray(f.load(i)['rgb'][::STEP, ::STEP].astype(np.uint8)), .5).save(f.folder / 'regions.jpg', quality=85)
     Image.fromarray(np.clip(total / (f.n - 2) * 8, 0, 255).astype(np.uint8)).save(f.folder / 'flicker.jpg', quality=88)
     table = {REGIONS[k]: [float(np.mean([s[j] for s in v])) for j in range(5)] + [float(np.mean(sharp[k]))] for k, v in sums.items() if v}

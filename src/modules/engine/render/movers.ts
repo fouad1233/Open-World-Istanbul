@@ -10,7 +10,9 @@ const KINDS: readonly EntityKind[] = ['player', 'npc', 'animal'];
 /** Metres and radians in one picture under which a thing counts as standing. */
 const STILL = 0.0015, TURNS = 0.0004;
 
-interface Pose { seen: number; readonly now: Matrix4; readonly before: Matrix4 }
+/** Where a thing is and was, the number of the picture in which it was seen last, and how large it is in the picture. */
+interface Pose { seen: number; size: number; readonly now: Matrix4; readonly before: Matrix4 }
+const bySize = (a: Pose, b: Pose): number => b.size - a.size;
 
 const place = new Vector3(), turn = new Quaternion(), half = new Vector3(), up = new Vector3(), Y = new Vector3(0, 1, 0), into = new Matrix4();
 
@@ -26,7 +28,7 @@ export class Movers {
   readonly toBox = Array.from({ length: MOST }, () => new Matrix4());
   readonly toPast = Array.from({ length: MOST }, () => new Matrix4());
   readonly #poses = new WeakMap<EntityRef, Pose>();
-  readonly #found: { pose: Pose; size: number }[] = [];
+  readonly #found: Pose[] = [];
   #picture = 0;
 
   /** Once for every picture, after everything has moved. */
@@ -45,26 +47,28 @@ export class Movers {
       this.#see(e, half.set(r, e.kind === 'animal' ? Math.max(0.3, r * 0.8) : 1, r), turn.setFromAxisAngle(Y, e.yaw), place.copy(e.position).distanceTo(eye), 0.02);
     }
     // The largest in the picture first in line for a box, the smallest drawn last: a walker on a ferry belongs to himself.
-    this.#found.sort((a, b) => b.size - a.size);
+    this.#found.sort(bySize);
   }
 
   /** `lift` = metres between the ground and the box, which must not take the road along. */
   #see(e: EntityRef, room: Vector3, q: Quaternion, far: number, lift: number): void {
     let pose = this.#poses.get(e);
-    if (!pose) this.#poses.set(e, (pose = { seen: -1, now: new Matrix4(), before: new Matrix4() }));
+    if (!pose) this.#poses.set(e, (pose = { seen: -1, size: 0, now: new Matrix4(), before: new Matrix4() }));
     const known = pose.seen === this.#picture - 1;
     if (known) pose.before.copy(pose.now);
     pose.seen = this.#picture;
     place.copy(e.position).addScaledVector(up.copy(Y).applyQuaternion(q), room.y + lift);
     pose.now.compose(place, q, room);
-    if (known && moved(pose.before.elements, pose.now.elements)) this.#found.push({ pose, size: room.length() / Math.max(1, far) });
+    if (!known || !moved(pose.before.elements, pose.now.elements)) return;
+    pose.size = room.length() / Math.max(1, far);
+    this.#found.push(pose);
   }
 
   /** After `look`. `picture` = world → this picture, `past` = world → the last one, `camera` = camera → world. */
   arrange(picture: Matrix4, past: Matrix4, camera: Matrix4): void {
     this.count = Math.min(MOST, this.#found.length);
     for (let i = 0; i < this.count; i++) {
-      const { now, before } = this.#found[i]!.pose;
+      const { now, before } = this.#found[i]!;
       this.toPicture[i]!.multiplyMatrices(picture, now);
       this.toBox[i]!.multiplyMatrices(into.copy(now).invert(), camera);
       this.toPast[i]!.multiplyMatrices(past, before).multiply(this.toBox[i]!);

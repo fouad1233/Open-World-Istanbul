@@ -51,8 +51,11 @@ export async function watch(render) {
         return base64(px.buffer.slice(px.byteOffset, px.byteOffset + px.byteLength));
       };
       if (inside && ways) shot.inside = { shift, way: await dump(ways), small: await dump(small) };
-      const car = window.__qa.player.vehicle;
-      if (car) shot.car = [car.position.x, car.position.y, car.position.z, ...(car.turn ? [car.turn.x, car.turn.y, car.turn.z, car.turn.w] : [0, Math.sin(car.yaw / 2), 0, Math.cos(car.yaw / 2)])];
+      // Place, turn and half size of whatever has a way of its own.
+      const eye = camera.position, near = (p, d) => Math.hypot(p.x - eye.x, p.y - eye.y, p.z - eye.z) < d, pose = (e, half) => [e.position.x, e.position.y, e.position.z, ...(e.turn ? [e.turn.x, e.turn.y, e.turn.z, e.turn.w] : [0, Math.sin(e.yaw / 2), 0, Math.cos(e.yaw / 2)]), ...half];
+      const { all } = window.__qa.service('vehicles'), mine = window.__qa.player.vehicle, size = (v) => [v.def.dimensions.width / 2 + 0.2, v.def.dimensions.height + 0.2, v.def.dimensions.length / 2 + 0.2];
+      if (mine) shot.car = pose(mine, size(mine));
+      shot.movers = Object.fromEntries([...[...all].filter((v) => v !== mine && near(v.position, 110)).map((v) => [v.id, pose(v, size(v))]), ...[...window.__qa.service('entities').near(eye, 60, ['npc', 'animal', 'player'])].map((e) => [e.id, pose(e, [0.6, 2, 0.6])])]);
       return { info, image, depth: await base64(depth.buffer), size: [scene.width, scene.height], canvas: [canvas.width, canvas.height], camera: shot };
     },
   };

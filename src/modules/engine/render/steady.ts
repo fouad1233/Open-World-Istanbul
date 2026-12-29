@@ -16,7 +16,7 @@ type I2 = Node<'ivec2'>;
 type V4 = Node<'vec4'>;
 
 /** Halvings of the sharpening on the canvas, 0 = as sharp as it gets. */
-const SOFTER = 0.7;
+const SOFTER = 0.5;
 
 /**
  * Smoothing over time and enlarging in one step. Every picture of the scene looks at another part of its pixels; each pixel of the canvas collects
