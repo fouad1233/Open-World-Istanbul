@@ -63,21 +63,49 @@ async function smoke(win, target, load) {
     await load();
     await until(() => window.owi?.services.tryGet('menus')?.current === 'start');
     log.secondsToStart = Number(((Date.now() - again) / 1000).toFixed(1));
-    log.calibrated = await ask(() => ({ memory: JSON.stringify(localStorage), pixels: window.owi.services.get('render').sceneSize, quality: window.owi.services.get('render').quality.level, ratio: devicePixelRatio, window: [innerWidth, innerHeight] }));
+    log.first = await ask(() => ({ memory: JSON.stringify(localStorage), fit: window.owi.services.get('render').fit, scene: window.owi.services.get('render').sceneSize }));
     await sleep(3000);
     await ask(() => {
       window.owi.events.on('game:started', () => (window.startedAt = window.owi.time.frame));
       [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Yeni oyun')).click();
     });
     await until(stands);
-    log.secondsToCity = seconds();
     await ask(() => [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Eğitimi geç'))?.click());
     await sleep(3000);
     await until(stands);
+    log.gauge = await ask(gauge, 8);
+    await ask(standIn);
     await ask(() => void (window.picture = (name) => new Promise((done) => ((window.pictureDone = done), console.log(`picture: ${name}`)))));
-    const found = await ask(measure, PLAN);
-    writeFileSync(join(folder, 'measure.json'), JSON.stringify(found));
-    log.layers = found.layers;
+    log.searches = [];
+    const traces = [], look = async (place, limit) => {
+      const { trace, ...found } = await ask(search, limit);
+      log.searches.push({ place, ...found });
+      traces.push({ place, limit, trace });
+    };
+    for (const limit of ['30', '60', '30']) await look('taksim', limit);
+    await ask(async () => {
+      const { services } = window.owi, yaw = (-60 * Math.PI) / 180, p = services.get('world').toLocal([41.0440, 29.0155]);
+      await services.get('player').teleport({ x: p.x, z: p.z }, yaw);
+      services.get('camera').lookTo(yaw, 0.02);
+      services.tryGet('environment')?.setTime(12);
+      services.tryGet('environment')?.setWeather?.('clear', 0);
+      await new Promise((d) => setTimeout(d, 4000));
+    });
+    for (const limit of ['60', '30', '60', '30', '30']) {
+      await look('ciragan', limit);
+      await ask((name) => window.picture(name), `after-${limit}`);
+    }
+    await ask(async () => {
+      window.owi.settings.set('renderScale', 0.85);
+      window.owi.settings.set('quality', 'low');
+      const r = window.owi.services.get('render');
+      await new Promise((d) => setTimeout(d, 500));
+      while (r.busy || window.owi.services.get('loading').visible) await new Promise((d) => setTimeout(d, 100));
+      await new Promise((d) => setTimeout(d, 1500));
+      await window.picture('before');
+    });
+    log.before = await ask(() => window.owi.services.get('render').sceneSize);
+    writeFileSync(join(folder, 'traces.json'), JSON.stringify(traces));
     page.debugger.detach();
 
   };
@@ -302,8 +330,71 @@ async function measure({ places, configs, rounds, seconds, light }) {
   return out;
 }
 
+/** Runs in the page: a clock for a card that has none, made of the moments at which the page hears that work is done. */
+function standIn() {
+  const r = window.owi.services.get('render'), b = r.renderer.backend, q = b.device.queue, trace = (window.trace = []);
+  Object.defineProperty(b, 'hasTimestamp', { configurable: true, get: () => true });
+  b.beginTimer = () => ({ from: performance.now(), level: r.quality.level, pixels: r.sceneSize.join('x') });
+  b.endTimer = (t) => {
+    const ordered = performance.now();
+    return q.onSubmittedWorkDone().then(() => {
+      const end = performance.now();
+      trace.push([t.level, t.pixels, Math.round(t.from * 10) / 10, Math.round((ordered - t.from) * 10) / 10, Math.round(end * 10) / 10]);
+      return { start: t.from, end, delta: end - t.from };
+    });
+  };
+}
+/** Runs in the page: looks for the right picture anew, as after another wish in the settings, and tells how it went. */
+async function search(limit) {
+  const { services, settings, time } = window.owi, r = services.get('render'), nap = (ms) => new Promise((d) => setTimeout(d, ms));
+  time.paused = true;
+  settings.set('fpsLimit', limit === '30' ? '60' : '30');
+  while (r.busy || services.get('loading').visible) await nap(50);
+  localStorage.removeItem('owi.render.fit1');
+  window.trace.length = 0;
+  const from = performance.now();
+  settings.set('fpsLimit', limit);
+  await nap(100);
+  while (r.busy) await nap(20);
+  const seconds = (performance.now() - from) / 1000;
+  while (services.get('loading').visible) await nap(50);
+  time.paused = false;
+  await nap(1500);
+  return { limit, seconds, fit: r.fit, scene: r.sceneSize, canvas: [r.renderer.domElement.width, r.renderer.domElement.height], quality: r.quality.level, trace: window.trace.slice(0, 700) };
+}
+/** Runs in the page: the same small piece of work alone, thirty times a second and without a pause; `empty` = what the message itself takes. */
+async function gauge(layers) {
+  const { device } = window.owi.services.get('render').renderer.backend, { queue } = device, nap = (ms) => new Promise((d) => setTimeout(d, ms));
+  const code = `@vertex fn v(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { return vec4f(vec2f(f32((i << 1u) & 2u), f32(i & 2u)) * 2.0 - 1.0, 0.0, 1.0); }
+    @fragment fn f(@builtin(position) at: vec4f) -> @location(0) vec4f { var x = at.xy * 0.001; for (var i = 0; i < 64; i++) { x = fract(sin(x.yx * 12.9898 + 0.1) * 437.585453) + x * 0.5; } return vec4f(x * 0.01, 0.0, 1.0); }`;
+  const module = device.createShaderModule({ code }), add = { srcFactor: 'one', dstFactor: 'one' };
+  const pipeline = await device.createRenderPipelineAsync({ layout: 'auto', vertex: { module }, fragment: { module, targets: [{ format: 'rgba8unorm', blend: { color: add, alpha: add } }] } });
+  const view = device.createTexture({ size: [512, 512], format: 'rgba8unorm', usage: GPUTextureUsage.RENDER_ATTACHMENT }).createView();
+  const work = async (n) => {
+    const from = performance.now(), encoder = device.createCommandEncoder(), pass = encoder.beginRenderPass({ colorAttachments: [{ view, loadOp: 'clear', storeOp: 'store', clearValue: [0, 0, 0, 0] }] });
+    pass.setPipeline(pipeline);
+    if (n) pass.draw(3, n);
+    pass.end();
+    queue.submit([encoder.finish()]);
+    await queue.onSubmittedWorkDone();
+    return performance.now() - from;
+  };
+  const middle = (l) => Math.round(l.sort((a, b) => a - b)[l.length >> 1] * 100) / 100;
+  window.owi.halt();
+  await nap(1500);
+  const out = {};
+  for (const [name, n, pause] of [['empty at rest', 0, 30], ['alone at rest', layers, 30], ['alone at rest, more', layers * 3, 30], ['without a pause', layers, 0], ['without a pause, more', layers * 3, 0], ['empty without a pause', 0, 0], ['alone at rest again', layers, 30]]) {
+    const all = [];
+    for (let i = 0; i < (pause ? 60 : 250); i++) {
+      all.push(await work(n));
+      if (pause) await nap(pause);
+    }
+    out[name] = middle(all.slice(all.length >> 1));
+  }
+  window.owi.run();
+  return out;
+}
 
-
-const PLAN = { places: [["start", null, 0], ["ciragan", [41.0440, 29.0155], 60]], configs: [["low", 1], ["medium", 1], ["high", 1], ["medium", 0.8], ["high", 0.8]], rounds: 3, seconds: 2.5 };
+const PLAN = {};
 
 module.exports = { smoke };
