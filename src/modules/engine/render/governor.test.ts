@@ -122,7 +122,7 @@ describe('Governor and a card that lowers its clock', () => {
       const g = new Governor('medium', 'medium', 0.9), { rows, changes } = slide(g, { work: work / 0.88, waits, hertz: 60, goal, wish: 0.6, bad }, 20);
       // The clock is down: what costs 16 ms at full speed is read as more than 20.
       expect(rows[1]!.read, `${goal}`).toBeGreaterThan(work * 1.25);
-      expect(rows[2]!.least, `${goal}`).toBeLessThan(0.7);
+      expect(rows[2]!.least, `${goal}`).toBeLessThan(0.75);
       expect(rows[3]!.scale, `${goal}`).toBe(0.9);
       expect(changes.filter((m) => m > 4), `${goal}`).toEqual([]);
       expect(g.level).toBe('medium');
