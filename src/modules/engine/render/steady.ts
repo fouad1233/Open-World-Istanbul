@@ -138,6 +138,11 @@ export class Steady {
     return `${Math.min(this.#age, ROUND)} of ${ROUND} pictures, ${this.#movers.count} movers`;
   }
 
+  /** What was collected so far shows another light. */
+  forget(): void {
+    this.#age = 0;
+  }
+
   set scale(scale: number) {
     this.#scale = scale;
   }
