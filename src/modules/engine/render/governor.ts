@@ -1,5 +1,5 @@
 import type { QualityLevel } from '@contracts';
-import { FASTEST, roomFor } from './calibration.ts';
+import { FASTEST, NOTHING, roomFor } from './calibration.ts';
 import { HeatWatch, type Load } from './governor-heat.ts';
 import { LEVELS, SCALES } from './quality.ts';
 
@@ -24,6 +24,8 @@ const PATIENCE = 4, PATIENCE_MEASURED = 15;
  * The same goes for a time with which the best step has held the pace before, up to HOLDS. That the best step is cool enough is known from the calibration.
  */
 const BUSY = 0.75, HOLDS = 0.85;
+/** A time is shorter only below this share of the one before, everything else is noise. */
+const SHORTER = 0.96;
 /** Milliseconds of the card: with less a richer preset would stay cool as well. */
 const PLENTY = 4;
 /** Seconds without a late picture that prove a load can be held. */
@@ -71,8 +73,8 @@ export class Governor {
   #steadySince = -1;
   /** The step that held the pace last; -1 = none yet. */
   #good = -1;
-  /** The last step down and the frame time before it, to see whether it helped. */
-  #trial: { median: number; level: QualityLevel } | undefined;
+  /** The last step down and the times of picture and card before it, to see whether it helped. */
+  #trial: { median: number; gpuMs: number; level: QualityLevel } | undefined;
   #useless = 0;
   /** Pixels are not the limit at this frame time; believed until the frame time changes or the time is up. */
   #accepted = { median: 0, until: 0 };
@@ -183,9 +185,11 @@ export class Governor {
     if (++this.#slows < 2 && share < VERY_SLOW) return 'none';
     const trial = this.#trial;
     this.#trial = undefined;
-    const helped = !trial || median < trial.median * 0.96;
+    const helped = !trial || median < trial.median * SHORTER;
     this.#useless = helped ? 0 : this.#useless + 1;
-    if (!helped && trial.level !== this.level) {
+    // 51 and 42 ms are both three refreshes of 60 Hz. A card that has become faster and still needs more than there is would not hold the richer preset either.
+    const hidden = trial && gpuMs > this.#goal && gpuMs < trial.gpuMs * SHORTER;
+    if (!helped && !hidden && trial.level !== this.level) {
       // Even a simpler world is no faster: a slow display or a power-saving mode. Give the player the better picture back.
       this.level = trial.level;
       this.#failed.delete(trial.level);
@@ -198,7 +202,7 @@ export class Governor {
 
     if (!elsewhere && this.#step > 0) {
       this.#wait();
-      this.#trial = { median, level: this.level };
+      this.#trial = { median, gpuMs, level: this.level };
       // One step too many is taken back alone.
       this.#step = this.#good >= 0 && this.#good < this.#step ? this.#good : Math.max(0, this.#step - (share > VERY_SLOW ? 4 : 2));
       this.#good = -1;
@@ -208,10 +212,11 @@ export class Governor {
     const i = LEVELS.indexOf(this.level);
     if (i > 0 && this.#clock - this.#slowSince > (this.#measured ? PATIENCE_MEASURED : PATIENCE) && share > POOR && this.#clock > this.#levelAfter) {
       this.#failed.add(this.level);
-      this.#trial = { median, level: this.level };
+      this.#trial = { median, gpuMs, level: this.level };
       this.level = LEVELS[i - 1]!;
       this.#warm = 0;
-      this.#step = this.#top;
+      // With more pixels than the richer preset had last it would be compared unfairly, and look no faster.
+      this.#step = Math.min(this.#step, this.#top);
       this.#useless = 0;
       this.#wait();
       this.renew();
@@ -247,9 +252,9 @@ export class Governor {
       this.#upAfter = this.#clock + 4;
       return 'scale';
     }
-    // Only with proof of plenty of room, and never one that failed. Said once.
+    // Only with proof of plenty of room, and never one that failed. Said once. Whoever was measured knows better than one light moment.
     const up = LEVELS[LEVELS.indexOf(this.level) + 1];
-    if (up && !this.better && !this.#warm && LEVELS.indexOf(up) <= LEVELS.indexOf(this.max) && !this.#failed.has(up) && gpuMs > 0 && gpuMs < PLENTY && this.#clock - this.#steadySince > 8) {
+    if (up && !this.#measured && !this.better && !this.#warm && LEVELS.indexOf(up) <= LEVELS.indexOf(this.max) && !this.#failed.has(up) && gpuMs > NOTHING && gpuMs < PLENTY && this.#clock - this.#steadySince > 8) {
       this.better = up;
       return 'better';
     }

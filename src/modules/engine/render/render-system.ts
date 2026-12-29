@@ -8,17 +8,15 @@ import { isHandheld, PACE } from '@contracts/ext/pace.ts';
 import { usualMotionBlur } from '@contracts/ext/render.ts';
 import { globals } from '@kit/render/globals.ts';
 import { normalMaps, setSurfaceResolution } from '@kit/render/surface-textures.ts';
+import { Automatic, type Stage } from './automatic.ts';
 import { keepBooks, readBetweenFrames } from './bookkeeping.ts';
-import { Calibration, type Fit, roomFor } from './calibration.ts';
 import { showDeviceLoss } from './device-loss.ts';
 import { CardClock } from './card-clock.ts';
 import { ExposureMeter } from './exposure-meter.ts';
-import { Attempt, BELIEF, DOUBT, keep, recall } from './fit-memory.ts';
 import { setGrade } from './grade.ts';
 import { balanceFor } from './look.ts';
 import { MotionBlur } from './motion.ts';
 import { Movers } from './movers.ts';
-import { Governor } from './governor.ts';
 import { createRenderer, type GpuInfo } from './gpu.ts';
 import { updateMatrices } from './matrices.ts';
 import { Mirror } from './mirror.ts';
@@ -73,14 +71,7 @@ export class RenderSystem implements RenderService {
   readonly #movers = new Movers();
   /** Switch of the F3 panel. */
   #graded = true;
-  #governor: Governor;
-  /** Only on the first start with this graphics card, and after another wish for the frame rate. */
-  #calibration: Calibration | undefined;
-  #attempt: Attempt | undefined;
-  /** The city stands and has its shaders: now the pictures are weighed. */
-  #weighing = false;
-  /** What was found for the present wish. */
-  #fit: Fit | undefined;
+  readonly #automatic: Automatic;
   readonly #clock: CardClock;
   readonly #off: Array<() => void> = [];
   /** Developer switches on top of the preset. */
@@ -95,6 +86,8 @@ export class RenderSystem implements RenderService {
   /** What other modules paint over the scene. */
   readonly #added: PostEffect[] = [];
   #resized = true;
+  /** Pixels of the screen per CSS pixel in the last picture. A window that moves to another screen keeps its size, so no observer tells. */
+  #ratio = devicePixelRatio;
   /** Pixels of the scene per pixel of the canvas, along one side. */
   #sceneScale = 1;
   #lost = false;
@@ -125,7 +118,7 @@ export class RenderSystem implements RenderService {
     });
     this.#clock = new CardClock(renderer);
     this.#host = document.getElementById('game') ?? document.body;
-    this.#governor = new Governor(guess.level, guess.max);
+    this.#automatic = new Automatic(this.#stage(), guess);
     this.#follow();
     this.#quality = presetFor(this.#level(), ctx.settings.all(), this.#handheld);
     // Before the first material: a weak machine and every phone load 5 MB of surfaces instead of 13 and keep a quarter of them in memory.
@@ -159,13 +152,15 @@ export class RenderSystem implements RenderService {
     renderer.onDeviceLost = (info) => {
       report.call(renderer, info);
       this.#lost = true;
-      this.#attempt?.fail();
+      this.#automatic.lost();
       showDeviceLoss(this.#host, ctx.settings.get('language'));
     };
-    this.#off.push(ctx.events.on('env:jump', () => this.#chain?.steady?.forget()), ctx.events.on('settings:changed', ({ key }) => {
+    const leave = (): void => this.#automatic.leave();
+    addEventListener('pagehide', leave);
+    this.#off.push(() => removeEventListener('pagehide', leave), ctx.events.on('env:jump', () => this.#chain?.steady?.forget()), ctx.events.on('settings:changed', ({ key }) => {
       if (key === 'quality' || key === 'fpsLimit') this.#follow();
-      if (key === 'quality' || key === 'shadows' || key === 'viewDistance' || this.#level() !== this.#quality.level) this.#applyQuality();
-      else if (this.#calibration) this.#cover();
+      if (key === 'quality' || key === 'shadows' || key === 'viewDistance' || this.#level() !== this.#quality.level) this.#applyQuality(this.#level());
+      else if (this.#automatic.searching) this.#cover();
       if (key === 'renderScale') this.#resized = true;
       if (key === 'fov') {
         this.camera.fov = ctx.settings.get('fov');
@@ -186,7 +181,7 @@ export class RenderSystem implements RenderService {
   }
 
   get busy(): boolean {
-    return !this.#still && (this.#calm < CALM || !!this.#calibration);
+    return !this.#still && !this.#lost && (this.#calm < CALM || this.#automatic.searching);
   }
 
   get settled(): boolean {
@@ -199,9 +194,8 @@ export class RenderSystem implements RenderService {
     return [Math.round(width * this.#sceneScale), Math.round(height * this.#sceneScale)];
   }
 
-  /** Steps taken because the device throttles, for reports. */
   get heat(): string {
-    return this.#governor.heat;
+    return this.#automatic.heat;
   }
 
   get exactClock(): boolean {
@@ -209,7 +203,8 @@ export class RenderSystem implements RenderService {
   }
 
   get fit(): RenderService['fit'] {
-    return this.#auto() && this.#fit ? { ...this.#fit, pictures: this.#wish } : undefined;
+    const fit = this.#auto() ? this.#automatic.fit : undefined;
+    return fit && { level: fit.level, scale: fit.scale, ms: fit.ms, pictures: this.#wish };
   }
 
   get canvas(): HTMLCanvasElement {
@@ -238,7 +233,7 @@ export class RenderSystem implements RenderService {
     // Everything drawn since the last frame counts, also what other modules rendered into textures.
     stats.drawCalls = renderer.info.render.drawCalls;
     stats.triangles = Math.round(renderer.info.render.triangles);
-    this.#govern(started);
+    this.#measure(started);
     if (this.#stands(started)) return;
     // Unfinished pictures that nobody sees would only keep a slow machine from finishing its shaders.
     if (this.#gate.pending && this.#took > SLOW && started - this.#drawn < PEEK && this.#gate.covered()) return;
@@ -248,24 +243,25 @@ export class RenderSystem implements RenderService {
     renderer.updateFrame(dt);
     updateMatrices(this.scene);
     this.#occluders?.update(renderer.info.memory.geometries);
-    const timed = !this.#still && (this.#frame++ % TIMER_EVERY === 0 || !!this.#calibration);
-    if (timed) this.#clock.begin(!!this.#calibration && this.#weighing);
+    const timed = !this.#still && (this.#frame++ % TIMER_EVERY === 0 || this.#automatic.searching);
+    if (timed) this.#clock.begin(this.#automatic.weighing);
     // A test picture wants everything at once, and a software renderer pays dearly for every unfinished picture in between.
     const { paused } = this.#ctx.time, audience: Audience = this.#gate.covered() ? 'covered' : paused ? 'paused' : 'playing';
-    if (!this.#still) this.#gate.open(paused);
-    this.#rehearsal.open(audience, !this.#still);
-    this.#film();
     try {
+      if (!this.#still) this.#gate.open(paused);
+      this.#rehearsal.open(audience, !this.#still);
+      this.#film();
       this.#chain!.render(this.#calm > 0);
       this.#mirror.update(dt, this.#handheld ? 'low' : this.#quality.level, this.sceneSize, this.#ctx.services.tryGet('world'), this.#still);
     } finally {
       this.#rehearsal.close(this.#gate.built);
       this.#gate.close();
+      // Also after an exception: a timer that stays open throws in every picture from then on.
+      if (timed) void this.#clock.end().then((ms) => (stats.gpuMs = ms), () => (stats.gpuMs = 0));
     }
     this.#calm = this.#gate.compiling ? 0 : this.#calm + 1;
     this.#drawn = performance.now();
     this.#took = this.#drawn - started;
-    if (timed) void this.#clock.end().then((ms) => (stats.gpuMs = ms), () => (stats.gpuMs = 0));
     const night = this.#night();
     balanceFor(night);
     this.meter.update(dt, night, this.#still);
@@ -326,26 +322,45 @@ export class RenderSystem implements RenderService {
     return limit === 'screen' ? 60 : Math.min(60, Number(limit));
   }
 
-  /** Takes what is known for this card and this wish, or begins to look for it. */
   #follow(): void {
-    const { gpu } = this, { level, max } = this.#governor, room = roomFor(this.#handheld ? 0 : 1000 / this.#wish);
-    this.#calibration = this.#attempt = this.#fit = undefined;
+    this.#automatic.follow();
     this.#changed = performance.now();
-    if (this.#auto() && !this.#still && !gpu.software) {
-      this.#fit = recall(gpu.name, this.#wish, max);
-      if (this.#fit) this.#obey(this.#fit);
-      else {
-        this.#calibration = new Calibration(level, max, this.#clock.own ? { room, pixels: (l, s) => this.#pixels(l, s) } : undefined);
-        this.#attempt = new Attempt(gpu.name, this.#wish, level);
-      }
-    }
-    PACE.measuring = !!this.#calibration;
-    this.#resized = true;
   }
 
-  #obey({ level, scale, ms }: Fit): void {
-    this.#governor = new Governor(level, this.#governor.max, ms ? scale : undefined);
-    this.#resized = true;
+  /** What the automatic quality sees of the game. */
+  #stage(): Stage {
+    const system = this, { gpu } = this, { services, time, log } = this.#ctx;
+    return {
+      card: gpu.name, software: gpu.software, handheld: this.#handheld,
+      get clock() { return system.#clock.own; },
+      get full() { return system.#clock.full; },
+      get automatic() { return system.#auto() && !system.#still; },
+      get wish() { return system.#wish; },
+      get goalMs() { return 1000 / PACE.target; },
+      get covered() { return !!services.tryGet('loading')?.visible; },
+      get rests() { return time.paused || !document.hasFocus() || services.tryGet('menus')?.current === 'start'; },
+      get complete() { return system.#calm >= CALM; },
+      get stands() {
+        const { x, z } = system.camera.position;
+        return services.tryGet('world')?.isReady(x, z, CITY) ?? true;
+      },
+      get now() { return Date.now(); },
+      circumstances: () => {
+        const { gpuMs, triangles } = this.stats, [width, height] = this.sceneSize;
+        return {
+          goalMs: 1000 / PACE.target, cardMs: this.#clock.exact ? gpuMs : 0, work: (width * height + triangles * TRIANGLE) / 1e6,
+          scene: Math.round(this.#night() * 2) * 2 + (globals.wetness.value > 0.3 ? 1 : 0), pressed: PACE.pressure === 'serious' || PACE.pressure === 'critical',
+        };
+      },
+      pixels: (level, scale) => this.#pixels(level, scale),
+      take: (level) => this.#applyQuality(level),
+      resize: () => (this.#resized = true),
+      measuring: (on) => {
+        PACE.measuring = on;
+        if (!on) this.#clock.unload();
+      },
+      log: (line) => log('render').info(line),
+    };
   }
 
   /** Pixels of the scene in this window. */
@@ -362,14 +377,14 @@ export class RenderSystem implements RenderService {
     if (this.#forced) return this.#forced;
     const wish = this.#ctx.settings.get('quality');
     // Screenshots show the game as it is meant to look, even from a machine without a graphics card.
-    return wish !== 'auto' ? wish : this.#still ? 'high' : this.#governor.level;
+    return wish !== 'auto' ? wish : this.#still ? 'high' : this.#automatic.level;
   }
 
-  #applyQuality(): void {
+  #applyQuality(level: QualityLevel): void {
     this.#changed = performance.now();
-    this.#quality = presetFor(this.#level(), this.#ctx.settings.all(), this.#handheld);
+    this.#quality = presetFor(level, this.#ctx.settings.all(), this.#handheld);
     this.#chainStale = this.#resized = true;
-    this.#governor.renew();
+    this.#automatic.renew();
     this.#calm = 0;
     this.#ctx.events.emit('render:quality', { quality: this.#quality });
     this.#cover();
@@ -380,65 +395,22 @@ export class RenderSystem implements RenderService {
     const loading = this.#ctx.services.tryGet('loading');
     if (!loading || loading.visible || this.#still) return;
     void loading.during(new Promise<void>((done) => {
-      const look = (): void => void ((this.#calm >= CALM && !this.#calibration) || this.#lost || performance.now() - this.#changed > PATIENCE * 1000 ? done() : setTimeout(look, 50));
+      const look = (): void => void ((this.#calm >= CALM && !this.#automatic.searching) || this.#lost || performance.now() - this.#changed > PATIENCE * 1000 ? done() : setTimeout(look, 50));
       setTimeout(look, 50);
     }), { title: FITTING });
   }
 
-  #govern(now: number): void {
-    const interval = now - this.#last;
-    this.#last = now;
-    if (this.#still || !this.#auto() || interval > 1e5) return;
-    if (this.#calibration) return this.#calibrate(this.#calibration, interval);
-    if (this.#rests()) return;
-    const { gpuMs, triangles } = this.stats, [width, height] = this.sceneSize;
-    const change = this.#governor.frame(interval, gpuMs, {
-      goalMs: 1000 / PACE.target, cardMs: this.#clock.exact ? gpuMs : 0, work: (width * height + triangles * TRIANGLE) / 1e6,
-      scene: Math.round(this.#night() * 2) * 2 + (globals.wetness.value > 0.3 ? 1 : 0), pressed: PACE.pressure === 'serious' || PACE.pressure === 'critical',
-    });
-    if (change === 'scale') this.#resized = true;
-    if (change === 'better') {
-      this.#ctx.log('render').info(`quality ${this.#governor.better} from the next start on`);
-      keep(this.gpu.name, this.#wish, { level: this.#governor.better!, scale: 1, ms: 0 }, BELIEF);
-    }
-    if (change === 'level') {
-      this.#ctx.log('render').info(`quality is now ${this.#governor.level}`);
-      keep(this.gpu.name, this.#wish, { level: this.#governor.level, scale: 1, ms: 0 }, DOUBT);
-      this.#applyQuality();
-    }
-  }
-
-  /** The pictures come slowly on purpose, see `app/pace.ts`: that says nothing about the machine. */
-  #rests(): boolean {
-    const { time, services } = this.#ctx;
-    return !services.tryGet('loading')?.visible && (time.paused || !document.hasFocus() || services.tryGet('menus')?.current === 'start');
-  }
-
-  /** Behind a loading screen: measures as soon as the streets around stand and all shaders are there. */
-  #calibrate(c: Calibration, interval: number): void {
-    const { services, log, time } = this.#ctx, world = services.tryGet('world'), { x, z } = this.camera.position;
-    // Whoever plays already must not be interrupted by a change of preset.
-    const broken = this.#frame > 60 && !this.#gate.covered();
-    this.#weighing = !broken && this.#calm >= CALM && (!world || world.isReady(x, z, CITY));
-    if (this.#weighing) this.#attempt!.begin();
-    if (this.#weighing && c.frame(interval, this.stats.gpuMs, 1000 / PACE.target, this.#clock.full)) {
-      this.#governor.level = c.level;
+  /** What the last picture tells the automatic quality. */
+  #measure(now: number): void {
+    const automatic = this.#automatic;
+    if (devicePixelRatio !== this.#ratio) {
+      this.#ratio = devicePixelRatio;
       this.#resized = true;
-      if (c.level !== this.#quality.level) this.#applyQuality();
     }
+    automatic.picture(now - this.#last, this.stats.gpuMs);
+    this.#last = now;
     // A game that waits draws no shadow maps, but they belong to the price of a picture.
-    if (this.#weighing && time.paused) this.scene.traverse((o) => void ((o as DirectionalLight).isDirectionalLight && o.castShadow && ((o as DirectionalLight).shadow.needsUpdate = true)));
-    if (!c.done && !broken) return;
-    const attempt = this.#attempt!;
-    this.#calibration = this.#attempt = undefined;
-    PACE.measuring = false;
-    this.#clock.unload();
-    const fit = { level: c.level, scale: broken ? 1 : c.scale, ms: broken ? 0 : c.ms };
-    this.#obey(fit);
-    if (broken) return attempt.breakOff();
-    this.#fit = fit;
-    attempt.end(fit);
-    log('render').info(`quality ${fit.level} at ${Math.round(fit.scale * 100)} %, ${fit.ms ? `${fit.ms.toFixed(1)} ms per picture at full speed` : 'card without a clock'}, for ${this.#wish} pictures a second`);
+    if (automatic.weighing && this.#ctx.time.paused) this.scene.traverse((o) => void ((o as DirectionalLight).isDirectionalLight && o.castShadow && ((o as DirectionalLight).shadow.needsUpdate = true)));
   }
 
   #rebuild(): void {
@@ -463,8 +435,8 @@ export class RenderSystem implements RenderService {
   #resize(): void {
     this.#resized = false;
     const width = Math.max(1, this.#host.clientWidth), height = Math.max(1, this.#host.clientHeight);
-    const own = this.#auto() && !this.#still, found = this.#calibration?.scale, scale = this.#ctx.settings.get('renderScale') * (own ? found ?? this.#governor.scale : 1);
-    const spare = own && (found ?? this.#governor.most) > 1, { level } = this.#quality, wanted = pixelRatio(level, width, height, devicePixelRatio, scale, this.#handheld);
+    const own = this.#auto() && !this.#still, scale = this.#ctx.settings.get('renderScale') * (own ? this.#automatic.scale : 1);
+    const spare = own && this.#automatic.spare, { level } = this.#quality, wanted = pixelRatio(level, width, height, devicePixelRatio, scale, this.#handheld);
     const canvas = this.#enlarges ? Math.max(wanted, canvasRatio(level, width, height, devicePixelRatio, this.#handheld, spare)) : wanted;
     // Nearly the same size: the few pixels more cost less than a pass that enlarges them.
     const scene = wanted > canvas * WHOLE ? canvas : wanted;
