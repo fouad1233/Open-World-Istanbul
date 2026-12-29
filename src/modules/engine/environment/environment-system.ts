@@ -223,6 +223,7 @@ export class EnvironmentSystem implements EnvironmentService {
       this.#finish();
       this.#sun.invalidate();
       this.#jump = false;
+      this.#ctx.events.emit('env:jump', { timeOfDay: this.#hours, weather: this.weather });
     } else if (!light.atmosphere.busy) {
       if (this.timeScale !== 0 || weather.changing) light.begin(this.#sky, look, altitude);
     } else if (light.atmosphere.advance(this.timeScale > 5 ? 8 : 1)) this.#finish();

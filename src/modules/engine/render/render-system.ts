@@ -162,7 +162,7 @@ export class RenderSystem implements RenderService {
       this.#attempt?.fail();
       showDeviceLoss(this.#host, ctx.settings.get('language'));
     };
-    this.#off.push(ctx.events.on('settings:changed', ({ key }) => {
+    this.#off.push(ctx.events.on('env:jump', () => this.#chain?.steady?.forget()), ctx.events.on('settings:changed', ({ key }) => {
       if (key === 'quality' || key === 'fpsLimit') this.#follow();
       if (key === 'quality' || key === 'shadows' || key === 'viewDistance' || this.#level() !== this.#quality.level) this.#applyQuality();
       else if (this.#calibration) this.#cover();

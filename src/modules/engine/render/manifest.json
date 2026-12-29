@@ -6,6 +6,6 @@
   "provides": ["render"],
   "optional": ["environment", "loading", "menus", "photos", "world", "player", "vehicles", "entities"],
   "emits": ["render:quality", "render:resize"],
-  "listens": ["settings:changed"],
+  "listens": ["settings:changed", "env:jump"],
   "order": 1
 }

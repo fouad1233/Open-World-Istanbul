@@ -32,7 +32,7 @@ flowchart LR
 
 - Time: one game minute in two real seconds (`timeScale = 0.5`, game minutes per second). The game starts on 26 May 2026 at 10:30. Istanbul is UTC+3, so the sun is highest at about 13:00, in the south (`+z`).
 - `setWeather(id, seconds)` blends (default 50 s) and keeps its choice for half a game day; then the cycle goes on. `autoWeather = false` stops the cycle for a mission.
-- `env:hour` on every full hour, `env:weather` when a new weather begins, `env:lightning` with the flash, `env:thunder` when the sound arrives.
+- `env:hour` on every full hour, `env:weather` when a new weather begins, `env:jump` when clock, date or weather have jumped and the light with them, `env:lightning` with the flash, `env:thunder` when the sound arrives.
 - `sunDirection` is the real sun. `globals.sunDirection` and `globals.sunColor` are the light that throws the shadows: the sun by day, the moon at night.
 - `globals.wetness` rises in about a minute of rain and falls over game hours, faster in the sun. `globals.snow` settles the same way. Read them in the material; do nothing else.
 - Additive materials (glows, beams) switch fog off and multiply by `environment.airTransmittance(position)`. Water and mirrors read `environment.skyColor(direction)`.
