@@ -26,6 +26,11 @@ export function packFar(b: FarData['buildings'], styles: Readonly<Record<number,
     boxes.set([b.xz[i * 2], b.xz[i * 2 + 1], b.y[i], b.yaw[i], pack(w * 10, d * 10), Math.min(65535, Math.round(tall * 10)) * 256 + Math.round(rise * 10), spec.wall, tail(spec)], i * BOX_STRIDE);
     // Towers matter from far away, low sheds do not.
     size[i] = Math.sqrt(Math.min(w, d) * Math.max(tall + rise, Math.max(w, d) * 0.6));
+    // Taken out by a landmark or by a street that runs through (`world.far.buildings`).
+    if (b.height[i] <= 0) {
+      size[i] = -1;
+      continue;
+    }
     if (spec.special === 'mosque' && Math.min(w, d) > 5.5) {
       mosques.push(b.xz[i * 2], b.y[i], b.xz[i * 2 + 1], b.yaw[i], w, d, spec.seed % 1000, i);
       size[i] = -1;

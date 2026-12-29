@@ -16,6 +16,8 @@ export const EDGE = {
   door: 4,
   /** Looks at a shopping street: shopfronts on the ground floor. */
   shops: 8,
+  /** A street runs through here (`gateways.json`): wall only above the opening. Has none of the other flags but `party`. */
+  open: 16,
 } as const;
 
 /** The order of every list below is part of the file format: append, never reorder. */

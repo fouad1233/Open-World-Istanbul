@@ -124,3 +124,19 @@ Track i is line i on the way out; the tracks of the way back follow, `back.track
 ## `index.json`, `ferries.json`
 
 `index.json` = `WorldIndex` (`src/contracts/tile.ts`). `tiles[key]`: `bytes` of the file, number of `buildings`, `land` = share of the tile that is not sea, `top` = highest building or ground in metres above the sea. Tiles that are nothing but open sea, or land that is seen only from afar, are not listed and have no file: the far city says which of the two it is. `ferries.json` = `[{ name, points: [[x, z], ...] }]`.
+
+## `gateways.json`
+
+Streets for cars that run through houses, written by `tools/geo/gateways.ts` from the packed map; types in `src/contracts/ext/gateways.ts`. `openTile` puts it into the tile, so every reader of
+`TileData` sees the same houses. Without the file the streets run into walls.
+
+| Field | |
+| --- | --- |
+| `map` | `stampOf` the index and the size of `roads.owc`: a test compares it |
+| `tiles[key].houses` | `osm`, `rings` (x, z, edge flags per corner; replaces the footprint), `gates`. Edge flag 16 = opening: wall only above it |
+| `gates[].area` `walls` `line` | ground of the passage; side walls ax, az, bx, bz with the passage on their outer side; middle of the street |
+| `tiles[key].out` | houses that are left out |
+| `tiles[key].lay` | paving where houses stood: row of `ground.json`, then x, z |
+| `tiles[key].lids` | OSM ways whose lid is taken away: it stands in the air and carries nothing |
+
+Tile-local metres. The height of a gateway is not in the file: 4.5 m to the ceiling, 4.2 m below its beams, less in low houses but never below 2.8 m (`planBuilding`).

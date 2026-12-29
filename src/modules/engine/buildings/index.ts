@@ -1,6 +1,6 @@
 import '@contracts/ext/buildings.ts';
 import type { Mesh, MeshPhysicalNodeMaterial, MeshStandardNodeMaterial } from 'three/webgpu';
-import type { DistrictStyle, EnvironmentService, GameModule, JobService, PhysicsService, QualityLevel, RenderService, TileKey, TileView, Unsubscribe, WorldService } from '@contracts';
+import type { DistrictStyle, EnvironmentService, GameModule, JobService, LightService, PhysicsService, QualityLevel, RenderService, TileKey, TileView, Unsubscribe, WorldService } from '@contracts';
 import { defaultDistrictStyle, styleBook } from '@kit/facade/index.ts';
 import { classMaterial } from '@kit/render/index.ts';
 import { TILE_SIZE } from '@kit/world/index.ts';
@@ -13,7 +13,7 @@ import { railMaterial } from './rail-material.ts';
 import { ReliefRing } from './relief-ring.ts';
 
 let render: RenderService, world: WorldService, jobs: JobService;
-let physics: PhysicsService | undefined, environment: EnvironmentService | undefined;
+let physics: PhysicsService | undefined, environment: EnvironmentService | undefined, lights: LightService | undefined;
 let textures: FacadeTextures | null = null, walls: MeshPhysicalNodeMaterial, rails: MeshStandardNodeMaterial, relief: ReliefRing, far: FarCity | null = null;
 let off: Unsubscribe[] = [];
 let pieces = 0;
@@ -47,6 +47,11 @@ async function build(view: TileView): Promise<void> {
   }, { priority, signal });
   if (level !== 'near') return;
   relief.add(view, styles);
+  // Under the ceilings of gateways.
+  if (lights) for (let i = 0; i < shell.lamps.length; i += 3) {
+    const lamp = lights.add({ position: [view.data.x + shell.lamps[i], shell.lamps[i + 1], view.data.z + shell.lamps[i + 2]], color: '#ffd9a6', intensity: 60, range: 12, when: 'night' });
+    view.onDispose(() => lamp.remove());
+  }
   if (!physics) return;
   const { addStatic } = physics, at = { position: [view.data.x, 0, view.data.z] as const, yaw: 0 };
   for (const c of shell.colliders) if (c) await jobs.main(() => view.onDispose(addStatic.call(physics, [{ shape: 'mesh', ...c }], at, 'static')), { priority, signal });
@@ -79,6 +84,7 @@ export default {
     jobs = services.get('jobs');
     physics = services.tryGet('physics');
     environment = services.tryGet('environment');
+    lights = services.tryGet('lights');
     textures = facadeTextures(await jobs.run('buildings/bays', null, { priority: 150 }));
     walls = facadeMaterial(textures);
     rails = railMaterial();

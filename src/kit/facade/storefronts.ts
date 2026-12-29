@@ -35,7 +35,8 @@ export function storefrontSlots(tile: TileData, building: number, styles: StyleB
   const spec = buildingSpec(recordOf(b, building), style, overrides[osmKey(b.osm[building])]);
   if (spec.special) return [];
   const out: StorefrontSlot[] = [], at = new Map<number, number>();
-  for (const run of planBuilding(tile, building, spec, style.shopfronts).runs) {
+  const plan = planBuilding(tile, building, spec, style.shopfronts);
+  for (const run of plan.runs) {
     if (run.role !== 'ground' && run.role !== 'whole') continue;
     for (let i = 0; i < run.bays; i++) {
       const kind = bayKind(run.ground, i);
@@ -46,7 +47,7 @@ export function storefrontSlots(tile: TileData, building: number, styles: StyleB
       at.set(run.edge, index + 1);
       out.push({
         x: run.ax + run.tx * u, y: run.level, z: run.az + run.tz * u, width: run.bayW - 0.3, height: run.groundH, yaw: Math.atan2(-run.nx, -run.nz),
-        overhang: run.role === 'ground' ? spec.recess : 0, kind: kind === GROUND_BAY.shop ? 'shop' : kind === GROUND_BAY.cafe ? 'cafe' : 'shutter', door: kind !== GROUND_BAY.shutter, edge: run.edge, index,
+        overhang: run.role === 'ground' ? plan.spec.recess : 0, kind: kind === GROUND_BAY.shop ? 'shop' : kind === GROUND_BAY.cafe ? 'cafe' : 'shutter', door: kind !== GROUND_BAY.shutter, edge: run.edge, index,
       });
     }
   }

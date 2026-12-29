@@ -152,6 +152,8 @@ function courses(o: ReliefOut, plan: BuildingPlan, run: WallRun, f: Frame, stree
     if (y - 0.2 < run.y0 + 0.05 || y > run.y1 - 0.5) continue;
     o.fine.paint('limestone-smooth', spec.trim).frame(f).box(0, L, y - 0.2, y, 0, 0.07, front | top | bottom);
   }
+  // The cornice runs on above a gateway, not along its lintel.
+  if (run.flags & EDGE.open && run.y1 < plan.eaves - 0.1) return;
   const rich = spec.style === 'levantine' || spec.style === 'civic' || spec.style === 'ottoman';
   if (!rich || (!street && run.role !== 'front' && run.role !== 'cheek')) return;
   const y = Math.min(plan.eaves, run.y1);
@@ -161,7 +163,7 @@ function courses(o: ReliefOut, plan: BuildingPlan, run: WallRun, f: Frame, stree
 
 function gutter(s: Soup, plan: BuildingPlan, run: WallRun, f: Frame, street: boolean): void {
   const { spec } = plan, L = run.length;
-  if (spec.style === 'glass-tower' || spec.floors > 12 || L < 2.5) return;
+  if (spec.style === 'glass-tower' || spec.floors > 12 || L < 2.5 || run.flags & EDGE.open) return;
   if (!street && roll(run.seed, 6) < 0.5) return;
   const u = roll(run.seed, 7) < 0.5 ? 0.14 : L - 0.14, low = Math.max(run.y0, run.role === 'upper' ? run.y0 : run.ga + (run.gb - run.ga) * (u / L)), c = roll(spec.seed, 64) < 0.5 ? 0xc9c7bf : shade(spec.wall, 0.8);
   s.paint('metal-painted', c).frame(f).box(u - 0.05, u + 0.05, low, plan.eaves - 0.1, 0.03, 0.13, front | left | right);

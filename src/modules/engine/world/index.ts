@@ -33,9 +33,16 @@ export default {
       files = new SyntheticFiles(PACK, jobs);
       index = await files.index();
     }
+    const list = files.gateways?.().catch(() => null);
     const bytes = await files.far((r) => say(`İstanbul indiriliyor: %${Math.round(r * 100)}`, `Downloading Istanbul: ${Math.round(r * 100)}%`));
     const far: FarData = await jobs.run('world/far', bytes, { transfer: [bytes] });
 
+    const gateways = await list;
+    if (gateways) {
+      // Houses that make way for a street are missing in the distance as well.
+      const out = new Set(Object.values(gateways.tiles).flatMap((t) => t.out));
+      far.buildings.osm.forEach((id, i) => void (out.has(id) && (far.buildings.height[i] = 0)));
+    } else log.warn('no list of gateways (tools/geo/gateways.ts): streets run through houses');
     const quality = services.tryGet('render')?.quality;
     // Screenshots name their place; nothing else has to load first.
     const asked = params.has('shot') ? params.get('at')?.split(',').map(Number) : undefined;
@@ -46,7 +53,7 @@ export default {
       return player && (player.x !== 0 || player.z !== 0) ? player : first;
     };
     world = new WorldMap({
-      ctx, pack: PACK, files, index, far, manifests: Object.values(DISTRICTS),
+      ctx, pack: PACK, files, gateways, index, far, manifests: Object.values(DISTRICTS),
       rings: quality ? { near: quality.nearRadius, mid: quality.midRadius } : { ...DEFAULT_RINGS },
       focus,
     });

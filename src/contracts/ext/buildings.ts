@@ -33,6 +33,8 @@ export interface BuildingShell {
   high: number;
   /** Near only: walls and roofs of every 128 m cell, row by row from the north-west. */
   colliders: Array<TriangleArrays | null>;
+  /** Lamps under the ceilings of gateways: x, y, z. */
+  lamps: Float32Array;
 }
 
 interface TileJob {

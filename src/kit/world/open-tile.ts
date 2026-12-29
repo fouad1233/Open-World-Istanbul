@@ -2,6 +2,7 @@ import type { LocalClear, PolygonSet, TileBarriers, TileBuildings, TileData, Til
 import { gunzip } from '../../core/columns/columns.ts';
 import { HEIGHT_ROW, TILE_SIZE } from './constants.ts';
 import { decodeTile } from './decode-tile.ts';
+import { openHouses } from './gateways.ts';
 import { sampleHeight } from './heights.ts';
 import { EDGE, osmKey } from './tables.ts';
 import { inZone, patchHeight } from './zones.ts';
@@ -26,8 +27,8 @@ export function openTile(source: TileSource): Promise<TileData> {
   return tile;
 }
 
-/** Patches first (they move the ground), then clear zones. Exported for tests. */
-export function applyEdits(tile: TileData, edits: Pick<TileSource, 'patches' | 'clears'>): TileData {
+/** Patches first (they move the ground), then streets through houses, then clear zones. Exported for tests. */
+export function applyEdits(tile: TileData, edits: Pick<TileSource, 'patches' | 'clears' | 'openings'>): TileData {
   let out = tile;
   if (edits.patches.length) {
     const heights = Float32Array.from(tile.heights);
@@ -35,6 +36,7 @@ export function applyEdits(tile: TileData, edits: Pick<TileSource, 'patches' | '
     for (let j = 0, k = 0; j < HEIGHT_ROW; j++) for (let i = 0; i < HEIGHT_ROW; i++, k++) heights[k] = patchHeight(edits.patches, tile.x + (i - 1) * cell, tile.z + (j - 1) * cell, heights[k]);
     out = { ...out, heights, buildings: settle(out.buildings, tile.heights, heights) };
   }
+  if (edits.openings) out = openHouses(out, edits.openings);
   if (edits.clears.length) out = clear(out, edits.clears);
   return out;
 }
@@ -62,7 +64,7 @@ function settle(b: TileBuildings, before: Float32Array, after: Float32Array): Ti
 
 function clear(tile: TileData, clears: readonly LocalClear[]): TileData {
   const zones = (what: LocalClear['what'][number]): LocalClear[] => clears.filter((c) => c.what.includes(what));
-  const out = { ...tile };
+  const out: { -readonly [K in keyof TileData]: TileData[K] } = { ...tile };
 
   const forBuildings = zones('buildings');
   if (forBuildings.length) {
@@ -85,6 +87,7 @@ function clear(tile: TileData, clears: readonly LocalClear[]): TileData {
       };
       const place = new Map(keep.map((old, now) => [old, now]));
       out.pois = tile.pois.map((p) => (p.building < 0 ? p : { ...p, building: place.get(p.building) ?? -1 }));
+      out.gates = tile.gates?.flatMap((g) => (place.has(g.building) ? [{ ...g, building: place.get(g.building)! }] : []));
     }
   }
 
