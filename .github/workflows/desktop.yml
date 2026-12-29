@@ -1,5 +1,5 @@
 name: desktop
-# Temporary: how often does the program of the candidate lose the card of GitHub's virtual Mac?
+# Temporary: changes of the preset inside the game on GitHub's Mac.
 on:
   workflow_dispatch:
 permissions:
@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        try: [1, 2, 3, 4, 5]
+        try: [1]
     defaults:
       run:
         shell: bash
@@ -50,28 +50,8 @@ jobs:
         timeout-minutes: 30
         run: |
           mkdir try all; ditto -x -k dist/*.zip try
-          for n in 1 2 3; do
-            # Every start is the first one: no answers of the calibration, no shaders from before.
-            rm -rf "$HOME/Library/Application Support/Open World Istanbul" "$HOME/Library/Caches/"*orld*stanbul* smoke; mkdir smoke
-            begin=$SECONDS
-            if try/*/"Open World Istanbul.app/Contents/MacOS/Open World Istanbul" --smoke=smoke > smoke/said.txt 2>&1; then r=good; else r=BAD; fi
-            echo "start $n: $r after $((SECONDS - begin)) s; $(grep -o 'Assertion failed.*' smoke/said.txt | head -1); $(grep -o '"trouble": "[^"]*"' smoke/log.json); $(vm_stat | grep -E 'free|compressor' | tr -s ' ' | tr '\n' ' ')" | tee -a all/results.txt
-            grep -E 'secondsToStart|secondsToCity|framesPerSecond|"quality"' smoke/log.json | tee -a all/results.txt
-            mv smoke all/$n
-          done
-          sleep 5; mkdir -p all/crashes; cp "$HOME/Library/Logs/DiagnosticReports/"* all/crashes/ 2>/dev/null || true; sudo cp /Library/Logs/DiagnosticReports/* all/crashes/ 2>/dev/null || true; sudo chmod -R a+r all/crashes; ls all/crashes
-          for f in all/crashes/*.ips; do [ -f "$f" ] && { echo "== $f"; python3 - "$f" <<'PY'
-          import json, sys
-          t = open(sys.argv[1]).read().split('\n', 1)
-          try: r = json.loads(t[1])
-          except Exception as e: print(t[1][:3000]); sys.exit()
-          print(r.get('procName'), r.get('termination'), r.get('asi'))
-          images = r.get('usedImages', [])
-          for th in r.get('threads', []):
-              if not th.get('triggered'): continue
-              for f in th.get('frames', [])[:40]: print('  ', images[f['imageIndex']].get('name'), f.get('symbol'), f.get('imageOffset'))
-          PY
-          }; done
+          mkdir smoke
+          try/*/"Open World Istanbul.app/Contents/MacOS/Open World Istanbul" --smoke=smoke 2>&1 | tail -20; cat smoke/log.json; mv smoke all/1
       - uses: actions/upload-artifact@v7
         if: always()
         with:

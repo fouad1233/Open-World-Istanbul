@@ -66,29 +66,29 @@ async function smoke(win, target, load) {
     await picture('2-city');
     // The question of a new game covers half of the street.
     await ask(() => [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Eğitimi geç'))?.click());
-    // The first click on the picture catches the mouse, so that it turns the view.
-    const [width, height] = win.getContentSize(), at = { x: width >> 1, y: height >> 1, button: 'left', clickCount: 1 };
-    await sleep(2000);
-    page.sendInputEvent({ type: 'mouseDown', ...at });
-    page.sendInputEvent({ type: 'mouseUp', ...at });
-    await sleep(2000);
-    log.mouseCaught = await ask(() => document.pointerLockElement !== null);
-    // On a weak card the game covers itself for a moment to change its preset; that is not a picture to count.
-    for (let tries = 0; tries < 5; tries++) {
-      await until(stands);
-      const { covered, ...seen } = await ask(count, COUNT);
-      Object.assign(log, seen);
-      if (!covered) break;
-    }
-    await until(stands);
-    if (isSheet(await picture('3-later'))) throw new Error('the picture is empty');
-    if (log.notRunning.length) throw new Error('modules do not run');
-    win.setFullScreen(true);
-    // A Mac takes its time to slide the window over, and a larger picture needs new shaders.
+    await sleep(3000);
+    log.steps = [];
+    // Temporary: every change of the preset inside the game, at the start and after a jump to another quarter.
+    const step = async (name, level) => {
+      const from = Date.now();
+      await ask((l) => window.owi.settings.set('quality', l), level);
+      await sleep(1500);
+      const ready = await Promise.race([until(() => { const r = window.owi.services.get('render'); return r.compiling === 0 && !window.owi.services.tryGet('loading')?.visible; }).then(() => true), sleep(150000).then(() => false)]);
+      await sleep(3000);
+      await picture(name);
+      log.steps.push({ name, ready, seconds: Math.round((Date.now() - from) / 1000), ...(await ask(() => { const s = window.owi.services, r = s.get('render'), p = s.get('player').position; return { level: r.quality.level, scene: r.sceneSize, calls: r.stats.drawCalls, triangles: r.stats.triangles, feet: p.y, ground: s.get('world').groundHeight(p.x, p.z), pool: document.title }; })) });
+      writeFileSync(join(folder, 'steps.json'), JSON.stringify(log.steps, null, 1));
+    };
+    for (const [i, l] of ['low', 'medium', 'high', 'low'].entries()) await step(`a${i}-${l}`, l);
+    await ask(async () => {
+      const { services } = window.owi, yaw = (-60 * Math.PI) / 180, p = services.get('world').toLocal([41.0440, 29.0155]);
+      await services.get('player').teleport({ x: p.x, z: p.z }, yaw);
+      services.get('camera').lookTo(yaw, -0.05);
+      services.tryGet('environment')?.setTime(12);
+      services.tryGet('environment')?.setWeather?.('clear', 0);
+    });
     await sleep(4000);
-    await Promise.race([until(() => window.owi.services.get('render').compiling === 0).then(() => until(stands)), sleep(60000)]);
-    log.fullScreen = win.isFullScreen() && (await ask(() => document.fullscreenElement !== null));
-    await picture('4-full-screen');
+    for (const [i, l] of ['low', 'medium', 'high', 'medium', 'low'].entries()) await step(`b${i}-${l}`, l);
     page.debugger.detach();
     page.setBackgroundThrottling(true);
     await ask(() => document.addEventListener('visibilitychange', () => console.log('smoke: out of sight')));
