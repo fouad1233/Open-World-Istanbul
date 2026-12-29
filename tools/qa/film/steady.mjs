@@ -12,7 +12,8 @@
  * of a picture without pauses, for real cards). `walk:2@istiklal/15/rain` = two seconds at another place, hour and weather in the same session.
  * --run: seconds the car drives before its film begins.
  * --without: wind, leaf-shadows (switched off in the running game), grain, sharpening (the source is changed on its way to the browser), smoothing (F3: antialias none).
- * --ways keeps what the smoothing over time works with: the small picture (8 bits, brightness in alpha) and for every pixel of it way (2), farthest metres around, thin line (-1 = no past), half floats.
+ * --ways keeps what the smoothing over time works with: the small picture (8 bits, brightness in alpha) and for every pixel of it way (2), farthest metres around, thin line (-1 = no past), half floats;
+ * and the last shadow map that was drawn (`sun`, one float per texel).
  * --set "label:value;..." turns switches of the F3 panel, `_` for spaces. --place, --time, --weather, --query, --webgl, --seconds, --fps as they say.
  */
 import { createRequire } from 'node:module';
@@ -188,7 +189,7 @@ try {
         if (i < 0) continue;
         const stem = `${folder}/${String(i).padStart(4, '0')}`;
         writeFileSync(`${stem}.png`, Buffer.from(image, 'base64'));
-        for (const part of ['way', 'small']) if (camera.inside) {
+        for (const part of ['way', 'small', 'sun']) if (camera.inside?.[part]) {
           writeFileSync(`${stem}.${part}`, deflateSync(Buffer.from(camera.inside[part], 'base64'), { level: 1 }));
           delete camera.inside[part];
         }

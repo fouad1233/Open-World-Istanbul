@@ -127,7 +127,7 @@ def judge(folder):
             colours = np.array([[60, 200, 60], [255, 80, 40], [150, 110, 90], [120, 120, 130], [90, 90, 220], [150, 200, 255], [240, 220, 60], [255, 60, 220]], np.uint8)
             Image.blend(Image.fromarray(colours[region]), Image.fromarray(f.load(i)['rgb'][::STEP, ::STEP].astype(np.uint8)), .5).save(f.folder / 'regions.jpg', quality=85)
     Image.fromarray(np.clip(total / (f.n - 2) * 8, 0, 255).astype(np.uint8)).save(f.folder / 'flicker.jpg', quality=88)
-    table = {REGIONS[k]: [float(np.mean([s[j] for s in v])) for j in range(5)] + [float(np.mean(sharp[k])), max((s[0], s[5]) for s in v)] for k, v in sums.items() if v}
+    table = {REGIONS[k]: [float(np.mean([s[j] for s in v])) for j in range(5)] + [float(np.mean(sharp[k])), max((float(s[0]), s[5]) for s in v)] for k, v in sums.items() if v}
     (f.folder / 'flicker.json').write_text(json.dumps(table)); return table
 
 if __name__ == '__main__':

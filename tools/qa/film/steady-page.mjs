@@ -1,6 +1,6 @@
 /** The part of `steady.mjs` that runs in the page: one picture, its depth and its camera, taken in the same moment. */
 import { FloatType, NearestFilter, NodeMaterial, QuadMesh, RedFormat, RenderTarget } from 'three/webgpu';
-import { texture, uv, vec4 } from 'three/tsl';
+import { ivec2, screenCoordinate, texture, textureLoad, uv, vec4 } from 'three/tsl';
 import { metresOf } from '/src/modules/engine/render/small-picture.ts';
 
 const base64 = (buffer) => new Promise((done) => {
@@ -11,7 +11,7 @@ const base64 = (buffer) => new Promise((done) => {
 
 export async function watch(render) {
   const { renderer, camera, canvas } = render, metres = metresOf(camera), aim = renderer.setRenderTarget.bind(renderer);
-  let scene = null, made = null, ways = null, small = null, shift = null;
+  let scene = null, made = null, ways = null, small = null, sun = null, shift = null;
   // The target of the scene pass belongs to the chain of effects, which tells nobody about it.
   renderer.setRenderTarget = (target, ...rest) => {
     if (target?.depthTexture && target.texture?.name === 'output' && target.width === render.sceneSize[0]) {
@@ -22,9 +22,10 @@ export async function watch(render) {
     }
     if (target?.texture?.name.startsWith('steady_way')) ways = target;
     if (target?.texture?.name === 'steady_small') small = target;
+    if (target?.depthTexture?.name === 'sun shadow') sun = target;
     return aim(target, ...rest);
   };
-  const quad = new QuadMesh(new NodeMaterial()), far = new RenderTarget(1, 1, { depthBuffer: false, type: FloatType, format: RedFormat, minFilter: NearestFilter, magFilter: NearestFilter });
+  const quad = new QuadMesh(new NodeMaterial()), light = new QuadMesh(new NodeMaterial()), far = new RenderTarget(1, 1, { depthBuffer: false, type: FloatType, format: RedFormat, minFilter: NearestFilter, magFilter: NearestFilter });
   return {
     /** Pictures one after the other, each waited for. Medians: from the order to its end, and what is left of that when the processor is done. The clock of the page is not the real one here. */
     async pace(count) {
@@ -65,6 +66,15 @@ export async function watch(render) {
         return base64(px.buffer.slice(px.byteOffset, px.byteOffset + px.byteLength));
       };
       if (inside && ways) shot.inside = { shift, way: await dump(ways), small: await dump(small) };
+      if (inside && sun) {
+        const { width, height } = sun;
+        light.material.fragmentNode ??= vec4(textureLoad(sun.depthTexture, ivec2(screenCoordinate.xy)).r, 0, 0, 1);
+        far.setSize(width, height);
+        aim(far);
+        light.render(renderer);
+        aim(null);
+        shot.inside.sun = await dump(far);
+      }
       // Place, turn and half size of whatever has a way of its own.
       const eye = camera.position, near = (p, d) => Math.hypot(p.x - eye.x, p.y - eye.y, p.z - eye.z) < d, pose = (e, half) => [e.position.x, e.position.y, e.position.z, ...(e.turn ? [e.turn.x, e.turn.y, e.turn.z, e.turn.w] : [0, Math.sin(e.yaw / 2), 0, Math.cos(e.yaw / 2)]), ...half];
       const { all } = window.__qa.service('vehicles'), mine = window.__qa.player.vehicle, size = (v) => [v.def.dimensions.width / 2 + 0.2, v.def.dimensions.height + 0.2, v.def.dimensions.length / 2 + 0.2];
