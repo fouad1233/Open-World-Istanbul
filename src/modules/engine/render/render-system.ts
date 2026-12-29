@@ -334,7 +334,8 @@ export class RenderSystem implements RenderService {
       card: gpu.name, software: gpu.software, handheld: this.#handheld,
       get clock() { return system.#clock.own; },
       get full() { return system.#clock.full; },
-      get automatic() { return system.#auto() && !system.#still; },
+      // A card that is gone draws no more pictures, and a search would never end.
+      get automatic() { return system.#auto() && !system.#still && !system.#lost; },
       get wish() { return system.#wish; },
       get goalMs() { return 1000 / PACE.target; },
       get covered() { return !!services.tryGet('loading')?.visible; },
