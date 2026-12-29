@@ -11,13 +11,18 @@ import { streetsOf } from '../../../src/modules/engine/street-props/jobs/city.ts
 import { planTile } from '../../../src/modules/engine/street-props/plan/plan.ts';
 import { city } from '../../../src/modules/engine/street-props/plan/real-tiles.ts';
 import { collisions, outlineOf, ringsOf, Streets } from './streets.ts';
+import { buildGates } from '../../../src/modules/engine/buildings/shell/gateway.ts';
 import { planOf } from '../../../src/modules/engine/buildings/shell/shell.ts';
+import { Soup } from '../../../src/modules/engine/buildings/shell/soup.ts';
 
 const ROOT = new URL('../../../', import.meta.url), WORLD = new URL('public/worlds/istanbul/', ROOT), here = existsSync(new URL('roads.owc', WORLD));
 const read = (file: string): ArrayBuffer => {
   const b = readFileSync(new URL(file, WORLD));
   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
 };
+/** x, z, y. */
+type Corner = readonly [number, number, number];
+const lengthBetween = ([a, b]: readonly [Corner, Corner]): number => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const json = <T,>(url: URL): T => JSON.parse(readFileSync(url, 'utf8')) as T;
 
 describe.runIf(here)('streets through the houses of the city', () => {
@@ -28,7 +33,7 @@ describe.runIf(here)('streets through the houses of the city', () => {
     expect(list.map).toBe(stampOf(index, read('roads.owc').byteLength));
   });
 
-  it('meet no closed wall: two wheels and the middle of every street through a house', { timeout: 120_000 }, async () => {
+  it('meet no wall and no post: two wheels and the middle of every street through a house', { timeout: 120_000 }, async () => {
     const streets = new Streets(await openRoads(read('roads.owc'))), manifests = readdirSync(new URL('src/content/districts/', ROOT)).map((d) => new URL(`src/content/districts/${d}/district.json`, ROOT)).filter((u) => existsSync(u)).map((u) => json<DistrictManifest>(u)), districts: Record<number, { id: string; style: DistrictManifest['style'] }> = {};
     index.neighbourhoods.forEach((n, k) => {
       const d = manifests.find((m) => m.neighbourhoods.includes(`${n.municipality}/${n.name}`));
@@ -51,7 +56,15 @@ describe.runIf(here)('streets through the houses of the city', () => {
           low = Math.min(low, g.top - g.road);
         }
         const walls = [...plan.runs.map((r) => [r.ax, r.az, r.bx, r.bz, r.y0, r.y1]), ...plan.gates.flatMap((g) => Array.from({ length: g.walls.length / 4 }, (_, k) => [...g.walls.slice(k * 4, k * 4 + 4), g.low - 0.5, g.top]))];
-        for (const { edge, x, z } of collisions(streets, old, ringsOf(old, was.get(h.osm)!), walls)) faults.push(`${osmKey(h.osm)} in ${key}: ${streets.roads.names[streets.roads.edges.name[edge]!] || 'a street'} meets a wall at ${x},${z}`);
+        // Everything else that is built into a passage: posts, beams, lamps. Seen from above an upright triangle is a line.
+        const parts = new Soup();
+        buildGates(parts, plan, []);
+        const { positions: q, indices: k } = parts.done() ?? { positions: [], indices: [] };
+        for (let i = 0; i < k.length; i += 3) {
+          const [a, b, c] = [0, 1, 2].map((n) => [q[k[i + n]! * 3]!, q[k[i + n]! * 3 + 2]!, q[k[i + n]! * 3 + 1]!] as const) as [Corner, Corner, Corner], [p1, p2] = ([[a, b], [b, c], [c, a]] as const).reduce((m, e) => (lengthBetween(e) > lengthBetween(m) ? e : m));
+          walls.push([p1[0], p1[1], p2[0], p2[1], Math.min(a[2], b[2], c[2]), Math.max(a[2], b[2], c[2])]);
+        }
+        for (const { edge, x, z } of collisions(streets, old, ringsOf(old, was.get(h.osm)!), walls)) faults.push(`${osmKey(h.osm)} in ${key}: ${streets.roads.names[streets.roads.edges.name[edge]!] || 'a street'} meets a wall or a post at ${x},${z}`);
       }
     }
     expect(gates).toBeGreaterThan(100);

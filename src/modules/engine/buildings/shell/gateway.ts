@@ -20,7 +20,7 @@ export function buildGates(s: Soup, plan: BuildingPlan, lamps: number[]): void {
     inside(s, plan, g, mouths);
     ceiling(s, plan, g, mouths, lamps);
   }
-  for (const m of mouths) if (!(m.flags & EDGE.party)) frame(s, plan, m);
+  for (const m of mouths) if (!(m.flags & EDGE.party)) frame(s, plan, m, mouths);
 }
 
 /** The sky reaches a few metres into a passage. */
@@ -77,14 +77,19 @@ function ceiling(s: Soup, plan: BuildingPlan, { area, line, top: y, road }: Plan
   });
 }
 
-/** Posts in the corners of the opening and a head above it; many posts are painted black and yellow because somebody has hit them. */
-function frame(s: Soup, plan: BuildingPlan, m: WallRun): void {
+/**
+ * Posts in the corners of the opening and a head above it; many posts are painted black and yellow because somebody has hit them.
+ * Where the wall has a corner in the middle of an opening the street goes on: no post there.
+ */
+function frame(s: Soup, plan: BuildingPlan, m: WallRun, mouths: readonly WallRun[]): void {
   const { spec } = plan, L = m.length, stone = ['levantine', 'civic', 'ottoman', 'yali', 'timber'].includes(spec.style), low = Math.min(m.ga, m.gb) - 0.4, high = Math.max(m.ga, m.gb), look = (): Soup => s.paint(stone ? 'limestone-smooth' : 'concrete', stone ? spec.trim : shade(spec.trim, 0.78));
-  if (L < 2.6) return;
+  const goesOn = (x: number, z: number): boolean => mouths.some((o) => o !== m && Math.min(Math.hypot(o.ax - x, o.az - z), Math.hypot(o.bx - x, o.bz - z)) < 0.05), first = goesOn(m.ax, m.az), last = goesOn(m.bx, m.bz);
+  if (L < 2.6 && !first && !last) return;
   s.frame({ x: m.ax, y: 0, z: m.az, tx: m.tx, tz: m.tz, nx: m.nx, nz: m.nz });
   look().box(0, L, m.y0, m.y0 + 0.26, 0, 0.08, front | top | bottom | left | right);
   const warned = !stone && roll(spec.seed, 91) < 0.4;
-  for (const [u0, u1, inner] of [[0, 0.22, right], [L - 0.22, L, left]] as const) {
+  for (const [u0, u1, inner, free] of [[0, 0.22, right, first], [L - 0.22, L, left, last]] as const) {
+    if (free) continue;
     look().box(u0, u1, warned ? high + 1.2 : low, m.y0, -0.22, 0.08, front | back | left | right);
     if (warned) for (let k = -2; k < 6; k++) s.paint('metal-painted', k % 2 ? 0x1f1f1f : 0xd9a514, 0.85).box(u0, u1, high + k * 0.2, high + (k + 1) * 0.2, -0.22, 0.08, front | back | inner | (inner === right ? left : right));
   }
