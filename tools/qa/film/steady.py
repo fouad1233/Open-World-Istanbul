@@ -88,6 +88,8 @@ class Film:
         read = [r.copy() for r in read]
         for key, now in self.boxes(i).items():
             q = world @ np.linalg.inv(pose(now)).T; own = (np.abs(q[..., 0]) < now[7]) & (q[..., 1] > .06) & (q[..., 1] < now[8]) & (np.abs(q[..., 2]) < now[9])
+            # The shadow under it goes with it and the road does not: neither way is right there.
+            seen[(np.abs(q[..., 0]) < now[7] + 1) & (np.abs(q[..., 2]) < now[9] + 1) & (np.abs(q[..., 1]) <= .06 + z * .004)] = False
             if not own.any(): continue
             region[own] = 6 if key == 'car' else 7; seen[own] = True
             for n, (o, k) in enumerate(((a, i - 1), (c, i + 1))):
