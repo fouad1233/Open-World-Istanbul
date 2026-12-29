@@ -8,7 +8,7 @@ interface Counted { usedTimes: number; kept?: true }
 interface Insides {
   _objects?: { createRenderObject?(...about: unknown[]): RenderObject };
   _bindings?: { get(object: RenderObject): { initialized?: boolean }; delete(object: RenderObject): unknown; deleteForRender?(object: RenderObject): void };
-  _nodes?: { getForRender?(object: RenderObject): Counted };
+  _nodes?: { getForRender?(object: RenderObject): Counted; get(object: RenderObject): { nodeBuilderState?: unknown } };
   _pipelines?: { getForRender?(object: RenderObject, promises?: Promise<unknown>[] | null): Counted & { vertexProgram?: Counted; fragmentProgram?: Counted } };
 }
 
@@ -18,6 +18,9 @@ interface Insides {
  *   passes through would leave some 40 MB behind.
  * - What was looked up but never drawn is not taken off the list of those who use the shared buffers, because it was never on it. Otherwise the
  *   buffers are destroyed while everybody needs them, and the picture stays black.
+ * - What was looked up but left out of the picture for lack of time (`shader-gate.ts`) has no shader yet. When it leaves, the renderer asks its record for
+ *   buffers of its own and has the shader written for that: between two pictures, when the list of lights is empty. All others of its kind
+ *   would take that shader from then on, and streets and roofs would lie in a shade that nothing throws.
  * - Shaders stay when their last user leaves. Whoever comes back must not wait until they are built again.
  */
 export function keepBooks(renderer: WebGPURenderer): void {
@@ -30,7 +33,7 @@ export function keepBooks(renderer: WebGPURenderer): void {
     geometry.removeEventListener('dispose', clear);
     // The renderer moves this listener along when the thing gets another geometry.
     object.onGeometryDispose = () => {
-      clear();
+      if (nodes.get(object).nodeBuilderState) clear();
       object.dispose();
     };
     geometry.addEventListener('dispose', object.onGeometryDispose);

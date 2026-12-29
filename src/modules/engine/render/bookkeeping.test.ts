@@ -6,12 +6,12 @@ interface Entry { name: string; geometry: BufferGeometry; onGeometryDispose(): v
 
 /** The renderer's records as three.js 0.188 keeps them, without a graphics card. */
 function books() {
-  const records = new Set<Entry>(), drawn = new Set<Entry>(), forgotten: string[] = [], shader = { usedTimes: 0 }, vertexProgram = { usedTimes: 0 }, pipeline = { usedTimes: 0, vertexProgram };
+  const records = new Set<Entry>(), drawn = new Set<Entry>(), forgotten: string[] = [], asked: string[] = [], shader = { usedTimes: 0 }, vertexProgram = { usedTimes: 0 }, pipeline = { usedTimes: 0, vertexProgram };
   const inside = {
     _objects: {
       createRenderObject(name: string, geometry: BufferGeometry): Entry {
         const e: Entry = {
-          name, geometry, onGeometryDispose: () => {},
+          name, geometry, onGeometryDispose: () => void asked.push(name),
           dispose() {
             e.geometry.removeEventListener('dispose', e.onGeometryDispose);
             inside._bindings.deleteForRender(e);
@@ -24,11 +24,11 @@ function books() {
       },
     },
     _bindings: { get: (e: Entry) => ({ initialized: drawn.has(e) }), delete() {}, deleteForRender: (e: Entry) => void forgotten.push(e.name) },
-    _nodes: { getForRender: () => (shader.usedTimes++, shader) },
+    _nodes: { getForRender: () => (shader.usedTimes++, shader), get: (e: Entry) => ({ nodeBuilderState: drawn.has(e) ? shader : undefined }) },
     _pipelines: { getForRender: () => pipeline },
   };
   keepBooks(inside as unknown as WebGPURenderer);
-  return { inside, records, drawn, forgotten, shader, pipeline, vertexProgram };
+  return { inside, records, drawn, forgotten, asked, shader, pipeline, vertexProgram };
 }
 
 it('ends the record of a thing with its geometry, also after an exchange', () => {
@@ -52,6 +52,16 @@ it('takes nothing off the list of the shared buffers that was never drawn', () =
   b.dispose();
   a.dispose();
   expect(forgotten).toEqual(['drawn']);
+});
+
+it('asks nothing of a thing that leaves without ever having had a shader', () => {
+  const { inside, records, drawn, asked } = books(), a = new BufferGeometry(), b = new BufferGeometry();
+  drawn.add(inside._objects.createRenderObject('drawn', a));
+  inside._objects.createRenderObject('left out', b);
+  b.dispose();
+  a.dispose();
+  expect(asked).toEqual(['drawn']);
+  expect(records.size).toBe(0);
 });
 
 it('counts one user more for every shader, once', () => {
