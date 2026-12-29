@@ -242,6 +242,36 @@ describe('Governor', () => {
     expect(g.level).toBe('medium');
   });
 
+  it('begins a poorer preset with no more pixels than the richer one had last', () => {
+    const g = new Governor('high', 'ultra');
+    let scale = 1;
+    for (let i = 0; i < 5000 && g.level === 'high'; i++) {
+      ({ scale } = g);
+      g.frame(100, 0);
+    }
+    expect(scale).toBeLessThan(1);
+    expect([g.level, g.scale]).toEqual(['medium', scale]);
+  });
+
+  it('does not send a card back because the refreshes of the screen hide what a poorer preset has won', () => {
+    // 51 and 42 ms are three refreshes both.
+    for (const [most, level] of [[undefined, 'medium'], [1, 'high']] as const) {
+      const g = new Governor('high', 'ultra', most);
+      for (let i = 0; i < 2000 && g.level === 'high'; i++) g.frame(50, 51, { goalMs: 33.3 });
+      for (let i = 0; i < 90; i++) g.frame(50, 42, { goalMs: 33.3 });
+      // A card that was measured is not the limit: it waits for the processor.
+      expect(g.level).toBe(level);
+    }
+  });
+
+  it('recommends nothing to a card that was measured, or because of a clock that says next to nothing', () => {
+    for (const [most, gpuMs, better] of [[undefined, 3, 'high'], [1, 3, undefined], [undefined, 0.1, undefined]] as const) {
+      const g = new Governor('medium', 'high', most);
+      for (let i = 0; i < 2000; i++) g.frame(16.7, gpuMs);
+      expect(g.better).toBe(better);
+    }
+  });
+
   it('keeps the picture sharp when the processor is the limit', () => {
     const g = new Governor('low', 'low');
     play(g, { gpu: { low: 4, medium: 5, high: 6, ultra: 7 }, cpu: 25 }, 60);

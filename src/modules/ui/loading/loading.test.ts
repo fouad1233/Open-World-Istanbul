@@ -55,6 +55,27 @@ describe('settled', () => {
   });
 });
 
+describe('settled on a slow computer', () => {
+  /** Second in which a cover opens whose pictures take `each` seconds and are calm from `calm` on. */
+  const opens = (each: number, calm: number, { measured = 0, street = 0 } = {}): number => {
+    const s = new Settled(12, 60);
+    for (let t = each; t < 400; t += each) if (s.step(each, t < Math.max(calm, measured, street), 0, t < measured, t >= street)) return t;
+    return Infinity;
+  };
+  it('five calm seconds are enough, but not two pictures', () => {
+    expect(opens(3, 30)).toBe(36);
+    expect(opens(8, 32)).toBe(48);
+    expect(opens(0.5, 30)).toBe(35);
+    expect(opens(1 / 64, 30)).toBeCloseTo(30 + 11 / 64, 5);
+  });
+  it('waits for the street the card is to be measured with, four minutes at most', () => {
+    expect(opens(1, 5, { street: 150, measured: 160 })).toBe(160);
+    expect(opens(1, 5, { street: 1000, measured: 1000 })).toBe(240);
+    // A card that is known needs no street to be measured with.
+    expect(opens(1, 5, { street: 150 })).toBe(60);
+  });
+});
+
 describe('the way on the map', () => {
   it('uses the frame of the world', () => {
     const [x, y] = onMap([41.02, 28.975]);

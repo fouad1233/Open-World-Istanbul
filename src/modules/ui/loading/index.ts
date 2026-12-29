@@ -57,6 +57,8 @@ class Loading implements LoadingService {
       off();
       this.#screen?.say(WAKING);
       this.#settled = new Settled(12, 60);
+      // The start of the modules is no waiting for the city.
+      this.#seen = performance.now();
     });
   }
 
@@ -98,7 +100,7 @@ class Loading implements LoadingService {
       screen.say(MEASURING);
     }
     // The clock of the game runs slower than a slow machine; patience counts in real seconds.
-    if (this.#settled.step(real, this.#cityBusy(), missing, PACE.measuring)) {
+    if (this.#settled.step(real, this.#cityBusy(), missing, PACE.measuring, this.#streetStands())) {
       this.#settled = null;
       this.#booting = false;
       if (!this.#waiting) this.#close();
@@ -106,13 +108,15 @@ class Loading implements LoadingService {
   }
 
   #cityBusy(): boolean {
-    const { services } = this.#ctx;
-    const world = services.tryGet('world'), jobs = services.tryGet('jobs'), at = services.tryGet('player')?.position;
     // Shaders are built in the background; what still lacks one is not in the picture.
-    if (services.tryGet('render')?.busy) return true;
-    if (!world) return false;
-    // The far city may still arrive in the background; what counts is the street around the player.
-    return at ? !world.isReady(at.x, at.z, 180) : (jobs?.pending.worker ?? 0) + (jobs?.pending.main ?? 0) > 0;
+    return !!this.#ctx.services.tryGet('render')?.busy || !this.#streetStands();
+  }
+
+  /** The far city may still arrive in the background; what counts is the street around the player. */
+  #streetStands(): boolean {
+    const { services } = this.#ctx, world = services.tryGet('world'), jobs = services.tryGet('jobs'), at = services.tryGet('player')?.position;
+    if (!world) return true;
+    return at ? world.isReady(at.x, at.z, 180) : !((jobs?.pending.worker ?? 0) + (jobs?.pending.main ?? 0));
   }
 
   #close(): void {
