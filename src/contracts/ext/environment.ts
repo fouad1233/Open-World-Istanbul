@@ -32,6 +32,8 @@ declare module '../render.ts' {
 
 declare module '../events.ts' {
   interface GameEventMap {
+    /** The clock, the date or the weather has jumped: from this picture on the light is another one. Whatever is collected over several pictures starts anew. */
+    'env:jump': { timeOfDay: number; weather: WeatherId };
     /** The flash is visible now; `thunderIn` seconds later the sound arrives and `env:thunder` follows. */
     'env:lightning': { position: Vec3; distance: number; thunderIn: number };
     /** 0..1: 1 = overhead crack, 0.1 = far rumble. */

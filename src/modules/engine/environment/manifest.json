@@ -6,7 +6,7 @@
   "provides": ["environment"],
   "requires": ["render"],
   "optional": ["jobs", "world", "physics", "entities"],
-  "emits": ["env:hour", "env:weather", "env:lightning", "env:thunder"],
+  "emits": ["env:hour", "env:weather", "env:jump", "env:lightning", "env:thunder"],
   "listens": ["render:quality", "settings:changed"],
   "order": 5
 }

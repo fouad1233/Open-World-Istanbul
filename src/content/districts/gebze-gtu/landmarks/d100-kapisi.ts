@@ -13,7 +13,8 @@ export default {
   build(b) {
     pavilion(b, -10.4, -4.6, 5.3, 5.4, 0.06);
     pavilion(b, 10.7, -5, 4.9, 5, -0.06);
-    pavilion(b, 1, 4.2, 6.3, 6.4, 0);
+    // The guard house stands between the lane in and the lane out.
+    pavilion(b, 1.6, 4.2, 3, 6.4, 0);
     // Beam: a flat ring of white between the pavilions, 1.8 m deep.
     const arc = (a0: number, a1: number, n: number): void => {
       const at = (a: number, r: number): Vec2 => [0.9 + r * Math.sin(a), -5.4 - r * Math.cos(a) * -1 * 0.86], [r0, r1] = [9.6, 11.4];

@@ -98,6 +98,9 @@ flowchart LR
 
 Room per picture: 10 ms at 60 pictures a second (60 % of the time), 16.7 at 30 (half of it), on phones always 10. A richer preset with four fifths of its pixels beats a poorer one.
 
+**The loading screen stays until the answer is there** (`PACE.measuring`). It used to open after 60 s, so whoever needed longer for the first shaders began with a guess, was measured once at the second start
+and to the end at the third. On eight Macs without a clock the preset sank from start to start for that reason alone; work for the processor in the background does not change the answer.
+
 **Why ballast.** The milliseconds of a card in play are no measure of its work. They run from the beginning of the first pass to the end of the last, so they contain every wait for the
 processor in between, and a card with little to do lowers its clock on top. In ten minutes on a MacBook with M1 (30 pictures a second, `low`, 0.65 M pixels) they followed the time of the
 processor: card = 10.2 + 1.4 × processor, r² = 0.91. Read were 15 to 20 ms; without pauses the same chip needs about 10. The version before took them at their word, chose `low` and never came back from the smallest scene.
