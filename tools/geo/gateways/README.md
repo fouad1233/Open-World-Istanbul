@@ -18,7 +18,7 @@ flowchart LR
 | --- | --- |
 | `rules.ts` | **Change the rules here**: room beside the carriageway, smallest part of a house worth keeping, lowest gateway |
 | `streets.ts` | streets by place, their lines through a house, `blocked` (houses in the way) and `collisions` (middle and wheels against walls) for tool and test |
-| `lids.ts` | lids of the map that stand in the air over a level street |
+| `lids.ts` | lids of the map that stand in the air over a level street; those of short tunnels that carry no other way (arches, gates, passages) are taken away |
 
 The plane geometry (strips, cuts, openings) is `src/kit/world/passage.ts`. When the answer of the first look still leaves a wall in the way (streets that turn
 back on themselves, courtyards), `rules.ts` tries others and takes the one with the fewest collisions.

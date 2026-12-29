@@ -1,14 +1,19 @@
 import type { TileData } from '../../../src/contracts/index.ts';
 import { BUILDING_KINDS, osmKey, ROAD_FLAGS, sampleHeight } from '../../../src/kit/world/index.ts';
-import { LEVEL, ringsOf, type Streets } from './streets.ts';
+import { lengthOf, LEVEL, ringsOf, type Streets } from './streets.ts';
 
-export interface FlatLid { osm: number; tile: string; x: number; z: number; /** Metres the lid stands above the ground on both sides of the street. */ hump: number; /** Metres the street lies below that ground. */ sunk: number; house: string | null; name: string }
+export interface FlatLid { osm: number; tile: string; x: number; z: number; /** Metres the lid stands above the ground on both sides of the street. */ hump: number; /** Metres the street lies below that ground. */ sunk: number; /** Metres of the tunnel. */ long: number; house: string | null; /** It has no business there and is taken away. */ gone: boolean; name: string }
+
+/** Metres above the ground from which on a way runs on the lid, not beside it or below. Metres from the middle of a lid within which ways are looked at. */
+const CARRIED = 2.5, AROUND = 700;
+/** Metres: a shorter tunnel on the level is an arch or a gate. A longer one is a covered cut, and its lid lies well between the slopes. */
+const ARCH = 30;
 
 const median = (a: number[]): number => a.sort((p, q) => p - q)[Math.floor(a.length / 2)] ?? 0;
 
 /**
- * The map lays a lid over every short tunnel. Where the street does not dip, the lid stands in the air like a slab across the way:
- * `house` names the building that the "tunnel" runs through.
+ * The map lays a lid over every short tunnel. Where the street does not dip, the lid stands in the air like a slab across the way. Mappers also call the arch of
+ * an aqueduct, the gate of a city wall and the passage through a house (`house`) a tunnel: those are short, nothing runs on them, and their lid goes.
  */
 export function flatLids(tile: TileData, streets: Streets): FlatLid[] {
   const { edges: E, points: P, names } = streets.roads, out: FlatLid[] = [];
@@ -30,6 +35,7 @@ export function flatLids(tile: TileData, streets: Streets): FlatLid[] {
     }
     const sunk = median(rim) - Math.min(...floor), hump = median(top) - median(rim);
     if (!rim.length || !top.length || hump < 2 || sunk > 2.2) continue;
+    const long = line.reduce((l, w) => l + lengthOf(w), 0);
     let house: string | null = null;
     const b = tile.buildings;
     for (let p = 0; p < b.count && !house; p++) {
@@ -38,7 +44,7 @@ export function flatLids(tile: TileData, streets: Streets): FlatLid[] {
       const rings = ringsOf(tile, p);
       if (own.some((e) => { const h = streets.inside(e, tile, rings); return h.metres > 1 && Math.abs(h.above) < LEVEL; })) house = osmKey(b.osm[p]!);
     }
-    out.push({ osm: d.osm, tile: tile.key, x: Math.round(cx + tile.x), z: Math.round(cz + tile.z), hump: +hump.toFixed(1), sunk: +sunk.toFixed(1), house, name: names[E.name[own[0]!]!] ?? '' });
+    out.push({ osm: d.osm, tile: tile.key, x: Math.round(cx + tile.x), z: Math.round(cz + tile.z), hump: +hump.toFixed(1), sunk: +sunk.toFixed(1), long: Math.round(long), house, gone: house !== null || (long < ARCH && !carries(d, tile, streets, cx, cz)), name: names[E.name[own[0]!]!] ?? '' });
   }
   return out;
 }
@@ -46,4 +52,30 @@ export function flatLids(tile: TileData, streets: Streets): FlatLid[] {
 function toLine(x: number, z: number, ax: number, az: number, bx: number, bz: number): number {
   const dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
   return Math.hypot(x - ax - dx * t, z - az - dz * t);
+}
+
+/** Does any way but its own tunnel run on this lid? Footways count too. */
+function carries(d: TileData['decks'][number], tile: TileData, streets: Streets, cx: number, cz: number): boolean {
+  const { edges: E, points: P } = streets.roads;
+  for (let e = 0; e < E.count; e++) {
+    const from = E.start[e]!, to = E.start[e + 1]! - 1;
+    if (E.osm[e] === d.osm || Math.hypot(P.xz[from * 2]! - tile.x - cx, P.xz[from * 2 + 1]! - tile.z - cz) > AROUND) continue;
+    for (let p = from; p < to; p++) {
+      const ax = P.xz[p * 2]! - tile.x, az = P.xz[p * 2 + 1]! - tile.z, dx = P.xz[p * 2 + 2]! - tile.x - ax, dz = P.xz[p * 2 + 3]! - tile.z - az, n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 2));
+      for (let i = 0; i < n; i++) {
+        const t = i / n, x = ax + dx * t, z = az + dz * t;
+        if (covers(d, x, z) && P.y[p]! + (P.y[p + 1]! - P.y[p]!) * t - sampleHeight(tile.heights, x, z) > CARRIED) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function covers({ positions: q, indices }: TileData['decks'][number], x: number, z: number): boolean {
+  const side = (a: number, b: number): number => (q[b * 3]! - q[a * 3]!) * (z - q[a * 3 + 2]!) - (q[b * 3 + 2]! - q[a * 3 + 2]!) * (x - q[a * 3]!);
+  for (let i = 0; i < indices.length; i += 3) {
+    const a = side(indices[i]!, indices[i + 1]!), b = side(indices[i + 1]!, indices[i + 2]!), c = side(indices[i + 2]!, indices[i]!);
+    if ((a >= 0 && b >= 0 && c >= 0) || (a <= 0 && b <= 0 && c <= 0)) return true;
+  }
+  return false;
 }

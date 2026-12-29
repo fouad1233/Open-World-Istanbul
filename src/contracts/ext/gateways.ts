@@ -26,7 +26,7 @@ export interface TileOpenings {
   readonly out: readonly number[];
   /** Paving where the houses stood: row number of `worlds/ground.json`, then x, z pairs. */
   readonly lay: ReadonlyArray<readonly number[]>;
-  /** Lids (OSM way) over streets that run on the level through a house. */
+  /** Lids (OSM way) over streets on the level that carry no other way: arches of an aqueduct, gates of a city wall, passages through houses. */
   readonly lids: readonly number[];
 }
 

@@ -137,6 +137,6 @@ Streets for cars that run through houses, written by `tools/geo/gateways.ts` fro
 | `gates[].area` `walls` `line` | ground of the passage; side walls ax, az, bx, bz with the passage on their outer side; middle of the street |
 | `tiles[key].out` | houses that are left out |
 | `tiles[key].lay` | paving where houses stood: row of `ground.json`, then x, z |
-| `tiles[key].lids` | OSM ways whose lid is taken away |
+| `tiles[key].lids` | OSM ways whose lid is taken away: it stands in the air and carries nothing |
 
 Tile-local metres. The height of a gateway is not in the file: 4.5 m to the ceiling, 4.2 m below its beams, less in low houses but never below 2.8 m (`planBuilding`).

@@ -120,8 +120,8 @@ function inside(b: B): void {
 }
 
 /**
- * Bridge of the Çırağan Palace (1870s): it carried the sultan from the palace to the grove of Yıldız, over the street. A triumphal arch of
- * three vaults with paired columns on both fronts and an arcade between street and pavements inside. Looked at: eighteen photographs of the
+ * Bridge of the Çırağan Palace: it carried the sultan from the palace to the grove of Yıldız, over the street. A triumphal arch of
+ * three vaults with paired columns on both fronts and an arcade between street and pavements inside. Looked at: twelve photographs of the
  * passage on Wikimedia Commons (2026); measured from the footprint, the 7 m street and the height limit of 4.3 m beside it.
  * Origin: middle of the footprint at street level, -Z to the south-west, +X to the grove.
  */
