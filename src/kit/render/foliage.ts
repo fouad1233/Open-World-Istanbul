@@ -1,6 +1,6 @@
 import { DoubleSide, MeshStandardNodeMaterial, PhysicalLightingModel, type Node, type NodeMaterial } from 'three/webgpu';
 import {
-  cross, dFdx, dFdy, diffuseColor, mix, modelWorldMatrix, modelWorldMatrixInverse, normalView, normalViewGeometry, positionGeometry, positionLocal, positionView, positionViewDirection, sin, smoothstep, vec3, vec4,
+  cameraPosition, cross, dFdx, dFdy, diffuseColor, mix, modelWorldMatrix, modelWorldMatrixInverse, normalView, normalViewGeometry, positionGeometry, positionLocal, positionView, positionViewDirection, sin, smoothstep, vec3, vec4,
 } from 'three/tsl';
 import { globals } from './globals.ts';
 import { vertexSurface } from './material-table.ts';
@@ -51,14 +51,21 @@ export class LeafMaterial extends MeshStandardNodeMaterial {
   }
 }
 
-/** Crowns lean with the wind and tremble in gusts; the ground end of a blade stays where it is. */
+/** About so many metres does a pixel cover one metre in front of the camera. */
+const PIXEL = 0.0015;
+
+/**
+ * Crowns lean and swing with the wind, and leaves near the eye tremble; the ground end of a blade stays where it is. Farther away the trembling would be
+ * smaller than a pixel and only switch hard edges on and off. (In a shadow map the camera is the sun, so shadows never tremble.)
+ */
 function sway(): Node<'vec3'> {
   const at = modelWorldMatrix.mul(vec4(positionLocal, 1)).xyz;
   const { time, wind } = globals;
   const phase = at.x.mul(0.21).add(at.z.mul(0.17));
-  const gust = sin(time.mul(0.9).add(phase)).mul(0.5).add(sin(time.mul(2.3).add(phase.mul(3.1))).mul(0.25)).mul(wind.w.mul(0.8).add(0.3)).add(0.6);
+  const gust = sin(time.mul(0.6).add(phase)).mul(0.5).add(sin(time.mul(1.5).add(phase.mul(3.1))).mul(wind.w.mul(0.6).add(0.1))).add(0.7);
   const lean = wind.xz.mul(0.014).mul(smoothstep(0, 7, positionGeometry.y)).mul(gust);
-  const flutter = sin(time.mul(7.1).add(at.x.mul(5.3)).add(at.y.mul(4.1)).add(at.z.mul(6.7))).mul(wind.xz.length().mul(0.0035).min(0.04)).mul(smoothstep(0, 0.5, positionGeometry.y));
+  const little = wind.xz.length().mul(0.0035).min(0.04), seen = smoothstep(0.4, 1.1, little.div(at.distance(cameraPosition).mul(PIXEL)));
+  const flutter = sin(time.mul(5.5).add(at.x.mul(5.3)).add(at.y.mul(4.1)).add(at.z.mul(6.7))).mul(little).mul(seen).mul(smoothstep(0, 0.5, positionGeometry.y));
   const move = vec3(lean.x.add(flutter), flutter.mul(0.5), lean.y.sub(flutter));
   return positionLocal.add(modelWorldMatrixInverse.mul(vec4(move, 0)).xyz) as Node<'vec3'>;
 }

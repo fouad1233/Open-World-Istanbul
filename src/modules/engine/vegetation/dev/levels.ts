@@ -56,7 +56,7 @@ const bench: ModuleSource = {
         fake.position.sub(focus).multiplyScalar(state.as).add(focus);
         fake.updateMatrixWorld();
         scene.coming.value = state.coming;
-        field.look(fake);
+        field.look(fake, HEIGHT);
         cone.set(fake);
         field.list(cone, render.quality.shadowDistance);
       },
@@ -208,7 +208,7 @@ async function main(): Promise<void> {
   look(0, { distance: 25, around: 60 });
   await steps(4);
   Object.assign(window, { owi: kernel, bench: { state, plant, look, steps, at: (x: number, y: number, z: number) => new Vector3(x, y, z).project(render.camera).toArray(), alone, numbers, shared, png, mask, SHAPES, PLANTS, sizeFactor, scene, pool, field: () => field, render, environment, globals, kernel } });
-  page.done = { plants: SHAPES.length, scene: render.sceneSize, canvas: [render.canvas.width, render.canvas.height] };
+  page.done = { plants: SHAPES.length, scene: render.sceneSize, canvas: [render.renderer.domElement.width, render.renderer.domElement.height] };
 }
 
 main().catch((e: unknown) => (page.error = e instanceof Error ? (e.stack ?? e.message) : String(e)));

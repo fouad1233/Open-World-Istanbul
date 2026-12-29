@@ -92,7 +92,7 @@ export default {
     if (!field || !grass) return;
     const { camera } = render, { x, z } = camera.position;
     camera.updateMatrixWorld();
-    field.look(camera);
+    field.look(camera, render.sceneSize?.[1] ?? render.size.height);
     ground.follow(x, z);
     const now = performance.now();
     scene!.coming.value = pool.arrive(now, FADE_SECONDS * 1000);
