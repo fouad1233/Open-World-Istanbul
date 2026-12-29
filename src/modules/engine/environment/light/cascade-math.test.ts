@@ -19,7 +19,7 @@ describe('cascades', () => {
   });
 
   it('a view that widens and narrows with the speed keeps its maps nearly always, and they always cover it', () => {
-    let made = 0, changes = 0;
+    let made = roomyView(62, 0), changes = 0;
     // A driver in town: 62 to 75 degrees and back in four seconds, five times.
     for (let picture = 0; picture < 600; picture++) {
       const fov = 68.5 - 6.5 * Math.cos((picture / 120) * Math.PI * 2), next = roomyView(fov, made);
