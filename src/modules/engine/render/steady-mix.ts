@@ -1,5 +1,7 @@
 import type { Node, TextureNode, UniformNode, Vector2 } from 'three/webgpu';
-import { abs, float, Fn, If, ivec2, max, min, mix, sqrt, uv, vec2, vec3, vec4 } from 'three/tsl';
+import { abs, float, Fn, If, ivec2, max, min, mix, select, sqrt, uv, vec2, vec3, vec4 } from 'three/tsl';
+import { edges } from './edges.ts';
+import { BODY } from './steady-way.ts';
 
 type F = Node<'float'>;
 type V2 = Node<'vec2'>;
@@ -12,6 +14,8 @@ type Out<T> = T & { assign(v: unknown): void; addAssign(v: unknown): void };
 const STANDING = 20, MOVING = 7, FAST = 8;
 /** How far the past may lie outside of what the nine pixels around show now, in their spread: standing, moving; and for thin lines in brightness. */
 const LOOSE = 1.6, TIGHT = 1.4, LINES = 0.3, LINES_MOVING = 0.08;
+/** The same for people and animals that move. Nobody knows the ways of their arms and legs, so their outlines are smoothed inside the picture and the past has little to say. */
+const LIMBS = 2;
 /** A past that had to be corrected by this much counts for nothing. */
 const WRONG = 0.35;
 /**
@@ -80,7 +84,8 @@ export const mixed = ({ picture, way, past, size, canvas, shift, kernel, known }
     soft.addAssign(vec4(part, wide));
     squares.addAssign(part.mul(c));
   }
-  const mean = soft.rgb.div(soft.a).toConst(), now = sharp.mul(kernel.y).toConst(), fits = vec3(0).toVar() as unknown as Out<V3>, count = float(0).toVar() as unknown as Out<F>;
+  const body = abs(info.w).greaterThan(BODY - 0.5).toConst();
+  const mean = soft.rgb.div(soft.a).toConst(), now = sharp.mul(kernel.y).toVar() as unknown as Out<V4>, fits = vec3(0).toVar() as unknown as Out<V3>, count = float(0).toVar() as unknown as Out<F>;
   If(known.greaterThan(0).and(info.w.greaterThanEqual(0)).and(from.x.greaterThan(0)).and(from.y.greaterThan(0)).and(from.x.lessThan(1)).and(from.y.lessThan(1)), () => {
     const pace = info.xy.mul(size).length().div(FAST).clamp(0, 1).toConst(), old = vec4(0).toVar() as unknown as Out<V4>;
     // Standing still every pixel lies exactly on itself.
@@ -89,13 +94,17 @@ export const mixed = ({ picture, way, past, size, canvas, shift, kernel, known }
     }).Else(() => {
       old.assign(vec4(sharpRead(past, from, canvas as unknown as V2), (past.sample(from) as unknown as { level(l: number): V4 }).level(0).a));
     });
-    const spread = sqrt(squares.div(soft.a).sub(mean.mul(mean)).max(0)).mul(mix(LOOSE, TIGHT, pace)).add(info.w.mul(mix(LINES, LINES_MOVING, pace))).add(1e-3).toConst();
+    const spread = sqrt(squares.div(soft.a).sub(mean.mul(mean)).max(0)).mul(mix(LOOSE, TIGHT, pace)).add(select(body, 0, info.w).mul(mix(LINES, LINES_MOVING, pace))).add(1e-3).toConst();
     const beyond = abs(old.rgb.sub(mean)).div(spread).toConst(), most = max(max(beyond.x, beyond.y), beyond.z).max(1).toConst();
     fits.assign(mean.add(old.rgb.sub(mean).div(most)));
     const error = abs(old.rgb.sub(fits)).toConst();
     count.assign(min(old.a, mix(STANDING, MOVING, pace)).mul(max(max(error.x, error.y), error.z).div(WRONG).oneMinus().clamp(0, 1)));
   });
-  const few = count.div(FEW).oneMinus().max(0).toConst(), help = few.mul(SOFT).toConst(), say = mix(1, FIRST, few).toConst(), sum = count.add(now.a.mul(say)).add(help).toConst();
+  If(body, () => {
+    now.assign(vec4(edges(picture, here.sub(shift.div(size)) as unknown as V2).rgb, 1));
+    count.assign(count.min(LIMBS));
+  });
+  const few = select(body, 0, count.div(FEW).oneMinus().max(0)).toConst(), help = few.mul(SOFT).toConst(), say = mix(1, FIRST, few).toConst(), sum = count.add(now.a.mul(say)).add(help).toConst();
   // The soft reading counts for half a picture later on: a sharper one is to take over soon.
   return vec4(fits.mul(count).add(now.rgb.mul(say)).add(mean.mul(help)).div(sum).clamp(0, 1), sum.sub(help.mul(0.5)));
 })() as unknown as V4;

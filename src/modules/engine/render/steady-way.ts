@@ -17,6 +17,9 @@ const FORGETS = 1 / 20;
 /** Pixels of the scene by which a line may move against what is seen beside it: a pole near the road leaves its place in front of the hills, and so does a car in front of a kerb. */
 const APART = 0.5;
 
+/** See `Surface.way`. */
+export const BODY = 2.5;
+
 const AROUND = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] as const;
 
 /** What the shader of the way needs from outside. */
@@ -39,8 +42,11 @@ export interface WayInputs {
 export interface Surface {
   /** Place of the nearest surface around the pixel in the frame of the camera. */
   readonly place: V4;
-  /** xy = way since the last picture as a share of the picture, z = farthest metres around, w = 0..1 how much of a thin line it is, or -1: it was not in sight. */
-  way(before: V4): V4;
+  /**
+   * xy = way since the last picture as a share of the picture, z = farthest metres around, w = 0..1 how much of a thin line it is, or -1: it was not in sight.
+   * With `limbs` = part of a body that also moves in itself: `BODY`, or -`BODY` when it was not in sight.
+   */
+  way(before: V4, limbs?: Node<'bool'>): V4;
 }
 
 /**
@@ -75,15 +81,16 @@ export function surface({ depth, reversed, metres, picture, past, known, lens, s
   };
   return {
     place,
-    way: (before) => {
+    way: (before, limbs) => {
       const way = spot.sub(before.xy.div(before.w).mul(vec2(0.5, -0.5)).add(0.5)).toConst() as unknown as V2, from = vec2(here).add(0.5).div(size).sub(way).toConst();
       const inside = from.x.greaterThan(0).and(from.y.greaterThan(0)).and(from.x.lessThan(1)).and(from.y.lessThan(1)).and(before.w.greaterThan(0.05));
       const old = (past as unknown as { load(p: I2): V4 }).load(min(max(ivec2(from.mul(size)) as never, ivec2(0) as never), last as never) as unknown as I2).toConst();
       const hidden = known.greaterThan(0).and(old.z.lessThan(before.w.mul(1 - HIDES).sub(HIDES_LEAST)));
       // Something else went by here in the last picture: what it left behind is no line, even where there is one.
       const together = old.xy.sub(way).mul(size).length().lessThan(APART);
-      const lines = select(together.or(known.lessThan(0.5)), max(line(), old.w.max(0).mul(known).sub(FORGETS)).clamp(0, 1), 0);
-      return vec4(way, metres(far).min(FAR), select(inside.and(hidden.not()), lines, -1)) as unknown as V4;
+      const lines = select(together.or(known.lessThan(0.5)), max(line(), select(old.w.greaterThan(1.5), 0, old.w.max(0)).mul(known).sub(FORGETS)).clamp(0, 1), 0), seen = inside.and(hidden.not());
+      const kind = limbs ? select(limbs, select(seen, BODY, -BODY), select(seen, lines, -1)) : select(seen, lines, -1);
+      return vec4(way, metres(far).min(FAR), kind) as unknown as V4;
     },
   };
 }

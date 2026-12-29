@@ -11,7 +11,7 @@ const KINDS: readonly EntityKind[] = ['player', 'npc', 'animal'];
 const STILL = 0.0015, TURNS = 0.0004;
 
 /** Where a thing is and was, the number of the picture in which it was seen last, and how large it is in the picture. */
-interface Pose { seen: number; size: number; readonly now: Matrix4; readonly before: Matrix4 }
+interface Pose { seen: number; size: number; /** Arms, legs and tails go their own ways inside the box. */ readonly limbs: boolean; readonly now: Matrix4; readonly before: Matrix4 }
 const bySize = (a: Pose, b: Pose): number => b.size - a.size;
 
 const place = new Vector3(), turn = new Quaternion(), half = new Vector3(), up = new Vector3(), Y = new Vector3(0, 1, 0), into = new Matrix4();
@@ -23,7 +23,7 @@ const place = new Vector3(), turn = new Quaternion(), half = new Vector3(), up =
 export class Movers {
   /** Things with a box in this picture. */
   count = 0;
-  /** For the shader, one for each box: box (-1..1) → picture, camera → box, camera → last picture. */
+  /** For the shader, one for each box: box (-1..1) → picture, camera → box (w = 2 for a body with limbs, otherwise 1), camera → last picture. */
   readonly toPicture = Array.from({ length: MOST }, () => new Matrix4());
   readonly toBox = Array.from({ length: MOST }, () => new Matrix4());
   readonly toPast = Array.from({ length: MOST }, () => new Matrix4());
@@ -38,22 +38,22 @@ export class Movers {
     if (vehicles) for (const v of vehicles.all) {
       const far = place.copy(v.position).distanceTo(eye), long = v.def.dimensions.length;
       if (far > 60 + long * 12) continue;
-      this.#see(v, roomOf(v.def, half), v.turn ? turn.copy(v.turn) : turn.setFromAxisAngle(Y, v.yaw), far, 0.05);
+      this.#see(v, roomOf(v.def, half), v.turn ? turn.copy(v.turn) : turn.setFromAxisAngle(Y, v.yaw), far, 0.05, false);
     }
     if (entities) for (const e of entities.near(eye, PEOPLE, KINDS)) {
       // Whoever sits in a vehicle goes with its box.
       if (vehicles?.vehicleOf?.(e)) continue;
       const r = Math.max(0.3, e.radius) + 0.25;
-      this.#see(e, half.set(r, e.kind === 'animal' ? Math.max(0.3, r * 0.8) : 1, r), turn.setFromAxisAngle(Y, e.yaw), place.copy(e.position).distanceTo(eye), 0.02);
+      this.#see(e, half.set(r, e.kind === 'animal' ? Math.max(0.3, r * 0.8) : 1, r), turn.setFromAxisAngle(Y, e.yaw), place.copy(e.position).distanceTo(eye), 0.02, true);
     }
     // The largest in the picture first in line for a box, the smallest drawn last: a walker on a ferry belongs to himself.
     this.#found.sort(bySize);
   }
 
   /** `lift` = metres between the ground and the box, which must not take the road along. */
-  #see(e: EntityRef, room: Vector3, q: Quaternion, far: number, lift: number): void {
+  #see(e: EntityRef, room: Vector3, q: Quaternion, far: number, lift: number, limbs: boolean): void {
     let pose = this.#poses.get(e);
-    if (!pose) this.#poses.set(e, (pose = { seen: -1, size: 0, now: new Matrix4(), before: new Matrix4() }));
+    if (!pose) this.#poses.set(e, (pose = { seen: -1, size: 0, limbs, now: new Matrix4(), before: new Matrix4() }));
     const known = pose.seen === this.#picture - 1;
     if (known) pose.before.copy(pose.now);
     pose.seen = this.#picture;
@@ -68,10 +68,11 @@ export class Movers {
   arrange(picture: Matrix4, past: Matrix4, camera: Matrix4): void {
     this.count = Math.min(MOST, this.#found.length);
     for (let i = 0; i < this.count; i++) {
-      const { now, before } = this.#found[i]!;
+      const { now, before, limbs } = this.#found[i]!;
       this.toPicture[i]!.multiplyMatrices(picture, now);
       this.toBox[i]!.multiplyMatrices(into.copy(now).invert(), camera);
       this.toPast[i]!.multiplyMatrices(past, before).multiply(this.toBox[i]!);
+      this.toBox[i]!.elements[15] = limbs ? 2 : 1;
     }
   }
 }

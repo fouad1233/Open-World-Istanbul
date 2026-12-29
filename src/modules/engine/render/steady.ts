@@ -74,7 +74,7 @@ export class Steady {
       return t;
     };
     const nearest = { type: HalfFloatType, minFilter: NearestFilter, magFilter: NearestFilter };
-    this.#small = target('steady_small', { type: UnsignedByteType, minFilter: NearestFilter, magFilter: NearestFilter });
+    this.#small = target('steady_small', { type: UnsignedByteType });
     this.#ways = [target('steady_way_a', nearest), target('steady_way_b', nearest)];
     this.#pasts = [target('steady_past_a', { type: HalfFloatType }), target('steady_past_b', { type: HalfFloatType })];
     this.#oldWay = texture(this.#ways[1].texture);
@@ -100,9 +100,9 @@ export class Steady {
     boxed.side = BackSide;
     boxed.vertexNode = (uniformArray(movers.toPicture, 'mat4').element(instanceIndex) as unknown as { mul(v: unknown): Node }).mul(vec4(positionGeometry, 1));
     boxed.fragmentNode = Fn(() => {
-      const s = surface(about), i = int(box.add(0.5)).toConst(), q = abs((toBox.element(i) as unknown as { mul(v: unknown): V4 }).mul(s.place).xyz).toConst();
+      const s = surface(about), i = int(box.add(0.5)).toConst(), inside = (toBox.element(i) as unknown as { mul(v: unknown): V4 }).mul(s.place).toConst(), q = abs(inside.xyz).toConst();
       Discard(max(q.x, max(q.y, q.z)).greaterThan(1));
-      return s.way((toPast.element(i) as unknown as { mul(v: unknown): V4 }).mul(s.place).toConst() as unknown as V4);
+      return s.way((toPast.element(i) as unknown as { mul(v: unknown): V4 }).mul(s.place).toConst() as unknown as V4, inside.w.greaterThan(1.5) as unknown as Node<'bool'>);
     })() as unknown as Node;
     const whole = new BufferGeometry(), cube = new BoxGeometry(2, 2, 2), many = new InstancedBufferGeometry();
     whole.setAttribute('position', new BufferAttribute(new Float32Array([-1, 3, 0, -1, -1, 0, 3, -1, 0]), 3));

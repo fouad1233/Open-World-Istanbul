@@ -27,10 +27,10 @@ export const sharpening = (m: V4, ring: readonly V4[], softer = SOFTER): Node<'v
 /**
  * Smooth outlines and sharp surfaces in one pass: FXAA 3.11 looks for the ends of an edge and blends across it; what is no edge gets
  * the sharpening that otherwise needs a pass of its own after the enlarging. Five reads on calm pixels, 10 to 20 on edges.
- * `picture` holds the finished colour (0..1) and its brightness in alpha.
+ * `picture` holds the finished colour (0..1) and its brightness in alpha. `where` = a place in it; then only the outlines are smoothed there.
  */
-export const edges = (picture: TextureNode): V4 => Fn(() => {
-  const at = uv().toConst() as unknown as V2, texel = vec2(1).div(vec2(textureSize(picture as unknown as Node<'vec4'>, 0))).toConst() as unknown as V2;
+export const edges = (picture: TextureNode, where?: V2): V4 => Fn(() => {
+  const at = (where ?? uv()).toConst() as unknown as V2, texel = vec2(1).div(vec2(textureSize(picture as unknown as Node<'vec4'>, 0))).toConst() as unknown as V2;
   const read = (p: Node): V4 => (picture.sample(p as V2) as TextureNode).level(float(0)) as unknown as V4;
   const near = (x: number, y: number): V4 => read(at.add(texel.mul(vec2(x, y)))).toConst() as unknown as V4;
   const m = near(0, 0), n = near(0, -1), e = near(1, 0), s = near(0, 1), w = near(-1, 0);
@@ -69,6 +69,6 @@ export const edges = (picture: TextureNode): V4 => Fn(() => {
     color.assign(read(at.add(across.mul(blend))).rgb);
     keep.assign(blend.mul(-2.5).add(1).max(0));
   });
-  const sharp = color.add(sharpening(m, [n, e, s, w]).mul(keep)).clamp(0, 1).toConst();
+  const sharp = (where ? color : color.add(sharpening(m, [n, e, s, w]).mul(keep)).clamp(0, 1)).toConst();
   return vec4(sharp, sharp.dot(vec3(0.3, 0.59, 0.11)));
 })() as unknown as V4;

@@ -188,18 +188,20 @@ One picture of the scene has half as many pixels along each side as the canvas. 
 inside one picture cannot help. Here each pixel of the canvas collects up to 20 pictures while it stands and 7 while it moves fast.
 
 - **What stands** needs no motion of its own: depth and the two cameras say where a surface was. **What moves** gets it from the box it lives in (`movers.ts`, the 48 largest in the picture, one draw call into the way), so no material
-  has to know about it and the scene keeps one colour target. Arms, legs, wheels, leaves in the wind and waves have no way; there the rule below has to do.
+  has to know about it and the scene keeps one colour target. Wheels, leaves in the wind and waves have no way; there the rule below has to do.
+- **People and animals** move in themselves as well, and nobody knows the ways of their arms and legs. As long as they walk their outlines are smoothed inside the picture (the filter of `edges.ts`, only on their pixels) and collect two pictures;
+  with the rule below alone they would have steps as large as a pixel of the scene.
 - **No ghosts**: a past that lies outside of what the nine pixels show now (mean ± 1.4 to 1.6 times their spread) is pulled to its border and counts for less. A surface that was behind something nearer has no past.
 - **Thin lines** (wires, railings, glazing bars, leaves) are hit by one picture and missed by the next, which looks just like a ghost. A pixel that is brighter or darker than both its sides is marked for 20 pictures and its past may lie further off,
   but only while it moves like its surroundings: a pole in front of the hills or a car that went by leaves nothing behind.
 - **First picture** after a cut: a soft reading of the nine pixels, nothing of the past. A cut is a jump of 3 m more than three times the last step, a turn of 40 degrees, another lens (`Eye`), a new size of the canvas, a new chain.
-- **Noise for transparency** (`grainStep` in `kit/render/fade.ts`): with every picture each pixel gets another threshold, and the mean is real transparency. Shaders with a noise of their own keep their pattern; they should use `grain`.
+- **Noise for transparency** (`grainStep` in `kit/render/fade.ts`): with every picture each pixel gets another threshold, and the mean is real transparency. A shader with a noise of its own would keep its pattern: use `grain`.
 - **Surfaces** are read as sharply as the canvas can show them (`surfaceDetail` in `kit/render/surface-textures.ts`), so standing still the picture is sharper than the enlarged one ever was.
 - Both numbers are 0 outside of the picture itself (mirror, portraits, pictures of other modules) and with `fxaa`.
 - Memory: 16 bytes per pixel of the canvas and 20 per pixel of the scene. Canvas 1833 × 1145 from 1020 × 637: 47 MB, before 5; `high` with 5.2 M from 3.7 M: 158 MB, before 30.
 - **Cost.** Counted with `profile --card` (phone, 0.75 M pixels to 2.1 M, Taksim), passes with the film curve and after it: before 1.27 billion operations and 28 M reads, with the smoothing over time 1.84 billion and 50 M reads; the mixing has
   since lost about a hundred of its 556 operations per pixel, which is not counted. Measured on an Apple M1 (GitHub's virtual Mac, scene 1020 × 637, canvas 1833 × 1145, every pass drawn 80 times in a row, mean of two rounds): before *edges* 0.38 + enlarging 0.86 = **1.24 ms**, now way 0.39 + mixing 1.07 + sharpening 0.44 = **1.90 ms**.
-- F3 *antialias* (0 none, 1 edges, 2 time) and *smoothing* (pictures collected, boxes). Presets say `fxaa` for "smooth edges"; `RenderSystem` makes `traa` of it.
+- F3 *antialias* (0 none, 1 edges, 2 time) and *smoothing* (pictures collected, boxes). The presets ask for `traa`.
 - `?shot` waits for eight pictures of the view (`render.settled`), a paused game for sixteen before it slows down.
 - Trap: whatever is drawn while the camera is aside sees the moved projection. Effects that turn depth into places are right only because they are drawn in the same moment.
 
