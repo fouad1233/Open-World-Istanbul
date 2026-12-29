@@ -80,6 +80,10 @@ async function smoke(win, target, load) {
       Object.assign(log, seen);
       if (!covered) break;
     }
+    await page.debugger.sendCommand('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 2, mobile: false });
+    await sleep(3000);
+    log.smoothing = await ask(compare);
+    await picture('5-time');
     await until(stands);
     if (isSheet(await picture('3-later'))) throw new Error('the picture is empty');
     if (log.notRunning.length) throw new Error('modules do not run');
@@ -114,6 +118,27 @@ async function smoke(win, target, load) {
     end();
   }, 20000);
   win.close();
+}
+
+/** Runs in the page: time of the card with smooth edges in one picture + FSR (1) and with smoothing over time (2), in turn, on the same street. */
+async function compare() {
+  const { settings, services, debug } = window.owi.context, render = services.get('render'), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  settings.set('quality', 'low'); settings.set('renderScale', 0.925); settings.set('fpsLimit', '60');
+  await wait(9000);
+  const find = (text) => debug.items.find((i) => i.label.startsWith(text)), slider = find('antialias'), left = find('shaders being built'), all = { 1: [], 2: [] }, size = {};
+  const read = (item) => (typeof item.read === 'function' ? item.read() : String(item.read));
+  for (let round = 0; round < 24; round++) {
+    const mode = round % 4 === 0 || round % 4 === 3 ? 1 : 2;
+    slider.set(mode);
+    await wait(1500);
+    for (let i = 0; i < 40 && (render.compiling || !/ 0$/.test(read(left))); i++) await wait(200);
+    await wait(1200);
+    let last = render.stats.gpuMs;
+    for (const end = performance.now() + 5000; performance.now() < end; await wait(16)) if (render.stats.gpuMs !== last) all[mode].push(Number((last = render.stats.gpuMs).toFixed(2)));
+    size[mode] = [render.canvas.width, render.canvas.height, ...render.sceneSize, Number(render.stats.drawCalls)];
+  }
+  const middle = (list) => list.toSorted((a, b) => a - b)[list.length >> 1];
+  return { exact: render.exactClock, middle: { edges: middle(all[1]), time: middle(all[2]) }, size, state: read(find('smoothing')), all };
 }
 
 /** Runs in the page: the game has begun and has been drawn a few times, no cover lies over it, the ground is there. */

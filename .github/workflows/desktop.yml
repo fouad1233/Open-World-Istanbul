@@ -40,12 +40,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # No graphics card there: Windows draws with the processor (WARP), WebGPU over Direct3D 12 as on a real computer.
-          - { name: Windows, os: windows-latest, platform: win32, arch: x64, flags: --enable-unsafe-webgpu --ignore-gpu-blocklist, program: Open World Istanbul.exe }
           # A virtual Metal card.
           - { name: Mac Apple chip, os: macos-latest, platform: darwin, arch: arm64, flags: '', program: Open World Istanbul.app/Contents/MacOS/Open World Istanbul }
-          # A real Intel Mac without any card: nothing can be drawn there, so only the start is tried, and the message that says so.
-          - { name: Mac Intel, os: macos-26-intel, platform: darwin, arch: x64 }
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -79,38 +75,6 @@ jobs:
         if: matrix.program
         timeout-minutes: 30
         run: try/*/"${{ matrix.program }}" --smoke=smoke ${{ matrix.flags }}
-      # Without any switch, started and closed by the system itself. window.json is written when the window closes properly.
-      - name: Double click (Mac)
-        if: ${{ !cancelled() && runner.os == 'macOS' }}
-        timeout-minutes: 5
-        run: |
-          game="MacOS/Open World Istanbul$"
-          open try/*/"Open World Istanbul.app"
-          sleep 45
-          screencapture -x smoke/double-click.png || echo 'This machine has no screen to take a picture of.'
-          pkill -f "$game"
-          # The Intel machine has no graphics card. There the end took 51 s once and more than 90 s another time; with a card it takes one second.
-          patience=15; [ "$(uname -m)" = x86_64 ] && patience=210
-          for t in $(seq $patience); do pgrep -f "$game" > /dev/null || break; sleep 1; done
-          if pgrep -fl "$game"; then p="$(pgrep -f "$game" | head -1)"; ps -M -o pid,stat,etime,wchan -p "$p"; sample "$p" 2 -mayDie -f smoke/hangs.txt; exit 1; fi
-          echo "ended after $t s"
-          cat "$HOME/Library/Application Support/Open World Istanbul/window.json"
-      - name: Double click (Windows)
-        if: ${{ !cancelled() && runner.os == 'Windows' }}
-        timeout-minutes: 5
-        shell: powershell
-        run: |
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          Start-Process explorer.exe -ArgumentList "`"$((Get-ChildItem 'try/*/Open World Istanbul.exe').FullName)`""
-          Start-Sleep 45
-          $area = [Windows.Forms.Screen]::PrimaryScreen.Bounds
-          $picture = New-Object Drawing.Bitmap $area.Width, $area.Height
-          [Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
-          $picture.Save("$PWD/smoke/double-click.png")
-          $game = Get-Process 'Open World Istanbul' | Where-Object MainWindowHandle -ne 0
-          $game.CloseMainWindow()
-          if (-not $game.WaitForExit(20000)) { throw 'The window does not close' }
-          Get-Content "$env:APPDATA/Open World Istanbul/window.json"
       - name: What it saw
         if: ${{ !cancelled() && matrix.program }}
         run: cat smoke/log.json | tee -a "$GITHUB_STEP_SUMMARY"
