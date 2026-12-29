@@ -100,8 +100,8 @@ export default {
     ornament(b);
     roof(b);
     const h = TOP;
-    b.collideBox(14.4, h, 14, { x: 15.6, z: -21.2 }).collideBox(12.6, h, 43, { x: 14.6, z: 7.5 }).collideBox(25.8, h, 13, { x: -9.2, z: -20.4 }).collideBox(20.8, h, 16, { x: -10.6, z: -6 }).collideBox(13.4, h, 19, { x: -8.2, z: 11.5 });
-    b.collideBox(GATE.w, TOP - LOW, 14, { x: GATE.x, y: LOW, z: -21 }).collideBox(10.4, STREET, 41, { x: 3.9, z: 6.5 }).collideBox(GATE.w, STREET, 14.4, { x: GATE.x, z: -21 }).collideBox(9.6, 1.1, 0.3, { x: 2.9, y: STREET, z: 27 });
+    b.collideBox(14.4, h, 14, { x: 15.6, z: -21.2 }).collideBox(12.6, h, 43, { x: 14.6, z: 7.5 }).collideBox(25.8, h, 11.4, { x: -9.2, z: -19.6 }).collideBox(20.8, h, 16, { x: -10.6, z: -6 }).collideBox(13.4, h, 19, { x: -8.2, z: 11.5 });
+    b.collideBox(GATE.w, TOP - LOW, 14, { x: GATE.x, y: LOW, z: -21 }).collideBox(10.4, STREET, 38, { x: 3.9, z: 5 }).collideBox(GATE.w, STREET, 14.4, { x: GATE.x, z: -21 }).collideBox(9.6, 1.1, 0.3, { x: 2.9, y: STREET, z: 27 });
     b.light([GATE.x, STREET + 3.6, -25], { color: '#ffd9a0', intensity: 40, range: 10, when: 'night' }).light([4, STREET + 4, 4], { color: '#ffd9a0', intensity: 60, range: 14, when: 'night' });
     b.anchor('photo.1', [4, STREET, 24.5], Math.PI).anchor('door.main', [GATE.x, STREET, -29.5]).anchor('lean.1', [2, STREET, 26.3], Math.PI);
   },

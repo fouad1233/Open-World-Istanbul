@@ -84,13 +84,13 @@ export default {
     volume(b, rect(-20, 50, 16, 78), 39);
     volume(b, rect(-32.4, 83.8, 23.5, 109.6), 20, [3, 8, 13]);
     // North wing along the culture street: theatre, library, cinema, shops below.
-    volume(b, rect(40.5, 20.5, 77.4, 111.7), 16.5, [5.4, 10]);
+    volume(b, rect(40.5, 22, 77.4, 111.7), 16.5, [5.4, 10]);
     if (b.lod < 2) {
       b.at({ x: 40.4, z: 66, ry: Math.PI / 2 }, (c) => { c.mat('curtain-wall', '#b8a883').box(88, 3.9, 0.3, { z: -0.1 }).mat('metal-painted', '#7d1a1c').box(89, 0.4, 2.6, { y: 4.1, z: -1.2 }); });
       b.at({ x: -2, y: 39, z: 64 }, (c) => c.clutter(24, 18, { count: c.lod ? 3 : 9 }));
       b.at({ x: -4, y: 26, z: 32 }, (c) => c.clutter(44, 26, { count: c.lod ? 3 : 10 }));
     }
-    b.collideBox(55.9, 26, 71.8, { x: -4.4, z: 48 }).collideBox(75.9, 18.5, 45.6, { x: -4.4, z: 61 }).collideBox(55.9, 20, 26, { x: -4.4, z: 96.7 }).collideBox(36.9, 16.5, 91.2, { x: 59, z: 66 });
+    b.collideBox(55.9, 26, 71.8, { x: -4.4, z: 48 }).collideBox(75.9, 18.5, 45.6, { x: -4.4, z: 61 }).collideBox(55.9, 20, 26, { x: -4.4, z: 96.7 }).collideBox(36.9, 16.5, 89.7, { x: 59, z: 66.8 });
     for (const [x, y] of [[-11, 22], [11, 21], [-10, 8], [10, 7]] as const) b.light([BALL.x + x, y, FRONT + 1.6], { color: '#ffb39c', intensity: 260, range: 24, when: 'night' });
     for (const x of [-24, 20]) for (const y of [8, 19]) b.light([x, y, -2], { color: '#ffd9a6', intensity: 300, range: 22, when: 'night' });
     b.anchor('door.main', [MID, 0, FRONT + 3], 0).anchor('photo.1', [-3, 0, FRONT - 26], Math.PI);

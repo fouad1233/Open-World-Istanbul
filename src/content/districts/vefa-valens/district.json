@@ -85,10 +85,7 @@
    },
    "kind": "wall",
    "file": "landmarks/bozdogan-kemeri",
-   "at": [
-    41.01595,
-    28.95555
-   ],
+   "at": [41.015936, 28.955538],
    "headingDeg": 213,
    "height": 29.9,
    "radius": 300,

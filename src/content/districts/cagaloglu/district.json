@@ -184,10 +184,10 @@
    "kind": "monument",
    "file": "landmarks/babiali-kapisi",
    "at": [
-    41.01115,
-    28.97793
+    41.011183,
+    28.977922
    ],
-   "headingDeg": 80,
+   "headingDeg": 136,
    "height": 12,
    "radius": 11,
    "about": {

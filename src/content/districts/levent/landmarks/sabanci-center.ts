@@ -22,8 +22,9 @@ export default {
       });
     }
     place(b, O, 41.084957, 29.010272, 318, (c) => {
-      if (c.lod === 2) c.mat('travertine').box(86, 14, 46);
-      else tower(c, { plan: rectPlan(86, 46), floors: 3, floorHeight: 4.6, facade: 'grid', lobby: false, crown: 'flat' });
+      if (c.lod === 2) c.mat('travertine').box(55, 14, 46, { x: 15.5 });
+      // Its western end gives way to the streets of the estate.
+      else c.at(15.5, 0, 0, (d) => { tower(d, { plan: rectPlan(55, 46), floors: 3, floorHeight: 4.6, facade: 'grid', lobby: false, crown: 'flat' }); });
     });
   },
 } satisfies LandmarkBuilder;

@@ -4,8 +4,8 @@
   "title": { "tr": "Görüntü", "en": "Renderer" },
   "summary": "Owns the WebGPU renderer, the scene, the camera, the quality presets and the post-processing chain.",
   "provides": ["render"],
-  "optional": ["environment", "loading", "menus", "photos", "world", "player", "vehicles", "entities"],
+  "optional": ["environment", "loading", "menus", "photos", "world", "player", "vehicles", "entities", "jobs"],
   "emits": ["render:quality", "render:resize"],
-  "listens": ["settings:changed"],
+  "listens": ["settings:changed", "env:jump"],
   "order": 1
 }

@@ -9,7 +9,7 @@ import { usualMotionBlur } from '@contracts/ext/render.ts';
 import { globals } from '@kit/render/globals.ts';
 import { normalMaps, setSurfaceResolution } from '@kit/render/surface-textures.ts';
 import { keepBooks, readBetweenFrames } from './bookkeeping.ts';
-import { Calibration, type Fit, roomFor } from './calibration.ts';
+import { Calibration, Lull, type Fit, roomFor } from './calibration.ts';
 import { showDeviceLoss } from './device-loss.ts';
 import { CardClock } from './card-clock.ts';
 import { ExposureMeter } from './exposure-meter.ts';
@@ -79,6 +79,7 @@ export class RenderSystem implements RenderService {
   #attempt: Attempt | undefined;
   /** The city stands and has its shaders: now the pictures are weighed. */
   #weighing = false;
+  #lull = new Lull();
   /** What was found for the present wish. */
   #fit: Fit | undefined;
   readonly #clock: CardClock;
@@ -162,7 +163,7 @@ export class RenderSystem implements RenderService {
       this.#attempt?.fail();
       showDeviceLoss(this.#host, ctx.settings.get('language'));
     };
-    this.#off.push(ctx.events.on('settings:changed', ({ key }) => {
+    this.#off.push(ctx.events.on('env:jump', () => this.#chain?.steady?.forget()), ctx.events.on('settings:changed', ({ key }) => {
       if (key === 'quality' || key === 'fpsLimit') this.#follow();
       if (key === 'quality' || key === 'shadows' || key === 'viewDistance' || this.#level() !== this.#quality.level) this.#applyQuality();
       else if (this.#calibration) this.#cover();
@@ -337,6 +338,7 @@ export class RenderSystem implements RenderService {
       else {
         this.#calibration = new Calibration(level, max, this.#clock.own ? { room, pixels: (l, s) => this.#pixels(l, s) } : undefined);
         this.#attempt = new Attempt(gpu.name, this.#wish, level);
+        this.#lull = new Lull();
       }
     }
     PACE.measuring = !!this.#calibration;
@@ -416,10 +418,11 @@ export class RenderSystem implements RenderService {
 
   /** Behind a loading screen: measures as soon as the streets around stand and all shaders are there. */
   #calibrate(c: Calibration, interval: number): void {
-    const { services, log, time } = this.#ctx, world = services.tryGet('world'), { x, z } = this.camera.position;
+    const { services, log, time } = this.#ctx, world = services.tryGet('world'), { x, z } = this.camera.position, now = this.#last;
     // Whoever plays already must not be interrupted by a change of preset.
     const broken = this.#frame > 60 && !this.#gate.covered();
-    this.#weighing = !broken && this.#calm >= CALM && (!world || world.isReady(x, z, CITY));
+    const jobs = this.#clock.own ? undefined : services.tryGet('jobs')?.pending;
+    this.#weighing = !broken && this.#calm >= CALM && (!world || world.isReady(x, z, CITY)) && (!jobs || this.#lull.here(jobs.worker + jobs.main, now));
     if (this.#weighing) this.#attempt!.begin();
     if (this.#weighing && c.frame(interval, this.stats.gpuMs, 1000 / PACE.target, this.#clock.full)) {
       this.#governor.level = c.level;

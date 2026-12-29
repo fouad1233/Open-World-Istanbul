@@ -3,11 +3,11 @@ import type { LandmarkBuilder } from '@contracts';
 
 export default {
   build(b) {
-    b.solid(() => { for (const s of [1, -1]) b.mat('marble').box(5.5, 7.4, 2.6, { x: s * 5.35 }); });
-    b.mat('marble').arch(4.6, 5.6, 2.6, { shape: 'round', pier: 0.3, top: 1.8 });
-    b.mat('wood-painted', '#2f4436').box(1.2, 4.2, 0.16, { x: -1.7, z: 0.9 }).box(1.2, 4.2, 0.16, { x: 1.7, z: 0.9 });
+    b.solid(() => { for (const s of [1, -1]) b.mat('marble').box(5.1, 7.4, 2.6, { x: s * 5.55 }); });
+    b.mat('marble').arch(5.4, 5.6, 2.6, { shape: 'round', pier: 0.3, top: 1.8 });
+    b.mat('wood-painted', '#2f4436').box(0.5, 4.2, 0.16, { x: -2.45, z: 0.9 }).box(0.5, 4.2, 0.16, { x: 2.45, z: 0.9 });
     b.sign('باب عالی', 3.8, 0.8, { y: 6.25, z: -1.36, background: '#14523a', color: '#f2cd62' });
-    for (const s of [1, -1]) for (const x of [3.1, 7.6]) b.mat('marble', '#e9e4da').cylinder(0.28, 5.6, { x: s * x, z: -1.5, segments: 10 }).box(0.75, 0.35, 0.75, { x: s * x, y: 5.6, z: -1.5 });
+    for (const s of [1, -1]) for (const x of [3.4, 7.6]) b.mat('marble', '#e9e4da').cylinder(0.28, 5.6, { x: s * x, z: -1.5, segments: 10 }).box(0.75, 0.35, 0.75, { x: s * x, y: 5.6, z: -1.5 });
     if (b.lod < 2) for (const s of [1, -1]) {
       b.mat('window').box(1.7, 2.6, 0.1, { x: s * 5.35, y: 1.6, z: -1.34 });
       b.mat('metal-plate', '#d9a826').box(2.1, 0.16, 0.14, { x: s * 5.35, y: 4.3, z: -1.36 }).sphere(0.3, { x: s * 5.35, y: 4.8, z: -1.36, segments: 8 });

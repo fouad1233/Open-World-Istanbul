@@ -26,12 +26,29 @@ const ENOUGH = 0.9;
 const NEXT = 1.45, BEFORE = 0.43;
 /** Without a clock: the same limits at any pace, and the time between two pictures as a multiple of the time one has. */
 const LITTLE = 4, FULL = 10, TOO_SLOW = 1.14;
+/** Jobs that are always about, and the longest wait for the others in milliseconds. */
+const FEW = 2, PATIENT = 15000;
 
 /**
  * Milliseconds the card may need for one picture at full speed: 10 at 60 pictures a second, which is 60 % of the time, 16.7 at 30, which is
  * half of it. More is possible, but then every laptop gets loud and hot. Fewer pictures may cost more each and still leave more rest.
  */
 export const roomFor = (goalMs: number): number => 10 / 3 + 0.4 * Math.max(goalMs, FASTEST);
+
+/**
+ * A card without a clock is judged by the pace of the pictures, and that is also the pace of a processor that still builds the city: 40 to 90 ms a picture
+ * on an M1 that needs 33. So its measuring waits for the workers, though not for ever.
+ */
+export class Lull {
+  #since = 0;
+
+  /** `jobs` = how many are waiting or running. */
+  here(jobs: number, now: number): boolean {
+    if (jobs <= FEW) return true;
+    this.#since ||= now;
+    return now - this.#since > PATIENT;
+  }
+}
 
 /**
  * Finds the right picture behind the loading screen, once for every graphics card: the richest preset that fits with at least four fifths of
