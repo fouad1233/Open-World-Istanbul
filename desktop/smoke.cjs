@@ -47,7 +47,7 @@ async function smoke(win, target, load) {
     await load();
     log.card = await askCard(page);
     log.rows = {};
-    for (const [variant, query] of [['as it was', ''], ['derivative before the and', '&hoist=1']]) {
+    for (const [variant, query] of [['repaired', ''], ['repaired, WebGL2', '&webgl=1']]) {
       await win.loadURL(new URL(`bench.html?quality=low&renderScale=0.925${query}`, ADDRESS).href);
       await until(() => !!(window.__shot?.done || window.__shot?.error));
       const state = await ask(() => window.__shot);
@@ -60,16 +60,16 @@ async function smoke(win, target, load) {
           const shot = async (distance, as) => (b.look(shape, { distance, around: 50, as }), await b.steps(1), b.alone(size));
           let bright = 0;
           for (let i = 0; i < 8; i++) {
-            const d = (23.5 + i * 0.75) * f, near = await shot(d, 10 * f), far = await shot(d, 60 * f), mix = await shot(d), n = [near, far, mix].map(b.numbers), s = b.shared(near, far, mix);
+            const d = (18.5 + i * 1.65) * f, near = await shot(d, 14 * f), far = await shot(d, 45 * f), mix = await shot(d), n = [near, far, mix].map(b.numbers), s = b.shared(near, far, mix);
             bright ||= n[0].light * 3;
-            const t = Math.min(1, Math.max(0, (d / f - 28 * 0.86) / (28 * 0.14))), u = t * t * (3 - 2 * t);
+            const u = Math.min(1, Math.max(0, (d / f - 18.5) / 11.5));
             rows.push([+(d / f).toFixed(2), +u.toFixed(2), n[0].area, n[1].area, n[2].area, Math.round(n[0].area * (1 - u) + n[1].area * u), +s.holes.toFixed(4)].join(' '));
             pics.push(await b.png(mix, bright));
           }
           return { rows, pics };
         }, shape);
         (log.rows[variant] ??= {})[`shape ${shape}: distance, change, near, far, mix, fair, holes`] = r.rows;
-        r.pics.forEach((p, i) => writeFileSync(join(folder, `${query ? 'hoist' : 'was'}-${shape}-${i}.png`), Buffer.from(p, 'base64')));
+        r.pics.forEach((p, i) => writeFileSync(join(folder, `${query ? 'webgl' : 'gpu'}-${shape}-${i}.png`), Buffer.from(p, 'base64')));
       }
     }
   };
