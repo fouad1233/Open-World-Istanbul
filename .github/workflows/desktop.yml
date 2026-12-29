@@ -1,121 +1,67 @@
 name: desktop
-
-# Builds the game as a program for Windows and Mac, starts each one, plays to the first street and keeps the pictures.
-# Start: push a commit to a branch release/desktop-*, or by hand. What comes out: desktop/README.md.
+# Temporary: films of the version before and of this one on a Mac with Apple chip.
 on:
   workflow_dispatch:
-  push:
-    branches: ['release/desktop-*']
-
-concurrency:
-  group: desktop-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
-
 jobs:
-  web:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+  film:
+    name: Mac Apple chip
+    runs-on: macos-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v7
+        with:
+          path: new
+      - uses: actions/checkout@v7
+        with:
+          path: old
+          ref: 58f707bfddc55d5f707ee7e767bf5528d363bcc6
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npx vite build
-      - uses: actions/upload-artifact@v7
-        with:
-          name: web
-          path: dist
-          retention-days: 1
-
-  program:
-    needs: web
-    name: ${{ matrix.name }}
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # No graphics card there: Windows draws with the processor (WARP), WebGPU over Direct3D 12 as on a real computer.
-          - { name: Windows, os: windows-latest, platform: win32, arch: x64, flags: --enable-unsafe-webgpu --ignore-gpu-blocklist, program: Open World Istanbul.exe }
-          # A virtual Metal card.
-          - { name: Mac Apple chip, os: macos-latest, platform: darwin, arch: arm64, flags: '', program: Open World Istanbul.app/Contents/MacOS/Open World Istanbul }
-          # A real Intel Mac without any card: nothing can be drawn there, so only the start is tried, and the message that says so.
-          - { name: Mac Intel, os: macos-26-intel, platform: darwin, arch: x64 }
-    runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        shell: bash
-        working-directory: desktop
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          sparse-checkout: |
-            desktop
-            public/icons
-      - uses: actions/download-artifact@v8
-        with:
-          name: web
-          path: dist
-      - run: npm ci
-      - run: npm test
-      - run: node pack.mjs --platform ${{ matrix.platform }} --arch ${{ matrix.arch }} --zip
-      # One file, not packed a second time.
-      - uses: actions/upload-artifact@v7
-        with:
-          path: desktop/dist/*.zip
-          archive: false
-          if-no-files-found: error
-      # The same file the player gets.
-      - name: Unpack
+          cache-dependency-path: new/package-lock.json
+      - name: Tools
         run: |
-          mkdir try smoke
-          if [ "$RUNNER_OS" = macOS ]; then ditto -x -k dist/*.zip try; else 7z x -bso0 -bsp0 -otry dist/*.zip; fi
-      - name: Play
-        if: matrix.program
-        timeout-minutes: 30
-        run: try/*/"${{ matrix.program }}" --smoke=smoke ${{ matrix.flags }}
-      # Without any switch, started and closed by the system itself. window.json is written when the window closes properly.
-      - name: Double click (Mac)
-        if: ${{ !cancelled() && runner.os == 'macOS' }}
-        timeout-minutes: 5
+          (cd new && npm ci --no-audit --no-fund && npm i --no-save --no-audit --no-fund playwright@1.56)
+          ln -s "$PWD/new/node_modules" old/node_modules
+          cp new/tools/lib/browser.mjs old/tools/lib/
+          cp new/tools/qa/film/steady*.* old/tools/qa/film/
+          cp new/tools/qa/play/session.mjs new/tools/qa/play/machine.mjs old/tools/qa/play/
+          python3 -m venv py && py/bin/pip install -q numpy pillow
+          ls "/Applications/Google Chrome.app/Contents/MacOS/"
+          mkdir -p f
+      - name: Films
+        timeout-minutes: 60
         run: |
-          game="MacOS/Open World Istanbul$"
-          open try/*/"Open World Istanbul.app"
-          sleep 45
-          screencapture -x smoke/double-click.png || echo 'This machine has no screen to take a picture of.'
-          pkill -f "$game"
-          # The Intel machine has no graphics card. There the end took 51 s once and more than 90 s another time; with a card it takes one second.
-          patience=15; [ "$(uname -m)" = x86_64 ] && patience=210
-          for t in $(seq $patience); do pgrep -f "$game" > /dev/null || break; sleep 1; done
-          if pgrep -fl "$game"; then p="$(pgrep -f "$game" | head -1)"; ps -M -o pid,stat,etime,wchan -p "$p"; sample "$p" 2 -mayDie -f smoke/hangs.txt; exit 1; fi
-          echo "ended after $t s"
-          cat "$HOME/Library/Application Support/Open World Istanbul/window.json"
-      - name: Double click (Windows)
-        if: ${{ !cancelled() && runner.os == 'Windows' }}
-        timeout-minutes: 5
-        shell: powershell
-        run: |
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          Start-Process explorer.exe -ArgumentList "`"$((Get-ChildItem 'try/*/Open World Istanbul.exe').FullName)`""
-          Start-Sleep 45
-          $area = [Windows.Forms.Screen]::PrimaryScreen.Bounds
-          $picture = New-Object Drawing.Bitmap $area.Width, $area.Height
-          [Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
-          $picture.Save("$PWD/smoke/double-click.png")
-          $game = Get-Process 'Open World Istanbul' | Where-Object MainWindowHandle -ne 0
-          $game.CloseMainWindow()
-          if (-not $game.WaitForExit(20000)) { throw 'The window does not close' }
-          Get-Content "$env:APPDATA/Open World Istanbul/window.json"
-      - name: What it saw
-        if: ${{ !cancelled() && matrix.program }}
-        run: cat smoke/log.json | tee -a "$GITHUB_STEP_SUMMARY"
+          small() { py/bin/python - "$@" <<'PY'
+          import sys, glob, os
+          from concurrent.futures import ThreadPoolExecutor
+          from PIL import Image
+          def one(p):
+              Image.open(p).convert('RGB').save(p[:-3] + 'jpg', quality=90, subsampling=0); os.remove(p); d = p[:-3] + 'depth'; os.path.exists(d) and os.remove(d)
+          if __name__ == '__main__':
+              with ThreadPoolExecutor(3) as pool: list(pool.map(one, [p for x in sys.argv[1:] for p in glob.glob(x + '/[0-9]*.png')]))
+          PY
+          }
+          film() { local tree=$1 name=$2 port=$([ $1 = new ] && echo 5213 || echo 5222); shift 2
+            (cd $tree && OWI_PORT=$port node tools/qa/film/steady.mjs -o ../f/$name "$@" 2>&1 | tee -a ../f/log.txt) || echo "$name broke off" >> f/log.txt; }
+          film new new --films drive:3,stand:1,walk:1@istiklal/15
+          film new slow --run 8.2 --films brake:2
+          pkill -f "vite.js --port 5213" || true
+          film old old --films drive:3,stand:1,walk:1@istiklal/15
+          film old oldslow --run 8.2 --films brake:2
+          pkill -f "vite.js --port 5222" || true
+          for d in f/*-*/; do py/bin/python new/tools/qa/film/steady.py ${d%/} > ${d%/}.txt 2>&1 || true; done
+          small f/*-*
+          du -sh f
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: pictures ${{ matrix.name }}
-          path: desktop/smoke
+          name: films
+          path: f
+          retention-days: 3

@@ -58,7 +58,7 @@ export async function launchBrowser(playwright) {
   try {
     executablePath = process.env.OWI_CHROMIUM ?? fastBrowser(headless(playwright.chromium.executablePath()));
   } catch { /* no browser of Playwright's own: launch() says what is missing */ }
-  const browser = await playwright.chromium.launch({ args: FLAGS, executablePath }), open = browser.newPage.bind(browser);
+  const mac = process.platform === 'darwin', browser = await playwright.chromium.launch(mac ? { channel: 'chrome', headless: false, args: ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'] } : { args: FLAGS, executablePath }), open = browser.newPage.bind(browser);
   // Many people edit one tree: the dev server's notice about somebody else's half-written file must not cover the picture. The tools print it.
   browser.newPage = async (options) => {
     const tab = await open(options);
