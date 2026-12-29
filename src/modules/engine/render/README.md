@@ -125,7 +125,8 @@ A thing with a new kind of material appears as soon as its shader is built, usua
 for the right preset; the loading screen stays until neither is left. Pictures that a module draws once into a texture (`renderer.render` outside the frame) wait for their shaders as usual.
 **Trap: a shader without sun.** A shader knows the lights that are in the list of the renderer while it is written, and it is filed for everything of the same kind. Between two pictures that list is empty. So a shader must only be written while
 a picture is drawn; anything that asks a record for its attributes, buffers or shader at another time has one written in the dark, and the whole kind stays without direct light until the next change of preset. It looks like shadow, but no shadow of a tree
-lies on it (#79). To find such a thing: `owi.services.get('render').renderer._objects._renderObjects` holds all records; a lit one that receives shadow has `textureSampleCompare` in `getNodeBuilderState().fragmentShader`.
+lies on it (#79). To find such a thing, look at the records that `renderer.backend.draw` gets for the camera of the player: one that receives shadow has `textureSampleCompare` in `getNodeBuilderState().fragmentShader`. The records of the mirror do not count.
+Test pictures in software show the fault only by chance: with a second per picture hardly anything is ever left out for lack of time.
 
 A change of preset builds every shader anew: the player sees the loading cover for a moment, and in play the governor only goes down; a better preset is remembered for the next start.
 
