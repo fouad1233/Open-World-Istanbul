@@ -15,6 +15,8 @@ const REST = 6, WINDOW = 16, WINDOW_FULL = 12;
 const WARM = 1200, SILENCE = 8000;
 /** No card draws a city in fewer milliseconds: such an answer is none. */
 const NOTHING = 0.2;
+/** Milliseconds: longer than that no picture takes in a game that can be played. One of them is a hitch or a tab that was hidden, CRAWL in a row are a card far too weak. */
+const LONG = 400, CRAWL = 5;
 /** Whatever disturbs a picture makes it slower, never faster: the truth lies a little below the middle. */
 const TRUTH = 0.35;
 /** A richer preset is worth a fifth of its pixels: with this scale it still beats the poorer one. */
@@ -50,6 +52,8 @@ export class Calibration {
   #rest = REST;
   #warm = WARM;
   #silent = 0;
+  /** Long pictures in a row. */
+  #long = 0;
   /** Presets from here on were too much. */
   #ceiling = LEVELS.length;
   /** Milliseconds of the present preset with its usual pixels, and of the one before when that is known to fit. */
@@ -68,11 +72,13 @@ export class Calibration {
    * `full` = the card has its highest clock. True when `level` or `scale` has changed.
    */
   frame(intervalMs: number, gpuMs: number, goalMs = FASTEST, full = true): boolean {
-    if (this.done || intervalMs > 400) return false;
+    if (this.done) return false;
     if (this.#rest > 0) {
       this.#rest--;
       return false;
     }
+    if (intervalMs > LONG) return ++this.#long >= CRAWL && this.#crawl(gpuMs || intervalMs);
+    this.#long = 0;
     const scales = this.#scales;
     if (scales) {
       if ((this.#silent += intervalMs) > SILENCE) return this.#settle(1, 0);
@@ -121,6 +127,16 @@ export class Calibration {
     this.#usual = this.#before;
     this.#spare(room, this.#scales!.pixels);
     return true;
+  }
+
+  /** Pictures one can count: nothing has to be measured to know that this is too much. */
+  #crawl(ms: number): boolean {
+    this.#long = 0;
+    const i = LEVELS.indexOf(this.level), scales = this.#scales;
+    if (!i) return this.#settle(scales ? SCALES[0] : 1, scales ? ms : 0);
+    if (scales) return this.#down(ms, scales.room);
+    this.#ceiling = i;
+    return this.#go(Math.max(0, i - 2));
   }
 
   /** Milliseconds until a picture is done, without a clock. */

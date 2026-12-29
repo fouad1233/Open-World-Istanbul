@@ -124,9 +124,30 @@ describe('Calibration without a clock', () => {
     expect(c).toMatchObject({ level: 'medium', done: true });
   });
 
-  it('ignores a tab that was hidden', () => {
+  it('ignores a tab that was hidden, however often', () => {
     const c = new Calibration('high', 'ultra');
-    for (let i = 0; i < 100; i++) c.frame(5000, 0);
+    for (let i = 0; i < 20; i++) c.frame(i % 4 ? 16.7 : 5000, 7);
     expect(c).toMatchObject({ level: 'high', done: false });
+  });
+});
+
+describe('Calibration on a card that needs half a second for a picture', () => {
+  it('does not count long pictures for ever, but goes down', () => {
+    // [preset, scale, pictures until then, in the background]: high, two at once down to low, and there the smallest scene.
+    for (const clock of [true, false]) {
+      const c = new Calibration('high', 'ultra', clock ? { room: 16.7, pixels: (_, s) => 1e6 * s * s } : undefined), tried = [c.level];
+      let frames = 0;
+      while (!c.done && frames++ < 200) if (c.frame(700, clock ? 650 : 0) && tried.at(-1) !== c.level) tried.push(c.level);
+      expect(tried).toEqual(['high', 'low']);
+      expect(c).toMatchObject({ level: 'low', scale: clock ? 0.55 : 1, done: true });
+      expect(frames).toBeLessThan(24);
+    }
+  });
+
+  it('comes back to a preset that is known to fit when the next one crawls', () => {
+    const c = new Calibration('medium', 'ultra', { room: 16.7, pixels: () => 1e6 });
+    let frames = 0;
+    while (!c.done && frames++ < 200) c.frame(c.level === 'medium' ? 16.7 : 900, c.level === 'medium' ? 6 : 850);
+    expect(c.level).toBe('medium');
   });
 });
