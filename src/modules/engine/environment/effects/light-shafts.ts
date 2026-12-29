@@ -1,7 +1,8 @@
 import { Matrix3, Matrix4, Vector2, Vector3, Vector4, type Node, type PerspectiveCamera, type Scene, type SpotLight } from 'three/webgpu';
-import { atan, dot, exp, float, Fn, If, int, interleavedGradientNoise, Loop, mix, screenCoordinate, smoothstep, sqrt, tan, uniform, uniformArray, vec2, vec3 } from 'three/tsl';
+import { atan, dot, exp, float, Fn, If, int, Loop, mix, smoothstep, sqrt, tan, uniform, uniformArray, vec2, vec3 } from 'three/tsl';
 import type { QualityLevel, QualityPreset, RenderService } from '@contracts';
 import type { PostEffect } from '@contracts/ext/render.ts';
+import { grain } from '@kit/render/fade.ts';
 import type { SunLight } from '../light/sun-light.ts';
 import { hazePhaseNode, type Air } from '../sky/air.ts';
 import type { WeatherLook } from '../weather/looks.ts';
@@ -131,7 +132,7 @@ export class LightShafts implements PostEffect {
 
     const way = turn.mul(vec3(uv.mul(2).sub(1).mul(vec2(1, -1)).mul(lens), -1)).toConst(), stretch = way.length().toConst();
     const direction = way.div(stretch).toConst() as Node<'vec3'>, distance = metres.mul(stretch).toConst();
-    const noise = interleavedGradientNoise(screenCoordinate.xy).toConst(), light = vec3(0).toVar();
+    const noise = grain().toConst(), light = vec3(0).toVar();
     If(this.#day.greaterThan(0), () => light.assign(this.#sunlight(eye, direction, distance, noise)));
     If(this.#count.greaterThan(int(0)), () => light.addAssign(this.#lamplight(direction, distance.min(LAMP_REACH * 1.5), noise)));
     return light as unknown as Node<'vec3'>;
