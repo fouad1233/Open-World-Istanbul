@@ -9,6 +9,12 @@ const LEAST_PIXELS = 0.65e6;
 /** On a screen with small pixels the scene gets this share of its budget: two thirds of the canvas along each side, what FSR calls "quality". */
 const DENSE = 0.8, DENSE_FROM = 1.5;
 
+/**
+ * Share of the pixels per side that a preset gives, in steps too small to be seen one by one. Above 1 only for a card that is too weak for the next preset
+ * and has room left (`calibration.ts`): then its scene may grow up to the pixels of the screen.
+ */
+export const SCALES = [0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1, 1.1, 1.2, 1.3, 1.4, 1.5] as const;
+
 /** Everything a visual system needs to know to stay inside the frame budget. Radii and distances in metres. */
 export const PRESETS: PresetTable = {
   low: {
@@ -93,11 +99,15 @@ export function guessLevel({ gpu, mobile, memory, cores }: Machine): { level: Qu
 export function pixelRatio(level: QualityLevel, width: number, height: number, deviceRatio: number, scale: number, handheld = false): number {
   const p = preset(level, handheld), area = Math.max(1, width * height), native = Math.min(deviceRatio, 2);
   const enlarged = !handheld && deviceRatio >= DENSE_FROM, most = p.maxPixels * (enlarged ? DENSE : 1);
-  const wanted = Math.min(native * p.renderScale, Math.sqrt(most / area)) * scale;
+  const wanted = Math.min(native, Math.min(native * p.renderScale, Math.sqrt(most / area)) * scale);
   return Math.max(wanted, Math.min(native, Math.sqrt(LEAST_PIXELS / area)));
 }
 
-/** Pixels of the canvas per CSS pixel. The scene is enlarged to it; a canvas smaller than the screen is only stretched by the browser. Phones have 3. */
-export function canvasRatio(level: QualityLevel, width: number, height: number, deviceRatio: number, handheld = false): number {
-  return Math.min(deviceRatio, 3, Math.sqrt(preset(level, handheld).canvasPixels / Math.max(1, width * height)));
+/**
+ * Pixels of the canvas per CSS pixel. The scene is enlarged to it; a canvas smaller than the screen is only stretched by the browser. Phones have 3.
+ * `spare` = the scene has more pixels than usual: the canvas of the next preset, or the browser would smear them again.
+ */
+export function canvasRatio(level: QualityLevel, width: number, height: number, deviceRatio: number, handheld = false, spare = false): number {
+  const { canvasPixels } = preset(LEVELS[Math.min(LEVELS.indexOf(level) + (spare ? 1 : 0), LEVELS.length - 1)]!, handheld);
+  return Math.min(deviceRatio, 3, Math.sqrt(canvasPixels / Math.max(1, width * height)));
 }

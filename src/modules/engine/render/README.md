@@ -6,7 +6,9 @@ Owns the renderer, the scene, the camera and the picture of every frame. Everyon
 flowchart TB
   G[gpu.ts<br/>WebGPU device, WebGL2 fallback] --> S
   Q[quality.ts<br/>presets, first guess] --> S
-  K[calibration.ts<br/>right preset, behind the first loading screen] --> S
+  K[calibration.ts<br/>right preset and size, behind the first loading screen] --> S
+  CC[card-clock.ts, ballast.ts<br/>what a picture costs at full speed] --> K
+  K <--> FM[(fit-memory.ts<br/>one answer per card and wish)]
   V[governor.ts<br/>holds the wanted pace in auto] <--> S
   A[app/pace.ts<br/>Hz, target, battery, load] -->|PACE| V
   H[governor-heat.ts<br/>does the device throttle?] --> V
@@ -31,15 +33,17 @@ flowchart TB
 | --- | --- |
 | `gpu.ts` | asks for the limits a city needs, reversed depth buffer, falls back to WebGL2 |
 | `card-clock.ts` | how long the card works on a picture: by its own clock, otherwise by the time until everything is done |
+| `ballast.ts` | work without use before every picture while the card is measured: it keeps the card at full speed and busy until the picture is ordered |
 | `quality.ts` | the four presets, first guess from card, memory and screen, pixel budget per level; phones by the name of their chip, because Chrome keeps WebGPU from some of the strongest (Samsung Xclipse). Above `low` a phone gets half the pixels and one shadow map |
-| `calibration.ts` | first start with a graphics card: measures behind the loading screen and picks the preset, so that it need not change in play |
+| `calibration.ts` | first start with a graphics card: measures behind the loading screen and picks preset and size of the scene, see *The right picture for a card* |
+| `fit-memory.ts` | the answers, one per card and wished frame rate; believed for 30 days, a preset that a bad ride has forced for 3 |
 | `post-chain.ts`, size of the picture | the scene has as many pixels as the preset and the governor allow (never under 0.65 million), the canvas has more (`canvasPixels`), and `steady.ts` (with fxaa: FSR 1) enlarges the one to the other; a canvas that is too small would be smeared by the browser, which is what a Retina screen shows as fog. Off without a graphics card; `?fsr` shows it there too |
 | `bookkeeping.ts` | repairs of three.js 0.188: the record of a thing ends with its geometry (otherwise about 40 MB stay behind per quarter), shared buffers are not destroyed under everybody's feet, shaders stay for whoever comes back; with WebGL2 the exposure meter is read between two frames, otherwise the page waits for a whole frame each time |
 | `shader-gate.ts` | builds new shaders in the background and leaves out of the picture what has none yet; without it a hundred new shaders freeze the browser for seconds |
 | `rehearsal.ts` | puts a stand-in of every kind of mesh in the scene, hidden or not, through all passes without drawing it: behind the loading screen and the menus several at once, while playing one every 6 pictures |
 | `matrices.ts` | one matrix pass per frame; only what moved, hangs elsewhere or was written by hand gets a new world matrix |
 | `quick-draw.ts` | three.js asks every value, texture and buffer of every thing in every picture. Here each kind of thing (shader, material, pass) is looked at once, a single thing sends only what is new about it; 90 % of the things take this short way. `owi.services.get('render').renderer.quickDraw.on = false` switches it off to compare |
-| `governor.ts` | holds the pace the player wants (`PACE.target`, at most 60): render scale first, in steps of 5 to 10 %, after two slow decisions in a row (under 90 % of the wanted pictures); then, below 70 %, the preset. A step up that failed is taken back alone and every failed attempt doubles the wait, so it does not swing |
+| `governor.ts` | holds the pace the player wants (`PACE.target`, at most 60): render scale first, in steps of 5 to 10 %, after two slow decisions in a row (under 90 % of the wanted pictures); then, below 70 % for 4 s (15 s on a card that was measured), the preset. Never sharper than the calibration has found. A step up that failed is taken back alone and every failed attempt doubles the wait, so it does not swing; after a bad moment that no step up has caused the pixels come back within a minute |
 | `governor-heat.ts` | tells a device that throttles from a scene that is heavier, see *Staying cool* |
 | `post-chain.ts` | builds the effects of a preset; a new quality builds a new chain. When the scene gets smaller or larger than the canvas another last pass takes over; the old one paints on until its shader is there, otherwise the canvas would be black for a few pictures |
 | `steady.ts` | smoothing over time and enlarging in one step: moves the camera by parts of a pixel, keeps the past, runs the passes, see *Smoothing over time* |
@@ -74,7 +78,50 @@ flowchart TB
 | Antialiasing | over time | over time | over time | over time |
 
 Shadows switched off in the settings: `shadowCascades`, `shadowMapSize` and `shadowDistance` are 0; the module that owns the sun turns `castShadow` off.
-`auto` starts with a guess, measures while you play and remembers the level per graphics card. A fixed level never changes by itself.
+`auto` starts with a guess and measures behind the first loading screen. A fixed level never changes by itself. A card that is too weak for the next preset but has room left gets
+up to 1.5 times the pixels per side of its own (`SCALES` above 1), and then also the canvas of the next preset: on a Retina screen `low` goes from 0.76 M up to 1.7 M on a canvas of 3.7 M.
+
+## The right picture for a card
+
+```mermaid
+flowchart LR
+  B[ballast<br/>10 ms and more] --> P[picture] --> B
+  P -->|end of the picture − end of the ballast| T[ms at full speed]
+  T --> Q{fits into the room?}
+  Q -->|yes, with room for the next preset| U[richer preset]
+  Q -->|no, but 81 % of the pixels may| S[measure at 90 %]
+  Q -->|no| D[poorer preset, two at once if there is no hope]
+  Q -->|yes, nothing richer fits| M[more pixels] --> E[(answer: preset, scale, ms)]
+  S --> E
+  U & D --> P
+```
+
+Room per picture: 10 ms at 60 pictures a second (60 % of the time), 16.7 at 30 (half of it), on phones always 10. A richer preset with four fifths of its pixels beats a poorer one.
+
+**Why ballast.** The milliseconds of a card in play are no measure of its work. They run from the beginning of the first pass to the end of the last, so they contain every wait for the
+processor in between, and a card with little to do lowers its clock on top. In ten minutes on a MacBook with M1 (30 pictures a second, `low`, 0.65 M pixels) they followed the time of the
+processor: card = 10.2 + 1.4 × processor, r² = 0.91. Read were 15 to 20 ms; without pauses the same chip needs about 10. The version before took them at their word, chose `low` and never came back from the smallest scene.
+
+Measured on the M1 of a GitHub runner (virtual, shares its card with a neighbour, no clock of its own: milliseconds per picture in six rounds at two places. *No pause*: one picture follows the other; *calm* = the best quarter of a second in the three calmest rounds. *30* and *60 a second*: from the first order until the page hears that it is done, which is what a clock in play sees too, plus the message and at 60 the queue):
+
+| 1440 × 900 × 2, noon | Pixels of the scene | no pause, calm | no pause, median | 30 a second | 60 a second |
+| --- | --- | --- | --- | --- | --- |
+| `low` | 0.76 M | 9 to 10 | 12 | 24 | 35 |
+| `medium` at 80 % | 1.07 M | 15 to 17 | 23 | 30 | 133 |
+| `medium` | 1.68 M | 17 to 18 | 26 | 59 | 166 |
+| `high` at 80 % | 1.89 M | 20 to 20 | 26 | 61 | 148 |
+| `high` | 2.96 M | 25 to 29 | 38 | 82 | 187 |
+
+Pixels are the smaller part of the price: `medium` with 0.6 M fewer of them saves two milliseconds, `low` saves seven, and `low` with 1.71 M needed 11 in one good series. A piece of work that always is the same
+took 4 to 9 % longer there with long pauses than without, so on that machine the clock hardly falls; how much of the difference on a real MacBook is clock and how much is waiting is not known. Ballast takes both out.
+
+**What is not proved.** That machine has no clock of its own and hears of finished work in bundles, so the calibration as a whole was only tried there with a stand-in: it runs through, changes presets, sizes and
+canvas on a real Metal card and ends, but its milliseconds were useless. The numbers above come from pictures without a pause. The first answer of a real card with a clock is the line `measured:` in a report of the heat test.
+
+**Trap.** Work of seconds in one piece counts as a hung card, and the browser takes the card away. The first version let the ballast grow with the ordering of a picture, which takes seconds while shaders are built. `roundsFor` in
+`ballast.ts` keeps it under 40 ms, and under half a second even when the clock tells nonsense.
+
+A card without a clock (most WebGL2, the Galaxy S26) is asked as before: only for its preset, by the time until a picture is done, 10 ms at most. The pixels stay those of the preset.
 
 ## Rules for everyone who puts things into the scene
 
@@ -99,7 +146,8 @@ in any case, so the shaders are there before the fog comes. The name of a textur
 - `?webgl` forces WebGL2. `?only=render&bench=1000&time=22` is a night street with about 1000 meshes.
 - F3, group *Render*: draw calls, times, memory, exposure; switches for every effect.
 - Device loss by hand: `owi.services.get('render').renderer.onDeviceLost({ api: 'test', message: 'x', reason: null })`.
-- WebGPU GPU times need the `timestamp-query` feature; `gpuMs` is 0 without it.
+- WebGPU GPU times need the `timestamp-query` feature; without it `gpuMs` is the time until the card has finished, waiting included. The M1 of GitHub's runners has none.
+- Measured again: `localStorage.removeItem('owi.render.fit1')` and reload, or another frame rate in the settings. `owi.services.get('render').fit` is the answer; the report of the heat test prints it (`measured: …`).
 - A triangle with a corner exactly in the plane of the camera gets wrong shadows in the software renderer. Move the camera a little before you look for a bug.
 - Processor time measured on the build server (thread time, tiny canvas, 1270 to 1290 draw calls): `low` 11.1 ms, `high` 14.5 ms, with WebGL2 10.4 and 11.7 ms. That is about 9 to 11 µs per draw call, and the profile shows it inside three.js and the browser, not in this module. Fewer draw calls are the only real saving.
 
@@ -181,12 +229,12 @@ A change of preset builds every shader anew: the player sees the loading cover f
 A device gets hot when it does more than anybody sees. So:
 
 - 30 pictures a second on every device until the player chooses another number, always a whole number of refreshes (`src/app/pace.ts`, setting *Kare hızı*); never more than 30 behind the start menu, 11 in a window nobody is working in;
-- the governor lets the picture get sharper only while the card needs less than 10 ms, whatever the pace: the rest that a limit gives is what cools;
+- the governor lets the picture get sharper only up to the scale the calibration has found, and only while the card is busy for less than 75 % of the time of a picture, whatever its clock is. Without a measurement the limit is the room of the calibration;
 - a paused game whose camera stands still is drawn four times a second;
-- the preset is the richest one with which the card works 60 % of the time or less (`calibration.ts`), not the richest one that just fits;
+- the preset is the richest one with which the card, at full speed, works half of the time at 30 pictures a second and 60 % at 60 (`calibration.ts`), not the richest one that just fits;
 - **heat**: `governor-heat.ts` compares the time of the card per million pixels in the last minute (its cheapest quarter) with the dearer end of the first two minutes in the same kind of light. A quarter more, while
-  the card is busy for 65 % of the picture = the device throttles. Without a clock of the card (most WebGL2) it counts pictures that come late: 7 % more than usual, a minute long. Then one small step: 5 % fewer pixels per side, at most
-  three, a minute apart. After two and a half cool minutes one step comes back;
+  the card is busy for 80 % of the picture = the device throttles (below that it may only have lowered its clock). Without a clock of the card (most WebGL2) it counts pictures that come late: 7 % more than usual, a minute long. Then one small step: 5 % fewer pixels per side, at most
+  three, a minute apart. After two and a half cool minutes, or as long as the card is busy for less than 70 %, one step comes back;
 - F3 *pace*: target, Hz, heat, battery, load. *Isı testi* in the settings (`src/modules/ui/heat-test`) writes all of it down for ten minutes;
 - *Hız raporu* in the settings (`showFps`) prints one line to photograph: frame rate and target, longest frame, processor and card in milliseconds, preset, pixels of the scene → of the canvas, draw calls, triangles, WebGPU or WebGL2.
 
