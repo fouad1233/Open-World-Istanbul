@@ -88,3 +88,11 @@ choose one per pixel and hand over `slopes` instead of reading and mixing both.
 ## Branches
 
 `when(condition, yes, no)` in `branch.ts` calculates `yes()` only where it is needed: noise of puddles on dry days, the glow of what does not glow. Slopes (`dFdx`, `fwidth`) and plain texture reads stay outside of it; `sampleSurface(layer, uv, slopes, only)` reads inside. `npm run -s profile -- --card` shows what it saves.
+
+## Several pictures in one
+
+The render module smooths over time: every pixel of the canvas is the mean of several pictures (`src/modules/engine/render/README.md`, *Smoothing over time*). Two numbers of this folder belong to it, both 0 outside of the picture.
+
+- `fleeting(material)` (`fleeting.ts`) for whatever is in its place for a single picture: drops, flakes, sparks, birds. Without it the smoothing over time takes the mean and nothing is left of them. It uses the alpha channel of the scene picture, which must be 1 everywhere else.
+- `grainStep` (`fade.ts`) gives every picture another noise, so a screen door becomes real transparency. Take `grain()` for every pattern of pixels that stands for transparency: a noise of one's own stands still and shows as a net.
+- `surfaceDetail` (`surface-textures.ts`) lets all surfaces read as sharply as the canvas can show them; one picture alone would sparkle.

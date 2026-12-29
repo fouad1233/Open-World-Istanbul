@@ -113,3 +113,7 @@ Road class, lanes and widths always come from `owi_geo/roads.py`; the order of g
 What keeps the city small: the raster stores only the land between polygons (−10 KB per tile), a height node may move by 2 cm to match the prediction (−2 KB), kerbs lose points that are within 4 cm of the line (−1 KB), and the compressor starts a new code table where the kind of data changes (−7 %).
 A building longer than a tile can hold (the terminal of Sabiha Gökçen) is cut at the tile borders; the pieces keep its id and meet in a party wall.
 A building that stands on water takes the level of its pier, of the quay behind it, or 1.2 m.
+
+## Streets through houses
+
+After `pack.py`: `node --experimental-strip-types --no-warnings tools/geo/gateways.ts` (40 s) writes `gateways.json`: which houses get an opening for a street, stand back from it or make way. See [`gateways/`](gateways/README.md).

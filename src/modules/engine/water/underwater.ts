@@ -1,5 +1,6 @@
 import { BackSide, InstancedBufferAttribute, InstancedBufferGeometry, IcosahedronGeometry, Mesh, MeshBasicNodeMaterial, Vector3, WebGPUCoordinateSystem, type Node, type PerspectiveCamera, type WebGPURenderer } from 'three/webgpu';
-import { attribute, cameraProjectionMatrix, Fn, If, interleavedGradientNoise, mix, positionView, pow, screenCoordinate, uniform, varying, vec3, vec4 } from 'three/tsl';
+import { attribute, cameraProjectionMatrix, Fn, If, mix, positionView, pow, uniform, varying, vec3, vec4 } from 'three/tsl';
+import { grain } from '@kit/render/fade.ts';
 import { globals } from '@kit/render/globals.ts';
 import { MURK_COLOUR, plainSky, UNDERWATER_VIEW } from './optics.ts';
 import type { WaterShared } from './water-shared.ts';
@@ -48,7 +49,7 @@ export class Underwater {
     })() as unknown as Node<'color'>;
     m.opacityNode = varying(shell.y) as unknown as Node<'float'>;
     // Noise in the depth test spreads the edge where a wall cuts through a veil over the whole gap to the next veil.
-    const clip = cameraProjectionMatrix.mul(vec4(positionView.mul(pow(RATIO, interleavedGradientNoise(screenCoordinate.xy))), 1)), depth = clip.z.div(clip.w);
+    const clip = cameraProjectionMatrix.mul(vec4(positionView.mul(pow(RATIO, grain())), 1)), depth = clip.z.div(clip.w);
     const zeroToOne = renderer.coordinateSystem === WebGPUCoordinateSystem || renderer.reversedDepthBuffer;
     m.depthNode = (zeroToOne ? depth : depth.mul(0.5).add(0.5)) as unknown as Node<'float'>;
     this.mesh = new Mesh(g, m);

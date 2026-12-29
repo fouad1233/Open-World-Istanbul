@@ -56,6 +56,18 @@ describe('quality', () => {
     }
   });
 
+  it('gives a card with room left more pixels, up to those of the screen, and a canvas that shows them', () => {
+    const [w, h] = [1440, 900], area = w * h, mega = (r: number) => (area * r * r) / 1e6;
+    // Retina: the weakest preset by itself, and with half as many pixels again along each side.
+    expect(mega(pixelRatio('low', w, h, 2, 1))).toBeCloseTo(0.76, 2);
+    expect(mega(pixelRatio('low', w, h, 2, 1.5))).toBeCloseTo(1.71, 2);
+    expect([mega(canvasRatio('low', w, h, 2)), mega(canvasRatio('low', w, h, 2, false, true))].map((v) => v.toFixed(1))).toEqual(['2.1', '3.7']);
+    for (const l of LEVELS) {
+      expect(pixelRatio(l, w, h, 1, 1.5)).toBeLessThanOrEqual(1);
+      expect(canvasRatio(l, w, h, 2, false, true)).toBeLessThanOrEqual(2);
+    }
+  });
+
   it('asks half the work of a phone, under a picture as sharp as before', () => {
     // Galaxy S26 on its side.
     const [w, h, d] = [780, 360, 3], area = w * h;

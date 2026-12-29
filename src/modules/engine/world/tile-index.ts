@@ -106,7 +106,7 @@ export class TileIndex {
           if (zv > z !== zu > z && x < ((xz[u * 2] - xz[v * 2]) * (z - zv)) / (zu - zv) + xz[v * 2]) inside = !inside;
         }
       }
-      if (inside) return true;
+      if (inside) return !this.#tile.gates?.some((g) => g.building === p && g.area.some((r) => insideFlat(r, x, z)));
     }
     return false;
   }
@@ -142,6 +142,13 @@ export class TileIndex {
       }
     }
   }
+}
+
+/** Street through a house: x, z pairs. */
+function insideFlat(ring: readonly number[], x: number, z: number): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) if (ring[i + 1] > z !== ring[j + 1] > z && x < ((ring[j] - ring[i]) * (z - ring[i + 1])) / (ring[j + 1] - ring[i + 1]) + ring[i]) inside = !inside;
+  return inside;
 }
 
 /** `shop.bakery` matches `shop.bakery` and the whole family `shop`. */

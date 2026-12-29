@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cascadeSplits, longestDue, RIDING_INTERVALS, sliceSphere } from './cascade-math.ts';
+import { cascadeSplits, longestDue, RIDING_INTERVALS, roomyView, sliceSphere } from './cascade-math.ts';
 
 describe('cascades', () => {
   it('cuts the view into growing slices that end at the shadow distance', () => {
@@ -16,6 +16,20 @@ describe('cascades', () => {
         expect(Math.hypot(x, y, d - centre)).toBeLessThanOrEqual(radius + 1e-6);
       }
     }
+  });
+
+  it('a view that widens and narrows with the speed keeps its maps nearly always, and they always cover it', () => {
+    let made = roomyView(62, 0), changes = 0;
+    // A driver in town: 62 to 75 degrees and back in four seconds, five times.
+    for (let picture = 0; picture < 600; picture++) {
+      const fov = 68.5 - 6.5 * Math.cos((picture / 120) * Math.PI * 2), next = roomyView(fov, made);
+      expect(next).toBeGreaterThanOrEqual(fov);
+      expect(next).toBeLessThan(fov + 10);
+      if (next !== made) changes++;
+      made = next;
+    }
+    expect(changes).toBeLessThanOrEqual(15);
+    expect(roomyView(20, made)).toBe(20);
   });
 
   it('gives one old map at a time its turn, the most overdue first', () => {

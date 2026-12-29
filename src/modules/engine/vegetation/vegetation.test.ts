@@ -5,11 +5,11 @@ import { firstShape, PLANTS, SHAPES } from '@kit/plants/index.ts';
 import { distanceTo, GROUND, groundIndex, HEIGHT_ROW, pavedCells, slivers, TILE_SIZE } from '@kit/world/index.ts';
 import { farWoods } from './far-woods.ts';
 import { GroundWindow, WINDOW } from './ground-window.ts';
-import { BLOCK, pack, scaleOf, shapeOf, toBlocks, type Plant } from './instance.ts';
+import { BLOCK, pack, scaleOf, shapeOf, toBlocks, turnOf, type Plant } from './instance.ts';
 import { PlantPool } from './plant-pool.ts';
-import { BASE_RANK, fullWood, grassShare, reach } from './reach.ts';
+import { BASE_RANK, FEWER, fullWood, grassShare, grown, LATEST, left, ownFactor, PICTURE, reach, SHADOW } from './reach.ts';
 import { plantTile as plant } from './scatter.ts';
-import { quads, QUADS } from './shapes.ts';
+import { quads, QUADS, turns } from './shapes.ts';
 
 /** A tile of one class with a road across and a house in the middle. */
 function tile(ground: string, extra: Partial<TileData> = {}): TileData {
@@ -121,6 +121,33 @@ describe('packing', () => {
       const n = Object.values(m.nodes[0]!.meshes).reduce((a, g) => a + quads(g.indices).length / 4, 0);
       expect(n, `${PLANTS[s.plant]!.id} ${s.variant}, LOD ${lod}`).toBeLessThanOrEqual(QUADS[lod]);
     }
+  });
+});
+
+describe('changes of level', () => {
+  it('never open a hole: a twig shrinks only when the card that stands for it has grown', () => {
+    for (let turn = 0; turn <= 1; turn += 0.05) {
+      expect([grown(0, turn), left(0, turn), grown(1, turn), left(1, turn)]).toEqual([0, 1, 1, 0]);
+      for (let way = 0; way <= 1; way += 0.01) expect(Math.max(grown(way, turn), left(way, turn))).toBeGreaterThan(0.97);
+    }
+  });
+
+  it('go one after the other, also for a plant that changes early or late', () => {
+    expect(FEWER[1] * LATEST).toBeLessThan(SHADOW[0] / (2 - LATEST) + 3);
+    expect(FEWER[1] * LATEST).toBeLessThan(PICTURE[0] * (2 - LATEST));
+    for (const yaw of [0, 1, 3, 6.2]) {
+      const turn = turnOf(pack({ shape: 5, yaw, scale: 1, rank: 0.4 }));
+      expect(turn).toBeCloseTo(yaw / (Math.PI * 2), 2);
+      expect(Math.abs(ownFactor(turn) - 1)).toBeLessThanOrEqual(LATEST - 1);
+    }
+  });
+
+  it('let every twig go with the card that takes its place, and leave the wood alone', () => {
+    const at = (x: number, wood = false): { at: [number, number, number]; wood: boolean } => ({ at: [x, 5, 0], wood }), coarse = [at(0, true), ...Array.from({ length: 50 }, (_, i) => at(i * 0.2))];
+    const [fine, large] = turns([at(3.02), at(0, true), at(9.9)], coarse);
+    expect(fine).toEqual([large[16], 65535, large[50]]);
+    // Every moment of the change has its cards.
+    expect(large.slice(1).sort((a, b) => a - b).every((t, i) => t === Math.floor((i / 50) * 65000))).toBe(true);
   });
 });
 

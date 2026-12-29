@@ -37,8 +37,8 @@ export interface Spray {
   ao: number;
   /** How far the sides hang behind the middle, part of the width. Default 0.25. */
   fold?: number;
-  /** A bough of four twigs instead of one twig: coarse levels, so the leaves stay about as small as up close. */
-  bough?: boolean;
+  /** How many twigs of the leaf picture it shows: more on a large spray, so its leaves stay about as small as those of the others. Default 1. */
+  twigs?: 1 | 4 | 9;
 }
 
 /**
@@ -50,7 +50,7 @@ export function spray(b: ModelBuilderApi, rng: Rng, s: Spray): void {
   const mid = add(s.at, s.to, s.length * rng.range(0.42, 0.56)), back = -s.width * (s.fold ?? 0.25);
   const right = add(add(mid, side, s.width / 2), out, back), left = add(add(mid, side, -s.width / 2), out, back), tip = add(s.at, s.to, s.length);
   const { metres } = material(s.mat), pick = Math.floor(rng.next() * 16), i = (pick & 1) / 2, j = ((pick >> 1) & 1) / 2, odd = pick & 4 ? 0.25 : 0;
-  const [u, v] = s.bough ? [(i + odd) * metres, (j + 0.25 - odd) * metres] : [(i + odd) * metres, (j + odd) * metres], h = (s.bough ? 0.5 : 0.25) * metres, w = pick & 8 ? h : -h;
+  const twigs = s.twigs ?? 1, [u, v] = [(i + odd) * metres, (twigs === 4 ? j + 0.25 - odd : j + odd) * metres], h = 0.25 * Math.sqrt(twigs) * metres, w = pick & 8 ? h : -h;
   const uvs = [u, v - h, u + w, v, u, v + h, u - w, v];
   const nr = unit(add(n, side, 0.35)), nl = unit(add(n, side, -0.35)), nt = unit(add(n, s.to, 0.3));
   b.mat(s.mat, s.tint).ao(s.ao);

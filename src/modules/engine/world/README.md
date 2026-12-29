@@ -46,7 +46,8 @@ flowchart TB
 | `surfaceHeight` | terrain **plus the kerb** of sidewalks and islands, or a bridge deck, a lid or a pier not above `yMax` |
 | `onArrival` | `prepare` was called: build what stands around this place as if somebody were there. The curtain waits up to 5 s for it (`landmarks`: full models within 150 m) |
 | `addFloor` | another module knows ground that is not in the tiles: stairs, courts and walls of `landmarks`. `surfaceHeight` and `isInsideBuilding` ask it too |
-| `isInsideBuilding` | walls only: open canopies and parts more than 2 m above the door do not count |
+| `isInsideBuilding` | walls only: open canopies, parts more than 2 m above the door and passages of streets do not count |
+| Streets through houses | `gateways.json`, handed to each tile as `TileSource.openings`; missing file = one warning and closed walls |
 | `poisNear(…, ['shop'])` | a type or a whole family: `shop.bakery` or `shop` |
 | `y: 'average'` in a terrain patch | mean of the uncorrected 4 m terrain in the shape, the same in every tile it touches |
 | `world:landmark` | `near` within 120 m of the edge of the landmark, `far` again 60 m further out |

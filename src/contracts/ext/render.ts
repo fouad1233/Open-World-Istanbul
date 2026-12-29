@@ -44,6 +44,8 @@ declare module '../render.ts' {
     readonly compiling: number;
     /** The picture is not fit to be shown: shaders are being built, or the right quality for this machine is still being looked for. */
     readonly busy: boolean;
+    /** `false` = the smoothing over time still collects pictures of this view; another one would look a little better. */
+    readonly settled?: boolean;
     /** Pixels in which the scene is drawn before it is enlarged to the canvas. */
     readonly sceneSize?: readonly [width: number, height: number];
     /** Adds an effect to the picture and returns what takes it away again. Both build the chain of effects anew. */

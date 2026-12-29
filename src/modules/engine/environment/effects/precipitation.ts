@@ -1,6 +1,7 @@
 import { DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, NodeMaterial, PlaneGeometry, Vector3, type Node, type PerspectiveCamera } from 'three/webgpu';
 import { attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, cos, cross, exp, float, Fn, fract, normalize, positionGeometry, screenSize, sin, smoothstep, varying, vec3, vec4 } from 'three/tsl';
 import type { Rng } from '@contracts';
+import { fleeting } from '@kit/render/fleeting.ts';
 import { fadeOut, sharedUniform, type Air } from '../sky/air.ts';
 
 /** Boxes around the camera in metres. Drops that leave one side come back on the other. */
@@ -46,6 +47,8 @@ export class Precipitation {
     material.fog = false;
     material.lights = false;
     material.side = DoubleSide;
+
+    fleeting(material);
 
     const seed = attribute<'vec4'>('seed', 'vec4');
     const pick = (values: readonly (Node | number)[]): Node<'float'> => {

@@ -76,6 +76,7 @@ async function show(kernel: Kernel, wish: Wish, again = false): Promise<object> 
   // Drawing starts here: shaders compile, exposure and antialiasing come to rest.
   draw();
   await frames(num('settle', params.get('quality') === 'low' ? 3 : 5));
+  for (let more = 0; render.settled === false && more < 20; more++) await frames(1);
 
   const failed = [...kernel.reports.values()].filter((r) => r.state === 'failed').map((r) => `${r.id}: ${r.reason}`);
   return {

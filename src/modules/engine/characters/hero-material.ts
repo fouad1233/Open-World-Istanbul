@@ -1,9 +1,10 @@
 /** The player's body: ordinary vertex attributes, bones from the same texture as everybody close by. */
 import { Vector3, Vector4, type DataArrayTexture, type MeshStandardNodeMaterial, type Node } from 'three/webgpu';
-import { attribute, float, Fn, int, interleavedGradientNoise, ivec2, mat3, normalGeometry, normalLocal, positionGeometry, screenCoordinate, select, textureLoad, uniform, vec3, vec4 } from 'three/tsl';
+import { attribute, float, Fn, int, ivec2, mat3, normalGeometry, normalLocal, positionGeometry, select, textureLoad, uniform, vec3, vec4 } from 'three/tsl';
 import { hanging } from '@kit/person/detail.ts';
 import type { HeroSkinTextures } from '@kit/person/hero-skin.ts';
 import { personMaterial } from '@kit/person/material.ts';
+import { grain } from '@kit/render/fade.ts';
 import type { Tables } from './tables.ts';
 
 type F = Node<'float'>;
@@ -42,6 +43,6 @@ export function heroMaterial(tables: Tables, u: HeroUniforms, pictures: DataArra
   const fold = select(of(7), arm(el, bend.x as F), select(of(13), arm(er, bend.y as F), select(of(18), leg(kl, bend.z as F), select(of(22), leg(kr, bend.w as F), vec4(1, 1, 1, 0))))) as V4;
   const m = personMaterial({ row: u.turn.z as F, position: place() as unknown as V3, hero: { pictures, skin, scalp: u.scalp as unknown as F, fold } });
   m.name = 'hero';
-  m.maskNode = (m.maskNode as Node<'bool'>).and(u.share.greaterThan(interleavedGradientNoise(screenCoordinate.xy)));
+  m.maskNode = (m.maskNode as Node<'bool'>).and(u.share.greaterThan(grain()));
   return m;
 }
