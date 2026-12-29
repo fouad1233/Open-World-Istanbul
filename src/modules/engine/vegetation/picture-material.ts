@@ -12,9 +12,11 @@ type Out<T> = T & { assign(v: T): void };
 const out = <T>(type: string, name: string): Out<T> => varyingProperty(type as 'float', name) as unknown as Out<T>;
 
 /** The leaves of a spot look into different directions. What their average has lost in length belongs to the part towards the eye as well. */
-const FACING = 0.6, DIM = 0.93;
+const FACING = 0.65;
+/** Leaves shade each other more than a flat picture knows. Measured against the leaves the picture takes the place of (`dev/`). */
+const DIM = 0.87;
 /** Alpha from which a spot is solid, near and far, and how much that differs from spot to spot: so a crown keeps its small holes and covers as much as its leaves did. */
-const SOLID = [0.56, 0.3] as const, UNEVEN = 0.45;
+const SOLID = [0.545, 0.3] as const, UNEVEN = 0.45;
 
 /** `blocks` holds 64 plants per row; `lonely` = the plants never exist as leaves (woods on the horizon). */
 export function pictureMaterial(scene: PlantScene, atlas: PictureAtlas, blocks: DataArrayTexture, o: { shadow?: boolean; lonely?: boolean } = {}): PlantMaterial {

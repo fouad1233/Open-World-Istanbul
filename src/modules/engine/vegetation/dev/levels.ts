@@ -17,6 +17,8 @@ import { fullWood, sizeFactor } from '../reach.ts';
 import { buildShapes } from '../shapes.ts';
 import { ViewCone } from '../view-cone.ts';
 
+/** This page tests two modules together; the plants themselves know nothing about the sky. */
+const SKY = 'environment';
 const params = new URLSearchParams(location.search), page: { done?: unknown; error?: string } = ((window as unknown as Record<string, unknown>).__shot = {});
 const manifests = import.meta.glob<ModuleManifest>('/src/modules/engine/{jobs,render,environment,lights}/manifest.json', { eager: true, import: 'default' });
 const code = import.meta.glob<{ default: GameModule }>('/src/modules/engine/{jobs,render,environment,lights}/index.ts');
@@ -42,7 +44,7 @@ const cone = new ViewCone(), fake = new PerspectiveCamera(), focus = new Vector3
 let field: PlantField, scene: PlantScene, pool: PlantPool, blocks: number[] = [], count = 0, clock = 0;
 
 const bench: ModuleSource = {
-  manifest: { id: 'bench', layer: 'engine', title: { tr: 'Tezgâh', en: 'Bench' }, summary: 'Plants on trial', provides: [], requires: ['render', 'environment'], optional: [], emits: [], listens: [], order: 90 } as unknown as ModuleManifest,
+  manifest: { id: 'bench', layer: 'engine', title: { tr: 'Tezgâh', en: 'Bench' }, summary: 'Plants on trial', provides: [], requires: ['render', SKY], optional: [], emits: [], listens: [], order: 90 } as unknown as ModuleManifest,
   load: () => Promise.resolve({
     default: {
       lateUpdate() {
@@ -75,7 +77,7 @@ function plant(list: readonly Plant[]): void {
 }
 
 function look(shape: number, o: Look, scale = 1): void {
-  const { services } = kernel.context, { camera } = services.get('render'), sun = services.get('environment').sunDirection, a = Math.atan2(sun.x, sun.z) + (o.around * Math.PI) / 180, h = SHAPES[shape]!.height * scale;
+  const { services } = kernel.context, { camera } = services.get('render'), sun = services.get(SKY).sunDirection, a = Math.atan2(sun.x, sun.z) + (o.around * Math.PI) / 180, h = SHAPES[shape]!.height * scale;
   focus.set(0, h * 0.4, 0);
   const eye = o.eye ?? 2.2, flat = Math.sqrt(Math.max(1, o.distance ** 2 - (eye - focus.y) ** 2));
   camera.position.set(Math.sin(a) * flat, eye, Math.cos(a) * flat);
@@ -188,7 +190,7 @@ async function main(): Promise<void> {
   await kernel.boot();
   const failed = [...kernel.reports.values()].filter((r) => r.state === 'failed').map((r) => `${r.id}: ${r.reason}`);
   if (failed.length) throw new Error(failed.join('\n'));
-  const { services, settings } = kernel.context, render = services.get('render'), environment = services.get('environment');
+  const { services, settings } = kernel.context, render = services.get('render'), environment = services.get(SKY);
   if (params.has('renderScale')) settings.set('renderScale', Number(params.get('renderScale')));
   await surfaceArrays().ready;
   const { quality } = render, high = quality.level === 'high' || quality.level === 'ultra', shapes = buildShapes();

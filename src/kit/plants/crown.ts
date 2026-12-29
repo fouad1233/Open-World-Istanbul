@@ -96,11 +96,11 @@ function wood(b: ModelBuilderApi, s: CrownSpec, set: readonly Cloud[], rng: Rng)
   let quads = 0;
   const w = s.wood!, h = s.top - s.bottom, lod = b.lod, [lx, lz] = s.lean ?? LEAN;
   b.mat(w.mat, w.tint);
-  const stems = w.stems ?? 1, sides = lod === 0 ? 9 : lod === 1 ? 5 : 3, top = s.bottom + h * 0.62;
+  const stems = w.stems ?? 1, sides = lod === 0 ? 9 : lod === 1 ? 6 : 3, top = s.bottom + h * 0.62;
   for (let i = 0; i < (lod === 2 ? 1 : stems); i++) {
     const a = (i / stems) * 6.28 + 0.6, k = stems > 1 ? s.radius * 0.4 : 0, foot: Vec3 = stems > 1 ? [Math.cos(a) * w.r * 1.1, -0.5, Math.sin(a) * w.r * 1.1] : [0, -0.5, 0];
     const end: Vec3 = [Math.cos(a) * k + lx * 0.5, top, Math.sin(a) * k + lz * 0.5];
-    const steps = stems > 1 ? 3 : 6, full = lod < 2 ? arc(foot, end, steps, 0, w.r * 0.35, rng) : [foot, end], line = lod === 1 ? [full[0]!, full[steps >> 1]!, full[steps]!] : full;
+    const steps = stems > 1 ? 3 : 6, full = lod < 2 ? arc(foot, end, steps, 0, w.r * 0.35, rng) : [foot, end], line = lod === 1 && steps > 3 ? full.filter((_, k) => k % 2 === 0) : full;
     // The first ring under the ground, the second at its level: slopes never show the end of the trunk.
     if (lod < 2) line.splice(1, 0, [foot[0], 0.15, foot[2]]);
     const round = stems > 1 ? Math.max(3, sides - 3) : sides;

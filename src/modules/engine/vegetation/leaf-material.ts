@@ -50,7 +50,7 @@ export function leafMaterial(scene: PlantScene, lod: 0 | 1, shadow = false): Pla
     const grow = (p: V3): V3 => turn(p.mul(code.scale) as V3, c, s);
     const p = sway(grow(mix(card.at, v.p, size) as V3), grow(card.at), seed, v.leaf, shape.z, (shadow ? float(SHADOW_PIXEL) : metres.mul(scene.pixel)) as F);
     // Trunks and boughs stand in the same place in both levels. They share the pixels: it is wood in front of wood, so nobody sees the pattern.
-    share.assign(vec2(stays.select(smoothstep(0.3, 0.7, fewer), lod === 0 ? -1 : 2), way(far, [FEWER[1], PICTURE[0]]).mul(SOFT)) as V2);
+    share.assign(vec2(stays.select(smoothstep(0.43, 0.57, fewer), lod === 0 ? -1 : 2), way(far, [FEWER[1], PICTURE[0]]).mul(SOFT)) as V2);
     uv.assign(v.uv);
     look.assign(vec4(v.layer, v.leaf, v.ao, v.leaf.mul(shape.y).mul(code.scale).mul(0.3)) as V4);
     tint.assign(v.tint.mul(mix(vec3(1), ownColor(seed, code.rank), v.leaf)) as V3);
@@ -70,7 +70,7 @@ export function leafMaterial(scene: PlantScene, lod: 0 | 1, shadow = false): Pla
   // a pixel have perhaps not been asked, and a real card (software does not show it) then takes every such leaf for one seen from its edge: holes.
   const face = cross(dFdx(positionView), dFdy(positionView)).normalize(), edgeOn = smoothstep(0.24, 0.06, face.dot(positionViewDirection).abs());
   // The softer the picture, the more of the thin tips it loses.
-  const cut = mix(lod ? float(LEAF_CUT).sub(share.y.mul(0.07)) : LEAF_CUT, 1, edgeOn).toVar();
+  const cut = mix(lod ? float(LEAF_CUT).sub(share.y.mul(0.032)) : LEAF_CUT, 1, edgeOn).toVar();
   m.maskNode = wood.or(t.height.greaterThan(cut)).and(lod === 0 ? grain().greaterThanEqual(share.x) : grain().lessThan(share.x));
   const w = weather({
     color: tint.mul(t.color) as V3, roughness: mix(0.95, 0.76, leaf).mul(t.roughness) as F, metalness: float(0), normal: vec3(t.normal.xy.mul(1.2), t.normal.z) as V3,
