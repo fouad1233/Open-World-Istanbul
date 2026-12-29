@@ -2,8 +2,11 @@
 const BLOCK = 15, LESSONS = 8, AGREE = 4;
 /** The same work takes the card so much longer: it throttles. With a processor that calls for help less is enough. */
 const HOT = 1.25, HOT_PRESSED = 1.12, COOL = 1.1;
-/** Share of the time of a picture the card must need before anything has to happen; a card with little to do lowers its speed on purpose. */
-const NEAR = 0.65;
+/**
+ * Shares of the time of a picture. A card with little to do lowers its clock on purpose until it is busy for half to three quarters of the time: only from NEAR on
+ * is something wrong, and below EASY there is room again, whatever a pixel costs.
+ */
+const NEAR = 0.8, EASY = 0.7;
 /** So many more late pictures than usual, as a share. The governor itself wakes up at a half. */
 const LATE = 0.07;
 /** A picture is late from here on, as a multiple of its time. One missed refresh is at least a quarter of it. */
@@ -88,6 +91,7 @@ export class HeatWatch {
     }
     if (costs.length < AGREE) return 'unknown';
     if (costs.length > AGREE) costs.shift();
+    if (busy < EASY) return 'cool';
     const least = Math.min(...costs) / memory.usual;
     if (least > (this.#pressed > this.#pictures / 2 ? HOT_PRESSED : HOT)) return busy > NEAR ? 'hot' : 'warm';
     return Math.max(...costs) / memory.usual < COOL ? 'cool' : 'warm';

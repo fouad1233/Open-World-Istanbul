@@ -6,7 +6,7 @@ import '@contracts/ext/render.ts';
 import { resultCard } from './card.ts';
 import { Panel } from './panel.ts';
 import { Readings, type Glance } from './readings.ts';
-import { chipName, gameVersion, pictureSettings, systemName, writeReport } from './report.ts';
+import { chipName, gameVersion, measured, pictureSettings, systemName, writeReport } from './report.ts';
 import { Ride } from './ride.ts';
 import { tell, type Device } from './story.ts';
 
@@ -96,7 +96,7 @@ export class HeatTest implements HeatTestService {
       version: gameVersion(), browser: navigator.userAgent, system: await systemName(), chip: chipName(r?.gpu?.name ?? '?'),
       api: `${r?.backend === 'webgpu' ? 'WebGPU' : 'WebGL2'}, gpu time ${exact ? 'from the card' : 'by waiting'}`,
       screen: `${Math.round(screen.width * ratio)}x${Math.round(screen.height * ratio)} (x${ratio}) ${PACE.hertz} Hz, window ${innerWidth}x${innerHeight}, canvas ${r?.renderer.domElement.width}x${r?.renderer.domElement.height}`,
-      settings: pictureSettings(settings.all()), length: `${Math.round(seconds)} of ${this.#planned} s${this.#stopped ? ', stopped' : ''}`,
+      settings: pictureSettings(settings.all()), measured: measured(r?.fit), length: `${Math.round(seconds)} of ${this.#planned} s${this.#stopped ? ', stopped' : ''}`,
     }, rows);
     this.#clear();
     await new Promise<void>((close) => {

@@ -1,43 +1,113 @@
 import { describe, expect, it } from 'vitest';
 import type { QualityLevel } from '@contracts';
-import { Calibration } from './calibration.ts';
+import { Calibration, roomFor, type Fit } from './calibration.ts';
+import { pixelRatio } from './quality.ts';
 
-/** Runs until the level is settled; `card` = milliseconds per picture at each level. */
-function settle(from: QualityLevel, max: QualityLevel, card: Record<QualityLevel, number>, timestamps = true): { level: QualityLevel; frames: number } {
+/** A card in two numbers for every preset: milliseconds at full speed that do not depend on the pixels, and milliseconds per million of them. */
+type Card = Record<QualityLevel, readonly [fixed: number, perMillion: number]>;
+/** An M1, fitted to what GitHub's Mac needed when nothing disturbed it (README). `ultra` is a guess. */
+const M1: Card = { low: [5.2, 5.5], medium: [9.5, 4.8], high: [12, 5.2], ultra: [17, 5.5] };
+interface Window { w: number; h: number; ratio: number }
+const MACBOOK: Window = { w: 1440, h: 900, ratio: 2 }, FULL_HD: Window = { w: 1920, h: 1080, ratio: 1 };
+
+/** The start of a game: `speed` in M1, a clock that falls to `lazy` while shaders are built, and a disturbed picture now and then. */
+function settle({ card = M1, speed = 1, lazy = 1, noise = 0.03, wish = 30, window = MACBOOK, from = 'high', max = 'ultra' }: { card?: Card; speed?: number; lazy?: number; noise?: number; wish?: number; window?: Window; from?: QualityLevel; max?: QualityLevel }): Fit & { seconds: number; presets: string } {
+  const pixels = (l: QualityLevel, s: number): number => window.w * window.h * pixelRatio(l, window.w, window.h, window.ratio, s) ** 2;
+  const c = new Calibration(from, max, { room: roomFor(1000 / wish), pixels }), tried = [from];
+  let ms = 0, seed = 11, clock = lazy;
+  while (!c.done && ms < 60000) {
+    seed = (seed * 16807) % 2147483647;
+    const chance = seed / 2147483647, [fixed, per] = card[c.level], cost = (fixed + (per * pixels(c.level, c.scale)) / 1e6) / speed;
+    // One picture in five meets something else that wants the card.
+    const read = (cost / clock) * (1 + noise * (chance - 0.5) + (chance > 0.8 ? 0.6 : 0)), interval = Math.max(1000 / 60, read + 14), full = clock > 0.97;
+    clock += (1 - clock) * (1 - Math.exp(-interval / 150));
+    ms += interval;
+    if (c.frame(interval, read, undefined, full) && tried.at(-1) !== c.level) {
+      tried.push(c.level);
+      clock = lazy;
+    }
+  }
+  return { level: c.level, scale: c.scale, ms: c.ms, seconds: ms / 1000, presets: tried.join(' ') };
+}
+
+describe('Calibration with the clock of the card', () => {
+  it('gives an M1 the richest picture that keeps it busy for half of the time', () => {
+    const at30 = settle({}), at60 = settle({ wish: 60 });
+    expect(at30).toMatchObject({ level: 'medium', scale: 0.9, presets: 'high medium' });
+    expect(at30.ms).toBeGreaterThan(15);
+    expect(at30.ms).toBeLessThan(16.7);
+    // At 60 there is no room for a richer world, only for a few more pixels.
+    expect(at60.level).toBe('low');
+    expect(at60.scale).toBeGreaterThanOrEqual(0.95);
+    expect(at60.ms).toBeLessThan(10);
+  });
+
+  it('is not fooled by a card that has slowed down for want of work', () => {
+    for (const wish of [30, 60]) for (const lazy of [0.3, 0.6]) {
+      const { level, scale } = settle({ wish });
+      expect(settle({ wish, lazy })).toMatchObject({ level, scale });
+    }
+  });
+
+  it('takes three seconds at most', () => {
+    for (const speed of [0.3, 0.6, 1, 2, 5]) for (const wish of [30, 60]) expect(settle({ speed, wish, lazy: 0.4 }).seconds, `${speed} at ${wish}`).toBeLessThan(4.6);
+  });
+
+  it('gives a strong card the best preset, a weak one fewer pixels', () => {
+    expect(settle({ speed: 5, window: FULL_HD })).toMatchObject({ level: 'ultra', scale: 1 });
+    const weak = settle({ speed: 0.3, window: FULL_HD, from: 'medium', max: 'high' });
+    expect(weak).toMatchObject({ level: 'low', scale: 0.55, presets: 'medium low' });
+  });
+
+  it('returns from a preset that turned out too much, does not try it again, and uses the room that is left', () => {
+    const r = settle({ card: { ...M1, high: [40, 9] }, speed: 1.6, from: 'medium' });
+    expect(r).toMatchObject({ level: 'medium', presets: 'medium high medium' });
+    expect(r.scale).toBeGreaterThan(1);
+    expect(r.ms).toBeLessThan(16.7);
+  });
+
+  it('does not build a preset that has no chance', () => {
+    expect(settle({ speed: 0.5 }).presets).toBe('high low');
+  });
+
+  it('waits for the clock, but not for ever', () => {
+    const c = new Calibration('medium', 'medium', { room: 10, pixels: () => 1e6 });
+    let frames = 0;
+    while (!c.done && frames++ < 500) c.frame(20, 8, undefined, false);
+    expect(frames).toBeGreaterThan(60);
+    expect(frames).toBeLessThan(120);
+  });
+});
+
+/** Runs until the level is settled; `card` = milliseconds until a picture is done at each level, 0 = only the pace is known. */
+function listen(from: QualityLevel, max: QualityLevel, card: Record<QualityLevel, number>, told = true): { level: QualityLevel; frames: number } {
   const c = new Calibration(from, max);
   let frames = 0;
   while (!c.done && frames < 1000) {
     frames++;
-    const gpu = card[c.level];
-    c.frame(Math.max(16.7, Math.ceil(gpu / 16.7) * 16.7), timestamps ? gpu : 0);
+    const ms = card[c.level];
+    c.frame(Math.max(16.7, Math.ceil(ms / 16.7) * 16.7), told ? ms : 0);
   }
+  expect([c.scale, c.ms]).toEqual([1, 0]);
   return { level: c.level, frames };
 }
 
-describe('Calibration', () => {
-  it('gives a strong card the best preset before the game starts', () => {
-    expect(settle('high', 'ultra', { low: 1, medium: 2, high: 3.5, ultra: 7 }).level).toBe('ultra');
-  });
-
-  it('returns from a preset that turned out too much and does not try it again', () => {
-    expect(settle('high', 'ultra', { low: 1, medium: 2, high: 3.5, ultra: 13 })).toEqual({ level: 'high', frames: 66 });
-  });
-
-  it('goes down as far as needed on a weak card', () => {
-    expect(settle('high', 'ultra', { low: 9, medium: 24, high: 50, ultra: 90 }).level).toBe('low');
-    expect(settle('high', 'ultra', { low: 9, medium: 24, high: 50, ultra: 90 }, false).level).toBe('low');
+describe('Calibration without a clock', () => {
+  it('goes up with proof of plenty of room, and down as far as needed', () => {
+    expect(listen('high', 'ultra', { low: 1, medium: 2, high: 3.5, ultra: 7 }).level).toBe('ultra');
+    expect(listen('high', 'ultra', { low: 1, medium: 2, high: 3.5, ultra: 13 })).toEqual({ level: 'high', frames: 66 });
+    for (const told of [true, false]) expect(listen('high', 'ultra', { low: 9, medium: 24, high: 50, ultra: 90 }, told).level).toBe('low');
   });
 
   it('leaves the card time to cool although 60 pictures would fit', () => {
-    // A laptop whose card would be busy for 14 of 16.7 ms.
-    expect(settle('high', 'ultra', { low: 3, medium: 7, high: 14, ultra: 30 }).level).toBe('medium');
-    // Nobody can ask the card, but it misses every second refresh.
-    expect(settle('high', 'ultra', { low: 5, medium: 12, high: 24, ultra: 50 }, false).level).toBe('medium');
+    expect(listen('high', 'ultra', { low: 3, medium: 7, high: 14, ultra: 30 }).level).toBe('medium');
+    // Nothing is known but that it misses every second refresh.
+    expect(listen('high', 'ultra', { low: 5, medium: 12, high: 24, ultra: 50 }, false).level).toBe('medium');
   });
 
   it('stays where it is without proof of room, and within the limit', () => {
-    expect(settle('high', 'ultra', { low: 1, medium: 2, high: 4, ultra: 8 }, false)).toEqual({ level: 'high', frames: 22 });
-    expect(settle('medium', 'medium', { low: 1, medium: 2, high: 4, ultra: 8 }).level).toBe('medium');
+    expect(listen('high', 'ultra', { low: 1, medium: 2, high: 4, ultra: 8 }, false)).toEqual({ level: 'high', frames: 22 });
+    expect(listen('medium', 'medium', { low: 1, medium: 2, high: 4, ultra: 8 }).level).toBe('medium');
   });
 
   it('does not take the even pace of a 90 Hz screen for a slow machine', () => {
