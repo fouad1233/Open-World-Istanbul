@@ -64,4 +64,5 @@ export async function createRenderer(forceWebGL: boolean, log: Logger): Promise<
   };
 }
 
-const SOFTWARE = /swiftshader|llvmpipe|software|basic render/i;
+/** Names of what draws without a graphics card; WARP is the one of Windows. `desktop/card.cjs` has the same list. */
+const SOFTWARE = /swiftshader|llvmpipe|warp|software|basic render/i;
