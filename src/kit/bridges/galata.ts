@@ -258,7 +258,7 @@ export function pontoonBridge(b: ModelBuilderApi, deck: Deck, o: { pontoons?: nu
       // Trestles carry the beams.
       const posts = b.lod === 2 ? 2 : 5;
       b.mat('metal-painted', '#6b787a');
-      for (let i = 0; i < posts; i++) for (const z of b.lod === 2 ? [0] : [-1, 1]) b.box(0.4, h, 0.4, { x: (i / (posts - 1) - 0.5) * deck.width * 0.86, y: 1.5, z: z * wide * 0.5, skip: 'tb' });
+      if (h > 0.1) for (let i = 0; i < posts; i++) for (const z of b.lod === 2 ? [0] : [-1, 1]) b.box(0.4, h, 0.4, { x: (i / (posts - 1) - 0.5) * deck.width * 0.86, y: 1.5, z: z * wide * 0.5, skip: 'tb' });
       if (b.lod === 2) return;
       for (const z of [-1, 1]) b.box(deck.width * 0.95, 0.35, 0.45, { y: 1.5 + h - 0.35, z: z * wide * 0.5 });
       if (!b.detail) return;
