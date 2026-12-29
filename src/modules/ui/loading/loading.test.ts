@@ -42,14 +42,16 @@ describe('settled', () => {
     expect(opens((t) => 1000 - t)).toBe(240);
   });
   it('stays while the card is measured, also when the shaders alone have used up its patience', () => {
-    const opens = (measured: number): number => {
+    const opens = (missing: (t: number) => number, measured: number): number => {
       const s = new Settled(3, 60);
-      for (let t = 1; t < 400; t++) if (s.step(1, t < measured, Math.max(0, 90 - t), t < measured)) return t;
+      for (let t = 0; t < 400; t++) if (s.step(1, missing(t) > 0 || t < measured, missing(t), t < measured)) return t;
       return Infinity;
     };
-    expect(opens(120)).toBe(120);
-    // A new preset builds its shaders meanwhile; 90 seconds after the last one of the first preset it is enough.
-    expect(opens(1000)).toBe(180);
+    // Nothing is missing before the first picture; then 80 shaders come one by one, and those of a poorer preset from 95 to 125.
+    const shaders = (t: number): number => (t < 5 ? 0 : t < 85 ? 85 - t : t < 95 ? 0 : t < 125 ? 125 - t : 0);
+    expect(opens(shaders, 135)).toBe(135);
+    // An answer that never comes is given up 90 s after the last shader.
+    expect(opens(shaders, 1000)).toBe(215);
   });
 });
 
