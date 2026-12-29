@@ -1,7 +1,7 @@
 import type { GameSettings } from '@contracts';
 import { PACE, type Pace } from '@contracts/ext/pace.ts';
 
-/** Pictures per second while the right preset is looked for: the answer must not depend on what the player has chosen. */
+/** Pictures per second while the right picture for the card is looked for: one that rests between two pictures slows down and tells nothing. */
 const MEASURED = 60;
 /** The city behind the start menu. */
 const MENU = 30;

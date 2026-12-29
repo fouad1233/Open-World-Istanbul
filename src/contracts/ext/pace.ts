@@ -13,7 +13,7 @@ export interface Pace {
   battery: { charging: boolean; level: number } | undefined;
   /** Load of the processor as Chrome on a desktop tells it: `nominal`, `fair`, `serious`, `critical`. */
   pressure: string | undefined;
-  /** The right preset is being looked for: with 60 pictures, so that the answer does not depend on the player's wish. */
+  /** The right picture for the card is being looked for: with 60 pictures a second, because a card that rests between two of them slows down. */
   measuring: boolean;
 }
 

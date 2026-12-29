@@ -11,8 +11,8 @@ export interface Scales { room: number; pixels(level: QualityLevel, scale: numbe
 export const FASTEST = 1000 / 60;
 /** Pictures without a word after a change (they still carry the old load), and pictures that are measured. */
 const REST = 6, WINDOW = 16, WINDOW_FULL = 12;
-/** Milliseconds: longest wait until a card runs at full speed. */
-const WARM = 1200;
+/** Milliseconds: longest wait until a card runs at full speed, and for an answer: a clock that says nothing for so long is none. */
+const WARM = 1200, SILENCE = 8000;
 /** Whatever disturbs a picture makes it slower, never faster: the truth lies a little below the middle. */
 const TRUTH = 0.35;
 /** A richer preset is worth a fifth of its pixels: with this scale it still beats the poorer one. */
@@ -47,6 +47,7 @@ export class Calibration {
   readonly #times: number[] = [];
   #rest = REST;
   #warm = WARM;
+  #silent = 0;
   /** Presets from here on were too much. */
   #ceiling = LEVELS.length;
   /** Milliseconds of the present preset with its usual pixels, and of the one before when that is known to fit. */
@@ -72,6 +73,7 @@ export class Calibration {
     }
     const scales = this.#scales;
     if (scales) {
+      if ((this.#silent += intervalMs) > SILENCE) return this.#settle(1, 0);
       if (!full) this.#warm -= intervalMs;
       if (!gpuMs || (!full && this.#warm > 0)) return false;
     }
@@ -79,6 +81,7 @@ export class Calibration {
     const many = scales ? WINDOW_FULL : WINDOW;
     if (this.#times.length < many) return false;
     const times = this.#times.splice(0).sort((a, b) => a - b);
+    this.#silent = 0;
     return scales ? this.#weigh(times[Math.floor(many * TRUTH)]!, scales) : this.#listen(times[many >> 1]!, gpuMs > 0, goalMs);
   }
 

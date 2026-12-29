@@ -70,7 +70,15 @@ describe('Calibration with the clock of the card', () => {
     expect(settle({ speed: 0.5 }).presets).toBe('high low');
   });
 
-  it('waits for the clock, but not for ever', () => {
+  it('believes no clock that says nothing', () => {
+    const c = new Calibration('medium', 'medium', { room: 10, pixels: () => 1e6 });
+    let ms = 0;
+    while (!c.done && ms < 60000) c.frame(20, 0, undefined, false), ms += 20;
+    expect(ms).toBeLessThan(9000);
+    expect(c).toMatchObject({ level: 'medium', scale: 1, ms: 0 });
+  });
+
+  it('waits for full speed, but not for ever', () => {
     const c = new Calibration('medium', 'medium', { room: 10, pixels: () => 1e6 });
     let frames = 0;
     while (!c.done && frames++ < 500) c.frame(20, 8, undefined, false);

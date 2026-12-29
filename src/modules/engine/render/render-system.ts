@@ -37,7 +37,7 @@ const TRIANGLE = 0.1;
 const CITY = 180;
 /** Milliseconds: a machine that needs longer for a picture draws none behind a cover while shaders are being built, but one in every PEEK. */
 const SLOW = 200, PEEK = 2000;
-/** Pictures in a row without a missing shader, and the longest wait for them in seconds. */
+/** Pictures in a row without a missing shader, and the longest wait for them after a change, in seconds. */
 const CALM = 3, PATIENCE = 20;
 /** From this share of the canvas on the scene is drawn in full size. */
 const WHOLE = 0.96;
@@ -98,6 +98,8 @@ export class RenderSystem implements RenderService {
   #frame = 0;
   /** Pictures in a row without a missing shader. */
   #calm = 0;
+  /** When the last preset or search began. */
+  #changed = 0;
   /** When the last picture was drawn and how long the one before it took, in milliseconds. */
   #drawn = 0;
   #took = 0;
@@ -317,6 +319,7 @@ export class RenderSystem implements RenderService {
   #follow(): void {
     const { gpu } = this, { level, max } = this.#governor, room = roomFor(this.#handheld ? 0 : 1000 / this.#wish);
     this.#calibration = this.#fit = undefined;
+    this.#changed = performance.now();
     if (this.#auto() && !this.#still && !gpu.software) {
       this.#fit = recall(gpu.name, this.#wish, max);
       if (this.#fit) this.#obey(this.#fit);
@@ -348,6 +351,7 @@ export class RenderSystem implements RenderService {
   }
 
   #applyQuality(): void {
+    this.#changed = performance.now();
     this.#quality = presetFor(this.#level(), this.#ctx.settings.all(), this.#handheld);
     this.#chainStale = this.#resized = true;
     this.#governor.renew();
@@ -360,9 +364,8 @@ export class RenderSystem implements RenderService {
   #cover(): void {
     const loading = this.#ctx.services.tryGet('loading');
     if (!loading || loading.visible || this.#still) return;
-    const since = performance.now();
     void loading.during(new Promise<void>((done) => {
-      const look = (): void => void ((this.#calm >= CALM && !this.#calibration) || this.#lost || performance.now() - since > PATIENCE * 1000 ? done() : setTimeout(look, 50));
+      const look = (): void => void ((this.#calm >= CALM && !this.#calibration) || this.#lost || performance.now() - this.#changed > PATIENCE * 1000 ? done() : setTimeout(look, 50));
       setTimeout(look, 50);
     }), { title: FITTING });
   }
@@ -370,8 +373,9 @@ export class RenderSystem implements RenderService {
   #govern(now: number): void {
     const interval = now - this.#last;
     this.#last = now;
-    if (this.#still || !this.#auto() || interval > 1e5 || this.#rests()) return;
+    if (this.#still || !this.#auto() || interval > 1e5) return;
     if (this.#calibration) return this.#calibrate(this.#calibration, interval);
+    if (this.#rests()) return;
     const { gpuMs, triangles } = this.stats, [width, height] = this.sceneSize;
     const change = this.#governor.frame(interval, gpuMs, {
       goalMs: 1000 / PACE.target, cardMs: this.#clock.exact ? gpuMs : 0, work: (width * height + triangles * TRIANGLE) / 1e6,
