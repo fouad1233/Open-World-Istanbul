@@ -46,6 +46,15 @@ describe('a street through a house', () => {
       }
     }
   });
+  it('turns side walls, beams and ceiling to the street', () => {
+    const { positions: p, normals: n, indices: k } = buildShell(tile, styles, {}, true).roofs;
+    let wrong = 0;
+    for (let i = 0; i < k.length; i += 3) {
+      const [a, b, c] = [k[i]! * 3, k[i + 1]! * 3, k[i + 2]! * 3] as const, u = [0, 1, 2].map((q) => p[b + q]! - p[a + q]!), v = [0, 1, 2].map((q) => p[c + q]! - p[a + q]!), x = u[1]! * v[2]! - u[2]! * v[1]!, y = u[2]! * v[0]! - u[0]! * v[2]!, z = u[0]! * v[1]! - u[1]! * v[0]!;
+      if (Math.hypot(x, y, z) > 1e-3 && x * n[a]! + y * n[a + 1]! + z * n[a + 2]! < 0) wrong++;
+    }
+    expect(wrong / (k.length / 3)).toBeLessThan(0.002);
+  });
   it('has the same side walls, ceiling and frame on all levels, and collides with them', () => {
     const near = buildShell(tile, styles, {}, true), mid = buildShell(tile, styles, {}, false);
     expect(near.walls).toEqual(mid.walls);

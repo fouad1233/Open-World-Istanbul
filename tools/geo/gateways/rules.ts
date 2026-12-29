@@ -22,7 +22,7 @@ export const LOWEST = 3.2;
 const SHEDS = new Set(['shed', 'garage', 'greenhouse']), ROAD = groundIndex('road'), COBBLE = groundIndex('road-cobble'), WALK = groundIndex('sidewalk'), HOUSE = groundIndex('building');
 
 export interface Verdict { osm: number; tile: string; x: number; z: number; how: 'gate' | 'back' | 'out'; why: string; kind: string; area: number; floors: number; was: number[][]; house: StreetHouse | null }
-interface City { styles: Record<number, { id: string; style: DistrictManifest['style'] }>; overrides: Record<string, object>; neighbourhoods: WorldIndex['neighbourhoods'] }
+interface City { /** Houses that landmarks replace. */ gone: ReadonlySet<string>; styles: Record<number, { id: string; style: DistrictManifest['style'] }>; overrides: Record<string, object>; neighbourhoods: WorldIndex['neighbourhoods'] }
 interface Strip { line: number[]; left: number; right: number }
 interface Lane extends Strip { half: number; strip: Outline; enclosed: boolean }
 
@@ -42,6 +42,11 @@ export function openTileHouses(tile: TileData, streets: Streets, city: City): { 
     styles ??= styleBook(b, city.styles, city.neighbourhoods);
     const spec = buildingSpec(recordOf(b, p), styles[b.neighbourhood[p]!]!, city.overrides[osmKey(b.osm[p]!)]), courses = streets.courses(tile, rings, edges), eaves = b.yDoor[p]! + spec.height;
     const meets = (m: Made): number => collisions(streets, tile, rings, [...m.rings.flatMap((r) => r.x.flatMap((x, i) => (r.flags[i]! & EDGE.open ? [] : [[x, r.z[i]!, r.x[(i + 1) % r.x.length]!, r.z[(i + 1) % r.x.length]!]]))), ...m.gates.flatMap((g) => Array.from({ length: g.walls.length / 4 }, (_, k) => g.walls.slice(k * 4, k * 4 + 4)))]).length;
+    // A landmark over a street that the map calls a tunnel stands on pavement, whatever it looks like.
+    if (city.gone.has(osmKey(b.osm[p]!))) {
+      if (streets.tunnel(edges)) for (const { line, width } of courses) lay.push(...sure(rings, { line, left: width / 2, right: width / 2 }, 'outside', 0).filter((r) => areaOf(r) > 0.2).map((r) => [WALK, ...flatten(r)]));
+      continue;
+    }
     let made = judge(tile, rings, courses, eaves, true);
     // The pavement goes first where it would cost the house.
     if (made.how !== 'gate') {
@@ -49,9 +54,9 @@ export function openTileHouses(tile: TileData, streets: Streets, city: City): { 
       if (made.how === 'out' || plain.how === 'gate') made = plain;
     }
     // Rings of streets, courtyards beside them: another answer to the question what is a passage may do.
-    for (const share of [0.35, 0.2, 0.75, 0.05]) {
+    for (const [share, split] of [[ENCLOSED, true], [0.3, false], [0.3, true], [0.75, true], [0.1, true], [-1, true], [2, true]] as const) {
       if (made.how === 'out' || !meets(made)) break;
-      const other = judge(tile, rings, courses, eaves, false, share);
+      const other = judge(tile, rings, courses, eaves, false, share, split);
       if (other.how !== 'out' && meets(other) < meets(made)) made = other;
     }
     if (SHEDS.has(kind) && total(rings) < 80) made = { ...made, how: 'out', why: 'sheds and garages', rings: [], gates: [] };
@@ -66,8 +71,8 @@ export function openTileHouses(tile: TileData, streets: Streets, city: City): { 
 
 interface Made { how: Verdict['how']; why: string; rings: FlaggedRing[]; gates: StreetGate[]; lay: number[][] }
 
-function judge(tile: TileData, whole: FlaggedRing[], courses: readonly Course[], eaves: number, walks: boolean, share = ENCLOSED): Made {
-  const lanes = courses.map((c) => laneOf(tile, whole, c, walks, share)), lay = lanes.flatMap((l, k) => paving(tile, whole, l, lanes.slice(0, k))), out = (why: string): Made => ({ how: 'out', why, rings: [], gates: [], lay }), least = Math.max(16, total(whole) * SHARE);
+function judge(tile: TileData, whole: FlaggedRing[], courses: readonly Course[], eaves: number, walks: boolean, share = ENCLOSED, split = false): Made {
+  const lanes = courses.map((c) => laneOf(tile, whole, c, walks, share)).flatMap((l) => (split ? straight(l) : [l])), lay = lanes.flatMap((l, k) => paving(tile, whole, l, lanes.slice(0, k))), out = (why: string): Made => ({ how: 'out', why, rings: [], gates: [], lay }), least = Math.max(16, total(whole) * SHARE);
   let rings = whole;
   const through: Lane[] = [], back = (l: Lane): void => void (rings = largest(sure(rings, l, 'outside', EDGE.street)));
   for (const l of lanes) if (!l.enclosed) back(l);
@@ -103,6 +108,15 @@ function sure(rings: readonly FlaggedRing[], { line, left, right }: Strip, what:
     if (Math.abs(total(inside) + total(outside) - total(rings)) < 0.05 + total(rings) * 2e-4) break;
   }
   return out;
+}
+
+/** The same lane from straight pieces with square ends: a street that turns back on itself has no single strip. */
+function straight(l: Lane): Lane[] {
+  const { line } = l, last = line.length - 4;
+  return Array.from({ length: line.length / 2 - 1 }, (_, i) => {
+    const k = i * 2, dx = line[k + 2]! - line[k]!, dz = line[k + 3]! - line[k + 1]!, d = Math.hypot(dx, dz) || 1, a = k ? (l.half + ROOM) / d : 0, b = k < last ? (l.half + ROOM) / d : 0, own = [line[k]! - dx * a, line[k + 1]! - dz * a, line[k + 2]! + dx * b, line[k + 3]! + dz * b];
+    return { ...l, line: own, strip: stripOf(own, l.left + 0.002 + i * 1e-3, l.right + 0.003 + i * 1e-3) };
+  });
 }
 
 /** The strip a street takes. */

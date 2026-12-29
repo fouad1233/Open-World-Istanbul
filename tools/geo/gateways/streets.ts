@@ -58,6 +58,10 @@ export class Streets {
     }
   }
 
+  tunnel(edges: readonly number[]): boolean {
+    return edges.every((e) => (this.roads.edges.flags[e]! & ROAD_FLAGS.tunnel) !== 0);
+  }
+
   near(x0: number, z0: number, x1: number, z1: number): Set<number> {
     const out = new Set<number>();
     for (let x = Math.floor(x0 / CELL); x <= Math.floor(x1 / CELL); x++) for (let z = Math.floor(z0 / CELL); z <= Math.floor(z1 / CELL); z++) for (const e of this.#cells.get((x + 5000) * 20000 + z + 5000) ?? []) out.add(e);

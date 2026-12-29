@@ -39,6 +39,7 @@ flowchart TB
 - **Flat roofs from 320 m on** keep a pale rim and the two largest things that stand on them near by (`shell/roof-spots.ts` is one list for both).
 - **On a slope** nothing hangs lower than 2.4 m above the street: bay windows start a storey higher (`shell/headroom.ts`), balconies become a railing in the door frame.
 - **Windows smaller than a pixel** become the average window (`PANE`), first across and then up, so storeys stay visible as stripes. Then blocks of 3 by 2 windows and single houses differ a little in brightness, so a far wall is no plain box. Beyond the shadow map walls darken towards the street (`streetShade`); the far ground does the same in `terrain/ground-look.ts`.
+- **Streets through houses** (`gateways.json`, 128 gates): `planBuilding` leaves the wall away below the ceiling (`BuildingPlan.gates`), so relief, shop fronts, colliders and both levels follow; `shell/gateway.ts` adds side walls, ceiling, beams, lamps and the frame. 440 houses only stand back from the street, 86 are left out, also in the distance (height 0 in `far/pack.ts`).
 - Mosques turn their back wall to Mecca (151.6° from north); the entrance side of the footprint follows.
 
 ## Debugging

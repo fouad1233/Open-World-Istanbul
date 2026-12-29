@@ -98,7 +98,7 @@ export function planBuilding(tile: TileData, i: number, wanted: BuildingSpec, sh
     const ground = ring.x.map((x, k) => sampleHeight(tile.heights, x, ring.z[k])), first = base + spec.groundH;
 
     for (let e = 0; e < n; e++) {
-      const f = (e + 1) % n, flags = ring.flags[e] & (ring.hole ? 0 : 255), party = (flags & EDGE.party) !== 0, own = mixSeed(seed, r * 64 + e);
+      const f = (e + 1) % n, flags = ring.flags[e] & (ring.hole ? EDGE.open : 255), party = (flags & EDGE.party) !== 0, own = mixSeed(seed, r * 64 + e);
       const make = (ax: number, az: number, bx: number, bz: number, y0: number, y1: number, role: WallRole): WallRun => {
         const length = Math.hypot(bx - ax, bz - az) || 1e-3, tx = (bx - ax) / length, tz = (bz - az) / length;
         return { ax, az, bx, bz, length, tx, tz, nx: -tz, nz: tx, y0, y1, level: base, groundH: spec.groundH, floors: spec.floors, u0: 0, bays: 0, bayW: length, upper: 0, ground: 0, ga: ground[e], gb: ground[f], flags, role, ring: r, edge: e, seed: own };

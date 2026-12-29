@@ -1,4 +1,4 @@
-/** The list of streets through houses (`tools/geo/gateways.ts`) against the compiled map. */
+/** The list of streets through houses (`../gateways.ts`) against the compiled map. */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { DistrictManifest, TileKey, WorldIndex } from '@contracts';
@@ -6,10 +6,14 @@ import type { GatewayFile } from '@contracts/ext/gateways.ts';
 import { parseTileKey } from '@core';
 import { styleBook } from '@kit/facade/index.ts';
 import { openRoads, openTile, osmKey, stampOf } from '@kit/world/index.ts';
-import { collisions, ringsOf, Streets } from '../../../../tools/geo/gateways/streets.ts';
-import { planOf } from './shell/shell.ts';
+import { within } from '@kit/world/passage.ts';
+import { streetsOf } from '../../../src/modules/engine/street-props/jobs/city.ts';
+import { planTile } from '../../../src/modules/engine/street-props/plan/plan.ts';
+import { city } from '../../../src/modules/engine/street-props/plan/real-tiles.ts';
+import { collisions, outlineOf, ringsOf, Streets } from './streets.ts';
+import { planOf } from '../../../src/modules/engine/buildings/shell/shell.ts';
 
-const ROOT = new URL('../../../../', import.meta.url), WORLD = new URL('public/worlds/istanbul/', ROOT), here = existsSync(new URL('roads.owc', WORLD));
+const ROOT = new URL('../../../', import.meta.url), WORLD = new URL('public/worlds/istanbul/', ROOT), here = existsSync(new URL('roads.owc', WORLD));
 const read = (file: string): ArrayBuffer => {
   const b = readFileSync(new URL(file, WORLD));
   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
@@ -53,5 +57,18 @@ describe.runIf(here)('streets through the houses of the city', () => {
     expect(gates).toBeGreaterThan(100);
     expect(low).toBeGreaterThan(2.75);
     expect([...new Set(faults)]).toEqual([]);
+  });
+
+  it('have no lamp, bin or bench standing in them', { timeout: 120_000 }, async () => {
+    const all = await city(), found = new Map<string, number>();
+    for (const [key, openings] of Object.entries(list.tiles) as Array<[TileKey, GatewayFile['tiles'][TileKey]]>) {
+      if (!openings.houses.some((h) => h.gates.length)) continue;
+      const source = { key, ...parseTileKey(key), bytes: read(`tiles/${key}.owt`), poiTypes: index.poiTypes, patches: [], clears: [], districts: {}, overrides: {}, openings }, tile = await openTile(source), props = planTile({ source, streets: streetsOf(all, all.tiles.indexOf(key)), authored: [], posts: null, municipalities: index.neighbourhoods.map((n) => n.municipality), density: 1 }, tile);
+      for (let i = 0; i < props.count; i++) {
+        const x = props.place[i * 5]! - tile.x, z = props.place[i * 5 + 2]! - tile.z, kind = props.kinds[props.kind[i]!]!;
+        if (tile.gates!.some((g) => g.area.some((r) => within([outlineOf(r)], x, z)))) found.set(kind, (found.get(kind) ?? 0) + 1);
+      }
+    }
+    expect(Object.fromEntries(found)).toEqual({});
   });
 });

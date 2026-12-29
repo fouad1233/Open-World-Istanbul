@@ -37,7 +37,7 @@ for (const id of readdirSync(new URL('src/content/districts', ROOT))) {
 
 const tiles: Record<TileKey, TileOpenings> = {}, all: Verdict[] = [], lids: object[] = [], standing = { before: 0, after: 0 };
 for (const file of readdirSync(new URL('tiles/', WORLD)).sort()) {
-  const tile: TileData = decodeTile(await gunzip(bytes(`tiles/${file}`)), index.poiTypes), { opened, verdicts } = openTileHouses(tile, streets, { styles, overrides, neighbourhoods: index.neighbourhoods }), flat = flatLids(tile, streets), away = flat.filter((l) => l.house);
+  const tile: TileData = decodeTile(await gunzip(bytes(`tiles/${file}`)), index.poiTypes), { opened, verdicts } = openTileHouses(tile, streets, { gone, styles, overrides, neighbourhoods: index.neighbourhoods }), flat = flatLids(tile, streets), away = flat.filter((l) => l.house);
   lids.push(...flat);
   all.push(...verdicts.filter((v) => !gone.has(osmKey(v.osm))));
   const openings: TileOpenings = { ...opened, lids: [...new Set(away.map((l) => l.osm))] }, before = streets.blocked(tile).filter((id) => !gone.has(osmKey(id)));
@@ -52,5 +52,5 @@ const list: GatewayFile = { v: 1, map: stampOf(index, size), tiles };
 writeFileSync(new URL('gateways.json', WORLD), JSON.stringify(list));
 if (o.plans) writeFileSync(o.plans, JSON.stringify({ all, lids }));
 const count = (how: Verdict['how']): number => all.filter((v) => v.how === how).length;
-console.log(`${count('gate')} gateways, ${count('back')} houses set back, ${count('out')} left out (${Object.entries(Object.groupBy(all.filter((v) => v.how === 'out'), (v) => v.why)).map(([k, v]) => `${v!.length} ${k}`).join(', ')}); ${lids.length} lids over level streets, ${Object.values(tiles).reduce((n, t) => n + t.lids.length, 0)} of them at houses and taken away`);
+console.log(`${count('gate')} gateways, ${count('back')} houses set back, ${count('out')} left out (${[...new Set(all.flatMap((v) => (v.how === 'out' ? [v.why] : [])))].map((why) => `${all.filter((v) => v.why === why).length} ${why}`).join(', ')}); ${lids.length} lids over level streets, ${Object.values(tiles).reduce((n, t) => n + t.lids.length, 0)} of them at houses and taken away`);
 console.log(`${Object.keys(tiles).length} tiles, ${(JSON.stringify(list).length / 1024).toFixed(0)} KB. Streets that end at a wall: ${standing.before} before, ${standing.after} after`);
