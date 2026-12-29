@@ -28,6 +28,8 @@ export function pack(p: Pick<Plant, 'shape' | 'yaw' | 'scale' | 'rank'>): number
 }
 
 export const shapeOf = (code: number): number => Math.floor(code / (YAW_STEPS * 128 * RANKS));
+/** 0..1 of a whole turn. */
+export const turnOf = (code: number): number => (Math.floor(code / (128 * RANKS)) % YAW_STEPS) / YAW_STEPS;
 export const scaleOf = (code: number): number => (Math.floor(code / RANKS) % 128) * SCALE_STEP + SCALE_MIN;
 
 /** Interleaves the bits of two numbers below 1024: neighbours on the map become neighbours in the list. */

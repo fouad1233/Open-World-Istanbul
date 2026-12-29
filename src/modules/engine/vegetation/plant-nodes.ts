@@ -1,11 +1,11 @@
-/** TSL that all plant shaders share: reading shapes and instances, levels, wind. */
+/** TSL that all plant shaders share: reading shapes and instances, levels, wind. What it computes and `reach.ts` too must stay the same. */
 import { DataTexture, NearestFilter, RGBAIntegerFormat, UnsignedIntType, Vector3, Vector4, type Node } from 'three/webgpu';
-import { Fn, cos, float, fract, int, ivec2, mix, sRGBTransferEOTF, screenCoordinate, sin, smoothstep, textureLoad, uint, uniform, uniformArray, vec2, vec3 } from 'three/tsl';
+import { cos, float, fract, int, ivec2, mix, sRGBTransferEOTF, sin, smoothstep, textureLoad, uint, uniform, uniformArray, vec2, vec3 } from 'three/tsl';
 import { PLANTS, SHAPES } from '@kit/plants/index.ts';
 import { globals, grain } from '@kit/render/index.ts';
 import { RANKS, SCALE_MIN, SCALE_STEP, YAW_STEPS } from './instance.ts';
-import { sizeFactor, THIN } from './reach.ts';
-import { ROW } from './shapes.ts';
+import { LATER, LATEST, sizeFactor, STEP, THIN } from './reach.ts';
+import { CARDS, QUADS, ROW } from './shapes.ts';
 
 export type F = Node<'float'>;
 export type I = Node<'int'>;
@@ -22,6 +22,8 @@ export class PlantScene {
   readonly shapeTable;
   /** The camera, relative to the anchor; in shadow passes `cameraPosition` would be the sun. */
   readonly eye = uniform(new Vector3());
+  /** Metres that a pixel covers one metre in front of the camera. */
+  readonly pixel = uniform(0.002);
   /** Origin of all plant meshes, whole tiles: positions near it are exact. */
   readonly anchor = uniform(new Vector3());
   /** Up to here every tree of a wood stands. */
@@ -67,6 +69,18 @@ export function readVertex(texture: DataTexture, index: I): PlantVertex {
   };
 }
 
+/** The quad as a whole: its middle, and its turn in a change of level; above 0.995 it is wood and has none. */
+export function readCard(texture: DataTexture, shape: I, quad: I): { at: V3; turn: F } {
+  const index = shape.mul(int(QUADS[0] + QUADS[1])).add(quad).add(int(CARDS)).toVar(), t = (textureLoad(texture, ivec2(index.mod(int(ROW)), index.div(int(ROW)))) as unknown as U4).toVar();
+  return { at: vec3(low(t.x), high(t.x), low(t.y)).div(512).sub(64) as V3, turn: high(t.y).div(65535).toVar() as unknown as F };
+}
+
+/** `ownFactor`, `grown` and `left` of `reach.ts`; `way` = how far a change is. */
+export const own = (yaw: F): F => yaw.div(Math.PI).sub(1).mul(LATEST - 1).add(1) as F;
+export const way = (far: F, [from, to]: readonly [number, number]): F => far.sub(from).div(to - from).clamp() as F;
+export const grown = (value: F, place: F): F => smoothstep(0, STEP, value.sub(place.mul(1 - STEP - LATER))) as F;
+export const left = (value: F, place: F): F => grown(value.sub(LATER) as F, place).oneMinus() as F;
+
 export interface PlantCode { shape: I; yaw: F; scale: F; rank: F }
 
 export function readCode(code: F): PlantCode {
@@ -80,14 +94,17 @@ export function readCode(code: F): PlantCode {
 /** Turns about +Y like `rotation.y`. */
 export const turn = (p: V3, c: F, s: F): V3 => vec3(p.x.mul(c).add(p.z.mul(s)), p.y, p.z.mul(c).sub(p.x.mul(s))) as V3;
 
-/** The plant leans, its boughs swing against each other, its leaves tremble. */
-export function sway(p: V3, seed: F, leaf: F, give: F): V3 {
-  const { time, wind } = globals, phase = seed.mul(17);
-  const gust = sin(time.mul(0.9).add(phase)).mul(0.5).add(sin(time.mul(2.3).add(phase.mul(3.1))).mul(0.25)).mul(wind.w.mul(0.8).add(0.3)).add(0.6);
-  const lean = wind.xz.mul(0.016).mul(smoothstep(0, 9, p.y)).mul(gust).mul(give);
+/**
+ * The plant leans and swings slowly, its boughs against each other, and leaves near the eye tremble. `middle` = of the card, which moves as a whole.
+ * `pixel` = metres that a pixel covers there: a way much shorter than that is no movement one could see, it only switches hard edges on and off. Then the plant stands still.
+ */
+export function sway(p: V3, middle: V3, seed: F, leaf: F, give: F, pixel: F): V3 {
+  const { time, wind } = globals, phase = seed.mul(17), speed = wind.xz.length().toVar(), seen = (metres: F): F => smoothstep(0.4, 1.1, metres.div(pixel)) as F;
+  const swing = sin(time.mul(0.6).add(phase)).mul(0.7).add(sin(time.mul(1.5).add(phase.mul(3.1))).mul(wind.w.mul(0.8).add(0.1))), top = speed.mul(0.011).mul(give).toVar() as unknown as F;
+  const lean = wind.xz.mul(give).mul(smoothstep(0, 9, p.y)).mul(swing.mul(seen(top)).mul(0.011).add(0.01));
   // Neighbouring leaves share the phase of their bough; the outside of the crown moves most.
-  const bough = sin(time.mul(1.7).add(p.x.mul(0.7)).add(p.z.mul(0.9)).add(p.y.mul(0.5)).add(phase)).mul(wind.xz.length().mul(0.0045)).mul(p.xz.length().mul(0.3).min(1.5)).mul(leaf).mul(give).toVar();
-  const flutter = sin(time.mul(7.1).add(p.x.mul(5.3)).add(p.y.mul(4.1)).add(p.z.mul(6.7)).add(phase)).mul(wind.xz.length().mul(0.0035).min(0.04)).mul(leaf).mul(smoothstep(0, 0.5, p.y));
+  const wide = speed.mul(0.0045).mul(middle.xz.length().mul(0.3).min(1.5)).mul(leaf).mul(give).toVar() as unknown as F, bough = sin(time.mul(1.2).add(middle.x.mul(0.7)).add(middle.z.mul(0.9)).add(middle.y.mul(0.5)).add(phase)).mul(wide).mul(seen(wide)).toVar();
+  const little = speed.mul(0.0035).min(0.04).toVar() as unknown as F, flutter = sin(time.mul(5.5).add(middle.x.mul(5.3)).add(middle.y.mul(4.1)).add(middle.z.mul(6.7)).add(phase)).mul(little).mul(seen(little)).mul(leaf).mul(smoothstep(0, 0.5, p.y));
   return vec3(p.x.add(lean.x).add(flutter).add(bough.mul(0.5)), p.y.add(flutter.mul(0.5)).add(bough), p.z.add(lean.y).sub(flutter).add(bough.mul(0.4))) as V3;
 }
 
@@ -98,8 +115,6 @@ export function ownColor(seed: F, rank: F): V3 {
 }
 
 export { grain };
-/** A second one that has nothing to do with the first. */
-export const grain2 = Fn(() => fract(fract(screenCoordinate.x.mul(0.00583715).add(screenCoordinate.y.mul(0.06711056)).add(0.37)).mul(52.9829189)));
 
 /** 1 while a plant of this rank stands, shrinking to 0 at the end of its reach. */
 export function standing(distance: F, rank: F, full: F, factor: F): F {

@@ -1,4 +1,4 @@
-/** Pictures of every plant from 8 sides and 3 heights, taken once at the start by the graphics card itself. */
+/** Pictures of every plant from 8 sides and 3 heights, taken once at the start by the graphics card itself. They show the level with few leaves, the one they take the place of. */
 import {
   BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, LinearMipmapLinearFilter, Mesh, NoBlending, NodeMaterial, OrthographicCamera, QuadMesh, RenderTarget, Scene, UnsignedByteType, DoubleSide,
   type Texture, type WebGPURenderer,
@@ -19,6 +19,10 @@ export const ROWS = Math.ceil(SHAPES.length / COLUMNS);
 /** Room around the plant in its picture. */
 export const FRAME = 1.05;
 
+/**
+ * `normal`: red and blue the part of it to the right and the part upwards as the picture sees it; what one sees looks towards the eye, so the third part has
+ * no sign to keep. Green: the light that gets there. Alpha: how much light leaves let through there, 0 on wood.
+ */
 export interface PictureAtlas { color: Texture; normal: Texture; cell: readonly [number, number]; dispose(): void }
 
 type Out<T> = T & { assign(v: T): void };
@@ -33,13 +37,13 @@ function cameraMaterial(scene: PlantScene, what: 'color' | 'normal', reversed: b
   m.vertexNode = Fn(() => {
     // shape, direction, height above the ground in radians, row of heights
     const f = attribute<'vec4'>('frame', 'vec4'), shape = scene.shape(f.x.toInt() as I).toVar();
-    const v = readVertex(scene.vertices, f.x.toInt().mul(int(STRIDE)).add(int(vertexIndex)) as I);
+    const v = readVertex(scene.vertices, f.x.toInt().mul(int(STRIDE)).add(int(QUADS[0] * 4)).add(int(vertexIndex)) as I);
     const a = f.y.mul((Math.PI * 2) / AROUND), ce = cos(f.z), se = sin(f.z), to = vec3(sin(a).mul(ce), se, cos(a).mul(ce)), right = vec3(cos(a), 0, sin(a).negate()), up = vec3(sin(a).mul(se).negate(), ce, cos(a).mul(se).negate());
     const p = vec3(v.p.x, v.p.y.max(0).sub(shape.x.mul(0.5)), v.p.z), halfHeight = shape.x.mul(ce).mul(0.5).add(shape.y.mul(se));
     const x = p.dot(right).div(shape.y.mul(FRAME)), y = p.dot(up).div(halfHeight.mul(FRAME)), z = p.dot(to).div(shape.x.add(shape.y)).mul(0.5).add(0.5);
     uv.assign(v.uv);
     look.assign(vec3(v.layer, v.leaf, v.ao) as V3);
-    tone.assign((what === 'color' ? v.tint : v.normal) as V3);
+    tone.assign((what === 'color' ? v.tint : vec3(v.normal.dot(right), v.normal.dot(up), v.normal.dot(to))) as V3);
     const column = f.x.mod(COLUMNS).mul(AROUND).add(f.y), cx = column.add(x.mul(0.5).add(0.5)).div(COLUMNS * AROUND), cy = f.w.add(y.mul(-0.5).add(0.5)).div(ELEVATIONS.length);
     return vec4(cx.mul(2).sub(1), cy.mul(-2).add(1), reversed ? z : z.oneMinus(), 1);
   })();
@@ -47,8 +51,9 @@ function cameraMaterial(scene: PlantScene, what: 'color' | 'normal', reversed: b
     const t = sampleSurface(look.x.add(0.5).toInt() as Node_int, uv);
     Discard(look.y.greaterThan(0.5).and(t.height.lessThan(LEAF_CUT)));
     if (what === 'color') return vec4(tone.mul(t.color).clamp().sqrt(), 1);
-    const n = tone.normalize();
-    return vec4(n.x.mul(0.5).add(0.5), look.z.mul(t.ao), n.z.mul(0.5).add(0.5), 1);
+    // The single leaves tilt it, as in `leaf-material.ts`.
+    const n = tone.normalize().add(vec3(t.normal.xy.mul(1.2), 0)).normalize();
+    return vec4(n.x.mul(0.5).add(0.5), look.z.mul(t.ao), n.y.mul(0.5).add(0.5), look.y.mul(look.z));
   })();
   return m;
 }
@@ -65,8 +70,8 @@ export function takePictures(renderer: WebGPURenderer, scene: PlantScene, cell: 
     return t;
   });
   const geometry = new InstancedBufferGeometry(), camera = new OrthographicCamera();
-  geometry.setAttribute('position', new BufferAttribute(new Float32Array(QUADS[0] * 12), 3));
-  geometry.setIndex(quadIndex(QUADS[0]));
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(QUADS[1] * 12), 3));
+  geometry.setIndex(quadIndex(QUADS[1]));
   const frames = new InstancedBufferAttribute(new Float32Array(COLUMNS * AROUND * ELEVATIONS.length * 4), 4);
   geometry.setAttribute('frame', frames);
 
