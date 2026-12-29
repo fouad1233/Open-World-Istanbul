@@ -1,5 +1,6 @@
 import type { GameContext, GameModule, LocalText, Unsubscribe } from '@contracts';
 import type { LoadingOptions, LoadingService } from '@contracts/ext/loading.ts';
+import { PACE } from '@contracts/ext/pace.ts';
 import '@contracts/ext/render.ts';
 import '@contracts/ext/ui.ts';
 import './loading.css';
@@ -9,6 +10,8 @@ import { LoadingScreen } from './screen.ts';
 
 const PIERS: readonly [LocalText, LocalText] = [{ tr: 'Eminönü', en: 'Eminönü' }, { tr: 'Kadıköy', en: 'Kadıköy' }];
 const WAKING: LocalText = { tr: 'Sokaklar kuruluyor', en: 'Building the streets' };
+/** Said once at the first start: it takes longer than all later ones. */
+const MEASURING: LocalText = { tr: 'Görüntü cihazına göre ayarlanıyor, yalnızca ilk açılışta', en: 'Fitting the picture to your device, only at the first start' };
 const ON_THE_WAY: LocalText = { tr: 'Yoldasın', en: 'On the way' };
 /** A cover that flashes by looks like a fault. */
 const LEAST_SECONDS = 0.9;
@@ -24,6 +27,8 @@ class Loading implements LoadingService {
   #source: (() => number) | null = null;
   #settled: Settled | null = null;
   #booting = false;
+  /** Shaders were missing and nothing has been said about the measuring yet. */
+  #built = false;
   #waiting = 0;
   #seen = 0;
 
@@ -85,8 +90,15 @@ class Loading implements LoadingService {
     if (this.#source) this.#progress.report(this.#source());
     screen.progress(this.#progress.step(dt, !this.#source));
     screen.update(dt);
+    if (!this.#settled) return;
+    const missing = this.#ctx.services.tryGet('render')?.compiling ?? 0;
+    if (missing) this.#built = true;
+    else if (this.#built && PACE.measuring) {
+      this.#built = false;
+      screen.say(MEASURING);
+    }
     // The clock of the game runs slower than a slow machine; patience counts in real seconds.
-    if (this.#settled?.step(real, this.#cityBusy(), this.#ctx.services.tryGet('render')?.compiling)) {
+    if (this.#settled.step(real, this.#cityBusy(), missing, PACE.measuring)) {
       this.#settled = null;
       this.#booting = false;
       if (!this.#waiting) this.#close();
