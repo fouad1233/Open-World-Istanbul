@@ -1,7 +1,8 @@
 /** Crowns of leaf trees and bushes: boughs that carry round clouds of leaves. */
 import type { ModelBuilderApi, Rng, Vec3 } from '@contracts';
 import { SeededRng } from '@core';
-import { add, anyDirection, arc, limb, shade, spray, unit } from './growth.ts';
+import { boughs } from './boughs.ts';
+import { add, anyDirection, arc, limb, shade, spray, unit, type Spray } from './growth.ts';
 
 export interface CrownSpec {
   seed: number;
@@ -24,6 +25,8 @@ export interface CrownSpec {
   /** Sprays at LOD 0 and their length in metres. */
   sprays: number;
   spray: number;
+  /** Size of the sprays of the coarse level compared with the twigs they stand for, see `boughs.ts`. */
+  grow?: number;
   /** 0..1: twigs hang down. */
   droop?: number;
   /** Crown centre away from the trunk. */
@@ -34,6 +37,8 @@ export interface CrownSpec {
 interface Cloud { at: Vec3; r: number }
 
 const LEAN = [0, 0] as const;
+/** Sprays of the farthest level, and quads of the one before it with its wood. */
+const FEW = 6, COARSE = 200;
 
 function clouds(s: CrownSpec, rng: Rng): Cloud[] {
   const out: Cloud[] = [], [lx, lz] = s.lean ?? LEAN, h = s.top - s.bottom, r0 = s.radius * s.cloud, squash = s.squash ?? 0.8;
@@ -50,8 +55,8 @@ function clouds(s: CrownSpec, rng: Rng): Cloud[] {
   return out;
 }
 
-/** Leaves on the outside of all clouds together. */
-function foliage(b: ModelBuilderApi, s: CrownSpec, set: readonly Cloud[], count: number, length: number, rng: Rng): void {
+/** Leaves on the outside of all clouds together, one spray after the other. */
+function foliage(s: CrownSpec, set: readonly Cloud[], count: number, length: number, rng: Rng, draw: (twig: Spray) => void): void {
   const h = s.top - s.bottom, middle: Vec3 = [(s.lean?.[0] ?? 0) * 0.5, s.bottom + h * 0.42, (s.lean?.[1] ?? 0) * 0.5], squash = s.squash ?? 0.8;
   const weights = set.map((c) => c.r * c.r), total = weights.reduce((a, w) => a + w, 0);
   const accents = s.accent ? Math.round(count * s.accent.share) : 0;
@@ -72,11 +77,11 @@ function foliage(b: ModelBuilderApi, s: CrownSpec, set: readonly Cloud[], count:
       const out = unit([(p[0] - middle[0]) / s.radius, ((p[1] - middle[1]) / h) * 1.7, (p[2] - middle[2]) / s.radius]);
       const depth = Math.min(1, Math.hypot((p[0] - middle[0]) / s.radius, ((p[1] - middle[1]) / h) * 1.8, (p[2] - middle[2]) / s.radius));
       const wild = anyDirection(rng), to = unit([d[0] * 0.75 + wild[0] * 0.75, d[1] * 0.55 + wild[1] * 0.5 - (s.droop ?? 0.25), d[2] * 0.75 + wild[2] * 0.75]);
-      const l = length * rng.range(0.75, 1.25) * (accent && b.lod === 0 ? 0.72 : 1), low = add(p, to, -l * 0.5);
+      const l = length * rng.range(0.75, 1.25) * (accent && count > FEW ? 0.72 : 1), low = add(p, to, -l * 0.5);
       // Large sprays of the coarse levels must not make the plant taller.
       const foot: Vec3 = [low[0], low[1] - Math.max(0, Math.max(low[1], low[1] + to[1] * l) - s.top), low[2]];
-      spray(b, rng, {
-        mat: leaves.mat, bough: b.lod > 0 || length > 1.2, at: foot, to, face: unit(add(d, anyDirection(rng), 0.55)), length: l, width: l * rng.range(0.72, 0.95),
+      draw({
+        mat: leaves.mat, twigs: count <= FEW || length > 1.2 ? 4 : 1, at: foot, to, face: unit(add(d, anyDirection(rng), 0.55)), length: l, width: l * rng.range(0.72, 0.95),
         normal: [d[0] * 0.5 + out[0] * 0.7, d[1] * 0.5 + out[1] * 0.7 + 0.2, d[2] * 0.5 + out[2] * 0.7],
         // Low, inner and downward leaves stand in the shade of the rest; this is what gives a crown its volume.
         ao: Math.min(1, (0.34 + 0.66 * depth ** 1.4) * (0.8 + 0.2 * d[1]) * (0.82 + 0.25 * Math.max(0, (p[1] - s.bottom) / h))),
@@ -86,34 +91,48 @@ function foliage(b: ModelBuilderApi, s: CrownSpec, set: readonly Cloud[], count:
   });
 }
 
-function wood(b: ModelBuilderApi, s: CrownSpec, set: readonly Cloud[], rng: Rng): void {
+/** Trunk and boughs. The coarse level has all of them in the same places, with fewer sides. Returns the number of its quads. */
+function wood(b: ModelBuilderApi, s: CrownSpec, set: readonly Cloud[], rng: Rng): number {
+  let quads = 0;
   const w = s.wood!, h = s.top - s.bottom, lod = b.lod, [lx, lz] = s.lean ?? LEAN;
   b.mat(w.mat, w.tint);
   const stems = w.stems ?? 1, sides = lod === 0 ? 9 : lod === 1 ? 5 : 3, top = s.bottom + h * 0.62;
-  for (let i = 0; i < (lod === 2 ? 1 : lod === 1 ? Math.min(2, stems) : stems); i++) {
+  for (let i = 0; i < (lod === 2 ? 1 : stems); i++) {
     const a = (i / stems) * 6.28 + 0.6, k = stems > 1 ? s.radius * 0.4 : 0, foot: Vec3 = stems > 1 ? [Math.cos(a) * w.r * 1.1, -0.5, Math.sin(a) * w.r * 1.1] : [0, -0.5, 0];
     const end: Vec3 = [Math.cos(a) * k + lx * 0.5, top, Math.sin(a) * k + lz * 0.5];
-    const line = lod === 0 ? arc(foot, end, stems > 1 ? 3 : 6, 0, w.r * 0.35, rng) : lod === 1 ? arc(foot, end, 2, 0) : [foot, end];
+    const steps = stems > 1 ? 3 : 6, full = lod < 2 ? arc(foot, end, steps, 0, w.r * 0.35, rng) : [foot, end], line = lod === 1 ? [full[0]!, full[steps >> 1]!, full[steps]!] : full;
     // The first ring under the ground, the second at its level: slopes never show the end of the trunk.
     if (lod < 2) line.splice(1, 0, [foot[0], 0.15, foot[2]]);
-    limb(b, line, w.r, w.r * 0.22, stems > 1 ? Math.max(3, sides - 3) : sides, { flare: lod < 2 ? 0.45 : 0, lumps: lod === 0 ? (w.lumps ?? 0.05) : 0 });
+    const round = stems > 1 ? Math.max(3, sides - 3) : sides;
+    quads += round * (line.length - 1);
+    limb(b, line, w.r, w.r * 0.22, round, { flare: lod < 2 ? 0.45 : 0, lumps: lod === 0 ? (w.lumps ?? 0.05) : 0 });
   }
-  const n = lod === 0 ? w.boughs : lod === 1 ? Math.min(3, w.boughs) : 0;
+  const n = lod < 2 ? w.boughs : 0;
   for (let i = 0; i < n; i++) {
     const c = set[Math.floor((i / n) * (set.length - 1) * 0.8)]!, t = i / Math.max(1, w.boughs - 1), from: Vec3 = [lx * 0.2 * t, w.fork + (top - w.fork) * t * 0.7, lz * 0.2 * t];
     const r = w.r * (0.5 - 0.22 * t), end = add(c.at, [0, -c.r * 0.15, 0]);
+    quads += lod === 0 ? 15 : 3;
     limb(b, arc(from, end, lod === 0 ? 3 : 1, Math.hypot(end[0], end[2]) * 0.1, lod === 0 ? r * 0.7 : 0, rng), r, r * 0.25, lod === 0 ? 5 : 3, { ao: 0.6 });
   }
+  return quads;
 }
 
-/** Draws the crown at the level of detail of the builder: the same clouds everywhere, fewer and larger sprays far away. */
+/** Draws the crown at the level of detail of the builder. LOD 1 stands for the twigs of LOD 0 group by group (`boughs.ts`), LOD 2 is only a hint of a tree. */
 export function crown(b: ModelBuilderApi, s: CrownSpec): void {
-  const set = clouds(s, new SeededRng(s.seed)), lod = b.lod;
-  if (s.wood) wood(b, s, set, new SeededRng(s.seed + 7));
-  // The sprays grow until the fewer cards cover about the same area.
-  const count = lod === 0 ? s.sprays : lod === 1 ? Math.min(168, Math.round(s.sprays * 0.17)) : 6;
-  const length = lod === 2 ? Math.min(s.radius, (s.top - s.bottom) / 2) * 1.35 : Math.min(s.spray * Math.sqrt(s.sprays / count) * (lod ? 1.02 : 1), (s.top - s.bottom) * 0.42);
-  foliage(b, s, lod === 2 ? set.slice(-1).map((c) => ({ ...c, r: c.r * 0.9 })) : set, count, length, new SeededRng(s.seed + 13 + lod));
+  const set = clouds(s, new SeededRng(s.seed)), lod = b.lod, wooden = s.wood ? wood(b, s, set, new SeededRng(s.seed + 7)) : 0, rng = new SeededRng(s.seed + (lod === 2 ? 15 : 13));
+  const paint = (t: Spray): void => spray(b, rng, t);
+  if (lod === 2) foliage(s, set.slice(-1).map((c) => ({ ...c, r: c.r * 0.9 })), FEW, Math.min(s.radius, (s.top - s.bottom) / 2) * 1.35, rng, paint);
+  else if (lod === 0) foliage(s, set, s.sprays, s.spray, rng, paint);
+  else {
+    const twigs: Spray[] = [];
+    foliage(s, set, s.sprays, s.spray, rng, (t) => {
+      twigs.push(t);
+      // The two dice that drawing it would throw: only with them both levels know the same tree.
+      rng.next();
+      rng.next();
+    });
+    boughs(twigs, Math.min(COARSE - wooden, Math.round(s.sprays * 0.15)), s.top, s.grow).forEach(paint);
+  }
   b.ao(1);
 }
 
