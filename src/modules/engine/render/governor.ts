@@ -188,7 +188,8 @@ export class Governor {
     const helped = !trial || median < trial.median * SHORTER;
     this.#useless = helped ? 0 : this.#useless + 1;
     // 51 and 42 ms are both three refreshes of 60 Hz. A card that has become faster and still needs more than there is would not hold the richer preset either.
-    const hidden = trial && gpuMs > this.#goal && gpuMs < trial.gpuMs * SHORTER;
+    // Not where the card was measured: then its time is long only because it waits for the processor.
+    const hidden = trial && !this.#measured && gpuMs > this.#goal && gpuMs < trial.gpuMs * SHORTER;
     if (!helped && !hidden && trial.level !== this.level) {
       // Even a simpler world is no faster: a slow display or a power-saving mode. Give the player the better picture back.
       this.level = trial.level;
