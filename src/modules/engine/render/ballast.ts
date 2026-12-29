@@ -7,8 +7,12 @@ export type Told = Awaited<ReturnType<GPUTimer['end']>>;
 const SIZE = 256;
 /** Milliseconds the ballast lasts beyond the time in which the processor orders the picture. */
 const LONGER = 10;
-/** The most by which it may grow from one picture to the next: its speed on this card is not known yet. */
-const GROWTH = 4;
+/**
+ * A card that gets work for seconds in one piece is taken for hung, and the browser takes it away from the page. So the ballast grows by GROWTH at most from one answer
+ * to the next, not at all while the page sees a picture take longer than SLOW milliseconds, whatever the clock of the card says, and never beyond MOST rounds. An
+ * ordering that builds shaders takes much longer than usual: more than ORDERING milliseconds of it are not covered.
+ */
+const GROWTH = 4, SLOW = 100, MOST = 1e5, ORDERING = 25;
 /** So many in a row that are not slower than the best and no longer get faster: the card has reached its highest clock. */
 const AGREE = 5, NEAR = 0.06;
 
@@ -27,6 +31,8 @@ export class Ballast {
   readonly #rounds = uniform(256, 'int');
   /** When the card had finished the last picture, by its own clock. */
   #end = 0;
+  /** When the last answer came, by the clock of the page. */
+  #heard = 0;
   /** Milliseconds per round: the best, and the last few. */
   #best = Infinity;
   readonly #last: number[] = [];
@@ -64,21 +70,29 @@ export class Ballast {
       cost = picture.end - Math.max(picture.start, ballast.end);
       this.#end = picture.end;
     }
-    this.#fit(own / rounds, rounds, ordering);
+    const now = performance.now();
+    this.#fit(own / rounds, rounds, ordering, now - this.#heard);
+    this.#heard = now;
     return cost;
   }
 
-  #fit(each: number, rounds: number, ordering: number): void {
+  #fit(each: number, rounds: number, ordering: number, interval: number): void {
     const last = this.#last;
     this.#best = Math.min(this.#best, each || Infinity);
     this.steady = last.length === AGREE && each < this.#best * (1 + NEAR) && each > last[0]! * (1 - NEAR);
     last.push(each);
     if (last.length > AGREE) last.shift();
-    this.#rounds.value = Math.round(Math.max(1, Math.min(rounds * GROWTH, (LONGER + ordering * 1.2) / Math.max(each, 1e-6))));
+    this.#rounds.value = roundsFor(each, rounds, ordering, interval);
   }
 
   dispose(): void {
     this.#target.dispose();
     this.#material.dispose();
   }
+}
+
+/** Rounds of the next ballast. `each` = milliseconds one round took when there were `rounds` of them, `interval` = milliseconds since the answer before. */
+export function roundsFor(each: number, rounds: number, ordering: number, interval: number): number {
+  const wish = (LONGER + Math.min(ordering, ORDERING) * 1.2) / Math.max(each, 1e-6);
+  return Math.round(Math.max(1, Math.min(wish, MOST, interval > SLOW ? rounds : rounds * GROWTH)));
 }
