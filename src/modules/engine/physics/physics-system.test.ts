@@ -302,7 +302,7 @@ describe('safety net', () => {
 
 describe('broken shapes', () => {
   it('are left out without taking the others with them', () => {
-    const hit = (x: number): boolean => p.raycast([x, 5, 0], [0, -1, 0], 10) !== null;
+    const hit = (x: number): boolean => p.raycast({ x, y: 5, z: 0 }, { x: 0, y: -1, z: 0 }, 10) !== null;
     p.addStatic([{ shape: 'cylinder', center: [0, 0, 0], radius: 0.16, halfHeight: -0.96 }, { shape: 'sphere', center: [3, 0, 0], radius: 0 }, { shape: 'cylinder', center: [6, 0, 0], radius: 0.5, halfHeight: 1 }], here());
     expect([hit(0), hit(3), hit(6)]).toEqual([false, false, true]);
   });
