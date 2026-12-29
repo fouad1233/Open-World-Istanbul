@@ -14,13 +14,13 @@ const STEPS = [1, 1.5, 2, 2, 2, 4], GUESS = 8;
 /** Halvings of the sharpening, 0 = as sharp as it gets. */
 const SOFTER = 0.22;
 
-/** Neighbours in a cross against ringing: the largest sharpening that leaves every colour between 0 and 1 (AMD RCAS). */
-const sharpening = (m: V4, ring: readonly V4[]): Node<'vec3'> => {
+/** Neighbours in a cross against ringing: the largest sharpening that leaves every colour between 0 and 1 (AMD RCAS), halved `softer` times. */
+export const sharpening = (m: V4, ring: readonly V4[], softer = SOFTER): Node<'vec3'> => {
   const [a, b, c, d] = ring.map((x) => x.rgb) as [Node<'vec3'>, Node<'vec3'>, Node<'vec3'>, Node<'vec3'>];
   const low = min(min(a, b), min(c, d)).toConst(), high = max(max(a, b), max(c, d)).toConst();
   const down = min(low, m.rgb).div(max(high.mul(4), 1e-4)).negate(), up = max(high, m.rgb).oneMinus().div(min(low.mul(4).sub(4), -1e-4));
   const most = max(down, up).toConst();
-  const lobe = max(max(most.r, most.g), most.b).clamp(-0.1875, 0).mul(exp2(float(-SOFTER))).toConst();
+  const lobe = max(max(most.r, most.g), most.b).clamp(-0.1875, 0).mul(exp2(float(-softer))).toConst();
   return a.add(b).add(c).add(d).mul(lobe).add(m.rgb).div(lobe.mul(4).add(1)).sub(m.rgb) as unknown as Node<'vec3'>;
 };
 

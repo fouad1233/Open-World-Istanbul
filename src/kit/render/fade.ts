@@ -3,13 +3,16 @@ import {
   EventDispatcher, LineBasicNodeMaterial, MeshBasicNodeMaterial, MeshLambertNodeMaterial, MeshMatcapNodeMaterial, MeshNormalNodeMaterial, MeshPhongNodeMaterial, MeshPhysicalNodeMaterial, MeshStandardNodeMaterial,
   MeshToonNodeMaterial, NodeMaterial, Vector3, type Material, type Mesh, type Node, type Object3D,
 } from 'three/webgpu';
-import { attribute, bool, Fn, fract, mix, positionLocal, screenCoordinate, smoothstep, uniform } from 'three/tsl';
+import { attribute, bool, Fn, fract, mix, positionLocal, renderGroup, screenCoordinate, smoothstep, uniform } from 'three/tsl';
 
 /** Seconds from nothing to everything. */
 export const FADE_SECONDS = 0.45;
 
+/** Added to the grain of every pixel, 0..1. The smoothing over time gives every picture another number and takes the mean: the screen door becomes real transparency. Without it 0. */
+export const grainStep = uniform(0).setGroup(renderGroup);
+
 /** Even noise per pixel for blending without transparency. Two things that use the same number fit together without holes. */
-export const grain = Fn(() => fract(fract(screenCoordinate.x.mul(0.06711056).add(screenCoordinate.y.mul(0.00583715))).mul(52.9829189)));
+export const grain = Fn(() => fract(fract(screenCoordinate.x.mul(0.06711056).add(screenCoordinate.y.mul(0.00583715))).mul(52.9829189).add(grainStep)));
 
 /**
  * Two meshes with the same signature share their shaders. Materials count one by one, although some of them would share too:

@@ -1,5 +1,6 @@
 import { Vector2, type Node, type PassNode, type PerspectiveCamera, type TextureNode, type UniformNode } from 'three/webgpu';
-import { abs, clamp, cos, cross, dot, float, Fn, interleavedGradientNoise, inverseSqrt, mix, screenCoordinate, sin, smoothstep, sqrt, textureSize, uniform, vec2, vec3 } from 'three/tsl';
+import { abs, clamp, cos, cross, dot, float, Fn, inverseSqrt, mix, sin, smoothstep, sqrt, textureSize, uniform, vec2, vec3 } from 'three/tsl';
+import { grain } from '@kit/render/fade.ts';
 import { metresOf, SmallPicture } from './small-picture.ts';
 
 const SAMPLES = 7;
@@ -41,7 +42,7 @@ export function contact(scenePass: PassNode, camera: PerspectiveCamera, strength
       };
       const normal = cross(side(vec2(0, texel.y)), side(vec2(texel.x, 0))).normalize().toConst();
 
-      const noise = interleavedGradientNoise(screenCoordinate.xy).toConst(), start = noise.mul(Math.PI * 2).toConst();
+      const noise = grain().toConst(), start = noise.mul(Math.PI * 2).toConst();
       const radius = clamp(z.mul(RADIUS_PER_METRE), RADIUS_NEAR, RADIUS_MAX).toConst();
       const reach = vec2(radius).div(lens.mul(z).mul(2)).min(0.2).toConst(), limit = float(-1).div(radius.mul(radius)).toConst();
       const sum = float(0).toVar();

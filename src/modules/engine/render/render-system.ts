@@ -16,6 +16,7 @@ import { ExposureMeter } from './exposure-meter.ts';
 import { setGrade } from './grade.ts';
 import { balanceFor } from './look.ts';
 import { MotionBlur } from './motion.ts';
+import { Movers } from './movers.ts';
 import { Governor } from './governor.ts';
 import { createRenderer, type GpuInfo } from './gpu.ts';
 import { updateMatrices } from './matrices.ts';
@@ -25,6 +26,7 @@ import { PostChain, type Effects } from './post-chain.ts';
 import { canvasRatio, guessLevel, LEVELS, pixelRatio, presetFor } from './quality.ts';
 import { Rehearsal, type Audience } from './rehearsal.ts';
 import { ShaderGate } from './shader-gate.ts';
+import { ROUND } from './steady-math.ts';
 
 const MEMORY_KEY = 'owi.render.cool';
 /** Milliseconds between two pictures of a scene that stands still. */
@@ -68,6 +70,7 @@ export class RenderSystem implements RenderService {
   readonly #occluders: Occluders | undefined;
   readonly #mirror: Mirror;
   readonly #motion: MotionBlur;
+  readonly #movers = new Movers();
   /** Switch of the F3 panel. */
   #graded = true;
   #governor: Governor;
@@ -182,6 +185,11 @@ export class RenderSystem implements RenderService {
     return !this.#still && (this.#calm < CALM || !!this.#calibration);
   }
 
+  get settled(): boolean {
+    // Eight looks into every pixel are enough for a screenshot, and each of them takes seconds without a graphics card.
+    return !this.#chain?.steady || this.#chain.steady.age >= (this.#still ? ROUND / 2 : ROUND);
+  }
+
   get sceneSize(): readonly [number, number] {
     const { width, height } = this.renderer.domElement;
     return [Math.round(width * this.#sceneScale), Math.round(height * this.#sceneScale)];
@@ -261,6 +269,7 @@ export class RenderSystem implements RenderService {
     const { services, settings } = this.#ctx, environment = services.tryGet('environment'), photo = services.tryGet('photos')?.active;
     this.#motion.strength = photo ? 'off' : settings.get('motionBlur') ?? usual;
     this.#motion.update(services.tryGet('player')?.vehicle ?? null, services.tryGet('vehicles')?.all ?? [], this.sceneSize[0]);
+    if (this.#chain!.steady) this.#movers.look(services.tryGet('vehicles'), services.tryGet('entities'), this.camera.position);
     const { wetness, snow, sunDirection } = globals;
     setGrade(this.#graded ? settings.get('grade') ?? 'cinema' : 'natural', {
       sun: Math.asin((environment?.sunDirection ?? sunDirection.value).y) * (180 / Math.PI), time: environment?.timeOfDay ?? 12, night: this.#night(), wetness: wetness.value, snow: snow.value,
@@ -275,7 +284,7 @@ export class RenderSystem implements RenderService {
     seen.p.copy(p);
     seen.q.copy(q);
     seen.fov = fov;
-    if (!time.paused || !same || this.#still || this.#resized || this.#chainStale || this.#gate.pending || this.#rehearsal.left || services.tryGet('photos')?.active || services.tryGet('loading')?.visible) return false;
+    if (!time.paused || !same || this.#still || this.#resized || this.#chainStale || this.#gate.pending || this.#rehearsal.left || !this.settled || services.tryGet('photos')?.active || services.tryGet('loading')?.visible) return false;
     // Now and then all the same: tiles and shaders may have arrived.
     return now - this.#drawn < STANDS;
   }
@@ -383,16 +392,20 @@ export class RenderSystem implements RenderService {
     this.#chainStale = false;
     this.#rehearsal.again();
     this.#chain?.dispose();
-    const { level, ambientOcclusion, bloom, antialias } = this.#quality;
-    this.#chain = new PostChain(this.renderer, this.scene, this.camera, { level, ambientOcclusion, bloom, antialias, ...this.#effects }, this.#motion, this.#added);
+    const { level, ambientOcclusion, bloom } = this.#quality;
+    this.#chain = new PostChain(this.renderer, this.scene, this.camera, { level, ambientOcclusion, bloom, ...this.#effects, antialias: this.#antialias }, this.#motion, this.#movers, this.#added);
     this.#chain.scale = this.#sceneScale;
     this.meter.source = this.#chain.scenePass.renderTarget.texture;
   }
 
+  /** Smoothing over time wherever a preset asks for smooth edges. */
+  get #antialias(): Effects['antialias'] {
+    return this.#effects.antialias ?? (this.#quality.antialias === 'none' ? 'none' : 'traa');
+  }
+
   /** Without a graphics card the enlarging costs more than the scene. `?fsr` shows it anyway. */
   get #enlarges(): boolean {
-    const antialias = this.#effects.antialias ?? this.#quality.antialias;
-    return antialias !== 'none' && (!this.gpu.software || this.#ctx.params.has('fsr'));
+    return this.#antialias !== 'none' && (!this.gpu.software || this.#ctx.params.has('fsr'));
   }
 
   #resize(): void {
@@ -427,7 +440,7 @@ export class RenderSystem implements RenderService {
         this.#chainStale = true;
       },
     });
-    const AA = ['none', 'fxaa'] as const;
+    const AA = ['none', 'fxaa', 'traa'] as const;
     this.#off.push(
       debug.value('Render', 'backend', () => `${this.backend} ${this.gpu.name}`),
       debug.value('Render', 'quality', () => `${this.#quality.level}${this.#auto() ? ' (auto)' : ''}, ${renderer.domElement.width}×${renderer.domElement.height} from ${Math.round(this.#sceneScale * 100)} %`),
@@ -448,13 +461,14 @@ export class RenderSystem implements RenderService {
       debug.toggle('Render', 'grade', { get: () => this.#graded, set: (v) => (this.#graded = v) }),
       debug.toggle('Render', 'mirror', { get: () => this.#mirror.on, set: (v) => (this.#mirror.on = v) }),
       debug.value('Render', 'things in the mirror', () => `${this.#mirror.things.count} of ${this.#mirror.things.found}`),
-      debug.slider('Render', 'antialias (none, edges)', {
-        min: 0, max: 1, step: 1, get: () => AA.indexOf((this.#effects.antialias ?? this.#quality.antialias) as (typeof AA)[number]),
+      debug.slider('Render', 'antialias (none, edges, time)', {
+        min: 0, max: 2, step: 1, get: () => AA.indexOf(this.#antialias as (typeof AA)[number]),
         set: (v) => {
           this.#effects.antialias = AA[v]!;
           this.#chainStale = true;
         },
       }),
+      debug.value('Render', 'smoothing', () => this.#chain?.steady?.state ?? 'off'),
       debug.toggle('Render', 'automatic exposure', { get: () => meter.automatic, set: (v) => (meter.automatic = v) }),
       debug.slider('Render', 'exposure bias', { min: 0.25, max: 4, step: 0.05, get: () => meter.bias, set: (v) => (meter.bias = v) }),
     );

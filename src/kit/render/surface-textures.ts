@@ -1,7 +1,7 @@
 import {
   CompressedArrayTexture, DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, RGBA_ASTC_4x4_Format, RGBA_BPTC_Format, RGBAFormat, SRGBColorSpace, UnsignedByteType, type Node,
 } from 'three/webgpu';
-import { float, texture, uniform, vec2, vec3 } from 'three/tsl';
+import { exp2, float, renderGroup, texture, uniform, vec2, vec3 } from 'three/tsl';
 import { MASK_TEXTURES, TEXTURE_IDS, type TextureId } from '../materials/table.ts';
 import { encodeBlocks, type BlockFormat } from './block-encoder.ts';
 import { SHARP_LAYERS, SURFACE_VERSION } from './surface-files.ts';
@@ -159,6 +159,12 @@ function replace(t: SurfaceTexture, levels: Level[]): void {
 /** Strength of the normal maps of all surfaces: 1, or 0 to see what they do (F3 panel). */
 export const normalMaps = uniform(1);
 
+/**
+ * Doublings of the size in which surfaces are read, at most 0. The smoothing over time puts several pictures of the scene into the finer pixels of the
+ * canvas, so each of them may read as if it had these pixels already. 0 without it: a single picture would sparkle.
+ */
+export const surfaceDetail = uniform(0).setGroup(renderGroup);
+
 export interface SurfaceSample {
   /** Relative to the mean for tintable layers: multiply with the material's tint. */
   color: Node<'vec3'>;
@@ -179,7 +185,7 @@ export function sampleSurface(layer: Node<'int'>, uv: Node<'vec2'>, slopes?: rea
   const { color, detail } = surfaceArrays();
   const read = (map: SurfaceTexture): Node<'vec4'> => {
     const t = texture(map, uv).depth(layer);
-    return (slopes ? t.grad(...slopes) : t) as unknown as Node<'vec4'>;
+    return (slopes ? t.grad(slopes[0].mul(exp2(surfaceDetail)), slopes[1].mul(exp2(surfaceDetail))) : t.bias(surfaceDetail)) as unknown as Node<'vec4'>;
   };
   const c = read(color), d = read(detail);
   const xy = d.xy.mul(2).sub(1).mul(normalMaps);
