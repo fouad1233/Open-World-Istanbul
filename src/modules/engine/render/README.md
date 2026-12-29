@@ -33,7 +33,7 @@ flowchart TB
 | `quality.ts` | the four presets, first guess from card, memory and screen, pixel budget per level; phones by the name of their chip, because Chrome keeps WebGPU from some of the strongest (Samsung Xclipse). Above `low` a phone gets half the pixels and one shadow map |
 | `calibration.ts` | first start with a graphics card: measures behind the loading screen and picks the preset, so that it need not change in play |
 | `post-chain.ts`, size of the picture | the scene has as many pixels as the preset and the governor allow (never under 0.65 million), the canvas has more (`canvasPixels`), and FSR 1 enlarges the one to the other; a canvas that is too small would be smeared by the browser, which is what a Retina screen shows as fog. Off without a graphics card; `?fsr` shows it there too |
-| `bookkeeping.ts` | repairs of three.js 0.188: the record of a thing ends with its geometry (otherwise about 40 MB stay behind per quarter), shared buffers are not destroyed under everybody's feet, shaders stay for whoever comes back; with WebGL2 the exposure meter is read between two frames, otherwise the page waits for a whole frame each time |
+| `bookkeeping.ts` | repairs of three.js 0.188: the record of a thing ends with its geometry (otherwise about 40 MB stay behind per quarter), shared buffers are not destroyed under everybody's feet, a thing that leaves before its shader was written has none written (it would have no lights in it, see *New shaders*), shaders stay for whoever comes back; with WebGL2 the exposure meter is read between two frames, otherwise the page waits for a whole frame each time |
 | `shader-gate.ts` | builds new shaders in the background and leaves out of the picture what has none yet; without it a hundred new shaders freeze the browser for seconds |
 | `rehearsal.ts` | puts a stand-in of every kind of mesh in the scene, hidden or not, through all passes without drawing it: behind the loading screen and the menus several at once, while playing one every 6 pictures |
 | `matrices.ts` | one matrix pass per frame; only what moved, hangs elsewhere or was written by hand gets a new world matrix |
@@ -123,6 +123,11 @@ picture fits; `renderer.render` runs outside the pass node, so the records of th
 
 A thing with a new kind of material appears as soon as its shader is built, usually a few frames later. `render.compiling` counts what is missing, `render.busy` also covers the search
 for the right preset; the loading screen stays until neither is left. Pictures that a module draws once into a texture (`renderer.render` outside the frame) wait for their shaders as usual.
+**Trap: a shader without sun.** A shader knows the lights that are in the list of the renderer while it is written, and it is filed for everything of the same kind. Between two pictures that list is empty. So a shader must only be written while
+a picture is drawn; anything that asks a record for its attributes, buffers or shader at another time has one written in the dark, and the whole kind stays without direct light until the next change of preset. It looks like shadow, but no shadow of a tree
+lies on it (#79). To find such a thing, look at the records that `renderer.backend.draw` gets for the camera of the player: one that receives shadow has `textureSampleCompare` in `getNodeBuilderState().fragmentShader`. The records of the mirror do not count.
+Test pictures in software show the fault only by chance: with a second per picture hardly anything is ever left out for lack of time.
+
 A change of preset builds every shader anew: the player sees the loading cover for a moment, and in play the governor only goes down; a better preset is remembered for the next start.
 
 ## Staying cool
