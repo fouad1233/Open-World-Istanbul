@@ -1,9 +1,11 @@
-import type { LandmarkBuilder, ModelBuilderApi } from '@contracts';
+import type { LandmarkBuilder, ModelBuilderApi, Vec2 } from '@contracts';
 import { FACADES, shoppingMall } from '@kit/towers/index.ts';
 
 /** Cevahir: a huge stone-clad mall with a glass roof and the giant clock. The real clock lies in the glass roof; so that it is seen
  *  from the street a second face hangs over the entrance here. Origin: middle of the footprint (w46962419), front −Z to the avenue. */
 const W = 166, D = 244, H = 24;
+/** The back corners give way to the ramps of the car park and to Aytekin Kotil Caddesi. */
+const PLAN: readonly Vec2[] = [[83, -122], [-83, -122], [-83, 40], [-60, 50], [-55, 62], [-55, 122], [44, 122], [83, 38]];
 
 /** A clock face of radius `r` looking to −Z, centred on the current origin; the hands turn about z. */
 function face(b: ModelBuilderApi, r: number, name: string): void {
@@ -20,7 +22,7 @@ function face(b: ModelBuilderApi, r: number, name: string): void {
 
 export default {
   build(b) {
-    shoppingMall(b, { w: W, d: D, h: H, name: '', colors: ['#c9ae8c', '#8a4f38', '#b99d7c'] });
+    shoppingMall(b, { w: W, d: D, h: H, plan: PLAN, name: '', colors: ['#c9ae8c', '#8a4f38', '#b99d7c'] });
     // The clock gable: a stone frame standing on the roof edge above the glass entrance hall, seen from the avenue.
     b.mat('travertine').box(26, 24, 4, { y: H - 1, z: -D / 2 + 3 });
     b.at(0, 34, -D / 2 + 0.4, (c) => face(c, 9, 'front'));

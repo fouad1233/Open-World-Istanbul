@@ -55,6 +55,9 @@ function boxAround(points: Float32Array): RAPIER.ColliderDesc | null {
   return RAPIER.ColliderDesc.cuboid(half[0]!, half[1]!, half[2]!).setTranslation(mid[0]!, mid[1]!, mid[2]!);
 }
 
+/** A size that is not above zero makes Rapier stop with "unreachable", and everything else in the same list would be lost with it. */
+const sized = (...sizes: readonly number[]): boolean => sizes.every((v) => v > 0);
+
 /**
  * Collider description in the frame of the shape list. `solid` turns a triangle mesh into its convex hull:
  * a moving body needs volume for its weight, and hollow meshes let small things slip inside.
@@ -66,8 +69,10 @@ export function shapeDesc(shape: ColliderShape, solid = false): RAPIER.ColliderD
       return RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(...shape.center).setRotation(eulerToQuat(shape.rotation ?? ZERO));
     }
     case 'cylinder':
+      if (!sized(shape.halfHeight, shape.radius)) return null;
       return RAPIER.ColliderDesc.cylinder(shape.halfHeight, shape.radius).setTranslation(...shape.center).setRotation(eulerToQuat(shape.rotation ?? ZERO));
     case 'sphere':
+      if (!sized(shape.radius)) return null;
       return RAPIER.ColliderDesc.ball(shape.radius).setTranslation(...shape.center);
     case 'hull':
       return hullDesc(shape.points);

@@ -23,5 +23,8 @@ flowchart LR
 The plane geometry (strips, cuts, openings) is `src/kit/world/passage.ts`. When the answer of the first look still leaves a wall in the way (streets that turn
 back on themselves, courtyards), `rules.ts` tries others and takes the one with the fewest collisions.
 
+`landmarks.city.test.ts` holds the landmark models to the same rule: no wall, pier, step or stair of a model may stand in a
+street for cars. A model that fails is moved, trimmed or opened; the few streets that may stay are listed in the test with a reason.
+
 **Debugging:** `--plans plans.json` writes old and new footprint, gates and reason of every house. `gateways.city.test.ts` fails when the map
 was packed again without this tool.

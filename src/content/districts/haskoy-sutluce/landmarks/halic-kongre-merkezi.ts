@@ -8,9 +8,11 @@ import { wing } from './parts/wing.ts';
 export default {
   build(b, { lod }) {
     const brick = { wall: 'brick', trim: 'limestone-pale', roof: 'roof-tile-marseille' };
-    b.at({ z: -33 }, () => wing(b, { ...brick, len: 146, depth: 15, h: 10, rise: 3.6, rows: [1.2, 5.8], bay: 4.6, win: [2, 3] }, lod));
+    // Two pieces and a floor over the lane between them; the east end stops where İmrahor Caddesi turns in.
+    for (const [x, len] of [[-46, 54], [19.5, 65]] as const) b.at({ x, z: -33 }, () => wing(b, { ...brick, len, depth: 15, h: 10, rise: 3.6, rows: [1.2, 5.8], bay: 4.6, win: [2, 3] }, lod));
+    b.at({ x: -16, y: 4.8, z: -33 }, () => wing(b, { ...brick, len: 6, depth: 15, h: 5.2, rise: 3.6, rows: [1], bay: 4.6, win: [2, 3] }, lod));
     for (let i = 0; i < 5; i += 1) {
-      b.at({ x: -58 + i * 29, z: 8, ry: Math.PI / 2 }, () => wing(b, { ...brick, len: 66, depth: 22, h: 9, rise: 5, kind: 'gable', rows: [2], bay: 5.5, win: [2.4, 4.2] }, lod));
+      b.at({ x: [-60, -31, 0, 29, 58][i]!, z: -3, ry: Math.PI / 2 }, () => wing(b, { ...brick, len: 44, depth: 22, h: 9, rise: 5, kind: 'gable', rows: [2], bay: 5.5, win: [2.4, 4.2] }, lod));
     }
     // Middle pavilion with the entrance.
     b.at({ z: -34 }, () => wing(b, { ...brick, len: 24, depth: 19, h: 13, rise: 4.5, rows: [6.6, 9.8], bay: 3.8, win: [1.6, 2.2] }, lod));

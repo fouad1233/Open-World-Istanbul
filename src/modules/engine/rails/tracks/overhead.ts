@@ -13,6 +13,9 @@ const HIGH = 1.25, LOW = 0.3;
 interface Support { s: number }
 interface Side { u: number; y: number; wall: boolean }
 
+/** Metres above the rails at which a mast starts at most: beside a cut the ground may lie above the wire, and the mast stands at its foot. */
+const IN_CUT = 1.5;
+
 /** Wires and what holds them. Tracks beside each other share their masts. */
 export class Overhead {
   readonly wires: number[] = [];
@@ -89,7 +92,7 @@ export class Overhead {
       const free = (u: number): Side | null => {
         const [x, , z] = place(u, 0), g = this.#ground.at(x, z);
         if (this.#onTrack(x, at.y, z, 2)) return null;
-        return bridge ? { u, y: at.y, wall: false } : g && g.id !== 'building' && !g.drive ? { u, y: this.#ground.height(x, z), wall: false } : null;
+        return bridge ? { u, y: at.y, wall: false } : g && g.id !== 'building' && !g.drive ? { u, y: Math.min(this.#ground.height(x, z), at.y + IN_CUT), wall: false } : null;
       };
       const beside = bridge ? 2.35 : 2.9, left = free(lo - beside), right = free(hi + beside);
       held = this.#railway(place, at, group.map((g) => g.u), left, right, top);
