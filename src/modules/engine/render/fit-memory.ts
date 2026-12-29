@@ -12,7 +12,8 @@ const LARGER = 4 / 3;
 
 /** `pixels` = those of the preset at scale 1 in the window of the search; only what a search has found has them. */
 export interface Found extends Fit { pixels?: number }
-export interface Answer extends Found { until: number }
+/** `held` = a poorer preset was tried in play and was no faster: every further try would only cost two loading screens. */
+export interface Answer extends Found { until: number; held?: boolean }
 
 interface Note { card: string; /** By pictures a second. */ fits: Record<string, Answer> }
 
@@ -27,7 +28,7 @@ export function recall(card: string, pictures: number, max: QualityLevel, pixels
     for (const name of OLD) localStorage.removeItem(name);
     const note = read(), fit = note?.card === card ? note.fits[pictures] : undefined, i = fit ? LEVELS.indexOf(fit.level) : -1;
     if (!fit || i < 0 || i > LEVELS.indexOf(max) || fit.until <= now) return undefined;
-    return fit.ms && fit.pixels && pixels(fit.level) > fit.pixels * LARGER ? undefined : fit;
+    return fit.pixels && pixels(fit.level) > fit.pixels * LARGER ? undefined : fit;
   } catch {
     return undefined;
   }

@@ -52,14 +52,27 @@ describe('an answer that was measured', () => {
     expect(note().level).toBe('medium');
   });
 
-  it('is written down again when the poorer preset was no faster; a guess is not', () => {
-    // The processor needs 60 ms from half a minute of play on, whatever is drawn.
+  it('without a clock counts as well: no light moment replaces it, and it holds for its window', () => {
+    let light = 1;
+    const card = (window = FULL_HD): Machine => ({ get speed() { return 4 * light; }, window, clock: false });
+    const s = start(card()).open(), answer = note();
+    expect(answer).toMatchObject({ level: 'high', ms: 0 });
+    light = 5;
+    s.run(30);
+    expect(note()).toEqual(answer);
+    expect([start(card()).searching, start(card(WQHD)).searching]).toEqual([false, true]);
+  });
+
+  it('is written down again when the poorer preset was no faster, which is tried only once; a guess is not', () => {
+    // The processor needs 60 ms from half a minute on, whatever is drawn.
     const busy: Machine = { ...mac, processor: (t) => (t > 30 ? 60 : 8) };
     let s = start(busy).open();
     const answer = note();
     s.run(120);
     expect(s.levels).toEqual(['high', 'medium', 'low', 'medium']);
-    expect(note()).toEqual(answer);
+    expect(note()).toEqual({ ...answer, held: true });
+    expect(s.run(1200).levels.length).toBe(4);
+    for (const day of [1, 2]) expect(start({ ...busy, day }).open().run(120).levels).toEqual(['medium']);
     guessed('medium');
     s = start(busy).open().run(120);
     expect(s.levels).toEqual(['medium', 'low', 'medium']);
@@ -98,6 +111,18 @@ describe('a card too weak for the guess it plays with', () => {
     const s = start({ speed: 0.25, window: FULL_HD, street: Infinity }).open().run(55);
     expect([s.level, s.quality.scale]).toEqual(['high', 1]);
     expect(s.run(60).level).toBe('low');
+  });
+
+  it('is not judged while the game rests, and a tab that was hidden for an hour is no hour of play', () => {
+    guessed('high');
+    const weak: Machine = { speed: 0.25, window: FULL_HD }, s = start(weak).open();
+    s.rests = true;
+    expect([s.run(90).level, s.quality.scale]).toEqual(['high', 1]);
+    s.rests = false;
+    expect(s.run(60).level).toBe('low');
+    guessed('high');
+    const away = start({ ...weak, street: Infinity, processor: (t) => (t > 65 && t < 3600 ? 3600e3 : 5) }).open().run(3600);
+    expect([away.run(20).level, away.quality.scale]).toEqual(['high', 1]);
   });
 });
 
@@ -138,6 +163,15 @@ describe('a search that does not come to its end', () => {
     expect([next.level, note().level]).toEqual(['ultra', 'ultra']);
   });
 
+  it('gives the usual pixels back when the cover goes while another size is weighed', () => {
+    const s = start(mac);
+    s.run(60, () => s.scale < 1);
+    expect([s.searching, s.scale]).toEqual([true, 0.9]);
+    s.covered = false;
+    s.run(0.2);
+    expect([s.searching, s.level, s.scale]).toEqual([false, 'medium', 1]);
+  });
+
   it('is doubted after three days when the clock of the card has said nothing', () => {
     const s = start({ ...mac, told: () => 0 }).open();
     expect(note()).toMatchObject({ level: 'high', ms: 0 });
@@ -173,6 +207,14 @@ describe('another frame rate in play', () => {
     expect([s.searching, s.covered]).toEqual([true, true]);
     s.run(30);
     expect([s.level, s.covered, note(30).level, note(60).level]).toEqual(['medium', false, 'medium', 'low']);
+  });
+
+  it('weighs the usual pixels and not those the governor has made of them', () => {
+    const s = start({ ...mac, wish: 40 }).open().run(5);
+    expect([s.level, s.quality.scale]).toEqual(['low', 1.3]);
+    s.wishes(30);
+    s.run(30);
+    expect(note(30)).toMatchObject({ level: 'medium', scale: 0.9 });
   });
 
   it('goes back to what fits when the shaders of the richer one take too long', () => {

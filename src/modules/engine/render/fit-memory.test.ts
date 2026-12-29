@@ -41,11 +41,11 @@ describe('what is remembered about a card', () => {
   it('an answer holds in a smaller window and in one up to a third larger', () => {
     keep('apple', 30, fit, BELIEF, 0);
     for (const [pixels, holds] of [[0.4e6, true], [2.1e6, true], [2.2e6, false]] as const) expect(!!find('apple', 30, 1, { pixels }), `${pixels}`).toBe(holds);
-    // What nobody has measured says nothing about pixels, and an older note does not know them.
-    for (const other of [{ ...fit, ms: 0 }, { level: 'medium', scale: 0.9, ms: 16 }] as const) {
-      keep('apple', 30, other, DOUBT, 0);
-      expect(find('apple', 30, 1, { pixels: 9e6 })).toBeDefined();
-    }
+    // A card without a clock was asked with so many pixels too; what nobody has measured says nothing about them.
+    keep('apple', 30, { ...fit, ms: 0 }, BELIEF, 0);
+    expect(find('apple', 30, 1, { pixels: 2.2e6 })).toBeUndefined();
+    keep('apple', 30, { level: 'medium', scale: 1, ms: 0 }, DOUBT, 0);
+    expect(find('apple', 30, 1, { pixels: 9e6 })).toBeDefined();
   });
 
   it('a tab that dies while the card is measured does not measure again at once', () => {

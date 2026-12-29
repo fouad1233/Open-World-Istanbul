@@ -42,15 +42,18 @@ export class SimulatedStart implements Stage {
   readonly software = false;
   readonly handheld = false;
   readonly automatic = true;
-  readonly rests = false;
   readonly full = true;
   readonly machine: Machine;
   readonly quality: Automatic;
   /** The preset that is drawn, and all there were. */
   level: QualityLevel;
   readonly levels: QualityLevel[];
+  /** Size of the scene in the last picture; another one only after `resize`. */
+  scale = 1;
   wish: number;
   covered = true;
+  /** Paused, without the focus, or behind the start menu. */
+  rests = false;
   searching = false;
   /** Second in which the first loading screen has opened. */
   opened = Infinity;
@@ -58,6 +61,7 @@ export class SimulatedStart implements Stage {
   pictures = 0;
   readonly #opener: Opener;
   readonly #built = new Map<QualityLevel, number>();
+  #resized = true;
   #calm = 0;
   #changed = 0;
   #read = 0;
@@ -106,12 +110,15 @@ export class SimulatedStart implements Stage {
   take(level: QualityLevel): void {
     this.level = level;
     this.levels.push(level);
+    this.#resized = true;
     this.#calm = 0;
     this.quality.renew();
     this.#cover();
   }
 
-  resize(): void {}
+  resize(): void {
+    this.#resized = true;
+  }
 
   measuring(on: boolean): void {
     this.searching = on;
@@ -158,9 +165,11 @@ export class SimulatedStart implements Stage {
 
   #picture(): void {
     const { machine, level } = this, { shaders = 0.3 } = machine, refresh = 1000 / (machine.hertz ?? 60), [fixed, per] = M1[level];
+    if (this.#resized) this.scale = this.quality.scale;
+    this.#resized = false;
     this.#seed = (this.#seed * 16807) % 2147483647;
     // Whatever disturbs a picture makes it slower.
-    const card = ((fixed + (per * this.pixels(level, this.quality.scale)) / 1e6) / machine.speed) * (1 + 0.03 * (this.#seed / 2147483647));
+    const card = ((fixed + (per * this.pixels(level, this.scale)) / 1e6) / machine.speed) * (1 + 0.03 * (this.#seed / 2147483647));
     const ms = Math.max(card, machine.processor?.(this.seconds, level) ?? 5), interval = Math.max(Math.ceil(ms / refresh), Math.round(this.goalMs / refresh)) * refresh;
     if (!this.#built.has(level)) this.#built.set(level, this.seconds + (typeof shaders === 'number' ? shaders : shaders[level] ?? 0.3));
     this.seconds += interval / 1000;

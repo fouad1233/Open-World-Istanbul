@@ -39,7 +39,7 @@ flowchart TB
 | `automatic.ts` | the preset nobody has chosen: takes the answer of an earlier start or begins a search, breaks it off, lets the governor work, and decides what is written down and for how long, see *The right picture for a card*. Knows neither three.js nor the page; `RenderSystem` tells it about pictures and does what it says |
 | `calibration.ts` | the search: measures behind the loading screen and picks preset and size of the scene |
 | `fit-memory.ts` | the answers, one per card and wished frame rate, with the pixels they were measured with; and the note that stands there while a search runs |
-| `simulated-start.ts` | only for tests: a card, its clock, a processor, shaders and a street in numbers. `automatic.test.ts` runs whole starts with it |
+| `simulated-start.ts` | only for tests: a card, its clock, a processor, shaders and a street in numbers. `automatic.test.ts` runs whole starts with it. What `RenderSystem` tells the search (card lost, page closed, picture that fails, another screen) is in `render-system.test.ts` |
 | `post-chain.ts`, size of the picture | the scene has as many pixels as the preset and the governor allow (never under 0.65 million), the canvas has more (`canvasPixels`), and `steady.ts` (with fxaa: FSR 1) enlarges the one to the other; a canvas that is too small would be smeared by the browser, which is what a Retina screen shows as fog. Off without a graphics card; `?fsr` shows it there too |
 | `bookkeeping.ts` | repairs of three.js 0.188: the record of a thing ends with its geometry (otherwise about 40 MB stay behind per quarter), shared buffers are not destroyed under everybody's feet, a thing that leaves before its shader was written has none written (it would have no lights in it, see *New shaders*), shaders stay for whoever comes back; with WebGL2 the exposure meter is read between two frames, otherwise the page waits for a whole frame each time |
 | `shader-gate.ts` | builds new shaders in the background and leaves out of the picture what has none yet; without it a hundred new shaders freeze the browser for seconds |
@@ -117,16 +117,16 @@ flowchart TB
   M -->|card lost| L[(poorest preset so far<br/>3 days)]
   M -->|page closed, cover gone, another wish| X[(note is over at once)]
   P -->|poorer preset, or a richer one recommended| D
-  P -->|the poorer one was no faster| A
+  P -->|the poorer one was no faster:<br/>held from now on| A
 ```
 
 | What happens | What it means |
 | --- | --- |
 | card or tab die while the card is measured | the next start plays with the poorest preset the search had come down to and does not try again for two hours, after a lost card for three days |
 | page closed or loaded again (`pagehide`), another wish, loading screen gone | nobody waited for the answer; the next start measures. The game goes on with the richest preset that was weighed and fits, never with one that was only being tried |
-| the governor leaves a preset | the poorer one, 3 days. When it comes back because the poorer one was no faster, the old answer is written again with its old end. A guess is not: then the poorer preset stays noted |
-| the card has plenty of room (under 4 ms) | a richer preset for the next start, 3 days, only where nothing was measured. One light view says little about a city |
-| window more than a third larger | measured again. A smaller window only leaves more rest, so its owner is not measured at every change |
+| the governor leaves a preset | the poorer one, 3 days. When it comes back because the poorer one was no faster, the old answer is written again with its old end and as `held`: the processor is the limit, so the preset stays as long as the answer lasts, only the size of the scene follows the pace, and nobody gets two loading screens in every session. A guess is not written again: then the poorer preset stays noted |
+| the card has plenty of room (under 4 ms) | a richer preset for the next start, 3 days, only where no search has found an answer. One light view says little about a city |
+| window more than a third larger | measured again, with a clock or without. A smaller window only leaves more rest, so its owner is not measured at every change |
 
 The governor rests behind every loading screen and until the street around the camera has stood once since the start, a minute of play at most: pictures are slow then because things are being built. Before, it took that for a
 weak card and changed the preset of 187 of 304 simulated devices behind the loading screen of their second start (#94).
@@ -154,7 +154,8 @@ canvas on a real Metal card and ends, but its milliseconds were useless. The num
 **Trap.** Work of seconds in one piece counts as a hung card, and the browser takes the card away. The first version let the ballast grow with the ordering of a picture, which takes seconds while shaders are built. `roundsFor` in
 `ballast.ts` keeps it under 40 ms, and under half a second even when the clock tells nonsense.
 
-A card without a clock (most WebGL2, the Galaxy S26) is asked as before: only for its preset, by the time until a picture is done, 10 ms at most. The pixels stay those of the preset.
+A card without a clock (most WebGL2, the Galaxy S26) is asked as before: only for its preset, by the time until a picture is done, 10 ms at most. The pixels stay those of the preset. Its answer lasts as long as any other and holds for its window;
+its milliseconds are 0, so the governor treats it like a guess: 4 s of patience, not 15.
 
 ## Rules for everyone who puts things into the scene
 

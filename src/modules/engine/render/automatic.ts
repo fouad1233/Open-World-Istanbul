@@ -123,6 +123,8 @@ export class Automatic {
         };
       }
     }
+    // Also when the preset stays the same: a search begins with the usual pixels, whatever the governor has made of them.
+    stage.resize();
     stage.measuring(!!this.#search);
   }
 
@@ -163,7 +165,7 @@ export class Automatic {
   #govern(intervalMs: number, gpuMs: number): void {
     const stage = this.#stage, governor = this.#governor, before = governor.level, change = governor.frame(intervalMs, gpuMs, stage.circumstances());
     if (change === 'scale') stage.resize();
-    if (change === 'better') {
+    if (change === 'better' && !this.#answer?.pixels) {
       stage.log(`quality ${governor.better} from the next start on`);
       this.#doubt(governor.better!);
     }
@@ -172,7 +174,11 @@ export class Automatic {
     stage.log(`quality is now ${level}`);
     if (richer(before, level)) this.#doubt(level);
     // The poorer one was no faster. What a search has found holds again; a guess has only been proved too slow, and the poorer one stays noted.
-    else if (this.#answer?.level === level && (this.#answer.ms || this.#answer.pixels)) restore(stage.card, stage.wish, this.#answer);
+    else if (this.#answer?.pixels && this.#answer.level === level) {
+      this.#answer = { ...this.#answer, held: true };
+      restore(stage.card, stage.wish, this.#answer);
+      governor.hold();
+    }
     stage.take(level);
   }
 
@@ -224,8 +230,9 @@ export class Automatic {
     this.#stage.measuring(false);
   }
 
-  #obey({ level, scale, ms }: Fit): void {
+  #obey({ level, scale, ms, held }: Fit & Pick<Answer, 'held'>): void {
     this.#governor = new Governor(level, this.#governor.max, ms ? scale : undefined);
+    if (held) this.#governor.hold();
     this.#stage.resize();
   }
 }

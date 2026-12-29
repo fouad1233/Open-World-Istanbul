@@ -172,6 +172,11 @@ export class Governor {
     this.restart();
   }
 
+  /** The preset stays, however slow the pictures are. */
+  hold(): void {
+    this.#levelAfter = Infinity;
+  }
+
   /** After a resize or a new pace the old numbers mean nothing. */
   restart(): void {
     this.#count = this.#slows = 0;
