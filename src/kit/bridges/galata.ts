@@ -244,8 +244,8 @@ export function bridgeTower(b: ModelBuilderApi, o: { road: number; h?: number })
 }
 
 /** Low floating bridge on steel pontoons, like the Atatürk Bridge at Unkapanı: boat-shaped hulls, trestles, shallow beams, stone-coloured parapets. */
-export function pontoonBridge(b: ModelBuilderApi, deck: Deck, o: { pontoons?: number; water?: number; hull?: Vec2; gap?: number; from?: number; to?: number; color?: string } = {}): void {
-  const { water = 0, from = 24, to = deck.length - 24, color = '#5f6d70' } = o, [length, beam] = o.hull ?? [deck.width + 9, 9.5], n = o.pontoons ?? Math.max(2, Math.round((to - from) / 18)), gap = o.gap ?? 0;
+export function pontoonBridge(b: ModelBuilderApi, deck: Deck, o: { pontoons?: number; water?: number; hull?: Vec2; gap?: number; from?: number; to?: number; color?: string; /** Rails and lamp masts begin here, metres along the deck, if slip roads leave it before. */ railsFrom?: number } = {}): void {
+  const { water = 0, railsFrom = 0, from = 24, to = deck.length - 24, color = '#5f6d70' } = o, [length, beam] = o.hull ?? [deck.width + 9, 9.5], n = o.pontoons ?? Math.max(2, Math.round((to - from) / 18)), gap = o.gap ?? 0;
   girder(b, deck, { kind: 'beams', depth: 1.1, mat: 'metal-painted', color: '#6b787a' });
   const mid = deck.length / 2, stations = Array.from({ length: n }, (_, i) => from + ((to - from) * (i + 0.5)) / n).filter((s) => Math.abs(s - mid) > gap / 2);
   const half = length / 2, wide = beam / 2, nose = 5, plan: Vec2[] = [[-half, -wide * 0.35], [-half + nose, -wide], [half - nose, -wide], [half, -wide * 0.35], [half, wide * 0.35], [half - nose, wide], [-half + nose, wide], [-half, wide * 0.35]];
@@ -276,8 +276,8 @@ export function pontoonBridge(b: ModelBuilderApi, deck: Deck, o: { pontoons?: nu
   for (const k of [-1, 1]) {
     b.mat('metal-painted', '#7b8a8c');
     deck.sweep(b, k > 0 ? slab(w - 0.3, -0.9, w + 0.1, 0.16) : slab(-w - 0.1, -0.9, -w + 0.3, 0.16));
-    railing(b, deck, { x: k * (w - 0.1), style: 'iron', color: '#69797c', h: 1.1, post: 1.8 });
-    lampMasts(b, deck, { x: k * (w - 3), h: 8, step: 32, arms: k > 0 ? 'left' : 'right', color: '#69797c', light: 2 });
+    railing(b, deck, { from: railsFrom, x: k * (w - 0.1), style: 'iron', color: '#69797c', h: 1.1, post: 1.8 });
+    lampMasts(b, deck, { from: railsFrom, x: k * (w - 3), h: 8, step: 32, arms: k > 0 ? 'left' : 'right', color: '#69797c', light: 2 });
   }
   wallCollider(b, deck, { x: 0, h: 0.05, thickness: deck.width, y: -0.2 });
 }
