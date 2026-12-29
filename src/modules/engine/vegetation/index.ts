@@ -92,7 +92,6 @@ export default {
     if (!field || !grass) return;
     const { camera } = render, { x, z } = camera.position;
     camera.updateMatrixWorld();
-    field.look(camera, render.sceneSize?.[1] ?? render.size.height);
     ground.follow(x, z);
     const now = performance.now();
     scene!.coming.value = pool.arrive(now, FADE_SECONDS * 1000);
@@ -114,6 +113,7 @@ export default {
       field.listFar(cone);
       farList = false;
     }
+    field.look(camera, render.sceneSize?.[1] ?? render.size.height);
     if (trunks && (wait -= dt) < 0) {
       wait = 0.2;
       trunks.update(x, z);

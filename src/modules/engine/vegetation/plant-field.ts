@@ -98,21 +98,24 @@ export class PlantField {
     for (const i of this.#farTiles.get(key) ?? []) this.#farCovered[i] = loaded ? 1 : 0;
   }
 
-  /** Every frame. */
+  /** Every frame, after the lists. */
   look(camera: PerspectiveCamera, lines: number): void {
-    const { x, y, z } = camera.position, ax = Math.round(x / 512) * 512, az = Math.round(z / 512) * 512;
-    if (ax !== this.#anchorX || az !== this.#anchorZ) {
-      this.#anchorX = ax;
-      this.#anchorZ = az;
-      this.#scene.anchor.value.set(ax, 0, az);
-      this.root.position.set(ax, 0, az);
-    }
-    this.#scene.eye.value.set(x - ax, y, z - az);
+    const { x, y, z } = camera.position;
+    this.#scene.eye.value.set(x - this.#anchorX, y, z - this.#anchorZ);
     this.#scene.pixel.value = 2 / camera.projectionMatrix.elements[5] / lines;
+  }
+
+  /** Whole tiles near the camera. Only together with the lists that count from it: one picture with an old list draws every tree 512 m away. */
+  #moor(x: number, z: number): void {
+    this.#anchorX = Math.round(x / 512) * 512;
+    this.#anchorZ = Math.round(z / 512) * 512;
+    this.#scene.anchor.value.set(this.#anchorX, 0, this.#anchorZ);
+    this.root.position.set(this.#anchorX, 0, this.#anchorZ);
   }
 
   /** After the camera moved: which plants near it, which blocks beyond. Runs over thousands of blocks, so it takes no powers and makes no objects. */
   list(cone: ViewCone, shadowReach: number): void {
+    this.#moor(cone.x, cone.z);
     const pool = this.#pool, bounds = pool.bounds, shown = pool.shown, data = pool.data, near = this.#near, mid = this.#mid, leafShadow = this.#leafShadow, pictures = this.#pictures, pictureShadow = this.#pictureShadow;
     const full = this.#scene.full.value * LARGEST, x = cone.x, y = cone.y, z = cone.z, ax = this.#anchorX, az = this.#anchorZ, leafEnd = PICTURE[1] * LARGEST, leafShadowEnd = SHADOW[1] * LARGEST;
     near.n = mid.n = leafShadow.n = pictures.n = pictureShadow.n = 0;
