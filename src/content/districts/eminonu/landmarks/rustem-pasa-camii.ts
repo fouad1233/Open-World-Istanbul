@@ -32,7 +32,7 @@ function passage(b: ModelBuilderApi): void {
   b.mat('plaza-stone').box(43.2, 0.06, 17.5, { x: -0.2, y: COURT, z: -12.65, skip: 'b' });
 }
 
-/** Vaulted shops that carry the mosque; their rents paid for it. An open stair leads up at the western corner. */
+/** Vaulted shops that carry the mosque; their rents paid for it. An open stair leads up along the western side. */
 function substructure(b: ModelBuilderApi, parts: Parts): void {
   // Blocks: middle x, z, width, depth. The front row leaves room for the stair at +X.
   const blocks = [[-5.45, -25.5, 32.9, 8.2], [0, 3, 27.9, 13.8]] as const;
@@ -42,7 +42,7 @@ function substructure(b: ModelBuilderApi, parts: Parts): void {
     b.mat('plaza-stone').box(w, 0.06, d, { x, y: COURT, z, skip: 'b' });
     b.mat('limestone').at(x, 0, z, () => moulding(b, rectOutline(w, d), COURT - 0.35, 0.6));
   }
-  b.at({ x: -33.9, z: -24.6, ry: Math.PI / 2 }, () => void b.mat('marble-grey').at(0, 0, 0, () => b.solid(() => b.stairs(3.4, COURT / 33, 0.33, 33))));
+  b.at({ x: -15.65, z: 7.2, ry: Math.PI }, () => void b.mat('marble-grey').at(0, 0, 0, () => b.solid(() => b.stairs(3.4, COURT / 33, 0.33, 33))));
   if (b.lod === 2) return;
   const row = (x: number, z: number, ry: number, length: number): void => {
     const n = Math.round(length / 3.9), step = length / n;
@@ -56,7 +56,7 @@ function substructure(b: ModelBuilderApi, parts: Parts): void {
       for (let k = 0; k < 10; k++) p.mat(i % 3 === 1 ? 'steel' : 'wood-light', goods[k % 3]!).box(0.42, 0.3 + (k % 3) * 0.12, 0.4, { x: (k % 5 - 2) * 0.52, y: k > 4 ? 0.62 : 0, z: -0.55 + (k > 4 ? 0.25 : -0.1), skip: 'b' });
     });
   };
-  row(-4.8, -29.6, 0, 33); row(-21.85, -17, Math.PI / 2, 24); row(14.75, -12.65, 0.246 - Math.PI / 2, 16); row(13.95, 3, -Math.PI / 2, 13); row(-13.95, 3, Math.PI / 2, 13); row(0, 9.9, Math.PI, 27);
+  row(-4.8, -29.6, 0, 33); row(-21.85, -17, Math.PI / 2, 24); row(14.75, -12.65, 0.246 - Math.PI / 2, 16); row(13.95, 3, -Math.PI / 2, 13); row(0, 9.9, Math.PI, 27);
   if (b.detail) for (const [from, to] of [[[-21.6, -29.4], [10.8, -29.4]], [[-21.6, -4.1], [-21.6, -29.4]], [[21.2, -21.2], [21.2, -4.1]]] as const) b.at(0, COURT, 0, () => void b.mat('marble').balustrade([[from[0], 0, from[1]], [to[0], 0, to[1]]], { style: 'lattice', h: 1 }));
 }
 
