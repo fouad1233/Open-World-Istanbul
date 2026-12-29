@@ -62,17 +62,23 @@ function sharpRead(from: TextureNode, at: V2, size: V2): V3 {
  * misses comes to rest. A past that does not fit what stands around now is pulled towards it.
  */
 export const mixed = ({ picture, way, past, size, canvas, shift, kernel, known }: MixInputs): V4 => Fn(() => {
-  const here = uv() as unknown as V2, p = here.mul(size).sub(0.5).sub(shift).toConst(), tap = p.round().toConst(), off = p.sub(tap).toConst(), last = ivec2(size).sub(1).toConst();
-  const load = (from: TextureNode, x: number, y: number): V4 => (from as unknown as { load(p: I2): V4 }).load(min(max(ivec2(tap).add(ivec2(x, y)) as never, ivec2(0) as never), last as never) as unknown as I2).toConst() as unknown as V4;
-  const info = load(way, 0, 0), from = here.sub(info.xy).toConst() as unknown as V2;
+  const here = uv() as unknown as V2, p = here.mul(size).sub(0.5).sub(shift).toConst(), tap = p.round().clamp(vec2(1), size.sub(2)).toConst(), off = p.sub(tap).toConst(), base = ivec2(tap).toConst();
+  // Never nearer than one pixel to the border, so none of the nine has to be held inside.
+  const load = (from: TextureNode, x: number, y: number): V4 => (from as unknown as { load(p: I2): V4 }).load(base.add(ivec2(x, y)) as unknown as I2).toConst() as unknown as V4;
+  const info = (way as unknown as { load(p: I2): V4 }).load(ivec2(p.round().clamp(vec2(0), size.sub(1))) as unknown as I2).toConst(), from = here.sub(info.xy).toConst() as unknown as V2;
   // The sharp reading takes what lies in this pixel of the canvas, the soft one is smooth from pixel to pixel and also says how much the colours differ here.
   const sharp = vec4(0).toVar() as unknown as Out<V4>, soft = vec4(0).toVar() as unknown as Out<V4>, squares = vec3(0).toVar() as unknown as Out<V3>;
+  const aside = [-1, 0, 1].map((k) => {
+    const d = off.sub(k).toConst();
+    return d.mul(d).toConst() as unknown as V2;
+  });
   for (const [x, y] of NINE) {
-    const c = load(picture, x, y).rgb as V3, d = off.sub(vec2(x, y)).toConst(), far = d.dot(d).toConst();
+    const c = load(picture, x, y).rgb as V3, far = aside[x + 1]!.x.add(aside[y + 1]!.y).toConst();
     const a = far.mul(kernel.x).oneMinus().max(0).toConst(), b = far.div(WIDE).oneMinus().max(0).toConst(), near = a.mul(a).toConst(), wide = b.mul(b).toConst();
+    const part = c.mul(wide).toConst();
     sharp.addAssign(vec4(c, 1).mul(near));
-    soft.addAssign(vec4(c, 1).mul(wide));
-    squares.addAssign(c.mul(c).mul(wide));
+    soft.addAssign(vec4(part, wide));
+    squares.addAssign(part.mul(c));
   }
   const mean = soft.rgb.div(soft.a).toConst(), now = sharp.mul(kernel.y).toConst(), fits = vec3(0).toVar() as unknown as Out<V3>, count = float(0).toVar() as unknown as Out<F>;
   If(known.greaterThan(0).and(info.w.greaterThanEqual(0)).and(from.x.greaterThan(0)).and(from.y.greaterThan(0)).and(from.x.lessThan(1)).and(from.y.lessThan(1)), () => {

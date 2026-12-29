@@ -155,7 +155,15 @@ inside one picture cannot help. Here each pixel of the canvas collects up to 20 
 
 How calm it is, measured with `tools/qa/film/steady.mjs` at Çırağan Caddesi as on a laptop with Apple M1 (`low`). Mean distance of a pixel from the middle of the picture before and after, motion of the camera taken out, steps of 255; in brackets the sharpness (mean step between neighbours):
 
-<!-- numbers -->
+| | standing: before | now | driving: before | now |
+| --- | --- | --- | --- | --- |
+| Crowns | 0.74 (8.7) | 0.31 (12.9) | 7.27 (8.5) | 2.43 (8.7) |
+| Edges of houses, trunks, kerbs | 0.31 (9.2) | 0.33 (11.2) | 9.58 (10.6) | 4.05 (11.7) |
+| Walls | 0.09 (3.1) | 0.11 (3.7) | 3.19 (3.7) | 1.17 (3.7) |
+| Road | 0.50 (4.6) | 0.27 (5.8) | 4.16 (4.1) | 2.64 (3.0) |
+| Far city | 0.09 (6.8) | 0.23 (7.8) | 5.79 (9.4) | 3.91 (9.5) |
+| Own car | – | – | 2.72 (3.5) | 0.67 (3.6) |
+| Other cars, people | 0.63 (3.3) | 0.36 (3.5) | 10.70 (10.0) | 4.79 (7.4) |
 
 What the old picture owed its flicker to (one cause switched off at a time, crowns): standing 71 % to the wind on hard leaves, 17 % to the sharpening, nothing to leaf shadows and fades (but half of the flicker on the road is the shadow of moving leaves).
 Driving 14 % to the sharpening and the enlarging, 3 to 4 % each to wind, leaf shadows and fades: the rest is one sample per pixel and nothing else.
