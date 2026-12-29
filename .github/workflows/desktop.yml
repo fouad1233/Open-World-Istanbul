@@ -41,7 +41,7 @@ jobs:
       matrix:
         include:
           # A virtual Metal card.
-          - { name: Mac Apple chip, os: macos-latest, platform: darwin, arch: arm64, flags: '--disable-dawn-features=timestamp_quantization', program: Open World Istanbul.app/Contents/MacOS/Open World Istanbul }
+          - { name: Mac Apple chip, os: macos-latest, platform: darwin, arch: arm64, flags: '', program: Open World Istanbul.app/Contents/MacOS/Open World Istanbul }
     runs-on: ${{ matrix.os }}
     defaults:
       run:

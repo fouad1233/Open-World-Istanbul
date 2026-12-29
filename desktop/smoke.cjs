@@ -158,78 +158,59 @@ async function measure({ places, configs, rounds, seconds, light }) {
       for (var i = 0; i < 64; i++) { x = fract(sin(x.yx * 12.9898 + 0.1) * 437.585453) + x * 0.5; }
       return vec4f(x * 0.01, 0.0, 1.0);
     }`;
-  const module = device.createShaderModule({ code }), add = { srcFactor: 'one', dstFactor: 'one' }, SIZE = 512, MOST = 2000;
+  const module = device.createShaderModule({ code }), add = { srcFactor: 'one', dstFactor: 'one' }, SIZE = 512;
   const pipeline = await device.createRenderPipelineAsync({ layout: 'auto', vertex: { module }, fragment: { module, targets: [{ format: 'rgba8unorm', blend: { color: add, alpha: add } }] } });
   const view = device.createTexture({ size: [SIZE, SIZE], format: 'rgba8unorm', usage: GPUTextureUsage.RENDER_ATTACHMENT }).createView();
-  const set = device.createQuerySet({ type: 'timestamp', count: MOST * 2 });
-  const sum = device.createBuffer({ size: MOST * 16, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC }), read = device.createBuffer({ size: MOST * 16, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
-  let used = 0;
+  /** A piece of work; `end` is set when the page hears that the card has finished it. */
+  const heard = () => {
+    const w = { end: 0 };
+    w.over = queue.onSubmittedWorkDone().then(() => (w.end = performance.now()));
+    return w;
+  };
   const work = (layers) => {
-    const i = used < MOST ? used++ : -1, encoder = device.createCommandEncoder();
-    const pass = encoder.beginRenderPass({
-      colorAttachments: [{ view, loadOp: 'clear', storeOp: 'store', clearValue: [0, 0, 0, 0] }],
-      ...(i >= 0 ? { timestampWrites: { querySet: set, beginningOfPassWriteIndex: i * 2, endOfPassWriteIndex: i * 2 + 1 } } : {}),
-    });
+    const encoder = device.createCommandEncoder(), pass = encoder.beginRenderPass({ colorAttachments: [{ view, loadOp: 'clear', storeOp: 'store', clearValue: [0, 0, 0, 0] }] });
     pass.setPipeline(pipeline);
     pass.draw(3, layers);
     pass.end();
     queue.submit([encoder.finish()]);
-    return i;
-  };
-  /** Milliseconds of every piece of work since the last call: [begin, end, begin, end, ...]. */
-  const times = async () => {
-    const n = used;
-    if (!n) return [];
-    const encoder = device.createCommandEncoder();
-    encoder.resolveQuerySet(set, 0, n * 2, sum, 0);
-    encoder.copyBufferToBuffer(sum, 0, read, 0, n * 16);
-    queue.submit([encoder.finish()]);
-    await read.mapAsync(GPUMapMode.READ, 0, n * 16);
-    const t = Array.from(new BigUint64Array(read.getMappedRange(0, n * 16).slice(0)), (v) => Number(v) / 1e6);
-    read.unmap();
-    used = 0;
-    return t;
+    return heard();
   };
   const middle = (list) => list.slice().sort((a, b) => a - b)[list.length >> 1] ?? 0;
-  /** Milliseconds for so many layers while the card has no pause. */
+  /** Milliseconds for so many layers while the card has no pause; the second half counts. */
   const pure = async (layers, n) => {
-    for (let i = 0; i < n; i++) work(layers);
-    const t = await times();
-    return middle(Array.from({ length: n - 1 }, (_, i) => t[i * 2 + 3] - t[i * 2 + 1]).slice(n >> 1));
+    const all = Array.from({ length: n }, () => work(layers));
+    await all.at(-1).over;
+    return (all.at(-1).end - all[n >> 1].end) / (n - 1 - (n >> 1));
   };
   let layers = light ? 1 : 8;
-  if (!light) for (let i = 0; i < 4; i++) layers = Math.max(1, Math.min(4000, Math.round((layers * 3) / Math.max(0.05, await pure(layers, 80)))));
-  const GAUGE = Math.max(1, layers >> 1), CHUNK = layers;
+  if (!light) for (let i = 0; i < 4; i++) layers = Math.max(1, Math.min(4000, Math.round((layers * 3) / Math.max(0.05, await pure(layers, 120)))));
+  const GAUGE = layers * 2, CHUNK = layers;
+  let turn = 0;
   out.layers = { gauge: GAUGE, chunk: CHUNK, chunkMs: r2(await pure(CHUNK, light ? 6 : 80)) };
 
-  let suns = [], pictures = [], waiting = 0, count = 0, typical = 8;
+  let suns = [], pictures = [], before = null, count = 0, typical = 8;
   const draw = (dt, every) => {
     // As environment/light/cascades.ts does while riding: the nearest map 30 times a second, one of the others in turn.
     if (count++ % every === 0 && suns.length) {
       suns[0].shadow.needsUpdate = true;
       if (suns.length > 1) suns[1 + (Math.floor(count / every) % (suns.length - 1))].shadow.needsUpdate = true;
     }
-    const p = { from: used - 1, begun: performance.now() }, timer = backend.beginTimer();
+    const p = { begun: performance.now(), before };
     render.render(dt);
     p.cpu = performance.now() - p.begun;
     typical += (p.cpu - typical) * 0.2;
-    waiting++;
-    backend.endTimer(timer).then((r) => {
-      waiting--;
-      if (r) [p.start, p.end] = [r.start, r.end];
-    });
+    p.told = heard();
     pictures.push(p);
     return p;
   };
   const settle = async () => {
-    for (let i = 0; i < 2000 && waiting; i++) {
-      backend.resolveTimestamps();
-      await nap(5);
-    }
-    const t = await times(), zero = pictures[0]?.begun ?? 0, first = pictures[0]?.start ?? 0;
-    // [ordered at, start, end, processor, end of the ballast before it, begin and end of the gauge after it]; the first by the clock of the page, the rest by that of the card.
-    const list = pictures.filter((p) => p.end).map((p) => [p.begun - zero, p.start - first, p.end - first, p.cpu, p.from >= 0 ? t[p.from * 2 + 1] - first : null, p.gauge >= 0 ? t[p.gauge * 2] - first : null, p.gauge >= 0 ? t[p.gauge * 2 + 1] - first : null].map((v) => (v === null ? null : r2(v))));
+    await queue.onSubmittedWorkDone();
+    await nap(20);
+    const zero = pictures[0]?.begun ?? 0;
+    // [begun, processor, done, done with the ballast before it, done with the gauge after it], milliseconds of the page.
+    const list = pictures.map((p) => [p.begun - zero, p.cpu, p.told.end - zero, p.before ? p.before.end - zero : null, p.gauge ? p.gauge.end - zero : null].map((v) => (v === null ? null : r2(v))));
     pictures = [];
+    before = null;
     return list;
   };
   const refreshes = (each, long) => new Promise((done) => {
@@ -246,7 +227,8 @@ async function measure({ places, configs, rounds, seconds, light }) {
     let n = 0;
     return refreshes(() => {
       if (n++ % every) return;
-      draw((every * 16.7) / 1000, every === 1 ? 2 : 1).gauge = work(GAUGE);
+      const p = draw((every * 16.7) / 1000, every === 1 ? 2 : 1);
+      if (turn++ % 4 === 0) p.gauge = work(GAUGE);
     }, long);
   };
   /** The same with ballast in every pause, also in those in which the processor is still ordering. */
@@ -254,8 +236,8 @@ async function measure({ places, configs, rounds, seconds, light }) {
     let n = 0, open = 0, on = true;
     const load = () => {
       open++;
-      work(CHUNK);
-      void queue.onSubmittedWorkDone().then(() => {
+      before = work(CHUNK);
+      void before.over.then(() => {
         open--;
         while (on && open < 2) load();
       });
@@ -264,7 +246,8 @@ async function measure({ places, configs, rounds, seconds, light }) {
     await refreshes(() => {
       if (n++ % every) return;
       for (let i = Math.ceil(typical / 3) + 1 - open; i > 0; i--) load();
-      draw((every * 16.7) / 1000, every === 1 ? 2 : 1).gauge = work(GAUGE);
+      const p = draw((every * 16.7) / 1000, every === 1 ? 2 : 1);
+      if (turn++ % 4 === 0) p.gauge = work(GAUGE);
     }, long);
     on = false;
   };
