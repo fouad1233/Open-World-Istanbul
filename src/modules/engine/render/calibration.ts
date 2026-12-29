@@ -14,8 +14,8 @@ const REST = 6, WINDOW = 16, WINDOW_FULL = 12;
 /** Milliseconds: longest wait until a card runs at full speed, and for an answer: a clock that says nothing for so long is none. */
 const WARM = 1200, SILENCE = 8000;
 /** No card draws a city in fewer milliseconds: such an answer is none. */
-const NOTHING = 0.2;
-/** Milliseconds: longer than that no picture takes in a game that can be played. One of them is a hitch or a tab that was hidden, CRAWL in a row are a card far too weak. */
+export const NOTHING = 0.2;
+/** Milliseconds: longer than that no picture takes in a game that can be played. One of them is a hitch or a tab that was hidden, CRAWL in a row are a card far too weak or a processor that is busy. */
 const LONG = 400, CRAWL = 5;
 /** Whatever disturbs a picture makes it slower, never faster: the truth lies a little below the middle. */
 const TRUTH = 0.35;
@@ -54,17 +54,26 @@ export class Calibration {
   #silent = 0;
   /** Long pictures in a row. */
   #long = 0;
+  /** They are the fault of the processor, as the clock of the card says, so its answers count all the same. */
+  #excused = false;
   /** Presets from here on were too much. */
   #ceiling = LEVELS.length;
   /** Milliseconds of the present preset with its usual pixels, and of the one before when that is known to fit. */
   #usual = 0;
   #before = 0;
+  /** The richest preset that was weighed and has room to spare. */
+  #proved: QualityLevel | undefined;
 
   /** `scales` only for a card with a clock. */
   constructor(level: QualityLevel, max: QualityLevel, scales?: Scales) {
     this.level = level;
     this.#max = LEVELS.indexOf(max);
     this.#scales = scales;
+  }
+
+  /** The preset to play with when nobody waits for the answer: a richer one that was only being tried does not count. */
+  get safe(): QualityLevel {
+    return this.#proved && LEVELS.indexOf(this.#proved) < LEVELS.indexOf(this.level) ? this.#proved : this.level;
   }
 
   /**
@@ -77,11 +86,11 @@ export class Calibration {
       this.#rest--;
       return false;
     }
-    if (intervalMs > LONG) return ++this.#long >= CRAWL && this.#crawl(gpuMs || intervalMs);
+    if (intervalMs > LONG && !this.#excused) return ++this.#long >= CRAWL && this.#crawl(gpuMs < NOTHING ? intervalMs : gpuMs);
     this.#long = 0;
     const scales = this.#scales;
     if (scales) {
-      if ((this.#silent += intervalMs) > SILENCE) return this.#settle(1, 0);
+      if ((this.#silent += Math.min(intervalMs, LONG)) > SILENCE) return this.#settle(1, 0);
       if (!full) this.#warm -= intervalMs;
       if (gpuMs < NOTHING || (!full && this.#warm > 0)) return false;
     }
@@ -100,7 +109,7 @@ export class Calibration {
       if (ms > room) return i > 0 && ms * ENOUGH ** 2 > room ? this.#down(ms, room) : this.#size(i > 0 ? ENOUGH : SCALES[0]);
       if (i < this.#max && i + 1 < this.#ceiling && ms * NEXT <= room) {
         this.#before = ms;
-        return this.#go(i + 1);
+        return this.#rise(i);
       }
       return this.#spare(room, pixels);
     }
@@ -133,6 +142,10 @@ export class Calibration {
   #crawl(ms: number): boolean {
     this.#long = 0;
     const i = LEVELS.indexOf(this.level), scales = this.#scales;
+    if (scales && ms <= scales.room) {
+      this.#excused = true;
+      return false;
+    }
     if (!i) return this.#settle(scales ? SCALES[0] : 1, scales ? ms : 0);
     if (scales) return this.#down(ms, scales.room);
     this.#ceiling = i;
@@ -146,14 +159,20 @@ export class Calibration {
       this.#ceiling = i;
       return this.#go(i - 1);
     }
-    if (told && median < LITTLE && i + 1 < this.#ceiling && i < this.#max) return this.#go(i + 1);
+    if (told && median < LITTLE && i + 1 < this.#ceiling && i < this.#max) return this.#rise(i);
     this.done = true;
     return false;
+  }
+
+  #rise(from: number): boolean {
+    this.#proved = LEVELS[from];
+    return this.#go(from + 1);
   }
 
   #go(i: number): boolean {
     this.level = LEVELS[i]!;
     this.scale = 1;
+    this.#excused = false;
     this.#rest = REST;
     // While shaders are built the card has nothing to do and slows down again.
     this.#warm = WARM;

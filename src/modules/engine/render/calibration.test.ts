@@ -2,13 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { QualityLevel } from '@contracts';
 import { Calibration, roomFor, type Fit } from './calibration.ts';
 import { pixelRatio } from './quality.ts';
-
-/** A card in two numbers for every preset: milliseconds at full speed that do not depend on the pixels, and milliseconds per million of them. */
-type Card = Record<QualityLevel, readonly [fixed: number, perMillion: number]>;
-/** An M1, fitted to what GitHub's Mac needed when nothing disturbed it (README). `ultra` is a guess. */
-const M1: Card = { low: [5.2, 5.5], medium: [9.5, 4.8], high: [12, 5.2], ultra: [17, 5.5] };
-interface Window { w: number; h: number; ratio: number }
-const MACBOOK: Window = { w: 1440, h: 900, ratio: 2 }, FULL_HD: Window = { w: 1920, h: 1080, ratio: 1 };
+import { type Card, FULL_HD, M1, MACBOOK, type Window } from './simulated-start.ts';
 
 /** The start of a game: `speed` in M1, a clock that falls to `lazy` while shaders are built, and a disturbed picture now and then. */
 function settle({ card = M1, speed = 1, lazy = 1, noise = 0.03, wish = 30, window = MACBOOK, from = 'high', max = 'ultra' }: { card?: Card; speed?: number; lazy?: number; noise?: number; wish?: number; window?: Window; from?: QualityLevel; max?: QualityLevel }): Fit & { seconds: number; presets: string } {
@@ -142,6 +136,25 @@ describe('Calibration on a card that needs half a second for a picture', () => {
       expect(c).toMatchObject({ level: 'low', scale: clock ? 0.55 : 1, done: true });
       expect(frames).toBeLessThan(24);
     }
+  });
+
+  it('is not blamed for a busy processor when its clock says that the picture fits', () => {
+    const c = new Calibration('high', 'high', { room: 16.7, pixels: (_, s) => 1e6 * s * s });
+    let frames = 0;
+    while (!c.done && frames++ < 200) c.frame(900, 12 * c.scale ** 2);
+    expect(c.level).toBe('high');
+    expect(c.ms).toBeGreaterThan(12);
+    expect(frames).toBeLessThan(60);
+  });
+
+  it('knows the preset to return to when it is broken off', () => {
+    const c = new Calibration('high', 'ultra', { room: 16.7, pixels: () => 1e6 });
+    expect(c.safe).toBe('high');
+    for (let i = 0; i < 200 && c.level === 'high'; i++) c.frame(16.7, 8);
+    expect([c.level, c.safe]).toEqual(['ultra', 'high']);
+    const weak = new Calibration('high', 'ultra', { room: 16.7, pixels: () => 1e6 });
+    for (let i = 0; i < 200 && weak.level === 'high'; i++) weak.frame(50, 60);
+    expect([weak.level, weak.safe]).toEqual(['low', 'low']);
   });
 
   it('comes back to a preset that is known to fit when the next one crawls', () => {
