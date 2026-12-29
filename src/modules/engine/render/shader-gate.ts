@@ -77,8 +77,9 @@ export class ShaderGate {
     const gated: Draw = (object, material, scene, camera, lights, group, clipping, pass) => {
       const part = this.rehearsed.size ? this.rehearsed.get(object as object) : undefined;
       if (!part && quick?.draw(object as Of<'draw'>[0], material as Of<'draw'>[1], camera, lights, group, pass)) return;
-      // The look-up costs time, so it is made only in frames that have already built something.
-      if (this.#open && this.#spent >= this.#budget) {
+      // The look-up costs time, so it is made only in frames that have already built something. The passes that make the picture come after the scene and
+      // would wait for the last house of the city; until then the canvas is black.
+      if (this.#open && this.#spent >= this.#budget && !(object as { isQuadMesh?: boolean }).isQuadMesh) {
         const o = objects.get(object, material, scene, camera, lights, inside._currentRenderContext, clipping, pass);
         if (nodes.get(o).nodeBuilderState === undefined && !nodes.nodeBuilderCache!.has(nodes.getForRenderCacheKey!(o))) {
           if (!part) this.#skipped++;
