@@ -1,5 +1,6 @@
 import type { Node, TextureNode, UniformNode, Vector2 } from 'three/webgpu';
 import { float, ivec2, max, min, screenCoordinate, select, smoothstep, vec2, vec4 } from 'three/tsl';
+import { FLEETING } from '@kit/render/fleeting.ts';
 
 type F = Node<'float'>;
 type V2 = Node<'vec2'>;
@@ -18,7 +19,7 @@ const FORGETS = 1 / 20;
 const APART = 0.5;
 
 /** See `Surface.way`. */
-export const BODY = 2.5;
+export const BODY = 2.5, BRIEF = 4.5;
 
 const AROUND = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] as const;
 
@@ -28,6 +29,8 @@ export interface WayInputs {
   depth: TextureNode;
   reversed: boolean;
   metres(depth: F): F;
+  /** The scene as it was drawn; alpha below 1 = something fleeting, see `kit/render/fleeting.ts`. */
+  scene: TextureNode;
   /** The finished small picture, brightness in alpha. */
   picture: TextureNode;
   /** The same as this, one picture ago; `known` = 0: there is none. */
@@ -44,7 +47,7 @@ export interface Surface {
   readonly place: V4;
   /**
    * xy = way since the last picture as a share of the picture, z = farthest metres around, w = 0..1 how much of a thin line it is, or -1: it was not in sight.
-   * With `limbs` = part of a body that also moves in itself: `BODY`, or -`BODY` when it was not in sight.
+   * With `limbs` = part of a body that also moves in itself: `BODY`, or -`BODY` when it was not in sight. `BRIEF`: here only in this picture.
    */
   way(before: V4, limbs?: Node<'bool'>): V4;
 }
@@ -54,7 +57,7 @@ export interface Surface {
  * unless something nearer covered all nine pixels there. Thin lines (wires, railings, glazing bars) are hit by one picture and missed by the next:
  * they are marked for a while, so the mixing does not take their past for a mistake.
  */
-export function surface({ depth, reversed, metres, picture, past, known, lens, size, shift }: WayInputs): Surface {
+export function surface({ depth, reversed, metres, scene, picture, past, known, lens, size, shift }: WayInputs): Surface {
   const here = ivec2(screenCoordinate.xy).toConst() as unknown as I2, last = ivec2(size).sub(1).toConst();
   const at = (x: number, y: number): I2 => min(max(here.add(ivec2(x, y)) as never, ivec2(0) as never), last as never) as unknown as I2;
   const deep = (p: I2): F => (depth as unknown as { load(p: I2): V4 }).load(p).r.toConst() as unknown as F;
@@ -90,7 +93,8 @@ export function surface({ depth, reversed, metres, picture, past, known, lens, s
       const together = old.xy.sub(way).mul(size).length().lessThan(APART);
       const lines = select(together.or(known.lessThan(0.5)), max(line(), select(old.w.greaterThan(1.5), 0, old.w.max(0)).mul(known).sub(FORGETS)).clamp(0, 1), 0), seen = inside.and(hidden.not());
       const kind = limbs ? select(limbs, select(seen, BODY, -BODY), select(seen, lines, -1)) : select(seen, lines, -1);
-      return vec4(way, metres(far).min(FAR), kind) as unknown as V4;
+      const brief = (scene as unknown as { load(p: I2): V4 }).load(here).a.lessThan(FLEETING);
+      return vec4(way, metres(far).min(FAR), select(brief, BRIEF, kind)) as unknown as V4;
     },
   };
 }

@@ -191,6 +191,8 @@ inside one picture cannot help. Here each pixel of the canvas collects up to 20 
   has to know about it and the scene keeps one colour target. Wheels, leaves in the wind and waves have no way; there the rule below has to do.
 - **People and animals** move in themselves as well, and nobody knows the ways of their arms and legs. As long as they walk their outlines are smoothed inside the picture (the filter of `edges.ts`, only on their pixels) and collect two pictures;
   with the rule below alone they would have steps as large as a pixel of the scene.
+- **Drops, flakes, sparks, birds** are in a place for one or two pictures; in the mean of twenty they would be gone. Their materials leave a mark in the alpha channel of the scene picture (`fleeting` in `kit/render/fleeting.ts`), and
+  marked pixels show what is there now, with outlines smoothed inside the picture. Whoever draws something small and fast without a box in `movers.ts` marks it too.
 - **No ghosts**: a past that lies outside of what the nine pixels show now (mean ± 1.4 to 1.6 times their spread) is pulled to its border and counts for less. A surface that was behind something nearer has no past.
 - **Thin lines** (wires, railings, glazing bars, leaves) are hit by one picture and missed by the next, which looks just like a ghost. A pixel that is brighter or darker than both its sides is marked for 20 pictures and its past may lie further off,
   but only while it moves like its surroundings: a pole in front of the hills or a car that went by leaves nothing behind.

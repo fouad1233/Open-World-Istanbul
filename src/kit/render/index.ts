@@ -1,5 +1,6 @@
 export { when } from './branch.ts';
 export { FADE_SECONDS, Fades, grain, grainStep, shrinkEye, shrinkingMaterial, signature } from './fade.ts';
+export { FLEETING, fleeting } from './fleeting.ts';
 export { globals } from './globals.ts';
 export { classMaterial, type PaintPair } from './materials.ts';
 export { createModel, meshGeometry, ModelAsset } from './model-mesh.ts';

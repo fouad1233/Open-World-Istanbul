@@ -1,7 +1,7 @@
 import type { Node, TextureNode, UniformNode, Vector2 } from 'three/webgpu';
 import { abs, float, Fn, If, ivec2, max, min, mix, select, sqrt, uv, vec2, vec3, vec4 } from 'three/tsl';
 import { edges } from './edges.ts';
-import { BODY } from './steady-way.ts';
+import { BODY, BRIEF } from './steady-way.ts';
 
 type F = Node<'float'>;
 type V2 = Node<'vec2'>;
@@ -14,8 +14,11 @@ type Out<T> = T & { assign(v: unknown): void; addAssign(v: unknown): void };
 const STANDING = 20, MOVING = 7, FAST = 8;
 /** How far the past may lie outside of what the nine pixels around show now, in their spread: standing, moving; and for thin lines in brightness. */
 const LOOSE = 1.6, TIGHT = 1.4, LINES = 0.3, LINES_MOVING = 0.08;
-/** The same for people and animals that move. Nobody knows the ways of their arms and legs, so their outlines are smoothed inside the picture and the past has little to say. */
-const LIMBS = 2;
+/**
+ * The same for people and animals that move, and for drops, sparks and birds. Nobody knows the ways of arms and legs, and what is here only now has no past at all:
+ * their outlines are smoothed inside the picture, and what was there before has little to say.
+ */
+const LIMBS = 2, DROPS = 0.5;
 /** A past that had to be corrected by this much counts for nothing. */
 const WRONG = 0.35;
 /**
@@ -102,7 +105,7 @@ export const mixed = ({ picture, way, past, size, canvas, shift, kernel, known }
   });
   If(body, () => {
     now.assign(vec4(edges(picture, here.sub(shift.div(size)) as unknown as V2).rgb, 1));
-    count.assign(count.min(LIMBS));
+    count.assign(count.min(select(info.w.greaterThan(BRIEF - 1), DROPS, LIMBS)));
   });
   const few = select(body, 0, count.div(FEW).oneMinus().max(0)).toConst(), help = few.mul(SOFT).toConst(), say = mix(1, FIRST, few).toConst(), sum = count.add(now.a.mul(say)).add(help).toConst();
   // The soft reading counts for half a picture later on: a sharper one is to take over soon.

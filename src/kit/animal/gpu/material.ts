@@ -1,5 +1,6 @@
 import { MeshStandardNodeMaterial, Vector3, type DataArrayTexture, type DataTexture, type Node } from 'three/webgpu';
 import { attribute, cos, Fn, float, int, ivec2, mix, normalView, positionViewDirection, sin, texture, textureLoad, transformNormalToView, uniform, uniformArray, uv, varyingProperty, vec2, vec3, vec4, vertexIndex } from 'three/tsl';
+import { fleeting } from '../../render/fleeting.ts';
 import { globals } from '../../render/globals.ts';
 import { BEAST, BIRD, boneCount } from '../rig/bones.ts';
 import { birdJoints, BIRDS } from '../shape/bird.ts';
@@ -79,5 +80,6 @@ export function animalMaterial(family: RigFamily, shape: DataTexture, motion: Da
   m.aoNode = packed.x;
   // The mirror behind a cat's eye.
   m.emissiveNode = vec3(0.55, 0.85, 0.35).mul(packed.y).mul(globals.night).mul(normalView.z.clamp(0, 1).pow(6)).mul(family === 'beast' ? 0.5 : 0.05);
-  return m;
+  // A gull crosses its own width in two or three pictures.
+  return family === 'bird' ? fleeting(m) : m;
 }

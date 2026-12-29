@@ -87,7 +87,7 @@ export class Steady {
     this.#develop.outputColorTransform = false;
 
     const small = texture(this.#small.texture), about = {
-      depth: scenePass.getTextureNode('depth') as TextureNode, reversed: renderer.reversedDepthBuffer, metres: metresOf(camera), picture: small,
+      depth: scenePass.getTextureNode('depth') as TextureNode, reversed: renderer.reversedDepthBuffer, metres: metresOf(camera), scene: scenePass.getTextureNode('output') as TextureNode, picture: small,
       past: this.#oldWay, known: this.#knownWay, lens: this.#lens, size: this.#size, shift: this.#shift,
     };
     this.#all = quiet('render / way');
