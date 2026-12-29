@@ -23,6 +23,11 @@ export class Slots<K> {
     return this.#used.get(key)?.slot ?? -1;
   }
 
+  /** All places in use. */
+  taken(): number[] {
+    return [...this.#used.values()].map((u) => u.slot);
+  }
+
   /** `fresh` tells the caller to fill the place. Slot -1: everything is taken. */
   hold(key: K): { slot: number; fresh: boolean } {
     const known = this.#used.get(key);
