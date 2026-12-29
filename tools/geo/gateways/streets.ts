@@ -143,11 +143,11 @@ export class Streets {
     return [Math.min(from, to), to];
   }
 
-  /** How far a line goes on behind the house: metres since its middle left it, since its kerbs left it, and between the two. Stops looking where both have been clear for a while. */
+  /** How far a line goes on behind the house: metres since its middle left it, since its kerbs last touched it, and between the two. It may come back to the next corner. */
   #clear(line: readonly number[], side: number, rings: readonly Outline[], forward: boolean): { middle: number; sides: number; along: number } {
     const [from, to] = this.#reach(line, rings), l = lengthOf(line), rest = forward ? l - to : from;
     let last = 0;
-    for (let s = 0; s <= rest && s < last + 2 * side + 6; s += 0.5) {
+    for (let s = 0; s <= Math.min(rest, ALONG); s += 0.5) {
       const p = pointAt(line, forward ? to + s : from - s);
       if ([side, -side].some((o) => within(rings, p.x + p.tz * o, p.z - p.tx * o))) last = s;
     }

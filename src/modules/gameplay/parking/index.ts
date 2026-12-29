@@ -4,6 +4,7 @@ import { damp, hash2 } from '@core';
 import { MARK_KINDS } from '@kit/world/index.ts';
 import { CarPark, rangeFor, type Parked } from './car-park.ts';
 import { choose, makePalette, type Palette } from './palette.ts';
+import { within } from '@kit/world/passage.ts';
 import { baySlots, kerbSlots, rankSlots, type Ground, type Slot } from './slots.ts';
 
 /** Streets measured per frame while a tile arrives. */
@@ -60,6 +61,14 @@ async function build({ key, level, data, signal, onDispose }: TileView): Promise
   for (let i = 0; i < count; i++) {
     if (kind[i] !== ZEBRA) continue;
     for (let v = start[i]; v < start[i + 1]; v++) avoid.push({ x: data.x + xz[v * 2], z: data.z + xz[v * 2 + 1], r: 5.5 });
+  }
+  // Nobody parks in a street that runs through a house.
+  for (const { area, line } of data.gates ?? []) {
+    const rings = area.map((r) => ({ x: r.filter((_, i) => i % 2 === 0), z: r.filter((_, i) => i % 2) }));
+    for (let i = 0; i + 2 < line.length; i += 2) {
+      const dx = line[i + 2] - line[i], dz = line[i + 3] - line[i + 1], n = Math.ceil(Math.hypot(dx, dz) / 3) || 1;
+      for (let k = 0; k <= n; k++) if (within(rings, line[i] + (dx * k) / n, line[i + 1] + (dz * k) / n)) avoid.push({ x: data.x + line[i] + (dx * k) / n, z: data.z + line[i + 1] + (dz * k) / n, r: 5 });
+    }
   }
   for (const p of data.pois) if (p.type === 'highway.bus_stop') avoid.push({ x: data.x + p.x, z: data.z + p.z, r: 15 });
   for (const p of data.pois) if (p.type === 'amenity.taxi') rankSlots(roads, data.x + p.x, data.z + p.z, ground, slots);

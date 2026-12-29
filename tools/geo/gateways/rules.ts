@@ -59,6 +59,11 @@ export function openTileHouses(tile: TileData, streets: Streets, city: City): { 
       const other = judge(tile, rings, courses, eaves, false, share, split);
       if (other.how !== 'out' && meets(other) < meets(made)) made = other;
     }
+    if (made.how === 'back' && meets(made)) {
+      // The last word: every street that touches the house, from end to end, piece by piece.
+      const whole = edges.map((e): Course => ({ line: streets.line(e, tile.x, tile.z), width: streets.roads.edges.width[e]!, from: 0, to: lengthOf(streets.line(e, tile.x, tile.z)) })), other = judge(tile, rings, whole, eaves, false, 2, true);
+      if (other.how !== 'out' && meets(other) < meets(made)) made = other;
+    }
     if (SHEDS.has(kind) && total(rings) < 80) made = { ...made, how: 'out', why: 'sheds and garages', rings: [], gates: [] };
     const house = made.how === 'out' ? null : { osm: b.osm[p]!, rings: withDoor(made.rings).map(flagged), gates: made.gates };
     if (house) houses.push(house);
