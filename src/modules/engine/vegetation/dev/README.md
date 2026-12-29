@@ -22,5 +22,9 @@ node src/modules/engine/vegetation/dev/measure.mjs --shapes 5,24 --out /tmp/plan
 | `outline` | shared part of both outlines (holes up to 6 pixels closed) | above 0.85 |
 | `holes` | in the middle of the change: part of what **both** levels cover that is open | below 0.04 |
 
+`fewer` is the change from leaves to fewer leaves, `picture` the one to the picture; `soft` compares the coarse level near and far, where its leaves are read softer.
+On 2026-12-29 the mean over all 32 shapes was: `fewer` area 3.4 %, light 2.1 % off, outline 0.85; `picture` area 7.4 %, light 4.6 % off, outline 0.85. Worst: stone pines, whose
+pictures are 15 to 19 % too bright, and the tulip bed.
+
 Turn at `grow` of a crown (`kit/plants`) when `area` is wrong, at `DIM` in `boughs.ts` or `picture-material.ts` when `light` is wrong. A real card can differ from software
 (see "Debugging" in the README of the module): for such a doubt the page has to run on a real one.
