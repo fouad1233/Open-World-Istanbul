@@ -1,5 +1,5 @@
 name: desktop
-# Temporary: what the processor does while the card is measured, first starts on GitHub's Mac.
+# Temporary: the search with a stand-in for the clock, and what is left of its answer at the next starts, on GitHub's Mac.
 on:
   workflow_dispatch:
 permissions:
@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        try: [1, 2, 3]
+        try: [1, 2]
     defaults:
       run:
         shell: bash
@@ -50,12 +50,9 @@ jobs:
         timeout-minutes: 30
         run: |
           mkdir try all; ditto -x -k dist/*.zip try
-          for n in 1 2 3; do
-            rm -rf "$HOME/Library/Application Support/Open World Istanbul" "$HOME/Library/Caches/"*orld*stanbul* smoke; mkdir smoke
-            try/*/"Open World Istanbul.app/Contents/MacOS/Open World Istanbul" --smoke=smoke > smoke/said.txt 2>&1 && r=good || r=BAD
-            echo "start $n: $r $(grep -o 'Assertion failed.*' smoke/said.txt | head -1)" | tee -a all/results.txt
-            mv smoke all/$n
-          done
+          mkdir smoke
+          try/*/"Open World Istanbul.app/Contents/MacOS/Open World Istanbul" --smoke=smoke > smoke/said.txt 2>&1 && r=good || r=BAD
+          echo "$r $(grep -o 'Assertion failed.*' smoke/said.txt | head -1)"; cat smoke/log.json | head -c 6000; mv smoke all/1
       - uses: actions/upload-artifact@v7
         if: always()
         with:

@@ -51,20 +51,7 @@ async function smoke(win, target, load) {
     const { webgpu, webgl2, gpu_compositing: windows } = app.getGPUFeatureStatus();
     log.chromiumSays = { webgpu, webgl2, windows };
     if (!log.card) throw new Error('no graphics card: neither WebGPU nor WebGL2');
-    // Temporary: what the processor has to do while the card is measured.
-    page.on('console-message', ({ message }) => /quality /.test(message) && (log.said ??= []).push(`${seconds()} s: ${message.replace(/%c/g, '').slice(0, 200)}`));
-    log.line = [];
-    while (!(await ask(() => window.owi?.services.tryGet('menus')?.current === 'start'))) {
-      const now = await ask(() => {
-        const s = window.owi?.services, r = s?.tryGet('render'), j = s?.tryGet('jobs'), w = s?.tryGet('world');
-        if (!r) return null;
-        const p = r.camera.position, frame = window.owi.time.frame, at = performance.now(), before = (window.lineBefore ??= { frame, at });
-        window.lineBefore = { frame, at };
-        return [r.quality.level, `compiling ${r.compiling}`, `worker ${j?.pending.worker} main ${j?.pending.main}`, `city ${w?.isReady(p.x, p.z, 300)} mid ${w?.isReady(p.x, p.z, 1200)}`, `${((at - before.at) / Math.max(1, frame - before.frame)).toFixed(0)} ms a frame`].join(', ');
-      });
-      if (now) log.line.push(`${seconds()} s: ${now}`);
-      await sleep(400);
-    }
+    await until(() => window.owi?.services.tryGet('menus')?.current === 'start');
     log.secondsToStart = seconds();
     // The loading cover fades slowly.
     await sleep(3000);
@@ -79,29 +66,44 @@ async function smoke(win, target, load) {
     await picture('2-city');
     // The question of a new game covers half of the street.
     await ask(() => [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Eğitimi geç'))?.click());
-    // The first click on the picture catches the mouse, so that it turns the view.
-    const [width, height] = win.getContentSize(), at = { x: width >> 1, y: height >> 1, button: 'left', clickCount: 1 };
+    // Temporary: the search with a clock, in a window as large as that of a MacBook, and what is left of its answer at the next starts.
+    page.on('console-message', ({ message }) => /quality /.test(message) && (log.said ??= []).push(`${seconds()} s: ${message.replace(/%c/g, '').slice(0, 200)}`));
+    const note = () => ask(() => { const r = window.owi.services.get('render'), n = JSON.parse(localStorage.getItem('owi.render.fit2') ?? 'null'); for (const f of Object.values(n?.fits ?? {})) f.days = Math.round((f.until - Date.now()) / 8640) / 1e4 * 1e3 / 1e3, delete f.until; return { level: r.quality.level, fit: r.fit, scene: r.sceneSize, canvas: [r.renderer.domElement.width, r.renderer.domElement.height], busy: r.busy, note: n?.fits }; });
+    log.runs = [];
+    const tell = async (what) => { log.runs.push({ what, at: seconds(), ...(await note()) }); writeFileSync(join(folder, 'runs.json'), JSON.stringify(log.runs, null, 1)); };
+    await sleep(3000);
+    await tell('first start, no clock');
+    await page.debugger.sendCommand('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 2, mobile: false });
     await sleep(2000);
-    page.sendInputEvent({ type: 'mouseDown', ...at });
-    page.sendInputEvent({ type: 'mouseUp', ...at });
-    await sleep(2000);
-    log.mouseCaught = await ask(() => document.pointerLockElement !== null);
-    // On a weak card the game covers itself for a moment to change its preset; that is not a picture to count.
-    for (let tries = 0; tries < 5; tries++) {
-      await until(stands);
-      const { covered, ...seen } = await ask(count, COUNT);
-      Object.assign(log, seen);
-      if (!covered) break;
+    await ask(standIn);
+    for (const limit of ['30', '60']) {
+      const from = Date.now();
+      await ask((l) => { const { settings } = window.owi; window.trace.length = 0; settings.set('quality', 'high'); settings.set('fpsLimit', l); localStorage.removeItem('owi.render.fit2'); }, limit);
+      await ask((r) => new Function(`return (${r})(120)`)(), String(ready));
+      await ask(() => window.owi.settings.set('quality', 'auto'));
+      const took = await ask((r) => new Function(`return (${r})(150)`)(), String(ready));
+      await sleep(1500);
+      await tell(`search with a clock at ${limit}, ${took} s, ${Math.round((Date.now() - from) / 1000)} s with the shaders of high`);
+      await picture(`search-${limit}`);
+      if (limit === '30') log.kept = await ask(() => localStorage.getItem('owi.render.fit2'));
+      log[`trace${limit}`] = await ask(() => window.trace.map((t) => [t[0], t[1], Math.round(t[4] - t[2])]).reduce((all, [l, p, ms]) => { const k = `${l} ${p}`; (all[k] ??= []).push(ms); return all; }, {}));
     }
-    await until(stands);
-    if (isSheet(await picture('3-later'))) throw new Error('the picture is empty');
-    if (log.notRunning.length) throw new Error('modules do not run');
-    win.setFullScreen(true);
-    // A Mac takes its time to slide the window over, and a larger picture needs new shaders.
-    await sleep(4000);
-    await Promise.race([until(() => window.owi.services.get('render').compiling === 0).then(() => until(stands)), sleep(60000)]);
-    log.fullScreen = win.isFullScreen() && (await ask(() => document.fullscreenElement !== null));
-    await picture('4-full-screen');
+    // The next starts, with the answer for 30 pictures.
+    for (const n of [2, 3]) {
+      await ask((k) => { localStorage.setItem('owi.render.fit2', k); window.owi.settings.set('fpsLimit', '30'); }, log.kept);
+      await ask((k) => localStorage.setItem('owi.render.fit2', k), log.kept);
+      const from = Date.now();
+      await load();
+      await until(() => window.owi?.services.tryGet('menus')?.current === 'start');
+      const start = (Date.now() - from) / 1000;
+      await tell(`start ${n}: menu after ${start.toFixed(1)} s`);
+      await ask(() => { window.owi.events.on('game:started', () => (window.startedAt = window.owi.time.frame)); [...document.querySelectorAll('button')].find((b) => /Yeni oyun|Devam/.test(b.textContent)).click(); });
+      await until(stands);
+      await ask(() => [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Eğitimi geç'))?.click());
+      await sleep(25000);
+      await tell(`start ${n}: after 25 s of play`);
+      await picture(`start-${n}`);
+    }
     page.debugger.detach();
     page.setBackgroundThrottling(true);
     await ask(() => document.addEventListener('visibilitychange', () => console.log('smoke: out of sight')));
@@ -157,6 +159,26 @@ function count(seconds) {
       game: { ...render.gpu, quality: render.quality.level, size: render.size, ...render.stats },
     });
   }, seconds * 1000));
+}
+
+function standIn() {
+  const r = window.owi.services.get('render'), b = r.renderer.backend, q = b.device.queue, trace = (window.trace = []);
+  Object.defineProperty(b, 'hasTimestamp', { configurable: true, get: () => true });
+  b.beginTimer = () => ({ from: performance.now(), level: r.quality.level, pixels: r.sceneSize.join('x') });
+  b.endTimer = (t) => {
+    const ordered = performance.now();
+    return q.onSubmittedWorkDone().then(() => {
+      const end = performance.now();
+      trace.push([t.level, t.pixels, Math.round(t.from * 10) / 10, Math.round((ordered - t.from) * 10) / 10, Math.round(end * 10) / 10]);
+      return { start: t.from, end, delta: end - t.from };
+    });
+  };
+}
+async function ready(seconds) {
+  const { services } = window.owi, r = services.get('render'), from = performance.now();
+  await new Promise((d) => setTimeout(d, 200));
+  while ((r.busy || services.get('loading').visible) && performance.now() - from < seconds * 1000) await new Promise((d) => setTimeout(d, 20));
+  return Math.round(performance.now() - from) / 1000;
 }
 
 /** One colour where the city should be: in the middle of the picture, away from the texts at the edges. */
