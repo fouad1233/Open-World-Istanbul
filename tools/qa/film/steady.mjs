@@ -80,6 +80,11 @@ try {
   await g.until((n) => window.owi.time.frame > n, await g.eval(() => window.owi.time.frame + 4), 240);
   say('the game runs');
   await g.eval(() => window.__qa.freeze());
+  // A new game asks whether it should show the player around, and nobody walks before the answer.
+  if (await g.run(3, () => !!window.owi.services.tryGet('dialog')?.open)) for (let n = 0; n < 5 && await g.eval(() => !!window.owi.services.tryGet('dialog')?.open); n++) {
+    await g.tap('skip');
+    await g.run(0.6);
+  }
   await g.eval(async ([scale, wanted, off]) => {
     const { services, settings, debug } = window.owi.context ?? window.owi;
     settings.set('renderScale', scale);
