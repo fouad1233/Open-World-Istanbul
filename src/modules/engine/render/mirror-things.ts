@@ -47,11 +47,13 @@ export class MirrorThings {
 
   #walk(o: Object3D): void {
     if (!o.visible) return;
+    // Before the name is asked: the light of the sun is called like its disc in the sky, and without it the whole image would lie in the shade.
+    const light = (o as { isLight?: boolean }).isLight;
+    if (light) o.layers.mask |= BIT;
     let name = this.#names.get(o);
     if (name === undefined) this.#names.set(o, (name = NEVER.test(o.name) ? 2 : NEAR_ONLY.test(o.name) ? 1 : 0));
     if (name === 2 || (name === 1 && !this.#street)) return;
-    if ((o as { isLight?: boolean }).isLight) o.layers.mask |= BIT;
-    else if ((o as Mesh).isMesh) this.#weigh(o as Mesh);
+    if (!light && (o as Mesh).isMesh) this.#weigh(o as Mesh);
     const { children } = o;
     for (let i = 0; i < children.length; i++) this.#walk(children[i]!);
   }
