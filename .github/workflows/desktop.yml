@@ -1,67 +1,80 @@
 name: desktop
-# Temporary: films of the version before and of this one on a Mac with Apple chip.
+# Temporary: how often does the program of the candidate lose the card of GitHub's virtual Mac?
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  film:
-    name: Mac Apple chip
-    runs-on: macos-latest
-    timeout-minutes: 75
-    defaults:
-      run:
-        shell: bash
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-        with:
-          path: new
-      - uses: actions/checkout@v7
-        with:
-          path: old
-          ref: 58f707bfddc55d5f707ee7e767bf5528d363bcc6
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: new/package-lock.json
-      - name: Tools
+      - run: npm ci
+      - run: npx vite build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web
+          path: dist
+          retention-days: 1
+  mac:
+    needs: web
+    name: Mac Apple chip ${{ matrix.try }}
+    runs-on: macos-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        try: [1, 2, 3, 4, 5]
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            desktop
+            public/icons
+      - uses: actions/download-artifact@v8
+        with:
+          name: web
+          path: dist
+      - run: npm ci
+      - run: node pack.mjs --platform darwin --arch arm64 --zip
+      - name: Play
+        timeout-minutes: 30
         run: |
-          (cd new && npm ci --no-audit --no-fund && npm i --no-save --no-audit --no-fund playwright@1.56)
-          ln -s "$PWD/new/node_modules" old/node_modules
-          cp new/tools/lib/browser.mjs old/tools/lib/
-          cp new/tools/qa/film/steady*.* old/tools/qa/film/
-          cp new/tools/qa/play/session.mjs new/tools/qa/play/machine.mjs old/tools/qa/play/
-          python3 -m venv py && py/bin/pip install -q numpy pillow
-          ls "/Applications/Google Chrome.app/Contents/MacOS/"
-          mkdir -p f
-      - name: Films
-        timeout-minutes: 60
-        run: |
-          small() { py/bin/python - "$@" <<'PY'
-          import sys, glob, os
-          from concurrent.futures import ThreadPoolExecutor
-          from PIL import Image
-          def one(p):
-              Image.open(p).convert('RGB').save(p[:-3] + 'jpg', quality=90, subsampling=0); os.remove(p); d = p[:-3] + 'depth'; os.path.exists(d) and os.remove(d)
-          if __name__ == '__main__':
-              with ThreadPoolExecutor(3) as pool: list(pool.map(one, [p for x in sys.argv[1:] for p in glob.glob(x + '/[0-9]*.png')]))
+          mkdir try all; ditto -x -k dist/*.zip try
+          for n in 1 2 3; do
+            # Every start is the first one: no answers of the calibration, no shaders from before.
+            rm -rf "$HOME/Library/Application Support/Open World Istanbul" "$HOME/Library/Caches/"*orld*stanbul* smoke; mkdir smoke
+            begin=$SECONDS
+            if try/*/"Open World Istanbul.app/Contents/MacOS/Open World Istanbul" --smoke=smoke > smoke/said.txt 2>&1; then r=good; else r=BAD; fi
+            echo "start $n: $r after $((SECONDS - begin)) s; $(grep -o 'Assertion failed.*' smoke/said.txt | head -1); $(grep -o '"trouble": "[^"]*"' smoke/log.json); $(vm_stat | grep -E 'free|compressor' | tr -s ' ' | tr '\n' ' ')" | tee -a all/results.txt
+            grep -E 'secondsToStart|secondsToCity|framesPerSecond|"quality"' smoke/log.json | tee -a all/results.txt
+            mv smoke all/$n
+          done
+          sleep 5; mkdir -p all/crashes; cp "$HOME/Library/Logs/DiagnosticReports/"* all/crashes/ 2>/dev/null || true; sudo cp /Library/Logs/DiagnosticReports/* all/crashes/ 2>/dev/null || true; sudo chmod -R a+r all/crashes; ls all/crashes
+          for f in all/crashes/*.ips; do [ -f "$f" ] && { echo "== $f"; python3 - "$f" <<'PY'
+          import json, sys
+          t = open(sys.argv[1]).read().split('\n', 1)
+          try: r = json.loads(t[1])
+          except Exception as e: print(t[1][:3000]); sys.exit()
+          print(r.get('procName'), r.get('termination'), r.get('asi'))
+          images = r.get('usedImages', [])
+          for th in r.get('threads', []):
+              if not th.get('triggered'): continue
+              for f in th.get('frames', [])[:40]: print('  ', images[f['imageIndex']].get('name'), f.get('symbol'), f.get('imageOffset'))
           PY
-          }
-          film() { local tree=$1 name=$2 port=$([ $1 = new ] && echo 5213 || echo 5222); shift 2
-            (cd $tree && OWI_PORT=$port node tools/qa/film/steady.mjs -o ../f/$name "$@" 2>&1 | tee -a ../f/log.txt) || echo "$name broke off" >> f/log.txt; }
-          film new new --films drive:3,stand:1,walk:1@istiklal/15
-          film new slow --run 8.2 --films brake:2
-          pkill -f "vite.js --port 5213" || true
-          film old old --films drive:3,stand:1,walk:1@istiklal/15
-          film old oldslow --run 8.2 --films brake:2
-          pkill -f "vite.js --port 5222" || true
-          for d in f/*-*/; do py/bin/python new/tools/qa/film/steady.py ${d%/} > ${d%/}.txt 2>&1 || true; done
-          small f/*-*
-          du -sh f
+          }; done
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: films
-          path: f
+          name: starts ${{ matrix.try }}
+          path: desktop/all
           retention-days: 3
