@@ -5,7 +5,8 @@ was one picture earlier and where it will be one later. What the pixel shows bey
   python3 tools/qa/film/steady.py before-stand after-stand [--crop x,y,w,h] [--at 20]     one row per film; flicker.jpg in every folder, side by side with --crop
 
 mean = average over all pixels of the region, worst = the strongest twentieth, sparks = share of the pixels off by more than 12 steps,
-change = plain difference from picture to picture along the same way (sway of leaves counts here), sharp = mean step between neighbouring pixels.
+change = plain difference from picture to picture along the same way (sway of leaves counts here), sharp = mean step between neighbouring pixels,
+peak = mean of the worst single picture and its number: far above the mean, something jumps on the whole screen. Look at that picture and the ones beside it.
 Needs numpy and pillow."""
 import argparse, json, zlib
 from pathlib import Path
@@ -120,13 +121,13 @@ def judge(folder):
         for k in sums:
             m = (region == k) & np.isfinite(off)
             if m.sum() > 200:
-                x = off[m]; cut = np.partition(x, int(x.size * .95))[int(x.size * .95):]; sums[k].append((x.mean(), cut.mean(), (x > 12).mean() * 100, change[m].mean(), m.mean() * 100)); sharp[k].append(step[m].mean())
+                x = off[m]; cut = np.partition(x, int(x.size * .95))[int(x.size * .95):]; sums[k].append((x.mean(), cut.mean(), (x > 12).mean() * 100, change[m].mean(), m.mean() * 100, i)); sharp[k].append(step[m].mean())
         total = np.nan_to_num(off) if total is None else total + np.nan_to_num(off)
         if i == f.n // 2:
             colours = np.array([[60, 200, 60], [255, 80, 40], [150, 110, 90], [120, 120, 130], [90, 90, 220], [150, 200, 255], [240, 220, 60], [255, 60, 220]], np.uint8)
             Image.blend(Image.fromarray(colours[region]), Image.fromarray(f.load(i)['rgb'][::STEP, ::STEP].astype(np.uint8)), .5).save(f.folder / 'regions.jpg', quality=85)
     Image.fromarray(np.clip(total / (f.n - 2) * 8, 0, 255).astype(np.uint8)).save(f.folder / 'flicker.jpg', quality=88)
-    table = {REGIONS[k]: [float(np.mean([s[j] for s in v])) for j in range(5)] + [float(np.mean(sharp[k]))] for k, v in sums.items() if v}
+    table = {REGIONS[k]: [float(np.mean([s[j] for s in v])) for j in range(5)] + [float(np.mean(sharp[k])), max((s[0], s[5]) for s in v)] for k, v in sums.items() if v}
     (f.folder / 'flicker.json').write_text(json.dumps(table)); return table
 
 if __name__ == '__main__':
@@ -135,9 +136,9 @@ if __name__ == '__main__':
     tables = []
     for x in o.folders:
         known = Path(x) / 'flicker.json'; tables.append(json.loads(known.read_text()) if known.exists() and not o.again else judge(x))
-    print(f'{"":10}' + ''.join(f'{Path(x).name[-34:]:>36}' for x in o.folders)); print(f'{"region":10}' + '   mean worst sparks% change  sharp   ' * len(tables))
+    print(f'{"":10}' + ''.join(f'{Path(x).name[-34:]:>47}' for x in o.folders)); print(f'{"region":10}' + '   mean worst sparks% change  sharp  peak  at    ' * len(tables))
     for name in REGIONS:
-        if any(name in t for t in tables): print(f'{name:10}' + ''.join(('%7.2f %5.1f %6.2f %6.2f %6.2f   ' % (t[name][0], t[name][1], t[name][2], t[name][3], t[name][5])) if name in t else ' ' * 36 for t in tables))
+        if any(name in t for t in tables): print(f'{name:10}' + ''.join(('%7.2f %5.1f %6.2f %6.2f %6.2f %5.1f %4s   ' % (*t[name][:4], t[name][5], *(t[name][6] if len(t[name]) > 6 else (0, '-')))) if name in t else ' ' * 47 for t in tables))
     if o.crop:
         x, y, w, h = map(int, o.crop.split(',')); at = o.at if o.at is not None else 20; sheet = Image.new('RGB', ((w + 6) * len(o.folders), h * 2 + 6))
         for k, folder in enumerate(o.folders):

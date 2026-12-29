@@ -8,7 +8,9 @@
  *   node tools/qa/film/steady.mjs -o /tmp/s/now --films stand --without wind,leaf-shadows     one film without these causes
  *   python3 tools/qa/film/steady.py /tmp/s/now-stand /tmp/s/other-stand                   numbers side by side, and flicker.jpg in every folder
  *
- * --films: stand, walk, drive; `walk@istiklal/15/rain` = at another place, hour and weather in the same session.
+ * --films: stand, walk, drive, brake (28 km/h, stops during the film), cut (the player is suddenly somewhere else and looks another way), pace (no film: milliseconds
+ * of a picture without pauses, for real cards). `walk:2@istiklal/15/rain` = two seconds at another place, hour and weather in the same session.
+ * --run: seconds the car drives before its film begins.
  * --without: wind, leaf-shadows (switched off in the running game), grain, sharpening (the source is changed on its way to the browser), smoothing (F3: antialias none).
  * --ways keeps what the smoothing over time works with: the small picture (8 bits, brightness in alpha) and for every pixel of it way (2), farthest metres around, thin line (-1 = no past), half floats.
  * --set "label:value;..." turns switches of the F3 panel, `_` for spaces. --place, --time, --weather, --query, --webgl, --seconds, --fps as they say.
@@ -26,7 +28,7 @@ const { values: o } = parseArgs({
   options: {
     out: { type: 'string', short: 'o' }, films: { type: 'string', default: 'stand,drive' }, without: { type: 'string', default: '' }, set: { type: 'string', default: '' }, place: { type: 'string', default: 'ciragan' },
     seconds: { type: 'string', default: '1.5' }, fps: { type: 'string', default: '30' }, query: { type: 'string', default: '' }, webgl: { type: 'boolean', default: false }, time: { type: 'string', default: '12' },
-    weather: { type: 'string', default: 'clear' }, ways: { type: 'boolean', default: false }, scale: { type: 'string', default: '0.925' }, quality: { type: 'string', default: 'low' }, size: { type: 'string', default: '1440x900' }, dpr: { type: 'string', default: '2' }, speed: { type: 'string', default: '12.5' },
+    weather: { type: 'string', default: 'clear' }, ways: { type: 'boolean', default: false }, scale: { type: 'string', default: '0.925' }, quality: { type: 'string', default: 'low' }, size: { type: 'string', default: '1440x900' }, dpr: { type: 'string', default: '2' }, speed: { type: 'string', default: '12.5' }, run: { type: 'string', default: '7' },
   },
 });
 /** Where one stands or starts to drive, and where to. */
@@ -121,9 +123,9 @@ try {
     stand: () => prepare(),
     /** On foot in the middle of the street, the way a player goes. */
     walk: () => prepare(),
-    async drive() {
+    async drive(speed = Number(o.speed)) {
       await prepare(place.start);
-      say(await g.eval(async ([heading, speed]) => {
+      say(await g.eval(async ([heading, speed, seconds]) => {
         const qa = window.__qa, p = qa.player, near = qa.service('roads').nearest(p.position.x, p.position.z, { mode: 'car' });
         // The side of the road that goes our way, beside the player.
         const { s } = near.lane, turned = (yaw) => Math.abs(Math.atan2(Math.sin(yaw + (heading * Math.PI) / 180), Math.cos(yaw + (heading * Math.PI) / 180)));
@@ -136,19 +138,33 @@ try {
         p.invincible = true;
         window.__driver?.release();
         window.__driver = qa.service('drivers').drive(qa.v, { style: 'hurried', topSpeed: speed });
-        await qa.run(7);
+        await qa.run(seconds);
         return `drives ${(qa.v.speed * 3.6).toFixed(0)} km/h at ${qa.v.position.x.toFixed(1)}, ${qa.v.position.z.toFixed(1)}`;
-      }, [place.heading, Number(o.speed)]));
+      }, [place.heading, speed, Number(o.run)]));
     },
+    brake: () => FILMS.drive(8),
+    cut: () => prepare(),
+    pace: () => prepare(),
+  };
+  /** What happens in the middle of a film. */
+  const EVENTS = {
+    brake: [3, () => {
+      window.__driver.release();
+      window.__driver = window.__qa.service('drivers').drive(window.__qa.v, { style: 'hurried', topSpeed: 0.01 });
+    }],
+    cut: [5, () => {
+      const qa = window.__qa, p = qa.service('world').toLocal([41.0453, 29.0193]), yaw = 2;
+      void qa.player.teleport({ x: p.x, z: p.z }, yaw).then(() => qa.service('camera').lookTo(yaw, -0.1));
+    }],
   };
   for (const item of o.films.split(',')) {
-    const [name, where] = item.split('@');
+    const [what, where] = item.split('@'), [name, long = o.seconds] = what.split(':');
     if (where) {
       const [spot, time, weather] = where.split('/');
       [place, hour, sky] = [PLACES[spot], Number(time || o.time), weather || o.weather];
     }
     await FILMS[name]();
-    const folder = `${out}-${item.replace(/[@/]/g, '-')}`, log = [], fps = Number(o.fps), count = Math.round(Number(o.seconds) * fps), steps = Math.max(1, Math.round(60 / fps));
+    const folder = `${out}-${item.replace(/:[\d.]+/, '').replace(/[@/]/g, '-')}`, log = [], fps = Number(o.fps), count = Math.round(Number(long) * fps), steps = Math.max(1, Math.round(60 / fps));
     rmSync(folder, { recursive: true, force: true });
     mkdirSync(folder, { recursive: true });
     await g.eval(async () => {
@@ -159,8 +175,15 @@ try {
       await window.__qa.draw(3);
       window.__machine.start({});
     });
+    if (name === 'pace') {
+      const times = await g.eval(() => window.__steady.pace(150));
+      say(`${what}: ${times}`);
+      await g.eval(() => window.__machine.stop());
+      continue;
+    }
     const film = async () => {
       for (let i = -8; i < count; i++) {
+        if (EVENTS[name]?.[0] === i) await g.eval(EVENTS[name][1]);
         const { info, image, depth, size, camera } = await g.eval(([n, t, inside]) => window.__steady.picture(n, t, inside), [steps, i / fps, o.ways]);
         if (i < 0) continue;
         const stem = `${folder}/${String(i).padStart(4, '0')}`;

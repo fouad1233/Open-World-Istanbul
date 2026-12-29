@@ -26,6 +26,20 @@ export async function watch(render) {
   };
   const quad = new QuadMesh(new NodeMaterial()), far = new RenderTarget(1, 1, { depthBuffer: false, type: FloatType, format: RedFormat, minFilter: NearestFilter, magFilter: NearestFilter });
   return {
+    /** Pictures one after the other, each waited for. Medians: from the order to its end, and what is left of that when the processor is done. The clock of the page is not the real one here. */
+    async pace(count) {
+      const whole = [], card = [], { device, gl } = renderer.backend, middle = (a) => a.sort((x, y) => x - y)[a.length >> 1];
+      for (let i = 0; i < count; i++) {
+        const from = Date.now();
+        await window.__qa.frame(1, null, null, 0, 1000 / 30);
+        const ordered = Date.now();
+        if (device) await device.queue.onSubmittedWorkDone();
+        else gl.finish();
+        whole.push(Date.now() - from);
+        card.push(Date.now() - ordered);
+      }
+      return `${middle(whole)} ms per picture, ${middle(card)} of them after the order, quickest quarter ${whole[count >> 2]} and ${card[count >> 2]}; ${render.quality.level}, scene ${render.sceneSize}, canvas ${canvas.width},${canvas.height}`;
+    },
     /** `inside` = also what the smoothing over time works with. */
     async picture(steps, t, inside = false) {
       const info = await window.__qa.frame(steps, null, null, t, 1000 / 60);
