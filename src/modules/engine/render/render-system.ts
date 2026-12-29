@@ -13,7 +13,7 @@ import { Calibration, type Fit, roomFor } from './calibration.ts';
 import { showDeviceLoss } from './device-loss.ts';
 import { CardClock } from './card-clock.ts';
 import { ExposureMeter } from './exposure-meter.ts';
-import { BELIEF, DOUBT, keep, recall } from './fit-memory.ts';
+import { Attempt, BELIEF, DOUBT, keep, recall } from './fit-memory.ts';
 import { setGrade } from './grade.ts';
 import { balanceFor } from './look.ts';
 import { MotionBlur } from './motion.ts';
@@ -76,6 +76,7 @@ export class RenderSystem implements RenderService {
   #governor: Governor;
   /** Only on the first start with this graphics card, and after another wish for the frame rate. */
   #calibration: Calibration | undefined;
+  #attempt: Attempt | undefined;
   /** The city stands and has its shaders: now the pictures are weighed. */
   #weighing = false;
   /** What was found for the present wish. */
@@ -158,6 +159,7 @@ export class RenderSystem implements RenderService {
     renderer.onDeviceLost = (info) => {
       report.call(renderer, info);
       this.#lost = true;
+      this.#attempt?.fail();
       showDeviceLoss(this.#host, ctx.settings.get('language'));
     };
     this.#off.push(ctx.events.on('settings:changed', ({ key }) => {
@@ -327,12 +329,15 @@ export class RenderSystem implements RenderService {
   /** Takes what is known for this card and this wish, or begins to look for it. */
   #follow(): void {
     const { gpu } = this, { level, max } = this.#governor, room = roomFor(this.#handheld ? 0 : 1000 / this.#wish);
-    this.#calibration = this.#fit = undefined;
+    this.#calibration = this.#attempt = this.#fit = undefined;
     this.#changed = performance.now();
     if (this.#auto() && !this.#still && !gpu.software) {
       this.#fit = recall(gpu.name, this.#wish, max);
       if (this.#fit) this.#obey(this.#fit);
-      else this.#calibration = new Calibration(level, max, this.#clock.own ? { room, pixels: (l, s) => this.#pixels(l, s) } : undefined);
+      else {
+        this.#calibration = new Calibration(level, max, this.#clock.own ? { room, pixels: (l, s) => this.#pixels(l, s) } : undefined);
+        this.#attempt = new Attempt(gpu.name, this.#wish, level);
+      }
     }
     PACE.measuring = !!this.#calibration;
     this.#resized = true;
@@ -415,6 +420,7 @@ export class RenderSystem implements RenderService {
     // Whoever plays already must not be interrupted by a change of preset.
     const broken = this.#frame > 60 && !this.#gate.covered();
     this.#weighing = !broken && this.#calm >= CALM && (!world || world.isReady(x, z, CITY));
+    if (this.#weighing) this.#attempt!.begin();
     if (this.#weighing && c.frame(interval, this.stats.gpuMs, 1000 / PACE.target, this.#clock.full)) {
       this.#governor.level = c.level;
       this.#resized = true;
@@ -423,14 +429,15 @@ export class RenderSystem implements RenderService {
     // A game that waits draws no shadow maps, but they belong to the price of a picture.
     if (this.#weighing && time.paused) this.scene.traverse((o) => void ((o as DirectionalLight).isDirectionalLight && o.castShadow && ((o as DirectionalLight).shadow.needsUpdate = true)));
     if (!c.done && !broken) return;
-    this.#calibration = undefined;
+    const attempt = this.#attempt!;
+    this.#calibration = this.#attempt = undefined;
     PACE.measuring = false;
     this.#clock.unload();
     const fit = { level: c.level, scale: broken ? 1 : c.scale, ms: broken ? 0 : c.ms };
     this.#obey(fit);
-    if (broken) return;
+    if (broken) return attempt.breakOff();
     this.#fit = fit;
-    keep(this.gpu.name, this.#wish, fit, BELIEF);
+    attempt.end(fit);
     log('render').info(`quality ${fit.level} at ${Math.round(fit.scale * 100)} %, ${fit.ms ? `${fit.ms.toFixed(1)} ms per picture at full speed` : 'card without a clock'}, for ${this.#wish} pictures a second`);
   }
 
@@ -444,9 +451,8 @@ export class RenderSystem implements RenderService {
     this.meter.source = this.#chain.scenePass.renderTarget.texture;
   }
 
-  /** Smoothing over time wherever a preset asks for smooth edges. */
   get #antialias(): Effects['antialias'] {
-    return this.#effects.antialias ?? (this.#quality.antialias === 'none' ? 'none' : 'traa');
+    return this.#effects.antialias ?? this.#quality.antialias;
   }
 
   /** Without a graphics card the enlarging costs more than the scene. `?fsr` shows it anyway. */

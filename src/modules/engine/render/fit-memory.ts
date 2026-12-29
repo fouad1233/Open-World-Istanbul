@@ -5,8 +5,8 @@ import { LEVELS } from './quality.ts';
 /** Another number at the end of the name, and everybody is measured again. The names before are cleared away. */
 const KEY = 'owi.render.fit1', OLD = ['owi.render.cool'];
 const DAY = 86400e3;
-/** Days an answer is believed: one that was measured, and a preset that a bad ride has forced. */
-export const BELIEF = 30, DOUBT = 3;
+/** Days an answer is believed: one that was measured, a preset that a bad ride has forced, and a guess that stands in while the card is measured. */
+export const BELIEF = 30, DOUBT = 3, MEANWHILE = 2 / 24;
 
 interface Note { card: string; /** By pictures a second. */ fits: Record<string, Fit & { until: number }> }
 
@@ -29,5 +29,43 @@ export function keep(card: string, pictures: number, { level, scale, ms }: Fit, 
     localStorage.setItem(KEY, JSON.stringify({ card, fits: { ...fits, [pictures]: { level, scale, ms: Math.round(ms * 10) / 10, until: now + days * DAY } } } satisfies Note));
   } catch {
     // Storage is blocked: the search starts again next time.
+  }
+}
+
+/**
+ * The notes of one search. Measuring is the hardest minute a card has with us. Should card or tab die of it, the next start must not try the same again,
+ * so the guess is written down before the first picture is weighed, and the answer takes its place.
+ */
+export class Attempt {
+  readonly #card: string;
+  readonly #pictures: number;
+  readonly #guess: Fit;
+  #begun = false;
+
+  constructor(card: string, pictures: number, guess: QualityLevel) {
+    this.#card = card;
+    this.#pictures = pictures;
+    this.#guess = { level: guess, scale: 1, ms: 0 };
+  }
+
+  /** Before every picture that is weighed; only the first call writes. */
+  begin(now?: number): void {
+    if (this.#begun) return;
+    this.#begun = true;
+    keep(this.#card, this.#pictures, this.#guess, MEANWHILE, now);
+  }
+
+  end(answer: Fit, now?: number): void {
+    keep(this.#card, this.#pictures, answer, BELIEF, now);
+  }
+
+  /** Nobody waited for the answer: the next start asks again. */
+  breakOff(now?: number): void {
+    if (this.#begun) keep(this.#card, this.#pictures, this.#guess, 0, now);
+  }
+
+  /** The card is gone. */
+  fail(now?: number): void {
+    if (this.#begun) keep(this.#card, this.#pictures, this.#guess, DOUBT, now);
   }
 }

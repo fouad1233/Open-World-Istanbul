@@ -20,22 +20,22 @@ export const PRESETS: PresetTable = {
   low: {
     level: 'low', renderScale: 0.8, maxPixels: 0.95e6, canvasPixels: 2.1e6, shadowMapSize: 1024, shadowDistance: 90, shadowCascades: 1,
     nearRadius: 220, midRadius: 900, farRadius: 14000, density: 0.35, maxLights: 8,
-    ambientOcclusion: false, bloom: false, antialias: 'fxaa', reflections: 'sky', maxVehicles: 24, maxPedestrians: 24,
+    ambientOcclusion: false, bloom: false, antialias: 'traa', reflections: 'sky', maxVehicles: 24, maxPedestrians: 24,
   },
   medium: {
     level: 'medium', renderScale: 1, maxPixels: 2.1e6, canvasPixels: 3.7e6, shadowMapSize: 1536, shadowDistance: 160, shadowCascades: 2,
     nearRadius: 320, midRadius: 1500, farRadius: 28000, density: 0.65, maxLights: 16,
-    ambientOcclusion: true, bloom: true, antialias: 'fxaa', reflections: 'sky', maxVehicles: 45, maxPedestrians: 50,
+    ambientOcclusion: true, bloom: true, antialias: 'traa', reflections: 'sky', maxVehicles: 45, maxPedestrians: 50,
   },
   high: {
     level: 'high', renderScale: 1, maxPixels: 3.7e6, canvasPixels: 5.2e6, shadowMapSize: 2048, shadowDistance: 260, shadowCascades: 3,
     nearRadius: 450, midRadius: 2200, farRadius: 45000, density: 1, maxLights: 32,
-    ambientOcclusion: true, bloom: true, antialias: 'fxaa', reflections: 'sky', maxVehicles: 70, maxPedestrians: 90,
+    ambientOcclusion: true, bloom: true, antialias: 'traa', reflections: 'sky', maxVehicles: 70, maxPedestrians: 90,
   },
   ultra: {
     level: 'ultra', renderScale: 1, maxPixels: 8.3e6, canvasPixels: 8.3e6, shadowMapSize: 3072, shadowDistance: 400, shadowCascades: 4,
     nearRadius: 650, midRadius: 3200, farRadius: 60000, density: 1, maxLights: 32,
-    ambientOcclusion: true, bloom: true, antialias: 'fxaa', reflections: 'ssr', maxVehicles: 100, maxPedestrians: 140,
+    ambientOcclusion: true, bloom: true, antialias: 'traa', reflections: 'ssr', maxVehicles: 100, maxPedestrians: 140,
   },
 };
 
@@ -47,7 +47,7 @@ export const LEVELS: readonly QualityLevel[] = ['low', 'medium', 'high', 'ultra'
  */
 const HANDHELD = {
   maxPixels: 0.75e6, canvasPixels: 2.1e6, shadowMapSize: 1024, shadowDistance: 100, shadowCascades: 1, nearRadius: 260, midRadius: 1100, farRadius: 16000,
-  density: 0.45, maxLights: 8, ambientOcclusion: false, bloom: false, antialias: 'fxaa', reflections: 'sky', maxVehicles: 30, maxPedestrians: 32,
+  density: 0.45, maxLights: 8, ambientOcclusion: false, bloom: false, antialias: 'traa', reflections: 'sky', maxVehicles: 30, maxPedestrians: 32,
 } as const;
 
 const preset = (level: QualityLevel, handheld: boolean): PresetTable[QualityLevel] => (handheld && level !== 'low' ? { ...PRESETS[level], ...HANDHELD } : PRESETS[level]);
