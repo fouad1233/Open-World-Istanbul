@@ -149,6 +149,8 @@ inside one picture cannot help. Here each pixel of the canvas collects up to 20 
 - **Surfaces** are read as sharply as the canvas can show them (`surfaceDetail` in `kit/render/surface-textures.ts`), so standing still the picture is sharper than the enlarged one ever was.
 - Both numbers are 0 outside of the picture itself (mirror, portraits, pictures of other modules) and with `fxaa`.
 - Memory: 16 bytes per pixel of the canvas and 20 per pixel of the scene. Canvas 1833 × 1145 from 1020 × 637: 47 MB, before 5; `high` with 5.2 M from 3.7 M: 158 MB, before 30.
+- **Cost.** Counted with `profile --card` (phone, 0.75 M pixels to 2.1 M, Taksim), passes with the film curve and after it: before 1.27 billion operations and 28 M reads, with the smoothing over time 1.84 billion and 50 M reads; the mixing has
+  since lost about a hundred of its 556 operations per pixel, which is not counted. Measured on an Apple M1 (GitHub's virtual Mac, scene 1020 × 637, canvas 1833 × 1145, every pass drawn 80 times in a row, mean of two rounds): before *edges* 0.38 + enlarging 0.86 = **1.24 ms**, now way 0.39 + mixing 1.07 + sharpening 0.44 = **1.90 ms**.
 - F3 *antialias* (0 none, 1 edges, 2 time) and *smoothing* (pictures collected, boxes). Presets say `fxaa` for "smooth edges"; `RenderSystem` makes `traa` of it.
 - `?shot` waits for eight pictures of the view (`render.settled`), a paused game for sixteen before it slows down.
 - Trap: whatever is drawn while the camera is aside sees the moved projection. Effects that turn depth into places are right only because they are drawn in the same moment.

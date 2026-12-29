@@ -42,7 +42,7 @@ let hour = Number(o.time), sky = o.weather, place = PLACES[o.place] ?? { at: o.p
 /** Changes of the source for causes that have no switch: file, what stands there, what comes instead. */
 const PATCHES = {
   grain: ['/src/kit/render/fade.ts', /(export const grain = Fn\(\(\) => ).*?\);\n/, '$1float(0.5));\n', "import { float } from 'three/tsl';\n"],
-  sharpening: ['/src/modules/engine/render/edges.ts', /const SOFTER = [\d.]+/, 'const SOFTER = 40', ''],
+  sharpening: ['/src/modules/engine/render/steady.ts', /const SOFTER = [\d.]+/, 'const SOFTER = 40', ''],
 };
 
 let playwright;
