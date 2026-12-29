@@ -22,7 +22,7 @@ export default {
       for (const x of bayCentres(length, n)) c.box(0.5, ROOF + (c.detail ? DEEP : 0), 0.5, { x: x + length / n / 2 - 0.25, y: c.detail ? -DEEP : 0, z: -0.1, skip: 'tb' });
     });
     // Everything the base carries stands on its roof, which is a terrace with a garden.
-    b.collideBox(50, ROOF, 32, { x: -4, z: 0 }).collideBox(28, ROOF, 28, { x: -36, z: -3 }).collideBox(34, ROOF, 30, { x: 16, z: 24 });
+    b.collideBox(50, ROOF, 32, { x: -4, z: 0 }).collideBox(24, ROOF, 28, { x: -34, z: -3 }).collideBox(34, ROOF, 30, { x: 16, z: 24 });
     b.at(0, ROOF, 0, () => {
       const facade = { ...FACADES.punched, glass: '#5a5a50', pane: 1.75, uprights: { every: 2, w: 1.0, d: 0.55, mat: 'travertine', tint: RIB }, belts: { h: 1.25, d: 0.25, mat: 'travertine', tint: STONE }, rooms: [2, 2] as const };
       const t = tower(b, { plan: TOWER, floors: 22, floorHeight: 3.2, facade, lobby: false, crown: 'flat' });

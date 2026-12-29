@@ -16,7 +16,7 @@ export default {
     b.mat('paint', '#141414').box(2.8, 3.6, 0.2, { z: -17.55 });
     if (b.detail) b.mat('gold').box(0.08, 3.5, 0.05, { z: -17.68 }).box(0.9, 0.12, 0.05, { y: 3.9, z: -17.56 });
     b.collideBox(4.6, 4.6, 0.9, { z: -17.1 });
-    b.at({ x: 17, z: 3, ry: Math.PI / 2 }, () => {
+    b.at({ x: 12.6, z: 3, ry: Math.PI / 2 }, () => {
       for (const [i, x] of [-7, 0, 7].entries()) b.at({ x }, () => rowHouse(b, { w: 7, d: 8, floors: 3, color: '#e9dcb8', brick: false, bay: i === 1 ? 'wide' : 'none', laundry: false, roof: 'tile', wear: 0.1, seed: 40 + i }));
     });
   },

@@ -11,7 +11,7 @@ const PLOTS: readonly Plot[] = [
   { x: 8.6, front: 8.3, w: 9.2, d: 14, y: 0.6, north: true, floors: 2, overhang: 'side', wear: 0.95, seed: 21, base: 'brick' },
   { x: -18.6, front: 2.6, w: 11.4, d: 7.6, y: 3.1, north: false, floors: 3, overhang: 'bay', color: '#7c8f86', trim: '#f1ead8', wear: 0.3, attic: true, seed: 14, base: 'stone' },
   { x: -8.2, front: 3, w: 7.5, d: 8.8, y: 2.1, north: false, floors: 2, overhang: 'full', wear: 0.88, lattice: true, seed: 3, base: 'brick' },
-  { x: 2, front: 2.4, w: 10.8, d: 10.2, y: 1, north: false, floors: 3, overhang: 'bay', color: '#6b3f2c', trim: '#e9dcc2', wear: 0.4, seed: 17, base: 'plaster' },
+  { x: 0.5, front: 2.4, w: 7.6, d: 10.2, y: 1, north: false, floors: 3, overhang: 'bay', color: '#6b3f2c', trim: '#e9dcc2', wear: 0.4, seed: 17, base: 'plaster' },
 ];
 
 /**

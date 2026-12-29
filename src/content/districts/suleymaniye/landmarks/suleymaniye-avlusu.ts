@@ -2,7 +2,7 @@ import type { LandmarkBuilder, ModelBuilderApi, Vec2 } from '@contracts';
 import { archRing, courtyardWall, gate, Parts } from '@kit/ottoman/index.ts';
 
 /** Level of the street below the terrace on the Golden Horn side, and the edges of the terrace. */
-const STREET = -7.5, EAST = 75.3, NORTH = -119, WALK = 9.6;
+const STREET = -7.5, EAST = 73.9, NORTH = -119, WALK = 8.2;
 
 /** One straight piece of the precinct wall: ends in plan, height of the window zone above the terrace. */
 interface Run { from: Vec2; to: Vec2; foot: number; h?: number }
