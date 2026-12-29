@@ -80,9 +80,6 @@ async function smoke(win, target, load) {
       Object.assign(log, seen);
       if (!covered) break;
     }
-    await page.debugger.sendCommand('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 2, mobile: false });
-    await sleep(3000);
-    log.smoothing = await ask(passes);
     await until(stands);
     if (isSheet(await picture('3-later'))) throw new Error('the picture is empty');
     if (log.notRunning.length) throw new Error('modules do not run');
@@ -117,54 +114,6 @@ async function smoke(win, target, load) {
     end();
   }, 20000);
   win.close();
-}
-
-/** Runs in the page: every pass after the scene, drawn again and again until the card is done: milliseconds for one. */
-async function passes() {
-  const { settings, services, debug } = window.owi.context, render = services.get('render'), { renderer } = render, wait = (ms) => new Promise((r) => setTimeout(r, ms)), out = {};
-  settings.set('quality', 'low'); settings.set('renderScale', 0.925);
-  await wait(9000);
-  const slider = debug.items.find((i) => i.label.startsWith('antialias')), real = renderer.render, middle = (list) => list.toSorted((a, b) => a - b)[list.length >> 1];
-  for (const mode of [1, 2, 1, 2]) {
-    slider.set(mode);
-    await wait(2500);
-    for (let i = 0; i < 60 && render.compiling; i++) await wait(200);
-    await wait(2500);
-    const seen = [];
-    renderer.render = function (scene, camera) {
-      if (scene.isQuadMesh || (scene.children?.length === 2 && scene.children[1].geometry?.isInstancedBufferGeometry)) seen.push({ scene, camera, target: renderer.getRenderTarget() });
-      return real.call(renderer, scene, camera);
-    };
-    for (const from = window.owi.time.frame; window.owi.time.frame < from + 2;) await wait(10);
-    window.owi.halt();
-    delete renderer.render;
-    await wait(300);
-    const kept = [renderer.toneMapping, renderer.outputColorSpace], list = [], known = new Set();
-    renderer.toneMapping = 0;
-    renderer.outputColorSpace = 'srgb-linear';
-    for (const { scene, camera, target } of seen) {
-      if (known.has(scene)) continue;
-      known.add(scene);
-      const times = [];
-      for (let k = 0; k < 12; k++) {
-        const begin = performance.now();
-        for (let i = 0; i < 80; i++) {
-          renderer.setRenderTarget(target);
-          if (scene.isQuadMesh) scene.render(renderer);
-          else real.call(renderer, scene, camera);
-        }
-        renderer.setRenderTarget(null);
-        const sent = performance.now();
-        await renderer.backend.device.queue.onSubmittedWorkDone();
-        if (k > 1) times.push([(performance.now() - begin) / 80, (sent - begin) / 80]);
-      }
-      list.push({ name: `${scene.name}/${scene.material?.name ?? 'way'}`, into: target ? [target.texture.name, target.width, target.height] : 'canvas', ms: Number(middle(times.map((t) => t[0])).toFixed(3)), processor: Number(middle(times.map((t) => t[1])).toFixed(3)), all: times.map((t) => Number(t[0].toFixed(3))) });
-    }
-    [renderer.toneMapping, renderer.outputColorSpace] = kept;
-    (out[mode] ??= []).push({ canvas: [render.canvas.width, render.canvas.height], scene: render.sceneSize, list });
-    window.owi.run();
-  }
-  return out;
 }
 
 /** Runs in the page: the game has begun and has been drawn a few times, no cover lies over it, the ground is there. */
