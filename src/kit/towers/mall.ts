@@ -17,6 +17,8 @@ export interface MallSpec {
   colors?: readonly [string, string, string];
   /** Invented shop names on the front. */
   shops?: readonly string[];
+  /** Outline where streets cut the box: clockwise on the map as `rectPlan`, the front (-d / 2) first. */
+  plan?: readonly Vec2[];
 }
 
 const SHOPS = ['PERA MODA', 'ÇINARLI KAHVE', 'MARTI SPOR', 'NOKTA KİTAP', 'LOKUM & ŞEKER', 'YILDIZ OPTİK'];
@@ -24,7 +26,7 @@ const SHOPS = ['PERA MODA', 'ÇINARLI KAHVE', 'MARTI SPOR', 'NOKTA KİTAP', 'LOK
 /** Shopping mall: panelled box with shop windows, glazed atrium entrance with big letters, media wall, glass roof along its street, roof plant and delivery yard at the back. */
 export function shoppingMall(b: ModelBuilderApi, o: MallSpec = {}): void {
   const { w = 120, d = 76, h = 21, name = 'ÇINAR PARK', light = '#ffffff', colors = ['#cfc8ba', '#8d5a3c', '#5c6468'], shops = SHOPS } = o;
-  const shell = new Shell(() => rectPlan(w, d), 0), low = 5.5, gate = Math.min(34, w * 0.3), [front] = shell.faces, z = -d / 2;
+  const plan = o.plan ?? rectPlan(w, d), shell = new Shell(() => plan, 0), low = 5.5, gate = Math.min(34, w * 0.3), [front] = shell.faces, z = -d / 2;
   const show: FacadeSpec = { ...FACADES.unitised, pane: 3, sill: 0.3, uprights: { every: 1, w: 0.1, d: 0.1, mat: 'metal-painted', tint: '#3a4248' }, rooms: [1, 2], night: 0.4 };
   const panel: FacadeSpec = { ...FACADES.blank, closed: { mat: 'metal-painted', tint: colors[0] } };
   skin(b, shell, [{ y0: low, y1: h }], panel);
@@ -73,9 +75,11 @@ export function shoppingMall(b: ModelBuilderApi, o: MallSpec = {}): void {
   b.at(0, h + 1.2, 4, () => glassRoof(b, { w: 15, l: d - 22 }));
   for (const x of [-1, 1]) {
     b.at(x * w * 0.3, h, 2, () => glassDome(b, { r: 8 }));
-    roofPlant(b, rectPlan(22, 18).map(([px, pz]): Vec2 => [px + x * w * 0.36, pz + d * 0.33]), h);
+    roofPlant(b, rectPlan(22, 18).map(([px, pz]): Vec2 => [px + x * w * 0.36, pz + d * (o.plan ? 0.1 : 0.33)]), h);
   }
-  b.collideBox((w - gate) / 2, h, d, { x: (w + gate) / 4 }).collideBox((w - gate) / 2, h, d, { x: -(w + gate) / 4 }).collideBox(gate, h, d - 9, { z: 4.5 });
+  // A cut outline collides as itself, a box as three blocks that leave the atrium free.
+  if (o.plan) b.solid(() => void b.extrude([...plan], h));
+  else b.collideBox((w - gate) / 2, h, d, { x: (w + gate) / 4 }).collideBox((w - gate) / 2, h, d, { x: -(w + gate) / 4 }).collideBox(gate, h, d - 9, { z: 4.5 });
   if (b.lod === 2) return;
 
   const each = (w - gate) / 2 / Math.ceil(shops.length / 2);
@@ -85,7 +89,7 @@ export function shoppingMall(b: ModelBuilderApi, o: MallSpec = {}): void {
   });
   mediaWall(b, { x: -(gate / 2 + (w - gate) / 4), y: low + 3, z: z - 0.8, w: 14, h: 8 });
   // Delivery yard.
-  b.at({ x: w * 0.25, z: d / 2, ry: Math.PI }, () => {
+  b.at({ x: w * (o.plan ? 0.1 : 0.25), z: d / 2, ry: Math.PI }, () => {
     b.mat('metal-painted', '#c8a13a').box(22, 0.5, 4, { y: 5, z: -2 }).mat('concrete').box(22, 1.1, 1.6, { z: -0.8 }).collideBox(22, 1.1, 1.6, { z: -0.8 });
     b.repeat(5, [4.2, 0, 0], () => b.door(3.2, 3.4, { x: -8.4, y: 1.1, z: -0.02, style: 'roller' }).mat('rubber').box(0.35, 0.6, 0.3, { x: -10.1, y: 0.7, z: -1.7 }));
     b.anchor('delivery', [0, 0, -8]);
