@@ -151,6 +151,9 @@ took 4 to 9 % longer there with long pauses than without, so on that machine the
 **What is not proved.** That machine has no clock of its own and hears of finished work in bundles, so the calibration as a whole was only tried there with a stand-in: it runs through, changes presets, sizes and
 canvas on a real Metal card and ends, but its milliseconds were useless. The numbers above come from pictures without a pause. The first answer of a real card with a clock is the line `measured:` in a report of the heat test.
 
+**What `held` costs.** The governor tries one preset down, not two. In the simulation a few computers with a very slow processor (25 to 40 ms a picture) stay at 20 to 30 pictures a second in the preset that was measured, where `low` would give them 30 to 50.
+Before, some of them came to `low` by chance, after covers in several sessions.
+
 **Trap.** Work of seconds in one piece counts as a hung card, and the browser takes the card away. The first version let the ballast grow with the ordering of a picture, which takes seconds while shaders are built. `roundsFor` in
 `ballast.ts` keeps it under 40 ms, and under half a second even when the clock tells nonsense.
 
