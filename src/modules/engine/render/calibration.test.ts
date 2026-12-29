@@ -70,10 +70,10 @@ describe('Calibration with the clock of the card', () => {
     expect(settle({ speed: 0.5 }).presets).toBe('high low');
   });
 
-  it('believes no clock that says nothing', () => {
+  it.each([0, 0.1])('believes no clock that says %d', (told) => {
     const c = new Calibration('medium', 'medium', { room: 10, pixels: () => 1e6 });
     let ms = 0;
-    while (!c.done && ms < 60000) c.frame(20, 0, undefined, false), ms += 20;
+    while (!c.done && ms < 60000) c.frame(20, told, undefined, false), ms += 20;
     expect(ms).toBeLessThan(9000);
     expect(c).toMatchObject({ level: 'medium', scale: 1, ms: 0 });
   });

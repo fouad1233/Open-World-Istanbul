@@ -106,8 +106,14 @@ Measured on the M1 of a GitHub runner (virtual, shares its card with a neighbour
 | `high` at 80 % | 1.89 M | 20 to 21 | 25 |
 | `high` | 2.96 M | 26 to 29 | 36 |
 
-Pixels are the smaller part of the price: `medium` with 0.6 M fewer of them saves two milliseconds, `low` saves seven. A piece of work of 5.7 ms took as long there with 30 pictures a second as without pauses,
-so on that machine the clock does not fall; how much of the difference on a real MacBook is clock and how much is waiting is not known. Ballast takes both out.
+Pixels are the smaller part of the price: `medium` with 0.6 M fewer of them saves two milliseconds, `low` saves seven, and `low` with 1.71 M needed 11 in one good series. A piece of work that always is the same
+took 4 to 9 % longer there with long pauses than without, so on that machine the clock hardly falls; how much of the difference on a real MacBook is clock and how much is waiting is not known. Ballast takes both out.
+
+**What is not proved.** That machine has no clock of its own and hears of finished work in bundles, so the calibration as a whole was only tried there with a stand-in: it runs through, changes presets, sizes and
+canvas on a real Metal card and ends, but its milliseconds were useless. The numbers above come from pictures without a pause. The first answer of a real card with a clock is the line `measured:` in a report of the heat test.
+
+**Trap.** Work of seconds in one piece counts as a hung card, and the browser takes the card away. The first version let the ballast grow with the ordering of a picture, which takes seconds while shaders are built. `roundsFor` in
+`ballast.ts` keeps it under 40 ms, and under half a second even when the clock tells nonsense.
 
 A card without a clock (most WebGL2, the Galaxy S26) is asked as before: only for its preset, by the time until a picture is done, 10 ms at most. The pixels stay those of the preset.
 

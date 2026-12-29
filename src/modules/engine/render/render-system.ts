@@ -331,6 +331,7 @@ export class RenderSystem implements RenderService {
 
   #obey({ level, scale, ms }: Fit): void {
     this.#governor = new Governor(level, this.#governor.max, ms ? scale : undefined);
+    this.#resized = true;
   }
 
   /** Pixels of the scene in this window. */

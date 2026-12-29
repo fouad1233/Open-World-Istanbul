@@ -13,6 +13,8 @@ const LONGER = 10;
  * ordering that builds shaders takes much longer than usual: more than ORDERING milliseconds of it are not covered.
  */
 const GROWTH = 4, SLOW = 100, MOST = 1e5, ORDERING = 25;
+/** Milliseconds: a shorter ballast has not covered the ordering, so the picture after it says nothing, unless it is a very slow one. */
+const COVERS = 4, SLOW_PICTURE = 30;
 /** So many in a row that are not slower than the best and no longer get faster: the card has reached its highest clock. */
 const AGREE = 5, NEAR = 0.06;
 
@@ -60,7 +62,7 @@ export class Ballast {
     return { rounds, told: this.#timer.end() };
   }
 
-  /** What the picture after a ballast has cost. `ordering` = milliseconds the processor needed for it. */
+  /** What the picture after a ballast has cost, 0 = not known. `ordering` = milliseconds the processor needed for it. */
   weigh(rounds: number, ballast: Told, picture: NonNullable<Told>, ordering: number): number {
     if (!ballast) return picture.delta;
     let own = ballast.delta, cost = picture.delta;
@@ -73,7 +75,7 @@ export class Ballast {
     const now = performance.now();
     this.#fit(own / rounds, rounds, ordering, now - this.#heard);
     this.#heard = now;
-    return cost;
+    return own < COVERS && cost < SLOW_PICTURE ? 0 : cost;
   }
 
   #fit(each: number, rounds: number, ordering: number, interval: number): void {

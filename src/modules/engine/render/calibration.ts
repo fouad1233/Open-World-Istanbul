@@ -13,6 +13,8 @@ export const FASTEST = 1000 / 60;
 const REST = 6, WINDOW = 16, WINDOW_FULL = 12;
 /** Milliseconds: longest wait until a card runs at full speed, and for an answer: a clock that says nothing for so long is none. */
 const WARM = 1200, SILENCE = 8000;
+/** No card draws a city in fewer milliseconds: such an answer is none. */
+const NOTHING = 0.2;
 /** Whatever disturbs a picture makes it slower, never faster: the truth lies a little below the middle. */
 const TRUTH = 0.35;
 /** A richer preset is worth a fifth of its pixels: with this scale it still beats the poorer one. */
@@ -75,7 +77,7 @@ export class Calibration {
     if (scales) {
       if ((this.#silent += intervalMs) > SILENCE) return this.#settle(1, 0);
       if (!full) this.#warm -= intervalMs;
-      if (!gpuMs || (!full && this.#warm > 0)) return false;
+      if (gpuMs < NOTHING || (!full && this.#warm > 0)) return false;
     }
     this.#times.push(gpuMs || intervalMs);
     const many = scales ? WINDOW_FULL : WINDOW;
