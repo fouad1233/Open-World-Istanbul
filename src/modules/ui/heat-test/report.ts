@@ -1,4 +1,5 @@
-import type { GameSettings } from '@contracts';
+import type { GameSettings, RenderService } from '@contracts';
+import '@contracts/ext/heat-test.ts';
 import type { Row } from './readings.ts';
 
 /** What does not change during the ride, one line each. */
@@ -10,6 +11,7 @@ export interface Facts {
   api: string;
   screen: string;
   settings: string;
+  measured: string;
   length: string;
 }
 
@@ -28,6 +30,10 @@ export function writeReport(facts: Facts, rows: readonly Row[]): string {
 const PICTURE = ['quality', 'fpsLimit', 'renderScale', 'viewDistance', 'shadows', 'motionBlur', 'grade', 'fov', 'trafficDensity', 'pedestrianDensity'] as const satisfies ReadonlyArray<keyof GameSettings>;
 
 export const pictureSettings = (all: Readonly<GameSettings>): string => PICTURE.map((k) => `${k}=${all[k] ?? 'auto'}`).join(' ');
+
+/** The answer of the calibration behind the first loading screen. */
+export const measured = (fit: RenderService['fit']): string =>
+  fit ? `${fit.level} at ${Math.round(fit.scale * 100)} %, ${fit.ms ? `${fit.ms.toFixed(1)} ms at full speed` : 'time unknown'}, for ${fit.pictures} pictures a second` : 'nothing';
 
 /** Day of the release and name of its main file; the server of the page knows both. */
 export function gameVersion(): string {

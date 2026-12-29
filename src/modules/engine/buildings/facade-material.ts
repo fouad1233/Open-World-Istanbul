@@ -4,10 +4,10 @@
  */
 import { MeshPhysicalNodeMaterial, type Node } from 'three/webgpu';
 import {
-  attribute, cameraPosition, dFdx, dFdy, float, floor, Fn, fract, fwidth, int, ivec2, length, max, min, mix, positionPrevious, positionWorld, select, smoothstep, step, texture, textureLoad, transformNormalToView, varying, vec2, vec3,
+  attribute, cameraPosition, dFdx, dFdy, exp2, float, floor, Fn, fract, fwidth, int, ivec2, length, max, min, mix, positionPrevious, positionWorld, select, smoothstep, step, texture, textureLoad, transformNormalToView, varying, vec2, vec3,
 } from 'three/tsl';
 import { HEIGHT_MIN, HEIGHT_SPAN, STYLES, TABLE_WIDTH } from '@kit/facade/index.ts';
-import { globals, sampleSurface, textureLayer } from '@kit/render/index.ts';
+import { globals, sampleSurface, surfaceDetail, textureLayer } from '@kit/render/index.ts';
 import { hash2 } from '@kit/render/noise.ts';
 import { roomBehind } from './facade-room.ts';
 import { PANE, streetShade } from './distance.ts';
@@ -63,7 +63,7 @@ export function facadeMaterial(tex: FacadeTextures): MeshPhysicalNodeMaterial {
   const eye = positionWorld.sub(cameraPosition) as V3, away = length(eye) as F, facing = eye.dot(normal).negate() as F;
   const ray = vec2(eye.dot(tangent), eye.y).div(max(facing, away.mul(0.13))) as V2;
   const layer = select(away.lessThan(live.relief), a.x, a.y).add(0.5).toInt() as I, size = a.zw as V2, depth = b.x.mul(smoothstep(150, 70, away)) as F;
-  const spot = vec2(cx.div(size.x).add(0.5), cy.div(size.y)) as V2, gx = vec2(dFdx(u), dFdx(v)).div(size) as V2, gy = vec2(dFdy(u), dFdy(v)).div(size) as V2;
+  const spot = vec2(cx.div(size.x).add(0.5), cy.div(size.y)) as V2, finer = exp2(surfaceDetail), gx = vec2(dFdx(u), dFdx(v)).div(size).mul(finer) as V2, gy = vec2(dFdy(u), dFdy(v)).div(size).mul(finer) as V2;
   const read = (t: FacadeTextures['paint'], p: V2): V4 => texture(t, p.clamp(0.003, 0.997)).depth(layer).grad(gx, gy) as unknown as V4;
   const relief0 = read(tex.relief, spot), height0 = relief0.w.mul(HEIGHT_SPAN).add(HEIGHT_MIN) as F, hollow = smoothstep(-0.02, -0.05, height0) as F;
   const behind = spot.add(ray.mul(depth).div(size)) as V2;

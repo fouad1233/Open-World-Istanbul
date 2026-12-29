@@ -1,8 +1,9 @@
 import { RenderPipeline, UnsignedByteType, type Node, type PassNode, type PerspectiveCamera, type Scene, type TextureNode, type UniformNode, type WebGPURenderer } from 'three/webgpu';
-import { float, Fn, interleavedGradientNoise, luminance, min, mix, pass, rtt, screenCoordinate, smoothstep, textureSize, uniform, uv, vec2, vec3, vec4 } from 'three/tsl';
+import { float, Fn, luminance, min, mix, pass, rtt, smoothstep, textureSize, uniform, uv, vec2, vec3, vec4 } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import type { QualityPreset } from '@contracts';
 import type { PostEffect } from '@contracts/ext/render.ts';
+import { grain } from '@kit/render/fade.ts';
 import { ambientOcclusion } from './ambient-occlusion.ts';
 import { contact } from './contact.ts';
 import { edges } from './edges.ts';
@@ -10,7 +11,9 @@ import { enlarge } from './enlarge.ts';
 import { grade } from './grade.ts';
 import { develop, exposure, finish } from './look.ts';
 import type { MotionBlur } from './motion.ts';
+import type { Movers } from './movers.ts';
 import { SmallPicture } from './small-picture.ts';
+import { Steady } from './steady.ts';
 
 export type Effects = Pick<QualityPreset, 'level' | 'ambientOcclusion' | 'bloom' | 'antialias'>;
 
@@ -36,13 +39,14 @@ const lights = (scene: TextureNode): Node<'vec4'> => Fn(() => {
 })() as unknown as Node<'vec4'>;
 
 /**
- * scene → motion blur → occlusion → effects of other modules → glow, film and grade → smooth edges, sharp surfaces → enlarging, vignette → canvas.
- * A scene in full size skips the enlarging: its edge filter paints the canvas itself.
+ * scene → motion blur → occlusion → effects of other modules → glow, film and grade → smoothing over time and enlarging → sharp surfaces, vignette → canvas.
+ * With `fxaa` instead of `traa`: → smooth edges, sharp surfaces → enlarging, vignette. A scene in full size then skips the enlarging: its edge filter paints the canvas itself.
  */
 export class PostChain {
   readonly scenePass: PassNode;
   readonly occlusion: UniformNode<'float', number> = uniform(1);
   readonly glow: UniformNode<'float', number> = uniform(0.12);
+  readonly steady: Steady | undefined;
   readonly #whole: RenderPipeline;
   /** The scene has fewer pixels than the canvas and is enlarged along its edges, not smeared by the browser. */
   readonly #enlarged: RenderPipeline | undefined;
@@ -57,7 +61,7 @@ export class PostChain {
   readonly #added: Array<{ effect: PostEffect; picture: SmallPicture }> = [];
   #warm = 0;
 
-  constructor(renderer: WebGPURenderer, scene: Scene, camera: PerspectiveCamera, effects: Effects, motion: MotionBlur, added: readonly PostEffect[] = []) {
+  constructor(renderer: WebGPURenderer, scene: Scene, camera: PerspectiveCamera, effects: Effects, motion: MotionBlur, movers: Movers, added: readonly PostEffect[] = []) {
     this.scenePass = pass(scene, camera, { samples: 0 });
     this.#owned.push(this.scenePass);
     this.#sized.push((s) => this.scenePass.setResolutionScale(s));
@@ -102,9 +106,16 @@ export class PostChain {
       return;
     }
     // Eight bits are enough for a finished picture; noise of one bit keeps the sky from showing them.
+    const flatly = vec4(picture.add(grain().sub(0.5).div(255)), luminance(picture)) as unknown as Node<'vec4'>;
+    if (effects.antialias === 'traa') {
+      const steady = (this.steady = new Steady(renderer, this.scenePass, camera, flatly, movers));
+      this.#owned.push(steady);
+      this.#sized.push((s) => (steady.scale = s));
+      this.#whole = this.#print(renderer, steady.picture);
+      return;
+    }
     const options = { depthBuffer: false, type: UnsignedByteType };
-    const noise = interleavedGradientNoise(screenCoordinate.xy).sub(0.5).div(255);
-    const flat = rtt(vec4(picture.add(noise), luminance(picture)), null, null, options), smooth = edges(flat), small = rtt(smooth, null, null, options);
+    const flat = rtt(flatly, null, null, options), smooth = edges(flat), small = rtt(smooth, null, null, options);
     this.#owned.push(flat, small);
     this.#sized.push((s) => flat.setResolutionScale(s), (s) => small.setResolutionScale(s));
     this.#whole = this.#print(renderer, smooth.rgb as Node<'vec3'>);
@@ -130,6 +141,7 @@ export class PostChain {
   render(built: boolean): void {
     if (built && this.#warm < WARM_UP) this.#warm++;
     for (const { effect, picture } of this.#added) picture.running = effect.active || this.#warm < WARM_UP;
+    this.steady?.render(built);
     const wanted = this.#scale < 1 && this.#enlarged ? this.#enlarged : this.#whole;
     this.#shown ??= wanted;
     if (wanted !== this.#shown) {

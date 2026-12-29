@@ -29,7 +29,8 @@ function cabin(b: ModelBuilderApi, color: string): void {
 
 export default {
   build(b) {
-    b.at({ x: -HALF }, () => station(b, A, 1));
+    // The Taşkışla end stands clear of the tunnel road below it.
+    b.at({ x: -HALF - 3.6 }, () => station(b, A, 1));
     b.at({ x: HALF }, () => station(b, B, -1));
     for (const z of [-2.2, 2.2]) b.mat('iron-black').cable([-HALF, rope(-HALF), z], [HALF, rope(HALF), z], 3.2, b.lod === 0 ? 0.05 : 0.09, 24);
     // Two pylons stand on the slopes.

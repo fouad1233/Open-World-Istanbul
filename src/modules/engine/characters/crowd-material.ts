@@ -1,7 +1,8 @@
 /** Bodies without vertex buffers: the shader looks up its corner, its person and its bones in the tables. */
 import type { DataArrayTexture, DataTexture, MeshStandardNodeMaterial, Node } from 'three/webgpu';
-import { attribute, float, Fn, If, int, interleavedGradientNoise, ivec2, mix, normalLocal, screenCoordinate, textureLoad, varying, vec2, vec3, vec4, vertexIndex } from 'three/tsl';
+import { attribute, float, Fn, If, int, ivec2, mix, normalLocal, textureLoad, varying, vec2, vec3, vec4, vertexIndex } from 'three/tsl';
 import { personMaterial } from '@kit/person/material.ts';
+import { grain } from '@kit/render/fade.ts';
 import { layout, SPAN } from './format.ts';
 import type { Tables } from './tables.ts';
 
@@ -70,7 +71,7 @@ export function crowdMaterial(tables: Tables, shadow = false): MeshStandardNodeM
     m.normalNode = null;
     return m;
   }
-  const share = varying(what.z) as F, noise = interleavedGradientNoise(screenCoordinate.xy) as F;
+  const share = varying(what.z) as F, noise = grain() as F;
   m.maskNode = share.greaterThanEqual(0).and(noise.lessThan(share)).or(share.lessThan(0).and(noise.greaterThanEqual(share.negate()))) as Node<'bool'>;
   return m;
 }

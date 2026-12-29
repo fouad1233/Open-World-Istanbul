@@ -3,6 +3,7 @@ import {
   attribute, cameraFar, cameraNear, cameraPosition, cameraWorldMatrix, cos, cross, dot, float, floor, Fn, fract, max, min, mix, normalize, perspectiveDepthToViewZ, positionGeometry, positionView, positionWorld, property, sin, smoothstep,
   texture, vec2, vec3, vec4, varyingProperty,
 } from 'three/tsl';
+import { fleeting } from '@kit/render/fleeting.ts';
 import { LAMP_RANGE } from './color.ts';
 import { pathNode } from './motion-nodes.ts';
 import { cellUv, fireColor, scramble, unpackColor, unpackLight, type Shading } from './shading.ts';
@@ -26,11 +27,13 @@ export function alive(age: Node<'float'>, share: Node<'float'>): Node<'float'> {
  * flames that only add light and everything between, in the right order.
  */
 export class SpriteMaterial extends NodeMaterial {
+  readonly #kind: 'soft' | 'streak';
   /** Written while the surface is shaded, added after the fog. */
   readonly #emission = property('vec3', 'vfxEmission');
 
   constructor(shading: Shading, kind: 'soft' | 'streak') {
     super();
+    this.#kind = kind;
     this.name = `vfx ${kind}`;
     this.transparent = true;
     this.depthWrite = false;
@@ -39,6 +42,7 @@ export class SpriteMaterial extends NodeMaterial {
     this.blendEquation = AddEquation;
     this.blendSrc = OneFactor;
     this.blendDst = OneMinusSrcAlphaFactor;
+    if (kind === 'streak') fleeting(this);
 
     const v = {
       /** uv in the cell, sprite cell, share of life. */
@@ -150,6 +154,8 @@ export class SpriteMaterial extends NodeMaterial {
 
   override setupOutput(builder: NodeBuilder, output: Node<'vec4'>): Node<'vec4'> {
     const fogged = this.setupFog(builder, output) as Node<'vec4'>;
-    return vec4(fogged.rgb.mul(fogged.a).add(this.#emission), fogged.a) as unknown as Node<'vec4'>;
+    // A spark is only light and covers nothing; a little of that it needs to be seen as fleeting.
+    const light = this.#emission, cover = this.#kind === 'streak' ? fogged.a.max(light.r.max(light.g).max(light.b).min(0.08)) : fogged.a;
+    return vec4(fogged.rgb.mul(fogged.a).add(light), cover) as unknown as Node<'vec4'>;
   }
 }

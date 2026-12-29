@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { curve } from './card.ts';
 import { Readings, type Glance, type Row } from './readings.ts';
-import { writeReport } from './report.ts';
+import { measured, writeReport } from './report.ts';
 import { tell } from './story.ts';
 
 const glance: Glance = { card: 9, cpu: 4, pixels: [1200, 540], level: 'medium', target: 40, calls: 300, battery: 90, charging: false, pressure: undefined, heat: 'cool' };
@@ -54,9 +54,11 @@ describe('story', () => {
 });
 
 it('the report is one block of plain lines', () => {
-  const text = writeReport({ version: 'v', browser: 'b', system: 's', chip: 'c', api: 'WebGL2', screen: '1x1', settings: 'q', length: '600 of 600 s' }, ride(() => ({ heat: 'warm 1' }), 2)), lines = text.split('\n');
-  expect(lines).toHaveLength(13);
-  expect(lines[11]).toBe('0:20 40.0 36.0 9.0 4.0 1200x540 medium 40 300 90 - warm1');
+  const text = writeReport({ version: 'v', browser: 'b', system: 's', chip: 'c', api: 'WebGL2', screen: '1x1', settings: 'q', measured: measured({ level: 'medium', scale: 0.9, ms: 15.94, pictures: 30 }), length: '600 of 600 s' }, ride(() => ({ heat: 'warm 1' }), 2)), lines = text.split('\n');
+  expect(lines).toHaveLength(14);
+  expect(lines[8]).toBe('measured: medium at 90 %, 15.9 ms at full speed, for 30 pictures a second');
+  expect([measured({ level: 'low', scale: 1, ms: 0, pictures: 60 }), measured(undefined)]).toEqual(['low at 100 %, time unknown, for 60 pictures a second', 'nothing']);
+  expect(lines[12]).toBe('0:20 40.0 36.0 9.0 4.0 1200x540 medium 40 300 90 - warm1');
   expect(text.length * 5).toBeLessThan(8000);
 });
 

@@ -84,8 +84,8 @@
    "kind": "monument",
    "file": "landmarks/tunel",
    "at": [
-    41.029008,
-    28.974746
+    41.029032,
+    28.974763
    ],
    "headingDeg": 209,
    "height": 8.45,
@@ -230,8 +230,8 @@
    "kind": "other",
    "file": "landmarks/sishane-metro",
    "at": [
-    41.02866,
-    28.97292
+    41.028681,
+    28.972920
    ],
    "headingDeg": 0,
    "height": 4.3,

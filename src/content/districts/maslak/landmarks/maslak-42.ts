@@ -14,8 +14,9 @@ export default {
       });
     }
     place(b, O, 41.11283, 29.02106, 123, (c) => {
-      if (c.lod === 2) c.mat('curtain-wall', '#7a8f9b').box(56, 13.5, 24);
-      else tower(c, { plan: rectPlan(56, 24), floors: 3, floorHeight: 4.5, facade: 'unitised', lobby: false, crown: 'flat' });
+      if (c.lod === 2) c.mat('curtain-wall', '#7a8f9b').box(56, 9, 24);
+      // Two floors only: Ahi Evran Caddesi runs at the level of its roof.
+      else tower(c, { plan: rectPlan(56, 24), floors: 2, floorHeight: 4.5, facade: 'unitised', lobby: false, crown: 'flat' });
     });
   },
 } satisfies LandmarkBuilder;

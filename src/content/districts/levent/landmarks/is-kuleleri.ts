@@ -10,8 +10,9 @@ const SKIN = { ...FACADES.bands, glass: '#6d8796', belts: { h: 1.15, d: 0.28, ma
 export default {
   build(b) {
     place(b, O, 41.08277, 29.011909, 328, (c) => {
-      if (c.lod === 2) c.mat('curtain-wall', '#6d8796').box(80, 22, 150);
-      else tower(c, { plan: rectPlan(80, 150), floors: 5, floorHeight: 4.4, facade: 'unitised', lobby: false, crown: 'flat' });
+      if (c.lod === 2) c.mat('curtain-wall', '#6d8796').box(80, 22, 138, { z: -3 });
+      // Ends short of the lanes at both ends.
+      else c.at(0, 0, -3, (d) => void tower(d, { plan: rectPlan(80, 138), floors: 5, floorHeight: 4.4, facade: 'unitised', lobby: false, crown: 'flat' }));
     });
     let roof = 0;
     place(b, O, O[0], O[1], 286, (c) => {

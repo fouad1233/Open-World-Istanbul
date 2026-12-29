@@ -19,6 +19,14 @@ export function sliceSphere(near: number, far: number, fovY: number, aspect: num
   return { centre, radius };
 }
 
+/** Degrees. The view of a driver widens with the speed, a little in every picture. */
+const VIEW_STEP = 5;
+/**
+ * The angle of view the maps are made for: `made`, as long as that holds `fov` and is not much too wide. Maps that follow every tenth of a degree get
+ * another grid each time, and all edges of all shadows are drawn anew: the street flickers whenever the car gets faster or slower.
+ */
+export const roomyView = (fov: number, made: number): number => (made >= fov && made < fov + 2 * VIEW_STEP ? made : Math.ceil(fov / VIEW_STEP) * VIEW_STEP);
+
 /** Seconds a cascade may keep its picture: what moves far away moves slowly on the screen, and nobody sees a shadow lag by one picture. */
 export const CASCADE_INTERVALS = [1 / 30, 1 / 15, 1 / 10, 1 / 6] as const;
 /**

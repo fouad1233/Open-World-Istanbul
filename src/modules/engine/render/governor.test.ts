@@ -81,6 +81,91 @@ describe('Governor with a wanted pace', () => {
   });
 });
 
+/**
+ * A card as in every laptop and phone: with little to do it lowers its clock, and follows the load with a delay. `waits` = milliseconds its clock runs on while it
+ * waits for the processor, `bad` = so many more in a bad moment.
+ */
+interface Sliding { work: number; hertz: number; goal: number; wish: number; least?: number; waits?: number; bad?: (minute: number) => number; speed?: (minute: number) => number; scenery?: (minute: number) => number }
+
+function slide(g: Governor, d: Sliding, minutes: number): { rows: Array<{ scale: number; least: number; late: number; read: number }>; changes: number[] } {
+  const refresh = 1000 / d.hertz, goalMs = 1000 / d.goal, rows: Array<{ scale: number; least: number; late: number; read: number }> = [], changes: number[] = [];
+  let t = 0, noise = 5, late = 0, pictures = 0, clock = 1, sum = 0, least = 9;
+  while (t < minutes * 60000) {
+    const minute = t / 60000, top = d.speed?.(minute) ?? 1;
+    noise = (noise * 16807) % 2147483647;
+    // A third of the work does not depend on the pixels.
+    const work = d.work * (0.35 + 0.65 * g.scale ** 2) * (d.scenery?.(minute) ?? 1) * (0.95 + (noise / 2147483647) * 0.1);
+    const read = work / clock + (d.waits ?? 0) + (d.bad?.(minute) ?? 0), interval = Math.max(goalMs, Math.ceil(read / refresh - 1e-6) * refresh);
+    clock += (Math.max(d.least ?? 0.3, (clock * read) / interval / d.wish) - clock) * (1 - Math.exp(-interval / 200));
+    clock = Math.min(clock, top);
+    t += interval;
+    pictures++;
+    sum += read;
+    if (interval > goalMs * 1.1) late++;
+    if (g.frame(interval, read, { goalMs, cardMs: read, work: 1.4 * g.scale ** 2 }) !== 'none') changes.push(minute);
+    least = Math.min(least, g.scale);
+    if (Math.floor(t / 60000) > rows.length) {
+      rows.push({ scale: g.scale, least, late: late / pictures, read: sum / pictures });
+      late = pictures = sum = 0;
+      least = 9;
+    }
+  }
+  return { rows, changes };
+}
+
+describe('Governor and a card that lowers its clock', () => {
+  // Twelve seconds in which a new quarter is built: the owner's Mac read 45 ms then instead of 18.
+  const bad = (m: number): number => (m > 2 && m < 2.2 ? 26 : 0);
+
+  it('gives the pixels back after a bad moment, at 30 pictures a second and at 60', () => {
+    for (const [goal, work, waits] of [[30, 16, 5], [60, 9, 4]] as const) {
+      const g = new Governor('medium', 'medium', 0.9), { rows, changes } = slide(g, { work: work / 0.88, waits, hertz: 60, goal, wish: 0.6, bad }, 20);
+      // The clock is down: what costs 16 ms at full speed is read as more than 20.
+      expect(rows[1]!.read, `${goal}`).toBeGreaterThan(work * 1.25);
+      expect(rows[2]!.least, `${goal}`).toBeLessThan(0.75);
+      expect(rows[3]!.scale, `${goal}`).toBe(0.9);
+      expect(changes.filter((m) => m > 4), `${goal}`).toEqual([]);
+      expect(g.level).toBe('medium');
+    }
+  });
+
+  it('does so again after the tenth bad moment of a ride', () => {
+    const g = new Governor('medium', 'medium', 0.9), { rows } = slide(g, { work: 18, waits: 5, hertz: 60, goal: 30, wish: 0.6, bad: (m) => (m % 2 < 0.12 ? 26 : 0) }, 22);
+    expect(rows.filter((_, i) => i % 2).map((r) => r.scale)).toEqual(Array(11).fill(0.9));
+    expect(g.level).toBe('medium');
+  });
+
+  it('never goes beyond what the calibration has found, and says what that was', () => {
+    const g = new Governor('low', 'ultra', 1.3), { rows } = slide(g, { work: 5, hertz: 60, goal: 30, wish: 0.6 }, 10);
+    expect([g.most, g.scale, Math.max(...rows.map((r) => r.scale))]).toEqual([1.3, 1.3, 1.3]);
+    expect(new Governor('low', 'ultra').scale).toBe(1);
+    expect(new Governor('low', 'low', 0.72).scale).toBe(0.7);
+  });
+
+  it('does not take a low clock for heat, however busy the card likes to be', () => {
+    const scenery = (m: number): number => 1 + 0.3 * Math.sin(m * 1.7);
+    for (const wish of [0.5, 0.6, 0.7, 0.75]) {
+      const g = new Governor('medium', 'medium', 0.9);
+      slide(g, { work: 15, hertz: 60, goal: 30, wish, scenery, bad }, 40);
+      expect([g.heat, g.scale], `${wish}`).toEqual(['cool', 0.9]);
+    }
+  });
+
+  it('still helps such a card when it throttles, before most pictures are late, and takes the help back', () => {
+    const g = new Governor('medium', 'medium', 0.9), speed = (m: number): number => (m < 30 ? 1 - 0.55 * Math.min(1, Math.max(0, (m - 8) / 8)) : 1), { rows } = slide(g, { work: 18, hertz: 60, goal: 30, wish: 0.6, speed }, 70);
+    expect(Math.min(...rows.slice(10, 30).map((r) => r.scale))).toBeLessThan(0.9);
+    expect(Math.max(...rows.map((r) => r.late))).toBeLessThan(0.5);
+    expect(rows[28]!.late).toBeLessThan(0.1);
+    expect([g.heat, g.scale]).toEqual(['cool', 0.9]);
+  });
+
+  it('settles in a quarter that is too heavy instead of trying again and again', () => {
+    const g = new Governor('medium', 'medium', 1), { rows, changes } = slide(g, { work: 26, hertz: 60, goal: 60, wish: 0.8, least: 1 }, 30);
+    expect(rows.at(-1)!.late).toBeLessThan(0.1);
+    expect(changes.filter((m) => m > 5).length).toBeLessThan(8);
+  });
+});
+
 describe('Governor and heat', () => {
   // From the eighth minute on the phone loses 40 % of its speed within four minutes.
   const throttling = (minute: number): number => 1 - 0.4 * Math.min(1, Math.max(0, (minute - 8) / 4));

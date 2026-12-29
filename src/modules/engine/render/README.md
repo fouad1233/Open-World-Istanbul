@@ -6,7 +6,9 @@ Owns the renderer, the scene, the camera and the picture of every frame. Everyon
 flowchart TB
   G[gpu.ts<br/>WebGPU device, WebGL2 fallback] --> S
   Q[quality.ts<br/>presets, first guess] --> S
-  K[calibration.ts<br/>right preset, behind the first loading screen] --> S
+  K[calibration.ts<br/>right preset and size, behind the first loading screen] --> S
+  CC[card-clock.ts, ballast.ts<br/>what a picture costs at full speed] --> K
+  K <--> FM[(fit-memory.ts<br/>one answer per card and wish)]
   V[governor.ts<br/>holds the wanted pace in auto] <--> S
   A[app/pace.ts<br/>Hz, target, battery, load] -->|PACE| V
   H[governor-heat.ts<br/>does the device throttle?] --> V
@@ -17,7 +19,8 @@ flowchart TB
   S[render-system.ts<br/>RenderService] --> M[matrices.ts<br/>one matrix pass per frame] --> P
   subgraph P[post-chain.ts]
     direction LR
-    Z[occluders.ts<br/>walls first, ground last] --> A[scene pass<br/>HDR + depth] --> MB[motion.ts<br/>blur of fast travel] --> AO[ambient-occlusion.ts<br/>GTAO, half size<br/>contact.ts on medium] --> PE[small-picture.ts<br/>effects of other modules:<br/>light shafts] --> B[bloom<br/>quarter size] --> L[look.ts, grade.ts<br/>film curve, colours of the hour, 8 bit] --> F[edges.ts<br/>smooth outlines, sharp surfaces] --> X[enlarge.ts<br/>along the edges, vignette, noise]
+    Z[occluders.ts<br/>walls first, ground last] --> A[scene pass<br/>HDR + depth] --> MB[motion.ts<br/>blur of fast travel] --> AO[ambient-occlusion.ts<br/>GTAO, half size<br/>contact.ts on medium] --> PE[small-picture.ts<br/>effects of other modules:<br/>light shafts] --> B[bloom<br/>quarter size] --> L[look.ts, grade.ts<br/>film curve, colours of the hour, 8 bit] --> F[steady.ts<br/>smoothing over time and enlarging,<br/>sharp surfaces, vignette, noise]
+    L -. antialias: fxaa .-> X[edges.ts, enlarge.ts<br/>smooth outlines in one picture, FSR 1]
   end
   P --> C[(canvas in #game)]
   P --> MI[mirror.ts<br/>the city below the water, every 2nd or 3rd picture] --> MK[(kit/render/mirror.ts<br/>sheet, smeared)]
@@ -30,19 +33,26 @@ flowchart TB
 | --- | --- |
 | `gpu.ts` | asks for the limits a city needs, reversed depth buffer, falls back to WebGL2 |
 | `card-clock.ts` | how long the card works on a picture: by its own clock, otherwise by the time until everything is done |
+| `ballast.ts` | work without use before every picture while the card is measured: it keeps the card at full speed and busy until the picture is ordered |
 | `quality.ts` | the four presets, first guess from card, memory and screen, pixel budget per level; phones by the name of their chip, because Chrome keeps WebGPU from some of the strongest (Samsung Xclipse). Above `low` a phone gets half the pixels and one shadow map |
-| `calibration.ts` | first start with a graphics card: measures behind the loading screen and picks the preset, so that it need not change in play |
-| `post-chain.ts`, size of the picture | the scene has as many pixels as the preset and the governor allow (never under 0.65 million), the canvas has more (`canvasPixels`), and FSR 1 enlarges the one to the other; a canvas that is too small would be smeared by the browser, which is what a Retina screen shows as fog. Off without a graphics card; `?fsr` shows it there too |
+| `calibration.ts` | first start with a graphics card: measures behind the loading screen and picks preset and size of the scene, see *The right picture for a card* |
+| `fit-memory.ts` | the answers, one per card and wished frame rate; believed for 30 days, a preset that a bad ride has forced for 3. Just before the first picture is weighed the guess is written down for 2 hours: should card or tab die of the measuring, the next start plays with it instead of dying again; a card that was lost gets 3 days |
+| `post-chain.ts`, size of the picture | the scene has as many pixels as the preset and the governor allow (never under 0.65 million), the canvas has more (`canvasPixels`), and `steady.ts` (with fxaa: FSR 1) enlarges the one to the other; a canvas that is too small would be smeared by the browser, which is what a Retina screen shows as fog. Off without a graphics card; `?fsr` shows it there too |
 | `bookkeeping.ts` | repairs of three.js 0.188: the record of a thing ends with its geometry (otherwise about 40 MB stay behind per quarter), shared buffers are not destroyed under everybody's feet, a thing that leaves before its shader was written has none written (it would have no lights in it, see *New shaders*), shaders stay for whoever comes back; with WebGL2 the exposure meter is read between two frames, otherwise the page waits for a whole frame each time |
 | `shader-gate.ts` | builds new shaders in the background and leaves out of the picture what has none yet; without it a hundred new shaders freeze the browser for seconds |
 | `rehearsal.ts` | puts a stand-in of every kind of mesh in the scene, hidden or not, through all passes without drawing it: behind the loading screen and the menus several at once, while playing one every 6 pictures |
 | `matrices.ts` | one matrix pass per frame; only what moved, hangs elsewhere or was written by hand gets a new world matrix |
 | `quick-draw.ts` | three.js asks every value, texture and buffer of every thing in every picture. Here each kind of thing (shader, material, pass) is looked at once, a single thing sends only what is new about it; 90 % of the things take this short way. `owi.services.get('render').renderer.quickDraw.on = false` switches it off to compare |
-| `governor.ts` | holds the pace the player wants (`PACE.target`, at most 60): render scale first, in steps of 5 to 10 %, after two slow decisions in a row (under 90 % of the wanted pictures); then, below 70 %, the preset. A step up that failed is taken back alone and every failed attempt doubles the wait, so it does not swing |
+| `governor.ts` | holds the pace the player wants (`PACE.target`, at most 60): render scale first, in steps of 5 to 10 %, after two slow decisions in a row (under 90 % of the wanted pictures); then, below 70 % for 4 s (15 s on a card that was measured), the preset. Never sharper than the calibration has found. A step up that failed is taken back alone and every failed attempt doubles the wait, so it does not swing; after a bad moment that no step up has caused the pixels come back within a minute |
 | `governor-heat.ts` | tells a device that throttles from a scene that is heavier, see *Staying cool* |
 | `post-chain.ts` | builds the effects of a preset; a new quality builds a new chain. When the scene gets smaller or larger than the canvas another last pass takes over; the old one paints on until its shader is there, otherwise the canvas would be black for a few pictures |
-| `edges.ts` | FXAA 3.11 and the sharpening of FSR in one pass, in the size of the scene |
-| `enlarge.ts` | the enlarging of FSR in the last pass, straight onto the canvas; calm places cost four reads. Left out when the scene has at least 96 % of the canvas |
+| `steady.ts` | smoothing over time and enlarging in one step: moves the camera by parts of a pixel, keeps the past, runs the passes, see *Smoothing over time* |
+| `steady-way.ts` | shader in the size of the scene: where the surface of every pixel was one picture ago, whether it was in sight, whether it is a thin line |
+| `steady-mix.ts` | shader in the size of the canvas: mixes the small picture into the past and pulls a past that does not fit towards what is there now |
+| `steady-math.ts` | places inside a pixel, what counts as a cut |
+| `movers.ts` | boxes around cars, trams, people and animals: what moves by itself takes its past from where its box was |
+| `edges.ts` | FXAA 3.11 and the sharpening of FSR in one pass, in the size of the scene; only with `antialias` fxaa. `steady.ts` borrows the sharpening |
+| `enlarge.ts` | only with fxaa: the enlarging of FSR in the last pass, straight onto the canvas; calm places cost four reads. Left out when the scene has at least 96 % of the canvas |
 | `occluders.ts` | order of drawing: a depth-only twin of the house walls first, then people, the city, paving, terrain, sky. Cards that draw in tiles (Apple, Mali, Adreno, PowerVR) go without the walls and get leaves last |
 | `light-math.ts` | three's light for glossy materials, same result with less work |
 | `mirror.ts` | the world upside down below the sea, or below a wet street: see *Mirror* |
@@ -65,10 +75,53 @@ flowchart TB
 | The same on a screen with ratio 1.5 or more | 0.76 M | 1.7 M | 3.0 M | 8.3 M |
 | Shadows (map, cascades, metres) | 1024, 1, 90 | 1536, 2, 160 | 2048, 3, 260 | 3072, 4, 400 |
 | Occlusion / bloom | no / no | contact, GTAO from high on / yes | yes / yes | yes / yes |
-| Antialiasing | edges.ts | edges.ts | edges.ts | edges.ts |
+| Antialiasing | over time | over time | over time | over time |
 
 Shadows switched off in the settings: `shadowCascades`, `shadowMapSize` and `shadowDistance` are 0; the module that owns the sun turns `castShadow` off.
-`auto` starts with a guess, measures while you play and remembers the level per graphics card. A fixed level never changes by itself.
+`auto` starts with a guess and measures behind the first loading screen. A fixed level never changes by itself. A card that is too weak for the next preset but has room left gets
+up to 1.5 times the pixels per side of its own (`SCALES` above 1), and then also the canvas of the next preset: on a Retina screen `low` goes from 0.76 M up to 1.7 M on a canvas of 3.7 M.
+
+## The right picture for a card
+
+```mermaid
+flowchart LR
+  B[ballast<br/>10 ms and more] --> P[picture] --> B
+  P -->|end of the picture − end of the ballast| T[ms at full speed]
+  T --> Q{fits into the room?}
+  Q -->|yes, with room for the next preset| U[richer preset]
+  Q -->|no, but 81 % of the pixels may| S[measure at 90 %]
+  Q -->|no| D[poorer preset, two at once if there is no hope]
+  Q -->|yes, nothing richer fits| M[more pixels] --> E[(answer: preset, scale, ms)]
+  S --> E
+  U & D --> P
+```
+
+Room per picture: 10 ms at 60 pictures a second (60 % of the time), 16.7 at 30 (half of it), on phones always 10. A richer preset with four fifths of its pixels beats a poorer one.
+
+**Why ballast.** The milliseconds of a card in play are no measure of its work. They run from the beginning of the first pass to the end of the last, so they contain every wait for the
+processor in between, and a card with little to do lowers its clock on top. In ten minutes on a MacBook with M1 (30 pictures a second, `low`, 0.65 M pixels) they followed the time of the
+processor: card = 10.2 + 1.4 × processor, r² = 0.91. Read were 15 to 20 ms; without pauses the same chip needs about 10. The version before took them at their word, chose `low` and never came back from the smallest scene.
+
+Measured on the M1 of a GitHub runner (virtual, shares its card with a neighbour, no clock of its own: milliseconds per picture in six rounds at two places. *No pause*: one picture follows the other; *calm* = the best quarter of a second in the three calmest rounds. *30* and *60 a second*: from the first order until the page hears that it is done, which is what a clock in play sees too, plus the message and at 60 the queue):
+
+| 1440 × 900 × 2, noon | Pixels of the scene | no pause, calm | no pause, median | 30 a second | 60 a second |
+| --- | --- | --- | --- | --- | --- |
+| `low` | 0.76 M | 9 to 10 | 12 | 24 | 35 |
+| `medium` at 80 % | 1.07 M | 15 to 17 | 23 | 30 | 133 |
+| `medium` | 1.68 M | 17 to 18 | 26 | 59 | 166 |
+| `high` at 80 % | 1.89 M | 20 to 20 | 26 | 61 | 148 |
+| `high` | 2.96 M | 25 to 29 | 38 | 82 | 187 |
+
+Pixels are the smaller part of the price: `medium` with 0.6 M fewer of them saves two milliseconds, `low` saves seven, and `low` with 1.71 M needed 11 in one good series. A piece of work that always is the same
+took 4 to 9 % longer there with long pauses than without, so on that machine the clock hardly falls; how much of the difference on a real MacBook is clock and how much is waiting is not known. Ballast takes both out.
+
+**What is not proved.** That machine has no clock of its own and hears of finished work in bundles, so the calibration as a whole was only tried there with a stand-in: it runs through, changes presets, sizes and
+canvas on a real Metal card and ends, but its milliseconds were useless. The numbers above come from pictures without a pause. The first answer of a real card with a clock is the line `measured:` in a report of the heat test.
+
+**Trap.** Work of seconds in one piece counts as a hung card, and the browser takes the card away. The first version let the ballast grow with the ordering of a picture, which takes seconds while shaders are built. `roundsFor` in
+`ballast.ts` keeps it under 40 ms, and under half a second even when the clock tells nonsense.
+
+A card without a clock (most WebGL2, the Galaxy S26) is asked as before: only for its preset, by the time until a picture is done, 10 ms at most. The pixels stay those of the preset.
 
 ## Rules for everyone who puts things into the scene
 
@@ -93,7 +146,8 @@ in any case, so the shaders are there before the fog comes. The name of a textur
 - `?webgl` forces WebGL2. `?only=render&bench=1000&time=22` is a night street with about 1000 meshes.
 - F3, group *Render*: draw calls, times, memory, exposure; switches for every effect.
 - Device loss by hand: `owi.services.get('render').renderer.onDeviceLost({ api: 'test', message: 'x', reason: null })`.
-- WebGPU GPU times need the `timestamp-query` feature; `gpuMs` is 0 without it.
+- WebGPU GPU times need the `timestamp-query` feature; without it `gpuMs` is the time until the card has finished, waiting included. The M1 of GitHub's runners has none.
+- Measured again: `localStorage.removeItem('owi.render.fit1')` and reload, or another frame rate in the settings. `owi.services.get('render').fit` is the answer; the report of the heat test prints it (`measured: …`).
 - A triangle with a corner exactly in the plane of the camera gets wrong shadows in the software renderer. Move the camera a little before you look for a bug.
 - Processor time measured on the build server (thread time, tiny canvas, 1270 to 1290 draw calls): `low` 11.1 ms, `high` 14.5 ms, with WebGL2 10.4 and 11.7 ms. That is about 9 to 11 µs per draw call, and the profile shows it inside three.js and the browser, not in this module. Fewer draw calls are the only real saving.
 
@@ -119,6 +173,65 @@ picture fits; `renderer.render` runs outside the pass node, so the records of th
 - Open: with `?webgl` the sea is mirrored but a wet street was not (probably the occlusion query never says that the sea is hidden); the processor time and a ride with a fast camera are not measured yet.
 - F3 *mirror*. Off: no pass, targets of one pixel, one comparison per pixel of water.
 
+## Smoothing over time
+
+```mermaid
+flowchart LR
+  J[camera a part of a pixel aside,<br/>16 places in turn] --> S[small picture<br/>finished, 8 bit] --> M
+  D[depth, both cameras] --> W[way: nearest of 9 pixels,<br/>place one picture ago]
+  B[movers.ts<br/>boxes of what moves] --> W
+  W -->|hidden then: no past| M[mix, on the canvas<br/>9 pixels now + the past in 5 reads]
+  P[(past: colour,<br/>number of pictures)] <--> M --> R[sharpen, vignette, noise] --> C[(canvas)]
+```
+
+One picture of the scene has half as many pixels along each side as the canvas. Leaves are cut out hard and cover three to six of them, so the smallest movement switches whole pixels on and off, and FXAA
+inside one picture cannot help. Here each pixel of the canvas collects up to 20 pictures while it stands and 7 while it moves fast.
+
+- **What stands** needs no motion of its own: depth and the two cameras say where a surface was. **What moves** gets it from the box it lives in (`movers.ts`, the 48 largest in the picture, one draw call into the way), so no material
+  has to know about it and the scene keeps one colour target. Wheels, leaves in the wind and waves have no way; there the rule below has to do.
+- **People and animals** move in themselves as well, and nobody knows the ways of their arms and legs. As long as they walk their outlines are smoothed inside the picture (the filter of `edges.ts`, only on their pixels) and collect two pictures;
+  with the rule below alone they would have steps as large as a pixel of the scene.
+- **Drops, flakes, sparks, birds** are in a place for one or two pictures; in the mean of twenty they would be gone. Their materials leave a mark in the alpha channel of the scene picture (`fleeting` in `kit/render/fleeting.ts`), and
+  marked pixels show what is there now, with outlines smoothed inside the picture. Whoever draws something small and fast without a box in `movers.ts` marks it too.
+- **No ghosts**: a past that lies outside of what the nine pixels show now (mean ± 1.4 to 1.6 times their spread) is pulled to its border and counts for less. A surface that was behind something nearer has no past.
+- **Thin lines** (wires, railings, glazing bars, leaves) are hit by one picture and missed by the next, which looks just like a ghost. A pixel that is brighter or darker than both its sides is marked for 20 pictures and its past may lie further off,
+  but only while it moves like its surroundings: a pole in front of the hills or a car that went by leaves nothing behind.
+- **First picture** after a cut: a soft reading of the nine pixels, nothing of the past. A cut is a jump of 3 m more than three times the last step, a turn of 40 degrees, another lens (`Eye`), a new size of the canvas, a new chain.
+- **Noise for transparency** (`grainStep` in `kit/render/fade.ts`): with every picture each pixel gets another threshold, and the mean is real transparency. A shader with a noise of its own would keep its pattern: use `grain`.
+- **Surfaces** are read as sharply as the canvas can show them (`surfaceDetail` in `kit/render/surface-textures.ts`), so standing still the picture is sharper than the enlarged one ever was.
+- Both numbers are 0 outside of the picture itself (mirror, portraits, pictures of other modules) and with `fxaa`.
+- Memory: 16 bytes per pixel of the canvas and 20 per pixel of the scene. Canvas 1833 × 1145 from 1020 × 637: 47 MB, before 5; `high` with 5.2 M from 3.7 M: 158 MB, before 30.
+- **Cost.** Counted with `profile --card` (phone, 0.75 M pixels to 2.1 M, Taksim), passes with the film curve and after it: before 1.27 billion operations and 28 M reads, with the smoothing over time 1.84 billion and 50 M reads; the mixing has
+  since lost about a hundred of its 556 operations per pixel, which is not counted. Measured on an Apple M1 (GitHub's virtual Mac, scene 1020 × 637, canvas 1833 × 1145, every pass drawn 80 times in a row, mean of two rounds): before *edges* 0.38 + enlarging 0.86 = **1.24 ms**, now way 0.39 + mixing 1.07 + sharpening 0.44 = **1.90 ms**.
+- F3 *antialias* (0 none, 1 edges, 2 time) and *smoothing* (pictures collected, boxes). The presets ask for `traa`.
+- `?shot` waits for eight pictures of the view (`render.settled`), a paused game for sixteen before it slows down.
+- Trap: whatever is drawn while the camera is aside sees the moved projection. Effects that turn depth into places are right only because they are drawn in the same moment.
+
+How calm it is, measured with `tools/qa/film/steady.mjs` at Çırağan Caddesi as on a laptop with Apple M1 (`low`). Mean distance of a pixel from the middle of the picture before and after, motion of the camera taken out, steps of 255; in brackets the sharpness (mean step between neighbours):
+
+| | standing: before | now | driving: before | now |
+| --- | --- | --- | --- | --- |
+| Crowns | 0.74 (8.7) | 0.31 (12.9) | 7.27 (8.5) | 2.43 (8.7) |
+| Edges of houses, trunks, kerbs | 0.31 (9.2) | 0.33 (11.2) | 9.58 (10.6) | 4.05 (11.7) |
+| Walls | 0.09 (3.1) | 0.11 (3.7) | 3.19 (3.7) | 1.17 (3.7) |
+| Road | 0.50 (4.6) | 0.27 (5.8) | 4.16 (4.1) | 2.64 (3.0) |
+| Far city | 0.09 (6.8) | 0.23 (7.8) | 5.79 (9.4) | 3.91 (9.5) |
+| Own car | – | – | 2.72 (3.5) | 0.67 (3.6) |
+| Other cars, people | 0.63 (3.3) | 0.36 (3.5) | 10.70 (10.0) | 4.79 (7.4) |
+
+The same on a real Apple M1 (GitHub's Mac, WebGPU, `low`) with everything that belongs to version 0.10.2: smoothing, trees that keep their shape, shadow maps that keep their grid, before → now:
+
+| | standing | walking | 45 km/h | braking from 28 km/h |
+| --- | --- | --- | --- | --- |
+| Crowns | 1.35 → 0.23 | 4.54 → 0.40 | 7.73 → 2.39 | 6.47 → 0.73 |
+| Edges | 0.70 → 0.33 | 3.20 → 0.55 | 8.29 → 3.35 | 7.36 → 1.30 |
+| Road | 0.67 → 0.14 | 2.19 → 0.44 | 4.00 → 0.83 | 4.93 → 0.27 |
+
+One whole picture costs there 40 ms instead of 38 (order to end, no pauses, medians of 150 pictures, virtual machine; single runs differ by more than that).
+
+What the old picture owed its flicker to (one cause switched off at a time, crowns): standing 71 % to the wind on hard leaves, 17 % to the sharpening, nothing to leaf shadows and fades (but half of the flicker on the road is the shadow of moving leaves).
+Driving 14 % to the sharpening and the enlarging, 3 to 4 % each to wind, leaf shadows and fades: the rest is one sample per pixel and nothing else.
+
 ## New shaders
 
 A thing with a new kind of material appears as soon as its shader is built, usually a few frames later. `render.compiling` counts what is missing, `render.busy` also covers the search
@@ -135,12 +248,12 @@ A change of preset builds every shader anew: the player sees the loading cover f
 A device gets hot when it does more than anybody sees. So:
 
 - 30 pictures a second on every device until the player chooses another number, always a whole number of refreshes (`src/app/pace.ts`, setting *Kare hızı*); never more than 30 behind the start menu, 11 in a window nobody is working in;
-- the governor lets the picture get sharper only while the card needs less than 10 ms, whatever the pace: the rest that a limit gives is what cools;
+- the governor lets the picture get sharper only up to the scale the calibration has found, and only while the card is busy for less than 75 % of the time of a picture, whatever its clock is. Without a measurement the limit is the room of the calibration;
 - a paused game whose camera stands still is drawn four times a second;
-- the preset is the richest one with which the card works 60 % of the time or less (`calibration.ts`), not the richest one that just fits;
+- the preset is the richest one with which the card, at full speed, works half of the time at 30 pictures a second and 60 % at 60 (`calibration.ts`), not the richest one that just fits;
 - **heat**: `governor-heat.ts` compares the time of the card per million pixels in the last minute (its cheapest quarter) with the dearer end of the first two minutes in the same kind of light. A quarter more, while
-  the card is busy for 65 % of the picture = the device throttles. Without a clock of the card (most WebGL2) it counts pictures that come late: 7 % more than usual, a minute long. Then one small step: 5 % fewer pixels per side, at most
-  three, a minute apart. After two and a half cool minutes one step comes back;
+  the card is busy for 80 % of the picture = the device throttles (below that it may only have lowered its clock). Without a clock of the card (most WebGL2) it counts pictures that come late: 7 % more than usual, a minute long. Then one small step: 5 % fewer pixels per side, at most
+  three, a minute apart. After two and a half cool minutes, or as long as the card is busy for less than 70 %, one step comes back;
 - F3 *pace*: target, Hz, heat, battery, load. *Isı testi* in the settings (`src/modules/ui/heat-test`) writes all of it down for ten minutes;
 - *Hız raporu* in the settings (`showFps`) prints one line to photograph: frame rate and target, longest frame, processor and card in milliseconds, preset, pixels of the scene → of the canvas, draw calls, triangles, WebGPU or WebGL2.
 

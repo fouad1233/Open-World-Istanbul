@@ -21,11 +21,13 @@ export interface ViaductOptions extends Stretch {
   abutments?: 'both' | 'start' | 'end' | 'none';
   /** An expansion joint over every nth pier; 0 = none. */
   joints?: number;
+  /** Where rails and lamp masts end, metres along the deck, if slip roads leave it before `to`. */
+  railsTo?: number;
 }
 
 /** Road viaduct or approach ramp: girder, piers, abutments, edges, lamps and joints along a deck. */
 export function viaduct(b: ModelBuilderApi, deck: Deck, opts: ViaductOptions = {}): void {
-  const { from = 0, to = deck.length, ground = 0, lamps = 'none', abutments = 'none', joints = 3 } = opts;
+  const { from = 0, to = deck.length, ground = 0, railsTo = to, lamps = 'none', abutments = 'none', joints = 3 } = opts;
   const kind = opts.girder?.kind ?? 'box', n = Math.max(1, Math.round((to - from) / (opts.span ?? 36))), span = (to - from) / n;
   const depth = opts.girder?.depth ?? { aero: 3, box: 2.2, 'twin-box': 2.2, beams: 1.6, slab: 0.9, truss: 4 }[kind];
   girder(b, deck, { ...opts.girder, kind, depth, span, from, to });
@@ -42,9 +44,9 @@ export function viaduct(b: ModelBuilderApi, deck: Deck, opts: ViaductOptions = {
   if (ends[1]) abut(b, deck, to, ground, true);
 
   const edges: readonly EdgeKind[] = typeof opts.edge === 'string' ? [opts.edge, opts.edge] : (opts.edge ?? ['guard', 'guard']);
-  edges.forEach((e, i) => edge(b, deck, e, i === 0 ? -1 : 1, from, to));
+  edges.forEach((e, i) => edge(b, deck, e, i === 0 ? -1 : 1, from, railsTo));
   const x = deck.width / 2 - 0.45;
-  if (lamps === 'edges') for (const k of [-1, 1]) lampMasts(b, deck, { from, to, x: k * x, arms: k > 0 ? 'left' : 'right', light: 2 });
+  if (lamps === 'edges') for (const k of [-1, 1]) lampMasts(b, deck, { from, to: railsTo, x: k * x, arms: k > 0 ? 'left' : 'right', light: 2 });
   if (lamps === 'median') lampMasts(b, deck, { from, to, light: 2 });
   if (joints) for (let i = 0; i <= n; i += joints) expansionJoint(b, deck, { s: from + i * span + (i === 0 ? 0.3 : i === n ? -0.3 : 0) });
 }

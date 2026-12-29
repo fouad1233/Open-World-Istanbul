@@ -3,7 +3,7 @@ import type { TileKey } from '@contracts';
 import type { PlantBlocks } from '@contracts/ext/vegetation.ts';
 import { SHAPES } from '@kit/plants/index.ts';
 import { uploadOnce } from '@kit/render/upload-once.ts';
-import { BLOCK, scaleOf, shapeOf } from './instance.ts';
+import { BLOCK, scaleOf, shapeOf, turnOf } from './instance.ts';
 import { leafMaterial } from './leaf-material.ts';
 import { pictureMaterial } from './picture-material.ts';
 import type { PictureAtlas } from './picture-atlas.ts';
@@ -11,14 +11,14 @@ import type { PlantScene } from './plant-nodes.ts';
 import { nearFirst } from './near-first.ts';
 import { blockTexture, COMES, WAITS, type PlantPool } from './plant-pool.ts';
 import { numberedQuads, send } from './quad-geometry.ts';
-import { BLEND, LEAF_SHADOW, sizeFactor, TO_LOD1, TO_PICTURE } from './reach.ts';
+import { FEWER, LATEST, ownFactor, PICTURE, SHADOW, sizeFactor } from './reach.ts';
 import { QUADS } from './shapes.ts';
-import type { ViewCone } from './view-cone.ts';
+import { STALE, type ViewCone } from './view-cone.ts';
 
 interface Batch { mesh: Mesh<InstancedBufferGeometry>; list: InstancedBufferAttribute; data: Float32Array; capacity: number; n: number }
 
 /** The largest plant changes level this much later than a 12 m tree. */
-const LARGEST = 1.5;
+const LARGEST = 1.5 * LATEST;
 /** Height and distance factor per shape. */
 const TALL = Float32Array.from(SHAPES, (s) => s.height), FACTOR = Float32Array.from(SHAPES, (s) => sizeFactor(s.height));
 
@@ -98,22 +98,26 @@ export class PlantField {
     for (const i of this.#farTiles.get(key) ?? []) this.#farCovered[i] = loaded ? 1 : 0;
   }
 
-  /** Every frame. */
-  look(camera: PerspectiveCamera): void {
-    const { x, y, z } = camera.position, ax = Math.round(x / 512) * 512, az = Math.round(z / 512) * 512;
-    if (ax !== this.#anchorX || az !== this.#anchorZ) {
-      this.#anchorX = ax;
-      this.#anchorZ = az;
-      this.#scene.anchor.value.set(ax, 0, az);
-      this.root.position.set(ax, 0, az);
-    }
-    this.#scene.eye.value.set(x - ax, y, z - az);
+  /** Every frame, after the lists. */
+  look(camera: PerspectiveCamera, lines: number): void {
+    const { x, y, z } = camera.position;
+    this.#scene.eye.value.set(x - this.#anchorX, y, z - this.#anchorZ);
+    this.#scene.pixel.value = 2 / camera.projectionMatrix.elements[5] / lines;
+  }
+
+  /** Whole tiles near the camera. Only together with the lists that count from it: one picture with an old list draws every tree 512 m away. */
+  #moor(x: number, z: number): void {
+    this.#anchorX = Math.round(x / 512) * 512;
+    this.#anchorZ = Math.round(z / 512) * 512;
+    this.#scene.anchor.value.set(this.#anchorX, 0, this.#anchorZ);
+    this.root.position.set(this.#anchorX, 0, this.#anchorZ);
   }
 
   /** After the camera moved: which plants near it, which blocks beyond. Runs over thousands of blocks, so it takes no powers and makes no objects. */
   list(cone: ViewCone, shadowReach: number): void {
+    this.#moor(cone.x, cone.z);
     const pool = this.#pool, bounds = pool.bounds, shown = pool.shown, data = pool.data, near = this.#near, mid = this.#mid, leafShadow = this.#leafShadow, pictures = this.#pictures, pictureShadow = this.#pictureShadow;
-    const full = this.#scene.full.value * LARGEST, x = cone.x, y = cone.y, z = cone.z, ax = this.#anchorX, az = this.#anchorZ, leafEnd = TO_PICTURE * LARGEST, leafShadowEnd = LEAF_SHADOW * LARGEST;
+    const full = this.#scene.full.value * LARGEST, x = cone.x, y = cone.y, z = cone.z, ax = this.#anchorX, az = this.#anchorZ, leafEnd = PICTURE[1] * LARGEST, leafShadowEnd = SHADOW[1] * LARGEST;
     near.n = mid.n = leafShadow.n = pictures.n = pictureShadow.n = 0;
     for (let b = 0, o = 0; b < pool.end; b++, o += 5) {
       const state = shown[b]!;
@@ -127,17 +131,18 @@ export class PlantField {
       for (let i = b * BLOCK * 4, e = i + BLOCK * 4; i < e; i += 4) {
         const code = data[i + 3]!;
         if (code < 0) break;
-        const shape = shapeOf(code), h = TALL[shape]! * scaleOf(code), f = FACTOR[shape]!, px = data[i]!, py = data[i + 1]!, pz = data[i + 2]!, ex = px - x, ey = py + h * 0.4 - y, ez = pz - z;
-        const far = ex * ex + ey * ey + ez * ez, end = (TO_PICTURE + 2) * f;
+        const shape = shapeOf(code), h = TALL[shape]! * scaleOf(code), f = FACTOR[shape]! * ownFactor(turnOf(code)), px = data[i]!, py = data[i + 1]!, pz = data[i + 2]!, ex = px - x, ey = py + h * 0.4 - y, ez = pz - z;
+        const far = ex * ex + ey * ey + ez * ez, end = PICTURE[1] * f + STALE;
         if (far > end * end) continue;
-        const d = Math.sqrt(far) / f, drawn = state === COMES ? -code - 1 : code;
-        if (d < LEAF_SHADOW && shadowReach > 0) write(leafShadow, px - ax, py, pz - az, code);
+        // The list is up to STALE metres old when it is made again: a card must be in it before it has any size.
+        const d = Math.sqrt(far) / f, spare = STALE / f, drawn = state === COMES ? -code - 1 : code;
+        if (d < SHADOW[1] + spare && shadowReach > 0) write(leafShadow, px - ax, py, pz - az, code);
         if (!seen || !cone.sees(px, py + h * 0.5, pz, h * 0.75)) continue;
-        if (d < TO_LOD1 + 1) write(near, px - ax, py, pz - az, drawn);
-        if (d > TO_LOD1 * (1 - BLEND) - 1) write(mid, px - ax, py, pz - az, drawn);
+        if (d < FEWER[1] + spare) write(near, px - ax, py, pz - az, drawn);
+        if (d > FEWER[0] - spare) write(mid, px - ax, py, pz - az, drawn);
       }
     }
-    nearFirst(near.data, near.n, x - ax, z - az, TO_LOD1 * LARGEST);
+    nearFirst(near.data, near.n, x - ax, z - az, FEWER[1] * LARGEST);
     nearFirst(mid.data, mid.n, x - ax, z - az, leafEnd);
     show(near);
     show(mid);

@@ -30,7 +30,8 @@ export default {
         b.balustrade(edge.slice(0, edge.length / 2).map(([x, z]): Vec3 => [x, y + LEVEL, z]), { style: 'glass' });
         if (i === 0) b.mat('glass-lit').extrude(strip(side * (near + 1.3), side * (near + 1.4), half - 2), 2.6, { y: 0.4 });
       }
-      b.collideBox(2 * HALF - 40, LEVELS * LEVEL, 16, { z: side * 25 });
+      // The north side ends before Ecza Sokağı cuts its western corner.
+      b.collideBox(side < 0 ? 153 : 2 * HALF - 40, LEVELS * LEVEL, 16, { x: side < 0 ? 8.5 : 0, z: side * 25 });
     }
     // The cinema: a ribbed egg on a short neck.
     b.at(28, 0, bend(28) - 22, (c) => {
@@ -38,11 +39,11 @@ export default {
       c.lathe([[6, 8], [12, 13], [14, 20], [12.5, 27], [8, 32], [0.2, 34.5]], { segments: b.lod === 2 ? 8 : far ? 14 : 28 });
       if (c.detail) for (const [r, y] of [[12.1, 13], [14.1, 20], [12.6, 27], [8.1, 32]] as const) c.mat('iron-black').torus(r, 0.12, { y, segments: 28 });
     });
-    // Residence: a curved slab of balconies behind the north terraces.
+    // Residence: a slab of balconies behind the north terraces, along this side of Ecza Sokağı.
     for (let k = -2; k <= 2; k++) {
-      b.at({ x: k * 27 - 12, z: -46 + Math.abs(k) * 5, ry: k * 0.19 }, (c) => {
-        if (c.lod) c.mat('curtain-wall', '#c9c6bd').box(27, 66, 15);
-        else tower(c, { plan: rectPlan(27, 15), floors: 16, floorHeight: 3.5, facade: FACADES.residence, lobby: { h: 6 }, crown: 'flat' });
+      b.at({ x: k * 27 - 12, z: -33.5 - k * 3.6, ry: 0.133 }, (c) => {
+        if (c.lod) c.mat('curtain-wall', '#c9c6bd').box(27, 66, 13);
+        else tower(c, { plan: rectPlan(27, 13), floors: 16, floorHeight: 3.5, facade: FACADES.residence, lobby: { h: 6 }, crown: 'flat' });
       });
     }
     if (!b.detail) return;

@@ -1,6 +1,7 @@
 /** One material for skin, hair, cloth and eyes: every vertex knows its palette slot, every person has a row of colours. */
 import { DoubleSide, MeshStandardNodeMaterial, type Node, type PhysicalLightingModel } from 'three/webgpu';
-import { attribute, faceDirection, float, int, interleavedGradientNoise, ivec2, mix, normalView, positionGeometry, positionView, positionViewDirection, screenCoordinate, select, smoothstep, texture, textureLoad, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
+import { attribute, faceDirection, float, int, ivec2, mix, normalView, positionGeometry, positionView, positionViewDirection, select, smoothstep, texture, textureLoad, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
+import { grain } from '../render/fade.ts';
 import { globals } from '../render/globals.ts';
 import { detailAt, hanging, metresOf, raised, tileOf, tilted } from './detail.ts';
 import { creases, heroPicture, type HeroLook } from './hero-look.ts';
@@ -118,7 +119,7 @@ export function personMaterial({ row, position, vertex, bind, hero }: PersonMate
     normal = select(strands, normal.mul(faceDirection), normal) as V3;
     // Between the strands one sees through, more and more towards their tips.
     const thin = smoothstep(0.16, 0, tip).mul(0.5).add(tip.mul(tip).mul(0.68)).add(0.1), soft = picture.w.fwidth().mul(0.7).add(0.04), there = smoothstep(thin.sub(soft), thin.add(soft), picture.w).max(select(tip.lessThan(0.004), 1, 0)) as F;
-    m.maskNode = strands.not().or(there.greaterThan(interleavedGradientNoise(screenCoordinate.xy)));
+    m.maskNode = strands.not().or(there.greaterThan(grain()));
     // The cornea bulges, so the light in the eye is a small sharp point.
     const bulge = smoothstep(0.62, 0.3, at.length()).mul(eye).mul(0.35) as F;
     normal = normal.add(vec3(at.x, at.y, 0).mul(bulge)).normalize() as V3;

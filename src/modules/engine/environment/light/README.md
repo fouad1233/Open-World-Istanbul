@@ -21,7 +21,7 @@ flowchart LR
 | `cascades.ts` | several shadow maps, sharp near and coarse far; redrawn 30 to 6 times a second by the clock, one at a time, the nearest one in every picture while the camera rides. The maps belong to the cascades, so light in the air reads them too (`ray`) |
 | `facing.ts` | which surfaces turn away from the sun and ask for no shadow and no cloud |
 | `soft-edge.ts` | nearest map: edges sharp at the foot of a thing, soft far from it; F3 *soft shadows* |
-| `cascade-math.ts` | how the view is sliced; spheres keep their size when the camera turns, so edges stand still |
+| `cascade-math.ts` | how the view is sliced; spheres keep their size when the camera turns, and nearly always when the view widens with the speed of a car, so edges stand still |
 | `casters.ts`, `caster-math.ts` | which mesh each map draws: its shadow must fall into the view, and it must be thicker than two texels |
 | `harmonics.ts` | light from all sides on matt surfaces as nine colours |
 | `reflections.ts` | matt light from the nine colours, shiny surfaces from a 128² cube of sky, clouds and the houses that stand around the camera |
