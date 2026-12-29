@@ -44,7 +44,7 @@ export function leafMaterial(scene: PlantScene, lod: 0 | 1, shadow = false): Pla
   }
   m.positionNode = place();
   // A card seen from its edge is only a bundle of lines; it thins out before that.
-  const face = cross(dFdx(positionView), dFdy(positionView)).normalize(), edgeOn = smoothstep(0.24, 0.06, face.dot(positionViewDirection).abs());
+  const face = cross(dFdx(positionView), dFdy(positionView)).normalize(), edge = smoothstep(0.24, 0.06, face.dot(positionViewDirection).abs()), edgeOn = new URLSearchParams(globalThis.location?.search ?? '').has('hoist') ? edge.toVar() : edge;
   const g = grain(), here = lod === 0 ? g.greaterThanEqual(level.x) : g.lessThan(level.x).and(g.greaterThanEqual(level.y));
   m.maskNode = here.and(g.lessThan(level.z)).and(wood.or(t.height.greaterThan(mix(LEAF_CUT, 1, edgeOn))));
   const w = weather({

@@ -38,60 +38,40 @@ async function smoke(win, target, load) {
   app.on('child-process-gone', (_event, { type, reason }) => reason !== 'clean-exit' && note(`${type} process: ${reason}`));
   page.on('console-message', ({ level, message }) => level === 'error' && note(message.slice(0, 400)));
 
+  // Temporary, for one measurement on this chip: single plants instead of the game.
   const play = async () => {
-    // Nobody sits at a test machine: the game must not take the window for hidden or forgotten and slow down.
+    const { ADDRESS } = require('./serve.cjs');
     win.setAlwaysOnTop(true);
     app.focus({ steal: true });
     page.setBackgroundThrottling(false);
     await load();
-    // Only a loaded page answers the debugger.
-    page.debugger.attach();
-    await page.debugger.sendCommand('Emulation.setFocusEmulationEnabled', { enabled: true });
     log.card = await askCard(page);
-    const { webgpu, webgl2, gpu_compositing: windows } = app.getGPUFeatureStatus();
-    log.chromiumSays = { webgpu, webgl2, windows };
-    if (!log.card) throw new Error('no graphics card: neither WebGPU nor WebGL2');
-    await until(() => window.owi?.services.tryGet('menus')?.current === 'start');
-    log.secondsToStart = seconds();
-    // The loading cover fades slowly.
-    await sleep(3000);
-    await picture('1-start');
-    log.notRunning = await ask(() => [...window.owi.reports.values()].filter((r) => r.state !== 'running').map((r) => `${r.id} ${r.state}: ${r.reason ?? ''}`));
-    await ask(() => {
-      window.owi.events.on('game:started', () => (window.startedAt = window.owi.time.frame));
-      [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Yeni oyun')).click();
-    });
-    await until(stands);
-    log.secondsToCity = seconds();
-    await picture('2-city');
-    // The question of a new game covers half of the street.
-    await ask(() => [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Eğitimi geç'))?.click());
-    // The first click on the picture catches the mouse, so that it turns the view.
-    const [width, height] = win.getContentSize(), at = { x: width >> 1, y: height >> 1, button: 'left', clickCount: 1 };
-    await sleep(2000);
-    page.sendInputEvent({ type: 'mouseDown', ...at });
-    page.sendInputEvent({ type: 'mouseUp', ...at });
-    await sleep(2000);
-    log.mouseCaught = await ask(() => document.pointerLockElement !== null);
-    // On a weak card the game covers itself for a moment to change its preset; that is not a picture to count.
-    for (let tries = 0; tries < 5; tries++) {
-      await until(stands);
-      const { covered, ...seen } = await ask(count, COUNT);
-      Object.assign(log, seen);
-      if (!covered) break;
+    log.rows = {};
+    for (const [variant, query] of [['as it was', ''], ['derivative before the and', '&hoist=1']]) {
+      await win.loadURL(new URL(`bench.html?quality=low&renderScale=0.925${query}`, ADDRESS).href);
+      await until(() => !!(window.__shot?.done || window.__shot?.error));
+      const state = await ask(() => window.__shot);
+      if (state.error) throw new Error(state.error);
+      for (const shape of [5, 4, 0, 7, 24]) {
+        const r = await ask(async (shape) => {
+          const b = window.bench, f = b.sizeFactor(b.SHAPES[shape].height), rows = [], pics = [];
+          b.plant([{ x: 0, y: 0, z: 0, shape, yaw: 1, scale: 1, rank: 0 }]);
+          const size = [Math.min(1008, Math.ceil(((b.SHAPES[shape].radius * 2.6) / (24 * f)) * 530 / 16) * 16), Math.min(640, Math.ceil(((b.SHAPES[shape].height * 1.25) / (24 * f)) * 530))];
+          const shot = async (distance, as) => (b.look(shape, { distance, around: 50, as }), await b.steps(1), b.alone(size));
+          let bright = 0;
+          for (let i = 0; i < 8; i++) {
+            const d = (23.5 + i * 0.75) * f, near = await shot(d, 10 * f), far = await shot(d, 60 * f), mix = await shot(d), n = [near, far, mix].map(b.numbers), s = b.shared(near, far, mix);
+            bright ||= n[0].light * 3;
+            const t = Math.min(1, Math.max(0, (d / f - 28 * 0.86) / (28 * 0.14))), u = t * t * (3 - 2 * t);
+            rows.push([+(d / f).toFixed(2), +u.toFixed(2), n[0].area, n[1].area, n[2].area, Math.round(n[0].area * (1 - u) + n[1].area * u), +s.holes.toFixed(4)].join(' '));
+            pics.push(await b.png(mix, bright));
+          }
+          return { rows, pics };
+        }, shape);
+        (log.rows[variant] ??= {})[`shape ${shape}: distance, change, near, far, mix, fair, holes`] = r.rows;
+        r.pics.forEach((p, i) => writeFileSync(join(folder, `${query ? 'hoist' : 'was'}-${shape}-${i}.png`), Buffer.from(p, 'base64')));
+      }
     }
-    await until(stands);
-    if (isSheet(await picture('3-later'))) throw new Error('the picture is empty');
-    if (log.notRunning.length) throw new Error('modules do not run');
-    win.setFullScreen(true);
-    // A Mac takes its time to slide the window over, and a larger picture needs new shaders.
-    await sleep(4000);
-    await Promise.race([until(() => window.owi.services.get('render').compiling === 0).then(() => until(stands)), sleep(60000)]);
-    log.fullScreen = win.isFullScreen() && (await ask(() => document.fullscreenElement !== null));
-    await picture('4-full-screen');
-    page.debugger.detach();
-    page.setBackgroundThrottling(true);
-    await ask(() => document.addEventListener('visibilitychange', () => console.log('smoke: out of sight')));
   };
 
   try {
