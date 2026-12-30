@@ -1,8 +1,12 @@
 /**
  * Every screen of the game with mouse and keys, as somebody at a computer opens it. Says whether a click did what it should and saves a picture of each.
  * Also for the program without a browser (`--program`, native/tab.mjs), whose interface is drawn by another view than the one the game runs in:
- * play the same steps in both and lay the pictures side by side with `native/compare.mjs`.
+ * play the same steps in both and lay the pictures side by side.
  */
+import { existsSync, readdirSync, rmSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+
 const SQUARE = [41.03715, 28.98545];
 const open = () => window.owi.services.get('ui').menuOpen || !!window.owi.services.get('menus').current || !!window.owi.services.tryGet('photos')?.active;
 
@@ -194,11 +198,22 @@ export const desk = {
     await rest(g, 1200);
     const there = await g.eval(() => window.owi.services.get('photos').active);
     await save(g, 'photo');
+    // The print is a picture of the whole screen, some megabytes; the button under it makes a file of it.
+    await click(g, '.ph-shutter');
+    // (The camera takes the next picture that is drawn, and the tests only draw when they are asked to.)
+    await g.picture('photo-drawn');
+    await rest(g, 2500);
+    const print = g.tab.locator('.ph-print img'), wide = await print.evaluate(async (i) => (await i.decode().catch(() => {}), i.naturalWidth), undefined, { timeout: 20_000 });
+    await save(g, 'photo-print');
+    const file = g.tab.waitForEvent?.('download', { timeout: 15_000 }).then((d) => d.suggestedFilename(), () => 'NO file') ?? 'a file (look into Downloads)';
+    await click(g, '.ph-do', /Cihaza kaydet/, 1500);
+    await click(g, '.ph-do', /Devam/);
     await g.tab.keyboard.press('Escape', { delay: 60 });
     await rest(g, 900);
     const still = await g.eval(() => window.owi.services.get('photos').active);
     if (still) await g.eval(() => document.querySelector('.ph-close')?.click());
-    return [there && !still, `${there ? 'open' : 'does NOT open'}, ${still ? 'Escape does not close it' : 'closed again'}`];
+    const kept = await file;
+    return [there && !still && wide > 600 && !/^NO/.test(kept), `${there ? 'open' : 'does NOT open'}, print ${wide} pixels wide, ${kept}, ${still ? 'Escape does not close it' : 'closed again'}`];
   },
   /** Only for a program: how much the picture of the interface costs while somebody walks and drives, in real time. */
   async 'd-traffic'(g) {
