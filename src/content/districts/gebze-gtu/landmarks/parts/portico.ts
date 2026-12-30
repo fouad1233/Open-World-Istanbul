@@ -11,9 +11,10 @@ const HALF = 10.35, SOFFIT = 8.99, BOX = { half: 11.12, out: 1.1, top: 13.39 };
 /** Middles of the framed windows and of the columns between them. */
 const WINDOWS = [-8.44, -4.22, 0, 4.22, 8.44], COLUMNS = [-6.33, -2.11, 2.11, 6.33];
 const STEP = 0.15, TREAD = 0.32, EDGE = -25.2;
-const TERRACOTTA: Skin = ['tile-white', '#b25a40'], DARK_RED: Skin = ['plaster', '#5c2a22'], STONE: Skin = ['limestone-smooth', '#b3a292'], SIGN: Skin = ['metal-painted', '#1c2130'];
+const TERRACOTTA: Skin = ['tile-white', '#cf8b72'], DARK_RED: Skin = ['plaster', '#5c2a22'], STONE: Skin = ['limestone-smooth', '#c6b9aa'], SIGN: Skin = ['metal-painted', '#1c2130'];
 
 /** Upright piece that looks to -Z. */
+const WALL_GLASS = '#9ac3c6', SHADED = '#344a45';
 const face = (b: ModelBuilderApi, x0: number, y0: number, x1: number, y1: number, z: number): void => void b.quad([x1, y0, z], [x0, y0, z], [x0, y1, z], [x1, y1, z]);
 
 /** Tiles of 0.63 x 0.21 m in straight rows on a flat piece; the texture has eight tiles in 1.2 m. */
@@ -25,7 +26,13 @@ function tiles(b: ModelBuilderApi, a: Vec3, c: Vec3): void {
 function box(b: ModelBuilderApi): void {
   const { half, out, top } = BOX, z = FRONT - out, low = b.lod === 2 ? SOFFIT : SOFFIT + 0.16, high = b.lod === 2 ? top : top - 0.13;
   b.mat(...TERRACOTTA);
-  tiles(b, [half, low, z], [-half, high, z]);
+  if (b.lod === 2) tiles(b, [half, low, z], [-half, high, z]);
+  else {
+    const y0 = 9.85, y1 = 12.25, cuts = [half, ...WINDOWS.toReversed().flatMap((x) => [x + 1.2, x - 1.2]), -half];
+    tiles(b, [half, low, z], [-half, y0, z]);
+    tiles(b, [half, y1, z], [-half, high, z]);
+    for (let i = 0; i < cuts.length; i += 2) tiles(b, [cuts[i]!, y0, z], [cuts[i + 1]!, y1, z]);
+  }
   tiles(b, [-half, low, z], [-half, high, FRONT]);
   tiles(b, [half, low, FRONT], [half, high, z]);
   b.mat(...PANEL).quad([half, top, z], [-half, top, z], [-half, top, FRONT], [half, top, FRONT]);
@@ -50,9 +57,17 @@ function box(b: ModelBuilderApi): void {
 /** Glass wall of 20 x 8 panes; every pane hangs a little differently, as the wavy reflections show. */
 function glassWall(b: ModelBuilderApi): void {
   const n = 20, rows = 8, w = (HALF * 2) / n, y0 = FLOOR + 0.03, h = (8.22 - y0) / rows;
-  if (!b.detail) return face(b.mat('window', DEEP), -HALF, y0, HALF, 8.22, GLASS);
-  b.mat('window', '#3c5a59');
+  if (!b.detail) {
+    face(b.mat('window', WALL_GLASS), -HALF, y0, HALF, 8.22, GLASS);
+    face(b.mat('window', SHADED), -HALF, y0, HALF, y0 + h * 2, GLASS - 0.02);
+    b.mat(...LIGHT_FRAME);
+    for (let i = 0; i <= n; i++) face(b, -HALF + i * w - 0.03, y0, -HALF + i * w + 0.03, 8.22, GLASS - 0.05);
+    for (let k = 0; k <= rows; k++) face(b, -HALF, y0 + k * h - 0.03, HALF, y0 + k * h + 0.03, GLASS - 0.05);
+    return;
+  }
+  // The sky stands in the panes, the dark lawn in the two lowest rows and the shaded side of every column beside it.
   for (let i = 0; i < n; i++) for (let k = 0; k < rows; k++) {
+    b.mat('window', k < 2 || i % 4 === 2 ? SHADED : WALL_GLASS);
     const x = -HALF + i * w, y = y0 + k * h, t = (): number => GLASS + b.random(-0.004, 0.004);
     b.quad([x + w, y, t()], [x, y, t()], [x, y + h, t()], [x + w, y + h, t()]);
   }
@@ -96,8 +111,7 @@ function porch(b: ModelBuilderApi): void {
     const h = (left + right) / 2 + 0.09;
     b.mat('steel').tube([[h, 0.72, z - 0.03], [h + 0.02, 0.8, z - 0.075], [h + 0.05, 1.02, z - 0.1], [h + 0.02, 1.24, z - 0.075], [h, 1.32, z - 0.03]], 0.016, { segments: 7 });
     b.box(0.3, 0.05, 0.06, { x: left - 0.28, y: 2.0, z: z - 0.05 });
-    b.mat('white');
-    for (const [text, y, x] of [['BİLGİSAYAR MÜHENDİSLİĞİ BÖLÜMÜ', 0.6, 0], ['BİLİŞİM TEKNOLOJİLERİ ENSTİTÜSÜ', 0.3, 0], ['VERİ BİLİMİ ve ANALİTİĞİ BÖLÜMÜ', 0.02, -0.08]] as const) b.text(text, 0.165, { x: m + x, y: glazed + y, z: z, depth: 0.045, spacing: 0.9 });
+    b.sign('BİLGİSAYAR MÜHENDİSLİĞİ BÖLÜMÜ\nBİLİŞİM TEKNOLOJİLERİ ENSTİTÜSÜ\nVERİ BİLİMİ ve ANALİTİĞİ BÖLÜMÜ', w - 0.06, sign - 0.04, { x: m, y: glazed + 0.02, z: z - 0.012, background: SIGN[1]!, color: '#f4f5f6', font: 'sans', glow: 0.25 });
     b.mat('metal-painted', '#c9ccd0').box(w, 0.02, out, { x: m, y: glazed + sign, z: z + out / 2, skip: 'b' });
   });
 }

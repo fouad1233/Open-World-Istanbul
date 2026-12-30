@@ -2,10 +2,10 @@
 import type { Dress } from './dress.ts';
 import type { Front, Skin, Span } from './front.ts';
 
-export const PANEL: Skin = ['stucco-white', '#e4e2dc'], LINE: Skin = ['plaster', '#86605a'], JOINT: Skin = ['plaster', '#bdbab3'];
+export const PANEL: Skin = ['stucco-white', '#f1efea'], LINE: Skin = ['plaster', '#86605a'], JOINT: Skin = ['plaster', '#bdbab3'];
 export const LIGHT_FRAME: Skin = ['metal-painted', '#e6e9e8'], BRICK_PANEL: Skin = ['brick', '#9b5a45'];
 /** Glass before blinds is pale, glass before a dark room is not. */
-export const PALE = '#7fa5a3', DEEP = '#2f403d';
+export const PALE = '#a8c6c4', DEEP = '#465e58';
 const SIDE = 0.875;
 
 export interface Panels {
@@ -32,8 +32,11 @@ function window4(f: Front, u0: number, y0: number, u1: number, y1: number, glass
   const d = f.b.lod === 0 ? -0.2 : 0.03, um = (u0 + u1) / 2, ym = y0 + (y1 - y0) * 0.5;
   f.b.mat('window', glass);
   f.rect(u0, y0, u1, y1, d);
-  if (!f.b.detail) return;
   f.skin(LIGHT_FRAME);
+  if (!f.b.detail) {
+    if (f.b.lod === 1) f.rect(um - 0.06, y0, um + 0.06, y1, d + 0.03).rect(u0, ym - 0.06, u1, ym + 0.06, d + 0.03);
+    return;
+  }
   for (const [a, e] of [[u0, u0 + 0.06], [um - 0.045, um + 0.045], [u1 - 0.06, u1]] as const) f.block(a, y0, e, y1, d + 0.06, d, false);
   for (const [a, e] of [[y0, y0 + 0.06], [ym - 0.045, ym + 0.045], [y1 - 0.06, y1]] as const) f.rect(u0, a, u1, e, d + 0.065);
   // Board of the sill with its shadow.
