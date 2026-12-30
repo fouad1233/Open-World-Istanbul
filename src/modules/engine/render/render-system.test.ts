@@ -7,7 +7,7 @@ import { Automatic } from './automatic.ts';
 /** No card, no page: what is tested is which news reaches the automatic quality, and what comes of it. */
 const clock = { own: true, exact: true, full: true, begin: vi.fn(), end: vi.fn(async () => 5), unload: vi.fn() }, chain = { scale: 1, render: vi.fn(), dispose() {}, scenePass: { renderTarget: {} } };
 const nothing = (): void => {};
-vi.mock('./gpu.ts', () => ({ createRenderer: async () => ({ renderer, gpu: { backend: 'webgpu', name: 'nvidia test', software: false, maxTextureSize: 16384, maxBufferSize: 1 } }) }));
+vi.mock('./gpu.ts', async (real) => ({ ...(await real<typeof import('./gpu.ts')>()), createRenderer: async () => ({ renderer, gpu: { backend: 'webgpu', name: 'nvidia test', software: false, maxTextureSize: 16384, maxBufferSize: 1 } }) }));
 vi.mock('./card-clock.ts', () => ({ CardClock: class { constructor() { return clock; } } }));
 vi.mock('./post-chain.ts', () => ({ PostChain: class { constructor() { return chain; } } }));
 vi.mock('./mirror.ts', () => ({ Mirror: class { update = nothing; dispose = nothing; } }));
