@@ -15,11 +15,13 @@ flowchart LR
 
 | File | Job |
 | --- | --- |
+| [`threert.json`](../threert.json) | in the main folder, where ThreeRT looks for it: name, id, version. The id also names the folder with the saved games: never change it |
 | `host.json` | the commit of ThreeRT that we build with |
 | `patches/` | our changes to it, in the order of their numbers; the first lines of each say what and why |
 | `build.mjs` | fetches and patches the host, builds the game with it, makes the program and the zip |
 | `try.mjs` | starts a finished program and lets it play, or takes one picture in the picture mode of the game |
 | `first-minute.js` | what is played: start screen, new game, ten seconds counted, some steps, a saved game |
+| `icon.png` | the icon for phones, 1024 pixels |
 
 ## Build it
 

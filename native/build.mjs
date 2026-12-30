@@ -17,8 +17,9 @@ import { icns, readPng } from '../desktop/icons.mjs';
 
 const here = import.meta.dirname, root = resolve(here, '..'), host = join(here, '.host'), game = join(here, '.game'), out = join(here, 'dist');
 const { values: o } = parseArgs({ options: { zip: { type: 'boolean' }, 'script-only': { type: 'boolean' } } });
-const { productName: name, version } = JSON.parse(readFileSync(join(root, 'desktop/package.json'), 'utf8'));
-const id = 'io.github.fouad1233.open-world-istanbul', mac = process.platform === 'darwin', windows = process.platform === 'win32';
+// The player's folder is called like the id: never change it.
+const { name, id, version } = JSON.parse(readFileSync(join(root, 'threert.json'), 'utf8'));
+const mac = process.platform === 'darwin', windows = process.platform === 'win32';
 const system = `${{ darwin: 'Mac', win32: 'Windows', linux: 'Linux' }[process.platform]}${mac ? (process.arch === 'arm64' ? '-Apple-chip' : '-Intel') : ''}`;
 const run = (what, args, cwd, env = {}) => execFileSync(what, args, { cwd, stdio: 'inherit', shell: windows && what === 'npm', env: { ...process.env, ...env } });
 
@@ -80,7 +81,7 @@ function packMac(bundle) {
   renameSync(join(resources, 'game/threert-hybrid'), join(contents, 'MacOS', name));
   writeFileSync(join(resources, 'icon.icns'), icns(readPng(readFileSync(join(root, 'public/icons/icon-512.png')))));
   const plist = {
-    CFBundleDevelopmentRegion: 'tr', CFBundleExecutable: name, CFBundleIconFile: 'icon', CFBundleIdentifier: `${id}.native`, CFBundleInfoDictionaryVersion: '6.0', CFBundleName: name, CFBundleDisplayName: name,
+    CFBundleDevelopmentRegion: 'tr', CFBundleExecutable: name, CFBundleIconFile: 'icon', CFBundleIdentifier: id, CFBundleInfoDictionaryVersion: '6.0', CFBundleName: name, CFBundleDisplayName: name,
     CFBundlePackageType: 'APPL', CFBundleShortVersionString: version, CFBundleVersion: version, LSMinimumSystemVersion: '14.0', LSApplicationCategoryType: 'public.app-category.games',
     // A Mac gives a game in full screen the first place on the processor and the graphics card.
     LSSupportsGameMode: true, GCSupportsGameMode: true, NSHighResolutionCapable: true, NSSupportsAutomaticGraphicsSwitching: true,

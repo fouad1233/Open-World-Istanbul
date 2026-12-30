@@ -58,7 +58,7 @@ jobs:
           screencapture -x smoke/double-click.png || true
           pkill -f "MacOS/Open World Istanbul$" && sleep 5
           ! pgrep -fl "MacOS/Open World Istanbul$"
-          find "$HOME/Library/Application Support/io.github.fouad1233.open-world-istanbul" -type f
+          find "$HOME/Library/Application Support/io.github.fouad1233.openworldistanbul" -type f
       - name: What it said
         if: ${{ !cancelled() }}
         run: grep "first-minute" smoke/log.txt | tee -a "$GITHUB_STEP_SUMMARY"
