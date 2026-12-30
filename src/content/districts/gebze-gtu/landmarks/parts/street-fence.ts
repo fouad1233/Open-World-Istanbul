@@ -3,14 +3,14 @@ import type { ModelBuilderApi, Vec3 } from '@contracts';
 import { thread } from '@kit/bridges/index.ts';
 import type { Skin } from './front.ts';
 
-export const SANDSTONE: Skin = ['ashlar-rough', '#c4ad86'], COPING: Skin = ['concrete', '#93877a'];
-const IRON: Skin = ['iron-black', '#2b2c2f'], WIRE: Skin = ['metal-painted', '#eef0f1'];
+export const SANDSTONE: Skin = ['ashlar-rough', '#d2bf9a'], COPING: Skin = ['concrete', '#93877a'];
+const IRON: Skin = ['iron-black', '#2b2c2f'], WIRE: Skin = ['metal-painted', '#a4a8ab'];
 
 /** Measured in the film, metres. Heights of the iron count from the top of the coping. */
-export const WALL = { high: 0.52, thick: 0.36, coping: 0.07 } as const;
-const PANEL = { low: 0.07, second: 0.45, rail: 1.38, tip: 1.72, bars: 12 } as const;
+export const WALL = { high: 0.58, thick: 0.36, coping: 0.07 } as const;
+const PANEL = { low: 0.12, second: 0.5, rail: 1.88, tip: 2.33, bars: 13 } as const;
 /** Coil: middle of the loops, their radius, loops per panel. It hangs on the side of the street. */
-const COIL = { y: 1.42, r: 0.42, loops: 8, out: 0.09 } as const;
+const COIL = { y: 1.96, r: 0.52, loops: 9, out: 0.09 } as const;
 
 /** Middle of the iron behind the street face of the wall. */
 const AXIS = WALL.thick * 0.55;
@@ -38,7 +38,7 @@ function panel(b: ModelBuilderApi, w: number): void {
   for (let i = 0; i < loops; i++) {
     const x = half - (w * (i + 0.5)) / loops, z = -out - (i % 2) * 0.03, k = r * (1 + 0.05 * Math.sin(i * 2.3)), turn = i * 0.4;
     const ring = Array.from({ length: n + 1 }, (_, j): Vec3 => [x + Math.cos(turn + (j / n) * Math.PI * 2) * k * 0.92, y + Math.sin(turn + (j / n) * Math.PI * 2) * k, z]);
-    thread(b, ring, 0.0028, 3);
+    thread(b, ring, 0.0022, 3);
     if (b.detail) barbs(b, x, y, z, k);
   }
 }
@@ -106,13 +106,13 @@ function weeds(b: ModelBuilderApi, foot: readonly Vec3[], back: readonly [number
   }
 }
 
-/** Pier of the same stone, 11 courses high with a cap; its street face at z = 0, body behind it. */
+/** Pier of the same stone, 14 courses high with a cap; its street face at z = 0, body behind it. */
 export function pier(b: ModelBuilderApi, o: { w?: number; d?: number; h?: number } = {}): void {
-  const { w = 0.52, d = 0.56, h = 2.35 } = o;
+  const { w = 0.52, d = 0.56, h = 2.85 } = o;
   b.mat(...SANDSTONE);
   if (b.detail) {
     // The courses stand a little proud of their joints, never quite alike.
-    const n = 11, step = h / n;
+    const n = 14, step = h / n;
     b.box(w - 0.03, h + 0.3, d - 0.03, { y: -0.3, z: d / 2, skip: 'tb' });
     for (let i = 0; i < n; i++) b.box(w + b.random(-0.008, 0.012), step - 0.018, d + b.random(-0.008, 0.012), { y: i * step + 0.009, z: d / 2, bevel: 0.014 });
   } else b.box(w, h + 0.3, d, { y: -0.3, z: d / 2, skip: 'tb' });

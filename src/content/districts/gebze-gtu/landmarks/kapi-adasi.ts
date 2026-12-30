@@ -24,7 +24,7 @@ export default {
         b.mat('bark', '#7a7064');
         stem(b, [[0, -0.3, 0], [0.03, 0.12, 0], [-0.05, 0.7, 0.04], [0.04, 1.35, 0]], 0.17, 0.12, 9, 0.4);
         for (const [x, z] of [[1, 0.3], [-0.8, 0.8], [-0.4, -1], [0.7, -0.7]] as const) stem(b, [[0.03, 1.2, 0], [x * 0.5, 2.1, z * 0.5], [x, 3.2, z]], 0.075, 0.03, 5);
-        crown(b, { seed: 67, bottom: 1.35, top: 4.75, radius: 1.95, clouds: 12, cloud: 0.4, profile: ball, sprays: 1060, spray: 0.44, droop: -0.1, leaves: { mat: 'leaves', tints: ['#98a68a', '#8a9a7a', '#adb79e', '#7b8b69'] } });
+        crown(b, { seed: 67, bottom: 1.35, top: 4.75, radius: 1.95, clouds: 12, cloud: 0.4, profile: ball, sprays: 1060, spray: 0.44, droop: -0.1, leaves: { mat: 'leaves', tints: ['#828f73', '#74826a', '#95a085', '#66755a'] } });
       });
       b.collideCylinder(0.25, 2, { x: 2.2, z: 1.5 });
       for (const [x, z, h, s] of [[-1.6, 4, 2.7, 21], [-0.9, 3.2, 1.7, 22]] as const) b.at(x, 0, z, () => {

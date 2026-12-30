@@ -6,7 +6,7 @@ red tiles and pines in the north, faculties of glass, brick and white stone arou
 ```mermaid
 flowchart LR
   O[OpenStreetMap<br/>115 ground plans] --> J[district.json<br/>places, people, props, 85 corrected buildings]
-  F[photographs, drawings,<br/>official campus map] --> L[landmarks/*.ts<br/>37 landmarks]
+  F[photographs, drawings,<br/>official campus map] --> L[landmarks/*.ts<br/>47 landmarks]
   P[landmarks/parts<br/>walls, facades, bodies, roofs] --> L
   J --> W[world, landmarks, npcs, street-props]
   L --> W
@@ -33,8 +33,9 @@ and the result in the place of `public/worlds/istanbul` of a private tree. Lines
 - **Photographs, only looked at:** pages of the university (gates, rectorate, café, dormitory, foreign languages, underpass), presentation of the computer engineers,
   Sefercik et al. 2021 "UAV-based 3D virtual tour creation" (library, basic sciences, chemistry, biology), Kent Akademisi 2021 (two aerial views), donanimhaber June 2026
   (engineering with its solar roof), one photograph of the congress centre by the owner of the game.
+- **Film (December 2026, owner of the game, stays private):** main gate, forecourt, wall along the street, walk behind the gate; camera solved from the corners of the plan, heights to about 0.2 m.
 - **Drawings:** aerospace faculty (gtu.edu.tr, renderings of the architects); Hünkâr fountain from the measured drawings in "Gebze Çeşmeleri".
-- **Heights** are counted from the storeys (3.4–3.9 m), not measured.
+- **Heights** are counted from the storeys (3.4–3.9 m), not measured, except at the main gate (tower 15.2 m, guard house 4.2 m, canopy 2.7–3.5 m).
 
 ## Known gaps
 

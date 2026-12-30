@@ -39,8 +39,8 @@ export function wallPiece(b: ModelBuilderApi, piece: Piece): void {
   b.mat(...BRICKS);
   for (const bay of all) for (let i = 1; i < bay.length; i++) {
     const [p, q] = [bay[i - 1]!, bay[i]!], [a, c] = [at(p), at(q)], out = (v: Vec3, w: Point): Vec3 => [v[0] + e[0] * WALK, w[3]! / 100 + 0.03, v[2] + e[1] * WALK], up = (v: Vec3): Vec3 => [v[0], v[1] + 0.03, v[2]];
-    if (piece.line === 'north') b.quad(up(a), out(a, p), out(c, q), up(c));
-    else b.quad(out(a, p), up(a), up(c), out(c, q));
+    const mid = (v: Vec3, w: Point): Vec3 => [v[0] + (e[0] * WALK) / 2, w[4]! / 100 + 0.035, v[2] + (e[1] * WALK) / 2];
+    for (const [m, n, o, r] of [[up(a), mid(a, p), mid(c, q), up(c)], [mid(a, p), out(a, p), out(c, q), mid(c, q)]] as const) piece.line === 'north' ? b.quad(m, n, o, r) : b.quad(n, m, r, o);
   }
   const points = all.flat();
   piece.extras?.(b, (s, out, fn) => {

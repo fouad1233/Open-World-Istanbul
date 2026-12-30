@@ -39,7 +39,7 @@ export default {
     hedgeRow(b, row(2, [-30.8, 4], [-33.4, 5.4]), { w: 2, h: 0.95, leaf: GREY_HEDGE, twigs: 330, length: 0.18, rough: 0.12, seed: 5 });
     hedgeRow(b, row(2, [-64.6, -13.6], [-66.2, -15.3], [-66.6, -17.8]), { w: 2, h: 1.35, leaf: GREY_HEDGE, twigs: 360, length: 0.18, rough: 0.14, seed: 7 });
     on(-34.4, -13.6, 0, () => cutPlane(b, { h: 6.6, r: 0.33, lean: -0.5, seed: 3, branches: [[6.2, 0.4, 0.5, 0.95], [6, 3.4, 0.45, 0.85]] }));
-    on(-33.6, 2.2, 0, () => cutPlane(b, { h: 3.1, r: 0.36, seed: 5, branches: [[2.9, 1.7, 1.5, 1.7], [2.95, -1.5, 0.8, 2.3], [2.6, 2.9, 0.9, 1.1]] }));
+    on(-33.6, 2.2, 0, () => cutPlane(b, { h: 3.1, r: 0.36, seed: 5, branches: [[2.9, 1.7, 1.7, 1.2], [3, -1.3, 0.75, 2.2], [2.5, 2.6, 0.8, 0.7], [4.4, -1.2, 1.25, 1]] }));
     on(-30.2, -11.6, -Math.PI / 2, () => roadSign(b, 'no-left', { h: 2.35, size: 0.62 }));
     foot(-32.5, -7.77);
     on(-32.5, -6.7, Math.PI / 2, () => slatBench(b));

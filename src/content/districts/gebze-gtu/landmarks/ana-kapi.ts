@@ -13,7 +13,7 @@ import { flexPost, liftGate, steelRail, swingGate, turnstile } from './parts/tur
  * slats in the north, between them a sky-blue canopy over six turnstiles. Origin: middle of the plan of OpenStreetMap; -Z looks east to the street, +X south.
  * All measures come from a film made on the spot (December 2026), solved from the corners of the plan; error about 0.2 m.
  */
-const WHITE: Skin = ['stucco-white', '#ece9e4'], RED: Skin = ['plaster', '#dc3a3f'], SKY: Skin = ['plaster', '#b2d3e2'], SUN: Skin = ['plaster', '#f7c21c'], FLASHING: Skin = ['metal-painted', '#7f8285'];
+const WHITE: Skin = ['stucco-white', '#faf8f4'], RED: Skin = ['plaster', '#dc3a3f'], SKY: Skin = ['plaster', '#b2d3e2'], SUN: Skin = ['plaster', '#ffd020'], FLASHING: Skin = ['metal-painted', '#7f8285'];
 const SLAT: Skin = ['metal-painted', '#cbc6bb'], DEEP: Skin = ['metal-painted', '#5d5a55'], INK: Skin = ['metal-painted', '#1d3f8f'], FRAME: Skin = ['metal-painted', '#5a6470'], SLATE: Skin = ['paving-slab', '#77757a'];
 const TOWER = 15.15, HOUSE = 4.2, X = [4.35, 5.49, 7.21, 8.35] as const, Z = [0.45, 8.5] as const, BEAM = [12.35, 12.92] as const;
 
@@ -129,7 +129,7 @@ function house(b: ModelBuilderApi): void {
   slab(b, parapet, () => -0.3, () => 0.95);
   b.collideBox(0.7, 0.95, 5, { x: -1.75, z: -4 });
   if (b.lod === 2) return;
-  b.at({ x: -1.62, z: -4.4, ry: -0.2 }, () => b.mat('plaster', '#d5242b').box(0.24, 1.3, 0.55, { y: 0.98 }));
+  b.at({ x: -1.5, z: -4.1, ry: -0.2 }, () => b.mat('plaster', '#d5242b').box(0.24, 1.3, 0.55, { y: 0.98 }));
   if (!b.detail) return;
   b.mat('metal-painted', '#a9abaa');
   slab(b, parapet.map(([x, z]) => [x + 0.04, z] as const), () => 0.95, () => 0.985);

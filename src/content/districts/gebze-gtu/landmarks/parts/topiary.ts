@@ -13,7 +13,7 @@ export interface Leaf {
 
 export const CYPRESS: Leaf = { mat: 'leaves-cypress', tints: ['#5f8a2e', '#6d9a36', '#527b28', '#7ba53f'], body: '#3d5a22' };
 /** Grey-green creeping juniper, and the santolina hedges beside the walks. */
-export const JUNIPER: Leaf = { mat: 'leaves-cypress', tints: ['#6f7d63', '#808f70', '#5f6d55', '#93a181'], body: '#3a4433' };
+export const JUNIPER: Leaf = { mat: 'leaves-cypress', tints: ['#5c6b50', '#6b7a5c', '#4d5b44', '#7d8b6c'], body: '#3a4433' };
 export const GREY_HEDGE: Leaf = { mat: 'leaves-cypress', tints: ['#71876a', '#81977a', '#61775a', '#94a88c'], body: '#435440' };
 /** Barberry: more twig than leaf, brown and dark red in winter. */
 export const BARBERRY: Leaf = { mat: 'leaves', tints: ['#6d5638', '#7c4a36', '#5f5a38', '#86653f'], body: '#4a3b2a' };
