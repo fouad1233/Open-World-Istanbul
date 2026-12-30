@@ -31,7 +31,7 @@ export interface GroundDef {
 export type GroundId =
   | 'yard' | 'building' | 'road' | 'road-cobble' | 'sidewalk' | 'island' | 'plaza' | 'path' | 'track' | 'parking' | 'steps'
   | 'grass' | 'park' | 'garden' | 'forest' | 'scrub' | 'cemetery' | 'farmland' | 'sand' | 'rock' | 'dirt' | 'pitch-grass'
-  | 'pitch-hard' | 'playground' | 'rail' | 'tram' | 'runway' | 'apron' | 'pier' | 'quay' | 'industrial' | 'water' | 'sea';
+  | 'pitch-hard' | 'playground' | 'rail' | 'tram' | 'runway' | 'apron' | 'pier' | 'quay' | 'industrial' | 'water' | 'sea' | 'grove';
 
 /** Rings of many polygons in flat arrays. Ring r owns vertices `ringStart[r]` to `ringStart[r + 1]`; rings are not closed. */
 export interface PolygonSet {
@@ -128,7 +128,7 @@ export interface TileRails extends LineSet {
   flags: Uint8Array;
 }
 
-export type TreeKind = 'generic' | 'plane' | 'cypress' | 'pine' | 'judas' | 'linden' | 'palm' | 'olive';
+export type TreeKind = 'generic' | 'plane' | 'cypress' | 'pine' | 'judas' | 'linden' | 'palm' | 'olive' | 'stone-pine' | 'avenue-plane' | 'cedar';
 
 export interface TileTrees {
   count: number;
@@ -176,6 +176,8 @@ export interface TileData {
   /** Ponds and lakes: polygons with their water level. */
   readonly ponds: PolygonSet & { level: Float32Array };
   readonly names: readonly string[];
+  /** Areas whose streets are laid or painted in their own way. */
+  readonly paving?: readonly LocalGround[];
 }
 
 /** Terrain correction in world metres, prepared from district manifests; averages are already resolved. */
@@ -194,6 +196,17 @@ export interface LocalClear {
   what: ReadonlyArray<'buildings' | 'trees' | 'props' | 'roads' | 'surfaces'>;
 }
 
+/** `GroundPatch` in world metres; kinds are row numbers of `worlds/ground.json`. */
+export interface LocalGround {
+  polygon: ReadonlyArray<readonly [number, number]>;
+  change: ReadonlyArray<readonly [from: number, to: number]>;
+  pavers: boolean;
+  kerbs: boolean;
+}
+
+/** A tree of a `TreeRow`: world metres, index into `TREE_KINDS`, metres to the tip. */
+export type LocalTree = readonly [x: number, z: number, kind: number, height: number];
+
 /**
  * Everything a worker needs to rebuild `TileData`. Structured-clone it into a job and call
  * `openTile(source)` from `@kit/world`; patches and clear zones are applied there, the result is cached.
@@ -207,6 +220,9 @@ export interface TileSource {
   poiTypes: readonly string[];
   patches: readonly LocalPatch[];
   clears: readonly LocalClear[];
+  grounds?: readonly LocalGround[];
+  /** Trees planted by districts. */
+  planted?: readonly LocalTree[];
   /** District of every neighbourhood that occurs in the tile. */
   districts: Readonly<Record<number, { id: string; style: DistrictStyle }>>;
   /** Hand-made corrections by OSM key. */

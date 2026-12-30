@@ -110,6 +110,24 @@ describe('edits', () => {
     expect(applyEdits(tile, { patches: [], clears: [{ circle: [1024 + 50, -512 + 50, 10], what: ['buildings'] }] }).barriers.count).toBe(3);
   });
 
+  it('lays other ground inside an outline, in the raster and in the crisp polygons, and plants trees', () => {
+    const [yard, grass, plaza, path] = (['yard', 'grass', 'plaza', 'path'] as const).map(groundIndex) as [number, number, number, number], plain = sample();
+    const tile = {
+      ...plain, ground: new Uint8Array(TILE_SIZE ** 2).fill(yard),
+      surfaces: { count: 2, polyStart: Uint32Array.of(0, 1, 2), ringStart: Uint32Array.of(0, 4, 8), xz: Float32Array.of(10, 10, 10, 20, 20, 20, 20, 10, 30, 10, 30, 20, 60, 20, 60, 10), ground: Uint8Array.of(plaza, plaza) },
+    };
+    const square = (x: number, z: number, size: number): ReadonlyArray<readonly [number, number]> => [[1024 + x, -512 + z], [1024 + x, -512 + z + size], [1024 + x + size, -512 + z + size], [1024 + x + size, -512 + z]];
+    const lawn = { polygon: square(0, 0, 40), change: [[yard, grass], [plaza, path]] as const, pavers: true, kerbs: false }, back = { polygon: square(5, 5, 2), change: [[grass, yard]] as const, pavers: false, kerbs: false };
+    const t = applyEdits(tile, { patches: [], clears: [], grounds: [lawn, back], planted: [[1024 + 8, -512 + 9, 1, 19], [1024 - 3, -512 + 9, 1, 19]] }), at = (x: number, z: number): number => t.ground[z * TILE_SIZE + x]!;
+    expect([at(0, 0), at(39, 39), at(40, 39), at(5, 6), at(7, 6)]).toEqual([grass, grass, yard, yard, grass]);
+    // The second polygon reaches over the edge; its middle lies outside.
+    expect([...t.surfaces.ground]).toEqual([path, plaza]);
+    expect(t.paving).toEqual([lawn]);
+    expect(t.trees.count).toBe(plain.trees.count + 1);
+    expect([...t.trees.xz.slice(-2), t.trees.kind.at(-1), t.trees.height.at(-1)]).toEqual([8, 9, 1, 19]);
+    expect(tile.ground[0]).toBe(yard);
+  });
+
   it('zones without a shape match nothing', () => {
     expect(inZone({}, 0, 0)).toBe(false);
   });

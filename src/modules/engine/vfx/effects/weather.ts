@@ -2,7 +2,7 @@ import { clamp, smoothstep } from '@core';
 import type { Point3 } from '@contracts';
 
 /** Ground on which pollen and dust hang in the air. */
-export const PARKS: ReadonlySet<string> = new Set(['park', 'garden', 'forest', 'grass', 'cemetery']);
+export const PARKS: ReadonlySet<string> = new Set(['park', 'garden', 'forest', 'grove', 'grass', 'cemetery']);
 
 /** 0..1: how well one sees warm exhaust. Winter in Istanbul, more at night, always over snow; nothing in summer. */
 export function coldness(month: number, night: number, snow: number): number {

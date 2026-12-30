@@ -1,4 +1,5 @@
 import type { RoadClass } from '@contracts';
+import widths from '../../../worlds/istanbul/widths.json' with { type: 'json' };
 import { openColumns } from '../../core/columns/columns.ts';
 import { ROAD_CLASSES } from './tables.ts';
 
@@ -38,17 +39,21 @@ export interface RoadData {
 
 export const roadClass = (roads: RoadData, edge: number): RoadClass => ROAD_CLASSES[roads.edges.class[edge]];
 
+/** Kerb to kerb as somebody measured it, by OSM way. The map compiler reads the same table (`extract.py`), so paving and lanes agree without a new `roads.owc`. */
+const MEASURED: Readonly<Record<string, number>> = widths;
+
 /** `roads.owc` -> typed arrays that can be handed to a worker as they are. */
 export async function openRoads(bytes: ArrayBuffer): Promise<RoadData> {
   const c = await openColumns<{ v: number; names: string[] }>(bytes);
   const u8 = (name: string): Uint8Array => c.get(name) as Uint8Array, u32 = (name: string): Uint32Array => c.get(name) as Uint32Array;
   const size = c.get('e.size'), count = size.length, start = new Uint32Array(count + 1);
   for (let e = 0; e < count; e++) start[e + 1] = start[e] + size[e];
+  const osm = u32('e.osm'), width = c.floats('e.width').map((w, e) => MEASURED[osm[e]] ?? w);
   return {
     nodes: { count: c.get('n.flags').length, xz: c.floats('n.xz'), flags: u8('n.flags') },
     edges: {
       count, start, from: u32('e.from'), to: u32('e.to'), class: u8('e.class'), lanesForward: u8('e.lanesF'), lanesBackward: u8('e.lanesB'),
-      speed: u8('e.speed'), width: c.floats('e.width'), flags: u8('e.flags'), name: u32('e.name'), osm: u32('e.osm'),
+      speed: u8('e.speed'), width, flags: u8('e.flags'), name: u32('e.name'), osm,
     },
     points: { count: start[count], xz: c.floats('pt.xz'), y: c.floats('pt.y') },
     names: c.meta.names,
