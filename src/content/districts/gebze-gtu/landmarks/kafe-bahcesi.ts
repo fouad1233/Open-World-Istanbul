@@ -3,6 +3,7 @@ import { drawProp } from '@kit/props/index.ts';
 import { birdBoard, campusMap, readingBoard } from './parts/boards.ts';
 import { campusLamp, logRing, picnic, shelter, steelBin } from './parts/garden.ts';
 import { ballBush } from './parts/green.ts';
+import { lie, standing } from './parts/lie.ts';
 import { wheelieBin } from './parts/outside.ts';
 
 /**
@@ -33,33 +34,36 @@ function sail(b: ModelBuilderApi, c: readonly [Vec3, Vec3, Vec3, Vec3]): void {
 
 export default {
   build(b) {
-    b.at({ x: 26.4, z: 14.4, ry: SOUTH }, () => birdBoard(b));
-    b.at({ x: 23.1, z: 15.2, ry: 2 }, () => readingBoard(b));
-    b.at({ x: 15.7, z: 15.5, ry: -2.15 }, () => campusMap(b));
-    for (const [x, z] of [[9.6, 7.3], [1.2, 10.1], [5.6, 2.4]] as const) logRing(b, { x, z, ry: x });
-    for (const [x, z, ry] of [[17.5, 7.8, 0.5], [12.6, 1.2, 0.7], [15.2, 2.6, 0.7], [-20.6, 8.6, 0.1]] as const) picnic(b, { x, z, ry });
-    b.mat('bark', '#7a6a58').cylinder(0.26, 0.6, { x: 15.9, z: 8.9, segments: 9 });
-    b.at({ x: -20.6, z: 8.6, ry: 0.1 }, () => shelter(b));
-    b.at({ x: 24.5, z: -3.5, ry: 0.3 }, () => shelter(b));
-    if (b.lod < 2) {
-      drawProp(b, 'bench-iron', { x: -22.9, z: 11.9, ry: 2.1 }), drawProp(b, 'bench-iron', { x: -24, z: 5.2, ry: -Math.PI / 2 });
-      drawProp(b, 'bike-stand-used', { x: -17.2, z: 12.2, ry: SOUTH }), drawProp(b, 'junction-cabinet', { x: 10.4, z: 13.4, ry: SOUTH });
-      // Tall cabinet of the electricity supply on its plates of steel.
-      b.mat('metal-painted', '#c9ccc9').box(0.72, 1.55, 0.36, { x: 9.3, y: 0.38, z: 13.5, bevel: 0.01 }).mat('concrete', '#c4c0b6').box(0.76, 0.38, 0.4, { x: 9.3, z: 13.5 });
-    }
-    b.collideBox(0.76, 1.9, 0.4, { x: 9.3, z: 13.5 });
-    steelBin(b, { x: -11.7, z: 14.3, ry: SOUTH }), steelBin(b, { x: 28.6, z: 13.9, ry: SOUTH });
-    wheelieBin(b, { x: 11.8, z: -4.8, ry: SOUTH }, '#4c6b58'), wheelieBin(b, { x: 7.8, z: -3.2, ry: SOUTH }, '#2a4f94');
-    campusLamp(b, { x: 13.5, z: 14.4, ry: SOUTH }), campusLamp(b, { x: -12.9, z: 14.3, ry: SOUTH });
-    ballBush(b, { x: 19, z: 2.6 }, 1, 2.1, { seed: 21 }), ballBush(b, { x: 27.5, z: 3.5 }, 0.75, 1.7, { seed: 22, foot: 0.5 }), ballBush(b, { x: 21.5, z: -7.5 }, 0.9, 1.9, { seed: 23 });
+    const y = lie('garden'), on = (x: number, z: number, fn: () => void): void => standing(b, y, x, z, fn);
+    const put = (x: number, z: number, ry: number, fn: () => void): void => on(x, z, () => b.at({ x, z, ry }, fn));
+    put(26.4, 14.4, SOUTH, () => birdBoard(b)), put(23.1, 15.2, 2, () => readingBoard(b)), put(15.7, 15.5, -2.15, () => campusMap(b));
+    for (const [x, z] of [[9.6, 7.3], [1.2, 10.1], [5.6, 2.4]] as const) on(x, z, () => logRing(b, { x, z, ry: x }));
+    for (const [x, z, ry] of [[17.5, 7.8, 0.5], [12.6, 1.2, 0.7], [15.2, 2.6, 0.7], [-20.6, 8.6, 0.1]] as const) on(x, z, () => picnic(b, { x, z, ry }));
+    on(15.9, 8.9, () => b.mat('bark', '#7a6a58').cylinder(0.26, 0.6, { x: 15.9, z: 8.9, segments: 9 }));
+    put(-20.6, 8.6, 0.1, () => shelter(b)), put(24.5, -3.5, 0.3, () => shelter(b));
+    if (b.lod < 2) for (const [id, x, z, ry] of [['bench-iron', -22.9, 11.9, 2.1], ['bench-iron', -24, 5.2, -Math.PI / 2], ['bike-stand-used', -17.2, 12.2, SOUTH], ['junction-cabinet', 10.4, 13.4, SOUTH]] as const) on(x, z, () => drawProp(b, id, { x, z, ry }));
+    // Tall cabinet of the electricity supply.
+    on(9.3, 13.5, () => {
+      b.mat('metal-painted', '#c9ccc9').box(0.72, 1.55, 0.36, { x: 9.3, y: 0.38, z: 13.5, bevel: b.detail ? 0.01 : 0 }).mat('concrete', '#c4c0b6').box(0.76, 0.38, 0.4, { x: 9.3, z: 13.5 });
+      b.collideBox(0.76, 1.9, 0.4, { x: 9.3, z: 13.5 });
+    });
+    for (const [x, z] of [[-11.7, 14.3], [28.6, 13.9]] as const) on(x, z, () => steelBin(b, { x, z, ry: SOUTH }));
+    for (const [x, z, color] of [[11.8, -4.8, '#4c6b58'], [7.8, -3.2, '#2a4f94']] as const) on(x, z, () => wheelieBin(b, { x, z, ry: SOUTH }, color));
+    for (const [x, z] of [[13.5, 14.4], [-12.9, 14.3]] as const) on(x, z, () => campusLamp(b, { x, z, ry: SOUTH }));
+    for (const [x, z, r, h, foot] of [[19, 2.6, 1, 2.1, 0], [27.5, 3.5, 0.75, 1.7, 0.5], [21.5, -7.5, 0.9, 1.9, 0]] as const) on(x, z, () => ballBush(b, { x, z }, r, h, { foot, seed: 21 }));
     // The green board beside the path to the stationer.
-    b.mat('metal-painted', '#8f9596').cylinder(0.035, 2.5, { x: -8.8, z: 13.6, segments: 6 }).mat('metal-painted', '#1f5b41').box(0.05, 1.5, 0.75, { x: -8.8, y: 1.15, z: 13.6, ry: 1 });
+    on(-8.8, 13.6, () => b.mat('metal-painted', '#8f9596').cylinder(0.035, 2.5, { x: -8.8, z: 13.6, segments: 6 }).mat('metal-painted', '#1f5b41').box(0.05, 1.5, 0.75, { x: -8.8, y: 1.15, z: 13.6, ry: 1 }));
     // Terrace of the café: two sails, tables under them.
-    sail(b, [[-10.5, 5, 1], [-1.8, 2.7, 1.8], [-2.6, 4.8, -8], [-11, 2.7, -7.4]]);
-    sail(b, [[-1.8, 5, -1.2], [5.8, 2.7, -1.6], [5.2, 4.8, -9.6], [-2.2, 2.7, -9.8]]);
-    if (b.lod < 2) b.instances([[-8.6, -0.8], [-5, -0.6], [-8.8, -4.2], [-5.2, -4.4], [-1, -4], [2.4, -4.2], [-0.6, -7.4], [2.8, -7.2]].map(([x, z], i) => ({ x: x!, z: z!, ry: i * 0.8 })), () => {
+    on(-3, -4.5, () => {
+      sail(b, [[-10.5, 5, 1], [-1.8, 2.7, 1.8], [-2.6, 4.8, -8], [-11, 2.7, -7.4]]);
+      sail(b, [[-1.8, 5, -1.2], [5.8, 2.7, -1.6], [5.2, 4.8, -9.6], [-2.2, 2.7, -9.8]]);
+    });
+    if (b.lod < 2) b.instances([[-8.6, -0.8], [-5, -0.6], [-8.8, -4.2], [-5.2, -4.4], [-1, -4], [2.4, -4.2], [-0.6, -7.4], [2.8, -7.2]].map(([x, z], i) => ({ x: x!, y: y(x!, z!), z: z!, ry: i * 0.8 })), () => {
       b.mat('plastic', '#8d8f8e').box(0.8, 0.04, 0.8, { y: 0.7 }).cylinder(0.03, 0.7, { segments: 6 });
-      b.ring(4, 0.72, () => b.box(0.44, 0.04, 0.44, { y: 0.43 }).box(0.44, 0.42, 0.04, { y: 0.47, z: -0.21 }).box(0.38, 0.43, 0.38, { skip: 'tblrfk' }).box(0.03, 0.43, 0.03, { x: 0.18, z: 0.18 }).box(0.03, 0.43, 0.03, { x: -0.18, z: 0.18 }).box(0.03, 0.43, 0.03, { x: 0.18, z: -0.18 }).box(0.03, 0.43, 0.03, { x: -0.18, z: -0.18 }));
+      b.ring(4, 0.72, () => {
+        b.box(0.44, 0.04, 0.44, { y: 0.43 }).box(0.44, 0.42, 0.04, { y: 0.47, z: -0.21 });
+        for (const u of [-0.18, 0.18]) for (const v of [-0.18, 0.18]) b.box(0.03, 0.43, 0.03, { x: u, z: v });
+      });
     });
   },
 } satisfies LandmarkBuilder;

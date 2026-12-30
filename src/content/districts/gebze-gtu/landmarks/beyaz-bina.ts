@@ -33,9 +33,24 @@ function wing(b: B, x0: number, x1: number, z0: number, z1: number, inner: Dress
   b.mat(...BROWN_TILES).roof('gable', w + 1.36, d + 0.24, rise, { x, y: top + 0.67, z, overhang: 0, thickness: 0.1 });
 }
 
+/** The wing to the car park: two storeys to the court, three to the north, one slope of tiles over both, a tall blank wall to the east. */
+function north(b: B): void {
+  const [x0, x1, z0, z1] = [-30.6, -20, -32, 18], [low, high, z, d] = [7.4, 10.5, (z0 + z1) / 2, z1 - z0];
+  body(b, { plan: rect(-24.2, z, 8.4, d), storeys: [3.45, 3.25], parapet: 0, wall: white, sides: { right: pairs } });
+  body(b, { plan: rect(-29.5, z, 2.2, d), storeys: [3.45, 3.25, 3.05], parapet: 0, wall: white, sides: { left: pairs } });
+  b.mat(...WHITE).box(0.75, 1.05, d + 0.3, { x: x1 + 0.3, y: low - 1.05, z }).box(0.75, 1.15, d + 0.3, { x: x0 - 0.3, y: high - 1.15, z });
+  for (const s of [-1, 1]) {
+    const e = z + (s * d) / 2 + s * 0.06, p = [[x1 + 0.6, low - 1, e], [x0 - 0.6, high - 1.1, e], [x0 - 0.6, high + 0.05, e], [x1 + 0.6, low + 0.05, e]] as const, q = [[x1, low - 2, e], [x0, low - 2, e], [x0, high - 1, e], [x1, low - 0.9, e]] as const;
+    // The board under the roof edge stands out a little and draws the line across the gable.
+    if (s < 0) b.quad(q[0], q[1], q[2], q[3]).at(0, 0, -0.12, () => b.quad(p[0], p[1], p[2], p[3])).quad([p[0][0], p[0][1], e - 0.12], [p[0][0], p[0][1], e], [p[1][0], p[1][1], e], [p[1][0], p[1][1], e - 0.12]);
+    else b.quad(q[3], q[2], q[1], q[0]).quad(p[3], p[2], p[1], p[0]);
+  }
+  b.mat(...BROWN_TILES).at({ x: (x0 + x1) / 2, y: low + 0.06, z, ry: -Math.PI / 2 }, () => b.roof('shed', d + 0.4, x1 - x0 + 1.4, high - low, { overhang: 0, thickness: 0.1 }));
+}
+
 export default {
   build(b) {
-    wing(b, -30.6, -20, -32, 18, pairs, pairs, 'right');
+    north(b);
     wing(b, 20.2, 34.2, -23.6, 14.8, pairs, pairs, 'left');
     const back: readonly Vec2[] = [[-20, 18], [16.9, 18], [16.9, 14], [31.6, 14], [31.6, 28.2], [-20, 28.2]], top = body(b, { plan: back, storeys: [3.45, 3.25], parapet: 0.9, wall: pairs, coping: WHITE, sides: { front: gallery } });
     b.mat(...WHITE).box(36.9, 0.9, 0.7, { x: -1.5, y: top, z: 17.8 }).mat(...BROWN_TILES).roof('hip', 51, 9.6, 1.9, { x: 5.8, y: top + 0.6, z: 23.1, overhang: 0, thickness: 0.05 });
@@ -51,7 +66,7 @@ export default {
     b.at({ x: -29.2, z: -32.05 }, () => b.door(1, 2.1, { style: 'glass' }).mat('metal-painted', '#8d9290').box(1.8, 0.06, 1, { y: 2.5, z: -0.5 }));
     b.sign('FEN BİLİMLERİ ENSTİTÜSÜ', 2.4, 0.5, { x: -21.8, y: 2.9, z: -32.12, background: '#eef0f0', color: '#28385c' });
     b.sign('SÜREKLİ EĞİTİM MERKEZİ', 2.4, 0.5, { x: 22.6, y: 2.9, z: -23.72, background: '#eef0f0', color: '#28385c' });
-    for (let i = 0; i < 6; i++) acUnit(b, { x: 20.2, y: 3.3 + (i % 2) * 0.15, z: -20 + i * 5.4, ry: Math.PI / 2 }), acUnit(b, { x: -20, y: 3.3, z: -27 + i * 6.6, ry: -Math.PI / 2 });
+    for (let i = 0; i < 6; i++) acUnit(b, { x: 20.2, y: 3.3 + (i % 2) * 0.15, z: -20 + i * 5.4, ry: Math.PI / 2 }), acUnit(b, { x: -20.02, y: 3.3, z: -27 + i * 6.6, ry: -Math.PI / 2 });
     for (const [x, z, r] of [[-18.4, -26, 0.9], [-18.2, -21, 1.05], [-18.4, -15.5, 0.95], [-18.4, -9, 1.1], [18, -20, 1.2], [17.8, -14, 0.9], [18, -7, 1], [22.8, -26.6, 1.15], [27.6, -26.8, 1.3], [31.5, -26.4, 1.1], [-25.2, -34.4, 0.9]] as const) ballBush(b, { x, z }, r, r * 1.75);
     drawProp(b, 'bench-iron', { x: -6, z: 14.6 }), drawProp(b, 'bench-iron', { x: 5, z: 14.6 });
   },

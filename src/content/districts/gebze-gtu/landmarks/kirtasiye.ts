@@ -108,7 +108,7 @@ function walk(b: B): void {
   hedgeRow(b, [[-17.6, 0, 1.4], [-17.1, 0, 5.2]], 0.75, 0.75, { seed: 14 });
   const edge = z - wide / 2;
   thinRail(b, [[-12.6, 0.2, -4.6], [-11, 0.28, -5.05], [x0, DECK, edge], [x1, DECK, edge]]);
-  thinRail(b, [[x0 + 0.1, DECK, -WALL - 0.1], [x0 - 0.45, DECK, -WALL - 0.42], [x0 - 1.9, 0.22, -WALL + 0.12]], { bars: 1, h: 0.98 });
+  thinRail(b, [[x0 + 0.08, DECK, -WALL - 0.14], [x0 - 0.5, DECK - 0.03, -WALL - 0.12], [x0 - 2, 0.22, -WALL + 0.38]], { bars: 1, h: 0.98 });
   if (b.lod < 2) drawProp(b, 'sign-no-parking', { x: -10.4, z: -6.2, ry: Math.PI / 2 });
 }
 
