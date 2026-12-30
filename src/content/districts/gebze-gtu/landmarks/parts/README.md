@@ -11,6 +11,9 @@ flowchart LR
   R[roof.ts<br/>solar field, lift house, plant, lantern] --> M[landmarks]
   B & E --> M
   H[hall.ts] & K[brick-block.ts] & C[carport.ts] & P[signpost.ts] & A[along.ts<br/>strips and kerbs] --> M
+  TU[turnstile.ts] & FO[forecourt.ts] & Y[yard.ts] & T[topiary.ts] --> M
+  MW[make-wall.mjs] --> WJ[(wall.json)] --> WP[wall-piece.ts] --> M
+  SF[street-fence.ts] --> WP
   N[annex.ts] & G[green.ts<br/>hedges, bushes] & O[outside.ts, garden.ts, boards.ts<br/>small things] --> M
   J[heights.json] --> L[lie.ts<br/>ground under wide landmarks] --> M
 ```
@@ -39,6 +42,13 @@ solar(b, 30, 12, { y: roof, z: -13 });
 | `boards.ts`, `campus-map.json` | bird board, reading board, map of the campus on a post; all drawings our own, the map from OpenStreetMap |
 | `lie.ts`, `heights.json` | heights of the ground under landmarks that reach over a slope |
 | `along.ts` | what runs along a line on the ground: `strip` of paving, `paintedKerb` in yellow and white, colours of pavers and cycle lanes |
+| `turnstile.ts` | ways of a gate: turnstile, swing gate, steel rail, lift gate, post that bends |
+| `forecourt.ts` | level ground round the main gate: kerbs of its traffic islands, signs, covered walk, stand for bicycles, parcel lockers |
+| `topiary.ts` | clipped green: `clipped` (egg, candle, spiral), `hedgeRow` along a line; leaves of cypress, juniper, grey hedge, barberry |
+| `yard.ts` | `pathLamp`, `slatBench`, `binTrio`, `mapBoard`, `noticePanel`, `cutPlane` (plane tree cut back to its trunk), `stem` (tapered wood) |
+| `street-fence.ts` | the wall along the street: `fenceBay` (split stone, iron panels, razor wire) and `pier`. Bars and wire are threads of the bridge kit: even lines from afar, no shimmer |
+| `wall-piece.ts` | one landmark of that wall with its pavement, and what stands there: cabinet, signs, tarpaulin |
+| `make-wall.mjs` → `wall.json` | lays the wall on the ground, one point per post; run it again when the map or a `terrain` patch near the street changes |
 | `make-lanes.mjs` → `lanes.json` | lays the cycle ways of the map on the ground, terrain patches of the district included |
 
 **Levels:** LOD 0 has real recesses and bars, LOD 1 flat glass on a closed wall, LOD 2 one strip of glass per storey. A dress decides by `f.b.lod`.

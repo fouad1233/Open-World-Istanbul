@@ -6,7 +6,7 @@ red tiles and pines in the north, faculties of glass, brick and white stone arou
 ```mermaid
 flowchart LR
   O[OpenStreetMap<br/>115 ground plans] --> J[district.json<br/>places, people, props, 80 corrected buildings]
-  F[film, photographs, drawings,<br/>official campus map] --> L[landmarks/*.ts<br/>48 landmarks]
+  F[film, photographs, drawings,<br/>official campus map] --> L[landmarks/*.ts<br/>58 landmarks]
   P[landmarks/parts<br/>walls, facades, bodies, roofs] --> L
   J --> W[world, landmarks, npcs, street-props]
   L --> W
@@ -33,10 +33,10 @@ and the result in the place of `public/worlds/istanbul` of a private tree. Lines
 - **Photographs, only looked at:** pages of the university (gates, rectorate, café, dormitory, foreign languages, underpass), presentation of the computer engineers,
   Sefercik et al. 2021 "UAV-based 3D virtual tour creation" (library, basic sciences, chemistry, biology), Kent Akademisi 2021 (two aerial views), donanimhaber June 2026
   (engineering with its solar roof), one photograph of the congress centre by the owner of the game.
-- **Film of the owner of the game**, 30 December 2026, a walk from the main gate to the stationer and on to the computer engineers (stays private): the northern buildings, their garden and
-  their heights. Camera path solved with COLMAP, set on the corners of OpenStreetMap with errors under 0.4 m.
+- **Film of the owner of the game**, 30 December 2026, a walk from the main gate to the stationer and on to the computer engineers (stays private): gate, forecourt, wall along the street,
+  northern buildings, their garden. The path of the camera was solved and set on the corners of OpenStreetMap: errors under 0.4 m, heights to about 0.2 m.
 - **Drawings:** aerospace faculty (gtu.edu.tr, renderings of the architects); Hünkâr fountain from the measured drawings in "Gebze Çeşmeleri".
-- **Heights** are counted from the storeys (3.4–3.9 m), not measured.
+- **Heights** are counted from the storeys (3.4–3.9 m), not measured, except at the main gate (tower 15.2 m, guard house 4.2 m, canopy 2.7–3.5 m).
 
 ## Known gaps
 

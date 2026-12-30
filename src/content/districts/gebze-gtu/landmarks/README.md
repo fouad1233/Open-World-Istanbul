@@ -7,7 +7,7 @@ flowchart TB
     C --- A[mimarlik-fakultesi, mimarlik-m, -k, -u, ogrenci-yemekhanesi] --- I[isletme-fakultesi]
     A --- Z[yol-kenari, yol-calilari, dubalar-*] --- BB[beyaz-bina, beyaz-hol]
     R[rektorluk] --- X[hunkar-cesmesi-camii]
-    N[nanoteknoloji] --- G[ana-kapi]
+    N[nanoteknoloji] --- G[ana-kapi] --- GA[kapi-adasi, kapi-arkasi] --- GW[sokak-duvari-1 to 6, guney-1, guney-2]
   end
   north -- altgecit --> south
   G -- gtu-fatih-istasyonu --> south
@@ -20,8 +20,9 @@ flowchart TB
 
 | Certainty of the look | Landmarks |
 | --- | --- |
-| film of the owner of the game, December 2026: sizes solved from its pictures | `kirtasiye` `kafe-bahcesi` `kelebek-cafe` (garden side) `yabanci-diller` (south and east) `mimarlik-fakultesi` (south-east and north-east) `beyaz-bina` (court and east) `beyaz-hol` `yol-kenari` `yol-calilari` `dubalar-*`; seen between trees only: `mimarlik-m` |
-| photographs or drawings | `ana-kapi` `d100-kapisi` `rektorluk` `kutuphane` `kongre-merkezi` (south side) `muhendislik-fakultesi` (north side) `bilgisayar-muhendisligi` `temel-bilimler` `havacilik-*` `kimya-muhendisligi` `molekuler-biyoloji` `kyk-yurdu` `altgecit` `hunkar-cesmesi` (measured) |
+| film of the owner of the game, December 2026: sizes solved from its pictures | `ana-kapi` `kapi-adasi` `kapi-arkasi` `sokak-duvari-1` `-2` `kirtasiye` `kafe-bahcesi` `kelebek-cafe` (garden side) `yabanci-diller` (south and east) `mimarlik-fakultesi` (south-east and north-east) `beyaz-bina` (court and east) `beyaz-hol` `yol-kenari` `yol-calilari` `dubalar-*`; seen between trees only: `mimarlik-m` |
+| the same wall, continued | `sokak-duvari-3` to `-6` (north of the film), `sokak-duvari-guney-1` `-2` (seen from afar at its beginning) |
+| photographs or drawings | `d100-kapisi` `rektorluk` `kutuphane` `kongre-merkezi` (south side) `muhendislik-fakultesi` (north side) `bilgisayar-muhendisligi` `temel-bilimler` `havacilik-*` `kimya-muhendisligi` `molekuler-biyoloji` `kyk-yurdu` `altgecit` `hunkar-cesmesi` (measured) |
 | aerial photograph or building site, details added | `nanoteknoloji` `harita-endustri` `biyomuhendislik` |
 | drawn campus map only | `elektronik-insaat` `isletme-fakultesi` `merkezi-derslikler` `ogrenci-yemekhanesi` `hunkar-cesmesi-camii` `gtu-fatih-istasyonu` `gol-parki` |
 | nothing found, built like the neighbours | `mimarlik-k` `mimarlik-u`, the court of `mimarlik-fakultesi`, the north sides of `yabanci-diller` and `beyaz-bina` |
@@ -31,3 +32,7 @@ the ground there changes. `yol-calilari` also carries the `terrain` of the aspha
 
 `otopark-*` are the solar car parks of 2026, `yon-*` the direction signs. `gtu-fatih-istasyonu` and `altgecit` stand on the level of the rails (`y` in `district.json`): change it when
 the railway profile of the map changes.
+
+**The main gate** is four kinds of landmark: the building with its level forecourt (`ana-kapi`), the round island before it (`kapi-adasi`), the walk behind it (`kapi-arkasi`) and the wall
+along the street. The last two carry heights above the sea (`y` 0); the wall takes its line from `parts/wall.json`. People pass between the turnstiles because their bodies stop them less
+than they show, and through the swing gate, which has no collision; cars pass through the arms of the lift gates, only the boxes at their ends are hard.
