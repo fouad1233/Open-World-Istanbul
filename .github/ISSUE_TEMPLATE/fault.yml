@@ -1,6 +1,6 @@
 name: A fault / Bir hata
 description: Something in the game is broken. Oyunda bir şey bozuk.
-title: ""
+title: "Fault: "
 labels: [bug]
 body:
   - type: textarea
