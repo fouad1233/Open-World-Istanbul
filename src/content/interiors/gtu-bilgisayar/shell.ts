@@ -29,10 +29,10 @@ function floors(b: B): void {
   b.mat('indicator', '#bba98e');
   level(b, [ROOM.x, ROOM.z0, LOBBY, ROOM.z1], 0.002);
   // Thin joints between the large tiles, counted from the axis of the building.
-  b.mat('concrete', '#837b6f');
+  b.mat('concrete', '#989082');
   for (const [x0, z0, x1, z1] of TILED) {
-    for (let x = Math.ceil(x0 / TILE) * TILE; x < x1; x += TILE) level(b, [x - 0.0035, z0, x + 0.0035, z1], 0.003);
-    for (let z = Math.ceil(z0 / TILE) * TILE; z < z1; z += TILE) level(b, [x0, z - 0.0035, x1, z + 0.0035], 0.003);
+    for (let x = Math.ceil(x0 / TILE) * TILE; x < x1; x += TILE) level(b, [x - 0.005, z0, x + 0.005, z1], 0.003);
+    for (let z = Math.ceil(z0 / TILE) * TILE; z < z1; z += TILE) level(b, [x0, z - 0.005, x1, z + 0.005], 0.003);
   }
   for (const [x0, z0, x1, z1] of [...TILED, [ROOM.x, ROOM.z0, LOBBY, ROOM.z1] as Area]) b.collideBox(x1 - x0, 0.3, z1 - z0, { x: (x0 + x1) / 2, y: -0.3, z: (z0 + z1) / 2 });
   // Joints of the building, filled with black rubber: across the floor and up the walls.
@@ -43,9 +43,9 @@ function floors(b: B): void {
 function ceilings(b: B): void {
   const areas = [...CEILED, [ROOM.x, ROOM.z0, LOBBY, ROOM.z1] as Area];
   // The light that floor and walls throw back up is painted into the ceiling: a faint glow of its own.
-  b.mat('led-white', '#87857c');
+  b.mat('led-white', '#b3b0a5');
   for (const a of areas) level(b, a, H, true);
-  b.mat('led-white', '#6f6d65');
+  b.mat('led-white', '#918e84');
   for (const [x0, z0, x1, z1] of areas) {
     for (let x = Math.ceil(x0 / 0.6) * 0.6; x < x1 - 0.05; x += 0.6) b.box(0.016, 0.004, z1 - z0, { x, y: H - 0.004, z: (z0 + z1) / 2, skip: 'tfk' });
     for (let z = Math.ceil(z0 / 0.6) * 0.6; z < z1 - 0.05; z += 0.6) b.box(x1 - x0, 0.004, 0.016, { x: (x0 + x1) / 2, y: H - 0.004, z, skip: 'tlr' });
@@ -141,7 +141,7 @@ function core(b: B): void {
   wall(4.45, -10.85, 3.3, 1.9);
   wall(-6.2, -10.35, 1.5, 0.9);
   // Walls of the open stairs up to the next floor, daylight from above and a window to the courtyard on the landing.
-  b.mat('white', WHITE).box(5.6, 3.6, 0.1, { x: -2.7, y: H, z: LIFTS - 0.05 }).box(0.1, 3.6, 2.5, { x: -5.5, y: H, z: -11.15 }).box(0.1, 3.6, 2.5, { x: 0.15, y: H, z: -11.15 }).box(5.6, 0.1, 2.6, { x: -2.7, y: H + 3.6, z: -11.15 }).box(5.5, 2.4, 0.1, { x: -2.7, z: -9.92 }).collideBox(5.5, H, 0.12, { x: -2.7, z: -9.92 });
+  b.mat('white', WHITE).box(5.6, 3.6, 0.1, { x: -2.7, y: H, z: LIFTS - 0.05 }).box(0.1, 3.6, 2.5, { x: -5.5, y: H, z: -11.15 }).box(0.1, 3.6, 2.5, { x: 0.15, y: H, z: -11.15 }).box(5.6, 0.1, 2.6, { x: -2.7, y: H + 3.6, z: -11.15 }).box(5.9, 2.4, 0.1, { x: -2.6, z: -9.92 }).collideBox(5.9, H, 0.12, { x: -2.6, z: -9.92 });
   b.at({ x: -2.7, y: 2.45, z: -9.9 }, () => bigWindow(b, 5.4, 5, 4.4));
 }
 

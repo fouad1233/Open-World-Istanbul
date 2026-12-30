@@ -24,10 +24,10 @@ export default {
       for (const [x0, z0, x1, z1] of [[-17.6, -46.85, 23.35, -46.4], [22.9, -46.4, 23.35, -25.3], [-24.15, -44.6, -23.7, -22.6]] as const) b.quad([x0, 0.03, z1], [x1, 0.03, z1], [x1, 0.03, z0], [x0, 0.03, z0]);
       b.at(0, 0.07, 0, () => {
         b.mat(...PAVERS);
-        strip(b, PATH, -2.05, 2.05);
+        strip(b, PATH, -2.3, 2.3);
         if (b.lod === 2) return;
         b.mat('concrete', '#9a948a');
-        for (const s of [-1, 1]) strip(b, PATH, s > 0 ? 2.05 : -2.17, s > 0 ? 2.17 : -2.05, 0.035);
+        for (const s of [-1, 1]) strip(b, PATH, s > 0 ? 2.3 : -2.42, s > 0 ? 2.42 : -2.3, 0.035);
       });
       b.at({ x: -3.2, z: -48.8, y: -0.08, ry: Math.PI }, () => bikeShelter(b));
       b.at({ x: -40, y: -0.72, z: -54.6, ry: Math.PI / 2 }, () => busShelter(b));

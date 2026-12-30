@@ -134,7 +134,7 @@ export function bins(b: B): void {
 
 /** Bench of the lecture room, 2.2 m: slanted brown front, narrow top, grey steel feet, four seats fixed behind it. Students look to -Z. */
 export function lectureDesk(b: B): void {
-  b.mat('plastic', '#dcbca2').box(2.2, 0.026, 0.36, { y: 0.74, z: 0.02 }).mat('plastic', '#c69d82').at({ y: 0.36, z: -0.12, rx: 0.12 }, () => b.box(2.16, 0.38, 0.02));
+  b.mat('plastic', '#dcbca2').box(2.2, 0.026, 0.36, { y: 0.74, z: 0.02 }).mat('plastic', '#b98f75').at({ y: 0.36, z: -0.12, rx: 0.12 }, () => b.box(2.16, 0.38, 0.02));
   b.mat('metal-painted', '#84898d');
   for (const x of [-0.95, 0, 0.95]) b.box(0.05, 0.72, 0.09, { x, z: 0.02 }).box(0.06, 0.05, 0.62, { x, z: 0.2 }).box(0.04, 0.05, 0.5, { x, y: 0.4, z: 0.3 });
   for (let i = 0; i < 4; i++) b.mat('plastic', i % 4 === 1 ? '#b98a62' : '#dccdb0').box(0.44, 0.02, 0.36, { x: 0.81 - i * 0.54, y: 0.45, z: 0.5 }).box(0.44, 0.34, 0.02, { x: 0.81 - i * 0.54, y: 0.56, z: 0.72 });

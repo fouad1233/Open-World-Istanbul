@@ -75,4 +75,5 @@ export default {
     b.mat('metal-painted', '#4b4d50');
     for (const x of [20.4, 17.9, 14.9, 12.4]) b.tube([[x, 3.95, -Z], [x, 4.0, -Z - 0.14], [x, 3.92, -Z - 0.24], [x, 3.8, -Z - 0.26]], 0.018, { segments: 5 }).cylinder(0.03, 0.09, { x, y: 3.72, z: -Z - 0.26, top: 0.05, segments: 8 });
   },
+  live: (ctx, site) => interiorDoor(ctx, site, 'gtu-bilgisayar', { tr: 'Bilgisayar Mühendisliği', en: 'Computer Engineering' }, [-0.2, 0.45, -20.95], [-0.2, 0.5, -22.2]),
 } satisfies LandmarkBuilder;

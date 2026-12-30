@@ -132,12 +132,13 @@ function lights(b: B): void {
   const lamp = (x: number, z: number, on: boolean): void => void b.at(x, H, z, () => b.mat('metal-painted', '#d8dad8').box(0.62, 0.02, 0.62, { y: -0.018 }).mat(on ? 'led-white' : 'plastic', on ? '#fbf8ef' : '#e2e3df').box(0.56, 0.006, 0.56, { y: -0.023 }));
   for (const x of [-7.5, -2.7, 2.7, 7.5]) for (const z of [-18, -14.1]) lamp(x, z, z < -15 === (Math.round(x) === -3 || Math.round(x) === 8));
   for (const z of [-8.1, -3.9, 0.3, 4.5, 8.7]) lamp(-7.5, z, z !== 0.3 && z !== 8.7);
-  for (const x of [-10.5, -6.3]) lamp(x, 13.5, x > -8);
+  for (const x of [-10.5, -6.3]) lamp(x, 13.5, true);
   for (const x of [-20.1, -14.7]) for (const z of [13.5, 16.5, 19.5]) lamp(x, z, z < 15 || (x > -15 && z > 18));
   const shine = (at: Vec3, intensity: number, range: number): void => void b.light(at, { color: '#fff6e9', intensity, range, when: 'always' });
   for (const [x, z] of [[-7.5, -14.1], [-2.7, -18], [2.7, -14.1], [7.5, -18]] as const) shine([x, H - 0.06, z], 26, 13);
   for (const z of [-8.1, -3.9, 4.5]) shine([-7.5, H - 0.06, z], 22, 12);
-  shine([-6.3, H - 0.06, 13.5], 24, 12);
+  for (const x of [-10.5, -6.3]) shine([x, H - 0.06, 13.5], 18, 11);
+  shine([-0.3, 2.8, -19.7], 9, 6);
   for (const [x, z] of [[-20.1, 13.5], [-14.7, 13.5], [-14.7, 19.5]] as const) shine([x, H - 0.06, z], 20, 12);
   shine([-2.6, 6.4, -11.1], 16, 9);
   shine([11.8, H - 0.06, -13.6], 8, 6);
