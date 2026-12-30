@@ -1,0 +1,229 @@
+Canvases of the page in full size in the view of the interface (Mac, Windows). Up to now a canvas went there as a packed picture inside the script that carries
+the changes: six times a second, at most 256 x 256 pixels, and one with more than 576 x 576 not at all. Now the page only names it and how often it has changed,
+and the view fetches the picture from the host when it has shown the last one.
+
+diff --git a/runtime/crates/canvas2d-core/src/lib.rs b/runtime/crates/canvas2d-core/src/lib.rs
+index 9a2eea1..17757cb 100644
+--- a/runtime/crates/canvas2d-core/src/lib.rs
++++ b/runtime/crates/canvas2d-core/src/lib.rs
+@@ -51,6 +51,27 @@ pub fn encode_png(w: u32, h: u32, rgba_top_down: &[u8]) -> Vec<u8> {
+     codec::encode(w, h, rgba_top_down, false, codec::Format::Png).unwrap_or_default()
+ }
+ 
++/// A bitmap as a PNG that is only wrapped and not packed, for a view on the same machine: a full-screen map is ready in
++/// milliseconds instead of a tenth of a second. Empty on failure.
++pub fn wrap_png(bitmap: &Bitmap) -> Vec<u8> {
++    use image::{ExtendedColorType, ImageEncoder, codecs::png::{CompressionType, FilterType, PngEncoder}};
++    let mut rgba = bitmap.data.to_vec();
++    for pixel in rgba.chunks_exact_mut(4) {
++        let alpha = u32::from(pixel[3]);
++        if alpha != 255 && alpha != 0 {
++            for c in &mut pixel[..3] {
++                *c = ((u32::from(*c) * 255 + alpha / 2) / alpha).min(255) as u8;
++            }
++        }
++    }
++    let mut out = Vec::with_capacity(rgba.len() + rgba.len() / 500 + 4096);
++    let encoder = PngEncoder::new_with_quality(&mut out, CompressionType::Uncompressed, FilterType::NoFilter);
++    match encoder.write_image(&rgba, bitmap.width, bitmap.height, ExtendedColorType::Rgba8) {
++        Ok(()) => out,
++        Err(_) => Vec::new(),
++    }
++}
++
+ /// Decode PNG/JPEG/GIF/WebP bytes into premultiplied RGBA8 (any thread).
+ pub fn decode_image(bytes: &[u8]) -> Result<Decoded, String> {
+     codec::decode(bytes)
+diff --git a/runtime/crates/canvas2d/src/lib.rs b/runtime/crates/canvas2d/src/lib.rs
+index b0001b1..8c64a4f 100644
+--- a/runtime/crates/canvas2d/src/lib.rs
++++ b/runtime/crates/canvas2d/src/lib.rs
+@@ -2,7 +2,7 @@
+ //! JavaScriptCore here and drawn by `threert-canvas2d-core` (Skia, on every system). The core's bitmaps, codecs and fonts are this crate's too, as they were.
+ use jsc::{Ctx, Value};
+ 
+-pub use canvas2d_core::{bitmap_version, codec, decode_image, encode_png, fonts, insert_image, textblock, trim, usage, with_bitmap, with_bitmap_upload, Bitmap, Decoded};
++pub use canvas2d_core::{bitmap_version, codec, decode_image, encode_png, fonts, insert_image, textblock, trim, usage, with_bitmap, with_bitmap_upload, wrap_png, Bitmap, Decoded};
+ 
+ mod js;
+ 
+diff --git a/runtime/dom/document.ts b/runtime/dom/document.ts
+index 5ef4177..877516e 100644
+--- a/runtime/dom/document.ts
++++ b/runtime/dom/document.ts
+@@ -88,6 +88,8 @@ interface DocumentHost {
+   desktop?:boolean;
+   pointer?:'coarse'|'fine';
+   hudCanvases?:string[];
++  /** The view can fetch the picture of a canvas from its host, in full size. */
++  wholeCanvases?():boolean;
+   // The text of a file in the package, where the host can read one at once.
+   read?(url:URL):string|undefined;
+   // The view of the page, where a script can wait for what it says.
+@@ -96,7 +98,7 @@ interface DocumentHost {
+ // The grammar of CSS takes a while to set up, and few pages ask for it.
+ declare const require:(module:'./css-supports.ts')=>typeof import('./css-supports.ts');
+ 
+-export function installDocument(html:string, {surfaces,post,optimize,desktop,pointer,hudCanvases,read,view}:DocumentHost) {
++export function installDocument(html:string, {surfaces,post,optimize,desktop,pointer,hudCanvases,read,view,wholeCanvases}:DocumentHost) {
+   if(!g.requestIdleCallback) {
+     let lastRafAt=0;
+     const origRaf=g.requestAnimationFrame;
+@@ -719,7 +721,7 @@ export function installDocument(html:string, {surfaces,post,optimize,desktop,poi
+   function flush(time:number) {
+     // Reduce bridge work on unchanged HUDs. Only the DOM, never a captured 3D frame, is sent.
+     if(time-lastTime<(desktop?15:80))return;
+-    const dueCanvases=smallCanvases.size>0&&time-lastCanvasTime>=160;
++    const dueCanvases=smallCanvases.size>0&&time-lastCanvasTime>=(wholeCanvases?.()?30:160);
+     const dueGpu=previews.hasDirtyGpu()&&time-lastGpuTime>=110;
+     if(!mutations.dirty&&!dueCanvases&&!dueGpu&&!previews.pending&&!anew&&!layout?.due()&&!animations.due(false))return;
+     lastTime=time;
+@@ -735,8 +737,9 @@ export function installDocument(html:string, {surfaces,post,optimize,desktop,poi
+     if(anew||dueCanvases){
+       if(smallCanvases.size)lastCanvasTime=time;
+       for(const c of smallCanvases){
+-        if(!c.isConnected||c.width*c.height>widgetSourcePixels){smallCanvases.delete(c);continue;}
+-        const data=widgetImage(c);
++        const whole=wholeCanvases?.();
++        if(!c.isConnected||!whole&&c.width*c.height>widgetSourcePixels){smallCanvases.delete(c);continue;}
++        const data=whole?surfaces.picture?.(c):widgetImage(c);
+         if(data&&data!==bitmaps.get(c)){bitmaps.set(c,data);images.push([c.__trtKey,data]);}
+       }
+     }
+@@ -774,7 +777,7 @@ export function installDocument(html:string, {surfaces,post,optimize,desktop,poi
+       for (const scope of [doc,...mutations.shadows]) for (const e of scope.querySelectorAll(tracked)) {
+         track(e);
+         if(e.localName==='canvas'&&e._kind==='2d'){
+-          if(e.width*e.height<=widgetSourcePixels)smallCanvases.add(e);
++          if(e.width*e.height<=widgetSourcePixels||wholeCanvases?.())smallCanvases.add(e);
+           else previews.attach(e);
+         }else if(e.localName==='canvas'&&e._kind==='webgpu'&&e!==primary){
+           previews.attach(e);
+diff --git a/runtime/dom/hud.ts b/runtime/dom/hud.ts
+index 3eac9ff..c635412 100644
+--- a/runtime/dom/hud.ts
++++ b/runtime/dom/hud.ts
+@@ -457,7 +457,8 @@ export function installHUD(send:(msg:object)=>void,stage?:{width:number;height:n
+       }
+     }
+     for(const [id,src] of msg.images??[]){
+-      const canvas=first<HTMLCanvasElement>('canvas[data-trt-id="'+Number(id)+'"]');
++      const canvas=first<HTMLCanvasElement>('canvas[data-trt-id="'+Number(id)+'"]'),own=/^canvas:(\d+\/\d+)$/.exec(src);
++      if(canvas&&own)fetchPicture(canvas,'/_canvas/'+own[1]);
+       if(!canvas||!src.startsWith('data:image/'))continue;
+       const img=new Image();
+       img.onload=()=>{
+@@ -474,6 +475,27 @@ export function installHUD(send:(msg:object)=>void,stage?:{width:number;height:n
+       img.src=src;
+     }
+   }
++  // The host has the picture of a canvas under this address. One at a time is on its way, then the newest that was named meanwhile.
++  const coming=new WeakMap<HTMLCanvasElement,{next?:string}>();
++  function fetchPicture(canvas:HTMLCanvasElement,address:string){
++    const before=coming.get(canvas);
++    if(before){before.next=address;return;}
++    const img=new Image(),way:{next?:string}={},done=()=>{
++      coming.delete(canvas);
++      if(way.next)fetchPicture(canvas,way.next);
++    };
++    coming.set(canvas,way);
++    img.onload=()=>{
++      if(canvas.width!==img.naturalWidth)canvas.width=img.naturalWidth;
++      if(canvas.height!==img.naturalHeight)canvas.height=img.naturalHeight;
++      const ctx=canvas.getContext('2d');
++      ctx?.clearRect(0,0,canvas.width,canvas.height);
++      ctx?.drawImage(img,0,0);
++      done();
++    };
++    img.onerror=done;
++    img.src=address;
++  }
+   const remeasure=()=>{if(!stage)hold();measure(true);};
+   addEventListener('resize',remeasure);
+   // The page's own load is told to the window. That of a sheet or a picture comes as far as the document.
+diff --git a/runtime/js/canvas2d.ts b/runtime/js/canvas2d.ts
+index ac3bd09..a21fc46 100644
+--- a/runtime/js/canvas2d.ts
++++ b/runtime/js/canvas2d.ts
+@@ -911,6 +911,13 @@ export function installCanvas2D() {
+     return ctx;
+   });
+ 
++  surfaces.picture = canvas => {
++    const ctx = canvas._context;
++    if (!(ctx instanceof CanvasRenderingContext2D)) return "";
++    ctx._flushRects();
++    return `canvas:${ctx._id}/${c2d.version(ctx._id)}`;
++  };
++
+   surfaces.encodeBlob = (canvas, callback, type, quality) => {
+     const ctx = canvas._context;
+     if (!(ctx instanceof CanvasRenderingContext2D) || typeof c2d.encodeBlob !== "function") return false;
+diff --git a/runtime/js/shared/surfaces.ts b/runtime/js/shared/surfaces.ts
+index b407af1..2bbf99c 100644
+--- a/runtime/js/shared/surfaces.ts
++++ b/runtime/js/shared/surfaces.ts
+@@ -54,6 +54,8 @@ export interface PageFonts {
+ export const surfaces = {
+   /** "2d" → Canvas 2D factory, "webgpu" → WebGPU canvas context factory */
+   contextFactories: new Map<string, (canvas: CanvasHost, attrs: any) => any>(),
++  /** The name under which a host shows a 2D canvas as it is now: another one after every change. */
++  picture: null as null | ((canvas: CanvasHost) => string),
+   /** False leaves export and callback delivery to the caller. */
+   encodeBlob: null as null | ((
+     canvas: CanvasHost, callback: (bytes: Uint8Array | undefined, mime: string) => void,
+diff --git a/webgpu/entry/platform.ts b/webgpu/entry/platform.ts
+index cd7a262..307185e 100644
+--- a/webgpu/entry/platform.ts
++++ b/webgpu/entry/platform.ts
+@@ -18,7 +18,7 @@ declare const __native: { sys: PointerLockHost & FullscreenHost & GamepadHost &
+   profileRenderer?(renderer: object): void;
+   surfaces: typeof import("../../runtime/js/shared/surfaces.ts").surfaces;
+   keepEscape?(on: boolean): void;
+-  html?: string; css?: string; documentURL?: string; platform?: string;
++  html?: string; css?: string; documentURL?: string; platform?: string; canvasPictures?: number;
+   files?: Record<string, [string, string]>;
+   readAsset(id: string): Uint8Array;
+   evaluate(source: string, url: string): void;
+@@ -66,7 +66,7 @@ const view: View | undefined = sys.hudOpen && sys.hudSend && {
+   tell(message) { sys.hudSend!(JSON.stringify(focused(message))); },
+ };
+ const dom = installDocument(sys.html ?? "<html><head></head><body></body></html>", {
+-  surfaces: sys.surfaces, desktop: true, read, view, post(message) { update = message; },
++  surfaces: sys.surfaces, desktop: true, read, view, post(message) { update = message; }, wholeCanvases: () => !!sys.canvasPictures,
+ });
+ const lock = installPointerLock(sys, dom.primary, dom.captures);
+ const fullscreen = installFullscreen(dom.doc, Element.prototype, sys);
+diff --git a/webgpu/sample/src/window.rs b/webgpu/sample/src/window.rs
+index 8ac8bc5..fd5d9e0 100644
+--- a/webgpu/sample/src/window.rs
++++ b/webgpu/sample/src/window.rs
+@@ -534,6 +534,8 @@ impl Demo {
+         sys.set(c, "mode", c.str(&self.mode));
+         sys.set(c, "polished", c.num(self.polished as u8 as f64));
+         sys.set(c, "interactive", c.num(self.window as u8 as f64));
++        #[cfg(any(target_os = "macos", target_os = "windows"))]
++        sys.set(c, "canvasPictures", c.num(self.window as u8 as f64));
+         if self.window && !self.smoke && !self.window_bench && !self.bench {
+             sys.set(c, "backgroundCompile", c.num(1.));
+         }
+diff --git a/webgpu/sample/src/window/hud.rs b/webgpu/sample/src/window/hud.rs
+index b538d3e..1c0e757 100644
+--- a/webgpu/sample/src/window/hud.rs
++++ b/webgpu/sample/src/window/hud.rs
+@@ -273,6 +273,15 @@ impl Hud {
+                             .body(Cow::Borrowed(DOCUMENT))
+                             .unwrap();
+                     }
++                    // The picture of a canvas as it is now. (Both systems ask on the thread of the page, whose canvases these are.)
++                    let canvas = uri.path().strip_prefix("/_canvas/").and_then(|name| name.split('/').next()?.parse().ok());
++                    if let Some(png) = canvas.and_then(|id| canvas2d::with_bitmap(id, canvas2d::wrap_png)) {
++                        return Response::builder()
++                            .header("Content-Type", "image/png")
++                            .header("Cache-Control", "no-store")
++                            .body(Cow::Owned(png))
++                            .unwrap();
++                    }
+                     if let Some(file) = asset(&files, &dir, uri.path()) {
+                         return file;
+                     }

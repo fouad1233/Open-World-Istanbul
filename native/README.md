@@ -11,6 +11,7 @@ flowchart LR
   host -->|cargo build| game
   game --> pack["build.mjs<br/>folder or .app, signature"] --> zip[(one zip per system)]
   zip --> try["try.mjs + first-minute.js<br/>plays the first minute"]
+  game --> tab["tab.mjs + view.html<br/>looks like a page of Playwright"] --> play[tools/qa/play.mjs<br/>all play tests of the game]
 ```
 
 | File | Job |
@@ -21,6 +22,7 @@ flowchart LR
 | `build.mjs` | fetches and patches the host, builds the game with it, makes the program and the zip |
 | `try.mjs` | starts a finished program and lets it play, or takes one picture in the picture mode of the game |
 | `first-minute.js` | what is played: start screen, new game, ten seconds counted, some steps, a saved game |
+| `tab.mjs`, `view.html` | the program as a page of Playwright: it runs without a window, a browser stands in for the system view that lies over the picture on a Mac and on Windows, with real mouse and keys |
 | `icon.png` | the icon for phones, 1024 pixels |
 
 ## Build it
@@ -30,6 +32,7 @@ npm ci                                    # in the main folder
 node native/build.mjs --zip               # needs Node 22.18 or newer, rustup, a C compiler; the first time takes about 15 minutes
 node native/try.mjs --window              # its first minute, in a window
 node native/build.mjs --script-only       # only the game anew, half a minute
+npm run -s play -- --program native/.game --steps start,desk,body,cars,craft      # every screen and every vehicle, with real keys
 ```
 
 - A Mac needs the command line tools of Xcode, Windows the C++ tools of Visual Studio, Linux `libjavascriptcoregtk-4.1-dev libx11-dev libxi-dev libxcursor-dev libxrandr-dev libasound2-dev libudev-dev`.
@@ -42,6 +45,9 @@ node native/build.mjs --script-only       # only the game anew, half a minute
 | --- | --- |
 | IndexedDB | none: saved games are text in `localStorage`, which is a file in the data folder of the player (`TextStore` in `src/modules/gameplay/save/store.ts`) |
 | `OfflineAudioContext` | none: recordings are decoded at the rate of the device (`src/kit/music/decode.ts`) |
+| audio elements | none: music is decoded in slices (`src/kit/music/slice-deck.ts`) |
+| sizes on the page | known a moment after a thing was shown, on a Mac: whoever paints for a size listens to it with a `ResizeObserver` |
+| a canvas in the interface | the view fetches its picture after every change. A full-screen canvas that is painted anew all the time (board games) is the most expensive thing in the interface |
 | the console | the terminal the program was started from |
 | `?heat=600` and other switches of the address | `--query "heat=600"` |
 | module scope | the script is a classic one: names that the minifier gives lie on `window`. What the game puts there itself (`owi`) stands in `THREERT_GLOBALS` in `build.mjs` |
