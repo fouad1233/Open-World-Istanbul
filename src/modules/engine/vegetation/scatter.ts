@@ -21,7 +21,7 @@ interface Growth {
 
 const GROWTH: Partial<Record<GroundId, Growth>> = {
   forest: { shrubs: 1.6, trees: { 'street-tree': 5, linden: 1.5, plane: 0.3, judas: 0.8, pine: 0.6 }, other: { pine: 5, 'stone-pine': 3.2, cypress: 0.5, 'street-tree': 0.8 } },
-  grove: { shrubs: 0.12, trees: { 'stone-pine': 7, pine: 1 } },
+  grove: { shrubs: 0.12, trees: { 'stone-pine': 5, pine: 3 } },
   park: { shrubs: 0.9, trees: { 'street-tree': 3, plane: 2.2, linden: 2.2, judas: 1.1, palm: 0.15 }, other: { 'stone-pine': 2.4, pine: 1.6, cypress: 1, linden: 1, judas: 1 } },
   garden: { shrubs: 2, trees: { 'street-tree': 3, judas: 1.3, linden: 1, olive: 1, cypress: 0.7, palm: 0.35 }, other: { 'stone-pine': 1.3, pine: 1, judas: 1, olive: 1, 'street-tree': 1 } },
   cemetery: { shrubs: 0.7, trees: { cypress: 8, 'street-tree': 0.7, judas: 0.5, plane: 0.25 }, other: { cypress: 5, pine: 1.4, linden: 0.6, judas: 0.5 } },
