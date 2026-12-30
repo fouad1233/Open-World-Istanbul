@@ -1,6 +1,6 @@
 name: An idea / Bir fikir
 description: Something the game should have. Oyunda olması gereken bir şey.
-title: ""
+title: "Idea: "
 labels: [enhancement]
 body:
   - type: textarea
