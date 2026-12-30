@@ -13,7 +13,7 @@ flowchart TB
   north -- altgecit --> south
   G -- gtu-fatih-istasyonu --> south
   subgraph south[south of the railway]
-    B[bilgisayar-muhendisligi] --- E[elektronik-insaat] --- H[havacilik-fakultesi, havacilik-atolye]
+    B[bilgisayar-muhendisligi, bilgisayar-meydani] --- E[elektronik-insaat] --- H[havacilik-fakultesi, havacilik-atolye]
     DE[merkezi-derslikler] --- L[kutuphane] --- KM[kimya-muhendisligi, molekuler-biyoloji]
     DG[dere-guney]
     T[temel-bilimler] --- Y[harita-endustri, biyomuhendislik] --- Q[kyk-yurdu]
@@ -22,9 +22,9 @@ flowchart TB
 
 | Certainty of the look | Landmarks |
 | --- | --- |
-| film of the owner of the game, December 2026: sizes solved from its pictures | `ana-kapi` `kapi-adasi` `kapi-arkasi` `sokak-duvari-1` `-2` `altgecit` `dere-koprusu` `dere-orta` `kirtasiye` `kafe-bahcesi` `kelebek-cafe` (garden side) `yabanci-diller` (south and east) `mimarlik-fakultesi` (south-east and north-east) `beyaz-bina` (court and east) `beyaz-hol` `yol-kenari` `yol-calilari` `dubalar-*`; seen between trees only: `mimarlik-m` |
+| film of the owner of the game, December 2026: sizes solved from its pictures | `ana-kapi` `kapi-adasi` `kapi-arkasi` `sokak-duvari-1` `-2` `altgecit` `dere-koprusu` `dere-orta` `kirtasiye` `kafe-bahcesi` `kelebek-cafe` (garden side) `yabanci-diller` (south and east) `mimarlik-fakultesi` (south-east and north-east) `beyaz-bina` (court and east) `beyaz-hol` `yol-kenari` `yol-calilari` `dubalar-*` `bilgisayar-muhendisligi` (front, north side) `bilgisayar-meydani`; seen between trees only: `mimarlik-m` |
 | the same wall, continued | `sokak-duvari-3` to `-6` (north of the film), `sokak-duvari-guney-1` `-2` (seen from afar at its beginning) |
-| photographs or drawings | `d100-kapisi` `rektorluk` `kutuphane` `kongre-merkezi` (south side) `muhendislik-fakultesi` (north side) `bilgisayar-muhendisligi` `temel-bilimler` `havacilik-*` `kimya-muhendisligi` `molekuler-biyoloji` `kyk-yurdu` `hunkar-cesmesi` (measured) |
+| photographs or drawings | `d100-kapisi` `rektorluk` `kutuphane` `kongre-merkezi` (south side) `muhendislik-fakultesi` (north side) `temel-bilimler` `havacilik-*` `kimya-muhendisligi` `molekuler-biyoloji` `kyk-yurdu` `hunkar-cesmesi` (measured) |
 | aerial photograph or building site, details added | `nanoteknoloji` `harita-endustri` `biyomuhendislik` |
 | drawn campus map only | `elektronik-insaat` `isletme-fakultesi` `merkezi-derslikler` `ogrenci-yemekhanesi` `hunkar-cesmesi-camii` `gtu-fatih-istasyonu` `gol-parki` |
 | map only, bed as in the film | `dere-kuzey` `dere-kongre` `dere-ray` `dere-guney` |
@@ -39,3 +39,6 @@ the railway profile of the map changes. `altgecit` has `y` 0 and absolute height
 **The main gate** is four kinds of landmark: the building with its level forecourt (`ana-kapi`), the round island before it (`kapi-adasi`), the walk behind it (`kapi-arkasi`) and the wall
 along the street. The last two carry heights above the sea (`y` 0); the wall takes its line from `parts/wall.json`. People pass between the turnstiles because their bodies stop them less
 than they show, and through the swing gate, which has no collision; cars pass through the arms of the lift gates, only the boxes at their ends are hard.
+
+`bilgisayar-muhendisligi` can be entered: its door stands in `live`, one comes out on the stone floor before it. `bilgisayar-meydani` lays the only paving that is not of the map: square, path from the road, shelters, bushes; it lies 3 cm over
+ground levelled to 6.58 m. Both are written in one frame (front wall at z = -22.6), the square is moved by 36 m.

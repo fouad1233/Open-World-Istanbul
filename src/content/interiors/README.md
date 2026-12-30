@@ -22,3 +22,4 @@ Homes, a hotel room and a garage; the shops and public rooms next to them have t
 | `penthouse-levent` | glass on two sides | skyline |
 | `hotel-room` | paid per night | Golden Horn |
 | `garage` | four bays, workbench | street |
+| [`gtu-bilgisayar`](gtu-bilgisayar/README.md) | ground floor of Computer Engineering at GTÜ: hall, corridor, lecture room | courtyard, square |

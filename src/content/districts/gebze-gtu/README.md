@@ -6,7 +6,7 @@ red tiles and pines in the north, faculties of glass, brick and white stone arou
 ```mermaid
 flowchart LR
   O[OpenStreetMap<br/>115 ground plans] --> J[district.json<br/>places, people, props, 80 corrected buildings]
-  F[film, photographs, drawings,<br/>official campus map] --> L[landmarks/*.ts<br/>64 landmarks]
+  F[film, photographs, drawings,<br/>official campus map] --> L[landmarks/*.ts<br/>65 landmarks]
   P[landmarks/parts<br/>walls, facades, bodies, roofs] --> L
   J --> W[world, landmarks, npcs, street-props]
   L --> W
@@ -36,7 +36,8 @@ and the result in the place of `public/worlds/istanbul` of a private tree. Lines
 - **Film of the owner of the game**, 30 December 2026, a walk from the main gate to the stationer and on to the computer engineers (stays private): gate, forecourt, wall along the street,
   northern buildings, their garden. The path of the camera was solved and set on the corners of OpenStreetMap: errors under 0.4 m, heights to about 0.2 m.
 - **Drawings:** aerospace faculty (gtu.edu.tr, renderings of the architects); Hünkâr fountain from the measured drawings in "Gebze Çeşmeleri".
-- **Heights** are counted from the storeys (3.4–3.9 m), not measured, except at the main gate (tower 15.2 m, guard house 4.2 m, canopy 2.7–3.5 m).
+- **Heights** are counted from the storeys (3.4–3.9 m), not measured, except where the film shows the building: main gate (tower 15.2 m, guard house 4.2 m, canopy 2.7–3.5 m), computer engineering
+  (parapet 14.2 m, storeys 4.4 m, windows 1.75 m square in pairs 2.5 m apart, slabs of the square 30 cm, light bands every 4.5 m) and the northern buildings.
 
 ## Known gaps
 
@@ -49,6 +50,7 @@ and the result in the place of `public/worlds/istanbul` of a private tree. Lines
 - The stream lies on a level of its own (`landmarks/parts/stream-line.ts`), because the ground of the map goes up and down by metres along it. Only the stretch below the road bridge was filmed; the rest has the same bed.
 - The blue cycle lanes lie on heights baked from the compiled map (`landmarks/parts/make-lanes.mjs`): run the script again when the map or a `terrain` patch changes,
   otherwise they float or sink by the difference. A ground class for cycle lanes in the map compiler would make them unnecessary.
-- The refectory opens the common `eatery` room; library, faculties and mosque cannot be entered yet.
+- The refectory opens the common `eatery` room; computer engineering has a room of its own ([`gtu-bilgisayar`](../../interiors/gtu-bilgisayar/README.md)); library, the other faculties and mosque cannot be entered yet.
+- Computer engineering: the back and the southern side are not on the film; they repeat the front and the northern side.
 - Seen in the game: library, main gate, computer engineering, rectorate, congress centre, aerospace hall, station, café, pond, one view from the air, the library at night.
   The other landmarks were checked as models only (form, budget, collision mesh), not walked through.

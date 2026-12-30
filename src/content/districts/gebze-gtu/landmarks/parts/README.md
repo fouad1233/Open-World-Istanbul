@@ -21,6 +21,7 @@ flowchart LR
   CU & SL[stream-line.ts<br/>level, course, section] --> D2[make-ground.mjs] --> DJ[(district.json: terrain, clear<br/>cut.json, stream.json)]
   DJ --> ST[stream.ts] --> S5[dere-*.ts]
   ST -. live .-> FL[flow.ts<br/>running water]
+  PA[panels.ts<br/>white panels, square windows] & PO[portico.ts<br/>terracotta box, glass, porch, steps] & SB[slabs.ts<br/>washed slabs in fields] & SH[shelters.ts<br/>bus, bicycles, lamp, bare tree] --> M
 ```
 
 ```ts
@@ -63,6 +64,10 @@ solar(b, 30, 12, { y: roof, z: -13 });
 | `logs.ts`, `juniper.ts` | retaining wall of stacked concrete logs, slope under spreading juniper |
 | `fittings.ts` | guard rail with round bars, mesh fence of the railway, lamp with a bent arm, orange lane posts, iron railing and bollards of the stream bridge |
 | `under-bridge.ts`, `graffito.ts` | the bridge over the road with name boards, ceiling, lamps; the spray paint on its west wall (own drawing) |
+| `panels.ts` | `panels`: dress of white panels with thin lines and square windows of four panes in pairs, brick under the lowest |
+| `portico.ts` | entrance side of computer engineering: box of terracotta tiles with five framed windows, columns, glass wall, porch with the sign, steps |
+| `slabs.ts` | `paving`: dark washed slabs in fields between light bands, `field` with a square inside a square |
+| `shelters.ts` | `busShelter` with curved roof, `bikeShelter`, `campusLamp`, `bareTree` |
 
 **Levels:** LOD 0 has real recesses and bars, LOD 1 flat glass on a closed wall, LOD 2 one strip of glass per storey. A dress decides by `f.b.lod`.
 **Trap:** walls reach 1.2 m into the ground, so a model on a slope shows no gap; level the ground with `terrain` all the same.
