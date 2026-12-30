@@ -17,7 +17,7 @@ import { setGrade } from './grade.ts';
 import { balanceFor } from './look.ts';
 import { MotionBlur } from './motion.ts';
 import { Movers } from './movers.ts';
-import { createRenderer, type GpuInfo } from './gpu.ts';
+import { createRenderer, fitCamera, type GpuInfo } from './gpu.ts';
 import { updateMatrices } from './matrices.ts';
 import { Mirror } from './mirror.ts';
 import { Occluders } from './occluders.ts';
@@ -134,6 +134,7 @@ export class RenderSystem implements RenderService {
     // Without a reversed depth buffer 0.1 m would make far walls flicker.
     this.camera = new PerspectiveCamera(ctx.settings.get('fov'), 1, renderer.reversedDepthBuffer ? 0.1 : 0.3, 60000);
     this.camera.name = 'player-camera';
+    fitCamera(this.camera, renderer);
     this.scene.name = 'world';
     this.#mirror = new Mirror(renderer, this.scene, this.camera);
     this.#motion = new MotionBlur(this.camera);

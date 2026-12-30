@@ -32,7 +32,7 @@ flowchart TB
 
 | File | Job |
 | --- | --- |
-| `gpu.ts` | asks for the limits a city needs, reversed depth buffer, falls back to WebGL2 |
+| `gpu.ts` | asks for the limits a city needs, reversed depth buffer, falls back to WebGL2; gives the camera the depth of the card before anything is drawn |
 | `card-clock.ts` | how long the card works on a picture: by its own clock, otherwise by the time until everything is done |
 | `ballast.ts` | work without use before every picture while the card is measured: it keeps the card at full speed and busy until the picture is ordered |
 | `quality.ts` | the four presets, first guess from card, memory and screen, pixel budget per level; phones by the name of their chip, because Chrome keeps WebGPU from some of the strongest (Samsung Xclipse). Above `low` a phone gets half the pixels and one shadow map |
