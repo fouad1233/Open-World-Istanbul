@@ -1,0 +1,61 @@
+name: release
+
+# Puts the finished programs on the page "Releases", where everybody can fetch them without an account.
+# Only by hand (Actions, release, "Run workflow"), after `desktop` and `native` are green for the version. It builds nothing:
+# it takes the zips of their last good runs, which a real machine has unpacked, opened and played.
+on:
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: 'Only a draft that nobody else sees yet'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch the programs of this version
+        run: |
+          version=$(node -p "require('./threert.json').version"); short=${version%.0}
+          echo "TAG=v$version" >> "$GITHUB_ENV"; echo "SHORT=$short" >> "$GITHUB_ENV"
+          mkdir files
+          for workflow in desktop native; do
+            run=$(gh run list --workflow "$workflow.yml" --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+            # (Not `gh run download`: it would unpack them.)
+            gh api "repos/$GH_REPO/actions/runs/$run/artifacts" --jq ".artifacts[] | select(.name | startswith(\"Open-World-Istanbul-$short-\")) | \"\(.id) \(.name)\"" |
+              while read -r id name; do gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > "files/$name"; done
+          done
+          ls -l files
+          for system in Windows Mac-Apple-chip Mac-Intel Mac-Apple-chip-native; do
+            unzip -l "files/Open-World-Istanbul-$short-$system.zip" | grep "Beni oku"
+          done
+      - name: Release
+        run: |
+          cat > notes.md <<E
+          Oyna / play: https://fouad1233.github.io/Open-World-Istanbul/
+
+          | Dosya / file | Kimin için / for whom |
+          | --- | --- |
+          | Open-World-Istanbul-$SHORT-Windows.zip | Windows 10, 11 |
+          | Open-World-Istanbul-$SHORT-Mac-Apple-chip.zip | Mac, M1 ve sonrası / M1 or newer |
+          | Open-World-Istanbul-$SHORT-Mac-Intel.zip | Mac, Intel |
+          | Open-World-Istanbul-$SHORT-Mac-Apple-chip-native.zip | Mac, M1 ve sonrası, içinde tarayıcı yok, daha küçük, **deneme** / M1 or newer, without a browser inside, smaller, **a trial** |
+
+          İlk açılışta uyarı gelir, çünkü programların ücretli imzası yok. Ne yapacağın zip'in içindeki "Beni oku" dosyasında yazıyor.
+          The first start brings a warning, because the programs have no paid signature. "Read me" in the zip says what to do.
+
+          Harita / map: © OpenStreetMap katkıda bulunanlar / contributors, ODbL.
+          E
+          if gh release view "$TAG" > /dev/null 2>&1; then gh release upload "$TAG" files/*.zip --clobber
+          else gh release create "$TAG" files/*.zip --target "$GITHUB_SHA" --title "Open World Istanbul $SHORT" --notes-file notes.md ${{ inputs.draft && '--draft' || '' }}; fi
+          gh release view "$TAG" --json url --jq .url | tee -a "$GITHUB_STEP_SUMMARY"

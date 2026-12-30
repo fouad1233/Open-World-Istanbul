@@ -1,0 +1,259 @@
+A packaged game as a program of its own: its files in the Resources of a Mac's app, how it starts in app.json ("launch"), `--query` for the address of its page,
+and THREERT_GLOBALS for names that it puts on its window (the minifier gives the same short names to its own, which lie there too).
+Command and Q on a Mac: the page hears that it goes, and what it saves then reaches the disk. A link with `download` puts its file into the player's Downloads.
+
+diff --git a/runtime/dom/actions.ts b/runtime/dom/actions.ts
+index 6f56792..070479d 100644
+--- a/runtime/dom/actions.ts
++++ b/runtime/dom/actions.ts
+@@ -141,6 +141,14 @@ export function installActions(doc: any, classes: Map<string, { prototype: any }
+     returnValue: { get(this: any) { return values.get(this) ?? ""; }, set(this: any, value: unknown) { values.set(this, `${value}`); } },
+   }).map(([name, how]) => [name, { configurable: true, enumerable: true, ...how }])));
+ 
++  /** A link with `download`: what it leads to becomes a file of the player, where the host can write one. */
++  async function keep(link: any) {
++    const write = g.__native?.sys?.keepFile, address = link.getAttribute("href");
++    if (!write) return;
++    const bytes = new Uint8Array(await (await g.fetch(address)).arrayBuffer());
++    write(link.getAttribute("download") || address.split(/[?#]/)[0].split("/").pop(), bytes);
++  }
++
+   /** The button that the space bar holds down. */
+   let held: any;
+   return {
+@@ -150,7 +158,8 @@ export function installActions(doc: any, classes: Map<string, { prototype: any }
+       if (!on || on.matches(":disabled")) return;
+       if (on.localName === "summary") on.parentElement.open = !on.parentElement.open;
+       else if (on.localName !== "a") controls.act(on);
+-      else if (!on.hasAttribute("download") && !/^\s*javascript:/i.test(on.getAttribute("href"))) {
++      else if (on.hasAttribute("download")) keep(on).catch((e) => console.error(`${on.getAttribute("download")}: ${e}`));
++      else if (!/^\s*javascript:/i.test(on.getAttribute("href"))) {
+         const frame = on.getAttribute("target");
+         if (frame && !["_self", "_top", "_parent"].includes(frame)) g.open(on.getAttribute("href"));
+         else g.location.assign(on.getAttribute("href"));
+diff --git a/tools/hybrid-entry.ts b/tools/hybrid-entry.ts
+index 865e385..73a364c 100644
+--- a/tools/hybrid-entry.ts
++++ b/tools/hybrid-entry.ts
+@@ -194,7 +194,9 @@ async function linkEntry(path: string, base: string, opts: EntryOptions, vite?:
+     "scrollX,scrollY,pageXOffset,pageYOffset,screenX,screenY,innerWidth,innerHeight," +
+     "outerWidth,outerHeight,devicePixelRatio,isSecureContext,location,history," +
+     "navigator,screen,localStorage,sessionStorage,Storage,performance,console," +
+-    "document,alert,confirm,prompt,postMessage,matchMedia,print,scrollTo,scroll,scrollBy";
++    "document,alert,confirm,prompt,postMessage,matchMedia,print,scrollTo,scroll,scrollBy" +
++    // Names that the application itself puts on its window. Short ones of the minifier would stand in the same place.
++    (process.env.THREERT_GLOBALS ? "," + process.env.THREERT_GLOBALS : "");
+   const bundle = await build({
+     // Keep Three.js, platform, and renderer declarations at top-level script
+     // scope rather than wrapping the entire bundle in an async IIFE (which
+diff --git a/webgpu/entry/platform.ts b/webgpu/entry/platform.ts
+index 70fa399..cd7a262 100644
+--- a/webgpu/entry/platform.ts
++++ b/webgpu/entry/platform.ts
+@@ -42,7 +42,7 @@ initializeRayScale();
+ sys.userEntry = 1;
+ if (sys.platform) Object.assign(navigator, { platform: sys.platform });
+ // (A page after the first has the address it was asked for.)
+-if (sys.documentURL && !__boot.visit) history.replaceState(null, "", sys.documentURL);
++if (sys.documentURL && !__boot.visit) history.replaceState(null, "", sys.documentURL + location.search);
+ let update: object | undefined;
+ const hostDocument = document;
+ // The text of a file in the package.
+diff --git a/webgpu/sample/src/main.rs b/webgpu/sample/src/main.rs
+index 8988924..87b94bf 100644
+--- a/webgpu/sample/src/main.rs
++++ b/webgpu/sample/src/main.rs
+@@ -75,6 +75,7 @@ impl Page {
+             // A measurement starts the same every time.
+             if !(o.demo.bench || o.demo.offscreen_bench) {
+                 window::install_saves(c, sys, &o.script);
++                window::install_downloads(c, sys, o.demo.window);
+             }
+         }
+         // (A test has no player to ask for these.)
+@@ -98,6 +99,9 @@ impl Page {
+             std::env::consts::OS, std::env::consts::ARCH, size.0, size.1, dpr
+         ));
+         boot.set(c, "languages", c.array(&system::languages().iter().map(|l| c.str(l)).collect::<Vec<_>>()));
++        if let Some(query) = &o.query {
++            boot.set(c, "url", c.str(&format!("http://localhost/?{query}")));
++        }
+         if let Some(visit) = visit {
+             boot.set(c, "visit", c.str(visit));
+         }
+@@ -158,21 +162,32 @@ struct Opts {
+     fps: f64,
+     format: wgpu::TextureFormat,
+     shot: Option<String>,
++    /// What stands behind the `?` of the page's address.
++    query: Option<String>,
+     #[cfg(feature = "hybrid")]
+     demo: window::Demo,
+ }
+ 
+ fn opts() -> Opts {
+     let args: Vec<String> = std::env::args().collect();
+-    let get = |k: &str| args.iter().position(|x| x == k).and_then(|i| args.get(i + 1)).cloned();
+-    let size = get("--size").unwrap_or_else(|| if cfg!(feature = "hybrid") { "1280x800" } else { "800x600@2" }.into());
++    let given = |k: &str| args.iter().position(|x| x == k).and_then(|i| args.get(i + 1)).cloned();
+     #[cfg(feature = "hybrid")]
+     let bundle = |name: &str| {
+-        let adjacent = std::env::current_exe().unwrap().with_file_name(name);
+-        if adjacent.is_file() { adjacent.to_string_lossy().into_owned() } else { format!("out/hybrid/{name}") }
++        let program = std::env::current_exe().unwrap();
++        // (In a Mac's app what is not code lies in its Resources.)
++        let places = [program.with_file_name(name), program.parent().unwrap().join("../Resources/game").join(name)];
++        places.iter().find(|file| file.is_file()).map_or_else(|| format!("out/hybrid/{name}"), |file| file.to_string_lossy().into_owned())
+     };
+     #[cfg(not(feature = "hybrid"))]
+     let bundle = |name: &str| format!("out/webgpu/{name}");
++    // A packaged game says how it starts where nobody says otherwise.
++    #[cfg(feature = "hybrid")]
++    let launch = window::launch(&given("--script").unwrap_or_else(|| bundle("sample.js")));
++    #[cfg(feature = "hybrid")]
++    let get = |k: &str| given(k).or_else(|| launch.get(k).cloned());
++    #[cfg(not(feature = "hybrid"))]
++    let get = given;
++    let size = get("--size").unwrap_or_else(|| if cfg!(feature = "hybrid") { "1280x800" } else { "800x600@2" }.into());
+     let (wh, dpr) = size.split_once('@').map_or((size.as_str(), None), |(wh, dpr)| (wh, Some(dpr)));
+     let (w, h) = wh.split_once('x').unwrap_or(("800", "600"));
+     let dpr = dpr.map(|dpr| dpr.parse::<f64>().unwrap_or(1.0));
+@@ -193,6 +208,7 @@ fn opts() -> Opts {
+             _ => wgpu::TextureFormat::Bgra8Unorm,
+         },
+         shot: get("--shot"),
++        query: get("--query"),
+         #[cfg(feature = "hybrid")]
+         demo: window::Demo::parse(&args, get),
+     }
+diff --git a/webgpu/sample/src/window.rs b/webgpu/sample/src/window.rs
+index ae78b44..a43b9d2 100644
+--- a/webgpu/sample/src/window.rs
++++ b/webgpu/sample/src/window.rs
+@@ -166,6 +166,14 @@ fn packaged(script: &str, field: &str) -> Option<String> {
+     Some(app[field].as_str()?.to_owned())
+ }
+ 
++/// What its publisher starts a packaged game with: `"launch": { "--mode": "raster" }` in its app.json.
++pub fn launch(script: &str) -> std::collections::HashMap<String, String> {
++    let app = std::fs::read(std::path::Path::new(script).with_file_name("app.json")).ok();
++    let app: Option<serde_json::Value> = app.and_then(|app| serde_json::from_slice(&app).ok());
++    let said = app.as_ref().and_then(|app| app["launch"].as_object());
++    said.into_iter().flatten().filter_map(|(name, value)| Some((name.clone(), value.as_str()?.to_owned()))).collect()
++}
++
+ /// A packaged game keeps what it saves where this system has its applications' data, by the `id` its publisher gave it
+ /// (app.json, from its threert.json): the same through every version. A build without one keeps it in its own folder.
+ pub fn install_saves(c: Ctx, sys: Value, script: &str) {
+@@ -179,6 +187,66 @@ pub fn install_saves(c: Ctx, sys: Value, script: &str) {
+     saves::install(c, sys, file);
+ }
+ 
++/// Mounts `keepFile` on `__native.sys`: what a player takes out of a game with a link (`download`) goes into their
++/// Downloads, and is shown there.
++pub fn install_downloads(c: Ctx, sys: Value, show: bool) {
++    sys.set(
++        c,
++        "keepFile",
++        c.function(move |c, _, a| {
++            let [name, bytes] = a else { return Err("Expected a name and bytes".into()) };
++            let folder = std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).filter(|v| !v.is_empty());
++            let folder = std::path::PathBuf::from(folder.ok_or("this account has no folder of its own")?).join("Downloads");
++            let file = free_name(&folder, &name.to_string(c));
++            std::fs::create_dir_all(&folder)
++                .and_then(|()| std::fs::write(&file, bytes.bytes(c).ok_or(std::io::ErrorKind::InvalidInput)?))
++                .map_err(|e| format!("{}: {e}", file.display()))?;
++            if show {
++                reveal(&file);
++            }
++            Ok(c.str(&file.to_string_lossy()))
++        }),
++    );
++}
++
++/// A name of a page's as one of a file that is not there yet: `a.png`, `a (2).png`.
++fn free_name(folder: &std::path::Path, said: &str) -> std::path::PathBuf {
++    let plain: String = said.chars().map(|k| if k.is_control() || "/\\:*?\"<>|".contains(k) { '_' } else { k }).take(120).collect();
++    let plain = plain.trim_matches(|k: char| k == '.' || k.is_whitespace());
++    let (stem, end) = match plain.rfind('.') {
++        Some(at) => plain.split_at(at),
++        None => (if plain.is_empty() { "file" } else { plain }, ""),
++    };
++    let named = |n: u32| folder.join(if n == 1 { format!("{stem}{end}") } else { format!("{stem} ({n}){end}") });
++    (1..).map(named).find(|file| !file.exists()).unwrap()
++}
++
++/// The window of the system that has the file, with the file chosen.
++fn reveal(file: &std::path::Path) {
++    #[cfg(windows)]
++    let mut shows = {
++        use std::os::windows::process::CommandExt;
++        let mut shows = std::process::Command::new("explorer");
++        shows.raw_arg(format!("/select,\"{}\"", file.display()));
++        shows
++    };
++    #[cfg(target_os = "macos")]
++    let mut shows = {
++        let mut shows = std::process::Command::new("/usr/bin/open");
++        shows.arg("-R").arg(file);
++        shows
++    };
++    #[cfg(not(any(windows, target_os = "macos")))]
++    let mut shows = {
++        let mut shows = std::process::Command::new("xdg-open");
++        shows.args(file.parent());
++        shows
++    };
++    if let Err(e) = shows.spawn() {
++        eprintln!("[hybrid] {}: {e}", file.display());
++    }
++}
++
+ fn application_data() -> Option<std::path::PathBuf> {
+     let folder = |name| std::env::var_os(name).filter(|v| !v.is_empty()).map(std::path::PathBuf::from);
+     if cfg!(windows) {
+@@ -1553,7 +1621,13 @@ impl ApplicationHandler for Program<'_> {
+     fn exiting(&mut self, _: &ActiveEventLoop) {
+         if let Some(preview) = &mut self.preview {
+             preview.exiting();
++            // (Many games save their progress when their page is told that it goes. Here and not after the loop: a Mac
++            // that is told to quit, with Command and Q, ends the process without coming back from it.)
++            if preview.live.is_some() {
++                leave(preview.ctx);
++            }
+         }
++        saves::flush();
+     }
+ }
+ 
+@@ -1568,14 +1642,26 @@ pub fn run(opts: &Opts, code: &Code) -> i32 {
+     };
+     let page = preview.live.take();
+     drop(preview);
+-    // (Many games save their progress when their page is told that it goes.)
+-    if let Some(page) = &page {
+-        leave(page.c);
+-    }
+     drop(page);
+     EXIT.with(|e| e.get()).unwrap_or(0)
+ }
+ 
++#[cfg(test)]
++mod download_tests {
++    #[test]
++    fn names_are_names_of_files_and_never_taken() {
++        let folder = std::env::temp_dir().join(format!("threert-downloads-{}", std::process::id()));
++        std::fs::create_dir_all(&folder).unwrap();
++        let name = |said: &str| super::free_name(&folder, said).file_name().unwrap().to_string_lossy().into_owned();
++        assert_eq!(name("a b.png"), "a b.png");
++        assert_eq!(name("../../x/.y.json"), "_.._x_.y.json");
++        assert_eq!(name(" .. "), "file");
++        std::fs::write(folder.join("a b.png"), "").unwrap();
++        assert_eq!(name("a b.png"), "a b (2).png");
++        std::fs::remove_dir_all(&folder).unwrap();
++    }
++}
++
+ #[cfg(test)]
+ mod device_tests {
+     use super::Demo;

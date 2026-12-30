@@ -63,7 +63,7 @@ git push origin <commit>:refs/heads/release/desktop-v0.8
 gh api "repos/<owner>/<repo>/actions/runs?branch=release/desktop-v0.8" --jq '.workflow_runs[0].html_url'
 ```
 
-The zips lie at the bottom of the page of the run, for 90 days and only for people who are signed in to GitHub. For everybody else they belong into a release.
+The zips lie at the bottom of the page of the run, for 90 days and only for people who are signed in to GitHub. For everybody else they belong into a release: *Actions → release → Run workflow* puts the zips of the last good runs of `desktop` and `native` there.
 
 ## The test
 

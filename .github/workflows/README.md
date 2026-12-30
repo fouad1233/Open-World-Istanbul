@@ -6,6 +6,8 @@ flowchart LR
   M --> C2[check.yml]
   M -->|started by hand| P[pages.yml<br/>vite build] --> S[(GitHub Pages<br/>the playable game)]
   R[release/desktop-*] -->|push| K[desktop.yml<br/>packs the program, starts it<br/>on real Windows and Mac machines] --> Z[(zips, kept for 90 days)]
+  N[release/native-*] -->|push| K2[native.yml<br/>the program without a browser,<br/>built and played on a Mac] --> Z
+  Z -->|release.yml<br/>started by hand by the owner| L[(Releases<br/>for everybody)]
 ```
 
 - `pages.yml` publishes exactly the commit it is given, but it can only be started from the branch that *Settings → Environments → github-pages* allows.

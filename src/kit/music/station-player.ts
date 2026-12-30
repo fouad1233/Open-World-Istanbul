@@ -1,7 +1,7 @@
 /** Plays the programme of a station: one piece after the other, the next one fetched ahead. Also the band in a room and the musicians on a pavement. */
 import type { RadioStation, SynthFactory } from '@contracts';
 import type { OnAir, StationVoice } from '@contracts/ext/radio.ts';
-import { Deck } from './deck.ts';
+import { createDeck, type Deck } from './deck.ts';
 import { breath, Programme, programmeOffset, speakingTime, type ProgrammeItem, type Recording, type StationProgram } from './programme.ts';
 import { Shelf } from './shelf.ts';
 
@@ -40,7 +40,7 @@ export class StationPlayer implements StationVoice {
     this.#program = program;
     this.#programme = new Programme(program, seed, hour);
     this.#shelf = new Shelf(new URL(`${import.meta.env.BASE_URL}music/`, document.baseURI).href);
-    this.#deck = new Deck(ctx, output, { begin: () => this.#begin(), end: () => this.#end(), fail: () => this.#failed() });
+    this.#deck = createDeck(ctx, output, { begin: () => this.#begin(), end: () => this.#end(), fail: () => this.#failed() });
     this.#silent = ctx.currentTime;
     const time = ctx.currentTime + programmeOffset(program.id, seed), now = this.#programme.at(time), at = time - now.start;
     this.#item = now;
