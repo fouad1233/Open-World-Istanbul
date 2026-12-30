@@ -33,6 +33,8 @@ flowchart LR
 - **Traffic lights** are three kinds, one per colour; a change of state moves the copy to another mesh. The posts come from `signals`; without that service the planner puts one at every approach of a junction with lights and a clock changes them.
 - **Knocking over:** a prop with `breaksAt` is set free a moment *before* a fast car touches it, otherwise the fixed collider would have stopped the car. Slim posts higher than 2.2 m bend at the foot, everything else flies. It all comes back when the player is 120 m away.
 - **District files** (`props` in `district.json`) are drawn first and exactly where they say; the rules make room for them.
+- **Clear zones** with both `roads` and `props` in `what` stay free of furniture: there a landmark lays the street itself and brings its own lamps. `props` alone takes away only the fences of the map; an airport with
+  864 lamps in its zone says so.
 - Air conditioners, dishes and roof clutter belong to `buildings`, awnings and goods in front of shops to `shopfronts`.
 - **Light at night:** near the player the `lights` service lights the street. Its few dozen real lamps end after some 60 m; from there on `city-lights.ts` fades in a disc of light under every lamp of the road network (to 1.2 km) and a point of light (to 14 km).
 - Lamps are drawn up to 420 m; that is inside the near ring of the presets `high` and `ultra`. The mid ring gets only their light.

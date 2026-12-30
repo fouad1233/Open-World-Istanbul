@@ -16,7 +16,6 @@
  * The graphics card is left out: WebGPU calls that draw, upload or compile do nothing (`--draw` lets the software card work).
  * So the times are those of our own code and of three.js. Processor time counts; wall time depends on who else uses the machine.
  */
-import { createRequire } from 'node:module';
 import { createReadStream, existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
@@ -24,7 +23,7 @@ import { gzipSync } from 'node:zlib';
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { launchBrowser } from '../lib/browser.mjs';
+import { launchBrowser, loadPlaywright } from '../lib/browser.mjs';
 import { browserSlot, devServer, ROOT } from '../lib/dev-server.mjs';
 import { patiently } from '../lib/patience.mjs';
 import { answerQuestions, followTrack, travel, watchShaders } from './profile-moves.mjs';
@@ -111,12 +110,7 @@ function prepare(card) {
   });
 }
 
-let playwright;
-try {
-  playwright = createRequire(import.meta.url)('playwright');
-} catch {
-  playwright = createRequire(`${process.execPath}/../../lib/node_modules/`)('playwright');
-}
+const playwright = loadPlaywright();
 const live = o.live && `${await devServer()}/index.html`, release = await browserSlot('heavy'), browser = await launchBrowser(playwright), deadline = performance.now() + Number(o.limit) * 1000;
 if (o.triangles || o.card) {
   const file = (name) => name && resolve(process.cwd(), name), json = file(o.json), against = file(o.against), places = o.places?.split(',');

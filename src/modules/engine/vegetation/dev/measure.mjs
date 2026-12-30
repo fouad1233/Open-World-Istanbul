@@ -3,22 +3,16 @@
  * How alike are the levels of every plant where they change, and does anything open between them? Prints one line per plant; what the numbers mean: README.md.
  *   node src/modules/engine/vegetation/dev/measure.mjs [--shapes 5,24] [--out folder for pictures] [--webgl]
  */
-import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { launchBrowser } from '../../../../../tools/lib/browser.mjs';
+import { launchBrowser, loadPlaywright } from '../../../../../tools/lib/browser.mjs';
 import { browserSlot, devServer } from '../../../../../tools/lib/dev-server.mjs';
 
 const { values: o } = parseArgs({ options: { shapes: { type: 'string' }, out: { type: 'string' }, webgl: { type: 'boolean' } } });
 /** Distances of a 12 m tree: middle of a change, and beyond both of its ends (`reach.ts`). */
 const band = { mid: 24.25, pic: 91, from: 17, to: 32, pfrom: 80, pto: 107 };
 
-let playwright;
-try {
-  playwright = createRequire(import.meta.url)('playwright');
-} catch {
-  playwright = createRequire(`${process.execPath}/../../lib/node_modules/`)('playwright');
-}
+const playwright = loadPlaywright();
 const base = await devServer(), release = await browserSlot('light'), browser = await launchBrowser(playwright), all = [];
 if (o.out) mkdirSync(o.out, { recursive: true });
 const save = (name, base64) => writeFileSync(`${o.out}/${name}`, Buffer.from(base64, 'base64'));

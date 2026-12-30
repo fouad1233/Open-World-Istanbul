@@ -46,6 +46,7 @@ export const LOOKS: readonly Look[] = [
   row('court', color('pitch-hard'), 'asphalt', 4, { bump: 0.3, patches: 0.4 }),
   row('rubber', color('playground'), 'terrazzo', 2, { roughness: 0.95, bump: 0.3, patches: 0.4 }),
   row('runway', color('runway'), 'asphalt', 4, { other: 'asphalt-worn', otherMetres: 5.12, worn: 0.2, patches: 0.7 }),
+  row('pavers', '#928d85', 'paving-interlock', 1.6, { bump: 1.1, patches: 1 }),
   row('kerb', '#a5a29b', 'concrete', 2, { roughness: 0.86, bump: 0.6, patches: 0.8, kerb: 1 }),
   row('kerb-stone', '#8f8d89', 'granite-slab', 5.3, { roughness: 0.7, bump: 0.2, patches: 0.8, kerb: 1 }),
 ];
@@ -59,11 +60,15 @@ const PLAIN: Partial<Record<GroundId, string>> = {
   'pitch-hard': 'court', playground: 'rubber', runway: 'runway', industrial: 'concrete',
 };
 
+/** What a campus lays with grey interlocking stones. */
+const PAVED: ReadonlySet<GroundId> = new Set<GroundId>(['road-cobble', 'sidewalk', 'path']);
+
 /**
  * Look of one polygon, -1 = leave it to the terrain. Sidewalks change their paving from quarter to quarter, as each
- * municipality renews them street by street. `x`, `z` in world metres.
+ * municipality renews them street by street. `x`, `z` in world metres. `pavers`: the district lays everything with the same stones.
  */
-export function lookOf(ground: GroundId, area: number, x: number, z: number): number {
+export function lookOf(ground: GroundId, area: number, x: number, z: number, pavers = false): number {
+  if (pavers && PAVED.has(ground)) return lookIndex('pavers');
   if (ground === 'sidewalk') {
     const r = hash2(Math.floor(x / 380), Math.floor(z / 380), 71) * 0.75 + hash2(Math.floor(x / 9), Math.floor(z / 9), 72) * 0.25;
     return lookIndex(r < 0.42 ? 'walk-interlock' : r < 0.74 ? 'walk-slab' : 'walk-stone');

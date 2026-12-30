@@ -1,5 +1,7 @@
 /** Starts the headless browser of the picture tools. */
+import { execSync } from 'node:child_process';
 import { cpSync, existsSync, linkSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 
@@ -48,6 +50,16 @@ function fastBrowser(installed) {
     rmSync(making, { recursive: true, force: true });
   }
   return existsSync(program) ? program : undefined;
+}
+
+/** Playwright drives the browser. It is a tool of the computer, not a package of the project: beside the project, beside Node, or where `npm` keeps global packages. */
+export function loadPlaywright() {
+  const homes = [import.meta.url, `${process.execPath}/../../lib/node_modules/`, () => `${execSync('npm root -g', { encoding: 'utf8' }).trim()}/`];
+  for (const home of homes) try {
+    return createRequire(typeof home === 'function' ? home() : home)('playwright');
+  } catch {}
+  console.error('Pictures and play tests need a browser, once:\n  npm install -g playwright\n  npx playwright install chromium');
+  process.exit(2);
 }
 
 /** Playwright names the full browser; without a window it starts the small one that is installed next to it. */

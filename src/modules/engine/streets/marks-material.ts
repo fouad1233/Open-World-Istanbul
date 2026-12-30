@@ -45,7 +45,7 @@ export function marksMaterial(): MeshStandardNodeMaterial {
   const data = varying(attribute<'vec4'>('data', 'vec4')) as unknown as V4, kind = data.x.mul(255).add(0.5).toInt(), half = data.y.mul(5.1) as F, seed = data.z as F, long = data.w.mul(25) as F;
   const u = uv().x as F, v = uv().y as F, fu = fwidth(u).max(1e-4) as F, fv = fwidth(v).max(1e-4) as F, r = vec2(u, v).length() as F, fr = max(fu, fv) as F;
   const ground = positionGeometry.xz as V2, small = cloud(ground, 2), wide = cloud(ground, 32), drift = cloud(vec2(u.add(seed.mul(91)), v) as V2, 8);
-  const asphalt = sampleSurface(int(textureLayer('asphalt')), ground.div(1.6) as V2);
+  const asphalt = sampleSurface(select(kind.equal(MARK.painted), int(textureLayer('paving-interlock')), int(textureLayer('asphalt'))) as unknown as Node<'int'>, ground.div(1.6) as V2);
 
   // Paint wears off where tyres run and where the stones of the asphalt stick out.
   const holes = asphalt.height.mul(0.45).add(small.r.mul(0.5)).add(wide.g.mul(0.55)).add(seed.mul(0.18)) as F;
@@ -75,6 +75,10 @@ export function marksMaterial(): MeshStandardNodeMaterial {
     [MARK.lane]: lane(line),
     [MARK.dashedLane]: lane(line.mul(dashes) as F),
     [MARK.zebra]: paint(bands(u.add(seed) as F, 1, 0.25, fu).mul(line) as F),
+    [MARK.painted]: {
+      color: select(wave(u.add(seed) as F, 1.1).abs().greaterThan(0.275), vec3(0.738, 0.723, 0.665), vec3(0.768, 0.485, 0.051)).mul(asphalt.color.mul(0.55).add(0.5)).mul(small.b.mul(0.2).add(0.85)) as V3,
+      alpha: line.mul(smoothstep(0.1, 0.3, asphalt.height.add(wide.g.sub(0.35).mul(0.5)))).mul(0.95) as F, roughness: float(0.8) as F, metalness: float(0) as F,
+    },
     [MARK.gutter]: {
       // Kerb at v = 0: dust, leaves and black water collect here.
       // Pale grit lies on it. After rain this strip stays wet when the crown of the road is dry again.

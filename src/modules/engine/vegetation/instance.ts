@@ -4,7 +4,8 @@ import type { PlantBlocks } from '@contracts/ext/vegetation.ts';
 
 /** Plants per block: the unit of culling and of GPU memory. */
 export const BLOCK = 64;
-export const YAW_STEPS = 128;
+/** With 64 shapes the code stays below 2^24. */
+export const YAW_STEPS = 64;
 export const SCALE_MIN = 0.4;
 export const SCALE_STEP = 0.01;
 export const RANKS = 32;

@@ -31,7 +31,8 @@ export interface CrownSpec {
   droop?: number;
   /** Crown centre away from the trunk. */
   lean?: readonly [number, number];
-  wood?: { mat: string; tint?: string; r: number; fork: number; boughs: number; lumps?: number; stems?: number };
+  /** `bole`: several stems rise from one thick foot of this height, as on trees that were cut back when they were young. */
+  wood?: { mat: string; tint?: string; r: number; fork: number; boughs: number; lumps?: number; stems?: number; bole?: number };
 }
 
 interface Cloud { at: Vec3; r: number }
@@ -91,25 +92,37 @@ function foliage(s: CrownSpec, set: readonly Cloud[], count: number, length: num
   });
 }
 
+/** Where a rising line reaches a height. */
+function pointAt(line: readonly Vec3[], y: number): Vec3 {
+  const i = Math.max(1, line.findIndex((p) => p[1] >= y)), [a, c] = [line[i - 1]!, line[i]!], t = Math.min(1, Math.max(0, (y - a[1]) / (c[1] - a[1] || 1)));
+  return [a[0] + (c[0] - a[0]) * t, y, a[2] + (c[2] - a[2]) * t];
+}
+
 /** Trunk and boughs. The coarse level has all of them in the same places, with fewer sides. Returns the number of its quads. */
 function wood(b: ModelBuilderApi, s: CrownSpec, set: readonly Cloud[], rng: Rng): number {
   let quads = 0;
   const w = s.wood!, h = s.top - s.bottom, lod = b.lod, [lx, lz] = s.lean ?? LEAN;
   b.mat(w.mat, w.tint);
-  const stems = w.stems ?? 1, sides = lod === 0 ? 9 : lod === 1 ? 6 : 3, top = s.bottom + h * 0.62;
+  const lines: Vec3[][] = [], stems = w.stems ?? 1, sides = lod === 0 ? 9 : lod === 1 ? 6 : 3, top = s.bottom + h * 0.62;
+  const bole = lod < 2 ? (w.bole ?? 0) : 0;
+  if (bole) {
+    limb(b, [[0, -0.5, 0], [0, 0.15, 0], [0, bole * 0.6, 0], [0, bole, 0]], w.r * 1.75, w.r * 1.9, sides, { flare: 0.25, lumps: lod === 0 ? 0.12 : 0 });
+    quads += sides * 3;
+  }
   for (let i = 0; i < (lod === 2 ? 1 : stems); i++) {
-    const a = (i / stems) * 6.28 + 0.6, k = stems > 1 ? s.radius * 0.4 : 0, foot: Vec3 = stems > 1 ? [Math.cos(a) * w.r * 1.1, -0.5, Math.sin(a) * w.r * 1.1] : [0, -0.5, 0];
+    const a = (i / stems) * 6.28 + 0.6, k = stems > 1 ? s.radius * 0.4 : 0, foot: Vec3 = stems > 1 ? [Math.cos(a) * w.r * 1.1, bole ? bole - 0.25 : -0.5, Math.sin(a) * w.r * 1.1] : [0, -0.5, 0];
     const end: Vec3 = [Math.cos(a) * k + lx * 0.5, top, Math.sin(a) * k + lz * 0.5];
     const steps = stems > 1 ? 3 : 6, full = lod < 2 ? arc(foot, end, steps, 0, w.r * 0.35, rng) : [foot, end], line = lod === 1 && steps > 3 ? full.filter((_, k) => k % 2 === 0) : full;
     // The first ring under the ground, the second at its level: slopes never show the end of the trunk.
-    if (lod < 2) line.splice(1, 0, [foot[0], 0.15, foot[2]]);
+    if (lod < 2 && !bole) line.splice(1, 0, [foot[0], 0.15, foot[2]]);
+    lines.push(line);
     const round = stems > 1 ? Math.max(3, sides - 3) : sides;
     quads += round * (line.length - 1);
-    limb(b, line, w.r, w.r * 0.22, round, { flare: lod < 2 ? 0.45 : 0, lumps: lod === 0 ? (w.lumps ?? 0.05) : 0 });
+    limb(b, line, w.r, w.r * (bole ? 0.12 : 0.22), round, { flare: lod < 2 && !bole ? 0.45 : 0, lumps: lod === 0 ? (w.lumps ?? 0.05) : 0 });
   }
   const n = lod < 2 ? w.boughs : 0;
   for (let i = 0; i < n; i++) {
-    const c = set[Math.floor((i / n) * (set.length - 1) * 0.8)]!, t = i / Math.max(1, w.boughs - 1), from: Vec3 = [lx * 0.2 * t, w.fork + (top - w.fork) * t * 0.7, lz * 0.2 * t];
+    const c = set[Math.floor((i / n) * (set.length - 1) * 0.8)]!, t = i / Math.max(1, w.boughs - 1), y = w.fork + (top - w.fork) * t * 0.7, from = pointAt(lines[i % lines.length]!, y);
     const r = w.r * (0.5 - 0.22 * t), end = add(c.at, [0, -c.r * 0.15, 0]);
     quads += lod === 0 ? 15 : 3;
     limb(b, arc(from, end, lod === 0 ? 3 : 1, Math.hypot(end[0], end[2]) * 0.1, lod === 0 ? r * 0.7 : 0, rng), r, r * 0.25, lod === 0 ? 5 : 3, { ao: 0.6 });

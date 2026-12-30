@@ -22,10 +22,12 @@ Every picture on this page is taken in the game. Buildings, vehicles and animals
 | Driving a taxi through Karaköy | The map: 1:1, like the city |
 | ![The campus of Gebze Technical University between trees, the Gulf of İzmit behind it](docs/pictures/gebze-campus.jpg) | ![The D-100 road in Pendik with taxis, minibuses and coaches](docs/pictures/d100-pendik.jpg) |
 | The campus of Gebze Technical University | The D-100 in Pendik |
+| ![A road and a blue cycle lane dive under the railway between walls of stacked logs, a board with the name of the university above](docs/pictures/gebze-underpass.jpg) | ![The white front of Computer Engineering with its terracotta box over a square of dark and light slabs](docs/pictures/gebze-computer-engineering.jpg) |
+| The underpass of the campus, measured from a walk with a phone | Computer Engineering: one can walk in |
 
 ## What you can do
 
-- **Go anywhere.** 584,659 buildings and 21,580 km of streets from the real map: both sides of the Bosphorus, the islands, and east as far as Gebze. 396 landmarks have their real shape.
+- **Go anywhere.** 584,659 buildings and 21,580 km of streets from the real map: both sides of the Bosphorus, the islands, and east as far as Gebze. 423 landmarks have their real shape.
 - **Take any vehicle.** 123 kinds: cars to drive or steal, dolmuş and buses, motorbikes, boats and ferries, helicopters and planes. Trams, metro and trains run on 16 real lines.
 - **Live in it.** 43 kinds of shops, food, benches, cats that want to be stroked, a flat with a working kitchen, 23 pastimes from fishing to backgammon.
 - **Work.** Taxi, dolmuş, courier, tow truck, ambulance, wedding convoy; races on the road, on the water and in the air.
@@ -86,6 +88,7 @@ npm run dev        # http://localhost:5173
 | `npm test` | unit tests |
 | `npm run typecheck` | type check |
 | `npm run check` | rules of the architecture |
+| `npm run report` | runs the checks that are due for a branch and writes the report of its pull request |
 | `npm run atlas -- help` | finds districts, buildings, roads, modules, services |
 | `npm run shot -- model <file.ts>` | picture of one model |
 | `npm run shot -- game --at 41.0201,28.9731` | picture of a place in the game |
@@ -119,11 +122,14 @@ flowchart TB
 - **Pluggable:** add a folder and the feature appears, delete the folder and it is gone. Modules never import each other.
 - **Fault isolation:** a module that fails is reported and switched off; the game goes on.
 
-Working on the code? Start with [`AGENTS.md`](AGENTS.md); the plan is in [`docs/PLAN.md`](docs/PLAN.md).
+## Help to build it
+
+Film a place with your phone and open an issue: somebody, or somebody's agent, builds it. Or build it yourself. How, with which checks and in which form: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+The rules of the code are in [`AGENTS.md`](AGENTS.md), the plan in [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Status
 
-Version 0.10, playable and under construction. 67 of 109 districts have been worked on street by street, the others stand as the map gives them. The story is left for last on purpose: the mission engine is there, the chapters come later.
+Version 0.11, playable and under construction. 67 of 109 districts have been worked on street by street, the others stand as the map gives them. The story is left for last on purpose: the mission engine is there, the chapters come later.
 
 ## Data and licences
 

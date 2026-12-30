@@ -1,6 +1,7 @@
 import type { GroundId, LineSet, TileData } from '@contracts';
-import { GROUND, sampleHeight, TILE_SIZE } from '@kit/world/index.ts';
+import { GROUND, insideRing, sampleHeight, TILE_SIZE } from '@kit/world/index.ts';
 import type { Foot } from '../shapes/build.ts';
+import type { Street } from './lines.ts';
 
 /** Side of a cell in metres. Pavements are two or three metres wide, so the 1 m raster of the map is too coarse. */
 export const CELL = 0.5;
@@ -66,6 +67,19 @@ export class Site {
   keepDoorsFree(doors: ReadonlyArray<[number, number]>): void {
     this.#doors.push(...doors);
     for (const [x, z] of doors) this.#stamp(x, z, 0.8, LANE);
+  }
+
+  /** A cycle lane of a campus: people ride there, nobody puts a container or a post on it. */
+  keepLaneFree({ length, half, at }: Pick<Street, 'length' | 'half'> & { at(s: number): { x: number; z: number } }): void {
+    for (let s = 0; s <= length; s += 0.8) {
+      const { x, z } = at(s);
+      if (this.inside(x, z) && this.campus(x, z)) this.#stamp(x, z, half + 0.15, LANE);
+    }
+  }
+
+  /** Grounds of a campus: painted kerbs, lanes for bicycles, plain grey lamps. */
+  campus(x: number, z: number): boolean {
+    return this.tile.paving?.some((a) => a.kerbs && insideRing(a.polygon, this.tile.x + x, this.tile.z + z)) ?? false;
   }
 
   inside(x: number, z: number): boolean {

@@ -2,10 +2,10 @@
  * Everything the district manifests change on the map, sorted by tile: terrain patches, cleared objects,
  * building corrections, facade styles. The result travels inside `TileSource`.
  */
-import type { ClearZone, DistrictManifest, FarData, LatLon, LocalClear, LocalPatch, TerrainPatch, TileKey, TileSource } from '@contracts';
+import type { ClearZone, DistrictManifest, FarData, GroundId, GroundPatch, LatLon, LocalClear, LocalGround, LocalPatch, LocalTree, TerrainPatch, TileKey, TileSource, TreeRow } from '@contracts';
 import type { GatewayFile } from '@contracts/ext/gateways.ts';
-import { parseTileKey, type GeoFrame } from '@core';
-import { TILE_SIZE, circleOf, osmKey } from '@kit/world/index.ts';
+import { hash2, parseTileKey, type GeoFrame } from '@core';
+import { circleOf, groundIndex, insideRing, osmKey, TILE_SIZE, TREE_KINDS } from '@kit/world/index.ts';
 import type { DistrictMap } from './district-map.ts';
 import type { FarGrid } from './far-grid.ts';
 
@@ -25,7 +25,9 @@ interface Clear {
   tiles: ReadonlySet<TileKey>;
 }
 
-export type TileEdits = Pick<TileSource, 'patches' | 'clears' | 'districts' | 'overrides' | 'openings'>;
+interface Ground extends Box { zone: LocalGround }
+
+export type TileEdits = Pick<TileSource, 'patches' | 'clears' | 'grounds' | 'planted' | 'districts' | 'overrides' | 'openings'>;
 /** Mean terrain height inside the shapes, from the tiles they cover. */
 export type AverageFn = (tiles: readonly TileKey[], shape: Shape) => Promise<number>;
 
@@ -36,6 +38,8 @@ export class Zones {
   readonly broken: string[] = [];
   readonly #patches: Patch[] = [];
   readonly #clears: Clear[] = [];
+  readonly #grounds: Ground[] = [];
+  readonly #planted: LocalTree[] = [];
   readonly #overrides = new Map<TileKey, Record<string, TileSource['overrides'][string]>>();
   readonly #averages = new Map<Patch, Promise<number>>();
   readonly #frame: GeoFrame;
@@ -66,6 +70,8 @@ export class Zones {
     };
     for (const d of manifests) {
       for (const p of d.terrain ?? []) careful(`${d.id}: terrain`, () => this.#patches.push(this.#patch(p)));
+      for (const g of d.ground ?? []) careful(`${d.id}: ground`, () => this.#grounds.push(this.#ground(g)));
+      for (const t of d.trees ?? []) careful(`${d.id}: trees`, () => this.#planted.push(...this.#row(t)));
       for (const c of d.clear ?? []) careful(`${d.id}: clear`, () => this.#clears.push(this.#clear(d.id, c, d.center, where)));
       for (const l of d.landmarks) {
         for (const p of l.terrain ?? []) careful(`${d.id}/${l.id}: terrain`, () => this.#patches.push(this.#patch(p)));
@@ -79,16 +85,31 @@ export class Zones {
     }
   }
 
+  /** The coarse picture of the city gets the same ground, otherwise a lawn would turn grey with distance. */
+  repaint(): void {
+    const { cell, width, height, x, z, data } = this.#far.ground;
+    for (const { zone, ...box } of this.#grounds) {
+      const to = new Map(zone.change), at = (v: number, corner: number, n: number): number => Math.min(n, Math.max(0, Math.round((v - corner) / cell)));
+      for (let j = at(box.z0, z, height); j < at(box.z1, z, height); j++) for (let i = at(box.x0, x, width); i < at(box.x1, x, width); i++) {
+        const c = j * width + i, next = to.get(data[c]!);
+        if (next !== undefined && insideRing(zone.polygon, x + (i + 0.5) * cell, z + (j + 0.5) * cell)) data[c] = next;
+      }
+    }
+  }
+
   async edits(key: TileKey): Promise<TileEdits> {
     const { tx, tz } = parseTileKey(key);
     // One node beyond the border belongs to the tile as well.
     const box: Box = { x0: tx * TILE_SIZE - 4, z0: tz * TILE_SIZE - 4, x1: (tx + 1) * TILE_SIZE + 4, z1: (tz + 1) * TILE_SIZE + 4 };
     const patches = await Promise.all(this.#patches.filter((p) => overlap(p, box, p.blend)).map(async (p): Promise<LocalPatch> => ({ ...p.shape, blend: p.blend, y: p.y === 'average' ? await this.#mean(p) : p.y })));
+    const grounds = this.#grounds.filter((g) => overlap(g, box, 0)).map((g) => g.zone), planted = this.#planted.filter(([x, z]) => x >= box.x0 && x < box.x1 && z >= box.z0 && z < box.z1);
     const openings = this.#openings?.[key], clears = this.#clears.filter((c) => c.tiles.has(key) || (c.box && overlap(c.box, box, 0))).map((c) => c.zone);
     return {
       patches,
       clears: openings?.out.length ? [...clears, { osm: openings.out.map(osmKey), what: ['buildings'] }] : clears,
       ...(openings && { openings }),
+      ...(grounds.length && { grounds }),
+      ...(planted.length && { planted }),
       overrides: this.#overrides.get(key) ?? {},
       districts: this.#styles(key, tx, tz),
     };
@@ -155,6 +176,36 @@ export class Zones {
   #patch(p: TerrainPatch): Patch {
     const { shape, box } = this.#shape(p.shape);
     return { shape, ...box, blend: p.blend, y: p.y };
+  }
+
+  #ground(g: GroundPatch): Ground {
+    const { shape, box } = this.#shape({ polygon: g.polygon }), index = (id: string): number => {
+      const i = groundIndex(id as GroundId);
+      if (i === undefined) throw new Error(`no kind of ground "${id}"`);
+      return i;
+    };
+    return { ...box, zone: { polygon: shape.polygon!, change: Object.entries(g.change ?? {}).map(([from, to]) => [index(from), index(to)] as const), pavers: g.pavers ?? false, kerbs: g.kerbs !== undefined } };
+  }
+
+  /** Trees at even distances along the line, each a little beside its place as gardeners plant them; those of `at` stand exactly there. */
+  #row({ kind, line = [], spacing = 0, at = [], height }: TreeRow): LocalTree[] {
+    const number = TREE_KINDS.indexOf(kind), points = line.map((p) => this.#frame.toLocal(p));
+    if (number < 0 || !(at.length || spacing > 1)) throw new Error(`a row of trees needs a known kind and a spacing, not "${kind}", ${spacing}`);
+    const out: LocalTree[] = at.map((p) => {
+      const { x, z } = this.#frame.toLocal(p);
+      return [x, z, number, height * (0.95 + 0.1 * hash2(Math.round(x), Math.round(z), 93))];
+    });
+    let wait = 0;
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1]!, b = points[i]!, l = Math.hypot(b.x - a.x, b.z - a.z);
+      let s = wait;
+      for (; s <= l; s += spacing) {
+        const x = a.x + ((b.x - a.x) * s) / l, z = a.z + ((b.z - a.z) * s) / l, dice = (salt: number): number => hash2(Math.round(x), Math.round(z), salt) - 0.5;
+        out.push([x + dice(91) * 0.7, z + dice(92) * 0.7, number, height * (1 + dice(93) * 0.2)]);
+      }
+      wait = s - l;
+    }
+    return out;
   }
 
   #clear(owner: string, c: ClearZone, anchor: LatLon, where: ReadonlyMap<string, ReadonlySet<TileKey>>): Clear {

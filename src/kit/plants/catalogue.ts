@@ -1,10 +1,10 @@
 /** All free-standing plants in one table: what the vegetation of the map draws from. */
 import type { ModelBuilderApi, TreeKind } from '@contracts';
-import { judas, linden, olive, plane, shrub, streetTree, type PlantOptions } from './broadleaf.ts';
-import { cypress, palm, pine, stonePine } from './conifers.ts';
+import { avenuePlane, judas, linden, olive, plane, shrub, streetTree, type PlantOptions } from './broadleaf.ts';
+import { cedar, cypress, oldPine, palm, pine, stonePine } from './conifers.ts';
 import { tulipBed } from './garden.ts';
 
-export type PlantId = Exclude<TreeKind, 'generic'> | 'street-tree' | 'stone-pine' | 'shrub' | 'tulips';
+export type PlantId = Exclude<TreeKind, 'generic'> | 'street-tree' | 'shrub' | 'tulips';
 
 export interface PlantDef {
   id: PlantId;
@@ -27,6 +27,9 @@ export const PLANTS: readonly PlantDef[] = [
   { id: 'linden', draw: linden, sizes: [[14.5, 4.4], [11.5, 3.7], [17, 5.2]], trunk: 0.28, sway: 0.8 },
   { id: 'palm', draw: palm, sizes: [[9, 3.4], [12, 2.3], [6, 3.2]], trunk: 0.35, sway: 1 },
   { id: 'olive', draw: olive, sizes: [[5.4, 2.6], [4.4, 2.1], [6.6, 3.2]], trunk: 0.28, sway: 0.7 },
+  { id: 'avenue-plane', draw: avenuePlane, sizes: [[19, 4.8], [16.5, 4.3]], trunk: 0.6, sway: 0.6 },
+  { id: 'cedar', draw: cedar, sizes: [[16, 5.2], [11, 3.9]], trunk: 0.3, sway: 0.5 },
+  { id: 'old-pine', draw: oldPine, sizes: [[17, 4.7], [15.5, 5], [19, 4.4]], trunk: 0.32, sway: 0.5 },
   { id: 'shrub', draw: shrub, sizes: [[1.7, 1.05], [2.3, 1.3], [0.85, 1.15]], trunk: 0, sway: 1 },
   { id: 'tulips', draw: (b) => tulipBed(b), sizes: [[0.5, 2.1]], trunk: 0, sway: 0.3 },
 ];

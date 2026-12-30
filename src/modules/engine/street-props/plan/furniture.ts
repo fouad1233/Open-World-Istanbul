@@ -83,7 +83,7 @@ export function openGround(p: Planner, lit: LampMap): void {
     const px = x + rng.range(-3, 3), pz = z + rng.range(-3, 3), roll = rng.next(), yaw = Math.round(rng.range(0, 8)) * (Math.PI / 4);
     if (!site.inside(px, pz) || site.ground(px, pz) !== 'plaza' || site.toBlock(px, pz) < 3.5) continue;
     const { quarter } = p.area(px, pz);
-    if (lit.clear(px, pz, 21) && p.place(OLD_LAMP[quarter], px, pz, yaw)) {
+    if (lit.clear(px, pz, 21) && p.place(site.campus(px, pz) ? 'lamp-campus' : OLD_LAMP[quarter], px, pz, yaw)) {
       lit.add(px, pz);
       p.place(BENCH[quarter], px + 1.3, pz, yaw, {});
       continue;
@@ -103,7 +103,7 @@ function parkPaths(p: Planner, lit: LampMap): void {
       if (!p.site.inside(q.x + nx * out, q.z + nz * out) || !green.has(p.site.ground(q.x + nx * out, q.z + nz * out))) continue;
       const yaw = directionToYaw(-nx, -nz), { quarter } = p.area(q.x, q.z);
       if (n % 2 === 0) {
-        if (lit.clear(q.x, q.z, 18) && p.slide('lamp-park', q.x, q.z, nx, nz, street.half, street.half + 2, yaw, { soft: true })) lit.add(q.x, q.z);
+        if (lit.clear(q.x, q.z, 18) && p.slide(p.site.campus(q.x, q.z) ? 'lamp-campus' : 'lamp-park', q.x, q.z, nx, nz, street.half, street.half + 2, yaw, { soft: true })) lit.add(q.x, q.z);
       } else if (n % 4 === 1) p.slide(BENCH[quarter], q.x, q.z, nx, nz, street.half + 0.2, street.half + 2, yaw, { soft: true });
       else p.slide('bin-litter', q.x, q.z, nx, nz, street.half + 0.1, street.half + 1.5, yaw, { soft: true });
     }

@@ -12,6 +12,7 @@ function row(b: ModelBuilderApi, ids: readonly kit.PlantId[]): void {
   }
 }
 export const planes = (b: ModelBuilderApi): void => row(b, ['plane']);
+export const campus = (b: ModelBuilderApi): void => row(b, ['avenue-plane', 'cedar', 'old-pine']);
 export const streets = (b: ModelBuilderApi): void => row(b, ['street-tree', 'linden']);
 export const small = (b: ModelBuilderApi): void => row(b, ['judas', 'olive', 'shrub']);
 export const conifers = (b: ModelBuilderApi): void => row(b, ['cypress', 'stone-pine', 'pine']);

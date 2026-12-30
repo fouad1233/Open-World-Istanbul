@@ -1,0 +1,22 @@
+name: An idea / Bir fikir
+description: Something the game should have. Oyunda olması gereken bir şey.
+title: ""
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What can the player do then? / Oyuncu ne yapabilecek?
+    validations: { required: true }
+  - type: textarea
+    id: like
+    attributes:
+      label: Where in the real Istanbul, or in which game, is it like that? / Gerçek İstanbul'da nerede, ya da hangi oyunda böyle?
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who builds it? / Kim yapsın?
+      options:
+        - Somebody else may take it / Başkası yapabilir
+        - I do it myself, or my agent does / Ben yapacağım ya da ajanım yapacak
+    validations: { required: true }

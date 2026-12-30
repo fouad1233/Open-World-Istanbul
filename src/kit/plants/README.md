@@ -28,6 +28,9 @@ potPlant(b, 'laurel');                                      // geranium, laurel,
 | `cypress` servi | 15, 11, 18; about 1.4 wide |
 | `stonePine` fıstık çamı, `pine` | 14, 11, 17 and 15, 12, 19 |
 | `judas` erguvan | 6.6, 5.2, 8; in flower |
+| `avenuePlane` | 19/4.8, 16.5/4.3: cut back long ago, white arms from the foot, narrow crown |
+| `cedar` sedir | 16/5.2, 11/3.9, flat storeys |
+| `old-pine` old kızılçam | 17/4.7, 15.5/5 forked, 19/4.4, thick grey trunk |
 | `linden`, `olive`, `palm` | three each |
 | `streetTree` | 10 round, 13 upright, 9 wide and light, 5.2 clipped ball |
 | `shrub` | laurel 1.7, oleander 2.3, low green 0.85 |
@@ -38,6 +41,6 @@ potPlant(b, 'laurel');                                      // geranium, laurel,
   Never give LOD 1 dice of its own. `grow` in a `CrownSpec` is the one number to turn when it covers too much or too little.
 - **Light.** The normals of a spray follow the outside of the crown, `ao` darkens what lies inside and below. This makes the volume; do not flatten it.
 - A model with one of these trees spends its own triangle budget. Trees that only decorate the map belong into the map data or the ground classes: the `vegetation` module draws them for almost nothing.
-- Add a plant: a function in one of the files, a line in `PLANTS` with the measured size. The list may hold 32 shapes. The map stores numbers of `SHAPES` nowhere, so the order is free.
+- Add a plant: a function in one of the files, a line in `PLANTS` with the measured size. The list may hold 64 shapes (`instance.ts` of the vegetation module), 36 are taken. The map stores numbers of `SHAPES` nowhere, so the order is free.
 
 **Look:** `npm run -s shot -- model dev/samples/plants.ts --export planes --views eye-front` (or `streets`, `small`, `conifers`, `palms`, `garden`).

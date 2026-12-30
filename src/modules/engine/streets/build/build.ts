@@ -1,7 +1,7 @@
 import type { BridgeWay, StreetTile } from '@contracts/ext/streets.ts';
 import type { TileData } from '@contracts';
 import { hash2 } from '@core/math/index.ts';
-import { GROUND } from '@kit/world/index.ts';
+import { GROUND, groundIndex } from '@kit/world/index.ts';
 import { lookIndex, LOOKS, lookOf } from '../looks.ts';
 import { buildAirfield, buildSlabJoints } from './airfield.ts';
 import { buildBarriers } from './barriers.ts';
@@ -10,13 +10,14 @@ import { MeshWriter, SolidWriter } from './buffers.ts';
 import { collisionCells } from './cells.ts';
 import { type BuiltDeck, buildDecks, deckAt, deckTops } from './decks.ts';
 import { drape, type Sink } from './drape.ts';
+import { buildEdging } from './edging.ts';
 import { buildFixtures, buildGutters } from './fixtures.ts';
 import { buildKerbs, type Kerbs, kerbTops } from './kerbs.ts';
 import { simplify } from './line.ts';
 import { MARK } from './mark-kinds.ts';
 import { type DeckTop, MarkWriter } from './marks.ts';
 import { buildPaint, OIL_REACH } from './paint.ts';
-import { isAsphalt, layAngle, LIFT, middleOf, Plan, RAISED } from './plan.ts';
+import { isAsphalt, isTraffic, layAngle, LIFT, middleOf, Plan, RAISED } from './plan.ts';
 import { polygonOf, type Region, regionArea } from './region.ts';
 import { buildQuay } from './quay.ts';
 import { Relief } from './relief.ts';
@@ -25,6 +26,7 @@ import { buildVerges } from './verges.ts';
 
 /** Corners flatter than this many metres are left out. */
 const CORNER = 0.03;
+const PATH = groundIndex('path');
 
 /** All geometry of one tile. Pure: the same tile gives the same result, in a worker or in a test. */
 export function buildStreets(tile: TileData, ways: readonly BridgeWay[] = [], walls: readonly Float32Array[] = []): StreetTile {
@@ -37,7 +39,7 @@ export function buildStreets(tile: TileData, ways: readonly BridgeWay[] = [], wa
   const raised: Array<[number, number]> = [], kerbs: Kerbs = { lines: [], tops: [] }, paving = new Paving(plan, ground);
   for (const { region, ground: g } of polygons) {
     const [x, z] = middleOf(region), wx = Math.round(tile.x + x), wz = Math.round(tile.z + z), id = GROUND[g].id;
-    const look = lookOf(id, regionArea(region), wx, wz), seed = Math.floor(hash2(wx, wz, 70) * 255), full = RAISED[g], from = ground.triangles;
+    const look = lookOf(id, regionArea(region), wx, wz, plan.paving(x, z)?.pavers), seed = Math.floor(hash2(wx, wz, 70) * 255), full = RAISED[g], from = ground.triangles;
     if (look < 0) continue;
     const stairs = id === 'steps' && buildStairs(plan, region, seed, ground);
     if (!stairs) paving.lay(region, look, full, seed);
@@ -53,13 +55,16 @@ export function buildStreets(tile: TileData, ways: readonly BridgeWay[] = [], wa
   if (tile.deckMarks) buildPaint(plan, tile.deckMarks, marks, (x, z) => deckAt(decks, x, z)?.built.top);
   else paintWays(plan, ways, decks, marks);
   buildAirfield(plan, marks);
-  for (const p of polygons) if (isAsphalt(p.ground)) buildVerges(plan, p.region, markMesh);
+  // Streets that end at a lawn: a kerb where a district wants one, elsewhere dust.
+  const edged = new Set(polygons.filter((p) => (isTraffic(p.ground) || p.ground === PATH) && plan.paving(...middleOf(p.region))?.kerbs));
+  for (const p of polygons) if (isAsphalt(p.ground) && !edged.has(p)) buildVerges(plan, p.region, markMesh);
   buildBarriers(plan, solid, screens, boxes);
   buildQuay(plan, walls, solid);
 
   // Detail that is drawn near the camera only comes last.
   const groundBase = ground.triangles, markBase = markMesh.triangles;
   kerbTops(kerbs, ground);
+  for (const p of edged) buildEdging(plan, p.region, p.ground, 128, ground);
   buildGutters(plan, kerbs.lines, markMesh);
   buildFixtures(plan, kerbs.lines, marks);
   buildSlabJoints(plan, marks);

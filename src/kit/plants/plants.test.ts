@@ -58,5 +58,5 @@ describe('plants', () => {
     }
   });
 
-  it('numbers fit into the instance data of the map', () => expect(SHAPES.length).toBeLessThanOrEqual(32));
+  it('numbers fit into the instance data of the map', () => expect(SHAPES.length).toBeLessThanOrEqual(64));
 });

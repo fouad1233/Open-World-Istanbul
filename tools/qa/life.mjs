@@ -8,12 +8,11 @@
  *
  * One line per step: ok or FAIL, what the player read and what changed. Pictures: <out>-<state>.png.
  */
-import { createRequire } from 'node:module';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { launchBrowser } from '../lib/browser.mjs';
+import { launchBrowser, loadPlaywright } from '../lib/browser.mjs';
 import { browserSlot, devServer } from '../lib/dev-server.mjs';
 import { patiently } from '../lib/patience.mjs';
 import { Life } from './life/player.mjs';
@@ -28,12 +27,7 @@ const { values: o } = parseArgs({
 });
 const out = resolve(process.cwd(), o.out), [width, height] = o.size.split('x').map(Number);
 
-let playwright;
-try {
-  playwright = createRequire(import.meta.url)('playwright');
-} catch {
-  playwright = createRequire(`${process.execPath}/../../lib/node_modules/`)('playwright');
-}
+const playwright = loadPlaywright();
 
 const base = o.url ?? `${await devServer()}/index.html`, release = await browserSlot('heavy'), browser = await launchBrowser(playwright);
 const tab = await browser.newPage({ viewport: { width, height } }), deadline = performance.now() + Number(o.limit) * 1000, g = new Life(tab, out, deadline);

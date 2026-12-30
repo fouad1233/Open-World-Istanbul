@@ -1,0 +1,41 @@
+name: A fault / Bir hata
+description: Something in the game is broken. Oyunda bir şey bozuk.
+title: ""
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you see, what did you expect? / Ne oldu, ne olmalıydı?
+    validations: { required: true }
+  - type: input
+    id: where
+    attributes:
+      label: Where in the game? / Oyunun neresinde?
+      description: "F3 shows latitude and longitude. F3 tuşu enlem ve boylamı gösterir."
+      placeholder: "41.03690, 28.98510, at night, driving"
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: How does it happen again? / Nasıl tekrarlanıyor?
+      placeholder: |
+        1.
+        2.
+  - type: textarea
+    id: picture
+    attributes:
+      label: Picture or film of the game, the fault marked / Oyundan görüntü, hata işaretli
+      description: Drop it here. Buraya sürükle.
+    validations: { required: true }
+  - type: input
+    id: device
+    attributes:
+      label: Device, browser, graphics card / Cihaz, tarayıcı, ekran kartı
+      placeholder: "MacBook Air M1, Chrome 149 · Galaxy S26 · Windows program 0.11"
+    validations: { required: true }
+  - type: textarea
+    id: panel
+    attributes:
+      label: Text of the F3 panel, if you can / Yapabilirsen F3 panelindeki yazı
+      render: text

@@ -48,7 +48,7 @@ export function lamps(p: Planner, lit: LampMap): void {
         if (wide && !street.lanes[1] && p.slide('lamp-road-double', x, z, place.dz, -place.dx, half, half + 3, yaw, { soft: true, lane: 'none' })) break row;
         // Medians of motorways are narrow and carry a barrier; the posts stand in its line.
         if (fast && !street.lanes[1] && p.post('lamp-road-double', x, z, place.dz, -place.dx, half, half + 4, yaw)) break row;
-        const kind = lampFor(street, quarter, site.toSea(x, z)), foot = cls === 'pedestrian', from = foot ? Math.max(1.4, half - 1.6) : half, to = foot ? half + 2 : half + 2.2;
+        const kind = site.campus(x, z) && !FAST.has(cls) ? 'lamp-campus' : lampFor(street, quarter, site.toSea(x, z)), foot = cls === 'pedestrian', from = foot ? Math.max(1.4, half - 1.6) : half, to = foot ? half + 2 : half + 2.2;
         const onWall = (): boolean => {
           const w = p.walls.near(x + nx * half, z + nz * half, foot ? 4 : 5);
           return !!w && w.distance > 0.2 && p.hang(WALL_LAMP[quarter], w.x, w.z, w.wall.nx, w.wall.nz);

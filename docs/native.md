@@ -1,0 +1,55 @@
+# The game without a browser
+
+Is there a tool that turns three.js into a native program, and would the game be faster? Looked up on 30 December 2026 in the repositories, documents and release pages themselves; **read, not run**, unless it says measured.
+
+```mermaid
+flowchart LR
+  TS[our TypeScript<br/>and three.js r188] --> B[browser, Electron<br/>V8, Dawn] --> G[Metal, Vulkan, D3D12]
+  TS --> H[native host<br/>another JavaScript engine,<br/>wgpu or Dawn in the same process] --> G
+  TS --> C[ahead-of-time compiler<br/>machine code or C, C++] --> G
+  W[WGSL shaders] --> G
+```
+
+## Where a frame spends its time
+
+Measured with the heat test of the game (`?heat=600`) on a MacBook with an M1, version 0.10.1, level *low*, 30 pictures a second:
+
+| | Milliseconds per picture |
+| --- | --- |
+| graphics card | 15 to 20 |
+| processor, all our JavaScript | 3.6 to 7 |
+
+Both work at the same time, so the slower one sets the pace. A compiler for our code can only shorten the second row. The first row is shaders: WGSL becomes the same Metal or Vulkan code whether a browser or a native program hands it over. **Fewer operations per pixel
+make the game faster and cooler, another language does not** (#54).
+
+What others measured: hand-written C++ is about as fast as V8 up to twice as fast in ordinary number code, two to five times with vector instructions ([Benchmarks Game](https://benchmarksgame-team.pages.debian.net/benchmarksgame/performance/nbody.html)). JavaScript compiled
+ahead of time is not C++: a game on Static Hermes took 17.4 to 19.6 ms of processor time per picture, on V8 14.9 to 16.6 ([ThreeNative, #1023](https://github.com/ThreeNativeHQ/threenative-engine/pull/1023)). Nobody has published a measurement in which a compiled three.js game beats the browser.
+On iOS the case is different: apps may not compile while they run, so V8 would only interpret there.
+
+## What exists
+
+| Project | What it does with three.js | Systems | Why it is not enough for us |
+| --- | --- | --- | --- |
+| [ThreeRT](https://github.com/meshy-dev/ThreeRT), MIT | runs `WebGPURenderer` r188 with TSL on JavaScriptCore and wgpu, no browser; workers, WebAssembly, Web Audio with panners, pointer lock; HTML over the picture on macOS and Windows | macOS, Windows, Linux; Android and iOS with a renderer of its own | the closest. See below |
+| [react-native-webgpu](https://github.com/wcandillon/react-native-webgpu), MIT | three.js on Dawn inside React Native | iOS, Android, macOS | no DOM: the whole interface anew; WebAssembly in Hermes not shown |
+| [Mystral Native](https://github.com/mystralengine/mystralnative), MIT | runs WebGPU JavaScript on V8, JavaScriptCore or QuickJS | desktop; phones only to embed | no DOM, workers on the main thread |
+| [ThreeNative](https://github.com/ThreeNativeHQ/threenative-engine), MIT | keeps the interface of three.js over an engine in C++; can run stock three.js | desktop, Android | other renderer, r185 |
+| [Perry Three.js](https://www.perryts.com/en/threejs/) | compiles three.js r186, HTML and CSS ahead of time to machine code | macOS, Windows, Linux, iOS, Android | a preview nobody can download; says itself that script-heavy scenes cost several times more than in V8 |
+| [porth](https://github.com/endel/porth) on [Porffor](https://github.com/CanadaHonk/porffor), MIT | compiles to C, then to a program | macOS, Windows, iOS | WebGPU only on macOS, no Android, hardly any DOM; one person's experiment |
+| [geatsc](https://www.npmjs.com/package/@geastack/compiler) with [Skytail](https://github.com/geastack/skytail) | compiles typed TypeScript with three.js r185 to C++ | macOS, Xbox | shown for one small WebGL game |
+| [three.c](https://github.com/monteslu/three.c), [three-rs](https://github.com/oneilltomhq/three-rs), MIT | three.js written again in C and Rust | desktop | our 242,000 lines would have to be written again too |
+
+Nobody offers what we would need from a compiler: an existing `WebGPURenderer` game with compute passes, workers, Rapier, Web Audio and an HTML interface, unchanged, as a program for macOS and Android. Writing one anew means doing what these projects have not finished in years.
+
+## What the game would need on ThreeRT
+
+| Here | There |
+| --- | --- |
+| three.js r188, TSL, Vite, one `index.html` | the same; the build takes the page itself |
+| Rapier (WebAssembly), 60 kinds of work in workers | documented |
+| 73 files that touch the DOM | macOS and Windows: a system web view over the picture. On macOS sizes are known later than in a browser and scripts cannot scroll. Linux: none. Android: a page is not documented for this case |
+| canvas and `createImageBitmap` in workers: textures of all surfaces, tiles of the map, shop windows and their lettering, skin of the player | not there: these have to move to the main thread or into the build |
+| materials on Android | drawn by ThreeRT's own renderer, so every material has to be looked at again |
+
+**Order that makes sense:** first fewer operations per pixel (#54), it helps every device at once. Then a trial of ThreeRT on macOS with one question: does the same picture take less time than in Electron? For Android the page itself, installed from Chrome, already runs on WebGPU at the
+speed that a wrapper would have.

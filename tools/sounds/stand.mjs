@@ -4,18 +4,12 @@
  * Writes <name>.wav and <name>.json (requests, seconds, processor time of the audio threads). `stand.py` reads them.
  */
 import { closeSync, mkdirSync, openSync, readdirSync, readFileSync, writeFileSync, writeSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import { launchBrowser } from '../lib/browser.mjs';
+import { launchBrowser, loadPlaywright } from '../lib/browser.mjs';
 import { browserSlot, devServer } from '../lib/dev-server.mjs';
 import { slowLine } from './stand-line.mjs';
 
-let playwright;
-try {
-  playwright = createRequire(import.meta.url)('playwright');
-} catch {
-  playwright = createRequire(`${process.execPath}/../../lib/node_modules/`)('playwright');
-}
+const playwright = loadPlaywright();
 const [folder, name, query = ''] = process.argv.slice(2);
 mkdirSync(folder, { recursive: true });
 

@@ -47,6 +47,27 @@ export function pine(b: ModelBuilderApi, o: PlantOptions = {}): void {
   });
 }
 
+/** Kızılçam of an old park: thick grey trunks that lean to the light or fork at the height of a man, needles only high up. */
+export function oldPine(b: ModelBuilderApi, o: PlantOptions = {}): void {
+  const s = at([
+    { h: 17, r: 4.7, low: 8.4, seed: 193, thick: 0.27, stems: 1, lean: [1.9, 0.8] as const }, { h: 15.5, r: 5, low: 7.6, seed: 197, thick: 0.18, stems: 2, lean: [-0.6, 0.9] as const },
+    { h: 19, r: 4.4, low: 9.6, seed: 199, thick: 0.31, stems: 1, lean: [-0.8, -0.5] as const },
+  ], o);
+  crown(b, {
+    seed: s.seed, bottom: s.low, top: s.h, radius: s.r, clouds: 19, cloud: 0.37, taper: 0.4, squash: 0.55, profile: (t) => (1 - 0.5 * t) * (0.84 + 0.16 * Math.cos(t * 22)), leaves: { mat: 'leaves-pine', tints: ['#5a7a48', '#4d6b3f', '#6a8652', '#7d8558'] },
+    sprays: 1010, grow: 0.83, spray: s.r * 0.25, droop: -0.12, lean: s.lean, wood: { mat: 'bark', tint: '#a8998a', r: s.thick, fork: s.low - 2.8, boughs: 8, lumps: 0.08, stems: s.stems, bole: s.stems > 1 ? 1.9 : 0 },
+  });
+}
+
+/** Sedir: flat storeys of blue-green needles on level boughs, wide at the foot, the tip leaning over. */
+export function cedar(b: ModelBuilderApi, o: PlantOptions = {}): void {
+  const s = at([{ h: 16, r: 5.2, low: 2.2, seed: 181 }, { h: 11, r: 3.9, low: 1.2, seed: 191 }], o);
+  crown(b, {
+    seed: s.seed, bottom: s.low, top: s.h, radius: s.r, clouds: 22, cloud: 0.38, taper: 0.5, squash: 0.45, profile: (t) => (1 - 0.9 * t) * (0.82 + 0.18 * Math.cos(t * 34)), leaves: { mat: 'leaves-pine', tints: ['#5a7458', '#4c6650', '#68815f', '#56705c'] },
+    sprays: 1010, grow: 0.84, spray: s.r * 0.24, droop: 0.3, wood: { mat: 'bark', tint: '#7d7265', r: s.h * 0.018, fork: s.low, boughs: 9 },
+  });
+}
+
 const rngLean = (seed: number): number => (seed % 5) * 0.2 - 0.4;
 
 /** Palmiye: the thick date palm of parks and the thin fan of the shore road. */

@@ -71,6 +71,20 @@ export OWI_CACHES=<other tree>/tools/geo/.cache      # where to look for the cac
 OWI_WORLD=istanbul $PY pack.py       # a new version of the first frame goes to .cache/istanbul/packed: join.py --base puts it under the parts
 ```
 
+### A few streets only
+
+`worlds/istanbul/measured.json` holds what somebody measured on the spot, it beats OpenStreetMap: `widths` of roads by way id, `points` of streets that lie elsewhere (every line through such a point follows), `paving` for corners and mouths
+that are no band of even width. `owi_geo/measured.py` gives it to the compiler, `openRoads` of `kit/world` reads widths and points for the lanes. After a change the map need not be made again:
+a small world in the same frame gives its streets to the finished tiles, everything else in them stays.
+
+```bash
+export OWI_WORLD=istanbul-gtu        # its bounds reach a little beyond the tiles; the cache needs links to marmara.osm.pbf and the four dem_*.tif
+$PY fetch.py; $PY extract.py; $PY terrain.py; $PY surfaces.py; $PY buildings.py      # half a minute
+$PY graft.py --check 63_45 64_45     # which columns would change
+$PY graft.py 63_45 64_45
+node --experimental-strip-types --no-warnings gateways.ts      # the list of passages through houses belongs to one state of the tiles
+```
+
 How the two meet: the frame of a part reaches two columns of tiles over the border. Inside the base every height of the ground, of roads and of rails is known and
 fixed, the new ones go on from there; a part takes over the shared height nodes of the border tiles bit by bit. Roads get a point exactly on the border, `join.py` ties
 the two ends of one OSM way together and prints what it found (166 roads, heights at most 4 cm apart before they are tied). Nodes, edges and boxes of the base keep their
