@@ -1,5 +1,5 @@
-import type { TileData } from '@contracts';
-import { GROUND, groundIndex, TILE_SIZE } from '@kit/world/index.ts';
+import type { LocalGround, TileData } from '@contracts';
+import { GROUND, groundIndex, insideRing, TILE_SIZE } from '@kit/world/index.ts';
 import type { Relief } from './relief.ts';
 import { area2, type Region } from './region.ts';
 
@@ -64,6 +64,11 @@ export class Plan {
       else if (cut[0] > cut[1]) cut.reverse();
       for (let k = 0; k + 1 < cut.length; k += 2) this.#cells.fill(ground + 1, z * ROW + Math.max(0, Math.ceil(cut[k] - 0.5)), z * ROW + Math.max(0, Math.min(ROW, Math.ceil(cut[k + 1] - 0.5))));
     }
+  }
+
+  /** The last area around a place whose streets a district lays or paints in its own way. */
+  paving(x: number, z: number): LocalGround | undefined {
+    return this.tile.paving?.findLast((p) => insideRing(p.polygon, this.tile.x + x, this.tile.z + z));
   }
 
   /** Ground class of the crisp polygon here, -1 = none. */

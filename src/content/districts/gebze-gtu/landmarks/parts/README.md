@@ -10,7 +10,7 @@ flowchart LR
   S[skins.ts<br/>colours] --> D
   R[roof.ts<br/>solar field, lift house, plant, lantern] --> M[landmarks]
   B & E --> M
-  H[hall.ts] & K[brick-block.ts] & C[carport.ts] & P[signpost.ts] --> M
+  H[hall.ts] & K[brick-block.ts] & C[carport.ts] & P[signpost.ts] & A[along.ts<br/>strips and kerbs] --> M
 ```
 
 ```ts
@@ -30,6 +30,7 @@ solar(b, 30, 12, { y: roof, z: -13 });
 | `hall.ts` | steel hall with open gables: the two aerospace halls |
 | `brick-block.ts` | the two dark brick institutes and their screen of branches |
 | `carport.ts`, `signpost.ts` | solar car parks, direction signs |
+| `along.ts` | what runs along a line on the ground: `strip` of paving, `paintedKerb` in yellow and white, colours of pavers and cycle lanes |
 | `make-lanes.mjs` → `lanes.json` | lays the cycle ways of the map on the ground, terrain patches of the district included |
 
 **Levels:** LOD 0 has real recesses and bars, LOD 1 flat glass on a closed wall, LOD 2 one strip of glass per storey. A dress decides by `f.b.lod`.

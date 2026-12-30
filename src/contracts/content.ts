@@ -6,6 +6,7 @@ import type { LatLon, LocalText, Vec3, Weighted } from './common.ts';
 import type { ColliderShape, Lod } from './model.ts';
 import type { ModelBuilderApi } from './builder.ts';
 import type { GameContext } from './kernel.ts';
+import type { GroundId, TreeKind } from './tile.ts';
 import type { RailKind } from './world.ts';
 
 export type FacadeStyle =
@@ -111,6 +112,26 @@ export interface TerrainPatch {
   blend: number;
 }
 
+/** Ground that the map does not know or has wrong, inside an outline. Later entries win. */
+export interface GroundPatch {
+  polygon: readonly LatLon[];
+  /** Kind on the map -> kind in the game; what is not listed stays. The map calls everything `yard` that it does not describe. */
+  change?: Partial<Record<GroundId, GroundId>>;
+  /** Streets of stone, walks and paths are laid with grey interlocking pavers. */
+  pavers?: boolean;
+  /** Paint of the kerbs, a stone of each in turn. Roads that end at growing ground get a kerb as well. */
+  kerbs?: 'yellow-white';
+}
+
+/** Trees that the map does not know: one every `spacing` metres along a line. */
+export interface TreeRow {
+  kind: TreeKind;
+  line: readonly LatLon[];
+  spacing: number;
+  /** Metres to the tip; every tree is up to a tenth taller or lower. */
+  height: number;
+}
+
 /** Map objects that a landmark replaces. */
 export interface ClearZone {
   /** OpenStreetMap ids of building footprints: `w123456`, `r987`. Preferred: exact. */
@@ -163,6 +184,8 @@ export interface DistrictManifest {
   beads?: ReadonlyArray<{ at: LatLon; y: number; hint: LocalText }>;
   clear?: readonly ClearZone[];
   terrain?: readonly TerrainPatch[];
+  ground?: readonly GroundPatch[];
+  trees?: readonly TreeRow[];
   /** Per-building corrections by OSM id. */
   buildings?: Readonly<Record<string, { height?: number; floors?: number; facade?: FacadeStyle; roof?: RoofStyle; color?: string }>>;
 }

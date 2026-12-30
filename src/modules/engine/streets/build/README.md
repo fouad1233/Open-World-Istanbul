@@ -22,4 +22,6 @@ flowchart TB
 - **Stairs:** the height along the stairs is cut into equal risers of about 16.5 cm; a tread is never below the ground. Stairs that turn follow the contour lines.
 - **Vertex data** (`data`, 4 bytes): ground = look, seed, kerb paint, light · marks = kind, half width · 50, seed, half length / 25 m · screens = kind · 64 + height / 8 cm, colour · solid = colour, light.
 
+- **Kerbs of a district** (`GroundPatch` in `district.json`): `Plan.paving` tells which outline a place lies in. There every kerb is yellow and white (`PAINT.campus`), `edging.ts` adds the
+  kerbs that the map does not know, between a street or a path and growing ground, streets of stone get the look `pavers` and zebra crossings the mark `painted`.
 - **Airfields** (`airfield.ts`): runway, taxiway, stand and apron paint and lamps from `airfield.json` of a district pack, clipped to the tile.

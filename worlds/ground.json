@@ -31,5 +31,6 @@
   { "id": "quay", "surface": "concrete", "mat": "concrete", "color": "#a6a298", "walk": 1, "drive": false },
   { "id": "industrial", "surface": "concrete", "mat": "concrete-dark", "color": "#8a867e", "walk": 0.2, "drive": true },
   { "id": "water", "surface": "water", "mat": "dirt", "color": "#4f7480", "walk": 0, "drive": false, "note": "ponds and lakes above sea level" },
-  { "id": "sea", "surface": "water", "mat": "sand", "color": "#2f5b70", "walk": 0, "drive": false }
+  { "id": "sea", "surface": "water", "mat": "sand", "color": "#2f5b70", "walk": 0, "drive": false },
+  { "id": "grove", "surface": "dirt", "mat": "dirt", "color": "#4b5a34", "walk": 0.5, "drive": false, "trees": 1, "note": "planted umbrella pines on bare needles; no tile holds it, districts turn forest into it" }
 ]

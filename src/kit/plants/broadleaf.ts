@@ -20,6 +20,18 @@ export function plane(b: ModelBuilderApi, o: PlantOptions = {}): void {
   crown(b, { ...s, profile: dome, cloud: 0.36, leaves, droop: 0.3, wood: { mat: 'bark-plane', r: s.r, fork: s.fork, boughs: 7, lumps: 0.09 } });
 }
 
+/** Çınar of an old avenue: cut back long ago, so white arms rise steeply from a short thick foot and carry a narrow crown. */
+export function avenuePlane(b: ModelBuilderApi, o: PlantOptions = {}): void {
+  const s = pick([
+    { seed: 173, bottom: 6.4, top: 19, radius: 4.8, sprays: 1000, spray: 1.32, stems: 5, r: 0.29 },
+    { seed: 179, bottom: 5.6, top: 16.5, radius: 4.3, sprays: 1000, spray: 1.2, stems: 4, r: 0.29 },
+  ], o);
+  crown(b, {
+    ...s, profile: egg, clouds: 14, cloud: 0.42, leaves: { mat: 'leaves-plane', tints: ['#7c9a4a', '#8aa656', '#6d8b42', '#96ad5e'] }, droop: 0.2,
+    wood: { mat: 'bark-plane', tint: '#ebdfc8', r: s.r, fork: s.bottom, boughs: 5, stems: s.stems, bole: 2.1 },
+  });
+}
+
 /** Ihlamur: a dense, dark egg; its scent fills the streets in June. */
 export function linden(b: ModelBuilderApi, o: PlantOptions = {}): void {
   const s = pick([
