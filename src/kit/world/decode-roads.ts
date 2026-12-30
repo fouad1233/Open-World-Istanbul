@@ -1,5 +1,6 @@
 import type { RoadClass } from '@contracts';
-import widths from '../../../worlds/istanbul/widths.json' with { type: 'json' };
+import measured from '../../../worlds/istanbul/measured.json' with { type: 'json' };
+import world from '../../../worlds/istanbul/world.json' with { type: 'json' };
 import { openColumns } from '../../core/columns/columns.ts';
 import { ROAD_CLASSES } from './tables.ts';
 
@@ -39,8 +40,16 @@ export interface RoadData {
 
 export const roadClass = (roads: RoadData, edge: number): RoadClass => ROAD_CLASSES[roads.edges.class[edge]];
 
-/** Kerb to kerb as somebody measured it, by OSM way. The map compiler reads the same table (`extract.py`), so paving and lanes agree without a new `roads.owc`. */
-const MEASURED: Readonly<Record<string, number>> = widths;
+/** What somebody measured on the spot. The map compiler reads the same file (`owi_geo/measured.py`), so paving and lanes agree without a new `roads.owc`. */
+const WIDTHS: Readonly<Record<string, number>> = measured.widths;
+const local = ([lat, lon]: number[]): [number, number] => [(lon - world.origin[1]) * world.metresPerDegree.lon, (world.origin[0] - lat) * world.metresPerDegree.lat];
+const POINTS = measured.points.map((p) => ({ from: local(p.from), to: local(p.to) }));
+
+/** Puts the points of streets that the map has in a wrong place where they were measured. */
+function move(xz: Float32Array): Float32Array {
+  for (const { from: [x, z], to } of POINTS) for (let i = 0; i < xz.length; i += 2) if (Math.abs(xz[i] - x) < 0.3 && Math.abs(xz[i + 1] - z) < 0.3) xz.set(to, i);
+  return xz;
+}
 
 /** `roads.owc` -> typed arrays that can be handed to a worker as they are. */
 export async function openRoads(bytes: ArrayBuffer): Promise<RoadData> {
@@ -48,14 +57,14 @@ export async function openRoads(bytes: ArrayBuffer): Promise<RoadData> {
   const u8 = (name: string): Uint8Array => c.get(name) as Uint8Array, u32 = (name: string): Uint32Array => c.get(name) as Uint32Array;
   const size = c.get('e.size'), count = size.length, start = new Uint32Array(count + 1);
   for (let e = 0; e < count; e++) start[e + 1] = start[e] + size[e];
-  const osm = u32('e.osm'), width = c.floats('e.width').map((w, e) => MEASURED[osm[e]] ?? w);
+  const osm = u32('e.osm'), width = c.floats('e.width').map((w, e) => WIDTHS[osm[e]] ?? w);
   return {
-    nodes: { count: c.get('n.flags').length, xz: c.floats('n.xz'), flags: u8('n.flags') },
+    nodes: { count: c.get('n.flags').length, xz: move(c.floats('n.xz')), flags: u8('n.flags') },
     edges: {
       count, start, from: u32('e.from'), to: u32('e.to'), class: u8('e.class'), lanesForward: u8('e.lanesF'), lanesBackward: u8('e.lanesB'),
       speed: u8('e.speed'), width, flags: u8('e.flags'), name: u32('e.name'), osm,
     },
-    points: { count: start[count], xz: c.floats('pt.xz'), y: c.floats('pt.y') },
+    points: { count: start[count], xz: move(c.floats('pt.xz')), y: c.floats('pt.y') },
     names: c.meta.names,
   };
 }
