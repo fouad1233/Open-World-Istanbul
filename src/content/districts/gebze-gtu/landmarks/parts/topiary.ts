@@ -40,20 +40,19 @@ function skin(b: ModelBuilderApi, s: Skin): void {
     const n: Vec3 = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], l = Math.hypot(...n);
     return [l > 1e-12 ? [n[0] / l, n[1] / l, n[2] / l] : [0, 1, 0], l];
   };
-  const positions: number[] = [], normals: number[] = [], uvs: number[] = [], indices: number[] = [];
+  const positions: number[] = [], uvs: number[] = [], indices: number[] = [];
   let area = 0;
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
-    const [n, l] = normal(i / nu, j / nv), p = s.at(i / nu, j / nv);
-    area = Math.max(area, l);
+    const p = s.at(i / nu, j / nv);
+    area = Math.max(area, normal(i / nu, j / nv)[1]);
     positions.push(...p);
-    normals.push(...n);
     uvs.push(i * 0.35, p[1]);
     if (i < nu && j < nv) {
       const q = j * (nu + 1) + i;
       indices.push(q, q + 1, q + nu + 2, q, q + nu + 2, q + nu + 1);
     }
   }
-  b.mat('hedge', s.leaf.body).ao(b.detail ? 0.7 : 0.9).mesh(positions, indices, { normals, uvs }).ao(1);
+  b.mat('hedge', s.leaf.body).ao(b.detail ? 0.7 : 0.9).mesh(positions, indices, { uvs, smooth: true }).ao(1);
   if (b.lod === 2) return;
   const rng = new SeededRng(s.seed), list: Spray[] = [];
   for (let i = 0, tries = 0; i < s.twigs && tries < s.twigs * 8; tries++) {

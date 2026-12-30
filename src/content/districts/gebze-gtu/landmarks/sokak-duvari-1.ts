@@ -1,0 +1,16 @@
+import type { LandmarkBuilder } from '@contracts';
+import { busPost, cabinet, crossingSign, tarpaulin, wallPiece } from './parts/wall-piece.ts';
+
+/** Wall of the campus along the street, from the forecourt of the gate to the second pier: station sign, bus stop, crossing. Origin: middle of the piece at sea level, -Z looks north. */
+export default {
+  build: (b) => wallPiece(b, {
+    line: 'north', bays: [0, 1], first: true,
+    extras: (c, on) => {
+      on(0.4, 0.6, () => cabinet(c));
+      on(4.9, 2.2, () => crossingSign(c));
+      on(11.4, 0.45, () => busPost(c));
+      on(3.2, 0.03, () => c.at(0, 1.02, 0, () => tarpaulin(c, 3.4, 1.55, 'GTÜ - FATİH\\nTREN İSTASYONU')));
+      on(17, 0.03, () => c.at(0, 1.1, 0, () => tarpaulin(c, 3.3, 2)));
+    },
+  }),
+} satisfies LandmarkBuilder;

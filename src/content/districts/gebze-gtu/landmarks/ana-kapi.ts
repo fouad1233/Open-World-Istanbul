@@ -1,10 +1,11 @@
 import type { LandmarkBuilder, ModelBuilderApi, Vec2, Vec3 } from '@contracts';
 import { crown, ball } from '@kit/plants/index.ts';
-import { limb, spray, unit } from '@kit/plants/growth.ts';
+import { spray, unit } from '@kit/plants/growth.ts';
 import { SeededRng } from '@core';
 import { body, rect } from './parts/body.ts';
 import { glaze, over, plain, type Dress } from './parts/dress.ts';
 import type { Skin } from './parts/front.ts';
+import { kerbs, signs, southSide } from './parts/forecourt.ts';
 import { flexPost, liftGate, steelRail, swingGate, turnstile } from './parts/turnstile.ts';
 
 /**
@@ -30,6 +31,9 @@ export default {
     // The entry in the north has a pair of the same gates; the posts between its lanes stand further out.
     for (const x of [-8.9, -15.6]) b.at({ x, z: 3.6, ry: x < -10 ? 0 : Math.PI }, () => liftGate(b, 3.2));
     for (const [x, z] of [[10.4, -3.4], [9.5, -2.2], [-12.6, -16.8], [-12.65, -14.5], [-12.7, -12.2], [-12.8, -10]] as const) b.at(x, 0, z, () => flexPost(b));
+    kerbs(b);
+    signs(b);
+    southSide(b);
     b.light([1.1, 2.6, 2.2], { color: '#fff1d6', intensity: 130, range: 14, when: 'night' }).light([-1.2, 2, -4], { color: '#fff1d6', intensity: 60, range: 9, when: 'night' }).light([6.3, 1, -3], { color: '#fff1da', intensity: 260, range: 22, when: 'night' });
     b.anchor('photo.1', [1, 0, -22], Math.PI);
   },
@@ -65,7 +69,7 @@ function tower(b: ModelBuilderApi): void {
     b.mat('metal-painted', '#4a4c4e').cylinder(0.075, 3.2, { y: 1.9, segments: 8, top: 0.06 }).cylinder(0.022, 2.45, { y: 5.05, segments: 5 }).mat('metal-painted', '#e8e8e6').cylinder(0.05, 0.3, { y: 7, segments: 6 });
   });
   if (!b.detail) return;
-  b.at({ x: x0, y: 13.35, z: z0 + 3.5, ry: Math.PI / 2 }, () => b.mat(...INK).text('GTÜ', 1.12, { depth: 0.16, weight: 1.5 }));
+  b.at({ x: x0, y: 13.35, z: z0 + 3.5, ry: Math.PI / 2 }, () => b.mat(...INK).text('GTÜ', 1.12, { depth: 0.16, weight: 0.21 }));
   // Guard's window under the canopy.
   b.at({ x: x0, y: 1.05, z: 3.25, ry: Math.PI / 2 }, () => {
     b.mat('window', '#5b646a').box(1.95, 1.2, 0.03, { z: 0 }).mat('metal-painted', '#a7a8a6');
@@ -87,7 +91,7 @@ const screen: Dress = (f) => {
   for (let i = 0; i < n; i++) f.block(p, 0.1 + (i * (h - 0.3)) / n, w - p, 0.155 + (i * (h - 0.3)) / n + (b.detail ? 0 : 0.05), -0.05, -0.1);
   if (b.detail) for (const u of [0.32, 0.72]) f.block(p + (w - 2 * p) * u - 0.03, 0, p + (w - 2 * p) * u + 0.03, h - 0.12, -0.03, -0.1, false);
 };
-const ribbon = (panes: number, from: number, to: number): Dress => over(plain(WHITE), (f) => glaze(f, Math.max(0.02, from), 0.98, f.w - to, 2.2, 0.08, { grid: [panes, 1], frame: FRAME, tint: '#4d5a60' }));
+const ribbon = (panes: number, from: number, to: number): Dress => over(plain(WHITE), (f) => glaze(f, Math.max(0.02, from), 0.98, f.w - to, 2.2, -0.05, { grid: [panes, 1], frame: FRAME, tint: '#4d5a60' }));
 
 function house(b: ModelBuilderApi): void {
   const edge: Skin = ['concrete', '#6e6f70'];
@@ -106,11 +110,11 @@ function house(b: ModelBuilderApi): void {
   body(b, {
     plan: rect(-7.7, -4.05, 1.6, 7.3), storeys: [3.3], parapet: 0.2, coping: edge, wall: plain(WHITE),
     sides: {
-      front: over(plain(['stucco-white', '#d9dad8']), (f) => glaze(f, 0.15, 1.05, 1.15, 2.3, 0.1, { grid: [1, 1], frame: FRAME, tint: '#2c3432' })),
+      front: over(plain(['stucco-white', '#d9dad8']), (f) => glaze(f, 0.15, 1.05, 1.15, 2.3, -0.05, { grid: [1, 1], frame: FRAME, tint: '#2c3432' })),
       left: over(plain(WHITE), (f) => {
-        glaze(f, 0.1, 1.1, f.w - 0.9, 2.42, 0.1, { grid: [5, 1], frame: ['metal-painted', '#c9cbc9'], tint: '#6f7a78' });
+        glaze(f, 0.1, 1.1, f.w - 0.9, 2.42, -0.05, { grid: [5, 1], frame: ['metal-painted', '#c9cbc9'], tint: '#6f7a78' });
         f.skin(['metal-painted', '#b5561f']).block(1.6, 2.5, f.w, 2.8, 0.75);
-        if (b.detail) f.stand(f.w * 0.55, 3, (c) => c.mat(...INK).text('GEBZE TEKNİK ÜNİVERSİTESİ', 0.27, { depth: 0.05, weight: 1.2 }), 0.005);
+        if (b.detail) f.stand(f.w * 0.55, 3, (c) => c.mat(...INK).text('GEBZE TEKNİK ÜNİVERSİTESİ', 0.27, { depth: 0.05 }), 0.005);
       }),
     },
   });
@@ -178,8 +182,7 @@ function pot(b: ModelBuilderApi, tint: string, r: number, h: number, seed: numbe
   b.collideCylinder(r, h);
   if (seed === 9) return crown(b, { seed, bottom: h, top: h + 0.62, radius: 0.3, clouds: 7, cloud: 0.5, profile: ball, sprays: 220, spray: 0.13, leaves: { mat: 'leaves', tints: ['#5a7a3c', '#6b8a48', '#4b6a32'] } });
   const rng = new SeededRng(seed);
-  b.mat('bark', '#6d5a44');
-  limb(b, [[0, h * 0.8, 0], [0, h + 0.12, 0]], 0.06, 0.05, 7);
+  b.mat('bark', '#6d5a44').cylinder(0.055, h * 0.2 + 0.12, { y: h * 0.8, segments: 7 });
   for (let i = 0; i < 15; i++) {
     const a = i * 2.4 + rng.range(-0.2, 0.2), rise = 1.25 - (i / 15) * 1.15, l = rng.range(0.5, 0.72);
     let p: Vec3 = [0, h + 0.1, 0];
