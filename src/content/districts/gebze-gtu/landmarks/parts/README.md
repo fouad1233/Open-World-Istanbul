@@ -11,6 +11,9 @@ flowchart LR
   R[roof.ts<br/>solar field, lift house, plant, lantern] --> M[landmarks]
   B & E --> M
   H[hall.ts] & K[brick-block.ts] & C[carport.ts] & P[signpost.ts] & A[along.ts<br/>strips and kerbs] --> M
+  G[cut.ts<br/>axis, heights, rows of logs] --> U[altgecit.ts]
+  W[logs.ts, juniper.ts, laid.ts,<br/>fittings.ts, graffito.ts, under-bridge.ts] --> U
+  G --> D2[make-ground.mjs] --> DJ[(district.json: terrain, clear<br/>cut.json)]
 ```
 
 ```ts
@@ -31,7 +34,13 @@ solar(b, 30, 12, { y: roof, z: -13 });
 | `brick-block.ts` | the two dark brick institutes and their screen of branches |
 | `carport.ts`, `signpost.ts` | solar car parks, direction signs |
 | `along.ts` | what runs along a line on the ground: `strip` of paving, `paintedKerb` in yellow and white, colours of pavers and cycle lanes |
-| `make-lanes.mjs` → `lanes.json` | lays the cycle ways of the map on the ground, terrain patches of the district included |
+| `make-lanes.mjs` → `lanes.json` | lays the cycle ways of the map on the ground, terrain patches of the district included; leaves out zones whose `clear` names `roads` and `props`: there a landmark lays the street itself |
+| `cut.ts` + `cut.json` | the cut of the underpass as numbers: middle line, height of the road, rows of logs, ground beside it |
+| `make-ground.mjs` | digs the cut into the terrain: writes `terrain` and `clear` of `gtu-altgecit` and `cut.json`, and says how far the ground would come through the road |
+| `laid.ts` | `ribbon` between two lines with running texture metres, `Ground` = collision nobody sees, `castWall` = stained concrete with the joints of its formwork |
+| `logs.ts`, `juniper.ts` | retaining wall of stacked concrete logs, slope under spreading juniper |
+| `fittings.ts` | guard rail with round bars, mesh fence of the railway, lamp with a bent arm, orange lane posts |
+| `under-bridge.ts`, `graffito.ts` | the bridge over the road with name boards, ceiling, lamps; the spray paint on its west wall (own drawing) |
 
 **Levels:** LOD 0 has real recesses and bars, LOD 1 flat glass on a closed wall, LOD 2 one strip of glass per storey. A dress decides by `f.b.lod`.
 **Trap:** walls reach 1.2 m into the ground, so a model on a slope shows no gap; level the ground with `terrain` all the same.

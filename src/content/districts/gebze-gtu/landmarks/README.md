@@ -23,5 +23,5 @@ flowchart TB
 | aerial photograph or building site, details added | `nanoteknoloji` `harita-endustri` `biyomuhendislik` |
 | drawn campus map only | `elektronik-insaat` `isletme-fakultesi` `mimarlik-fakultesi` `merkezi-derslikler` `ogrenci-yemekhanesi` `hunkar-cesmesi-camii` `gtu-fatih-istasyonu` `gol-parki` |
 
-`otopark-*` are the solar car parks of 2026, `yon-*` the direction signs. `gtu-fatih-istasyonu` and `altgecit` stand on the level of the rails (`y` in `district.json`): change it when
-the railway profile of the map changes.
+`otopark-*` are the solar car parks of 2026, `yon-*` the direction signs. `gtu-fatih-istasyonu` stands on the level of the rails (`y` in `district.json`): change it when
+the railway profile of the map changes. `altgecit` has `y` 0 and absolute heights; its deck follows the rails in `parts/under-bridge.ts` (`bed`).
