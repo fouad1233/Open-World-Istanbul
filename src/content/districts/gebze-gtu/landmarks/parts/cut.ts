@@ -12,10 +12,13 @@ export const ROAD = 3.5, WEST = -5.8, EAST = 6.45, OUTER = 13.7;
 /** Pavement and cycle lane above the road. */
 export const RAISED = 0.14;
 
-/** Road surface. In the tunnel it falls to the south as in the film, but only half a metre: the game has the sea at y = 0. */
+/**
+ * Road surface. In the tunnel it falls to the south as in the film, but only a third of a metre: the game has the sea at y = 0. It begins to climb before the southern mouth,
+ * because the junction of the map lies high and a bus needs a hollow of more than a hundred metres radius: in a tighter one it hits the ramp with its nose.
+ */
 const PROFILE: readonly Vec2[] = [
-  [-73.1, 4.73], [-68, 4.77], [-64, 4.84], [-60, 4.9], [-56, 4.9], [-52, 4.74], [-48, 4.46], [-44, 4.12], [-40, 3.72], [-35, 3.08], [-30, 2.36], [-25, 1.74], [-20, 1.3], [-16, 1.09], [-12.9, 1.02], [0, 0.78], [12.9, 0.54],
-  [16, 0.76], [19, 1.16], [22, 1.72], [26, 2.5], [30, 3.26], [34, 4], [38, 4.7], [42, 5.36], [46, 5.97], [50, 6.55], [53, 6.98], [56, 7.42], [58.5, 7.5],
+  [-73.1, 4.73], [-68, 4.77], [-64, 4.84], [-60, 4.9], [-56, 4.9], [-52, 4.74], [-48, 4.46], [-44, 4.12], [-40, 3.72], [-35, 3.08], [-30, 2.36], [-25, 1.74], [-20, 1.3], [-16, 1.09], [-12.9, 1.02], [-6, 0.82], [0, 0.69], [6, 0.69], [10, 0.81], [12.9, 0.97],
+  [16, 1.25], [19, 1.63], [22, 2.08], [26, 2.77], [30, 3.47], [34, 4.16], [38, 4.83], [42, 5.45], [46, 6.03], [50, 6.59], [53, 7], [56, 7.42], [58.5, 7.5],
 ];
 /** Rows of logs along the four walls. */
 const ROWS: Record<'west' | 'east', readonly Vec2[]> = {

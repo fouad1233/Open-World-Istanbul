@@ -42,8 +42,8 @@ and the result in the place of `public/worlds/istanbul` of a private tree. Lines
   faces follow the drawn campus map and may differ in detail. The north side of the congress centre is taken to be like its south side.
 - The place of the Hünkâr fountain is a guess: the literature names 2257. Sokak in Çayırova, the map does not show it.
 - The emblem of the university, a butterfly, is left out everywhere. Shops on the campus have invented names.
-- The underpass follows a film made on the spot in December 2026 (tunnel 12.25 x 25.8 m, board 13.3 x 1.93 m, measured from six pictures with 0.6 px rest). Its floor falls half a metre to the south
-  instead of the 1.15 m of reality, because the sea of the game lies at y = 0. The northern ramp has the true gradient; the southern one climbs to the junction of the map and is steeper than in the film.
+- The underpass follows a film made on the spot in December 2026 (tunnel 12.25 x 25.8 m, board 13.3 x 1.93 m, measured from six pictures with 0.6 px rest). Its floor falls a third of a metre
+  to the middle instead of 1.15 m to the southern mouth, because the sea of the game lies at y = 0 and a bus has to get out again. The northern ramp has the true gradient; the southern one climbs to the junction of the map and is steeper than in the film.
 - The stream lies on a level of its own (`landmarks/parts/stream-line.ts`), because the ground of the map goes up and down by metres along it. Only the stretch below the road bridge was filmed; the rest has the same bed.
 - The blue cycle lanes lie on heights baked from the compiled map (`landmarks/parts/make-lanes.mjs`): run the script again when the map or a `terrain` patch changes,
   otherwise they float or sink by the difference. A ground class for cycle lanes in the map compiler would make them unnecessary.
