@@ -118,9 +118,10 @@ export default {
     pavilion(b, NORTH, false);
     link(b);
     walk(b);
-    // Outdoor units before the south windows, their pipes in white.
-    b.at({ x: SOUTH[0] + EAVES - 0.1, z: -1.35, ry: Math.PI / 2 }, () => acUnit(b, { x: 0.52 }, true), );
-    b.at({ x: SOUTH[0] + EAVES - 0.1, z: -1.35, ry: Math.PI / 2 }, () => acUnit(b, { x: -0.52 }, true));
+    // Outdoor units before the south windows.
+    b.at({ x: SOUTH[0] + EAVES - 0.1, z: -1.35, ry: Math.PI / 2 }, () => {
+      for (const x of [-0.52, 0.52]) acUnit(b, { x }, true);
+    });
     b.at({ x: (SOUTH[0] + SOUTH[1]) / 2 + 0.9, y: 2.98, z: -WALL - 0.28 }, () => {
       if (b.lod < 2) b.mat('metal-painted', '#1f3a86').box(3.4, 0.74, 0.22);
       if (b.detail) b.sign('PERGEL KIRTASİYE', 3.3, 0.66, { y: 0.04, z: -0.12, background: '#1f3a86', color: '#ffffff', glow: 0.6 });

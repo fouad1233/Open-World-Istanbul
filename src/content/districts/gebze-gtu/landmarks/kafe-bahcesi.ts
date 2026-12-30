@@ -12,12 +12,13 @@ import { wheelieBin } from './parts/outside.ts';
  */
 const SOUTH = Math.PI;
 
-/** Sail between four masts, two corners high, two low. */
+/** Sail between four corners, high and low in turn, its edges drawn in like those of stretched cloth; leaning masts under the high ones, wires at the low. */
 function sail(b: ModelBuilderApi, c: readonly [Vec3, Vec3, Vec3, Vec3]): void {
-  const n = b.detail ? 8 : 3, at = (u: number, v: number): Vec3 => {
-    // The edges are drawn in like those of stretched cloth.
-    const k = (t: number): number => 0.5 + (t - 0.5), w = [(1 - u) * (1 - v), u * (1 - v), u * v, (1 - u) * v], p = [0, 1, 2].map((i) => c.reduce((s, q, j) => s + q[i]! * w[j]!, 0)), m = [0, 2].map((i) => c.reduce((s, q) => s + q[i]! / 4, 0)), pull = 0.22 * Math.max(k(u) * (1 - k(u)), k(v) * (1 - k(v))) * 4 * Math.max(Math.abs(u - 0.5), Math.abs(v - 0.5)) * 2 * (Math.min(u, 1 - u, v, 1 - v) < 0.02 ? 1 : 0.6);
-    return [p[0]! + (m[0]! - p[0]!) * pull * 0.6, p[1]!, p[2]! + (m[1]! - p[2]!) * pull * 0.6];
+  const n = b.detail ? 8 : 3, mx = c.reduce((s, q) => s + q[0] / 4, 0), mz = c.reduce((s, q) => s + q[2] / 4, 0);
+  const at = (u: number, v: number): Vec3 => {
+    const w = [(1 - u) * (1 - v), u * (1 - v), u * v, (1 - u) * v], [x, y, z] = [0, 1, 2].map((i) => c.reduce((s, q, j) => s + q[i]! * w[j]!, 0)) as [number, number, number];
+    const pull = 0.5 * Math.max(u * (1 - u) * Math.abs(2 * v - 1), v * (1 - v) * Math.abs(2 * u - 1));
+    return [x + (mx - x) * pull, y, z + (mz - z) * pull];
   };
   b.mat('canvas-awning', '#d5d3cd');
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
@@ -26,10 +27,10 @@ function sail(b: ModelBuilderApi, c: readonly [Vec3, Vec3, Vec3, Vec3]): void {
   }
   b.mat('metal-painted', '#c3c6c7');
   for (const [x, y, z] of c) if (y > 3.5) {
-    const out = [x * 1.0 + (x - (c[0][0] + c[2][0]) / 2) * 0.12, z + (z - (c[0][2] + c[2][2]) / 2) * 0.12] as const;
-    b.tube([[out[0], 0, out[1]], [x, y + 0.15, z]], 0.07, { segments: 6 });
-    b.collideCylinder(0.12, 3, { x: out[0], z: out[1] });
-  } else if (b.detail) b.tube([[x, y, z], [x + (x - (c[0][0] + c[2][0]) / 2) * 0.3, 0, z + (z - (c[0][2] + c[2][2]) / 2) * 0.3]], 0.015, { segments: 4 });
+    const [fx, fz] = [x + (x - mx) * 0.12, z + (z - mz) * 0.12];
+    b.tube([[fx, 0, fz], [x, y + 0.15, z]], 0.07, { segments: 6 });
+    b.collideCylinder(0.12, 3, { x: fx, z: fz });
+  } else if (b.detail) b.tube([[x, y, z], [x + (x - mx) * 0.3, 0, z + (z - mz) * 0.3]], 0.015, { segments: 4 });
 }
 
 export default {

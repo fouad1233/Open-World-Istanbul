@@ -2,7 +2,7 @@ import type { LandmarkBuilder, ModelBuilderApi } from '@contracts';
 import { drawProp } from '@kit/props/index.ts';
 import { glaze, WHITE_FRAME } from './parts/dress.ts';
 import { Front } from './parts/front.ts';
-import { wheelieBin } from './parts/outside.ts';
+import { farBars, wheelieBin } from './parts/outside.ts';
 import { BROWN_TILES, WHITE } from './parts/skins.ts';
 
 /**
@@ -16,7 +16,7 @@ const [W, D, SOFFIT, EDGE] = [16, 15, 4.95, 5.87];
 function side(b: ModelBuilderApi, w: number, doors: readonly (readonly [number, number])[]): void {
   const f = new Front(b, w, SOFFIT, [0, SOFFIT]), n = 2, step = w / n;
   f.skin(WHITE).rect(0, -1, w, SOFFIT);
-  for (let i = 0; i < n; i++) glaze(f, step * i + 0.62, 3.42, step * (i + 1) - 0.62, 4.45, -0.02, { grid: [7, 1], frame: WHITE_FRAME, bar: 0.09, tint: '#6d7574' });
+  for (let i = 0; i < n; i++) glaze(f, step * i + 0.62, 3.42, step * (i + 1) - 0.62, 4.45, -0.02, { grid: [7, 1], frame: WHITE_FRAME, bar: 0.09, tint: '#6d7574' }), farBars(f, step * i + 0.62, 3.42, step * (i + 1) - 0.62, 4.45, 7, 1, WHITE_FRAME);
   if (b.lod < 2) for (let i = 0; i <= n; i++) f.skin(WHITE).block(Math.max(0, step * i - 0.28), -1, Math.min(w, step * i + 0.28), SOFFIT, 0.14, 0, false);
   if (!b.detail) return;
   for (const [u, h] of doors) {

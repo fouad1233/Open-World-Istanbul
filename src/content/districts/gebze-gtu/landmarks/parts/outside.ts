@@ -1,6 +1,6 @@
 /** What hangs on the campus houses and stands beside them: outdoor units, thin railings. */
 import type { ModelBuilderApi, Vec3 } from '@contracts';
-import type { Skin } from './front.ts';
+import type { Front, Skin } from './front.ts';
 import { dense } from './along.ts';
 
 /** Dark blue-black paint of railings, frames and posts. */
@@ -47,4 +47,12 @@ export function wheelieBin(b: ModelBuilderApi, at: { x: number; z: number; ry?: 
     b.mat('paper', '#2f7a4d').box(0.14, 0.14, 0.012, { y: 0.52, z: -0.3 });
     for (const x of [-0.24, 0.24]) b.mat('rubber').at({ x, y: 0.1, z: 0.26, rz: Math.PI / 2 }, () => b.cylinder(0.1, 0.05, { segments: 12 }));
   });
+}
+
+/** Frame and bars of a window as flat strips, for LOD 1 only: from thirty metres white frames are what one sees of a wall. */
+export function farBars(f: Front, u0: number, y0: number, u1: number, y1: number, nx: number, ny: number, skin: Skin): void {
+  if (f.b.lod !== 1) return;
+  f.skin(skin);
+  for (let i = 0; i <= nx; i++) f.rect(u0 + ((u1 - u0) * i) / nx - 0.05, y0, u0 + ((u1 - u0) * i) / nx + 0.05, y1, 0.05);
+  for (let i = 0; i <= ny; i++) f.rect(u0, y0 + ((y1 - y0) * i) / ny - 0.05, u1, y0 + ((y1 - y0) * i) / ny + 0.05, 0.055);
 }

@@ -5,7 +5,7 @@ import { glaze, over, plain, punched, WHITE_FRAME, type Dress } from './parts/dr
 import { doorway } from './parts/entrance.ts';
 import type { Front, Skin } from './parts/front.ts';
 import { ballBush } from './parts/green.ts';
-import { acUnit } from './parts/outside.ts';
+import { acUnit, farBars } from './parts/outside.ts';
 import { PALE, RED, WHITE } from './parts/skins.ts';
 
 /**
@@ -28,7 +28,7 @@ function grid(f: Front): void {
     const [a, c, e, d] = [step * i + 0.18, step * (i + 1) - 0.18, y + (y < 1 ? 2.85 : 3.05), f.b.detail ? -0.14 : 0];
     f.skin(WHITE).rect(a, y, c, low, d).rect(a, high, c, e, d);
     if (f.b.detail) f.reveal(a, y, c, e, 0.14);
-    if (f.b.lod < 2) glaze(f, a, low, c, high, f.b.detail ? 0.2 : 0, { grid: [4, 1], frame: WHITE_FRAME, bar: 0.1, tint: TINT });
+    if (f.b.lod < 2) glaze(f, a, low, c, high, f.b.detail ? 0.2 : 0, { grid: [4, 1], frame: WHITE_FRAME, bar: 0.1, tint: TINT }), farBars(f, a, low, c, high, 4, 1, WHITE_FRAME);
     else f.b.mat('window', TINT), f.rect(a, low, c, high, 0.02);
     if (f.b.detail && y > 1) f.stand(c - 0.5, 4.02, () => acUnit(f.b, {}));
   }
@@ -62,6 +62,7 @@ const DRUM = { x: -16.6, z: -10.6, r: 10.2, h: 4.2 } as const;
 function canteen(f: Front): void {
   f.skin(PALE).rect(0, -0.6, f.w, 0.35).rect(0, 3, f.w, f.h);
   glaze(f, 0, 0.35, f.w, 3, -0.01, { grid: [3, 1], frame: WHITE_FRAME, bar: 0.12, tint: '#6b7b84' });
+  farBars(f, 0, 0.35, f.w, 3, 3, 1, WHITE_FRAME);
 }
 
 /** Round canteen, its red awning over the tables on the garden side, the terrace on its roof. */

@@ -3,6 +3,7 @@ import { body } from './parts/body.ts';
 import { bays, glaze, over, plain, punched, WHITE_FRAME, type Dress } from './parts/dress.ts';
 import { doorway } from './parts/entrance.ts';
 import type { Front, Skin } from './parts/front.ts';
+import { farBars } from './parts/outside.ts';
 import { hut, lantern } from './parts/roof.ts';
 import { BLACK, GREY_PLASTER, PALE, RED, STAINED, WHITE } from './parts/skins.ts';
 
@@ -26,8 +27,8 @@ const wing: Dress = (f) => {
   const low = cols.map((u) => [u - 1.33, u + 1.33] as const), high = cols.map((u) => [u - 1.75, u + 1.75] as const);
   f.skin(PALE).sheet(0, BALCONY[0], low, [[1.2, 3.75]], 0.22);
   f.skin(WHITE).sheet(BALCONY[0], f.h, high, [[4.7, 7.1]], 0.22);
-  for (const [a, c] of low) glaze(f, a, 1.2, c, 3.75, 0.22, { grid: [3, 3], frame: WHITE_FRAME, bar: 0.08, tint: GLASS });
-  for (const [a, c] of high) glaze(f, a, 4.7, c, 7.1, 0.22, { grid: [4, 1], frame: WHITE_FRAME, bar: 0.09, tint: '#4c3634' });
+  for (const [a, c] of low) glaze(f, a, 1.2, c, 3.75, 0.22, { grid: [3, 3], frame: WHITE_FRAME, bar: 0.08, tint: GLASS }), farBars(f, a, 1.2, c, 3.75, 3, 3, WHITE_FRAME);
+  for (const [a, c] of high) glaze(f, a, 4.7, c, 7.1, 0.22, { grid: [4, 1], frame: WHITE_FRAME, bar: 0.09, tint: '#4c3634' }), farBars(f, a, 4.7, c, 7.1, 4, 1, WHITE_FRAME);
   if (f.b.detail) for (const u of cols) for (const k of [-0.75, 0.75]) f.skin(BLACK).rect(u + k - 0.5, 0.06, u + k + 0.5, 0.34, 0.012).skin(['concrete', '#c4c2bc']).block(u + k - 0.56, 0.34, u + k + 0.56, 0.4, 0.05);
 };
 /** Great stair behind glass: the lower edge climbs with the flight. */
