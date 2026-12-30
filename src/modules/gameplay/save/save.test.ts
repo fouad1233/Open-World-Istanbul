@@ -6,7 +6,7 @@ import { Saves, type LoadResult } from './saves.ts';
 import { LastPlace, playerSection, worldSection } from './sections.ts';
 import { comparison } from './statistics/comparison.ts';
 import { Tracker, wayOf } from './statistics/tracker.ts';
-import { MemoryStore } from './store.ts';
+import { MemoryStore, openStore, TextStore } from './store.ts';
 
 const log: Logger = { debug() {}, info() {}, warn() {}, error: vi.fn() };
 
@@ -39,6 +39,37 @@ describe('save file', () => {
     expect(unpack(pack({ coins: 7 }, 1, 'x', steps.slice(0, 1)), steps)).toEqual({ coins: 700 });
     expect(unpack(pack({ coins: 7 }, 1, 'x', steps), [])).toEqual({ coins: 7 });
     expect(unpack(old, [() => { throw new Error('no'); }])).toBeNull();
+  });
+});
+
+/** `localStorage`, as far as a store needs it. */
+function smallStore(): Storage {
+  const map = new Map<string, string>();
+  return {
+    get length() { return map.size; }, key: (i) => [...map.keys()][i] ?? null, clear: () => map.clear(),
+    getItem: (k) => map.get(k) ?? null, setItem: (k, v) => void map.set(k, String(v)), removeItem: (k) => void map.delete(k),
+  };
+}
+
+describe('the store without IndexedDB', () => {
+  it('keeps saves apart from what else lies there', async () => {
+    const at = smallStore(), store = new TextStore(at), save = pack({ money: 5 }, 1, 'Şişli');
+    at.setItem('settings', '{}');
+    await store.put('1', save);
+    await store.put('auto', save);
+    await store.remove('auto');
+    expect(await store.keys()).toEqual(['1']);
+    expect(unpack(await store.get('1'))).toEqual({ money: 5 });
+    expect(await store.get('2')).toBeUndefined();
+    expect(at.getItem('settings')).toBe('{}');
+  });
+
+  it('is taken only where there is no other', async () => {
+    vi.stubGlobal('localStorage', smallStore());
+    expect(await openStore()).toBeInstanceOf(TextStore);
+    vi.stubGlobal('localStorage', undefined);
+    expect(await openStore()).toBeNull();
+    vi.unstubAllGlobals();
   });
 });
 

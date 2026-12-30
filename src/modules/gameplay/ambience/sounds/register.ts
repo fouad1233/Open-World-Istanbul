@@ -1,5 +1,6 @@
 import type { AudioService, JobService, SynthFactory } from '@contracts';
 import '@contracts/ext/ambience.ts';
+import { decodeRecording } from '@kit/music/decode.ts';
 import { ADHAN_FILE, ADHAN_ID } from '../adhan.ts';
 import { PACK } from './pack.ts';
 import { RECIPES, VARIANTS } from './recipes.ts';
@@ -33,7 +34,7 @@ function factory(loop: boolean, cuts: readonly Cut[]): SynthFactory {
 async function fetchFile(file: string, rate: number): Promise<AudioBuffer> {
   const answer = await fetch(new URL(`${import.meta.env.BASE_URL}sounds/${file}.mp3`, document.baseURI), { priority: 'high' });
   if (!answer.ok) throw new Error(`sounds/${file}.mp3: ${answer.status}`);
-  return new OfflineAudioContext(1, 1, rate).decodeAudioData(await answer.arrayBuffer());
+  return decodeRecording(await answer.arrayBuffer(), rate);
 }
 
 /** Hands every sound to `audio`. Only without its file a worker draws it. */

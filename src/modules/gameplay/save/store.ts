@@ -14,7 +14,19 @@ export class MemoryStore implements SaveStore {
   keys = (): Promise<string[]> => Promise.resolve([...this.map.keys()]);
 }
 
-const DATABASE = 'open-world-istanbul', STORE = 'saves';
+/** Text in the small store of the page. The program without a browser (`native/`) keeps that in a file of the player and has no IndexedDB. */
+export class TextStore implements SaveStore {
+  readonly #at: Storage;
+  constructor(at: Storage) {
+    this.#at = at;
+  }
+  get = async (key: string): Promise<unknown> => JSON.parse(this.#at.getItem(PREFIX + key) ?? 'null') ?? undefined;
+  put = async (key: string, value: unknown): Promise<void> => this.#at.setItem(PREFIX + key, JSON.stringify(value));
+  remove = async (key: string): Promise<void> => this.#at.removeItem(PREFIX + key);
+  keys = async (): Promise<string[]> => Array.from({ length: this.#at.length }, (_, i) => this.#at.key(i)!).filter((k) => k.startsWith(PREFIX)).map((k) => k.slice(PREFIX.length));
+}
+
+const DATABASE = 'open-world-istanbul', STORE = 'saves', PREFIX = 'owi-save/';
 
 class IndexedDbStore implements SaveStore {
   readonly #db: IDBDatabase;
@@ -39,6 +51,7 @@ class IndexedDbStore implements SaveStore {
 
 /** Null when the browser refuses (private windows, blocked storage). */
 export function openStore(): Promise<SaveStore | null> {
+  if (typeof indexedDB === 'undefined') return Promise.resolve(typeof localStorage === 'undefined' ? null : new TextStore(localStorage));
   return new Promise((resolve) => {
     try {
       const request = indexedDB.open(DATABASE, 1);

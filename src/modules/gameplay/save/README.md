@@ -17,7 +17,7 @@ flowchart LR
 | File | Job |
 | --- | --- |
 | `save-file.ts` | text with checksum; `MIGRATIONS` only ever grows: entry 0 turns version 1 into 2 |
-| `store.ts` | IndexedDB; memory when the browser refuses |
+| `store.ts` | IndexedDB; `localStorage` in the program without a browser, which has no other; memory when the browser refuses |
 | `saves.ts` | the service; one job at a time |
 | `autosave.ts` | every 4 minutes, sooner after buying, sleeping and jobs; only when calm |
 | `sections.ts` | place, health, look; hour, date, weather |
