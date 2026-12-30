@@ -13,7 +13,7 @@ import { WHITE } from './parts/skins.ts';
  * a film of the owner of the game (December 2026): soffit 3.9 m, eaves 1.06 m, windows up to 3.45 m.
  */
 type B = ModelBuilderApi;
-const BRICK: Skin = ['brick', '#94705e'], TILES: Skin = ['roof-tile', '#665a53'], SETTS: Skin = ['cobble', '#6d6e70'], KERB: Skin = ['concrete', '#8f8f8a'], SLABS: Skin = ['terrazzo', '#c9c7c0'];
+const BRICK: Skin = ['brick', '#8a7a6e'], TILES: Skin = ['roof-tile', '#5f5650'], SETTS: Skin = ['cobble', '#6d6e70'], KERB: Skin = ['concrete', '#8f8f8a'], SLABS: Skin = ['concrete', '#c6c4bd'];
 const POSTER = '#eceae4', INK = '#b02a2c';
 /** Half depth of walls and roofs, eaves, heights: head of windows, soffit. */
 const [WALL, ROOF, EAVES, HEAD, SOFFIT] = [3.6, 4.65, 1.06, 3.45, 3.92];
@@ -95,7 +95,7 @@ function walk(b: B): void {
   // Down to the paving in the north.
   b.solid(() => b.mat('asphalt', '#5d5d5e').quad([x1, DECK, z + wide / 2], [x1 + 3.4, 0.02, z + wide / 2], [x1 + 3.4, 0.02, z - wide / 2], [x1, DECK, z - wide / 2]));
   // From the kerb of the road first north-west, then along the house; the points are the middle of the path.
-  const way: Vec3[] = [[-17.6, 0.05, -2.6], [-15.6, 0.1, -3.9], [-13.4, 0.17, -4.4], [-11.2, 0.27, -4.45], [x0, DECK, z]];
+  const way: Vec3[] = [[-17.8, 0.05, -0.5], [-15.6, 0.1, -1.9], [-13.4, 0.17, -3.1], [-11.2, 0.27, -4.05], [x0, DECK, z]];
   b.solid(() => { b.mat(...SETTS); strip(b, way, -0.68, 0.68); });
   if (b.lod < 2) for (const s of [-1, 1]) {
     b.mat(...KERB);
@@ -103,13 +103,13 @@ function walk(b: B): void {
   }
   const beside = (k: number, from: number, to: number): Vec3[] => way.slice(from, to).map((p) => [p[0], p[1] - 0.05, p[2] + k]);
   hedgeRow(b, [...beside(1.24, 0, 4), [x0 + 0.05, 0.1, z + 1.3]], 0.8, 0.85, { seed: 11 });
-  hedgeRow(b, beside(-1.24, 0, 4), 0.8, 0.82, { seed: 12 });
-  hedgeRow(b, [[-17.7, 0, -4.6], [-18.1, 0, -9.4]], 0.75, 0.75, { seed: 13 });
-  hedgeRow(b, [[-17.6, 0, -0.6], [-17, 0, 3.2]], 0.75, 0.75, { seed: 14 });
+  hedgeRow(b, beside(-1.24, 0, 3), 0.8, 0.82, { seed: 12 });
+  hedgeRow(b, [[-17.8, 0, -2.4], [-18.1, 0, -8.6]], 0.75, 0.75, { seed: 13 });
+  hedgeRow(b, [[-17.6, 0, 1.4], [-17.1, 0, 5.2]], 0.75, 0.75, { seed: 14 });
   const edge = z - wide / 2;
-  thinRail(b, [[-11.4, 0.27, -5.3], [x0, DECK, edge], [x1, DECK, edge]]);
+  thinRail(b, [[-12.6, 0.2, -4.6], [-11, 0.28, -5.05], [x0, DECK, edge], [x1, DECK, edge]]);
   thinRail(b, [[x0 + 0.1, DECK, -WALL - 0.1], [x0 - 0.45, DECK, -WALL - 0.42], [x0 - 1.9, 0.22, -WALL + 0.12]], { bars: 1, h: 0.98 });
-  if (b.lod < 2) drawProp(b, 'sign-no-parking', { x: -12.1, z: -5.9, ry: -Math.PI / 2 });
+  if (b.lod < 2) drawProp(b, 'sign-no-parking', { x: -10.4, z: -6.2, ry: Math.PI / 2 });
 }
 
 export default {

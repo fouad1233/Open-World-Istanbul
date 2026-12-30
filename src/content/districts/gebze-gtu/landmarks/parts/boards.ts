@@ -36,7 +36,7 @@ export function birdBoard(b: B): void {
     const k = hash2(row + 3, col + 7), x = -0.385 + col * 0.11 + (row < 6 ? 0 : 0.165), y = 1.86 - row * 0.142, s = 0.066 + 0.024 * k, up = 0.8 + 0.5 * hash2(col, row), flip = hash2(col * 3, row) > 0.5 ? 1 : -1;
     b.mat('paper', ['#2d3036', '#5b5148', '#3e4650', '#75695a'][Math.floor(k * 4)]!);
     const p = BIRD.map(([u, v]) => [x + u * s * flip, y + v * s * up] as Vec2);
-    shape(b, flip > 0 ? p : p.reverse(), -0.048);
+    shape(b, flip > 0 ? p.reverse() : p, -0.048);
     b.mat('paper', '#a9abad');
     shape(b, [[x - 0.03, y - 0.045], [x - 0.03, y - 0.051], [x + 0.03, y - 0.051], [x + 0.03, y - 0.045]], -0.047);
   }
@@ -68,14 +68,14 @@ export function campusMap(b: B): void {
     b.sign('GEBZE TEKNİK ÜNİVERSİTESİ', 0.42, 0.07, { x: 0.32, y: 0.27, background: '#eceae4', color: '#28407a' });
     b.at({ y: 0.02, s: 0.98 }, () => {
       b.mat('paper', '#7f9470');
-      shape(b, [...(MAP.edge as unknown as Vec2[])].reverse(), 0);
+      shape(b, MAP.edge as unknown as Vec2[], 0);
       b.mat('paper', '#d9d6cc');
       for (const road of MAP.roads as unknown as Vec2[][]) for (let i = 1; i < road.length; i++) {
         const [p, q] = [road[i - 1]!, road[i]!], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, [nx, ny] = [(-(q[1] - p[1]) / l) * 0.004, ((q[0] - p[0]) / l) * 0.004];
-        shape(b, [[p[0] + nx, p[1] + ny], [q[0] + nx, q[1] + ny], [q[0] - nx, q[1] - ny], [p[0] - nx, p[1] - ny]], -0.002);
+        shape(b, [[p[0] - nx, p[1] - ny], [q[0] - nx, q[1] - ny], [q[0] + nx, q[1] + ny], [p[0] + nx, p[1] + ny]], -0.002);
       }
       b.mat('paper', INK);
-      for (const [x, y, w, h] of MAP.houses as unknown as (readonly [number, number, number, number])[]) shape(b, [[x - w / 2, y + h / 2], [x + w / 2, y + h / 2], [x + w / 2, y - h / 2], [x - w / 2, y - h / 2]], -0.004);
+      for (const [x, y, w, h] of MAP.houses as unknown as (readonly [number, number, number, number])[]) shape(b, [[x - w / 2, y + h / 2], [x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2]], -0.004);
     });
     for (const x of [-0.5, -0.24, 0.02]) lines(b, x, -0.3, 0.2, 3, 0.018, -0.002);
   });

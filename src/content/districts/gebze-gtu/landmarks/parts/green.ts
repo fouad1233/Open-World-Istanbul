@@ -49,8 +49,8 @@ export function ballBush(b: ModelBuilderApi, at: { x: number; y?: number; z: num
   b.at(at, () => {
     b.collideCylinder(r * 0.8, h);
     if (foot > 0.1 && b.lod < 2) b.mat('bark').cylinder(0.05, foot + 0.2, { segments: 6 });
-    if (b.lod === 2) return void b.mat('hedge', CORE).at({ y: foot + half, s: [r, half, r] }, () => b.sphere(1, { segments: 6 }));
-    b.mat('hedge', CORE).at({ y: foot + half, s: [r * 0.93, half * 0.95, r * 0.93] }, () => b.sphere(1, { segments: 14 }));
+    if (b.lod === 2) return void b.mat('hedge', CORE).at({ y: foot + half, s: [r, half, r] }, () => b.sphere(1, { y: -1, segments: 6 }));
+    b.mat('hedge', CORE).at({ y: foot + half, s: [r * 0.93, half * 0.95, r * 0.93] }, () => b.sphere(1, { y: -1, segments: 14 }));
     if (!b.detail) return;
     const rng = new SeededRng((o.seed ?? 3) + Math.round(at.x * 7 + at.z * 13)), n = Math.round(4 * Math.PI * r * Math.max(r, half) * (o.dense ?? 60));
     for (let i = 0; i < n; i++) {

@@ -35,7 +35,7 @@ export default {
     b.mat(...BROWN_TILES).roof('hip', W + 1.1, D + 1.1, 2.85, { y: EDGE, overhang: 0, thickness: 0.05 });
     if (b.lod === 2) return;
     b.mat('steel', '#b9bcbb').cylinder(0.32, 1.5, { x: -3.4, y: 7.3, z: 2.4, segments: 12 }).cylinder(0.4, 0.14, { x: -3.4, y: 8.62, z: 2.4, segments: 12 }).cylinder(0.2, 1.2, { x: -1.2, y: 7.7, z: 2.6, segments: 10 });
-    for (const x of [-7.4, 7.6]) b.mat('metal-painted', '#6d7274').box(0.5, 0.42, 0.12, { x, y: EDGE + 0.12, z: -D / 2 - 0.5 });
+    for (const x of [-7.4, 7.6]) b.mat('metal-painted', '#b9bcba').box(0.36, 0.3, 0.1, { x, y: EDGE + 0.12, z: -D / 2 - 0.5 });
     if (!b.detail) return;
     drawProp(b, 'waste-container', { x: 0.2, z: -D / 2 - 1.3 }), drawProp(b, 'waste-container', { x: -1.75, z: -D / 2 - 1.35 }, 2);
     wheelieBin(b, { x: -3.5, z: -D / 2 - 1.1 }, '#24483f'), wheelieBin(b, { x: -4.2, z: -D / 2 - 1.1 }, '#1f3f38');

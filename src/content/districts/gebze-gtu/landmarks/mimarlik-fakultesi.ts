@@ -109,7 +109,7 @@ export default {
     // Fins over the roof of the great stair: at noon their shadow walks down the white wall in steps.
     b.mat(...GREY_PLASTER).box(20.6, 1.05, 0.3, { x: -18.4, y: 8.35, z: 7.55, skip: 'b' }).mat(...WHITE).box(20.6, 0.08, 0.36, { x: -18.4, y: 9.36, z: 7.55 });
     if (b.lod < 2) b.instances(Array.from({ length: 17 }, (_, i) => ({ x: -28.2 + i * 1.2, y: 9.4, z: 6.95 })), () => b.box(0.3, 0.75, 1.4, { skip: 'b' }));
-    if (b.detail) b.at({ x: -8.14, y: PODIUM, z: 8.9, ry: Math.PI / 2 }, () => b.door(0.85, 2.05, { style: 'panel', leaf: 'metal-painted' }));
+    if (b.detail) b.at({ x: -8.14, y: PODIUM, z: 8.9, ry: Math.PI / 2 }, () => b.mat('metal-painted', '#e4e4df').box(0.9, 2.05, 0.05).mat('window', '#7f8b90').box(0.7, 0.8, 0.02, { y: 1.05, z: -0.03 }));
     b.mat('metal-painted', '#c9cbca').cylinder(0.05, 11.5, { x: -8.2, y: 1.2, z: 12.6, segments: 6 });
     lantern(b, 18, 3.4, 0.8, 0.8, { x: 5, z: 6, y: high }, true);
     hut(b, 5, 2.4, 5, { x: -16, z: -5, y: low });

@@ -1,4 +1,4 @@
-import type { LandmarkBuilder, ModelBuilderApi, Vec2 } from '@contracts';
+import type { LandmarkBuilder, ModelBuilderApi, Vec2, Vec3 } from '@contracts';
 import { drawProp } from '@kit/props/index.ts';
 import { body, rect } from './parts/body.ts';
 import { glaze, over, plain, punched, WHITE_FRAME, type Dress } from './parts/dress.ts';
@@ -94,7 +94,11 @@ export default {
     body(b, { plan: rect(9.7, -8.35, 32.2, 8.7), storeys: [3.6, 3.4], parapet: 0.9, coping: RED, wall: redTop });
     drum(b);
     // Red wall behind the terrace with a door under a small awning, beside it a white room with windows.
-    b.mat(...RED).box(0.5, 9.7, 11.6, { x: -6.9, z: -8.2 });
+    // Its top falls from west to east and runs on as the edge of the hall.
+    for (const [x, z0, z1, y0, h0, h1] of [[-6.9, -14, -2.4, 0, 11, 9.8], [-1.05, -4, 13, 7, 9.9, 8.3]] as const) b.at({ x, y: y0, z: z0, ry: -Math.PI / 2 }, () => {
+      const l = z1 - z0, p = (u: number, y: number, d: number): Vec3 => [u, y, d], [a, c] = [h0 - y0, h1 - y0];
+      b.mat(...RED).quad(p(l, 0, -0.2), p(0, 0, -0.2), p(0, a, -0.2), p(l, c, -0.2)).quad(p(0, 0, 0.2), p(l, 0, 0.2), p(l, c, 0.2), p(0, a, 0.2)).quad(p(l, c, -0.2), p(0, a, -0.2), p(0, a, 0.2), p(l, c, 0.2)).quad(p(0, 0, -0.2), p(0, 0, 0.2), p(0, a, 0.2), p(0, a, -0.2)).quad(p(l, 0, 0.2), p(l, 0, -0.2), p(l, c, -0.2), p(l, c, 0.2));
+    });
     b.at({ x: -8.9, y: DRUM.h - 0.35, z: -5.2 }, () => {
       b.mat(...WHITE).box(3.6, 3.7, 5.6);
       b.collideBox(3.6, 3.7, 5.6);

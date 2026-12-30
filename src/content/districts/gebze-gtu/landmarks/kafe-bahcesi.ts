@@ -1,7 +1,7 @@
 import type { LandmarkBuilder, ModelBuilderApi, Vec3 } from '@contracts';
 import { drawProp } from '@kit/props/index.ts';
 import { birdBoard, campusMap, readingBoard } from './parts/boards.ts';
-import { campusLamp, logRing, shelter, steelBin } from './parts/garden.ts';
+import { campusLamp, logRing, picnic, shelter, steelBin } from './parts/garden.ts';
 import { ballBush } from './parts/green.ts';
 import { wheelieBin } from './parts/outside.ts';
 
@@ -34,10 +34,10 @@ function sail(b: ModelBuilderApi, c: readonly [Vec3, Vec3, Vec3, Vec3]): void {
 export default {
   build(b) {
     b.at({ x: 26.4, z: 14.4, ry: SOUTH }, () => birdBoard(b));
-    b.at({ x: 23, z: 14.7, ry: SOUTH }, () => readingBoard(b));
-    b.at({ x: 15.7, z: 14.6, ry: SOUTH - 0.45 }, () => campusMap(b));
+    b.at({ x: 23.1, z: 15.2, ry: 2 }, () => readingBoard(b));
+    b.at({ x: 15.7, z: 15.5, ry: -2.15 }, () => campusMap(b));
     for (const [x, z] of [[9.6, 7.3], [1.2, 10.1], [5.6, 2.4]] as const) logRing(b, { x, z, ry: x });
-    for (const [x, z, ry] of [[17.5, 7.8, 0.5], [12.6, 1.2, 0.7], [15.2, 2.6, 0.7], [-20.6, 8.6, 0.1]] as const) if (b.lod < 2) drawProp(b, 'picnic-table', { x, z, ry }, 1);
+    for (const [x, z, ry] of [[17.5, 7.8, 0.5], [12.6, 1.2, 0.7], [15.2, 2.6, 0.7], [-20.6, 8.6, 0.1]] as const) picnic(b, { x, z, ry });
     b.mat('bark', '#7a6a58').cylinder(0.26, 0.6, { x: 15.9, z: 8.9, segments: 9 });
     b.at({ x: -20.6, z: 8.6, ry: 0.1 }, () => shelter(b));
     b.at({ x: 24.5, z: -3.5, ry: 0.3 }, () => shelter(b));
@@ -53,7 +53,7 @@ export default {
     campusLamp(b, { x: 13.5, z: 14.4, ry: SOUTH }), campusLamp(b, { x: -12.9, z: 14.3, ry: SOUTH });
     ballBush(b, { x: 19, z: 2.6 }, 1, 2.1, { seed: 21 }), ballBush(b, { x: 27.5, z: 3.5 }, 0.75, 1.7, { seed: 22, foot: 0.5 }), ballBush(b, { x: 21.5, z: -7.5 }, 0.9, 1.9, { seed: 23 });
     // The green board beside the path to the stationer.
-    b.mat('metal-painted', '#8f9596').cylinder(0.035, 2.5, { x: -8.8, z: 13.6, segments: 6 }).mat('metal-painted', '#1f5b41').box(0.05, 1.5, 0.75, { x: -8.8, y: 1.15, z: 13.6 });
+    b.mat('metal-painted', '#8f9596').cylinder(0.035, 2.5, { x: -8.8, z: 13.6, segments: 6 }).mat('metal-painted', '#1f5b41').box(0.05, 1.5, 0.75, { x: -8.8, y: 1.15, z: 13.6, ry: 1 });
     // Terrace of the café: two sails, tables under them.
     sail(b, [[-10.5, 5, 1], [-1.8, 2.7, 1.8], [-2.6, 4.8, -8], [-11, 2.7, -7.4]]);
     sail(b, [[-1.8, 5, -1.2], [5.8, 2.7, -1.6], [5.2, 4.8, -9.6], [-2.2, 2.7, -9.8]]);

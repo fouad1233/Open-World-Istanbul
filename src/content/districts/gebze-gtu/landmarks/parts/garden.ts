@@ -42,11 +42,35 @@ export function shelter(b: B): void {
   });
 }
 
+/** Half round lid over a box `w` wide and `d` deep, foot at y = 0. */
+export function roundLid(b: B, w: number, d: number): void {
+  const n = 10, half = Array.from({ length: n + 1 }, (_, i, a = (i / n) * Math.PI) => [(Math.cos(a) * w) / 2, Math.sin(a) * w * 0.3] as Vec2);
+  b.at({ z: d / 2, rx: -Math.PI / 2 }, () => b.extrude(half, d));
+}
+
+/** Picnic table of dark weathered planks, 1.8 m. */
+export function picnic(b: B, at: { x: number; z: number; ry?: number }): void {
+  b.at(at, () => {
+    b.collideBox(1.8, 0.75, 0.75);
+    if (b.lod === 2) return;
+    b.mat('wood-weathered', '#6d6054');
+    for (const z of b.detail ? [-0.3, -0.1, 0.1, 0.3] : [0]) b.box(1.8, 0.045, b.detail ? 0.18 : 0.78, { y: 0.72, z });
+    for (const s of [-1, 1]) {
+      b.box(1.8, 0.05, 0.27, { y: 0.42, z: s * 0.68 });
+      b.collideBox(1.8, 0.45, 0.27, { z: s * 0.68 });
+    }
+    for (const x of [-0.62, 0.62]) {
+      b.box(0.07, 0.1, 1.5, { x, y: 0.34 }).box(0.07, 0.08, 0.74, { x, y: 0.645 });
+      for (const s of [-1, 1]) b.at({ x: x + 0.05 * s, z: s * 0.42, rx: s * 0.42 }, () => b.box(0.05, 0.76, 0.1));
+    }
+  });
+}
+
 /** Square bin of brown steel under a domed lid, 1.15 m. */
 export function steelBin(b: B, at: { x: number; z: number; ry?: number }): void {
   b.at(at, () => {
     b.mat('metal-painted', '#57392f').box(0.62, 0.95, 0.62, { bevel: b.detail ? 0.03 : 0 });
-    b.at({ y: 0.95, z: 0.33, rx: -Math.PI / 2 }, () => b.cylinder(0.33, 0.66, { segments: 14, start: 0, sweep: Math.PI }));
+    b.at({ y: 0.95 }, () => roundLid(b, 0.66, 0.66));
     b.collideBox(0.62, 1.1, 0.62);
     if (b.detail) b.mat('black').box(0.44, 0.16, 0.02, { y: 0.72, z: -0.31 });
   });
@@ -56,7 +80,7 @@ export function steelBin(b: B, at: { x: number; z: number; ry?: number }): void 
 export function conePost(b: B, at: { x: number; z: number }): void {
   b.at(at, () => {
     b.collideCylinder(0.13, 0.75);
-    if (b.lod === 2) return;
+    if (b.lod === 2) return void b.mat('plastic', '#17181a').cylinder(0.12, 0.75, { segments: 4 });
     b.mat('plastic', '#17181a').lathe([[0.17, 0], [0.17, 0.04], [0.11, 0.09], [0.075, 0.42], [0.06, 0.56], [0.075, 0.6], [0.07, 0.7], [0.03, 0.75], [0, 0.75]], { segments: b.detail ? 14 : 6 });
     b.mat('plastic', '#eceae4').cylinder(0.086, 0.11, { y: 0.33, top: 0.078, segments: 14, caps: false });
   });
