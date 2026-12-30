@@ -1,7 +1,7 @@
-import type { Rng } from '@contracts';
+import type { LocalClear, Rng } from '@contracts';
 import type { PlacedProps, StreetPropsInput } from '@contracts/ext/street-props.ts';
 import { directionToYaw, SeededRng } from '@core';
-import { TILE_SIZE } from '@kit/world/index.ts';
+import { inZone, TILE_SIZE } from '@kit/world/index.ts';
 import { footOf, type Foot } from '../shapes/build.ts';
 import { Street, Walls } from './lines.ts';
 import { quarterOf, type Quarter } from './rules.ts';
@@ -27,6 +27,11 @@ export class Planner {
   readonly #signals: number[][] = [];
   readonly #texts: Array<[prop: number, lines: string[]]> = [];
   readonly #cellQuarter = new Map<number, { quarter: Quarter; municipality: string }>();
+  /**
+   * Zones where a landmark lays the street itself. Both words count: airports, the land walls and others ask for `props` alone, because only
+   * the fences of the map are in their way, and keep their lamps and benches.
+   */
+  readonly #laid: readonly LocalClear[];
 
   constructor(input: StreetPropsInput, tile: Site['tile']) {
     this.input = input;
@@ -35,6 +40,7 @@ export class Planner {
     this.site.keepDoorsFree(this.walls.doors);
     this.streets = Array.from(input.streets.id, (_, e) => new Street(input.streets, e, tile.x, tile.z));
     this.rng = new SeededRng(`street-props ${tile.key}`);
+    this.#laid = input.source.clears.filter((c) => c.what.includes('props') && c.what.includes('roads'));
   }
 
   /** Character of the quarter around a point, from the nearest building. */
@@ -49,8 +55,15 @@ export class Planner {
     return known;
   }
 
+  /** A landmark lays the street here and brings what stands beside it. */
+  #isLaid(x: number, z: number): boolean {
+    const { tile } = this.site;
+    return this.#laid.some((zone) => inZone(zone, tile.x + x, tile.z + z));
+  }
+
   /** Puts a prop down if there is room. */
   place(kind: string, x: number, z: number, yaw: number, opts: PlaceOptions = {}): boolean {
+    if (this.#isLaid(x, z)) return false;
     const foot = this.#foot(kind);
     if (!this.site.fits(foot, x, z, yaw, opts)) return false;
     this.site.take(foot, x, z, yaw, opts.lane);
@@ -68,7 +81,7 @@ export class Planner {
   post(kind: string, x: number, z: number, nx: number, nz: number, from: number, to: number, yaw: number): boolean {
     for (let o = from; o <= to; o += 0.25) {
       const px = x + nx * o, pz = z + nz * o;
-      if (!this.site.holdsPost(px, pz)) continue;
+      if (this.#isLaid(px, pz) || !this.site.holdsPost(px, pz)) continue;
       this.site.take(this.#foot(kind), px, pz, yaw, 'none');
       this.#add(kind, px, this.site.height(px, pz), pz, yaw);
       return true;
@@ -89,7 +102,7 @@ export class Planner {
   /** Hangs something on a wall; nothing stands on the ground. */
   hang(kind: string, x: number, z: number, nx: number, nz: number, lines?: string[]): boolean {
     const px = x + nx * 0.02, pz = z + nz * 0.02;
-    if (!this.site.inside(px, pz)) return false;
+    if (!this.site.inside(px, pz) || this.#isLaid(px, pz)) return false;
     this.#add(kind, px, this.site.height(x + nx * 0.6, z + nz * 0.6), pz, directionToYaw(nx, nz), lines);
     return true;
   }
@@ -104,7 +117,7 @@ export class Planner {
 
   /** On a bridge deck, where the ground says nothing. */
   onDeck(kind: string, x: number, y: number, z: number, yaw: number): void {
-    if (this.site.inside(x, z)) this.#add(kind, x, y, z, yaw);
+    if (this.site.inside(x, z) && !this.#isLaid(x, z)) this.#add(kind, x, y, z, yaw);
   }
 
   /** The prop placed last shows the state of this road. */

@@ -16,6 +16,11 @@ flowchart LR
   SF[street-fence.ts] --> WP
   N[annex.ts] & G[green.ts<br/>hedges, bushes] & O[outside.ts, garden.ts, boards.ts<br/>small things] --> M
   J[heights.json] --> L[lie.ts<br/>ground under wide landmarks] --> M
+  CU[cut.ts<br/>axis, heights, rows of logs] --> U[altgecit.ts]
+  LG[logs.ts, juniper.ts, laid.ts,<br/>fittings.ts, graffito.ts, under-bridge.ts] --> U
+  CU & SL[stream-line.ts<br/>level, course, section] --> D2[make-ground.mjs] --> DJ[(district.json: terrain, clear<br/>cut.json, stream.json)]
+  DJ --> ST[stream.ts] --> S5[dere-*.ts]
+  ST -. live .-> FL[flow.ts<br/>running water]
 ```
 
 ```ts
@@ -49,7 +54,15 @@ solar(b, 30, 12, { y: roof, z: -13 });
 | `street-fence.ts` | the wall along the street: `fenceBay` (split stone, iron panels, razor wire) and `pier`. Bars and wire are threads of the bridge kit: even lines from afar, no shimmer |
 | `wall-piece.ts` | one landmark of that wall with its pavement, and what stands there: cabinet, signs, tarpaulin |
 | `make-wall.mjs` → `wall.json` | lays the wall on the ground, one point per post; run it again when the map or a `terrain` patch near the street changes |
-| `make-lanes.mjs` → `lanes.json` | lays the cycle ways of the map on the ground, terrain patches of the district included |
+| `make-lanes.mjs` → `lanes.json` | lays the cycle ways of the map on the ground, terrain patches of the district included; leaves out zones whose `clear` names `roads` and `props`: there a landmark lays the street itself |
+| `cut.ts` + `cut.json` | the cut of the underpass as numbers: middle line, height of the road, rows of logs, ground beside it |
+| `stream-line.ts` + `stream-osm.json` | the stream as numbers: line of the map, level of the water (it only falls, the ground of the map does not), course and section of the bed |
+| `make-ground.mjs` | digs cut and bed into the terrain: writes `terrain`, `clear`, `at`, `height` and `radius` of `gtu-altgecit` and `gtu-dere-*`, `cut.json` and `stream.json`, and says how far the ground would come through road or water |
+| `stream.ts`, `flow.ts` | bed, banks, stones, reeds and bushes from the sections of `stream.json`; the moving surface with foam, browser only, one draw call per piece |
+| `laid.ts` | `ribbon` between two lines with running texture metres, `Ground` = collision nobody sees, `castWall` = stained concrete with the joints of its formwork |
+| `logs.ts`, `juniper.ts` | retaining wall of stacked concrete logs, slope under spreading juniper |
+| `fittings.ts` | guard rail with round bars, mesh fence of the railway, lamp with a bent arm, orange lane posts, iron railing and bollards of the stream bridge |
+| `under-bridge.ts`, `graffito.ts` | the bridge over the road with name boards, ceiling, lamps; the spray paint on its west wall (own drawing) |
 
 **Levels:** LOD 0 has real recesses and bars, LOD 1 flat glass on a closed wall, LOD 2 one strip of glass per storey. A dress decides by `f.b.lod`.
 **Trap:** walls reach 1.2 m into the ground, so a model on a slope shows no gap; level the ground with `terrain` all the same.
