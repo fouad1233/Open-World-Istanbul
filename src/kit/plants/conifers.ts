@@ -47,6 +47,15 @@ export function pine(b: ModelBuilderApi, o: PlantOptions = {}): void {
   });
 }
 
+/** Sedir: flat storeys of blue-green needles on level boughs, wide at the foot, the tip leaning over. */
+export function cedar(b: ModelBuilderApi, o: PlantOptions = {}): void {
+  const s = at([{ h: 16, r: 5.2, low: 2.2, seed: 181 }, { h: 11, r: 3.9, low: 1.2, seed: 191 }], o);
+  crown(b, {
+    seed: s.seed, bottom: s.low, top: s.h, radius: s.r, clouds: 22, cloud: 0.38, taper: 0.5, squash: 0.45, profile: (t) => (1 - 0.9 * t) * (0.82 + 0.18 * Math.cos(t * 34)), leaves: { mat: 'leaves-pine', tints: ['#5a7458', '#4c6650', '#68815f', '#56705c'] },
+    sprays: 1010, grow: 0.84, spray: s.r * 0.24, droop: 0.3, wood: { mat: 'bark', tint: '#7d7265', r: s.h * 0.018, fork: s.low, boughs: 9 },
+  });
+}
+
 const rngLean = (seed: number): number => (seed % 5) * 0.2 - 0.4;
 
 /** Palmiye: the thick date palm of parks and the thin fan of the shore road. */

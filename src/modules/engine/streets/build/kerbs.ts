@@ -8,8 +8,8 @@ import type { Region, Ring } from './region.ts';
 
 /** Width of a kerbstone and how far it stands above its sidewalk. */
 const STONE = 0.16, PROUD = 0.012;
-/** Painted stripes: none, yellow and black (junction corners), red and white (keep free for the fire brigade). */
-const PLAIN = 0, YELLOW = 1, RED = 2;
+/** Painted stripes: none, yellow and black (junction corners), red and white (keep free for the fire brigade), yellow and white (every kerb of a campus). */
+export const PAINT = { none: 0, yellow: 1, red: 2, campus: 3 } as const;
 const HIDDEN = 0, WALL = 1, KERB = 2;
 
 /** Piece of kerb along a street, for gutters, drains and stains. The street is on the right of a-b. */
@@ -44,7 +44,7 @@ export function buildKerbs(plan: Plan, region: Region, full: number, seed: numbe
       if (!border) for (let c = 1; c < cuts.length; c++) if ((cuts[c] - cuts[c - 1]) * length > 7) cuts.splice(c, 0, (cuts[c] + cuts[c - 1]) / 2);
       for (let c = 0; c + 1 < cuts.length; c++) {
         const t = cuts[c], u = cuts[c + 1], x = ax + (bx - ax) * t, z = az + (bz - az) * t;
-        px.push(x), pz.push(z), ps.push(s + t * length), pp.push(paint ? paint[i] : PLAIN);
+        px.push(x), pz.push(z), ps.push(s + t * length), pp.push(paint ? paint[i] : PAINT.none);
         ox.push(t === 0 ? side[i * 2] : nx), oz.push(t === 0 ? side[i * 2 + 1] : nz);
         let type: number = HIDDEN;
         if (!border) {
@@ -104,6 +104,7 @@ function dropStations(plan: Plan, cuts: number[], ax: number, az: number, bx: nu
 /** Painted kerbs, one value per corner of the ring; null when the ring stays grey. With restraint: a few corners per quarter. */
 function stripes(plan: Plan, ring: Ring): Uint8Array | null {
   const n = ring.length / 2;
+  if (plan.paving(ring[0], ring[1])?.kerbs) return new Uint8Array(n).fill(PAINT.campus);
   if (n < 6) return null;
   const at = new Float64Array(n + 1), turn = new Float64Array(n);
   for (let i = 0; i < n; i++) {
@@ -122,7 +123,7 @@ function stripes(plan: Plan, ring: Ring): Uint8Array | null {
     const x = plan.tile.x + ring[i * 2], z = plan.tile.z + ring[i * 2 + 1], r = hash2(Math.round(x / 6), Math.round(z / 6), 74);
     if (r < 0.32) {
       out ??= new Uint8Array(n);
-      for (let k = i; k < last; k++) out[k] = r < 0.27 ? YELLOW : RED;
+      for (let k = i; k < last; k++) out[k] = r < 0.27 ? PAINT.yellow : PAINT.red;
     }
     i = last;
   }

@@ -67,6 +67,7 @@ export class WorldMap implements WorldService {
     this.districts = this.#districts.all;
     this.#watch = new NeighbourhoodWatch(ctx.events, this.#districts, this.#frame);
     const zones = new Zones(this.#frame, far, grid, this.#districts, averageOf(files, jobs, index), gateways?.tiles);
+    zones.repaint();
     const strangers = [...this.#districts.unknown, ...zones.unknown];
     for (const b of zones.broken) log.error(`district manifest, left out: ${b}`);
     if (strangers.length) log.warn(`${strangers.length} names in district manifests are not on the map: ${strangers.slice(0, 12).join('; ')}`);

@@ -8,7 +8,7 @@ export const COVERS: readonly Cover[] = ['hard', 'sand', 'field', 'green', 'fore
 export const COVER_OF: Readonly<Partial<Record<GroundId, Cover>>> = {
   plaza: 'hard', quay: 'hard', pier: 'hard', apron: 'hard', runway: 'hard', parking: 'hard', 'pitch-hard': 'hard', industrial: 'hard',
   sand: 'sand', dirt: 'sand', rock: 'sand', farmland: 'field', scrub: 'field', grass: 'green', park: 'green', garden: 'green', cemetery: 'green', 'pitch-grass': 'green', playground: 'green',
-  forest: 'forest', water: 'water', sea: 'water',
+  forest: 'forest', grove: 'forest', water: 'water', sea: 'water',
 };
 
 interface RoadPaint { fill: string; edge: string }

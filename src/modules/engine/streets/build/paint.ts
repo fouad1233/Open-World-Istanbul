@@ -56,7 +56,7 @@ function zebra(plan: Plan, p: Float32Array, half: number, seed: number, out: Mar
   const n = p.length, dx = p[n - 2] - p[0], dz = p[n - 1] - p[1], l = Math.hypot(dx, dz);
   if (l < 1.5) return;
   const ux = dx / l, uz = dz / l;
-  out.rect(p[0] + dx / 2, p[1] + dz / 2, ux, uz, l / 2 - 0.3, { kind: MARK.zebra, half, seed, amount: (l % 1) }, deck);
+  out.rect(p[0] + dx / 2, p[1] + dz / 2, ux, uz, l / 2 - 0.3, { kind: plan.paving(p[0], p[1])?.kerbs ? MARK.painted : MARK.zebra, half, seed, amount: (l % 1) }, deck);
   for (const [x, z, g] of [[p[0], p[1], -1], [p[n - 2], p[n - 1], 1]]) {
     const at = (d: number): number => plan.at(x + ux * g * d, z + uz * g * d);
     if (deck || at(0.4) !== SIDEWALK || at(1.1) !== SIDEWALK) continue;

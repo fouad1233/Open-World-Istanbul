@@ -3,9 +3,9 @@ import type { ModelBuilderApi, Vec3 } from '@contracts';
 import type { Skin } from './front.ts';
 
 /** Paint of the campus kerbs, a stone of each in turn, and of its cycle lanes. */
-export const KERB_YELLOW: Skin = ['concrete', '#e0cb16'], KERB_WHITE: Skin = ['concrete', '#dcdbd4'], LANE_BLUE: Skin = ['paving-interlock', '#3f69b8'], LANE_WHITE: Skin = ['paving-interlock', '#d9dad8'];
+export const KERB_YELLOW: Skin = ['concrete', '#e3b940'], KERB_WHITE: Skin = ['concrete', '#dfddd5'], LANE_BLUE: Skin = ['paving-interlock', '#506da4'], LANE_WHITE: Skin = ['paving-interlock', '#d3d2cc'];
 /** Grey zigzag paving of the roads and walks. */
-export const PAVERS: Skin = ['paving-interlock', '#98938b'];
+export const PAVERS: Skin = ['paving-interlock', '#8f8c87'];
 
 /** Unit vectors to the right of the way at every point, half way between its two pieces. */
 export function rightOf(line: readonly Vec3[]): ReadonlyArray<readonly [number, number]> {
