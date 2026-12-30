@@ -122,7 +122,7 @@ function wood(b: ModelBuilderApi, s: CrownSpec, set: readonly Cloud[], rng: Rng)
   }
   const n = lod < 2 ? w.boughs : 0;
   for (let i = 0; i < n; i++) {
-    const c = set[Math.floor((i / n) * (set.length - 1) * 0.8)]!, t = i / Math.max(1, w.boughs - 1), y = w.fork + (top - w.fork) * t * 0.7, from: Vec3 = stems > 1 ? pointAt(lines[i % lines.length]!, y) : [lx * 0.2 * t, y, lz * 0.2 * t];
+    const c = set[Math.floor((i / n) * (set.length - 1) * 0.8)]!, t = i / Math.max(1, w.boughs - 1), y = w.fork + (top - w.fork) * t * 0.7, from = pointAt(lines[i % lines.length]!, y);
     const r = w.r * (0.5 - 0.22 * t), end = add(c.at, [0, -c.r * 0.15, 0]);
     quads += lod === 0 ? 15 : 3;
     limb(b, arc(from, end, lod === 0 ? 3 : 1, Math.hypot(end[0], end[2]) * 0.1, lod === 0 ? r * 0.7 : 0, rng), r, r * 0.25, lod === 0 ? 5 : 3, { ao: 0.6 });

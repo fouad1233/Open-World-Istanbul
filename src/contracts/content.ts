@@ -123,11 +123,12 @@ export interface GroundPatch {
   kerbs?: 'yellow-white';
 }
 
-/** Trees that the map does not know: one every `spacing` metres along a line. */
+/** Trees that the map does not know: one every `spacing` metres along a line, or each at its own place. */
 export interface TreeRow {
   kind: TreeKind;
-  line: readonly LatLon[];
-  spacing: number;
+  line?: readonly LatLon[];
+  spacing?: number;
+  at?: readonly LatLon[];
   /** Metres to the tip; every tree is up to a tenth taller or lower. */
   height: number;
 }
