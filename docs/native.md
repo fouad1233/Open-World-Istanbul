@@ -48,7 +48,7 @@ Nobody offers what we would need from a compiler: an existing `WebGPURenderer` g
 | three.js r188, TSL, Vite, one `index.html` | the same; the build takes the page itself |
 | Rapier (WebAssembly), 60 kinds of work in workers | documented |
 | 73 files that touch the DOM | macOS and Windows: a system web view over the picture. On macOS sizes are known later than in a browser and scripts cannot scroll. Linux: none. Android: a page is not documented for this case |
-| canvas and `createImageBitmap` in workers: map tiles, lettering of the shops, faces | not there: these have to move to the main thread or into the build |
+| canvas and `createImageBitmap` in workers: textures of all surfaces, tiles of the map, shop windows and their lettering, skin of the player | not there: these have to move to the main thread or into the build |
 | materials on Android | drawn by ThreeRT's own renderer, so every material has to be looked at again |
 
 **Order that makes sense:** first fewer operations per pixel (#54), it helps every device at once. Then a trial of ThreeRT on macOS with one question: does the same picture take less time than in Electron? For Android the page itself, installed from Chrome, already runs on WebGPU at the
