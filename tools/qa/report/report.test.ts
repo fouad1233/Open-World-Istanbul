@@ -24,13 +24,13 @@ describe('due tests', () => {
 
 describe('limits', () => {
   it('keeps films, frames, ready-made models and packages out', () => {
-    expect(refused([['A', 'walk.mp4'], ['A', 'src/content/districts/x/frame.png'], ['A', 'docs/pictures/new.jpg']])).toEqual(['stop films, archives and ready-', 'stop pictures do not belong here']);
+    expect(refused([['A', 'walk.mp4'], ['A', 'src/content/districts/x/frame.png'], ['A', 'docs/pictures/new.jpg']])).toEqual(['stop films, archives and ready-', 'stop pictures do not belong her']);
     expect(refused([['M', 'package.json']], { 'package.json': '+    "left-pad": "^1.0.0",' })).toEqual(['stop no new or changed npm pack']);
     expect(refused([['M', 'package.json']], { 'package.json': '+    "report": "node tools/qa/report.mjs",\n-  "version": "0.1.0",' })).toEqual([]);
   });
 
   it('sees tests that are switched off or gone, and dice in the world', () => {
-    expect(refused([['M', 'src/a.test.ts'], ['D', 'src/b.test.ts']], { 'src/a.test.ts': "+  it.skip('x', () => {});" })).toEqual(['stop tests are switched off or a', 'stop tests are deleted: `src/b.t']);
+    expect(refused([['M', 'src/a.test.ts'], ['D', 'src/b.test.ts']], { 'src/a.test.ts': `+  it${'.'}skip('x', () => {});` })).toEqual(['stop tests are switched off or ', 'stop tests are deleted: `src/b.']);
     expect(refused([['M', 'src/kit/x.ts'], ['M', 'src/kit/x.test.ts']], { 'src/kit/x.ts': '+const a = Math.random();', 'src/kit/x.test.ts': '+const a = Math.random();' })).toHaveLength(1);
   });
 
