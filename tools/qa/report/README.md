@@ -14,7 +14,7 @@ flowchart LR
 | File | Job |
 | --- | --- |
 | `due.mjs` | tests by the folders that changed; `contracts`, `core`, `kit`, the map and the build need all of them |
-| `limits.mjs` | refused: films, frames, ready-made models, new packages, silent tests, map files by hand, assets without author and licence, `Math.random()` in the world. To be judged: changed contracts, several districts at once, more than 4000 lines |
+| `limits.mjs` | refused: films, frames, ready-made models, new packages, silent tests, map files by hand, assets without author and licence, `Math.random()` in the world. To be judged: changed contracts, changed rules, several districts at once, more than 4000 lines |
 | `text.mjs` | the five headings of `.github/PULL_REQUEST_TEMPLATE.md`: reason, issue, pictures before and after, report of the last commit, what was not tried; all promises ticked |
 
 A rule that turns out too strict or too soft is changed here and in `CONTRIBUTING.md` together, with its test.

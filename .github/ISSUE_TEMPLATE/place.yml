@@ -1,0 +1,69 @@
+name: A place / Bir yer
+description: You filmed a place that is missing or wrong in the game. Oyunda eksik ya da yanlış bir yeri filme çektin.
+title: "Place: "
+labels: [film, map, help wanted]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        How to film and what to leave out: [CONTRIBUTING.md](https://github.com/fouad1233/Open-World-Istanbul/blob/main/CONTRIBUTING.md#1-show-a-place). Nasıl çekilir, neler çekilmez: [CONTRIBUTING.tr.md](https://github.com/fouad1233/Open-World-Istanbul/blob/main/CONTRIBUTING.tr.md#1-bir-yer-göster). Türkçe yazabilirsin.
+  - type: input
+    id: place
+    attributes:
+      label: Name of the place / Yerin adı
+      placeholder: "Moda Çay Bahçesi, Kadıköy"
+    validations: { required: true }
+  - type: input
+    id: start
+    attributes:
+      label: Where the film begins / Videonun başladığı nokta
+      description: "Latitude, longitude. On openstreetmap.org: right-click, Show address. Enlem, boylam. openstreetmap.org'da sağ tık, Adresi göster."
+      placeholder: "40.80908, 29.36520"
+    validations: { required: true }
+  - type: input
+    id: end
+    attributes:
+      label: Where it ends / Bittiği nokta
+      placeholder: "40.80803, 29.35642"
+    validations: { required: true }
+  - type: textarea
+    id: film
+    attributes:
+      label: Link to the film / Video bağlantısı
+      description: Original files, shared as "anyone with the link can view". Özgün dosyalar, "bağlantıya sahip herkes görüntüleyebilir" olarak paylaşılmış.
+      placeholder: "https://drive.google.com/..."
+    validations: { required: true }
+  - type: textarea
+    id: route
+    attributes:
+      label: The route / Yürüyüş yolu
+      description: What one sees, in the order of the film. Seconds help. Videodaki sırayla neler görünüyor? Saniye yazarsan çok işe yarar.
+      placeholder: |
+        0:00 from the street to the main gate
+        1:30 through the turnstiles, then straight on past the stationer
+        4:10 the unpaved path is the shortcut through the wood
+    validations: { required: true }
+  - type: textarea
+    id: matters
+    attributes:
+      label: What must be right? / Neler mutlaka doğru olmalı?
+      description: What makes this place this place. Orayı orası yapan şeyler.
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who builds it? / Kim yapsın?
+      options:
+        - Somebody else may take it / Başkası yapabilir
+        - I do it myself, or my agent does / Ben yapacağım ya da ajanım yapacak
+    validations: { required: true }
+  - type: checkboxes
+    id: promises
+    attributes:
+      label: Please confirm / Lütfen onayla
+      options:
+        - label: I filmed it myself and I was allowed to film there. Kendim çektim, orada çekim yapmam serbestti.
+          required: true
+        - label: It may be looked at and measured to build this place. Nothing from it is copied into the game. Bu yeri modellemek için izlenebilir ve ölçülebilir; oyuna hiçbir karesi konmaz.
+          required: true
+        - label: No homes, no children, no military or security area in it. İçinde ev, çocuk, askeri ya da güvenlik bölgesi yok.
+          required: true

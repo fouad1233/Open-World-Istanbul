@@ -119,7 +119,10 @@ flowchart TB
 - **Tak çıkar:** klasörü ekle, özellik gelsin; klasörü sil, gitsin. Modüller birbirini hiç içe aktarmaz.
 - **Hata yayılmaz:** bozulan modül bildirilir ve kapatılır, oyun sürer.
 
-Koda mı bakacaksın? Önce [`AGENTS.md`](AGENTS.md); plan [`docs/PLAN.md`](docs/PLAN.md) içinde (ikisi de İngilizce).
+## Sen de katıl
+
+Bir yeri telefonunla çek, issue aç: başkası ya da başkasının ajanı modeller. İstersen kendin yap. Nasıl yapılır, hangi denetimler gerekir: [`CONTRIBUTING.tr.md`](CONTRIBUTING.tr.md).
+Kod kuralları [`AGENTS.md`](AGENTS.md), plan [`docs/PLAN.md`](docs/PLAN.md) içinde (ikisi de İngilizce).
 
 ## Ne durumda
 

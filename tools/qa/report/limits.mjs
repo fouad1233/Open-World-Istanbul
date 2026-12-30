@@ -37,6 +37,8 @@ export function limits(changes, { diff, size }) {
 
   const contracts = all.filter((f) => f.startsWith('src/contracts/') && f.endsWith('.ts') && removed(diff(f)).some((l) => l.trim() && !/^\s*(\/?\*|\/\/)/.test(l)));
   if (contracts.length) look(`existing lines of the contracts change: ${names(contracts)}. That needs the word of a maintainer in the issue first`);
+  const judges = all.filter((f) => /^(tools\/qa|\.github)\//.test(f));
+  if (judges.length) look(`the rules themselves change: ${names(judges)}`);
   const districts = new Set(all.map((f) => /^src\/content\/districts\/([^/]+)\//.exec(f)?.[1]).filter(Boolean));
   if (districts.size > 1) look(`${districts.size} districts in one pull request: one each is judged faster`);
   const lines = here.filter((f) => /\.(ts|mjs|py)$/.test(f) && !/\.test\./.test(f)).reduce((n, f) => n + added(diff(f)).length, 0);

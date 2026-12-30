@@ -86,6 +86,7 @@ npm run dev        # http://localhost:5173
 | `npm test` | unit tests |
 | `npm run typecheck` | type check |
 | `npm run check` | rules of the architecture |
+| `npm run report` | runs the checks that are due for a branch and writes the report of its pull request |
 | `npm run atlas -- help` | finds districts, buildings, roads, modules, services |
 | `npm run shot -- model <file.ts>` | picture of one model |
 | `npm run shot -- game --at 41.0201,28.9731` | picture of a place in the game |
@@ -119,7 +120,10 @@ flowchart TB
 - **Pluggable:** add a folder and the feature appears, delete the folder and it is gone. Modules never import each other.
 - **Fault isolation:** a module that fails is reported and switched off; the game goes on.
 
-Working on the code? Start with [`AGENTS.md`](AGENTS.md); the plan is in [`docs/PLAN.md`](docs/PLAN.md).
+## Help to build it
+
+Film a place with your phone and open an issue: somebody, or somebody's agent, builds it. Or build it yourself. How, with which checks and in which form: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+The rules of the code are in [`AGENTS.md`](AGENTS.md), the plan in [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Status
 

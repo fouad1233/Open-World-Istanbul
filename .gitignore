@@ -8,4 +8,7 @@ dist/
 /shots/
 tools/geo/.cache/
 tools/geo/.venv/
+# Films of places are private: they never enter the repository.
+*.mp4
+*.mov
 __pycache__/
