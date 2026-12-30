@@ -205,14 +205,17 @@ export const desk = {
     await rest(g, 2500);
     const print = g.tab.locator('.ph-print img'), wide = await print.evaluate(async (i) => (await i.decode().catch(() => {}), i.naturalWidth), undefined, { timeout: 20_000 });
     await save(g, 'photo-print');
-    const file = g.tab.waitForEvent?.('download', { timeout: 15_000 }).then((d) => d.suggestedFilename(), () => 'NO file') ?? 'a file (look into Downloads)';
+    // A browser tells of the file; the program writes it into the Downloads of whoever runs this, from where it goes again.
+    const folder = join(homedir(), 'Downloads'), files = () => (existsSync(folder) ? readdirSync(folder).filter((f) => f.startsWith('istanbul-')) : []), before = files();
+    const file = g.tab.traffic ? null : g.tab.waitForEvent('download', { timeout: 15_000 }).then((d) => d.suggestedFilename(), () => 'NO file');
     await click(g, '.ph-do', /Cihaza kaydet/, 1500);
     await click(g, '.ph-do', /Devam/);
     await g.tab.keyboard.press('Escape', { delay: 60 });
     await rest(g, 900);
     const still = await g.eval(() => window.owi.services.get('photos').active);
     if (still) await g.eval(() => document.querySelector('.ph-close')?.click());
-    const kept = await file;
+    const kept = file ? await file : files().find((f) => !before.includes(f)) ?? 'NO file';
+    if (!file && kept !== 'NO file') rmSync(join(folder, kept));
     return [there && !still && wide > 600 && !/^NO/.test(kept), `${there ? 'open' : 'does NOT open'}, print ${wide} pixels wide, ${kept}, ${still ? 'Escape does not close it' : 'closed again'}`];
   },
   /** Only for a program: how much the picture of the interface costs while somebody walks and drives, in real time. */
