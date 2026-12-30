@@ -29,7 +29,7 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            native/.target
+            native/.host/webgpu/target
           key: native-${{ runner.os }}-${{ hashFiles('native/host.json', 'native/patches/*') }}
           restore-keys: native-${{ runner.os }}-
       - run: npm ci
@@ -55,10 +55,13 @@ jobs:
           rm -rf again && mkdir again && ditto -x -k native/dist/*.zip again
           open again/*/"Open World Istanbul.app"
           sleep 45
-          screencapture -x smoke/double-click.png || true
-          pkill -f "MacOS/Open World Istanbul$" && sleep 5
-          ! pgrep -fl "MacOS/Open World Istanbul$"
-          find "$HOME/Library/Application Support/io.github.fouad1233.openworldistanbul" -type f
+          pgrep -fl "MacOS/Open World Istanbul$"
+          for i in 1 2 3; do screencapture -x smoke/double-click.png && break; sleep 5; done
+          # As with Command + Q: the program has to end, and to keep what it had.
+          osascript -e 'tell application "Open World Istanbul" to quit' || pkill -f "MacOS/Open World Istanbul$"
+          sleep 10
+          if pgrep -fl "MacOS/Open World Istanbul$"; then exit 1; fi
+          find "$HOME/Library/Application Support/io.github.fouad1233.openworldistanbul" -type f -size +0
       - name: What it said
         if: ${{ !cancelled() }}
         run: grep "first-minute" smoke/log.txt | tee -a "$GITHUB_STEP_SUMMARY"

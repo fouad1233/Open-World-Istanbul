@@ -14,6 +14,60 @@ index 40b824c..220c40c 100644
      net::install(c, native);
      #[cfg(target_os = "android")]
      if let Err(e) = jsc_android::prepare(c) {
+diff --git a/runtime/crates/canvas2d-core/src/fonts.rs b/runtime/crates/canvas2d-core/src/fonts.rs
+index 80cb9ee..e8ee1eb 100644
+--- a/runtime/crates/canvas2d-core/src/fonts.rs
++++ b/runtime/crates/canvas2d-core/src/fonts.rs
+@@ -7,6 +7,7 @@ use std::cmp::Ordering;
+ use std::path::{Path, PathBuf};
+ use std::rc::Rc;
+ use std::sync::{Arc, Mutex, OnceLock};
++use std::thread::{self, ThreadId};
+ 
+ use skia_safe::font_arguments::{variation_position::Coordinate, VariationPosition};
+ use skia_safe::font_style::{Slant, Weight, Width};
+@@ -37,6 +38,8 @@ struct GivenFace {
+     file: File,
+     /// What a page said of a font it loaded itself (`add_face`); None for a file of a directory, which says it itself.
+     said: Option<(u32, Descriptors)>,
++    /// Whose it is: each thread is a page or a worker, with fonts of its own.
++    by: ThreadId,
+ }
+ 
+ /// A page's font is asked for when text needs it, and until it is there the families after it stand in.
+@@ -124,7 +127,7 @@ pub fn add_dir(dir: &Path) {
+                 let mut names: Vec<String> = face.new_family_name_iterator().map(|n| n.string).chain([face.family_name()]).map(|n| n.to_lowercase()).collect();
+                 names.sort();
+                 names.dedup();
+-                given.faces.push(GivenFace { names, file: File::Here(face), said: None });
++                given.faces.push(GivenFace { names, file: File::Here(face), said: None, by: thread::current().id() });
+             }
+         }
+     });
+@@ -136,7 +139,7 @@ pub fn add_face(said: Descriptors) -> u32 {
+     let mut given = given();
+     given.version += 1;
+     let id = given.version as u32;
+-    given.faces.push(GivenFace { names: vec![said.family.to_lowercase()], file: File::Awaited, said: Some((id, said)) });
++    given.faces.push(GivenFace { names: vec![said.family.to_lowercase()], file: File::Awaited, said: Some((id, said)), by: thread::current().id() });
+     id
+ }
+ 
+@@ -155,11 +158,12 @@ pub fn remove_face(id: u32) {
+     given.faces.retain(|f| !f.is(id));
+ }
+ 
+-/// Without the page's fonts: the page is gone.
++/// Without the fonts of this thread's page: it is gone. (A worker that ends leaves those of its page.)
+ pub fn remove_faces() {
+     let mut given = given();
+     given.version += 1;
+-    given.faces.retain(|f| f.said.is_none());
++    let gone = thread::current().id();
++    given.faces.retain(|f| f.said.is_none() || f.by != gone);
+     WANTED.take();
+ }
+ 
 diff --git a/runtime/js/canvas2d.ts b/runtime/js/canvas2d.ts
 index 097e914..ac3bd09 100644
 --- a/runtime/js/canvas2d.ts

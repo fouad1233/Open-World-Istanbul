@@ -1,7 +1,20 @@
 Canvases of the page in full size in the view of the interface (Mac, Windows). Up to now a canvas went there as a packed picture inside the script that carries
 the changes: six times a second, at most 256 x 256 pixels, and one with more than 576 x 576 not at all. Now the page only names it and how often it has changed,
-and the view fetches the picture from the host when it has shown the last one.
+and the view fetches the picture from the host when it has shown the last one. Pictures of more than 512 KB behind a `blob:` address go the same way; they were left out.
 
+diff --git a/runtime/crates/canvas2d-core/Cargo.toml b/runtime/crates/canvas2d-core/Cargo.toml
+index 5711817..f128754 100644
+--- a/runtime/crates/canvas2d-core/Cargo.toml
++++ b/runtime/crates/canvas2d-core/Cargo.toml
+@@ -27,6 +27,8 @@ sha2 = "0.10"
+ objc2-core-foundation = { version = "0.3", default-features = false, features = ["std", "CFBase", "CFString", "CFDictionary", "CFNumber", "CFData", "CFCGTypes"] }
+ objc2-core-graphics = { version = "0.3", default-features = false, features = ["std", "CGAffineTransform", "CGBase", "CGBitmapContext", "CGColorSpace", "CGContext", "CGDataProvider", "CGGeometry", "CGImage"] }
+ objc2-image-io = { version = "0.3", default-features = false, features = ["std", "CGImageSource", "CGImageDestination", "CGImageProperties", "objc2-core-graphics"] }
++# (For `wrap_png` alone: the system always packs.)
++image = { version = "0.25", default-features = false, features = ["png"] }
+ 
+ [target.'cfg(not(target_os = "macos"))'.dependencies]
+ image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
 diff --git a/runtime/crates/canvas2d-core/src/lib.rs b/runtime/crates/canvas2d-core/src/lib.rs
 index 9a2eea1..17757cb 100644
 --- a/runtime/crates/canvas2d-core/src/lib.rs
@@ -48,7 +61,7 @@ index b0001b1..8c64a4f 100644
  mod js;
  
 diff --git a/runtime/dom/document.ts b/runtime/dom/document.ts
-index 5ef4177..877516e 100644
+index 5ef4177..9615b88 100644
 --- a/runtime/dom/document.ts
 +++ b/runtime/dom/document.ts
 @@ -88,6 +88,8 @@ interface DocumentHost {
@@ -69,6 +82,15 @@ index 5ef4177..877516e 100644
    if(!g.requestIdleCallback) {
      let lastRafAt=0;
      const origRaf=g.requestAnimationFrame;
+@@ -640,7 +642,7 @@ export function installDocument(html:string, {surfaces,post,optimize,desktop,poi
+     return root;
+   };
+   const resetSelect=installOptions(doc,g,el=>mutations.selection(el));
+-  const rewriteHudBlobs=installHudBlobs(g,()=>mutations.invalidate());
++  const rewriteHudBlobs=installHudBlobs(g,()=>mutations.invalidate(),()=>!!wholeCanvases?.());
+   if(optimize){
+     for(const target of [Object.getPrototypeOf(doc),element]){
+       if(!target)continue;
 @@ -719,7 +721,7 @@ export function installDocument(html:string, {surfaces,post,optimize,desktop,poi
    function flush(time:number) {
      // Reduce bridge work on unchanged HUDs. Only the DOM, never a captured 3D frame, is sent.
@@ -141,6 +163,63 @@ index 3eac9ff..c635412 100644
    const remeasure=()=>{if(!stage)hold();measure(true);};
    addEventListener('resize',remeasure);
    // The page's own load is told to the window. That of a sheet or a picture comes as far as the document.
+diff --git a/runtime/dom/previews.ts b/runtime/dom/previews.ts
+index fdec8a4..d93fc81 100644
+--- a/runtime/dom/previews.ts
++++ b/runtime/dom/previews.ts
+@@ -130,7 +130,10 @@ export class CanvasPreviews {
+ // The game and the inert HUD live in different URL registries. Resolve only
+ // image handles issued in this realm and actually referenced by the HUD.
+ // JSC uses blob:threert/<n>. A browser-hosted guest has an origin and UUID.
+-export function installHudBlobs(g:any,invalidate:()=>void) {
++export function installHudBlobs(g:any,invalidate:()=>void,whole:()=>boolean) {
++  const SMALL=512*1024;
++  // Large ones, unpacked. The view fetches them from the host, like the picture of a canvas.
++  const large=new Map<string,any>();
+   const rawHudBlobs=new Map<string,any>();
+   const pendingHudBlobs=new Set<string>();
+   const blobDataUrls=new Map<string,string>();
+@@ -140,7 +143,7 @@ export function installHudBlobs(g:any,invalidate:()=>void) {
+     const wrappedCreate=function(blob:any){
+       const u=origCreate(blob);
+       if(blob&&typeof blob.type==='string'&&/^image\/[a-z0-9.+-]+$/i.test(blob.type)&&
+-         (typeof blob.size!=='number'||blob.size<=512*1024)&&
++         (typeof blob.size!=='number'||blob.size<=SMALL||whole())&&
+          typeof blob.arrayBuffer==='function'&&typeof g.btoa==='function'){
+         rawHudBlobs.set(u,blob);
+       }
+@@ -151,6 +154,7 @@ export function installHudBlobs(g:any,invalidate:()=>void) {
+     if(origRevoke)g.URL.revokeObjectURL=(u:string)=>{
+       const k=String(u);
+       rawHudBlobs.delete(k);pendingHudBlobs.delete(k);blobDataUrls.delete(k);
++      large.get(k)?.close();large.delete(k);
+       return origRevoke(u);
+     };
+   }
+@@ -160,11 +164,22 @@ export function installHudBlobs(g:any,invalidate:()=>void) {
+     const blob=rawHudBlobs.get(u);
+     if(blob&&!pendingHudBlobs.has(u)){
+       pendingHudBlobs.add(u);
++      if(blob.size>SMALL){
++        g.createImageBitmap(blob).then((picture:any)=>{
++          pendingHudBlobs.delete(u);
++          if(rawHudBlobs.get(u)!==blob)return picture.close();
++          rawHudBlobs.delete(u);
++          large.set(u,picture);
++          blobDataUrls.set(u,`/_canvas/${picture._imageId}/0`);
++          invalidate();
++        },()=>{pendingHudBlobs.delete(u);});
++        return u;
++      }
+       blob.arrayBuffer().then((buf:ArrayBuffer)=>{
+         pendingHudBlobs.delete(u);
+         if(rawHudBlobs.get(u)!==blob)return;
+         rawHudBlobs.delete(u);
+-        if(buf.byteLength>512*1024)return;
++        if(buf.byteLength>SMALL)return;
+         const bytes=new Uint8Array(buf);
+         let bin='';
+         for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode(...bytes.subarray(i,i+8192));
 diff --git a/runtime/js/canvas2d.ts b/runtime/js/canvas2d.ts
 index ac3bd09..a21fc46 100644
 --- a/runtime/js/canvas2d.ts
@@ -195,10 +274,10 @@ index cd7a262..307185e 100644
  const lock = installPointerLock(sys, dom.primary, dom.captures);
  const fullscreen = installFullscreen(dom.doc, Element.prototype, sys);
 diff --git a/webgpu/sample/src/window.rs b/webgpu/sample/src/window.rs
-index 8ac8bc5..fd5d9e0 100644
+index a43b9d2..1f01a37 100644
 --- a/webgpu/sample/src/window.rs
 +++ b/webgpu/sample/src/window.rs
-@@ -534,6 +534,8 @@ impl Demo {
+@@ -594,6 +594,8 @@ impl Demo {
          sys.set(c, "mode", c.str(&self.mode));
          sys.set(c, "polished", c.num(self.polished as u8 as f64));
          sys.set(c, "interactive", c.num(self.window as u8 as f64));

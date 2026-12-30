@@ -64,7 +64,11 @@ function pack() {
   const to = join(out, `${name} ${version.replace(/\.0$/, '')} native`);
   rmSync(to, { recursive: true, force: true });
   mkdirSync(to, { recursive: true });
-  cpSync(join(root, 'desktop/Beni oku - Read me.txt'), join(to, 'Beni oku - Read me.txt'));
+  // The same words as with the other program, but the keys for the full screen are that one's own.
+  writeFileSync(join(to, 'Beni oku - Read me.txt'), readFileSync(join(root, 'desktop/Beni oku - Read me.txt'), 'utf8')
+    .replace(/^Tam ekran: .*$/m, 'Tam ekran: oyunun içinde Esc, Ayarlar, Tam ekran.').replace(/^Full screen: .*$/m, 'Full screen: in the game, Esc, Settings, Full screen.'));
+  // What ThreeRT is made of asks that its licences go with every copy.
+  for (const file of ['LICENSE', 'THIRD_PARTY_NOTICES.md']) cpSync(join(host, file), join(to, 'ThreeRT licences', file));
   if (mac) packMac(join(to, `${name}.app`));
   else {
     const place = join(to, 'game');
