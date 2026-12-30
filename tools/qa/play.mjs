@@ -10,6 +10,8 @@
  *   npm run -s play -- --phone --steps start,walk                     a strong phone: its screen, touches, limits of its graphics card
  *   npm run -s play -- --steps start --stay 180 -o /tmp/x            stays open 180 s after the last step; `echo jump,swim > /tmp/x.next` plays more
  *
+ *   npm run -s play -- --program native/.game --steps start,body     the program without a browser, see native/tab.mjs
+ *
  *   npm run -s play -- --more /tmp/mine.mjs --steps start,film-mine   steps of your own: `export const more = { async 'film-mine'(g) { ... } }`
  *
  * One line per step: ok or FAIL, what was measured, seconds. Pictures are saved as <out>-<state>.png.
@@ -24,13 +26,14 @@ import { countTextures, crowded } from '../lib/textures.mjs';
 import { browserSlot, devServer } from '../lib/dev-server.mjs';
 import { patiently } from '../lib/patience.mjs';
 import { Fingers, PHONE, phoneGraphics } from '../lib/phone.mjs';
+import { programTab } from '../../native/tab.mjs';
 import { Session } from './play/session.mjs';
 
 await patiently(fileURLToPath(import.meta.url), process.argv.slice(2), 'npm run -s play --');
 
 const { values: o } = parseArgs({
   options: {
-    phone: { type: 'boolean', default: false }, 'no-webgpu': { type: 'boolean', default: false }, url: { type: 'string' }, steps: { type: 'string' }, at: { type: 'string' }, out: { type: 'string', short: 'o', default: 'shots/play' },
+    phone: { type: 'boolean', default: false }, program: { type: 'string' }, 'no-webgpu': { type: 'boolean', default: false }, url: { type: 'string' }, steps: { type: 'string' }, at: { type: 'string' }, out: { type: 'string', short: 'o', default: 'shots/play' },
     size: { type: 'string', default: '854x480' }, quality: { type: 'string', default: 'low' }, query: { type: 'string', default: '' }, limit: { type: 'string', default: '1500' }, stay: { type: 'string', default: '0' }, more: { type: 'string' },
   },
 });
@@ -39,12 +42,12 @@ const [width, height] = o.size.split('x').map(Number);
 
 const playwright = loadPlaywright();
 
-const base = o.url ?? `${await devServer()}/index.html`;
+const base = o.url ?? (o.program ? 'http://program/index.html' : `${await devServer()}/index.html`);
 const release = await browserSlot('heavy');
-const browser = await launchBrowser(playwright);
-const tab = await browser.newPage(o.phone ? PHONE : { viewport: { width, height } });
+const browser = o.program ? await playwright.chromium.launch() : await launchBrowser(playwright);
+const tab = o.program ? await programTab(browser, resolve(o.program), { width, height }) : await browser.newPage(o.phone ? PHONE : { viewport: { width, height } });
 if (o.phone) await tab.addInitScript(phoneGraphics, !o['no-webgpu']);
-await tab.addInitScript(countTextures);
+if (!o.program) await tab.addInitScript(countTextures);
 const deadline = performance.now() + Number(o.limit) * 1000, g = new Session(tab, out, deadline);
 await g.prepare();
 if (o.phone) g.fingers = await Fingers.on(tab);
@@ -220,6 +223,7 @@ try {
   if (complaints.size) console.log(`\n${complaints.size} different error messages:`);
   for (const [text, n] of [...complaints].slice(0, 25)) console.log(`${String(n).padStart(4)} x ${text.replace(/\s+/g, ' ')}`);
 } finally {
+  if (o.program) await tab.close();
   await browser.close().catch(() => {});
   release();
 }

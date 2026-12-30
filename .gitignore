@@ -12,3 +12,9 @@ tools/geo/.venv/
 *.mp4
 *.mov
 __pycache__/
+# The program without a browser: ThreeRT with our patches, what it was built from, the finished program
+/native/.host/
+/native/.game/
+/native/.target/
+/native/dist/
+/.threert/

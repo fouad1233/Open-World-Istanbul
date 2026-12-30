@@ -1,3 +1,5 @@
+import { decodeRecording } from '@kit/music/decode.ts';
+
 interface File { buffer: AudioBuffer | null; pending: Promise<AudioBuffer> }
 
 const files = new WeakMap<BaseAudioContext, Map<string, File>>();
@@ -24,8 +26,7 @@ export const ready = (ctx: BaseAudioContext, name: string): AudioBuffer | null =
 async function fetchBuffer(name: string, rate: number): Promise<AudioBuffer> {
   const answer = await fetch(new URL(`${import.meta.env.BASE_URL}sounds/${name}.mp3`, document.baseURI), { priority: 'high' });
   if (!answer.ok) throw new Error(`sounds/${name}.mp3: ${answer.status}`);
-  // A context decodes to its own rate.
-  return new OfflineAudioContext(1, 1, rate).decodeAudioData(await answer.arrayBuffer());
+  return decodeRecording(await answer.arrayBuffer(), rate);
 }
 
 /** Calls `use` at once if the file is there, otherwise when it arrives. Without the file the sound stays silent. */

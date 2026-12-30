@@ -1,4 +1,5 @@
-/** One record player: an audio element that streams a file, behind a volume of its own. There is one per station, so two pieces can never sound at once. */
+import { SliceDeck } from './slice-deck.ts';
+
 export interface DeckEvents {
   /** The loaded piece is heard for the first time. */
   begin(): void;
@@ -7,7 +8,27 @@ export interface DeckEvents {
   fail(): void;
 }
 
-export class Deck {
+/** One record player with a volume of its own. There is one per station, so two pieces can never sound at once. */
+export interface Deck {
+  /** Plays from second `at` as soon as enough of the file is here. */
+  load(url: string, at: number): void;
+  /** Something comes out of it at this moment. */
+  readonly heard: boolean;
+  /** Second of the piece. */
+  readonly time: number;
+  /** Second up to which the piece has arrived. */
+  readonly arrived: number;
+  /** The rest of the piece is in the buffer: the line is free for the next one. */
+  readonly complete: boolean;
+  /** Volume from `after` seconds from now on. */
+  fade(to: number, seconds: number, after?: number): void;
+  dispose(): void;
+}
+
+export const createDeck = (ctx: AudioContext, output: AudioNode, on: DeckEvents): Deck => typeof Audio === 'undefined' ? new SliceDeck(ctx, output, on) : new ElementDeck(ctx, output, on);
+
+/** An audio element that streams the file. */
+class ElementDeck implements Deck {
   readonly #ctx: AudioContext;
   readonly #on: DeckEvents;
   readonly #element = new Audio();
@@ -37,7 +58,6 @@ export class Deck {
     ctx.addEventListener('statechange', this.#follow);
   }
 
-  /** Plays from second `at` as soon as enough of the file is here. */
   load(url: string, at: number): void {
     this.#begun = false;
     this.#loaded = true;
@@ -53,23 +73,19 @@ export class Deck {
     return this.#begun && !e.paused && !e.seeking && e.readyState >= 3;
   }
 
-  /** Second of the piece. */
   get time(): number {
     return this.#element.currentTime;
   }
 
-  /** Second up to which the piece has arrived. */
   get arrived(): number {
     const { buffered } = this.#element;
     return buffered.length ? buffered.end(buffered.length - 1) : 0;
   }
 
-  /** The rest of the piece is in the buffer: the line is free for the next one. */
   get complete(): boolean {
     return this.arrived > this.#element.duration - 1;
   }
 
-  /** Volume from `after` seconds from now on. */
   fade(to: number, seconds: number, after = 0): void {
     this.#volume.gain.setTargetAtTime(to, this.#ctx.currentTime + after, seconds / 3);
   }

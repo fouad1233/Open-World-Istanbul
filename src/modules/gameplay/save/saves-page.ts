@@ -51,7 +51,8 @@ class SavesView {
       actions.append(this.#button(write, () => saves.save(slot).then(() => this.#draw(slot)), Boolean(file)));
     }
     if (file) actions.append(this.#button({ tr: 'Dosyaya al', en: 'Keep as file' }, () => this.#download(slot)));
-    if (slot !== AUTO) actions.append(this.#button({ tr: 'Dosyadan al', en: 'From file' }, () => this.#upload(slot), Boolean(file)));
+    // The program without a browser cannot ask for a file.
+    if (slot !== AUTO && 'files' in HTMLInputElement.prototype) actions.append(this.#button({ tr: 'Dosyadan al', en: 'From file' }, () => this.#upload(slot), Boolean(file)));
     if (file) actions.append(this.#button({ tr: 'Sil', en: 'Delete' }, () => saves.remove(slot).then(() => this.#draw(slot)), true));
     const row = el('section', 'saves-row', words, actions);
     row.dataset.slot = slot;

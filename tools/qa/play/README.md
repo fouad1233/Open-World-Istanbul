@@ -7,6 +7,8 @@ flowchart LR
   play --> body[body.mjs<br/>on two legs] & cars[cars.mjs<br/>doors, driving, crashes, a bike] & craft[craft.mjs<br/>boat, helicopter, plane, parachute]
   body & cars & craft --> S
   play --> touch[touch.mjs<br/>all of it with real fingers] --> S
+  play --> desk[desk.mjs<br/>every screen, by mouse and keys] --> S
+  play -. "--program" .-> tab[native/tab.mjs<br/>the program without a browser] --> S
   S -- "keyboard" --> G[(the game)]
   S -- "kernel.step(1/30), nothing drawn" --> G
   G -- "numbers, a few drawn frames" --> S
@@ -19,12 +21,14 @@ After the start the frame loop of the game is halted. `run(seconds)` steps the k
 | `body.mjs` | `gaits`, `jump`, `crouch`, `stairs`, `slope`, `swim`, `fall`, `death`, `cameras`, `pause` |
 | `cars.mjs` | `doors`, `steal`, `seats`, `dashboard`, `track`, `handling`, `crash`, `roof`, `bike`, `views` |
 | `craft.mjs` | `boat`, `helicopter`, `plane`, `bail`, `parachute` |
+| `desk.mjs` | `d-hud`, `d-settings`, `d-controls`, `d-cheats`, `d-missions`, `d-statistics`, `d-saves`, `d-map`, `d-phone`, `d-bag`, `d-dialog`, `d-shop`, `d-photo`: opened, used and left again with mouse and keys, a picture of each; `d-traffic` only for a program |
 | `screens.mjs` | with `--phone`: `s-start`, `s-upright`, `s-hud`, `s-drive`, `s-pause`, `s-settings`, `s-map`, `s-phone`, `s-shop`...; measures letters, targets and overlaps at 360 and 300 px |
 | `touch.mjs` | with `--phone`, fingers only: `touch-walk`, `-moves`, `-car`, `-bike`, `-water`, `-helicopter`, `-plane`, `-parachute`, `-weapon`, `-use` |
 
 ```bash
 npm run -s play -- --steps start,body                  # a whole group
 npm run -s play -- --steps start,doors,roof -o /tmp/x  # single steps, in any order
+npm run -s play -- --program native/.game --steps start,desk,body,cars,craft      # all of it in the program without a browser
 ```
 
 ## A new step
