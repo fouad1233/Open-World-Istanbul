@@ -1,4 +1,5 @@
 import type { LandmarkBuilder, ModelBuilderApi } from '@contracts';
+import { interiorDoor } from '@kit/ottoman/interior-door.ts';
 import { body, rect } from './parts/body.ts';
 import { bays, fields, plain, type Dress } from './parts/dress.ts';
 import { DEEP, LIGHT_FRAME, LINE, PALE, PANEL, panels, type Panels } from './parts/panels.ts';

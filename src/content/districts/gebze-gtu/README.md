@@ -6,7 +6,7 @@ red tiles and pines in the north, faculties of glass, brick and white stone arou
 ```mermaid
 flowchart LR
   O[OpenStreetMap<br/>115 ground plans] --> J[district.json<br/>places, people, props, 85 corrected buildings]
-  F[photographs, drawings,<br/>official campus map] --> L[landmarks/*.ts<br/>37 landmarks]
+  F[photographs, drawings,<br/>official campus map] --> L[landmarks/*.ts<br/>38 landmarks]
   P[landmarks/parts<br/>walls, facades, bodies, roofs] --> L
   J --> W[world, landmarks, npcs, street-props]
   L --> W
@@ -34,7 +34,9 @@ and the result in the place of `public/worlds/istanbul` of a private tree. Lines
   Sefercik et al. 2021 "UAV-based 3D virtual tour creation" (library, basic sciences, chemistry, biology), Kent Akademisi 2021 (two aerial views), donanimhaber June 2026
   (engineering with its solar roof), one photograph of the congress centre by the owner of the game.
 - **Drawings:** aerospace faculty (gtu.edu.tr, renderings of the architects); Hünkâr fountain from the measured drawings in "Gebze Çeşmeleri".
-- **Heights** are counted from the storeys (3.4–3.9 m), not measured.
+- **Film of a walk** across the campus by the owner of the game, 30 December 2026: computer engineering and its square are measured from it (camera solved from the corners of the map: parapet 14.2 m, storeys 4.4 m,
+  windows 1.75 m square in pairs 2.5 m apart, slabs of the square 30 cm, light bands every 4.5 m).
+- **Heights** of the other buildings are counted from the storeys (3.4–3.9 m), not measured.
 
 ## Known gaps
 
@@ -44,6 +46,7 @@ and the result in the place of `public/worlds/istanbul` of a private tree. Lines
 - The emblem of the university, a butterfly, is left out everywhere. Shops on the campus have invented names.
 - The blue cycle lanes lie on heights baked from the compiled map (`landmarks/parts/make-lanes.mjs`): run the script again when the map or a `terrain` patch changes,
   otherwise they float or sink by the difference. A ground class for cycle lanes in the map compiler would make them unnecessary.
-- The refectory opens the common `eatery` room; library, faculties and mosque cannot be entered yet.
+- The refectory opens the common `eatery` room; computer engineering has a room of its own ([`gtu-bilgisayar`](../../interiors/gtu-bilgisayar/README.md)); library, the other faculties and mosque cannot be entered yet.
+- Computer engineering: the back and the southern side are not on the film; they repeat the front and the northern side.
 - Seen in the game: library, main gate, computer engineering, rectorate, congress centre, aerospace hall, station, café, pond, one view from the air, the library at night.
   The other landmarks were checked as models only (form, budget, collision mesh), not walked through.

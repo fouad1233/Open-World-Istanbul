@@ -11,6 +11,7 @@ flowchart LR
   R[roof.ts<br/>solar field, lift house, plant, lantern] --> M[landmarks]
   B & E --> M
   H[hall.ts] & K[brick-block.ts] & C[carport.ts] & P[signpost.ts] & A[along.ts<br/>strips and kerbs] --> M
+  N[panels.ts<br/>white panels, square windows] & O[portico.ts<br/>terracotta box, glass, porch, steps] & L[slabs.ts<br/>washed slabs in fields] & T[shelters.ts<br/>bus, bicycles, lamp, bare tree] --> M
 ```
 
 ```ts
@@ -31,6 +32,10 @@ solar(b, 30, 12, { y: roof, z: -13 });
 | `brick-block.ts` | the two dark brick institutes and their screen of branches |
 | `carport.ts`, `signpost.ts` | solar car parks, direction signs |
 | `along.ts` | what runs along a line on the ground: `strip` of paving, `paintedKerb` in yellow and white, colours of pavers and cycle lanes |
+| `panels.ts` | `panels`: dress of white panels with thin lines and square windows of four panes in pairs, brick under the lowest |
+| `portico.ts` | entrance side of computer engineering: box of terracotta tiles with five framed windows, columns, glass wall, porch with the sign, steps |
+| `slabs.ts` | `paving`: dark washed slabs in fields between light bands, `field` with a square inside a square |
+| `shelters.ts` | `busShelter` with curved roof, `bikeShelter`, `campusLamp`, `bareTree` |
 | `make-lanes.mjs` → `lanes.json` | lays the cycle ways of the map on the ground, terrain patches of the district included |
 
 **Levels:** LOD 0 has real recesses and bars, LOD 1 flat glass on a closed wall, LOD 2 one strip of glass per storey. A dress decides by `f.b.lod`.
