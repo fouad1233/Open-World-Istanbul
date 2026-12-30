@@ -1,4 +1,4 @@
-import { WebGPURenderer } from 'three/webgpu';
+import { type PerspectiveCamera, WebGPURenderer } from 'three/webgpu';
 import type { Logger } from '@contracts';
 
 export interface GpuInfo {
@@ -66,3 +66,12 @@ export async function createRenderer(forceWebGL: boolean, log: Logger): Promise<
 
 /** Names of what draws without a graphics card; WARP is the one of Windows. `desktop/card.cjs` has the same list. */
 const SOFTWARE = /swiftshader|llvmpipe|warp|software|basic render/i;
+
+/**
+ * Gives a camera the depth of this card. three.js does the same when it first draws with a camera, but `steady.ts` puts back the lens it found before
+ * that drawing: an older one, with which far houses covered near ones until something changed the angle of view.
+ */
+export function fitCamera(camera: PerspectiveCamera, { coordinateSystem, reversedDepthBuffer }: Pick<WebGPURenderer, 'coordinateSystem' | 'reversedDepthBuffer'>): void {
+  Object.assign(camera, { coordinateSystem, _reversedDepth: reversedDepthBuffer });
+  camera.updateProjectionMatrix();
+}
