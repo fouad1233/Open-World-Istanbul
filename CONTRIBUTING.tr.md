@@ -22,7 +22,7 @@ Ajanın uyacağı kurallar [`AGENTS.md`](AGENTS.md) dosyasının 10. bölümünd
 
 ## 1. Bir yer göster
 
-Sen çekersin, başkası yapar. Gebze Teknik Üniversitesi kampüsü oyuna böyle girdi: telefonla 14 dakikalık bir yürüyüş, 40 santimetre hatayla ölçüldü.
+Sen çekersin, başkası yapar. Gebze Teknik Üniversitesi kampüsü oyuna böyle girdi: telefonla 14 dakikalık bir yürüyüş, çoğu yer yarım metreye kadar doğru.
 
 1. **Çek.**
    - Yavaş yürü, telefonu göğsünün önünde dik tut, yakınlaştırma yapma. Dönerken de yavaş dön. Bir ile üç dakikalık birkaç video, on beş dakikalık tek videodan iyidir.

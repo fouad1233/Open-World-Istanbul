@@ -22,7 +22,7 @@ Its part of the rules is section 10 of [`AGENTS.md`](AGENTS.md): it has to expla
 
 ## 1. Show a place
 
-You film, somebody else can build. The campus of Gebze Technical University came into the game this way: a walk of 14 minutes with a phone, measured to 0.4 m.
+You film, somebody else can build. The campus of Gebze Technical University came into the game this way: a walk of 14 minutes with a phone, most places right to half a metre.
 
 1. **Film it.**
    - Walk slowly, phone upright in front of your chest, no zoom. Turn slowly too. Several films of one to three minutes are better than one of fifteen.

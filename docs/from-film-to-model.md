@@ -1,7 +1,7 @@
 # From a film to a place in the game
 
 For whoever builds a place that somebody filmed with a phone, usually an agent. Read [`AGENTS.md`](../AGENTS.md) and [`district-guide.md`](district-guide.md) first; this page adds what a film makes possible. The campus of Gebze
-Technical University was made this way ([`gebze-gtu`](../src/content/districts/gebze-gtu/README.md)): 14 minutes of film, places right to 0.4 m, heights to 0.2 m.
+Technical University was made this way ([`gebze-gtu`](../src/content/districts/gebze-gtu/README.md)): 14 minutes of film, most places right to half a metre, heights to 0.2 m.
 
 ```mermaid
 flowchart LR
@@ -23,7 +23,7 @@ python3 tools/film/film.py sheet shots/film/walk.mp4 -n 30 -o shots/film/sheet.j
 ```
 
 Write down the route as a table: second, place (latitude, longitude), what stands there. Compare with the picture of the map: `landmark near <lat,lon> --radius 80` ([`district-guide.md`](district-guide.md#2-measure)). The map is often right about
-where, seldom about what. Then list what is missing and what is wrong, one line each, and put the list into the issue: that is the plan.
+where, seldom about what: a junction can lie 20 m off. Then list what is missing and what is wrong, one line each, and put the list into the issue: that is the plan.
 
 ## 2. Measure
 
@@ -34,7 +34,9 @@ python3 tools/film/path.py ground shots/film/road 57.5 540 1300                 
 python3 tools/film/path.py point shots/film/road 57.5:540,800 59:610,790                  # how high an eave, a sign, a beam is
 ```
 
-- Take corners at the foot of buildings, far apart, left and right of the path. `fix` prints the error of each: throw out the one that does not fit, below half a metre is good.
+- Take five corners or more: near the path, on both sides of it, seen from places far apart. `fix` prints the error of each and how far the path moves when one is left out. **Small errors alone prove nothing:** six corners in two directions looked right to
+  0.4 m, and the camera stood 5 m beside its place. If leaving one out moves the path by more than a metre, take more. Height `-` is safer than a guessed `0`.
+- Then look: a picture of the game from the same place (step 5) shows at once whether the path is right.
 - Beyond 20 m a pixel is worth half a metre and more. Measure things from the picture in which they are near.
 - Without this step (no pycolmap, too dark, too shaky) count: a door is 2.1 m, a storey of offices 3.4 to 4.4 m, a kerb stone 0.5 or 1 m. Say so in the README of the district.
 - **Colours:** phones film in HDR, a frame taken with another program is washed out. `film.py frame` gives true colours. Take the ratio to something white in the same light (paint of a kerb: `#dfddd5`), not the colour itself.
