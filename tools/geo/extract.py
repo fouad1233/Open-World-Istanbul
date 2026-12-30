@@ -6,7 +6,6 @@ x, z; areas are shapely polygons in the same frame. Ids are "w<way>" or "r<relat
 """
 from __future__ import annotations
 
-import json
 import re
 import sys
 import time
@@ -17,10 +16,9 @@ import osmium
 import shapely
 from shapely.geometry import Polygon
 
-from owi_geo.config import CACHE, REPO, X0, X1, Z0, Z1, save, to_local
+from owi_geo.config import CACHE, X0, X1, Z0, Z1, save, to_local
+from owi_geo.measured import WIDTHS, moved
 
-# Widths that somebody measured, by way id; they beat the tag. The game reads the same table for its lanes (`roads/jobs/open.ts`).
-WIDTHS = json.loads((REPO / "worlds" / "istanbul" / "widths.json").read_text("utf-8"))
 SKIP_HIGHWAY = {"proposed", "construction", "elevator", "platform", "bus_stop", "rest_area", "razed", "abandoned", "corridor", "services", "no"}
 RAIL_KINDS = {"rail", "light_rail", "subway", "tram", "funicular", "narrow_gauge", "miniature", "preserved"}
 AREA_KEYS = ("landuse", "leisure", "natural", "aeroway", "man_made", "amenity", "highway", "place", "tourism", "historic", "railway", "power", "area:highway", "public_transport", "military", "bridge:support")
@@ -44,7 +42,7 @@ def line(way) -> np.ndarray | None:
         return None
     a = np.array(pts)
     x, z = to_local(a[:, 0], a[:, 1])
-    return np.column_stack([x, z])
+    return moved(np.column_stack([x, z]))
 
 
 def ring(nodes) -> np.ndarray:

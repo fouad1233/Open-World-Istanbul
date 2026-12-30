@@ -38,13 +38,16 @@ it('hands over ground and rows of trees, and repaints the city far away', async 
   const outline = [[41.021, 28.974], [41.021, 28.976], [41.019, 28.976], [41.019, 28.974]] as const, data = new Uint8Array(16).fill(groundIndex('yard'));
   const wide = { ...far, ground: { cell: 100, width: 4, height: 4, x: -200, z: -200, data } } as FarData, d = {
     ...district([]), ground: [{ polygon: outline, change: { yard: 'grass' }, pavers: true }, { polygon: outline, change: { yard: 'gras' } }],
-    trees: [{ kind: 'plane', line: [[41.02, 28.975], [41.02, 28.9762]], spacing: 10, height: 18 }, { kind: 'larch', line: outline, spacing: 10, height: 18 }],
+    trees: [{ kind: 'plane', line: [[41.02, 28.975], [41.02, 28.9762]], spacing: 10, height: 18 }, { kind: 'larch', line: outline, spacing: 10, height: 18 }, { kind: 'old-pine', at: [[41.0195, 28.9755]], height: 17 }],
   } as unknown as DistrictManifest;
   const zones = zonesOf([d], wide), { grounds, planted } = await zones.edits('0_0');
   expect(zones.broken.map((b) => b.split(':')[1])).toEqual([' ground', ' trees']);
   expect(grounds!.map((g) => [g.change, g.pavers, g.kerbs])).toEqual([[[[groundIndex('yard'), groundIndex('grass')]], true, false]]);
-  expect(planted).toHaveLength(11);
-  for (const [i, [x, z, kind, height]] of planted!.entries()) {
+  expect(planted).toHaveLength(12);
+  const [x, z, kind, height] = planted!.at(-1)!;
+  expect([TREE_KINDS[kind], Math.round(x), Math.round(z)]).toEqual(['old-pine', 42, 56]);
+  expect(Math.abs(height - 17)).toBeLessThan(0.9);
+  for (const [i, [x, z, kind, height]] of planted!.slice(0, -1).entries()) {
     expect(Math.hypot(x - i * 10, z)).toBeLessThan(0.6);
     expect(TREE_KINDS[kind]).toBe('plane');
     expect(Math.abs(height - 18)).toBeLessThanOrEqual(1.8);

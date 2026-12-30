@@ -42,7 +42,7 @@ export function mapPlaces(p: Planner): void {
     else if (poi.type === 'railway.subway_entrance') p.around('@metro', x, z, poi.yaw, 7, { soft: true, lines: [name || 'METRO'] });
     else if (poi.type === 'amenity.ferry_terminal') p.around('@ferry', x, z, poi.yaw, 14, { lines: [name || 'İSKELE'] });
     else if (poi.type === 'amenity.taxi') roadside(p, '@taxi', x, z, 12, [name && name.length < 22 ? name : TAXI_RANKS[poi.id % TAXI_RANKS.length]!]) || p.around('@taxi', x, z, poi.yaw, 6, { soft: true, lines: [name || TAXI_RANKS[0]!] });
-    else if (poi.type === 'highway.street_lamp') p.around('lamp-park', x, z, poi.yaw, 3, { soft: true });
+    else if (poi.type === 'highway.street_lamp') p.around(p.site.campus(x, z) ? 'lamp-campus' : 'lamp-park', x, z, poi.yaw, 3, { soft: true });
     else if (poi.type === 'amenity.atm') {
       if (free) p.around('atm', x, z, poi.yaw, 5);
       else front(p, 'atm-wall', x, z);

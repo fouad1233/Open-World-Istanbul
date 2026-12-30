@@ -8,6 +8,7 @@ from . import roads as R
 from . import surf_land as land
 from . import surf_safe as safe
 from .config import TILE, TX0, TX1, TZ0, TZ1, X0, X1, Z0, Z1, load
+from .measured import paving
 from .surf_lines import offset, right
 from .surf_net import MAJOR, RANK, Net
 from .surf_osm import side_tags
@@ -52,6 +53,7 @@ class Scene:
         del records
         self.houses = land.ground_houses(load("buildings"), near)
         self.house_tree = shapely.STRtree(self.houses)
+        self.measured = paving()
         self.built = land.BuiltUp(shapely.get_coordinates(shapely.centroid(self.houses)))
         self.land, self.crisp, self.ponds = land.sort_areas([a for a in load("areas") if near(a["poly"].bounds)], side, road_ids)
         self._lines_as_areas(side["lines"], near)

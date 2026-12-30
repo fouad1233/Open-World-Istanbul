@@ -5,8 +5,8 @@ red tiles and pines in the north, faculties of glass, brick and white stone arou
 
 ```mermaid
 flowchart LR
-  O[OpenStreetMap<br/>115 ground plans] --> J[district.json<br/>places, people, props, 85 corrected buildings]
-  F[photographs, drawings,<br/>official campus map] --> L[landmarks/*.ts<br/>38 landmarks]
+  O[OpenStreetMap<br/>115 ground plans] --> J[district.json<br/>places, people, props, 80 corrected buildings]
+  F[film, photographs, drawings,<br/>official campus map] --> L[landmarks/*.ts<br/>65 landmarks]
   P[landmarks/parts<br/>walls, facades, bodies, roofs] --> L
   J --> W[world, landmarks, npcs, street-props]
   L --> W
@@ -33,17 +33,21 @@ and the result in the place of `public/worlds/istanbul` of a private tree. Lines
 - **Photographs, only looked at:** pages of the university (gates, rectorate, café, dormitory, foreign languages, underpass), presentation of the computer engineers,
   Sefercik et al. 2021 "UAV-based 3D virtual tour creation" (library, basic sciences, chemistry, biology), Kent Akademisi 2021 (two aerial views), donanimhaber June 2026
   (engineering with its solar roof), one photograph of the congress centre by the owner of the game.
+- **Film of the owner of the game**, 30 December 2026, a walk from the main gate to the stationer and on to the computer engineers (stays private): gate, forecourt, wall along the street,
+  northern buildings, their garden. The path of the camera was solved and set on the corners of OpenStreetMap: errors under 0.4 m, heights to about 0.2 m.
 - **Drawings:** aerospace faculty (gtu.edu.tr, renderings of the architects); Hünkâr fountain from the measured drawings in "Gebze Çeşmeleri".
-- **Film of a walk** across the campus by the owner of the game, 30 December 2026: computer engineering and its square are measured from it (camera solved from the corners of the map: parapet 14.2 m, storeys 4.4 m,
-  windows 1.75 m square in pairs 2.5 m apart, slabs of the square 30 cm, light bands every 4.5 m).
-- **Heights** of the other buildings are counted from the storeys (3.4–3.9 m), not measured.
+- **Heights** are counted from the storeys (3.4–3.9 m), not measured, except where the film shows the building: main gate (tower 15.2 m, guard house 4.2 m, canopy 2.7–3.5 m), computer engineering
+  (parapet 14.2 m, storeys 4.4 m, windows 1.75 m square in pairs 2.5 m apart, slabs of the square 30 cm, light bands every 4.5 m) and the northern buildings.
 
 ## Known gaps
 
-- No photograph was found of the mosque, business, electronics and civil engineering, the lecture halls, the refectory, architecture block N and the station: their
+- No photograph was found of the mosque, business, electronics and civil engineering, the lecture halls, the refectory, architecture blocks K and U and the station: their
   faces follow the drawn campus map and may differ in detail. The north side of the congress centre is taken to be like its south side.
 - The place of the Hünkâr fountain is a guess: the literature names 2257. Sokak in Çayırova, the map does not show it.
 - The emblem of the university, a butterfly, is left out everywhere. Shops on the campus have invented names.
+- The underpass follows a film made on the spot in December 2026 (tunnel 12.25 x 25.8 m, board 13.3 x 1.93 m, measured from six pictures with 0.6 px rest). Its floor falls a third of a metre
+  to the middle instead of 1.15 m to the southern mouth, because the sea of the game lies at y = 0 and a bus has to get out again. The northern ramp has the true gradient; the southern one climbs to the junction of the map and is steeper than in the film.
+- The stream lies on a level of its own (`landmarks/parts/stream-line.ts`), because the ground of the map goes up and down by metres along it. Only the stretch below the road bridge was filmed; the rest has the same bed.
 - The blue cycle lanes lie on heights baked from the compiled map (`landmarks/parts/make-lanes.mjs`): run the script again when the map or a `terrain` patch changes,
   otherwise they float or sink by the difference. A ground class for cycle lanes in the map compiler would make them unnecessary.
 - The refectory opens the common `eatery` room; computer engineering has a room of its own ([`gtu-bilgisayar`](../../interiors/gtu-bilgisayar/README.md)); library, the other faculties and mosque cannot be entered yet.

@@ -13,4 +13,4 @@ A new city = a new folder. Every world uses its own local metre axes; its compil
 its borders to other pieces, a point of interest to start from, its character and the landmarks to build. A piece with an empty `neighbourhoods` list only adds landmarks (bridges, land walls, the airport).
 
 The row order of `ground.json` is written into tile files: add only **at the end**.
-`istanbul/widths.json`: measured widths of roads by OSM way id, read by the map compiler and by the roads module. `istanbul-gtu/`: only the campus of GTÜ, a small world in the same frame for `tools/geo/graft.py`.
+`istanbul/measured.json`: what somebody measured on the spot and OpenStreetMap has wrong: `widths` of roads by way id, `points` of streets that lie elsewhere, `paving` of corners and mouths. Read by the map compiler; widths and points also by the roads module. `istanbul-gtu/`: only the campus of GTÜ, a small world in the same frame for `tools/geo/graft.py`.

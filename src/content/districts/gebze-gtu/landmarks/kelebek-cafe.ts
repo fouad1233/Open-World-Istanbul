@@ -1,22 +1,23 @@
 import type { LandmarkBuilder } from '@contracts';
 import { body, rect } from './parts/body.ts';
-import { bays, over, plain, type Dress } from './parts/dress.ts';
+import { bays, fields, over, plain, type Dress } from './parts/dress.ts';
 import { doorway } from './parts/entrance.ts';
 import type { Skin } from './parts/front.ts';
 import { BLACK, WHITE, WHITE_METAL } from './parts/skins.ts';
 
 /**
- * Kelebek café: glass walls under a wide white slab, a copper-coloured box with the name on top, a terrace with a striped tent. Origin: middle of the
- * footprint; -Z looks to the stream road. Plan: OpenStreetMap; faces after photographs of the university. The butterfly of the sign is left out.
+ * Kelebek café: glass walls under a wide white slab on thin posts, above it a band of windows and a golden brown edge, a terrace with a tent. Origin: middle of the
+ * footprint; -Z looks to the stream road. Plan: OpenStreetMap; faces after photographs of the university and, on the
+ * garden side, a film of the owner of the game (December 2026). The butterfly of the sign is left out.
  */
-const COPPER: Skin = ['metal-plate', '#a2593a'];
+const COPPER: Skin = ['metal-painted', '#b27a3e'];
 const glass: Dress = bays({ wall: WHITE, every: 3, pier: 0.3, piers: COPPER, from: 0.12, to: 3.1, slab: 0, deep: 0.2, glazing: { grid: [2, 1], frame: BLACK, tint: '#33424a' } });
 
 export default {
   build(b) {
-    const low = body(b, { plan: rect(0, 0, 20.9, 11.8), storeys: [3.3], parapet: 0, wall: plain(WHITE), sides: { front: over(glass, (f) => doorway(f, { w: 2.4, h: 2.4, d: 0.1, main: true })), left: glass, right: glass } });
-    b.solid(() => b.mat(...WHITE).box(24, 0.55, 15.4, { y: low, z: -1.9 }));
-    body(b, { plan: rect(1, 0.6, 15.6, 9.4), y: low + 0.55, storeys: [2.6], parapet: 0.25, coping: COPPER, wall: over(plain(COPPER), (f) => {
+    const low = body(b, { plan: rect(0, 0, 20.9, 11.8), storeys: [3.3], parapet: 0, wall: plain(WHITE), sides: { front: over(glass, (f) => doorway(f, { w: 2.4, h: 2.4, d: 0.1, main: true })), left: glass, right: glass, back: fields([5.5, plain(WHITE)], [0, glass]) } });
+    b.solid(() => b.mat(...WHITE).box(24.8, 0.42, 18.6, { y: low, z: -0.3 }));
+    body(b, { plan: rect(1, 0.6, 17.6, 10.4), y: low + 0.42, storeys: [2.6], parapet: 0.25, coping: COPPER, wall: over(plain(COPPER), (f) => {
       f.skin(WHITE).rect(0, 0, f.w, 1.1, 0.03);
       f.b.mat('window', '#33424a');
       f.rect(0.6, 0.3, f.w - 0.6, 0.85, 0.05);
@@ -26,9 +27,13 @@ export default {
       b.mat(...BLACK).cylinder(0.09, low, { x, z: -9.2, segments: 8 });
       b.collideCylinder(0.09, low, { x, z: -9.2 });
     }
+    if (b.lod < 2) for (const x of [-11.6, -5.8, 0, 5.8, 11.6]) {
+      b.mat(...WHITE_METAL).cylinder(0.06, low, { x, z: 8.6, segments: 8 });
+      b.collideCylinder(0.08, low, { x, z: 8.6 });
+    }
     if (!b.detail) return;
-    b.at(1, low + 1.55, -4.15, () => b.mat(...WHITE_METAL).text('KELEBEK', 1.05, { depth: 0.08 }));
-    b.at(1, low + 1.18, -4.15, () => b.text('KAFE & RESTORAN', 0.26, { depth: 0.04 }));
+    b.at(1, low + 1.42, -4.65, () => b.mat(...WHITE_METAL).text('KELEBEK', 1.05, { depth: 0.08 }));
+    b.at(1, low + 1.06, -4.65, () => b.text('KAFE & RESTORAN', 0.26, { depth: 0.04 }));
     for (const x of [-8.4, -4.6, 4.4, 8.2]) for (const z of [-7, -9.9]) table(b, x, z);
     // White tent on four masts beside the house.
     b.at(-16.5, 0, -4, () => {

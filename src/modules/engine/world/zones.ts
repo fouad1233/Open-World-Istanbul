@@ -187,10 +187,14 @@ export class Zones {
     return { ...box, zone: { polygon: shape.polygon!, change: Object.entries(g.change ?? {}).map(([from, to]) => [index(from), index(to)] as const), pavers: g.pavers ?? false, kerbs: g.kerbs !== undefined } };
   }
 
-  /** Trees at even distances along the line, each a little beside its place as gardeners plant them. */
-  #row({ kind, line, spacing, height }: TreeRow): LocalTree[] {
-    const number = TREE_KINDS.indexOf(kind), points = line.map((p) => this.#frame.toLocal(p)), out: LocalTree[] = [];
-    if (number < 0 || !(spacing > 1)) throw new Error(`a row of trees needs a known kind and a spacing, not "${kind}", ${spacing}`);
+  /** Trees at even distances along the line, each a little beside its place as gardeners plant them; those of `at` stand exactly there. */
+  #row({ kind, line = [], spacing = 0, at = [], height }: TreeRow): LocalTree[] {
+    const number = TREE_KINDS.indexOf(kind), points = line.map((p) => this.#frame.toLocal(p));
+    if (number < 0 || !(at.length || spacing > 1)) throw new Error(`a row of trees needs a known kind and a spacing, not "${kind}", ${spacing}`);
+    const out: LocalTree[] = at.map((p) => {
+      const { x, z } = this.#frame.toLocal(p);
+      return [x, z, number, height * (0.95 + 0.1 * hash2(Math.round(x), Math.round(z), 93))];
+    });
     let wait = 0;
     for (let i = 1; i < points.length; i++) {
       const a = points[i - 1]!, b = points[i]!, l = Math.hypot(b.x - a.x, b.z - a.z);

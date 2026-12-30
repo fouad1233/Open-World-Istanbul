@@ -1,11 +1,14 @@
 import { Vector3, type InstancedBufferGeometry, type Mesh } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
-import type { TileKey } from '@contracts';
-import type { CityStreets } from '@contracts/ext/street-props.ts';
+import type { LocalClear, TileData, TileKey } from '@contracts';
+import type { CityStreets, StreetPropsInput } from '@contracts/ext/street-props.ts';
 import { globals } from '@kit/render/index.ts';
 import { CityLights, share } from './live/city-lights.ts';
+import { GROUND, groundIndex, HEIGHT_ROW, TILE_SIZE } from '@kit/world/index.ts';
+import { Planner } from './plan/planner.ts';
 import { city, hasMap, index, misplaced, planReal } from './plan/real-tiles.ts';
 import { quarterOf, RULES, STALLS, PLACES, CAFES } from './plan/rules.ts';
+import { Site } from './plan/site.ts';
 import { buildShape, footOf } from './shapes/build.ts';
 import { linesOf, plate, slotOf } from './shapes/kinds.ts';
 
@@ -32,6 +35,48 @@ describe('kinds', () => {
 it('quarters without a district file follow the municipality', () => {
   expect(quarterOf(undefined, 'Fatih')).toBe('ottoman');
   expect(quarterOf(undefined, undefined)).toBe('dense');
+});
+
+describe('clear zones of a landmark', () => {
+  /** A square of pavement without houses, roads or anything else, 512 m east of the origin. */
+  const planner = (...what: LocalClear['what']): Planner => {
+    const none = { count: 0, polyStart: Uint32Array.of(0), ringStart: Uint32Array.of(0), xz: new Float32Array() }, lines = { count: 0, start: Uint32Array.of(0), xz: new Float32Array() };
+    const tile = {
+      key: '1_0', tx: 1, tz: 0, x: TILE_SIZE, z: 0, heights: new Float32Array(HEIGHT_ROW ** 2), ground: new Uint8Array(TILE_SIZE ** 2).fill(GROUND.findIndex((g) => g.id === 'sidewalk')),
+      buildings: none, surfaces: none, ponds: none, rails: lines, barriers: lines, decks: [], trees: { count: 0, xz: new Float32Array() }, pois: [], names: [],
+    } as unknown as TileData;
+    const clears: LocalClear[] = [{ circle: [TILE_SIZE + 100, 100, 10], what }];
+    return new Planner({ source: { clears, districts: {} }, streets: { id: new Uint32Array() }, authored: [], posts: null, municipalities: [], density: 1 } as unknown as StreetPropsInput, tile);
+  };
+
+  it('keep street furniture away where the landmark lays the street itself', () => {
+    const p = planner('surfaces', 'roads', 'props');
+    expect(p.place('bollard-steel', 100, 100, 0)).toBe(false);
+    expect(p.post('lamp-road', 100, 95, 0, 1, 0, 4, 0)).toBe(false);
+    expect(p.hang('lamp-wall-shade', 100, 100, 0, 1)).toBe(false);
+    p.onDeck('lamp-road', 100, 5, 100, 0);
+    expect(p.props).toEqual([]);
+    expect(p.place('bollard-steel', 100, 112, 0)).toBe(true);
+    // What the district file asks for by name stands wherever it says.
+    p.force({ prop: 'bench-iron', x: TILE_SIZE + 100, z: 100, y: 0, yaw: 0, scale: 1 });
+    expect(p.props.map((q) => q.kind)).toEqual(['bollard-steel', 'bench-iron']);
+  });
+
+  it('leave it alone where only the fences of the map have to go', () => {
+    expect(planner('trees', 'props').place('bollard-steel', 100, 100, 0)).toBe(true);
+    expect(planner('roads').place('bollard-steel', 100, 100, 0)).toBe(true);
+  });
+});
+
+it('a cycle lane of a campus stays free, a path elsewhere does not', () => {
+  const none = { count: 0, start: new Uint32Array(1), polyStart: new Uint32Array(1), ringStart: new Uint32Array(1), xz: new Float32Array(), kind: new Uint8Array(), flags: new Uint8Array(), y: new Float32Array(), height: new Float32Array() };
+  const tile = {
+    x: 0, z: 0, heights: new Float32Array(HEIGHT_ROW ** 2), ground: new Uint8Array(TILE_SIZE ** 2).fill(groundIndex('grass')), decks: [], rails: none, barriers: none, trees: none, ponds: none, buildings: none,
+    surfaces: { count: 1, polyStart: Uint32Array.of(0, 1), ringStart: Uint32Array.of(0, 4), xz: Float32Array.of(50, 50, 50, 56, 90, 56, 90, 50), ground: Uint8Array.of(groundIndex('path')) },
+  } as unknown as TileData;
+  const campus = { polygon: [[0, 0], [0, 200], [200, 200], [200, 0]] as const, change: [], pavers: true, kerbs: true }, bin = footOf('bin-litter')!;
+  expect(new Site(tile).fits(bin, 70, 53, 0)).toBe(true);
+  expect(new Site({ ...tile, paving: [campus] }).fits(bin, 70, 53, 0)).toBe(false);
 });
 
 describe('city lights', () => {
