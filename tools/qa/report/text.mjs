@@ -21,7 +21,7 @@ export function judgeText(text, { files, isPart, since }) {
 
   const pictures = section(text, 'Pictures') ?? '', count = (pictures.match(/!\[[^\]]*\]\(https:\/\/[^)]+\)|<img\s[^>]*src="https:\/\//g) ?? []).length, nothing = /Nothing to see:\s*\S.{8,}/i.test(pictures);
   const visible = files.some((f) => VISIBLE.test(f) && !isDocument(f) && !/\.test\.ts$/.test(f));
-  say('Text: pictures', !visible || count >= 2 || nothing, `${count} pictures${visible ? '; what one sees changes, so before and after are needed (or "Nothing to see: <reason>")' : ''}`);
+  say('Text: pictures', !visible || count >= 2 || nothing, nothing ? 'none, with a reason' : `${count} pictures${visible && count < 2 ? '; what one sees changes, so before and after are needed (or "Nothing to see: <reason>")' : ''}`);
 
   const found = /<!-- report ([0-9a-f]{40}) (complete|not complete) -->/.exec(text);
   if (!found) say('Text: report', false, 'paste shots/report.md, written by `npm run report`, below "Report"');
