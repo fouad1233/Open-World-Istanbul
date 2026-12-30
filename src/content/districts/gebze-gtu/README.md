@@ -5,8 +5,8 @@ red tiles and pines in the north, faculties of glass, brick and white stone arou
 
 ```mermaid
 flowchart LR
-  O[OpenStreetMap<br/>115 ground plans] --> J[district.json<br/>places, people, props, 85 corrected buildings]
-  F[photographs, drawings,<br/>official campus map] --> L[landmarks/*.ts<br/>37 landmarks]
+  O[OpenStreetMap<br/>115 ground plans] --> J[district.json<br/>places, people, props, 80 corrected buildings]
+  F[film, photographs, drawings,<br/>official campus map] --> L[landmarks/*.ts<br/>48 landmarks]
   P[landmarks/parts<br/>walls, facades, bodies, roofs] --> L
   J --> W[world, landmarks, npcs, street-props]
   L --> W
@@ -33,12 +33,14 @@ and the result in the place of `public/worlds/istanbul` of a private tree. Lines
 - **Photographs, only looked at:** pages of the university (gates, rectorate, café, dormitory, foreign languages, underpass), presentation of the computer engineers,
   Sefercik et al. 2021 "UAV-based 3D virtual tour creation" (library, basic sciences, chemistry, biology), Kent Akademisi 2021 (two aerial views), donanimhaber June 2026
   (engineering with its solar roof), one photograph of the congress centre by the owner of the game.
+- **Film of the owner of the game**, 30 December 2026, a walk from the main gate to the stationer and on to the computer engineers (stays private): the northern buildings, their garden and
+  their heights. Camera path solved with COLMAP, set on the corners of OpenStreetMap with errors under 0.4 m.
 - **Drawings:** aerospace faculty (gtu.edu.tr, renderings of the architects); Hünkâr fountain from the measured drawings in "Gebze Çeşmeleri".
 - **Heights** are counted from the storeys (3.4–3.9 m), not measured.
 
 ## Known gaps
 
-- No photograph was found of the mosque, business, electronics and civil engineering, the lecture halls, the refectory, architecture block N and the station: their
+- No photograph was found of the mosque, business, electronics and civil engineering, the lecture halls, the refectory, architecture blocks K and U and the station: their
   faces follow the drawn campus map and may differ in detail. The north side of the congress centre is taken to be like its south side.
 - The place of the Hünkâr fountain is a guess: the literature names 2257. Sokak in Çayırova, the map does not show it.
 - The emblem of the university, a butterfly, is left out everywhere. Shops on the campus have invented names.
