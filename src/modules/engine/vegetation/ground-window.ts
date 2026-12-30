@@ -9,7 +9,7 @@ const STEP = 4;
 
 /** Share of ground with tufts, blade length, share of flowers. */
 const GRASS: Partial<Record<GroundId, readonly [number, number, number]>> = {
-  grass: [1, 0.12, 0.03], park: [1, 0.1, 0.025], garden: [0.9, 0.15, 0.05], forest: [0.45, 0.26, 0.02], scrub: [0.9, 0.4, 0.07], cemetery: [0.95, 0.3, 0.06], farmland: [0.5, 0.32, 0.03], 'pitch-grass': [1, 0.05, 0], dirt: [0.06, 0.2, 0.02], yard: [0.03, 0.18, 0.02], rail: [0.05, 0.22, 0],
+  grass: [1, 0.12, 0.03], park: [1, 0.1, 0.025], garden: [0.9, 0.15, 0.05], forest: [0.45, 0.26, 0.02], scrub: [0.9, 0.4, 0.07], cemetery: [0.95, 0.3, 0.06], farmland: [0.5, 0.32, 0.03], 'pitch-grass': [1, 0.05, 0], dirt: [0.06, 0.2, 0.02], yard: [0.03, 0.18, 0.02], rail: [0.05, 0.22, 0], grove: [0.12, 0.2, 0],
 };
 const TABLE = GROUND.map((g) => GRASS[g.id] ?? null);
 
