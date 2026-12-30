@@ -96,7 +96,7 @@ npm run dev        # http://localhost:5173
 
 Node 22.13 or later. The finished map is in the repository (`public/worlds/istanbul`); the map compiler is only needed to change it: [`tools/geo`](tools/geo/README.md).
 
-The same game also exists as a program for Windows and Mac: [`desktop`](desktop/README.md).
+The same game also exists as a program for Windows and Mac: [`desktop`](desktop/README.md). A second one without a browser inside, for Mac and later Android, is on its way: [`native`](native/README.md).
 
 ## The big picture
 

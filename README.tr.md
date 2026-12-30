@@ -95,7 +95,7 @@ npm run dev        # http://localhost:5173
 
 Node 22.13 ya da üstü gerekir. Hazır harita depoda (`public/worlds/istanbul`); harita derleyicisi yalnızca haritayı değiştirmek için: [`tools/geo`](tools/geo/README.md).
 
-Aynı oyunun Windows ve Mac için program hâli de var: [`desktop`](desktop/README.md) (İngilizce).
+Aynı oyunun Windows ve Mac için program hâli de var: [`desktop`](desktop/README.md) (İngilizce). İçinde tarayıcı olmayan ikincisi, önce Mac, sonra Android için, yolda: [`native`](native/README.md) (İngilizce).
 
 ## Büyük resim
 

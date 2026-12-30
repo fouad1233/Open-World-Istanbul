@@ -1,6 +1,6 @@
 # The game without a browser
 
-Is there a tool that turns three.js into a native program, and would the game be faster? Looked up on 30 December 2026 in the repositories, documents and release pages themselves; **read, not run**, unless it says measured.
+Is there a tool that turns three.js into a native program, and would the game be faster? Looked up on 30 December 2026 in the repositories, documents and release pages themselves; **read, not run**, unless it says measured or tried.
 
 ```mermaid
 flowchart LR
@@ -41,15 +41,18 @@ On iOS the case is different: apps may not compile while they run, so V8 would o
 
 Nobody offers what we would need from a compiler: an existing `WebGPURenderer` game with compute passes, workers, Rapier, Web Audio and an HTML interface, unchanged, as a program for macOS and Android. Writing one anew means doing what these projects have not finished in years.
 
-## What the game would need on ThreeRT
+## ThreeRT, tried
 
-| Here | There |
+The folder [`native`](../native/README.md) builds the game on ThreeRT 0.3 (commit in `native/host.json`) with four small patches. Seen so far on Linux, with a graphics card that is only a program (Mesa llvmpipe):
+
+| Question | Answer |
 | --- | --- |
-| three.js r188, TSL, Vite, one `index.html` | the same; the build takes the page itself |
-| Rapier (WebAssembly), 60 kinds of work in workers | documented |
-| 73 files that touch the DOM | macOS and Windows: a system web view over the picture. On macOS sizes are known later than in a browser and scripts cannot scroll. Linux: none. Android: a page is not documented for this case |
-| canvas and `createImageBitmap` in workers: textures of all surfaces, tiles of the map, shop windows and their lettering, skin of the player | not there: these have to move to the main thread or into the build |
-| materials on Android | drawn by ThreeRT's own renderer, so every material has to be looked at again |
+| Does the game start? | Yes. All modules run, the first minute plays by itself: start screen, new game, walking with the keyboard, saving and reading back |
+| Is it the same picture? | Yes, laid side by side with the browser at the same place and hour: houses, shop windows with their lettering, people, water, shadows |
+| How large is it? | The host is one file of 18 MB (Electron: about 200 MB). The game itself, 300 MB of map, music and textures, is the same |
+| What had to change in the game? | Saved games without IndexedDB, recordings without `OfflineAudioContext`, music without audio elements. A fault came to light that browsers show now and then (#121) |
+| What had to change in ThreeRT? | Canvases in workers, `DecompressionStream`, shaders with `mix` and `smoothstep` of constants, a program with its files in the right place |
+| Memory | 6.1 GB against 3.4 GB of the browser at the same place, both with the textures of a software card in it; 4.8 GB when JavaScriptCore collects garbage earlier. To be measured again on a Mac |
+| Is it faster? | Not our own code: 7.3 to 8.0 ms per picture on JavaScriptCore against 5.5 ms on V8 (same machine and place, drawing switched off; plain arithmetic takes the same time on both). What the drawing itself costs without the browser in between only a real graphics card can tell; that one sets the pace |
 
-**Order that makes sense:** first fewer operations per pixel (#54), it helps every device at once. Then a trial of ThreeRT on macOS with one question: does the same picture take less time than in Electron? For Android the page itself, installed from Chrome, already runs on WebGPU at the
-speed that a wrapper would have.
+Open: a real graphics card, the interface over the picture (Linux has none), sound that one hears, Android.
