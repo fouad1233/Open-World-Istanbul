@@ -30,8 +30,8 @@ export default {
     ribbon(b, line(FROM, TO, -ROAD - KERB - WHITE_BAND, RAISED), line(FROM, TO, WEST - 0.02, RAISED));
     b.mat('paving-interlock', '#6d6660');
     ribbon(b, line(FROM, TO, EAST + 0.02, RAISED), line(FROM, TO, ROAD + KERB, RAISED));
-    paintedKerb(b, line(FROM, TO, -ROAD), { width: KERB, height: RAISED + 0.01 });
-    paintedKerb(b, line(FROM, TO, ROAD).reverse(), { width: KERB, height: RAISED + 0.01 });
+    paintedKerb(b, line(FROM, TO, -ROAD), { width: KERB, height: RAISED + 0.01, ends: true });
+    paintedKerb(b, line(FROM, TO, ROAD).reverse(), { width: KERB, height: RAISED + 0.01, ends: true });
     floor.add(line(NORTH, SOUTH, ROAD, 0, 4), line(NORTH, SOUTH, -ROAD, 0, 4)).add(line(FROM, TO, -ROAD, RAISED, 4), line(FROM, TO, WEST - 0.3, RAISED, 4)).add(line(FROM, TO, EAST + 0.3, RAISED, 4), line(FROM, TO, ROAD, RAISED, 4));
     floor.add(line(FROM, TO, -ROAD, 0, 4), line(FROM, TO, -ROAD, RAISED, 4)).add(line(FROM, TO, ROAD, RAISED, 4), line(FROM, TO, ROAD, 0, 4));
 

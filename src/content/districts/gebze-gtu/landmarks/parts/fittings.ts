@@ -32,6 +32,23 @@ export function meshFence(b: ModelBuilderApi, length: number, h = 1.65): void {
   if (b.detail) for (let i = 0; i < n; i++) b.lattice(step - 0.08, h - 0.12, { pattern: 'grid', step: [0.16, 0.26], bar: 0.007, depth: 0.004, x: -length / 2 + (i + 0.5) * step, y: 0.08 });
 }
 
+/** Iron railing of the stream bridge along x: flat bars that stand upright, a flat handrail; foot at y = 0. */
+export function flatRail(b: ModelBuilderApi, length: number): void {
+  if (b.lod === 2) return void b.mat('metal-painted', '#2b2d30').box(length, 0.06, 0.08, { y: 0.95 }).box(0.09, 0.98, 0.09, { x: -length / 2 }).box(0.09, 0.98, 0.09, { x: length / 2 });
+  const n = Math.round(length / 2.35), step = length / n, fields = b.detail ? 13 : 0;
+  b.mat('metal-painted', '#2b2d30').box(length + 0.1, 0.035, 0.1, { y: 0.98 }).box(length, 0.05, 0.03, { y: 0.15 });
+  for (let i = 0; i <= n; i++) b.box(0.09, 0.98, 0.09, { x: -length / 2 + i * step });
+  for (let i = 0; i < n * fields; i++) if ((i + 0.5) % fields > 0.4) b.box(0.05, 0.8, 0.012, { x: -length / 2 + ((i + 0.5) * step) / fields, y: 0.18, skip: 'tb' });
+  b.collideBox(length, 1.05, 0.12);
+}
+
+/** Black cast bollard with a white band. */
+export function ringBollard(b: ModelBuilderApi): void {
+  const n = b.detail ? 8 : 5;
+  b.mat('metal-painted', '#232427').cylinder(0.15, 0.06, { segments: n, top: 0.14 }).cylinder(0.115, 0.5, { y: 0.06, top: 0.075, segments: n, caps: false }).cylinder(0.075, 0.06, { y: 0.66, segments: n }).sphere(0.062, { y: 0.7, segments: n });
+  b.mat('metal-painted', '#dcdad4').cylinder(0.079, 0.1, { y: 0.54, top: 0.072, segments: n, caps: false });
+}
+
 /** Street lamp of galvanised steel, its bent arm to -Z. */
 export function bentLamp(b: ModelBuilderApi, h = 8.2): void {
   b.mat('metal-painted', GALVANISED);
