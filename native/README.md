@@ -44,6 +44,10 @@ npm run -s play -- --program native/.game --steps start,desk,body,cars,craft    
 | In a browser | Here |
 | --- | --- |
 | IndexedDB | none: saved games are text in `localStorage`, which is a file in the data folder of the player (`TextStore` in `src/modules/gameplay/save/store.ts`) |
+| photographs of the player | kept until the program is closed (`Album` in `src/modules/ui/photo-mode/album.ts` has nowhere to put them); *Cihaza kaydet* writes them into the Downloads |
+| a link with `download` | the file goes into the Downloads and is shown there |
+| choosing a file | none: a saved game cannot be brought in, its button is not there |
+| `speechSynthesis` | none: the presenter of the radio is only written, never spoken |
 | `OfflineAudioContext` | none: recordings are decoded at the rate of the device (`src/kit/music/decode.ts`) |
 | audio elements | none: music is decoded in slices (`src/kit/music/slice-deck.ts`) |
 | sizes on the page | known a moment after a thing was shown, on a Mac: whoever paints for a size listens to it with a `ResizeObserver` |

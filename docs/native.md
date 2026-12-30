@@ -43,16 +43,17 @@ Nobody offers what we would need from a compiler: an existing `WebGPURenderer` g
 
 ## ThreeRT, tried
 
-The folder [`native`](../native/README.md) builds the game on ThreeRT 0.3 (commit in `native/host.json`) with four small patches. Seen so far on Linux, with a graphics card that is only a program (Mesa llvmpipe):
+The folder [`native`](../native/README.md) builds the game on ThreeRT 0.3 (commit in `native/host.json`) with five patches. Tried on a real Mac of GitHub (Apple chip, macOS 26, its graphics card shared with other machines) and on Linux, with a graphics card that is only a program (Mesa llvmpipe):
 
 | Question | Answer |
 | --- | --- |
 | Does the game start? | Yes. All modules run, the first minute plays by itself: start screen, new game, walking with the keyboard, saving and reading back |
 | Is it the same picture? | Yes, laid side by side with the browser at the same place and hour: houses, shop windows with their lettering, people, water, shadows |
-| How large is it? | The host is one file of 18 MB (Electron: about 200 MB). The game itself, 300 MB of map, music and textures, is the same |
+| How large is it? | The host is one file of 18 MB (Electron: about 200 MB). The game itself, 300 MB of map, music and textures, is the same. The zip for a Mac: 323 MB, with Electron 429 MB |
+| Does all of it work? | Every screen, the shops, the phone, the big map, walking, cars, motorcycle, boat, helicopter, plane and parachute were played with real keys in the program on Linux, with the same numbers as in the browser (taxi: 119 km/h after 22 seconds, turning circle 8.9 m). What is missing: the table *What is different in here* in [`native`](../native/README.md) |
 | What had to change in the game? | Saved games without IndexedDB, recordings without `OfflineAudioContext`, music without audio elements. A fault came to light that browsers show now and then (#121) |
 | What had to change in ThreeRT? | Canvases in workers, `DecompressionStream`, shaders with `mix` and `smoothstep` of constants, a program with its files in the right place |
-| Memory | 6.1 GB against 3.4 GB of the browser at the same place, both with the textures of a software card in it; 4.8 GB when JavaScriptCore collects garbage earlier. To be measured again on a Mac |
-| Is it faster? | Not our own code: 7.3 to 8.0 ms per picture on JavaScriptCore against 5.5 ms on V8 (same machine and place, drawing switched off; plain arithmetic takes the same time on both). What the drawing itself costs without the browser in between only a real graphics card can tell; that one sets the pace |
+| Memory | On the Mac 4.0 GB a minute after the start. On Linux 6.1 GB against 3.4 GB of the browser at the same place, both with the textures of a software card in it; it grows to 7.3 GB after a long tour with all vehicles and stays there |
+| Is it faster? | **No.** On the same kind of Mac, at the same place and size (1024 × 640): 23.9 pictures a second, the program with Electron 25.1; 143 seconds to the start screen the first time, against 153. The graphics card sets the pace, and it draws the same shaders in both. Our own code is not faster either: 7.3 to 8.0 ms per picture on JavaScriptCore against 5.5 ms on V8 (same machine and place, drawing switched off; plain arithmetic takes the same time on both). So a game that is faster and cooler needs leaner shaders (#54), not another program around it |
 
-Open: a real graphics card, the interface over the picture (Linux has none), sound that one hears, Android.
+Open: sound that somebody has listened to, a Mac or a PC with a graphics card of its own, Windows, Android.
