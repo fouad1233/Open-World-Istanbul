@@ -16,12 +16,11 @@
  * and the last shadow map that was drawn (`sun`, one float per texel).
  * --set "label:value;..." turns switches of the F3 panel, `_` for spaces. --place, --time, --weather, --query, --webgl, --seconds, --fps as they say.
  */
-import { createRequire } from 'node:module';
 import { deflateSync } from 'node:zlib';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { launchBrowser } from '../../lib/browser.mjs';
+import { launchBrowser, loadPlaywright } from '../../lib/browser.mjs';
 import { browserSlot, devServer } from '../../lib/dev-server.mjs';
 import { Session } from '../play/session.mjs';
 
@@ -48,12 +47,7 @@ const PATCHES = {
   sharpening: ['/src/modules/engine/render/steady.ts', /const SOFTER = [\d.]+/, 'const SOFTER = 40', ''],
 };
 
-let playwright;
-try {
-  playwright = createRequire(import.meta.url)('playwright');
-} catch {
-  playwright = createRequire(`${process.execPath}/../../lib/node_modules/`)('playwright');
-}
+const playwright = loadPlaywright();
 const out = resolve(process.cwd(), o.out), base = `${await devServer()}/index.html`, release = await browserSlot('heavy'), browser = await launchBrowser(playwright);
 const [width, height] = o.size.split('x').map(Number), tab = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: Number(o.dpr) });
 const g = new Session(tab, out, performance.now() + 3e6), clock = performance.now(), say = (text) => console.log(`${((performance.now() - clock) / 1000).toFixed(0).padStart(4)} s  ${text}`);

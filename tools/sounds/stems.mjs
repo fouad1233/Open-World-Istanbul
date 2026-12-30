@@ -4,17 +4,11 @@
  * with `foot=1` the beds of the city, its single sounds, vehicles, the player. <name>.diary.json: the beds of every second.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import { launchBrowser } from '../lib/browser.mjs';
+import { launchBrowser, loadPlaywright } from '../lib/browser.mjs';
 import { browserSlot, devServer } from '../lib/dev-server.mjs';
 
-let playwright;
-try {
-  playwright = createRequire(import.meta.url)('playwright');
-} catch {
-  playwright = createRequire(`${process.execPath}/../../lib/node_modules/`)('playwright');
-}
+const playwright = loadPlaywright();
 const [folder, json] = process.argv.slice(2), RATE = 48000, CHANNELS = 8;
 mkdirSync(folder, { recursive: true });
 const base = await devServer(), release = await browserSlot('light'), browser = await launchBrowser(playwright);
