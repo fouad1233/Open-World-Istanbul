@@ -33,7 +33,7 @@
     const time = globalThis.owi.time, first = time.frame, begin = performance.now();
     await sleep(10000);
     const { stats, size, quality } = service('render');
-    say({ framesPerSecond: Number((((time.frame - first) * 1000) / (performance.now() - begin)).toFixed(1)), quality: quality.level, size, stats, memory: globalThis.ThreeRT?.memory?.() ?? null });
+    say({ framesPerSecond: Number((((time.frame - first) * 1000) / (performance.now() - begin)).toFixed(1)), quality: quality.level, size, stats, megabytes: Math.round((host.memory?.footprint() ?? 0) / 1e6) });
     const from = { ...service('player').position };
     key('keydown', 'KeyW');
     await sleep(4000);
