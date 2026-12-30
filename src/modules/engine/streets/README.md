@@ -12,6 +12,7 @@ flowchart LR
     T --> K[kerbs.ts] --> G
     T --> ST[stairs.ts] --> G
     T --> D[decks.ts] --> G & SO[solid]
+    T --> E[edging.ts<br/>kerbs at lawns, where a district asks] --> G
     K --> F[fixtures.ts<br/>gutters, drains, covers, trenches] --> M[marks]
     T --> P[paint.ts] --> M
     AF[airfield.json of a district] --> A[airfield.ts<br/>runway paint, lamps, slab joints] --> M

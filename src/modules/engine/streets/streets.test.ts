@@ -162,6 +162,38 @@ describe('kerbs', () => {
   });
 });
 
+describe('a campus', () => {
+  /** The street of above without sidewalks: a lawn on its north side, a yard on its south side. */
+  const tile = street(hilly), ground = tile.ground.slice(), all = [[-10, -10], [-10, 600], [600, 600], [600, -10]] as const;
+  ground.fill(groundIndex('grass'), 0, 105 * 512);
+  const lawn = { ...tile, ground, surfaces: { ...tile.surfaces, count: 1, xz: Float32Array.from(rect(0, 100, 120, 109)), ground: Uint8Array.of(groundIndex('road-cobble')) } };
+  const kerbOf = (t: TileData): Array<[number, number, number]> => {
+    const { positions: P, data: D } = buildStreets(t).ground!, out: Array<[number, number, number]> = [];
+    for (let v = 0; v < P.length / 3; v++) if (D[v * 4] === lookIndex('kerb')) out.push([P[v * 3]!, P[v * 3 + 2]!, P[v * 3 + 1]! - sampleHeight(hilly, P[v * 3]!, P[v * 3 + 2]!)]);
+    return out;
+  };
+
+  it('gets a painted kerb where a street meets a lawn, beside the street and not in it', () => {
+    const paving = [{ polygon: all, change: [], pavers: true, kerbs: true }], campus = { ...lawn, paving }, kerb = kerbOf(campus);
+    expect(kerb.length).toBeGreaterThan(8);
+    for (const [x, z, up] of kerb) {
+      // Along the lawn in the north, and round the end of the street as far as the lawn goes; none at the yard and none at the border of the tile.
+      expect(z).toBeGreaterThan(99.8);
+      expect(z).toBeLessThan(x < 119.9 ? 100.001 : 106);
+      // The stone is level across, the ground below it is not.
+      expect(up).toBeLessThan(0.2);
+      expect(x).toBeGreaterThan(-0.001);
+    }
+    expect(Math.max(...kerb.map((k) => k[2]))).toBeCloseTo(0.13 + LIFT, 1);
+    const { data: D } = buildStreets(campus).ground!;
+    expect([...Array(D.length / 4).keys()].filter((v) => D[v * 4] === lookIndex('pavers')).length).toBeGreaterThan(3);
+  });
+
+  it('leaves other streets as they are', () => {
+    expect(kerbOf(lawn)).toEqual([]);
+  });
+});
+
 it('a slanted traffic island keeps its kerb all around', () => {
   // A raster of 0.5 m cells describes the plan: beside a slanted edge it must not find the island itself and leave a gap.
   const island = groundIndex('island'), tile = street(new Float32Array(HEIGHT_ROW ** 2));
