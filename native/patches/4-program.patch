@@ -16,6 +16,19 @@ index 865e385..73a364c 100644
    const bundle = await build({
      // Keep Three.js, platform, and renderer declarations at top-level script
      // scope rather than wrapping the entire bundle in an async IIFE (which
+diff --git a/webgpu/entry/platform.ts b/webgpu/entry/platform.ts
+index 70fa399..cd7a262 100644
+--- a/webgpu/entry/platform.ts
++++ b/webgpu/entry/platform.ts
+@@ -42,7 +42,7 @@ initializeRayScale();
+ sys.userEntry = 1;
+ if (sys.platform) Object.assign(navigator, { platform: sys.platform });
+ // (A page after the first has the address it was asked for.)
+-if (sys.documentURL && !__boot.visit) history.replaceState(null, "", sys.documentURL);
++if (sys.documentURL && !__boot.visit) history.replaceState(null, "", sys.documentURL + location.search);
+ let update: object | undefined;
+ const hostDocument = document;
+ // The text of a file in the package.
 diff --git a/webgpu/sample/src/main.rs b/webgpu/sample/src/main.rs
 index 8988924..d86c250 100644
 --- a/webgpu/sample/src/main.rs
