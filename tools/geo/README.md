@@ -73,7 +73,7 @@ OWI_WORLD=istanbul $PY pack.py       # a new version of the first frame goes to 
 
 ### A few streets only
 
-`worlds/istanbul/widths.json` holds widths of roads that somebody measured, by OSM way id. `extract.py` reads it for the paving, `roads/jobs/open.ts` for the lanes. After a change the map need not be made again:
+`worlds/istanbul/widths.json` holds widths of roads that somebody measured, by OSM way id. `extract.py` reads it for the paving, `openRoads` of `kit/world` for the lanes. After a change the map need not be made again:
 a small world in the same frame gives its streets to the finished tiles, everything else in them stays.
 
 ```bash
@@ -81,6 +81,7 @@ export OWI_WORLD=istanbul-gtu        # its bounds reach a little beyond the tile
 $PY fetch.py; $PY extract.py; $PY terrain.py; $PY surfaces.py; $PY buildings.py      # half a minute
 $PY graft.py --check 63_45 64_45     # which columns would change
 $PY graft.py 63_45 64_45
+node --experimental-strip-types --no-warnings gateways.ts      # the list of passages through houses belongs to one state of the tiles
 ```
 
 How the two meet: the frame of a part reaches two columns of tiles over the border. Inside the base every height of the ground, of roads and of rails is known and

@@ -1,11 +1,13 @@
 import { Vector3, type InstancedBufferGeometry, type Mesh } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
-import type { TileKey } from '@contracts';
+import type { TileData, TileKey } from '@contracts';
 import type { CityStreets } from '@contracts/ext/street-props.ts';
 import { globals } from '@kit/render/index.ts';
 import { CityLights, share } from './live/city-lights.ts';
+import { groundIndex, HEIGHT_ROW, TILE_SIZE } from '@kit/world/index.ts';
 import { city, hasMap, index, misplaced, planReal } from './plan/real-tiles.ts';
 import { quarterOf, RULES, STALLS, PLACES, CAFES } from './plan/rules.ts';
+import { Site } from './plan/site.ts';
 import { buildShape, footOf } from './shapes/build.ts';
 import { linesOf, plate, slotOf } from './shapes/kinds.ts';
 
@@ -32,6 +34,17 @@ describe('kinds', () => {
 it('quarters without a district file follow the municipality', () => {
   expect(quarterOf(undefined, 'Fatih')).toBe('ottoman');
   expect(quarterOf(undefined, undefined)).toBe('dense');
+});
+
+it('a cycle lane of a campus stays free, a path elsewhere does not', () => {
+  const none = { count: 0, start: new Uint32Array(1), polyStart: new Uint32Array(1), ringStart: new Uint32Array(1), xz: new Float32Array(), kind: new Uint8Array(), flags: new Uint8Array(), y: new Float32Array(), height: new Float32Array() };
+  const tile = {
+    x: 0, z: 0, heights: new Float32Array(HEIGHT_ROW ** 2), ground: new Uint8Array(TILE_SIZE ** 2).fill(groundIndex('grass')), decks: [], rails: none, barriers: none, trees: none, ponds: none, buildings: none,
+    surfaces: { count: 1, polyStart: Uint32Array.of(0, 1), ringStart: Uint32Array.of(0, 4), xz: Float32Array.of(50, 50, 50, 56, 90, 56, 90, 50), ground: Uint8Array.of(groundIndex('path')) },
+  } as unknown as TileData;
+  const campus = { polygon: [[0, 0], [0, 200], [200, 200], [200, 0]] as const, change: [], pavers: true, kerbs: true }, bin = footOf('bin-litter')!;
+  expect(new Site(tile).fits(bin, 70, 53, 0)).toBe(true);
+  expect(new Site({ ...tile, paving: [campus] }).fits(bin, 70, 53, 0)).toBe(false);
 });
 
 describe('city lights', () => {
