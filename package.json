@@ -18,7 +18,8 @@
     "play": "node tools/qa/play.mjs",
     "life": "node tools/qa/life.mjs",
     "profile": "node tools/qa/profile.mjs",
-    "check": "node tools/qa/check.mjs"
+    "check": "node tools/qa/check.mjs",
+    "report": "node tools/qa/report.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",
