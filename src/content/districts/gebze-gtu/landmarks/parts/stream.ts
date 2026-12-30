@@ -98,7 +98,7 @@ function grow(b: ModelBuilderApi, rows: readonly Section[], o: Banks, most: numb
     }
   };
   // Nothing grows under the bridges.
-  const open = (s: number): boolean => Math.abs(s - ROAD_AT) > 7 && Math.abs(s - RAIL_AT) > 10;
+  const open = (s: number): boolean => Math.abs(s - ROAD_AT) > 10.5 && Math.abs(s - RAIL_AT) > 10;
   const bush = (side: -1 | 1) => (p: Vec3, out: Vec3, s: number): void => {
     const clump = Math.sin(s * 0.31 + side) + Math.sin(s * 0.083 + 2) + rng.range(-0.5, 0.5);
     if (!open(s) || clump < -0.7) return;
