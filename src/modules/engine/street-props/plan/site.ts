@@ -1,5 +1,5 @@
 import type { GroundId, LineSet, TileData } from '@contracts';
-import { GROUND, sampleHeight, TILE_SIZE } from '@kit/world/index.ts';
+import { centre, GROUND, insideRing, sampleHeight, TILE_SIZE } from '@kit/world/index.ts';
 import type { Foot } from '../shapes/build.ts';
 
 /** Side of a cell in metres. Pavements are two or three metres wide, so the 1 m raster of the map is too coarse. */
@@ -50,6 +50,13 @@ export class Site {
       code[k] = CODE.blocked;
       busy[k]! |= HOUSE;
     });
+    // On a campus the paths beside the roads are cycle lanes: people ride there, nobody puts a container on them.
+    const lanes = tile.paving?.filter((z) => z.kerbs) ?? [];
+    if (lanes.length) for (let p = 0; p < tile.surfaces.count; p++) {
+      if (GROUND[tile.surfaces.ground[p]!]!.id !== 'path') continue;
+      const [x, z] = centre(tile.surfaces, p);
+      if (lanes.some((a) => insideRing(a.polygon, tile.x + x, tile.z + z))) fill(tile.surfaces, p, (k) => (busy[k]! |= LANE));
+    }
     this.#rails();
     this.#fences();
     this.#decks();
