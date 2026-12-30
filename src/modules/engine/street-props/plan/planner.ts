@@ -39,6 +39,7 @@ export class Planner {
     this.walls = new Walls(tile);
     this.site.keepDoorsFree(this.walls.doors);
     this.streets = Array.from(input.streets.id, (_, e) => new Street(input.streets, e, tile.x, tile.z));
+    for (const lane of this.streets) if (lane.cls === 'cycleway') this.site.keepLaneFree({ length: lane.length, half: lane.half, at: (s) => lane.at(s) });
     this.rng = new SeededRng(`street-props ${tile.key}`);
     this.#laid = input.source.clears.filter((c) => c.what.includes('props') && c.what.includes('roads'));
   }
