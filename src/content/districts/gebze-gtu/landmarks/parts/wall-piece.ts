@@ -2,6 +2,7 @@
 import type { ModelBuilderApi, Vec3 } from '@contracts';
 import { roadSignBoard } from '@kit/props/street/signs.ts';
 import { pictogram } from '@kit/props/street/pictograms.ts';
+import { paintedKerb } from './along.ts';
 import { fenceBay, pier } from './street-fence.ts';
 import WALL from './wall.json' with { type: 'json' };
 
@@ -38,8 +39,8 @@ export function wallPiece(b: ModelBuilderApi, piece: Piece): void {
   if (b.lod === 2) return;
   b.mat(...BRICKS);
   for (const bay of all) for (let i = 1; i < bay.length; i++) {
-    const [p, q] = [bay[i - 1]!, bay[i]!], [a, c] = [at(p), at(q)], out = (v: Vec3, w: Point): Vec3 => [v[0] + e[0] * WALK, w[3]! / 100 + 0.03, v[2] + e[1] * WALK], up = (v: Vec3): Vec3 => [v[0], v[1] + 0.03, v[2]];
-    const mid = (v: Vec3, w: Point): Vec3 => [v[0] + (e[0] * WALK) / 2, w[4]! / 100 + 0.035, v[2] + (e[1] * WALK) / 2];
+    const [p, q] = [bay[i - 1]!, bay[i]!], [a, c] = [at(p), at(q)], out = (v: Vec3, w: Point): Vec3 => [v[0] + e[0] * WALK, w[3]! / 100 + 0.045, v[2] + e[1] * WALK], up = (v: Vec3): Vec3 => [v[0], v[1] + 0.045, v[2]];
+    const mid = (v: Vec3, w: Point): Vec3 => [v[0] + (e[0] * WALK) / 2, w[4]! / 100 + 0.05, v[2] + (e[1] * WALK) / 2];
     for (const [m, n, o, r] of [[up(a), mid(a, p), mid(c, q), up(c)], [mid(a, p), out(a, p), out(c, q), mid(c, q)]] as const) piece.line === 'north' ? b.quad(m, n, o, r) : b.quad(n, m, r, o);
   }
   const points = all.flat();
@@ -47,6 +48,18 @@ export function wallPiece(b: ModelBuilderApi, piece: Piece): void {
     const x = start[0]! / 100 + d[0] * s - mx, z = start[1]! / 100 + d[1] * s - mz, near = points.reduce((m, p) => (Math.hypot(at(p)[0] - x, at(p)[2] - z) < Math.hypot(at(m)[0] - x, at(m)[2] - z) ? p : m));
     b.at({ x: x + e[0] * out, y: (near[2]! + (near[3]! - near[2]!) * Math.max(0, out / WALK)) / 100 + 0.03, z: z + e[1] * out, ry }, fn);
   });
+}
+
+/** Corner of the pavement at the forecourt: ribbed salmon tiles behind a painted kerb, for the piece of the wall that begins there. */
+export function corner(b: ModelBuilderApi, piece: Piece): void {
+  const [mx, mz] = middleOf(piece), front = WALL.corner.map((p): Vec3 => [p[0]! / 100 - mx, p[2]! / 100 + 0.02, p[1]! / 100 - mz]), rear = WALL.corner.map((p): Vec3 => [p[3]! / 100 - mx, p[5]! / 100 + 0.05, p[4]! / 100 - mz]);
+  if (b.lod === 2) return;
+  b.mat('paving-slab', '#cf9b8c');
+  for (let i = 1; i < front.length; i++) {
+    const [p, q, r, s] = [front[i - 1]!, front[i]!, rear[i]!, rear[i - 1]!];
+    b.quad([s[0], s[1], s[2]], [p[0], p[1] + 0.1, p[2]], [q[0], q[1] + 0.1, q[2]], [r[0], r[1], r[2]]);
+  }
+  paintedKerb(b, [...front].reverse());
 }
 
 /** Light plastic cabinet of the power company, narrow side to the wall; `tags` = scribbles of our own. */

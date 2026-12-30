@@ -3,8 +3,8 @@ import type { ModelBuilderApi, Vec3 } from '@contracts';
 import { thread } from '@kit/bridges/index.ts';
 import type { Skin } from './front.ts';
 
-export const SANDSTONE: Skin = ['ashlar-rough', '#d2bf9a'], COPING: Skin = ['concrete', '#93877a'];
-const IRON: Skin = ['iron-black', '#2b2c2f'], WIRE: Skin = ['metal-painted', '#a4a8ab'];
+export const SANDSTONE: Skin = ['limestone', '#d9c59b'], COPING: Skin = ['concrete', '#93877a'];
+const IRON: Skin = ['iron-black', '#2b2c2f'], WIRE: Skin = ['metal-painted', '#d6dadc'];
 
 /** Measured in the film, metres. Heights of the iron count from the top of the coping. */
 export const WALL = { high: 0.58, thick: 0.36, coping: 0.07 } as const;
@@ -87,9 +87,29 @@ export function fenceBay(b: ModelBuilderApi, foot: readonly Vec3[]): void {
     const [x, y, z] = at(i, AXIS, (foot[i + 1]![1] - foot[i]![1]) / 2 + high + coping);
     return { x: x + (dx * w) / 2, y, z: z + (dz * w) / 2, ry };
   }), (c) => panel(c, w));
-  if (b.detail) weeds(b, foot, back);
+  if (b.detail) {
+    joints(b, foot, back);
+    weeds(b, foot, back);
+  }
   const mid = (p[1] + q[1]) / 2;
   b.collideBox(l, high + coping + PANEL.tip + Math.abs(q[1] - p[1]), thick, { x: (p[0] + q[0]) / 2 + (back[0] * thick) / 2, y: mid - Math.abs(q[1] - p[1]) / 2, z: (p[2] + q[2]) / 2 + (back[1] * thick) / 2, ry });
+}
+
+/** Dark joints of the split stone: three courses, blocks of about half a metre in turn. */
+function joints(b: ModelBuilderApi, foot: readonly Vec3[], back: readonly [number, number]): void {
+  const h = WALL.high / 3;
+  b.mat('concrete', '#7d6f55');
+  for (let i = 1; i < foot.length; i++) {
+    const [p, q] = [foot[i - 1]!, foot[i]!], at = (t: number, y: number): Vec3 => [p[0] + (q[0] - p[0]) * t - back[0] * 0.004, p[1] + (q[1] - p[1]) * t + y, p[2] + (q[2] - p[2]) * t - back[1] * 0.004];
+    for (let k = 0; k < 3; k++) {
+      const y = h * k;
+      if (k) b.quad(at(0, y - 0.006), at(1, y - 0.006), at(1, y + 0.006), at(0, y + 0.006));
+      for (let j = 0; j < 5; j++) {
+        const t = (j + 0.25 + (k % 2) * 0.5 + b.random(-0.12, 0.12)) / 5.6;
+        b.quad(at(t, y), at(t + 0.004, y), at(t + 0.004, y + h), at(t, y + h));
+      }
+    }
+  }
 }
 
 /** Slots where water leaves the wall, moss and weeds along its foot. */

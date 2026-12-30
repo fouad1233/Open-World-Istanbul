@@ -2,7 +2,7 @@
 import type { ModelBuilderApi, Vec3 } from '@contracts';
 import type { Skin } from './front.ts';
 
-const STEEL: Skin = ['steel', '#c4c2bb'], INNER: Skin = ['steel', '#a79f8f'], TUBE: Skin = ['chrome', '#b9bcbf'], DARK: Skin = ['black'];
+const STEEL: Skin = ['metal-painted', '#c9c8c3'], INNER: Skin = ['metal-painted', '#a9a59b'], TUBE: Skin = ['chrome', '#b9bcbf'], DARK: Skin = ['black'];
 
 const tube = (b: ModelBuilderApi, path: readonly Vec3[], r = 0.021): void => void b.mat(...TUBE).tube(path, r, { segments: b.detail ? 8 : 4, elbow: b.detail ? 0.07 : 0 });
 

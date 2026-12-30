@@ -50,8 +50,10 @@ function tower(b: ModelBuilderApi): void {
   b.mat('metal-painted', '#262a2e').box(fw, 2.1, 0.1, { x: field, z: z0 + 0.95, skip: 'bk' });
   if (b.lod === 2) return void b.box(0.2, 5.3, 0.2, { x: field, y: TOWER, z: z0 + 0.6 });
   // Blades of the louvres lean out: a bright face over a dark gap.
-  const n = b.detail ? 30 : 12, step = (BEAM[0] - 2.12) / n;
+  const n = b.detail ? 30 : 0, step = (BEAM[0] - 2.12) / 30;
   b.mat(...SLAT);
+  // From afar one even field: single blades would flicker.
+  if (!b.detail) b.mat('metal-painted', '#a7a298').box(fw, BEAM[0] - 2.12, 0.1, { x: field, y: 2.12, z: z0 + 0.12, skip: 'k' });
   for (let i = 0; i < n; i++) {
     const y = 2.12 + step * i, [p, q] = [x1 + 0.02, x2 - 0.02];
     b.quad([q, y, z0 + 0.04], [p, y, z0 + 0.04], [p, y + step * 0.62, z0 + 0.26], [q, y + step * 0.62, z0 + 0.26]);

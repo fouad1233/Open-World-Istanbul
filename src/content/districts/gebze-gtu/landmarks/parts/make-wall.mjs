@@ -15,6 +15,8 @@ const LINES = {
   north: { line: [[43.2, -16.4], [67.3, -117.5], [69.6, -136.5], [72.7, -170.5]], piers: [0, 6.5, 28.7, 61.5, 82.7, 103.93, 123.07, 156] },
   south: { line: [[33.4, 23], [20.5, 74.5]], piers: [0.6, 26.8, 53] },
 };
+/** Kerb of the corner between street and way in, and the edge of the paving behind it: metres from the gate (east, south), in pairs. */
+const CORNER = [[29, -13.9, 29, -16.6], [33.5, -14.8, 33.5, -17.3], [38.5, -14.7, 38.5, -17.4], [42.5, -14.3, 42.6, -17.3], [46.4, -13.6, 44, -17.3], [49.6, -14.2, 47.4, -17.6], [50.8, -16.5, 47.9, -18.2]];
 /** Width of the pavement before the wall, distance of the posts. */
 const WALK = 4.1, POST = 2.75;
 const vite = await createServer({ root: ROOT, configFile: join(ROOT, 'vite.config.ts'), logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
@@ -37,7 +39,8 @@ try {
       });
     });
   }
-  writeFileSync(join(HERE, 'wall.json'), `{\n${Object.entries(out).map(([k, bays]) => `"${k}": [\n${bays.map((b) => JSON.stringify(b)).join(',\n')}\n]`).join(',\n')}\n}\n`);
+  const lay = (x, z) => ground(o.x + x, o.z + z), corner = CORNER.map(([x, z, u, v]) => [cm(x), cm(z), cm(lay(x, z)), cm(u), cm(v), cm(lay(u, v))]);
+  writeFileSync(join(HERE, 'wall.json'), `{\n"corner": ${JSON.stringify(corner)},\n${Object.entries(out).map(([k, bays]) => `"${k}": [\n${bays.map((b) => JSON.stringify(b)).join(',\n')}\n]`).join(',\n')}\n}\n`);
   console.log(Object.entries(out).map(([k, bays]) => `${k}: ${bays.map((b) => `${b.length - 1} panels, ground ${b[0][2] / 100} to ${b.at(-1)[2] / 100}, kerb side ${b[0][3] / 100}`).join('; ')}`).join('\n'));
 } finally {
   await vite.close();

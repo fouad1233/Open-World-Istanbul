@@ -26,8 +26,8 @@ export default {
     };
     // A patch of bare earth under every hedge reaches its skin on both sides.
     const row = (w: number, ...p: ReadonlyArray<readonly [number, number]>): Vec3[] => {
-      foot(...p[1]!);
-      if (b.detail) b.mat('dirt', '#6b5a44').box(w, 0.05, w, { x: p[1]![0], y: height(p[1]![0]) - 0.03, z: p[1]![1] });
+      foot((p[0]![0] + p[1]![0]) / 2, (p[0]![1] + p[1]![1]) / 2);
+      if (b.detail) b.mat('dirt', '#6b5a44').box(w, 0.05, w, { x: (p[0]![0] + p[1]![0]) / 2, y: height(p[1]![0]) - 0.03, z: (p[0]![1] + p[1]![1]) / 2 });
       return p.map(([x, z]) => [x, height(x), z]);
     };
     on(-20.6, -3.5, -Math.PI / 2, () => mapBoard(b));
