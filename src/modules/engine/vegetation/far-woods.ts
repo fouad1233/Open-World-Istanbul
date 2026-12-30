@@ -6,7 +6,7 @@ import { GROUND, TILE_SIZE } from '@kit/world/index.ts';
 import { dice, toBlocks, type Plant } from './instance.ts';
 import { drift } from './scatter.ts';
 
-const COVER = GROUND.map((g) => (g.id === 'forest' ? 1 : g.id === 'cemetery' ? 0.8 : g.id === 'park' ? 0.5 : g.id === 'garden' ? 0.25 : g.id === 'scrub' ? 0.15 : 0));
+const COVER = GROUND.map((g) => (g.id === 'forest' || g.id === 'grove' ? 1 : g.id === 'cemetery' ? 0.8 : g.id === 'park' ? 0.5 : g.id === 'garden' ? 0.25 : g.id === 'scrub' ? 0.15 : 0));
 
 /** One stand-in per `spacing` metres, sorted tile by tile. */
 export function farWoods({ ground, heights, spacing }: Pick<FarData, 'heights' | 'ground'> & { spacing: number }): PlantBlocks & { tiles: Int16Array } {

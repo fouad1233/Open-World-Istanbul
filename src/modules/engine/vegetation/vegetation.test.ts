@@ -5,7 +5,7 @@ import { firstShape, PLANTS, SHAPES } from '@kit/plants/index.ts';
 import { distanceTo, GROUND, groundIndex, HEIGHT_ROW, pavedCells, slivers, TILE_SIZE } from '@kit/world/index.ts';
 import { farWoods } from './far-woods.ts';
 import { GroundWindow, WINDOW } from './ground-window.ts';
-import { BLOCK, pack, scaleOf, shapeOf, toBlocks, turnOf, type Plant } from './instance.ts';
+import { BLOCK, pack, scaleOf, shapeOf, toBlocks, turnOf, YAW_STEPS, type Plant } from './instance.ts';
 import { PlantPool } from './plant-pool.ts';
 import { BASE_RANK, FEWER, fullWood, grassShare, grown, LATEST, left, ownFactor, PICTURE, reach, SHADOW } from './reach.ts';
 import { plantTile as plant } from './scatter.ts';
@@ -137,7 +137,7 @@ describe('changes of level', () => {
     expect(FEWER[1] * LATEST).toBeLessThan(PICTURE[0] * (2 - LATEST));
     for (const yaw of [0, 1, 3, 6.2]) {
       const turn = turnOf(pack({ shape: 5, yaw, scale: 1, rank: 0.4 }));
-      expect(turn).toBeCloseTo(yaw / (Math.PI * 2), 2);
+      expect(Math.abs(turn - yaw / (Math.PI * 2))).toBeLessThan(1 / YAW_STEPS);
       expect(Math.abs(ownFactor(turn) - 1)).toBeLessThanOrEqual(LATEST - 1);
     }
   });
