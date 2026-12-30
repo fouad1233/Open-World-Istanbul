@@ -1,11 +1,11 @@
-import type { LocalClear, PolygonSet, TileBarriers, TileBuildings, TileData, TileMarks, TileSource } from '@contracts';
+import type { LocalClear, LocalGround, LocalTree, PolygonSet, TileBarriers, TileBuildings, TileData, TileMarks, TileSource, TileTrees } from '@contracts';
 import { gunzip } from '../../core/columns/columns.ts';
 import { HEIGHT_ROW, TILE_SIZE } from './constants.ts';
 import { decodeTile } from './decode-tile.ts';
 import { openHouses } from './gateways.ts';
 import { sampleHeight } from './heights.ts';
 import { EDGE, osmKey } from './tables.ts';
-import { inZone, patchHeight } from './zones.ts';
+import { insideRing, inZone, patchHeight } from './zones.ts';
 
 const cache = new Map<string, { bytes: number; tile: Promise<TileData> }>();
 const CACHE_LIMIT = 12;
@@ -27,8 +27,8 @@ export function openTile(source: TileSource): Promise<TileData> {
   return tile;
 }
 
-/** Patches first (they move the ground), then streets through houses, then clear zones. Exported for tests. */
-export function applyEdits(tile: TileData, edits: Pick<TileSource, 'patches' | 'clears' | 'openings'>): TileData {
+/** Patches first (they move the ground), then streets through houses, then clear zones, then what districts lay and plant. Exported for tests. */
+export function applyEdits(tile: TileData, edits: Pick<TileSource, 'patches' | 'clears' | 'openings' | 'grounds' | 'planted'>): TileData {
   let out = tile;
   if (edits.patches.length) {
     const heights = Float32Array.from(tile.heights);
@@ -38,7 +38,39 @@ export function applyEdits(tile: TileData, edits: Pick<TileSource, 'patches' | '
   }
   if (edits.openings) out = openHouses(out, edits.openings);
   if (edits.clears.length) out = clear(out, edits.clears);
+  if (edits.grounds?.length) out = lay(out, edits.grounds);
+  if (edits.planted?.length) out = { ...out, trees: plant(out, edits.planted) };
   return out;
+}
+
+/** Changes kinds of ground, in the raster and in the crisp polygons (by their middle). */
+function lay(tile: TileData, grounds: readonly LocalGround[]): TileData {
+  const ground = tile.ground.slice(), kinds = tile.surfaces.ground.slice(), middles = Array.from(kinds, (_, p) => centre(tile.surfaces, p));
+  for (const { polygon, change } of grounds) {
+    if (!change.length) continue;
+    const to = new Int16Array(256).fill(-1);
+    for (const [from, kind] of change) to[from] = kind;
+    let [x0, z0, x1, z1] = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const [x, z] of polygon) [x0, z0, x1, z1] = [Math.min(x0, x), Math.min(z0, z), Math.max(x1, x), Math.max(z1, z)];
+    const clip = (v: number, corner: number): number => Math.min(TILE_SIZE, Math.max(0, Math.round(v - corner)));
+    for (let j = clip(z0, tile.z), end = clip(z1, tile.z); j < end; j++) for (let i = clip(x0, tile.x), last = clip(x1, tile.x); i < last; i++) {
+      const c = j * TILE_SIZE + i, next = to[ground[c]!]!;
+      if (next >= 0 && insideRing(polygon, tile.x + i + 0.5, tile.z + j + 0.5)) ground[c] = next;
+    }
+    middles.forEach(([x, z], p) => {
+      const next = to[kinds[p]!]!;
+      if (next >= 0 && insideRing(polygon, tile.x + x, tile.z + z)) kinds[p] = next;
+    });
+  }
+  return { ...tile, ground, surfaces: { ...tile.surfaces, ground: kinds }, paving: grounds.filter((g) => g.pavers || g.kerbs) };
+}
+
+function plant(tile: TileData, trees: readonly LocalTree[]): TileTrees {
+  const own = trees.filter(([x, z]) => x >= tile.x && z >= tile.z && x < tile.x + TILE_SIZE && z < tile.z + TILE_SIZE), t = tile.trees;
+  return {
+    count: t.count + own.length, xz: Float32Array.from([...t.xz, ...own.flatMap(([x, z]) => [x - tile.x, z - tile.z])]),
+    kind: Uint8Array.from([...t.kind, ...own.map((o) => o[2])]), height: Float32Array.from([...t.height, ...own.map((o) => o[3])]),
+  };
 }
 
 /** Moves buildings along with patched ground. */
