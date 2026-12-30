@@ -35,3 +35,16 @@ export function thinRail(b: ModelBuilderApi, line: readonly Vec3[], o: { h?: num
   for (let i = 0; i < bars; i++) b.tube(up((h / (bars + 0.6)) * (i + 0.6)), 0.013, { segments: 6 });
   for (const p of dense(line, step)) b.box(0.045, h, 0.045, { x: p[0], y: p[1], z: p[2], skip: 'b' });
 }
+
+/** Plastic refuse bin on two wheels with a white recycling label, 1.05 m high; front to -Z. */
+export function wheelieBin(b: ModelBuilderApi, at: { x: number; z: number; ry?: number }, color = '#2b6b4e'): void {
+  if (b.lod === 2) return;
+  b.at(at, () => {
+    b.mat('plastic', color).box(0.52, 0.86, 0.52, { y: 0.1, taper: 1.12 }).box(0.62, 0.07, 0.68, { y: 0.96, z: -0.02, bevel: b.detail ? 0.02 : 0 });
+    b.collideBox(0.58, 1, 0.6);
+    if (!b.detail) return;
+    b.box(0.5, 0.05, 0.05, { y: 0.93, z: 0.34 }).mat('paper', '#e9e9e4').box(0.3, 0.42, 0.012, { y: 0.42, z: -0.292 });
+    b.mat('paper', '#2f7a4d').box(0.14, 0.14, 0.012, { y: 0.52, z: -0.3 });
+    for (const x of [-0.24, 0.24]) b.mat('rubber').at({ x, y: 0.1, z: 0.26, rz: Math.PI / 2 }, () => b.cylinder(0.1, 0.05, { segments: 12 }));
+  });
+}
