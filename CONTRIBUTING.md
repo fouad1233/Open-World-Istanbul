@@ -30,14 +30,15 @@ You film, somebody else can build. The campus of Gebze Technical University came
    - Go all the way round if you may. At the end film what makes the place: signs, colours, the ground, the trees. Inside only where you are allowed to.
    - Daylight, no rain. The original file, not one that went through a messenger: those are too small to measure in.
    - **Leave out** faces from nearby, number plates, homes and gardens, children, and every military or security area.
-2. **Put it on a drive** (Google Drive, OneDrive, ...) and share it: *anyone with the link can view*.
+   - **A school:** ask the school first and film when no pupils are there. A film with pupils in it is not shared; film again.
+2. **Put it on a drive** (Google Drive, OneDrive, ...) and share it: *anyone with the link can view*. **The issue is public, so everybody can open this link.** Share only a film that you would show to everybody. Otherwise write *link on request* in the form and give it only to the person who builds.
 3. **Note the location.** On [openstreetmap.org](https://www.openstreetmap.org) right-click the spot where the film begins, *Show address*: two numbers like `40.80908, 29.36520`. The same for the end.
-4. **Open an issue** with the form [*A place*](https://github.com/fouad1233/Open-World-Istanbul/issues/new?template=place.yml). It asks for the location, the link, the route and who shall build it:
+4. **Open an issue** (you need a free GitHub account) with the form [*A place*](https://github.com/fouad1233/Open-World-Istanbul/issues/new?template=place.yml). It asks for the location, the link, the route and who shall build it:
    - *I do it, or my agent*: go on with [3. Build](#3-build).
-   - *Somebody else may*: the issue gets the label `help wanted` and waits for somebody who takes it.
-5. **Say what is wrong.** When the pull request shows its pictures, compare them with your memory. Nobody else can do that as well as you.
+   - *Somebody else may*: the issue gets the label `help wanted` and waits for somebody who takes it. When that will be nobody can promise.
+5. **Say what is wrong.** When the pull request shows its pictures, compare them with your memory. Nobody else can do that as well as you. Turkish is fine.
 
-The film stays yours. It is only looked at and measured; no picture from it enters the game, the repository or a pull request. Delete it when the place is in the game.
+The film stays yours. It is only looked at and measured; no picture from it enters the game, the repository or a pull request. When the place is in the game, stop sharing it.
 
 ## 2. Report a fault
 
@@ -48,7 +49,7 @@ Form [*A fault*](https://github.com/fouad1233/Open-World-Istanbul/issues/new?tem
 ### Before the first line
 
 1. **No work without an issue.** Take one with the label [`help wanted`](https://github.com/fouad1233/Open-World-Istanbul/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) or open one.
-2. **Claim it:** write the comment `I take this`. Nobody has to answer. One issue at a time; a claim without a branch or a word for 14 days is free again.
+2. **Claim it:** write the comment `I take this`; the issue is then assigned to you. One issue at a time; a claim without a branch or a word for 14 days is free again.
 3. **Read** [`AGENTS.md`](AGENTS.md) (the rules of the code, ten minutes) and the README of the folder you will change. For a place also [`docs/district-guide.md`](docs/district-guide.md) and, with a film, [`docs/from-film-to-model.md`](docs/from-film-to-model.md).
 
 ```bash
@@ -58,6 +59,7 @@ git remote add upstream https://github.com/fouad1233/Open-World-Istanbul.git
 git fetch upstream develop
 git switch -c feature/123-short-name upstream/develop      # fix/123-short-name for a fault
 npm install && npm run dev                                 # http://localhost:5173
+npm install -g playwright && npx playwright install chromium      # once, for the pictures; it is a tool of your computer, not a package of the project
 ```
 
 ### What is refused, always
@@ -95,7 +97,7 @@ npm run -s report -- --base upstream/develop               # result: shots/repor
 
 Something says `FAIL`: repair it, commit, run it again. A failure that was there before you is worth an issue of its own; say so in the pull request.
 
-**What no command can see, you have to look at.** Pictures belong in the text of the pull request (drop them into the editor of GitHub), not into the repository:
+**What no command can see, you have to look at.** Pictures belong in the text of the pull request, not into the repository. A person has to drop them into the editor on github.com; no command can do that:
 
 | You changed | Show |
 | --- | --- |
@@ -114,6 +116,11 @@ npm run -s shot -- model src/content/districts/<id>/landmarks/<name>.ts --views 
 ### The pull request
 
 - Into **`develop`**, never into `main`. One issue, one pull request. If it can stand in parts, send parts.
+
+  ```bash
+  git push -u origin feature/123-short-name
+  gh pr create --repo fouad1233/Open-World-Istanbul --base develop --title "..." --body-file pr.md       # or the button on github.com
+  ```
 - The title says what changes for the player: *The underpass of the campus is where it belongs*, not *update district.json*.
 - Fill in the form completely: reason, issue, pictures, report, what you did not try. The report is pasted as it was written. GitHub checks the text as well as the code.
 - **Not tried** is the honest part: *nobody drove past it at night*, *the back is a guess, the film does not show it*. A gap that is named is fine, a gap that is found later is not.

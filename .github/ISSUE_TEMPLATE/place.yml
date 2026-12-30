@@ -1,7 +1,7 @@
 name: A place / Bir yer
 description: You filmed a place that is missing or wrong in the game. Oyunda eksik ya da yanlış bir yeri filme çektin.
 title: "Place: "
-labels: [film, map, help wanted]
+labels: [film, map]
 body:
   - type: markdown
     attributes:
@@ -30,8 +30,10 @@ body:
     id: film
     attributes:
       label: Link to the film / Video bağlantısı
-      description: Original files, shared as "anyone with the link can view". Özgün dosyalar, "bağlantıya sahip herkes görüntüleyebilir" olarak paylaşılmış.
-      placeholder: "https://drive.google.com/..."
+      description: |
+        Original files, shared as "anyone with the link can view". **This issue is public: everybody can open the link.** Would you not show it to everybody? Write: link on request.
+        Özgün dosyalar, "bağlantıya sahip herkes görüntüleyebilir" olarak paylaşılmış. **Bu sayfa herkese açık: bağlantıyı herkes açabilir.** Herkese göstermek istemiyorsan şunu yaz: istek üzerine.
+      placeholder: "https://drive.google.com/...   /   link on request, istek üzerine"
     validations: { required: true }
   - type: textarea
     id: route
@@ -65,5 +67,5 @@ body:
           required: true
         - label: It may be looked at and measured to build this place. Nothing from it is copied into the game. Bu yeri modellemek için izlenebilir ve ölçülebilir; oyuna hiçbir karesi konmaz.
           required: true
-        - label: No homes, no children, no military or security area in it. İçinde ev, çocuk, askeri ya da güvenlik bölgesi yok.
+        - label: No homes, no children or pupils, no military or security area in it. İçinde ev, çocuk ya da öğrenci, askeri ya da güvenlik bölgesi yok.
           required: true

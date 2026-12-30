@@ -18,6 +18,8 @@ What you see of people, number plates and private things you do not write down e
 
 ## 1. Look
 
+Installation and the format of every file: [`tools/film`](../tools/film/README.md). Download the film from the link in the issue to `shots/film/walk.mp4`; if you cannot, or if the issue says *link on request*, ask your owner.
+
 ```bash
 python3 tools/film/film.py sheet shots/film/walk.mp4 -n 30 -o shots/film/sheet.jpg      # the second is written on every picture
 ```
@@ -28,6 +30,7 @@ where, seldom about what: a junction can lie 20 m off. Then list what is missing
 ## 2. Measure
 
 ```bash
+python3 tools/film/film.py frame shots/film/walk.mp4 57.5 59 -o shots/film                # full pictures: read the pixels of corners here
 python3 tools/film/path.py solve shots/film/walk.mp4 --from 45 --to 137 -o shots/film/road
 python3 tools/film/path.py fix shots/film/road shots/film/corners.txt                     # corners of buildings of the map, seen in two pictures or more
 python3 tools/film/path.py ground shots/film/road 57.5 540 1300                           # where a kerb, a post, a trunk stands
@@ -62,7 +65,7 @@ Signs, posters, paintings on walls: your own drawing with the same colours in th
 
 ```bash
 python3 tools/film/path.py view shots/film/road 57.5 >> shots/film/views.txt              # the place and angle of the phone at this second
-npm run -s shot -- game --tour shots/film/views.txt --draft --size 540x960 -o shots/film/g.png
+npm run -s shot -- game --tour shots/film/views.txt --draft --size 540x960 -o shots/film/g.png      # --size of an upright film
 python3 tools/film/film.py pair shots/film/pairs.txt -o shots/film/pair.jpg
 ```
 
