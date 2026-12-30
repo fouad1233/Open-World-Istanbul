@@ -16,6 +16,7 @@ export class Phone implements PhoneService {
   readonly #ui: UiService;
   readonly #inbox: Inbox;
   readonly #apps = new Map<string, PhoneApp>();
+  readonly #sizes: ResizeObserver;
   readonly #screen = el('div', 'pn-screen');
   readonly #paper = el('canvas', 'pn-paper');
   readonly #time = el('span', 'ui-number');
@@ -39,6 +40,9 @@ export class Phone implements PhoneService {
     this.#pull(top, bar);
     this.#screen.append(this.#paper, top, this.#page, bar);
     this.root.append(el('div', 'pn-body ui-hit', this.#screen));
+    // The size may be known only after a picture: the wallpaper is painted for the shape it has then.
+    this.#sizes = new ResizeObserver(() => this.isOpen && this.#refresh());
+    this.#sizes.observe(this.#screen);
     this.root.addEventListener('ui:cancel', (e) => {
       e.preventDefault();
       if (this.#current) this.#home();
@@ -196,6 +200,7 @@ export class Phone implements PhoneService {
 
   dispose(): void {
     this.close();
+    this.#sizes.disconnect();
     this.#banner.remove();
   }
 }
