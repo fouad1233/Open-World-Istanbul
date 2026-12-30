@@ -34,7 +34,7 @@ export default {
     kerbs(b);
     signs(b);
     southSide(b);
-    b.light([1.1, 2.6, 2.2], { color: '#fff1d6', intensity: 130, range: 14, when: 'night' }).light([-1.2, 2, -4], { color: '#fff1d6', intensity: 60, range: 9, when: 'night' }).light([6.3, 1, -3], { color: '#fff1da', intensity: 260, range: 22, when: 'night' });
+    b.light([1.1, 2.6, 2.2], { color: '#fff1d6', intensity: 130, range: 14, when: 'night' }).light([-1.2, 2, -4], { color: '#fff1d6', intensity: 60, range: 9, when: 'night' }).light([6.3, 1, -4.5], { color: '#fff1da', intensity: 90, range: 22, when: 'night' });
     b.anchor('photo.1', [1, 0, -22], Math.PI);
   },
 } satisfies LandmarkBuilder;
