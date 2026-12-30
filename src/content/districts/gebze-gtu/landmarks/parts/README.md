@@ -38,7 +38,7 @@ solar(b, 30, 12, { y: roof, z: -13 });
 | `annex.ts` | plain block of one or two storeys with a red roof edge: architecture K and U |
 | `green.ts` | `hedgeRow` along a line, `ballBush`: a dark core with leaves on its skin |
 | `outside.ts` | air conditioners, thin railings, refuse bins on wheels, `farBars`: window frames for LOD 1 |
-| `garden.ts` | log benches, picnic table, shelter, steel bin, cone post, the grey lamp of the campus roads |
+| `garden.ts` | log benches, picnic table, shelter, steel bin, cone post; the grey lamps of the campus come from the street furniture (`lamp-campus`) |
 | `boards.ts`, `campus-map.json` | bird board, reading board, map of the campus on a post; all drawings our own, the map from OpenStreetMap |
 | `lie.ts`, `heights.json` | heights of the ground under landmarks that reach over a slope |
 | `along.ts` | what runs along a line on the ground: `strip` of paving, `paintedKerb` in yellow and white, colours of pavers and cycle lanes |

@@ -1,11 +1,10 @@
 import type { LandmarkBuilder } from '@contracts';
-import { campusLamp, conePost } from './parts/garden.ts';
+import { conePost } from './parts/garden.ts';
 
 /** End of the car park: posts across the asphalt road and the blue sign of the walk. Origin: middle of the road; -Z looks north-north-west, +X to the right of the walker. */
 export default {
   build(b) {
     for (const x of [-2.2, 0, 2.2]) conePost(b, { x, z: 0 });
-    campusLamp(b, { x: -4.7, z: 2.6, ry: -Math.PI / 2 });
     b.at({ x: 4.5, z: 0.6, ry: Math.PI }, () => {
       b.mat('metal-painted', '#a7acaf').cylinder(0.035, 2.5, { segments: 8 });
       b.collideCylinder(0.05, 2.2);

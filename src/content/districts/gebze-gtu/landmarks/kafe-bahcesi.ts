@@ -1,7 +1,7 @@
 import type { LandmarkBuilder, ModelBuilderApi, Vec3 } from '@contracts';
 import { drawProp } from '@kit/props/index.ts';
 import { birdBoard, campusMap, readingBoard } from './parts/boards.ts';
-import { campusLamp, logRing, picnic, shelter, steelBin } from './parts/garden.ts';
+import { logRing, picnic, shelter, steelBin } from './parts/garden.ts';
 import { ballBush } from './parts/green.ts';
 import { lie, standing } from './parts/lie.ts';
 import { wheelieBin } from './parts/outside.ts';
@@ -50,7 +50,6 @@ export default {
     });
     for (const [x, z] of [[-11.7, 14.3], [28.6, 13.9]] as const) on(x, z, () => steelBin(b, { x, z, ry: SOUTH }));
     for (const [x, z, color] of [[11.8, -4.8, '#4c6b58'], [7.8, -3.2, '#2a4f94']] as const) on(x, z, () => wheelieBin(b, { x, z, ry: SOUTH }, color));
-    for (const [x, z] of [[13.5, 14.4], [-12.9, 14.3]] as const) on(x, z, () => campusLamp(b, { x, z, ry: SOUTH }));
     for (const [x, z, r, h, foot] of [[19, 2.6, 1, 2.1, 0], [27.5, 3.5, 0.75, 1.7, 0.5], [21.5, -7.5, 0.9, 1.9, 0]] as const) on(x, z, () => ballBush(b, { x, z }, r, h, { foot, seed: 21 }));
     // The green board beside the path to the stationer.
     on(-8.8, 13.6, () => b.mat('metal-painted', '#8f9596').cylinder(0.035, 2.5, { x: -8.8, z: 13.6, segments: 6 }).mat('metal-painted', '#1f5b41').box(0.05, 1.5, 0.75, { x: -8.8, y: 1.15, z: 13.6, ry: 1 }));
