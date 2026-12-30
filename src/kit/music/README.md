@@ -8,6 +8,7 @@ flowchart LR
   R --> P[programme.ts<br/>what comes when, from a seed]
   P --> Y[station-player.ts<br/>one piece at a time]
   F -->|stream| D[deck.ts<br/>one audio element, volume] --> O[radio module, room, street]
+  D -.->|no audio elements| X[slice-deck.ts, mp3.ts<br/>slices of the file, joined to the sample] --> O
   F -->|fetched ahead| S[shelf.ts<br/>two or three pieces in memory] --> D
   Y --> D & S
   L[places.ts<br/>music without a radio] --> Y
@@ -15,6 +16,9 @@ flowchart LR
 
 | File | Task |
 | --- | --- |
+| `decode.ts` | a whole file to samples, at the rate it was stored in where the system can do that; used by `audio` and `ambience` |
+| `slice-deck.ts` | the same record player for the program without a browser (`native/`), which has no audio elements: 10 s of the file decoded at a time |
+| `mp3.ts` | pure: where the frames of a file lie (tested) |
 | `programme.ts` | pure: song, one second of silence, presenter or jingle, half a second of silence, song. Every record plays once before one comes back; special hours have other records (tested) |
 | `station-player.ts` | joins the programme where the station would be, plays it, fetches the next song ahead, helps itself when the line is dead (tested); `createStation` for the radio, `liveMusic` for a place |
 | `deck.ts` | the audio element: seeks, fades, follows the pause menu, waits for the first click on Safari |
