@@ -1,0 +1,37 @@
+Shaders with `mix` or `smoothstep` of constants. naga does not work these out at compile time, as WGSL asks for, and refuses the shader; TSL writes them.
+
+diff --git a/webgpu/js/webgpu.ts b/webgpu/js/webgpu.ts
+index 1bcde69..4afc632 100644
+--- a/webgpu/js/webgpu.ts
++++ b/webgpu/js/webgpu.ts
+@@ -74,6 +74,21 @@ export class GPUUncapturedErrorEvent extends Event {
+   constructor(type: string, init: { error: GPUError }) { super(type); this.error = init.error; }
+ }
+ 
++/**
++ * naga works out fewer functions at compile time than WGSL asks for, and then refuses the whole shader: `mix` and `smoothstep` of numbers alone, which
++ * TSL writes wherever a material passes a constant. Such a constant becomes a value of the running shader, and its numbers get a type.
++ */
++function runConstants(code: string): string {
++  if (!/\b(?:mix|smoothstep)\(/.test(code)) return code;
++  const running = new Set<string>();
++  return code.replace(/^([ \t]+)(const|let) (\w+)( (?::[^=]*)?= )(.*;)[ \t]*$/gm, (all, indent, kind, name, is, value: string) => {
++    const calls = /\b(?:mix|smoothstep)\(/.test(value);
++    if (!calls && !(kind === "const" && running.size && value.match(/[A-Za-z_]\w*/g)?.some(word => running.has(word)))) return all;
++    running.add(name);
++    return `${indent}let ${name}${is}${value.replace(/(?<![\w.])(?:\d+\.\d*|\.\d+|\d+(?=e))(?:e[-+]?\d+)?(?![\w.])/g, "$&f")}`;
++  });
++}
++
+ export class GPUDeviceLostInfo { reason: string; message: string; constructor(reason: string, message: string) { this.reason = reason; this.message = message; } }
+ export class GPUCompilationMessage {
+   message: string; type: string; lineNum: number; linePos: number; offset: number; length: number;
+@@ -1379,7 +1394,7 @@ export class GPUDevice extends EventTarget {
+     if (group._id) dependencies.set(group, refs);
+     return group;
+   }
+-  createShaderModule(desc: any) { return new GPUShaderModule(N.createShaderModule(String(desc.code ?? ""), desc.label ?? null), desc.label); }
++  createShaderModule(desc: any) { return new GPUShaderModule(N.createShaderModule(runConstants(String(desc.code ?? "")), desc.label ?? null), desc.label); }
+   createRenderPipeline(desc: any) { return new GPURenderPipeline(this._create("createRenderPipeline", desc), desc.label); }
+   createComputePipeline(desc: any) { return new GPUComputePipeline(this._create("createComputePipeline", desc), desc.label); }
+   createRenderPipelineAsync(desc: any) { return this._async(desc, GPURenderPipeline); }

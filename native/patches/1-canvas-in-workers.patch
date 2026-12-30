@@ -1,0 +1,122 @@
+Canvas 2D in workers: OffscreenCanvas, createImageBitmap, ImageBitmap in messages.
+The bitmaps, paths and fonts of the native canvas belong to a thread already, so a worker only has to be given the functions.
+A picture that is sent to another thread goes as its pixels; handed over, it is closed at the sender.
+
+diff --git a/android/native/src/lib.rs b/android/native/src/lib.rs
+index 40b824c..220c40c 100644
+--- a/android/native/src/lib.rs
++++ b/android/native/src/lib.rs
+@@ -278,6 +278,7 @@ fn install_worker(c: Ctx, native: Value, sys: Value) {
+     install_log(c, sys);
+     system::install(c, sys);
+     page_data::install(c, sys, &serde_json::Value::Null);
++    canvas2d::install(c, native);
+     net::install(c, native);
+     #[cfg(target_os = "android")]
+     if let Err(e) = jsc_android::prepare(c) {
+diff --git a/runtime/js/canvas2d.ts b/runtime/js/canvas2d.ts
+index 097e914..ac3bd09 100644
+--- a/runtime/js/canvas2d.ts
++++ b/runtime/js/canvas2d.ts
+@@ -4,6 +4,7 @@
+ //
+ // Drawing state lives natively; this side keeps a mirror for the getters (with Chrome's
+ // serializations) and forwards each call. Colors are parsed here (cached) and sent as numbers.
++import { cloneable, GIVES } from "./core/clone.ts";
+ import { svgPath } from "./core/path-data.ts";
+ import { ImageData } from "./core/image-data.ts";
+ import { installFonts, pageFonts } from "./fonts.ts";
+@@ -333,7 +334,17 @@ export class ImageBitmap {
+   height: number;
+   /** @internal */ constructor(id: number, w: number, h: number) { this._imageId = id; this.width = w; this.height = h; track(this, id); }
+   close() { if (this._imageId) { c2d.release(this._imageId); registry?.unregister?.(this); this._imageId = 0; this.width = this.height = 0; } }
++  /** @internal */ [GIVES]() { this.close(); }
+ }
++// Another thread has pictures of its own, so one that is sent there goes as its pixels.
++cloneable("ImageBitmap", ImageBitmap, ({ _imageId, width, height }) => {
++  if (!_imageId) throw domError("An ImageBitmap is detached and could not be cloned.", "DataCloneError");
++  const data = new Uint8Array(width * height * 4), sheet = c2d.create(width, height);
++  c2d.drawImage(sheet, _imageId, 0, 0, width, height, 0, 0, width, height);
++  c2d.getImageData(sheet, 0, 0, width, height, data);
++  c2d.release(sheet);
++  return { width, height, data };
++}, ({ width, height, data }) => new ImageBitmap(c2d.imageFromPixels(width, height, data), width, height));
+ 
+ type Source = { id: number; width: number; height: number; temp?: boolean };
+ 
+diff --git a/runtime/js/core/clone.ts b/runtime/js/core/clone.ts
+index f8bfc6f..49fed02 100644
+--- a/runtime/js/core/clone.ts
++++ b/runtime/js/core/clone.ts
+@@ -94,14 +94,18 @@ export interface Parts {
+ /** Where an object that can be handed over has what it stands for. Null: it was handed over. */
+ export const HELD: unique symbol = Symbol("held");
+ 
++/** On what is copied on its way even when it is handed over: lets go of the sender's own. (A picture: its pixels are bytes.) */
++export const GIVES: unique symbol = Symbol("gives");
++
+ /** `lent`: whoever gets the parts copies the bytes before the sender goes on. */
+ export function serialize(value: unknown, transfer: readonly unknown[] = [], lent = false): Parts {
+-  const list: Row[] = [], buffers: ArrayBuffer[] = [], held: unknown[] = [], places = new Map<unknown, [number]>();
++  const list: Row[] = [], buffers: ArrayBuffer[] = [], held: unknown[] = [], given = new Set<{ [GIVES](): void }>(), places = new Map<unknown, [number]>();
+   const add = (row: Row): [number] => [list.push(row) - 1];
+   transfer.forEach((v: any, i) => {
+-    if (places.has(v)) throw refuse(`Value at index ${i} is a duplicate of an earlier one.`);
++    if (places.has(v) || given.has(v)) throw refuse(`Value at index ${i} is a duplicate of an earlier one.`);
+     if (v instanceof ArrayBuffer) places.set(v, add(["buffer", buffers.push(attached(v)) - 1]));
+     else if (v?.[HELD]) places.set(v, add(["held", held.push(v) - 1]));
++    else if (v?.[GIVES]) given.add(v);
+     else throw refuse(v?.[HELD] === null ? `Value at index ${i} was transferred before.` : `Value at index ${i} does not have a transferable type.`);
+   });
+   const moved = buffers.length;
+@@ -134,6 +138,7 @@ export function serialize(value: unknown, transfer: readonly unknown[] = [], len
+   // Nothing is taken from the sender before all of it could be told. (Older engines cannot take a buffer: it keeps its own.)
+   for (let i = 0; i < moved; i++) buffers[i] = (buffers[i] as any).transfer?.() ?? buffers[i].slice(0);
+   held.forEach((v: any, i) => { held[i] = v[HELD]; v[HELD] = null; });
++  for (const v of given) v[GIVES]();
+   return { value: said, list, buffers, held };
+ }
+ 
+diff --git a/runtime/js/worker-scope.ts b/runtime/js/worker-scope.ts
+index 899b22a..8d1c0a1 100644
+--- a/runtime/js/worker-scope.ts
++++ b/runtime/js/worker-scope.ts
+@@ -8,6 +8,7 @@ import { Line } from "./core/line.ts";
+ import { type Arrived, deliver, needsOne } from "./core/messages.ts";
+ import { location } from "./core/session.ts";
+ import { URL } from "./core/web.ts";
++import { installCanvas2D } from "./canvas2d.ts";
+ import { FETCH_BODY, FETCH_ERROR, FETCH_HEAD, loadNow, native as net } from "./net.ts";
+ import { installShared } from "./scope.ts";
+ import { type Answer, type Asked, handed, type Told } from "./worker.ts";
+@@ -33,6 +34,8 @@ function told(error: any): Told {
+ 
+ sys.files = __boot.files;
+ installShared(g);
++// (Where the host gives its workers a canvas.)
++installCanvas2D();
+ 
+ /** What has come before the script. */
+ let early: Arrived[] | undefined = [];
+diff --git a/webgpu/sample/src/main.rs b/webgpu/sample/src/main.rs
+index 3b9729c..8988924 100644
+--- a/webgpu/sample/src/main.rs
++++ b/webgpu/sample/src/main.rs
+@@ -122,7 +122,7 @@ impl Page {
+     }
+ }
+ 
+-/// What a page's workers have of this host: all but what is drawn, heard or pressed, and what the page alone keeps.
++/// What a page's workers have of this host: all but what is shown, heard or pressed, and what the page alone keeps.
+ #[cfg_attr(not(feature = "hybrid"), allow(unused_variables))]
+ fn worker_host(o: &Opts) -> worker::Host {
+     #[cfg(feature = "hybrid")]
+@@ -132,6 +132,8 @@ fn worker_host(o: &Opts) -> worker::Host {
+         system::install(c, sys);
+         #[cfg(feature = "hybrid")]
+         window::install_assets(c, sys, &script);
++        // (Bitmaps, paths and fonts belong to a thread, so each worker draws on its own.)
++        canvas2d::install(c, native);
+         #[cfg(feature = "net")]
+         net::install(c, native);
+     })

@@ -1,0 +1,105 @@
+DecompressionStream and CompressionStream in every host. The runtime has them where its host has `sys.gzip`, which only the phones had.
+
+diff --git a/android/native/Cargo.lock b/android/native/Cargo.lock
+index 73fe036..7943db0 100644
+--- a/android/native/Cargo.lock
++++ b/android/native/Cargo.lock
+@@ -2825,6 +2825,7 @@ version = "0.1.0"
+ name = "threert-system"
+ version = "0.1.0"
+ dependencies = [
++ "flate2",
+  "getrandom 0.4.3",
+  "sha1 0.10.7",
+  "sha2",
+diff --git a/runtime/Cargo.lock b/runtime/Cargo.lock
+index b46fc31..3f0dea9 100644
+--- a/runtime/Cargo.lock
++++ b/runtime/Cargo.lock
+@@ -3184,6 +3184,7 @@ version = "0.1.0"
+ name = "threert-system"
+ version = "0.1.0"
+ dependencies = [
++ "flate2",
+  "getrandom 0.4.3",
+  "sha1 0.10.7",
+  "sha2",
+diff --git a/runtime/crates/system/Cargo.toml b/runtime/crates/system/Cargo.toml
+index 6b2f115..9599357 100644
+--- a/runtime/crates/system/Cargo.toml
++++ b/runtime/crates/system/Cargo.toml
+@@ -8,6 +8,7 @@ license.workspace = true
+ [dependencies]
+ jsc.workspace = true
+ rt.workspace = true
++flate2 = "1"
+ getrandom = "0.4"
+ sha1 = "0.10"
+ sha2 = "0.10"
+diff --git a/runtime/crates/system/src/lib.rs b/runtime/crates/system/src/lib.rs
+index aa9c0f5..000de4f 100644
+--- a/runtime/crates/system/src/lib.rs
++++ b/runtime/crates/system/src/lib.rs
+@@ -4,6 +4,7 @@
+ pub mod memory;
+ mod wasm;
+ 
++use std::io::{self, Read, Write};
+ use std::sync::OnceLock;
+ use std::sync::mpsc::{self, Sender};
+ use std::thread;
+@@ -18,7 +19,24 @@ pub fn languages() -> Vec<String> {
+     sys_locale::get_locales().collect()
+ }
+ 
+-/// Mounts `randomBytes`, `digest` and `memory` on `__native.sys`, and `recordWasm` where it is asked for.
++/// As much as a page may unpack at once.
++const UNPACKED: usize = 256 << 20;
++
++/// The body of a `CompressionStream` or `DecompressionStream` (runtime/js/net.ts), which has all of it at once.
++fn gzip(input: &[u8], unpack: bool) -> io::Result<Vec<u8>> {
++    if !unpack {
++        let mut packed = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
++        packed.write_all(input)?;
++        return packed.finish();
++    }
++    // (Its last four bytes say how much it is, if it is honest.)
++    let said = input.last_chunk::<4>().map_or(0, |n| u32::from_le_bytes(*n) as usize);
++    let mut out = Vec::with_capacity(said.min(UNPACKED).min(input.len().saturating_mul(64)));
++    flate2::bufread::MultiGzDecoder::new(input).take(UNPACKED as u64 + 1).read_to_end(&mut out)?;
++    if out.len() > UNPACKED { Err(io::Error::other("The body is too large")) } else { Ok(out) }
++}
++
++/// Mounts `gzip`, `randomBytes`, `digest` and `memory` on `__native.sys`, and `recordWasm` where it is asked for.
+ pub fn install(c: Ctx, sys: Value) {
+     wasm::install(c, sys);
+     // (A system that does not tell has no `memory`.)
+@@ -38,6 +56,16 @@ pub fn install(c: Ctx, sys: Value) {
+         );
+         sys.set(c, "memory", o);
+     }
++    // (bytes, 1 to unpack) → ArrayBuffer
++    sys.set(
++        c,
++        "gzip",
++        c.function(|c, _, a| {
++            let [data, unpack] = a else { return Err("Expected bytes and a direction".into()) };
++            let out = gzip(data.bytes(c).ok_or("Expected a typed array")?, unpack.to_num(c) == 1.0).map_err(|e| e.to_string())?;
++            Ok(jsc::array_buffer(c, out))
++        }),
++    );
+     sys.set(
+         c,
+         "randomBytes",
+diff --git a/webgpu/Cargo.lock b/webgpu/Cargo.lock
+index 968d602..050f709 100644
+--- a/webgpu/Cargo.lock
++++ b/webgpu/Cargo.lock
+@@ -4073,6 +4073,7 @@ dependencies = [
+ name = "threert-system"
+ version = "0.1.0"
+ dependencies = [
++ "flate2",
+  "getrandom 0.4.3",
+  "sha1 0.10.7",
+  "sha2 0.10.9",

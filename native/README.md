@@ -1,0 +1,52 @@
+# native
+
+The game as a program **without a browser inside**. [ThreeRT](https://github.com/meshy-dev/ThreeRT) (MIT) runs the unchanged web build: our JavaScript on JavaScriptCore, three.js with its WebGPURenderer on [wgpu](https://wgpu.rs), the interface in a web view of the system that lies over the picture. The other program, with Chromium inside, is [`desktop`](../desktop/README.md). Why this way and no compiler to C: [`docs/native.md`](../docs/native.md).
+
+```mermaid
+flowchart LR
+  json[host.json<br/>which commit of ThreeRT] --> host
+  patches[patches/*.patch<br/>what we need and it has not] --> host[".host<br/>ThreeRT, cargo, npm"]
+  page[index.html, src, public] -->|vite build| link[one script,<br/>files by their hash]
+  host --> link --> game[".game<br/>threert-hybrid, runtime.js,<br/>sample.js, _assets, app.json"]
+  host -->|cargo build| game
+  game --> pack["build.mjs<br/>folder or .app, signature"] --> zip[(one zip per system)]
+  zip --> try["try.mjs + first-minute.js<br/>plays the first minute"]
+```
+
+| File | Job |
+| --- | --- |
+| `host.json` | the commit of ThreeRT that we build with |
+| `patches/` | our changes to it, in the order of their numbers; the first lines of each say what and why |
+| `build.mjs` | fetches and patches the host, builds the game with it, makes the program and the zip |
+| `try.mjs` | starts a finished program and lets it play, or takes one picture in the picture mode of the game |
+| `first-minute.js` | what is played: start screen, new game, ten seconds counted, some steps, a saved game |
+
+## Build it
+
+```bash
+npm ci                                    # in the main folder
+node native/build.mjs --zip               # needs Node 22.18 or newer, rustup, a C compiler; the first time takes about 15 minutes
+node native/try.mjs --window              # its first minute, in a window
+node native/build.mjs --script-only       # only the game anew, half a minute
+```
+
+- A Mac needs the command line tools of Xcode, Windows the C++ tools of Visual Studio, Linux `libjavascriptcoregtk-4.1-dev libx11-dev libxi-dev libxcursor-dev libxrandr-dev libasound2-dev libudev-dev`.
+- `native/.host`, `.game`, `.target` and `dist` stay out of git.
+- Building runs the build scripts of ThreeRT and of its packages. Take a newer commit only after a look at what changed.
+
+## What is different in here
+
+| In a browser | Here |
+| --- | --- |
+| IndexedDB | none: saved games are text in `localStorage`, which is a file in the data folder of the player (`TextStore` in `src/modules/gameplay/save/store.ts`) |
+| `OfflineAudioContext` | none: recordings are decoded at the rate of the device (`src/kit/music/decode.ts`) |
+| the console | the terminal the program was started from |
+| `?heat=600` and other switches of the address | `--query "heat=600"` |
+| module scope | the script is a classic one: names that the minifier gives lie on `window`. What the game puts there itself (`owi`) stands in `THREERT_GLOBALS` in `build.mjs` |
+| ray tracing | `--mode hybrid` turns on shadows, reflections and light that ThreeRT traces, where the graphics card can do that. Not our picture, and slower |
+
+**Debugging:** start the program from a terminal; errors of the page and of the graphics card are printed there. `node native/try.mjs --view "at=41.0256,28.9744&heading=200"` takes one picture to lay beside `npm run shot`.
+
+## A newer ThreeRT
+
+Change `commit` in `host.json`, run `build.mjs`. A patch that does not apply any more is either no longer needed (look first, the project grows fast) or has to be made again: change `native/.host`, `git -C native/.host diff > native/patches/<name>.patch`, keep its first lines.

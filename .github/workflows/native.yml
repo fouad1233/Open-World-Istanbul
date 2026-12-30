@@ -1,0 +1,69 @@
+name: native
+
+# Builds the program without a browser (native/README.md) on a real Mac and lets it play its first minute there.
+# Start: push a commit to a branch release/native-*, or by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['release/native-*']
+
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            native/.target
+          key: native-${{ runner.os }}-${{ hashFiles('native/host.json', 'native/patches/*') }}
+          restore-keys: native-${{ runner.os }}-
+      - run: npm ci
+      - run: node native/build.mjs --zip
+      # One file, not packed a second time.
+      - uses: actions/upload-artifact@v7
+        with:
+          path: native/dist/*.zip
+          archive: false
+          if-no-files-found: error
+      # A copy of the file the player gets. The pictures show the window with the interface over it.
+      - name: Play
+        timeout-minutes: 20
+        run: |
+          mkdir try smoke && ditto -x -k native/dist/*.zip try
+          (n=0; while sleep 10; do n=$((n + 1)); screencapture -x "smoke/$(printf %03d $n).png" || true; done) & camera=$!
+          code=0; node native/try.mjs --program try/* --window --seconds 1000 --log smoke/log.txt || code=$?
+          kill $camera; exit $code
+      - name: Double click
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        run: |
+          rm -rf again && mkdir again && ditto -x -k native/dist/*.zip again
+          open again/*/"Open World Istanbul.app"
+          sleep 45
+          screencapture -x smoke/double-click.png || true
+          pkill -f "MacOS/Open World Istanbul$" && sleep 5
+          ! pgrep -fl "MacOS/Open World Istanbul$"
+          find "$HOME/Library/Application Support/io.github.fouad1233.open-world-istanbul" -type f
+      - name: What it said
+        if: ${{ !cancelled() }}
+        run: grep "first-minute" smoke/log.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures Mac
+          path: smoke
