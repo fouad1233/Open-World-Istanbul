@@ -14,6 +14,8 @@ flowchart LR
   TU[turnstile.ts] & FO[forecourt.ts] & Y[yard.ts] & T[topiary.ts] --> M
   MW[make-wall.mjs] --> WJ[(wall.json)] --> WP[wall-piece.ts] --> M
   SF[street-fence.ts] --> WP
+  N[annex.ts] & G[green.ts<br/>hedges, bushes] & O[outside.ts, garden.ts, boards.ts<br/>small things] --> M
+  J[heights.json] --> L[lie.ts<br/>ground under wide landmarks] --> M
 ```
 
 ```ts
@@ -33,6 +35,12 @@ solar(b, 30, 12, { y: roof, z: -13 });
 | `hall.ts` | steel hall with open gables: the two aerospace halls |
 | `brick-block.ts` | the two dark brick institutes and their screen of branches |
 | `carport.ts`, `signpost.ts` | solar car parks, direction signs |
+| `annex.ts` | plain block of one or two storeys with a red roof edge: architecture K and U |
+| `green.ts` | `hedgeRow` along a line, `ballBush`: a dark core with leaves on its skin |
+| `outside.ts` | air conditioners, thin railings, refuse bins on wheels, `farBars`: window frames for LOD 1 |
+| `garden.ts` | log benches, picnic table, shelter, steel bin, cone post, the grey lamp of the campus roads |
+| `boards.ts`, `campus-map.json` | bird board, reading board, map of the campus on a post; all drawings our own, the map from OpenStreetMap |
+| `lie.ts`, `heights.json` | heights of the ground under landmarks that reach over a slope |
 | `along.ts` | what runs along a line on the ground: `strip` of paving, `paintedKerb` in yellow and white, colours of pavers and cycle lanes |
 | `turnstile.ts` | ways of a gate: turnstile, swing gate, steel rail, lift gate, post that bends |
 | `forecourt.ts` | level ground round the main gate: kerbs of its traffic islands, signs, covered walk, stand for bicycles, parcel lockers |
