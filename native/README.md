@@ -49,6 +49,10 @@ node native/build.mjs --script-only       # only the game anew, half a minute
 
 **Debugging:** start the program from a terminal; errors of the page and of the graphics card are printed there. `node native/try.mjs --view "at=41.0256,28.9744&heading=200"` takes one picture to lay beside `npm run shot`.
 
+## Android
+
+Not built yet. `threert.json` passes `threert check`, and `node cli/threert.ts package --project <this folder>` in `native/.host` packs the game for phones (12 MB of script, 4,063 files, 315 MB). The program around it needs Google's Android SDK and NDK, whose licence somebody has to accept first: `native/.host/android/SETUP.md`.
+
 ## A newer ThreeRT
 
 Change `commit` in `host.json`, run `build.mjs`. A patch that does not apply any more is either no longer needed (look first, the project grows fast) or has to be made again: change `native/.host`, `git -C native/.host diff > native/patches/<name>.patch`, keep its first lines.
