@@ -68,15 +68,19 @@ describe('clear zones of a landmark', () => {
   });
 });
 
-it('a cycle lane of a campus stays free, a path elsewhere does not', () => {
+it('a cycle lane of a campus stays free, one elsewhere does not', () => {
   const none = { count: 0, start: new Uint32Array(1), polyStart: new Uint32Array(1), ringStart: new Uint32Array(1), xz: new Float32Array(), kind: new Uint8Array(), flags: new Uint8Array(), y: new Float32Array(), height: new Float32Array() };
   const tile = {
-    x: 0, z: 0, heights: new Float32Array(HEIGHT_ROW ** 2), ground: new Uint8Array(TILE_SIZE ** 2).fill(groundIndex('grass')), decks: [], rails: none, barriers: none, trees: none, ponds: none, buildings: none,
-    surfaces: { count: 1, polyStart: Uint32Array.of(0, 1), ringStart: Uint32Array.of(0, 4), xz: Float32Array.of(50, 50, 50, 56, 90, 56, 90, 50), ground: Uint8Array.of(groundIndex('path')) },
+    x: 0, z: 0, heights: new Float32Array(HEIGHT_ROW ** 2), ground: new Uint8Array(TILE_SIZE ** 2).fill(groundIndex('sidewalk')), decks: [], rails: none, barriers: none, trees: none, ponds: none, buildings: none, surfaces: none,
   } as unknown as TileData;
-  const campus = { polygon: [[0, 0], [0, 200], [200, 200], [200, 0]] as const, change: [], pavers: true, kerbs: true }, bin = footOf('bin-litter')!;
-  expect(new Site(tile).fits(bin, 70, 53, 0)).toBe(true);
-  expect(new Site({ ...tile, paving: [campus] }).fits(bin, 70, 53, 0)).toBe(false);
+  const campus = { polygon: [[0, 0], [0, 200], [200, 200], [200, 0]] as const, change: [], pavers: true, kerbs: true }, bin = footOf('bin-litter')!, lane = { length: 40, half: 1.1, at: (s: number) => ({ x: 50 + s, z: 53 }) };
+  const free = (site: Site, z: number): boolean => {
+    site.keepLaneFree(lane);
+    return site.fits(bin, 70, z, 0, { lane: 'none' });
+  };
+  expect(free(new Site(tile), 53)).toBe(true);
+  expect(free(new Site({ ...tile, paving: [campus] }), 53)).toBe(false);
+  expect(free(new Site({ ...tile, paving: [campus] }), 56)).toBe(true);
 });
 
 describe('city lights', () => {

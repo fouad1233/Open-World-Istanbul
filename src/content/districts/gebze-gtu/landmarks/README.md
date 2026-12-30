@@ -33,7 +33,7 @@ flowchart TB
 `kafe-bahcesi` and `yol-calilari` reach over a slope: their things stand on heights baked from the map (`parts/heights.json`), their `y` is the highest of these. Bake them again when
 the ground there changes. `yol-calilari` also carries the `terrain` of the asphalt road: the map has a hollow of five metres there, the film shows level ground at 10.4 to 11.9 m.
 
-`otopark-*` are the solar car parks of 2026, `yon-*` the direction signs. `gtu-fatih-istasyonu` stands on the level of the rails (`y` in `district.json`): change it when
+`otopark-*` are the solar car parks of 2026, `yon-kutuphane` a direction sign. `gtu-fatih-istasyonu` stands on the level of the rails (`y` in `district.json`): change it when
 the railway profile of the map changes. `altgecit` has `y` 0 and absolute heights; its deck follows the rails in `parts/under-bridge.ts` (`bed`).
 
 **The main gate** is four kinds of landmark: the building with its level forecourt (`ana-kapi`), the round island before it (`kapi-adasi`), the walk behind it (`kapi-arkasi`) and the wall

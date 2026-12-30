@@ -55,7 +55,7 @@ export function wallPiece(b: ModelBuilderApi, piece: Piece): void {
 export function corner(b: ModelBuilderApi, piece: Piece): void {
   const [mx, mz] = middleOf(piece), front = WALL.corner.map((p): Vec3 => [p[0]! / 100 - mx, p[2]! / 100 + 0.02, p[1]! / 100 - mz]), rear = WALL.corner.map((p): Vec3 => [p[3]! / 100 - mx, p[5]! / 100 + 0.05, p[4]! / 100 - mz]);
   if (b.lod === 2) return;
-  b.mat('paving-slab', '#cf9b8c');
+  b.mat('paving-slab', '#c4aa9e');
   for (let i = 1; i < front.length; i++) {
     const [p, q, r, s] = [front[i - 1]!, front[i]!, rear[i]!, rear[i - 1]!];
     b.quad([s[0], s[1], s[2]], [p[0], p[1] + 0.1, p[2]], [q[0], q[1] + 0.1, q[2]], [r[0], r[1], r[2]]);

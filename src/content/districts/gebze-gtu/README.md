@@ -6,7 +6,7 @@ red tiles and pines in the north, faculties of glass, brick and white stone arou
 ```mermaid
 flowchart LR
   O[OpenStreetMap<br/>115 ground plans] --> J[district.json<br/>places, people, props, 80 corrected buildings]
-  F[film, photographs, drawings,<br/>official campus map] --> L[landmarks/*.ts<br/>65 landmarks]
+  F[film, photographs, drawings,<br/>official campus map] --> L[landmarks/*.ts<br/>63 landmarks]
   P[landmarks/parts<br/>walls, facades, bodies, roofs] --> L
   J --> W[world, landmarks, npcs, street-props]
   L --> W
