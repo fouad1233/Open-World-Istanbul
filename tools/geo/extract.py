@@ -19,7 +19,7 @@ from shapely.geometry import Polygon
 
 from owi_geo.config import CACHE, REPO, X0, X1, Z0, Z1, save, to_local
 
-# Widths that somebody measured, by way id; they beat the tag. The game reads the same table for its lanes (`roads/jobs/open.ts`).
+# Widths that somebody measured, by way id; they beat the tag. The game reads the same table for its lanes (`kit/world/decode-roads.ts`).
 WIDTHS = json.loads((REPO / "worlds" / "istanbul" / "widths.json").read_text("utf-8"))
 SKIP_HIGHWAY = {"proposed", "construction", "elevator", "platform", "bus_stop", "rest_area", "razed", "abandoned", "corridor", "services", "no"}
 RAIL_KINDS = {"rail", "light_rail", "subway", "tram", "funicular", "narrow_gauge", "miniature", "preserved"}
