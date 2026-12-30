@@ -20,12 +20,11 @@
  * Waits for `window.__shot.done` or `window.__shot.error`. Prints the page's report as one line of JSON.
  * A command never waits longer than four minutes: "NOT READY" means the picture is still being made, `--wait <name>` looks again.
  */
-import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { launchBrowser } from '../lib/browser.mjs';
+import { launchBrowser, loadPlaywright } from '../lib/browser.mjs';
 import { countTextures, crowded } from '../lib/textures.mjs';
 import { browserSlot, devServer, ROOT } from '../lib/dev-server.mjs';
 import { patiently } from '../lib/patience.mjs';
@@ -193,13 +192,7 @@ async function picture(playwright) {
   }
 }
 
-// Playwright is installed globally in the container and locally for contributors who add it.
-let playwright;
-try {
-  playwright = createRequire(import.meta.url)('playwright');
-} catch {
-  playwright = createRequire(`${process.execPath}/../../lib/node_modules/`)('playwright');
-}
+const playwright = loadPlaywright();
 for (const pause of [8, 20, 0]) {
   try {
     process.exit((await picture(playwright)) ? 0 : 1);

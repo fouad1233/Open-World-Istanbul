@@ -10,6 +10,7 @@ flowchart LR
   prof[profile.mjs<br/>build, start, walk, drive, fly] --> moves[profile-moves.mjs<br/>moves the player, counts shaders and messages]
   prof --> read[profile-read.mjs<br/>source maps, modules, jobs, long tasks] --> times[times per module<br/>before -> now]
   type[typecheck.mjs<br/>one compiler run serves everybody] --> own[errors of the given path only]
+  report[report.mjs<br/>what is due for this branch] --> check & type & tests[vitest] --> md[(shots/report.md)]
   check[check.mjs] --> rules[README + diagram, borders, manifest ↔ code, file length]
 ```
 
@@ -27,6 +28,7 @@ npm run -s play -- --quality medium --steps start,film-drive -o /tmp/f/a && pyth
 npm run -s profile -- --walk 300 --json before.json            # where the start and the frames spend their time; later --against before.json
 npm run -s typecheck -- src/modules/engine/sky
 npm run -s check -- src/modules/engine/sky
+npm run -s report                                              # all that is due for a branch, and the report for its pull request: report/README.md
 ```
 
 `shot` and `play` never keep a command waiting for more than four minutes. `NOT READY ... --wait shot-1234` means: the picture is still being made and keeps its place in the queue; do something else, then run the printed command.

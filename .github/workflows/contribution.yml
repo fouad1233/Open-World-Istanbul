@@ -1,0 +1,43 @@
+name: contribution
+
+# Pull requests from outside, into develop: the same command that contributors run, and their text.
+# Branches of this repository are checked together before a release (check.yml).
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+
+concurrency:
+  group: contribution-${{ github.event.pull_request.number }}-${{ github.event.action == 'edited' && 'text' || 'code' }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  text:
+    if: github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, filter: 'blob:none' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Text and limits
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s' "$BODY" > "$RUNNER_TEMP/text.md"
+          node tools/qa/report.mjs --only limits,text --text "$RUNNER_TEMP/text.md"
+  checks:
+    if: github.event.pull_request.head.repo.full_name != github.repository && github.event.action != 'edited'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, filter: 'blob:none' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run -s report

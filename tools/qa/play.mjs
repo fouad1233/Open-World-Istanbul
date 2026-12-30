@@ -15,12 +15,11 @@
  * One line per step: ok or FAIL, what was measured, seconds. Pictures are saved as <out>-<state>.png.
  * After the start the clock is stepped by hand and only pictures are drawn (play/session.mjs): the answer is the same on every machine.
  */
-import { createRequire } from 'node:module';
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { launchBrowser } from '../lib/browser.mjs';
+import { launchBrowser, loadPlaywright } from '../lib/browser.mjs';
 import { countTextures, crowded } from '../lib/textures.mjs';
 import { browserSlot, devServer } from '../lib/dev-server.mjs';
 import { patiently } from '../lib/patience.mjs';
@@ -38,12 +37,7 @@ const { values: o } = parseArgs({
 const out = resolve(process.cwd(), o.out);
 const [width, height] = o.size.split('x').map(Number);
 
-let playwright;
-try {
-  playwright = createRequire(import.meta.url)('playwright');
-} catch {
-  playwright = createRequire(`${process.execPath}/../../lib/node_modules/`)('playwright');
-}
+const playwright = loadPlaywright();
 
 const base = o.url ?? `${await devServer()}/index.html`;
 const release = await browserSlot('heavy');

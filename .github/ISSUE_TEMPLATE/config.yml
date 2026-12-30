@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: How to help / Nasıl katkıda bulunurum
+    url: https://github.com/fouad1233/Open-World-Istanbul/blob/main/CONTRIBUTING.md
+    about: Show a place, report a fault, build something. Yer göster, hata bildir, kendin yap.
+  - name: Play the game / Oyunu oyna
+    url: https://fouad1233.github.io/Open-World-Istanbul/
+    about: In the browser, nothing to install. Tarayıcıda, kurulum yok.
