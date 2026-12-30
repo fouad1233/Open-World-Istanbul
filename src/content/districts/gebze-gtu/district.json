@@ -235,7 +235,7 @@
     {"vehicle": "city-bike", "at": [40.81126, 29.36025], "headingDeg": 104, "chance": 0.8},
     {"vehicle": "city-bike", "at": [40.806703, 29.359014], "headingDeg": 105, "chance": 0.8},
     {"vehicle": "e-scooter", "at": [40.808946, 29.364895], "headingDeg": 94, "chance": 0.8},
-    {"vehicle": "scooter-courier", "at": [40.809054, 29.365002], "headingDeg": 100, "chance": 1},
+    {"vehicle": "chopper", "at": [40.809054, 29.365002], "headingDeg": 100, "chance": 1},
     {"vehicle": "police-sedan", "at": [40.80924, 29.364971], "headingDeg": 274, "chance": 0.35},
     {"vehicle": "trainer-plane", "at": [40.806212, 29.357928], "headingDeg": 214, "chance": 0.8}
   ],

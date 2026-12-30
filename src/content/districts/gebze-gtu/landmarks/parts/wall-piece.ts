@@ -31,7 +31,8 @@ export function wallPiece(b: ModelBuilderApi, piece: Piece): void {
   const near = all[0]![0]!, far = all.at(-1)!.at(-1)!, l = Math.hypot(far[0]! - near[0]!, far[1]! - near[1]!), d = [(far[0]! - near[0]!) / l, (far[1]! - near[1]!) / l] as const;
   // To the street: always the east.
   const e = piece.line === 'north' ? [-d[1], d[0]] as const : [d[1], -d[0]] as const, at = (p: Point): Vec3 => [p[0]! / 100 - mx, p[2]! / 100, p[1]! / 100 - mz], ry = Math.atan2(-e[0], -e[1]);
-  for (const bay of all) fenceBay(b, piece.line === 'north' ? bay.map(at).reverse() : bay.map(at));
+  // Seen from the street the south lies on the left; the line in the south runs the other way.
+  for (const bay of all) fenceBay(b, piece.line === 'north' ? bay.map(at) : bay.map(at).reverse());
   for (const [i, bay] of all.entries()) for (const p of [i || piece.first ? null : bay[0]!, bay.at(-1)!]) if (p) {
     const [x, y, z] = at(p);
     b.at({ x: x + e[0] * 0.1, y, z: z + e[1] * 0.1, ry }, () => pier(b));

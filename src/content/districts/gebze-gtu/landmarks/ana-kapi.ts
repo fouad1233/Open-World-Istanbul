@@ -14,7 +14,7 @@ import { flexPost, liftGate, steelRail, swingGate, turnstile } from './parts/tur
  * All measures come from a film made on the spot (December 2026), solved from the corners of the plan; error about 0.2 m.
  */
 const WHITE: Skin = ['stucco-white', '#faf8f4'], RED: Skin = ['plaster', '#dc3a3f'], SKY: Skin = ['plaster', '#b2d3e2'], SUN: Skin = ['plaster', '#ffd020'], FLASHING: Skin = ['metal-painted', '#7f8285'];
-const SLAT: Skin = ['metal-painted', '#cbc6bb'], DEEP: Skin = ['metal-painted', '#5d5a55'], INK: Skin = ['metal-painted', '#1d3f8f'], FRAME: Skin = ['metal-painted', '#5a6470'], SLATE: Skin = ['paving-slab', '#77757a'];
+const SLAT: Skin = ['metal-painted', '#bfb9ac'], DEEP: Skin = ['metal-painted', '#716c64'], INK: Skin = ['metal-painted', '#1d3f8f'], FRAME: Skin = ['metal-painted', '#5a6470'], SLATE: Skin = ['paving-slab', '#77757a'];
 const TOWER = 15.15, HOUSE = 4.2, X = [4.35, 5.49, 7.21, 8.35] as const, Z = [0.45, 8.5] as const, BEAM = [12.35, 12.92] as const;
 
 export default {
@@ -185,13 +185,13 @@ function pot(b: ModelBuilderApi, tint: string, r: number, h: number, seed: numbe
   if (seed === 9) return crown(b, { seed, bottom: h, top: h + 0.62, radius: 0.3, clouds: 7, cloud: 0.5, profile: ball, sprays: 220, spray: 0.13, leaves: { mat: 'leaves', tints: ['#5a7a3c', '#6b8a48', '#4b6a32'] } });
   const rng = new SeededRng(seed);
   b.mat('bark', '#6d5a44').cylinder(0.055, h * 0.2 + 0.12, { y: h * 0.8, segments: 7 });
-  for (let i = 0; i < 15; i++) {
-    const a = i * 2.4 + rng.range(-0.2, 0.2), rise = 1.25 - (i / 15) * 1.15, l = rng.range(0.5, 0.72);
+  for (let i = 0; i < 24; i++) {
+    const a = i * 2.4 + rng.range(-0.2, 0.2), rise = 1.3 - (i / 24) * 1.35, l = rng.range(0.55, 0.8);
     let p: Vec3 = [0, h + 0.1, 0];
     for (let k = 0; k < 5; k++) {
       const e = rise - k * 0.27, to = unit([Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)]), side: Vec3 = [-Math.sin(a), 0, Math.cos(a)];
       // Leaflets left and right of the rib.
-      if (k) for (const s of [-1, 1]) for (const t of [0, 0.5]) spray(b, rng, { mat: 'grass-blades', at: [p[0] + (to[0] * l * t) / 5, p[1] + (to[1] * l * t) / 5, p[2] + (to[2] * l * t) / 5], to: unit([to[0] * 0.8 + side[0] * s, to[1] * 0.8 - 0.15, to[2] * 0.8 + side[2] * s]), face: [0, 1, 0], length: 0.17, width: 0.07, normal: [to[0] * 0.3, 1, to[2] * 0.3], tint: '#6d8f4a', ao: 0.9 });
+      if (k) for (const s of [-1, 1]) for (const t of [0, 0.5]) spray(b, rng, { mat: 'grass-blades', at: [p[0] + (to[0] * l * t) / 5, p[1] + (to[1] * l * t) / 5, p[2] + (to[2] * l * t) / 5], to: unit([to[0] * 0.8 + side[0] * s, to[1] * 0.8 - 0.15, to[2] * 0.8 + side[2] * s]), face: [0, 1, 0], length: 0.24, width: 0.12, normal: [to[0] * 0.3, 1, to[2] * 0.3], tint: '#47703a', ao: 0.9 });
       p = [p[0] + (to[0] * l) / 5, p[1] + (to[1] * l) / 5, p[2] + (to[2] * l) / 5];
     }
   }

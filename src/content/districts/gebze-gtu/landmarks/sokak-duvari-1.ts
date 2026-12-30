@@ -6,8 +6,9 @@ const PIECE: Piece = {
   extras: (c, on) => {
     corner(c, PIECE);
     on(0.4, 0.6, () => cabinet(c));
-    on(4.9, 2.2, () => crossingSign(c));
-    on(11.4, 0.45, () => busPost(c));
+    // Both signs look north, to those who come along the pavement.
+    on(4.9, 2.2, () => c.at({ ry: Math.PI / 2 }, () => crossingSign(c)));
+    on(11.4, 0.45, () => c.at({ ry: Math.PI / 2 }, () => busPost(c)));
     on(3.2, 0.03, () => c.at(0, 1.25, 0, () => tarpaulin(c, 3.6, 1.7, 'GTÜ - FATİH\nTREN İSTASYONU')));
     on(17, 0.03, () => c.at(0, 1.3, 0, () => tarpaulin(c, 3.6, 1.95)));
   },
