@@ -214,6 +214,7 @@ class Ground:
             middle = union(safe.buffer(self._line(core), np.minimum(net.half[core] * 0.6, 1.3)))
             mapped = opened(safe.difference(union(get("island")), middle), 0.2)
             add += [(G["grass"], opened(safe.buffer(mapped, -0.45, **MITRE), 1.3)), (G["island"], mapped)]
+        add += [(G[ground], area) for ground, area in sc.measured if area.intersects(self.frame)]
         add += [(G["road-cobble"], self.cobble), (G["road"], self.asphalt)]
         beds = self._beds(walkways["plaza"])
         add += beds

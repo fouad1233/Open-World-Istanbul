@@ -174,6 +174,16 @@ export function parkLamp(b: ModelBuilderApi, o: LampOptions = {}): void {
   shine(b, [0, h - 0.15, 0], light, 110, 13, true);
 }
 
+/** Galvanised post with one flat head over the path: campuses, new parks, car parks. The path lies towards -Z. */
+export function campusLamp(b: ModelBuilderApi, o: LampOptions = {}): void {
+  const { h = 6.5, color = '#a3a9ac', light = NEUTRAL } = o;
+  if (b.lod === 2) { b.mat('metal-painted', color).box(0.11, h, 0.11, { skip: 'b' }).box(0.22, 0.07, 1.3, { y: h, z: -0.7 }); return; }
+  steelPost(b, h, 0.085, 0.045, color);
+  b.mat('metal-painted', color).tube([[0, h - 0.1, 0], [0, h + 0.05, -0.15], [0, h + 0.2, -1.05]], 0.03, { segments: b.detail ? 7 : 4 });
+  b.at({ y: h + 0.2, z: -1.3, rx: -0.12 }, (c) => c.box(0.24, 0.07, 0.6, { bevel: b.detail ? 0.02 : 0 }).mat('lamp', '#fff3dc').box(0.18, 0.012, 0.44, { y: -0.012 }));
+  shine(b, [0, h + 0.05, -1.3], light, 170, 18, true);
+}
+
 /** Lantern on an iron bracket. It hangs on the wall at z = 0; the origin is the ground below. */
 export function wallLamp(b: ModelBuilderApi, o: LampOptions & { style?: 'lantern' | 'shade' } = {}): void {
   const { h = 3.4, color = '#1d2422', light = WARM, style = 'lantern' } = o;
@@ -210,6 +220,7 @@ export const LAMPS: PropSet = {
   'lamp-sultanahmet': { about: 'cast-iron lamp of Sultanahmet with two hanging bells, 5.2 m', build: (b) => sultanahmetLamp(b), breaksAt: 11, mass: 160, tags: ['light', 'historic'] },
   'lamp-promenade': { about: 'white promenade lamp with two globes, 4.2 m', build: (b) => promenadeLamp(b), breaksAt: 10, mass: 110, tags: ['light', 'coast'] },
   'lamp-park': { about: 'park lamp with a flat round shade, 4 m', build: (b) => parkLamp(b), breaksAt: 9, mass: 60, tags: ['light', 'park'] },
+  'lamp-campus': { about: 'galvanised 6.5 m post with one flat head over the path', build: (b) => campusLamp(b), breaksAt: 10, mass: 90, tags: ['light', 'park'] },
   'lamp-wall': { about: 'lantern on a wall bracket; the wall is at z = 0', build: (b) => wallLamp(b), tags: ['light', 'historic', 'wall'] },
   'lamp-wall-shade': { about: 'enamel shade on a bent pipe; the wall is at z = 0', build: (b) => wallLamp(b, { style: 'shade' }), tags: ['light', 'wall'] },
   'lamp-bollard': { about: 'knee-high path light', build: (b) => bollardLamp(b), breaksAt: 5, mass: 12, tags: ['light', 'park'] },

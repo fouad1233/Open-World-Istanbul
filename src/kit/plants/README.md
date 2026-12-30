@@ -30,6 +30,7 @@ potPlant(b, 'laurel');                                      // geranium, laurel,
 | `judas` erguvan | 6.6, 5.2, 8; in flower |
 | `avenuePlane` | 19/4.8, 16.5/4.3: cut back long ago, white arms from the foot, narrow crown |
 | `cedar` sedir | 16/5.2, 11/3.9, flat storeys |
+| `old-pine` old kızılçam | 17/4.7, 15.5/5 forked, 19/4.4, thick grey trunk |
 | `linden`, `olive`, `palm` | three each |
 | `streetTree` | 10 round, 13 upright, 9 wide and light, 5.2 clipped ball |
 | `shrub` | laurel 1.7, oleander 2.3, low green 0.85 |

@@ -73,7 +73,8 @@ OWI_WORLD=istanbul $PY pack.py       # a new version of the first frame goes to 
 
 ### A few streets only
 
-`worlds/istanbul/widths.json` holds widths of roads that somebody measured, by OSM way id. `extract.py` reads it for the paving, `openRoads` of `kit/world` for the lanes. After a change the map need not be made again:
+`worlds/istanbul/measured.json` holds what somebody measured on the spot, it beats OpenStreetMap: `widths` of roads by way id, `points` of streets that lie elsewhere (every line through such a point follows), `paving` for corners and mouths
+that are no band of even width. `owi_geo/measured.py` gives it to the compiler, `openRoads` of `kit/world` reads widths and points for the lanes. After a change the map need not be made again:
 a small world in the same frame gives its streets to the finished tiles, everything else in them stays.
 
 ```bash

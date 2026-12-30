@@ -128,7 +128,7 @@ export interface TileRails extends LineSet {
   flags: Uint8Array;
 }
 
-export type TreeKind = 'generic' | 'plane' | 'cypress' | 'pine' | 'judas' | 'linden' | 'palm' | 'olive' | 'stone-pine' | 'avenue-plane' | 'cedar';
+export type TreeKind = 'generic' | 'plane' | 'cypress' | 'pine' | 'judas' | 'linden' | 'palm' | 'olive' | 'stone-pine' | 'avenue-plane' | 'cedar' | 'old-pine';
 
 export interface TileTrees {
   count: number;

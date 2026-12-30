@@ -11,9 +11,14 @@ flowchart LR
   R[roof.ts<br/>solar field, lift house, plant, lantern] --> M[landmarks]
   B & E --> M
   H[hall.ts] & K[brick-block.ts] & C[carport.ts] & P[signpost.ts] & A[along.ts<br/>strips and kerbs] --> M
-  G[cut.ts<br/>axis, heights, rows of logs] --> U[altgecit.ts]
-  W[logs.ts, juniper.ts, laid.ts,<br/>fittings.ts, graffito.ts, under-bridge.ts] --> U
-  G & SL[stream-line.ts<br/>level, course, section] --> D2[make-ground.mjs] --> DJ[(district.json: terrain, clear<br/>cut.json, stream.json)]
+  TU[turnstile.ts] & FO[forecourt.ts] & Y[yard.ts] & T[topiary.ts] --> M
+  MW[make-wall.mjs] --> WJ[(wall.json)] --> WP[wall-piece.ts] --> M
+  SF[street-fence.ts] --> WP
+  N[annex.ts] & G[green.ts<br/>hedges, bushes] & O[outside.ts, garden.ts, boards.ts<br/>small things] --> M
+  J[heights.json] --> L[lie.ts<br/>ground under wide landmarks] --> M
+  CU[cut.ts<br/>axis, heights, rows of logs] --> U[altgecit.ts]
+  LG[logs.ts, juniper.ts, laid.ts,<br/>fittings.ts, graffito.ts, under-bridge.ts] --> U
+  CU & SL[stream-line.ts<br/>level, course, section] --> D2[make-ground.mjs] --> DJ[(district.json: terrain, clear<br/>cut.json, stream.json)]
   DJ --> ST[stream.ts] --> S5[dere-*.ts]
   ST -. live .-> FL[flow.ts<br/>running water]
 ```
@@ -35,7 +40,20 @@ solar(b, 30, 12, { y: roof, z: -13 });
 | `hall.ts` | steel hall with open gables: the two aerospace halls |
 | `brick-block.ts` | the two dark brick institutes and their screen of branches |
 | `carport.ts`, `signpost.ts` | solar car parks, direction signs |
+| `annex.ts` | plain block of one or two storeys with a red roof edge: architecture K and U |
+| `green.ts` | `hedgeRow` along a line, `ballBush`: a dark core with leaves on its skin |
+| `outside.ts` | air conditioners, thin railings, refuse bins on wheels, `farBars`: window frames for LOD 1 |
+| `garden.ts` | log benches, picnic table, shelter, steel bin, cone post; the grey lamps of the campus come from the street furniture (`lamp-campus`) |
+| `boards.ts`, `campus-map.json` | bird board, reading board, map of the campus on a post; all drawings our own, the map from OpenStreetMap |
+| `lie.ts`, `heights.json` | heights of the ground under landmarks that reach over a slope |
 | `along.ts` | what runs along a line on the ground: `strip` of paving, `paintedKerb` in yellow and white, colours of pavers and cycle lanes |
+| `turnstile.ts` | ways of a gate: turnstile, swing gate, steel rail, lift gate, post that bends |
+| `forecourt.ts` | level ground round the main gate: kerbs of its traffic islands, signs, covered walk, stand for bicycles, parcel lockers |
+| `topiary.ts` | clipped green: `clipped` (egg, candle, spiral), `hedgeRow` along a line; leaves of cypress, juniper, grey hedge, barberry |
+| `yard.ts` | `pathLamp`, `slatBench`, `binTrio`, `mapBoard`, `noticePanel`, `cutPlane` (plane tree cut back to its trunk), `stem` (tapered wood) |
+| `street-fence.ts` | the wall along the street: `fenceBay` (split stone, iron panels, razor wire) and `pier`. Bars and wire are threads of the bridge kit: even lines from afar, no shimmer |
+| `wall-piece.ts` | one landmark of that wall with its pavement, and what stands there: cabinet, signs, tarpaulin |
+| `make-wall.mjs` → `wall.json` | lays the wall on the ground, one point per post; run it again when the map or a `terrain` patch near the street changes |
 | `make-lanes.mjs` → `lanes.json` | lays the cycle ways of the map on the ground, terrain patches of the district included; leaves out zones whose `clear` names `roads` and `props`: there a landmark lays the street itself |
 | `cut.ts` + `cut.json` | the cut of the underpass as numbers: middle line, height of the road, rows of logs, ground beside it |
 | `stream-line.ts` + `stream-osm.json` | the stream as numbers: line of the map, level of the water (it only falls, the ground of the map does not), course and section of the bed |
