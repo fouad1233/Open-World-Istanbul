@@ -22,6 +22,8 @@ Every picture on this page is taken in the game. Buildings, vehicles and animals
 | Driving a taxi through Karaköy | The map: 1:1, like the city |
 | ![The campus of Gebze Technical University between trees, the Gulf of İzmit behind it](docs/pictures/gebze-campus.jpg) | ![The D-100 road in Pendik with taxis, minibuses and coaches](docs/pictures/d100-pendik.jpg) |
 | The campus of Gebze Technical University | The D-100 in Pendik |
+| ![A road and a blue cycle lane dive under the railway between walls of stacked logs, a board with the name of the university above](docs/pictures/gebze-underpass.jpg) | ![The white front of Computer Engineering with its terracotta box over a square of dark and light slabs](docs/pictures/gebze-computer-engineering.jpg) |
+| The underpass of the campus, measured from a walk with a phone | Computer Engineering: one can walk in |
 
 ## What you can do
 
