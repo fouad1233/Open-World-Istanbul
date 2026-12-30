@@ -6,6 +6,8 @@ import type { PolygonSet } from '@contracts';
 import { applyEdits, centre, decodeTile, EDGE, GROUND, groundIndex, HEIGHT_ROW, openRails, openRoads, RAIL_FLAGS, ROAD_FLAGS, roadClass, sampleHeight, TILE_SIZE } from './index.ts';
 import { paintPolygons } from './paint.ts';
 import { gunzip } from '../../core/columns/columns.ts';
+import measured from '../../../worlds/istanbul/measured.json' with { type: 'json' };
+import world from '../../../worlds/istanbul/world.json' with { type: 'json' };
 
 const buffer = (b: Uint8Array): ArrayBuffer => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
 
@@ -121,6 +123,21 @@ describe('roads.owc', () => {
     expect(roads.names[roads.edges.name[1]]).toBe('İstiklal Caddesi');
     expect([roadClass(roads, 0), roadClass(roads, 1)]).toEqual(['primary', 'pedestrian']);
   });
+});
+
+it('a point that somebody measured elsewhere moves with the streets that meet there', async () => {
+  const local = ([lat, lon]: readonly number[]): [number, number] => [(lon! - world.origin[1]!) * world.metresPerDegree.lon, (world.origin[0]! - lat!) * world.metresPerDegree.lat];
+  const { from, to } = measured.points[0]!, [x, z] = local(from), one = (...v: number[]): Uint8Array => Uint8Array.from(v), [width, wide] = Object.entries(measured.widths)[0]!;
+  const roads = await openRoads(container({ v: 1, names: [''] }, {
+    'n.xz': Float32Array.of(x, z, x + 100, z), 'n.flags': one(0, 0), 'e.from': Uint32Array.of(0), 'e.to': Uint32Array.of(1), 'e.class': one(2), 'e.lanesF': one(1), 'e.lanesB': one(1), 'e.speed': one(20), 'e.width': Float32Array.of(3),
+    'e.flags': one(0), 'e.name': Uint32Array.of(0), 'e.osm': Uint32Array.of(Number(width)), 'e.size': Uint16Array.of(3), 'pt.xz': Float32Array.of(x, z, x + 50, z, x + 100, z), 'pt.y': Int16Array.of(1, 2, 3),
+  }));
+  const [toX, toZ] = local(to), place = [...roads.points.xz];
+  expect(place[0]).toBeCloseTo(toX, 1);
+  expect(place[1]).toBeCloseTo(toZ, 1);
+  expect(place.slice(2)).toEqual([x + 50, z, x + 100, z].map(Math.fround));
+  expect([...roads.nodes.xz.slice(0, 2)]).toEqual(place.slice(0, 2));
+  expect(roads.edges.width[0]).toBe(wide);
 });
 
 describe('rails.owc', () => {

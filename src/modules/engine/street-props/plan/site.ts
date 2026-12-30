@@ -51,11 +51,10 @@ export class Site {
       busy[k]! |= HOUSE;
     });
     // On a campus the paths beside the roads are cycle lanes: people ride there, nobody puts a container on them.
-    const lanes = tile.paving?.filter((z) => z.kerbs) ?? [];
-    if (lanes.length) for (let p = 0; p < tile.surfaces.count; p++) {
+    if (tile.paving?.length) for (let p = 0; p < tile.surfaces.count; p++) {
       if (GROUND[tile.surfaces.ground[p]!]!.id !== 'path') continue;
       const [x, z] = centre(tile.surfaces, p);
-      if (lanes.some((a) => insideRing(a.polygon, tile.x + x, tile.z + z))) fill(tile.surfaces, p, (k) => (busy[k]! |= LANE));
+      if (this.campus(x, z)) fill(tile.surfaces, p, (k) => (busy[k]! |= LANE));
     }
     this.#rails();
     this.#fences();
@@ -73,6 +72,11 @@ export class Site {
   keepDoorsFree(doors: ReadonlyArray<[number, number]>): void {
     this.#doors.push(...doors);
     for (const [x, z] of doors) this.#stamp(x, z, 0.8, LANE);
+  }
+
+  /** Grounds of a campus: painted kerbs, lanes for bicycles, plain grey lamps. */
+  campus(x: number, z: number): boolean {
+    return this.tile.paving?.some((a) => a.kerbs && insideRing(a.polygon, this.tile.x + x, this.tile.z + z)) ?? false;
   }
 
   inside(x: number, z: number): boolean {

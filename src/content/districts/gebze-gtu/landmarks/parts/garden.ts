@@ -3,7 +3,7 @@ import type { ModelBuilderApi, Vec2 } from '@contracts';
 import type { Skin } from './front.ts';
 
 type B = ModelBuilderApi;
-const LOG: Skin = ['bark', '#4a3c33'], FOOT: Skin = ['concrete', '#a89a8a'], POST: Skin = ['wood-light', '#8a5c38'], MOSS: Skin = ['roof-felt', '#4f5f41'], GALVANISED: Skin = ['metal-painted', '#a7acaf'];
+const LOG: Skin = ['bark', '#4a3c33'], FOOT: Skin = ['concrete', '#a89a8a'], POST: Skin = ['wood-light', '#8a5c38'], MOSS: Skin = ['roof-felt', '#4f5f41'];
 
 /** Table and ring of benches in dark half logs on flared concrete feet, on a round of paving; 3.8 m across. */
 export function logRing(b: B, at: { x: number; z: number; ry?: number }): void {
@@ -83,18 +83,5 @@ export function conePost(b: B, at: { x: number; z: number }): void {
     if (b.lod === 2) return void b.mat('plastic', '#17181a').cylinder(0.12, 0.75, { segments: 4 });
     b.mat('plastic', '#17181a').lathe([[0.17, 0], [0.17, 0.04], [0.11, 0.09], [0.075, 0.42], [0.06, 0.56], [0.075, 0.6], [0.07, 0.7], [0.03, 0.75], [0, 0.75]], { segments: b.detail ? 14 : 6 });
     b.mat('plastic', '#eceae4').cylinder(0.086, 0.11, { y: 0.33, top: 0.078, segments: 14, caps: false });
-  });
-}
-
-/** Lamp of the campus roads: grey tapered mast of 6.6 m, a short rising arm, a flat head over the road. */
-export function campusLamp(b: B, at: { x: number; z: number; ry?: number } = { x: 0, z: 0 }): void {
-  b.at(at, () => {
-    b.mat(...GALVANISED).cylinder(0.085, 6.4, { top: 0.05, segments: b.detail ? 8 : 5, flat: true });
-    b.collideCylinder(0.1, 3);
-    if (b.lod === 2) return;
-    b.tube([[0, 6.3, 0], [0, 6.45, -0.15], [0, 6.62, -1.1]], 0.032, { segments: 6 });
-    b.at({ y: 6.62, z: -1.35, rx: -0.12 }, () => b.box(0.24, 0.07, 0.62, { bevel: b.detail ? 0.02 : 0 }).mat('lamp', '#fff3dc').box(0.18, 0.012, 0.46, { y: -0.012 }));
-    if (b.detail) b.mat('metal-painted', '#8c9194').box(0.12, 0.34, 0.03, { y: 1.1, z: -0.085 });
-    b.light([0, 6.4, -1.4], { color: '#ffe9c6', intensity: 150, range: 18, when: 'night' });
   });
 }
