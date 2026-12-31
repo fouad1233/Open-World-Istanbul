@@ -77,7 +77,9 @@ export const SETTING_GROUPS: readonly SettingGroup[] = [
     id: 'mouse', title: { tr: 'Kontrol', en: 'Controls' }, rows: [
       {
         kind: 'choice', key: 'touchSteer', fallback: 'wheel', on: 'touch', name: { tr: 'Direksiyon', en: 'Steering' }, options: [
-          { value: 'wheel', name: { tr: 'Direksiyon', en: 'Wheel' } }, { value: 'arrows', name: { tr: 'Oklar', en: 'Arrows' } }, { value: 'tilt', name: { tr: 'Telefonu eğ', en: 'Tilt' } },
+          { value: 'wheel', name: { tr: 'Direksiyon', en: 'Wheel' } }, { value: 'arrows', name: { tr: 'Oklar', en: 'Arrows' } },
+          // (The program without a browser does not hear how the phone is held.)
+          ...('DeviceOrientationEvent' in globalThis ? [{ value: 'tilt', name: { tr: 'Telefonu eğ', en: 'Tilt' } }] : []),
         ],
       },
       { kind: 'slider', key: 'touchLook', fallback: 1, on: 'touch', name: { tr: 'Bakış hızı', en: 'Look speed' }, min: 0.4, max: 2.5, step: 0.1, unit: 'times' },

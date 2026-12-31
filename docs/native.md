@@ -43,7 +43,7 @@ Nobody offers what we would need from a compiler: an existing `WebGPURenderer` g
 
 ## ThreeRT, tried
 
-The folder [`native`](../native/README.md) builds the game on ThreeRT 0.3 (commit in `native/host.json`) with five patches. Tried on a real Mac of GitHub (Apple chip, macOS 26, its graphics card shared with other machines) and on Linux, with a graphics card that is only a program (Mesa llvmpipe):
+The folder [`native`](../native/README.md) builds the game on ThreeRT 0.3 (commit in `native/host.json`) with six patches. Tried on a real Mac of GitHub (Apple chip, macOS 26, its graphics card shared with other machines) and on Linux, with a graphics card that is only a program (Mesa llvmpipe):
 
 | Question | Answer |
 | --- | --- |
@@ -56,4 +56,8 @@ The folder [`native`](../native/README.md) builds the game on ThreeRT 0.3 (commi
 | Memory | On the Mac 4.0 and 4.6 GB a minute after the start. On Linux 6.1 GB against 3.4 GB of the browser at the same place, both with the textures of a software card in it; it grows to 7.3 GB after a long tour with all vehicles and stays there |
 | Is it faster? | **No.** On the same kind of Mac, at the same place and size (1024 × 640): 23.9 and 23.3 pictures a second in two runs, the program with Electron 25.1; 143 and 182 seconds to the start screen the first time, against 153. The graphics card sets the pace, and it draws the same shaders in both. Our own code is not faster either: 7.3 to 8.0 ms per picture on JavaScriptCore against 5.5 ms on V8 (same machine and place, drawing switched off; plain arithmetic takes the same time on both). So a game that is faster and cooler needs leaner shaders (#54), not another program around it |
 
-Open: sound that somebody has listened to, a Mac or a PC with a graphics card of its own, Windows, Android.
+**Android** (31 December 2026): one APK of 365 MB, built and signed on Linux. On an emulated phone (Android 14, its graphics card a program, its processor translating the ARM code) it goes the whole way: start, *Yeni oyun*, the first question, the sticks and buttons under the fingers, Taksim over the whole screen. It holds 4.5 GB there. Speed, heat and sound are only for a real phone to tell.
+
+Two faults came to light there that a phone could have shown, too: ray tracing would have been on, and a first picture that takes the graphics card more than two seconds would have ended the game with *Session error* (patch 6).
+
+Open: sound that somebody has listened to, a Mac or a PC with a graphics card of its own, Windows, a real phone.

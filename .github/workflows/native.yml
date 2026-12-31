@@ -1,11 +1,18 @@
 name: native
 
-# Builds the program without a browser (native/README.md) on a real Mac and lets it play its first minute there.
+# Builds the program without a browser (native/README.md) on a real Mac and lets it play its first minute there; builds the APK for phones and
+# opens it on an emulated one.
 # Start: push a commit to a branch release/native-*, or by hand.
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: 'Which of them'
+        type: choice
+        options: [all, mac, android]
+        default: all
   push:
-    branches: ['release/native-*']
+    branches: ['release/native-*', 'release/android-*']
 
 concurrency:
   group: native-${{ github.ref }}
@@ -13,9 +20,11 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   mac:
+    if: ${{ inputs.only != 'android' && !startsWith(github.ref_name, 'release/android-') }}
     runs-on: macos-latest
     timeout-minutes: 75
     steps:
@@ -69,4 +78,67 @@ jobs:
         if: always()
         with:
           name: pictures Mac
+          path: smoke
+
+  apk:
+    if: ${{ inputs.only != 'mac' && !startsWith(github.ref_name, 'release/native-') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/.cache/threert-android
+            native/.host/android/native/target
+          key: apk-${{ hashFiles('native/host.json', 'native/patches/*') }}
+          restore-keys: apk-
+      - run: npm ci
+      # An APK only replaces one with the same signature. Without the secrets each run signs with a key of its own, which nobody keeps.
+      - name: Key
+        env:
+          KEY: ${{ secrets.ANDROID_KEY }}
+          CERT: ${{ secrets.ANDROID_CERT }}
+        run: |
+          cd "$RUNNER_TEMP"
+          if [ -n "$KEY" ]; then
+            echo "$KEY" | base64 -d > key.pk8; echo "$CERT" | base64 -d > cert.pem
+          else
+            openssl req -new -x509 -newkey rsa:3072 -nodes -days 3650 -subj '/CN=Open World Istanbul' -keyout key.pem -out cert.pem 2> /dev/null
+            openssl pkcs8 -topk8 -nocrypt -in key.pem -outform DER -out key.pk8
+          fi
+          echo "THREERT_ANDROID_KEY=$PWD/key.pk8" >> "$GITHUB_ENV"; echo "THREERT_ANDROID_CERT=$PWD/cert.pem" >> "$GITHUB_ENV"
+      # The owner of this repository has accepted the terms of Google's Android SDK (31 December 2026).
+      - run: env -u ANDROID_HOME -u ANDROID_NDK_HOME -u JAVA_HOME node native/build.mjs --android --sdk-license-accepted
+      - uses: actions/upload-artifact@v7
+        with:
+          path: native/dist/*.apk
+          archive: false
+          if-no-files-found: error
+
+  # A phone whose processor is an ordinary one: Android translates the ARM code of the program. Slow, but the whole way from the icon to the street.
+  phone:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+      - name: The APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          runs="repos/$GITHUB_REPOSITORY/actions"
+          id=$(gh api "$runs/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name | endswith(".apk"))][0].id')
+          gh api "$runs/artifacts/$id/zip" > game.apk; ls -l game.apk
+      - run: bash native/emulator.sh game.apk smoke
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures Android
           path: smoke

@@ -11,6 +11,7 @@ flowchart LR
   host -->|cargo build| game
   game --> pack["build.mjs<br/>folder or .app, signature"] --> zip[(one zip per system)]
   zip --> try["try.mjs + first-minute.js<br/>plays the first minute"]
+  link --> apk["build.mjs --android<br/>ThreeRT's Activity, WebView, Vulkan"] --> phone[(APK for phones)] --> emulator[emulator.sh<br/>an emulated phone opens it]
   game --> tab["tab.mjs + view.html<br/>looks like a page of Playwright"] --> play[tools/qa/play.mjs<br/>all play tests of the game]
 ```
 
@@ -22,6 +23,7 @@ flowchart LR
 | `build.mjs` | fetches and patches the host, builds the game with it, makes the program and the zip |
 | `try.mjs` | starts a finished program and lets it play, or takes one picture in the picture mode of the game |
 | `first-minute.js` | what is played: start screen, new game, ten seconds counted, some steps, a saved game |
+| `emulator.sh` | opens the APK on an emulated phone, begins a game with a finger, takes pictures |
 | `tab.mjs`, `view.html` | the program as a page of Playwright: it runs without a window, a browser stands in for the system view that lies over the picture on a Mac and on Windows, with real mouse and keys |
 | `icon.png` | the icon for phones, 1024 pixels |
 
@@ -61,7 +63,25 @@ npm run -s play -- --program native/.game --steps start,desk,body,cars,craft    
 
 ## Android
 
-Not built yet. `threert.json` passes `threert check`, and `node cli/threert.ts package --project <this folder>` in `native/.host` packs the game for phones (12 MB of script, 4,063 files, 315 MB). The program around it needs Google's Android SDK and NDK, whose licence somebody has to accept first: `native/.host/android/SETUP.md`.
+```bash
+node native/build.mjs --android --sdk-license-accepted      # native/dist/Open-World-Istanbul-0.11-Android.apk
+bash native/emulator.sh <apk> <folder>                      # on Linux with KVM: an emulated phone installs it, begins a new game and walks
+```
+
+The first build fetches Google's Android SDK, build tools and NDK (about 750 MB). **Read [their terms](https://developer.android.com/studio/terms) first**: `--sdk-license-accepted` says that you have accepted them. Mac or Linux, Node 24, about 6 GB of room. The APK is for Android 10 or newer on arm64 and needs Vulkan 1.1.
+
+How it is made: ThreeRT's own Activity (Java) holds JavaScriptCore, three.js on Vulkan and, over the picture, a transparent WebView with the interface. `threert.json` says what a phone needs to know:
+
+| Field | Here | Why |
+| --- | --- | --- |
+| `renderer` | `hybrid` | the only way to three.js's own renderer; the other one of ThreeRT knows no TSL |
+| `rayTracing` | `false` | ours, patch 6: it would start with ray tracing |
+| `stage` | `wide` | ours, patch 6: without it black bars stand beside a picture of 16:9 |
+| `input.touch.controls` | `page` | our own sticks and buttons |
+
+- **Signature:** an APK only replaces one that was signed with the same key. The build makes a key of its own in `~/.cache/threert-android` and keeps it there; the workflow takes the secrets `ANDROID_KEY` (PKCS#8, DER, base64) and `ANDROID_CERT` (PEM, base64), and without them a new key every time: then the old app has to go before a new one comes, with its saved games.
+- **Looking inside on a phone:** the mark in the upper right corner opens ThreeRT's menu with *Stats* (pictures a second, heat) and *Console* (what the game has written); `adb logcat -s ThreeRT:V AndroidRuntime:E` shows the rest.
+- **What is different** on top of the table above: IndexedDB exists, but only stores with a key path and 64 MB in all (the photo album keeps the newest); photographs go to the pictures of the player; no `elementsFromPoint`, no `deviceorientation`; Back arrives as `popstate`.
 
 ## A newer ThreeRT
 

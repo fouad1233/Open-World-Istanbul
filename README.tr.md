@@ -95,7 +95,7 @@ npm run dev        # http://localhost:5173
 
 Node 22.13 ya da üstü gerekir. Hazır harita depoda (`public/worlds/istanbul`); harita derleyicisi yalnızca haritayı değiştirmek için: [`tools/geo`](tools/geo/README.md).
 
-Aynı oyunun Windows ve Mac için program hâli de var: [`desktop`](desktop/README.md) (İngilizce). İkincisinin içinde tarayıcı yok, dörtte bir daha küçük; Apple çipli Mac'ler için bir deneme: [`native`](native/README.md) (İngilizce). Dosyalar [Releases](https://github.com/fouad1233/Open-World-Istanbul/releases) sayfasında.
+Aynı oyunun Windows ve Mac için program hâli de var: [`desktop`](desktop/README.md) (İngilizce). İkincisinin içinde tarayıcı yok; Apple çipli Mac'ler ve Android 10 ya da üstü telefonlar için bir deneme: [`native`](native/README.md) (İngilizce). Dosyalar [Releases](https://github.com/fouad1233/Open-World-Istanbul/releases) sayfasında.
 
 ## Büyük resim
 
