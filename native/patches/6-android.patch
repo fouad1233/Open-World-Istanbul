@@ -1,0 +1,303 @@
+A packaged game on a phone (Android). threert.json gets `"rayTracing": false` for a hybrid project that three.js alone draws, and `"stage": "wide"` for a page
+that fills a screen longer than 16:9. The view over the game fetches the pictures of canvases in full size (patch 5), and a link with `download` puts a picture
+into the player's pictures, anything else into the downloads. The setup also works where nothing was built before, and with the NDK for Linux.
+
+diff --git a/android/app/src/dev/threert/play/MainActivity.java b/android/app/src/dev/threert/play/MainActivity.java
+index fce9499..09dec2c 100644
+--- a/android/app/src/dev/threert/play/MainActivity.java
++++ b/android/app/src/dev/threert/play/MainActivity.java
+@@ -63,6 +63,8 @@ public final class MainActivity extends Activity implements Menu.Host {
+     // starts at launch and leaving it quits. devServer is the CLI's dev server
+     // in a development build (--es dev http://127.0.0.1:PORT).
+     private boolean appMode;
++    /** Whether the game fills a screen longer than 16:9 (threert.json, "stage"). */
++    private boolean wide;
+     private String devServer;
+     @Override protected void onCreate(Bundle state) {
+         super.onCreate(state);
+@@ -94,7 +96,7 @@ public final class MainActivity extends Activity implements Menu.Host {
+             @Override protected void onMeasure(int widthSpec,int heightSpec) {
+                 int w=MeasureSpec.getSize(widthSpec),h=MeasureSpec.getSize(heightSpec);
+                 FrameLayout.LayoutParams bounds=(FrameLayout.LayoutParams)root.getLayoutParams();
+-                bounds.width=library ? w : Math.min(w,Math.round(h*16f/9f));
++                bounds.width=library||wide ? w : Math.min(w,Math.round(h*16f/9f));
+                 bounds.height=library ? h : Math.min(h,Math.round(w*9f/16f));
+                 if(cursor!=null){
+                     FrameLayout.LayoutParams c=(FrameLayout.LayoutParams)cursor.getLayoutParams();
+@@ -118,6 +120,7 @@ public final class MainActivity extends Activity implements Menu.Host {
+         catalog=appMode?baseCatalog:projects.merge(baseCatalog);
+         // A packaged game's window is its splash colour from launch (build.ts --app).
+         if(appMode)window.setBackgroundColor(Splash.background(find("app")));
++        wide=appMode&&"wide".equals(find("app").optString("stage"));
+         menu.catalog(catalog);
+         refreshInput();
+         selected=store.getString("selected","");
+@@ -304,6 +307,39 @@ public final class MainActivity extends Activity implements Menu.Host {
+         lp.preferredDisplayModeId=mode;
+         getWindow().setAttributes(lp);
+     }
++    /** How much longer than high the game is. A phone is held on its side, also while Android still thinks otherwise. */
++    float aspect(){
++        float w=root.getWidth(),h=root.getHeight();
++        if(!wide)return 16f/9f;
++        if(w<=0||h<=0){android.util.DisplayMetrics d=getResources().getDisplayMetrics();w=d.widthPixels;h=d.heightPixels;}
++        return Math.max(16f/9f,Math.max(w,h)/Math.min(w,h));
++    }
++    /** The width of the page in its own pixels. It is 540 high. */
++    int stageWidth(){return Math.round(540*aspect());}
++    /** The picture of a canvas of the page, for the view over it. Waits for the page's own thread. */
++    byte[] canvas(int id){
++        RuntimeSurface page=runtime;
++        return page==null?null:page.canvas(id);
++    }
++    /** What a player takes out of a game (a link with `download`): a picture goes to their pictures, anything else to their downloads. */
++    private void keep(String name,String data){
++        new Thread(()->{
++            String mime=Bundled.mime(name),said;
++            boolean picture=mime.startsWith("image/");
++            String folder=picture?"Pictures/"+getApplicationInfo().loadLabel(getPackageManager()):"Download";
++            ContentValues entry=new ContentValues();
++            entry.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME,name);
++            entry.put(android.provider.MediaStore.MediaColumns.MIME_TYPE,mime);
++            entry.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH,folder);
++            try{
++                Uri file=getContentResolver().insert(picture?android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI:android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI,entry);
++                try(OutputStream out=getContentResolver().openOutputStream(file)){out.write(android.util.Base64.decode(data,android.util.Base64.DEFAULT));}
++                said=folder+"/"+name;
++            }catch(Exception e){said=name+": "+e.getMessage();}
++            String line=said;
++            runOnUiThread(()->{if(!stopped)Toast.makeText(this,line,Toast.LENGTH_LONG).show();});
++        },"ThreeRT-keep").start();
++    }
+     private void nativeSurface(byte[] local) {
+         runtime=new RuntimeSurface(this,owner,boot,local);
+         root.addView(runtime);
+@@ -348,9 +384,10 @@ public final class MainActivity extends Activity implements Menu.Host {
+         boolean hybrid=pkg&&"hybrid".equals(game.optString("renderer"));
+         // The ray tracing switch (docs/RAY-TRACING-SWITCH.md): the device's preference, unless this GPU failed to draw
+         // the project raster before (the lock).
+-        boolean rayLocked=hybrid&&menu.rays.locked(selected);
+-        boolean rayOn=!hybrid||rayTracingWanted(rayLocked);
+-        rayRaster=hybrid&&!rayOn;
++        boolean traces=hybrid&&game.optBoolean("rayTracing",true);
++        boolean rayLocked=traces&&menu.rays.locked(selected);
++        boolean rayOn=!hybrid||traces&&rayTracingWanted(rayLocked);
++        rayRaster=traces&&!rayOn;
+         if(hybrid){tune="stock";game=HybridProfile.apply(game,deviceProfile,development()?getIntent():null);}
+         if(game.has("entry")&&!pkg){
+             JSONObject revision=parse(text(this,"plans/"+game.optString("entrySha256")+".json"));
+@@ -549,8 +586,10 @@ public final class MainActivity extends Activity implements Menu.Host {
+             boolean available=msg.optBoolean("available");
+             if(!msg.optString("adapter").isEmpty())rayAdapter=msg.optString("adapter");
+             // Raster by choice: the case the lock watches. A GPU without ray queries draws raster whatever is chosen.
+-            rayRaster=available&&!msg.optBoolean("enabled");
++            rayRaster=available&&!msg.optBoolean("enabled")&&(lastGame==null||lastGame.optBoolean("rayTracing",true));
+             menu.rayTracing(msg.optBoolean("enabled"),available,msg.optString("reason"),msg.optString("adapter"));
++        } else if(type.equals("keep")) {
++            keep(msg.optString("name"),msg.optString("data"));
+         } else if(type.equals("status")) {
+             trace("Status "+msg.optString("message"));
+             if(notice!=null)notice.stage(msg.optString("message"));
+diff --git a/android/app/src/dev/threert/play/NativeHost.java b/android/app/src/dev/threert/play/NativeHost.java
+index 7de7d12..b7fc5be 100644
+--- a/android/app/src/dev/threert/play/NativeHost.java
++++ b/android/app/src/dev/threert/play/NativeHost.java
+@@ -37,6 +37,8 @@ final class NativeHost {
+     static native String eval(byte[] script, String url);
+     static native String frame(long timeNs, long desiredNs, long[] stats);
+     static native String drain();
++    /** The picture of a canvas of the page as a PNG, or null. */
++    static native byte[] canvas(int id);
+     /** Android is short of memory: the page tidies up after its next frame. Any thread. */
+     static native void shortage();
+     /** Every frame sends a byte here from now on; negative: no more (GpuClock). Any thread. */
+diff --git a/android/app/src/dev/threert/play/RuntimeSurface.java b/android/app/src/dev/threert/play/RuntimeSurface.java
+index 9b6301d..d4e3542 100644
+--- a/android/app/src/dev/threert/play/RuntimeSurface.java
++++ b/android/app/src/dev/threert/play/RuntimeSurface.java
+@@ -84,12 +84,19 @@ final class RuntimeSurface extends SurfaceView implements SurfaceHolder.Callback
+         if(library)getHolder().setSizeFromLayout();
+         else {
+             int height=budget==null?boot.optInt("resolution",720):lastHeight;
+-            getHolder().setFixedSize(Math.round(height*16f/9f),height);
++            getHolder().setFixedSize(Math.round(height*a.aspect()),height);
+         }
+         getHolder().addCallback(this);
+     }
+ 
+     Resources resources(){return resources;}
++    /** For a thread that may wait: neither the page's nor Android's own. */
++    byte[] canvas(int id){
++        java.util.concurrent.FutureTask<byte[]> picture=new java.util.concurrent.FutureTask<>(()->started&&!disposed?NativeHost.canvas(id):null);
++        if(!owner.post(picture))return null;
++        try{return picture.get(2,java.util.concurrent.TimeUnit.SECONDS);}
++        catch(Exception e){picture.cancel(false);return null;}
++    }
+     private void onNativeWake() {
+         if(!disposed && wakeQueued.compareAndSet(false,true)){
+             owner.post(()->{
+diff --git a/android/app/src/dev/threert/play/WebLayer.java b/android/app/src/dev/threert/play/WebLayer.java
+index e3b4158..d853a64 100644
+--- a/android/app/src/dev/threert/play/WebLayer.java
++++ b/android/app/src/dev/threert/play/WebLayer.java
+@@ -85,7 +85,7 @@ class WebLayer extends WebView {
+     // touch extent in those units, including the margin, independent of DPR.
+     private void updateMenuInset(){
+         if(!hud||!ready||closed||getWidth()<=0)return;
+-        int inset=(int)Math.ceil(parent.menu.handleInset()*960.0/getWidth());
++        int inset=(int)Math.ceil(parent.menu.handleInset()*(double)parent.stageWidth()/getWidth());
+         evaluateJavascript("document.getElementById('trt-menu-space').textContent=':root{--threert-menu-inset:"+inset+"px}'",null);
+     }
+     @Override protected void onSizeChanged(int w,int h,int oldw,int oldh){
+@@ -95,12 +95,19 @@ class WebLayer extends WebView {
+     void startHud(){
+         hud=true;
+         String nonce=UUID.randomUUID().toString().replace("-","");
+-        String html="<html><head><meta name='viewport' content='width=960,user-scalable=no'>"
++        String html="<html><head><meta name='viewport' content='width="+parent.stageWidth()+",user-scalable=no'>"
+             +"<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; img-src https: data: blob:; style-src 'unsafe-inline' https:; font-src https: data:; script-src 'nonce-"+nonce+"'; base-uri 'none'\">"
+-            +"<style id='trt-menu-space'></style></head><body><script nonce='"+nonce+"'>"+text(parent,"hud.js")+"</script></body></html>";
++            +"<style id='trt-menu-space'></style></head><body><script nonce='"+nonce+"'>globalThis.__stage={width:"+parent.stageWidth()+",height:540};"+text(parent,"hud.js")+"</script></body></html>";
+         loadDataWithBaseURL(boot.optString("url"),html,"text/html","utf-8",null);
+     }
+-    WebResourceResponse intercept(String url){return null;}
++    /** The picture of a canvas of the page, which the view fetches in full size (runtime/dom/hud.ts). */
++    WebResourceResponse intercept(String url){
++        java.util.regex.Matcher canvas=CANVAS.matcher(url);
++        if(!canvas.find())return null;
++        byte[] png=parent.canvas(Integer.parseInt(canvas.group(1)));
++        return png==null?null:new WebResourceResponse("image/png",null,200,"OK",java.util.Map.of("Cache-Control","no-store"),new java.io.ByteArrayInputStream(png));
++    }
++    private static final java.util.regex.Pattern CANVAS=java.util.regex.Pattern.compile("^https://[^/]+/_canvas/(\\d{1,9})/");
+     void bridge(JSONObject msg)throws JSONException{
+         String type=msg.optString("type");
+         if(type.equals("layout")||type.equals("touch")||type.equals("form")||type.equals("hud-ready"))
+diff --git a/android/app/src/dev/threert/play/menu/Menu.java b/android/app/src/dev/threert/play/menu/Menu.java
+index 2f7b25d..4fb4bf7 100644
+--- a/android/app/src/dev/threert/play/menu/Menu.java
++++ b/android/app/src/dev/threert/play/menu/Menu.java
+@@ -403,7 +403,7 @@ public final class Menu implements DisplayManager.DisplayListener {
+     public void session(JSONObject boot) {
+         session = boot;
+         JSONObject game = boot == null ? null : boot.optJSONObject("game");
+-        hybrid = game != null && game.has("package") && "hybrid".equals(game.optString("renderer"));
++        hybrid = game != null && game.has("package") && "hybrid".equals(game.optString("renderer")) && game.optBoolean("rayTracing", true);
+         rayLocked = hybrid && boot.optBoolean("rayLocked");
+         rayWanted = boot != null && boot.optBoolean("rayTracing", true);
+         rayTracing = null;
+diff --git a/android/catalog/manifest.ts b/android/catalog/manifest.ts
+index ea243c5..1c3070d 100644
+--- a/android/catalog/manifest.ts
++++ b/android/catalog/manifest.ts
+@@ -291,6 +291,10 @@ export interface ThreeRTManifest extends HostFields {
+   rendererRequirements?: RendererPreference;
+   /** Ray tracing settings for "hybrid" (packages/three/src/hybrid.ts RayTracingOptions). */
+   hybrid?: Record<string, string | number | boolean>;
++  /** `false`: a hybrid project that three.js alone draws. It starts without tracing, and no client offers it. */
++  rayTracing?: boolean;
++  /** `"wide"`: the page fills a phone's screen, 540 pixels high and as wide as that comes out. Else 960 by 540. */
++  stage?: "wide";
+   /** A 16:9 picture for libraries: a PNG, JPEG or WebP inside the project, or an https URL. */
+   poster?: string;
+   /** The project's own web build, for browsers. */
+@@ -320,6 +324,7 @@ export const KNOWN_FIELDS: ReadonlySet<string> = new Set([
+   "input", "limits", "controls", "guide", "companion", "quality", "trial", "pgo",
+   "description", "root", "html", "renderer", "rendererRequirements", "hybrid", "poster", "web", "package",
+   "license", "hosts", "viewport", "hud", "requires", "enhances", "contents", "needs",
++  "rayTracing", "stage",
+ ]);
+ 
+ /** A renderer object is shorthand for rendererRequirements. Keep the project's
+@@ -845,6 +850,8 @@ export function manifestToCatalogGame(m: ThreeRTManifest, sourceId: string, slug
+     ...(m.origin?.playUrl ? { playUrl: m.origin.playUrl } : {}),
+     ...(m.origin?.renderer ? { renderer: m.origin.renderer } : {}),
+     ...(requirements ? { rendererRequirements: requirements } : {}),
++    ...(m.rayTracing === false ? { rayTracing: false } : {}),
++    ...(m.stage === "wide" ? { stage: m.stage } : {}),
+     ...(!externalLobby && m.entry ? { entry: m.entry } : {}),
+     ...(m.origin?.entrySha256 ? { entrySha256: m.origin.entrySha256 } : {}),
+     ...(m.origin?.pageFiles?.length ? { pageFiles: m.origin.pageFiles } : {}),
+diff --git a/android/native/src/android.rs b/android/native/src/android.rs
+index 5df8379..799eea5 100644
+--- a/android/native/src/android.rs
++++ b/android/native/src/android.rs
+@@ -691,6 +691,18 @@ pub extern "system" fn Java_dev_threert_play_NativeHost_drain<'j>(
+     })
+ }
+ 
++/// The picture of a canvas of the page, for the view over it (WebLayer.java). Null where there is no such canvas.
++#[unsafe(no_mangle)]
++pub extern "system" fn Java_dev_threert_play_NativeHost_canvas<'j>(mut env: EnvUnowned<'j>, _: JClass<'j>, id: i32) -> JByteArray<'j> {
++    env.with_env(|env| -> jni::errors::Result<_> {
++        match canvas2d::with_bitmap(id.cast_unsigned(), canvas2d::wrap_png) {
++            Some(png) => env.byte_array_from_slice(&png),
++            None => Ok(JByteArray::default()),
++        }
++    })
++    .resolve::<ThrowRuntimeExAndDefault>()
++}
++
+ /// The socket that hears of every frame, or a negative number (GpuClock.java). Any thread.
+ #[unsafe(no_mangle)]
+ pub extern "system" fn Java_dev_threert_play_NativeHost_clock(_: EnvUnowned, _: JClass, socket: i32) {
+diff --git a/android/runtime/dom.ts b/android/runtime/dom.ts
+index 1d1e762..5435679 100644
+--- a/android/runtime/dom.ts
++++ b/android/runtime/dom.ts
+@@ -33,8 +33,16 @@ export function installDocument(html:string,coarse=true){
+     hudCanvases:sessionBoot?.adaptive&&!sessionBoot.generic&&sessionBoot.tune!=='stock'
+       ?sessionBoot.game.quality?.hudCanvases:undefined,
+     post:message=>g.__androidPost(JSON.stringify(message)),
++    // The view of Android's own shell asks for them (WebLayer.java).
++    wholeCanvases:()=>!desktop,
+     optimize:sessionBoot?.tune!=='stock',
+   });
++  // What a player takes out of a game with a link (`download`): MainActivity.keep.
++  if(!desktop&&g.__native?.sys)g.__native.sys.keepFile??=(name:string,bytes:Uint8Array)=>{
++    let data='';
++    for(let i=0;i<bytes.length;i+=8190)data+=g.btoa(String.fromCharCode(...bytes.subarray(i,i+8190)));
++    g.__androidPost(JSON.stringify({type:'keep',name,data}));
++  };
+   // A desktop window adds keys, hovering and pointer lock (desktop.ts).
+   const desktopInput=desktop?installDesktopInput(dom,message=>g.__androidPost(JSON.stringify(message))):undefined;
+   // The ray tracing switch for a hybrid project (three-hybrid.ts, docs/RAY-TRACING-SWITCH.md), on every client:
+diff --git a/android/tools/jsc-build.sh b/android/tools/jsc-build.sh
+index 04c27f9..33c2762 100755
+--- a/android/tools/jsc-build.sh
++++ b/android/tools/jsc-build.sh
+@@ -10,6 +10,8 @@ artifact=bun-webkit-linux-arm64-android.tar.gz
+ url="https://github.com/oven-sh/WebKit/releases/download/autobuild-$revision/$artifact"
+ archive_sha=0bf286d1afefaa402a550842d040101f24af6fa4cee8702576af48d5abed5054
+ binary_sha=ffca75449142a38a4876eb45cdc064983435c5b6afe832f4e7193f5b51672321
++# The same archive linked by the NDK for Linux.
++[[ $(uname -s) != Linux ]] || binary_sha=b7c53f6607fbcb3caaeedd39e44df1832cac9595c279a780298636b2716eab36
+ cache=${THREERT_ANDROID_HOME:-"$HOME/.cache/threert-android"}
+ ndk=${ANDROID_NDK_HOME:-"$cache/ndk"}
+ out=${THREERT_JSC_LIB_DIR:-"$cache/modern/oven-groups"}
+diff --git a/android/tools/setup.sh b/android/tools/setup.sh
+index 51a744a..6b309eb 100755
+--- a/android/tools/setup.sh
++++ b/android/tools/setup.sh
+@@ -181,7 +181,8 @@ metadata() {
+ if (( offline )); then
+   metadata || fail 'Check the native lockfile and run setup online to warm the Cargo cache.'
+ elif ! metadata 2>/dev/null; then
+-  rustup run "$channel" cargo fetch --locked --target "$target" --manifest-path android/native/Cargo.toml
++  # (All of it: `cargo metadata` also asks for what other systems need.)
++  rustup run "$channel" cargo fetch --locked --manifest-path android/native/Cargo.toml
+   metadata
+ fi
+ log "Rust $channel and locked $target dependencies ready"
+diff --git a/cli/src/manifest.ts b/cli/src/manifest.ts
+index 0399c61..de30f9c 100644
+--- a/cli/src/manifest.ts
++++ b/cli/src/manifest.ts
+@@ -126,6 +126,8 @@ export function shellConfig(m: AppManifest) {
+     ...projectInput(m),
+     ...(renderer ? { renderer } : {}),
+     ...(m.shortName ? { shortName: m.shortName } : {}),
++    ...(m.rayTracing === false ? { rayTracing: false } : {}),
++    ...(m.stage ? { stage: m.stage } : {}),
+     ...(m.limits ? { limits: m.limits } : {}),
+     ...(m.trial ? { trial: m.trial } : {}),
+     ...(m.cover ? { cover: m.cover } : {}),
