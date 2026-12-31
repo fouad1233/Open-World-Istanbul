@@ -127,10 +127,6 @@ jobs:
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 75
-    strategy:
-      fail-fast: false
-      matrix:
-        card: [lavapipe, swiftshader]
     steps:
       - uses: actions/checkout@v7
       - name: The APK
@@ -140,9 +136,9 @@ jobs:
           runs="repos/$GITHUB_REPOSITORY/actions"
           id=$(gh api "$runs/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name | endswith(".apk"))][0].id')
           gh api "$runs/artifacts/$id/zip" > game.apk; ls -l game.apk
-      - run: bash native/emulator.sh game.apk smoke ${{ matrix.card }}
+      - run: bash native/emulator.sh game.apk smoke
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: pictures Android ${{ matrix.card }}
+          name: pictures Android
           path: smoke

@@ -1,6 +1,7 @@
 A packaged game on a phone (Android). threert.json gets `"rayTracing": false` for a hybrid project that three.js alone draws, and `"stage": "wide"` for a page
 that fills a screen longer than 16:9. The view over the game fetches the pictures of canvases in full size (patch 5), and a link with `download` puts a picture
 into the player's pictures, anything else into the downloads. The setup also works where nothing was built before, and with the NDK for Linux.
+A first picture that takes the graphics card several seconds is waited for. A device that translates ARM code has the engine stop its workers in another way.
 
 diff --git a/android/app/src/dev/threert/play/MainActivity.java b/android/app/src/dev/threert/play/MainActivity.java
 index fce9499..89a86fc 100644
@@ -258,6 +259,59 @@ index ea243c5..1c3070d 100644
      ...(!externalLobby && m.entry ? { entry: m.entry } : {}),
      ...(m.origin?.entrySha256 ? { entrySha256: m.origin.entrySha256 } : {}),
      ...(m.origin?.pageFiles?.length ? { pageFiles: m.origin.pageFiles } : {}),
+diff --git a/android/native/src/acquire.rs b/android/native/src/acquire.rs
+index 1fca434..1ec119e 100644
+--- a/android/native/src/acquire.rs
++++ b/android/native/src/acquire.rs
+@@ -1,4 +1,5 @@
+-//! Shared Android and iOS surface acquisition. A timeout can be retried once.
++//! Shared Android and iOS surface acquisition. A timeout, a second each, can be retried: the first picture of a large
++//! scene may keep a slow GPU busy for several.
+ //! An occluded window skips presentation until a future frame.
+ use wgpu::CurrentSurfaceTexture;
+ 
+@@ -14,6 +15,8 @@ pub(crate) struct Acquired<T> {
+     suboptimal: bool,
+ }
+ 
++const PATIENCE: usize = 10;
++
+ pub(crate) type Acquisition = Result<Acquired<wgpu::SurfaceTexture>, SurfaceError>;
+ 
+ pub(crate) fn next(surface: &wgpu::Surface<'_>) -> Acquisition {
+@@ -35,7 +38,7 @@ pub(crate) fn frame<T>(
+     mut acquire: impl FnMut(bool) -> Result<Acquired<T>, SurfaceError>,
+     device_lost: impl Fn() -> bool,
+ ) -> Result<Option<T>, SurfaceError> {
+-    let mut retried_timeout = false;
++    let mut timeouts = 0;
+     let mut configure = std::mem::take(reconfigure_next);
+     let mut reconfigured = configure;
+     loop {
+@@ -51,9 +54,9 @@ pub(crate) fn frame<T>(
+         }
+         match error {
+             SurfaceError::Occluded => return Ok(None),
+-            SurfaceError::Timeout if !retried_timeout => {
+-                log::warn!("Surface acquire timed out, retrying once");
+-                retried_timeout = true;
++            SurfaceError::Timeout if timeouts < PATIENCE => {
++                timeouts += 1;
++                log::warn!("Surface acquire timed out, {timeouts} of {PATIENCE}");
+                 configure = false;
+             }
+             SurfaceError::Lost | SurfaceError::Outdated if !reconfigured => {
+@@ -93,8 +96,8 @@ mod tests {
+         assert_eq!(simulate([], false), (vec![false], Ok(Some(()))));
+         assert_eq!(simulate([Timeout], false), (vec![false, false], Ok(Some(()))));
+         assert_eq!(
+-            simulate([Timeout, Timeout], false),
+-            (vec![false, false], Err(Timeout))
++            simulate([(); PATIENCE + 1].map(|_| Timeout), false),
++            (vec![false; PATIENCE + 1], Err(Timeout))
+         );
+         assert_eq!(
+             simulate([Lost, Timeout], false),
 diff --git a/android/native/src/android.rs b/android/native/src/android.rs
 index 5df8379..a638609 100644
 --- a/android/native/src/android.rs
@@ -369,3 +423,40 @@ index 0399c61..de30f9c 100644
      ...(m.limits ? { limits: m.limits } : {}),
      ...(m.trial ? { trial: m.trial } : {}),
      ...(m.cover ? { cover: m.cover } : {}),
+diff --git a/runtime/crates/jsc/src/thread.rs b/runtime/crates/jsc/src/thread.rs
+index e6288d6..2efd96c 100644
+--- a/runtime/crates/jsc/src/thread.rs
++++ b/runtime/crates/jsc/src/thread.rs
+@@ -69,7 +69,13 @@ mod limit {
+     use std::ffi::c_void;
+ 
+     /// How often it asks: as long as a script may go on after it was told to stop.
+-    const EVERY: f64 = 0.25;
++    ///
++    /// The engine's timer goes wrong when it is due before the thread that has set it is done with that. A device that
++    /// translates ARM code (NativeHost.java) can stop a thread for longer than a quarter of a second there.
++    fn every() -> f64 {
++        static TRANSLATED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++        if *TRANSLATED.get_or_init(|| std::env::var_os("JSC_usePollingTraps").is_some()) { 10.0 } else { 0.25 }
++    }
+ 
+     type Check = unsafe extern "C" fn(JSContextRef, *mut c_void) -> bool;
+     type SetLimit = unsafe extern "C" fn(*const c_void, f64, Option<Check>, *mut c_void);
+@@ -108,7 +114,7 @@ mod limit {
+         if unsafe { &*data.cast::<Asked>() }.asked.load(Ordering::SeqCst) {
+             return true;
+         }
+-        limit(c, EVERY, data);
++        limit(c, every(), data);
+         false
+     }
+ 
+@@ -121,7 +127,7 @@ mod limit {
+ 
+     impl Watch {
+         pub(super) fn new(stop: Arc<Asked>, c: Ctx) -> Self {
+-            limit(c.0, EVERY, Arc::as_ptr(&stop).cast_mut().cast());
++            limit(c.0, every(), Arc::as_ptr(&stop).cast_mut().cast());
+             Self { c: c.0, _stop: stop }
+         }
+     }
