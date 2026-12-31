@@ -14,7 +14,7 @@ export class MemoryStore implements SaveStore {
   keys = (): Promise<string[]> => Promise.resolve([...this.map.keys()]);
 }
 
-/** Text in the small store of the page. The program without a browser (`native/`) keeps that in a file of the player and has no IndexedDB. */
+/** Text in the small store of the page. The program without a browser (`native/`) keeps that in a file of the player. */
 export class TextStore implements SaveStore {
   readonly #at: Storage;
   constructor(at: Storage) {
@@ -51,7 +51,8 @@ class IndexedDbStore implements SaveStore {
 
 /** Null when the browser refuses (private windows, blocked storage). */
 export function openStore(): Promise<SaveStore | null> {
-  if (typeof indexedDB === 'undefined') return Promise.resolve(typeof localStorage === 'undefined' ? null : new TextStore(localStorage));
+  // (On a phone the program has an IndexedDB, but a small one that refuses stores like ours.)
+  if (typeof indexedDB === 'undefined' || navigator.userAgent.includes('ThreeRT')) return Promise.resolve(typeof localStorage === 'undefined' ? null : new TextStore(localStorage));
   return new Promise((resolve) => {
     try {
       const request = indexedDB.open(DATABASE, 1);
