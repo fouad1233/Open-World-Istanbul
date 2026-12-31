@@ -32,13 +32,25 @@ export class Album implements PhotoAlbum {
   }
 
   async list(): Promise<readonly PhotoRecord[]> {
-    const kept = (await this.#run('readonly', (s) => s.getAll() as IDBRequest<PhotoRecord[]>).catch(() => null)) ?? [];
-    return [...this.#memory, ...kept].sort((a, b) => b.at - a.at);
+    return [...this.#memory, ...await this.#kept()].sort((a, b) => b.at - a.at);
+  }
+
+  /** Those in the database, the newest first. */
+  async #kept(): Promise<PhotoRecord[]> {
+    return ((await this.#run('readonly', (s) => s.getAll() as IDBRequest<PhotoRecord[]>).catch(() => null)) ?? []).sort((a, b) => b.at - a.at);
   }
 
   async add(photo: PhotoRecord): Promise<void> {
+    const write = (): Promise<IDBValidKey | null> => this.#run('readwrite', (s) => s.put(photo)).catch(() => null);
+    let written = await write();
+    // No room: the oldest go first. (The program without a browser has 64 MB for all of them on a phone.)
+    for (let i = 0; written === null && i < 8; i++) {
+      const oldest = (await this.#kept()).at(-1);
+      if (!oldest) break;
+      await this.#run('readwrite', (s) => s.delete(oldest.id)).catch(() => null);
+      written = await write();
+    }
     // A full disk must not cost the player the picture: it stays in memory then.
-    const written = await this.#run('readwrite', (s) => s.put(photo)).catch(() => null);
     if (written === null) this.#memory.push(photo);
     for (const old of (await this.list()).slice(KEEP)) await this.#run('readwrite', (s) => s.delete(old.id)).catch(() => null);
     this.#tell();

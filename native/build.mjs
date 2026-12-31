@@ -5,8 +5,10 @@
  *   node native/build.mjs                    the program for this machine, into native/dist
  *   node native/build.mjs --zip              and the file for the player
  *   node native/build.mjs --script-only      the game anew into the program of the last time
+ *   node native/build.mjs --android          the APK for phones (Mac or Linux)
  *
- * Needs Node 22.18 or newer, rustup and a C compiler. Runs the code of ThreeRT at the commit in host.json, with our patches.
+ * Needs Node 22.18 or newer, rustup and a C compiler; the APK Node 24. The first APK fetches Google's Android SDK and NDK: read their licence
+ * (https://developer.android.com/studio/terms) and, if you accept it, add --sdk-license-accepted. Runs the code of ThreeRT at the commit in host.json, with our patches.
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -16,18 +18,24 @@ import { parseArgs } from 'node:util';
 import { icns, readPng } from '../desktop/icons.mjs';
 
 const here = import.meta.dirname, root = resolve(here, '..'), host = join(here, '.host'), game = join(here, '.game'), out = join(here, 'dist');
-const { values: o } = parseArgs({ options: { zip: { type: 'boolean' }, 'script-only': { type: 'boolean' } } });
+const { values: o } = parseArgs({ options: { zip: { type: 'boolean' }, 'script-only': { type: 'boolean' }, android: { type: 'boolean' }, 'sdk-license-accepted': { type: 'boolean' } } });
 // The player's folder is called like the id: never change it.
 const { name, id, version } = JSON.parse(readFileSync(join(root, 'threert.json'), 'utf8'));
 const mac = process.platform === 'darwin', windows = process.platform === 'win32';
 const system = `${{ darwin: 'Mac', win32: 'Windows', linux: 'Linux' }[process.platform]}${mac ? (process.arch === 'arm64' ? '-Apple-chip' : '-Intel') : ''}`;
 const run = (what, args, cwd, env = {}) => execFileSync(what, args, { cwd, stdio: 'inherit', shell: windows && what === 'npm', env: { ...process.env, ...env } });
 
+// What the page puts on its window by itself: the names that the minifier gives to its own must not meet them there.
+const names = { THREERT_GLOBALS: 'owi,__shot,__view' };
+
 prepareHost();
-buildGame();
-const folder = pack();
-console.log(folder);
-if (o.zip) console.log(zip(folder));
+if (o.android) console.log(apk());
+else {
+  buildGame();
+  const folder = pack();
+  console.log(folder);
+  if (o.zip) console.log(zip(folder));
+}
 
 /** ThreeRT at our commit with our patches. Changed patches or another commit: a fresh copy. */
 function prepareHost() {
@@ -36,8 +44,9 @@ function prepareHost() {
   const wanted = createHash('sha256').update(commit).update(patches.map((p) => readFileSync(p, 'utf8')).join('\0')).digest('hex'), stamp = join(host, '.owi');
   if (existsSync(stamp) && readFileSync(stamp, 'utf8') === wanted) return;
   // What was compiled stays: most of it does not depend on our patches.
-  const kept = join(here, '.target'), target = join(host, 'webgpu/target');
-  if (existsSync(target)) renameSync(target, kept);
+  const compiled = ['webgpu/target', 'android/native/target'].map((place) => ({ target: join(host, place), kept: join(here, '.target', place.split('/')[0]) }));
+  mkdirSync(join(here, '.target'), { recursive: true });
+  for (const { target, kept } of compiled) if (existsSync(target)) renameSync(target, kept);
   rmSync(host, { recursive: true, force: true });
   mkdirSync(host, { recursive: true });
   run('git', ['init', '-q'], host);
@@ -46,7 +55,7 @@ function prepareHost() {
   run('git', ['fetch', '-q', '--depth', '1', repository, commit], host);
   run('git', ['checkout', '-q', 'FETCH_HEAD'], host);
   for (const patch of patches) run('git', ['apply', patch], host);
-  if (existsSync(kept)) renameSync(kept, target);
+  for (const { target, kept } of compiled) if (existsSync(kept)) renameSync(kept, target);
   run('npm', ['ci', '--no-audit', '--no-fund'], host);
   writeFileSync(stamp, wanted);
 }
@@ -54,9 +63,19 @@ function prepareHost() {
 function buildGame() {
   // The page itself is the entry: `vite build` with our own configuration, then linked with the renderer of the host.
   const args = ['cli/threert.ts', 'build', 'desktop', '--renderer', 'hybrid', '--project', root, '--entry', 'index.html', '--out', game];
-  run(process.execPath, o['script-only'] ? [...args, '--js-only'] : args, host, { THREERT_GLOBALS: 'owi,__shot,__view' });
+  run(process.execPath, o['script-only'] ? [...args, '--js-only'] : args, host, names);
   // Ray tracing would draw another picture than the web and take longer; `--mode hybrid` on the command line shows it.
   writeFileSync(join(game, 'app.json'), `${JSON.stringify({ name, id, version, launch: { '--mode': 'raster', '--size': '1280x720' } }, null, 2)}\n`);
+}
+
+/** The same game for phones with Android 10 or newer. */
+function apk() {
+  run('bash', ['android/tools/setup.sh', ...(o['sdk-license-accepted'] ? ['--sdk-license-accepted'] : [])], host);
+  run(process.execPath, ['cli/threert.ts', 'build', 'android', '--project', root, '--release'], host, names);
+  const file = join(out, `Open-World-Istanbul-${version.replace(/\.0$/, '')}-Android.apk`);
+  mkdirSync(out, { recursive: true });
+  renameSync(join(root, 'build/android', `${name.replace(/[^A-Za-z0-9]+/g, '')}.apk`), file);
+  return `${file}  ${(statSync(file).size / 1e6).toFixed(0)} MB`;
 }
 
 /** The folder of the player: the program and a word about its first start. */

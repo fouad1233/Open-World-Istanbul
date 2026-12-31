@@ -38,7 +38,8 @@
 .hud-stars .ui-icon { width: 1.08em; height: 1.08em; background: rgb(6 10 14 / .55); }
 .hud-stars .ui-icon.on { background: var(--ui-text); }
 .hud-stars { filter: drop-shadow(0 0 .08em rgb(6 10 14 / .9)) drop-shadow(0 .05em .2em rgb(6 10 14 / .5)); }
-.hud-money { text-align: end; font-size: 1.85em; line-height: 1.1; white-space: nowrap; }
+/* (On a phone the program without a browser has the button of its menu in that corner and says how wide it is.) */
+.hud-money { margin-inline-end: var(--threert-menu-inset, 0px); text-align: end; font-size: 1.85em; line-height: 1.1; white-space: nowrap; }
 .hud-delta { font-size: max(var(--ui-least), .6em); color: var(--ui-success); }
 .hud-delta.loss { color: var(--ui-danger); }
 .hud-delta:empty { display: none; }
