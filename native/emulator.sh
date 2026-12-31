@@ -5,13 +5,15 @@ set -uo pipefail
 apk=$1 out=$2 card=${3:-lavapipe} id=io.github.fouad1233.openworldistanbul
 sdk=${ANDROID_HOME:?} image='system-images;android-34;google_apis;x86_64'
 export PATH="$sdk/cmdline-tools/latest/bin:$sdk/emulator:$sdk/platform-tools:$PATH"
-mkdir -p "$out"
+# The two tools do not look for a phone in the same folder by themselves.
+export ANDROID_USER_HOME="$HOME/.android" ANDROID_AVD_HOME="$HOME/.android/avd"
+mkdir -p "$out" "$ANDROID_AVD_HOME"
 
 sudo chmod 666 /dev/kvm
 yes | sdkmanager --licenses > /dev/null 2>&1
 sdkmanager --install "$image" emulator platform-tools > "$out/sdk.txt" 2>&1 || exit 1
 echo no | avdmanager create avd -n phone -k "$image" -d pixel_7 --force > /dev/null || exit 1
-printf 'hw.ramSize=9216\nhw.lcd.width=1080\nhw.lcd.height=2340\nhw.lcd.density=420\ndisk.dataPartition.size=6G\n' >> "$HOME/.android/avd/phone.avd/config.ini"
+printf 'hw.ramSize=9216\nhw.lcd.width=1080\nhw.lcd.height=2340\nhw.lcd.density=420\ndisk.dataPartition.size=6G\n' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
 if [ "$card" = lavapipe ]; then
   sudo apt-get update -q > /dev/null; sudo apt-get install -y -q mesa-vulkan-drivers libgl1-mesa-dri xvfb > /dev/null
   export VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1) VK_DRIVER_FILES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1) LIBGL_ALWAYS_SOFTWARE=1
