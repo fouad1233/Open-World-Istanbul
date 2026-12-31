@@ -35,7 +35,7 @@ export default ((kit) => ({
     host.append(choice('language', text('Dil', 'Language'), 'tr', ['tr', text('Türkçe', 'Türkçe')], ['en', text('English', 'English')]), range('masterVolume', text('Ses', 'Volume'), 0, 1, 1), range('musicVolume', text('Müzik', 'Music'), 0, 1, 1), range('cityVolume', text('Şehir sesi', 'City sound'), 0, 1, 0.7));
     if (ctx.services.tryGet('input')?.device === 'touch' || matchMedia('(pointer: coarse)').matches) host.append(
       say(ui, 'h3', 'pn-title', text('Dokunmatik', 'Touch controls')),
-      choice('touchSteer', text('Direksiyon', 'Steering'), 'wheel', ['wheel', text('Direksiyon', 'Wheel')], ['arrows', text('Oklar', 'Arrows')], ['tilt', text('Eğerek', 'Tilt')]),
+      choice('touchSteer', text('Direksiyon', 'Steering'), 'wheel', ['wheel', text('Direksiyon', 'Wheel')], ['arrows', text('Oklar', 'Arrows')], ...('DeviceOrientationEvent' in globalThis ? [['tilt', text('Eğerek', 'Tilt')] as const] : [])),
       choice('touchLeftHanded', text('Hangi el?', 'Which hand?'), false, [false, text('Sağ', 'Right')], [true, text('Sol', 'Left')]),
       choice('touchHaptics', text('Titreşim', 'Vibration'), true, [true, yes], [false, no]),
       range('touchSize', text('Düğme boyu', 'Button size'), 0.8, 1.3, 1), range('touchLook', text('Bakış hızı', 'View speed'), 0.4, 2.5, 1),

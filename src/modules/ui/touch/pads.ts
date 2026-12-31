@@ -234,10 +234,11 @@ export class Pads {
   /** How far a pedal is down, or which of its neighbours the thumb has slid to. */
   #reach(s: Shown, e: PointerEvent): void {
     if (!s.button.axis) return;
-    const box = s.root.getBoundingClientRect();
+    const box = s.root.getBoundingClientRect(), within = ({ left, right, top, bottom }: DOMRect): boolean => e.clientX >= left && e.clientX <= right && e.clientY >= top && e.clientY <= bottom;
     s.wish = s.button.h ? pedal((box.bottom - e.clientY) / box.height) : 1;
-    if (e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom) return;
-    const next = this.#shown.find((o) => o !== s && o.button.axis && o.finger === null && !o.root.hidden && document.elementsFromPoint(e.clientX, e.clientY).includes(o.root));
+    if (within(box)) return;
+    // (By their boxes: the program without a browser has no `elementsFromPoint` on a phone.)
+    const next = this.#shown.find((o) => o !== s && o.button.axis && o.finger === null && !o.root.hidden && within(o.root.getBoundingClientRect()));
     if (!next) return;
     this.#lift(s);
     next.root.setPointerCapture(e.pointerId);
