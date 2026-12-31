@@ -126,10 +126,24 @@ index fce9499..89a86fc 100644
          if(!library){if(!menu.summon())leave();return;}
          if(opening!=null){
 diff --git a/android/app/src/dev/threert/play/NativeHost.java b/android/app/src/dev/threert/play/NativeHost.java
-index 7de7d12..b7fc5be 100644
+index 7de7d12..aadd6ab 100644
 --- a/android/app/src/dev/threert/play/NativeHost.java
 +++ b/android/app/src/dev/threert/play/NativeHost.java
-@@ -37,6 +37,8 @@ final class NativeHost {
+@@ -7,7 +7,12 @@ final class NativeHost {
+     static {
+         // JavaScriptCore reads these once, with its first context. It lets a heap double before it collects, which
+         // for a street and its effects is a gigabyte of a memory shared with the GPU.
+-        try { android.system.Os.setenv("JSC_smallHeapGrowthFactor", "1.25", false); }
++        try {
++            android.system.Os.setenv("JSC_smallHeapGrowthFactor", "1.25", false);
++            // A device without an ARM processor translates these libraries. JavaScriptCore stops a worker with an
++            // instruction that fails on purpose, and the translator does not know it: there the engine asks instead.
++            if (!android.os.Build.SUPPORTED_ABIS[0].startsWith("arm64")) android.system.Os.setenv("JSC_usePollingTraps", "1", false);
++        }
+         catch (android.system.ErrnoException e) { android.util.Log.w("ThreeRT", "Script heap", e); }
+         System.loadLibrary("c++_shared");
+         System.loadLibrary("jsc");
+@@ -37,6 +42,8 @@ final class NativeHost {
      static native String eval(byte[] script, String url);
      static native String frame(long timeNs, long desiredNs, long[] stats);
      static native String drain();

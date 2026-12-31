@@ -15,7 +15,7 @@ sdkmanager --install "$image" emulator platform-tools > "$out/sdk.txt" 2>&1 || e
 echo no | avdmanager create avd -n phone -k "$image" -d pixel_7 --force > /dev/null || exit 1
 printf 'hw.ramSize=9216\nhw.lcd.width=1080\nhw.lcd.height=2340\nhw.lcd.density=420\ndisk.dataPartition.size=6G\n' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
 if [ "$card" = lavapipe ]; then
-  sudo apt-get update -q > /dev/null; sudo apt-get install -y -q mesa-vulkan-drivers libgl1-mesa-dri xvfb > /dev/null
+  sudo apt-get update -q > /dev/null; sudo apt-get install -y -q mesa-vulkan-drivers libgl1-mesa-dri xvfb libpulse0 libnss3 libxcomposite1 libxcursor1 libxi6 libxtst6 libxkbfile1 libxkbcommon-x11-0 libxcb-cursor0 > /dev/null
   export VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1) VK_DRIVER_FILES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1) LIBGL_ALWAYS_SOFTWARE=1
   start=(xvfb-run -a emulator -gpu host)
 else
@@ -26,6 +26,7 @@ timeout 600 adb wait-for-device || exit 1
 for _ in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && break; sleep 4; done
 adb shell getprop ro.product.cpu.abilist | tee "$out/phone.txt"
 adb shell settings put global window_animation_scale 0
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell svc power stayon true
 adb install "$apk" || exit 1
 
@@ -40,14 +41,14 @@ tap() {
   IFS=, read -r a b c d _ <<< "$at"; adb shell input tap $(((a + c) / 2)) $(((b + d) / 2))
 }
 state=starts
-for n in $(seq -w 1 "${PICTURES:-120}"); do
-  sleep 15
+for n in $(seq -w 1 "${PICTURES:-180}"); do
+  sleep 10
   picture "$n"
   adb shell pidof "$id" > /dev/null || { echo "picture $n: the program is gone"; state=gone; break; }
   adb shell dumpsys meminfo "$id" 2> /dev/null | grep -m1 'TOTAL PSS' | sed "s/^/picture $n: $state /" | tee -a "$out/memory.txt"
   if [ "$state" = starts ] && tap 'Yeni oyun'; then state=begun; since=$n; echo "picture $n: a new game"; fi
   # Then the left thumb pushes forward for a while.
-  if [ "$state" = begun ] && [ $((10#$n - 10#$since)) -ge 6 ]; then state=walks; fi
+  if [ "$state" = begun ] && [ $((10#$n - 10#$since)) -ge 9 ]; then state=walks; fi
   [ "$state" != walks ] || { adb shell input swipe 420 800 420 560 6000; walked=$((${walked:-0} + 1)); [ "$walked" -lt 6 ] || break; }
 done
 adb logcat -d -v time > "$out/logcat-all.txt"
