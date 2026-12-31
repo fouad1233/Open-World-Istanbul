@@ -61,7 +61,7 @@ index b0001b1..8c64a4f 100644
  mod js;
  
 diff --git a/runtime/dom/document.ts b/runtime/dom/document.ts
-index 5ef4177..9615b88 100644
+index 5ef4177..0e208c0 100644
 --- a/runtime/dom/document.ts
 +++ b/runtime/dom/document.ts
 @@ -88,6 +88,8 @@ interface DocumentHost {
@@ -91,11 +91,13 @@ index 5ef4177..9615b88 100644
    if(optimize){
      for(const target of [Object.getPrototypeOf(doc),element]){
        if(!target)continue;
-@@ -719,7 +721,7 @@ export function installDocument(html:string, {surfaces,post,optimize,desktop,poi
+@@ -718,8 +720,8 @@ export function installDocument(html:string, {surfaces,post,optimize,desktop,poi
+   let lastTime=-1e3,lastCanvasTime=-1e3,lastGpuTime=-1e3;
    function flush(time:number) {
      // Reduce bridge work on unchanged HUDs. Only the DOM, never a captured 3D frame, is sent.
-     if(time-lastTime<(desktop?15:80))return;
+-    if(time-lastTime<(desktop?15:80))return;
 -    const dueCanvases=smallCanvases.size>0&&time-lastCanvasTime>=160;
++    if(time-lastTime<(desktop?15:wholeCanvases?.()?30:80))return;
 +    const dueCanvases=smallCanvases.size>0&&time-lastCanvasTime>=(wholeCanvases?.()?30:160);
      const dueGpu=previews.hasDirtyGpu()&&time-lastGpuTime>=110;
      if(!mutations.dirty&&!dueCanvases&&!dueGpu&&!previews.pending&&!anew&&!layout?.due()&&!animations.due(false))return;

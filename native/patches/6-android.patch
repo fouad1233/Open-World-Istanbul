@@ -3,7 +3,7 @@ that fills a screen longer than 16:9. The view over the game fetches the picture
 into the player's pictures, anything else into the downloads. The setup also works where nothing was built before, and with the NDK for Linux.
 
 diff --git a/android/app/src/dev/threert/play/MainActivity.java b/android/app/src/dev/threert/play/MainActivity.java
-index fce9499..09dec2c 100644
+index fce9499..89a86fc 100644
 --- a/android/app/src/dev/threert/play/MainActivity.java
 +++ b/android/app/src/dev/threert/play/MainActivity.java
 @@ -63,6 +63,8 @@ public final class MainActivity extends Activity implements Menu.Host {
@@ -86,6 +86,24 @@ index fce9499..09dec2c 100644
          if(hybrid){tune="stock";game=HybridProfile.apply(game,deviceProfile,development()?getIntent():null);}
          if(game.has("entry")&&!pkg){
              JSONObject revision=parse(text(this,"plans/"+game.optString("entrySha256")+".json"));
+@@ -385,7 +422,7 @@ public final class MainActivity extends Activity implements Menu.Host {
+         // run may deliberately override it for a paired resolution trial.
+         boolean forceSize=direct&&development()&&getIntent().hasExtra("resolution");
+         int ceiling=forceSize?height:Math.min(height,resolution(game.optInt("resolution",height)));
+-        if(hybrid&&!forceSize){
++        if(traces&&!forceSize){
+             int rt=HybridProfile.forcedHeight(development()?getIntent():null);
+             // The project's own limit is for tracing at the size of its window. The device's profile decides here.
+             ceiling=rt>=270&&rt<=1080?rt:Math.min(height,HybridProfile.height(deviceProfile,rayOn));
+@@ -500,7 +537,7 @@ public final class MainActivity extends Activity implements Menu.Host {
+         if(notice==null||terminal())return;
+         if(!library)menu.started();
+         // A hybrid project: the state it started in, once more after the first frame, so the page reports (dom.ts).
+-        if(!library&&boot!=null&&boot.has("rayTracing"))input(json("type","rayTracing","enabled",!rayRaster));
++        if(!library&&boot!=null&&boot.has("rayTracing"))input(json("type","rayTracing","enabled",!rayRaster&&(lastGame==null||lastGame.optBoolean("rayTracing",true))));
+         root.removeView(notice);
+         notice=null;
+     }
 @@ -549,8 +586,10 @@ public final class MainActivity extends Activity implements Menu.Host {
              boolean available=msg.optBoolean("available");
              if(!msg.optString("adapter").isEmpty())rayAdapter=msg.optString("adapter");
@@ -98,6 +116,15 @@ index fce9499..09dec2c 100644
          } else if(type.equals("status")) {
              trace("Status "+msg.optString("message"));
              if(notice!=null)notice.stage(msg.optString("message"));
+@@ -640,6 +679,8 @@ public final class MainActivity extends Activity implements Menu.Host {
+     }
+     @Override public void onBackPressed(){
+         if(terminal()){leave();return;}
++        // A game that is an app of its own hears of it as in a browser, and shows its own menu.
++        if(appMode&&runtime!=null&&runtime.ready()){input(json("type","back"));return;}
+         // In a game, Back opens the game menu; leaving is one of its actions.
+         if(!library){if(!menu.summon())leave();return;}
+         if(opening!=null){
 diff --git a/android/app/src/dev/threert/play/NativeHost.java b/android/app/src/dev/threert/play/NativeHost.java
 index 7de7d12..b7fc5be 100644
 --- a/android/app/src/dev/threert/play/NativeHost.java
@@ -240,6 +267,22 @@ index 5df8379..799eea5 100644
  /// The socket that hears of every frame, or a negative number (GpuClock.java). Any thread.
  #[unsafe(no_mangle)]
  pub extern "system" fn Java_dev_threert_play_NativeHost_clock(_: EnvUnowned, _: JClass, socket: i32) {
+diff --git a/android/runtime/boot.ts b/android/runtime/boot.ts
+index 0f3403c..1c0f453 100644
+--- a/android/runtime/boot.ts
++++ b/android/runtime/boot.ts
+@@ -61,6 +61,11 @@ g.__androidEvent=(event:any,data:ArrayBuffer|null)=>{
+       fire(window,new Event('blur'));
+     }
+   }
++  // Back, in a game that is an app of its own (MainActivity): a step back in the history of its page.
++  if(event.type==='back'){
++    fire(window,new Event('popstate'));
++    return;
++  }
+   if(g.__shellEvent)return g.__shellEvent(event);
+   if(g.__inputEvent)return g.__inputEvent(event);
+   if(event.type==='button'||event.type==='axis')g.__pad?.(event);
 diff --git a/android/runtime/dom.ts b/android/runtime/dom.ts
 index 1d1e762..5435679 100644
 --- a/android/runtime/dom.ts
