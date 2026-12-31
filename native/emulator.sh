@@ -40,17 +40,20 @@ tap() {
   [ -n "$at" ] || return 1
   IFS=, read -r a b c d _ <<< "$at"; adb shell input tap $(((a + c) / 2)) $(((b + d) / 2))
 }
-state=starts
+state=starts since=0
 for n in $(seq -w 1 "${PICTURES:-180}"); do
   sleep 10
   picture "$n"
   adb shell pidof "$id" > /dev/null || { echo "picture $n: the program is gone"; state=gone; break; }
   adb shell dumpsys meminfo "$id" 2> /dev/null | grep -m1 'TOTAL PSS' | sed "s/^/picture $n: $state /" | tee -a "$out/memory.txt"
   if [ "$state" = starts ] && tap 'Yeni oyun'; then state=begun; since=$n; echo "picture $n: a new game"; fi
+  if [ "$state" = begun ] && tap 'Eğitimi geç'; then state=walks; echo "picture $n: no lesson"; continue; fi
   # Then the left thumb pushes forward for a while.
-  if [ "$state" = begun ] && [ $((10#$n - 10#$since)) -ge 9 ]; then state=walks; fi
-  [ "$state" != walks ] || { adb shell input swipe 420 800 420 560 6000; walked=$((${walked:-0} + 1)); [ "$walked" -lt 6 ] || break; }
+  [ "$state" != walks ] || { adb shell input swipe 420 800 420 560 6000 & sleep 4; picture "$n-walks"; wait $!; walked=$((${walked:-0} + 1)); [ "$walked" -lt 8 ] || break; }
 done
+adb shell dumpsys meminfo "$id" > "$out/meminfo.txt" 2>&1
+# What a program leaves behind when it dies.
+[ "$state" != gone ] || { adb root > /dev/null 2>&1; sleep 3; adb pull /data/tombstones "$out/tombstones" > /dev/null 2>&1; }
 adb logcat -d -v time > "$out/logcat-all.txt"
 grep -E 'ThreeRT|AndroidRuntime|DEBUG|libc |lowmemorykiller|ActivityManager.*istanbul' "$out/logcat-all.txt" | tail -600 > "$out/logcat.txt"
 gzip -9 "$out/logcat-all.txt"
