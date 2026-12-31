@@ -126,24 +126,20 @@ index fce9499..89a86fc 100644
          if(!library){if(!menu.summon())leave();return;}
          if(opening!=null){
 diff --git a/android/app/src/dev/threert/play/NativeHost.java b/android/app/src/dev/threert/play/NativeHost.java
-index 7de7d12..aadd6ab 100644
+index 7de7d12..86c15a9 100644
 --- a/android/app/src/dev/threert/play/NativeHost.java
 +++ b/android/app/src/dev/threert/play/NativeHost.java
-@@ -7,7 +7,12 @@ final class NativeHost {
-     static {
-         // JavaScriptCore reads these once, with its first context. It lets a heap double before it collects, which
-         // for a street and its effects is a gigabyte of a memory shared with the GPU.
--        try { android.system.Os.setenv("JSC_smallHeapGrowthFactor", "1.25", false); }
-+        try {
-+            android.system.Os.setenv("JSC_smallHeapGrowthFactor", "1.25", false);
-+            // A device without an ARM processor translates these libraries. JavaScriptCore stops a worker with an
-+            // instruction that fails on purpose, and the translator does not know it: there the engine asks instead.
-+            if (!android.os.Build.SUPPORTED_ABIS[0].startsWith("arm64")) android.system.Os.setenv("JSC_usePollingTraps", "1", false);
-+        }
-         catch (android.system.ErrnoException e) { android.util.Log.w("ThreeRT", "Script heap", e); }
+@@ -12,6 +12,9 @@ final class NativeHost {
          System.loadLibrary("c++_shared");
          System.loadLibrary("jsc");
-@@ -37,6 +42,8 @@ final class NativeHost {
+         System.loadLibrary("threert_android");
++        // A device without an ARM processor translates these libraries. JavaScriptCore stops a worker with an instruction
++        // that fails on purpose, and the translator does not know it: there the engine asks from time to time instead.
++        if (!android.os.Build.SUPPORTED_ABIS[0].startsWith("arm64")) setenv("JSC_usePollingTraps", "1");
+     }
+ 
+     interface Sink { void receive(String json); }
+@@ -37,8 +40,12 @@ final class NativeHost {
      static native String eval(byte[] script, String url);
      static native String frame(long timeNs, long desiredNs, long[] stats);
      static native String drain();
@@ -151,7 +147,11 @@ index 7de7d12..aadd6ab 100644
 +    static native byte[] canvas(int id);
      /** Android is short of memory: the page tidies up after its next frame. Any thread. */
      static native void shortage();
++    /** An environment variable for the libraries. Where they are translated, Java's own environment is another one. */
++    static native void setenv(String name, String value);
      /** Every frame sends a byte here from now on; negative: no more (GpuClock). Any thread. */
+     static native void clock(int socket);
+     /** Holds the GPU's clock while bytes arrive. Returns once the other end is closed. */
 diff --git a/android/app/src/dev/threert/play/RuntimeSurface.java b/android/app/src/dev/threert/play/RuntimeSurface.java
 index 9b6301d..d4e3542 100644
 --- a/android/app/src/dev/threert/play/RuntimeSurface.java
@@ -259,13 +259,24 @@ index ea243c5..1c3070d 100644
      ...(m.origin?.entrySha256 ? { entrySha256: m.origin.entrySha256 } : {}),
      ...(m.origin?.pageFiles?.length ? { pageFiles: m.origin.pageFiles } : {}),
 diff --git a/android/native/src/android.rs b/android/native/src/android.rs
-index 5df8379..799eea5 100644
+index 5df8379..a638609 100644
 --- a/android/native/src/android.rs
 +++ b/android/native/src/android.rs
-@@ -691,6 +691,18 @@ pub extern "system" fn Java_dev_threert_play_NativeHost_drain<'j>(
+@@ -691,6 +691,29 @@ pub extern "system" fn Java_dev_threert_play_NativeHost_drain<'j>(
      })
  }
  
++/// Before the first page: JavaScriptCore reads its options once.
++#[unsafe(no_mangle)]
++pub extern "system" fn Java_dev_threert_play_NativeHost_setenv<'j>(mut env: EnvUnowned<'j>, _: JClass<'j>, name: JString<'j>, value: JString<'j>) {
++    env.with_env(|env| -> jni::errors::Result<()> {
++        // SAFETY: called while the class loads, before any of our threads or JavaScriptCore reads the environment.
++        unsafe { std::env::set_var(name.try_to_string(env)?, value.try_to_string(env)?) };
++        Ok(())
++    })
++    .resolve::<ThrowRuntimeExAndDefault>()
++}
++
 +/// The picture of a canvas of the page, for the view over it (WebLayer.java). Null where there is no such canvas.
 +#[unsafe(no_mangle)]
 +pub extern "system" fn Java_dev_threert_play_NativeHost_canvas<'j>(mut env: EnvUnowned<'j>, _: JClass<'j>, id: i32) -> JByteArray<'j> {
