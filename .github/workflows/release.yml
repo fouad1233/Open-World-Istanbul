@@ -29,16 +29,22 @@ jobs:
           version=$(node -p "require('./threert.json').version"); short=${version%.0}
           echo "TAG=v$version" >> "$GITHUB_ENV"; echo "SHORT=$short" >> "$GITHUB_ENV"
           mkdir files
-          for workflow in desktop native; do
-            run=$(gh run list --workflow "$workflow.yml" --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-            # (Not `gh run download`: it would unpack them.)
-            gh api "repos/$GH_REPO/actions/runs/$run/artifacts" --jq ".artifacts[] | select(.name | startswith(\"Open-World-Istanbul-$short-\")) | \"\(.id) \(.name)\"" |
-              while read -r id name; do gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > "files/$name"; done
-          done
-          ls -l files
+          # The newest file of that name from a run that is green: the programs come from different runs. (Not `gh run download`: it would unpack them.)
+          fetch() {
+            gh api "repos/$GH_REPO/actions/artifacts?name=$1&per_page=30" --jq '.artifacts[] | select(.expired | not) | "\(.id) \(.workflow_run.id)"' > found.txt
+            while read -r id run; do
+              [ "$(gh api "repos/$GH_REPO/actions/runs/$run" --jq .conclusion)" = success ] || continue
+              gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > "files/$1"; echo "$1 from run $run"; return
+            done < found.txt
+            echo "$1: no green run has it"; return 1
+          }
           for system in Windows Mac-Apple-chip Mac-Intel Mac-Apple-chip-native; do
+            fetch "Open-World-Istanbul-$short-$system.zip"
             unzip -l "files/Open-World-Istanbul-$short-$system.zip" | grep "Beni oku"
           done
+          # The app for phones as soon as there is one.
+          fetch "Open-World-Istanbul-$short-Android.apk" || true
+          ls -l files
       - name: Release
         run: |
           cat > notes.md <<E
@@ -56,6 +62,7 @@ jobs:
 
           Harita / map: © OpenStreetMap katkıda bulunanlar / contributors, ODbL.
           E
-          if gh release view "$TAG" > /dev/null 2>&1; then gh release upload "$TAG" files/*.zip --clobber
-          else gh release create "$TAG" files/*.zip --target "$GITHUB_SHA" --title "Open World Istanbul $SHORT" --notes-file notes.md ${{ inputs.draft && '--draft' || '' }}; fi
+          [ ! -e "files/Open-World-Istanbul-$SHORT-Android.apk" ] || sed -i "/-native.zip/a | Open-World-Istanbul-$SHORT-Android.apk | Android 10+, **deneme** / **a trial** |" notes.md
+          if gh release view "$TAG" > /dev/null 2>&1; then gh release upload "$TAG" files/* --clobber
+          else gh release create "$TAG" files/* --target "$GITHUB_SHA" --title "Open World Istanbul $SHORT" --notes-file notes.md ${{ inputs.draft && '--draft' || '' }}; fi
           gh release view "$TAG" --json url --jq .url | tee -a "$GITHUB_STEP_SUMMARY"
