@@ -249,6 +249,44 @@ const simitBite = ({ face, lamp, cam }) => {
 };
 
 /* ---- a hand on a cat ---- */
+/**
+ * Lives in the page, on top of the pose of the stroking: the left hand rests on the left knee, the elbow outside. He bends so low for a cat
+ * that the arm of the clip has no room and folds up through the jacket. Bones as in `@kit/person/skeleton.ts`: hips, spine, chest 0 to 2,
+ * shoulder, upper arm, forearm, hand on the left 6 to 9, thigh and shin 18, 19.
+ */
+function armOnKnee(pose, rig) {
+  const { rest } = rig, at = (i) => [rest[i * 3], rest[i * 3 + 1], rest[i * 3 + 2]], local = (i) => [pose[i * 4], pose[i * 4 + 1], pose[i * 4 + 2], pose[i * 4 + 3]];
+  const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const unit = (a) => add([0, 0, 0], a, 1 / Math.hypot(...a)), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const times = ([x, y, z, w], [a, b, c, d]) => [w * a + x * d + y * c - z * b, w * b - x * c + y * d + z * a, w * c + x * b - y * a + z * d, w * d - x * a - y * b - z * c];
+  const back = ([x, y, z, w]) => [-x, -y, -z, w], turn = (q, v) => times(times(q, [...v, 0]), back(q)).slice(0, 3);
+  const write = (i, q) => q.forEach((v, k) => (pose[i * 4 + k] = v));
+  /** The turn that takes the axes of a bone to `x`, `y` and what is square to both. */
+  const axes = (x, y) => {
+    const z = cross(x, y), [m00, m10, m20] = x, [m01, m11, m21] = y, [m02, m12, m22] = z, sum = m00 + m11 + m22;
+    if (sum > 0) { const k = 2 * Math.sqrt(sum + 1); return [(m21 - m12) / k, (m02 - m20) / k, (m10 - m01) / k, k / 4]; }
+    if (m00 > m11 && m00 > m22) { const k = 2 * Math.sqrt(1 + m00 - m11 - m22); return [k / 4, (m01 + m10) / k, (m02 + m20) / k, (m21 - m12) / k]; }
+    if (m11 > m22) { const k = 2 * Math.sqrt(1 + m11 - m00 - m22); return [(m01 + m10) / k, k / 4, (m12 + m21) / k, (m02 - m20) / k]; }
+    const k = 2 * Math.sqrt(1 + m22 - m00 - m11);
+    return [(m02 + m20) / k, (m12 + m21) / k, k / 4, (m10 - m01) / k];
+  };
+  const child = (from, i, q) => ({ p: add(from.p, turn(from.q, at(i))), q: q ?? times(from.q, local(i)) });
+  const hips = { p: add(at(0), [pose[104], pose[105], pose[106]]), q: local(0) }, chest = child(child(hips, 1), 2), knee = child(child(hips, 18), 19);
+  const clavicle = child(chest, 6, chest.q), shoulder = child(clavicle, 7).p, upper = Math.hypot(...at(8)), fore = Math.hypot(...at(9));
+  // The wrist lies a hand's breadth behind the knee and on top of it.
+  const goal = add(knee.p, [0.01, 0.1, 0.05]), way = add(goal, shoulder, -1), reach = Math.min(upper + fore - 0.004, Math.max(0.12, Math.hypot(...way))), n = unit(way);
+  const along = (upper * upper - fore * fore + reach * reach) / (2 * reach), pole = [-1, -0.25, 0.15], out = unit(add(pole, n, -dot(pole, n)));
+  const elbow = add(add(shoulder, n, along), out, Math.sqrt(Math.max(0, upper * upper - along * along)));
+  const first = unit(add(elbow, shoulder, -1)), second = unit(add(add(shoulder, n, reach), elbow, -1)), hinge = unit(cross(first, second));
+  const arm = axes(hinge, add([0, 0, 0], first, -1)), bend = Math.acos(Math.max(-1, Math.min(1, dot(first, second)))), elbowTurn = times(arm, [Math.sin(bend / 2), 0, 0, Math.cos(bend / 2)]);
+  const fingers = unit([0.3, -0.45, -0.85]), down = [0, -1, 0], palm = unit(add(down, fingers, -dot(down, fingers))), hand = axes(palm, add([0, 0, 0], fingers, -1));
+  // Half of the turn of the wrist is the forearm's.
+  const left = times(back(elbowTurn), hand), half = Math.atan2(left[1], left[3]) * 0.5, forearm = times(elbowTurn, [0, Math.sin(half), 0, Math.cos(half)]);
+  write(6, [0, 0, 0, 1]);
+  write(7, times(back(chest.q), arm));
+  write(8, times(back(arm), forearm));
+  write(9, times(back(forearm), hand));
+}
 const stroking = () => window.__alone();
 /**
  * The game's own stroking: he goes down beside the cat and its hand lies on the fur. `face` = where he looks, the cat stands across;
@@ -259,6 +297,7 @@ const strokeCat = ({ x, face, lamp, cam }) => {
   shot.setup = async (g) => {
     await arrive(g);
     await withPage(g);
+    await g.eval(`window.__arm = ${armOnKnee}`);
     const man = onSteps(x, 1.2), cat = step(man, face, 0.55);
     await g.eval(([me, it, heading, u]) => {
       const qa = window.__qa, c = window.__calm, animals = qa.service('animals');
@@ -270,6 +309,9 @@ const strokeCat = ({ x, face, lamp, cam }) => {
         const y = ground(x, z, from);
         return y < u && Math.hypot(x - c.x - it[0], z - c.z + it[1]) < 3 ? u : y;
       };
+      // Whatever the game lays on his pose, his left arm is laid on top of it.
+      const him = qa.player.character, adjust = Object.getPrototypeOf(him).adjust.bind(him);
+      him.adjust = (layer) => adjust(layer && ((pose, rig, frame) => (layer(pose, rig, frame), window.__arm(pose, rig))));
       // The game brings its own camera to a stroke only while it has the camera.
       qa.service('camera').mode = 'scripted';
       // An activity that ends steps 0.6 m forward.
@@ -283,6 +325,8 @@ const strokeCat = ({ x, face, lamp, cam }) => {
     }, [man, cat, face, WALK]);
     await g.run(0.6);
     await g.eval(`(${alone})()`);
+    // In a fresh game the coats of the animals are still being painted, and until then there is nothing to stroke.
+    for (let i = 0; i < 120 && !(await g.run(0.25, () => window.__qa.service('interaction').current?.id === 'animals-pet')); i++) await g.tab.waitForTimeout(250);
     const used = await g.eval((u) => {
       const now = window.__qa.service('interaction').current;
       window.__qa.player.position.y = u;
@@ -302,6 +346,7 @@ const strokeCat = ({ x, face, lamp, cam }) => {
     await g.eval(() => {
       window.__calm.cat && window.__qa.service('animals').despawn(window.__calm.cat);
       window.__calm.cat = null;
+      delete window.__qa.player.character.adjust;
       const world = window.__qa.service('world');
       if (window.__calm.ground) [world.surfaceHeight, window.__calm.ground] = [window.__calm.ground, null];
     });

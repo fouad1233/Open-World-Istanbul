@@ -187,7 +187,8 @@ export const SHOTS = {
   // A later hour and a darker meter: the words must stand out against the sky.
   'tall-table': table({ bearing: 262, far: 1.95, high: 0.4, up: -0.1, right: -0.06, fov: 44 }, 20, 0.65),
   'tall-stroke': stroke({ bearing: 178, far: 2.2, high: 0.55, up: 0.55, fov: 42 }),
-  'tall-tea': tea(301, -2, 56),
+  // Looking a little up: his head stays under the words.
+  'tall-tea': tea(301, 4.5, 56),
   'tall-ride': hud(also({ ...turned(ride, 5.8, [[0.4, 2.6, -6.6], [0, -0.6, 6], 60], [[0, 2.7, -6.8], [0, -0.6, 6], 60]), lag: 0.15 }, { pace: 0.86 }),
     // A kiss of two cars in the traffic lights one star of five: on this quiet drive it says nothing.
     ' body > :not(#game) .hud-stars { display: none !important; }'),

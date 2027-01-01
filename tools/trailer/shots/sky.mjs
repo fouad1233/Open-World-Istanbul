@@ -114,6 +114,9 @@ const parachute = (time, heading, camera) => {
   };
 };
 
+/** The sparks that circle under the carpet are rows of paper slips with our shutter. */
+const sparkless = (one) => ({ ...one, setup: async (g) => (await one.setup(g), g.eval(() => void window.__sky.v.model.node('rotor.main.blur').removeFromParent())) });
+
 /* ---- tea ---- */
 /** The steps in metres east and north of their middle: x along the quay, z from its edge inland. */
 const onSteps = (x, z) => [-0.688 * x + 0.725 * z, 0.725 * x + 0.688 * z];
@@ -135,10 +138,25 @@ const tea = ({ x = 3, far = 0.85, high = 0.14, aim = 298, pitch = -2.5, fov = 30
           if (!m.isMesh || !/salacak-merdivenleri\/lod0/.test(`${m.name}${m.parent?.name}`) || m.geometry.attributes.position.count < 1000 || m.userData.served) return;
           const p = m.geometry.attributes.position, near = [];
           for (let i = 0; i < p.count; i++) if (p.getY(i) > -0.425 && p.getY(i) < -0.3 && Math.abs(p.getZ(i) + 1.1) < 0.2 && Math.abs(p.getX(i)) < 12) near.push(i);
-          const first = near.find((i) => near.filter((k) => Math.hypot(p.getX(k) - p.getX(i), p.getZ(k) + 1.1) < 0.2).length > 120), mid = near.filter((i) => Math.abs(p.getX(i) - p.getX(first)) < 0.4);
-          const middle = (Math.min(...mid.map((i) => p.getX(i))) + Math.max(...mid.map((i) => p.getX(i)))) / 2, tray = mid.filter((i) => Math.hypot(p.getX(i) - middle, p.getZ(i) + 1.1) < 0.2);
+          const first = near.find((i) => near.filter((k) => Math.hypot(p.getX(k) - p.getX(i), p.getZ(k) + 1.1) < 0.2).length > 120);
+          // Board, saucers and glasses are each a connected part of the mesh: points that share a triangle or lie on each other.
+          const parent = Array.from({ length: p.count }, (_, i) => i), root = (i) => (parent[i] === i ? i : (parent[i] = root(parent[i]))), join = (a, b) => (parent[root(a)] = root(b));
+          const at = new Map(), index = m.geometry.index.array, parts = new Map();
+          for (let i = 0; i < p.count; i++) {
+            const key = `${Math.round(p.getX(i) * 1000)} ${Math.round(p.getY(i) * 1000)} ${Math.round(p.getZ(i) * 1000)}`;
+            if (at.has(key)) join(i, at.get(key));
+            else at.set(key, i);
+          }
+          for (let i = 0; i < index.length; i += 3) (join(index[i], index[i + 1]), join(index[i], index[i + 2]));
+          for (let i = 0; i < p.count; i++) (parts.get(root(i)) ?? parts.set(root(i), []).get(root(i))).push(i);
+          const box = (list, get) => { let low = Infinity, high = -Infinity; for (const i of list) [low, high] = [Math.min(low, get(i)), Math.max(high, get(i))]; return [low, high]; };
+          // What is small, low on that step and close by: not a cushion (0.5 m) and not the stone.
+          const small = [...parts.values()].map((list) => ({ list, x: box(list, (i) => p.getX(i)), y: box(list, (i) => p.getY(i)), z: box(list, (i) => p.getZ(i)) }))
+            .filter((q) => q.y[0] > -0.44 && q.y[1] < -0.28 && q.x[1] - q.x[0] < 0.42 && Math.abs((q.z[0] + q.z[1]) / 2 + 1.1) < 0.25 && Math.abs((q.x[0] + q.x[1]) / 2 - p.getX(first)) < 0.4);
+          const board = small.reduce((a, q) => (q.x[1] - q.x[0] > a.x[1] - a.x[0] ? q : a)), middle = (board.x[0] + board.x[1]) / 2;
+          const tray = small.filter((q) => Math.abs((q.x[0] + q.x[1]) / 2 - middle) < 0.2).flatMap((q) => q.list);
           for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.003 && p.getY(i) < 0.15 && p.getZ(i) < 0.1 && p.getZ(i) > -1 && Math.abs(p.getX(i) - tx) < 2.2) p.setY(i, p.getY(i) - 4);
-          for (const i of tray) p.setXYZ(i, p.getX(i) - middle + tx, p.getY(i) + 0.42, p.getZ(i) + 1.1 + tz);
+          for (const i of tray) p.setXYZ(i, p.getX(i) - middle + tx, p.getY(i) + 0.43, p.getZ(i) + 1.1 + tz);
           p.needsUpdate = true;
           m.userData.served = true;
         });
@@ -171,7 +189,7 @@ export const SHOTS = {
     camera: [{ t: 0, from: [3.6, 1.7, -7.5], look: [-0.5, 1.3, 7], fov: 62 }, { t: 2.1, from: [3, 1.5, -6.8], look: [-0.5, 1.3, 7], fov: 62 }],
   },
   carpet: {
-    ...craft('flying-carpet', MOSQUE, { e: -31, u: 106, n: -17, heading: 355, speed: 14, climb: 0.4, bank: 0.1, bob: 0.12 }),
+    ...sparkless(craft('flying-carpet', MOSQUE, { e: -31, u: 106, n: -17, heading: 355, speed: 14, climb: 0.4, bank: 0.1, bob: 0.12 })),
     time: 19.6, weather: 'few-clouds', seconds: 1.5, follow: 'vehicle', turn: false, preroll: 1,
     camera: [{ t: 0, from: [4, 1.6, -7], look: [0, 0.8, 0], fov: 50 }, { t: 1.5, from: [5.5, 1.4, -5], look: [0, 0.8, 0], fov: 50 }],
   },
