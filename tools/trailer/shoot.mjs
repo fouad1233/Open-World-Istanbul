@@ -122,6 +122,9 @@ async function sheet(browser, rows, file) {
 /** Drawn pictures in one of the film: what the command says, then what the shot wishes. */
 const samplesOf = (shot) => Number(o.samples ?? shot.samples ?? (stills ? 4 : 8));
 
+/** From then on the game shows only its message, and every further shot would be a film of that. */
+const LOST = 'the graphics card was lost';
+
 /** Returns a few of the pictures for the sheet. */
 async function film(g, id, card) {
   const shot = SHOTS[id], total = Math.round(shot.seconds * fps), dt = 1 / fps, code = shot.each?.toString() ?? null, samples = samplesOf(shot);
@@ -155,6 +158,7 @@ async function film(g, id, card) {
     }
     // The smoothing over many frames needs a few drawn ones before a still.
     const state = await g.eval(([t, d, c, arg, n]) => window.__director.step(t, d, c, arg, n), [i * dt, dt, code, shot.arg ?? null, keep ? samples : next - i < 8 ? 1 : 0]);
+    if (state.lost) throw new Error(LOST);
     if (!keep) continue;
     if (state.loading || state.menu) throw new Error(`picture ${i} would show ${state.loading ? 'a loading screen' : `the menu "${state.menu}"`}`);
     if (state.compiling) compiling++;
@@ -177,29 +181,34 @@ async function film(g, id, card) {
 
 mkdirSync(out, { recursive: true });
 const server = o.url ? null : await serve(o.dist);
-const { g, browser, card } = await openStudio(loadPlaywright(), { url: o.url ?? server.url, width, height, scale, quality: o.quality });
-let failed = 0;
+const open = () => openStudio(loadPlaywright(), { url: o.url ?? server.url, width, height, scale, quality: o.quality });
+let studio = await open(), failed = 0;
 const rows = [];
 try {
+  const { card } = studio;
   console.log(`card: ${card.name || 'unnamed'} (${card.backend}${card.software ? ', SOFTWARE' : ''}), quality ${card.quality}`);
   if (o['real-card'] && (card.software || card.backend !== 'webgpu')) throw new Error('no real graphics card');
-  for (const id of ids) {
+  for (const id of ids) for (let again = true; again;) {
+    again = false;
     try {
-      rows.push(await film(g, id, card));
+      rows.push(await film(studio.g, id, card));
     } catch (error) {
-      failed++;
       console.error(`${id}: ${error.message}`);
       rmSync(`${out}/${id}.mp4`, { force: true });
-      // A page that has crashed takes no more shots.
-      if (g.tab.isClosed()) break;
-      await g.eval(() => (window.__machine.stop(), window.__director.give())).catch(() => {});
+      if (studio.g.tab.isClosed() || error.message === LOST) {
+        // A new game, and the shot once more; the second time it is the fault of the shot.
+        again = studio.retry !== id;
+        await studio.browser.close().catch(() => {});
+        studio = Object.assign(await open(), { retry: id });
+      } else await studio.g.eval(() => (window.__machine.stop(), window.__director.give())).catch(() => {});
+      if (!again) failed++;
     }
   }
   // A film has more pictures than fit in a row.
   const short = rows.filter((row) => row.length).flatMap((row) => (row.length > 4 ? [row.slice(0, 4), row.slice(4)] : [row]));
-  if (short.length) await sheet(browser, short, `${out}/sheet.jpg`);
+  if (short.length) await sheet(studio.browser, short, `${out}/sheet.jpg`);
 } finally {
-  await browser.close();
+  await studio.browser.close();
   server?.close();
 }
 process.exit(failed ? 1 : 0);

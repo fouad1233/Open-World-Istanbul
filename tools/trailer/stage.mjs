@@ -137,7 +137,7 @@ function director() {
         window.owi.hold('render');
       }
       const s = window.owi.services, render = s.get('render');
-      return { compiling: render.compiling, loading: !!s.tryGet('loading')?.visible, menu: s.tryGet('menus')?.current ?? null };
+      return { compiling: render.compiling, loading: !!s.tryGet('loading')?.visible, menu: s.tryGet('menus')?.current ?? null, lost: !!document.getElementById('gpu-lost') };
     },
   });
 }
