@@ -1,5 +1,5 @@
 1
-00:00:04,150 --> 00:00:05,750
+00:00:03,980 --> 00:00:05,750
 This is not a film...
 
 2
@@ -27,7 +27,7 @@ One to one.
 AI modelled the buildings.
 
 8
-00:00:23,850 --> 00:00:24,600
+00:00:23,300 --> 00:00:24,600
 Not by hand.
 
 9
@@ -36,15 +36,15 @@ In code.
 
 10
 00:00:28,200 --> 00:00:30,000
-Hagia Sophia is there.
+Hagia Sophia? Check.
 
 11
-00:00:30,600 --> 00:00:32,000
-The Maiden's Tower is there.
+00:00:30,400 --> 00:00:32,000
+The Maiden's Tower? Check.
 
 12
 00:00:32,950 --> 00:00:34,400
-Even the anglers are there.
+The anglers? Check.
 
 13
 00:00:37,850 --> 00:00:38,950
@@ -55,8 +55,8 @@ It even rains.
 And you stay dry.
 
 15
-00:00:40,850 --> 00:00:42,600
-No Istanbul without cats.
+00:00:40,750 --> 00:00:42,600
+No cats, no Istanbul.
 
 16
 00:00:43,850 --> 00:00:45,100
@@ -75,7 +75,7 @@ Fly.
 Jump.
 
 20
-00:00:55,250 --> 00:00:56,800
+00:00:55,150 --> 00:00:56,800
 We didn't forget the traffic.
 
 21
@@ -83,7 +83,7 @@ We didn't forget the traffic.
 Sorry.
 
 22
-00:00:58,050 --> 00:00:59,400
+00:00:57,850 --> 00:00:59,400
 But there's a way around it.
 
 23
@@ -128,4 +128,4 @@ In your browser. On Windows, Mac and Android.
 
 33
 00:01:29,450 --> 00:01:31,700
-The tea is on. Come over.
+The tea is ready. Come on over.

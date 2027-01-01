@@ -24,13 +24,22 @@ BOOK = json.loads((HERE / 'voice.json').read_text())
 BEATS = json.loads((HERE / 'beats.json').read_text())
 
 
+def words(line, lang):
+    """What is sent to the speaker: the text, or `say_<lang>` with the sounds of a name in IPA."""
+    return line.get(f'say_{lang}', line[lang])
+
+
+def start(line, lang):
+    return line.get(f'at_{lang}', line['at'])
+
+
 def ask(takes, lang, only, seed):
     """One request per part: the lines hear each other, and the service gives the time of every letter."""
     who = BOOK['speakers'][lang]
     for part in BOOK['parts']:
         if only and part['id'] not in only:
             continue
-        text = part['say'] + '\n' + '\n\n'.join(line[lang] for line in part['lines'])
+        text = part['say'] + '\n' + '\n\n'.join(words(line, lang) for line in part['lines'])
         body = {'text': text, 'model_id': BOOK['model'], 'language_code': lang, 'seed': seed,
                 'voice_settings': {'stability': who['stability'], 'similarity_boost': who['similarity']}}
         head = {'Content-Type': 'application/json'}
@@ -57,7 +66,7 @@ def cut(takes, lang, part):
         if piece.strip():
             spans.append((at, at + len(piece)))
         at += len(piece)
-    if [text[i:j].strip() for i, j in spans] != [line[lang] for line in part['lines']]:
+    if [text[i:j].strip() for i, j in spans] != [words(line, lang) for line in part['lines']]:
         raise SystemExit(f'{name.name} says another text than voice.json: ask again')
     edge = [0.0] + [(end[i - 1] + start[j]) / 2 for (_, i), (j, _) in zip(spans, spans[1:])] + [len(x) / SR]
     hop, loud = int(0.005 * SR), 0.012 * np.abs(x).max()
@@ -72,10 +81,11 @@ def lay(takes, lang):
     bus, late = np.zeros((int(BEATS['length'] * SR), 2)), 0
     for part in BOOK['parts']:
         for line, (y, lead, size) in zip(part['lines'], cut(takes, lang, part)):
-            place(bus, film_voice(y, part.get('db', 0), part.get('hall', (1.1, -15))), line['at'] - lead)
-            over = line['at'] + size - line['until']
+            place(bus, film_voice(y, part.get('db', 0), part.get('hall', (1.1, -15))), start(line, lang) - lead)
+            at = start(line, lang)
+            over = at + size - line['until']
             late += over > 0
-            print(f"{line['at']:6.2f} - {line['at'] + size:6.2f}{'  TOO LONG by %.2f' % over if over > 0 else '':18}  {line[lang]}")
+            print(f"{at:6.2f} - {at + size:6.2f}{'  TOO LONG by %.2f' % over if over > 0 else '':18}  {line[lang]}")
     save(takes / f'voice-{lang}.wav', bus)
     return late
 
@@ -88,9 +98,9 @@ def text():
         rows = [line for part in BOOK['parts'] for line in part['lines']]
         md = [f'# Voice, {title}', '', 'Written by `voice.py text` from `voice.json`; seconds of the film.', '',
               '| Start | End | Text |', '| --- | --- | --- |']
-        md += [f"| {r['at']:.2f} | {r['until']:.2f} | {r[lang]} |" for r in rows]
+        md += [f"| {start(r, lang):.2f} | {r['until']:.2f} | {r[lang]} |" for r in rows]
         (HERE / f'voice-{lang}.md').write_text('\n'.join(md) + '\n')
-        srt = [f"{n}\n{stamp(r['at'])} --> {stamp(r['until'])}\n{r[lang]}\n" for n, r in enumerate(rows, 1)]
+        srt = [f"{n}\n{stamp(start(r, lang))} --> {stamp(r['until'])}\n{r[lang]}\n" for n, r in enumerate(rows, 1)]
         (HERE / f'voice-{lang}.srt').write_text('\n'.join(srt))
 
 
