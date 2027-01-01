@@ -55,15 +55,17 @@ const VIDEO = {
   '.mp4': ['-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '10', ...BT709, '-movflags', '+faststart'],
 };
 
-/** Hands out the pictures of a film one after the other; after the last one it stays there. */
+/** Hands out the pictures of a film; quickest one after the other. After the last one it stays there. */
 function film(spec) {
-  const [, file, start] = /^(.+?)(?:@([\d.]+))?$/.exec(spec);
+  const [, file, start = 0] = /^(.+?)(?:@([\d.]+))?$/.exec(spec), still = /\.(png|jpe?g)$/i.test(file);
   if (!existsSync(file)) throw new Error(`no such film: ${file}`);
-  const still = /\.(png|jpe?g)$/i.test(file);
-  const args = [...(start ? ['-ss', start] : []), '-i', file, '-vf', `${still ? '' : `fps=${fps},`}scale=${width}:${height}:force_original_aspect_ratio=increase:flags=lanczos,crop=${width}:${height},format=rgba`, '-f', 'rawvideo', '-'];
-  const child = spawn('ffmpeg', ['-v', 'error', ...args], { stdio: ['ignore', 'pipe', 'inherit'] });
-  const source = child.stdout[Symbol.asyncIterator]();
-  let rest = Buffer.alloc(0), at = -1, picture = null, ended = false;
+  let child = null, source = null, rest = Buffer.alloc(0), at = -1, picture = null, ended = false;
+  const open = (place, n) => {
+    child?.kill();
+    const fit = `${still ? '' : `fps=${fps},`}scale=${width}:${height}:force_original_aspect_ratio=increase:flags=lanczos,crop=${width}:${height},format=rgba`;
+    child = spawn('ffmpeg', ['-v', 'error', ...place, '-i', file, '-vf', fit, '-f', 'rawvideo', '-'], { stdio: ['ignore', 'pipe', 'ignore'] });
+    [source, rest, at, ended] = [child.stdout[Symbol.asyncIterator](), Buffer.alloc(0), n - 1, false];
+  };
   const next = async () => {
     const parts = [rest];
     for (let have = rest.length; have < bytes;) {
@@ -76,7 +78,18 @@ function film(spec) {
     [picture, rest] = [all.subarray(0, bytes), all.subarray(bytes)];
     at++;
   };
-  return { async get(n) { while (at < n && !ended) await next(); return picture; }, close: () => child.kill() };
+  return {
+    async get(n) {
+      if (!child || (!still && !ended && (n < at || n > at + 40))) {
+        picture = null;
+        open(still ? [] : ['-ss', String(Number(start) + n / fps)], still ? 0 : n);
+      }
+      while (at < n && !ended) await next();
+      if (!picture) { open(['-sseof', '-0.2'], n - 40); while (!ended) await next(); }
+      return picture;
+    },
+    close: () => child?.kill(),
+  };
 }
 
 const films = o.film.map(film);
