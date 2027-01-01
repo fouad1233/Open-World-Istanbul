@@ -12,6 +12,10 @@ flowchart LR
   H --> F[id.mp4, id.json, sheet.jpg]
   O[order.json] --> W[.github/workflows/trailer.yml<br/>one Mac per group]
   W --> H
+  F --> C[cut.mjs, timeline.mjs]
+  J[cut.json] --> C
+  G[graphics/<br/>titles, map, screens] --> C
+  A[sound/<br/>mix.wav] --> C --> V[film-tr.mp4, film-en.mp4]
 ```
 
 ## The camera
@@ -70,6 +74,21 @@ If `focus` is not given and all the look points lie within 300 m of their middle
 
 `order.json`: `groups` is a list of jobs, each a list of ids or `{ "ids": [...], "stills": 3, "samples": 4 }`; `size`, `fps`, `quality`, `scale`, `stills`, `samples` are for all. Every commit pushed to `release/trailer` is an order of its own; five Macs work side by side.
 
+## The cut
+
+`cut.json` is the film: `parts` one after the other (a clip or a painted piece, from which of its seconds it begins, a jump towards us, a flash, a colour), `over` what lies above them (`until` ends it with the picture), `events` every sound. All times are seconds of the film and stand on beats of `sound/beats.json`.
+
+```bash
+node tools/trailer/cut.mjs --media <folder> --list                    # what is missing or too short
+node tools/trailer/cut.mjs --media <folder> --draft --sheet all.jpg   # half the size in a minute; two pictures a second to look at
+python3 tools/trailer/sound/mix.py --out <folder>/sound
+node tools/trailer/cut.mjs --media <folder> --lang tr -o film-tr.mp4
+```
+
+The folder holds `clips/<shot>.mp4`, `graphics/` and `sound/mix.wav`; finished parts lie in `parts/` and are used again as long as nothing in them has changed. Three painted pieces hold clips and have to be painted when one of those is new: `hook` (`hook-sunrise`), `code` (`ortakoy-grey`, `ortakoy-finished`), `devices` (`ride-laptop`, `ride-window`, `ride-phone`).
+
+What we have learned about the content: no aeroplane of an air force near the Bosphorus Bridge and no explosion near a mosque (both touch what has really happened in this city), and within the first two seconds one must see that it is a game.
+
 ## Debugging
 
 - `<id>.json` says the card, seconds per picture and `stillCompiling`: pictures taken while a shader was still being written (something may be missing in them).
@@ -77,4 +96,4 @@ If `focus` is not given and all the look points lie within 300 m of their middle
 
 ## The other parts
 
-`graphics/` (titles and drawings), `sound/` (music, sounds, voice text), `cut.json` and `cut.mjs` (the order of everything and the film itself) each have their own README or comments.
+`graphics/` (titles and drawings), `sound/` (music, sounds, text for a voice) and `shots/` (what is filmed) have a README of their own. `timeline.mjs` turns `cut.json` into whole pictures and is tested.

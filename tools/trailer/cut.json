@@ -40,7 +40,7 @@
     {"at": 56.554, "clip": "speedboat", "from": 0.4, "punch": 0.04},
     {"at": 57.881, "clip": "carpet", "from": 0.15, "punch": 0.04},
     {"at": 59.178, "clip": "ride-laptop", "from": 5.7, "punch": 0.05},
-    {"at": 59.497, "clip": "ride-window", "from": 5.6, "punch": 0.05},
+    {"at": 59.497, "clip": "heli-levent", "from": 1.75, "punch": 0.05},
     {"at": 59.836, "clip": "chase", "from": 1.5, "punch": 0.05},
     {"at": 60.19, "clip": "karakoy-rain", "from": 1.7, "punch": 0.05},
     {"at": 60.535, "clip": "tea", "from": 0.4},
