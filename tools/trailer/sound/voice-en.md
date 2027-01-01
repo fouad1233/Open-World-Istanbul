@@ -21,7 +21,7 @@ Written by `voice.py text` from `voice.json`; seconds of the film.
 | 40.85 | 42.60 | No Istanbul without cats. |
 | 43.85 | 45.10 | Drive. |
 | 46.76 | 48.00 | Run. |
-| 49.78 | 50.90 | Fly. |
+| 49.95 | 51.00 | Fly. |
 | 52.43 | 53.70 | Jump. |
 | 55.25 | 56.80 | We didn't forget the traffic. |
 | 56.85 | 57.95 | Sorry. |

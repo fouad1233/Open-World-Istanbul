@@ -21,7 +21,7 @@ Written by `voice.py text` from `voice.json`; seconds of the film.
 | 40.85 | 42.60 | Kedisiz İstanbul olmaz. |
 | 43.85 | 45.10 | Sür. |
 | 46.76 | 48.00 | Kaç. |
-| 49.78 | 50.90 | Uç. |
+| 49.95 | 51.00 | Uç. |
 | 52.43 | 53.70 | Atla. |
 | 55.25 | 56.80 | Trafiği de unutmadık. |
 | 56.85 | 57.95 | Özür dileriz. |
