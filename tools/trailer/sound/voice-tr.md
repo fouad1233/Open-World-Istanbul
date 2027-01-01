@@ -1,0 +1,35 @@
+# Voice, Turkish
+
+Times are seconds of the film and follow `beats.json`. Lay the finished file over the mix with `mix.py --voice voice.wav`.
+
+| Start | End | Text |
+| --- | --- | --- |
+| 3.9 | 7.4 | Bu bir film değil. Bir tarayıcı sekmesi. |
+| 8.3 | 12.0 | Yirmi bir bin beş yüz seksen iki kilometre yol. |
+| 12.5 | 16.0 | Beş yüz seksen dört bin bina. |
+| 17.2 | 20.2 | Bütün İstanbul. Bire bir. |
+| 21.7 | 25.6 | Binaları yapay zekâ modelledi. Elle değil, kodla. |
+| 27.4 | 31.6 | İki yüz kırk beş bin satır. Saymaktan yorulduk. |
+| 33.2 | 37.6 | Ayasofya, Kız Kulesi, Köprü, tramvay... Hepsi yerinde. |
+| 38.4 | 42.0 | Yağmuru bile var. Üstelik ıslanmıyorsun. |
+| 44.4 | 48.6 | Sür. Kaç. Uç. Atla. |
+| 52.2 | 55.6 | Trafik cezası yok. Şimdilik. |
+| 61.4 | 63.9 | Ya da otur, bir çay iç. |
+| 65.0 | 67.2 | Sınırları zorladık. |
+| 67.8 | 70.6 | Native derledik. |
+| 71.2 | 74.4 | APK'sını bile derledik. |
+| 75.4 | 77.6 | Open World İstanbul. |
+| 78.0 | 82.4 | Ücretsiz. Tarayıcıda, Windows'ta, Mac'te, Android'de. |
+| 82.8 | 85.1 | Çayı biz koyduk. |
+
+## ElevenLabs
+
+- A deep, calm male voice that is slightly amused; a multilingual model (v2), language Turkish.
+- Stability 0.55, similarity 0.8, style 0.2, speed 0.97. Lower stability (0.4) for the two jokes (traffic fine, tea) if they sound flat.
+- Make one take per row and lay it at its start time; then nothing drifts. Join them into one file that begins with the film (silence before the first word).
+- Pauses: a full stop is enough; for a longer one write `<break time="0.4s" />` ("Trafik cezası yok. <break time="0.4s" /> Şimdilik.").
+- "Sür. Kaç. Uç. Atla.": one word per cut, `<break time="0.7s" />` between them.
+- "İstanbul": keep the dotted capital İ; the stress is on "tan" (is-TAN-bul). In "Open World İstanbul" say the first two words in English.
+- "bir tarayıcı sekmesi": ta-ra-yı-cı sek-me-si, with a small pause before it and no rush: it is the punch line of the hook.
+- If "Native" or "APK" come out wrong, type "neytiv" and "a pe ka'sını". "Mac'te" may be typed "Mek'te".
+- Numbers are already written out; never type digits.
