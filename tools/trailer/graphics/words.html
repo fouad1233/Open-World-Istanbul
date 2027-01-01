@@ -1,0 +1,333 @@
+<!doctype html><meta charset="utf-8"><title>words</title>
+<script type="module">
+/** The big words of the trailer, each with an entrance that says the same as the word. `--set word=<id>`; `leave` seconds of going away, `move` and `grow` for the cutter. */
+import { both, clamp, CREAM, dot, H, into, lang, Line, MONO, mix, noise, out, PINK, ramp, smooth, spring, stage, values, W } from './kit.js';
+
+const LEFT = 120, FULL = W - 2 * LEFT, LOW = 964;
+const set = values({ word: 'film', leave: 0, move: [0, 0], grow: 1, hit: 0.8, beat: 0.5, dark: 0.66, tower: [991.5, 271.5, 330] });
+const say = (tr, en) => (lang === 'tr' ? tr : en);
+const SKY = '#78aaff';
+
+/** Letters that come up from behind the line they stand on. Gives the `letter` of Line.draw. */
+const rise = (t, size, { from = 0, gap = 0.022, take = 0.42, deep = 0.95 } = {}) => (c, g, i) => {
+  const k = out(ramp(t, from + i * gap, from + i * gap + take));
+  if (k <= 0) return false;
+  c.beginPath();
+  c.rect(-size, -size * 1.1, size * 3, size * 1.1 + (g.c === 'Ş' || g.c === 'Ç' || g.c === ',' ? size * 0.25 * k : 0) + 1);
+  c.clip();
+  c.translate(0, (1 - k) * size * deep);
+};
+/** The pink stone falls on its place and squashes a little. */
+const fall = (t, at, high, take = 0.2) => (c, g) => {
+  if (!g.pink) return;
+  if (t < at - take) return false;
+  const k = into(ramp(t, at - take, at), 2), rest = t - at, soft = rest > 0 ? Math.exp(-11 * rest) * Math.cos(rest * 34) * 0.42 : -0.15;
+  c.translate(0, -high * (1 - k));
+  c.scale(1 + soft * 0.6, 1 - soft);
+};
+const bright = (c, x, y, h, a = 1) => {
+  const glow = c.createLinearGradient(x - 90, 0, x + 90, 0);
+  glow.addColorStop(0, 'rgb(246 239 224 / 0)');
+  glow.addColorStop(0.5, `rgb(246 239 224 / ${0.42 * a})`);
+  glow.addColorStop(1, 'rgb(246 239 224 / 0)');
+  c.fillStyle = glow;
+  c.fillRect(x - 90, y, 180, h);
+  c.fillStyle = `rgb(255 252 244 / ${a})`;
+  c.fillRect(x - 2, y, 4, h);
+};
+
+/** Every entrance: `(length) => ({ paint(c, t), back(c, t), fast(t) })`. `back` lies below the soft dark of the words; `fast`: when they move so fast that they blur. */
+const WORDS = {
+  /** Comes as the title of a film, between the black bars of a cinema; the last word throws the bars out. */
+  film() {
+    const [a, b] = say(['BU BİR FİLM', 'DEĞİL.'], ['THIS IS NOT', 'A FILM.']), m = 1010, low = Line.fit(b, m), top = Line.fit(a, m, { pink: false }), x = (W - m) / 2, y = 690, bar = 138, hit = set.hit;
+    const y1 = y - low.size * 0.97;
+    return {
+      fast: (t) => t > hit - 0.12 && t < hit + 0.1,
+      back(c, t) {
+        const k = out(ramp(t, 0, 0.4)) * (1 - out(ramp(t, hit, hit + 0.3)));
+        c.fillStyle = '#000';
+        c.fillRect(0, 0, W, bar * k); c.fillRect(0, H - bar * k, W, bar * k);
+      },
+      paint(c, t) {
+        const snap = out(ramp(t, hit - 0.02, hit + 0.16), 6), size = mix(74, top.size, snap), wide = mix(mix(0.4, 0.36, ramp(t, 0, hit)), -0.03, snap);
+        const line = new Line(a, { size, tracking: wide, pink: false });
+        c.globalAlpha = smooth(ramp(t, 0.1, 0.4));
+        line.draw(c, mix((W - line.w) / 2, x, snap), mix(H / 2 + 26, y1, snap));
+        c.globalAlpha = 1;
+        if (t < hit - 0.12) return;
+        const z = 1 + 1.3 * (1 - into(ramp(t, hit - 0.12, hit), 2)) - 0.035 * Math.exp(-14 * Math.max(0, t - hit)) * (t > hit ? 1 : 0);
+        c.globalAlpha = ramp(t, hit - 0.12, hit - 0.03);
+        c.translate(W / 2, y - low.size * 0.34);
+        c.scale(z, z);
+        const up = Math.max(0, t - hit), fly = up < 0.5 ? Math.sin(Math.PI * up / 0.5) * 150 : Math.abs(Math.sin(Math.PI * (up - 0.5) / 0.22)) * 22 * (up < 0.72 ? 1 : 0);
+        low.draw(c, -m / 2, low.size * 0.34, { stone: (s, g) => { if (g.pink) { s.translate(0, -fly); s.rotate(up < 0.5 ? Math.PI * out(up / 0.5, 2) : 0); } } });
+      },
+    };
+  },
+  /** One line from edge to edge that is a tab of a browser, as large as the picture. */
+  tab() {
+    const l = Line.fit(say('BU BİR TARAYICI SEKMESİ.', 'THIS IS A BROWSER TAB.'), 1400), y = 262, h = 156, x0 = LEFT - 8, x1 = x0 + l.w + 196, r = 26, foot = y - h / 2 + l.size * 0.33;
+    const path = (c) => {
+      c.beginPath();
+      c.moveTo(-10, y); c.lineTo(x0 - r, y); c.quadraticCurveTo(x0, y, x0, y - r); c.lineTo(x0, y - h + r); c.quadraticCurveTo(x0, y - h, x0 + r, y - h);
+      c.lineTo(x1 - r, y - h); c.quadraticCurveTo(x1, y - h, x1, y - h + r); c.lineTo(x1, y - r); c.quadraticCurveTo(x1, y, x1 + r, y); c.lineTo(W + 10, y);
+    };
+    const long = W + 20 + 2 * h - 30;
+    return {
+      back(c, t) {
+        const sky = c.createLinearGradient(0, 0, 0, y + 130);
+        for (const [at, v] of [[0, 0.62], [0.6, 0.5], [0.7, 0.2], [1, 0]]) sky.addColorStop(at, `rgb(6 12 18 / ${v * ramp(t, 0, 0.25)})`);
+        c.fillStyle = sky;
+        c.fillRect(0, 0, W, y + 130);
+      },
+      paint(c, t) {
+        const k = out(ramp(t, 0, 0.55), 4);
+        c.strokeStyle = CREAM; c.lineWidth = 5; c.lineCap = 'round'; c.lineJoin = 'round';
+        c.setLineDash([long * k, long * 2]);
+        path(c); c.stroke(); c.setLineDash([]);
+        l.draw(c, x0 + 56, foot, { letter: rise(t, l.size, { from: 0.16, gap: 0.017 }), stone: (s, g, i) => (g.pink ? fall(t, 1, 190)(s, g) : rise(t, l.size, { from: 0.16, gap: 0.017 })(s, g, i)) });
+        const q = spring(t - 0.72, 3, 12) * 15, cx = x1 - 62, cy = y - h / 2;
+        c.lineWidth = 6;
+        if (q > 0.5) { c.beginPath(); c.moveTo(cx - q, cy - q); c.lineTo(cx + q, cy + q); c.moveTo(cx + q, cy - q); c.lineTo(cx - q, cy + q); c.stroke(); }
+      },
+    };
+  },
+  /**
+   * Opens from the middle to both edges: the letters themselves get wider. Its stone hangs over the tip of Galata Tower, where the piece `roads` has
+   * left it (`tower`: x, y, size), and falls from there onto the word. So this word begins exactly with the cut.
+   */
+  city() {
+    const s = say('BÜTÜN İSTANBUL.', 'ALL OF ISTANBUL.'), l = Line.fit(s, FULL), g = l.glyphs.find((q) => q.pink), to = [LEFT + g.dot[0] - l.bearing, LOW + g.dot[1]], drop = 0.42, land = 0.86;
+    return {
+      fast: (t) => (t > 0.12 && t < 0.42) || (t > land - 0.15 && t < land),
+      paint(c, t) {
+        const k = out(ramp(t, 0.14, 0.9), 5), line = new Line(s, { size: l.size, width: Math.round(mix(75, 125, k)), tracking: mix(-0.05, -0.03, k) }), wide = mix(0.6, 1, k) * l.w;
+        const letter = rise(t, l.size, { from: 0.14, gap: 0, take: 0.34 });
+        c.save();
+        c.translate(W / 2, LOW); c.scale(wide / line.w, 1);
+        line.draw(c, -line.w / 2, 0, { letter, stone: (q, h, i) => !h.pink && letter(q, h, i) });
+        c.restore();
+        const u = ramp(t, drop, land), rest = t - land, soft = rest > 0 ? Math.exp(-11 * rest) * Math.cos(rest * 34) * 0.42 : 0, [x, y, size] = set.tower;
+        c.translate(mix(x, to[0], u), mix(y - 14 * Math.sin(Math.PI * ramp(t, drop - 0.22, drop)), to[1], into(u, 2)));
+        c.rotate(-Math.PI * smooth(u));
+        if (u > 0 && u < 1) c.translate(0, 0.155 * 0.5 * l.size * (u > 0.5 ? 1 : 0));
+        c.scale(1 + soft * 0.6, 1 - soft);
+        dot(c, 0, 0, mix(size, l.size, smooth(u)), PINK);
+      },
+    };
+  },
+  /** One to one: the second word is the first one, taken out of it and set down beside it. */
+  scale() {
+    const s = say('BİRE BİR.', 'ONE TO ONE.'), l = Line.fit(s, FULL), n = 3, second = s.lastIndexOf(s.slice(0, n)), far = l.glyphs[second].x - l.glyphs[0].x, b = set.beat;
+    return {
+      fast: (t) => t > b - 0.05 && t < b + 0.4,
+      paint(c, t) {
+        const k = both(ramp(t, b - 0.06, b + 0.44), 4);
+        const part = (i) => (i < n ? 0 : i < second ? 1 : i < second + n ? 2 : 3);
+        const letter = (q, g, i) => {
+          const p = part(i);
+          if (p === 0) return rise(t, l.size, { take: 0.36, gap: 0.03 })(q, g, i);
+          if (p === 2) { if (t < b - 0.06) return false; q.translate(-far * (1 - k), 0); return; }
+          return rise(t, l.size, { from: b + 0.26, gap: 0.04, take: 0.3 })(q, g, i - n);
+        };
+        l.draw(c, LEFT, LOW, { letter, stone: (q, g, i) => (g.c === '.' ? fall(t, b + 0.62, 420)(q, { pink: true }) : letter(q, g, i)) });
+      },
+    };
+  },
+  /** Drawn as lines first; then a line of light goes over them and they are finished. */
+  ai() {
+    const [a, b] = say(['YAPAY ZEKÂ', 'MODELLEDİ.'], ['MODELLED', 'BY AI.']), low = Line.fit(b, lang === 'tr' ? 1160 : 820), top = new Line(a, { size: low.size }), y1 = LOW - low.size * 0.98, go = set.beat + 0.12, wide = Math.max(low.w, top.w);
+    return {
+      paint(c, t) {
+        const k = both(ramp(t, go, go + 0.62), 2.4), x = mix(LEFT - 60, LEFT + wide + 120, k), high = y1 - low.size * 1.05, size = low.size;
+        for (const [l, y, late] of [[top, y1, 0], [low, LOW, 0.1]]) {
+          c.save();
+          c.beginPath(); c.rect(x, 0, W, H); c.clip();
+          c.font = l.css; c.strokeStyle = CREAM; c.lineWidth = 2.6; c.lineJoin = 'round';
+          for (const [i, g] of l.glyphs.entries()) {
+            const d = smooth(ramp(t, late + i * 0.02, late + 0.5 + i * 0.02)) * size * 5.2;
+            c.setLineDash([d, size * 12]);
+            if (g.shown.trim()) c.strokeText(g.shown, LEFT + g.x - l.bearing, y);
+            if (g.dot) { c.beginPath(); c.roundRect(LEFT + g.dot[0] - l.bearing - 0.1 * size, y + g.dot[1] - 0.155 * size, 0.2 * size, 0.155 * size, 0.025 * size); c.stroke(); }
+          }
+          c.restore();
+          c.save();
+          c.beginPath(); c.rect(0, 0, x, H); c.clip();
+          l.draw(c, LEFT, y);
+          c.restore();
+        }
+        if (k > 0 && k < 1) bright(c, x, high, LOW - high + size * 0.2, Math.min(1, 8 * k, 8 * (1 - k)));
+      },
+    };
+  },
+  /** Typed, line by line; the block that types becomes the full stop. */
+  code() {
+    const rows = say(['SATIR SATIR.', 'KODLA.'], ['LINE BY LINE.', 'IN CODE.']).map((s, i, all) => new Line(s, { size: 168, pink: i === all.length - 1 })), pace = 0.034, lead = 168 * 0.98, x = LEFT + 118;
+    const starts = [0.1, 0.1 + rows[0].glyphs.length * pace + 0.16], done = starts[1] + rows[1].glyphs.length * pace;
+    return {
+      paint(c, t) {
+        let pen = [x, LOW - lead];
+        rows.forEach((l, i) => {
+          const y = LOW - lead * (1 - i), n = Math.floor((t - starts[i]) / pace);
+          c.font = `500 30px ${MONO}`; c.fillStyle = `rgb(246 239 224 / ${0.55 * ramp(t, starts[i] - 0.1, starts[i])})`;
+          c.fillText(String(184 + i), LEFT, y);
+          if (n < 0) return;
+          const shown = (q, g, k) => k < n && !(i === 1 && g.c === '.');
+          l.draw(c, x, y, { letter: shown });
+          const next = l.glyphs[Math.min(n, l.glyphs.length - 1)];
+          pen = [x + next.x - l.bearing + (n >= l.glyphs.length && i === 0 ? next.w + 20 : 0), y];
+        });
+        const end = rows[1].glyphs.at(-1), k = spring(t - done, 2.2, 10), size = 168, w = 0.2 * size, h = mix(0.8, 0.155, k) * size, px = t < done ? pen[0] : x + end.x - rows[1].bearing;
+        if (t > 0) { c.fillStyle = PINK; c.beginPath(); c.roundRect(px, pen[1] - h, w, h, 4); c.fill(); }
+      },
+    };
+  },
+  /** Brakes: too fast, leans, slides over the mark, comes back. */
+  drive() {
+    const l = new Line(say('SÜR.', 'DRIVE.'), { size: 330 }), y = 430;
+    return {
+      fast: (t) => t < 0.55,
+      paint(c, t) {
+        const at = (s) => (s <= 0 ? 0 : 1 - Math.exp(-7.5 * s) * (Math.cos(8.2 * s) + 0.1 * Math.sin(8.2 * s))), k = at(t), x = mix(-l.w - 300, LEFT, k), pull = (at(t + 0.02) - 2 * k + at(t - 0.02)) / 0.0004, lean = clamp(pull * 0.0052, -0.35, 0.3);
+        const trace = (1 - ramp(t, 0.35, 1.1)) * ramp(t, 0.03, 0.1);
+        for (const d of [0.02, 0.07]) { c.fillStyle = `rgb(246 239 224 / ${0.5 * trace})`; c.fillRect(-10, y + 24 + d * 300, Math.max(0, x + l.w * 0.9), 5); }
+        c.translate(x, y); c.transform(1, 0, lean, 1, 0, 0);
+        l.draw(c, 0, 0);
+      },
+    };
+  },
+  /** Blue and pink light from behind in turns, then it is gone to the left. */
+  run(length) {
+    const l = new Line(say('KAÇ.', 'RUN.'), { size: 330 }), y = 430, away = length - 0.24;
+    return {
+      fast: (t) => t < 0.3 || t > away,
+      paint(c, t) {
+        const k = out(ramp(t, 0, 0.26), 4), go = into(ramp(t, away, length), 2), x = mix(W + 80, LEFT, k) - go * (l.w + 400) + 46 * Math.exp(-9 * Math.max(0, t - 0.26)) * Math.sin(Math.max(0, t - 0.26) * 21) * -1;
+        const left = Math.floor(t * 8.5) % 2 === 0, d = 15;
+        c.translate(x, y); c.transform(1, 0, -0.14 * (1 - k) + 0.3 * go, 1, 0, 0);
+        c.globalAlpha = 0.95;
+        l.draw(c, left ? -d : d, 0, { colour: left ? PINK : SKY, stone: (q, g) => { dot(q, 0, 0, l.size, left ? PINK : SKY); return false; } });
+        c.globalAlpha = 1;
+        l.draw(c, 0, 0);
+      },
+    };
+  },
+  /** Letters take off one after the other and hang in the wind. */
+  fly() {
+    const l = new Line(say('UÇ.', 'FLY.'), { size: 360 }), y = 450;
+    return {
+      fast: (t) => t < 0.5,
+      paint(c, t) {
+        const lift = (q, g, i) => {
+          const s = t - i * 0.075, k = out(ramp(s, 0, 0.75), 4);
+          if (k <= 0) return false;
+          const w = g.w / 2;
+          q.translate(w, (1 - k) * (H - y + 380) + Math.sin(s * 5 + i) * 9 * k - s * 16);
+          q.rotate((1 - k) * (i % 2 ? 0.5 : -0.42) + Math.sin(s * 4.2 + i * 1.3) * 0.022);
+          q.translate(-w, 0);
+        };
+        l.draw(c, LEFT, y, { letter: lift, stone: (q, g, i) => { const s = t - i * 0.075, k = out(ramp(s, 0, 0.75), 4); if (k <= 0) return false; q.translate(0, (1 - k) * (H - y + 380) + Math.sin(s * 5 + i) * 9 * k - s * 16); q.rotate((1 - k) * 2.4); } });
+      },
+    };
+  },
+  /** Falls, the lines pull tight, and it swings below a parachute that one does not see. */
+  jump() {
+    const l = new Line(say('ATLA.', 'JUMP.'), { size: 300 }), y = 500, high = 900, open = 0.3;
+    return {
+      fast: (t) => t < 0.55,
+      paint(c, t) {
+        const s = t - open, drop = s < 0 ? (into(t / open, 2) - 1) * (y + 320) : 92 * Math.exp(-6.5 * s) * Math.sin(14 * s) + s * 10, swing = s < 0 ? 0 : 0.085 * Math.exp(-1.5 * s) * Math.sin(5.2 * s + 0.2), mid = LEFT + l.w / 2;
+        c.translate(mid, y - high); c.rotate(swing); c.translate(-mid, high - y + drop);
+        c.globalAlpha = smooth(ramp(s, -0.06, 0.1)) * 0.85;
+        c.strokeStyle = CREAM; c.lineWidth = 3;
+        for (const u of [0.02, 0.34, 0.66, 0.93]) { const px = LEFT + l.w * u; c.beginPath(); c.moveTo(px, y - 300 * 0.72); c.lineTo(mix(px, mid, 0.72), y - high); c.stroke(); }
+        c.globalAlpha = 1;
+        l.draw(c, LEFT, y);
+      },
+    };
+  },
+  /** Quiet. The dot of the last İ falls in late, like sugar into a glass. */
+  tea() {
+    const l = new Line(say('YA DA OTUR, BİR ÇAY İÇ.', 'OR SIT DOWN. HAVE A TEA.'), { size: 76, tracking: -0.012 }), y = 940, x = (W - l.w) / 2, at = set.beat + 0.5;
+    return {
+      paint(c, t) {
+        c.globalAlpha = smooth(ramp(t, 0.1, 0.9));
+        c.translate(0, 14 * (1 - out(ramp(t, 0.1, 1.3), 3)));
+        const s = t - at, hop = s < 0 ? -230 * (1 - into(ramp(s, -0.3, 0), 2)) : s < 0.26 ? -26 * Math.sin((Math.PI * s) / 0.26) : s < 0.4 ? -7 * Math.sin((Math.PI * (s - 0.26)) / 0.14) : 0;
+        l.draw(c, x, y, { stone: (q, g) => { if (!g.pink) return; q.globalAlpha = ramp(s, -0.3, -0.2); q.translate(0, hop); q.rotate(s < 0 ? (1 - ramp(s, -0.3, 0)) * 1.5 : 0); } });
+      },
+    };
+  },
+  /** Two limits stand there. The word gets wider, they bend, they give way. */
+  limits() {
+    const s = say('SINIRLARI ZORLADIK.', 'WE PUSHED THE LIMITS.'), l = Line.fit(s, FULL), push = 0.78, high = l.size * 1.5;
+    return {
+      fast: (t) => t > push && t < push + 0.3,
+      paint(c, t) {
+        const k = 0.4 * smooth(ramp(t, 0.05, push)) + 0.6 * clamp(spring(t - push, 2.1, 11), 0, 1.06), width = Math.min(125, Math.round(mix(75, 125, k))), line = new Line(s, { size: l.size, width, tracking: -0.03 }), w = mix(0.6, 1, k) * l.w;
+        const shake = t > 0.35 && t < push ? (noise(Math.floor(t * 30)) - 0.5) * 7 * ramp(t, 0.35, push) : 0, wall = 0.33 * W, near = w / 2 + 34, gone = into(ramp(t, push, push + 0.16), 1.5) * W * 0.62;
+        c.strokeStyle = CREAM; c.lineWidth = 6; c.lineCap = 'round';
+        for (const d of [-1, 1]) {
+          const bow = Math.max(0, near - wall) * 2, x = W / 2 + d * (wall + gone), y = LOW + l.size * 0.3, grow = out(ramp(t, 0, 0.25));
+          c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + d * bow * (1 - ramp(t, push, push + 0.05)), y - (high * grow) / 2, x, y - high * grow); c.stroke();
+        }
+        c.translate(W / 2 + shake, LOW); c.scale(w / line.w, 1);
+        line.draw(c, -line.w / 2, 0, { letter: rise(t, l.size, { gap: 0, take: 0.25 }) });
+      },
+    };
+  },
+  /** A bar of progress runs along the foot, the letters come out of it. */
+  native() {
+    const s = say('NATIVE DERLEDİK.', 'WE BUILT IT NATIVE.'), l = Line.fit(s, FULL), take = 0.62;
+    return {
+      paint(c, t) {
+        // Real builds wait, then run.
+        const steps = [[0, 0], [0.16, 0.24], [0.28, 0.3], [0.44, 0.71], [0.5, 0.74], [take, 1]], i = Math.max(0, steps.findIndex(([at]) => at > t) - 1), last = t >= take ? 1 : mix(steps[i][1], steps[i + 1][1], out(ramp(t, steps[i][0], steps[i + 1][0]), 2)), x = l.w * last;
+        const letter = (q, g) => { const p = g.x + g.w * 0.5; if (p > x) return false; const since = steps.find(([, v]) => v * l.w >= p)?.[0] ?? take, k = out(ramp(t, since - 0.04, since + 0.26)); q.beginPath(); q.rect(-l.size, -l.size * 1.1, l.size * 3, l.size * 1.1 + 1); q.clip(); q.translate(0, (1 - k) * l.size); };
+        l.draw(c, LEFT, LOW, { letter, stone: (q, g, n) => (g.pink ? fall(t, take + 0.32, 260)(q, g) : letter(q, g, n)) });
+        const thin = 1 - out(ramp(t, take + 0.05, take + 0.35), 3);
+        c.fillStyle = PINK; c.fillRect(LEFT, LOW + 26, x, 10 * thin);
+        c.fillStyle = `rgb(246 239 224 / ${0.3 * thin})`; c.fillRect(LEFT + x, LOW + 26, l.w - x, 10 * thin);
+      },
+    };
+  },
+  /** Two halves slide together and lock: packed. */
+  apk() {
+    const s = say("APK'SINI DERLEDİK.", 'WE BUILT THE APK.'), l = Line.fit(s, FULL), shut = 0.36, seam = LOW - l.size * 0.343;
+    return {
+      fast: (t) => t < shut + 0.05,
+      paint(c, t) {
+        const k = into(ramp(t, 0, shut), 2.2), rest = Math.max(0, t - shut), press = rest > 0 ? 7 * Math.exp(-13 * rest) * Math.cos(rest * 40) : 0;
+        for (const d of [-1, 1]) {
+          c.save();
+          c.translate(d * (1 - k) * (W + 100), d * ((1 - k) * 30 - press));
+          c.beginPath(); c.rect(-W, d < 0 ? 0 : seam, 3 * W, d < 0 ? seam : H); c.clip();
+          l.draw(c, LEFT, LOW, { stone: fall(t, shut + 0.42, 320) });
+          c.restore();
+        }
+        const flash = ramp(rest, 0, 0.02) * (1 - ramp(rest, 0.1, 0.42)), run = out(ramp(rest, 0, 0.34), 3) * (l.w / 2 + 160);
+        if (flash > 0) { const g = c.createLinearGradient(W / 2 - run, 0, W / 2 + run, 0); for (const [at, a] of [[0, 0], [0.5, 1], [1, 0]]) g.addColorStop(at, `rgb(255 252 244 / ${a * flash})`); c.fillStyle = g; c.fillRect(W / 2 - run, seam - 2.5, 2 * run, 5); }
+      },
+    };
+  },
+};
+
+if (!WORDS[set.word]) throw new Error(`no such word: ${set.word}; there are ${Object.keys(WORDS).join(', ')}`);
+const USUAL = { film: 1.8, tab: 2.3, city: 2.1, scale: 2.2, ai: 2.3, code: 2.3, drive: 1.45, run: 1.45, fly: 1.45, jump: 1.6, tea: 3.6, limits: 2.6, native: 2.9, apk: 3.2 };
+let word = null;
+const around = (paint) => (c, t, length) => {
+  if (set.leave) c.globalAlpha = 1 - ramp(t, length - set.leave, length);
+  c.translate(W / 2 + set.move[0], H / 2 + set.move[1]);
+  c.scale(set.grow, set.grow);
+  c.translate(-W / 2, -H / 2);
+  paint(c, t);
+};
+await stage({
+  seconds: USUAL[set.word], widths: ['city', 'limits'].includes(set.word), shade: set.dark, set: { ...set, words: Object.keys(WORDS) },
+  load: (length) => { word = WORDS[set.word](length); },
+  samples: (t) => (word.fast?.(t) ? 26 : 1),
+  back: (c, t) => word.back?.(c, t),
+  draw: around((c, t) => word.paint(c, t)),
+});
+</script>

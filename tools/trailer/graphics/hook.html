@@ -1,0 +1,62 @@
+<!doctype html><meta charset="utf-8"><title>hook</title>
+<script type="module">
+/**
+ * Black, the head of a browser, "istanbul" is typed. On Enter the cursor leaps and becomes the dot of the i; where it lands, the page bursts open
+ * until it is the whole picture. The page is a hole, or the clip of `--film`, which then starts at `burst` and ends as the full picture.
+ */
+import { both, clamp, CREAM, dot, DOT, film, H, head, into, mix, out, PINK, ramp, rounded, smooth, spring, stage, Typed, values, W } from './kit.js';
+
+const set = values({ keys: [0.55, 0.72, 0.93, 1.07, 1.28, 1.45, 1.59, 1.8], enter: 2.35, burst: 3.2 });
+const S = 1240, T = 152, PAGE = (S * 9) / 16, FULL = W / S;
+let typed = null;
+
+await stage({
+  seconds: 4.2, filmFrom: set.burst, set, sharp: 1.5,
+  load() { typed = new Typed(90); },
+  samples: (t) => (t > set.burst - 0.02 && t < set.burst + 0.45 ? 18 : t > set.enter + 0.2 && t < set.burst ? 6 : 1),
+  draw(c, t) {
+    const { enter, burst } = set, s = t - burst;
+    // The page comes as if let go by a spring: at once, past its mark, and back to exactly the size of the picture.
+    const k = mix(spring(s, 0.78, 5), 1, smooth(ramp(s, 0.5, 0.95))), roll = out(ramp(s, 0, 0.2), 3) * PAGE;
+    // Before that the picture breathes in.
+    const near = mix(1.22, 1.3, smooth(ramp(t, 0, enter))) - 0.03 * Math.exp(-22 * Math.max(0, t - enter)) * (t >= enter ? 1 : 0), z = mix(near, 0.74, both(ramp(t, enter + 0.05, burst), 2)) ** (1 - k) * FULL ** k;
+    c.fillStyle = '#000';
+    c.fillRect(0, 0, W, H);
+    const whole = z >= FULL && roll === PAGE && s > 0.2;
+    c.translate(W / 2, H / 2);
+    c.scale(z, z);
+    c.translate(-S / 2, -mix(T / 2, T + PAGE / 2, out(ramp(s, 0, 0.42), 2.6)));
+
+    if (roll > 0) {
+      const page = (r) => rounded(c, 0, T - 1, S, roll + 1, whole ? 0 : [0, 0, r, r]), shown = film();
+      c.save();
+      page(26);
+      if (shown) { c.clip(); c.drawImage(shown, 0, T, S, PAGE); }
+      else { c.globalCompositeOperation = 'destination-out'; c.fill(); }
+      c.restore();
+      if (whole) return;
+      page(26);
+      c.strokeStyle = 'rgb(246 239 224 / .28)';
+      c.lineWidth = 2;
+      c.stroke();
+    }
+    c.save();
+    c.globalAlpha = ramp(t, 0.1, 0.2);
+    const first = 246 * (T / 132) + 40, wide = out(ramp(t, 0.12, 0.5));
+    if (wide < 1) { rounded(c, first * (1 - wide) - 4, -4, mix(20, S, wide) + 8, T + 8, 32); c.clip(); }
+    const field = head(c, S, T, { open: roll > 0 }), n = set.keys.filter((at) => t >= at).length, foot = T / 2 + typed.em * 0.27, x = field.text;
+    typed.draw(c, x, foot, n);
+    c.restore();
+
+    // The cursor. It crouches, leaps over the word and lands as the dot of the i.
+    const h = typed.em * 1.02, leap = enter + 0.24, go = clamp((t - leap) / (burst - leap)), crouch = smooth(ramp(t, enter + 0.03, leap)), from = x + typed.end(n) + 6, [dx, dy] = typed.stone;
+    if (t < 0.1 || (n === 8 && t > set.keys[7] + 0.22 && t < set.keys[7] + 0.37)) return;
+    const em = typed.em * 0.9, w0 = mix(9, DOT.w * em * 1.35, crouch), h0 = mix(h, DOT.h * em * 1.1, crouch), big = Math.sin(Math.PI * go), land = t > burst ? 0.5 * Math.exp(-16 * (t - burst)) * Math.cos((t - burst) * 40) : 0;
+    const px = mix(from, x + dx, go), py = mix(foot + 8 * (1 - crouch), foot + dy, go) - 4 * 205 * go * (1 - go), zoom = 1 + 2.4 * big;
+    c.translate(px, py);
+    if (go > 0 && go < 1) { c.translate(0, (-DOT.h * em * zoom) / 2); c.rotate(-Math.PI * 3 * smooth(go)); c.translate(0, (DOT.h * em * zoom) / 2); }
+    if (go > 0) { c.scale(zoom * (1 + land * 0.5), zoom * (1 - land)); dot(c, 0, 0, em, PINK); }
+    else { c.fillStyle = PINK; rounded(c, -w0 / 2, -h0 + (1 - crouch) * 4, w0, h0, mix(3, DOT.r * em, crouch)); c.fill(); }
+  },
+});
+</script>
