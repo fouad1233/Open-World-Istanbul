@@ -7,11 +7,18 @@ const COLOURS = `const vec3 NIGHT = ${vec('#0b1620')}, CREAM = ${vec('#f6efe0')}
 /** Shared by everything that stands in the city. `scale`: pixels of a metre one metre before the camera. */
 const WORLD = `#version 300 es
 precision highp float;
+precision highp int;
+precision highp sampler2D;
+precision highp usampler2D;
+precision highp isampler2D;
 uniform mat4 view;
 uniform vec2 size;
 uniform vec3 eye, tower;
 uniform float scale, near, now, tall, mist;
 float haze(float w) { return exp(-w / mist); }
+// Things lie in textures 4096 wide and are fetched by the number of the corner: copies of one shape would be drawn one by one without a graphics card.
+ivec2 cell(int i) { return ivec2(i & 4095, i >> 12); }
+const int QUAD[6] = int[6](0, 1, 2, 2, 1, 3);
 // MOMENT: the wave starts at the tower and runs outwards, slower the further it is, counted from 0 to about 1.
 // x: how far a house has come out of the ground, 0 to 1; y: how new it is.
 vec2 risen(float moment) {
@@ -26,7 +33,7 @@ const STRIP = `
 out float across, along, place;
 flat out float radius, whole, long_;
 // detail 1: what is shorter than a pixel or two is left out instead of adding up to a glare.
-void strip(vec3 a, vec3 b, float half_, float detail) {
+void strip(int corner, vec3 a, vec3 b, float half_, float detail) {
   vec4 p = view * vec4(a, 1.0), q = view * vec4(b, 1.0);
   if (p.w < near && q.w < near) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
   float s = 0.0, e = 1.0;
@@ -35,8 +42,8 @@ void strip(vec3 a, vec3 b, float half_, float detail) {
   vec2 u = p.xy / p.w * size * 0.5, v = q.xy / q.w * size * 0.5, d = v - u;
   float l = length(d);
   d = l > 1e-4 ? d / l : vec2(1.0, 0.0);
-  bool end = (gl_VertexID & 1) == 1;
-  float side = (gl_VertexID & 2) == 2 ? 1.0 : -1.0, r = half_ + 1.6;
+  bool end = (corner & 1) == 1;
+  float side = (corner & 2) == 2 ? 1.0 : -1.0, r = half_ + 1.6;
   vec4 at = end ? q : p;
   vec2 o = vec2(-d.y, d.x) * side * r + d * (end ? 0.7 : -0.7);
   across = side * r; radius = half_; along = end ? e : s; long_ = l; place = end ? l + 0.7 : -0.7; whole = mix(1.0, smoothstep(0.4, 2.2, l), detail);
@@ -48,19 +55,22 @@ void strip(vec3 a, vec3 b, float half_, float detail) {
 const JOINT = 'float joint(float at, float l) { return clamp((at + 0.7) / 1.4, 0.0, 1.0) + clamp((l + 0.7 - at) / 1.4, 0.0, 1.0) - 1.0; }\n';
 
 export const STREET = [`${WORLD}${STRIP}
-layout(location = 0) in vec2 a; layout(location = 1) in float ay; layout(location = 2) in float at; layout(location = 3) in float bright; layout(location = 4) in float wide;
-layout(location = 5) in vec2 b; layout(location = 6) in float by; layout(location = 7) in float bt;
+uniform sampler2D at; uniform usampler2D look;
 uniform float front;
 flat out float power, big;
 out float when;
 void main() {
-  if (bright == 0.0 || min(at, bt) > front) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
-  vec3 p = vec3(a.x, ay * 0.1 + 0.4, a.y), q = vec3(b.x, by * 0.1 + 0.4, b.y);
-  float w = max((view * vec4((p + q) * 0.5, 1.0)).w, near), px = wide * 31.875 * scale / w;
+  int i = gl_VertexID / 6;
+  vec4 here = vec4(texelFetch(look, cell(i), 0)), next = vec4(texelFetch(look, cell(i + 1), 0));
+  float t0 = here.y / 65535.0, t1 = next.y / 65535.0, bright = here.z / 51000.0, wide = here.w * 0.01;
+  if (here.z == 0.0 || min(t0, t1) > front) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+  vec2 a = texelFetch(at, cell(i), 0).xy, b = texelFetch(at, cell(i + 1), 0).xy;
+  vec3 p = vec3(a.x, here.x * 0.1 - 999.6, a.y), q = vec3(b.x, next.x * 0.1 - 999.6, b.y);
+  float w = max((view * vec4((p + q) * 0.5, 1.0)).w, near), px = wide * scale / w;
   // A street thinner than a pixel stays a pixel wide and gives less light instead: the city does not flicker when the camera moves.
   power = bright * pow(min(px / 1.6, 1.0), 0.62) * mix(0.25, 1.0, haze(w)); big = px;
-  strip(p, q, max(0.75, px * 0.5), 0.0);
-  when = mix(at, bt, along);
+  strip(QUAD[gl_VertexID % 6], p, q, max(0.75, px * 0.5), 0.0);
+  when = mix(t0, t1, along);
 }`, `#version 300 es
 precision highp float;
 ${COLOURS}${JOINT}
@@ -80,29 +90,33 @@ void main() {
 }`];
 
 export const HOUSE = [`${WORLD}
-layout(location = 0) in vec2 at; layout(location = 1) in vec4 box; layout(location = 2) in vec2 turn; layout(location = 3) in float ground; layout(location = 4) in vec2 look;
+uniform sampler2D at; uniform usampler2D look; uniform isampler2D pose;
 out vec2 face;
 flat out vec2 span;
 flat out float lit, tiny, own, new_, air;
 out float up;
-const vec3 CORNER[20] = vec3[20](vec3(0,0,0), vec3(1,0,0), vec3(0,1,0), vec3(1,1,0), vec3(1,0,1), vec3(0,0,1), vec3(1,1,1), vec3(0,1,1), vec3(0,0,1), vec3(0,0,0), vec3(0,1,1), vec3(0,1,0), vec3(1,0,0), vec3(1,0,1), vec3(1,1,0), vec3(1,1,1), vec3(0,1,0), vec3(1,1,0), vec3(0,1,1), vec3(1,1,1));
 void main() {
+  int i = gl_VertexID / 18, side = (gl_VertexID / 6) % 3, corner = QUAD[gl_VertexID % 6];
+  vec4 box = vec4(texelFetch(look, cell(i), 0));
+  ivec4 more = texelFetch(pose, cell(i), 0);
+  float inland = float((more.w >> 8) & 255) / 255.0, luck = float(more.w & 255) / 255.0;
   vec2 k = risen(box.w / 65535.0 * 1.2);
-  if (k.x <= 0.0 || look.x < 0.02) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
-  int side = gl_VertexID / 4;
-  vec3 c = CORNER[gl_VertexID];
-  vec2 m = box.xy * 0.1;
-  float h = box.z * 0.1 * k.x * tall, s = turn.x, o = turn.y;
-  vec2 p = (c.xz - 0.5) * m;
-  vec3 w = vec3(at.x + o * p.x + s * p.y, ground * 0.1 + c.y * h, at.y - s * p.x + o * p.y);
-  face = side == 4 ? c.xz * m : vec2(side < 2 ? c.x * m.x : c.z * m.y, c.y * h);
-  span = side == 4 ? m : vec2(side < 2 ? m.x : m.y, h);
-  lit = side == 4 ? 1.0 : side < 2 ? 0.5 : 0.25; up = c.y * h / tall;
+  if (k.x <= 0.0 || inland < 0.02) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+  vec2 middle = texelFetch(at, cell(i), 0).xy, m = box.xy * 0.1, turn = vec2(more.xy) / 32767.0, e = eye.xz - middle, u = vec2(corner & 1, corner >> 1);
+  // Of five sides the eye sees the roof and the two walls that look at it.
+  vec2 seen = sign(vec2(turn.y * e.x - turn.x * e.y, turn.x * e.x + turn.y * e.y)) * 0.5;
+  float h = box.z * 0.1 * k.x * tall;
+  vec2 p = (side == 0 ? u - 0.5 : side == 1 ? vec2(seen.x, u.x - 0.5) : vec2(u.x - 0.5, seen.y)) * m;
+  float y = side == 0 ? 1.0 : u.y;
+  vec3 w = vec3(middle.x + turn.y * p.x + turn.x * p.y, float(more.z) * 0.1 + y * h, middle.y - turn.x * p.x + turn.y * p.y);
+  span = side == 0 ? m : vec2(side == 1 ? m.y : m.x, h);
+  face = u * span;
+  lit = side == 0 ? 1.0 : side == 1 ? 0.25 : 0.5; up = y * h / tall;
   gl_Position = view * vec4(w, 1.0);
   float far = max(gl_Position.w, near), high = box.z * 0.1;
   tiny = smoothstep(3.0, 15.0, scale / far * min(m.x, m.y));
   // From far a few houses are brighter than the rest, and the high ones always.
-  own = mix(0.035 + 0.8 * pow(look.y, 8.0) + 0.35 * smoothstep(35.0, 110.0, high), 1.0, tiny) * look.x; new_ = k.y; air = haze(far);
+  own = mix(0.035 + 0.8 * pow(luck, 8.0) + 0.35 * smoothstep(35.0, 110.0, high), 1.0, tiny) * inland; new_ = k.y; air = haze(far);
 }`, `#version 300 es
 precision highp float;
 ${COLOURS}
@@ -147,16 +161,21 @@ void main() {
   colour = vec4((NIGHT * (0.45 + 0.95 * side) + ORANGE * vec3(1.0, 0.62, 0.38) * 0.2 * exp(-max(up, 0.0) / 4.5) * (1.0 - abs(m.y)) + CREAM * rim * 0.22 * (1.0 - abs(m.y))) * light, 1.0);
 }`];
 export const EDGE = [`${WORLD}${STRIP}
-layout(location = 0) in vec3 a; layout(location = 1) in vec3 b; layout(location = 2) in float foot; layout(location = 3) in vec2 middle;
+uniform sampler2D at;
 uniform float fine;
 flat out float power;
 void main() {
+  int i = gl_VertexID / 6 * 3;
+  vec4 one = texelFetch(at, cell(i), 0), two = texelFetch(at, cell(i + 1), 0), three = texelFetch(at, cell(i + 2), 0);
+  vec3 a = one.xyz, b = two.xyz;
+  float foot = one.w;
+  vec2 middle = vec2(two.w, three.x);
   float k = risen(moment(middle)).x, g = k * tall, own = length(middle - tower.xz) < 1.0 ? 1.0 : 0.0;
   if (k <= 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
   vec3 p = vec3(a.x, foot + (a.y - foot) * g, a.z), q = vec3(b.x, foot + (b.y - foot) * g, b.z);
   float w = max((view * vec4(p, 1.0)).w, near), metre = scale / w;
   power = mix(0.5, 0.8, own) * clamp(metre * 1.4, 0.0, 1.0) * mix(0.3, 1.0, haze(w));
-  strip(p, q, fine, 1.0);
+  strip(QUAD[gl_VertexID % 6], p, q, fine, 1.0);
 }`, `#version 300 es
 precision highp float;
 ${COLOURS}${JOINT}

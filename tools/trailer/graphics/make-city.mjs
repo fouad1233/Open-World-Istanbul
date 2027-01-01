@@ -123,30 +123,28 @@ async function build(file) {
     lines.push({ keep, when, e });
   }
   const parts = squares(lines.length, (i) => [points.xz[lines[i].keep[0] * 2], points.xz[lines[i].keep[0] * 2 + 1]], (i) => lines[i].keep.length), total = lines.reduce((s, l) => s + l.keep.length, 0);
-  const roadXz = new Float32Array(total * 2), roadY = new Int16Array(total), roadTime = new Uint16Array(total), roadBright = new Uint8Array(total), roadWidth = new Uint8Array(total);
+  const roadAt = new Float32Array(total * 2), roadLook = new Uint16Array(total * 4);
   let p = 0;
   for (const i of parts.order) {
     const { keep, when, e } = lines[i], dim = (edges.flags[e] & 2 ? 0.4 : 1) * soft(points.xz[keep[0] * 2], points.xz[keep[0] * 2 + 1]);
     keep.forEach((k, n) => {
-      roadXz.set([points.xz[k * 2], points.xz[k * 2 + 1]], p * 2);
-      roadY[p] = Math.round(points.y[k] * 10); roadTime[p] = Math.round(when(k) * 65535);
-      // The last point of a street starts nothing.
-      roadBright[p] = n === keep.length - 1 ? 0 : Math.max(1, BRIGHT[edges.class[e]] * dim); roadWidth[p++] = Math.min(255, edges.width[e] * 8);
+      roadAt.set([points.xz[k * 2], points.xz[k * 2 + 1]], p * 2);
+      // Height, moment, how bright and how wide. The last point of a street starts nothing: it is dark.
+      roadLook.set([Math.round(points.y[k] * 10) + 10000, Math.round(when(k) * 65535), n === keep.length - 1 ? 0 : Math.max(1, BRIGHT[edges.class[e]] * dim * 200), Math.min(65535, edges.width[e] * 100)], p++ * 4);
     });
   }
-  Object.assign(columns, { roadXz, roadY, roadTime, roadBright, roadWidth });
+  Object.assign(columns, { roadAt, roadLook });
   km.reduce((s, v, i) => (km[i] = s + v), 0);
   Object.assign(about, { soon: SOON, last, roadCells: parts.cells, km: [...km].map((v) => Math.round(v)), kmTotal: metres.reduce((a, b) => a + b, 0) / 1000 });
 
   // Houses. Those around the tower are the last ones: from near they give way to their true outlines.
   const { buildings: b } = await openFar(read(join(WORLD, 'far.owc'))), near = (i) => away(b.xz[i * 2], b.xz[i * 2 + 1]) < NEAR, all = Array.from({ length: b.count }, (_, i) => i);
   const ids = all.filter((i) => !near(i)), homes = squares(ids.length, (i) => [b.xz[ids[i] * 2], b.xz[ids[i] * 2 + 1]], () => 1), h = homes.order.map((i) => ids[i]).concat(all.filter(near));
-  columns.houseXz = Float32Array.from(h.flatMap((i) => [b.xz[i * 2], b.xz[i * 2 + 1]]));
+  columns.houseAt = Float32Array.from(h.flatMap((i) => [b.xz[i * 2], b.xz[i * 2 + 1]]));
   // Its own luck decides when exactly a house comes and how bright its roof is. `moment`: see MOMENT in city.js.
   const luck = (i, n) => { const s = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453; return s - Math.floor(s); }, moment = (i) => Math.log1p(away(b.xz[i * 2], b.xz[i * 2 + 1]) / 350) / Math.log1p(42000 / 350) + 0.08 * luck(i, 1);
   columns.houseBox = Uint16Array.from(h.flatMap((i) => [b.width[i] * 10, b.depth[i] * 10, b.height[i] * 10, Math.round(Math.min(1, moment(i) / 1.2) * 65535)]));
-  columns.housePose = Int16Array.from(h.flatMap((i) => [Math.round(Math.sin(b.yaw[i]) * 32767), Math.round(Math.cos(b.yaw[i]) * 32767), Math.round(b.y[i] * 10), 0]));
-  columns.houseLook = Uint8Array.from(h.flatMap((i) => [Math.round(255 * soft(b.xz[i * 2], b.xz[i * 2 + 1])), Math.floor(256 * luck(i, 2)), 0, 0]));
+  columns.housePose = Int16Array.from(h.flatMap((i) => [Math.round(Math.sin(b.yaw[i]) * 32767), Math.round(Math.cos(b.yaw[i]) * 32767), Math.round(b.y[i] * 10), (Math.round(255 * soft(b.xz[i * 2], b.xz[i * 2 + 1])) << 8) | Math.floor(256 * luck(i, 2))]));
   const count = new Float64Array(1024), reach = 40000;
   for (let i = 0; i < b.count; i++) count[Math.min(1023, Math.floor((away(b.xz[i * 2], b.xz[i * 2 + 1]) / reach) * 1024))]++;
   count.reduce((s, v, i) => (count[i] = s + v), 0);
@@ -198,7 +196,10 @@ async function build(file) {
     built++;
   }
   Object.assign(about, { landmarks: built, towerGround: sampleHeight((await tile(...tower)).heights, tower[0] - (await tile(...tower)).x, tower[1] - (await tile(...tower)).z) });
-  columns.face = Float32Array.from(face); columns.line = Float32Array.from(line);
+  columns.face = Float32Array.from(face);
+  // Twelve numbers for each line, for a texture of four: end, foot | end, middle x | middle z.
+  columns.line = new Float32Array((line.length / 9) * 12);
+  for (let i = 0; i < line.length / 9; i++) { const [ax, ay, az, bx, by, bz, foot, mx, mz] = line.slice(i * 9, i * 9 + 9); columns.line.set([ax, ay, az, foot, bx, by, bz, mx, mz, 0, 0, 0], i * 12); }
 
   let end = 0;
   const list = Object.entries(columns).map(([name, a]) => { const c = { name, type: a.constructor.name, count: a.length, at: end }; end += Math.ceil(a.byteLength / 4) * 4; return c; });

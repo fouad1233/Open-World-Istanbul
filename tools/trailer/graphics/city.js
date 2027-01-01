@@ -21,9 +21,16 @@ export class City {
     if (!gl.getExtension('EXT_color_buffer_float')) throw new Error('this browser cannot draw into floats');
     gl.getExtension('OES_texture_float_linear');
     this.programs = Object.fromEntries(Object.entries({ STREET, HOUSE, SOLID, EDGE, SMALLER: [SCREEN, SMALLER], LARGER: [SCREEN, LARGER], FINISH: [SCREEN, FINISH] }).map(([k, v]) => [k, this.#program(...v)]));
-    const buffer = (array) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, array, gl.STATIC_DRAW); return b; };
-    this.buffers = Object.fromEntries(Object.entries(data).map(([k, v]) => [k, buffer(v)]));
-    Object.assign(this, { faces: data.face.length / 9, lines: data.line.length / 9, targets: [] });
+    const faces = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, faces); gl.bufferData(gl.ARRAY_BUFFER, data.face, gl.STATIC_DRAW);
+    this.faceBuffer = faces;
+    const floats = [gl.RG32F, gl.RG, gl.FLOAT, 2], whole = [gl.RGBA16UI, gl.RGBA_INTEGER, gl.UNSIGNED_SHORT, 4];
+    this.data = {
+      STREET: { at: this.#table(data.roadAt, ...floats), look: this.#table(data.roadLook, ...whole) },
+      HOUSE: { at: this.#table(data.houseAt, ...floats), look: this.#table(data.houseBox, ...whole), pose: this.#table(data.housePose, gl.RGBA16I, gl.RGBA_INTEGER, gl.SHORT, 4) },
+      EDGE: { at: this.#table(data.line, gl.RGBA32F, gl.RGBA, gl.FLOAT, 4) },
+    };
+    Object.assign(this, { faces: data.face.length / 9, lines: data.line.length / 12, targets: [] });
     const samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)), store = (format) => { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, format, width, height); return r; };
     this.stage = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.stage);
@@ -62,22 +69,31 @@ export class City {
       if (!at.has(k)) at.set(k, gl.getUniformLocation(p, k));
       const u = at.get(k);
       if (u === null) continue;
-      if (typeof v === 'number') (['from', 'sharp', 'soft'].includes(k) ? gl.uniform1i(u, v) : gl.uniform1f(u, v));
+      if (typeof v === 'number') (['from', 'sharp', 'soft', 'at', 'look', 'pose'].includes(k) ? gl.uniform1i(u, v) : gl.uniform1f(u, v));
       else if (v.length === 16) gl.uniformMatrix4fv(u, false, v);
       else gl[`uniform${v.length}fv`](u, v);
     }
   }
 
-  /** `list`: [place, buffer, numbers, type, normalised, bytes from one to the next, first byte, per copy]. */
-  #read(list) {
+  /** Numbers as a texture 4096 wide, `n` of them in each point. */
+  #table(array, inside, format, type, n) {
+    const { gl } = this, rows = Math.ceil(array.length / n / 4096), full = new array.constructor(rows * 4096 * n), texture = gl.createTexture();
+    full.set(array);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, inside, 4096, rows);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 4096, rows, format, type, full);
+    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+    return texture;
+  }
+
+  /** Draws the things `ranges` = [first, count] of a table, `corners` for each. */
+  #things(name, corners, ranges, values) {
     const { gl } = this;
+    this.#use(name, { ...values, at: 2, look: 3, pose: 4 });
     for (let i = 0; i < 8; i++) gl.disableVertexAttribArray(i);
-    for (const [at, name, n, type, norm, stride, offset, each] of list) {
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[name]);
-      gl.enableVertexAttribArray(at);
-      gl.vertexAttribPointer(at, n, type, norm, stride, offset);
-      gl.vertexAttribDivisor(at, each ? 1 : 0);
-    }
+    Object.values(this.data[name]).forEach((texture, i) => { gl.activeTexture(gl.TEXTURE2 + i); gl.bindTexture(gl.TEXTURE_2D, texture); });
+    for (const [first, n] of ranges) gl.drawArrays(gl.TRIANGLES, first * corners, n * corners);
   }
 
   /** Where a place of the world lies on the picture, in pixels, and how many pixels a metre has there. */
@@ -110,39 +126,20 @@ export class City {
     gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.depthMask(true);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND);
-    const { FLOAT: F, SHORT: S, UNSIGNED_SHORT: U, UNSIGNED_BYTE: B } = gl;
     if (rise > 0) {
       gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 4);
-      gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT);
-      this.#use('HOUSE', { ...common, light: houses });
-      for (const [start, n] of [...this.#seen(about.houseCells, row, 400 * tall), ...(far ? [about.houseNear] : [])]) {
-        this.#read([[0, 'houseXz', 2, F, false, 8, start * 8, 1], [1, 'houseBox', 4, U, false, 8, start * 8, 1], [2, 'housePose', 2, S, true, 8, start * 8, 1], [3, 'housePose', 1, S, false, 8, start * 8 + 4, 1], [4, 'houseLook', 2, B, true, 4, start * 4, 1]]);
-        for (let side = 0; side < 5; side++) gl.drawArraysInstanced(gl.TRIANGLE_STRIP, side * 4, 4, n);
-      }
-      gl.disable(gl.CULL_FACE);
+      this.#things('HOUSE', 18, [...this.#seen(about.houseCells, row, 400 * tall), ...(far ? [about.houseNear] : [])], { ...common, light: houses });
       this.#use('SOLID', { ...common, light: near });
-      this.#read([[0, 'face', 3, F, false, 36, 0], [1, 'face', 3, F, false, 36, 12], [2, 'face', 1, F, false, 36, 24], [3, 'face', 2, F, false, 36, 28]]);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.faceBuffer);
+      for (const [at, n, first] of [[0, 3, 0], [1, 3, 12], [2, 1, 24], [3, 2, 28]]) { gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, n, gl.FLOAT, false, 36, first); }
       const skip = far ? about.nearFaces : 0;
       gl.drawArrays(gl.TRIANGLES, skip, this.faces - skip);
       gl.disable(gl.POLYGON_OFFSET_FILL);
     }
     gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     if (clear) { gl.depthMask(true); gl.disable(gl.BLEND); gl.clear(gl.COLOR_BUFFER_BIT); gl.depthMask(false); gl.enable(gl.BLEND); }
-    if (streets > 0) {
-      this.#use('STREET', { ...common, front, trail, light: streets });
-      for (const [start, n] of this.#seen(about.roadCells, row, 300)) {
-        const at = (k) => start + k;
-        this.#read([[0, 'roadXz', 2, F, false, 8, at(0) * 8, 1], [1, 'roadY', 1, S, false, 2, at(0) * 2, 1], [2, 'roadTime', 1, U, true, 2, at(0) * 2, 1], [3, 'roadBright', 1, B, true, 1, at(0), 1], [4, 'roadWidth', 1, B, true, 1, at(0), 1],
-          [5, 'roadXz', 2, F, false, 8, at(1) * 8, 1], [6, 'roadY', 1, S, false, 2, at(1) * 2, 1], [7, 'roadTime', 1, U, true, 2, at(1) * 2, 1]]);
-        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n - 1);
-      }
-    }
-    if (rise > 0 && edges > 0) {
-      this.#use('EDGE', { ...common, light: edges, fine });
-      const skip = far ? about.nearLines : 0;
-      this.#read([[0, 3, 0], [1, 3, 12], [2, 1, 24], [3, 2, 28]].map(([at, n, first]) => [at, 'line', n, F, false, 36, skip * 36 + first, 1]));
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.lines - skip);
-    }
+    if (streets > 0) this.#things('STREET', 6, this.#seen(about.roadCells, row, 300), { ...common, front, trail, light: streets });
+    if (rise > 0 && edges > 0) { const skip = far ? about.nearLines : 0; this.#things('EDGE', 6, [[skip, this.lines - skip]], { ...common, light: edges, fine }); }
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.stage); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.targets[0].frame);
     gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
