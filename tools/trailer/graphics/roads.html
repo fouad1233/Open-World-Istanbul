@@ -1,0 +1,122 @@
+<!doctype html><meta charset="utf-8"><title>roads</title>
+<script type="module">
+/**
+ * All streets of the city as light that runs from Galata Tower through the real network, then all houses rise out of it, then the camera falls down
+ * to the tower and stands exactly where the shot `--shot` begins: there the lines can be cut against the film.
+ *
+ * `--set part=`  all: everything.  city: without the counters, the same for every language.  counter: only these, transparent.
+ *   after: for the moments behind the cut, transparent: the same lines over the film, moving with its camera and going out.
+ */
+import { City } from './city.js';
+import { clamp, CREAM, dot, font, H, lang, measure, mix, out, PINK, ramp, SIZE, smooth, spring, stage, track, values, W } from './kit.js';
+import { pose } from '/repo/tools/trailer/path.mjs';
+
+const set = values({ part: 'all', streets: 3.75, houses: 4.45, dive: 6.5, land: 8.4, flash: 0.1 });
+const shot = JSON.parse(new URLSearchParams(location.search).get('shot'));
+const after = set.part === 'after', counter = set.part === 'counter', FAR = 66000;
+let city = null, place = null, end = 0;
+
+/** The camera of the film at a second of the shot, before its beginning as if it had already been moving. */
+function film(s) {
+  const now = pose(shot.keys, Math.max(0, s)), then = s < 0 ? pose(shot.keys, -s) : now, at = (k) => now[k].map((v, i) => (s < 0 ? 2 * v - then[k][i] : v)), [from, look] = [at('from'), at('look')];
+  const d = look.map((v, i) => v - from[i]), far = Math.hypot(...d);
+  return { target: [place[0] + look[0], look[1], place[1] - look[2]], far, pitch: (Math.asin(-d[1] / far) * 180) / Math.PI, bearing: (Math.atan2(d[0], d[2]) * 180) / Math.PI, fov: now.fov };
+}
+
+const reached = (t) => { const x = ramp(t, 0, set.streets); return mix(0.09, 1, mix(x, smooth(x), 0.3)); };
+const risen = (t) => ramp(t, set.houses - 0.05, set.dive - 0.1);
+function camera(t) {
+  if (t >= set.land) return film(t - end);
+  const { soon, last } = city.about, tower = city.about.tower, seconds = (s) => soon * Math.expm1(reached(s) * Math.log1p(last / soon));
+  // So that the light always fills most of the picture, from the first lanes to the last suburb; then the camera still drifts away a little.
+  const wide = (s) => 300 + FAR * (1 - Math.exp((-46 * seconds(s) ** 2) / (seconds(s) + 18) / FAR)) * (1 + 0.035 * ramp(s, set.streets - 0.5, set.houses));
+  const goal = film(set.land - end), off = [goal.target[0] - tower[0], goal.target[2] - tower[1]];
+  if (t < set.houses - 0.25) { const far = wide(t), k = (far / FAR) ** 1.35 * FAR; return { target: [tower[0] + 0.139 * k, 0, tower[1] + 0.136 * k], far, pitch: 90, bearing: 0, fov: 34 }; }
+  const from = set.houses - 0.25, f0 = wide(from), k0 = (f0 / FAR) ** 1.35 * FAR / f0;
+  const [far, pitch, bearing, x, z, y, fov] = track([
+    [from, Math.log(f0), 90, 0, 0.139 * k0, 0.136 * k0, 0, 34],
+    [set.dive, Math.log(15500), 47, goal.bearing - 20, 0.085, -0.02, 20, 34],
+    [mix(set.dive, set.land, 0.62), Math.log(1150), 30, goal.bearing - 4, off[0] / 1150, off[1] / 1150, goal.target[1] * 0.8, 36],
+    [set.land, Math.log(goal.far), goal.pitch, goal.bearing, off[0] / goal.far, off[1] / goal.far, goal.target[1], goal.fov],
+  ], t);
+  const d = Math.exp(far);
+  return { target: [tower[0] + x * d, y, tower[1] + z * d], far: d, pitch, bearing, fov };
+}
+
+/** Digits that stand still while they count and move together when they have arrived. The sign between the thousands is our stone. */
+function number(c, t, { from, to, gone, pushed = false, value, total, unit }) {
+  if (t < from || t > gone + 0.5) return;
+  const size = 214, x0 = 120, y = 908, done = spring(t - to, 1.2, 12), text = Math.round(value).toString().padStart(1, '0'), css = font(size), cell = Math.max(...[...'0123456789'].map((d) => measure(d, css)));
+  // The next number pushes the last one up and out; the very last one goes out like a light.
+  const up = pushed ? out(ramp(t, gone, gone + 0.45)) : 0, leave = pushed ? 0 : ramp(t, gone, gone + 0.25) ** 2, come = out(ramp(t, from, from + 0.45));
+  c.save();
+  c.beginPath(); c.rect(0, y - size * 0.72, W, size * 0.72 + 46); c.clip();
+  c.translate(0, (1 - come - up) * size * 1.02);
+  c.globalAlpha = 1 - leave;
+  c.font = css;
+  let x = x0;
+  // Places are counted from the full number, so nothing jumps when a new digit comes.
+  const digits = [...text].slice(0, String(total).length);
+  digits.forEach((d, i) => {
+    const w = measure(d, css), own = mix(cell, w, clamp(done)), tight = -0.035 * size;
+    c.fillStyle = CREAM;
+    c.fillText(d, x + (own - w) / 2 - (i === 0 ? size * 0.05 : 0), y);
+    x += own + tight;
+    if ((digits.length - i - 1) % 3 === 0 && i < digits.length - 1) {
+      if (lang === 'tr') { dot(c, x + size * 0.155, y, size, PINK); x += size * 0.27; }
+      else { c.fillStyle = PINK; c.fillText(',', x + size * 0.02, y); x += measure(',', css) + size * 0.02; }
+    }
+  });
+  c.restore();
+  const k = out(ramp(t, from + 0.04, from + 0.5)), foot = y + (lang === 'tr' ? 102 : 110);
+  c.save();
+  c.beginPath(); c.rect(0, foot - 76, W, 90); c.clip();
+  c.globalAlpha = 1 - leave;
+  c.font = font(78); c.letterSpacing = '-1.6px'; c.fillStyle = CREAM;
+  c.fillText(unit, x0 - 4, foot + (1 - k - up) * 92);
+  c.restore();
+}
+/** Honest numbers for every moment: what has been drawn so far. */
+const sofar = (list, k) => { const i = clamp(k) * (list.length - 1), a = Math.floor(i); return mix(list[a], list[Math.min(a + 1, list.length - 1)], i - a); };
+
+await stage({
+  seconds: after ? 1.4 : 8.9, alpha: after || counter, sharp: 1, set,
+  async load(length) {
+    city = await City.open(...SIZE);
+    place = [city.about.tower[0], city.about.tower[1]];
+    // The shot counts from its own place, which need not be the axis of the tower.
+    const world = await (await fetch('/repo/worlds/istanbul/world.json')).json();
+    place = [(shot.at[1] - world.origin[1]) * world.metresPerDegree.lon, (world.origin[0] - shot.at[0]) * world.metresPerDegree.lat];
+    end = length;
+  },
+  samples: (t) => (after || counter ? 1 : t > set.dive - 0.3 && t < set.land - 0.1 ? 8 : t > 0.3 && t < set.streets ? 4 : 1),
+  shutter: (t) => (t < set.dive - 0.3 ? 0.22 : 0.5),
+  draw(c, t) {
+    if (counter) return;
+    if (after) {
+      city.paint(film(t), { rise: 1, streets: 0, near: 1, houses: 0, clear: 1.2 * (1 - smooth(ramp(t, 0.15, end))), glow: 0.35, mist: 900, light: 1.2 });
+      c.drawImage(city.canvas, 0, 0, W, H);
+      return;
+    }
+    const view = camera(t), { about } = city, front = reached(t), rise = risen(t), down = smooth(ramp(t, set.dive, set.land)), flash = set.flash ? ramp(t, end - set.flash, end - 1 / 60) ** 2 : 0;
+    city.paint(view, {
+      // The light runs on behind the last street, so that this one cools down too.
+      front: front + 0.06 * Math.max(0, t - set.streets), trail: mix(0.05, 0.014, front), rise, tall: mix(mix(6, 3.6, ramp(t, set.houses, set.dive)), 1, smooth(ramp(t, set.dive, set.dive + (set.land - set.dive) * 0.72))),
+      light: mix(mix(1.15, 1.75, ramp(t, 0.8, set.streets)), 1.15, ramp(t, set.houses, set.houses + 1.2)) * (1 + 5 * flash), streets: mix(1, 0.6, down), glow: 0.5 + flash, mist: mix(60000, 2300, down), white: flash * 0.9,
+    });
+    c.drawImage(city.canvas, 0, 0, W, H);
+
+    // The tower is the I, and this is its dot: the whole city begins with it.
+    const top = city.project(view, [about.tower[0], about.towerGround + 69 * mix(0, 1, clamp(rise * 4)), about.tower[1]]), px = W / SIZE[0], size = clamp(top.metre * px * 46, 74, 330) * out(ramp(t, 0, 0.3)) * (1 - 0.2 * Math.sin(Math.PI * ramp(t, 0.3, 0.6))), near = Math.max(smooth(ramp(t, set.dive, set.dive + 0.5)), 1 - ramp(t, 1.2, 2.2));
+    if (new URLSearchParams(location.search).has('where')) console.log([t, view.far, view.pitch, view.bearing, top.x * px, top.y * px, size].map((v) => v.toFixed(2)).join(' '));
+    if (near > 0) { c.save(); c.globalAlpha = near * (1 - flash); c.shadowColor = PINK; c.shadowBlur = 40; dot(c, top.x * px, top.y * px, size, PINK); c.restore(); }
+
+  },
+  over(c, t) {
+    if (after || set.part === 'city') return;
+    const { about } = city, front = reached(t), rise = risen(t), km = sofar(about.km, front), homes = about.houses, wave = Math.expm1((rise * 1.27 - 0.1) * Math.log1p(42000 / 350)) * 350;
+    number(c, t, { from: 0.35, to: set.streets, gone: set.houses, pushed: true, value: front >= 1 ? 21582 : km * (21582 / about.kmTotal), total: 21582, unit: lang === 'tr' ? 'KM YOL' : 'KM OF ROAD' });
+    number(c, t, { from: set.houses, to: set.dive - 0.12, gone: set.dive + 0.62, value: wave > about.houseReach || rise >= 1 ? homes.at(-1) : sofar(homes, Math.max(0, wave) / about.houseReach), total: homes.at(-1), unit: lang === 'tr' ? 'BİNA' : 'BUILDINGS' });
+  },
+});
+</script>

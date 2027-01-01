@@ -1,0 +1,83 @@
+1
+00:00:03,900 --> 00:00:07,400
+This is not a film. It is a browser game.
+
+2
+00:00:08,300 --> 00:00:12,000
+Twenty-one thousand kilometres of road.
+
+3
+00:00:12,500 --> 00:00:16,000
+Five hundred eighty-four thousand buildings.
+
+4
+00:00:17,200 --> 00:00:20,200
+All of Istanbul. One to one.
+
+5
+00:00:21,700 --> 00:00:25,600
+Modelled by AI. Not by hand: in code.
+
+6
+00:00:27,400 --> 00:00:31,600
+Two hundred and forty-five thousand lines of it.
+
+7
+00:00:33,200 --> 00:00:37,600
+Hagia Sophia, the Maiden's Tower, the bridge, the tram.
+
+8
+00:00:37,900 --> 00:00:41,600
+It even rains. And you stay dry.
+
+9
+00:00:43,900 --> 00:00:44,900
+Drive.
+
+10
+00:00:46,800 --> 00:00:47,800
+Run.
+
+11
+00:00:49,700 --> 00:00:50,700
+Fly.
+
+12
+00:00:52,500 --> 00:00:53,500
+Jump.
+
+13
+00:00:55,400 --> 00:00:59,200
+We added the traffic, too. Sorry.
+
+14
+00:01:01,400 --> 00:01:03,900
+Or sit down. Have a tea.
+
+15
+00:01:05,000 --> 00:01:07,200
+We pushed the limits.
+
+16
+00:01:07,800 --> 00:01:10,600
+We compiled it native.
+
+17
+00:01:11,200 --> 00:01:14,400
+We even built the APK.
+
+18
+00:01:15,900 --> 00:01:17,500
+Open World Istanbul.
+
+19
+00:01:17,600 --> 00:01:18,700
+Free.
+
+20
+00:01:19,500 --> 00:01:22,500
+In your browser, on Windows, macOS and Android.
+
+21
+00:01:22,800 --> 00:01:25,100
+The tea is on.

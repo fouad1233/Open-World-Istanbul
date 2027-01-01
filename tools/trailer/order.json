@@ -1,0 +1,12 @@
+{
+  "size": "1920x1080",
+  "fps": 30,
+  "quality": "ultra",
+  "scale": 1,
+  "stills": 3,
+  "samples": 0,
+  "groups": [
+    ["galata-golden", "bridge-night"],
+    ["tea"]
+  ]
+}

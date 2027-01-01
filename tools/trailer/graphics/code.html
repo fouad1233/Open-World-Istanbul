@@ -1,0 +1,114 @@
+<!doctype html><meta charset="utf-8"><title>code</title>
+<script type="module">
+/**
+ * The real source of Ortaköy Mosque over its grey form. A line of light goes over the picture and leaves the code behind; the lines run, one after the
+ * other lights up; then the light comes a second time, takes the code away, and behind it the building is finished.
+ *
+ * `--set part=matte` gives the second light as a mask, white where the finished film shows. With `--film grey.mp4 --film finished.mp4` all of it is one film.
+ */
+import { both, canvas, clamp, CREAM, film, H, MONO, mix, ORANGE, ramp, stage, values, W } from './kit.js';
+
+const set = values({ part: 'all', write: [0.1, 1.35], wipe: [3.9, 5.1], speed: 78, first: 13, size: 27, beat: 0.277, dark: 0.5 });
+const FILE = '/repo/src/content/districts/ortakoy/landmarks/ortakoy-camii.ts', LEAD = set.size * 1.62, LEFT = 120, NUMBER = 76;
+/** Lines in which one sees that they build a house. */
+const PARTS = /^(?!\s*(\/\/|\*|\/\*)).*(minaret|hall|lodge|[dD]ome|arch|[tT]ower|window|entablature|[cC]olumns|[sS]tairs|lathe|cylinder|rect\()/;
+const sheet = { rows: [], dim: null, lit: null, hot: null };
+
+/** Numbers and texts are warm, what only holds the line together is faint. */
+function paintRow(c, text, y, colour) {
+  for (const [part] of text.matchAll(/\/\/.*$|\/\*.*|^\s*\*.*|'[^']*'|-?\b\d+(?:\.\d+)?\b|[A-Za-z_$][\w$]*|\s+|[^\w\s']+/g)) {
+    const word = /^[A-Za-z_$]/.test(part), note = /^\s*(\/\/|\/\*|\*)/.test(part);
+    c.fillStyle = colour ?? (note ? 'rgb(246 239 224 / .5)' : /^['\d-]/.test(part) ? ORANGE : word ? CREAM : 'rgb(246 239 224 / .62)');
+    c.fillText(part, c.x, y);
+    c.x += c.measureText(part).width;
+  }
+}
+
+await stage({
+  seconds: 5.4, alpha: true, sharp: 1, set,
+  async load() {
+    const all = (await (await fetch(FILE)).text()).split('\n');
+    sheet.rows = all.slice(set.first, set.first + Math.ceil((H + set.speed * 7) / LEAD) + 2);
+    // Twice as large, so that the slow run upwards does not jump from pixel to pixel.
+    for (const [name, colour] of [['lit', null], ['hot', '#fff2f6']]) {
+      const c = (sheet[name] = canvas(W * 2, sheet.rows.length * LEAD * 2)).ctx;
+      c.scale(2, 2);
+      c.font = `500 ${set.size}px ${MONO}`;
+      sheet.rows.forEach((text, i) => {
+        c.fillStyle = colour ?? 'rgb(246 239 224 / .34)';
+        c.textAlign = 'right';
+        c.fillText(String(set.first + i + 1), LEFT + 24, (i + 0.72) * LEAD);
+        c.textAlign = 'left';
+        c.x = LEFT + NUMBER;
+        paintRow(c, text, (i + 0.72) * LEAD, colour);
+      });
+    }
+    sheet.layer = canvas(W, H);
+  },
+  draw(c, t) {
+    const [w0, w1] = set.write, [e0, e1] = set.wipe, one = mix(-140, W + 140, both(ramp(t, w0, w1), 1.9)), two = mix(-140, W + 140, both(ramp(t, e0, e1), 1.9)), there = t > w0 && t < e1;
+    if (set.part === 'matte') {
+      const edge = c.createLinearGradient(two - 5, 0, two + 5, 0);
+      edge.addColorStop(0, '#fff'); edge.addColorStop(1, '#000');
+      c.fillStyle = t < e0 ? '#000' : edge; c.fillRect(0, 0, W, H);
+      return;
+    }
+    if (film(0)) {
+      c.drawImage(film(0), 0, 0, W, H);
+      if (t > e0) { c.save(); c.beginPath(); c.rect(0, 0, two, H); c.clip(); c.drawImage(film(1), 0, 0, W, H); c.restore(); }
+    }
+    if (!there) return;
+    const from = Math.max(0, t > e0 ? two : 0), to = Math.min(W, t < w1 ? one : W), scroll = Math.max(0, t - w0) * set.speed;
+    // It is night while the code is there.
+    const night = c.createLinearGradient(0, 0, 0, H);
+    for (const [at, a] of [[0, 1], [0.55, 0.86], [1, 1.1]]) night.addColorStop(at, `rgb(8 16 24 / ${clamp(set.dark * a)})`);
+    c.fillStyle = night; c.fillRect(from, 0, to - from, H);
+
+    const { ctx: l } = sheet.layer, put = (name) => l.drawImage(sheet[name], 0, -scroll, W, sheet.rows.length * LEAD);
+    l.reset();
+    l.imageSmoothingQuality = 'high';
+    put('lit');
+    // Quiet everywhere, bright behind the first light and before the second.
+    const light = l.createLinearGradient(0, 0, W, 0), glow = (x) => { const a = one - x, b = x - two; return clamp(0.3 + (t < w1 + 1.2 && a > 0 ? 0.7 * Math.exp(-a / 420) * (1 - ramp(t, w1, w1 + 1.2)) : 0) + (t > e0 && b > 0 ? 0.7 * Math.exp(-b / 300) : 0)); };
+    for (let i = 0; i <= 48; i++) light.addColorStop(i / 48, `rgb(0 0 0 / ${glow((i / 48) * W)})`);
+    l.globalCompositeOperation = 'destination-in';
+    l.fillStyle = light; l.fillRect(0, 0, W, H);
+    l.globalCompositeOperation = 'source-over';
+
+    // Line by line: each half beat another one.
+    for (let n = 0; n < 40; n++) {
+      const at = w1 - 0.35 + n * set.beat, a = ramp(t, at, at + 0.04) * (1 - ramp(t, at + 0.1, at + 0.75)) ** 1.6;
+      if (a <= 0 || at > e0 + 0.3) continue;
+      const wish = H * [0.34, 0.62, 0.22, 0.5, 0.74, 0.42, 0.14, 0.58][n % 8], middle = Math.round((wish + (at - w0) * set.speed) / LEAD), row = [0, 1, -1, 2, -2, 3, -3].map((d) => middle + d).find((r) => PARTS.test(sheet.rows[r] ?? '')) ?? middle;
+      const y = row * LEAD - scroll, fresh = 1 - ramp(t, at, at + 0.22);
+      for (const [name, k] of [['lit', a], ['hot', fresh * a]]) { l.globalAlpha = k; l.drawImage(sheet[name], 0, row * LEAD * 2, W * 2, LEAD * 2, 0, y, W, LEAD); }
+      l.globalAlpha = 1;
+      const beam = l.createLinearGradient(0, 0, W, 0); beam.addColorStop(0, `rgb(239 106 168 / ${0.3 * a * fresh})`); beam.addColorStop(0.8, 'rgb(239 106 168 / 0)');
+      l.fillStyle = beam; l.fillRect(0, y, W, LEAD);
+    }
+    // Letters that the light has just written are pink, like everything that is new.
+    if (t < w1 + 0.3) {
+      const fresh = l.createLinearGradient(one - 260, 0, one, 0); fresh.addColorStop(0, 'rgb(239 106 168 / 0)'); fresh.addColorStop(0.75, 'rgb(239 106 168 / .85)'); fresh.addColorStop(1, 'rgb(255 240 246 / 1)');
+      l.globalCompositeOperation = 'source-atop'; l.fillStyle = fresh; l.fillRect(one - 260, 0, 260, H); l.globalCompositeOperation = 'source-over';
+    }
+    c.save();
+    c.beginPath(); c.rect(from, 0, to - from, H); c.clip();
+    c.drawImage(sheet.layer, 0, 0);
+    c.restore();
+    for (const [x, on] of [[one, t < w1], [two, t > e0]]) if (on) ray(c, x);
+  },
+});
+
+/** The line of light itself: thin, white, with a wide breath of warm air round it. */
+function ray(c, x) {
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  for (const [r, stops] of [[230, [[0, 0], [0.5, 0.16], [1, 0]]], [46, [[0, 0], [0.5, 0.5], [1, 0]]]]) {
+    const g = c.createLinearGradient(x - r, 0, x + r, 0);
+    for (const [at, a] of stops) g.addColorStop(at, `rgb(255 196 190 / ${a})`);
+    c.fillStyle = g; c.fillRect(x - r, 0, 2 * r, H);
+  }
+  c.restore();
+  c.fillStyle = '#fffaf2'; c.fillRect(x - 2, 0, 4, H);
+}
+</script>

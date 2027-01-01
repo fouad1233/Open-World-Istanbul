@@ -1,0 +1,68 @@
+name: trailer
+
+# Films shots of the trailer on GitHub's Mac, which has a real graphics card (tools/trailer/README.md).
+# What is filmed stands in tools/trailer/order.json. Start: push a commit to the branch release/trailer, or by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['release/trailer']
+
+# Several orders may be filmed side by side: each commit is one.
+concurrency:
+  group: trailer-${{ github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: tools/trailer
+      - id: plan
+        run: node tools/trailer/plan.mjs >> "$GITHUB_OUTPUT"
+
+  film:
+    needs: plan
+    name: group ${{ matrix.n }}
+    runs-on: macos-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Game, browser and ffmpeg
+        run: |
+          (command -v ffmpeg || HOMEBREW_NO_AUTO_UPDATE=1 brew install -q ffmpeg) > ffmpeg.txt 2>&1 & video=$!
+          (npm install -g playwright@1.63.0 && playwright install chromium) > browser.txt 2>&1 & browser=$!
+          npm ci --no-audit --no-fund
+          npx vite build --logLevel error
+          wait $browser || { cat browser.txt; exit 1; }
+          wait $video || { cat ffmpeg.txt; exit 1; }
+      - name: Film
+        run: |
+          mkdir -p shots/trailer
+          set -o pipefail
+          node tools/trailer/shoot.mjs ${{ matrix.args }} --real-card -o shots/trailer 2>&1 | tee shots/trailer/log.txt
+      - name: What it says
+        if: ${{ !cancelled() }}
+        run: cat shots/trailer/*.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: trailer-${{ matrix.n }}
+          path: shots/trailer
+          compression-level: 0
+          retention-days: 14
