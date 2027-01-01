@@ -132,7 +132,6 @@ await stage({
       c.restore();
     };
     screen('laptop', 0, [0, 0, 10, 10]); screen('window', 1, [0, 0, 10, 10]); screen('phone', 2, 42, true);
-    controls(c, spots.phone, on.phone);
 
     c.strokeStyle = CREAM; c.lineWidth = 4.6 * px; c.lineJoin = c.lineCap = 'round';
     p.draw(c, upTo);
@@ -169,16 +168,5 @@ function body(c, at, grow) {
   c.globalAlpha = m; c.fillStyle = BODY;
   rounded(c, f - PHONE.w / 2, -PHONE.h, PHONE.w, PHONE.h, 56); c.fill();
   c.globalAlpha = 1;
-}
-
-/** Stick and buttons under the thumbs. */
-function controls(c, [x, y, w, h], k) {
-  if (k < 0.6) return;
-  c.save();
-  c.globalAlpha = ramp(k, 0.6, 1);
-  const ring = (cx, cy, r, a, width = 2.6) => { c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fillStyle = `rgb(8 16 24 / ${a})`; c.fill(); c.strokeStyle = 'rgb(246 239 224 / .8)'; c.lineWidth = width; c.stroke(); };
-  ring(x + 104, y + h - 92, 50, 0.3); ring(x + 118, y + h - 104, 21, 0.5);
-  ring(x + w - 84, y + h - 74, 33, 0.35); ring(x + w - 162, y + h - 58, 25, 0.35); ring(x + w - 62, y + h - 152, 23, 0.35);
-  c.restore();
 }
 </script>

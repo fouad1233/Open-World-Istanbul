@@ -4,7 +4,7 @@ What is filmed, one file per theme. `../shots.mjs` reads every `.mjs` here, so a
 
 ```mermaid
 flowchart LR
-  P[proof.mjs<br/>camera, match cut of Galata] --> S[../shots.mjs]
+  P[galata.mjs<br/>match cut with the drawn city] --> S[../shots.mjs]
   W[water.mjs<br/>hook, Ortaköy, last view] --> S
   T[streets.mjs<br/>life of the city] --> S
   D[drive.mjs<br/>cars, police, screens] --> S
@@ -15,7 +15,7 @@ flowchart LR
 
 | File | Shots |
 | --- | --- |
-| `proof.mjs` | `galata-golden`: the drawing of the city (`../graphics/roads.html`) ends on its first picture, so its camera is fixed; three tries of the camera |
+| `galata.mjs` | `galata-golden`: the drawing of the city (`../graphics/roads.html`) ends on its first picture, so its camera is fixed |
 | `water.mjs` | the three great pictures of the film and everything seen from the water |
 | `streets.mjs` | people, tram, rain, snow, animals |
 | `drive.mjs` | with the interface of the game: taxi, chase, motorbike, the three long rides on the screens |
