@@ -3,11 +3,10 @@
   "fps": 30,
   "quality": "ultra",
   "scale": 1,
-  "stills": 0,
-  "samples": 8,
+  "stills": 3,
+  "samples": 0,
   "groups": [
-    ["galata-golden"],
-    ["bridge-night"],
-    { "ids": ["taxi-follow", "taxi-lens"], "stills": 3 }
+    ["galata-golden", "bridge-night"],
+    ["tea"]
   ]
 }
