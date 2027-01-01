@@ -294,7 +294,7 @@ const WORDS = {
   },
   /** Two halves slide together and lock: packed. */
   apk() {
-    const s = say("APK'SINI DERLEDİK.", 'WE BUILT THE APK.'), l = Line.fit(s, FULL), shut = 0.36, seam = LOW - l.size * 0.343;
+    const s = say('APK’SINI DERLEDİK.', 'WE BUILT THE APK.'), l = Line.fit(s, FULL), shut = 0.36, seam = LOW - l.size * 0.343;
     return {
       fast: (t) => t < shut + 0.05,
       paint(c, t) {

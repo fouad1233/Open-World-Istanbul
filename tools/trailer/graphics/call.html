@@ -1,0 +1,106 @@
+<!doctype html><meta charset="utf-8"><title>call</title>
+<script type="module">
+/**
+ * The last picture: the title as in the game, that it costs nothing, where it runs and where it is. The title stands without the dot of its İ until
+ * the full stop behind "free" leaps up and lands there, at `land`. The times are seconds from the beginning of the piece.
+ */
+import { both, clamp, CREAM, dot, DOT, font, H, into, lang, Line, measure, mix, out, PINK, ramp, smooth, stage, values, W } from './kit.js';
+
+const set = values({ title: 1.2, free: 4.14, systems: 5.8, links: 7.84, land: 10.46, dark: 0.6 });
+const say = (tr, en) => (lang === 'tr' ? tr : en), LEFT = 120;
+const LARGE = { size: 300, width: 122, tracking: -0.02, pink: false }, TITLE = 524, FREE = 698, ROW = 806, LINKS = [912, 978];
+/** The orange of the game, lighter: small letters need it over a film. */
+const WARM = '#f4b78f';
+const SYSTEMS = [['tab', say('Tarayıcı', 'Browser')], ['screen', 'Windows'], ['laptop', 'macOS'], ['phone', 'Android', say('deneme sürümü', 'trial version')]];
+const WHERE = [[say('Oyna', 'Play'), 'fouad1233.github.io/Open-World-Istanbul'], [say('İndir', 'Download'), 'github.com/fouad1233/Open-World-Istanbul']];
+
+/** Our own signs, 56 x 44, feet on y = 0: a picture of the thing, nobody's logo. */
+const SIGNS = {
+  tab: (c) => { c.roundRect(0, -40, 56, 40, 7); c.moveTo(1, -26); c.lineTo(8, -26); c.lineTo(8, -30); c.quadraticCurveTo(8, -33, 11, -33); c.lineTo(24, -33); c.quadraticCurveTo(27, -33, 27, -30); c.lineTo(27, -26); c.lineTo(55, -26); },
+  screen: (c) => { c.roundRect(0, -44, 56, 34, 6); c.moveTo(28, -10); c.lineTo(28, 0); c.moveTo(15, 0); c.lineTo(41, 0); },
+  laptop: (c) => { c.roundRect(8, -38, 42, 29, 5); c.moveTo(0, 0); c.lineTo(58, 0); c.moveTo(0, -1); c.quadraticCurveTo(1, -6, 8, -7); c.moveTo(58, -1); c.quadraticCurveTo(57, -6, 50, -7); },
+  phone: (c) => { c.roundRect(0, -44, 25, 44, 6); c.moveTo(9, -7); c.lineTo(16, -7); },
+};
+const SIGN_WIDTH = { tab: 56, screen: 56, laptop: 58, phone: 25 };
+
+/** Text that comes up from behind its own foot. */
+function rise(c, text, x, y, size, t, from, { weight = 640, width = 112, colour = CREAM, take = 0.5 } = {}) {
+  const k = out(ramp(t, from, from + take));
+  if (k <= 0) return;
+  c.save();
+  c.beginPath(); c.rect(x - 20, y - size * 1.05, W, size * 1.36); c.clip();
+  c.font = font(size, { weight, width }); c.fillStyle = colour;
+  c.globalAlpha *= Math.min(1, k * 1.6);
+  c.fillText(text, x, y + (1 - k) * size * 1.2);
+  c.restore();
+}
+
+let name = null, title = null, free = null, ring = null;
+await stage({
+  seconds: 14.6, set, shade: set.dark,
+  load() {
+    name = new Line('Open World', { size: 77, width: 112, weight: 640, tracking: 0.01, pink: false });
+    title = new Line('Istanbul', LARGE);
+    free = new Line(say('ÜCRETSİZ.', 'FREE.'), { size: 122, pink: false });
+    const stop = free.glyphs.at(-1), first = title.glyphs[0];
+    ring = { from: [LEFT + stop.dot[0] - free.bearing, FREE], to: [LEFT + first.w / 2 - title.bearing, TITLE - DOT.up * LARGE.size] };
+  },
+  samples: (t) => (t > set.land - 0.66 && t < set.land + 0.02 ? 12 : 1),
+  back(c, t) {
+    // The left side gets dark, softly and without an edge.
+    const k = smooth(ramp(t, set.title - 0.5, set.title + 0.6)), g = c.createRadialGradient(0, H * 0.62, 0, 0, H * 0.62, W * 0.94);
+    for (const [at, a] of [[0, 0.58], [0.42, 0.5], [0.72, 0.24], [1, 0]]) g.addColorStop(at, `rgb(6 12 18 / ${a * k})`);
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+  },
+  draw(c, t) {
+    const hit = Math.max(0, t - set.land), nudge = hit > 0 ? 9 * Math.exp(-9 * hit) * Math.cos(hit * 26) : 0;
+    const up = (size, from, gap, take) => (q, g, i) => {
+      const k = out(ramp(t, from + i * gap, from + i * gap + take));
+      if (k <= 0) return false;
+      q.beginPath(); q.rect(-size, -size * 1.1, size * 3, size * 1.32); q.clip();
+      q.translate(0, (1 - k) * size * 1.12);
+    };
+    name.draw(c, LEFT, TITLE - 344, { letter: up(77, set.title, 0.012, 0.5) });
+    title.draw(c, LEFT, TITLE + nudge, { letter: up(LARGE.size, set.title + 0.1, 0.032, 0.62) });
+
+    const leap = set.land - 0.62;
+    free.draw(c, LEFT, FREE, { letter: up(122, set.free, 0.02, 0.42), stone: (q, g, i) => g.c !== '.' && up(122, set.free, 0.02, 0.42)(q, g, i) });
+
+    let x = LEFT;
+    SYSTEMS.forEach(([sign, label, note], i) => {
+      const from = set.systems + i * 0.11, k = out(ramp(t, from, from + 0.6), 3);
+      if (k > 0) {
+        c.save();
+        c.translate(x, ROW + 3); c.strokeStyle = CREAM; c.lineWidth = 3.4; c.lineJoin = c.lineCap = 'round'; c.setLineDash([220 * k, 400]);
+        c.beginPath(); SIGNS[sign](c); c.stroke();
+        c.restore();
+      }
+      x += SIGN_WIDTH[sign] + 18;
+      rise(c, label, x, ROW, 42, t, from + 0.06);
+      x += measure(label, font(42, { weight: 640, width: 112 }));
+      if (note) rise(c, note, x + 16, ROW, 28, t, from + 0.3, { colour: WARM });
+      x += 54;
+    });
+
+    const column = Math.max(...WHERE.map(([label]) => measure(label, font(38, { weight: 640, width: 112 })))) + 34;
+    WHERE.forEach(([label, address], i) => {
+      const from = set.links + i * 0.14;
+      rise(c, label, LEFT, LINKS[i], 38, t, from, { colour: WARM });
+      rise(c, address, LEFT + column, LINKS[i], 48, t, from + 0.05, { width: 100, weight: 700 });
+    });
+
+    // The stone: falls as the full stop, crouches, leaps, lands as the dot of the İ.
+    if (t < set.free + 0.3) return;
+    const u = clamp((t - leap) / (set.land - leap)), born = ramp(t, set.free + 0.3, set.free + 0.5), [x0, y0] = ring.from, [x1, y1] = ring.to, rest = t - set.free - 0.5, crouch = smooth(ramp(t, leap - 0.3, leap - 0.03)) * (1 - ramp(u, 0, 0.12));
+    const land = hit > 0 ? 0.42 * Math.exp(-10 * hit) * Math.cos(hit * 30) : 0, drop = u === 0 && rest > 0 ? 0.4 * Math.exp(-11 * rest) * Math.cos(rest * 34) : 0, squash = land + drop + crouch * 0.42, em = mix(122, LARGE.size, both(u, 2));
+    if (hit > 0 && hit < 0.9) {
+      c.strokeStyle = PINK; c.globalAlpha = (1 - ramp(hit, 0, 0.9)) ** 2 * 0.9; c.lineWidth = 5 * (1 - hit); c.beginPath(); c.arc(x1, y1 - 23, 24 + 190 * out(ramp(hit, 0, 0.9), 3), 0, 7); c.stroke(); c.globalAlpha = 1;
+    }
+    c.translate(mix(x0, x1, u), mix(y0, y1, u) - 4 * 250 * u * (1 - u) - (1 - into(born, 2)) * 300 + nudge * (u === 1 ? 1 : 0));
+    if (u > 0 && u < 1) { const half = (DOT.h * em) / 2; c.translate(0, -half); c.rotate(-Math.PI * 3 * smooth(u)); c.translate(0, half); }
+    c.globalAlpha = clamp(born * 5);
+    c.scale(1 + squash * 0.55, 1 - squash);
+    dot(c, 0, 0, em, PINK);
+  },
+});
+</script>

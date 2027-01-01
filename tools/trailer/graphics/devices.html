@@ -1,0 +1,187 @@
+<!doctype html><meta charset="utf-8"><title>devices</title>
+<script type="module">
+/**
+ * The film goes on while the camera draws back from it: it runs in a browser on a laptop, then in a window of its own on a desktop, then on a phone,
+ * and last on all three. One single line draws them all. Beside each runs what was typed to build it: real commands of this repository, real answers.
+ *
+ * `--film clip.mp4` puts the film on the screens (up to three clips); without it they are holes. The picture begins as the full film.
+ */
+import { canvas, clamp, CREAM, dot, film, font, H, head, MONO, mix, NIGHT, ORANGE, out, PINK, ramp, rounded, smooth, stage, Typed, values, W } from './kit.js';
+
+const set = values({ back: [0.05, 1], window: 2.644, phone: 6.57, all: 9.124 });
+const FILM = [1040, 585], STRIP = 66, BEZEL = 18, BODY = '#0f1c28';
+const TEXT = {
+  laptop: ['$ npx vite build', 'vite v8.4.5 building client environment for production...', '✓ 2834 modules transformed.', 'rendering chunks...', 'computing gzip size...', '✓ built in 2.77s'],
+  window: ['$ cargo build --release', ...['naga v31.0.1', 'wgpu-types v31.0.1', 'wgpu-hal v31.0.1', 'wgpu-core v31.0.1', 'wgpu v31.0.1', 'threert-rt v0.1.0', 'threert-canvas2d v0.1.0', 'threert-audio v0.1.0', 'threert-webgpu v0.1.0'].map((s) => `   Compiling ${s}`),
+    '    Finished `release` profile [optimized] in 6m 49s', '[build] native/.game/threert-hybrid (12.10 MiB)', '$ codesign --verify --deep "Open World Istanbul.app"', 'Open-World-Istanbul-0.11-Mac-Apple-chip-native.zip  323 MB'],
+  phone: ['$ threert build android --release', ...['threert-jsc', 'threert-rt', 'threert-webgpu', 'threert-audio', 'threert-android'].map((s) => `   Compiling ${s} v0.1.0`), '    Finished `release` profile [optimized] in 1m 02s', 'OpenWorldIstanbul.apk · 348.2 MiB', '$ apksigner verify OpenWorldIstanbul.apk'],
+};
+
+/** From one station to the next; the fastest moment lies on the beat. */
+const move = (t, beat, before = 0.34, behind = 0.5) => { const k = ramp(t, beat - before, beat + behind), m = before / (before + behind); return k < m ? 0.5 * (k / m) ** 3 : 1 - 0.5 * ((1 - k) / (1 - m)) ** 3; };
+
+/** One line that never leaves the paper: straight pieces and round corners, as points with the way to them. */
+class Pen {
+  points = []; long = [0];
+  to(x, y) { const p = this.points.at(-1); this.points.push([x, y]); if (p) this.long.push(this.long.at(-1) + Math.hypot(x - p[0], y - p[1])); return this; }
+  /** To the corner x, y and on in the direction of the next point, rounded with r. */
+  corner(x, y, nx, ny, r) {
+    const [px, py] = this.points.at(-1), a = Math.hypot(x - px, y - py) || 1, b = Math.hypot(nx - x, ny - y) || 1, s = [x - ((x - px) / a) * r, y - ((y - py) / a) * r], e = [x + ((nx - x) / b) * r, y + ((ny - y) / b) * r];
+    for (let i = 0; i <= 8; i++) { const k = i / 8; this.to((1 - k) ** 2 * s[0] + 2 * k * (1 - k) * x + k * k * e[0], (1 - k) ** 2 * s[1] + 2 * k * (1 - k) * y + k * k * e[1]); }
+    return this;
+  }
+  draw(c, upTo) {
+    c.beginPath();
+    for (let i = 0; i < this.points.length; i++) {
+      const [x, y] = this.points[i];
+      if (this.long[i] > upTo) { const k = (upTo - this.long[i - 1]) / (this.long[i] - this.long[i - 1]), [px, py] = this.points[i - 1]; c.lineTo(mix(px, x, k), mix(py, y, k)); break; }
+      if (i) c.lineTo(x, y); else c.moveTo(x, y);
+    }
+    c.stroke();
+  }
+}
+
+/** Where the three stand: each in a place of its own, in the end together. Ground is y = 0, up is negative. */
+function places(t) {
+  const k = move(t, set.all, 0.34, 0.6);
+  return { laptop: mix(0, 900, k), window: 2280, phone: mix(4060, 3420, k) };
+}
+const LAPTOP = { w: FILM[0] + 2 * BEZEL, h: FILM[1] + STRIP + 2 * BEZEL, base: 30, wide: 1290 }, SCREEN = { w: 1340, h: 780, foot: 92 }, PHONE = { w: 780, h: 378 };
+const screens = (at) => ({
+  laptop: [at.laptop - FILM[0] / 2, -LAPTOP.base - BEZEL - FILM[1], ...FILM],
+  window: [at.window - 530 + 40, -SCREEN.foot - 52 - 596, 1060, 596],
+  phone: [at.phone - PHONE.w / 2 + 15, -PHONE.h + 15, PHONE.w - 30, PHONE.h - 30],
+});
+
+/** The whole drawing as one line from far left to far right, and how far along it each of the three is finished. */
+function drawing(at) {
+  const p = new Pen(), done = {}, l = at.laptop, lw = LAPTOP.w / 2, lb = LAPTOP.wide / 2, lt = -LAPTOP.base - LAPTOP.h, s = at.window, sw = SCREEN.w / 2, st = -SCREEN.foot - SCREEN.h, f = at.phone, fw = PHONE.w / 2;
+  p.to(l - 3000, 0).corner(l - lb, 0, l - lb, -LAPTOP.base, 1).corner(l - lb, -LAPTOP.base + 4, l - lw, -LAPTOP.base + 2, 4).to(l - lw, -LAPTOP.base);
+  p.corner(l - lw, lt, l + lw, lt, 30).corner(l + lw, lt, l + lw, 0, 30).to(l + lw, -LAPTOP.base).corner(l + lb, -LAPTOP.base + 4, l + lb, 0, 4).to(l + lb, 0);
+  done.laptop = p.long.at(-1);
+  p.corner(s - 190, 0, s - 76, -6, 6).corner(s - 70, -8, s - 70, -SCREEN.foot, 14).corner(s - 70, -SCREEN.foot, s - sw, -SCREEN.foot, 2).corner(s - sw, -SCREEN.foot, s - sw, st, 26).corner(s - sw, st, s + sw, st, 26).corner(s + sw, st, s + sw, 0, 26);
+  p.corner(s + sw, -SCREEN.foot, s + 70, -SCREEN.foot, 26).corner(s + 70, -SCREEN.foot, s + 70, 0, 2).corner(s + 70, -8, s + 190, 0, 14).to(s + 190, 0);
+  done.window = p.long.at(-1);
+  p.corner(f - fw + 58, 0, f - fw, 0, 1).corner(f - fw, 0, f - fw, -PHONE.h, 56).corner(f - fw, -PHONE.h, f + fw, -PHONE.h, 56).corner(f + fw, -PHONE.h, f + fw, 0, 56).corner(f + fw, 0, f + fw - 58, 0, 56).to(f - fw + 58, 0).to(f + 3000, 0);
+  done.phone = p.long.at(-1) - 3000;
+  return { p, done };
+}
+
+function camera(t) {
+  const full = [0, -LAPTOP.base - BEZEL - FILM[1] / 2, W / FILM[0]], a = [-372, -222, 0.86], b = [1926, -285, 0.79], c = [3802, -150, 1.24], d = [2032, -430, 0.473];
+  const first = out(ramp(t, ...set.back), 4), drift = (v, from, to) => [v[0], v[1], v[2] * (1 - 0.022 * ramp(t, from, to))];
+  const go = (u, v, k, hop = 0) => { const z = Math.exp(mix(Math.log(u[2]), Math.log(v[2]), k)) * (1 - hop * Math.sin(Math.PI * k)); return [mix(u[0], v[0], k), mix(u[1], v[1], k), z]; };
+  let v = go(full, drift(a, set.back[1], set.window + 0.5), first);
+  v = go(v, drift(b, set.window, set.phone + 0.5), move(t, set.window), 0.12);
+  v = go(v, drift(c, set.phone, set.all + 0.5), move(t, set.phone), 0.16);
+  return go(v, drift(d, set.all, set.all + 2), move(t, set.all, 0.34, 0.6));
+}
+
+/** Lines of a terminal that come fast and push each other up; the cursor is ours. */
+function terminal(c, lines, x, foot, t, { from, pace, size, rows }) {
+  const k = (t - from) / pace, n = Math.min(lines.length, Math.floor(k) + 1), lead = size * 1.55;
+  if (k < 0) return;
+  c.font = `500 ${size}px ${MONO}`;
+  const first = Math.max(0, n - rows), slide = n > rows && n < lines.length ? 1 - out(clamp(k % 1)) : 0;
+  for (let i = first; i < n; i++) {
+    const line = lines[i], command = line.startsWith('$'), good = /^✓|Finished|MiB|MB$/.test(line), y = foot - (Math.min(n, rows) - 1 - (i - first)) * lead + slide * lead;
+    c.globalAlpha = (i === first && n > rows ? 0.35 : 1) * (command || good ? 1 : 0.62);
+    c.fillStyle = command ? CREAM : good ? '#f0b48e' : CREAM;
+    const shown = command && i === n - 1 ? line.slice(0, Math.ceil(line.length * clamp((k % 1) * 1.5 + (k >= lines.length ? 1 : 0)))) : line;
+    c.fillText(shown, x, y);
+    if (command) { c.fillStyle = ORANGE; c.fillText('$', x, y); }
+    if (i === n - 1) { c.globalAlpha = 1; c.fillStyle = PINK; rounded(c, x + c.measureText(shown).width + size * 0.25, y - size * 0.8, size * 0.46, size, 3); c.fill(); }
+  }
+  c.globalAlpha = 1;
+}
+
+let typed = null, glow = null;
+await stage({
+  seconds: 10.37, alpha: !film(), sharp: 1.5, set,
+  load() { typed = new Typed(34); glow = canvas(96, 54); },
+  samples: (t) => (t < set.back[1] - 0.25 || [set.window, set.phone, set.all].some((b) => t > b - 0.34 && t < b + 0.42) ? 16 : 1),
+  draw(c, t) {
+    const at = places(t), spots = screens(at), { p, done } = drawing(at), [cx, cy, z] = camera(t), px = 1 / z;
+    const sky = c.createRadialGradient(W * 0.6, H * 0.42, 0, W * 0.6, H * 0.42, W * 0.75);
+    sky.addColorStop(0, '#13222f'); sky.addColorStop(1, NIGHT);
+    c.fillStyle = sky; c.fillRect(0, 0, W, H);
+    c.translate(W / 2, H / 2); c.scale(z, z); c.translate(-cx, -cy);
+
+    // How far the line has come, and how far each screen is switched on.
+    const grow = { laptop: 1, window: ramp(t, set.window - 0.12, set.window + 0.5), phone: ramp(t, set.phone - 0.12, set.phone + 0.45) };
+    const upTo = mix(mix(done.laptop, done.window, out(grow.window, 2)), done.phone + 3000, out(grow.phone, 2)), on = { laptop: 1, window: out(ramp(t, set.window + 0.12, set.window + 0.5)), phone: out(ramp(t, set.phone + 0.1, set.phone + 0.45)) };
+
+    const gone = 1 - smooth(ramp(t, set.all - 0.3, set.all + 0.1));
+    c.save();
+    c.globalAlpha = gone;
+    if (gone > 0) for (const [name, x, from, pace, size, rows] of [['laptop', -1348, set.back[0] + 0.5, 0.2, 29, 9], ['window', 862, set.window + 0.1, 0.125, 31, 15], ['phone', 3128, set.phone + 0.05, 0.16, 20, 12]]) { c.save(); terminal(c, TEXT[name], x, { laptop: -46, window: -SCREEN.foot - 34, phone: -40 }[name], t, { from, pace, size, rows }); c.restore(); }
+    c.restore();
+
+    // The light of the screens on the wall behind them.
+    ['laptop', 'window', 'phone'].forEach((name, i) => {
+      const shown = film(i), [x, y, w, h] = spots[name];
+      if (!shown || on[name] <= 0) return;
+      glow.ctx.filter = 'blur(5px) saturate(1.3)'; glow.ctx.clearRect(0, 0, 96, 54); glow.ctx.drawImage(shown, 18, 12, 60, 30);
+      c.save(); c.globalAlpha = 0.5 * on[name]; c.globalCompositeOperation = 'lighter'; c.drawImage(glow, x - w * 0.3, y - h * 0.4, w * 1.6, h * 1.8); c.restore();
+    });
+
+    body(c, at, grow);
+    const screen = (name, i, r, cover) => {
+      const [x, y, w, h] = spots[name], k = on[name], shown = film(i);
+      if (k <= 0) return;
+      c.save();
+      rounded(c, x, y + (h / 2) * (1 - k), w, h * k, r);
+      if (shown) { c.clip(); const fh = (w * 9) / 16; c.drawImage(shown, x, cover ? y + (h - fh) / 2 : y, w, fh); } else { c.globalCompositeOperation = 'destination-out'; c.fill(); }
+      c.restore();
+    };
+    screen('laptop', 0, [0, 0, 10, 10]); screen('window', 1, [0, 0, 10, 10]); screen('phone', 2, 42, true);
+    controls(c, spots.phone, on.phone);
+
+    c.strokeStyle = CREAM; c.lineWidth = 4.6 * px; c.lineJoin = c.lineCap = 'round';
+    p.draw(c, upTo);
+    c.lineWidth = 3 * px; c.globalAlpha = 0.6;
+    c.beginPath(); c.moveTo(at.laptop - 96, -LAPTOP.base + 1); c.quadraticCurveTo(at.laptop - 90, -LAPTOP.base + 11, at.laptop - 78, -LAPTOP.base + 11); c.lineTo(at.laptop + 78, -LAPTOP.base + 11); c.quadraticCurveTo(at.laptop + 90, -LAPTOP.base + 11, at.laptop + 96, -LAPTOP.base + 1); c.moveTo(at.laptop - LAPTOP.w / 2, -LAPTOP.base + 1); c.lineTo(at.laptop + LAPTOP.w / 2, -LAPTOP.base + 1); c.stroke();
+    c.globalAlpha = 1;
+  },
+});
+
+/** What is not film: the dark of the devices, the head of our browser, the bar of the window. */
+function body(c, at, grow) {
+  const l = at.laptop, s = at.window, f = at.phone;
+  c.fillStyle = BODY;
+  rounded(c, l - LAPTOP.wide / 2, -LAPTOP.base, LAPTOP.wide, LAPTOP.base, [4, 4, 22, 22]); c.fill();
+  rounded(c, l - LAPTOP.w / 2, -LAPTOP.base - LAPTOP.h, LAPTOP.w, LAPTOP.h, [30, 30, 0, 0]); c.fill();
+  c.save();
+  c.translate(l - FILM[0] / 2, -LAPTOP.base - BEZEL - FILM[1] - STRIP);
+  const field = head(c, FILM[0], STRIP, { open: 1, corner: 0.22 }), y = STRIP / 2 + typed.em * 0.27;
+  typed.draw(c, field.text, y); dot(c, field.text + typed.stone[0], y + typed.stone[1], typed.em * 0.9, PINK);
+  c.restore();
+  const k = clamp(grow.window * 2.2 - 0.9), m = clamp(grow.phone * 2.2 - 0.8);
+  // An empty desk top, a little lighter towards the window.
+  const wall = c.createRadialGradient(s, -SCREEN.foot - SCREEN.h * 0.45, 0, s, -SCREEN.foot - SCREEN.h * 0.45, SCREEN.w * 0.62);
+  wall.addColorStop(0, '#21384a'); wall.addColorStop(1, '#122230');
+  c.globalAlpha = k; c.fillStyle = BODY;
+  c.fillRect(s - 70, -SCREEN.foot, 140, SCREEN.foot);
+  c.fillStyle = wall;
+  rounded(c, s - SCREEN.w / 2, -SCREEN.foot - SCREEN.h, SCREEN.w, SCREEN.h, 26); c.fill();
+  const [x, top, w, h] = screens(at).window;
+  c.save(); c.shadowColor = 'rgb(0 0 0 / .6)'; c.shadowBlur = 60; c.shadowOffsetY = 20; c.fillStyle = '#16242f'; rounded(c, x - 1, top - 50, w + 2, h + 51, 12); c.fill(); c.restore();
+  c.globalAlpha = k;
+  c.font = font(21, { weight: 640, width: 112 }); c.fillStyle = 'rgb(246 239 224 / .85)'; c.fillText('Open World İstanbul', x + 24, top - 18);
+  for (const [i, a] of [[0, 0.28], [1, 0.28], [2, 0.7]]) dot(c, x + w - 84 + i * 30, top - 19, 76, `rgb(246 239 224 / ${a})`);
+  c.globalAlpha = m; c.fillStyle = BODY;
+  rounded(c, f - PHONE.w / 2, -PHONE.h, PHONE.w, PHONE.h, 56); c.fill();
+  c.globalAlpha = 1;
+}
+
+/** Stick and buttons under the thumbs. */
+function controls(c, [x, y, w, h], k) {
+  if (k < 0.6) return;
+  c.save();
+  c.globalAlpha = ramp(k, 0.6, 1);
+  const ring = (cx, cy, r, a, width = 2.6) => { c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fillStyle = `rgb(8 16 24 / ${a})`; c.fill(); c.strokeStyle = 'rgb(246 239 224 / .8)'; c.lineWidth = width; c.stroke(); };
+  ring(x + 104, y + h - 92, 50, 0.3); ring(x + 118, y + h - 104, 21, 0.5);
+  ring(x + w - 84, y + h - 74, 33, 0.35); ring(x + w - 162, y + h - 58, 25, 0.35); ring(x + w - 62, y + h - 152, 23, 0.35);
+  c.restore();
+}
+</script>

@@ -2,8 +2,10 @@
 <script type="module">
 /**
  * All streets of the city as light that runs from Galata Tower through the real network, then all houses rise out of it, then the camera falls down
- * to the tower and stands exactly where the shot `--shot` begins: there the lines can be cut against the film. `after` seconds more, transparent,
- * give the same lines over that film while its camera moves on (`--set part=after`).
+ * to the tower and stands exactly where the shot `--shot` begins: there the lines can be cut against the film.
+ *
+ * `--set part=`  all: everything.  city: without the counters, the same for every language.  counter: only these, transparent.
+ *   after: for the moments behind the cut, transparent: the same lines over the film, moving with its camera and going out.
  */
 import { City } from './city.js';
 import { clamp, CREAM, dot, font, H, lang, measure, mix, out, PINK, ramp, SIZE, smooth, spring, stage, values, W } from './kit.js';
@@ -11,7 +13,7 @@ import { pose } from '/repo/tools/trailer/path.mjs';
 
 const set = values({ part: 'all', streets: 3.75, houses: 4.45, dive: 6.5, land: 8.4, flash: 0.1 });
 const shot = JSON.parse(new URLSearchParams(location.search).get('shot'));
-const after = set.part === 'after', FAR = 66000;
+const after = set.part === 'after', counter = set.part === 'counter', FAR = 66000;
 let city = null, place = null, end = 0;
 
 /** Values between moments without overshooting: [second, value, value, ...]. */
@@ -52,13 +54,14 @@ function camera(t) {
 }
 
 /** Digits that stand still while they count and move together when they have arrived. The sign between the thousands is our stone. */
-function counter(c, t, { from, to, gone, value, total, unit }) {
-  if (t < from || t > gone + 0.3) return;
+function number(c, t, { from, to, gone, pushed = false, value, total, unit }) {
+  if (t < from || t > gone + 0.5) return;
   const size = 214, x0 = 120, y = 908, done = spring(t - to, 1.2, 12), text = Math.round(value).toString().padStart(1, '0'), css = font(size), cell = Math.max(...[...'0123456789'].map((d) => measure(d, css)));
-  const leave = ramp(t, gone, gone + 0.25) ** 2, come = out(ramp(t, from, from + 0.45));
+  // The next number pushes the last one up and out; the very last one goes out like a light.
+  const up = pushed ? out(ramp(t, gone, gone + 0.45)) : 0, leave = pushed ? 0 : ramp(t, gone, gone + 0.25) ** 2, come = out(ramp(t, from, from + 0.45));
   c.save();
-  c.beginPath(); c.rect(0, y - size, W, size * 1.9); c.clip();
-  c.translate(0, (1 - come) * size - leave * 0);
+  c.beginPath(); c.rect(0, y - size * 0.72, W, size * 0.72 + 46); c.clip();
+  c.translate(0, (1 - come - up) * size * 1.02);
   c.globalAlpha = 1 - leave;
   c.font = css;
   let x = x0;
@@ -75,19 +78,19 @@ function counter(c, t, { from, to, gone, value, total, unit }) {
     }
   });
   c.restore();
-  const k = out(ramp(t, from + 0.12, from + 0.6));
+  const k = out(ramp(t, from + 0.04, from + 0.5)), foot = y + (lang === 'tr' ? 102 : 110);
   c.save();
-  c.beginPath(); c.rect(0, y + 26, W, 92); c.clip();
+  c.beginPath(); c.rect(0, foot - 76, W, 90); c.clip();
   c.globalAlpha = 1 - leave;
   c.font = font(78); c.letterSpacing = '-1.6px'; c.fillStyle = CREAM;
-  c.fillText(unit, x0 - 4, y + 102 + (1 - k) * 90);
+  c.fillText(unit, x0 - 4, foot + (1 - k - up) * 92);
   c.restore();
 }
 /** Honest numbers for every moment: what has been drawn so far. */
 const sofar = (list, k) => { const i = clamp(k) * (list.length - 1), a = Math.floor(i); return mix(list[a], list[Math.min(a + 1, list.length - 1)], i - a); };
 
 await stage({
-  seconds: after ? 1.4 : 8.9, alpha: after, sharp: 1, set,
+  seconds: after ? 1.4 : 8.9, alpha: after || counter, sharp: 1, set,
   async load(length) {
     city = await City.open(...SIZE);
     place = [city.about.tower[0], city.about.tower[1]];
@@ -96,9 +99,10 @@ await stage({
     place = [(shot.at[1] - world.origin[1]) * world.metresPerDegree.lon, (world.origin[0] - shot.at[0]) * world.metresPerDegree.lat];
     end = length;
   },
-  samples: (t) => (after ? 1 : t > set.dive - 0.3 && t < set.land - 0.1 ? 8 : t > 0.3 && t < set.streets ? 4 : 1),
+  samples: (t) => (after || counter ? 1 : t > set.dive - 0.3 && t < set.land - 0.1 ? 8 : t > 0.3 && t < set.streets ? 4 : 1),
   shutter: (t) => (t < set.dive - 0.3 ? 0.22 : 0.5),
   draw(c, t) {
+    if (counter) return;
     if (after) {
       city.paint(film(t), { rise: 1, streets: 0, near: 1, houses: 0, clear: 1.2 * (1 - smooth(ramp(t, 0.15, end))), glow: 0.35, mist: 900, light: 1.2 });
       c.drawImage(city.canvas, 0, 0, W, H);
@@ -113,15 +117,15 @@ await stage({
 
     // The tower is the I, and this is its dot: the whole city begins with it.
     const top = city.project(view, [about.tower[0], about.towerGround + 69 * mix(0, 1, clamp(rise * 4)), about.tower[1]]), px = W / SIZE[0], size = clamp(top.metre * px * 46, 74, 330) * out(ramp(t, 0, 0.3)) * (1 - 0.2 * Math.sin(Math.PI * ramp(t, 0.3, 0.6))), near = Math.max(smooth(ramp(t, set.dive, set.dive + 0.5)), 1 - ramp(t, 1.2, 2.2));
-    if (new URLSearchParams(location.search).has('where')) console.log(t, top.x * px, top.y * px, size);
+    if (new URLSearchParams(location.search).has('where')) console.log([t, view.far, view.pitch, view.bearing, top.x * px, top.y * px, size].map((v) => v.toFixed(2)).join(' '));
     if (near > 0) { c.save(); c.globalAlpha = near * (1 - flash); c.shadowColor = PINK; c.shadowBlur = 40; dot(c, top.x * px, top.y * px, size, PINK); c.restore(); }
 
   },
   over(c, t) {
-    if (after) return;
+    if (after || set.part === 'city') return;
     const { about } = city, front = reached(t), rise = risen(t), km = sofar(about.km, front), homes = about.houses, wave = Math.expm1((rise * 1.27 - 0.1) * Math.log1p(42000 / 350)) * 350;
-    counter(c, t, { from: 0.35, to: set.streets, gone: set.houses - 0.06, value: front >= 1 ? 21582 : km * (21582 / about.kmTotal), total: 21582, unit: lang === 'tr' ? 'KM YOL' : 'KM OF ROAD' });
-    counter(c, t, { from: set.houses + 0.12, to: set.dive - 0.12, gone: set.dive + 0.62, value: wave > about.houseReach || rise >= 1 ? homes.at(-1) : sofar(homes, Math.max(0, wave) / about.houseReach), total: homes.at(-1), unit: lang === 'tr' ? 'BİNA' : 'BUILDINGS' });
+    number(c, t, { from: 0.35, to: set.streets, gone: set.houses, pushed: true, value: front >= 1 ? 21582 : km * (21582 / about.kmTotal), total: 21582, unit: lang === 'tr' ? 'KM YOL' : 'KM OF ROAD' });
+    number(c, t, { from: set.houses, to: set.dive - 0.12, gone: set.dive + 0.62, value: wave > about.houseReach || rise >= 1 ? homes.at(-1) : sofar(homes, Math.max(0, wave) / about.houseReach), total: homes.at(-1), unit: lang === 'tr' ? 'BİNA' : 'BUILDINGS' });
   },
 });
 </script>
