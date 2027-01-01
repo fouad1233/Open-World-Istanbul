@@ -6,6 +6,7 @@ import '@contracts/ext/environment.ts';
 import '@contracts/ext/heat-test.ts';
 import { isHandheld, PACE } from '@contracts/ext/pace.ts';
 import { usualMotionBlur } from '@contracts/ext/render.ts';
+import { chipOf } from '@kit/render/chip.ts';
 import { globals } from '@kit/render/globals.ts';
 import { normalMaps, setSurfaceResolution } from '@kit/render/surface-textures.ts';
 import { Automatic, type Stage } from './automatic.ts';
@@ -115,6 +116,7 @@ export class RenderSystem implements RenderService {
     this.#handheld = isHandheld();
     const guess = guessLevel({
       gpu, cores: navigator.hardwareConcurrency || 4, memory: (navigator as { deviceMemory?: number }).deviceMemory ?? 8, mobile: this.#handheld,
+      ...(/apple/i.test(gpu.name) && { chip: chipOf() }),
     });
     this.#clock = new CardClock(renderer);
     this.#host = document.getElementById('game') ?? document.body;

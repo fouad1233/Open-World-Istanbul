@@ -68,6 +68,14 @@ export interface Machine {
   /** Gigabytes, 8 when the browser does not say. */
   memory: number;
   cores: number;
+  /** The name of the chip where the card itself only says who made it (Apple, in WebGPU). */
+  chip?: string;
+}
+
+/** The plain ones of Apple's chips have a quarter of the graphics cores of a Max: an M1 needs 15 to 20 ms for `low`. Safari names none of them. */
+function appleLevel(chip: string): QualityLevel {
+  const [, generation, kind] = /apple m(\d+)(?: (pro|max|ultra))?/i.exec(chip) ?? [];
+  return kind ? 'high' : generation === '1' ? 'low' : 'medium';
 }
 
 /**
@@ -80,7 +88,7 @@ function strongChip(name: string): boolean {
 }
 
 /** First guess before anything was measured, and the highest level the measurement may climb to. */
-export function guessLevel({ gpu, mobile, memory, cores }: Machine): { level: QualityLevel; max: QualityLevel } {
+export function guessLevel({ gpu, mobile, memory, cores, chip = gpu.name }: Machine): { level: QualityLevel; max: QualityLevel } {
   if (gpu.software) return { level: 'low', max: 'low' };
   if (mobile) {
     // The best phones of the last years draw as much as a desktop card of the middle class; 8 is the most a browser admits to.
@@ -90,9 +98,12 @@ export function guessLevel({ gpu, mobile, memory, cores }: Machine): { level: Qu
   if (memory <= 4 || cores <= 2 || gpu.maxTextureSize < 8192) return { level: 'low', max: 'medium' };
   const n = gpu.name.toLowerCase();
   const strong = /nvidia|geforce|rtx|radeon (rx|pro)|rdna|arc|xe-?2?-?hpg|apple|metal/.test(n);
+  // A guess that is too high costs most: should the measurement not come to an end behind the loading screen, the game begins with it, and every step down
+  // builds all shaders anew before the eyes of the player.
+  const level = /apple|metal/.test(n) ? appleLevel(chip) : strong ? 'high' : 'medium';
   // WebGL2 costs more processor time per draw call.
-  if (gpu.backend === 'webgl2') return { level: strong ? 'medium' : 'low', max: 'high' };
-  return strong ? { level: 'high', max: 'ultra' } : { level: 'medium', max: 'high' };
+  if (gpu.backend === 'webgl2') return { level: strong && level !== 'low' ? 'medium' : 'low', max: 'high' };
+  return { level, max: strong ? 'ultra' : 'high' };
 }
 
 /** Pixels of the scene per CSS pixel: sharp, but never more than the level can shade, and never so few that the picture is lost. */
