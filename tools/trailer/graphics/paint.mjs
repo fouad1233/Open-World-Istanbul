@@ -61,7 +61,7 @@ function film(spec) {
   if (!existsSync(file)) throw new Error(`no such film: ${file}`);
   let child = null, source = null, rest = Buffer.alloc(0), at = -1, picture = null, ended = false;
   const open = (place, n) => {
-    child?.kill();
+    child?.kill('SIGKILL');
     const fit = `${still ? '' : `fps=${fps},`}scale=${width}:${height}:force_original_aspect_ratio=increase:flags=lanczos,crop=${width}:${height},format=rgba`;
     child = spawn('ffmpeg', ['-v', 'error', ...place, '-i', file, '-vf', fit, '-f', 'rawvideo', '-'], { stdio: ['ignore', 'pipe', 'ignore'] });
     [source, rest, at, ended] = [child.stdout[Symbol.asyncIterator](), Buffer.alloc(0), n - 1, false];
@@ -88,7 +88,8 @@ function film(spec) {
       if (!picture) { open(['-sseof', '-0.2'], n - 40); while (!ended) await next(); }
       return picture;
     },
-    close: () => child?.kill(),
+    // A polite signal would not do: ffmpeg waits until somebody has read its last pictures.
+    close: () => child?.kill('SIGKILL'),
   };
 }
 

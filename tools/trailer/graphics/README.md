@@ -64,5 +64,6 @@ Seconds of the film, as `../sound/beats.json` has them. What falls on a beat ins
 - Letters below 256 pixels snap to the grid of pixels and tremble when they move slowly; `sharp: 2` in `stage` avoids that.
 - `make-city.mjs` loads the decoders and the model builders of the game itself. It is made anew when the script is newer than `city.bin` (seven seconds, 46 MB).
 - What is true and what is drawn: the numbers count what has been painted up to that moment. From afar the houses are up to six times as high as they are, else one would not see them rise; they have their real height when the camera lands. Towards the edge of the map the light goes out over four kilometres.
+- The mask of `code` has the small range of a film: `[mask]scale=in_range=tv:out_range=pc,format=gray[m];[finished][m]alphamerge[f];[grey][f]overlay`, and `code.mov` over that.
 - The lines of `part=after` fit only while `../shots.mjs` holds the camera with which the clip was filmed.
 - The mono type is JetBrains Mono, or what the system has: no font file but Archivo is in the repository.
