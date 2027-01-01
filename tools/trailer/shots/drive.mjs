@@ -45,7 +45,10 @@ async function cast({ lines, cars, stars = 0, traffic = 0, touch = false, blast 
   const qa = window.__qa, p = qa.player, world = qa.service('world'), roads = qa.service('roads'), wanted = qa.service('wanted'), vfx = qa.service('vfx'), { settings, time } = window.owi;
   const way = Object.fromEntries(Object.entries(lines).map(([name, spec]) => [name, buildLine(roads, (at) => world.toLocal(at), spec)]));
   window.__uncast?.();
-  const before = settings.get('trafficDensity'), { update } = wanted.dispatch;
+  const before = settings.get('trafficDensity'), size = settings.get('uiScale') ?? 1, { update } = wanted.dispatch;
+  // The film is often seen small.
+  settings.set('uiScale', 1.4);
+  wanted.immune = !stars;
   settings.set('trafficDensity', traffic);
   // Our own police, not that of the control room.
   wanted.dispatch.update = () => {};
@@ -99,11 +102,23 @@ async function cast({ lines, cars, stars = 0, traffic = 0, touch = false, blast 
   for (const { c, v } of all) if (c.lights) v.lights = c.lights;
   p.invincible = true;
   qa.v = own.v;
-  let last = null, blown = false;
+  /** Nobody stands in the lanes when we come: who is there goes while he is still small. */
+  const npcs = qa.service('npcs'), lanes = Object.values(way).flat().filter(([x, , z]) => Math.hypot(x - own.v.position.x, z - own.v.position.z) < 650);
+  const clear = (near) => {
+    for (const who of [...npcs.all]) {
+      const { x, z } = who.position;
+      if (Math.hypot(x - own.v.position.x, z - own.v.position.z) > near && lanes.some((a) => (a[0] - x) ** 2 + (a[2] - z) ** 2 < 18)) npcs.despawn(who);
+    }
+  };
+  let last = null, blown = false, swept = -1;
   const point = { x: 0, y: 0, z: 0 };
   window.__play = (t) => {
     const dt = last === null || t <= last ? 1 / 60 : t - last;
     last = t;
+    if (t <= 0 || t > swept + 0.2) {
+      swept = t;
+      clear(t <= 0 ? 0 : 60);
+    }
     // The lean of a vehicle follows from the way it has made since the last placing, and the shutter makes uneven steps.
     time.dt = dt;
     for (const { c, v, smoke } of all) {
@@ -132,6 +147,8 @@ async function cast({ lines, cars, stars = 0, traffic = 0, touch = false, blast 
       all[blast[0]].v.explode();
     }
     if (stars && wanted.level !== stars) wanted.set(stars);
+    // Stars out of sight of the police blink.
+    if (stars) wanted.file.sighted(p.position);
   };
   // What a shot has changed in the game must not be seen in the next one.
   window.__uncast = () => {
@@ -139,6 +156,8 @@ async function cast({ lines, cars, stars = 0, traffic = 0, touch = false, blast 
     clearInterval(watch);
     for (const { smoke } of all) for (const s of smoke) s.stop();
     settings.set('trafficDensity', before);
+    settings.set('uiScale', size);
+    wanted.immune = false;
     wanted.set(0);
     wanted.dispatch.update = update;
     qa.service('input').device = 'keyboard';
@@ -176,7 +195,7 @@ const SALACAK = { via: [[41.0235, 29.0065], [41.0165, 29.0098]], lane: 1 };
 const TO_EUROPE = { via: [[41.0415, 29.0385], [41.049, 29.0308]], lane: 1 }, TO_ASIA = { via: [[41.049, 29.0308], [41.0415, 29.0385]], lane: 1 };
 const TARLABASI = { via: [[41.03756, 28.98412], [41.03553, 28.97562]], lane: 1 };
 
-const DRIFT = { lines: { a: BRIDGE_NORTH }, cars: [{ id: 'taxi', line: 'a', s: 927, v: 16, u: [[0, 0], [2.2, 1]], slip: [[0, -0.55], [0.6, -0.9], [2.2, -0.6]], smoke: 2 }] };
+const DRIFT = { lines: { a: BRIDGE_NORTH }, cars: [{ id: 'taxi', line: 'a', s: 934, v: 13.2, u: [[0, 0], [2.2, 1]], slip: [[0, -0.55], [0.6, -0.9], [2.2, -0.6]], smoke: 2 }] };
 const CHASE = {
   stars: 4, wet: true, lines: { a: BRIDGE_NORTH, b: BRIDGE_SOUTH },
   cars: [
@@ -210,9 +229,9 @@ const MOTORBIKE = { lines: { a: SALACAK }, cars: [{ id: 'chopper', line: 'a', s:
 const LAPTOP = {
   lines: { a: BRIDGE_SOUTH, b: BRIDGE_NORTH }, blast: [1, 7.7],
   cars: [
-    { id: 'cavallo-296', line: 'a', s: 262, v: 40, a: -1.5, u: [[0, 0.5], [1, -2.6], [2, -2.6], [3, 1.6], [3.8, 1.6], [5.1, -2.5], [6.4, -2.5], [7.2, -1.2], [8.1, -2.4], [10.4, -1.5]], slip: [[5, 0], [5.9, 0.5], [7.2, 0.55], [8.2, 0]], color: '#c4161c' },
+    { id: 'cavallo-296', line: 'a', s: 262, v: 40, a: -1.5, u: [[0, 0.5], [1, -2.6], [2, -2.6], [3, 1.6], [4.2, 1.6], [5.3, -2.5], [6.4, -2.5], [7.2, -1.2], [8.1, -2.4], [10.4, -1.5]], slip: [[5, 0], [5.9, 0.5], [7.2, 0.55], [8.2, 0]], color: '#c4161c' },
     { id: 'panel-van', line: 'a', s: 520, v: 3, u: 2.4, driver: false },
-    { id: 'taxi', line: 'a', s: 292, v: 14, u: 1.2 }, { id: 'egeli-sedan', line: 'a', s: 330, v: 14, u: -2.6 }, { id: 'dolmus', line: 'a', s: 372, v: 13, u: -2.4 }, { id: 'city-bus', line: 'a', s: 620, v: 8, u: 2.6 },
+    { id: 'taxi', line: 'a', s: 292, v: 14, u: 1.2 }, { id: 'egeli-sedan', line: 'a', s: 330, v: 14, u: -2.6 }, { id: 'dolmus', line: 'a', s: 354, v: 13, u: -2.5 }, { id: 'city-bus', line: 'a', s: 620, v: 8, u: 2.6 },
     ...people('b', 8, 1000, 38, 15, [0, 2.6]),
   ],
 };
@@ -238,9 +257,9 @@ const shot = (spec, rest) => ({ ...play(spec), hud: true, ...rest });
 export const SHOTS = {
   'drift': shot(DRIFT, { at: [41.0182, 28.9717], time: 19.5, weather: 'few-clouds', seconds: 2.2, watch: 'vehicle', camera: move(2.2, [[27, 5, 12], [-1.5, 1.5, 0], 30], [[27, 5, 13], [-1, 1.2, 0], 46]) }),
   'rush': shot(RUSH, { at: [41.0365, 28.9805], time: 19.3, weather: 'few-clouds', seconds: 2.2, follow: 'vehicle', camera: move(2.2, [[-1.75, 0.6, 3.9], [0.5, 0.95, -5], 72], [[-1.45, 0.5, 3.5], [0.5, 0.95, -5], 72]) }),
-  'chase': shot(CHASE, { at: [41.0195, 28.9727], time: 20.45, weather: 'rain', seconds: 2.2, preroll: 3, follow: 'vehicle', lag: 0.2, camera: move(2.2, [[2.4, 1.5, 6.6], [0.5, 1.3, -6], 52], [[2, 1.3, 5.8], [0.5, 1.3, -6], 52]) }),
+  'chase': shot(CHASE, { at: [41.0195, 28.9727], time: 20.75, weather: 'rain', seconds: 2.2, preroll: 3, follow: 'vehicle', lag: 0.2, camera: move(2.2, [[2.4, 1.5, 6.6], [0.5, 1.3, -6], 52], [[2, 1.3, 5.8], [0.5, 1.3, -6], 52]) }),
   'chase-air': shot(CHASE_AIR, { at: [41.0454, 29.0342], time: 20.75, weather: 'few-clouds', seconds: 2.2, follow: 'vehicle', lag: 0.5, camera: move(2.2, [[-4, 10, -35], [0, 2, 12], 42], [[-1, 8.5, -31], [0, 2, 12], 42]) }),
-  'motorbike': shot(MOTORBIKE, { at: [41.0212, 29.0066], time: 19.35, weather: 'few-clouds', seconds: 2.1, hud: false, follow: 'vehicle', camera: move(2.1, [[-3.3, 0.45, 1.9], [0.1, 0.85, 0], 48], [[-3.1, 0.5, 2.6], [0.1, 0.85, 0], 48]) }),
+  'motorbike': shot(MOTORBIKE, { at: [41.0212, 29.0066], time: 19.35, weather: 'few-clouds', seconds: 2.1, samples: 16, hud: false, follow: 'vehicle', camera: move(2.1, [[-3.3, 0.45, 1.9], [0.1, 0.85, 0], 48], [[-3.1, 0.5, 2.6], [0.1, 0.85, 0], 48]) }),
   'ride-laptop': shot(LAPTOP, { at: [41.0195, 28.9727], time: 19.4, weather: 'few-clouds', seconds: 10.4, follow: 'vehicle', lag: 0.55, camera: [{ t: 0, from: [2.4, 1, -5.5], look: [0, 1.1, 5], fov: 62 }, { t: 2.5, from: [0.4, 1.7, -6.3], look: [0, 1.5, 6], fov: 58 }, { t: 10.4, from: [0, 1.8, -6.5], look: [0, 1.5, 6], fov: 58 }] }),
   'ride-window': shot(FLIGHT, { at: [41.0085, 28.98], time: 6.6, weather: 'few-clouds', seconds: 10.4, follow: 'vehicle', lag: 0.6, camera: move(10.4, [[3, 2.4, -15.5], [0, 1.5, 12], 50], [[-4, 3, -15], [0, 1.5, 12], 50]) }),
   'ride-phone': shot(PHONE, { at: [41.0437, 29.0362], time: 19.3, weather: 'clear', seconds: 10.4, follow: 'vehicle', lag: 0.25, camera: move(10.4, [[0.5, 1.5, -3.8], [0, 1.7, 6], 66], [[-0.5, 1.5, -3.7], [0, 1.7, 6], 66]) }),
