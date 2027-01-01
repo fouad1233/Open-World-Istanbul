@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>words</title>
 <script type="module">
 /** The big words of the trailer, each with an entrance that says the same as the word. `--set word=<id>`; `leave` seconds of going away, `move` and `grow` for the cutter. */
-import { both, clamp, CREAM, dot, H, into, lang, Line, MONO, mix, noise, out, PINK, ramp, smooth, spring, stage, values, W } from './kit.js';
+import { both, CAP, clamp, CREAM, dot, H, into, lang, Line, MONO, mix, noise, out, PINK, ramp, smooth, spring, stage, values, W } from './kit.js';
 
 const LEFT = 120, FULL = W - 2 * LEFT, LOW = 964;
 const set = values({ word: 'film', leave: 0, move: [0, 0], grow: 1, hit: 0.8, beat: 0.5, dark: 0.66, tower: [991.5, 271.5, 330] });
@@ -234,6 +234,8 @@ const WORDS = {
   /** Falls, the lines pull tight, and it swings below a parachute that one does not see. */
   jump() {
     const l = new Line(say('ATLA.', 'JUMP.'), { size: 300 }), y = 500, high = 900, open = 0.3;
+    // Where a line can be tied to the top of a letter, in parts of its width.
+    const knots = { A: 0.5, T: 0.5, L: 0.15, J: 0.82, U: 0.14, M: 0.14, P: 0.2 }, tied = l.glyphs.filter((g) => g.shown).map((g) => LEFT + g.x - l.bearing + g.w * knots[g.c]);
     return {
       fast: (t) => t < 0.55,
       paint(c, t) {
@@ -241,7 +243,7 @@ const WORDS = {
         c.translate(mid, y - high); c.rotate(swing); c.translate(-mid, high - y + drop);
         c.globalAlpha = smooth(ramp(s, -0.06, 0.1)) * 0.85;
         c.strokeStyle = CREAM; c.lineWidth = 3;
-        for (const u of [0.02, 0.34, 0.66, 0.93]) { const px = LEFT + l.w * u; c.beginPath(); c.moveTo(px, y - 300 * 0.72); c.lineTo(mix(px, mid, 0.72), y - high); c.stroke(); }
+        for (const px of tied) { c.beginPath(); c.moveTo(px, y - 300 * CAP + 3); c.lineTo(mix(px, mid, 0.72), y - high); c.stroke(); }
         c.globalAlpha = 1;
         l.draw(c, LEFT, y);
       },
@@ -324,7 +326,7 @@ const around = (paint) => (c, t, length) => {
   paint(c, t);
 };
 await stage({
-  seconds: USUAL[set.word], widths: ['city', 'limits'].includes(set.word), shade: set.dark, set: { ...set, words: Object.keys(WORDS) },
+  seconds: USUAL[set.word], widths: ['city', 'limits'].includes(set.word), shade: set.dark * (set.word === 'tea' ? 1.35 : 1), set: { ...set, words: Object.keys(WORDS) },
   load: (length) => { word = WORDS[set.word](length); },
   samples: (t) => (word.fast?.(t) ? 26 : 1),
   back: (c, t) => word.back?.(c, t),
