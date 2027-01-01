@@ -14,8 +14,13 @@ describe('the order of the film', () => {
   });
   test('what lies over a cut goes on in the next part where it has stopped', async () => {
     const [a, b] = partsOf(cut), over = [{ at: 2, piece: 'x' }], length = async () => 60;
-    expect(await layersOf(a, over, 30, length)).toEqual([{ at: 2, piece: 'x', wait: 60, first: 0 }]);
-    expect(await layersOf(b, over, 30, length)).toEqual([{ at: 2, piece: 'x', wait: 0, first: 15 }]);
+    expect(await layersOf(a, over, 30, length)).toEqual([{ at: 2, piece: 'x', wait: 60, first: 0, show: 60 }]);
+    expect(await layersOf(b, over, 30, length)).toEqual([{ at: 2, piece: 'x', wait: 0, first: 15, show: 45 }]);
+  });
+  test('`until` ends a word with the cut', async () => {
+    const [a, b] = partsOf(cut), over = [{ at: 2, until: 2.51, piece: 'x' }], length = async () => 60;
+    expect((await layersOf(a, over, 30, length))[0]).toMatchObject({ wait: 60, show: 15 });
+    expect(await layersOf(b, over, 30, length)).toEqual([]);
   });
   test('what has ended before a part is not in it', async () => {
     expect(await layersOf(partsOf(cut)[2], [{ at: 2, piece: 'x' }], 30, async () => 60)).toEqual([]);

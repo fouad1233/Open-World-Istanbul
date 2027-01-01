@@ -66,7 +66,7 @@ async function part(p, layers) {
   chain.push(`[0:v]setpts=PTS-STARTPTS,${[same, ...blow(p)].join(',')},tpad=stop_mode=clone:stop=-1,trim=end_frame=${p.frames},format=yuv444p[v0]`);
   layers.forEach((l, i) => {
     inputs.push(...seek(l.first), '-i', files[i + 1]);
-    chain.push(`[${i + 1}:v]setpts=PTS-STARTPTS+${l.wait}/${fps}/TB,${same}[l${i}]`, `[v${i}][l${i}]overlay=format=yuv444p10:eof_action=pass[v${i + 1}]`);
+    chain.push(`[${i + 1}:v]trim=end_frame=${l.show},setpts=PTS-STARTPTS+${l.wait}/${fps}/TB,${same}[l${i}]`, `[v${i}][l${i}]overlay=format=yuv444p10:eof_action=pass[v${i + 1}]`);
   });
   const last = `[v${layers.length}]trim=end_frame=${p.frames},format=yuv420p[out]`;
   await run('ffmpeg', ['-y', '-v', 'error', ...inputs, '-filter_complex', [...chain, last].join(';'), '-map', '[out]', '-r', String(fps), '-c:v', 'libx264', '-preset', o.draft ? 'ultrafast' : 'veryfast', '-crf', o.draft ? '20' : '9', '-pix_fmt', 'yuv420p',

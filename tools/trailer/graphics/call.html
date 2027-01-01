@@ -2,19 +2,22 @@
 <script type="module">
 /**
  * The last picture: the title as in the game, that it costs nothing, where it runs and where it is. The title stands without the dot of its İ until
- * the full stop behind "free" leaps up and lands there, at `land`. The times are seconds from the beginning of the piece.
+ * the full stop behind "free" leaps up and lands there, at `land`; with the `last` chord it hops once more. The times are seconds from the beginning of the piece.
  */
 import { both, clamp, CREAM, dot, DOT, font, H, into, lang, Line, measure, mix, out, PINK, ramp, smooth, stage, values, W } from './kit.js';
 
-const set = values({ title: 1.2, free: 4.14, systems: 5.8, links: 7.84, land: 10.46, dark: 0.6 });
+const set = values({ title: 1.2, free: 2.1, land: 4.14, systems: 4.5, links: 5.8, last: 10.46, dark: 0.6 });
 const say = (tr, en) => (lang === 'tr' ? tr : en), LEFT = 120;
-const LARGE = { size: 300, width: 122, tracking: -0.02, pink: false }, TITLE = 524, FREE = 698, ROW = 806, LINKS = [912, 978];
+const LARGE = { size: 300, width: 122, tracking: -0.02, pink: false }, TITLE = 524, FREE = 698, ROW = 806, LINKS = [908, 974], SIZES = [57, 44];
 /** The orange of the game, lighter: small letters need it over a film. */
 const WARM = '#f4b78f';
 const SYSTEMS = [['tab', say('Tarayıcı', 'Browser')], ['screen', 'Windows'], ['laptop', 'macOS'], ['phone', 'Android', say('deneme sürümü', 'trial version')]];
 const WHERE = [[say('Oyna', 'Play'), 'fouad1233.github.io/Open-World-Istanbul'], [say('İndir', 'Download'), 'github.com/fouad1233/Open-World-Istanbul']];
 
-const CREDITS = `${say('Harita', 'Map')} © OpenStreetMap ${say('katkıcıları', 'contributors')}, Copernicus DEM  ·  ${say('Müzik', 'Music')}: Edvard Grieg, Musopen  ·  ${say('Ses kayıtları', 'Recordings')}: Cristobal Jimenez, S.R. (CC BY 4.0), Metzik (CC BY 3.0)`;
+const CREDITS = [
+  `${say('Harita', 'Map')} © OpenStreetMap ${say('katkıcıları', 'contributors')}, Copernicus DEM  ·  ${say('Müzik', 'Music')}: Edvard Grieg, Musopen`,
+  `${say('Ses kayıtları', 'Recordings')}: Cristobal Jimenez, S.R. (CC BY 4.0), Metzik (CC BY 3.0)`,
+];
 
 /** Our own signs, 56 x 44, feet on y = 0: a picture of the thing, nobody's logo. */
 const SIGNS = {
@@ -47,7 +50,7 @@ await stage({
     const stop = free.glyphs.at(-1), first = title.glyphs[0];
     ring = { from: [LEFT + stop.dot[0] - free.bearing, FREE], to: [LEFT + first.w / 2 - title.bearing, TITLE - DOT.up * LARGE.size] };
   },
-  samples: (t) => (t > set.land - 0.66 && t < set.land + 0.02 ? 12 : 1),
+  samples: (t) => ((t > set.land - 0.66 && t < set.land + 0.02) || (t > set.last - 0.42 && t < set.last + 0.02) ? 12 : 1),
   back(c, t) {
     // The left side gets dark, softly and without an edge.
     const k = smooth(ramp(t, set.title - 0.5, set.title + 0.6)), g = c.createRadialGradient(0, H * 0.62, 0, 0, H * 0.62, W * 0.94);
@@ -55,7 +58,7 @@ await stage({
     c.fillStyle = g; c.fillRect(0, 0, W, H);
   },
   draw(c, t) {
-    const hit = Math.max(0, t - set.land), nudge = hit > 0 ? 9 * Math.exp(-9 * hit) * Math.cos(hit * 26) : 0;
+    const hit = t < set.last ? Math.max(0, t - set.land) : t - set.last, nudge = hit > 0 ? 9 * Math.exp(-9 * hit) * Math.cos(hit * 26) : 0;
     const up = (size, from, gap, take) => (q, g, i) => {
       const k = out(ramp(t, from + i * gap, from + i * gap + take));
       if (k <= 0) return false;
@@ -80,7 +83,7 @@ await stage({
       x += SIGN_WIDTH[sign] + 18;
       rise(c, label, x, ROW, 42, t, from + 0.06);
       x += measure(label, font(42, { weight: 640, width: 112 }));
-      if (note) rise(c, note, x + 16, ROW, 28, t, from + 0.3, { colour: WARM });
+      if (note) rise(c, note, x + 16, ROW, 29, t, from + 0.3, { colour: '#ffe2c6', weight: 720 });
       x += 54;
     });
 
@@ -88,12 +91,12 @@ await stage({
     WHERE.forEach(([label, address], i) => {
       const from = set.links + i * 0.14;
       rise(c, label, LEFT, LINKS[i], 38, t, from, { colour: WARM });
-      rise(c, address, LEFT + column, LINKS[i], 48, t, from + 0.05, { width: 100, weight: 700 });
+      rise(c, address, LEFT + column, LINKS[i], SIZES[i], t, from + 0.05, { width: 100, weight: 700 });
     });
 
     // Whoever gave something that wants to be named.
-    c.globalAlpha = 0.66;
-    rise(c, CREDITS, LEFT, 1046, 20, t, set.links + 0.7, { weight: 500, width: 100 });
+    c.globalAlpha = 0.82;
+    CREDITS.forEach((line, i) => rise(c, line, LEFT, 1024 + i * 27, 21, t, set.links + 0.7 + i * 0.1, { weight: 560, width: 100 }));
     c.globalAlpha = 1;
 
     // The stone: falls as the full stop, crouches, leaps, lands as the dot of the İ.
@@ -103,7 +106,8 @@ await stage({
     if (hit > 0 && hit < 0.9) {
       c.strokeStyle = PINK; c.globalAlpha = (1 - ramp(hit, 0, 0.9)) ** 2 * 0.9; c.lineWidth = 5 * (1 - hit); c.beginPath(); c.arc(x1, y1 - 23, 24 + 190 * out(ramp(hit, 0, 0.9), 3), 0, 7); c.stroke(); c.globalAlpha = 1;
     }
-    c.translate(mix(x0, x1, u), mix(y0, y1, u) - 4 * 250 * u * (1 - u) - (1 - into(born, 2)) * 300 + nudge * (u === 1 ? 1 : 0));
+    const hop = clamp((t - set.last + 0.4) / 0.4);
+    c.translate(mix(x0, x1, u), mix(y0, y1, u) - 4 * 250 * u * (1 - u) - 4 * 74 * hop * (1 - hop) - (1 - into(born, 2)) * 300 + nudge * (u === 1 ? 1 : 0));
     if (u > 0 && u < 1) { const half = (DOT.h * em) / 2; c.translate(0, -half); c.rotate(-Math.PI * 3 * smooth(u)); c.translate(0, half); }
     c.globalAlpha = clamp(born * 5);
     c.scale(1 + squash * 0.55, 1 - squash);

@@ -2,8 +2,6 @@
 
 /** Puts the player, unseen, at `at` and remembers where `at` lies in the world. */
 async function base(g, at, heading = 0) {
-  // The jet's water keeps rising until somebody stops it.
-  await g.eval(() => window.__sky?.spray?.stop());
   await g.go(at, heading);
   await g.eval((ll) => {
     const p = window.__qa.service('world').toLocal(ll);
@@ -49,11 +47,10 @@ const craft = (id, at, way) => ({
   },
 });
 
-const LEVENT = [41.0832, 29.01], BRIDGE = [41.04537, 29.03417], GALATA = [41.02563, 28.97421], MOSQUE = [41.016069, 28.96403];
+const LEVENT = [41.0832, 29.01], GALATA = [41.02563, 28.97421], MOSQUE = [41.016069, 28.96403];
 const STEPS = [41.019726, 29.007939], STRAIT = [41.0418, 29.0296], OVER = [41.0392, 29.0298];
 
-/* ---- the jet under the bridge ---- */
-const along = (s, right) => [0.423 * s + 0.906 * right, 0.906 * s - 0.423 * right];
+/* ---- past the towers, over the water ---- */
 const spray = (w, t) => {
   window.__drive(w, t);
   const s = window.__sky, p = s.v.position, h = (w.heading * Math.PI) / 180;
@@ -61,38 +58,12 @@ const spray = (w, t) => {
 };
 /** A craft that throws water up behind it. */
 const wet = (one) => ({ ...one, each: spray, setup: async (g) => (await g.eval(`window.__drive = ${drive}`), one.setup(g)) });
-/** `s` metres along the strait from under the bridge, northwards positive, `right` metres east of that line; the jet flies north. */
-const STRAIT_N = 25;
-const jetWay = (s, right, u, speed, bank) => {
-  const [e, n] = along(s, right);
-  return { e, n, u, heading: STRAIT_N, speed, bank, bankRate: -bank * 0.6 };
-};
-/** Water torn up behind the jet. */
-const fountain = (w, t) => {
-  window.__drive(w, t);
-  const s = window.__sky, p = s.v.position, h = (w.heading * Math.PI) / 180, at = { x: p.x - Math.sin(h) * 7, y: 0.4, z: p.z + Math.cos(h) * 7 };
-  (s.spray ??= window.__qa.service('vfx').emitter('spray', at, { rate: 900, scale: 5 })).move(at);
-  if (t >= 1.95) s.spray.stop();
-};
-
-const jet = () => {
-  const one = wet(craft('jet-fighter', BRIDGE, jetWay(-150, 0, 5.5, 150, -0.2)));
-  const [e, n] = along(14, -18), [le, ln] = along(0, 0);
-  return {
-    ...one, each: fountain, time: 19.5, weather: 'few-clouds', seconds: 2, preroll: 0.5, follow: 'vehicle', turn: false,
-    setup: async (g) => {
-      await one.setup(g);
-      // Kinematic, the jet keeps its wheels out.
-      await g.eval(() => {
-        for (const name of ['gear.left', 'gear.right', 'gear.nose', 'wheel.nose', 'wheel.left', 'wheel.right']) {
-          const part = window.__sky.v.model.node(name);
-          if (part) part.visible = false;
-        }
-      });
-    },
-    camera: [0, 2].map((t) => ({ t, from: [e, -1 - t * 0.4, n], look: [le, 4, ln], fov: 65 })),
-  };
-};
+/** A stunt plane tears past the Maiden's Tower, low over the water; the camera flies beside it and the tower sweeps through behind. */
+const stunt = () => ({
+  ...craft('aerobatic', [41.02106, 29.00409], { e: -68, n: 66, u: 12, heading: 180, speed: 78, bank: 0.25, bankRate: 0.35, climb: 2 }),
+  time: 19.3, weather: 'few-clouds', seconds: 2, preroll: 0.5, follow: 'vehicle', turn: false,
+  camera: [0, 2].map((t) => ({ t, from: [-9.5, 0.6 - t * 0.5, -5.5 + t * 1.2], look: [1.5, 0.9, 0.5], fov: 58 })),
+});
 
 /* ---- the leap from Galata Tower ---- */
 const out = (bearing, r, u) => [Math.sin((bearing * Math.PI) / 180) * r, u, Math.cos((bearing * Math.PI) / 180) * r];
@@ -147,39 +118,46 @@ const parachute = (time, heading, camera) => {
 /** The steps in metres east and north of their middle: x along the quay, z from its edge inland. */
 const onSteps = (x, z) => [-0.688 * x + 0.725 * z, 0.725 * x + 0.688 * z];
 /**
- * He looks at the Maiden's Tower (295 degrees) before the setting sun, turned half to the right of the camera's view; the cat sits on the quay
- * between the camera and him.
+ * A tray with two glasses of tea on the edge of the quay, behind it the way of the sun on the water, the Maiden's Tower, the cat and he.
+ * `x` of the tray along the steps, `far` metres from the camera, `high` the camera above the stone.
  */
-const tea = () => {
-  const LOOK = (295 * Math.PI) / 180, BODY = 340, BACK = 3, SIDE = -1.2, SEAT = 1.61, fov = 28;
-  const [pe, pn] = onSteps(3, -0.62), [ce, cn] = onSteps(2.4, -0.55), ahead = [Math.sin(LOOK), Math.cos(LOOK)], right = [Math.cos(LOOK), -Math.sin(LOOK)];
-  const eye = [pe - ahead[0] * BACK + right[0] * SIDE, SEAT + 0.72, pn - ahead[1] * BACK + right[1] * SIDE];
-  const b = LOOK + (9 * Math.PI) / 180, view = [eye[0] + Math.sin(b) * 20, eye[1] - Math.tan((6 * Math.PI) / 180) * 20, eye[2] + Math.cos(b) * 20];
-  const closer = [eye[0] + ahead[0] * 0.16, eye[1], eye[2] + ahead[1] * 0.16];
+const tea = ({ x = 3, far = 0.85, high = 0.14, aim = 298, pitch = -2.5, fov = 30, man = 3.2, cat = [1.36, -0.71], lens = 0.006, angle = 17 }) => {
+  const EDGE = -0.62, STONE = 1.5, BODY = 320, turn = (angle * Math.PI) / 180, [te, tn] = onSteps(x, EDGE), [ce, cn] = onSteps(x - far * Math.cos(turn), EDGE + far * Math.sin(turn));
+  const b = (aim * Math.PI) / 180, view = [ce + Math.sin(b) * 20, STONE + high + Math.tan((pitch * Math.PI) / 180) * 20, cn + Math.cos(b) * 20], [me, mn] = onSteps(x + man, EDGE), [ke, kn] = onSteps(x + cat[0], cat[1]);
   return {
-    at: STEPS, time: 19.8, weather: 'few-clouds', seconds: 5, player: true, preroll: 2, lens: 0.012, sharp: Math.hypot(BACK, SIDE), samples: 24, focus: [pe, pn],
+    at: STEPS, time: 19.8, weather: 'few-clouds', seconds: 5, player: true, preroll: 2, lens, sharp: far, samples: 24, focus: [te, tn],
     setup: async (g) => {
       await base(g, STEPS, BODY);
-      await g.eval(([me, place, heading]) => {
+      await g.eval(([me, place, heading, tx, tz]) => {
         const qa = window.__qa, s = window.__sky, world = ([e, u, n]) => [s.x + e, u, s.z - n], animals = qa.service('animals');
+        // The steps are one mesh: a tray of the lower row is carried up to the edge, and the cushions around it go out of the way.
+        qa.service('render').scene.traverse((m) => {
+          if (!m.isMesh || !/salacak-merdivenleri\/lod0/.test(`${m.name}${m.parent?.name}`) || m.geometry.attributes.position.count < 1000 || m.userData.served) return;
+          const p = m.geometry.attributes.position, near = [];
+          for (let i = 0; i < p.count; i++) if (p.getY(i) > -0.425 && p.getY(i) < -0.3 && Math.abs(p.getZ(i) + 1.1) < 0.2 && Math.abs(p.getX(i)) < 12) near.push(i);
+          const first = near.find((i) => near.filter((k) => Math.hypot(p.getX(k) - p.getX(i), p.getZ(k) + 1.1) < 0.2).length > 120), mid = near.filter((i) => Math.abs(p.getX(i) - p.getX(first)) < 0.4);
+          const middle = (Math.min(...mid.map((i) => p.getX(i))) + Math.max(...mid.map((i) => p.getX(i)))) / 2, tray = mid.filter((i) => Math.hypot(p.getX(i) - middle, p.getZ(i) + 1.1) < 0.2);
+          for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.003 && p.getY(i) < 0.15 && p.getZ(i) < 0.1 && p.getZ(i) > -1 && Math.abs(p.getX(i) - tx) < 2.2) p.setY(i, p.getY(i) - 4);
+          for (const i of tray) p.setXYZ(i, p.getX(i) - middle + tx, p.getY(i) + 0.42, p.getZ(i) + 1.1 + tz);
+          p.needsUpdate = true;
+          m.userData.served = true;
+        });
         qa.player.beginActivity('tea', { position: world(me), yaw: (-heading * Math.PI) / 180, animation: 'sit-tea', hold: 'tea' });
         window.__cat && animals.despawn(window.__cat);
-        const [x, y, z] = world(place);
-        const it = (window.__cat = animals.spawn('cat', [x, y, z], { seed: 3, persistent: true, house: true }));
-        // Upright, looking out to the tower.
+        const [x, y, z] = world(place), it = (window.__cat = animals.spawn('cat', [x, y, z], { seed: 3, persistent: true, house: true }));
         it.yaw = (-265 * Math.PI) / 180;
         it.play('sit', 0.9);
         it.shut = false;
         for (let i = 0; i < 7; i++) animals.spawn('gull', world([-30 - i * 7, 4 + (i % 3) * 2, 8 + i * 5]), { seed: i });
         return qa.run(3);
-      }, [[pe, SEAT - 0.45, pn], [ce, SEAT - 0.09, cn], BODY]);
+      }, [[me, 1.16, mn], [ke, 1.52, kn], BODY, x, EDGE]);
     },
-    camera: [{ t: 0, from: eye, look: view, fov }, { t: 5, from: closer, look: view, fov }],
+    camera: [0, 5].map((t) => ({ t, from: [ce + Math.sin(b) * 0.012 * t, STONE + high, cn + Math.cos(b) * 0.012 * t], look: view, fov })),
   };
 };
 
 export const SHOTS = {
-  jet: jet(),
+  stunt: stunt(),
   'heli-levent': {
     ...craft('helicopter-news', LEVENT, { e: 190, u: 268, n: -75, heading: 270, speed: 34, climb: 1, turn: 10, pitch: -0.12, bank: 0.32, bankRate: 0.08 }),
     time: 20.1, weather: 'few-clouds', seconds: 2.2, follow: 'vehicle', turn: false, preroll: 1,
@@ -197,5 +175,5 @@ export const SHOTS = {
     time: 19.6, weather: 'few-clouds', seconds: 1.5, follow: 'vehicle', turn: false, preroll: 1,
     camera: [{ t: 0, from: [4, 1.6, -7], look: [0, 0.8, 0], fov: 50 }, { t: 1.5, from: [5.5, 1.4, -5], look: [0, 0.8, 0], fov: 50 }],
   },
-  tea: tea(),
+  tea: tea({}),
 };

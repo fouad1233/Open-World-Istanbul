@@ -83,7 +83,8 @@ async function cast({ lines, cars, stars = 0, traffic = 0, touch = false, wet = 
     if (c.color) v.paint(c.color);
     if (all.length) qa.service('drivers').drive(v, {}).release();
     v.mode = 'kinematic';
-    v.engineOn = true;
+    // With the engine on the game shows the rotor as a veil: from behind and in the small it is a grey plate. We turn the blades ourselves.
+    v.engineOn = !c.flies;
     v.siren = !!c.siren;
     if (c.flies) v.onGround = false;
     all.push({ c, v, smoke: [] });
@@ -126,6 +127,7 @@ async function cast({ lines, cars, stars = 0, traffic = 0, touch = false, wet = 
       const [x, y, z, along] = where(c, t), [bx, by, bz] = where(c, t - 0.02), slip = mix(c.slip ?? 0, t);
       const velocity = [(x - bx) / 0.02, (y - by) / 0.02, (z - bz) / 0.02], course = Math.abs(c.v) > 0.5 ? Math.atan2(-velocity[0], -velocity[2]) : along, yaw = course + slip;
       v.place([x, y, z], yaw, velocity);
+      if (c.flies) for (const [part, axis, rate] of [['rotor.main', 'y', 38], ['rotor.tail', 'x', 90]]) v.model.node(part)?.rotation && (v.model.node(part).rotation[axis] = t * rate);
       if (c.flies) turn(v.motion.shown.turn, yaw, mix(c.pitch ?? 0, t), mix(c.roll ?? 0, t) + bank(c, t));
       else if (c.lean) turn(v.motion.shown.turn, yaw, Math.atan2(velocity[1], Math.hypot(velocity[0], velocity[2])), bank(c, t) * c.lean + (c.tilt ?? 0));
       if (c.brake) v.controls.brake = mix(c.brake, t);

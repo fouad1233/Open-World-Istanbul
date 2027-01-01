@@ -13,13 +13,13 @@ export function partsOf({ seconds, fps, parts }) {
   });
 }
 
-/** What lies over a part: `wait` pictures until it begins in this part, `first` = the picture of its file with which it begins here. */
+/** What lies over a part: `wait` pictures until it begins in this part, `first` = the picture of its file with which it begins here, `show` = how many. `until` ends it with a cut. */
 export async function layersOf(part, over, fps, lengthOf) {
   const out = [];
   for (const l of over) {
-    const start = Math.round(l.at * fps), frames = await lengthOf(l), end = start + frames;
+    const start = Math.round(l.at * fps), end = Math.min(start + (await lengthOf(l)), l.until ? Math.round(l.until * fps) : Infinity);
     if (end <= part.start || start >= part.start + part.frames) continue;
-    out.push({ ...l, wait: Math.max(0, start - part.start), first: Math.max(0, part.start - start) });
+    out.push({ ...l, wait: Math.max(0, start - part.start), first: Math.max(0, part.start - start), show: end - Math.max(start, part.start) });
   }
   return out;
 }

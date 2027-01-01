@@ -17,9 +17,9 @@ flowchart LR
 | --- | --- |
 | `galata.mjs` | `galata-golden`: the drawing of the city (`../graphics/roads.html`) ends on its first picture, so its camera is fixed |
 | `water.mjs` | the three great pictures of the film and everything seen from the water |
-| `streets.mjs` | people, tram, rain, snow, animals |
+| `streets.mjs` | he himself on foot, people, tram, rain, snow, animals |
 | `drive.mjs` | with the interface of the game: taxi, chase, motorbike, the three long rides on the screens |
-| `sky.mjs` | helicopter, jet, parachute, boat, carpet, the bench |
+| `sky.mjs` | helicopter, stunt plane, leap, parachute, boat, carpet, the tea |
 
 The fields of a shot are described in [`../README.md`](../README.md). Times are cut to `../sound/beats.json`; a shot is filmed half a second longer than the film needs it.
 

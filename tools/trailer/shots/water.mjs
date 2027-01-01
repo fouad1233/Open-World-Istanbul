@@ -160,7 +160,8 @@ const hook = {
 };
 const call = {
   at: KIZ, stand: [900, 1200], seconds: 15.2, focus: [-2100, -900],
-  camera: [{ t: 0, from: [415, 76, 140], look: [-2734, -68, -1068], fov: 19 }, { t: 15.2, from: [330, 60, 115], look: [-2734, -78, -1068], fov: 19 }],
+  // The tower stands between the last line of the addresses and the way of the sun on the water.
+  camera: [{ t: 0, from: [425, 76, 114], look: [-2699, -68, -1159], fov: 19 }, { t: 15.2, from: [340, 60, 89], look: [-2699, -78, -1159], fov: 19 }],
 };
 const sea = { date: [10, 10], ships: [{ from: [-520, -190], heading: 5, speed: 7.5 }, { from: [-1500, -150], heading: 95, speed: 7 }, { id: 'passenger-motor', from: [-60, -210], heading: 300, speed: 6 }] };
 

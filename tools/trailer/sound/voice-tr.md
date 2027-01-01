@@ -4,14 +4,14 @@ Times are seconds of the film and follow `beats.json`. Lay the finished file ove
 
 | Start | End | Text |
 | --- | --- | --- |
-| 3.9 | 7.4 | Bu bir film değil. Bir tarayıcı sekmesi. |
+| 3.9 | 7.4 | Bu bir film değil. Bir tarayıcı oyunu. |
 | 8.3 | 12.0 | Yirmi bir bin beş yüz seksen iki kilometre yol. |
 | 12.5 | 16.0 | Beş yüz seksen dört bin bina. |
 | 17.2 | 20.2 | Bütün İstanbul. Bire bir. |
 | 21.7 | 25.6 | Binaları yapay zekâ modelledi. Elle değil, kodla. |
 | 27.4 | 31.6 | İki yüz kırk beş bin satır. Saymaktan yorulduk. |
 | 33.2 | 37.6 | Ayasofya, Kız Kulesi, Köprü, tramvay... Hepsi yerinde. |
-| 38.4 | 42.0 | Yağmuru bile var. Üstelik ıslanmıyorsun. |
+| 37.9 | 41.6 | Yağmuru bile var. Üstelik ıslanmıyorsun. |
 | 43.9 | 44.9 | Sür. |
 | 46.8 | 47.8 | Kaç. |
 | 49.7 | 50.7 | Uç. |
@@ -21,8 +21,9 @@ Times are seconds of the film and follow `beats.json`. Lay the finished file ove
 | 65.0 | 67.2 | Sınırları zorladık. |
 | 67.8 | 70.6 | Native derledik. |
 | 71.2 | 74.4 | APK'sını bile derledik. |
-| 75.4 | 77.6 | Open World İstanbul. |
-| 78.0 | 82.4 | Ücretsiz. Tarayıcıda, Windows'ta, Mac'te, Android'de. |
+| 75.9 | 77.5 | Open World İstanbul. |
+| 77.6 | 78.7 | Ücretsiz. |
+| 79.5 | 82.5 | Tarayıcıda, Windows'ta, Mac'te, Android'de. |
 | 82.8 | 85.1 | Çayı biz koyduk. |
 
 ## ElevenLabs
@@ -33,6 +34,6 @@ Times are seconds of the film and follow `beats.json`. Lay the finished file ove
 - Pauses: a full stop is enough; for a longer one write `<break time="0.4s" />` ("Trafiği de ekledik. <break time="0.4s" /> Özür dileriz.").
 - "Sür.", "Kaç.", "Uç.", "Atla.": four takes of one word each, every one exactly on its cut; louder than the rest, the music is at its strongest there.
 - "İstanbul": keep the dotted capital İ; the stress is on "tan" (is-TAN-bul). In "Open World İstanbul" say the first two words in English.
-- "bir tarayıcı sekmesi": ta-ra-yı-cı sek-me-si, with a small pause before it and no rush: it is the punch line of the hook.
+- "bir tarayıcı oyunu": ta-ra-yı-cı o-yu-nu, with a small pause before it and no rush: it is the punch line of the hook.
 - If "Native" or "APK" come out wrong, type "neytiv" and "a pe ka'sını". "Mac'te" may be typed "Mek'te".
 - Numbers are already written out; never type digits.

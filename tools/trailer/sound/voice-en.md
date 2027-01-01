@@ -4,14 +4,14 @@ Times are seconds of the film and follow `beats.json`. Lay the finished file ove
 
 | Start | End | Text |
 | --- | --- | --- |
-| 3.9 | 7.4 | This is not a film. It is a browser tab. |
+| 3.9 | 7.4 | This is not a film. It is a browser game. |
 | 8.3 | 12.0 | Twenty-one thousand kilometres of road. |
 | 12.5 | 16.0 | Five hundred eighty-four thousand buildings. |
 | 17.2 | 20.2 | All of Istanbul. One to one. |
 | 21.7 | 25.6 | Modelled by AI. Not by hand: in code. |
 | 27.4 | 31.6 | Two hundred and forty-five thousand lines of it. |
 | 33.2 | 37.6 | Hagia Sophia, the Maiden's Tower, the bridge, the tram. |
-| 38.4 | 42.0 | It even rains. And you stay dry. |
+| 37.9 | 41.6 | It even rains. And you stay dry. |
 | 43.9 | 44.9 | Drive. |
 | 46.8 | 47.8 | Run. |
 | 49.7 | 50.7 | Fly. |
@@ -21,8 +21,9 @@ Times are seconds of the film and follow `beats.json`. Lay the finished file ove
 | 65.0 | 67.2 | We pushed the limits. |
 | 67.8 | 70.6 | We compiled it native. |
 | 71.2 | 74.4 | We even built the APK. |
-| 75.4 | 77.6 | Open World Istanbul. |
-| 78.0 | 82.4 | Free. In your browser, on Windows, macOS and Android. |
+| 75.9 | 77.5 | Open World Istanbul. |
+| 77.6 | 78.7 | Free. |
+| 79.5 | 82.5 | In your browser, on Windows, macOS and Android. |
 | 82.8 | 85.1 | The tea is on. |
 
 ## ElevenLabs

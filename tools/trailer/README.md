@@ -48,6 +48,7 @@ On a machine without a graphics card three stills take two to three minutes, and
   time: 19.4, weather: 'clear', seconds: 6,
   hud: false,                      // true: the interface of the game over the picture
   setup: async (g) => {},          // `g` of tools/qa/play/session.mjs; ride() and fly() of play/film.mjs work
+  after: async (g) => {},          // gives back what `setup` has taken, for the next shot of the same game
   each: (arg, t) => {}, arg,       // runs in the page before every step, several times per picture: write places as functions of t
   follow: 'vehicle',               // or 'player': keys are [right, up, ahead] from it and turn with it
   turn: false,                     // with `follow`: keys are [east, up, north] from it and do not turn

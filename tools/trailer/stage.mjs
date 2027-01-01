@@ -109,6 +109,8 @@ function director() {
     async step(t, dt, code, arg, samples) {
       const steer = code && (0, eval)(`(${code})`);
       const go = (at, seconds) => {
+        // What `each` leads by hand leans by the way it has made in this step, and the steps of the shutter are uneven.
+        window.owi.time.dt = seconds;
         steer?.(arg, at);
         director.t = at;
         window.owi.step(seconds);

@@ -173,6 +173,7 @@ async function film(g, id, card) {
     window.__machine.stop();
     window.__director.give();
   });
+  await shot.after?.(g);
   const report = { id, card: card.name, backend: card.backend, quality: card.quality, size: o.size, scale, fps, samples, pictures: taken, secondsPerPicture: Number((shooting / taken / 1000).toFixed(3)), seconds: Math.round((performance.now() - from) / 1000), stillCompiling: compiling };
   writeFileSync(`${out}/${id}.json`, `${JSON.stringify(report)}\n`);
   console.log(`${id}: ${taken} pictures; ${report.secondsPerPicture} s each, ${report.seconds} s in all${compiling ? `; ${compiling} with shaders still being written` : ''}`);
@@ -194,8 +195,7 @@ try {
       rows.push(await film(studio.g, id, card));
     } catch (error) {
       console.error(`${id}: ${error.message}`);
-      rmSync(`${out}/${id}.mp4`, { force: true });
-      if (studio.g.tab.isClosed() || error.message === LOST) {
+      if (studio.g.tab.isClosed() || error.message === LOST || /capture screenshot|crashed|has been closed/.test(error.message)) {
         // A new game, and the shot once more; the second time it is the fault of the shot.
         again = studio.retry !== id;
         await studio.browser.close().catch(() => {});

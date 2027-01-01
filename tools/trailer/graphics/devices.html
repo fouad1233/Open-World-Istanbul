@@ -11,10 +11,10 @@ import { canvas, clamp, CREAM, dot, film, font, H, head, MONO, mix, NIGHT, ORANG
 const set = values({ back: [0.05, 1], window: 2.644, phone: 6.57, all: 9.124 });
 const FILM = [1040, 585], STRIP = 66, BEZEL = 18, BODY = '#0f1c28';
 const TEXT = {
-  laptop: ['$ npx vite build', 'vite v8.4.5 building client environment for production...', '✓ 2834 modules transformed.', 'rendering chunks...', 'computing gzip size...', '✓ built in 2.77s'],
+  laptop: ['$ npx vite build', 'vite v8.4.5 building for production...', '✓ 2834 modules transformed.', 'rendering chunks...', 'computing gzip size...', '✓ built in 2.77s'],
   window: ['$ cargo build --release', ...['naga v31.0.1', 'wgpu-types v31.0.1', 'wgpu-hal v31.0.1', 'wgpu-core v31.0.1', 'wgpu v31.0.1', 'threert-rt v0.1.0', 'threert-canvas2d v0.1.0', 'threert-audio v0.1.0', 'threert-webgpu v0.1.0'].map((s) => `   Compiling ${s}`),
-    '    Finished `release` profile [optimized] in 6m 49s', '[build] native/.game/threert-hybrid (12.10 MiB)', '$ codesign --verify --deep "Open World Istanbul.app"', 'Open-World-Istanbul-0.11-Mac-Apple-chip-native.zip  323 MB'],
-  phone: ['$ threert build android --release', ...['threert-jsc', 'threert-rt', 'threert-webgpu', 'threert-audio', 'threert-android'].map((s) => `   Compiling ${s} v0.1.0`), '    Finished `release` profile [optimized] in 1m 02s', 'OpenWorldIstanbul.apk · 348.2 MiB', '$ apksigner verify OpenWorldIstanbul.apk'],
+    '    Finished `release` in 6m 49s', '[build] threert-hybrid (12.10 MiB)', '$ codesign --verify --deep *.app', 'Mac-Apple-chip-native.zip  323 MB'],
+  phone: ['$ threert build android --release', ...['threert-jsc', 'threert-rt', 'threert-webgpu', 'threert-audio', 'threert-android'].map((s) => `   Compiling ${s} v0.1.0`), '    Finished `release` in 1m 02s', 'OpenWorldIstanbul.apk · 348.2 MiB', '$ apksigner verify OpenWorldIstanbul.apk'],
 };
 
 /** One line that never leaves the paper: straight pieces and round corners, as points with the way to them. */

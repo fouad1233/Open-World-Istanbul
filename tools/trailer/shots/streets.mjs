@@ -164,7 +164,26 @@ const fort = (time, a, b, lookA, lookB, fov) => ({
   camera: [{ t: 0, from: a, look: lookA, fov }, { t: 1.6, from: b, look: lookB, fov }],
 });
 
+/** He himself on foot through the crowd of İstiklal, as one plays. Only the map is left of the interface. */
+const run = {
+  at: ll(TRAM_AT), stand: [-6, -3], heading: 62, time: 19.3, weather: 'few-clouds', seconds: 2.2, hud: true, follow: 'player', lag: 0.25, preroll: 1,
+  setup: async (g) => {
+    await g.eval(() => {
+      const style = document.getElementById('drive-hud') ?? document.head.appendChild(Object.assign(document.createElement('style'), { id: 'drive-hud' }));
+      style.textContent = 'body > :not(#game) * { visibility: hidden !important } body > :not(#game) .hud-radar, body > :not(#game) .hud-radar * { visibility: visible !important }';
+      window.owi.settings.set('uiScale', 1.4);
+    });
+    for (const id of ['move-y', 'sprint']) await g.tab.keyboard.down(await g.key(id));
+  },
+  after: async (g) => {
+    for (const id of ['move-y', 'sprint']) await g.tab.keyboard.up(await g.key(id));
+    await g.eval(() => (document.getElementById('drive-hud')?.remove(), window.owi.settings.set('uiScale', 1)));
+  },
+  camera: [{ t: 0, from: [0.75, 1.7, -3.1], look: [0.25, 1.35, 4], fov: 62 }, { t: 2.2, from: [0.4, 1.6, -2.7], look: [0.25, 1.35, 4], fov: 62 }],
+};
+
 export const SHOTS = {
+  run,
   // The Blue Mosque stands right behind Hagia Sophia at the start and comes out to the left.
   ayasofya: sofia(19.7, 37, 60, 400, 112, 22),
   anglers: anglers(19.2, [-42, 7.35, -38.4], [-43.8, 7.3, -41.8], [-52, 6.6, -49.5], [-53.8, 6.6, -53], 32, 0.025, 5),

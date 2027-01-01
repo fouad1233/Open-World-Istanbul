@@ -1,6 +1,6 @@
 1
 00:00:03,900 --> 00:00:07,400
-This is not a film. It is a browser tab.
+This is not a film. It is a browser game.
 
 2
 00:00:08,300 --> 00:00:12,000
@@ -27,7 +27,7 @@ Two hundred and forty-five thousand lines of it.
 Hagia Sophia, the Maiden's Tower, the bridge, the tram.
 
 8
-00:00:38,400 --> 00:00:42,000
+00:00:37,900 --> 00:00:41,600
 It even rains. And you stay dry.
 
 9
@@ -67,13 +67,17 @@ We compiled it native.
 We even built the APK.
 
 18
-00:01:15,400 --> 00:01:17,600
+00:01:15,900 --> 00:01:17,500
 Open World Istanbul.
 
 19
-00:01:18,000 --> 00:01:22,400
-Free. In your browser, on Windows, macOS and Android.
+00:01:17,600 --> 00:01:18,700
+Free.
 
 20
+00:01:19,500 --> 00:01:22,500
+In your browser, on Windows, macOS and Android.
+
+21
 00:01:22,800 --> 00:01:25,100
 The tea is on.
