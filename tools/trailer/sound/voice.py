@@ -4,7 +4,7 @@
     python3 tools/trailer/sound/voice.py lay --takes <folder> [--lang tr]      writes voice-<lang>.wav for mix.py
     python3 tools/trailer/sound/voice.py text                                  writes voice-<lang>.md and .srt
 
-`voice.json` holds the text. The key stands in ELEVENLABS_API_KEY; where a proxy puts it in, leave that empty.
+`voice.json` holds the text; `--edit reel` takes voice-reel.json, whose parts without `say` are cut from the takes of the film. The key stands in ELEVENLABS_API_KEY; where a proxy puts it in, leave that empty.
 """
 import argparse
 import base64
@@ -20,8 +20,11 @@ from audio import SR, fade, load, place, save
 from speech import film_voice
 
 HERE = Path(__file__).resolve().parent
-BOOK = json.loads((HERE / 'voice.json').read_text())
-BEATS = json.loads((HERE / 'beats.json').read_text())
+SERVICE = json.loads((HERE / 'voice.json').read_text())
+
+
+def tail(edit):
+    return '' if edit == 'film' else f'-{edit}'
 
 
 def words(line, lang):
@@ -33,19 +36,19 @@ def start(line, lang):
     return line.get(f'at_{lang}', line['at'])
 
 
-def ask(takes, lang, only, seed):
+def ask(parts, takes, lang, only, seed):
     """One request per part: the lines hear each other, and the service gives the time of every letter."""
-    who = BOOK['speakers'][lang]
-    for part in BOOK['parts']:
-        if only and part['id'] not in only:
+    who = SERVICE['speakers'][lang]
+    for part in parts:
+        if 'say' not in part or (only and part['id'] not in only):
             continue
         text = part['say'] + '\n' + '\n\n'.join(words(line, lang) for line in part['lines'])
-        body = {'text': text, 'model_id': BOOK['model'], 'language_code': lang, 'seed': seed,
+        body = {'text': text, 'model_id': SERVICE['model'], 'language_code': lang, 'seed': seed,
                 'voice_settings': {'stability': who['stability'], 'similarity_boost': who['similarity']}}
         head = {'Content-Type': 'application/json'}
         if os.environ.get('ELEVENLABS_API_KEY'):
             head['xi-api-key'] = os.environ['ELEVENLABS_API_KEY']
-        url = f"{BOOK['service']}/v1/text-to-speech/{who['id']}/with-timestamps?output_format=mp3_44100_128"
+        url = f"{SERVICE['service']}/v1/text-to-speech/{who['id']}/with-timestamps?output_format=mp3_44100_128"
         with urllib.request.urlopen(urllib.request.Request(url, json.dumps(body).encode(), head), timeout=120) as r:
             answer, cost = json.load(r), r.headers.get('character-cost')
         name = takes / f"{lang}-{part['id']}"
@@ -54,11 +57,10 @@ def ask(takes, lang, only, seed):
         print(f"{name.name}: {len(text)} characters, cost {cost}")
 
 
-def cut(takes, lang, part):
-    """The lines of a take, without the silence around them: borders by letters, edges by loudness."""
-    name = takes / f"{lang}-{part['id']}"
-    told = json.loads(name.with_suffix('.json').read_text())
-    a = told['alignment']
+def cut(takes, name):
+    """The lines of a take, without the silence around them: borders by letters, edges by loudness. Gives text -> (sound, lead, seconds)."""
+    name = takes / name
+    a = json.loads(name.with_suffix('.json').read_text())['alignment']
     text, start, end = ''.join(a['characters']), a['character_start_times_seconds'], a['character_end_times_seconds']
     x = load(name.with_suffix('.mp3'), channels=1)[:, 0]
     at, spans = re.match(r'\s*(\[[^\]]*\]\s*)?', text).end(), []
@@ -66,42 +68,60 @@ def cut(takes, lang, part):
         if piece.strip():
             spans.append((at, at + len(piece)))
         at += len(piece)
-    if [text[i:j].strip() for i, j in spans] != [words(line, lang) for line in part['lines']]:
-        raise SystemExit(f'{name.name} says another text than voice.json: ask again')
     edge = [0.0] + [(end[i - 1] + start[j]) / 2 for (_, i), (j, _) in zip(spans, spans[1:])] + [len(x) / SR]
-    hop, loud = int(0.005 * SR), 0.012 * np.abs(x).max()
-    for a, z in zip(edge, edge[1:]):
+    hop, loud, lines = int(0.005 * SR), 0.012 * np.abs(x).max(), {}
+    for (i, j), a, z in zip(spans, edge, edge[1:]):
         y = x[int(a * SR):int(z * SR)]
         speaks = np.flatnonzero([np.sqrt(np.mean(y[q:q + hop] ** 2)) > loud for q in range(0, len(y) - hop, hop)])
         lead, rest = min(speaks[0] * hop, int(0.05 * SR)), int(0.3 * SR)
-        yield fade(y[speaks[0] * hop - lead:speaks[-1] * hop + rest], 0.03, 0.26), lead / SR, (speaks[-1] - speaks[0]) * hop / SR
+        lines[text[i:j].strip()] = fade(y[speaks[0] * hop - lead:speaks[-1] * hop + rest], 0.03, 0.26), lead / SR, (speaks[-1] - speaks[0]) * hop / SR
+    return lines
 
 
-def lay(takes, lang):
-    bus, late = np.zeros((int(BEATS['length'] * SR), 2)), 0
-    for part in BOOK['parts']:
-        for line, (y, lead, size) in zip(part['lines'], cut(takes, lang, part)):
-            place(bus, film_voice(y, part.get('db', 0), part.get('hall', (1.1, -15))), start(line, lang) - lead)
+def tighten(x, most):
+    """Shortens every pause inside a line to `most` seconds."""
+    hop, keep = int(0.005 * SR), int(most * SR / 2)
+    quiet = np.array([np.sqrt(np.mean(x[q:q + hop] ** 2)) < 0.03 * np.abs(x).max() for q in range(0, len(x) - hop, hop)])
+    edges = np.flatnonzero(np.diff(np.concatenate([[0], quiet.astype(int), [0]])))
+    for a, z in reversed([(a * hop, z * hop) for a, z in edges.reshape(-1, 2) if a and z < len(quiet)]):
+        if z - a > 2 * keep:
+            x = np.concatenate([fade(x[:a + keep], 0, 0.01), fade(x[z - keep:], 0.01, 0)])
+    return x
+
+
+def lay(parts, takes, lang, edit):
+    length = json.loads((HERE / f'beats{tail(edit)}.json').read_text())['length']
+    bus, late = np.zeros((int(length * SR), 2)), 0
+    for part in parts:
+        spoken = cut(takes, f"{lang}-{part['id']}")
+        for line in part['lines']:
+            if words(line, lang) not in spoken:
+                raise SystemExit(f"{lang}-{part['id']} does not say \"{words(line, lang)}\": ask again")
+            y, lead, size = spoken[words(line, lang)]
+            if f'pause_{lang}' in line:
+                was, y = len(y), tighten(y, line[f'pause_{lang}'])
+                size -= (was - len(y)) / SR
             at = start(line, lang)
+            place(bus, film_voice(y, part.get('db', 0), part.get('hall', (1.1, -15))), at - lead)
             over = at + size - line['until']
             late += over > 0
             print(f"{at:6.2f} - {at + size:6.2f}{'  TOO LONG by %.2f' % over if over > 0 else '':18}  {line[lang]}")
-    save(takes / f'voice-{lang}.wav', bus)
+    save(takes / f'voice-{lang}{tail(edit)}.wav', bus)
     return late
 
 
-def text():
+def text(parts, edit):
     def stamp(t):
         ms = round(t * 1000)
         return f'00:{ms // 60000:02}:{ms // 1000 % 60:02},{ms % 1000:03}'
     for lang, title in (('tr', 'Turkish'), ('en', 'English')):
-        rows = [line for part in BOOK['parts'] for line in part['lines']]
-        md = [f'# Voice, {title}', '', 'Written by `voice.py text` from `voice.json`; seconds of the film.', '',
+        rows = [line for part in parts for line in part['lines']]
+        md = [f'# Voice, {title}', '', f'Written by `voice.py text` from `voice{tail(edit)}.json`; seconds of the film.', '',
               '| Start | End | Text |', '| --- | --- | --- |']
         md += [f"| {start(r, lang):.2f} | {r['until']:.2f} | {r[lang]} |" for r in rows]
-        (HERE / f'voice-{lang}.md').write_text('\n'.join(md) + '\n')
+        (HERE / f'voice-{lang}{tail(edit)}.md').write_text('\n'.join(md) + '\n')
         srt = [f"{n}\n{stamp(start(r, lang))} --> {stamp(r['until'])}\n{r[lang]}\n" for n, r in enumerate(rows, 1)]
-        (HERE / f'voice-{lang}.srt').write_text('\n'.join(srt))
+        (HERE / f'voice-{lang}{tail(edit)}.srt').write_text('\n'.join(srt))
 
 
 if __name__ == '__main__':
@@ -109,13 +129,15 @@ if __name__ == '__main__':
     ap.add_argument('what', choices=('ask', 'lay', 'text'))
     ap.add_argument('--takes', type=Path)
     ap.add_argument('--lang', default='tr')
+    ap.add_argument('--edit', default='film')
     ap.add_argument('--only', nargs='*')
     ap.add_argument('--seed', type=int, default=7)
     a = ap.parse_args()
+    book = json.loads((HERE / f'voice{tail(a.edit)}.json').read_text())['parts']
     if a.what == 'text':
-        text()
+        text(book, a.edit)
     elif a.what == 'ask':
         a.takes.mkdir(parents=True, exist_ok=True)
-        ask(a.takes, a.lang, a.only, a.seed)
+        ask(book, a.takes, a.lang, a.only, a.seed)
     else:
-        raise SystemExit(f'{n} lines too long' if (n := lay(a.takes, a.lang)) else 0)
+        raise SystemExit(f'{n} lines too long' if (n := lay(book, a.takes, a.lang, a.edit)) else 0)

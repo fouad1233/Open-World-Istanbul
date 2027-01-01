@@ -5,7 +5,7 @@ Every piece is a page that can paint any moment of itself, `window.draw(t)`. `pa
 ```mermaid
 flowchart LR
   map[("public/worlds/istanbul")] --> city["make-city.mjs<br/>streets, houses, landmarks as lines"] --> bin[("city.bin<br/>in the --data folder")] --> gl["city.js, light.js<br/>WebGL: the city as light"] --> roads[roads.html]
-  kit["kit.js, move.js<br/>stage, letters, colours, movement"] --> pages["hook.html, words.html, code.html,<br/>devices.html, call.html"]
+  kit["kit.js, move.js<br/>stage, letters, colours, movement"] --> pages["hook.html, words.html, code.html,<br/>devices.html, call.html, comment.html"]
   kit --> roads
   pages & roads -->|"draw(t), 30 times a second"| paint["paint.mjs<br/>browser, film in, pictures out"] --> out[(".mov with transparency<br/>.mp4, .png, contact sheets")]
   film[("clips of shoot.mjs")] -->|--film| paint
@@ -52,10 +52,11 @@ Seconds of the film, as `../sound/beats.json` has them. What falls on a beat ins
 | `move.js` | easing, springs, ways whose fastest moment lies on a beat; tested in `move.test.ts` |
 | `hook.html` | black, `istanbul` is typed, the page bursts open |
 | `roads.html`, `city.js`, `light.js`, `make-city.mjs` | 21,582 km of streets in the order in which a car from Galata would reach them, 584,659 houses, down to the tower. Timeline, WebGL, shaders, data |
-| `words.html` | every big word in both languages, each with an entrance that says the same as the word |
+| `words.html` | every big word in both languages, each with an entrance that says the same as the word; painted higher than wide (`--size 1080x1920`) they stand in the upper third and fill the width |
 | `code.html` | the source of Ortaköy Mosque over its grey form; a line of light finishes the building |
 | `devices.html` | laptop, desktop window and phone, all drawn with one single line, and what was typed to build each |
 | `call.html` | the title, what it costs, where it runs, where it is |
+| `comment.html` | the end of the upright film: a field for comments, "link" is typed and sent with the last chord. Its field and bubbles are our own, like the browser |
 
 ## Traps
 

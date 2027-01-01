@@ -1,12 +1,15 @@
 <!doctype html><meta charset="utf-8"><title>words</title>
 <script type="module">
 /** The big words of the trailer, each with an entrance that says the same as the word. `--set word=<id>`; `leave` seconds of going away, `move` and `grow` for the cutter. */
-import { both, CAP, clamp, CREAM, dot, H, into, lang, Line, MONO, mix, noise, out, PINK, ramp, smooth, spring, stage, values, W } from './kit.js';
+import { both, CAP, clamp, CREAM, dot, H, into, lang, Line, MONO, mix, noise, out, PINK, ramp, rounded, smooth, spring, stage, UPRIGHT, values, W } from './kit.js';
 
-const LEFT = 120, FULL = W - 2 * LEFT, LOW = 964;
-const set = values({ word: 'film', leave: 0, move: [0, 0], grow: 1, hit: 0.8, beat: 0.5, dark: 0.66, tower: [991.5, 271.5, 330] });
+// Upright the words stand in the upper third, where the phone lays no buttons over them, and as wide as they can.
+const LEFT = UPRIGHT ? 90 : 120, FULL = W - 2 * LEFT, LOW = UPRIGHT ? 620 : 964;
+const set = values({ word: 'film', leave: 0, move: [0, 0], grow: 1, hit: 0.8, beat: 0.5, dark: 0.66, tower: [991.5, 271.5, 330], lines: [0.98, 1.24, 2.26], turns: [0.2, 1.38, 2.35, 3.15, 4.1] });
 const say = (tr, en) => (lang === 'tr' ? tr : en);
 const SKY = '#78aaff';
+/** A big word: of this size, or upright as wide as the picture allows. */
+const big = (text, size) => (UPRIGHT ? new Line(text, { size: Math.min(size * 1.25, Line.fit(text, FULL).size) }) : new Line(text, { size }));
 
 /** Letters that come up from behind the line they stand on. Gives the `letter` of Line.draw. */
 const rise = (t, size, { from = 0, gap = 0.022, take = 0.42, deep = 0.95 } = {}) => (c, g, i) => {
@@ -39,7 +42,7 @@ const bright = (c, x, y, h, a = 1) => {
 /** Every entrance: `(length) => ({ paint(c, t), back(c, t), fast(t) })`. `back` lies below the soft dark of the words; `fast`: when they move so fast that they blur. */
 /** A fact in passing, smaller than the big words: every letter comes up from behind its own foot. */
 const fact = (tr, en) => () => {
-  const text = say(tr, en), size = Math.min(138, (138 * FULL) / new Line(text, { size: 138 }).w), l = new Line(text, { size }), y = 958;
+  const text = say(tr, en), size = Math.min(138, (138 * FULL) / new Line(text, { size: 138 }).w), l = new Line(text, { size }), y = LOW - 6;
   const up = (q, g, i) => {
     const k = out(ramp(t0, i * 0.014, i * 0.014 + 0.36));
     if (k <= 0) return false;
@@ -51,7 +54,7 @@ const fact = (tr, en) => () => {
 };
 /** Quiet, the other side of the four orders of the storm. The pink stone falls in late, like sugar into a glass. */
 const calm = (tr, en) => () => {
-  const l = new Line(say(tr, en), { size: 128, tracking: -0.012 }), y = 946, x = (W - l.w) / 2, at = set.beat + 0.25;
+  const text = say(tr, en), l = new Line(text, { size: Math.min(128, Line.fit(text, 0.9 * FULL, { tracking: -0.012 }).size), tracking: -0.012 }), y = LOW - 18, x = (W - l.w) / 2, at = set.beat + 0.25;
   return {
     paint(c, t) {
       c.globalAlpha = smooth(ramp(t, 0.02, 0.55));
@@ -64,7 +67,7 @@ const calm = (tr, en) => () => {
 const WORDS = {
   /** Comes as the title of a film, between the black bars of a cinema; the last word throws the bars out. */
   film() {
-    const [a, b] = say(['BU BİR FİLM', 'DEĞİL.'], ['THIS IS NOT', 'A FILM.']), m = 1010, low = Line.fit(b, m), top = Line.fit(a, m, { pink: false }), x = (W - m) / 2, y = 690, bar = 138, hit = set.hit;
+    const [a, b] = say(['BU BİR FİLM', 'DEĞİL.'], ['THIS IS NOT', 'A FILM.']), m = Math.min(1010, FULL), low = Line.fit(b, m), top = Line.fit(a, m, { pink: false }), x = (W - m) / 2, y = UPRIGHT ? LOW : 690, bar = 138, hit = set.hit;
     const y1 = y - low.size * 0.97;
     return {
       fast: (t) => t > hit - 0.12 && t < hit + 0.1,
@@ -74,10 +77,10 @@ const WORDS = {
         c.fillRect(0, 0, W, bar * k); c.fillRect(0, H - bar * k, W, bar * k);
       },
       paint(c, t) {
-        const snap = out(ramp(t, hit - 0.02, hit + 0.16), 6), size = mix(74, top.size, snap), wide = mix(mix(0.4, 0.36, ramp(t, 0, hit)), -0.03, snap);
+        const snap = out(ramp(t, hit - 0.02, hit + 0.16), 6), size = mix(UPRIGHT ? 52 : 74, top.size, snap), wide = mix(mix(0.4, 0.36, ramp(t, 0, hit)), -0.03, snap);
         const line = new Line(a, { size, tracking: wide, pink: false });
         c.globalAlpha = smooth(ramp(t, 0.1, 0.4));
-        line.draw(c, mix((W - line.w) / 2, x, snap), mix(H / 2 + 26, y1, snap));
+        line.draw(c, mix((W - line.w) / 2, x, snap), mix(UPRIGHT ? y1 : H / 2 + 26, y1, snap));
         c.globalAlpha = 1;
         if (t < hit - 0.12) return;
         const z = 1 + 1.3 * (1 - into(ramp(t, hit - 0.12, hit), 2)) - 0.035 * Math.exp(-14 * Math.max(0, t - hit)) * (t > hit ? 1 : 0);
@@ -209,7 +212,7 @@ const WORDS = {
   },
   /** Brakes: too fast, leans, slides over the mark, comes back. */
   drive() {
-    const l = new Line(say('SÜR.', 'DRIVE.'), { size: 330 }), y = 430;
+    const l = big(say('SÜR.', 'DRIVE.'), 330), y = UPRIGHT ? LOW : 430;
     return {
       fast: (t) => t < 0.55,
       paint(c, t) {
@@ -223,7 +226,7 @@ const WORDS = {
   },
   /** Blue and pink light from behind in turns, then it is gone to the left. */
   run(length) {
-    const l = new Line(say('KAÇ.', 'RUN.'), { size: 330 }), y = 430, away = length - 0.24;
+    const l = big(say('KAÇ.', 'RUN.'), 330), y = UPRIGHT ? LOW : 430, away = length - 0.24;
     return {
       fast: (t) => t < 0.3 || t > away,
       paint(c, t) {
@@ -239,7 +242,7 @@ const WORDS = {
   },
   /** Letters take off one after the other and hang in the wind. */
   fly() {
-    const l = new Line(say('UÇ.', 'FLY.'), { size: 360 }), y = 450;
+    const l = big(say('UÇ.', 'FLY.'), 360), y = UPRIGHT ? LOW : 450;
     return {
       fast: (t) => t < 0.5,
       paint(c, t) {
@@ -257,7 +260,7 @@ const WORDS = {
   },
   /** Falls, the lines pull tight, and it swings below a parachute that one does not see. */
   jump() {
-    const l = new Line(say('ATLA.', 'JUMP.'), { size: 300 }), y = 500, lower = Math.max(0, set.move[1]), high = 900 + lower, open = 0.3;
+    const l = big(say('ATLA.', 'JUMP.'), 300), y = UPRIGHT ? LOW : 500, lower = Math.max(0, set.move[1]), high = 900 + lower, open = 0.3;
     // Where a line can be tied to the top of a letter, in parts of its width.
     const knots = { A: 0.5, T: 0.5, L: 0.15, J: 0.82, U: 0.14, M: 0.14, P: 0.2 }, tied = l.glyphs.filter((g) => g.shown).map((g) => LEFT + g.x - l.bearing + g.w * knots[g.c]);
     return {
@@ -273,6 +276,61 @@ const WORDS = {
       },
     };
   },
+  /** The first sentence of the upright film. Its first two words fill the picture from the first moment on, then they step back and the rest comes with the voice. */
+  claim() {
+    const [words, ...others] = say([['BÜTÜN', 'İSTANBUL’U'], 'YAPAY ZEKÂYLA', 'MODELLEDİK.'], [['ALL OF', 'ISTANBUL'], 'MODELLED', 'BY AI.']), rows = [words.join(' '), ...others].map((r, i) => Line.fit(r, FULL, { pink: i === others.length }));
+    const feet = rows.map((_, i) => LOW + 50 - rows.slice(i + 1).reduce((sum, r) => sum + r.size * 0.95, 0)), large = words.map((w) => Line.fit(w, FULL, { pink: false })), low = [LOW + 50 - large[1].size * 0.95, LOW + 50], [back, ...at] = set.lines;
+    const second = rows[0].glyphs[words[0].length + 1];
+    return {
+      fast: (t) => t < 0.2 || (t > back && t < back + 0.36) || at.some((a) => t > a && t < a + 0.3),
+      paint(c, t) {
+        const k = both(ramp(t, back, back + 0.36), 3), z = 1 + 0.09 * (1 - out(ramp(t, 0, 0.35)));
+        c.save();
+        c.translate(W / 2, LOW); c.scale(z, z); c.translate(-W / 2, -LOW);
+        words.forEach((w, i) => new Line(w, { size: mix(large[i].size, rows[0].size, k), pink: false }).draw(c, LEFT + (i ? k * (second.x - rows[0].bearing) : 0), mix(low[i], feet[0], k)));
+        c.restore();
+        rows.slice(1).forEach((l, i) => { const up = rise(t, l.size, { from: at[i], gap: 0.016, take: 0.32 }); l.draw(c, LEFT, feet[i + 1], { letter: up, stone: (q, g, n) => (g.pink ? fall(t, at[i] + 0.55, 330)(q, g) : up(q, g, n)) }); });
+      },
+    };
+  },
+  /** In a window of a browser that draws itself around it. */
+  game() {
+    const rows = say(['BİR TARAYICI', 'OYUNU.'], ['IT’S A', 'BROWSER GAME.']).map((r, i) => Line.fit(r, FULL - 90, { pink: i === 1 })), y1 = LOW + 20, y0 = y1 - rows[1].size * 0.97, top = y0 - rows[0].size * 0.78 - 130, foot = y1 + 62, long = 2 * (FULL + foot - top);
+    return {
+      fast: (t) => t < 0.3,
+      paint(c, t) {
+        c.strokeStyle = CREAM; c.lineWidth = 6; c.lineCap = 'round';
+        c.setLineDash([long * out(ramp(t, 0, 0.5), 3), long * 2]);
+        rounded(c, LEFT, top, FULL, foot - top, 34); c.stroke();
+        c.setLineDash([]);
+        const wide = out(ramp(t, 0.2, 0.55), 3) * (FULL - 190);
+        if (wide > 20) { c.globalAlpha = 0.55; c.lineWidth = 5; rounded(c, LEFT + 150, top + 26, wide, 42, 21); c.stroke(); c.globalAlpha = 1; }
+        for (const k of [0, 1, 2]) { const r = 10 * spring(t - 0.12 - k * 0.05, 3, 12); if (r <= 0.3) continue; c.beginPath(); c.arc(LEFT + 44 + k * 32, top + 47, r, 0, 7); c.fillStyle = k ? CREAM : PINK; c.fill(); }
+        rows.forEach((l, i) => { const up = rise(t, l.size, { from: 0.08 + i * 0.16, gap: 0.014, take: 0.3 }); l.draw(c, LEFT + 45, i ? y1 : y0, { letter: up, stone: (q, g, n) => (g.pink ? fall(t, 0.72, 300)(q, g) : up(q, g, n)) }); });
+      },
+    };
+  },
+  /** One after the other with the voice, each pushes the last one out; the price at the end is the largest. */
+  systems() {
+    const rows = say(['TARAYICIDA.', 'WINDOWS’TA.', 'MAC’TE.', 'ANDROID’DE.', 'ÜCRETSİZ.'], ['IN YOUR BROWSER.', 'ON WINDOWS.', 'ON MAC.', 'ON ANDROID.', 'FREE.']).map((r) => big(r, 260)), at = set.turns;
+    return {
+      fast: (t) => at.some((a) => t > a - 0.05 && t < a + 0.26),
+      paint(c, t) {
+        rows.forEach((l, i) => {
+          const come = out(ramp(t, at[i], at[i] + 0.24), 4), go = at[i + 1] === undefined ? 0 : into(ramp(t, at[i + 1] - 0.06, at[i + 1] + 0.1), 2);
+          if (come <= 0 || go >= 1) return;
+          c.save();
+          c.globalAlpha = Math.min(1, come * 3) * (1 - go);
+          c.translate((W - l.w) / 2, LOW - 20 + (1 - come) * 210 - go * 190);
+          l.draw(c, 0, 0, { stone: fall(t, at[i] + 0.36, 260, 0.16) });
+          c.restore();
+        });
+      },
+    };
+  },
+  roads: fact('21.582 KM YOL.', '21,582 KM OF ROAD.'),
+  houses: fact('584.659 BİNA.', '584,659 BUILDINGS.'),
+  carpet: fact('UÇAN HALI BİLE VAR.', 'EVEN A FLYING CARPET.'),
   hoods: fact('703 MAHALLE.', '703 NEIGHBOURHOODS.'),
   vehicles: fact('123 ARAÇ.', '123 VEHICLES.'),
   weather: fact('YAĞMURU BİLE VAR.', 'IT EVEN RAINS.'),
@@ -335,7 +393,7 @@ const WORDS = {
 };
 
 if (!WORDS[set.word]) throw new Error(`no such word: ${set.word}; there are ${Object.keys(WORDS).join(', ')}`);
-const USUAL = { film: 1.8, tab: 2.3, city: 2.1, scale: 2.2, ai: 2.3, code: 2.3, drive: 1.45, run: 1.45, fly: 1.45, jump: 1.6, sit: 2.3, simit: 2, stroke: 2.3, tea: 2.9, limits: 2.6, native: 2.9, apk: 3.2, hoods: 2.2, vehicles: 1.8, weather: 1.45 };
+const USUAL = { film: 1.8, tab: 2.3, city: 2.1, scale: 2.2, ai: 2.3, code: 2.3, drive: 1.45, run: 1.45, fly: 1.45, jump: 1.6, sit: 2.3, simit: 2, stroke: 2.3, tea: 2.9, limits: 2.6, native: 2.9, apk: 3.2, hoods: 2.2, vehicles: 1.8, weather: 1.45, claim: 3.1, game: 1.5, systems: 5.2, roads: 1.45, houses: 1.45, carpet: 1.4 };
 let word = null;
 const around = (paint) => (c, t, length) => {
   if (set.leave) c.globalAlpha = 1 - ramp(t, length - set.leave, length);

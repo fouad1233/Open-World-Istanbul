@@ -31,6 +31,7 @@ python3 tools/trailer/sound/voice.py text                                       
 | `beats.json` | sections, beats, bars, accents (`strength` 1 = the biggest) and the edit, in seconds of the film |
 | `kanun.py`, `kanun.mp3` | changes of scene: glides that land on the cut, on the string that fits the chord, as loud as what is around them. Noise sweeps were tried first and hurt the ear |
 | `voice.json` | the spoken text: one part per mood with a direction for the speaker, every line with its second and the second where it must be over |
+| `beats-reel.json`, `voice-reel.json` | the same for the upright film (`--edit reel` of `music.py`, `mix.py`, `voice.py`); parts of the text without `say` are cut from the takes of the film |
 | `voice.py` | asks the speech service for a part at a time, cuts it into lines by the time of every letter, lays them down |
 | `speech.py` | what makes a dry voice a voice of a film |
 | `voice-tr.md`, `voice-en.md`, `.srt` | the text to read and the subtitles, written by `voice.py text` |

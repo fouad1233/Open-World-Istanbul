@@ -1,7 +1,8 @@
 """Music, drums and sounds of the trailer, mixed to -14 LUFS with true peaks under -1 dB.
 
-    python3 tools/trailer/sound/mix.py [--out folder] [--cut cut.json] [--voice voice.wav]
+    python3 tools/trailer/sound/mix.py [--out folder] [--voice voice.wav] [--edit film|reel]
 
+`--edit reel`: the upright film, with reel.json and voice-reel.json instead of cut.json and voice.json.
 Writes music.wav (orchestra and drums), sfx.wav and mix.wav. A voice file starts with the film.
 """
 import argparse
@@ -114,11 +115,12 @@ def die_away(x, at, hall=2.0, wet=-7):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default=str(Path(tempfile.gettempdir()) / 'trailer-sound'))
-    ap.add_argument('--cut', default=str(HERE.parent / 'cut.json'))
+    ap.add_argument('--edit', default='film')
     ap.add_argument('--voice')
     args = ap.parse_args()
-    out = Path(args.out)
-    subprocess.run([sys.executable, str(HERE / 'music.py'), '--out', str(out)], check=True, capture_output=True)
+    out, film = Path(args.out), args.edit == 'film'
+    cut, book = HERE.parent / ('cut.json' if film else f'{args.edit}.json'), HERE / ('voice.json' if film else f'voice-{args.edit}.json')
+    subprocess.run([sys.executable, str(HERE / 'music.py'), '--out', str(out), '--edit', args.edit], check=True, capture_output=True)
     beats = json.loads((out / 'beats.json').read_text())
     length = beats['length']
     at = {s['name']: s for s in beats['sections']}
@@ -127,7 +129,7 @@ def main():
     orchestra = load(out / 'music.wav')
     orchestra = np.pad(orchestra, ((0, max(0, int(length * SR) - len(orchestra))), (0, 0)))[:int(length * SR)]
     # the tiptoe is lifted a little so that a phone speaker still carries it; the storm stays on top
-    orchestra *= ramp(length, [(0, 4), (at['made']['start'], 2), (at['play']['start'] - 0.1, 0),
+    orchestra *= ramp(length, [(0, 4), (max(0.01, at['made']['start']), 2 if film else 4), (at['play']['start'] - 0.1, 0),
                                (at['play']['start'], 1), (length, 1)])
     music = orchestra + percussion(beats)
     # the dead stop: orchestra and drums leave only their echo in the calm
@@ -136,21 +138,23 @@ def main():
     music = die_away(before, tea, 2.2) + after * np.clip((t - back + 0.12) / 0.1, 0, 1)[:, None]
     place(music, fade(load(CALM, length=back - tea - 0.2), 0.6, 1.5), tea + 0.3, 0.8)
 
-    cues, source = events.cue_list(beats, Path(args.cut))
+    cues, source = events.cue_list(beats, cut)
     glides, cues = [c for c in cues if c['name'] == 'glide'], [c for c in cues if c['name'] != 'glide']
-    # so do the sounds of the quick looks at the beginning, and those of the storm
-    dark = next((c['t'] for c in cues if c['name'] == 'key'), 1.7) - 0.45
-    first = [c for c in cues if c['t'] < dark]
-    storm = [c for c in cues if dark <= c['t'] < tea - 0.01]
-    sfx = (die_away(events.render(first, length), dark, 1.4) + die_away(events.render(storm, length), tea, 2.2)
-           + events.render([c for c in cues if c['t'] >= tea - 0.01], length))
+    storm, rest = [c for c in cues if c['t'] < tea - 0.01], [c for c in cues if c['t'] >= tea - 0.01]
+    sfx = events.render(rest, length)
+    if film:
+        # so do the quick looks at the beginning, before the page is typed
+        dark = next(c['t'] for c in storm if c['name'] == 'key') - 0.45
+        sfx += die_away(events.render([c for c in storm if c['t'] < dark], length), dark, 1.4)
+        storm = [c for c in storm if c['t'] >= dark]
+    sfx += die_away(events.render(storm, length), tea, 2.2)
     sfx += kanun.play(glides, music, music + sfx)
     total = music + sfx
     if args.voice:
         voice = load(args.voice) * VOICE
         bus = np.zeros_like(total)
         place(bus, voice, 0.0)
-        parts = json.loads((HERE / 'voice.json').read_text())['parts']
+        parts = json.loads(book.read_text())['parts']
         total = total * duck(bus, total, parts) + bus
     tail = ramp(length, [(0, 0), (length - 2.2, 0), (length - 1.5, -5), (length - 0.9, -14), (length - 0.4, -30), (length - 0.02, -70), (length, -90)])
     loud, peak, gain = master(total * tail, out / 'mix.wav')

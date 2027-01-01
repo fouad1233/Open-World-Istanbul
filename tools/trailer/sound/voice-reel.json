@@ -1,0 +1,29 @@
+{
+  "parts": [
+    { "id": "claim", "say": "[deep, slow, powerful movie trailer voice]", "lines": [
+      {"at": 0.1, "until": 3.35, "tr": "Bütün İstanbul'u yapay zekâyla modelledik.", "en": "All of Istanbul, modelled by AI.", "pause_en": 0.05, "at_en": 0.05}
+    ] },
+    { "id": "hook", "lines": [
+      {"at": 3.42, "until": 4.75, "tr": "Bu bir film değil...", "en": "This is not a film...", "at_en": 2.98},
+      {"at": 4.72, "until": 6.0, "tr": "Bir tarayıcı oyunu.", "en": "It's a browser game.", "at_en": 4.76}
+    ] },
+    { "id": "storm", "db": 8, "most": 5, "hall": [1.5, -14], "lines": [
+      {"at": 6.1, "until": 7.4, "tr": "Sür.", "en": "Drive."},
+      {"at": 9.02, "until": 10.3, "tr": "Kaç.", "en": "Run."},
+      {"at": 12.1, "until": 13.2, "tr": "Uç.", "en": "Fly."},
+      {"at": 14.68, "until": 16.0, "tr": "Atla.", "en": "Jump."}
+    ] },
+    { "id": "calm", "db": -2, "hall": [1.3, -13], "lines": [
+      {"at": 17.95, "until": 19.3, "tr": "Ya da otur...", "en": "Or sit down..."},
+      {"at": 19.65, "until": 21.0, "tr": "Kediyi sev...", "en": "Pet the cat..."},
+      {"at": 21.4, "until": 22.8, "tr": "Çayını iç.", "en": "Drink your tea."}
+    ] },
+    { "id": "call", "db": 2, "most": 7, "lines": [
+      {"at": 23.1, "until": 27.0, "tr": "Tarayıcıda, Windows'ta, Mac'te, Android'de.", "en": "In your browser. On Windows, Mac and Android."},
+      {"at": 27.0, "until": 28.1, "tr": "Ücretsiz.", "en": "Free."}
+    ] },
+    { "id": "link", "say": "[deep, warm, friendly voice, smiling]", "db": 2, "most": 7, "lines": [
+      {"at": 29.95, "until": 32.0, "tr": "Link yaz, göndereyim.", "en": "Comment link, and I'll send it."}
+    ] }
+  ]
+}
