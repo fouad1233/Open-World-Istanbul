@@ -14,6 +14,8 @@ const WARM = '#f4b78f';
 const SYSTEMS = [['tab', say('Tarayıcı', 'Browser')], ['screen', 'Windows'], ['laptop', 'macOS'], ['phone', 'Android', say('deneme sürümü', 'trial version')]];
 const WHERE = [[say('Oyna', 'Play'), 'fouad1233.github.io/Open-World-Istanbul'], [say('İndir', 'Download'), 'github.com/fouad1233/Open-World-Istanbul']];
 
+const CREDITS = `${say('Harita', 'Map')} © OpenStreetMap ${say('katkıcıları', 'contributors')}, Copernicus DEM  ·  ${say('Müzik', 'Music')}: Edvard Grieg, Musopen  ·  ${say('Ses kayıtları', 'Recordings')}: Cristobal Jimenez, S.R. (CC BY 4.0), Metzik (CC BY 3.0)`;
+
 /** Our own signs, 56 x 44, feet on y = 0: a picture of the thing, nobody's logo. */
 const SIGNS = {
   tab: (c) => { c.roundRect(0, -40, 56, 40, 7); c.moveTo(1, -26); c.lineTo(8, -26); c.lineTo(8, -30); c.quadraticCurveTo(8, -33, 11, -33); c.lineTo(24, -33); c.quadraticCurveTo(27, -33, 27, -30); c.lineTo(27, -26); c.lineTo(55, -26); },
@@ -88,6 +90,11 @@ await stage({
       rise(c, label, LEFT, LINKS[i], 38, t, from, { colour: WARM });
       rise(c, address, LEFT + column, LINKS[i], 48, t, from + 0.05, { width: 100, weight: 700 });
     });
+
+    // Whoever gave something that wants to be named.
+    c.globalAlpha = 0.66;
+    rise(c, CREDITS, LEFT, 1046, 20, t, set.links + 0.7, { weight: 500, width: 100 });
+    c.globalAlpha = 1;
 
     // The stone: falls as the full stop, crouches, leaps, lands as the dot of the İ.
     if (t < set.free + 0.3) return;

@@ -31,37 +31,49 @@ Hagia Sophia, the Maiden's Tower, the bridge, the tram.
 It even rains. And you stay dry.
 
 9
-00:00:44,400 --> 00:00:48,600
-Drive. Run. Fly. Jump.
+00:00:43,900 --> 00:00:44,900
+Drive.
 
 10
-00:00:52,200 --> 00:00:55,600
-No traffic fines. For now.
+00:00:46,800 --> 00:00:47,800
+Run.
 
 11
+00:00:49,700 --> 00:00:50,700
+Fly.
+
+12
+00:00:52,500 --> 00:00:53,500
+Jump.
+
+13
+00:00:55,400 --> 00:00:59,200
+We added the traffic, too. Sorry.
+
+14
 00:01:01,400 --> 00:01:03,900
 Or sit down. Have a tea.
 
-12
+15
 00:01:05,000 --> 00:01:07,200
 We pushed the limits.
 
-13
+16
 00:01:07,800 --> 00:01:10,600
 We compiled it native.
 
-14
+17
 00:01:11,200 --> 00:01:14,400
 We even built the APK.
 
-15
+18
 00:01:15,400 --> 00:01:17,600
 Open World Istanbul.
 
-16
+19
 00:01:18,000 --> 00:01:22,400
 Free. In your browser, on Windows, macOS and Android.
 
-17
+20
 00:01:22,800 --> 00:01:25,100
 The tea is on.

@@ -12,8 +12,11 @@ Times are seconds of the film and follow `beats.json`. Lay the finished file ove
 | 27.4 | 31.6 | Two hundred and forty-five thousand lines of it. |
 | 33.2 | 37.6 | Hagia Sophia, the Maiden's Tower, the bridge, the tram. |
 | 38.4 | 42.0 | It even rains. And you stay dry. |
-| 44.4 | 48.6 | Drive. Run. Fly. Jump. |
-| 52.2 | 55.6 | No traffic fines. For now. |
+| 43.9 | 44.9 | Drive. |
+| 46.8 | 47.8 | Run. |
+| 49.7 | 50.7 | Fly. |
+| 52.5 | 53.5 | Jump. |
+| 55.4 | 59.2 | We added the traffic, too. Sorry. |
 | 61.4 | 63.9 | Or sit down. Have a tea. |
 | 65.0 | 67.2 | We pushed the limits. |
 | 67.8 | 70.6 | We compiled it native. |
@@ -26,5 +29,5 @@ Times are seconds of the film and follow `beats.json`. Lay the finished file ove
 
 - The same deep, calm, slightly amused voice as in Turkish; stability 0.55, similarity 0.8, style 0.2, speed 1.0.
 - One take per row, laid at its start time, joined into one file that begins with the film.
-- Pauses with `<break time="0.4s" />`; in "Drive. Run. Fly. Jump." put `<break time="0.7s" />` between the words.
+- Pauses with `<break time="0.4s" />`; "Drive.", "Run.", "Fly.", "Jump." are four takes, each exactly on its cut.
 - "Istanbul" with the stress on "tan" (is-TAN-bool); "APK" letter by letter.
