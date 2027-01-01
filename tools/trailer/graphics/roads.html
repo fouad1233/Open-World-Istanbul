@@ -100,7 +100,8 @@ await stage({
     }
     const view = camera(t), { about } = city, front = reached(t), rise = risen(t), down = smooth(ramp(t, set.dive, set.land)), flash = set.flash ? ramp(t, end - set.flash, end - 1 / 60) ** 2 : 0;
     city.paint(view, {
-      front, trail: mix(0.05, 0.014, front), rise, tall: mix(mix(6, 3.6, ramp(t, set.houses, set.dive)), 1, smooth(ramp(t, set.dive, set.dive + (set.land - set.dive) * 0.72))),
+      // The light runs on behind the last street, so that this one cools down too.
+      front: front + 0.06 * Math.max(0, t - set.streets), trail: mix(0.05, 0.014, front), rise, tall: mix(mix(6, 3.6, ramp(t, set.houses, set.dive)), 1, smooth(ramp(t, set.dive, set.dive + (set.land - set.dive) * 0.72))),
       light: mix(mix(1.15, 1.75, ramp(t, 0.8, set.streets)), 1.15, ramp(t, set.houses, set.houses + 1.2)) * (1 + 5 * flash), streets: mix(1, 0.6, down), glow: 0.5 + flash, mist: mix(60000, 2300, down), white: flash * 0.9,
     });
     c.drawImage(city.canvas, 0, 0, W, H);

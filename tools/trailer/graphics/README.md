@@ -41,7 +41,7 @@ Seconds of the film, as `../sound/beats.json` has them. What falls on a beat ins
 | 65, 67.35, 71.25 | `words` `limits`, `native`, `apk`: below the line on which the devices stand | `devices` |
 | 74.906 | `call`, 14.6 s: title 1.2, free 4.14, systems 5.8, addresses 7.84, the dot lands at 10.46, with the final chord | the widest view |
 
-`roads` takes long without a graphics card (three to five seconds a picture). `part=city` is the same for both languages and `part=counter` only the numbers, transparent; `--from` and `--to` paint parts that `ffmpeg -f concat -c copy` joins.
+`roads` takes long without a graphics card: one to fourteen seconds a picture, most where the camera falls and eight moments make one picture. `part=city` is the same for both languages, `part=counter` only the numbers, transparent. The software driver uses one core, so paint parts side by side with `--from` and `--to` and join them with `ffmpeg -f concat -c copy`; `--set blur=1 --size 960x540` is enough to judge a movement.
 
 ## Files
 
