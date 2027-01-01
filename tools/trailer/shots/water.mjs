@@ -138,7 +138,6 @@ const shot = ({ with: cast = {}, ...rest }) => ({ weather: 'few-clouds', ...rest
 const BRIDGE = [41.04537, 29.03417], ORTAKOY = [41.047291, 29.026822], KIZ = [41.02106, 29.00409];
 /** Metres from the middle of the bridge: `off` to the south-west of it, `along` towards Asia. */
 const bridge = (off, along, up) => [-0.788 * off + 0.616 * along, up, -0.616 * off - 0.788 * along];
-const flat = ([e, , n]) => [e, n];
 
 /** Gulls ahead of a camera that flies from one [e, u, n] to another and overtakes them, so that they come by one after the other. */
 const flock = (from, to, seconds, count, { nearest = 9, every = 5.5, wide = 7, up = 1.5, pace = 0.88 }) => {
@@ -155,7 +154,7 @@ const mosque = { at: ORTAKOY, stand: [-120, 30], time: 18, seconds: 7.4, camera:
 const evening = { date: [10, 10], gulls: gliding(68, 7, [-60, 13, -118], [-85, 19, -100], [-30, 26, -70], [-20, 22, -95], [-110, 24, -80]) };
 const HOOK = [[-720, 4, -70], [-572, 9, 54], [-418, 33, 182]];
 const hook = {
-  at: BRIDGE, stand: [-700, 300], seconds: 5.4, focus: [-420, 260],
+  at: BRIDGE, stand: [-700, 300], seconds: 5.4, samples: 16, focus: [-420, 260],
   with: { ships: [{ from: [-649, -37], heading: 235, speed: 8, foam: 1 }, { id: 'gulet', from: [-547, 108], heading: 226, speed: 4 }], gulls: flock(HOOK[0], HOOK[2], 5.4, 12, {}) },
   camera: [{ t: 0, from: HOOK[0], look: [-190, 88, 345], fov: 50 }, { t: 2.7, from: HOOK[1], look: [-200, 92, 345], fov: 55 }, { t: 5.4, from: HOOK[2], look: [-205, 96, 345], fov: 63 }],
 };
@@ -166,7 +165,7 @@ const call = {
 const sea = { date: [10, 10], ships: [{ from: [-520, -190], heading: 5, speed: 7.5 }, { from: [-1500, -150], heading: 95, speed: 7 }, { id: 'passenger-motor', from: [-60, -210], heading: 300, speed: 6 }] };
 
 const ferry = {
-  at: [41.0205, 28.9825], stand: [-800, -250], seconds: 2.4, focus: [-800, -300],
+  at: [41.0205, 28.9825], stand: [-800, -250], seconds: 2.4, samples: 16, focus: [-800, -300],
   camera: [{ t: 0, from: [0, 1.9, 2], look: [-60, 11, -17], fov: 44 }, { t: 2.4, from: [-9, 2.5, 9], look: [-60, 12, -24], fov: 48 }],
 };
 const bow = { ships: [{ from: [-80, -21], heading: 84, speed: 13, foam: 2 }], gulls: gliding(84, 13, [-34, 7, -10], [-50, 12, -4], [-28, 9, -4], [-62, 16, -12], [-44, 15, 4], [-70, 10, 6], [-24, 6, 4]) };
@@ -177,7 +176,7 @@ export const SHOTS = {
   'ortakoy-finished': shot({ ...mosque, with: evening }),
   'ortakoy-grey': shot({ ...mosque, with: { ...evening, clay: true, grade: 'grayscale(1) brightness(.86) contrast(1.06)' } }),
   'maidens-tower': shot({
-    at: KIZ, stand: [480, -140], time: 17.7, seconds: 2.6, focus: [0, 0],
+    at: KIZ, stand: [480, -140], time: 17.7, seconds: 2.6, samples: 16, focus: [0, 0],
     with: { date: [10, 25], gulls: gliding(165, 9, [140, 11, 62], [122, 9, 50], [95, 20, 50], [70, 12, 66], [135, 8, 72], [110, 16, 34]), bias: 0.8, grade: 'contrast(1.12)' },
     camera: [{ t: 0, from: [160, 3, 30], look: [-20, 18.5, 0], fov: 28 }, { t: 2.6, from: [140, 3.4, 82], look: [-20, 18.5, 0], fov: 28 }],
   }),
