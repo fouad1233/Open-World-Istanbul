@@ -2,28 +2,54 @@
 import { launchBrowser } from '../lib/browser.mjs';
 import { Session } from '../qa/play/session.mjs';
 import { pose } from './path.mjs';
+import { shutter } from './shutter.mjs';
 
 // The Mac of the runner has a real card only for the full browser, and only through Metal.
 const MAC_FLAGS = ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=metal', '--autoplay-policy=no-user-gesture-required'];
 
 /** Lives in the page. */
 function director() {
-  let shot = null, own = null;
+  let shot = null, own = null, eye = null, swing = null;
   const point = { x: 0, y: 0, z: 0 };
-  const thing = () => (shot.follow === 'vehicle' ? window.__qa.player.vehicle : window.__qa.player);
-  /** [e, u, n] of the shot to the world; with `follow`, [right, up, ahead] of that thing. */
-  const place = ([a, u, b]) => {
-    if (!shot.follow) return [shot.x + a, u, shot.z - b];
-    const o = thing();
+  const moving = () => shot.follow ?? shot.watch;
+  const thing = () => {
+    const o = moving() === 'vehicle' ? window.__qa.player.vehicle : window.__qa.player;
     if (!o) throw new Error(`nothing to follow: the player is ${window.__qa.player.mode}, in no vehicle`);
-    const s = Math.sin(o.yaw), c = Math.cos(o.yaw);
+    return o;
+  };
+  /** The way the thing looks, with `lag` seconds of delay, as a cameraman would. */
+  const heading = (o, t) => {
+    if (shot.turn === false) return 0;
+    if (!shot.lag) return o.yaw;
+    swing ??= { yaw: o.yaw, t };
+    const gap = Math.atan2(Math.sin(o.yaw - swing.yaw), Math.cos(o.yaw - swing.yaw));
+    swing.yaw += gap * (1 - Math.exp(-Math.max(0, t - swing.t) / shot.lag));
+    swing.t = t;
+    return swing.yaw;
+  };
+  /** [e, u, n] of the shot to the world. */
+  const there = ([e, u, n]) => [shot.x + e, u, shot.z - n];
+  /** [right, up, ahead] of a thing to the world. */
+  const beside = (o, yaw) => ([a, u, b]) => {
+    const s = Math.sin(yaw), c = Math.cos(yaw);
     return [o.position.x + c * a - s * b, o.position.y + u, o.position.z - s * a - c * b];
+  };
+  /** Moves the eye over the glass of a lens: what lies `sharp` metres ahead stays where it is, everything else becomes soft. */
+  const throughLens = (from, look, [a, b]) => {
+    const way = look.map((v, i) => v - from[i]), far = Math.hypot(...way), [x, y, z] = way.map((v) => v / far), flat = Math.hypot(x, z) || 1, sharp = shot.sharp ?? far;
+    const right = [-z / flat, 0, x / flat], up = [(-x * y) / flat, flat, (-z * y) / flat];
+    for (let i = 0; i < 3; i++) {
+      look[i] = from[i] + [x, y, z][i] * sharp;
+      from[i] += right[i] * a + up[i] * b;
+    }
   };
   const director = (window.__director = {
     t: 0,
+    glass: null,
     apply() {
       const { camera } = window.__qa.service('render'), p = window.__pose(shot.keys, director.t);
-      const from = place(p.from), look = place(p.look);
+      const o = moving() && thing(), from = (shot.follow ? beside(o, heading(o, director.t)) : there)(p.from), look = (shot.follow ? beside(o, heading(o, director.t)) : shot.watch ? beside(o, 0) : there)(p.look);
+      if (director.glass) throughLens(from, look, director.glass);
       camera.position.set(...from);
       camera.lookAt(...look);
       if (Math.abs(camera.fov - p.fov) > 0.01) {
@@ -31,7 +57,7 @@ function director() {
         camera.updateProjectionMatrix();
       }
       camera.updateMatrixWorld();
-      if (shot.follow) return;
+      if (moving()) return;
       const focus = shot.focus === 'camera' ? from : shot.focus === 'look' ? look : [shot.x + shot.focus[0], 0, shot.z - shot.focus[1]];
       [point.x, point.z] = [focus[0], focus[2]];
     },
@@ -39,6 +65,8 @@ function director() {
     take(options) {
       const qa = window.__qa, camera = qa.service('camera'), world = qa.service('world');
       shot = options;
+      swing = null;
+      eye?.away();
       const p = world.toLocal(shot.at);
       [shot.x, shot.z] = [p.x, p.z];
       camera.mode = 'scripted';
@@ -49,11 +77,12 @@ function director() {
       qa.player.invincible = true;
       director.t = 0;
       director.apply();
-      if (!shot.follow) world.setFocus(() => point);
+      if (!moving()) world.setFocus(() => point);
     },
     give() {
       if (!shot) return;
       const qa = window.__qa, camera = qa.service('camera');
+      eye?.away();
       camera.update = own;
       camera.release();
       qa.player.character.visible = true;
@@ -66,25 +95,47 @@ function director() {
       for (let quiet = 0; quiet < 10;) {
         window.owi.step(1 / 240);
         await new Promise((r) => setTimeout(r, 8));
-        const at = shot.follow ? thing().position : point, { pending } = jobs;
+        const at = moving() ? thing().position : point, { pending } = jobs;
         // A wider circle than the near ring of the weakest preset would never be ready.
         quiet = world.isReady(at.x, at.z, 150) && pending.worker + pending.main === 0 ? quiet + 1 : 0;
         if (performance.now() - from > limit * 1000) break;
       }
       return (performance.now() - from) / 1000;
     },
-    /** One step of `dt` seconds to the second `t` of the film; `drawn` false is much faster. */
-    async step(t, dt, code, arg, drawn) {
+    /**
+     * One step of `dt` seconds to the second `t` of the film. `samples` 0 draws nothing and is much faster; more than one are spread over the
+     * second half of the step, as long as the shutter is open, and mixed.
+     */
+    async step(t, dt, code, arg, samples) {
+      const steer = code && (0, eval)(`(${code})`);
+      const go = (at, seconds) => {
+        steer?.(arg, at);
+        director.t = at;
+        window.owi.step(seconds);
+      };
       await window.__machine.tick(dt * 1000);
-      if (code) (0, eval)(`(${code})`)(arg, t);
-      director.t = t;
-      const release = drawn && window.owi.hold('render');
-      if (release) {
-        release();
-        await new Promise((r) => requestAnimationFrame(r));
+      if (samples > 1) {
+        eye ??= window.__shutter(window.__qa.service('render').renderer.domElement);
+        go(t - dt / 2, dt / 2);
+        eye.open();
+        for (let k = 0; k < samples; k++) {
+          const wide = (shot.lens ?? 0) * Math.sqrt((k + 0.5) / samples);
+          director.glass = shot.lens ? [wide * Math.cos(k * 2.4), wide * Math.sin(k * 2.4)] : null;
+          window.owi.hold('render')();
+          go(t - (dt / 2) * (1 - (k + 1) / samples), dt / 2 / samples);
+          eye.add(1 / samples);
+          window.owi.hold('render');
+        }
+        director.glass = null;
+        eye.close();
+      } else {
+        if (samples) {
+          window.owi.hold('render')();
+          await new Promise((r) => requestAnimationFrame(r));
+        }
+        go(t, dt);
+        window.owi.hold('render');
       }
-      window.owi.step(dt);
-      window.owi.hold('render');
       const s = window.owi.services, render = s.get('render');
       return { compiling: render.compiling, loading: !!s.tryGet('loading')?.visible, menu: s.tryGet('menus')?.current ?? null };
     },
@@ -98,9 +149,13 @@ export async function openStudio(playwright, { url, width, height, scale, qualit
   const tab = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale });
   const g = new Session(tab, '/tmp/owi-trailer/shot', performance.now() + 3600000);
   await g.prepare();
-  await tab.addInitScript(`window.__pose = ${pose.toString()}`);
+  await tab.addInitScript(`window.__pose = ${pose.toString()}; window.__shutter = ${shutter.toString()}`);
   await tab.addInitScript(director);
   tab.on('pageerror', (e) => console.log(`page error: ${e.message}`));
+  tab.on('console', (m) => {
+    // three.js says this about every shader with an early return, a hundred times.
+    if (/^(warning|error)$/.test(m.type()) && !m.text().includes('inline \'Fn()\'')) console.log(`page ${m.type()}: ${m.text().slice(0, 300)}`);
+  });
   await tab.goto(`${url}${url.includes('?') ? '&' : '?'}quality=${quality}`, { waitUntil: 'commit' });
   if (!await g.until(() => window.owi?.services.tryGet('menus')?.current === 'start', null, 600)) throw new Error('no start screen');
   await g.eval(() => window.owi.events.on('game:started', () => (window.__started = true)));

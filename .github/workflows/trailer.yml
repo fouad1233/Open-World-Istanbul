@@ -7,8 +7,9 @@ on:
   push:
     branches: ['release/trailer']
 
+# Several orders may be filmed side by side: each commit is one.
 concurrency:
-  group: trailer
+  group: trailer-${{ github.sha }}
   cancel-in-progress: true
 
 permissions:
@@ -42,15 +43,19 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npx vite build
-      - run: command -v ffmpeg || brew install ffmpeg
-      - name: Browser
+      - name: Game, browser and ffmpeg
         run: |
-          npm install -g playwright@1.63.0
-          playwright install chromium
+          (command -v ffmpeg || HOMEBREW_NO_AUTO_UPDATE=1 brew install -q ffmpeg) > ffmpeg.txt 2>&1 & video=$!
+          (npm install -g playwright@1.63.0 && playwright install chromium) > browser.txt 2>&1 & browser=$!
+          npm ci --no-audit --no-fund
+          npx vite build --logLevel error
+          wait $browser || { cat browser.txt; exit 1; }
+          wait $video || { cat ffmpeg.txt; exit 1; }
       - name: Film
-        run: node tools/trailer/shoot.mjs ${{ matrix.args }} --real-card -o shots/trailer
+        run: |
+          mkdir -p shots/trailer
+          set -o pipefail
+          node tools/trailer/shoot.mjs ${{ matrix.args }} --real-card -o shots/trailer 2>&1 | tee shots/trailer/log.txt
       - name: What it says
         if: ${{ !cancelled() }}
         run: cat shots/trailer/*.json | tee -a "$GITHUB_STEP_SUMMARY"

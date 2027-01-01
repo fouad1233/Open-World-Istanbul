@@ -4,9 +4,10 @@
  *
  *   node tools/trailer/shoot.mjs galata-golden bridge-night          the built game in dist/ (npx vite build)
  *   node tools/trailer/shoot.mjs galata-golden --url http://127.0.0.1:5173/index.html
- *   node tools/trailer/shoot.mjs galata-golden --stills --size 640x360 --quality low
+ *   node tools/trailer/shoot.mjs galata-golden --stills 3 --size 640x360 --quality low
  *
- * --stills  only the first, middle and last picture, as a contact sheet <id>.jpg, one above the other
+ * --stills 3  only so many pictures, evenly spread, no film; every run ends with sheet.jpg, one row per shot
+ * --samples 8  drawn pictures in one of the film, spread over the time the shutter is open (4 for stills, 1: no shutter; before `samples` of a shot)
  * --scale 1.5  draws 1.5 times as large and scales down    --fps 30  --quality ultra  --size 1920x1080  -o shots/trailer
  * --real-card  fails when the browser draws with the processor    --shots file.mjs  other shots than shots.mjs
  */
@@ -22,12 +23,12 @@ import { openStudio } from './stage.mjs';
 const { values: o, positionals: ids } = parseArgs({
   allowPositionals: true,
   options: {
-    url: { type: 'string' }, dist: { type: 'string', default: 'dist' }, out: { type: 'string', short: 'o', default: 'shots/trailer' }, stills: { type: 'boolean', default: false },
+    url: { type: 'string' }, dist: { type: 'string', default: 'dist' }, out: { type: 'string', short: 'o', default: 'shots/trailer' }, stills: { type: 'string', default: '0' }, samples: { type: 'string' },
     size: { type: 'string', default: '1920x1080' }, scale: { type: 'string', default: '1' }, quality: { type: 'string', default: 'ultra' }, fps: { type: 'string', default: '30' },
     'real-card': { type: 'boolean', default: false }, shots: { type: 'string' },
   },
 });
-const [width, height] = o.size.split('x').map(Number), scale = Number(o.scale), fps = Number(o.fps), out = resolve(o.out);
+const [width, height] = o.size.split('x').map(Number), scale = Number(o.scale), fps = Number(o.fps), stills = Number(o.stills), out = resolve(o.out);
 const { SHOTS } = await import(o.shots ? pathToFileURL(resolve(o.shots)).href : './shots.mjs');
 const unknown = ids.filter((id) => !SHOTS[id]);
 if (!ids.length || unknown.length) {
@@ -73,9 +74,11 @@ async function stand(g, shot) {
   await sky();
 }
 
+const moves = (shot) => shot.follow ?? shot.watch;
+
 function take(g, shot, focus) {
-  const { at, camera: keys, follow, player } = shot;
-  return g.eval((options) => window.__director.take(options), { at, keys, follow: follow ?? null, player: player ?? !!follow, focus });
+  const { at, camera: keys, follow = null, watch = null, turn = true, lag = 0, lens = 0, sharp = null, player = !!(follow ?? watch) } = shot;
+  return g.eval((options) => window.__director.take(options), { at, keys, follow, watch, turn, lag, lens, sharp, player, focus });
 }
 
 /** The point the streets are loaded around. It stays put when the camera always looks at much the same place, and nothing pops. */
@@ -91,78 +94,110 @@ async function rehearse(g, shot, focus) {
   await take(g, shot, focus);
   const code = shot.each?.toString() ?? null;
   for (let t = 0; ; t = Math.min(shot.seconds, t + 1)) {
-    if (shot.follow) {
+    if (moves(shot)) {
       // What is followed has to drive there.
-      for (let i = t ? 1 : 30; i <= 30; i++) await g.eval(([a, dt, c, arg]) => window.__director.step(a, dt, c, arg, false), [t - 1 + i / 30, 1 / 30, code, shot.arg ?? null]);
+      for (let i = t ? 1 : 30; i <= 30; i++) await g.eval(([a, dt, c, arg]) => window.__director.step(a, dt, c, arg, 0), [t - 1 + i / 30, 1 / 30, code, shot.arg ?? null]);
     } else await g.eval((at) => (window.__director.t = at, window.__director.apply()), t);
     await g.eval(() => window.__director.settle());
     await g.eval(() => window.__qa.draw(2));
     if (t >= shot.seconds) break;
   }
-  if (shot.follow) await stand(g, shot);
+  if (moves(shot)) await stand(g, shot);
   await take(g, shot, focus);
   await g.eval(() => window.__director.settle());
 }
 
+/** Rows of pictures with a line of text below each, as one JPEG: what a person or an agent looks at instead of the film. */
+async function sheet(browser, rows, file) {
+  const page = await browser.newPage(), wide = Math.max(...rows.map((row) => row.length));
+  await page.setViewportSize({ width: 640 * wide, height: 100 });
+  const cell = ({ picture, text }) => `<figure><img src="data:image/jpeg;base64,${picture.toString('base64')}"><figcaption>${text}</figcaption></figure>`;
+  await page.setContent(`<style>body{margin:0;background:#111;display:grid;grid-template-columns:repeat(${wide},640px)}figure{margin:0;position:relative}img{width:640px;display:block}
+    figcaption{position:absolute;left:0;bottom:0;padding:1px 6px;font:13px monospace;color:#fff;background:#000a}</style>${rows.map((row) => row.map(cell).join('') + '<i></i>'.repeat(wide - row.length)).join('')}`);
+  await page.waitForFunction(() => [...document.images].every((i) => i.complete));
+  await page.screenshot({ path: file, type: 'jpeg', quality: 88, fullPage: true });
+  await page.close();
+}
+
+/** Drawn pictures in one of the film: what the command says, then what the shot wishes. */
+const samplesOf = (shot) => Number(o.samples ?? shot.samples ?? (stills ? 4 : 8));
+
+/** Returns a few of the pictures for the sheet. */
 async function film(g, id, card) {
-  const shot = SHOTS[id], total = Math.round(shot.seconds * fps), dt = 1 / fps, code = shot.each?.toString() ?? null;
-  const wanted = o.stills ? [0, Math.floor(total / 2), total - 1] : null;
+  const shot = SHOTS[id], total = Math.round(shot.seconds * fps), dt = 1 / fps, code = shot.each?.toString() ?? null, samples = samplesOf(shot);
+  const spread = (n) => (n < 2 ? [Math.floor(total / 2)] : Array.from({ length: n }, (_, i) => Math.round((i * (total - 1)) / (n - 1))));
+  const wanted = stills ? spread(stills) : null, shown = spread(stills || 8), row = [];
   const from = performance.now(), focus = focusOf(shot);
+  // The shutter does better what the game does for a player.
+  await g.eval((v) => window.owi.settings.set('motionBlur', v), samples > 1 ? 'off' : 'light');
   await stand(g, shot);
-  await rehearse(g, shot, focus);
-  await g.tab.evaluate((hud) => {
+  if (wanted) {
+    await take(g, shot, focus);
+    await g.eval(() => window.__director.settle());
+  } else await rehearse(g, shot, focus);
+  await g.eval(([hud, real]) => {
     const style = document.getElementById('owi-film') ?? document.head.appendChild(Object.assign(document.createElement('style'), { id: 'owi-film' }));
     style.textContent = `* { cursor: none !important } vite-error-overlay${hud ? '' : ', body > :not(#game)'} { display: none !important }`;
-    window.__machine.start();
-  }, !!shot.hud);
+    if (real) window.__machine.start();
+  }, [!!shot.hud, !wanted]);
   // Before the first picture: exposure, shadows and the smoothing over many frames find their rest. With `follow` the thing drives meanwhile.
   await g.eval((t) => (window.__director.t = t, window.__director.apply()), 0);
   await g.eval((s) => window.__qa.draw(Math.ceil(s * 30)), shot.preroll ?? 1);
 
-  const file = `${out}/${id}.${o.stills ? 'jpg' : 'mp4'}`;
-  const sink = ffmpeg(o.stills ? ['-vf', `scale=${width}:${height}:flags=lanczos,tile=1x3`, '-frames:v', '1', '-q:v', '2'] : VIDEO, file);
+  const sink = wanted ? null : ffmpeg(VIDEO, `${out}/${id}.mp4`);
   let shooting = 0, taken = 0, compiling = 0;
   for (let i = 0; i < total; i++) {
-    const keep = !wanted || wanted.includes(i), t0 = performance.now();
+    const next = wanted?.find((w) => w >= i), keep = !wanted || i === next, t0 = performance.now();
+    if (wanted && next === undefined) break;
+    if (wanted && next - i === 7) {
+      await g.eval(() => window.__director.settle());
+      await g.eval(() => window.__qa.draw(4));
+    }
     // The smoothing over many frames needs a few drawn ones before a still.
-    const drawn = !wanted || wanted.some((w) => i <= w && w - i < 8);
-    const state = await g.eval(([t, d, c, arg, show]) => window.__director.step(t, d, c, arg, show), [i * dt, dt, code, shot.arg ?? null, drawn]);
+    const state = await g.eval(([t, d, c, arg, n]) => window.__director.step(t, d, c, arg, n), [i * dt, dt, code, shot.arg ?? null, keep ? samples : next - i < 8 ? 1 : 0]);
     if (!keep) continue;
     if (state.loading || state.menu) throw new Error(`picture ${i} would show ${state.loading ? 'a loading screen' : `the menu "${state.menu}"`}`);
     if (state.compiling) compiling++;
-    await sink.write(await g.tab.screenshot({ type: 'jpeg', quality: 96, timeout: 300000 }));
+    const picture = await g.tab.screenshot({ type: 'jpeg', quality: 96, timeout: 300000 });
+    await sink?.write(picture);
+    if (shown.includes(i)) row.push({ picture, text: `${id} ${(i * dt).toFixed(1)} s` });
     shooting += performance.now() - t0;
     if (++taken % 30 === 0) console.log(`${id}: picture ${i + 1} of ${total}, ${(shooting / taken / 1000).toFixed(2)} s each`);
   }
-  await sink.end();
+  await sink?.end();
   await g.eval(() => {
     window.__machine.stop();
     window.__director.give();
   });
-  const report = { id, card: card.name, backend: card.backend, quality: card.quality, size: o.size, scale, fps, pictures: taken, secondsPerPicture: Number((shooting / taken / 1000).toFixed(3)), seconds: Math.round((performance.now() - from) / 1000), stillCompiling: compiling };
+  const report = { id, card: card.name, backend: card.backend, quality: card.quality, size: o.size, scale, fps, samples, pictures: taken, secondsPerPicture: Number((shooting / taken / 1000).toFixed(3)), seconds: Math.round((performance.now() - from) / 1000), stillCompiling: compiling };
   writeFileSync(`${out}/${id}.json`, `${JSON.stringify(report)}\n`);
-  console.log(`${id}: ${file}; ${report.secondsPerPicture} s a picture, ${report.seconds} s in all${compiling ? `; ${compiling} pictures with shaders still being written` : ''}`);
+  console.log(`${id}: ${taken} pictures; ${report.secondsPerPicture} s each, ${report.seconds} s in all${compiling ? `; ${compiling} with shaders still being written` : ''}`);
+  return row;
 }
 
 mkdirSync(out, { recursive: true });
 const server = o.url ? null : await serve(o.dist);
 const { g, browser, card } = await openStudio(loadPlaywright(), { url: o.url ?? server.url, width, height, scale, quality: o.quality });
 let failed = 0;
+const rows = [];
 try {
   console.log(`card: ${card.name || 'unnamed'} (${card.backend}${card.software ? ', SOFTWARE' : ''}), quality ${card.quality}`);
   if (o['real-card'] && (card.software || card.backend !== 'webgpu')) throw new Error('no real graphics card');
   for (const id of ids) {
     try {
-      await film(g, id, card);
+      rows.push(await film(g, id, card));
     } catch (error) {
       failed++;
       console.error(`${id}: ${error.message}`);
-      rmSync(`${out}/${id}.${o.stills ? 'jpg' : 'mp4'}`, { force: true });
+      rmSync(`${out}/${id}.mp4`, { force: true });
       // A page that has crashed takes no more shots.
       if (g.tab.isClosed()) break;
       await g.eval(() => (window.__machine.stop(), window.__director.give())).catch(() => {});
     }
   }
+  // A film has more pictures than fit in a row.
+  const short = rows.filter((row) => row.length).flatMap((row) => (row.length > 4 ? [row.slice(0, 4), row.slice(4)] : [row]));
+  if (short.length) await sheet(browser, short, `${out}/sheet.jpg`);
 } finally {
   await browser.close();
   server?.close();
