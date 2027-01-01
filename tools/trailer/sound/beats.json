@@ -1,6 +1,6 @@
 {
  "piece": "mountain-king",
- "length": 89.5,
+ "length": 96.0,
  "fps": 30,
  "sections": [
   {
@@ -26,17 +26,17 @@
   {
    "name": "tea",
    "start": 60.535,
-   "end": 64.535
+   "end": 71.035
   },
   {
    "name": "limits",
-   "start": 64.535,
-   "end": 74.906
+   "start": 71.035,
+   "end": 81.406
   },
   {
    "name": "call",
-   "start": 74.906,
-   "end": 89.5
+   "start": 81.406,
+   "end": 96.0
   }
  ],
  "accents": [
@@ -206,72 +206,72 @@
    "what": "dead stop: tea"
   },
   {
-   "t": 64.535,
+   "t": 71.035,
    "strength": 1.0,
    "what": "everything comes back"
   },
   {
-   "t": 65.877,
+   "t": 72.377,
    "strength": 0.35,
    "what": "bar"
   },
   {
-   "t": 67.179,
+   "t": 73.679,
    "strength": 0.35,
    "what": "bar"
   },
   {
-   "t": 68.491,
+   "t": 74.991,
    "strength": 0.35,
    "what": "bar"
   },
   {
-   "t": 69.818,
+   "t": 76.318,
    "strength": 0.6,
    "what": "phrase"
   },
   {
-   "t": 71.105,
+   "t": 77.605,
    "strength": 0.35,
    "what": "bar"
   },
   {
-   "t": 72.367,
+   "t": 78.867,
    "strength": 0.35,
    "what": "bar"
   },
   {
-   "t": 73.659,
+   "t": 80.159,
    "strength": 0.35,
    "what": "bar"
   },
   {
-   "t": 74.906,
+   "t": 81.406,
    "strength": 0.9,
    "what": "call: the widest view"
   },
   {
-   "t": 76.131,
+   "t": 82.631,
    "strength": 0.75,
    "what": "chord stab"
   },
   {
-   "t": 79.051,
+   "t": 85.551,
    "strength": 0.75,
    "what": "chord stab"
   },
   {
-   "t": 80.701,
+   "t": 87.201,
    "strength": 0.75,
    "what": "chord stab"
   },
   {
-   "t": 82.751,
+   "t": 89.251,
    "strength": 0.5,
    "what": "the orchestra holds its breath"
   },
   {
-   "t": 85.371,
+   "t": 91.871,
    "strength": 1.0,
    "what": "final chord: the title lands"
   }
@@ -309,24 +309,24 @@
   56.554,
   57.881,
   59.178,
-  64.535,
-  65.877,
-  67.179,
-  68.491,
-  69.818,
-  71.105,
-  72.367,
-  73.659,
-  75.819,
-  77.016,
-  78.194,
-  79.366,
-  80.693,
-  81.706,
-  82.758,
-  83.951,
-  85.098,
-  86.265
+  71.035,
+  72.377,
+  73.679,
+  74.991,
+  76.318,
+  77.605,
+  78.867,
+  80.159,
+  82.319,
+  83.516,
+  84.694,
+  85.866,
+  87.193,
+  88.206,
+  89.258,
+  90.451,
+  91.598,
+  92.765
  ],
  "beats": [
   {
@@ -1226,518 +1226,518 @@
    "source": 245
   },
   {
-   "t": 64.535,
+   "t": 71.035,
    "section": "limits",
    "beat": 1,
    "phrase": true,
    "source": 246
   },
   {
-   "t": 64.874,
+   "t": 71.374,
    "section": "limits",
    "beat": 2,
    "phrase": false,
    "source": 247
   },
   {
-   "t": 65.213,
+   "t": 71.713,
    "section": "limits",
    "beat": 3,
    "phrase": false,
    "source": 248
   },
   {
-   "t": 65.537,
+   "t": 72.037,
    "section": "limits",
    "beat": 4,
    "phrase": false,
    "source": 249
   },
   {
-   "t": 65.877,
+   "t": 72.377,
    "section": "limits",
    "beat": 1,
    "phrase": false,
    "source": 250
   },
   {
-   "t": 66.211,
+   "t": 72.711,
    "section": "limits",
    "beat": 2,
    "phrase": false,
    "source": 251
   },
   {
-   "t": 66.535,
+   "t": 73.035,
    "section": "limits",
    "beat": 3,
    "phrase": false,
    "source": 252
   },
   {
-   "t": 66.859,
+   "t": 73.359,
    "section": "limits",
    "beat": 4,
    "phrase": false,
    "source": 253
   },
   {
-   "t": 67.179,
+   "t": 73.679,
    "section": "limits",
    "beat": 1,
    "phrase": false,
    "source": 254
   },
   {
-   "t": 67.503,
+   "t": 74.003,
    "section": "limits",
    "beat": 2,
    "phrase": false,
    "source": 255
   },
   {
-   "t": 67.837,
+   "t": 74.337,
    "section": "limits",
    "beat": 3,
    "phrase": false,
    "source": 256
   },
   {
-   "t": 68.156,
+   "t": 74.656,
    "section": "limits",
    "beat": 4,
    "phrase": false,
    "source": 257
   },
   {
-   "t": 68.491,
+   "t": 74.991,
    "section": "limits",
    "beat": 1,
    "phrase": false,
    "source": 258
   },
   {
-   "t": 68.82,
+   "t": 75.32,
    "section": "limits",
    "beat": 2,
    "phrase": false,
    "source": 259
   },
   {
-   "t": 69.149,
+   "t": 75.649,
    "section": "limits",
    "beat": 3,
    "phrase": false,
    "source": 260
   },
   {
-   "t": 69.478,
+   "t": 75.978,
    "section": "limits",
    "beat": 4,
    "phrase": false,
    "source": 261
   },
   {
-   "t": 69.818,
+   "t": 76.318,
    "section": "limits",
    "beat": 1,
    "phrase": true,
    "source": 262
   },
   {
-   "t": 70.157,
+   "t": 76.657,
    "section": "limits",
    "beat": 2,
    "phrase": false,
    "source": 263
   },
   {
-   "t": 70.471,
+   "t": 76.971,
    "section": "limits",
    "beat": 3,
    "phrase": false,
    "source": 264
   },
   {
-   "t": 70.78,
+   "t": 77.28,
    "section": "limits",
    "beat": 4,
    "phrase": false,
    "source": 265
   },
   {
-   "t": 71.105,
+   "t": 77.605,
    "section": "limits",
    "beat": 1,
    "phrase": false,
    "source": 266
   },
   {
-   "t": 71.414,
+   "t": 77.914,
    "section": "limits",
    "beat": 2,
    "phrase": false,
    "source": 267
   },
   {
-   "t": 71.728,
+   "t": 78.228,
    "section": "limits",
    "beat": 3,
    "phrase": false,
    "source": 268
   },
   {
-   "t": 72.038,
+   "t": 78.538,
    "section": "limits",
    "beat": 4,
    "phrase": false,
    "source": 269
   },
   {
-   "t": 72.367,
+   "t": 78.867,
    "section": "limits",
    "beat": 1,
    "phrase": false,
    "source": 270
   },
   {
-   "t": 72.686,
+   "t": 79.186,
    "section": "limits",
    "beat": 2,
    "phrase": false,
    "source": 271
   },
   {
-   "t": 73.02,
+   "t": 79.52,
    "section": "limits",
    "beat": 3,
    "phrase": false,
    "source": 272
   },
   {
-   "t": 73.34,
+   "t": 79.84,
    "section": "limits",
    "beat": 4,
    "phrase": false,
    "source": 273
   },
   {
-   "t": 73.659,
+   "t": 80.159,
    "section": "limits",
    "beat": 1,
    "phrase": false,
    "source": 274
   },
   {
-   "t": 73.983,
+   "t": 80.483,
    "section": "limits",
    "beat": 2,
    "phrase": false,
    "source": 275
   },
   {
-   "t": 74.298,
+   "t": 80.798,
    "section": "limits",
    "beat": 3,
    "phrase": false,
    "source": 276
   },
   {
-   "t": 74.607,
+   "t": 81.107,
    "section": "limits",
    "beat": 4,
    "phrase": false,
    "source": 277
   },
   {
-   "t": 74.926,
+   "t": 81.426,
    "section": "call",
    "beat": 2,
    "phrase": false,
    "source": 311
   },
   {
-   "t": 75.191,
+   "t": 81.691,
    "section": "call",
    "beat": 3,
    "phrase": false,
    "source": 312
   },
   {
-   "t": 75.5,
+   "t": 82.0,
    "section": "call",
    "beat": 4,
    "phrase": false,
    "source": 313
   },
   {
-   "t": 75.819,
+   "t": 82.319,
    "section": "call",
    "beat": 1,
    "phrase": false,
    "source": 314
   },
   {
-   "t": 76.133,
+   "t": 82.633,
    "section": "call",
    "beat": 2,
    "phrase": false,
    "source": 315
   },
   {
-   "t": 76.428,
+   "t": 82.928,
    "section": "call",
    "beat": 3,
    "phrase": false,
    "source": 316
   },
   {
-   "t": 76.722,
+   "t": 83.222,
    "section": "call",
    "beat": 4,
    "phrase": false,
    "source": 317
   },
   {
-   "t": 77.016,
+   "t": 83.516,
    "section": "call",
    "beat": 1,
    "phrase": false,
    "source": 318
   },
   {
-   "t": 77.311,
+   "t": 83.811,
    "section": "call",
    "beat": 2,
    "phrase": false,
    "source": 319
   },
   {
-   "t": 77.61,
+   "t": 84.11,
    "section": "call",
    "beat": 3,
    "phrase": false,
    "source": 320
   },
   {
-   "t": 77.899,
+   "t": 84.399,
    "section": "call",
    "beat": 4,
    "phrase": false,
    "source": 321
   },
   {
-   "t": 78.194,
+   "t": 84.694,
    "section": "call",
    "beat": 1,
    "phrase": false,
    "source": 322
   },
   {
-   "t": 78.483,
+   "t": 84.983,
    "section": "call",
    "beat": 2,
    "phrase": false,
    "source": 323
   },
   {
-   "t": 78.772,
+   "t": 85.272,
    "section": "call",
    "beat": 3,
    "phrase": false,
    "source": 324
   },
   {
-   "t": 79.062,
+   "t": 85.562,
    "section": "call",
    "beat": 4,
    "phrase": false,
    "source": 325
   },
   {
-   "t": 79.366,
+   "t": 85.866,
    "section": "call",
    "beat": 1,
    "phrase": true,
    "source": 326
   },
   {
-   "t": 79.675,
+   "t": 86.175,
    "section": "call",
    "beat": 2,
    "phrase": false,
    "source": 327
   },
   {
-   "t": 79.985,
+   "t": 86.485,
    "section": "call",
    "beat": 3,
    "phrase": false,
    "source": 328
   },
   {
-   "t": 80.334,
+   "t": 86.834,
    "section": "call",
    "beat": 4,
    "phrase": false,
    "source": 329
   },
   {
-   "t": 80.693,
+   "t": 87.193,
    "section": "call",
    "beat": 1,
    "phrase": false,
    "source": 330
   },
   {
-   "t": 80.943,
+   "t": 87.443,
    "section": "call",
    "beat": 2,
    "phrase": false,
    "source": 331
   },
   {
-   "t": 81.202,
+   "t": 87.702,
    "section": "call",
    "beat": 3,
    "phrase": false,
    "source": 332
   },
   {
-   "t": 81.456,
+   "t": 87.956,
    "section": "call",
    "beat": 4,
    "phrase": false,
    "source": 333
   },
   {
-   "t": 81.706,
+   "t": 88.206,
    "section": "call",
    "beat": 1,
    "phrase": false,
    "source": 334
   },
   {
-   "t": 81.96,
+   "t": 88.46,
    "section": "call",
    "beat": 2,
    "phrase": false,
    "source": 335
   },
   {
-   "t": 82.205,
+   "t": 88.705,
    "section": "call",
    "beat": 3,
    "phrase": false,
    "source": 336
   },
   {
-   "t": 82.464,
+   "t": 88.964,
    "section": "call",
    "beat": 4,
    "phrase": false,
    "source": 337
   },
   {
-   "t": 82.758,
+   "t": 89.258,
    "section": "call",
    "beat": 1,
    "phrase": false,
    "source": 338
   },
   {
-   "t": 83.058,
+   "t": 89.558,
    "section": "call",
    "beat": 2,
    "phrase": false,
    "source": 339
   },
   {
-   "t": 83.357,
+   "t": 89.857,
    "section": "call",
    "beat": 3,
    "phrase": false,
    "source": 340
   },
   {
-   "t": 83.656,
+   "t": 90.156,
    "section": "call",
    "beat": 4,
    "phrase": false,
    "source": 341
   },
   {
-   "t": 83.951,
+   "t": 90.451,
    "section": "call",
    "beat": 1,
    "phrase": true,
    "source": 342
   },
   {
-   "t": 84.25,
+   "t": 90.75,
    "section": "call",
    "beat": 2,
    "phrase": false,
    "source": 343
   },
   {
-   "t": 84.529,
+   "t": 91.029,
    "section": "call",
    "beat": 3,
    "phrase": false,
    "source": 344
   },
   {
-   "t": 84.819,
+   "t": 91.319,
    "section": "call",
    "beat": 4,
    "phrase": false,
    "source": 345
   },
   {
-   "t": 85.098,
+   "t": 91.598,
    "section": "call",
    "beat": 1,
    "phrase": false,
    "source": 346
   },
   {
-   "t": 85.377,
+   "t": 91.877,
    "section": "call",
    "beat": 2,
    "phrase": false,
    "source": 347
   },
   {
-   "t": 85.682,
+   "t": 92.182,
    "section": "call",
    "beat": 3,
    "phrase": false,
    "source": 348
   },
   {
-   "t": 85.976,
+   "t": 92.476,
    "section": "call",
    "beat": 4,
    "phrase": false,
    "source": 349
   },
   {
-   "t": 86.265,
+   "t": 92.765,
    "section": "call",
    "beat": 1,
    "phrase": false,
    "source": 350
   },
   {
-   "t": 86.545,
+   "t": 93.045,
    "section": "call",
    "beat": 2,
    "phrase": false,
    "source": 351
   },
   {
-   "t": 86.824,
+   "t": 93.324,
    "section": "call",
    "beat": 3,
    "phrase": false,
@@ -1771,12 +1771,12 @@
    "to": 118.236
   },
   {
-   "at": 64.535,
+   "at": 71.035,
    "from": 118.236,
    "to": 128.608
   },
   {
-   "at": 74.906,
+   "at": 81.406,
    "from": 138.555,
    "to": 151.6
   }

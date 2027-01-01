@@ -2,8 +2,8 @@
 export * from './move.js';
 
 const query = new URLSearchParams(location.search), number = (name, d) => Number(query.get(name) ?? d);
-/** Every piece draws in these units; `--size` only scales them. */
-export const W = 1920, H = 1080;
+/** Every piece draws in these units; `--size` only scales them. A picture higher than wide has a paper of its own. */
+export const UPRIGHT = number('height', 1080) > number('width', 1920), W = UPRIGHT ? 1080 : 1920, H = UPRIGHT ? 1920 : 1080;
 /** Pixels of the picture. */
 export const SIZE = [number('width', W), number('height', H)];
 /** How often a moment of a fast movement is painted, at most; `--set blur=1` for a quick look. */

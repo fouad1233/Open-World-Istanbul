@@ -4,6 +4,7 @@
  *
  *   node tools/trailer/cut.mjs --media <folder with clips/, graphics/, sound/> --lang tr -o film-tr.mp4
  *
+ * --cut reel.json  the upright film
  * --draft       half the size, quickly        --from 40 --to 62   only these seconds, without sound
  * --sheet x.jpg  one picture per half second of the film, to look at
  * --list        what is missing or too short, and nothing else
@@ -25,7 +26,7 @@ const { values: o } = parseArgs({
   },
 });
 if (!o.media) throw new Error('--media: the folder with clips/, graphics/ and sound/');
-const media = resolve(o.media), cut = JSON.parse(readFileSync(o.cut, 'utf8')), { fps } = cut, [W, H] = o.draft ? [960, 540] : cut.size;
+const media = resolve(o.media), cut = JSON.parse(readFileSync(o.cut, 'utf8')), { fps } = cut, [W, H] = o.draft ? cut.size.map((n) => n / 2) : cut.size;
 
 function run(name, args, quiet = false) {
   return new Promise((ok, no) => {

@@ -1,4 +1,4 @@
-"""Sounds made here in code: drums, darbuka, risers, whooshes, booms, key clicks."""
+"""Sounds made here in code: drums, darbuka, booms, key clicks."""
 import numpy as np
 
 from audio import SR, fade, filt
@@ -50,49 +50,6 @@ def boom(seconds=2.6):
     blow = filt(_noise(seconds, 5), 30, 400) * np.exp(-t * 9) * 0.6
     tail = np.stack([filt(_noise(seconds, s), 60, 700) for s in (6, 7)], 1) * (np.exp(-t * 2.2) * 0.22)[:, None]
     return fade(np.tanh(1.4 * (sub + blow))[:, None] + tail, 0.001, 0.4)
-
-
-def _moving_band(seconds, centre, width, seed):
-    """Noise through a band that moves: overlapping grains, each with its own filter."""
-    noise = _noise(seconds, seed)
-    n = 2048
-    hop = n // 4
-    out = np.zeros(len(noise) + n)
-    window = np.hanning(n)
-    f = np.fft.rfftfreq(n, 1 / SR)
-    for a in range(0, len(noise) - n, hop):
-        c = centre(a / len(noise))
-        g = np.exp(-(np.log2(np.maximum(f, 20) / c) / width) ** 2)
-        out[a:a + n] += np.fft.irfft(np.fft.rfft(noise[a:a + n] * window) * g, n) * window
-    out = out[:len(noise)]
-    return out / (np.abs(out).max() + 1e-9)
-
-
-def riser(seconds=2.0):
-    """Ends at its peak; place it so that it ends on the accent."""
-    t = _t(seconds) / seconds
-    sides = [_moving_band(seconds, lambda p: 250 * 2 ** (5 * p), 0.7, s) * t ** 2.5 for s in (8, 9)]
-    tone = np.sin(2 * np.pi * np.cumsum(110 * 2 ** (2 * t)) / SR) * t ** 3 * 0.15
-    return fade(np.stack(sides, 1) + tone[:, None], 0.01, 0.012)
-
-
-def whoosh(seconds=0.6):
-    """Loudest at 60 % of its length, moving from left to right."""
-    t = _t(seconds) / seconds
-    x = _moving_band(seconds, lambda p: 500 * 2 ** (3.5 * np.sin(np.pi * p)), 0.8, 10)
-    x = x * np.where(t < 0.6, (t / 0.6) ** 2.5, ((1 - t) / 0.4) ** 2)
-    return fade(np.stack([x * np.cos(t * np.pi / 2), x * np.sin(t * np.pi / 2)], 1), 0.01, 0.03)
-
-
-def jet(seconds=2.4):
-    """A jet tears past: loudest at a third of its length, then deeper and long in dying away."""
-    t = _t(seconds) / seconds
-    hiss = _moving_band(seconds, lambda p: 3200 if p < 0.3 else 650 + 2550 * np.exp(-(p - 0.3) * 9), 0.9, 11)
-    roar = filt(_noise(seconds, 12), 45, 420)
-    x = 0.55 * hiss + 0.9 * roar / np.abs(roar).max()
-    x = np.tanh(1.5 * x * np.where(t < 1 / 3, (3 * t) ** 3.5, np.exp(-(t - 1 / 3) * 4.2)))
-    side = np.clip((t - 1 / 3) * 5 + 0.5, 0.1, 0.9) * np.pi / 2
-    return fade(np.stack([x * np.cos(side), x * np.sin(side)], 1), 0.01, 0.3)
 
 
 def key(seed=0, heavy=False):

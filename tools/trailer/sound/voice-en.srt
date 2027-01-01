@@ -1,83 +1,131 @@
 1
-00:00:03,900 --> 00:00:07,400
-This is not a film. It is a browser game.
+00:00:03,980 --> 00:00:05,750
+This is not a film...
 
 2
-00:00:08,300 --> 00:00:12,000
-Twenty-one thousand kilometres of road.
+00:00:05,850 --> 00:00:07,800
+It's a browser game.
 
 3
-00:00:12,500 --> 00:00:16,000
-Five hundred eighty-four thousand buildings.
+00:00:09,200 --> 00:00:12,300
+Twenty-one thousand kilometres of road.
 
 4
-00:00:17,200 --> 00:00:20,200
-All of Istanbul. One to one.
+00:00:13,200 --> 00:00:16,400
+Five hundred and eighty-four thousand buildings.
 
 5
-00:00:21,700 --> 00:00:25,600
-Modelled by AI. Not by hand: in code.
+00:00:19,200 --> 00:00:21,100
+One to one.
 
 6
-00:00:27,400 --> 00:00:31,600
-Two hundred and forty-five thousand lines of it.
+00:00:16,900 --> 00:00:19,150
+Both sides of Istanbul.
 
 7
-00:00:33,200 --> 00:00:37,600
-Hagia Sophia, the Maiden's Tower, the bridge, the tram.
+00:00:21,450 --> 00:00:23,750
+AI modelled the buildings.
 
 8
-00:00:37,900 --> 00:00:41,600
-It even rains. And you stay dry.
+00:00:23,300 --> 00:00:24,600
+Not by hand.
 
 9
-00:00:43,900 --> 00:00:44,900
-Drive.
+00:00:24,650 --> 00:00:25,400
+In code.
 
 10
-00:00:46,800 --> 00:00:47,800
-Run.
+00:00:28,200 --> 00:00:30,000
+Hagia Sophia? Check.
 
 11
-00:00:49,700 --> 00:00:50,700
-Fly.
+00:00:30,400 --> 00:00:32,000
+The Maiden's Tower? Check.
 
 12
-00:00:52,500 --> 00:00:53,500
-Jump.
+00:00:32,950 --> 00:00:34,400
+The anglers? Check.
 
 13
-00:00:55,400 --> 00:00:59,200
-We added the traffic, too. Sorry.
+00:00:37,850 --> 00:00:38,950
+It even rains.
 
 14
-00:01:01,400 --> 00:01:03,900
-Or sit down. Have a tea.
+00:00:39,050 --> 00:00:40,700
+And you stay dry.
 
 15
-00:01:05,000 --> 00:01:07,200
-We pushed the limits.
+00:00:40,750 --> 00:00:42,600
+No cats, no Istanbul.
 
 16
-00:01:07,800 --> 00:01:10,600
-We compiled it native.
+00:00:43,850 --> 00:00:45,100
+Drive.
 
 17
-00:01:11,200 --> 00:01:14,400
-We even built the APK.
+00:00:46,760 --> 00:00:48,000
+Run.
 
 18
-00:01:15,900 --> 00:01:17,500
-Open World Istanbul.
+00:00:49,950 --> 00:00:51,000
+Fly.
 
 19
-00:01:17,600 --> 00:01:18,700
-Free.
+00:00:52,430 --> 00:00:53,700
+Jump.
 
 20
-00:01:19,500 --> 00:01:22,500
-In your browser, on Windows, macOS and Android.
+00:00:55,150 --> 00:00:56,800
+We didn't forget the traffic.
 
 21
-00:01:22,800 --> 00:01:25,100
-The tea is on.
+00:00:56,850 --> 00:00:57,950
+Sorry.
+
+22
+00:00:57,850 --> 00:00:59,400
+But there's a way around it.
+
+23
+00:01:01,300 --> 00:01:03,000
+Or sit down...
+
+24
+00:01:03,750 --> 00:01:05,200
+Have a simit...
+
+25
+00:01:06,000 --> 00:01:07,700
+Pet the cat...
+
+26
+00:01:08,700 --> 00:01:10,800
+Drink your tea.
+
+27
+00:01:11,550 --> 00:01:13,600
+We pushed the limits.
+
+28
+00:01:14,100 --> 00:01:17,100
+We built it native.
+
+29
+00:01:17,800 --> 00:01:20,900
+We even built the APK.
+
+30
+00:01:22,500 --> 00:01:24,100
+Open World Istanbul.
+
+31
+00:01:24,250 --> 00:01:25,400
+Free.
+
+32
+00:01:25,500 --> 00:01:29,200
+In your browser. On Windows, Mac and Android.
+
+33
+00:01:29,450 --> 00:01:31,700
+The tea is ready. Come on over.

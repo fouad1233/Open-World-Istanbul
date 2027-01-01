@@ -87,7 +87,20 @@ node tools/trailer/cut.mjs --media <folder> --lang tr -o film-tr.mp4
 
 The folder holds `clips/<shot>.mp4`, `graphics/` and `sound/mix.wav`; finished parts lie in `parts/` and are used again as long as nothing in them has changed. Three painted pieces hold clips and have to be painted when one of those is new: `hook` (`hook-sunrise`), `code` (`ortakoy-grey`, `ortakoy-finished`), `devices` (`ride-laptop`, `ride-window`, `ride-phone`).
 
-What we have learned about the content: no aeroplane of an air force near the Bosphorus Bridge and no explosion near a mosque (both touch what has really happened in this city), and within the first two seconds one must see that it is a game.
+What we have learned about the content: never "all of Istanbul" (the map ends in the west at Küçükçekmece; Esenyurt, Beylikdüzü, Büyükçekmece, Silivri and Çatalca are missing), but "both sides of Istanbul"; no aeroplane of an air force near the Bosphorus Bridge and no explosion near a mosque (both touch what has really happened in this city), and within the first two seconds one must see that it is a game.
+
+## The upright film
+
+`reel.json` is the same film for a phone held upright: 1080 x 1920, 35 seconds, its own shots (`shots/tall.mjs`), its own edit of the music, and at the end a field for comments in which "link" is typed. The big words stand in the upper third, the hero in the middle; the lowest fifth and the right edge belong to the buttons of the app that shows it.
+
+```bash
+node tools/trailer/shoot.mjs tall-galata --size 1080x1920 -o <folder>
+node tools/trailer/graphics/paint.mjs words --size 1080x1920 --set word=claim -o <folder>/graphics/words/claim-tr.mov   # upright paper by the size alone
+python3 tools/trailer/sound/mix.py --edit reel --voice voice-tr-reel.wav --out <folder>/sound
+node tools/trailer/cut.mjs --cut tools/trailer/reel.json --media <folder> -o reel-tr.mp4
+```
+
+`graphics/turn.mp4` is `code` with both Ortaköy films, painted with `--seconds 1.55 --set write=-1,-0.6 --set wipe=0.42,1`.
 
 ## Debugging
 

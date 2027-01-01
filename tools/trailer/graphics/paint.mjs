@@ -36,7 +36,7 @@ const { values: o, positionals: [piece] } = parseArgs({
     under: text(), shot: text('galata-golden'), film: { type: 'string', multiple: true, default: [] }, data: text(join(tmpdir(), 'owi-trailer')), list: { type: 'boolean' }, out: { type: 'string', short: 'o' },
   },
 });
-if (!piece || !existsSync(join(HERE, `${piece}.html`))) throw new Error('which piece? hook, roads, code, words, devices, call');
+if (!piece || !existsSync(join(HERE, `${piece}.html`))) throw new Error('which piece? hook, roads, code, words, devices, call, comment');
 if (!o.out && !o.list) throw new Error('-o file is missing');
 const [width, height] = o.size.split('x').map(Number), fps = Number(o.fps), bytes = width * height * 4;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png' };

@@ -5,7 +5,7 @@ Every piece is a page that can paint any moment of itself, `window.draw(t)`. `pa
 ```mermaid
 flowchart LR
   map[("public/worlds/istanbul")] --> city["make-city.mjs<br/>streets, houses, landmarks as lines"] --> bin[("city.bin<br/>in the --data folder")] --> gl["city.js, light.js<br/>WebGL: the city as light"] --> roads[roads.html]
-  kit["kit.js, move.js<br/>stage, letters, colours, movement"] --> pages["hook.html, words.html, code.html,<br/>devices.html, call.html"]
+  kit["kit.js, move.js<br/>stage, letters, colours, movement"] --> pages["hook.html, words.html, code.html,<br/>devices.html, call.html, comment.html"]
   kit --> roads
   pages & roads -->|"draw(t), 30 times a second"| paint["paint.mjs<br/>browser, film in, pictures out"] --> out[(".mov with transparency<br/>.mp4, .png, contact sheets")]
   film[("clips of shoot.mjs")] -->|--film| paint
@@ -36,10 +36,10 @@ Seconds of the film, as `../sound/beats.json` has them. What falls on a beat ins
 | 21.174 | `code --film grey.mp4 --film finished.mp4`, or `code` over the grey clip and `code --set part=matte` as mask between the two; same camera in both clips | |
 | 21.4, 23.414 | `words` `ai`, `code` | the same |
 | 43.763 and on | `words` `drive`, `run`, `fly`, `jump`: 1.45 s each, above the HUD | |
-| 60.9 | `words` `tea`; the sugar falls at 1.0 | |
-| 64.535 | `devices --film ride.mp4`, 10.37 s; begins as the full film, its moves lie on the bars at 2.644, 6.57 and 9.124 | nothing |
-| 65, 67.35, 71.25 | `words` `limits`, `native`, `apk`: below the line on which the devices stand | `devices` |
-| 74.906 | `call`, 14.6 s: title 1.2, free 4.14, systems 5.8, addresses 7.84, the dot lands at 10.46, with the final chord | the widest view |
+| 60.95, 63.4, 65.65, 68.25 | `words` `sit`, `simit`, `stroke`, `tea`: the quiet answer to the four orders of the storm; the sugar falls at 0.75 | |
+| 71.035 | `devices --film ride.mp4`, 10.37 s; begins as the full film, its moves lie on the bars at 2.644, 6.57 and 9.124 | nothing |
+| 71.5, 73.85, 77.75 | `words` `limits`, `native`, `apk`: below the line on which the devices stand | `devices` |
+| 81.406 | `call`, 14.6 s: title 1.2, free 4.14, systems 5.8, addresses 7.84, the dot lands at 10.46, with the final chord | the widest view |
 
 `roads` takes long without a graphics card: one to fourteen seconds a picture, most where the camera falls and eight moments make one picture. `part=city` is the same for both languages, `part=counter` only the numbers, transparent. The software driver uses one core, so paint parts side by side with `--from` and `--to` and join them with `ffmpeg -f concat -c copy`; `--set blur=1 --size 960x540` is enough to judge a movement.
 
@@ -52,10 +52,11 @@ Seconds of the film, as `../sound/beats.json` has them. What falls on a beat ins
 | `move.js` | easing, springs, ways whose fastest moment lies on a beat; tested in `move.test.ts` |
 | `hook.html` | black, `istanbul` is typed, the page bursts open |
 | `roads.html`, `city.js`, `light.js`, `make-city.mjs` | 21,582 km of streets in the order in which a car from Galata would reach them, 584,659 houses, down to the tower. Timeline, WebGL, shaders, data |
-| `words.html` | every big word in both languages, each with an entrance that says the same as the word |
+| `words.html` | every big word in both languages, each with an entrance that says the same as the word; painted higher than wide (`--size 1080x1920`) they stand in the upper third and fill the width |
 | `code.html` | the source of Ortaköy Mosque over its grey form; a line of light finishes the building |
 | `devices.html` | laptop, desktop window and phone, all drawn with one single line, and what was typed to build each |
 | `call.html` | the title, what it costs, where it runs, where it is |
+| `comment.html` | the end of the upright film: a field for comments, "link" is typed and sent with the last chord. Its field and bubbles are our own, like the browser |
 
 ## Traps
 
