@@ -6,7 +6,7 @@
  *
  * `--film clip.mp4` puts the film on the screens (up to three clips); without it they are holes. The picture begins as the full film.
  */
-import { canvas, clamp, CREAM, dot, film, font, H, head, MONO, mix, NIGHT, ORANGE, out, PINK, ramp, rounded, smooth, stage, Typed, values, W } from './kit.js';
+import { canvas, clamp, CREAM, dot, film, font, H, head, MONO, mix, NIGHT, ORANGE, out, PINK, ramp, rounded, smooth, stage, travel, Typed, values, W } from './kit.js';
 
 const set = values({ back: [0.05, 1], window: 2.644, phone: 6.57, all: 9.124 });
 const FILM = [1040, 585], STRIP = 66, BEZEL = 18, BODY = '#0f1c28';
@@ -16,9 +16,6 @@ const TEXT = {
     '    Finished `release` profile [optimized] in 6m 49s', '[build] native/.game/threert-hybrid (12.10 MiB)', '$ codesign --verify --deep "Open World Istanbul.app"', 'Open-World-Istanbul-0.11-Mac-Apple-chip-native.zip  323 MB'],
   phone: ['$ threert build android --release', ...['threert-jsc', 'threert-rt', 'threert-webgpu', 'threert-audio', 'threert-android'].map((s) => `   Compiling ${s} v0.1.0`), '    Finished `release` profile [optimized] in 1m 02s', 'OpenWorldIstanbul.apk · 348.2 MiB', '$ apksigner verify OpenWorldIstanbul.apk'],
 };
-
-/** From one station to the next; the fastest moment lies on the beat. */
-const move = (t, beat, before = 0.34, behind = 0.5) => { const k = ramp(t, beat - before, beat + behind), m = before / (before + behind); return k < m ? 0.5 * (k / m) ** 3 : 1 - 0.5 * ((1 - k) / (1 - m)) ** 3; };
 
 /** One line that never leaves the paper: straight pieces and round corners, as points with the way to them. */
 class Pen {
@@ -43,7 +40,7 @@ class Pen {
 
 /** Where the three stand: each in a place of its own, in the end together. Ground is y = 0, up is negative. */
 function places(t) {
-  const k = move(t, set.all, 0.34, 0.6);
+  const k = travel(t, set.all, 0.34, 0.6);
   return { laptop: mix(0, 900, k), window: 2280, phone: mix(4060, 3420, k) };
 }
 const LAPTOP = { w: FILM[0] + 2 * BEZEL, h: FILM[1] + STRIP + 2 * BEZEL, base: 30, wide: 1290 }, SCREEN = { w: 1340, h: 780, foot: 92 }, PHONE = { w: 780, h: 378 };
@@ -72,9 +69,9 @@ function camera(t) {
   const first = out(ramp(t, ...set.back), 4), drift = (v, from, to) => [v[0], v[1], v[2] * (1 - 0.022 * ramp(t, from, to))];
   const go = (u, v, k, hop = 0) => { const z = Math.exp(mix(Math.log(u[2]), Math.log(v[2]), k)) * (1 - hop * Math.sin(Math.PI * k)); return [mix(u[0], v[0], k), mix(u[1], v[1], k), z]; };
   let v = go(full, drift(a, set.back[1], set.window + 0.5), first);
-  v = go(v, drift(b, set.window, set.phone + 0.5), move(t, set.window), 0.12);
-  v = go(v, drift(c, set.phone, set.all + 0.5), move(t, set.phone), 0.16);
-  return go(v, drift(d, set.all, set.all + 2), move(t, set.all, 0.34, 0.6));
+  v = go(v, drift(b, set.window, set.phone + 0.5), travel(t, set.window), 0.12);
+  v = go(v, drift(c, set.phone, set.all + 0.5), travel(t, set.phone), 0.16);
+  return go(v, drift(d, set.all, set.all + 2), travel(t, set.all, 0.34, 0.6));
 }
 
 /** Lines of a terminal that come fast and push each other up; the cursor is ours. */

@@ -137,7 +137,7 @@ const WORDS = {
   },
   /** Drawn as lines first; then a line of light goes over them and they are finished. */
   ai() {
-    const [a, b] = say(['YAPAY ZEKÂ', 'MODELLEDİ.'], ['MODELLED', 'BY AI.']), low = Line.fit(b, lang === 'tr' ? 1160 : 820), top = new Line(a, { size: low.size }), y1 = LOW - low.size * 0.98, go = set.beat + 0.12, wide = Math.max(low.w, top.w);
+    const [a, b] = say(['YAPAY ZEKÂ', 'MODELLEDİ.'], ['MODELLED', 'BY AI.']), low = Line.fit(b, lang === 'tr' ? 1160 : 820), top = new Line(a, { size: low.size }), y1 = LOW - low.size * 1.03, go = set.beat + 0.12, wide = Math.max(low.w, top.w);
     return {
       paint(c, t) {
         const k = both(ramp(t, go, go + 0.62), 2.4), x = mix(LEFT - 60, LEFT + wide + 120, k), high = y1 - low.size * 1.05, size = low.size;

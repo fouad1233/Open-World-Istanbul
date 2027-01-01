@@ -1,4 +1,5 @@
-/** What all pieces share: the stage that paints picture by picture, the letters, the colours, the movements. */
+/** What all pieces share: the stage that paints picture by picture, the letters, the colours; the movements come from move.js. */
+export * from './move.js';
 
 const query = new URLSearchParams(location.search), number = (name, d) => Number(query.get(name) ?? d);
 /** Every piece draws in these units; `--size` only scales them. */
@@ -8,7 +9,7 @@ export const SIZE = [number('width', W), number('height', H)];
 /** How often a moment of a fast movement is painted, at most; `--set blur=1` for a quick look. */
 const BLUR = number('blur', 99);
 export const lang = query.get('lang') ?? 'tr', fps = number('fps', 30);
-export const NIGHT = '#0b1620', CREAM = '#f6efe0', PINK = '#ef6aa8', ORANGE = '#d98a5b', INK = '#060c12';
+export const NIGHT = '#0b1620', CREAM = '#f6efe0', PINK = '#ef6aa8', ORANGE = '#d98a5b';
 export const MONO = "'JetBrains Mono', 'DejaVu Sans Mono', monospace";
 
 /** The values of a piece with what `--set` has changed; lists are written with commas. */
@@ -16,20 +17,6 @@ export function values(defaults) {
   const read = (d, v) => (typeof d === 'number' ? Number(v) : Array.isArray(d) ? v.split(',').map(Number) : v);
   return Object.fromEntries(Object.entries(defaults).map(([k, d]) => [k, query.has(k) ? read(d, query.get(k)) : d]));
 }
-
-/* ---- movement: all take and give 0 to 1 ---- */
-export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-export const mix = (a, b, k) => a + (b - a) * k;
-/** How far `t` is between two moments. */
-export const ramp = (t, from, to) => clamp((t - from) / (to - from || 1e-6));
-export const smooth = (x) => x * x * x * (x * (x * 6 - 15) + 10);
-export const out = (x, power = 5) => 1 - (1 - x) ** power;
-export const into = (x, power = 3) => x ** power;
-export const both = (x, power = 4) => (x < 0.5 ? (2 * x) ** power / 2 : 1 - (2 - 2 * x) ** power / 2);
-/** A thing on a spring that is let go at 0 and rests at 1; `swing` turns a second, `calm` how fast it dies. */
-export const spring = (t, swing = 2.4, calm = 9) => (t <= 0 ? 0 : 1 - Math.exp(-calm * t) * Math.cos(2 * Math.PI * swing * t));
-/** The same number for the same place, every time. */
-export const noise = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 
 /* ---- canvases ---- */
 export function canvas(w, h, float = false) {

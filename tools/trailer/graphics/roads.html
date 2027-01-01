@@ -8,23 +8,13 @@
  *   after: for the moments behind the cut, transparent: the same lines over the film, moving with its camera and going out.
  */
 import { City } from './city.js';
-import { clamp, CREAM, dot, font, H, lang, measure, mix, out, PINK, ramp, SIZE, smooth, spring, stage, values, W } from './kit.js';
+import { clamp, CREAM, dot, font, H, lang, measure, mix, out, PINK, ramp, SIZE, smooth, spring, stage, track, values, W } from './kit.js';
 import { pose } from '/repo/tools/trailer/path.mjs';
 
 const set = values({ part: 'all', streets: 3.75, houses: 4.45, dive: 6.5, land: 8.4, flash: 0.1 });
 const shot = JSON.parse(new URLSearchParams(location.search).get('shot'));
 const after = set.part === 'after', counter = set.part === 'counter', FAR = 66000;
 let city = null, place = null, end = 0;
-
-/** Values between moments without overshooting: [second, value, value, ...]. */
-function track(keys, t) {
-  const n = keys.length, k = Math.max(0, Math.min(n - 2, keys.findLastIndex((a) => a[0] <= t))), a = keys[k], b = keys[k + 1], h = b[0] - a[0], s = clamp((t - a[0]) / h);
-  return a.slice(1).map((_, j) => {
-    const d = (i) => (keys[i + 1][j + 1] - keys[i][j + 1]) / (keys[i + 1][0] - keys[i][0]);
-    const slope = (i) => { if (i === 0 || i === n - 1) return 0; const [u, v] = [d(i - 1), d(i)]; return u * v <= 0 ? 0 : (2 * u * v) / (u + v); };
-    return (2 * s ** 3 - 3 * s ** 2 + 1) * a[j + 1] + (s ** 3 - 2 * s ** 2 + s) * h * slope(k) + (3 * s ** 2 - 2 * s ** 3) * b[j + 1] + (s ** 3 - s ** 2) * h * slope(k + 1);
-  });
-}
 
 /** The camera of the film at a second of the shot, before its beginning as if it had already been moving. */
 function film(s) {
