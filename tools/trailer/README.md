@@ -87,7 +87,7 @@ node tools/trailer/cut.mjs --media <folder> --lang tr -o film-tr.mp4
 
 The folder holds `clips/<shot>.mp4`, `graphics/` and `sound/mix.wav`; finished parts lie in `parts/` and are used again as long as nothing in them has changed. Three painted pieces hold clips and have to be painted when one of those is new: `hook` (`hook-sunrise`), `code` (`ortakoy-grey`, `ortakoy-finished`), `devices` (`ride-laptop`, `ride-window`, `ride-phone`).
 
-What we have learned about the content: no aeroplane of an air force near the Bosphorus Bridge and no explosion near a mosque (both touch what has really happened in this city), and within the first two seconds one must see that it is a game.
+What we have learned about the content: never "all of Istanbul" (the map ends in the west at Küçükçekmece; Esenyurt, Beylikdüzü, Büyükçekmece, Silivri and Çatalca are missing), but "both sides of Istanbul"; no aeroplane of an air force near the Bosphorus Bridge and no explosion near a mosque (both touch what has really happened in this city), and within the first two seconds one must see that it is a game.
 
 ## The upright film
 

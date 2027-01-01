@@ -29,6 +29,16 @@ def squeeze(x, threshold_db=-24, ratio=3.0):
     return x * 10 ** (-over * (1 - 1 / ratio) / 20)
 
 
+def deess(x, most_db=-11):
+    """Holds the hiss of an S at `most_db` against the loudness of the words: a short "sür" is mostly S and would cut the ear."""
+    words = filt(x, 250, 4500)
+    low = filt(x, 0, 5200)
+    hiss = x - low
+    told = envelope(words, 0.01, 0.05)
+    limit = np.sqrt(np.mean(words[told > 0.1 * told.max()] ** 2)) * 10 ** (most_db / 20)
+    return low + hiss * np.minimum(1, limit / (envelope(hiss, 0.002, 0.03) + 1e-9))
+
+
 def level(x):
     """Loudness (dB) of the parts that speak, in the band that carries the words."""
     x = filt(x, 250, 4500)
@@ -61,4 +71,4 @@ def film_voice(x, db=0.0, hall=(0.9, -17)):
     """Mono take -> stereo line, its words at -20 dB (+ db), with its room."""
     x = tone(filt(x, 70), [(130, 2.0, 0.6), (380, -2.0, 0.6), (3300, 3.0, 0.8), (7200, -1.5, 0.35), (11000, 1.5, 0.5)])
     x = squeeze(x * 10 ** ((-20 - level(x)) / 20))
-    return reverb(x * 10 ** ((-20 + db - level(x)) / 20), *hall)
+    return reverb(deess(x) * 10 ** ((-20 + db - level(x)) / 20), *hall)

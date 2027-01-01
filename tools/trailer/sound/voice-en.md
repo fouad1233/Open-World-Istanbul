@@ -8,8 +8,8 @@ Written by `voice.py text` from `voice.json`; seconds of the film.
 | 5.85 | 7.80 | It's a browser game. |
 | 9.20 | 12.30 | Twenty-one thousand kilometres of road. |
 | 13.20 | 16.40 | Five hundred and eighty-four thousand buildings. |
-| 17.05 | 18.90 | All of Istanbul. |
 | 19.20 | 21.10 | One to one. |
+| 16.90 | 19.15 | Both sides of Istanbul. |
 | 21.45 | 23.75 | AI modelled the buildings. |
 | 23.30 | 24.60 | Not by hand. |
 | 24.65 | 25.40 | In code. |

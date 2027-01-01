@@ -47,7 +47,7 @@ await stage({
   samples: (t) => (t > set.send - 0.05 && t < set.send + 0.3 ? 10 : 1),
   draw(c, t) {
     small.draw(c, LEFT, 356, { letter: rise(t, 62, set.title) });
-    title.draw(c, LEFT, 520, { letter: rise(t, 172, set.title + 0.12), stone: (q, g, i) => (g.pink ? fall(t, set.title + 0.95, 420)(q, g) : rise(t, 172, set.title + 0.12)(q, g, i)) });
+    title.draw(c, LEFT, 520, { letter: rise(t, 172, set.title + 0.12), stone: (q, g, i) => (g.pink ? fall(t, set.title + 0.6, 420)(q, g) : rise(t, 172, set.title + 0.12)(q, g, i)) });
     const y1 = 1010, y0 = y1 - rows[1].size * 1.02;
     rows.forEach((l, i) => { const up = rise(t, l.size, set.ask + i * 0.5, 0.02, 0.34); l.draw(c, LEFT, i ? y1 : y0, { letter: up, stone: (q, g, n) => (g.pink ? fall(t, set.ask + 1.25, 360)(q, g) : up(q, g, n)) }); });
 
@@ -81,8 +81,8 @@ await stage({
   },
   over(c, t) {
     c.globalAlpha = 0.72 * smooth(ramp(t, 1, 1.8));
-    c.fillStyle = CREAM; c.font = font(21, { width: 112, weight: 560 }); c.shadowColor = 'rgb(0 0 0 / .8)'; c.shadowBlur = 8;
-    say(['Harita © OpenStreetMap katkıcıları, Copernicus DEM', 'Müzik: Edvard Grieg, Musopen · Ses: yapay zekâ'], ['Map © OpenStreetMap contributors, Copernicus DEM', 'Music: Edvard Grieg, Musopen · Voice: AI']).forEach((l, i) => c.fillText(l, LEFT + 4, 590 + i * 30));
+    c.fillStyle = CREAM; c.font = font(26, { width: 112, weight: 600 }); c.shadowColor = 'rgb(0 0 0 / .8)'; c.shadowBlur = 8;
+    say(['Harita © OpenStreetMap katkıcıları, Copernicus DEM', 'Müzik: Edvard Grieg, Musopen · Ses: yapay zekâ'], ['Map © OpenStreetMap contributors, Copernicus DEM', 'Music: Edvard Grieg, Musopen · Voice: AI']).forEach((l, i) => c.fillText(l, LEFT + 2, 596 + i * 36));
   },
 });
 </script>

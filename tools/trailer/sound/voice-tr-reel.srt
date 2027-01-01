@@ -1,6 +1,6 @@
 1
 00:00:00,100 --> 00:00:03,350
-Bütün İstanbul'u yapay zekâyla modelledik.
+İstanbul'u bire bir, yapay zekâyla modelledik.
 
 2
 00:00:03,420 --> 00:00:04,750

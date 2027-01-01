@@ -15,12 +15,12 @@ Twenty-one thousand kilometres of road.
 Five hundred and eighty-four thousand buildings.
 
 5
-00:00:17,050 --> 00:00:18,900
-All of Istanbul.
-
-6
 00:00:19,200 --> 00:00:21,100
 One to one.
+
+6
+00:00:16,900 --> 00:00:19,150
+Both sides of Istanbul.
 
 7
 00:00:21,450 --> 00:00:23,750

@@ -8,8 +8,8 @@ Written by `voice.py text` from `voice.json`; seconds of the film.
 | 5.85 | 7.80 | Bir tarayıcı oyunu. |
 | 9.20 | 12.30 | Yirmi bir bin beş yüz seksen iki kilometre yol. |
 | 13.20 | 16.40 | Beş yüz seksen dört bin bina. |
-| 17.05 | 18.90 | Bütün İstanbul. |
 | 19.20 | 21.10 | Bire bir. |
+| 17.00 | 19.15 | İki yakasıyla İstanbul. |
 | 21.45 | 23.75 | Binaları yapay zekâ modelledi. |
 | 23.85 | 24.60 | Elle değil. |
 | 24.65 | 25.40 | Kodla. |

@@ -5,7 +5,7 @@ import { both, CAP, clamp, CREAM, dot, H, into, lang, Line, MONO, mix, noise, ou
 
 // Upright the words stand in the upper third, where the phone lays no buttons over them, and as wide as they can.
 const LEFT = UPRIGHT ? 90 : 120, FULL = W - 2 * LEFT, LOW = UPRIGHT ? 620 : 964;
-const set = values({ word: 'film', leave: 0, move: [0, 0], grow: 1, hit: 0.8, beat: 0.5, dark: 0.66, tower: [991.5, 271.5, 330], lines: [0.98, 1.24, 2.26], turns: [0.2, 1.38, 2.35, 3.15, 4.1] });
+const set = values({ word: 'film', leave: 0, move: [0, 0], grow: 1, hit: 0.8, beat: 0.5, dark: 0.66, tower: [991.5, 271.5, 330], lines: [0.92, 1.16, 2.02], turns: [0.2, 1.38, 2.35, 3.15, 4.1] });
 const say = (tr, en) => (lang === 'tr' ? tr : en);
 const SKY = '#78aaff';
 /** A big word: of this size, or upright as wide as the picture allows. */
@@ -87,8 +87,8 @@ const WORDS = {
         c.globalAlpha = ramp(t, hit - 0.12, hit - 0.03);
         c.translate(W / 2, y - low.size * 0.34);
         c.scale(z, z);
-        const up = Math.max(0, t - hit), fly = up < 0.5 ? Math.sin(Math.PI * up / 0.5) * 150 : Math.abs(Math.sin(Math.PI * (up - 0.5) / 0.22)) * 22 * (up < 0.72 ? 1 : 0);
-        low.draw(c, -m / 2, low.size * 0.34, { stone: (s, g) => { if (g.pink) { s.translate(0, -fly); s.rotate(up < 0.5 ? Math.PI * out(up / 0.5, 2) : 0); } } });
+        const up = Math.max(0, t - hit), fly = UPRIGHT ? (up < 0.3 ? Math.sin(Math.PI * up / 0.3) * 60 : 0) : up < 0.5 ? Math.sin(Math.PI * up / 0.5) * 150 : Math.abs(Math.sin(Math.PI * (up - 0.5) / 0.22)) * 22 * (up < 0.72 ? 1 : 0);
+        low.draw(c, -m / 2, low.size * 0.34, { stone: (s, g) => { if (g.pink) { s.translate(0, -fly); s.rotate(!UPRIGHT && up < 0.5 ? Math.PI * out(up / 0.5, 2) : 0); } } });
       },
     };
   },
@@ -125,7 +125,7 @@ const WORDS = {
    * left it (`tower`: x, y, size), and falls from there onto the word. So this word begins exactly with the cut.
    */
   city() {
-    const s = say('BÜTÜN İSTANBUL.', 'ALL OF ISTANBUL.'), l = Line.fit(s, FULL), g = l.glyphs.find((q) => q.pink), to = [LEFT + g.dot[0] - l.bearing, LOW + g.dot[1]], drop = 0.42, land = 0.86;
+    const s = say('İKİ YAKASIYLA İSTANBUL.', 'BOTH SIDES OF ISTANBUL.'), l = Line.fit(s, FULL), g = l.glyphs.find((q) => q.pink), to = [LEFT + g.dot[0] - l.bearing, LOW + g.dot[1]], drop = 0.42, land = 0.86;
     return {
       fast: (t) => (t > 0.12 && t < 0.42) || (t > land - 0.15 && t < land),
       paint(c, t) {
@@ -278,7 +278,7 @@ const WORDS = {
   },
   /** The first sentence of the upright film. Its first two words fill the picture from the first moment on, then they step back and the rest comes with the voice. */
   claim() {
-    const [words, ...others] = say([['BÜTÜN', 'İSTANBUL’U'], 'YAPAY ZEKÂYLA', 'MODELLEDİK.'], [['ALL OF', 'ISTANBUL'], 'MODELLED', 'BY AI.']), rows = [words.join(' '), ...others].map((r, i) => Line.fit(r, FULL, { pink: i === others.length }));
+    const [words, ...others] = say([['İSTANBUL’U', 'BİRE BİR'], 'YAPAY ZEKÂYLA', 'MODELLEDİK.'], [['ISTANBUL,', 'ONE TO ONE,'], 'MODELLED', 'BY AI.']), rows = [words.join(' '), ...others].map((r, i) => Line.fit(r, FULL, { pink: i === others.length }));
     const feet = rows.map((_, i) => LOW + 50 - rows.slice(i + 1).reduce((sum, r) => sum + r.size * 0.95, 0)), large = words.map((w) => Line.fit(w, FULL, { pink: false })), low = [LOW + 50 - large[1].size * 0.95, LOW + 50], [back, ...at] = set.lines;
     const second = rows[0].glyphs[words[0].length + 1];
     return {
@@ -289,7 +289,7 @@ const WORDS = {
         c.translate(W / 2, LOW); c.scale(z, z); c.translate(-W / 2, -LOW);
         words.forEach((w, i) => new Line(w, { size: mix(large[i].size, rows[0].size, k), pink: false }).draw(c, LEFT + (i ? k * (second.x - rows[0].bearing) : 0), mix(low[i], feet[0], k)));
         c.restore();
-        rows.slice(1).forEach((l, i) => { const up = rise(t, l.size, { from: at[i], gap: 0.016, take: 0.32 }); l.draw(c, LEFT, feet[i + 1], { letter: up, stone: (q, g, n) => (g.pink ? fall(t, at[i] + 0.55, 330)(q, g) : up(q, g, n)) }); });
+        rows.slice(1).forEach((l, i) => { const up = rise(t, l.size, { from: at[i], gap: 0.016, take: 0.32 }); l.draw(c, LEFT, feet[i + 1], { letter: up, stone: (q, g, n) => (g.pink ? fall(t, at[i] + 0.3, 330)(q, g) : up(q, g, n)) }); });
       },
     };
   },
@@ -330,7 +330,14 @@ const WORDS = {
   },
   roads: fact('21.582 KM YOL.', '21,582 KM OF ROAD.'),
   houses: fact('584.659 BİNA.', '584,659 BUILDINGS.'),
-  carpet: fact('UÇAN HALI BİLE VAR.', 'EVEN A FLYING CARPET.'),
+  /** Two lines as wide as the picture, for a fact that is too long for one. */
+  carpet() {
+    const rows = say(['UÇAN HALI', 'BİLE VAR.'], ['EVEN A', 'FLYING CARPET.']).map((r, i) => Line.fit(r, FULL, { pink: i === 1 })), feet = [LOW - rows[1].size * 0.97, LOW];
+    return {
+      fast: (t) => t < 0.4,
+      paint(c, t) { rows.forEach((l, i) => { const up = rise(t, l.size, { from: i * 0.1, gap: 0.012, take: 0.3 }); l.draw(c, LEFT, feet[i], { letter: up, stone: up }); }); },
+    };
+  },
   hoods: fact('703 MAHALLE.', '703 NEIGHBOURHOODS.'),
   vehicles: fact('123 ARAÇ.', '123 VEHICLES.'),
   weather: fact('YAĞMURU BİLE VAR.', 'IT EVEN RAINS.'),

@@ -4,7 +4,7 @@ Written by `voice.py text` from `voice-reel.json`; seconds of the film.
 
 | Start | End | Text |
 | --- | --- | --- |
-| 0.05 | 3.35 | All of Istanbul, modelled by AI. |
+| 0.05 | 3.35 | Istanbul, modelled by AI. |
 | 2.98 | 4.75 | This is not a film... |
 | 4.76 | 6.00 | It's a browser game. |
 | 6.10 | 7.40 | Drive. |

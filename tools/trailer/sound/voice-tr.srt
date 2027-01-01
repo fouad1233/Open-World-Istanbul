@@ -15,12 +15,12 @@ Yirmi bir bin beş yüz seksen iki kilometre yol.
 Beş yüz seksen dört bin bina.
 
 5
-00:00:17,050 --> 00:00:18,900
-Bütün İstanbul.
-
-6
 00:00:19,200 --> 00:00:21,100
 Bire bir.
+
+6
+00:00:17,000 --> 00:00:19,150
+İki yakasıyla İstanbul.
 
 7
 00:00:21,450 --> 00:00:23,750

@@ -1,7 +1,7 @@
 {
   "parts": [
     { "id": "claim", "say": "[deep, slow, powerful movie trailer voice]", "lines": [
-      {"at": 0.1, "until": 3.35, "tr": "Bütün İstanbul'u yapay zekâyla modelledik.", "en": "All of Istanbul, modelled by AI.", "pause_en": 0.05, "at_en": 0.05}
+      {"at": 0.1, "until": 3.35, "tr": "İstanbul'u bire bir, yapay zekâyla modelledik.", "en": "Istanbul, modelled by AI.", "pause_tr": 0.06, "pause_en": 0.06, "at_en": 0.05}
     ] },
     { "id": "hook", "lines": [
       {"at": 3.42, "until": 4.75, "tr": "Bu bir film değil...", "en": "This is not a film...", "at_en": 2.98},

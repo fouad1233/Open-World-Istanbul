@@ -11,8 +11,10 @@
       {"at": 5.85, "until": 7.8, "tr": "Bir tarayıcı oyunu.", "en": "It's a browser game."},
       {"at": 9.2, "until": 12.3, "tr": "Yirmi bir bin beş yüz seksen iki kilometre yol.", "en": "Twenty-one thousand kilometres of road."},
       {"at": 13.2, "until": 16.4, "tr": "Beş yüz seksen dört bin bina.", "en": "Five hundred and eighty-four thousand buildings."},
-      {"at": 17.05, "until": 18.9, "tr": "Bütün İstanbul.", "en": "All of Istanbul."},
       {"at": 19.2, "until": 21.1, "tr": "Bire bir.", "en": "One to one."}
+    ] },
+    { "id": "shores", "say": "[deep, slow, powerful movie trailer voice]", "lines": [
+      {"at": 17.0, "until": 19.15, "tr": "İki yakasıyla İstanbul.", "en": "Both sides of Istanbul.", "at_en": 16.9}
     ] },
     { "id": "city", "say": "[deep, slow, calm narration, dry amusement]", "lines": [
       {"at": 21.45, "until": 23.75, "tr": "Binaları yapay zekâ modelledi.", "en": "AI modelled the buildings."},

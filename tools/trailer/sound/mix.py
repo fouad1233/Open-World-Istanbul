@@ -156,7 +156,9 @@ def main():
         place(bus, voice, 0.0)
         parts = json.loads(book.read_text())['parts']
         total = total * duck(bus, total, parts) + bus
-    tail = ramp(length, [(0, 0), (length - 2.2, 0), (length - 1.5, -5), (length - 0.9, -14), (length - 0.4, -30), (length - 0.02, -70), (length, -90)])
+    # soft at the end; shorter where the film may be played in a loop
+    k = 2.2 if film else 0.9
+    tail = ramp(length, [(0, 0), (length - k, 0), (length - 0.7 * k, -5), (length - 0.4 * k, -14), (length - 0.18 * k, -30), (length - 0.02, -70), (length, -90)])
     loud, peak, gain = master(total * tail, out / 'mix.wav')
     # the stems carry the same gain, so that they add up to the mix before the limiter
     for name, x in (('music', music), ('sfx', sfx)):
