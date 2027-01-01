@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 
 import events
+import kanun
 import synth
 from audio import ROOT, SR, fade, filt, load, master, measure, place, save
 from speech import reverb
@@ -136,12 +137,14 @@ def main():
     place(music, fade(load(CALM, length=back - tea - 0.2), 0.6, 1.5), tea + 0.3, 0.8)
 
     cues, source = events.cue_list(beats, Path(args.cut))
+    glides, cues = [c for c in cues if c['name'] == 'glide'], [c for c in cues if c['name'] != 'glide']
     # so do the sounds of the quick looks at the beginning, and those of the storm
     dark = next((c['t'] for c in cues if c['name'] == 'key'), 1.7) - 0.45
     first = [c for c in cues if c['t'] < dark]
     storm = [c for c in cues if dark <= c['t'] < tea - 0.01]
     sfx = (die_away(events.render(first, length), dark, 1.4) + die_away(events.render(storm, length), tea, 2.2)
            + events.render([c for c in cues if c['t'] >= tea - 0.01], length))
+    sfx += kanun.play(glides, music, music + sfx)
     total = music + sfx
     if args.voice:
         voice = load(args.voice) * VOICE
@@ -154,7 +157,7 @@ def main():
     # the stems carry the same gain, so that they add up to the mix before the limiter
     for name, x in (('music', music), ('sfx', sfx)):
         save(out / f'{name}.wav', np.clip(x * tail * gain, -1, 1))
-    print(f'{source}, {len(cues)} cues, voice: {args.voice or "none"}')
+    print(f'{source}, {len(cues)} cues, {len(glides)} glides, voice: {args.voice or "none"}')
     print(f'mix.wav {length} s, {loud} LUFS, true peak {peak} dBTP, gain {20 * np.log10(gain):.1f} dB')
     for name in ('music', 'sfx'):
         print(name, '%.1f LUFS, %.1f dBTP' % measure(out / f'{name}.wav'))

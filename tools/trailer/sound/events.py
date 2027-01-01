@@ -1,4 +1,4 @@
-"""Every cued sound: recordings of public/sounds where they fit, synth.py for the rest.
+"""Every cued sound: recordings of public/sounds where they fit, synth.py for the rest; `glide` is played by kanun.py.
 
 A cue is {"t": seconds of the film, "name": ..., optional "gain", "pan", "seconds"}. cut.json may list
 cues under "events"; each name it uses replaces all default cues of that name.
@@ -46,7 +46,7 @@ RECORDED = {
     'gear': ('vehicle.gear-race', 0, None, 0.2, False),
     'thunder': ('weather.thunder', 0, 3.0, 0.3, False),
 }
-MADE = {'key': 0.22, 'enter': 0.4, 'whoosh': 0.24, 'boom': 0.62, 'riser': 0.2, 'jet': 0.5}
+MADE = {'key': 0.22, 'enter': 0.4, 'boom': 0.62}
 ALIASES = {'keys': 'key', 'click': 'key', 'key_click': 'key', 'ferry horn': 'ferry', 'ferry_horn': 'ferry',
            'tram bell': 'tram', 'tram_bell': 'tram', 'tea glass': 'tea', 'tea_glass': 'tea', 'glass': 'tea',
            'moto': 'motorcycle', 'outboard': 'boat', 'propeller': 'plane', 'police': 'siren', 'surf': 'sea'}
@@ -106,17 +106,6 @@ def render(cues, length):
             place(bus, synth.key(keys, name == 'enter'), t, gain * MADE[name], pan)
         elif name == 'boom':
             place(bus, synth.boom(seconds or 2.6), t, gain * MADE[name], pan)
-        elif name == 'whoosh':
-            # t is the cut: the loudest point of the whoosh lies on it
-            size = seconds or 0.6
-            place(bus, synth.whoosh(size), t - 0.6 * size, gain * MADE[name], pan)
-        elif name == 'jet':
-            # t is the moment it is next to us
-            size = seconds or 2.4
-            place(bus, synth.jet(size), t - size / 3, gain * MADE[name], pan)
-        elif name == 'riser':
-            size = seconds or 2.0
-            place(bus, synth.riser(size), t - size, gain * MADE[name], pan)
         else:
             print(f'unknown sound "{name}" at {t}: skipped')
     return bus
@@ -135,18 +124,16 @@ def defaults(beats):
     add('enter', 2.35)
     burst = next(a['t'] for a in beats['accents'] if a['strength'] == 1.0)
     add('boom', burst)
-    add('whoosh', burst, seconds=0.7)
+    add('glide', burst, notes=12, seconds=0.5)
     add('sea', burst, seconds=4.5, gain=0.7)
     add('gulls', burst + 0.2)
     add('ferry', burst + 0.9, seconds=3.4, gain=0.8)
     for a in beats['accents']:
         t, s = a['t'], a['strength']
         if s >= 0.7 and t != burst and a['t'] < at['call']['start'] + 1 and 'tea' not in a['what']:
-            add('whoosh', t, gain=s)
+            add('glide', t, notes=15, seconds=0.8)
         if a['what'].startswith('match') or a['what'].startswith('call') or a['what'].startswith('final'):
             add('boom', t, gain=0.9)
-    for name, size in (('scale', 1.2), ('made', 1.8), ('play', 2.6), ('limits', 1.4), ('call', 2.2)):
-        add('riser', at[name]['start'], seconds=size)
     add('boom', at['play']['start'])
     add('boom', at['limits']['start'])
     bars = beats['bars']
@@ -163,7 +150,7 @@ def defaults(beats):
         t = at['play']['start'] + i * (at['play']['end'] - at['play']['start']) / 7
         t = min(bars, key=lambda b: abs(b - t))
         add(name, t, seconds=2.5, pan=(-0.3, 0.3, 0.0)[i % 3])
-        add('whoosh', t, gain=0.6, seconds=0.45)
+        add('glide', t, notes=4, seconds=0.15)
     add('skid', bar('play', 1), pan=-0.2)
     tea = at['tea']['start']
     add('sea', tea, seconds=4.2)
