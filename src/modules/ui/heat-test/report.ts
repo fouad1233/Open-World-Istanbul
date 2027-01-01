@@ -1,3 +1,4 @@
+import { chipOf } from '@kit/render/chip.ts';
 import type { GameSettings, RenderService } from '@contracts';
 import '@contracts/ext/heat-test.ts';
 import type { Row } from './readings.ts';
@@ -51,8 +52,6 @@ export async function systemName(): Promise<string> {
 
 /** WebGPU names only the family of a chip, WebGL often the chip itself. */
 export function chipName(known: string): string {
-  const gl = document.createElement('canvas').getContext('webgl2'), info = gl?.getExtension('WEBGL_debug_renderer_info');
-  const name = info ? String(gl!.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
-  gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  const name = chipOf();
   return name && name !== known ? `${known} | ${name}` : known;
 }
