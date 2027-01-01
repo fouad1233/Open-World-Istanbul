@@ -15,9 +15,12 @@ import numpy as np
 
 import events
 import synth
-from audio import SR, load, master, measure, place, save
+from audio import ROOT, SR, fade, filt, load, master, measure, place, save
+from speech import reverb
 
 HERE = Path(__file__).resolve().parent
+VOICE = 0.85   # the words come at -20 dB
+CALM = ROOT / 'public/music/morning-mood.mp3'   # the same suite, the same orchestra: flute and oboe, ten seconds
 
 
 def percussion(beats):
@@ -67,18 +70,44 @@ def ramp(length, points):
     return (10 ** (np.interp(t, *zip(*points)) / 20))[:, None]
 
 
-def duck(voice, length, depth_db):
-    """Gain that sinks by depth_db while the voice speaks: 0.3 s before it, 0.7 s back up."""
+def spoken(x, hop):
+    """Loudness (dB) per hop in the band that carries words."""
+    y = filt(x.mean(1), 250, 4500)
+    n = len(y) // hop + 1
+    return 20 * np.log10(np.sqrt((np.pad(y, (0, n * hop - len(y))).reshape(n, hop) ** 2).mean(1)) + 1e-7)
+
+
+def duck(voice, bed, parts=(), under=9, least=4, most=9):
+    """Gain for the bed: for a line it sinks as far as it must to stay `under` dB below the voice.
+
+    Slow on purpose: half a second down, more than a second up, and it stays down between lines that follow each other.
+    A part of voice.json may say `most`: in the storm the music keeps its force and the voice is louder instead.
+    """
     hop = int(0.02 * SR)
-    n = int(length * SR) // hop + 1
-    v = np.pad(voice.mean(1), (0, n * hop))[:n * hop].reshape(n, hop)
-    speaks = np.sqrt((v ** 2).mean(1)) > 0.01
-    held = speaks.copy()
-    for i in np.flatnonzero(speaks):
-        held[max(0, i - 15):i + 25] = True
-    soft = np.convolve(np.pad(held.astype(float), 12, 'edge'), np.ones(25) / 25, 'valid')
-    db = -depth_db * np.interp(np.arange(int(length * SR)), np.arange(n) * hop, soft)
-    return (10 ** (db / 20))[:, None]
+    v, b = spoken(voice, hop), spoken(bed, hop)
+    speaks = np.flatnonzero(v > -46)
+    depth = np.zeros(len(v))
+    for line in np.split(speaks, np.flatnonzero(np.diff(speaks) > 80) + 1):
+        a, z = line[0], line[-1] + 1
+        loud = lambda x: 10 * np.log10(np.mean(10 ** (x / 10)))
+        deep = next((p['most'] for p in parts if 'most' in p and p['lines'][0]['at'] - 0.5 < a * 0.02 < p['lines'][-1]['until']), most)
+        need = np.clip(loud(b[a:z]) - loud(v[a:z][v[a:z] > -46]) + under, least, deep)
+        down, up = np.arange(a) - a, np.arange(len(v) - z)
+        ease = lambda k: np.cos(np.clip(k, 0, 1) * np.pi / 2) ** 2
+        depth = np.maximum(depth, need * np.concatenate([ease((-down - 5) / 25), np.ones(z - a), ease((up - 8) / 60)]))
+    return (10 ** (-np.interp(np.arange(len(voice)), np.arange(len(depth)) * hop, depth) / 20))[:, None]
+
+
+def die_away(x, at, hall=2.0, wet=-7):
+    """The sound ends at `at`, but its last second rings on in a hall instead of breaking off."""
+    t = np.arange(len(x)) / SR - at
+    last = x * (np.clip((t + 0.9) / 0.5, 0, 1) * (t < 0))[:, None]
+    a, z = int((at - 1) * SR), int((at + hall * 1.4) * SR)
+    part = last[max(0, a):int(at * SR)].mean(1)
+    rings = reverb(part, hall, wet) - reverb(part, hall, -200)
+    out = x * (np.cos(np.clip((t + 0.1) / 0.5, 0, 1) * np.pi / 2) ** 2)[:, None]
+    place(out, rings, max(0, a) / SR)
+    return out
 
 
 def main():
@@ -100,19 +129,27 @@ def main():
     orchestra *= ramp(length, [(0, 4), (at['made']['start'], 2), (at['play']['start'] - 0.1, 0),
                                (at['play']['start'], 1), (length, 1)])
     music = orchestra + percussion(beats)
-    # the dead stop: nothing of orchestra or drums rings into the calm
-    music *= ramp(length, [(0, 0), (tea - 0.08, 0), (tea, -90), (back - 0.08, -90), (back - 0.06, 0), (length, 0)])
+    # the dead stop: orchestra and drums leave only their echo in the calm
+    t = np.arange(len(music)) / SR
+    before, after = music * (t < tea + 1)[:, None], music * (t >= back - 0.5)[:, None]
+    music = die_away(before, tea, 2.2) + after * np.clip((t - back + 0.12) / 0.1, 0, 1)[:, None]
+    place(music, fade(load(CALM, length=back - tea - 0.2), 0.6, 1.5), tea + 0.3, 0.8)
 
     cues, source = events.cue_list(beats, Path(args.cut))
-    sfx = events.render(cues, length)
+    # so do the sounds of the quick looks at the beginning, and those of the storm
+    dark = next((c['t'] for c in cues if c['name'] == 'key'), 1.7) - 0.45
+    first = [c for c in cues if c['t'] < dark]
+    storm = [c for c in cues if dark <= c['t'] < tea - 0.01]
+    sfx = (die_away(events.render(first, length), dark, 1.4) + die_away(events.render(storm, length), tea, 2.2)
+           + events.render([c for c in cues if c['t'] >= tea - 0.01], length))
     total = music + sfx
     if args.voice:
-        voice = load(args.voice)
-        level = np.sqrt(np.mean(voice[np.abs(voice).max(1) > 0.02] ** 2))
+        voice = load(args.voice) * VOICE
         bus = np.zeros_like(total)
-        place(bus, voice, 0.0, 0.16 / (level + 1e-9))
-        total = music * duck(bus, length, 8) + sfx * duck(bus, length, 3) + bus
-    tail = ramp(length, [(0, 0), (length - 0.6, 0), (length - 0.02, -60), (length, -90)])
+        place(bus, voice, 0.0)
+        parts = json.loads((HERE / 'voice.json').read_text())['parts']
+        total = total * duck(bus, total, parts) + bus
+    tail = ramp(length, [(0, 0), (length - 2.2, 0), (length - 1.5, -5), (length - 0.9, -14), (length - 0.4, -30), (length - 0.02, -70), (length, -90)])
     loud, peak, gain = master(total * tail, out / 'mix.wav')
     # the stems carry the same gain, so that they add up to the mix before the limiter
     for name, x in (('music', music), ('sfx', sfx)):

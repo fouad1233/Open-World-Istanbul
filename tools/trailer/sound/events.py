@@ -37,6 +37,8 @@ RECORDED = {
     'plane': ('propeller', 1, 2.4, 0.28, True),
     'crowd': ('people.crowd', 0, 2.5, 0.16, True),
     'market': ('people.market', 0, 1.5, 0.2, True),
+    'cafe': ('people.cafe', 0, 3.0, 0.14, True),
+    'bite': ('home.eat', 0, None, 0.16, False),
     'wings': ('animal.pigeon-wings', 0, None, 0.2, False),
     'canopy': ('body.parachute', 0, None, 0.3, False),
     'pour': ('home.pour', 0, 1.4, 0.12, False),
@@ -72,7 +74,10 @@ def recorded(catalogue, name, seconds=None):
     file, takes = catalogue[ident]
     at, size = takes[min(take, len(takes) - 1)]
     x = load(SOUNDS / f'{file}.mp3', at=at, length=size)
-    want = int((seconds or length or len(x) / SR) * SR)
+    size = seconds or length or len(x) / SR
+    # what runs on is heard for its time and then dies away under the next sound, never on the cut itself
+    tail = min(0.9, max(0.3, 0.6 * size)) if loop else 0.0
+    want = int((size + tail) * SR)
     if loop and len(x) < want:
         cross = min(int(0.15 * SR), len(x) // 4)
         out = x
@@ -83,8 +88,8 @@ def recorded(catalogue, name, seconds=None):
             out = np.concatenate([out[:-cross], head])
         x = out
     x = filt(x[:want], 60)
-    soft = 0.25 if loop else 0.02
-    return fade(x / (np.abs(x).max() + 1e-9) * level, soft, max(soft, min(0.6, len(x) / SR / 4)))
+    return fade(x / (np.abs(x).max() + 1e-9) * level, min(0.3, 0.3 * size) if loop else 0.02,
+                tail + 0.15 * size if loop else min(0.8, len(x) / SR / 2))
 
 
 def render(cues, length):

@@ -1,39 +1,39 @@
 # Voice, Turkish
 
-Times are seconds of the film and follow `beats.json`. Lay the finished file over the mix with `mix.py --voice voice.wav`.
+Written by `voice.py text` from `voice.json`; seconds of the film.
 
 | Start | End | Text |
 | --- | --- | --- |
-| 3.9 | 7.4 | Bu bir film değil. Bir tarayıcı oyunu. |
-| 8.3 | 12.0 | Yirmi bir bin beş yüz seksen iki kilometre yol. |
-| 12.5 | 16.0 | Beş yüz seksen dört bin bina. |
-| 17.2 | 20.2 | Bütün İstanbul. Bire bir. |
-| 21.7 | 25.6 | Binaları yapay zekâ modelledi. Elle değil, kodla. |
-| 27.4 | 31.6 | İki yüz kırk beş bin satır. Saymaktan yorulduk. |
-| 33.2 | 37.6 | Ayasofya, Kız Kulesi, Köprü, tramvay... Hepsi yerinde. |
-| 37.9 | 41.6 | Yağmuru bile var. Üstelik ıslanmıyorsun. |
-| 43.9 | 44.9 | Sür. |
-| 46.8 | 47.8 | Kaç. |
-| 49.7 | 50.7 | Uç. |
-| 52.5 | 53.5 | Atla. |
-| 55.4 | 59.2 | Trafiği de ekledik. Özür dileriz. |
-| 61.4 | 63.9 | Ya da otur, bir çay iç. |
-| 65.0 | 67.2 | Sınırları zorladık. |
-| 67.8 | 70.6 | Native derledik. |
-| 71.2 | 74.4 | APK'sını bile derledik. |
-| 75.9 | 77.5 | Open World İstanbul. |
-| 77.6 | 78.7 | Ücretsiz. |
-| 79.5 | 82.5 | Tarayıcıda, Windows'ta, Mac'te, Android'de. |
-| 82.8 | 85.1 | Çayı biz koyduk. |
-
-## ElevenLabs
-
-- A deep, calm male voice that is slightly amused; a multilingual model (v2), language Turkish.
-- Stability 0.55, similarity 0.8, style 0.2, speed 0.97. Lower stability (0.4) for the two jokes (traffic, tea) if they sound flat.
-- Make one take per row and lay it at its start time; then nothing drifts. Join them into one file that begins with the film (silence before the first word).
-- Pauses: a full stop is enough; for a longer one write `<break time="0.4s" />` ("Trafiği de ekledik. <break time="0.4s" /> Özür dileriz.").
-- "Sür.", "Kaç.", "Uç.", "Atla.": four takes of one word each, every one exactly on its cut; louder than the rest, the music is at its strongest there.
-- "İstanbul": keep the dotted capital İ; the stress is on "tan" (is-TAN-bul). In "Open World İstanbul" say the first two words in English.
-- "bir tarayıcı oyunu": ta-ra-yı-cı o-yu-nu, with a small pause before it and no rush: it is the punch line of the hook.
-- If "Native" or "APK" come out wrong, type "neytiv" and "a pe ka'sını". "Mac'te" may be typed "Mek'te".
-- Numbers are already written out; never type digits.
+| 4.15 | 5.75 | Bu bir film değil... |
+| 5.85 | 7.80 | Bir tarayıcı oyunu. |
+| 9.20 | 12.30 | Yirmi bir bin beş yüz seksen iki kilometre yol. |
+| 13.20 | 16.40 | Beş yüz seksen dört bin bina. |
+| 17.05 | 18.90 | Bütün İstanbul. |
+| 19.20 | 21.10 | Bire bir. |
+| 21.45 | 23.75 | Binaları yapay zekâ modelledi. |
+| 23.85 | 24.60 | Elle değil. |
+| 24.65 | 25.40 | Kodla. |
+| 28.20 | 30.00 | Ayasofya yerinde. |
+| 30.60 | 32.00 | Kız Kulesi yerinde. |
+| 32.95 | 34.40 | Balıkçılar da yerinde. |
+| 37.85 | 38.95 | Yağmuru bile var. |
+| 39.05 | 40.70 | Üstelik ıslanmıyorsun. |
+| 40.85 | 42.60 | Kedisiz İstanbul olmaz. |
+| 43.85 | 45.10 | Sür. |
+| 46.76 | 48.00 | Kaç. |
+| 49.78 | 50.90 | Uç. |
+| 52.43 | 53.70 | Atla. |
+| 55.25 | 56.80 | Trafiği de unutmadık. |
+| 56.85 | 57.95 | Özür dileriz. |
+| 58.05 | 59.40 | Ama çaresi var. |
+| 61.30 | 63.00 | Ya da otur... |
+| 63.75 | 65.20 | Simit ye... |
+| 66.00 | 67.70 | Kediyi sev... |
+| 68.70 | 70.80 | Çayını iç. |
+| 71.55 | 73.60 | Sınırları zorladık. |
+| 74.10 | 77.10 | Native derledik. |
+| 77.80 | 80.90 | APK'sını bile derledik. |
+| 82.50 | 84.10 | Open World İstanbul. |
+| 84.25 | 85.40 | Ücretsiz. |
+| 85.50 | 89.20 | Tarayıcıda, Windows'ta, Mac'te, Android'de. |
+| 89.45 | 91.70 | Çayı koyduk. Bekleriz. |

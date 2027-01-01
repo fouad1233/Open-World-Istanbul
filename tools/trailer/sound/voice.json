@@ -1,0 +1,57 @@
+{
+  "service": "https://api.elevenlabs.io",
+  "model": "eleven_v4",
+  "speakers": {
+    "tr": { "id": "y6X1mFgtBqHFtQwrOezf", "stability": 0.5, "similarity": 0.8 },
+    "en": { "id": "nPczCjzI2devNBz1zQrb", "stability": 0.5, "similarity": 0.8 }
+  },
+  "parts": [
+    { "id": "hook", "say": "[deep, slow, powerful movie trailer voice]", "lines": [
+      {"at": 4.15, "until": 5.75, "tr": "Bu bir film değil...", "en": "This is not a film..."},
+      {"at": 5.85, "until": 7.8, "tr": "Bir tarayıcı oyunu.", "en": "It's a browser game."},
+      {"at": 9.2, "until": 12.3, "tr": "Yirmi bir bin beş yüz seksen iki kilometre yol.", "en": "Twenty-one thousand kilometres of road."},
+      {"at": 13.2, "until": 16.4, "tr": "Beş yüz seksen dört bin bina.", "en": "Five hundred and eighty-four thousand buildings."},
+      {"at": 17.05, "until": 18.9, "tr": "Bütün İstanbul.", "en": "All of Istanbul."},
+      {"at": 19.2, "until": 21.1, "tr": "Bire bir.", "en": "One to one."}
+    ] },
+    { "id": "city", "say": "[deep, slow, calm narration, dry amusement]", "lines": [
+      {"at": 21.45, "until": 23.75, "tr": "Binaları yapay zekâ modelledi.", "en": "AI modelled the buildings."},
+      {"at": 23.85, "until": 24.6, "tr": "Elle değil.", "en": "Not by hand."},
+      {"at": 24.65, "until": 25.4, "tr": "Kodla.", "en": "In code."},
+      {"at": 28.2, "until": 30.0, "tr": "Ayasofya yerinde.", "en": "Hagia Sophia is there."},
+      {"at": 30.6, "until": 32.0, "tr": "Kız Kulesi yerinde.", "en": "The Maiden's Tower is there."},
+      {"at": 32.95, "until": 34.4, "tr": "Balıkçılar da yerinde.", "en": "Even the anglers are there."},
+      {"at": 37.85, "until": 38.95, "tr": "Yağmuru bile var.", "en": "It even rains."},
+      {"at": 39.05, "until": 40.7, "tr": "Üstelik ıslanmıyorsun.", "en": "And you stay dry."},
+      {"at": 40.85, "until": 42.6, "tr": "Kedisiz İstanbul olmaz.", "en": "No Istanbul without cats."}
+    ] },
+    { "id": "storm", "say": "[very deep, low, powerful movie trailer voice]", "db": 8, "most": 5, "hall": [1.5, -14], "lines": [
+      {"at": 43.85, "until": 45.1, "tr": "Sür.", "en": "Drive."},
+      {"at": 46.76, "until": 48.0, "tr": "Kaç.", "en": "Run."},
+      {"at": 49.78, "until": 50.9, "tr": "Uç.", "en": "Fly."},
+      {"at": 52.43, "until": 53.7, "tr": "Atla.", "en": "Jump."}
+    ] },
+    { "id": "traffic", "say": "[deep, slow, deadpan, dry amusement]", "db": 2, "most": 8, "lines": [
+      {"at": 55.25, "until": 56.8, "tr": "Trafiği de unutmadık.", "en": "We didn't forget the traffic."},
+      {"at": 56.85, "until": 57.95, "tr": "Özür dileriz.", "en": "Sorry."},
+      {"at": 58.05, "until": 59.4, "tr": "Ama çaresi var.", "en": "But there's a way around it."}
+    ] },
+    { "id": "calm", "say": "[quiet, warm, gentle voice, smiling]", "db": -2, "hall": [1.3, -13], "lines": [
+      {"at": 61.3, "until": 63.0, "tr": "Ya da otur...", "en": "Or sit down..."},
+      {"at": 63.75, "until": 65.2, "tr": "Simit ye...", "en": "Have a simit..."},
+      {"at": 66.0, "until": 67.7, "tr": "Kediyi sev...", "en": "Pet the cat..."},
+      {"at": 68.7, "until": 70.8, "tr": "Çayını iç.", "en": "Drink your tea."}
+    ] },
+    { "id": "limits", "say": "[deep, slow, proud movie trailer voice]", "db": 3, "most": 6, "lines": [
+      {"at": 71.55, "until": 73.6, "tr": "Sınırları zorladık.", "en": "We pushed the limits."},
+      {"at": 74.1, "until": 77.1, "tr": "Native derledik.", "en": "We built it native."},
+      {"at": 77.8, "until": 80.9, "tr": "APK'sını bile derledik.", "en": "We even built the APK."}
+    ] },
+    { "id": "call", "say": "[deep, slow, warm and proud movie trailer voice]", "db": 1, "most": 7, "lines": [
+      {"at": 82.5, "until": 84.1, "tr": "Open World İstanbul.", "en": "Open World Istanbul."},
+      {"at": 84.25, "until": 85.4, "tr": "Ücretsiz.", "en": "Free."},
+      {"at": 85.5, "until": 89.2, "tr": "Tarayıcıda, Windows'ta, Mac'te, Android'de.", "en": "In your browser. On Windows, Mac and Android."},
+      {"at": 89.45, "until": 91.7, "tr": "Çayı koyduk. Bekleriz.", "en": "The tea is on. Come over."}
+    ] }
+  ]
+}

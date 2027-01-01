@@ -68,20 +68,24 @@ def _moving_band(seconds, centre, width, seed):
     return out / (np.abs(out).max() + 1e-9)
 
 
-def riser(seconds=2.0):
-    """Ends at its peak; place it so that it ends on the accent."""
-    t = _t(seconds) / seconds
-    sides = [_moving_band(seconds, lambda p: 250 * 2 ** (5 * p), 0.7, s) * t ** 2.5 for s in (8, 9)]
-    tone = np.sin(2 * np.pi * np.cumsum(110 * 2 ** (2 * t)) / SR) * t ** 3 * 0.15
-    return fade(np.stack(sides, 1) + tone[:, None], 0.01, 0.012)
+def riser(seconds=2.0, release=0.45):
+    """At its peak after `seconds`, then it lets go; place it so that the peak lies on the accent."""
+    whole = seconds + release
+    t = _t(whole) / seconds
+    swell = np.where(t < 1, t ** 2.5, np.cos(np.clip((t - 1) * seconds / release, 0, 1) * np.pi / 2) ** 2)
+    sides = [_moving_band(whole, lambda p: 250 * 2 ** (5 * min(1, p * whole / seconds)), 0.7, s) * swell for s in (8, 9)]
+    tone = np.sin(2 * np.pi * np.cumsum(110 * 2 ** (2 * np.minimum(t, 1))) / SR) * np.minimum(t, 1) ** 0.5 * swell * 0.15
+    return fade(np.stack(sides, 1) + tone[:, None], 0.01, 0.02)
 
 
 def whoosh(seconds=0.6):
-    """Loudest at 60 % of its length, moving from left to right."""
-    t = _t(seconds) / seconds
-    x = _moving_band(seconds, lambda p: 500 * 2 ** (3.5 * np.sin(np.pi * p)), 0.8, 10)
-    x = x * np.where(t < 0.6, (t / 0.6) ** 2.5, ((1 - t) / 0.4) ** 2)
-    return fade(np.stack([x * np.cos(t * np.pi / 2), x * np.sin(t * np.pi / 2)], 1), 0.01, 0.03)
+    """Loudest at 60 % of `seconds`, moving from left to right; it takes as long again to die away."""
+    whole = 1.5 * seconds
+    t = _t(whole) / seconds
+    x = _moving_band(whole, lambda p: 500 * 2 ** (3.5 * np.sin(np.pi * min(1, 1.25 * p))), 0.8, 10)
+    x = x * np.where(t < 0.6, (t / 0.6) ** 2.5, ((1.5 - t) / 0.9) ** 2.5)
+    side = np.minimum(1, t) * np.pi / 2
+    return fade(np.stack([x * np.cos(side), x * np.sin(side)], 1), 0.01, 0.05)
 
 
 def jet(seconds=2.4):

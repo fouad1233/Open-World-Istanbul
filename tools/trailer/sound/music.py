@@ -14,8 +14,8 @@ from audio import SR, load, save
 
 HERE = Path(__file__).resolve().parent
 BURST = 3.2   # the hit of the hook; before it there are only the keys
-TEA = 4.0
-LENGTH = 89.5
+TEA = 10.5
+LENGTH = 96.0
 XF = 0.05
 # seconds of the recording in its last bars, where chords count and not the beat
 CALL_FROM = 138.555   # just before the first of the closing blows

@@ -36,10 +36,10 @@ Seconds of the film, as `../sound/beats.json` has them. What falls on a beat ins
 | 21.174 | `code --film grey.mp4 --film finished.mp4`, or `code` over the grey clip and `code --set part=matte` as mask between the two; same camera in both clips | |
 | 21.4, 23.414 | `words` `ai`, `code` | the same |
 | 43.763 and on | `words` `drive`, `run`, `fly`, `jump`: 1.45 s each, above the HUD | |
-| 60.9 | `words` `tea`; the sugar falls at 1.0 | |
-| 64.535 | `devices --film ride.mp4`, 10.37 s; begins as the full film, its moves lie on the bars at 2.644, 6.57 and 9.124 | nothing |
-| 65, 67.35, 71.25 | `words` `limits`, `native`, `apk`: below the line on which the devices stand | `devices` |
-| 74.906 | `call`, 14.6 s: title 1.2, free 4.14, systems 5.8, addresses 7.84, the dot lands at 10.46, with the final chord | the widest view |
+| 60.95, 63.4, 65.65, 68.25 | `words` `sit`, `simit`, `stroke`, `tea`: the quiet answer to the four orders of the storm; the sugar falls at 0.75 | |
+| 71.035 | `devices --film ride.mp4`, 10.37 s; begins as the full film, its moves lie on the bars at 2.644, 6.57 and 9.124 | nothing |
+| 71.5, 73.85, 77.75 | `words` `limits`, `native`, `apk`: below the line on which the devices stand | `devices` |
+| 81.406 | `call`, 14.6 s: title 1.2, free 4.14, systems 5.8, addresses 7.84, the dot lands at 10.46, with the final chord | the widest view |
 
 `roads` takes long without a graphics card: one to fourteen seconds a picture, most where the camera falls and eight moments make one picture. `part=city` is the same for both languages, `part=counter` only the numbers, transparent. The software driver uses one core, so paint parts side by side with `--from` and `--to` and join them with `ffmpeg -f concat -c copy`; `--set blur=1 --size 960x540` is enough to judge a movement.
 

@@ -1,6 +1,6 @@
 # Sound of the trailer
 
-The music is an edit of *In the Hall of the Mountain King* (Grieg, Musopen, Public Domain Mark 1.0): whole four-bar phrases, so every join falls on a downbeat. Drums, darbuka, risers, whooshes, booms and key clicks are made in code; the rest are recordings of `public/sounds`.
+The music is an edit of *In the Hall of the Mountain King* (Grieg, Musopen, Public Domain Mark 1.0): whole four-bar phrases, so every join falls on a downbeat. In the calm part *Morning Mood* of the same suite and the same orchestra takes over. Drums, darbuka, risers, whooshes, booms and key clicks are made in code; the rest are recordings of `public/sounds`.
 
 ```mermaid
 flowchart LR
@@ -9,27 +9,38 @@ flowchart LR
   S[synth.py] --> E[events.py<br/>cues] --> X
   P[public/sounds] --> E
   C[../cut.json] -.-> E
-  V[voice.wav] -.-> X
+  T[voice.json<br/>text, seconds, speaker] --> Y[voice.py<br/>asks, cuts, lays] --> V[voice-tr.wav] --> X
+  Y -.-> L[voice-tr.md, .srt]
+  Q[speech.py<br/>weight, clearness, a hall] --> Y
   X --> W[music.wav, sfx.wav, mix.wav] --> K[check.py<br/>numbers and mix.png]
 ```
 
 ```bash
 python3 tools/trailer/sound/mix.py --out <folder> [--cut tools/trailer/cut.json] [--voice voice.wav]
 python3 tools/trailer/sound/check.py --out <folder>
+
+python3 tools/trailer/sound/voice.py ask --takes <folder> [--only calm] [--seed 8]   # costs credits of the speech service
+python3 tools/trailer/sound/voice.py lay --takes <folder>                              # voice-tr.wav for mix.py
+python3 tools/trailer/sound/voice.py text                                              # after a change of voice.json
 ```
 
 | File | What |
 | --- | --- |
 | `audio.py` | reading, writing, filters, the limiter |
 | `beats.json` | sections, beats, bars, accents (`strength` 1 = the biggest) and the edit, in seconds of the film |
-| `voice-tr.md`, `voice-en.md`, `.srt` | the text for the voice, with times and hints |
+| `voice.json` | the spoken text: one part per mood with a direction for the speaker, every line with its second and the second where it must be over |
+| `voice.py` | asks the speech service for a part at a time, cuts it into lines by the time of every letter, lays them down |
+| `speech.py` | what makes a dry voice a voice of a film |
+| `voice-tr.md`, `voice-en.md`, `.srt` | the text to read and the subtitles, written by `voice.py text` |
 
 **Cues.** `cut.json` may list `events` (or be a list): `{ "t": 12.3, "name": "whoosh", "gain": 1, "pan": 0, "seconds": 0.6 }`.
-Names: `key enter whoosh boom riser ferry gulls gull tram engine siren helicopter rain sea quay wind tea cat purr horn skid motorcycle boat plane jet crowd market wings canopy pour v10 gear thunder`.
+Names: `key enter whoosh boom riser ferry gulls gull tram engine siren helicopter rain sea quay wind tea cafe bite cat purr horn skid motorcycle boat plane jet crowd market wings canopy pour v10 gear thunder`.
 A name that is listed replaces all default cues of that name (`gain` 0 silences one); other names keep their defaults.
 A `whoosh` and a `jet` are loudest at `t`, a `riser` ends at `t`, everything else starts there.
 
-**Voice.** One file that starts with the film. Music sinks by 8 dB and the cued sounds by 3 dB while it speaks.
+**Voice.** One request per part, so that the lines hear each other. A take that says something else than the text (services repeat themselves now and then) is asked for again with another `--seed`; listen with a speech recogniser, not only with the eyes. Every line comes at the same loudness of its words; the bed sinks only as far as the words need (9 dB below them, 4 to 11 dB down), slowly, and stays down between lines that follow each other.
+
+**Soft ends.** A sound that breaks off hurts: cues die away under the next one (`recorded` in `events.py`), and where the picture falls silent (after the quick looks, before the calm) the last second rings on in a hall (`die_away` in `mix.py`).
 
 **Credits** the film has to carry (CC BY recordings in the mix): the authors of `animal.gull` and `animal.gull-laugh` (CC BY 4.0) and of `weather.rain` (CC BY 3.0), as listed in [`public/sounds/README.md`](../../../public/sounds/README.md).
 

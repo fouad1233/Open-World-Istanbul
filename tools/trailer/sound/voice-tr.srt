@@ -1,83 +1,131 @@
 1
-00:00:03,900 --> 00:00:07,400
-Bu bir film değil. Bir tarayıcı oyunu.
+00:00:04,150 --> 00:00:05,750
+Bu bir film değil...
 
 2
-00:00:08,300 --> 00:00:12,000
-Yirmi bir bin beş yüz seksen iki kilometre yol.
+00:00:05,850 --> 00:00:07,800
+Bir tarayıcı oyunu.
 
 3
-00:00:12,500 --> 00:00:16,000
-Beş yüz seksen dört bin bina.
+00:00:09,200 --> 00:00:12,300
+Yirmi bir bin beş yüz seksen iki kilometre yol.
 
 4
-00:00:17,200 --> 00:00:20,200
-Bütün İstanbul. Bire bir.
+00:00:13,200 --> 00:00:16,400
+Beş yüz seksen dört bin bina.
 
 5
-00:00:21,700 --> 00:00:25,600
-Binaları yapay zekâ modelledi. Elle değil, kodla.
+00:00:17,050 --> 00:00:18,900
+Bütün İstanbul.
 
 6
-00:00:27,400 --> 00:00:31,600
-İki yüz kırk beş bin satır. Saymaktan yorulduk.
+00:00:19,200 --> 00:00:21,100
+Bire bir.
 
 7
-00:00:33,200 --> 00:00:37,600
-Ayasofya, Kız Kulesi, Köprü, tramvay... Hepsi yerinde.
+00:00:21,450 --> 00:00:23,750
+Binaları yapay zekâ modelledi.
 
 8
-00:00:37,900 --> 00:00:41,600
-Yağmuru bile var. Üstelik ıslanmıyorsun.
+00:00:23,850 --> 00:00:24,600
+Elle değil.
 
 9
-00:00:43,900 --> 00:00:44,900
-Sür.
+00:00:24,650 --> 00:00:25,400
+Kodla.
 
 10
-00:00:46,800 --> 00:00:47,800
-Kaç.
+00:00:28,200 --> 00:00:30,000
+Ayasofya yerinde.
 
 11
-00:00:49,700 --> 00:00:50,700
-Uç.
+00:00:30,600 --> 00:00:32,000
+Kız Kulesi yerinde.
 
 12
-00:00:52,500 --> 00:00:53,500
-Atla.
+00:00:32,950 --> 00:00:34,400
+Balıkçılar da yerinde.
 
 13
-00:00:55,400 --> 00:00:59,200
-Trafiği de ekledik. Özür dileriz.
+00:00:37,850 --> 00:00:38,950
+Yağmuru bile var.
 
 14
-00:01:01,400 --> 00:01:03,900
-Ya da otur, bir çay iç.
+00:00:39,050 --> 00:00:40,700
+Üstelik ıslanmıyorsun.
 
 15
-00:01:05,000 --> 00:01:07,200
-Sınırları zorladık.
+00:00:40,850 --> 00:00:42,600
+Kedisiz İstanbul olmaz.
 
 16
-00:01:07,800 --> 00:01:10,600
-Native derledik.
+00:00:43,850 --> 00:00:45,100
+Sür.
 
 17
-00:01:11,200 --> 00:01:14,400
-APK'sını bile derledik.
+00:00:46,760 --> 00:00:48,000
+Kaç.
 
 18
-00:01:15,900 --> 00:01:17,500
-Open World İstanbul.
+00:00:49,780 --> 00:00:50,900
+Uç.
 
 19
-00:01:17,600 --> 00:01:18,700
-Ücretsiz.
+00:00:52,430 --> 00:00:53,700
+Atla.
 
 20
-00:01:19,500 --> 00:01:22,500
-Tarayıcıda, Windows'ta, Mac'te, Android'de.
+00:00:55,250 --> 00:00:56,800
+Trafiği de unutmadık.
 
 21
-00:01:22,800 --> 00:01:25,100
-Çayı biz koyduk.
+00:00:56,850 --> 00:00:57,950
+Özür dileriz.
+
+22
+00:00:58,050 --> 00:00:59,400
+Ama çaresi var.
+
+23
+00:01:01,300 --> 00:01:03,000
+Ya da otur...
+
+24
+00:01:03,750 --> 00:01:05,200
+Simit ye...
+
+25
+00:01:06,000 --> 00:01:07,700
+Kediyi sev...
+
+26
+00:01:08,700 --> 00:01:10,800
+Çayını iç.
+
+27
+00:01:11,550 --> 00:01:13,600
+Sınırları zorladık.
+
+28
+00:01:14,100 --> 00:01:17,100
+Native derledik.
+
+29
+00:01:17,800 --> 00:01:20,900
+APK'sını bile derledik.
+
+30
+00:01:22,500 --> 00:01:24,100
+Open World İstanbul.
+
+31
+00:01:24,250 --> 00:01:25,400
+Ücretsiz.
+
+32
+00:01:25,500 --> 00:01:29,200
+Tarayıcıda, Windows'ta, Mac'te, Android'de.
+
+33
+00:01:29,450 --> 00:01:31,700
+Çayı koyduk. Bekleriz.
