@@ -2,6 +2,8 @@
 
 /** Puts the player, unseen, at `at` and remembers where `at` lies in the world. */
 async function base(g, at, heading = 0) {
+  // The jet's water keeps rising until somebody stops it.
+  await g.eval(() => window.__sky?.spray?.stop());
   await g.go(at, heading);
   await g.eval((ll) => {
     const p = window.__qa.service('world').toLocal(ll);
@@ -50,13 +52,6 @@ const craft = (id, at, way) => ({
 const LEVENT = [41.0832, 29.01], BRIDGE = [41.04537, 29.03417], GALATA = [41.02563, 28.97421], MOSQUE = [41.016069, 28.96403];
 const STEPS = [41.019726, 29.007939], STRAIT = [41.0418, 29.0296], OVER = [41.0392, 29.0298];
 
-/* ---- helicopter between the towers ---- */
-const heli = (time, way, from, fov) => ({
-  ...craft('helicopter-news', LEVENT, way), time, weather: 'few-clouds', seconds: 2.2, follow: 'vehicle', turn: false, preroll: 1,
-  camera: [{ t: 0, from: from[0], look: [0, 1.6, 0], fov }, { t: 2.2, from: from[1], look: [0, 1.6, 0], fov }],
-});
-const HELI = { e: 190, u: 268, n: -75, heading: 270, speed: 34, climb: 1, turn: 6, pitch: -0.12, bank: 0.12, bankRate: 0.1 };
-
 /* ---- the jet under the bridge ---- */
 const along = (s, right) => [0.423 * s + 0.906 * right, 0.906 * s - 0.423 * right];
 const spray = (w, t) => {
@@ -70,13 +65,21 @@ const wet = (one) => ({ ...one, each: spray, setup: async (g) => (await g.eval(`
 const STRAIT_N = 25;
 const jetWay = (s, right, u, speed, bank) => {
   const [e, n] = along(s, right);
-  return { e, n, u, heading: STRAIT_N, speed, bank, bankRate: -bank * 0.6, tail: 7, size: 1.3 };
+  return { e, n, u, heading: STRAIT_N, speed, bank, bankRate: -bank * 0.6 };
 };
+/** Water torn up behind the jet. */
+const fountain = (w, t) => {
+  window.__drive(w, t);
+  const s = window.__sky, p = s.v.position, h = (w.heading * Math.PI) / 180, at = { x: p.x - Math.sin(h) * 7, y: 0.4, z: p.z + Math.cos(h) * 7 };
+  (s.spray ??= window.__qa.service('vfx').emitter('spray', at, { rate: 900, scale: 5 })).move(at);
+  if (t >= 1.95) s.spray.stop();
+};
+
 const jet = () => {
   const one = wet(craft('jet-fighter', BRIDGE, jetWay(-150, 0, 5.5, 150, -0.2)));
   const [e, n] = along(14, -18), [le, ln] = along(0, 0);
   return {
-    ...one, time: 19.5, weather: 'few-clouds', seconds: 2, preroll: 0.5, follow: 'vehicle', turn: false,
+    ...one, each: fountain, time: 19.5, weather: 'few-clouds', seconds: 2, preroll: 0.5, follow: 'vehicle', turn: false,
     setup: async (g) => {
       await one.setup(g);
       // Kinematic, the jet keeps its wheels out.
@@ -94,25 +97,23 @@ const jet = () => {
 /* ---- the leap from Galata Tower ---- */
 const out = (bearing, r, u) => [Math.sin((bearing * Math.PI) / 180) * r, u, Math.cos((bearing * Math.PI) / 180) * r];
 const leap = (w, t) => {
-  const s = window.__sky, p = window.__qa.player, a = (w.bearing * Math.PI) / 180, k = t + w.lead;
-  const r = 9.4 + w.push * k, u = w.y + w.up * k - w.fall * k * k;
-  p.position.x = s.x + Math.sin(a) * r;
-  p.position.y = u;
-  p.position.z = s.z - Math.cos(a) * r;
-  p.yaw = -a;
+  const s = window.__sky, a = (w.bearing * Math.PI) / 180, k = t + w.lead, r = 9.4 + w.push * k;
+  window.__qa.player.hold({ x: s.x + Math.sin(a) * r, y: w.y + w.up * k - w.fall * k * k, z: s.z - Math.cos(a) * r, yaw: -a }, 'fall');
 };
 /** The camera stays by the gallery, behind and above, and looks after him: he shrinks towards the streets. */
 const jump = (bearing) => ({
   at: GALATA, time: 19.4, weather: 'few-clouds', seconds: 2.2, watch: 'player', preroll: 0.05,
-  each: leap, arg: { bearing, y: 80.5, push: 6, up: 4, fall: 4, lead: 0.4 },
+  each: leap, arg: { bearing, y: 80.5, push: 6, up: 4, fall: 3.3, lead: 0.4 },
   setup: async (g) => {
     await base(g, GALATA, bearing);
-    await g.eval(async (b) => {
-      const qa = window.__qa, a = (b * Math.PI) / 180, s = window.__sky;
-      qa.player.beginActivity('leap', { position: [s.x + Math.sin(a) * 12, 81, s.z - Math.cos(a) * 12], yaw: -a, animation: 'fall' });
+    // An activity keeps the walker from falling by itself: he is where `each` holds him.
+    await g.eval((b) => {
+      const s = window.__sky, a = (b * Math.PI) / 180;
+      window.__qa.player.beginActivity('leap', { position: [s.x + Math.sin(a) * 12, 81.5, s.z - Math.cos(a) * 12], yaw: -a, animation: 'fall' });
     }, bearing);
+    await g.eval(`(${leap})(${JSON.stringify({ bearing, y: 80.5, push: 6, up: 4, fall: 3.3, lead: 0.4 })}, 0)`);
   },
-  camera: [[0, 9.5, 83.4], [1.1, 12.5, 83.2], [2.2, 15.5, 81.5]].map(([t, r, u], i) => ({ t, from: out(bearing, r, u), look: out(bearing, 7 - i * 2.5, -1.4 + i * 0.7), fov: 72 })),
+  camera: [[0, 9.5, 83.4], [1.1, 14, 82.4], [2.2, 20, 78]].map(([t, r, u], i) => ({ t, from: out(bearing, r, u), look: out(bearing, 7 - i * 2.5, -1.4 + i * 0.7), fov: 72 })),
 });
 
 /* ---- under the canopy ---- */
@@ -178,12 +179,12 @@ const tea = () => {
 };
 
 export const SHOTS = {
+  jet: jet(),
   'heli-levent': {
     ...craft('helicopter-news', LEVENT, { e: 190, u: 268, n: -75, heading: 270, speed: 34, climb: 1, turn: 10, pitch: -0.12, bank: 0.32, bankRate: 0.08 }),
     time: 20.1, weather: 'few-clouds', seconds: 2.2, follow: 'vehicle', turn: false, preroll: 1,
     camera: [{ t: 0, from: [9, -1.5, -15], look: [0, 1.6, 0], fov: 46 }, { t: 2.2, from: [1, 0, -14], look: [0, 1.6, 0], fov: 46 }],
   },
-  jet: jet(),
   jump: jump(250),
   parachute: parachute(19.6, 2, [{ t: 0, from: [4.4, 2.2, -8.4], look: [-2.4, 2.8, 5], fov: 62 }, { t: 2.2, from: [1.8, 2.8, -7.6], look: [-2.4, 2.8, 5], fov: 62 }]),
   speedboat: {
