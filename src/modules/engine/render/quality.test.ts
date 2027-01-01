@@ -14,7 +14,9 @@ describe('quality', () => {
 
   it('guesses from the graphics card', () => {
     expect(guessLevel({ gpu: card('nvidia lovelace'), ...desk })).toEqual({ level: 'high', max: 'ultra' });
-    expect(guessLevel({ gpu: card('apple metal-3'), ...desk }).level).toBe('high');
+    const mac = (chip?: string) => guessLevel({ gpu: card('apple metal-3'), ...desk, ...(chip && { chip: `ANGLE (Apple, ANGLE Metal Renderer: ${chip}, Unspecified Version)` }) });
+    expect([mac('Apple M1'), mac('Apple M1 Max'), mac('Apple M3'), mac('Apple M4 Pro'), mac()].map((m) => m.level)).toEqual(['low', 'high', 'medium', 'high', 'medium']);
+    expect(mac('Apple M1').max).toBe('ultra');
     expect(guessLevel({ gpu: card('intel gen-12lp'), ...desk })).toEqual({ level: 'medium', max: 'high' });
     expect(guessLevel({ gpu: card('SwiftShader', { software: true }), ...desk })).toEqual({ level: 'low', max: 'low' });
     expect(guessLevel({ gpu: card('qualcomm adreno-7xx'), mobile: true, memory: 8, cores: 8 })).toEqual({ level: 'medium', max: 'medium' });
