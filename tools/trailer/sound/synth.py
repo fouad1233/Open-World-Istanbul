@@ -84,6 +84,17 @@ def whoosh(seconds=0.6):
     return fade(np.stack([x * np.cos(t * np.pi / 2), x * np.sin(t * np.pi / 2)], 1), 0.01, 0.03)
 
 
+def jet(seconds=2.4):
+    """A jet tears past: loudest at a third of its length, then deeper and long in dying away."""
+    t = _t(seconds) / seconds
+    hiss = _moving_band(seconds, lambda p: 3200 if p < 0.3 else 650 + 2550 * np.exp(-(p - 0.3) * 9), 0.9, 11)
+    roar = filt(_noise(seconds, 12), 45, 420)
+    x = 0.55 * hiss + 0.9 * roar / np.abs(roar).max()
+    x = np.tanh(1.5 * x * np.where(t < 1 / 3, (3 * t) ** 3.5, np.exp(-(t - 1 / 3) * 4.2)))
+    side = np.clip((t - 1 / 3) * 5 + 0.5, 0.1, 0.9) * np.pi / 2
+    return fade(np.stack([x * np.cos(side), x * np.sin(side)], 1), 0.01, 0.3)
+
+
 def key(seed=0, heavy=False):
     """One key of a keyboard: the click of the switch, then the softer return."""
     out = np.zeros(int(0.14 * SR))

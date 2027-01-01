@@ -35,8 +35,16 @@ RECORDED = {
     'helicopter': ('rotor', 0, 2.8, 0.34, True),
     'boat': ('outboard', 1, 2.0, 0.26, True),
     'plane': ('propeller', 1, 2.4, 0.28, True),
+    'crowd': ('people.crowd', 0, 2.5, 0.16, True),
+    'market': ('people.market', 0, 1.5, 0.2, True),
+    'wings': ('animal.pigeon-wings', 0, None, 0.2, False),
+    'canopy': ('body.parachute', 0, None, 0.3, False),
+    'pour': ('home.pour', 0, 1.4, 0.12, False),
+    'v10': ('v10', 2, 2.4, 0.28, True),
+    'gear': ('vehicle.gear-race', 0, None, 0.2, False),
+    'thunder': ('weather.thunder', 0, 3.0, 0.3, False),
 }
-MADE = {'key': 0.22, 'enter': 0.4, 'whoosh': 0.24, 'boom': 0.62, 'riser': 0.2}
+MADE = {'key': 0.22, 'enter': 0.4, 'whoosh': 0.24, 'boom': 0.62, 'riser': 0.2, 'jet': 0.5}
 ALIASES = {'keys': 'key', 'click': 'key', 'key_click': 'key', 'ferry horn': 'ferry', 'ferry_horn': 'ferry',
            'tram bell': 'tram', 'tram_bell': 'tram', 'tea glass': 'tea', 'tea_glass': 'tea', 'glass': 'tea',
            'moto': 'motorcycle', 'outboard': 'boat', 'propeller': 'plane', 'police': 'siren', 'surf': 'sea'}
@@ -97,6 +105,10 @@ def render(cues, length):
             # t is the cut: the loudest point of the whoosh lies on it
             size = seconds or 0.6
             place(bus, synth.whoosh(size), t - 0.6 * size, gain * MADE[name], pan)
+        elif name == 'jet':
+            # t is the moment it is next to us
+            size = seconds or 2.4
+            place(bus, synth.jet(size), t - size / 3, gain * MADE[name], pan)
         elif name == 'riser':
             size = seconds or 2.0
             place(bus, synth.riser(size), t - size, gain * MADE[name], pan)

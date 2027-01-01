@@ -31,7 +31,9 @@ export function shutter(game) {
   // White on the screen stands for anything from white to a lamp. Counting it as six times as bright keeps lamps alive in their streaks;
   // the way back is exact, so what stands still does not change.
   const take = build('c = light(c); o = vec4(c / (1. - .84 * top(c)) * share, share);');
-  const give = build('c = max(c, 0.); o = vec4(screen(c / (1. + .84 * top(c))), 1.);');
+  // Less than one step of a screen as noise: a mean of many pictures has lost the noise of the game, and a dusk sky would show bands.
+  const give = build(`c = max(c, 0.); vec2 p = gl_FragCoord.xy; float n = fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715))));
+    o = vec4(screen(c / (1. + .84 * top(c))) + (n - .5) / 255., 1.);`);
   const texture = (format, type, inner) => {
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);

@@ -25,9 +25,9 @@ python3 tools/trailer/sound/check.py --out <folder>
 | `voice-tr.md`, `voice-en.md`, `.srt` | the text for the voice, with times and hints |
 
 **Cues.** `cut.json` may list `events` (or be a list): `{ "t": 12.3, "name": "whoosh", "gain": 1, "pan": 0, "seconds": 0.6 }`.
-Names: `key enter whoosh boom riser ferry gulls gull tram engine siren helicopter rain sea quay wind tea cat purr horn skid motorcycle boat plane`.
+Names: `key enter whoosh boom riser ferry gulls gull tram engine siren helicopter rain sea quay wind tea cat purr horn skid motorcycle boat plane jet crowd market wings canopy pour v10 gear thunder`.
 A name that is listed replaces all default cues of that name (`gain` 0 silences one); other names keep their defaults.
-A `whoosh` peaks at `t`, a `riser` ends at `t`, everything else starts there.
+A `whoosh` and a `jet` are loudest at `t`, a `riser` ends at `t`, everything else starts there.
 
 **Voice.** One file that starts with the film. Music sinks by 8 dB and the cued sounds by 3 dB while it speaks.
 
