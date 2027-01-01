@@ -131,16 +131,15 @@ const sipping = (keys, t) => {
   while (i < keys.length - 1 && keys[i][0] < t) i++;
   const [t0, a] = keys[i - 1], [t1, b] = keys[i], k = Math.min(1, Math.max(0, (t - t0) / (t1 - t0)));
   window.__pose2('sit-tea', 9, a + (b - a) * k);
-  // At rest the glass sits a little lower in his fingers than in the game, so that its red shows. At his mouth it is tipped towards
-  // the lips, about the place where the fingers hold it, so that the rim reaches them and the glass never leaves the hand.
+  // The glass sits a little lower in his fingers than in the game, so that its red shows; at his mouth the rim is taken the last
+  // centimetres to the lips, which the clip leaves free.
   const him = window.__qa.player.character, model = him.models[0]?.root;
   if (!model) return;
   const head = him.bone('head', { x: 0, y: 0, z: 0 }), Vector = model.position.constructor;
-  const lips = new Vector(head.x - Math.sin(him.yaw) * 0.105, head.y - 0.062, head.z - Math.cos(him.yaw) * 0.105).applyMatrix4(model.matrix.clone().invert());
-  const w = Math.min(1, Math.max(0, Math.min((t - 0.7) / 0.4, (2.25 - t) / 0.35))), axis = new Vector(lips.z, 0, -lips.x).normalize();
+  const lips = new Vector(head.x - Math.sin(him.yaw) * 0.125, head.y - 0.062, head.z - Math.cos(him.yaw) * 0.125).applyMatrix4(model.matrix.clone().invert());
+  const w = Math.min(1, Math.max(0, Math.min((t - 0.7) / 0.4, (2.25 - t) / 0.35)));
   for (const part of model.children) {
-    part.position.y = -0.02 * (1 - w);
-    part.quaternion.setFromAxisAngle(axis, w * (0.75 + 0.25 * Math.min(1, Math.max(0, (t - 1.1) / 0.8))));
+    part.position.set(lips.x * w, -0.02 * (1 - w) + (lips.y - 0.03) * w, lips.z * w);
     part.updateMatrix();
   }
 };

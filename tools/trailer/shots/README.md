@@ -9,6 +9,9 @@ flowchart LR
   T[streets.mjs<br/>life of the city] --> S
   D[drive.mjs<br/>cars, police, screens] --> S
   K[sky.mjs<br/>air, sea, tea] --> S
+  C[calm.mjs<br/>tea table, simit, cat] --> S
+  U[tall.mjs<br/>upright, for the phone] --> S
+  P & W & T & D & K & C -->|seen anew| U
   Q[../../qa/play/film.mjs<br/>ride, fly] --> D & K
   O[../path.mjs<br/>orbit] --> P & W & T
 ```
@@ -21,6 +24,7 @@ flowchart LR
 | `drive.mjs` | with the interface of the game: taxi, chase, motorbike, the three long rides on the screens |
 | `sky.mjs` | helicopter, stunt plane, leap, parachute, boat, carpet, the tea |
 | `calm.mjs` | the calm part, close up: his tea at a table by the water, a bite into a simit, a hand on a cat; the furniture of the kit is set up by the shot, and the second of the clip is given to the body before every step |
+| `tall.mjs` | 1080 x 1920 for a phone held upright (`--size 1080x1920`): shots of the other files with cameras of their own; the words stand between y 280 and 680, the hero below, map and speed at the bottom above y 1560 |
 
 The fields of a shot are described in [`../README.md`](../README.md). Times are cut to `../sound/beats.json`; a shot is filmed half a second longer than the film needs it.
 
