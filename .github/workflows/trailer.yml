@@ -1,0 +1,63 @@
+name: trailer
+
+# Films shots of the trailer on GitHub's Mac, which has a real graphics card (tools/trailer/README.md).
+# What is filmed stands in tools/trailer/order.json. Start: push a commit to the branch release/trailer, or by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['release/trailer']
+
+concurrency:
+  group: trailer
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: tools/trailer
+      - id: plan
+        run: node tools/trailer/plan.mjs >> "$GITHUB_OUTPUT"
+
+  film:
+    needs: plan
+    name: group ${{ matrix.n }}
+    runs-on: macos-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx vite build
+      - run: command -v ffmpeg || brew install ffmpeg
+      - name: Browser
+        run: |
+          npm install -g playwright@1.63.0
+          playwright install chromium
+      - name: Film
+        run: node tools/trailer/shoot.mjs ${{ matrix.args }} --real-card -o shots/trailer
+      - name: What it says
+        if: ${{ !cancelled() }}
+        run: cat shots/trailer/*.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: trailer-${{ matrix.n }}
+          path: shots/trailer
+          compression-level: 0
+          retention-days: 14

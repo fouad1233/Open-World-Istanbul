@@ -1,0 +1,12 @@
+{
+  "size": "1920x1080",
+  "fps": 30,
+  "quality": "ultra",
+  "scale": 1,
+  "stills": false,
+  "groups": [
+    ["galata-golden"],
+    ["bridge-night"],
+    { "ids": ["galata-golden", "bridge-night"], "scale": 1.5, "stills": true }
+  ]
+}
