@@ -18,9 +18,9 @@ Written by `voice.py text` from `voice-reel.json`; seconds of the film.
 | 21.72 | 23.00 | Run. |
 | 24.81 | 25.90 | Fly. |
 | 27.38 | 28.70 | Jump. |
-| 30.15 | 31.75 | We didn't forget the traffic. |
-| 31.80 | 32.80 | Sorry. |
-| 32.50 | 34.10 | But there's a way around it. |
+| 30.50 | 32.15 | We didn't forget the traffic. |
+| 32.15 | 32.85 | Sorry. |
+| 32.70 | 34.20 | But there's a way around it. |
 | 35.95 | 37.25 | Or sit down... |
 | 37.55 | 38.95 | Have a simit... |
 | 39.25 | 40.70 | Pet the cat... |

@@ -40,7 +40,7 @@ python3 tools/trailer/sound/voice.py text                                       
 Names: `key enter boom glide ferry gulls gull tram engine siren helicopter rain sea quay wind tea cafe bite cat purr horn skid motorcycle boat plane crowd market wings canopy pour v10 gear thunder melody`.
 A `glide` (`notes`, `seconds`, `down`) lands at `t`, everything else starts there.
 
-**Voice.** One request per part, so that the lines hear each other. A take that says something else than the text (services repeat themselves now and then) is asked for again with another `--seed`; listen with a speech recogniser, not only with the eyes. Every line comes at the same loudness of its words, and its S is held back (`deess`): in "sür" it was louder than the word; the bed sinks only as far as the words need (9 dB below them, 4 to 11 dB down), slowly, and stays down between lines that follow each other.
+**Voice.** One request per part, so that the lines hear each other. A take that says something else than the text (services repeat themselves now and then) is asked for again with another `--seed`; listen with a speech recogniser, not only with the eyes. Every line comes at the same loudness of its words, and its S is held back (`deess`, a part may say `hiss`): in "sür" it was louder than the word; the bed sinks only as far as the words need (9 dB below them, 4 to 11 dB down), slowly, and stays down between lines that follow each other.
 
 **Soft ends.** A sound that breaks off hurts: cues die away under the next one (`recorded` in `events.py`), and where the picture falls silent (after the quick looks, before the calm) the last second rings on in a hall (`die_away` in `mix.py`).
 

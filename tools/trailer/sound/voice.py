@@ -102,7 +102,7 @@ def lay(parts, takes, lang, edit):
                 was, y = len(y), tighten(y, line[f'pause_{lang}'])
                 size -= (was - len(y)) / SR
             at = start(line, lang)
-            place(bus, film_voice(y, part.get('db', 0), part.get('hall', (1.1, -15))), at - lead)
+            place(bus, film_voice(y, part.get('db', 0), part.get('hall', (1.1, -15)), part.get('hiss', -11)), at - lead)
             over = at + size - line['until']
             late += over > 0
             print(f"{at:6.2f} - {at + size:6.2f}{'  TOO LONG by %.2f' % over if over > 0 else '':18}  {line[lang]}")

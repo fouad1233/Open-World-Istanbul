@@ -136,7 +136,8 @@ def main():
     t = np.arange(len(music)) / SR
     before, after = music * (t < tea + 1)[:, None], music * (t >= back - 0.5)[:, None]
     music = die_away(before, tea, 2.2) + after * np.clip((t - back + 0.12) / 0.1, 0, 1)[:, None]
-    place(music, fade(load(CALM, length=back - tea - 0.2), 0.6, 1.5), tea + 0.3, 0.8)
+    # a phone held upright plays it from a small speaker: more of it there, else the second between two lines is a hole
+    place(music, fade(load(CALM, length=back - tea - 0.2), 0.6, 1.5 if film else 0.9), tea + 0.3, 0.8 if film else 1.15)
 
     cues = events.cue_list(cut)
     glides, cues = [c for c in cues if c['name'] == 'glide'], [c for c in cues if c['name'] != 'glide']
@@ -157,7 +158,7 @@ def main():
         parts = json.loads(book.read_text())['parts']
         total = total * duck(bus, total, parts) + bus
     # soft at the end; shorter where the film may be played in a loop
-    k = 2.2 if film else 0.9
+    k = 2.2 if film else 0.6
     tail = ramp(length, [(0, 0), (length - k, 0), (length - 0.7 * k, -5), (length - 0.4 * k, -14), (length - 0.18 * k, -30), (length - 0.02, -70), (length, -90)])
     loud, peak, gain = master(total * tail, out / 'mix.wav')
     # the stems carry the same gain, so that they add up to the mix before the limiter

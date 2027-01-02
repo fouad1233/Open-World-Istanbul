@@ -1,7 +1,8 @@
-/** The sights of the upright film: Hagia Sophia from the air, the Maiden's Tower by day, the anglers of Galata Bridge, the red tram. */
+/** The sights of the upright film: Hagia Sophia from the air, the Maiden's Tower by day, the anglers of Galata Bridge, the red tram, snow on Galata, a ferry, Süleymaniye at night. */
+import { orbit } from '../path.mjs';
 import { SHOTS as STREETS } from './streets.mjs';
 import { SHOTS as WATER } from './water.mjs';
-import { also, dimmed } from './tall.mjs';
+import { also, dimmed, turned } from './tall.mjs';
 
 const rad = (deg) => (deg * Math.PI) / 180;
 /** [e, n] at `far` metres towards `bearing` from `[e, n]`. */
@@ -90,9 +91,9 @@ const onlyAnglers = () => {
 };
 /**
  * `back` and `side` metres from him (side: away from the water), `up` of the camera above his feet, `turn` of the look from the row
- * towards the water, `rise` of the look in degrees. A warm lamp of our own stands beside the camera: the sun is behind him.
+ * towards the water and `pan` more by the end, `rise` of the look in degrees. A warm lamp of our own stands beside the camera: the sun is behind him.
  */
-const anglers = (time, { back, side, up, turn, rise, fov }) => {
+const anglers = (time, { back, side, up, turn, pan, rise, fov }) => {
   const base = STREETS.anglers;
   const shot = { ...also(base, { then: onlyAnglers.toString() }), time, weather: 'clear', seconds: 2.2, lens: 0.018, sharp: Math.hypot(back, side), preroll: 2, camera: [0, 2.2].map((t) => ({ t })) };
   shot.setup = async (g) => {
@@ -103,7 +104,7 @@ const anglers = (time, { back, side, up, turn, rise, fov }) => {
       // A push towards him with a little slide: the row moves against the city.
       const b = back - i * 0.55, [e, , n] = polar(polar(here, him.bearing, -b, 0).filter((_, j) => j !== 1), him.bearing - 90, side - i * 0.12, 0);
       eye ??= [e + BRIDGE[0], BRIDGE[1] - n];
-      Object.assign(k, { from: [e, y + up, n], look: polar([e, n], heading, 10, y + up + 10 * Math.tan(rad(rise))), fov });
+      Object.assign(k, { from: [e, y + up, n], look: polar([e, n], heading + i * pan, 10, y + up + 10 * Math.tan(rad(rise))), fov });
     });
     await g.eval(([p, at]) => {
       window.__tallEye = p;
@@ -113,7 +114,7 @@ const anglers = (time, { back, side, up, turn, rise, fov }) => {
   shot.after = async (g) => {
     await g.eval(() => (window.__tallLamp?.remove(), (window.__tallLamp = null)));
   };
-  return dimmed(shot, 1.35);
+  return dimmed(shot, 0.95);
 };
 
 /* ---- the tram comes towards us through İstiklal ---- */
@@ -149,6 +150,11 @@ const GULLS = [[-7, 8, 78], [8, 10, 70], [10, 13, 55], [-11, 12, 62], [3, 6, 88]
 export const SHOTS = {
   'tall-sophia': dimmed(sophia(18.2, [236, 280, 150, 82, 40], [250, 240, 132, 78, 40]), 1.25),
   'tall-maiden': maiden(10, { bearing: 125, far: 140, near: 102, places: GULLS }),
-  'tall-anglers': anglers(18.5, { back: 2.8, side: 1.1, up: 1.25, turn: 18, rise: 5, fov: 60 }),
+  // From behind: seen from the side his hands show a handle without its rod.
+  'tall-anglers': anglers(18.5, { back: 2.1, side: 2.3, up: 1.25, turn: 47, pan: 3, rise: 5, fov: 60 }),
   'tall-tram': tram(18.8, { from: 25.5, off: -1, high: 2.3, lookHigh: 2.15, fov: 36 }),
+  // One second each: they pass behind the names of the systems.
+  'tall-snow': dimmed({ ...STREETS.snow, setup: async () => {}, time: 16.2, seconds: 1.6, camera: orbit({ radius: 104, up: [100, 94], lookUp: 74, from: 300, to: 324, seconds: 1.6, fov: 60 }) }, 1.5),
+  'tall-ferry': turned(WATER.ferry, 1.6, [[-30, 2.2, -6], [-80, 10, -22], 52], [[-33, 2.4, -3], [-70, 10, -20], 52]),
+  'tall-suleymaniye': turned(WATER.suleymaniye, 1.6, [[1080, 9, 400], [0, 72, 0], 16], [[1040, 11, 500], [0, 72, 0], 15]),
 };

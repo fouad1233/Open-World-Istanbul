@@ -18,9 +18,9 @@ Written by `voice.py text` from `voice-reel.json`; seconds of the film.
 | 21.72 | 23.00 | Kaç. |
 | 24.81 | 25.90 | Uç. |
 | 27.38 | 28.70 | Atla. |
-| 30.15 | 31.75 | Trafiği de unutmadık. |
-| 31.80 | 32.80 | Özür dileriz. |
-| 32.90 | 34.10 | Ama çaresi var. |
+| 30.55 | 32.15 | Trafiği de unutmadık. |
+| 31.98 | 32.85 | Özür dileriz. |
+| 32.95 | 34.20 | Ama çaresi var. |
 | 35.95 | 37.25 | Ya da otur... |
 | 37.55 | 38.95 | Simit ye... |
 | 39.25 | 40.70 | Kediyi sev... |

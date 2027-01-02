@@ -18,18 +18,18 @@
     { "id": "campus", "say": "[deep, slow, calm narration, dry amusement]", "lines": [
       {"at": 15.6, "until": 17.0, "tr": "GTÜ bile var.", "en": "Even a campus.", "say_tr": "Geteü bile var.", "pause_tr": 0.05, "at_en": 15.35}
     ] },
-    { "id": "storm", "db": 8, "most": 5, "hall": [1.5, -14], "lines": [
+    { "id": "storm", "db": 8, "most": 5, "hall": [1.5, -14], "hiss": -18, "lines": [
       {"at": 18.8, "until": 20.1, "tr": "Sür.", "en": "Drive."},
       {"at": 21.72, "until": 23.0, "tr": "Kaç.", "en": "Run."},
       {"at": 24.81, "until": 25.9, "tr": "Uç.", "en": "Fly."},
       {"at": 27.38, "until": 28.7, "tr": "Atla.", "en": "Jump."}
     ] },
     { "id": "traffic", "db": 2, "most": 8, "lines": [
-      {"at": 30.15, "until": 31.75, "tr": "Trafiği de unutmadık.", "en": "We didn't forget the traffic."},
-      {"at": 31.8, "until": 32.8, "tr": "Özür dileriz.", "en": "Sorry."},
-      {"at": 32.9, "until": 34.1, "tr": "Ama çaresi var.", "en": "But there's a way around it.", "at_en": 32.5}
+      {"at": 30.55, "until": 32.15, "tr": "Trafiği de unutmadık.", "en": "We didn't forget the traffic.", "at_en": 30.5},
+      {"at": 31.98, "until": 32.85, "tr": "Özür dileriz.", "en": "Sorry.", "at_en": 32.15},
+      {"at": 32.95, "until": 34.2, "tr": "Ama çaresi var.", "en": "But there's a way around it.", "at_en": 32.7}
     ] },
-    { "id": "calm", "db": -2, "hall": [1.3, -13], "lines": [
+    { "id": "calm", "db": 0.5, "most": 6, "hall": [1.3, -13], "lines": [
       {"at": 35.95, "until": 37.25, "tr": "Ya da otur...", "en": "Or sit down..."},
       {"at": 37.55, "until": 38.95, "tr": "Simit ye...", "en": "Have a simit..."},
       {"at": 39.25, "until": 40.7, "tr": "Kediyi sev...", "en": "Pet the cat..."},
@@ -40,7 +40,7 @@
       {"at": 44.7, "until": 46.2, "tr": "Native derledik.", "en": "We built it native."},
       {"at": 46.3, "until": 48.05, "tr": "APK'sını bile derledik.", "en": "We even built the APK."}
     ] },
-    { "id": "call", "db": 2, "most": 7, "lines": [
+    { "id": "call", "db": 4, "most": 7, "lines": [
       {"at": 48.25, "until": 52.0, "tr": "Tarayıcıda, Windows'ta, Mac'te, Android'de.", "en": "In your browser. On Windows, Mac and Android."},
       {"at": 52.1, "until": 53.1, "tr": "Ücretsiz.", "en": "Free."}
     ] },

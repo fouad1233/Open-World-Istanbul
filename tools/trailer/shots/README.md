@@ -27,7 +27,7 @@ flowchart LR
 | `sky.mjs` | helicopter, stunt plane, leap, parachute, boat, carpet, the tea |
 | `calm.mjs` | the calm part, close up: his tea at a table by the water, a bite into a simit, a hand on a cat; the furniture of the kit is set up by the shot, and the second of the clip is given to the body before every step |
 | `tall.mjs` | 1080 x 1920 for a phone held upright (`--size 1080x1920`): shots of the other files with cameras of their own; the words stand between y 280 and 680, the hero below, map and speed at the bottom above y 1560. Its helpers (`turned`, `hud`, `also`, `lit`, `dimmed`, `close`) are shared with the three files below |
-| `tall-sights.mjs` | upright: Hagia Sophia, the Maiden's Tower by day, the anglers (the camera is set from where the nearest one really stands), the red tram |
+| `tall-sights.mjs` | upright: Hagia Sophia, the Maiden's Tower by day, the anglers (the camera is set from where the nearest one really stands), the red tram; one second each of snow, a ferry and Süleymaniye at night |
 | `tall-rain.mjs` | upright: a taxi in the rain on its day lights (#136), he himself walking through it, the gate of the university in Gebze, a cat that turns its head |
 | `tall-jam.mjs` | upright: 43 cars crawling over the Bosphorus Bridge, the motorbike between them, the parachute, the simit |
 
