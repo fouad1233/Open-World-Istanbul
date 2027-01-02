@@ -8,6 +8,8 @@ const LEFT = UPRIGHT ? 90 : 120, FULL = W - 2 * LEFT, LOW = UPRIGHT ? 620 : 964;
 const set = values({ word: 'film', leave: 0, move: [0, 0], grow: 1, hit: 0.8, beat: 0.5, dark: 0.66, tower: [991.5, 271.5, 330], lines: [0.92, 1.16, 2.02], turns: [0.2, 1.38, 2.35, 3.15, 4.1] });
 const say = (tr, en) => (lang === 'tr' ? tr : en);
 const SKY = '#78aaff';
+/** Lines that stand one below the other upright and behind each other on the wide picture. */
+const lines = (tr, en) => (UPRIGHT ? say(tr, en) : [say(tr, en).join(' ')]);
 /** A big word: of this size, or upright as wide as the picture allows. */
 const big = (text, size) => (UPRIGHT ? new Line(text, { size: Math.min(size * 1.25, Line.fit(text, FULL).size) }) : new Line(text, { size }));
 
@@ -40,9 +42,44 @@ const bright = (c, x, y, h, a = 1) => {
 };
 
 /** Every entrance: `(length) => ({ paint(c, t), back(c, t), fast(t) })`. `back` lies below the soft dark of the words; `fast`: when they move so fast that they blur. */
-/** A fact in passing, smaller than the big words: every letter comes up from behind its own foot. */
-const fact = (tr, en) => () => {
-  const text = say(tr, en), size = Math.min(138, (138 * FULL) / new Line(text, { size: 138 }).w), l = new Line(text, { size }), y = LOW - 6;
+/** Lines one below the other, upright each as wide as the picture (but no giants); the last one stands on LOW. */
+const stack = (lines, { width = FULL, most = 236 } = {}) => {
+  const rows = lines.map((r, i) => { const o = { pink: i === lines.length - 1 }, l = Line.fit(r, width, o); return l.size > most ? new Line(r, { size: most, ...o }) : l; });
+  return rows.map((l, i) => ({ l, foot: LOW - rows.slice(i + 1).reduce((sum, r) => sum + r.size * 0.97, 0) }));
+};
+/** A fact in two lines upright, in one line on the wide picture. */
+const fact = (tr, en) => {
+  const lines = say(tr, en);
+  if (!Array.isArray(lines)) return passing(lines);
+  return UPRIGHT ? pair(lines) : passing(lines.join(' '));
+};
+const pair = (lines) => () => {
+  const rows = stack(lines);
+  return {
+    fast: (t) => t < 0.4,
+    paint(c, t) { rows.forEach(({ l, foot }, i) => { const up = rise(t, l.size, { from: i * 0.1, gap: 0.012, take: 0.3 }); l.draw(c, LEFT, foot, { letter: up, stone: up }); }); },
+  };
+};
+/** One more thing on a list is found in its place and ticked off. */
+const ticked = (tr, en) => () => {
+  const [name, state] = say(tr, en), [{ l: low, foot }] = stack([state], { width: 0.8 * FULL, most: 200 }), top = Line.fit(name, FULL, { pink: false }), size = low.size, x = LEFT + low.w + 0.2 * size, at = 0.44;
+  const long = [0.26, 0.9].map((k) => k * size), way = [[x, foot - 0.3 * size], [x + 0.2 * size, foot - 0.08 * size], [x + 0.66 * size, foot - 0.84 * size]];
+  return {
+    fast: (t) => t < 0.4,
+    paint(c, t) {
+      for (const [l, y, from] of [[top, foot - size * 0.97, 0], [low, foot, 0.1]]) { const up = rise(t, l.size, { from, gap: 0.012, take: 0.3 }); l.draw(c, LEFT, y, { letter: up, stone: up }); }
+      const k = (long[0] + long[1]) * out(ramp(t, at, at + 0.24), 2);
+      if (k <= 0) return;
+      c.strokeStyle = PINK; c.lineWidth = 0.15 * size; c.lineCap = c.lineJoin = 'round';
+      c.setLineDash([k, 4 * size]);
+      c.beginPath(); way.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py))); c.stroke();
+      c.setLineDash([]);
+    },
+  };
+};
+/** Smaller than the big words: every letter comes up from behind its own foot. */
+const passing = (text) => () => {
+  const size = Math.min(138, (138 * FULL) / new Line(text, { size: 138 }).w), l = new Line(text, { size }), y = LOW - 6;
   const up = (q, g, i) => {
     const k = out(ramp(t0, i * 0.014, i * 0.014 + 0.36));
     if (k <= 0) return false;
@@ -330,48 +367,57 @@ const WORDS = {
   },
   roads: fact('21.582 KM YOL.', '21,582 KM OF ROAD.'),
   houses: fact('584.659 BİNA.', '584,659 BUILDINGS.'),
-  /** Two lines as wide as the picture, for a fact that is too long for one. */
-  carpet() {
-    const rows = say(['UÇAN HALI', 'BİLE VAR.'], ['EVEN A', 'FLYING CARPET.']).map((r, i) => Line.fit(r, FULL, { pink: i === 1 })), feet = [LOW - rows[1].size * 0.97, LOW];
-    return {
-      fast: (t) => t < 0.4,
-      paint(c, t) { rows.forEach((l, i) => { const up = rise(t, l.size, { from: i * 0.1, gap: 0.012, take: 0.3 }); l.draw(c, LEFT, feet[i], { letter: up, stone: up }); }); },
-    };
-  },
+  carpet: fact(['UÇAN HALI', 'BİLE VAR.'], ['EVEN A', 'FLYING CARPET.']),
+  sophia: ticked(['AYASOFYA', 'YERİNDE'], ['HAGIA SOPHIA', 'CHECK']),
+  maiden: ticked(['KIZ KULESİ', 'YERİNDE'], ['MAIDEN’S TOWER', 'CHECK']),
+  anglers: ticked(['BALIKÇILAR DA', 'YERİNDE'], ['THE ANGLERS', 'CHECK']),
+  dry: fact(['ÜSTELİK', 'ISLANMIYORSUN.'], ['AND YOU', 'STAY DRY.']),
+  campus: fact(['GTÜ', 'BİLE VAR.'], ['EVEN', 'A CAMPUS.']),
+  cats: fact(['KEDİSİZ İSTANBUL', 'OLMAZ.'], ['NO CATS,', 'NO ISTANBUL.']),
+  jam: fact(['TRAFİĞİ DE', 'UNUTMADIK.'], ['WE DIDN’T FORGET', 'THE TRAFFIC.']),
+  sorry: fact(['ÖZÜR', 'DİLERİZ.'], ['SORRY', 'ABOUT THAT.']),
+  way: fact(['AMA', 'ÇARESİ VAR.'], ['BUT THERE’S A', 'WAY AROUND IT.']),
   hoods: fact('703 MAHALLE.', '703 NEIGHBOURHOODS.'),
   vehicles: fact('123 ARAÇ.', '123 VEHICLES.'),
-  weather: fact('YAĞMURU BİLE VAR.', 'IT EVEN RAINS.'),
+  weather: fact(['YAĞMURU', 'BİLE VAR.'], ['IT EVEN', 'RAINS.']),
   sit: calm('YA DA OTUR.', 'OR SIT DOWN.'),
   simit: calm('SİMİT YE.', 'HAVE A SIMIT.'),
   stroke: calm('KEDİYİ SEV.', 'PET THE CAT.'),
   tea: calm('ÇAYINI İÇ.', 'DRINK YOUR TEA.'),
   /** Two limits stand there. The word gets wider, they bend, they give way. */
   limits() {
-    const s = say('SINIRLARI ZORLADIK.', 'WE PUSHED THE LIMITS.'), l = Line.fit(s, FULL), push = 0.78, high = l.size * 1.5;
+    const rows = stack(lines(['SINIRLARI', 'ZORLADIK.'], ['WE PUSHED', 'THE LIMITS.']), { most: 400 }), l = rows.at(-1).l, push = 0.78, high = LOW - rows[0].foot + l.size * (UPRIGHT ? 1.3 : 1.5);
     return {
       fast: (t) => t > push && t < push + 0.3,
       paint(c, t) {
-        const k = 0.4 * smooth(ramp(t, 0.05, push)) + 0.6 * clamp(spring(t - push, 2.1, 11), 0, 1.06), width = Math.min(125, Math.round(mix(75, 125, k))), line = new Line(s, { size: l.size, width, tracking: -0.03 }), w = mix(0.6, 1, k) * l.w;
+        const k = 0.4 * smooth(ramp(t, 0.05, push)) + 0.6 * clamp(spring(t - push, 2.1, 11), 0, 1.06), width = Math.min(125, Math.round(mix(75, 125, k))), w = mix(0.6, 1, k) * l.w;
         const shake = t > 0.35 && t < push ? (noise(Math.floor(t * 30)) - 0.5) * 7 * ramp(t, 0.35, push) : 0, wall = 0.33 * W, near = w / 2 + 34, gone = into(ramp(t, push, push + 0.16), 1.5) * W * 0.62;
         c.strokeStyle = CREAM; c.lineWidth = 6; c.lineCap = 'round';
         for (const d of [-1, 1]) {
           const bow = Math.max(0, near - wall) * 2, x = W / 2 + d * (wall + gone), y = LOW + l.size * 0.3, grow = out(ramp(t, 0, 0.25));
           c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + d * bow * (1 - ramp(t, push, push + 0.05)), y - (high * grow) / 2, x, y - high * grow); c.stroke();
         }
-        c.translate(W / 2 + shake, LOW); c.scale(w / line.w, 1);
-        line.draw(c, -line.w / 2, 0, { letter: rise(t, l.size, { gap: 0, take: 0.25 }) });
+        for (const { l: row, foot } of rows) {
+          const line = new Line(row.text, { size: row.size, width, tracking: -0.03, pink: row === l });
+          c.save();
+          c.translate(W / 2 + shake, foot); c.scale((mix(0.6, 1, k) * row.w) / line.w, 1);
+          line.draw(c, -line.w / 2, 0, { letter: rise(t, row.size, { gap: 0, take: 0.25 }) });
+          c.restore();
+        }
       },
     };
   },
   /** A bar of progress runs along the foot, the letters come out of it. */
   native() {
-    const s = say('NATIVE DERLEDİK.', 'WE BUILT IT NATIVE.'), l = Line.fit(s, FULL), take = 0.62;
+    const rows = stack(lines(['NATIVE', 'DERLEDİK.'], ['WE BUILT IT', 'NATIVE.']), { most: 400 }), l = rows.at(-1).l, take = 0.62;
     return {
       paint(c, t) {
         // Real builds wait, then run.
         const steps = [[0, 0], [0.16, 0.24], [0.28, 0.3], [0.44, 0.71], [0.5, 0.74], [take, 1]], i = Math.max(0, steps.findIndex(([at]) => at > t) - 1), last = t >= take ? 1 : mix(steps[i][1], steps[i + 1][1], out(ramp(t, steps[i][0], steps[i + 1][0]), 2)), x = l.w * last;
-        const letter = (q, g) => { const p = g.x + g.w * 0.5; if (p > x) return false; const since = steps.find(([, v]) => v * l.w >= p)?.[0] ?? take, k = out(ramp(t, since - 0.04, since + 0.26)); q.beginPath(); q.rect(-l.size, -l.size * 1.1, l.size * 3, l.size * 1.1 + 1); q.clip(); q.translate(0, (1 - k) * l.size); };
-        l.draw(c, LEFT, LOW, { letter, stone: (q, g, n) => (g.pink ? fall(t, take + 0.32, 260)(q, g) : letter(q, g, n)) });
+        for (const { l: row, foot } of rows) {
+          const letter = (q, g) => { const p = g.x + g.w * 0.5; if (p > x) return false; const since = steps.find(([, v]) => v * l.w >= p)?.[0] ?? take, k = out(ramp(t, since - 0.04, since + 0.26)); q.beginPath(); q.rect(-row.size, -row.size * 1.1, row.size * 3, row.size * 1.1 + 1); q.clip(); q.translate(0, (1 - k) * row.size); };
+          row.draw(c, LEFT, foot, { letter, stone: (q, g, n) => (g.pink ? fall(t, take + 0.32, 260)(q, g) : letter(q, g, n)) });
+        }
         const thin = 1 - out(ramp(t, take + 0.05, take + 0.35), 3);
         c.fillStyle = PINK; c.fillRect(LEFT, LOW + 26, x, 10 * thin);
         c.fillStyle = `rgb(246 239 224 / ${0.3 * thin})`; c.fillRect(LEFT + x, LOW + 26, l.w - x, 10 * thin);
@@ -380,7 +426,7 @@ const WORDS = {
   },
   /** Two halves slide together and lock: packed. */
   apk() {
-    const s = say('APK’SINI DERLEDİK.', 'WE BUILT THE APK.'), l = Line.fit(s, FULL), shut = 0.36, seam = LOW - l.size * 0.343;
+    const rows = stack(lines(['APK’SINI', 'DERLEDİK.'], ['WE BUILT', 'THE APK.']), { most: 400 }), l = rows.at(-1).l, shut = 0.36, seam = UPRIGHT ? LOW - l.size * 0.83 : LOW - l.size * 0.343;
     return {
       fast: (t) => t < shut + 0.05,
       paint(c, t) {
@@ -389,7 +435,7 @@ const WORDS = {
           c.save();
           c.translate(d * (1 - k) * (W + 100), d * ((1 - k) * 30 - press));
           c.beginPath(); c.rect(-W, d < 0 ? 0 : seam, 3 * W, d < 0 ? seam : H); c.clip();
-          l.draw(c, LEFT, LOW, { stone: fall(t, shut + 0.42, 320) });
+          for (const { l: row, foot } of rows) row.draw(c, LEFT, foot, { stone: fall(t, shut + 0.42, 320) });
           c.restore();
         }
         const flash = ramp(rest, 0, 0.02) * (1 - ramp(rest, 0.1, 0.42)), run = out(ramp(rest, 0, 0.34), 3) * (l.w / 2 + 160);
@@ -400,7 +446,7 @@ const WORDS = {
 };
 
 if (!WORDS[set.word]) throw new Error(`no such word: ${set.word}; there are ${Object.keys(WORDS).join(', ')}`);
-const USUAL = { film: 1.8, tab: 2.3, city: 2.1, scale: 2.2, ai: 2.3, code: 2.3, drive: 1.45, run: 1.45, fly: 1.45, jump: 1.6, sit: 2.3, simit: 2, stroke: 2.3, tea: 2.9, limits: 2.6, native: 2.9, apk: 3.2, hoods: 2.2, vehicles: 1.8, weather: 1.45, claim: 3.1, game: 1.5, systems: 5.2, roads: 1.45, houses: 1.45, carpet: 1.4 };
+const USUAL = { film: 1.8, tab: 2.3, city: 2.1, scale: 2.2, ai: 2.3, code: 2.3, drive: 1.45, run: 1.45, fly: 1.45, jump: 1.6, sit: 2.3, simit: 2, stroke: 2.3, tea: 2.9, limits: 2.6, native: 2.9, apk: 3.2, hoods: 2.2, vehicles: 1.8, weather: 1.45, claim: 3.1, game: 1.5, systems: 5.2, roads: 1.45, houses: 1.45, carpet: 1.4, sophia: 1.75, maiden: 1.75, anglers: 1.75, dry: 1.55, campus: 1.55, cats: 1.6, jam: 1.65, sorry: 1.2, way: 1.35 };
 let word = null;
 const around = (paint) => (c, t, length) => {
   if (set.leave) c.globalAlpha = 1 - ramp(t, length - set.leave, length);

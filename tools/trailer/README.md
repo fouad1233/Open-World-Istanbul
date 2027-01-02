@@ -91,7 +91,7 @@ What we have learned about the content: never "all of Istanbul" (the map ends in
 
 ## The upright film
 
-`reel.json` is the same film for a phone held upright: 1080 x 1920, 35 seconds, its own shots (`shots/tall.mjs`), its own edit of the music, and at the end a field for comments in which "link" is typed. The big words stand in the upper third, the hero in the middle; the lowest fifth and the right edge belong to the buttons of the app that shows it.
+`reel.json` is the same film for a phone held upright: 1080 x 1920, 60.0 seconds (so it also fits into one story), its own shots (`shots/tall*.mjs`), its own edit of the music, and at the end a field for comments in which "link" is typed. Most people watch without sound, so every spoken line stands on the picture too. The big words stand in the upper third, the hero in the middle; the lowest fifth and the right edge belong to the buttons of the app that shows it.
 
 ```bash
 node tools/trailer/shoot.mjs tall-galata --size 1080x1920 -o <folder>
@@ -100,7 +100,7 @@ python3 tools/trailer/sound/mix.py --edit reel --voice voice-tr-reel.wav --out <
 node tools/trailer/cut.mjs --cut tools/trailer/reel.json --media <folder> -o reel-tr.mp4
 ```
 
-`graphics/turn.mp4` is `code` with both Ortaköy films, painted with `--seconds 1.55 --set write=-1,-0.6 --set wipe=0.42,1`.
+`graphics/turn.mp4` is `code` with both Ortaköy films, painted with `--seconds 1.55 --set write=-1,-0.6 --set wipe=0.42,1`; `graphics/devices.mp4` is `devices` with `ride-laptop@2.6`, `ride-window@1.5` and `ride-phone@3`, the wide clips.
 
 ## Debugging
 

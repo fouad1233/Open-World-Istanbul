@@ -169,7 +169,7 @@ async function cast({ lines, cars, stars = 0, traffic = 0, touch = false, wet = 
 }
 
 /** Setup and steering of a shot. */
-const play = (spec) => ({
+export const play = (spec) => ({
   preroll: 0.3,
   async setup(g) {
     await g.eval(([lines, code, s]) => {
@@ -182,13 +182,13 @@ const play = (spec) => ({
 
 /** Other people on the road: one car every `gap` metres from `s` on, in changing lanes (`u`), `v` metres a second. */
 const IDS = ['egeli-sedan', 'clia-hatch', 'taxi', 'panel-van', 'kompakt-suv', 'dolmus', 'focal-hatch', 'atmaca-wagon', 'merkur-s', 'transit-van', 'haci-124'];
-const people = (line, n, s, gap, v, lanes, from = 0) => Array.from({ length: n }, (_, i) => ({ id: IDS[(i * 3 + from) % IDS.length], line, s: s + gap * i + ((i * 7) % 5), v: v + ((i * 5) % 4) - 1.5, u: lanes[i % lanes.length] }));
+export const people = (line, n, s, gap, v, lanes, from = 0) => Array.from({ length: n }, (_, i) => ({ id: IDS[(i * 3 + from) % IDS.length], line, s: s + gap * i + ((i * 7) % 5), v: v + ((i * 5) % 4) - 1.5, u: lanes[i % lanes.length] }));
 
 // Lines. The side of the road is that of the lane, `u` metres to the right of it.
 const BRIDGE_NORTH = { via: [[41.0182, 28.9717], [41.0225, 28.9748]], lane: 1 };
 const BRIDGE_SOUTH = { via: [[41.0213, 28.97405], [41.0166, 28.9757]], lane: 1 };
 const SALACAK = { via: [[41.0235, 29.0065], [41.0165, 29.0098]], lane: 1 };
-const TO_EUROPE = { via: [[41.0415, 29.0385], [41.049, 29.0308]], lane: 1 }, TO_ASIA = { via: [[41.049, 29.0308], [41.0415, 29.0385]], lane: 1 };
+export const TO_EUROPE = { via: [[41.0415, 29.0385], [41.049, 29.0308]], lane: 1 }, TO_ASIA = { via: [[41.049, 29.0308], [41.0415, 29.0385]], lane: 1 };
 const TARLABASI = { via: [[41.03756, 28.98412], [41.03553, 28.97562]], lane: 1 };
 
 const DRIFT = { lines: { a: BRIDGE_NORTH }, cars: [{ id: 'taxi', line: 'a', s: 934, v: 13.2, u: [[0, 0], [2.2, 1]], slip: [[0, -0.55], [0.6, -0.9], [2.2, -0.6]], smoke: 2 }] };

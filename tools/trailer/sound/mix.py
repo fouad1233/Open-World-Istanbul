@@ -42,8 +42,8 @@ def percussion(beats):
             continue
         if section == 'scale' and n == 1:
             place(bus, deep, t, 0.10)
-        if section == 'made':
-            late = t > (at['made']['start'] + at['made']['end']) / 2
+        if section in ('claim', 'made'):
+            late = section == 'claim' or t > (at['made']['start'] + at['made']['end']) / 2
             if n == 1:
                 place(bus, deep, t, 0.24 if late else 0.18)
             if late:   # dum - tek - in eighths of the bar
@@ -129,7 +129,7 @@ def main():
     orchestra = load(out / 'music.wav')
     orchestra = np.pad(orchestra, ((0, max(0, int(length * SR) - len(orchestra))), (0, 0)))[:int(length * SR)]
     # the tiptoe is lifted a little so that a phone speaker still carries it; the storm stays on top
-    orchestra *= ramp(length, [(0, 4), (max(0.01, at['made']['start']), 2 if film else 4), (at['play']['start'] - 0.1, 0),
+    orchestra *= ramp(length, [(0, 4), (at['made']['start'], 2 if film else 4), (at['play']['start'] - 0.1, 0),
                                (at['play']['start'], 1), (length, 1)])
     music = orchestra + percussion(beats)
     # the dead stop: orchestra and drums leave only their echo in the calm
@@ -138,7 +138,7 @@ def main():
     music = die_away(before, tea, 2.2) + after * np.clip((t - back + 0.12) / 0.1, 0, 1)[:, None]
     place(music, fade(load(CALM, length=back - tea - 0.2), 0.6, 1.5), tea + 0.3, 0.8)
 
-    cues, source = events.cue_list(beats, cut)
+    cues = events.cue_list(cut)
     glides, cues = [c for c in cues if c['name'] == 'glide'], [c for c in cues if c['name'] != 'glide']
     storm, rest = [c for c in cues if c['t'] < tea - 0.01], [c for c in cues if c['t'] >= tea - 0.01]
     sfx = events.render(rest, length)
@@ -163,7 +163,7 @@ def main():
     # the stems carry the same gain, so that they add up to the mix before the limiter
     for name, x in (('music', music), ('sfx', sfx)):
         save(out / f'{name}.wav', np.clip(x * tail * gain, -1, 1))
-    print(f'{source}, {len(cues)} cues, {len(glides)} glides, voice: {args.voice or "none"}')
+    print(f'{len(cues)} cues and {len(glides)} glides of {cut.name}, voice: {args.voice or "none"}')
     print(f'mix.wav {length} s, {loud} LUFS, true peak {peak} dBTP, gain {20 * np.log10(gain):.1f} dB')
     for name in ('music', 'sfx'):
         print(name, '%.1f LUFS, %.1f dBTP' % measure(out / f'{name}.wav'))

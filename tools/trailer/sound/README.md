@@ -36,9 +36,8 @@ python3 tools/trailer/sound/voice.py text                                       
 | `speech.py` | what makes a dry voice a voice of a film |
 | `voice-tr.md`, `voice-en.md`, `.srt` | the text to read and the subtitles, written by `voice.py text` |
 
-**Cues.** `cut.json` may list `events` (or be a list): `{ "t": 12.3, "name": "boom", "gain": 1, "pan": 0, "seconds": 0.6 }`.
-Names: `key enter boom glide ferry gulls gull tram engine siren helicopter rain sea quay wind tea cafe bite cat purr horn skid motorcycle boat plane crowd market wings canopy pour v10 gear thunder`.
-A name that is listed replaces all default cues of that name (`gain` 0 silences one); other names keep their defaults.
+**Cues.** The cut lists every sound under `events`, and nothing else is heard: `{ "t": 12.3, "name": "boom", "gain": 1, "pan": 0, "seconds": 0.6 }`.
+Names: `key enter boom glide ferry gulls gull tram engine siren helicopter rain sea quay wind tea cafe bite cat purr horn skid motorcycle boat plane crowd market wings canopy pour v10 gear thunder melody`.
 A `glide` (`notes`, `seconds`, `down`) lands at `t`, everything else starts there.
 
 **Voice.** One request per part, so that the lines hear each other. A take that says something else than the text (services repeat themselves now and then) is asked for again with another `--seed`; listen with a speech recogniser, not only with the eyes. Every line comes at the same loudness of its words, and its S is held back (`deess`): in "sür" it was louder than the word; the bed sinks only as far as the words need (9 dB below them, 4 to 11 dB down), slowly, and stays down between lines that follow each other.
