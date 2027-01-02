@@ -214,7 +214,9 @@ async function ringInBothHands() {
         const t = [mesh.indices[i], mesh.indices[i + 1], mesh.indices[i + 2]];
         if (t.every((k) => keep(p[k * 3], p[k * 3 + 1] - 0.06))) indices.push(...t);
       }
-      meshes[cls] = { ...mesh, indices: new Uint32Array(indices) };
+      // So close, in the light of the evening, the crust would be orange: baked darker, the sesame stays light.
+      const baked = [0.58, 0.64, 0.9, 1], tint = mesh.colors;
+      meshes[cls] = { ...mesh, indices: new Uint32Array(indices), colors: tint.map((v, i) => (tint[i - (i % 4)] - tint[i - (i % 4) + 2] > 50 ? v * baked[i % 4] : v)) };
     }
     const made = qa.service('models').instantiate(key, { nodes: [{ name: 'root', parent: null, position: [0, 0, 0], rotation: [0, 0, 0], meshes }], instances: [], colliders: [], lights: [], anchors: [], signs: [], bounds: { min: shape.min, max: shape.max } });
     local.decompose(made.root.position, made.root.quaternion, made.root.scale);

@@ -58,6 +58,30 @@ const spray = (w, t) => {
 };
 /** A craft that throws water up behind it. */
 const wet = (one) => ({ ...one, each: spray, setup: async (g) => (await g.eval(`window.__drive = ${drive}`), one.setup(g)) });
+/** Lives in the page: the craft on its way, and its rotors at the angle of this second. */
+const whirl = (w, t) => {
+  window.__drive(w, t);
+  for (const r of window.__rotors) r.to(t);
+};
+/**
+ * The game turns the rotors of a craft that is flown, and holds those of ours still, which is moved by hand: `multiply`, its last word on
+ * the place of a rotor, is ours here. Sampled finely enough they become a veil.
+ */
+const turning = (one) => ({
+  ...one, samples: 24, each: whirl,
+  setup: async (g) => {
+    await g.eval(`window.__drive = ${drive}`);
+    await one.setup(g);
+    await g.eval(() => {
+      // Axis and radians a second.
+      window.__rotors = [['rotor.main', 'y', 41], ['rotor.tail', 'x', 190]].map(([name, axis, rate]) => {
+        const node = window.__sky.v.model.node(name), q = node.quaternion, rest = q.clone(), turn = q.clone().identity();
+        q.multiply = () => q.multiplyQuaternions(rest, turn);
+        return { to(t) { turn.identity(); turn[axis] = Math.sin((rate * t) / 2); turn.w = Math.cos((rate * t) / 2); q.multiply(); node.updateMatrix(); } };
+      });
+    });
+  },
+});
 /** A stunt plane tears past the Maiden's Tower, low over the water; the camera flies beside it and the tower sweeps through behind. */
 const stunt = () => ({
   ...craft('aerobatic', [41.02106, 29.00409], { e: -68, n: 66, u: 12, heading: 180, speed: 78, bank: 0.25, bankRate: 0.35, climb: 2 }),
@@ -177,7 +201,7 @@ const tea = ({ x = 3, far = 0.85, high = 0.14, aim = 298, pitch = -2.5, fov = 30
 export const SHOTS = {
   stunt: stunt(),
   'heli-levent': {
-    ...craft('helicopter-news', LEVENT, { e: 190, u: 268, n: -75, heading: 270, speed: 34, climb: 1, turn: 10, pitch: -0.12, bank: 0.32, bankRate: 0.08 }),
+    ...turning(craft('helicopter-news', LEVENT, { e: 190, u: 268, n: -75, heading: 270, speed: 34, climb: 1, turn: 10, pitch: -0.12, bank: 0.32, bankRate: 0.08 })),
     time: 20.1, weather: 'few-clouds', seconds: 2.2, follow: 'vehicle', turn: false, preroll: 1,
     camera: [{ t: 0, from: [9, -1.5, -15], look: [0, 1.6, 0], fov: 46 }, { t: 2.2, from: [1, 0, -14], look: [0, 1.6, 0], fov: 46 }],
   },

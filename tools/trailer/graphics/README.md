@@ -37,7 +37,7 @@ Seconds of the film, as `../sound/beats.json` has them. What falls on a beat ins
 | 21.4, 23.414 | `words` `ai`, `code` | the same |
 | 43.763 and on | `words` `drive`, `run`, `fly`, `jump`: 1.45 s each, above the HUD | |
 | 60.95, 63.4, 65.65, 68.25 | `words` `sit`, `simit`, `stroke`, `tea`: the quiet answer to the four orders of the storm; the sugar falls at 0.75 | |
-| 71.035 | `devices --film ride.mp4`, 10.37 s; begins as the full film, its moves lie on the bars at 2.644, 6.57 and 9.124 | nothing |
+| 71.035 | `devices --film ride.mp4`, 10.37 s; begins as the full film, its moves lie on the bars at 2.644, 6.57 and 9.124. Upright (5.3 s) each device stands alone in the middle and what was typed runs under the table | nothing |
 | 71.5, 73.85, 77.75 | `words` `limits`, `native`, `apk`: below the line on which the devices stand | `devices` |
 | 81.406 | `call`, 14.6 s: title 1.2, free 4.14, systems 5.8, addresses 7.84, the dot lands at 10.46, with the final chord | the widest view |
 

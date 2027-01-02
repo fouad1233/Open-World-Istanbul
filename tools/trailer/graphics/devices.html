@@ -5,10 +5,11 @@
  * and last on all three. One single line draws them all. Beside each runs what was typed to build it: real commands of this repository, real answers.
  *
  * `--film clip.mp4` puts the film on the screens (up to three clips); without it they are holes. The picture begins as the full film.
+ * Upright each of the three stands alone in the middle of the picture, what was typed runs under the table, and there is no last look at all of them.
  */
-import { canvas, clamp, CREAM, dot, film, font, H, head, MONO, mix, NIGHT, ORANGE, out, PINK, ramp, rounded, smooth, stage, travel, Typed, values, W } from './kit.js';
+import { canvas, clamp, CREAM, dot, film, font, H, head, MONO, mix, NIGHT, ORANGE, out, PINK, ramp, rounded, smooth, stage, travel, Typed, UPRIGHT, values, W } from './kit.js';
 
-const set = values({ back: [0.05, 1], window: 2.644, phone: 6.57, all: 9.124 });
+const set = values(UPRIGHT ? { back: [0.05, 0.75], window: 1.87, phone: 3.47, all: 99 } : { back: [0.05, 1], window: 2.644, phone: 6.57, all: 9.124 });
 const FILM = [1040, 585], STRIP = 66, BEZEL = 18, BODY = '#0f1c28';
 const TEXT = {
   laptop: ['$ npx vite build', 'vite v8.4.5 building for production...', '✓ 2834 modules transformed.', 'rendering chunks...', 'computing gzip size...', '✓ built in 2.77s'],
@@ -16,6 +17,11 @@ const TEXT = {
     '    Finished `release` in 6m 49s', '[build] threert-hybrid (12.10 MiB)', '$ codesign --verify --deep *.app', 'Mac-Apple-chip-native.zip  323 MB'],
   phone: ['$ threert build android --release', ...['threert-jsc', 'threert-rt', 'threert-webgpu', 'threert-audio', 'threert-android'].map((s) => `   Compiling ${s} v0.1.0`), '    Finished `release` in 1m 02s', 'OpenWorldIstanbul.apk · 348.2 MiB', '$ apksigner verify OpenWorldIstanbul.apk'],
 };
+
+/** Where it is typed: left edge, foot of the last line, first second, seconds per line, size, lines at most. */
+const TYPED = UPRIGHT
+  ? [['laptop', -640, 236, set.back[0] + 0.25, 0.2, 37, 4], ['window', 1612, 246, set.window + 0.1, 0.1, 38, 4], ['phone', 3672, 146, set.phone + 0.05, 0.13, 22, 4]]
+  : [['laptop', -1348, -46, set.back[0] + 0.5, 0.2, 29, 9], ['window', 862, -126, set.window + 0.1, 0.125, 31, 15], ['phone', 3128, -40, set.phone + 0.05, 0.16, 20, 12]];
 
 /** One line that never leaves the paper: straight pieces and round corners, as points with the way to them. */
 class Pen {
@@ -64,8 +70,11 @@ function drawing(at) {
   return { p, done };
 }
 
+/** [x, y of the middle of the picture, scale] before each of the three: wide with room for what was typed beside it, upright across the whole width. */
+const VIEWS = UPRIGHT ? [[0, -490, 0.78], [2280, -560, 0.745], [4060, -262, 1.27]] : [[-372, -222, 0.86], [1926, -285, 0.79], [3802, -150, 1.24]];
+
 function camera(t) {
-  const full = [0, -LAPTOP.base - BEZEL - FILM[1] / 2, W / FILM[0]], a = [-372, -222, 0.86], b = [1926, -285, 0.79], c = [3802, -150, 1.24], d = [2032, -430, 0.473];
+  const full = [0, -LAPTOP.base - BEZEL - FILM[1] / 2, Math.max(W / FILM[0], H / FILM[1])], [a, b, c] = VIEWS, d = [2032, -430, 0.473];
   const first = out(ramp(t, ...set.back), 4), drift = (v, from, to) => [v[0], v[1], v[2] * (1 - 0.022 * ramp(t, from, to))];
   const go = (u, v, k, hop = 0) => { const z = Math.exp(mix(Math.log(u[2]), Math.log(v[2]), k)) * (1 - hop * Math.sin(Math.PI * k)); return [mix(u[0], v[0], k), mix(u[1], v[1], k), z]; };
   let v = go(full, drift(a, set.back[1], set.window + 0.5), first);
@@ -94,7 +103,7 @@ function terminal(c, lines, x, foot, t, { from, pace, size, rows }) {
 
 let typed = null, glow = null;
 await stage({
-  seconds: 10.37, alpha: !film(), sharp: 1.5, set,
+  seconds: UPRIGHT ? 5.35 : 10.37, alpha: !film(), sharp: 1.5, set,
   load() { typed = new Typed(34); glow = canvas(96, 54); },
   samples: (t) => (t < set.back[1] - 0.25 || [set.window, set.phone, set.all].some((b) => t > b - 0.34 && t < b + 0.42) ? 16 : 1),
   draw(c, t) {
@@ -111,7 +120,7 @@ await stage({
     const gone = 1 - smooth(ramp(t, set.all - 0.3, set.all + 0.1));
     c.save();
     c.globalAlpha = gone;
-    if (gone > 0) for (const [name, x, from, pace, size, rows] of [['laptop', -1348, set.back[0] + 0.5, 0.2, 29, 9], ['window', 862, set.window + 0.1, 0.125, 31, 15], ['phone', 3128, set.phone + 0.05, 0.16, 20, 12]]) { c.save(); terminal(c, TEXT[name], x, { laptop: -46, window: -SCREEN.foot - 34, phone: -40 }[name], t, { from, pace, size, rows }); c.restore(); }
+    if (gone > 0) for (const [name, x, foot, from, pace, size, rows] of TYPED) { c.save(); terminal(c, TEXT[name], x, foot, t, { from, pace, size, rows }); c.restore(); }
     c.restore();
 
     // The light of the screens on the wall behind them.

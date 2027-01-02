@@ -38,7 +38,7 @@ function bubble(c, text, y, k, own) {
 }
 
 await stage({
-  seconds: 7.4, set, shade: set.dark, sharp: 2,
+  seconds: 6.9, set, shade: set.dark, sharp: 2,
   load() {
     small = new Line('Open World', { size: 62, width: 112, weight: 640, tracking: 0, pink: false });
     title = new Line('İstanbul', { size: 172, width: 122, tracking: -0.02 });
@@ -77,12 +77,12 @@ await stage({
     // What was sent flies out of the field and stands below it; the answer follows.
     const go = both(ramp(sent, 0, 0.3), 2), pop = clamp(spring(sent - 0.02, 2.4, 9), 0, 1.15);
     bubble(c, WORD, mix(y, y + h + 34, go), sent > 0 ? pop : 0, true);
-    bubble(c, say('Gönderdim!', 'Sent!'), y + h + 34 + 128, sent > 0.75 ? clamp(spring(sent - 0.77, 2.4, 9), 0, 1.15) : 0, false);
+    bubble(c, say('Gönderdim!', 'Sent!'), y + h + 34 + 128, sent > 0.55 ? clamp(spring(sent - 0.57, 2.4, 9), 0, 1.15) : 0, false);
   },
   over(c, t) {
     c.globalAlpha = 0.72 * smooth(ramp(t, 1, 1.8));
     c.fillStyle = CREAM; c.font = font(26, { width: 112, weight: 600 }); c.shadowColor = 'rgb(0 0 0 / .8)'; c.shadowBlur = 8;
-    say(['Harita © OpenStreetMap katkıcıları, Copernicus DEM', 'Müzik: Edvard Grieg, Musopen · Ses: yapay zekâ'], ['Map © OpenStreetMap contributors, Copernicus DEM', 'Music: Edvard Grieg, Musopen · Voice: AI']).forEach((l, i) => c.fillText(l, LEFT + 2, 596 + i * 36));
+    say(['Harita © OpenStreetMap katkıcıları, Copernicus DEM', 'Müzik: Edvard Grieg, Musopen · Ses: yapay zekâ', 'Kayıtlar: C. Jimenez, S.R. (CC BY 4.0), Metzik (CC BY 3.0)'], ['Map © OpenStreetMap contributors, Copernicus DEM', 'Music: Edvard Grieg, Musopen · Voice: AI', 'Recordings: C. Jimenez, S.R. (CC BY 4.0), Metzik (CC BY 3.0)']).forEach((l, i) => c.fillText(l, LEFT + 2, 596 + i * 36));
   },
 });
 </script>

@@ -1,7 +1,6 @@
 """Every cued sound: recordings of public/sounds where they fit, synth.py for the rest; `glide` is played by kanun.py.
 
-A cue is {"t": seconds of the film, "name": ..., optional "gain", "pan", "seconds"}. cut.json may list
-cues under "events"; each name it uses replaces all default cues of that name.
+A cue is {"t": seconds of the film, "name": ..., optional "gain", "pan", "seconds"}; the cut lists all of them under "events".
 """
 import json
 import re
@@ -29,6 +28,7 @@ RECORDED = {
     'cat': ('animal.cat', 1, None, 0.14, False),
     'purr': ('animal.cat-purr', 0, 3.0, 0.07, False),
     'horn': ('horn.car', 0, None, 0.3, False),
+    'melody': ('horn.melody', 0, None, 0.2, False),
     'skid': ('tyre.skid', 0, None, 0.25, False),
     'engine': ('v8', 2, 2.4, 0.3, True),
     'motorcycle': ('moto', 1, 2.0, 0.24, True),
@@ -111,70 +111,6 @@ def render(cues, length):
     return bus
 
 
-def defaults(beats):
-    at = {s['name']: s for s in beats['sections']}
-    cues = []
-
-    def add(name, t, **more):
-        cues.append({'name': name, 't': round(float(t), 3), **more})
-
-    # the address is typed: eight letters, a little uneven, then Enter and a breath
-    for i, t in enumerate((0.55, 0.72, 0.93, 1.07, 1.28, 1.45, 1.59, 1.8)):
-        add('key', t, pan=(i % 3 - 1) * 0.15)
-    add('enter', 2.35)
-    burst = next(a['t'] for a in beats['accents'] if a['strength'] == 1.0)
-    add('boom', burst)
-    add('glide', burst, notes=12, seconds=0.5)
-    add('sea', burst, seconds=4.5, gain=0.7)
-    add('gulls', burst + 0.2)
-    add('ferry', burst + 0.9, seconds=3.4, gain=0.8)
-    for a in beats['accents']:
-        t, s = a['t'], a['strength']
-        if s >= 0.7 and t != burst and a['t'] < at['call']['start'] + 1 and 'tea' not in a['what']:
-            add('glide', t, notes=15, seconds=0.8)
-        if a['what'].startswith('match') or a['what'].startswith('call') or a['what'].startswith('final'):
-            add('boom', t, gain=0.9)
-    add('boom', at['play']['start'])
-    add('boom', at['limits']['start'])
-    bars = beats['bars']
-
-    def bar(section, i):
-        inside = [b for b in bars if at[section]['start'] - 0.01 <= b < at[section]['end'] - 0.3]
-        return inside[min(i, len(inside) - 1)]
-
-    add('tram', bar('made', 5))
-    add('gull', bar('made', 2), pan=0.3)
-    add('rain', bar('made', 7), seconds=2.6)
-    # one thing to hear per word of the ride
-    for i, name in enumerate(('engine', 'siren', 'helicopter', 'wind', 'motorcycle', 'boat', 'plane')):
-        t = at['play']['start'] + i * (at['play']['end'] - at['play']['start']) / 7
-        t = min(bars, key=lambda b: abs(b - t))
-        add(name, t, seconds=2.5, pan=(-0.3, 0.3, 0.0)[i % 3])
-        add('glide', t, notes=4, seconds=0.15)
-    add('skid', bar('play', 1), pan=-0.2)
-    tea = at['tea']['start']
-    add('sea', tea, seconds=4.2)
-    add('quay', tea, seconds=4.2, gain=0.6)
-    add('gulls', tea + 0.5, gain=0.7, pan=-0.35, seconds=3.5)
-    add('tea', tea + 1.3, pan=0.2)
-    add('cat', tea + 2.6, pan=-0.2)
-    chord = next(a['t'] for a in beats['accents'] if a['what'].startswith('final'))
-    add('ferry', chord + 1.4, seconds=beats['length'] - chord - 1.5)
-    add('gulls', chord + 1.8, gain=0.4, seconds=beats['length'] - chord - 1.9)
-    return cues
-
-
-def cue_list(beats, cut):
-    cues = defaults(beats)
-    if cut is None or not cut.exists():
-        return cues, 'defaults'
-    data = json.loads(cut.read_text())
-    listed = data if isinstance(data, list) else data.get('events') or data.get('sounds') or []
-    own = []
-    for e in listed:
-        t = e.get('t', e.get('time', e.get('at')))
-        name = e.get('name', e.get('sound'))
-        if name is not None and isinstance(t, (int, float)):
-            own.append({**e, 't': t, 'name': ALIASES.get(name, name)})
-    used = {c['name'] for c in own}
-    return [c for c in cues if c['name'] not in used] + own, f'{len(own)} cues of {cut.name}'
+def cue_list(cut):
+    """The sounds a cut lists, and no others."""
+    return [{**e, 'name': ALIASES.get(e['name'], e['name'])} for e in json.loads(cut.read_text())['events']]

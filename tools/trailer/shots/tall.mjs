@@ -12,10 +12,10 @@ import { SHOTS as WATER } from './water.mjs';
 
 const keys = (seconds, a, b) => [{ t: 0, from: a[0], look: a[1], fov: a[2] }, { t: seconds, from: b[0], look: b[1], fov: b[2] }];
 /** A shot of another file, `seconds` long, seen from where `a` and `b` say: [from, look, fov]. */
-const turned = (base, seconds, a, b, more) => ({ ...base, seconds, camera: keys(seconds, a, b), ...more });
+export const turned = (base, seconds, a, b, more) => ({ ...base, seconds, camera: keys(seconds, a, b), ...more });
 
 /** [e, u, n] of a camera `ahead` and `right` of something that drives towards `heading`. */
-const before = (heading, ahead, right, up) => {
+export const before = (heading, ahead, right, up) => {
   const a = (heading * Math.PI) / 180;
   return [Math.sin(a) * ahead + Math.cos(a) * right, up, Math.cos(a) * ahead - Math.sin(a) * right];
 };
@@ -27,7 +27,7 @@ const HUD = [
   'body > :not(#game) .hud-drive { position: fixed !important; right: 150px !important; left: auto !important; top: auto !important; bottom: 360px !important; }',
   'body > :not(#game) .hud-stars { position: fixed !important; right: 150px !important; left: auto !important; top: auto !important; bottom: 480px !important; }',
 ].join(' ');
-const hud = (shot, more = '') => ({
+export const hud = (shot, more = '') => ({
   ...shot,
   setup: async (g) => {
     await shot.setup(g);
@@ -54,7 +54,7 @@ const carried = (at) => {
   const s = Math.sin(v.yaw), c = Math.cos(v.yaw), [r, u, f] = at;
   lamp.position.set(v.position.x + c * r - s * f, v.position.y + u, v.position.z - s * r - c * f);
 };
-const lit = (shot, at, intensity) => ({
+export const lit = (shot, at, intensity) => ({
   ...also(shot, { then: `() => (${carried})(${JSON.stringify(at)})` }),
   setup: async (g) => {
     await shot.setup(g);
@@ -77,13 +77,13 @@ const lane = () => {
 };
 
 /** Nobody on foot on the motorway of the bridge. */
-const nobody = () => {
+export const nobody = () => {
   const people = window.__qa.service('npcs');
   for (const who of [...people.all]) people.despawn(who);
 };
 
 /** The camera meters darker, so that the sky stands back behind the words; given back after the shot. */
-const dimmed = (shot, bias) => ({
+export const dimmed = (shot, bias) => ({
   ...shot,
   setup: async (g) => {
     await shot.setup(g);
@@ -95,7 +95,7 @@ const dimmed = (shot, bias) => ({
   },
 });
 /** `each` of `base`, played at `pace` and `by` seconds later, and `then` after it. */
-const also = (base, more) => ({ ...base, each: later, arg: { code: base.each?.toString(), arg: base.arg ?? null, ...more } });
+export const also = (base, more) => ({ ...base, each: later, arg: { code: base.each?.toString(), arg: base.arg ?? null, ...more } });
 
 /**
  * At his mouth the glass is moved only until the near side of its rim reaches the lips, so that it stays in the fingers; the shot below
@@ -113,7 +113,7 @@ const held = (t) => {
   }
 };
 /** `point(g)` = [e, u, n] the camera is set from: it looks along `bearing` from `far`, `high` above the place `right`, `up` of that point. */
-const close = (base, seconds, point, { bearing, far, high, right = 0, up = 0, fov }, each = {}) => {
+export const close = (base, seconds, point, { bearing, far, high, right = 0, up = 0, fov }, each = {}) => {
   // The keys are written into, not replaced: whoever copies the shot for a wish of their own shares them.
   const shot = { ...also(base, each), seconds, camera: [0, seconds].map((t) => ({ t })) };
   shot.setup = async (g) => {
@@ -126,7 +126,7 @@ const close = (base, seconds, point, { bearing, far, high, right = 0, up = 0, fo
   };
   return shot;
 };
-const headOf = (g) => g.eval(() => {
+export const headOf = (g) => g.eval(() => {
   const p = window.__qa.player.character.bone('head', { x: 0, y: 0, z: 0 }), c = window.__calm;
   return [p.x - c.x, p.y, c.z - p.z];
 });

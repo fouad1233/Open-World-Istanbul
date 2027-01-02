@@ -42,8 +42,8 @@ def percussion(beats):
             continue
         if section == 'scale' and n == 1:
             place(bus, deep, t, 0.10)
-        if section == 'made':
-            late = t > (at['made']['start'] + at['made']['end']) / 2
+        if section in ('claim', 'made'):
+            late = section == 'claim' or t > (at['made']['start'] + at['made']['end']) / 2
             if n == 1:
                 place(bus, deep, t, 0.24 if late else 0.18)
             if late:   # dum - tek - in eighths of the bar
@@ -129,16 +129,17 @@ def main():
     orchestra = load(out / 'music.wav')
     orchestra = np.pad(orchestra, ((0, max(0, int(length * SR) - len(orchestra))), (0, 0)))[:int(length * SR)]
     # the tiptoe is lifted a little so that a phone speaker still carries it; the storm stays on top
-    orchestra *= ramp(length, [(0, 4), (max(0.01, at['made']['start']), 2 if film else 4), (at['play']['start'] - 0.1, 0),
+    orchestra *= ramp(length, [(0, 4), (at['made']['start'], 2 if film else 4), (at['play']['start'] - 0.1, 0),
                                (at['play']['start'], 1), (length, 1)])
     music = orchestra + percussion(beats)
     # the dead stop: orchestra and drums leave only their echo in the calm
     t = np.arange(len(music)) / SR
     before, after = music * (t < tea + 1)[:, None], music * (t >= back - 0.5)[:, None]
     music = die_away(before, tea, 2.2) + after * np.clip((t - back + 0.12) / 0.1, 0, 1)[:, None]
-    place(music, fade(load(CALM, length=back - tea - 0.2), 0.6, 1.5), tea + 0.3, 0.8)
+    # a phone held upright plays it from a small speaker: more of it there, else the second between two lines is a hole
+    place(music, fade(load(CALM, length=back - tea - 0.2), 0.6, 1.5 if film else 0.9), tea + 0.3, 0.8 if film else 1.15)
 
-    cues, source = events.cue_list(beats, cut)
+    cues = events.cue_list(cut)
     glides, cues = [c for c in cues if c['name'] == 'glide'], [c for c in cues if c['name'] != 'glide']
     storm, rest = [c for c in cues if c['t'] < tea - 0.01], [c for c in cues if c['t'] >= tea - 0.01]
     sfx = events.render(rest, length)
@@ -157,13 +158,13 @@ def main():
         parts = json.loads(book.read_text())['parts']
         total = total * duck(bus, total, parts) + bus
     # soft at the end; shorter where the film may be played in a loop
-    k = 2.2 if film else 0.9
+    k = 2.2 if film else 0.6
     tail = ramp(length, [(0, 0), (length - k, 0), (length - 0.7 * k, -5), (length - 0.4 * k, -14), (length - 0.18 * k, -30), (length - 0.02, -70), (length, -90)])
     loud, peak, gain = master(total * tail, out / 'mix.wav')
     # the stems carry the same gain, so that they add up to the mix before the limiter
     for name, x in (('music', music), ('sfx', sfx)):
         save(out / f'{name}.wav', np.clip(x * tail * gain, -1, 1))
-    print(f'{source}, {len(cues)} cues, {len(glides)} glides, voice: {args.voice or "none"}')
+    print(f'{len(cues)} cues and {len(glides)} glides of {cut.name}, voice: {args.voice or "none"}')
     print(f'mix.wav {length} s, {loud} LUFS, true peak {peak} dBTP, gain {20 * np.log10(gain):.1f} dB')
     for name in ('music', 'sfx'):
         print(name, '%.1f LUFS, %.1f dBTP' % measure(out / f'{name}.wav'))

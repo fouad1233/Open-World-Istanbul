@@ -22,8 +22,8 @@ BREATH, CHORD, END = 146.40, 149.02, 151.6
 EDITS = {
     'film': {'burst': 3.2, 'tea': 10.5, 'length': 96.0, 'call': 138.555,
              'parts': [('hook', 6, 38), ('made', 70, 86), ('made', 134, 150), ('made', 182, 198), ('play', 198, 246), ('limits', 246, 278), ('call', 310, None)]},
-    'reel': {'burst': 0.0, 'tea': 5.4, 'length': 35.5, 'call': 144.2,
-             'parts': [('made', 182, 198), ('play', 198, 230), ('limits', 246, 262), ('call', 310, None)]},
+    'reel': {'burst': 0.0, 'tea': 7.2, 'length': 60.0, 'call': 144.2,
+             'parts': [('claim', 182, 198), ('made', 166, 182), ('made', 182, 198), ('play', 198, 246), ('limits', 246, 278), ('call', 310, None)]},
 }
 
 
