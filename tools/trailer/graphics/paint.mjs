@@ -55,14 +55,17 @@ const VIDEO = {
   '.mp4': ['-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '10', ...BT709, '-movflags', '+faststart'],
 };
 
-/** Hands out the pictures of a film; quickest one after the other. After the last one it stays there. */
-function film(spec) {
+/**
+ * Hands out the pictures of a film; quickest one after the other. After the last one it stays there. Each has the size of the paper: what lies
+ * under everything fills it and loses its edges; a film for a screen (`whole`) is pressed into it and drawn by the piece in its own proportion again.
+ */
+function film(spec, whole = false) {
   const [, file, start = 0] = /^(.+?)(?:@([\d.]+))?$/.exec(spec), still = /\.(png|jpe?g)$/i.test(file);
   if (!existsSync(file)) throw new Error(`no such film: ${file}`);
   let child = null, source = null, rest = Buffer.alloc(0), at = -1, picture = null, ended = false;
   const open = (place, n) => {
     child?.kill('SIGKILL');
-    const fit = `${still ? '' : `fps=${fps},`}scale=${width}:${height}:force_original_aspect_ratio=increase:flags=lanczos,crop=${width}:${height},format=rgba`;
+    const fill = whole ? '' : `:force_original_aspect_ratio=increase`, fit = `${still ? '' : `fps=${fps},`}scale=${width}:${height}${fill}:flags=lanczos,crop=${width}:${height},format=rgba`;
     child = spawn('ffmpeg', ['-v', 'error', ...place, '-i', file, '-vf', fit, '-f', 'rawvideo', '-'], { stdio: ['ignore', 'pipe', 'ignore'] });
     [source, rest, at, ended] = [child.stdout[Symbol.asyncIterator](), Buffer.alloc(0), n - 1, false];
   };
@@ -93,7 +96,7 @@ function film(spec) {
   };
 }
 
-const films = o.film.map(film);
+const films = o.film.map((spec) => film(spec, true));
 let take = async () => {};
 const server = createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
