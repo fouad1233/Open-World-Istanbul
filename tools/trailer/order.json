@@ -1,12 +1,1 @@
-{
-  "size": "1920x1080",
-  "fps": 30,
-  "quality": "ultra",
-  "scale": 1,
-  "stills": 3,
-  "samples": 0,
-  "groups": [
-    ["galata-golden", "bridge-night"],
-    ["tea"]
-  ]
-}
+{"size": "1080x1920", "fps": 30, "quality": "ultra", "scale": 1.0, "stills": 0, "samples": 0, "groups": [["tall-tea"]]}

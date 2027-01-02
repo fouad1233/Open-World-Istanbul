@@ -1,4 +1,5 @@
 /** Air, sea and the one quiet moment. Craft, carpet and parachute are moved by hand: places are functions of the second. */
+import { MATERIALS } from '../../../src/kit/materials/table.ts';
 
 /** Puts the player, unseen, at `at` and remembers where `at` lies in the world. */
 async function base(g, at, heading = 0) {
@@ -58,6 +59,30 @@ const spray = (w, t) => {
 };
 /** A craft that throws water up behind it. */
 const wet = (one) => ({ ...one, each: spray, setup: async (g) => (await g.eval(`window.__drive = ${drive}`), one.setup(g)) });
+/** Lives in the page: the craft on its way, and its rotors at the angle of this second. */
+const whirl = (w, t) => {
+  window.__drive(w, t);
+  for (const r of window.__rotors) r.to(t);
+};
+/**
+ * The game turns the rotors of a craft that is flown, and holds those of ours still, which is moved by hand: `multiply`, its last word on
+ * the place of a rotor, is ours here. Sampled finely enough they become a veil.
+ */
+const turning = (one) => ({
+  ...one, samples: 24, each: whirl,
+  setup: async (g) => {
+    await g.eval(`window.__drive = ${drive}`);
+    await one.setup(g);
+    await g.eval(() => {
+      // Axis and radians a second.
+      window.__rotors = [['rotor.main', 'y', 41], ['rotor.tail', 'x', 190]].map(([name, axis, rate]) => {
+        const node = window.__sky.v.model.node(name), q = node.quaternion, rest = q.clone(), turn = q.clone().identity();
+        q.multiply = () => q.multiplyQuaternions(rest, turn);
+        return { to(t) { turn.identity(); turn[axis] = Math.sin((rate * t) / 2); turn.w = Math.cos((rate * t) / 2); q.multiply(); node.updateMatrix(); } };
+      });
+    });
+  },
+});
 /** A stunt plane tears past the Maiden's Tower, low over the water; the camera flies beside it and the tower sweeps through behind. */
 const stunt = () => ({
   ...craft('aerobatic', [41.02106, 29.00409], { e: -68, n: 66, u: 12, heading: 180, speed: 78, bank: 0.25, bankRate: 0.35, climb: 2 }),
@@ -118,6 +143,29 @@ const parachute = (time, heading, camera) => {
 const sparkless = (one) => ({ ...one, setup: async (g) => (await one.setup(g), g.eval(() => void window.__sky.v.model.node('rotor.main.blur').removeFromParent())) });
 
 /* ---- tea ---- */
+/** A body turned round y as a mesh of the game: `profile` [radius, height] in metres from foot to rim, one colour, one material. */
+const turnedBody = (profile, material, [r, g, b], segments = 48) => {
+  const mesh = { positions: [], normals: [], uvs: [], colors: [], materials: [], indices: [] }, row = segments + 1;
+  profile.forEach(([radius, y], i) => {
+    const [a, c] = [profile[Math.max(0, i - 1)], profile[Math.min(profile.length - 1, i + 1)]], long = Math.hypot(c[0] - a[0], c[1] - a[1]), out = (c[1] - a[1]) / long, up = (a[0] - c[0]) / long;
+    for (let k = 0; k <= segments; k++) {
+      const turn = (k / segments) * 2 * Math.PI, [sin, cos] = [Math.sin(turn), Math.cos(turn)];
+      mesh.positions.push(sin * radius, y, cos * radius);
+      mesh.normals.push(sin * out, up, cos * out);
+      mesh.uvs.push(turn * radius, y);
+      mesh.colors.push(r, g, b, 255);
+      mesh.materials.push(MATERIALS.findIndex((m) => m.id === material));
+      if (i && k) { const q = i * row + k; mesh.indices.push(q - row - 1, q - row, q, q - row - 1, q, q - 1); }
+    }
+  });
+  return mesh;
+};
+/** A slim-waisted glass, 9 cm: the tea in it glows a little, as tea does against the sun; above it the rim is clear. */
+const WAIST = [[0.0205, 0], [0.0226, 0.003], [0.0238, 0.01], [0.024, 0.02], [0.0225, 0.03], [0.0195, 0.04], [0.0178, 0.048], [0.0182, 0.056], [0.0205, 0.066], [0.0235, 0.078], [0.0262, 0.09]];
+const GLASS = {
+  solid: turnedBody([[0, 0.005], ...WAIST.slice(2, 9).map(([r, y]) => [r - 0.0016, y]), [0.0205, 0.072], [0, 0.072]], 'led-red', [168, 42, 12]),
+  glass: turnedBody(WAIST, 'glass', [236, 232, 224]),
+};
 /** The steps in metres east and north of their middle: x along the quay, z from its edge inland. */
 const onSteps = (x, z) => [-0.688 * x + 0.725 * z, 0.725 * x + 0.688 * z];
 /**
@@ -131,10 +179,11 @@ const tea = ({ x = 3, far = 0.85, high = 0.14, aim = 298, pitch = -2.5, fov = 30
     at: STEPS, time: 19.8, weather: 'few-clouds', seconds: 5, player: true, preroll: 2, lens, sharp: far, samples: 24, focus: [te, tn],
     setup: async (g) => {
       await base(g, STEPS, BODY);
-      await g.eval(([me, place, heading, tx, tz]) => {
+      await g.eval(async ([me, place, heading, tx, tz, glass]) => {
         const qa = window.__qa, s = window.__sky, world = ([e, u, n]) => [s.x + e, u, s.z - n], animals = qa.service('animals');
         // The steps are one mesh: a tray of the lower row is carried up to the edge, and the cushions around it go out of the way.
-        qa.service('render').scene.traverse((m) => {
+        const scene = qa.service('render').scene, stands = [];
+        scene.traverse((m) => {
           if (!m.isMesh || !/salacak-merdivenleri\/lod0/.test(`${m.name}${m.parent?.name}`) || m.geometry.attributes.position.count < 1000 || m.userData.served) return;
           const p = m.geometry.attributes.position, near = [];
           for (let i = 0; i < p.count; i++) if (p.getY(i) > -0.425 && p.getY(i) < -0.3 && Math.abs(p.getZ(i) + 1.1) < 0.2 && Math.abs(p.getX(i)) < 12) near.push(i);
@@ -157,9 +206,27 @@ const tea = ({ x = 3, far = 0.85, high = 0.14, aim = 298, pitch = -2.5, fov = 30
           const tray = small.filter((q) => Math.abs((q.x[0] + q.x[1]) / 2 - middle) < 0.2).flatMap((q) => q.list);
           for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.003 && p.getY(i) < 0.15 && p.getZ(i) < 0.1 && p.getZ(i) > -1 && Math.abs(p.getX(i) - tx) < 2.2) p.setY(i, p.getY(i) - 4);
           for (const i of tray) p.setXYZ(i, p.getX(i) - middle + tx, p.getY(i) + 0.43, p.getZ(i) + 1.1 + tz);
+          // Its two glasses are made to be seen from afar: ours take their place.
+          for (const { list } of small.filter((q) => q.y[1] - q.y[0] > 0.06 && q.x[1] - q.x[0] < 0.08)) {
+            const mid = (get) => box(list, get).reduce((a, b) => a + b) / 2, foot = box(list, (i) => p.getY(i))[0];
+            stands.push(m.localToWorld(m.position.clone().set(mid((i) => p.getX(i)), foot, mid((i) => p.getZ(i)))));
+            for (const i of list) p.setY(i, p.getY(i) - 4);
+          }
           p.needsUpdate = true;
           m.userData.served = true;
         });
+        if (stands.length) {
+          const typed = ({ positions, normals, uvs, colors, materials, indices }) => ({
+            positions: new Float32Array(positions), normals: new Float32Array(normals), uvs: new Float32Array(uvs),
+            colors: new Uint8Array(colors), materials: new Float32Array(materials), indices: new Uint32Array(indices),
+          });
+          const meshes = { solid: typed(glass.solid), glass: typed(glass.glass) };
+          for (const at of stands) {
+            const { root } = qa.service('models').instantiate('sky/tea', { nodes: [{ name: 'root', parent: null, position: [0, 0, 0], rotation: [0, 0, 0], meshes }], instances: [], colliders: [], lights: [], anchors: [], signs: [], bounds: { min: [-0.03, 0, -0.03], max: [0.03, 0.09, 0.03] } });
+            root.position.copy(at);
+            scene.add(root);
+          }
+        }
         qa.player.beginActivity('tea', { position: world(me), yaw: (-heading * Math.PI) / 180, animation: 'sit-tea', hold: 'tea' });
         window.__cat && animals.despawn(window.__cat);
         const [x, y, z] = world(place), it = (window.__cat = animals.spawn('cat', [x, y, z], { seed: 3, persistent: true, house: true }));
@@ -168,7 +235,7 @@ const tea = ({ x = 3, far = 0.85, high = 0.14, aim = 298, pitch = -2.5, fov = 30
         it.shut = false;
         for (let i = 0; i < 7; i++) animals.spawn('gull', world([-30 - i * 7, 4 + (i % 3) * 2, 8 + i * 5]), { seed: i });
         return qa.run(3);
-      }, [[me, 1.16, mn], [ke, 1.52, kn], BODY, x, EDGE]);
+      }, [[me, 1.16, mn], [ke, 1.52, kn], BODY, x, EDGE, GLASS]);
     },
     camera: [0, 5].map((t) => ({ t, from: [ce + Math.sin(b) * 0.012 * t, STONE + high, cn + Math.cos(b) * 0.012 * t], look: view, fov })),
   };
@@ -177,7 +244,7 @@ const tea = ({ x = 3, far = 0.85, high = 0.14, aim = 298, pitch = -2.5, fov = 30
 export const SHOTS = {
   stunt: stunt(),
   'heli-levent': {
-    ...craft('helicopter-news', LEVENT, { e: 190, u: 268, n: -75, heading: 270, speed: 34, climb: 1, turn: 10, pitch: -0.12, bank: 0.32, bankRate: 0.08 }),
+    ...turning(craft('helicopter-news', LEVENT, { e: 190, u: 268, n: -75, heading: 270, speed: 34, climb: 1, turn: 10, pitch: -0.12, bank: 0.32, bankRate: 0.08 })),
     time: 20.1, weather: 'few-clouds', seconds: 2.2, follow: 'vehicle', turn: false, preroll: 1,
     camera: [{ t: 0, from: [9, -1.5, -15], look: [0, 1.6, 0], fov: 46 }, { t: 2.2, from: [1, 0, -14], look: [0, 1.6, 0], fov: 46 }],
   },

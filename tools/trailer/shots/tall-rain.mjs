@@ -139,6 +139,6 @@ const cat = (time, bearing, far, above, lookAbove, fov, turned) => {
 export const SHOTS = {
   'tall-rain': rain([[-1.5, 3.5, 1.1], [5, 1.3, 1.15]], [[-0.8, 3.4, 1], [4, 1.4, 1.1]], 48),
   'tall-dry': dry([[0.9, 1.3, 4.3], [0.6, 1.3, 3.8]], [0, 1.36, 0], 40, [9, 0.6]),
-  'tall-campus': campus(18.6, [40, 28, 4, 12.4], [32, 21, 8, 13], 36),
+  'tall-campus': campus(18.6, [40, 42, 2, 11.2], [36, 36, 2.6, 11.4], 38),
   'tall-cat': dimmed(cat(20.1, 304, 2.1, 0.34, 0.29, 36, 60), 0.75),
 };

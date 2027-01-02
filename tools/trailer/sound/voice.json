@@ -27,7 +27,7 @@
       {"at": 39.05, "until": 40.7, "tr": "Üstelik ıslanmıyorsun.", "en": "And you stay dry."},
       {"at": 40.85, "until": 42.6, "tr": "Kedisiz İstanbul olmaz.", "en": "No cats, no Istanbul.", "at_en": 40.75}
     ] },
-    { "id": "storm", "say": "[very deep, low, powerful movie trailer voice]", "db": 8, "most": 5, "hall": [1.5, -14], "lines": [
+    { "id": "storm", "say": "[very deep, low, powerful movie trailer voice]", "db": 8, "most": 5, "hall": [1.5, -14], "hiss": -18, "lines": [
       {"at": 43.85, "until": 45.1, "tr": "Sür.", "en": "Drive."},
       {"at": 46.76, "until": 48.0, "tr": "Kaç.", "en": "Run."},
       {"at": 49.95, "until": 51.0, "tr": "Uç.", "en": "Fly."},
